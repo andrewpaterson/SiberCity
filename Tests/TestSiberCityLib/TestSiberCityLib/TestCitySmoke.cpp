@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "StandardLib/Objects.h"
@@ -479,6 +480,10 @@ void TestCitySmokeOfFires(void)
 	for (ui = 0; ui < cSmoke.NumSources(); ui++)
 	{
 		aiSources[cSmoke.GetSource(ui)->uiKind]++;
+		for (uj = 0; (cSmoke.GetSource(ui)->uiKind == SO_Wood) && (uj < ui); uj++)
+		{
+			AssertFalse((cSmoke.GetSource(uj)->uiKind == SO_Wood) && (cSmoke.GetSource(uj)->uiFire == cSmoke.GetSource(ui)->uiFire));		//Each finds its own flame.
+		}
 	}
 	gcLogger.Info2(IntToString(aiFires[SO_Wood]), " fires of wood, ", IntToString(iByShack), " of them seen by a shelter, and ", IntToString(aiFires[SO_Oil]), " of oil", NULL);
 	AssertInt(aiFires[SO_Wood], aiSources[SO_Wood]);
@@ -487,6 +492,133 @@ void TestCitySmokeOfFires(void)
 	AssertTrue(aiFires[SO_Oil] > 5);
 	AssertTrue(iByShack > 0);
 	cSmoke.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the pixels in a flame's own air aren't as they were: those that are flame, and those that aren't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountInFlame(CCityArea* pcArea, CArrayTemplate<uint32>* pauiWithout, CArrayTemplate<uint32>* pauiWith, CLiveFlames* pcFlames, SSmokeSource* psSource, int32* piOver, int32* piRound)
+{
+	SFlameSeen*	psSeen;
+	size		uiPixel;
+	int32		x;
+	int32		y;
+
+	*piOver = 0;
+	*piRound = 0;
+	psSeen = pcFlames->FindSeen(psSource->uiFire);
+	AssertNotNull(psSeen);
+	for (y = Greater(0, psSeen->sCorner.y); y < Lesser(pcArea->GetHeight(), psSeen->sCorner.y + FLAME_FIELD_HEIGHT); y++)
+	{
+		for (x = Greater(0, psSeen->sCorner.x); x < Lesser(pcArea->GetWidth(), psSeen->sCorner.x + FLAME_FIELD_WIDTH); x++)
+		{
+			uiPixel = (size)y * pcArea->GetWidth() + x;
+			if (*pauiWith->Get(uiPixel) != *pauiWithout->Get(uiPixel))
+			{
+				((psSeen->psFlame->cPicture.Get(x - psSeen->sCorner.x, y - psSeen->sCorner.y) == COLOUR_CLEAR) ? *piRound : *piOver)++;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Smoke that begins in its flame's air is round the flame and hardly over it, and is the same drawn by many threads.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCitySmokeFromFlame(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	CCityThreads			cThreads;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pOne;
+	Ptr<CCityArea>			pMany;
+	CAreaMovers				cMovers;
+	CCityAir				cAir;
+	CCitySmoke				cSmoke;
+	CCitySmoke				cPuffs;
+	SSmokeSource*			psSource;
+	CArrayTemplate<uint32>	auiWithout;
+	CArrayTemplate<uint32>	auiSmoke;
+	int32					iOver;
+	int32					iRound;
+	int32					iAllOver;
+	int32					iAllRound;
+	int32					iPuffsOver;
+	int32					iPuffsRound;
+	int32					i;
+
+	cMaker.Init();
+	cMaker.Make(1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cThreads.Init(4);
+	gcObjects.DisableValidation();
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
+	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
+	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
+	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cAir.Init(&cMaker.mcGrid);
+	cSmoke.Init(&cMaker.mcGrid);
+	cPuffs.Init(&cMaker.mcGrid);
+	psSource = FindSmoky(&cSmoke, SO_Wood);
+	pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
+	pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
+	iAllOver = 0;
+	iAllRound = 0;
+	iPuffsOver = 0;
+	iPuffsRound = 0;
+	for (i = 0; i < TEST_SMOKE_TICKS; i++)
+	{
+		cAir.MoveTo(i * TEST_SMOKE_TICK, pOne->GetMiddle(), pSimulation->GetTraffic());
+		cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);
+		cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+		cPuffs.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers);
+		if (i % 20 != 19)
+		{
+			continue;
+		}
+		pOne->Draw(&cMovers);
+		KeepColours(pOne->GetImage(), &auiWithout);
+		pOne->Draw(&cSmoke);
+		KeepColours(pOne->GetImage(), &auiSmoke);
+		CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+		iAllOver += iOver;
+		iAllRound += iRound;
+		pMany->Draw(&cSmoke);
+		AssertInt(0, CountChangedColours(pMany->GetImage(), &auiSmoke));
+		cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);		//No time has gone by.
+		cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+		pOne->Draw(&cSmoke);
+		AssertInt(0, CountChangedColours(pOne->GetImage(), &auiSmoke));
+		auiSmoke.Kill();
+		pOne->Draw(&cPuffs);
+		KeepColours(pOne->GetImage(), &auiSmoke);
+		CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+		iPuffsOver += iOver;
+		iPuffsRound += iRound;
+		auiSmoke.Kill();
+		auiWithout.Kill();
+	}
+	gcLogger.Info2("Smoke is over ", IntToString(iAllOver), " pixels of a flame and ", IntToString(iAllRound), " round it, and puffs by themselves over ", IntToString(iPuffsOver), " and ", IntToString(iPuffsRound), NULL);
+	AssertTrue(iAllRound > 12 * 300);
+	AssertTrue(iAllOver * 3 < iPuffsOver);
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	cPuffs.Kill();
+	cSmoke.Kill();
+	cAir.Kill();
+	cMovers.Kill();
+	pMany = NULL;
+	pOne = NULL;
+	pSimulation = NULL;
+	cThreads.Kill();
+	cStore.Kill();
 	cMaker.Kill();
 }
 
@@ -523,6 +655,7 @@ void TestCitySmoke(void)
 	TestCitySmokeVaries();
 	TestCitySmokeOfFires();
 	TestCitySmokeOverArea();
+	TestCitySmokeFromFlame();
 	ObjectsKill(false);
 
 	TestStatistics();

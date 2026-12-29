@@ -40,23 +40,38 @@ struct SLiveFlame
 };
 
 
+//Where one is on the area.
+struct SFlameSeen
+{
+	uint32		uiOwn;		//There may be more than one with the same flame.
+	SLiveFlame*	psFlame;
+	SInt32Vec2	sCorner;	//Of its picture.
+	int32		iDepth;
+};
+
+
 //The flames that are seen, each with air of its own that goes on for as long as somebody's looking.  Those that aren't seen
 //cost nothing, and stay as they were until there's a new one that needs the room.
 class CLiveFlames
 {
 protected:
-	SLiveFlame*		mapsFlames[LIVE_FLAMES_MOST];
-	int32			miFlames;
+	SLiveFlame*					mapsFlames[LIVE_FLAMES_MOST];
+	int32						miFlames;
+	CArrayTemplate<SFlameSeen>	masSeen;		//This time.
 
 public:
 	void			Init(void);
 	void			Kill(void);
 
-	CColourPicture*	Get(uint32 uiOwn, int32 iTick);
+	SLiveFlame*		Get(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind = SFloat32Vec2(0.0f, 0.0f));	//In pixels a second, aside and up.
 	int32			NumFlames(void);
 
+	void			ClearSeen(void);
+	void			AddSeen(SFlameSeen* psSeen);
+	SFlameSeen*		FindSeen(uint32 uiOwn);
+
 protected:
-	SLiveFlame*		Find(uint32 uiOwn, int32 iTick);
+	SLiveFlame*		Find(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind);
 	void			Draw(SLiveFlame* psFlame);
 };
 

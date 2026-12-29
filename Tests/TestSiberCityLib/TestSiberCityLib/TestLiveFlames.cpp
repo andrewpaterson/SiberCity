@@ -82,7 +82,7 @@ void TestFlameFieldBurns(void)
 	iSparks = 0;
 	for (i = 0; i < 4000; i++)
 	{
-		pcField->Step();
+		pcField->Step(SFloat32Vec2(0.5f, 0.1f));
 		fHeat = 0.0f;
 		for (y = 0; y < FLAME_FIELD_HEIGHT; y++)
 		{
@@ -133,7 +133,7 @@ void TestLiveFlamesGoOn(void)
 	iThin = 0;
 	for (iTick = 0; iTick < 100; iTick++)
 	{
-		pcPicture = cFlames.Get(TEST_FLAME_OWN, iTick);
+		pcPicture = &cFlames.Get(TEST_FLAME_OWN, iTick)->cPicture;
 		if (iTick > 0)
 		{
 			AssertTrue(CountUnlike(pcPicture, &cBefore) > 10);
@@ -141,10 +141,10 @@ void TestLiveFlamesGoOn(void)
 			cBefore.Init();
 		}
 		cBefore.Copy(pcPicture);
-		AssertTrue(cFlames.Get(TEST_FLAME_OWN, iTick) == pcPicture);
+		AssertTrue(&cFlames.Get(TEST_FLAME_OWN, iTick)->cPicture == pcPicture);
 		AssertInt(0, CountUnlike(pcPicture, &cBefore));
-		AssertInt(0, CountUnlike(pcPicture, cAgain.Get(TEST_FLAME_OWN, iTick)));
-		AssertTrue(CountUnlike(pcPicture, cFlames.Get(TEST_FLAME_OWN + 1, iTick)) > 20);
+		AssertInt(0, CountUnlike(pcPicture, &cAgain.Get(TEST_FLAME_OWN, iTick)->cPicture));
+		AssertTrue(CountUnlike(pcPicture, &cFlames.Get(TEST_FLAME_OWN + 1, iTick)->cPicture) > 20);
 		AssertTrue(pcPicture->NumDrawn() > 100);
 		for (y = 0; y < pcPicture->GetHeight(); y++)
 		{
@@ -160,7 +160,7 @@ void TestLiveFlamesGoOn(void)
 	//After a long time it's only gone on by a few ticks.
 	cAgain.Get(TEST_FLAME_OWN, 100);
 	cAgain.Get(TEST_FLAME_OWN, 101);
-	AssertInt(0, CountUnlike(cAgain.Get(TEST_FLAME_OWN, 102), cFlames.Get(TEST_FLAME_OWN, 5000)));
+	AssertInt(0, CountUnlike(&cAgain.Get(TEST_FLAME_OWN, 102)->cPicture, &cFlames.Get(TEST_FLAME_OWN, 5000)->cPicture));
 
 	cBefore.Kill();
 	cAgain.Kill();
@@ -185,13 +185,13 @@ void TestLiveFlamesRoom(void)
 		cFlames.Get(ui, 0);
 	}
 	AssertInt(LIVE_FLAMES_MOST, cFlames.NumFlames());
-	pcKept = cFlames.Get(7, 1);
+	pcKept = &cFlames.Get(7, 1)->cPicture;
 	for (ui = 0; ui < LIVE_FLAMES_MOST - 1; ui++)
 	{
-		AssertTrue(cFlames.Get(1000 + ui, 1) != pcKept);
+		AssertTrue(&cFlames.Get(1000 + ui, 1)->cPicture != pcKept);
 	}
-	AssertTrue(cFlames.Get(7, 1) == pcKept);
-	AssertTrue(cFlames.Get(2000, 1)->NumDrawn() > 100);		//It looks like one of the others.
+	AssertTrue(&cFlames.Get(7, 1)->cPicture == pcKept);
+	AssertTrue(cFlames.Get(2000, 1)->cPicture.NumDrawn() > 100);		//It looks like one of the others.
 	AssertInt(LIVE_FLAMES_MOST, cFlames.NumFlames());
 	cFlames.Kill();
 }
@@ -302,6 +302,62 @@ void TestLiveFlamesInArea(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Smoke comes of it, that the wind takes along.  The flame doesn't know of either.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFlameFieldSmokes(void)
+{
+	CFlameField*	pcStill;
+	CFlameField*	pcBlown;
+	float64			fStill;
+	float64			fBlown;
+	float64			fStillAside;
+	float64			fBlownAside;
+	int32			iBad;
+	int32			iUnlike;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	pcStill = (CFlameField*)malloc(sizeof(CFlameField));
+	pcBlown = (CFlameField*)malloc(sizeof(CFlameField));
+	pcStill->Init(TEST_FLAME_OWN, 0.9f);
+	pcBlown->Init(TEST_FLAME_OWN, 0.9f);
+	fStill = 0.0;
+	fBlown = 0.0;
+	fStillAside = 0.0;
+	fBlownAside = 0.0;
+	iBad = 0;
+	iUnlike = 0;
+	for (i = 0; i < 2000; i++)
+	{
+		pcStill->Step(SFloat32Vec2(0.0f, 0.0f));
+		pcBlown->Step(SFloat32Vec2(1.5f, -0.5f));
+		for (y = 0; y < FLAME_FIELD_HEIGHT; y++)
+		{
+			for (x = 0; x < FLAME_FIELD_WIDTH; x++)
+			{
+				iUnlike += (pcStill->GetHeat(x, y) != pcBlown->GetHeat(x, y)) ? 1 : 0;
+				iBad += ((pcBlown->GetSmoke(x, y) >= 0.0f) && (pcBlown->GetSmoke(x, y) < 20000.0f)) ? 0 : 1;
+				fStill += pcStill->GetSmoke(x, y);
+				fBlown += pcBlown->GetSmoke(x, y);
+				fStillAside += pcStill->GetSmoke(x, y) * x;
+				fBlownAside += pcBlown->GetSmoke(x, y) * x;
+			}
+		}
+	}
+	free(pcBlown);
+	free(pcStill);
+	AssertInt(0, iUnlike);
+	AssertInt(0, iBad);
+	AssertTrue(fBlown > 0.0);
+	AssertTrue(fStill > fBlown);		//More of it is blown out of the side.
+	AssertTrue(fBlownAside / fBlown > fStillAside / fStill + 2.0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestLiveFlames(void)
@@ -310,6 +366,7 @@ void TestLiveFlames(void)
 
 	ObjectsInit();
 	TestFlameFieldBurns();
+	TestFlameFieldSmokes();
 	TestLiveFlamesGoOn();
 	TestLiveFlamesRoom();
 	TestLiveFlamesInArea();

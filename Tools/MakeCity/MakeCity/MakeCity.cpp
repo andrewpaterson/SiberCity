@@ -407,9 +407,9 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	{
 		cChanges.Choose(pArea, &pSimulation, pSimulation->GetTicks());
 		cDoors.Choose(pArea, &pSimulation, pSimulation->GetTicks());
-		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks());
 		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
-		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cMovers);
+		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks(), &cAir, iMilliseconds);
+		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cMovers, cMovers.GetFlames());
 		pArea->Draw(&cSmoke);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);

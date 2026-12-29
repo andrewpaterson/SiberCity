@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __FLAME_FIELD_H__
 #define __FLAME_FIELD_H__
-#include "BaseLib/PrimitiveTypes.h"
+#include "BaseLib/Float32Vec2.h"
 
 
 #define FLAME_FIELD_WIDTH	44
@@ -43,6 +43,8 @@ struct SFlameSpark
 //sides.  A cell is a pixel, and row 0 is the lowest.  How fast it goes sideways is kept on the left of each cell and how fast
 //it goes up on its bottom, so that the pressure takes out exactly what would make or lose air.
 //
+//Where the flame cools it turns to smoke, that goes with the same air and with the wind.  None of the rest depends on it.
+//
 //However long a step is it costs as much, so a faster flame takes longer steps and not more of them.
 class CFlameField
 {
@@ -51,6 +53,7 @@ protected:
 	float32			maafUp[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
 	float32			maafHeat[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
 	float32			maafPressure[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];		//One further up and to the right, with a border of open air that's always 0.
+	float32			maafSmoke[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];		//As CCitySmoke counts how thick it is.
 	float32			mafBurning[FLAME_FIELD_WIDTH];		//How strongly each column does.
 	float32			mfGust;
 	float32			mfStep;
@@ -59,9 +62,10 @@ protected:
 
 public:
 	void			Init(uint32 uiSeed, float32 fStep);
-	void			Step(void);
+	void			Step(SFloat32Vec2 sWind);		//How far it carries smoke aside and up in a time of 1, in cells.
 
 	float32			GetHeat(int32 x, int32 y);
+	float32			GetSmoke(int32 x, int32 y);
 	SFlameSpark*	GetSpark(int32 iSpark);
 
 protected:
@@ -73,6 +77,7 @@ protected:
 	void			Stir(void);
 	void			Turn(void);
 	void			Press(void);
+	void			Smoke(SFloat32Vec2 sWind);
 	void			Carry(void);
 	void			CarrySparks(void);
 };

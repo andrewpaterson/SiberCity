@@ -610,9 +610,9 @@ void CCityWindow::DrawArea(void)
 	iAnimation = (int32)(miAnimated / CITY_WINDOW_TICK_MILLISECONDS);
 	mcChanges.Choose(mpArea, &mpSimulation, iAnimation);
 	mcDoors.Choose(mpArea, &mpSimulation, mpSimulation->GetTicks());
-	mcMovers.Find(mpArea, &mpSimulation, iAnimation);
 	mcAir.MoveTo(miAnimated, mpArea->GetMiddle(), mpSimulation->GetTraffic());
-	mcSmoke.Find(&mpArea, &mcAir, miAnimated, &mcMovers);
+	mcMovers.Find(mpArea, &mpSimulation, iAnimation, &mcAir, miAnimated);
+	mcSmoke.Find(&mpArea, &mcAir, miAnimated, &mcMovers, mcMovers.GetFlames());
 	if (mbWind)
 	{
 		if (!mbArrows)

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __AREA_MOVERS_H__
 #define __AREA_MOVERS_H__
 #include "Carriers.h"
+#include "CityAir.h"
 #include "CityArea.h"
 #include "LiftPictures.h"
 #include "MoverOrder.h"
@@ -94,7 +95,8 @@ public:
 
 	void	SetFlames(bool bFlames);
 
-	void	Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
+	void	Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick, CCityAir* pcAir = NULL, int64 iMilliseconds = 0);
+	CLiveFlames*	GetFlames(void);
 	void	DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
 	size	NumSeen(void) const;
 	size	NumWrong(void);
@@ -133,7 +135,7 @@ protected:
 	void	AddInCab(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, size uiWork);
 	void	MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOutsiderWork* psWork, EWorkPicture ePicture, SInt32Vec3 sPlace);
 	void	AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork);
-	void	FindFlames(Ptr<CCityArea> pArea, int32 iTick);
+	void	FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir, int64 iMilliseconds);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 	bool	IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sCorner, int32 iDepth, uint8 uiTurn);

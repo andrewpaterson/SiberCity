@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_SMOKE_H__
 #include "CityArea.h"
 #include "CityAir.h"
+#include "LiveFlames.h"
 
 
 #define SMOKE_PUFFS			100		//The most that a plume has.
@@ -55,6 +56,7 @@ struct SSmokeKind
 	float32		fUneven;	//How much each comes and goes, and its puffs differ: 0 is hardly.
 	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white,
 	int32		iTonesApart;	//and how many lighter than that a puff may be, so that it billows.
+	bool		bInFlame;	//It begins in the air of its flame (CFlameField), and its puffs are only seen as they leave that.
 };
 
 
@@ -68,6 +70,7 @@ struct SSmokeSource
 	uint8			uiKind;		//ESmokeKind.
 	uint16			uiPad;
 	uint32			uiOwn;		//A number of its own, so that no two go together.
+	uint32			uiFire;		//Its flame's (GetFireNumber), if it has one.
 	float32			fSize;		//Of its kind's: how wide its puffs are,
 	float32			fRises;		//how fast they rise,
 	float32			fThick;		//how thick they are,
@@ -109,6 +112,14 @@ struct SSmokeDisc
 };
 
 
+//The smoke that's still in a flame's own air.
+struct SSmokeFlame
+{
+	SFlameSeen*	psSeen;		//Not held.
+	int32		iTone;
+};
+
+
 //The steam and smoke of a city over an area of it.
 //
 //Smoke has no cells.  A puff is a point that rises, widens and goes with the air where it is, so that it goes from the street's fine
@@ -125,6 +136,7 @@ protected:
 	CArrayTemplate<SSmokeSource>	masSources;
 	CArrayTemplate<SSmokePlume>		masPlumes;
 	CArrayTemplate<SSmokeDisc>		masDiscs;
+	CArrayTemplate<SSmokeFlame>		masFlames;
 	CArrayTemplate<int32>			maiThick;		//For each of the area's pixels, and all 0 but while it's drawn.
 	CArrayTemplate<int32>			maiTone;		//Each part of that times its tone.
 	uint32							mauiColours[SMOKE_TONES];	//In the area's own order.
@@ -134,7 +146,7 @@ public:
 	void			Init(CCityGrid* pcGrid);
 	void			Kill(void);
 
-	void			Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, CAreaOver* pcUnder);
+	void			Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, CAreaOver* pcUnder, CLiveFlames* pcFlames = NULL);
 	void			DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
 
 	size			NumSources(void) const;
@@ -157,10 +169,11 @@ protected:
 	void			AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow);
 	float32			GetCeiling(int32 x, int32 y);
 	bool			IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace);
-	void			AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth);
-	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, int32 iTone, SInt32Vec2 sNorth);
+	void			AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth, SFlameSeen* psFlame);
+	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, int32 iTone, SInt32Vec2 sNorth, SFlameSeen* psFlame);
 	void			MakeColours(bool bBlueFirst);
 	void			AddUp(const SAreaRows* psRows, SSmokeDisc* psDisc, int32 iTop, int32 iEnd);
+	void			AddFlame(const SAreaRows* psRows, SSmokeFlame* psFlame, int32 iTop, int32 iEnd);
 	void			MixRow(const SAreaRows* psRows, int32 y);
 };
 

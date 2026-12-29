@@ -37,7 +37,18 @@ static const uint16	gauiByOil[] = {PR_CarOnBlocks, PR_BurntCar, PR_TyreStack, PR
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether an oil drum burns, by its own number (GetOwnNumber) with its level from the ground's.
+// Its own number (GetOwnNumber), with its level from the ground's as an area's pictures have it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetFireNumber(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp)
+{
+	return GetOwnNumber((uint16)x, (uint16)y, (uint16)Greater(0, psProp->uiLevel - pcGrid->GetGroundLevel(x, y)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether an oil drum burns, by that number.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsFireLit(uint32 uiOwn) { return uiOwn % FIRES_ONE_IN == 0; }
@@ -76,7 +87,7 @@ ECityFire GetFire(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp)
 	int32		iX;
 	int32		iY;
 
-	uiOwn = GetOwnNumber((uint16)x, (uint16)y, (uint16)Greater(0, psProp->uiLevel - pcGrid->GetGroundLevel(x, y)));
+	uiOwn = GetFireNumber(pcGrid, x, y, psProp);
 	if ((psProp->uiProp != PR_OilDrum) || !IsFireLit(uiOwn))
 	{
 		return CF_None;

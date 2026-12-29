@@ -32,6 +32,7 @@ enum ECityFire
 };
 
 
+uint32		GetFireNumber(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 bool		IsFireLit(uint32 uiOwn);
 ECityFire	GetFire(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 

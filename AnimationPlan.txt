@@ -1,6 +1,6 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: you look at the fires' smoke (6f4b). Then f2, one fluid for the wind and the flame if they can share it, and f4, the
-  flame in the wind
+Next: you look at the wood fires' new smoke (6f4b). Then f2, one fluid for the wind and the flame if they can share it,
+  and f4, the flame in the wind
 Waiting on you: that look
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -101,12 +101,13 @@ Steps
    - A fan's 16 turns are drawn together, and only the fan's pixels again for each.
    - Pictures aren't made ahead after all. Scrolling a whole cell a frame over what hasn't been seen takes 1.3 ms, 99 frames
      in 100 are under 8 ms, and the longest of 1500 was 11 ms (856 by 480, 8 threads). The simulation, whoever goes about
-     and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time left over.
+     and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time
+     left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
    The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; f2 and f4
-   (the flame in the wind); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use
-   them.
+   (the flame in the wind); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as
+   other plans use them.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
       mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
@@ -202,6 +203,15 @@ f4b. Smoke from the fires, which you asked for on 2026-12-29: soft and grey from
     day, before f2 and f4 on your word. STOP here: you look at it.
     - TO DO, later on your word: the black is much too overpowering (you, 2026-12-29).
     - The grey was made darker and more see-through, and starts wide and thick round the flame, as you asked that day.
+    - The start of the grey over the flame was too abrupt (you, 2026-12-29). REBUILT that day the way you chose of five:
+      - Where the flame cools it turns to smoke in its own small sheet of air (CFlameField), so it curls as the flame does.
+        The wind takes it along once it's out of the flame. The flame itself doesn't know of it, and is the same to the bit.
+      - It's only drawn round the flame and between its tongues, never over them.
+      - Near the edges of the sheet it fades out and the puffs fade in by as much. Both are added up as one smoke.
+      - CAreaMovers::Find is given the air for it, so the air is moved first. f4 needs that too.
+      - It adds 0.015 ms a tick to a flame's 0.046.
+      - Only wood does it. The black can when it's come back to: it's the bInFlame of its row in CCitySmoke's table.
+      - A warm glow on the lowest of the smoke was the third of the five, for afterwards if it still needs it.
     - Two more rows in CCitySmoke's table. Black has one more thickness, that hides nearly all that's behind it.
     - What a drum burns goes by what's near it (CityFires): wood by shelters and shacks, oil by cars on blocks, burnt cars,
       tyres, coal conveyors and generators, and of the rest one in four burns oil. City 1 has 151 of wood and 57 of oil.

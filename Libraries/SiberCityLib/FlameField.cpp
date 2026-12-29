@@ -43,6 +43,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLARE_MOST		0.75f
 #define SPARK_TIME		3.5f
 #define PRESSURE_TIMES	8
+#define SMOKE_MADE		1150.0f		//In a time of 1, where most of it is.
+#define SMOKE_COOL		0.03f		//Heat is smoke's from here,
+#define SMOKE_MOST		0.16f		//most of all here,
+#define SMOKE_HOT		0.42f		//and not past here.
+#define SMOKE_LOST		0.036f		//Of it, in a time of 1.
+#define SMOKE_SPREADS	0.14f		//How much of it goes to the cells beside, in a time of 1.
+#define SMOKE_LIFTS		0.45f		//How fast it rises through the air.
+#define SMOKE_FREE		24.0f		//Cells up, until which the flame shelters it from the wind.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -68,6 +76,7 @@ void CFlameField::Init(uint32 uiSeed, float32 fStep)
 //
 //////////////////////////////////////////////////////////////////////////
 float32 CFlameField::GetHeat(int32 x, int32 y) { return maafHeat[y][x]; }
+float32 CFlameField::GetSmoke(int32 x, int32 y) { return maafSmoke[y][x]; }
 SFlameSpark* CFlameField::GetSpark(int32 iSpark) { return &masSparks[iSpark]; }
 
 
@@ -97,13 +106,14 @@ float32 CFlameField::GetPart(float32 fPart) { return 1.0f - powf(1.0f - fPart, m
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CFlameField::Step(void)
+void CFlameField::Step(SFloat32Vec2 sWind)
 {
 	Burn();
 	Push();
 	Stir();
 	Turn();
 	Press();
+	Smoke(sWind);
 	Carry();
 	CarrySparks();
 }
@@ -352,6 +362,49 @@ static void GetBetween(float32* pfDest, const float32* pfCells, const float32* p
 		iCell = iY * FIELD_ACROSS + iX;
 		pfDest[i] = (pfCells[iCell] * (1.0f - fX) + pfCells[iCell + 1] * fX) * (1.0f - fY) + (pfCells[iCell + FIELD_ACROSS] * (1.0f - fX) + pfCells[iCell + FIELD_ACROSS + 1] * fX) * fY;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Smoke comes of what's just cool enough, and is carried by the air, and by
+// the wind as well once it's out of the flame.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFlameField::Smoke(SFloat32Vec2 sWind)
+{
+	float32	aafSmoke[FLAME_FIELD_ROWS][FIELD_ACROSS];
+	float32	afRow[FIELD_ACROSS];
+	float32	afX[FIELD_ACROSS];
+	float32	afY[FIELD_ACROSS];
+	float32	fFree;
+	float32	fHeat;
+	float32	fMade;
+	float32	fKept;
+	float32	fSpread;
+	int32	x;
+	int32	y;
+
+	memset(aafSmoke, 0, sizeof(aafSmoke));
+	fKept = 1.0f - GetPart(SMOKE_LOST);
+	fSpread = SMOKE_SPREADS * mfStep;
+	for (y = 0; y < FIELD_H; y++)
+	{
+		fFree = ((float32)y < SMOKE_FREE) ? (float32)y / SMOKE_FREE : 1.0f;
+		for (x = 0; x < FIELD_W; x++)
+		{
+			afX[x] = (float32)x - (0.5f * (maafAside[y][x] + maafAside[y][x + 1]) + sWind.x * fFree) * mfStep;
+			afY[x] = (float32)y - (0.5f * (maafUp[y][x] + maafUp[y + 1][x]) + SMOKE_LIFTS + sWind.y * fFree) * mfStep;
+		}
+		GetBetween(afRow, maafSmoke[0], afX, afY, FIELD_W);
+		for (x = 0; x < FIELD_W; x++)
+		{
+			fHeat = maafHeat[y][x];
+			fMade = (fHeat < SMOKE_MOST) ? (fHeat - SMOKE_COOL) / (SMOKE_MOST - SMOKE_COOL) : (SMOKE_HOT - fHeat) / (SMOKE_HOT - SMOKE_MOST);
+			aafSmoke[y][x] = (afRow[x] * (1.0f - 2.0f * fSpread) + (((x > 0) ? afRow[x - 1] : 0.0f) + ((x < FIELD_W - 1) ? afRow[x + 1] : 0.0f)) * fSpread) * fKept + ((fMade > 0.0f) ? fMade * SMOKE_MADE * mfStep : 0.0f);
+		}
+	}
+	memcpy(maafSmoke, aafSmoke, sizeof(aafSmoke));
 }
 
 

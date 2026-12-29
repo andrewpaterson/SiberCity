@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLAME_FOOT_HALF		7.6f
 #define FLAME_STEPS			2		//For each tick that it's drawn in,
 #define FLAME_STEP			0.9f	//of this long.  Longer than 1, and the flame comes apart.
+#define FLAME_TIMES_A_SECOND	(FLAME_STEP * FLAME_STEPS * 20.0f)	//Of the field's, as there are 20 ticks in one.
 #define FLAME_TICKS_MOST	3		//That it goes on by at once, if it wasn't drawn in some.
 #define FLAME_BEFORE		30		//Steps, for one that's only just seen to be burning already.
 #define SPARK_HOT			6.0f
@@ -44,7 +45,11 @@ static const uint32	gauiFlameColours[FLAME_COLOURS] = {0x7a2a5e, 0xc63a5c, 0xf07
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CLiveFlames::Init(void) { miFlames = 0; }
+void CLiveFlames::Init(void)
+{
+	miFlames = 0;
+	masSeen.Init();
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -55,6 +60,7 @@ void CLiveFlames::Kill(void)
 {
 	int32	i;
 
+	masSeen.Kill();
 	for (i = 0; i < miFlames; i++)
 	{
 		mapsFlames[i]->cPicture.Kill();
@@ -73,12 +79,42 @@ int32 CLiveFlames::NumFlames(void) { return miFlames; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those on the area since they were last cleared, for the smoke that comes of
+// them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLiveFlames::ClearSeen(void) { masSeen.ReInit(); }
+void CLiveFlames::AddSeen(SFlameSeen* psSeen) { masSeen.Add(psSeen); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+SFlameSeen* CLiveFlames::FindSeen(uint32 uiOwn)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSeen.NumElements(); ui++)
+	{
+		if (masSeen.Get(ui)->uiOwn == uiOwn)
+		{
+			return masSeen.Get(ui);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The one that's known, or a new one: in the place of whichever hasn't been
 // seen for longest, once there are as many as there can be.  If all of them
 // are seen now, it looks like one of those.
 //
 //////////////////////////////////////////////////////////////////////////
-SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
+SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind)
 {
 	SLiveFlame*	psFlame;
 	int32		iOldest;
@@ -113,7 +149,7 @@ SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
 	psFlame->cField.Init(uiOwn, FLAME_STEP);
 	for (i = 0; i < FLAME_BEFORE; i++)
 	{
-		psFlame->cField.Step();
+		psFlame->cField.Step(sWind);
 	}
 	Draw(psFlame);
 	return psFlame;
@@ -127,24 +163,25 @@ SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
 // in, as when frames are slow, and not with all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-CColourPicture* CLiveFlames::Get(uint32 uiOwn, int32 iTick)
+SLiveFlame* CLiveFlames::Get(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind)
 {
 	SLiveFlame*	psFlame;
 	int32		iSteps;
 	int32		i;
 
-	psFlame = Find(uiOwn, iTick);
+	sWind.Init(sWind.x / FLAME_TIMES_A_SECOND, sWind.y / FLAME_TIMES_A_SECOND);
+	psFlame = Find(uiOwn, iTick, sWind);
 	if (psFlame->iTick != iTick)
 	{
 		iSteps = (iTick > psFlame->iTick) ? Lesser(iTick - psFlame->iTick, FLAME_TICKS_MOST) * FLAME_STEPS : FLAME_STEPS;
 		psFlame->iTick = iTick;
 		for (i = 0; i < iSteps; i++)
 		{
-			psFlame->cField.Step();
+			psFlame->cField.Step(sWind);
 		}
 		Draw(psFlame);
 	}
-	return &psFlame->cPicture;
+	return psFlame;
 }
 
 

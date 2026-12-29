@@ -132,6 +132,7 @@ void CAreaMovers::Kill(void)
 //
 //////////////////////////////////////////////////////////////////////////
 size CAreaMovers::NumSeen(void) const { return masSeen.NumElements(); }
+CLiveFlames* CAreaMovers::GetFlames(void) { return &mcFlames; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1000,16 +1001,19 @@ void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 // The flames of some of the oil drums.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick)
+void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir, int64 iMilliseconds)
 {
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
 	SAreaMover			sMover;
 	SInt32Vec3			sTop;
 	SInt32Vec2			sPlace;
+	SFlameSeen			sSeen;
+	SFloat32Vec2		sWind;
 	uint32				uiOwn;
 	size				ui;
 
+	mcFlames.ClearSeen();
 	sMover.Init();
 	for (ui = 0; mbFlames && (ui < pArea->NumShown()); ui++)
 	{
@@ -1027,10 +1031,21 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick)
 		sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
 		sPlace = GetPlaceOn(psProp, sTop);
 		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
-		sMover.pcPicture = mcFlames.Get(uiOwn, iTick);
+		sWind.Init(0.0f, 0.0f);
+		if (pcAir != NULL)
+		{
+			sWind = pcAir->GetAir(SInt32Vec3(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + sTop.z), iMilliseconds);
+			sWind.Init((sWind.x - sWind.y) * CELL_HALF_WIDTH / CELL_METRES, -(sWind.x + sWind.y) * CELL_HALF_HEIGHT / CELL_METRES);
+		}
+		sSeen.uiOwn = uiOwn;
+		sSeen.psFlame = mcFlames.Get(uiOwn, iTick, sWind);
+		sMover.pcPicture = &sSeen.psFlame->cPicture;
 		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + LIVE_FLAME_FOOT + 1);
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
 		AddOnProp(pArea, &sMover, sPlace);
+		sSeen.sCorner = sMover.sCorner;
+		sSeen.iDepth = sMover.iDepth;
+		mcFlames.AddSeen(&sSeen);
 	}
 }
 
@@ -1664,9 +1679,10 @@ void CAreaMovers::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whoever and whatever is in the area now, to be drawn with it from the next time.  iTick is what flames, dishes and beacons go by.
+// pcAir is as it is at iMilliseconds of the same clock, and blows the flames' smoke.  It may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
+void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick, CCityAir* pcAir, int64 iMilliseconds)
 {
 	size	ui;
 
@@ -1681,7 +1697,7 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	FindTrains(pArea, pcSimulation, iTick);
 	FindGlassLifts(pArea, pcSimulation);
 	FindOutsiders(pArea, pcSimulation);
-	FindFlames(pArea, iTick);
+	FindFlames(pArea, iTick, pcAir, iMilliseconds);
 	FindTurning(pArea, iTick);
 	FindFilled(pArea, pcSimulation->GetBehaviour());
 	mauiPut.ReInit();
