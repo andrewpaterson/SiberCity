@@ -81,7 +81,7 @@ void	ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker);
 bool	LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes);
 
 bool	IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y);
-bool	IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace);
+bool	IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace, bool bMoving = false);
 bool	DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond);
 int32	CountTouching(CCityTraffic* pcTraffic);
 

@@ -162,6 +162,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iTouching;
 	int32					iOffRoad;
 	int32					iOnPeople;
+	int32					iThrough;
 	int32					iAgainst;
 	int32					iCrossed;
 	int32					iLongest;
@@ -186,6 +187,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	iTouching = 0;
 	iOffRoad = 0;
 	iOnPeople = 0;
+	iThrough = 0;
 	iAgainst = 0;
 	iCrossed = 0;
 	iLongest = 0;
@@ -242,7 +244,8 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 				continue;
 			}
 			iPeople++;
-			iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
+			iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace, true) ? 1 : 0;
+			iThrough += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
 		}
 	}
 
@@ -252,6 +255,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	AssertInt(0, iTouching);
 	AssertInt(0, iOffRoad);
 	AssertInt(0, iOnPeople);
+	AssertTrue(iThrough * 100 < iPeople);		//Whoever has waited long for a queue that stands goes through it.
 	AssertInt(0, iAgainst);
 	AssertTrue(iCrossed > 500);
 	AssertTrue(iPeople > 100);

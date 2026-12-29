@@ -354,7 +354,7 @@ bool IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y)
 // Whether any vehicle's over a place.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
+bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace, bool bMoving)
 {
 	SCityVehicle*	psVehicle;
 	size			ui;
@@ -362,7 +362,7 @@ bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if (pcTraffic->IsAbout(psVehicle) && (abs(psVehicle->sPlace.z - sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
+		if (pcTraffic->IsAbout(psVehicle) && (!bMoving || (psVehicle->iSpeed != 0)) && (abs(psVehicle->sPlace.z - sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
 		{
 			return true;
 		}

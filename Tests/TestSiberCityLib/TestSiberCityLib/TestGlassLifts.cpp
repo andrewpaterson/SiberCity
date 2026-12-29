@@ -33,6 +33,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_GLASS_LEAST	16			//Storeys of a tower that has one.
 #define TEST_GLASS_STEPS	4			//As many storeys lower as its corner may be.
 #define TEST_GLASS_TICKS	2400
+#define TEST_GLASS_OVER		4			//Storeys up, over what stands before it on the street.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -198,7 +199,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 			AssertInt(uiCore, sShown.uiGlassLift);
 			AssertInt(pSimulation->GetWays()->GetFloorHeight(SInt32Vec2(psCore->sLift.x * PATTERN_SIZE, psCore->sLift.y * PATTERN_SIZE), 0) + psCar->GetHeight(), sShown.sPlace.z);
 			iMoving += (psCar->iGone != 0) ? 1 : 0;
-			if (iTick % 20 == 0)
+			if ((iTick % 20 == 0) && (psCar->iStorey >= TEST_GLASS_OVER))
 			{
 				sAt = GetMoverPlace(pArea, SInt32Vec3(sShown.sPlace.x, sShown.sPlace.y, sShown.sPlace.z + 5 * WALK_UNITS));
 				if ((sAt.x < 0) || (sAt.y < 0) || (sAt.x >= pArea->GetWidth()) || (sAt.y >= pArea->GetHeight()))

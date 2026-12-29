@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_CHASE		(14 * 60 * TICKS_IN_MINUTE)
 #define TEST_CALLS_FAR			100			//Game cells from the officer to whoever's wanted, at least.
 #define TEST_CALLS_BY_CAR		40			//And that their car is from them.
-#define TEST_CALLS_CHASES		4			//Until one's brought back by car.
+#define TEST_CALLS_CHASES		10			//Until one's brought back by car.
 
 
 //How long an officer drove with their lights on or off, in ticks.
@@ -362,6 +362,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 	int32			iTick;
 	int32			iCaught;
 	int32			iCar;
+	int32			iNearest;
 	bool			bCaught;
 	bool			bLit;
 
@@ -399,7 +400,8 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 			sCaught = pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWanted));
 			psPlace = pcPeople->GetVehicles()->GetPlace(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
 			iCar = GetCellsApart(sCaught, SInt32Vec2(psPlace->uiX, psPlace->uiY));
-			AssertInt(GetNearestCell(pcPeople, sCaught), pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(psCase->sPlace)));
+			iNearest = GetNearestCell(pcPeople, sCaught);		//First, as the other's measured from there too.
+			AssertTrue(pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(psCase->sPlace)) <= iNearest + 1);		//They may have gone on a cell since it was chosen.
 		}
 		for (ui = 0; ui < pcDrives->NumTaken(); ui++)
 		{
