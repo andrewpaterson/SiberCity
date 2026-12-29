@@ -476,7 +476,7 @@ void CCityBehaviour::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 	for (i = 0; (i < FAR_BEAT_TRIES) && (iFound < FAR_BEAT_FOUND); i++)
 	{
 		//A little way from where they'd park if they can walk there, or right beside it.
-		psFoot = mcDrives.GetWays()->GetFoot(Random(0, (int32)mcVehicles.NumPlaces() - 1));
+		psFoot = mcDrives.GetWays()->GetFoot(Random(0, (int32)mcVehicles.NumOffRoads() - 1));
 		sCell.x = psFoot->sCell.x + Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
 		sCell.y = psFoot->sCell.y + Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
 		sCell = msParts.pcPaths->IsWithin(psFoot->sCell, sCell, FAR_BEAT_WALK * 2) ? sCell : psFoot->sCell;

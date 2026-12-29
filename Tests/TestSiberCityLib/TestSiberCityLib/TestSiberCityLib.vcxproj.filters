@@ -240,6 +240,9 @@
     <ClCompile Include="TestCityGrief.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityClinics.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityHurt.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

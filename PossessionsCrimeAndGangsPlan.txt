@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 9 are built; 10 to 13 are planned
-Next: part 10 (crimes that need no gang), once the user says so
+Next: nothing until the user has looked at parts 5 to 9; then part 10 (crimes that need no gang)
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -401,6 +401,11 @@ On 2026-12-28:
   never turns off into the streets.
 - The twenty ornaments and the doors of all twelve styles are fine as they're painted.
 
+On 2026-12-29:
+- An ambulance that can't park near enough stops in the road with its lights on. Others wait behind it or go round until
+  the stretcher is in.
+- Parts 10 to 13 aren't started yet, so that you can look at parts 5 to 9 first.
+
 Questions for you
 =================
 None are open.
@@ -800,7 +805,19 @@ Badly hurt, and death, is built (2026-12-29):
   cities 68 of 77 were reached.
 - An ambulance comes from anywhere in the city, and goes to a hospital that it can stop at. Before, nobody could have been
   fetched from some districts: in eight cities 69% of those asked about could, and now 83%.
-- Not done: clinics near the worst streets that stay open at night.
+- An ambulance that can't park near enough stops in the road, by the pavement, where there's room to go round it. A big
+  city has 1,000 to 1,800 places for that. In the same eight cities 99% could now be fetched. The rest are at the very
+  edge, far from any road.
+- In eight days of four big cities 68 went down, 63 were reached and 60 got to a hospital. Nobody had to get up by
+  themselves, and before one or two in each city did. The other traffic goes round, and hardly ever has to wait.
+- The clinic nearest to each slum is open at night too, two in a big city. Two medics have half of the week each, and
+  the city pays them. It's open for two thirds to nine tenths of the night, as the medic has a meal or is out. Only one
+  or two people come in four nights.
+- Those medics also go out to whoever is badly hurt near them, as the ones in the streets do. In a test both who went
+  down beside a clinic were reached from there. In 16 ordinary days nobody went down near enough for that.
+- Mended on the way: a taxi driver could lose their work on the first day, as the way to their stand was reckoned as too
+  long. In one city that was so for about a quarter of them. They keep the taxi at home and drive there, so it doesn't
+  count now. In three cities every taxi still had its driver after three days.
 
 Sadness and grief is built (2026-12-29):
 - In a test city of 2,000, six died who each had a partner and somebody else at home. Thirty grieved for them. They came

@@ -69,6 +69,7 @@ protected:
 	CArrayTemplate<SOwnedVehicle>	masVehicles;
 	CArrayTemplate<uint16>			mauiParked;		//Which of them is in each place or has it kept for it, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>			mauiOwned;		//By place: whose own place it is, or BEHAVIOUR_NONE.
+	size							muiOffRoads;	//The places before those that are PARKING_IN_ROAD.
 	CArrayTemplate<uint8>			mauiDriven;		//By vehicle: 1 while it's on its way to its place.
 	CArrayTemplate<uint16>			mauiOf;			//By household, as far as any has one: its first, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>			mauiOfPosts;	//By post, the same: what whoever has it drives.
@@ -101,6 +102,7 @@ public:
 
 	size			NumVehicles(void) const;
 	size			NumPlaces(void) const;
+	size			NumOffRoads(void) const;
 	SOwnedVehicle*	Get(size uiVehicle);
 	SOwnedVehicle*	FindAt(SInt32Vec2 sCell);
 	uint16			GetOf(uint16 uiHousehold);

@@ -135,6 +135,11 @@ protected:
 	void		FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pasFree);
 	void		AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree);
 	SInt32Vec2	FindRankSpot(SInt32Vec2 sFoot, CArrayTemplate<SInt32Vec2>* pasRanks);
+	void		GiveToNearest(uint16 uiPost, CArrayTemplate<SJobless>* pasFree);
+	void		AddNightClinics(CArrayTemplate<SJobless>* pasFree);
+	uint16		FindClinicNear(SInt32Vec2 sMiddle);
+	uint32		FindMedicsChair(uint16 uiClinic);
+	void		AddNightMedics(uint16 uiClinic, CArrayTemplate<SJobless>* pasFree);
 	void		AddTaxis(void);
 	bool		IsPostAt(uint16 uiArea, uint32 uiSpot);
 	uint32		FindDriversSpot(uint16 uiArea);

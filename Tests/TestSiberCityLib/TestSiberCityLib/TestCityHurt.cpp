@@ -418,6 +418,7 @@ static void TestShown(CCityMaker* pcMaker)
 	{
 		AssertTrue(GoDownNext(pcPeople, &uiNext, HB_Fall) != BEHAVIOUR_NONE);
 	}
+	pcPeople->GetHurt(0)->uiUntil -= MINUTES_IN_DAY;		//Nobody could be with them in time.
 	iLying = 0;
 	iBlood = 0;
 	iCovered = 0;

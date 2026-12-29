@@ -562,6 +562,7 @@ public:
 	void				PassAdvertising(void);
 	void				PassBusinesses(void);
 	bool				IsShutDown(uint16 uiArea);
+	bool				IsNightMedics(uint16 uiPost);
 	int32				GetPlacePrice(uint16 uiArea);
 	bool				FindTaker(uint16 uiArea);
 
@@ -601,6 +602,7 @@ protected:
 	void				EmptyHolder(uint32 uiHolder);
 	bool				IsOutOfReach(uint16 uiWho);
 	uint32				FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom);
+	bool				IsMedicsPost(uint16 uiPost) override;
 	bool				IsAnyHurtWaiting(void);
 	bool				IsToBeFetched(SHurt* psHurt);
 	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);

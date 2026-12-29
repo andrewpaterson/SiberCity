@@ -384,9 +384,37 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 			return uiSoonest;
 		}
 	}
+	if (mpcPeople->IsForHurt(uiVehicle) && !IsByOwnPlace(uiVehicle, uiWho, sTo))
+	{
+		return FindPlaceForHurt(uiVehicle, sTo, DRIVE_FETCHED_WALK);
+	}
 	iFar = IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
-	iFar = mpcPeople->IsForHurt(uiVehicle) ? DRIVE_PARK_FETCHED : iFar;
 	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, IsByOwnPlace(uiVehicle, uiWho, sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where an ambulance stops for somebody who's badly hurt or has died: a place to park near them, or else as near as it gets in the road, or else
+// anywhere that a stretcher can be pushed to.  BEHAVIOUR_NONE if there's nowhere that it gets to and back from.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
+{
+	uint16	auiTo[3];
+	int32	i;
+
+	auiTo[0] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_HELP_FAR, false);
+	auiTo[1] = mpcVehicles->FindPlace(sTo, DRIVE_PARK_FETCHED, PARKING_IN_ROAD);
+	auiTo[2] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FETCHED, false);
+	for (i = 0; i < 3; i++)
+	{
+		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(auiTo[i])->sCell, sTo, iWalk) : mpcWays->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
+		{
+			return auiTo[i];
+		}
+	}
+	return BEHAVIOUR_NONE;
 }
 
 
@@ -454,19 +482,30 @@ bool CCityDrives::IsByOwnPlace(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the roads go from where it stands to a place, and from there back to its own.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo)
+{
+	SOwnedVehicle*	psVehicle;
+
+	psVehicle = mpcVehicles->Get(uiVehicle);
+	return ((psVehicle->uiPlace == uiTo) || (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX)) && ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (psVehicle->uiOwnPlace == uiTo) || (mpcWays->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the roads go from where it stands to a place that it could be left in, near enough to a game cell of the streets to walk, and
 // from there back to its own.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 {
-	SOwnedVehicle*	psVehicle;
-	uint16			uiTo;
+	uint16	uiTo;
 
-	psVehicle = mpcVehicles->Get(uiVehicle);
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	return (uiTo != BEHAVIOUR_NONE) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) && (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX) &&
-		((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (mpcWays->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
+	return (uiTo != BEHAVIOUR_NONE) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) && IsWayThereAndBack(uiVehicle, uiTo);
 }
 
 
@@ -598,6 +637,7 @@ int32 CCityDrives::Skip(uint16 uiVehicle)
 	int32	iTicks;
 
 	iTicks = mpcWays->GetTicks(mpcVehicles->Get(uiVehicle)->uiPlace, GetDrive(uiVehicle)->uiTo);
+	mpcTraffic->TakeAway(mpcVehicles->Get(uiVehicle)->uiPlace);
 	mpcVehicles->MoveTo(uiVehicle, GetDrive(uiVehicle)->uiTo);
 	End(uiVehicle);
 	return (iTicks != INT32_MAX) ? DRIVE_LONGER(iTicks) : 0;
@@ -682,7 +722,10 @@ void CCityDrives::Tick(void)
 		}
 		else if ((psDrive->uiState == DR_Driving) && mpcTraffic->IsThere(psDrive->uiTraffic))
 		{
-			mpcTraffic->EndTrip(psDrive->uiTraffic);
+			if (!mpcTraffic->IsStanding(mpcTraffic->GetVehicle(psDrive->uiTraffic)))
+			{
+				mpcTraffic->EndTrip(psDrive->uiTraffic);
+			}
 			mpcVehicles->SetDriven(uiVehicle, false);
 			psDrive->uiState = DR_There;
 			if (psDrive->uiRiders == 0)
@@ -704,13 +747,17 @@ uint16 CCityDrives::GetTraffic(uint16 uiVehicle) { return (GetState(uiVehicle) =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which one of the traffic's vehicles is, or BEHAVIOUR_NONE if it's nobody's.
+// Which one of the traffic's vehicles is, whether it's driven or stands in the road, or BEHAVIOUR_NONE if it's nobody's.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityDrives::FindDriven(uint16 uiTraffic)
 {
 	size	ui;
 
+	if (mpcTraffic->GetTrip(uiTraffic)->uiState == TS_Standing)
+	{
+		return mpcVehicles->GetParked(mpcTraffic->GetTrip(uiTraffic)->uiTo);
+	}
 	for (ui = 0; ui < mauiTaken.NumElements(); ui++)
 	{
 		if ((GetTaken(ui)->uiState == DR_Driving) && (GetTaken(ui)->uiTraffic == uiTraffic))

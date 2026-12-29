@@ -258,7 +258,7 @@ int32 CCityBehaviour::GetPlacePrice(uint16 uiArea)
 	iWages = 0;
 	for (ui = 0; ui < NumPosts(); ui++)
 	{
-		iWages += (GetPost(ui)->uiWorkplace == uiArea) ? (int32)GetPost(ui)->uiWage * WORK_DAYS : 0;
+		iWages += ((GetPost(ui)->uiWorkplace == uiArea) && !IsNightMedics(ui)) ? (int32)GetPost(ui)->uiWage * WORK_DAYS : 0;
 	}
 	return Greater(iWages * PRICE_WEEKS, PRICE_LEAST);
 }
@@ -283,7 +283,7 @@ uint16 CCityBehaviour::FindPostOfOwner(uint16 uiArea)
 	for (ui = 0; ui < NumPosts(); ui++)
 	{
 		psPost = GetPost(ui);
-		if ((psPost->uiWorkplace != uiArea) || (psPost->uiWage == 0) || (psPost->uiWho != BEHAVIOUR_NONE))
+		if ((psPost->uiWorkplace != uiArea) || (psPost->uiWage == 0) || (psPost->uiWho != BEHAVIOUR_NONE) || IsNightMedics(ui))
 		{
 			continue;
 		}

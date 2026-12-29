@@ -59,7 +59,8 @@ struct SDriveWay
 struct SDriveEnd
 {
 	uint16		uiLane;			//The lane by it.  CITY_NONE if nothing can be driven there.
-	bool		bKerb;			//It's at the lane's own kerb.
+	bool		bKerb;			//It's at the lane's own kerb,
+	bool		bInRoad;		//and whatever stops there stands in the lane, for the others to go round it.
 	bool		bBacked;		//It's backed into all of the way from the road.
 	int32		iAlong;			//How far along the lane it is, or its way in.
 	int32		iAside;			//How far to the lane's left, at a kerb.
@@ -132,6 +133,7 @@ protected:
 	void		FindFromRoads(void);
 	void		AddKerbs(uint16 uiLane);
 	bool		FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd);
+	bool		FindInRoad(SParkingPlace* psPlace, SDriveEnd* psEnd);
 	bool		FindWays(uint16 uiPlace, SDriveEnd* psEnd);
 	bool		HasRoomToBack(SDriveEnd* psEnd);
 	bool		FindLaneBeside(SInt32Vec2 sPlace, ECitySide eToRoad, SDriveEnd* psEnd);

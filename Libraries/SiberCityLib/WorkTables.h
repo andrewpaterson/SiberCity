@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WORK_KIND_NONE		0xff
 #define WORK_SHIFTS_MOST	4
+#define NIGHT_FROM			(23 * 60 + 15)		//When a shop's evening is over, for whoever's there by night.
 
 
 //When somewhere's worked.
@@ -35,6 +36,7 @@ enum EWorkShifts
 	WS_Evening,		//After they've gone.
 	WS_Always,		//By day and by night all week, so there are two posts at each place.
 	WS_Round,		//The same with never a gap: four, two of them by night, with half of the week each.
+	WS_Night,		//The same, only by night: two, with half of the week each.
 	WS_Counter,		//A shop's, from early until late, so there are two again, and it's shut one day a week.
 	WS_ShopDay,		//The same but for one of them, by day.
 	WS_Late,		//The same, from the afternoon until the small hours.

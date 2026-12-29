@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityBehaviour.h"
 #include "CityTraffic.h"
+#include "ShopTables.h"
 
 
 #define HURT_ONE_IN			5000	//Days until somebody grown's badly hurt, more or less: about two people a day in a city of 12,000.
@@ -170,6 +171,32 @@ uint16 CCityBehaviour::FindOneNear(uint16 uiWho)
 	}
 	return uiFound;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever has it is in a clinic near the slums at night.  They go out to those who are badly hurt too, as a medic in the streets does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsNightMedics(uint16 uiPost)
+{
+	const SWorkKind*	psKind;
+
+	if ((GetPost(uiPost)->sHours.uiFrom != NIGHT_FROM) || (GetPost(uiPost)->uiTask != PTA_Work))
+	{
+		return false;
+	}
+	psKind = GetWorkOf(uiPost);
+	return (psKind != NULL) && (psKind->uiOpens == SV_Clinic);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsMedicsPost(uint16 uiPost) { return CPersonWorld::IsMedicsPost(uiPost) || IsNightMedics(uiPost); }
 
 
 //////////////////////////////////////////////////////////////////////////

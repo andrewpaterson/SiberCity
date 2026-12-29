@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GET_BY_STREET		(-90)
 #define GET_BY_APART		550						//So that they're this far apart, which is a little more than any of them is wide.
 #define GET_BY_LEAVES		(TRAFFIC_CELL * 5 / 4)	//How far into a junction it stays to that side, until its back is past whoever stands before it.
+#define GET_BY_FROM			(5 * TRAFFIC_CELL)		//How far behind one that stands in the road something begins to move over, to go round it.
 #define GET_BY_TAIL			300						//How much farther back its own back may still be, when it counts as the one in front.
 
 
@@ -83,8 +84,43 @@ bool CCityTraffic::GoesPast(SCityVehicle* psUrgent, SCityVehicle* psOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it goes round one that stands in the road, as it isn't going to somewhere right there itself.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::GoesRound(SCityVehicle* psVehicle, SCityVehicle* psOther)
+{
+	if (!IsStanding(psOther) || psVehicle->bOffRoad || psVehicle->bCrossing)
+	{
+		return false;
+	}
+	return !IsOnLastLane(psVehicle) || (GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - psOther->iAlong > MAKE_WAY_STOP / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's beside one that stands in the road, or is about to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsByStanding(SCityVehicle* psVehicle)
+{
+	SCityVehicle*	psOther;
+
+	psOther = (psVehicle->uiBehind != CITY_NONE) ? masVehicles.Get(psVehicle->uiBehind) : NULL;
+	if ((psOther != NULL) && IsStanding(psOther) && !psVehicle->bCrossing && (psVehicle->iAlong - psOther->iAlong < (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[psOther->uiKind].iLength) / 2))
+	{
+		return true;
+	}
+	psOther = (psVehicle->uiAhead != CITY_NONE) ? masVehicles.Get(psVehicle->uiAhead) : NULL;
+	return (psOther != NULL) && (psOther->iAlong - psVehicle->iAlong < GET_BY_FROM) && GoesRound(psVehicle, psOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far to its lane's left it's to be: by the kerb if something with its lights on comes behind it, or to the right for that one while it
-// goes by.  0 for the rest, and for whoever has one between them that can't make way: it'd be no use, and they'd wait for each other.
+// goes by, as it is for one that stands in the road.  0 for the rest, and for whoever has one between them that can't make way: it'd be no
+// use, and they'd wait for each other.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityTraffic::FindWayMade(SCityVehicle* psVehicle)
@@ -94,6 +130,10 @@ int32 CCityTraffic::FindWayMade(SCityVehicle* psVehicle)
 	bool			bStreet;
 
 	bStreet = masLanes.Get(psVehicle->uiLane)->uiKind == CG_Street;
+	if (IsByStanding(psVehicle))
+	{
+		return bStreet ? GET_BY_STREET : GET_BY_MAIN;
+	}
 	if (IsUrgent(psVehicle))
 	{
 		if (psVehicle->bCrossing)
@@ -160,7 +200,7 @@ int32 CCityTraffic::GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside)
 //////////////////////////////////////////////////////////////////////////
 bool CCityTraffic::CanGetBy(SCityVehicle* psVehicle, SCityVehicle* psOther)
 {
-	return psOther->bMakesWay && !psOther->bLetIn && !psOther->bCrossing && (psOther->iAside - psVehicle->iAside >= GET_BY_APART) && GoesPast(psVehicle, psOther);
+	return psOther->bMakesWay && !psOther->bLetIn && !psOther->bCrossing && (psOther->iAside - psVehicle->iAside >= GET_BY_APART) && (GoesPast(psVehicle, psOther) || GoesRound(psVehicle, psOther));
 }
 
 
@@ -174,12 +214,9 @@ uint16 CCityTraffic::GetNextAhead(SCityVehicle* psVehicle)
 	uint16	uiAhead;
 
 	uiAhead = psVehicle->uiAhead;
-	if (IsUrgent(psVehicle))
+	while ((uiAhead != CITY_NONE) && CanGetBy(psVehicle, masVehicles.Get(uiAhead)))
 	{
-		while ((uiAhead != CITY_NONE) && CanGetBy(psVehicle, masVehicles.Get(uiAhead)))
-		{
-			uiAhead = masVehicles.Get(uiAhead)->uiAhead;
-		}
+		uiAhead = masVehicles.Get(uiAhead)->uiAhead;
 	}
 	return uiAhead;
 }
@@ -194,7 +231,7 @@ void CCityTraffic::GetBy(SCityVehicle* psVehicle)
 {
 	SCityVehicle*	psOther;
 
-	while (IsUrgent(psVehicle) && !psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
+	while (!psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
 	{
 		psOther = masVehicles.Get(psVehicle->uiAhead);
 		if (!CanGetBy(psVehicle, psOther) || (psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 + GET_BY_TAIL < psOther->iAlong - gasVehicleKinds[psOther->uiKind].iLength / 2))

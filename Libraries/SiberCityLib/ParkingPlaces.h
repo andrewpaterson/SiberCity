@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PARKING_BAY_CELLS	3
 #define PARKING_BAY_ASIDE	4		//Fine cells further along that the second of the two is than its game cell.
 #define CAR_PARK_LANE		2		//Game cells wide.
+#define IN_ROAD_EVERY		4		//Game cells along a road from one PARKING_IN_ROAD to the next.
 
 
 void		FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid);

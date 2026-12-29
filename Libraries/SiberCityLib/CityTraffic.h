@@ -162,6 +162,8 @@ enum ETripState
 	TS_OnRoad,
 	TS_GoingIn,
 	TS_There,			//It's stopped, until whoever sent it says that it's done.
+	TS_Standing,		//The same, but in the road, and the others go round it until it's sent somewhere else.
+	TS_SettingOff,		//It's to go on from there.
 };
 
 
@@ -226,7 +228,8 @@ struct SCityVehicle
 //Buses go up and down their lines and stand at every stop, all of them until somebody says which are in (StoreBuses).
 //
 //An ambulance or a police car with its lights on goes faster, the lights change for it, and it doesn't wait for a green one when nothing's in
-//its way.  Whoever's ahead of it goes to the kerb and stops until it's by.  Nobody else goes into a junction that it's nearly at.
+//its way.  Whoever's ahead of it goes to the kerb and stops until it's by.  Nobody else goes into a junction that it's nearly at.  One that
+//stops in the road stands by the kerb in its lane, and the others go round it.
 //
 //Others go from one place to park to another when they're told to (SetOff), along the lanes by the shortest way.  Off the road what's
 //ahead of one is kept for it alone, and nobody steps out before it on the pavement once it has leave to go over that.
@@ -289,6 +292,9 @@ public:
 	SCityTrip*			GetTrip(uint16 uiVehicle);
 	bool				IsThere(uint16 uiVehicle);
 	void				EndTrip(uint16 uiVehicle);
+	bool				IsStanding(const SCityVehicle* psVehicle);
+	bool				IsStandingIn(uint16 uiPlace);
+	void				TakeAway(uint16 uiPlace);
 	bool				IsDriven(SInt32Vec2 sCell);
 	bool				IsHeld(SInt32Vec2 sCell);
 
@@ -334,6 +340,10 @@ protected:
 	void				ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				WaitToComeOut(SCityTrip* psTrip);
+	void				SetPace(SCityVehicle* psVehicle, uint8 uiColour);
+	uint16				SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo);
+	SCityVehicle*		FindStanding(uint16 uiPlace);
+	void				LeaveKerb(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				Roll(SCityVehicle* psVehicle, SCityTrip* psTrip, int32 iStop);
 	void				AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
@@ -352,6 +362,8 @@ protected:
 
 	bool				CanMakeWay(SCityVehicle* psVehicle);
 	bool				GoesPast(SCityVehicle* psUrgent, SCityVehicle* psOther);
+	bool				GoesRound(SCityVehicle* psVehicle, SCityVehicle* psOther);
+	bool				IsByStanding(SCityVehicle* psVehicle);
 	int32				FindWayMade(SCityVehicle* psVehicle);
 	void				MoveAside(SCityVehicle* psVehicle, int32 iAside);
 	int32				GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside);

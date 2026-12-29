@@ -230,7 +230,7 @@ void CCityOwners::CountPosts(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* p
 	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
 	{
 		psPost = pcPeople->GetPost(uiPost);
-		if ((psPost->uiWorkplace == BEHAVIOUR_NONE) || (psPost->uiWage == 0))
+		if ((psPost->uiWorkplace == BEHAVIOUR_NONE) || (psPost->uiWage == 0) || pcPeople->IsNightMedics(uiPost))
 		{
 			continue;
 		}

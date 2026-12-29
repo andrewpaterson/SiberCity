@@ -226,7 +226,7 @@ bool IsStaffRoom(uint8 uiRoom)
 //////////////////////////////////////////////////////////////////////////
 int32 NumWorkShifts(uint8 uiShifts)
 {
-	return (uiShifts == WS_Round) ? WORK_SHIFTS_MOST : (((uiShifts == WS_Always) || (uiShifts == WS_Counter)) ? 2 : 1);
+	return (uiShifts == WS_Round) ? WORK_SHIFTS_MOST : (((uiShifts == WS_Always) || (uiShifts == WS_Night) || (uiShifts == WS_Counter)) ? 2 : 1);
 }
 
 
@@ -264,6 +264,11 @@ void MakeWorkHours(STimetableEntry* psDest, uint8 uiShifts, int32 iShift, uint32
 		psDest->uiDays = (uint8)((iShift < 2) ? ROUND_DAYS : (DAYS_ALL & ~ROUND_DAYS));
 		psDest->uiFrom = (uint16)(((iShift & 1) == 0) ? 7 * 60 : 19 * 60);
 		psDest->uiTo = (uint16)(((iShift & 1) == 0) ? 19 * 60 + ROUND_OVER : 7 * 60 + ROUND_OVER);
+		break;
+	case WS_Night:
+		psDest->uiDays = (uint8)((iShift == 0) ? ROUND_DAYS : (DAYS_ALL & ~ROUND_DAYS));
+		psDest->uiFrom = NIGHT_FROM;
+		psDest->uiTo = 7 * 60;
 		break;
 	case WS_Counter:
 		psDest->uiDays = (uint8)(DAYS_ALL & ~(1 << (uiChance % DAYS_IN_WEEK)));

@@ -115,6 +115,7 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 	SInt32Vec2						sHeading;
 	size							ui;
 	size							uiOther;
+	int32							iPlaces;
 	int32							iReached;
 	int32							iKerbs;
 	int32							iBacked;
@@ -127,6 +128,7 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 
 	pasPlaces = pcMaker->mcGrid.GetParking();
 	pcWays = pcTraffic->GetDriveWays();
+	iPlaces = 0;
 	iReached = 0;
 	iKerbs = 0;
 	iBacked = 0;
@@ -136,6 +138,11 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 	iSteps = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
+		if (IsPlaceInRoad(pcMaker, (uint16)ui))
+		{
+			continue;
+		}
+		iPlaces++;
 		if (!pcWays->IsReached((uint16)ui))
 		{
 			continue;
@@ -168,7 +175,7 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 				}
 				for (uiOther = 0; uiOther < pasPlaces->NumElements(); uiOther++)
 				{
-					if ((uiOther == ui) || (abs(pasPlaces->Get(uiOther)->uiX * TRAFFIC_CELL - sPlace.x) > 3 * TRAFFIC_CELL) || (abs(pasPlaces->Get(uiOther)->uiY * TRAFFIC_CELL - sPlace.y) > 3 * TRAFFIC_CELL))
+					if ((uiOther == ui) || IsPlaceInRoad(pcMaker, (uint16)uiOther) || (abs(pasPlaces->Get(uiOther)->uiX * TRAFFIC_CELL - sPlace.x) > 3 * TRAFFIC_CELL) || (abs(pasPlaces->Get(uiOther)->uiY * TRAFFIC_CELL - sPlace.y) > 3 * TRAFFIC_CELL))
 					{
 						continue;
 					}
@@ -178,14 +185,65 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iReached), " of ", IntToString((int32)pasPlaces->NumElements()), " places can be driven to: ", IntToString(iKerbs), " at kerbs, ", IntToString(iBacked), " backed into from the road; ",
+	gcLogger.Info2(IntToString(iReached), " of ", IntToString(iPlaces), " places can be driven to: ", IntToString(iKerbs), " at kerbs, ", IntToString(iBacked), " backed into from the road; ",
 		IntToString(iSolid), " of ", IntToString(iSteps), " steps in something solid, ", IntToString(iTouched), " touch what's parked", NULL);
-	AssertTrue(iReached * 10 > (int32)pasPlaces->NumElements() * 9);
+	AssertTrue(iReached * 10 > iPlaces * 9);
 	AssertTrue(iKerbs > 20);
 	AssertTrue(iReached - iKerbs > 100);
 	AssertInt(0, iWrong);
 	AssertTrue(iSolid * 10000 < iSteps);
 	AssertTrue(iTouched * 200 < iSteps);		//Where a wall leaves less than a lane to turn in, they pass within a hand's breadth.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All along the roads an ambulance can stop: by the pavement, on the road's surface, where nothing else stands and others have room to go round
+// it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlacesInRoads(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* pcPaths)
+{
+	CDriveWays*		pcWays;
+	SParkingPlace*	psPlace;
+	SDriveEnd*		psEnd;
+	SInt32Vec3		sMiddle;
+	SInt32Vec2		sFoot;
+	uint16			ui;
+	int32			iPlaces;
+	int32			iReached;
+	int32			iWrong;
+
+	pcWays = pcTraffic->GetDriveWays();
+	iPlaces = 0;
+	iReached = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
+	{
+		psPlace = pcMaker->mcGrid.GetParking()->Get(ui);
+		psEnd = pcWays->GetEnd(ui);
+		if (!IsPlaceInRoad(pcMaker, ui))
+		{
+			iWrong += psEnd->bInRoad ? 1 : 0;
+			continue;
+		}
+		iPlaces++;
+		if (!pcWays->IsReached(ui))
+		{
+			continue;
+		}
+		iReached++;
+		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
+		sFoot = pcWays->GetFoot(ui)->sCell;
+		iWrong += (psEnd->bInRoad && psEnd->bKerb && (pcMaker->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) <= CG_Street)) ? 0 : 1;
+		iWrong += (abs(sMiddle.z - pcPaths->GetSurface(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS)) <= 2 * WALK_UNITS) ? 0 : 1;
+		iWrong += pcMaker->mcGrid.HasSolid(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS, sMiddle.z / WALK_UNITS + 2, 2) ? 1 : 0;
+		iWrong += (pcMaker->mcLayout.GetGround(sFoot.x, sFoot.y) == CG_Pavement) ? 0 : 1;
+	}
+	gcLogger.Info2("An ambulance can stop in the road in ", IntToString(iReached), " places of ", IntToString(iPlaces), NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(iReached * 5 > iPlaces);
+	AssertTrue(iReached > 100);
 }
 
 
@@ -320,9 +378,9 @@ static void TestTrips(CCityMaker* pcMaker)
 		if ((iTick < TEST_TRIPS_SETS_OFF) && (iOut < TEST_TRIPS_AT_ONCE) && ((iTick & 7) == 0))
 		{
 			uiRandom = uiRandom * 1103515245 + 12345;
-			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
+			uiFrom = (uint16)((uiRandom >> 8) % pcOwned->NumOffRoads());
 			uiRandom = uiRandom * 1103515245 + 12345;
-			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
+			uiTo = (uint16)((uiRandom >> 8) % pcOwned->NumOffRoads());
 			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
 			{
 				uiWho = pcTraffic->SetOff((uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
@@ -414,6 +472,7 @@ void TestDriveWays(void)
 	cTraffic.Init();
 	cTraffic.Make(&cMaker, &cPaths, 1);
 	TestWays(&cMaker, &cTraffic, &cPaths);
+	TestPlacesInRoads(&cMaker, &cTraffic, &cPaths);
 	TestRoutes(&cMaker, &cTraffic);
 	cTraffic.Kill();
 	cPaths.Kill();

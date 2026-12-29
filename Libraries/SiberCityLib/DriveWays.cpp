@@ -46,6 +46,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_HIGH			4					//Fine cells over the ground that have to be clear.
 #define DRIVE_OPEN_SHIFT	4
 #define DRIVE_HALF			3					//And from the middle of a game cell to each side.
+#define DRIVE_STAND_ASIDE	240					//How far to its lane's left something stands in the road at least, for others to have room to go round it.
+#define DRIVE_STAND_FROM	(8 * TRAFFIC_CELL)	//And how far it is from where the lane starts, for others to have room to come into that,
+#define DRIVE_STAND_BEFORE	(4 * TRAFFIC_CELL)	//from a place or a way out further on,
+#define DRIVE_STAND_AFTER	(5 * TRAFFIC_CELL)	//and from one that's before it, where whatever comes out goes on a little.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -106,6 +110,7 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 	SDriveEnd						sEnd;
 	size							uiCells;
 	uint16							ui;
+	bool							bFound;
 
 	Kill();
 	Init();
@@ -137,7 +142,9 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		memset(&sEnd, 0, sizeof(SDriveEnd));
-		if (!FindKerbLane(pasPlaces->Get(ui), &sEnd) && !FindWays(ui, &sEnd))
+		psPlace = pasPlaces->Get(ui);
+		bFound = (psPlace->uiKeptFor == PARKING_IN_ROAD) ? FindInRoad(psPlace, &sEnd) : (FindKerbLane(psPlace, &sEnd) || FindWays(ui, &sEnd));
+		if (!bFound)
 		{
 			sEnd.uiLane = CITY_NONE;
 		}
@@ -157,7 +164,7 @@ SDriveEnd* CDriveWays::GetEnd(size uiPlace) { return masEnds.Get(uiPlace); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's no place to park between two places along a lane, nor a way out to it.
+// Whether there's no place to park between two places along a lane, nor a way out to it.  Those in the road don't count.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
@@ -168,7 +175,7 @@ bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
 	for (ui = 0; ui < masEnds.NumElements(); ui++)
 	{
 		psEnd = masEnds.Get(ui);
-		if ((psEnd->uiLane == uiLane) && (psEnd->iAlong > iFrom) && (psEnd->iAlong < iTo))
+		if ((psEnd->uiLane == uiLane) && !psEnd->bInRoad && (psEnd->iAlong > iFrom) && (psEnd->iAlong < iTo))
 		{
 			return false;
 		}
@@ -227,7 +234,7 @@ bool CDriveWays::IsRoom(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Nobody drives through the places themselves.  One that's half a game cell along takes up some of the next too.
+// Nobody drives through the places themselves, but for those in the road.  One that's half a game cell along takes up some of the next too.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDriveWays::TakePlaces(void)
@@ -240,6 +247,10 @@ void CDriveWays::TakePlaces(void)
 	for (ui = 0; ui < mpcCity->mcGrid.GetParking()->NumElements(); ui++)
 	{
 		psPlace = mpcCity->mcGrid.GetParking()->Get(ui);
+		if (psPlace->uiKeptFor == PARKING_IN_ROAD)
+		{
+			continue;
+		}
 		asCells[0].Init(psPlace->uiX, psPlace->uiY);
 		asCells[1] = GetTailCell(psPlace);
 		for (i = 0; i < 2; i++)
@@ -459,6 +470,26 @@ bool CDriveWays::FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd)
 	psEnd->bKerb = true;
 	psEnd->iTicks = DRIVE_TICKS_BAY / 2;
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something can stand in the road in a place that's for that, with nothing else there and room to go round it.  Every other place has
+// been looked at before.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDriveWays::FindInRoad(SParkingPlace* psPlace, SDriveEnd* psEnd)
+{
+	SInt32Vec2	sTail;
+
+	sTail = GetTailCell(psPlace);
+	if (!IsRoom(psPlace->uiX, psPlace->uiY) || !IsRoom(sTail.x, sTail.y) || !FindKerbLane(psPlace, psEnd))
+	{
+		return false;
+	}
+	psEnd->bInRoad = true;
+	return (psEnd->iAside >= DRIVE_STAND_ASIDE) && (psEnd->iAlong >= DRIVE_STAND_FROM) && IsKerbFree(psEnd->uiLane, psEnd->iAlong - DRIVE_STAND_AFTER, psEnd->iAlong + DRIVE_STAND_BEFORE);
 }
 
 

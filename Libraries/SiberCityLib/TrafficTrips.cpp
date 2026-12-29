@@ -93,7 +93,9 @@ void CCityTraffic::AddTrips(void)
 CDriveWays* CCityTraffic::GetDriveWays(void) { return &mcDriveWays; }
 size CCityTraffic::NumTrips(void) const { return masTrips.NumElements(); }
 SCityTrip* CCityTraffic::GetTrip(uint16 uiVehicle) { return masTrips.Get(masVehicles.Get(uiVehicle)->uiTrip); }
-bool CCityTraffic::IsThere(uint16 uiVehicle) { return GetTrip(uiVehicle)->uiState == TS_There; }
+bool CCityTraffic::IsThere(uint16 uiVehicle) { return (GetTrip(uiVehicle)->uiState == TS_There) || (GetTrip(uiVehicle)->uiState == TS_Standing); }
+bool CCityTraffic::IsStanding(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && ((masTrips.Get(psVehicle->uiTrip)->uiState == TS_Standing) || (masTrips.Get(psVehicle->uiTrip)->uiState == TS_SettingOff)); }
+bool CCityTraffic::IsStandingIn(uint16 uiPlace) { return mcDriveWays.GetEnd(uiPlace)->bInRoad && (FindStanding(uiPlace) != NULL); }
 void CCityTraffic::EndTrip(uint16 uiVehicle) { GetTrip(uiVehicle)->uiState = TS_None; }
 bool CCityTraffic::IsOnLastLane(SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (masTrips.Get(psVehicle->uiTrip)->auiLanes[masTrips.Get(psVehicle->uiTrip)->uiAt + 1] == CITY_NONE); }
 
@@ -124,6 +126,10 @@ uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 
 	SInt32Vec2		sStep;
 	size			ui;
 
+	if (IsStandingIn(uiFrom))
+	{
+		return SetOffInRoad(uiColour, uiFrom, uiTo);
+	}
 	for (ui = 0; (ui < masTrips.NumElements()) && (masTrips.Get(ui)->uiState != TS_None); ui++)
 	{
 	}
@@ -158,9 +164,7 @@ uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 
 	}
 
 	psVehicle->uiKind = uiKind;
-	psVehicle->uiColour = uiColour;
-	psVehicle->iPace = gasVehicleKinds[uiKind].iPace;
-	psVehicle->iPace = IsUrgent(psVehicle) ? psVehicle->iPace * URGENT_PACE / 100 : psVehicle->iPace;
+	SetPace(psVehicle, uiColour);
 	psVehicle->iSpeed = 0;
 	psVehicle->iWaited = 0;
 	psVehicle->iAside = 0;
@@ -172,6 +176,87 @@ uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 
 	psVehicle->bOffRoad = true;
 	SetPlace(psVehicle);
 	return GetIndex(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that stands in the road is to go to another place from there.  It's still in its lane, with the same number.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityTraffic::SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	uint16			auiLanes[DRIVE_LANES_MOST];
+
+	psVehicle = FindStanding(uiFrom);
+	if ((psVehicle == NULL) || (uiFrom == uiTo) || !mcDriveWays.IsReached(uiTo) || (mcDriveWays.FindRoute(psVehicle->uiLane, psVehicle->iAlong, uiTo, auiLanes) == INT32_MAX))
+	{
+		return CITY_NONE;
+	}
+	psTrip = masTrips.Get(psVehicle->uiTrip);
+	memcpy(psTrip->auiLanes, auiLanes, sizeof(auiLanes));
+	psTrip->uiFrom = uiFrom;
+	psTrip->uiTo = uiTo;
+	psTrip->uiAt = 0;
+	psTrip->iWaited = 0;
+	psTrip->iGone = 0;
+	psTrip->uiState = TS_SettingOff;
+	SetPace(psVehicle, uiColour);
+	return GetIndex(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What stands in the road in a place, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SCityVehicle* CCityTraffic::FindStanding(uint16 uiPlace)
+{
+	size	ui;
+
+	for (ui = 0; ui < masTrips.NumElements(); ui++)
+	{
+		if ((masTrips.Get(ui)->uiState == TS_Standing) && (masTrips.Get(ui)->uiTo == uiPlace))
+		{
+			return masVehicles.Get(muiFirstTrip + ui);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It isn't there any more, without having been seen to drive off.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::TakeAway(uint16 uiPlace)
+{
+	SCityVehicle*	psVehicle;
+
+	psVehicle = FindStanding(uiPlace);
+	if (psVehicle != NULL)
+	{
+		RemoveVehicle(psVehicle);
+		StopThere(psVehicle, masTrips.Get(psVehicle->uiTrip));
+		EndTrip(GetIndex(psVehicle));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As fast as others of its kind, or faster if it has its lights on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::SetPace(SCityVehicle* psVehicle, uint8 uiColour)
+{
+	psVehicle->uiColour = uiColour;
+	psVehicle->iPace = gasVehicleKinds[psVehicle->uiKind].iPace;
+	psVehicle->iPace = (HasBeacons(psVehicle->uiKind) && (uiColour != BEACON_OUT)) ? psVehicle->iPace * URGENT_PACE / 100 : psVehicle->iPace;
 }
 
 
@@ -208,6 +293,9 @@ void CCityTraffic::DriveTrip(SCityVehicle* psVehicle)
 		return;
 	case TS_GoingIn:
 		GoIn(psVehicle, psTrip);
+		return;
+	case TS_SettingOff:
+		LeaveKerb(psVehicle, psTrip);
 		return;
 	default:
 		return;
@@ -480,6 +568,27 @@ bool CCityTraffic::HasWaitedLonger(SCityTrip* psTrip, uint16 uiPlace, int32 iMor
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On from where it stood in the road, once nobody's going round it.  Whoever comes along the lane stops for it at once.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::LeaveKerb(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	if (!CanMoveOver(psVehicle, psVehicle->uiLane, psVehicle->iAlong))
+	{
+		psTrip->iWaited = TRIP_LET_IN;
+		WaitToComeOut(psTrip);
+		return;
+	}
+	masLanes.Get(psVehicle->uiLane)->iLetIn = INT32_MAX;
+	psTrip->iWaited = 0;
+	psTrip->uiState = TS_OnRoad;
+	psVehicle->bMakesWay = false;
+	PickNext(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Out of where it stood: from a kerb into the lane as soon as there's room, and from anywhere else to the pavement, over that and into
 // the lane when there's room and nobody's before it.
 //
@@ -656,7 +765,14 @@ void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	if (psEnd->bKerb)
 	{
 		psVehicle->iAside = Greater(psVehicle->iAside, psEnd->iAside - Greater(iFar, 0) * 2 / 3);
-		if (iFar <= 0)
+		if ((iFar <= 0) && psEnd->bInRoad)
+		{
+			psVehicle->iAside = psEnd->iAside;
+			psVehicle->bMakesWay = true;
+			psVehicle->iSpeed = 0;
+			psTrip->uiState = TS_Standing;
+		}
+		else if (iFar <= 0)
 		{
 			RemoveVehicle(psVehicle);
 			StopThere(psVehicle, psTrip);

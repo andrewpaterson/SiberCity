@@ -135,6 +135,7 @@ bool COwnedVehicles::Write(CFileWriter* pcFile) { return masVehicles.Write(pcFil
 bool COwnedVehicles::Read(CFileReader* pcFile) { return masVehicles.Read(pcFile); }
 size COwnedVehicles::NumVehicles(void) const { return masVehicles.NumElements(); }
 size COwnedVehicles::NumPlaces(void) const { return mauiParked.NumElements(); }
+size COwnedVehicles::NumOffRoads(void) const { return muiOffRoads; }
 SOwnedVehicle* COwnedVehicles::Get(size uiVehicle) { return masVehicles.Get(uiVehicle); }
 SParkingPlace* COwnedVehicles::GetPlace(size uiPlace) { return mpcGrid->GetParking()->Get(uiPlace); }
 uint16 COwnedVehicles::GetParked(size uiPlace) { return *mauiParked.Get(uiPlace); }		//BEHAVIOUR_NONE if it's free.
@@ -157,6 +158,11 @@ void COwnedVehicles::SetGrid(CCityGrid* pcGrid, CDriveWays* pcDriveWays)
 	mauiParked.AddNum(pcGrid->GetParking()->NumElements());
 	mauiOwned.ReInit();
 	mauiOwned.AddNum(mauiParked.NumElements());
+	muiOffRoads = mauiParked.NumElements();
+	while ((muiOffRoads > 0) && (GetPlace(muiOffRoads - 1)->uiKeptFor == PARKING_IN_ROAD))
+	{
+		muiOffRoads--;
+	}
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		*mauiParked.Get(ui) = BEHAVIOUR_NONE;
@@ -481,7 +487,7 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if ((uiKind == PARKING_FOR_ANY) || (uiKind == PARKING_FOR_HELP) || IsKeptForSale(uiKind))
+		if ((uiKind == PARKING_FOR_ANY) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}

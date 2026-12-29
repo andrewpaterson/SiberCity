@@ -30,6 +30,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestLib/Assert.h"
 
 
+#define TEST_STANDING			8		//Ambulances that stand in the road,
+#define TEST_STANDS				600		//for so many ticks each time,
+#define TEST_STANDING_TICKS		24000
+#define TEST_STANDING_OTHERS	200		//with so many others about.
 #define TEST_CALLS_PEOPLE		4000
 #define TEST_CALLS_OTHERS		60			//Vehicles that just drive about.
 #define TEST_CALLS_AT_ONCE		4
@@ -38,7 +42,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_CHASE		(14 * 60 * TICKS_IN_MINUTE)
 #define TEST_CALLS_FAR			100			//Game cells from the officer to whoever's wanted, at least.
 #define TEST_CALLS_BY_CAR		40			//And that their car is from them.
-#define TEST_CALLS_CHASES		10			//Until one's brought back by car.
+#define TEST_CALLS_CHASES		4			//In one town, as those who are caught fill its cells,
+#define TEST_CALLS_TOWNS		4			//and at most in so many, until one's brought back by car.
+#define TEST_CALLS_BACK			100			//Ticks of that.
 
 
 //How long an officer drove with their lights on or off, in ticks.
@@ -124,7 +130,7 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
-			if ((uiFrom != uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			if ((uiFrom != uiTo) && !IsPlaceInRoad(pcMaker, uiFrom) && !IsPlaceInRoad(pcMaker, uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
 			{
 				uiTrip = pcTraffic->SetOff(VK_Ambulance, uiColour, uiFrom, uiTo);
 				if (uiTrip != CITY_NONE)
@@ -187,6 +193,183 @@ static void TestLightsOn(CCityMaker* pcMaker)
 	AssertTrue(iMadeWay > 100);
 	AssertInt(0, iNone);
 	AssertTrue(iTouchingLit <= iTouching + TEST_CALLS_TRIPS / 5);		//It's 0 to 6, over ten cities.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another place that it can go to from where it is, with nothing in it: in the road, or not.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 PickPlace(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom)
+{
+	CDriveWays*	pcWays;
+	uint16		uiPlace;
+	bool		bFree;
+
+	pcWays = pcSimulation->GetTraffic()->GetDriveWays();
+	do
+	{
+		*puiRandom = *puiRandom * 1103515245 + 12345;
+		uiPlace = (uint16)((*puiRandom >> 8) % pcMaker->mcGrid.GetParking()->NumElements());
+		bFree = (IsPlaceInRoad(pcMaker, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE);
+	}
+	while (!bFree || ((uiFrom != BEHAVIOUR_NONE) && ((uiFrom == uiPlace) || (pcWays->GetTicks(uiFrom, uiPlace) == INT32_MAX))));
+	return uiPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's sent on, with its lights on.  Returns where to.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 SetOffTo(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom, uint16* puiTrip)
+{
+	uint16	uiTo;
+	uint16	uiTrip;
+
+	uiTo = PickPlace(pcMaker, pcSimulation, puiRandom, bInRoad, uiFrom);
+	uiTrip = pcSimulation->GetTraffic()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiTo);
+	AssertTrue(uiTrip != CITY_NONE);
+	AssertTrue((*puiTrip == CITY_NONE) || (*puiTrip == uiTrip));		//It's the same one that goes on.
+	*puiTrip = uiTrip;
+	return uiTo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the others go by one that stands in the road in this tick, to the right of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountGoingRound(CCityTraffic* pcTraffic, SCityVehicle* psStands)
+{
+	SCityVehicle*	psOther;
+	size			ui;
+	int32			iPast;
+	int32			iRound;
+
+	iRound = 0;
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psOther = pcTraffic->GetVehicle(ui);
+		iPast = psOther->iAlong - psStands->iAlong;
+		iRound += ((psOther != psStands) && (psOther->uiLane == psStands->uiLane) && !psOther->bCrossing && !psOther->bOffRoad && (psOther->iAside < 0) && (iPast > 0) && (iPast <= psOther->iSpeed)) ? 1 : 0;
+	}
+	return iRound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the others have stopped behind it, in its lane.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountHeldUp(CCityTraffic* pcTraffic, SCityVehicle* psStands)
+{
+	SCityVehicle*	psOther;
+	size			ui;
+	int32			iBehind;
+	int32			iHeld;
+
+	iHeld = 0;
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psOther = pcTraffic->GetVehicle(ui);
+		iBehind = psStands->iAlong - psOther->iAlong;
+		iHeld += ((psOther != psStands) && (psOther->uiLane == psStands->uiLane) && !psOther->bCrossing && !psOther->bOffRoad && (psOther->iSpeed == 0) && (iBehind > 0) && (iBehind < 4 * TRAFFIC_CELL)) ? 1 : 0;
+	}
+	return iHeld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ambulances drive to somewhere in the road and stand there.  The others go round them without touching them, and then they go on to a place to
+// park.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStandingInRoad(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityTraffic*			pcTraffic;
+	SCityVehicle*			psVehicle;
+	uint32					uiRandom;
+	uint16					auiPlace[TEST_STANDING];
+	uint16					auiTrip[TEST_STANDING];
+	int32					aiStood[TEST_STANDING];
+	int32					iTick;
+	int32					iStood;
+	int32					iParked;
+	int32					iRound;
+	int32					iHeld;
+	int32					iTouching;
+	int32					iWrong;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
+	StopDriving(&pSimulation);
+	pcTraffic = pSimulation->GetTraffic();
+	uiRandom = 77;
+	for (i = 0; i < TEST_STANDING; i++)
+	{
+		auiPlace[i] = PickPlace(pcMaker, &pSimulation, &uiRandom, false, BEHAVIOUR_NONE);
+		auiTrip[i] = CITY_NONE;
+		aiStood[i] = 0;
+	}
+	iStood = 0;
+	iParked = 0;
+	iRound = 0;
+	iHeld = 0;
+	iTouching = 0;
+	iWrong = 0;
+	for (iTick = 0; iTick < TEST_STANDING_TICKS; iTick++)
+	{
+		for (i = 0; i < TEST_STANDING; i++)
+		{
+			if ((auiTrip[i] == CITY_NONE) && (iTick < TEST_STANDING_TICKS / 2))
+			{
+				auiPlace[i] = SetOffTo(pcMaker, &pSimulation, &uiRandom, true, auiPlace[i], &auiTrip[i]);
+			}
+			if ((auiTrip[i] == CITY_NONE) || !pcTraffic->IsThere(auiTrip[i]))
+			{
+				continue;
+			}
+			psVehicle = pcTraffic->GetVehicle(auiTrip[i]);
+			if (!pcTraffic->IsStanding(psVehicle))
+			{
+				pcTraffic->EndTrip(auiTrip[i]);
+				auiTrip[i] = CITY_NONE;
+				iParked++;
+				continue;
+			}
+			iWrong += (pcTraffic->IsStandingIn(auiPlace[i]) && !pcTraffic->IsUrgent(psVehicle)) ? 0 : 1;
+			iRound += CountGoingRound(pcTraffic, psVehicle);
+			iHeld += CountHeldUp(pcTraffic, psVehicle);
+			iStood += (aiStood[i] == 0) ? 1 : 0;
+			aiStood[i]++;
+			if (aiStood[i] > TEST_STANDS)
+			{
+				aiStood[i] = 0;
+				auiPlace[i] = SetOffTo(pcMaker, &pSimulation, &uiRandom, false, auiPlace[i], &auiTrip[i]);
+			}
+		}
+		pSimulation->Tick();
+		iTouching += ((iTick & 7) == 0) ? CountTouching(pcTraffic) : 0;
+	}
+	for (i = 0; i < TEST_STANDING; i++)
+	{
+		iWrong += (auiTrip[i] != CITY_NONE) ? 1 : 0;
+	}
+	gcLogger.Info2("Stood in the road ", IntToString(iStood), " times and parked ", IntToString(iParked), " times after that; ", IntToString(iRound), " others went round them, held up for ", IntToString(iHeld), " ticks, and two touched ", IntToString(iTouching), " times", NULL);
+	AssertInt(0, iWrong);
+	AssertInt(iStood, iParked);
+	AssertTrue(iStood >= TEST_STANDING * 2);
+	AssertTrue(iRound > TEST_STANDING / 2);
+	AssertTrue(iHeld * 20 < iStood * TEST_STANDS);		//Few have to wait, and not for long.
+	AssertTrue(iTouching <= iStood / 2);
+	pSimulation = NULL;
 }
 
 
@@ -433,23 +616,27 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestChases				sSeen;
+	int32					iTown;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
-	TestKeptKerbs(pSimulation->GetBehaviour());
 	memset(&sSeen, 0, sizeof(STestChases));
-	for (i = 0; (i < TEST_CALLS_CHASES) && (sSeen.iBack == 0); i++)
+	for (iTown = 0; (iTown < TEST_CALLS_TOWNS) && (sSeen.iBack <= TEST_CALLS_BACK); iTown++)
 	{
-		if (!ChaseByCar(pSimulation, &sSeen))
+		pSimulation = OPMalloc<CCitySimulation>(pcMaker, (uint16)((6 + iTown * 2) * 60), (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
+		TestKeptKerbs(pSimulation->GetBehaviour());
+		for (i = 0; (i < TEST_CALLS_CHASES) && (sSeen.iBack <= TEST_CALLS_BACK); i++)
 		{
-			break;
+			if (!ChaseByCar(pSimulation, &sSeen))
+			{
+				break;
+			}
 		}
+		pSimulation = NULL;
 	}
 	AssertTrue(sSeen.iThere > 100);
 	AssertInt(sSeen.iThere, sSeen.iThereLit);
-	AssertTrue(sSeen.iBack > 100);
+	AssertTrue(sSeen.iBack > TEST_CALLS_BACK);
 	AssertInt(0, sSeen.iBackLit);
-	pSimulation = NULL;
 }
 
 
@@ -468,6 +655,7 @@ void TestCityCalls(void)
 	cMaker.Init();
 	cMaker.Make(3, 256, 256);
 	TestLightsOn(&cMaker);
+	TestStandingInRoad(&cMaker);
 	TestPoliceCar(&cMaker);
 	cMaker.Kill();
 

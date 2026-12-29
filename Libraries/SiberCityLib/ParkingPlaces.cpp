@@ -119,9 +119,60 @@ static uint8 GetParkingFor(CCityLayout* pcLayout, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a game cell of a road is beside its pavement, on that side.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsByPavement(CCityLayout* pcLayout, SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(sCell.x, sCell.y, eSide);
+	return pcLayout->IsInside(sCell.x, sCell.y) && pcLayout->IsInside(sBeside.x, sBeside.y) && (pcLayout->GetGround(sCell.x, sCell.y) <= CG_Street) && (pcLayout->GetGround(sBeside.x, sBeside.y) == CG_Pavement);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where an ambulance may stop in the road, all along every one, with the pavement to its left.  Which of them are any use is known once
+// there are lanes.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddPlacesInRoads(CCityLayout* pcLayout, CCityGrid* pcGrid)
+{
+	SParkingPlace	sPlace;
+	ECitySide		eLeft;
+	int32			x;
+	int32			y;
+	int32			iSide;
+
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sPlace.uiX = (uint16)x;
+				sPlace.uiY = (uint16)y;
+				sPlace.uiLevel = 0;
+				sPlace.uiFacing = (uint8)iSide;
+				sPlace.uiAside = 0;
+				sPlace.uiKeptFor = PARKING_IN_ROAD;
+				eLeft = GetSideBefore(iSide);
+				if (((IsAlongX(iSide) ? x : y) % IN_ROAD_EVERY == 0) && IsByPavement(pcLayout, SInt32Vec2(x, y), eLeft) && IsByPavement(pcLayout, GetTailCell(&sPlace), eLeft))
+				{
+					pcGrid->GetParking()->Add(&sPlace);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
 // they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
-// dealer's that only what's for sale does, and some that only whoever's called to help does.
+// dealer's that only what's for sale does, and some that only whoever's called to help does.  Those in the roads come after all the others.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
@@ -158,5 +209,6 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 			}
 		}
 	}
+	AddPlacesInRoads(pcLayout, pcGrid);
 }
 

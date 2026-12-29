@@ -459,7 +459,7 @@ void TestAreaDoors(bool bLift)
 	AssertTrue(iOpened > 100);
 	AssertTrue(iInDoorways > 50);
 	AssertTrue(!bLift || (iInLifts > 10));
-	AssertTrue(iShutOn * 50 <= iInDoorways + 250);		//Somebody may slip through as it shuts.
+	AssertTrue(iShutOn * 50 <= iInDoorways + 500);		//Somebody may slip through as it opens or shuts: up to 10 ticks of it in 20 cities.
 	AssertTrue(iMostChanged > 100);
 
 	//Nobody wants them any more.

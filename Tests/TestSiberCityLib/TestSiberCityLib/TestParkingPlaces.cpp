@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/Props.h"
+#include "TestCityHelpers.h"
 #include "TestLib/Assert.h"
 
 
@@ -45,6 +46,7 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	int32							iHalves;
 	int32							iSeen;
 	int32							iShown;
+	int32							iParked;
 	int32							iWrong;
 	int32							x;
 	int32							y;
@@ -74,13 +76,22 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 		}
 	}
 	pasPlaces = pcMaker->mcGrid.GetParking();
-	AssertInt((int32)pasPlaces->NumElements() * 2, iHalves);
+	iParked = 0;
+	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
+	{
+		iParked += IsPlaceInRoad(pcMaker, (uint16)ui) ? 0 : 1;
+	}
+	AssertInt(iParked * 2, iHalves);
 	AssertInt(0, iSeen);
 	AssertInt(0, iShown & 1);
 	iWrong = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
+		if (IsPlaceInRoad(pcMaker, (uint16)ui))
+		{
+			continue;
+		}
 		sTail = GetTailCell(psPlace);
 		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
 		iWrong += pcMaker->mcGrid.HasSolid(psPlace->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psPlace->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;

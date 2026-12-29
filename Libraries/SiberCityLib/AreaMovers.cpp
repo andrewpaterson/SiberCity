@@ -704,7 +704,8 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those that stand in their places in the area, which aren't in its picture as they may drive off.
+// Those that stand in their places in the area, which aren't in its picture as they may drive off.  What stands in the road is among the
+// traffic, with its lights on.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
@@ -722,7 +723,7 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	{
 		psVehicle = pcVehicles->Get(ui);
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
-		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle) && !AddCarrier(pArea, pcPeople, GetOwnedNumber(pcPeople, (uint16)ui), 0, pcSimulation->GetTicks()))
+		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle) && !pcSimulation->GetTraffic()->IsStandingIn(psVehicle->uiPlace) && !AddCarrier(pArea, pcPeople, GetOwnedNumber(pcPeople, (uint16)ui), 0, pcSimulation->GetTicks()))
 		{
 			uiHeading = (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, uiHeading), sMiddle, psVehicle->uiKind, uiHeading, (uint16)ui);

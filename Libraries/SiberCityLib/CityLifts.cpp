@@ -37,7 +37,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_BY_VEHICLE		20		//Game cells from who drives it that it's parked.
 #define LIFT_PARK_FAR		70		//From where they are, or are going, that it stops for them,
 #define LIFT_PARK_WALK		100		//and as far as they walk for that.
-#define LIFT_FETCHED_WALK	240		//And as far as a stretcher is pushed for somebody who can't walk at all.
 #define LIFT_COMFORT		1500	//Ticks later than any other way that they'd still sooner be driven.
 #define LIFT_KEPT_TO		170		//How much whoever's called for one wants to wait for it: they'd leave it for little else.
 #define LIFT_WARD_KEPT_TO	235		//The same for an ambulance, that nothing they need makes them get up from.
@@ -325,16 +324,14 @@ uint16 CCityBehaviour::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 bool CCityBehaviour::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched)
 {
 	uint16	uiPlace;
-	int32	iWalk;
 
-	uiPlace = mcVehicles.FindPlaceFor(uiVehicle, sNear, bFetched ? DRIVE_PARK_FETCHED : LIFT_PARK_FAR, false);
-	iWalk = bFetched ? LIFT_FETCHED_WALK : LIFT_PARK_WALK;
+	uiPlace = bFetched ? mcDrives.FindPlaceForHurt(uiVehicle, sNear, DRIVE_FETCHED_WALK) : mcVehicles.FindPlaceFor(uiVehicle, sNear, LIFT_PARK_FAR, false);
 	if (uiPlace == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
 	*psDest = mcDrives.GetWays()->GetFoot(uiPlace)->sCell;
-	return msParts.pcPaths->IsWithin(*psDest, sNear, iWalk) && mcDrives.CanBeDrivenTo(uiVehicle, *psDest, iWalk);
+	return bFetched || (msParts.pcPaths->IsWithin(*psDest, sNear, LIFT_PARK_WALK) && mcDrives.CanBeDrivenTo(uiVehicle, *psDest, LIFT_PARK_WALK));
 }
 
 

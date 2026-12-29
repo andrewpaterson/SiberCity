@@ -32,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PEOPLE_TO_A_TAXI	200
 #define MEDICS_APART		64	//Game cells between the telephones that a medic waits by,
 #define MEDIC_FROM_HOME		200	//and at most from where they live.
+#define CLINIC_FROM_SLUM	240	//From a slum's middle to a clinic that's open at night for those who live there, at most.
 #define TAXI_KEPT_FAR		40	//Game cells from its driver's home.
 #define RANK_FAR			20	//Game cells from a bar.
 #define RANK_BESIDE			2		//As far as this from where one stands there's room for the next.
@@ -1463,6 +1464,7 @@ void CCityFounding::AddMedics(CPeoplePlan* pcPlan)
 			AddMedicsAt(GetStreetPlace(sCell), &asFree);
 		}
 	}
+	AddNightClinics(&asFree);
 	asFree.Kill();
 	asPlaces.Kill();
 }
@@ -1516,34 +1518,158 @@ void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree
 	const SWorkKind*	psKind;
 	STimetableEntry		sHours;
 	uint16				uiPost;
-	size				uiBest;
-	size				ui;
 	int32				iShift;
-	int32				iNearest;
-	int32				iFar;
 
 	psKind = GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
 	for (iShift = 0; iShift < NumWorkShifts(psKind->uiShifts); iShift++)
 	{
-		uiBest = pasFree->NumElements();
-		iNearest = MEDIC_FROM_HOME;
-		for (ui = 0; ui < pasFree->NumElements(); ui++)
-		{
-			iFar = GetCellsApart(pasFree->Get(ui)->sHome, GetPlaceCell(sPlace));
-			if (iFar < iNearest)
-			{
-				iNearest = iFar;
-				uiBest = ui;
-			}
-		}
 		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 269 + (uint32)mpcPeople->NumPosts()));
 		uiPost = AddPostAt(sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
 		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-		if (uiBest < pasFree->NumElements())
+		GiveToNearest(uiPost, pasFree);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To whoever lives nearest of those, who isn't among them then.  To nobody if they all live too far away.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::GiveToNearest(uint16 uiPost, CArrayTemplate<SJobless>* pasFree)
+{
+	SInt32Vec2	sPost;
+	size		uiBest;
+	size		ui;
+	int32		iNearest;
+	int32		iFar;
+
+	sPost = GetPlaceCell(mpcPeople->GetPost(uiPost)->sPlace);
+	uiBest = pasFree->NumElements();
+	iNearest = MEDIC_FROM_HOME;
+	for (ui = 0; ui < pasFree->NumElements(); ui++)
+	{
+		iFar = GetCellsApart(pasFree->Get(ui)->sHome, sPost);
+		if (iFar < iNearest)
 		{
-			mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
-			pasFree->RemoveAt(uiBest);
+			iNearest = iFar;
+			uiBest = ui;
 		}
+	}
+	if (uiBest < pasFree->NumElements())
+	{
+		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
+		pasFree->RemoveAt(uiBest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The clinic that's nearest to each slum has somebody there at night too, whom the city pays.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddNightClinics(CArrayTemplate<SJobless>* pasFree)
+{
+	CArrayTemplate<uint16>	auiOpen;
+	SLayoutBlock*			psBlock;
+	uint16					uiClinic;
+	size					ui;
+
+	auiOpen.Init();
+	for (ui = 0; ui < msParts.pcCity->mcLayout.GetBlocks()->NumElements(); ui++)
+	{
+		psBlock = msParts.pcCity->mcLayout.GetBlocks()->Get(ui);
+		uiClinic = (psBlock->eDistrict == CD_Slum) ? FindClinicNear(SInt32Vec2((psBlock->cRect.GetLeft() + psBlock->cRect.GetRight()) / 2, (psBlock->cRect.GetTop() + psBlock->cRect.GetBottom()) / 2)) : (uint16)BEHAVIOUR_NONE;
+		if ((uiClinic != BEHAVIOUR_NONE) && !auiOpen.Contains(&uiClinic))
+		{
+			auiOpen.Add(&uiClinic);
+			AddNightMedics(uiClinic, pasFree);
+		}
+	}
+	auiOpen.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a clinic's medic works.  HOME_SPOTS_NONE if it's no clinic, or has no room for one.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityFounding::FindMedicsChair(uint16 uiClinic)
+{
+	SHomeArea*	psArea;
+	uint32		uiSpot;
+	uint8		uiKind;
+
+	psArea = mpcPeople->GetArea(uiClinic);
+	for (uiSpot = psArea->uiFirstSpot; (psArea->uiArea == HA_Shop) && (uiSpot < psArea->uiFirstSpot + psArea->uiSpots); uiSpot++)
+	{
+		uiKind = msParts.pcHomes->GetWorkKindOf(uiSpot);
+		if ((uiKind != WORK_KIND_NONE) && (GetWorkKind(uiKind)->uiOpens == SV_Clinic))
+		{
+			return uiSpot;
+		}
+	}
+	return HOME_SPOTS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// BEHAVIOUR_NONE if there's none near enough.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::FindClinicNear(SInt32Vec2 sMiddle)
+{
+	uint32	uiSpot;
+	uint16	uiBest;
+	uint16	ui;
+	int32	iNearest;
+	int32	iFar;
+
+	uiBest = BEHAVIOUR_NONE;
+	iNearest = CLINIC_FROM_SLUM;
+	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		uiSpot = FindMedicsChair(ui);
+		if (uiSpot == HOME_SPOTS_NONE)
+		{
+			continue;
+		}
+		iFar = GetCellsApart(GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), sMiddle);
+		if (iFar < iNearest)
+		{
+			iNearest = iFar;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At the same chair as whoever's there by day.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddNightMedics(uint16 uiClinic, CArrayTemplate<SJobless>* pasFree)
+{
+	const SWorkKind*	psKind;
+	STimetableEntry		sHours;
+	uint32				uiSpot;
+	uint16				uiPost;
+	int32				iShift;
+
+	uiSpot = FindMedicsChair(uiClinic);
+	psKind = GetWorkKind(msParts.pcHomes->GetWorkKindOf(uiSpot));
+	for (iShift = 0; iShift < NumWorkShifts(WS_Night); iShift++)
+	{
+		MakeWorkHours(&sHours, WS_Night, iShift, 0);
+		uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
+		mpcPeople->GetPost(uiPost)->uiWorkplace = uiClinic;
+		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		GiveToNearest(uiPost, pasFree);
 	}
 }
 

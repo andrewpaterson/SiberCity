@@ -34,6 +34,7 @@ class COwnedVehicles;
 
 #define DRIVE_RIDERS		4		//In one vehicle, with whoever drives.
 #define DRIVE_PARK_FETCHED	160		//Game cells from somebody who's badly hurt or has died that an ambulance is parked at most.
+#define DRIVE_FETCHED_WALK	240		//And as far as a stretcher is pushed for them.
 
 
 //What somebody who comes along does at the back of a vehicle.
@@ -115,6 +116,7 @@ public:
 	uint16		GetDriver(uint16 uiVehicle);
 	bool		IsAtWheel(uint16 uiWho);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
+	uint16		FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	size		NumTaken(void) const;
 	SCityDrive*	GetTaken(size ui);
 	uint16		GetTakenVehicle(size ui);
@@ -135,6 +137,7 @@ protected:
 	bool		IsByOwnPlace(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sTo);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Take(uint16 uiWho, SDriveChosen* psChosen);
+	bool		IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo);
 	int32		GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
 	uint8		FindRider(SCityDrive* psDrive, uint16 uiWho);
 	void		RemoveRider(SCityDrive* psDrive, uint8 uiRider);

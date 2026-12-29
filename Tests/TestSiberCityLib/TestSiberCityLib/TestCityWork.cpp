@@ -183,7 +183,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Nobody has a place that someone else has at the same hours, and what they're paid is what that work pays.
+// Nobody has a place that someone else has at the same hours, by day, in the evening or on either half of the week's nights, and what they're paid is what that work pays.
 //
 //////////////////////////////////////////////////////////////////////////
 static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
@@ -220,7 +220,7 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += ((psPost->uiWage >= psKind->uiWageLeast) && (psPost->uiWage <= psKind->uiWageMost) && (psPost->uiRank == psKind->uiRank) && (psPost->uiTask == psKind->uiTask)) ? 0 : 1;
 		iWrong += (psPost->sPlace.Is(psSpot->sPlace) && (pcHomes->GetArea(psPost->uiWorkplace)->uiLot == pcPeople->GetLotOfPost(uiPost))) ? 0 : 1;
 		iWrong += ((psPost->uiWho == BEHAVIOUR_NONE) || (pcPeople->GetPerson(psPost->uiWho)->uiPost == uiPost)) ? 0 : 1;
-		uiShift = (uint8)((psPost->sHours.uiFrom >= 14 * 60) ? 2 : 1);
+		uiShift = (uint8)(pcPeople->IsNightMedics(uiPost) ? (((psPost->sHours.uiDays & 1) != 0) ? 4 : 8) : ((psPost->sHours.uiFrom >= 14 * 60) ? 2 : 1));
 		iTwice += ((*auiShifts.Get((size)uiSpot) & uiShift) != 0) ? 1 : 0;
 		*auiShifts.Get((size)uiSpot) |= uiShift;
 	}
