@@ -106,7 +106,20 @@ Steps
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
       mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
-   c. Smoke and steam that drift with one wind over the whole city, partly see-through.
+   The wind, before c and d. It's a very coarse fluid that blows among the buildings (your decision, 2026-12-29). What's
+   below it is what I propose, from a trial on the real city (~/tmp/wind on the Linux PC: Wind.cpp and grains.png).
+      - A flat sheet seen from above, 144 by 144 for the whole city: a square is 4 game cells, 7 m, a side. A step takes
+        1.2 ms on one thread, and 5 steps a second are enough, so it goes on a thread of its own.
+      - Its wind is 0.98 the same as that of a sheet with a square for each game cell, which takes 33 ms. 10.5 m is 0.95
+        the same and 14 m 0.93, but at 14 m the narrow streets and the lee of buildings blur.
+      - Each side of a square keeps how much of it is open, so that an alley narrower than a square still lets air by.
+      - Air goes under what's open at the street's level, such as the raised railway, and over the roofs: a street has its
+        wind back after about 35 m. Without these two the middle of the city was dead still.
+      - Gusts come in from outside, and the open wind is what blows over the roofs. Rooms have none.
+      - It's asked for a place, a height and a time, and gives a direction and a strength along x and y, as FirePlan.txt
+        needs. The trees' one number is worked out from that. The last 10 seconds are kept, as the trees ask for times
+        that have gone by. It goes by the animation's clock, in steps of a fixed length.
+   c. Smoke that drifts with that wind, partly see-through. Steam is in FirePlan.txt too (its step 3), and is built once.
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
       by script, and one is tried first: bent pixels may look torn.
    e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
