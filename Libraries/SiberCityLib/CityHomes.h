@@ -117,6 +117,7 @@ public:
 	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask, uint32 uiAfter = HOME_SPOTS_NONE);
 	uint8		GetWorkKindOf(uint32 uiSpot);
 	bool		IsWorkLot(size uiLot);
+	bool		IsAllSleepers(uint16 uiLot);
 	uint16		GetAreaOf(uint16 uiHome);
 	uint16		GetAreaAt(SPlace sPlace);
 	uint16		GetOutdoors(void) const;

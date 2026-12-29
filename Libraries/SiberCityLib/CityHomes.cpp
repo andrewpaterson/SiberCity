@@ -567,7 +567,7 @@ void CCityHomes::MakeSleepers(uint16 uiHome, uint32 uiFridge)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rooms of a lot that are everybody's, and those that pods and bunks go with.
+// The rooms of a lot that are everybody's, and those that pods and bunks go with.  Those are locked, so not if somebody there has a home of their own.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::MakeShared(uint16 uiLot)
@@ -575,19 +575,45 @@ void CCityHomes::MakeShared(uint16 uiLot)
 	SLotRooms*	psLot;
 	SCityRoom*	psRoom;
 	size		ui;
+	bool		bSleepers;
 
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	bSleepers = IsAllSleepers(uiLot);
 	AddArea(HA_Shared, uiLot, CITY_NONE);
 	*mauiSharedAreas.Get(uiLot) = (uint16)(masAreas.NumElements() - 1);
 	for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 	{
 		psRoom = mpcCity->mcRooms.GetRoom(ui);
-		if ((psRoom->uiHome == CITY_NONE) ? !IsStaffRoom(psRoom->uiKind) : IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
+		if ((psRoom->uiHome == CITY_NONE) ? !IsStaffRoom(psRoom->uiKind) : bSleepers && IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
 		{
 			AddRoom((uint16)ui, SPOTS_OTHERS);
 		}
 	}
 	SetSeats();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether everybody who lives in a building only has a place to sleep, and so shares all else in the rooms they sleep in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHomes::IsAllSleepers(uint16 uiLot)
+{
+	SLotRooms*	psLot;
+	uint8		uiKind;
+	size		ui;
+
+	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
+	{
+		uiKind = mpcCity->mcRooms.GetHome(ui)->uiKind;
+		if ((uiKind < HK_Firm) && !IsSleepersKind(uiKind))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 
