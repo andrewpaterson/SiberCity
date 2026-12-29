@@ -26,8 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WALL_FAR			6		//Fine cells that somebody goes over to a wall for at most,
 #define WALL_THICK			3		//and that are past the last of the floor before what's behind it, or more.
-#define STAND_APART			2		//Fine cells between one who stands and the next,
-#define STAND_FAR			14		//and how far from where they are they'd go for a place.
+#define STAND_FAR			14		//Fine cells that they'd go for a place from where they are,
+#define STAND_FURTHEST		28		//or if there's none as near as that.
 #define STAND_FROM_DOOR		5		//Nobody stands as near as this to a street door, on the pavement before it,
 #define STAND_FROM_ROOM		2		//or as near as this to the next room.
 #define STAND_OPEN_WORSE	6		//How much further they'd go to have their back to something.
@@ -90,6 +90,7 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 	}
 	sNone.sPlace.Init(0, 0);
 	sNone.bMine = false;
+	sNone.uiSettled = 0;
 	sNone.uiSince = 0;
 	sNone.sBy.sPlace = sNone.sPlace;
 	sNone.sBy.uiWall = CS_Max;
@@ -125,6 +126,7 @@ bool CStandingPlaces::Take(uint16 uiWho, SPlace sPlace)
 	mcWhos.Put(&sPlace, &uiWho);
 	psStander->sPlace = sPlace;
 	psStander->bMine = true;
+	psStander->uiSettled = 0;
 	psStander->uiSince = muiTick;
 	return true;
 }
@@ -137,6 +139,15 @@ bool CStandingPlaces::Take(uint16 uiWho, SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::SetTick(uint32 uiTick) { muiTick = uiTick; }
 uint32 CStandingPlaces::GetStood(uint16 uiWho) { return masStanders.Get(uiWho)->bMine ? muiTick - masStanders.Get(uiWho)->uiSince : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's settled where they stand doesn't look for a better place, unless it's for one that's further from others.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStandingPlaces::Settle(uint16 uiWho, int32 iApart) { masStanders.Get(uiWho)->uiSettled = (uint8)Greater(masStanders.Get(uiWho)->uiSettled, iApart); }
+bool CStandingPlaces::IsSettled(uint16 uiWho, int32 iApart) { return masStanders.Get(uiWho)->bMine && (masStanders.Get(uiWho)->uiSettled >= iApart); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -215,10 +226,10 @@ bool CStandingPlaces::CanStand(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether anybody else's place is so near that the two would touch.
+// Whether nobody else's place is nearer than that.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStandingPlaces::IsFreeOfOthers(uint16 uiWho, SPlace sPlace)
+bool CStandingPlaces::IsFreeOfOthers(uint16 uiWho, SPlace sPlace, int32 iApart)
 {
 	SInt32Vec2	sFine;
 	uint16		uiOther;
@@ -228,9 +239,9 @@ bool CStandingPlaces::IsFreeOfOthers(uint16 uiWho, SPlace sPlace)
 
 	sFine = GetPlaceFine(sPlace);
 	iStorey = GetPlaceStorey(sPlace);
-	for (y = Greater(sFine.y - STAND_APART + 1, 0); y < sFine.y + STAND_APART; y++)
+	for (y = Greater(sFine.y - iApart + 1, 0); y < sFine.y + iApart; y++)
 	{
-		for (x = Greater(sFine.x - STAND_APART + 1, 0); x < sFine.x + STAND_APART; x++)
+		for (x = Greater(sFine.x - iApart + 1, 0); x < sFine.x + iApart; x++)
 		{
 			uiOther = GetWho(MakeCityPlace(SInt32Vec2(x, y), iStorey));
 			if ((uiOther != STANDING_NOBODY) && (uiOther != uiWho))
@@ -248,9 +259,9 @@ bool CStandingPlaces::IsFreeOfOthers(uint16 uiWho, SPlace sPlace)
 // Whether they'd be in nobody's way: not where something's used from, nor in the way from one room to the next.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStandingPlaces::IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom)
+bool CStandingPlaces::IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom, int32 iApart)
 {
-	return IsFreeOfOthers(uiWho, sPlace) && IsOutOfTheWay(sPlace, uiRoom);
+	return (mpcWays->GetRoomAt(sPlace) == uiRoom) && IsFreeOfOthers(uiWho, sPlace, iApart) && IsOutOfTheWay(sPlace, uiRoom);
 }
 
 
@@ -325,16 +336,35 @@ bool CStandingPlaces::IsByWall(SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 //
 // The best place about there that's nobody's, in the same room: near by, and against a wall if there's one.  For whoever has
-// to be beside what's there it's as near as can be from iBeside fine cells on, wherever the walls are.  False if there's none.
+// to be beside what's there it's as near as can be from iBeside fine cells on, wherever the walls are.  They stand closer to others,
+// or go further, only where it's crowded.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iBeside)
+{
+	int32	iFirst;
+
+	if (iBeside != 0)
+	{
+		return FindApart(uiWho, sNear, psDest, iBeside, STAND_FAR, STAND_PACKED, false);
+	}
+	iFirst = (mpcWays->GetRoomAt(sNear) == CITY_NONE) ? STAND_FROM_DOOR : 1;
+	return FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_APART, true) || FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_PACKED, true) ||
+		FindApart(uiWho, sNear, psDest, STAND_FAR + 1, STAND_FURTHEST, STAND_PACKED, true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One from iFirst to iLast fine cells from there that's iApart from anybody else's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStandingPlaces::FindApart(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iFirst, int32 iLast, int32 iApart, bool bWall)
 {
 	SInt32Vec2	sFine;
 	SPlace		sPlace;
 	uint16		uiRoom;
 	int32		iStorey;
-	int32		iFirst;
 	int32		iFar;
 	int32		iWorse;
 	int32		iBest;
@@ -344,9 +374,8 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32
 	sFine = GetPlaceFine(sNear);
 	iStorey = GetPlaceStorey(sNear);
 	uiRoom = mpcWays->GetRoomAt(sNear);
-	iFirst = (iBeside != 0) ? iBeside : ((uiRoom == CITY_NONE) ? STAND_FROM_DOOR : 1);
 	iBest = INT32_MAX;
-	for (iFar = iFirst; (iFar <= STAND_FAR) && (iFar < iBest); iFar++)
+	for (iFar = iFirst; (iFar <= iLast) && (iFar < iBest); iFar++)
 	{
 		for (y = Greater(sFine.y - iFar, 0); y <= sFine.y + iFar; y++)
 		{
@@ -358,9 +387,9 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32
 				}
 				sPlace = MakeCityPlace(SInt32Vec2(x, y), iStorey);
 				iWorse = iFar + (int32)(HashMix32(uiWho * 977u + (uint32)(y * 8191 + x)) & 3);
-				if ((iWorse < iBest) && IsClear(uiWho, sPlace, uiRoom))
+				if ((iWorse < iBest) && IsClear(uiWho, sPlace, uiRoom, iApart))
 				{
-					iWorse += ((iBeside != 0) || IsByWall(sPlace)) ? 0 : STAND_OPEN_WORSE;
+					iWorse += (!bWall || IsByWall(sPlace)) ? 0 : STAND_OPEN_WORSE;
 					if (iWorse < iBest)
 					{
 						iBest = iWorse;
@@ -475,7 +504,7 @@ bool CStandingPlaces::FindWall(uint16 uiWho, SPlace sPlace, uint8* puiSide, int3
 	}
 	*puiSide = psBy->uiWall;
 	*piFar = psBy->uiFar;
-	return (psBy->uiFar == 0) || IsFreeOfOthers(uiWho, GetBeforeWall(psBy));
+	return (psBy->uiFar == 0) || IsFreeOfOthers(uiWho, GetBeforeWall(psBy), STAND_APART);
 }
 
 

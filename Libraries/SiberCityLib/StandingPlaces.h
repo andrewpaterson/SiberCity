@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define STANDING_NOBODY		0xffff
+#define STAND_APART			3		//Fine cells between one who stands and the next, which two bodies need so as not to touch,
+#define STAND_PACKED		2		//and where there's no room for that.
 
 
 //What's around the place that somebody was last asked about.
@@ -46,12 +48,13 @@ struct SStandingPlace
 {
 	SPlace		sPlace;
 	bool		bMine;		//Whether it's theirs.  If not they've none.
+	uint8		uiSettled;	//How far from others they've looked for one: they stay there, however near those come.
 	uint32		uiSince;	//The tick that they took it.
 	SStandingBy	sBy;		//It isn't worked out again until they stand elsewhere.
 };
 
 
-//Who stands where, so that each has a place of their own: two fine cells from anybody else's, clear of doorways and of the floor
+//Who stands where, so that each has a place of their own: three fine cells from anybody else's, or two where it's crowded, clear of doorways and of the floor
 //in front of whatever's used.  A place is somebody's from when they've come to it, or mean to, until they go somewhere else.
 class CStandingPlaces
 {
@@ -78,14 +81,17 @@ public:
 	uint16		GetWho(SPlace sPlace);
 	bool		IsFront(SPlace sPlace);
 	bool		CanStand(SPlace sPlace);
-	bool		IsFreeOfOthers(uint16 uiWho, SPlace sPlace);
+	bool		IsFreeOfOthers(uint16 uiWho, SPlace sPlace, int32 iApart = STAND_PACKED);
+	void		Settle(uint16 uiWho, int32 iApart);
+	bool		IsSettled(uint16 uiWho, int32 iApart);
 	bool		FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iBeside = 0);
 	bool		FindWall(uint16 uiWho, SPlace sPlace, uint8* puiSide, int32* piFar);
 	bool		CanStep(uint16 uiWho, SPlace sPlace, uint8 uiSide);
 	bool		IsOutOfTheWay(SPlace sPlace, uint16 uiRoom);
 
 protected:
-	bool		IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom);
+	bool		IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom, int32 iApart);
+	bool		FindApart(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iFirst, int32 iLast, int32 iApart, bool bWall);
 	bool		IsByWall(SPlace sPlace);
 	SStandingBy*	GetBy(uint16 uiWho, SPlace sPlace);
 	SPlace		GetBeforeWall(SStandingBy* psBy);

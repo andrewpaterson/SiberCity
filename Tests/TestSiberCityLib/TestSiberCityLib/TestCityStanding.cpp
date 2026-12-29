@@ -149,6 +149,22 @@ static void TestSteppingOver(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the two are so near that they'd touch.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsStoodNear(SPlace sPlace, SPlace sOther)
+{
+	SInt32Vec2	sFine;
+	SInt32Vec2	sTo;
+
+	sFine = GetPlaceFine(sPlace);
+	sTo = GetPlaceFine(sOther);
+	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sOther)) && (Greater(abs(sFine.x - sTo.x), abs(sFine.y - sTo.y)) < STAND_APART);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In the evening hardly anybody stands where another does, and nobody's on a seat or a bed, or off it, from one tick to the next.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -166,6 +182,8 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	size						ui;
 	int32						iTick;
 	int32						iShared;
+	int32						iNear;
+	int32						iStood;
 	int32						iOnOff;
 	int32						iJumps;
 	bool						bSeen;
@@ -178,6 +196,8 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
 	InitFilled(&auiWas, pcPeople->NumWhos(), (uint8)0);
 	iShared = 0;
+	iNear = 0;
+	iStood = 0;
 	iOnOff = 0;
 	iJumps = 0;
 	for (iTick = 0; iTick < STANDING_MINUTES * TICKS_IN_MINUTE; iTick++)
@@ -206,14 +226,17 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 			for (ui = 0; ui < asStood.NumElements(); ui++)
 			{
 				iShared += asStood.Get(ui)->Is(sPlace) ? 1 : 0;
+				iNear += IsStoodNear(*asStood.Get(ui), sPlace) ? 1 : 0;
 			}
 			asStood.Add(&sPlace);
+			iStood++;
 		}
 	}
-	gcLogger.Info2("Got on or off a seat or a bed ", IntToString(iOnOff), " times, and jumped ", IntToString(iJumps), " of them.  Two stood in one place ", IntToString(iShared), " times in ", IntToString(STANDING_MINUTES / 5), " looks", NULL);
+	gcLogger.Info2("Got on or off a seat or a bed ", IntToString(iOnOff), " times, and jumped ", IntToString(iJumps), " of them.  Two stood in one place ", IntToString(iShared), " times in ", IntToString(STANDING_MINUTES / 5), " looks, and nearer than they need ", IntToString(iNear), " times of ", IntToString(iStood), NULL);
 	AssertTrue(iOnOff > 500);
 	AssertInt(0, iJumps);
-	AssertTrue(iShared <= STANDING_MINUTES / 5 * 6);
+	AssertTrue(iShared <= STANDING_MINUTES / 5 * 2);
+	AssertTrue(iNear * 25 <= iStood);		//Those in queues, mostly.
 	asStood.Kill();
 	auiWas.Kill();
 	asWas.Kill();

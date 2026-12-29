@@ -692,6 +692,7 @@ void CCityBehaviour::StartWalks(void)
 		if (!IsGoing(uiWho))
 		{
 			mcStanding.Take(uiWho, GetPlace(uiWho));
+			mcStanding.Settle(uiWho, STAND_APART);
 		}
 	}
 	mcCrews.Start();
@@ -1290,10 +1291,12 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	SPlace				sPlace;
 	SPlace				sMine;
 	int32				iFar;
+	int32				iApart;
 	uint8				uiSide;
 	bool				bIdle;
 	bool				bCompany;
-	bool				bCrowded;
+	bool				bAnywhere;	//What they do needn't be done just there.
+	bool				bRoom;
 	bool				bMine;
 
 	sPlace = GetPlace(uiWho);
@@ -1307,6 +1310,19 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psDoing->sWant.uiOffer != ITEM_NONE))
 	{
 		sPlace = IsQueuing(uiWho) ? FindInQueue(uiWho) : mpOffers->Get(psDoing->sWant.uiOffer)->sPlace;
+		if ((psStep->uiAct == TA_Take) && IsAnothers(uiWho, sPlace))
+		{
+			//They reach past whoever was there first.
+			if (mcStanding.IsSettled(uiWho, STAND_PACKED) && mcStanding.GetMine(uiWho, &sMine))
+			{
+				return sMine;
+			}
+			if (mcStanding.FindFree(uiWho, sPlace, &sMine, 1) && mcStanding.Take(uiWho, sMine))
+			{
+				mcStanding.Settle(uiWho, STAND_PACKED);
+				return sMine;
+			}
+		}
 		mcStanding.Take(uiWho, sPlace);
 		return sPlace;
 	}
@@ -1329,19 +1345,27 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		sMine = MakeCityPlace(sFine, GetPlaceStorey(sMine));
 		bMine = mcStanding.Take(uiWho, sMine);
 	}
-	if (bMine && (!bIdle || !mcStanding.IsFront(sMine)))
-	{
-		return sMine;
-	}
-	if ((bMine || mcStanding.Take(uiWho, sPlace)) && (!bIdle || !mcStanding.IsFront(sPlace)))
-	{
-		return sPlace;
-	}
 	bCompany = (psStep != NULL) && (IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
-	bCrowded = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi)) && !IsLockedUp(uiWho) && IsAnothers(uiWho, sPlace);
-	if ((bIdle || bCompany || bCrowded) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
+	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !IsLockedUp(uiWho);
+	iApart = 1;
+	if (bIdle || bCompany || (bAnywhere && (psStep->uiAt == AT_Found) && (psDoing->uiFound == ITEM_NONE)))
 	{
-		return sMine;
+		iApart = STAND_APART;
+	}
+	else if (bAnywhere && (psStep->uiAt == AT_Here))
+	{
+		iApart = STAND_PACKED;
+	}
+	sPlace = bMine ? sMine : sPlace;
+	bRoom = bMine && mcStanding.IsSettled(uiWho, iApart);
+	bRoom = bRoom || (mcStanding.IsFreeOfOthers(uiWho, sPlace, iApart) && mcStanding.Take(uiWho, sPlace));
+	if ((!bRoom || (bIdle && mcStanding.IsFront(sPlace))) && (bIdle || bCompany || bAnywhere) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
+	{
+		sPlace = sMine;
+	}
+	if (bRoom || mcStanding.Take(uiWho, sPlace))
+	{
+		mcStanding.Settle(uiWho, iApart);
 	}
 	return sPlace;
 }
