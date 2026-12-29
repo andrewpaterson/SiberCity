@@ -1,7 +1,7 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: you look at the smoke and steam (6c and f3). Then step 6f1, the live flame, once its trial's folder is on this
-  computer (~/tmp/flame there)
-Waiting on you: that look; and the folder, from the Linux PC that has it
+Next: you look at the smoke and steam (6c and f3). Then step 6f1, the live flame, from its trial in
+  Temp/Flame
+Waiting on you: that look
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -158,7 +158,8 @@ Each burning oil drum has a small fluid of its own that's worked out while it's 
 fires have the same fluid, candles and embers have a few frames, and welding has its sparks. Now only the oil drums move.
 
 What was tried on 2026-12-29, in a copy of the city from before step 2's drawer:
-- The code and moving pictures are in ~/tmp/flame on the Linux PC, which isn't the computer that this is being built on.
+- The code and moving pictures are in Temp/Flame. Its trial.patch is from before step 2's drawer, so its change to
+  AreaMovers.cpp is made again by hand.
 - It's a flat sheet of air, 44 cells wide and 50 high, a cell to a pixel, that stands upright and faces the camera.
 - One drum takes 0.07 ms of each tick, 32 take 2.1 ms, and those that aren't seen take none. One that's only just seen
   takes about 1 ms, once.
