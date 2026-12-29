@@ -38,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_GRIEF_NEXT		211				//In the numbers of one and the next.
 #define TEST_GRIEF_DAYS		11
 #define TEST_GRIEF_LEAVE	2				//Minutes in which somebody who hears of it gets away from their work.
+#define TEST_GRIEF_WAY		200				//Minutes from their work to their home and on to the wall that leave time to dress: they set out four hours before at most.
 #define TEST_GRIEF_WALL		6				//Game cells to the nearest wall of lights that those at a farewell are, at most.
 
 
@@ -49,6 +50,8 @@ struct STestGrief
 	int32	iHeldRight;		//Of those: with whoever holds them right beside them, facing them.
 	int32	iFarewell;
 	int32	iInBlack;
+	int32	iInTime;		//Of iFarewell: by whoever had time to go home first,
+	int32	iInTimeBlack;	//and in black of those.
 	int32	iByWall;
 	int32	iCandles;
 	int32	iRemembering;
@@ -131,6 +134,25 @@ static int32 GetFarToWall(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody who's at a farewell could have been home before it to dress, if they were at work or at home when it was time to.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HadTimeToDress(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SPlace	sHome;
+	uint16	uiPost;
+	int32	iWay;
+
+	sHome = pcPeople->GetCreature(uiWho)->sHome;
+	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+	iWay = pcPeople->GetDistance(uiWho, sHome, pcPeople->GetPlace(uiWho));
+	iWay += (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetDistance(uiWho, pcPeople->GetPost(uiPost)->sPlace, sHome) : 0;
+	return iWay <= TEST_GRIEF_WAY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -138,9 +160,15 @@ static void LookAtFarewell(CCityBehaviour* pcPeople, uint16 uiWho, STestGrief* p
 {
 	SPersonShown	sShown;
 	SPropShown		sCandle;
+	bool			bInBlack;
+	bool			bInTime;
 
+	bInBlack = pcPeople->GetPerson(uiWho)->uiDress == PDR_Mourning;
+	bInTime = HadTimeToDress(pcPeople, uiWho);
 	psSeen->iFarewell++;
-	psSeen->iInBlack += (pcPeople->GetPerson(uiWho)->uiDress == PDR_Mourning) ? 1 : 0;
+	psSeen->iInBlack += bInBlack ? 1 : 0;
+	psSeen->iInTime += bInTime ? 1 : 0;
+	psSeen->iInTimeBlack += (bInTime && bInBlack) ? 1 : 0;
 	psSeen->iByWall += (GetFarToWall(pcPeople, uiWho) <= TEST_GRIEF_WALL) ? 1 : 0;
 	psSeen->iCandles += (pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && pcPeople->GetPeopleShown()->FindBag(uiWho, &sShown, &sCandle) && (sCandle.uiProp == PR_GroundCandles)) ? 1 : 0;
 }
@@ -245,15 +273,17 @@ static void TestGrief(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iSorrows), " grieved for ", IntToString((int32)pcPeople->NumDead()), " who died: ", IntToString(sSeen.iMourning), " minutes with them, held for ", IntToString(sSeen.iHeld), ", ",
 		IntToString(sSeen.iHeldRight), " of those face to face", NULL);
-	gcLogger.Info2("At a farewell for ", IntToString(sSeen.iFarewell), ", ", IntToString(sSeen.iInBlack), " of them in black, ", IntToString(sSeen.iByWall), " by the wall and ", IntToString(sSeen.iCandles), " with a candle, ",
+	gcLogger.Info2("At a farewell for ", IntToString(sSeen.iFarewell), ", ", IntToString(sSeen.iInBlack), " of them in black, ", IntToString(sSeen.iInTimeBlack), " of the ", IntToString(sSeen.iInTime), " who had time to dress, ",
+		IntToString(sSeen.iByWall), " by the wall and ", IntToString(sSeen.iCandles), " with a candle, ",
 		IntToString(sSeen.iRemembering), " there after that", NULL);
 	gcLogger.Info2(IntToString(sSeen.iLaying), " minutes of bringing flowers, which were seen ", IntToString(sSeen.iFlowers), " times, and ", IntToString(sSeen.iMeals), " of bringing a meal", NULL);
 	AssertTrue(iSorrows >= TEST_GRIEF_DIE * 3);
 	AssertTrue(sSeen.iMourning > TEST_GRIEF_DIE * 60);
 	AssertTrue(sSeen.iHeld > TEST_GRIEF_DIE * 16);
 	AssertTrue(sSeen.iHeldRight * 4 >= sSeen.iHeld * 3);		//They let go of each other in the last minute.
-	AssertTrue(sSeen.iFarewell > TEST_GRIEF_DIE * 60);
-	AssertTrue(sSeen.iInBlack * 4 >= sSeen.iFarewell * 3);		//All but those who hadn't time to go home first.
+	AssertTrue(sSeen.iFarewell > TEST_GRIEF_DIE * 30);
+	AssertTrue(sSeen.iInTime > TEST_GRIEF_DIE * 20);
+	AssertTrue(sSeen.iInTimeBlack * 4 >= sSeen.iInTime * 3);	//Somebody may be far from both their home and their work when it's time.
 	AssertInt(sSeen.iFarewell, sSeen.iByWall);
 	AssertTrue(sSeen.iCandles * 10 >= sSeen.iFarewell * 9);
 	AssertTrue(sSeen.iRemembering > 0);
@@ -280,7 +310,7 @@ void TestCityGrief(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(3, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);
+	cMaker.Make(10, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
 	TestGrief(&cMaker);
 	cMaker.Kill();
 

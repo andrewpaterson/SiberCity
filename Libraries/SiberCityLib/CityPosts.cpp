@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "CityFounding.h"
+#include "HomeTables.h"
 #include "ServiceHours.h"
 
 
@@ -29,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAP_ROUNDS			3
 #define SWAP_FAR_MOST		10000	//Its square's still small enough to add up.
 #define SWAP_WAGES_OF_10	3		//How much of the better wage one of them can be short of it.
+#define NIGHT_ASKED			20		//How many of those who live nearest to night work are asked to do it instead of what they do by day.
+#define LATE_RIDE_MOST		120		//Minutes for a ride that work leaves which begins early or ends late.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -293,4 +296,188 @@ void CCityFounding::AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates)
 		AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
 		AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's no bus or train to work whose hours begin or end at night, so that's for those who live near it.  Most of them will have found something by
+// day, and whoever looks after them can't get there, nor to whatever else is wanted at the same place once that's filled.  So somebody who lives near it
+// does it, and whoever found no work has theirs.  Then the same for work that begins so early or ends so late that there's little time for a ride.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FillNightWork(CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SJobless>* pasSeekers)
+{
+	FillHardWork(pasWork, pasSeekers, 0);
+	FillHardWork(pasWork, pasSeekers, LATE_RIDE_MOST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Work whose hours leave no more than iRideMost minutes for a ride, and what's wanted at the same place after it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FillHardWork(CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SJobless>* pasSeekers, int32 iRideMost)
+{
+	SCityWork*	psWork;
+	size		ui;
+	bool		bFilled;
+
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		bFilled = (psWork->uiKind != WORK_KIND_NONE) && (GetRideMostIn(psWork) <= iRideMost);
+		while (bFilled && (psWork->uiPlaces > 0) && !pasSeekers->IsEmpty())
+		{
+			msParts.pcPaths->Measure(GetDoorOf(psWork->uiLot));
+			bFilled = FillPlace(psWork, pasSeekers) || ((GetRideMostIn(psWork) <= iRideMost) && FillByAnother(psWork, pasSeekers, iRideMost));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By whoever of them's nearest, who's taken out of pasSeekers.  False if none of them can get there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::FillPlace(SCityWork* psWork, CArrayTemplate<SJobless>* pasSeekers)
+{
+	const SWorkKind*	psKind;
+	uint16				uiWho;
+	size				uiSeeker;
+
+	uiSeeker = FindNearestSeeker(pasSeekers, GetDoorOf(psWork->uiLot), GetRideMostIn(psWork));
+	if (uiSeeker == pasSeekers->NumElements())
+	{
+		return false;
+	}
+	psKind = GetWorkKind(psWork->uiKind);
+	uiWho = pasSeekers->Get(uiSeeker)->uiWho;
+	pasSeekers->RemoveAt(uiSeeker);
+	mpcPeople->GivePost(uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same as FindNearestFree by the way that they'd really go, which has been measured from sWork.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityFounding::FindNearestSeeker(CArrayTemplate<SJobless>* pasSeekers, SInt32Vec2 sWork, int32 iRideMost)
+{
+	SJobless*	psSeeker;
+	size		uiBest;
+	size		ui;
+	int32		iRide;
+	int32		iFar;
+	int32		iBest;
+
+	uiBest = pasSeekers->NumElements();
+	iBest = WAY_TO_POST_MOST + 1;
+	for (ui = 0; ui < pasSeekers->NumElements(); ui++)
+	{
+		psSeeker = pasSeekers->Get(ui);
+		iRide = (iRideMost > 0) ? mpcPeople->GetRideTicks(psSeeker->sHome, sWork) : INT32_MAX;
+		iFar = Lesser((int32)msParts.pcPaths->GetMeasured(psSeeker->sHome), WAY_TO_POST_MOST + 1);
+		iFar = (iRide <= iRideMost * TICKS_IN_MINUTE) ? Lesser(iFar, iRide / WALK_CELL_TICKS) : iFar;
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By somebody who lives near and whose own work leaves more than iRideMost minutes for a ride, if one of pasSeekers can get to that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::FillByAnother(SCityWork* psWork, CArrayTemplate<SJobless>* pasSeekers, int32 iRideMost)
+{
+	CArrayTemplate<uint16>	auiAsked;
+	SInt32Vec2				sWork;
+	uint16					uiWho;
+	uint16					uiPost;
+	uint16					uiOther;
+	size					uiSeeker;
+	size					ui;
+	bool					bFilled;
+
+	auiAsked.Init();
+	FindDayWorkers(psWork, iRideMost, &auiAsked);
+	bFilled = false;
+	for (ui = 0; !bFilled && (ui < auiAsked.NumElements()); ui++)
+	{
+		uiWho = *auiAsked.Get(ui);
+		uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
+		sWork = msParts.pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace);
+		msParts.pcPaths->Measure(sWork);
+		uiSeeker = FindNearestSeeker(pasSeekers, sWork, GetRideMost(&mpcPeople->GetPost(uiPost)->sHours));
+		if (uiSeeker < pasSeekers->NumElements())
+		{
+			uiOther = pasSeekers->Get(uiSeeker)->uiWho;
+			pasSeekers->RemoveAt(uiSeeker);
+			mpcPeople->GivePost(uiWho, AddPostIn(psWork, mpcPeople->GetPost(uiPost)->uiWage));
+			mpcPeople->GivePost(uiOther, uiPost);
+			bFilled = true;
+		}
+	}
+	auiAsked.Kill();
+	return bFilled;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The NIGHT_ASKED who live nearest, the nearest first, of those who earn about what's paid there.  The police and medics keep their own work.  The ways
+// have been measured from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTemplate<uint16>* pauiDest)
+{
+	const SWorkKind*		psKind;
+	CArrayTemplate<int32>	aiFar;		//By how many of them there are so far.
+	SPost*					psPost;
+	uint16					uiWho;
+	size					ui;
+	int32					iFar;
+	int32					iWage;
+
+	psKind = GetWorkKind(psWork->uiKind);
+	aiFar.Init();
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		if (!mpcPeople->IsJob(uiWho))
+		{
+			continue;
+		}
+		iFar = (int32)msParts.pcPaths->GetMeasured(mpcPeople->GetHomeCell(uiWho));
+		psPost = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost);
+		iWage = Lesser(Greater((int32)psPost->uiWage, (int32)psKind->uiWageLeast), (int32)psKind->uiWageMost);
+		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || (psPost->uiDress == PDR_Police) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||
+			(abs(iWage - psPost->uiWage) * 10 > Greater(iWage, (int32)psPost->uiWage) * SWAP_WAGES_OF_10))
+		{
+			continue;
+		}
+		for (ui = aiFar.NumElements(); (ui > 0) && (*aiFar.Get(ui - 1) > iFar); ui--)
+		{
+		}
+		if (ui < NIGHT_ASKED)
+		{
+			aiFar.InsertAt(&iFar, ui);
+			pauiDest->InsertAt(&uiWho, ui);
+		}
+		if (aiFar.NumElements() > NIGHT_ASKED)
+		{
+			aiFar.RemoveTail();
+			pauiDest->RemoveTail();
+		}
+	}
+	aiFar.Kill();
 }

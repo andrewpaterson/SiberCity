@@ -291,9 +291,7 @@ Still to build, from your answers (2026-12-29)
 You answered the nine questions that were here. These follow from them, and are being built on your
 word of the same day.
 
-1. Night work brought back, with no buses at night as before: 58 people in city 1 and 84 in city 2. One way is to give
-   night jobs first to whoever lives near them or has a car.
-2. More for visitors to buy, as shops for presents or a market. No more visitors than now.
+1. More for visitors to buy, as shops for presents or a market. No more visitors than now.
 
 Built:
 - Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing (2026-12-29). Of 2,000
@@ -316,6 +314,14 @@ Built:
   City 2 had enough buses already: people wait less there, but no more get on, and 14 more give up. One morning differs
   from another by about as much. Dearer fares put hardly anybody off: with the old ones, and all else the same, 1 to 11
   more or fewer got on.
+- Night work (2026-12-29), with no buses at night as before. A place of work asks for one shift after another, so a night
+  shift that nobody could get to kept all the places after it empty. Now somebody who lives near and works by day does it,
+  if they earn about as much, and whoever found no work has theirs. The police and medics keep their own work.
+  Rides all night would have given work to 163 more in city 1 and 67 more in city 2. This does so to 176 and 145:
+                                     City 1 before   after    City 2 before   after
+    Grown people with work           8,327           8,503    8,441           8,586
+    Of them by night                 1,111           1,198    1,272           1,361
+  They live as near to it as before, about two hours of the city's time away. Founding a city takes a second longer.
 
 Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
 train drivers, who stay outsiders.

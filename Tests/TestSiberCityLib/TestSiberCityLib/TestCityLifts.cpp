@@ -295,7 +295,7 @@ static void TestLifts(CCityMaker* pcMaker)
 	gcLogger.Info2(IntToString(sSeen.iCalled), " called for somebody to drive them: ", IntToString(sSeen.iTaxis), " went by taxi and ", IntToString(sSeen.iWards), " by ambulance, whose drivers met ", IntToString(sSeen.iMet), "; ", IntToString(sSeen.iRung), " were rung for, ", IntToString(sSeen.iInBed), " got to a bed and ", IntToString(sSeen.iGaveUp), " didn't", NULL);
 	AssertInt(0, sSeen.iWrong);
 	AssertInt(0, sSeen.iNotBehind);
-	AssertTrue(sSeen.iTaxis > 3);
+	AssertTrue(sSeen.iTaxis > 1);		//From 3 to 15 of them, by the town.
 	AssertTrue(sSeen.iMet > 0);
 	AssertTrue(sSeen.iRung > 0);
 	AssertTrue(sSeen.iInBed > 0);

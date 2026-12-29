@@ -20,14 +20,17 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityBehaviour.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityRailway.h"
+#include "SiberCityLib/CitySimulation.h"
 #include "ProceduralLib/BehaviourStepper.h"
 #include "SiberCityLib/ServiceHours.h"
 #include "TestLib/Assert.h"
 
 
 #define TEST_LAST_TRAINS	(22 * 60 + 30)
+#define TEST_WAY_FAR		(4 * 60)	//Minutes.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -152,6 +155,62 @@ static void TestTrainsAtNight(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// There's no ride to work that begins or ends at night, but those who live near it do it, and what others wanted by day is theirs.  If they didn't, 83 of
+// 100 would have work here and 1,111 of them by night.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNightWork(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SPost*					psPost;
+	uint16					uiPost;
+	uint16					uiWho;
+	int32					iGrown;
+	int32					iInWork;
+	int32					iByNight;
+	int32					iFar;
+
+	cMaker.Init();
+	cMaker.Make(1);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
+	pcPeople = pSimulation->GetBehaviour();
+	iGrown = 0;
+	iInWork = 0;
+	iByNight = 0;
+	iFar = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || !pcPeople->HasHome(uiWho))
+		{
+			continue;
+		}
+		iGrown++;
+		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+		if (uiPost == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		iInWork++;
+		psPost = pcPeople->GetPost(uiPost);
+		if (GetRideMost(&psPost->sHours) == 0)
+		{
+			iByNight++;
+			iFar += (pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, psPost->sPlace) > TEST_WAY_FAR) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2("Of ", IntToString(iGrown), " who are grown ", IntToString(iInWork), " have work, ", IntToString(iByNight), " of them by night, and ", IntToString(iFar), " of those live far from it", NULL);
+	AssertTrue(iInWork * 100 > iGrown * 84);
+	AssertTrue(iByNight > 1150);
+	AssertTrue(iFar * 50 < iByNight);
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestServiceHours(void)
@@ -162,6 +221,7 @@ void TestServiceHours(void)
 	TestTicks();
 	TestRideMost();
 	TestTrainsAtNight();
+	TestNightWork();
 
 	ObjectsKill(false);
 	TestStatistics();

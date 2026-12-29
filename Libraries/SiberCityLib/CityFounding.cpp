@@ -812,10 +812,10 @@ void CCityFounding::FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWo
 //////////////////////////////////////////////////////////////////////////
 //
 // At about the nearest place of work that has room for one more and pays what those who live where they do have.  A shop that
-// would be shut without them comes before others.
+// would be shut without them comes before others.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind)
+bool CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind)
 {
 	const SWorkKind*	psKind;
 	SCityWork*			psWork;
@@ -867,7 +867,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 	mpcPeople->EndFromHome();
 	if (iBest == INT32_MAX)
 	{
-		return;
+		return false;
 	}
 	psWork = pasWork->Get(uiBest);
 	sWorkmates.uiPost = AddPostIn(psWork, uiWage);
@@ -878,6 +878,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 		pasWorkmates->Add(&sWorkmates);
 	}
 	psWork->uiLast = sWorkmates.uiPost;
+	return true;
 }
 
 
@@ -953,22 +954,18 @@ int32 CCityFounding::GetRideMostIn(SCityWork* psWork)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which of them has the least far to go to a lot, or as many as there are if it's too far for all of them.
+// Which of them has the least far to go to work at sDoor, or as many as there are if it's too far for all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot, int32 iRideMost)
+size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sDoor, int32 iRideMost)
 {
 	SJobless*	psFree;
-	SCityLot*	psLot;
-	SInt32Vec2	sDoor;
 	size		uiBest;
 	size		ui;
 	int32		iFar;
 	int32		iRide;
 	int32		iBest;
 
-	psLot = mpcPeople->GetLot(uiLot);
-	sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
 	iBest = INT32_MAX;
 	uiBest = 0;
 	for (ui = 0; ui < pasFree->NumElements(); ui++)
@@ -988,6 +985,14 @@ size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 ui
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityFounding::GetDoorOf(uint16 uiLot) { return SInt32Vec2(mpcPeople->GetLot(uiLot)->uiDoorX, mpcPeople->GetLot(uiLot)->uiDoorY); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those who get a place there are taken out of pasFree.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -998,7 +1003,7 @@ void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFre
 
 	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
 	{
-		uiBest = FindNearestFree(pasFree, psWork->uiLot, GetRideMostIn(psWork));
+		uiBest = FindNearestFree(pasFree, GetDoorOf(psWork->uiLot), GetRideMostIn(psWork));
 		if (uiBest == pasFree->NumElements())
 		{
 			return;
@@ -1153,6 +1158,7 @@ void CCityFounding::AddDrivers(void)
 {
 	CArrayTemplate<SJobless>	asFree;
 	SOwnedVehicle*				psVehicle;
+	SInt32Vec2					sDoor;
 	uint16						uiPost;
 	uint16						uiWho;
 	uint16						ui;
@@ -1178,7 +1184,8 @@ void CCityFounding::AddDrivers(void)
 				continue;
 			}
 			iMost = GetRideMost(&mpcPeople->GetPost(uiPost)->sHours);
-			for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot, iMost); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot, iMost))
+			sDoor = GetDoorOf(mpcPeople->GetArea(psVehicle->uiOwner)->uiLot);
+			for (uiBest = FindNearestFree(&asFree, sDoor, iMost); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, sDoor, iMost))
 			{
 				uiWho = asFree.Get(uiBest)->uiWho;
 				asFree.RemoveAt(uiBest);
@@ -1848,7 +1855,9 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	CArrayTemplate<SCitySchool>	asSchools;
 	CArrayTemplate<SWorkmates>	asWorkmates;
 	CArrayTemplate<SInt32Vec2>	asHomes;	//By household.
+	CArrayTemplate<SJobless>	asSeekers;	//Those who looked for work and found none.
 	SPlannedHousehold*			psHousehold;
+	SJobless					sSeeker;
 	SInt32Vec2					sHome;
 	uint16						uiWho;
 	uint8						uiAge;
@@ -1870,6 +1879,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	asSchools.Init();
 	FindSchools(&asSchools);
 	asWorkmates.Init();
+	asSeekers.Init();
 	asHomes.Init();
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
@@ -1904,9 +1914,11 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 				{
 					continue;	//They look after whoever's small.
 				}
-				if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless))
+				if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless) && !AddWork(uiWho, &asWork, &asWorkmates, uiKind))
 				{
-					AddWork(uiWho, &asWork, &asWorkmates, uiKind);
+					sSeeker.uiWho = uiWho;
+					sSeeker.sHome = *asHomes.Get(ui);
+					asSeekers.Add(&sSeeker);
 				}
 			}
 			else if ((uiAge == CAG_Child) || (uiAge == CAG_Teen))
@@ -1915,6 +1927,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 			}
 		}
 	}
+	FillNightWork(&asWork, &asSeekers);
 	FillShops(&asWork);
 	AddDrivers();
 	AddBusDrivers();
@@ -1929,6 +1942,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		mpcPeople->FitNursery((uint16)ui);
 	}
 	asHomes.Kill();
+	asSeekers.Kill();
 	asWorkmates.Kill();
 	asSchools.Kill();
 	asWork.Kill();
