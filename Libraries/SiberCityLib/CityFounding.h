@@ -96,6 +96,8 @@ public:
 
 protected:
 	void		AddDwellings(void);
+	void		AddGangs(void);
+	void		AddGang(uint8 uiKind, uint16 uiFrom);
 	void		AddPeople(CPeoplePlan* pcPlan);
 	void		AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
 	uint16		GetNearInNumber(uint16 uiWho, int16 iFar);

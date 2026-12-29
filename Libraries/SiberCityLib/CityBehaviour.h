@@ -448,6 +448,9 @@ public:
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
+	bool				MayJoinGang(uint16 uiWho, uint8 uiGang) override;
+	uint16				GetSlumOf(uint16 uiWho);
+	bool				OwnsPlace(uint16 uiWho);
 	uint8				GetBeatenOf(void) override;
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
@@ -575,6 +578,7 @@ public:
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);
 	CCityOwners*		GetOwners(void);
+	void				AppendGangName(CChars* pszDest, uint8 uiGang);
 	CCityMoney*			GetMoney(void);
 	SOwner				GetOwnerOfArea(uint16 uiArea);
 	SOwner				GetOwnerOfLot(uint16 uiLot);

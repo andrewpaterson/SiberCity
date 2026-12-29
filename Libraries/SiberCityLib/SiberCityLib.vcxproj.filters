@@ -306,6 +306,9 @@
     <ClCompile Include="CityFights.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityGangs.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityThreads.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

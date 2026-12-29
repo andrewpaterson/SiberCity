@@ -670,6 +670,12 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 		cJob.Add("Here for the day");
 		return;
 	}
+	if (pcPeople->GetGangOf(uiWho) != GANG_NONE)
+	{
+		cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Leads the " : "One of the ");
+		pcPeople->AppendGangName(&cJob.szText, pcPeople->GetGangOf(uiWho));
+		return;
+	}
 	if (uiPost == BEHAVIOUR_NONE)
 	{
 		cJob.Add((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) ? "No work" : ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Old) ? "Doesn't work" : ""));

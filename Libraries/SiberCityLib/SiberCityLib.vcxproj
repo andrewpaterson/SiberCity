@@ -116,6 +116,7 @@
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />
+    <ClCompile Include="CityGangs.cpp" />
     <ClCompile Include="CityThreads.cpp" />
     <ClCompile Include="CityTroubles.cpp" />
     <ClCompile Include="CityView.cpp" />
