@@ -77,7 +77,7 @@ uint16 CCityBehaviour::FindPasser(uint32 uiItem)
 	iNearest = SEEN_FAR + 1;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (!FindWhereAbout(uiWho, &sAt) || (GetPlaceStorey(sAt) != GetPlaceStorey(sPlace)))
+		if ((GetCreature(uiWho)->uiLife != CLF_Well) || !FindWhereAbout(uiWho, &sAt) || (GetPlaceStorey(sAt) != GetPlaceStorey(sPlace)))
 		{
 			continue;
 		}

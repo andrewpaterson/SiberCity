@@ -360,6 +360,40 @@ void CCityOwners::AddCorporations(CCityBehaviour* pcPeople, size uiNum, uint32 u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Who has a corporation once uiWho's gone, with nobody to leave it to.  BEHAVIOUR_NONE if nobody else in the city could.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityOwners::FindNextOwner(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CArrayTemplate<uint8>	auiHas;
+	uint16					uiHousehold;
+	uint16					uiFound;
+	size					ui;
+
+	auiHas.Init();
+	auiHas.AddNum(pcPeople->GetHouseholds()->NumHouseholds());
+	auiHas.Zero();
+	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
+	if (uiHousehold != BEHAVIOUR_NONE)
+	{
+		*auiHas.Get(uiHousehold) = 1;
+	}
+	for (ui = 0; ui < masCorporations.NumElements(); ui++)
+	{
+		uiHousehold = (masCorporations.Get(ui)->uiFailed == 0) ? pcPeople->GetPerson(masCorporations.Get(ui)->uiOwner)->uiHousehold : (uint16)BEHAVIOUR_NONE;
+		if (uiHousehold != BEHAVIOUR_NONE)
+		{
+			*auiHas.Get(uiHousehold) = 1;
+		}
+	}
+	uiFound = FindRichest(pcPeople, &auiHas);
+	auiHas.Kill();
+	return uiFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The first who's grown of the household that has the most for each of them, of those that aren't in pauiHas.
 //
 //////////////////////////////////////////////////////////////////////////

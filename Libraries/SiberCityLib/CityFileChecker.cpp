@@ -628,6 +628,21 @@ bool CCityFileChecker::AreHouseholdsGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's of no household has died or left, and nobody has their number yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::IsHomeRight(const SCityPerson* psPerson)
+{
+	if (psPerson->sPerson.uiHousehold == BEHAVIOUR_NONE)
+	{
+		return psPerson->sCreature.uiLife >= CLF_Hurt;
+	}
+	return IsNumberOf(psPerson->sPerson.uiHousehold, CITY_SECTION_HOUSEHOLDS) && (psPerson->sCreature.uiHome == (mpcFile->GetItems<SCityHousehold>(CITY_SECTION_HOUSEHOLDS))[psPerson->sPerson.uiHousehold].sHousehold.uiDwelling);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What everyone has, knows and wears are ones there are, and they live where their household does.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -635,7 +650,6 @@ bool CCityFileChecker::ArePeopleGood(void)
 {
 	const SCityPerson*	psPerson;
 	const SCityTies*	psTies;
-	const SCityHousehold*	psHousehold;
 	const SCityPost*	psPost;
 	uint32				uiPeople;
 	uint32				uiItems;
@@ -644,10 +658,9 @@ bool CCityFileChecker::ArePeopleGood(void)
 
 	uiPeople = mpcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems;
 	psPerson = mpcFile->GetItems<SCityPerson>(CITY_SECTION_PEOPLE);
-	psHousehold = mpcFile->GetItems<SCityHousehold>(CITY_SECTION_HOUSEHOLDS);
 	for (ui = 0; ui < uiPeople; ui++)
 	{
-		if (!IsNumberOf(psPerson[ui].sPerson.uiHousehold, CITY_SECTION_HOUSEHOLDS) || (psPerson[ui].sCreature.uiHome != psHousehold[psPerson[ui].sPerson.uiHousehold].sHousehold.uiDwelling) || !IsNumberOrNone(psPerson[ui].sPerson.uiPost, CITY_SECTION_POSTS) || !IsHolderOrNone(psPerson[ui].sPerson.uiWardrobe) ||
+		if (!IsHomeRight(&psPerson[ui]) || !IsNumberOrNone(psPerson[ui].sPerson.uiPost, CITY_SECTION_POSTS) || !IsHolderOrNone(psPerson[ui].sPerson.uiWardrobe) ||
 			!IsHolderOrNone(psPerson[ui].sPerson.uiWorn) || (psPerson[ui].sCreature.uiAge >= CAG_Num) || !IsWearRight(&psPerson[ui].sWear))
 		{
 			return false;

@@ -118,8 +118,8 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = TOGETHER_NEAR;
-	psHousehold = GetHouseholdOf(uiWho);
-	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	psHousehold = HasHome(uiWho) ? GetHouseholdOf(uiWho) : NULL;		//Whoever's leaving has none.
+	for (uiOther = (psHousehold != NULL) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 	{
 		ConsiderCompany(uiWho, uiOther, &uiNearest, &iNearest);
 	}

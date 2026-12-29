@@ -55,6 +55,8 @@
     <ClCompile Include="CityGrid.cpp" />
     <ClCompile Include="CityHomes.cpp" />
     <ClCompile Include="CityLayers.cpp" />
+    <ClCompile Include="CityHurt.cpp" />
+    <ClCompile Include="CityLeaving.cpp" />
     <ClCompile Include="CityCalls.cpp" />
     <ClCompile Include="CityPoliceCars.cpp" />
     <ClCompile Include="CityLifts.cpp" />

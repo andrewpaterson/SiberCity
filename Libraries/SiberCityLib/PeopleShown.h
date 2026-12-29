@@ -61,12 +61,13 @@ struct SItemShown
 };
 
 
-//A stretcher on wheels that somebody pushes.
-struct SStretcherShown
+//A prop that isn't the city's own: a stretcher on wheels that somebody pushes, somebody under a sheet, blood on the ground.
+struct SPropShown
 {
+	uint16			uiProp;
 	SInt32Vec3		sPlace;		//In WALK_UNITS, its middle on the floor.
 	int32			iStorey;
-	uint8			uiFacing;	//ECitySide, the way it's pushed.
+	uint8			uiFacing;	//ECitySide, the way it's pushed, or the way that somebody's feet are.
 };
 
 
@@ -80,6 +81,7 @@ protected:
 	CSeatSteps					mcSeatSteps;
 	CCarried					mcCarried;
 	CArrayTemplate<SItemShown>	masLying;
+	CArrayTemplate<SPropShown>	masFallen;
 
 public:
 	void		Init(void);
@@ -94,15 +96,24 @@ public:
 	size		NumLying(void);
 	SItemShown*	GetLying(size ui);
 
+	void		FindFallen(void);
+	size		NumFallen(void);
+	SPropShown*	GetFallen(size ui);
+	bool		FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown* psDest);
+	bool		IsInTank(uint16 uiWho, SRoomSpot** ppsSpot);
+
 	void		FindCarried(void);
 	CCarried*	GetCarried(void);
 
-	bool		FindStretcher(uint16 uiPusher, SStretcherShown* psDest);
+	bool		FindStretcher(uint16 uiPusher, SPropShown* psDest);
 
 	bool		IsLeaner(uint16 uiWho);
 	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);
 
 protected:
+	bool		FindOnGround(SPlace sPlace, uint16 uiProp, SPropShown* psDest);
+	void		AddFallen(SHurt* psHurt);
+	void		AddBlood(SPlace sPlace, uint8 uiBy);
 	bool		IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);
 	bool		IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom);
 	uint8		GetArguingPose(uint16 uiWho);

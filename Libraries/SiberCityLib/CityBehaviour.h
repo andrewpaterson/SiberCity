@@ -321,6 +321,7 @@ protected:
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
+	CArrayTemplate<uint32>			mauiGiven;		//The number that gave them their given name and their look, the same.  A newcomer has one that nobody's had.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
@@ -419,6 +420,7 @@ public:
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 	uint16				GetComing(uint16 uiOfficer, SPlace sTo) override;
+	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
 	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
 	uint16				FindPasser(uint32 uiItem) override;
 	uint32				FindLostProperty(uint16 uiWho) override;
@@ -456,9 +458,30 @@ public:
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsChasing(uint16 uiWho);
+	bool				IsSent(uint16 uiWho);
+	bool				IsHurryingTo(uint16 uiWho);
+	bool				IsForHurt(uint16 uiVehicle);
 	bool				HasStretcher(uint16 uiWho);
 	bool				IsCalledFor(uint16 uiDriver);
 	void				CallHelp(uint16 uiWho) override;
+	uint32				GetHurtOneIn(uint16 uiWho) override;
+	uint32				GetOldAgeOneIn(uint16 uiWho) override;
+	uint8				GetHurtCause(uint16 uiWho) override;
+	bool				CanGoDown(uint16 uiWho) override;
+	bool				MayHelp(uint16 uiWho) override;
+	void				Stopped(uint16 uiWho) override;
+	uint16				FindOneNear(uint16 uiWho) override;
+	void				FetchHurt(SHurt* psHurt) override;
+	bool				IsCovered(uint16 uiWho);
+	bool				IsOnGround(uint16 uiWho);
+	SPlace				FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside);
+	void				HasLeft(uint16 uiWho, uint16 uiHeir) override;
+	void				HasGone(uint16 uiWho) override;
+	void				NameDead(uint16 uiWho, SDead* psDead) override;
+	uint32				GetGiven(uint16 uiWho);
+	void				HasCome(uint16 uiWho, uint16 uiFirst) override;
+	bool				FindOutside(uint16 uiDwelling, SPlace* psDest) override;
+	bool				FindStation(uint16 uiWho, SPlace* psDest) override;
 	uint16				FindCaller(uint16 uiWho);
 	uint16				GetCarrierOf(uint16 uiWho);
 	uint16				GetLiftVehicle(uint16 uiWho);
@@ -546,6 +569,18 @@ protected:
 	SOwner				GetSellerOfHome(uint16 uiHome);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	uint16				FindCarToBorrow(uint16 uiHousehold);
+	uint16				FindCarless(uint16 uiHousehold);
+	void				SellCarLeft(uint16 uiVehicle, uint16 uiHousehold);
+	void				ForgetPlans(uint16 uiWho);
+	void				LeavePlace(uint16 uiArea, uint16 uiHeir);
+	bool				LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir);
+	void				EmptyHolder(uint32 uiHolder);
+	bool				IsOutOfReach(uint16 uiWho);
+	uint32				FindHealing(uint16 uiWho, SInt32Vec2 sFrom);
+	bool				IsAnyHurtWaiting(void);
+	bool				IsToBeFetched(SHurt* psHurt);
+	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);
+	void				PutDownHurt(uint16 uiWho, const SWant* psWant);
 	bool				IsCarToSpare(uint16 uiVehicle);
 	void				LendCars(void);
 	void				PassLentCar(uint16 uiVehicle);
@@ -762,7 +797,7 @@ protected:
 	bool				IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask);
 	void				CallLift(uint16 uiWho, SWant* psWant);
 	bool				IsFareHere(uint16 uiDriver);
-	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest);
+	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched = false);
 	SLift*				FindLiftOf(uint16 uiWho);
 	bool				IsAwaitingLift(uint16 uiWho);
 	bool				LiftUp(SLift* psLift);

@@ -30,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define DAYS_BUT_TWO	0x1f	//Monday to Friday.
+#define ROUND_DAYS		0x0f	//Monday to Thursday: the rest of the week is somebody else's.
+#define ROUND_OVER		15		//Minutes that one stays until the next is there.
 
 
 static const SWorkKind	gasWorkKinds[] =
@@ -122,6 +124,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_None,	PR_NoodleBar,	"a noodle seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	35,	75,	0,	SV_Stall,	WV_Cooking},
 	{RK_None,	HK_None,	PR_DumplingBar,	"a dumpling seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	35,	75,	0,	SV_Stall,	WV_Cooking},
 	{RK_None,	HK_None,	PR_TeaCart,	"a tea seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	30,	55,	0,	SV_Stall,	WV_ServingDrinks},
+	{RK_None,	HK_None,	PR_MedicBag,	"a medic in the streets",	0,	PTA_StandReady,	PDR_StreetMedic,	WS_Round,	95,	165,	0,	SV_None,	WV_None},
 	//In what they drive.
 	{RK_None,	HK_Shop,	PR_Max,	"a shop's driver",	0,	PTA_Deliver,	PDR_Work,	WS_ShopDay,	50,	95,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Warehouse,	PR_Max,	"a delivery driver",	0,	PTA_Deliver,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None,	WV_None},
@@ -202,7 +205,7 @@ bool IsStaffRoom(uint8 uiRoom)
 //////////////////////////////////////////////////////////////////////////
 int32 NumWorkShifts(uint8 uiShifts)
 {
-	return ((uiShifts == WS_Always) || (uiShifts == WS_Counter)) ? WORK_SHIFTS_MOST : 1;
+	return (uiShifts == WS_Round) ? WORK_SHIFTS_MOST : (((uiShifts == WS_Always) || (uiShifts == WS_Counter)) ? 2 : 1);
 }
 
 
@@ -235,6 +238,11 @@ void MakeWorkHours(STimetableEntry* psDest, uint8 uiShifts, int32 iShift, uint32
 		psDest->uiDays = (uint8)(((DAYS_BUT_TWO << uiSooner) | (DAYS_BUT_TWO >> (DAYS_IN_WEEK - uiSooner))) & DAYS_ALL);
 		psDest->uiFrom = (uint16)((iShift == 0) ? 7 * 60 : 19 * 60);
 		psDest->uiTo = (uint16)((iShift == 0) ? 17 * 60 : 5 * 60);
+		break;
+	case WS_Round:
+		psDest->uiDays = (uint8)((iShift < 2) ? ROUND_DAYS : (DAYS_ALL & ~ROUND_DAYS));
+		psDest->uiFrom = (uint16)(((iShift & 1) == 0) ? 7 * 60 : 19 * 60);
+		psDest->uiTo = (uint16)(((iShift & 1) == 0) ? 19 * 60 + ROUND_OVER : 7 * 60 + ROUND_OVER);
 		break;
 	case WS_Counter:
 		psDest->uiDays = (uint8)(DAYS_ALL & ~(1 << (uiChance % DAYS_IN_WEEK)));

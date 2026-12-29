@@ -199,6 +199,7 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_SettlingTank,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_CandleRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_RadioConsole,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_HealingTank,	SU_In,	PTA_BeHealed,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	0,	0},
 	{PR_HospitalBed,	SU_Lie,	PTA_LieInWard,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	12,	0},
 	{PR_HospitalBed,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_TelephoneTable,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Phone,	1,	0,	0,	0,	0},

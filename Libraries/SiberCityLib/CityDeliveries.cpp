@@ -109,8 +109,8 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 
 	uiPost = GetPerson(uiWho)->uiPost;
 	uiVehicle = (uiPost != BEHAVIOUR_NONE) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
-	bOnRound = IsOnRound(uiWho) || IsArrestTask(GetTaskOf(uiWho));
-	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar) && !IsArrestTask(GetTaskOf(uiWho))))
+	bOnRound = IsOnRound(uiWho) || IsSent(uiWho);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar) && !IsSent(uiWho)))
 	{
 		return uiVehicle;
 	}

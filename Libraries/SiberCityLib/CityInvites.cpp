@@ -82,7 +82,7 @@ uint16 CCityBehaviour::GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast)
 	SCreatureTie*	psTie;
 
 	psTie = mpTies->Get(uiWho, uiTie);
-	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
+	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && (GetCreature(psTie->uiWho)->uiLife == CLF_Well) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -199,7 +199,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsFreeToAsk(uint16 uiWho)
 {
-	if (IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
+	if ((GetCreature(uiWho)->uiLife != CLF_Well) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
 	{
 		return false;
 	}

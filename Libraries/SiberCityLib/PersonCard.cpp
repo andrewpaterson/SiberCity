@@ -132,6 +132,15 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_AwaitLift,		"Waiting to be driven",				"Going to be driven"},
 	{PTA_AwaitAmbulance,	"Waiting for an ambulance",			"Going to lie down until an ambulance comes"},
 	{PTA_BeCarried,		"On a stretcher, on the way to hospital",	NULL},
+	{PTA_StandReady,	"Waiting to be called to somebody",	"On the way to where they wait"},
+	{PTA_LieHurt,		"Badly hurt",						NULL},
+	{PTA_GiveAid,		"Keeping ~ alive",					"Running to help ~"},
+	{PTA_BeHealed,		"Healing in a tank",				NULL},
+	{PTA_BeDead,		"Dead",								NULL},
+	{PTA_StandBy,		"Standing by ~, who has died",		"On the way to ~, who has died"},
+	{PTA_LeaveTown,		"Leaving the city",					"On the way to the train, to leave the city"},
+	{PTA_SeeOff,		"Seeing ~ off to the train",		"Taking ~ to the train"},
+	{PTA_ComeToLive,	"Just come to live here",			"On the way to their new home"},
 	{PTA_CallAmbulance,	"Calling an ambulance",				"Running to call an ambulance"},
 	{PTA_CallAndAwait,	"Waiting for an ambulance",			"Going to call an ambulance"},
 	{PTA_SellCar,		"Selling a car",					"On the way to sell a car"},
@@ -203,6 +212,7 @@ const char* GetTiePhrase(uint8 uiTie)
 	case PTI_Owes:		return "Friend they owe money to";
 	case PTI_IsOwed:	return "Friend who owes them money";
 	case PTI_Parted:	return "Former partner";
+	case PTI_Died:		return "Partner, who has died";
 	default:			return "";
 	}
 }
@@ -260,6 +270,7 @@ void CPersonCard::Init(void)
 	iFrom = CARD_NO_HOURS;
 	iTo = CARD_NO_HOURS;
 	iWage = 0;
+	bHome = false;
 	cHome.Init();
 	asMembers.Init();
 	cPartner.Init();
@@ -304,6 +315,12 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	FindDoing(pcPeople);
 	FindMood(pcPeople);
 	FindTraits(psCreature, pcPeople->GetPerson(uiWho));
+	FindHurt(pcPeople);
+	bHome = pcPeople->HasHome(uiWho);
+	if (!bHome)
+	{
+		return;
+	}
 	FindJob(pcPeople);
 	FindHome(pcPeople);
 	FindPartner(pcPeople);
@@ -347,6 +364,37 @@ void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
 	AppendMeanwhile(&cReason.szText, pcPeople, uiWho, &cReason.asLinks);
 	cReason.EndSentence(uiStart);
 	FindReason(pcPeople, psWant, (szPhrase != NULL) && (strchr(szPhrase, '~') != NULL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What brought them down, or that there's nobody there any more.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindHurt(CCityBehaviour* pcPeople)
+{
+	SHurt*	psHurt;
+	CChars	szBy;
+
+	psHurt = pcPeople->FindHurt(uiWho);
+	if (psHurt == NULL)
+	{
+		return;
+	}
+	if (pcPeople->IsGone(uiWho))
+	{
+		cDoing.Kill();
+		cDoing.Init();
+		cDoing.Add((psHurt->uiBy == HB_Leaves) ? "Has left the city" : "Has died");
+	}
+	if (psHurt->uiBy != HB_Leaves)
+	{
+		szBy.Init("From ");
+		szBy.Append(GetHurtBy(psHurt->uiBy));
+		cReason.AddSentence(szBy.Text());
+		szBy.Kill();
+	}
 }
 
 
@@ -605,4 +653,5 @@ void CPersonCard::FindMoney(CCityBehaviour* pcPeople)
 	sMoney.iInBank = pcHouseholds->GetInBank(pcPeople->GetPerson(uiWho)->uiHousehold);
 	sMoney.iRentOwed = (int32)psHousehold->uiWeeksOwed * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent;
 	sMoney.iDebt = psHousehold->uiDebt;
+	sMoney.iCareOwed = psHousehold->uiCareOwed;
 }

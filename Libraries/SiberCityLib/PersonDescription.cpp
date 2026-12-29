@@ -45,7 +45,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 
 	uiStart = pszDest->Length();
 	uiSeed = pcPeople->GetSeed();
-	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + uiWho)))->Append(" ")->Append(GetPersonFamily(pcPeople, pcPeople->GetNamed(uiWho)));
+	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + pcPeople->GetGiven(uiWho))))->Append(" ")->Append(GetPersonFamily(pcPeople, pcPeople->GetNamed(uiWho)));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

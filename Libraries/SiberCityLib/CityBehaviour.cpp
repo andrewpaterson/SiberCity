@@ -47,6 +47,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BEAT_TRIES				24
 #define IN_BED_STEP				3		//Of PTA_LieInWard.
 #define AT_WORK_FAR				20		//Minutes from their post that someone's still at work.
+#define AID_FAR					2		//Fine cells from somebody who lies there that whoever sees to them is,
+#define STAND_BY_FAR				4		//and whoever only stands by them.
 #define WORK_OFFICE_FAR			200		//Minutes that they'd go to be found a post.
 #define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
 #define WORK_OFFICE_OPENS		(8 * 60 + 30)
@@ -77,6 +79,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	InitUnsaved();
 	masLooks.Init();
 	mauiNamed.Init();
+	mauiGiven.Init();
 	mauiBeds.Init();
 	masHolders.Init();
 	mauiPostSpots.Init();
@@ -186,6 +189,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
+	U_Unknown(CArrayTemplate<uint32>, mauiGiven);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
 	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
@@ -240,6 +244,7 @@ void CCityBehaviour::Free(void)
 	mauiPostSpots.Kill();
 	masHolders.Kill();
 	mauiBeds.Kill();
+	mauiGiven.Kill();
 	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
@@ -267,6 +272,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(CPersonWorld::Save(pcFile));
 	ReturnOnFalse(masLooks.Write(pcFile));
 	ReturnOnFalse(mauiNamed.Write(pcFile));
+	ReturnOnFalse(mauiGiven.Write(pcFile));
 	ReturnOnFalse(mauiBeds.Write(pcFile));
 	ReturnOnFalse(masHolders.Write(pcFile));
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
@@ -291,6 +297,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masLooks.Read(pcFile));
 	ReturnOnFalse(mauiNamed.Read(pcFile));
+	ReturnOnFalse(mauiGiven.Read(pcFile));
 	ReturnOnFalse(mauiBeds.Read(pcFile));
 	ReturnOnFalse(masHolders.Read(pcFile));
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
@@ -614,6 +621,10 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 		uiKind = (GetPost(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetPost(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
 		return GetWorkKind(FindDriverKind(uiKind, mcVehicles.Get(mcVehicles.GetOfPost(uiPost))->uiKind));
 	}
+	if (GetPost(uiPost)->uiTask == PTA_StandReady)
+	{
+		return GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
+	}
 	uiSpot = GetPostSpot(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
 	return (uiKind != WORK_KIND_NONE) ? GetWorkKind(uiKind) : NULL;
@@ -793,8 +804,12 @@ void CCityBehaviour::FindStanders(void)
 	mcWalkers.ClearStanders();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && mcShown.FindShown(uiWho, &sShown) &&
-			((sShown.ePose < PO_Sitting) || (sShown.ePose > PO_SittingReaching)) && (sShown.ePose != PO_Lying) && !sShown.bInside && !sShown.bBaby)
+		if (mcWalkers.IsShown(GetPlace(uiWho)) && IsCovered(uiWho) && (GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
+		{
+			mcWalkers.AddStander(uiWho, GetFeet(uiWho));
+		}
+		else if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && mcShown.FindShown(uiWho, &sShown) &&
+			((sShown.ePose < PO_Sitting) || (sShown.ePose > PO_SittingReaching)) && ((sShown.ePose != PO_Lying) || !sShown.bOn) && !sShown.bInside && !sShown.bBaby)
 		{
 			mcWalkers.AddStander(uiWho, sShown.sPlace);
 		}
@@ -896,11 +911,26 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Someone who's walking is wherever they've got to.  In the middle of a road they think of nothing but getting over
-// it, and there's no getting off a bus between stops.
+// it, and there's no getting off a bus between stops.  Whoever leaves the city chooses nothing more, but still has to be walked there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::StartTurn(uint16 uiWho)
 {
+	if (GetCreature(uiWho)->uiLife != CLF_Well)
+	{
+		if (mcWalkers.IsWalking(uiWho))
+		{
+			if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
+			{
+				PassMinute(uiWho);
+				return false;
+			}
+			SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
+		}
+		CPersonWorld::StartTurn(uiWho);
+		Follow(uiWho);
+		return false;
+	}
 	PassJam(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
@@ -1023,6 +1053,19 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	bool				bQueuing;
 	bool				bKeptOff;
 
+	if ((GetCreature(uiWho)->uiLife != CLF_Well) && (GetCreature(uiWho)->uiLife != CLF_Leaving))
+	{
+		mpSteps->SetSeen(uiWho, false);		//They stay where they fell, or are brought: they walk nowhere.
+		if (IsOnGround(uiWho))
+		{
+			mcStanding.Take(uiWho, GetPlace(uiWho));
+		}
+		else
+		{
+			mcStanding.Leave(uiWho);
+		}
+		return;
+	}
 	sFrom = GetPlace(uiWho);
 	bGoing = IsGoing(uiWho);
 	if (!bGoing && IsFighting(uiWho))
@@ -1189,6 +1232,10 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !IsAtPost(uiWho);
 	bMine = mcStanding.GetMine(uiWho, &sMine);
+	if ((psStep != NULL) && ((psDoing->sWant.uiTask == PTA_GiveAid) || (psDoing->sWant.uiTask == PTA_StandBy)))
+	{
+		return FindBeside(uiWho, GetPlace(GetThem(uiWho)), ((psDoing->sWant.uiTask == PTA_StandBy) && (psStep->uiAct == TA_Do)) ? STAND_BY_FAR : AID_FAR);
+	}
 	if (bMine && bIdle && mcShown.IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
 	{
 		sStep = GetSideStep((ECitySide)uiSide);
@@ -1575,7 +1622,7 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 	int32		i;
 
 	uiPost = GetPerson(uiWho)->uiPost;
-	psLot = (uiPost != BEHAVIOUR_NONE) ? GetLot(GetLotOfPost(uiPost)) : NULL;
+	psLot = ((uiPost != BEHAVIOUR_NONE) && (GetLotOfPost(uiPost) != CITY_NONE)) ? GetLot(GetLotOfPost(uiPost)) : NULL;
 	for (i = 0; (psLot != NULL) && (i < BEAT_TRIES); i++)
 	{
 		sCell.x = psLot->uiDoorX + Random(-BEAT_FAR, BEAT_FAR);
@@ -1740,6 +1787,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Lift:
 		return FindLiftPlace(uiWho, psAt);
+	case PAT_Station:
+		return FindStation(uiWho, &psAt->sPlace);
 	case PAT_Fare:
 		return FindFare(uiWho, psAt);
 	case PAT_FareTo:
@@ -2061,6 +2110,10 @@ bool CCityBehaviour::IsHeld(uint16 uiBaby)
 	SHousehold*	psHousehold;
 	uint16		uiWho;
 
+	if (!HasHome(uiBaby))
+	{
+		return false;
+	}
 	psHousehold = GetHouseholdOf(uiBaby);
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{

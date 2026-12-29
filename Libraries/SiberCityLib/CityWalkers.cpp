@@ -456,7 +456,7 @@ void CCityWalkers::Begin(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal);
+	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
 	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho)))
 	{
 		DriveInstead(psWalker);

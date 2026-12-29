@@ -29,6 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PEOPLE_TO_A_TAXI	200
+#define MEDICS_APART		64	//Game cells between the telephones that a medic waits by,
+#define MEDIC_FROM_HOME		200	//and at most from where they live.
 #define TAXI_KEPT_FAR		40	//Game cells from its driver's home.
 #define RANK_FAR			20	//Game cells from a bar.
 #define RANK_FROM_HOME		110	//Game cells from where whoever waits there lives, at most.
@@ -131,6 +133,7 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 	SCreature*			psCreature;
 	SPersonWear			sWear;
 	uint32				uiNone;
+	uint32				uiGiven;
 	uint16				uiWho;
 	uint16				uiNamed;
 	size				ui;
@@ -155,6 +158,8 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 			mpcPeople->masLooks.Add(&sWear);
 			uiNamed = psHousehold->bFlatmates ? uiWho : psHousehold->uiFirst;
 			mpcPeople->mauiNamed.Add(&uiNamed);
+			uiGiven = uiWho;
+			mpcPeople->mauiGiven.Add(&uiGiven);
 			mpcPeople->mauiBeds.Add(&uiNone);
 		}
 		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
@@ -1117,7 +1122,7 @@ void CCityFounding::AddDrivers(void)
 		{
 			continue;
 		}
-		for (iShift = 0; iShift < WORK_SHIFTS_MOST; iShift++)
+		for (iShift = 0; iShift < NumWorkShifts(WS_Always); iShift++)
 		{
 			uiPost = AddDriver(ui, iShift);
 			if (uiPost == BEHAVIOUR_NONE)
@@ -1182,6 +1187,90 @@ bool CCityFounding::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate
 		}
 	}
 	return iBest >= 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the street's telephones, far enough apart that one of them's soon with whoever's hurt.  Whoever lives nearest and has no work is one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddMedics(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	CArrayTemplate<SInt32Vec2>	asPlaces;
+	SInt32Vec2					sCell;
+	uint32						uiSpot;
+	uint16						uiOutdoors;
+	size						ui;
+	bool						bNear;
+
+	uiOutdoors = msParts.pcHomes->GetOutdoors();
+	if (uiOutdoors == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	asPlaces.Init();
+	asFree.Init();
+	FindJobless(&asFree);
+	for (uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, PAT_Phone); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, PAT_Phone, uiSpot))
+	{
+		sCell = GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace);
+		bNear = false;
+		for (ui = 0; ui < asPlaces.NumElements(); ui++)
+		{
+			bNear = bNear || (GetCellsApart(*asPlaces.Get(ui), sCell) < MEDICS_APART);
+		}
+		if (!bNear)
+		{
+			asPlaces.Add(&sCell);
+			AddMedicsAt(GetStreetPlace(sCell), &asFree);
+		}
+	}
+	asFree.Kill();
+	asPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By day and by night, with never a gap.  Nobody's there where none lives near enough.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree)
+{
+	const SWorkKind*	psKind;
+	STimetableEntry		sHours;
+	uint16				uiPost;
+	size				uiBest;
+	size				ui;
+	int32				iShift;
+	int32				iNearest;
+	int32				iFar;
+
+	psKind = GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
+	for (iShift = 0; iShift < NumWorkShifts(psKind->uiShifts); iShift++)
+	{
+		uiBest = pasFree->NumElements();
+		iNearest = MEDIC_FROM_HOME;
+		for (ui = 0; ui < pasFree->NumElements(); ui++)
+		{
+			iFar = GetCellsApart(pasFree->Get(ui)->sHome, GetPlaceCell(sPlace));
+			if (iFar < iNearest)
+			{
+				iNearest = iFar;
+				uiBest = ui;
+			}
+		}
+		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 269 + (uint32)mpcPeople->NumPosts()));
+		uiPost = AddPostAt(sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		if (uiBest < pasFree->NumElements())
+		{
+			mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
+			pasFree->RemoveAt(uiBest);
+		}
+	}
 }
 
 
@@ -1392,6 +1481,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
 	AddCots();
+	AddMedics();		//Before a taxi's all that's left for them.
 	AddTaxis();
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{

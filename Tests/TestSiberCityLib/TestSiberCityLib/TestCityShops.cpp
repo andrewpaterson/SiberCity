@@ -341,8 +341,8 @@ static void TestCashInBanks(CCityMaker* pcMaker)
 			iGuards += (psKind->uiOpens == SV_Bank) ? 0 : 1;
 		}
 	}
-	AssertTrue(iTellers >= iHalls * WORK_SHIFTS_MOST);
-	AssertInt(iHalls * WORK_SHIFTS_MOST, iGuards);
+	AssertTrue(iTellers >= iHalls * NumWorkShifts(WS_Always));
+	AssertInt(iHalls * NumWorkShifts(WS_Always), iGuards);
 
 	auiGiven.Init();
 	for (uiHousehold = 0; uiHousehold < pcHouseholds->NumHouseholds(); uiHousehold += 5)

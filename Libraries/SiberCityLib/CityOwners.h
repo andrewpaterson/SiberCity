@@ -86,6 +86,7 @@ public:
 	size			NumCorporations(void) const;
 	SCorporation*	GetCorporation(size uiCorporation);
 	uint16			FindCorporationOf(uint16 uiWho);
+	uint16			FindNextOwner(CCityBehaviour* pcPeople, uint16 uiWho);
 	uint16			PickCorporation(uint32 uiChance);
 	void			HandOver(uint16 uiCorporation, uint16 uiBuyer);
 	size			NumLots(void) const;

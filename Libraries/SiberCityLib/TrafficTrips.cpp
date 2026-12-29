@@ -710,6 +710,10 @@ void CCityTraffic::GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	if ((psVehicle->uiLane != CITY_NONE) && (psTrip->iGone >= psTrip->sWay.iKerb))
 	{
 		RemoveVehicle(psVehicle);
+		if (psVehicle->uiLeaving != CITY_NONE)
+		{
+			Leave(psVehicle);		//Its place is right after the junction, which would look for the lane it's in.
+		}
 		psVehicle->uiLane = CITY_NONE;
 	}
 	if (psTrip->bOver && (psTrip->iGone >= psTrip->sWay.iOver))

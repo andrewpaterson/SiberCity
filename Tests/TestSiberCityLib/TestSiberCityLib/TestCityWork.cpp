@@ -44,6 +44,7 @@ static void TestWorkTables(void)
 	int32				iChance;
 	int32				iNights;
 	int32				iWrongDays;
+	int32				iWeek;
 
 	iNights = 0;
 	iWrongDays = 0;
@@ -54,6 +55,7 @@ static void TestWorkTables(void)
 		AssertTrue(psKind->uiWageLeast < psKind->uiWageMost);
 		AssertTrue((psKind->uiRank == 0) || (psKind->uiWageMost >= 180));
 		AssertTrue(IsWorkTask(psKind->uiTask));
+		iWeek = 0;
 		for (iShift = 0; iShift < NumWorkShifts(psKind->uiShifts); iShift++)
 		{
 			for (iChance = 0; iChance < 20; iChance++)
@@ -64,11 +66,13 @@ static void TestWorkTables(void)
 				{
 					iDays += (sHours.uiDays >> uiDay) & 1;
 				}
-				iWrongDays += ((iDays == 5) || ((iDays == 6) && (psKind->uiShifts >= WS_Counter))) ? 0 : 1;
+				iWeek += iDays;
+				iWrongDays += ((iDays == 5) || (psKind->uiShifts == WS_Round) || ((iDays == 6) && (psKind->uiShifts >= WS_Counter))) ? 0 : 1;
 				iNights += (sHours.uiTo < sHours.uiFrom) ? 1 : 0;
 				AssertTrue((sHours.uiFrom < MINUTES_IN_DAY) && (sHours.uiTo < MINUTES_IN_DAY));
 			}
 		}
+		iWrongDays += ((psKind->uiShifts == WS_Round) && (iWeek != 2 * DAYS_IN_WEEK * 20)) ? 1 : 0;	//By day and by night, with nobody there on none.
 	}
 	AssertInt(0, iWrongDays);
 	AssertTrue(iNights > 0);
@@ -194,9 +198,9 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	{
 		psPost = pcPeople->GetPost(uiPost);
 		psKind = pcPeople->GetWorkOf(uiPost);
-		if (psKind == NULL)
+		if ((psKind == NULL) || (pcPeople->GetPostSpot(uiPost) == HOME_SPOTS_NONE))
 		{
-			continue;
+			continue;		//Or in the street, by a telephone.
 		}
 		iOffices++;
 		iHad += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
@@ -334,6 +338,10 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 		}
 		iDue++;
 		iThere += pSimulation->GetWays()->IsSameLot(pcPeople->GetPlace(uiWho), pcPeople->GetPost(uiPost)->sPlace) ? 1 : 0;
+		if (pcPeople->GetPostSpot(uiPost) == HOME_SPOTS_NONE)
+		{
+			continue;		//In the street.
+		}
 		psSpot = pcHomes->GetSpot(pcPeople->GetPostSpot(uiPost));
 		if (pcPeople->IsAtPost(uiWho) && (psSpot->uiUse == SU_Sit) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) &&
 			((sShown.ePose == PO_SittingForward) || (sShown.ePose == PO_SittingTypingRight) || (sShown.ePose == PO_SittingTypingLeft)))

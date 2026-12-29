@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 
 
+#define BLOOD_BESIDE		(WALK_UNITS)		//From the middle of whoever lies there, or none of it would be seen.
+#define BAG_BESIDE			(3 * WALK_UNITS)	//From a medic's feet.
 #define STRETCHER_BEFORE	(6 * WALK_UNITS)	//Its middle, from whoever pushes it.
 #define STRETCHER_HIGH		(6 * WALK_UNITS)	//What's lain on, over the floor.
 #define HELD_APART			32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
@@ -55,6 +57,7 @@ void CPeopleShown::Init(void)
 	mcSeatSteps.Init();
 	mcCarried.Init();
 	masLying.Init();
+	masFallen.Init();
 }
 
 
@@ -64,6 +67,7 @@ void CPeopleShown::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::Kill(void)
 {
+	masFallen.Kill();
 	masLying.Kill();
 	mcCarried.Kill();
 	mcSeatSteps.Kill();
@@ -199,6 +203,188 @@ void CPeopleShown::FindLying(void)
 //////////////////////////////////////////////////////////////////////////
 size CPeopleShown::NumLying(void) { return masLying.NumElements(); }
 SItemShown* CPeopleShown::GetLying(size ui) { return masLying.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the middle of a place's fine cell.  False if it isn't one that's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindOnGround(SPlace sPlace, uint16 uiProp, SPropShown* psDest)
+{
+	SInt32Vec2	sFine;
+
+	if (!mpcWalkers->IsShown(sPlace) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
+	{
+		return false;
+	}
+	sFine = GetPlaceFine(sPlace);
+	psDest->iStorey = GetPlaceStorey(sPlace);
+	psDest->sPlace = GetFineMiddle(sFine, mpcPeople->GetParts()->pcWays->GetFloorHeight(sFine, psDest->iStorey));
+	psDest->uiFacing = (uint8)(HashMix32((uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
+	psDest->uiProp = uiProp;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Under whoever fell, was caught in a machine or was run into.  Nobody bleeds from an illness.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::AddBlood(SPlace sPlace, uint8 uiBy)
+{
+	static const uint16	auiBlood[3] = { PR_BloodPatch, PR_LongBloodPatch, PR_BloodSpots };
+	SPropShown			sProp;
+
+	if (((uiBy == HB_Fall) || (uiBy == HB_Machine) || (uiBy == HB_Vehicle)) && FindOnGround(sPlace, PR_BloodPatch, &sProp))
+	{
+		sProp.uiProp = auiBlood[HashMix32((uint32)(sProp.sPlace.x * 31 + sProp.sPlace.y)) % 3];
+		sProp.sPlace.x += BLOOD_BESIDE;
+		sProp.sPlace.y += BLOOD_BESIDE;
+		masFallen.Add(&sProp);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's under them and over them: blood, what a medic's sealed them with, and the sheet, wherever they are by now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::AddFallen(SHurt* psHurt)
+{
+	SPropShown	sProp;
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint16		uiCarrier;
+
+	if ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead))
+	{
+		return;
+	}
+	uiCarrier = mpcPeople->GetCarrierOf(psHurt->uiWho);
+	if (uiCarrier == BEHAVIOUR_NONE)
+	{
+		AddBlood(mpcPeople->GetPlace(psHurt->uiWho), psHurt->uiBy);
+	}
+	if ((psHurt->uiState == HS_Kept) && FindOnGround(mpcPeople->GetPlace(psHurt->uiWho), PR_SealingFoam, &sProp))
+	{
+		sProp.sPlace.x += WALK_UNITS;
+		masFallen.Add(&sProp);
+	}
+	if (!mpcPeople->IsCovered(psHurt->uiWho))
+	{
+		return;
+	}
+	if (uiCarrier != BEHAVIOUR_NONE)
+	{
+		if (!FindStretcher(uiCarrier, &sProp))
+		{
+			return;
+		}
+		sProp.sPlace.z += STRETCHER_HIGH;
+	}
+	else
+	{
+		if (!FindOnGround(mpcPeople->GetPlace(psHurt->uiWho), PR_CoveredBody, &sProp))
+		{
+			return;
+		}
+		uiSpot = mpcPeople->FindSpotOf(psHurt->uiWho);
+		psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
+		if ((psSpot != NULL) && (psSpot->uiUse == SU_Lie))
+		{
+			sProp.sPlace = psSpot->sBody;
+			sProp.uiFacing = psSpot->uiBodyFacing;
+		}
+	}
+	sProp.uiProp = (uint16)((mpcPeople->GetCreature(psHurt->uiWho)->uiAge == CAG_Child) ? PR_CoveredChild : PR_CoveredBody);
+	masFallen.Add(&sProp);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where anybody's down, and where somebody died until the next day's over.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::FindFallen(void)
+{
+	SDead*	psDead;
+	size	ui;
+
+	masFallen.ReInit();
+	for (ui = 0; ui < mpcPeople->NumHurts(); ui++)
+	{
+		AddFallen(mpcPeople->GetHurt(ui));
+	}
+	for (ui = mpcPeople->NumDead(); ui > 0; ui--)
+	{
+		psDead = mpcPeople->GetDead(ui - 1);
+		if ((uint16)(mpcPeople->GetDay() - psDead->uiDay) > 1)
+		{
+			break;		//Those before went before that.
+		}
+		if (!mpcPeople->IsDead(psDead->uiWho) || (mpcPeople->GetCarrierOf(psDead->uiWho) != BEHAVIOUR_NONE))
+		{
+			AddBlood(psDead->sPlace, psDead->uiBy);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CPeopleShown::NumFallen(void) { return masFallen.NumElements(); }
+SPropShown* CPeopleShown::GetFallen(size ui) { return masFallen.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A medic's bag, on the ground beside them once they're there.  False for anybody else.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown* psDest)
+{
+	uint16	uiTask;
+
+	uiTask = mpcPeople->GetTaskOf(uiWho);
+	if (((uiTask != PTA_StandReady) && (uiTask != PTA_GiveAid)) || mpcWalkers->IsSeen(uiWho) || mpcPeople->IsGoing(uiWho) || !FindOnGround(mpcPeople->GetPlace(uiWho), PR_MedicBag, psDest))
+	{
+		return false;
+	}
+	psDest->sPlace = psShown->sPlace;
+	psDest->sPlace.x += BAG_BESIDE;
+	psDest->uiFacing = psShown->uiFacing;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's in one isn't drawn, as they're part of its picture (AreaMovers).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsInTank(uint16 uiWho, SRoomSpot** ppsSpot)
+{
+	uint32	uiSpot;
+
+	if ((mpcPeople->GetTaskOf(uiWho) != PTA_BeHealed) || mpcPeople->IsGoing(uiWho))
+	{
+		return false;
+	}
+	uiSpot = mpcPeople->FindSpotOf(uiWho);
+	if ((uiSpot == HOME_SPOTS_NONE) || (mpcPeople->GetSpot(uiSpot)->uiProp != PR_HealingTank))
+	{
+		return false;
+	}
+	*ppsSpot = mpcPeople->GetSpot(uiSpot);
+	return true;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -665,6 +851,12 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : psSpot;
 	bAtSpot = (psSpot != NULL) && (psSpot->uiUse != SU_Floor);
 	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
+	if ((uiPose & CREATURE_LEGS) == CPO_Lying)
+	{
+		psDest->ePose = GetPoseOf(uiPose);		//As they fell, with nothing in their hands.
+		psDest->eCarried = TH_None;
+		return;
+	}
 	if (!psDest->bBaby)
 	{
 		ShowStanding(uiWho, psStep, bAtSpot, &uiPose, psDest);
@@ -720,7 +912,7 @@ bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->HasStretcher(uiWh
 // Where it is before whoever pushes it.  False if there's none, or it isn't to be seen.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPeopleShown::FindStretcher(uint16 uiPusher, SStretcherShown* psDest)
+bool CPeopleShown::FindStretcher(uint16 uiPusher, SPropShown* psDest)
 {
 	SPersonShown	sPusher;
 	SInt32Vec2		sStep;
@@ -735,6 +927,7 @@ bool CPeopleShown::FindStretcher(uint16 uiPusher, SStretcherShown* psDest)
 	psDest->sPlace.y += sStep.y * STRETCHER_BEFORE;
 	psDest->iStorey = sPusher.iStorey;
 	psDest->uiFacing = sPusher.uiFacing;
+	psDest->uiProp = PR_Stretcher;
 	return true;
 }
 
@@ -746,7 +939,7 @@ bool CPeopleShown::FindStretcher(uint16 uiPusher, SStretcherShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::ShowOnStretcher(uint16 uiPusher, SPersonShown* psDest)
 {
-	SStretcherShown	sStretcher;
+	SPropShown	sStretcher;
 
 	if (!FindStretcher(uiPusher, &sStretcher))
 	{
@@ -781,6 +974,10 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	uint8				uiLegs;
 	bool				bOn;
 
+	if (mpcPeople->IsGone(uiWho) || mpcPeople->IsCovered(uiWho) || IsInTank(uiWho, &psSpot))
+	{
+		return false;
+	}
 	psDest->psWear = mpcPeople->GetLook(uiWho);
 	psDest->bBaby = mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
@@ -815,6 +1012,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
+		psDest->eCarried = ((psDest->eCarried == TH_None) && ((mpcPeople->GetTaskOf(uiWho) == PTA_StandReady) || (mpcPeople->GetTaskOf(uiWho) == PTA_GiveAid))) ? TH_MedicBag : psDest->eCarried;
 		uiPose = mpcWalkers->IsAtBack(uiWho) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : uiPose;
 		ShowWalking(uiWho, uiPose, psDest);
 		return true;

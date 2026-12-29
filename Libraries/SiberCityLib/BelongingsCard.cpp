@@ -75,6 +75,10 @@ void CBelongingsCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	Init();
 	uiWho = uiWhose;
 	FindPeople(pcPeople);
+	if (!pcPeople->HasHome(uiWho))
+	{
+		return;		//Whatever they had is somebody else's.
+	}
 	FindDoors(pcPeople);
 	FindTold(pcPeople);
 	FindPlaces(pcPeople);
@@ -191,7 +195,7 @@ uint16 CBelongingsCard::FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnow
 	}
 	for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther != uiWho) && (pcHomes->GetArea(pcPeople->GetCreature(uiOther)->uiHome)->uiHome == uiUnit))
+		if ((uiOther != uiWho) && pcPeople->HasHome(uiOther) && (pcHomes->GetArea(pcPeople->GetCreature(uiOther)->uiHome)->uiHome == uiUnit))
 		{
 			return uiOther;
 		}

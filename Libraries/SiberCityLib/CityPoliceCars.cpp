@@ -39,6 +39,28 @@ bool CCityBehaviour::IsChasing(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they've been told to go to somebody, whom they're to catch, to keep alive or to stand by.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsSent(uint16 uiWho)
+{
+	uint16	uiTask;
+
+	uiTask = GetTaskOf(uiWho);
+	return IsArrestTask(uiTask) || (uiTask == PTA_GiveAid) || (uiTask == PTA_StandBy);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// And that it can't wait.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return IsChasing(uiWho) || ((uiWho != BEHAVIOUR_NONE) && (GetTaskOf(uiWho) == PTA_GiveAid) && IsGoing(uiWho)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those with a car near them may be there sooner by that, and have it for the way back.  They'd run to it, so it's as far as somebody
 // could walk in twice the time.
 //
@@ -70,6 +92,38 @@ uint16 CCityBehaviour::GetComing(uint16 uiOfficer, SPlace sTo)
 	}
 	iTicks = Lesser(iTicks * RUN_FASTER / TICKS_IN_MINUTE, (int32)uiWalk);
 	return (uint16)Greater(iTicks - COMES_WITH_CAR, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the streets that there are, at a run, or in a car if they've one near them that's sooner.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetRunThere(uint16 uiWho, SPlace sTo)
+{
+	SParkingPlace*	psPlace;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sStreet;
+	uint16			uiVehicle;
+	int32			iTicks;
+	int32			iDriven;
+
+	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiWho));
+	sStreet = msParts.pcWays->GetStreetCell(sTo);
+	msParts.pcPaths->Measure(sStreet);
+	iTicks = (int32)msParts.pcPaths->GetMeasured(sFrom) * WALK_CELL_TICKS / RUN_FASTER;
+	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiWho)->uiPost);
+	if ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetWays() != NULL))
+	{
+		psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
+		if (GetCellsApart(sFrom, SInt32Vec2(psPlace->uiX, psPlace->uiY)) <= COMES_FROM_CAR)
+		{
+			iDriven = mcDrives.ReckonCall(uiVehicle, sFrom, sStreet);
+			iTicks = Lesser(iTicks, iDriven);
+		}
+	}
+	return (uint16)Lesser(iTicks / TICKS_IN_MINUTE, (int32)UINT16_MAX);
 }
 
 

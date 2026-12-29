@@ -32,7 +32,8 @@ class CDriveWays;
 class COwnedVehicles;
 
 
-#define DRIVE_RIDERS	4		//In one vehicle, with whoever drives.
+#define DRIVE_RIDERS		4		//In one vehicle, with whoever drives.
+#define DRIVE_PARK_FETCHED	160		//Game cells from somebody who's badly hurt or has died that an ambulance is parked at most.
 
 
 //What somebody who comes along does at the back of a vehicle.

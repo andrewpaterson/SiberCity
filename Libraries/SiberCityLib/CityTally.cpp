@@ -38,6 +38,10 @@ static void TallyPeople(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	pcRecords = &pcCity->mcRecords;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
+		if (!pcPeople->HasHome(uiWho))
+		{
+			continue;	//They've died or left, and nobody has their number yet.
+		}
 		sCell = pcPeople->GetDwellingCell(pcPeople->GetHouseholdOf(uiWho)->uiDwelling);
 		pcRecords->AddToLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, 1);
 		uiLot = pcPeople->GetLotOfJob(uiWho);

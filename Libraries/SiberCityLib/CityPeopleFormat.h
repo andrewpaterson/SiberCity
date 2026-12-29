@@ -88,7 +88,7 @@ struct SCityHousehold
 	SHousehold		sHousehold;
 };
 
-DATA_OF_FIXED_WIDTH(SCityHousehold, 72);
+DATA_OF_FIXED_WIDTH(SCityHousehold, 76);
 
 
 //What someone was in the middle of isn't here: they make up their mind afresh.

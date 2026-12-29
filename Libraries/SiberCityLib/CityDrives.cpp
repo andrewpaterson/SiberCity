@@ -122,7 +122,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 
 	uiVehicle = mpcPeople->GetLiftVehicle(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
-	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || IsArrestTask(mpcPeople->GetTaskOf(uiWho)))
+	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->IsSent(uiWho))
 	{
 		return uiVehicle;
 	}
@@ -150,10 +150,10 @@ SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they're out driving for a living or are the police after somebody, and drive however much of a hurry they're in.
+// Whether they're out driving for a living or are the police on their way to somebody, and drive however much of a hurry they're in.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsAtWheel(uint16 uiWho) { return IsDriverTask(mpcPeople->GetTaskOf(uiWho)) || IsArrestTask(mpcPeople->GetTaskOf(uiWho)); }
+bool CCityDrives::IsAtWheel(uint16 uiWho) { return IsDriverTask(mpcPeople->GetTaskOf(uiWho)) || mpcPeople->IsSent(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -166,7 +166,7 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !IsArrestTask(mpcPeople->GetTaskOf(uiWho))) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE));
+	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->IsSent(uiWho)) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE));
 }
 
 
@@ -175,7 +175,7 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 // Officers after somebody only drive if they're there sooner, or it doesn't take much longer with whoever they've caught.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsLeftIfSlower(uint16 uiWho) { return IsArrestTask(mpcPeople->GetTaskOf(uiWho)); }
+bool CCityDrives::IsLeftIfSlower(uint16 uiWho) { return mpcPeople->IsSent(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -187,7 +187,7 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 {
 	if (IsLeftIfSlower(uiWho))
 	{
-		return iOtherwise * (mpcPeople->IsChasing(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
+		return iOtherwise * (mpcPeople->IsHurryingTo(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
 	}
 	return iOtherwise + (IsForWork(uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare);
 }
@@ -369,6 +369,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 {
 	uint16	uiDealer;
 	uint16	uiSoonest;
+	int32	iFar;
 
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
@@ -383,7 +384,9 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 			return uiSoonest;
 		}
 	}
-	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR, IsByOwnPlace(uiVehicle, uiWho, sTo));
+	iFar = IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
+	iFar = mpcPeople->IsForHurt(uiVehicle) ? DRIVE_PARK_FETCHED : iFar;
+	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, IsByOwnPlace(uiVehicle, uiWho, sTo));
 }
 
 

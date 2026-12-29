@@ -446,6 +446,10 @@ void AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho,
 
 	uiLength = pszDest->Length();
 	AppendPersonMarks(pszDest, pcPeople->GetCreature(uiWho), pcPeople->GetPerson(uiWho));
+	if (!pcPeople->HasHome(uiWho))
+	{
+		return;
+	}
 	pszDest->Append((pszDest->Length() > uiLength) ? ".   " : "");
 	AppendPersonPost(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append("\n");

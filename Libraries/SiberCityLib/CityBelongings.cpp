@@ -66,7 +66,7 @@ bool CCityBehaviour::IsThingFor(uint16 uiWho, uint8 uiThing)
 	const SValuable*	psValuable;
 
 	psValuable = GetValuable(uiThing);
-	return (mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : GetPerson(uiWho)->uiHousehold);
+	return HasHome(uiWho) && (mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : GetPerson(uiWho)->uiHousehold);
 }
 
 
@@ -135,7 +135,6 @@ void CCityBehaviour::ShowThings(void)
 CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
 COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
 CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
-void CCityBehaviour::HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) { mcVehicles.Give(uiHousehold, uiInto); }
 uint32 CCityBehaviour::GetShelf(uint16 uiShop) { return *mauiShelves.Get(uiShop); }
 
 

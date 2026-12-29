@@ -33,7 +33,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_PICTURES	".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_CARRIER_TICKS		3000
 #define TEST_CARRIER_PEOPLE		4000
-#define TEST_CARRIER_IN			8			//In the bus that's looked at, once there's one so full.
+#define TEST_CARRIER_IN			8			//In the bus that's looked at, at least.
 #define TEST_CARRIER_WIDTH		320
 #define TEST_CARRIER_HEIGHT		260
 #define TEST_CARRIER_HOLES		150		//Pixels: the least there is to be seen through from any side,
@@ -252,7 +252,7 @@ static uint16 FindFullest(CCitySimulation* pcSimulation)
 // Whoever's in a bus has a place of their own there from when they get in to when they get out, and nobody else has one.  The most in one of them.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
+static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 {
 	CArrayTemplate<SCarried>	asWere;
 	CArrayTemplate<uint32>		auiTaken;
@@ -262,7 +262,6 @@ static uint16 TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	SPersonShown				sShown;
 	SCityVehicle*				psVehicle;
 	uint16						uiWho;
-	uint16						uiFullest;
 	int32						iTick;
 	int32						iMoved;
 	int32						iShared;
@@ -326,15 +325,6 @@ static uint16 TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	AssertInt(0, iWrong);
 	auiTaken.Kill();
 	asWere.Kill();
-
-	uiFullest = FindFullest(pcSimulation);
-	for (iTick = 0; (iTick < TEST_CARRIER_TICKS) && (CountCarried(pcShown->GetCarried(), uiFullest) < TEST_CARRIER_IN); iTick++)
-	{
-		pcSimulation->Tick();
-		pcShown->FindCarried();
-		uiFullest = FindFullest(pcSimulation);
-	}
-	return uiFullest;
 }
 
 
@@ -457,8 +447,12 @@ void TestCarriers(void)
 	cMaker.Make(4, 320, 320);
 	TestCarrierPictures(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, (size)TEST_CARRIER_PEOPLE);
-	uiBus = TestCarriedKeepPlaces(&pSimulation);
+	pSimulation->Tick();
+	pSimulation->GetBehaviour()->GetPeopleShown()->FindCarried();
+	uiBus = FindFullest(&pSimulation);		//At eight, when they're full.
+	AssertTrue(CountCarried(pSimulation->GetBehaviour()->GetPeopleShown()->GetCarried(), uiBus) >= TEST_CARRIER_IN);
 	TestCarrierDrawn(&cMaker, &pSimulation, uiBus);
+	TestCarriedKeepPlaces(&pSimulation);
 	pSimulation = NULL;
 	cMaker.Kill();
 

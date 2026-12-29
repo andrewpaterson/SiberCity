@@ -48,7 +48,11 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 	switch (eWith)
 	{
 	case MW_City:
+	case MW_Care:
 		mcMoney.PayCity(-iMoney);
+		return;
+	case MW_Elsewhere:
+		mcMoney.PayAway(-iMoney);
 		return;
 	case MW_Shops:
 		mcMoney.PayPool(MP_Shops, -iMoney);
@@ -66,6 +70,11 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		MoveLoan(FindShopNear(uiHousehold, SV_Bank), -iMoney);
 		return;
 	case MW_Employer:
+		if (GetPost(GetPerson(uiWho)->uiPost)->uiTask == PTA_StandReady)
+		{
+			mcMoney.PayCity(-iMoney);
+			return;
+		}
 		uiArea = GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace;
 		break;
 	default:

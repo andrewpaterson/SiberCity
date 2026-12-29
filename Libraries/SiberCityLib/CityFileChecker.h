@@ -49,6 +49,7 @@ protected:
 	bool	IsHolderOrNone(uint32 uiHolder);
 	bool	AreHomesGood(void);
 	bool	AreHouseholdsGood(void);
+	bool	IsHomeRight(const SCityPerson* psPerson);
 	bool	ArePeopleGood(void);
 	bool	AreVehiclesGood(void);
 	bool	AreCodesGood(void);

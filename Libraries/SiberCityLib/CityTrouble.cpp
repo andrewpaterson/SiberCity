@@ -71,7 +71,7 @@ uint16 CCityBehaviour::FindVictim(uint16 uiWho)
 	iSeen = 0;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (GetCreature(uiOther)->uiAge < CAG_Grown) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !IsWithin(uiWho, uiOther, ROB_FAR))
+		if ((uiOther == uiWho) || (GetCreature(uiOther)->uiAge < CAG_Grown) || (GetCreature(uiOther)->uiLife != CLF_Well) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !IsWithin(uiWho, uiOther, ROB_FAR))
 		{
 			continue;
 		}
@@ -101,7 +101,7 @@ uint16 CCityBehaviour::FindWitness(uint16 uiWho, uint16 uiAgainst)
 	iNearest = INT32_MAX;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (uiOther == uiAgainst) || (GetCreature(uiOther)->uiAge < CAG_Teen) || !IsWithin(uiWho, uiOther, SEE_FAR) || IsAsleep(uiOther))
+		if ((uiOther == uiWho) || (uiOther == uiAgainst) || (GetCreature(uiOther)->uiAge < CAG_Teen) || (GetCreature(uiOther)->uiLife != CLF_Well) || !IsWithin(uiWho, uiOther, SEE_FAR) || IsAsleep(uiOther))
 		{
 			continue;
 		}

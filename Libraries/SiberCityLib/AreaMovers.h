@@ -115,7 +115,7 @@ protected:
 	SPersonPicture*	DrawPerson(SPersonShown* psShown, int32 iTick);
 	int32	GetPersonNearer(SPersonShown* psPerson);
 	void	MakePerson(Ptr<CCityArea> pArea, SAreaMover* psDest, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer);
-	void	AddStretcher(Ptr<CCityArea> pArea, SStretcherShown* psStretcher);
+	void	AddProp(Ptr<CCityArea> pArea, SPropShown* psShown);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	MakeVehicle(Ptr<CCityArea> pArea, SAreaMover* psDest, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading);
 	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle, uint16 uiDriven = BEHAVIOUR_NONE, int32 iOver = 0);
@@ -127,6 +127,9 @@ protected:
 	void	FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
+	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
+	bool	IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sCorner, int32 iDepth, uint8 uiTurn);
+	SInt32Vec3	GetPlaceAt(Ptr<CCityArea> pArea, SInt32Vec2 sFoot, int32 iDepth);
 	void	AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sFoot);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho = BEHAVIOUR_NONE);
 	bool	IsBehind(SAreaMover* psMover, SAreaMover* psOther);

@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_BY_VEHICLE		20		//Game cells from who drives it that it's parked.
 #define LIFT_PARK_FAR		70		//From where they are, or are going, that it stops for them,
 #define LIFT_PARK_WALK		100		//and as far as they walk for that.
+#define LIFT_FETCHED_WALK	240		//And as far as a stretcher is pushed for somebody who can't walk at all.
 #define LIFT_COMFORT		1500	//Ticks later than any other way that they'd still sooner be driven.
 #define LIFT_KEPT_TO		170		//How much whoever's called for one wants to wait for it: they'd leave it for little else.
 #define LIFT_WARD_KEPT_TO	235		//The same for an ambulance, that nothing they need makes them get up from.
@@ -46,6 +47,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_CALL			230		//How much somebody wants to call one for whom they live with,
 #define LIFT_CALL_MOST		60		//and minutes that it may take.
 #define LIFT_CARRIED		200		//How much whoever's on a stretcher wants to be: more than anything but what they're brought for.
+#define LIFT_BROUGHT		255		//And how much whoever pushes it wants to.
 #define LIFT_WAIT_MOST		360		//Minutes, and then they go by themselves.
 
 
@@ -120,7 +122,8 @@ SLift* CCityBehaviour::FindLiftIn(uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An ambulance is on its way to whoever's ill, or about to set off with them, or a police car to somebody who's wanted.
+// An ambulance is on its way to whoever's ill or hurt, or about to set off with them, or a police car to somebody who's wanted or hurt.  There's no hurry
+// for the dead.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsCalledOut(uint16 uiVehicle, uint16 uiDriver)
@@ -128,7 +131,7 @@ bool CCityBehaviour::IsCalledOut(uint16 uiVehicle, uint16 uiDriver)
 	SLift*	psLift;
 
 	psLift = FindLiftIn(uiVehicle);
-	return ((psLift != NULL) && psLift->bWard) || IsChasing(uiDriver);
+	return ((psLift != NULL) && psLift->bWard && !IsDead(psLift->uiWho)) || IsHurryingTo(uiDriver);
 }
 
 
@@ -165,7 +168,13 @@ uint16 CCityBehaviour::GetCarrierOf(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsAwaitingLift(uint16 uiWho) { return (GetTaskOf(uiWho) == PTA_AwaitLift) || IsAwaitingAmbulanceTask(GetTaskOf(uiWho)); }
+bool CCityBehaviour::IsAwaitingLift(uint16 uiWho)
+{
+	uint16	uiTask;
+
+	uiTask = GetTaskOf(uiWho);
+	return (uiTask == PTA_AwaitLift) || IsAwaitingAmbulanceTask(uiTask) || (uiTask == PTA_LieHurt) || (uiTask == PTA_BeDead);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -310,20 +319,22 @@ uint16 CCityBehaviour::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where it can stop, near enough to somewhere to walk the rest.
+// Where it can stop, near enough to somewhere to walk the rest: farther off for whoever's carried, as nobody else comes for them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest)
+bool CCityBehaviour::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched)
 {
 	uint16	uiPlace;
+	int32	iWalk;
 
-	uiPlace = mcVehicles.FindPlaceFor(uiVehicle, sNear, LIFT_PARK_FAR, false);
+	uiPlace = mcVehicles.FindPlaceFor(uiVehicle, sNear, bFetched ? DRIVE_PARK_FETCHED : LIFT_PARK_FAR, false);
+	iWalk = bFetched ? LIFT_FETCHED_WALK : LIFT_PARK_WALK;
 	if (uiPlace == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
 	*psDest = mcDrives.GetWays()->GetFoot(uiPlace)->sCell;
-	return msParts.pcPaths->IsWithin(*psDest, sNear, LIFT_PARK_WALK) && mcDrives.CanBeDrivenTo(uiVehicle, *psDest, LIFT_PARK_WALK);
+	return msParts.pcPaths->IsWithin(*psDest, sNear, iWalk) && mcDrives.CanBeDrivenTo(uiVehicle, *psDest, iWalk);
 }
 
 
@@ -443,6 +454,7 @@ void CCityBehaviour::CallHelp(uint16 uiWho)
 {
 	size	ui;
 
+	CPersonWorld::CallHelp(uiWho);
 	for (ui = 0; ui < masLifts.NumElements(); ui++)
 	{
 		if (masLifts.Get(ui)->uiCaller == uiWho)
@@ -547,7 +559,8 @@ bool CCityBehaviour::IsFareHere(uint16 uiDriver)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They've met.  An ambulance is driven back without whoever isn't there, and a taxi waits longer.
+// They've met.  An ambulance is driven back without whoever isn't there, and a taxi waits longer.  Whoever has somebody on a stretcher sees
+// to nothing of their own until they've brought them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::TakeFare(uint16 uiWho)
@@ -560,6 +573,10 @@ bool CCityBehaviour::TakeFare(uint16 uiWho)
 		return GetTaskOf(uiWho) == PTA_DriveAmbulance;
 	}
 	psLift->bMet = true;
+	if (psLift->bWard)
+	{
+		mpSteps->Get(uiWho)->sWant.uiStrength = LIFT_BROUGHT;
+	}
 	return true;
 }
 
@@ -573,6 +590,10 @@ bool CCityBehaviour::LiftUp(SLift* psLift)
 {
 	SWant	sCarried;
 
+	if (GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	{
+		return IsAwaitingLift(psLift->uiWho) && PickUpHurt(psLift->uiWho, psLift->uiDriver);
+	}
 	if (!IsAwaitingAmbulanceTask(GetTaskOf(psLift->uiWho)))
 	{
 		return false;
@@ -596,6 +617,11 @@ void CCityBehaviour::LayDown(SLift* psLift, SPlace sPlace)
 		return;
 	}
 	SetPlace(psLift->uiWho, sPlace);
+	if (GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	{
+		mpSteps->Drop(this, psLift->uiWho);		//They lie there until somebody else comes.
+		return;
+	}
 	sStrong = psLift->sWant;
 	sStrong.uiStrength = 255;
 	sStrong.sReason.uiLevel = BL_Reaction;
@@ -614,14 +640,25 @@ void CCityBehaviour::LayDown(SLift* psLift, SPlace sPlace)
 void CCityBehaviour::PutDownFare(uint16 uiWho)
 {
 	SLift*	psLift;
+	SLift	sLift;
 
 	psLift = FindLiftFor(uiWho);
 	if ((psLift == NULL) || !psLift->bWard || !psLift->bMet)
 	{
 		return;
 	}
-	LayDown(psLift, mpOffers->CanTake(psLift->sWant.uiOffer, psLift->uiWho, muiNow) ? mpOffers->Get(psLift->sWant.uiOffer)->sPlace : GetPlace(uiWho));
+	sLift = *psLift;
 	masLifts.RemoveAt((size)(psLift - masLifts.Get(0)));
+	if (GetTaskOf(sLift.uiWho) != PTA_BeCarried)
+	{
+		return;
+	}
+	if (GetCreature(sLift.uiWho)->uiLife != CLF_Well)
+	{
+		PutDownHurt(sLift.uiWho, &sLift.sWant);
+		return;
+	}
+	LayDown(&sLift, mpOffers->CanTake(sLift.sWant.uiOffer, sLift.uiWho, muiNow) ? mpOffers->Get(sLift.sWant.uiOffer)->sPlace : GetPlace(uiWho));
 }
 
 
@@ -649,7 +686,7 @@ bool CCityBehaviour::PassStretcher(SLift* psLift)
 //////////////////////////////////////////////////////////////////////////
 //
 // Where it'd be parked, near where whoever's being driven wants to go.  A stretcher's brought right to the bed.  With nobody to bring an
-// ambulance goes back where it belongs.
+// ambulance goes back where it belongs, and so it does with somebody who's died.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindFareTo(uint16 uiWho, SStepAt* psAt)
@@ -659,7 +696,7 @@ bool CCityBehaviour::FindFareTo(uint16 uiWho, SStepAt* psAt)
 	SPlace		sPlace;
 
 	psLift = FindLiftFor(uiWho);
-	if ((GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet))
+	if ((GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet || IsDead(psLift->uiWho)))
 	{
 		psAt->sPlace = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
 		return true;
@@ -726,7 +763,7 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 
 	bTaken = mcDrives.GetDriver(psLift->uiVehicle) == psLift->uiDriver;
 	psLift->bDriven = psLift->bDriven || (bTaken && mcDrives.IsUnderWay(psLift->uiVehicle));
-	if (psLift->bWard)
+	if (psLift->bWard && (psLift->sWant.uiOffer != ITEM_NONE))
 	{
 		mpOffers->Keep(psLift->sWant.uiOffer, psLift->uiWho, muiNow, LIFT_BED_KEPT);
 	}
@@ -765,11 +802,11 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 	}
 	if (((psLift->uiCaller == BEHAVIOUR_NONE) && !IsFareTask(GetTaskOf(psLift->uiDriver))) || (GetMinuteOfAll() - psLift->uiSince > LIFT_WAIT_MOST))
 	{
-		if (!GoWithoutLift(psLift))
+		if ((GetCreature(psLift->uiWho)->uiLife == CLF_Well) && !GoWithoutLift(psLift))
 		{
 			TurnHome(psLift->uiWho);
 		}
-		return false;
+		return false;		//Another's sent to whoever's hurt.
 	}
 	if (psLift->bMet && bTaken)
 	{

@@ -225,7 +225,7 @@ bool CCityBehaviour::IsLetInAnywhere(uint16 uiWho)
 	uint8	uiDress;
 
 	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
-	return (uiDress == PDR_Police) || (uiDress == PDR_Medical);
+	return (uiDress == PDR_Police) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic);
 }
 
 
@@ -503,7 +503,7 @@ void CCityBehaviour::TellCode(uint16 uiWho)
 		return;
 	}
 	psTie = mpTies->Find(uiThem, uiWho);
-	if ((psTie != NULL) && (psTie->iFeeling >= TOLD_FEELING) && !KnowsCode(uiWho, uiUnit))
+	if ((psTie != NULL) && (psTie->iFeeling >= TOLD_FEELING) && HasHome(psTie->uiWho) && !KnowsCode(uiWho, uiUnit))
 	{
 		mcCodes.Tell(uiWho, uiUnit);
 	}
@@ -526,7 +526,7 @@ void CCityBehaviour::TellFriends(void)
 		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
 		{
 			psTie = mpTies->Get(uiWho, uiTie);
-			if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TOLD_FEELING) && !KnowsCode(psTie->uiWho, GetHomeArea(uiWho)->uiHome))
+			if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TOLD_FEELING) && HasHome(psTie->uiWho) && !KnowsCode(psTie->uiWho, GetHomeArea(uiWho)->uiHome))
 			{
 				mcCodes.Tell(psTie->uiWho, GetHomeArea(uiWho)->uiHome);
 			}

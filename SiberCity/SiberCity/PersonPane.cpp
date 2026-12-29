@@ -520,6 +520,11 @@ void CPersonPane::ShowHome(CPersonCard* pcCard, CCityBehaviour* pcPeople)
 	size			ui;
 
 	mpHome->Begin();
+	if (!pcCard->bHome)
+	{
+		mpHome->End();
+		return;
+	}
 	mpHome->AddCard(mpHome->AddParagraph(), &pcCard->cHome);
 	pcBlock = mpHome->AddParagraph();
 	mpHome->AddDim(pcBlock, (pcCard->asMembers.NumElements() > 0) ? "Lives with" : "Lives alone");
@@ -554,6 +559,11 @@ void CPersonPane::ShowMoney(CPersonCard* pcCard)
 	CChars		szOwed;
 
 	mpMoney->Begin();
+	if (!pcCard->bHome)
+	{
+		mpMoney->End();
+		return;
+	}
 	if (!pcCard->cShared.Empty())
 	{
 		mpMoney->AddCard(mpMoney->AddParagraph(), &pcCard->cShared, true);
@@ -579,6 +589,12 @@ void CPersonPane::ShowMoney(CPersonCard* pcCard)
 		szOwed.Append(szOwed.Empty() ? "Owes " : "\nOwes ");
 		AppendRands(&szOwed, pcCard->sMoney.iDebt);
 		szOwed.Append(" to a moneylender");
+	}
+	if (pcCard->sMoney.iCareOwed > 0)
+	{
+		szOwed.Append(szOwed.Empty() ? "Owes " : "\nOwes ");
+		AppendRands(&szOwed, pcCard->sMoney.iCareOwed);
+		szOwed.Append(" for being healed");
 	}
 	if (!szOwed.Empty())
 	{

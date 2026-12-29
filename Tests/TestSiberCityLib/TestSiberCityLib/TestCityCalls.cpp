@@ -38,6 +38,42 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_CHASE		(14 * 60 * TICKS_IN_MINUTE)
 #define TEST_CALLS_FAR			100			//Game cells from the officer to whoever's wanted, at least.
 #define TEST_CALLS_BY_CAR		40			//And that their car is from them.
+#define TEST_CALLS_CHASES		4			//Until one's brought back by car.
+
+
+//How long an officer drove with their lights on or off, in ticks.
+struct STestChases
+{
+	int32	iThere;
+	int32	iThereLit;
+	int32	iBack;			//With whoever they caught.
+	int32	iBackLit;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that a junction still has though they're off the road by now.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOffLane(CCityTraffic* pcTraffic)
+{
+	STrafficJunction*	psJunction;
+	size				ui;
+	int32				iOff;
+	int32				i;
+
+	iOff = 0;
+	for (ui = 0; ui < pcTraffic->NumJunctions(); ui++)
+	{
+		psJunction = pcTraffic->GetJunction(ui);
+		for (i = 0; i < psJunction->iVehicles; i++)
+		{
+			iOff += (pcTraffic->GetVehicle(psJunction->auiVehicles[i])->uiLane == CITY_NONE) ? 1 : 0;
+		}
+	}
+	return iOff;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -62,6 +98,7 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 	int32					iThere;
 	int32					iTick;
 	int32					iTicks;
+	int32					iOffLane;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
 	StopDriving(&pSimulation);
@@ -78,6 +115,7 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 	iBegun = 0;
 	iThere = 0;
 	iTicks = 0;
+	iOffLane = 0;
 	for (iTick = 0; (iTick < TEST_CALLS_TICKS) && (iThere < TEST_CALLS_TRIPS); iTick++)
 	{
 		if ((iBegun < TEST_CALLS_TRIPS) && (iBegun - iThere < TEST_CALLS_AT_ONCE))
@@ -111,8 +149,10 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 			}
 		}
 		*piTouching += ((iTick & 7) == 0) ? CountTouching(pcTraffic) : 0;
+		iOffLane += CountOffLane(pcTraffic);
 	}
 	AssertInt(TEST_CALLS_TRIPS, iThere);
+	AssertInt(0, iOffLane);
 	auiTaken.Kill();
 	aiBegan.Kill();
 	pSimulation = NULL;
@@ -304,35 +344,29 @@ static SCase* FindCaseAbout(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An officer who's told of somebody far away drives there with their lights on.  Whoever's caught is brought to the nearest cell in that
-// car, with its lights off.
+// One chase, from when they're told of somebody until that one's in a cell.  False if nobody can be found for it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPoliceCar(CCityMaker* pcMaker)
+static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 {
-	Ptr<CCitySimulation>	pSimulation;
-	CCityBehaviour*			pcPeople;
-	CCityDrives*			pcDrives;
-	SCityDrive*				psDrive;
-	SCase*					psCase;
-	SInt32Vec2				sCaught;
-	uint16					uiOfficer;
-	uint16					uiWanted;
-	uint16					uiVehicle;
-	size					ui;
-	int32					iTick;
-	int32					iThere;
-	int32					iThereLit;
-	int32					iBack;
-	int32					iBackLit;
-	int32					iCaught;
-	bool					bCaught;
-	bool					bLit;
+	CCityBehaviour*	pcPeople;
+	CCityDrives*	pcDrives;
+	SCityDrive*		psDrive;
+	SCase*			psCase;
+	SParkingPlace*	psPlace;
+	SInt32Vec2		sCaught;
+	uint16			uiOfficer;
+	uint16			uiWanted;
+	uint16			uiVehicle;
+	size			ui;
+	int32			iTick;
+	int32			iCaught;
+	int32			iCar;
+	bool			bCaught;
+	bool			bLit;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcDrives = pcPeople->GetDrives();
-	TestKeptKerbs(pcPeople);
 	uiOfficer = BEHAVIOUR_NONE;
 	uiWanted = BEHAVIOUR_NONE;
 	for (iTick = 0; (iTick < TEST_CALLS_CHASE) && (uiWanted == BEHAVIOUR_NONE); iTick++)
@@ -341,10 +375,9 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 		uiOfficer = ((iTick % TICKS_IN_MINUTE == 0) && (pcPeople->NumCases() > 0)) ? FindOfficerWithCar(pcPeople) : (uint16)BEHAVIOUR_NONE;
 		uiWanted = (uiOfficer != BEHAVIOUR_NONE) ? FindFarAway(pcPeople, uiOfficer) : (uint16)BEHAVIOUR_NONE;
 	}
-	AssertTrue(uiWanted != BEHAVIOUR_NONE);
 	if (uiWanted == BEHAVIOUR_NONE)
 	{
-		return;
+		return false;
 	}
 	psCase = pcPeople->GetCase(0);		//Somebody else's until now.
 	psCase->uiWho = uiWanted;
@@ -352,11 +385,8 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 	psCase->uiState = CS_Sent;
 	psCase->uiUntil = (uint16)(pcPeople->GetNow() + 10 * 60);
 	uiVehicle = pcPeople->GetVehicles()->GetOfPost(pcPeople->GetPerson(uiOfficer)->uiPost);
-	iThere = 0;
-	iThereLit = 0;
-	iBack = 0;
-	iBackLit = 0;
 	iCaught = 0;
+	iCar = 0;
 	bCaught = false;
 	for (iTick = 0; (iTick < TEST_CALLS_CHASE) && !pcPeople->IsLockedUp(uiWanted); iTick++)
 	{
@@ -367,6 +397,8 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 			bCaught = true;
 			iCaught = iTick;
 			sCaught = pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWanted));
+			psPlace = pcPeople->GetVehicles()->GetPlace(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+			iCar = GetCellsApart(sCaught, SInt32Vec2(psPlace->uiX, psPlace->uiY));
 			AssertInt(GetNearestCell(pcPeople, sCaught), pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(psCase->sPlace)));
 		}
 		for (ui = 0; ui < pcDrives->NumTaken(); ui++)
@@ -375,19 +407,46 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 			if ((pcDrives->GetTakenVehicle(ui) == uiVehicle) && (psDrive->uiState == DR_Driving) && pcDrives->IsRider(uiVehicle, uiOfficer))
 			{
 				bLit = pSimulation->GetTraffic()->IsUrgent(pSimulation->GetTraffic()->GetVehicle(psDrive->uiTraffic));
-				iThere += !bCaught ? 1 : 0;
-				iThereLit += (!bCaught && bLit) ? 1 : 0;
-				iBack += (bCaught && pcDrives->IsRider(uiVehicle, uiWanted)) ? 1 : 0;
-				iBackLit += (bCaught && bLit) ? 1 : 0;
+				psSeen->iThere += !bCaught ? 1 : 0;
+				psSeen->iThereLit += (!bCaught && bLit) ? 1 : 0;
+				psSeen->iBack += (bCaught && pcDrives->IsRider(uiVehicle, uiWanted)) ? 1 : 0;
+				psSeen->iBackLit += (bCaught && bLit) ? 1 : 0;
 			}
 		}
 	}
-	gcLogger.Info2("Driven for ", IntToString(iThere), " ticks to somebody who's wanted and ", IntToString(iBack), " back with them.  They were caught after ", IntToString(iCaught / TICKS_IN_MINUTE), " minutes and in a cell after ", IntToString(iTick / TICKS_IN_MINUTE), NULL);
+	gcLogger.Info2("They were caught after ", IntToString(iCaught / TICKS_IN_MINUTE), " minutes with the car ", IntToString(iCar), " game cells away, and in a cell after ", IntToString(iTick / TICKS_IN_MINUTE), ".  Driven for ",
+		IntToString(psSeen->iThere), " ticks to whoever's wanted and ", IntToString(psSeen->iBack), " back with them so far", NULL);
 	AssertTrue(pcPeople->IsLockedUp(uiWanted));
-	AssertTrue(iThere > 100);
-	AssertInt(iThere, iThereLit);
-	AssertTrue(iBack > 100);
-	AssertInt(0, iBackLit);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An officer who's told of somebody far away drives there with their lights on.  Whoever's caught is brought to the nearest cell in that
+// car, with its lights off, unless they were chased too far from it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPoliceCar(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	STestChases				sSeen;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
+	TestKeptKerbs(pSimulation->GetBehaviour());
+	memset(&sSeen, 0, sizeof(STestChases));
+	for (i = 0; (i < TEST_CALLS_CHASES) && (sSeen.iBack == 0); i++)
+	{
+		if (!ChaseByCar(pSimulation, &sSeen))
+		{
+			break;
+		}
+	}
+	AssertTrue(sSeen.iThere > 100);
+	AssertInt(sSeen.iThere, sSeen.iThereLit);
+	AssertTrue(sSeen.iBack > 100);
+	AssertInt(0, sSeen.iBackLit);
 	pSimulation = NULL;
 }
 

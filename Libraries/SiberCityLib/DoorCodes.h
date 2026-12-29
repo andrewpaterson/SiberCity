@@ -57,6 +57,7 @@ public:
 	void		Change(uint16 uiUnit);
 
 	void		Tell(uint16 uiWho, uint16 uiUnit);
+	void		Forget(uint16 uiWho);
 	bool		IsTold(uint16 uiWho, uint16 uiUnit);
 	size		NumTold(void) const;
 	SToldCode*	GetTold(size uiTold);

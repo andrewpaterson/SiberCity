@@ -121,6 +121,8 @@ protected:
 	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot);
 	void		AddDrivers(void);
 	bool		FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest);
+	void		AddMedics(void);
+	void		AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree);
 	void		AddTaxis(void);
 	bool		IsPostAt(uint16 uiArea, uint32 uiSpot);
 	uint32		FindDriversSpot(uint16 uiArea);

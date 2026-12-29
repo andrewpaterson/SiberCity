@@ -50,6 +50,7 @@ struct SCardMember
 //In Rands, and all of it the household's.
 struct SCardMoney
 {
+	int32	iCareOwed;	//To the hospitals.
 	int32	iTotal;			//Which the next four make up.
 	int32	iOnThem;
 	int32	iOnOthers;		//Those that they live with.
@@ -78,6 +79,7 @@ public:
 	int32						iFrom;		//Minutes of the day, or CARD_NO_HOURS.
 	int32						iTo;
 	int32						iWage;		//A day, 0 for none.
+	bool						bHome;		//False once they've died or are leaving, and then there's nothing about their home or their money.
 	CCardText					cHome;
 	CArrayTemplate<SCardMember>	asMembers;	//Whom they live with.
 	CCardText					cPartner;	//One who lives somewhere else, or a move that's coming.
@@ -92,6 +94,7 @@ public:
 protected:
 	void	FindDoing(CCityBehaviour* pcPeople);
 	void	FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bNamed);
+	void	FindHurt(CCityBehaviour* pcPeople);
 	void	FindMood(CCityBehaviour* pcPeople);
 	void	FindTraits(SCreature* psCreature, SPerson* psPerson);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);

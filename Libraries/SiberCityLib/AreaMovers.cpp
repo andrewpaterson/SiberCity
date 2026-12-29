@@ -31,6 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
 #define PLUMES_ONE_IN	3					//How many of the vents on roofs, and of the oil drums, have steam or a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
+#define LIGHTS_HALF		31					//How many have to have died since the city began before half of a shrine's wall is lit,
+#define LIGHTS_ALL		63					//and all of it.
 #define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
 #define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
@@ -404,10 +406,10 @@ int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The prop's picture, turned as it's pushed, whose corner is where that has it in its game cell.
+// A prop that's no part of the city, turned as it is, whose corner is where that has it in its game cell.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::AddStretcher(Ptr<CCityArea> pArea, SStretcherShown* psStretcher)
+void CAreaMovers::AddProp(Ptr<CCityArea> pArea, SPropShown* psShown)
 {
 	const SPropShape*	psShape;
 	SPropPicture*		psPicture;
@@ -415,17 +417,17 @@ void CAreaMovers::AddStretcher(Ptr<CCityArea> pArea, SStretcherShown* psStretche
 	SInt32Vec3			sCorner;
 	SInt32Vec2			sPlace;
 
-	psShape = mpcGrid->GetPropTable()->Get(PR_Stretcher);
-	psPicture = mpcStore->GetPropPictures()->Get(mpcStore->GetPropPictures()->Find(PR_Stretcher, psStretcher->uiFacing));
-	sCorner = psStretcher->sPlace;
-	sCorner.x += (psShape->asHomes[psStretcher->uiFacing].x - PATTERN_SIZE / 2) * WALK_UNITS;
-	sCorner.y += (psShape->asHomes[psStretcher->uiFacing].y - PATTERN_SIZE / 2) * WALK_UNITS;
+	psShape = mpcGrid->GetPropTable()->Get(psShown->uiProp);
+	psPicture = mpcStore->GetPropPictures()->Get(mpcStore->GetPropPictures()->Find(psShown->uiProp, psShown->uiFacing));
+	sCorner = psShown->sPlace;
+	sCorner.x += (psShape->asHomes[psShown->uiFacing].x - PATTERN_SIZE / 2) * WALK_UNITS;
+	sCorner.y += (psShape->asHomes[psShown->uiFacing].y - PATTERN_SIZE / 2) * WALK_UNITS;
 	sPlace = GetMoverPlace(pArea, sCorner);
 	sMover.Init();
 	sMover.pcPicture = &psPicture->cColours;
 	sMover.sCorner.Init(sPlace.x + psPicture->sCorner.x, sPlace.y + psPicture->sCorner.y);
-	sMover.iDepth = psStretcher->sPlace.x + psStretcher->sPlace.y - 1;		//Whoever's on it is over it.
-	sMover.sBox.Init(psStretcher->sPlace, MOVER_HALF, MOVER_HIGH);
+	sMover.iDepth = psShown->sPlace.x + psShown->sPlace.y - 1;		//Whoever's on it is over it, and somebody under a sheet over what brings them.
+	sMover.sBox.Init(psShown->sPlace, MOVER_HALF, MOVER_HIGH);
 	AddMover(pArea, &sMover);
 }
 
@@ -440,7 +442,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 {
 	CCityBehaviour*	pcPeople;
 	SPersonShown	sPerson;
-	SStretcherShown	sStretcher;
+	SPropShown		sProp;
 	SItemShown*		psItem;
 	uint16			uiWho;
 	size			ui;
@@ -458,13 +460,26 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && IsPersonSeen(pArea, &sPerson))
 		{
 			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, GetPersonNearer(&sPerson), uiWho);
+			if (pcPeople->GetPeopleShown()->FindBag(uiWho, &sPerson, &sProp))
+			{
+				AddProp(pArea, &sProp);
+			}
 		}
 	}
 	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
 	{
-		if (pcPeople->GetPeopleShown()->FindStretcher(pcPeople->GetLift(ui)->uiDriver, &sStretcher) && (sStretcher.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sStretcher.sPlace)) && IsPersonOn(pArea, sStretcher.sPlace))
+		if (pcPeople->GetPeopleShown()->FindStretcher(pcPeople->GetLift(ui)->uiDriver, &sProp) && (sProp.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sProp.sPlace)) && IsPersonOn(pArea, sProp.sPlace))
 		{
-			AddStretcher(pArea, &sStretcher);
+			AddProp(pArea, &sProp);
+		}
+	}
+	pcPeople->GetPeopleShown()->FindFallen();
+	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumFallen(); ui++)
+	{
+		sProp = *pcPeople->GetPeopleShown()->GetFallen(ui);
+		if ((sProp.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sProp.sPlace)) && IsPersonOn(pArea, sProp.sPlace))
+		{
+			AddProp(pArea, &sProp);
 		}
 	}
 	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumLying(); ui++)
@@ -752,10 +767,103 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's on a prop, whose foot is at a pixel of the area: how near it is says where in the city that is.
+// Whether somebody's healing in the tank whose lowest corner is at a pixel of the area.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sFoot)
+bool CAreaMovers::IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sCorner, int32 iDepth, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+	SRoomSpot*			psSpot;
+	SInt32Vec3			sTank;
+	SInt32Vec2			sPlace;
+	size				ui;
+
+	psShape = mpcGrid->GetPropTable()->Get(PR_HealingTank);
+	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	{
+		if (!pcPeople->GetPeopleShown()->IsInTank(pcPeople->GetHurt(ui)->uiWho, &psSpot))
+		{
+			continue;
+		}
+		sTank = psSpot->sBody;
+		sTank.x -= psShape->asSizes[uiTurn].x * WALK_UNITS / 2;
+		sTank.y -= psShape->asSizes[uiTurn].y * WALK_UNITS / 2;
+		sPlace = GetMoverPlace(pArea, sTank);
+		if ((abs(sPlace.x - sCorner.x) <= 1) && (abs(sPlace.y - sCorner.y) <= 1) && (abs(sTank.x + sTank.y - iDepth) < DEPTH_UNITS))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Healing tanks that have somebody in them, and the walls of lights that more have been lit on since the city began.  Each is drawn over the
+// one that's in the area's picture, which it's as big as.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople)
+{
+	const SPropShape*	psShape;
+	SAreaPicture*		psShown;
+	SPropPicture*		psProp;
+	SPropPicture*		psFull;
+	SAreaMover			sMover;
+	SInt32Vec3			sNone;
+	SInt32Vec2			sCorner;
+	SInt32Vec2			sPlace;
+	SInt32Vec2			sSize;
+	uint16				uiFull;
+	size				ui;
+
+	sNone.Init(0, 0, 0);
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		psProp = mpcStore->GetProp(psShown->uiPicture);
+		if ((psProp == NULL) || ((psProp->uiProp != PR_HealingTank) && (psProp->uiProp != PR_WallOfLights)))
+		{
+			continue;
+		}
+		sPlace = GetPlaceOn(psProp, sNone);
+		sCorner.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
+		if (psProp->uiProp == PR_HealingTank)
+		{
+			uiFull = (uint16)(IsTankFull(pArea, pcPeople, sCorner, psShown->iDepth, psProp->uiTurn) ? PR_FullHealingTank : PR_Max);
+		}
+		else
+		{
+			uiFull = (uint16)((pcPeople->NumDead() >= LIGHTS_ALL) ? PR_WallAllLit : ((pcPeople->NumDead() >= LIGHTS_HALF) ? PR_WallHalfLit : PR_Max));
+		}
+		if (uiFull == PR_Max)
+		{
+			continue;
+		}
+		psShape = mpcGrid->GetPropTable()->Get(psProp->uiProp);
+		sSize.Init(psShape->asSizes[psProp->uiTurn].x, psShape->asSizes[psProp->uiTurn].y);
+		psFull = mpcStore->GetPropPictures()->Get(mpcStore->GetPropPictures()->Find(uiFull, psProp->uiTurn));
+		sPlace = GetPlaceOn(psFull, sNone);
+		sMover.Init();
+		sMover.pcPicture = &psFull->cColours;
+		sMover.sCorner.Init(sCorner.x - sPlace.x, sCorner.y - sPlace.y);
+		sMover.iDepth = psShown->iDepth + (sSize.x + sSize.y - 1) * DEPTH_UNITS;
+		sMover.sBox.Init(GetPlaceAt(pArea, sCorner, psShown->iDepth), 0, sSize.y, sSize.x, psShape->iHeight);	//As if it faced north.
+		sMover.sBox.sPlace.x += sSize.x * WALK_UNITS / 2;
+		sMover.sBox.sPlace.y += sSize.y * WALK_UNITS / 2;
+		sMover.bLong = true;		//It's far wider than somebody who stands before it.
+		AddMover(pArea, &sMover);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where in the city a pixel of the area is, by how near it is.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CAreaMovers::GetPlaceAt(Ptr<CCityArea> pArea, SInt32Vec2 sFoot, int32 iDepth)
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec3	sPlace;
@@ -763,10 +871,21 @@ void CAreaMovers::AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec
 
 	sNorth = pArea->GetPlace(0, 0, 0);
 	iAcross = (sFoot.x - sNorth.x) * PATTERN_SIZE * WALK_UNITS / CELL_HALF_WIDTH;
-	sPlace.x = (psMover->iDepth + iAcross) / 2;
-	sPlace.y = (psMover->iDepth - iAcross) / 2;
-	sPlace.z = (psMover->iDepth * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - (sFoot.y - sNorth.y)) * WALK_UNITS / FINE_HEIGHT;
-	psMover->sBox.Init(sPlace, MOVER_HALF, MOVER_HIGH);
+	sPlace.x = (iDepth + iAcross) / 2;
+	sPlace.y = (iDepth - iAcross) / 2;
+	sPlace.z = (iDepth * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - (sFoot.y - sNorth.y)) * WALK_UNITS / FINE_HEIGHT;
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on a prop, whose foot is at a pixel of the area.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sFoot)
+{
+	psMover->sBox.Init(GetPlaceAt(pArea, sFoot, psMover->iDepth), MOVER_HALF, MOVER_HIGH);
 	psMover->bLong = false;
 	AddMover(pArea, psMover);
 }
@@ -1162,6 +1281,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindTrains(pArea, pcSimulation);
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
+	FindFilled(pArea, pcSimulation->GetBehaviour());
 	mauiPut.ReInit();
 	mauiPut.AddNum(masFound.NumElements());
 	mauiPut.Zero();

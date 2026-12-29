@@ -79,7 +79,7 @@ public:
 	bool		IsFront(SPlace sPlace);
 	bool		CanStand(SPlace sPlace);
 	bool		IsFreeOfOthers(uint16 uiWho, SPlace sPlace);
-	bool		FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest);
+	bool		FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iBeside = 0);
 	bool		FindWall(uint16 uiWho, SPlace sPlace, uint8* puiSide, int32* piFar);
 	bool		CanStep(uint16 uiWho, SPlace sPlace, uint8 uiSide);
 	bool		IsOutOfTheWay(SPlace sPlace, uint16 uiRoom);

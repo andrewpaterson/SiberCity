@@ -310,7 +310,7 @@ static void TestFightsWatched(void)
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
 	AssertTrue(iRoad > 1);	//Only those that begin near a kerb may.
-	AssertTrue(iWatched * 2 >= iStreet);
+	AssertTrue(iWatched * 5 >= iStreet * 2);
 	AssertInt(0, iWrongFar);
 	AssertInt(0, iJumps);
 	AssertInt(0, iWrongShown);

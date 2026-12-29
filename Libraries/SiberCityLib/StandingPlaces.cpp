@@ -320,10 +320,11 @@ bool CStandingPlaces::IsByWall(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The best place about there that's nobody's, in the same room: near by, and against a wall if there's one.  False if there's none.
+// The best place about there that's nobody's, in the same room: near by, and against a wall if there's one.  For whoever has
+// to be beside what's there it's as near as can be from iBeside fine cells on, wherever the walls are.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest)
+bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32 iBeside)
 {
 	SInt32Vec2	sFine;
 	SPlace		sPlace;
@@ -339,7 +340,7 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest)
 	sFine = GetPlaceFine(sNear);
 	iStorey = GetPlaceStorey(sNear);
 	uiRoom = mpcWays->GetRoomAt(sNear);
-	iFirst = (uiRoom == CITY_NONE) ? STAND_FROM_DOOR : 1;
+	iFirst = (iBeside != 0) ? iBeside : ((uiRoom == CITY_NONE) ? STAND_FROM_DOOR : 1);
 	iBest = INT32_MAX;
 	for (iFar = iFirst; (iFar <= STAND_FAR) && (iFar < iBest); iFar++)
 	{
@@ -355,7 +356,7 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest)
 				iWorse = iFar + (int32)(HashMix32(uiWho * 977u + (uint32)(y * 8191 + x)) & 3);
 				if ((iWorse < iBest) && IsClear(uiWho, sPlace, uiRoom))
 				{
-					iWorse += IsByWall(sPlace) ? 0 : STAND_OPEN_WORSE;
+					iWorse += ((iBeside != 0) || IsByWall(sPlace)) ? 0 : STAND_OPEN_WORSE;
 					if (iWorse < iBest)
 					{
 						iBest = iWorse;

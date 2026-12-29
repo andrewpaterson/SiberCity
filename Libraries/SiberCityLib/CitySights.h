@@ -35,6 +35,7 @@ enum ECitySight
 	SG_Arrest,
 	SG_Theft,
 	SG_Held,
+	SG_Hurt,
 
 	SG_Gathering,
 	SG_Dancing = SG_Gathering,
