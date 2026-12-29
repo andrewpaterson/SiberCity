@@ -52,7 +52,7 @@ function PL.status()
   local out = { "Aseprite " .. tostring(app.version) .. ", plugin " .. tostring(_version)
     .. ", generating: " .. tostring(generatingImage) }
   for name, t in pairs(PL.TOOLS) do
-    out[#out+1] = "tool " .. name .. ": " .. (type(_G[t.global]) == "table" and "ok" or "MISSING " .. t.global)
+    out[#out+1] = "tool " .. name .. ": " .. (type(PL.find_tool(t.global)) == "table" and "ok" or "MISSING " .. t.global)
   end
   for i, s in ipairs(app.sprites) do
     out[#out+1] = string.format("%s%d: %s %dx%d frames=%d%s", s == app.activeSprite and "*" or " ", i,
@@ -347,6 +347,38 @@ local function whole_canvas(j)
   j.selection_origin = { 0, 0 }
 end
 
+-- The plugin keeps some of its tools to itself, where only its menu can reach them.
+local function find_tool(name)
+  if type(_G[name]) == "table" then return _G[name] end
+  local seen, found = {}, nil
+  local function look(f, deep)
+    if found or seen[f] or deep > 4 then return end
+    seen[f] = true
+    for i = 1, 250 do
+      local n, v = debug.getupvalue(f, i)
+      if not n or found then return end
+      if type(v) == "table" and type(rawget(v, "default_json")) == "table" and v.default_json.model_name == name then found = v end
+      if type(v) == "function" then look(v, deep + 1) end
+    end
+  end
+  for _, v in pairs(_G) do if type(v) == "function" then look(v, 0) end end
+  _G[name] = found
+  return found
+end
+
+-- A frame's skeleton where the plugin looks for it. It reads whole pixels from the picture and
+-- takes the joints that aren't there from the cel, so only one's drawn and the rest keep their places exactly.
+local function put_pose(sprite, layer, frame, joints)
+  local order, points = {}, {}
+  for i, p in ipairs(joints) do order[i] = p end
+  table.sort(order, function(a, b) return a.near < b.near end)
+  for i, p in ipairs(order) do points[p.label] = { label = p.label, x = p.x, y = p.y, z = 0, z_index = i } end
+  local nose, c = points["NOSE"], handle_pose.points_information.NOSE.color
+  local img = Image(sprite.width, sprite.height, ColorMode.RGB)
+  img:drawPixel(math.floor(nose.x), math.floor(nose.y), pc.rgba(c.red, c.green, c.blue, 255 - nose.z_index))
+  sprite:newCel(layer, frame, img, Point(0, 0)).properties.points = points
+end
+
 -- check() refuses what would make the plugin open a box that waits for a click.
 -- begin() makes a work sprite, fills in the plugin's settings and returns the sprite.
 PL.TOOLS = {
@@ -420,10 +452,43 @@ PL.TOOLS = {
       return s
     end,
   },
+  skeleton = { -- a start picture and its skeleton, and a skeleton for each new picture, 3 generations for 3 to 13 of them
+    global = "generate_animation_skeleton_v3", source = true,
+    begin = function(j, take, ctx)
+      local s = blank(ctx.width, ctx.height, take.start or ctx.image)
+      for i = 2, #take.poses do s:newEmptyFrame(i) end
+      local layer = s:newLayer()
+      layer.name = "PixelLab - Pose"
+      for i, joints in ipairs(take.poses) do put_pose(s, layer, i, joints) end
+      app.activeLayer = s.layers[1]
+      app.activeFrame = s.frames[1]
+      common(j, take)
+      j.description, j.action = take.prompt, take.action
+      j.direction, j.view = take.direction or "south-east", take.view or "low top-down"
+      j.motion_source, j.frame_count = "skeletons", #take.poses - 1
+      return s
+    end,
+  },
 }
+
+-- The text that PaintCity's people sticks wrote: a list of joints for each "<step> <heading>". It isn't read here, as
+-- Aseprite stops to ask whether a script's file may read another: io.open it in the call.
+PL.find_tool = find_tool
+
+function PL.sticks(text)
+  local out = {}
+  for line in text:gmatch("[^\n]+") do
+    local step, heading, joint, x, y, near = line:match("(%d+) (%d+) (%S+) (%S+) (%S+) (%S+)")
+    local key = step .. " " .. heading
+    out[key] = out[key] or {}
+    table.insert(out[key], { label = joint:gsub("_", " "), x = tonumber(x), y = tonumber(y), near = tonumber(near) })
+  end
+  return out
+end
 
 local function validate(opts, tool)
   if generatingImage then error("the plugin is already generating", 0) end
+  find_tool(tool.global)
   if type(_G[tool.global]) ~= "table" or type(_G[tool.global].generate) ~= "function" then
     error("the plugin has no " .. tool.global .. ": is it installed, or has an update renamed it?", 0)
   end
@@ -451,6 +516,16 @@ local function validate(opts, tool)
   end
   for i, t in ipairs(opts.takes) do
     if type(t.prompt) ~= "string" or not t.prompt:match("%S") then error("take " .. i .. " has no prompt", 0) end
+    if opts.tool == "skeleton" then
+      if type(t.poses) ~= "table" or #t.poses < 4 or #t.poses > 16 then error("take " .. i .. " needs its start's skeleton and 3 to 15 more", 0) end
+      if type(t.action) ~= "string" or not t.action:match("%S") then error("take " .. i .. " has no action", 0) end
+      for k, joints in ipairs(t.poses) do
+        if #joints ~= 18 then error("take " .. i .. "'s skeleton " .. k .. " hasn't 18 joints", 0) end
+        for _, p in ipairs(joints) do
+          if p.x < 0 or p.y < 0 or p.x > w or p.y > h then error("take " .. i .. "'s skeleton " .. k .. " isn't all in the picture", 0) end
+        end
+      end
+    end
     local n = t.frames or 8
     if tool.animation and (n < 4 or n > 16 or n % 2 ~= 0) then error("frames must be even, 4 to 16", 0) end
     for _, img in ipairs{ t.start or false, t.finish or false } do
@@ -465,11 +540,12 @@ end
 -- Starts one generation per take, one after another, each in its own new unsaved sprite.
 -- The user's plugin settings are put back at the end. Returns the run at once: wait for the
 -- file run.marker to appear (wait.sh), then use PL.result().
---   tool    pixen, edit, inpaint, animate or rotate
+--   tool    pixen, edit, inpaint, animate, rotate or skeleton
 --   takes   { { prompt = "...", seed =, ... }, ... }
 --           pixen: view, direction, outline, detail. edit: start, guidance.
 --           animate: start, finish, frames, loop = true (end on the start picture)
 --           rotate: start. Seven results; the fourth is from behind.
+--           skeleton: start, action, direction, poses (the start's, then one for each result, from PL.sticks)
 --   source  the sprite to work from (default: the active one); frame, layer to narrow it
 --   width, height   for pixen
 function PL.run(opts)

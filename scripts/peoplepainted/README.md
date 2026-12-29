@@ -132,6 +132,18 @@ so that some of their chest shows in one and some of their back in the other. Tu
 the side and looked the same. Say in the prompt which of the two shows the front of what they wear and which the back and the
 pack, and look at each step for it: some takes turn round halfway.
 
+**With skeletons.** PixelLab only knows eight compass directions, and none of the twelve is one of those: they're 15, 45, 75, 105,
+135 and 165 degrees from facing us. Told in words, or over a figure, it paints the nearest of the eight. It keeps to a skeleton,
+though. `people sticks <pose> <people...>` draws them as stick figures at the true angles, and writes where each of their joints is.
+`skeleton` in `pixellab.lua` takes one finished picture with its joints, and a skeleton for each picture that's wanted:
+
+- Standing: from the way that's painted already, heading 3, round all twelve and back to it. It's 12 pictures and 3 generations,
+  all in the same clothes. Each way's there twice, once in a mirror, so take the better.
+- Walking and running: from the one standing that way, and the eight steps of `people sticks Walking`. 3 generations a way.
+
+Lay the skeleton over the start picture first: they have to line up. Clean the start too: a smudge between its boots came back as a
+shadow in every step, whatever was said. This was tried on the drifter and isn't used yet.
+
 The steps were painted over the figure one by one at first, four to a sheet, and their clothes changed from one step to the next. An
 animation keeps them the same and steps off each foot in turn, and it kept whoever goes straight away from us that way, run
 and all.
