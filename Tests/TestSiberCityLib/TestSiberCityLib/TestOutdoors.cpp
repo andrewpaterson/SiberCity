@@ -394,6 +394,9 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 	size		uiProps;
 	uint8		uiTurn;
 	int32		iShape;
+	int32		iWay;		//Up it: 0 for steps on grass, 1 for steps on concrete.
+	int32		iBehind;	//Steps that go up towards whoever's looking.
+	int32		iSteps;
 	int32		iConcrete;
 	int32		iOthers;
 	int32		iWrong;
@@ -401,6 +404,8 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 	int32		y;
 	bool		bHard;
 
+	iBehind = 0;
+	iSteps = 0;
 	iConcrete = 0;
 	iOthers = 0;
 	iWrong = 0;
@@ -420,7 +425,10 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 					bHard = bHard && ((iShape == 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x, y + sStep.y)));
 					bHard = bHard && ((iShape != 2) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sBefore.x, y + sBefore.y)));
 					bHard = bHard && ((iShape != 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y)));
-					if ((psProp->uiProp >= PR_BankConcrete2) && (psProp->uiProp < PR_BankSteps2))
+					iWay = (psProp->uiProp >= PR_BankSteps2) ? (psProp->uiProp - PR_BankSteps2) % 3 : 2;
+					iBehind += ((iWay != 2) && (uiTurn != CS_North) && (uiTurn != CS_West)) ? 1 : 0;
+					iSteps += (iWay == 1) ? 1 : 0;
+					if (((psProp->uiProp >= PR_BankConcrete2) && (psProp->uiProp < PR_BankSteps2)) || (iWay == 1))
 					{
 						iConcrete++;
 					}
@@ -435,6 +443,8 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 		}
 	}
 	AssertInt(0, iWrong);
+	AssertInt(0, iBehind);
+	AssertTrue(iSteps > 5);
 	AssertTrue(iConcrete > 200);
 	AssertTrue(iOthers > 200);
 }

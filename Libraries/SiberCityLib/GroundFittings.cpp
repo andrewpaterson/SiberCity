@@ -26,8 +26,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define BANK_HEIGHTS		4		//2, 4, 6 and 8 fine cells.
 #define BANK_SHAPES			4		//Along a side, round the outside of a corner, round its inside, and level.
-#define BANK_STEPS			7		//Of a hundred straight ones of grass, how many have steps up them,
+#define BANK_STEPS			7		//Of a hundred straight ones that are grass or would be, how many have steps up them if they're seen from in front,
 #define BANK_PATHS			9		//and how many a path that feet have made.
+#define BANK_WAYS			3		//Up each height of one: steps on grass, steps on concrete and a path.
 #define LINE_REACH			5		//How many game cells from a line banks are concrete.
 #define TREE_KINDS			11
 #define DEALER_PRICES		3		//Game cells from one price to the next in a car dealer's yard.
@@ -321,19 +322,25 @@ bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 void CGroundFittings::PutBank(int32 x, int32 y)
 {
 	SGroundBank*	psBank;
+	EBankFace		eGrown;
 	EBankFace		eFace;
 	int32			iRise;
 	int32			iChance;
 	uint16			uiProp;
 
 	psBank = GetBank(x, y);
-	eFace = psBank->bPaved ? BF_Concrete : GetBankFace(x, y);
+	eGrown = GetBankFace(x, y);
+	eFace = psBank->bPaved ? BF_Concrete : eGrown;
 	iChance = GetChance(x, y, CH_BankThing);
 	iRise = psBank->uiRise / 2 - 1;
 	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + psBank->uiShape) * BANK_HEIGHTS + iRise);
-	if ((psBank->uiShape == 0) && (eFace == BF_Grass) && (iChance < BANK_STEPS + BANK_PATHS))
+	if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && ((psBank->uiSide == CS_North) || (psBank->uiSide == CS_West)))
 	{
-		uiProp = (uint16)(PR_BankSteps2 + 2 * iRise + ((iChance < BANK_STEPS) ? 0 : 1));
+		uiProp = (uint16)(((eFace == BF_Grass) ? PR_BankSteps2 : PR_BankStepsConcrete2) + iRise * BANK_WAYS);
+	}
+	else if ((psBank->uiShape == 0) && (eFace == BF_Grass) && (iChance >= BANK_STEPS) && (iChance < BANK_STEPS + BANK_PATHS))
+	{
+		uiProp = (uint16)(PR_BankPath2 + iRise * BANK_WAYS);
 	}
 	Put(x, y, uiProp, psBank->uiSide);
 }

@@ -151,7 +151,7 @@ SPaint CTurf::Lay(const SPaint& sColour, int32 x, int32 y) const
 // A bank of grass with something that isn't grass on it.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsWayUp(const char* szName) { return (strncmp(szName, "bank path ", 10) == 0) || (strncmp(szName, "bank steps ", 11) == 0); }
+static bool IsWayUp(const char* szName) { return (strncmp(szName, "bank path ", 10) == 0) || ((strncmp(szName, "bank steps ", 11) == 0) && (strstr(szName, " concrete") == NULL)); }
 
 
 //////////////////////////////////////////////////////////////////////////

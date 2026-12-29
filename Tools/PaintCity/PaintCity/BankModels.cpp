@@ -438,7 +438,7 @@ static CModel* AddBankModel(CModels* pcModels, const char* szShape, const char* 
 // Steps up a bank, with a rail.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddBankSteps(CModels* pcModels, const SBank& sBank)
+static void AddBankSteps(CModels* pcModels, int32 iFace, const SBank& sBank)
 {
 	CModel*	pcModel;
 	int32	h;
@@ -447,8 +447,8 @@ static void AddBankSteps(CModels* pcModels, const SBank& sBank)
 
 	h = sBank.iHigh;
 	iSteps = h + 1;
-	pcModel = AddBankModel(pcModels, "bank steps", NULL, h);
-	AddBank(pcModel, BF_Grass, sBank);
+	pcModel = AddBankModel(pcModels, "bank steps", (iFace == BF_Grass) ? NULL : gaszBankFaces[iFace], h);
+	AddBank(pcModel, iFace, sBank);
 	for (i = 0; i < iSteps; i++)
 	{
 		pcModel->Box(2, 8 - (i + 1) * 8 / (float64)iSteps, 0, 6, 8 - i * 8 / (float64)iSteps, PyLesser(h, (i + 1) * h / (float64)iSteps + .15), [](const SPoint& p, const SPoint& n) { return Times(Rgb(116, 126, 120), (n.z > .5) ? 1.12 : .8); });
@@ -510,7 +510,8 @@ void AddBankModels(CModels* pcModels)
 	for (i = 0; i < 4; i++)
 	{
 		sBank.iHigh = gaiBankHeights[i];
-		AddBankSteps(pcModels, sBank);
+		AddBankSteps(pcModels, BF_Grass, sBank);
+		AddBankSteps(pcModels, BF_Concrete, sBank);
 		AddBankPath(pcModels, sBank);
 	}
 }
