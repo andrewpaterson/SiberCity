@@ -34,7 +34,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BEACON_STOREYS	12
 #define PITCHED_STOREYS	4									//The most a building with a roof that isn't flat has.
 #define CAR_PARK_BAY	2									//as long.
-#define CAR_PARK_ROWS	(CAR_PARK_LANE + 2 * CAR_PARK_BAY)
+#define CAR_PARK_BACKS	1									//Between the backs of two rows, to walk along.
+#define CAR_PARK_SECOND	(CAR_PARK_LANE + CAR_PARK_BAY + CAR_PARK_BACKS)	//Where the second row begins, from the front of its lane.
+#define CAR_PARK_ROWS	(CAR_PARK_SECOND + CAR_PARK_BAY)
 #define ODD_EACH		14									//Of 100 units, how many have each of the odd pieces of wall there may be,
 #define BOTTOM_EACH		15									//and of those along the bottom.  The rest have none.
 
@@ -859,7 +861,8 @@ void CBuildingFeatures::GetSharedYard(int32 x, int32 y, SBuildingFeatures* psDes
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Back from the front, two cells of lane then two rows of bays, each two cells long, again and again.  The lanes meet at both ends.
+// Back from the front, two cells of lane then two rows of bays, each two cells long with a cell to walk along between their backs, again
+// and again.  The lanes meet at both ends.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
@@ -877,7 +880,7 @@ void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	//Past the second row there has to be another lane.
 	iRow = iBack % CAR_PARK_ROWS;
-	if ((iRow < CAR_PARK_LANE) || (iAlong < CAR_PARK_LANE) || (iAlong >= GetLotLength(psLot) - CAR_PARK_LANE) || (iBack - iRow + ((iRow < CAR_PARK_LANE + CAR_PARK_BAY) ? CAR_PARK_LANE + CAR_PARK_BAY : CAR_PARK_ROWS + CAR_PARK_LANE) > GetLotDepth(psLot)))
+	if ((iRow < CAR_PARK_LANE) || ((iRow >= CAR_PARK_LANE + CAR_PARK_BAY) && (iRow < CAR_PARK_SECOND)) || (iAlong < CAR_PARK_LANE) || (iAlong >= GetLotLength(psLot) - CAR_PARK_LANE) || (iBack - iRow + ((iRow < CAR_PARK_LANE + CAR_PARK_BAY) ? CAR_PARK_LANE + CAR_PARK_BAY : CAR_PARK_ROWS + CAR_PARK_LANE) > GetLotDepth(psLot)))
 	{
 		return;
 	}
@@ -890,15 +893,15 @@ void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
 	{
 		psDest->uiThing = YT_BayLine;
 	}
-	else if ((iRow == 2) || (iRow == 5))
+	else if ((iRow == CAR_PARK_LANE) || (iRow == CAR_PARK_ROWS - 1))
 	{
 		psDest->uiThing = YT_CarNose;
-		psDest->uiSide = (uint8)((iRow == 2) ? psLot->eFront : eBack);
+		psDest->uiSide = (uint8)((iRow == CAR_PARK_LANE) ? psLot->eFront : eBack);
 	}
 	else
 	{
 		psDest->uiThing = YT_CarTail;
-		psDest->uiSide = (uint8)((iRow == 4) ? psLot->eFront : eBack);
+		psDest->uiSide = (uint8)((iRow == CAR_PARK_SECOND) ? psLot->eFront : eBack);
 	}
 }
 

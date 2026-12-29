@@ -149,8 +149,61 @@ static void TestBaysApart(CCityMaker* pcMaker)
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertTrue(iBays > 200);
+	AssertTrue(iBays > 150);
 	AssertTrue(iNear > iBays / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's room to walk between the backs of two that stand back to back, wherever that's off the road.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBacksApart(CCityMaker* pcMaker)
+{
+	CArrayTemplate<SParkingPlace>*	pasPlaces;
+	SParkingPlace*					psPlace;
+	SParkingPlace*					psOther;
+	SInt32Vec3						sMiddle;
+	SInt32Vec3						sOther;
+	size							ui;
+	size							uiOther;
+	int32							iBacks;
+	int32							iWrong;
+	int32							iAcross;
+	int32							iAlong;
+
+	pasPlaces = pcMaker->mcGrid.GetParking();
+	iBacks = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
+	{
+		psPlace = pasPlaces->Get(ui);
+		if (pcMaker->mcLayout.GetLotAt(psPlace->uiX, psPlace->uiY) == NULL)
+		{
+			continue;
+		}
+		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
+		for (uiOther = ui + 1; uiOther < pasPlaces->NumElements(); uiOther++)
+		{
+			psOther = pasPlaces->Get(uiOther);
+			if ((psOther->uiFacing != GetOppositeSide(psPlace->uiFacing)) || (pcMaker->mcLayout.GetLotAt(psOther->uiX, psOther->uiY) == NULL))
+			{
+				continue;
+			}
+			sOther = GetParkedMiddle(&pcMaker->mcGrid, psOther);
+			iAcross = IsAlongX(psPlace->uiFacing) ? abs(sMiddle.y - sOther.y) : abs(sMiddle.x - sOther.x);
+			iAlong = IsAlongX(psPlace->uiFacing) ? sMiddle.x - sOther.x : sMiddle.y - sOther.y;
+			iAlong = ((psPlace->uiFacing == CS_East) || (psPlace->uiFacing == CS_South)) ? iAlong : -iAlong;		//How far this one's in front of the other.
+			if ((iAcross < gasVehicleKinds[VK_Car].iWide * WALK_UNITS) && (iAlong > 0) && (iAlong <= 4 * TRAFFIC_CELL))
+			{
+				iBacks++;
+				iWrong += (iAlong < 3 * TRAFFIC_CELL) ? 1 : 0;		//A car is two game cells long.
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iBacks > 40);
 }
 
 
@@ -169,6 +222,7 @@ void TestParkingPlaces(void)
 	cMaker.Make(3, 256, 256);
 	TestPlacesHeld(&cMaker);
 	TestBaysApart(&cMaker);
+	TestBacksApart(&cMaker);
 	cMaker.Kill();
 
 	TestStatistics();
