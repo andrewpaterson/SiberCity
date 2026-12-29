@@ -629,7 +629,7 @@ static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 		FillPattern(psPattern, 3, 3, 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
 	}
-	else if (psFeatures->uiThing == YT_Weeds)
+	else if ((psFeatures->uiThing == YT_Weeds) && !IsHardGround(auiGrounds[psFeatures->uiYard]))
 	{
 		FillPattern(psPattern, 4, 1, 1, 7, 3, 2, FK_Moss);
 	}

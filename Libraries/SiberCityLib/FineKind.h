@@ -363,6 +363,7 @@ bool				IsStreetDoorKind(uint16 uiKind);
 bool				IsDoorKind(uint16 uiKind);
 bool				IsSlidingDoorKind(uint16 uiKind);
 bool				IsRisingDoorKind(uint16 uiKind);
+bool				IsHardGround(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);
 
 

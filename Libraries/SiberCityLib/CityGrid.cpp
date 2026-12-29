@@ -303,6 +303,14 @@ int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetG
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the ground's made of there, clear of the lines and kerbs that may be along its sides.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityGrid::GetGroundKind(int32 x, int32 y) { return GetPatternKind(x * PATTERN_SIZE + 2, y * PATTERN_SIZE + 5, GetGroundHeight(x, y) + PROP_FOOT - 1); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The slope that a pattern there is drawn on: its own if it leans, or the ground's.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -745,7 +745,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As on a roof.  False if there's no room for its first.
+// As on a roof.  False if there's no room for its first, or that's a plant and nothing grows there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
@@ -790,7 +790,7 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
 			//What's on another of the group is where that already is.
-			bPut = bPut && ((psItem->uiOn > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
+			bPut = bPut && ((psItem->uiOn > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && !(IsRooted(psItem->uiProp) && IsHardGround(mpcGrid->GetGroundKind(sCell.x + j % sSize.x, sCell.y + j / sSize.x))) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
 		}
 		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_GroundGroup + CHANCE_DESIGN)), uiTurn);
 		aiTops[i] = bPut ? iFoot + mpcGrid->GetPropTable()->Get(psItem->uiProp)->iHeight : GROUP_NOT_PUT;

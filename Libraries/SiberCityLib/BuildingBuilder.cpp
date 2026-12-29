@@ -494,14 +494,26 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A vehicle's halves each know which way the other is.
+// A vehicle's halves each know which way the other is, and weeds on hard ground have the ground broken under them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn)
 {
+	const SPropShape*	psShape;
+	SInt32Vec3			sPlace;
+
 	if (uiProp == PR_TerminalDesk)
 	{
 		PutDesk(x, y, iLevel);
+		return;
+	}
+	if (IsRooted(uiProp) && IsHardGround(mpcGrid->GetGroundKind(x, y)))
+	{
+		//They come up between the slabs where those have lifted.
+		psShape = mpcGrid->GetPropTable()->Get(uiProp);
+		sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, psShape->iHomeHeight + mpcGrid->GetPropTable()->Get(PR_BrokenPaving)->iHeight);
+		mpcGrid->PutProp(x, y, iLevel, PR_BrokenPaving, uiTurn);
+		mpcGrid->AddProp(x, y, iLevel, sPlace, uiProp, uiTurn);
 		return;
 	}
 	if (!IsVehicle(uiProp))

@@ -823,7 +823,8 @@ void CBuildingFeatures::GetYard(int32 x, int32 y, SBuildingFeatures* psDest)
 //////////////////////////////////////////////////////////////////////////
 //
 // A yard the buildings round it share: its ground and what's left lying in
-// it are by its district.  People walk through it, so most is clear.
+// it are by its district.  People walk through it, so most is clear.  Where
+// it's paved, weeds only come up in a few places that are broken.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFeatures::GetSharedYard(int32 x, int32 y, SBuildingFeatures* psDest)
@@ -838,7 +839,7 @@ void CBuildingFeatures::GetSharedYard(int32 x, int32 y, SBuildingFeatures* psDes
 	case CD_DenseHousing:
 	case CD_LightHousing:
 		psDest->uiYard = (GetChance(mpcLayout->GetLotAt(x, y)->cRect.GetLeft(), mpcLayout->GetLotAt(x, y)->cRect.GetTop(), CH_SharedYardSlab) < 50) ? YK_Slab : YK_Earth;
-		psDest->uiThing = (iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None));
+		psDest->uiThing = (iChance < ((psDest->uiYard == YK_Slab) ? 3 : 9)) ? YT_Weeds : (((iChance >= 9) && (iChance < 11)) ? YT_Bench : ((iChance == 11) ? YT_Rubbish : YT_None));
 		break;
 	case CD_Slum:
 		psDest->uiYard = YK_Earth;

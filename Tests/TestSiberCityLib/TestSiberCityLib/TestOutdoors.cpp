@@ -335,6 +335,54 @@ void TestSunkenParks(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Weeds, shrubs and saplings have ground to grow out of: where it's paved, only weeds do, and the paving's broken under them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlantsHaveGround(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	uint16		uiProp;
+	int32		iPlants;
+	int32		iBroken;
+	int32		iWrong;
+	int32		x;
+	int32		y;
+	bool		bBroken;
+
+	iPlants = 0;
+	iBroken = 0;
+	iWrong = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			bBroken = false;
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				uiProp = GetPlainProp(psProp->uiProp);
+				bBroken = bBroken || (uiProp == PR_BrokenPaving);
+				if (IsRooted(uiProp))
+				{
+					iPlants++;
+					if (IsHardGround(pcMaker->mcGrid.GetGroundKind(x, y)))
+					{
+						iBroken += bBroken ? 1 : 0;
+						iWrong += (bBroken && (uiProp == PR_Weeds)) ? 0 : 1;
+					}
+				}
+				psProp++;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iPlants > 1000);
+	AssertTrue(iBroken > 40);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -353,6 +401,7 @@ void TestOutdoors(void)
 	TestParksAreGreen(&cMaker);
 	TestTreesHaveGrass(&cMaker);
 	TestSunkenParks(&cMaker);
+	TestPlantsHaveGround(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill();

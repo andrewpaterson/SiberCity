@@ -1082,6 +1082,7 @@ bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
+bool	IsRooted(uint16 uiProp);			//Weeds, a shrub or a sapling, which need ground that they can grow out of.
 bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.
 bool	IsOnWallFace(uint16 uiProp);
