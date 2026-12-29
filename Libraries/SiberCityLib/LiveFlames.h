@@ -44,6 +44,7 @@ enum EFlameKind
 	FL_Drum,
 	FL_Mouth,		//Seen through a furnace's, that nothing of it comes out of.
 	FL_Wok,			//Round the bottom of one, low until it flares up.
+	FL_Weld,		//No flame, but the sparks of an arc.
 };
 
 

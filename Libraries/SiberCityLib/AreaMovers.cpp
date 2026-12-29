@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaChanges.h"
 #include "AreaMovers.h"
 #include "CityFires.h"
+#include "WeldSparks.h"
 
 
 #define MOVER_DEPTH		(2 * DEPTH_UNITS)	//How much nearer than each pixel of someone or of a vehicle something is before it's in front of it.
@@ -1121,6 +1122,16 @@ void CAreaMovers::AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPic
 	sMouth.sFoot = sPlace;
 	sMouth.iSlant = (psProp->uiTurn == CS_North) ? 1 : -1;
 	sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
+	sMover.Init();
+	if (psFire->eKind == FL_Weld)
+	{
+		sMover.pcPicture = &mcCandles.GetPicture(SInt32Vec2(WELD_WIDTH, WELD_HEIGHT))->cColours;
+		DrawWeldSparks(sMover.pcPicture, uiOwn, iTick);
+		sMover.sCorner.Init(sPlace.x - WELD_WIDTH / 2, sPlace.y - WELD_OVER);
+		sMover.iDepth = psShown->iDepth + (int32)((sFine.x + sFine.y + WELD_NEARER) * DEPTH_UNITS);
+		AddOnProp(pArea, &sMover, sPlace);
+		return;
+	}
 	sSeen.uiOwn = uiOwn;
 	sSeen.psFlame = mcFlames.Get(uiOwn, iTick, sWind, psFire->eKind, &sMouth);
 	if (sSeen.psFlame == NULL)
@@ -1128,7 +1139,6 @@ void CAreaMovers::AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPic
 		return;
 	}
 	sFoot = GetFlameFoot(psFire->eKind);
-	sMover.Init();
 	sMover.pcPicture = &sSeen.psFlame->cPicture;
 	sMover.sCorner.Init(sPlace.x - sFoot.x, sPlace.y - sFoot.y);
 	sMover.iDepth = psShown->iDepth + (int32)((sFine.x + sFine.y + GetFlameNearer(psFire->eKind)) * DEPTH_UNITS);

@@ -53,6 +53,7 @@ enum EPictureChange
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
 	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
 	PC_Ember,			//As it is, and duller in each of EMBER_FRAMES.
+	PC_Weld,			//One for each EWeldArc.
 };
 
 
@@ -108,6 +109,7 @@ protected:
 	void				MakeTrafficLight(CColourPicture* pacFrames);
 	void				MakeMoss(CColourPicture* pacFrames);
 	void				MakeEmber(CColourPicture* pacFrames);
+	void				MakeWeld(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
 

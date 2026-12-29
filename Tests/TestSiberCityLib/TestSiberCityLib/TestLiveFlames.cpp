@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityAir.h"
 #include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/LiveFlames.h"
+#include "SiberCityLib/WeldSparks.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -588,6 +589,91 @@ static void TestWokFlame(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An arc is on the bench's painted one from each side that it's seen from.  It welds for some of the time and is out for some.  Its sparks
+// only ever fall, from where it is to the floor, and there are none a while after it's gone out.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWeldSparks(CCityMaker* pcMaker, CPictureStore* pcStore)
+{
+	const uint8			auiTurns[] = {CS_North, CS_East, CS_West};
+	const SPropFire*	psFire;
+	SPropPicture*		psPicture;
+	SFloat32Vec3		sFine;
+	SInt32Vec2			sPlace;
+	CColourPicture		cSparks;
+	CColourPicture		cAgain;
+	int32				aiArcs[WA_Max];
+	int32				iSparks;
+	int32				iLate;
+	int32				iHigh;
+	int32				iOut;		//Ticks since it was lit.
+	int32				iFloor;
+	int32				iArc;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	AssertInt(1, GetFires(PR_WeldingBench, &psFire));
+	AssertInt(FL_Weld, psFire->eKind);
+	for (i = 0; i < 3; i++)
+	{
+		psPicture = pcStore->GetProp(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(PR_WeldingBench, auiTurns[i]));
+		sFine = GetFirePlace(psFire, pcMaker->mcGrid.GetPropTable()->Get(PR_WeldingBench), auiTurns[i]);
+		sPlace.Init((int32)((sFine.x - sFine.y) * 5.0f) - psPicture->sCorner.x, (int32)((sFine.x + sFine.y) * 2.5f - sFine.z * 6.0f) - psPicture->sCorner.y);
+		iArc = 0;
+		for (y = sPlace.y - 2; y <= sPlace.y + 2; y++)
+		{
+			for (x = sPlace.x - 2; x <= sPlace.x + 2; x++)
+			{
+				iArc += (Get8BitBlueColour(psPicture->cColours.Get(x, y)) >= 225) ? 1 : 0;
+			}
+		}
+		AssertTrue(iArc >= 14);		//Of 25.
+	}
+
+	cSparks.Init(WELD_WIDTH, WELD_HEIGHT);
+	cAgain.Init(WELD_WIDTH, WELD_HEIGHT);
+	memset(aiArcs, 0, sizeof(aiArcs));
+	iSparks = 0;
+	iLate = 0;
+	iHigh = 0;
+	iFloor = 0;
+	iOut = 0;
+	for (i = 100; i < 2100; i++)
+	{
+		DrawWeldSparks(&cSparks, TEST_FLAME_OWN, i);
+		aiArcs[GetWeldArc(TEST_FLAME_OWN, i)]++;
+		iOut = (GetWeldArc(TEST_FLAME_OWN, i) == WA_Out) ? iOut + 1 : 0;
+		iSparks += (int32)cSparks.NumDrawn();
+		iLate += (iOut > 20) ? (int32)cSparks.NumDrawn() : 0;
+		for (x = 0; x < WELD_WIDTH; x++)
+		{
+			for (y = 0; y < WELD_OVER - 1; y++)
+			{
+				iHigh += ((cSparks.Get(x, y) != COLOUR_CLEAR) && (x != WELD_WIDTH / 2)) ? 1 : 0;		//But for what's round the arc.
+			}
+			for (y = WELD_HEIGHT - 12; y < WELD_HEIGHT; y++)
+			{
+				iFloor += (cSparks.Get(x, y) != COLOUR_CLEAR) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue((aiArcs[WA_Out] > 600) && (aiArcs[WA_Out] < 1500));
+	AssertTrue((aiArcs[WA_Bright] > 200) && (aiArcs[WA_Lit] > 100));
+	AssertTrue(iSparks > 5000);
+	AssertInt(0, iLate);
+	AssertInt(0, iHigh);
+	AssertTrue(iFloor > 500);
+
+	DrawWeldSparks(&cAgain, TEST_FLAME_OWN, 2099);
+	AssertInt(0, CountUnlike(&cSparks, &cAgain));
+	cAgain.Kill();
+	cSparks.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of a prop's fires are seen, if it's put where a drum is.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -644,6 +730,7 @@ void TestSmallFires(void)
 	TestFurnaceMouth(&cMaker, &cStore, CS_North);
 	TestFurnaceMouth(&cMaker, &cStore, CS_West);
 	TestWokFlame();
+	TestWeldSparks(&cMaker, &cStore);
 
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	gcObjects.DisableValidation();

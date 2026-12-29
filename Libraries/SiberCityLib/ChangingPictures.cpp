@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "SupportLib/ColourARGB32.h"
 #include "ChangingPictures.h"
+#include "WeldSparks.h"
 #include "CityTraffic.h"
 
 
@@ -44,6 +45,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define EMBER_RED				45		//how much more than it's green, and
 #define EMBER_WARM				60		//than it's blue.
 #define EMBER_LOW_PERCENT		62		//Of its red in the dullest frame.
+#define ARC_BLUE				225		//A welder's arc is this blue and
+#define ARC_GREEN				170		//green at the least, and
+#define ARC_COLD				40		//so much bluer than it's red.
+#define ARC_OUT_COLOUR			0x3a4650
+#define ARC_BRIGHT_COLOUR		0xf4fcff
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
@@ -416,6 +422,8 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
 	case PR_MossPicture:	psPicture->eChange = PC_Moss;			psPicture->iFrames = MOSS_FRAMES;			break;
+	case PR_WeldingBench:
+	case PR_WeldingScreen:	psPicture->eChange = PC_Weld;			psPicture->iFrames = WA_Max;				break;
 	default:
 		if (IsBigScreen(psProp->uiProp))
 		{
@@ -462,6 +470,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
 	case PC_Moss:			MakeMoss(acFrames);				break;
 	case PC_Ember:			MakeEmber(acFrames);			break;
+	case PC_Weld:			MakeWeld(acFrames);				break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -913,6 +922,32 @@ void CChangingPictures::MakeEmber(CColourPicture* pacFrames)
 			{
 				iPercent = 100 - (100 - EMBER_LOW_PERCENT) * i / (EMBER_FRAMES - 1);
 				pacFrames[i].Set(x, y, Set32BitColour((uint32)(iRed * iPercent / 100), (uint32)(iGreen * iPercent * iPercent / 10000), (uint32)(iBlue * iPercent * iPercent / 10000)));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An arc on a bench, or what's seen of one through a screen's glass: the only blue on them that's so bright.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeWeld(CColourPicture* pacFrames)
+{
+	ARGB32	sColour;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			sColour = pacFrames[0].Get(x, y);
+			if ((sColour != COLOUR_CLEAR) && (Get8BitBlueColour(sColour) >= ARC_BLUE) && (Get8BitGreenColour(sColour) >= ARC_GREEN) && (Get8BitBlueColour(sColour) >= Get8BitRedColour(sColour) + ARC_COLD))
+			{
+				pacFrames[WA_Out].Set(x, y, GetColour(ARC_OUT_COLOUR));
+				pacFrames[WA_Bright].Set(x, y, GetColour(ARC_BRIGHT_COLOUR));
 			}
 		}
 	}

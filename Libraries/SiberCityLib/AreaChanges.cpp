@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "AreaChanges.h"
+#include "WeldSparks.h"
 
 
 //All in ticks, of 20 a second.
@@ -444,6 +445,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Ember:
 		return GetEmberFrame(uiOwn, iTick);
+
+	case PC_Weld:
+		return GetWeldArc(uiOwn, iTick);
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

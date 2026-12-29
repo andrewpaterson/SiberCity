@@ -71,12 +71,12 @@ public:
 	void			Restart(void);
 	SCandleProp*	Find(size uiPicture);
 	SCandlePicture*	Draw(SCandleProp* psProp, uint32 uiOwn, int32 iTick, float32 fWind);		//In pixels a second to the right.
+	SCandlePicture*	GetPicture(SInt32Vec2 sSize);		//A clear one, for something else that's as small, until the next Restart.
 
 protected:
 	void			LookAt(SCandleProp* psProp);
 	void			AddCandle(SCandleProp* psProp, CColourPicture* pcColours, CDepthPicture* pcDepths, CArrayTemplate<uint8>* pauiSeen, SInt32Vec2 sTop);
 	void			AddTop(SCandleProp* psProp, CColourPicture* pcColours, CDepthPicture* pcDepths, int32 iLeft, int32 iRight, CInt32Rect* pcBox);
-	SCandlePicture*	GetPicture(SInt32Vec2 sSize);
 	void			DrawFlame(SCandlePicture* psPicture, SCandle* psCandle, int32 iMiddle, uint32 uiOwn, int32 iTick, float32 fWind);
 };
 

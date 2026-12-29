@@ -34,7 +34,7 @@ static const uint16	gauiByWood[] = {PR_TarpShelter, PR_Shack, PR_RoofShack};
 //There's oil or old tyres by these.
 static const uint16	gauiByOil[] = {PR_CarOnBlocks, PR_BurntCar, PR_TyreStack, PR_CoalConveyor, PR_Generator};
 
-//As their models in PaintCity have them.  A prop's are together.
+//As their models in PaintCity have them, but for the cells beside one that it doesn't use.  A prop's are together.
 static const SPropFire	gasPropFires[] =
 {
 	{PR_OilDrum,	FL_Drum,	1.0f,	1.0f,	4.0f},
@@ -42,6 +42,7 @@ static const SPropFire	gasPropFires[] =
 	{PR_Furnace,	FL_Mouth,	3.5f,	6.06f,	2.0f},
 	{PR_WokRange,	FL_Wok,		1.8f,	1.7f,	3.4f},
 	{PR_WokRange,	FL_Wok,		5.2f,	1.7f,	3.4f},
+	{PR_WeldingBench,	FL_Weld,	4.9f,	2.0f,	4.2f},
 };
 
 

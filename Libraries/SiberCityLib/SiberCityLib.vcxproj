@@ -204,6 +204,7 @@
     <ClCompile Include="PictureStore.cpp" />
     <ClCompile Include="FlameField.cpp" />
     <ClCompile Include="LiveFlames.cpp" />
+    <ClCompile Include="WeldSparks.cpp" />
     <ClCompile Include="CandleFlames.cpp" />
     <ClCompile Include="PropBoxes.cpp" />
     <ClCompile Include="CityTrees.cpp" />
@@ -390,6 +391,7 @@
     <ClInclude Include="PixelPicture.h" />
     <ClInclude Include="FlameField.h" />
     <ClInclude Include="LiveFlames.h" />
+    <ClInclude Include="WeldSparks.h" />
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
