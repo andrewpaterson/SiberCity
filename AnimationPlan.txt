@@ -1,0 +1,130 @@
+Status: in progress 2026-12-29 - being built on your word that day; no step is finished yet
+Next: step 1
+
+SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
+==========================================================================================
+
+"You" is the user, "I" is Claude.
+
+What it is
+----------
+- The whole view is drawn again in every frame, so that anything in the city can move, change shape or give off
+  changing light.
+- Steps 1 to 5 make that possible, and the city looks as it does now after each, but for the light in step 4. Steps 6
+  and 7 are the animation.
+- Each step is tested and committed by itself, and not pushed.
+
+What you've decided (2026-12-29)
+--------------------------------
+- The aim is a lot more animation.
+- The SFT65 and the HCP65 are no longer a consideration. They get a cut down version, redesigned some day. So these of
+  SiberCityInitialPlan.txt no longer hold: the boards as the targets, an area that's drawn once and stays, and N12's
+  limit on how many animated props are on a screen.
+- The boards' colours come out of the code (step 2).
+- A full screen is usually 2560 by 1440. The city is drawn at 856 by 480 there and shown three times as large.
+
+Why it can't be done as it is
+-----------------------------
+- CAreaChanges only recolours those pixels of the still picture that were seen when the view was drawn. A tree can't sway,
+  as what's behind it wasn't kept.
+- Anything that changes shape has to be a mover (CAreaMovers). They're drawn a pixel at a time, and PutInOrder looks at
+  every one for each of them: nothing for a hundred, too much for thousands.
+- The glow is worked out once for a view, so a sign that has gone out still lights the wall and the wet ground.
+
+What was measured on 2026-12-29
+-------------------------------
+Other sessions were running tests, so the times may be a little high. The middle of city 1 at 18:00, Release.
+- The real window at 2560 by 1440 on one level, all drawn again in every tick: 22.8 ms a frame. 10.7 ms of it is the
+  tick, with the simulation, and 11.9 ms is painting and presenting.
+- Of the painting: about 3 ms clears what's behind the area, which covers it all; about 3.5 ms enlarges it; and about
+  3.5 ms is two copies of the whole window.
+- At 856 by 480, in four views: Show takes 9 to 15 ms and the movers 2.4 to 4.2 ms.
+- A trial drawer took 0.3 to 1.1 ms with six threads in the same views, and 1.2 to 5.2 ms with one. No pixel and no depth
+  was different. Its time leaves out making the list of what's drawn, which I put at about 0.5 ms.
+- Enlarging three times with rows copied took about 1 ms with one thread.
+- The first view of a place takes 180 to 280 ms, as its pictures are made then.
+- The trial and its timers are in ~/tmp/sibercity-drawing on the Linux PC.
+
+What I've decided
+-----------------
+- It stays on the processor, so that pixels are exactly as they're painted.
+- Everything in a view is an item in one list: a picture, a place, a depth, and which of its frames it shows. Something
+  still has one frame.
+- What stays in its place, such as trees, signs, windows and flags, is drawn in its game cell's order, as props are now.
+  Only what goes about is put in order by PutInOrder.
+- Animation goes by a clock of its own, in real time. Now it goes by the city's ticks, so neon flickers 18 times as fast
+  when the city does. Space stops both.
+- Each animation has its own rate, and each thing starts at its own moment, as now.
+- Pixels may be partly see-through, for smoke, rain, glass and soft shadows. Those leave the depths as they are.
+- Nothing is drawn while the window can't be seen.
+
+Steps
+-----
+1. The painting.
+   - CAreaCanvasDraw doesn't clear what the area covers.
+   - SupportLib's sizing blitters copy whole pixels where the two images' are laid out alike, and copy a row they've
+     already enlarged. Every program with a window uses these, so TestSupportLib and TestWindowLib are run as well.
+   - The two copies of the window stay. They're looked at again if a frame is too slow after step 3.
+2. The new drawer, and no boards.
+   - CAreaDrawer in place of the sprite map in CCityArea. Each picture is kept as runs of pixels that aren't clear, with
+     their depths. Colours, depths and glow are drawn together in bands 32 rows high, shared among CCityThreads.
+   - It draws in whichever order of colours it's told: the window's for the game, so nothing is converted, and today's for
+     PaintCity, WatchPeople and MakeCity, which use CCityArea too.
+   - Threads may only read objects, so every picture that a frame needs is there before the bands begin.
+   - Out come BoardPalette, BoardPicture, BoardWeaver, the store's and the area's board pictures, the C key and --board.
+     The Z key stays, as a nearer view.
+   - The city's file loses its pictures, which are only in the SFT65's colours: sections 3, 4 and 14. Its version goes up.
+     The rest of it stays.
+   - The commit before this step is written down here, for whoever designs the boards' version.
+3. Everything in the list.
+   - Windows, signs, fans, screens, doors and shutters choose their frame when they're drawn. Movers are drawn by the same
+     drawer, against the depths.
+   - Out come Erase, the covered pixels, CShownPicture and the pixels that CAreaChanges kept.
+   - Clicking on someone, a vehicle or a prop still finds what's seen there.
+4. Light that changes.
+   - A sign lights what's near it by the frame it shows: none when it's out, and part when some of its letters are lit.
+   - People and vehicles are lit by it where they are.
+   - STOP here: you look at a street at night.
+5. No stutter.
+   - First find out what the 180 to 280 ms is spent on.
+   - Then pictures are made before they're needed, for a band round the view and for the levels over and under it.
+   - A picture that isn't ready is waited for, never left out.
+6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
+   a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
+   b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
+      mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
+   c. Smoke and steam that drift with one wind over the whole city, partly see-through.
+   d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
+      by script, and one is tried first: bent pixels may look torn.
+   e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
+7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
+   20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
+   seen then.
+
+After that
+----------
+- More poses and work movements for people. PixelLab's generations are the limit there and not drawing, so they go on
+  PixelLabList.txt.
+
+Checks
+------
+- Steps 2 and 3: each pixel and depth is the same as before, in several views, near and far, on one level and on all.
+- Drawn with one thread and with eight, a frame is the same.
+- A sign that's out lights nothing. Rain isn't in a room. Two things of a kind don't move together.
+- A frame at 2560 by 1440 takes less than 16 ms in the dense middle, on one level and on all, after steps 3, 4, 6 and 7.
+  If it doesn't, it's made faster before going on.
+- Every suite, on Linux and then on Windows.
+
+With the other plans
+--------------------
+- ShadingPlan.txt: its shade is best built after step 2, in the new drawer. Its step 4 isn't needed then, as doors and
+  windows aren't patched in any more. Its check of the boards' colours goes, and its step 6 overlaps step 4 here.
+- IndoorsPeopleAndBehaviourPlan.txt: Part F, the boards, is for the redesign.
+- How riders look in a bus that's turning is another session's work.
+
+What may go wrong
+-----------------
+- Blended pixels cost more than solid ones, and rain and smoke cover much of the screen.
+- More frames for each picture is more memory. It's counted at steps 2 and 6.
+- Drawing 60 times a second keeps several cores busy, which a laptop's battery and fan will show.
+- Other sessions change CAreaMovers often, so step 3 is best done quickly and in one go.
