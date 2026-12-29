@@ -128,6 +128,7 @@ static const char* GetWhyPhrase(const SCreatureTie* psTie)
 	case PTR_Stole:			return "Something was stolen";
 	case PTR_Gift:			return "There was a present";
 	case PTR_Kept:			return "Something lent never came back";
+	case PTR_SameWay:		return "They ride the same way";
 	default:				return "";
 	}
 }

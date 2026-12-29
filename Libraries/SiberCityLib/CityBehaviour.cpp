@@ -149,6 +149,8 @@ void CCityBehaviour::InitUnsaved(void)
 	mcCrews.Init();
 	mcStaff.Init();
 	mcVisitors.Init();
+	mcRegulars.Init();
+	mcBuskers.Init();
 	masLifts.Init();
 	mcCodes.Init();
 	mcOwners.Init();
@@ -235,6 +237,8 @@ void CCityBehaviour::Free(void)
 	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
+	mcBuskers.Kill();
+	mcRegulars.Kill();
 	mcVisitors.Kill();
 	mcStaff.Kill();
 	mcCrews.Kill();
@@ -296,6 +300,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masBroken.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
+	ReturnOnFalse(mcRegulars.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -323,6 +328,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masBroken.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
+	ReturnOnFalse(mcRegulars.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -685,6 +691,7 @@ void CCityBehaviour::StartWalks(void)
 	}
 	mcCrews.Start();
 	mcStaff.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
+	mcBuskers.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (IsGoing(uiWho))
@@ -812,6 +819,7 @@ void CCityBehaviour::Tick(void)
 	mcCrews.Tick();
 	mcStaff.Tick();
 	mcVisitors.Tick();
+	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
@@ -999,6 +1007,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 	{
 		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
 		{
+			PassRide(uiWho);
 			PassMinute(uiWho);
 			Claim(uiWho);	//Or somebody they live with sets out for the same thing.
 			return false;
@@ -1981,6 +1990,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_BusStop:
 		return mcCrews.FindStop(uiWho, &psAt->sPlace);
+	case PAT_Pitch:
+		return FindPitch(uiWho, &psAt->sPlace);
 	case CAT_Home:
 		if (uiHome == BEHAVIOUR_NONE)
 		{

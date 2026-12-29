@@ -44,7 +44,9 @@
     <ClCompile Include="ServiceHours.cpp" />
     <ClCompile Include="BusCrews.cpp" />
     <ClCompile Include="StationStaff.cpp" />
+    <ClCompile Include="StationBuskers.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
+    <ClCompile Include="CityRegulars.cpp" />
     <ClCompile Include="BusShifts.cpp" />
     <ClCompile Include="CardText.cpp" />
     <ClCompile Include="ChangingPictures.cpp" />
@@ -246,7 +248,9 @@
     <ClInclude Include="ServiceHours.h" />
     <ClInclude Include="BusCrews.h" />
     <ClInclude Include="StationStaff.h" />
+    <ClInclude Include="StationBuskers.h" />
     <ClInclude Include="CityVisitors.h" />
+    <ClInclude Include="CityRegulars.h" />
     <ClInclude Include="BusShifts.h" />
     <ClInclude Include="CityParts.h" />
     <ClInclude Include="CardText.h" />

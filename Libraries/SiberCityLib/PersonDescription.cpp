@@ -199,6 +199,31 @@ static void AppendOnlook(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On a bus or a train.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendRiding(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	if (!pcPeople->GetWalkers()->IsRiding(uiWho))
+	{
+		return;
+	}
+	psWalker = pcPeople->GetWalkers()->Get(uiWho);
+	if (psWalker->bDozes)
+	{
+		pszDest->Append(", asleep in their seat");
+	}
+	if (psWalker->uiTicket != TKT_Paid)
+	{
+		pszDest->Append((psWalker->uiTicket == TKT_Caught) ? ", fined for having no ticket" : ", without a ticket");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What they're in the road for.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -243,6 +268,7 @@ void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CA
 {
 	AppendWaiting(pszDest, pcPeople, uiWho);
 	AppendDriving(pszDest, pcPeople, uiWho);
+	AppendRiding(pszDest, pcPeople, uiWho);
 	AppendOnlook(pszDest, pcPeople, uiWho);
 	AppendRoadside(pszDest, pcPeople, uiWho);
 	if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->IsWorkBroken(uiWho))

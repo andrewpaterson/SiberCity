@@ -727,6 +727,14 @@ bool CCityRides::IsOutOfCity(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of its line's calls it's standing at or is on its way to.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::GetCallNow(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) ? mpcRailway->GetTrain(GetTrainOf(uiVehicle))->uiStation : mpcTraffic->GetVehicle(uiVehicle)->uiCall; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The platform whose stairs are the nearest, and the foot of those.  CITY_NONE if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -948,7 +956,7 @@ SInt32Vec2 CCityRides::GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCal
 {
 	int32	iCall;
 
-	iCall = IsTrain(uiLine) ? mpcRailway->GetTrain(GetTrainOf(uiVehicle))->uiStation : mpcTraffic->GetVehicle(uiVehicle)->uiCall;
+	iCall = GetCallNow(uiVehicle);
 	iCall -= IsStanding(uiVehicle) ? 0 : 1;
 	return masStops.Get(FindStop(uiLine, (uint16)Greater(iCall, uiCall)))->asFeet[0];
 }

@@ -37,6 +37,8 @@ struct STestFares
 	int32	iFree;		//and how many ride free.
 	int32	iTrains;
 	int32	iPoor;		//They'd been told to walk.
+	int32	iWithout;	//They ought to have paid and didn't,
+	int32	iCaught;	//and were seen.
 };
 
 
@@ -70,7 +72,7 @@ static void TestFaresAsked(CCityBehaviour* pcPeople)
 		if ((uiAge == CAG_Teen) || (uiAge == CAG_Grown))
 		{
 			iWrong += ((pcPeople->GetFare(uiWho, false) == 1) && (pcPeople->GetFare(uiWho, true) == 2)) ? 0 : 1;
-			iWrong += pcPeople->CanPayToRide(uiWho) ? 1 : 0;
+			iWrong += (pcPeople->CanPayToRide(uiWho) == pcPeople->IsDodger(uiWho)) ? 0 : 1;
 			psHousehold->iMoney = 6;
 		}
 		else
@@ -108,6 +110,13 @@ static STestFares WatchFares(CCitySimulation* pcSimulation)
 		for (ui = 0; ui < pasTaken->NumElements(); ui++)
 		{
 			uiFare = pcPeople->GetFare(pasTaken->Get(ui)->uiWho, pasTaken->Get(ui)->bTrain);
+			if ((uiFare > 0) && pcPeople->IsDodger(pasTaken->Get(ui)->uiWho))
+			{
+				sFares.iWithout++;
+				sFares.iCaught += (pcPeople->GetWalkers()->Get(pasTaken->Get(ui)->uiWho)->uiTicket == TKT_Caught) ? 1 : 0;
+				continue;
+			}
+			AssertInt(TKT_Paid, pcPeople->GetWalkers()->Get(pasTaken->Get(ui)->uiWho)->uiTicket);
 			sFares.iFares += uiFare;
 			sFares.iPaying += (uiFare > 0) ? 1 : 0;
 			sFares.iFree += (uiFare == 0) ? 1 : 0;
@@ -121,7 +130,7 @@ static STestFares WatchFares(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everybody who gets on pays the city, and there's as much money as before.
+// Everybody who gets on pays the city, but for a few who are crooked.  Some of those are fined, 15 if they have it.  There's as much money as before.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestFaresPaid(CCityMaker* pcMaker)
@@ -139,7 +148,10 @@ static void TestFaresPaid(CCityMaker* pcMaker)
 	gcLogger.Info2("In ", IntToString(TEST_FARE_MINUTES), " minutes ", IntToString(sFares.iPaying), " paid for a ride, ", IntToString(sFares.iTrains), " of all by train, and ", IntToString(sFares.iFree), " rode free", NULL);
 	AssertTrue(sFares.iPaying > 30);
 	AssertInt(0, sFares.iPoor);
-	AssertInt(sFares.iFares, pcPeople->GetMoney()->GetCity()->iFares);
+	AssertTrue((sFares.iWithout > 0) && (sFares.iWithout * 8 < sFares.iPaying));
+	AssertTrue(sFares.iCaught < sFares.iWithout);
+	AssertTrue(pcPeople->GetMoney()->GetCity()->iFares >= sFares.iFares + sFares.iCaught);
+	AssertTrue(pcPeople->GetMoney()->GetCity()->iFares <= sFares.iFares + sFares.iCaught * 15);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	pSimulation = NULL;
 }

@@ -165,6 +165,9 @@
     <ClCompile Include="TestCityVisitors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="TestLifeOnBoard.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityFares.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

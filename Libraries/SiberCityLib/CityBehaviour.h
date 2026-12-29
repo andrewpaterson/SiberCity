@@ -29,6 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityVisitors.h"
+#include "CityRegulars.h"
+#include "StationBuskers.h"
 #include "CityWalkers.h"
 #include "BusCrews.h"
 #include "CityMoney.h"
@@ -289,6 +291,7 @@ friend class CCityFounding;
 friend class CCityDrives;
 friend class CBusCrews;
 friend class CCityVisitors;
+friend class CStationBuskers;
 CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
@@ -305,6 +308,8 @@ protected:
 	CBusCrews						mcCrews;
 	CStationStaff					mcStaff;
 	CCityVisitors					mcVisitors;
+	CCityRegulars					mcRegulars;
+	CStationBuskers					mcBuskers;
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
@@ -459,6 +464,12 @@ public:
 	CBusCrews*			GetCrews(void);
 	CStationStaff*		GetStaff(void);
 	CCityVisitors*		GetVisitors(void);
+	CCityRegulars*		GetRegulars(void);
+	CStationBuskers*	GetBuskers(void);
+	bool				CanSing(uint16 uiWho);
+	bool				WouldTakeTo(uint16 uiWho, uint16 uiOther);
+	void				RideTogether(uint16 uiWho, uint16 uiOther);
+	bool				IsDodger(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	SPlace				GetSafePlace(uint16 uiWho) override;
 	bool				IsOnRound(uint16 uiWho);
@@ -790,6 +801,12 @@ protected:
 	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
 	void				FindOutdoors(uint16 uiWho, SWant* psWant);
 	bool				FindBench(uint16 uiWho, SWant* psWant);
+	void				PassRide(uint16 uiWho);
+	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
+	void				FindBusking(uint16 uiWho, SWant* psWant);
+	bool				FindPitch(uint16 uiWho, SPlace* psDest);
+	bool				IsSeenWithout(SRideTaken* psTaken);
+	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);

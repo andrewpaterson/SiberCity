@@ -1,5 +1,5 @@
-Status: steps 1 to 12 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
-Next: step 13, life on board
+Status: all of parts A and B, steps 1 to 13, built by 2026-12-29. Run on Linux; the Windows suites are still to be run
+Next: the questions at the end
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -186,7 +186,7 @@ B. Buses and trains as a service
    - Built 2026-12-29 (CityFares.cpp): whoever gets on pays then, by what their household has, or whoever they're with
      pays for them. Teenagers pay. A household with less than 6 walks, which is enough to go somewhere and come back.
      Whoever spent it on the way isn't put off.
-   - The city's card says how much of what it took in was fares, and the city's file is version 41.
+   - The city's card says how much of what it took in was fares, and the city's file is version 47.
    - Measured over eight days: fares come to some 8,000 a week in each city, where the city spends about a million. So
      the service is nearly all paid for by tax. In city 1 18% fewer ride a bus, and in city 2 no fewer. As many have
      work as before.
@@ -226,6 +226,18 @@ B. Buses and trains as a service
       timed at the same moment on a busy computer.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
     dodgers. Pickpockets wait for part 10 of that plan.
+    - Built 2026-12-29 (CityRegulars.cpp, StationBuskers.cpp, CityFares.cpp). Whoever's very tired may fall asleep on a bus
+      or a train. Most wake in time. About 2 riders in 100 don't, get off at the next stop and find their way from there.
+    - Two who'd take to each other, one pair in six, know each other after riding together on three days within a few of
+      each other. In a week some 75 such ties are made in city 1 and 250 in city 2. Those who know each other already
+      have each other's company on the way.
+    - A singer has a place near each platform's stairs, out of everybody's way. Whoever has no work, little money and a
+      voice goes there by day, and some of those who go by give 1. All of them together get some 100 to 300 a day.
+    - On any day a quarter of those who are crooked don't pay, so 3 to 5 riders in 100 have no ticket.
+      A driver sees one in 20 of them and whoever minds a platform one in 4, and the fine's 15 or what they have.
+    - A card says who's asleep, has no ticket or was fined. The city's file has a new version, 49.
+    - As many have work as before. The busiest street takes 3.6 ms to draw and the docks 1.2, against 3.8 and 1.1 for the
+      city as it was after step 7, timed at the same moment.
 
 What it touches
 ---------------
@@ -277,3 +289,6 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    Should there be more of them, or more for them to spend it on, as shops for presents or a market?
 8. Trains. There's one each way in the evening, and it takes some 100 minutes to cross the city, so the next can be two
    hours away. More of them would let visitors stay for the bars. TRAINS_EACH_WAY in CityRailway.cpp is the number.
+9. Clothes for a walk. Not from this plan, but seen while building it: whoever goes out for a stroll or to a bench goes
+   in what they wear at home, and 1 or 2 in 100 in a towel or night clothes. Should they change first, as those do who
+   go to work or to sing? It would take a few minutes from their walks.

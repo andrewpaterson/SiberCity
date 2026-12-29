@@ -192,6 +192,9 @@ public:
 	bool			ComeIn(uint16 uiWho, uint16 uiPlatform, uint16 uiTrain);
 	void			LeaveCity(uint16 uiWho, uint16 uiPlatform, SPlace sFoot);
 	bool			HasLeftCity(uint16 uiWho);
+	bool			IsRiding(uint16 uiWho);
+	bool			Doze(uint16 uiWho);
+	void			Wake(uint16 uiWho);
 	void			SetNoRides(uint16 uiWho, bool bNoRides);
 	CArrayTemplate<SRideTaken>*	GetTaken(void);
 	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
@@ -237,6 +240,7 @@ protected:
 	uint8			CountParty(SCityWalker* psWalker);
 	void			AddTaken(SCityWalker* psWalker);
 	bool			ClimbToStop(SCityWalker* psWalker);
+	void			WakePastStop(SCityWalker* psWalker, uint16 uiCall);
 	SCityWalker*	StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPlace sFoot);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);

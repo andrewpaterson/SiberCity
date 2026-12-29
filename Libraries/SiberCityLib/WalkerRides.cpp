@@ -141,6 +141,14 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 		}
 		return;
 	case WK_Riding:
+		if (psWalker->bDozes)
+		{
+			if (pcRides->GetCallNow(psWalker->uiRide) > psLeg->uiCallTo)
+			{
+				WakePastStop(psWalker, pcRides->GetCallNow(psWalker->uiRide));
+			}
+			return;
+		}
 		if (!psWalker->bDrives && !psWalker->bLeaves && (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
 		{
 			mcTurns.LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), miTick, RIDE_CLEAR_TICKS);
@@ -306,6 +314,59 @@ SCityWalker* CCityWalkers::StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPla
 	psWalker->asRoute.Add(&sLeg);
 	mauiWalking.Add(&uiWho);
 	return psWalker;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're on something that somebody else drives, for as far as they want to go.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsRiding(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_Riding) && !Get(uiWho)->bDrives && !Get(uiWho)->bLeaves; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They sleep until they're woken, or until they've been taken past where they wanted to get off.  False if they can't: somebody's with them,
+// or it doesn't go any further than that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::Doze(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	if (!IsRiding(uiWho) || (CountParty(psWalker) != 1) || (psWalker->GetLeg()->uiCallTo + 1 >= mpcRoutes->GetRides()->NumCalls(psWalker->GetLeg()->uiLine)))
+	{
+		return false;
+	}
+	psWalker->bDozes = true;
+	return true;
+}
+void CCityWalkers::Wake(uint16 uiWho) { Get(uiWho)->bDozes = false; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They get off at the next stop, which is uiCall, and find their way from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::WakePastStop(SCityWalker* psWalker, uint16 uiCall)
+{
+	CArrayTemplate<SRouteLeg>	asRest;
+	CCityRides*					pcRides;
+	SRouteLeg*					psLeg;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = psWalker->GetLeg();
+	psWalker->bDozes = false;
+	psLeg->uiCallTo = uiCall;
+	psLeg->sTo = GetStreetPlace(pcRides->GetStop(pcRides->FindStop(psLeg->uiLine, uiCall))->asFeet[0]);
+	asRest.Init();
+	mpcRoutes->Plan(&asRest, psLeg->sTo, psWalker->sGoal, psWalker->bNoRides);
+	psWalker->asRoute.RemoveRange(psWalker->uiRoute + 1, psWalker->asRoute.NumElements());
+	psWalker->asRoute.InsertArrayAfterEnd(&asRest);
+	asRest.Kill();
 }
 
 

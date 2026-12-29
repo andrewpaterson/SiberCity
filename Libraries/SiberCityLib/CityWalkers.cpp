@@ -100,6 +100,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	bDrives = false;
 	bOnDuty = false;
 	bLeaves = false;
+	bDozes = false;
+	uiTicket = TKT_Paid;
 	uiRoom = 0;
 	sPassing.Init();
 }
@@ -441,6 +443,8 @@ void CCityWalkers::Stop(uint16 uiWho)
 	psWalker->bDrives = false;
 	psWalker->bOnDuty = false;
 	psWalker->bLeaves = false;
+	psWalker->bDozes = false;
+	psWalker->uiTicket = TKT_Paid;
 	psWalker->asRoute.ReInit();
 	psWalker->uiRoute = 0;
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)

@@ -55,6 +55,7 @@ public:
 
 	size			NumDuties(void) const;
 	SStationDuty*	GetDuty(size uiDuty);
+	bool			IsMinded(uint16 uiStop);
 
 protected:
 	uint16			FindPlatform(SInt32Vec2 sFoot);

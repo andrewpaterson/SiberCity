@@ -129,7 +129,13 @@
     <ClCompile Include="StationStaff.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="StationBuskers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityVisitors.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRegulars.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="BusShifts.cpp">
@@ -731,7 +737,13 @@
     <ClInclude Include="StationStaff.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="StationBuskers.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="CityVisitors.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRegulars.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="BusShifts.h">
