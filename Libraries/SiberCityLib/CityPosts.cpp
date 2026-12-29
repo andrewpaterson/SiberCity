@@ -278,7 +278,7 @@ void CCityFounding::SwapPosts(uint16 uiWho, uint16 uiOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each knows one other who works where they do.
+// Each knows one other who works where they do.  Whoever has moved up since then has left their post empty.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates)
@@ -293,8 +293,11 @@ void CCityFounding::AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates)
 		psWorkmates = pasWorkmates->Get(ui);
 		uiWho = mpcPeople->GetPost(psWorkmates->uiPost)->uiWho;
 		uiOther = mpcPeople->GetPost(psWorkmates->uiBefore)->uiWho;
-		AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
-		AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
+		if ((uiWho != BEHAVIOUR_NONE) && (uiOther != BEHAVIOUR_NONE))
+		{
+			AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
+			AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
+		}
 	}
 }
 

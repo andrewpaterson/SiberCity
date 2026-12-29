@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Valuables.h"
 
 
-#define BEATEN_BADLY		20		//Of 100 who come off worse in a fight.
+#define BEATEN_BADLY		35		//Of 100 who come off worse in a fight.
 #define SHOT_FAR			16		//Cells: no gun reaches further.
 #define SHOT_BY_THEM		3		//Fine cells from each of them that aren't looked at.
 #define CHEST_HIGH			6		//The same, over their feet.
