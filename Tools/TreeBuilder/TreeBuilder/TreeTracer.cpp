@@ -41,6 +41,9 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #define TREE_VIEW_Y			2.5f
 #define TREE_VIEW_LEFT		(-94)
 #define TREE_VIEW_TOP		(-138)
+#define TREE_VIEW_UP		6.0f		//One going up.
+#define TREE_VIEW_FOOT		40			//From TREE_VIEW_TOP's corner down to where a trunk stands.
+#define TREE_VIEW_EDGE		2			//Clear pixels round a tree that's bigger than the view.
 #define TREE_VIEW_BACK		1.2f		//How far x and y go for each z along what a pixel sees.
 #define TREE_MIDDLE			8.0f		//Of its game cells, where its trunk stands, in fine cells.
 
@@ -285,7 +288,11 @@ void CTreeTracer::Init(void)
 	mcJobs.Init(Greater(Lesser(NumHardwareThreads() - 2, TREE_THREADS), 1));
 	masPixels.Init();
 	mpcTree = NULL;
-	mfFit = 1.0f;
+	msSize = {1.0f, 0.0f, 0.0f};
+	miLeft = TREE_VIEW_LEFT;
+	miTop = TREE_VIEW_TOP;
+	miWide = TREE_VIEW_WIDTH;
+	miHigh = TREE_VIEW_HEIGHT;
 	miTurn = 0;
 	miTurns = 0;
 	miScale = 1;
@@ -301,7 +308,30 @@ void CTreeTracer::Kill(void)
 
 
 int32 CTreeTracer::NumRays(void) const { return miRays; }
-int32 CTreeTracer::GetWidth(void) const { return TREE_VIEW_WIDTH * miScale * miTurns; }
+int32 CTreeTracer::GetWidth(void) const { return miWide * miScale * miTurns; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The corners of the round it stands in are the farthest it can be seen, and it's no higher over the back of that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeTracer::FitView(void)
+{
+	float32	fRound;
+	int32	iSide;
+	int32	iUp;
+	int32	iDown;
+
+	fRound = msSize.fWide * sqrtf(2.0f);
+	iSide = Greater((int32)ceilf(fRound * TREE_VIEW_X) + TREE_VIEW_EDGE, -TREE_VIEW_LEFT);
+	iUp = Greater((int32)ceilf(msSize.fHigh * TREE_VIEW_UP + fRound * TREE_VIEW_Y) + TREE_VIEW_EDGE, TREE_VIEW_FOOT - TREE_VIEW_TOP);
+	iDown = Greater((int32)ceilf(fRound * TREE_VIEW_Y) + TREE_VIEW_EDGE, TREE_VIEW_HEIGHT + TREE_VIEW_TOP - TREE_VIEW_FOOT);
+	miLeft = -iSide;
+	miTop = TREE_VIEW_FOOT - iUp;
+	miWide = iSide * 2;
+	miHigh = iUp + iDown;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -309,15 +339,16 @@ int32 CTreeTracer::GetWidth(void) const { return TREE_VIEW_WIDTH * miScale * miT
 // pcTree has to be there until the last of its rays has been added.
 //
 //////////////////////////////////////////////////////////////////////////
-void CTreeTracer::Begin(CStagedTree* pcTree, float32 fFit, int32 iTurn, int32 iScale)
+void CTreeTracer::Begin(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale)
 {
 	mpcTree = pcTree;
-	mfFit = fFit;
+	msSize = *psSize;
+	FitView();
 	miTurn = (iTurn == TREE_ALL_TURNS) ? 0 : iTurn;
 	miTurns = (iTurn == TREE_ALL_TURNS) ? TREE_TURNS : 1;
 	miScale = iScale;
 	miRays = 0;
-	masPixels.Resize((lsize)GetWidth() * TREE_VIEW_HEIGHT * miScale);
+	masPixels.Resize((lsize)GetWidth() * miHigh * miScale);
 	memset(masPixels.GetData(), 0, masPixels.NumElements() * sizeof(STreePixel));
 }
 
@@ -343,12 +374,12 @@ void CTreeTracer::AddRay(STreePixel* psPixel, int32 x, int32 y, int32 iTurn, int
 	sSun.Normalize();
 	sWay = GetTreeWay(iTurn, SFloat32Vec3(-TREE_VIEW_BACK, -TREE_VIEW_BACK, -1.0f));
 	sWay.Normalize();
-	fAcross = ((x + sRandom.Next()) / miScale + TREE_VIEW_LEFT) / TREE_VIEW_X;
-	fDown = ((y + sRandom.Next()) / miScale + TREE_VIEW_TOP) / TREE_VIEW_Y - 2.0f * TREE_MIDDLE;
+	fAcross = ((x + sRandom.Next()) / miScale + miLeft) / TREE_VIEW_X;
+	fDown = ((y + sRandom.Next()) / miScale + miTop) / TREE_VIEW_Y - 2.0f * TREE_MIDDLE;
 	sFrom = SFloat32Vec3((fDown + fAcross) * 0.5f, (fDown - fAcross) * 0.5f, 0.0f);
-	sFrom += SFloat32Vec3(TREE_VIEW_BACK, TREE_VIEW_BACK, 1.0f) * TREE_START;
-	sFrom = GetTreeWay(iTurn, sFrom) * (1.0f / mfFit);
-	if (TraceRay(&sLight, mpcTree, sFrom, sWay, &sSun, 1.0f / (TREE_VIEW_X * miScale * mfFit), &sRandom))
+	sFrom += SFloat32Vec3(TREE_VIEW_BACK, TREE_VIEW_BACK, 1.0f) * fmaxf(TREE_START, msSize.fHigh + 1.0f);
+	sFrom = GetTreeWay(iTurn, sFrom) * (1.0f / msSize.fFit);
+	if (TraceRay(&sLight, mpcTree, sFrom, sWay, &sSun, 1.0f / (TREE_VIEW_X * miScale * msSize.fFit), &sRandom))
 	{
 		psPixel->sLight += sLight;
 		psPixel->iSeen++;
@@ -367,7 +398,7 @@ void CTreeTracer::AddRow(ARGB32* puiDest, int32 y, int32 iRays)
 	int32		iRay;
 	int32		x;
 
-	iWidth = TREE_VIEW_WIDTH * miScale;
+	iWidth = miWide * miScale;
 	psPixel = masPixels.Get((lsize)y * GetWidth());
 	for (x = 0; x < GetWidth(); x++)
 	{
@@ -390,10 +421,10 @@ bool CTreeTracer::AddRays(CColourPicture* pcDest, int32 iRays, int32* piStop)
 	STreeRowsJob	asJobs[TREE_THREADS];
 	int32			i;
 
-	if ((pcDest->GetWidth() != GetWidth()) || (pcDest->GetHeight() != TREE_VIEW_HEIGHT * miScale))
+	if ((pcDest->GetWidth() != GetWidth()) || (pcDest->GetHeight() != miHigh * miScale))
 	{
 		pcDest->Kill();
-		pcDest->Init(GetWidth(), TREE_VIEW_HEIGHT * miScale);
+		pcDest->Init(GetWidth(), miHigh * miScale);
 	}
 	for (i = 0; i < mcJobs.NumThreads(); i++)
 	{

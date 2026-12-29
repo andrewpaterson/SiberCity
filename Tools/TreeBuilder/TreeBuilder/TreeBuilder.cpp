@@ -57,6 +57,7 @@ enum ETreeBuilderOption
 	TBO_Turn,
 	TBO_Scale,
 	TBO_Rays,
+	TBO_ToScale,
 	TBO_To,
 	TBO_Max,
 };
@@ -69,6 +70,7 @@ static const SProgramOption	gasOptions[TBO_Max] =
 	{"--turn", "<1 to 4>|all"},
 	{"--scale", "<1 to 16>"},
 	{"--rays", "<1 to 4096>"},
+	{"--to-scale", "<0 to 100>"},
 	{"--to", "<folder>|<file>.png"},
 };
 
@@ -125,6 +127,9 @@ static bool ReadOption(STreeBuilderOptions* psOptions, int32 iOption, const char
 
 	case TBO_Rays:
 		return ReadOptionNumber(szValue, 1, TREE_MOST_RAYS, &psOptions->sDrawing.iRays);
+
+	case TBO_ToScale:
+		return ReadOptionNumber(szValue, 0, TREE_MOST_TO_SCALE, &psOptions->sDrawing.iToScale);
 
 	case TBO_To:
 		psOptions->szTo = szValue;
@@ -281,7 +286,7 @@ static bool ReadOptions(int argc, char* argv[], STreeBuilderOptions* psOptions)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool BuildPicture(Ptr<CGrownTree> pGrown, CTreeTracer* pcTracer, STreePicture* psPicture, const char* szTo)
+static bool BuildPicture(Ptr<CGrownTree> pGrown, const STreeSize* psSize, CTreeTracer* pcTracer, STreePicture* psPicture, const char* szTo)
 {
 	Ptr<CStagedTree>	pStaged;
 	CColourPicture		cPicture;
@@ -290,7 +295,7 @@ static bool BuildPicture(Ptr<CGrownTree> pGrown, CTreeTracer* pcTracer, STreePic
 
 	pStaged = OTMalloc<CStagedTree>(pGrown, GetTreeStage(psPicture->iStage));
 	cPicture.Init();
-	pcTracer->Begin(&pStaged, pGrown->GetFit(), psPicture->iTurn, psPicture->sDrawing.iScale);
+	pcTracer->Begin(&pStaged, psSize, psPicture->iTurn, psPicture->sDrawing.iScale);
 	pcTracer->AddRays(&cPicture, psPicture->sDrawing.iRays, NULL);
 	szFileName.Init(szTo);
 	if (!IsPictureName(szTo))
@@ -316,6 +321,8 @@ static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* p
 	const STreeKind*		psKind;
 	const SPlantSpecies*	psSpecies;
 	Ptr<CGrownTree>		pGrown;
+	STreeOwnSize		sOwn;
+	STreeSize			sSize;
 	STreePicture		sPicture;
 	bool				bResult;
 	int32				i;
@@ -333,15 +340,20 @@ static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* p
 	psSpecies = GetTreeKindPlant(psKind);
 	printf("%s: %s.  %s.  %s.  %s.\n", psKind->szName, psSpecies->szLatin, psSpecies->psHabitat->szFrom, psSpecies->psHabitat->szClimate, psSpecies->psHabitat->szGround);
 	pGrown = OTMalloc<CGrownTree>(psKind, &sPicture.sSettings);
-	printf("%s: %d faces, %.1f fine cells high of %.1f and %.1f wide of %.1f\n", psKind->szName, pGrown->GetMesh()->NumFaces(), pGrown->GetHigh() * pGrown->GetFit(), psKind->fHigh,
-		pGrown->GetWide() * pGrown->GetFit(), psKind->fWide);
+	sOwn.Init();
+	if (sPicture.sDrawing.iToScale != 0)
+	{
+		sOwn.Find(psKind, NULL);
+	}
+	pGrown->GetSize(&sSize, sPicture.sDrawing.iToScale, &sOwn);
+	printf("%s: %d faces, %.1f fine cells high of %.1f and %.1f wide of %.1f\n", psKind->szName, pGrown->GetMesh()->NumFaces(), sSize.fHigh, psKind->fHigh, sSize.fWide, psKind->fWide);
 	bResult = true;
 	for (i = 0; bResult && (i < NumTreeStages()); i++)
 	{
 		if ((psOptions->iStage == TREE_BUILDER_NONE) || (psOptions->iStage == i))
 		{
 			sPicture.iStage = i;
-			bResult = BuildPicture(pGrown, pcTracer, &sPicture, psOptions->szTo);
+			bResult = BuildPicture(pGrown, &sSize, pcTracer, &sPicture, psOptions->szTo);
 		}
 	}
 	return bResult;

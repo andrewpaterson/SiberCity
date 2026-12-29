@@ -28,6 +28,7 @@ Run it from the repository's folder, or say where the picture goes:
     TreeBuilder --kind plane
     TreeBuilder --kind oak --stage dying --turn all --to "Oaks"
     TreeBuilder --kind cherry --age 12 --branch-angle 70 --seed 8 --to cherry.png
+    TreeBuilder --kind sequoia --to-scale 30
 
 | Option | Is | Without it |
 |---|---|---|
@@ -36,6 +37,7 @@ Run it from the repository's folder, or say where the picture goes:
 | `--turn` | 1 to 4, or `all` for the four side by side | 1 |
 | `--scale` | pixels to one of the game's, each way, 1 to 16 | 4 |
 | `--rays` | rays to a pixel, 1 to 4096: more is smoother and slower | 48 |
+| `--to-scale` | how much of the real difference in height between the kinds shows, 0 to 100 percent: see [below](#stages-and-size) | 0 |
 | `--to` | the folder the pictures go in, or a file ending in `.png` for a single picture | `Pictures/Trees`, which git ignores |
 
 Every setting in the window is an option too, by its name: "Branch angle" is `--branch-angle`.  A tree's and a plant's aren't all the same, and
@@ -127,7 +129,7 @@ The first nine are the city's.  A tree is grown and has an age.  A plant is made
 | `bermuda-grass` | Bermuda grass, *Cynodon dactylon* | a plant |
 | `st-augustine` | St Augustine grass, *Stenotaphrum secundatum* | a plant |
 
-Each fills its own room in the picture, so they aren't drawn to one scale.
+Each fills its own room in the picture, so they aren't drawn to one scale unless [`--to-scale`](#stages-and-size) says so.
 
 ## Stages and Size
 
@@ -135,7 +137,28 @@ A tree's stages are all the same tree.  It's grown once, and then loses leaves a
 loses them one at a time, and keeps its stems.  The city's nine have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
 straw.
 
-A tree is always made to fit its kind's room, so a younger one isn't drawn smaller.
+A tree is made to fit its kind's room, so a younger one isn't drawn smaller, and a daisy's as large as an oak.
+
+`--to-scale`, "To scale, %" in the window, draws them by how high they really grow, which ProceduralLib has for each species.  The plane stays the
+size it is in the city, and the others are to scale with it.  At 100 that's a true scale: a giant sequoia is more than twice as high as a plane, and
+most flowers and grasses are only a few pixels.  Under 100 the differences are smaller by the same rule for all of them, so whichever is higher really
+is still drawn higher.  The city's own trees are near what 30 gives.  Heights in fine cells, 1 metre of the plane's being 0.68 of one:
+
+| Kind | Really, metres | At 30 | At 100 |
+|---|---|---|---|
+| Giant sequoia | 67 | 26.2 | 45.9 |
+| Fir | 45 | 23.4 | 31.1 |
+| Plane | 30 | 20.5 | 20.5 |
+| Ginkgo | 27 | 19.8 | 18.4 |
+| Jacaranda | 15 | 16.6 | 10.2 |
+| Cherry | 10 | 14.7 | 6.8 |
+| Box | 5 | 12.0 | 3.4 |
+| Maize | 2.6 | 9.8 | 1.8 |
+| King protea | 1 | 7.4 | 0.7 |
+
+A younger tree is then as much smaller than a grown one as it really is.  A tree that's bigger than the usual picture gets a bigger picture.  The game
+has room for a prop 22 fine cells high, and 7.6 out from its middle.  The line TreeBuilder writes for each picture, and the window's bottom one, say
+how big the tree is beside its kind's room, so they show which ones would have to be made smaller for the game.
 
 ## Changing the trees
 

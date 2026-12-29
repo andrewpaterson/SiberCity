@@ -70,6 +70,10 @@ void AppendTreeCommand(CChars* pszDest, STreePicture* psPicture)
 		pszDest->Append(psPicture->iTurn + 1);
 	}
 	pszDest->Append(" --scale ")->Append(psPicture->sDrawing.iScale)->Append(" --rays ")->Append(psPicture->sDrawing.iRays);
+	if (psPicture->sDrawing.iToScale != 0)
+	{
+		pszDest->Append(" --to-scale ")->Append(psPicture->sDrawing.iToScale);
+	}
 	for (i = 0; i < pTree->NumParameters(); i++)
 	{
 		if ((float32)psPicture->sSettings.afValues[i] != (float32)sOwn.afValues[i])

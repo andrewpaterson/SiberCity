@@ -51,6 +51,8 @@ void CTreeDrawer::Init(void)
 	memset(&msDrawn, 0, sizeof(msDrawn));
 	miStop = 0;
 	mcTracer.Init();
+	msOwn.Init();
+	memset(&msSize, 0, sizeof(msSize));
 	mcDrawing.Init();
 }
 
@@ -234,6 +236,10 @@ void CTreeDrawer::Draw(STreePicture* psPicture, Ptr<CGrownTree>& pGrown)
 	bool				bStopped;
 
 	psKind = GetTreeKind(psPicture->iKind);
+	if ((psPicture->sDrawing.iToScale != 0) && !msOwn.Find(psKind, &miStop))
+	{
+		return;
+	}
 	if (pGrown.IsNull() || !pGrown->IsGrownFrom(psKind, &psPicture->sSettings))
 	{
 		pGrown = NULL;
@@ -269,7 +275,8 @@ bool CTreeDrawer::DrawGrown(STreePicture* psPicture, Ptr<CGrownTree> pGrown)
 	int32				iAdded;
 
 	pStaged = OTMalloc<CStagedTree>(pGrown, GetTreeStage(psPicture->iStage));
-	mcTracer.Begin(&pStaged, pGrown->GetFit(), psPicture->iTurn, psPicture->sDrawing.iScale);
+	pGrown->GetSize(&msSize, psPicture->sDrawing.iToScale, &msOwn);
+	mcTracer.Begin(&pStaged, &msSize, psPicture->iTurn, psPicture->sDrawing.iScale);
 	iRays = pGrown->IsCoarse() ? Lesser(TREE_COARSE_RAYS, psPicture->sDrawing.iRays) : psPicture->sDrawing.iRays;
 	while (mcTracer.NumRays() < iRays)
 	{
@@ -297,8 +304,8 @@ void CTreeDrawer::GiveDrawn(CGrownTree* pcGrown)
 	mcDrawn.Copy(&mcDrawing);
 	msDrawn.iRays = mcTracer.NumRays();
 	msDrawn.iFaces = pcGrown->GetMesh()->NumFaces();
-	msDrawn.fHigh = pcGrown->GetHigh() * pcGrown->GetFit();
-	msDrawn.fWide = pcGrown->GetWide() * pcGrown->GetFit();
+	msDrawn.fHigh = msSize.fHigh;
+	msDrawn.fWide = msSize.fWide;
 	msDrawn.bCoarse = pcGrown->IsCoarse();
 	mbDrawn = true;
 	mcMutex.Unlock();

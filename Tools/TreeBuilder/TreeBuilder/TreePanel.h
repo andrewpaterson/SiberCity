@@ -49,6 +49,7 @@ protected:
 	Ptr<CComboBox>					mpTurn;
 	Ptr<CNumberField>				mpScale;
 	Ptr<CNumberField>				mpRays;
+	Ptr<CNumberField>				mpToScale;
 	Ptr<CForm>						mpGrowth;	//Its settings, which another generator has others of.
 	CArray<CLabel>					mapHabitat;	//TREE_PANEL_HABITAT of them.
 	Ptr<CMeshGenerator>				mpTree;		//What the settings are kept in.  It's never grown.
@@ -71,7 +72,7 @@ public:
 
 protected:
 	void							ShowHabitat(void);
-	Ptr<CNumberField>				AddNumber(SDialogLook* psLook, const char* szName, int32 iMost, int32 iValue);
+	Ptr<CNumberField>				AddNumber(SDialogLook* psLook, const char* szName, int32 iLeast, int32 iMost, int32 iValue);
 };
 
 

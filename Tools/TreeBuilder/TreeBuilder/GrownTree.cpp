@@ -30,6 +30,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TREE_CLUMP		9.0f	//How big a clump of leaves that goes together is, in joints.
+#define TREE_SCALE_KIND	0		//The plane, whose size in the city the others are to scale with.
 #define TREE_LEAST_SIZE	0.01f	//One that's no size at all would have no fit.
 
 
@@ -86,9 +87,70 @@ bool CGrownTree::IsCoarse(void) const { return mbCoarse; }
 bool CGrownTree::IsWhole(void) const { return mbWhole; }
 bool CGrownTree::IsGrownFrom(const STreeKind* psKind, const STreeSettings* psSettings) const { return (psKind == mpsKind) && psSettings->Equals(&msSettings); }
 int32 CGrownTree::GetPart(int32 iFace) { return maiParts.GetValue(iFace); }
-float32 CGrownTree::GetFit(void) const { return fminf(mpsKind->fHigh / mfHigh, mpsKind->fWide / mfWide); }
 float32 CGrownTree::GetHigh(void) const { return mfHigh; }
 float32 CGrownTree::GetWide(void) const { return mfWide; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void STreeOwnSize::Init(void)
+{
+	psKind = NULL;
+	fHigh = TREE_LEAST_SIZE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A coarse one has the same stems and is nearly the same size.
+//
+//////////////////////////////////////////////////////////////////////////
+bool STreeOwnSize::Find(const STreeKind* psOfKind, int32* piStop)
+{
+	Ptr<CGrownTree>	pGrown;
+	STreeSettings	sSettings;
+
+	if (psKind == psOfKind)
+	{
+		return true;
+	}
+	sSettings.Init(psOfKind);
+	pGrown = OTMalloc<CGrownTree>(psOfKind, &sSettings, true, piStop);
+	if (!pGrown->IsWhole())
+	{
+		return false;
+	}
+	psKind = psOfKind;
+	fHigh = pGrown->GetHigh();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A power of how many times as high as a plane it is, so that whichever's higher stays higher.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::GetSize(STreeSize* psDest, int32 iToScale, const STreeOwnSize* psOwn) const
+{
+	const STreeKind*	psPlane;
+	float32				fTimes;		//How many times as high as a plane.
+
+	if (iToScale == 0)
+	{
+		psDest->fFit = fminf(mpsKind->fHigh / mfHigh, mpsKind->fWide / mfWide);
+	}
+	else
+	{
+		psPlane = GetTreeKind(TREE_SCALE_KIND);
+		fTimes = GetTreeKindPlant(mpsKind)->fHigh / GetTreeKindPlant(psPlane)->fHigh;
+		psDest->fFit = psPlane->fHigh * powf(fTimes, iToScale / (float32)TREE_MOST_TO_SCALE) / psOwn->fHigh;
+	}
+	psDest->fHigh = mfHigh * psDest->fFit;
+	psDest->fWide = mfWide * psDest->fFit;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

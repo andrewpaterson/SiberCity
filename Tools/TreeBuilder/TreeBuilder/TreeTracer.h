@@ -39,6 +39,7 @@ struct STreeDrawing
 {
 	int32	iScale;		//Pixels to one of the game's, each way.
 	int32	iRays;		//To a pixel.
+	int32	iToScale;	//CGrownTree::GetSize's.
 };
 
 
@@ -58,6 +59,9 @@ typedef CArrayLargeTemplate<STreePixel>	CArrayTreePixel;
 //A path tracer: each ray goes on from what it meets, up to a few times, to find what light comes there from the sky, the sun and the rest of the
 //tree.  The light is from above and the left of the picture whichever way the tree's turned, as it is on PaintCity's models.
 //
+//It's TREE_VIEW_WIDTH by TREE_VIEW_HEIGHT of the game's pixels for each turn.  One of a tree that's too big for that is as much bigger as it has to be, on
+//both sides alike.
+//
 //The picture can be had after a few rays to a pixel and made smoother with more (AddRays).  How they're shared out makes no difference to it: it's the
 //same with as many in all.
 class CTreeTracer
@@ -66,7 +70,11 @@ protected:
 	CWorkerThreadJobs	mcJobs;		//All but two of the computer's threads, so it can still be used for something else.
 	CArrayTreePixel		masPixels;
 	CStagedTree*		mpcTree;	//Not held.
-	float32				mfFit;
+	STreeSize			msSize;
+	int32				miLeft;		//The game's pixels from its trunk's game cells' corner to the picture's edges,
+	int32				miTop;
+	int32				miWide;		//and how many of them a turn is.
+	int32				miHigh;
 	int32				miTurn;		//The first,
 	int32				miTurns;	//and how many there are side by side.
 	int32				miScale;
@@ -76,7 +84,7 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Begin(CStagedTree* pcTree, float32 fFit, int32 iTurn, int32 iScale);
+	void	Begin(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale);
 	bool	AddRays(CColourPicture* pcDest, int32 iRays, int32* piStop);	//False if another thread stopped it (it set *piStop), and then it's to begin again.  piStop may be NULL.
 	int32	NumRays(void) const;
 
@@ -84,6 +92,7 @@ public:
 
 protected:
 	int32	GetWidth(void) const;
+	void	FitView(void);
 	void	AddRay(STreePixel* psPixel, int32 x, int32 y, int32 iTurn, int32 iRay);
 };
 

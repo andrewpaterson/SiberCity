@@ -22,11 +22,31 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #define __GROWN_TREE_H__
 #include "BaseLib/ArrayInt.h"
 #include "ProceduralLib/MeshTree.h"
-#include "ProceduralLib/MeshTree.h"
 #include "TreeSettings.h"
 
 
-#define TREE_NO_PART	-1
+#define TREE_NO_PART		-1
+#define TREE_MOST_TO_SCALE	100
+
+
+//How big a tree is drawn, in fine cells.
+struct STreeSize
+{
+	float32	fFit;	//Fine cells to one of its mesh's units.
+	float32	fHigh;
+	float32	fWide;	//How far out it goes from its middle.
+};
+
+
+//How high a kind's mesh is with the kind's own settings, in its own units.
+struct STreeOwnSize
+{
+	const STreeKind*	psKind;	//NULL for none yet.
+	float32				fHigh;
+
+	void	Init(void);
+	bool	Find(const STreeKind* psOfKind, int32* piStop);		//False if another thread stopped it.  It's kept, so the same kind takes no time again.
+};
 
 
 //One tree with everything it could have, that its stages are made from by taking away.  It's grown once, so they're all the same tree.
@@ -69,9 +89,13 @@ public:
 	bool				IsGrownFrom(const STreeKind* psKind, const STreeSettings* psSettings) const;
 	int32				GetPart(int32 iFace);
 	int32				GetSheet(int32 iFace);	//An EMeshGrownSheet, or MGH_NumSheets for thick wood.
-	float32				GetFit(void) const;		//Fine cells to one of its units, for it to be in its kind's room.
-	float32				GetHigh(void) const;
+	float32				GetHigh(void) const;	//In its mesh's units.
 	float32				GetWide(void) const;
+
+	//With iToScale 0 it fills its kind's room, whatever its settings.  Otherwise it's to scale with the city's plane tree.  With 100 that's truly, and
+	//with less the differences are less: a giant sequoia's always higher than a plane, but more than twice as high only at 100.  A younger tree's as
+	//much smaller than a grown one as it is.  psOwn is only read if iToScale isn't 0.
+	void				GetSize(STreeSize* psDest, int32 iToScale, const STreeOwnSize* psOwn) const;
 
 protected:
 	void	Grow(int32* piStop);

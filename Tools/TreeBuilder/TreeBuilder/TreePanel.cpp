@@ -58,8 +58,9 @@ void CTreePanel::Init(Ptr<CWindow> pWindow, SDialogLook* psLook, STreeDrawing* p
 	mpTurn = mpForm->AddComboBox("Turn", aszTurns, TREE_ALL_TURNS + 1, 0);
 	mpKind->Select(0);
 	mpStage->Select(0);
-	mpScale = AddNumber(psLook, "Scale", TREE_PANEL_MOST_SCALE, psDrawing->iScale);
-	mpRays = AddNumber(psLook, "Rays", TREE_MOST_RAYS, psDrawing->iRays);
+	mpScale = AddNumber(psLook, "Scale", 1, TREE_PANEL_MOST_SCALE, psDrawing->iScale);
+	mpRays = AddNumber(psLook, "Rays", 1, TREE_MOST_RAYS, psDrawing->iRays);
+	mpToScale = AddNumber(psLook, "To scale, %", 0, TREE_MOST_TO_SCALE, psDrawing->iToScale);
 
 	for (i = 0; i < TREE_PANEL_HABITAT; i++)
 	{
@@ -95,6 +96,7 @@ void CTreePanel::Class(void)
 	M_Pointer(mpTurn);
 	M_Pointer(mpScale);
 	M_Pointer(mpRays);
+	M_Pointer(mpToScale);
 	M_Pointer(mpGrowth);
 	M_Embedded(mapHabitat);
 	M_Pointer(mpTree);
@@ -115,13 +117,13 @@ void CTreePanel::Changed(void) { mcChanged.Call(this); }
 //
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CNumberField> CTreePanel::AddNumber(SDialogLook* psLook, const char* szName, int32 iMost, int32 iValue)
+Ptr<CNumberField> CTreePanel::AddNumber(SDialogLook* psLook, const char* szName, int32 iLeast, int32 iMost, int32 iValue)
 {
 	Ptr<CNumberField>	pNumber;
 
 	pNumber = OTMalloc<CNumberField>(mpForm->GetWindow(), psLook->pcTheme, szName, (float64)iValue);
 	pNumber->SetWhole(true);
-	pNumber->SetRange(1.0, iMost);
+	pNumber->SetRange(iLeast, iMost);
 	pNumber->SetAlignment(CSH_Stretch, CSV_Center);
 	pNumber->GetChangeEvent()->Add(this, &CTreePanel::Changed);
 	mpForm->AddRow(NULL, pNumber);
@@ -141,6 +143,7 @@ void CTreePanel::GetPicture(STreePicture* psDest)
 	psDest->iTurn = mpTurn->GetSelected();
 	psDest->sDrawing.iScale = (int32)mpScale->GetValue();
 	psDest->sDrawing.iRays = (int32)mpRays->GetValue();
+	psDest->sDrawing.iToScale = (int32)mpToScale->GetValue();
 }
 
 

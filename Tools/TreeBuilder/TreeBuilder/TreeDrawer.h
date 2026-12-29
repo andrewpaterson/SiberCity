@@ -64,7 +64,9 @@ protected:
 	bool				mbDrawn;	//which hasn't been taken yet,
 	STreeDrawn			msDrawn;	//and what it is.
 	int32				miStop;		//Not 0 to stop what's being drawn.  Read by all of the threads that draw it.
-	CTreeTracer			mcTracer;	//These two are the thread's.
+	CTreeTracer			mcTracer;	//These are the thread's.
+	STreeOwnSize		msOwn;
+	STreeSize			msSize;		//Of the tree that's being drawn.
 	CColourPicture		mcDrawing;
 
 public:
