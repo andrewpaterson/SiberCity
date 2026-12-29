@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
+#include "CityGangs.h"
 #include "CityMap.h"
 #include "ColourPicture.h"
 #include "TableRows.h"
@@ -87,6 +88,7 @@ const char* const	gaszMapColourNames[CMC_Max] =
 	"Pollution",
 	"Crime",
 	"Land value",
+	"Gangs",
 };
 
 
@@ -167,7 +169,28 @@ static ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
 // Those after the uses' are of the layers.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsLayerMap(ECityMapColours eColours) { return eColours >= CMC_Traffic; }
+static bool IsLayerMap(ECityMapColours eColours) { return (eColours >= CMC_Traffic) && (eColours <= CMC_LandValue); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SMapColour GetGangColour(uint8 uiGang)
+{
+	static const SMapColour	sNobodys = {58, 62, 70};
+	SMapColour				sColour;
+
+	if (uiGang >= GANG_NAMES)
+	{
+		return sNobodys;
+	}
+	sColour.uiRed = gasGangNames[uiGang].uiRed;
+	sColour.uiGreen = gasGangNames[uiGang].uiGreen;
+	sColour.uiBlue = gasGangNames[uiGang].uiBlue;
+	return sColour;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -349,8 +372,9 @@ static void AddMapKey(CArrayTemplate<SCityMapKey>* pasDest, const SMapColour* ps
 //////////////////////////////////////////////////////////////////////////
 void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDest)
 {
-	size	ui;
-	int32	i;
+	SMapColour	sColour;
+	size		ui;
+	int32		i;
 
 	if (IsLayerMap(eColours))
 	{
@@ -358,6 +382,17 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 		{
 			AddMapKey(pasDest, &gasLayerColours[eColours - CMC_Traffic].sColour, GetLayerPercent(gasLayerKeys[ui].iAmount), gasLayerKeys[ui].szName);
 		}
+		return;
+	}
+	if (eColours == CMC_Gangs)
+	{
+		for (ui = 0; ui < GANG_NAMES; ui++)
+		{
+			sColour = GetGangColour((uint8)ui);
+			AddMapKey(pasDest, &sColour, 100, gasGangNames[ui].szName);
+		}
+		sColour = GetGangColour(UINT8_MAX);
+		AddMapKey(pasDest, &sColour, 100, "nobody's");
 		return;
 	}
 	if (eColours == CMC_District)
@@ -393,6 +428,10 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 //////////////////////////////////////////////////////////////////////////
 const char* GetCityMapNote(ECityMapColours eColours)
 {
+	if (eColours == CMC_Gangs)
+	{
+		return "Whose streets they are.  Streets are darker.";
+	}
 	return IsLayerMap(eColours) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built, but for landmarks.";
 }
 
@@ -404,6 +443,10 @@ const char* GetCityMapNote(ECityMapColours eColours)
 //////////////////////////////////////////////////////////////////////////
 uint32 GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers)
 {
+	if (eColours == CMC_Gangs)
+	{
+		return pcLayers->GetGangChanges();
+	}
 	return IsLayerMap(eColours) ? pcLayers->GetChanges(gasLayerColours[eColours - CMC_Traffic].uiLayer) : 0;
 }
 
@@ -415,8 +458,14 @@ uint32 GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers)
 //////////////////////////////////////////////////////////////////////////
 static ARGB32 GetLayerColour(CCityLayout* pcLayout, CCityLayers* pcLayers, int32 x, int32 y, ECityMapColours eColours)
 {
-	int32	iPercent;
+	SMapColour	sGang;
+	int32		iPercent;
 
+	if (eColours == CMC_Gangs)
+	{
+		sGang = GetGangColour(pcLayers->GetGang(SInt32Vec2(x, y)));
+		return ScaleMapColour(&sGang, (pcLayout->GetGround(x, y) == CG_Lot) ? 100 : 62);
+	}
 	iPercent = GetLayerPercent(pcLayers->Get(gasLayerColours[eColours - CMC_Traffic].uiLayer, SInt32Vec2(x, y)));
 	iPercent = (pcLayout->GetGround(x, y) == CG_Lot) ? iPercent : iPercent * 5 / 8;
 	return ScaleMapColour(&gasLayerColours[eColours - CMC_Traffic].sColour, iPercent);
@@ -445,7 +494,7 @@ Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 i
 		psRow = (ARGB32*)pImage->GetData() + (size)y * iScale * iWidth;
 		for (x = 0; x < pcLayout->GetWidth(); x++)
 		{
-			sColour = IsLayerMap(eColours) ? GetLayerColour(pcLayout, pcLayers, x, y, eColours) : GetCityMapColour(pcLayout, x, y, eColours);
+			sColour = (IsLayerMap(eColours) || (eColours == CMC_Gangs)) ? GetLayerColour(pcLayout, pcLayers, x, y, eColours) : GetCityMapColour(pcLayout, x, y, eColours);
 			for (i = 0; i < iScale; i++)
 			{
 				psRow[x * iScale + i] = sColour;

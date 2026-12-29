@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "CityFounding.h"
+#include "CityGangs.h"
 #include "TableRows.h"
 
 
@@ -37,26 +38,42 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FAMILIES_BIG		2		//In a city with two slums.  There's one in others.
 #define GANGS_OF_BIG		2		//Each family's gangs there.
 #define GANGS_FREE_BIG		4
+#define MONEY_OWNED			700		//For each in one, to begin with.
+#define MONEY_FREE			60
+#define STREETS_OWNED_BIG	60		//Squares of the map that one of a family's gangs has there,
+#define STREETS_OWNED		36		//and elsewhere.
+#define STREETS_APART		9		//Squares between the middles of two of those, at least.
+#define STREETS_SHOPS_NEAR	2		//Squares around one that its shops are counted in.
+#define STREETS_BESIDE		4		//Game cells around a slum that its gangs have too.
+#define OUT_FROM			(13 * 60)	//The first minute that anybody goes out with the others,
+#define OUT_SPREAD			(4 * 60)	//the last after that,
+#define OUT_LEAST			(6 * 60)	//and for how long they're about,
+#define OUT_MORE			(3 * 60)	//with as much more, at most.
+#define OUT_ONE_IN			6			//Evenings on which somebody stays away.
+#define OUT_STRENGTH		90
+#define CORNER_MINUTES		180			//Until those who stand somewhere go somewhere else.
+#define CORNER_PEOPLE		10			//Who stand together, about.
+#define CORNER_TRIES		24
 
 
-static const char* const	gaszGangNames[] =
+const SGangName	gasGangNames[GANG_NAMES] =
 {
-	"Copper Dogs",
-	"Neon Saints",
-	"Drain Rats",
-	"Blue Knives",
-	"Chrome Lions",
-	"Last Train",
-	"Iron Moths",
-	"Night Shift",
-	"Rust Crows",
-	"Glass Vipers",
-	"Red Lanterns",
-	"Static Kings",
-	"Tin Wolves",
-	"Black Kites",
-	"Ninth Street",
-	"Canal Boys",
+	{"Copper Dogs",		220,	124,	60},
+	{"Neon Saints",		255,	64,		200},
+	{"Drain Rats",		128,	148,	84},
+	{"Blue Knives",		64,		120,	255},
+	{"Chrome Lions",	204,	212,	220},
+	{"Last Train",		255,	204,	56},
+	{"Iron Moths",		156,	112,	172},
+	{"Night Shift",		96,		84,		208},
+	{"Rust Crows",		172,	72,		40},
+	{"Glass Vipers",	72,		232,	160},
+	{"Red Lanterns",	255,	52,		48},
+	{"Static Kings",	236,	248,	120},
+	{"Tin Wolves",		108,	168,	192},
+	{"Black Kites",		196,	108,	128},
+	{"Ninth Street",	255,	156,	184},
+	{"Canal Boys",		48,		196,	232},
 };
 
 
@@ -145,7 +162,112 @@ bool CCityBehaviour::OwnsPlace(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AppendGangName(CChars* pszDest, uint8 uiGang)
 {
-	pszDest->Append(gaszGangNames[(muiSeed + uiGang) % NUM_ROWS(gaszGangNames)]);
+	pszDest->Append(gasGangNames[GetGang(uiGang)->uiColour].szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose streets those are, or GANG_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetGangAt(SInt32Vec2 sCell)
+{
+	uint8	uiColour;
+	uint8	uiGang;
+
+	uiColour = mcLayers.GetGang(sCell);
+	for (uiGang = 0; (uiColour != GANG_NONE) && (uiGang < NumGangs()); uiGang++)
+	{
+		if (GetGang(uiGang)->uiColour == uiColour)
+		{
+			return uiGang;
+		}
+	}
+	return GANG_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're about with the others now.  Each goes out at a time of their own from the afternoon on, some until long after midnight, and
+// stays away now and then.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOutWithGang(uint16 uiWho)
+{
+	uint32	uiChance;
+	uint32	uiMinute;
+	uint32	uiFrom;
+
+	if (GetGangOf(uiWho) == GANG_NONE)
+	{
+		return false;
+	}
+	uiMinute = GetMinuteOfAll() + MINUTES_IN_DAY - OUT_FROM;	//So that a night is all of one day.
+	uiChance = HashMix32(muiSeed * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u);
+	uiFrom = uiChance % OUT_SPREAD;
+	uiMinute %= MINUTES_IN_DAY;
+	return (uiMinute >= uiFrom) && (uiMinute < uiFrom + OUT_LEAST + (uiChance >> 10) % OUT_MORE) && ((uiChance >> 20) % OUT_ONE_IN != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindGangWant(uint16 uiWho, SWant* psWant)
+{
+	SWant	sWant;
+
+	if ((GetGangOf(uiWho) == GANG_NONE) || (GetCreature(uiWho)->uiLife != CLF_Well) || (GetCreature(uiWho)->uiUnwell != 0) || (psWant->sReason.uiLevel == BL_Reaction) || StaysHome(uiWho) || !IsOutWithGang(uiWho))
+	{
+		return;
+	}
+	sWant.Init(PTA_KeepStreets, OUT_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, BEHAVIOUR_NONE);
+	KeepStronger(psWant, &sWant);
+	DressFirst(uiWho, psWant);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they stand about now.  Some stand together, and all go somewhere else on their streets after a while.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
+{
+	CArrayTemplate<SInt32Vec2>	asSquares;
+	SInt32Vec2					sCell;
+	uint32						uiChance;
+	uint32						uiCorners;
+	uint8						uiGang;
+	int32						i;
+	bool						bFound;
+
+	uiGang = GetGangOf(uiWho);
+	if (uiGang == GANG_NONE)
+	{
+		return false;
+	}
+	asSquares.Init();
+	mcLayers.FindSquaresOf(GetGang(uiGang)->uiColour, &asSquares);
+	uiCorners = (uint32)Greater(GetGang(uiGang)->uiMost / CORNER_PEOPLE, 1);
+	uiChance = HashMix32(muiSeed * 397 + uiWho) % uiCorners;
+	uiChance = HashMix32(uiChance * 65599u + GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
+	bFound = false;
+	for (i = 0; (i < CORNER_TRIES) && !bFound && (asSquares.NumElements() != 0); i++)
+	{
+		sCell = *asSquares.Get(uiChance % asSquares.NumElements());
+		sCell.x += (int32)((uiChance >> 12) % LAYER_CELLS);
+		sCell.y += (int32)((uiChance >> 18) % LAYER_CELLS);
+		bFound = mcStanding.CanStand(MakeCellPlace(sCell)) && !msParts.pcPaths->IsRoad(sCell.x, sCell.y);
+		*psDest = bFound ? MakeCellPlace(sCell) : *psDest;
+		uiChance = HashMix32(uiChance + 1);
+	}
+	asSquares.Kill();
+	return bFound;
 }
 
 
@@ -201,7 +323,7 @@ void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
 
 	iMost = GANG_LEAST + (int32)(HashMix32(mpcPeople->muiSeed * 211 + (uint32)mpcPeople->NumGangs()) % (GANG_MOST + 1 - GANG_LEAST));
 	iMost = Lesser(iMost, Greater(mpcPeople->NumWhos() / GANG_PEOPLE_TO_ONE, GANG_LEAST));
-	uiGang = mpcPeople->AddGang(uiKind, (uint8)mpcPeople->NumGangs(), (uint8)iMost, uiFrom);
+	uiGang = mpcPeople->AddGang(uiKind, (uint8)((mpcPeople->muiSeed + mpcPeople->NumGangs()) % GANG_NAMES), (uint8)iMost, uiFrom);
 	if (uiGang == GANG_NONE)
 	{
 		return;
@@ -214,6 +336,184 @@ void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
 			break;
 		}
 		mpcPeople->JoinGang(uiWho, uiGang);
+		mpcPeople->GetGang(uiGang)->iMoney += (uiKind == GK_Owned) ? MONEY_OWNED : MONEY_FREE;
 	}
 	mpcPeople->ChooseLeader(uiGang);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each has some that lie together: the free ones their part of their slum and what's beside it, and the others where there are the most
+// shops, not too near each other.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddStreets(void)
+{
+	CArrayTemplate<SInt32Vec2>	asMiddles;
+	SInt32Vec2					sMiddle;
+	uint8						uiGang;
+
+	asMiddles.Init();
+	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	{
+		if (mpcPeople->GetGang(uiGang)->uiKind == GK_Free)
+		{
+			AddSlumStreets(uiGang);
+		}
+	}
+	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	{
+		if ((mpcPeople->GetGang(uiGang)->uiKind == GK_Owned) && FindShopStreets(&asMiddles, &sMiddle))
+		{
+			asMiddles.Add(&sMiddle);
+			AddStreetsAround(uiGang, sMiddle, (mpcPeople->NumGangs() > 2) ? STREETS_OWNED_BIG : STREETS_OWNED);
+		}
+	}
+	asMiddles.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those from one slum share it out along its longer side.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddSlumStreets(uint8 uiGang)
+{
+	CInt32Rect*	pcRect;
+	SInt32Vec2	sCell;
+	SGang*		psGang;
+	uint8		uiOther;
+	int32		iShare;
+	int32		iShares;
+	int32		iAlong;
+	int32		iLength;
+
+	psGang = mpcPeople->GetGang(uiGang);
+	pcRect = &msParts.pcCity->mcLayout.GetBlocks()->Get(psGang->uiFrom)->cRect;
+	iShare = 0;
+	iShares = 0;
+	for (uiOther = 0; uiOther < mpcPeople->NumGangs(); uiOther++)
+	{
+		if ((mpcPeople->GetGang(uiOther)->uiKind == GK_Free) && (mpcPeople->GetGang(uiOther)->uiFrom == psGang->uiFrom))
+		{
+			iShare += (uiOther < uiGang) ? 1 : 0;
+			iShares++;
+		}
+	}
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	{
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		{
+			if ((sCell.x < pcRect->GetLeft() - STREETS_BESIDE) || (sCell.x >= pcRect->GetRight() + STREETS_BESIDE) || (sCell.y < pcRect->GetTop() - STREETS_BESIDE) || (sCell.y >= pcRect->GetBottom() + STREETS_BESIDE))
+			{
+				continue;
+			}
+			iLength = Greater(pcRect->GetWidth(), pcRect->GetHeight());
+			iAlong = (pcRect->GetWidth() >= pcRect->GetHeight()) ? sCell.x - pcRect->GetLeft() : sCell.y - pcRect->GetTop();
+			iAlong = Lesser(Greater(iAlong, 0), iLength - 1) * iShares / iLength;
+			if (iAlong == iShare)
+			{
+				mpcPeople->mcLayers.SetGang(sCell, psGang->uiColour);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The square with the most shops in and around it that's nobody's, far enough from the middles of the others'.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest)
+{
+	CArrayTemplate<SInt32Vec2>	asShops;
+	SInt32Vec2					sCell;
+	size						ui;
+	int32						iShops;
+	int32						iMost;
+
+	asShops.Init();
+	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		if (msParts.pcHomes->GetArea(ui)->uiKind == HK_Shop)
+		{
+			sCell = msParts.pcHomes->GetShopDoor((uint16)ui);
+			asShops.Add(&sCell);
+		}
+	}
+	iMost = 0;
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	{
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		{
+			iShops = (mpcPeople->mcLayers.GetGang(sCell) == GANG_NONE) ? 0 : -1;
+			for (ui = 0; (ui < pasMiddles->NumElements()) && (iShops == 0); ui++)
+			{
+				iShops = (GetCellsApart(sCell, *pasMiddles->Get(ui)) >= STREETS_APART * LAYER_CELLS) ? 0 : -1;
+			}
+			for (ui = 0; (ui < asShops.NumElements()) && (iShops >= 0); ui++)
+			{
+				iShops += (GetCellsApart(sCell, *asShops.Get(ui)) <= STREETS_SHOPS_NEAR * LAYER_CELLS) ? 1 : 0;
+			}
+			if (iShops > iMost)
+			{
+				iMost = iShops;
+				*psDest = sCell;
+			}
+		}
+	}
+	asShops.Kill();
+	return iMost > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The squares nearest to one that are nobody's, each beside one that they have already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSquares)
+{
+	CArrayTemplate<SInt32Vec2>	asSquares;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sBest;
+	size						ui;
+	uint8						uiColour;
+	int32						iBest;
+	int32						iSide;
+
+	uiColour = mpcPeople->GetGang(uiGang)->uiColour;
+	mpcPeople->mcLayers.SetGang(sMiddle, uiColour);
+	asSquares.Init();
+	for (iBest = 0; (iBest != INT32_MAX) && (iSquares > 1); iSquares--)
+	{
+		iBest = INT32_MAX;
+		asSquares.ReInit();
+		mpcPeople->mcLayers.FindSquaresOf(uiColour, &asSquares);
+		for (ui = 0; ui < asSquares.NumElements(); ui++)
+		{
+			for (iSide = 0; iSide < 4; iSide++)
+			{
+				sCell.x = asSquares.Get(ui)->x + LAYER_CELLS / 2 + ((iSide == 0) ? LAYER_CELLS : ((iSide == 1) ? -LAYER_CELLS : 0));
+				sCell.y = asSquares.Get(ui)->y + LAYER_CELLS / 2 + ((iSide == 2) ? LAYER_CELLS : ((iSide == 3) ? -LAYER_CELLS : 0));
+				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->mcLayout.GetWidth()) || (sCell.y >= msParts.pcCity->mcLayout.GetDepth()) || (mpcPeople->mcLayers.GetGang(sCell) != GANG_NONE))
+				{
+					continue;
+				}
+				if (GetCellsApart(sCell, sMiddle) < iBest)
+				{
+					iBest = GetCellsApart(sCell, sMiddle);
+					sBest = sCell;
+				}
+			}
+		}
+		if (iBest != INT32_MAX)
+		{
+			mpcPeople->mcLayers.SetGang(sBest, uiColour);
+		}
+	}
+	asSquares.Kill();
 }

@@ -74,6 +74,7 @@ void CCityFounding::Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 u
 	AddDwellings();
 	AddPeople(pcPlan);
 	AddGangs();
+	AddStreets();
 	AddPosts(pcPlan);
 	AddTies(pcPlan);
 	AddBelongings();

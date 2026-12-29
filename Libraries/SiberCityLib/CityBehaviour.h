@@ -579,6 +579,8 @@ public:
 	uint8				GetSoldAt(uint16 uiShop);
 	CCityOwners*		GetOwners(void);
 	void				AppendGangName(CChars* pszDest, uint8 uiGang);
+	uint8				GetGangAt(SInt32Vec2 sCell);
+	bool				IsOutWithGang(uint16 uiWho);
 	CCityMoney*			GetMoney(void);
 	SOwner				GetOwnerOfArea(uint16 uiArea);
 	SOwner				GetOwnerOfLot(uint16 uiLot);
@@ -891,6 +893,8 @@ protected:
 	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
 	void				FindBusking(uint16 uiWho, SWant* psWant);
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
+	void				FindGangWant(uint16 uiWho, SWant* psWant);
+	bool				FindCorner(uint16 uiWho, SPlace* psDest);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);

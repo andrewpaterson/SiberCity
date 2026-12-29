@@ -258,6 +258,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindToiletFirst(uiWho, psWant);
 	FindOutdoors(uiWho, psWant);
 	FindBusking(uiWho, psWant);
+	FindGangWant(uiWho, psWant);
 	FindSnack(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);

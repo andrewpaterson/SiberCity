@@ -282,6 +282,7 @@
     <ClInclude Include="CityFormat.h" />
     <ClInclude Include="CityFounding.h" />
     <ClInclude Include="CityGrid.h" />
+    <ClInclude Include="CityGangs.h" />
     <ClInclude Include="CityHomes.h" />
     <ClInclude Include="CityLayers.h" />
     <ClInclude Include="CityLayout.h" />

@@ -36,6 +36,7 @@ enum ECityMapColours
 	CMC_Pollution,
 	CMC_Crime,
 	CMC_LandValue,
+	CMC_Gangs,			//Whose streets they are.
 
 	CMC_Max,
 };

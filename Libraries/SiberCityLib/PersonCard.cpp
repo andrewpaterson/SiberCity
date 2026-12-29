@@ -181,6 +181,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_GiveUp,		"Giving up to the police",			NULL},
 	{PTA_KeepBack,		"Keeping back from ~, who has a gun, until an enforcer comes",	NULL},
 	{PTA_Enforce,		"Face to face with ~, who has a gun",	"Coming for ~, who has a gun"},
+	{PTA_KeepStreets,	"About with their gang",			"On the way to their gang"},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},

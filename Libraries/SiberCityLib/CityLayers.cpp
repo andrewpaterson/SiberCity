@@ -94,6 +94,7 @@ void CCityLayers::Init(void)
 	mauiCrime.Init();
 	mauiPollution.Init();
 	mauiLandValue.Init();
+	mauiGangs.Init();
 	mauiWorks.Init();
 	mauiStations.Init();
 	mauiLamps.Init();
@@ -101,6 +102,7 @@ void CCityLayers::Init(void)
 	mauiLine.Init();
 	muiHours = 0;
 	muiCrimes = 0;
+	muiGangChanges = 0;
 }
 
 
@@ -115,6 +117,7 @@ void CCityLayers::Kill(void)
 	mauiLamps.Kill();
 	mauiStations.Kill();
 	mauiWorks.Kill();
+	mauiGangs.Kill();
 	mauiLandValue.Kill();
 	mauiPollution.Kill();
 	mauiCrime.Kill();
@@ -147,11 +150,14 @@ void CCityLayers::AddSquares(CArrayTemplate<M>* paDest)
 void CCityLayers::Make(CCityMaker* pcCity)
 {
 	size	uiSquares;
+	size	ui;
+	uint8	uiNobodys;
 	bool	bLoaded;
 
 	msSize.Init(pcCity->mcLayout.GetWidth() >> LAYER_SHIFT, pcCity->mcLayout.GetDepth() >> LAYER_SHIFT);
 	uiSquares = (size)msSize.x * msSize.y;
 	bLoaded = mauiTraffic.NumElements() == uiSquares;
+	uiNobodys = UINT8_MAX;
 	if (!bLoaded)
 	{
 		AddSquares(&mauiPassing);
@@ -161,6 +167,11 @@ void CCityLayers::Make(CCityMaker* pcCity)
 		AddSquares(&mauiCrime);
 		AddSquares(&mauiPollution);
 		AddSquares(&mauiLandValue);
+		mauiGangs.ReInit();
+		for (ui = 0; ui < uiSquares; ui++)
+		{
+			mauiGangs.Add(&uiNobodys);
+		}
 		MakeTraffic(pcCity);
 	}
 	AddSquares(&mauiWorks);
@@ -194,7 +205,7 @@ bool CCityLayers::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mauiTraffic.Write(pcFile));
 	ReturnOnFalse(mauiCrime.Write(pcFile));
 	ReturnOnFalse(mauiPollution.Write(pcFile));
-	return mauiLandValue.Write(pcFile);
+	return mauiLandValue.Write(pcFile) && mauiGangs.Write(pcFile);
 }
 
 
@@ -211,7 +222,7 @@ bool CCityLayers::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mauiTraffic.Read(pcFile));
 	ReturnOnFalse(mauiCrime.Read(pcFile));
 	ReturnOnFalse(mauiPollution.Read(pcFile));
-	return mauiLandValue.Read(pcFile);
+	return mauiLandValue.Read(pcFile) && mauiGangs.Read(pcFile);
 }
 
 
@@ -623,5 +634,40 @@ uint8 CCityLayers::GetSafety(SInt32Vec2 sCell, bool bDark)
 	}
 	iSafe += (*mauiWatched.Get(uiSquare) != 0) ? SAFE_POLICE : 0;
 	return (uint8)Lesser(Greater(iSafe, 0), 255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityLayers::GetGang(SInt32Vec2 sCell) { return *mauiGangs.Get(GetSquare(sCell)); }
+uint32 CCityLayers::GetGangChanges(void) const { return muiGangChanges; }
+void CCityLayers::SetGang(SInt32Vec2 sCell, uint8 uiGang)
+{
+	*mauiGangs.Get(GetSquare(sCell)) = uiGang;
+	muiGangChanges++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its first game cell of each.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::FindSquaresOf(uint8 uiGang, CArrayTemplate<SInt32Vec2>* pasDest)
+{
+	SInt32Vec2	sCell;
+	size		ui;
+
+	for (ui = 0; ui < mauiGangs.NumElements(); ui++)
+	{
+		if (*mauiGangs.Get(ui) == uiGang)
+		{
+			sCell.Init((int32)(ui % msSize.x) << LAYER_SHIFT, (int32)(ui / msSize.x) << LAYER_SHIFT);
+			pasDest->Add(&sCell);
+		}
+	}
 }
 

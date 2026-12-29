@@ -2065,6 +2065,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return mcCrews.FindStop(uiWho, &psAt->sPlace);
 	case PAT_Pitch:
 		return FindPitch(uiWho, &psAt->sPlace);
+	case PAT_Corner:
+		return FindCorner(uiWho, &psAt->sPlace);
 	case CAT_Home:
 		if (uiHome == BEHAVIOUR_NONE)
 		{

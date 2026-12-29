@@ -839,6 +839,9 @@
     <ClInclude Include="CityGrid.h">
       <Filter>Source\Grid</Filter>
     </ClInclude>
+    <ClInclude Include="CityGangs.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
     <ClInclude Include="CityHomes.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>

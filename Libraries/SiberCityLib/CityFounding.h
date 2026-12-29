@@ -98,6 +98,10 @@ protected:
 	void		AddDwellings(void);
 	void		AddGangs(void);
 	void		AddGang(uint8 uiKind, uint16 uiFrom);
+	void		AddStreets(void);
+	void		AddSlumStreets(uint8 uiGang);
+	bool		FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest);
+	void		AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSquares);
 	void		AddPeople(CPeoplePlan* pcPlan);
 	void		AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
 	uint16		GetNearInNumber(uint16 uiWho, int16 iFar);

@@ -45,6 +45,7 @@ protected:
 	CArrayTemplate<uint16>		mauiCrime;		//In CRIME_PARTS-ths, so that it fades slowly.
 	CArrayTemplate<uint8>		mauiPollution;
 	CArrayTemplate<uint8>		mauiLandValue;
+	CArrayTemplate<uint8>		mauiGangs;		//Whose streets, by gasGangNames, or 0xff.
 
 	//What the city is, that doesn't change.
 	CArrayTemplate<uint8>		mauiWorks;		//How much each square's works foul the air.
@@ -54,7 +55,8 @@ protected:
 	CArrayTemplate<uint16>		mauiLine;
 
 	uint32						muiHours;		//How many times they've all been worked out,
-	uint32						muiCrimes;		//and how often there's been trouble.  Neither is saved.
+	uint32						muiCrimes;		//how often there's been trouble,
+	uint32						muiGangChanges;	//and how often streets have become somebody else's.  None's saved.
 
 public:
 	void		Init(void);
@@ -74,6 +76,10 @@ public:
 	uint32		GetChanges(uint8 uiLayer);
 	int32		GetRentPart(SInt32Vec2 sCell);
 	uint8		GetSafety(SInt32Vec2 sCell, bool bDark);
+	uint8		GetGang(SInt32Vec2 sCell);
+	void		SetGang(SInt32Vec2 sCell, uint8 uiGang);
+	void		FindSquaresOf(uint8 uiGang, CArrayTemplate<SInt32Vec2>* pasDest);
+	uint32		GetGangChanges(void) const;
 
 protected:
 	template<class M>

@@ -340,6 +340,10 @@ int64 CountMoney(CCityBehaviour* pcPeople)
 	{
 		iMoney += pcPeople->GetHouseholds()->Get(ui)->iMoney;
 	}
+	for (ui = 0; ui < pcPeople->NumGangs(); ui++)
+	{
+		iMoney += pcPeople->GetGang(ui)->iMoney;
+	}
 	return iMoney;
 }
 

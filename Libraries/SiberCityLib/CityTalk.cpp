@@ -292,6 +292,7 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	case PTA_SitOutside:
 	case PTA_Stroll:
 	case PTA_MeetUp:
+	case PTA_KeepStreets:
 		return true;
 	default:
 		return false;
