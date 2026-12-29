@@ -136,7 +136,7 @@ Steps
         worked out from them, as if it had always been there. That's up to about 2 ms, once, for 29 of them.
       - The gaps between puffs are filled, or a strong wind makes beads of them. What's inside a building's wall climbs it.
       - All puffs are added up for each pixel, behind what's nearer, and mixed in once, in four flat thicknesses.
-      - Moving, adding up and mixing take 0.7 to 1.2 ms a frame with one thread. The last two can be shared among threads.
+      - Moving, adding up and mixing take 0.5 to 1.2 ms a frame with one thread. The last two can be shared among threads.
       - Haze: what's left of a puff goes into the coarse cells, which carry it on until it's gone, so that it lies in still
         yards. Looked up for each pixel it took 6.3 ms; from a small table that's made as the wind steps, 0.7 to 1 ms and
         2 ms on the air's thread 5 times a second. It hardly shows, even where there's most. Yours to decide.
