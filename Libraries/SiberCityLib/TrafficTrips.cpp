@@ -39,7 +39,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TRIP_WAITS_MOST		400		//Ticks that it stands in the road for that before it drives round again.
 #define TRIP_AWAY			200		//Ticks that it's out of the city, to come back by the road's other side.
 #define TRIP_MARK_EVERY		(TRAFFIC_CELL / 2)
-#define TRIP_MARK_WIDE		200		//From its middle to each side.
+#define TRIP_MARK_WIDE		200		//From its middle to each side,
+#define TRIP_MARK_LONG		400		//and to its nose and its tail.
+#define TRIP_SPOT_CELLS		4		//Game cells looked at around a place.
+#define TRIP_MARKED_MOST	(3 * TRIP_SPOT_CELLS)
 #define TRIP_BEHIND			(TRAFFIC_CELL * 5 / 4)	//What it's so far past isn't kept for it.
 #define TRIP_PEOPLE_NEAR	(TRAFFIC_CELL * 3 / 4)
 
@@ -239,11 +242,34 @@ static size GetMarked(SInt32Vec2 sPlace, SInt32Vec2* pasCells)
 {
 	int32	i;
 
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < TRIP_SPOT_CELLS; i++)
 	{
 		pasCells[i].Init((sPlace.x + (((i & 1) != 0) ? TRIP_MARK_WIDE : -TRIP_MARK_WIDE)) / TRAFFIC_CELL, (sPlace.y + (((i & 2) != 0) ? TRIP_MARK_WIDE : -TRIP_MARK_WIDE)) / TRAFFIC_CELL);
 	}
-	return 4;
+	return TRIP_SPOT_CELLS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// And those that its nose and its tail are over there, so that nothing else comes by as it swings round.
+//
+//////////////////////////////////////////////////////////////////////////
+static size GetMarkedLong(SInt32Vec2 sPlace, SInt32Vec2 sHeading, SInt32Vec2* pasCells)
+{
+	SInt32Vec2	sEnd;
+	size		uiCells;
+	int32		iLong;
+
+	uiCells = GetMarked(sPlace, pasCells);
+	iLong = GetSquareRoot(sHeading.x * sHeading.x + sHeading.y * sHeading.y);
+	if (iLong != 0)
+	{
+		sEnd.Init(sHeading.x * TRIP_MARK_LONG / iLong, sHeading.y * TRIP_MARK_LONG / iLong);
+		uiCells += GetMarked(SInt32Vec2(sPlace.x + sEnd.x, sPlace.y + sEnd.y), &pasCells[uiCells]);
+		uiCells += GetMarked(SInt32Vec2(sPlace.x - sEnd.x, sPlace.y - sEnd.y), &pasCells[uiCells]);
+	}
+	return uiCells;
 }
 
 
@@ -254,7 +280,7 @@ static size GetMarked(SInt32Vec2 sPlace, SInt32Vec2* pasCells)
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept)
 {
-	SInt32Vec2	asCells[4];
+	SInt32Vec2	asCells[TRIP_MARKED_MOST];
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sHeading;
 	size		ui;
@@ -264,7 +290,7 @@ void CCityTraffic::MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept)
 	for (iAt = iFrom; iAt < iTo; iAt += TRIP_MARK_EVERY)
 	{
 		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
-		for (ui = GetMarked(sPlace, asCells); ui > 0; ui--)
+		for (ui = GetMarkedLong(sPlace, sHeading, asCells); ui > 0; ui--)
 		{
 			if (mpcCity->mcLayout.IsInside(asCells[ui - 1].x, asCells[ui - 1].y) && (mpcCity->mcLayout.GetGround(asCells[ui - 1].x, asCells[ui - 1].y) > CG_Street))
 			{
@@ -283,7 +309,7 @@ void CCityTraffic::MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept)
 //////////////////////////////////////////////////////////////////////////
 bool CCityTraffic::IsWayFree(SDriveWay* psWay)
 {
-	SInt32Vec2	asCells[4];
+	SInt32Vec2	asCells[TRIP_MARKED_MOST];
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sHeading;
 	size		ui;
@@ -292,7 +318,7 @@ bool CCityTraffic::IsWayFree(SDriveWay* psWay)
 	for (iAt = 0; iAt < psWay->iLength; iAt += TRIP_MARK_EVERY)
 	{
 		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
-		for (ui = GetMarked(sPlace, asCells); ui > 0; ui--)
+		for (ui = GetMarkedLong(sPlace, sHeading, asCells); ui > 0; ui--)
 		{
 			if (IsDriven(asCells[ui - 1]))
 			{
@@ -311,7 +337,7 @@ bool CCityTraffic::IsWayFree(SDriveWay* psWay)
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::HoldPeople(SDriveWay* psWay, bool bHeld)
 {
-	SInt32Vec2	asCells[4];
+	SInt32Vec2	asCells[TRIP_SPOT_CELLS];
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sHeading;
 	size		ui;
