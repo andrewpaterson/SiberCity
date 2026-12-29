@@ -1,7 +1,8 @@
 Status: parts A and B, steps 1 to 13, step 1b and the changes from your answers built by 2026-12-29. Run on Linux; the
-  Windows suites are still to be run. The ambulance's patient and the police's prisoners wait for
+  Windows suites are still to be run. The ambulance's patient and the police's prisoners came with part 7 of
   PossessionsCrimeAndGangsPlan.txt
-Next: nothing is left to build here
+Next: the ticket booth's painting, on PixelLabList.txt. Nothing else is left to build here
+Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -92,8 +93,9 @@ What comes of it:
    - Only what's behind the glass of a car, van or truck is there, so for those it's tested that no head is hidden.
    - A train's driver has a wall behind them and the controls before them, so only their head and shoulders are seen.
    - Whoever's been painted facing the ways between has <name> turned.png beside their painting. PersonPaintings.h says how
-     it's laid out. Everybody has one for sitting and driving since 2026-12-29; whoever stands in the aisle is still drawn
-     the nearest of the four ways.
+     it's laid out. Everybody has one for sitting and driving since 2026-12-29; whoever stands in the aisle is drawn
+     the nearest of the four ways until theirs come in from a branch on another computer. Closed here by the user,
+     2026-12-29.
    - The busiest street takes 2.7 ms to draw, the crowded station 3.7 and the docks 1.3, against 2.6, 3.8 and 1.3 without
      it, timed at the same moment.
 2. Every bus. Doors open at stops, and people standing in the aisle. A bus held 40, and the limit
@@ -185,9 +187,9 @@ What comes of it:
      where there were 21 in each that could hardly have moved. Blocks of flats have them as well.
    - A crane or barge that's turned with its glass away from whoever looks shows nobody. Barges stay moored: a bridge
      leaves 6 fine cells over the canal, and a wheelhouse is 11 high.
-   - Not built: the patient and the prisoners. Nothing takes either anywhere until part 7 of
-     PossessionsCrimeAndGangsPlan.txt. A police car's back seats are there for it already. The back of an ambulance
-     isn't seen into yet, and has no places.
+   - The patient and the prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt, 2026-12-29. Whoever can't walk is
+     brought out on a stretcher and driven to a bed, and whoever's caught goes in the police car if that's not much slower
+     than on foot. A patient is out of sight on the way, as the back of an ambulance isn't seen into and has no places.
 
 B. Buses and trains as a service
 ================================
