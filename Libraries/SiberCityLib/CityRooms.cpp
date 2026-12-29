@@ -264,6 +264,28 @@ uint16 CCityRooms::AddHome(SCityHome* psHome)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of the last lot's that was added, which has no rooms.  Those after it are numbered one less.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::RemoveHome(uint16 uiHome)
+{
+	SLotRooms*	psLot;
+	SCityRoom*	psRoom;
+	size		ui;
+
+	psLot = masLots.Get(masHomes.Get(uiHome)->uiLot);
+	for (ui = psLot->uiFirstRoom; ui < masRooms.NumElements(); ui++)
+	{
+		psRoom = masRooms.Get(ui);
+		psRoom->uiHome = (uint16)(((psRoom->uiHome != CITY_NONE) && (psRoom->uiHome > uiHome)) ? psRoom->uiHome - 1 : psRoom->uiHome);
+	}
+	masHomes.RemoveAt(uiHome, true);
+	psLot->uiHomes--;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Of the last lot added.
 //
 //////////////////////////////////////////////////////////////////////////

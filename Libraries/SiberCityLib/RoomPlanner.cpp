@@ -447,12 +447,29 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 			{
 				miHouseStorey = 0;
 				mbHouseBath = false;
+				DropBareHouse();
 				miHouseStoreys = (mpsLot->eUse == LU_Shops) ? Lesser(mpsUnit->iStoreys - miStorey, 2) : mpsUnit->iStoreys;
 				muiHouse = AddHome((mpsLot->eUse == LU_Shops) ? HK_OverShop : HK_House, 0);
 			}
 		}
 		PlanStorey();
 	}
+	DropBareHouse();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One over a shop that has room for its landing and nothing else isn't anybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::DropBareHouse(void)
+{
+	if ((muiHouse != CITY_NONE) && (mpcRooms->GetHome(muiHouse)->uiRooms == 0))
+	{
+		mpcRooms->RemoveHome(muiHouse);
+	}
+	muiHouse = CITY_NONE;
 }
 
 

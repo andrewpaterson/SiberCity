@@ -124,6 +124,7 @@ public:
 
 	void			AddLot(size uiLot);
 	uint16			AddHome(SCityHome* psHome);
+	void			RemoveHome(uint16 uiHome);
 	uint16			AddRoom(SCityRoom* psRoom);
 	void			AddCore(size uiLot, SRoomCore* psCore);
 	void			AddCrossing(SRoomCrossing* psCrossing);

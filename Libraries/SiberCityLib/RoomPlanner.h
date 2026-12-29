@@ -220,6 +220,7 @@ protected:
 	void			PlanUnit(int32 iUnit);
 	int32			GetGlassStoreys(void);
 	void			PlanStorey(void);
+	void			DropBareHouse(void);
 
 	uint16			Get(int32 x, int32 y);
 	void			Set(int32 x, int32 y, uint16 uiCell);
