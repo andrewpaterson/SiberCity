@@ -399,7 +399,7 @@ void TestCityCrimes(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(4, TEST_CRIME_TOWN, TEST_CRIME_TOWN);
+	cMaker.Make(6, TEST_CRIME_TOWN, TEST_CRIME_TOWN);
 	TestMuggings(&cMaker);
 	TestShopThefts(&cMaker);
 	TestBurglaries(&cMaker);
