@@ -145,12 +145,17 @@ void CCityView::SetGround(int32 iGround)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// By hand.  They're then kept, unless someone who's followed (bFollows) goes in, up, down or out.
+// By hand, a storey at a time and always looked down into.  They're then kept, unless someone who's followed (bFollows) goes in,
+// up, down or out.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 {
 	miStorey = bFollows ? miStorey : -1;
+	if (iLevels % LEVELS_IN_STOREY == 0)
+	{
+		iLevels += (iLevels > miLevels) ? 1 : -1;
+	}
 	SetLevels(Greater(1, Lesser(iLevels, CITY_VIEW_ALL_LEVELS)));
 }
 

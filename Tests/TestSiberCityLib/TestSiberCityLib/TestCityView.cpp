@@ -92,6 +92,17 @@ static void TestCityViewStoreys(CCityGrid* pcGrid)
 	cView.ShowStorey(-1, 32);
 	AssertInt(CITY_AREA_OWN_GROUND, cView.GetGround());
 
+	//Whole storeys at a time, looked down into, whichever way it's changed.
+	cView.Init(SInt32Vec2(10, 20), 3);
+	cView.ChooseLevels(cView.GetLevels() + 1, false);
+	AssertInt(5, cView.GetLevels());
+	cView.ChooseLevels(cView.GetLevels() - 1, false);
+	AssertInt(3, cView.GetLevels());
+	cView.ChooseLevels(CITY_VIEW_ALL_LEVELS - 1, false);
+	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
+	cView.ChooseLevels(cView.GetLevels() - 1, false);
+	AssertInt(CITY_VIEW_ALL_LEVELS - 2, cView.GetLevels());
+
 	cView.ChooseLevels(0, false);
 	AssertInt(1, cView.GetLevels());
 	cView.ChooseLevels(CITY_VIEW_ALL_LEVELS + 7, false);
