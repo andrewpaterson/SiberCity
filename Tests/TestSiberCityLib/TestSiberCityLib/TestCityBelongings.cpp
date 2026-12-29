@@ -58,7 +58,7 @@ static void TestValuableTable(void)
 	{
 		psValuable = GetValuable(uiThing);
 		AssertTrue(psValuable->uiWorth >= (IsKeepsake(uiThing) ? 12 : 40));
-		AssertTrue((psValuable->uiLiked > 0) != IsKeepsake(uiThing));		//Those are for visitors,
+		AssertTrue((psValuable->uiLiked > 0) != (IsKeepsake(uiThing) || ((uiThing >= VA_Pipe) && (uiThing <= VA_Automatic))));		//Those are for visitors,
 		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and aren't on a shelf.
 		AssertTrue(psValuable->uiLiked <= 100);
 		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_Armful));	//Nobody walks home with more.
@@ -75,7 +75,7 @@ static void TestValuableTable(void)
 	}
 	AssertInt(20, iOrnaments);
 	AssertInt(8, iKeepsakes);
-	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET, uiSold);
+	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET | SOLD_CROOKED, uiSold);
 	AssertTrue(GetValuable(VA_Num) == NULL);
 	AssertInt(VALUABLE_NONE, FindValuableOf(0));
 	AssertInt(VALUABLE_NONE, FindValuableOf(PR_Sofa));
@@ -428,7 +428,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
 		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
 		psPlace = pcVehicles->GetPlace((psVehicle->uiOwnPlace != BEHAVIOUR_NONE) ? psVehicle->uiOwnPlace : psVehicle->uiPlace);
-		iWrong += ((psVehicle->uiOwnerKind != VO_Dealer) && (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY)) &&		//TestCityDealers has those.
+		iWrong += ((psVehicle->uiOwnerKind != VO_Dealer) && (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? ((psVehicle->uiKind == VK_ArmouredVan) ? (uint8)VK_Police : psVehicle->uiKind) : PARKING_FOR_ANY)) &&		//TestCityDealers has those.
 			((psVehicle->uiOwnerKind != VO_Household) || !IsKeptForSale(psPlace->uiKeptFor))) ? 1 : 0;		//It's where they bought it until they drive it home.
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{

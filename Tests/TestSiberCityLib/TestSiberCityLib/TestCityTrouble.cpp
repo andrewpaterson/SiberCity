@@ -201,7 +201,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	uint16					uiLatest;
 	CArrayTemplate<bool>	abThere;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 17 * 60, 20000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 20000, 0);		//Its few officers are at work by day.
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
 	sStation = FindStation(pcMaker);

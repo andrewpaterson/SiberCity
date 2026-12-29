@@ -245,16 +245,26 @@ static void TestDoorsUsed(Ptr<CCitySimulation> pSimulation)
 }
 
 
+//Whoever's kept from delivering for as long as the doors are looked at.
+struct SWasDelivering
+{
+	uint16	uiWho;
+	uint8	uiStep;
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// None of them has been wanted for a long while, nobody walks up to any and nobody delivers any more.
+// None of them has been wanted for a long while, nobody walks up to any and nobody delivers any more.  Whoever did has to be put back to it
+// before the city goes on.
 //
 //////////////////////////////////////////////////////////////////////////
-static void WantNone(CAreaDoors* pcDoors, CCityBehaviour* pcPeople)
+static void WantNone(CAreaDoors* pcDoors, CCityBehaviour* pcPeople, CArrayTemplate<SWasDelivering>* pasDelivering)
 {
 	CCityWalkers*	pcWalkers;
 	size			ui;
 	uint16			uiWho;
+	SWasDelivering	sWas;
 
 	for (ui = 0; ui < pcDoors->NumDoors(); ui++)
 	{
@@ -269,7 +279,10 @@ static void WantNone(CAreaDoors* pcDoors, CCityBehaviour* pcPeople)
 	{
 		if (pcPeople->GetTaskOf(uiWho) == PTA_Deliver)
 		{
-			pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask = CTA_Leave;
+			sWas.uiWho = uiWho;
+			sWas.uiStep = pcPeople->GetSteps()->Get(uiWho)->uiStep;
+			pasDelivering->Add(&sWas);
+			pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask = PTA_StandReady;
 			pcPeople->GetSteps()->Get(uiWho)->uiStep = 0;	//It has fewer.
 		}
 	}
@@ -286,6 +299,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 {
 	CAreaDoors				cDoors;
 	CArrayTemplate<uint32>	auiBefore;
+	CArrayTemplate<SWasDelivering>	asDelivering;
 	CCityBehaviour*			pcPeople;
 	SAreaDoor*				psDoor;
 	size					ui;
@@ -297,6 +311,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	pcPeople = pSimulation->GetBehaviour();
 	pArea->Show(sCell, LEVELS_IN_STOREY);
 	KeepColours(pArea->GetImage(), &auiBefore);
+	asDelivering.Init();
 	cDoors.Init(pcStore);
 	cDoors.Find(pArea);
 	iTick = pSimulation->GetTicks();
@@ -320,7 +335,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 		AssertTrue(iOpen <= 6);
 
 		//It's half way down, and then all the way.
-		WantNone(&cDoors, pcPeople);
+		WantNone(&cDoors, pcPeople, &asDelivering);
 		iTick += SHUTTER_TICKS / 2;
 		cDoors.Choose(pArea, &pSimulation, iTick);
 		pArea->Draw();
@@ -340,6 +355,12 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 		}
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	}
+	for (ui = 0; ui < asDelivering.NumElements(); ui++)
+	{
+		pcPeople->GetSteps()->Get(asDelivering.Get(ui)->uiWho)->sWant.uiTask = PTA_Deliver;
+		pcPeople->GetSteps()->Get(asDelivering.Get(ui)->uiWho)->uiStep = asDelivering.Get(ui)->uiStep;
+	}
+	asDelivering.Kill();
 	auiBefore.Kill();
 	cDoors.Kill();
 	return bHalf;

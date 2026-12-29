@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define FIGHTS_PEOPLE		2000
@@ -53,8 +54,17 @@ struct SFightSeen
 	int32		iInRoad;
 	uint16		uiWatching;
 	bool		bStreet;
+	bool		bArmed;		//One of them has a weapon.
 	bool		bSeen;		//This tick.
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether either of them has something to show or use, which can end a fight as soon as it's begun.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsArmedFight(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiOther) { return (pcPeople->GetWeapon(uiWho) != WE_None) || (pcPeople->GetWeapon(uiOther) != WE_None); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -69,6 +79,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 	CCityBehaviour*			pcPeople;
 	SFight*					psFight;
 	CArrayTemplate<uint16>	auiBegan;	//By person who began one, the ticks since.
+	CArrayTemplate<uint8>	auiArmed;	//Whether it was with a weapon.
 	uint16					uiNone;
 	uint16					uiWho;
 	int32					iTick;
@@ -85,6 +96,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 	{
 		auiBegan.Add(&uiNone);
 	}
+	InitFilled(&auiArmed, pcPeople->NumWhos(), (uint8)0);
 	for (iTick = 0; iTick < FIGHTS_DAYS * 24 * 60 * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
@@ -97,18 +109,20 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 			psFight = pcPeople->GetFight(ui);
 			uiWho = psFight->uiWho;
 			*piFights += (*auiBegan.Get(uiWho) == 0) ? 1 : 0;
+			*auiArmed.Get(uiWho) = (uint8)(((*auiBegan.Get(uiWho) == 0) ? 0 : *auiArmed.Get(uiWho)) | (IsArmedFight(pcPeople, uiWho, psFight->uiOther) ? 1 : 0));
 			(*auiBegan.Get(uiWho))++;
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->IsFighting(uiWho))
 			{
-				*piShort += (*auiBegan.Get(uiWho) < 10) ? 1 : 0;
+				*piShort += ((*auiBegan.Get(uiWho) < 10) && (*auiArmed.Get(uiWho) == 0)) ? 1 : 0;
 				*piLong += (*auiBegan.Get(uiWho) > 15) ? 1 : 0;
 				*auiBegan.Get(uiWho) = 0;
 			}
 		}
 	}
+	auiArmed.Kill();
 	auiBegan.Kill();
 	pSimulation = NULL;
 	cMaker.Kill();
@@ -118,7 +132,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 //////////////////////////////////////////////////////////////////////////
 //
 // There are 3 to 7 a day for each 2,000 people, and some more in a city's first days, of 10 to 15 minutes each.  Hardly any go on
-// when somebody's got away.  One city may have four times as many as another, so it's four together.
+// when somebody's got away, and only one with a weapon is over sooner.  One city may have four times as many as another, so it's four together.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestFightsEachDay(void)
@@ -213,6 +227,7 @@ static void TestFightsWatched(void)
 	int32						iWrongLong;
 	int32						iRan;
 	int32						iLate;
+	int32						iArmed;
 	int32						iMinutes;
 	bool						bRan;
 	int32						iLongInRoad;
@@ -234,6 +249,7 @@ static void TestFightsWatched(void)
 	iWrongShown = 0;
 	iWrongLong = 0;
 	iRan = 0;
+	iArmed = 0;
 	iLate = 0;
 	iLongInRoad = 0;
 	for (iTick = 0; iTick < FIGHTS_WATCHED * TICKS_IN_MINUTE; iTick++)
@@ -266,6 +282,7 @@ static void TestFightsWatched(void)
 				sSeen.iTicks = 0;
 				sSeen.iInRoad = 0;
 				sSeen.uiWatching = 0;
+				sSeen.bArmed = IsArmedFight(pcPeople, sSeen.auiWhos[0], sSeen.auiWhos[1]);
 				sSeen.bStreet = (psFight->iStorey == 0) && (pcPeople->GetParts()->pcWays->GetRoomAt(psFight->sPlace) == CITY_NONE);
 				psSeen = asSeen.Add(&sSeen);
 			}
@@ -293,12 +310,13 @@ static void TestFightsWatched(void)
 			{
 				continue;
 			}
+			iArmed += psSeen->bArmed ? 1 : 0;
 			iDone++;
 			bRan = (psSeen->iTicks < FIGHT_TICKS_LEAST) && ((pcPeople->GetTaskOf(psSeen->auiWhos[0]) == CTA_Leave) || (pcPeople->GetTaskOf(psSeen->auiWhos[1]) == CTA_Leave));
-			iRan += bRan ? 1 : 0;
+			iRan += (bRan && !psSeen->bArmed) ? 1 : 0;
 			iMinutes = (uint16)(pcPeople->GetNow() - psSeen->uiBegan);
-			iWrongLong += (!bRan && ((iMinutes < FIGHT_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST))) ? 1 : 0;
-			iLate += (!bRan && (psSeen->iTicks < FIGHT_TICKS_LEAST)) ? 1 : 0;
+			iWrongLong += (!bRan && (((iMinutes < FIGHT_LEAST) && !psSeen->bArmed) || (psSeen->iTicks > FIGHT_TICKS_MOST))) ? 1 : 0;
+			iLate += (!bRan && !psSeen->bArmed && (psSeen->iTicks < FIGHT_TICKS_LEAST)) ? 1 : 0;
 			iLongInRoad += (psSeen->iInRoad > FIGHT_ROAD_LONGEST) ? 1 : 0;
 			iStreet += psSeen->bStreet ? 1 : 0;
 			iWatched += (psSeen->bStreet && (psSeen->uiWatching > 0)) ? 1 : 0;
@@ -306,7 +324,7 @@ static void TestFightsWatched(void)
 			asSeen.RemoveAt(ui - 1, false);
 		}
 	}
-	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road.  ", IntToString(iRan), " ran early", NULL);
+	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road.  ", IntToString(iArmed), " were with a weapon, and of the others ", IntToString(iRan), " ran early", NULL);
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
 	AssertTrue(iRoad > 1);	//Only those that begin near a kerb may.

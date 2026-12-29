@@ -197,7 +197,7 @@ static void LookAtBeds(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSeen
 		if (ui == pcPeople->NumLifts())
 		{
 			*pauiSeen->Get(uiWho) &= (uint8)~TEST_LIFTS_WARD;
-			((pcPeople->GetTaskOf(uiWho) == PTA_LieInWard) ? psSeen->iInBed : psSeen->iGaveUp)++;
+			(((pcPeople->GetTaskOf(uiWho) == PTA_LieInWard) || (pcPeople->GetTaskOf(uiWho) == PTA_BeHealed)) ? psSeen->iInBed : psSeen->iGaveUp)++;		//The badly hurt have a healing tank.
 		}
 	}
 }
