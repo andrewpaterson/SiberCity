@@ -264,7 +264,6 @@ void TestAreaDrawerThreads(void)
 	cMaker.Make(4, 128, 96, 40);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	cThreads.Init(8);
-	auiColours.Init();
 	gcObjects.DisableValidation();
 	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333);
 	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333, &cThreads, CCO_BGR);
@@ -281,6 +280,7 @@ void TestAreaDrawerThreads(void)
 			uiLights += pOne->GetGlow()->NumLights();
 			KeepColours(pOne->GetImage(), &auiColours);
 			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiColours));
+			auiColours.Kill();
 			for (y = 0; y < 333; y++)
 			{
 				for (x = 0; x < 430; x++)
@@ -296,7 +296,6 @@ void TestAreaDrawerThreads(void)
 	gcObjects.ValidateObjectsConsistency();
 	pMany = NULL;
 	pOne = NULL;
-	auiColours.Kill();
 	cThreads.Kill();
 	cStore.Kill();
 	cMaker.Kill();
