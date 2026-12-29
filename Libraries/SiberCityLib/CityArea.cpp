@@ -809,6 +809,10 @@ void CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int3
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::Draw(CAreaOver* pcOver)
 {
+	if (pcOver == NULL)
+	{
+		mcGlow.GetHeadlights()->Clear();		//The vehicles that they're on aren't there either.
+	}
 	mcDrawer.Draw((uint32*)mpImage->GetData(), pcOver);
 	mpImage->Changed();
 }
