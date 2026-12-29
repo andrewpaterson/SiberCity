@@ -426,6 +426,12 @@ public:
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
+	bool				FindJob(SJob* psDest) override;
+	uint8				OpenForJob(SJob* psJob) override;
+	bool				FindHomeRobbery(SJob* psDest);
+	int32				GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy);
+	void				FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, CArrayTemplate<uint16>* pauiDest);
+	bool				FindForJob(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	uint16				FindDetective(SPlace sTo) override;
 	bool				IsLawKept(SPlace sPlace, uint8 uiKind) override;
 	bool				LooksAway(uint16 uiOfficer, uint16 uiWho) override;

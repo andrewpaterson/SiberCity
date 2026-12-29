@@ -185,6 +185,10 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Protection,	"Asking for protection money",		"Off to a shop for protection money"},
 	{PTA_Avenge,		"Paying ~ back for one of their gang",	"After ~, for one of their gang"},
 	{PTA_AskRound,		"Asking round about a killing",		"Off to ask round about a killing"},
+	{PTA_Job,			"Robbing somewhere with their gang",	"Off to rob somewhere with their gang"},
+	{PTA_JobOutside,	"Looking out for their gang",		"Off to look out for their gang"},
+	{PTA_JobDrive,		"Waiting with a car for their gang",	"Off to find a car for their gang"},
+	{PTA_HeldUp,		"Held up by ~",						NULL},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},
@@ -504,7 +508,7 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 //////////////////////////////////////////////////////////////////////////
 void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 {
-	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay", "letting a family's people go for money" };
+	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay", "letting a family's people go for money", "robbing somebody at home", "robbing a bank" };
 	SPrisoner*			psPrisoner;
 	size				uiStart;
 	int32				iDays;

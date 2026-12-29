@@ -87,6 +87,7 @@
     <ClCompile Include="TestCityProtection.cpp" />
     <ClCompile Include="TestCityFeuds.cpp" />
     <ClCompile Include="TestCityLaw.cpp" />
+    <ClCompile Include="TestCityJobs.cpp" />
     <ClCompile Include="TestCityBelongings.cpp" />
     <ClCompile Include="TestCityCouples.cpp" />
     <ClCompile Include="TestCityDeciding.cpp" />

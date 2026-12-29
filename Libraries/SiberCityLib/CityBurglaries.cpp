@@ -395,8 +395,15 @@ void CCityBehaviour::MakeSafe(uint16 uiWhat, uint16 uiHow)
 bool CCityBehaviour::HasBrokenIn(uint16 uiWho, uint16 uiUnit)
 {
 	SCrime*	psCrime;
+	SJob*	psJob;
 	uint16	uiInto;
 
+	psJob = FindJobOf(uiWho);
+	if ((psJob != NULL) && (psJob->uiState > JS_Gathers))
+	{
+		uiInto = GetArea(psJob->uiWhat)->uiHome;
+		return (uiInto == uiUnit) || (mcCodes.GetOuter(uiInto) == uiUnit);
+	}
 	psCrime = FindCrimeBy(uiWho);
 	if ((psCrime == NULL) || (psCrime->uiKind != CRM_Burglary) || (psCrime->uiWho != uiWho) || (psCrime->uiState == CRS_Going))
 	{
