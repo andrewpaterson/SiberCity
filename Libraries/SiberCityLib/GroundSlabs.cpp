@@ -41,6 +41,8 @@ const SGroundSlab	gasGroundSlabs[] =
 
 	{FK_Cobble,		"cobble slab",			86},
 	{FK_Cobble,		"wet cobble slab",		14},
+	{FK_Gravel,		"gravel slab",			70},
+	{FK_Gravel,		"driven gravel slab",	30},
 	{FK_Earth,		"waste ground slab",	60},
 	{FK_Earth,		"rubble ground slab",	40},
 
@@ -63,6 +65,10 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_RoofGravel,		"roof gravel slab",				72},
 	{FK_RoofGravel,		"walked roof gravel slab",		28},
 	{FK_CorrugatedSteel,	"steel roof slab",			100},
+	{FK_WiredGlass,		"glass roof slab",				100},	//The same bars in both.
+	{FK_LitGlassPane,	"lit glass roof slab",			100},
+	{FK_PatchedSheet,	"old sheet roof slab",			75},
+	{FK_PatchedSheet,	"mended sheet roof slab",		25},
 	{FK_CapsuleShell,	"plain shell roof slab",		80},
 	{FK_CapsuleShell,	"shell roof slab",				20},
 	{FK_TinRoof,		"tin roof slab",				60},	//The slum's, made by "PaintCity grounds tin".
@@ -183,7 +189,8 @@ bool CGroundSlabs::HasSlabs(uint16 uiKind)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundSlabs::IsRoof(uint16 uiKind)
 {
-	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell) || (uiKind == FK_TinRoof);
+	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell) || (uiKind == FK_TinRoof)
+		|| (uiKind == FK_WiredGlass) || (uiKind == FK_LitGlassPane) || (uiKind == FK_PatchedSheet);
 }
 
 

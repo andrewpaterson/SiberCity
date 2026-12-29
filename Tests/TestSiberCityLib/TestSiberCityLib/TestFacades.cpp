@@ -378,6 +378,55 @@ void TestPaintedGround(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A kind with a picture of its own has it on what stands anywhere in a game
+// cell, and another kind there is as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPlainKinds(void)
+{
+	CFacades		cFacades;
+	CColourPicture	cGuide;
+	CColourPicture	cPainted;
+	SFinePattern	sPattern;
+	int32			aiChanged[2];
+	int32			iKind;
+	int32			x;
+	int32			y;
+
+	EmptyFacadePictures();
+	SavePlacesPicture(FACADE_WIDTH, FACADE_HEIGHT, "Facades", GetFineKind(FK_ConcreteColumn)->szWords);
+	cFacades.Init(TEST_FACADE_PICTURES);
+	AssertNotNull((void*)cFacades.FindPlain(FK_ConcreteColumn));
+	AssertNotNull((void*)cFacades.FindWall(FK_ConcreteColumn));
+	AssertNull((void*)cFacades.FindPlain(FK_ConcreteBarrier));
+
+	cGuide.Init();
+	cPainted.Init();
+	for (iKind = 0; iKind < 2; iKind++)
+	{
+		memset(&sPattern, 0, sizeof(SFinePattern));
+		FillPattern(&sPattern, 2, 2, 0, 6, 6, PATTERN_SIZE, (iKind == 0) ? FK_ConcreteColumn : FK_ConcreteBarrier);
+		DrawGuide(&cGuide, &sPattern, 0, 0, NULL, NULL, NULL);
+		DrawGuide(&cPainted, &sPattern, 0, 0, NULL, NULL, &cFacades);
+		aiChanged[iKind] = 0;
+		for (y = 0; y < cPainted.GetHeight(); y++)
+		{
+			for (x = 0; x < cPainted.GetWidth(); x++)
+			{
+				aiChanged[iKind] += (cPainted.Get(x, y) != cGuide.Get(x, y)) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(2 * 4 * (FACADE_WIDTH / PATTERN_SIZE) * FACADE_HEIGHT, aiChanged[0]);	//Its two sides that are seen, and not its top.
+	AssertInt(0, aiChanged[1]);
+	cPainted.Kill();
+	cGuide.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A wall between rooms is painted on the side that's seen from the room,
 // from the lower or the upper half of its picture, and an outside wall is
 // its style's lining there.
@@ -649,6 +698,7 @@ void TestFacades(void)
 	TestCliffWalls();
 	TestCliffOnSlope();
 	TestPaintedGround();
+	TestPlainKinds();
 	TestPaintedInsides();
 	TestPaintedFans();
 	TestFenceSeenThrough();

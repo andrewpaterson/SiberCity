@@ -111,6 +111,9 @@ which writes for the 20 most used pictures not yet made:
 Guides and sheets are in each thing's true colours, with the joints between slabs and along kerbs already drawn, and
 with the walls and the ground that are painted.
 
+A picture in `Facades` with only a kind's name, such as `concrete column`, 40 by 48, is for that kind wherever it is and
+not only at a game cell's edge: the motorway's barriers, beams and piers, and posts.
+
 Walls are painted first. Have PixelLab's edit redraw a sheet from `FacadeGuides`, for 1 generation, and save it under
 the same name in `Facades`. `scripts/wallsheets` has what was painted, and `PaintCity walls finish` cuts it up so
 that a sheet has one plain wall all over. Say what each block is, ask for the style of the strip at the top, and say there's to
@@ -126,6 +129,7 @@ tiles have there. It's repeated everywhere, so it must be nearly plain.
 A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt, a yard's concrete, an alley, waste ground or a
 roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
 kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
+The glass and old sheet roofs of workshops are slabs too, and `scripts/plainblocks` has how they, the gravel and the motorway were painted.
 The canal's water is four such slabs and an oily one, made by `PaintCity grounds water`: no ripple crosses a slab's
 edge, so they need no matching.
 

@@ -117,6 +117,7 @@ public:
 	bool			IsGround(size uiPicture);
 	bool			HasYellowLine(size uiPicture);
 	bool			HasSlab(size uiPicture);
+	bool			HasLitSlab(size uiPicture);
 	bool			IsPart(size uiPicture);
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);

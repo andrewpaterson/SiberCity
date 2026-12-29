@@ -452,11 +452,11 @@ static void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 			}
 			if (psFeatures->uiThing != RT_Sheet)
 			{
-				uiCover = (uint16)((((x & 3) == 0) || ((y & 3) == 0)) ? FK_SteelGirder : ((psFeatures->uiThing == RT_LitGlass) ? FK_LitGlassPane : FK_WiredGlass));
+				uiCover = (uint16)((psFeatures->uiThing == RT_LitGlass) ? FK_LitGlassPane : FK_WiredGlass);	//The bars are in its painting.
 			}
 			else
 			{
-				uiCover = ((x & 3) == 0) ? (uint16)FK_PatchedSheet : (uint16)FK_CorrugatedSteel;
+				uiCover = FK_PatchedSheet;
 			}
 			FillPattern(psPattern, x, y, 1, x + 1, y + 1, iTop, psStyle->uiWall);
 			FillPattern(psPattern, x, y, iTop - 1, x + 1, y + 1, iTop, uiCover);

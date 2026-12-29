@@ -394,6 +394,7 @@ void CFacades::Init(const char* szDirectory)
 	masFacades.Init();
 	masGrounds.Init();
 	masInsides.Init();
+	masPlains.Init();
 	masFans.Init();
 	masWindows.Init();
 	mpasSwitched.Init();
@@ -407,6 +408,7 @@ void CFacades::Init(const char* szDirectory)
 		AddSheets(szDirectory);
 		FindSwitched();
 		AddGrounds(szDirectory);
+		AddPlains(szDirectory);
 		AddInsides(szDirectory);
 	}
 }
@@ -521,6 +523,7 @@ void CFacades::Kill(void)
 	masWindows.Kill();
 	masFans.Kill();
 	masInsides.Kill();
+	masPlains.Kill();
 	masGrounds.Kill();
 	masFacades.Kill();
 }
@@ -565,6 +568,35 @@ void CFacades::AddGrounds(const char* szDirectory)
 		if (LoadPainted(szDirectory, "Grounds", sGround.uiKind, GROUND_WIDTH, GROUND_HEIGHT, sGround.asPixels))
 		{
 			masGrounds.Add(&sGround);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kind has one if there's a picture with its name, one level high.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddPlains(const char* szDirectory)
+{
+	SFacade		sPlain;
+	uint16		uiKind;
+	int32		i;
+
+	for (uiKind = 0; uiKind < FK_Max; uiKind++)
+	{
+		if (LoadPainted(szDirectory, "Facades", uiKind, FACADE_WIDTH, FACADE_HEIGHT, sPlain.aasPixels[0]))
+		{
+			for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+			{
+				sPlain.auiKinds[i] = uiKind;
+			}
+			for (i = 1; i < LOOK_SHEETS; i++)
+			{
+				memcpy(sPlain.aasPixels[i], sPlain.aasPixels[0], sizeof(sPlain.aasPixels[0]));
+			}
+			masPlains.Add(&sPlain);
 		}
 	}
 }
@@ -1006,14 +1038,41 @@ const SFacade* CFacades::Find(const uint16* puiKinds)
 //////////////////////////////////////////////////////////////////////////
 const SFacade* CFacades::FindWall(uint16 uiKind)
 {
-	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
-	int32	i;
+	const SFacade*	psPlain;
+	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32			i;
+
+	psPlain = FindPlain(uiKind);
+	if (psPlain != NULL)
+	{
+		return psPlain;
+	}
 
 	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
 	{
 		auiKinds[i] = uiKind;
 	}
 	return Find(auiKinds);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL for a kind that has none, which most haven't.
+//
+//////////////////////////////////////////////////////////////////////////
+const SFacade* CFacades::FindPlain(uint16 uiKind)
+{
+	size	ui;
+
+	for (ui = 0; ui < masPlains.NumElements(); ui++)
+	{
+		if (masPlains.Get(ui)->auiKinds[0] == uiKind)
+		{
+			return masPlains.Get(ui);
+		}
+	}
+	return NULL;
 }
 
 

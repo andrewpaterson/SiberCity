@@ -521,16 +521,19 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 		return false;
 	}
 	iIn = (psHit->eFace == GF_East) ? psHit->x : psHit->y;
-	if (iIn == 0)
+	if ((iIn == 0) && GetInsideColour(psWalls, pcFacades, psPattern, psHit, iAcross, iDown, psDest))
 	{
-		return GetInsideColour(psWalls, pcFacades, psPattern, psHit, iAcross, iDown, psDest);
+		return true;
 	}
 	if (iIn != PATTERN_SIZE - 1)
 	{
-		return false;
+		psFacade = pcFacades->FindPlain(psHit->uiKind);
 	}
-	psFacade = psWalls->apsFacades[psHit->eFace];
-	if (psFacade == NULL)
+	else
+	{
+		psFacade = psWalls->apsFacades[psHit->eFace];
+	}
+	if ((psFacade == NULL) && (iIn == PATTERN_SIZE - 1))
 	{
 		if (psHit->uiKind != psWalls->uiWall)
 		{

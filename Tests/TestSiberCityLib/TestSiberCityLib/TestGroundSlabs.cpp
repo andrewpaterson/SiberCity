@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "SiberCityLib/ChangingPictures.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/GroundSlabs.h"
@@ -121,8 +122,8 @@ void TestGroundSlabParts(void)
 	cSlabs.Init(TEST_SLAB_PICTURES);
 	AssertSize(NumGroundSlabs() * 2 * SLAB_PARTS, cSlabs.NumParts());
 	AssertTrue(cSlabs.HasSlabs(FK_Asphalt));
-	AssertFalse(cSlabs.HasSlabs(FK_Gravel));
-	AssertSize(SLAB_NONE, cSlabs.Find(FK_Gravel, 5, 5));
+	AssertFalse(cSlabs.HasSlabs(FK_TactilePaving));
+	AssertSize(SLAB_NONE, cSlabs.Find(FK_TactilePaving, 5, 5));
 	aiUses[0] = 0;
 	aiUses[1] = 0;
 	iWrong = 0;
@@ -251,6 +252,68 @@ void TestGroundSlabsInCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A glass roof's lit panes go out, though they're a slab's, and its dark ones never do.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLitRoofs(void)
+{
+	CCityMaker			cMaker;
+	CPictureStore		cStore;
+	CChangingPictures	cChanging;
+	SChangingPicture*	psChanging;
+	STurnedPattern		sTop;
+	SInt32Vec2			sPlace;
+	size				uiShown;
+	int32				iLit;
+	int32				iDark;
+	int32				iWrong;
+	int32				iTop;
+	int32				x;
+	int32				y;
+
+	cMaker.Init();
+	cMaker.Make(1);
+	SaveTestSlabs(0, 40);	//Some of each is as orange as a lit pane.
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_SLAB_PICTURES);
+	cChanging.Init(&cStore, cMaker.mcGrid.GetPropTable());
+	iLit = 0;
+	iDark = 0;
+	iWrong = 0;
+	uiShown = 0;
+	for (y = 0; y < cMaker.mcLayout.GetDepth(); y += 2)
+	{
+		for (x = 0; x < cMaker.mcLayout.GetWidth(); x += 2)
+		{
+			iTop = cMaker.mcGrid.GetLevels(x, y) - 1;
+			sTop = cMaker.mcGrid.GetPattern(x, y, iTop);
+			if ((sTop.uiPattern == PATTERN_AIR) || !cStore.FindShownCell(x, y, iTop, &uiShown, &sPlace) || !cStore.HasSlab(uiShown))
+			{
+				continue;
+			}
+			psChanging = cChanging.Get(uiShown);
+			if (cStore.HasLitSlab(uiShown))
+			{
+				iLit++;
+				iWrong += ((psChanging == NULL) || (psChanging->eChange != PC_Window)) ? 1 : 0;
+			}
+			else
+			{
+				iDark++;
+				iWrong += (psChanging != NULL) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLit > 20);
+	AssertTrue(iDark > 1000);
+	cChanging.Kill();
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestGroundSlabs(void)
@@ -262,6 +325,7 @@ void TestGroundSlabs(void)
 	TestGroundSlabWeights();
 	TestGroundSlabParts();
 	TestGroundSlabsInCity();
+	TestLitRoofs();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

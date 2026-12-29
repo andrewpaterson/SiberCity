@@ -151,6 +151,7 @@ protected:
 	CArrayTemplate<SFacade>			masFacades;
 	CArrayTemplate<SPaintedGround>	masGrounds;
 	CArrayTemplate<SPaintedInside>	masInsides;
+	CArrayTemplate<SFacade>			masPlains;		//All of one kind, painted wherever in a game cell they are and not only at its edge.
 	CArrayTemplate<SPaintedFan>		masFans;
 	CArrayTemplate<SPaintedWindow>	masWindows;		//A level of a storey each.
 	float							mafCos[FAN_TURNS];	//Of each of a fan's turns.
@@ -164,6 +165,7 @@ public:
 	size			NumFacades(void) const;
 	const SFacade*	Find(const uint16* puiKinds);
 	const SFacade*	FindWall(uint16 uiKind);
+	const SFacade*	FindPlain(uint16 uiKind);
 	size			NumGrounds(void) const;
 	bool			HasFan(const uint16* puiKinds);
 	bool			IsFan(const SFacade* psFacade);
@@ -186,6 +188,7 @@ protected:
 	ARGB32			GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, int32 iDown, const SFacadeLook* psLook);
 	bool			GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDown, int32 iTurn, ARGB32* psDest);
 	void			AddGrounds(const char* szDirectory);
+	void			AddPlains(const char* szDirectory);
 	void			AddInsides(const char* szDirectory);
 };
 

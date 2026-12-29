@@ -21,6 +21,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <string.h>
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/Facades.h"
 #include "SiberCityLib/LinePlanner.h"
 #include "SiberCityLib/PictureStore.h"
 #include "Commands.h"
@@ -54,6 +55,9 @@ struct SRampHit
 {
 	uint16		uiKind;
 	bool		bTop;
+	float64		x;		//Fine cells in the tile.
+	float64		y;
+	float64		z;
 };
 
 
@@ -64,6 +68,7 @@ protected:
 	CCityMaker					mcMaker;
 	CPictureList				mcList;
 	CPictureStore				mcStore;
+	CFacades					mcFacades;
 	CArrayTemplate<SRampCell>	masCells;
 	size						muiRoad;		//A picture that's all road, and one that's all what's under it.
 	size						muiUnder;
@@ -82,6 +87,7 @@ protected:
 	void		FindCells(SLayoutLine* psLine);
 	void		AddCell(SLayoutLine* psLine, int32 iAlong, int32 iOut, bool bMirror, int32 iUnder);
 	bool		FindHit(SRampHit* psHit, SRampCell* psCell, int32 x, int32 y);
+	ARGB32		GetSide(SRampHit* psHit, ECitySide eSide);
 	uint16		GetKind(SRampCell* psCell, float64 x, float64 y, float64 z);
 };
 
@@ -99,6 +105,7 @@ bool CRampEnds::Init(int32 iSeed)
 	mcList.Init();
 	mcList.Gather(&mcMaker.mcGrid);
 	mcStore.Init(&mcMaker.mcGrid, &mcList, "Pictures");
+	mcFacades.Init("Pictures");
 	masCells.Init();
 	muiRoad = 0;
 	muiUnder = 0;
@@ -125,6 +132,7 @@ bool CRampEnds::Init(int32 iSeed)
 void CRampEnds::Kill(void)
 {
 	masCells.Kill();
+	mcFacades.Kill();
 	mcStore.Kill();
 	mcList.Kill();
 	mcMaker.Kill();
@@ -299,6 +307,9 @@ bool CRampEnds::FindHit(SRampHit* psHit, SRampCell* psCell, int32 x, int32 y)
 			continue;
 		}
 		psHit->uiKind = GetKind(psCell, xAt, yAt, z);
+		psHit->x = xAt;
+		psHit->y = yAt;
+		psHit->z = z;
 		if (psHit->uiKind != FK_Air)
 		{
 			psHit->bTop = (z + RAMP_EDGE >= PATTERN_SIZE) ? (z + RAMP_FINE >= PATTERN_SIZE) : (GetKind(psCell, xAt, yAt, z + RAMP_EDGE) == FK_Air);
@@ -306,6 +317,28 @@ bool CRampEnds::FindHit(SRampHit* psHit, SRampCell* psCell, int32 x, int32 y)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As its kind is painted, as dark as that side of it is.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 CRampEnds::GetSide(SRampHit* psHit, ECitySide eSide)
+{
+	const SFacade*	psPlain;
+	int32			iAcross;
+	int32			iDown;
+
+	psPlain = mcFacades.FindPlain(psHit->uiKind);
+	if (psPlain == NULL)
+	{
+		return GetSideColour(psHit->uiKind, eSide);
+	}
+	iAcross = (int32)(((eSide == CS_South) ? psHit->x : PATTERN_SIZE - psHit->y) * FACADE_WIDTH / PATTERN_SIZE);
+	iDown = FACADE_HEIGHT - 1 - (int32)(psHit->z * FINE_HEIGHT);
+	return ScaleColour(psPlain->aasPixels[0][Lesser(iDown, FACADE_HEIGHT - 1) * FACADE_WIDTH + Lesser(iAcross, FACADE_WIDTH - 1)], Get8BitGreenColour(GetSideColour(psHit->uiKind, eSide)), Get8BitGreenColour(GetSideColour(psHit->uiKind, CS_South)));
 }
 
 
@@ -337,7 +370,7 @@ void CRampEnds::Draw(CSheet* pcDest, SRampCell* psCell)
 			}
 			else
 			{
-				pcDest->Set(x, y, sHit.bTop ? GetGuideColour(sHit.uiKind, 100) : GetSideColour(sHit.uiKind, psCell->bAlongX ? CS_South : CS_East));
+				pcDest->Set(x, y, sHit.bTop ? GetGuideColour(sHit.uiKind, 100) : GetSide(&sHit, psCell->bAlongX ? CS_South : CS_East));
 			}
 		}
 	}
