@@ -12,16 +12,16 @@ Steps
 1. TreeBuilder draws layers (--layers). BUILT 2026-12-29.
 2. The birch, complete: all turns and stages, and the second birch. BUILT 2026-12-29. scripts/propmodels/trees.py turns layers into the game's
    colours and packs each view's on a square of 256 by 256, which PixelLab can take whole.
-3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel, with the same
-   seeds and settings. BUILT 2026-12-29: they're the same trees, to within a few pixels.
-4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers. BUILT 2026-12-29, with seeds
-   and colours chosen to be near the paintings. TREES in trees.py has them, and changing one is a line there and about a minute.
+3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel. BUILT
+   2026-12-29.
+4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers. BUILT 2026-12-29, with
+   colours near the paintings. TREES in trees.py has every tree's seed, age and height, and changing one is a line there and about a minute.
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each. BUILT 2026-12-29. All 24 trees in their
-   healths and turns are 2.4 million pixels in layers, where the whole trees are 1.7 million.
+   healths and turns are 1.8 million pixels in layers, where the whole trees are 1.5 million.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
    BUILT 2026-12-29. The city's file is as it was, as no tree is larger than its model.
-   - Pictures/Layers has the layers, 4 MB of files. All of them loaded are 88 MB, with their edges, so step 8 may load only the kinds a city has.
-   - At rest the layers are the trees in Pictures/Props to the pixel, except for some dark edge under low branches: 1 to 8% of a tree's pixels.
+   - Pictures/Layers has the layers, 4 MB of files. All of them loaded are 82 MB, with their edges, so step 8 may load only the kinds a city has.
+   - At rest the layers are the trees in Pictures/Props to the pixel, except for some dark edge under low branches: 1 to 12% of a tree's pixels.
      PaintCity takes it from under the roots, and the game's edges have it again. It'd only be seen by changing from one to the other.
 7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
    - TreeSprings.h moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
@@ -34,6 +34,10 @@ Steps
 
 Decided
 -------
+- The trees are young ones, not grown ones made small, so that leaves and branches show (the user, 2026-12-29: the first were "going to be to big for
+  in game"). They're to one scale with the city's people, with the larger kinds made slightly larger and the smaller ones slightly smaller, by random
+  amounts. ~/tmp/tree-builder/Layers has them in the city, before and after.
+- Leaves are near their real length. The viburnum's were 69 cm long (the user saw it), as ProceduralLib's bushes have few joints for their height.
 - The new trees go into the game in step 6 and stand still until step 8.
 - On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
 - The drawing takes each layer's picture, its dark edge's picture, one depth number, and for each frame a shift for each row and one up or down.
@@ -41,14 +45,5 @@ Decided
 
 Questions for the user
 ----------------------
-~/tmp/tree-builder/Layers/Replaced trees.png has each tree below the painting it replaces, in all five healths.
-1. Are the shapes and colours of the replaced trees right? They're real trees' shapes, so they have no round clumps, and most are lighter than the
-   paintings.
-2. The painted pine was a cone, like a spruce. TreeBuilder's is a Scots pine, with a bare trunk and a flat top. Is that wanted, or a spruce?
-3. The second birch was two trunks from one root. Now it's a birch like the first from another seed, as TreeBuilder doesn't grow clumps. Is that good
-   enough?
-4. Pavement trees.png there has the small ones. The painted ones had long bare trunks, and the new cherry and ginkgo have leaves nearly down to the
-   planter. Are they to be raised, by taking the lowest branches off in TreeBuilder?
-5. May the other session go on to AnimationPlan.txt's step 6, which is step 8 here? It was told to stop after its step 5. Trees in light and strong
-   wind.gif there is the game's own springs, with a made up wind.
-6. PixelLab's trial with one birch view, 1 generation: on which computer? scripts/propmodels/README.md, "Trees in Layers", has the commands.
+- PixelLab's trial with one birch view, 1 generation: on which computer? scripts/propmodels/README.md, "Trees in Layers", has the commands.
+- The oak that isn't the second one has leaves low on its trunk from two sides. Is that wanted?

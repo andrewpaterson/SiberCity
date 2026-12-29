@@ -25,6 +25,7 @@ STREET = (60, 88, 82, 7)
 SHEET = 256                     # each turn's, both ways: the most that PixelLab takes
 GAP = 2                         # between the layers on it
 INK = (12, 16, 16)
+LOOSE = 6                       # pixels: a group this small that touches nothing is left out
 STEM = 5                        # how much of a bush's stem shows below its leaves
 
 
@@ -85,32 +86,34 @@ STINK_WOOD = ramp("2b2627 494142 6d6462 948a82 b9ae9f d8cfbd")
 CANARY_WOOD = ramp("26140f 45241a 6a3a28 8f5438 b0744e cc966c")
 JACARANDA_WOOD = ramp("1e1614 362822 503c30 6c5442 8a6e56 a68a70")
 
+# They're young trees, to one scale with the city's people, who are 46 pixels high and 1.75 metres: 26 pixels to a metre.  A grown plane would be 790.
+# The larger kinds have been made a little larger and the smaller ones a little smaller, each by a random amount.  Leaves are up to about twice as
+# long as real ones, so that they show, and a tree's as old as it has to be for them to fill its crown.
 TREES = {
-    "birch": Tree("--kind birch --seed 2 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER, pale=True),
-    "birch 2": Tree("--kind birch --seed 5 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER, pale=True),
-    "jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 1.9", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, high=118, dead=JACARANDA_WOOD),
-    "stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 1.7 --leaf-size 1.5", STINKWOOD, STINK_WOOD, high=104, dead=STINK_WOOD),
-    "hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 1.6 --leaf-size 1.6", HOOK_THORN, BROWN, high=82, dead=BROWN),
-    "canary pine": Tree("--kind canary-pine --seed 1 --age 26 --thickness 1.6 --leaf-size 1.4", CANARY, CANARY_WOOD, high=128, dead=ramp("241813 3e2a22 5e4336 7d5e4b 9c7c64 b89c82")),
-    "viburnum": Tree("--kind sweet-viburnum --seed 7 --age 10 --thickness 1.5 --leaf-size 1.2", VIBURNUM, BROWN, high=56, bush=True, dead=BROWN),
-    "lilly pilly": Tree("--kind lilly-pilly --seed 2 --age 12 --thickness 1.5 --leaf-size 1.3", LILLY_PILLY, BROWN, high=86, bush=True, dead=BROWN),
-    "laurel": Tree("--kind bay --seed 1 --age 11 --thickness 1.5 --leaf-size 1.2", LAUREL, BROWN, high=76, bush=True, dead=BROWN),
-    "oak": Tree("--kind oak --seed 6 --thickness 1.6 --leaf-size 1.3", OAK, OAK_WOOD, high=118),
-    "oak 2": Tree("--kind oak --seed 3 --thickness 1.6 --leaf-size 1.3", OAK_2, OAK_WOOD, high=118),
-    "plane": Tree("--kind plane --seed 3 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD, high=122),
-    "plane 2": Tree("--kind plane --seed 2 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD, high=122),
-    "cherry": Tree("--kind cherry --seed 5 --thickness 1.8 --flower-size 1.1 --leaf-size 1.3", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, high=104),
-    "willow": Tree("--kind willow --seed 5 --thickness 1.9 --leaf-size 4.5", WILLOW, WILLOW_WOOD, high=108),
-    "ginkgo": Tree("--kind ginkgo --seed 2 --thickness 1.8 --leaf-size 1.4", GINKGO, GREY, high=124),
-    "poplar": Tree("--kind poplar --seed 3 --thickness 1.8 --leaf-size 1.3", POPLAR, GREY, high=128),
-    "pine": Tree("--kind pine --seed 1 --thickness 1.3 --leaf-size 1.6", PINE, PINE_WOOD, high=122),
-    "street cherry": Tree("--kind cherry --seed 4 --thickness 2.2 --flower-size 1.7 --leaf-size 2", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 60),
-    "street ginkgo": Tree("--kind ginkgo --seed 3 --thickness 2.2 --leaf-size 1.9", GINKGO, GREY, None, STREET, 66),
-    "street hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 2 --leaf-size 2.1", HOOK_THORN, BROWN, None, STREET, 46, dead=BROWN),
-    "street jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 2.2", JACARANDA, JACARANDA_WOOD,
-                             JACARANDA_FLOWERS, STREET, 64, dead=JACARANDA_WOOD),
-    "street plane": Tree("--kind plane --seed 2 --thickness 1.9 --leaf-size 1.7", PLANE, PLANE_WOOD, None, STREET, 64),
-    "street stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 2.2 --leaf-size 2", STINKWOOD, STINK_WOOD, None, STREET, 56, dead=STINK_WOOD),
+    "birch": Tree("--kind birch --seed 2 --age 12 --thickness 2.3 --leaf-size 0.98", BIRCH, SILVER, high=124, pale=True),
+    "birch 2": Tree("--kind birch --seed 5 --age 12 --thickness 2.3 --leaf-size 1.17", BIRCH, SILVER, high=108, pale=True),
+    "jacaranda": Tree("--kind jacaranda --seed 2 --age 10 --branch-angle 40 --thickness 1.9 --leaf-size 1.40", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, high=104, dead=JACARANDA_WOOD),
+    "stinkwood": Tree("--kind white-stinkwood --seed 1 --age 11 --thickness 1.7 --leaf-size 1.11", STINKWOOD, STINK_WOOD, high=101, dead=STINK_WOOD),
+    "hook thorn": Tree("--kind hook-thorn --seed 2 --age 11 --thickness 1.6 --leaf-size 1.42", HOOK_THORN, BROWN, high=73, dead=BROWN),
+    "canary pine": Tree("--kind canary-pine --seed 2 --age 12 --thickness 1.6 --leaf-size 3.03", CANARY, CANARY_WOOD, high=140, dead=ramp("241813 3e2a22 5e4336 7d5e4b 9c7c64 b89c82")),
+    "viburnum": Tree("--kind sweet-viburnum --seed 2 --age 6 --thickness 1.5 --leaf-size 0.81", VIBURNUM, BROWN, high=49, bush=True, dead=BROWN),
+    "lilly pilly": Tree("--kind lilly-pilly --seed 2 --age 7 --thickness 1.5 --leaf-size 0.80", LILLY_PILLY, BROWN, high=78, bush=True, dead=BROWN),
+    "laurel": Tree("--kind bay --seed 2 --age 7 --thickness 1.5 --leaf-size 0.87", LAUREL, BROWN, high=72, bush=True, dead=BROWN),
+    "oak": Tree("--kind oak --seed 7 --age 14 --thickness 1.6 --leaf-size 1.40", OAK, OAK_WOOD, high=126),
+    "oak 2": Tree("--kind oak --seed 21 --age 12 --thickness 1.6 --leaf-size 1.33", OAK_2, OAK_WOOD, high=111),
+    "plane": Tree("--kind plane --seed 1 --age 12 --thickness 1.6 --leaf-size 1.92", PLANE, PLANE_WOOD, high=131),
+    "plane 2": Tree("--kind plane --seed 22 --age 14 --thickness 1.6 --leaf-size 2.29", PLANE, PLANE_WOOD, high=131),
+    "cherry": Tree("--kind cherry --seed 5 --age 10 --thickness 1.8 --leaf-size 0.98 --flower-size .75", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, high=81),
+    "willow": Tree("--kind willow --seed 2 --age 9 --thickness 1.9 --leaf-size 5.60", WILLOW, WILLOW_WOOD, high=109),
+    "ginkgo": Tree("--kind ginkgo --seed 2 --age 10 --thickness 1.8 --leaf-size 1.04", GINKGO, GREY, high=128),
+    "poplar": Tree("--kind poplar --seed 3 --age 9 --thickness 1.8 --leaf-size 1.25", POPLAR, GREY, high=140),
+    "pine": Tree("--kind pine --seed 21 --age 12 --thickness 1.3 --leaf-size 1.18", PINE, PINE_WOOD, high=128),
+    "street cherry": Tree("--kind cherry --seed 4 --age 8 --branch-angle 40 --thickness 2.2 --leaf-size 0.93 --flower-size .8", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 59),
+    "street ginkgo": Tree("--kind ginkgo --seed 7 --age 9 --thickness 2.2 --leaf-size 1.37", GINKGO, GREY, None, STREET, 80),
+    "street hook thorn": Tree("--kind hook-thorn --seed 12 --age 9 --thickness 2 --leaf-size 1.75", HOOK_THORN, BROWN, None, STREET, 47, dead=BROWN),
+    "street jacaranda": Tree("--kind jacaranda --seed 11 --age 8 --branch-angle 35 --thickness 2.2 --leaf-size 1.58", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, STREET, 69, dead=JACARANDA_WOOD),
+    "street plane": Tree("--kind plane --seed 7 --age 9 --branch-angle 30 --thickness 1.9 --leaf-size 1.94", PLANE, PLANE_WOOD, None, STREET, 78),
+    "street stinkwood": Tree("--kind white-stinkwood --seed 11 --age 8 --thickness 2.2 --leaf-size 1.38", STINKWOOD, STINK_WOOD, None, STREET, 60, dead=STINK_WOOD),
 }
 
 LEAF, FLOWER, WOOD = range(3)
@@ -331,6 +334,22 @@ def set_order(layers, near, whole):
     return order, {layer: round(depths[layer] - depths[0]) for layer in order}
 
 
+def loose(places):
+    """The places in small groups that touch nothing else: a leaf or two whose twig's too thin to show, which would hang in the air."""
+    left, found = set(places), set()
+    while left:
+        group, edges = set(), [left.pop()]
+        while edges:
+            x, y = edges.pop()
+            group.add((x, y))
+            near = {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)} & left
+            left -= near
+            edges.extend(near)
+        if len(group) <= LOOSE:
+            found |= group
+    return found
+
+
 def make_stage(job):
     """One stage's layers in colour, by turn."""
     work, name, stage, factor, up = job
@@ -343,6 +362,10 @@ def make_stage(job):
         picture = Image.open(drawing(work, name, stage, layer)).convert("RGBA")
         for turn in range(4):
             turns[turn].append(colour(tree, stage, shrink(tree, stage, picture, turn, factor, up), shade))
+    for turn in range(4):
+        for at in loose(whole[turn]):
+            for places in (whole[turn], *turns[turn]):
+                places.pop(at, None)
     dead = Image.open(drawing(work, name, "dead")).convert("RGBA")
     for turn in range(4):
         wood = shrink(tree, "dead", dead, turn, factor, up)

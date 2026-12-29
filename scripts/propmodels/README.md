@@ -133,7 +133,7 @@ Colours are changed without that.
 | `corner-x`, `corner-y` | where the turn goes from the prop's corner. `PaintCity props finish` fills it in |
 
 Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `trees.py` gives such a
-place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing.
+place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing. It leaves out any few pixels that touch nothing, as they'd hang in the air.
 
 To have PixelLab paint a tree, take a turn's square out and put the painted one back:
 
