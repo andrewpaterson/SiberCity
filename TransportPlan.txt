@@ -1,8 +1,7 @@
-Status: all of it built by 2026-12-29: parts A and B, steps 1 to 13, and step 1b. Run on Linux; the Windows suites are
-  still to be run
-Next: nothing but the user's answers. The ambulance's patient and the police's prisoners wait for
-  PossessionsCrimeAndGangsPlan.txt
-Waiting on the user: the list "Questions for you", at the end
+Status: parts A and B, steps 1 to 13, and step 1b built by 2026-12-29. Run on Linux; the Windows suites are still to be
+  run. The ambulance's patient and the police's prisoners wait for PossessionsCrimeAndGangsPlan.txt
+Next: the seven changes under "Still to build", at the end
+Waiting on the user: the word to start them
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -137,7 +136,7 @@ What comes of it:
    - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
      They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
      the user. If heads don't fit, they stay closed.
-   - Built 2026-12-28, all seven at once: the look of the car and the saloon is question 3. Heads do fit, at the windows,
+   - Built 2026-12-28, all seven at once: what's to change in their looks is at the end. Heads do fit, at the windows,
      when they sit a little lower than a person would.
    - The windows are cut out of the painted pictures as the game loads them, so those didn't change, and what's behind
      each is a picture of its own (PaintCity's CarInsides). An owned vehicle has one number, driven or parked.
@@ -195,7 +194,7 @@ B. Buses and trains as a service
    - Somebody waits 37 and 39 minutes on average, and 321 and 268 give up in the day and walk: after two hours, or when
      the last one has gone. The lines are long, with six to eight buses on each.
    - A bus has less than one aboard on average, and one or two at rush hour. Under 2 in 100 are ever full, and only
-     before eight in the morning. Question 1 is about the same.
+     before eight in the morning. More of them are to run: see the end.
 9. Owners and fares. They belong to the city, and fares go into its purse. A bus costs 1 and a train 2, against 3 or
    more for a taxi. Children and pensioners ride free, and whoever can't pay walks.
    - Built 2026-12-29 (CityFares.cpp): whoever gets on pays then, by what their household has, or whoever they're with
@@ -283,29 +282,20 @@ What you've decided (2026-12-28)
   user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29). By then all
   but 1b had been built in another session, on the user's word of the day before to build parts A and B. 1b followed.
 
-Questions for you
-=================
-Nothing waits for these: each has been built the way it says, and is easy to change.
+Still to build, from your answers (2026-12-29)
+=============================================
+You answered the nine questions that were here. These follow from them. None is started, and each waits for your word.
 
-1. How many buses? City 1 has up to 118 out and 364 drivers, not the 30 and 60 I guessed. They're nearly empty, with one or
-   two aboard each at rush hour, but with fewer people wait longer, as the lines are long. With about 70 of them nearly
-   nobody rode at eight in the morning. BUSES_APART in BusShifts.cpp is the number to change.
-2. Work at night. 58 fewer people in city 1 and 84 in city 2 have work since there are no rides at night, about one in
-   a hundred, as nobody without work lives near enough to it. Say if that's too many. Those with far to go to work are
-   also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.
-3. The car and the wedge saloon. You wanted to see them before the rest were made. They came out well enough that I went
-   on, so all seven kinds can be looked at together: ~/tmp/transport-step1b, which has the bus and the trains too, with
-   their tops off and on. Say if any should be done differently.
-4. Cars in a lift. A tall tower's one shaft has up to five cars that take turns at its doors, or lobbies would fill up, as
-   a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.
-5. Window cleaners, crane drivers and bargees. They're outsiders, as train drivers are. Should they be people from the
-   city, with a wage and a home? A cleaner or a crane driver would need a way up to the cradle or the cab.
-6. Fares. At 1 for a bus and 2 for a train they pay for hardly any of the service: about 1 in 115 of what the city spends.
-   Is it to stay nearly free, or should fares go up?
-7. Visitors. There are 65 to 90 a day, and each spends about 15 of the 160 or so that they bring, nearly all of it on food.
-   Should there be more of them, or more for them to spend it on, as shops for presents or a market?
-8. Trains. There's one each way in the evening, and it takes some 100 minutes to cross the city, so the next can be two
-   hours away. More of them would let visitors stay for the bars. TRAINS_EACH_WAY in CityRailway.cpp is the number.
-9. Clothes for a walk. Not from this plan, but seen while building it: whoever goes out for a stroll or to a bench goes
-   in what they wear at home, and 1 or 2 in 100 in a towel or night clothes. Should they change first, as those do who
-   go to work or to sing? It would take a few minutes from their walks.
+1. More buses: about 150 out at most in city 1, where it's 118. BUSES_APART in BusShifts.cpp is the number to change. It
+   needs more drivers, and the wait and those who give up are counted before and after.
+2. Night work brought back, with no buses at night as before: 58 people in city 1 and 84 in city 2. One way is to give
+   night jobs first to whoever lives near them or has a car.
+3. Whoever sits in a car, van, truck or the like is mostly too low and too far forward. They go up and back, and the seats
+   with them. Heads must still fit under the roof. The heights and places are the table in Carriers.cpp.
+4. Fares of 2 for a bus and 4 for a train, where they're 1 and 2.
+5. More for visitors to buy, as shops for presents or a market. No more visitors than now.
+6. Two trains each way in the evening, where there's one. TRAINS_EACH_WAY in CityRailway.cpp is the number.
+7. Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing.
+
+Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
+train drivers, who stay outsiders.
