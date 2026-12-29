@@ -100,6 +100,37 @@ A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroup
 `BuildingFittings.cpp`. What hangs has two turns and comes before `PR_PlaneLush`, and its name goes in `gaszHung` in
 `PropSheets.cpp`, as only two of its turns are seen.
 
+## Trees in Layers
+
+The city's trees are drawn by `Tools/TreeBuilder` and not painted. Each is a trunk and up to 12 groups of branches, every one of them whole, so that
+the wind can move each by itself. `trees.py` draws them, gives them the game's size and colours, and packs them:
+
+```
+python3 scripts/propmodels/trees.py <TreeBuilder> <work folder> all
+```
+
+It takes the trees' names instead of `all`. Its table, `TREES`, has each tree's seed, settings, height and colours. TreeBuilder's own drawings
+stay in the work folder, which can be anywhere outside the repository. Delete a tree's to have it drawn again after its settings are changed.
+Colours are changed without that.
+
+- `plants/layers/<tree> <stage>.png` has the four turns next to each other, each a square of 256 by 256 with its layers on it. PixelLab can take a
+  square whole. A layer must stay where it is on the sheet, inside its box. It has no dark edge, as the game adds that.
+- `plants/layers/<tree>.txt` has a line for each layer of a turn, in the order they're drawn in, the farthest first. A layer is in the same place on
+  the sheet in all five stages.
+- `<work folder>/whole/<tree> <stage>.png` is the tree put together, with its four turns side by side.
+
+| Column | Is |
+|---|---|
+| `turn`, `layer` | which turn, 1 to 4, and which layer. 0 is the trunk |
+| `depth` | how much nearer than the trunk it is, along x + y, in the game's `DEPTH_UNITS` |
+| `joint-x`, `joint-y` | where it leaves the trunk, in pixels of the turn |
+| `middle-x`, `middle-y` | the middle of its leaves |
+| `weight` | its share of the tree's leaves, in thousandths |
+| `sheet-x`, `sheet-y`, `wide`, `high` | its box in the turn's square |
+| `left`, `top` | where that box goes in the turn |
+
+A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree.
+
 ## References from TreeBuilder
 
 `Tools/TreeBuilder` draws 74 real kinds of tree, bush and grass from the game's own view and in its light, on a clear ground.

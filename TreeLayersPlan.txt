@@ -10,7 +10,8 @@ It's 18 large trees (15 kinds, and the second oak, birch and plane) and 6 paveme
 Steps
 -----
 1. TreeBuilder draws layers (--layers). BUILT 2026-12-29.
-2. The birch, complete: all turns and stages, and the second birch. A script in scripts/propmodels turns layers into the game's colours.
+2. The birch, complete: all turns and stages, and the second birch. BUILT 2026-12-29. scripts/propmodels/trees.py turns layers into the game's
+   colours and packs each view's on a square of 256 by 256, which PixelLab can take whole.
 3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel, with the same
    seeds and settings.
 4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers.
@@ -29,4 +30,4 @@ Decided
 
 Questions for the user
 ----------------------
-None yet.
+- Look at both birches in all their stages: ~/tmp/tree-builder/Layers/birches.png, each below the painting it replaces.
