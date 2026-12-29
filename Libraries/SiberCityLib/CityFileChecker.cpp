@@ -670,7 +670,7 @@ bool CCityFileChecker::AreCodesGood(void)
 	puiCode = mpcFile->GetItems<uint16>(CITY_SECTION_CODES, &uiItems);
 	for (ui = 0; ui < uiItems; ui++)
 	{
-		if ((puiCode[ui] > DOOR_CODES) || !IsNumberOf(ui, CITY_SECTION_HOMES))
+		if (((puiCode[ui] & ~DOOR_STRONG) > DOOR_CODES) || (puiCode[ui] == DOOR_STRONG) || !IsNumberOf(ui, CITY_SECTION_HOMES))
 		{
 			return false;
 		}

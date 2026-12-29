@@ -126,7 +126,7 @@ void CCityBehaviour::FindTroubles(void)
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		psDoing = mpSteps->IsFree(uiWho) ? NULL : mpSteps->Get(uiWho);
-		uiThem = ((psDoing != NULL) && ((psDoing->sWant.uiTask == PTA_Fight) || IsArrestTask(psDoing->sWant.uiTask))) ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
+		uiThem = ((psDoing != NULL) && ((psDoing->sWant.uiTask == PTA_Fight) || (psDoing->sWant.uiTask == PTA_RunAfter) || IsArrestTask(psDoing->sWant.uiTask))) ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if ((psDoing != NULL) && (psDoing->sWant.uiTask == PTA_HandOver) && (psDoing->uiStep == 0))
 		{
 			TellTrouble(GetThem(uiWho), uiWho, CTR_Robbery);

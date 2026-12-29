@@ -57,15 +57,16 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 //////////////////////////////////////////////////////////////////////////
 void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
-	SCase*	psCase;
-	uint8	ui;
+	static const char* const	aszFor[CK_Num] = { ", for robbing ", ", for hitting ", ", for robbing ", ", for stealing from the shop of ", ", for breaking into the home of " };
+	SCase*						psCase;
+	uint8						ui;
 
 	for (ui = 0; ui < pcPeople->NumCases(); ui++)
 	{
 		psCase = pcPeople->GetCase(ui);
 		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
 		{
-			pszDest->Append((psCase->uiKind != CK_Fight) ? ", for robbing " : ", for hitting ");
+			pszDest->Append(aszFor[psCase->uiKind]);
 			AppendPersonName(pszDest, pcPeople, psCase->uiAgainst, pasLinks);
 			return;
 		}

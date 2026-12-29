@@ -920,6 +920,7 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Pharmacy,	0,	PR_WeighingScales,	FU_Corner,	60,	0,	1,	0},
 	{RK_Pharmacy,	0,	PR_RubberMat,	FU_Middle,	40,	0,	1,	0},
 	{RK_Market,	0,	PR_FishStall,	FU_Middle,	100,	0,	3,	50},
+	{RK_Market,	0,	PR_SteelChair,	FU_ByDoor,	100,	0,	1,	0},
 	{RK_Market,	0,	PR_HallStall,	FU_Rows,	100,	0,	42,	0},
 	{RK_Market,	0,	PR_HallPartsStall,	FU_Rows,	100,	0,	38,	0},
 	{RK_Market,	0,	PR_MarketElectronics,	FU_Rows,	100,	0,	40,	0},

@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
-Next: part 10 (crimes that need no gang), step 3; then part 11 (weapons, police and enforcers)
+Next: part 10 (crimes that need no gang), step 6; then part 11 (weapons, police and enforcers)
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -330,9 +330,16 @@ How it's built (2026-12-29), one step at a time:
    Found on the way: whoever was stopped while they walked was put down where they'd been going. They stay where they
    were stopped now.
 3. Shoplifting, with a shopkeeper who may see it and run after them. Bigger shops get a guard.
+   Built 2026-12-29. Market halls have the guard. It's something small off the shelf, or a little food from a corner
+   shop. In a big city about 21 are tried in a day, and four in five come off. The first time it's a fine.
 4. Burglary, with a look-out, and the four ways in. What a home does after it: a new code, a stronger door, and
    neighbours who telephone.
+   Built 2026-12-29. In a big city about 9 are tried in a day and 6 or 7 come off, a few of them from shops at night.
+   Every way in is used, forcing the door most often. Somebody's on the look-out at one in three.
 5. What becomes of what's stolen: kept, sold to a crooked pawnshop, or found by the police and given back.
+   Built 2026-12-29. A thief keeps one thing in three and sells the rest within some days, for a third of its worth.
+   Found on the way: somebody in a cell could have an officer sent after them for something else. That's seen to along
+   with what they were caught for now.
 6. The prison. Warders, bunks, meals, the yard and visits; work lost, homes kept for as long as the rent's paid, and
    children who come back.
 7. Car theft, with the chase, the car found where it was left, and somebody run over now and then.
@@ -588,7 +595,7 @@ Part 2, doors (2026-12-28)
 - Somebody who wanted a thing very badly couldn't be turned away from it, by a crowd or by a door. They can now.
 - Things that differ from the plan:
   - Lockers and toilets have no locks of their own yet, and nobody's seen to press a code.
-  - The code doesn't change when a couple part unless one of them moves, nor after a burglary, as there are none yet.
+  - The code doesn't change when a couple part unless one of them moves.
   - Only what's watched has doors that hold. Where nobody's looking people are taken to be let in.
 - Shutters and garage doors move from part 4 on, as nobody walks through them.
 

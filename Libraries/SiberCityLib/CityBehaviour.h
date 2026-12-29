@@ -202,6 +202,7 @@ enum EKnownDoor
 	KD_LetIn,		//The police and medics are, by caretakers.
 	KD_Partner,		//Who lives there.
 	KD_MovesIn,		//They're about to.
+	KD_BrokeIn,		//They've got it open without.
 };
 
 
@@ -427,6 +428,11 @@ public:
 	bool				FindCell(uint16 uiWho, SPlace* psDest, bool bPrison) override;
 	bool				FindCrime(SCrime* psDest) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
+	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
+	uint32				FindShelfOf(uint16 uiShop) override;
+	uint8				FindWayIn(SCrime* psCrime) override;
+	uint16				FindWhoHears(SCrime* psCrime) override;
+	void				MakeSafe(uint16 uiWhat, uint16 uiHow) override;
 	uint16				GetComing(uint16 uiOfficer, SPlace sTo) override;
 	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
 	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
@@ -590,6 +596,19 @@ protected:
 	int32				CountAbout(uint16 uiWho, int32 iFar);
 	bool				FindMugging(SCrime* psDest);
 	void				FindProne(CArrayTemplate<uint16>* pauiDest);
+	bool				IsShopToSteal(uint16 uiShop, SPlace* psDest);
+	bool				FindShopTheft(SCrime* psDest);
+	bool				IsFence(uint16 uiShop);
+	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
+	bool				FindBurglary(SCrime* psDest);
+	int32				GetWorthBurgling(uint16 uiArea);
+	bool				HasOwnDoor(uint16 uiUnit);
+	bool				IsHomeToBurgle(uint16 uiDwelling);
+	bool				IsShopToBurgle(uint16 uiShop);
+	SPlace				GetOutsideOf(uint16 uiArea);
+	SPlace				FindWhereKept(uint16 uiArea);
+	uint16				FindPartner(SCrime* psCrime, CArrayTemplate<uint16>* pauiProne);
+	bool				HasBrokenIn(uint16 uiWho, uint16 uiUnit);
 	uint16				FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiProne);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);

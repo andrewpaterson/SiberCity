@@ -129,6 +129,9 @@
     <ClCompile Include="StationBuskers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityBurglaries.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityVisitors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -253,6 +256,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CitySchools.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityShopThefts.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CitySides.cpp">

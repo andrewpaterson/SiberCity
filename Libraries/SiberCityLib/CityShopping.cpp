@@ -456,7 +456,7 @@ uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask)
 			continue;
 		}
 		uiOffer = FindOfferIn(uiWho, uiShop, uiService, GetTaskOffered(uiTask));
-		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !IsCarDealtWith(uiWho, uiTask, uiShop)))
+		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !IsCarDealtWith(uiWho, uiTask, uiShop)) || ((uiTask == PTA_SellStolen) && !IsFence(uiShop)))
 		{
 			continue;
 		}

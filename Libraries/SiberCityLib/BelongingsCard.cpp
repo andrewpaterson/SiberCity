@@ -222,6 +222,7 @@ static const char* GetHowPhrase(EKnownDoor eKnown, bool bSchool)
 	case KD_Sleeps:			return "Sleeps in the building";
 	case KD_Caretaker:		return "Looks after the building";
 	case KD_LetIn:			return "Is let in";
+	case KD_BrokeIn:		return "Has broken in";
 	default:				return "";
 	}
 }
@@ -331,6 +332,10 @@ void CBelongingsCard::FindTold(CCityBehaviour* pcPeople)
 	if (!pcPeople->IsLocked(uiUnit) && !pcPeople->IsAnyoneUp(uiUnit))
 	{
 		cTold.AddSentence("Their own door's been left unlocked");
+	}
+	if (pcCodes->IsStrong(uiUnit))
+	{
+		cTold.AddSentence("Their own door's a strong one");
 	}
 }
 
@@ -512,6 +517,7 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 {
 	CItemStore*	pcItems;
 	SLentThing*	psLent;
+	SStolenThing*	psStolen;
 	bool		bToSay;
 	CChars		szText;
 	uint32		uiItem;
@@ -538,6 +544,16 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's ~'s");
 			cLost.StartSentence();
 			cLost.AddPhrase(szText.Text(), pcPeople, pcItems->GetOwner(uiItem));
+			szText.Kill();
+		}
+		psStolen = pcPeople->FindStolen(uiItem);
+		if (psStolen != NULL)
+		{
+			szText.Init("Has ");
+			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName);
+			szText.Append((psStolen->uiFrom != BEHAVIOUR_NONE) ? " that was stolen from ~" : ((psStolen->uiShop != BEHAVIOUR_NONE) ? " that was stolen from a shop" : " that was stolen"));
+			cLost.StartSentence();
+			cLost.AddPhrase(szText.Text(), pcPeople, psStolen->uiFrom);
 			szText.Kill();
 		}
 		if (pcPeople->IsBroken(uiItem))

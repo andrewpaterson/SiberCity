@@ -44,6 +44,7 @@
     <ClCompile Include="BusCrews.cpp" />
     <ClCompile Include="StationStaff.cpp" />
     <ClCompile Include="StationBuskers.cpp" />
+    <ClCompile Include="CityBurglaries.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
     <ClCompile Include="CityRegulars.cpp" />
     <ClCompile Include="BusShifts.cpp" />
@@ -86,6 +87,7 @@
     <ClCompile Include="CityRoadside.cpp" />
     <ClCompile Include="CityRoutes.cpp" />
     <ClCompile Include="CitySchools.cpp" />
+    <ClCompile Include="CityShopThefts.cpp" />
     <ClCompile Include="CitySides.cpp" />
     <ClCompile Include="CitySights.cpp" />
     <ClCompile Include="CitySimulation.cpp" />

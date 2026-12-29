@@ -1174,7 +1174,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		mpSteps->Get(uiWho)->sPlace = sTo;		//They're in the queue already.
 	}
 	psStep = mpSteps->GetStep(this, uiWho);
-	mcWalkers.SetRunning(uiWho, (psStep != NULL) && ((psStep->uiPose & CREATURE_LEGS) == CPO_Running));
+	mcWalkers.SetRunning(uiWho, (psStep != NULL) && (((psStep->uiPose & CREATURE_LEGS) == CPO_Running) || IsRunAfter(uiWho)));
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.Get(uiWho)->sGoal.Is(sTo))
@@ -1988,6 +1988,15 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindMeeting(uiWho, psAt);
 	case PAT_Police:
 		return FindAtPolice(uiWho, psAt);
+	case PAT_Crime:
+	case PAT_ByDoor:
+		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideOf(FindCrimeBy(uiWho)->uiWhat) : psAt->sPlace;
+		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+		{
+			psAt->sPlace = sPlace;
+		}
+		return true;
 	case PAT_Broken:
 		return FindByBroken(uiWho, psAt);
 	case PAT_Phone:

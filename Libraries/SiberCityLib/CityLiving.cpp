@@ -250,6 +250,6 @@ uint8 CCityBehaviour::GetDaysWell(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TroubleAt(SPlace sPlace, uint8 uiKind)
 {
-	mcLayers.AddCrime(GetPlaceCell(sPlace), (uiKind == CK_Theft) ? CRIME_THEFT : CRIME_FIGHT);
+	mcLayers.AddCrime(GetPlaceCell(sPlace), ((uiKind == CK_Theft) || (uiKind == CK_ShopTheft) || (uiKind == CK_Burglary)) ? CRIME_THEFT : CRIME_FIGHT);
 	TellPaths();
 }

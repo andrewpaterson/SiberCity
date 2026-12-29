@@ -169,6 +169,11 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Busk,			"Singing for coins",				"Going to sing at the station"},
 	{PTA_Mug,			"Robbing ~",						"Out to rob ~"},
 	{PTA_HandOver,		"Being robbed by ~",				NULL},
+	{PTA_ShopTheft,		"Taking something without paying",	"Off to a shop to steal something"},
+	{PTA_RunAfter,		"Has hold of ~, a thief",			"Running after ~, a thief"},
+	{PTA_Burgle,		"Breaking in somewhere",			"Off to break in somewhere"},
+	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
+	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 };
 
 

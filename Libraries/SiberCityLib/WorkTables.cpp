@@ -83,6 +83,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_Market,	HK_None,	PR_HallStall,	"a stallholder",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	90,	0,	SV_Food,	WV_Serving},
 	{RK_Market,	HK_None,	PR_HallPartsStall,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_Goods,	WV_Serving},
 	{RK_Market,	HK_None,	PR_MarketElectronics,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_Goods,	WV_Serving},
+	{RK_Market,	HK_None,	PR_SteelChair,	"a market guard",	0,	PTA_Rounds,	PDR_Work,	WS_ShopDay,	60,	100,	1,	SV_None,	WV_None},
 	{RK_Market,	HK_None,	PR_FishStall,	"a fishmonger",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	85,	0,	SV_Food,	WV_Serving},
 	{RK_FactoryFloor,	HK_None,	PR_StampingPress,	"a press operator",	0,	PTA_Work,	PDR_Work,	WS_Always,	75,	125,	0,	SV_None,	WV_PullingLever},
 	{RK_FactoryFloor,	HK_None,	PR_Furnace,	"a furnaceman",	0,	PTA_Work,	PDR_Work,	WS_Always,	80,	135,	0,	SV_None,	WV_PullingLever},

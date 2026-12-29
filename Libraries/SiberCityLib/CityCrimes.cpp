@@ -45,6 +45,10 @@ bool CCityBehaviour::FindCrime(SCrime* psDest)
 	{
 	case CRM_Mugging:
 		return FindMugging(psDest);
+	case CRM_ShopTheft:
+		return FindShopTheft(psDest);
+	case CRM_Burglary:
+		return FindBurglary(psDest);
 	default:
 		return false;
 	}

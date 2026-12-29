@@ -30,6 +30,7 @@ class CIndoorWays;
 
 #define DOOR_CODES		9999	//They're from 1 to this.
 #define DOOR_NO_LOCK	0
+#define DOOR_STRONG		0x8000	//Added to that of a door that's been made stronger.
 
 
 //The code that opens each home, firm and shop of a city, which are units here and numbered as its SCityHomes are, and who's been
@@ -37,7 +38,7 @@ class CIndoorWays;
 class CDoorCodes
 {
 protected:
-	CArrayTemplate<uint16>		mauiCodes;	//By unit, DOOR_NO_LOCK for one that has none.
+	CArrayTemplate<uint16>		mauiCodes;	//By unit, DOOR_NO_LOCK for one that has none, and with DOOR_STRONG.
 	CArrayTemplate<SToldCode>	masTold;
 	CArrayTemplate<uint16>		mauiOuter;	//By unit, which other one it's got to through, or CITY_NONE.  It isn't saved.
 
@@ -55,6 +56,8 @@ public:
 	uint16		GetCode(uint16 uiUnit) const;
 	uint16		GetOuter(uint16 uiUnit) const;
 	void		Change(uint16 uiUnit);
+	bool		IsStrong(uint16 uiUnit) const;
+	void		Strengthen(uint16 uiUnit);
 
 	void		Tell(uint16 uiWho, uint16 uiUnit);
 	void		Forget(uint16 uiWho);

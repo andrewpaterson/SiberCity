@@ -63,7 +63,8 @@ bool CDoorCodes::Write(CFileWriter* pcFile) { return mauiCodes.Write(pcFile) && 
 bool CDoorCodes::Read(CFileReader* pcFile) { return mauiCodes.Read(pcFile) && masTold.Read(pcFile); }
 size CDoorCodes::NumUnits(void) const { return mauiCodes.NumElements(); }
 bool CDoorCodes::HasLock(uint16 uiUnit) const { return GetCode(uiUnit) != DOOR_NO_LOCK; }
-uint16 CDoorCodes::GetCode(uint16 uiUnit) const { return (uiUnit < mauiCodes.NumElements()) ? mauiCodes.GetData()[uiUnit] : (uint16)DOOR_NO_LOCK; }
+uint16 CDoorCodes::GetCode(uint16 uiUnit) const { return (uint16)((uiUnit < mauiCodes.NumElements()) ? mauiCodes.GetData()[uiUnit] & ~DOOR_STRONG : DOOR_NO_LOCK); }
+bool CDoorCodes::IsStrong(uint16 uiUnit) const { return (uiUnit < mauiCodes.NumElements()) && ((mauiCodes.GetData()[uiUnit] & DOOR_STRONG) != 0); }
 uint16 CDoorCodes::GetOuter(uint16 uiUnit) const { return (uiUnit < mauiOuter.NumElements()) ? mauiOuter.GetData()[uiUnit] : (uint16)CITY_NONE; }
 size CDoorCodes::NumTold(void) const { return masTold.NumElements(); }
 SToldCode* CDoorCodes::GetTold(size uiTold) { return masTold.Get(uiTold); }
@@ -158,6 +159,7 @@ void CDoorCodes::FindOuter(CCityRooms* pcRooms, CIndoorWays* pcWays)
 void CDoorCodes::Change(uint16 uiUnit)
 {
 	uint16	uiCode;
+	uint16	uiStrong;
 	size	ui;
 
 	uiCode = GetCode(uiUnit);
@@ -165,13 +167,28 @@ void CDoorCodes::Change(uint16 uiUnit)
 	{
 		return;
 	}
-	*mauiCodes.Get(uiUnit) = (uint16)(1 + (uiCode + HashMix32(((uint32)uiUnit << 16) | uiCode) % (DOOR_CODES - 1)) % DOOR_CODES);		//Never the same.
+	uiStrong = (uint16)(IsStrong(uiUnit) ? DOOR_STRONG : 0);
+	*mauiCodes.Get(uiUnit) = (uint16)((1 + (uiCode + HashMix32(((uint32)uiUnit << 16) | uiCode) % (DOOR_CODES - 1)) % DOOR_CODES) | uiStrong);		//Never the same.
 	for (ui = masTold.NumElements(); ui > 0; ui--)
 	{
 		if (masTold.Get(ui - 1)->uiUnit == uiUnit)
 		{
 			masTold.RemoveAt(ui - 1);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It stays so, whoever lives there.  Nothing for one that has no lock.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDoorCodes::Strengthen(uint16 uiUnit)
+{
+	if (HasLock(uiUnit))
+	{
+		*mauiCodes.Get(uiUnit) |= DOOR_STRONG;
 	}
 }
 
