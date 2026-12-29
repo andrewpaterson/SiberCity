@@ -48,6 +48,11 @@ A picture is `<kind> <stage> <turn>.png`, or `<kind> <stage>.png` with all four 
 draws a prop of 2 by 2 game cells.  The light stays where it is as the tree turns.  The same options draw the same picture each time, and the window
 saves exactly what its command draws.  A Windows build's can differ from a Linux one's in a pixel or so.
 
+## References for Painting
+
+`scripts/propmodels/README.md`, "References from TreeBuilder", says how to paint a tree from one of these drawings with Aseprite and PixelLab: which
+options to draw it with, where it goes on a prop's sheet, and the scripts that bring it in.
+
 ## Kinds
 
 The first nine are the city's.  A tree is grown and has an age.  A plant is made and has none.

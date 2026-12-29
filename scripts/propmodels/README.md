@@ -79,6 +79,8 @@ there was no room for. `plants/turf ....png` are sheets of grass, dry grass, ear
 (`TurfPaints`), for the slabs of grass, the banks and the hedges, whose colours are their own. "Isometric" gives a small plant a
 tile of earth to stand on, and roots appear when they're spoken of.
 
+For a tree, a bush or a grass, look at a drawing from TreeBuilder first: see [below](#references-from-treebuilder).
+
 Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
 front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and
 PixelLab only finishes it. Look at a painted back for screens, doors and lamps before it's used, and for whether it's still in
@@ -97,3 +99,87 @@ A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroup
 `gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
 `BuildingFittings.cpp`. What hangs has two turns and comes before `PR_PlaneLush`, and its name goes in `gaszHung` in
 `PropSheets.cpp`, as only two of its turns are seen.
+
+## References from TreeBuilder
+
+`Tools/TreeBuilder` draws 74 real kinds of tree, bush and grass from the game's own view and in its light, on a clear ground.
+Its drawings show how a kind branches, how thick its crown is, and where leaves show between flowers, which words don't tell
+PixelLab. It uses no generations. [Its own page](../../Tools/TreeBuilder/README.md) has every kind and option.
+
+### Drawing one
+
+Build it with `cmake -S SiberCity/Tools/TreeBuilder -B build/TreeBuilder -DCMAKE_BUILD_TYPE=Release` and `cmake --build
+build/TreeBuilder`, from the folder SiberCity is in, or build `Tools/TreeBuilder/TreeBuilder.sln` on Windows. Then:
+
+1. Run it with no options for its window. Choose the kind, and try seeds, ages and the other settings until the shape is right.
+2. `Copy command` gives the command that draws it. Keep that with the painting, as it draws the same tree again.
+3. Draw two sizes of each stage, all four turns side by side:
+
+   ```
+   TreeBuilder --kind cherry --thickness 1.8 --flower-size 1.1 --leaf-size 1.3 --turn all --scale 4 --stage lush --to look.png
+   TreeBuilder --kind cherry --thickness 1.8 --flower-size 1.1 --leaf-size 1.3 --turn all --scale 1 --rays 256 --stage lush --to start.png
+   ```
+
+   The first is for looking at. The second is in the game's own pixels, to start a painting from.
+
+- The five stages, `lush`, `well`, `thin`, `dying` and `dead`, are the same tree with the same seed. So take each stage and each
+  turn from its own drawing, and there's nothing to sicken or `rotate`.
+- Small leaves and thin trunks turn to specks at the game's size. Make them larger than life: `--leaf-size` and `--flower-size`
+  about twice the kind's own, and `--thickness` about 1.8. A pavement's tree is half the size, so it needs about three times:
+  the cherry's has `--thickness 2.4 --flower-size 1.7 --leaf-size 2`.
+- A flowering tree always has leaves showing between its flowers.
+- Each kind fills its own picture. `--to-scale 30` draws them as large beside each other as the city's trees are.
+
+### Where it goes on a sheet
+
+A turn is 188 by 224 at `--scale 1`, and its trunk stands at (94, 180). A large tree's sheet, `plants/<prop>.png`, has four
+turns of 128 by 144, so take 128 by 144 from (30, 40) of each: the foot is then on row 140, as the painted trees' are. A
+pavement's tree has four of 60 by 88. Make the same piece 72 by 81 and take the middle 60 of it, up 4 rows. Both sizes will do
+for PixelLab, which wants 32 to 256 each way and a multiple of 4.
+
+### In Aseprite
+
+Through the bridge's `run_lua` (`scripts/README.md`). This cuts the turns and matches them to the painted trees' colours:
+
+```lua
+local ROOT = os.getenv("HOME") .. "/Codaphela/SiberCity/scripts/"
+local PL = dofile(ROOT .. "pixellab.lua")
+local drawn = Image{ fromFile = os.getenv("HOME") .. "/tmp/start.png" }
+local palette = PL.palette(Image{ fromFile = ROOT .. "propmodels/plants/cherry lush.png" },
+                           Image{ fromFile = ROOT .. "propmodels/plants/oak lush.png" })
+local turns = {}
+for i = 0, 3 do
+  local turn = Image(128, 144, ColorMode.RGB)
+  turn:drawImage(drawn, Point(-30 - 188 * i, -40))
+  turns[i + 1] = PL.snap(turn, palette)
+end
+_PL.tree = turns           -- kept for the next call
+return PL.compare(turns, os.getenv("HOME") .. "/tmp/turns.png")
+```
+
+Two painted trees' colours are used, one for the flowers and one for the leaves, both of the same stage. Use the same two for
+the large and the small tree. Put a dark edge round it, outside, with Edit > FX > Outline.
+
+That may be good enough as it is: the jacaranda in the game was made in much the same way, and it uses no generations. If it
+needs a painter's hand, start `edit` from it, 1 generation for each turn. That hadn't been tried with PixelLab when this was
+written (2026-12-29), so try one turn first, and put here what worked:
+
+```lua
+local PL = dofile(os.getenv("HOME") .. "/Codaphela/SiberCity/scripts/pixellab.lua")
+local s, takes = Sprite(128, 144, ColorMode.RGB), {}
+s:newCel(s.layers[1], 1, _PL.tree[1], Point(0, 0))
+for i, turn in ipairs(_PL.tree) do
+  takes[i] = { start = turn, prompt = "pixel art cherry tree in blossom, clusters of pink flowers with green leaves showing between them, "
+    .. "dark outline, keep the same shape, branches and trunk, no ground" }
+end
+return PL.run{ tool = "edit", source = s, takes = takes }.marker
+```
+
+- Look at the four turns beside each other. They have to be the same tree, so if one has changed shape, do that one again.
+- `edit` can do no more than tint a picture of leaves, as it does over a model. If so, use `pixen`. It takes only words, so say
+  what's seen in `look.png`: the crown's shape, how the trunk forks, how much of the crown is flower, leaf and gap.
+- `PL.snap` what comes back to the same palette, and look at it with `PL.check`. Then save the four turns side by side as
+  `plants/<prop>.png`, and run `props finish "<prop>"`.
+
+A drawing is only a reference: don't put `look.png` in the repository. Photographs of a kind settle anything a drawing leaves in
+doubt.

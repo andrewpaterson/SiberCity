@@ -17,7 +17,8 @@ Must be redrawn
   - One person has been tried, on the branch painted-greenery (PaintCity's "people turning"). Seen from behind, their
     hands are in their lap, or an arm hides their thighs and their legs look like a lump.
 - The cherry, large and small. A flowering tree must show leaves between its flowers (the user's decision, 2026-12-29),
-  and it's solid pink. Lush, well, thin and dying, about 8 pictures and their turns. TreeBuilder draws references.
+  and it's solid pink. Lush, well, thin and dying, about 8 pictures and their turns.
+  scripts/propmodels/README.md, "References from TreeBuilder", has the commands that draw its references.
 
 Only if the user wants it
 -------------------------

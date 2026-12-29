@@ -77,6 +77,8 @@ Fixed so far: 64x64 canvas, figure 46 pixels tall, feet 3 pixels above the botto
 | `rotate` | 1 for the seven other eighths of a turn |
 | `inpaint` | 10-25 (about 10 at 48x48) |
 
+For a tree, a bush or a grass, start from a drawing instead of words: `propmodels/README.md`, "References from TreeBuilder".
+
 ## Using the library
 
 Through the bridge's `run_lua`. A run goes on after the call returns.
