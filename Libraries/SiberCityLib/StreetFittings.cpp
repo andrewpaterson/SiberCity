@@ -67,7 +67,6 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_CameraPole,			FB_Kerb,		{16,	4,		4,		0,		4,			12,		0}},
 	{PR_Loudspeakers,		FB_Kerb,		{4,		6,		8,		4,		8,			14,		0}},
 	{PR_BagPile,			FB_Kerb,		{0,		8,		12,		8,		8,			2,		18}},
-	{PR_Bicycles,			FB_Kerb,		{0,		6,		12,		12,		2,			0,		10}},
 	{PR_CrateStack,			FB_Wall,		{0,		6,		0,		0,		10,			8,		12}},
 	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2,		0}},	//Each as it does there.
 	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0,		0}},
@@ -76,7 +75,6 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6,		0}},
 	{PR_Motorbike,			FB_Kerb,		{8,		12,		14,		12,		10,			6,		0}},
 	{PR_Moped,				FB_Kerb,		{6,		10,		12,		12,		4,			2,		8}},
-	{PR_CargoTrike,			FB_Kerb,		{0,		6,		4,		2,		6,			2,		6}},
 	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4,		6}},
 	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6,		0}},
 	{PR_RoadSign,			FB_Kerb,		{12,	12,		12,		12,		12,			14,		8}},
@@ -99,7 +97,6 @@ static const SStreetFitting	gasAlleyFittings[] =
 	{PR_Skip,				FB_Wall,		{24,	20,		16,		14,		20,			22,		0}},
 	{PR_CrateStack,			FB_Wall,		{12,	22,		6,		2,		18,			18,		14}},
 	{PR_Pallets,			FB_Wall,		{6,		12,		2,		2,		18,			20,		14}},
-	{PR_Bicycles,			FB_Wall,		{0,		6,		16,		22,		2,			0,		10}},
 	{PR_TarpShelter,		FB_Wall,		{4,		10,		18,		6,		10,			4,		14}},
 	{PR_BagPile,			FB_Wall,		{16,	18,		20,		20,		10,			6,		20}},
 	{PR_JunctionBox,		FB_Wall,		{16,	6,		8,		14,		8,			14,		12}},

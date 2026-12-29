@@ -452,7 +452,6 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Corridor,	0,	PR_FireHose,	FU_Wall,	90,	4,	6,	24},
 	{RK_Corridor,	0,	PR_BigPlant,	FU_Corner,	15,	8,	3,	30},
 	{RK_Corridor,	0,	PR_MovingBoxes,	FU_Corner,	25,	8,	4,	30},
-	{RK_Corridor,	0,	PR_Bicycles,	FU_Wall,	25,	10,	3,	40},
 	{RK_Corridor,	0,	PR_PipeStack,	FU_Corner,	45,	6,	3,	20},
 	{RK_Corridor,	0,	PR_FuseCabinet,	FU_Wall,	45,	6,	2,	30},
 	{RK_Corridor,	0,	PR_Radiator,	FU_Wall,	25,	8,	2,	30},

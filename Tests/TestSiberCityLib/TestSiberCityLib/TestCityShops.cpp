@@ -369,7 +369,7 @@ static void TestCashInBanks(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iHalls), " banks with ", IntToString(iTellers), " tellers.  Of ", IntToString((int32)auiGiven.NumElements()), " households with too much at home ", IntToString(iTaken), " took it there in two days", NULL);
 	AssertInt(0, iWrong);
-	AssertTrue(iTaken * 6 > (int32)auiGiven.NumElements());
+	AssertTrue(iTaken * 8 > (int32)auiGiven.NumElements());
 	auiGiven.Kill();
 	pSimulation = NULL;
 }

@@ -916,41 +916,6 @@ static void MakeMoped(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeCargoTrike(CModels* pcModels)
-{
-	const SPaint	asColours[] = {Rgb(142, 118, 82), Rgb(84, 98, 98), Rgb(152, 92, 62)};
-	CModel*			pcModel;
-	int32			i;
-	SPaint			sColour;
-
-	pcModel = pcModels->Add("cargo trike");
-	AddWheel(pcModel, 1.3, 3.4, 1.2);
-	AddWheel(pcModel, 5.8, 1.6, 1.2);
-	AddWheel(pcModel, 5.8, 5.2, 1.2);
-	pcModel->Box(3.8, 1.9, 1.5, 7.6, 4.9, 3.9, [](const SPoint& p, const SPoint& n)
-	{
-		if (n.z > .5)
-		{
-			return Rgb(44, 58, 62);
-		}
-		return (PyMod(p.z, 1.2) < .3) ? Rgb(58, 78, 82) : Rgb(92, 118, 118);
-	}, FK_Bin);
-	for (i = 0; i < 3; i++)
-	{
-		sColour = asColours[i];
-		pcModel->Box(4.1 + i * 1.1, 2.3, 3.5, 5 + i * 1.1, 4.4, 4.5 + i % 2 * .5, sColour, FK_CardboardBox);
-	}
-	pcModel->Wire(SPoint(1.3, 3.4, 1.2), SPoint(3.8, 3.4, 1.4), gsHazard, FK_BikeRack, 2);
-	pcModel->Wire(SPoint(2, 3.4, 1.3), SPoint(2.2, 3.4, 3.6), gsHazard, FK_BikeRack, 2);
-	pcModel->Box(1.7, 3, 3.6, 2.8, 3.8, 4, gsInk, FK_BikeRack);
-	pcModel->Wire(SPoint(3.6, 2.4, 4.4), SPoint(3.6, 4.4, 4.4), gsOutdoorsChrome, FK_Air, 2);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void MakeDeliveryCart(CModels* pcModels)
 {
 	const float64	afX[] = {1.8, 6};
@@ -996,7 +961,6 @@ static void MakeTwoWheels(CModels* pcModels)
 	MakeMotorbike(pcModels);
 	MakeMotorbike2(pcModels);
 	MakeMoped(pcModels);
-	MakeCargoTrike(pcModels);
 	MakeDeliveryCart(pcModels);
 }
 

@@ -256,55 +256,6 @@ static SPaint PaintSlats(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddWheel(CSolids* pcParts, float64 x, float64 y, float64 r = 1.45)
-{
-	int32	i;
-	float64	a;
-
-	for (i = 0; i < 16; i++)
-	{
-		a = i * .4;
-		pcParts->ThinWire(SPoint(x + r * cos(a), y, r + r * sin(a)), SPoint(x + r * cos(a + .4), y, r + r * sin(a + .4)), Rgb(96, 108, 104), FK_BikeRack);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddBike(CSolids* pcParts, float64 y, const SPaint& sColour)
-{
-	const struct {SPoint sA; SPoint sB;}	asRows[] =
-	{
-		{SPoint(1.8, y, 1.45), SPoint(3.2, y, 1.4)},
-		{SPoint(3.2, y, 1.4), SPoint(5.2, y, 3.4)},
-		{SPoint(1.8, y, 1.45), SPoint(2.8, y, 3.4)},
-		{SPoint(2.8, y, 3.4), SPoint(3.2, y, 1.4)},
-		{SPoint(2.8, y, 3.4), SPoint(5.2, y, 3.4)},
-		{SPoint(6, y, 1.45), SPoint(5.1, y, 4.2)},
-	};
-	int32	i;
-	SPoint	sA;
-	SPoint	sB;
-
-	AddWheel(pcParts, 1.8, y);
-	AddWheel(pcParts, 6, y);
-	for (i = 0; i < 6; i++)
-	{
-		sA = asRows[i].sA;
-		sB = asRows[i].sB;
-		pcParts->Wire(sA, sB, sColour, FK_BikeRack);
-	}
-	pcParts->Wire(SPoint(2.3, y, 3.9), SPoint(3.2, y, 3.9), Rgb(30, 34, 38), FK_Air, 2);
-	pcParts->Wire(SPoint(5, y - .7, 4.3), SPoint(5, y + .7, 4.3), Rgb(140, 150, 140));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static SPaint DrawTarp(float64 u, float64 v)
 {
 	return ((PyMod(u, 2.6) < .25) || (PyMod(v, 3.4) < .2)) ? Times(gsTarp, .82) : gsTarp;
@@ -1161,23 +1112,6 @@ static void MakePallets(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBicycles(CModels* pcModels, CPythonRandom* pcRandom)
-{
-	CModel*	pcModel;
-
-	pcModel = pcModels->Add("bicycles", 1, 1, 2);
-	AddBike(pcModel, 2.4, Rgb(92, 140, 142));
-	AddBike(pcModel, 4.6, Rgb(172, 122, 72));
-	pcModel->Wire(SPoint(.4, 3.4, 0), SPoint(.4, 3.4, 3.4), gsSteel, FK_BikeRack, 2);
-	pcModel->Wire(SPoint(7.6, 3.4, 0), SPoint(7.6, 3.4, 3.4), gsSteel, FK_BikeRack, 2);
-	pcModel->Wire(SPoint(.4, 3.4, 3.4), SPoint(7.6, 3.4, 3.4), gsSteel, FK_BikeRack, 2);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void MakeTarpShelter(CModels* pcModels)
 {
 	const struct {float64 x; float64 h;}	asRows[] = {{.5, 3.5}, {7.5, 4}};
@@ -1702,7 +1636,6 @@ static void MakeStreet(CModels* pcModels)
 	MakeSkip(pcModels);
 	MakeCrateStack(pcModels);
 	MakePallets(pcModels);
-	MakeBicycles(pcModels, &cRandom);
 	MakeTarpShelter(pcModels);
 	MakeTyreStack(pcModels);
 	MakeEngineHoist(pcModels);

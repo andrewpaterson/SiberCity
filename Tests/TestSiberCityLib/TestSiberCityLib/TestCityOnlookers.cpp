@@ -36,8 +36,30 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ONLOOKERS_MOST		12					//and no more than so many watch one.
 #define ONLOOKERS_LINGER	90					//Ticks until the last of them's gone on, once it's over.
 #define WAYS_TRIED			2000
-#define WAYS_LONGER			2					//Steps that a way's longer by at most for each game cell that it keeps off.
+#define WAYS_BESIDE			(2 * WAY_SIDE - WAY_CORNER)	//More that a corner costs beside a game cell that's kept off, as it's gone round by the sides.
 #define WAYS_KNOWN_FOR		200
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long a way is as whoever finds it reckons, and not in game cells: one round a corner has two, and it's shorter than two to a side.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWayLong(CArrayTemplate<SInt32Vec2>* pasWay)
+{
+	size	ui;
+	int32	iLong;
+	bool	bCorner;
+
+	iLong = 0;
+	for (ui = 1; ui < pasWay->NumElements(); ui++)
+	{
+		bCorner = (ui + 1 < pasWay->NumElements()) && (pasWay->Get(ui - 1)->x != pasWay->Get(ui + 1)->x) && (pasWay->Get(ui - 1)->y != pasWay->Get(ui + 1)->y);
+		iLong += bCorner ? WAY_CORNER : WAY_SIDE;
+		ui += bCorner ? 1 : 0;
+	}
+	return iLong;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,6 +86,7 @@ static void TestWaysRound(CCityMaker* pcMaker)
 	int32						iIn;
 	int32						iStillIn;
 	int32						iFarther;
+	int32						iMost;
 	int32						iWrong;
 	bool						bMarked;
 
@@ -108,8 +131,9 @@ static void TestWaysRound(CCityMaker* pcMaker)
 			iStillIn += pcPaths->IsMarked(*asRound.Get(ui)) ? 1 : 0;
 		}
 		iRound += (iStillIn == 0) ? 1 : 0;
-		iWrong += ((int32)asRound.NumElements() + iStillIn * WAYS_LONGER > (int32)asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
-		iFarther += (asRound.NumElements() > asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
+		iMost = GetWayLong(&asShort) + iIn * WAY_SHUNNED + (iIn + 2) * WAYS_BESIDE;
+		iWrong += (GetWayLong(&asRound) + iStillIn * WAY_SHUNNED > iMost) ? 1 : 0;
+		iFarther += (GetWayLong(&asRound) > iMost) ? 1 : 0;
 		pcPaths->MarkTrouble(sMiddle, false);
 		iWrong += pcPaths->IsMarked(sMiddle) ? 1 : 0;
 		pcPaths->MarkTrouble(sMiddle, true);

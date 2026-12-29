@@ -147,8 +147,6 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"shrine",				{6,		8,		14,		20,		6,		0,		0,		28,		2},
 		{{PR_Shrine, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 2, CS_South, 0}, {PR_Max}}},
-	{"bicycles",			{0,		8,		20,		14,		10,		4,		4,		18,		0},
-		{{PR_Bicycles, 0, 0, CS_North, 0}, {PR_Bicycles, 1, 0, CS_North, 0}, {PR_Bicycles, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"guards",				{0,		0,		0,		0,		26,		4,		16,		0,		0},
 		{{PR_GuardBooth, 0, 0, CS_North, 0}, {PR_CameraPole, 1, 0, CS_North, 0}, {PR_Bollards, 0, 1, CS_North, 0}, {PR_Bollards, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"substation",			{4,		6,		8,		8,		12,		12,		20,		0,		0},

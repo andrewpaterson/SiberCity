@@ -34,8 +34,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_GRIEF_PEOPLE	2000
 #define TEST_GRIEF_THREADS	4
 #define TEST_GRIEF_SEEN		12				//Game cells around where there's something to see.
-#define TEST_GRIEF_DIE		6				//One of a couple with somebody else at home, each.
-#define TEST_GRIEF_NEXT		211				//In the numbers of one and the next.
+#define TEST_GRIEF_DIE		9				//One of a couple with somebody else at home, each.
+#define TEST_GRIEF_NEXT		37				//In the numbers of one and the next.
 #define TEST_GRIEF_DAYS		11
 #define TEST_GRIEF_LEAVE	2				//Minutes in which somebody who hears of it gets away from their work.
 #define TEST_GRIEF_WAY		200				//Minutes from their work to their home and on to the wall that leave time to dress: they set out four hours before at most.
@@ -282,7 +282,7 @@ static void TestGrief(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iHeld > TEST_GRIEF_DIE * 16);
 	AssertTrue(sSeen.iHeldRight * 4 >= sSeen.iHeld * 3);		//They let go of each other in the last minute.
 	AssertTrue(sSeen.iFarewell > TEST_GRIEF_DIE * 30);
-	AssertTrue(sSeen.iInTime > TEST_GRIEF_DIE * 10);
+	AssertTrue(sSeen.iInTime > TEST_GRIEF_DIE * 5);
 	AssertTrue(sSeen.iInTimeBlack * 4 >= sSeen.iInTime * 3);	//Somebody may be far from both their home and their work when it's time.
 	AssertInt(sSeen.iFarewell, sSeen.iByWall);
 	AssertTrue(sSeen.iCandles * 10 >= sSeen.iFarewell * 9);

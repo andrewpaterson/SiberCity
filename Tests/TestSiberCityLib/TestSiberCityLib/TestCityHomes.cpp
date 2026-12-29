@@ -381,6 +381,24 @@ static int32 CountToldNamed(CCityBehaviour* pcPeople, uint16 uiDwelling)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they go out with somebody who lives somewhere else, whom their report names as well.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsCoupleNamed(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	uint16	uiPartner;
+
+	if (pcPeople->FindMove(uiWho) != NULL)
+	{
+		return pcPeople->FindMove(uiWho)->uiWith != BEHAVIOUR_NONE;
+	}
+	uiPartner = pcPeople->GetPartner(uiWho);
+	return (uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each link's text is a name, and is of whoever or whatever it names: the first is whoever the report's of, and the text is
 // the same without them.  Everyone who lives with them and is named is linked, as is whoever's been told the code of their door,
 // and their home and work are where they are.
@@ -448,7 +466,7 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 		AssertInt(0, iWrong);
 		AssertInt((psHousehold->uiDwelling != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Home]);
 		AssertInt((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Post]);
-		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED) + CountToldNamed(pcPeople, psHousehold->uiDwelling), iNamed);
+		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED) + CountToldNamed(pcPeople, psHousehold->uiDwelling) + (IsCoupleNamed(pcPeople, uiWho) ? 1 : 0), iNamed);
 		asLinks.Kill();
 		szPlain.Kill();
 		szText.Kill();

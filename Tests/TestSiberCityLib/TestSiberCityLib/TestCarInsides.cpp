@@ -35,6 +35,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CAR_WIDTH		320
 #define TEST_CAR_HEIGHT		260
 #define TEST_CAR_GLASS		15		//Pixels: the least of it that's seen, from the side it has the least at.  A truck has none at its back.
+#define TEST_CAR_PARKED		10		//Parked ones that are looked at: some are behind a building.
 #define TEST_CAR_HEAD		25		//Of a driver, with their shoulders,
 #define TEST_CAR_SIDES		8		//in most of the ways that it points.
 
@@ -240,7 +241,10 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	uint16			uiOwned;
 	uint16			uiTraffic;
 	uint16			uiDriven;
-	uint16			uiParked;
+	uint16			auiParked[TEST_CAR_PARKED];
+	int32			iParked;
+	int32			iInSight;
+	int32			i;
 	int32			iTick;
 	int32			iWrong;
 	int32			iDriving;
@@ -289,7 +293,7 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	AssertInt(0, iWrong);
 
 	uiDriven = BEHAVIOUR_NONE;
-	uiParked = BEHAVIOUR_NONE;
+	iParked = 0;
 	for (uiOwned = 0; uiOwned < pcPeople->GetVehicles()->NumVehicles(); uiOwned++)
 	{
 		uiTraffic = pcPeople->GetDrives()->GetTraffic(uiOwned);
@@ -298,21 +302,26 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			//Some go by a road out of the city and in again, and aren't to be seen until they're back.
 			uiDriven = pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)) ? uiOwned : uiDriven;
 		}
-		else if ((uiParked == BEHAVIOUR_NONE) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
+		else if ((iParked < TEST_CAR_PARKED) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
 		{
-			uiParked = uiOwned;
+			auiParked[iParked++] = uiOwned;
 		}
 	}
-	AssertTrue((uiDriven != BEHAVIOUR_NONE) && (uiParked != BEHAVIOUR_NONE));
+	AssertTrue((uiDriven != BEHAVIOUR_NONE) && (iParked > 0));
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	gcObjects.DisableValidation();
 	LookAtCar(pcMaker, &cStore, pcSimulation, uiDriven, pcPeople->GetDrives()->GetDriver(uiDriven), &iSeen, &iVehicle, &iOutsiders);
 	AssertTrue(iSeen > TEST_CAR_HEAD);
 	AssertTrue(iVehicle > 1000);
 	AssertInt(0, iOutsiders);
-	LookAtCar(pcMaker, &cStore, pcSimulation, uiParked, BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
-	AssertTrue(iVehicle > 1000);
-	AssertInt(0, iOutsiders);
+	iInSight = 0;
+	for (i = 0; i < iParked; i++)
+	{
+		LookAtCar(pcMaker, &cStore, pcSimulation, auiParked[i], BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
+		iInSight += (iVehicle > 1000) ? 1 : 0;
+		AssertInt(0, iOutsiders);
+	}
+	AssertTrue(iInSight * 2 >= iParked);
 	gcObjects.EnableValidation();
 	cStore.Kill();
 }

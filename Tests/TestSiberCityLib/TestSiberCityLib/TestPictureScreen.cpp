@@ -64,9 +64,12 @@ void TestPictureScreenDrawn(void)
 	{
 		for (x = 0; x < 96; x++)
 		{
-			for (z = 0; z < cMaker.mcGrid.GetLevels(x, y); z++)
+			for (z = 0; z < cMaker.mcGrid.GetLevels(x, y) + CITY_LEVELS_OVER; z++)		//A prop may hang over the top of its column.
 			{
-				cStore.DrawCell(&cExpected, sCorner.x, sCorner.y, x, y, z);
+				if (z < cMaker.mcGrid.GetLevels(x, y))
+				{
+					cStore.DrawCell(&cExpected, sCorner.x, sCorner.y, x, y, z);
+				}
 				cStore.DrawProps(&cExpected, sCorner.x, sCorner.y, x, y, z);
 			}
 		}

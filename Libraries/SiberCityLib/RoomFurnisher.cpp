@@ -375,7 +375,7 @@ void CRoomFurnisher::FurnishAll(CCityThreads* pcThreads)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::PutUnderStairs(void)
 {
-	static const uint16	auiThings[] = {PR_MovingBoxes, PR_Bicycles, PR_PaperBoxes, PR_BagPile, PR_Bin2, PR_MovingBoxes, PR_Pram, PR_RubbishBin};
+	static const uint16	auiThings[] = {PR_MovingBoxes, PR_PaperBoxes, PR_BagPile, PR_Bin2, PR_MovingBoxes, PR_Pram, PR_RubbishBin};
 	SRoomCore*			psCore;
 	SInt32Vec2			sHead;
 	ECitySide			eUp;
