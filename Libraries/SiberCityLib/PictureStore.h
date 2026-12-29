@@ -155,12 +155,11 @@ protected:
 	uint64			GetMadeKey(const SMadePicture* psMade);
 	size			GetFirstMade(void);
 	SMadePicture*	GetMade(size uiPicture);
-	size			StartMade(size uiPicture);
-	void			StopMade(void);
+	size			GetMadeLook(SFacadeLook* psDest, size uiPicture);
 	void			GetTurned(SFinePattern* psDest, size uiPicture);
 	void			GetSides(SPatternSides* psDest, size uiPicture);
 	SInt32Vec2		GetPlace(SInt32Vec3 sCell);
-	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL);
+	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL, const SFacadeLook* psLook = NULL);
 	void			DrawMade(CColourPicture* pcDest, size uiPicture);
 	void			FitDepths(CDepthPicture* pcDest, CColourPicture* pcColours);
 	const char*		GetDirectory(void);

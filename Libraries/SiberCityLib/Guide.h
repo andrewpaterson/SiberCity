@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CFacades;
+struct SFacadeLook;
 
 
 //How the city is on the screen.  A game cell's ground is a diamond, east to the lower right and south to the lower
@@ -66,7 +67,7 @@ class CDepthPicture : public CPixelPicture<uint16, 0>
 SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 SInt32Vec2	GetFineScreenPlace(SInt32Vec3 sFine);
 int32		GetPictureHeight(uint8 uiSlope);
-void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL, const SFinePattern* psWalls = NULL, ERoomPart ePart = RP_Max);
+void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL, const SFinePattern* psWalls = NULL, ERoomPart ePart = RP_Max, const SFacadeLook* psLook = NULL);
 ARGB32		GetGuideColour(uint16 uiKind, int32 iPercent);
 ARGB32		GetSideColour(uint16 uiKind, ECitySide eSide);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);

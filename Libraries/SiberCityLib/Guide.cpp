@@ -374,10 +374,11 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 //The painted sides of a pattern, by the guide's faces.  NULL for one that's not painted, and for its top.
 struct SGuideWalls
 {
-	const SFacade*	apsFacades[GF_Max];
-	const SFacade*	psWall;		//That was last looked for by its kind alone,
-	uint16			uiWall;		//and the kind, or air.
-	bool			bUpper;		//It's the upper level of a storey, so it has no floor.
+	const SFacade*		apsFacades[GF_Max];
+	const SFacadeLook*	psLook;		//How they are.
+	const SFacade*		psWall;		//That was last looked for by its kind alone,
+	uint16				uiWall;		//and the kind, or air.
+	bool				bUpper;		//It's the upper level of a storey, so it has no floor.
 };
 
 
@@ -385,11 +386,12 @@ struct SGuideWalls
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades)
+static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades, const SFacadeLook* psLook)
 {
 	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 
 	memset(psDest, 0, sizeof(SGuideWalls));
+	psDest->psLook = psLook;
 	psDest->uiWall = FK_Air;
 	psDest->bUpper = psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0)] != FK_FloorSlab;
 	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
@@ -488,7 +490,7 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	{
 		iAcross = ((psHit->iX - psHit->iY) / 4 + PICTURE_WIDTH - 1) / 2;
 		iDown = (psHit->iX + psHit->iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
-		return pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psDest);
+		return pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psWalls->psLook, psDest);
 	}
 	iAcross = GetAcross(psHit, FACADE_WIDTH);
 	iDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
@@ -519,7 +521,7 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	{
 		return false;
 	}
-	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown), psHit->uiKind, psHit->eFace);
+	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown, psWalls->psLook), psHit->uiKind, psHit->eFace);
 	return true;
 }
 
@@ -799,11 +801,12 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 // pattern is only some of that.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart, const SFacadeLook* psLook)
 {
 	static const SSightLines*	psLines = MakeSightLines();
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
+	SFacadeLook			sPlain;
 	SGuideHit			sHit;
 	const SFinePattern*	psPainted;
 	ARGB32				sColour;
@@ -815,7 +818,8 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
 	psPainted = (psWalls != NULL) ? psWalls : &sTurned;
-	FindGuideWalls(&sWalls, psPainted, pcFacades);
+	sPlain.Init();
+	FindGuideWalls(&sWalls, psPainted, pcFacades, (psLook != NULL) ? psLook : &sPlain);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	if (pcDepths != NULL)

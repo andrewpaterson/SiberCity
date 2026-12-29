@@ -332,6 +332,7 @@ void TestPaintedGround(void)
 	CColourPicture	cPainted;
 	SFinePattern	sPattern;
 	ARGB32			sColour;
+	SFacadeLook		sLook;
 	int32			iGround;
 	int32			iWrong;
 	int32			iTurn;
@@ -342,9 +343,10 @@ void TestPaintedGround(void)
 	SavePlacesPicture(GROUND_WIDTH, GROUND_HEIGHT, "Grounds", GetFineKind(FK_Asphalt)->szWords);
 	cFacades.Init(TEST_FACADE_PICTURES);
 	AssertSize(1, cFacades.NumGrounds());
-	AssertTrue(cFacades.GetGround(FK_Asphalt, 7, 9, &sColour));
+	sLook.Init();
+	AssertTrue(cFacades.GetGround(FK_Asphalt, 7, 9, &sLook, &sColour));
 	AssertIntHex(Set32BitColour((uint32)7, (uint32)9, (uint32)TEST_FACADE_BLUE, (uint32)255), sColour);
-	AssertFalse(cFacades.GetGround(FK_Grass, 7, 9, &sColour));
+	AssertFalse(cFacades.GetGround(FK_Grass, 7, 9, &sLook, &sColour));
 
 	memset(&sPattern, 0, sizeof(SFinePattern));
 	FillPattern(&sPattern, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, 2, FK_Asphalt);
@@ -550,6 +552,8 @@ void TestPaintedFans(void)
 	SBuildingFeatures	sFeatures;
 	const SFacade*		psFacade;
 	SFacade				sBefore;
+	SFacadeLook			sLook;
+	ARGB32				asTurned[FACADE_WIDTH * FACADE_HEIGHT];
 	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 	int32				iChanged;
 	int32				i;
@@ -574,17 +578,18 @@ void TestPaintedFans(void)
 	memcpy(&sBefore, psFacade, sizeof(SFacade));
 
 	//The lower level's upper row is the fan's middle: what's there was on the upper one, or straight below.
-	cFacades.TurnFans(FAN_TURNS / 4);
+	sLook.Init();
+	sLook.iFanTurn = FAN_TURNS / 4;
 	iChanged = 0;
 	for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT; i++)
 	{
-		iChanged += (psFacade->aasPixels[0][i] != sBefore.aasPixels[0][i]) ? 1 : 0;
+		asTurned[i] = cFacades.GetWallColour(psFacade, i % FACADE_WIDTH, i / FACADE_WIDTH, &sLook);
+		iChanged += (asTurned[i] != sBefore.aasPixels[0][i]) ? 1 : 0;
 	}
 	AssertTrue((iChanged > 200) && (iChanged < 400));
-	AssertTrue(psFacade->aasPixels[0][(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20] == sBefore.aasPixels[0][(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20]);
-	AssertInt((int32)(sBefore.aasPixels[0][23] & 0xff), (int32)(psFacade->aasPixels[0][32] & 0xff));
-	AssertInt((int32)((sBefore.aasPixels[0][23] >> 8) & 0xff) - 10, (int32)((psFacade->aasPixels[0][32] >> 8) & 0xff));
-	cFacades.TurnFans(0);
+	AssertTrue(asTurned[(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20] == sBefore.aasPixels[0][(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20]);
+	AssertInt((int32)(sBefore.aasPixels[0][23] & 0xff), (int32)(asTurned[32] & 0xff));
+	AssertInt((int32)((sBefore.aasPixels[0][23] >> 8) & 0xff) - 10, (int32)((asTurned[32] >> 8) & 0xff));
 	AssertInt(0, memcmp(&sBefore, psFacade, sizeof(SFacade)));
 	cFacades.Kill();
 }

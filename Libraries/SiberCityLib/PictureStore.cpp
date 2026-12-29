@@ -192,37 +192,26 @@ size CPictureStore::FindMade(const SMadePicture* psMade)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Has what's drawn after it be as a picture is made, and returns which of
-// the list's it's from.  StopMade puts it back.
+// How a picture's walls and ground are painted.  Returns which of the list's it's from.
 //
 //////////////////////////////////////////////////////////////////////////
-size CPictureStore::StartMade(size uiPicture)
+size CPictureStore::GetMadeLook(SFacadeLook* psDest, size uiPicture)
 {
 	SMadePicture*	psMade;
 
+	psDest->Init();
 	if (uiPicture < GetFirstMade())
 	{
 		return uiPicture;
 	}
 	psMade = GetMade(uiPicture);
-	mcFacades.SetLook(psMade->uiLook, psMade->uiWindows);
+	psDest->Init(psMade->uiLook, psMade->uiWindows);
 	if (psMade->uiSlab != 0)
 	{
-		mcFacades.LayGround(*mauiSlabKinds.Get(psMade->uiPicture), mcSlabs.Get(psMade->uiSlab - 1));
+		psDest->uiLaidKind = *mauiSlabKinds.Get(psMade->uiPicture);
+		psDest->pasLaid = mcSlabs.Get(psMade->uiSlab - 1);
 	}
 	return psMade->uiPicture;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::StopMade(void)
-{
-	mcFacades.LayGround(FK_Air, NULL);
-	mcFacades.SetLook(LOOK_NONE, 0);
 }
 
 
@@ -251,6 +240,7 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 	SMadePicture*	psMade;
 	SFinePattern	sTurned;
 	SFinePattern	sSome;
+	SFacadeLook		sLook;
 	int32			x;
 	int32			y;
 
@@ -258,16 +248,16 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 	GetTurned(&sTurned, psMade->uiPicture);
 	MakeRoomPart(&sSome, &sTurned, (ERoomPart)psMade->uiPart);
 	pcWhole = ((pcDest != NULL) && (psMade->uiPart == RP_Front)) ? GetColours(psMade->uiWhole) : NULL;
-	StartMade(uiPicture);
+	GetMadeLook(&sLook, uiPicture);
 	cGuide.Init();
-	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned, (ERoomPart)psMade->uiPart);
+	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned, (ERoomPart)psMade->uiPart, &sLook);
 	if (pcDest != NULL)
 	{
 		pcDest->Copy(&cGuide);
 		if (psMade->uiPart == RP_CutFront)
 		{
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);
-			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned, RP_Cut);
+			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned, RP_Cut, &sLook);
 		}
 		for (y = 0; (psMade->uiPart != RP_Cut) && (psMade->uiPart != RP_Far) && (y < pcDest->GetHeight()); y++)
 		{
@@ -280,7 +270,6 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 			}
 		}
 	}
-	StopMade();
 	cGuide.Kill();
 }
 
@@ -762,12 +751,12 @@ bool CPictureStore::HasYellowLine(size uiPicture)
 // The guide, though the picture is finished.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen)
+void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen, const SFacadeLook* psLook)
 {
 	SCityPicture*	psPicture;
 
 	psPicture = mpcList->Get(uiPicture);
-	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, pasSeen, NULL, &mcFacades);
+	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, pasSeen, NULL, &mcFacades, NULL, RP_Max, psLook);
 }
 
 
@@ -778,8 +767,10 @@ void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTe
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawMade(CColourPicture* pcDest, size uiPicture)
 {
-	DrawGuideOf(pcDest, StartMade(uiPicture));
-	StopMade();
+	SFacadeLook	sLook;
+
+	uiPicture = GetMadeLook(&sLook, uiPicture);
+	DrawGuideOf(pcDest, uiPicture, NULL, &sLook);
 }
 
 
@@ -846,11 +837,11 @@ bool CPictureStore::HasFan(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn)
 {
-	uiPicture = StartMade(uiPicture);
-	mcFacades.TurnFans(iTurn);
-	DrawGuideOf(pcDest, uiPicture);
-	mcFacades.TurnFans(0);
-	StopMade();
+	SFacadeLook	sLook;
+
+	uiPicture = GetMadeLook(&sLook, uiPicture);
+	sLook.iFanTurn = iTurn;
+	DrawGuideOf(pcDest, uiPicture, NULL, &sLook);
 }
 
 
@@ -881,9 +872,11 @@ EWindowLight CPictureStore::GetWindowLight(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture)
 {
-	mcFacades.SwitchWindows(true);
-	DrawMade(pcDest, uiPicture);
-	mcFacades.SwitchWindows(false);
+	SFacadeLook	sLook;
+
+	uiPicture = GetMadeLook(&sLook, uiPicture);
+	sLook.bSwitched = true;
+	DrawGuideOf(pcDest, uiPicture, NULL, &sLook);
 }
 
 
@@ -998,6 +991,7 @@ void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, 
 {
 	SFinePattern	sTurned;
 	SFinePattern	sOpened;
+	SFacadeLook		sLook;
 	uint16*			puiKind;
 	int32			i;
 	int32			x;
@@ -1026,9 +1020,8 @@ void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, 
 	{
 		sOpened.auiKinds[i] = (sOpened.auiKinds[i] == FK_Air) ? (uint16)FK_FloorSlab : sOpened.auiKinds[i];
 	}
-	StartMade(uiPicture);
-	DrawGuide(pcDest, &sOpened, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
-	StopMade();
+	GetMadeLook(&sLook, uiPicture);
+	DrawGuide(pcDest, &sOpened, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned, RP_Max, &sLook);
 }
 
 

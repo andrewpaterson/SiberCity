@@ -390,16 +390,15 @@ bool WriteFacadeSheets(const char* szPictures)
 void CFacades::Init(const char* szDirectory)
 {
 	masFacades.Init();
-	mpasLaid = NULL;
-	muiLaidKind = 0;
-	SetLook(LOOK_NONE, 0);
 	masGrounds.Init();
 	masInsides.Init();
 	masFans.Init();
 	masWindows.Init();
+	mpasSwitched.Init();
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
+		FindSwitched();
 		AddGrounds(szDirectory);
 		AddInsides(szDirectory);
 	}
@@ -511,6 +510,7 @@ void CFacades::AddSheets(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::Kill(void)
 {
+	mpasSwitched.Kill();
 	masWindows.Kill();
 	masFans.Kill();
 	masInsides.Kill();
@@ -770,7 +770,6 @@ SPaintedWindow* CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool 
 	psWindow->uiDark = uiDark;
 	psWindow->bShop = bShop;
 	memcpy(psWindow->aasLit, masFacades.Get(uiLit)->aasPixels, sizeof(psWindow->aasLit));
-	memcpy(psWindow->aasBlind, masFacades.Get((uiBlind == SIZE_MAX) ? uiLit : uiBlind)->aasPixels, sizeof(psWindow->aasBlind));
 	memcpy(psWindow->aasDark, masFacades.Get(uiDark)->aasPixels, sizeof(psWindow->aasDark));
 	return psWindow;
 }
@@ -833,87 +832,103 @@ EWindowLight CFacades::GetWindowLight(const uint16* puiKinds)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Has every window on the walls that's lit dark and every dark one lit, or as they were painted, for walls drawn after it.
+// How every window that's lit is painted dark, and every dark one lit, once they've all been added.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::SwitchWindows(bool bSwitched)
+void CFacades::FindSwitched(void)
 {
 	SPaintedWindow*	psWindow;
 	size			ui;
 
+	for (ui = 0; ui < masFacades.NumElements(); ui++)
+	{
+		*mpasSwitched.Add() = NULL;
+	}
 	for (ui = 0; ui < masWindows.NumElements(); ui++)
 	{
 		psWindow = masWindows.Get(ui);
-		PaintWall(psWindow->uiLit, bSwitched ? psWindow->aasDark[0] : psWindow->aasLit[0]);
-		PaintWall(psWindow->uiBlind, bSwitched ? psWindow->aasDark[0] : psWindow->aasBlind[0]);
-		PaintWall(psWindow->uiDark, bSwitched ? psWindow->aasLit[0] : psWindow->aasDark[0]);
+		SetSwitched(psWindow->uiLit, psWindow->aasDark[0]);
+		SetSwitched(psWindow->uiBlind, psWindow->aasDark[0]);
+		SetSwitched(psWindow->uiDark, psWindow->aasLit[0]);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On all its sheets.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::PaintWall(size uiFacade, const ARGB32* pasPixels)
+void CFacades::SetSwitched(size uiFacade, const ARGB32* pasPixels)
 {
 	if (uiFacade != SIZE_MAX)
 	{
-		memcpy(masFacades.Get(uiFacade)->aasPixels, pasPixels, sizeof(masFacades.Get(uiFacade)->aasPixels));
+		*mpasSwitched.Get(uiFacade) = pasPixels;
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Turns every fan's blades on the walls, clockwise and iTurn of FAN_TURNS
-// from how they were painted, for walls drawn after it.  Only those of the
-// look's sheet: they're turned back before it's another.
+// A pixel of a fan's blades when they've turned.  False if it isn't one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::TurnFans(int32 iTurn)
+bool CFacades::GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDown, int32 iTurn, ARGB32* psDest)
 {
 	SPaintedFan*	psFan;
-	SFacade*		psFacade;
 	float			fCos;
 	float			fSin;
 	float			fX;
 	float			fY;
 	size			ui;
-	int32			iSheet;
-	int32			iLevel;
 	int32			iFromX;
 	int32			iFromY;
-	int32			x;
-	int32			y;
 
-	iSheet = GetLookSheet(muiLook);
-	fCos = cosf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
-	fSin = sinf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
 	for (ui = 0; ui < masFans.NumElements(); ui++)
 	{
 		psFan = masFans.Get(ui);
-		for (iLevel = 0; iLevel < 2; iLevel++)
+		if ((psFan->auiFacades[0] != uiFacade) && (psFan->auiFacades[1] != uiFacade))
 		{
-			psFacade = masFacades.Get(psFan->auiFacades[iLevel]);
-			memcpy(psFacade->aasPixels[iSheet], psFan->aaasPixels[iSheet][iLevel], sizeof(psFacade->aasPixels[iSheet]));
-			for (y = 0; (iTurn != 0) && (y < FACADE_HEIGHT); y++)
-			{
-				for (x = 0; x < FACADE_WIDTH; x++)
-				{
-					fX = (float)x + 0.5f - psFan->fX;
-					fY = (float)(y + ((iLevel == 0) ? FACADE_HEIGHT : 0)) + 0.5f - psFan->fY;
-					if (fX * fX + fY * fY < psFan->fRadius * psFan->fRadius)
-					{
-						iFromX = (int32)floorf(psFan->fX + fX * fCos + fY * fSin);
-						iFromY = (int32)floorf(psFan->fY + fY * fCos - fX * fSin);
-						psFacade->aasPixels[iSheet][y * FACADE_WIDTH + x] = psFan->aaasPixels[iSheet][(iFromY < FACADE_HEIGHT) ? 1 : 0][(iFromY % FACADE_HEIGHT) * FACADE_WIDTH + iFromX];
-					}
-				}
-			}
+			continue;
 		}
+		fX = (float)iAcross + 0.5f - psFan->fX;
+		fY = (float)(iDown + ((psFan->auiFacades[0] == uiFacade) ? FACADE_HEIGHT : 0)) + 0.5f - psFan->fY;
+		if (fX * fX + fY * fY >= psFan->fRadius * psFan->fRadius)
+		{
+			return false;
+		}
+		fCos = cosf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
+		fSin = sinf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
+		iFromX = (int32)floorf(psFan->fX + fX * fCos + fY * fSin);
+		iFromY = (int32)floorf(psFan->fY + fY * fCos - fX * fSin);
+		*psDest = psFan->aaasPixels[iSheet][(iFromY < FACADE_HEIGHT) ? 1 : 0][(iFromY % FACADE_HEIGHT) * FACADE_WIDTH + iFromX];
+		return true;
 	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of a sheet's pixels, with any window switched or fan turned.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 CFacades::GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, int32 iDown, const SFacadeLook* psLook)
+{
+	const ARGB32*	pasSwitched;
+	ARGB32			sColour;
+	size			uiFacade;
+
+	uiFacade = (size)(psFacade - masFacades.GetData());
+	pasSwitched = psLook->bSwitched ? *mpasSwitched.Get(uiFacade) : NULL;
+	if (pasSwitched != NULL)
+	{
+		return pasSwitched[(iSheet * FACADE_HEIGHT + iDown) * FACADE_WIDTH + iAcross];
+	}
+	if ((psLook->iFanTurn != 0) && (iSheet == GetLookSheet(psLook->uiLook)) && GetFanPixel(uiFacade, iSheet, iAcross, iDown, psLook->iFanTurn, &sColour))
+	{
+		return sColour;
+	}
+	return psFacade->aasPixels[iSheet][iDown * FACADE_WIDTH + iAcross];
 }
 
 
@@ -1002,13 +1017,13 @@ const SFacade* CFacades::FindWall(uint16 uiKind)
 // False if it isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFacades::GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest)
+bool CFacades::GetGround(uint16 uiKind, int32 x, int32 y, const SFacadeLook* psLook, ARGB32* psDest)
 {
 	size	ui;
 
-	if ((mpasLaid != NULL) && (uiKind == muiLaidKind))
+	if ((psLook->pasLaid != NULL) && (uiKind == psLook->uiLaidKind))
 	{
-		*psDest = mpasLaid[y * GROUND_WIDTH + x];
+		*psDest = psLook->pasLaid[y * GROUND_WIDTH + x];
 		return true;
 	}
 	for (ui = 0; ui < masGrounds.NumElements(); ui++)
@@ -1047,27 +1062,17 @@ bool CFacades::GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Has a kind be other ground than its own, GROUND_WIDTH by GROUND_HEIGHT
-// pixels that outlive its use, until it's called with NULL.
+// A building's look and which of the ways its lit windows are painted, or none and 0.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::LayGround(uint16 uiKind, const ARGB32* pasPixels)
+void SFacadeLook::Init(uint8 uiBuildingLook, uint8 uiLitWindows)
 {
-	muiLaidKind = uiKind;
-	mpasLaid = pasPixels;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whose walls are drawn after it: a building's look and which of the ways
-// its lit windows are painted, or none and 0.
-//
-//////////////////////////////////////////////////////////////////////////
-void CFacades::SetLook(uint8 uiLook, uint8 uiWindows)
-{
-	muiLook = uiLook;
-	muiWindows = uiWindows;
+	uiLook = uiBuildingLook;
+	uiWindows = uiLitWindows;
+	bSwitched = false;
+	iFanTurn = 0;
+	uiLaidKind = FK_Air;
+	pasLaid = NULL;
 }
 
 
@@ -1077,22 +1082,22 @@ void CFacades::SetLook(uint8 uiLook, uint8 uiWindows)
 // the wall's, and is any sheet's.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 CFacades::GetWallColour(const SFacade* psFacade, int32 iAcross, int32 iDown)
+ARGB32 CFacades::GetWallColour(const SFacade* psFacade, int32 iAcross, int32 iDown, const SFacadeLook* psLook)
 {
 	const uint16*	puiRow;
 	uint16			uiKind;
 
 	puiRow = &psFacade->auiKinds[(FACADE_HEIGHT - 1 - iDown) / FINE_HEIGHT * PATTERN_SIZE];
 	uiKind = puiRow[iAcross * PATTERN_SIZE / FACADE_WIDTH];
-	if ((muiLook == LOOK_NONE) || !IsLitGlass(uiKind))
+	if ((psLook->uiLook == LOOK_NONE) || !IsLitGlass(uiKind))
 	{
-		return TintWall(psFacade->aasPixels[GetLookSheet(muiLook)][iDown * FACADE_WIDTH + iAcross], muiLook);
+		return TintWall(GetPixel(psFacade, GetLookSheet(psLook->uiLook), iAcross, iDown, psLook), psLook->uiLook);
 	}
-	if (((muiWindows & 1) != 0) && (puiRow[(FACADE_WIDTH - 1 - iAcross) * PATTERN_SIZE / FACADE_WIDTH] == uiKind))
+	if (((psLook->uiWindows & 1) != 0) && (puiRow[(FACADE_WIDTH - 1 - iAcross) * PATTERN_SIZE / FACADE_WIDTH] == uiKind))
 	{
 		iAcross = FACADE_WIDTH - 1 - iAcross;
 	}
-	return psFacade->aasPixels[muiWindows / 2][iDown * FACADE_WIDTH + iAcross];
+	return GetPixel(psFacade, psLook->uiWindows / 2, iAcross, iDown, psLook);
 }
 
 
