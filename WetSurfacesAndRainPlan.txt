@@ -1,6 +1,6 @@
-Status: planned 2026-12-29, nothing built
-Next: step 1, what moves writes its depth
-Waiting on you: your go, and the questions at the end
+Status: shelved for now on your word (2026-12-29), nothing built
+Next: nothing until you take it up again. Then step 1, what moves writes its depth
+Waiting on you: the questions at the end, then
 
 SiberCity Wet Surfaces and Rain Plan: streets that get wet, shine and dry, and the rain that wets them
 ======================================================================================================

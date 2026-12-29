@@ -282,8 +282,8 @@ Checks
 
 With the other plans
 --------------------
-- WetSurfacesAndRainPlan.txt: wet ground, reflections and rain. Its step 1, what moves writes its depth, also puts smoke
-  behind whoever it's behind.
+- WetSurfacesAndRainPlan.txt: wet ground, reflections and rain, shelved for now on your word (2026-12-29). Its
+  step 1, what moves writes its depth, also puts smoke behind whoever it's behind.
 - ShadingPlan.txt: its shade is best built after step 2, in the new drawer. Its step 4 isn't needed then, as doors and
   windows aren't patched in any more. Its check of the boards' colours goes, and its step 6 overlaps step 4 here.
 - IndoorsPeopleAndBehaviourPlan.txt: Part F, the boards, is for the redesign.
