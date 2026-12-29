@@ -90,6 +90,24 @@ The first eight are the city's.  A tree is grown and has an age.  A plant is mad
 | `lilac` | Lilac, *Syringa vulgaris* | a tree |
 | `gorse` | Gorse, *Ulex europaeus* | a tree |
 | `hibiscus` | Hibiscus, *Hibiscus rosa-sinensis* | a tree |
+| `white-stinkwood` | White stinkwood, *Celtis africana* | a tree |
+| `chinese-hackberry` | Chinese hackberry, *Celtis sinensis* | a tree |
+| `hook-thorn` | Common hook-thorn, *Senegalia caffra* | a tree |
+| `karee` | Karee, *Searsia lancea* | a tree |
+| `canary-pine` | Canary Island pine, *Pinus canariensis* | a tree |
+| `wild-olive` | Wild olive, *Olea europaea subsp. cuspidata* | a tree |
+| `ankle-thorn` | Ankle thorn, *Vachellia robusta* | a tree |
+| `red-ironbark` | Red ironbark, *Eucalyptus sideroxylon* | a tree |
+| `pink-flame-tree` | Pink flame tree, *Brachychiton discolor* | a tree |
+| `river-bushwillow` | River bushwillow, *Combretum erythrophyllum* | a tree |
+| `river-oak` | River oak, *Casuarina cunninghamiana* | a tree |
+| `sweet-thorn` | Sweet thorn, *Vachellia karroo* | a tree |
+| `pin-oak` | Pin oak, *Quercus palustris* | a tree |
+| `fever-tree` | Fever tree, *Vachellia xanthophloea* | a tree |
+| `privet` | Glossy privet, *Ligustrum lucidum* | a tree |
+| `sweet-viburnum` | Sweet viburnum, *Viburnum odoratissimum* | a tree |
+| `lilly-pilly` | Magenta lilly pilly, *Syzygium paniculatum* | a tree |
+| `bay` | Bay laurel, *Laurus nobilis* | a tree |
 | `lavender` | Lavender, *Lavandula angustifolia* | a plant |
 | `hydrangea` | Hydrangea, *Hydrangea macrophylla* | a plant |
 | `rose` | Rose, *Rosa chinensis* | a plant |
