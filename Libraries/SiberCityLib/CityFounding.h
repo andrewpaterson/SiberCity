@@ -100,6 +100,7 @@ protected:
 	void		AddGang(uint8 uiKind, uint16 uiFrom);
 	void		AddStreets(void);
 	void		FillGangs(void);
+	void		AddGrudges(void);
 	void		AddFamilies(void);
 	bool		FindFront(SFamily* psFamily, uint16* puiBoss);
 	bool		IsFront(uint16 uiArea);

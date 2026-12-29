@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define GANG_NAMES		16
+#define GANG_LEAST		15		//People that one has.
+#define GANG_MOST		30
+#define GANGS_FREE_BIG	4		//In a city with two slums.  There's one in others.
 
 
 //What one's called and the colour that it's known by, on the map as well.  A gang keeps its number of these for as long as there is one,

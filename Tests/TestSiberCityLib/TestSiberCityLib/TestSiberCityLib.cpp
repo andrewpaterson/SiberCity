@@ -84,6 +84,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityFights) \
 	SUITE(TestCityGangs) \
 	SUITE(TestCityProtection) \
+	SUITE(TestCityFeuds) \
 	SUITE(TestCityStalls) \
 	SUITE(TestCityCouples) \
 	SUITE(TestCityBelongings) \

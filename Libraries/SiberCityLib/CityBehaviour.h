@@ -436,6 +436,10 @@ public:
 	bool				FindCrime(SCrime* psDest) override;
 	uint8				StartCar(SCrime* psCrime) override;
 	bool				AskProtection(SCrime* psCrime) override;
+	bool				IsFaceToFace(uint16 uiWho, uint16 uiOther) override;
+	void				Glare(uint16 uiWho, uint16 uiAt) override;
+	void				GangWon(uint8 uiWon, uint8 uiLost) override;
+	bool				FindRevenge(SOwed* psOwed, SCrime* psDest) override;
 	bool				IsCarToFetch(uint16 uiHousehold) override;
 	bool				TakeCarBack(uint16 uiWho) override;
 	bool				MayBeCaught(uint16 uiWho) override;
@@ -462,6 +466,13 @@ public:
 	uint16				GetBookkeeper(SFamily* psFamily);
 	void				AppendFamilyName(CChars* pszDest, SFamily* psFamily);
 	int32				GetGangCost(uint8 uiGang);
+	bool				IsGangLeft(uint8 uiGang);
+	int32				CountGangsOf(uint8 uiKind, uint16 uiFrom);
+	SFamily*			FindFamilyOfGang(uint8 uiGang);
+	int32				GetStreetsApart(uint8 uiGang, uint8 uiOther, SInt32Vec2* psNearest);
+	void				DriveOut(uint8 uiGang, uint8 uiBy);
+	void				RaiseGang(uint16 uiSlum);
+	uint16				FindSlumForGang(void);
 	SProtected*			FindProtected(uint16 uiShop);
 	bool				WontPayGang(uint16 uiShop);
 	bool				IsSmashedLately(SProtected* psShop);
@@ -924,6 +935,13 @@ protected:
 	uint16				FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot);
 	bool				FindProtection(uint8 uiGang, SCrime* psDest);
 	void				PassProtection(void);
+	SInt32Vec2			GetWhereabouts(uint16 uiWho);
+	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
+	uint16				FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot);
+	void				PassFate(uint8 uiGang);
+	void				PoachFor(uint8 uiGang);
+	bool				IsColourUsed(uint8 uiColour);
+	void				PassFates(void);
 	void				PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKeeper);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);

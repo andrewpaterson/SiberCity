@@ -96,6 +96,7 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 {
 	uint16	uiWho;
 	uint16	uiOther;
+	uint8	uiAt;
 	int32	iWrong;
 	bool	bTogether;
 
@@ -111,7 +112,8 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 		{
 			continue;
 		}
-		iWrong += (pcPeople->GetGangAt(GetPlaceCell(pcPeople->GetPlace(uiWho))) == pcPeople->GetGangOf(uiWho)) ? 0 : 1;
+		uiAt = pcPeople->GetGangAt(GetPlaceCell(pcPeople->GetPlace(uiWho)));
+		iWrong += ((uiAt == pcPeople->GetGangOf(uiWho)) || pcPeople->IsRivals(uiAt, pcPeople->GetGangOf(uiWho))) ? 0 : 1;
 		bTogether = false;
 		for (uiOther = 0; (uiOther < pcPeople->NumWhos()) && !bTogether; uiOther++)
 		{

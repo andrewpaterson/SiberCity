@@ -790,6 +790,7 @@ void CCityBehaviour::NextMinute(void)
 	PassStolenCars();
 	PassShotMarks();
 	PassProtection();
+	PassFates();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();

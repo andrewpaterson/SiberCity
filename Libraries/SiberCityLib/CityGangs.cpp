@@ -32,12 +32,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define GANGS_PEOPLE_LEAST	500		//There are none in a city with fewer.
-#define GANG_LEAST			15
-#define GANG_MOST			30
 #define GANG_PEOPLE_TO_ONE	50		//No gang's more than this part of everybody.
 #define FAMILIES_BIG		2		//In a city with two slums.  There's one in others.
 #define GANGS_OF_BIG		2		//Each family's gangs there.
-#define GANGS_FREE_BIG		4
 #define MONEY_OWNED			450		//For each in one, to begin with.
 #define MONEY_FREE			60
 #define STREETS_OWNED_BIG	60		//Squares of the map that one of a family's gangs has there,
@@ -280,18 +277,21 @@ void CCityBehaviour::FindGangWant(uint16 uiWho, SWant* psWant)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where they stand about now.  Some stand together, and all go somewhere else on their streets after a while.
+// Where they stand about now.  Some stand together, and all go somewhere else on their streets after a while, or to where those of somebody they
+// have something against begin.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
 {
 	CArrayTemplate<SInt32Vec2>	asSquares;
 	SInt32Vec2					sCell;
+	SInt32Vec2					sTheirs;
 	uint32						uiChance;
 	uint32						uiCorners;
 	uint8						uiGang;
 	int32						i;
 	bool						bFound;
+	bool						bTheirs;
 
 	uiGang = GetGangOf(uiWho);
 	if (uiGang == GANG_NONE)
@@ -307,10 +307,11 @@ bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
 	uiCorners = (uint32)Greater(GetGang(uiGang)->uiMost / CORNER_PEOPLE, 1);
 	uiChance = HashMix32(muiSeed * 397 + uiWho) % uiCorners;
 	uiChance = HashMix32(uiChance * 65599u + GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
+	bTheirs = FindProwl(uiGang, uiChance, &sTheirs);
 	bFound = false;
 	for (i = 0; (i < CORNER_TRIES) && !bFound && (asSquares.NumElements() != 0); i++)
 	{
-		sCell = *asSquares.Get(uiChance % asSquares.NumElements());
+		sCell = bTheirs ? sTheirs : *asSquares.Get(uiChance % asSquares.NumElements());
 		sCell.x += (int32)((uiChance >> 12) % LAYER_CELLS);
 		sCell.y += (int32)((uiChance >> 18) % LAYER_CELLS);
 		bFound = mcStanding.CanStand(MakeCellPlace(sCell)) && !msParts.pcPaths->IsRoad(sCell.x, sCell.y);
