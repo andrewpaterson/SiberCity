@@ -1,6 +1,6 @@
 Status: step 1 of the platform built 2026-12-28 - people are seen riding in buses
-Next: step 1b, seats that work like the city's chairs, then step 2, every bus
-Waiting on the user: their word to start step 1b, how far to take the seats, and a look at a turning bus
+Next: step 1b, seats that work like the city's chairs, then steps 2, 4 and 5, all of which may be started
+Waiting on the user: nothing until step 5's sample cars. Steps 3, 6 and 7 and Part B wait for their word
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -62,7 +62,7 @@ What comes of it:
 1. The platform and one bus. The top is today's painted bus with its windows cut out and the painted figures gone. The
    base comes from a new model of the inside.
    - People are painted facing four ways and a bus points twelve, so on a corner each takes the nearest of the four.
-     The user looks at a turning bus before the next step. That's until they're painted facing all twelve: see step 1b.
+     That's until they're painted facing all twelve: see step 1b.
    - Trains and through traffic get an outsider at the wheel: a made-up person who doesn't live in the city, always
      the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
    - Built 2026-12-28. The kinds and their places are the table in Carriers.cpp, and PaintCity's "vehicles carriers"
@@ -71,13 +71,14 @@ What comes of it:
    - Only buses can be seen into. A train or through traffic is pressed anywhere for its driver.
    - Nobody's found by pressing a vehicle that's drawn over them any more.
    - The busiest street takes 2.8 ms to draw, about 3% more than before.
-1b. Seats that work like the city's chairs, in the bus first. Added 2026-12-29, not started.
+1b. Seats that work like the city's chairs, in the bus first. Added 2026-12-29, ready to start.
    - Today nobody in a bus is compared with its inside, so a seat's back never covers anybody. Its cushions are as high
      as people's feet, so they float about 2 fine cells over them.
    - The inside gets its depths, and people are drawn in the order above.
    - People's feet go down to about the floor, and the cushions come up under their hips. One table sets both.
    - Seat backs go up to about the shoulders. Faces must still show in the windows.
-   - The user looks at the bus with its top off and on, all twelve ways, before step 2.
+   - Pictures of the bus are made for the user, with its top off and on, all twelve ways. Step 2 doesn't wait for their
+     look, and what they don't like is mended afterwards.
    - It comes before step 2, as open doors show more of the inside.
    - Everyone is to be painted facing all twelve ways, which the user has decided. It's marked in PixelLabList.txt. The
      step makes the drawing ready for it: whoever has a picture for the way they face is drawn with it, and anyone else
@@ -148,7 +149,6 @@ What you've decided (2026-12-28)
 - No buses at night until five.
 - Everyone is painted in all twelve ways (2026-12-29). The session that works on this plan only marks that the painting
   needs to be done.
-
-For you to decide
------------------
-- How far to take the seats: (a) every kind in steps 4 and 5, or (b) stop after the bus and trains. Claude would do (a).
+- Seats and people in every kind of vehicle in steps 4 and 5, not only in the bus and trains (2026-12-29).
+- Steps 1b, 2, 4 and 5 may be done one after another without asking again, but for the sample cars in step 5, which the
+  user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29).
