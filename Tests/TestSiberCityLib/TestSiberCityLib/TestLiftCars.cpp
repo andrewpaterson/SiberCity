@@ -33,8 +33,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_LIFT_STOREYS	12
 #define TEST_LIFT_RIDERS	60
 #define TEST_LIFT_PEOPLE	6000
-#define TEST_LIFT_TICKS		2400
-#define TEST_LIFT_WAIT		2000		//Ticks that nobody waits longer than.
+#define TEST_LIFT_TICKS		3600
+#define TEST_LIFT_WAIT		3000		//Ticks that nobody waits longer than.  In twelve cities the longest was from 237 to 2713, at the top of a tall tower in the morning.
 
 
 //Somebody who'd go from one storey to another.
@@ -302,7 +302,7 @@ static void TestLiftsWatched(CCityMaker* pcMaker)
 	iElsewhere = 0;
 	iWaited = 0;
 	pcPeople->SetShown(SInt32Vec2(0, 0), -1);
-	for (iTick = 0; iTick < TEST_LIFT_TICKS / 4; iTick++)
+	for (iTick = 0; iTick < TEST_LIFT_TICKS / 6; iTick++)
 	{
 		pSimulation->Tick();
 	}

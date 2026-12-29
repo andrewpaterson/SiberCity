@@ -66,6 +66,7 @@ struct SCityFight
 	SCityFighter	asWho[2];	//Whoever began it is the first.
 	SInt32Vec2		sMiddle;	//Between the two of them, in WALK_UNITS,
 	SInt32Vec2		sHome;		//and where that was when they came together.
+	SInt32Vec2		sVia;		//Where whoever began it goes first, to get round what's between them,
 	SPlace			sPlace;		//The last that they were at which isn't in the road.
 	int32			iStorey;
 	int32			iAngle;		//Which way the second is from the first.
@@ -79,6 +80,7 @@ struct SCityFight
 	uint8			uiMove;		//EFightMove,
 	uint8			uiStrikes;	//and which of the two makes it.
 	bool			bHeld;		//Somebody has hold of them.
+	bool			bVia;		//and whether they've still to get there.
 };
 
 
@@ -129,6 +131,7 @@ protected:
 	bool			CanGetTo(SCityFight* psFight, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	bool			CanBothGetTo(SCityFight* psFight, SInt32Vec2 sMiddle, int32 iAngle);
 	void			FindMeeting(SCityFight* psFight);
+	void			FindWayRound(SCityFight* psFight, int32 iMost);
 };
 
 

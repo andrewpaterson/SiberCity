@@ -198,6 +198,8 @@ void CCityFights::Add(uint16 uiWho, uint16 uiOther, uint16 uiBegan, SPlace sPlac
 	sFight.uiMove = FM_Circle;
 	sFight.uiStrikes = 0;
 	sFight.bHeld = false;
+	sFight.bVia = false;
+	sFight.sVia = sFight.sMiddle;
 	FindMeeting(&sFight);
 	sFight.sHome = sFight.sMiddle;
 	FindRoad(&sFight);
@@ -208,7 +210,7 @@ void CCityFights::Add(uint16 uiWho, uint16 uiOther, uint16 uiBegan, SPlace sPlac
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where both get to with nothing in between, nearest to whoever's gone for.  It stays where it was if there isn't anywhere.
+// Where both get to with nothing in between, nearest to whoever's gone for.  If there isn't anywhere, whoever began it goes round.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFights::FindMeeting(SCityFight* psFight)
@@ -244,6 +246,61 @@ void CCityFights::FindMeeting(SCityFight* psFight)
 					iBest = iFar;
 					psFight->sMiddle = sMiddle;
 					psFight->iAngle = iAngle;
+				}
+			}
+		}
+	}
+	if (iBest == INT32_MAX)
+	{
+		FindWayRound(psFight, iMost);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The shortest way round a corner, to beside whoever's gone for, who stays where they are.  It's left as it was if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFights::FindWayRound(SCityFight* psFight, int32 iMost)
+{
+	SInt32Vec2	sOne;
+	SInt32Vec2	sOther;
+	SInt32Vec2	sWay;
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sVia;
+	int32		iFar;
+	int32		iBest;
+	int32		iAngle;
+	int32		x;
+	int32		y;
+
+	sOne = psFight->asWho[0].sFeet;
+	sOther = psFight->asWho[1].sFeet;
+	iBest = INT32_MAX;
+	for (iAngle = 0; iAngle < FIGHT_ANGLES; iAngle++)
+	{
+		sWay = GetApart(iAngle, FIGHT_HALF);
+		sMiddle.Init(sOther.x - sWay.x, sOther.y - sWay.y);
+		sBeside.Init(sMiddle.x - sWay.x, sMiddle.y - sWay.y);
+		if (!CanBothBe(psFight, sMiddle, iAngle))
+		{
+			continue;
+		}
+		for (y = -iMost; y <= iMost; y += WALK_UNITS)
+		{
+			for (x = -iMost; x <= iMost; x += WALK_UNITS)
+			{
+				sVia.Init((sOne.x + sOther.x) / 2 + x, (sOne.y + sOther.y) / 2 + y);
+				iFar = GetPassFar(SInt32Vec3(sOne.x, sOne.y, 0), SInt32Vec3(sVia.x, sVia.y, 0)) + GetPassFar(SInt32Vec3(sVia.x, sVia.y, 0), SInt32Vec3(sBeside.x, sBeside.y, 0));
+				if ((iFar < iBest) && CanComeBy(psFight, sVia) && CanGetTo(psFight, sOne, sVia) && CanGetTo(psFight, sVia, sBeside))
+				{
+					iBest = iFar;
+					psFight->sMiddle = sMiddle;
+					psFight->iAngle = iAngle;
+					psFight->sVia = sVia;
+					psFight->bVia = true;
 				}
 			}
 		}
@@ -320,13 +377,18 @@ void CCityFights::ComeTogether(SCityFight* psFight)
 	{
 		sFar = GetApart(psFight->iAngle + ((i == 0) ? FIGHT_ANGLES / 2 : 0), FIGHT_HALF);
 		sFar.Init(psFight->sMiddle.x + sFar.x, psFight->sMiddle.y + sFar.y);
+		if ((i == 0) && psFight->bVia)
+		{
+			psFight->bVia = (psFight->asWho[0].sFeet.x != psFight->sVia.x) || (psFight->asWho[0].sFeet.y != psFight->sVia.y);
+			sFar = psFight->bVia ? psFight->sVia : sFar;
+		}
 		bComes = Greater(abs(psFight->asWho[i].sFeet.x - sFar.x), abs(psFight->asWho[i].sFeet.y - sFar.y)) > FIGHT_TOGETHER;
 		psFight->asWho[i].uiPose = PERSON_POSE(bComes ? CPO_Running : CPO_Standing, bComes ? PAR_Down : PAR_Forward);
 		Move(psFight, &psFight->asWho[i], sFar, bComes ? FIGHT_RUN : FIGHT_SHUFFLE);
 		iFar = Greater(iFar, Greater(abs(psFight->asWho[i].sFeet.x - sFar.x), abs(psFight->asWho[i].sFeet.y - sFar.y)));
 	}
 	psFight->iWaited++;
-	if ((iFar <= FIGHT_TOGETHER) || (psFight->iWaited >= FIGHT_COMES_MOST))
+	if (((iFar <= FIGHT_TOGETHER) && !psFight->bVia) || (psFight->iWaited >= FIGHT_COMES_MOST))
 	{
 		psFight->iWaited = 0;
 		psFight->iTicks = 0;
