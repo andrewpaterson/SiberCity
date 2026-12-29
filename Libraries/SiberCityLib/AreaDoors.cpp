@@ -171,7 +171,6 @@ void CAreaDoors::Find(Ptr<CCityArea> pArea)
 				uiDoor = AddDoor(psShown, (ECitySide)iSide, (uiRise & (1 << iSide)) != 0);
 				psPicture->aiDoors[iSide] = (int32)uiDoor;
 				psDoor = masDoors.Get(uiDoor);
-				psDoor->uiFirst = Lesser(psDoor->uiFirst, masPictures.NumElements() - 1);
 				psDoor->uiLast = masPictures.NumElements() - 1;
 			}
 		}
