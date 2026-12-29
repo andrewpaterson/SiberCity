@@ -1,7 +1,6 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: you look at the wood fires' new smoke (6f4b). Then f2, one fluid for the wind and the flame if they can share it,
-  and f4, the flame in the wind
-Waiting on you: that look
+Next: f2, one fluid for the wind and the flame if they can share it, and f4, the flame in the wind
+Waiting on you: your go for those, or for the black smoke (6f4b) first
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -200,10 +199,11 @@ f3. Steam that drifts and thins in the wind, partly see-through. BUILT 2026-12-2
 f4. The flame is given a wind. Flames ask CCityAir's GetAir, which has what the traffic stirs in it. They lean, stream out
     and lose their sparks downwind, and their own gusts get smaller, or they'd be pushed twice. STOP here: you look at it.
 f4b. Smoke from the fires, which you asked for on 2026-12-29: soft and grey from wood, thick and black from oil. BUILT that
-    day, before f2 and f4 on your word. STOP here: you look at it.
+    day, before f2 and f4 on your word. The wood's is as you want it. The oil's isn't yet.
     - TO DO, later on your word: the black is much too overpowering (you, 2026-12-29).
     - The grey was made darker and more see-through, and starts wide and thick round the flame, as you asked that day.
-    - The start of the grey over the flame was too abrupt (you, 2026-12-29). REBUILT that day the way you chose of five:
+    - The start of the grey over the flame was too abrupt (you, 2026-12-29). REBUILT that day the way you chose of five, and
+      you've seen it ("That is perfect smoke"):
       - Where the flame cools it turns to smoke in its own small sheet of air (CFlameField), so it curls as the flame does.
         The wind takes it along once it's out of the flame. The flame itself doesn't know of it, and is the same to the bit.
       - It's only drawn round the flame and between its tongues, never over them.
@@ -211,7 +211,7 @@ f4b. Smoke from the fires, which you asked for on 2026-12-29: soft and grey from
       - CAreaMovers::Find is given the air for it, so the air is moved first. f4 needs that too.
       - It adds 0.015 ms a tick to a flame's 0.046.
       - Only wood does it. The black can when it's come back to: it's the bInFlame of its row in CCitySmoke's table.
-      - A warm glow on the lowest of the smoke was the third of the five, for afterwards if it still needs it.
+      - A warm glow on the lowest of the smoke was the third of the five, for afterwards if it still needed it. It doesn't.
     - Two more rows in CCitySmoke's table. Black has one more thickness, that hides nearly all that's behind it.
     - What a drum burns goes by what's near it (CityFires): wood by shelters and shacks, oil by cars on blocks, burnt cars,
       tyres, coal conveyors and generators, and of the rest one in four burns oil. City 1 has 151 of wood and 57 of oil.
