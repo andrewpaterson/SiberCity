@@ -71,7 +71,7 @@ protected:
 	bool		PutFootBridge(int32 x, int32 y, bool bAlongX);
 	uint16		GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y);
 	void		PutLyingThing(int32 x, int32 y);
-	bool		PutTrack(int32 x, int32 y, SLayoutLot* psLot);
+	bool		PutDitch(int32 x, int32 y, SLayoutLot* psLot);
 	bool		Put(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 	bool		IsBare(int32 x, int32 y);
 	bool		IsYardFree(SInt32Vec2 sCell);

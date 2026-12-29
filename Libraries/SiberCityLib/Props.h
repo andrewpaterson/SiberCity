@@ -796,7 +796,6 @@ enum EProp
 	PR_BrokenGlass,
 	PR_BrokenPaving,
 	PR_Ditch,
-	PR_DeadRails,
 	PR_LitGrating,
 	PR_CyanGrating,
 	PR_RugStripes,

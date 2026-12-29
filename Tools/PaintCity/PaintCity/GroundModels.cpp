@@ -493,41 +493,6 @@ static void MakeDitch(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeDeadRails(CModels* pcModels)
-{
-	const float64 afY[] = {1.6, 6};
-	const float64 afX[] = {.6, 2.8, 5, 7};
-	const struct {float64 x; float64 y;}	asRows[] = {{1.8, 3}, {2.2, 5}, {4.2, 3.6}, {4.4, 4.6}, {6.4, 2.6}, {6.2, 5.2}};
-	CModel*	pcModel;
-	int32	i;
-	float64	y;
-	float64	x;
-
-	pcModel = pcModels->Add("dead rails");
-	pcModel->Room(0, 1, 0, 8, 7, .6, FK_SteelGirder);
-	for (i = 0; i < 2; i++)
-	{
-		y = afY[i];
-		pcModel->Box(0, y, 0, 8, y + .4, .5, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Rgb(138, 124, 108) : Rgb(78, 66, 58); });
-	}
-	for (i = 0; i < 4; i++)
-	{
-		x = afX[i];
-		pcModel->Box(x, 1, 0, x + .7, 7, .3, Rgb(62, 60, 56));
-	}
-	for (i = 0; i < 6; i++)
-	{
-		x = asRows[i].x;
-		y = asRows[i].y;
-		pcModel->ThinWire(SPoint(x, y, .1), SPoint(x + .2, y, 1.3), Rgb(84, 104, 72));
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void MakeLitGrating(CModels* pcModels)
 {
 	const float64	afY[] = {1.8, 5.9};
@@ -577,7 +542,6 @@ static void MakeLying(CModels* pcModels)
 	MakeBrokenGlass(pcModels);
 	MakeBrokenPaving(pcModels);
 	MakeDitch(pcModels);
-	MakeDeadRails(pcModels);
 	MakeLitGrating(pcModels);
 	MakeCyanGrating(pcModels);
 }

@@ -618,39 +618,24 @@ void CGroundFittings::PutLying(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Rails that nothing runs on across some of the works' yards, and a ditch
-// across some waste ground.  Both go on from edge to edge, but for where
-// something's on them.
+// A ditch across some waste ground, from edge to edge but for where
+// something's on it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundFittings::PutTrack(int32 x, int32 y, SLayoutLot* psLot)
+bool CGroundFittings::PutDitch(int32 x, int32 y, SLayoutLot* psLot)
 {
-	ECityDistrict	eDistrict;
-	uint16			uiProp;
-	bool			bAlongX;
-	int32			iChance;
-	int32			iAcross;
-	int32			iWide;
+	bool	bAlongX;
+	int32	iAcross;
+	int32	iWide;
 
-	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_WashingLine);
-	eDistrict = mpcLayout->GetDistrictOf(psLot);
-	uiProp = PR_Max;
-	if ((psLot->eUse == LU_Yard) && ((eDistrict == CD_Industry) || (eDistrict == CD_LightIndustry)) && (iChance < 45))
-	{
-		uiProp = PR_DeadRails;
-	}
-	else if ((psLot->eUse == LU_Vacant) && (iChance < 30))
-	{
-		uiProp = PR_Ditch;
-	}
-	if (uiProp == PR_Max)
+	if ((psLot->eUse != LU_Vacant) || (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_WashingLine) >= 30))
 	{
 		return false;
 	}
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
 	iAcross = GetAcross(&psLot->cRect, bAlongX, x, y);
 	iWide = GetBreadth(&psLot->cRect, bAlongX);
-	return (iAcross == iWide / 2) && !mpcBuildings->IsBeforeDoor(x, y) && Put(x, y, uiProp, bAlongX ? CS_North : CS_East);
+	return (iAcross == iWide / 2) && !mpcBuildings->IsBeforeDoor(x, y) && Put(x, y, PR_Ditch, bAlongX ? CS_North : CS_East);
 }
 
 
@@ -674,7 +659,7 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 	{
 		return;
 	}
-	if ((psLot != NULL) && PutTrack(x, y, psLot))
+	if ((psLot != NULL) && PutDitch(x, y, psLot))
 	{
 		return;
 	}
