@@ -1088,6 +1088,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	if ((uiItem != ITEM_NONE) && !mpcWalkers->IsStowed(uiWho))
 	{
 		psDest->eCarried = GetThingOf(mpcPeople->GetItems()->GetKind(uiItem), mpcPeople->GetItems()->GetState(uiItem));
+		psDest->eCarried = ((psDest->eCarried == TH_Crate) && mpcPeople->IsCourier(uiWho)) ? TH_Bag : psDest->eCarried;		//There's no room for a crate on a scooter.
 	}
 	if (mpcPeople->GetTended(uiWho) != BEHAVIOUR_NONE)
 	{

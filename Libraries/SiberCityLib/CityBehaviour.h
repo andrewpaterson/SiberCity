@@ -338,6 +338,7 @@ protected:
 	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
+	CArrayTemplate<uint16>			mauiWaitingIn;	//Who a courier is on the way to at home.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
@@ -587,6 +588,12 @@ public:
 	SPlace				GetSafePlace(uint16 uiWho) override;
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
+	bool				IsCourier(uint16 uiWho);
+	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);
+	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
+	uint16				FindCourierStop(uint16 uiWho);
+	void				FindWaitingIn(void);
+	bool				IsWaitingIn(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsChasing(uint16 uiWho);

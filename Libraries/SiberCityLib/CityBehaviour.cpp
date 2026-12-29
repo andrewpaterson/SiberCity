@@ -137,6 +137,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiMay.Init();
 	mauiOpen.Init();
 	mauiOpenStill.Init();
+	mauiWaitingIn.Init();
 	mauiShelves.Init();
 	mauiLostProperty.Init();
 	masBoards.Init();
@@ -214,6 +215,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
+	U_Unknown(CArrayTemplate<uint16>, mauiWaitingIn);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
@@ -264,6 +266,7 @@ void CCityBehaviour::Free(void)
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
+	mauiWaitingIn.Kill();
 	mauiOpenStill.Kill();
 	mauiOpen.Kill();
 	mauiArrived.Kill();
@@ -374,6 +377,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	FindOpen();
 	mcVisitors.GoOn();
 	StartWalks();
+	FindWaitingIn();
 	CountInRooms();
 }
 
@@ -811,6 +815,7 @@ void CCityBehaviour::NextMinute(void)
 	PassThings();
 	PassBreaking();
 	FindOpen();
+	FindWaitingIn();
 	MakeAppointments();
 }
 

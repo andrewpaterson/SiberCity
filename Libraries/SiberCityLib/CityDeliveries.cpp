@@ -35,6 +35,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STOP_WANTED			150		//Game cells further that they go to a shop that has as few things left as
 #define STOP_FEW			6		//this.
 #define STOP_MINUTES		170		//That one takes, with the way there.
+#define COURIER_FAR			90		//Game cells to whoever has sent for something to eat, at most,
+#define COURIER_NEAR		40		//and at least: they'd walk to anything nearer,
+#define COURIER_TRIES		200
+#define COURIER_COMES		150		//Minutes until they're there, or about.
+#define COURIER_LEAVE		60		//Minutes sooner than they're due anywhere that people leave home.
+#define COURIER_WALK		40		//From where they park.
+#define COURIER_BESIDE		2		//Fine cells from whoever it's for, at least.
+#define COURIER_MINUTES		240		//That one round takes, there and back.
 #define FAR_BEAT_FAR		160		//Game cells from their station that constables go by car,
 #define FAR_BEAT_NEAR		40		//and how much nearer to it, or to where they are, nobody needs to,
 #define FAR_BEAT_WALK		20		//and how far from where they might park.
@@ -298,8 +306,158 @@ uint16 CCityBehaviour::FindBinsNear(uint16 uiWho, SPost* psPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they take what a stall or a shop sells to whoever wants it, by scooter.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCourier(uint16 uiWho)
+{
+	uint16	uiPost;
+	uint16	uiVehicle;
+
+	uiPost = GetPerson(uiWho)->uiPost;
+	uiVehicle = ((uiPost != BEHAVIOUR_NONE) && (GetPost(uiPost)->uiTask == PTA_Deliver)) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
+	return (uiVehicle != BEHAVIOUR_NONE) && (mcVehicles.Get(uiVehicle)->uiKind == VK_Scooter);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they'll most likely still be where they are in so many minutes: at home, not due anywhere nor ready for bed, or at work.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes)
+{
+	if (!bHome)
+	{
+		return IsDue(uiWho, uiMinutes);
+	}
+	return !IsDue(uiWho, uiMinutes) && !IsDue(uiWho, uiMinutes / 2) && !IsDue(uiWho, uiMinutes + COURIER_LEAVE) && !IsCreaturesNight(GetCreature(uiWho)->uiAge, GetCreature(uiWho)->iHours, (uint16)((muiMinute + uiMinutes) % MINUTES_IN_DAY));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who's awake in their own dwelling, or at work in a firm, for a courier to give something to, and who'll be there for so many minutes
+// if it's any: whoever's walking about in there is there now, but isn't picked.  BEHAVIOUR_NONE if there's nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes)
+{
+	uint16	uiThem;
+	uint16	ui;
+
+	if (uiArea < msParts.pcHomes->NumDwellings())
+	{
+		ui = mpHouseholds->GetDwelling(uiArea)->uiHousehold;
+		for (uiThem = (ui != BEHAVIOUR_NONE) ? mpHouseholds->Get(ui)->uiFirst : (uint16)BEHAVIOUR_NONE; uiThem != BEHAVIOUR_NONE; uiThem = mpHouseholds->GetNext(uiThem))
+		{
+			if ((GetCreature(uiThem)->uiAge >= CAG_Teen) && !IsAsleep(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, true, uiMinutes))))
+			{
+				return uiThem;
+			}
+		}
+		return BEHAVIOUR_NONE;
+	}
+	for (ui = 0; ui < NumPosts(); ui++)
+	{
+		uiThem = GetPost(ui)->uiWho;
+		if ((GetPost(ui)->uiWorkplace == uiArea) && (uiThem != BEHAVIOUR_NONE) && (uiThem != uiWho) && IsWorking(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, false, uiMinutes))))
+		{
+			return uiThem;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has sent for something from a courier's stall or shop: anybody who isn't far, at home or at work in a firm.  BEHAVIOUR_NONE if
+// nobody has.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindCourierStop(uint16 uiWho)
+{
+	SHomeArea*	psArea;
+	SInt32Vec2	sFrom;
+	uint32		uiChance;
+	uint16		uiThem;
+	uint16		uiArea;
+	int32		iTries;
+	int32		iFar;
+
+	sFrom = GetPlaceCell(GetPlace(uiWho));
+	uiChance = HashMix32(GetMinuteOfAll() * 0x10000 + uiWho);
+	for (iTries = 0; iTries < COURIER_TRIES; iTries++)
+	{
+		uiChance = HashMix32(uiChance);
+		uiArea = (uint16)(uiChance % msParts.pcHomes->NumAreas());
+		psArea = GetArea(uiArea);
+		if ((psArea->uiSpots == 0) || ((uiArea >= msParts.pcHomes->NumDwellings()) && ((psArea->uiArea != HA_Firm) || (psArea->uiKind == HK_Prison))))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(sFrom, GetAreaCell(uiArea));
+		uiThem = ((iFar >= COURIER_NEAR) && (iFar <= COURIER_FAR)) ? FindInArea(uiWho, uiArea, COURIER_COMES) : (uint16)BEHAVIOUR_NONE;
+		if ((uiThem != BEHAVIOUR_NONE) && mcDrives.CanBeDrivenTo(GetWorkVehicle(uiWho), msParts.pcWays->GetStreetCell(GetPlace(uiThem)), COURIER_WALK))
+		{
+			return uiThem;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of those who are up in each dwelling that a courier's on the way to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindWaitingIn(void)
+{
+	SOwnedVehicle*		psVehicle;
+	const STaskStep*	psStep;
+	uint16				uiCourier;
+	uint16				uiArea;
+	uint16				uiThem;
+	size				ui;
+	int32				iShift;
+
+	mauiWaitingIn.ReInit();
+	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	{
+		psVehicle = mcVehicles.Get((uint16)ui);
+		for (iShift = 0; (iShift < VEHICLE_SHIFTS) && (psVehicle->uiKind == VK_Scooter) && (psVehicle->uiOwnerKind == VO_Work); iShift++)
+		{
+			uiCourier = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? GetPost(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
+			psStep = ((uiCourier != BEHAVIOUR_NONE) && (GetTaskOf(uiCourier) == PTA_Deliver)) ? mpSteps->GetStep(this, uiCourier) : NULL;
+			uiArea = ((psStep != NULL) && (psStep->uiAt == PAT_Stop)) ? msParts.pcHomes->GetAreaAt(mpSteps->Get(uiCourier)->sPlace) : (uint16)BEHAVIOUR_NONE;
+			uiThem = (uiArea < msParts.pcHomes->NumDwellings()) ? FindInArea(uiCourier, uiArea, 0) : (uint16)BEHAVIOUR_NONE;
+			if (uiThem != BEHAVIOUR_NONE)
+			{
+				mauiWaitingIn.Add(&uiThem);
+			}
+		}
+	}
+}
+
+
+bool CCityBehaviour::IsWaitingIn(uint16 uiWho)
+{
+	size	ui;
+
+	for (ui = 0; (ui < mauiWaitingIn.NumElements()) && (*mauiWaitingIn.Get(ui) != uiWho); ui++)
+	{
+	}
+	return ui < mauiWaitingIn.NumElements();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where they drive to next for their work.  They don't set out if they wouldn't be back in time, and go back from the first stop if it's got
-// too late for another.  What a shop has sent for is taken to it.  Bins are emptied from one building to the next.
+// too late for another.  What a shop has sent for is taken to it, and a courier goes back for more each time.  Bins are emptied from one
+// building to the next.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
@@ -308,6 +466,8 @@ bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
 	uint32	uiSpot;
 	uint16	uiStop;
 	uint8	uiHome;
+	SPlace	sBeside;
+	uint16	uiThem;
 	bool	bOut;
 
 	psPost = GetPost(GetPerson(uiWho)->uiPost);
@@ -317,8 +477,18 @@ bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
 	}
 	uiHome = GetArea(psPost->uiWorkplace)->uiKind;
 	bOut = GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(psPost->sPlace)) > STOP_NEAR / 2;
+	if (IsCourier(uiWho) && !bOut)
+	{
+		uiThem = IsDue(uiWho, COURIER_MINUTES) ? FindCourierStop(uiWho) : (uint16)BEHAVIOUR_NONE;
+		if (uiThem == BEHAVIOUR_NONE)
+		{
+			return false;
+		}
+		psAt->sPlace = (mcStanding.FindFree(uiWho, GetPlace(uiThem), &sBeside, COURIER_BESIDE) && mcStanding.Take(uiWho, sBeside)) ? sBeside : GetPlace(uiThem);
+		return true;
+	}
 	uiStop = (bOut && (psPost->uiTask == PTA_Collect) && IsDue(uiWho, BINS_MINUTES)) ? FindBinsNear(uiWho, psPost) : (uint16)BEHAVIOUR_NONE;
-	if (bOut && (uiStop == BEHAVIOUR_NONE) && ((uiHome == HK_Shop) || !IsDue(uiWho, STOP_MINUTES * 2)))
+	if (bOut && (uiStop == BEHAVIOUR_NONE) && ((uiHome == HK_Shop) || IsCourier(uiWho) || !IsDue(uiWho, STOP_MINUTES * 2)))
 	{
 		psAt->sPlace = psPost->sPlace;
 		return true;

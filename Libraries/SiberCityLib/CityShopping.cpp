@@ -101,7 +101,7 @@ bool CCityBehaviour::IsOpen(uint16 uiShop, uint8 uiService)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Nothing at a shop that's shut, and whoever works there does nothing at it but eat.
+// Nothing at a shop that's shut, and whoever works there does nothing at it but eat.  Whoever has sent for something waits in for it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
@@ -114,6 +114,10 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	psOffer = mpOffers->Get(uiOffer);
+	if (IsWaitingIn(uiWho) && (GetArea(psOffer->uiArea)->uiLot != GetHomeArea(uiWho)->uiLot))
+	{
+		return false;
+	}
 	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !HasForFun(psOffer, uiOffer))
 	{
 		return false;

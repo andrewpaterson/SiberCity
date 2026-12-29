@@ -120,7 +120,7 @@ DATA_OF_FIXED_WIDTH(SCityTies, 64);
 struct SOwnedVehicle
 {
 	uint16			uiPlace;		//The SParkingPlace that it stands in.
-	uint16			uiOwner;		//A household, a workplace's or a dealer's area (in a file its SCityHome), or BEHAVIOUR_NONE for the city's own that nobody drives.
+	uint16			uiOwner;		//A household, a workplace's or a dealer's area (in a file its SCityHome), or BEHAVIOUR_NONE for the city's own that nobody drives and in a file for a stall's.
 	uint8			uiKind;			//EVehicleKind.
 	uint8			uiColour;
 	uint8			uiOwnerKind;	//EVehicleOwner.

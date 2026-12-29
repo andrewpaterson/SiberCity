@@ -140,6 +140,7 @@ protected:
 	void			AddOwner(uint16 uiVehicle);
 	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
 	void			AddForSale(uint32 uiSeed);
+	void			AddCouriers(CCityHomes* pcHomes, uint32 uiSeed);
 	void			AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
 	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
 	size			NumFree(uint8 uiFor = PARKING_FOR_ANY);

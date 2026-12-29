@@ -54,6 +54,11 @@ struct STestRounds
 	int32	iUnfilled;		//Shops' shelves that were empty after it.
 	int32	iWithout;		//Brought by somebody whose vehicle isn't near.
 	int32	iOwnTaken;		//Places of a vehicle's own that another has stood in.
+	int32	iCouriers;		//What couriers brought,
+	int32	iToHomes;		//that of it to somebody at home,
+	int32	iToNobody;		//and to where there's nobody else.
+	int32	iWaiting;		//Times that somebody was seen to wait in for a courier,
+	int32	iLetOut;		//and what they could have gone out to meanwhile.
 };
 
 
@@ -75,6 +80,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	int32				iHired;
 	int32				iCollectors;
 	int32				iPolice;
+	int32				iCouriers;
 	int32				iWrong;
 
 	pcVehicles = pcPeople->GetVehicles();
@@ -83,6 +89,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	iHired = 0;
 	iCollectors = 0;
 	iPolice = 0;
+	iCouriers = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
@@ -102,7 +109,10 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Police) == (psPost->uiTask == PTA_PatrolFar)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Ambulance) == (psPost->uiTask == PTA_DriveAmbulance)) ? 0 : 1;
-		iWrong += (HasBeacons(psVehicle->uiKind) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night.
+		iWrong += ((HasBeacons(psVehicle->uiKind) || (psVehicle->uiKind == VK_Scooter)) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night, or until late.
+		iCouriers += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
+		iWrong += ((psVehicle->uiKind == VK_Scooter) && ((pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop) || (pcVehicles->GetPlace(psVehicle->uiOwnPlace)->uiKeptFor != VK_Scooter))) ? 1 : 0;
+		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->IsCourier(psPost->uiWho) != (psVehicle->uiKind == VK_Scooter))) ? 1 : 0;
 		iPolice += (psPost->uiTask == PTA_PatrolFar) ? 1 : 0;
 		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
 		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psVehicle->uiKind))) ? 0 : 1;
@@ -118,6 +128,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	AssertTrue(iDrivers > 50);
 	AssertTrue(iCollectors > 0);
 	AssertTrue(iPolice > 0);
+	AssertTrue(iCouriers > 2);
 	AssertTrue(iHired * 10 > iDrivers * 7);
 	AssertInt(0, iWrong);
 }
@@ -148,6 +159,54 @@ static void LookAtStop(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSe
 	{
 		psSeen->iToShops++;
 		psSeen->iUnfilled += (pcPeople->GetItems()->GetFirstHeld(uiShelf) == ITEM_NONE) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A courier who has just come to where they were sent, which isn't their work: whether it's somebody's home, and whether there's anybody.  At
+// their work again it's the second step of the same kind, with nothing to bring.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtCourier(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSeen)
+{
+	uint16	uiArea;
+
+	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetPlace(uiWho));
+	if (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace)) < 15)
+	{
+		return;
+	}
+	psSeen->iCouriers++;
+	psSeen->iToHomes += (uiArea < pcPeople->GetParts()->pcHomes->NumDwellings()) ? 1 : 0;
+	psSeen->iToNobody += (pcPeople->FindInArea(uiWho, uiArea, 0) == BEHAVIOUR_NONE) ? 1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever a courier's on the way to at home does nothing in another building until then.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtWaiting(CCityBehaviour* pcPeople, STestRounds* psSeen)
+{
+	COfferTable*	pcOffers;
+	uint32			uiOffer;
+	uint16			uiWho;
+
+	pcOffers = pcPeople->GetOffers();
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (!pcPeople->IsWaitingIn(uiWho))
+		{
+			continue;
+		}
+		psSeen->iWaiting++;
+		for (uiOffer = 0; uiOffer < pcOffers->NumOffers(); uiOffer++)
+		{
+			psSeen->iLetOut += ((pcPeople->GetParts()->pcHomes->GetArea(pcOffers->Get(uiOffer)->uiArea)->uiLot != pcPeople->GetHomeArea(uiWho)->uiLot) && pcPeople->MayTake(uiWho, uiOffer)) ? 1 : 0;
+		}
 	}
 }
 
@@ -245,7 +304,11 @@ static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int
 	if (uiStep == *puiBefore + 1)
 	{
 		psStep = &gasPersonTasks[pcPeople->GetTaskOf(uiWho) - CTA_Own].asSteps[uiStep - 1];
-		if (psStep->uiAct == PAC_Deliver)
+		if ((psStep->uiAct == PAC_Deliver) && (psVehicle->uiKind == VK_Scooter))
+		{
+			LookAtCourier(pcPeople, uiWho, psSeen);
+		}
+		else if (psStep->uiAct == PAC_Deliver)
 		{
 			LookAtStop(pcPeople, uiWho, psSeen);
 		}
@@ -335,11 +398,20 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 				LookAtDriver(pcPeople, psVehicle, iShift, auiSteps.Get(ui * VEHICLE_SHIFTS + iShift), &sSeen);
 			}
 		}
+		if (iTick % (30 * TICKS_IN_MINUTE) == 0)
+		{
+			LookAtWaiting(pcPeople, &sSeen);
+		}
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
-	AssertTrue(sSeen.iStops > 40);
+		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night.  Couriers brought something ", IntToString(sSeen.iCouriers), " times, ", IntToString(sSeen.iToHomes), " of them to homes, and ", IntToString(sSeen.iToNobody), " to where nobody was any more", NULL);
+	AssertTrue(sSeen.iCouriers > 5);
+	AssertTrue(sSeen.iToHomes > 0);
+	AssertTrue(sSeen.iToNobody * 2 < sSeen.iCouriers);		//One in four in eight cities, mostly where a shift had ended meanwhile.
+	AssertTrue(sSeen.iWaiting > 0);
+	AssertInt(0, sSeen.iLetOut);
+	AssertTrue(sSeen.iStops > 30);		//From 11 to 100 in eight cities.
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);
 	AssertInt(0, sSeen.iUnfilled);

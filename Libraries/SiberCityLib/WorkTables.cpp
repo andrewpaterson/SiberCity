@@ -141,6 +141,8 @@ static const SWorkKind	gasWorkKinds[] =
 	//At a train station, in hours of their own (CCityFounding::AddStationStaff).
 	{RK_None,	HK_None,	PR_Max,	"a ticket seller",	0,	PTA_SellTickets,	PDR_Work,	WS_Early,	50,	85,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a platform attendant",	0,	PTA_MindPlatform,	PDR_Work,	WS_Early,	55,	90,	0,	SV_None,	WV_None},
+	//On a scooter, from somewhere that sells food.
+	{RK_NoodleBar,	HK_None,	PR_Max,	"a courier",	0,	PTA_Deliver,	PDR_Street,	WS_Counter,	40,	70,	0,	SV_None,	WV_None},
 };
 
 
@@ -212,6 +214,7 @@ uint8 FindDriverKind(uint8 uiHome, uint8 uiVehicle)
 	case VK_ArmouredVan:	return FindWorkKindIn(PDR_Enforcer);
 	case VK_Ambulance:		return FindWorkKind(RK_None, HK_Hospital, PR_Max);
 	case VK_Car:			return FindWorkKind(RK_None, HK_None, PR_Max);
+	case VK_Scooter:		return FindWorkKind(RK_NoodleBar, HK_None, PR_Max);
 	default:				return FindWorkKind(RK_None, (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse), PR_Max);
 	}
 }
