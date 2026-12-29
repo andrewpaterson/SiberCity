@@ -177,7 +177,7 @@ static void CheckKeepers(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
 	{
 		psPost = pcPeople->GetPost(uiPost);
-		if ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->GetWorkOf(uiPost) != NULL))
+		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetWorkOf(uiPost) != NULL))
 		{
 			*abKept.Get(psPost->uiWorkplace) = 1;
 		}
