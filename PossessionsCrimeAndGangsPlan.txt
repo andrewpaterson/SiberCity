@@ -1,6 +1,6 @@
-Status: in progress 2026-12-29 - parts 1 to 9 are built; 10 to 13 are planned
-Next: nothing until the user has looked at parts 5 to 9; then part 10 (crimes that need no gang)
-Waiting on the user: their word for parts 10 to 13
+Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
+Next: part 10 (crimes that need no gang), step 1; then part 11 (weapons, police and enforcers)
+Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -12,6 +12,25 @@ What it is
 - There are thirteen parts in three groups, in the order they're built. Each is tested, looked at and committed by
   itself, and not pushed.
 - What's still to build comes first. Parts 1 to 4 are at the end, as they were planned and then as they were built.
+
+What was checked on 2026-12-29
+------------------------------
+The code had moved on a good deal since parts 10 and 11 were planned, so I read them against it.
+- Already there, so it isn't built again:
+  - Officers drive to a call with their lights on, and bring whoever they catch back in the car.
+  - Doors have codes, some homes are left unlocked, and a code changes after a parting.
+  - The register says whose every vehicle is.
+  - People run to a telephone, and trouble in the street makes others stop, keep off or run.
+  - Somebody badly hurt is fetched and healed whatever hurt them, so shots and knives only add a cause.
+- Missing, and so added to the steps:
+  - Nobody can go to prison yet. Its rooms are there, but nobody works in it and its bunks can't be slept in.
+  - Every arrest ends in 4 to 10 hours in a cell. There's no other sentence.
+  - What's stolen can only be cash.
+  - There are guards at receptions and in banks, and none in shops.
+  - A child whose parent dies moves for good. For prison they have to come back.
+  - None of the lists of pictures has a weapon, an enforcer or their van.
+- Changed since: people come in from outside by train and bus and go home again. They can be robbed, but none of them
+  takes to crime here.
 
 What was checked on 2026-12-28
 ------------------------------
@@ -300,6 +319,20 @@ C. Crime
 - Stolen things are still their owner's. A crooked pawnshop buys them, or the police find them and give them back.
 - Victims feel unsafe for some days, and nobody is robbed again and again.
 
+How it's built (2026-12-29), one step at a time:
+1. The day's crimes. Each minute the city draws whether a crime is to be tried, by the numbers above and the hour, and
+   then who would: somebody grown who's dishonest, poor or out of work, is free, and hasn't just been caught. So the
+   numbers come out near what you chose, however big the city is.
+2. Mugging. Then the sentences: a fine, hours in a cell or days in prison, by what it was and how often they've done it.
+3. Shoplifting, with a shopkeeper who may see it and run after them. Bigger shops get a guard.
+4. Burglary, with a look-out, and the four ways in. What a home does after it: a new code, a stronger door, and
+   neighbours who telephone.
+5. What becomes of what's stolen: kept, sold to a crooked pawnshop, or found by the police and given back.
+6. The prison. Warders, bunks, meals, the yard and visits; work lost, homes kept for as long as the rent's paid, and
+   children who come back.
+7. Car theft, with the chase, the car found where it was left, and somebody run over now and then.
+8. Measured over some weeks in big and small cities.
+
 11. Weapons, police and enforcers
 ---------------------------------
 They come together, so that there's never a gang nobody can stop.
@@ -317,6 +350,15 @@ They come together, so that there's never a gang nobody can stop.
   people away and call for an enforcer.
 - Enforcers are the police's only, in heavy armour with a heavy weapon. They come by armoured van from the biggest
   stations, then walk and never run. Only an automatic held on them for long brings one down.
+
+How it's built, one step at a time:
+1. Weapons as things that are owned, bought, stolen and smuggled, and who has one.
+2. Showing one, and using it: who's hit, what's in the way, how badly, and killings.
+3. The shot heard streets away, and the marks that stay for some days.
+4. The law: only what's seen and reported.
+5. What police carry, and when they use it.
+6. Enforcers and their van.
+7. Measured, with tests that no child is ever touched and that enforcers stop what officers can't.
 
 12. Gangs and feuds
 -------------------
@@ -404,7 +446,7 @@ On 2026-12-28:
 On 2026-12-29:
 - An ambulance that can't park near enough stops in the road with its lights on. Others wait behind it or go round until
   the stretcher is in.
-- Parts 10 to 13 aren't started yet, so that you can look at parts 5 to 9 first.
+- Parts 10 and 11 are to be built now. Parts 12 and 13 wait for your word.
 
 Questions for you
 =================
