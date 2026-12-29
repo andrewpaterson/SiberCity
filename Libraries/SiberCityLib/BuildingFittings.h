@@ -111,6 +111,7 @@ protected:
 	bool	IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsWallAbove(int32 x, int32 y, ECitySide eSide);
 	bool	IsByGlassLift(int32 x, int32 y);
+	bool	IsBeforeGlassLift(SInt32Vec2 sCell);
 	bool	IsUnderCradle(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsHome(void);

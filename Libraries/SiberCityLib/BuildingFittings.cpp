@@ -335,6 +335,34 @@ bool CBuildingFittings::IsByGlassLift(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nor on the building across from it, into a cell that's right beside one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsBeforeGlassLift(SInt32Vec2 sCell)
+{
+	SInt32Vec2		sBeside;
+	SBuildingUnit*	psUnit;
+	int32			iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+		if (mpcBuildings->GetStoreys(sBeside.x, sBeside.y) == 0)
+		{
+			continue;
+		}
+		psUnit = mpcBuildings->GetUnit(sBeside.x, sBeside.y);
+		if (psUnit->bGlass && (psUnit->sGlass.x == sBeside.x) && (psUnit->sGlass.y == sBeside.y))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Nor below a cradle, down to where it stops over the ground storey, or it couldn't go down.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -382,7 +410,7 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	int32		iTop;
 
 	sBeside = GetBeside(x, y, eSide);
-	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y) || IsUnderCradle(x, y, eSide, iStorey))
+	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y) || IsBeforeGlassLift(sBeside) || IsUnderCradle(x, y, eSide, iStorey))
 	{
 		return false;
 	}
