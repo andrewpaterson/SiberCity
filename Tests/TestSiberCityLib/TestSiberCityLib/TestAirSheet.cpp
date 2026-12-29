@@ -28,7 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_AIR_WALL	16		//The west side of what's in the way.
 
 
-static const SAirKind	gsTestAir = {1.0f, 1000.0f, 1000.0f, 100};		//Hardly any gets away upwards, or goes back.
+static const SAirKind	gsTestAir = {1.0f, 1000.0f, 1000.0f, 100, false};		//Hardly any gets away upwards, or goes back.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -207,7 +207,7 @@ void TestAirSheetGap(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAirSheetPush(void)
 {
-	static const SAirKind	sStreet = {1.0f, 8.0f, 1.0f, 40};
+	static const SAirKind	sStreet = {1.0f, 8.0f, 1.0f, 40, false};
 	CAirSheet				cAir;
 	float32					fNear;
 	float32					fFar;

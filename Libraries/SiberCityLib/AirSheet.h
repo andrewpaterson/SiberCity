@@ -31,6 +31,7 @@ struct SAirKind
 	float32	fOver;		//Air that's in the way gets away upwards, and comes down again, within about this many metres.
 	float32	fBack;		//How many seconds it takes to go back to what blows around it.
 	int32	iRounds;	//How often the pressure's gone over in a step.
+	bool	bGusts;		//What's around it is over it too, so its gusts come down everywhere and not only in at the edges.
 };
 
 

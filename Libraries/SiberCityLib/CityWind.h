@@ -64,6 +64,7 @@ public:
 
 protected:
 	void			FindStreets(void);
+	bool			IsRimClear(int32 x, int32 y);
 	void			OpenSides(void);
 	float32			GetOpen(int32 x, int32 y, bool bAlongX);
 	void			BlowAround(int64 iMilliseconds);

@@ -30,11 +30,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_WIND_DEPTH		64
 #define TEST_WIND_BUILDING	8			//Levels.
 #define TEST_WIND_DECK		5			//The level it's at.
+#define TEST_WIND_PILLAR	74			//The game cell it's in.
+#define TEST_WIND_PILLAR_Y	20
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A city of bare ground with one building, with rooms and no way in, and something raised over all of the ground's depth.
+// A city of bare ground with one building, with rooms and no way in, and something raised over all of the ground's depth, on a
+// pillar.
 //
 //////////////////////////////////////////////////////////////////////////
 static void InitWindGround(CPatternTable* pcTable, CCityGrid* pcGrid)
@@ -43,6 +46,7 @@ static void InitWindGround(CPatternTable* pcTable, CCityGrid* pcGrid)
 	SFinePattern	sPattern;
 	STurnedPattern	sWall;
 	STurnedPattern	sAir;
+	STurnedPattern	sPillar;
 	int32			x;
 	int32			y;
 	int32			i;
@@ -56,6 +60,8 @@ static void InitWindGround(CPatternTable* pcTable, CCityGrid* pcGrid)
 	sWall = pcTable->Add(&sPattern);
 	ClearPattern(&sPattern);
 	sAir = pcTable->Add(&sPattern);
+	FillPattern(&sPattern, 3, 3, 0, 5, 5, 8, FK_Concrete);
+	sPillar = pcTable->Add(&sPattern);
 
 	for (y = 24; y < 40; y++)
 	{
@@ -77,6 +83,10 @@ static void InitWindGround(CPatternTable* pcTable, CCityGrid* pcGrid)
 			for (i = 0; i <= TEST_WIND_DECK; i++)
 			{
 				asLevels[i] = ((i == 0) || (i == TEST_WIND_DECK)) ? sWall : sAir;
+			}
+			for (i = 1; (i < TEST_WIND_DECK) && (x == TEST_WIND_PILLAR) && (y == TEST_WIND_PILLAR_Y); i++)
+			{
+				asLevels[i] = sPillar;
 			}
 			pcGrid->SetColumn(x, y, asLevels, TEST_WIND_DECK + 1);
 			pcGrid->SetGround(x, y, 10, SLOPE_FLAT);
@@ -120,6 +130,7 @@ void TestCityWindPlaces(void)
 	cWind.Init(&cGrid);
 	AssertTrue(cWind.IsStreet(10, 32));
 	AssertTrue(cWind.IsStreet(73, 32));
+	AssertTrue(cWind.IsStreet(TEST_WIND_PILLAR, TEST_WIND_PILLAR_Y));
 	AssertFalse(cWind.IsStreet(32, 24));
 	AssertFalse(cWind.IsStreet(40, 32));
 	AssertTrue(cWind.IsStreet(-1, 32));
@@ -145,6 +156,48 @@ void TestCityWindPlaces(void)
 	AssertTrue(fBeside > fBefore);
 	AssertTrue(fBehind < fBefore * 0.5f);
 	AssertTrue(fDeck > fBefore * 0.5f);
+	cWind.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gusts blow in the open street too, and not only over the roofs.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityWindGusts(void)
+{
+	CPatternTable	cTable;
+	CCityGrid		cGrid;
+	CCityWind		cWind;
+	SFloat32Vec2	sWind;
+	SFloat32Vec2	sOpen;
+	float32			fSpeed;
+	float32			fLeast;
+	float32			fMost;
+	int64			iTime;
+
+	cTable.Init();
+	cGrid.Init(TEST_WIND_WIDTH, TEST_WIND_DEPTH, &cTable);
+	FillTestGround(&cGrid);
+	cWind.Init(&cGrid);
+	fLeast = 100.0f;
+	fMost = 0.0f;
+	for (iTime = 0; iTime < 60000; iTime += 250)
+	{
+		cWind.MoveTo(iTime);
+		sWind = cWind.GetStreetWind(48.0f, 32.0f, iTime);
+		sOpen = GetOpenWind(48.0f * CELL_METRES, 32.0f * CELL_METRES, iTime);
+		AssertTrue(fabsf(sWind.x - sOpen.x) < 1.5f);
+		AssertTrue(fabsf(sWind.y - sOpen.y) < 1.5f);
+		fSpeed = sqrtf(sWind.x * sWind.x + sWind.y * sWind.y);
+		fLeast = fminf(fLeast, fSpeed);
+		fMost = fmaxf(fMost, fSpeed);
+	}
+	AssertTrue(fLeast < 3.0f);
+	AssertTrue(fMost > 7.0f);
 	cWind.Kill();
 	cGrid.Kill();
 	cTable.Kill();
@@ -272,6 +325,7 @@ void TestCityWind(void)
 
 	ObjectsInit();
 	TestCityWindPlaces();
+	TestCityWindGusts();
 	TestCityWindTimes();
 	TestCityWindLate();
 	TestCityWindRooms();

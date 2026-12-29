@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define AIR_HURRY	1.6f	//How far past what each round finds the pressure's taken: it settles in far fewer.
+#define AIR_NARROW	2.0f	//How much what's narrow slows what goes through it, a second.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -344,7 +345,8 @@ void CAirSheet::CarrySides(float32* pfNext, const float32* pfOpen, const float32
 				sAir.Init(GetBetween(mafX.GetData(), miWidth + 1, miWidth + 1, miDepth, (float32)x + 0.5f, (float32)y - 0.5f), mafY.GetData()[uiSide]);
 				fCarried = GetBetween(mafY.GetData(), miWidth + 1, iWidth, iDepth, (float32)x - sAir.x * fSquares, (float32)y - sAir.y * fSquares);
 			}
-			pfNext[uiSide] = fCarried + (pfAround[uiSide] - fCarried) * fBack;
+			fCarried += (pfAround[uiSide] - fCarried) * fBack;
+			pfNext[uiSide] = (pfOpen[uiSide] == 1.0f) ? fCarried : fCarried / (1.0f + fSeconds * AIR_NARROW * (1.0f / pfOpen[uiSide] - 1.0f));
 		}
 	}
 }
@@ -390,7 +392,8 @@ void CAirSheet::Push(SFloat32Vec2 sMiddle, SFloat32Vec2 sAhead, SFloat32Vec2 sHa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As much air goes out of each square as comes into it, but for what goes up: the pressure that sees to that is found, and pushes.
+// As much air goes out of each square as comes into it, but for what goes up and what a gust brings down: the pressure that sees to
+// that is found, and pushes.
 // Past the edges there's none, so that air leaves as it likes.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -414,6 +417,10 @@ void CAirSheet::Balance(void)
 			uiSide = GetSide(x, y);
 			pfOut[uiSide] = mafOpenX.GetData()[uiSide + 1] * mafX.GetData()[uiSide + 1] - mafOpenX.GetData()[uiSide] * mafX.GetData()[uiSide] +
 				mafOpenY.GetData()[uiSide + uiRow] * mafY.GetData()[uiSide + uiRow] - mafOpenY.GetData()[uiSide] * mafY.GetData()[uiSide];
+			if (msKind.bGusts && (GetOpenX(x, y) * GetOpenX(x + 1, y) * GetOpenY(x, y) * GetOpenY(x, y + 1) == 1.0f))
+			{
+				pfOut[uiSide] -= mafAroundX.GetData()[uiSide + 1] - mafAroundX.GetData()[uiSide] + mafAroundY.GetData()[uiSide + uiRow] - mafAroundY.GetData()[uiSide];
+			}
 		}
 	}
 	for (i = 0; i < msKind.iRounds * 2; i++)

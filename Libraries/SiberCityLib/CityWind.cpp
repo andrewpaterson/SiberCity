@@ -43,7 +43,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WIND_HIGH			30.0f	//and that the open wind comes down to.
 
 
-static const SAirKind	gsWindAir = {CELL_METRES * WIND_SQUARE, WIND_OVER, WIND_BACK, WIND_ROUNDS};
+static const SAirKind	gsWindAir = {CELL_METRES * WIND_SQUARE, WIND_OVER, WIND_BACK, WIND_ROUNDS, true};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -168,7 +168,6 @@ void CCityWind::FindStreets(void)
 	SInt32Vec2					sCell;
 	SInt32Vec2					sNext;
 	int32						iWidth;
-	int32						iLevel;
 	int32						i;
 
 	iWidth = mpcGrid->GetWidth();
@@ -195,8 +194,7 @@ void CCityWind::FindStreets(void)
 			{
 				continue;
 			}
-			iLevel = mpcGrid->GetGroundLevel(sNext.x, sNext.y) + 1;
-			if (mpcGrid->GetPattern(sNext.x, sNext.y, iLevel).uiPattern == PATTERN_AIR)
+			if (IsRimClear(sNext.x, sNext.y))
 			{
 				*mabStreets.Get((size)sNext.y * iWidth + sNext.x) = true;
 				asFound.Add(&sNext);
@@ -204,6 +202,37 @@ void CCityWind::FindStreets(void)
 		}
 	}
 	asFound.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing's at the edges of a game cell, just over a head.  Something in its middle, as a pillar is, is gone round.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWind::IsRimClear(int32 x, int32 y)
+{
+	STurnedPattern	sPattern;
+	int32			iFineZ;
+	int32			i;
+
+	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetGroundLevel(x, y) + 1);
+	if (sPattern.uiPattern == PATTERN_AIR)
+	{
+		return true;
+	}
+	iFineZ = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + PATTERN_SIZE / 2;
+	x *= PATTERN_SIZE;
+	y *= PATTERN_SIZE;
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		if ((mpcGrid->GetPatternKind(x + i, y, iFineZ) != FK_Air) || (mpcGrid->GetPatternKind(x + i, y + PATTERN_SIZE - 1, iFineZ) != FK_Air) ||
+			(mpcGrid->GetPatternKind(x, y + i, iFineZ) != FK_Air) || (mpcGrid->GetPatternKind(x + PATTERN_SIZE - 1, y + i, iFineZ) != FK_Air))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 
