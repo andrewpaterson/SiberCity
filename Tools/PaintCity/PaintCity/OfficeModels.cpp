@@ -1516,24 +1516,12 @@ static void MakeQueueRail(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Only what glows in it: the flame's a live one, that the game draws over it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeFireDrum(CModels* pcModels)
 {
-	const struct {float64 a; float64 b; float64 c; float64 r; SPaint sK;}	asRows[] =
-	{
-		{0, 0, .5, .8, Rgb(255, 196, 92)},
-		{.6, -.3, .1, .5, Rgb(246, 130, 56)},
-		{-.6, .3, .2, .5, Rgb(246, 130, 56)},
-		{.1, .1, 1.5, .45, Rgb(255, 224, 140)},
-	};
 	CModel*	pcModel;
-	int32	i;
-	float64	a;
-	float64	b;
-	float64	c;
-	float64	r;
-	SPaint	sK;
 
 	pcModel = pcModels->Add("fire drum", 1, 1, 1);
 	pcModel->Cylinder(2, 1.8, 1.8, 1.6, 0, 4, [](const SPoint& p, const SPoint& n)
@@ -1544,16 +1532,10 @@ static void MakeFireDrum(CModels* pcModels)
 		}
 		return (PyMod(p.z, 1.3) > .15) ? Rgb(74, 58, 50) : Rgb(48, 40, 38);
 	}, FK_FireInAnOilDrum);
-	pcModel->Cylinder(2, 1.8, 1.8, 1.3, 4, 4.1, Rgb(255, 186, 84), FK_FireInAnOilDrum)->Keep();
-	for (i = 0; i < 4; i++)
+	pcModel->Cylinder(2, 1.8, 1.8, 1.3, 4, 4.1, [](const SPoint& p, const SPoint& n)
 	{
-		a = asRows[i].a;
-		b = asRows[i].b;
-		c = asRows[i].c;
-		r = asRows[i].r;
-		sK = asRows[i].sK;
-		pcModel->Ball(SPoint(1.8 + a, 1.8 + b, 4.4 + c), r, sK)->Keep();
-	}
+		return (PySquare(p.x - 1.8) + PySquare(p.y - 1.8) < .7) ? Rgb(246, 130, 56) : Rgb(150, 62, 40);
+	}, FK_FireInAnOilDrum)->Keep();
 }
 
 

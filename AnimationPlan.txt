@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: f5, the fire drums. The rest is being built on your word (2026-12-29), without stopping between the parts
+Next: f6, the furnaces. The rest is being built on your word (2026-12-29), without stopping between the parts
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -301,8 +301,11 @@ f4b. Smoke from the fires, which you asked for on 2026-12-29: soft and grey from
       tyres, coal conveyors and generators, and of the rest one in four burns oil. City 1 has 151 of wood and 57 of oil.
     - 64 of them are under a building on columns. Smoke and steam go along under what's overhead until they're out.
     - Fires indoors don't smoke, as nothing blows it out of a room. Whether they're to is still open.
-f5. Fire drums: the live flame, with no wind as they're indoors. Their pictures lose the painted flame and keep the glow
-    through the holes in the drum. STOP here: you look at it.
+f5. Fire drums. BUILT.
+    - The oil drums' live flame, always lit, with no wind as they're only in squats. Which props have a flame, and which of
+      those are indoors, is CityFires'.
+    - Their model lost its painted flame. What glows in the drum and through its holes is still painted, from all four sides.
+    - City 1 has seven of them, so they cost next to nothing.
 f6. Furnaces: a small live fire in the mouth that never comes out past its edges, where the mouth is seen.
 f7. Wok ranges: a low live flame under a wok that flares up now and then. STOP here: you look at f6 and f7.
 f8. Candles: two or three frames each in its own time, chosen when they're drawn as signs' are. Those in the street

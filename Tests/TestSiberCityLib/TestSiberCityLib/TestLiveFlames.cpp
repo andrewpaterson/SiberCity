@@ -20,6 +20,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityAir.h"
+#include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/LiveFlames.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -27,10 +29,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_FLAME_CELLS	192
+#define TEST_PICTURES		".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_FLAME_WIDTH	480
 #define TEST_FLAME_HEIGHT	320
 #define TEST_FLAME_DRUMS	6
 #define TEST_FLAME_OWN		12345
+#define TEST_FLAME_WINDY	3
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -301,6 +305,137 @@ void TestLiveFlamesInArea(void)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// What a lit drum's flame looks like after a while, with wind or without.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountMovedByWind(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityAir* pcAir, uint32 uiOwn)
+{
+	CAreaMovers		cStill;
+	CAreaMovers		cBlown;
+	SFlameSeen*		psStill;
+	SFlameSeen*		psBlown;
+	int32			iUnlike;
+	int32			i;
+
+	cStill.Init(&pcMaker->mcGrid, pcStore, NULL);
+	cBlown.Init(&pcMaker->mcGrid, pcStore, NULL);
+	iUnlike = 0;
+	for (i = 0; i < 10; i++)
+	{
+		cStill.Find(pArea, pcSimulation, i);
+		cBlown.Find(pArea, pcSimulation, i, pcAir, 0);
+		psStill = cStill.GetFlames()->FindSeen(uiOwn);
+		psBlown = cBlown.GetFlames()->FindSeen(uiOwn);
+		if ((psStill == NULL) || (psBlown == NULL))
+		{
+			iUnlike = -1;
+			break;
+		}
+		iUnlike += CountUnlike(&psStill->psFlame->cPicture, &psBlown->psFlame->cPicture);
+	}
+	cBlown.Kill();
+	cStill.Kill();
+	return iUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A fire drum always burns, and no wind moves it, where an oil drum in the same place would be.  Its picture has no hole where a painted
+// flame was, from any side: it glows there.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFireDrums(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	CCityAir				cAir;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	SPropPicture*			psPicture;
+	SCityProp*				psProps;
+	SInt32Vec2				sPlace;
+	size					uiProps;
+	size					ui;
+	uint32					uiOwn;
+	int32					iDrums;
+	int32					iHoles;
+	int32					i;
+	int32					x;
+	int32					y;
+
+	for (i = 0; i < 100; i++)
+	{
+		AssertTrue(IsFlameLit(PR_FireDrum, i));
+		AssertBool(IsFireLit(i), IsFlameLit(PR_OilDrum, i));
+		AssertFalse(IsFlameLit(PR_Furnace, i));
+	}
+	AssertTrue(HasFlame(PR_FireDrum) && HasFlame(PR_OilDrum) && !HasFlame(PR_Bin));
+	AssertTrue(IsFlameIndoors(PR_FireDrum) && !IsFlameIndoors(PR_OilDrum));
+
+	cMaker.Init();
+	cMaker.Make(1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	for (i = 0; i < 4; i++)
+	{
+		psPicture = cStore.GetProp(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_FireDrum, (uint8)i));
+		AssertTrue(psPicture->bFinished);
+		sPlace = GetPlaceOn(psPicture, GetTop(cMaker.mcGrid.GetPropTable()->Get(PR_FireDrum), (uint8)i));
+		iHoles = 0;
+		for (y = sPlace.y - 2; y <= sPlace.y + 2; y++)
+		{
+			for (x = sPlace.x - 5; x <= sPlace.x + 5; x++)
+			{
+				iHoles += IsLitColour(psPicture->cColours.Get(x, y), 120, 60) ? 0 : 1;
+			}
+		}
+		AssertInt(0, iHoles);
+	}
+
+	gcObjects.DisableValidation();
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
+	cAir.Init(&cMaker.mcGrid, false);
+	iDrums = 0;
+	for (y = 0; y < TEST_FLAME_CELLS; y++)
+	{
+		for (x = 0; (x < TEST_FLAME_CELLS) && (iDrums < TEST_FLAME_WINDY); x++)
+		{
+			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				uiOwn = GetFireNumber(&cMaker.mcGrid, x, y, &psProps[ui]);
+				if ((psProps[ui].uiProp != PR_OilDrum) || !IsFireLit(uiOwn) || (psProps[ui].uiLevel != cMaker.mcGrid.GetGroundLevel(x, y)))
+				{
+					continue;
+				}
+				cAir.MoveTo(0, SInt32Vec2(x, y), NULL);
+				pArea->Show(SInt32Vec2(x, y), 1);
+				if (CountMovedByWind(&cMaker, &cStore, pArea, &pSimulation, &cAir, uiOwn) <= 0)
+				{
+					continue;		//There's no wind where it is.
+				}
+				iDrums++;
+				psProps[ui].uiProp = PR_FireDrum;
+				pArea->Show(SInt32Vec2(x, y), 1);
+				AssertInt(0, CountMovedByWind(&cMaker, &cStore, pArea, &pSimulation, &cAir, uiOwn));
+				psProps[ui].uiProp = PR_OilDrum;
+			}
+		}
+	}
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	AssertInt(TEST_FLAME_WINDY, iDrums);
+	pArea = NULL;
+	pSimulation = NULL;
+	cAir.Kill();
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
 //How a flame looked over many ticks.
 struct STestFlameLook
 {
@@ -480,6 +615,7 @@ void TestLiveFlames(void)
 	TestLiveFlamesGoOn();
 	TestLiveFlamesRoom();
 	TestLiveFlamesInArea();
+	TestFireDrums();
 	ObjectsKill(false);
 
 	TestStatistics();

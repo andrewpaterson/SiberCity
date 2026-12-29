@@ -1030,7 +1030,7 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir,
 			continue;
 		}
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
-		if ((psProp->uiProp != PR_OilDrum) || !IsFireLit(uiOwn))
+		if (!IsFlameLit(psProp->uiProp, uiOwn))
 		{
 			continue;
 		}
@@ -1038,7 +1038,7 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir,
 		sPlace = GetPlaceOn(psProp, sTop);
 		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
 		sWind.Init(0.0f, 0.0f);
-		if (pcAir != NULL)
+		if ((pcAir != NULL) && !IsFlameIndoors(psProp->uiProp))
 		{
 			sWind = pcAir->GetAir(SInt32Vec3(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + sTop.z), iMilliseconds);
 			sWind.Init((sWind.x - sWind.y) * CELL_HALF_WIDTH / CELL_METRES, -(sWind.x + sWind.y) * CELL_HALF_HEIGHT / CELL_METRES);

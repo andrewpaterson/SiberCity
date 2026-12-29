@@ -56,6 +56,17 @@ bool IsFireLit(uint32 uiOwn) { return uiOwn % FIRES_ONE_IN == 0; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Props that a live flame may be drawn in.  Not all oil drums burn, but a fire drum is only there for its fire, in a squat's room where
+// no wind gets to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool HasFlame(uint16 uiProp) { return (uiProp == PR_OilDrum) || (uiProp == PR_FireDrum); }
+bool IsFlameLit(uint16 uiProp, uint32 uiOwn) { return (uiProp == PR_FireDrum) || ((uiProp == PR_OilDrum) && IsFireLit(uiOwn)); }
+bool IsFlameIndoors(uint16 uiProp) { return uiProp == PR_FireDrum; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsAnyOf(uint16 uiProp, const uint16* puiProps, size uiProps)

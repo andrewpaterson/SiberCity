@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "CityArea.h"
+#include "CityFires.h"
 #include "LiveFlames.h"
 
 
@@ -257,14 +258,14 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's an oil drum that isn't on the image, but near enough for some of a flame in it to be.
+// Whether it's a drum that isn't on the image, but near enough for some of a flame in it to be.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsFlameOnly(const SCityProp* psProp, size uiPicture, SInt32Vec2 sPlace)
 {
 	SInt32Vec2	sSize;
 
-	if ((psProp->uiProp != PR_OilDrum) || IsOnImage(uiPicture, sPlace))
+	if (!HasFlame(psProp->uiProp) || IsOnImage(uiPicture, sPlace))
 	{
 		return false;
 	}

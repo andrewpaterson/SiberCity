@@ -34,6 +34,9 @@ enum ECityFire
 
 uint32		GetFireNumber(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 bool		IsFireLit(uint32 uiOwn);
+bool		HasFlame(uint16 uiProp);
+bool		IsFlameLit(uint16 uiProp, uint32 uiOwn);
+bool		IsFlameIndoors(uint16 uiProp);
 ECityFire	GetFire(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 
 
