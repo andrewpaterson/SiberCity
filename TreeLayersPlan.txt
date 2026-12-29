@@ -37,6 +37,7 @@ Decided
 - The trees are young ones, not grown ones made small, so that leaves and branches show (the user, 2026-12-29: the first were "going to be to big for
   in game"). They're to one scale with the city's people, with the larger kinds made slightly larger and the smaller ones slightly smaller, by random
   amounts. ~/tmp/tree-builder/Layers has them in the city, before and after.
+- The first oak keeps the leaves low on its trunk, as they're a layer of their own that moves while the trunk stands still (the user, 2026-12-29).
 - Leaves are near their real length. The viburnum's were 69 cm long (the user saw it), as ProceduralLib's bushes have few joints for their height.
 - The new trees go into the game in step 6 and stand still until step 8.
 - On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
@@ -46,4 +47,5 @@ Decided
 Questions for the user
 ----------------------
 - PixelLab's trial with one birch view, 1 generation: on which computer? scripts/propmodels/README.md, "Trees in Layers", has the commands.
-- The oak that isn't the second one has leaves low on its trunk from two sides. Is that wanted?
+- The painted pine was a cone, like a spruce. TreeBuilder's is a Scots pine, with bare stems and a wide top. Is that wanted, or a spruce?
+- The painted second birch was two trunks from one root. Now it's a single one, from another seed than the first. Is that good enough?
