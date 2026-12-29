@@ -116,8 +116,9 @@ float32 CFlameField::GetPart(float32 fPart) { return 1.0f - powf(1.0f - fPart, m
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CFlameField::Step(SFloat32Vec2 sWind)
+void CFlameField::Step(SFloat32Vec2 sWind, float32 fStrength)
 {
+	mfStrength = fStrength;
 	Blow(sWind);
 	Burn();
 	Push();
@@ -250,7 +251,7 @@ void CFlameField::Burn(void)
 	for (x = 0; x < FLAME_BURNING; x++)
 	{
 		fHeat = 1.0f - fabsf((float32)x + 0.5f - fAside) / 4.5f;
-		mafBurning[x] += (0.1f + 1.4f * GetChance() - mafBurning[x]) * fPart + ((fHeat > 0.0f) ? fHeat * fMore : 0.0f);
+		mafBurning[x] += ((0.1f + 1.4f * GetChance()) * mfStrength - mafBurning[x]) * fPart + ((fHeat > 0.0f) ? fHeat * fMore : 0.0f);
 		mafBurning[x] = (mafBurning[x] > 0.05f) ? mafBurning[x] : 0.05f;
 	}
 	fLast = mafBurning[0];

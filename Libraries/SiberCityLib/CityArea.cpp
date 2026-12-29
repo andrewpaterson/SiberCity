@@ -265,7 +265,7 @@ bool CCityArea::IsFlameOnly(const SCityProp* psProp, size uiPicture, SInt32Vec2 
 {
 	SInt32Vec2	sSize;
 
-	if (!HasFlame(psProp->uiProp) || IsOnImage(uiPicture, sPlace))
+	if (!HasTallFlame(psProp->uiProp) || IsOnImage(uiPicture, sPlace))
 	{
 		return false;
 	}

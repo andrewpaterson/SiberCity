@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Carriers.h"
 #include "CityAir.h"
 #include "CityArea.h"
+#include "CityFires.h"
 #include "LiftPictures.h"
 #include "MoverOrder.h"
 #include "LiveFlames.h"
@@ -136,6 +137,7 @@ protected:
 	void	MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOutsiderWork* psWork, EWorkPicture ePicture, SInt32Vec3 sPlace);
 	void	AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork);
 	void	FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir, int64 iMilliseconds);
+	void	AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 	bool	IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sCorner, int32 iDepth, uint8 uiTurn);

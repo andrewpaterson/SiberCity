@@ -1004,56 +1004,87 @@ void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The flames of some of the oil drums.
+// The flames of some of the oil drums, and of whatever else has a fire in it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir, int64 iMilliseconds)
 {
+	const SPropFire*	psFires;
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
-	SAreaMover			sMover;
-	SInt32Vec3			sTop;
-	SInt32Vec2			sPlace;
-	SFlameSeen			sSeen;
 	SFloat32Vec2		sWind;
+	SInt32Vec3			sFine;
 	uint32				uiOwn;
+	int32				iFires;
+	int32				i;
 	size				ui;
 
 	mcFlames.ClearSeen();
-	sMover.Init();
 	for (ui = 0; mbFlames && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
 		psProp = mpcStore->GetProp(psShown->uiPicture);
-		if (psProp == NULL)
-		{
-			continue;
-		}
+		iFires = (psProp != NULL) ? GetFires(psProp->uiProp, &psFires) : 0;
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
-		if (!IsFlameLit(psProp->uiProp, uiOwn))
+		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn))
 		{
 			continue;
 		}
-		sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
-		sPlace = GetPlaceOn(psProp, sTop);
-		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
 		sWind.Init(0.0f, 0.0f);
 		if ((pcAir != NULL) && !IsFlameIndoors(psProp->uiProp))
 		{
-			sWind = pcAir->GetAir(SInt32Vec3(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + sTop.z), iMilliseconds);
+			sFine.Init(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + (int32)psFires->fZ);
+			sWind = pcAir->GetAir(sFine, iMilliseconds);
 			sWind.Init((sWind.x - sWind.y) * CELL_HALF_WIDTH / CELL_METRES, -(sWind.x + sWind.y) * CELL_HALF_HEIGHT / CELL_METRES);
 		}
-		sSeen.uiOwn = uiOwn;
-		sSeen.psFlame = mcFlames.Get(uiOwn, iTick, sWind);
-		sMover.pcPicture = &sSeen.psFlame->cPicture;
-		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + LIVE_FLAME_FOOT + 1);
-		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
-		AddOnProp(pArea, &sMover, sPlace);
-		sSeen.sPicture = sMover.sCorner;
-		sSeen.sCorner.Init(sMover.sCorner.x + LIVE_FLAME_WIDTH / 2 - sSeen.psFlame->cField.GetFoot(), sMover.sCorner.y + LIVE_FLAME_OVER);
-		sSeen.iDepth = sMover.iDepth;
-		mcFlames.AddSeen(&sSeen);
+		for (i = 0; i < iFires; i++)
+		{
+			AddFlame(pArea, psShown, psProp, &psFires[i], (i == 0) ? uiOwn : MixNumber(uiOwn + (uint32)i), iTick, sWind);
+		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind)
+{
+	SAreaMover		sMover;
+	SFlameSeen		sSeen;
+	SFlameMouth		sMouth;
+	SFloat32Vec3	sFine;
+	SInt32Vec2		sPlace;
+	SInt32Vec2		sFoot;
+
+	if ((psFire->eKind == FL_Mouth) && (psProp->uiTurn != CS_North) && (psProp->uiTurn != CS_West))
+	{
+		return;		//It's on the other side.
+	}
+	sFine = GetFirePlace(psFire, mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
+	sPlace.x = (int32)floorf((sFine.x - sFine.y) * CELL_HALF_WIDTH / PATTERN_SIZE) - psProp->sCorner.x;
+	sPlace.y = (int32)floorf((sFine.x + sFine.y) * CELL_HALF_HEIGHT / PATTERN_SIZE - sFine.z * FINE_HEIGHT) - psProp->sCorner.y;
+	sMouth.pcProp = &psProp->cColours;
+	sMouth.sFoot = sPlace;
+	sMouth.iSlant = (psProp->uiTurn == CS_North) ? 1 : -1;
+	sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
+	sSeen.uiOwn = uiOwn;
+	sSeen.psFlame = mcFlames.Get(uiOwn, iTick, sWind, psFire->eKind, &sMouth);
+	if (sSeen.psFlame == NULL)
+	{
+		return;
+	}
+	sFoot = GetFlameFoot(psFire->eKind);
+	sMover.Init();
+	sMover.pcPicture = &sSeen.psFlame->cPicture;
+	sMover.sCorner.Init(sPlace.x - sFoot.x, sPlace.y - sFoot.y);
+	sMover.iDepth = psShown->iDepth + (int32)((sFine.x + sFine.y + GetFlameNearer(psFire->eKind)) * DEPTH_UNITS);
+	AddOnProp(pArea, &sMover, sPlace);
+	sSeen.sPicture = sMover.sCorner;
+	sSeen.sCorner.Init(sPlace.x - sSeen.psFlame->cField.GetFoot(), sPlace.y - FLAME_FIELD_HEIGHT + 1);
+	sSeen.iDepth = sMover.iDepth;
+	mcFlames.AddSeen(&sSeen);
 }
 
 

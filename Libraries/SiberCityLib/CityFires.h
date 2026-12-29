@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_FIRES_H__
 #define __CITY_FIRES_H__
 #include "CityGrid.h"
+#include "LiveFlames.h"
 
 
 //What burns in an oil drum.
@@ -32,11 +33,25 @@ enum ECityFire
 };
 
 
+//Where a prop has a flame, in fine cells from its corner as it stands when it faces south.
+struct SPropFire
+{
+	uint16		uiProp;
+	EFlameKind	eKind;
+	float32		fX;			//The middle of its foot.
+	float32		fY;
+	float32		fZ;
+};
+
+
 uint32		GetFireNumber(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 bool		IsFireLit(uint32 uiOwn);
-bool		HasFlame(uint16 uiProp);
+bool		HasTallFlame(uint16 uiProp);
 bool		IsFlameLit(uint16 uiProp, uint32 uiOwn);
 bool		IsFlameIndoors(uint16 uiProp);
+
+int32				GetFires(uint16 uiProp, const SPropFire** ppsFires);
+SFloat32Vec3		GetFirePlace(const SPropFire* psFire, const SPropShape* psShape, uint8 uiTurn);
 ECityFire	GetFire(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp);
 
 

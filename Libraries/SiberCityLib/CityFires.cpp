@@ -34,6 +34,16 @@ static const uint16	gauiByWood[] = {PR_TarpShelter, PR_Shack, PR_RoofShack};
 //There's oil or old tyres by these.
 static const uint16	gauiByOil[] = {PR_CarOnBlocks, PR_BurntCar, PR_TyreStack, PR_CoalConveyor, PR_Generator};
 
+//As their models in PaintCity have them.  A prop's are together.
+static const SPropFire	gasPropFires[] =
+{
+	{PR_OilDrum,	FL_Drum,	1.0f,	1.0f,	4.0f},
+	{PR_FireDrum,	FL_Drum,	2.0f,	2.0f,	4.0f},
+	{PR_Furnace,	FL_Mouth,	3.5f,	6.06f,	2.0f},
+	{PR_WokRange,	FL_Wok,		1.8f,	1.7f,	3.4f},
+	{PR_WokRange,	FL_Wok,		5.2f,	1.7f,	3.4f},
+};
+
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -56,13 +66,58 @@ bool IsFireLit(uint32 uiOwn) { return uiOwn % FIRES_ONE_IN == 0; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Props that a live flame may be drawn in.  Not all oil drums burn, but a fire drum is only there for its fire, in a squat's room where
-// no wind gets to it.
+// A drum's flame is over its picture, and is seen when that isn't.  Not all oil drums burn, but whatever else has a fire in it always
+// does.  All but the oil drums are in rooms, where no wind gets to them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool HasFlame(uint16 uiProp) { return (uiProp == PR_OilDrum) || (uiProp == PR_FireDrum); }
-bool IsFlameLit(uint16 uiProp, uint32 uiOwn) { return (uiProp == PR_FireDrum) || ((uiProp == PR_OilDrum) && IsFireLit(uiOwn)); }
-bool IsFlameIndoors(uint16 uiProp) { return uiProp == PR_FireDrum; }
+bool HasTallFlame(uint16 uiProp) { return (uiProp == PR_OilDrum) || (uiProp == PR_FireDrum); }
+bool IsFlameLit(uint16 uiProp, uint32 uiOwn) { return (uiProp != PR_OilDrum) || IsFireLit(uiOwn); }
+bool IsFlameIndoors(uint16 uiProp) { return uiProp != PR_OilDrum; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many flames a prop has, and the first of them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetFires(uint16 uiProp, const SPropFire** ppsFires)
+{
+	int32	iFires;
+	size	ui;
+
+	iFires = 0;
+	for (ui = 0; ui < sizeof(gasPropFires) / sizeof(gasPropFires[0]); ui++)
+	{
+		if (gasPropFires[ui].uiProp == uiProp)
+		{
+			*ppsFires = (iFires == 0) ? &gasPropFires[ui] : *ppsFires;
+			iFires++;
+		}
+	}
+	return iFires;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where that is, in fine cells from the prop's corner as it stands.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec3 GetFirePlace(const SPropFire* psFire, const SPropShape* psShape, uint8 uiTurn)
+{
+	float32	fWide;
+	float32	fDeep;
+
+	fWide = (float32)psShape->asSizes[0].x;
+	fDeep = (float32)psShape->asSizes[0].y;
+	switch (uiTurn)
+	{
+	case CS_East:	return SFloat32Vec3(fDeep - psFire->fY, psFire->fX, psFire->fZ);
+	case CS_South:	return SFloat32Vec3(fWide - psFire->fX, fDeep - psFire->fY, psFire->fZ);
+	case CS_West:	return SFloat32Vec3(psFire->fY, fWide - psFire->fX, psFire->fZ);
+	default:		return SFloat32Vec3(psFire->fX, psFire->fY, psFire->fZ);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -30,11 +30,37 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIVE_FLAME_OVER		8
 #define LIVE_FLAME_HEIGHT	(LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT + LIVE_FLAME_FOOT)
 
+#define MOUTH_WIDTH			24		//Of a furnace's fire, with more to each side than its mouth has,
+#define MOUTH_UNDER			8		//and what's under the middle of its foot, as the mouth goes across the screen at a slant.
+#define MOUTH_HEIGHT		32
+#define WOK_WIDTH			44
+#define WOK_UNDER			6
+#define WOK_HEIGHT			36
+
+
+//What one's in.
+enum EFlameKind
+{
+	FL_Drum,
+	FL_Mouth,		//Seen through a furnace's, that nothing of it comes out of.
+	FL_Wok,			//Round the bottom of one, low until it flares up.
+};
+
+
+//Where on a prop's picture a furnace's mouth is.
+struct SFlameMouth
+{
+	CColourPicture*	pcProp;
+	SInt32Vec2		sFoot;		//The middle of its bottom,
+	int32			iSlant;		//which goes down to the right if this is 1, and up if it's -1.
+};
+
 
 //One thing that's burning, and how it looks now.
 struct SLiveFlame
 {
 	uint32			uiOwn;
+	EFlameKind		eKind;
 	int32			iTick;		//When it was last seen.
 	CFlameField		cField;
 	CColourPicture	cPicture;
@@ -65,7 +91,7 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	SLiveFlame*		Get(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind = SFloat32Vec2(0.0f, 0.0f));	//In pixels a second, aside and up.
+	SLiveFlame*		Get(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind = SFloat32Vec2(0.0f, 0.0f), EFlameKind eKind = FL_Drum, SFlameMouth* psMouth = NULL);	//In pixels a second, aside and up.
 	int32			NumFlames(void);
 
 	void			ClearSeen(void);
@@ -73,9 +99,20 @@ public:
 	SFlameSeen*		FindSeen(uint32 uiOwn);
 
 protected:
-	SLiveFlame*		Find(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind);
-	void			Draw(SLiveFlame* psFlame);
+	SLiveFlame*		Find(uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind, EFlameKind eKind, SFlameMouth* psMouth);
+	SLiveFlame*		FindLike(uint32 uiOwn, EFlameKind eKind);
+	void			Draw(SLiveFlame* psFlame, SFlameMouth* psMouth);
+	void			DrawInDrum(SLiveFlame* psFlame);
+	void			DrawInMouth(SLiveFlame* psFlame, SFlameMouth* psMouth);
+	void			DrawUnderWok(SLiveFlame* psFlame);
 };
+
+
+SInt32Vec2	GetFlameSize(EFlameKind eKind);
+SInt32Vec2	GetFlameFoot(EFlameKind eKind);
+float32		GetFlameNearer(EFlameKind eKind);
+float32		GetFlameStrength(EFlameKind eKind, uint32 uiOwn, int32 iTick);
+bool		IsFireColour(ARGB32 sColour);
 
 
 #endif // __LIVE_FLAMES_H__

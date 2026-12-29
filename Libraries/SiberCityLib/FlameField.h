@@ -67,12 +67,13 @@ protected:
 	float32			mfWindUp;
 	float32			mfGust;
 	float32			mfStep;
+	float32			mfStrength;		//How much of what burns does.
 	uint32			muiChance;
 	SFlameSpark		masSparks[FLAME_SPARKS];
 
 public:
 	void			Init(uint32 uiSeed, float32 fStep);
-	void			Step(SFloat32Vec2 sWind);		//How far it goes aside and up in a time of 1, in cells.
+	void			Step(SFloat32Vec2 sWind, float32 fStrength = 1.0f);		//How far it goes aside and up in a time of 1, in cells.
 
 	float32			GetHeat(int32 x, int32 y);
 	float32			GetSmoke(int32 x, int32 y);

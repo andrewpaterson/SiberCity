@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: f6, the furnaces. The rest is being built on your word (2026-12-29), without stopping between the parts
+Next: f8, the candles. The rest is being built on your word (2026-12-29), without stopping between the parts
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -306,8 +306,13 @@ f5. Fire drums. BUILT.
       those are indoors, is CityFires'.
     - Their model lost its painted flame. What glows in the drum and through its holes is still painted, from all four sides.
     - City 1 has seven of them, so they cost next to nothing.
-f6. Furnaces: a small live fire in the mouth that never comes out past its edges, where the mouth is seen.
-f7. Wok ranges: a low live flame under a wok that flares up now and then. STOP here: you look at f6 and f7.
+f6. Furnaces. BUILT.
+    - A live fire half as high as a drum's, over a bed of what burns, with the back of the mouth glowing behind it.
+    - It's only drawn over what's painted as fire, so none of it comes out. Nothing's drawn from behind, where no mouth is.
+f7. Wok ranges. BUILT.
+    - Each wok has a low blue gas flame round its foot, that flares up orange behind it about once in 12 seconds, each in
+      its own time. None of it is drawn over the wok.
+    - What burns in which prop, and where, is one table in CityFires. Six flames take 0.49 ms a tick.
 f8. Candles: two or three frames each in its own time, chosen when they're drawn as signs' are. Those in the street
     gutter in the wind and don't go out.
 f9. Embers and rings: barrel tables' embers and what's under pots brighten and dim slowly. Cookers and kitchenettes only
@@ -365,3 +370,4 @@ Questions for you
 -----------------
 What I've chosen meanwhile is what's built, and each can be changed.
 1. Do fires indoors smoke? They don't, as nothing blows it out of a room.
+2. Are woks to burn only where somebody's cooking? They always do, as the ranges' painted lights are always on.
