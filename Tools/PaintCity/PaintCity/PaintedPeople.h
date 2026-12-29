@@ -88,6 +88,7 @@ enum EAccentColour
 #define PG_Bather		0x02		//At the baths, in a towel and out of it.
 #define PG_Gang			0x04
 #define PG_Leather		0x08		//Their straps, trousers or lit edges are too like their skin to be told from it.
+#define PG_LongHair		0x10		//Their hair was painted further down their back than a head's cut, and is all the head's.
 
 #define PAINTED_SHADES	5			//Of each colour, from dark to light.
 

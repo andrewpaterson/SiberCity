@@ -67,7 +67,7 @@ const SFigureBuild	gasFigureBuilds[FB_Max] =
 };
 const uint16		gauiSideBones[FIGURE_SIDES] = {RIGHT_BONE, LEFT_BONE};
 const int32			gaiSides[FIGURE_SIDES] = {1, -1};
-const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1, 1};
+const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1, 1, 1};
 
 
 //Each arm's as if it were their right, which is the first.  Whatever's done with one hand is done with their left, which shows past them
@@ -86,11 +86,15 @@ static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
 	{{2, 14, 9, -5}, {118, 14, 2, -4}},			//A lever that's up.
 	{{14, 82, 3, -26}, {12, 88, 3, -34}},		//On a board that's held.
 	{{14, 82, 3, -26}, {18, 94, 6, -14}},
-	{{4, 20, 9, -5}, {38, 34, 0, -34}},			//Along a counter.
-	{{4, 20, 9, -5}, {38, 34, 18, 16}},
+	{{-26, 92, 14, 6}, {-30, 96, 14, -1}},		//Round and round on a counter that's 1.5 under their shoulders, with their other hand on it.
+	{{-26, 92, 14, 6}, {2, 65, 15, 31}},
+	{{-26, 92, 14, 6}, {18, 45, 13, 0}},
+	{{-26, 92, 14, 6}, {0, 67, 13, -33}},
 	{{82, 22, 2, -8}, {104, 26, 2, -8}},		//Onto a shelf.
-	{{30, 26, 2, -10}, {30, 26, 2, -10}},		//Over somebody who's lying or sitting.
-	{{46, 24, 2, -8}, {16, 34, 2, -12}},
+	{{4, 22, 2, -12}, {8, 24, 4, -12}},			//Over somebody who's lying or sitting.  No further forward, or from behind a hand's beside their head.
+	{{-2, 30, 2, -18}, {22, 12, 6, -4}},
+	{{4, 22, 2, -12}, {-14, 78, 4, -20}},
+	{{16, 44, 4, -30}, {24, 40, 4, -26}},		//With both hands on a torch.
 	{{2, 46, 6, -34}, {2, 46, 6, -34}},			//Hands together, low in front.
 	{{58, 44, 10, -30}, {40, 58, 14, -34}},		//Round somebody.
 };
@@ -229,6 +233,12 @@ static void PlaceFeet(SFigureLegs* psDest, SFoot* asFeet, const SFigureBuild* ps
 		fHigh -= .12;
 		psDest->fLean = 40;
 	}
+	else if (ePose == LP_Stooping)
+	{
+		psDest->sHips.x = -.40;
+		fHigh -= .06;
+		psDest->fLean = 24;
+	}
 	psDest->sHips.z = fHigh;
 }
 
@@ -277,7 +287,7 @@ bool IsAtWork(EFigurePose ePose)
 //////////////////////////////////////////////////////////////////////////
 bool IsOneHanded(EArmPose ePose)
 {
-	return ((AP_PanLow <= ePose) && (ePose <= AP_Pulling)) || (ePose == AP_WipingIn) || (ePose == AP_WipingOut);
+	return ((AP_PanLow <= ePose) && (ePose <= AP_Pulling)) || ((AP_WipingNear <= ePose) && (ePose <= AP_WipingIn));
 }
 
 
@@ -303,7 +313,7 @@ void PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, 
 		return;
 	}
 	PlaceFeet(psDest, asFeet, psBuild, ePose, iFrame);
-	fWide = ((ePose == LP_Standing) || (ePose == LP_Sitting) || (ePose == LP_Leaning) || (ePose == LP_Bending)) ? .46 : .34;
+	fWide = ((ePose == LP_Standing) || (ePose == LP_Sitting) || (ePose == LP_Leaning) || (ePose == LP_Bending) || (ePose == LP_Stooping)) ? .46 : .34;
 	fMost = psBuild->fThigh + psBuild->fShin - .02;
 	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
 	{

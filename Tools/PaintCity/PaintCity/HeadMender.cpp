@@ -328,6 +328,23 @@ static void MendChin(CGamePixels* pcHead, const SPaint& sLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Red lips aren't skin, and stay red whatever skin they're on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KeepLips(CGamePixels* pcHead)
+{
+	for (SPixelOf<SGamePaint>& s : *pcHead)
+	{
+		if ((s.t.uiWhose == PW_Skin) && (abs(s.x) < 5) && (s.y >= 1) && (s.t.sPaint.r > 100) && (s.t.sPaint.r > s.t.sPaint.g * 2.5))
+		{
+			s.t.uiWhose = PW_Own;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 CGamePixels CHeadMender::MakeFace(EPaintedPerson ePerson, const CGamePixels& cHead) const
@@ -345,6 +362,10 @@ CGamePixels CHeadMender::MakeFace(EPaintedPerson ePerson, const CGamePixels& cHe
 	}
 	sLight = (ePerson == PN_Medicoveralls) ? gsMedicLight : GetFaceLight(ePerson, cPixels);
 	cFace = cHead;
+	if (eLike == PN_Streetmedicwoman)
+	{
+		KeepLips(&cFace);
+	}
 	if (eLike == PN_Pilot)
 	{
 		PushGoggles(&cFace, sLight);

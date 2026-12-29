@@ -210,11 +210,15 @@ enum EPersonPose
 	PO_StandingPulling,
 	PO_StandingWritingIn,
 	PO_StandingWritingOut,
-	PO_StandingWipingIn,
-	PO_StandingWipingOut,
+	PO_StoopingWipingNear,
+	PO_StoopingWipingOut,
+	PO_StoopingWipingFar,
+	PO_StoopingWipingIn,
 	PO_StandingLifting,
 	PO_BendingTending,
 	PO_BendingTendingOut,
+	PO_BendingTendingUp,
+	PO_StoopingWelding,
 	PO_StandingBowed,
 	PO_WalkingBowed,
 	PO_StandingEmbracing,
@@ -224,8 +228,8 @@ enum EPersonPose
 };
 
 
-#define PERSON_LEG_FRAMES		30
-#define PERSON_ARM_FRAMES		44
+#define PERSON_LEG_FRAMES		31
+#define PERSON_ARM_FRAMES		48
 #define PERSON_FACES			2		//Seen from the front, and from behind.
 #define PERSON_NEAR_UNITS		8		//Of a fine cell further south and east.
 #define PERSON_NEAR_MIDDLE		128

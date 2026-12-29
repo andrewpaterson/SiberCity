@@ -549,7 +549,7 @@ void CPartMender::MendSide(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPartMender::Mend(const CPointSet* acNecks, CNearMap* acBacks)
+void CPartMender::Mend(const CPointSet* acNecks, const CPointSet* acHung, CNearMap* acBacks)
 {
 	int32	iSide;
 
@@ -564,7 +564,7 @@ void CPartMender::Mend(const CPointSet* acNecks, CNearMap* acBacks)
 		{
 			MendChest();
 		}
-		FindBack(&acBacks[iSide], acNecks[iSide]);
+		FindBack(&acBacks[iSide], acHung[iSide]);
 	}
 }
 

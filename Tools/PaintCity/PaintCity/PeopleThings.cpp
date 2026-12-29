@@ -50,6 +50,16 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PAN_SIDES		14
 #define PAN_MIDDLE		1.22			//From the hand.
 #define PAN_WIDE		.66
+#define ARC_FORWARD		1.02			//From the hands: see gaiArcAcross in PeoplePictures.cpp.
+#define ARC_UP			-.42
+#define MASK_ROWS		9
+#define MASK_SIDES		5
+#define MASK_ROUND		1.15			//How far round the face it goes, each way.
+#define MASK_WIDE		.80
+#define MASK_HIGH		.30
+#define MASK_LOW		.98
+#define MASK_HINGE		.05
+#define MASK_BAND		16
 
 
 //What people carry, and what lies about.  What's carried hangs from where the hands are, and what lies about from the ground it's on.
@@ -359,14 +369,25 @@ static void MakeBoard(CFigure* pcFigure)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A duster, flat under the hand, with a hem.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeCloth(CFigure* pcFigure)
 {
-	pcFigure->Ball(Vec(.26, 0, -.16), .28, BT_Light);
-	pcFigure->Ball(Vec(.54, .24, -.24), .20, BT_Light);
-	pcFigure->Ball(Vec(.50, -.26, -.24), .20, BT_Trim);
-	pcFigure->Ball(Vec(.04, .20, -.22), .17, BT_Trim);
+	float64	x;
+	float64	y;
+	int32	i;
+	int32	j;
+
+	for (i = -2; i <= 2; i++)
+	{
+		for (j = -3; j <= 3; j++)
+		{
+			x = .12 + i * .20;
+			y = j * .20 + ((i % 2 != 0) ? .05 : 0);
+			pcFigure->Ball(Vec(x, y, -.20 + ((abs(i) + abs(j)) % 2) * .05), .17, (uint8)(((i == -2) || (j == 3)) ? BT_Trim : BT_Light));
+		}
+	}
 }
 
 
@@ -405,14 +426,42 @@ static void MakeParcel(CFigure* pcFigure)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A welder's, with its hose hanging off it.
+// A welder's, for both hands, with a guard and its hose going down behind it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeTorch(CFigure* pcFigure)
 {
-	pcFigure->Limb(Vec(-.16, 0, .06), Vec(.62, 0, .02), .13, .12, BT_Cloth);
-	pcFigure->Limb(Vec(.62, 0, .02), Vec(1.02, 0, -.28), .09, .07, BT_Metal);
-	pcFigure->Limb(Vec(-.16, 0, .06), Vec(-.24, 0, -.50), .05, .05, BT_Dark);
+	pcFigure->Limb(Vec(-.42, 0, .24), Vec(.30, 0, .04), .17, .16, BT_Cloth);
+	pcFigure->Limb(Vec(.30, -.16, .10), Vec(.30, .16, .10), .15, .15, BT_Dark);
+	pcFigure->Limb(Vec(.36, 0, .02), Vec(.86, 0, -.30), .13, .10, BT_Metal);
+	pcFigure->Limb(Vec(-.42, 0, .24), Vec(-.66, .06, -.20), .09, .09, BT_Dark);
+	pcFigure->Limb(Vec(-.66, .06, -.20), Vec(-.52, .12, -.90), .09, .09, BT_Dark);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's at the end of it when it's lit: how big the arc is, and where its sparks fly and fall.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeArc(CFigure* pcFigure, float64 fSize, const SFloat64Vec3* asSparks, int32 iSparks)
+{
+	SFloat64Vec3	sTip;
+	int32			i;
+
+	sTip = Vec(ARC_FORWARD, 0, ARC_UP);
+	pcFigure->Ball(sTip, fSize, BT_Skin);
+	for (i = -1; i <= 1; i += 2)
+	{
+		pcFigure->Limb(sTip, Sum(sTip, Vec(0, 0, i * fSize * 1.7)), .10, .09, BT_Skin);
+		pcFigure->Limb(sTip, Sum(sTip, Vec(-i * fSize * 1.2, i * fSize * 1.2, 0)), .10, .09, BT_Skin);
+	}
+	pcFigure->Ball(Sum(sTip, Vec(fSize * .5, 0, fSize * .3)), fSize * .72, BT_Light);
+	for (i = 0; i < iSparks; i++)
+	{
+		pcFigure->Ball(Sum(sTip, Scale(asSparks[i], .62)), .11, BT_Hair);
+		pcFigure->Limb(Sum(sTip, Scale(asSparks[i], .88)), Sum(sTip, asSparks[i]), .10, .11, BT_Trim);
+	}
 }
 
 
@@ -420,14 +469,94 @@ static void MakeTorch(CFigure* pcFigure)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeLitTorch(CFigure* pcFigure)
+static void MakeArcLit(CFigure* pcFigure)
 {
-	MakeTorch(pcFigure);
-	pcFigure->Ball(Vec(1.16, 0, -.40), .27, BT_Light);
-	pcFigure->Ball(Vec(1.50, .26, -.14), .10, BT_Trim);
-	pcFigure->Ball(Vec(1.38, -.36, -.52), .10, BT_Trim);
-	pcFigure->Ball(Vec(.98, .42, .04), .09, BT_Trim);
-	pcFigure->Ball(Vec(1.30, -.10, .22), .08, BT_Trim);
+	const SFloat64Vec3	asSparks[] = {{.56, .60, .30}, {.38, -.85, -.06}, {.07, .66, -.17}, {.46, -.29, -.38}, {-.30, .72, .50}, {.29, .09, -.32}, {.26, -.74, -.68}};
+
+	MakeArc(pcFigure, .32, asSparks, 7);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeArcBright(CFigure* pcFigure)
+{
+	const SFloat64Vec3	asSparks[] = {{.60, .57, .38}, {.29, -.65, .41}, {.69, -.09, .09}, {-.07, .69, -.12}, {.12, -.42, -.53}, {.15, .18, -.26}, {-.29, -.60, .43}, {.35, .29, -.12}, {.52, -.56, -.24}};
+
+	MakeArc(pcFigure, .38, asSparks, 9);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeArcDim(CFigure* pcFigure)
+{
+	const SFloat64Vec3	asSparks[] = {{.40, -.37, -.45}, {.09, .33, -.27}, {.28, .12, -.28}, {.10, -.96, -.60}};
+
+	MakeArc(pcFigure, .22, asSparks, 4);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A welder's, from the middle of the head: a curved plate from the brow to the chin with a window in it, on a band.  It's
+// turned up over the brow by fUp.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMask(CFigure* pcFigure, float64 fUp)
+{
+	SFloat64Vec3	sAt;
+	float64			a;
+	float64			x;
+	float64			y;
+	float64			z;
+	int32			i;
+	int32			j;
+	bool			bWindow;
+
+	for (i = 0; i < MASK_ROWS; i++)
+	{
+		for (j = -MASK_SIDES; j <= MASK_SIDES; j++)
+		{
+			a = j * MASK_ROUND / MASK_SIDES;
+			z = MASK_HIGH - i * (MASK_HIGH + MASK_LOW) / (MASK_ROWS - 1);
+			bWindow = ((i == 2) || (i == 3)) && (abs(j) <= 2);
+			x = MASK_WIDE * cos(a) - PyGreater(0, -z - .55) * .30 + (bWindow ? .10 : 0);		//In at the chin.
+			y = MASK_WIDE * sin(a);
+			z -= MASK_HINGE;
+			sAt = Vec(x * cos(fUp) - z * sin(fUp), y, MASK_HINGE + x * sin(fUp) + z * cos(fUp));
+			pcFigure->Ball(sAt, .15, (uint8)(bWindow ? BT_Light : (((i == 0) || (i == MASK_ROWS - 1)) ? BT_Metal : BT_Dark)));
+		}
+	}
+	for (j = 0; j < MASK_BAND; j++)
+	{
+		a = MASK_ROUND + j * (2 * FIGURE_PI - 2 * MASK_ROUND) / MASK_BAND;
+		pcFigure->Ball(Vec(MASK_WIDE * cos(a), MASK_WIDE * sin(a), .10), .10, BT_Cloth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMaskDown(CFigure* pcFigure)
+{
+	MakeMask(pcFigure, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMaskUp(CFigure* pcFigure)
+{
+	MakeMask(pcFigure, PyRadians(78));
 }
 
 
@@ -484,12 +613,17 @@ static const SThingModel	gasThings[] =
 	{"pan", MakeFullPan, {{}, {}, {}, {}, {222, 96, 48}, {52, 58, 66}, {92, 104, 116}, {236, 196, 104}}},
 	{"pan tossed", MakeTossedPan, {{}, {}, {}, {}, {222, 96, 48}, {52, 58, 66}, {92, 104, 116}, {236, 196, 104}}},
 	{"board", MakeBoard, {{}, {}, {}, {92, 72, 52}, {}, {}, {150, 162, 172}, {206, 208, 196}}},
-	{"cloth", MakeCloth, {{}, {}, {}, {}, {104, 148, 160}, {}, {}, {150, 192, 196}}},
+	{"cloth", MakeCloth, {{}, {}, {}, {}, {112, 128, 84}, {}, {}, {168, 182, 128}}},
 	{"parcel", MakeParcel, {{}, {}, {}, {176, 130, 82}, {222, 196, 134}, {112, 78, 48}}},
-	{"torch", MakeTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
-	{"torch lit", MakeLitTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
+	{"torch", MakeTorch, {{}, {}, {}, {178, 88, 40}, {}, {40, 46, 54}, {150, 162, 172}}},
+	{"torch lit", MakeArcLit, {{}, {120, 206, 255}, {255, 236, 160}, {}, {255, 160, 48}, {}, {}, {236, 252, 255}}},
 	{"bottle", MakeBottle, {{}, {}, {}, {46, 112, 88}, {206, 196, 150}, {}, {92, 150, 122}, {238, 168, 70}}},
 	{"medic bag", MakeCarriedMedicBag, {{}, {}, {}, {140, 46, 46}, {204, 208, 198}, {34, 38, 42}}},
+	{"torch bright", MakeArcBright, {{}, {150, 222, 255}, {255, 244, 190}, {}, {255, 176, 60}, {}, {}, {255, 255, 255}}},
+	{"torch dim", MakeArcDim, {{}, {84, 160, 226}, {255, 210, 110}, {}, {232, 120, 40}, {}, {}, {190, 236, 255}}},
+	{"torch ready", MakeTorch, {{}, {}, {}, {178, 88, 40}, {}, {40, 46, 54}, {150, 162, 172}}},
+	{"mask down", MakeMaskDown, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
+	{"mask up", MakeMaskUp, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
 };
 
 

@@ -45,10 +45,15 @@ enum EPersonThing
 	TH_Board,
 	TH_Cloth,
 	TH_Parcel,
-	TH_Torch,
-	TH_TorchLit,
+	TH_Torch,			//A welder's, with their mask up.
+	TH_TorchLit,		//With the mask down.  The picture's only of the arc and its sparks, and so are the next two.
 	TH_Bottle,
 	TH_MedicBag,
+	TH_TorchBright,
+	TH_TorchDim,
+	TH_TorchReady,		//With the mask down, and not lit yet.
+	TH_MaskDown,		//Worn, from the middle of the head.
+	TH_MaskUp,
 
 	TH_Max,
 	TH_None = TH_Max,

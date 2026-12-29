@@ -60,6 +60,29 @@ static uint8 GetFace(uint8 uiFacing)
 }
 
 
+#define ARC_FAR			16			//Pixels that a torch's light goes.
+#define ARC_BRIGHT_FAR	21
+#define ARC_DIM_FAR		11
+#define ARC_LESS_BEHIND	2			//Their back's to us and the arc's in front of them, so it's only on their arms.
+#define ARC_COLOUR		0x9fdcff
+#define ARC_MOST		170			//Of 255: how much of what's by it is its colour.
+
+
+//Where the arc is from a welder's hands, from in front and from behind: ARC_FORWARD and ARC_UP in PaintCity's PeopleThings.cpp.
+static const int32	gaiArcAcross[PERSON_FACES] = {5, -5};
+static const int32	gaiArcDown[PERSON_FACES] = {5, 0};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsTorchLit(EPersonThing eThing)
+{
+	return (eThing == TH_TorchLit) || (eThing == TH_TorchBright) || (eThing == TH_TorchDim);
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // szDirectory may be NULL, and then everyone is drawn plainly.
@@ -177,6 +200,10 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 		DrawModelled(psPicture, psWear, ePose, uiFace, uiFrame, eCarried, bMirror);
 	}
 	DrawOutline(psPicture);
+	if (IsTorchLit(eCarried))
+	{
+		DrawArc(psPicture, eCarried, uiFace, bMirror);
+	}
 	return psPicture;
 }
 
@@ -204,10 +231,8 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 	}
 	psDest->sHead = AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]);
 	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], psDest->sHead, bMirror);
-	if (eCarried != TH_None)
-	{
-		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][uiArms]), bMirror);
-	}
+	psDest->sHands = AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][uiArms]);
+	DrawCarried(psDest, eCarried, uiFace, bMirror);
 }
 
 
@@ -274,10 +299,8 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	}
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Top, uiFace, uiTurned, uiTop), sHips, bMirror);
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Head, uiFace, uiTurned, GetHeadFrame(ePose)), sHead, bMirror);
-	if (eCarried != TH_None)
-	{
-		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]), bMirror);
-	}
+	psDest->sHands = AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]);
+	DrawCarried(psDest, eCarried, uiFace, bMirror);
 }
 
 
@@ -377,6 +400,69 @@ void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, u
 			if (mcThings.Get(eThing, uiFace, x, y, &sColour, &uiNear))
 			{
 				PutNearer(psDest, sJoint.iX + x - THING_X, sJoint.iY + y - THING_Y, bMirror, sJoint.iNear + uiNear, sColour);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's in their hands, and the mask that goes with a torch.  Its arc has no line round it, so that's drawn later.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, bool bMirror)
+{
+	if (eCarried == TH_None)
+	{
+		return;
+	}
+	DrawThingAt(psDest, IsTorchLit(eCarried) ? TH_Torch : eCarried, uiFace, psDest->sHands, bMirror);
+	if ((eCarried == TH_Torch) || (eCarried == TH_TorchReady) || IsTorchLit(eCarried))
+	{
+		DrawThingAt(psDest, (eCarried == TH_Torch) ? TH_MaskUp : TH_MaskDown, uiFace, psDest->sHead, bMirror);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A torch's arc and its sparks, and its light on whoever has it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawArc(SPersonPicture* psDest, EPersonThing eTorch, uint8 uiFace, bool bMirror)
+{
+	SInt32Vec2	sArc;
+	int32		x;
+
+	x = psDest->sHands.iX + gaiArcAcross[uiFace];
+	sArc.Init(bMirror ? PERSON_FEET_X - 1 - x : PERSON_FEET_X + x, PERSON_FEET_Y + psDest->sHands.iY + gaiArcDown[uiFace]);
+	LightFrom(psDest, sArc, ((eTorch == TH_TorchBright) ? ARC_BRIGHT_FAR : ((eTorch == TH_TorchDim) ? ARC_DIM_FAR : ARC_FAR)) / ((uiFace == 0) ? 1 : ARC_LESS_BEHIND));
+	DrawThingAt(psDest, eTorch, uiFace, psDest->sHands, bMirror);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Pale blue on what's within iFar pixels of an arc, and more of it the closer that is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::LightFrom(SPersonPicture* psDest, SInt32Vec2 sArc, int32 iFar)
+{
+	ARGB32	sColour;
+	int32	iLight;
+	int32	x;
+	int32	y;
+
+	for (y = Greater(0, sArc.y - iFar); y < Lesser(PERSON_PICTURE_HEIGHT, sArc.y + iFar); y++)
+	{
+		for (x = Greater(0, sArc.x - iFar); x < Lesser(PERSON_PICTURE_WIDTH, sArc.x + iFar); x++)
+		{
+			sColour = psDest->cColours.Get(x, y);
+			iLight = 100 - ((x - sArc.x) * (x - sArc.x) + (y - sArc.y) * (y - sArc.y)) * 100 / (iFar * iFar);
+			if ((sColour != COLOUR_CLEAR) && (sColour != PERSON_OUTLINE_COLOUR) && (iLight > 0))
+			{
+				psDest->cColours.Set(x, y, MixColour(GetColour(ARC_COLOUR) & 0x00ffffff | ((uint32)(iLight * ARC_MOST / 100) << 24), ScaleColour(sColour, 100 + iLight / 2, 100)));
 			}
 		}
 	}

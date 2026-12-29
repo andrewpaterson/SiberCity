@@ -45,7 +45,7 @@ Each starts with `PaintCity people`.
 
 1. Say who they are in `gasPaintedPeople`, in `PaintedPeople.cpp`, with a number of their own in `PaintedPeople.h`. Somebody
    can have another's head; a head painted for them, as the gangs have, comes out better. Whoever's clothes are close is
-   `PG_Matched`.
+   `PG_Matched`. Give them `PG_LongHair` as well if fair hair hangs down past their shoulders, or it's cut off at the neck from behind.
 2. `guide pairs <name>`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
    For whoever is to have a painted head on from the start it's `guide heads` before, what's painted is saved as
    `painted/raw <name> x.png`, and `guide paste` after makes the pair of it.
@@ -75,7 +75,9 @@ Nobody was painted at work. Every pose with both hands or one held out or up (`I
 sitting one with the figure's arms in place of theirs, in the colours that theirs were painted, so what doesn't move is the
 same from one picture to the next. PixelLab asked for them changed the legs and the face a little each time, which flickers.
 A bowed head is the upright one with two rows under the eyes taken out (`BowHead` in `PaintingSheets.cpp`).
-What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose.
+What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose. A welder's mask is there
+too, but goes on their head, and a torch's arc is a picture of its own, as it has no line round it.
+Whoever bends over something keeps their hands low: held out in front, the far one comes out beside their head from behind.
 
 PixelLab's animation turns whoever runs away from us to the side, so the run from behind is painted over the figure picture by
 picture, which keeps their backs to us and their feet on the way they go. `guide walks-behind` and `guide walks-in-front` do

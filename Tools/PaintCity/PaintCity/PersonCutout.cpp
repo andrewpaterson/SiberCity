@@ -44,8 +44,10 @@ static const SArmsOn	gasArmsOn[] =
 	{FP_StandingOffering, FP_Standing}, {FP_StandingPanLow, FP_Standing}, {FP_StandingPanHigh, FP_Standing},
 	{FP_StandingHammerHigh, FP_Standing}, {FP_StandingHammerHalf, FP_Standing}, {FP_StandingHammerLow, FP_Standing},
 	{FP_StandingPulling, FP_Standing}, {FP_StandingWritingIn, FP_Standing}, {FP_StandingWritingOut, FP_Standing},
-	{FP_StandingWipingIn, FP_Standing}, {FP_StandingWipingOut, FP_Standing}, {FP_StandingLifting, FP_Standing},
-	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing}, {FP_StandingBowed, FP_Standing},
+	{FP_StoopingWipingNear, FP_Standing}, {FP_StoopingWipingOut, FP_Standing}, {FP_StoopingWipingFar, FP_Standing},
+	{FP_StoopingWipingIn, FP_Standing}, {FP_StandingLifting, FP_Standing},
+	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing}, {FP_BendingTendingUp, FP_Standing},
+	{FP_StoopingWelding, FP_Standing}, {FP_StandingBowed, FP_Standing},
 	{FP_WalkingBowed, FP_Dawdling}, {FP_StandingEmbracing, FP_Standing},
 };
 static const SPaint		gsBootSteel = {76, 90, 112};
@@ -283,6 +285,17 @@ static bool IsOfHalf(const CSlotMap& cSlots, const SPoint& sAt, bool bTop)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's a pale band or a dark cuff of a medic's jacket, which are never in the red's colours.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsMedicBand(EPaintedPerson ePerson, const SPaint& s)
+{
+	return (strcmp(gasPaintedPeople[ePerson].szTop, "medic jacket") == 0) && (s.r <= s.b + 25);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 CPixels CPersonCutout::PaintLike(EFigurePose ePose, const CPixels& cPixels) const
@@ -312,14 +325,14 @@ CPixels CPersonCutout::PaintLike(EFigurePose ePose, const CPixels& cPixels) cons
 		cPoints.Empty();
 		for (const SPixelOf<SPaint>& s : mcStanding)
 		{
-			if (IsOfHalf(cStanding, s.At(), bTop) && ((Is(PN_Dresschild) && (s.t.r > s.t.b + 25)) == bRed) && IsCloth(s.t, 30, mcSkin))
+			if (IsOfHalf(cStanding, s.At(), bTop) && ((Is(PN_Dresschild) && (s.t.r > s.t.b + 25)) == bRed) && !(bTop && IsMedicBand(mePerson, s.t)) && IsCloth(s.t, 30, mcSkin))
 			{
 				cPaints.Add(s.t);
 			}
 		}
 		for (const SPixelOf<SPaint>& s : cPixels)
 		{
-			if (IsOfHalf(cSlots, s.At(), bTop) && ((Is(PN_Dresschild) && (s.t.r > s.t.b + 25)) == bRed) && IsCloth(s.t, 34, mcSkin))
+			if (IsOfHalf(cSlots, s.At(), bTop) && ((Is(PN_Dresschild) && (s.t.r > s.t.b + 25)) == bRed) && !(bTop && IsMedicBand(mePerson, s.t)) && IsCloth(s.t, 34, mcSkin))
 			{
 				cPoints.Add(s.At());
 			}
@@ -742,14 +755,14 @@ void CPersonCutout::PaintArms(CPixels* pcArms, const CSlotMap& cSlots, const CSl
 		cPoints.Empty();
 		for (const SPixelOf<SPaint>& s : cPixels)
 		{
-			if (IsOfHalf(cBaseSlots, s.At(), bTop) && (!Is(PN_Hoodchild) || !bTop || (s.t.b > s.t.g + 12)) && IsCloth(s.t, 30, mcSkin))
+			if (IsOfHalf(cBaseSlots, s.At(), bTop) && (!Is(PN_Hoodchild) || !bTop || (s.t.b > s.t.g + 12)) && !(bTop && IsMedicBand(mePerson, s.t)) && IsCloth(s.t, 30, mcSkin))
 			{
 				cPaints.Add(s.t);
 			}
 		}
 		for (const SPixelOf<SPaint>& s : *pcArms)
 		{
-			if (IsOfHalf(cSlots, s.At(), bTop) && IsCloth(s.t, 34, mcSkin))
+			if (IsOfHalf(cSlots, s.At(), bTop) && !(bTop && IsMedicBand(mePerson, s.t)) && IsCloth(s.t, 34, mcSkin))
 			{
 				cPoints.Add(s.At());
 			}

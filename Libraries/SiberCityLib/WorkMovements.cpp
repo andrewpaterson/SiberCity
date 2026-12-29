@@ -80,10 +80,15 @@ static const SWorkStep	gasHammering[] =
 };
 
 
+//They look at the work with the mask up, nod it down, and weld twice.
 static const SWorkStep	gasWelding[] =
 {
-	{PO_StandingPanLow, TH_Torch, 12}, {PO_StandingPanLow, TH_TorchLit, 5}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 9}, {PO_StandingPanLow, TH_Torch, 1},
-	{PO_StandingPanLow, TH_TorchLit, 3}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 12}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 6},
+	{PO_StoopingWelding, TH_Torch, 22}, {PO_StoopingWelding, TH_TorchReady, 7}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchLit, 2}, {PO_StoopingWelding, TH_TorchDim, 2},
+	{PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchDim, 1}, {PO_StoopingWelding, TH_TorchLit, 3}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchLit, 2},
+	{PO_StoopingWelding, TH_TorchDim, 2}, {PO_StoopingWelding, TH_TorchLit, 2}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchDim, 2}, {PO_StoopingWelding, TH_TorchReady, 8},
+	{PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchDim, 1}, {PO_StoopingWelding, TH_TorchLit, 3}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchLit, 2},
+	{PO_StoopingWelding, TH_TorchDim, 2}, {PO_StoopingWelding, TH_TorchLit, 2}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchDim, 2}, {PO_StoopingWelding, TH_TorchLit, 2},
+	{PO_StoopingWelding, TH_TorchDim, 2}, {PO_StoopingWelding, TH_TorchBright, 2}, {PO_StoopingWelding, TH_TorchDim, 1}, {PO_StoopingWelding, TH_TorchReady, 6},
 };
 
 
@@ -109,10 +114,13 @@ static const SWorkStep	gasWriting[] =
 };
 
 
+//Round three times, and a rest.
 static const SWorkStep	gasWiping[] =
 {
-	{PO_StandingWipingOut, TH_Cloth, 6}, {PO_StandingWipingIn, TH_Cloth, 6}, {PO_StandingWipingOut, TH_Cloth, 6}, {PO_StandingWipingIn, TH_Cloth, 6}, {PO_StandingWipingOut, TH_Cloth, 6},
-	{PO_StandingWipingIn, TH_Cloth, 16},
+	{PO_StoopingWipingNear, TH_Cloth, 3}, {PO_StoopingWipingOut, TH_Cloth, 3}, {PO_StoopingWipingFar, TH_Cloth, 3}, {PO_StoopingWipingIn, TH_Cloth, 3},
+	{PO_StoopingWipingNear, TH_Cloth, 3}, {PO_StoopingWipingOut, TH_Cloth, 3}, {PO_StoopingWipingFar, TH_Cloth, 3}, {PO_StoopingWipingIn, TH_Cloth, 3},
+	{PO_StoopingWipingNear, TH_Cloth, 3}, {PO_StoopingWipingOut, TH_Cloth, 3}, {PO_StoopingWipingFar, TH_Cloth, 3}, {PO_StoopingWipingIn, TH_Cloth, 3},
+	{PO_StoopingWipingNear, TH_Cloth, 14},
 };
 
 
@@ -125,8 +133,8 @@ static const SWorkStep	gasStacking[] =
 
 static const SWorkStep	gasTending[] =
 {
-	{PO_BendingTending, TH_None, 12}, {PO_BendingTendingOut, TH_None, 8}, {PO_BendingTending, TH_None, 7}, {PO_BendingTendingOut, TH_None, 18}, {PO_BendingTending, TH_None, 22},
-	{PO_BendingTendingOut, TH_None, 7},
+	{PO_BendingTending, TH_None, 14}, {PO_BendingTendingOut, TH_None, 9}, {PO_BendingTending, TH_None, 6}, {PO_BendingTendingUp, TH_None, 12}, {PO_BendingTending, TH_None, 10},
+	{PO_BendingTendingOut, TH_None, 16}, {PO_BendingTending, TH_None, 8},
 };
 
 

@@ -23,6 +23,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PythonMath.h"
 
 
+#define HAIR_WIDE		8		//Pixels from a head's joint that hair hangs to, at most.
+#define HAIR_LONG		18
 #define PALETTE_COLOURS		40
 #define PALETTE_APART		300			//How far each is from the others, squared.
 #define SCORED_HEAD			14			//Rows of it, for how much it's changed.
@@ -139,6 +141,21 @@ static bool IsBesideHead(const CSlotMap& cSlots, int32 xAt, int32 yAt)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's fair hair that hangs down a back, and neither the jacket nor skin.  sAt's from the head's joint.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLongHair(EPaintedPerson ePerson, const SPoint& sAt, const SPaint& s)
+{
+	if (!gasPaintedPeople[ePerson].Is(PG_LongHair) || (abs(sAt.x) > HAIR_WIDE) || (sAt.y > HAIR_LONG))
+	{
+		return false;
+	}
+	return (s.r > 50) && (s.g > s.b * 1.35) && (s.r < s.g * 1.7);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 CPixels GetHead(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack)
@@ -157,7 +174,7 @@ CPixels GetHead(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBac
 	iSize = GetHeadSize(ePerson);
 	for (const SPixelOf<SPaint>& s : GetStanding(pcPaintings, ePerson, bBack))
 	{
-		if ((IsBesideHead(sDrawn.cSlots, s.x, s.y) || ((s.y < sJoint.y - 2) && (abs(s.x - sJoint.x) < iSize + 6))) && (s.y <= sJoint.y + iSize - 1))
+		if (((IsBesideHead(sDrawn.cSlots, s.x, s.y) || ((s.y < sJoint.y - 2) && (abs(s.x - sJoint.x) < iSize + 6))) && (s.y <= sJoint.y + iSize - 1)) || (bBack && IsLongHair(ePerson, s.At() - sJoint, s.t)))
 		{
 			cHead.Set(s.x - sJoint.x, s.y - sJoint.y, s.t);
 		}

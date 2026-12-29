@@ -99,7 +99,8 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Bare),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Bare),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Prisoner),												AGES_GROWN,								WEAR_GROWN,							1,		WT_PrisonOveralls,	WEAR_BIT(WM_PrisonOveralls),												WEAR_BIT(WL_HeavyBoots),													0,														0,		0,														0},
 	{WEAR_BIT(PDR_Warder),												AGES_GROWN,								WEAR_GROWN,							1,		WT_WarderUniform,	WEAR_BIT(WM_WarderUniform),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_PeakedCap),									100,	0,														0},
-	{WEAR_BIT(PDR_StreetMedic),	AGES_GROWN,	WEAR_GROWN,	1,	WT_MedicJacket,	WEAR_BIT(WM_WorkTrousers) | WEAR_BIT(WM_CargoTrousers),	WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Beanie),	50,	0,	0},
+	{WEAR_BIT(PDR_StreetMedic),	AGES_GROWN,	WEAR_MEN,	1,	WT_MedicJacket,	WEAR_BIT(WM_WorkTrousers),	WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Beanie),	30,	0,	0},
+	{WEAR_BIT(PDR_StreetMedic),	AGES_GROWN,	WEAR_WOMEN,	1,	WT_MedicJacket,	WEAR_BIT(WM_SlimTrousers),	WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Headset),	20,	0,	0},
 	//What's painted dark, as what's painted keeps its colours.
 	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	6,	WT_SuitJacket,	WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
 	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_WOMEN,	6,	WT_SuitJacket,	WEAR_BIT(WM_Skirt),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
@@ -322,6 +323,11 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	psWear->auiStyles[PS_Pack] = (NextWear(&uiState) % 100 < psPicked->uiPackPercent) ? PickWear(psPicked->uiPacks, &uiState) : (uint8)PERSON_NO_PACK;
 	psWear->auiCloths[PS_Top] = GetTopCloth(eDress, psPicked->uiTop, &uiState);
 	psWear->auiCloths[PS_Middle] = gauiTrouserCloths[NextWear(&uiState) % sizeof(gauiTrouserCloths)];
+	if (eDress == PDR_StreetMedic)
+	{
+		//Trousers that were painted for their jacket, which are grey.
+		psWear->auiCloths[PS_Middle] = PERSON_CLOTH_STREET_MEDIC;
+	}
 	psWear->auiCloths[PS_Head] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
 	psWear->auiCloths[PS_Pack] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
 	if (eDress == PDR_Mourning)

@@ -65,6 +65,7 @@ protected:
 	SGamePerson			maasGame[PN_Max][PAINTED_SIDES];
 	SGamePerson			maasPacks[PAINTED_PACKS][PAINTED_SIDES];
 	CPointSet			maacNecks[FB_Max][PAINTED_SIDES];		//Where anybody's head of a build comes down over their neck.
+	CPointSet			maacHung[FB_Max][PAINTED_SIDES];		//The same with hair as well that goes far down a back.
 	CNearMap			maacBacks[PN_Max][PAINTED_SIDES];		//How near each one's back is there.
 	CWorkerThreadJobs	mcJobs;
 

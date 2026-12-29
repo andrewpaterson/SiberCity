@@ -1148,13 +1148,13 @@ streetmedicwoman,RunningForward,front,1,2,12,4
 streetmedicwoman,Sitting,front,1,3,15,4
 streetmedicwoman,SittingForward,front,1,4,15,4
 streetmedicwoman,CrouchingForward,front,1,5,16,1
-streetmedicwoman,StandingForward,back,0,1,9,-1
+streetmedicwoman,StandingForward,back,0,1,8,-1
 streetmedicwoman,Leaning,back,0,2,12,-1
 streetmedicwoman,Walking,back,0,3,8,2
-streetmedicwoman,WalkingForward,back,0,4,9,2
+streetmedicwoman,WalkingForward,back,0,4,10,2
 streetmedicwoman,Dawdling,back,0,5,9,1
 streetmedicwoman,Running,back,1,1,7,4
 streetmedicwoman,RunningForward,back,1,2,9,4
 streetmedicwoman,Sitting,back,1,3,7,-5
-streetmedicwoman,SittingForward,back,1,4,7,-5
+streetmedicwoman,SittingForward,back,1,4,6,-5
 streetmedicwoman,CrouchingForward,back,1,5,5,-1

@@ -59,10 +59,12 @@ static uint8 GetFirstStyle(uint32 uiStyles, uint8 uiNone)
 // What the game would have on somebody who's drawn as they were painted.  False if there's nobody with that name.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindWear(SPersonWear* psDest, const char* szName)
+static bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* szName)
 {
 	const SPersonPainting*	psPainting;
+	SPaintedWear			sPainted;
 	size					ui;
+	uint8					uiCloth;
 
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
@@ -77,6 +79,15 @@ static bool FindWear(SPersonWear* psDest, const char* szName)
 			psDest->auiStyles[PS_Legs] = GetFirstStyle(psPainting->uiLegs, 0);
 			psDest->auiStyles[PS_Pack] = GetFirstStyle(psPainting->uiPacks, PERSON_NO_PACK);
 			memset(psDest->auiCloths, (psPainting->uiCloth < PERSON_CLOTHS) ? psPainting->uiCloth : 0, sizeof(psDest->auiCloths));
+			//Whose head it is goes by the cloth that a hat would be.
+			for (uiCloth = 0; uiCloth < PERSON_CLOTHS; uiCloth++)
+			{
+				psDest->auiCloths[PS_Head] = uiCloth;
+				if (pcPaintings->Find(psDest, &sPainted) && (sPainted.auiPaintings[PP_Head] == ui))
+				{
+					break;
+				}
+			}
 			return true;
 		}
 	}
@@ -153,7 +164,7 @@ bool ShowWork(int iArguments, char** aszArguments)
 		cSheet.Fill(WORK_BACKDROP);
 		for (i = 0; bResult && (i < iArguments); i++)
 		{
-			bResult = FindWear(&sWear, aszArguments[i]);
+			bResult = FindWear(cPictures.GetPaintings(), &sWear, aszArguments[i]);
 			if (bResult)
 			{
 				AddWorkRows(&cSheet, &cPictures, &sWear, (EWorkMovement)iMovement, i);
@@ -223,7 +234,7 @@ bool ShowHolding(int iArguments, char** aszArguments)
 	bResult = true;
 	for (i = 0; bResult && (i + 1 < iArguments); i += 2)
 	{
-		bResult = FindWear(&asWear[0], aszArguments[i]) && FindWear(&asWear[1], aszArguments[i + 1]);
+		bResult = FindWear(cPictures.GetPaintings(), &asWear[0], aszArguments[i]) && FindWear(cPictures.GetPaintings(), &asWear[1], aszArguments[i + 1]);
 		for (iWay = 0; bResult && (iWay < HOLDING_WAYS); iWay++)
 		{
 			for (iApart = HOLDING_NEAREST; iApart <= HOLDING_FURTHEST; iApart++)

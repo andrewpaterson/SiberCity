@@ -49,7 +49,7 @@ public:
 	void	Init(EPaintedPerson ePerson, SGamePerson* psFront, SGamePerson* psBack);
 	void	Kill(void);
 
-	void	Mend(const CPointSet* acNecks, CNearMap* acBacks);		//One of each for each side.  acNecks are the places below the head that anybody's of that build covers, from its joint, and what's put in acBacks is how near the trunk is there.
+	void	Mend(const CPointSet* acNecks, const CPointSet* acHung, CNearMap* acBacks);		//One of each for each side.  acNecks are the places below the head that anybody's of that build covers, from its joint, and what's put in acBacks is how near the trunk is there.
 
 protected:
 	const SLimbSteps*	GetPainted(int32 iGait) const;

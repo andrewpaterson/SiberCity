@@ -735,13 +735,20 @@ static uint8 MarkCyberArm(const SWearer* psWearer, const SFigurePoint* psPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Short and square, with a high collar.  A pale band goes round the chest and each arm, and two go over the shoulders.
+// Short, with a high collar: square on a man, and cut in at the waist on a woman.  Its shoulders are pale, and so are a band round the
+// chest and one round each arm.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeMedicJacket(CFigure* pcFigure, const SWearer* psWearer)
 {
-	MakeBody(pcFigure, psWearer, {.09, .10, 1.04, BT_Cloth, -.12, .98, .22});
-	MakeSleeves(pcFigure, psWearer, {.41, .38, .33, BT_Cloth, 1, BT_Skin, .24});
+	if (psWearer->psBuild->bWoman)
+	{
+		MakeBody(pcFigure, psWearer, {.02, .05, .84, BT_Cloth, .04, .98, .18});
+		MakeSleeves(pcFigure, psWearer, {.34, .31, .26, BT_Cloth, 1, BT_Skin, .23});
+		return;
+	}
+	MakeBody(pcFigure, psWearer, {.08, .09, 1.02, BT_Cloth, -.08, .98, .20});
+	MakeSleeves(pcFigure, psWearer, {.40, .36, .31, BT_Cloth, 1, BT_Skin, .24});
 }
 
 
@@ -765,7 +772,7 @@ static uint8 MarkMedicJacket(const SWearer* psWearer, const SFigurePoint* psPoin
 	if (IsPart(psPoint, BB_Trunk))
 	{
 		fUp = GetUpTrunk(psWearer, psPoint->p);
-		if (IsBetween(fUp, .36, .54) || ((fUp >= .54) && IsBetween(fabs(psPoint->p.y), .34, .56)))
+		if (IsBetween(fUp, .36, .52) || (fUp >= .82))
 		{
 			return BT_Under;
 		}

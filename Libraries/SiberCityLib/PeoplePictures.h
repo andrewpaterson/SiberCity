@@ -48,6 +48,7 @@ struct SPersonPicture
 	CColourPicture	cColours;
 	CDepthPicture	cDepths;
 	SPersonJoint	sHead;		//From their feet, before it's mirrored.
+	SPersonJoint	sHands;
 };
 
 
@@ -82,12 +83,15 @@ public:
 protected:
 	SPersonPicture*		Clear(void);
 	void				DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror);
+	void				DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, bool bMirror);
 	void				DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
 	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror, int32 iTwist);
 	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, SPersonPart* psPart, SPersonJoint sJoint, bool bMirror);
 	SPersonPart*		GetPaintedPart(const SPaintedWear* psPainted, EPaintingPart ePart, uint8 uiFace, uint8 uiTurned, uint8 uiFrame);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawOutline(SPersonPicture* psDest);
+	void				DrawArc(SPersonPicture* psDest, EPersonThing eTorch, uint8 uiFace, bool bMirror);
+	void				LightFrom(SPersonPicture* psDest, SInt32Vec2 sArc, int32 iFar);
 	void				DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiFacing, uint32 uiTick);
 	void				DrawHeldHand(SPersonPicture* psDest, const SPersonWear* psWear, SInt32Vec2 sFrom);
 	void				PutNearer(SPersonPicture* psDest, int32 x, int32 y, bool bMirror, int32 iNear, ARGB32 sColour);

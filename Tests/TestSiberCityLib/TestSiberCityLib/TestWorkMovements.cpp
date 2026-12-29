@@ -18,7 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include "SiberCityLib/PeoplePictures.h"
+#include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/WorkMovements.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -27,6 +29,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_PLACES			25		//Of the first people, how many are looked at.
 #define TEST_LEAST_ROUND	30		//Ticks.
 #define TEST_MOST_ROUND		200
+#define TEST_WORK_PICTURES	".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
+#define TEST_UNDER_HEAD		11		//Pixels that the hands of whoever tends somebody are under the middle of their head, at least.
+#define TEST_LIT			60		//Pixels of a welder that their arc lights, at least.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -149,6 +154,113 @@ void TestThingsInHands(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// From behind, whoever bends over somebody has no hand beside their head, and whoever wipes goes round and not only to and fro.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestHandsAtWork(void)
+{
+	static const EPersonPose	aeTending[] = {PO_BendingTending, PO_BendingTendingOut, PO_BendingTendingUp};
+	static const EPersonPose	aeWiping[] = {PO_StoopingWipingNear, PO_StoopingWipingOut, PO_StoopingWipingFar, PO_StoopingWipingIn};
+	const SPersonJoint*			psHands;
+	const SPersonJoint*			psAcross;
+	uint8						uiBuild;
+	uint8						uiFace;
+	size						ui;
+
+	for (uiBuild = PB_Man; uiBuild <= PB_Woman; uiBuild++)
+	{
+		for (uiFace = 0; uiFace < PERSON_FACES; uiFace++)
+		{
+			for (ui = 0; ui < NUM_ROWS(aeTending); ui++)
+			{
+				AssertTrue(gaaasPersonHands[uiBuild][uiFace][gasPersonPoses[aeTending[ui]].uiArms].iY >= gaaasPersonHeads[uiBuild][uiFace][gasPersonPoses[aeTending[ui]].uiArms].iY + TEST_UNDER_HEAD);
+			}
+			for (ui = 0; ui < NUM_ROWS(aeWiping); ui++)
+			{
+				psHands = &gaaasPersonHands[uiBuild][uiFace][gasPersonPoses[aeWiping[ui]].uiArms];
+				psAcross = &gaaasPersonHands[uiBuild][uiFace][gasPersonPoses[aeWiping[(ui + 1) % NUM_ROWS(aeWiping)]].uiArms];
+				AssertTrue((psHands->iX != psAcross->iX) || (psHands->iY != psAcross->iY));
+				psAcross = &gaaasPersonHands[uiBuild][uiFace][gasPersonPoses[aeWiping[(ui + 2) % NUM_ROWS(aeWiping)]].uiArms];
+				AssertTrue(abs(psHands->iX - psAcross->iX) + abs(psHands->iY - psAcross->iY) >= 4);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of two pictures aren't the same, in some of their rows.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountUnlike(CColourPicture* pcOne, CColourPicture* pcOther, int32 iFrom, int32 iTo)
+{
+	int32	iUnlike;
+	int32	x;
+	int32	y;
+
+	iUnlike = 0;
+	for (y = iFrom; y < iTo; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			iUnlike += (pcOne->Get(x, y) != pcOther->Get(x, y)) ? 1 : 0;
+		}
+	}
+	return iUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A welder's mask is over their face before the torch is lit, and its arc lights them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWelding(void)
+{
+	CPeoplePictures	cPictures;
+	SPersonWear		sWear;
+	SPersonPicture*	psUp;
+	SPersonPicture*	psDown;
+	SPersonPicture*	psLit;
+	SPersonPicture*	psNone;
+	SWorkMoment		sMoment;
+	SWorkMoment		sBefore;
+	uint32			uiTick;
+	uint8			uiFacing;
+	int32			iWrong;
+
+	cPictures.Init(TEST_WORK_PICTURES);
+	AssertString("", cPictures.GetThingProblems());
+	MakePersonWear(&sWear, 5, AG_Grown, false);
+	for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+	{
+		cPictures.Restart();
+		psNone = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0);
+		psUp = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_Torch);
+		psDown = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchReady);
+		psLit = cPictures.Draw(&sWear, PO_StoopingWelding, uiFacing, 0, TH_TorchBright);
+		AssertTrue(CountUnlike(&psNone->cColours, &psDown->cColours, 0, PERSON_FEET_Y - 32) > 0);
+		AssertTrue(CountUnlike(&psUp->cColours, &psDown->cColours, 0, PERSON_FEET_Y - 32) > 20);
+		AssertTrue(CountUnlike(&psDown->cColours, &psLit->cColours, 0, PERSON_PICTURE_HEIGHT) > TEST_LIT);
+	}
+	cPictures.Kill();
+
+	//It's never lit with the mask still up.
+	iWrong = 0;
+	sBefore = GetWorkMoment(WV_Welding, 0, GetWorkRound(WV_Welding) - 1);
+	for (uiTick = 0; uiTick < GetWorkRound(WV_Welding); uiTick++)
+	{
+		sMoment = GetWorkMoment(WV_Welding, 0, uiTick);
+		iWrong += ((sBefore.eThing == TH_Torch) && (sMoment.eThing != TH_Torch) && (sMoment.eThing != TH_TorchReady)) ? 1 : 0;
+		sBefore = sMoment;
+	}
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWorkMovements(void)
@@ -159,6 +271,8 @@ void TestWorkMovements(void)
 	TestEveryMovement();
 	TestOutOfStep();
 	TestThingsInHands();
+	TestHandsAtWork();
+	TestWelding();
 
 	ObjectsKill(false);
 	TestStatistics();

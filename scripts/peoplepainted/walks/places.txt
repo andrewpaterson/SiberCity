@@ -223,7 +223,7 @@ prisonwoman,Walking,back,-3,2
 prisonwoman,Running,front,3,4
 prisonwoman,Running,back,-4,4
 streetmedicman,Walking,front,2,3
-streetmedicman,Walking,back,-3,2
+streetmedicman,Walking,back,-4,2
 streetmedicman,Running,front,4,4
 streetmedicman,Running,back,-4,4
 streetmedicwoman,Walking,front,2,3

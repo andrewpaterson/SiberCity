@@ -344,7 +344,7 @@ void CPaintedEveryone::MendPersonsParts(EPaintedPerson ePerson, int32 iPart)
 	CPartMender	cMender;
 
 	cMender.Init(ePerson, &maasGame[ePerson][0], &maasGame[ePerson][1]);
-	cMender.Mend(maacNecks[gasPaintedPeople[ePerson].eBuild], maacBacks[ePerson]);
+	cMender.Mend(maacNecks[gasPaintedPeople[ePerson].eBuild], maacHung[gasPaintedPeople[ePerson].eBuild], maacBacks[ePerson]);
 	cMender.Kill();
 }
 
@@ -392,7 +392,11 @@ void CPaintedEveryone::MendParts(void)
 		{
 			if (s.y >= 1)
 			{
-				maacNecks[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
+				maacHung[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
+				if (!gasPaintedPeople[iPerson].Is(PG_LongHair))
+				{
+					maacNecks[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
+				}
 			}
 		}
 	}
