@@ -1,5 +1,5 @@
-Status: parts A and B, steps 1 to 13, step 1b and the changes from your answers built by 2026-12-29. Run on Linux; the
-  Windows suites are still to be run. The ambulance's patient and the police's prisoners came with part 7 of
+Status: parts A and B, steps 1 to 13, step 1b and the changes from your answers built by 2026-12-29. Run on Linux, and the
+  Windows suites have run and passed. The ambulance's patient and the police's prisoners came with part 7 of
   PossessionsCrimeAndGangsPlan.txt
 Next: the ticket booth's painting, on PixelLabList.txt. Nothing else is left to build here
 Waiting on the user: they're checking about pickpockets (step 13)
