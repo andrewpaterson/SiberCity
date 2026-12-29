@@ -40,6 +40,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCENE_BLOCK				5		//Pixels: how big the lighter and darker parts of a scene are.
 #define NEON_DIM_PERCENT		72		//Of a sign's or a tube's own light.
 #define NEON_FAINT_PERCENT		50
+#define EMBER_BRIGHT			200		//How red what glows is, at the least,
+#define EMBER_RED				45		//how much more than it's green, and
+#define EMBER_WARM				60		//than it's blue.
+#define EMBER_LOW_PERCENT		62		//Of its red in the dullest frame.
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
@@ -429,6 +433,11 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 			psPicture->eChange = PC_Programme;
 			psPicture->iFrames = 2 + PROGRAMME_SCENES;
 		}
+		else if (HasEmbers(psProp->uiProp))
+		{
+			psPicture->eChange = PC_Ember;
+			psPicture->iFrames = EMBER_FRAMES;
+		}
 		else if (IsNeon(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Neon;
@@ -452,6 +461,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Show:			MakeShow(acFrames, psProp);		break;
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
 	case PC_Moss:			MakeMoss(acFrames);				break;
+	case PC_Ember:			MakeEmber(acFrames);			break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -857,6 +867,55 @@ void CChangingPictures::MakeTrafficLight(CColourPicture* pacFrames)
 static bool IsMoss(ARGB32 sColour)
 {
 	return (sColour != COLOUR_CLEAR) && (Get8BitGreenColour(sColour) >= 40) && (Get8BitGreenColour(sColour) >= Get8BitRedColour(sColour)) && (Get8BitBlueColour(sColour) < 170) && (GetSpread(sColour) > 25);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rings that are on, the fire under a pot, a boiler's mouth and the light on a barrel, if it's painted as lit.
+//
+//////////////////////////////////////////////////////////////////////////
+bool HasEmbers(uint16 uiProp)
+{
+	return (uiProp == PR_Cooker) || (uiProp == PR_Kitchenette) || (uiProp == PR_StockPots) || (uiProp == PR_Boiler) || (uiProp == PR_HotPlate) || (uiProp == PR_BarrelTable);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever glows is redder as it's duller.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeEmber(CColourPicture* pacFrames)
+{
+	ARGB32	sColour;
+	int32	iRed;
+	int32	iGreen;
+	int32	iBlue;
+	int32	iPercent;
+	int32	i;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			sColour = pacFrames[0].Get(x, y);
+			iRed = Get8BitRedColour(sColour);
+			iGreen = Get8BitGreenColour(sColour);
+			iBlue = Get8BitBlueColour(sColour);
+			if ((sColour == COLOUR_CLEAR) || (iRed < EMBER_BRIGHT) || (iRed < iGreen + EMBER_RED) || (iRed < iBlue + EMBER_WARM))
+			{
+				continue;
+			}
+			for (i = 1; i < EMBER_FRAMES; i++)
+			{
+				iPercent = 100 - (100 - EMBER_LOW_PERCENT) * i / (EMBER_FRAMES - 1);
+				pacFrames[i].Set(x, y, Set32BitColour((uint32)(iRed * iPercent / 100), (uint32)(iGreen * iPercent * iPercent / 10000), (uint32)(iBlue * iPercent * iPercent / 10000)));
+			}
+		}
+	}
 }
 
 

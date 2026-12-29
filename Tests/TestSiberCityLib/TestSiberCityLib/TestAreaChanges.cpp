@@ -610,6 +610,130 @@ static void TestAreaChangesLight(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Only a few pixels of each glow, redder as they're duller, and they change by a frame at a time and not all together.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestEmbers(CCityMaker* pcMaker)
+{
+	const uint16			auiProps[] = {PR_Cooker, PR_Kitchenette, PR_StockPots, PR_Boiler, PR_BarrelTable, PR_HotPlate};
+	CPictureStore			cStore;
+	CAreaChanges			cChanges;
+	CChangingPictures		cPictures;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	SChangingPicture*		psChanging;
+	SAreaChange*			psChange;
+	SCityProp*				psProps;
+	SInt32Vec2				sCell;
+	CArrayInt				aiFrames;
+	ARGB32					sBefore;
+	ARGB32					sColour;
+	size					uiPixels;
+	size					uiProps;
+	size					ui;
+	int32					iWrong;
+	int32					iJumps;
+	int32					iMoved;
+	int32					iTogether;
+	int32					iEmbers;
+	int32					iMoving;
+	int32					iTick;
+	int32					i;
+	int32					x;
+	int32					y;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_PICTURES);
+	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	for (i = 0; i < (int32)(sizeof(auiProps) / sizeof(auiProps[0])); i++)
+	{
+		AssertTrue(HasEmbers(auiProps[i]));
+		psChanging = cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(auiProps[i], CS_North));
+		AssertTrue(psChanging != NULL);
+		AssertInt(PC_Ember, psChanging->eChange);
+		AssertInt(EMBER_FRAMES, psChanging->iFrames);
+		uiPixels = psChanging->asPixels.NumElements();
+		AssertTrue((uiPixels >= 4) && (uiPixels <= 80));
+		iWrong = 0;
+		for (ui = uiPixels; ui < psChanging->asColours.NumElements(); ui++)
+		{
+			sBefore = *psChanging->asColours.Get(ui - uiPixels);
+			sColour = *psChanging->asColours.Get(ui);
+			iWrong += (Get8BitRedColour(sColour) >= Get8BitRedColour(sBefore)) ? 1 : 0;
+			iWrong += (Get8BitGreenColour(sColour) * Get8BitRedColour(sBefore) > (Get8BitGreenColour(sBefore) + 3) * Get8BitRedColour(sColour)) ? 1 : 0;
+		}
+		AssertInt(0, iWrong);
+	}
+	AssertFalse(HasEmbers(PR_Furnace));
+	cPictures.Kill();
+
+	sCell.Init(-1, -1);
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; (x < pcMaker->mcGrid.GetWidth()) && (sCell.x == -1); x++)
+		{
+			uiProps = pcMaker->mcGrid.GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				if (((psProps[ui].uiProp == PR_Kitchenette) || (psProps[ui].uiProp == PR_Cooker)) && (psProps[ui].uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y)))
+				{
+					sCell.Init(x, y);
+				}
+			}
+		}
+	}
+	AssertTrue(sCell.x != -1);
+	gcObjects.DisableValidation();
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 856, 480);
+	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
+	pArea->Show(sCell, 1);
+	cChanges.Find(pArea);
+	aiFrames.Init();
+	iJumps = 0;
+	iMoved = 0;
+	iTogether = 0;
+	iEmbers = 0;
+	for (iTick = 0; iTick < 400; iTick++)
+	{
+		cChanges.Choose(pArea, &pSimulation, iTick);
+		iEmbers = 0;
+		iMoving = 0;
+		for (ui = 0; ui < cChanges.NumChanges(); ui++)
+		{
+			psChange = cChanges.GetChange(ui);
+			if (cChanges.GetPicture(psChange)->eChange != PC_Ember)
+			{
+				continue;
+			}
+			if (iTick == 0)
+			{
+				aiFrames.Add(psChange->iFrame);
+			}
+			i = abs(psChange->iFrame - aiFrames.GetValue(iEmbers));
+			iJumps += (i > 1) ? 1 : 0;
+			iMoving += (i > 0) ? 1 : 0;
+			aiFrames.SetValue(iEmbers, psChange->iFrame);
+			iEmbers++;
+		}
+		iMoved += (iMoving > 0) ? 1 : 0;
+		iTogether += ((iEmbers > 2) && (iMoving == iEmbers)) ? 1 : 0;
+	}
+	AssertTrue(iEmbers > 0);
+	AssertInt(0, iJumps);
+	AssertInt(0, iTogether);
+	AssertTrue(iMoved > 20);
+	aiFrames.Kill();
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	cChanges.Kill();
+	pArea = NULL;
+	pSimulation = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
@@ -627,6 +751,7 @@ void TestAreaChanges(void)
 	TestPartsDontChange(&cMaker);
 	TestAreaChangesDraw(&cMaker);
 	TestAreaChangesLight(&cMaker);
+	TestEmbers(&cMaker);
 	TestAreaDoors(false);
 	TestAreaDoors(true);
 	cMaker.Kill();

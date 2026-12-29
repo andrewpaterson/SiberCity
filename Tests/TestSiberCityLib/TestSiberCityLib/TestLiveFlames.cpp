@@ -30,7 +30,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_FLAME_CELLS	192
-#define TEST_PICTURES		".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_FLAME_WIDTH	480
 #define TEST_FLAME_HEIGHT	320
 #define TEST_FLAME_DRUMS	6

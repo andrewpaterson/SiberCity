@@ -25,7 +25,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
-#define TEST_PICTURES		".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_SCREEN_WIDTH	640
 #define TEST_SCREEN_HEIGHT	480
 #define TEST_SCREEN_TICKS	1600

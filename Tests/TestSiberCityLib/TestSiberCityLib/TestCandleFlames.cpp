@@ -26,7 +26,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
-#define TEST_PICTURES		".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_CANDLE_CELLS	64
 #define TEST_CANDLE_OWN		4321
 #define TEST_CANDLE_TICKS	400

@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <math.h>
 #include "AreaChanges.h"
 
 
@@ -42,6 +43,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCENE_CHANGES		4		//does one time in so many, or after
 #define SCENE_MOST			12		//as many without.
 #define MOSS_TICKS			40
+#define EMBER_TICKS			100		//From how bright what glows is to that again, at the least, and up to half as long again.  It's never quite the same, as
+#define EMBER_OTHER_TICKS	37		//it goes up and down a little this often as well.
 #define SHOW_BETWEEN		4		//Ticks that a big screen has none of its pictures.
 
 
@@ -370,6 +373,22 @@ static int32 GetScene(uint32 uiOwn, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Slowly duller and brighter.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetEmberFrame(uint32 uiOwn, int32 iTick)
+{
+	float32	fAt;
+	float32	fDull;
+
+	fAt = (float32)((iTick + GetLate(uiOwn)) % (EMBER_TICKS * EMBER_OTHER_TICKS * 6)) * 2.0f * (float32)M_PI;
+	fDull = 0.5f + 0.35f * sinf(fAt / (float32)(EMBER_TICKS + (int32)(uiOwn % 3) * (EMBER_TICKS / 4))) + 0.15f * sinf(fAt / (float32)EMBER_OTHER_TICKS);
+	return Greater(0, Lesser((int32)(fDull * EMBER_FRAMES), EMBER_FRAMES - 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which frame it's on.  A window, a shop or a screen is lit by who's in the room.  What else is alike doesn't all behave alike:
 // most signs never change.
 //
@@ -422,6 +441,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Moss:
 		return (iTick / MOSS_TICKS + GetLate(uiOwn)) % MOSS_FRAMES;
+
+	case PC_Ember:
+		return GetEmberFrame(uiOwn, iTick);
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

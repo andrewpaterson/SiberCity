@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WINDOW_FRAMES		2
 #define SHOP_FRAMES			4
 #define MOSS_FRAMES			16
+#define EMBER_FRAMES		8
 
 
 //What a picture has in it that changes.
@@ -51,6 +52,7 @@ enum EPictureChange
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
 	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
+	PC_Ember,			//As it is, and duller in each of EMBER_FRAMES.
 };
 
 
@@ -105,10 +107,12 @@ protected:
 	void				MakeBeacon(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
 	void				MakeMoss(CColourPicture* pacFrames);
+	void				MakeEmber(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
 
 
+bool	HasEmbers(uint16 uiProp);
 void	FindScreen(CArrayTemplate<uint8>* pauiOn, CColourPicture* pcColours);
 
 
