@@ -6,12 +6,15 @@ record, so new ones go here. Take one out when it's painted, in the commit that 
 
 Must be redrawn
 ---------------
-- Everyone standing in the aisle of a bus or a train, in all twelve ways that it points (TransportPlan.txt, step 1b).
-  Those who sit, passengers and drivers, were painted on 2026-12-29. Whoever stands is drawn the nearest of the four
-  ways that they're painted, up to 30 degrees off as it goes round a corner.
-  - Six paintings do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now.
-    About 60 people, so perhaps 200 generations. scripts/peoplepainted/README.md, "Sitting, all twelve ways", says how
-    it was done for sitting.
+- Everyone walking, running, standing, carrying and shooting, in all twelve ways (the user's decision, 2026-12-29).
+  Sitting, for passengers and drivers, was painted that day.
+  - Six views do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now, so each
+    pose needs four more. scripts/peoplepainted/README.md, "Sitting, all twelve ways", says how it was done for sitting.
+  - Standing is also for whoever's in the aisle of a bus or a train (TransportPlan.txt, step 1b), who's drawn the nearest
+    of the four ways until then, up to 30 degrees off as it goes round a corner.
+  - Walkers only go along the streets' two directions, and whoever fights or talks faces the nearest of four sides
+    (uiFacing is an ECitySide). The game has to turn them twelve ways before more than the aisle is seen.
+  - Nobody shoots yet: weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
 - The cherry, large and small. A flowering tree must show leaves between its flowers (the user's decision, 2026-12-29),
   and it's solid pink. Lush, well, thin and dying, about 8 pictures and their turns.
   scripts/propmodels/README.md, "References from TreeBuilder", has the commands that draw its references.
