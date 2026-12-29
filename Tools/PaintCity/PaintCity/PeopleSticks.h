@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 bool	ShowSticks(int iArguments, char** aszArguments);		//<pose> <people...>, as stick figures all twelve ways, and where each joint is for PixelLab's skeletons.
+bool	ShowStarts(int iArguments, char** aszArguments);
 
 
 #endif // __PEOPLE_STICKS_H__

@@ -26,7 +26,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintedFigure.h"
 #include "PaintedPeople.h"
 #include "PaintingFiles.h"
+#include "PeopleGuides.h"
 #include "PeopleSheets.h"
+#include "PersonCutout.h"
 #include "PersonView.h"
 #include "Sheet.h"
 #include "TextFiles.h"
@@ -45,7 +47,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STICK_CHEST		0xffe8e8e8
 #define STICK_BACK		0xff7c7470
 #define STICK_NOSE		0xff00e0ff
+#define START_LINE		40				//What's darker is somebody's outline.
 #define STICK_GROUND	0xff90c830
+
+
+static const SPaint	gsStartLine = {13, 15, 22};
 
 
 //As PixelLab names them, with _ for a space.
@@ -408,6 +414,58 @@ bool ShowSticks(int iArguments, char** aszArguments)
 			return false;
 		}
 		bResult = ShowPersonsSticks(ePerson, ePose);
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only who's asked for, with an outline all the way round them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool ShowStarts(int iArguments, char** aszArguments)
+{
+	static const SPoint	asBeside[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+	CPaintings			cPaintings;
+	CPersonCutout		cCutout;
+	SPersonPoses		sPoses;
+	CPixels				cStart;
+	EPaintedPerson		ePerson;
+	char				szName[PAINTING_NAME];
+	int32				i;
+	int32				iSide;
+	bool				bResult;
+
+	bResult = cPaintings.Init();
+	for (i = 0; bResult && (i < iArguments); i++)
+	{
+		ePerson = FindPerson(aszArguments[i]);
+		if (ePerson == PN_None)
+		{
+			printf("There isn't anybody called %s.\n", aszArguments[i]);
+			return false;
+		}
+		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+		{
+			sPoses = SPersonPoses();
+			cCutout.Init(&cPaintings, ePerson, iSide != 0, &sPoses);
+			cCutout.Cut();
+			cStart = sPoses.ac[FP_Standing];
+			KeepBiggest(&cStart);
+			for (const SPixelOf<SPaint>& s : sPoses.ac[FP_Standing])
+			{
+				for (const SPoint& sWay : asBeside)
+				{
+					if ((MostOf(s.t) > START_LINE) && !cStart.Has(s.At() + sWay))
+					{
+						cStart.Set(s.At() + sWay, gsStartLine);
+					}
+				}
+			}
+			snprintf(szName, PAINTING_NAME, "made/start %s %s", gasPaintedPeople[ePerson].szName, GetSideName(iSide != 0));
+			bResult = SavePage(cStart, PAIR_WIDE, PAIR_WIDE, szName) && bResult;
+		}
 	}
 	return bResult;
 }

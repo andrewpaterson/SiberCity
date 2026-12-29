@@ -46,6 +46,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"turning",	1,	ShowTurning,	"<people...>",	"each of them sitting all twelve ways, as a passenger and as a driver, as the game draws them: made/turning.png.  Then all of them in a bus and a car, with its top off and on, the first of them driving: made/turning in <vehicle>.png"},
 	{"going",	1,	ShowPeopleGoing,	"<people...>",	"each of them all twelve ways as the game draws them, a row to each: standing, standing with a crate, and eight steps of a walk, of a walk with a crate and of a run: made/going.png"},
 	{"sticks",	2,	ShowSticks,		"<pose> <people...>",	"each of them as a stick figure at the true angle of all twelve ways, a row to each step, and where their joints are for PixelLab's skeletons: made/sticks <person> <pose>.png and .txt"},
+	{"starts",	1,	ShowStarts,		"<people...>",	"each of them standing, from in front and behind, where the skeletons are, to be painted from: made/start <person> front.png and back"},
 	{"changed",	1,	ShowChanged,	"<folder>",		"what isn't as it is on the sheets in a folder, a copy of Pictures/People/Painted, before and after: made/changed"},
 	{"cutouts",	0,	ShowCutouts,	"[people...]",	"how they were cut out of what was painted, before they're cut into parts: made/cutouts"},
 	{"pale",	0,	ShowPale,		"[people...]",	"them in another skin and hair, where what's wrongly taken for skin shows: made/pale.png"},
