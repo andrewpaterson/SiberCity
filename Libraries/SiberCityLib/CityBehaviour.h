@@ -344,6 +344,7 @@ protected:
 	CArrayTemplate<SBrokenThing>	masBroken;
 	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<SFamily>			masFamilies;
+	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
 	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
 	CArrayTemplate<SShotFired>		masShotsFired;		//The same, of the last minute.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
@@ -434,6 +435,7 @@ public:
 	uint8				NumBooths(void) override;
 	bool				FindCrime(SCrime* psDest) override;
 	uint8				StartCar(SCrime* psCrime) override;
+	bool				AskProtection(SCrime* psCrime) override;
 	bool				IsCarToFetch(uint16 uiHousehold) override;
 	bool				TakeCarBack(uint16 uiWho) override;
 	bool				MayBeCaught(uint16 uiWho) override;
@@ -460,6 +462,9 @@ public:
 	uint16				GetBookkeeper(SFamily* psFamily);
 	void				AppendFamilyName(CChars* pszDest, SFamily* psFamily);
 	int32				GetGangCost(uint8 uiGang);
+	SProtected*			FindProtected(uint16 uiShop);
+	bool				WontPayGang(uint16 uiShop);
+	bool				IsSmashedLately(SProtected* psShop);
 	void				FundGang(uint8 uiGang);
 	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang);
 	uint8				GetBeatenOf(void) override;
@@ -908,12 +913,18 @@ protected:
 	bool				FindCorner(uint16 uiWho, SPlace* psDest);
 	bool				FindAtFront(uint16 uiWho, SPlace* psDest);
 	bool				IsFrontTime(uint16 uiWho);
+	void				HealGang(uint8 uiGang);
 	void				PayHelpers(SFamily* psFamily);
 	void				PayHelper(SFamily* psFamily, uint16 uiWho);
 	bool				IsHelperFor(uint16 uiWho, bool bOfficer);
 	uint16				FindHelper(bool bOfficer);
 	uint16				FindNextBoss(uint16 uiWho);
 	void				BringArms(uint8 uiGang);
+	int32				GetProtectionDue(uint16 uiShop);
+	uint16				FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot);
+	bool				FindProtection(uint8 uiGang, SCrime* psDest);
+	void				PassProtection(void);
+	void				PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKeeper);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);

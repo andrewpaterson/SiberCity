@@ -130,6 +130,7 @@
     <ClCompile Include="CityBreaking.cpp" />
     <ClCompile Include="CityFailing.cpp" />
     <ClCompile Include="CityFamilies.cpp" />
+    <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="ThingCard.cpp" />
     <ClCompile Include="VehicleCard.cpp" />

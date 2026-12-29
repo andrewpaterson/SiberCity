@@ -101,6 +101,7 @@ protected:
 	void	FindTraits(SCreature* psCreature, SPerson* psPerson);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);
 	void	FindJob(CCityBehaviour* pcPeople);
+	void	FindPaidBy(CCityBehaviour* pcPeople);
 	void	FindHome(CCityBehaviour* pcPeople);
 	void	FindPartner(CCityBehaviour* pcPeople);
 	void	FindMoney(CCityBehaviour* pcPeople);

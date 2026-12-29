@@ -387,6 +387,9 @@
     <ClCompile Include="CityFamilies.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityProtection.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="ThingCard.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

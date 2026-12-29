@@ -160,6 +160,7 @@ void CCityBehaviour::FundGang(uint8 uiGang)
 	{
 		BringArms(uiGang);
 	}
+	HealGang(uiGang);
 	iDay = GetGangCost(uiGang);
 	iMoved = 0;
 	if ((psGang->iMoney > iDay * FUNDS_MOST) || (psGang->iMoney < iDay * FUNDS_LEAST))
@@ -170,6 +171,25 @@ void CCityBehaviour::FundGang(uint8 uiGang)
 	{
 		mcMoney.PayPlace(this, psFamily->uiFront, iMoved);
 		psGang->iMoney -= iMoved;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's hurt is well in half the time, with a doctor who comes to them and tells nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::HealGang(uint8 uiGang)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; (masFamilies.Get(GetGang(uiGang)->uiFrom)->uiDoctor != BEHAVIOUR_NONE) && (uiWho < NumWhos()); uiWho++)
+	{
+		if ((GetGangOf(uiWho) == uiGang) && (GetCreature(uiWho)->uiLife == CLF_Well) && (GetCreature(uiWho)->uiUnwell > 1))
+		{
+			GetCreature(uiWho)->uiUnwell--;
+		}
 	}
 }
 

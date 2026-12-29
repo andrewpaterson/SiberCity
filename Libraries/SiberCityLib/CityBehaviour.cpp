@@ -143,6 +143,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masBroken.Init();
 	masStolenCars.Init();
 	masFamilies.Init();
+	masProtected.Init();
 	masShotMarks.Init();
 	masShotsFired.Init();
 	mauiBrought.Init();
@@ -256,6 +257,7 @@ void CCityBehaviour::Free(void)
 	mauiBrought.Kill();
 	masBroken.Kill();
 	masStolenCars.Kill();
+	masProtected.Kill();
 	masFamilies.Kill();
 	masShotsFired.Kill();
 	masShotMarks.Kill();
@@ -311,6 +313,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masBroken.Write(pcFile));
 	ReturnOnFalse(masStolenCars.Write(pcFile));
 	ReturnOnFalse(masFamilies.Write(pcFile));
+	ReturnOnFalse(masProtected.Write(pcFile));
 	ReturnOnFalse(masShotMarks.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
@@ -342,6 +345,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masBroken.Read(pcFile));
 	ReturnOnFalse(masStolenCars.Read(pcFile));
 	ReturnOnFalse(masFamilies.Read(pcFile));
+	ReturnOnFalse(masProtected.Read(pcFile));
 	ReturnOnFalse(masShotMarks.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
@@ -785,6 +789,7 @@ void CCityBehaviour::NextMinute(void)
 	LendCars();
 	PassStolenCars();
 	PassShotMarks();
+	PassProtection();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();

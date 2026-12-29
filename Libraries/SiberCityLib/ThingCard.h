@@ -57,6 +57,7 @@ protected:
 	void	AddMade(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp);
 	void	AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken);
+	void	AddProtection(CCityBehaviour* pcPeople, uint16 uiArea);
 };
 
 

@@ -105,6 +105,33 @@ void CThingCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerAt(sPlace));
 	szUse = GetUsePhrase(pcPeople->GetWhoMayUse(pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace), false));
 	AddMade(pcPeople, pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace));
+	AddProtection(pcPeople, pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a shop pays a gang to be left alone.
+//
+//////////////////////////////////////////////////////////////////////////
+void CThingCard::AddProtection(CCityBehaviour* pcPeople, uint16 uiArea)
+{
+	SProtected*	psShop;
+	CChars		szText;
+	uint8		uiGang;
+
+	psShop = (uiArea != BEHAVIOUR_NONE) ? pcPeople->FindProtected(uiArea) : NULL;
+	uiGang = (psShop != NULL) ? pcPeople->GetGangAt(pcPeople->GetParts()->pcHomes->GetShopDoor(uiArea)) : (uint8)GANG_NONE;
+	if (uiGang == GANG_NONE)
+	{
+		return;
+	}
+	szText.Init(pcPeople->WontPayGang(uiArea) ? "\nWon't pay the " : "\nPays the ");
+	pcPeople->AppendGangName(&szText, uiGang);
+	szText.Append(" to be left alone");
+	szText.Append(pcPeople->IsSmashedLately(psShop) ? ", and had things broken this week" : "");
+	cOwner.Add(szText.Text());
+	szText.Kill();
 }
 
 

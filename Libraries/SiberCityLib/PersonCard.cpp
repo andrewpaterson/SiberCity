@@ -182,6 +182,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_KeepBack,		"Keeping back from ~, who has a gun, until an enforcer comes",	NULL},
 	{PTA_Enforce,		"Face to face with ~, who has a gun",	"Coming for ~, who has a gun"},
 	{PTA_KeepStreets,	"About with their gang",			"On the way to their gang"},
+	{PTA_Protection,	"Asking for protection money",		"Off to a shop for protection money"},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},
@@ -360,6 +361,7 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 		return;
 	}
 	FindJob(pcPeople);
+	FindPaidBy(pcPeople);
 	FindHome(pcPeople);
 	FindPartner(pcPeople);
 	FindMoney(pcPeople);
@@ -500,7 +502,7 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 //////////////////////////////////////////////////////////////////////////
 void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 {
-	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber" };
+	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay" };
 	SPrisoner*			psPrisoner;
 	size				uiStart;
 	int32				iDays;
@@ -648,6 +650,24 @@ void CPersonCard::FindTraits(SCreature* psCreature, SPerson* psPerson)
 		{
 			apszTraits[iTraits++] = aszHabits[i];
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A family that pays them besides, for helping its people or for looking away.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindPaidBy(CCityBehaviour* pcPeople)
+{
+	SFamily*	psFamily;
+
+	psFamily = (pcPeople->GetGangOf(uiWho) == GANG_NONE) ? pcPeople->FindFamilyOf(uiWho) : NULL;
+	if (psFamily != NULL)
+	{
+		cJob.Add(pcPeople->IsBoughtOfficer(uiWho) ? "\nPaid to look away by the " : "\nPaid to say nothing of who they mend by the ");
+		pcPeople->AppendFamilyName(&cJob.szText, psFamily);
 	}
 }
 

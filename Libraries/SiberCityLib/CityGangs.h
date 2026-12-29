@@ -56,5 +56,19 @@ struct SFamily
 };
 
 
+//A shop that a gang's asked for money.
+struct SProtected
+{
+	uint16	uiShop;
+	uint16	uiAsked;		//The day it last was,
+	uint16	uiSmashed;		//and that something was broken there.
+	uint8	uiRefused;		//How often it wouldn't pay.
+	uint8	uiPays;			//Whether it's been frightened into it.
+	uint16	uiPaid;			//How often it has.
+
+	void	Init(uint16 uiSetShop);
+};
+
+
 #endif // __CITY_GANGS_H__
 
