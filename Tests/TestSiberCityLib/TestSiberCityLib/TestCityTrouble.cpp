@@ -260,7 +260,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		{
 			iTaken += (pcPeople->GetCase((uint8)ui)->uiState == CS_Caught) ? 1 : 0;
 		}
-		AssertBool(iTaken < iCells, pcPeople->FindCell(uiHeld, &sCell));
+		AssertBool(iTaken < iCells, pcPeople->FindCell(uiHeld, &sCell, false));
 		AssertTrue((iTaken >= iCells) || !sCell.Is(sPlace));
 		AssertTrue(pcPeople->IsServed(uiHeld));
 		AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiHeld, &sShown));

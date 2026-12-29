@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
-Next: part 10 (crimes that need no gang), step 1; then part 11 (weapons, police and enforcers)
+Next: part 10 (crimes that need no gang), step 3, once how many muggings a city has is measured; then part 11
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -323,7 +323,9 @@ How it's built (2026-12-29), one step at a time:
 1. The day's crimes. Each minute the city draws whether a crime is to be tried, by the numbers above and the hour, and
    then who would: somebody grown who's dishonest, poor or out of work, is free, and hasn't just been caught. So the
    numbers come out near what you chose, however big the city is.
+   Built 2026-12-29.
 2. Mugging. Then the sentences: a fine, hours in a cell or days in prison, by what it was and how often they've done it.
+   Built 2026-12-29. Until the prison is, whoever should go to it spends 20 to 30 hours in a cell instead.
 3. Shoplifting, with a shopkeeper who may see it and run after them. Bigger shops get a guard.
 4. Burglary, with a look-out, and the four ways in. What a home does after it: a new code, a stronger door, and
    neighbours who telephone.

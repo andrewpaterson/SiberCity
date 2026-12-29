@@ -424,7 +424,9 @@ public:
 	bool				IsLetByBed(uint16 uiDwelling) override;
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
-	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
+	bool				FindCell(uint16 uiWho, SPlace* psDest, bool bPrison) override;
+	bool				FindCrime(SCrime* psDest) override;
+	bool				MayBeRobbed(uint16 uiWho) override;
 	uint16				GetComing(uint16 uiOfficer, SPlace sTo) override;
 	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
 	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
@@ -585,6 +587,9 @@ public:
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
+	int32				CountAbout(uint16 uiWho, int32 iFar);
+	bool				FindMugging(SCrime* psDest);
+	uint16				FindMugger(uint16 uiWho);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);

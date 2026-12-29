@@ -127,6 +127,10 @@ void CCityBehaviour::FindTroubles(void)
 	{
 		psDoing = mpSteps->IsFree(uiWho) ? NULL : mpSteps->Get(uiWho);
 		uiThem = ((psDoing != NULL) && ((psDoing->sWant.uiTask == PTA_Fight) || IsArrestTask(psDoing->sWant.uiTask))) ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
+		if ((psDoing != NULL) && (psDoing->sWant.uiTask == PTA_HandOver) && (psDoing->uiStep == 0))
+		{
+			TellTrouble(GetThem(uiWho), uiWho, CTR_Robbery);
+		}
 		if (uiThem == BEHAVIOUR_NONE)
 		{
 			continue;
@@ -219,7 +223,7 @@ void CCityBehaviour::NoticeTrouble(uint16 uiWho)
 	psLook->uiFrom = muiTicks;
 	psLook->uiUntil = 0;
 	psLook->sGoal = mcWalkers.Get(uiWho)->sGoal;
-	if ((psLook->uiDoes == OL_KeepsOff) && (psTrouble->uiKind == CTR_Brawl))
+	if ((psLook->uiDoes == OL_KeepsOff) && ((psTrouble->uiKind == CTR_Brawl) || (psTrouble->uiKind == CTR_Robbery)))
 	{
 		GetMood(uiWho)->uiFearUntil = muiTicks + FRIGHT_LASTS;
 	}
@@ -228,21 +232,23 @@ void CCityBehaviour::NoticeTrouble(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Parents and children keep off, and so do the timid.  Of the others who've time for it the bold are the likeliest to stop.
+// Parents and children keep off, and so do the timid, and from a robbery everybody does who isn't bold.  Of the others who've time for it the bold are the likeliest to stop.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 {
-	uint8	uiLevel;
-	int32	iChance;
-	bool	bOnDuty;
+	EScaleSide	eBold;
+	uint8		uiLevel;
+	int32		iChance;
+	bool		bOnDuty;
 
 	uiLevel = mpSteps->IsFree(uiWho) ? (uint8)BL_Reaction : mpSteps->Get(uiWho)->sWant.sReason.uiLevel;
 	if ((uiLevel == BL_Reaction) || mcWalkers.IsBeside(uiWho) || mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho))
 	{
 		return OL_Nothing;
 	}
-	if (HasChildAlong(uiWho) || (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second))
+	eBold = GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold);
+	if (HasChildAlong(uiWho) || (eBold == SS_Second) || ((psTrouble->uiKind == CTR_Robbery) && (eBold != SS_First)))
 	{
 		return OL_KeepsOff;
 	}
@@ -251,7 +257,7 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 	{
 		return OL_Nothing;
 	}
-	iChance = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? WATCH_BOLD : WATCH_EVEN;
+	iChance = (eBold == SS_First) ? WATCH_BOLD : WATCH_EVEN;
 	iChance -= (psTrouble->uiKind == CTR_Argument) ? WATCH_ARGUMENT : (bOnDuty ? WATCH_ON_DUTY : 0);
 	return (uint8)(((int32)(HashMix32(muiSeed * 77 + uiWho * 5u + psTrouble->uiNumber * 65537u) % 100) < iChance) ? OL_Watches : OL_Nothing);
 }
@@ -468,12 +474,12 @@ uint8 CCityBehaviour::FindShuns(uint16 uiWho)
 	bool	bDark;
 	bool	bTimid;
 
-	if (mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho) || (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First))
+	if (mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho) || ((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) && !FeelsUnsafe(uiWho)))
 	{
 		return 0;
 	}
 	bDark = IsDark();
-	bTimid = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second) || (GetCreature(uiWho)->uiAge == CAG_Child);
+	bTimid = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second) || (GetCreature(uiWho)->uiAge == CAG_Child) || FeelsUnsafe(uiWho);
 	if (bDark)
 	{
 		return (uint8)(bTimid ? SHUNS_TIMID_DARK : SHUNS_DARK);

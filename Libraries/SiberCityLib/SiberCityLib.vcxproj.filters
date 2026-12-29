@@ -372,6 +372,9 @@
     <ClCompile Include="WalkerDrives.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityCrimes.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTrouble.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

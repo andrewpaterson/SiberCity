@@ -126,6 +126,7 @@
     <ClCompile Include="ThingCard.cpp" />
     <ClCompile Include="VehicleCard.cpp" />
     <ClCompile Include="WalkerDrives.cpp" />
+    <ClCompile Include="CityCrimes.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityPassing.cpp" />
     <ClCompile Include="CityWalkers.cpp" />

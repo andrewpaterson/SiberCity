@@ -29,7 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 
 
-#define COWED_FEAR			30		//What it takes off how safe someone feels that they've just been intimidated.
+#define COWED_FEAR			30		//What it takes off how safe someone feels that they've just been intimidated,
+#define ROBBED_FEAR			40		//and after dark that they were robbed not long ago.
 #define DARK_FROM			(19 * 60)
 #define DARK_UNTIL			(6 * 60)
 #define DAYS_WELL_MOST		120		//They're ill on one day in this where the air's clean,
@@ -191,7 +192,7 @@ bool CCityBehaviour::IsRoomLit(uint16 uiRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Indoors there's a door between them and the street, and the police don't go home for fear of it.
+// Whoever was robbed some days ago doesn't like the dark.  Indoors there's a door between them and the street, and the police don't go home for fear of it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
@@ -204,6 +205,7 @@ uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 	{
 		return (uint8)(NEED_MET - uiFear);
 	}
+	uiFear = (uint8)(uiFear + ((IsDark() && FeelsUnsafe(uiWho)) ? ROBBED_FEAR : 0));
 	psWalker = mcWalkers.Get(uiWho);
 	return LowerNeed(mcLayers.GetSafety(GetWalkCell(psWalker->sPlace), IsDark()), uiFear);
 }

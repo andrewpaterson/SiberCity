@@ -36,6 +36,7 @@ enum ECityTrouble
 	CTR_Chase,
 	CTR_Arrest,
 	CTR_Brawl,
+	CTR_Robbery,
 
 	CTR_Num,
 };

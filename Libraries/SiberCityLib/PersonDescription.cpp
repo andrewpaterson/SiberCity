@@ -65,7 +65,7 @@ void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArr
 		psCase = pcPeople->GetCase(ui);
 		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
 		{
-			pszDest->Append((psCase->uiKind == CK_Theft) ? ", for robbing " : ", for hitting ");
+			pszDest->Append((psCase->uiKind != CK_Fight) ? ", for robbing " : ", for hitting ");
 			AppendPersonName(pszDest, pcPeople, psCase->uiAgainst, pasLinks);
 			return;
 		}
@@ -333,7 +333,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
 		{
 			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
-			if ((psWant->uiTask == PTA_Steal) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+			if (((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_Mug)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 			{
 				pszDest->Append(": ");
 				AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);

@@ -58,7 +58,7 @@ bool CCityBehaviour::IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Anybody of those who are awake and not at home, isn't one of their own and isn't a friend.
+// Anybody who could be robbed (MayBeRobbed), isn't one of their own and isn't a friend.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::FindVictim(uint16 uiWho)
@@ -71,11 +71,11 @@ uint16 CCityBehaviour::FindVictim(uint16 uiWho)
 	iSeen = 0;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (GetCreature(uiOther)->uiAge < CAG_Grown) || (GetCreature(uiOther)->uiLife != CLF_Well) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !IsWithin(uiWho, uiOther, ROB_FAR))
+		if ((uiOther == uiWho) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !IsWithin(uiWho, uiOther, ROB_FAR))
 		{
 			continue;
 		}
-		if (!IsAsleep(uiOther) && !IsHome(uiOther) && (mpTies->GetFeeling(uiWho, uiOther) < TIE_LIKED))
+		if (MayBeRobbed(uiOther) && (mpTies->GetFeeling(uiWho, uiOther) < TIE_LIKED))
 		{
 			iSeen++;
 			uiFound = (Random(1, iSeen) == 1) ? uiOther : uiFound;
@@ -235,7 +235,7 @@ void CCityBehaviour::PassFightsSeen(void)
 // The nearest bunk on foot of the police's cells that nobody's held at.  What can't be walked to is the farthest.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
+bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
 {
 	SPlace		sPlace;
 	uint32		uiSpot;
@@ -245,6 +245,10 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 	uint8		uiCase;
 	bool		bTaken;
 
+	if (bPrison)
+	{
+		return false;
+	}
 	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
 	iNearest = INT32_MAX;
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
