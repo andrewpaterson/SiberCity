@@ -2,7 +2,7 @@
 
     python3 trees.py <TreeBuilder> <work folder> all|<tree>...
 
-For each tree and stage it writes plants/layers/<tree> <stage>.png, with each turn's layers packed in a square of its own that PixelLab can take whole,
+For each tree and stage it writes plants/layers/<tree> <stage>.png (birch lush 2.png), with each turn's layers packed in a square of its own that PixelLab can take whole,
 and for each tree plants/layers/<tree>.txt, which says where each layer is on that and where it goes.  The trees put together are in <work
 folder>/whole.  TreeBuilder's own drawings are kept in
 the work folder and used again: delete a tree's to have it drawn anew.  README.md, next to this, has the rest.
@@ -41,9 +41,10 @@ DEAD = ramp("151315 242124 383437 4e494b 686161 847b78")
 
 
 class Tree:
-    """How a tree's drawn, and its colours.  high is its height in pixels where it isn't TreeBuilder's own, and a bush has leaves to the ground."""
+    """How a tree's drawn, and its colours.  high is its height in pixels where it isn't TreeBuilder's own.  A bush has leaves to the ground, and a pale
+    tree has light bark even in its own shade."""
 
-    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, dead=None):
+    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None):
         self.options = options
         self.leaves = dict(zip(STAGES, leaves))
         self.flowers = dict(zip(STAGES, flowers or ()))
@@ -51,6 +52,7 @@ class Tree:
         self.size = size
         self.high = high
         self.bush = bush
+        self.pale = pale
         self.dead = dead or DEAD
 
 
@@ -84,15 +86,15 @@ CANARY_WOOD = ramp("26140f 45241a 6a3a28 8f5438 b0744e cc966c")
 JACARANDA_WOOD = ramp("1e1614 362822 503c30 6c5442 8a6e56 a68a70")
 
 TREES = {
-    "birch": Tree("--kind birch --seed 2 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER),
-    "birch 2": Tree("--kind birch --seed 5 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER),
-    "jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 1.9", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, high=118),
-    "stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 1.7 --leaf-size 1.5", STINKWOOD, STINK_WOOD, high=104),
-    "hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 1.6 --leaf-size 1.6", HOOK_THORN, BROWN, high=82),
-    "canary pine": Tree("--kind canary-pine --seed 1 --age 26 --thickness 1.6 --leaf-size 1.4", CANARY, CANARY_WOOD, high=128),
-    "viburnum": Tree("--kind sweet-viburnum --seed 7 --age 10 --thickness 1.5 --leaf-size 1.2", VIBURNUM, BROWN, high=56, bush=True),
-    "lilly pilly": Tree("--kind lilly-pilly --seed 2 --age 12 --thickness 1.5 --leaf-size 1.3", LILLY_PILLY, BROWN, high=86, bush=True),
-    "laurel": Tree("--kind bay --seed 1 --age 11 --thickness 1.5 --leaf-size 1.2", LAUREL, BROWN, high=76, bush=True),
+    "birch": Tree("--kind birch --seed 2 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER, pale=True),
+    "birch 2": Tree("--kind birch --seed 5 --thickness 2.3 --leaf-size 1.1", BIRCH, SILVER, pale=True),
+    "jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 1.9", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, high=118, dead=JACARANDA_WOOD),
+    "stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 1.7 --leaf-size 1.5", STINKWOOD, STINK_WOOD, high=104, dead=STINK_WOOD),
+    "hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 1.6 --leaf-size 1.6", HOOK_THORN, BROWN, high=82, dead=BROWN),
+    "canary pine": Tree("--kind canary-pine --seed 1 --age 26 --thickness 1.6 --leaf-size 1.4", CANARY, CANARY_WOOD, high=128, dead=ramp("241813 3e2a22 5e4336 7d5e4b 9c7c64 b89c82")),
+    "viburnum": Tree("--kind sweet-viburnum --seed 7 --age 10 --thickness 1.5 --leaf-size 1.2", VIBURNUM, BROWN, high=56, bush=True, dead=BROWN),
+    "lilly pilly": Tree("--kind lilly-pilly --seed 2 --age 12 --thickness 1.5 --leaf-size 1.3", LILLY_PILLY, BROWN, high=86, bush=True, dead=BROWN),
+    "laurel": Tree("--kind bay --seed 1 --age 11 --thickness 1.5 --leaf-size 1.2", LAUREL, BROWN, high=76, bush=True, dead=BROWN),
     "oak": Tree("--kind oak --seed 6 --thickness 1.6 --leaf-size 1.3", OAK, OAK_WOOD),
     "oak 2": Tree("--kind oak --seed 3 --thickness 1.6 --leaf-size 1.3", OAK_2, OAK_WOOD),
     "plane": Tree("--kind plane --seed 3 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD),
@@ -104,11 +106,11 @@ TREES = {
     "pine": Tree("--kind pine --seed 5 --thickness 1.4 --leaf-size 1.6", PINE, PINE_WOOD),
     "street cherry": Tree("--kind cherry --seed 5 --thickness 2.4 --flower-size 1.7 --leaf-size 2", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 60),
     "street ginkgo": Tree("--kind ginkgo --seed 2 --thickness 2.4 --leaf-size 1.9", GINKGO, GREY, None, STREET, 66),
-    "street hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 2 --leaf-size 2.1", HOOK_THORN, BROWN, None, STREET, 46),
+    "street hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 2 --leaf-size 2.1", HOOK_THORN, BROWN, None, STREET, 46, dead=BROWN),
     "street jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 2.4 --flower-size 1.3 --leaf-size 1.3", JACARANDA, JACARANDA_WOOD,
-                             JACARANDA_FLOWERS, STREET, 64),
+                             JACARANDA_FLOWERS, STREET, 64, dead=JACARANDA_WOOD),
     "street plane": Tree("--kind plane --seed 3 --thickness 2.1 --leaf-size 1.7", PLANE, PLANE_WOOD, None, STREET, 64),
-    "street stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 2.2 --leaf-size 2", STINKWOOD, STINK_WOOD, None, STREET, 56),
+    "street stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 2.2 --leaf-size 2", STINKWOOD, STINK_WOOD, None, STREET, 56, dead=STINK_WOOD),
 }
 
 LEAF, FLOWER, WOOD = range(3)
@@ -116,6 +118,12 @@ LEAF, FLOWER, WOOD = range(3)
 
 def drawing(work, name, stage, layer=None):
     return os.path.join(work, f"{name} {stage}{'' if layer is None else f' layer {layer}'}.png")
+
+
+def prop(name, stage):
+    """What the city calls a tree in a stage: birch lush 2."""
+    kind, second, _ = name.partition(" 2")
+    return f"{kind} {stage}{second}"
 
 
 def draw(builder, work, name, stage):
@@ -138,7 +146,7 @@ def kind_of(tree, stage, red, green, blue):
         if (blue > green * 1.02 and red > green * 1.05) if "cherry" in tree.options else (blue > red * 1.02 and blue > green):
             return FLOWER
     if "ginkgo" in tree.options or stage == "dying":
-        return LEAF if red > blue * 1.7 or green > red * 1.02 and green > blue * 1.15 else WOOD
+        return LEAF if red > blue * 1.55 or green > red * 1.02 and green > blue * 1.15 else WOOD
     return LEAF if green > blue * 1.12 and green > red * 1.02 else WOOD
 
 
@@ -187,7 +195,9 @@ def colour(tree, stage, places, shade):
         near = [places[at][0] for at in ((x + i, y + j) for i in range(-2, 3) for j in range(-2, 3)) if at in places and places[at][1] == kind]
         soft = (sum(near) / len(near) - low) / (high - low)
         if kind == WOOD:
-            tone = .22 + .78 * max(0, min(1, .7 * here + .3 * soft)) ** .62
+            tone = max(0, .7 * here + .3 * soft)
+            if tree.pale:
+                tone = .22 + .78 * min(1, tone) ** .62
         else:
             under = sum((x, y + j) in places and places[x, y + j][1] != WOOD for j in (1, 2, 3))
             over = sum((x, y - j) in places and places[x, y - j][1] != WOOD for j in (1, 2, 3))
@@ -197,13 +207,13 @@ def colour(tree, stage, places, shade):
     return coloured
 
 
-def mend(trunk, lowest):
-    """Fills what branches left in the trunk where they were taken off it."""
+def mend(trunk, wood, lowest):
+    """Fills what branches left in the trunk where they were taken off it: only where there's wood in the whole tree without its leaves."""
     for _ in range(2):
         more = {}
         for x in range(min(x for x, _ in trunk), max(x for x, _ in trunk)):
             for y in range(min(y for _, y in trunk), lowest):
-                if (x, y) not in trunk:
+                if (x, y) in wood and (x, y) not in trunk:
                     left, right, over, below = (next((trunk[x + i * k, y + j * k] for k in (1, 2, 3) if (x + i * k, y + j * k) in trunk), None)
                                                 for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1)))
                     if left and right or over and below:
@@ -232,7 +242,8 @@ def together(tree, layers, order):
     """The tree with nothing moved: every layer's dark edge, and then the layers from the back to the front."""
     picture = Image.new("RGBA", tree.size[:2])
     pixels = picture.load()
-    for x, y in {at for layer in layers for at in edge(layer)}:
+    trunk = {(x, y) for x, y in edge(layers[0]) if {(x - 1, y), (x + 1, y), (x, y + 1)} & layers[0].keys()}      # it's not lifted off the ground
+    for x, y in trunk.union(*map(edge, layers[1:])):
         if 0 <= x < picture.width and 0 <= y < picture.height:
             pixels[x, y] = INK + (255,)
     for layer in order:
@@ -320,10 +331,11 @@ def make_stage(job):
             turns[turn].append(colour(tree, stage, shrink(tree, stage, picture, turn, factor, up, layer > 0), shade))
     dead = Image.open(drawing(work, name, "dead")).convert("RGBA")
     for turn in range(4):
+        wood = shrink(tree, "dead", dead, turn, factor, up, False)
         if turns[turn][0]:
-            mend(turns[turn][0], tree.size[2] - 10)
+            mend(turns[turn][0], wood, tree.size[2] - 10)
         if tree.bush:
-            add_stem(tree, turns[turn][0], shrink(tree, "dead", dead, turn, factor, up, False), up)
+            add_stem(tree, turns[turn][0], wood, up)
     return turns, [colour(tree, stage, turn, shade) for turn in whole]
 
 
@@ -359,7 +371,7 @@ def write(work, name, factor, up, stages):
     lush, whole = stages[0]
     orders = [set_order(lush[turn], {layer: values[0] * factor for layer, values in said[turn].items()}, whole[turn]) for turn in range(4)]
     sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in STAGES]
-    lines = ["turn layer depth joint-x joint-y middle-x middle-y weight sheet-x sheet-y wide high left top"]
+    lines = ["turn layer depth joint-x joint-y middle-x middle-y weight sheet-x sheet-y wide high left top corner-x corner-y"]
     for turn in range(4):
         boxes = {}
         for layer in said[turn]:
@@ -376,7 +388,7 @@ def write(work, name, factor, up, stages):
             _, *places, weight = said[turn][layer]
             places = [(value - FOOT[i % 2]) * factor + (wide // 2, foot - up)[i % 2] for i, value in enumerate(places)]
             lines.append(" ".join(map(str, (turn + 1, layer, depths[layer], *(f"{value:.1f}" for value in places), round(weight), *packed[layer],
-                                            right - left, bottom - top, left, top))))
+                                            right - left, bottom - top, left, top, 0, 0))))
             for sheet, (layers, _) in zip(sheets, stages):
                 for (x, y), its in layers[turn][layer].items():
                     sheet.putpixel((turn * SHEET + packed[layer][0] + x - left, packed[layer][1] + y - top), its + (255,))
@@ -384,8 +396,8 @@ def write(work, name, factor, up, stages):
         built = Image.new("RGBA", (wide * 4, high))
         for turn in range(4):
             built.paste(together(tree, layers[turn], orders[turn][0]), (turn * wide, 0))
-        sheet.save(os.path.join(LAYERS, f"{name} {stage}.png"), optimize=True)
-        built.save(os.path.join(work, "whole", f"{name} {stage}.png"))
+        sheet.save(os.path.join(LAYERS, f"{prop(name, stage)}.png"), optimize=True)
+        built.save(os.path.join(work, "whole", f"{prop(name, stage)}.png"))
     with open(os.path.join(LAYERS, f"{name}.txt"), "w", encoding="ascii") as text:
         text.write("\n".join(lines) + "\n")
     found = [compare(layers[turn], orders[turn][0], drawn[turn]) for layers, drawn in stages for turn in range(4)]

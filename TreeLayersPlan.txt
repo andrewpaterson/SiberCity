@@ -13,7 +13,7 @@ Steps
 2. The birch, complete: all turns and stages, and the second birch. BUILT 2026-12-29. scripts/propmodels/trees.py turns layers into the game's
    colours and packs each view's on a square of 256 by 256, which PixelLab can take whole.
 3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel, with the same
-   seeds and settings.
+   seeds and settings. BUILT 2026-12-29: they're the same trees, to within a few pixels.
 4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers.
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
