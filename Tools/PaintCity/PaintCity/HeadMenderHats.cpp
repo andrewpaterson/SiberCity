@@ -24,7 +24,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define HAT_TONES		3
-#define WORKER_RAISED	3
 #define NECK_TOP		2		//From the head's joint, before it's raised.
 #define NECK_LOW		7
 

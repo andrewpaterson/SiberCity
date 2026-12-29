@@ -656,6 +656,10 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 		//Which was mended already.
 		psDest->Get(FP_Standing)->ac[CP_Head] = cHead;
 	}
+	for (ECutPart ePart : {CP_Top, CP_Pack})
+	{
+		psDest->Get(ePose, iStep)->ac[ePart].RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cCutter.IsSwungHair(s.At() - psDest->Get(ePose, iStep)->sJoints.sHead); });
+	}
 	TrimBehindHead(psDest->Get(ePose, iStep), cCutter, psDest->Get(FP_Standing)->ac[CP_Head]);
 	for (ECutPart ePart : {CP_Top, CP_Pack})
 	{

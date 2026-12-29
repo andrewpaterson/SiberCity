@@ -62,6 +62,7 @@ protected:
 	CPixels			mcPixels;		//What was painted.
 	CPixels			mcOwnHead;		//The finished head, from its joint.
 	CPixels			mcHead;			//And that on the picture.
+	CPointSet		mcSwung;		//What of the head is hair with none of them behind it, from its joint.
 	SPersonModel	msModel;		//Put where what was painted is.
 	CSeenPixels		mcSeen;
 	CSlotMap		mcParts;		//ECutPart of each pixel of mcPixels.
@@ -79,10 +80,12 @@ public:
 	void		CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose);
 	void		CutStep(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iStep);		//From 1.
 	bool		IsOwnHead(const SPoint& sAt) const;														//From its joint: whether their head was painted there.
+	bool		IsSwungHair(const SPoint& sAt) const;													//The same: whether it's hair that's swung out from them.
 	void		CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iFrame = 0);					//Their head's whatever was painted where the model's is.
 
 protected:
 	void		TakeHead(const CPixels& cPixels, const SPersonModel& sModel, bool bChin);
+	void		TakeHair(const CPixels& cPixels, const SPersonModel& sModel);
 	void		Cut(SCutPerson* psDest, const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sHead, const SPoint& sMoved, int32 iReach);
 	void		StartCut(const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sMoved);
 	bool		IsPart(const SPoint& sAt, ECutPart ePart) const;

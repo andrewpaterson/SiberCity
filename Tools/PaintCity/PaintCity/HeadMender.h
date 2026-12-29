@@ -24,6 +24,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintingFiles.h"
 
 
+#define WORKER_RAISED	3		//How much higher than anybody else's his head is held.
+
+
 //Everybody's face from in front put right by one rule: two near-black eyes that nobody's hair or skin changes, each right under its brow,
 //and skin between them.  Whoever's head was painted well keeps it: the gangs' women and the second suit woman.  Places are from the head's
 //joint.  What was cut out with the heads that isn't of them goes: scraps of a collar, a strap or a far shoulder.

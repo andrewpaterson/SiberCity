@@ -1,15 +1,7 @@
-worker,Walking,front,3,3
-worker,Walking,back,-3,2
-worker,Running,front,4,4
-worker,Running,back,-4,4
 executive,Walking,front,3,2
 executive,Walking,back,-3,1
 executive,Running,front,4,3
 executive,Running,back,-5,3
-singer,Walking,front,2,2
-singer,Walking,back,-3,1
-singer,Running,front,4,3
-singer,Running,back,-5,3
 punk,Walking,front,3,3
 punk,Walking,back,-4,2
 punk,Running,front,4,4

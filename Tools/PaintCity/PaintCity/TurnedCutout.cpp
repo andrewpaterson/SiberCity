@@ -21,6 +21,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <string.h>
 #include "TurnedCutout.h"
+#include "HeadMender.h"
 #include "PaintedFigure.h"
 #include "PartCutter.h"
 #include "PersonCutout.h"
@@ -199,6 +200,7 @@ static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerso
 	CPixels				cPixels;
 	CPixels				cFace;
 	SPoint				sMoved;
+	int32				iRaised;
 
 	psWay = &gasTurnedWays[iWay];
 	sModel = MakeModel(&gasPaintedPeople[ePerson], ePose, iFrame, psWay->bBack, psWay->fTurn);
@@ -206,7 +208,8 @@ static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerso
 	KeepBiggest(&cPixels);
 	sMoved = FindMoved(RemoveOutline(cPixels), GetSeen(sModel));
 	cPixels = cPixels.Move(-sMoved.x, -sMoved.y);
-	cPixels = LevelHead(cPixels, FindPartMoved(cPixels, sModel.ac[CP_Head]).y, GetHeadJoint(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y, FIGURE_FEET_Y + GetHipsPlace(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y);
+	iRaised = (ePerson == PN_Worker) ? WORKER_RAISED : 0;
+	cPixels = LevelHead(cPixels, FindPartMoved(cPixels, sModel.ac[CP_Head]).y + iRaised, GetHeadJoint(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y - iRaised, FIGURE_FEET_Y + GetHipsPlace(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y);
 	if ((ePose == FP_Walking) || (ePose == FP_Running))
 	{
 		cFace = GetFacePixels(ePerson, cPixels, GetHeadJoint(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y + FACE_LOW);

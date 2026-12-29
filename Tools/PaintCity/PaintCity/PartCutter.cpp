@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "PartCutter.h"
 #include "PersonCutout.h"
 #include "PersonFace.h"
@@ -26,6 +27,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LEAST_BIT	5
+#define HAIR_SWUNG	18		//How far out from the head's joint long hair can be,
+#define HAIR_HUNG	16		//and how far down.
 #define HIDDEN_CLOTH	90		//Darker is an outline or a fold.
 
 
@@ -95,7 +98,12 @@ void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigureP
 	sMoved = FindPartMoved(cPixels, sModel.ac[CP_Head]);
 	sModel.ac[CP_Head] = sModel.ac[CP_Head].Move(sMoved.x, sMoved.y);
 	msHead = GetHeadJoint(mePerson, ePose, iFrame, mbBack, mfTurn) + sMoved;
+	mcSwung = CPointSet();
 	TakeHead(cPixels, sModel, (ePose == FP_Walking) || (ePose == FP_Running));
+	if ((strcmp(gasPaintedPeople[mePerson].szHead, "long hair") == 0) || (strcmp(gasPaintedPeople[mePerson].szHead, "dreads") == 0))
+	{
+		TakeHair(cPixels, sModel);
+	}
 	mbAtWork = false;
 	Cut(psDest, cPixels, sModel, msHead, {0, 0}, NEAR_REACH);
 }
@@ -108,6 +116,16 @@ void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigureP
 bool CPartCutter::IsOwnHead(const SPoint& sAt) const
 {
 	return mcOwnHead.Get(sAt) != NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPartCutter::IsSwungHair(const SPoint& sAt) const
+{
+	return mcSwung.Has(sAt);
 }
 
 
@@ -148,6 +166,56 @@ void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel, b
 	{
 		//A hand that's swung up beside it is as much their skin's colour as their face.
 		KeepBiggest(&mcOwnHead);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of it that hangs from the head or swings out behind it, however far that is, by its colours.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPartCutter::TakeHair(const CPixels& cPixels, const SPersonModel& sModel)
+{
+	static const SPoint	asBeside[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+	CPaints				cHair;
+	CPaints				cOthers;
+	CListOf<SPoint>		cEdge;
+	const SPaint*		psPaint;
+	SPoint				sAt;
+	int32				i;
+
+	cHair = GetPaints(GetShades(mePerson, WS_Top, BT_Hair));
+	//Steel's too like silver hair to tell them apart, and it's hardly ever beside it.
+	cOthers = GetPaints(GetShades(mePerson, WS_Top, BT_Cloth));
+	for (const SPaint& s : GetPaints(GetShades(mePerson, WS_Top, BT_Light)))
+	{
+		cOthers.Add(s);
+	}
+	for (const SPaint& s : mcSkins)
+	{
+		cOthers.Add(s);
+	}
+	for (const SPixelOf<SPaint>& s : mcOwnHead)
+	{
+		cEdge.Add(s.At());
+	}
+	for (i = 0; i < (int32)cEdge.Num(); i++)
+	{
+		for (const SPoint& sWay : asBeside)
+		{
+			sAt = cEdge[i] + sWay;
+			psPaint = cPixels.Get(sAt + msHead);
+			if ((psPaint != NULL) && !mcOwnHead.Has(sAt) && (abs(sAt.x) <= HAIR_SWUNG) && (sAt.y <= HAIR_HUNG) && (MostOf(*psPaint) > LINE_DARK) && (Least(*psPaint, cHair) < Least(*psPaint, cOthers)))
+			{
+				mcOwnHead.Set(sAt, *psPaint);
+				cEdge.Add(sAt);
+				if (!sModel.ac[CP_Top].Has(sAt + msHead) && !sModel.ac[CP_Legs].Has(sAt + msHead))
+				{
+					mcSwung.Add(sAt);
+				}
+			}
+		}
 	}
 }
 
