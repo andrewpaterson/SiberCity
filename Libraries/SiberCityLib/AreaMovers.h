@@ -24,9 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityArea.h"
 #include "LiftPictures.h"
 #include "MoverOrder.h"
+#include "LiveFlames.h"
 #include "PeoplePictures.h"
 #include "PersonPreview.h"
-#include "PlumePictures.h"
 #include "TurningPictures.h"
 #include "VehiclePictures.h"
 #include "WorkPictures.h"
@@ -71,14 +71,14 @@ class CAreaMovers : public CAreaOver
 protected:
 	CPeoplePictures					mcPeople;
 	CVehiclePictures				mcVehicles;
-	CPlumePictures					mcPlumes;
+	CLiveFlames						mcFlames;
 	CTurningPictures				mcTurning;
 	CPersonPreview					mcPreview;
 	CLiftPictures					mcLifts;
 	CWorkPictures					mcWork;
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
-	bool							mbPlumes;
+	bool							mbFlames;
 	CArrayTemplate<SAreaMover>		masFound;		//By iDepth.
 	CArrayTemplate<SAreaMover>		masSeen;		//The same, as they're drawn: each after whatever it's in front of.
 	CArrayTemplate<SAreaMover>		masParts;		//Of what's ridden in, one after another: its inside, whoever's in it from the farthest, and its outside.
@@ -92,7 +92,7 @@ public:
 	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory);
 	void	Kill(void);
 
-	void	SetPlumes(bool bPlumes);
+	void	SetFlames(bool bFlames);
 
 	void	Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 	void	DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
@@ -133,7 +133,7 @@ protected:
 	void	AddInCab(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, size uiWork);
 	void	MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOutsiderWork* psWork, EWorkPicture ePicture, SInt32Vec3 sPlace);
 	void	AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork);
-	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
+	void	FindFlames(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 	bool	IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sCorner, int32 iDepth, uint8 uiTurn);

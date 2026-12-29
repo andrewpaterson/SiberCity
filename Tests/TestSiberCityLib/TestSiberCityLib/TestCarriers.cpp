@@ -767,7 +767,7 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	psBus = pcSimulation->GetTraffic()->GetVehicle(uiBus);
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
-	cMovers.SetPlumes(false);
+	cMovers.SetFlames(false);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
@@ -926,7 +926,7 @@ static void TestOutsiderDrives(CCityMaker* pcMaker)
 	}
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
-	cMovers.SetPlumes(false);
+	cMovers.SetFlames(false);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);

@@ -19,7 +19,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
-#include <stdlib.h>
 #include <string.h>
 #include "FlameField.h"
 
@@ -50,7 +49,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CFlameField::Init(uint32 uiSeed, float fStep)
+void CFlameField::Init(uint32 uiSeed, float32 fStep)
 {
 	int32	x;
 
@@ -68,7 +67,7 @@ void CFlameField::Init(uint32 uiSeed, float fStep)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-float CFlameField::GetHeat(int32 x, int32 y) { return maafHeat[y][x]; }
+float32 CFlameField::GetHeat(int32 x, int32 y) { return maafHeat[y][x]; }
 SFlameSpark* CFlameField::GetSpark(int32 iSpark) { return &masSparks[iSpark]; }
 
 
@@ -77,10 +76,10 @@ SFlameSpark* CFlameField::GetSpark(int32 iSpark) { return &masSparks[iSpark]; }
 // From 0 to 1.
 //
 //////////////////////////////////////////////////////////////////////////
-float CFlameField::GetChance(void)
+float32 CFlameField::GetChance(void)
 {
 	muiChance = muiChance * 1664525 + 1013904223;
-	return (float)((muiChance >> 8) & 0xffff) / 65536.0f;
+	return (float32)((muiChance >> 8) & 0xffff) / 65536.0f;
 }
 
 
@@ -90,8 +89,8 @@ float CFlameField::GetChance(void)
 // step that goes so much of it in a time of 1.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFlameField::IsOneIn(float fTime) { return GetChance() * fTime < mfStep; }
-float CFlameField::GetPart(float fPart) { return 1.0f - powf(1.0f - fPart, mfStep); }
+bool CFlameField::IsOneIn(float32 fTime) { return GetChance() * fTime < mfStep; }
+float32 CFlameField::GetPart(float32 fPart) { return 1.0f - powf(1.0f - fPart, mfStep); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -118,12 +117,12 @@ void CFlameField::Step(void)
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Burn(void)
 {
-	float	fPart;
-	float	fAside;
-	float	fMore;
-	float	fHeat;
-	float	fLast;
-	float	fHere;
+	float32	fPart;
+	float32	fAside;
+	float32	fMore;
+	float32	fHeat;
+	float32	fLast;
+	float32	fHere;
 	int32	x;
 
 	mfGust += ((GetChance() - 0.5f) * 2.0f * GUST_MOST - mfGust) * GetPart(GUST_PART);
@@ -137,7 +136,7 @@ void CFlameField::Burn(void)
 	}
 	for (x = 0; x < FIELD_W; x++)
 	{
-		fHeat = 1.0f - fabsf((float)x + 0.5f - fAside) / 4.5f;
+		fHeat = 1.0f - fabsf((float32)x + 0.5f - fAside) / 4.5f;
 		mafBurning[x] += (0.1f + 1.4f * GetChance() - mafBurning[x]) * fPart + ((fHeat > 0.0f) ? fHeat * fMore : 0.0f);
 		mafBurning[x] = (mafBurning[x] > 0.05f) ? mafBurning[x] : 0.05f;
 	}
@@ -150,7 +149,7 @@ void CFlameField::Burn(void)
 	}
 	for (x = 0; x < FIELD_W; x++)
 	{
-		fAside = fabsf((float)x + 0.5f - FIELD_W * 0.5f) / BURNING_HALF;
+		fAside = fabsf((float32)x + 0.5f - FIELD_W * 0.5f) / BURNING_HALF;
 		maafUp[0][x] = 0.0f;
 		if (fAside < 1.0f)
 		{
@@ -171,13 +170,13 @@ void CFlameField::Burn(void)
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Push(void)
 {
-	float	fWind;
+	float32	fWind;
 	int32	x;
 	int32	y;
 
 	for (y = 1; y <= FIELD_H; y++)
 	{
-		fWind = ((y > 1) && (y < FIELD_H)) ? mfGust * sinf((float)y * 0.28f + mfGust * 9.0f) * mfStep : 0.0f;
+		fWind = ((y > 1) && (y < FIELD_H)) ? mfGust * sinf((float32)y * 0.28f + mfGust * 9.0f) * mfStep : 0.0f;
 		for (x = 0; x < FIELD_W; x++)
 		{
 			maafUp[y][x] += HEAT_UP * 0.5f * (maafHeat[y - 1][x] + maafHeat[y][x]) * mfStep;
@@ -195,12 +194,12 @@ void CFlameField::Push(void)
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Stir(void)
 {
-	float	fX;
-	float	fY;
-	float	fWide;
-	float	fFast;
-	float	fAcross;
-	float	fUp;
+	float32	fX;
+	float32	fY;
+	float32	fWide;
+	float32	fFast;
+	float32	fAcross;
+	float32	fUp;
 	int32	iFar;
 	int32	x;
 	int32	y;
@@ -218,11 +217,11 @@ void CFlameField::Stir(void)
 	{
 		for (x = (int32)fX - iFar; x <= (int32)fX + iFar; x++)
 		{
-			fAcross = ((float)x - fX) / fWide;
-			fUp = ((float)y + 0.5f - fY) / fWide;
+			fAcross = ((float32)x - fX) / fWide;
+			fUp = ((float32)y + 0.5f - fY) / fWide;
 			maafAside[y][x] -= fFast * fUp * expf(1.0f - fAcross * fAcross - fUp * fUp);
-			fAcross = ((float)x + 0.5f - fX) / fWide;
-			fUp = ((float)y - fY) / fWide;
+			fAcross = ((float32)x + 0.5f - fX) / fWide;
+			fUp = ((float32)y - fY) / fWide;
 			maafUp[y][x] += fFast * fAcross * expf(1.0f - fAcross * fAcross - fUp * fUp);
 		}
 	}
@@ -236,10 +235,10 @@ void CFlameField::Stir(void)
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Turn(void)
 {
-	float	aafTurn[FLAME_FIELD_ROWS][FIELD_ACROSS];
-	float	fAcross;
-	float	fUp;
-	float	fMore;
+	float32	aafTurn[FLAME_FIELD_ROWS][FIELD_ACROSS];
+	float32	fAcross;
+	float32	fUp;
+	float32	fMore;
 	int32	x;
 	int32	y;
 
@@ -275,12 +274,12 @@ void CFlameField::Turn(void)
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Press(void)
 {
-	float	aafLost[FIELD_H][FIELD_ACROSS];
-	float	afRow[FIELD_ACROSS];
-	float*	pfHere;
-	float*	pfUnder;
-	float*	pfOver;
-	float	fPart;
+	float32	aafLost[FIELD_H][FIELD_ACROSS];
+	float32	afRow[FIELD_ACROSS];
+	float32*	pfHere;
+	float32*	pfUnder;
+	float32*	pfOver;
+	float32	fPart;
 	int32	iTime;
 	int32	iOdd;
 	int32	x;
@@ -331,10 +330,10 @@ void CFlameField::Press(void)
 // Between the four cells round each of a row of places.
 //
 //////////////////////////////////////////////////////////////////////////
-static void GetBetween(float* pfDest, const float* pfCells, const float* pfX, const float* pfY, int32 iNum)
+static void GetBetween(float32* pfDest, const float32* pfCells, const float32* pfX, const float32* pfY, int32 iNum)
 {
-	float	fX;
-	float	fY;
+	float32	fX;
+	float32	fY;
 	int32	iCell;
 	int32	iX;
 	int32	iY;
@@ -348,8 +347,8 @@ static void GetBetween(float* pfDest, const float* pfCells, const float* pfX, co
 		fY = (fY < FIELD_H - 0.01f) ? fY : FIELD_H - 0.01f;
 		iX = (int32)fX;
 		iY = (int32)fY;
-		fX -= (float)iX;
-		fY -= (float)iY;
+		fX -= (float32)iX;
+		fY -= (float32)iY;
 		iCell = iY * FIELD_ACROSS + iX;
 		pfDest[i] = (pfCells[iCell] * (1.0f - fX) + pfCells[iCell + 1] * fX) * (1.0f - fY) + (pfCells[iCell + FIELD_ACROSS] * (1.0f - fX) + pfCells[iCell + FIELD_ACROSS + 1] * fX) * fY;
 	}
@@ -364,14 +363,14 @@ static void GetBetween(float* pfDest, const float* pfCells, const float* pfX, co
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Carry(void)
 {
-	float	aafAside[FLAME_FIELD_ROWS][FIELD_ACROSS];
-	float	aafUp[FLAME_FIELD_ROWS][FIELD_ACROSS];
-	float	aafHeat[FLAME_FIELD_ROWS][FIELD_ACROSS];
-	float	afRow[FIELD_ACROSS];
-	float	afX[FIELD_ACROSS];
-	float	afY[FIELD_ACROSS];
-	float	fKept;
-	float	fHeat;
+	float32	aafAside[FLAME_FIELD_ROWS][FIELD_ACROSS];
+	float32	aafUp[FLAME_FIELD_ROWS][FIELD_ACROSS];
+	float32	aafHeat[FLAME_FIELD_ROWS][FIELD_ACROSS];
+	float32	afRow[FIELD_ACROSS];
+	float32	afX[FIELD_ACROSS];
+	float32	afY[FIELD_ACROSS];
+	float32	fKept;
+	float32	fHeat;
 	int32	x;
 	int32	y;
 
@@ -383,11 +382,11 @@ void CFlameField::Carry(void)
 	{
 		for (x = 1; x <= FIELD_W; x++)
 		{
-			afX[x] = (float)x - maafAside[y][x] * mfStep;
-			afY[x] = (float)y - 0.25f * (maafUp[y][x] + maafUp[y + 1][x] + maafUp[y][x - 1] + maafUp[y + 1][x - 1]) * mfStep;
+			afX[x] = (float32)x - maafAside[y][x] * mfStep;
+			afY[x] = (float32)y - 0.25f * (maafUp[y][x] + maafUp[y + 1][x] + maafUp[y][x - 1] + maafUp[y + 1][x - 1]) * mfStep;
 		}
 		afX[0] = -maafAside[y][0] * mfStep;
-		afY[0] = (float)y;
+		afY[0] = (float32)y;
 		GetBetween(afRow, maafAside[0], afX, afY, FIELD_W + 1);
 		for (x = 0; x <= FIELD_W; x++)
 		{
@@ -395,15 +394,15 @@ void CFlameField::Carry(void)
 		}
 		for (x = 0; x < FIELD_W; x++)
 		{
-			afX[x] = (float)x - 0.25f * (maafAside[y][x] + maafAside[y][x + 1] + maafAside[y + 1][x] + maafAside[y + 1][x + 1]) * mfStep;
-			afY[x] = (float)(y + 1) - maafUp[y + 1][x] * mfStep;
+			afX[x] = (float32)x - 0.25f * (maafAside[y][x] + maafAside[y][x + 1] + maafAside[y + 1][x] + maafAside[y + 1][x + 1]) * mfStep;
+			afY[x] = (float32)(y + 1) - maafUp[y + 1][x] * mfStep;
 		}
 		GetBetween(afRow, maafUp[0], afX, afY, FIELD_W);
 		for (x = 0; x < FIELD_W; x++)
 		{
 			aafUp[y + 1][x] = afRow[x] * fKept;
-			afX[x] = (float)x - 0.5f * (maafAside[y][x] + maafAside[y][x + 1]) * mfStep;
-			afY[x] = (float)y - 0.5f * (maafUp[y][x] + maafUp[y + 1][x]) * mfStep;
+			afX[x] = (float32)x - 0.5f * (maafAside[y][x] + maafAside[y][x + 1]) * mfStep;
+			afY[x] = (float32)y - 0.5f * (maafUp[y][x] + maafUp[y + 1][x]) * mfStep;
 		}
 		GetBetween(afRow, maafHeat[0], afX, afY, FIELD_W);
 		for (x = 0; x < FIELD_W; x++)
@@ -426,8 +425,8 @@ void CFlameField::Carry(void)
 void CFlameField::CarrySparks(void)
 {
 	SFlameSpark*	psSpark;
-	float			fAside;
-	float			fUp;
+	float32			fAside;
+	float32			fUp;
 	int32			i;
 	bool			bNew;
 

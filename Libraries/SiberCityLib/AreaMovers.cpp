@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
 #define MARKED_COLOUR	GetColour(0xf0d890)	//Pale yellow, as the street's lamps are.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
-#define PLUMES_ONE_IN	3					//How many of the oil drums have a flame.
+#define FLAMES_ONE_IN	3					//How many of the oil drums have a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define LIGHTS_HALF		31					//How many have to have died since the city began before half of a shrine's wall is lit,
 #define LIGHTS_ALL		63					//and all of it.
@@ -85,14 +85,14 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 {
 	mcPeople.Init(szDirectory);
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
-	mcPlumes.Init();
+	mcFlames.Init();
 	mcTurning.Init(szDirectory);
 	mcPreview.Init(pcGrid, pcStore);
 	mcLifts.Init(pcStore);
 	mcWork.Init(pcStore, pcGrid->GetPropTable());
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
-	mbPlumes = true;
+	mbFlames = true;
 	masFound.Init();
 	masSeen.Init();
 	masParts.Init();
@@ -119,7 +119,7 @@ void CAreaMovers::Kill(void)
 	mcLifts.Kill();
 	mcPreview.Kill();
 	mcTurning.Kill();
-	mcPlumes.Kill();
+	mcFlames.Kill();
 	mcVehicles.Kill();
 	mcPeople.Kill();
 }
@@ -127,7 +127,7 @@ void CAreaMovers::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many people, vehicles and plumes were in the area when they were last found,
+// How many people, vehicles and flames were in the area when they were last found,
 // those behind something too.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -139,9 +139,9 @@ size CAreaMovers::NumSeen(void) const { return masSeen.NumElements(); }
 // Whether flames are drawn: they are unless this says not.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::SetPlumes(bool bPlumes)
+void CAreaMovers::SetFlames(bool bFlames)
 {
-	mbPlumes = bPlumes;
+	mbFlames = bFlames;
 }
 
 
@@ -1000,7 +1000,7 @@ void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 // The flames of some of the oil drums.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
+void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick)
 {
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
@@ -1011,7 +1011,7 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 	size				ui;
 
 	sMover.Init();
-	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
+	for (ui = 0; mbFlames && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
 		psProp = mpcStore->GetProp(psShown->uiPicture);
@@ -1020,15 +1020,15 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 			continue;
 		}
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
-		if ((psProp->uiProp != PR_OilDrum) || (uiOwn % PLUMES_ONE_IN != 0))
+		if ((psProp->uiProp != PR_OilDrum) || (uiOwn % FLAMES_ONE_IN != 0))
 		{
 			continue;
 		}
 		sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
 		sPlace = GetPlaceOn(psProp, sTop);
 		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
-		sMover.pcPicture = mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES);
-		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + 3);
+		sMover.pcPicture = mcFlames.Get(uiOwn, iTick);
+		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + LIVE_FLAME_FOOT + 1);
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
 		AddOnProp(pArea, &sMover, sPlace);
 	}
@@ -1663,7 +1663,7 @@ void CAreaMovers::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever and whatever is in the area now, to be drawn with it from the next time.  iTick is what plumes, dishes and beacons go by.
+// Whoever and whatever is in the area now, to be drawn with it from the next time.  iTick is what flames, dishes and beacons go by.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
@@ -1681,7 +1681,7 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	FindTrains(pArea, pcSimulation, iTick);
 	FindGlassLifts(pArea, pcSimulation);
 	FindOutsiders(pArea, pcSimulation);
-	FindPlumes(pArea, iTick);
+	FindFlames(pArea, iTick);
 	FindTurning(pArea, iTick);
 	FindFilled(pArea, pcSimulation->GetBehaviour());
 	mauiPut.ReInit();

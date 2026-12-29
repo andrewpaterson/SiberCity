@@ -199,7 +199,7 @@ static void LookAtCar(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulati
 	*piOutsiders = 0;
 	GetCarrierPart(pcPeople, GetOwnedNumber(pcPeople, uiOwned), 0, &sPart);
 	cMovers.Init(&pcMaker->mcGrid, pcStore, TEST_CAR_PICTURES);
-	cMovers.SetPlumes(false);
+	cMovers.SetFlames(false);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
 	pArea->Show(SInt32Vec2(sPart.sPlace.x / TRAFFIC_CELL, sPart.sPlace.y / TRAFFIC_CELL), 1);
 	DrawMovers(pArea, &cMovers, pcSimulation);

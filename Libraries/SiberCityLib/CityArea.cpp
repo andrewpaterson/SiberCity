@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "CityArea.h"
+#include "LiveFlames.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -251,6 +252,24 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 
 	sSize = mpcStore->GetSize(uiPicture);
 	return (sPlace.y < GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < GetWidth()) && (sPlace.x + sSize.x > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's an oil drum that isn't on the image, but near enough for some of a flame in it to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsFlameOnly(const SCityProp* psProp, size uiPicture, SInt32Vec2 sPlace)
+{
+	SInt32Vec2	sSize;
+
+	if ((psProp->uiProp != PR_OilDrum) || IsOnImage(uiPicture, sPlace))
+	{
+		return false;
+	}
+	sSize = mpcStore->GetSize(uiPicture);
+	return (sPlace.y < GetHeight() + LIVE_FLAME_HEIGHT) && (sPlace.y + sSize.y > 0) && (sPlace.x < GetWidth() + LIVE_FLAME_WIDTH / 2) && (sPlace.x + sSize.x > -LIVE_FLAME_WIDTH / 2);
 }
 
 
@@ -653,6 +672,13 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 			//Its first piece is up to the railing's top when the next level begins there.
 			uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), PATTERN_SIZE - FIRE_ESCAPE_RAIL);
 			mcDrawer.AddPiece(uiPicture, uiSplit, 0, sPlace, iDepth, masShown.NumElements());
+			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		}
+	}
+	else if (IsFlameOnly(psProp, uiPicture, sPlace))
+	{
+		if (iLevel == psProp->uiLevel)
+		{
 			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}

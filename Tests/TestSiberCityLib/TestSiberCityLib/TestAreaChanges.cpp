@@ -22,7 +22,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/PlumePictures.h"
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
@@ -310,46 +309,6 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	cChanges.Kill();
 	pSimulation = NULL;
 	cStore.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Flames aren't thin, no frame is empty or like the one before it, and
-// the last goes on to the first.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestPlumePictures(void)
-{
-	CPlumePictures	cPlumes;
-	CColourPicture*	pcPicture;
-	CColourPicture*	pcNext;
-	uint32			uiFrame;
-	int32			iThin;
-	int32			iUnlike;
-	int32			x;
-	int32			y;
-
-	cPlumes.Init();
-	for (uiFrame = 0; uiFrame < FLAME_FRAMES; uiFrame++)
-	{
-		pcPicture = cPlumes.GetFlame(uiFrame);
-		pcNext = cPlumes.GetFlame(uiFrame + 1);
-		iThin = 0;
-		iUnlike = 0;
-		for (y = 0; y < pcPicture->GetHeight(); y++)
-		{
-			for (x = 0; x < pcPicture->GetWidth(); x++)
-			{
-				iThin += ((pcPicture->Get(x, y) != COLOUR_CLEAR) && ((pcPicture->Get(x, y) >> 24) != 255)) ? 1 : 0;
-				iUnlike += (pcPicture->Get(x, y) != pcNext->Get(x, y)) ? 1 : 0;
-			}
-		}
-		AssertInt(0, iThin);
-		AssertTrue((pcPicture->NumDrawn() > 40) && (iUnlike > 10));
-	}
-	AssertTrue(cPlumes.GetFlame(FLAME_FRAMES) == cPlumes.GetFlame(0));
-	cPlumes.Kill();
 }
 
 
@@ -670,7 +629,6 @@ void TestAreaChanges(void)
 	TestAreaChangesLight(&cMaker);
 	TestAreaDoors(false);
 	TestAreaDoors(true);
-	TestPlumePictures();
 	cMaker.Kill();
 
 	ImageChannelDescriptorKill();

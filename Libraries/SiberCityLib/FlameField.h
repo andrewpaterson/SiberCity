@@ -33,9 +33,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //A spark, in cells from the field's lower left.
 struct SFlameSpark
 {
-	float	x;
-	float	y;
-	float	fLeft;		//How much longer it's seen for.
+	float32	x;
+	float32	y;
+	float32	fLeft;		//How much longer it's seen for.
 };
 
 
@@ -47,27 +47,27 @@ struct SFlameSpark
 class CFlameField
 {
 protected:
-	float			maafAside[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
-	float			maafUp[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
-	float			maafHeat[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
-	float			maafPressure[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];		//One further up and to the right, with a border of open air that's always 0.
-	float			mafBurning[FLAME_FIELD_WIDTH];		//How strongly each column does.
-	float			mfGust;
-	float			mfStep;
+	float32			maafAside[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
+	float32			maafUp[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
+	float32			maafHeat[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];
+	float32			maafPressure[FLAME_FIELD_ROWS][FLAME_FIELD_ACROSS];		//One further up and to the right, with a border of open air that's always 0.
+	float32			mafBurning[FLAME_FIELD_WIDTH];		//How strongly each column does.
+	float32			mfGust;
+	float32			mfStep;
 	uint32			muiChance;
 	SFlameSpark		masSparks[FLAME_SPARKS];
 
 public:
-	void			Init(uint32 uiSeed, float fStep);
+	void			Init(uint32 uiSeed, float32 fStep);
 	void			Step(void);
 
-	float			GetHeat(int32 x, int32 y);
+	float32			GetHeat(int32 x, int32 y);
 	SFlameSpark*	GetSpark(int32 iSpark);
 
 protected:
-	float			GetChance(void);
-	bool			IsOneIn(float fTimes);
-	float			GetPart(float fPart);
+	float32			GetChance(void);
+	bool			IsOneIn(float32 fTimes);
+	float32			GetPart(float32 fPart);
 	void			Burn(void);
 	void			Push(void);
 	void			Stir(void);

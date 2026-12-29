@@ -19,7 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
-#include <stdlib.h>
+#include "BaseLib/ConstructorCall.h"
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/PointerFunctions.h"
 #include "LiveFlames.h"
 
 
@@ -27,24 +29,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLAME_FOOT_HALF		7.6f
 #define FLAME_STEPS			2		//For each tick that it's drawn in,
 #define FLAME_STEP			0.9f	//of this long.  Longer than 1, and the flame comes apart.
+#define FLAME_TICKS_MOST	3		//That it goes on by at once, if it wasn't drawn in some.
 #define FLAME_BEFORE		30		//Steps, for one that's only just seen to be burning already.
 #define SPARK_HOT			6.0f
 #define SPARK_WARM			2.5f
 
 
 //From the coolest that's seen to the hottest.
-static const float	gafFlameHeats[FLAME_COLOURS] = {0.10f, 0.22f, 0.38f, 0.56f, 0.78f};
+static const float32	gafFlameHeats[FLAME_COLOURS] = {0.10f, 0.22f, 0.38f, 0.56f, 0.78f};
 static const uint32	gauiFlameColours[FLAME_COLOURS] = {0x7a2a5e, 0xc63a5c, 0xf0703a, 0xffb04a, 0xffe9b4};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Trial: SIBER_SPEED is how long each tick is for the flame, where 1.8 is as
-// built, in as many steps as it takes.
-//
-//////////////////////////////////////////////////////////////////////////
-static float GetSpeed(void) { return (getenv("SIBER_SPEED") != NULL) ? (float)atof(getenv("SIBER_SPEED")) : FLAME_STEP * FLAME_STEPS; }
-static int32 GetSteps(void) { return (int32)ceilf(GetSpeed() / 1.01f); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -65,12 +58,16 @@ void CLiveFlames::Kill(void)
 	for (i = 0; i < miFlames; i++)
 	{
 		mapsFlames[i]->cPicture.Kill();
-		free(mapsFlames[i]);
+		SafeFree(mapsFlames[i]);
 	}
 	miFlames = 0;
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 int32 CLiveFlames::NumFlames(void) { return miFlames; }
 
 
@@ -98,7 +95,7 @@ SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
 	}
 	if (miFlames < LIVE_FLAMES_MOST)
 	{
-		psFlame = (SLiveFlame*)malloc(sizeof(SLiveFlame));
+		psFlame = NewMalloc<SLiveFlame>();
 		psFlame->cPicture.Init(LIVE_FLAME_WIDTH, LIVE_FLAME_HEIGHT);
 		mapsFlames[miFlames] = psFlame;
 		miFlames++;
@@ -113,7 +110,7 @@ SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
 	}
 	psFlame->uiOwn = uiOwn;
 	psFlame->iTick = iTick;
-	psFlame->cField.Init(uiOwn, GetSpeed() / (float)GetSteps());
+	psFlame->cField.Init(uiOwn, FLAME_STEP);
 	for (i = 0; i < FLAME_BEFORE; i++)
 	{
 		psFlame->cField.Step();
@@ -125,20 +122,23 @@ SLiveFlame* CLiveFlames::Find(uint32 uiOwn, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How it looks in a tick.  However often it's drawn in one it only goes on
-// once, and it doesn't catch up with any that it wasn't drawn in.
+// How it looks in a tick of the animation's clock.  However often it's drawn
+// in one it only goes on once.  It catches up with a few that it wasn't drawn
+// in, as when frames are slow, and not with all of them.
 //
 //////////////////////////////////////////////////////////////////////////
 CColourPicture* CLiveFlames::Get(uint32 uiOwn, int32 iTick)
 {
 	SLiveFlame*	psFlame;
+	int32		iSteps;
 	int32		i;
 
 	psFlame = Find(uiOwn, iTick);
 	if (psFlame->iTick != iTick)
 	{
+		iSteps = (iTick > psFlame->iTick) ? Lesser(iTick - psFlame->iTick, FLAME_TICKS_MOST) * FLAME_STEPS : FLAME_STEPS;
 		psFlame->iTick = iTick;
-		for (i = 0; i < GetSteps(); i++)
+		for (i = 0; i < iSteps; i++)
 		{
 			psFlame->cField.Step();
 		}
@@ -157,8 +157,8 @@ CColourPicture* CLiveFlames::Get(uint32 uiOwn, int32 iTick)
 void CLiveFlames::Draw(SLiveFlame* psFlame)
 {
 	SFlameSpark*	psSpark;
-	float			fAside;
-	float			fHeat;
+	float32			fAside;
+	float32			fHeat;
 	int32			iFoot;
 	int32			i;
 	int32			x;
@@ -166,14 +166,14 @@ void CLiveFlames::Draw(SLiveFlame* psFlame)
 
 	for (x = 0; x < LIVE_FLAME_WIDTH; x++)
 	{
-		fAside = ((float)x + 0.5f - LIVE_FLAME_WIDTH * 0.5f) / FLAME_FOOT_HALF;
+		fAside = ((float32)x + 0.5f - LIVE_FLAME_WIDTH * 0.5f) / FLAME_FOOT_HALF;
 		iFoot = (fabsf(fAside) < 1.0f) ? (int32)(sqrtf(1.0f - fAside * fAside) * LIVE_FLAME_FOOT + 0.5f) : 0;
 		for (y = -LIVE_FLAME_FOOT; y < FLAME_FIELD_HEIGHT; y++)
 		{
 			fHeat = 0.0f;
 			if (y >= -iFoot)
 			{
-				fHeat = (y >= 0) ? psFlame->cField.GetHeat(x, y) : psFlame->cField.GetHeat(x, 0) * (1.0f + (float)y * 0.5f / (float)(iFoot + 1));		//Less at the rim.
+				fHeat = (y >= 0) ? psFlame->cField.GetHeat(x, y) : psFlame->cField.GetHeat(x, 0) * (1.0f + (float32)y * 0.5f / (float32)(iFoot + 1));		//Less at the rim.
 			}
 			for (i = FLAME_COLOURS - 1; (i >= 0) && (fHeat <= gafFlameHeats[i]); i--)
 			{

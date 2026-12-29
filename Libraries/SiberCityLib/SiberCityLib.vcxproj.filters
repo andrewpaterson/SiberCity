@@ -597,7 +597,10 @@
     <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
-    <ClCompile Include="PlumePictures.cpp">
+    <ClCompile Include="FlameField.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="LiveFlames.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="PropBoxes.cpp">
@@ -1139,7 +1142,10 @@
     <ClInclude Include="PixelPicture.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
-    <ClInclude Include="PlumePictures.h">
+    <ClInclude Include="FlameField.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="LiveFlames.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PropBoxes.h">

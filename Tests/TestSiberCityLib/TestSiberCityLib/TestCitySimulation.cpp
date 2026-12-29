@@ -1167,7 +1167,7 @@ void TestAreaMovers(void)
 	psPerson = pcPeople->GetWalkers()->Get(0);
 	cPictures.Init(NULL);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
-	cMovers.SetPlumes(false);
+	cMovers.SetFlames(false);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();

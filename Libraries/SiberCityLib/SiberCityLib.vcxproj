@@ -200,7 +200,8 @@
     <ClCompile Include="PictureList.cpp" />
     <ClCompile Include="PictureScreen.cpp" />
     <ClCompile Include="PictureStore.cpp" />
-    <ClCompile Include="PlumePictures.cpp" />
+    <ClCompile Include="FlameField.cpp" />
+    <ClCompile Include="LiveFlames.cpp" />
     <ClCompile Include="PropBoxes.cpp" />
     <ClCompile Include="CityTrees.cpp" />
     <ClCompile Include="GroundFittings.cpp" />
@@ -382,7 +383,8 @@
     <ClInclude Include="PictureScreen.h" />
     <ClInclude Include="PictureStore.h" />
     <ClInclude Include="PixelPicture.h" />
-    <ClInclude Include="PlumePictures.h" />
+    <ClInclude Include="FlameField.h" />
+    <ClInclude Include="LiveFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
     <ClInclude Include="GroundFittings.h" />

@@ -24,7 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FlameField.h"
 
 
-#define LIVE_FLAMES_MOST	32
+#define LIVE_FLAMES_MOST	32		//More than are ever seen at once.
 #define LIVE_FLAME_FOOT		4		//How far down the front of what it's in it goes, from its sides.
 #define LIVE_FLAME_WIDTH	FLAME_FIELD_WIDTH
 #define LIVE_FLAME_HEIGHT	(FLAME_FIELD_HEIGHT + LIVE_FLAME_FOOT)
@@ -34,7 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SLiveFlame
 {
 	uint32			uiOwn;
-	int32			iTick;			//When it was last seen.
+	int32			iTick;		//When it was last seen.
 	CFlameField		cField;
 	CColourPicture	cPicture;
 };

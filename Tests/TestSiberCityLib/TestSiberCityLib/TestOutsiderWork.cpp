@@ -250,7 +250,7 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 	pNight = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1);
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_WORK_PICTURES);
-	cMovers.SetPlumes(false);
+	cMovers.SetFlames(false);
 	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT);
