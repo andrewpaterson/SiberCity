@@ -593,7 +593,7 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 		}
 
 		psHit->eFace = (psHit->z != iLastZ) ? GF_Top : ((psHit->x != iLastX) ? GF_East : GF_South);
-		if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->z < PATTERN_SIZE))
+		if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->x < PATTERN_SIZE) && (psHit->y < PATTERN_SIZE) && (psHit->z < PATTERN_SIZE))
 		{
 			psHit->eFace = (psHit->x != iLastX) ? GF_East : GF_South;	//Outside it the heights are those of level ground, so they say nothing.
 			if ((psHit->z >= 0) && (psHit->iHigh % (2 * GUIDE_HEIGHT_STEPS) >= 2 * GUIDE_HEIGHT_STEPS - 2 * GUIDE_HEIGHT_STEPS / FINE_HEIGHT) &&
