@@ -84,6 +84,9 @@
     <ClCompile Include="TestCityFeuds.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityLaw.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityBelongings.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

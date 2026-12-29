@@ -57,7 +57,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 //////////////////////////////////////////////////////////////////////////
 void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
-	static const char* const	aszFor[CK_Num] = { ", for robbing ", ", for hitting ", ", for robbing ", ", for stealing from the shop of ", ", for breaking into the home of ", ", for stealing the car of ", ", for badly hurting ", ", for killing ", ", for having a gun out at ", ", for shooting a robber, ", ", for making a shop pay, and what they did to " };
+	static const char* const	aszFor[CK_Num] = { ", for robbing ", ", for hitting ", ", for robbing ", ", for stealing from the shop of ", ", for breaking into the home of ", ", for stealing the car of ", ", for badly hurting ", ", for killing ", ", for having a gun out at ", ", for shooting a robber, ", ", for making a shop pay, and what they did to ", ", for letting people go for money, and " };
 	SCase*						psCase;
 	uint8						ui;
 

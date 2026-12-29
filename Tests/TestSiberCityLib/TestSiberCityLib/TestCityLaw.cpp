@@ -1,0 +1,221 @@
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "StandardLib/Objects.h"
+#include "TestCityHelpers.h"
+#include "TestLib/Assert.h"
+
+
+#define LAW_TEST_PEOPLE		2000
+#define LAW_TEST_TIMES		400
+#define LAW_TEST_KILLINGS	12
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody grown who's up and about and isn't in a gang or the police.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindAnybody(CCityBehaviour* pcPeople, bool bInSlum, uint16 uiAfter)
+{
+	uint16	uiWho;
+
+	for (uiWho = (uint16)(uiAfter + 1); uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->IsBoughtOfficer(uiWho))
+		{
+			continue;
+		}
+		if (pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Theft) != bInSlum)
+		{
+			return uiWho;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody comes to a slum for a wounding, but somebody does once it's a killing.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSlums(Ptr<CCitySimulation> pSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	uint16			uiWho;
+	uint16			uiOther;
+	int32			iMinute;
+
+	pcPeople = pSimulation->GetBehaviour();
+	uiWho = FindAnybody(pcPeople, true, (uint16)-1);
+	uiOther = FindAnybody(pcPeople, true, uiWho);
+	AssertTrue((uiWho != BEHAVIOUR_NONE) && (uiOther != BEHAVIOUR_NONE));
+	AssertTrue(pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Killing));
+	AssertFalse(pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Wounding));
+
+	pcPeople->AddTold(uiWho, uiOther, CK_Wounding);
+	for (iMinute = 0; iMinute < 90; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		AssertTrue(pcPeople->FindCaseOf(uiWho, CS_Sent) == NULL);
+	}
+	AssertTrue(pcPeople->FindCaseOf(uiWho, CS_Told) != NULL);
+	pcPeople->FindCaseOf(uiWho, CS_Told)->uiKind = CK_Killing;
+	for (iMinute = 0; (iMinute < 120) && (pcPeople->FindCaseOf(uiWho, CS_Told) != NULL); iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+	}
+	AssertTrue(iMinute < 120);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// More of those who see somebody of a gang do something say nothing of it than of those who see anybody else.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFrightened(CCityBehaviour* pcPeople)
+{
+	uint16	uiWho;
+	uint16	uiMember;
+	uint16	uiTells;
+	int32	iOfAnybody;
+	int32	iOfGang;
+	int32	i;
+
+	uiWho = FindAnybody(pcPeople, false, (uint16)-1);
+	uiMember = pcPeople->GetGang(0)->uiLeader;
+	uiTells = uiWho;
+	iOfAnybody = 0;
+	iOfGang = 0;
+	for (i = 0; i < 100; i++)
+	{
+		uiTells = FindAnybody(pcPeople, false, uiTells);
+		if (uiTells == BEHAVIOUR_NONE)
+		{
+			break;
+		}
+		if (pcPeople->AddReport(uiWho, BEHAVIOUR_NONE, CK_Fight, uiTells))
+		{
+			iOfAnybody++;
+			pcPeople->DropCase(pcPeople->FindCaseOf(uiWho, CS_Seen));
+		}
+		if (pcPeople->AddReport(uiMember, BEHAVIOUR_NONE, CK_Fight, uiTells))
+		{
+			iOfGang++;
+			pcPeople->DropCase(pcPeople->FindCaseOf(uiMember, CS_Seen));
+		}
+	}
+	gcLogger.Info2("Of ", IntToString(i), " who saw something ", IntToString(iOfAnybody), " told of somebody and ", IntToString(iOfGang), " of one of a gang", NULL);
+	AssertInt(100, i);
+	AssertTrue(iOfGang > 0);
+	AssertTrue(iOfGang * 4 < iOfAnybody * 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're asked about until somebody says, or it's too long ago.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestInquiries(Ptr<CCitySimulation> pSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	uint16			uiMember;
+	uint16			uiWitness;
+	int32			iSent;
+	int32			iMinute;
+	size			ui;
+	size			uiBefore;
+
+	pcPeople = pSimulation->GetBehaviour();
+	uiMember = pcPeople->GetGang(0)->uiLeader;
+	uiWitness = FindAnybody(pcPeople, false, (uint16)-1);
+	uiBefore = pcPeople->NumInquiries();
+	for (ui = 0; ui < LAW_TEST_KILLINGS; ui++)
+	{
+		uiWitness = FindAnybody(pcPeople, false, (uint16)(uiWitness + 50));
+		pcPeople->AddInquiry(uiMember, BEHAVIOUR_NONE, uiWitness);
+	}
+	AssertInt((int)uiBefore + LAW_TEST_KILLINGS, (int)pcPeople->NumInquiries());
+	iSent = 0;
+	for (iMinute = 0; iMinute < 5 * 60; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (ui = 0; ui < pcPeople->NumInquiries(); ui++)
+		{
+			if (pcPeople->GetInquiry(ui)->uiDetective != BEHAVIOUR_NONE)
+			{
+				AssertInt(PTA_AskRound, pcPeople->GetTaskOf(pcPeople->GetInquiry(ui)->uiDetective));
+				iSent++;
+			}
+		}
+	}
+	gcLogger.Info2("Detectives were off asking for ", IntToString(iSent), " minutes, and ", IntToString((int)pcPeople->NumInquiries()), " killings are still asked about", NULL);
+	AssertTrue(iSent > 0);
+	for (ui = 0; ui < pcPeople->NumInquiries(); ui++)
+	{
+		AssertInt(pcPeople->GetDay(), pcPeople->GetInquiry(ui)->uiLast);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One who's paid lets the family's own people go and nobody else, and is wanted for it in the end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLooksAway(CCityBehaviour* pcPeople)
+{
+	SFamily*	psFamily;
+	uint16		uiOfficer;
+	uint16		uiMember;
+	int32		i;
+
+	psFamily = pcPeople->GetFamily(0);
+	uiOfficer = psFamily->auiOfficers[0];
+	uiMember = pcPeople->GetGang(psFamily->uiGang)->uiLeader;
+	AssertTrue(uiOfficer != BEHAVIOUR_NONE);
+	AssertTrue(pcPeople->IsBoughtOfficer(uiOfficer));
+	AssertFalse(pcPeople->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
+	AssertFalse(pcPeople->LooksAway(uiOfficer, pcPeople->GetGang(1)->uiLeader));
+	AssertTrue(pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL);
+	for (i = 0; (i < LAW_TEST_TIMES) && (pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL); i++)
+	{
+		AssertTrue(pcPeople->LooksAway(uiOfficer, uiMember));
+	}
+	AssertTrue(i < LAW_TEST_TIMES);
+	AssertInt(CK_Bribe, pcPeople->FindCaseOf(uiOfficer, CS_Told)->uiKind);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLaw(void)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityMaker				cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(5, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, LAW_TEST_PEOPLE);
+	TickMinutes(&pSimulation, 30);
+	TestFrightened(pSimulation->GetBehaviour());
+	TestInquiries(pSimulation);
+	TestSlums(pSimulation);
+	TestLooksAway(pSimulation->GetBehaviour());
+	pSimulation = NULL;
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}

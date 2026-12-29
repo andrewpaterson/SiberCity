@@ -426,6 +426,10 @@ public:
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
+	uint16				FindDetective(SPlace sTo) override;
+	bool				IsLawKept(SPlace sPlace, uint8 uiKind) override;
+	bool				LooksAway(uint16 uiOfficer, uint16 uiWho) override;
+	bool				IsDetective(SPost* psPost);
 	bool				MayFight(uint16 uiWho) override;
 	bool				MayPair(uint16 uiWho, uint16 uiOther) override;
 	bool				IsLetByBed(uint16 uiDwelling) override;
