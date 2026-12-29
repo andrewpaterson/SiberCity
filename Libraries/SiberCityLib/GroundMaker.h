@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
+#define GROUND_DROP			3	//Fine cells down from one game cell to the next that there's a railing along, and that walls keep away from.
+
+
 #define CITY_RELIEF			64					//From the lowest ground to the highest, in fine cells: 14 m.
 #define GROUND_NONE			0xff
 

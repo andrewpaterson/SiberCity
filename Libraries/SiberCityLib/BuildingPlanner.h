@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StdRandom.h"
 #include "BuildingLooks.h"
 #include "BuildingPatterns.h"
+#include "GroundMaker.h"
 
 
 #define BUILDING_TIERS		3
@@ -102,6 +103,8 @@ protected:
 
 	//The lot being planned.
 	SLayoutLot*					mpsLot;
+	SLayoutLot					msLeft;			//What's left of it, if there have to be gaps between what's built and higher ground.
+	int32						maiGaps[CS_Max];	//How wide those are, in game cells.
 	SLotBuilding*				mpsBuilding;
 	int32						miLength;		//Along its front, and
 	int32						miDepth;		//back from it.
@@ -113,9 +116,16 @@ public:
 	void	Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayLotBuilding* pasBuildings);
 	void	Kill(void);
 
-	void	Plan(size uiLot);
+	void	PlanAll(CGroundMaker* pcGround);
 
 protected:
+	void	Plan(size uiLot);
+	void	PlanAgain(size uiLot, int32 iStoreys);
+	void	PlanHigher(size uiLot, int32 iStoreys, int32 iFloor);
+	int32	CountFloor(size uiLot);
+	bool	FindGaps(size uiLot, CGroundMaker* pcGround);
+	bool	IsSunk(SLayoutLot* psLot, ECitySide eSide, CGroundMaker* pcGround);
+	int32	GetGapWide(SLayoutLot* psLot, ECitySide eSide);
 	EBuildingKind	PickKind(size uiLot);
 	bool	CanBe(EBuildingKind eKind);
 	bool	HasNeighbourLike(size uiLot, EBuildingKind eKind);

@@ -82,6 +82,8 @@ protected:
 	void		PutOpenThing(int32 x, int32 y);
 	uint16		GetTree(int32 x, int32 y);
 	void		PutEdge(int32 x, int32 y, ECitySide eSide);
+	void		PutDropRail(int32 x, int32 y, ECitySide eSide);
+	bool		HasOnlyRailings(int32 x, int32 y);
 	void		PutFootBridges(void);
 	void		PutDealerYards(void);
 	bool		PutFootBridge(int32 x, int32 y, bool bAlongX);

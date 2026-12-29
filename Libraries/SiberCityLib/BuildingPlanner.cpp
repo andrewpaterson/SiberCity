@@ -36,6 +36,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TERRACE_DEPTH		3
 #define POD_SIZE			2
 #define SHOP_WIDTH			5
+#define GAP_WIDE_LEAST		(BUILDING_NARROWEST + 4)	//Game cells that are left of a lot for its gap to be two wide.
+#define GAP_TRIES			4		//Times that all of them are looked at.
+#define GAP_STOREYS			4		//The most that a block of flats is higher by, for the floor that its gaps take.
+#define GAP_SHORT			3		//How many times worse it is for one to have less floor than there was than more.
 #define LIFT_STOREYS		4	//The least that a house has a lift for.
 #define KIND_TRIES			6
 #define HOUSE_ROW_CHANCE	30	//Of a lot among dense housing being let have them.
@@ -111,6 +115,7 @@ void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* p
 	miStoreysMost = 0;
 	mbStreetBehind = false;
 	muiStyle = 0;
+	memset(maiGaps, 0, sizeof(maiGaps));
 }
 
 
@@ -128,15 +133,243 @@ void CBuildingPlanner::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Then those with a wall that ground beside them would come up against are planned again with less of the lot to build on.  That can
+// leave others' walls bare, so they're looked at until there are none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanAll(CGroundMaker* pcGround)
+{
+	CArrayTemplate<int32>	aiStoreys;
+	CArrayTemplate<int32>	aiFloors;	//The cells of all of a lot's storeys, without any gaps.
+	CArrayTemplate<uint8>	auiGaps;	//Of each side of each lot.
+	size					uiLot;
+	int32					iTry;
+	int32					iSide;
+	bool					bGaps;
+
+	aiStoreys.Init();
+	aiFloors.Init();
+	auiGaps.Init();
+	for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+	{
+		aiStoreys.Add(&mpcLayout->GetLots()->Get(uiLot)->iStoreys);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			*auiGaps.Add() = 0;
+		}
+		Plan(uiLot);
+		*aiFloors.Add() = CountFloor(uiLot);
+	}
+	bGaps = pcGround != NULL;
+	for (iTry = 0; bGaps && (iTry < GAP_TRIES); iTry++)
+	{
+		bGaps = false;
+		for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+		{
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				maiGaps[iSide] = *auiGaps.Get(uiLot * CS_Max + iSide);
+			}
+			if ((mpasBuildings->Get(uiLot)->iUnits > 0) && FindGaps(uiLot, pcGround))
+			{
+				bGaps = true;
+				PlanHigher(uiLot, *aiStoreys.Get(uiLot), *aiFloors.Get(uiLot));
+				for (iSide = 0; iSide < CS_Max; iSide++)
+				{
+					*auiGaps.Get(uiLot * CS_Max + iSide) = (uint8)maiGaps[iSide];
+				}
+			}
+		}
+	}
+	memset(maiGaps, 0, sizeof(maiGaps));
+	auiGaps.Kill();
+	aiFloors.Kill();
+	aiStoreys.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Flats that have less room for their gaps have more storeys, as many as have the nearest to the floor that there was, and rather more of it
+// than less.  With one more they can be another kind of building, that has several times as much.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanHigher(size uiLot, int32 iStoreys, int32 iFloor)
+{
+	int32	iMore;
+	int32	iBest;
+	int32	iOver;
+	int32	iOff;
+	int32	iLeast;
+
+	PlanAgain(uiLot, iStoreys);
+	iOver = CountFloor(uiLot) - iFloor;
+	if ((mpcLayout->GetLots()->Get(uiLot)->eUse != LU_Apartments) || (iOver >= 0))
+	{
+		return;
+	}
+	iBest = 0;
+	iLeast = -iOver * GAP_SHORT;
+	for (iMore = 1; iMore <= GAP_STOREYS; iMore++)
+	{
+		PlanAgain(uiLot, iStoreys + iMore);
+		iOver = CountFloor(uiLot) - iFloor;
+		iOff = (iOver < 0) ? -iOver * GAP_SHORT : iOver;
+		if (iOff < iLeast)
+		{
+			iLeast = iOff;
+			iBest = iMore;
+		}
+	}
+	PlanAgain(uiLot, iStoreys + iBest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cells of each storey that's built on the lot.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingPlanner::CountFloor(size uiLot)
+{
+	SLayoutLot*	psLot;
+	int32		iFloor;
+	int32		x;
+	int32		y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iFloor = 0;
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			iFloor += Greater((int32)GetCell(x, y)->uiStoreys - (int32)GetCell(x, y)->uiLow, 0);
+		}
+	}
+	return iFloor;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With its storeys as they were before, and nothing on it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanAgain(size uiLot, int32 iStoreys)
+{
+	SLayoutLot*	psLot;
+	int32		x;
+	int32		y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	psLot->iStoreys = iStoreys;
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			memset(GetCell(x, y), 0, sizeof(SBuiltCell));
+		}
+	}
+	Plan(uiLot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Adds the gaps that it needs to those it has.  True if there are any more.  There's none before its front, where its door has to be at the
+// pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::FindGaps(size uiLot, CGroundMaker* pcGround)
+{
+	SLayoutLot*	psLot;
+	int32		iSide;
+	int32		iWide;
+	bool		bMore;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	bMore = false;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((iSide != psLot->eFront) && (maiGaps[iSide] == 0) && IsSunk(psLot, (ECitySide)iSide, pcGround))
+		{
+			iWide = GetGapWide(psLot, (ECitySide)iSide);
+			maiGaps[iSide] = iWide;
+			bMore = bMore || (iWide > 0);
+		}
+	}
+	return bMore;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a wall on that side of the lot has ground against it that's higher than its own, and no other building.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsSunk(SLayoutLot* psLot, ECitySide eSide, CGroundMaker* pcGround)
+{
+	SBuiltCell*	psCell;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sNext;
+	int32		x;
+	int32		y;
+
+	sStep = GetSideStep(eSide);
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			sNext.Init(x + sStep.x, y + sStep.y);
+			if ((GetCell(x, y)->uiStoreys == 0) || (GetCell(x, y)->uiLow != 0) || !mpcLayout->IsInside(sNext.x, sNext.y) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == psLot))
+			{
+				continue;
+			}
+			psCell = GetCell(sNext.x, sNext.y);
+			if (((psCell->uiStoreys == 0) || (psCell->uiLow != 0)) && (pcGround->GetHeight(sNext.x, sNext.y) - pcGround->GetHeight(x, y) >= GROUND_DROP))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How wide a gap there's room for on that side, beside those it has: 0 if the lot's too narrow for any.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingPlanner::GetGapWide(SLayoutLot* psLot, ECitySide eSide)
+{
+	int32	iLeft;
+
+	iLeft = (IsAlongX(eSide) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight()) - maiGaps[eSide] - maiGaps[GetOppositeSide(eSide)];
+	if (iLeft - 2 >= GAP_WIDE_LEAST)
+	{
+		return 2;
+	}
+	return (iLeft - 1 >= BUILDING_NARROWEST) ? 1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lots are planned in turn, as a lot's kind is by what its neighbours
 // already are.  Its storeys become those of what's built.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::Plan(size uiLot)
 {
-	int32	i;
+	SLayoutLot*	psLot;
+	SInt32Vec2	sFirst;
+	int32		iAside;
+	int32		iBack;
+	int32		i;
 
-	mpsLot = mpcLayout->GetLots()->Get(uiLot);
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	mpsLot = psLot;
 	mpsBuilding = mpasBuildings->Get(uiLot);
 	memset(mpsBuilding, 0, sizeof(SLotBuilding));
 	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
@@ -152,6 +385,12 @@ void CBuildingPlanner::Plan(size uiLot)
 	}
 
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10001 + mpsLot->cRect.GetTop() * 769 + 5));
+	msLeft = *psLot;
+	mpsLot = &msLeft;
+	for (i = 0; i < CS_Max; i++)
+	{
+		MoveSideIn(&msLeft.cRect, (ECitySide)i, maiGaps[i]);
+	}
 	miLength = GetLotLength(mpsLot);
 	miDepth = GetLotDepth(mpsLot);
 	mbStreetBehind = !IsSeenSide(mpsLot->eFront);
@@ -181,11 +420,16 @@ void CBuildingPlanner::Plan(size uiLot)
 	PlaceCores();
 	PickLooks(uiLot);
 
-	mpsLot->iStoreys = 0;
+	//Its doors are as far along the whole of the lot.
+	sFirst = GetLotPlace(mpsLot, 0, 0);
+	GetPlaceInLot(psLot, sFirst.x, sFirst.y, &iAside, &iBack);
+	psLot->iStoreys = 0;
 	for (i = 0; i < mpsBuilding->iUnits; i++)
 	{
-		mpsLot->iStoreys = Greater(mpsLot->iStoreys, mpsBuilding->asUnits[i].iStoreys);
+		mpsBuilding->asUnits[i].iDoorAlong += iAside;
+		psLot->iStoreys = Greater(psLot->iStoreys, mpsBuilding->asUnits[i].iStoreys);
 	}
+	mpsLot = NULL;
 	mcRandom.Kill();
 }
 
@@ -636,7 +880,7 @@ void CBuildingPlanner::PlanBlock(void)
 		iYard = psPlan->iSideYard;
 		iYard = (iSide == mpsLot->eFront) ? psPlan->iFrontYard : iYard;
 		iYard = (iSide == GetOppositeSide(mpsLot->eFront)) ? psPlan->iBackYard : iYard;
-		MoveSideIn(&cRect, (ECitySide)iSide, iYard);
+		MoveSideIn(&cRect, (ECitySide)iSide, Greater(iYard - maiGaps[iSide], 0));
 	}
 	mpsBuilding->acTiers[0] = cRect;
 	mpsBuilding->aiStoreys[0] = mpsLot->iStoreys;

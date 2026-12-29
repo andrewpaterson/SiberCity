@@ -73,10 +73,7 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	}
 
 	cPlanner.Init(pcLayout, &masCells, &masBuildings);
-	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
-	{
-		cPlanner.Plan(uiLot);
-	}
+	cPlanner.PlanAll(mpcGround);
 	cPlanner.Kill();
 	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
 	{

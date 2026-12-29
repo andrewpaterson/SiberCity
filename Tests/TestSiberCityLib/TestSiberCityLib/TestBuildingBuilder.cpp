@@ -916,6 +916,78 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A building stands in its lot against ground that's higher than its own only if there's no room for a gap, or at its front.  The pavement
+// has a railing over whatever's lower, but for where it slopes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CheckGaps(CCityMaker* pcMaker)
+{
+	CArrayTemplate<uint8>	auiSunk;	//Of each lot.
+	CCityLayout*			pcLayout;
+	CCityGrid*				pcGrid;
+	SLayoutLot*				psLot;
+	SLayoutLot*				psNext;
+	SInt32Vec2				sStep;
+	SInt32Vec2				sNext;
+	int32					iSide;
+	int32					iRailed;
+	int32					iBare;
+	int32					iSunk;
+	int32					iWide;
+	int32					x;
+	int32					y;
+	bool					bWall;
+
+	pcLayout = &pcMaker->mcLayout;
+	pcGrid = &pcMaker->mcGrid;
+	InitFilled(&auiSunk, pcLayout->GetLots()->NumElements(), (uint8)0);
+	iRailed = 0;
+	iBare = 0;
+	iSunk = 0;
+	for (y = 1; y < pcLayout->GetDepth() - 1; y++)
+	{
+		for (x = 1; x < pcLayout->GetWidth() - 1; x++)
+		{
+			psLot = pcLayout->GetLotAt(x, y);
+			for (iSide = 0; (iSide < CS_Max) && (psLot != NULL) && !IsLineUse(psLot->eUse); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				sNext.Init(x + sStep.x, y + sStep.y);
+				psNext = pcLayout->GetLotAt(sNext.x, sNext.y);
+				if ((psNext == psLot) || ((psNext != NULL) && IsLineUse(psNext->eUse)) || (pcGrid->GetGroundHeight(sNext.x, sNext.y) - pcGrid->GetGroundHeight(x, y) < GROUND_DROP) ||
+					(pcGrid->GetPattern(sNext.x, sNext.y, pcGrid->GetGroundLevel(sNext.x, sNext.y) + 1).uiPattern != PATTERN_AIR))
+				{
+					continue;
+				}
+				if (pcGrid->GetPattern(x, y, pcGrid->GetGroundLevel(x, y) + 1).uiPattern == PATTERN_AIR)
+				{
+					if ((pcLayout->GetGround(sNext.x, sNext.y) == CG_Pavement) && (pcGrid->GetSlope(sNext.x, sNext.y) == SLOPE_FLAT))
+					{
+						iRailed += pcGrid->HasProps(sNext.x, sNext.y) ? 1 : 0;
+						iBare += pcGrid->HasProps(sNext.x, sNext.y) ? 0 : 1;
+					}
+					continue;
+				}
+				bWall = pcGrid->HasSolid(x * PATTERN_SIZE + PATTERN_SIZE / 2 + ((sStep.x > 0) ? PATTERN_SIZE / 2 - 1 : sStep.x * PATTERN_SIZE / 2),
+										 y * PATTERN_SIZE + PATTERN_SIZE / 2 + ((sStep.y > 0) ? PATTERN_SIZE / 2 - 1 : sStep.y * PATTERN_SIZE / 2), pcGrid->GetGroundHeight(x, y) + 2, 1);
+				iWide = (sStep.x != 0) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+				if (bWall && (iSide != psLot->eFront) && (iWide > BUILDING_NARROWEST) && (*auiSunk.Get(pcLayout->GetCell(x, y)->uiLot) == 0))
+				{
+					*auiSunk.Get(pcLayout->GetCell(x, y)->uiLot) = 1;
+					iSunk++;
+				}
+			}
+		}
+	}
+	AssertTrue(iSunk <= 3);
+	AssertTrue(iRailed > 500);
+	AssertTrue(iBare * 50 < iRailed);
+	auiSunk.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Two small cities', a whole one's with its canal and railway, and those of
 // ones with every kind of building.  Between them they have some of nearly
 // everything.
@@ -945,6 +1017,7 @@ void TestPropsOfCity(void)
 	cMaker.Make(1);
 	CheckCityProps(&cMaker, aiProps);
 	AssertTrue(CheckWholeWalls(&cMaker) > 100);
+	CheckGaps(&cMaker);
 	cMaker.Kill();
 	for (i = 1; i <= 3; i++)
 	{

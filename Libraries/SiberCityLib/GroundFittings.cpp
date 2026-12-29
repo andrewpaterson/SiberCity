@@ -544,12 +544,69 @@ void CGroundFittings::PutEdges(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && mpcOpen->IsOpen(x, y); iSide++)
+			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
-				PutEdge(x, y, (ECitySide)iSide);
+				if (mpcOpen->IsOpen(x, y))
+				{
+					PutEdge(x, y, (ECitySide)iSide);
+				}
+				else
+				{
+					PutDropRail(x, y, (ECitySide)iSide);
+				}
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along the pavement or a building's yard where the lot beside it is a drop down, but for where it's gone down to by steps or a way in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutDropRail(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sNext;
+
+	sNext = GetSideStep(eSide);
+	sNext.Init(x + sNext.x, y + sNext.y);
+	if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == NULL) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == mpcLayout->GetLotAt(x, y)) ||
+		IsLineUse(mpcLayout->GetLotAt(sNext.x, sNext.y)->eUse) || (mpcBuildings->GetStoreys(x, y) > 0) || (mpcBuildings->GetStoreys(sNext.x, sNext.y) > 0) ||
+		(mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(sNext.x, sNext.y) < GROUND_DROP))
+	{
+		return;
+	}
+	if ((mpcLayout->GetGround(x, y) != CG_Pavement) && ((mpcLayout->GetGround(x, y) != CG_Lot) || IsLineUse(mpcLayout->GetLotAt(x, y)->eUse) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y)))
+	{
+		return;
+	}
+	if (HasOnlyRailings(x, y))
+	{
+		Put(x, y, PR_ParkRailing, (uint8)eSide);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing else is there: at a corner there's one on each side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasOnlyRailings(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (GetPlainProp(psProp->uiProp) != PR_ParkRailing)
+		{
+			return false;
+		}
+		psProp++;
+	}
+	return true;
 }
 
 
@@ -639,7 +696,7 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 
 	//Beside a road that a car park's cars come in by there's nothing.
 	uiNext = mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot;
-	bDrop = mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(x + sStep.x, y + sStep.y) >= 3;
+	bDrop = mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(x + sStep.x, y + sStep.y) >= GROUND_DROP;
 	eEdge = mpcOpen->GetEdge(uiLot);
 	if (bDrop && ((eEdge == OE_None) || (eEdge == OE_BrokenWall)))
 	{
