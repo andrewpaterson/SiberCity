@@ -71,12 +71,13 @@ struct SStreetFeatures
 	uint8	uiLine;			//EStreetLine.
 	uint8	uiLineSide;
 	uint8	uiKerbs;		//The sides a kerb is between: a pavement has it, a carriageway a gutter beside it.
-	uint8	uiDropped;		//The kerbs that are level with the road.
+	uint8	uiDropped;		//The kerbs that come down to the road.
 	uint8	uiCrossings;	//The kerbs people cross at.
 	uint8	uiCorners;		//The corners only a corner of the carriageway touches.
 	uint8	uiThing;		//EStreetThing.
 	uint8	uiThingSide;
-	uint8	auiPad[3];
+	uint8	uiDrive;		//Not 0 for a pavement that vehicles are driven over.
+	uint8	auiPad[2];
 };
 
 
@@ -84,7 +85,7 @@ struct SStreetFeatures
 //and as props the lamps and what else stands there.  The lots are left as bare ground.
 //
 //A road's surface is fine cell 0 and a pavement's 1, so a kerb is the one cell step between them.  An alley is level
-//with the pavement, which it meets at a dropped kerb.
+//with the pavement, which comes down to the road before it by a dropped kerb.
 class CStreetBuilder
 {
 protected:
@@ -100,6 +101,7 @@ public:
 	void			Build(void);
 	void			GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void			Park(CBusLines* pcBuses);
+	void			OpenKerbs(void);
 	int32			GetPavementDepth(int32 x, int32 y, ECitySide eKerb);
 	ECityDistrict	GetDistrictBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsParking(int32 x, int32 y, ECitySide eKerb);
@@ -113,11 +115,15 @@ protected:
 	bool			IsRoadway(int32 x, int32 y);
 	bool			IsWayInBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
+	bool			IsDrive(int32 x, int32 y);
+	void			OpenKerb(SInt32Vec2 sNose, ECitySide eFront);
+	STurnedPattern	GetMade(SStreetFeatures* psFeatures);
 };
 
 
 void	MakeStreetPattern(SStreetFeatures* psFeatures, SFinePattern* psPattern);
 bool	GetStreetProp(SStreetFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
+bool	IsWayIn(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eKerb);
 
 
 #endif // __STREET_BUILDER_H__

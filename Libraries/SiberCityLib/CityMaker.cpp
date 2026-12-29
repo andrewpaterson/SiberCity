@@ -238,6 +238,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cParking.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	muiServiceVehicles = cParking.ParkAll();
 	cParking.Kill();
+	cStreets.OpenKerbs();
 	cLineFittings.Init(&mcLayout, &mcGrid);
 	cLineFittings.FitAll();
 	cLineFittings.Kill();

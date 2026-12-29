@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
+#include "SiberCityLib/StreetBuilder.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
 #include "TestLib/Assert.h"
@@ -193,6 +194,66 @@ static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* p
 	AssertInt(0, iWrong);
 	AssertTrue(iSolid * 10000 < iSteps);
 	AssertTrue(iTouched * 200 < iSteps);		//Where a wall leaves less than a lane to turn in, they pass within a hand's breadth.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's driven over a kerb but where it's dropped, all as wide as that takes, and the pavement there's concrete.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDroppedKerbs(CCityMaker* pcMaker, CCityTraffic* pcTraffic)
+{
+	CDriveWays*	pcWays;
+	SDriveWay	sWay;
+	SDriveEnd*	psEnd;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sHeading;
+	SInt32Vec2	sLast;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sStep;
+	size		ui;
+	int32		iAt;
+	int32		iAside;
+	int32		iKerbs;
+	int32		iWrong;
+	uint8		uiKerb;
+
+	pcWays = pcTraffic->GetDriveWays();
+	iKerbs = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
+	{
+		psEnd = pcWays->GetEnd(ui);
+		if (!pcWays->IsReached((uint16)ui) || psEnd->bKerb || !pcWays->FindWayOut((uint16)ui, &sWay))
+		{
+			continue;
+		}
+		uiKerb = GetSideAfter(pcTraffic->GetLane(psEnd->uiLane)->uiSide);
+		sStep = GetSideStep(GetSideAfter(uiKerb));
+		sLast.Init(-1, -1);
+		for (iAt = 0; iAt < sWay.iLength; iAt += TRAFFIC_CELL / 8)
+		{
+			pcWays->GetSpot(&sWay, iAt, &sPlace, &sHeading);
+			if (pcMaker->mcLayout.GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) <= CG_Street)
+			{
+				break;
+			}
+			sLast = sPlace;
+		}
+		if ((sLast.x < 0) || (pcMaker->mcLayout.GetGround(sLast.x / TRAFFIC_CELL, sLast.y / TRAFFIC_CELL) != CG_Pavement))
+		{
+			continue;
+		}
+		iKerbs++;
+		for (iAside = -1; iAside <= 1; iAside += 2)
+		{
+			sCell.Init((sLast.x + sStep.x * iAside * TRAFFIC_CELL * 3 / 8) / TRAFFIC_CELL, (sLast.y + sStep.y * iAside * TRAFFIC_CELL * 3 / 8) / TRAFFIC_CELL);
+			iWrong += (IsWayIn(&pcMaker->mcGrid, sCell, (ECitySide)uiKerb) && (pcMaker->mcGrid.GetGroundKind(sCell.x, sCell.y) != FK_PavingSlab)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iKerbs > 100);
 }
 
 
@@ -472,6 +533,7 @@ void TestDriveWays(void)
 	cTraffic.Init();
 	cTraffic.Make(&cMaker, &cPaths, 1);
 	TestWays(&cMaker, &cTraffic, &cPaths);
+	TestDroppedKerbs(&cMaker, &cTraffic);
 	TestPlacesInRoads(&cMaker, &cTraffic, &cPaths);
 	TestRoutes(&cMaker, &cTraffic);
 	cTraffic.Kill();

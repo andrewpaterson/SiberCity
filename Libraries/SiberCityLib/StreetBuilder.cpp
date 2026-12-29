@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "CityTraffic.h"
 #include "LineBuilder.h"
+#include "ParkingPlaces.h"
 #include "ServiceParking.h"
 #include "TableRows.h"
 #include "StreetBuilder.h"
@@ -130,32 +131,59 @@ void MakePavement(SStreetFeatures* psFeatures, SFinePattern* psGround)
 	ECitySide	eSide;
 	int32		iSide;
 	int32		iMask;
-	uint16		uiKerb;
 
 	FillPattern(psGround, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z, FK_Concrete);
-	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, FK_PavingSlab);
+	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, (psFeatures->uiDrive != 0) ? FK_Concrete : FK_PavingSlab);
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		if ((psFeatures->uiCrossings & (1 << iSide)) != 0)
 		{
-			FillSide(psGround, (ECitySide)iSide, 0, PATTERN_SIZE, 1, 3, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
+			FillSide(psGround, (ECitySide)iSide, 0, PATTERN_SIZE, KERB_RAMP, KERB_RAMP + 2, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
 		}
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		iMask = 1 << iSide;
 		eSide = (ECitySide)iSide;
-		if ((psFeatures->uiKerbs & iMask) != 0)
+		if ((psFeatures->uiKerbs & psFeatures->uiDropped & iMask) != 0)
 		{
-			uiKerb = ((psFeatures->uiDropped & iMask) != 0) ? FK_DroppedKerb : FK_ConcreteKerb;
-			FillSide(psGround, eSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, uiKerb);
+			FillSide(psGround, eSide, 0, PATTERN_SIZE, 0, KERB_RAMP, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_DroppedKerb);
+		}
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		iMask = 1 << iSide;
+		eSide = (ECitySide)iSide;
+		if ((psFeatures->uiKerbs & ~psFeatures->uiDropped & iMask) != 0)
+		{
+			FillSide(psGround, eSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_ConcreteKerb);
 		}
 		if ((psFeatures->uiCorners & iMask) != 0)
 		{
 			FillSide(psGround, eSide, 0, 1, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_ConcreteKerb);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether that side of a game cell of the pavement has a kerb that's dropped for vehicles to come over, and not only for people to cross.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsWayIn(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eKerb)
+{
+	const SFinePattern*	psPattern;
+	STurnedPattern		sPattern;
+	SInt32Vec2			sKerb;
+	SInt32Vec2			sIn;
+
+	sPattern = pcGrid->GetPattern(sCell.x, sCell.y, pcGrid->GetGroundLevel(sCell.x, sCell.y));
+	psPattern = pcGrid->GetPatterns()->Get(sPattern.uiPattern);
+	GetSidePlace(eKerb, PATTERN_SIZE / 2, 0, &sKerb.x, &sKerb.y);
+	GetSidePlace(eKerb, PATTERN_SIZE / 2, KERB_RAMP, &sIn.x, &sIn.y);
+	return (GetTurnedKind(psPattern, sPattern.uiTurn, sKerb.x, sKerb.y, PAVEMENT_SURFACE_Z) == FK_DroppedKerb) && (GetTurnedKind(psPattern, sPattern.uiTurn, sIn.x, sIn.y, PAVEMENT_SURFACE_Z) != FK_TactilePaving);
 }
 
 
@@ -248,9 +276,7 @@ void CStreetBuilder::Kill(void)
 void CStreetBuilder::Build(void)
 {
 	SStreetFeatures		sFeatures;
-	SFinePattern		sPattern;
-	STurnedPattern*		psMade;
-	bool				bAdded;
+	STurnedPattern		sMade;
 	uint16				uiProp;
 	uint8				uiTurn;
 	int32				x;
@@ -261,19 +287,35 @@ void CStreetBuilder::Build(void)
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
 			GetFeatures(x, y, &sFeatures);
-			psMade = mcMade.FindOrAdd(&sFeatures, &bAdded);
-			if (bAdded)
-			{
-				MakeStreetPattern(&sFeatures, &sPattern);
-				*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
-			}
-			mpcGrid->SetColumn(x, y, psMade, 1);
+			sMade = GetMade(&sFeatures);
+			mpcGrid->SetColumn(x, y, &sMade, 1);
 			if (GetStreetProp(&sFeatures, &uiProp, &uiTurn))
 			{
 				mpcGrid->PutProp(x, y, 0, GetPropDesign(uiProp, GetChance(mpcLayout->GetCell(x, y)->uiRoad, uiProp, CH_StreetDesign)), uiTurn);
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same pattern for the same features.
+//
+//////////////////////////////////////////////////////////////////////////
+STurnedPattern CStreetBuilder::GetMade(SStreetFeatures* psFeatures)
+{
+	SFinePattern	sPattern;
+	STurnedPattern*	psMade;
+	bool			bAdded;
+
+	psMade = mcMade.FindOrAdd(psFeatures, &bAdded);
+	if (bAdded)
+	{
+		MakeStreetPattern(psFeatures, &sPattern);
+		*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
+	}
+	return *psMade;
 }
 
 
@@ -572,6 +614,7 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 
 	iKerbs = 0;
 	iKerb = 0;
+	psDest->uiDrive = IsDrive(x, y) ? 1 : 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		iMask = 1 << iSide;
@@ -631,6 +674,113 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether vehicles come over the pavement there, from a kerb that they're driven over to the lot behind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetBuilder::IsDrive(int32 x, int32 y)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+	int32		iSide;
+	int32		i;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		sCell.Init(x, y);
+		for (i = 0; (i < PAVEMENT_MOST) && (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement); i++)
+		{
+			sCell += sStep;
+		}
+		if (IsRoadway(sCell.x, sCell.y) && ((mpcLayout->GetCell(sCell.x, sCell.y)->uiMarks & LAYOUT_CROSSING) == 0) && IsWayInBehind(x, y, (ECitySide)iSide))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kerb's dropped before each of the vehicles that the city's services keep, once those have been parked: they're driven straight out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetBuilder::OpenKerbs(void)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			for (uiProps = (mpcLayout->GetGround(x, y) == CG_Lot) ? mpcGrid->GetProps(x, y, &psProp) : 0; uiProps > 0; uiProps--)
+			{
+				if (IsOwnVehicle(psProp->uiProp) && !IsTail(psProp->uiProp))
+				{
+					OpenKerb(SInt32Vec2(x, y), (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
+					break;		//The props are put elsewhere while what's before it is changed.
+				}
+				psProp++;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As wide as it needs to turn, where nothing stands and nothing else has changed the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetBuilder::OpenKerb(SInt32Vec2 sNose, ECitySide eFront)
+{
+	SStreetFeatures	sFeatures;
+	STurnedPattern	sPattern;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sFirst;
+	SInt32Vec2		sCell;
+	int32			iAside;
+	int32			i;
+	bool			bClear;
+
+	sStep = GetSideStep(eFront);
+	while (mpcLayout->GetGround(sNose.x, sNose.y) == CG_Lot)
+	{
+		sNose += sStep;
+	}
+	for (iAside = -1; iAside <= 1; iAside++)
+	{
+		sFirst.Init(sNose.x - iAside * sStep.y, sNose.y + iAside * sStep.x);
+		bClear = true;
+		sCell = sFirst;
+		for (i = 0; bClear && (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement); i++)
+		{
+			GetFeatures(sCell.x, sCell.y, &sFeatures);
+			sPattern = mpcGrid->GetPattern(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y));
+			bClear = !mpcGrid->HasProps(sCell.x, sCell.y) && (sPattern.uiPattern == GetMade(&sFeatures).uiPattern);
+			sCell += sStep;
+		}
+		if (!bClear || !IsRoadway(sCell.x, sCell.y) || ((mpcLayout->GetCell(sCell.x, sCell.y)->uiMarks & LAYOUT_CROSSING) != 0))
+		{
+			continue;
+		}
+		for (sCell = sFirst; mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement; sCell += sStep)
+		{
+			GetFeatures(sCell.x, sCell.y, &sFeatures);
+			sFeatures.uiDrive = 1;
+			sFeatures.uiDropped = (uint8)(sFeatures.uiDropped | (sFeatures.uiKerbs & (1 << eFront)));
+			mpcGrid->SetPattern(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y), GetMade(&sFeatures));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many game cells of pavement there are behind the one at the kerb.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -680,7 +830,13 @@ bool CStreetBuilder::IsWayInBehind(int32 x, int32 y, ECitySide eKerb)
 	}
 	iAlong = (sStep.x != 0) ? y - psLot->cRect.GetTop() : x - psLot->cRect.GetLeft();
 	iLength = (sStep.x != 0) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
-	return abs(2 * iAlong + 1 - iLength) <= WAY_IN_WIDE;
+	if (abs(2 * iAlong + 1 - iLength) <= WAY_IN_WIDE)
+	{
+		return true;
+	}
+	//The bay before it may be half over it as well.
+	iAlong--;
+	return (psLot->eUse == LU_CarPark) && (eKerb == psLot->eFront) && (abs(2 * iAlong + 1 - iLength) <= WAY_IN_WIDE) && ((iAlong - CAR_PARK_LANE) % PARKING_BAY_CELLS == 1);
 }
 
 

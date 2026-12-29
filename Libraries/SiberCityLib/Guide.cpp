@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CUT_EDGE_COLOUR		GetColour(0x7f9894)
 #define GUIDE_WIRE_PERCENT	50		//The brightness of a fence's wire, of 100 of its rails'.
 #define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
+#define GUIDE_RAMP_PERCENT	84		//The brightness of a dropped kerb's slope, of 100 of what's level.
 #define GUIDE_RISE_PARTS	20		//A step of the ground is a fine cell up over the whole tile across: 2 * GUIDE_HEIGHT_STEPS for
 #define GUIDE_RISE			3		//PATTERN_SIZE * GUIDE_ACROSS is this many of those parts.
 #define PLACE_LONG			6		//Of the tile's 8 fine cells: what's as long goes along it.
@@ -685,11 +686,40 @@ static const SSightLines* GetSightLines(uint8 uiSlope)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a line of sight ends in a dropped kerb's cell, which is only filled up to its slope: what's gone over that comes down on it,
+// there or in the next.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsHitInRamp(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, bool* pbOverRamp)
+{
+	int32	iStep;
+	size	uiCell;
+
+	uiCell = psCell->uiCell & SIGHT_CELL_MASK;
+	for (iStep = psCell->uiStep; (iStep > 0) && SetHitStep(psHit, uiSlope, sPlace.x, sPlace.y, iStep); iStep--)
+	{
+		if ((psHit->z < 0) || !IsInTile(psHit) || (GetFineIndex(psHit->x, psHit->y, psHit->z) != uiCell))
+		{
+			return false;
+		}
+		if (psHit->iHigh % (2 * GUIDE_HEIGHT_STEPS) < GetRampRise(psPattern, 0, psHit->iX, psHit->iY, psHit->z, GUIDE_ACROSS, 2 * GUIDE_HEIGHT_STEPS))
+		{
+			psHit->eFace = *pbOverRamp ? GF_Top : psHit->eFace;
+			return true;
+		}
+		*pbOverRamp = true;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a line of sight ends in a cell that it goes into, and as what.  A hole in a fence is as if nothing was there: on a
 // slope it's looked for at each step in the cell, as its tops aren't level.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace)
+static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, bool* pbOverRamp)
 {
 	int32	iStep;
 	size	uiCell;
@@ -698,6 +728,7 @@ static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 	psHit->uiKind = ((psCell->uiCell & SIGHT_EARTH) != 0) ? (uint16)FK_Earth : psPattern->auiKinds[uiCell];
 	if (psHit->uiKind == FK_Air)
 	{
+		*pbOverRamp = false;
 		return false;
 	}
 	SetHitStep(psHit, uiSlope, sPlace.x, sPlace.y, psCell->uiStep);
@@ -707,6 +738,11 @@ static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 	{
 		psHit->eFace = GF_Top;		//Less than a pixel of its side, that would be a dotted line between it and the next.
 	}
+	if (psHit->uiKind == FK_DroppedKerb)
+	{
+		return IsHitInRamp(psHit, psPattern, uiSlope, psCell, sPlace, pbOverRamp);
+	}
+	*pbOverRamp = false;
 	if ((psHit->z < 0) || !IsFence(psHit->uiKind))
 	{
 		return true;
@@ -736,13 +772,15 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 	const SSightCell*	psEnd;
 	const uint32*		puiPixel;
 	SInt32Vec2			sPlace;
+	bool				bOverRamp;
 
+	bOverRamp = false;
 	sPlace = GetSightPlace(uiSlope, x, y);
 	puiPixel = psLines->auiPixels.GetData() + (size)y * PICTURE_WIDTH + x;
 	psEnd = psLines->asCells.GetData() + puiPixel[1];
 	for (psCell = psLines->asCells.GetData() + puiPixel[0]; psCell < psEnd; psCell++)
 	{
-		if (IsHitInCell(psHit, psPattern, uiSlope, psCell, sPlace))
+		if (IsHitInCell(psHit, psPattern, uiSlope, psCell, sPlace, &bOverRamp))
 		{
 			return true;
 		}
@@ -834,7 +872,7 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 	{
 		return sColour;
 	}
-	iBright = GetBrightness(psHit->uiKind, psHit->eFace);
+	iBright = GetBrightness(psHit->uiKind, psHit->eFace) * ((psHit->uiKind == FK_DroppedKerb) ? GUIDE_RAMP_PERCENT : 100) / 100;
 	return GetGuideColour(psHit->uiKind, IsInJoint(psPattern, psHit) ? iBright * GUIDE_JOINT_PERCENT / 100 : iBright);
 }
 

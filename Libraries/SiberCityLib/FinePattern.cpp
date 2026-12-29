@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "CityLayout.h"
 #include "FinePattern.h"
 
 
@@ -159,6 +160,40 @@ uint16 GetTurnedKind(const SFinePattern* psPattern, uint8 uiTurn, int32 x, int32
 
 	GetSidePlace((PATTERN_TURNS - uiTurn) & (PATTERN_TURNS - 1), x, y, &iX, &iY);
 	return psPattern->auiKinds[GetFineIndex(iX, iY, z)];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How high a dropped kerb is at a place in one of its fine cells, of iFull: nothing at the road and all of it KERB_RAMP fine cells in.
+// The place is in iUnit to a fine cell, and z is the fine cell's.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetRampRise(const SFinePattern* psPattern, uint8 uiTurn, int32 iX, int32 iY, int32 z, int32 iUnit, int32 iFull)
+{
+	int32	iRise;
+	int32	iIn;
+	int32	iSide;
+	int32	x;
+	int32	y;
+
+	iRise = iFull;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		GetSidePlace(iSide, PATTERN_SIZE / 2, 0, &x, &y);
+		if (GetTurnedKind(psPattern, uiTurn, x, y, z) == FK_DroppedKerb)
+		{
+			switch (iSide)
+			{
+			case CS_North:	iIn = iY;							break;
+			case CS_East:	iIn = PATTERN_SIZE * iUnit - iX;	break;
+			case CS_South:	iIn = PATTERN_SIZE * iUnit - iY;	break;
+			default:		iIn = iX;							break;
+			}
+			iRise = Lesser(iRise, iIn * iFull / (KERB_RAMP * iUnit));
+		}
+	}
+	return iRise;
 }
 
 

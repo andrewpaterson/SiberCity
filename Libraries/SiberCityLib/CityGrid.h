@@ -91,6 +91,7 @@ public:
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
 	uint16				GetGroundKind(int32 x, int32 y);
+	int32				GetRamp(int32 iFineX, int32 iFineY, int32 iFull);
 	int32				GetStoreyLevel(int32 x, int32 y, int32 iStorey);
 	int32				GetStoreyHeight(int32 x, int32 y, int32 iStorey);
 	bool				IsSameGround(int32 x, int32 y, int32 iOtherX, int32 iOtherY);

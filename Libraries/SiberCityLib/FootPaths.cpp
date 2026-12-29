@@ -1190,6 +1190,26 @@ int32 CFootPaths::FindHigh(int32 x, int32 y) { return (mpcLayout->IsInside(x, y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether any of a layer of a pattern's fine cells is of that kind.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasKind(const SFinePattern* psPattern, uint16 uiKind, int32 z)
+{
+	int32	i;
+
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		if (psPattern->auiKinds[GetFineIndex(i % PATTERN_SIZE, i / PATTERN_SIZE, z)] == uiKind)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::FindLayers(void)
@@ -1216,6 +1236,7 @@ void CFootPaths::FindLayers(void)
 			{
 				uiSolid += IsFineKindSolid(psPattern->auiKinds[GetFineIndex(i % PATTERN_SIZE, i / PATTERN_SIZE, z)]) ? 1 : 0;
 			}
+			uiSolid -= HasKind(psPattern, FK_DroppedKerb, z) ? 1 : 0;		//It slopes, so it's not as high all over.
 			psLayers->uiAny |= (uint8)((uiSolid > 0) ? 1 << z : 0);
 			psLayers->uiAll |= (uint8)((uiSolid == PATTERN_SIZE * PATTERN_SIZE) ? 1 << z : 0);
 		}
@@ -1390,14 +1411,22 @@ int32 CFootPaths::FindSurface(int32 iFineX, int32 iFineY)
 	int32	z;
 	int32	iMask;
 	int32	iRise;
+	int32	iDown;
+	uint16	uiKind;
 
 	x = iFineX >> PATTERN_SHIFT;
 	y = iFineY >> PATTERN_SHIFT;
 	iMask = PATTERN_SIZE - 1;
+	iDown = 0;
 	z = mpcGrid->GetGroundHeight(x, y) + 1;
 	iRise = GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)((iFineX & iMask) * 2 + 1), (uint8)((iFineY & iMask) * 2 + 1));
-	z += IsFineKindSolid(mpcGrid->GetKind(iFineX, iFineY, z + GetWholeRise(iRise))) ? 1 : 0;
-	return z * WALK_UNITS + iRise * WALK_UNITS / GROUND_RISE_PARTS;
+	uiKind = mpcGrid->GetKind(iFineX, iFineY, z + GetWholeRise(iRise));
+	z += IsFineKindSolid(uiKind) ? 1 : 0;
+	if (uiKind == FK_DroppedKerb)
+	{
+		iDown = WALK_UNITS - mpcGrid->GetRamp(iFineX, iFineY, WALK_UNITS);
+	}
+	return z * WALK_UNITS + iRise * WALK_UNITS / GROUND_RISE_PARTS - iDown;
 }
 
 

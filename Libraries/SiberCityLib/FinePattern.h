@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PATTERN_CELLS		512
 #define PATTERN_AIR			0		//The pattern a table starts with, all air.
+#define KERB_RAMP			3		//Fine cells in from its side that a dropped kerb takes to come up from the road.
 
 
 //A game cell's worth of fine cells, each an EFineKind: x (eastwards) first, then y (southwards), then z (up).
@@ -53,6 +54,7 @@ void		FillSide(SFinePattern* psPattern, ECitySide eSide, int32 iFrom, int32 iTo,
 void		GetSidePlace(int32 iSide, int32 iAlong, int32 iIn, int32* px, int32* py);
 void		TurnPattern(SFinePattern* psDest, const SFinePattern* psSource, uint8 uiTurn);
 uint16		GetTurnedKind(const SFinePattern* psPattern, uint8 uiTurn, int32 x, int32 y, int32 z);
+int32		GetRampRise(const SFinePattern* psPattern, uint8 uiTurn, int32 iX, int32 iY, int32 z, int32 iUnit, int32 iFull);
 bool		IsPatternEmpty(const SFinePattern* psPattern);
 void		MakeClassBlock(const SFinePattern* psPattern, SClassBlock* psDest);
 EFineClass	GetOnlyClass(const SFinePattern* psPattern);

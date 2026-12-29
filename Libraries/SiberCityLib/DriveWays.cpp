@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "DriveWays.h"
 #include "ParkingPlaces.h"
+#include "StreetBuilder.h"
 
 
 #define DRIVE_ENDS			(4 * TRAFFIC_CELL)	//Of a lane: nothing comes onto it or leaves it within that of a junction.
@@ -323,8 +324,8 @@ bool CDriveWays::FindOpen(SInt32Vec2 sFrom, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game cells of the pavement along a lane that can be driven over to it, where nobody parks in the road between
-// nor right beside that.
+// The game cells of the pavement along a lane that can be driven over to it: where the kerb's dropped for that, and nobody parks in the
+// road between nor right beside that.
 //
 //////////////////////////////////////////////////////////////////////////
 void CDriveWays::AddKerbs(uint16 uiLane)
@@ -350,7 +351,7 @@ void CDriveWays::AddKerbs(uint16 uiLane)
 			sCell.x += sStep.y;		//What's left of east is north.
 			sCell.y -= sStep.x;
 		}
-		if (bRoom && (i < DRIVE_KERB_FAR) && mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && IsRoom(sCell.x, sCell.y) && (*GetToRoad(sCell) == 0))
+		if (bRoom && (i < DRIVE_KERB_FAR) && mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && IsRoom(sCell.x, sCell.y) && (*GetToRoad(sCell) == 0) && IsWayIn(&mpcCity->mcGrid, sCell, (ECitySide)GetSideAfter(psLane->uiSide)))
 		{
 			*GetToRoad(sCell) = (uint8)(1 << GetSideAfter(psLane->uiSide));
 			masCells.Add(&sCell);

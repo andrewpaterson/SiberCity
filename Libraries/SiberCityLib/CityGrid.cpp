@@ -311,6 +311,24 @@ uint16 CCityGrid::GetGroundKind(int32 x, int32 y) { return GetPatternKind(x * PA
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high a dropped kerb is over the road in the middle of a fine cell of it, of iFull.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGrid::GetRamp(int32 iFineX, int32 iFineY, int32 iFull)
+{
+	STurnedPattern	sPattern;
+	int32			x;
+	int32			y;
+
+	x = iFineX >> PATTERN_SHIFT;
+	y = iFineY >> PATTERN_SHIFT;
+	sPattern = GetPattern(x, y, GetGroundLevel(x, y));
+	return GetRampRise(mpcPatterns->Get(sPattern.uiPattern), sPattern.uiTurn, (iFineX & (PATTERN_SIZE - 1)) * 2 + 1, (iFineY & (PATTERN_SIZE - 1)) * 2 + 1, PROP_FOOT - 1, 2, iFull);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The slope that a pattern there is drawn on: its own if it leans, or the ground's.
 //
 //////////////////////////////////////////////////////////////////////////
