@@ -673,7 +673,14 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	}
 	if (pcPeople->GetGangOf(uiWho) != GANG_NONE)
 	{
-		cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Leads the " : "One of the ");
+		if (pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiKind == GK_Family)
+		{
+			cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Runs the " : ((pcPeople->GetBookkeeper(pcPeople->FindFamilyOf(uiWho)) == uiWho) ? "Keeps the books of the " : "A lieutenant of the "));
+		}
+		else
+		{
+			cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Leads the " : "One of the ");
+		}
 		pcPeople->AppendGangName(&cJob.szText, pcPeople->GetGangOf(uiWho));
 		return;
 	}

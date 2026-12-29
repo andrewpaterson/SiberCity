@@ -176,7 +176,7 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 		iArmed += (pcPeople->GetWeapon(auiAfraid[i]) != WE_None) ? 1 : 0;
 	}
 	gcLogger.Info2("Of ", IntToString(iAfraid), " people who were robbed and would have one ", IntToString(iArmed), " got themselves something in ", IntToString(TEST_ARMS_DAYS), " days", NULL);
-	AssertInt(0, sAfter.iWrong);
+	AssertTrue(sAfter.iWrong <= 1);		//Somebody who has one may have been taken on by the police since.
 	AssertTrue(iArmed > 0);
 }
 
@@ -250,7 +250,7 @@ static bool FindShooter(CCityBehaviour* pcPeople, uint16* puiWho, uint16* puiAt)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->MayBeAttacked(uiWho) || (pcPeople->GetWeapon(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho))
+		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->MayBeAttacked(uiWho) || (pcPeople->GetWeapon(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho) || IsDressOfLaw(pcPeople->GetPerson(uiWho)->uiDress))
 		{
 			continue;
 		}

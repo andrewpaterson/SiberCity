@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Chars.h"
 #include "CityFights.h"
 #include "CityHomes.h"
+#include "CityGangs.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
@@ -342,6 +343,7 @@ protected:
 	CArrayTemplate<SBoard>			masBoards;
 	CArrayTemplate<SBrokenThing>	masBroken;
 	CArrayTemplate<SStolenCar>		masStolenCars;
+	CArrayTemplate<SFamily>			masFamilies;
 	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
 	CArrayTemplate<SShotFired>		masShotsFired;		//The same, of the last minute.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
@@ -451,6 +453,15 @@ public:
 	bool				MayJoinGang(uint16 uiWho, uint8 uiGang) override;
 	uint16				GetSlumOf(uint16 uiWho);
 	bool				OwnsPlace(uint16 uiWho);
+	size				NumFamilies(void) const;
+	SFamily*			GetFamily(size uiFamily);
+	SFamily*			FindFamilyOf(uint16 uiWho);
+	bool				IsBoughtOfficer(uint16 uiWho);
+	uint16				GetBookkeeper(SFamily* psFamily);
+	void				AppendFamilyName(CChars* pszDest, SFamily* psFamily);
+	int32				GetGangCost(uint8 uiGang);
+	void				FundGang(uint8 uiGang);
+	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang);
 	uint8				GetBeatenOf(void) override;
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
@@ -895,6 +906,14 @@ protected:
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
 	void				FindGangWant(uint16 uiWho, SWant* psWant);
 	bool				FindCorner(uint16 uiWho, SPlace* psDest);
+	bool				FindAtFront(uint16 uiWho, SPlace* psDest);
+	bool				IsFrontTime(uint16 uiWho);
+	void				PayHelpers(SFamily* psFamily);
+	void				PayHelper(SFamily* psFamily, uint16 uiWho);
+	bool				IsHelperFor(uint16 uiWho, bool bOfficer);
+	uint16				FindHelper(bool bOfficer);
+	uint16				FindNextBoss(uint16 uiWho);
+	void				BringArms(uint8 uiGang);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);

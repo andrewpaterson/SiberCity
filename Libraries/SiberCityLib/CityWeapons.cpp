@@ -70,6 +70,24 @@ static const SArmedTerms gasArmed[] =
 };
 
 
+//The same of 100, for those in a gang.
+struct SGangArms
+{
+	uint8	uiThing;
+	uint8	auiOf[GK_Num];	//By EGangKind.
+};
+
+
+static const SGangArms gasGangArms[] =
+{
+	{ VA_Pipe,				{35,	10,		0} },
+	{ VA_Knife,				{35,	20,		5} },
+	{ VA_SmuggledPistol,	{8,		46,		60} },
+	{ VA_SmuggledShotgun,	{1,		6,		5} },
+	{ VA_SmuggledAutomatic,	{0,		4,		10} },
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // What somebody has always had, or VALUABLE_NONE for most.  Always the same for one person.  Nobody young, and nobody whose work is to heal or to
@@ -79,6 +97,7 @@ static const SArmedTerms gasArmed[] =
 uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 {
 	const SArmedTerms*	psTerms;
+	uint8				uiGang;
 	uint32				uiChance;
 	uint8				uiDress;
 	uint8				uiOf;
@@ -88,6 +107,21 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 
 	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || !HasHome(uiWho))
 	{
+		return VALUABLE_NONE;
+	}
+	uiGang = GetGangOf(uiWho);
+	if (uiGang != GANG_NONE)
+	{
+		uiChance = HashMix32((uint32)uiWho * 7927 + 619) % 100;
+		for (ui = 0; ui < NUM_ROWS(gasGangArms); ui++)
+		{
+			uiOf = gasGangArms[ui].auiOf[GetGang(uiGang)->uiKind];
+			if (uiChance < uiOf)
+			{
+				return gasGangArms[ui].uiThing;
+			}
+			uiChance -= uiOf;
+		}
 		return VALUABLE_NONE;
 	}
 	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;

@@ -123,11 +123,16 @@ void CCityBehaviour::LeavePlace(uint16 uiArea, uint16 uiHeir)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With nobody to have it it's sold to another, or if it's the last there is, somebody else with money has it.  False if there's nobody at all.
+// With nobody to have it it's sold to another, or if it's the last there is, somebody else with money has it.  A boss's is whoever's who comes
+// after them.  False if there's nobody at all.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir)
 {
+	uint16	uiBoss;
+
+	uiBoss = FindNextBoss(uiWho);
+	uiHeir = (uiBoss != BEHAVIOUR_NONE) ? uiBoss : uiHeir;
 	if (uiHeir == BEHAVIOUR_NONE)
 	{
 		SellCorporation(uiCorporation);

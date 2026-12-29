@@ -162,6 +162,27 @@ static void TestMoneyHiring(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many places somebody's household has, all of which it's paid for.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountPlacesOf(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SOwner	sOwner;
+	uint16	ui;
+	int32	iPlaces;
+
+	iPlaces = 0;
+	for (ui = 0; ui < pcPeople->GetParts()->pcHomes->NumAreas(); ui++)
+	{
+		sOwner = pcPeople->GetOwnerOfArea(ui);
+		iPlaces += ((sOwner.uiKind == OW_Person) && (pcPeople->GetPerson(sOwner.uiWhich)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold)) ? 1 : 0;
+	}
+	return iPlaces;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The owner of a shop that's short puts in what they have, and what's more than it needs is half theirs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -182,7 +203,7 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 	{
 		psPost = pcPeople->GetPost(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person) &&
-			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop))
+			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) && (CountPlacesOf(pcPeople, pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich) == 1))
 		{
 			uiArea = psPost->uiWorkplace;		//A works would sell to whoever's outside.
 		}

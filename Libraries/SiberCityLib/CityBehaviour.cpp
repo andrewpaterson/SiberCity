@@ -142,6 +142,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masBoards.Init();
 	masBroken.Init();
 	masStolenCars.Init();
+	masFamilies.Init();
 	masShotMarks.Init();
 	masShotsFired.Init();
 	mauiBrought.Init();
@@ -255,6 +256,7 @@ void CCityBehaviour::Free(void)
 	mauiBrought.Kill();
 	masBroken.Kill();
 	masStolenCars.Kill();
+	masFamilies.Kill();
 	masShotsFired.Kill();
 	masShotMarks.Kill();
 	masBoards.Kill();
@@ -308,6 +310,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(masBroken.Write(pcFile));
 	ReturnOnFalse(masStolenCars.Write(pcFile));
+	ReturnOnFalse(masFamilies.Write(pcFile));
 	ReturnOnFalse(masShotMarks.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
@@ -338,6 +341,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(masBroken.Read(pcFile));
 	ReturnOnFalse(masStolenCars.Read(pcFile));
+	ReturnOnFalse(masFamilies.Read(pcFile));
 	ReturnOnFalse(masShotMarks.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));

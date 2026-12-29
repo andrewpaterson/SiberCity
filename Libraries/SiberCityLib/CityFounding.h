@@ -99,6 +99,11 @@ protected:
 	void		AddGangs(void);
 	void		AddGang(uint8 uiKind, uint16 uiFrom);
 	void		AddStreets(void);
+	void		FillGangs(void);
+	void		AddFamilies(void);
+	bool		FindFront(SFamily* psFamily, uint16* puiBoss);
+	bool		IsFront(uint16 uiArea);
+	uint16		FindWorkshop(void);
 	void		AddSlumStreets(uint8 uiGang);
 	bool		FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest);
 	void		AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSquares);

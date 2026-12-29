@@ -75,6 +75,7 @@ void CCityFounding::Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 u
 	AddPeople(pcPlan);
 	AddGangs();
 	AddStreets();
+	FillGangs();
 	AddPosts(pcPlan);
 	AddTies(pcPlan);
 	AddBelongings();
@@ -457,6 +458,7 @@ void CCityFounding::AddVehicles(void)
 	asCommutes.Kill();
 	MakeLoans();
 	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
+	AddFamilies();
 	mpcPeople->AddWeapons();		//Which shops sell smuggled ones goes by whose they are.
 	mpcPeople->mcMoney.Make(mpcPeople);
 	mpcPeople->FindBoards();

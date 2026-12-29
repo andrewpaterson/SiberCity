@@ -40,5 +40,21 @@ struct SGangName
 extern const SGangName	gasGangNames[GANG_NAMES];
 
 
+#define FAMILY_OFFICERS		2
+
+
+//Organised crime.  Its people are a gang of their own (GK_Family), whose leader is its boss and has the corporation that its front is of.
+struct SFamily
+{
+	uint16	uiFront;		//The area of the club or the bathhouse whose books its money goes through,
+	uint16	uiWorkshop;		//and of where cars are painted again, or BEHAVIOUR_NONE.
+	uint16	uiNamed;		//Whose number gave it its name.
+	uint16	uiDoctor;		//Somebody who mends its people and says nothing, or BEHAVIOUR_NONE.
+	uint16	auiOfficers[FAMILY_OFFICERS];	//Of the police, who are paid to look away.  The same.
+	uint8	uiGang;
+	uint8	uiPad;
+};
+
+
 #endif // __CITY_GANGS_H__
 
