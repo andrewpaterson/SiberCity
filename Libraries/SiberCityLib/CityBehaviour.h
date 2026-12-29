@@ -549,7 +549,7 @@ public:
 	uint16				GetDealerFor(uint16 uiWho);
 	int32				GetCarBudget(uint16 uiHousehold);
 	bool				IsFarToWork(uint16 uiHousehold);
-	uint16				FindCarAt(uint16 uiDealer, int32 iMost);
+	uint16				FindCarAt(uint16 uiDealer, int32 iMost, SInt32Vec2 sHome);
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
 	void				ThingsChanged(uint16 uiHousehold) override;
 	bool				IsBroken(uint32 uiItem) override;

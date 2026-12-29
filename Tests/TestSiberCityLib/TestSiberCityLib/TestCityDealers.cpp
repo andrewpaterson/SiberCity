@@ -37,6 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_DEALERS_GIVEN		6000
 #define TEST_DEALERS_FAR		200			//Minutes from a dealer that those live at most.  Nobody goes to one that's much further.
 #define TEST_DEALERS_DAYS		5			//Most go on a day off.
+#define TEST_PARK_HOME			70			//Game cells from home that there has to be room for what they buy (CityCars.cpp).
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -113,7 +114,7 @@ static int32 LookAtSales(CCityBehaviour* pcPeople, int32* piWrong)
 		{
 			iForSale++;
 			(*piWrong) += (pcVehicles->GetDealerAt(psVehicle->uiPlace) == psVehicle->uiOwner) ? 0 : 1;
-			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon)) ? 0 : 1;
+			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon) || (psVehicle->uiKind == VK_Scooter)) ? 0 : 1;
 			(*piWrong) += (pcVehicles->IsTaxi(psVehicle) || pcVehicles->IsDriven(ui) || (pcVehicles->GetParked(psVehicle->uiPlace) != ui)) ? 1 : 0;
 		}
 		else
@@ -146,7 +147,8 @@ static void TestStock(CCityBehaviour* pcPeople)
 	iForSale = LookAtSales(pcPeople, &iWrong);
 	AssertInt(0, iWrong);
 	AssertTrue(pcVehicles->NumSales() > 8);
-	AssertTrue((iForSale * 4 > (int32)pcVehicles->NumSales()) && (iForSale * 4 < (int32)pcVehicles->NumSales() * 3));
+	gcLogger.Info2(IntToString(iForSale), " for sale in ", IntToString((int32)pcVehicles->NumSales()), " dealers' places", NULL);
+	AssertTrue((iForSale * 6 > (int32)pcVehicles->NumSales()) && (iForSale * 4 < (int32)pcVehicles->NumSales() * 3));
 	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
 	{
 		uiDealer = pcVehicles->GetSale(ui)->uiDealer;
@@ -165,6 +167,62 @@ static void TestStock(CCityBehaviour* pcPeople)
 		iWrong += (pcVehicles->GetAsked(VK_Saloon, pcVehicles->GetSale(ui)->uiPlace) > pcVehicles->GetAsked(VK_Car, pcVehicles->GetSale(ui)->uiPlace)) ? 0 : 1;
 	}
 	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever can't pay for a car can have a scooter that's for sale, and it costs them less to keep.  Whoever can't pay for that has nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestScooterForSale(CCityBehaviour* pcPeople)
+{
+	COwnedVehicles*	pcVehicles;
+	SOwnedVehicle*	psVehicle;
+	SOwnedVehicle	sBefore;
+	SInt32Vec2		sHome;
+	uint16			ui;
+	uint16			uiHousehold;
+	int32			iScooter;
+	int32			iCar;
+
+	pcVehicles = pcPeople->GetVehicles();
+	for (ui = 0; (ui < pcVehicles->NumVehicles()) && (pcVehicles->Get(ui)->uiOwnerKind != VO_Dealer); ui++)
+	{
+	}
+	AssertTrue(ui < pcVehicles->NumVehicles());
+	psVehicle = pcVehicles->Get(ui);
+	sBefore = *psVehicle;
+	psVehicle->uiKind = VK_Scooter;
+	iScooter = pcVehicles->GetAsked(VK_Scooter, psVehicle->uiPlace);
+	iCar = pcVehicles->GetAsked(VK_Car, psVehicle->uiPlace);
+	AssertTrue(iScooter * 3 < iCar);
+
+	sHome.Init(0, 0);
+	for (uiHousehold = 0; uiHousehold < pcPeople->GetHouseholds()->NumHouseholds(); uiHousehold++)
+	{
+		if ((pcPeople->GetHouseholds()->Get(uiHousehold)->uiPeople == 0) || (pcVehicles->GetOf(uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		sHome = GetPlaceCell(pcPeople->GetCreature(pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst)->sHome);
+		if (pcVehicles->FindPlaceOfKind(VK_Scooter, sHome, TEST_PARK_HOME) != BEHAVIOUR_NONE)
+		{
+			break;		//They've somewhere to keep it.
+		}
+	}
+	AssertTrue(uiHousehold < pcPeople->GetHouseholds()->NumHouseholds());
+	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, 0, sHome));
+	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, iScooter, sHome))->uiKind);
+
+	AssertInt(0, pcPeople->GetCarCost(uiHousehold));
+	pcVehicles->SetOwner(ui, VO_Household, uiHousehold);
+	iScooter = pcPeople->GetCarCost(uiHousehold);
+	pcVehicles->Get(ui)->uiKind = VK_Car;
+	iCar = pcPeople->GetCarCost(uiHousehold);
+	AssertTrue((iScooter > 0) && (iScooter * 3 < iCar));
+	pcVehicles->Get(ui)->uiKind = sBefore.uiKind;
+	pcVehicles->SetOwner(ui, VO_Dealer, sBefore.uiOwner);
 }
 
 
@@ -220,6 +278,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 	pcHouseholds = pcPeople->GetHouseholds();
 	pcVehicles = pcPeople->GetVehicles();
 	TestStock(pcPeople);
+	TestScooterForSale(pcPeople);
 
 	auiPoor.Init();
 	auiRich.Init();

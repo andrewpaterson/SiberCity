@@ -248,6 +248,9 @@ enum EChance
 
 	CH_UnderStair,
 	CH_UnderStairThing,
+
+	//Whether scooters stand where no car can.
+	CH_ParkedScooters,
 };
 
 

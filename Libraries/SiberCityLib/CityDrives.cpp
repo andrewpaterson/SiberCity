@@ -102,6 +102,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 //////////////////////////////////////////////////////////////////////////
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
 CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
+int32 CCityDrives::GetSeats(uint16 uiVehicle) { return (mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? GetCarrierHolds(VK_Scooter) + 1 : DRIVE_RIDERS; }		//With whoever drives.
 bool CCityDrives::HasDoors(uint16 uiVehicle) { return !GetCarrier(mpcVehicles->Get(uiVehicle)->uiKind)->bOpen; }		//They only get on a scooter.
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
 size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
@@ -166,15 +167,16 @@ bool CCityDrives::IsAtWheel(uint16 uiWho) { return IsDriverTask(mpcPeople->GetTa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Grown-ups who are well, and aren't after somebody or walking the beat, if their work has nothing for them to drive on it.
+// Grown-ups who are well, and aren't after somebody or walking the beat, if their work has nothing for them to drive on it.  Teenagers
+// only drive scooters.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::MayDrive(uint16 uiWho)
+bool CCityDrives::MayDrive(uint16 uiWho, uint16 uiVehicle)
 {
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->IsSent(uiWho)) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE));
+	return mbAllowed && (psCreature->uiAge >= ((mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? CAG_Teen : CAG_Grown)) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->IsSent(uiWho)) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE));
 }
 
 
@@ -231,7 +233,7 @@ int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 
 		return iOtherwise;
 	}
 	uiPlace = mpcVehicles->Get(uiVehicle)->uiPlace;
-	if (!mpcWays->IsReached(uiPlace) || !MayDrive(uiWho))
+	if (!mpcWays->IsReached(uiPlace) || !MayDrive(uiWho, uiVehicle))
 	{
 		return iOtherwise;
 	}
@@ -298,7 +300,7 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 
 	psDrive = GetDrive(uiVehicle);
 	bSame = (mpcPeople->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
-	if ((psDrive->uiRiders == DRIVE_RIDERS) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
+	if ((psDrive->uiRiders >= GetSeats(uiVehicle)) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
 	}

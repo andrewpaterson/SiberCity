@@ -47,15 +47,24 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOMES_TO_A_CAR		4		//At least.
 #define PRICE_OF_CAR		800		//As a dealer asks,
 #define PRICE_OF_SALOON		2000
+#define PRICE_OF_SCOOTER	250
 #define PRICE_OLD			60		//and so many hundredths of it for one that has been driven for years.
 #define FOR_SALE_FULL		50		//How many of 100 places at a dealer's have something in them, to begin with.
 #define FOR_SALE_SALOONS	30		//Of 100 of them,
 #define FOR_SALE_OLD		10		//and of the old ones.
+#define FOR_SALE_SCOOTERS	20		//And scooters, of either.
 
 #define CAR_IN_BED			25		//Of 100 households in each kind of home, how many have a car.
 #define CAR_IN_STUDIO		85
 #define CAR_IN_FLAT			92
 #define CAR_IN_HOUSE		97
+
+#define SCOOTER_IN_SHACK	10		//And of 100 of those who've no car, how many have a scooter.
+#define SCOOTER_IN_BED		35
+#define SCOOTER_IN_HOME		50
+#define SCOOTER_COMMUTE		60		//Game cells to work: of those who go as far as that, those who go about the farthest choose first,
+#define SCOOTER_LIKELIER	2		//and they're so many times likelier to have one.
+#define SCOOTERS_FREE		3		//One in so many of the places for scooters is left free, to go to.
 
 #define COMMUTE_NEAR		60		//Game cells: those who work nearer than this don't drive there.
 #define COMMUTE_FARTHEST	600		//Those who go about the farthest choose first,
@@ -74,8 +83,9 @@ struct SWorkVehicles
 };
 
 
-//Game cells from their home that somebody's car stands, at most: each round has those who found nowhere nearer.
+//Game cells from their home that somebody's car or scooter stands, at most: each round has those who found nowhere nearer.
 static const int32	gaiCarFar[] = { 25, 50, 90, 180 };
+static const int32	gaiScooterFar[] = { 25, 50 };
 
 
 //Those that need them most are first, as they've the first choice of places.
@@ -379,10 +389,10 @@ bool COwnedVehicles::IsFree(uint16 uiPlace, uint8 uiFor)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many places that anybody's may stand in have nothing in them.
+// How many places that anybody's may stand in have nothing in them, or of another sort.
 //
 //////////////////////////////////////////////////////////////////////////
-size COwnedVehicles::NumFree(void)
+size COwnedVehicles::NumFree(uint8 uiFor)
 {
 	size	uiFree;
 	uint16	ui;
@@ -390,7 +400,7 @@ size COwnedVehicles::NumFree(void)
 	uiFree = 0;
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
-		uiFree += IsFree(ui) ? 1 : 0;
+		uiFree += IsFree(ui, uiFor) ? 1 : 0;
 	}
 	return uiFree;
 }
@@ -451,6 +461,20 @@ uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same for a kind that somebody drives for themselves.  A scooter goes in a car's place only if there's none for scooters.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindPlaceOfKind(uint8 uiKind, SInt32Vec2 sNear, int32 iFar)
+{
+	uint16	uiPlace;
+
+	uiPlace = (uiKind == VK_Scooter) ? FindPlace(sNear, iFar, VK_Scooter) : (uint16)BEHAVIOUR_NONE;
+	return (uiPlace != BEHAVIOUR_NONE) ? uiPlace : FindPlace(sNear, iFar);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same for one vehicle, whose own place is the one if it's on its way back and has any.  An ambulance or a police car stops where that's
 // kept for them if it can.
 //
@@ -467,7 +491,7 @@ uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iF
 		return uiOwn;
 	}
 	uiKept = HasBeacons(masVehicles.Get(uiVehicle)->uiKind) ? FindPlace(sNear, iFar, PARKING_FOR_HELP) : (uint16)BEHAVIOUR_NONE;
-	uiAny = FindPlace(sNear, iFar);
+	uiAny = FindPlaceOfKind(masVehicles.Get(uiVehicle)->uiKind, sNear, iFar);
 	return ((uiKept != BEHAVIOUR_NONE) && ((uiAny == BEHAVIOUR_NONE) || (GetAway(uiKept, sNear) <= GetAway(uiAny, sNear) + KEPT_FARTHER))) ? uiKept : uiAny;
 }
 
@@ -487,7 +511,7 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if ((uiKind == PARKING_FOR_ANY) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
+		if ((uiKind == PARKING_FOR_ANY) || (uiKind == VK_Scooter) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}
@@ -603,7 +627,7 @@ uint16 COwnedVehicles::FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiK
 //////////////////////////////////////////////////////////////////////////
 //
 // A car for most who can pay for one, as long as there are places.  Those who'd drive to work have one first.  Then those who've somewhere near home to keep it, and of them the richest choose first and
-// have saloons.  The dealers have some others for sale.
+// have saloons.  Some of those who are left have a scooter.  The dealers have some others for sale.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
@@ -649,9 +673,77 @@ void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHousehol
 	{
 		Release(*auiAtWork.Get(uiOf));
 	}
+	AddScooters(pcHomes, pcHouseholds, pasCommutes, uiSeed);
 	AddForSale(uiSeed);
 	auiDwellings.Kill();
 	auiAtWork.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of 100 households in a kind of home that have no car, how many have a scooter.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetScooterChance(uint8 uiHomeKind)
+{
+	switch (uiHomeKind)
+	{
+	case HK_Squat:
+	case HK_Shack:
+		return SCOOTER_IN_SHACK;
+	case HK_Pods:
+	case HK_Dormitory:
+		return SCOOTER_IN_BED;
+	default:
+		return SCOOTER_IN_HOME;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For those who've no car, first those who go far to work, the farthest before the others, and then anybody, until only so many of the
+// places for scooters are free.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
+{
+	SDwelling*	psDwelling;
+	SInt32Vec2	sHome;
+	uint32		uiChance;
+	size		uiMay;
+	uint16		ui;
+	size		uiRound;
+	int32		iLeast;
+	int32		iFar;
+	bool		bFar;
+
+	uiMay = NumFree(VK_Scooter);
+	uiMay -= uiMay / SCOOTERS_FREE;
+	for (uiRound = 0; uiRound < NUM_ROWS(gaiScooterFar); uiRound++)
+	{
+		for (iLeast = COMMUTE_FARTHEST; iLeast >= 0; iLeast -= COMMUTE_BAND)
+		{
+			for (ui = 0; (ui < pcHouseholds->NumDwellings()) && (uiMay > 0); ui++)
+			{
+				psDwelling = pcHouseholds->GetDwelling(ui);
+				if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (FindOf(psDwelling->uiHousehold) != NULL))
+				{
+					continue;
+				}
+				iFar = pasCommutes->Get(psDwelling->uiHousehold)->iFar;
+				bFar = iFar >= SCOOTER_COMMUTE;
+				uiChance = HashMix32(uiSeed * 227 + ui);
+				if (((iFar / COMMUTE_BAND * COMMUTE_BAND != iLeast) && ((iFar < COMMUTE_FARTHEST) || (iLeast != COMMUTE_FARTHEST))) || ((int32)(uiChance % 100) >= GetScooterChance(pcHomes->GetArea(ui)->uiKind) * (bFar ? SCOOTER_LIKELIER : 1)))
+				{
+					continue;
+				}
+				sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
+				uiMay -= Add(FindPlace(sHome, gaiScooterFar[uiRound], VK_Scooter), VK_Scooter, VO_Household, psDwelling->uiHousehold, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))) ? 1 : 0;
+			}
+		}
+	}
 }
 
 
@@ -974,14 +1066,14 @@ uint16 COwnedVehicles::GetAsked(uint8 uiKind, uint16 uiPlace)
 {
 	uint16	uiPrice;
 
-	uiPrice = (uint16)((uiKind == VK_Saloon) ? PRICE_OF_SALOON : PRICE_OF_CAR);
+	uiPrice = (uint16)((uiKind == VK_Saloon) ? PRICE_OF_SALOON : ((uiKind == VK_Scooter) ? PRICE_OF_SCOOTER : PRICE_OF_CAR));
 	return (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_OLD) ? (uint16)((uint32)uiPrice * PRICE_OLD / 100) : uiPrice;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About half of the dealers' places have a car in them.
+// About half of the dealers' places have a car or a scooter in them.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddForSale(uint32 uiSeed)
@@ -1002,7 +1094,8 @@ void COwnedVehicles::AddForSale(uint32 uiSeed)
 		}
 		bOld = GetPlace(psSale->uiPlace)->uiKeptFor == PARKING_FOR_OLD;
 		uiKind = (uint8)(((int32)((uiChance >> 8) % 100) < (bOld ? FOR_SALE_OLD : FOR_SALE_SALOONS)) ? VK_Saloon : VK_Car);
-		Add(psSale->uiPlace, uiKind, VO_Dealer, psSale->uiDealer, PickVehicleColour(uiKind, (int32)((uiChance >> 16) % ((uiKind == VK_Saloon) ? PARKED_COLOURS : CARS_COLOURS))));
+		uiKind = ((int32)((uiChance >> 24) % 100) < FOR_SALE_SCOOTERS) ? (uint8)VK_Scooter : uiKind;
+		Add(psSale->uiPlace, uiKind, VO_Dealer, psSale->uiDealer, PickVehicleColour(uiKind, (int32)((uiChance >> 16) % ((uiKind != VK_Car) ? PARKED_COLOURS : CARS_COLOURS))));
 	}
 }
 

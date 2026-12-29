@@ -23,10 +23,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySides.h"
+#include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
 #include "TestLib/Assert.h"
@@ -51,6 +53,11 @@ struct STestDrives
 	int32	iPeopleWrong;	//Whoever's in one is seen, or isn't one of those it has.
 	int32	iSavedWrong;	//A city that was saved now would have something where it couldn't be.
 	int32	iReported;
+	int32	iScooters;		//Trips by scooter,
+	int32	iByTeens;		//those with a teenager driving,
+	int32	iBehind;		//those with somebody behind them,
+	int32	iYoungBehind;	//who's a child,
+	int32	iCrowded;		//and those with more on it than it has room for.
 };
 
 
@@ -64,10 +71,11 @@ static SInt32Vec2 GetTestStreet(CCityBehaviour* pcPeople, uint16 uiWho) { return
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody of an age whose household has a vehicle that nobody has taken, and whose work has none for them, or BEHAVIOUR_NONE.
+// Somebody of an age, CAG_Grown being that or older, whose household has a car or none that nobody has taken, and whose work has none
+// for them, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 FindTestDriver(CCityBehaviour* pcPeople, bool bGrown)
+static uint16 FindTestDriver(CCityBehaviour* pcPeople, uint8 uiAge, bool bCar)
 {
 	uint16	uiWho;
 	uint16	uiVehicle;
@@ -75,8 +83,8 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, bool bGrown)
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		uiVehicle = pcPeople->GetVehicles()->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold);
-		if ((uiVehicle != BEHAVIOUR_NONE) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && ((pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) == bGrown) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
-			pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))
+		if (((uiVehicle != BEHAVIOUR_NONE) == bCar) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
+			(!bCar || ((pcPeople->GetVehicles()->Get(uiVehicle)->uiKind != VK_Scooter) && pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))))
 		{
 			return uiWho;
 		}
@@ -88,7 +96,7 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, bool bGrown)
 //////////////////////////////////////////////////////////////////////////
 //
 // Somebody grown can take their household's, and a place is kept for it where they're going until they think better of it.  Nobody else can
-// take it meanwhile, a child never can and nor can whoever has none.
+// take it meanwhile, a child or a teenager never can and nor can whoever has none.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
@@ -100,11 +108,12 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	SInt32Vec2		sTo;
 	uint16			uiWho;
 	uint16			uiChild;
+	uint16			uiTeen;
 	uint16			uiWithout;
 
 	pcDrives = pcPeople->GetDrives();
 	pcVehicles = pcPeople->GetVehicles();
-	uiWho = FindTestDriver(pcPeople, true);
+	uiWho = FindTestDriver(pcPeople, CAG_Grown, true);
 	AssertTrue(uiWho != BEHAVIOUR_NONE);
 	sFrom = GetTestStreet(pcPeople, uiWho);
 	sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
@@ -129,9 +138,11 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	AssertInt(sChosen.uiTo, pcVehicles->FindPlace(sTo, 1000));
 	AssertInt(sChosen.uiFrom, pcVehicles->Get(sChosen.uiVehicle)->uiPlace);
 
-	uiChild = FindTestDriver(pcPeople, false);
-	AssertTrue(uiChild != BEHAVIOUR_NONE);
+	uiChild = FindTestDriver(pcPeople, CAG_Child, true);
+	uiTeen = FindTestDriver(pcPeople, CAG_Teen, true);
+	AssertTrue((uiChild != BEHAVIOUR_NONE) && (uiTeen != BEHAVIOUR_NONE));
 	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
+	AssertFalse(pcDrives->Choose(uiTeen, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	uiWithout = 0;
 	while (pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE)
 	{
@@ -145,6 +156,60 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	AssertTrue(pcDrives->Skip(sChosen.uiVehicle) > 0);
 	AssertInt(sChosen.uiTo, pcVehicles->Get(sChosen.uiVehicle)->uiPlace);
 	AssertSize(0, pcDrives->NumTaken());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's grown and a teenager can take their household's scooter, and a child can't.  It stands in a place for scooters where there's one, and
+// there's room for one behind.  One's lent to a household of each in turn.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestScooterTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+{
+	static const uint8	auiAges[] = {CAG_Child, CAG_Teen, CAG_Grown};
+	CCityDrives*		pcDrives;
+	COwnedVehicles*		pcVehicles;
+	SDriveChosen		sChosen;
+	SInt32Vec2			sFrom;
+	SInt32Vec2			sTo;
+	uint16				uiWho;
+	uint16				uiNear;
+	uint16				uiScooter;
+	uint16				uiOwner;
+	size				ui;
+
+	pcDrives = pcPeople->GetDrives();
+	pcVehicles = pcPeople->GetVehicles();
+	for (uiScooter = 0; (uiScooter < pcVehicles->NumVehicles()) && ((pcVehicles->Get(uiScooter)->uiKind != VK_Scooter) || (pcVehicles->Get(uiScooter)->uiOwnerKind != VO_Household) || !pcDrives->GetWays()->IsReached(pcVehicles->Get(uiScooter)->uiPlace)); uiScooter++)
+	{
+	}
+	AssertTrue(uiScooter < pcVehicles->NumVehicles());
+	uiOwner = pcVehicles->Get(uiScooter)->uiOwner;
+	for (ui = 0; ui < NUM_ROWS(auiAges); ui++)
+	{
+		pcVehicles->SetOwner(uiScooter, VO_Household, uiOwner);
+		uiWho = FindTestDriver(pcPeople, auiAges[ui], false);
+		AssertTrue(uiWho != BEHAVIOUR_NONE);
+		pcVehicles->SetOwner(uiScooter, VO_Household, pcPeople->GetPerson(uiWho)->uiHousehold);
+		sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
+		sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
+		sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+		if (auiAges[ui] == CAG_Child)
+		{
+			AssertFalse(pcDrives->Choose(uiWho, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
+			continue;
+		}
+		AssertTrue(pcDrives->Choose(uiWho, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
+		AssertInt(uiWho, pcDrives->GetDriver(sChosen.uiVehicle));
+		AssertInt(2, pcDrives->GetSeats(sChosen.uiVehicle));
+		AssertFalse(pcDrives->HasDoors(sChosen.uiVehicle));
+		pcDrives->Leave(sChosen.uiVehicle, uiWho);
+		uiNear = pcVehicles->FindPlace(sTo, 40, VK_Scooter);
+		AssertTrue((uiNear == BEHAVIOUR_NONE) || (uiNear == sChosen.uiTo));
+		AssertSize(0, pcDrives->NumTaken());
+	}
+	pcVehicles->SetOwner(uiScooter, VO_Household, uiOwner);
 }
 
 
@@ -164,6 +229,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 	uint16					uiWho;
 	int32					iDriven;
 	size					ui;
+	bool					bScooter;
 
 	pcVehicles = pcPeople->GetVehicles();
 	InitFilled(&auiHeld, pcPeople->GetParts()->pcCity->mcGrid.GetParking()->NumElements(), (uint16)BEHAVIOUR_NONE);
@@ -177,11 +243,13 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 	{
 		psDrive = pcPeople->GetDrives()->GetTaken(ui);
 		uiVehicle = pcPeople->GetDrives()->GetTakenVehicle(ui);
+		bScooter = pcVehicles->Get(uiVehicle)->uiKind == VK_Scooter;
 		if (psDrive->uiState == DR_Taken)
 		{
 			psSeen->iPlacesWrong += (*auiHeld.Get(psDrive->uiTo) != BEHAVIOUR_NONE) ? 1 : 0;
 			*auiHeld.Get(psDrive->uiTo) = uiVehicle;
-			psSeen->iMayNot += (pcPeople->GetCreature(psDrive->auiRiders[0])->uiAge < CAG_Grown) ? 1 : 0;
+			psSeen->iMayNot += (pcPeople->GetCreature(psDrive->auiRiders[0])->uiAge < (bScooter ? CAG_Teen : CAG_Grown)) ? 1 : 0;
+			psSeen->iCrowded += (bScooter && (psDrive->uiRiders > 2)) ? 1 : 0;
 		}
 		else
 		{
@@ -191,6 +259,13 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 		{
 			psSeen->iTrips++;
 			psSeen->iRiders += psDrive->uiRiders;
+			if (bScooter)
+			{
+				psSeen->iScooters++;
+				psSeen->iByTeens += ((psDrive->uiRiders > 0) && (pcPeople->GetCreature(psDrive->auiRiders[0])->uiAge == CAG_Teen)) ? 1 : 0;
+				psSeen->iBehind += (psDrive->uiRiders > 1) ? 1 : 0;
+				psSeen->iYoungBehind += ((psDrive->uiRiders > 1) && (pcPeople->GetCreature(psDrive->auiRiders[1])->uiAge < CAG_Teen)) ? 1 : 0;
+			}
 			szText.Init();
 			AppendVehicleReport(&szText, pcPeople, pcVehicles->Get(uiVehicle));
 			psSeen->iReported += (szText.Contains("driven by ") || szText.Contains("on its way to be parked")) ? 1 : 0;
@@ -221,6 +296,35 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many scooters households have, how many of those stand in a place for scooters, and how many such places there are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountScooters(COwnedVehicles* pcVehicles, int32* piScooters, int32* piTheirs, int32* piPlaces)
+{
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+
+	*piScooters = 0;
+	*piTheirs = 0;
+	*piPlaces = 0;
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		psVehicle = pcVehicles->Get(ui);
+		if ((psVehicle->uiKind == VK_Scooter) && (psVehicle->uiOwnerKind == VO_Household))
+		{
+			(*piScooters)++;
+			*piTheirs += (pcVehicles->GetPlace(psVehicle->uiPlace)->uiKeptFor == VK_Scooter) ? 1 : 0;
+		}
+	}
+	for (ui = 0; ui < pcVehicles->NumPlaces(); ui++)
+	{
+		*piPlaces += (pcVehicles->GetPlace(ui)->uiKeptFor == VK_Scooter) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Through a day people drive where they're going and nearly all get there.  Everything has a place of its own to stand in at every moment,
 // and most of it's by home again at night.
 //
@@ -230,6 +334,9 @@ static void TestDay(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	CArrayTemplate<uint8>	auiStates;
 	STestDrives				sSeen;
 	int32					iTick;
+	int32					iScooters;
+	int32					iTheirs;
+	int32					iPlaces;
 
 	memset(&sSeen, 0, sizeof(STestDrives));
 	InitFilled(&auiStates, pcSimulation->GetBehaviour()->GetVehicles()->NumVehicles(), (uint8)DR_None);
@@ -243,7 +350,13 @@ static void TestDay(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	}
 	gcLogger.Info2(IntToString(sSeen.iTrips), " trips in a day by ", IntToString(sSeen.iRiders), " people, ", IntToString(sSeen.iThere), " got there, ", IntToString(sSeen.iMost), " at once of ",
 		IntToString((int32)pcSimulation->GetBehaviour()->GetVehicles()->NumVehicles()), " vehicles in ", IntToString((int32)pcMaker->mcGrid.GetParking()->NumElements()), " places", NULL);
+	CountScooters(pcSimulation->GetBehaviour()->GetVehicles(), &iScooters, &iTheirs, &iPlaces);
+	gcLogger.Info2(IntToString(sSeen.iScooters), " of them by scooter, ", IntToString(sSeen.iByTeens), " with a teenager driving and ", IntToString(sSeen.iBehind), " with somebody behind, ", IntToString(sSeen.iYoungBehind), " of those a child.  There are ",
+		IntToString(iScooters), " scooters, ", IntToString(iTheirs), " of them in the ", IntToString(iPlaces), " places for them", NULL);
 	AssertTrue(sSeen.iTrips > 30);
+	AssertTrue(sSeen.iScooters > 5);
+	AssertInt(0, sSeen.iCrowded);
+	AssertTrue(iTheirs * 4 > iScooters * 3);
 	AssertTrue(sSeen.iThere + sSeen.iMost >= sSeen.iTrips);
 	AssertTrue(sSeen.iRiders >= sSeen.iTrips * 9 / 10);
 	AssertInt(sSeen.iTrips, sSeen.iReported);
@@ -274,6 +387,7 @@ void TestCityDrives(void)
 	StopDriving(&pSimulation);
 	pSimulation->GetBehaviour()->GetDrives()->SetAllowed(true);
 	TestTaken(&cMaker, pSimulation->GetBehaviour());
+	TestScooterTaken(&cMaker, pSimulation->GetBehaviour());
 	TestDay(&cMaker, &pSimulation);
 	pSimulation = NULL;
 	cMaker.Kill();

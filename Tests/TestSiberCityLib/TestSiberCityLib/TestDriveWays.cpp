@@ -58,6 +58,7 @@ static void InitParked(SCityVehicle* psDest, CCityMaker* pcMaker, size uiPlace)
 	memset(psDest, 0, sizeof(SCityVehicle));
 	psDest->sPlace = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
 	psDest->uiHeading = (uint8)(psPlace->uiFacing * VEHICLE_HEADINGS_A_SIDE);
+	psDest->uiKind = (psPlace->uiKeptFor == VK_Scooter) ? (uint8)VK_Scooter : (uint8)VK_Car;
 }
 
 
@@ -416,6 +417,7 @@ static void TestTrips(CCityMaker* pcMaker)
 	int32					iLongest;
 	int32					iRefused;
 	int64					iTicks;
+	bool					bScooter;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_TRIPS_PEOPLE, TEST_TRIPS_OTHERS);
 	StopDriving(&pSimulation);
@@ -448,9 +450,10 @@ static void TestTrips(CCityMaker* pcMaker)
 			uiFrom = (uint16)((uiRandom >> 8) % pcOwned->NumOffRoads());
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % pcOwned->NumOffRoads());
-			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			bScooter = pcOwned->GetPlace(uiFrom)->uiKeptFor == VK_Scooter;
+			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && ((pcOwned->GetPlace(uiTo)->uiKeptFor == VK_Scooter) == bScooter) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
 			{
-				uiWho = pcTraffic->SetOff((uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
+				uiWho = pcTraffic->SetOff(bScooter ? (uint8)VK_Scooter : (uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
 				iRefused += (uiWho == CITY_NONE) ? 1 : 0;
 				if (uiWho != CITY_NONE)
 				{

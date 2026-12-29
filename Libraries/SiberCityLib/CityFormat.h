@@ -333,7 +333,8 @@ DATA_OF_FIXED_WIDTH(SCityProp, 8);
 
 #define PROP_GONE			0x01	//It isn't there for now, as it's nobody's.
 #define PROP_BROKEN			0x02	//It looks as GetBrokenProp says, until it's mended.
-#define PROP_KEPT			0x04	//While the city's made: what stands there keeps a place for whoever's called to help (PARKING_FOR_HELP).
+#define PROP_KEPT			0x04	//While the city's made: what stands there keeps a place for whoever's called to help (PARKING_FOR_HELP),
+#define PROP_SCOOTERS		0x08	//or two for scooters, one behind the other.
 
 #define PROP_PLACE_MASK		0x07
 #define PROP_PLACE_Y_SHIFT	3
@@ -347,7 +348,7 @@ DATA_OF_FIXED_WIDTH(SCityProp, 8);
 //there's one there that's always PROP_GONE, so that nothing's put there and nobody walks through whatever stands there.
 struct SParkingPlace
 {
-	uint16		uiX;			//The game cell that a vehicle's nose is in,
+	uint16		uiX;			//The game cell that a vehicle's nose is in, or all of a scooter,
 	uint16		uiY;
 	uint8		uiLevel;		//and which level of that column's it stands on.
 	uint8		uiFacing;		//ECitySide.

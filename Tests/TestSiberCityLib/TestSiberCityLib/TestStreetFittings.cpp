@@ -19,7 +19,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetFittings.h"
@@ -88,6 +91,8 @@ void TestStreetsFitted(void)
 	int32		iCrossing;
 	int32		iStray;
 	int32		iEnds;
+	int32		iScooters;
+	size		uiPlace;
 	int32		i;
 	int32		x;
 	int32		y;
@@ -143,6 +148,12 @@ void TestStreetsFitted(void)
 			}
 		}
 	}
+	iScooters = 0;
+	for (uiPlace = 0; uiPlace < cMaker.mcGrid.GetParking()->NumElements(); uiPlace++)
+	{
+		iScooters += (cMaker.mcGrid.GetParking()->Get(uiPlace)->uiKeptFor == VK_Scooter) ? 1 : 0;
+	}
+	gcLogger.Info2("The streets have ", IntToString(aiProps[PR_CableTrench]), " trenches and ", IntToString(aiProps[PR_LadderHole]), " holes dug in them, and ", IntToString(iScooters), " of their ", IntToString((int32)cMaker.mcGrid.GetParking()->NumElements()), " places to park are for scooters", NULL);
 	AssertInt(0, iBlocked);
 	AssertInt(0, iAway);
 	AssertInt(0, iCrossing);

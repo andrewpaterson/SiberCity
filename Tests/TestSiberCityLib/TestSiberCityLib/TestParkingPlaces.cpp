@@ -46,7 +46,7 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	int32							iHalves;
 	int32							iSeen;
 	int32							iShown;
-	int32							iParked;
+	int32							iHalvesHeld;
 	int32							iWrong;
 	int32							x;
 	int32							y;
@@ -76,12 +76,12 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 		}
 	}
 	pasPlaces = pcMaker->mcGrid.GetParking();
-	iParked = 0;
+	iHalvesHeld = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		iParked += IsPlaceInRoad(pcMaker, (uint16)ui) ? 0 : 1;
+		iHalvesHeld += IsPlaceInRoad(pcMaker, (uint16)ui) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other.
 	}
-	AssertInt(iParked * 2, iHalves);
+	AssertInt(iHalvesHeld, iHalves);
 	AssertInt(0, iSeen);
 	AssertInt(0, iShown & 1);
 	iWrong = 0;

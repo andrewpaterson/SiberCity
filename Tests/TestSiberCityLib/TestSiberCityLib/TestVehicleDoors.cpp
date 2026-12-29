@@ -166,8 +166,8 @@ static void TestDoorSheets(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Nobody gets in or out by a door that isn't wide open, nothing's driven with one open, and whoever delivers puts what they carry in the
-// back and takes it out again.
+// Nobody gets in or out by a door that isn't wide open, but for a scooter, which has none.  Nothing's driven with one open, and whoever
+// delivers puts what they carry in the back and takes it out again.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDoorsUsed(Ptr<CCitySimulation> pSimulation)
@@ -220,7 +220,7 @@ static void TestDoorsUsed(Ptr<CCitySimulation> pSimulation)
 			psWalker = pcWalkers->Get(uiWho);
 			uiLeg = pcWalkers->IsWalking(uiWho) ? psWalker->uiLeg : (uint8)WK_None;
 			uiStowed = (uint8)(((uiLeg != WK_None) && psWalker->bStowed) ? 1 : 0);
-			if (((uiLeg == WK_Driving) && (*auiLegs.Get(uiWho) == WK_GettingIn)) || ((uiLeg == WK_FromVehicle) && (*auiLegs.Get(uiWho) == WK_Driving)))
+			if ((((uiLeg == WK_Driving) && (*auiLegs.Get(uiWho) == WK_GettingIn)) || ((uiLeg == WK_FromVehicle) && (*auiLegs.Get(uiWho) == WK_Driving))) && pcPeople->GetDrives()->HasDoors(psWalker->GetLeg()->uiLine))
 			{
 				uiDoor = (uint8)((psWalker->uiBack == BU_Patient) ? VD_Back : VD_Side);
 				iIn += (uiLeg == WK_Driving) ? 1 : 0;

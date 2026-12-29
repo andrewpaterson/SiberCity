@@ -627,7 +627,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		AssertTrue((strstr(szText.Text(), "lives in the ") != NULL) || (strstr(szText.Text(), "has no home") != NULL));
 		AssertTrue(strstr(szText.Text(), " in money") != NULL);
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-		AssertTrue((uiPost == BEHAVIOUR_NONE) || (strstr(szText.Text(), "the street at") == NULL) || pSimulation->GetHomes()->IsStall(pcPeople->GetPost(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
+		AssertTrue((uiPost == BEHAVIOUR_NONE) || (strstr(szText.Text(), "the street at") == NULL) || (pcPeople->GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || pSimulation->GetHomes()->IsStall(pcPeople->GetPost(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
 		szText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());

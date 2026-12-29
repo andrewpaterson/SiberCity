@@ -113,6 +113,7 @@ public:
 	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor = PARKING_FOR_ANY);
 	int32			GetAway(uint16 uiPlace, SInt32Vec2 sNear);
 	uint16			GetOwnerOfPlace(uint16 uiPlace);
+	uint16			FindPlaceOfKind(uint8 uiKind, SInt32Vec2 sNear, int32 iFar);
 	uint16			FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack);
 	void			Keep(uint16 uiPlace, uint16 uiVehicle);
 	void			Release(uint16 uiPlace);
@@ -139,12 +140,14 @@ protected:
 	void			AddOwner(uint16 uiVehicle);
 	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
 	void			AddForSale(uint32 uiSeed);
+	void			AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
 	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
-	size			NumFree(void);
+	size			NumFree(uint8 uiFor = PARKING_FOR_ANY);
 };
 
 
 int32		GetCarChance(uint8 uiHomeKind);
+int32		GetScooterChance(uint8 uiHomeKind);
 
 
 #endif // __OWNED_VEHICLES_H__

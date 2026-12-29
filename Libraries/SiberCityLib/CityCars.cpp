@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CAR_COSTS			15		//A week,
 #define SALOON_COSTS		30
+#define SCOOTER_COSTS		4
 #define CAR_MONEY_LEAST		50		//Whoever has less than this can't keep one,
 #define CAR_MONEY_KEPT		100		//and with less than this over some weeks' rent they'd sooner have the money, if they don't need it.
 #define CAR_RENTS_KEPT		2
@@ -56,7 +57,7 @@ uint16 CCityBehaviour::GetCarCost(uint16 uiHousehold)
 	{
 		return 0;
 	}
-	return (uint16)((psVehicle->uiKind == VK_Saloon) ? SALOON_COSTS : CAR_COSTS);
+	return (uint16)((psVehicle->uiKind == VK_Saloon) ? SALOON_COSTS : ((psVehicle->uiKind == VK_Scooter) ? SCOOTER_COSTS : CAR_COSTS));
 }
 
 
@@ -146,10 +147,10 @@ bool CCityBehaviour::IsTimeToBuyCar(uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The best that a dealer has which costs no more than iMost, or BEHAVIOUR_NONE.
+// The best that a dealer has which costs no more than iMost and has somewhere to stand near their home, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, int32 iMost)
+uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, int32 iMost, SInt32Vec2 sHome)
 {
 	SSalePlace*	psSale;
 	uint16		uiBest;
@@ -157,14 +158,18 @@ uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, int32 iMost)
 	uint16		uiAsked;
 	uint16		uiMost;
 	size		ui;
+	bool		bCars;
+	bool		bScooters;
 
 	uiBest = BEHAVIOUR_NONE;
 	uiMost = 0;
+	bCars = mcVehicles.FindPlaceOfKind(VK_Car, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE;
+	bScooters = mcVehicles.FindPlaceOfKind(VK_Scooter, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE;
 	for (ui = 0; ui < mcVehicles.NumSales(); ui++)
 	{
 		psSale = mcVehicles.GetSale(ui);
 		uiVehicle = mcVehicles.GetParked(psSale->uiPlace);
-		if ((psSale->uiDealer != uiDealer) || (uiVehicle == BEHAVIOUR_NONE) || (mcVehicles.Get(uiVehicle)->uiOwnerKind != VO_Dealer))
+		if ((psSale->uiDealer != uiDealer) || (uiVehicle == BEHAVIOUR_NONE) || (mcVehicles.Get(uiVehicle)->uiOwnerKind != VO_Dealer) || !((mcVehicles.Get(uiVehicle)->uiKind == VK_Scooter) ? bScooters : bCars))
 		{
 			continue;
 		}
@@ -198,7 +203,7 @@ bool CCityBehaviour::IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer
 	}
 	if (uiTask == PTA_BuyCar)
 	{
-		return (FindCarAt(uiDealer, GetCarBudget(uiHousehold)) != BEHAVIOUR_NONE) && (mcVehicles.FindPlace(GetHomeCell(uiWho), CAR_PARK_HOME) != BEHAVIOUR_NONE);
+		return FindCarAt(uiDealer, GetCarBudget(uiHousehold), GetHomeCell(uiWho)) != BEHAVIOUR_NONE;
 	}
 	uiVehicle = mcVehicles.GetOf(uiHousehold);
 	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetState(uiVehicle) != DR_None))
@@ -269,7 +274,7 @@ bool CCityBehaviour::BuyCar(uint16 uiWho)
 	uint16			uiVehicle;
 
 	uiHousehold = GetPerson(uiWho)->uiHousehold;
-	uiVehicle = FindCarAt(GetDealerFor(uiWho), GetCarBudget(uiHousehold));
+	uiVehicle = FindCarAt(GetDealerFor(uiWho), GetCarBudget(uiHousehold), GetHomeCell(uiWho));
 	if ((uiVehicle == BEHAVIOUR_NONE) || (mcVehicles.GetOf(uiHousehold) != BEHAVIOUR_NONE))
 	{
 		return false;

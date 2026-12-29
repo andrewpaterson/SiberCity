@@ -26,10 +26,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one behind a place's own, with a vehicle's tail in it.
+// The one behind a place's own, with a vehicle's tail in it.  A scooter's no longer than its own.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetTailCell(const SParkingPlace* psPlace) { return GetBeside(psPlace->uiX, psPlace->uiY, GetOppositeSide(psPlace->uiFacing)); }
+SInt32Vec2 GetTailCell(const SParkingPlace* psPlace) { return (psPlace->uiKeptFor == VK_Scooter) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, GetOppositeSide(psPlace->uiFacing)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -172,12 +172,14 @@ static void AddPlacesInRoads(CCityLayout* pcLayout, CCityGrid* pcGrid)
 //
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
 // they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
-// dealer's that only what's for sale does, and some that only whoever's called to help does.  Those in the roads come after all the others.
+// dealer's that only what's for sale does, and some that only whoever's called to help does.  Where
+// one's held for scooters there's room for two of them.  Those in the roads come after all the others.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 {
 	SParkingPlace	sPlace;
+	SInt32Vec2		sBehind;
 	SCityProp*		psProp;
 	size			uiProps;
 	int32			x;
@@ -204,7 +206,15 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 					sPlace.uiAside = GetAside(pcLayout, x, y);
 					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_KEPT) != 0) ? (uint8)PARKING_FOR_HELP : sPlace.uiKeptFor;
+					sPlace.uiKeptFor = ((psProp->uiState & PROP_SCOOTERS) != 0) ? (uint8)VK_Scooter : sPlace.uiKeptFor;
+					sBehind = GetBeside(x, y, GetOppositeSide(sPlace.uiFacing));
 					pcGrid->GetParking()->Add(&sPlace);
+					if (sPlace.uiKeptFor == VK_Scooter)
+					{
+						sPlace.uiX = (uint16)sBehind.x;
+						sPlace.uiY = (uint16)sBehind.y;
+						pcGrid->GetParking()->Add(&sPlace);
+					}
 				}
 			}
 		}

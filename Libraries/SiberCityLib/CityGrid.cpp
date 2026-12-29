@@ -474,17 +474,17 @@ void CCityGrid::PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The vehicle in a column stands where only whoever's called to help will stop.
+// The vehicle in a column stands where only some may: PROP_KEPT or PROP_SCOOTERS.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityGrid::KeepForHelp(int32 x, int32 y)
+void CCityGrid::KeepVehicle(int32 x, int32 y, uint8 uiFor)
 {
 	SCityProp*	psProp;
 	size		uiProps;
 
 	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 	{
-		psProp->uiState |= IsVehicle(psProp->uiProp) ? PROP_KEPT : 0;
+		psProp->uiState |= IsVehicle(psProp->uiProp) ? uiFor : 0;
 	}
 }
 

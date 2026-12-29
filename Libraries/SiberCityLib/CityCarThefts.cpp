@@ -334,7 +334,7 @@ void CCityBehaviour::TowHome(uint16 uiVehicle, uint16 uiWho)
 	}
 	else
 	{
-		uiTo = HasHome(uiWho) ? mcVehicles.FindPlace(GetHomeCell(uiWho), CAR_TOWED_FAR) : (uint16)BEHAVIOUR_NONE;
+		uiTo = HasHome(uiWho) ? mcVehicles.FindPlaceFor(uiVehicle, GetHomeCell(uiWho), CAR_TOWED_FAR, false) : (uint16)BEHAVIOUR_NONE;
 	}
 	if ((uiTo != BEHAVIOUR_NONE) && (mcDrives.GetState(uiVehicle) == DR_None))
 	{

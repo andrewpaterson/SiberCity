@@ -539,7 +539,7 @@ static void TestOpenCarriers(CCityMaker* pcMaker)
 				}
 				gcLogger.Info2(gasVehicleKinds[uiKind].szName, " ", IntToString(uiHeading), ", place ", IntToString(i), ": ", IntToString(iSeen), " seen and ", IntToString(iHidden), " hidden", NULL);
 				AssertInt(0, iHeadHidden);
-				AssertTrue(iSeen > iHidden * 2);
+				AssertTrue(iSeen > iHidden);		//From in front their legs are behind it.
 				iHiddenAny += iHidden;
 			}
 		}
