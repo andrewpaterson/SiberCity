@@ -412,7 +412,8 @@ How it's built, one step at a time:
    this part. By then 102 go hungry in the evening and 53 did in the first week, but it was 105 and 54 before.
    The city takes 2.44 ms a tick with 12,000 people, against 2.40 ms before this part, so about 2% more.
    Found on the way: a city could stop working while it was made, once a constable had moved up to be an enforcer. And
-   an enforcer who'd come to work in their own clothes was sent out without armour. Both are mended.
+   an enforcer who'd come to work in their own clothes was sent out without armour. And an officer who was badly hurt
+   on the way still had the case, so nobody else came for up to four hours. All three are mended.
 
 12. Gangs and feuds
 -------------------
