@@ -33,7 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GET_BY_APART		550						//So that they're this far apart, which is a little more than any of them is wide.
 #define GET_BY_LEAVES		(TRAFFIC_CELL * 5 / 4)	//How far into a junction it stays to that side, until its back is past whoever stands before it.
 #define GET_BY_FROM			(5 * TRAFFIC_CELL)		//How far behind one that stands in the road something begins to move over, to go round it.
-#define GET_BY_TAIL			300						//How much farther back its own back may still be, when it counts as the one in front.
+#define GET_BY_TAIL			300						//How much farther back its own back or its front may still be, when it counts as the one in front.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -224,17 +224,20 @@ uint16 CCityTraffic::GetNextAhead(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's the one in front once it's about as far along as whoever it goes by, though it isn't past them yet.
+// It's the one in front once it's about as far along as whoever it goes by, though it isn't past them yet.  The back of a car that's stopped at
+// the line beside a scooter is far behind the scooter's, and neither would go if that was all that counted.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::GetBy(SCityVehicle* psVehicle)
 {
 	SCityVehicle*	psOther;
+	int32			iLonger;
 
 	while (!psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
 	{
 		psOther = masVehicles.Get(psVehicle->uiAhead);
-		if (!CanGetBy(psVehicle, psOther) || (psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 + GET_BY_TAIL < psOther->iAlong - gasVehicleKinds[psOther->uiKind].iLength / 2))
+		iLonger = Absolute(gasVehicleKinds[psVehicle->uiKind].iLength - gasVehicleKinds[psOther->uiKind].iLength) / 2;
+		if (!CanGetBy(psVehicle, psOther) || (psOther->iAlong - psVehicle->iAlong - iLonger > GET_BY_TAIL))
 		{
 			return;
 		}
