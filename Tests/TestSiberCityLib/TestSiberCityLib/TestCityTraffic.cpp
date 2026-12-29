@@ -167,6 +167,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iCrossed;
 	int32					iLongest;
 	int32					iAbout;
+	int32					iIn;
 	int32					iPeople;
 	int32					iTurned;
 	int32					iNose;
@@ -263,11 +264,13 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	AssertTrue(iLongest < TEST_TRAFFIC_LONGEST);
 
 	iAbout = 0;
+	iIn = 0;
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		iAbout += (pcTraffic->GetVehicle(ui)->uiLane != CITY_NONE) ? 1 : 0;
+		iIn += ((pcTraffic->GetVehicle(ui)->uiKind == VK_Bus) && (pcTraffic->GetVehicle(ui)->uiService == SV_In)) ? 1 : 0;	//Nobody drives it.
 	}
-	AssertTrue(iAbout > (int32)uiNum * 8 / 10);
+	AssertTrue(iAbout > ((int32)uiNum - iIn) * 8 / 10);
 	AssertTrue(iFar / (int64)uiNum / TEST_TRAFFIC_TICKS > 30);
 	aiStill.Kill();
 	pSimulation = NULL;
@@ -302,6 +305,7 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
 	cTraffic.Init();
 	cTraffic.Make(pcMaker, &cPaths, 1);
+	cTraffic.StoreBuses();		//It's a bus, and they have the lights changed for them.
 	AssertSize(1, cTraffic.NumVehicles() - cTraffic.NumTrips());
 	InitFilled(&aiTicks, cTraffic.NumJunctions() * 4, 0);
 	asWalks.Init();
@@ -643,7 +647,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	psVehicle = pSimulation->GetTraffic()->GetVehicle(0);
 	iTried = 0;
 	iWhole = 0;
-	for (iTick = 0; iTick < 2000; iTick++)
+	for (iTick = 0; (iTick < 2000) || ((iWhole <= iTried / 8) && (iTick < 8000)); iTick++)		//It's a bus, that much of what it goes by is in front of.
 	{
 		pSimulation->Tick();
 		sCell.Init(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);

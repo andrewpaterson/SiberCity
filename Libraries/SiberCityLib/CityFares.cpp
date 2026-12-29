@@ -24,8 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 
 
-#define FARE_BUS		1
-#define FARE_TRAIN		2		//Less than any taxi asks (CityLifts.cpp).
+#define FARE_BUS		2
+#define FARE_TRAIN		4		//Less than any taxi asks (CityLifts.cpp).
 #define FARE_IN_HAND	(2 * (FARE_BUS + FARE_TRAIN))	//Whoever sets out has enough to come back again as well.
 #define FARE_FINE		15
 #define DODGERS_IN_100	25		//Of the crooked, on any day.

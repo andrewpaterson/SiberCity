@@ -88,7 +88,7 @@ static void TestRideMost(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every train is out of the city by midnight, none comes in until five, and more do by day than in the evening.
+// Every train is out of the city by midnight, none comes in until five, and more do by day and in the evening than before six.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestTrainsAtNight(void)
@@ -145,7 +145,7 @@ static void TestTrainsAtNight(void)
 	AssertInt(0, GetTrainsWanted(SERVICE_FROM - 1));
 	AssertInt(1, GetTrainsWanted(SERVICE_FROM));
 	AssertInt(TRAINS_EACH_WAY, GetTrainsWanted(12 * 60));
-	AssertInt(1, GetTrainsWanted(21 * 60));
+	AssertInt(TRAINS_EACH_WAY, GetTrainsWanted(21 * 60));
 	AssertInt(0, GetTrainsWanted(23 * 60));
 }
 

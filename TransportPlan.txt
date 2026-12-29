@@ -110,6 +110,7 @@ What comes of it:
    - Built 2026-12-28 (BusShifts, BusCrews). A line has a bus for every 80 game cells of it, there and back. All of them
      are out from five until one, half until nine, the other half again from half past three until half past eleven, and
      none at night. Seven drivers do for every five that a day needs, and there's no more than one for 40 people.
+     Since 2026-12-29 it's a bus for every 66 game cells, and up to one driver for 28 people: see the end.
    - They sign on at a depot, or by the stop itself where none's near, and wait there. One whose shift is over hands the
      bus on to them. If nobody waits it sets down whoever's in it, takes nobody else, and goes in once it's out of sight.
    - A bus from the depot is brought up to its driver by a depot hand, an outsider, and takes nobody until the driver has
@@ -197,7 +198,8 @@ B. Buses and trains as a service
    - A bus has less than one aboard on average, and one or two at rush hour. Under 2 in 100 are ever full, and only
      before eight in the morning. More of them are to run: see the end.
 9. Owners and fares. They belong to the city, and fares go into its purse. A bus costs 1 and a train 2, against 3 or
-   more for a taxi. Children and pensioners ride free, and whoever can't pay walks.
+   more for a taxi. Children and pensioners ride free, and whoever can't pay walks. It's 2 for a bus and 4 for a train since
+   2026-12-29, and a household with less than 12 walks.
    - Built 2026-12-29 (CityFares.cpp): whoever gets on pays then, by what their household has, or whoever they're with
      pays for them. Teenagers pay. A household with less than 6 walks, which is enough to go somewhere and come back.
      Whoever spent it on the way isn't put off.
@@ -288,19 +290,31 @@ Still to build, from your answers (2026-12-29)
 You answered the nine questions that were here. These follow from them, and are being built on your
 word of the same day.
 
-1. More buses: about 150 out at most in city 1, where it's 118. BUSES_APART in BusShifts.cpp is the number to change. It
-   needs more drivers, and the wait and those who give up are counted before and after.
-2. Night work brought back, with no buses at night as before: 58 people in city 1 and 84 in city 2. One way is to give
+1. Night work brought back, with no buses at night as before: 58 people in city 1 and 84 in city 2. One way is to give
    night jobs first to whoever lives near them or has a car.
-3. Fares of 2 for a bus and 4 for a train, where they're 1 and 2.
-4. More for visitors to buy, as shops for presents or a market. No more visitors than now.
-5. Two trains each way in the evening, where there's one. TRAINS_EACH_WAY in CityRailway.cpp is the number.
+2. More for visitors to buy, as shops for presents or a market. No more visitors than now.
+
 Built:
 - Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing (2026-12-29). Of 2,000
   people nobody's out in home clothes over a day but the children who play in the yards, and as many go as before: 451
   strolls and 7,181 minutes on benches, where it was 489 and 7,478. Whoever's out in home clothes isn't asked along on
   somebody else's stroll until they've been home.
 - The seats in cars, vans and trucks: in step 5.
+- More buses, fares of 2 and 4, and two trains each way until half past ten in the evening (2026-12-29). BUSES_APART in
+  BusRounds.h is how far apart buses are, for as many as there are and as many as are driven. Up to one in 28 people may
+  drive one, where it was one in 40, or there'd be no more buses.
+  Counted over four hours, from six in the morning and from seven in the evening:
+                                     City 1 before   after    City 2 before   after
+    Bus drivers                      332             434      362             440
+    Buses out at most                113             147      122             150
+    Got on a bus, morning            339             409      443             436
+    Gave up waiting for one          137             82       48              62
+    Waited for one, minutes          91              63       57              49
+    Trains in the city, evening      2.8             3.4      3.0             3.5
+    Fares taken, morning             779             1,748    485             1,019
+  City 2 had enough buses already: people wait less there, but no more get on, and 14 more give up. One morning differs
+  from another by about as much. Dearer fares put hardly anybody off: with the old ones, and all else the same, 1 to 11
+  more or fewer got on.
 
 Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
 train drivers, who stay outsiders.

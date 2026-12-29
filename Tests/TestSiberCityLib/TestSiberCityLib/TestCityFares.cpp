@@ -73,9 +73,9 @@ static void TestFaresAsked(CCityBehaviour* pcPeople)
 		psHousehold->iMoney = 0;
 		if ((uiAge == CAG_Teen) || (uiAge == CAG_Grown))
 		{
-			iWrong += ((pcPeople->GetFare(uiWho, false) == 1) && (pcPeople->GetFare(uiWho, true) == 2)) ? 0 : 1;
+			iWrong += ((pcPeople->GetFare(uiWho, false) == 2) && (pcPeople->GetFare(uiWho, true) == 4)) ? 0 : 1;
 			iWrong += (pcPeople->CanPayToRide(uiWho) == pcPeople->IsDodger(uiWho)) ? 0 : 1;
-			psHousehold->iMoney = 6;
+			psHousehold->iMoney = 12;
 		}
 		else
 		{

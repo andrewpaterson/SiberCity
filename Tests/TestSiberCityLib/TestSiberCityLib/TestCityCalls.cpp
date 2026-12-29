@@ -481,12 +481,33 @@ static uint16 FindFarAway(CCityBehaviour* pcPeople, uint16 uiOfficer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far it is on foot from a game cell to the nearest of the police's bunks.
+// Whether one of the police's bunks is kept for somebody else that they've caught.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetNearestCell(CCityBehaviour* pcPeople, SInt32Vec2 sFrom)
+static bool IsCellKept(CCityBehaviour* pcPeople, SPlace sCell, uint16 uiWho)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	{
+		if ((pcPeople->GetCase(ui)->uiWho != uiWho) && (pcPeople->GetCase(ui)->uiState == CS_Caught) && pcPeople->GetCase(ui)->sPlace.Is(sCell))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it is on foot from a game cell to the nearest of the police's bunks that somebody could be put in.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetNearestCell(CCityBehaviour* pcPeople, uint16 uiWho, SInt32Vec2 sFrom)
 {
 	CCityHomes*	pcHomes;
+	SPlace		sCell;
 	uint32		uiSpot;
 	size		ui;
 	int32		iNearest;
@@ -498,7 +519,11 @@ static int32 GetNearestCell(CCityBehaviour* pcPeople, SInt32Vec2 sFrom)
 	{
 		for (uiSpot = pcHomes->FindSpot((uint16)ui, PAT_Cell); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindSpot((uint16)ui, PAT_Cell, uiSpot))
 		{
-			iNearest = Lesser(iNearest, (int32)pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(pcHomes->GetSpot(uiSpot)->sPlace)));
+			sCell = pcHomes->GetSpot(uiSpot)->sPlace;
+			if (!IsCellKept(pcPeople, sCell, uiWho))
+			{
+				iNearest = Lesser(iNearest, (int32)pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(sCell)));
+			}
 		}
 	}
 	return iNearest;
@@ -583,7 +608,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 			sCaught = pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWanted));
 			psPlace = pcPeople->GetVehicles()->GetPlace(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
 			iCar = GetCellsApart(sCaught, SInt32Vec2(psPlace->uiX, psPlace->uiY));
-			iNearest = GetNearestCell(pcPeople, sCaught);		//First, as the other's measured from there too.
+			iNearest = GetNearestCell(pcPeople, uiWanted, sCaught);		//First, as the other's measured from there too.
 			AssertTrue(pcPeople->GetParts()->pcPaths->GetMeasured(pcPeople->GetParts()->pcWays->GetStreetCell(psCase->sPlace)) <= iNearest + 1);		//They may have gone on a cell since it was chosen.
 		}
 		for (ui = 0; ui < pcDrives->NumTaken(); ui++)

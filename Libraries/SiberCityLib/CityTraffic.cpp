@@ -48,7 +48,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TRAFFIC_TURNING			TRAFFIC_CELL	//How much more room there is between two in a junction where either turns, as its back swings out.
 #define TRAFFIC_COME_IN_MOST	2		//Vehicles that may come in on one tick.
 #define TRAFFIC_NOON			(12 * 60)
-#define BUS_EVERY				80		//Game cells of a line, one way, for each bus there is.
 #define BUS_ENDS				3		//Of a lane that a bus isn't put within.
 #define BUS_STANDS				50		//Ticks at a stop.
 #define BUS_STANDS_LONGER		90		//More, if the one before it has only just left.
@@ -1144,7 +1143,7 @@ void CCityTraffic::AddBuses(size uiMost)
 
 	for (uiLine = 0; uiLine < mcRounds.NumLines(); uiLine++)
 	{
-		iNext = mcRandom.Next(0, BUS_EVERY - 1) * TRAFFIC_CELL;
+		iNext = mcRandom.Next(0, BUSES_APART - 1) * TRAFFIC_CELL;
 		for (ui = 0; ui < mcRounds.NumLanes(uiLine); ui++)
 		{
 			uiLane = mcRounds.GetLane(uiLine, ui);
@@ -1171,7 +1170,7 @@ void CCityTraffic::AddBuses(size uiMost)
 					psBus->iSpeed = 0;
 					SetPlace(psBus);
 				}
-				iNext += BUS_EVERY * TRAFFIC_CELL;
+				iNext += BUSES_APART * TRAFFIC_CELL;
 			}
 			iNext -= masLanes.Get(uiLane)->iLength;
 		}

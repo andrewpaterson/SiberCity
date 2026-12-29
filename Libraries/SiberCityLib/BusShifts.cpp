@@ -28,8 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 
 
-#define BUSES_APART			80		//Game cells of a line, both ways together, for each bus that's out in the morning,
-#define DRIVER_PEOPLE		40		//but no more drivers than one for so many people.
+#define DRIVER_PEOPLE		28		//No more drivers than one for so many people, however far apart that leaves the buses.
 #define DRIVERS_LEAST		4		//Of a line with one bus.
 #define DEPOT_FAR			40		//Game cells from a depot to the stop that its drivers go to.
 #define LINE_ENDS			2		//Calls at each end of a line that nobody takes over at.

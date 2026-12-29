@@ -23,6 +23,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BusLines.h"
 
 
+//Game cells of a line, there or back, for each bus that there is, and for each that's driven in the morning.
+#define BUSES_APART		66
+
+
 class CCityMaker;
 class CCityTraffic;
 

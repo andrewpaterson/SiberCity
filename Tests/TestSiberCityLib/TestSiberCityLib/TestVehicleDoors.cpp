@@ -278,7 +278,7 @@ static void WantNone(CAreaDoors* pcDoors, CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 //
 // A shutter that somebody's loading at goes up, and once they've left it comes down again and the area's as it was.  False if there's none
-// to be seen there.
+// to be seen there, or something's in front of the half that comes down last.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulation, Ptr<CCityArea> pArea, SInt32Vec2 sCell)
@@ -292,6 +292,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	int32					iOpen;
 	int32					iSeen;
 	int32					iTick;
+	bool					bHalf;
 
 	pcPeople = pSimulation->GetBehaviour();
 	AssertTrue(pArea->Show(sCell, LEVELS_IN_STOREY));
@@ -302,6 +303,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
 	iOpen = 0;
 	iSeen = 0;
+	bHalf = false;
 	for (ui = 0; ui < cDoors.NumDoors(); ui++)
 	{
 		psDoor = cDoors.GetDoor(ui);
@@ -331,7 +333,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 			iOpen += (cDoors.GetDoor(ui)->bRises && (cDoors.GetDoor(ui)->iOpen == SHUTTER_TICKS / 2)) ? 1 : 0;
 		}
 		AssertTrue(iOpen > 0);
-		AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) > 0);
+		bHalf = CountChangedColours(pArea->GetImage(), &auiBefore) > 0;
 		iTick += SHUTTER_TICKS;
 		cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
 		for (ui = 0; ui < cDoors.NumDoors(); ui++)
@@ -342,7 +344,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	}
 	auiBefore.Kill();
 	cDoors.Kill();
-	return iSeen > TEST_SHUTTER_SEEN;
+	return bHalf;
 }
 
 

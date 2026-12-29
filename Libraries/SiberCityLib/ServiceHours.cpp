@@ -19,13 +19,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityLayout.h"
+#include "CityRailway.h"
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ServiceHours.h"
 
 
 #define SERVICE_WAIT_MOST	60			//Minutes that somebody waits for the first of the morning, and would sooner walk than wait longer.
-#define TRAINS_FULL_FROM	(6 * 60)	//Every train runs from then
-#define TRAINS_FULL_UNTIL	(20 * 60)	//until then, and before and after that one goes each way.
+#define TRAINS_FULL_FROM	(6 * 60)	//Every train runs from then, and before that one goes each way.
 #define TRAINS_LAST			(22 * 60 + 30)	//None comes into the city any more, so that they're through it by midnight.
 
 
@@ -84,6 +84,6 @@ int32 GetTrainsWanted(int32 iMinute)
 	{
 		return 0;
 	}
-	return ((iMinute >= TRAINS_FULL_FROM) && (iMinute < TRAINS_FULL_UNTIL)) ? 2 : 1;
+	return (iMinute >= TRAINS_FULL_FROM) ? TRAINS_EACH_WAY : 1;
 }
 

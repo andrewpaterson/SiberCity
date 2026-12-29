@@ -51,7 +51,7 @@ struct STrainStop
 
 
 //The trains on a city's railway: two each way, on the left, that stop at every station, leave the city and later come in
-//again by the other end.  One keeps well behind any that's ahead of it.  None comes in at night, and fewer do in the evening.
+//again by the other end.  One keeps well behind any that's ahead of it.  None comes in at night, and fewer do early in the morning.
 //
 //It only reads the city, and the same city always has the same trains.
 class CCityRailway
