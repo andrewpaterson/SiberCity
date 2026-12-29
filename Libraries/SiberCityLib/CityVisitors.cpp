@@ -321,16 +321,22 @@ uint8 CCityVisitors::ChoosePresent(SCityVisitor* psVisitor)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A bag with what they've bought, in their hand on the way home.
+// A bag with what they've bought, in their hand on the way home.  Whatever they were still eating is finished first.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityVisitors::CarryPresents(uint16 uiWho)
 {
 	CItemStore*	pcItems;
 	uint32		uiItem;
+	uint32		uiFood;
 
 	pcItems = mpcPeople->GetItems();
 	uiItem = pcItems->GetFirstHeld(mpcPeople->GetHouseholdOf(uiWho)->uiThings);
+	uiFood = (uiItem != ITEM_NONE) ? pcItems->FindCarried(uiWho, PIT_Food) : ITEM_NONE;
+	if (uiFood != ITEM_NONE)
+	{
+		pcItems->Remove(uiFood);
+	}
 	if ((uiItem != ITEM_NONE) && (pcItems->GetFirstCarried(uiWho) == ITEM_NONE))
 	{
 		pcItems->PickUp(uiItem, uiWho);
