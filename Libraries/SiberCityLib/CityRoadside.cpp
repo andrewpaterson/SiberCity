@@ -53,7 +53,8 @@ void CCityWalkers::SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom) { Get(uiWho)->uiR
 void CCityWalkers::SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom) { Get(uiWho)->uiCutsFrom = uiCutsFrom; }
 uint8 CCityWalkers::GetRoadside(uint16 uiWho) { return (IsWalking(uiWho) && IsWatched(Get(uiWho))) ? Get(uiWho)->sPassing.uiRoadside : (uint8)RO_None; }
 bool CCityWalkers::IsRunning(uint16 uiWho) { return DoesRun(Get(uiWho)); }
-bool CCityWalkers::DoesRun(SCityWalker* psWalker) { return psWalker->bRunning || psWalker->sPassing.bRoadRuns; }
+bool CCityWalkers::IsUrgent(SCityWalker* psWalker) { return psWalker->bRunning || psWalker->sPassing.bRoadRuns; }
+bool CCityWalkers::DoesRun(SCityWalker* psWalker) { return IsUrgent(psWalker) || IsHastening(psWalker); }
 bool CCityWalkers::IsInRoad(uint16 uiWho) { return IsWalking(uiWho) && IsWatched(Get(uiWho)) && IsOffKerb(Get(uiWho)); }
 size CCityWalkers::NumShoves(void) const { return masShoves.NumElements(); }
 SBlocked* CCityWalkers::GetShove(size uiShove) { return masShoves.Get(uiShove); }

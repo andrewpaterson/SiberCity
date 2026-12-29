@@ -98,6 +98,7 @@
     <ClCompile Include="CityAppointments.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
+    <ClCompile Include="CityRunning.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
     <ClCompile Include="CityCars.cpp" />
     <ClCompile Include="CityDeliveries.cpp" />
@@ -231,6 +232,7 @@
     <ClCompile Include="WalkerCompany.cpp" />
     <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
+    <ClCompile Include="WalkerBreath.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
     <ClCompile Include="WalkerRides.cpp" />

@@ -1,0 +1,208 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// Who runs because they're late or for the sake of it, and for how long they can.
+//
+//////////////////////////////////////////////////////////////////////////
+#include "BaseLib/IntegerHelper.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "CityBehaviour.h"
+
+
+#define BREATH_TIRED		160			//Of a need's 255: whoever's as tired or as hungry has less.
+#define BREATH_JOGGER		250			//Of 100: what whoever's used to it has.
+#define JOG_FROM			(6 * 60)	//In the morning,
+#define JOG_UNTIL			(8 * 60 + 30)
+#define JOG_FROM_LATE		(17 * 60)	//and after work.
+#define JOG_UNTIL_LATE		(20 * 60)
+#define JOG_MINDED			40			//Minutes from when they first would until they wouldn't any more, which is less than a jog takes.
+#define JOG_FREE			100			//The same until they're due anywhere.
+#define JOGGERS_OF			2			//One in so many of the lively and the driven.
+#define JOG_NEAR			12			//Game cells that where they go round by is at least from home and from where they turned,
+#define JOG_FAR				20			//at most each way from home,
+#define JOG_WAY				45			//and at most on foot.
+#define JOG_TRIES			24
+
+
+static const uint8	gauiBreathSeconds[CAG_Num] = {0, 15, 30, 20, 5};		//That they can run for, by ECreatureAge.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the lively have more of, the tired and the hungry less, and the ill and the hurt none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetBreathMost(uint16 uiWho)
+{
+	SCreature*	psCreature;
+	int32		iMost;
+
+	psCreature = GetCreature(uiWho);
+	if ((psCreature->uiUnwell != 0) || (psCreature->uiLife != CLF_Well))
+	{
+		return 0;
+	}
+	iMost = gauiBreathSeconds[psCreature->uiAge] * TICKS_IN_MINUTE * BREATH_RUN;
+	iMost = (GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) ? iMost * 5 / 4 : iMost;
+	iMost = (psCreature->auiLevels[CN_Tiredness] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
+	iMost = (psCreature->auiLevels[CN_Hunger] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
+	return (uint16)(IsJogger(uiWho) ? iMost * BREATH_JOGGER / 100 : iMost);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some of the lively and the driven.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsJogger(uint16 uiWho)
+{
+	SCreature*	psCreature;
+
+	psCreature = GetCreature(uiWho);
+	return ((psCreature->uiAge == CAG_Teen) || (psCreature->uiAge == CAG_Grown)) && (HashMix32(muiSeed * 449 + uiWho) % JOGGERS_OF == 0) &&
+		((GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) || (GetScaleSide(GetPerson(uiWho)->uiScales, PSC_Driven) == SS_First));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they'd go out for a jog now: before the day or after it, at a time of their own that's another each day, and well enough for it.  The
+// timid don't in the dark.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsMindedToJog(uint16 uiWho)
+{
+	uint32	uiHash;
+	bool	bLate;
+	int32	iFrom;
+	int32	iTimes;		//How many minutes it could begin in.
+
+	bLate = muiMinute >= JOG_FROM_LATE;
+	iFrom = bLate ? JOG_FROM_LATE : JOG_FROM;
+	iTimes = (bLate ? JOG_UNTIL_LATE : JOG_UNTIL) - iFrom - JOG_MINDED;
+	if ((muiMinute < iFrom) || (muiMinute >= iFrom + iTimes + JOG_MINDED) || !IsJogger(uiWho) || (IsDark() && (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second)))
+	{
+		return false;
+	}
+	uiHash = HashMix32(HashMix32(muiSeed * 457 + uiWho) + muiDay * 2 + (bLate ? 1 : 0));
+	iFrom += (int32)(uiHash % (uint32)iTimes);
+	return (muiMinute >= iFrom) && (muiMinute < iFrom + JOG_MINDED) && IsHome(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !IsDue(uiWho, JOG_FREE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They come home another way than they went.  False if there's none that isn't too far.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindJogHome(uint16 uiWho, SPlace* psVia)
+{
+	SInt32Vec2	sHome;
+	SInt32Vec2	sTurn;
+	SInt32Vec2	sCell;
+	int32		i;
+
+	sHome = GetHomeCell(uiWho);
+	sTurn = GetPlaceCell(GetPlace(uiWho));
+	for (i = 0; i < JOG_TRIES; i++)
+	{
+		sCell = GetAnyNear(sHome, JOG_FAR);
+		if ((GetCellsApart(sCell, sHome) >= JOG_NEAR) && (GetCellsApart(sCell, sTurn) >= JOG_NEAR) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && msParts.pcPaths->IsWithin(sHome, sCell, JOG_WAY))
+		{
+			*psVia = GetStreetPlace(sCell);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody who's on their way to their post hasn't been there since it began, and wouldn't be in time for it at a walk.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsLateForPost(uint16 uiWho, uint16 uiLeft)
+{
+	SPerson*	psPerson;
+
+	psPerson = GetPerson(uiWho);
+	if ((psPerson->uiPost == BEHAVIOUR_NONE) || !mcWalkers.Get(uiWho)->sGoal.Is(GetPost(psPerson->uiPost)->sPlace) || !IsDue(uiWho, uiLeft))
+	{
+		return false;
+	}
+	return !IsDue(uiWho, 0) || !IsJob(uiWho) || ((int32)(uint16)(muiNow - psPerson->uiAtPost) > (int32)GetShiftMinute(uiWho) + EARLY_MOST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// EWalkHaste.  Nobody runs with a child, or in a street with somebody who's there already to be met.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::FindHaste(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	SAppointment*	psAppointment;
+	uint16			uiLeft;		//Minutes that the rest of their street takes at a walk.
+	bool			bLate;
+
+	psWalker = mcWalkers.Get(uiWho);
+	if (!IsGoing(uiWho))
+	{
+		return HA_None;
+	}
+	if (GetTaskOf(uiWho) == PTA_Stroll)
+	{
+		return (uint8)(psWalker->bJogs ? HA_Jog : HA_None);
+	}
+	uiLeft = (uint16)(((psWalker->uiLeg == WK_Street) && (psWalker->asWay.NumElements() > psWalker->uiStep)) ? (psWalker->asWay.NumElements() - psWalker->uiStep) * WALK_CELL_TICKS / TICKS_IN_MINUTE : 0);
+	if (GetTaskOf(uiWho) == PTA_MeetUp)
+	{
+		psAppointment = GetAppointment(uiWho);
+		bLate = (psAppointment->uiWith != BEHAVIOUR_NONE) && !psAppointment->bMet && (muiMinute + uiLeft > psAppointment->uiAt);
+	}
+	else
+	{
+		bLate = IsLateForPost(uiWho, uiLeft);
+	}
+	return (uint8)((bLate && !HasChildAlong(uiWho)) ? HA_Late : HA_None);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each minute, of everybody who's on their way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassHaste(void)
+{
+	size	ui;
+	uint16	uiWho;
+
+	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	{
+		uiWho = mcWalkers.GetWalking(ui);
+		mcWalkers.SetHaste(uiWho, FindHaste(uiWho));
+	}
+}

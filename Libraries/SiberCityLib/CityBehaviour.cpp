@@ -782,6 +782,7 @@ void CCityBehaviour::NextMinute(void)
 	{
 		CountPassing();
 		CountInRooms();
+		PassHaste();
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();
@@ -1128,6 +1129,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	const STaskStep*	psStep;
 	SInt32Vec3			sFeet;
 	SPlace				sFrom;
+	SPlace				sVia;
 	SPlace				sTo;
 	bool				bGoing;
 	bool				bQueuing;
@@ -1210,7 +1212,13 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	bKeptOff = IsKeptOffRoad(uiWho);
 	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : FindRoadFrom(uiWho));
 	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : FindCutsFrom(uiWho));
+	mcWalkers.SetBreath(uiWho, GetBreathMost(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
+	mcWalkers.SetHaste(uiWho, FindHaste(uiWho));
+	if (bGoing && (GetTaskOf(uiWho) == PTA_Stroll) && mcWalkers.Get(uiWho)->bJogs && (psStep != NULL) && (psStep->uiAt == CAT_Home) && FindJogHome(uiWho, &sVia))
+	{
+		mcWalkers.SetVia(uiWho, sVia);
+	}
 	ComeToDoors(uiWho, sFrom, sTo);
 }
 

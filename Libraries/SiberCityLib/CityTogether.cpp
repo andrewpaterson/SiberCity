@@ -73,7 +73,7 @@ bool CCityBehaviour::IsFreeToJoin(uint16 uiWho)
 
 	psWalker = mcWalkers.Get(uiWho);
 	uiTask = GetTaskOf(uiWho);
-	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && !IsHurried(uiWho) && IsGoing(uiWho) && (GetCompany(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
+	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !IsHurried(uiWho) && IsGoing(uiWho) && (GetCompany(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
 }
 
 

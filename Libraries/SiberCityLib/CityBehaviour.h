@@ -868,6 +868,13 @@ protected:
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
+	uint16				GetBreathMost(uint16 uiWho);
+	bool				IsJogger(uint16 uiWho);
+	bool				IsMindedToJog(uint16 uiWho);
+	bool				FindJogHome(uint16 uiWho, SPlace* psVia);
+	bool				IsLateForPost(uint16 uiWho, uint16 uiLeft);
+	uint8				FindHaste(uint16 uiWho);
+	void				PassHaste(void);
 	bool				FindYard(uint16 uiWho, SStepAt* psAt);
 	uint16				FindPlayingOut(uint16 uiWho);
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);

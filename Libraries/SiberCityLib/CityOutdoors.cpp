@@ -57,7 +57,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone at home with nothing to do goes and sits on a bench nearby or for a stroll, dressed for it, and a child goes out to play.  The
+// Someone at home with nothing to do goes and sits on a bench nearby or for a stroll or a jog, dressed to go out, and a child goes out to play.  The
 // timid don't once it's dark, and nobody does who's ill or is due somewhere soon.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -70,7 +70,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 
 	psCreature = GetCreature(uiWho);
 	bIdle = IsTaskAtRest(psWant->uiTask) || ((psWant->uiTask == PTA_DressForHome) && (psCreature->uiAge != CAG_Child));
-	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || (muiMinute < OUT_FROM) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho))
+	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho))
 	{
 		return;
 	}
@@ -80,6 +80,12 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 		{
 			psWant->Init(PTA_PlayOutside, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		}
+		return;
+	}
+	if (IsMindedToJog(uiWho))
+	{
+		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
+		DressFirst(uiWho, psWant);
 		return;
 	}
 	bDark = IsDark();
@@ -209,12 +215,15 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	SInt32Vec2	sBest;
 	int32		i;
 	bool		bFound;
+	bool		bJogs;
 
 	psInvite = GetInvite(uiWho);
+	mcWalkers.SetJogs(uiWho, false);
 	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (GetTaskOf(psInvite->uiBy) == PTA_Stroll))
 	{
 		return FindOutdoorPlace(uiWho, GetPlaceCell(mpSteps->Get(psInvite->uiBy)->sPlace), psAt);
 	}
+	bJogs = IsMindedToJog(uiWho);
 	sHome = GetHomeCell(uiWho);
 	bFound = false;
 	for (i = 0; (i < PLACE_TRIES) && (!bFound || !msParts.pcPaths->IsYard(sBest.x, sBest.y)); i++)
@@ -226,7 +235,12 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 			bFound = true;
 		}
 	}
-	return bFound && msParts.pcPaths->IsWithin(sHome, sBest, STROLL_WAY) && FindOutdoorPlace(uiWho, sBest, psAt);
+	if (!bFound || !msParts.pcPaths->IsWithin(sHome, sBest, STROLL_WAY) || !FindOutdoorPlace(uiWho, sBest, psAt))
+	{
+		return false;
+	}
+	mcWalkers.SetJogs(uiWho, bJogs);
+	return true;
 }
 
 

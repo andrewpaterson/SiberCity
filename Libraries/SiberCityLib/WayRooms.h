@@ -57,6 +57,15 @@ enum EWayKerb
 };
 
 
+//Why somebody runs who could as well walk.
+enum EWalkHaste
+{
+	HA_None,
+	HA_Late,		//They should be there by now, or won't be in time at a walk.
+	HA_Jog,			//For the sake of it.
+};
+
+
 //Somebody who has just got on a bus or a train.
 struct SRideTaken
 {
@@ -102,7 +111,15 @@ struct SCityWalker
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
 	uint8						uiFacing;	//ECitySide.
-	bool						bRunning;
+	bool						bRunning;	//Whatever it takes out of them: they're after somebody, or get away, or go to somebody's aid.
+	uint8						uiHaste;	//EWalkHaste: they run for as long as they've breath, where there's room.
+	bool						bJogs;		//They're out for a jog, and not for a walk.
+	uint16						uiBreath;	//How much more they can run, BREATH_RUN for each tick of it,
+	uint16						uiBreathMost;	//and how much once they've rested.
+	bool						bPuffed;	//It's gone, and they walk until they've half of it again.
+	int32						iBreathAt;	//The tick that uiBreath is right at.
+	bool						bVia;		//They go round by sVia, on foot.
+	SPlace						sVia;
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.

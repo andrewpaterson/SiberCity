@@ -118,6 +118,10 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	}
 	uiTask = psDoing->sWant.uiTask;
 	bAtHome = IsDoneAtHome(uiTask);
+	if ((uiTask == PTA_Stroll) && mcWalkers.Get(uiWho)->bJogs)
+	{
+		return;
+	}
 	if (!bAtHome && (uiTask != PTA_Stroll) && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
 	{
 		return;

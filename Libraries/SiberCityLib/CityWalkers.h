@@ -32,6 +32,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PACE_SLOWEST	17					//WALK_UNITS a tick: 20 is 1.4 m in a second.
 #define PACE_FASTEST	24
 #define RUN_FASTER		2					//Whoever runs than whoever walks.
+#define JOG_PERCENT		160					//Of their walk, for whoever jogs.
+#define BREATH_RUN		2					//What a tick of running takes, of SCityWalker's uiBreath.
 #define PACE_WAITS		1					//As good as standing.
 #define BESIDE_CATCH	(3 * WALK_UNITS)	//As far as this from whoever they walk beside, and that one goes at half their pace.
 
@@ -131,6 +133,10 @@ public:
 	void			Start(uint16 uiWho, SPlace sFrom, SPlace sTo);
 	void			Stop(uint16 uiWho);
 	void			SetRunning(uint16 uiWho, bool bRunning);
+	void			SetHaste(uint16 uiWho, uint8 uiHaste);
+	void			SetBreath(uint16 uiWho, uint16 uiMost);
+	void			SetJogs(uint16 uiWho, bool bJogs);
+	void			SetVia(uint16 uiWho, SPlace sVia);
 	bool			Advance(uint16 uiWho, int32 iTicks);
 	void			Tick(CArrayTemplate<uint16>* pauiArrived);
 
@@ -216,6 +222,11 @@ public:
 
 protected:
 	bool			DoesRun(SCityWalker* psWalker);
+	bool			IsUrgent(SCityWalker* psWalker);
+	bool			IsHastening(SCityWalker* psWalker);
+	void			AddBreath(SCityWalker* psWalker, int32 iBy);
+	void			PassBreath(SCityWalker* psWalker);
+	void			PlanRound(SCityWalker* psWalker);
 	int32			GetPace(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);

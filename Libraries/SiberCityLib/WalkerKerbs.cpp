@@ -137,7 +137,7 @@ bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	int32		iWide;
 	int32		iFar;
 
-	if (!DoesRun(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	if (!IsUrgent(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
 	{
 		return false;
 	}

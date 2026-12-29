@@ -91,6 +91,14 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiPace = (uint8)pcRandom->Next(PACE_SLOWEST, PACE_FASTEST);
 	uiFacing = CS_South;
 	bRunning = false;
+	uiHaste = HA_None;
+	bJogs = false;
+	uiBreath = UINT16_MAX;		//All that there is, whatever that comes to.
+	uiBreathMost = 0;
+	bPuffed = false;
+	iBreathAt = 0;
+	bVia = false;
+	sVia.Init(0, 0);
 	uiRoadFrom = 0;
 	uiCutsFrom = 0;
 	bGoingOn = false;
@@ -354,6 +362,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->sFrom = sFrom;
 	psWalker->sGoal = sTo;
 	psWalker->uiLeg = WK_Waiting;
+	psWalker->bVia = false;
 	psWalker->iHidden = 0;
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
@@ -384,7 +393,14 @@ int32 CCityWalkers::GetPace(SCityWalker* psWalker)
 	}
 	return GetPaceAlone(psWalker);
 }
-int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker) { return DoesRun(psWalker) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace; }
+int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker)
+{
+	if (!DoesRun(psWalker))
+	{
+		return psWalker->uiPace;
+	}
+	return (IsUrgent(psWalker) || (psWalker->uiHaste != HA_Jog)) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace * JOG_PERCENT / 100;
+}
 void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 void CCityWalkers::SetShuns(uint16 uiWho, uint8 uiShuns) { Get(uiWho)->uiShuns = uiShuns; }
 void CCityWalkers::SetGoods(uint16 uiWho, bool bGoods) { Get(uiWho)->bGoods = bGoods; }
@@ -480,6 +496,12 @@ void CCityWalkers::Begin(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
+	if (psWalker->bVia)
+	{
+		PlanRound(psWalker);
+		StartLeg(psWalker, 0);
+		return;
+	}
 	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bNoRides, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
 	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho)))
 	{
@@ -1164,6 +1186,7 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 		uiWalked = psWalker->uiWalked;
 		bThere = (psWalker->uiLeg != WK_Waiting) && AdvanceBy(psWalker, 1, true);
 		psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
+		PassBreath(psWalker);
 		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && IsAtCut(psWalker))
 		{
 			GoByCrossing(psWalker);

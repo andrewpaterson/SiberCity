@@ -294,6 +294,9 @@
     <ClCompile Include="CityOutdoors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityRunning.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTalk.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -673,6 +676,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerKerbs.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerBreath.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerLifts.cpp">

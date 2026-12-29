@@ -382,7 +382,7 @@ void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
 	}
 	psDoing = pcPeople->GetSteps()->Get(uiWho);
 	psWant = &psDoing->sWant;
-	szPhrase = GetTaskPhrase(psWant->uiTask, pcPeople->IsGoing(uiWho));
+	szPhrase = ((psWant->uiTask == PTA_Stroll) && pcPeople->GetWalkers()->Get(uiWho)->bJogs) ? "Out for a jog" : GetTaskPhrase(psWant->uiTask, pcPeople->IsGoing(uiWho));
 	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 	{
 		szPhrase = "Taking ~ to the cells";

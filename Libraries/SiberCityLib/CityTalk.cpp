@@ -176,7 +176,7 @@ bool CCityBehaviour::CanStopToTalk(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = mcWalkers.Get(uiWho);
-	return (GetCreature(uiWho)->uiLife == CLF_Well) && mcWalkers.IsWalking(uiWho) && mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mcWalkers.IsShown(mcWalkers.GetPlace(uiWho)) && !psWalker->bRunning && !psWalker->bStill && !mcWalkers.IsInRoad(uiWho) && !IsTalking(uiWho) &&
+	return (GetCreature(uiWho)->uiLife == CLF_Well) && mcWalkers.IsWalking(uiWho) && mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mcWalkers.IsShown(mcWalkers.GetPlace(uiWho)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !psWalker->bStill && !mcWalkers.IsInRoad(uiWho) && !IsTalking(uiWho) &&
 		(muiTicks >= GetTalk(uiWho)->uiNext) && IsGoing(uiWho) && (GetOnlooker(uiWho)->uiDoes == OL_Nothing) && HasTimeToStand(uiWho);
 }
 
