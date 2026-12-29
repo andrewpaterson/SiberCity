@@ -53,6 +53,9 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //the buildings' walls.  With --out the
 //city is written as the file the boards run it from (CityFormat.h), with everyone who lives in it as they are at --minute.
 //
+//--place is where the city is, a province or a city of PlantPlaces.h: its trees are those found there that there are
+//pictures of, as common as they are there.  Without it every kind is as likely as any other.
+//
 //--screen is for painting many pictures at once: the place round a game cell is written as one picture into the folder
 //Screens, and what's in it is said.  With --cut as well, the file it names is that picture painted, and each picture
 //that isn't finished is cut out of it into the folder Finished.
@@ -78,6 +81,7 @@ enum EMakeCityOption
 	MCO_Make,
 	MCO_Seed,
 	MCO_Relief,
+	MCO_Place,
 	MCO_Pictures,
 	MCO_Paint,
 	MCO_Screen,
@@ -101,6 +105,7 @@ static const SProgramOption	gasOptions[MCO_Max] =
 	{"--make", "city|kinds"},
 	{"--seed", "<seed>"},
 	{"--relief", "<fine cells>"},
+	{"--place", "<Gauteng, Johannesburg>"},
 	{"--pictures", "<folder>"},
 	{"--paint", "<most>"},
 	{"--screen", "<x,y>"},
@@ -123,6 +128,7 @@ struct SMakeCityOptions
 	bool		bKinds;
 	uint32		uiSeed;
 	int32		iRelief;
+	int32		iPlace;		//CITY_NO_PLACE for none.
 	const char*	szPictures;
 	size		uiPaint;
 	bool		bScreen;
@@ -170,6 +176,10 @@ static bool ReadOption(SMakeCityOptions* psOptions, int32 iOption, const char* s
 
 	case MCO_Relief:
 		return ReadOptionNumber(szValue, 0, CITY_HEIGHTS_MOST, &psOptions->iRelief);
+
+	case MCO_Place:
+		psOptions->iPlace = FindPlantPlace(szValue);
+		return CanChoosePlace(psOptions->iPlace);
 
 	case MCO_Pictures:
 		psOptions->szPictures = szValue;
@@ -257,6 +267,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->bKinds = false;
 	psOptions->uiSeed = 1;
 	psOptions->iRelief = CITY_RELIEF;
+	psOptions->iPlace = CITY_NO_PLACE;
 	psOptions->szPictures = NULL;
 	psOptions->uiPaint = 0;
 	psOptions->bScreen = false;
@@ -529,7 +540,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	else
 	{
-		cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief);
+		cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief, 1, psOptions->iPlace);
 	}
 	szReport.Init();
 	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);

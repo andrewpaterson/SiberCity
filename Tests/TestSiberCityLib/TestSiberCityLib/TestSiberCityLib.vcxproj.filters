@@ -288,6 +288,9 @@
     <ClCompile Include="TestGroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityTrees.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="TestPictures.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>

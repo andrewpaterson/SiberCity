@@ -125,13 +125,14 @@ static const SStreetFitting	gasAlleyFittings[] =
 // All of these outlive it.  The ground has its heights and the buildings are up.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid)
+void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid, CCityTrees* pcTrees)
 {
 	mpcLayout = pcLayout;
 	mpcStreets = pcStreets;
 	mpcBuildings = pcBuildings;
 	mpcBuses = pcBuses;
 	mpcGrid = pcGrid;
+	mpcTrees = pcTrees;
 	mcPlacer.Init(pcGrid);
 }
 
@@ -143,6 +144,7 @@ void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBu
 void CStreetFittings::Kill(void)
 {
 	mcPlacer.Kill();
+	mpcTrees = NULL;
 	mpcGrid = NULL;
 	mpcBuses = NULL;
 	mpcBuildings = NULL;
@@ -356,6 +358,7 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	int32					iAlong;
 	int32					iInland;
 	uint16					uiProp;
+	int32					iDesign;
 	bool					bWall;
 	int32					i;
 
@@ -386,7 +389,8 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 		{
 			return;
 		}
-		uiProp = GetPropDesign(GetStreetTree(psFitting->uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, CH_PavementDesign));
+		iDesign = GetChance(x, y, CH_PavementDesign);
+		uiProp = GetPropDesign(GetStreetTree(mpcTrees->PickStreet(psFitting->uiProp, (uint32)iDesign), pcOpen->GetHealth(x, y)), iDesign);
 		bWall = (psFitting->eBack == FB_Wall) || ((psFitting->eBack == FB_Either) && !IsFaceSeen(eKerb));
 		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), uiProp) : PutOnPavement(x, y, eKerb, uiProp))
 		{

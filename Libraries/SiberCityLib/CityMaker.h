@@ -24,13 +24,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 #include "BusLines.h"
 #include "CityRecords.h"
+#include "CityTrees.h"
 #include "GroundMaker.h"
 #include "PictureList.h"
 #include "RoadGraph.h"
 
 
 //Makes a whole city from a seed: its layout, what's on it as patterns of fine cells, and the list of pictures it needs.
-//The same seed and size always make the same city.
+//The same seed, size and place always make the same city.
 class CCityMaker
 {
 public:
@@ -55,11 +56,12 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF, int32 iThreads = 1);
+	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF, int32 iThreads = 1,
+				int32 iPlace = CITY_NO_PLACE);
 	void	MakeKinds(uint32 uiSeed);
 
 protected:
-	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads);
+	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace);
 };
 
 

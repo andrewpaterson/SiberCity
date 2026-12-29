@@ -537,6 +537,9 @@
     <ClCompile Include="PropBoxes.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="CityTrees.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="GroundFittings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -1048,6 +1051,9 @@
     </ClInclude>
     <ClInclude Include="PropBoxes.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTrees.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="GroundFittings.h">
       <Filter>Source\Building</Filter>

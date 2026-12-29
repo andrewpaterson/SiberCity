@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __STREET_FITTINGS_H__
 #include "BuildingBuilder.h"
 #include "BusLines.h"
+#include "CityTrees.h"
 #include "OpenGround.h"
 #include "PropPlacer.h"
 #include "StreetBuilder.h"
@@ -55,10 +56,11 @@ protected:
 	CBuildingBuilder*	mpcBuildings;
 	CBusLines*			mpcBuses;
 	CCityGrid*			mpcGrid;
+	CCityTrees*			mpcTrees;
 	CPropPlacer			mcPlacer;
 
 public:
-	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid);
+	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid, CCityTrees* pcTrees);
 	void			Kill(void);
 
 	void			PutStops(void);

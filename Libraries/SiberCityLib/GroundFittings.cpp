@@ -72,12 +72,13 @@ static const SLyingThing	gasLying[] =
 // All of these outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid)
+void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid, CCityTrees* pcTrees)
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
 	mpcOpen = pcOpen;
 	mpcGrid = pcGrid;
+	mpcTrees = pcTrees;
 	mcPlacer.Init(pcGrid);
 }
 
@@ -89,6 +90,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 void CGroundFittings::Kill(void)
 {
 	mcPlacer.Kill();
+	mpcTrees = NULL;
 	mpcGrid = NULL;
 	mpcOpen = NULL;
 	mpcBuildings = NULL;
@@ -395,12 +397,16 @@ bool CGroundFittings::IsYardFree(SInt32Vec2 sCell)
 //////////////////////////////////////////////////////////////////////////
 uint16 CGroundFittings::GetTree(int32 x, int32 y)
 {
-	CInt32Rect*	pcRect;
+	SLayoutLot*	psLot;
 	int32		iKind;
+	int32		iChance;
+	uint16		uiTree;
 
-	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
-	iKind = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_LotTree + GetChance(x, y, CH_Tree) % 3) % TREE_KINDS;
-	return (uint16)(gauiTrees[iKind] + TREE_PROPS * mpcOpen->GetHealth(x, y));
+	psLot = mpcLayout->GetLotAt(x, y);
+	iChance = GetChance(x, y, CH_Tree);
+	iKind = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_LotTree + iChance % 3);
+	uiTree = mpcTrees->HasPlace() ? mpcTrees->Pick(GetTreeGround(psLot->eUse), (uint32)iKind, (uint32)iChance / 3) : gauiTrees[iKind % TREE_KINDS];
+	return (uint16)(uiTree + TREE_PROPS * mpcOpen->GetHealth(x, y));
 }
 
 
@@ -429,7 +435,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	switch (psCell->uiThing)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
-	case OT_StreetTree:	Put(x, y, GetStreetTree(auiStreet[iPick % 3], eHealth), CS_North);					break;
+	case OT_StreetTree:	Put(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, auiShrubs[eHealth], CS_North);											break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	Put(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_FlowerBedPink + iPick % 3) : (uint16)PR_DeadFlowerBed, (uint8)(psCell->uiSide & 1));	break;

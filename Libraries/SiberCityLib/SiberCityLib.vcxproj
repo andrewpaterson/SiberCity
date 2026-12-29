@@ -180,6 +180,7 @@
     <ClCompile Include="PictureStore.cpp" />
     <ClCompile Include="PlumePictures.cpp" />
     <ClCompile Include="PropBoxes.cpp" />
+    <ClCompile Include="CityTrees.cpp" />
     <ClCompile Include="GroundFittings.cpp" />
     <ClCompile Include="OpenGround.cpp" />
     <ClCompile Include="PropGroups.cpp" />
@@ -352,6 +353,7 @@
     <ClInclude Include="PixelPicture.h" />
     <ClInclude Include="PlumePictures.h" />
     <ClInclude Include="PropBoxes.h" />
+    <ClInclude Include="CityTrees.h" />
     <ClInclude Include="GroundFittings.h" />
     <ClInclude Include="OpenGround.h" />
     <ClInclude Include="PropGroups.h" />

@@ -89,10 +89,11 @@ void CCityMaker::Kill(void)
 //
 // In place of any city made before.  iWidth and iDepth are in game cells,
 // and iRelief is as high as the ground may rise, in fine cells.  It's the
-// same city however many threads make it.
+// same city however many threads make it.  iPlace is one of PlantPlaces.h,
+// whose trees it has.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads)
+void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads, int32 iPlace)
 {
 	CCityPlanner	cPlanner;
 
@@ -101,7 +102,7 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, 
 	cPlanner.Init(&mcLayout, uiSeed);
 	cPlanner.Plan();
 	cPlanner.Kill();
-	Build(uiSeed, iRelief, iThreads);
+	Build(uiSeed, iRelief, iThreads, iPlace);
 }
 
 
@@ -161,7 +162,7 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
 		}
 	}
-	Build(uiSeed, 0, 1);
+	Build(uiSeed, 0, 1, CITY_NO_PLACE);
 }
 
 
@@ -170,7 +171,7 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 // Everything on the layout.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
+void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace)
 {
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
@@ -187,6 +188,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	CCityLayers			cLayers;
 	COpenGround			cOpen;
 	CGroundFittings		cGroundFittings;
+	CCityTrees			cTrees;
 
 	mcPatterns.Init();
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
@@ -223,12 +225,13 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	cLines.Kill();
 	muiDoorsCutOff = cBuildings.PutSteps();
 	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms, &cBuildings);
-	cGroundFittings.Init(&mcLayout, &cBuildings, &cOpen, &mcGrid);
+	cTrees.Init(iPlace);
+	cGroundFittings.Init(&mcLayout, &cBuildings, &cOpen, &mcGrid, &cTrees);
 	cGroundFittings.PutBanks();
 
 	mbRoadsGood = mcRoads.Make(&mcLayout);
 	mcBuses.Plan(&mcLayout, &mcRoads);
-	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcBuses, &mcGrid);
+	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcBuses, &mcGrid, &cTrees);
 	cStreetFittings.PutStops();
 	mcBuses.Finish();
 	cStreets.Park(&mcBuses);
@@ -257,6 +260,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	cOpen.Kill();
 	cLayers.Kill();
 	cStreetFittings.Kill();
+	cTrees.Kill();
 
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);
 	cGround.Kill();

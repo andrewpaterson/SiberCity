@@ -133,6 +133,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityDoors) \
 	SUITE(TestCityPeopleFile) \
 	SUITE(TestGroundMaker) \
+	SUITE(TestCityTrees) \
 	SUITE(TestCityRecords) \
 	SUITE(TestProgramOptions)
 

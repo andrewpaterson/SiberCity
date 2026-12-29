@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __GROUND_FITTINGS_H__
 #define __GROUND_FITTINGS_H__
+#include "CityTrees.h"
 #include "OpenGround.h"
 #include "PropPlacer.h"
 
@@ -46,9 +47,10 @@ protected:
 	COpenGround*		mpcOpen;
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
+	CCityTrees*			mpcTrees;
 
 public:
-	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid);
+	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid, CCityTrees* pcTrees);
 	void		Kill(void);
 
 	void		PutBanks(void);
