@@ -186,7 +186,26 @@ Steps
       Checks: with no wind each tree is as it stands now, to the pixel. Wind the four ways moves it four ways. No holes open
       in a group as it moves. A full screen of trees is timed, before and after.
       STOP here: you look at a birch in wind from four sides, and then at a street of trees in a gust.
-      Washing, awnings and hanging signs are after that.
+      Washing, awnings and hanging signs are on 3D springs too, on your word (2026-12-29), and are drawn as cards like the
+      trees. They're after them. NOT BUILT. d2's spring and d3's card are written for all of these from the start: a
+      spring has what it hangs from, which ways it can go, how heavy it is and how much wind it catches.
+      Each is one still picture now, and becomes two: what's held fast, and what moves, with a card for each part. What's
+      behind a moving part is painted too, or a hole would show. Where each part hangs from is written with it, in 3D.
+      PaintCity has models of the washing line, the one across, the slum balcony's, the pawn sign and the round, rag and
+      stiff awnings but steel, so it can draw their parts. The other balcony's washing, the canvas and striped awnings and
+      the blade signs are only pictures. Their pixels are shared out by script, and what's missing behind is filled in.
+      d5. Washing: the line, the one across an alley, and the two balconies'. The poles and rails stay. Each cloth is a
+          card of its own that hangs from the line by its top, swings out either way, and ripples to its foot. A long one
+          is slower. The line sags and gives a little.
+      d6. Awnings. Cloth ones (canvas, striped, round and rags) are held at the wall and along their frame. Between those
+          the cloth lifts and drops, and the front edge flaps. Steel, lit, slats and tin are stiff, and stay still.
+      d7. Hanging signs. The four blade signs hang from one bracket at the top, and swing from it a little, slowly and
+          stiffly, as they're heavy. The pawn sign's three balls each swing from their bar. Neon blades and banners are
+          bolted to the wall in two places, so they stay still. A sign's light on the ground stays where it is.
+      Two next to each other never move together. Nothing indoors moves, as rooms have no wind.
+      Checks: with no wind each is as it is now, to the pixel. No part leaves what it hangs from, or goes through its
+      wall. A street with all of them is timed.
+      STOP here: you look at a washing line, an awning and a blade sign in the same gust.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
    20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
