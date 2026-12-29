@@ -296,7 +296,6 @@ static void TestMedics(CCityBehaviour* pcPeople)
 static void TestHurts(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CPictureStore			cStore;
 	CCityFile				cFile;
 	CCityBehaviour*			pcPeople;
 	CArrayTemplate<uint8>	auiSeen;	//TEST_HURT_..., by person.
@@ -354,9 +353,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	AssertTrue(CountMoney(pcPeople) == iMoney);
 	TestMedics(pcPeople);
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	AssertTrue(WriteCity(pcMaker, &cStore, pcPeople, TEST_HURT_FILE));
-	cStore.Kill();
+	AssertTrue(WriteCity(pcMaker, pcPeople, TEST_HURT_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_HURT_FILE));
 	cFile.Kill();

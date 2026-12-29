@@ -405,7 +405,6 @@ void TestCityPeopleFile(void)
 {
 	STestCity				sCity;
 	CFileUtil				cFileUtil;
-	CPictureStore			cStore;
 	CCityFile				cFile;
 	CCityPeopleRecords		cRecords;
 	SCityParts				sParts;
@@ -427,9 +426,7 @@ void TestCityPeopleFile(void)
 	sParts.pcThreads = NULL;
 
 	pPeople = MakePeople(&sParts, 12 * 60);
-	cStore.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcPictures, NULL);
-	AssertTrue(WriteCity(&sCity.cMaker, &cStore, &pPeople, TEST_PEOPLE_FILE));
-	cStore.Kill();
+	AssertTrue(WriteCity(&sCity.cMaker, &pPeople, TEST_PEOPLE_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_PEOPLE_FILE));
 	cRecords.Init();

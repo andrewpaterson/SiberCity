@@ -22,11 +22,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_FILE_WRITER_H__
 #include "CityBehaviour.h"
 #include "CityMaker.h"
-#include "PictureStore.h"
 
 
 //A city's file (CityFormat.h), that CCityFile reads.
-bool	WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPeople, const char* szFileName);
+bool	WriteCity(CCityMaker* pcMaker, CCityBehaviour* pcPeople, const char* szFileName);
 
 
 #endif // __CITY_FILE_WRITER_H__

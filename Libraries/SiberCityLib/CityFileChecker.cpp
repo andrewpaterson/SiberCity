@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingLooks.h"
 #include "CityFileSections.h"
 #include "FineKind.h"
-#include "Guide.h"
 #include "CityFileChecker.h"
 #include "CityTraffic.h"
 #include "DoorCodes.h"
@@ -52,7 +51,7 @@ bool CCityFileChecker::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && AreBusesGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
+	return AreSectionsGood() && ArePatternsGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && AreBusesGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
 }
 
 
@@ -89,77 +88,19 @@ bool CCityFileChecker::AreSectionsGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a picture's spans keep within its bytes, its bytes within the
-// section and its rows within its width.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityFileChecker::ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int32 iWidth)
+bool CCityFileChecker::ArePatternsGood(void)
 {
-	const uint8*	puiPacked;
-	uint32			uiPixels;
-	int32			iAt;
-	int32			iSpans;
-	int32			iWide;
+	const SCityPattern*	psPattern;
+	uint32				uiItems;
+	uint32				ui;
 
-	uiPixels = mpcFile->FindSection(CITY_SECTION_PIXELS)->uiItems;
-	if ((uiOffset > uiPixels) || (uiBytes > uiPixels - uiOffset))
-	{
-		return false;
-	}
-	puiPacked = mpcFile->GetItems<uint8>(CITY_SECTION_PIXELS) + uiOffset;
-	iAt = 0;
-	for (; iRows > 0; iRows--)
-	{
-		iWide = 0;
-		iSpans = (iAt < uiBytes) ? puiPacked[iAt] : 0;
-		iAt++;
-		while ((iSpans > 0) && (iAt + 2 <= uiBytes))
-		{
-			iWide += puiPacked[iAt] + puiPacked[iAt + 1];
-			iAt += 2 + puiPacked[iAt + 1];
-			iSpans--;
-		}
-		if ((iSpans > 0) || (iWide > iWidth))
-		{
-			return false;
-		}
-	}
-	return iAt == uiBytes;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityFileChecker::ArePicturesGood(void)
-{
-	const SCityPattern*			psPattern;
-	const SCityPictureEntry*	psPicture;
-	uint32						uiPictures;
-	uint32						uiItems;
-	uint32						ui;
-
-	uiPictures = mpcFile->FindSection(CITY_SECTION_PICTURES)->uiItems;
 	psPattern = mpcFile->GetItems<SCityPattern>(CITY_SECTION_PATTERNS, &uiItems);
 	for (ui = 0; ui < uiItems; ui++)
 	{
-		if (((uint32)psPattern[ui].uiFirstPicture + psPattern[ui].uiPictures > uiPictures) || (psPattern[ui].uiOnlyClass >= FC_Max) ||
+		if ((psPattern[ui].uiOnlyClass >= FC_Max) ||
 			((psPattern[ui].uiClassBlock != CITY_CLASS_BLOCK_NONE) && (psPattern[ui].uiClassBlock >= mpcFile->FindSection(CITY_SECTION_CLASS_BLOCKS)->uiItems)))
-		{
-			return false;
-		}
-	}
-
-	psPicture = mpcFile->GetItems<SCityPictureEntry>(CITY_SECTION_PICTURES);
-	for (ui = 0; ui < uiPictures; ui++)
-	{
-		if ((psPicture[ui].uiFirstRow + psPicture[ui].uiRows > psPicture[ui].uiHeight))
-		{
-			return false;
-		}
-
-		if (!ArePixelsGood(psPicture[ui].uiOffset, psPicture[ui].uiBytes, psPicture[ui].uiRows, PICTURE_WIDTH))
 		{
 			return false;
 		}
@@ -266,10 +207,8 @@ bool CCityFileChecker::AreRegionsGood(void)
 bool CCityFileChecker::ArePropsGood(void)
 {
 	const SCityPropKind*	psKind;
-	const SCityPropPicture*	psPicture;
 	const SCityProp*		pasProps;
 	uint32					uiKinds;
-	uint32					uiPictures;
 	uint32					uiBlocks;
 	uint32					ui;
 	uint32					uiProp;
@@ -277,7 +216,6 @@ bool CCityFileChecker::ArePropsGood(void)
 	int32					i;
 
 	uiKinds = mpcFile->FindSection(CITY_SECTION_PROP_KINDS)->uiItems;
-	uiPictures = mpcFile->FindSection(CITY_SECTION_PROP_PICTURES)->uiItems;
 	uiBlocks = mpcFile->FindSection(CITY_SECTION_CLASS_BLOCKS)->uiItems;
 	psKind = mpcFile->GetItems<SCityPropKind>(CITY_SECTION_PROP_KINDS);
 	for (ui = 0; ui < uiKinds; ui++)
@@ -288,21 +226,6 @@ bool CCityFileChecker::ArePropsGood(void)
 			{
 				return false;
 			}
-		}
-		for (i = 0; i < PATTERN_TURNS; i++)
-		{
-			if (psKind[ui].auiPictures[i] >= uiPictures)
-			{
-				return false;
-			}
-		}
-	}
-	psPicture = mpcFile->GetItems<SCityPropPicture>(CITY_SECTION_PROP_PICTURES);
-	for (ui = 0; ui < uiPictures; ui++)
-	{
-		if (!ArePixelsGood(psPicture[ui].uiOffset, psPicture[ui].uiBytes, psPicture[ui].uiHeight, psPicture[ui].uiWidth))
-		{
-			return false;
 		}
 	}
 

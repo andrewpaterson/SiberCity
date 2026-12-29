@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __GUIDE_H__
 #define __GUIDE_H__
-#include "BoardPicture.h"
+#include "ColourPicture.h"
 #include "FinePattern.h"
 #include "PixelPicture.h"
 #include "RoomParts.h"

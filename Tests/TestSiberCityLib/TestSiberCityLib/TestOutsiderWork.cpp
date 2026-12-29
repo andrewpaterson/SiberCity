@@ -254,7 +254,7 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 	cMovers.SetPlumes(false);
 	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT);
 	pcWork = pDay->GetBehaviour()->GetOutsiders();
 	AssertSize(pcWork->NumWork(), pNight->GetBehaviour()->GetOutsiders()->NumWork());
 	cCard.Init();

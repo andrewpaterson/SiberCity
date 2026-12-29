@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/DiskFile.h"
 #include "CityFileChecker.h"
 #include "CityFileSections.h"
-#include "Guide.h"
 #include "CityFile.h"
 
 
@@ -190,65 +189,4 @@ const SCityProp* CCityFile::GetRegionProps(size uiRegion, uint16* puiProps)
 const SItem* CCityFile::GetRegionItems(size uiRegion, uint16* puiItems)
 {
 	return (const SItem*)GetRegionBlock(CITY_SECTION_ITEM_INDEX, CITY_SECTION_ITEMS, uiRegion, puiItems);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-const SCityPictureEntry* CCityFile::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
-{
-	return FindCityPicture(GetItems<SCityPattern>(CITY_SECTION_PATTERNS) + uiPattern, GetItems<SCityPictureEntry>(CITY_SECTION_PICTURES), uiTurn, uiSlope);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityFile::Unpack(const SCityPictureEntry* psPicture, CBoardPicture* pcDest)
-{
-	pcDest->Kill();
-	pcDest->Init(PICTURE_WIDTH, psPicture->uiHeight);
-	UnpackRows(GetItems<uint8>(CITY_SECTION_PIXELS) + psPicture->uiOffset, psPicture->uiFirstRow, psPicture->uiRows, pcDest);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityFile::Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest)
-{
-	pcDest->Kill();
-	pcDest->Init(psPicture->uiWidth, psPicture->uiHeight);
-	UnpackRows(GetItems<uint8>(CITY_SECTION_PIXELS) + psPicture->uiOffset, 0, psPicture->uiHeight, pcDest);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityFile::UnpackRows(const uint8* puiPacked, int32 iFirst, int32 iRows, CBoardPicture* pcDest)
-{
-	int32	iSpans;
-	int32	iPixels;
-	int32	x;
-	int32	y;
-
-	for (y = iFirst; y < iFirst + iRows; y++)
-	{
-		x = 0;
-		for (iSpans = *puiPacked++; iSpans > 0; iSpans--)
-		{
-			x += *puiPacked++;
-			for (iPixels = *puiPacked++; iPixels > 0; iPixels--)
-			{
-				pcDest->Set(x, y, *puiPacked++);
-				x++;
-			}
-		}
-	}
 }

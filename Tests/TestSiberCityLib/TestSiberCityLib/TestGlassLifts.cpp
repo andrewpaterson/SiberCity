@@ -169,7 +169,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 400, 1400, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 400, 1400);
 	sMiddle.Init(psCore->sLift.x - psCore->iStoreys, psCore->sLift.y - psCore->iStoreys);		//Half as high as it is.
 	AssertTrue(pArea->Show(sMiddle, CITY_LEVELS_MAX));
 	KeepColours(pArea->GetImage(), &auiBefore);

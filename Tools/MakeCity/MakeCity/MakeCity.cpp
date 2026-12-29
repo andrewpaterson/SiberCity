@@ -390,7 +390,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = pArea->Show(psOptions->sView, psOptions->iLevels);
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
@@ -503,7 +503,7 @@ static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
 // With everyone in it at the minute that's asked for.  Nobody lives among the kinds of building.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool WriteLivedIn(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+static bool WriteLivedIn(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -515,7 +515,7 @@ static bool WriteLivedIn(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityO
 		pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
 		pcPeople = pSimulation->GetBehaviour();
 	}
-	bResult = WriteCity(pcMaker, pcStore, pcPeople, psOptions->szOut);
+	bResult = WriteCity(pcMaker, pcPeople, psOptions->szOut);
 	printf(bResult ? "%s is written, with %d people\n" : "%s: can't be written\n", psOptions->szOut, (pcPeople != NULL) ? (int)pcPeople->NumWhos() : 0);
 	return bResult;
 }
@@ -592,7 +592,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{
-		bResult = WriteLivedIn(&cMaker, &cStore, psOptions);
+		bResult = WriteLivedIn(&cMaker, psOptions);
 	}
 	cStore.Kill();
 	cMaker.Kill();

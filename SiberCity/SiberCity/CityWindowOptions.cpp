@@ -20,7 +20,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "BaseLib/NativeThread.h"
-#include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/ProgramOptions.h"
 #include "CityWindowOptions.h"
@@ -38,7 +37,6 @@ enum ECityWindowOption
 	CWO_Threads,
 	CWO_Who,
 	CWO_Press,
-	CWO_Board,
 	CWO_Map,
 	CWO_Snapshot,
 	CWO_Exit,
@@ -56,7 +54,6 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--threads", "<number>"},
 	{"--who", "<someone's number>"},
 	{"--press", "<x,y>"},
-	{"--board", "SFT65|HCP65"},
 	{"--map", "<its colours' number>"},
 	{"--snapshot", "<file>"},
 	{"--exit", NULL},
@@ -78,7 +75,6 @@ void SCityWindowOptions::Init(void)
 	iThreads = Lesser(NumHardwareThreads(), CITY_WINDOW_THREADS);
 	iWho = -1;
 	sPress.Init(-1, -1);
-	eColours = BD_Max;
 	eMapColours = CMC_District;
 	szSnapshot.Init();
 	bExit = false;
@@ -137,26 +133,6 @@ static bool ReadTime(const char* szTime, SCityWindowOptions* psOptions)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool ReadBoard(const char* szBoard, SCityWindowOptions* psOptions)
-{
-	if (StringCompare(szBoard, "SFT65") == 0)
-	{
-		psOptions->eColours = BD_SFT65;
-		return true;
-	}
-	if (StringCompare(szBoard, "HCP65") == 0)
-	{
-		psOptions->eColours = BD_HCP65;
-		return true;
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* psOptions)
 {
 	int32	iMapColours;
@@ -183,9 +159,6 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 
 	case CWO_Press:
 		return sscanf(szValue, "%d,%d", &psOptions->sPress.x, &psOptions->sPress.y) == 2;
-
-	case CWO_Board:
-		return ReadBoard(szValue, psOptions);
 
 	case CWO_Map:
 		if (!ReadOptionNumber(szValue, 0, CMC_Max - 1, &iMapColours))

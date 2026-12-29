@@ -22,13 +22,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOW_OPTIONS_H__
 #include "BaseLib/Chars.h"
 #include "BaseLib/Int32Vec2.h"
-#include "SiberCityLib/BoardPalette.h"
 #include "SiberCityLib/CityMap.h"
 
 
 //What the program's told on its command line: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with;
 //--time, "hour:minute", when to begin; --pass, minutes that go by from then before anything's seen; --threads, how many work at
-//the city's time, which goes the same way whatever it is; --who, someone's number, to follow; --board, SFT65 or HCP65, whose colours to begin with; --map, the number of the map's colours (ECityMapColours);
+//the city's time, which goes the same way whatever it is; --who, someone's number, to follow; --map, the number of the map's colours (ECityMapColours);
 //--press, "x,y", the pixel of the area that's pressed just before a snapshot;
 //--snapshot <file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the reference
 //screen (SiberCityRef).
@@ -42,7 +41,6 @@ struct SCityWindowOptions
 	int32			iThreads;
 	int32			iWho;			//Or -1.
 	SInt32Vec2		sPress;			//Or -1, -1.
-	EBoard			eColours;		//Or BD_Max for full colour.
 	ECityMapColours	eMapColours;
 	CChars			szSnapshot;		//Empty if none is to be saved.
 	bool			bExit;

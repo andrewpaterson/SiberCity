@@ -20,12 +20,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
-#include "PeoplePictures.h"
 #include "PictureStore.h"
 #include "TableRows.h"
-
-
-#define PALETTE_PEOPLE		960		//How many of them its colours are chosen for.
 
 
 //In the store's own.  All but the first are for a picture that isn't finished.
@@ -66,7 +62,6 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
-		InitStored(psStored);
 		psStored->cColours.Init();
 		psStored->bFinished = bAny && LoadFinished(ui);
 	}
@@ -75,17 +70,10 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	for (ui = 0; ui < mcProps.NumPictures(); ui++)
 	{
 		psStored = masPictures.Add();
-		InitStored(psStored);
 		psStored->cColours.Init();
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
 	LookAtList();
-	mbPalette = false;
-	memset(&msPalette, 0, sizeof(SBoardPalette));
-	for (ui = 0; ui < BD_Max; ui++)
-	{
-		mabWeavers[ui] = false;
-	}
 }
 
 
@@ -196,7 +184,6 @@ size CPictureStore::FindMade(const SMadePicture* psMade)
 	mcMadeIndices.Put(&uiKey, &uiIndex);
 	masMade.Add(&sAdded);
 	psStored = masPictures.Add();
-	InitStored(psStored);
 	psStored->cColours.Init();
 	psStored->bFinished = true;
 	return uiIndex;
@@ -300,22 +287,6 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::InitStored(SStoredPicture* psStored)
-{
-	int32	i;
-
-	for (i = 0; i < BD_Max; i++)
-	{
-		psStored->abWoven[i] = false;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Of what can be seen from above in a picture of the list's, the kind that
 // has slabs, and the most of it if there are more.  A finished picture's
 // ground stays as it was painted.
@@ -393,107 +364,15 @@ uint8 CPictureStore::GetLook(size uiPicture) { return (uiPicture >= GetFirstMade
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The HCP65 shows people too, who aren't in any of these pictures.  Of
-// what's made from the list's there's one of each as it is where the list
-// has it, and every slab.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::ChoosePalette(void)
-{
-	CPaletteChooser	cChooser;
-	CPeoplePictures	cPeople;
-	CColourPicture	cSlab;
-	SInt32Vec3		sPlace;
-	SInt32Vec2		sScreen;
-	size			uiShown;
-	size			ui;
-	SPersonWear		sWear;
-	uint32			uiPerson;
-	int32			i;
-
-	cChooser.Init();
-	for (ui = 0; ui < GetFirstMade(); ui++)
-	{
-		cChooser.Add(GetColours(ui));
-	}
-	for (ui = 0; ui < NumPatternPictures(); ui++)
-	{
-		sPlace = mpcList->Get(ui)->sPlace;
-		if (FindShownCell(sPlace.x, sPlace.y, sPlace.z, &uiShown, &sScreen) && (uiShown != ui))
-		{
-			cChooser.Add(GetColours(uiShown));
-		}
-	}
-	cSlab.Init(GROUND_WIDTH, GROUND_HEIGHT);
-	for (ui = 0; ui < mcSlabs.NumParts(); ui++)
-	{
-		for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
-		{
-			cSlab.Set(i % GROUND_WIDTH, i / GROUND_WIDTH, mcSlabs.Get(ui)[i]);
-		}
-		cChooser.Add(&cSlab);
-	}
-	cSlab.Kill();
-	cPeople.Init(GetDirectory());
-	for (uiPerson = 0; uiPerson < PALETTE_PEOPLE; uiPerson++)
-	{
-		MakePersonWear(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (uiPerson & 4) != 0);
-		cPeople.Restart();
-		cChooser.Add(&cPeople.Draw(&sWear, (EPersonPose)(uiPerson % PO_Max), (uint8)(uiPerson / PO_Max % CS_Max), uiPerson)->cColours);
-	}
-	cPeople.Kill();
-	cChooser.Choose(&msPalette);
-	cChooser.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Into a board's colours.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::WeavePicture(size uiPicture, EBoard eBoard)
-{
-	SStoredPicture*	psStored;
-
-	if (!mabWeavers[eBoard])
-	{
-		mabWeavers[eBoard] = true;
-		macWeavers[eBoard].Init(GetPalette(eBoard));
-	}
-	psStored = masPictures.Get(uiPicture);
-	psStored->abWoven[eBoard] = true;
-	psStored->acPictures[eBoard].Init();
-	psStored->acPictures[eBoard].SetFromColours(GetColours(uiPicture), &macWeavers[eBoard]);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::Kill(void)
 {
 	size	ui;
-	int32	i;
 
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
 	{
-		for (i = 0; i < BD_Max; i++)
-		{
-			if (masPictures.Get(ui)->abWoven[i])
-			{
-				masPictures.Get(ui)->acPictures[i].Kill();
-			}
-		}
 		masPictures.Get(ui)->cColours.Kill();
-	}
-	for (i = 0; i < BD_Max; i++)
-	{
-		if (mabWeavers[i])
-		{
-			macWeavers[i].Kill();
-		}
 	}
 	masPictures.Kill();
 	mcProps.Kill();
@@ -522,50 +401,6 @@ CPropPictures* CPictureStore::GetPropPictures(void) { return &mcProps; }
 SCityPicture* CPictureStore::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope) { return mpcList->Find(uiPattern, uiTurn, uiSlope); }
 size CPictureStore::GetIndex(SCityPicture* psPicture) { return (size)(psPicture - mpcList->Get(0)); }
 const char* CPictureStore::GetProblems(void) { return mszProblems.Text(); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The SFT65's colours need no palette, so it's NULL.  The HCP65's isn't
-// chosen until it's first asked for.
-//
-//////////////////////////////////////////////////////////////////////////
-const SBoardPalette* CPictureStore::GetPalette(EBoard eBoard)
-{
-	if (eBoard != BD_HCP65)
-	{
-		return NULL;
-	}
-	if (!mbPalette)
-	{
-		mbPalette = true;
-		ChoosePalette();
-	}
-	return &msPalette;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-CBoardPicture* CPictureStore::Get(size uiPicture, EBoard eBoard)
-{
-	if (!masPictures.Get(uiPicture)->abWoven[eBoard])
-	{
-		WeavePicture(uiPicture, eBoard);
-	}
-	return &masPictures.Get(uiPicture)->acPictures[eBoard];
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A picture in the colours that pcDest is in.
-//
-//////////////////////////////////////////////////////////////////////////
-CBoardPicture* CPictureStore::GetFor(CBoardPicture*, size uiPicture) { return Get(uiPicture); }
-CColourPicture* CPictureStore::GetFor(CColourPicture*, size uiPicture) { return GetColours(uiPicture); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -650,20 +485,6 @@ SInt32Vec2 CPictureStore::GetSize(size uiPicture)
 	}
 	pcColours = GetColours(uiPicture);
 	return SInt32Vec2(pcColours->GetWidth(), pcColours->GetHeight());
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// NULL if the city has no such picture.
-//
-//////////////////////////////////////////////////////////////////////////
-CBoardPicture* CPictureStore::Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
-{
-	SCityPicture*	psPicture;
-
-	psPicture = FindPicture(uiPattern, uiTurn, uiSlope);
-	return (psPicture != NULL) ? Get(GetIndex(psPicture)) : NULL;
 }
 
 
@@ -1281,6 +1102,50 @@ void CPictureStore::FitDepths(CDepthPicture* pcDest, CColourPicture* pcColours)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A game cell's picture onto one whose (iLeft, iTop) is where the city's
+// northern corner is.  Cells are drawn from the farthest to the nearest,
+// and each column from the ground up.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+	{
+		pcDest->Draw(GetColours(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The props that stand on one level of a column, once that level is
+// drawn, as DrawCell does it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (psProp->uiLevel == iLevel)
+		{
+			FindProp(x, y, psProp, &uiPicture, &sPlace);
+			pcDest->Draw(GetColours(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+		}
+		psProp++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A picture with all that's round it at its place in the city, finished
 // where it is.  Ground is as the city shows it, the ground in front over
 // its sides and nothing standing on it, as with its sides seen it would be
@@ -1459,10 +1324,9 @@ bool CPictureStore::SavePainting(const char* szFolder, size uiPicture, CColourPi
 // first uiMost that aren't finished, in Guides the guide, in Sheets it
 // among its neighbours, and in Masks white where the sheet is to be
 // painted; Pictures.txt, every picture in the order to make them, with
-// what PixelLab is told, and every prop; the props' sheets in PropGuides;
-// and Palette.gpl, the board's colours.  A finished picture's guide, sheet
-// and mask are taken away, and no other file is, as someone may have work
-// in the folders.
+// what PixelLab is told, and every prop; and the props' sheets in
+// PropGuides.  A finished picture's guide, sheet and mask are taken away,
+// and no other file is, as someone may have work in the folders.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::WriteForPainting(size uiMost)
@@ -1473,7 +1337,6 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	CColourPicture				cMask;
 	SCityPicture*				psPicture;
 	CChars						szList;
-	CChars						szPalette;
 	bool						bResult;
 	size						ui;
 	size						uiWritten;
@@ -1515,10 +1378,6 @@ bool CPictureStore::WriteForPainting(size uiMost)
 
 	bResult = bResult && mcProps.WriteForPainting(mpcGrid, &szList) && WriteText("Pictures.txt", &szList);
 	szList.Kill();
-	szPalette.Init();
-	WriteBoardPalette(&szPalette);
-	bResult = bResult && WriteText("Palette.gpl", &szPalette);
-	szPalette.Kill();
 	return bResult;
 }
 

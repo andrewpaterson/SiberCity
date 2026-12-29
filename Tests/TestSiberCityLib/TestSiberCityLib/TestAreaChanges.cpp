@@ -212,7 +212,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320);
 
 	//The busiest of a few places.
 	uiMost = 0;
@@ -397,7 +397,7 @@ void TestAreaDoors(bool bLift)
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	cDoors.Init(&cStore);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 960, 640, BD_Max);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 960, 640);
 	sMiddle.Init(cMaker.mcGrid.GetWidth() / 2, cMaker.mcGrid.GetDepth() / 2);
 	for (ui = 0; bLift && (ui < pSimulation->GetWays()->NumCores()); ui++)
 	{

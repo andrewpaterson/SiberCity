@@ -48,7 +48,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 	"G: go to something that's going on.\n" \
 	"Z: near or far.\n" \
 	"M: map's colours.\n" \
-	"C: board's colours.\n" \
 	"N: new city.\n" \
 	"Space: stop time.   + and -: its speed.\n" \
 	"H: show or hide this."
@@ -102,7 +101,6 @@ void CCityWindow::Init(void)
 	mbMapDrawn = false;
 	muiMapChanges = 0;
 	mbBoard = false;
-	meColours = msOptions.eColours;
 	mbStopped = false;
 	mbDragging = false;
 	muiChosen = BEHAVIOUR_NONE;
@@ -139,7 +137,6 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		return false;
 	}
 	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
-	meColours = msOptions.eColours;
 	meMapColours = msOptions.eMapColours;
 	miSnapshotTicks = msOptions.szSnapshot.Empty() ? -1 : CITY_WINDOW_SNAPSHOT_TICKS;
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
@@ -366,7 +363,6 @@ void CCityWindow::AddKeys(void)
 	mpCorners->AddInputAction(IAF_KeyDown, "H", this, &CCityWindow::KeysKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
-	mpCorners->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::BoardColoursKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
@@ -429,7 +425,6 @@ void CCityWindow::Class(void)
 	U_Bool(mbMapDrawn);
 	U_UInt32(muiMapChanges);
 	U_Bool(mbBoard);
-	U_Enum(meColours);
 	U_Bool(mbStopped);
 	U_Bool(mbDragging);
 	U_UInt16(muiChosen);
@@ -727,7 +722,7 @@ void CCityWindow::ShowArea(void)
 	GetFit(&sArea, &iTimes);
 	if (!IsAreaFitting())
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, meColours);
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y);
 		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
 	}
 	mpAreaDraw->SetTimes(iTimes);
@@ -1447,19 +1442,6 @@ void CCityWindow::MapColoursKey(SComponentInputEvent* psEvent)
 	meMapColours = (ECityMapColours)((meMapColours + 1) % CMC_Max);
 	ShowMapColours();
 	ShowMap();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Full colour is one of them, after the boards'.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::BoardColoursKey(SComponentInputEvent* psEvent)
-{
-	meColours = (EBoard)((meColours + 1) % (BD_Max + 1));
-	mpArea = NULL;
-	ShowArea();
 }
 
 

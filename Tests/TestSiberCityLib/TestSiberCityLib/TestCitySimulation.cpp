@@ -1100,7 +1100,7 @@ static void TestPreviewsOn(void)
 	cPictures.Init(NULL);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160);
 	AssertTrue(pArea->Show(SInt32Vec2(80, 80), 40));
 	AssertTrue(TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 2 * 60) > 0);
 	TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 13 * 60);
@@ -1176,7 +1176,7 @@ void TestAreaMovers(void)
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160);
 	sKeep.Init(4, 4);
 
 	//Nobody's out.

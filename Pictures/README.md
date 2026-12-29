@@ -101,7 +101,6 @@ which writes for the 20 most used pictures not yet made:
 - `PropGuides`: every prop's sheet, on a clear background: one picture for each way it's turned that looks different, side
   by side. Two that its fine cells are the same in are one picture, but not of what's `true` in PropBoxes.cpp's `gasThings`: that has a
   front, which its cells don't tell. A vehicle is on one sheet, its two halves together, and is cut in two as it's read.
-- `Palette.gpl`: the 256 colours of the SFT65, for Aseprite's Load Palette. Pictures are not painted in it.
 
 Guides and sheets are in each thing's true colours, with the joints between slabs and along kerbs already drawn, and
 with the walls and the ground that are painted.
@@ -163,12 +162,6 @@ steps of a fine cell. Those patterns are in `Finished` as a slope, drawn by `Pai
 the slope is for itself and has every other colour from the guides, so that they match the motorway's next to them. They're
 the same in every city. If how that lane is built changes, delete them and run it again. A finished picture's outline
 is its own: nothing is there where it's clear, though its guide has something.
-
-A finished picture is kept in full colour and turned into each board's colours as it's read: the SFT65's, which are
-fixed, and the HCP65's, a palette chosen from all the pictures. A colour the board nearly has is solid; any other is
-woven of two of its own in a fixed pattern of 2 by 2 pixels, which runs on from one picture to the next. A thin line or
-a speck is always solid. How near is near enough is one number, `WEAVE_BAND` in `BoardWeaver.cpp`: wider, more is solid
-and the colours are further off. So the way they are turned can change with nothing painted again.
 
 Run MakeCity again and the next sheets have it among their neighbours. It says of a finished picture if it's of the
 wrong size or can't be read, and goes on with the guide. A picture whose pattern has changed since

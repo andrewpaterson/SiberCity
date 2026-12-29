@@ -29,180 +29,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestCityHelpers.h"
 
 
-//Looks at every weave there is, to compare what's found by looking at a few.
-class CTestWeaver : public CBoardWeaver
-{
-public:
-	int64	GetLeast(ARGB32 sColour, SBoardWeave* psDest);
-};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How far a colour is from the nearest weave, and the first made of those that are as near.
-//
-//////////////////////////////////////////////////////////////////////////
-int64 CTestWeaver::GetLeast(ARGB32 sColour, SBoardWeave* psDest)
-{
-	SEyeColour		sWanted;
-	SWeaveChoice*	psChoice;
-	int64			iLeast;
-	int64			iOff;
-	uint32			uiOrder;
-	size			ui;
-
-	GetEyeColour(sColour, &sWanted);
-	iLeast = INT64_MAX;
-	uiOrder = 0;
-	for (ui = 0; ui < masChoices.NumElements(); ui++)
-	{
-		psChoice = masChoices.Get(ui);
-		iOff = GetDifference(&psChoice->sColour, &sWanted, WEAVE_TINT_WEIGHT) + psChoice->iShows;
-		if ((iOff < iLeast) || ((iOff == iLeast) && (psChoice->uiOrder < uiOrder)))
-		{
-			iLeast = iOff;
-			uiOrder = psChoice->uiOrder;
-			psDest->uiMain = psChoice->uiMain;
-			psDest->uiOther = psChoice->uiOther;
-			psDest->uiQuarters = psChoice->uiQuarters;
-		}
-	}
-	return iLeast;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The nearest weave is found, whatever the colour.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestWeavesFound(void)
-{
-	CTestWeaver			cWeaver;
-	const SBoardWeave*	psWeave;
-	SBoardWeave			sExpected;
-	ARGB32				sColour;
-	int32				iWoven;
-	int32				iWrong;
-	int32				i;
-
-	cWeaver.Init();
-	iWoven = 0;
-	iWrong = 0;
-	for (i = 0; i < 300; i++)
-	{
-		sColour = Set32BitColour((uint32)(i * 37 % 256), (uint32)(i * 101 % 256), (uint32)(i * 53 % 256), (uint32)255);
-		psWeave = cWeaver.Get(sColour);
-		if (psWeave->uiQuarters != 0)
-		{
-			cWeaver.GetLeast(sColour, &sExpected);
-			iWoven++;
-			iWrong += ((psWeave->uiMain == sExpected.uiMain) && (psWeave->uiOther == sExpected.uiOther) && (psWeave->uiQuarters == sExpected.uiQuarters)) ? 0 : 1;
-		}
-	}
-	AssertTrue(iWoven > 100);
-	AssertInt(0, iWrong);
-	cWeaver.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void TestBoardColours(void)
-{
-	CBoardWeaver		cWeaver;
-	const SBoardWeave*	psWeave;
-	CChars				szPalette;
-	int32				i;
-	int32				iWoven;
-
-	//One of the board's own is itself.
-	cWeaver.Init();
-	for (i = 0; i < BOARD_COLOURS; i++)
-	{
-		psWeave = cWeaver.Get(GetBoardColour((uint8)i));
-		AssertInt(i, psWeave->uiMain);
-		AssertInt(0, psWeave->uiQuarters);
-	}
-
-	//Black and white are solid; most greys between the board's are woven of two, neither far from it in lightness.
-	AssertInt(0x00, cWeaver.Get(COLOUR_BLACK)->uiMain);
-	AssertInt(0, cWeaver.Get(COLOUR_BLACK)->iLight);
-	AssertInt(0xff, cWeaver.Get(COLOUR_WHITE)->uiMain);
-	iWoven = 0;
-	for (i = 0; i < 256; i++)
-	{
-		psWeave = cWeaver.Get(Set32BitColour((uint32)i, (uint32)i, (uint32)i, (uint32)255));
-		iWoven += (psWeave->uiQuarters != 0) ? 1 : 0;
-		AssertTrue(psWeave->uiQuarters <= 2);
-		AssertTrue((psWeave->uiQuarters == 0) == (psWeave->uiMain == psWeave->uiOther));
-	}
-	AssertTrue((iWoven > 64) && (iWoven < 256));
-
-	//The user's own trial: the wall and the road are solid, the darkest shadow and the signs' cyan and pink are not.
-	AssertInt(0x52, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiMain);
-	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiQuarters);
-	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x32, (uint32)0x46, (uint32)0x4e, (uint32)255))->uiQuarters);
-
-	//The plain road, the most of any one thing on the screen, is solid.
-	AssertInt(0x52, cWeaver.Get(GetGuideColour(FK_Asphalt, 100))->uiMain);
-	AssertInt(0, cWeaver.Get(GetGuideColour(FK_Asphalt, 100))->uiQuarters);
-	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x1e, (uint32)0x21, (uint32)0x26, (uint32)255))->uiQuarters != 0);
-	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x84, (uint32)0xd5, (uint32)0xd9, (uint32)255))->uiQuarters != 0);
-	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0xd6, (uint32)0x9e, (uint32)0xd0, (uint32)255))->uiQuarters != 0);
-	cWeaver.Kill();
-
-	szPalette.Init();
-	WriteBoardPalette(&szPalette);
-	AssertTrue(szPalette.StartsWith("GIMP Palette\n"));
-	AssertTrue(szPalette.Contains("\n255 255 255\tColour 255\n"));
-	szPalette.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void TestBoardPictureFile(void)
-{
-	CBoardPicture	cPicture;
-	CBoardPicture	cAgain;
-	CBoardWeaver	cWeaver;
-	CColourPicture	cLoaded;
-	int32			i;
-	int32			iWrong;
-
-	cPicture.Init(32, 9);
-	for (i = 0; i < 256; i++)
-	{
-		cPicture.Set(i % 32, i / 32, (uint16)i);
-	}
-	AssertSize(256, cPicture.NumDrawn());
-	AssertTrue(cPicture.Save("Output" _FS_ "Pictures" _FS_ "Colours.png"));
-	cLoaded.Init();
-	AssertTrue(cLoaded.Load("Output" _FS_ "Pictures" _FS_ "Colours.png"));
-	AssertInt(32, cLoaded.GetWidth());
-	AssertInt(9, cLoaded.GetHeight());
-	cAgain.Init();
-	cWeaver.Init();
-	cAgain.SetFromColours(&cLoaded, &cWeaver);
-	cWeaver.Kill();
-	iWrong = 0;
-	for (i = 0; i < 32 * 9; i++)
-	{
-		iWrong += (cAgain.Get(i % 32, i / 32) != cPicture.Get(i % 32, i / 32)) ? 1 : 0;
-	}
-	AssertInt(0, iWrong);
-	AssertFalse(cLoaded.Load("Output" _FS_ "Pictures" _FS_ "None.png"));
-	cAgain.Kill();
-	cLoaded.Kill();
-	cPicture.Kill();
-}
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Every colour is kept in a file, and what's half clear is all or nothing.
@@ -236,74 +62,6 @@ void TestColourPictureFile(void)
 	AssertIntHex(COLOUR_CLEAR, cLoaded.Get(2, 63));
 	cLoaded.Kill();
 	cPicture.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A woven colour is in a pattern of 2 by 2 that runs on from one picture to
-// another an even number of pixels away; a line of it and a speck are solid.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestBoardFromColours(void)
-{
-	CColourPicture		cColours;
-	CBoardPicture		cBoard;
-	CBoardWeaver		cWeaver;
-	SBoardWeave			sWeave;
-	ARGB32				sDark;
-	int32				aiSeen[2];
-	int32				iWrong;
-	int32				x;
-	int32				y;
-
-	cWeaver.Init();
-	sDark = Set32BitColour((uint32)0x1e, (uint32)0x21, (uint32)0x26, (uint32)255);
-	sWeave = *cWeaver.Get(sDark);
-	cColours.Init(40, 40);
-	for (y = 0; y < 16; y++)
-	{
-		for (x = 0; x < 16; x++)
-		{
-			cColours.Set(x, y, sDark);
-		}
-	}
-	for (x = 0; x < 40; x++)
-	{
-		cColours.Set(x, 20, COLOUR_WHITE);
-		cColours.Set(x, 30, COLOUR_WHITE);
-		cColours.Set(x, 32, COLOUR_WHITE);
-	}
-	cColours.Set(20, 20, sDark);
-	cColours.Set(21, 31, sDark);
-	cBoard.Init();
-	cBoard.SetFromColours(&cColours, &cWeaver);
-
-	memset(aiSeen, 0, sizeof(aiSeen));
-	iWrong = 0;
-	for (y = 0; y < 16; y++)
-	{
-		for (x = 0; x < 16; x++)
-		{
-			aiSeen[(cBoard.Get(x, y) == sWeave.uiOther) ? 1 : 0]++;
-			iWrong += ((cBoard.Get(x, y) != sWeave.uiMain) && (cBoard.Get(x, y) != sWeave.uiOther)) ? 1 : 0;
-			iWrong += (cBoard.Get(x, y) != cBoard.Get(x & 1, y & 1)) ? 1 : 0;
-		}
-	}
-	AssertInt(0, iWrong);
-	AssertInt(64 * sWeave.uiQuarters, aiSeen[1]);
-	AssertInt(256 - 64 * sWeave.uiQuarters, aiSeen[0]);
-	AssertInt(sWeave.uiSolid, cBoard.Get(20, 20));
-	AssertInt(sWeave.uiSolid, cBoard.Get(21, 31));
-	AssertInt(0xff, cBoard.Get(19, 20));
-	AssertInt(PICTURE_CLEAR, cBoard.Get(16, 0));
-	AssertInt(PICTURE_CLEAR, cBoard.Get(20, 31));
-	cBoard.Kill();
-	cColours.Kill();
-	cWeaver.Kill();
-
-	//Game cells are an even number of pixels apart on the screen, whichever way.
-	AssertInt(0, CELL_HALF_WIDTH % 2 + CELL_HALF_HEIGHT % 2 + FINE_HEIGHT % 2 + LEVEL_HEIGHT % 2 + PICTURE_HEIGHT % 2 + PICTURE_SLOPE % 2);
 }
 
 
@@ -526,7 +284,7 @@ void CheckSheet(CPictureStore* pcStore, CCityGrid* pcGrid, SCityPicture* psPictu
 		y = sPlace.y + i / 3 - 1;
 		bLevel = bLevel && (pcGrid->GetSlope(x, y) == SLOPE_FLAT) && (pcGrid->GetGroundHeight(x, y) == pcGrid->GetGroundHeight(sPlace.x, sPlace.y));
 	}
-	if (bLevel && (pcStore->Get(pcStore->GetIndex(psPicture))->NumDrawn() == 80 * 40 / 2 + 80 * 2 * FINE_HEIGHT))
+	if (bLevel && (pcStore->GetColours(pcStore->GetIndex(psPicture))->NumDrawn() == 80 * 40 / 2 + 80 * 2 * FINE_HEIGHT))
 	{
 		(*piLevel)++;
 		(*piWrong) += ((iWhite < 80 * 40 / 2) || (iWhite >= 80 * 40 / 2 + 80 * 2 * FINE_HEIGHT)) ? 1 : 0;
@@ -553,7 +311,7 @@ void TestPictureStore(void)
 	CStreetBuilder		cBuilder;
 	CPictureList		cList;
 	CPictureStore		cStore;
-	CBoardPicture		cView;
+	CColourPicture		cView;
 	CColourPicture		cSheet;
 	CColourPicture		cTile;
 	CColourPicture*		pcDrawn;
@@ -609,7 +367,7 @@ void TestPictureStore(void)
 		}
 	}
 	cView.Init(960, 720);
-	cView.Fill(0);
+	cView.Fill(COLOUR_BLACK);
 	for (y = sPlace.y - 24; y < sPlace.y + 24; y++)
 	{
 		for (x = sPlace.x - 24; x < sPlace.x + 24; x++)
@@ -642,7 +400,7 @@ void TestPictureStore(void)
 	AssertTrue(cFile.Length() > 1000);
 	cFile.Kill();
 
-	//Two finished: one as its whole sheet, repainted all over in a colour the boards haven't, and one as the tile.  One is
+	//Two finished: one as its whole sheet, repainted all over, and one as the tile.  One is
 	//the wrong size.
 	cSheet.Init(SHEET_WIDTH, SHEET_HEIGHT);
 	cSheet.Fill(sPainted);
@@ -668,13 +426,13 @@ void TestPictureStore(void)
 	szName.Kill();
 	cTile.Kill();
 
-	uiPicture = cStore.Get(3)->NumDrawn();
+	uiPicture = cStore.GetColours(3)->NumDrawn();
 	cStore.Kill();
 	cStore.Init(&cGrid, &cList, szDirectory);
 	AssertSize(2, cStore.NumFinished());
 	AssertTrue(cStore.IsFinished(3));
 	AssertTrue(cStore.IsFinished(5));
-	AssertSize(uiPicture, cStore.Get(3)->NumDrawn());
+	AssertSize(uiPicture, cStore.GetColours(3)->NumDrawn());
 
 	//Where the sheet's mask is white it's as painted, and the rest is still the guide.
 	cSheet.Init();
@@ -686,16 +444,15 @@ void TestPictureStore(void)
 	{
 		x = (int32)ui % PICTURE_WIDTH;
 		y = (int32)ui / PICTURE_WIDTH;
-		bMasked = cSheet.Get(SHEET_CORNER_X - CELL_HALF_WIDTH + x, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cStore.Get(3)->GetHeight() + y) == COLOUR_WHITE;
+		bMasked = cSheet.Get(SHEET_CORNER_X - CELL_HALF_WIDTH + x, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cStore.GetColours(3)->GetHeight() + y) == COLOUR_WHITE;
 		iWrong += (cStore.GetColours(3)->Get(x, y) != (bMasked ? sPainted : cTile.Get(x, y))) ? 1 : 0;
-		iWrong += ((cStore.Get(3)->Get(x, y) == PICTURE_CLEAR) != (cTile.Get(x, y) == COLOUR_CLEAR)) ? 1 : 0;
+		iWrong += ((cStore.GetColours(3)->Get(x, y) == COLOUR_CLEAR) != (cTile.Get(x, y) == COLOUR_CLEAR)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	cTile.Kill();
 	cSheet.Kill();
-	AssertSize(1, cStore.Get(5)->NumDrawn());
+	AssertSize(1, cStore.GetColours(5)->NumDrawn());
 	AssertIntHex(sPainted, cStore.GetColours(5)->Get(40, 60));
-	AssertTrue(cStore.Get(5)->Get(40, 60) != PICTURE_CLEAR);
 	AssertTrue(strstr(cStore.GetProblems(), "neither the tile's size") != NULL);
 
 	//What's finished needs no guide any more.
@@ -729,11 +486,7 @@ void TestPictures(void)
 	AssertTrue(cFileUtil.RemoveDir("Output" _FS_ "Pictures"));
 	AssertTrue(cFileUtil.TouchDir("Output" _FS_ "Pictures"));
 
-	TestBoardColours();
-	TestWeavesFound();
-	TestBoardPictureFile();
 	TestColourPictureFile();
-	TestBoardFromColours();
 	TestGuideShape();
 	TestGuideSlope();
 	TestGuideJoints();

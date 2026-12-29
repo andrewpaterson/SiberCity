@@ -31,8 +31,6 @@ static const uint16	gaauiSections[][2] =
 {
 	{CITY_SECTION_PATTERNS, sizeof(SCityPattern)},
 	{CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)},
-	{CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
-	{CITY_SECTION_PIXELS, 1},
 	{CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)},
 	{CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
 	{CITY_SECTION_LOTS, sizeof(SCityLot)},
@@ -42,7 +40,6 @@ static const uint16	gaauiSections[][2] =
 	{CITY_SECTION_EDGES, sizeof(SCityEdge)},
 	{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES},
 	{CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)},
-	{CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)},
 	{CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)},
 	{CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
 	{CITY_SECTION_LINES, sizeof(SCityLine)},

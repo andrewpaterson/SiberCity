@@ -82,9 +82,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //chooses the area, and dragging there takes it along.  Beside the map in its pane is a gauge of the city's levels, which is
 //pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do.  Dragging the area with
 //the middle button moves the city under the pointer.  The cursor keys move the area, Z goes between that and showing as
-//little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, C goes from full
-//colour to the SFT65's colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and
-//starts it again, and + and - make it faster and slower.
+//little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, and N makes the
+//next seed's city.  Space stops the city's time and starts it again, and + and - make it faster and slower.
 //
 //A click on someone chooses them: they're outlined, and their pane has a picture of them with what they're doing and why and
 //who they are (CPersonPane).  A button there opens a pane of whom and which doors they know and what they own
@@ -152,7 +151,6 @@ protected:
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
-	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
@@ -208,7 +206,6 @@ public:
 	void	KeysKey(SComponentInputEvent* psEvent);
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
-	void	BoardColoursKey(SComponentInputEvent* psEvent);
 	void	NewCityKey(SComponentInputEvent* psEvent);
 	void	StopKey(SComponentInputEvent* psEvent);
 	void	FasterKey(SComponentInputEvent* psEvent);

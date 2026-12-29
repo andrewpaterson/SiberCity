@@ -68,8 +68,8 @@ void	InitTestGround(STestGround* psGround);
 void	KillTestGround(STestGround* psGround);
 void	FillTestGround(CCityGrid* pcGrid);
 
-void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind);
-int32	CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected);
+void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CColourPicture* pcDest);
+int32	CountDifferentPixels(Ptr<CCityArea> pArea, CColourPicture* pcExpected);
 void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
 int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore);
 

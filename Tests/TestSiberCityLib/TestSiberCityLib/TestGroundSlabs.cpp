@@ -161,7 +161,7 @@ void TestGroundSlabsInCity(void)
 	CCityMaker		cMaker;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
-	CBoardPicture	cExpected;
+	CColourPicture	cExpected;
 	CDepthPicture	cDepths;
 	CDepthPicture	cSlabDepths;
 	SInt32Vec2		sPlace;
@@ -177,7 +177,7 @@ void TestGroundSlabsInCity(void)
 	int32			x;
 	int32			y;
 
-	SaveTestSlabs(0, 40);	//Few colours, as each is matched to the board's.
+	SaveTestSlabs(0, 40);
 	cMaker.Init();
 	cMaker.Make(4, 96, 96, 40);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_SLAB_PICTURES);
@@ -240,8 +240,8 @@ void TestGroundSlabsInCity(void)
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	sPlace.Init(48, 48);
 	AssertTrue(pArea->Show(sPlace, 40));
-	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0);
-	AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	cExpected.Kill();
 	pArea = NULL;
 	cStore.Kill();

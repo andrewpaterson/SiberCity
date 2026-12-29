@@ -63,15 +63,6 @@
     <ClCompile Include="BelongingsCard.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
-    <ClCompile Include="BoardPalette.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="BoardPicture.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="BoardWeaver.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
     <ClCompile Include="BlockDivider.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -685,15 +676,6 @@
     </ClInclude>
     <ClInclude Include="BelongingsCard.h">
       <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="BoardPalette.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="BoardPicture.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="BoardWeaver.h">
-      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="BlockDivider.h">
       <Filter>Source\Layout</Filter>

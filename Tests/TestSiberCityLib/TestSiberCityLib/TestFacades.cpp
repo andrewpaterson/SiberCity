@@ -20,7 +20,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/FileUtil.h"
-#include "SiberCityLib/BoardWeaver.h"
 #include "SiberCityLib/BuildingLooks.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Facades.h"
@@ -539,136 +538,6 @@ void TestFacadeSheets(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The palette has every colour if there's room, the commonest first, and
-// otherwise colours that are all used.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestPaletteChosen(void)
-{
-	CPaletteChooser	cChooser;
-	CColourPicture	cPicture;
-	SBoardPalette	sPalette;
-	CBoardWeaver	cWeaver;
-	ARGB32			sPink;
-	ARGB32			sGrey;
-	int32			iWrong;
-	int32			i;
-
-	sPink = Set32BitColour((uint32)214, (uint32)158, (uint32)208, (uint32)255);
-	sGrey = Set32BitColour((uint32)47, (uint32)53, (uint32)58, (uint32)255);
-	cPicture.Init(64, 64);
-	for (i = 0; i < 40; i++)
-	{
-		cPicture.Set(i, 0, sGrey);
-	}
-	cPicture.Set(3, 5, sPink);
-	cChooser.Init();
-	cChooser.Add(&cPicture);
-	cChooser.Choose(&sPalette);
-	AssertIntHex(sGrey, sPalette.asColours[0]);
-	AssertIntHex(sPink, sPalette.asColours[1]);
-	AssertIntHex(COLOUR_BLACK, sPalette.asColours[2]);
-	AssertIntHex(COLOUR_BLACK, sPalette.asColours[255]);
-	cChooser.Kill();
-
-	//4096 colours, all as common: each that's chosen is one of them, and no two are the same.
-	for (i = 0; i < 64 * 64; i++)
-	{
-		cPicture.Set(i % 64, i / 64, Set32BitColour((uint32)((i & 15) * 17), (uint32)((i >> 4 & 15) * 17), (uint32)((i >> 8 & 15) * 17), (uint32)255));
-	}
-	cChooser.Init();
-	cChooser.Add(&cPicture);
-	cChooser.Choose(&sPalette);
-	cChooser.Kill();
-	cWeaver.Init(&sPalette);
-	iWrong = 0;
-	for (i = 0; i < BOARD_COLOURS; i++)
-	{
-		iWrong += (((sPalette.asColours[i] & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 8) & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 16) & 0xff) % 17 != 0)) ? 1 : 0;
-		iWrong += ((cWeaver.Get(sPalette.asColours[i])->uiMain != i) || (cWeaver.Get(sPalette.asColours[i])->uiQuarters != 0)) ? 1 : 0;
-	}
-	AssertInt(0, iWrong);
-	cWeaver.Kill();
-	cPicture.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How far a picture's pixels are in a board's colours from what they were,
-// added up.
-//
-//////////////////////////////////////////////////////////////////////////
-int64 GetBoardError(CPictureStore* pcStore, size uiPicture, EBoard eBoard)
-{
-	SBoardPalette	sSFT65;
-	CColourPicture*	pcColours;
-	CBoardPicture*	pcBoard;
-	ARGB32			sWas;
-	ARGB32			sIs;
-	int64			iError;
-	int32			iShift;
-	int32			iOff;
-	int32			x;
-	int32			y;
-
-	GetSFT65Palette(&sSFT65);
-	pcColours = pcStore->GetColours(uiPicture);
-	pcBoard = pcStore->Get(uiPicture, eBoard);
-	iError = 0;
-	for (y = 0; y < pcColours->GetHeight(); y++)
-	{
-		for (x = 0; x < pcColours->GetWidth(); x++)
-		{
-			sWas = pcColours->Get(x, y);
-			if (sWas != COLOUR_CLEAR)
-			{
-				sIs = ((eBoard == BD_HCP65) ? pcStore->GetPalette(BD_HCP65) : &sSFT65)->asColours[pcBoard->Get(x, y)];
-				for (iShift = 0; iShift < 24; iShift += 8)
-				{
-					iOff = (int32)((sWas >> iShift) & 0xff) - (int32)((sIs >> iShift) & 0xff);
-					iError += iOff * iOff;
-				}
-			}
-		}
-	}
-	return iError;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The HCP65's own colours are far nearer the pictures' than the SFT65's.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestBoardPalettes(void)
-{
-	CCityMaker		cMaker;
-	CPictureStore	cStore;
-	int64			iSFT65;
-	int64			iHCP65;
-	size			ui;
-
-	cMaker.Init();
-	cMaker.Make(6, 64, 64, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	AssertNull((void*)cStore.GetPalette(BD_SFT65));
-	AssertNotNull((void*)cStore.GetPalette(BD_HCP65));
-	iSFT65 = 0;
-	iHCP65 = 0;
-	for (ui = 0; ui < cStore.NumPictures(); ui++)
-	{
-		iSFT65 += GetBoardError(&cStore, ui, BD_SFT65);
-		iHCP65 += GetBoardError(&cStore, ui, BD_HCP65);
-	}
-	AssertTrue(iHCP65 * 20 < iSFT65);
-	cStore.Kill();
-	cMaker.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A quarter of a turn takes what was above a fan's middle to its right, on
 // both of its levels, and nothing off its blades is touched.  Turned back
 // it's as it was painted.
@@ -779,8 +648,6 @@ void TestFacades(void)
 	TestPaintedFans();
 	TestFenceSeenThrough();
 	TestFacadeSheets();
-	TestPaletteChosen();
-	TestBoardPalettes();
 	TestWallTints();
 
 	ImageChannelDescriptorKill();

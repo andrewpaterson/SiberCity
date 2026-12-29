@@ -366,7 +366,7 @@ static void TestShutters(CCityMaker* pcMaker, Ptr<CCitySimulation> pSimulation)
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 640, 480, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 640, 480);
 	pcPeople = pSimulation->GetBehaviour();
 	iLoading = 0;
 	bSeen = false;

@@ -37,8 +37,7 @@ public:
 
 protected:
 	bool	AreSectionsGood(void);
-	bool	ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int32 iWidth);
-	bool	ArePicturesGood(void);
+	bool	ArePatternsGood(void);
 	bool	AreRegionBlocksGood(uint16 uiIndex, uint16 uiSection, size uiBytesBefore, size uiItemBytes, uint16 uiMost);
 	bool	AreRegionsGood(void);
 	bool	ArePropsGood(void);

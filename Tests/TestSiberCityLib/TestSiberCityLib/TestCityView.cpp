@@ -192,7 +192,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
 	pArea->SetSteps(&pcMaker->mcRecords, &pcMaker->mcRooms);
 	pcPeople = pSimulation->GetBehaviour();
 	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), CITY_VIEW_ALL_LEVELS);

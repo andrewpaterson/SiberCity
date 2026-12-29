@@ -250,7 +250,7 @@ void TestPropsDrawn(void)
 	CPictureList	cList;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
-	CBoardPicture	cExpected;
+	CColourPicture	cExpected;
 	SInt32Vec2		sMiddle;
 	SInt32Vec2		sPlace;
 	SCityProp*		psProp;
@@ -277,8 +277,8 @@ void TestPropsDrawn(void)
 	}
 	AssertTrue(pArea->Show(sMiddle, 1));
 	AssertTrue(pArea->NumSprites() > uiSprites + 80);
-	DrawExpectedArea(&cGrid, &cStore, pArea, &cExpected, 0);
-	AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+	DrawExpectedArea(&cGrid, &cStore, pArea, &cExpected);
+	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	AssertTrue(cExpected.Save(TEST_PROP_PICTURES _FS_ "All.png"));
 	cExpected.Kill();
 

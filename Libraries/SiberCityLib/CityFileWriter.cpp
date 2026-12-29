@@ -63,13 +63,6 @@ static uint16 Narrow16(SCityFileParts* psParts, size uiNumber)
 }
 
 
-static uint8 Narrow8(SCityFileParts* psParts, size uiNumber)
-{
-	psParts->bFits = psParts->bFits && (uiNumber <= UINT8_MAX);
-	return (uint8)uiNumber;
-}
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Noughts to where the next of so many bytes starts.
@@ -183,102 +176,6 @@ static void AddRegionSections(SCityFileParts* psParts, uint16 uiIndex, uint16 ui
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void PackPictureRow(CBoardPicture* pcPicture, int32 y, CArrayTemplate<uint8>* pauiDest)
-{
-	uint8	uiByte;
-	size	uiSpans;
-	int32	x;
-	int32	iFrom;
-	int32	iLast;
-
-	uiByte = 0;
-	uiSpans = pauiDest->NumElements();
-	pauiDest->Add(&uiByte);
-	iLast = 0;
-	x = 0;
-	while (x < pcPicture->GetWidth())
-	{
-		if (pcPicture->Get(x, y) == PICTURE_CLEAR)
-		{
-			x++;
-			continue;
-		}
-		iFrom = x;
-		while (pcPicture->Get(x, y) != PICTURE_CLEAR)
-		{
-			x++;
-		}
-		(*pauiDest->Get(uiSpans))++;
-		uiByte = (uint8)(iFrom - iLast);
-		pauiDest->Add(&uiByte);
-		uiByte = (uint8)(x - iFrom);
-		pauiDest->Add(&uiByte);
-		for (iLast = iFrom; iLast < x; iLast++)
-		{
-			uiByte = (uint8)pcPicture->Get(iLast, y);
-			pauiDest->Add(&uiByte);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsRowClear(CBoardPicture* pcPicture, int32 y)
-{
-	int32	x;
-
-	for (x = 0; x < pcPicture->GetWidth(); x++)
-	{
-		if (pcPicture->Get(x, y) != PICTURE_CLEAR)
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Gives an entry its rows and adds them to the pixels.
-//
-//////////////////////////////////////////////////////////////////////////
-static void PackPicture(SCityFileParts* psParts, CBoardPicture* pcPicture, SCityPictureEntry* psEntry, CArrayTemplate<uint8>* pauiPixels)
-{
-	int32	iFirst;
-	int32	iEnd;
-	int32	y;
-
-	iFirst = 0;
-	iEnd = pcPicture->GetHeight();
-	while ((iFirst < iEnd) && IsRowClear(pcPicture, iFirst))
-	{
-		iFirst++;
-	}
-	while ((iFirst < iEnd) && IsRowClear(pcPicture, iEnd - 1))
-	{
-		iEnd--;
-	}
-
-	psEntry->uiOffset = (uint32)pauiPixels->NumElements();
-	psEntry->uiFirstRow = (uint8)iFirst;
-	psEntry->uiRows = (uint8)(iEnd - iFirst);
-	psEntry->uiHeight = Narrow8(psParts, (size)pcPicture->GetHeight());
-	for (y = iFirst; y < iEnd; y++)
-	{
-		PackPictureRow(pcPicture, y, pauiPixels);
-	}
-	psEntry->uiBytes = Narrow16(psParts, pauiPixels->NumElements() - psEntry->uiOffset);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint16 AddClassBlock(SClassBlock* psBlock, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks)
 {
 	uint16*	puiBlock;
@@ -296,27 +193,20 @@ static uint16 AddClassBlock(SClassBlock* psBlock, CArrayTemplate<SClassBlock>* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What each prop is and its pictures, their pixels and blocks among the
-// patterns'.
+// What each prop is, its blocks among the patterns'.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddPropKinds(SCityFileParts* psParts, CPictureStore* pcStore, CPropTable* pcProps, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks, CArrayTemplate<uint8>* pauiPixels)
+static void AddPropKinds(SCityFileParts* psParts, CPropTable* pcProps, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks)
 {
 	CArrayTemplate<SCityPropKind>		asKinds;
-	CArrayTemplate<SCityPropPicture>	asPictures;
 	const SPropShape*					psShape;
-	SPropPicture*						psColours;
 	SCityPropKind*						psKind;
-	SCityPropPicture*					psPicture;
-	CBoardPicture*						pcPicture;
 	SClassBlock							sBlock;
 	int32								iLevel;
-	int32								y;
 	size								ui;
 	uint8								uiTurn;
 
 	asKinds.Init();
-	asPictures.Init();
 	for (ui = 0; ui < pcProps->NumProps(); ui++)
 	{
 		psShape = pcProps->Get((uint16)ui);
@@ -336,68 +226,32 @@ static void AddPropKinds(SCityFileParts* psParts, CPictureStore* pcStore, CPropT
 		{
 			psKind->auiHomes[uiTurn] = (uint8)(psShape->asHomes[uiTurn].x | (psShape->asHomes[uiTurn].y << PROP_PLACE_Y_SHIFT));
 			psKind->auiSizes[uiTurn] = (uint8)(psShape->asSizes[uiTurn].x | (psShape->asSizes[uiTurn].y << PROP_SIZE_DEEP_SHIFT));
-			psKind->auiPictures[uiTurn] = (uint16)pcStore->GetPropPictures()->Find((uint16)ui, uiTurn);
 		}
-	}
-
-	for (ui = 0; ui < pcStore->GetPropPictures()->NumPictures(); ui++)
-	{
-		psColours = pcStore->GetPropPictures()->Get(ui);
-		pcPicture = pcStore->Get(pcStore->NumPatternPictures() + ui);
-		psPicture = asPictures.Add();
-		psPicture->iLeft = (int16)psColours->sCorner.x;
-		psPicture->iTop = (int16)psColours->sCorner.y;
-		psPicture->uiWidth = Narrow8(psParts, (size)pcPicture->GetWidth());
-		psPicture->uiHeight = Narrow8(psParts, (size)pcPicture->GetHeight());
-		psPicture->uiOffset = (uint32)pauiPixels->NumElements();
-		for (y = 0; y < pcPicture->GetHeight(); y++)
-		{
-			PackPictureRow(pcPicture, y, pauiPixels);
-		}
-		psPicture->uiBytes = Narrow16(psParts, pauiPixels->NumElements() - psPicture->uiOffset);
 	}
 	AddSection(psParts, CITY_SECTION_PROP_KINDS, &asKinds, 4);
-	AddSection(psParts, CITY_SECTION_PROP_PICTURES, &asPictures, 4);
-	asPictures.Kill();
 	asKinds.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The patterns, what their fine cells are to the W65C816, and a picture
-// for every turn and slope each is used in.
+// The patterns, and what their fine cells are to the W65C816.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pcStore)
+static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker)
 {
 	CArrayTemplate<SCityPattern>			asPatterns;
 	CArrayTemplate<SClassBlock>				asBlocks;
-	CArrayTemplate<SCityPictureEntry>		asPictures;
-	CArrayTemplate<uint8>					auiPixels;
 	CHashMapTemplate<SClassBlock, uint16>	cBlocks;
-	CHashMapTemplate<uint32, uint32>		cPacked;		//The entry that each of the store's pictures was packed for.
 	const SFinePattern*						psFine;
 	SCityPattern*							psPattern;
-	SCityPictureEntry*						psEntry;
-	SCityPicture*							psPicture;
 	SClassBlock								sBlock;
 	EFineClass								eClass;
-	uint32*									puiPacked;
-	uint32									uiPicture;
-	bool									bAdded;
 	size									ui;
-	uint8									uiTurn;
-	uint8									uiSlope;
-	uint8									uiLean;
-	uint8									uiEnd;
 
 	asPatterns.Init();
 	asBlocks.Init();
-	asPictures.Init();
-	auiPixels.Init();
 	cBlocks.Init();
-	cPacked.Init();
 	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)
 	{
 		psFine = pcMaker->mcPatterns.Get((uint16)ui);
@@ -410,7 +264,6 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureSt
 		}
 		memset(psPattern, 0, sizeof(SCityPattern));
 		psPattern->uiClassBlock = CITY_CLASS_BLOCK_NONE;
-		psPattern->uiFirstPicture = Narrow16(psParts, asPictures.NumElements());
 		eClass = GetOnlyClass(psFine);
 		if (eClass != FC_Max)
 		{
@@ -422,47 +275,13 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureSt
 			psPattern->uiClassBlock = AddClassBlock(&sBlock, &asBlocks, &cBlocks);
 		}
 
-		uiLean = pcMaker->mcPatterns.GetLean((uint16)ui);
-		psPattern->uiLean = uiLean;
-		uiEnd = (uint8)((uiLean != SLOPE_FLAT) ? uiLean + 1 : SLOPES);
-		for (uiSlope = uiLean; uiSlope < uiEnd; uiSlope++)
-		{
-			for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
-			{
-				psPicture = pcMaker->mcPictures.Find((uint16)ui, uiTurn, uiSlope);
-				if (psPicture == NULL)
-				{
-					continue;
-				}
-				uiPicture = (uint32)(psPicture - pcMaker->mcPictures.Get(0));
-				puiPacked = cPacked.FindOrAdd(&uiPicture, &bAdded);
-				psEntry = asPictures.Add();
-				if (bAdded)
-				{
-					*puiPacked = (uint32)(asPictures.NumElements() - 1);
-					memset(psEntry, 0, sizeof(SCityPictureEntry));
-					PackPicture(psParts, pcStore->Get((size)uiPicture), psEntry, &auiPixels);
-				}
-				else
-				{
-					*psEntry = *asPictures.Get(*puiPacked);
-				}
-				psEntry->uiTurn = uiTurn;
-				psEntry->uiSlope = uiSlope;
-				psPattern->uiPictures++;
-			}
-		}
+		psPattern->uiLean = pcMaker->mcPatterns.GetLean((uint16)ui);
 	}
 
-	AddPropKinds(psParts, pcStore, pcMaker->mcGrid.GetPropTable(), &asBlocks, &cBlocks, &auiPixels);
+	AddPropKinds(psParts, pcMaker->mcGrid.GetPropTable(), &asBlocks, &cBlocks);
 	AddSection(psParts, CITY_SECTION_PATTERNS, &asPatterns, 4);
 	AddSection(psParts, CITY_SECTION_CLASS_BLOCKS, &asBlocks, 4);
-	AddSection(psParts, CITY_SECTION_PICTURES, &asPictures, 4);
-	AddSection(psParts, CITY_SECTION_PIXELS, &auiPixels, 4);
-	cPacked.Kill();
 	cBlocks.Kill();
-	auiPixels.Kill();
-	asPictures.Kill();
 	asBlocks.Kill();
 	asPatterns.Kill();
 }
@@ -628,12 +447,12 @@ static void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city as the boards run it from.  The store's pictures are the
-// maker's.  pcPeople may be NULL: nobody lives there yet.  False, with no
-// file, if there's more of something in it than the file has room to say.
+// The city as the boards run it from.  pcPeople may be NULL: nobody lives
+// there yet.  False, with no file, if there's more of something in it than
+// the file has room to say.
 //
 //////////////////////////////////////////////////////////////////////////
-bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPeople, const char* szFileName)
+bool WriteCity(CCityMaker* pcMaker, CCityBehaviour* pcPeople, const char* szFileName)
 {
 	SCityFileParts		sParts;
 	CCityPeopleRecords	cPeople;
@@ -651,7 +470,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPe
 	}
 	cPeople.Init();
 	cPeople.Make(pcMaker, pcPeople);
-	AddPatterns(&sParts, pcMaker, pcStore);
+	AddPatterns(&sParts, pcMaker);
 	AddRegions(&sParts, &pcMaker->mcGrid);
 	AddProps(&sParts, &pcMaker->mcGrid);
 	AddRecords(&sParts, pcMaker, &cPeople);

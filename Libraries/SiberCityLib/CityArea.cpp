@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Nothing is drawn until an area is shown.  iWidth is a multiple of 8.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, EBoard eBoard)
+void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 {
 	CInt32Rect	cRect;
 
@@ -40,7 +40,6 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	msOffset.Init(0, 0);
 	miLevels = 0;
 	miGround = 0;
-	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
 	mcGlow.Init(pcStore, iWidth, iHeight);
 	mcSteps.Init();
@@ -75,7 +74,6 @@ void CCityArea::Class(void)
 	U_Data(SInt32Vec2, msOffset);
 	U_Int32(miLevels);
 	U_Int32(miGround);
-	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
 	U_Data(CAreaGlow, mcGlow);
 	U_Data(CAreaSteps, mcSteps);
@@ -249,7 +247,7 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 	pCel = maCels.Get(uiPicture);
 	if (pCel.IsNull())
 	{
-		pCel = OTMalloc<CImageCel>((meBoard == BD_Max) ? mpcStore->GetColours(uiPicture)->MakeImage(LT_Transient) : mpcStore->Get(uiPicture, meBoard)->MakeImage(LT_Transient, mpcStore->GetPalette(meBoard)));
+		pCel = OTMalloc<CImageCel>(mpcStore->GetColours(uiPicture)->MakeImage(LT_Transient));
 		maCels.Set(uiPicture, pCel);
 	}
 	return pCel;
@@ -261,8 +259,7 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 // All but one piece of a picture made clear.  False if there's none of it.
 //
 //////////////////////////////////////////////////////////////////////////
-template<class PICTURE>
-static bool CutPiece(PICTURE* pcDest, PICTURE* pcSource, CDepthPicture* pcPieces, int32 iPiece)
+static bool CutPiece(CColourPicture* pcDest, CColourPicture* pcSource, CDepthPicture* pcPieces, int32 iPiece)
 {
 	int32	x;
 	int32	y;
@@ -291,7 +288,6 @@ Ptr<CImageCel> CCityArea::GetPieceCel(size uiPicture, size uiSplit, int32 iPiece
 {
 	CDepthPicture*	pcPieces;
 	CColourPicture	cColours;
-	CBoardPicture	cBoard;
 	size			uiFirst;
 	bool			bMade;
 	int32			i;
@@ -311,22 +307,11 @@ Ptr<CImageCel> CCityArea::GetPieceCel(size uiPicture, size uiSplit, int32 iPiece
 		pcPieces = mpcStore->GetPropPictures()->GetPieces(uiSplit);
 		for (i = 0; i < PROP_PIECES; i++)
 		{
-			if (meBoard == BD_Max)
+			if (CutPiece(&cColours, mpcStore->GetColours(uiPicture), pcPieces, i))
 			{
-				if (CutPiece(&cColours, mpcStore->GetColours(uiPicture), pcPieces, i))
-				{
-					maPieces.Set(uiFirst + i, OTMalloc<CImageCel>(cColours.MakeImage(LT_Transient)));
-				}
-				cColours.Kill();
+				maPieces.Set(uiFirst + i, OTMalloc<CImageCel>(cColours.MakeImage(LT_Transient)));
 			}
-			else
-			{
-				if (CutPiece(&cBoard, mpcStore->Get(uiPicture, meBoard), pcPieces, i))
-				{
-					maPieces.Set(uiFirst + i, OTMalloc<CImageCel>(cBoard.MakeImage(LT_Transient, mpcStore->GetPalette(meBoard))));
-				}
-				cBoard.Kill();
-			}
+			cColours.Kill();
 		}
 	}
 	return maPieces.Get(uiFirst + iPiece);
@@ -761,7 +746,7 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 	SInt32Vec3	sFine;
 	size		uiPicture;
 
-	if ((meBoard != BD_Max) || ((psProp->uiState & PROP_GONE) != 0) || !IsNeon(psProp->uiProp))
+	if (((psProp->uiState & PROP_GONE) != 0) || !IsNeon(psProp->uiProp))
 	{
 		return;
 	}

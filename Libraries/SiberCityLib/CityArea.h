@@ -71,17 +71,16 @@ protected:
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
 	CArray<CImageCel>	maPieces;		//PROP_PIECES for each split of the store's props, the same.
 	CAreaDepths			mcDepths;		//Not an object, nor is
-	CAreaGlow			mcGlow;			//the signs' light, which there's none of in a board's colours.
+	CAreaGlow			mcGlow;			//the signs' light.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen,
 	int32				miGround;		//and the height of the ground that they're over, in fine cells.
 	CAreaSteps			mcSteps;		//Empty if it's all cut off at the one height.
-	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, EBoard eBoard = BD_SFT65);
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight);
 	void			Class(void) override;
 	void			Free(void) override;
 

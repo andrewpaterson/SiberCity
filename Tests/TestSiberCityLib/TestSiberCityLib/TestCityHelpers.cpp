@@ -74,10 +74,10 @@ void FillTestGround(CCityGrid* pcGrid)
 // escape's flight.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, int32 x, int32 y, int32 z, SCityProp* psProp, SInt32Vec2 sNorth)
+static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CColourPicture* pcDest, int32 x, int32 y, int32 z, SCityProp* psProp, SInt32Vec2 sNorth)
 {
 	CDepthPicture*	pcPieces;
-	CBoardPicture*	pcPicture;
+	CColourPicture*	pcPicture;
 	SInt32Vec2		sPlace;
 	size			uiPicture;
 	int32			iHigh;		//The highest level with something in it that any of it's on.
@@ -107,7 +107,7 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 		return false;
 	}
 	pcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
-	pcPicture = pcStore->Get(uiPicture);
+	pcPicture = pcStore->GetColours(uiPicture);
 	if (!bFlight && (iHigh == psProp->uiLevel))
 	{
 		pcDest->Draw(pcPicture, sNorth.x + sPlace.x, sNorth.y + sPlace.y);
@@ -135,7 +135,7 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 // every column of the city in turn.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind)
+void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CColourPicture* pcDest)
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sPlace;
@@ -153,7 +153,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 	int32		z;
 
 	pcDest->Init((int32)pArea->GetImage()->GetWidth(), (int32)pArea->GetImage()->GetHeight());
-	pcDest->Fill(uiBehind);
+	pcDest->Fill(COLOUR_BLACK);
 	sNorth = pArea->GetPlace(0, 0, 0);
 	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
@@ -169,7 +169,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				bCut = bCut && pcStore->FindPart(&uiPart, RP_Cut);
 				if (bCell)
 				{
-					pcDest->Draw(pcStore->Get(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+					pcDest->Draw(pcStore->GetColours(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}
 				uiPart = 0;
 				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Far))
@@ -185,7 +185,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				}
 				if (bCell && bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
 				{
-					pcDest->Draw(pcStore->Get(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+					pcDest->Draw(pcStore->GetColours(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}
 			}
 		}
@@ -195,10 +195,10 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many of an image's pixels aren't a board's picture's.
+// How many of an area's pixels aren't a picture's, lit as the area is.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected)
+int32 CountDifferentPixels(Ptr<CCityArea> pArea, CColourPicture* pcExpected)
 {
 	CImageAccessor*	pcColour;
 	uint8*			puiColour;
@@ -208,13 +208,14 @@ int32 CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected)
 	int32			y;
 
 	iWrong = 0;
-	pcColour = CreateColourAccessor(pImage);
+	pcColour = CreateColourAccessor(pArea->GetImage());
 	for (y = 0; y < pcExpected->GetHeight(); y++)
 	{
 		for (x = 0; x < pcExpected->GetWidth(); x++)
 		{
 			puiColour = (uint8*)pcColour->Get(x, y);
-			sColour = GetBoardColour((uint8)pcExpected->Get(x, y));
+			sColour = pcExpected->Get(x, y);
+			pArea->GetGlow()->Light(x, y, &sColour);
 			iWrong += ((puiColour[0] != (sColour & 0xff)) || (puiColour[1] != ((sColour >> 8) & 0xff)) || (puiColour[2] != ((sColour >> 16) & 0xff))) ? 1 : 0;
 		}
 	}

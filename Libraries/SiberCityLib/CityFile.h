@@ -21,12 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_FILE_H__
 #define __CITY_FILE_H__
 #include "BaseLib/FileBasic.h"
-#include "BoardPicture.h"
 #include "CityFormat.h"
 #include "CityPeopleFormat.h"
 
 
-//A city's file (CityFormat.h), read whole and checked, and what's in it as the boards see it.
+//A city's file (CityFormat.h), read whole and checked, and what's in it.
 class CCityFile
 {
 protected:
@@ -50,13 +49,9 @@ public:
 	const SCityRun*				GetRegionRuns(size uiRegion);
 	const SCityProp*			GetRegionProps(size uiRegion, uint16* puiProps);
 	const SItem*				GetRegionItems(size uiRegion, uint16* puiItems);
-	const SCityPictureEntry*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
-	void						Unpack(const SCityPictureEntry* psPicture, CBoardPicture* pcDest);
-	void						Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest);
 
 protected:
 	const void*					GetRegionBlock(uint16 uiIndex, uint16 uiSection, size uiRegion, uint16* puiCount);
-	void						UnpackRows(const uint8* puiPacked, int32 iFirst, int32 iRows, CBoardPicture* pcDest);
 };
 
 

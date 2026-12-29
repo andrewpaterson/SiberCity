@@ -382,8 +382,6 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 
 #define CITY_SECTION_PATTERNS		1	//SCityPattern, by the numbers the runs have.
 #define CITY_SECTION_CLASS_BLOCKS	2	//SClassBlock.
-#define CITY_SECTION_PICTURES		3	//SCityPictureEntry, each pattern's together.
-#define CITY_SECTION_PIXELS			4	//Bytes: the pictures, packed.
 #define CITY_SECTION_REGION_INDEX	5	//SCityRegionEntry, by x + y * the header's uiRegionsAcross.
 #define CITY_SECTION_REGIONS		6	//Sectors: each region's SCityRegionColumns and then its runs.
 #define CITY_SECTION_LOTS			7	//SCityLot.  This and the rest from a sector's start, for a simulation to write in.
@@ -393,7 +391,6 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_EDGES			11	//SCityEdge.
 #define CITY_SECTION_LAYERS			12	//Sectors: each layer's bytes, GetLayerSectors of them.
 #define CITY_SECTION_PROP_KINDS		13	//SCityPropKind, by the numbers the props have.
-#define CITY_SECTION_PROP_PICTURES	14	//SCityPropPicture.
 #define CITY_SECTION_PROP_INDEX		15	//SCityRegionEntry, as the regions': its uiRuns are how many props.
 #define CITY_SECTION_PROPS			16	//Sectors: each region's SCityProp, apart from the region for one to change without the other.
 #define CITY_SECTION_LINES			17	//SCityLine.
@@ -467,29 +464,9 @@ struct SCityPattern
 {
 	uint16		uiClassBlock;	//CITY_CLASS_BLOCK_NONE if all its fine cells are of uiOnlyClass.
 	uint8		uiOnlyClass;
-	uint8		uiPictures;
-	uint16		uiFirstPicture;
 	uint8		uiLean;			//SLOPE_FLAT for nearly all.  Any other is what its picture's found by, and not its column's slope.
-	uint8		uiPad;
 };
-DATA_OF_FIXED_WIDTH(SCityPattern, 8);
-
-
-//A picture of a pattern, in one turn and on one slope.  It's PICTURE_WIDTH across.  Packed, each row that has anything in
-//it, from uiFirstRow, is the number of its spans and then for each how many clear pixels are before it, how many pixels it
-//has, and those, a colour of the board's a byte.
-struct SCityPictureEntry
-{
-	uint8		uiTurn;
-	uint8		uiSlope;
-	uint8		uiFirstRow;
-	uint8		uiRows;
-	uint8		uiHeight;		//The whole picture's, clear rows and all.
-	uint8		uiPad;
-	uint16		uiBytes;
-	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.  Two that look the same have one.
-};
-DATA_OF_FIXED_WIDTH(SCityPictureEntry, 12);
+DATA_OF_FIXED_WIDTH(SCityPattern, 4);
 
 
 #define PROP_CLASS_BLOCKS			3		//As many levels as the highest prop has: a lamp post.
@@ -505,22 +482,8 @@ struct SCityPropKind
 	uint8		uiPad;
 	uint8		auiHomes[4];						//By turn, where its corner is in the game cell its cells are given in, as uiPlace.
 	uint8		auiSizes[4];						//By turn, how many fine cells it's across and deep: x | y << PROP_SIZE_DEEP_SHIFT.
-	uint16		auiPictures[4];						//By turn.
 };
-DATA_OF_FIXED_WIDTH(SCityPropKind, 24);
-
-
-//A prop's picture, packed as a pattern's but for having all its rows.
-struct SCityPropPicture
-{
-	int16		iLeft;			//Where its upper left is on the screen from the north west and lowest corner of the prop.
-	int16		iTop;
-	uint8		uiWidth;
-	uint8		uiHeight;
-	uint16		uiBytes;
-	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.
-};
-DATA_OF_FIXED_WIDTH(SCityPropPicture, 12);
+DATA_OF_FIXED_WIDTH(SCityPropKind, 16);
 
 
 struct SCityRegionEntry
@@ -703,7 +666,6 @@ DATA_OF_FIXED_WIDTH(SCityBusLine, 8);
 #define CITY_LAYERS					9
 
 
-const SCityPictureEntry*	FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope);
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint16			FindColumnProp(const SCityProp* pasProps, uint16 uiProps, uint8 uiColumn);

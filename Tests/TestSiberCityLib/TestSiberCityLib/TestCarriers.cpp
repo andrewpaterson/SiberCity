@@ -765,7 +765,7 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
 	cMovers.SetPlumes(false);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	AssertTrue(pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1));
 	KeepColours(pArea->GetImage(), &auiBefore);
 	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
@@ -858,7 +858,7 @@ static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pcPeople = pcSimulation->GetBehaviour();
 	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), 1);
 	uiTrain = CITY_NONE;
@@ -926,7 +926,7 @@ static void TestOutsiderDrives(CCityMaker* pcMaker)
 	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
 	cMovers.SetPlumes(false);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT, BD_Max);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	AssertTrue(pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1));
 	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 	sRoof = GetMoverPlace(pArea, psBus->sPlace);
