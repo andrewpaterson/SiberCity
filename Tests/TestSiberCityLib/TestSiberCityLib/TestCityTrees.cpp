@@ -211,7 +211,8 @@ static int32 GetPlanterHeight(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A jacaranda's roots would break a planter, so it's in the ground.
+// A plane's and a jacaranda's roots would break a planter, so they're in the
+// ground.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesPlanters(void)
@@ -220,7 +221,9 @@ static void TestCityTreesPlanters(void)
 
 	for (i = 0; i <= PR_StreetJacarandaDead - PR_StreetJacarandaLush; i++)
 	{
-		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
+		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetGinkgoLush + i)));
+		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
+		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
 	}
 }
