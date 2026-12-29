@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
+#define COLOURED_KINDS		(VEHICLE_KINDS + 1)		//Those that stand parked as props, and the scooter after them.
+
 #define TAXI_SIGN_LONG		1.7f	//Half of it, across the car, in fine cells.
 #define TAXI_SIGN_DEEP		0.45f
 #define TAXI_SIGN_HIGH		7		//Pixels.
@@ -45,22 +47,32 @@ struct SVehicleBody
 };
 
 
-static const SVehicleBody	gasVehicleBodies[VEHICLE_KINDS] =
+static const SVehicleBody	gasVehicleBodies[COLOURED_KINDS] =
 {
 	{160, 205,	28, 64,	135,	84},
 	{325, 359,	18, 50,	135,	86},
 	{15, 62,	18, 50,	118,	82},
 	{85, 178,	4, 26,	130,	92},
+	{180, 200,	28, 64,	135,	100},
 };
 
 
-static const SVehicleColour	gasVehicleColours[VEHICLE_KINDS][VEHICLE_COLOURS] =
+static const SVehicleColour	gasVehicleColours[COLOURED_KINDS][VEHICLE_COLOURS] =
 {
 	{{0x000000, false, 26},		{0x5c5f68, false, 24},	{0x6e6654, false, 22},	{0x9c7230, false, 28}},
 	{{0x000000, false, 26},		{0x434f5e, true, 26},	{0x62645f, false, 26},	{0x33363d, true, 22}},
 	{{0x000000, false, 30},		{0x48605f, true, 26},	{0x6c6a68, false, 24},	{0x4a465c, true, 20}},
 	{{0x000000, false, 28},		{0x6a5a42, false, 26},	{0x4b5664, true, 24},	{0x706f69, false, 22}},
+	{{0x000000, false, 30},		{0x8a4038, false, 26},	{0x9c8a5c, false, 24},	{0x5c5f68, false, 20}},
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which row of those is a kind's, or COLOURED_KINDS if it's only ever in one colour.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetColourRow(uint8 uiKind) { return (uiKind < VEHICLE_KINDS) ? uiKind : ((uiKind == VK_Scooter) ? VEHICLE_KINDS : COLOURED_KINDS); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -71,14 +83,16 @@ static const SVehicleColour	gasVehicleColours[VEHICLE_KINDS][VEHICLE_COLOURS] =
 uint8 PickVehicleColour(uint8 uiKind, int32 iChance)
 {
 	uint8	uiColour;
+	int32	iRow;
 
-	if (uiKind >= VEHICLE_KINDS)
+	iRow = GetColourRow(uiKind);
+	if (iRow == COLOURED_KINDS)
 	{
 		return (HasBeacons(uiKind) && (iChance >= BEACON_CALLS)) ? BEACON_OUT : 0;
 	}
-	for (uiColour = 0; (uiColour < VEHICLE_COLOURS - 1) && (iChance >= gasVehicleColours[uiKind][uiColour].iPick); uiColour++)
+	for (uiColour = 0; (uiColour < VEHICLE_COLOURS - 1) && (iChance >= gasVehicleColours[iRow][uiColour].iPick); uiColour++)
 	{
-		iChance -= gasVehicleColours[uiKind][uiColour].iPick;
+		iChance -= gasVehicleColours[iRow][uiColour].iPick;
 	}
 	return uiColour;
 }
@@ -99,8 +113,10 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 	ARGB32					sPixel;
 	int32					x;
 	int32					y;
+	int32					iRow;
 
-	if (uiKind >= VEHICLE_KINDS)
+	iRow = GetColourRow(uiKind);
+	if (iRow == COLOURED_KINDS)
 	{
 		if (HasBeacons(uiKind))
 		{
@@ -108,8 +124,8 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 		}
 		return;
 	}
-	psBody = &gasVehicleBodies[uiKind];
-	psColour = &gasVehicleColours[uiKind][uiColour];
+	psBody = &gasVehicleBodies[iRow];
+	psColour = &gasVehicleColours[iRow][uiColour];
 	if (psColour->uiBody == 0)
 	{
 		return;

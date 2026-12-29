@@ -54,6 +54,7 @@ struct SAreaMover
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
 	CDepthPicture*	pcSeats;	//How near what's seen of that inside is, from iSeats: none of them is drawn that's further than it.  NULL if it isn't known.
 	int32			iSeats;
+	bool			bAround;	//They sit on it, and are drawn all round it too.
 	CDepthPicture*	pcGlass;	//How near that is, from iGlass, if it's a window of what's in the area's own picture.  NULL if it isn't.
 	int32			iGlass;
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,

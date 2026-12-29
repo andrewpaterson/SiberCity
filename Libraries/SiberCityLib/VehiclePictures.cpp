@@ -100,7 +100,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 	}
 	for (iKind = 0; (iKind < VEHICLE_DOOR_KINDS) && (szDirectory != NULL); iKind++)
 	{
-		if (!GetCarrier((uint8)iKind)->bWalkedIn)
+		if (!GetCarrier((uint8)iKind)->bWalkedIn && !GetCarrier((uint8)iKind)->bOpen)
 		{
 			LoadDoors(szDirectory, (uint8)iKind);
 		}
@@ -134,7 +134,14 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 		}
 		if ((szDirectory != NULL) && (bSeenInto || GetCarrier((uint8)iKind)->bWalkedIn))
 		{
-			LoadInside(szDirectory, (uint8)iKind);
+			if (GetCarrier((uint8)iKind)->bOpen)
+			{
+				LoadNear(szDirectory, (uint8)iKind);
+			}
+			else
+			{
+				LoadInside(szDirectory, (uint8)iKind);
+			}
 		}
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
@@ -239,6 +246,20 @@ SVehiclePicture* CVehiclePictures::GetInside(uint8 uiKind, uint8 uiHeading, uint
 		return psOpen;
 	}
 	return (maasInsides[uiKind][uiHeading].cColours.GetWidth() != 0) ? &maasInsides[uiKind][uiHeading] : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What whoever's on it is seen against, itself.  NULL for a kind that people get into, or if it isn't known how near it is.
+//
+//////////////////////////////////////////////////////////////////////////
+SVehiclePicture* CVehiclePictures::GetSatOn(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
+{
+	SVehiclePicture*	psPicture;
+
+	psPicture = &maaasPictures[uiKind][uiColour][uiHeading];
+	return (GetCarrier(uiKind)->bOpen && (psPicture->cSeats.GetWidth() != 0)) ? psPicture : NULL;
 }
 
 
@@ -399,6 +420,39 @@ void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
 		}
 	}
 	cSheet.Kill();
+	cNear.Kill();
+	szFileName.Kill();
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near each of what people sit on is, in all of its colours.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::LoadNear(const char* szDirectory, uint8 uiKind)
+{
+	CColourPicture	cNear;
+	CChars			szName;
+	CChars			szFileName;
+	uint8			uiHeading;
+	uint8			uiColour;
+
+	szName.Init(gasVehicleKinds[uiKind].szName);
+	szName.Append(" near");
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", szName.Text());
+	cNear.Init();
+	if (cNear.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
+	{
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+		{
+			for (uiColour = 0; uiColour < VEHICLE_COLOURS; uiColour++)
+			{
+				ReadSeats(&maaasPictures[uiKind][uiColour][uiHeading], &cNear, uiHeading);
+			}
+		}
+	}
 	cNear.Kill();
 	szFileName.Kill();
 	szName.Kill();

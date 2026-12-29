@@ -6,6 +6,12 @@ record, so new ones go here. Take one out when it's painted, in the commit that 
 
 Must be redrawn
 ---------------
+- The scooter, in all twelve ways (the user's decision, 2026-12-29; TransportPlan.txt, step 14). PaintCity's "vehicles
+  scooter" draws the guide, scripts/propmodels/painted/scooter guide.png, which git doesn't keep: 704x528, four across and
+  three down, each way in a box of 176. Until it's painted the guide is the scooter.
+  - Paint over it at the same size and save it beside it as scooter.png, then run the same command again.
+  - Nobody's on it: the game puts its riders there. Keep to the guide's edges, as they say what's before a rider's legs.
+  - Keep the body in the guide's teal, which the game turns into the other three colours.
 - What the police, the enforcers and whoever's hit need (PossessionsCrimeAndGangsPlan.txt, part 11). The weapons, everybody
   aiming them and the enforcer are painted, and the user approved the guns and the enforcer on 2026-12-29. None of what's
   left has the user's go-ahead yet, and a sample of each new look comes first.

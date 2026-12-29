@@ -1041,12 +1041,12 @@ SOwnedVehicle* COwnedVehicles::FindOf(uint16 uiHousehold) { return (GetOf(uiHous
 
 //////////////////////////////////////////////////////////////////////////
 //
-// "a car", "a taxi".
+// "a car", "a taxi".  Nobody owns a train.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::Describe(CChars* pszDest, const SOwnedVehicle* psVehicle)
 {
-	static const char*	aszKinds[] = { "a car", "a saloon", "a van", "a truck", "a police car", "a bus", "an ambulance", "a rubbish truck" };
+	static const char*	aszKinds[] = { "a car", "a saloon", "a van", "a truck", "a police car", "a bus", "an ambulance", "a rubbish truck", "a scooter" };
 
 	pszDest->Append(IsTaxi(psVehicle) ? "a taxi" : aszKinds[psVehicle->uiKind]);
 }

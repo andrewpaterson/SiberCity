@@ -65,6 +65,7 @@ void SAreaMover::Init(void)
 	pcWithin = NULL;
 	pcSeats = NULL;
 	iSeats = 0;
+	bAround = false;
 	sWithin.Init(0, 0);
 	pcGlass = NULL;
 	iGlass = 0;
@@ -531,6 +532,7 @@ void CAreaMovers::AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried)
 	psCarried->sWithin = psInside->sCorner;
 	psCarried->pcSeats = psInside->pcSeats;
 	psCarried->iSeats = psInside->iDepth;
+	psCarried->bAround = psInside->bAround;
 	for (uiPlace = masParts.NumElements(); (uiPlace > psCarrier->uiFirst + 1) && (masParts.Get(uiPlace - 1)->iDepth > psCarried->iDepth); uiPlace--)
 	{
 	}
@@ -552,15 +554,21 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	SAreaMover				sOutside;
 	SAreaMover				sPart;
 	uint16					uiOwned;
+	SVehiclePicture*		psInside;
 	uint8					uiKind;
 	size					uiOutside;
 	size					ui;
 
-	if (!GetCarrierPart(pcPeople, uiVehicle, iPart, &sCarrier) || (mcVehicles.GetInside(sCarrier.psCarrier->uiKind, sCarrier.uiHeading) == NULL))
+	if (!GetCarrierPart(pcPeople, uiVehicle, iPart, &sCarrier))
 	{
 		return false;
 	}
 	uiKind = sCarrier.psCarrier->uiKind;
+	psInside = sCarrier.psCarrier->bOpen ? mcVehicles.GetSatOn(uiKind, sCarrier.uiColour, sCarrier.uiHeading) : mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors);
+	if (psInside == NULL)
+	{
+		return false;
+	}
 	uiOwned = GetOwnedOf(pcPeople, uiVehicle);
 	if ((uiOwned != BEHAVIOUR_NONE) && HasBeacons(uiKind) && pcPeople->GetVehicles()->IsDriven(uiOwned))
 	{
@@ -577,8 +585,17 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 		sOutside.uiDriven = (sOutside.uiAtWheel == BEHAVIOUR_NONE) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 	}
 	sOutside.uiFirst = masParts.NumElements();
-	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
-	sPart.pcSeats = &mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors)->cSeats;
+	if (sCarrier.psCarrier->bOpen)
+	{
+		sPart = sOutside;		//It's behind them, and nothing's drawn over them.
+		sPart.uiFirst = 0;
+		sPart.bAround = true;
+	}
+	else
+	{
+		MakeVehicle(pArea, &sPart, psInside, sCarrier.sPlace, uiKind, sCarrier.uiHeading);
+	}
+	sPart.pcSeats = &psInside->cSeats;
 	masParts.Add(&sPart);
 	for (ui = 0; ui < sCarrier.psCarrier->uiPlaces; ui++)
 	{
@@ -595,15 +612,18 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	{
 		AddCarriedIn(pArea, pcPeople, uiVehicle, iPart, &sOutside, iTick);
 	}
-	masParts.Add(&sOutside);
-	uiOutside = masParts.NumElements() - 1;
+	uiOutside = masParts.NumElements();
+	if (!sCarrier.psCarrier->bOpen)
+	{
+		masParts.Add(&sOutside);
+	}
 	for (ui = sOutside.uiFirst; ui < uiOutside; ui++)
 	{
 		sPart = *masParts.Get(ui);
 		if (GetMark(&sPart) != COLOUR_CLEAR)
 		{
 			sPart.bMark = true;		//Again, over all of it, but in a car only down to the bottom of its windows, as their legs would be in the road.
-			sPart.iRows = sCarrier.psCarrier->bWalkedIn ? 0 : Greater(1, sPart.sWithin.y + sPart.pcWithin->GetHeight() - sPart.sCorner.y);
+			sPart.iRows = (sCarrier.psCarrier->bWalkedIn || sCarrier.psCarrier->bOpen) ? 0 : Greater(1, sPart.sWithin.y + sPart.pcWithin->GetHeight() - sPart.sCorner.y);
 			sPart.pcWithin = NULL;
 			masParts.Add(&sPart);
 		}
@@ -1411,6 +1431,10 @@ bool CAreaMovers::IsDrawnAt(SAreaMover* psMover, int32 x, int32 y)
 		return true;
 	}
 	sWithin.Init(psMover->sCorner.x + x - psMover->sWithin.x, psMover->sCorner.y + y - psMover->sWithin.y);
+	if (psMover->bAround && (psMover->pcWithin->Get(sWithin.x, sWithin.y) == COLOUR_CLEAR))
+	{
+		return true;
+	}
 	return (psMover->pcWithin->Get(sWithin.x, sWithin.y) != COLOUR_CLEAR) &&
 		((psMover->pcSeats == NULL) || (psMover->iDepth + psMover->pcDepths->Get(x, y) >= psMover->iSeats + psMover->pcSeats->Get(sWithin.x, sWithin.y)));
 }
@@ -1684,7 +1708,7 @@ void CAreaMovers::DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMov
 	{
 		sTo.y = Lesser(sTo.y, psMover->iRows);
 	}
-	if (psMover->pcWithin != NULL)
+	if ((psMover->pcWithin != NULL) && !psMover->bAround)
 	{
 		sFrom.x = Greater(sFrom.x, psMover->sWithin.x - psMover->sCorner.x);
 		sFrom.y = Greater(sFrom.y, psMover->sWithin.y - psMover->sCorner.y);

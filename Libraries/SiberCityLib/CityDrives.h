@@ -123,6 +123,7 @@ public:
 	uint16		GetTakenVehicle(size ui);
 	CDriveWays*	GetWays(void);
 	CVehicleDoors*	GetDoors(void);
+	bool			HasDoors(uint16 uiVehicle);
 	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
 
 protected:

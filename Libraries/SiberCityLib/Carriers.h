@@ -64,6 +64,7 @@ struct SCarrier
 	int16					iSide;		//how far across it its side is there,
 	int16					iFloor;		//and how high they walk in it.
 	bool					bWalkedIn;	//If not, there are only seats, and they get in and out by the doors beside them (CVehicleDoors).
+	bool					bOpen;		//It has no inside, doors or glass: they sit on it, seen whole but for what of it is nearer than they are, which <vehicle> near.png says.
 };
 
 

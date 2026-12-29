@@ -220,13 +220,15 @@ static void SortPlaces(const SCarrier* psCarrier, uint8* auiDest, uint8 uiHeadin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As CAreaMovers draws them: within what's painted of the inside, and not where a seat or a pole is nearer than they are.
+// As CAreaMovers draws them: within what's painted of the inside, and not where a seat or a pole is nearer than they are.  What they sit on and
+// aren't in doesn't keep them within it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PutInPlace(CSheet* pcSheet, SVehiclePicture* psInside, SPersonPicture* psPicture, SInt32Vec3 sAt, int32 iMiddleX, int32 iMiddleY)
+static void PutInPlace(CSheet* pcSheet, SVehiclePicture* psInside, SPersonPicture* psPicture, SInt32Vec3 sAt, int32 iMiddleX, int32 iMiddleY, bool bOpen)
 {
 	SInt32Vec2	sWithin;
 	ARGB32		sColour;
+	bool		bWithin;
 	int32		x;
 	int32		y;
 
@@ -236,8 +238,8 @@ static void PutInPlace(CSheet* pcSheet, SVehiclePicture* psInside, SPersonPictur
 		{
 			sColour = psPicture->cColours.Get(x, y);
 			sWithin.Init(x - PERSON_FEET_X + (int32)floor(5.0 * (sAt.x - sAt.y) / WALK_UNITS + .5) - psInside->sCorner.x, y - PERSON_FEET_Y + (int32)floor((2.5 * (sAt.x + sAt.y) - 6.0 * sAt.z) / WALK_UNITS + .5) - psInside->sCorner.y);
-			if ((sColour != COLOUR_CLEAR) && (sWithin.x >= 0) && (sWithin.y >= 0) && (sWithin.x < psInside->cColours.GetWidth()) && (sWithin.y < psInside->cColours.GetHeight()) &&
-				(psInside->cColours.Get(sWithin.x, sWithin.y) != COLOUR_CLEAR) && (sAt.x + sAt.y + psPicture->cDepths.Get(x, y) >= psInside->cSeats.Get(sWithin.x, sWithin.y)))
+			bWithin = psInside->cColours.Get(sWithin.x, sWithin.y) != COLOUR_CLEAR;		//It's clear past its edges.
+			if ((sColour != COLOUR_CLEAR) && (bWithin ? (sAt.x + sAt.y + psPicture->cDepths.Get(x, y) >= psInside->cSeats.Get(sWithin.x, sWithin.y)) : bOpen))
 			{
 				pcSheet->Set(iMiddleX + psInside->sCorner.x + sWithin.x, iMiddleY + psInside->sCorner.y + sWithin.y, sColour);
 			}
@@ -277,7 +279,7 @@ static bool ShowInVehicle(CPeoplePictures* pcPeople, CVehiclePictures* pcVehicle
 		uiHeading = (uint8)(i % VEHICLE_HEADINGS);
 		iMiddleX = i % TURNING_ACROSS * VEHICLE_WHOLE_BOX + VEHICLE_WHOLE_BOX_X;
 		iMiddleY = i / TURNING_ACROSS * VEHICLE_WHOLE_BOX + VEHICLE_WHOLE_BOX_Y;
-		psInside = pcVehicles->GetInside(uiKind, uiHeading);
+		psInside = psCarrier->bOpen ? pcVehicles->GetSatOn(uiKind, (uint8)(uiHeading % VEHICLE_COLOURS), uiHeading) : pcVehicles->GetInside(uiKind, uiHeading);
 		PutPicture(&cSheet, &psInside->cColours, iMiddleX + psInside->sCorner.x, iMiddleY + psInside->sCorner.y);
 		SortPlaces(psCarrier, auiPlaces, uiHeading);
 		pcPeople->Restart();
@@ -286,9 +288,9 @@ static bool ShowInVehicle(CPeoplePictures* pcPeople, CVehiclePictures* pcVehicle
 			psPlace = &psCarrier->asPlaces[auiPlaces[iTop]];
 			psPicture = pcPeople->Draw(&asWear[auiPlaces[iTop] % iPeople], (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, uiHeading), 0, TH_None, GetCarrierTwist(uiHeading));
 			sAt.Init(0, 0, 0);
-			PutInPlace(&cSheet, psInside, psPicture, GetCarrierPlace(psPlace, sAt, uiHeading), iMiddleX, iMiddleY);
+			PutInPlace(&cSheet, psInside, psPicture, GetCarrierPlace(psPlace, sAt, uiHeading), iMiddleX, iMiddleY, psCarrier->bOpen);
 		}
-		if (i >= VEHICLE_HEADINGS)
+		if ((i >= VEHICLE_HEADINGS) && !psCarrier->bOpen)
 		{
 			psOutside = pcVehicles->Get(uiKind, 0, uiHeading);
 			PutPicture(&cSheet, &psOutside->cColours, iMiddleX + psOutside->sCorner.x, iMiddleY + psOutside->sCorner.y);
@@ -307,7 +309,7 @@ static bool ShowInVehicle(CPeoplePictures* pcPeople, CVehiclePictures* pcVehicle
 //////////////////////////////////////////////////////////////////////////
 bool ShowTurning(int iArguments, char** aszArguments)
 {
-	static const uint8		auiKinds[] = {VK_Bus, VK_Saloon};
+	static const uint8		auiKinds[] = {VK_Bus, VK_Saloon, VK_Scooter};
 	CPeoplePictures			cPeople;
 	CPropTable				cProps;
 	CPropPictures			cPictures;

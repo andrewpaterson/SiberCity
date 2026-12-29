@@ -126,26 +126,35 @@ static const SCarrierPlace	gasRubbishPlaces[] =
 };
 
 
+//Astride it, with their feet on its board, and one more behind them.
+static const SCarrierPlace	gasScooterPlaces[] =
+{
+	{CELLS(-.7),	CELLS(0.0),		CELLS(1.0),	CS_North,	PO_SittingForward,	true},
+	{CELLS(-2.7),	CELLS(0.0),		CELLS(1.2),	CS_North,	PO_Sitting,			false},
+};
+
+
 static bool IsSeat(const SCarrierPlace* psPlace) { return (psPlace->uiPose == PO_Sitting) || (psPlace->uiPose == PO_SittingForward); }
 
 
 static const SCarrier	gasCarriers[] =
 {
-	//Kind.				Places.													Door.			Side.			Floor.				Walked in.
-	{VK_Car,			gasCarPlaces,			NUM_ROWS(gasCarPlaces),			0,				0,				0,					false},
-	{VK_Saloon,			gasSaloonPlaces,		NUM_ROWS(gasSaloonPlaces),		0,				0,				0,					false},
-	{VK_Van,			gasVanPlaces,			NUM_ROWS(gasVanPlaces),			0,				0,				0,					false},
-	{VK_Truck,			gasTruckPlaces,			NUM_ROWS(gasTruckPlaces),		0,				0,				0,					false},
-	{VK_Police,			gasPolicePlaces,		NUM_ROWS(gasPolicePlaces),		0,				0,				0,					false},
-	{VK_Ambulance,		gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false},
-	{VK_RubbishTruck,	gasRubbishPlaces,		NUM_ROWS(gasRubbishPlaces),		0,				0,				0,					false},
-	{VK_ArmouredVan,	gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false},
-	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH,			true},
-	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
-	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
-	{VK_TrainEnd,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
-	{VK_TrainStart,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
-	{VK_TrainBack,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
+	//Kind.				Places.													Door.			Side.			Floor.				Walked in.	Open.
+	{VK_Car,			gasCarPlaces,			NUM_ROWS(gasCarPlaces),			0,				0,				0,					false,	false},
+	{VK_Saloon,			gasSaloonPlaces,		NUM_ROWS(gasSaloonPlaces),		0,				0,				0,					false,	false},
+	{VK_Van,			gasVanPlaces,			NUM_ROWS(gasVanPlaces),			0,				0,				0,					false,	false},
+	{VK_Truck,			gasTruckPlaces,			NUM_ROWS(gasTruckPlaces),		0,				0,				0,					false,	false},
+	{VK_Police,			gasPolicePlaces,		NUM_ROWS(gasPolicePlaces),		0,				0,				0,					false,	false},
+	{VK_Ambulance,		gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false,	false},
+	{VK_RubbishTruck,	gasRubbishPlaces,		NUM_ROWS(gasRubbishPlaces),		0,				0,				0,					false,	false},
+	{VK_ArmouredVan,	gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false,	false},
+	{VK_Scooter,		gasScooterPlaces,		NUM_ROWS(gasScooterPlaces),		0,				0,				0,					false,	true},
+	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH,			true,	false},
+	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
+	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
+	{VK_TrainEnd,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
+	{VK_TrainStart,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
+	{VK_TrainBack,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
 };
 
 

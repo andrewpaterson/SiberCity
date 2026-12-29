@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "Carriers.h"
 #include "CityBehaviour.h"
 #include "CityDrives.h"
 #include "VehicleColours.h"
@@ -101,6 +102,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 //////////////////////////////////////////////////////////////////////////
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
 CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
+bool CCityDrives::HasDoors(uint16 uiVehicle) { return !GetCarrier(mpcVehicles->Get(uiVehicle)->uiKind)->bOpen; }		//They only get on a scooter.
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
 size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
 SCityDrive* CCityDrives::GetTaken(size ui) { return masDrives.Get(*mauiTaken.Get(ui)); }

@@ -380,6 +380,10 @@ static void TestCarrierSeats(void)
 			continue;		//It isn't painted yet.
 		}
 		psCarrier = GetCarrier(uiKind);
+		if (psCarrier->bOpen)
+		{
+			continue;		//It has no inside: TestOpenCarriers.
+		}
 		LoadCarrierSheet(&cInside, uiKind, " inside");
 		LoadCarrierSheet(&cNear, uiKind, " inside near");
 		iHeadsHidden = 0;
@@ -452,6 +456,99 @@ static void TestCarrierSeats(void)
 		cInside.Kill();
 	}
 	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's on one is seen but for a leg or so that's behind it, whichever way it points, and all of their head is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestOpenCarriers(CCityMaker* pcMaker)
+{
+	CPictureStore			cStore;
+	CVehiclePictures		cPictures;
+	CPeoplePictures			cPeople;
+	SVehiclePicture*		psOn;
+	SPersonPicture*			psPerson;
+	const SCarrier*			psCarrier;
+	const SCarrierPlace*	psPlace;
+	SPersonWear				sWear;
+	SInt32Vec3				sPlace;
+	SInt32Vec2				sAt;
+	uint8					uiKind;
+	uint8					uiHeading;
+	int32					iOpen;
+	int32					iSeen;
+	int32					iHidden;
+	int32					iHiddenAny;
+	int32					iHeadHidden;
+	int32					iNear;
+	int32					i;
+	int32					x;
+	int32					y;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
+	cPeople.Init(TEST_CARRIER_PICTURES);
+	iOpen = 0;
+	for (uiKind = 0; uiKind < VK_Max; uiKind++)
+	{
+		psCarrier = GetCarrier(uiKind);
+		AssertTrue((cPictures.GetSatOn(uiKind, 0, 0) != NULL) == psCarrier->bOpen);
+		if (!psCarrier->bOpen)
+		{
+			continue;
+		}
+		iOpen++;
+		iHiddenAny = 0;
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+		{
+			psOn = cPictures.GetSatOn(uiKind, uiHeading % VEHICLE_COLOURS, uiHeading);
+			AssertInt(psOn->cColours.GetWidth(), psOn->cSeats.GetWidth());
+			AssertInt(psOn->cColours.GetHeight(), psOn->cSeats.GetHeight());
+			cPeople.Restart();
+			for (i = 0; i < psCarrier->uiPlaces; i++)
+			{
+				psPlace = &psCarrier->asPlaces[i];
+				MakeOutsiderWear(&sWear, 1, (uint16)i);
+				psPerson = cPeople.Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, uiHeading), 0, TH_None, GetCarrierTwist(uiHeading));
+				sPlace = GetCarrierPlace(psPlace, SInt32Vec3(0, 0, 0), uiHeading);
+				iSeen = 0;
+				iHidden = 0;
+				iHeadHidden = 0;
+				for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+				{
+					for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+					{
+						sAt.x = (sPlace.x - sPlace.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS) + x - PERSON_FEET_X - psOn->sCorner.x;
+						sAt.y = (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - sPlace.z * FINE_HEIGHT / WALK_UNITS + y - PERSON_FEET_Y - psOn->sCorner.y;
+						if (psPerson->cColours.Get(x, y) == COLOUR_CLEAR)
+						{
+							continue;
+						}
+						iNear = (psOn->cColours.Get(sAt.x, sAt.y) != COLOUR_CLEAR) ? psOn->cSeats.Get(sAt.x, sAt.y) : 0;
+						if (sPlace.x + sPlace.y + psPerson->cDepths.Get(x, y) >= iNear)
+						{
+							iSeen++;
+							continue;
+						}
+						iHidden++;
+						iHeadHidden += (y - PERSON_FEET_Y <= psPerson->sHead.iY) ? 1 : 0;
+					}
+				}
+				gcLogger.Info2(gasVehicleKinds[uiKind].szName, " ", IntToString(uiHeading), ", place ", IntToString(i), ": ", IntToString(iSeen), " seen and ", IntToString(iHidden), " hidden", NULL);
+				AssertInt(0, iHeadHidden);
+				AssertTrue(iSeen > iHidden * 2);
+				iHiddenAny += iHidden;
+			}
+		}
+		AssertTrue(iHiddenAny > 0);
+	}
+	AssertInt(1, iOpen);
+	cPeople.Kill();
+	cPictures.Kill();
+	cStore.Kill();
 }
 
 
@@ -976,6 +1073,7 @@ void TestCarriers(void)
 	cMaker.Init();
 	cMaker.Make(4, 320, 320);
 	TestCarrierPictures(&cMaker);
+	TestOpenCarriers(&cMaker);
 	TestTrainPictures(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, (size)TEST_CARRIER_PEOPLE);
 	pSimulation->Tick();

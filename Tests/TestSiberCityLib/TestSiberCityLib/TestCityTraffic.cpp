@@ -630,7 +630,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
 		{
 			psPicture = cPictures.Get((uint8)iKind, (uint8)(iHeading % VEHICLE_COLOURS), (uint8)iHeading);
-			AssertTrue((psPicture->cColours.GetWidth() > CELL_HALF_WIDTH * 2) && (psPicture->cColours.GetWidth() <= CELL_HALF_WIDTH * ((iKind == VK_Bus) ? 5 : 4)));
+			AssertTrue((psPicture->cColours.GetWidth() > ((iKind == VK_Scooter) ? CELL_HALF_WIDTH / 2 : CELL_HALF_WIDTH * 2)) && (psPicture->cColours.GetWidth() <= CELL_HALF_WIDTH * ((iKind == VK_Bus) ? 5 : 4)));
 			AssertTrue((psPicture->sCorner.x < 0) && (psPicture->sCorner.x + psPicture->cColours.GetWidth() > 0));
 			AssertTrue((psPicture->sCorner.y < 0) && (psPicture->sCorner.y + psPicture->cColours.GetHeight() > 0));
 			iUnlike = 0;
@@ -651,7 +651,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 
 			//A plain box is the same in every colour.
 			psBox = cPictures.Get((uint8)iKind, 0, (uint8)iHeading);
-			if (iKind >= VEHICLE_KINDS)
+			if ((iKind >= VEHICLE_KINDS) && (iKind != VK_Scooter))
 			{
 				AssertInt(psBox->cColours.GetWidth(), psPicture->cColours.GetWidth());
 				AssertInt(psBox->cColours.GetHeight(), psPicture->cColours.GetHeight());

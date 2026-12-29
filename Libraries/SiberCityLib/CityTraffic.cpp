@@ -116,6 +116,7 @@ const SVehicleKind	gasVehicleKinds[] =
 	{"ambulance",		2 * TRAFFIC_CELL,	106,	1,	16, 8, 11},
 	{"rubbish truck",	2 * TRAFFIC_CELL,	72,		2,	16, 8, 10},
 	{"armoured van",	2 * TRAFFIC_CELL,	96,		0,	16, 8, 10},
+	{"scooter",			TRAFFIC_CELL,		100,	0,	8, 3, 9},		//As high as whoever's on it.
 	{"train front",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
 	{"train middle",	2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
 	{"train end",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},

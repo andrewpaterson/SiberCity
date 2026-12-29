@@ -33,7 +33,7 @@ struct SVehiclePicture
 {
 	CColourPicture	cColours;
 	CDepthPicture	cDepths;	//From its middle, and MOVER_DEPTH_MIDDLE more so that they're never less than 0.
-	CDepthPicture	cSeats;		//Of an inside: how near what's seen of it really is, as cDepths, so that whoever's in it is behind some of it.  0 for what's behind them all.
+	CDepthPicture	cSeats;		//Of an inside, or of what people sit on: how near what's seen of it really is, as cDepths, so that whoever's in it is behind some of it.  0 for what's behind them all.
 	SInt32Vec2		sCorner;	//Where its upper left is from the vehicle's middle on the road.
 
 	void	Init(void);
@@ -105,12 +105,14 @@ public:
 
 	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading, uint8 uiDoors = 0);
 	SVehiclePicture*	GetInside(uint8 uiKind, uint8 uiHeading, uint8 uiDoors = 0);
+	SVehiclePicture*	GetSatOn(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
 	SVehiclePicture*	GetDoor(uint8 uiKind, uint8 uiColour, const SVehicleDoor* psDoor, uint8 uiSide);
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
 	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
 	void				LoadInside(const char* szDirectory, uint8 uiKind);
+	void				LoadNear(const char* szDirectory, uint8 uiKind);
 	void				ReadSeats(SVehiclePicture* psInside, CColourPicture* pcNear, uint8 uiHeading);
 	void				LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides, CColourPicture* pcNear);
 	void				CutInside(CColourPicture* pcInsides, SVehiclePicture* psInside, SVehiclePicture* psOutside, uint8 uiKind, uint8 uiHeading);

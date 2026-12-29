@@ -162,7 +162,7 @@ void CCityWalkers::GetIn(SCityWalker* psWalker)
 	bBack = psWalker->uiStep == iTurns;
 	iTicks = bBack ? DRIVE_BACK_TICKS : DRIVE_CODE_TICKS;
 	psWalker->uiWaited++;
-	if (bBack || (psWalker->uiWaited >= iTicks - VEHICLE_DOOR_TICKS))
+	if (mpcDrives->HasDoors(psLeg->uiLine) && (bBack || (psWalker->uiWaited >= iTicks - VEHICLE_DOOR_TICKS)))
 	{
 		mpcDrives->GetDoors()->Want(psLeg->uiLine, (uint8)(bBack ? VD_Back : VD_Side));
 	}
@@ -193,6 +193,7 @@ void CCityWalkers::GetOut(SCityWalker* psWalker)
 {
 	SRouteLeg*	psLeg;
 	uint8		uiDoor;
+	bool		bDoors;
 
 	psLeg = psWalker->GetLeg();
 	if (!mpcDrives->IsThere(psLeg->uiLine))
@@ -205,8 +206,12 @@ void CCityWalkers::GetOut(SCityWalker* psWalker)
 		psWalker->bStowed = true;
 	}
 	uiDoor = (uint8)((psWalker->uiBack == BU_Patient) ? VD_Back : VD_Side);
-	mpcDrives->GetDoors()->Want(psLeg->uiLine, uiDoor);
-	if (!mpcDrives->GetDoors()->IsWide(psLeg->uiLine, uiDoor) || ((miTick + GetWho(psWalker)) % DRIVE_OUT_TICKS != 0))
+	bDoors = mpcDrives->HasDoors(psLeg->uiLine);
+	if (bDoors)
+	{
+		mpcDrives->GetDoors()->Want(psLeg->uiLine, uiDoor);
+	}
+	if ((bDoors && !mpcDrives->GetDoors()->IsWide(psLeg->uiLine, uiDoor)) || ((miTick + GetWho(psWalker)) % DRIVE_OUT_TICKS != 0))
 	{
 		return;
 	}
