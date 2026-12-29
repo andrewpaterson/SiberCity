@@ -120,10 +120,10 @@ static void LightGround(STestBeam* psTest, CHeadlights* pcLights, SInt32Vec3 sLa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A bus at a place, with a car iApart fine cells in front of it if that isn't 0.  Where the bus's lamps are is in the middle.
+// A bus, or another kind of vehicle, at a place, with a car iApart fine cells in front of it if that isn't 0.  Where its lamps are is in the middle.
 //
 //////////////////////////////////////////////////////////////////////////
-static SInt32Vec3 PutVehicles(CHeadlights* pcLights, CCityGrid* pcGrid, SInt32Vec3 sFront, uint8 uiHeading, SFloat32Vec2 sAhead, int32 iApart, bool bLamps)
+static SInt32Vec3 PutVehicles(CHeadlights* pcLights, CCityGrid* pcGrid, SInt32Vec3 sFront, uint8 uiHeading, SFloat32Vec2 sAhead, int32 iApart, bool bLamps, uint8 uiKind = VK_Bus)
 {
 	SInt32Vec3	sLamps;
 	SInt32Vec3	sPlace;
@@ -131,10 +131,10 @@ static SInt32Vec3 PutVehicles(CHeadlights* pcLights, CCityGrid* pcGrid, SInt32Ve
 	float32		fBack;
 
 	sLamps.Init(sFront.x * WALK_UNITS, sFront.y * WALK_UNITS, (int32)((sFront.z + TEST_LIGHTS_LAMPS) * WALK_UNITS));
-	fBack = gasVehicleKinds[VK_Bus].iLong * 0.5f * WALK_UNITS;
+	fBack = gasVehicleKinds[uiKind].iLong * 0.5f * WALK_UNITS;
 	pcLights->Clear();
 	sPlace.Init((int32)(sLamps.x - sAhead.x * fBack), (int32)(sLamps.y - sAhead.y * fBack), sFront.z * WALK_UNITS);
-	pcLights->Add(sPlace, uiHeading, VK_Bus, bLamps);
+	pcLights->Add(sPlace, uiHeading, uiKind, bLamps);
 	if (iApart != 0)
 	{
 		fBack = (gasVehicleKinds[VK_Car].iLong * 0.5f + iApart) * WALK_UNITS;
@@ -150,7 +150,7 @@ static SInt32Vec3 PutVehicles(CHeadlights* pcLights, CCityGrid* pcGrid, SInt32Ve
 //////////////////////////////////////////////////////////////////////////
 //
 // On open ground the light's in front of a vehicle, whichever way it goes, and as much to its left as to its right.  It ends at
-// what's in front of it, there's none over the lamps, and one that's parked has none.
+// what's in front of it, there's none over the lamps, and one that's parked has none.  A scooter has one lamp, whose light is narrower.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestHeadlightsOpen(CCityMaker* pcMaker)
@@ -159,6 +159,7 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 	STestBeam		sTest;
 	STestBeam		sHigh;
 	STestBeam		sBehindCar;
+	STestBeam		sScooter;
 	SFloat32Vec2	sAhead;
 	SInt32Vec3		sFront;
 	SInt32Vec3		sLamps;
@@ -202,6 +203,15 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 				AssertTrue(sBehindCar.iLit > 500);
 				AssertTrue(sBehindCar.iPast * 2 < sTest.iPast);		//Some goes by on each side of it.
 				AssertTrue(cLights.GetBeam(0)->afReach[HEADLIGHT_RAYS / 2] < 15.0f);
+
+				PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 0, true, VK_Scooter);
+				AssertSize(1, cLights.NumBeams());
+				LightGround(&sScooter, &cLights, sLamps, sAhead, 0.0f, 12.0f + 3.0f);
+				AssertTrue((sScooter.iLit > 1500) && (sScooter.iLit < sTest.iLit));
+				AssertInt(0, sScooter.iBehind);
+				AssertTrue((sScooter.iWide < sTest.iWide) && (sScooter.iWide >= sTest.iWide - 3));
+				AssertTrue(abs(sScooter.iLeft - sScooter.iRight) < (sScooter.iLeft + sScooter.iRight) / 20);
+				AssertTrue((sScooter.iMost > 60) && (sScooter.iMost <= 120));
 
 				PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 0, false);
 				AssertSize(0, cLights.NumBeams());

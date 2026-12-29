@@ -36,6 +36,7 @@ struct SHeadlightVehicle
 	float32			fHalfLong;
 	float32			fHalfWide;
 	float32			fRoad;		//How high the road is under it.
+	float32			fLampFar;	//How far to each side of its middle its lamps are: 0 for a scooter's, which has one.
 	bool			bLamps;		//They're on.
 };
 
@@ -48,6 +49,7 @@ struct SHeadlightBeam
 	SFloat32Vec2	sAhead;
 	float32			afReach[HEADLIGHT_RAYS];	//From its left to its right.
 	float32			fReach;		//The most of those.
+	float32			fLampFar;	//Its vehicle's.
 	CInt32Rect		cBox;		//The pixels that it may light.
 };
 

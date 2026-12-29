@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define HEADLIGHT_HIGH		2.5f	//Fine cells over the road that lamps are,
-#define HEADLIGHT_APART		2.5f	//and from the middle of the vehicle's front.
+#define HEADLIGHT_APART		2.5f	//and from the middle of the vehicle's front, if it has two.
 #define HEADLIGHT_WIDE		0.9f	//How far to each side of a lamp its light goes there, and
 #define HEADLIGHT_SPREAD	0.3f	//how much further with each cell on.
 #define HEADLIGHT_UP		1.0f	//It's dipped: nothing's lit further over the lamps than this,
@@ -99,6 +99,7 @@ void CHeadlights::Add(SInt32Vec3 sPlace, uint8 uiHeading, uint8 uiKind, bool bLa
 	sVehicle.fHalfLong = (float32)gasVehicleKinds[uiKind].iLong * 0.5f;
 	sVehicle.fHalfWide = (float32)gasVehicleKinds[uiKind].iWide * 0.5f;
 	sVehicle.fRoad = (float32)sPlace.z / WALK_UNITS;
+	sVehicle.fLampFar = (uiKind == VK_Scooter) ? 0.0f : HEADLIGHT_APART;
 	sVehicle.bLamps = bLamps;
 	masVehicles.Add(&sVehicle);
 }
@@ -122,7 +123,7 @@ void CHeadlights::FindReach(SHeadlightBeam* psBeam, SHeadlightVehicle* psVehicle
 	fAcross = (float32)(iRay * 2 - (HEADLIGHT_RAYS - 1)) / (HEADLIGHT_RAYS - 1);
 	for (fFar = HEADLIGHT_STEP; fFar < HEADLIGHT_REACH; fFar += HEADLIGHT_STEP)
 	{
-		fAside = fAcross * (HEADLIGHT_APART + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar);
+		fAside = fAcross * (psVehicle->fLampFar + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar);
 		x = (int32)floorf(sLamps.x + psVehicle->sAhead.x * fFar - psVehicle->sAhead.y * fAside);
 		y = (int32)floorf(sLamps.y + psVehicle->sAhead.y * fFar + psVehicle->sAhead.x * fAside);
 		if (pcGrid->HasSolid(x, y, (int32)floorf(psVehicle->fRoad + HEADLIGHT_HIGH), 1))
@@ -171,7 +172,7 @@ void CHeadlights::StopAtVehicles(SHeadlightBeam* psBeam, SHeadlightVehicle* psVe
 		fFar = fmaxf(0.0f, fFar - fHalfLong);
 		for (i = 0; i < HEADLIGHT_RAYS; i++)
 		{
-			fRay = (float32)(i * 2 - (HEADLIGHT_RAYS - 1)) / (HEADLIGHT_RAYS - 1) * (HEADLIGHT_APART + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar);
+			fRay = (float32)(i * 2 - (HEADLIGHT_RAYS - 1)) / (HEADLIGHT_RAYS - 1) * (psVehicle->fLampFar + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar);
 			if (fabsf(fRay - fAside) < fHalfWide)
 			{
 				psBeam->afReach[i] = fminf(psBeam->afReach[i], fFar + HEADLIGHT_PAST);
@@ -199,7 +200,7 @@ bool CHeadlights::FindBox(SHeadlightBeam* psBeam)
 	for (i = 0; i < 4; i++)
 	{
 		fFar = (i < 2) ? 0.0f : psBeam->fReach;
-		fAside = (HEADLIGHT_APART + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar) * ((i & 1) ? 1.0f : -1.0f);
+		fAside = (psBeam->fLampFar + HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar) * ((i & 1) ? 1.0f : -1.0f);
 		sCorner.Init(psBeam->sAhead.x * fFar - psBeam->sAhead.y * fAside, psBeam->sAhead.y * fFar + psBeam->sAhead.x * fAside);
 		iX = psBeam->sPlace.x + (int32)((sCorner.x - sCorner.y) * HEADLIGHT_ASIDE);
 		iY = psBeam->sPlace.y + (int32)((sCorner.x + sCorner.y) * HEADLIGHT_ASIDE * 0.5f);
@@ -239,6 +240,7 @@ void CHeadlights::Find(CCityGrid* pcGrid, SInt32Vec2 sNorth)
 		sBeam.iDepth = sLamps.x + sLamps.y;
 		sBeam.sAhead = psVehicle->sAhead;
 		sBeam.fReach = HEADLIGHT_REACH;
+		sBeam.fLampFar = psVehicle->fLampFar;
 		if (!FindBox(&sBeam))
 		{
 			continue;
@@ -312,17 +314,17 @@ void CHeadlights::LightAcross(uint8* puiLight, const int32* piDepths, SHeadlight
 		}
 		fAside = ((fNear - fAlong) * psBeam->sAhead.x - (fNear + fAlong) * psBeam->sAhead.y) * 0.5f;
 		fWide = HEADLIGHT_WIDE + HEADLIGHT_SPREAD * fFar;
-		if (fabsf(fAside) >= HEADLIGHT_APART + fWide)
+		if (fabsf(fAside) >= psBeam->fLampFar + fWide)
 		{
 			continue;
 		}
-		iRay = (int32)((fAside / (HEADLIGHT_APART + fWide) + 1.0f) * 0.5f * (HEADLIGHT_RAYS - 1) + 0.5f);
+		iRay = (int32)((fAside / (psBeam->fLampFar + fWide) + 1.0f) * 0.5f * (HEADLIGHT_RAYS - 1) + 0.5f);
 		if (fFar >= psBeam->afReach[iRay])
 		{
 			continue;
 		}
 		fLight = 1.0f - fFar / HEADLIGHT_REACH;
-		fLight = HEADLIGHT_MOST * fLight * fminf(1.0f, fFar / HEADLIGHT_NEAR) * fminf(1.0f, GetLampLight(fAside - HEADLIGHT_APART, fWide) + GetLampLight(fAside + HEADLIGHT_APART, fWide));
+		fLight = HEADLIGHT_MOST * fLight * fminf(1.0f, fFar / HEADLIGHT_NEAR) * fminf(1.0f, GetLampLight(fAside - psBeam->fLampFar, fWide) + ((psBeam->fLampFar > 0.0f) ? GetLampLight(fAside + psBeam->fLampFar, fWide) : 0.0f));
 		puiLight[0] = (uint8)Lesser(255, puiLight[0] + (int32)(fLight * HEADLIGHT_RED));
 		puiLight[1] = (uint8)Lesser(255, puiLight[1] + (int32)(fLight * HEADLIGHT_GREEN));
 		puiLight[2] = (uint8)Lesser(255, puiLight[2] + (int32)(fLight * HEADLIGHT_BLUE));
