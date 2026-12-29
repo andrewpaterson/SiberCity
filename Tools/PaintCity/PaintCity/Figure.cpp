@@ -175,6 +175,23 @@ uint8 GetBonePart(uint16 uiBone)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+SFloat64Vec3 TurnRound(const SFloat64Vec3& v, float64 fTurn)
+{
+	float64	f;
+
+	if (fTurn == 0)
+	{
+		return v;
+	}
+	f = fTurn * FIGURE_PI / 180;
+	return Vec(v.x * cos(f) - v.y * sin(f), v.x * sin(f) + v.y * cos(f), v.z);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 SFloat64Vec3 GetOnScreen(const SFloat64Vec3& sAt, bool bBack)
 {
 	float64	x;

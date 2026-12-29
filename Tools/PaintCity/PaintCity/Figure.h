@@ -126,6 +126,7 @@ public:
 
 
 uint8			GetBonePart(uint16 uiBone);							//EBodyBone: without which side it's on.
+SFloat64Vec3	TurnRound(const SFloat64Vec3& v, float64 fTurn);	//By so many degrees, clockwise from above.
 SFloat64Vec3	GetOnScreen(const SFloat64Vec3& sAt, bool bBack);	//Where a point is, in pixels from the feet's, and in z how near it is.
 SFloat64Vec3	HangBone(float64 fLength, float64 fForward, float64 fOut);		//From its joint, swung that many degrees forward and out to y.
 SFloat64Vec3	BendBones(const SFloat64Vec3& a, const SFloat64Vec3& b, float64 fFirst, float64 fSecond, const SFloat64Vec3& sWay);	//The joint between two that go from a to b.

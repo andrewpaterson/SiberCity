@@ -167,7 +167,7 @@ void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SW
 	int32			y;
 
 	fSide = msView.bBack ? -1 : 1;
-	sSeen = GetOnScreen(Sum(psBall->sAt, msView.sAt), msView.bBack);
+	sSeen = GetOnScreen(TurnRound(Sum(psBall->sAt, msView.sAt), msView.fTurn), msView.bBack);
 	sSeen.x = (sSeen.x + msView.xFeet) * miFiner;
 	sSeen.y = (sSeen.y + msView.yFeet) * miFiner;
 	fRadius = psBall->fRadius * FIGURE_SCALE * miFiner;
@@ -199,6 +199,7 @@ void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SW
 			}
 			//Which way it faces, from the screen's right, down and out to the figure's own.
 			n = Vec(fSide * (dx * .7071 + dy * .3536 + dz * FIGURE_VIEW.x), fSide * (-dx * .7071 + dy * .3536 + dz * FIGURE_VIEW.y), -dy * .866 + dz * FIGURE_VIEW.z);
+			n = TurnRound(n, -msView.fTurn);
 			p = Vec(psBall->sAt.x + n.x * psBall->fRadius, psBall->sAt.y + n.y * psBall->fRadius, psBall->sAt.z + n.z * psBall->fRadius);
 			if (IsKept(psGarment, psWearer, psBall->uiBone, p))
 			{
@@ -295,7 +296,7 @@ float64 CFigureSamples::GetBrightness(SFigureSample* psSample)
 	float64			fSide;
 
 	fSide = msView.bBack ? -1 : 1;
-	n = psSample->sPoint.n;
+	n = TurnRound(psSample->sPoint.n, msView.fTurn);
 	return PyGreater(0, fSide * n.x * FIGURE_LIGHT.x + fSide * n.y * FIGURE_LIGHT.y + n.z * FIGURE_LIGHT.z);
 }
 

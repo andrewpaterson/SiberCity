@@ -214,11 +214,11 @@ static void DrawPixels(CFigurePicture* pcDest, CFigureSamples* pcSamples)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void StartSamples(CFigureSamples* pcSamples, const SFloat64Vec3& sAt, bool bBack)
+static void StartSamples(CFigureSamples* pcSamples, const SFloat64Vec3& sAt, bool bBack, float64 fTurn = 0)
 {
 	SFigureView	sView;
 
-	sView = {bBack, PAINTED_WIDE, PAINTED_HIGH, FIGURE_FEET_X, FIGURE_FEET_Y, sAt};
+	sView = {bBack, PAINTED_WIDE, PAINTED_HIGH, FIGURE_FEET_X, FIGURE_FEET_Y, sAt, fTurn};
 	pcSamples->Init(&sView, PAINTED_FINER);
 }
 
@@ -244,12 +244,12 @@ void DrawPaintedFigure(CFigurePicture* pcDest, CFigure* pcFigure, const SGarment
 // They're initialised, and have nothing in them if they've nothing on there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawSlotSamples(CFigureSamples* pcSamples, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack)
+static void DrawSlotSamples(CFigureSamples* pcSamples, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack, float64 fTurn = 0)
 {
 	const SGarment*	psGarment;
 	CFigure			cFigure;
 
-	StartSamples(pcSamples, (eSlot == WS_Head) ? psPose->sArms.sHead : Vec(0, 0, 0), bBack);
+	StartSamples(pcSamples, (eSlot == WS_Head) ? psPose->sArms.sHead : Vec(0, 0, 0), bBack, fTurn);
 	if (psPerson->GetGarment(eSlot) == NULL)
 	{
 		return;
@@ -278,11 +278,11 @@ static void DrawSlotSamples(CFigureSamples* pcSamples, const SPaintedPerson* psP
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawPaintedSlot(CFigurePicture* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack)
+void DrawPaintedSlot(CFigurePicture* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack, float64 fTurn)
 {
 	CFigureSamples	cSamples;
 
-	DrawSlotSamples(&cSamples, psPerson, eSlot, psPose, bBack);
+	DrawSlotSamples(&cSamples, psPerson, eSlot, psPose, bBack, fTurn);
 	pcDest->Init(PAINTED_WIDE, PAINTED_HIGH);
 	DrawPixels(pcDest, &cSamples);
 	cSamples.Kill();
@@ -390,7 +390,7 @@ static SDrawnPerson FinishPerson(const SPaintedPerson* psPerson, CFigurePicture*
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SDrawnPerson DrawSlots(const SPaintedPerson* psPerson, int32 iFrom, int32 iTo, EFigurePose ePose, int32 iFrame, bool bBack)
+static SDrawnPerson DrawSlots(const SPaintedPerson* psPerson, int32 iFrom, int32 iTo, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn = 0)
 {
 	SDrawnPerson	sDrawn;
 	SPaintedPose	sPose;
@@ -402,7 +402,7 @@ static SDrawnPerson DrawSlots(const SPaintedPerson* psPerson, int32 iFrom, int32
 	cPicture.Init(PAINTED_WIDE, PAINTED_HIGH);
 	for (iSlot = iFrom; iSlot <= iTo; iSlot++)
 	{
-		DrawPaintedSlot(&cSlot, psPerson, (EWardrobeSlot)iSlot, &sPose, bBack);
+		DrawPaintedSlot(&cSlot, psPerson, (EWardrobeSlot)iSlot, &sPose, bBack, fTurn);
 		cPicture.PutOver(&cSlot, (uint8)iSlot);
 		cSlot.Kill();
 	}
@@ -429,6 +429,16 @@ SDrawnPerson DrawPerson(const SPaintedPerson* psPerson, EFigurePose ePose, int32
 SDrawnPerson DrawPerson(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack)
 {
 	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, iFrame, bBack);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, float64 fTurn)
+{
+	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, 0, false, fTurn);
 }
 
 

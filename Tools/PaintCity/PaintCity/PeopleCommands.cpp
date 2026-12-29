@@ -25,13 +25,14 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleLooks.h"
 #include "PeoplePaint.h"
 #include "PeopleSheets.h"
+#include "PeopleTurning.h"
 #include "PeopleWork.h"
 #include "PaintedEveryone.h"
 
 
 static const SCommand	gasPeopleCommands[] =
 {
-	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, runs, walks-behind, walks-in-front, packs or things"},
+	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, turned, runs, walks-behind, walks-in-front, packs or things"},
 	{"guides",	0,	MakeOutfitGuides,	"",				"the outfits to paint: scripts/peoplemodels/painted/outfits <n> guide.png"},
 	{"painted",	0,	ListPaintedParts,	"",				"how much of each garment was painted the colour it's meant to be"},
 	{"finish",	0,	MakePeopleSheets,	"[styles...]",	"every part's sheet in every pose, or only those styles', and PeopleTables.h and .cpp"},
@@ -41,6 +42,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"close",	3,	ShowClose,		"<scale> <across> <person:pose:step:f|b...>",	"single pictures enlarged, with a ruler every 5 pixels from the feet: made/close.png.  A * after f or b is the figure they were painted over"},
 	{"work",	1,	ShowWork,		"<people...>",	"them at everything that's done with the hands at work, as the game draws it, a picture for every two ticks: made/work <movement>.png"},
 	{"holding",	2,	ShowHolding,	"<people...>",	"each two of them holding each other, from nearest to furthest apart: made/holding.png"},
+	{"turning",	1,	ShowTurning,	"<people...>",	"each of them sitting in a bus that points each of its twelve ways, as they are and as guide turned was painted: made/turning <name>.png, with the top off in made/turning <name> open.png, and without the bus in made/turned <name>.png"},
 	{"changed",	1,	ShowChanged,	"<folder>",		"what isn't as it is on the sheets in a folder, a copy of Pictures/People/Painted, before and after: made/changed"},
 	{"cutouts",	0,	ShowCutouts,	"[people...]",	"how they were cut out of what was painted, before they're cut into parts: made/cutouts"},
 	{"pale",	0,	ShowPale,		"[people...]",	"them in another skin and hair, where what's wrongly taken for skin shows: made/pale.png"},

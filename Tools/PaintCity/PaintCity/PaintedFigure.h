@@ -60,11 +60,12 @@ struct SDrawnPerson
 
 
 void			PosePainted(SPaintedPose* psDest, const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame);
-void			DrawPaintedSlot(CFigurePicture* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack);		//Initialises it.  There's nothing in it if they've nothing on there.
+void			DrawPaintedSlot(CFigurePicture* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack, float64 fTurn = 0);		//Initialises it.  There's nothing in it if they've nothing on there.
 void			DrawPlacedSlot(CPlacedPixels* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack);		//The same, with where each is, and mesh left as that.
 void			DrawPaintedFigure(CFigurePicture* pcDest, CFigure* pcFigure, const SGarment* psGarment, const SWearer* psWearer, const SFloat64Vec3& sAt, bool bBack);
 SDrawnPerson	DrawPerson(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);
 SDrawnPerson	DrawPerson(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack);			//Or somebody who isn't one of them.
+SDrawnPerson	DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, float64 fTurn);								//So many degrees clockwise of facing east.
 SDrawnPerson	DrawPersonsSlot(EPaintedPerson ePerson, EWardrobeSlot eSlot, EFigurePose ePose, int32 iFrame, bool bBack);
 SPoint			GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);		//On their picture.
 SPoint			GetHipsPlace(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);		//From the feet's.

@@ -29,6 +29,7 @@ Each starts with `PaintCity people`.
 | `close <scale> <across> <person:pose:step:side...>` | Single pictures, enlarged, with a ruler every 5 pixels from the feet: `made/close.png`. `worker:Walking:3:b` is the worker's third step from behind, and `worker:Walking:3:b*` the figure they were painted over |
 | `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
 | `holding <people...>` | Each two of them holding each other, from a fine cell apart to a little over two: `made/holding.png` |
+| `turning <people...>` | Each of them in every seat of a bus that points each of its twelve ways, facing the nearest of four ways as in the city, and under that all twelve: `made/turning <name>.png`, `made/turning <name> open.png` with its top off, and `made/turned <name>.png` without it. Only for whoever's been painted over `guide turned`, a trial that the city doesn't use yet |
 | `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |

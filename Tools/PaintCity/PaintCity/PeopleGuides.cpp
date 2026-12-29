@@ -21,6 +21,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleGuides.h"
 #include "PaintedEveryone.h"
 #include "PeopleSheets.h"
+#include "PeopleTurning.h"
 #include "PersonCutout.h"
 #include "PersonView.h"
 #include "PythonMath.h"
@@ -54,6 +55,7 @@ const CGuideMaker::SGuideKind	CGuideMaker::gasKinds[] =
 	{"arms", &CGuideMaker::MakeArms, ARMS_FILE, POSE_FIELDS, false},
 	{"lying", &CGuideMaker::MakeLying, LIES_FILE, LIE_FIELDS, false},
 	{"starts", &CGuideMaker::MakeStarts, ANIMATIONS_FILE, ANIMATION_FIELDS, false},
+	{"turned", &CGuideMaker::MakeTurned},
 	{"runs", &CGuideMaker::MakeRuns, RUNS_FILE, STEP_FIELDS, true},
 	{"walks-behind", &CGuideMaker::MakeWalksBehind, WALKS_BACK_FILE, STEP_FIELDS, true},
 	{"walks-in-front", &CGuideMaker::MakeWalksInFront, WALKS_FRONT_FILE, STEP_FIELDS, true},
@@ -543,6 +545,16 @@ bool CGuideMaker::MakeLying(const SGuideWanted* psWanted)
 	}
 	snprintf(szName, PAINTING_NAME, "guides/lie %s x", gasPaintedPeople[psWanted->ePerson].szName);
 	return SavePage(cPage, PAGE_SIZE, PAGE_SIZE, szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGuideMaker::MakeTurned(const SGuideWanted* psWanted)
+{
+	return MakeTurnedGuide(&mcPaintings, psWanted->ePerson);
 }
 
 

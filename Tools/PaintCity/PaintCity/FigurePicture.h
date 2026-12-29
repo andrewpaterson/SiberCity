@@ -38,6 +38,7 @@ struct SFigureView
 	int32			xFeet;
 	int32			yFeet;
 	SFloat64Vec3	sAt;		//What it's moved by.
+	float64			fTurn;		//Degrees that it's turned round where it stands, clockwise from above.
 };
 
 
