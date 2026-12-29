@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PlantLayers.h"
 #include "PlantPictures.h"
 #include "TextFiles.h"
+#include "TreePainter.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -53,6 +54,7 @@ bool CPlantLayers::Load(const char* szName)
 	mcPainted.Init();
 	mcPlaces.Init();
 	mbAll = true;
+	mbRepainted = false;
 	bResult = ReadText(&szText, szFile.Text());
 	if (bResult)
 	{
@@ -62,6 +64,7 @@ bool CPlantLayers::Load(const char* szName)
 		{
 			printf("%s: doesn't say where the layers are\n", szFile.Text());
 		}
+		bResult = bResult && Repaint(szName, szTree.Text());
 	}
 	if (!bResult)
 	{
@@ -82,6 +85,134 @@ void CPlantLayers::Kill(void)
 	mcPlaces.Kill();
 	mcPainted.Kill();
 	mcSheet.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves it as TreeBuilder drew it if there's nothing to paint it with.  False if what's under its leaves can't be read.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPlantLayers::Repaint(const char* szName, const char* szTree)
+{
+	const STreePaint*	psPaint;
+	int32				iHealth;
+	CTreePainter		cPainter;
+	CSheet				cDead;
+	CChars				szFile;
+	bool				bResult;
+
+	psPaint = GetTreePaint(szTree);
+	iHealth = GetTreeHealth(szName);
+	if ((psPaint == NULL) || (iHealth < 0))
+	{
+		return true;
+	}
+	szFile.Init(PLANT_LAYERS_FOLDER);
+	szFile.Append(szName);
+	szFile.Replace(GetTreeHealthName(iHealth), " dead");
+	szFile.Append(".png");
+	bResult = cDead.LoadWhole(szFile.Text());
+	szFile.Kill();
+	if (bResult)
+	{
+		cPainter.Paint(&mcSheet, &cDead, &mcPainted, psPaint, iHealth);
+		mbRepainted = true;
+	}
+	cDead.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All the edges are behind all the layers, as the game draws them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantLayers::PutTogether(CSheet* pcWhole)
+{
+	int32	iTurn;
+	int32	i;
+
+	if (!mbRepainted)
+	{
+		return;
+	}
+	pcWhole->Fill(COLOUR_CLEAR);
+	for (iTurn = 0; iTurn < TREE_LAYER_TURNS; iTurn++)
+	{
+		for (i = 0; i < mcPainted.NumLayers(iTurn); i++)
+		{
+			PutEdge(pcWhole, iTurn, mcPainted.Get(iTurn, i));
+		}
+		for (i = 0; i < mcPainted.NumLayers(iTurn); i++)
+		{
+			PutLayer(pcWhole, iTurn, mcPainted.Get(iTurn, i));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The trunk has none under it, as it isn't lifted off the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace)
+{
+	int32	iWide;
+	int32	xTo;
+	int32	yTo;
+	int32	x;
+	int32	y;
+	int32	i;
+
+	iWide = pcWhole->GetWidth() / TREE_LAYER_TURNS;
+	for (y = 0; y < psPlace->sSize.y; y++)
+	{
+		for (x = 0; x < psPlace->sSize.x; x++)
+		{
+			if (mcSheet.IsClear(iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y))
+			{
+				continue;
+			}
+			for (i = 0; i < NEIGHBOURS; i++)
+			{
+				xTo = psPlace->sPlace.x + x + gasLeftFirst[i].x;
+				yTo = psPlace->sPlace.y + y + gasLeftFirst[i].y;
+				if ((xTo >= 0) && (yTo >= 0) && (xTo < iWide) && (yTo < pcWhole->GetHeight()) && !((psPlace->iLayer == TREE_LAYER_TRUNK) && (gasLeftFirst[i].y > 0)))
+				{
+					pcWhole->Set(iTurn * iWide + xTo, yTo, TREE_LAYER_EDGE);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantLayers::PutLayer(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace)
+{
+	int32	iTo;
+	int32	iFrom;
+	int32	x;
+	int32	y;
+
+	iTo = iTurn * (pcWhole->GetWidth() / TREE_LAYER_TURNS) + psPlace->sPlace.x;
+	iFrom = iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x;
+	for (y = 0; y < psPlace->sSize.y; y++)
+	{
+		for (x = 0; x < psPlace->sSize.x; x++)
+		{
+			if (!mcSheet.IsClear(iFrom + x, psPlace->sSheet.y + y))
+			{
+				pcWhole->SetPaint(iTo + x, psPlace->sPlace.y + y, mcSheet.GetPaint(iFrom + x, psPlace->sSheet.y + y));
+			}
+		}
+	}
 }
 
 

@@ -188,6 +188,8 @@
     <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
+    <ClCompile Include="TreePainter.cpp" />
+    <ClCompile Include="TreePaints.cpp" />
     <ClCompile Include="TurfPaints.cpp" />
     <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
@@ -218,6 +220,7 @@
     <ClInclude Include="FigurePicture.h" />
     <ClInclude Include="FigurePoses.h" />
     <ClInclude Include="GameParts.h" />
+    <ClInclude Include="GridOf.h" />
     <ClInclude Include="Grounds.h" />
     <ClInclude Include="HeadMender.h" />
     <ClInclude Include="Insides.h" />
@@ -279,6 +282,8 @@
     <ClInclude Include="TextFiles.h" />
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
+    <ClInclude Include="TreePainter.h" />
+    <ClInclude Include="TreePaints.h" />
     <ClInclude Include="TurfPaints.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />

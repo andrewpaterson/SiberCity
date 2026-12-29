@@ -501,6 +501,10 @@ bool LayPlant(SDrawnModel* psDrawn)
 	if (bResult)
 	{
 		bLayers = cLayers.Load(psDrawn->pcModel->mszName.Text());
+		if (bLayers)
+		{
+			cLayers.PutTogether(&cSheet);
+		}
 		LayTurns(psDrawn, &cSheet, bLayers ? &cLayers : NULL);
 		if (bLayers)
 		{

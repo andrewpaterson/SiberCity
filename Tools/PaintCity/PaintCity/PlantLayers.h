@@ -38,16 +38,21 @@ protected:
 	CTreeLayerPlaces	mcPlaces;
 	CSheet				mcSheet;
 	bool				mbAll;		//Whether there's been room for all of it.
+	bool				mbRepainted;	//Whether it's in other colours than TreeBuilder's, which the whole tree in its file still has.
 
 public:
 	bool	Load(const char* szName);	//False if it has none, and then it's not to be killed.
 	void	Kill(void);
 
+	void	PutTogether(CSheet* pcWhole);	//The whole tree, in its four turns, if its layers are repainted.
 	void	LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround, CSheet* pcWhole, int32 iFrom);	//pcGround is the turn's view, with only what the tree stands in.  Its
 																									//picture begins at iFrom in the whole tree's sheet.
 	bool	Save(const char* szName);
 
 protected:
+	bool	Repaint(const char* szName, const char* szTree);
+	void	PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace);
+	void	PutLayer(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace);
 	void	LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround);
 	bool	HasRoom(STreeLayerPlace* psPlace);
 };

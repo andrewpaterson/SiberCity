@@ -135,7 +135,14 @@ Colours are changed without that.
 Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `trees.py` gives such a
 place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing. It leaves out any few pixels that touch nothing, as they'd hang in the air.
 
-To have PixelLab paint a tree, take a turn's square out and put the painted one back:
+`props finish` gives the trees the look of the rest of the city before it writes them, and leaves the drawings in `plants` as they are, so it can be
+run again at any time. `TreePainter.cpp` in PaintCity does it: leaves in four flat tones, light above and dark below, with small ones a little lighter
+or darker on them, twigs where it's shaded, and bark in bars, furrows or flakes. It fills the holes between leaves that are a pixel wide. What's wood in a
+drawing where the dead tree has none is taken for a leaf. `gasTreePaints` in `TreePaints.cpp` has each tree's colours, bark and leaves. If the
+colours of a tree in `trees.py` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
+table stays as TreeBuilder drew it, as the viburnum, the lilly pilly and the laurel do, and so does every dead one.
+
+PixelLab isn't needed for that. To have it paint a tree all the same, take the tree out of `gasTreePaints`, take a turn's square out and put the painted one back:
 
 ```
 python3 scripts/propmodels/treesheets.py out "birch lush" 1 birch.png
