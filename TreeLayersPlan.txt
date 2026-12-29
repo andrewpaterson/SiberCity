@@ -16,7 +16,8 @@ Steps
    seeds and settings. BUILT 2026-12-29: they're the same trees, to within a few pixels.
 4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers. BUILT 2026-12-29, with seeds
    and colours chosen to be near the paintings. TREES in trees.py has them, and changing one is a line there and about a minute.
-5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each.
+5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each. BUILT 2026-12-29. All 24 trees in their
+   healths and turns are 2.4 million pixels in layers, where the whole trees are 1.7 million.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
 7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
    - TreeSprings.h moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
@@ -40,3 +41,5 @@ Questions for the user
 2. The painted pine was a cone, like a spruce. TreeBuilder's is a Scots pine, with a bare trunk and a flat top. Is that wanted, or a spruce?
 3. The second birch was two trunks from one root. Now it's a birch like the first from another seed, as TreeBuilder doesn't grow clumps. Is that good
    enough?
+4. Pavement trees.png there has the small ones. The painted ones had long bare trunks, and the new cherry and ginkgo have leaves nearly down to the
+   planter. Are they to be raised, by taking the lowest branches off in TreeBuilder?

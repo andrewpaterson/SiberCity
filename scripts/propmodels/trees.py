@@ -104,12 +104,12 @@ TREES = {
     "ginkgo": Tree("--kind ginkgo --seed 2 --thickness 1.8 --leaf-size 1.4", GINKGO, GREY, high=124),
     "poplar": Tree("--kind poplar --seed 3 --thickness 1.8 --leaf-size 1.3", POPLAR, GREY, high=128),
     "pine": Tree("--kind pine --seed 1 --thickness 1.3 --leaf-size 1.6", PINE, PINE_WOOD, high=122),
-    "street cherry": Tree("--kind cherry --seed 5 --thickness 2.4 --flower-size 1.7 --leaf-size 2", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 60),
-    "street ginkgo": Tree("--kind ginkgo --seed 2 --thickness 2.4 --leaf-size 1.9", GINKGO, GREY, None, STREET, 66),
+    "street cherry": Tree("--kind cherry --seed 4 --thickness 2.2 --flower-size 1.7 --leaf-size 2", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 60),
+    "street ginkgo": Tree("--kind ginkgo --seed 3 --thickness 2.2 --leaf-size 1.9", GINKGO, GREY, None, STREET, 66),
     "street hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 2 --leaf-size 2.1", HOOK_THORN, BROWN, None, STREET, 46, dead=BROWN),
-    "street jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 2.4 --flower-size 1.3 --leaf-size 1.3", JACARANDA, JACARANDA_WOOD,
+    "street jacaranda": Tree("--kind jacaranda --seed 4 --age 24 --thickness 2.2", JACARANDA, JACARANDA_WOOD,
                              JACARANDA_FLOWERS, STREET, 64, dead=JACARANDA_WOOD),
-    "street plane": Tree("--kind plane --seed 3 --thickness 2.1 --leaf-size 1.7", PLANE, PLANE_WOOD, None, STREET, 64),
+    "street plane": Tree("--kind plane --seed 2 --thickness 1.9 --leaf-size 1.7", PLANE, PLANE_WOOD, None, STREET, 64),
     "street stinkwood": Tree("--kind white-stinkwood --seed 8 --age 16 --thickness 2.2 --leaf-size 2", STINKWOOD, STINK_WOOD, None, STREET, 56, dead=STINK_WOOD),
 }
 
