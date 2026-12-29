@@ -86,7 +86,9 @@ props moves <out.png>` shows every frame of both.
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
-darker city at night, which isn't kept here.
+darker city at night, which isn't kept here. `Now and younger, to scale.png` has the
+city's 24 trees of 29 December 2026 as high as they'd really be at their age, each with a younger one next to it and
+somebody 1.75 metres tall. TreeBuilder drew them.
 
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 
