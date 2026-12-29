@@ -2,7 +2,7 @@ SiberCity: trees in layers that blow in the wind
 ================================================
 
 Every large tree and pavement tree in the city becomes TreeBuilder's: a trunk and about 12 groups of branches, each its own picture and each on a
-spring. All the painted trees are replaced (the user's decision, 2026-12-29). PixelLab repaints the parts later. The birch of that day's trial is the
+spring. All the painted trees are replaced (the user's decision, 2026-12-29). PaintCity repaints the parts (step 11), and not PixelLab. The birch of that day's trial is the
 model for shape, colours and movement. Shrubs, weeds, saplings and stumps stay as they are.
 
 It's 18 large trees (15 kinds, and the second oak, birch and plane) and 6 pavement ones, in 5 stages and 4 turns: 480 views.
@@ -39,7 +39,13 @@ Steps
    - The painted crown is larger than TreeBuilder's: 59% of its pixels are outside the old shapes. But it covers 99% of those, so its colours
      alone can be taken, too.
    - It left the leaves off the top of the trunk, so a white tip shows there.
-   - Not known: whether four turns and five healths come out as the same tree.
+   - The other three turns came out as the same tree once their colours were put on one ramp, in 3 more generations.
+   - On TreeBuilder's own shapes the painting did little but put the leaves in fewer colours, which a program can do.
+11. The trees repainted by PaintCity instead, with no generations. BUILT 2026-12-29 for the 21 trees; the bushes and grasses are looked at separately.
+   - TreePainter.cpp does it in "props finish", from TreeBuilder's drawings, which stay as they are. scripts/propmodels/README.md says how.
+   - No layer loses a pixel or has one outside its box. 3% are added, in holes between leaves.
+   - Holes a pixel wide in the lush and well trees are down by 45 to 95%, tree by tree.
+   - Dead trees are as TreeBuilder drew them.
 
 Decided
 -------
@@ -55,7 +61,9 @@ Decided
 - The drawing takes each layer's picture, its dark edge's picture, one depth number, and for each frame a shift for each row and one up or down.
   All the edges are drawn first and then all the layers, from the back to the front, in the order of their depths.
 
-Questions for the user
-----------------------
-- Does a painted tree keep TreeBuilder's shapes and take only the colours, or have the shapes that PixelLab painted?
-- How many generations may be used after the birch's other three turns? All 480 views are at least 480.
+- A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29).
+- They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).
+
+Not done
+--------
+- The bushes, which are the viburnum, the lilly pilly and the laurel, and the grasses.
