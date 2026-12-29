@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RIDE_ON_FOOT	0xffff		//In place of a line: from one stop to another near it.
 #define RIDE_NEAREST	4			//How many stops are known for each game cell.
 #define RIDE_FAR_NONE	0xffff
-#define RIDE_FEET		2
+#define RIDE_FEET		1
 #define RIDE_CLIMB		3			//How many turns there are on the way up to a platform: the bottom and the top of the stairs, and where they wait.
 #define WALK_CELL_TICKS	26			//How long most take to walk along a game cell.
 
@@ -96,7 +96,7 @@ public:
 	size		NumStops(void) const;
 	SRideStop*	GetStop(size uiStop);
 	bool		IsByBusStop(SInt32Vec2 sCell);
-	SInt32Vec2	GetFoot(size uiStop, SInt32Vec2 sNear);
+	SInt32Vec2	GetFoot(size uiStop);
 	int32		NumTurns(size uiStop);
 	SInt32Vec3	GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep);
 	SInt32Vec3	GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SInt32Vec2 sKeep);
@@ -132,7 +132,7 @@ protected:
 	void		AddStops(CCityMaker* pcCity);
 	void		AddWaitingCells(SRideStop* psStop);
 	void		AddPlatforms(void);
-	void		AddFoot(SRideStop* psStop, bool bFirst);
+	void		AddFoot(SRideStop* psStop);
 	SInt32Vec2	GetPlatformCell(SRideStop* psStop, int32 iAcross, int32 iAlong);
 	SInt32Vec3	GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 iAlong);
 	void		AddNear(void);

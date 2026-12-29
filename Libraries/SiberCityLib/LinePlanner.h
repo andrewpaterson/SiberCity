@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SLIP_PAST			(SLIP_TAPER * PATTERN_SIZE)		//GetMergePast's where there's no such lane.
 #define STATIONS_MOST		4
 #define PLATFORM_LENGTH		26		//Three cars and a little.
-#define STATION_STAIRS		4		//How long the stairs are at each end of a platform.
+#define STATION_STAIRS		4		//How long the stairs are at the south or east end of a platform, from where whoever goes up them is seen from behind.
 
 
 //Where the canal, the railway and the motorway go: all three right across the city, through its superblocks and not along

@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define RAILWAY_TRACK_CELLS	2		//A track's width in game cells, as is a lane's of the motorway.
 #define PLATFORM_Z			6		//Its top, in the level the rails are in.
+#define STATION_BANISTER	5		//How high its stairs' are.
 
 
 //Builds the railway's viaduct with its stations, and the motorway on its piers with its slip roads, over the ground once
@@ -62,7 +63,7 @@ protected:
 	void	BuildSlipCell(SLayoutLot* psLot, SInt32Vec2 sCell);
 	void	BuildStation(SLayoutStation* psStation);
 	void	BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
-	void	BuildStairs(int32 iAcross, int32 iStep, bool bBack, SInt32Vec2 sCell);
+	void	BuildStairs(int32 iAcross, int32 iStep, SInt32Vec2 sCell);
 
 	SInt32Vec2	GetCell(int32 iAcross, int32 iAlong);
 	int32	GetLineLevel(SInt32Vec2 sCell, ELineKind eKind);

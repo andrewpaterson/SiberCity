@@ -232,7 +232,7 @@ bool IsStationStairs(CCityLayout* pcLayout, int32 x, int32 y)
 		iAcross = GetAcross(&psStation->cRect, bAlongX, x, y);
 		iAlong = GetAlong(&psStation->cRect, bAlongX, x, y);
 		if (((iAcross == LINE_LANE_WIDTH - 1) || (iAcross == gasLineKinds[LK_Railway].iWidth - LINE_LANE_WIDTH)) &&
-			(((iAlong < 0) && (iAlong >= -STATION_STAIRS)) || ((iAlong >= PLATFORM_LENGTH) && (iAlong < PLATFORM_LENGTH + STATION_STAIRS))))
+			(iAlong >= PLATFORM_LENGTH) && (iAlong < PLATFORM_LENGTH + STATION_STAIRS))
 		{
 			return true;
 		}
@@ -827,8 +827,7 @@ void CLineBuilder::BuildStation(SLayoutStation* psStation)
 		iAcross = (iSide == 0) ? LINE_LANE_WIDTH - 1 : iWidth - LINE_LANE_WIDTH;
 		for (i = 0; i < STATION_STAIRS; i++)
 		{
-			BuildStairs(iAcross, i, true, GetCell(iAcross, iFrom - 1 - i));
-			BuildStairs(iAcross, i, false, GetCell(iAcross, iFrom + PLATFORM_LENGTH + i));
+			BuildStairs(iAcross, i, GetCell(iAcross, iFrom + PLATFORM_LENGTH + i));
 		}
 	}
 }
@@ -837,8 +836,8 @@ void CLineBuilder::BuildStation(SLayoutStation* psStation)
 //////////////////////////////////////////////////////////////////////////
 //
 // A slab over the lane, with a railing at its back and its ends but for the
-// stairs, and a roof on posts over its outer half.  The nearer platform has
-// only the posts' lamps, so that who's on it can be seen.
+// stairs at the last, and a roof on posts over its outer half.  The nearer
+// platform has only the posts' lamps, so that who's on it can be seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
@@ -847,6 +846,7 @@ void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	int32	iFromEnd;
 	bool	bMirror;
 	bool	bOuter;
+	bool	bRailed;
 	bool	bRoof;
 	bool	bPost;
 
@@ -854,6 +854,7 @@ void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	bMirror = iAcross >= LINE_LANE_WIDTH;
 	bOuter = (iAcross == 0) || (iAcross == gasLineKinds[LK_Railway].iWidth - 1);
 	iFromEnd = Lesser(iAlong, PLATFORM_LENGTH - 1 - iAlong);
+	bRailed = (iAlong == 0) || (bOuter && (iFromEnd == 0));
 	bRoof = iFromEnd >= (PLATFORM_LENGTH - CANOPY_CELLS) / 2;
 	bPost = bOuter && bRoof && ((iFromEnd - (PLATFORM_LENGTH - CANOPY_CELLS) / 2) % CANOPY_POSTS == 1);
 
@@ -877,10 +878,10 @@ void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	else
 	{
 		Mirror(0, 0, PLATFORM_Z, 1, PATTERN_SIZE, PATTERN_SIZE, FK_Railing, bMirror);
-		if (iFromEnd == 0)
-		{
-			Fill(0, (iAlong == 0) ? 0 : PATTERN_SIZE - 1, PLATFORM_Z, PATTERN_SIZE, (iAlong == 0) ? 1 : PATTERN_SIZE, PATTERN_SIZE, FK_Railing);
-		}
+	}
+	if (bRailed)
+	{
+		Fill(0, (iAlong == 0) ? 0 : PATTERN_SIZE - 1, PLATFORM_Z, PATTERN_SIZE, (iAlong == 0) ? 1 : PATTERN_SIZE, PATTERN_SIZE, FK_Railing);
 	}
 	if (bPost)
 	{
@@ -892,10 +893,10 @@ void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	if (bOuter)
 	{
 		Mirror(0, 0, 0, 1, PATTERN_SIZE, 2, FK_Railing, bMirror);
-		if (iFromEnd == 0)
-		{
-			Fill(0, (iAlong == 0) ? 0 : PATTERN_SIZE - 1, 0, PATTERN_SIZE, (iAlong == 0) ? 1 : PATTERN_SIZE, 2, FK_Railing);
-		}
+	}
+	if (bRailed)
+	{
+		Fill(0, (iAlong == 0) ? 0 : PATTERN_SIZE - 1, 0, PATTERN_SIZE, (iAlong == 0) ? 1 : PATTERN_SIZE, 2, FK_Railing);
 	}
 	if (bPost)
 	{
@@ -924,26 +925,24 @@ void CLineBuilder::BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 //////////////////////////////////////////////////////////////////////////
 //
 // One game cell of the stairs down from a platform to the lane, iStep from
-// the platform.  bBack: they go down towards the line's start.  They're as
-// wide as the cell, with a railing at their outer side, and open underneath.
+// the platform.  They go down towards the line's end, a fine cell for each
+// along as those indoors do, from a landing that's as long as is left over.
+// They're as wide as the cell, with a banister up both sides, and open
+// underneath.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLineBuilder::BuildStairs(int32 iAcross, int32 iStep, bool bBack, SInt32Vec2 sCell)
+void CLineBuilder::BuildStairs(int32 iAcross, int32 iStep, SInt32Vec2 sCell)
 {
+	uint16	uiRail;
 	int32	iGround;
 	int32	iHigh;
-	int32	iLength;
 	int32	iFine;
-	int32	iAlong;
 	int32	iTread;
 	int32	iLevel;
 	int32	iBase;
-	bool	bMirror;
 
-	bMirror = iAcross >= LINE_LANE_WIDTH;
 	iGround = mpcGrid->GetGroundLevel(sCell.x, sCell.y);
 	iHigh = (GetLineLevel(sCell, LK_Railway) - iGround) * PATTERN_SIZE + PLATFORM_Z;
-	iLength = STATION_STAIRS * PATTERN_SIZE;
 	for (iLevel = iGround; iLevel <= iGround + iHigh / PATTERN_SIZE + 1; iLevel++)
 	{
 		Read(sCell, iLevel);
@@ -951,15 +950,12 @@ void CLineBuilder::BuildStairs(int32 iAcross, int32 iStep, bool bBack, SInt32Vec
 		for (iFine = 0; iFine < PATTERN_SIZE; iFine++)
 		{
 			//The top of the tread there, over the lane's own surface.
-			iTread = iHigh - ((iHigh - PAVEMENT_SURFACE_Z - 1) * (iStep * PATTERN_SIZE + iFine + 1) + iLength / 2) / iLength;
-			iAlong = bBack ? PATTERN_SIZE - 1 - iFine : iFine;
-			Fill(0, iAlong, Greater(iTread - 1 - iBase, 0), PATTERN_SIZE, iAlong + 1, Lesser(iTread - iBase, PATTERN_SIZE), FK_StairStep);
-			Mirror(0, iAlong, Greater(iTread - 3 - iBase, 0), 1, iAlong + 1, Lesser(iTread - iBase, PATTERN_SIZE), FK_SteelGirder, bMirror);
-			Mirror(0, iAlong, Greater(iTread + 3 - iBase, 0), 1, iAlong + 1, Lesser(iTread + 4 - iBase, PATTERN_SIZE), FK_Railing, bMirror);
-			if (iFine == 4)
-			{
-				Mirror(0, iAlong, Greater(iTread - iBase, 0), 1, iAlong + 1, Lesser(iTread + 4 - iBase, PATTERN_SIZE), FK_Railing, bMirror);
-			}
+			iTread = Lesser(iHigh, PROP_FOOT + (STATION_STAIRS - iStep) * PATTERN_SIZE - 1 - iFine);
+			uiRail = (iTread == iHigh) ? FK_Railing : FK_Banister;
+			Fill(0, iFine, Greater(iTread - 1 - iBase, 0), PATTERN_SIZE, iFine + 1, Lesser(iTread - iBase, PATTERN_SIZE), FK_ConcreteTread);
+			Fill(0, iFine, Greater(Greater(iTread - 4, PROP_FOOT) - iBase, 0), PATTERN_SIZE, iFine + 1, Lesser(iTread - 1 - iBase, PATTERN_SIZE), FK_ConcreteStair);
+			Fill(0, iFine, Greater(iTread - iBase, 0), 1, iFine + 1, Lesser(iTread + STATION_BANISTER - iBase, PATTERN_SIZE), uiRail);
+			Fill(PATTERN_SIZE - 1, iFine, Greater(iTread - iBase, 0), PATTERN_SIZE, iFine + 1, Lesser(iTread + STATION_BANISTER - iBase, PATTERN_SIZE), uiRail);
 		}
 		Put(sCell, iLevel);
 	}

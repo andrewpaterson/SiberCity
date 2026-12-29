@@ -202,10 +202,10 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 		psWay = mpcRides->GetWay(uiStop, uiStopTo);
 		if (psWay->uiLine != RIDE_ON_FOOT)
 		{
-			sNext = mpcRides->GetFoot(uiStop, sAt);
+			sNext = mpcRides->GetFoot(uiStop);
 			AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sNext));
 			sAt = sNext;
-			sNext = mpcRides->GetFoot(psWay->uiNext, sTo);
+			sNext = mpcRides->GetFoot(psWay->uiNext);
 			AddLeg(pasDest, RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
 			pasDest->Tail()->uiLine = psWay->uiLine;
 			pasDest->Tail()->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);

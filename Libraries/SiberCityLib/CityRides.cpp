@@ -207,8 +207,7 @@ void CCityRides::AddPlatforms(void)
 			psStop->uiPlatform = (uint8)(iWay + 1);
 			psStop->uiStation = (uint16)ui;
 			psStop->uiFacing = (uint8)(bAlongX ? GetSideOver(true, iWay == 0) : GetSideOver(false, iWay != 0));
-			AddFoot(psStop, true);
-			AddFoot(psStop, false);
+			AddFoot(psStop);
 		}
 	}
 }
@@ -216,10 +215,10 @@ void CCityRides::AddPlatforms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where the street's come to from the stairs at one end of a platform.
+// Where the street's come to from the stairs at the end of a platform.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::AddFoot(SRideStop* psStop, bool bFirst)
+void CCityRides::AddFoot(SRideStop* psStop)
 {
 	SInt32Vec2	sCell;
 	int32		iFar;
@@ -229,7 +228,7 @@ void CCityRides::AddFoot(SRideStop* psStop, bool bFirst)
 	{
 		for (iAcross = LINE_LANE_WIDTH - 1; iAcross >= 0; iAcross--)
 		{
-			sCell = GetPlatformCell(psStop, iAcross, bFirst ? -STATION_STAIRS - iFar : PLATFORM_LENGTH + STATION_STAIRS - 1 + iFar);
+			sCell = GetPlatformCell(psStop, iAcross, PLATFORM_LENGTH + STATION_STAIRS - 1 + iFar);
 			if (mpcPaths->IsWalkable(sCell.x, sCell.y))
 			{
 				psStop->asFeet[psStop->uiFeet] = sCell;
@@ -452,29 +451,15 @@ bool CCityRides::IsByBusStop(SInt32Vec2 sCell)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which of its feet is the nearer.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CCityRides::GetFoot(size uiStop, SInt32Vec2 sNear)
-{
-	SRideStop*	psStop;
-	int32		iFirst;
-	int32		iSecond;
-
-	psStop = masStops.Get(uiStop);
-	if (psStop->uiFeet < 2)
-	{
-		return psStop->asFeet[0];
-	}
-	iFirst = abs(psStop->asFeet[0].x - sNear.x) + abs(psStop->asFeet[0].y - sNear.y);
-	iSecond = abs(psStop->asFeet[1].x - sNear.x) + abs(psStop->asFeet[1].y - sNear.y);
-	return psStop->asFeet[(iFirst <= iSecond) ? 0 : 1];
-}
+SInt32Vec2 CCityRides::GetFoot(size uiStop) { return masStops.Get(uiStop)->asFeet[0]; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where someone who has come to one of a stop's feet goes next, and last to where they wait.
+// Where someone who has come to a stop's foot goes next, and last to where they wait.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 CCityRides::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep)
@@ -483,7 +468,7 @@ SInt32Vec3 CCityRides::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint3
 	SInt32Vec3	sPlace;
 	int32		iAlong;
 	int32		iAcross;
-	bool		bFirst;
+	int32		iLow;
 
 	psStop = masStops.Get(uiStop);
 	if (psStop->uiPlatform == 0)
@@ -491,16 +476,16 @@ SInt32Vec3 CCityRides::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint3
 		return mpcPaths->GetSpot(*masCells.Get(psStop->uiFirst + uiWho % psStop->uiCells), sKeep);
 	}
 
-	bFirst = abs(GetPlatformCell(psStop, 0, 0).x - sFoot.x) + abs(GetPlatformCell(psStop, 0, 0).y - sFoot.y) < PLATFORM_LENGTH;
 	iAcross = LINE_LANE_WIDTH * PATTERN_SIZE - 1 - PLATFORM_WAIT_DEEP - sKeep.x % PLATFORM_WAIT_DEEP;
+	iLow = mpcPaths->GetSpot(sFoot, sKeep).z;
 	switch (iTurn)
 	{
 	case 0:		iAlong = -STATION_STAIRS * PATTERN_SIZE;	break;
-	case 1:		iAlong = 0;									break;
+	case 1:		iAlong = ((GetLineHeight(LK_Railway) + PLATFORM_Z) * WALK_UNITS - iLow) / WALK_UNITS - STATION_STAIRS * PATTERN_SIZE;	break;	//They're as steep as they're high.
 	default:	iAlong = PLATFORM_WAIT_FIRST * PATTERN_SIZE + (int32)(uiWho % ((PLATFORM_WAIT_LAST - PLATFORM_WAIT_FIRST) * PATTERN_SIZE));	break;
 	}
-	sPlace = GetPlatformPlace(psStop, iAcross, bFirst ? iAlong : PLATFORM_LENGTH * PATTERN_SIZE - 1 - iAlong);
-	sPlace.z = (iTurn == 0) ? mpcPaths->GetSpot(sFoot, sKeep).z : sPlace.z;
+	sPlace = GetPlatformPlace(psStop, iAcross, PLATFORM_LENGTH * PATTERN_SIZE - 1 - iAlong);
+	sPlace.z = (iTurn == 0) ? iLow : sPlace.z;
 	return sPlace;
 }
 
