@@ -698,6 +698,25 @@ static uint8 MarkArmour(const SWearer* psWearer, const SFigurePoint* psPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Heavier than what the police have, with a round plate on each shoulder and a pack that's part of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeEnforcerArmour(CFigure* pcFigure, const SWearer* psWearer)
+{
+	int32	iSide;
+
+	MakeBody(pcFigure, psWearer, {.04, .04, 1, BT_Dark, -.10, .98, 0});
+	MakeBody(pcFigure, psWearer, {.18, .18, 1, BT_Cloth, .10, .94, .20});
+	MakeSleeves(pcFigure, psWearer, {.38, .40, .40, BT_Cloth, 1, BT_Dark, .30});
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, .12)), .60, BT_Cloth, BB_Pad);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeCyberArm(CFigure* pcFigure, const SWearer* psWearer)
@@ -896,6 +915,7 @@ static const SGarment	gasTops[] =
 	{"armour", MakeArmour, MarkArmour},
 	{"prison overalls", MakePrisonOveralls, MarkPrisonOveralls},
 	{"warder uniform", MakeWarderUniform, MarkWarderUniform},
+	{"enforcer armour", MakeEnforcerArmour, MarkArmour},
 
 	//Nobody wears one, but one of the painted outfits has it.
 	{"cyber arm", MakeCyberArm, MarkCyberArm},

@@ -232,7 +232,7 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 	psDest->sHead = AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]);
 	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], psDest->sHead, bMirror);
 	psDest->sHands = AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][uiArms]);
-	DrawCarried(psDest, eCarried, uiFace, bMirror);
+	DrawCarried(psDest, eCarried, uiFace, TURNED_NONE, bMirror);
 }
 
 
@@ -268,6 +268,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	uint8				uiLegs;
 	uint8				uiTop;
 	uint8				uiTurned;
+	uint8				uiBuild;
 
 	psPose = &gasPaintingPoses[ePose];
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
@@ -300,8 +301,9 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Top, uiFace, uiTurned, uiTop), sHips, bMirror);
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Head, uiFace, uiTurned, GetHeadFrame(ePose)), sHead, bMirror);
 	uiTop = gasPersonPoses[ePose].uiArms;
-	psDest->sHands = AddPersonJoints(sHips, (uiTurned != TURNED_NONE) ? gaaasPersonTurnedHands[psWear->uiBuild][uiTurned][uiTop] : gaaasPersonHands[psWear->uiBuild][uiFace][uiTop]);
-	DrawCarried(psDest, eCarried, uiFace, bMirror);
+	uiBuild = gasPersonPaintings[psPainted->auiPaintings[PP_Top]].uiBuild;
+	psDest->sHands = AddPersonJoints(sHips, (uiTurned != TURNED_NONE) ? gaaasPersonTurnedHands[uiBuild][uiTurned][uiTop] : gaaasPersonHands[uiBuild][uiFace][uiTop]);
+	DrawCarried(psDest, eCarried, uiFace, uiTurned, bMirror);
 }
 
 
@@ -412,16 +414,57 @@ void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, u
 // What's in their hands, and the mask that goes with a torch.  Its arc has no line round it, so that's drawn later.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePictures::DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, bool bMirror)
+void CPeoplePictures::DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, uint8 uiTurned, bool bMirror)
 {
 	if (eCarried == TH_None)
 	{
+		return;
+	}
+	if (IsWeapon(eCarried))
+	{
+		DrawWeapon(psDest, eCarried, (uiTurned != TURNED_NONE) ? PERSON_FACES + uiTurned : uiFace, bMirror);
 		return;
 	}
 	DrawThingAt(psDest, IsTorchLit(eCarried) ? TH_Torch : eCarried, uiFace, psDest->sHands, bMirror);
 	if ((eCarried == TH_Torch) || (eCarried == TH_TorchReady) || IsTorchLit(eCarried))
 	{
 		DrawThingAt(psDest, (eCarried == TH_Torch) ? TH_MaskUp : TH_MaskDown, uiFace, psDest->sHead, bMirror);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the hand that has it.  Its line's only between it and them, as what's outermost gets one with the rest of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawWeapon(SPersonPicture* psDest, EPersonThing eWeapon, int32 iFace, bool bMirror)
+{
+	SPersonJoint	sHands;
+	ARGB32			sColour;
+	uint8			uiNear;
+	int32			xDest;
+	int32			yDest;
+	int32			x;
+	int32			y;
+	bool			bLine;
+
+	sHands = psDest->sHands;
+	for (y = 0; y < WEAPON_HEIGHT; y++)
+	{
+		for (x = 0; x < WEAPON_WIDTH; x++)
+		{
+			if (!mcThings.GetWeapon(eWeapon, iFace, x, y, &sColour, &uiNear, &bLine))
+			{
+				continue;
+			}
+			xDest = sHands.iX + x - WEAPON_X;
+			yDest = sHands.iY + y - WEAPON_Y;
+			if (!bLine || (psDest->cDepths.Get(bMirror ? PERSON_FEET_X - 1 - xDest : PERSON_FEET_X + xDest, PERSON_FEET_Y + yDest) != 0))
+			{
+				PutNearer(psDest, xDest, yDest, bMirror, sHands.iNear + uiNear, sColour);
+			}
+		}
 	}
 }
 

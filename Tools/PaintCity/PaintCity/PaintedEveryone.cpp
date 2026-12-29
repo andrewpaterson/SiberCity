@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 
 
+
 #define CUT_AT_ONCE		8				//Frames of someone that are one thread's job.
 #define THIGH		12		//How far under the hips a hand can hang.
 #define OFF_THIGH	90		//How different from every colour of their thighs what isn't theirs is.
@@ -38,6 +39,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define LOOSE_CUFF	14			//Fewer pixels than this on their own aren't an arm or a boot.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
 #define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
+
+
+//What people do with their arms as they stand, that's painted by itself where it's been.
+static const EFigurePose	gaeHeldOut[] = {FP_StandingForward, FP_StandingHandsUp, FP_StandingAiming, FP_StandingAimingLong, FP_StandingGunLow, FP_StandingRaising};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -109,9 +114,12 @@ void CPaintedEveryone::CutPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 
 	cCutout.Init(&mcPaintings, ePerson, iSide != 0, &maasPoses[ePerson][iSide]);
 	cCutout.Cut();
-	if (IsTurnedPose(&mcPaintings, ePerson, iSide, FP_StandingForward, 0))
+	for (EFigurePose ePose : gaeHeldOut)
 	{
-		maasPoses[ePerson][iSide].ac[FP_StandingForward] = GetTurnedPose(&mcPaintings, ePerson, iSide, FP_StandingForward, 0);
+		if (IsTurnedPose(&mcPaintings, ePerson, iSide, ePose, 0))
+		{
+			maasPoses[ePerson][iSide].ac[ePose] = GetTurnedPose(&mcPaintings, ePerson, iSide, ePose, 0);
+		}
 	}
 }
 
@@ -387,7 +395,7 @@ void CPaintedEveryone::MakePersonsTurned(EPaintedPerson ePerson, int32 iFace)
 	iWay = gauiTurnedCells[iFace];
 	psWay = &gasTurnedWays[iWay];
 	psDest = &maasTurned[ePerson][iFace];
-	cSitting = GetPaintedTurned(&mcPaintings, ePerson, iWay);
+	cSitting = GetPaintedTurned(&mcPaintings, ePerson, iWay, true);
 	cCutter.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
 	cParts.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
 	cCutter.CutTurned(&asCut[0], cSitting, FP_SittingInLap);
@@ -682,21 +690,30 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 void CPaintedEveryone::MakeTurnedUp(SGamePerson* psDest, EPaintedPerson ePerson, int32 iWay)
 {
 	static const EFigurePose	aaeSteps[][2] = {{FP_Walking, FP_WalkingForward}, {FP_Running, FP_RunningForward}};
-	static const EFigurePose	aeStood[] = {FP_Standing, FP_StandingForward};
+	CPixels						cStanding;
 	int32						iStep;
 
 	if (!IsTurnedPose(&mcPaintings, ePerson, iWay, FP_StandingForward, 0))
 	{
 		return;
 	}
-	for (EFigurePose ePose : aeStood)
+	if (IsTurnedPose(&mcPaintings, ePerson, iWay, FP_Standing, 0))
+	{
+		cStanding = GetTurnedPose(&mcPaintings, ePerson, iWay, FP_Standing, 0);
+		MakeTurnedFrame(psDest, ePerson, iWay, FP_Standing, 0, cStanding);
+	}
+	for (EFigurePose ePose : gaeHeldOut)
 	{
 		if (IsTurnedPose(&mcPaintings, ePerson, iWay, ePose, 0))
 		{
 			MakeTurnedFrame(psDest, ePerson, iWay, ePose, 0, GetTurnedPose(&mcPaintings, ePerson, iWay, ePose, 0));
 		}
+		else if (!cStanding.IsEmpty())
+		{
+			MakeTurnedFrame(psDest, ePerson, iWay, ePose, 0, SwapTurnedArms(&mcPaintings, ePerson, iWay, ePose, FP_Standing, cStanding));
+		}
+		LendPose(psDest, ePose, FP_Standing, true);
 	}
-	LendPose(psDest, FP_StandingForward, FP_Standing, true);
 	for (const EFigurePose* aeSteps : aaeSteps)
 	{
 		if (!IsTurnedPose(&mcPaintings, ePerson, iWay, aeSteps[0], 1))
@@ -709,6 +726,7 @@ void CPaintedEveryone::MakeTurnedUp(SGamePerson* psDest, EPaintedPerson ePerson,
 		}
 		LendPose(psDest, aeSteps[1], FP_StandingForward, false);
 	}
+	LendPose(psDest, FP_WalkingGunLow, FP_StandingGunLow, false);
 }
 
 

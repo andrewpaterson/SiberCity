@@ -104,7 +104,7 @@ EPersonPose GetPoseOf(uint8 uiPose)
 		{PO_Dawdling,	PO_Dawdling,			PO_DawdlingToHead,	PO_Dawdling,			PO_DawdlingInPockets,	PO_WalkingBowed,	PO_Dawdling},
 		{PO_Running,	PO_RunningForward,		PO_Running,			PO_RunningForward,		PO_Running,				PO_Running,			PO_Running},
 		{PO_Sitting,	PO_SittingForward,		PO_SittingToHead,	PO_SittingReaching,		PO_Sitting,				PO_SittingForward,	PO_Sitting},
-		{PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingReaching,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward},
+		{PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingCovering,	PO_CrouchingReaching,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward},
 		{PO_Lying,		PO_Lying,				PO_Lying,			PO_Lying,				PO_Lying,				PO_Lying,			PO_Lying},
 	};
 	uint8	uiLegs;
@@ -113,6 +113,32 @@ EPersonPose GetPoseOf(uint8 uiPose)
 	uiLegs = (uint8)(uiPose & CREATURE_LEGS);
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
 	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? (uint8)CPO_Standing : uiLegs][(uiArms > PAR_Embracing) ? (uint8)PAR_Down : uiArms];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+EPersonPose GetArmedPose(EPersonThing eWeapon, EPersonPose ePose)
+{
+	bool	bStands;
+	bool	bWalks;
+
+	bStands = (ePose <= PO_StandingInPockets) || ((PO_Leaning <= ePose) && (ePose <= PO_LeaningInPockets));
+	bWalks = (PO_Walking <= ePose) && (ePose <= PO_DawdlingInPockets);
+	switch (eWeapon)
+	{
+	case TH_Pistol:
+	case TH_Taser:			return bStands ? PO_StandingAiming : ePose;
+	case TH_Shotgun:
+	case TH_Automatic:
+	case TH_RubberGun:		return bStands ? PO_StandingAimingLong : ePose;
+	case TH_AutomaticLow:	return bStands ? PO_StandingGunLow : (bWalks ? PO_WalkingGunLow : ePose);
+	case TH_Knife:
+	case TH_Pipe:			return bStands ? PO_StandingRaising : ePose;
+	default:				return ePose;
+	}
 }
 
 
@@ -973,6 +999,62 @@ bool CPeopleShown::ShowOnStretcher(uint16 uiPusher, SPersonShown* psDest)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
+{
+	if (!FindUnarmed(uiWho, psDest))
+	{
+		return false;
+	}
+	ShowArmed(uiWho, psDest);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they've in their hands to use on somebody, and whoever gives up to the police has both of theirs up.  An enforcer's points at the
+// ground until they're there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::ShowArmed(uint16 uiWho, SPersonShown* psDest)
+{
+	static const uint8	auiThings[WE_End] = {TH_None, TH_Pipe, TH_Knife, TH_Pistol, TH_Shotgun, TH_Automatic, TH_Pistol, TH_AutomaticLow};
+	EPersonThing		eWeapon;
+	EPersonPose			ePose;
+	uint16				uiTask;
+
+	if (psDest->bBaby || psDest->bOn)
+	{
+		return;
+	}
+	uiTask = mpcPeople->GetTaskOf(uiWho);
+	if ((uiTask == PTA_GiveUp) && (GetArmedPose(TH_Pistol, psDest->ePose) == PO_StandingAiming))
+	{
+		psDest->ePose = PO_StandingHandsUp;
+		psDest->eCarried = TH_None;
+		return;
+	}
+	eWeapon = (EPersonThing)auiThings[mpcPeople->GetInHand(uiWho)];
+	if ((eWeapon == TH_AutomaticLow) && (uiTask == PTA_Enforce) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep > 0))
+	{
+		eWeapon = TH_Automatic;
+	}
+	ePose = GetArmedPose(eWeapon, psDest->ePose);
+	if (ePose != psDest->ePose)
+	{
+		psDest->ePose = ePose;
+		psDest->eCarried = eWeapon;
+		psDest->uiSmoke = SK_None;
+		psDest->bHeld = false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rest of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 {
 	const STaskStep*	psStep;
 	SCityWalker*		psWalker;

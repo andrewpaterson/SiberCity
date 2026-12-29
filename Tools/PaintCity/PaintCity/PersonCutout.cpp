@@ -50,6 +50,8 @@ static const SArmsOn	gasArmsOn[] =
 	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing}, {FP_BendingTendingUp, FP_Standing},
 	{FP_StoopingWelding, FP_Standing}, {FP_StandingBowed, FP_Standing},
 	{FP_WalkingBowed, FP_Dawdling}, {FP_StandingEmbracing, FP_Standing},
+	{FP_CrouchingCovering, FP_CrouchingForward}, {FP_StandingHandsUp, FP_Standing}, {FP_StandingAiming, FP_Standing}, {FP_StandingAimingLong, FP_Standing},
+	{FP_StandingGunLow, FP_Standing}, {FP_WalkingGunLow, FP_Walking}, {FP_StandingRaising, FP_Standing},
 };
 static const SPaint		gsBootSteel = {76, 90, 112};
 static const SPaint		gsHand = {150, 88, 54};
@@ -1098,7 +1100,7 @@ void CPersonCutout::TakeLap(void)
 	{
 		return;
 	}
-	Put(FP_Sitting, GetPaintedTurned(mpcPaintings, mePerson, mbBack ? 1 : 0));
+	Put(FP_Sitting, GetPaintedTurned(mpcPaintings, mePerson, mbBack ? 1 : 0, false));
 	PutHeadOn(FP_Sitting);
 	if (!mbBack)
 	{

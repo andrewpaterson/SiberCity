@@ -32,13 +32,18 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 	CChars		szFileName;
 
 	mcSheet.Init();
+	mcWeapons.Init();
 	mbLoaded = false;
+	mbArmed = false;
 	if (szDirectory == NULL)
 	{
 		return;
 	}
 	GetPaintedFileName(&szFileName, szDirectory, "People", "Things");
-	mbLoaded = mcSheet.LoadSized(szFileName.Text(), THING_WIDTH * TH_Max * 2, THING_HEIGHT * PERSON_FACES, pszProblems);
+	mbLoaded = mcSheet.LoadSized(szFileName.Text(), THING_WIDTH * TH_Weapons * 2, THING_HEIGHT * PERSON_FACES, pszProblems);
+	szFileName.Kill();
+	GetPaintedFileName(&szFileName, szDirectory, "People", "Weapons");
+	mbArmed = mcWeapons.LoadSized(szFileName.Text(), WEAPON_WIDTH * (TH_Max - TH_Weapons) * 2, WEAPON_HEIGHT * WEAPON_FACES, pszProblems);
 	szFileName.Kill();
 }
 
@@ -50,6 +55,7 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 //////////////////////////////////////////////////////////////////////////
 void CPersonThings::Kill(void)
 {
+	mcWeapons.Kill();
 	mcSheet.Kill();
 }
 
@@ -61,13 +67,43 @@ void CPersonThings::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 bool CPersonThings::Get(EPersonThing eThing, uint8 uiFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear)
 {
-	if (!mbLoaded || (eThing >= TH_Max))
+	if (!mbLoaded || (eThing >= TH_Weapons))
 	{
 		return false;
 	}
 	x += eThing * THING_WIDTH;
 	y += uiFace * THING_HEIGHT;
 	*psColour = mcSheet.Get(x, y);
-	*puiNear = Get8BitRedColour(mcSheet.Get(x + TH_Max * THING_WIDTH, y));
+	*puiNear = Get8BitRedColour(mcSheet.Get(x + TH_Weapons * THING_WIDTH, y));
 	return *psColour != COLOUR_CLEAR;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of a weapon, and whether that's the line round it.  iFace is a person's face, or PERSON_FACES more than one of TURNED_FACES.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonThings::GetWeapon(EPersonThing eWeapon, int32 iFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear, bool* pbLine)
+{
+	ARGB32	sNear;
+
+	if (!mbArmed || !IsWeapon(eWeapon))
+	{
+		return false;
+	}
+	x += (eWeapon - TH_Weapons) * WEAPON_WIDTH;
+	y += iFace * WEAPON_HEIGHT;
+	*psColour = mcWeapons.Get(x, y);
+	sNear = mcWeapons.Get(x + (TH_Max - TH_Weapons) * WEAPON_WIDTH, y);
+	*puiNear = Get8BitRedColour(sNear);
+	*pbLine = Get8BitBlueColour(sNear) == WEAPON_LINE;
+	return *psColour != COLOUR_CLEAR;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsWeapon(EPersonThing eThing) { return (eThing >= TH_Weapons) && (eThing < TH_Max); }

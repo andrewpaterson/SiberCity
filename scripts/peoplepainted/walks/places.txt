@@ -1,15 +1,3 @@
-grandmother,Walking,front,2,2
-grandmother,Walking,back,-3,1
-grandmother,Running,front,3,3
-grandmother,Running,back,-4,3
-student,Walking,front,3,2
-student,Walking,back,-3,1
-student,Running,front,4,4
-student,Running,back,-4,3
-teenager,Walking,front,2,2
-teenager,Walking,back,-3,1
-teenager,Running,front,4,4
-teenager,Running,back,-4,3
 pilot,Walking,front,2,3
 pilot,Walking,back,-3,2
 pilot,Running,front,4,4

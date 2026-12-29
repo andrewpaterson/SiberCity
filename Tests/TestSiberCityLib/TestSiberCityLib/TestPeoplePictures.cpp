@@ -262,6 +262,20 @@ void TestPersonWear(void)
 		AssertInt(PERSON_CLOTH_WARDER, sWear.auiCloths[PS_Head]);
 	}
 
+	//Enforcers all look the same, and it can't be told who's in the armour, which is only painted once.
+	for (uiPerson = 0; uiPerson < 40; uiPerson++)
+	{
+		MakePersonWear(&sWear, uiPerson, AG_Grown, (uiPerson & 1) != 0);
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_Enforcer);
+		AssertInt(WT_EnforcerArmour, sWear.auiStyles[PS_Top]);
+		AssertInt(WM_EnforcerArmour, sWear.auiStyles[PS_Middle]);
+		AssertInt(WH_EnforcerHelmet, sWear.auiStyles[PS_Head]);
+		AssertInt(PERSON_NO_PACK, sWear.auiStyles[PS_Pack]);
+		AssertTrue(IsWearRight(&sWear));
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_Police);
+		AssertInt(WT_Armour, sWear.auiStyles[PS_Top]);
+	}
+
 	//A street medic's jacket is red, with the trousers that were painted for it, and whoever's in mourning is in black all over, a child as well.
 	for (uiPerson = 0; uiPerson < 40; uiPerson++)
 	{
@@ -454,7 +468,7 @@ void TestPersonThings(void)
 	cPeople.Kill();
 
 	//Only the meal has anything, 10 by 6 pixels.
-	cSheet.Init(THING_WIDTH * TH_Max * 2, THING_HEIGHT * PERSON_FACES);
+	cSheet.Init(THING_WIDTH * TH_Weapons * 2, THING_HEIGHT * PERSON_FACES);
 	cSheet.Fill(COLOUR_CLEAR);
 	for (iSide = 0; iSide < PERSON_FACES; iSide++)
 	{
@@ -463,13 +477,17 @@ void TestPersonThings(void)
 			for (x = -5; x < 5; x++)
 			{
 				cSheet.Set(TH_Meal * THING_WIDTH + THING_X + x, iSide * THING_HEIGHT + THING_Y + y, 0xff10e0f0);
-				cSheet.Set((TH_Max + TH_Meal) * THING_WIDTH + THING_X + x, iSide * THING_HEIGHT + THING_Y + y, 0xff808080);
+				cSheet.Set((TH_Weapons + TH_Meal) * THING_WIDTH + THING_X + x, iSide * THING_HEIGHT + THING_Y + y, 0xff808080);
 			}
 		}
 	}
 	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
 	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People"));
 	AssertTrue(cSheet.Save(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Things.png"));
+	cSheet.Kill();
+	cSheet.Init(WEAPON_WIDTH * (TH_Max - TH_Weapons) * 2, WEAPON_HEIGHT * WEAPON_FACES);
+	cSheet.Fill(COLOUR_CLEAR);
+	AssertTrue(cSheet.Save(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Weapons.png"));
 	cSheet.Kill();
 
 	cPeople.Init(TEST_PEOPLE_PICTURES);

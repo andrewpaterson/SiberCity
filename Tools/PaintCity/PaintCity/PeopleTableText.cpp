@@ -317,6 +317,10 @@ static SFloat64Vec3 FindHeld(EFigureBuild eBuild, const SArmFrames* psRow)
 
 	bWork = psRow->ePose >= AP_TypingRight;
 	PoseArms(&sArms, &gasFigureBuilds[eBuild], bWork ? psRow->ePose : AP_Forward, 0, bWork ? psRow->fLean : 0, Vec(0, 0, 0));
+	if (IsHoldingWeapon(psRow->ePose))
+	{
+		return sArms.asSides[(gauiSideBones[0] == RIGHT_BONE) ? 0 : 1].sHand;
+	}
 	if (IsOneHanded(psRow->ePose))
 	{
 		return sArms.asSides[1].sHand;

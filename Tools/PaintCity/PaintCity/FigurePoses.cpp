@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "PeopleGuns.h"
 #include "FigurePoses.h"
 #include "PythonMath.h"
 
@@ -97,6 +98,9 @@ static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
 	{{16, 44, 4, -30}, {24, 40, 4, -26}},		//With both hands on a torch.
 	{{2, 46, 6, -34}, {2, 46, 6, -34}},			//Hands together, low in front.
 	{{58, 44, 10, -30}, {40, 58, 14, -34}},		//Round somebody.
+	{{128, 104, 30, -34}, {128, 104, 30, -34}},	//Both hands over their head, that's down,
+	{{96, 74, 52, 8}, {96, 74, 52, 8}},		//and both up.
+	{}, {}, {}, {},								//With a weapon, which says where they are.
 	{{8, 56, 5, -34}, {10, 58, 5, -34}},		//Hands together in their lap.
 };
 
@@ -278,7 +282,7 @@ static void LieDown(SFigureLegs* psDest, const SFigureBuild* psBuild)
 //////////////////////////////////////////////////////////////////////////
 bool IsAtWork(EFigurePose ePose)
 {
-	return (FP_SittingTypingRight <= ePose) && (ePose <= FP_StandingEmbracing);
+	return (FP_SittingTypingRight <= ePose) && (ePose <= FP_StandingRaising);
 }
 
 
@@ -289,6 +293,16 @@ bool IsAtWork(EFigurePose ePose)
 bool IsOneHanded(EArmPose ePose)
 {
 	return ((AP_PanLow <= ePose) && (ePose <= AP_Pulling)) || ((AP_WipingNear <= ePose) && (ePose <= AP_WipingIn));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsHoldingWeapon(EArmPose ePose)
+{
+	return (AP_Aiming <= ePose) && (ePose <= AP_Raising);
 }
 
 
@@ -427,6 +441,10 @@ void PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, 
 		psArm->sShoulder = Sum(psDest->GetTrunk(.93), Vec(TurnShoulder(ePose, y, fWave), y * (psBuild->fShoulders - .16), 0));
 		psArm->sElbow = Sum(psArm->sShoulder, HangBone(psBuild->fUpper, sSwing.fUpper + fLean * .4, sSwing.fOut));
 		psArm->sHand = Sum(psArm->sElbow, HangBone(psBuild->fFore, sSwing.fUpper + sSwing.fFore + fLean * .4, sSwing.fIn));
+	}
+	if (IsHoldingWeapon(ePose))
+	{
+		HoldGun(psDest, psBuild, GetGunHold(ePose));
 	}
 }
 

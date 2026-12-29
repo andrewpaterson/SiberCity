@@ -486,6 +486,7 @@ static const SGarment	gasMiddles[] =
 	{"armour", MakeArmour, MarkArmour, BT_Cloth},
 	{"prison overalls", MakePrisonOveralls, MarkPrisonOveralls, BT_Cloth},
 	{"warder uniform", MakeWarderUniform, NULL, BT_Cloth},
+	{"enforcer armour", MakeArmour, MarkArmour, BT_Cloth},
 };
 
 

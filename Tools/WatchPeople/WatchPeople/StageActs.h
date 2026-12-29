@@ -31,6 +31,7 @@ enum EStageGroup
 	SG_GettingAbout,
 	SG_Carrying,
 	SG_Standing,
+	SG_Armed,
 	SG_Working,
 	SG_Tasks,		//What people do in the city, by the very steps that they do it in.
 

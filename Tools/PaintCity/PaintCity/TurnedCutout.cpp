@@ -190,17 +190,23 @@ static CPixels GetFacePixels(EPaintedPerson ePerson, const CPixels& cPixels, int
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetHeadRaised(EPaintedPerson ePerson) { return (ePerson == PN_Worker) ? WORKER_RAISED : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They may have been painted a pixel or two from their guide.
 //
 //////////////////////////////////////////////////////////////////////////
-static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iFrame, const CPixels& cCell, const SFitted& sFitted)
+static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iFrame, const CPixels& cCell, const SFitted& sFitted, int32 iRaised)
 {
 	const STurnedWay*	psWay;
 	SPersonModel		sModel;
 	CPixels				cPixels;
 	CPixels				cFace;
 	SPoint				sMoved;
-	int32				iRaised;
 
 	psWay = &gasTurnedWays[iWay];
 	sModel = MakeModel(&gasPaintedPeople[ePerson], ePose, iFrame, psWay->bBack, psWay->fTurn);
@@ -208,7 +214,6 @@ static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerso
 	KeepBiggest(&cPixels);
 	sMoved = FindMoved(RemoveOutline(cPixels), GetSeen(sModel));
 	cPixels = cPixels.Move(-sMoved.x, -sMoved.y);
-	iRaised = (ePerson == PN_Worker) ? WORKER_RAISED : 0;
 	cPixels = LevelHead(cPixels, FindPartMoved(cPixels, sModel.ac[CP_Head]).y + iRaised, GetHeadJoint(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y - iRaised, FIGURE_FEET_Y + GetHipsPlace(ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn).y);
 	if ((ePose == FP_Walking) || (ePose == FP_Running))
 	{
@@ -224,9 +229,9 @@ static CPixels PlacePainted(const CPaintings* pcPaintings, EPaintedPerson ePerso
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CPixels GetPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay)
+CPixels GetPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, bool bRaised)
 {
-	return PlacePainted(pcPaintings, ePerson, iWay, FP_SittingInLap, 0, SplitCells(*FindPaintedTurned(pcPaintings, ePerson)).ac[iWay], FitTurned(pcPaintings, ePerson, iWay));
+	return PlacePainted(pcPaintings, ePerson, iWay, FP_SittingInLap, 0, SplitCells(*FindPaintedTurned(pcPaintings, ePerson)).ac[iWay], FitTurned(pcPaintings, ePerson, iWay), bRaised ? GetHeadRaised(ePerson) : 0);
 }
 
 
@@ -286,6 +291,6 @@ CPixels GetTurnedPose(const CPaintings* pcPaintings, EPaintedPerson ePerson, int
 
 	sFitted.iLeft = 0;
 	sFitted.iUp = 0;
-	return PlacePainted(pcPaintings, ePerson, iWay, ePose, Greater(0, iStep - 1), *FindTurnedPose(pcPaintings, ePerson, iWay, ePose, iStep), sFitted);
+	return PlacePainted(pcPaintings, ePerson, iWay, ePose, Greater(0, iStep - 1), *FindTurnedPose(pcPaintings, ePerson, iWay, ePose, iStep), sFitted, GetHeadRaised(ePerson));
 }
 

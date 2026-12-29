@@ -115,6 +115,7 @@ const SPaintedPerson	gasPaintedPeople[PN_Max] =
 	{"warderwoman", FB_Woman, "peaked cap", "warder uniform", "warder uniform", "heavy boots", NULL, {74, 82, 60}, {}, {74, 82, 60}, {}, HC_Black, SC_Brown, AC_Cyan, WN_Belt, PN_None, PG_Matched},
 	{"streetmedicman", FB_Man, "short hair", "medic jacket", "work trousers", "heavy boots", NULL, {150, 42, 44}, {94, 102, 112}, {}, {}, HC_Brown, SC_Tan, AC_Cyan, WN_Belt, PN_None, PG_Matched},
 	{"streetmedicwoman", FB_Woman, "long hair", "medic jacket", "slim trousers", "heavy boots", NULL, {150, 42, 44}, {94, 102, 112}, {}, {}, HC_Blond, SC_Pale, AC_Cyan, WN_Belt, PN_None, PG_Matched | PG_LongHair},
+	{"enforcer", FB_Man, "enforcer helmet", "enforcer armour", "enforcer armour", "armour", NULL, {82, 86, 92}, {}, {82, 86, 92}, {}, HC_Black, SC_Tan, AC_Red, WN_Belt | WN_BackBox | WN_ChestSet, PN_None, PG_Matched},
 	{"tiedwoman", FB_Woman, "tied hair", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {104, 60, 50}, {}, HC_Brown, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
 	{"bobwoman", FB_Woman, "bob", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {168, 112, 34}, {}, HC_Red, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
 	{"shortwoman", FB_Woman, "short hair", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},

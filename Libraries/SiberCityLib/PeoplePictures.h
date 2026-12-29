@@ -83,7 +83,8 @@ public:
 protected:
 	SPersonPicture*		Clear(void);
 	void				DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror);
-	void				DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, bool bMirror);
+	void				DrawCarried(SPersonPicture* psDest, EPersonThing eCarried, uint8 uiFace, uint8 uiTurned, bool bMirror);
+	void				DrawWeapon(SPersonPicture* psDest, EPersonThing eWeapon, int32 iFace, bool bMirror);
 	void				DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
 	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror, int32 iTwist);
 	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, SPersonPart* psPart, SPersonJoint sJoint, bool bMirror);

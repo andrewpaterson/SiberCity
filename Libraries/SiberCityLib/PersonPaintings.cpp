@@ -351,6 +351,14 @@ void CPersonPaintings::AddPart(CColourPicture* pcSheet, const SPaintingCell* psC
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether nobody could tell who's in what they've on, which is only painted once.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBuildHidden(const SPersonWear* psWear) { return (psWear->auiStyles[PS_Top] == WT_EnforcerArmour) && (psWear->uiBuild != PB_Child); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone's part can be what's worn in a slot.  The legs are PS_Middle, with what's on the feet.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -360,7 +368,7 @@ bool IsPaintedAs(uint8 uiPainting, const SPersonWear* psWear, EPersonSlot eSlot)
 	uint32					uiStyles;
 
 	psPainting = &gasPersonPaintings[uiPainting];
-	if ((psPainting->uiBuild != psWear->uiBuild) || (psWear->auiStyles[eSlot] == PERSON_NO_PACK))
+	if (((psPainting->uiBuild != psWear->uiBuild) && !IsBuildHidden(psWear)) || (psWear->auiStyles[eSlot] == PERSON_NO_PACK))
 	{
 		return false;
 	}

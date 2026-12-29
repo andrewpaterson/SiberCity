@@ -37,6 +37,17 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GOING_STEPS			8
 
 
+typedef bool (*ShowPeopleFunc)(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople);
+
+
+//What somebody's drawn doing, and with what.
+struct SArmedRow
+{
+	EPersonPose		ePose;
+	EPersonThing	eWeapon;
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -118,6 +129,37 @@ static bool ShowGoing(CPeoplePictures* pcPeople, const SPersonWear* asWear, int3
 		}
 	}
 	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/going.png");
+	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of gasArmed for everybody.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowArmed(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
+{
+	static const SArmedRow	asRows[] =
+	{
+		{PO_StandingAiming, TH_Pistol}, {PO_StandingAiming, TH_Taser}, {PO_StandingAimingLong, TH_Shotgun}, {PO_StandingAimingLong, TH_Automatic}, {PO_StandingAimingLong, TH_RubberGun},
+		{PO_StandingRaising, TH_Knife}, {PO_StandingRaising, TH_Pipe}, {PO_StandingGunLow, TH_AutomaticLow}, {PO_WalkingGunLow, TH_AutomaticLow}, {PO_StandingHandsUp, TH_None},
+		{PO_CrouchingCovering, TH_None},
+	};
+	CSheet	cSheet;
+	int32	iRows;
+	int32	i;
+	bool	bResult;
+
+	iRows = (int32)(sizeof(asRows) / sizeof(SArmedRow));
+	cSheet.Init(VEHICLE_HEADINGS * PERSON_PICTURE_WIDTH, iPeople * iRows * PERSON_PICTURE_HEIGHT);
+	cSheet.Fill(TURNING_BACKDROP);
+	for (i = 0; i < iPeople * iRows; i++)
+	{
+		DrawTwelve(&cSheet, pcPeople, &asWear[i / iRows], asRows[i % iRows].ePose, 0, asRows[i % iRows].eWeapon, i * PERSON_PICTURE_HEIGHT);
+	}
+	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/armed.png");
 	cSheet.Kill();
 	return bResult;
 }
@@ -302,7 +344,7 @@ bool ShowTurning(int iArguments, char** aszArguments)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool ShowPeopleGoing(int iArguments, char** aszArguments)
+static bool ShowPeople(int iArguments, char** aszArguments, ShowPeopleFunc fShow)
 {
 	CPeoplePictures			cPeople;
 	CListOf<SPersonWear>	cWear;
@@ -317,8 +359,16 @@ bool ShowPeopleGoing(int iArguments, char** aszArguments)
 		bResult = FindWear(cPeople.GetPaintings(), &sWear, aszArguments[i]);
 		cWear.Add(sWear);
 	}
-	bResult = bResult && ShowGoing(&cPeople, &cWear[0], (int32)cWear.Num());
+	bResult = bResult && fShow(&cPeople, &cWear[0], (int32)cWear.Num());
 	cPeople.Kill();
 	return bResult;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool ShowPeopleGoing(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowGoing); }
+bool ShowPeopleArmed(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowArmed); }
 

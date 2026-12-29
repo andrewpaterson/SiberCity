@@ -39,7 +39,7 @@ extern const uint8		gauiTurnedCells[TURNED_FACES];		//Which of them each of the 
 
 bool	MakeTurnedGuide(const CPaintings* pcPaintings, EPaintedPerson ePerson);		//guides/<name> turned x.png.
 bool	IsPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson);
-CPixels	GetPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay);								//Where the figure of them is.
+CPixels	GetPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, bool bRaised);								//Where the figure of them is.
 CPixels	SwapTurnedArms(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, EFigurePose eBase, const CPixels& cBase);		//cBase, which is eBase, with ePose's arms.
 bool	IsTurnedPose(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iStep);			//On their feet, from PixelLab's skeletons: walks/<name> <pose> turned <face> x.png, or front or back for the first two, or frame<step> x.png of it from 1.
 CPixels	GetTurnedPose(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iStep);

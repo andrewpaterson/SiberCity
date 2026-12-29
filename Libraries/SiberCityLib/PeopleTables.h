@@ -86,6 +86,7 @@ enum EPersonHead
 	WH_Wrap,
 	WH_SchoolCap,
 	WH_PeakedCap,
+	WH_EnforcerHelmet,
 
 	WH_Max,
 };
@@ -115,6 +116,7 @@ enum EPersonTop
 	WT_Armour,
 	WT_PrisonOveralls,
 	WT_WarderUniform,
+	WT_EnforcerArmour,
 
 	WT_Max,
 };
@@ -140,6 +142,7 @@ enum EPersonMiddle
 	WM_Armour,
 	WM_PrisonOveralls,
 	WM_WarderUniform,
+	WM_EnforcerArmour,
 
 	WM_Max,
 };
@@ -222,6 +225,13 @@ enum EPersonPose
 	PO_StandingBowed,
 	PO_WalkingBowed,
 	PO_StandingEmbracing,
+	PO_CrouchingCovering,
+	PO_StandingHandsUp,
+	PO_StandingAiming,
+	PO_StandingAimingLong,
+	PO_StandingGunLow,
+	PO_WalkingGunLow,
+	PO_StandingRaising,
 	PO_Lying,
 
 	PO_Max,
@@ -229,7 +239,7 @@ enum EPersonPose
 
 
 #define PERSON_LEG_FRAMES		31
-#define PERSON_ARM_FRAMES		48
+#define PERSON_ARM_FRAMES		54
 #define PERSON_FACES			2		//Seen from the front, and from behind.
 #define PERSON_NEAR_UNITS		8		//Of a fine cell further south and east.
 #define PERSON_NEAR_MIDDLE		128

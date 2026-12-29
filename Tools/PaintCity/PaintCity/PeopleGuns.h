@@ -48,9 +48,12 @@ struct SGunHold
 
 
 const SGunHold*	FindGunHold(const char* szName);		//NULL if there isn't one.
+const SGunHold*	GetGunHold(EArmPose ePose);				//What stands for all that're held so, which IsHoldingWeapon says it is.
 void			HoldGun(SFigureArms* psArms, const SFigureBuild* psBuild, const SGunHold* psHold);
 SFloat64Vec3	GetOnGun(const SFigureArms* psArms, const SGunHold* psHold, const SFloat64Vec3& sFromGrip);		//Where a point of it is, on whoever holds it.
 void			DrawGun(CSheet* pcSheet, const SInt32Vec2& sCorner, const SFigureArms* psArms, const SGunHold* psHold, float64 fTurn);	//Its colours, and under them white if it's in front of whoever holds it.
+
+bool			MakePeopleWeapons(int iArguments, char** aszArguments);
 
 
 #endif // __PEOPLE_GUNS_H__

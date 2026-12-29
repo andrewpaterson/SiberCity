@@ -124,3 +124,5 @@ oldbobwoman,front,2,22
 oldbobwoman,back,-2,20
 oldlongwoman,front,2,22
 oldlongwoman,back,-2,20
+enforcer,front,2,21
+enforcer,back,-2,20

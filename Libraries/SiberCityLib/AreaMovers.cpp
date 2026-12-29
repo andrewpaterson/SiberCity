@@ -1528,7 +1528,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySim
 		sPerson.sPlace.Init(0, 0, 0);
 		sPerson.uiFacing = CS_East;
 		sPerson.uiOn = PR_Max;
-		sPerson.ePose = (sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing;
+		sPerson.ePose = IsWeapon(sPerson.eCarried) ? GetArmedPose(sPerson.eCarried, PO_Standing) : ((sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing);
 	}
 	psPicture = DrawPerson(&sPerson, pcSimulation->GetTicks());
 	mcPreview.Draw(pImage, pArea, &sPerson, psPicture, MOVER_DEPTH + GetPersonNearer(&sPerson), bShown && IsPersonSeen(pArea, &sPerson), sBackground);

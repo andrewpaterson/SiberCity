@@ -36,7 +36,7 @@ enum EPaintedPerson
 	PN_Homewoman, PN_Homewoman2, PN_Officewoman, PN_Workwoman, PN_Boilerwoman, PN_Guardwoman, PN_Medicwoman, PN_Homeman, PN_Robeman, PN_Robewoman, PN_Medicman, PN_Medicoveralls,
 	PN_Hoodchild, PN_Dresschild, PN_Homechild, PN_Coatman, PN_Coatwoman, PN_Suitwoman, PN_Suitman, PN_Suitwoman2, PN_Meshwoman, PN_Meshman, PN_Meshwoman2,
 	PN_Gangwoman, PN_Gangman, PN_Gangwoman2, PN_Gangman2, PN_Towelwoman, PN_Towelman, PN_Barewoman, PN_Bareman,
-	PN_Prisonman, PN_Prisonwoman, PN_Warderman, PN_Warderwoman, PN_Streetmedicman, PN_Streetmedicwoman,
+	PN_Prisonman, PN_Prisonwoman, PN_Warderman, PN_Warderwoman, PN_Streetmedicman, PN_Streetmedicwoman, PN_Enforcer,
 
 	PN_Whole,
 	PN_Tiedwoman = PN_Whole, PN_Bobwoman, PN_Shortwoman, PN_Oldbobwoman, PN_Oldlongwoman,

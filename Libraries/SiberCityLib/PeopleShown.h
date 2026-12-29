@@ -115,6 +115,8 @@ public:
 	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);
 
 protected:
+	bool		FindUnarmed(uint16 uiWho, SPersonShown* psDest);
+	void		ShowArmed(uint16 uiWho, SPersonShown* psDest);
 	bool		FindOnGround(SPlace sPlace, uint16 uiProp, SPropShown* psDest);
 	void		AddFallen(SHurt* psHurt);
 	void		AddBlood(SPlace sPlace, uint8 uiBy);
@@ -142,6 +144,7 @@ protected:
 
 EPersonPose		GetPoseOf(uint8 uiPose);
 EPersonThing	GetThingOf(uint8 uiKind, uint8 uiState);
+EPersonPose		GetArmedPose(EPersonThing eWeapon, EPersonPose ePose);		//Whoever'd be in ePose, with that in their hands: the same one if they'd have put it away for that.
 
 
 #endif // __PEOPLE_SHOWN_H__

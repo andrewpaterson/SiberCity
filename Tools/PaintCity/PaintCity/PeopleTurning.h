@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 bool	ShowTurning(int iArguments, char** aszArguments);							//<people...>, as the game draws them in what they ride in.
 bool	ShowPeopleGoing(int iArguments, char** aszArguments);						//<people...>, all twelve ways on their feet.
+bool	ShowPeopleArmed(int iArguments, char** aszArguments);						//The same with each weapon, giving up, and down.
 
 
 #endif // __PEOPLE_TURNING_H__

@@ -448,6 +448,31 @@ static bool KeepHead(const SWearer* psWearer, uint16 uiBone, const SFloat64Vec3&
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Closed all round, with a slit across the front that's lit.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeEnforcerHelmet(CFigure* pcFigure, const SWearer* psWearer)
+{
+	float64	r;
+	float64	a;
+	int32	i;
+
+	r = MakeHelmetOn(pcFigure, psWearer);
+	pcFigure->Ball(Vec(.04, 0, -.22), r + .10, BT_Cloth, BB_Mask);
+	pcFigure->Limb(Vec(.5, 0, .74), Vec(-.6, 0, .74), .14, .14, BT_Dark, BB_Ridge);
+	for (i = 0; i < HEAD_ROUND; i++)
+	{
+		a = GetRound(i);
+		if (cos(a) > .4)
+		{
+			pcFigure->Ball(Vec(cos(a) * (r + .13), sin(a) * (r + .13), -.02), .10, BT_Light, BB_Lens);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A flat top that's wider than the head, a band under it with a badge, and a short dark peak.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -492,6 +517,7 @@ static const SGarment	gasHeads[] =
 	{"wrap", MakeWrap, MarkWrap, BT_None, KeepHead},
 	{"school cap", MakeSchoolCap, MarkFace, BT_None, KeepHead},
 	{"peaked cap", MakePeakedCap, MarkFace, BT_None, KeepHead},
+	{"enforcer helmet", MakeEnforcerHelmet, NULL, BT_None, KeepHead},
 };
 
 

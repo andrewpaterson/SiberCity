@@ -99,6 +99,12 @@ const SArmFrames	gasArmFrames[] =
 	{"Welding", AP_Welding, 1, 24, 0, 2},
 	{"Folded", AP_Folded, 1, 0, 0, 0},
 	{"Embracing", AP_Embracing, 1, 0, 0, 0},
+	{"Covering", AP_Covering, 1, 24, 0, 2},
+	{"HandsUp", AP_HandsUp, 1, 0, 0, 0},
+	{"Aiming", AP_Aiming, 1, 0, 0, 0},
+	{"AimingLong", AP_AimingLong, 1, 0, 0, 0},
+	{"GunLow", AP_GunLow, 1, 0, 0, 0},
+	{"Raising", AP_Raising, 1, 0, 0, 0},
 };
 const int32			giArmFrames = sizeof(gasArmFrames) / sizeof(SArmFrames);
 const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 29, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
@@ -153,6 +159,13 @@ const SPosePair	gasPosePairs[FP_Max] =
 	{"StandingBowed", LP_Standing, "Folded"},
 	{"WalkingBowed", LP_Dawdling, "Folded"},
 	{"StandingEmbracing", LP_Standing, "Embracing"},
+	{"CrouchingCovering", LP_Crouching, "Covering"},
+	{"StandingHandsUp", LP_Standing, "HandsUp"},
+	{"StandingAiming", LP_Standing, "Aiming"},
+	{"StandingAimingLong", LP_Standing, "AimingLong"},
+	{"StandingGunLow", LP_Standing, "GunLow"},
+	{"WalkingGunLow", LP_Walking, "GunLow"},
+	{"StandingRaising", LP_Standing, "Raising"},
 	{"Lying", LP_Lying, "Lying"},
 };
 

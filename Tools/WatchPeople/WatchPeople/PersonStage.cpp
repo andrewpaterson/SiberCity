@@ -517,7 +517,7 @@ void CPersonStage::Show(void)
 	default:
 		break;
 	}
-	msShown.ePose = GetPoseOf(uiPose);
+	msShown.ePose = GetArmedPose(msShown.eCarried, GetPoseOf(uiPose));
 	if (msAct.uiKind == AK_Work)
 	{
 		sWork = GetWorkMoment((EWorkMovement)msAct.uiHabit, 0, muiTick);

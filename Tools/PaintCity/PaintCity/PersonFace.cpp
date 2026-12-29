@@ -131,6 +131,10 @@ SPaint GetFaceLight(EPaintedPerson ePerson, const CPixels& cHead)
 		}
 		cPaints[ui].fWeight += PySquare(SumOf(s.t) / 300.0);
 	}
+	if (cPaints.Num() == 0)
+	{
+		return sSkin;	//None of it's seen, as a helmet's closed over it.
+	}
 	psMost = &cPaints[0];
 	for (const SWeighedPaint& s : cPaints)
 	{

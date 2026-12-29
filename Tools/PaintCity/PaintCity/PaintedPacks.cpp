@@ -106,7 +106,7 @@ const SPackView* GetPackView(const SPaintedPack* psPack, int32 iView)
 //////////////////////////////////////////////////////////////////////////
 EFigurePose GetLegsPose(EFigurePose ePose)
 {
-	if (((FP_Walking <= ePose) && (ePose <= FP_DawdlingInPockets)) || (ePose == FP_WalkingBowed))
+	if (((FP_Walking <= ePose) && (ePose <= FP_DawdlingInPockets)) || (ePose == FP_WalkingBowed) || (ePose == FP_WalkingGunLow))
 	{
 		return FP_Walking;
 	}

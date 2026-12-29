@@ -75,6 +75,14 @@ enum EArmPose
 	AP_Welding,
 	AP_Folded,
 	AP_Embracing,
+	AP_Covering,
+	AP_HandsUp,
+
+	//With a weapon: see GetGunHold.
+	AP_Aiming,
+	AP_AimingLong,
+	AP_GunLow,
+	AP_Raising,
 
 	AP_InLap,
 
@@ -132,6 +140,13 @@ enum EFigurePose
 	FP_StandingBowed,
 	FP_WalkingBowed,
 	FP_StandingEmbracing,
+	FP_CrouchingCovering,
+	FP_StandingHandsUp,
+	FP_StandingAiming,
+	FP_StandingAimingLong,
+	FP_StandingGunLow,
+	FP_WalkingGunLow,
+	FP_StandingRaising,
 	FP_Lying,
 
 	FP_Max,
@@ -224,6 +239,7 @@ extern const int32			gaiLegFrames[LP_Max];
 
 bool	IsAtWork(EFigurePose ePose);		//One hand or both held out to something, or up.
 bool	IsOneHanded(EArmPose ePose);		//Whether it's done with the left hand alone.
+bool	IsHoldingWeapon(EArmPose ePose);
 void	PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, int32 iFrame);
 void	PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, int32 iFrame, float64 fLean, const SFloat64Vec3& sHips);
 

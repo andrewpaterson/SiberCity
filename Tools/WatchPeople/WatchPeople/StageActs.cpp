@@ -63,6 +63,17 @@ static const SStageAct	gasOwnActs[] =
 	{SG_Standing,		AK_Stand,	"holding somebody",				PERSON_POSE(CPO_Standing, PAR_Embracing),	TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Stand,	"leaning",						PERSON_POSE(CPO_Leaning, PAR_Down),			TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Stand,	"leaning, hands in pockets",	PERSON_POSE(CPO_Leaning, PAR_InPockets),	TH_None,		SH_None,		NULL},
+
+	{SG_Armed,			AK_Stand,	"aiming a pistol",				PERSON_POSE(CPO_Standing, PAR_Down),		TH_Pistol,		SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"aiming a taser",				PERSON_POSE(CPO_Standing, PAR_Down),		TH_Taser,		SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"firing a shotgun",				PERSON_POSE(CPO_Standing, PAR_Down),		TH_Shotgun,		SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"firing an automatic",			PERSON_POSE(CPO_Standing, PAR_Down),		TH_Automatic,	SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"firing rubber bullets",		PERSON_POSE(CPO_Standing, PAR_Down),		TH_RubberGun,	SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"an automatic held low",		PERSON_POSE(CPO_Standing, PAR_Down),		TH_AutomaticLow,	SH_None,		NULL},
+	{SG_Armed,			AK_Go,	"walking, automatic low",		PERSON_POSE(CPO_Walking, PAR_Down),			TH_AutomaticLow,	SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"raising a knife",				PERSON_POSE(CPO_Standing, PAR_Down),		TH_Knife,		SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"raising a pipe",				PERSON_POSE(CPO_Standing, PAR_Down),		TH_Pipe,		SH_None,		NULL},
+	{SG_Armed,			AK_Stand,	"down, hands over their head",	PERSON_POSE(CPO_Crouching, PAR_ToHead),		TH_None,		SH_None,		NULL},
 };
 
 
@@ -132,7 +143,7 @@ SStageAct GetStageAct(size uiAct)
 //////////////////////////////////////////////////////////////////////////
 const char* GetStageGroupName(uint8 uiGroup)
 {
-	static const char* const	aszNames[SG_Max] = { "Getting about", "Carrying", "Standing", "Working", "Tasks" };
+	static const char* const	aszNames[SG_Max] = { "Getting about", "Carrying", "Standing", "Armed", "Working", "Tasks" };
 
 	return aszNames[uiGroup];
 }

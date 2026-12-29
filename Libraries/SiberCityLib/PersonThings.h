@@ -55,8 +55,18 @@ enum EPersonThing
 	TH_MaskDown,		//Worn, from the middle of the head.
 	TH_MaskUp,
 
+	TH_Pistol,			//What people are armed with, on a sheet of its own as it's seen from more sides.
+	TH_Shotgun,
+	TH_Automatic,
+	TH_AutomaticLow,	//Pointing at the ground.
+	TH_Taser,
+	TH_RubberGun,
+	TH_Knife,
+	TH_Pipe,
+
 	TH_Max,
 	TH_None = TH_Max,
+	TH_Weapons = TH_Pistol,		//How many are on the things' sheet.
 };
 
 
@@ -74,21 +84,34 @@ enum EPersonSmoke
 #define THING_X			14
 #define THING_Y			18
 
+#define WEAPON_WIDTH	48		//The same of the weapons, from in front and from behind and then TURNED_FACES.
+#define WEAPON_HEIGHT	48
+#define WEAPON_X		24
+#define WEAPON_Y		24
+#define WEAPON_FACES	6
+#define WEAPON_LINE		255		//How blue what's only its line is, which is drawn where there's somebody behind it.
 
-//Pictures of small things, from Things.png in the folder People, which PaintCity makes.  They're seen
-//from in front and from behind, as people's parts are.  Without the sheet there are none.
+
+//Pictures of small things, from Things.png and Weapons.png in the folder People, which PaintCity makes.  They're seen
+//from in front and from behind, as people's parts are.  Without the sheets there are none.
 class CPersonThings
 {
 protected:
 	CColourPicture	mcSheet;
+	CColourPicture	mcWeapons;
 	bool			mbLoaded;
+	bool			mbArmed;
 
 public:
 	void	Init(const char* szDirectory, CChars* pszProblems);
 	void	Kill(void);
 
 	bool	Get(EPersonThing eThing, uint8 uiFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear);
+	bool	GetWeapon(EPersonThing eWeapon, int32 iFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear, bool* pbLine);
 };
+
+
+bool	IsWeapon(EPersonThing eThing);
 
 
 #endif // __PERSON_THINGS_H__
