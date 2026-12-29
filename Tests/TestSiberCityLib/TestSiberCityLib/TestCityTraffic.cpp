@@ -139,7 +139,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Who's come to a stand on a road, as on a crossing, and isn't on their way anywhere.
+// Who's come to a stand on a road, as on a crossing, and isn't on their way anywhere.  Whoever's on a stretcher goes where that's pushed.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
@@ -154,7 +154,7 @@ static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	{
 		sPlace = pcPeople->GetPlace(uiWho);
 		sCell = GetPlaceCell(sPlace);
-		iInRoad += ((GetPlaceStorey(sPlace) == 0) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street)) ? 1 : 0;
+		iInRoad += ((GetPlaceStorey(sPlace) == 0) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_BeCarried) && (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street)) ? 1 : 0;
 	}
 	return iInRoad;
 }
