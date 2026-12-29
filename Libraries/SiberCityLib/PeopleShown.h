@@ -41,7 +41,8 @@ struct SPersonShown
 	uint32			uiWalked;	//For the frames of a walk.
 	int32			iStorey;
 	bool			bRaised;	//On the way to or from a train: whether they're seen goes by how high they are, not by a storey.
-	uint8			uiFacing;	//ECitySide.
+	uint8			uiFacing;	//ECitySide,
+	int8			iTwist;		//and how much further round to the right they are, of VEHICLE_HEADINGS: 0 unless they ride in what's going round a corner.
 	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod or a toilet in the street, where nobody outside it sees them.

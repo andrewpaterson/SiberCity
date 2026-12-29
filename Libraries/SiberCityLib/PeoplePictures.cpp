@@ -154,10 +154,11 @@ SPersonPicture* CPeoplePictures::Clear(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Someone in a pose, whose frames go round, and what they've in front of them.  The picture lasts until Restart.  Past
-// the most there can be, it's drawn over the last.
+// the most there can be, it's drawn over the last.  iTwist is -1 or 1 for 30 degrees left or right of uiFacing.  Whoever isn't painted facing there
+// is drawn as if they weren't twisted.
 //
 //////////////////////////////////////////////////////////////////////////
-SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried)
+SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried, int32 iTwist)
 {
 	SPersonPicture*		psPicture;
 	SPaintedWear		sPainted;
@@ -169,7 +170,7 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 	uiFace = GetFace(uiFacing);
 	if (mcPaintings.Find(psWear, &sPainted))
 	{
-		DrawPainted(psPicture, psWear, &sPainted, ePose, uiFace, uiFrame, eCarried, bMirror);
+		DrawPainted(psPicture, psWear, &sPainted, ePose, uiFace, uiFrame, eCarried, bMirror, iTwist);
 	}
 	else
 	{
@@ -234,31 +235,45 @@ static uint8 GetHeadFrame(EPersonPose ePose)
 // painted with is the modelled one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror)
+void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror, int32 iTwist)
 {
 	const SPersonPose*	psPose;
 	SPersonJoint		sHips;
 	SPersonJoint		sHead;
 	uint8				uiLegs;
 	uint8				uiTop;
+	uint8				uiTurned;
 
 	psPose = &gasPaintingPoses[ePose];
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
 	uiTop = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
-	sHips = gaaasPaintingJoints[psPainted->auiPaintings[PP_Legs]][uiFace][uiLegs].sHips;
-	sHead = AddPersonJoints(sHips, gaaasPaintingJoints[psPainted->auiPaintings[PP_Top]][uiFace][uiTop].sHead);
+	uiTurned = (iTwist == 0) ? (uint8)TURNED_NONE : (uint8)(uiFace * 2 + (((iTwist > 0) != bMirror) ? 1 : 0));		//In a mirror right's left.
+	if ((uiTurned != TURNED_NONE) && !mcPaintings.IsTurned(psPainted, uiTurned, uiLegs, uiTop, GetHeadFrame(ePose)))
+	{
+		uiTurned = TURNED_NONE;
+	}
+	if (uiTurned != TURNED_NONE)
+	{
+		sHips = mcPaintings.GetTurnedJoints(psPainted->auiPaintings[PP_Legs], uiTurned, uiLegs)->sHips;
+		sHead = AddPersonJoints(sHips, mcPaintings.GetTurnedJoints(psPainted->auiPaintings[PP_Top], uiTurned, uiTop)->sHead);
+	}
+	else
+	{
+		sHips = gaaasPaintingJoints[psPainted->auiPaintings[PP_Legs]][uiFace][uiLegs].sHips;
+		sHead = AddPersonJoints(sHips, gaaasPaintingJoints[psPainted->auiPaintings[PP_Top]][uiFace][uiTop].sHead);
+	}
 	psDest->sHead = sHead;
-	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Legs], PP_Legs, uiFace, uiLegs, gsFeet, bMirror);
+	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Legs, uiFace, uiTurned, uiLegs), gsFeet, bMirror);
 	if (psPainted->auiPaintings[PP_Pack] != PAINTING_NONE)
 	{
-		DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Pack], PP_Pack, uiFace, uiTop, sHips, bMirror);
+		DrawPaintedPart(psDest, psWear, mcPaintings.Get(psPainted->auiPaintings[PP_Pack], PP_Pack, uiFace, uiTop), sHips, bMirror);
 	}
 	else if (psWear->auiStyles[PS_Pack] != PERSON_NO_PACK)
 	{
 		DrawPart(psDest, psWear, PS_Pack, uiFace, gauiPersonPackFrames[gasPersonPoses[ePose].uiArms], sHips, bMirror);
 	}
-	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Top], PP_Top, uiFace, uiTop, sHips, bMirror);
-	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Head], PP_Head, uiFace, GetHeadFrame(ePose), sHead, bMirror);
+	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Top, uiFace, uiTurned, uiTop), sHips, bMirror);
+	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Head, uiFace, uiTurned, GetHeadFrame(ePose)), sHead, bMirror);
 	if (eCarried != TH_None)
 	{
 		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]), bMirror);
@@ -291,15 +306,23 @@ void CPeoplePictures::PutNearer(SPersonPicture* psDest, int32 x, int32 y, bool b
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror)
+SPersonPart* CPeoplePictures::GetPaintedPart(const SPaintedWear* psPainted, EPaintingPart ePart, uint8 uiFace, uint8 uiTurned, uint8 uiFrame)
 {
-	SPersonPart*	psPart;
+	return (uiTurned != TURNED_NONE) ? mcPaintings.GetTurned(psPainted->auiPaintings[ePart], ePart, uiTurned, uiFrame) : mcPaintings.Get(psPainted->auiPaintings[ePart], ePart, uiFace, uiFrame);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, SPersonPart* psPart, SPersonJoint sJoint, bool bMirror)
+{
 	SPaintedPixel*	psPixel;
 	ARGB32			sColour;
 	int32			x;
 	int32			y;
 
-	psPart = mcPaintings.Get(uiPainting, ePart, uiFace, uiFrame);
 	if ((psPart->uiWidth == 0) || (psPart->uiHeight == 0))
 	{
 		return;

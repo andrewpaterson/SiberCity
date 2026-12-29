@@ -33,23 +33,28 @@ class CCityBehaviour;
 #define CARRIER_PLACE_NONE	0xff
 #define CARRIER_DOOR_STAGES	2		//How far open its doors are drawn beside shut: half, and wide.
 
+//How far over their feet the hips of whoever sits are, and their shoulders, as people are painted.  A seat's cushion and the top of its back are there.
+#define SEATED_HIPS			(WALK_UNITS * 22 / 10)
+#define SEATED_SHOULDERS	(WALK_UNITS * 44 / 10)
+
 
 //Somewhere in a carrier for one person, from its middle on the road, in WALK_UNITS.
 struct SCarrierPlace
 {
 	int16	iAlong;		//Towards its front,
 	int16	iAcross;	//and towards its right.
-	int16	iHigh;		//Their hips, or their feet if they stand.
+	int16	iHigh;		//Their feet.
 	uint8	uiTurn;		//ECitySide, as if it pointed north.
 	uint8	uiPose;		//EPersonPose.
 	bool	bDriver;	//Nobody who's carried is ever there.
 };
 
 
-//Anything that people ride in.  It's drawn as its inside, then whoever's in it from the farthest to the nearest, then its outside, whose
-//windows are holes.  <vehicle> inside.png is the first of those and <vehicle>.png the last, and PaintCity puts a seat in the inside
-//wherever somebody sits here.  So another kind needs its pictures and a row of the table, and nothing else.  What isn't walked in has no
-//holes in <vehicle>.png: they're cut wherever there's any of its inside.
+//Anything that people ride in.  It's drawn as its inside, then whoever's in it from the farthest to the nearest, but for what's behind something of
+//its inside, then its outside, whose windows are holes.  <vehicle> inside.png is the first of those, <vehicle> inside near.png says how near each
+//pixel of that is, and <vehicle>.png is the last.  PaintCity puts a seat in the inside wherever somebody sits here, so another kind needs its
+//pictures and a row of the table, and nothing else.  What isn't walked in has no holes in <vehicle>.png: they're cut wherever there's any of its
+//inside.
 struct SCarrier
 {
 	uint8					uiKind;		//EVehicleKind.
@@ -120,6 +125,7 @@ uint8			GetCarrierDoors(int32 iStood, int32 iStands);
 bool			GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked);
 SInt32Vec3		GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, uint8 uiHeading);
 uint8			GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading);
+int8			GetCarrierTwist(uint8 uiHeading);
 
 uint16			GetVehicleOf(CCityBehaviour* pcPeople, uint16 uiWho);
 uint16			GetOwnedNumber(CCityBehaviour* pcPeople, uint16 uiOwned);

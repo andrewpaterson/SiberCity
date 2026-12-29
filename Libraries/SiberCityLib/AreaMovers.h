@@ -52,6 +52,8 @@ struct SAreaMover
 	uint16			uiAtWheel;	//A vehicle that somebody who lives in the city drives, with people in it: who does.  BEHAVIOUR_NONE for anything else.
 	CColourPicture*	pcWithin;	//If they're riding, what's seen of the inside of what they're in: they're only drawn there.  NULL for anything else.
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
+	CDepthPicture*	pcSeats;	//How near what's seen of that inside is, from iSeats: none of them is drawn that's further than it.  NULL if it isn't known.
+	int32			iSeats;
 	CDepthPicture*	pcGlass;	//How near that is, from iGlass, if it's a window of what's in the area's own picture.  NULL if it isn't.
 	int32			iGlass;
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,

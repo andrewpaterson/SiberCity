@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <stdio.h>
+#include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/TableRows.h"
@@ -42,7 +43,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PANE_HIGH		9.8
 #define WALL_THICK		.3
 #define SEAT_HALF		1.05		//Half as wide as a seat, and as deep.
-#define SEAT_BACK		1.7			//How far its back goes over it.  No higher, as whoever sits there is drawn over all of it.
+#define SEAT_THICK		.5
+#define SOFT_FURTHER	2.0			//Fine cells that a cushion or a floor counts as further off than it is, so that nobody sinks into it.
 #define WINDOW_LOW		5.0
 #define WINDOW_HIGH		8.3
 
@@ -586,6 +588,7 @@ static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier, float64 fFloo
 	float64					x;
 	float64					y;
 	float64					fHigh;
+	float64					fTop;			//Of its back.
 	int32					i;
 
 	for (i = 0; i < psCarrier->uiPlaces; i++)
@@ -599,12 +602,14 @@ static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier, float64 fFloo
 		y = (float64)psPlace->iAcross / WALK_UNITS;
 		fHigh = (float64)psPlace->iHigh / WALK_UNITS;
 		sForward = GetSideStep((ECitySide)((psPlace->uiTurn + CS_East) % CS_Max));	//Along the vehicle is east here.
-		pcInside->Box(x - SEAT_HALF, y - SEAT_HALF, fHigh - .6, x + SEAT_HALF, y + SEAT_HALF, fHigh - .1, gsSeat);
-		pcInside->Box(x - SEAT_HALF * .6, y - SEAT_HALF * .6, fFloor, x + SEAT_HALF * .6, y + SEAT_HALF * .6, fHigh - .6, gsDash);
+		fTop = fHigh + (float64)SEATED_SHOULDERS / WALK_UNITS;
+		fHigh += (float64)SEATED_HIPS / WALK_UNITS;
+		pcInside->Box(x - SEAT_HALF, y - SEAT_HALF, fHigh - SEAT_THICK, x + SEAT_HALF, y + SEAT_HALF, fHigh, gsSeat)->Soften();
+		pcInside->Box(x - SEAT_HALF * .6, y - SEAT_HALF * .6, fFloor, x + SEAT_HALF * .6, y + SEAT_HALF * .6, fHigh - SEAT_THICK, gsDash)->Soften();
 		x -= sForward.x * SEAT_HALF;
 		y -= sForward.y * SEAT_HALF;
-		pcInside->Box(x - ((sForward.x != 0) ? .2 : SEAT_HALF), y - ((sForward.y != 0) ? .2 : SEAT_HALF), fHigh - .6, x + ((sForward.x != 0) ? .2 : SEAT_HALF), y + ((sForward.y != 0) ? .2 : SEAT_HALF), fHigh + SEAT_BACK,
-			[=](const SFloat64Vec3& p, const SFloat64Vec3& n) { return (p.z > fHigh + SEAT_BACK - .3) ? gsSeatEdge : gsSeat; });
+		pcInside->Box(x - ((sForward.x != 0) ? .2 : SEAT_HALF), y - ((sForward.y != 0) ? .2 : SEAT_HALF), fHigh - SEAT_THICK, x + ((sForward.x != 0) ? .2 : SEAT_HALF), y + ((sForward.y != 0) ? .2 : SEAT_HALF), fTop,
+			[=](const SFloat64Vec3& p, const SFloat64Vec3& n) { return (p.z > fTop - .3) ? gsSeatEdge : gsSeat; });
 	}
 }
 
@@ -616,7 +621,7 @@ static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier, float64 fFloo
 //////////////////////////////////////////////////////////////////////////
 static void AddInside(CSolids* pcInside, const SCarrierShell* psShell, const SCarrierLine* psLine)
 {
-	pcInside->Box(psShell->fBack - psShell->fOnBack, -psShell->fHalfWide, psShell->fFloor - .2, psShell->fFront + psShell->fOnFront, psShell->fHalfWide, psShell->fFloor, [](const SFloat64Vec3& p, const SFloat64Vec3& n) { return ((fabs(p.y) < 1.1) && (PyMod(p.y, .55) < .2)) ? gsFloorLine : gsFloor; });
+	pcInside->Box(psShell->fBack - psShell->fOnBack, -psShell->fHalfWide, psShell->fFloor - .2, psShell->fFront + psShell->fOnFront, psShell->fHalfWide, psShell->fFloor, [](const SFloat64Vec3& p, const SFloat64Vec3& n) { return ((fabs(p.y) < 1.1) && (PyMod(p.y, .55) < .2)) ? gsFloorLine : gsFloor; })->Soften();
 	AddWall(pcInside, psShell, (psLine->d.y > 0) ? SF_Left : SF_Right);
 	AddWall(pcInside, psShell, (psLine->d.x > 0) ? SF_Back : SF_Front);
 	AddSeats(pcInside, GetCarrier(psShell->uiKind), psShell->fFloor, 0);
@@ -634,19 +639,22 @@ static void AddInside(CSolids* pcInside, const SCarrierShell* psShell, const SCa
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// psNear is how near it is, as CVehiclePictures reads it: a grey, or black where there's nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing)
+SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing, SPaint* psNear)
 {
 	SSolidSeen	sSeen;
 	SSolidSeen	sNear;
 	SPaint		sPaint;
 	float64		fBright;
+	float64		fNear;
+	int32		iGrey;
 	size		ui;
 
 	sNear.t = -1000;
 	sPaint = sNothing;
+	iGrey = 0;
 	for (ui = 0; ui < pcInside->NumSolids(); ui++)
 	{
 		if (pcInside->GetSolid(ui)->Cast(&sSeen, psLine->o, psLine->d) && (sSeen.t > sNear.t))
@@ -654,18 +662,21 @@ SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeadin
 			sNear = sSeen;
 			fBright = pcInside->GetSolid(ui)->mbKeep ? 1 : GetTurnedBrightness(sSeen.n, uiHeading);
 			sPaint = Times(sSeen.sPaint, fBright);
+			fNear = (sSeen.p.x * psLine->d.x + sSeen.p.y * psLine->d.y) / VIEW_BACK - (pcInside->GetSolid(ui)->mbSoft ? SOFT_FURTHER : 0);
+			iGrey = Greater(1, ClampByte((int32)floor(fNear * INSIDE_NEAR_UNITS + INSIDE_NEAR_MIDDLE + .5)));
 		}
 	}
+	*psNear = Truncate(iGrey, iGrey, iGrey);
 	return sPaint;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One way that it points, with its doors shut if iStage is 0.  pcInside is NULL if that's been drawn.  iBox is which box of pcOutside it's in.
+// One way that it points, with its doors shut if iStage is 0.  pcInside and pcNear are NULL if they've been drawn.  iBox is which box of pcOutside it's in.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, const SCarrierShell* psShell, uint8 uiHeading, int32 iStage, int32 iBox)
+static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcNear, CSheet* pcOutside, const SCarrierShell* psShell, uint8 uiHeading, int32 iStage, int32 iBox)
 {
 	CSolids				cInside;
 	CInt32Rect			cBox;
@@ -675,6 +686,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 	const SShellDoor*	psDoor;
 	SPaint				sPaint;
 	SPaint				sRim;
+	SPaint				sNear;
 	int32				x;
 	int32				y;
 
@@ -717,7 +729,8 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			}
 			if ((pcInside != NULL) && (sPlace.eFace != SF_None))
 			{
-				pcInside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, PaintInside(&cInside, &sLine, uiHeading, gsFrame));
+				pcInside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, PaintInside(&cInside, &sLine, uiHeading, gsFrame, &sNear));
+				pcNear->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, sNear);
 			}
 		}
 	}
@@ -750,6 +763,7 @@ static bool DrawCarrierSheet(const SCarrierShell* psShell)
 {
 	CSheet		cPainted;
 	CSheet		cInside;
+	CSheet		cNear;
 	CSheet		cOutside;
 	CSheet		cDoors;
 	CChars		szFileName;
@@ -772,10 +786,11 @@ static bool DrawCarrierSheet(const SCarrierShell* psShell)
 	if (bResult)
 	{
 		cInside.Init(cPainted.GetWidth(), cPainted.GetHeight());
+		cNear.Init(cPainted.GetWidth(), cPainted.GetHeight());
 		cOutside.Init(cPainted.GetWidth(), cPainted.GetHeight());
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 		{
-			DrawCarrier(&cPainted, &cInside, &cOutside, psShell, uiHeading, 0, uiHeading);
+			DrawCarrier(&cPainted, &cInside, &cNear, &cOutside, psShell, uiHeading, 0, uiHeading);
 		}
 
 		//Only of those that point south and west, as the doors are at its left.
@@ -784,12 +799,13 @@ static bool DrawCarrierSheet(const SCarrierShell* psShell)
 		{
 			if (i % CS_Max >= CS_South)
 			{
-				DrawCarrier(&cPainted, NULL, &cDoors, psShell, (uint8)(i % CS_Max * VEHICLE_HEADINGS_A_SIDE), i / CS_Max + 1, i);
+				DrawCarrier(&cPainted, NULL, NULL, &cDoors, psShell, (uint8)(i % CS_Max * VEHICLE_HEADINGS_A_SIDE), i / CS_Max + 1, i);
 			}
 		}
-		bResult = SaveCarrierSheet(&cInside, szName, " inside") && SaveCarrierSheet(&cOutside, szName, "") && SaveCarrierSheet(&cDoors, szName, " doors");
+		bResult = SaveCarrierSheet(&cInside, szName, " inside") && SaveCarrierSheet(&cNear, szName, " inside near") && SaveCarrierSheet(&cOutside, szName, "") && SaveCarrierSheet(&cDoors, szName, " doors");
 		cDoors.Kill();
 		cOutside.Kill();
+		cNear.Kill();
 		cInside.Kill();
 	}
 	cPainted.Kill();

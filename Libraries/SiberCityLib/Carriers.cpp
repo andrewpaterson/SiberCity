@@ -32,10 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Carriers.h"
 
 
-#define SEAT_HIGH		(WALK_UNITS * 17 / 10)	//Whoever sits by a window has their face at it.
 #define FLOOR_HIGH		(WALK_UNITS / 2)
-#define TRAIN_SEAT_HIGH	(WALK_UNITS * 3)
-#define TRAIN_CAB_HIGH	(WALK_UNITS * 27 / 10)	//Its driver sits lower, to be seen through the windscreen.
 #define TRAIN_FLOOR_HIGH	(WALK_UNITS * 18 / 10)
 #define CELLS(F)		((int16)((F) * WALK_UNITS))
 #define IN_PACE			14						//How far whoever gets in walks in a tick.
@@ -50,19 +47,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 static const SCarrierPlace	gasBusPlaces[] =
 {
 	//Along.		Across.			High.		Turn.		Pose.				Driver.
-	{CELLS(9.4),	CELLS(2.0),		SEAT_HIGH,	CS_North,	PO_SittingForward,	true},
-	{CELLS(6.4),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(3.4),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(0.4),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-2.6),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-5.6),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(8.0),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(2.2),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-0.8),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-6.4),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-9.8),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-9.8),	CELLS(0.0),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(-9.8),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(9.4),	CELLS(2.0),		FLOOR_HIGH,	CS_North,	PO_SittingForward,	true},
+	{CELLS(6.4),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(3.4),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(0.4),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-2.6),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-5.6),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(8.0),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(2.2),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-0.8),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-6.4),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-9.8),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-9.8),	CELLS(0.0),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(-9.8),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
 	{CELLS(7.7),	CELLS(0.4),		FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
 	{CELLS(6.0),	CELLS(-0.4),	FLOOR_HIGH,	CS_West,	PO_Standing,	false},
 	{CELLS(4.3),	CELLS(0.4),		FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
@@ -81,10 +78,10 @@ static const SCarrierPlace	gasBusPlaces[] =
 //A pair of seats by each window, that face each other, seven along the aisle and one inside each door.  A train is higher off the rails than a bus is off the road.
 static const SCarrierPlace	gasTrainPlaces[] =
 {
-	{CELLS(1.7),	CELLS(4.4),		TRAIN_SEAT_HIGH,	CS_North,	PO_Sitting,				false},
-	{CELLS(5.8),	CELLS(4.4),		TRAIN_SEAT_HIGH,	CS_South,	PO_Sitting,				false},
-	{CELLS(1.7),	CELLS(-4.4),	TRAIN_SEAT_HIGH,	CS_North,	PO_Sitting,				false},
-	{CELLS(5.8),	CELLS(-4.4),	TRAIN_SEAT_HIGH,	CS_South,	PO_Sitting,				false},
+	{CELLS(1.7),	CELLS(4.4),		TRAIN_FLOOR_HIGH,	CS_North,	PO_Sitting,				false},
+	{CELLS(5.8),	CELLS(4.4),		TRAIN_FLOOR_HIGH,	CS_South,	PO_Sitting,				false},
+	{CELLS(1.7),	CELLS(-4.4),	TRAIN_FLOOR_HIGH,	CS_North,	PO_Sitting,				false},
+	{CELLS(5.8),	CELLS(-4.4),	TRAIN_FLOOR_HIGH,	CS_South,	PO_Sitting,				false},
 	{CELLS(-3.0),	CELLS(4.2),		TRAIN_FLOOR_HIGH,	CS_South,	PO_StandingInPockets,	false},
 	{CELLS(-5.0),	CELLS(-4.0),	TRAIN_FLOOR_HIGH,	CS_East,	PO_Standing,			false},
 	{CELLS(-6.8),	CELLS(0.7),		TRAIN_FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
@@ -100,7 +97,7 @@ static const SCarrierPlace	gasTrainPlaces[] =
 //Behind the driver's cab there's only room to stand by the doors.
 static const SCarrierPlace	gasTrainFrontPlaces[] =
 {
-	{CELLS(5.3),	CELLS(2.4),		TRAIN_CAB_HIGH,		CS_North,	PO_SittingForward,		true},
+	{CELLS(5.3),	CELLS(2.4),		TRAIN_FLOOR_HIGH,	CS_North,	PO_SittingForward,		true},
 	{CELLS(-3.0),	CELLS(4.2),		TRAIN_FLOOR_HIGH,	CS_South,	PO_StandingInPockets,	false},
 	{CELLS(-5.0),	CELLS(-4.0),	TRAIN_FLOOR_HIGH,	CS_East,	PO_Standing,			false},
 	{CELLS(-6.8),	CELLS(0.7),		TRAIN_FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
@@ -397,12 +394,23 @@ SInt32Vec3 GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest of the four sides, as people are painted facing no other way.
+// The nearest of the four sides to the way that they face.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading)
 {
 	return (uint8)(((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) / VEHICLE_HEADINGS_A_SIDE + psPlace->uiTurn) % CS_Max);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much further to the right than that they really face, of VEHICLE_HEADINGS: -1, 0 or 1.
+//
+//////////////////////////////////////////////////////////////////////////
+int8 GetCarrierTwist(uint8 uiHeading)
+{
+	return (int8)((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) % VEHICLE_HEADINGS_A_SIDE - VEHICLE_HEADINGS_A_SIDE / 2);
 }
 
 

@@ -1,6 +1,7 @@
-Status: all of parts A and B, steps 1 to 13, built by 2026-12-29, but not step 1b, which came later. Run on Linux; the
-  Windows suites are still to be run
-Next: step 1b, seats that work like the city's chairs, in every vehicle. It may be started
+Status: all of it built by 2026-12-29: parts A and B, steps 1 to 13, and step 1b. Run on Linux; the Windows suites are
+  still to be run
+Next: nothing but the user's answers. The ambulance's patient and the police's prisoners wait for
+  PossessionsCrimeAndGangsPlan.txt
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -63,7 +64,7 @@ What comes of it:
 1. The platform and one bus. The top is today's painted bus with its windows cut out and the painted figures gone. The
    base comes from a new model of the inside.
    - People are painted facing four ways and a bus points twelve, so on a corner each takes the nearest of the four.
-     That's until they're painted facing all twelve: see step 1b.
+     That's until they're painted facing all twelve, which the drawing is ready for: see step 1b.
    - Trains and through traffic get an outsider at the wheel: a made-up person who doesn't live in the city, always
      the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
    - Built 2026-12-28. The kinds and their places are the table in Carriers.cpp, and PaintCity's "vehicles carriers"
@@ -71,9 +72,9 @@ What comes of it:
    - Only buses can be seen into. A train or through traffic is pressed anywhere for its driver.
    - Nobody's found by pressing a vehicle that's drawn over them any more.
    - The busiest street takes 2.8 ms to draw, about 3% more than before.
-1b. Seats that work like the city's chairs, in the bus first. Added 2026-12-29, ready to start.
-   - Today nobody in a bus is compared with its inside, so a seat's back never covers anybody. Its cushions are as high
-     as people's feet, so they float about 2 fine cells over them.
+1b. Seats that work like the city's chairs, in the bus first. Added 2026-12-29.
+   - Before it nobody in a bus was compared with its inside, so a seat's back never covered anybody. Its cushions were as
+     high as people's feet, so they floated about 2 fine cells over them.
    - The inside gets its depths, and people are drawn in the order above.
    - People's feet go down to about the floor, and the cushions come up under their hips. One table sets both.
    - Seat backs go up to about the shoulders. Faces must still show in the windows.
@@ -86,6 +87,15 @@ What comes of it:
      with the nearest of the four, so that pictures can be added a person at a time.
    - Tested for every seat and all twelve ways: the back covers whoever faces away and never the face of whoever faces
      us, and hips are on the cushion.
+   - Built 2026-12-29, for all thirteen kinds at once, as the rule is the same. The places' heights in Carriers.cpp are
+     where feet are, and SEATED_HIPS and SEATED_SHOULDERS in Carriers.h say how far over them cushions and backs go.
+     PaintCity's "vehicles carriers" makes each inside's depths, <vehicle> inside near.png.
+   - Only what's behind the glass of a car, van or truck is there, so for those it's tested that no head is hidden.
+   - A train's driver has a wall behind them and the controls before them, so only their head and shoulders are seen.
+   - Whoever's been painted facing the ways between has <name> turned.png beside their painting. PersonPaintings.h says how
+     it's laid out. Nobody has one yet.
+   - The busiest street takes 2.7 ms to draw, the crowded station 3.7 and the docks 1.3, against 2.6, 3.8 and 1.3 without
+     it, timed at the same moment.
 2. Every bus. Doors open at stops, and people standing in the aisle. A bus held 40, and the limit
    becomes what really fits.
    - Built 2026-12-28. A bus holds 24: 12 sit, 10 stand along the aisle and one stands inside each door. A child at
@@ -110,7 +120,7 @@ What comes of it:
      of the city's time instead of 19, and 199 and 174 give up and walk, where 63 and 126 did. The busiest street draws
      as fast as before.
 4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
-   Seats and depths are as in step 1b, for the drivers and whoever's sitting. That isn't done yet.
+   Seats and depths are as in step 1b, for the drivers and whoever's sitting.
    - Built 2026-12-28. A train holds 148, what fits: 4 sit and 9 stand in each length, and 5 stand behind the driver.
      Whoever gets on goes to the length nearest where they stand. Its doors open on the platform's side.
    - Its driver is still an outsider, and is seen at the front.
@@ -120,7 +130,7 @@ What comes of it:
 5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
    show empty seats.
    - Windows are cut from the painted pictures in every colour, and the inside is modelled with seats and depths as in
-     step 1b. Open doors are still drawn over it. The seats and depths aren't done yet.
+     step 1b. Open doors are still drawn over it.
    - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
      They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
      the user. If heads don't fit, they stay closed.
@@ -268,7 +278,7 @@ What you've decided (2026-12-28)
 - Seats and people in every kind of vehicle in steps 4 and 5, not only in the bus and trains (2026-12-29).
 - Steps 1b, 2, 4 and 5 may be done one after another without asking again, but for the sample cars in step 5, which the
   user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29). By then all
-  but 1b had been built in another session, on the user's word of the day before to build parts A and B.
+  but 1b had been built in another session, on the user's word of the day before to build parts A and B. 1b followed.
 
 Questions for you
 =================
@@ -281,7 +291,8 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    a hundred, as nobody without work lives near enough to it. Say if that's too many. Those with far to go to work are
    also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.
 3. The car and the wedge saloon. You wanted to see them before the rest were made. They came out well enough that I went
-   on, so all seven kinds can be looked at together: ~/tmp/transport-step5. Say if any should be done differently.
+   on, so all seven kinds can be looked at together: ~/tmp/transport-step1b, which has the bus and the trains too, with
+   their tops off and on. Say if any should be done differently.
 4. Cars in a lift. A tall tower's one shaft has up to five cars that take turns at its doors, or lobbies would fill up, as
    a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.
 5. Window cleaners, crane drivers and bargees. They're outsiders, as train drivers are. Should they be people from the

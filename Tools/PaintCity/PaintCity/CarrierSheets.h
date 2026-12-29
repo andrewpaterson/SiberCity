@@ -36,7 +36,7 @@ struct SCarrierLine
 
 
 void	FindCarrierLine(int32 x, int32 y, uint8 uiHeading, SCarrierLine* psLine);				//Through a pixel of a sheet's box to the eye.
-SPaint	PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing);	//The nearest of what's in it, or sNothing.
+SPaint	PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing, SPaint* psNear);	//The nearest of what's in it, or sNothing, and how near that is.
 bool	SaveCarrierSheet(CSheet* pcSheet, const char* szVehicle, const char* szWhich);
 
 bool	DrawCarrierSheets(int iArguments, char** aszArguments);	//The insides of what people ride in, and its outsides with their windows cut out, in Pictures/Vehicles.

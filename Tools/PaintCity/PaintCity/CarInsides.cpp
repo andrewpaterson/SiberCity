@@ -38,6 +38,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PANE_ROUND		2.0		//How many pixels round that is.
 #define SEAT_WIDE		1.1		//Half of it.
 #define SEAT_THICK		.45
+#define CAR_FLOOR		.6
 #define INSIDE_LIGHT	.8		//Nothing's lit in one but its dials.
 
 
@@ -72,9 +73,7 @@ struct SCarInside
 	float64			fBack;						//Of the room that's seen.
 	float64			fFront;
 	float64			fHalfWide;
-	float64			fSill;						//Under its side windows,
-	float64			fSeat;						//its seats,
-	float64			fRest;						//and the tops of their backs.
+	float64			fSill;						//Under its side windows.
 };
 
 
@@ -150,13 +149,13 @@ static const SCarPane	gasRubbishPanes[] =
 //The dark glass, and not the streaks of light on it: those stay.
 static const SCarInside	gasInsides[] =
 {
-	{VK_Car,			gasCarPanes,		NUM_ROWS(gasCarPanes),			{{42, 45, 53, false}, {46, 50, 57, false}, {29, 28, 35, false}, {59, 65, 66, false}},		{112, 56, 48, false},	-5.4,	3.6,	3.4,	3.8,	2.2,	4.5},
-	{VK_Saloon,			gasSaloonPanes,		NUM_ROWS(gasSaloonPanes),		{{41, 48, 55, false}, {14, 18, 25, false}, {13, 18, 23, false}, {36, 44, 48, false}},		{126, 110, 84, false},	-5.8,	2.4,	3.4,	2.8,	1.4,	3.7},
-	{VK_Van,			gasVanPanes,		NUM_ROWS(gasVanPanes),			{{20, 25, 30, false}, {17, 22, 26, false}, {22, 29, 33, false}, {13, 17, 22, false}},		{66, 88, 92, false},	2.2,	7.6,	3.6,	3,		2.4,	5},
-	{VK_Truck,			gasTruckPanes,		NUM_ROWS(gasTruckPanes),		{{13, 14, 20, false}, {16, 21, 26, false}, {21, 24, 30, false}},						{116, 58, 48, false},	3.6,	7.8,	3.7,	4.2,	3.2,	5.6},
-	{VK_Police,			gasPolicePanes,		NUM_ROWS(gasPolicePanes),		{{16, 22, 26, false}, {16, 20, 23, false}, {14, 18, 20, false}, {22, 29, 33, false}},		{66, 74, 92, false},	-5,		3.2,	3.5,	3.7,	2.4,	4.6},
-	{VK_Ambulance,		gasAmbulancePanes,	NUM_ROWS(gasAmbulancePanes),	{{33, 47, 57, false}, {28, 41, 51, false}, {22, 35, 42, false}, {97, 119, 131, false}, {70, 92, 103, false}},	{62, 104, 108, false},	2.6,	6.8,	3.6,	4.6,	3.4,	5.8},
-	{VK_RubbishTruck,	gasRubbishPanes,	NUM_ROWS(gasRubbishPanes),		{{19, 26, 30, false}, {25, 33, 36, false}, {21, 29, 32, false}, {13, 18, 22, false}},		{96, 82, 60, false},	3.6,	7.8,	3.7,	4.4,	3.4,	5.9},
+	{VK_Car,			gasCarPanes,		NUM_ROWS(gasCarPanes),			{{42, 45, 53, false}, {46, 50, 57, false}, {29, 28, 35, false}, {59, 65, 66, false}},		{112, 56, 48, false},	-5.4,	3.6,	3.4,	3.8},
+	{VK_Saloon,			gasSaloonPanes,		NUM_ROWS(gasSaloonPanes),		{{41, 48, 55, false}, {14, 18, 25, false}, {13, 18, 23, false}, {36, 44, 48, false}},		{126, 110, 84, false},	-5.8,	2.4,	3.4,	2.8},
+	{VK_Van,			gasVanPanes,		NUM_ROWS(gasVanPanes),			{{20, 25, 30, false}, {17, 22, 26, false}, {22, 29, 33, false}, {13, 17, 22, false}},		{66, 88, 92, false},	2.2,	7.6,	3.6,	3},
+	{VK_Truck,			gasTruckPanes,		NUM_ROWS(gasTruckPanes),		{{13, 14, 20, false}, {16, 21, 26, false}, {21, 24, 30, false}},						{116, 58, 48, false},	3.6,	7.8,	3.7,	4.2},
+	{VK_Police,			gasPolicePanes,		NUM_ROWS(gasPolicePanes),		{{16, 22, 26, false}, {16, 20, 23, false}, {14, 18, 20, false}, {22, 29, 33, false}},		{66, 74, 92, false},	-5,		3.2,	3.5,	3.7},
+	{VK_Ambulance,		gasAmbulancePanes,	NUM_ROWS(gasAmbulancePanes),	{{33, 47, 57, false}, {28, 41, 51, false}, {22, 35, 42, false}, {97, 119, 131, false}, {70, 92, 103, false}},	{62, 104, 108, false},	2.6,	6.8,	3.6,	4.6},
+	{VK_RubbishTruck,	gasRubbishPanes,	NUM_ROWS(gasRubbishPanes),		{{19, 26, 30, false}, {25, 33, 36, false}, {21, 29, 32, false}, {13, 18, 22, false}},		{96, 82, 60, false},	3.6,	7.8,	3.7,	4.4},
 };
 
 
@@ -279,7 +278,7 @@ static bool IsGlass(const SCarInside* psInside, const SPaint& sPaint, int32 iNea
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A seat with a back to it wherever somebody sits, what's in front of whoever drives, and the insides of its doors below the glass.  Through what's over
+// A seat wherever somebody sits, as high as they are (SEATED_HIPS), with a back to it that their head's over, what's in front of whoever drives, and the insides of its doors below the glass.  Through what's over
 // those the street's as dark as the glass was painted.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -289,22 +288,25 @@ static void AddCarInside(CSolids* pcInside, const SCarInside* psInside)
 	SPaint			sBack;
 	float64			fAlong;
 	float64			fAcross;
+	float64			fHips;
+	float64			fShoulders;
 	int32			i;
 
 	psCarrier = GetCarrier(psInside->uiKind);
 	sBack = Times(psInside->sSeat, .82);
-	pcInside->Box(psInside->fBack, -psInside->fHalfWide, .4, psInside->fFront, psInside->fHalfWide, .6, gsCarFloor);
-	pcInside->Box(psInside->fBack, psInside->fHalfWide - .2, .6, psInside->fFront, psInside->fHalfWide, psInside->fSill, gsLining);
-	pcInside->Box(psInside->fBack, -psInside->fHalfWide, .6, psInside->fFront, .2 - psInside->fHalfWide, psInside->fSill, gsLining);
-	pcInside->Box(psInside->fBack - .2, -psInside->fHalfWide, .6, psInside->fBack, psInside->fHalfWide, psInside->fSill, gsLining);
-	pcInside->Box(psInside->fFront - .9, -psInside->fHalfWide, .6, psInside->fFront, psInside->fHalfWide, psInside->fSill - .1, gsDashboard);
+	pcInside->Box(psInside->fBack, -psInside->fHalfWide, CAR_FLOOR - .2, psInside->fFront, psInside->fHalfWide, CAR_FLOOR, gsCarFloor)->Soften();
+	pcInside->Box(psInside->fBack, psInside->fHalfWide - .2, CAR_FLOOR, psInside->fFront, psInside->fHalfWide, psInside->fSill, gsLining);
+	pcInside->Box(psInside->fBack, -psInside->fHalfWide, CAR_FLOOR, psInside->fFront, .2 - psInside->fHalfWide, psInside->fSill, gsLining);
+	pcInside->Box(psInside->fBack - .2, -psInside->fHalfWide, CAR_FLOOR, psInside->fBack, psInside->fHalfWide, psInside->fSill, gsLining);
+	pcInside->Box(psInside->fFront - .9, -psInside->fHalfWide, CAR_FLOOR, psInside->fFront, psInside->fHalfWide, psInside->fSill - .1, gsDashboard);
 	for (i = 0; i < psCarrier->uiPlaces; i++)
 	{
 		fAlong = (float64)psCarrier->asPlaces[i].iAlong / WALK_UNITS;
 		fAcross = (float64)psCarrier->asPlaces[i].iAcross / WALK_UNITS;
-		pcInside->Box(fAlong - SEAT_WIDE, fAcross - SEAT_WIDE, .6, fAlong + SEAT_WIDE, fAcross + SEAT_WIDE, psInside->fSeat, psInside->sSeat);
-		pcInside->Box(fAlong - SEAT_WIDE - SEAT_THICK, fAcross - SEAT_WIDE, .6, fAlong - SEAT_WIDE, fAcross + SEAT_WIDE, psInside->fRest - .5, sBack);
-		pcInside->Box(fAlong - SEAT_WIDE - SEAT_THICK, fAcross - SEAT_WIDE * .5, psInside->fRest - .5, fAlong - SEAT_WIDE, fAcross + SEAT_WIDE * .5, psInside->fRest + .3, psInside->sSeat);
+		fHips = (float64)(psCarrier->asPlaces[i].iHigh + SEATED_HIPS) / WALK_UNITS;
+		fShoulders = (float64)(psCarrier->asPlaces[i].iHigh + SEATED_SHOULDERS) / WALK_UNITS;
+		pcInside->Box(fAlong - SEAT_WIDE, fAcross - SEAT_WIDE, fHips - SEAT_THICK, fAlong + SEAT_WIDE, fAcross + SEAT_WIDE, fHips, psInside->sSeat)->Soften();
+		pcInside->Box(fAlong - SEAT_WIDE - SEAT_THICK, fAcross - SEAT_WIDE, fHips - SEAT_THICK, fAlong - SEAT_WIDE, fAcross + SEAT_WIDE, fShoulders, sBack);
 		if (psCarrier->asPlaces[i].bDriver)
 		{
 			pcInside->Box(psInside->fFront - .95, fAcross - .4, psInside->fSill - .6, psInside->fFront - .9, fAcross + .4, psInside->fSill - .3, gsDials)->Keep();
@@ -318,13 +320,14 @@ static void AddCarInside(CSolids* pcInside, const SCarInside* psInside)
 // One way that it points.  A pixel that isn't the glass's stays clear, and is seen as it's painted.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawCarInside(CSheet* pcSheet, CVehiclePictures* pcVehicles, const SCarInside* psInside, uint8 uiHeading)
+static void DrawCarInside(CSheet* pcSheet, CSheet* pcNear, CVehiclePictures* pcVehicles, const SCarInside* psInside, uint8 uiHeading)
 {
 	CSolids				cSolids;
 	CSheet				cPainted;
 	SCarrierLine		sLine;
 	SVehiclePicture*	psPicture;
 	SPaint				sPaint;
+	SPaint				sNear;
 	float64				fWithin;
 	int32				x;
 	int32				y;
@@ -349,9 +352,10 @@ static void DrawCarInside(CSheet* pcSheet, CVehiclePictures* pcVehicles, const S
 				continue;
 			}
 			FindCarrierLine(x, y, uiHeading, &sLine);
-			sPaint = PaintInside(&cSolids, &sLine, uiHeading, gsNoPaint);
+			sPaint = PaintInside(&cSolids, &sLine, uiHeading, gsNoPaint, &sNear);
 			sPaint = (sPaint.r + sPaint.g + sPaint.b == 0) ? psInside->asGlass[0] : Times(sPaint, INSIDE_LIGHT);
 			pcSheet->SetPaint(uiHeading % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, uiHeading / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y, sPaint);
+			pcNear->SetPaint(uiHeading % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, uiHeading / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y, sNear);
 		}
 	}
 	cSolids.Kill();
@@ -370,6 +374,7 @@ bool DrawCarInsides(void)
 	CPropPictures		cPictures;
 	CVehiclePictures	cVehicles;
 	CSheet				cSheet;
+	CSheet				cNear;
 	uint8				uiHeading;
 	bool				bResult;
 	size				ui;
@@ -381,11 +386,14 @@ bool DrawCarInsides(void)
 	for (ui = 0; ui < NUM_ROWS(gasInsides); ui++)
 	{
 		cSheet.Init(VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
+		cNear.Init(VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 		{
-			DrawCarInside(&cSheet, &cVehicles, &gasInsides[ui], uiHeading);
+			DrawCarInside(&cSheet, &cNear, &cVehicles, &gasInsides[ui], uiHeading);
 		}
 		bResult = SaveCarrierSheet(&cSheet, gasVehicleKinds[gasInsides[ui].uiKind].szName, " inside") && bResult;
+		bResult = SaveCarrierSheet(&cNear, gasVehicleKinds[gasInsides[ui].uiKind].szName, " inside near") && bResult;
+		cNear.Kill();
 		cSheet.Kill();
 	}
 	cVehicles.Kill();

@@ -502,14 +502,13 @@ void TestPersonThings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One pixel in each frame, at its joint: legs in their own colour, a top of skin, a head of hair and a pack.
+// One pixel in each frame, at its joint: legs in their own colour, a top of skin, a head of hair and a pack.  The first of them has uiRed.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawPaintingSheet(CColourPicture* pcDest)
+void DrawPaintingSheet(CColourPicture* pcDest, SInt32Vec2 sSize, int32 iFaces, uint32 uiRed)
 {
 	static const uint32		auiWhose[PP_Max] = {0, 128, 0, 255};
 	const SPaintingCell*	psCell;
-	SInt32Vec2				sSize;
 	int32					iPart;
 	int32					iFace;
 	int32					iFrame;
@@ -517,25 +516,24 @@ void DrawPaintingSheet(CColourPicture* pcDest)
 	int32					iX;
 	int32					iY;
 
-	sSize = GetPaintingSheetSize();
 	pcDest->Init(sSize.x, sSize.y);
 	iTop = 0;
 	for (iPart = 0; iPart < PP_Max; iPart++)
 	{
 		psCell = &gasPaintingCells[iPart];
-		for (iFace = 0; iFace < PERSON_FACES; iFace++)
+		for (iFace = 0; iFace < iFaces; iFace++)
 		{
 			for (iFrame = 0; iFrame < psCell->uiFrames; iFrame++)
 			{
 				iX = iFrame * psCell->uiWidth + psCell->uiLeft;
 				iY = iTop + psCell->uiUp;
-				pcDest->Set(iX, iY, Set32BitColour((uint32)(10 + iPart), (uint32)20, (uint32)30, (uint32)255));
+				pcDest->Set(iX, iY, Set32BitColour(uiRed + (uint32)iPart, (uint32)20, (uint32)30, (uint32)255));
 				pcDest->Set(iX + sSize.x / 2, iY, Set32BitColour((uint32)(PERSON_NEAR_MIDDLE + iPart), auiWhose[iPart], (uint32)100, (uint32)255));
 			}
 			iTop += psCell->uiHeight;
 		}
 	}
-	AssertInt(sSize.y, iTop);
+	AssertInt(GetPaintingSheetSize(iFaces).y, iTop);
 }
 
 
@@ -724,7 +722,7 @@ void TestPersonPaintings(void)
 
 	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
 	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Painted"));
-	DrawPaintingSheet(&cSheet);
+	DrawPaintingSheet(&cSheet, GetPaintingSheetSize(), PERSON_FACES, 10);
 	uiPunk = SavePaintingNamed(&cSheet, "punk");
 	uiGuard = SavePaintingNamed(&cSheet, "guard");
 	uiMedic = SavePaintingNamed(&cSheet, "medicwoman");
@@ -868,6 +866,95 @@ void TestPersonPaintings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's painted facing the ways between is drawn from that, mirrored for those either side of south and north.  Anybody else, and a pose that isn't
+// painted so, is drawn as they are the nearest way.  Its files are those that TestPersonPaintings made.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestTurnedPaintings(void)
+{
+	static const uint8	aauiRows[CS_Max][2] = {{3, 2}, {0, 1}, {1, 0}, {2, 3}};		//Which of the TURNED_FACES is left of each side, and right of it.
+	CPeoplePictures		cPeople;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	SPersonWear			sWear;
+	SPersonPicture*		psPicture;
+	SInt32Vec2			sSize;
+	uint8				uiPunk;
+	uint8				uiSide;
+	int32				iTwist;
+	int32				iTop;
+	int32				iFace;
+	int32				iFrame;
+	int32				iRow;
+	int32				iX;
+	int32				iWrong;
+
+	uiPunk = FindPaintingNamed("punk");
+	sSize = GetTurnedSheetSize();
+	DrawPaintingSheet(&cSheet, sSize, TURNED_FACES, 50);
+	iTop = GetPaintingSheetSize(TURNED_FACES).y;
+	for (iFace = 0; iFace < TURNED_FACES; iFace++)
+	{
+		for (iFrame = 0; iFrame < PAINTING_FRAMES; iFrame++)
+		{
+			cSheet.Set(iFrame, iTop + iFace * 2, Set32BitColour((uint32)(129 + iFace), (uint32)(128 - 14), (uint32)130, (uint32)255));
+			cSheet.Set(iFrame, iTop + iFace * 2 + 1, Set32BitColour((uint32)128, (uint32)(128 - 15), (uint32)128, (uint32)255));
+		}
+	}
+
+	//Nobody's painted leaning so.
+	for (iFace = 0; iFace < TURNED_FACES; iFace++)
+	{
+		cSheet.Set(gasPaintingPoses[PO_Leaning].uiLegs * gasPaintingCells[PP_Legs].uiWidth + gasPaintingCells[PP_Legs].uiLeft, iFace * gasPaintingCells[PP_Legs].uiHeight + gasPaintingCells[PP_Legs].uiUp, COLOUR_CLEAR);
+	}
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiPunk, true);
+	AssertTrue(szFileName.Contains("punk turned.png"));
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	cSheet.Kill();
+
+	MakePersonWear(&sWear, 3, AG_Grown, false);
+	sWear.auiStyles[PS_Top] = WT_Vest;
+	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
+	sWear.auiStyles[PS_Legs] = WL_StrappedBoots;
+	sWear.auiStyles[PS_Head] = WH_Mohawk;
+	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;
+	cPeople.Init(TEST_PEOPLE_PICTURES);
+	iWrong = 0;
+	for (uiSide = 0; uiSide < CS_Max; uiSide++)
+	{
+		iX = IsAlongX(uiSide) ? 0 : -1;
+		for (iTwist = -1; iTwist <= 1; iTwist++)
+		{
+			cPeople.Restart();
+			psPicture = cPeople.Draw(&sWear, PO_Sitting, uiSide, 0, TH_None, iTwist);
+			iWrong += (Get8BitRedColour(psPicture->cColours.Get(PERSON_FEET_X + iX, PERSON_FEET_Y)) == ((iTwist == 0) ? 10 : 50)) ? 0 : 1;
+			if (iTwist != 0)
+			{
+				iRow = aauiRows[uiSide][(iTwist > 0) ? 1 : 0];
+				iWrong += (psPicture->sHead.iX == iRow + 1) ? 0 : 1;
+				iWrong += (psPicture->sHead.iY == -29) ? 0 : 1;
+				iWrong += (psPicture->cColours.Get(PERSON_FEET_X + ((iX == 0) ? (iRow + 1) : (-iRow - 2)), PERSON_FEET_Y - 29) == GetColour(GetWearColour(&sWear, PS_Head, PT_Hair))) ? 0 : 1;
+			}
+			psPicture = cPeople.Draw(&sWear, PO_Leaning, uiSide, 0, TH_None, iTwist);
+			iWrong += (Get8BitRedColour(psPicture->cColours.Get(PERSON_FEET_X + iX, PERSON_FEET_Y)) == 10) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+
+	//A guard isn't painted so.
+	sWear.auiStyles[PS_Top] = WT_Armour;
+	sWear.auiStyles[PS_Middle] = WM_Armour;
+	sWear.auiStyles[PS_Legs] = WL_Armour;
+	sWear.auiStyles[PS_Head] = WH_Helmet;
+	psPicture = cPeople.Draw(&sWear, PO_Sitting, CS_East, 0, TH_None, 1);
+	AssertInt(10, (int32)Get8BitRedColour(psPicture->cColours.Get(PERSON_FEET_X, PERSON_FEET_Y)));
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Feet that are on the ground go further back in one picture of a run than in one of a walk.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -903,6 +990,7 @@ void TestPeoplePictures(void)
 	TestPersonThings();
 	TestPaintingTables();
 	TestPersonPaintings();
+	TestTurnedPaintings();
 	TestEveryonePainted();
 
 	ImageChannelDescriptorKill();

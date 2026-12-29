@@ -36,6 +36,31 @@ static const SVehicleSheet	gsWholeSheet = {VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX,
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void SVehiclePicture::Init(void)
+{
+	cColours.Init();
+	cDepths.Init();
+	cSeats.Init();
+	sCorner.Init(0, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SVehiclePicture::Kill(void)
+{
+	cSeats.Kill();
+	cDepths.Kill();
+	cColours.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The way a vehicle goes, a step long.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -61,23 +86,17 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 	psPicture = &maaaasDoors[0][0][0][0];
 	for (i = 0; i < VEHICLE_DOOR_KINDS * VEHICLE_COLOURS * VD_Max * VEHICLE_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cColours.Init();
-		psPicture->cDepths.Init();
-		psPicture->sCorner.Init(0, 0);
+		psPicture->Init();
 	}
 	psPicture = &maaaasOpen[0][0][0][0];
 	for (i = 0; i < VK_Max * VEHICLE_COLOURS * CARRIER_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cColours.Init();
-		psPicture->cDepths.Init();
-		psPicture->sCorner.Init(0, 0);
+		psPicture->Init();
 	}
 	psPicture = &maaasOpenInsides[0][0][0];
 	for (i = 0; i < VK_Max * CARRIER_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cColours.Init();
-		psPicture->cDepths.Init();
-		psPicture->sCorner.Init(0, 0);
+		psPicture->Init();
 	}
 	for (iKind = 0; (iKind < VEHICLE_DOOR_KINDS) && (szDirectory != NULL); iKind++)
 	{
@@ -93,9 +112,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 			for (i = 0; i < VEHICLE_HEADINGS; i++)
 			{
 				psPicture = &maaasPictures[iKind][iColour][i];
-				psPicture->cColours.Init();
-				psPicture->cDepths.Init();
-				psPicture->sCorner.Init(0, 0);
+				psPicture->Init();
 			}
 			for (i = 0; (i < CS_Max) && (iKind < VEHICLE_KINDS); i++)
 			{
@@ -113,9 +130,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 		for (i = 0; i < VEHICLE_HEADINGS; i++)
 		{
 			psPicture = &maasInsides[iKind][i];
-			psPicture->cColours.Init();
-			psPicture->cDepths.Init();
-			psPicture->sCorner.Init(0, 0);
+			psPicture->Init();
 		}
 		if ((szDirectory != NULL) && (bSeenInto || GetCarrier((uint8)iKind)->bWalkedIn))
 		{
@@ -158,34 +173,29 @@ void CVehiclePictures::Kill(void)
 	psPicture = &maaaasDoors[0][0][0][0];
 	for (i = 0; i < VEHICLE_DOOR_KINDS * VEHICLE_COLOURS * VD_Max * VEHICLE_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cDepths.Kill();
-		psPicture->cColours.Kill();
+		psPicture->Kill();
 	}
 	psPicture = &maaaasOpen[0][0][0][0];
 	for (i = 0; i < VK_Max * VEHICLE_COLOURS * CARRIER_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cDepths.Kill();
-		psPicture->cColours.Kill();
+		psPicture->Kill();
 	}
 	psPicture = &maaasOpenInsides[0][0][0];
 	for (i = 0; i < VK_Max * CARRIER_DOOR_STAGES * CS_Max; i++, psPicture++)
 	{
-		psPicture->cDepths.Kill();
-		psPicture->cColours.Kill();
+		psPicture->Kill();
 	}
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
 		for (i = 0; i < VEHICLE_HEADINGS; i++)
 		{
-			maasInsides[iKind][i].cDepths.Kill();
-			maasInsides[iKind][i].cColours.Kill();
+			maasInsides[iKind][i].Kill();
 		}
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
 			for (i = 0; i < VEHICLE_HEADINGS; i++)
 			{
-				maaasPictures[iKind][iColour][i].cDepths.Kill();
-				maaasPictures[iKind][iColour][i].cColours.Kill();
+				maaasPictures[iKind][iColour][i].Kill();
 			}
 		}
 	}
@@ -351,11 +361,19 @@ void CVehiclePictures::LoadSheet(const char* szDirectory, uint8 uiKind, const SV
 void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
 {
 	CColourPicture		cSheet;
+	CColourPicture		cNear;
 	CChars				szName;
 	CChars				szFileName;
 	CInt32Rect			cBox;
 	uint8				uiHeading;
 
+	szName.Init(gasVehicleKinds[uiKind].szName);
+	szName.Append(" inside near");
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", szName.Text());
+	cNear.Init();
+	cNear.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
+	szFileName.Kill();
+	szName.Kill();
 	szName.Init(gasVehicleKinds[uiKind].szName);
 	szName.Append(" inside");
 	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", szName.Text());
@@ -369,18 +387,50 @@ void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
 				GetSheetBox(&cBox, uiHeading, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
 				CutTurn(&cSheet, &maasInsides[uiKind][uiHeading], &cBox, VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y);
 				CutWindows(uiKind, uiHeading);
+				ReadSeats(&maasInsides[uiKind][uiHeading], &cNear, uiHeading);
 				continue;
 			}
 			CutInside(&cSheet, &maasInsides[uiKind][uiHeading], &maaasPictures[uiKind][0][uiHeading], uiKind, uiHeading);
+			ReadSeats(&maasInsides[uiKind][uiHeading], &cNear, uiHeading);
 		}
 		if (GetCarrier(uiKind)->bWalkedIn)
 		{
-			LoadOpen(szDirectory, uiKind, &cSheet);
+			LoadOpen(szDirectory, uiKind, &cSheet, &cNear);
 		}
 	}
 	cSheet.Kill();
+	cNear.Kill();
 	szFileName.Kill();
 	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near its seats, its poles and the rest of it are, from the sheet that says so.  Without one nobody's behind any of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::ReadSeats(SVehiclePicture* psInside, CColourPicture* pcNear, uint8 uiHeading)
+{
+	CInt32Rect	cBox;
+	int32		iGrey;
+	int32		x;
+	int32		y;
+
+	if ((pcNear->GetWidth() == 0) || (psInside->cColours.GetWidth() == 0))
+	{
+		return;
+	}
+	GetSheetBox(&cBox, uiHeading, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+	psInside->cSeats.Init(psInside->cColours.GetWidth(), psInside->cColours.GetHeight());
+	for (y = 0; y < psInside->cColours.GetHeight(); y++)
+	{
+		for (x = 0; x < psInside->cColours.GetWidth(); x++)
+		{
+			iGrey = Get8BitRedColour(pcNear->Get(cBox.GetLeft() + VEHICLE_WHOLE_BOX_X + psInside->sCorner.x + x, cBox.GetTop() + VEHICLE_WHOLE_BOX_Y + psInside->sCorner.y + y));
+			psInside->cSeats.Set(x, y, (uint16)((iGrey == 0) ? 0 : (MOVER_DEPTH_MIDDLE + (iGrey - INSIDE_NEAR_MIDDLE) * DEPTH_UNITS / INSIDE_NEAR_UNITS)));
+		}
+	}
 }
 
 
@@ -456,7 +506,7 @@ void CVehiclePictures::CutInside(CColourPicture* pcInsides, SVehiclePicture* psI
 // With its doors open.  Where they aren't seen the boxes are empty, and it's shown as if they were shut.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides)
+void CVehiclePictures::LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides, CColourPicture* pcNear)
 {
 	CColourPicture		cSheet;
 	CChars				szName;
@@ -485,6 +535,7 @@ void CVehiclePictures::LoadOpen(const char* szDirectory, uint8 uiKind, CColourPi
 				continue;
 			}
 			CutInside(pcInsides, &maaasOpenInsides[uiKind][i / CS_Max][i % CS_Max], psFirst, uiKind, uiHeading);
+			ReadSeats(&maaasOpenInsides[uiKind][i / CS_Max][i % CS_Max], pcNear, uiHeading);
 			for (uiColour = VEHICLE_COLOURS; uiColour > 0; uiColour--)
 			{
 				psPicture = &maaaasOpen[uiKind][uiColour - 1][i / CS_Max][i % CS_Max];

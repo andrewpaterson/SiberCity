@@ -71,7 +71,7 @@ public:
 	void				Kill(void);
 
 	void				Restart(void);
-	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None);
+	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None, int32 iTwist = 0);
 	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
 	void				DrawTouches(SPersonPicture* psDest, const SPersonShown* psShown, uint32 uiTick);
 	const char*			GetProblems(void);
@@ -83,8 +83,9 @@ protected:
 	SPersonPicture*		Clear(void);
 	void				DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror);
 	void				DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
-	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
-	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
+	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror, int32 iTwist);
+	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, SPersonPart* psPart, SPersonJoint sJoint, bool bMirror);
+	SPersonPart*		GetPaintedPart(const SPaintedWear* psPainted, EPaintingPart ePart, uint8 uiFace, uint8 uiTurned, uint8 uiFrame);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawOutline(SPersonPicture* psDest);
 	void				DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiFacing, uint32 uiTick);

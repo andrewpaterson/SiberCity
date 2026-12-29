@@ -33,8 +33,17 @@ struct SVehiclePicture
 {
 	CColourPicture	cColours;
 	CDepthPicture	cDepths;	//From its middle, and MOVER_DEPTH_MIDDLE more so that they're never less than 0.
+	CDepthPicture	cSeats;		//Of an inside: how near what's seen of it really is, as cDepths, so that whoever's in it is behind some of it.  0 for what's behind them all.
 	SInt32Vec2		sCorner;	//Where its upper left is from the vehicle's middle on the road.
+
+	void	Init(void);
+	void	Kill(void);
 };
+
+
+//<vehicle> inside near.png is as grey as each pixel is near.
+#define INSIDE_NEAR_UNITS		4		//Greys to a fine cell,
+#define INSIDE_NEAR_MIDDLE		128		//from the vehicle's middle on the road.
 
 
 //A sheet of the ways between the roads': 1, 2, 4 and 5, and under them 7, 8, 10 and 11.
@@ -75,7 +84,8 @@ struct SVehicleSheet
 //are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
 //A kind that never parks isn't a prop, so all of its ways are on its sheet, and without one it's a plain box.
 //
-//What people are seen riding in (SCarrier) has its inside on another sheet, <vehicle> inside.png, and holes in its own for windows.
+//What people are seen riding in (SCarrier) has its inside on another sheet, <vehicle> inside.png, and holes in its own for windows.  How near
+//what's seen of that is, for the seats and poles to be in front of people, is on <vehicle> inside near.png.
 //Its <vehicle> doors.png has all of its outside with its doors half open and wide, for the four ways along the roads that it stops in.
 //The inside of what isn't walked in, a car or a van, is only what's behind its glass, and the holes are cut there.
 //
@@ -101,7 +111,8 @@ protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
 	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
 	void				LoadInside(const char* szDirectory, uint8 uiKind);
-	void				LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides);
+	void				ReadSeats(SVehiclePicture* psInside, CColourPicture* pcNear, uint8 uiHeading);
+	void				LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides, CColourPicture* pcNear);
 	void				CutInside(CColourPicture* pcInsides, SVehiclePicture* psInside, SVehiclePicture* psOutside, uint8 uiKind, uint8 uiHeading);
 	void				CutWindows(uint8 uiKind, uint8 uiHeading);
 	void				LoadDoors(const char* szDirectory, uint8 uiKind);

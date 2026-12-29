@@ -63,6 +63,8 @@ void SAreaMover::Init(void)
 	uiDriven = BEHAVIOUR_NONE;
 	uiAtWheel = BEHAVIOUR_NONE;
 	pcWithin = NULL;
+	pcSeats = NULL;
+	iSeats = 0;
 	sWithin.Init(0, 0);
 	pcGlass = NULL;
 	iGlass = 0;
@@ -388,7 +390,7 @@ SPersonPicture* CAreaMovers::DrawPerson(SPersonShown* psShown, int32 iTick)
 {
 	SPersonPicture*	psPicture;
 
-	psPicture = psShown->bBaby ? mcPeople.DrawThing(TH_BabyLying, psShown->uiFacing) : mcPeople.Draw(psShown->psWear, psShown->ePose, psShown->uiFacing, psShown->uiWalked / GetFrameUnits(psShown->ePose), psShown->eCarried);
+	psPicture = psShown->bBaby ? mcPeople.DrawThing(TH_BabyLying, psShown->uiFacing) : mcPeople.Draw(psShown->psWear, psShown->ePose, psShown->uiFacing, psShown->uiWalked / GetFrameUnits(psShown->ePose), psShown->eCarried, psShown->iTwist);
 	mcPeople.DrawTouches(psPicture, psShown, (uint32)iTick);
 	return psPicture;
 }
@@ -563,6 +565,8 @@ void CAreaMovers::AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried)
 	psCarried->bLong = true;
 	psCarried->pcWithin = psInside->pcPicture;
 	psCarried->sWithin = psInside->sCorner;
+	psCarried->pcSeats = psInside->pcSeats;
+	psCarried->iSeats = psInside->iDepth;
 	for (uiPlace = masParts.NumElements(); (uiPlace > psCarrier->uiFirst + 1) && (masParts.Get(uiPlace - 1)->iDepth > psCarried->iDepth); uiPlace--)
 	{
 	}
@@ -610,6 +614,7 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	}
 	sOutside.uiFirst = masParts.NumElements();
 	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
+	sPart.pcSeats = &mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors)->cSeats;
 	masParts.Add(&sPart);
 	for (ui = 0; ui < sCarrier.psCarrier->uiPlaces; ui++)
 	{
@@ -617,7 +622,7 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 		if (psPlace->bDriver && sCarrier.bOutsider && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
 		{
 			MakeOutsiderWear(&sWear, pcPeople->GetSeed(), uiVehicle);
-			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, sCarrier.uiHeading), 0), GetCarrierPlace(psPlace, sCarrier.sPlace, sCarrier.uiHeading), 0);
+			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, sCarrier.uiHeading), 0, TH_None, GetCarrierTwist(sCarrier.uiHeading)), GetCarrierPlace(psPlace, sCarrier.sPlace, sCarrier.uiHeading), 0);
 			sPart.uiDriver = uiVehicle;
 			AddCarried(&sOutside, &sPart);
 		}
@@ -1317,12 +1322,25 @@ size CAreaMovers::NumWrong(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether its picture has anything at one of its pixels.
+// Whether its picture has anything at one of its pixels.  Whoever's riding is only seen through the holes in what they're in, and not
+// where a seat or a pole is nearer than they are.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaMovers::IsDrawnAt(SAreaMover* psMover, int32 x, int32 y)
 {
-	return (psMover->pcPicture->Get(x, y) != COLOUR_CLEAR) && ((psMover->pcWithin == NULL) || (psMover->pcWithin->Get(psMover->sCorner.x + x - psMover->sWithin.x, psMover->sCorner.y + y - psMover->sWithin.y) != COLOUR_CLEAR));
+	SInt32Vec2	sWithin;
+
+	if (psMover->pcPicture->Get(x, y) == COLOUR_CLEAR)
+	{
+		return false;
+	}
+	if (psMover->pcWithin == NULL)
+	{
+		return true;
+	}
+	sWithin.Init(psMover->sCorner.x + x - psMover->sWithin.x, psMover->sCorner.y + y - psMover->sWithin.y);
+	return (psMover->pcWithin->Get(sWithin.x, sWithin.y) != COLOUR_CLEAR) &&
+		((psMover->pcSeats == NULL) || (psMover->iDepth + psMover->pcDepths->Get(x, y) >= psMover->iSeats + psMover->pcSeats->Get(sWithin.x, sWithin.y)));
 }
 
 

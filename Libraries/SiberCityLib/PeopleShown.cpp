@@ -991,6 +991,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->psWear = mpcPeople->GetLook(uiWho);
 	psDest->bBaby = mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
+	psDest->iTwist = 0;
 	psDest->bRaised = false;
 	psDest->bInside = false;
 	psDest->bOn = false;
@@ -1094,6 +1095,7 @@ bool CPeopleShown::ShowAboard(uint16 uiWho, SPersonShown* psDest)
 	}
 	psDest->sPlace = GetCarrierPlace(psPlace, sPart.sPlace, sPart.uiHeading);
 	psDest->uiFacing = GetCarrierFacing(psPlace, sPart.uiHeading);
+	psDest->iTwist = GetCarrierTwist(sPart.uiHeading);
 	psDest->ePose = (EPersonPose)psPlace->uiPose;
 	if (psDest->eCarried != TH_None)
 	{

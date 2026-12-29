@@ -12,6 +12,8 @@ Must be redrawn
   - Sitting first, as passengers and as drivers. Those standing in the aisle are for step 2.
   - Six paintings do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now. Some
     50 painted people, so perhaps 100 to 200 generations.
+  - The game draws whoever has them, a person at a time: Pictures/People/Painted/<name> turned.png, laid out as
+    PersonPaintings.h says. A pose that isn't on it is drawn the nearest of the four ways, as now.
   - One person has been tried, on the branch painted-greenery (PaintCity's "people turning"). Seen from behind, their
     hands are in their lap, or an arm hides their thighs and their legs look like a lump.
 

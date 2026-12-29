@@ -42,7 +42,19 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_WIDTH		320
 #define TEST_CARRIER_HEIGHT		260
 #define TEST_CARRIER_HOLES		150		//Pixels: the least there is to be seen through from any side,
-#define TEST_CARRIER_OUT		20		//and the most of everyone in it that's past its edges.
+#define TEST_CARRIER_OUT		20		//and the most of everyone in it that's past its edges, but for the feet of those who sit, which aren't drawn there.
+#define TEST_SEAT_PIXELS		20		//The least of a head or a body for it to say anything.
+
+
+//What's hidden, by the inside of what they're in, of whoever sits in one place, in pixels.
+struct STestSeat
+{
+	int32	iHead;
+	int32	iHeadHidden;
+	int32	iHeadBySeats;
+	int32	iBody;			//From their shoulders to their hips.
+	int32	iBodyBySeats;
+};
 
 
 static const uint8	gauiCarrierKinds[] = {VK_Bus, VK_TrainFront, VK_TrainMiddle, VK_TrainEnd, VK_TrainStart, VK_TrainBack};
@@ -105,6 +117,10 @@ static void TestCarrierPlaces(void)
 	AssertInt(CS_West, GetCarrierFacing(psPlace, 9));
 	AssertInt(CS_West, GetCarrierFacing(psPlace, 10));
 	AssertInt(CS_North, GetCarrierFacing(psPlace, 11));
+	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+	{
+		AssertInt(uiHeading, (GetCarrierFacing(psPlace, uiHeading) * VEHICLE_HEADINGS_A_SIDE + GetCarrierTwist(uiHeading) + VEHICLE_HEADINGS) % VEHICLE_HEADINGS);
+	}
 }
 
 
@@ -237,6 +253,194 @@ static void TestOutsiders(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A sheet of a kind's, <vehicle><which>.png.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LoadCarrierSheet(CColourPicture* pcSheet, uint8 uiKind, const char* szWhich)
+{
+	CChars	szName;
+	CChars	szFileName;
+
+	szName.Init(gasVehicleKinds[uiKind].szName);
+	szName.Append(szWhich);
+	GetPaintedFileName(&szFileName, TEST_CARRIER_PICTURES, "Vehicles", szName.Text());
+	pcSheet->Init();
+	AssertTrue(pcSheet->LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX));
+	szFileName.Kill();
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Seats are the only thing in a bus or a train that's more green than red.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtSeat(CPeoplePictures* pcPeople, CColourPicture* pcInside, CColourPicture* pcNear, const SCarrierPlace* psPlace, uint8 uiHeading, uint16 uiWho, STestSeat* psSeen)
+{
+	SPersonPicture*	psPerson;
+	SPersonWear		sWear;
+	SInt32Vec3		sPlace;
+	SInt32Vec2		sAt;
+	ARGB32			sInside;
+	int32			iGrey;
+	int32			x;
+	int32			y;
+	bool			bHidden;
+	bool			bSeat;
+
+	memset(psSeen, 0, sizeof(STestSeat));
+	MakeOutsiderWear(&sWear, 1, uiWho);
+	pcPeople->Restart();
+	psPerson = pcPeople->Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, uiHeading), 0);
+	sPlace = GetCarrierPlace(psPlace, SInt32Vec3(0, 0, 0), uiHeading);
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			sAt.x = (sPlace.x - sPlace.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS) + x - PERSON_FEET_X + VEHICLE_WHOLE_BOX_X;
+			sAt.y = (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - sPlace.z * FINE_HEIGHT / WALK_UNITS + y - PERSON_FEET_Y + VEHICLE_WHOLE_BOX_Y;
+			if ((psPerson->cColours.Get(x, y) == COLOUR_CLEAR) || (sAt.x < 0) || (sAt.y < 0) || (sAt.x >= VEHICLE_WHOLE_BOX) || (sAt.y >= VEHICLE_WHOLE_BOX))
+			{
+				continue;
+			}
+			sAt.Init(sAt.x + uiHeading % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, sAt.y + uiHeading / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX);
+			sInside = pcInside->Get(sAt.x, sAt.y);
+			iGrey = Get8BitRedColour(pcNear->Get(sAt.x, sAt.y));
+			if ((sInside == COLOUR_CLEAR) || (iGrey == 0))
+			{
+				continue;
+			}
+			bHidden = sPlace.x + sPlace.y + psPerson->cDepths.Get(x, y) - MOVER_DEPTH_MIDDLE < (iGrey - INSIDE_NEAR_MIDDLE) * DEPTH_UNITS / INSIDE_NEAR_UNITS;
+			bSeat = (int32)Get8BitGreenColour(sInside) > (int32)Get8BitRedColour(sInside) + 15;
+			if (y - PERSON_FEET_Y <= psPerson->sHead.iY)
+			{
+				psSeen->iHead++;
+				psSeen->iHeadHidden += bHidden ? 1 : 0;
+				psSeen->iHeadBySeats += (bHidden && bSeat) ? 1 : 0;
+			}
+			else if (PERSON_FEET_Y - y > SEATED_HIPS * FINE_HEIGHT / WALK_UNITS)
+			{
+				psSeen->iBody++;
+				psSeen->iBodyBySeats += (bHidden && bSeat) ? 1 : 0;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whichever way it points, the backs of the seats are over whoever faces away and over nobody's face, and there's a cushion right under everyone's hips.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCarrierSeats(void)
+{
+	CPeoplePictures			cPeople;
+	CColourPicture			cInside;
+	CColourPicture			cNear;
+	const SCarrier*			psCarrier;
+	const SCarrierPlace*	psPlace;
+	SInt32Vec3				sPlace;
+	SInt32Vec2				sHips;
+	STestSeat				sSeen;
+	uint8					uiFacing;
+	uint8					uiHeading;
+	uint8					uiKind;
+	int32					iHeadsHidden;
+	int32					iFacesBySeats;
+	int32					iAway;
+	int32					iUncovered;
+	int32					iBody;
+	int32					iBodyBySeats;
+	int32					iSeats;
+	int32					iFloating;
+	int32					iOnCushion;
+	int32					iOff;
+	int32					i;
+	bool					bAway;
+
+	cPeople.Init(TEST_CARRIER_PICTURES);
+	for (uiKind = 0; uiKind < VK_Max; uiKind++)
+	{
+		psCarrier = GetCarrier(uiKind);
+		LoadCarrierSheet(&cInside, uiKind, " inside");
+		LoadCarrierSheet(&cNear, uiKind, " inside near");
+		iHeadsHidden = 0;
+		iFacesBySeats = 0;
+		iAway = 0;
+		iUncovered = 0;
+		iBody = 0;
+		iBodyBySeats = 0;
+		iSeats = 0;
+		iFloating = 0;
+		iOnCushion = 0;
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading += (uint8)((uiKind >= VK_TrainFront) ? VEHICLE_HEADINGS_A_SIDE : 1))
+		{
+			for (i = 0; i < psCarrier->uiPlaces; i++)
+			{
+				psPlace = &psCarrier->asPlaces[i];
+				if ((psPlace->uiPose != PO_Sitting) && (psPlace->uiPose != PO_SittingForward))
+				{
+					continue;
+				}
+				uiFacing = GetCarrierFacing(psPlace, uiHeading);
+				bAway = (uiFacing == CS_North) || (uiFacing == CS_West);
+				if (bAway && (uiKind == VK_TrainFront))
+				{
+					continue;		//There's a wall behind its driver.
+				}
+				LookAtSeat(&cPeople, &cInside, &cNear, psPlace, uiHeading, (uint16)i, &sSeen);
+				iHeadsHidden += ((sSeen.iHead >= TEST_SEAT_PIXELS) && (sSeen.iHeadHidden * 3 > sSeen.iHead)) ? 1 : 0;
+				if (!psCarrier->bWalkedIn)
+				{
+					continue;		//Only what's behind the glass is there.
+				}
+				iFacesBySeats += bAway ? 0 : sSeen.iHeadBySeats;
+				if (bAway && (sSeen.iBody >= TEST_SEAT_PIXELS))
+				{
+					iAway++;
+					iUncovered += (sSeen.iBodyBySeats == 0) ? 1 : 0;
+					iBody += sSeen.iBody;
+					iBodyBySeats += sSeen.iBodyBySeats;
+				}
+
+				//The middle of the cushion counts as 2 fine cells further than it is.  Something nearer may be before it.
+				sPlace = GetCarrierPlace(psPlace, SInt32Vec3(0, 0, 0), uiHeading);
+				sHips.x = (sPlace.x - sPlace.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS) + VEHICLE_WHOLE_BOX_X;
+				sHips.y = (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - (sPlace.z + SEATED_HIPS) * FINE_HEIGHT / WALK_UNITS + VEHICLE_WHOLE_BOX_Y;
+				iOff = Get8BitRedColour(cNear.Get(sHips.x + uiHeading % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, sHips.y + uiHeading / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX));
+				if (iOff == 0)
+				{
+					continue;		//In the next length of a train.
+				}
+				iOff -= INSIDE_NEAR_MIDDLE + (sPlace.x + sPlace.y) * INSIDE_NEAR_UNITS / DEPTH_UNITS - 2 * INSIDE_NEAR_UNITS;
+				iSeats++;
+				iFloating += (iOff < -2) ? 1 : 0;
+				iOnCushion += (abs(iOff) <= 2) ? 1 : 0;
+			}
+		}
+		gcLogger.Info2(gasVehicleKinds[uiKind].szName, ": ", IntToString(iHeadsHidden), " heads hidden, ", IntToString(iFacesBySeats), " pixels of faces by seats; ", IntToString(iUncovered), " of ", IntToString(iAway), " who face away uncovered, ", IntToString(iBodyBySeats), " of ", IntToString(iBody), " pixels covered; ", NULL);
+		gcLogger.Info2("on cushions ", IntToString(iOnCushion), " of ", IntToString(iSeats), ", over them ", IntToString(iFloating), NULL);
+		AssertInt(0, iHeadsHidden);
+		if (psCarrier->bWalkedIn)
+		{
+			AssertInt(0, iFacesBySeats);
+			AssertInt(0, iUncovered);
+			AssertTrue((iAway > 0) == (uiKind != VK_TrainFront));
+			AssertTrue(iBodyBySeats * 5 >= iBody);
+			AssertInt(0, iFloating);
+			AssertTrue((iOnCushion * 3 >= iSeats) || (uiKind == VK_TrainFront));		//The back of the seat's before the cushion of whoever faces away, and what's driven with before a train driver's.
+		}
+		cNear.Kill();
+		cInside.Kill();
+	}
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // There's something behind every hole, whichever way it points, and whoever sits in it hardly sticks out of it.  What does isn't drawn.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -257,6 +461,7 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 	int32					iShutHoles;
 	int32					iDoors;
 	int32					iOut;
+	int32					iBottom;
 	int32					i;
 	int32					x;
 	int32					y;
@@ -298,7 +503,8 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 			psPerson = cPeople.Draw(&sWear, (EPersonPose)psCarrier->asPlaces[i].uiPose, GetCarrierFacing(&psCarrier->asPlaces[i], uiHeading), 0);
 			sPlace = GetCarrierPlace(&psCarrier->asPlaces[i], SInt32Vec3(0, 0, 0), uiHeading);
 			sFeet.Init((sPlace.x - sPlace.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS), (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - sPlace.z * FINE_HEIGHT / WALK_UNITS);
-			for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+			iBottom = ((psCarrier->asPlaces[i].uiPose == PO_Sitting) || (psCarrier->asPlaces[i].uiPose == PO_SittingForward)) ? (PERSON_FEET_Y - SEATED_HIPS * FINE_HEIGHT / WALK_UNITS) : PERSON_PICTURE_HEIGHT;
+			for (y = 0; y < iBottom; y++)
 			{
 				for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
 				{
@@ -752,6 +958,7 @@ void TestCarriers(void)
 	}
 	TestCarrierHolds();
 	TestCarrierDoors();
+	TestCarrierSeats();
 	TestOutsiders();
 	cMaker.Init();
 	cMaker.Make(4, 320, 320);

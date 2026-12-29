@@ -25,9 +25,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void GetPaintingFileName(CChars* pszDest, const char* szDirectory, uint8 uiPainting)
+void GetPaintingFileName(CChars* pszDest, const char* szDirectory, uint8 uiPainting, bool bTurned)
 {
-	GetPaintedFileName(pszDest, szDirectory, "People" _FS_ "Painted", gasPersonPaintings[uiPainting].szName);
+	CChars	szName;
+
+	szName.Init(gasPersonPaintings[uiPainting].szName);
+	szName.Append(bTurned ? " turned" : "");
+	GetPaintedFileName(pszDest, szDirectory, "People" _FS_ "Painted", szName.Text());
+	szName.Kill();
 }
 
 
@@ -37,7 +42,7 @@ void GetPaintingFileName(CChars* pszDest, const char* szDirectory, uint8 uiPaint
 // each pixel how near it is, whose colour it has and how bright.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetPaintingSheetSize(void)
+SInt32Vec2 GetPaintingSheetSize(int32 iFaces)
 {
 	SInt32Vec2	sSize;
 	int32		i;
@@ -46,8 +51,22 @@ SInt32Vec2 GetPaintingSheetSize(void)
 	for (i = 0; i < PP_Max; i++)
 	{
 		sSize.x = Greater(sSize.x, gasPaintingCells[i].uiWidth * gasPaintingCells[i].uiFrames * 2);
-		sSize.y += gasPaintingCells[i].uiHeight * PERSON_FACES;
+		sSize.y += gasPaintingCells[i].uiHeight * iFaces;
 	}
+	return sSize;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetTurnedSheetSize(void)
+{
+	SInt32Vec2	sSize;
+
+	sSize = GetPaintingSheetSize(TURNED_FACES);
+	sSize.y += TURNED_FACES * 2;
 	return sSize;
 }
 
@@ -79,11 +98,14 @@ void CPersonPaintings::Init(const char* szDirectory)
 {
 	CPictureReader	cReader;
 	CColourPicture*	pcSheet;
+	CColourPicture	cTurned;
 	CChars			szFileName;
+	SInt32Vec2		sSize;
 	uint8			ui;
 
 	masParts.Init();
 	masPixels.Init();
+	masTurned.Init();
 	mszProblems.Init();
 	cReader.Init();
 	for (ui = 0; (szDirectory != NULL) && (ui < PERSON_PAINTINGS); ui++)
@@ -99,10 +121,27 @@ void CPersonPaintings::Init(const char* szDirectory)
 		mabRead[ui] = pcSheet != NULL;
 		if (mabRead[ui])
 		{
-			AddSheet(pcSheet);
+			AddSheet(pcSheet, PERSON_FACES);
 		}
 	}
 	cReader.Kill();
+	sSize = GetTurnedSheetSize();
+	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
+	{
+		mauiTurnedJoints[ui] = PAINTING_NONE;
+		if (!mabRead[ui])
+		{
+			continue;
+		}
+		GetPaintingFileName(&szFileName, szDirectory, ui, true);
+		cTurned.Init();
+		if (cTurned.LoadSized(szFileName.Text(), sSize.x, sSize.y))
+		{
+			AddTurned(ui, &cTurned);
+		}
+		cTurned.Kill();
+		szFileName.Kill();
+	}
 }
 
 
@@ -113,6 +152,7 @@ void CPersonPaintings::Init(const char* szDirectory)
 void CPersonPaintings::Kill(void)
 {
 	mszProblems.Kill();
+	masTurned.Kill();
 	masPixels.Kill();
 	masParts.Kill();
 }
@@ -133,15 +173,60 @@ SPaintedPixel* CPersonPaintings::GetPixels(SPersonPart* psPart) { return masPixe
 //////////////////////////////////////////////////////////////////////////
 SPersonPart* CPersonPaintings::Get(uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame)
 {
-	size	uiPart;
+	return GetPart(mauiFirst[uiPainting], ePart, PERSON_FACES, uiFace, uiFrame);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of one that IsTurned.
+//
+//////////////////////////////////////////////////////////////////////////
+SPersonPart* CPersonPaintings::GetTurned(uint8 uiPainting, EPaintingPart ePart, uint8 uiTurned, uint8 uiFrame)
+{
+	return GetPart(mauiTurned[uiPainting], ePart, TURNED_FACES, uiTurned, uiFrame);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaintingJoints* CPersonPaintings::GetTurnedJoints(uint8 uiPainting, uint8 uiTurned, uint8 uiFrame)
+{
+	return masTurned.Get(((size)mauiTurnedJoints[uiPainting] * TURNED_FACES + uiTurned) * PAINTING_FRAMES + uiFrame);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether all that somebody has on is painted facing that way, one of TURNED_FACES, in the frames of a pose.  If it isn't they're drawn the nearest way
+// that they are, all of them, as parts that face two ways don't look right together.  A pack is left out of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonPaintings::IsTurned(const SPaintedWear* psPainted, uint8 uiTurned, uint8 uiLegs, uint8 uiTop, uint8 uiHead)
+{
+	const uint8*	auiPaintings;
+
+	auiPaintings = psPainted->auiPaintings;
+	return (mauiTurnedJoints[auiPaintings[PP_Legs]] != PAINTING_NONE) && (mauiTurnedJoints[auiPaintings[PP_Top]] != PAINTING_NONE) && (mauiTurnedJoints[auiPaintings[PP_Head]] != PAINTING_NONE) &&
+		(GetTurned(auiPaintings[PP_Legs], PP_Legs, uiTurned, uiLegs)->uiWidth != 0) && (GetTurned(auiPaintings[PP_Top], PP_Top, uiTurned, uiTop)->uiWidth != 0) && (GetTurned(auiPaintings[PP_Head], PP_Head, uiTurned, uiHead)->uiWidth != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPersonPart* CPersonPaintings::GetPart(size uiFirst, EPaintingPart ePart, int32 iFaces, uint8 uiFace, uint8 uiFrame)
+{
 	int32	i;
 
-	uiPart = mauiFirst[uiPainting];
 	for (i = 0; i < ePart; i++)
 	{
-		uiPart += (size)gasPaintingCells[i].uiFrames * PERSON_FACES;
+		uiFirst += (size)gasPaintingCells[i].uiFrames * iFaces;
 	}
-	return masParts.Get(uiPart + (size)uiFace * gasPaintingCells[ePart].uiFrames + uiFrame);
+	return masParts.Get(uiFirst + (size)uiFace * gasPaintingCells[ePart].uiFrames + uiFrame);
 }
 
 
@@ -163,7 +248,50 @@ CColourPicture* CPersonPaintings::GetSheet(CPictureReader* pcReader, uint8 uiPai
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPersonPaintings::AddSheet(CColourPicture* pcSheet)
+static SPersonJoint GetPaintedJoint(ARGB32 sColour)
+{
+	SPersonJoint	sJoint;
+
+	sJoint.iX = (int8)((int32)Get8BitRedColour(sColour) - 128);
+	sJoint.iY = (int8)((int32)Get8BitGreenColour(sColour) - 128);
+	sJoint.iNear = (int8)((int32)Get8BitBlueColour(sColour) - 128);
+	return sJoint;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ways between that one of them is painted facing, from a sheet of GetTurnedSheetSize.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPaintings::AddTurned(uint8 uiPainting, CColourPicture* pcSheet)
+{
+	SPaintingJoints*	psJoints;
+	int32				iTop;
+	int32				iFace;
+	int32				iFrame;
+
+	mauiTurned[uiPainting] = masParts.NumElements();
+	mauiTurnedJoints[uiPainting] = (uint8)(masTurned.NumElements() / (TURNED_FACES * PAINTING_FRAMES));
+	AddSheet(pcSheet, TURNED_FACES);
+	iTop = GetPaintingSheetSize(TURNED_FACES).y;
+	for (iFace = 0; iFace < TURNED_FACES; iFace++)
+	{
+		for (iFrame = 0; iFrame < PAINTING_FRAMES; iFrame++)
+		{
+			psJoints = masTurned.Add();
+			psJoints->sHips = GetPaintedJoint(pcSheet->Get(iFrame, iTop + iFace * 2));
+			psJoints->sHead = GetPaintedJoint(pcSheet->Get(iFrame, iTop + iFace * 2 + 1));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPaintings::AddSheet(CColourPicture* pcSheet, int32 iFaces)
 {
 	const SPaintingCell*	psCell;
 	int32					iTop;
@@ -175,7 +303,7 @@ void CPersonPaintings::AddSheet(CColourPicture* pcSheet)
 	for (iPart = 0; iPart < PP_Max; iPart++)
 	{
 		psCell = &gasPaintingCells[iPart];
-		for (iFace = 0; iFace < PERSON_FACES; iFace++)
+		for (iFace = 0; iFace < iFaces; iFace++)
 		{
 			for (iFrame = 0; iFrame < psCell->uiFrames; iFrame++)
 			{
