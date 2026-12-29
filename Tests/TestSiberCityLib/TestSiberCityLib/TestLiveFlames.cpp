@@ -205,7 +205,8 @@ void TestLiveFlamesRoom(void)
 static int32 CountFlamePixels(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pcSimulation, int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
 {
 	CArrayTemplate<uint32>	auiWithout;
-	uint32*					puiColours;
+	CArrayTemplate<uint32>	auiWith;
+	size					uiPixel;
 	int32					iPixels;
 	int32					x;
 	int32					y;
@@ -215,15 +216,17 @@ static int32 CountFlamePixels(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCity
 	KeepColours(pArea->GetImage(), &auiWithout);
 	pcMovers->SetFlames(true);
 	DrawMovers(pArea, pcMovers, pcSimulation);
-	puiColours = (uint32*)pArea->GetImage()->GetData();
+	KeepColours(pArea->GetImage(), &auiWith);
 	iPixels = 0;
 	for (y = Greater(0, iTop); y < Lesser(iBottom, pArea->GetHeight()); y++)
 	{
 		for (x = Greater(0, iLeft); x < Lesser(iRight, pArea->GetWidth()); x++)
 		{
-			iPixels += (puiColours[(size)y * pArea->GetWidth() + x] != *auiWithout.Get((size)y * pArea->GetWidth() + x)) ? 1 : 0;
+			uiPixel = (size)y * pArea->GetWidth() + x;
+			iPixels += (*auiWith.Get(uiPixel) != *auiWithout.Get(uiPixel)) ? 1 : 0;
 		}
 	}
+	auiWith.Kill();
 	auiWithout.Kill();
 	return iPixels;
 }
