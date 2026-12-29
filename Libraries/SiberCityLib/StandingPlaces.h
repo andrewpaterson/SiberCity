@@ -81,6 +81,7 @@ public:
 	uint16		GetWho(SPlace sPlace);
 	bool		IsFront(SPlace sPlace);
 	bool		CanStand(SPlace sPlace);
+	bool		IsOnCrossing(SPlace sPlace);
 	bool		IsFreeOfOthers(uint16 uiWho, SPlace sPlace, int32 iApart = STAND_PACKED);
 	void		Settle(uint16 uiWho, int32 iApart);
 	bool		IsSettled(uint16 uiWho, int32 iApart);

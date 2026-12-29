@@ -1288,6 +1288,7 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 // Where they stand while they're at what they do.  Mostly that's where it's done.  Somebody who only stands about or is with
 // another has a place of their own, not where another is and not in front of what others use, and some of them go over to a wall that's near.
 // Where more come to one thing than there's room for at it, as at the cooker of a bunkhouse or where taxis wait, the rest are round about it.
+// Nobody stays on a crossing.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::FindStanding(uint16 uiWho)
@@ -1366,8 +1367,8 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	}
 	sPlace = bMine ? sMine : sPlace;
 	bRoom = bMine && mcStanding.IsSettled(uiWho, iApart);
-	bRoom = bRoom || (mcStanding.IsFreeOfOthers(uiWho, sPlace, iApart) && mcStanding.Take(uiWho, sPlace));
-	if ((!bRoom || (bIdle && mcStanding.IsFront(sPlace))) && (bIdle || bCompany || bAnywhere) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
+	bRoom = !mcStanding.IsOnCrossing(sPlace) && (bRoom || (mcStanding.IsFreeOfOthers(uiWho, sPlace, iApart) && mcStanding.Take(uiWho, sPlace)));
+	if ((!bRoom || (bIdle && mcStanding.IsFront(sPlace))) && (bIdle || bCompany || bAnywhere || mcStanding.IsOnCrossing(sPlace)) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
 	{
 		sPlace = sMine;
 	}
