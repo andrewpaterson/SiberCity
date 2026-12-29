@@ -38,26 +38,36 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TURNED_FEET_Y		57
 #define TURNED_WIDE			64
 #define TURNED_HIGH			72
-#define ALREADY_PAINTED		2
 #define MIRRORED_WAYS		9		//What two ways that are each other's mirror images add up to.
 
 
 //The ways that are painted, of VEHICLE_HEADINGS: each other is one of these in a mirror.
 struct STurnedWay
 {
-	uint8	uiHeading;
-	float64	fTurn;		//From east.
+	uint8		uiHeading;
+	EFigurePose	ePose;
+	float64		fTurn;		//From east.
 };
 
 
-static const STurnedWay	gasTurnedWays[GUIDE_CELLS] = {{3, 0}, {9, 180}, {4, 30}, {2, -30}, {8, 150}, {10, 210}};
+//The first was painted with their other poses, for the rest to match.  From behind, an arm that hung down would hide that the legs are theirs.
+static const STurnedWay	gasTurnedWays[GUIDE_CELLS] =
+{
+	{3,		FP_Sitting,			0},
+	{9,		FP_SittingForward,	180},
+	{4,		FP_Sitting,			30},
+	{2,		FP_Sitting,			-30},
+	{8,		FP_Sitting,			150},
+	{10,	FP_Sitting,			210},
+};
 static const uint8		gauiSeats[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};		//Of the bus's places: all but its driver's.
 
 
-//Somebody sitting, each way.
+//Somebody sitting, each way, and as they are in the city.
 struct STurned
 {
 	CPixels	ac[VEHICLE_HEADINGS];
+	CPixels	acSides[CS_Max];
 };
 
 
@@ -78,7 +88,17 @@ static CPixels GetPaintedSitting(const CPaintings* pcPaintings, EPaintedPerson e
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The two that were painted with their other poses come first, for the rest to match.
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SFitted FitTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay)
+{
+	return FitCell((iWay == 0) ? GetPaintedSitting(pcPaintings, ePerson, false) : DrawTurned(ePerson, gasTurnedWays[iWay].ePose, gasTurnedWays[iWay].fTurn).cPixels);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool MakeTurnedGuide(const CPaintings* pcPaintings, EPaintedPerson ePerson)
@@ -89,10 +109,27 @@ bool MakeTurnedGuide(const CPaintings* pcPaintings, EPaintedPerson ePerson)
 
 	for (i = 0; i < GUIDE_CELLS; i++)
 	{
-		sSheet.ac[i] = FitCell((i < ALREADY_PAINTED) ? GetPaintedSitting(pcPaintings, ePerson, i != 0) : DrawTurned(ePerson, FP_Sitting, gasTurnedWays[i].fTurn).cPixels).cPixels;
+		sSheet.ac[i] = FitTurned(pcPaintings, ePerson, i).cPixels;
 	}
 	snprintf(szName, PAINTING_NAME, "guides/%s turned x", gasPaintedPeople[ePerson].szName);
 	return SaveCells(sSheet, szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels Mirror(const CPixels& cPixels)
+{
+	CPixels	cMirrored;
+
+	for (const SPixelOf<SPaint>& s : cPixels)
+	{
+		cMirrored.Set(TURNED_FEET_X * 2 - 1 - s.x, s.y, s.t);
+	}
+	return cMirrored;
 }
 
 
@@ -108,7 +145,6 @@ static bool FindTurned(STurned* psDest, const CPaintings* pcPaintings, EPaintedP
 	SFitted			sFitted;
 	CPixels			cPixels;
 	char			szName[PAINTING_NAME];
-	int32			iMirrored;
 	int32			i;
 
 	snprintf(szName, PAINTING_NAME, "painted/%s turned", gasPaintedPeople[ePerson].szName);
@@ -121,23 +157,16 @@ static bool FindTurned(STurned* psDest, const CPaintings* pcPaintings, EPaintedP
 	sCells = SplitCells(*pcPainted);
 	for (i = 0; i < GUIDE_CELLS; i++)
 	{
-		if (i < ALREADY_PAINTED)
-		{
-			cPixels = GetPaintedSitting(pcPaintings, ePerson, i != 0);
-		}
-		else
-		{
-			sFitted = FitCell(DrawTurned(ePerson, FP_Sitting, gasTurnedWays[i].fTurn).cPixels);
-			cPixels = sCells.ac[i].Move(sFitted.iLeft, sFitted.iUp);
-			KeepBiggest(&cPixels);
-		}
+		sFitted = FitTurned(pcPaintings, ePerson, i);
+		cPixels = sCells.ac[i].Move(sFitted.iLeft, sFitted.iUp);
+		KeepBiggest(&cPixels);
 		psDest->ac[gasTurnedWays[i].uiHeading] = cPixels;
-		iMirrored = (MIRRORED_WAYS + VEHICLE_HEADINGS - gasTurnedWays[i].uiHeading) % VEHICLE_HEADINGS;
-		for (const SPixelOf<SPaint>& s : cPixels)
-		{
-			psDest->ac[iMirrored].Set(TURNED_FEET_X * 2 - 1 - s.x, s.y, s.t);
-		}
+		psDest->ac[(MIRRORED_WAYS + VEHICLE_HEADINGS - gasTurnedWays[i].uiHeading) % VEHICLE_HEADINGS] = Mirror(cPixels);
 	}
+	psDest->acSides[CS_East] = GetPaintedSitting(pcPaintings, ePerson, false);
+	psDest->acSides[CS_West] = GetPaintedSitting(pcPaintings, ePerson, true);
+	psDest->acSides[CS_South] = Mirror(psDest->acSides[CS_East]);
+	psDest->acSides[CS_North] = Mirror(psDest->acSides[CS_West]);
 	return true;
 }
 
@@ -149,7 +178,7 @@ static bool FindTurned(STurned* psDest, const CPaintings* pcPaintings, EPaintedP
 //////////////////////////////////////////////////////////////////////////
 static const CPixels& GetTurned(const STurned* psTurned, uint8 uiHeading, bool bNearest)
 {
-	return psTurned->ac[bNearest ? GetCarrierFacing(&GetCarrier(VK_Bus)->asPlaces[gauiSeats[0]], uiHeading) * VEHICLE_HEADINGS_A_SIDE : uiHeading];
+	return bNearest ? psTurned->acSides[GetCarrierFacing(&GetCarrier(VK_Bus)->asPlaces[gauiSeats[0]], uiHeading)] : psTurned->ac[uiHeading];
 }
 
 
