@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - parts 1 to 10 are built but for measuring 10; 11 is being built; 12 and 13 are planned
-Next: part 11 (weapons, police and enforcers), step 7, along with part 10's step 8: the measuring
+Status: in progress 2026-12-29 - parts 1 to 11 are built; 12 and 13 are planned
+Next: part 12 (gangs), once the user says so
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -353,6 +353,9 @@ How it's built (2026-12-29), one step at a time:
    that nobody fetches in three days is towed home. During a chase neither car stops at a light, and now and then
    somebody grown is run over.
 8. Measured over some weeks in big and small cities.
+   Measured 2026-12-29, together with part 11, over nine days in each of three big cities (11, 13 and 17). A day has
+   11 muggings tried, 21 thefts from shops, 8 burglaries and 4 or 5 car thefts. For what comes off that's near the
+   numbers you chose.
 
 11. Weapons, police and enforcers
 ---------------------------------
@@ -399,6 +402,17 @@ How it's built, one step at a time:
    and a half to five hours, usually by van. The van is a plain box until it's painted, and enforcers wear what the
    police do.
 7. Measured, with tests that no child is ever touched and that enforcers stop what officers can't.
+   Measured 2026-12-29. In the same three big cities 7 people a day are badly hurt by somebody else, and one is killed
+   every four days. That's short of 20 and one a day on purpose, as the gangs of parts 12 and 13 are still to come.
+   Help comes after 40 to 60 minutes. Of 218 who were badly hurt in four cities, 7 died. To get there the badly hurt
+   live longer without help than before: two hours, or an hour and a half if they were stabbed or shot.
+   Over four weeks in six small cities every household was whole, all the money was somebody's, and nobody who isn't
+   grown was hurt by anybody or had a weapon. There were 14 killings in all.
+   Of 3,000 people 469 are at work at 11:00 and 1,355 asleep at 3:00 in the fourth week, against 476 and 1,360 before
+   this part. By then 102 go hungry in the evening and 53 did in the first week, but it was 105 and 54 before.
+   The city takes 2.44 ms a tick with 12,000 people, against 2.40 ms before this part, so about 2% more.
+   Found on the way: a city could stop working while it was made, once a constable had moved up to be an enforcer. And
+   an enforcer who'd come to work in their own clothes was sent out without armour. Both are mended.
 
 12. Gangs and feuds
 -------------------
