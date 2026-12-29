@@ -57,6 +57,44 @@ struct STestStands
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A city whose constables moved up to be enforcers is whole: every offer's holder is there, and so is whoever anybody knows.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMadeWhole(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SCreatureTie*			psTie;
+	uint32					uiHolder;
+	uint32					uiOffer;
+	uint16					uiWho;
+	uint8					ui;
+	int32					iWrong;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), 1);
+	pcPeople = pSimulation->GetBehaviour();
+	iWrong = 0;
+	for (uiOffer = 0; uiOffer < pcPeople->GetOffers()->NumOffers(); uiOffer++)
+	{
+		uiHolder = pcPeople->GetOffers()->Get(uiOffer)->uiHolder;
+		iWrong += ((uiHolder != ITEM_NONE) && (uiHolder >= pcPeople->GetItems()->NumHolders())) ? 1 : 0;
+	}
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		for (ui = 0; ui < TIES_EACH; ui++)
+		{
+			psTie = pcPeople->GetTies()->Get(uiWho, ui);
+			iWrong += ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->uiWho >= pcPeople->NumWhos())) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	pSimulation = NULL;
+	ORoot()->RemoveAll();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // There's one for every so many officers, and each has a van's work at a station.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -305,6 +343,7 @@ void TestCityEnforcers(void)
 
 	cMaker.Init();
 	cMaker.Make(5, TEST_FORCE_TOWN, TEST_FORCE_TOWN);
+	TestMadeWhole(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), TEST_FORCE_THREADS);
 	TestWhoIsAnEnforcer(pSimulation->GetBehaviour());
 	TestStandsInStreets(&pSimulation);

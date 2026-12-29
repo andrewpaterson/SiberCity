@@ -293,11 +293,8 @@ void CCityFounding::AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates)
 		psWorkmates = pasWorkmates->Get(ui);
 		uiWho = mpcPeople->GetPost(psWorkmates->uiPost)->uiWho;
 		uiOther = mpcPeople->GetPost(psWorkmates->uiBefore)->uiWho;
-		if ((uiWho != BEHAVIOUR_NONE) && (uiOther != BEHAVIOUR_NONE))
-		{
-			AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
-			AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
-		}
+		AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
+		AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
 	}
 }
 

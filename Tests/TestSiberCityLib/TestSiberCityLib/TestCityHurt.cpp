@@ -57,6 +57,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_HURT_DIED		16
 #define TEST_HURT_SLUM		32
 
+#define TEST_HURT_WAYS		7
+
+static const uint8	gauiHurtBy[TEST_HURT_WAYS] = { HB_Illness, HB_Fall, HB_Machine, HB_Vehicle, HB_Beaten, HB_Stabbed, HB_Shot };
+
 
 //What was seen of all of them.
 struct STestHurts
@@ -214,7 +218,7 @@ static void LookAtHomes(CCityBehaviour* pcPeople, STestHurts* psSeen)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The next in turn who can go down.
+// The next in turn who can go down.  Nobody young is hurt by anybody.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 GoDownNext(CCityBehaviour* pcPeople, uint32* puiNext, uint8 uiBy)
@@ -226,7 +230,7 @@ static uint16 GoDownNext(CCityBehaviour* pcPeople, uint32* puiNext, uint8 uiBy)
 	{
 		uiWho = (uint16)(*puiNext % pcPeople->NumWhos());
 		*puiNext += TEST_HURT_APART;
-		if (pcPeople->GoDown(uiWho, uiBy))
+		if (((uiBy < HB_Beaten) || (pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown)) && pcPeople->GoDown(uiWho, uiBy))
 		{
 			return uiWho;
 		}
@@ -301,6 +305,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	CArrayTemplate<uint8>	auiSeen;	//TEST_HURT_..., by person.
 	CArrayTemplate<uint32>	auiDown;	//The tick they went down at, by person.
 	STestHurts				sSeen;
+	uint8					uiBy;
 	uint32					uiNext;
 	uint16					uiWho;
 	int32					iMinute;
@@ -319,7 +324,8 @@ static void TestHurts(CCityMaker* pcMaker)
 	{
 		if ((iMinute < TEST_HURT_DOWN) && (iMinute % TEST_HURT_EACH == 0))
 		{
-			uiWho = GoDownNext(pcPeople, &uiNext, (uint8)(iMinute / TEST_HURT_EACH % HB_Age));
+			uiBy = gauiHurtBy[iMinute / TEST_HURT_EACH % TEST_HURT_WAYS];
+			uiWho = GoDownNext(pcPeople, &uiNext, uiBy);
 			AssertTrue(uiWho != BEHAVIOUR_NONE);
 			bSlum = IsInSlum(pcMaker, GetPlaceCell(pcPeople->GetPlace(uiWho)));
 			*auiSeen.Get(uiWho) = (uint8)(TEST_HURT_FELL | (bSlum ? TEST_HURT_SLUM : 0));
@@ -347,7 +353,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	AssertInt(0, sSeen.iWrongHomes);
 	AssertInt(0, sSeen.iWrongPosts);
 	AssertInt(0, sSeen.iWrongVehicles);
-	AssertTrue((sSeen.iDied - sSeen.iDiedInSlum) * 5 <= sSeen.iFell - sSeen.iInSlum);
+	AssertTrue((sSeen.iDied - sSeen.iDiedInSlum) * 10 <= sSeen.iFell - sSeen.iInSlum);
 	AssertTrue(sSeen.iHealed * 10 >= (sSeen.iFell - sSeen.iDied) * 9);
 	AssertInt(sSeen.iHealed, iWell);
 	AssertTrue(CountMoney(pcPeople) == iMoney);

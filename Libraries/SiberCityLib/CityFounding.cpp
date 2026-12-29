@@ -190,7 +190,7 @@ void CCityFounding::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLe
 {
 	SCreatureTie*	psTie;
 
-	if ((uiWho == uiOther) || (uiOther >= mpcPeople->NumWhos()) || !mpcPeople->HasHome(uiWho) || !mpcPeople->HasHome(uiOther) || ((mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby) && (uiKind != CTI_Family)))
+	if ((uiWho == uiOther) || (uiWho >= mpcPeople->NumWhos()) || (uiOther >= mpcPeople->NumWhos()) || !mpcPeople->HasHome(uiWho) || !mpcPeople->HasHome(uiOther) || ((mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby) && (uiKind != CTI_Family)))
 	{
 		return;
 	}
