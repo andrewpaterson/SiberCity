@@ -43,6 +43,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
 	mcGlow.Init(pcStore, iWidth, iHeight);
+	mcSteps.Init();
 	masShown.Init();
 	maCels.Init();
 	maPieces.Init();
@@ -77,6 +78,7 @@ void CCityArea::Class(void)
 	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
 	U_Data(CAreaGlow, mcGlow);
+	U_Data(CAreaSteps, mcSteps);
 	U_Data(CArrayTemplate<SAreaPicture>, masShown);
 }
 
@@ -88,6 +90,7 @@ void CCityArea::Class(void)
 void CCityArea::Free(void)
 {
 	masShown.Kill();
+	mcSteps.Kill();
 	mcGlow.Kill();
 	mcDepths.Kill();
 	mpcStore = NULL;
@@ -131,23 +134,21 @@ int32 CCityArea::GetHeight(void) { return mcDepths.GetHeight(); }
 //
 // How many of a column's levels are drawn, from its own ground: more where
 // that's lower than the ground the area's levels are over and fewer where
-// it's higher, by whole storeys.  All of them are if all of the area's are.
+// it's higher, by whole storeys, and by the steps there are from the back to
+// the front.  All of them are if all of the area's are.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityArea::GetLevelsAt(int32 x, int32 y)
 {
-	int32	iStorey;
-	int32	iLower;
 	int32	iStoreys;
 
-	iStorey = LEVELS_IN_STOREY * PATTERN_SIZE;
-	iLower = miGround - mpcGrid->GetGroundHeight(x, y);
-	iStoreys = (abs(iLower) + iStorey / 2) / iStorey;
-	if (iLower >= 0)
+	iStoreys = GetStoreysLower(miGround, mpcGrid->GetGroundHeight(x, y));
+	if (miLevels >= CITY_AREA_ALL_LEVELS)
 	{
-		return miLevels + iStoreys * LEVELS_IN_STOREY;
+		return miLevels + Greater(0, iStoreys) * LEVELS_IN_STOREY;
 	}
-	return (miLevels >= CITY_AREA_ALL_LEVELS) ? miLevels : Greater(1, miLevels - iStoreys * LEVELS_IN_STOREY);
+	iStoreys += mcSteps.IsEmpty() ? 0 : mcSteps.Get(x, y);
+	return Greater(1, miLevels + iStoreys * LEVELS_IN_STOREY);
 }
 int32 CCityArea::GetReach(void) { return mcDepths.GetWidth() / CELL_HALF_WIDTH + mcDepths.GetHeight() / CELL_HALF_HEIGHT; }	//Game cells: nothing further from its middle than this, either way, is on it.
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
@@ -473,7 +474,31 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	{
 		return IsLadderCut(x, y, psProp);
 	}
+	if (!mcSteps.IsEmpty() && IsWallLower(x, y, psProp))
+	{
+		return true;
+	}
 	return IsOnWallFace(psProp->uiProp) && FindWall(x, y, psProp, &sWall, &iUp) && ((iUp >= PATTERN_SIZE) || IsWallCut(sWall, iUp));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something that isn't on the ground or a floor is over all that's
+// shown of the building it's on, where more's shown of the street: between
+// two buildings there's as much as of the higher one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsWallLower(int32 x, int32 y, const SCityProp* psProp)
+{
+	SInt32Vec2	sWall;
+	int32		iUp;
+
+	if ((psProp->uiLevel <= mpcGrid->GetGroundLevel(x, y)) || (mpcGrid->GetPattern(x, y, psProp->uiLevel).uiPattern != PATTERN_AIR))
+	{
+		return false;
+	}
+	return FindWall(x, y, psProp, &sWall, &iUp) && (iUp >= PATTERN_SIZE) && (GetLevelsAt(sWall.x, sWall.y) < GetLevelsAt(x, y)) && (mpcGrid->GetLevels(sWall.x, sWall.y) > mpcGrid->GetGroundLevel(sWall.x, sWall.y) + GetLevelsAt(sWall.x, sWall.y));
 }
 
 
@@ -749,6 +774,32 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Has it go down in steps from the back to the front, in areas that are
+// shown after it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms) { mcSteps.Make(mpcGrid, pcRecords, pcRooms); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cell whose floor is in the middle of the image, on the highest
+// storey that's shown.  Its ground is as far below the middle as that's up.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityArea::GetMiddleShown(void)
+{
+	SInt32Vec2	sNorth;
+	SInt32Vec2	sPlace;
+
+	sNorth = GetPlace(0, 0, miGround + (miLevels - 1) / LEVELS_IN_STOREY * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT);
+	sPlace.Init((int32)mpImage->GetWidth() / 2 - sNorth.x, (int32)mpImage->GetHeight() / 2 - sNorth.y);
+	return SInt32Vec2((sPlace.y * 2 + sPlace.x) / PICTURE_WIDTH, (sPlace.y * 2 - sPlace.x) / PICTURE_WIDTH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Draws the area with a game cell in the middle of it, and iLevels of the
 // city's levels over ground that's iGround high.  Every column that could be on the image is looked at:
 // those below its bottom edge are in it by as much as they're tall, and
@@ -761,6 +812,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int3
 	int32		iAcross;
 	int32		iUp;
 	int32		iDown;
+	int32		iMost;		//Of the levels that there can be of anything in front of the middle, but for the ground's height.
 	int32		x;
 	int32		y;
 
@@ -768,11 +820,17 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int3
 	msOffset = sOffset;
 	miLevels = iLevels;
 	miGround = (iGround == CITY_AREA_OWN_GROUND) ? mpcGrid->GetGroundHeight(sMiddle.x, sMiddle.y) : iGround;
+	iMost = iLevels;
+	if (!mcSteps.IsEmpty() && (iLevels < CITY_AREA_ALL_LEVELS))
+	{
+		mcSteps.Find(GetMiddleShown(), iLevels, miGround);
+		iMost += mcSteps.GetMostInFront() * LEVELS_IN_STOREY;
+	}
 
 	//How far x - y, and x + y to the back and to the front, can be from the middle's, in game cells.
 	iAcross = ((int32)mpImage->GetWidth() / 2 + abs(sOffset.x)) / CELL_HALF_WIDTH + 2;
 	iUp = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
-	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + LEVELS_IN_STOREY / 2 + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iMost + LEVELS_IN_STOREY / 2 + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	sCity = GetPlace(0, 0, 0);
 	mcDepths.Clear();

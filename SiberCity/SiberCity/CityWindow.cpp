@@ -728,6 +728,7 @@ void CCityWindow::ShowArea(void)
 	if (!IsAreaFitting())
 	{
 		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, meColours);
+		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
 	}
 	mpAreaDraw->SetTimes(iTimes);
 	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround());

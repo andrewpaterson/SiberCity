@@ -193,6 +193,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	//checked once at the end.
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH, BD_Max);
+	pArea->SetSteps(&pcMaker->mcRecords, &pcMaker->mcRooms);
 	pcPeople = pSimulation->GetBehaviour();
 	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), CITY_VIEW_ALL_LEVELS);
 	ShowView(&cView, &pcMaker->mcGrid, pArea);

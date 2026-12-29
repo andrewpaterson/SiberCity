@@ -75,6 +75,7 @@
     <ClCompile Include="TestServiceHours.cpp" />
     <ClCompile Include="TestCityArea.cpp" />
     <ClCompile Include="TestAreaChanges.cpp" />
+    <ClCompile Include="TestAreaSteps.cpp" />
     <ClCompile Include="TestCityCards.cpp" />
     <ClCompile Include="TestCityChance.cpp" />
     <ClCompile Include="TestCityHelpers.cpp" />

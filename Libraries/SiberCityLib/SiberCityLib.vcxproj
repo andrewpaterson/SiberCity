@@ -24,6 +24,7 @@
     <ClCompile Include="AreaDoors.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
+    <ClCompile Include="AreaSteps.cpp" />
     <ClCompile Include="BelongingsCard.cpp" />
     <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
@@ -232,6 +233,7 @@
     <ClInclude Include="AreaDoors.h" />
     <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
+    <ClInclude Include="AreaSteps.h" />
     <ClInclude Include="BelongingsCard.h" />
     <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />

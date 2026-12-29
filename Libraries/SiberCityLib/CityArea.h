@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/SpriteMap.h"
 #include "AreaDepths.h"
 #include "AreaGlow.h"
+#include "AreaSteps.h"
 #include "PictureStore.h"
 
 
@@ -55,6 +56,8 @@ struct SAreaPicture
 //
 //The ground isn't all as high, and the city's cut off at one height: so many levels over one place's ground.  Each column is cut
 //at whichever of its own storeys is nearest that, so that a storey's never cut through, and its ground floor's always shown.
+//
+//With SetSteps it goes down in steps instead, from the back to the front (CAreaSteps).
 class CCityArea : public CObject
 {
 CONSTRUCTABLE(CCityArea);
@@ -74,6 +77,7 @@ protected:
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen,
 	int32				miGround;		//and the height of the ground that they're over, in fine cells.
+	CAreaSteps			mcSteps;		//Empty if it's all cut off at the one height.
 	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
 
 public:
@@ -84,6 +88,7 @@ public:
 	bool			Save(CObjectWriter* pcFile) override;
 	bool			Load(CObjectReader* pcFile) override;
 
+	void			SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms);
 	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;
@@ -100,6 +105,7 @@ public:
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
+	SInt32Vec2		GetMiddleShown(void);
 	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint);
 	SCityProp*		FindPropOf(const SAreaPicture* psShown);
 	bool			IsLadderCut(int32 x, int32 y, const SCityProp* psProp);
@@ -111,6 +117,7 @@ protected:
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
 	bool			FindWall(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2* psWall, int32* piUp);
 	bool			IsWallCut(SInt32Vec2 sWall, int32 iUp);
+	bool			IsWallLower(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsRoadCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
 	void			AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
