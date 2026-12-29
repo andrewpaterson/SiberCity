@@ -619,7 +619,8 @@ uint8 CCityWalkers::FindLook(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Whoever's there already isn't, though the way that they came by is kept until the next tick: when another part of the city is
+// shown, whoever's in it is brought up to now, and may have got there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsOnStair(uint16 uiWho)
@@ -628,7 +629,7 @@ bool CCityWalkers::IsOnStair(uint16 uiWho)
 	int32			iFrom;
 
 	psWalker = Get(uiWho);
-	if ((psWalker->uiLeg != WK_Indoors) || ((size)psWalker->uiStep >= psWalker->asIndoors.NumElements()))
+	if (IsThere(psWalker) || (psWalker->uiLeg != WK_Indoors) || ((size)psWalker->uiStep >= psWalker->asIndoors.NumElements()))
 	{
 		return false;
 	}

@@ -29,6 +29,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define TEST_STAIR_PEOPLE	4000
 #define TEST_STAIR_TICKS	2400
+#define TEST_STAIR_SHOWN_TICKS	20		//Until another part of the city is shown,
+#define TEST_STAIR_SHOWN_FAR	24		//as far as this from its middle, in game cells.
 #define TEST_RAIL_LEAST		3		//Fine cells over a floor that a railing's at least as high as.
 
 
@@ -204,6 +206,49 @@ static void TestStairsClimbed(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever has got there by the time that another part of the city is shown is on the storey that they went to, and on no stair.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStairsArrived(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iThere;
+	int32					iWrong;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_STAIR_PEOPLE);
+	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
+	iThere = 0;
+	iWrong = 0;
+	for (iTick = 0; iTick < TEST_STAIR_TICKS; iTick++)
+	{
+		pSimulation->Tick();
+		if (iTick % TEST_STAIR_SHOWN_TICKS == 0)
+		{
+			pSimulation->GetBehaviour()->SetShown(SInt32Vec2(iTick * 7 % pcMaker->mcGrid.GetWidth(), iTick * 11 % pcMaker->mcGrid.GetDepth()), TEST_STAIR_SHOWN_FAR);
+			for (uiWho = 0; uiWho < pSimulation->GetBehaviour()->NumWhos(); uiWho++)
+			{
+				psWalker = pcWalkers->Get(uiWho);
+				if ((psWalker->uiLeg == WK_Indoors) && (psWalker->uiRoute >= psWalker->asRoute.NumElements()))
+				{
+					iThere++;
+					iWrong += (pcWalkers->IsOnStair(uiWho) || (pcWalkers->GetStoreyShown(uiWho) != psWalker->iStorey)) ? 1 : 0;
+				}
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iThere), " had got there when they were shown", NULL);
+	AssertTrue(iThere > 10);
+	AssertInt(0, iWrong);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -218,6 +263,7 @@ void TestStairs(void)
 	cMaker.Make(1, 256, 256);
 	TestStairsRailed(&cMaker);
 	TestStairsClimbed(&cMaker);
+	TestStairsArrived(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);
