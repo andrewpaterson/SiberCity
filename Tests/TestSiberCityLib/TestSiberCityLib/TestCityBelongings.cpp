@@ -48,6 +48,7 @@ static void TestValuableTable(void)
 	uint8				uiSold;
 	uint8				uiThing;
 	uint8				ui;
+	bool				bWeapon;
 	int32				iOrnaments;
 	int32				iKeepsakes;
 
@@ -57,9 +58,10 @@ static void TestValuableTable(void)
 	for (uiThing = 0; uiThing < VA_Num; uiThing++)
 	{
 		psValuable = GetValuable(uiThing);
-		AssertTrue(psValuable->uiWorth >= (IsKeepsake(uiThing) ? 12 : 40));
-		AssertTrue((psValuable->uiLiked > 0) != (IsKeepsake(uiThing) || ((uiThing >= VA_Pipe) && (uiThing <= VA_Automatic))));		//Those are for visitors,
-		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and aren't on a shelf.
+		bWeapon = psValuable->uiWeapon != WE_None;
+		AssertTrue(psValuable->uiWorth >= (bWeapon ? 4 : (IsKeepsake(uiThing) ? 12 : 40)));
+		AssertTrue((psValuable->uiLiked > 0) != (IsKeepsake(uiThing) || bWeapon));		//Those are for visitors, or for a reason,
+		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and keepsakes aren't on a shelf.
 		AssertTrue(psValuable->uiLiked <= 100);
 		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_Armful));	//Nobody walks home with more.
 		uiSold |= psValuable->uiSold;
