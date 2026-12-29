@@ -38,6 +38,15 @@ struct SHomeThing
 };
 
 
+//Which of what stands in some rooms.
+enum EHomeThings
+{
+	HT_Kept,		//What's somebody's who lives there.
+	HT_Machines,
+	HT_Walls,
+};
+
+
 #define THINGS_CHANGED_MOST		32		//Cells to be drawn again that are told apart.
 
 
@@ -52,6 +61,7 @@ protected:
 	CArrayTemplate<uint64>		mauiHas;		//By dwelling, a bit for each EValuable that whoever lives there has at home.
 	CArrayTemplate<uint64>		mauiBroken;		//The same, of those that don't work.
 	CArrayTemplate<SHomeThing>	masMachines;	//Those that can break, in every works.  They aren't an EValuable.
+	CArrayTemplate<SHomeThing>	masWalls;		//The walls of lights in the shrines, where those who've died rest.
 	CArrayTemplate<SInt32Vec2>	masChanged;		//Where any have come or gone since they were last asked for.
 
 public:
@@ -66,11 +76,13 @@ public:
 	size		NumMachines(void) const;
 	SHomeThing*	GetMachine(size uiMachine);
 	void		ShowMachine(size uiMachine, bool bBroken);
+	size		NumWalls(void) const;
+	SHomeThing*	GetWall(size uiWall);
 	bool		TakeChanges(SInt32Vec2 sMiddle, int32 iFar);
 
 protected:
-	void		AddHome(CCityMaker* pcCity, uint16 uiHome, bool bMachines);
-	void		AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines);
+	void		AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich);
+	void		AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich);
 	void		SetState(SHomeThing* psThing, uint8 uiState);
 };
 

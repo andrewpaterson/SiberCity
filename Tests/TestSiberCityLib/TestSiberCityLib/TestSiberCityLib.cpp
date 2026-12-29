@@ -113,6 +113,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityOnlookers) \
 	SUITE(TestCityHabits) \
 	SUITE(TestCityHurt) \
+	SUITE(TestCityGrief) \
 	SUITE(TestCityTogether) \
 	SUITE(TestCityStanding) \
 	SUITE(TestCityPods) \

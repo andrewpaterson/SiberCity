@@ -45,6 +45,7 @@ enum ECitySight
 	SG_Drinking,
 	SG_HangingAbout,
 	SG_Prayers,
+	SG_Farewell,
 	SG_EatingOut,
 	SG_Shopping,
 	SG_Queue,

@@ -306,13 +306,14 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where anybody's down, and where somebody died until the next day's over.
+// Where anybody's down, and where somebody died until the next day's over, or with flowers for some days.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::FindFallen(void)
 {
-	SDead*	psDead;
-	size	ui;
+	SPropShown	sFlowers;
+	SDead*		psDead;
+	size		ui;
 
 	masFallen.ReInit();
 	for (ui = 0; ui < mpcPeople->NumHurts(); ui++)
@@ -331,6 +332,14 @@ void CPeopleShown::FindFallen(void)
 			AddBlood(psDead->sPlace, psDead->uiBy);
 		}
 	}
+	for (ui = 0; ui < mpcPeople->NumDead(); ui++)
+	{
+		psDead = mpcPeople->GetDead(ui);
+		if (mpcPeople->HasFlowers(psDead) && FindOnGround(mpcPeople->GetSpotOf(psDead), PR_Flowers, &sFlowers))
+		{
+			masFallen.Add(&sFlowers);
+		}
+	}
 }
 
 
@@ -345,7 +354,7 @@ SPropShown* CPeopleShown::GetFallen(size ui) { return masFallen.Get(ui); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A medic's bag, on the ground beside them once they're there.  False for anybody else.
+// What's on the ground beside them once they're there: a medic's bag, or a candle at a farewell.  False for anybody else.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown* psDest)
@@ -353,7 +362,8 @@ bool CPeopleShown::FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown
 	uint16	uiTask;
 
 	uiTask = mpcPeople->GetTaskOf(uiWho);
-	if (((uiTask != PTA_StandReady) && (uiTask != PTA_GiveAid)) || mpcWalkers->IsSeen(uiWho) || mpcPeople->IsGoing(uiWho) || !FindOnGround(mpcPeople->GetPlace(uiWho), PR_MedicBag, psDest))
+	if (((uiTask != PTA_StandReady) && (uiTask != PTA_GiveAid) && (uiTask != PTA_Farewell)) || mpcWalkers->IsSeen(uiWho) || mpcPeople->IsGoing(uiWho) ||
+		!FindOnGround(mpcPeople->GetPlace(uiWho), (uint16)((uiTask == PTA_Farewell) ? PR_GroundCandles : PR_MedicBag), psDest))
 	{
 		return false;
 	}

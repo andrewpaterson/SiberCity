@@ -151,6 +151,15 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_ThrowOut,		"Throwing something out",			"On the way to throw something out"},
 	{PTA_TakeThing,		"Bringing something to ~",			"On the way to bring something to ~"},
 	{PTA_BorrowThing,	"Borrowing something from ~",		"On the way to borrow something from ~"},
+	{PTA_Mourn,			"With ~, who has died",				"On the way to ~, who has died"},
+	{PTA_Hold,			"Holding ~, who's grieving",		"On the way to comfort ~"},
+	{PTA_BeComforted,	"Held by ~",						NULL},
+	{PTA_Grieve,		"Sitting alone, grieving",			"Going to sit alone, grieving"},
+	{PTA_BringMeal,		"Bringing ~ something to eat",		"On the way to ~ with something to eat"},
+	{PTA_DressToMourn,	"Dressing for a farewell",			"Going to dress for a farewell"},
+	{PTA_Farewell,		"At a farewell",					"On the way to a farewell"},
+	{PTA_LayFlowers,	"Laying flowers",					"On the way to lay flowers"},
+	{PTA_Remember,		"At the wall of lights, remembering",	"On the way to the wall of lights"},
 	{PTA_Mend,			"Mending something",				"On the way to mend something"},
 };
 
@@ -451,6 +460,46 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The deepest of what they're sad about, such as "Grieving for Mira Okafor".
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindSorrow(CCityBehaviour* pcPeople)
+{
+	SSorrow*	psSorrow;
+	SSorrow*	psDeepest;
+	size		ui;
+
+	psDeepest = NULL;
+	for (ui = 0; ui < pcPeople->NumSorrows(); ui++)
+	{
+		psSorrow = pcPeople->GetSorrow(ui);
+		if ((psSorrow->uiWho == uiWho) && ((psDeepest == NULL) || (psSorrow->uiDepth > psDeepest->uiDepth)))
+		{
+			psDeepest = psSorrow;
+		}
+	}
+	if (psDeepest == NULL)
+	{
+		return;
+	}
+	eMood = CMD_Bothered;
+	if (psDeepest->uiFor == BEHAVIOUR_NONE)
+	{
+		cMood.Add("Grieving");		//Somebody else has their number by now.
+	}
+	else if (psDeepest->uiKind == SO_ParentsParted)
+	{
+		cMood.AddPhrase("Sad that ~ has moved out", pcPeople, psDeepest->uiFor);
+	}
+	else
+	{
+		cMood.AddPhrase((psDeepest->uiKind >= SO_Left) ? "Sad about parting from ~" : "Grieving for ~", pcPeople, psDeepest->uiFor);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as "Angry with Mira Okafor, who's in the way".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -461,6 +510,7 @@ void CPersonCard::FindMood(CCityBehaviour* pcPeople)
 	psMood = pcPeople->GetMood(uiWho);
 	if ((psMood->uiMood == CMO_None) || (psMood->uiUntil <= pcPeople->GetTicks()))
 	{
+		FindSorrow(pcPeople);
 		return;
 	}
 	eMood = (psMood->uiMood == CMO_Angry) ? CMD_Angry : CMD_Bothered;

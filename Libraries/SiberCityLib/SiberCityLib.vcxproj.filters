@@ -162,6 +162,9 @@
     <ClCompile Include="CityLayers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityGrief.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityHurt.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

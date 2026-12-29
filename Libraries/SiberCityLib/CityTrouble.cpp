@@ -277,13 +277,7 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 {
-	SInt32Vec2	sFine;
-	SInt32Vec2	sStep;
-	SInt32Vec2	sBeside;
-	SPlace		sPlace;
-	uint16		uiThem;
-	int32		iStorey;
-	int32		i;
+	uint16	uiThem;
 
 	uiThem = GetThem(uiWho);
 	if (uiThem == BEHAVIOUR_NONE)
@@ -291,30 +285,47 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 		return false;
 	}
 	psAt->sPlace = GetPlace(uiThem);
-	iStorey = GetPlaceStorey(psAt->sPlace);
-	if (!mcWalkers.IsShown(psAt->sPlace) || (iStorey == CITY_PLACE_INSIDE))
+	if (mcWalkers.IsShown(psAt->sPlace) && (GetPlaceStorey(psAt->sPlace) != CITY_PLACE_INSIDE))
 	{
-		return true;
+		FindNextTo(uiWho, psAt->sPlace, GetBesideFar(uiWho, BESIDE_FAR), &psAt->sPlace);
 	}
-	sFine = GetPlaceFine(psAt->sPlace);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place iBeside fine cells straight to one side of another in the same room, or in the same street: a free one if there is any.  False if
+// there's no room on any side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest)
+{
+	SInt32Vec2	sFine;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sBeside;
+	SPlace		sPlace;
+	int32		i;
+
+	sFine = GetPlaceFine(sThem);
 	for (i = 0; i < CS_Max * 2; i++)
 	{
 		sStep = GetSideStep((ECitySide)((uiWho + i) & (CS_Max - 1)));
-		sBeside.Init(sFine.x + sStep.x * BESIDE_FAR, sFine.y + sStep.y * BESIDE_FAR);
+		sBeside.Init(sFine.x + sStep.x * iBeside, sFine.y + sStep.y * iBeside);
 		if ((sBeside.x < 0) || (sBeside.y < 0))
 		{
 			continue;
 		}
-		sPlace = MakeCityPlace(sBeside, iStorey);
+		sPlace = MakeCityPlace(sBeside, GetPlaceStorey(sThem));
 		if ((i < CS_Max) && !mcStanding.IsFreeOfOthers(uiWho, sPlace))
 		{
 			continue;		//Only if there's nowhere else.
 		}
-		if ((GetRoomAt(sPlace) == GetRoomAt(psAt->sPlace)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
+		if ((GetRoomAt(sPlace) == GetRoomAt(sThem)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
 		{
-			psAt->sPlace = sPlace;
+			*psDest = sPlace;
 			return true;
 		}
 	}
-	return true;
+	return false;
 }

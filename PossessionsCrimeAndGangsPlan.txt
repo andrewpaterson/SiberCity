@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - parts 1 to 8 are built; part 9 is being built, on the user's word of 2026-12-28
-Next: part 9 (sadness and grief)
+Status: in progress 2026-12-29 - parts 1 to 9 are built; 10 to 13 are planned
+Next: part 10 (crimes that need no gang), once the user says so
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -267,6 +267,7 @@ street medic's jacket; sealing foam on the ground; and the wall of small doors.
 
 9. Sadness and grief
 --------------------
+It's built (2026-12-29). What came of it is at the end, under "Sadness and grief".
 Sadness has a depth and somebody it's for, and fades week by week. Company makes it pass faster.
 - After a couple part, both are sad for some days, the one who was left more so, and their children too.
 - After a death: weeks for a partner, a parent or a child, some days for a close friend, and a day for workmates and
@@ -779,7 +780,8 @@ Badly hurt, and death, is built (2026-12-29):
 - It takes somebody 55 minutes on average to get there. Street medics wait 64 cells apart, in four shifts, so that
   there's one in each place day and night. The police help too, if they're nearer. With medics 80 cells apart and the
   police not helping, only four in ten were reached.
-- One died every day and a half, more than was wanted, so old age is now a little rarer.
+- One died every day and a half, more than was wanted, so old age is now a little rarer. After that, 10 died in three
+  weeks in another big city, one every two days.
 - No child died in those weeks. Only one of the 54 went down in a slum, too few to say if more die there.
 - Whoever leaves, for good or by train, is made up for: after three weeks 10,313 of 10,316 lived in one big city.
 - They're taken to a healing tank and leave after about a day. The household owes the hospital what it can't pay.
@@ -793,4 +795,25 @@ Badly hurt, and death, is built (2026-12-29):
   as those in tall buildings were counted once for each storey.
 - In two of eight big cities a vehicle stood in a queue at lights for two hours in the evening. It's a full street, not
   one that's stuck, and none had that before.
+- Not right yet: of the 160 posts for street medics in a big city 10 are empty at first and about 26 after two days, so
+  somebody who goes down there may be hours from the nearest. In ten days of one city 9 of 31 died.
 - Not done: clinics near the worst streets that stay open at night.
+
+Sadness and grief is built (2026-12-29):
+- In a test city of 2,000, six died who each had a partner and somebody else at home. Thirty grieved for them. They came
+  to whoever had died, were held by whoever they're closest to, stayed at home for a week, had meals brought by friends,
+  laid flowers and went to the farewell.
+- The farewell is 3 to 5 days later, in the day, before the wall of lights at the nearest shrine. Nine in ten were in
+  dark clothes, as whoever's out goes home to dress if there's time. Each puts a candle at the foot of the wall.
+- Flowers lie for six days where somebody died, or in the street outside if that was in somebody's home.
+- They go back to the wall once a week while they're still sad.
+- Two who hold each other stand straight beside each other, face to face. That took some mending: at first they stood on
+  one spot or some way apart.
+- Somebody driven goes back to work after two days. One in four of those who are very sad drinks, and one in four is
+  angry with everybody.
+- One thing of theirs is kept, and never pawned, sold or lent.
+- Pressing somebody says whom they're grieving for or whose going they're sad about.
+- Two weeks after a child has died, one couple in four thinks much less of each other, and may part over it.
+- A small city without a shrine has no farewells.
+- It takes nobody away from those who are hurt: as many medics are at their posts with it as without.
+- A big city of 10,000 ran for ten days with it twice, and kept its people.

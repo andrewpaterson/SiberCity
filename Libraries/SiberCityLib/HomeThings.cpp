@@ -37,6 +37,7 @@ void CHomeThings::Init(void)
 	mauiHas.Init();
 	mauiBroken.Init();
 	masMachines.Init();
+	masWalls.Init();
 	masChanged.Init();
 }
 
@@ -59,6 +60,7 @@ void CHomeThings::Kill(void)
 		masMachines.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
 	}
 	masChanged.Kill();
+	masWalls.Kill();
 	masMachines.Kill();
 	mauiBroken.Kill();
 	mauiHas.Kill();
@@ -92,7 +94,7 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 		psArea = pcHomes->GetArea(uiDwelling);
 		if (!IsSleepersKind(psArea->uiKind))
 		{
-			AddHome(pcCity, psArea->uiHome, false);
+			AddHome(pcCity, psArea->uiHome, HT_Kept);
 		}
 	}
 	uiFirst = (uint32)masThings.NumElements();
@@ -100,9 +102,9 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 	for (ui = pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
 	{
 		psArea = pcHomes->GetArea(ui);
-		if ((psArea->uiArea == HA_Firm) && (psArea->uiHome != CITY_NONE))
+		if ((psArea->uiHome != CITY_NONE) && ((psArea->uiArea == HA_Firm) || (psArea->uiKind == HK_Shrine)))
 		{
-			AddHome(pcCity, psArea->uiHome, true);
+			AddHome(pcCity, psArea->uiHome, (psArea->uiKind == HK_Shrine) ? HT_Walls : HT_Machines);
 		}
 	}
 }
@@ -113,7 +115,7 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, bool bMachines)
+void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich)
 {
 	SCityHome*	psHome;
 	size		ui;
@@ -121,17 +123,17 @@ void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, bool bMachines)
 	psHome = pcCity->mcRooms.GetHome(uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		AddRoom(pcCity, (uint16)ui, bMachines);
+		AddRoom(pcCity, (uint16)ui, eWhich);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Either what's kept there, or the machines there that look different once they're broken.
+// Either what's kept there, or the machines there that look different once they're broken, or a shrine's wall of lights.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines)
+void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich)
 {
 	SHomeThing	sThing;
 	SCityRoom*	psRoom;
@@ -158,13 +160,17 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines)
 				sThing.psProp = psProp;
 				sThing.sCell.Init(x, y);
 				sThing.uiThing = (psProp->uiLevel == iLevel) ? FindValuableOf(GetPlainProp(psProp->uiProp)) : (uint8)VALUABLE_NONE;
-				if (!bMachines && (sThing.uiThing != VALUABLE_NONE))
+				if ((eWhich == HT_Kept) && (sThing.uiThing != VALUABLE_NONE))
 				{
 					masThings.Add(&sThing);
 				}
-				else if (bMachines && (psProp->uiLevel == iLevel) && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
+				else if ((eWhich == HT_Machines) && (psProp->uiLevel == iLevel) && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
 				{
 					masMachines.Add(&sThing);
+				}
+				if ((eWhich == HT_Walls) && (GetPlainProp(psProp->uiProp) == PR_WallOfLights))
+				{
+					masWalls.Add(&sThing);
 				}
 			}
 		}
@@ -221,6 +227,8 @@ void CHomeThings::SetState(SHomeThing* psThing, uint8 uiState)
 uint64 CHomeThings::GetWorking(uint16 uiDwelling) { return *mauiHas.Get(uiDwelling) & ~*mauiBroken.Get(uiDwelling); }
 size CHomeThings::NumMachines(void) const { return masMachines.NumElements(); }
 SHomeThing* CHomeThings::GetMachine(size uiMachine) { return masMachines.Get(uiMachine); }
+size CHomeThings::NumWalls(void) const { return masWalls.NumElements(); }
+SHomeThing* CHomeThings::GetWall(size uiWall) { return masWalls.Get(uiWall); }
 void CHomeThings::ShowMachine(size uiMachine, bool bBroken) { SetState(masMachines.Get(uiMachine), (uint8)(bBroken ? PROP_BROKEN : 0)); }
 size CHomeThings::NumThings(uint16 uiDwelling) { return (size)(*mauiFirst.Get((size)uiDwelling + 1) - *mauiFirst.Get(uiDwelling)); }
 SHomeThing* CHomeThings::GetThing(uint16 uiDwelling, size uiThing) { return masThings.Get((size)*mauiFirst.Get(uiDwelling) + uiThing); }

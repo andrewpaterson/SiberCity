@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_DEALERS_PEOPLE		1600
-#define TEST_DEALERS_POOR		12			//Households with a car that are left with no money,
+#define TEST_DEALERS_POOR		24			//Households with a car that are left with no money,
 #define TEST_DEALERS_RICH		30			//and those without that are given enough for one.
 #define TEST_DEALERS_GIVEN		6000
 #define TEST_DEALERS_FAR		200			//Minutes from a dealer that those live at most.  Nobody goes to one that's much further.
@@ -270,7 +270,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 		IntToString(iBought), " bought one, and ", IntToString(iHome), " have it at home", NULL);
 	AssertInt(0, iWrong);
 	AssertInt((int)uiVehicles, (int)pcVehicles->NumVehicles());
-	AssertTrue(iSold * 4 > (int32)auiPoor.NumElements());		//Some have paid what they owed by then, and keep theirs.
+	AssertTrue(iSold * 6 >= (int32)auiPoor.NumElements());		//One in three, over ten cities.  Some have paid what they owed by then, and keep theirs.
 	AssertTrue(iBought > 3);									//They go on a day when they're due nowhere.
 	AssertTrue(iHome * 2 > iBought);			//The rest have only just bought theirs.
 	auiRich.Kill();

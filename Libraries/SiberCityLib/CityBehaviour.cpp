@@ -1236,6 +1236,10 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	{
 		return FindBeside(uiWho, GetPlace(GetThem(uiWho)), ((psDoing->sWant.uiTask == PTA_StandBy) && (psStep->uiAct == TA_Do)) ? STAND_BY_FAR : AID_FAR);
 	}
+	if ((psStep != NULL) && (psStep->uiAct != TA_Go) && FindGrievingPlace(uiWho, &sPlace))
+	{
+		return sPlace;
+	}
 	if (bMine && bIdle && mcShown.IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
 	{
 		sStep = GetSideStep((ECitySide)uiSide);
@@ -1789,6 +1793,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindLiftPlace(uiWho, psAt);
 	case PAT_Station:
 		return FindStation(uiWho, &psAt->sPlace);
+	case PAT_Spot:
+	case PAT_Rest:
+		return FindGrieving(uiWho, uiAt, psStep, psAt);
 	case PAT_Fare:
 		return FindFare(uiWho, psAt);
 	case PAT_FareTo:

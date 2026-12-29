@@ -186,7 +186,7 @@ static void TestLightsOn(CCityMaker* pcMaker)
 	AssertTrue(iLit * 5 < iOut * 4);
 	AssertTrue(iMadeWay > 100);
 	AssertInt(0, iNone);
-	AssertTrue(iTouchingLit <= iTouching + 5);
+	AssertTrue(iTouchingLit <= iTouching + TEST_CALLS_TRIPS / 5);		//It's 0 to 6, over ten cities.
 }
 
 

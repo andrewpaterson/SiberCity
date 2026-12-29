@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
+struct SHurt;
+struct SRoomSpot;
 
 
 //Someone as they're to be drawn.

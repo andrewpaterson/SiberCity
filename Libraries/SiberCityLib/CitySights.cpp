@@ -57,6 +57,7 @@ static const SSightKind		gasSightKinds[] =
 	{PTA_Drink,			"drinking",						NULL,									0,		10,		7},
 	{PTA_HangAbout,		"hanging about",				NULL,									0,		15,		6},
 	{PTA_Pray,			"at prayer",					NULL,									0,		10,		6},
+	{PTA_Farewell,		"a farewell",					NULL,									0,		60,		12},
 	{PTA_EatOut,		"eating out",					NULL,									0,		5,		5},
 	{PTA_Shop,			"shopping",						NULL,									0,		0,		5},
 	{PTA_FindWork,		"looking for work",				NULL,									0,		5,		4},

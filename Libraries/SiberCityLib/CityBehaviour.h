@@ -482,6 +482,11 @@ public:
 	void				HasCome(uint16 uiWho, uint16 uiFirst) override;
 	bool				FindOutside(uint16 uiDwelling, SPlace* psDest) override;
 	bool				FindStation(uint16 uiWho, SPlace* psDest) override;
+	bool				FindSpot(uint16 uiWho, const SDead* psDead, SPlace* psDest) override;
+	bool				FindRest(uint16 uiWho, const SDead* psDead, SPlace* psDest) override;
+	bool				MayComeTo(uint16 uiWho, uint16 uiThem) override;
+	SPlace				GetSpotOf(const SDead* psDead);
+	bool				HasFlowers(const SDead* psDead);
 	uint16				FindCaller(uint16 uiWho);
 	uint16				GetCarrierOf(uint16 uiWho);
 	uint16				GetLiftVehicle(uint16 uiWho);
@@ -851,6 +856,10 @@ protected:
 	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
+	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
+	bool				FindGrieving(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt);
+	bool				FindGrievingPlace(uint16 uiWho, SPlace* psDest);
+	int32				GetBesideFar(uint16 uiWho, int32 iBeside);
 	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
 	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
 	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);

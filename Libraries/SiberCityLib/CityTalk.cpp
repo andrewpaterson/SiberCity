@@ -561,7 +561,7 @@ bool CCityBehaviour::IsWith(uint16 uiWho, uint16 uiOther)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsVisitTask(uint16 uiTask) { return (uiTask == CTA_SeekOut) || (uiTask == PTA_KeepCompany) || (uiTask == PTA_Visit); }
+bool CCityBehaviour::IsVisitTask(uint16 uiTask) { return (uiTask == CTA_SeekOut) || (uiTask == PTA_KeepCompany) || (uiTask == PTA_Visit) || (uiTask == PTA_BringMeal); }
 
 
 //////////////////////////////////////////////////////////////////////////
