@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityTrees.h"
 #include "SiberCityLib/OpenGround.h"
+#include "SiberCityLib/Props.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -190,6 +191,43 @@ static void TestCityTreesCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many fine cells up what a pavement's tree stands in goes.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetPlanterHeight(uint16 uiProp)
+{
+	SFinePattern	asLevels[PROP_LEVELS];
+	int32			iHeight;
+
+	MakePropCells(uiProp, asLevels);
+	iHeight = 0;
+	while (GetLevelsKind(asLevels, 1, 1, PROP_FOOT + iHeight) == FK_PlanterBox)
+	{
+		iHeight++;
+	}
+	return iHeight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A jacaranda's roots would break a planter, so it's in the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityTreesPlanters(void)
+{
+	int32	i;
+
+	for (i = 0; i <= PR_StreetJacarandaDead - PR_StreetJacarandaLush; i++)
+	{
+		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
+		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityTrees(void)
@@ -198,6 +236,7 @@ void TestCityTrees(void)
 
 	TestCityTreesGround();
 	TestCityTreesNone();
+	TestCityTreesPlanters();
 	TestCityTreesGauteng();
 	TestCityTreesCity();
 

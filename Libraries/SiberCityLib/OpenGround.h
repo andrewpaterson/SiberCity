@@ -47,7 +47,7 @@ enum EOpenThing
 	OT_None,
 	OT_Tree,		//Its north west cell, of 2 by 2.
 	OT_TreePart,	//Another of them, or a fountain's.
-	OT_StreetTree,	//In a planter.
+	OT_StreetTree,	//In a planter, or a jacaranda in the ground.
 	OT_Shrub,
 	OT_Sapling,
 	OT_FlowerBed,

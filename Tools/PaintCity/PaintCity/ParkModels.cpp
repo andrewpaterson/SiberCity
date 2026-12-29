@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "ModelParts.h"
 #include "Clump.h"
+#include "PlantPictures.h"
 #include "TreeModels.h"
 #include "Models.h"
 
@@ -107,7 +108,23 @@ static SPaint PaintBin(const SPoint& p, const SPoint& n)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A tree of 2 by 2 game cells on one, in a planter.
+// Paving left open for a tree whose roots would break a planter: a low
+// stone edge with earth in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddTreePit(CSolids* pcParts)
+{
+	const CPaint	cEdge([](const SPoint& p, const SPoint& n) { return Times(Rgb(122, 126, 122), (n.z > .5) ? 1 : .7); });
+	const CPaint	cSoil([](const SPoint& p, const SPoint& n) { return Times(Rgb(64, 56, 48), .75 + .5 * Dice(p.x * 2.4, p.y * 2.4, 2)); });
+
+	pcParts->Box(.8, .8, 0, 7.2, 7.2, .2, cEdge, FK_PlanterBox);
+	pcParts->Box(1.3, 1.3, .1, 6.7, 6.7, .25, cSoil, FK_PlanterBox);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tree of 2 by 2 game cells on one, in a planter or in the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
@@ -115,6 +132,7 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 	CModel*	pcModel;
 	CSolids	cTree;
 	CChars	szName;
+	bool	bPit;
 
 	szName.Init("street ");
 	szName.Append(szKind);
@@ -122,10 +140,11 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 	szName.Append(GetTreeStageName(iStage));
 	pcModel = pcModels->Add(szName.Text());
 	szName.Kill();
-	AddPlanter(pcModel);
+	bPit = IsInTreePit(pcModel);
+	bPit ? AddTreePit(pcModel) : AddPlanter(pcModel);
 	cTree.Init();
 	AddTree(&cTree, szKind, iStage);
-	cTree.Shrink(.5, 2, .86);
+	cTree.Shrink(.5, bPit ? .1 : 2, .86);
 	pcModel->AddAll(&cTree);
 	cTree.Kill();
 }

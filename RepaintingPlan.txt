@@ -193,7 +193,8 @@ Left out, and why
   was there and weren't used.
 - Only 2 of the 6 police stations have cells, 4 each. The others have no room for them. People are locked up in
   them, but the lamp isn't joined to that yet: it's always green. The red one is made.
-- Round windows and dead tram tracks. Street trees are in steel planters and not in pits.
+- Round windows and dead tram tracks. Street trees are in steel planters and not in pits, but for jacarandas, whose
+  roots would break a planter (2026-12-29).
 - An underpass that people walk down into. The ways under the railway and the motorway have lights instead.
 - Linux wasn't built or tested.
 - With the behaviour work up to fabf810, all 54 Windows suites pass.

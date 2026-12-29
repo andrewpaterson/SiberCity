@@ -30,6 +30,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 bool	IsInPlanter(CModel* pcModel);
+bool	IsInTreePit(CModel* pcModel);
 bool	LayPlant(SDrawnModel* psDrawn);		//Its picture instead of its model in its views.  False if it's not in PLANTS_FOLDER.
 
 
