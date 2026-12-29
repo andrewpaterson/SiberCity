@@ -589,7 +589,8 @@ protected:
 	bool				StartTurn(uint16 uiWho) override;
 	int32				CountAbout(uint16 uiWho, int32 iFar);
 	bool				FindMugging(SCrime* psDest);
-	uint16				FindMugger(uint16 uiWho);
+	void				FindProne(CArrayTemplate<uint16>* pauiDest);
+	uint16				FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiProne);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);

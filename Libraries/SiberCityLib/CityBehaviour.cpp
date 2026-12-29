@@ -1533,7 +1533,8 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where they've really got to if they're walking, and one end or the other if not.
+// Where they've really got to if they're walking, and one end or the other if not.  Nowhere's kept for them where they were going any more, or
+// they'd be put down there if they only stop.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll)
@@ -1544,6 +1545,7 @@ SPlace CCityBehaviour::GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uin
 	{
 		sPlace = mcWalkers.GetPlace(uiWho);
 		mcWalkers.Stop(uiWho);
+		mcStanding.Leave(uiWho);
 		return sPlace;
 	}
 	return (uiMinutes * 2 < uiAll) ? sFrom : sTo;

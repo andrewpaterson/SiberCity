@@ -30,7 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MUG_ALONE_FAR	5		//Nobody's robbed with more than
 #define MUG_ABOUT_MOST	2		//so many others as near as this.
 #define MUG_CHANCE		96		//How much of who it is is chance, where 255 is how safe a street can be.
-#define MUG_PRONE		6		//Game cells that being that much readier for it makes up for.
+#define MUG_PRONE		3		//Game cells that being that much readier for it makes up for.
+#define MUG_GOES_OUT	12		//Minutes that somebody who's at home takes to be out in the street.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -88,17 +89,20 @@ int32 CCityBehaviour::CountAbout(uint16 uiWho, int32 iFar)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindMugging(SCrime* psDest)
 {
-	uint16	uiWho;
-	uint16	uiBy;
-	size	ui;
-	int32	iScore;
-	int32	iBest;
+	CArrayTemplate<uint16>	auiProne;
+	uint16					uiWho;
+	uint16					uiBy;
+	size					ui;
+	int32					iScore;
+	int32					iBest;
 
+	auiProne.Init();
+	FindProne(&auiProne);
 	iBest = INT32_MIN;
 	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
 	{
 		uiWho = mcWalkers.GetWalking(ui);
-		if (!IsInStreet(uiWho) || !mcWalkers.IsOnFoot(mcWalkers.Get(uiWho)) || !MayBeRobbed(uiWho))
+		if (!IsInStreet(uiWho) || !mcWalkers.IsOnFoot(mcWalkers.Get(uiWho)) || !MayBeRobbed(uiWho) || IsAimedAt(uiWho))
 		{
 			continue;
 		}
@@ -107,7 +111,7 @@ bool CCityBehaviour::FindMugging(SCrime* psDest)
 		{
 			continue;
 		}
-		uiBy = FindMugger(uiWho);
+		uiBy = FindMugger(uiWho, &auiProne);
 		if (uiBy != BEHAVIOUR_NONE)
 		{
 			iBest = iScore;
@@ -115,40 +119,67 @@ bool CCityBehaviour::FindMugging(SCrime* psDest)
 			psDest->uiAgainst = uiWho;
 		}
 	}
+	auiProne.Kill();
 	return iBest != INT32_MIN;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The likeliest of those who aren't far, live elsewhere and don't like them.  BEHAVIOUR_NONE if there's nobody.
+// Everybody who'd do something of the kind now.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindMugger(uint16 uiWho)
+void CCityBehaviour::FindProne(CArrayTemplate<uint16>* pauiDest)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		if ((GetProneness(uiWho) != 0) && !IsOutOfReach(uiWho) && !IsShutIn(uiWho))
+		{
+			pauiDest->Add(&uiWho);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The likeliest of those who can be there before they've got to where they're going, live elsewhere and don't like them.  It's mostly somebody
+// who's out already.  BEHAVIOUR_NONE if there's nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiProne)
 {
 	SInt32Vec2	sCell;
 	uint16		uiBy;
 	uint16		uiBest;
+	size		ui;
 	int32		iFar;
+	int32		iMinutes;
+	int32		iLeft;
 	int32		iScore;
 	int32		iBest;
 
+	iLeft = (int16)(mpSteps->Get(uiWho)->uiEnds - muiNow);
 	sCell = GetWalkCell(mcWalkers.Get(uiWho)->sPlace);
 	uiBest = BEHAVIOUR_NONE;
 	iBest = INT32_MIN;
-	for (uiBy = 0; uiBy < NumWhos(); uiBy++)
+	for (ui = 0; ui < pauiProne->NumElements(); ui++)
 	{
+		uiBy = *pauiProne->Get(ui);
 		if ((uiBy == uiWho) || (GetPerson(uiBy)->uiHousehold == GetPerson(uiWho)->uiHousehold))
 		{
 			continue;
 		}
 		iFar = GetCellsApart(sCell, mcWalkers.IsWalking(uiBy) ? GetWalkCell(mcWalkers.Get(uiBy)->sPlace) : GetPlaceCell(GetPlace(uiBy)));
-		if ((iFar > MUG_COMES) || (GetProneness(uiBy) == 0) || (mpTies->GetFeeling(uiBy, uiWho) >= TIE_LIKED) || IsOutOfReach(uiBy) || IsShutIn(uiBy))
+		iMinutes = (iFar * WALK_CELL_TICKS + TICKS_IN_MINUTE - 1) / TICKS_IN_MINUTE + (IsHome(uiBy) ? MUG_GOES_OUT : 0);
+		if ((iFar > MUG_COMES) || (iMinutes >= iLeft) || (mpTies->GetFeeling(uiBy, uiWho) >= TIE_LIKED))
 		{
 			continue;
 		}
-		iScore = (int32)GetProneness(uiBy) * MUG_PRONE - iFar;
-		if (iScore > iBest)
+		iScore = (int32)GetProneness(uiBy) * MUG_PRONE - iMinutes;
+		if ((iScore > iBest) && ((int32)GetDistance(uiBy, GetPlace(uiBy), GetPlace(uiWho)) < iLeft))		//By the streets it may be a long way round.
 		{
 			iBest = iScore;
 			uiBest = uiBy;

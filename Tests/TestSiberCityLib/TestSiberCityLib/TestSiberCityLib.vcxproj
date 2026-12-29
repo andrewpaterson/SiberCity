@@ -135,6 +135,7 @@
     <ClCompile Include="TestCityThreads.cpp" />
     <ClCompile Include="TestCityOnlookers.cpp" />
     <ClCompile Include="TestCityHabits.cpp" />
+    <ClCompile Include="TestCityCrimes.cpp" />
     <ClCompile Include="TestCityGrief.cpp" />
     <ClCompile Include="TestCityClinics.cpp" />
     <ClCompile Include="TestCityHurt.cpp" />
