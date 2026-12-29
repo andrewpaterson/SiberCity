@@ -125,7 +125,7 @@ void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's behind all the others, and along the bottom of the turn's part of the sheet: as far left as there's room.
+// It's behind all the others, and as low on the turn's part of the sheet as there's room, and then as far left.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround)
@@ -152,9 +152,14 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 	sPlace.sSheet.Init(0, TREE_LAYER_SHEET - sPlace.sSize.y);
 	sPlace.sPlace.Init(iLeft - sCorner.x, iTop - sCorner.y);
 	sPlace.sCorner = sCorner;
-	while (!HasRoom(&sPlace) && (sPlace.sSheet.x + sPlace.sSize.x < TREE_LAYER_SHEET))
+	while (!HasRoom(&sPlace) && (sPlace.sSheet.y > 0))
 	{
 		sPlace.sSheet.x++;
+		if (sPlace.sSheet.x + sPlace.sSize.x > TREE_LAYER_SHEET)
+		{
+			sPlace.sSheet.x = 0;
+			sPlace.sSheet.y--;
+		}
 	}
 	mbAll = HasRoom(&sPlace) && mbAll;
 	mcPlaces.Add(&sPlace);
