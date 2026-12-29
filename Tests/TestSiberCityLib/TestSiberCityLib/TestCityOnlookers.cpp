@@ -269,7 +269,7 @@ void TestCityOnlookers(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(2, 192, 160);
+	cMaker.Make(5, 192, 160);
 	TestWaysRound(&cMaker);
 	TestStopping(&cMaker);
 	cMaker.Kill();
