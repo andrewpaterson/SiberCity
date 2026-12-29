@@ -330,7 +330,7 @@ bool CCityOwners::IsBig(uint16 uiArea, int32 iPosts)
 void CCityOwners::AddCorporations(CCityBehaviour* pcPeople, size uiNum, uint32 uiSeed)
 {
 	CArrayTemplate<uint8>	auiHas;		//By household: whether one of them has one.
-	SCorporation*			psCorporation;
+	SCorporation			sCorporation;
 	uint32					uiChance;
 	uint16					uiOwner;
 	size					ui;
@@ -347,12 +347,12 @@ void CCityOwners::AddCorporations(CCityBehaviour* pcPeople, size uiNum, uint32 u
 		}
 		*auiHas.Get(pcPeople->GetPerson(uiOwner)->uiHousehold) = 1;
 		uiChance = HashMix32(uiSeed * 173 + (uint32)ui);
-		psCorporation = masCorporations.Add();
-		memset(psCorporation, 0, sizeof(SCorporation));
-		psCorporation->uiOwner = uiOwner;
-		psCorporation->uiFirstWord = (uint8)((uiSeed + ui) % NUM_ROWS(gaszFirstWords));
-		psCorporation->uiSecondWord = (uint8)((uiChance >> 8) % NUM_ROWS(gaszSecondWords));
-		psCorporation->uiNamedAfter = (uint16)((uiChance % 100 < NAMED_AFTER_OWNER) ? pcPeople->GetNamed(uiOwner) : BEHAVIOUR_NONE);
+		memset(&sCorporation, 0, sizeof(SCorporation));
+		sCorporation.uiOwner = uiOwner;
+		sCorporation.uiFirstWord = (uint8)((uiSeed + ui) % NUM_ROWS(gaszFirstWords));
+		sCorporation.uiSecondWord = (uint8)((uiChance >> 8) % NUM_ROWS(gaszSecondWords));
+		sCorporation.uiNamedAfter = (uint16)((uiChance % 100 < NAMED_AFTER_OWNER) ? pcPeople->GetNamed(uiOwner) : BEHAVIOUR_NONE);
+		masCorporations.Add(&sCorporation);
 	}
 	auiHas.Kill();
 }
