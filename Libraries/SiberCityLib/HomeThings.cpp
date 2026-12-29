@@ -162,7 +162,7 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines)
 				{
 					masThings.Add(&sThing);
 				}
-				else if (bMachines && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
+				else if (bMachines && (psProp->uiLevel == iLevel) && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
 				{
 					masMachines.Add(&sThing);
 				}
