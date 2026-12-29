@@ -664,8 +664,7 @@ void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* p
 	//The last place they were drawn at.
 	psPerson = pcSimulation->GetBehaviour()->GetWalkers()->Get(0);
 	KeepColours(pArea->GetImage(), pauiBefore);
-	pcMovers->Forget();
-	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	iSeen = CountChangedColours(pArea->GetImage(), pauiBefore);
 	iFound = 0;
 	for (sPoint.y = 0; sPoint.y < 160; sPoint.y++)
@@ -680,33 +679,30 @@ void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* p
 	AssertInt(BEHAVIOUR_NONE, pcMovers->FindWhoAt(pArea, SInt32Vec2(-40, -40)));
 
 	//Deep under the ground there's nothing to be seen of them but their outline.
-	pcMovers->Erase(pArea->GetImage());
+	pArea->Draw();
 	psPerson->sPlace.x -= 6 * PATTERN_SIZE * WALK_UNITS;
 	psPerson->sPlace.y -= 6 * PATTERN_SIZE * WALK_UNITS;
 	psPerson->sPlace.z -= 6 * PATTERN_SIZE * CELL_HALF_HEIGHT * 2 / (PATTERN_SIZE * FINE_HEIGHT) * WALK_UNITS;
-	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	iSeen = CountChangedColours(pArea->GetImage(), pauiBefore);
-	pcMovers->Erase(pArea->GetImage());
 	pcMovers->SetMarked(0);
-	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	iMarked = CountChangedColours(pArea->GetImage(), pauiBefore);
 	AssertTrue(iMarked > iSeen + 50);
 	AssertTrue(iMarked < 300);
 
 	//Whoever's followed is outlined as well as they are, in another colour unless they're marked too.
 	KeepColours(pArea->GetImage(), &auiMarked);
-	pcMovers->Erase(pArea->GetImage());
 	pcMovers->SetFollowed(0);
-	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiMarked));
-	pcMovers->Erase(pArea->GetImage());
 	pcMovers->SetMarked(BEHAVIOUR_NONE);
-	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, pcMovers, pcSimulation);
 	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), pauiBefore));
 	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), &auiMarked));
 	pcMovers->SetFollowed(BEHAVIOUR_NONE);
 	auiMarked.Kill();
-	pcMovers->Erase(pArea->GetImage());
+	pArea->Draw();
 	AssertInt(0, CountChangedColours(pArea->GetImage(), pauiBefore));
 	pauiBefore->Kill();
 }
@@ -900,8 +896,7 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 		psWalker->uiFacing = (uint8)i;
 		AssertTrue(pcSimulation->GetBehaviour()->GetPeopleShown()->GetShown(uiWho, &sShown));
 		auiSeen[sShown.uiFacing] = 1;
-		pcMovers->Forget();
-		pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+		DrawMovers(pArea, pcMovers, pcSimulation);
 		pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, TEST_PREVIEW_GROUND);
 		pcPictures->Restart();
 		psPicture = pcPictures->Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, sShown.uiWalked / GetFrameUnits(sShown.ePose), sShown.eCarried);
@@ -928,7 +923,7 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 		}
 		AssertTrue(iSeen > 200);
 		AssertInt(iSeen, iSame);
-		pcMovers->Erase(pArea->GetImage());
+		pArea->Draw();
 		auiPreview.Kill();
 		auiArea.Kill();
 	}
@@ -1184,7 +1179,7 @@ void TestAreaMovers(void)
 	pArea->Show(sCell, 40);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	psPerson->sPlace.Init(64 * PATTERN_SIZE * WALK_UNITS, 48 * PATTERN_SIZE * WALK_UNITS, 0);
-	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+	DrawMovers(pArea, &cMovers, &pSimulation);
 	AssertSize(0, cMovers.NumSeen());
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	auiBefore.Kill();
@@ -1206,10 +1201,9 @@ void TestAreaMovers(void)
 			{
 				pArea->Show(sCell, 40);
 				psPerson->uiLeg = WK_None;
-				cMovers.Forget();
-				cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+				DrawMovers(pArea, &cMovers, &pSimulation);
 				uiOthers = cMovers.NumSeen();
-				cMovers.Erase(pArea->GetImage());
+				pArea->Draw();
 				psPerson->uiLeg = WK_Street;
 				if (uiOthers != 0)
 				{
@@ -1219,14 +1213,13 @@ void TestAreaMovers(void)
 				psPerson->sPlace = cPaths.GetSpot(sCell, sKeep);
 				sFeet = GetMoverPlace(pArea, psPerson->sPlace);
 				AssertTrue((abs(sFeet.x - 80) <= CELL_HALF_WIDTH) && (abs(sFeet.y - 80) <= 2 * CELL_HALF_HEIGHT));
-				cMovers.Forget();
-				cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+				DrawMovers(pArea, &cMovers, &pSimulation);
 				AssertSize(1, cMovers.NumSeen());
 				iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 				AssertTrue(iChanged <= iDrawn);
 				iWhole += (iChanged > iDrawn * 9 / 10) ? 1 : 0;
 				iTried++;
-				cMovers.Erase(pArea->GetImage());
+				pArea->Draw();
 				AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 				if (iChanged > iDrawn * 9 / 10)
 				{
@@ -1251,8 +1244,7 @@ void TestAreaMovers(void)
 			pArea->Show(sCell, 40);
 			KeepColours(pArea->GetImage(), &auiBefore);
 			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cMaker.mcGrid.GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
-			cMovers.Forget();
-			cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+			DrawMovers(pArea, &cMovers, &pSimulation);
 			AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 			auiBefore.Kill();
 			iInside++;

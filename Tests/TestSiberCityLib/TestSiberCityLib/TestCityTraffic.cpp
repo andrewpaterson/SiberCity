@@ -685,13 +685,12 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		}
 		pArea->Show(sCell, CITY_LEVELS_MAX);
 		KeepColours(pArea->GetImage(), &auiBefore);
-		cMovers.Forget();
-		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+		DrawMovers(pArea, &cMovers, &pSimulation);
 		AssertSize(1, cMovers.NumSeen());
 		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 		iWhole += (iChanged > (int32)cPictures.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading)->cColours.NumDrawn() * 8 / 10) ? 1 : 0;
 		iTried++;
-		cMovers.Erase(pArea->GetImage());
+		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 		auiBefore.Kill();
 	}
@@ -743,15 +742,14 @@ static void TestParkedDrawn(CCityMaker* pcMaker)
 		psPlace = pcVehicles->GetPlace(pcVehicles->Get(ui)->uiPlace);
 		pArea->Show(SInt32Vec2(psPlace->uiX, psPlace->uiY), 1);
 		KeepColours(pArea->GetImage(), &auiBefore);
-		cMovers.Forget();
-		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+		DrawMovers(pArea, &cMovers, &pSimulation);
 		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 		sMiddle = pcVehicles->GetMiddle(pcVehicles->Get(ui));
 		sMiddle.z += 3 * WALK_UNITS;
 		sPoint = GetMoverPlace(pArea, sMiddle);
 		iTried++;
 		iFound += ((iChanged > 100) && (cMovers.FindVehicleAt(pArea, sPoint) == ui)) ? 1 : 0;
-		cMovers.Erase(pArea->GetImage());
+		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 		auiBefore.Kill();
 	}

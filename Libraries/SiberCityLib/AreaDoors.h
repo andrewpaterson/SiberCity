@@ -34,15 +34,20 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_LIFT_NEAR		(3 * WALK_UNITS)	//How far from a lift that somebody's going to, or has come out of, they are when it's open.
 
 
-//A pixel round a door: of the door, if it's one of its when it's shut, and what's seen there when it's open.
-struct SDoorPixel
+//One of the area's pictures that has any doors in it, and how it is with them as far open as they are.
+struct SDoorPicture
 {
-	ARGB32	sLeaf;
-	ARGB32	sGap;
-	int32	iLeaf;			//How near each is, as CAreaDepths has it.
-	int32	iGap;
-	bool	bLeaf;
-	bool	bSeen;			//It's of the door and nothing's in front of it.
+	size			uiShown;			//Which of what's shown on the area it is.
+	int32			aiDoors[CS_Max];	//Which door is on each side of it, or -1.
+	CColourPicture	acOpened[CS_Max];	//It with that door wide open, of no size until it first opens,
+	CDepthPicture	acDepths[CS_Max];	//and its depths then.
+	size			uiLook;				//That of the area's picture that it was last made from.
+	CRunPicture		cRuns;
+	bool			bRuns;				//There are any.
+	bool			bOld;				//They're to be made again.
+
+	void	Init(size uiShownPicture);
+	void	Kill(void);
 };
 
 
@@ -56,16 +61,18 @@ struct SAreaDoor
 	bool						bBack;			//It slides north or west, and not south or east.
 	bool						bDouble;		//In two halves that slide apart.
 	bool						bRises;			//A game cell's part of a shutter or a garage door, which goes up.
-	bool						bMade;			//Its pixels have been found, as they are when it first opens.
 	int32						iOpen;			//Of GetTicks.
-	int32						iDrawn;			//The iOpen it was last drawn with.
+	int32						iMade;			//The iOpen its pictures were last made with.
+	bool						bOld;			//One of them's to be made again.
 	int32						iWanted;		//The tick that somebody last wanted it open on.
+	size						uiFirst;		//The first of the pictures that it may be in,
+	size						uiLast;			//and the last.
 	SInt32Vec2					sCorner;		//The upper left of its pixels on the area.
 	SInt32Vec2					sSize;
 	int32						iLeft;			//Where its own begin across those,
 	int32						iRight;			//and where they end.
 	int32						iTall;			//The most of its own above each other.
-	CArrayTemplate<SDoorPixel>	asPixels;		//sSize of them.
+	CArrayTemplate<ARGB32>		asLeaf;			//sSize of them, clear where it isn't when it's shut.
 
 	void	Init(void);
 	void	Kill(void);
@@ -74,24 +81,24 @@ struct SAreaDoor
 
 
 //The doors seen in an area, which slide open for whoever walks through them, and shutters and garage doors, which go up while a van or a
-//truck's loaded or unloaded there.  Like CAreaChanges' these are pixels of the
-//area's own picture, so whatever's drawn over them (CAreaMovers) must be taken off first and put back after.  What's seen
-//through one is as near as it really is, so whoever's in a doorway is seen in it.
+//truck's loaded or unloaded there.  The pictures that an open one is in are drawn as they are then, so what's seen through
+//it is as near as it really is, and whoever's in a doorway is seen in it.
 //
 //Nothing more is painted for them: a door's own pixels are slid along its wall, or up it.
 class CAreaDoors
 {
 protected:
-	CPictureStore*				mpcStore;
-	CArrayTemplate<SAreaDoor>	masDoors;
-	int32						miTick;			//That they were last drawn on, or -1.
+	CPictureStore*					mpcStore;
+	CArrayTemplate<SAreaDoor>		masDoors;
+	CArrayTemplate<SDoorPicture>	masPictures;
+	int32							miTick;		//That they last moved on, or -1.
 
 public:
 	void			Init(CPictureStore* pcStore);
 	void			Kill(void);
 
 	void			Find(Ptr<CCityArea> pArea);
-	int32			Draw(Ptr<CCityArea> pArea, Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick);
+	int32			Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 
 	size			NumDoors(void) const;
 	SAreaDoor*		GetDoor(size uiDoor);
@@ -99,22 +106,28 @@ public:
 
 protected:
 	void			Forget(void);
-	void			AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises);
+	size			AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises);
 	uint8			GetSidesOf(SAreaPicture* psShown, bool bRises);
 	SAreaDoor*		FindShutter(int32 x, int32 y, uint8 uiSide, int32 iStorey);
 	void			WantShutter(SAreaDoor* psDoor, int32 iTick);
 	void			LookAtLoading(CCityBehaviour* pcPeople, int32 iTick);
-	bool			IsOf(SAreaDoor* psDoor, SAreaPicture* psShown);
 	void			Want(SInt32Vec2 sFine, int32 iStorey, int32 iTick);
 	void			LookAtLift(uint16 uiWho, CCitySimulation* pcSimulation, int32 iTick);
 	void			LookAtCars(CCitySimulation* pcSimulation, int32 iTick);
 	void			LookAhead(SCityWalker* psWalker, int32 iTick);
 	int32			WantAlong(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iStorey, int32 iFar, int32 iTick);
-	void			MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea);
-	void			AddLeaf(SAreaDoor* psDoor, Ptr<CCityArea> pArea, SAreaPicture* psShown, CDepthPicture* pcOpened);
-	void			AddBehind(SAreaDoor* psDoor, SAreaPicture* psShown, CColourPicture* pcColours, CDepthPicture* pcDepths);
-	SDoorPixel*		GetSlid(SAreaDoor* psDoor, int32 x, int32 y);
-	void			DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccessor* pcColour);
+	void			LookAtAll(CCitySimulation* pcSimulation, int32 iTick);
+	void			MoveDoors(int32 iTick);
+	bool			IsOld(CAreaDrawer* pcDrawer, SDoorPicture* psPicture);
+	void			FindOld(CAreaDrawer* pcDrawer);
+	int32			MakeOld(Ptr<CCityArea> pArea);
+	bool			IsLeaf(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide, int32 x, int32 y);
+	void			OpenWide(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide);
+	void			MakeLeaf(Ptr<CCityArea> pArea, SAreaDoor* psDoor, int32 iDoor);
+	void			MeasureLeaf(SAreaDoor* psDoor);
+	ARGB32			GetSlid(SAreaDoor* psDoor, int32 x, int32 y);
+	void			OpenSide(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide, CColourPicture* pcColours, CDepthPicture* pcDepths);
+	void			MakePicture(Ptr<CCityArea> pArea, SDoorPicture* psPicture);
 };
 
 

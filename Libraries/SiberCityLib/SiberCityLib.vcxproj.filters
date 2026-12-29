@@ -600,9 +600,6 @@
     <ClCompile Include="DealerPlaces.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
-    <ClCompile Include="ShownPicture.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -1108,9 +1105,6 @@
     </ClInclude>
     <ClInclude Include="DealerPlaces.h">
       <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="ShownPicture.h">
-      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>

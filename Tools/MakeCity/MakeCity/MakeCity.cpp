@@ -392,18 +392,18 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cDoors.Init(pcStore);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = true;
-	pArea->Show(psOptions->sView, psOptions->iLevels);
+	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
 	iFrame = 0;
 	do
 	{
-		cChanges.Draw(pArea->GetImage(), &pSimulation, pSimulation->GetTicks());
-		cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, pSimulation->GetTicks());
-		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+		cChanges.Choose(pArea, &pSimulation, pSimulation->GetTicks());
+		cDoors.Choose(pArea, &pSimulation, pSimulation->GetTicks());
+		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks());
+		pArea->Draw(&cMovers);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
-		cMovers.Erase(pArea->GetImage());
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
 		{
 			pSimulation->Tick();

@@ -35,6 +35,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestLib/Assert.h"
 
 
+class CAreaMovers;
+
+
 #define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 
 
@@ -72,6 +75,7 @@ void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 int32	CountDifferentPixels(Ptr<CCityArea> pArea, CColourPicture* pcExpected);
 void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
 int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore);
+void	DrawMovers(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pcSimulation);
 
 void	TickMinutes(CCitySimulation* pcSimulation, int32 iMinutes);
 void	StopDriving(CCitySimulation* pcSimulation);

@@ -184,7 +184,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 		pSimulation->Tick();
 		if (iTick % 20 == 0)
 		{
-			cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+			DrawMovers(pArea, &cMovers, &pSimulation);
 			iWrong += (int32)cMovers.NumWrong();
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -212,7 +212,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 		}
 		if (iTick % 20 == 0)
 		{
-			cMovers.Erase(pArea->GetImage());
+			pArea->Draw();
 			iWrong += CountChangedColours(pArea->GetImage(), &auiBefore);
 		}
 	}

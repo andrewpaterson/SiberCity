@@ -183,6 +183,48 @@ void TestChangingProps(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of the pixels that change and are seen aren't the colour of the frame that's shown, in a room's near walls too.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWrongFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea)
+{
+	CArrayTemplate<uint32>	auiColours;
+	SChangingPicture*		psPicture;
+	SAreaChange*			psChange;
+	SAreaPicture*			psShown;
+	SChangingPixel*			psPixel;
+	SInt32Vec2				sAt;
+	ARGB32					sColour;
+	size					ui;
+	size					uiPixel;
+	int32					iWrong;
+
+	KeepColours(pArea->GetImage(), &auiColours);
+	iWrong = 0;
+	for (ui = 0; ui < pcChanges->NumChanges(); ui++)
+	{
+		psChange = pcChanges->GetChange(ui);
+		psPicture = pcChanges->GetPicture(psChange);
+		psShown = pArea->GetShown(psChange->uiShown);
+		for (uiPixel = 0; uiPixel < psPicture->asPixels.NumElements(); uiPixel++)
+		{
+			psPixel = psPicture->asPixels.Get(uiPixel);
+			sAt.Init(psShown->sPlace.x + psPixel->uiX, psShown->sPlace.y + psPixel->uiY);
+			if (pArea->GetDepths()->IsSeen(psShown->uiPicture, psShown->sPlace.x, psShown->sPlace.y, psShown->iDepth, psPixel->uiX, psPixel->uiY))
+			{
+				sColour = *psPicture->asColours.Get((size)psChange->iFrame * psPicture->asPixels.NumElements() + uiPixel);
+				pArea->GetGlow()->Light(sAt.x, sAt.y, &sColour);
+				iWrong += (*auiColours.Get((size)sAt.y * pArea->GetWidth() + sAt.x) != (sColour & 0xffffff)) ? 1 : 0;		//KeepColours leaves their alphas out.
+			}
+		}
+	}
+	auiColours.Kill();
+	return iWrong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Drawn on every tick, an area is the same as when it's drawn on only the
 // last of them; only the pixels of what changes ever do; and what hasn't
 // changed isn't drawn again.
@@ -204,7 +246,6 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	int32					iTotal;
 	int32					iX;
 	int32					iY;
-	int32					iOutside;
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 0, 1);
@@ -237,28 +278,28 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	cChanges.Find(pArea);
 	AssertSize(uiMost, cChanges.NumChanges());
 	iPixels = 0;
-	iOutside = 0;
 	for (ui = 0; ui < cChanges.NumChanges(); ui++)
 	{
-		iPixels += cChanges.GetChange(ui)->iPixels;
-		iOutside += (cChanges.GetChange(ui)->iPixels <= (int32)cChanges.GetPicture(cChanges.GetChange(ui))->asPixels.NumElements()) ? 0 : 1;
+		iPixels += (int32)cChanges.GetPicture(cChanges.GetChange(ui))->asPixels.NumElements();
 	}
-	AssertInt(0, iOutside);
 
 	iTotal = 0;
 	for (iTick = 0; iTick < 1000; iTick++)
 	{
-		iTotal += cChanges.Draw(pArea->GetImage(), &pSimulation, iTick);
+		iTotal += cChanges.Choose(pArea, &pSimulation, iTick);
 	}
 	AssertTrue(iTotal > 10);
-	AssertInt(0, cChanges.Draw(pArea->GetImage(), &pSimulation, 999));
+	AssertInt(0, cChanges.Choose(pArea, &pSimulation, 999));
+	pArea->Draw();
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) <= iPixels);
 	KeepColours(pArea->GetImage(), &auiEach);
+	AssertInt(0, CountWrongFrames(&cChanges, pArea));
 
 	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	cChanges.Find(pArea);
-	cChanges.Draw(pArea->GetImage(), &pSimulation, 999);
+	cChanges.Choose(pArea, &pSimulation, 999);
+	pArea->Draw();
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiEach));
 
 	auiEach.Kill();
@@ -426,7 +467,7 @@ void TestAreaDoors(bool bLift)
 	for (iTick = 0; (iTick < 1200) || !bOpen || ((iTick < 12000) && ((iInDoorways <= 50) || (bLift && (iInLifts <= 10)))); iTick++)		//Until one's open at the end of it, and enough people have been through them.
 	{
 		pSimulation->Tick();
-		iOpened += cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
+		iOpened += cDoors.Choose(pArea, &pSimulation, iTick);
 		for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
 		{
 			psWalker = pcWalkers->Get(pcWalkers->GetWalking(ui));
@@ -452,6 +493,7 @@ void TestAreaDoors(bool bLift)
 		}
 		if (iTick % 50 == 0)
 		{
+			pArea->Draw();
 			iMostChanged = Greater(iMostChanged, CountChangedColours(pArea->GetImage(), &auiBefore));
 		}
 	}
@@ -475,7 +517,8 @@ void TestAreaDoors(bool bLift)
 	{
 		pcWalkers->GetLifts()->GetCar(ui)->uiState = LC_Shut;
 	}
-	AssertTrue(cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick + DOOR_SLIDE_TICKS) > 0);
+	AssertTrue(cDoors.Choose(pArea, &pSimulation, iTick + DOOR_SLIDE_TICKS) > 0);
+	pArea->Draw();
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	AssertInt(0, memcmp(aiDepths.GetData(), pArea->GetDepths()->GetRow(0), uiDepths * sizeof(int32)));
 

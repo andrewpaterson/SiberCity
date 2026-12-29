@@ -41,7 +41,6 @@ public:
 	bool				CanDrawPart(Ptr<CCanvas> pCanvas) override;
 
 	void				SetTimes(int32 iTimes);
-	void				InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart);
 
 	bool				GetAreaPoint(Ptr<CCanvas> pCanvas, int32 x, int32 y, SInt32Vec2* psPoint);
 

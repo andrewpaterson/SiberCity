@@ -32,7 +32,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
-#include "SiberCityLib/ShownPicture.h"
 #include "SiberCityLib/ThingCard.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
@@ -104,7 +103,7 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the sights and what's shown aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors and the sights aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
@@ -130,8 +129,6 @@ protected:
 	Ptr<CCanvas>				mpLevels;
 	Ptr<CLevelsCanvasDraw>		mpLevelsDraw;
 	Ptr<CCityArea>				mpArea;
-	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it,
-	CShownPicture				mcShown;		//and as it was when it was last shown.
 	Ptr<CLabel>					mpStatus;
 	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen,
 	Ptr<CBelongingsPane>		mpBelongings;	//and what they know and own.
@@ -147,6 +144,7 @@ protected:
 	int32						miSpeed;		//Which of gaiCitySpeeds.
 	int32						miDone;			//Of the city's ticks that go by in the window's next, how many have.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
+	int64						miAnimated;		//Milliseconds that signs, screens, smoke and beacons have gone on by: the window's time, whatever the city's speed.
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
@@ -227,8 +225,7 @@ protected:
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 	void	Simulate(int64 iMilliseconds);
-	void	ShowMovers(void);
-	void	ShowChanged(void);
+	void	DrawArea(void);
 	void	Choose(uint16 uiWho);
 	void	ChooseVehicle(SInt32Vec2 sPoint);
 	void	ChooseDriver(uint16 uiVehicle);

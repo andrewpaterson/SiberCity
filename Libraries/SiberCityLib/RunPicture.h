@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __RUN_PICTURE_H__
 #define __RUN_PICTURE_H__
+#include "ChangingPictures.h"
 #include "ColourPicture.h"
 #include "Guide.h"
 
@@ -32,6 +33,7 @@ struct SAreaRows
 	int32		iWidth;
 	int32		iTop;			//The first row,
 	int32		iEnd;			//and past the last.
+	bool		bBlueFirst;		//The order of the colours' bytes: blue, green, red and not red, green, blue.
 };
 
 
@@ -47,13 +49,13 @@ struct SPixelRun
 
 
 //A picture as it's drawn on an area again and again: only what isn't clear, copied a run at a time.  Its colours are in the
-//area's own order.
+//area's own order.  One that changes has all of its pixels again in each of its looks: as it is, and then each of its frames.
 class CRunPicture
 {
 protected:
 	CArrayTemplate<SPixelRun>	masRuns;		//A row's after those of the row above, from the left.
 	CArrayTemplate<uint32>		mauiRows;		//The first run of each row, and then how many there are.
-	CArrayTemplate<uint32>		mauiColours;
+	CArrayTemplate<uint32>		mauiColours;	//Of each look.
 	CArrayTemplate<uint16>		mauiDepths;		//From the corner's.
 
 public:
@@ -62,9 +64,13 @@ public:
 
 	int32	GetHeight(void) const;
 	bool	IsEmpty(void) const;
-	void	DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth);
+	size	NumLooks(void) const;
+	void	AddFrames(SChangingPicture* psChanging, bool bBlueFirst);
+	void	GetColours(CColourPicture* pcDest, size uiLook, bool bBlueFirst);
+	void	DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth, size uiLook = 0);
 
 protected:
+	size	FindPixel(int32 x, int32 y);
 	void	AddRuns(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, int32 y);
 };
 

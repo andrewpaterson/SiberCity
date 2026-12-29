@@ -32,9 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WorkPictures.h"
 
 
-class CImageAccessor;
-
-
 //Someone, a vehicle or a plume in the area, as it's to be drawn.
 struct SAreaMover
 {
@@ -66,20 +63,10 @@ struct SAreaMover
 };
 
 
-//A pixel of the area that one is drawn over, as it was.
-struct SCoveredPixel
-{
-	uint16		uiX;
-	uint16		uiY;
-	ARGB32		sColour;
-};
-
-
 //What moves in a city, its people, its vehicles, steam, flames and radar dishes that turn, drawn over a picture of an
-//area of it, behind whatever is in front of them.  Only the pixels they cover are kept, and put back before they're
-//drawn again, so the area itself is still drawn only once.  One person can be marked, and is outlined brightly, even
-//through whatever's in front of them.
-class CAreaMovers
+//area of it, behind whatever is in front of them.  They're found first (Find), and then each of the area's threads draws
+//what of them is in its rows.  One person can be marked, and is outlined brightly, even through whatever's in front of them.
+class CAreaMovers : public CAreaOver
 {
 protected:
 	CPeoplePictures					mcPeople;
@@ -97,7 +84,6 @@ protected:
 	CArrayTemplate<SAreaMover>		masParts;		//Of what's ridden in, one after another: its inside, whoever's in it from the farthest, and its outside.
 	CArrayTemplate<SAreaMover>		masRiders;		//Whoever's in a glass lift, until it's found.
 	CArrayTemplate<uint8>			mauiPut;		//Which of those found are in it already, or about to be.
-	CArrayTemplate<SCoveredPixel>	masCovered;
 	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE,
 	uint16							muiFollowed;	//and who's outlined in another colour, if it's somebody else.
 	uint16							muiMarkedDriver;	//As SAreaMover's uiDriver.
@@ -108,9 +94,8 @@ public:
 
 	void	SetPlumes(bool bPlumes);
 
-	void	Forget(void);
-	void	Erase(Ptr<CImage> pImage);
-	void	Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
+	void	DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
 	size	NumSeen(void) const;
 	size	NumWrong(void);
 
@@ -123,7 +108,7 @@ public:
 	void	DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho, ARGB32 sBackground);
 
 protected:
-	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 	bool	IsPersonSeen(Ptr<CCityArea> pArea, SPersonShown* psPerson);
 	SPersonPicture*	DrawPerson(SPersonShown* psShown, int32 iTick);
 	int32	GetPersonNearer(SPersonShown* psPerson);
@@ -135,10 +120,10 @@ protected:
 	bool	AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, int32 iTick);
 	void	AddCarriedIn(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SAreaMover* psOutside, int32 iTick);
 	void	AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried);
-	void	FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
-	void	FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
+	void	FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 	void	FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors);
-	void	FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 	int32	GetBehindGlass(Ptr<CCityArea> pArea, CIndoorWays* pcWays, SPersonShown* psShown);
 	void	FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh);
@@ -158,7 +143,7 @@ protected:
 	bool	IsBehind(SAreaMover* psMover, SAreaMover* psOther);
 	void	PutInOrder(size uiFound);
 	ARGB32	GetMark(SAreaMover* psMover);
-	void	DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAreaMover* psMover);
+	void	DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover);
 	bool	IsDrawnAt(SAreaMover* psMover, int32 x, int32 y);
 	int32	GetDepthAt(SAreaMover* psMover, int32 x, int32 y);
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);

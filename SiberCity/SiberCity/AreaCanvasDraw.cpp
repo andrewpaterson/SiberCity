@@ -109,29 +109,6 @@ bool CAreaCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Part of the area, right and bottom exclusive, is drawn again in pCanvas, which it's drawn in.  Where the area isn't a
-// whole number of times its size the edges may be a pixel further out.
-//
-//////////////////////////////////////////////////////////////////////////
-void CAreaCanvasDraw::InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart)
-{
-	CInt32Rect	cDrawn;
-	SInt32Vec2	sArea;
-	SInt32Vec2	sSize;
-	SInt32Vec2	sCorner;
-	int32		iMore;
-
-	sArea = GetDesiredSize();
-	GetDrawn(pCanvas, &sCorner, &sSize);
-	iMore = (sSize.x % sArea.x == 0) ? 0 : 2;
-	cDrawn.Init(sCorner.x + pcPart->GetLeft() * sSize.x / sArea.x - iMore, sCorner.y + pcPart->GetTop() * sSize.y / sArea.y - iMore,
-		sCorner.x + pcPart->GetRight() * sSize.x / sArea.x + iMore, sCorner.y + pcPart->GetBottom() * sSize.y / sArea.y + iMore);
-	pCanvas->InvalidateArea(&cDrawn);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Which of the area's pixels is at a point on its canvas, though the area may not reach that far.  False if there isn't room
 // for the area, or it isn't there yet.
 //

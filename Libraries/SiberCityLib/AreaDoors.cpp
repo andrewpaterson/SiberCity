@@ -18,13 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "SupportLib/ImageAccessor.h"
 #include "AreaChanges.h"
 #include "AreaDoors.h"
 #include "OwnedVehicles.h"
-
-
-#define DOOR_PICTURES	8		//The most of one door: a half of a storey's in each, whole and in part.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -34,14 +30,50 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void SAreaDoor::Init(void)
 {
-	bMade = false;
 	iOpen = 0;
-	iDrawn = 0;
+	iMade = 0;
+	bOld = false;
 	iWanted = -DOOR_LINGERS - 1;
-	asPixels.Init();
+	asLeaf.Init();
 }
-void SAreaDoor::Kill(void) { asPixels.Kill(); }
+void SAreaDoor::Kill(void) { asLeaf.Kill(); }
 int32 SAreaDoor::GetTicks(void) const { return bRises ? SHUTTER_TICKS : DOOR_SLIDE_TICKS; }		//Until it's wide open.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With no doors in it yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void SDoorPicture::Init(size uiShownPicture)
+{
+	int32	i;
+
+	uiShown = uiShownPicture;
+	uiLook = 0;
+	bRuns = false;
+	bOld = false;
+	for (i = 0; i < CS_Max; i++)
+	{
+		aiDoors[i] = -1;
+		acOpened[i].Init();
+		acDepths[i].Init();
+	}
+}
+void SDoorPicture::Kill(void)
+{
+	int32	i;
+
+	if (bRuns)
+	{
+		cRuns.Kill();
+	}
+	for (i = 0; i < CS_Max; i++)
+	{
+		acDepths[i].Kill();
+		acOpened[i].Kill();
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -53,6 +85,7 @@ void CAreaDoors::Init(CPictureStore* pcStore)
 {
 	mpcStore = pcStore;
 	masDoors.Init();
+	masPictures.Init();
 	miTick = -1;
 }
 
@@ -65,6 +98,7 @@ void CAreaDoors::Init(CPictureStore* pcStore)
 void CAreaDoors::Kill(void)
 {
 	Forget();
+	masPictures.Kill();
 	masDoors.Kill();
 }
 
@@ -83,6 +117,11 @@ void CAreaDoors::Forget(void)
 		masDoors.Get(ui)->Kill();
 	}
 	masDoors.ReInit();
+	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	{
+		masPictures.Get(ui)->Kill();
+	}
+	masPictures.ReInit();
 	miTick = -1;
 }
 
@@ -95,20 +134,19 @@ void CAreaDoors::Forget(void)
 size CAreaDoors::NumDoors(void) const { return masDoors.NumElements(); }
 SAreaDoor* CAreaDoors::GetDoor(size uiDoor) { return masDoors.Get(uiDoor); }
 uint8 CAreaDoors::GetSidesOf(SAreaPicture* psShown, bool bRises) { return bRises ? mpcStore->GetShutterSides(psShown->uiPicture) : mpcStore->GetDoorSides(psShown->uiPicture); }
-bool CAreaDoors::IsOf(SAreaDoor* psDoor, SAreaPicture* psShown)
-{
-	return (psShown->uiX == psDoor->uiX) && (psShown->uiY == psDoor->uiY) && (psShown->uiLevel / LEVELS_IN_STOREY == psDoor->iStorey) && ((GetSidesOf(psShown, psDoor->bRises) & (1 << psDoor->uiSide)) != 0);
-}
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All there are in the area, which has just been drawn with them shut.
+// All there are in the area, whose pictures have just been chosen, and which has them shut.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaDoors::Find(Ptr<CCityArea> pArea)
 {
 	SAreaPicture*	psShown;
+	SAreaDoor*		psDoor;
+	SDoorPicture*	psPicture;
+	size			uiDoor;
 	size			ui;
 	uint8			uiSides;
 	uint8			uiRise;
@@ -120,11 +158,21 @@ void CAreaDoors::Find(Ptr<CCityArea> pArea)
 		psShown = pArea->GetShown(ui);
 		uiRise = GetSidesOf(psShown, true);
 		uiSides = (uint8)(GetSidesOf(psShown, false) | uiRise);
-		for (iSide = 0; (uiSides != 0) && (iSide < CS_Max); iSide++)
+		if (uiSides == 0)
+		{
+			continue;
+		}
+		psPicture = masPictures.Add();
+		psPicture->Init(ui);
+		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			if ((uiSides & (1 << iSide)) != 0)
 			{
-				AddDoor(psShown, (ECitySide)iSide, (uiRise & (1 << iSide)) != 0);
+				uiDoor = AddDoor(psShown, (ECitySide)iSide, (uiRise & (1 << iSide)) != 0);
+				psPicture->aiDoors[iSide] = (int32)uiDoor;
+				psDoor = masDoors.Get(uiDoor);
+				psDoor->uiFirst = Lesser(psDoor->uiFirst, masPictures.NumElements() - 1);
+				psDoor->uiLast = masPictures.NumElements() - 1;
 			}
 		}
 	}
@@ -134,9 +182,10 @@ void CAreaDoors::Find(Ptr<CCityArea> pArea)
 //////////////////////////////////////////////////////////////////////////
 //
 // A game cell's pictures are one after another, so if it's of a door that there is already then that's one of the last.
+// Returns which it is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
+size CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
 {
 	SAreaDoor*	psDoor;
 	size		ui;
@@ -150,11 +199,13 @@ void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
 		}
 		if ((psDoor->uiSide == eSide) && (psDoor->iStorey == psShown->uiLevel / LEVELS_IN_STOREY))
 		{
-			return;
+			return ui - 1;
 		}
 	}
 	psDoor = masDoors.Add();
 	psDoor->Init();
+	psDoor->uiFirst = masPictures.NumElements() - 1;
+	psDoor->uiLast = psDoor->uiFirst;
 	psDoor->uiX = psShown->uiX;
 	psDoor->uiY = psShown->uiY;
 	psDoor->iStorey = (int16)(psShown->uiLevel / LEVELS_IN_STOREY);
@@ -162,6 +213,7 @@ void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
 	psDoor->bRises = bRises;
 	psDoor->bDouble = !bRises && mpcStore->HasDoubleDoor(psShown->uiPicture, eSide);
 	psDoor->bBack = (MixNumber(((uint32)psShown->uiX << 16) + ((uint32)psShown->uiY << 2) + eSide) & 1) != 0;
+	return masDoors.NumElements() - 1;
 }
 
 
@@ -463,185 +515,135 @@ void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its pixels in one of the pictures that it's in: those that aren't as near once it's open.
+// Whether a pixel of a picture is the door's on one of its sides: it isn't as near once that's open.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDoors::AddLeaf(SAreaDoor* psDoor, Ptr<CCityArea> pArea, SAreaPicture* psShown, CDepthPicture* pcOpened)
+bool CAreaDoors::IsLeaf(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide, int32 x, int32 y)
 {
-	CDepthPicture*	pcShut;
-	CColourPicture*	pcColours;
-	SDoorPixel*		psPixel;
-	uint16			uiShut;
+	uint16	uiShut;
+
+	uiShut = pArea->GetDepths()->GetPicture(pArea->GetShown(psPicture->uiShown)->uiPicture)->Get(x, y);
+	return (uiShut != 0) && (uiShut != psPicture->acDepths[iSide].Get(x, y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture with the door on one of its sides wide open, the first time that it opens.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::OpenWide(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide)
+{
+	if (psPicture->acOpened[iSide].GetWidth() == 0)
+	{
+		mpcStore->DrawOpened(&psPicture->acOpened[iSide], &psPicture->acDepths[iSide], pArea->GetShown(psPicture->uiShown)->uiPicture, (ECitySide)iSide);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A door's own pixels, from all the pictures that it's in as they look now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::MakeLeaf(Ptr<CCityArea> pArea, SAreaDoor* psDoor, int32 iDoor)
+{
+	SDoorPicture*	psPicture;
+	SAreaPicture*	psShown;
+	CColourPicture	cColours;
+	SInt32Vec2		sSize;
+	SInt32Vec2		sEnd;
+	ARGB32			sClear;
+	size			ui;
 	int32			x;
 	int32			y;
 
-	pcShut = pArea->GetDepths()->GetPicture(psShown->uiPicture);
-	pcColours = mpcStore->GetColours(psShown->uiPicture);
-	for (y = 0; y < pcShut->GetHeight(); y++)
+	psDoor->sCorner.Init(pArea->GetWidth(), pArea->GetHeight());
+	sEnd.Init(-pArea->GetWidth(), -pArea->GetHeight());
+	for (ui = psDoor->uiFirst; ui <= psDoor->uiLast; ui++)
 	{
-		for (x = 0; x < pcShut->GetWidth(); x++)
+		psPicture = masPictures.Get(ui);
+		if (psPicture->aiDoors[psDoor->uiSide] == iDoor)
 		{
-			uiShut = pcShut->Get(x, y);
-			if ((uiShut == 0) || (uiShut == pcOpened->Get(x, y)))
-			{
-				continue;
-			}
-			psPixel = psDoor->asPixels.Get((size)(psShown->sPlace.y + y - psDoor->sCorner.y) * psDoor->sSize.x + psShown->sPlace.x + x - psDoor->sCorner.x);
-			psPixel->bLeaf = true;
-			psPixel->sLeaf = pcColours->Get(x, y);
-			psPixel->iLeaf = psShown->iDepth + uiShut - 1;
-			psPixel->bSeen = pArea->GetDepths()->IsSeen(psShown->uiPicture, psShown->sPlace.x, psShown->sPlace.y, psShown->iDepth, x, y);
+			OpenWide(pArea, psPicture, psDoor->uiSide);
+			psShown = pArea->GetShown(psPicture->uiShown);
+			sSize = mpcStore->GetSize(psShown->uiPicture);
+			psDoor->sCorner.Init(Lesser(psDoor->sCorner.x, psShown->sPlace.x), Lesser(psDoor->sCorner.y, psShown->sPlace.y));
+			sEnd.Init(Greater(sEnd.x, psShown->sPlace.x + sSize.x), Greater(sEnd.y, psShown->sPlace.y + sSize.y));
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What's seen of a picture through it, if that's nearer than what's been found so far.
-//
-//////////////////////////////////////////////////////////////////////////
-void CAreaDoors::AddBehind(SAreaDoor* psDoor, SAreaPicture* psShown, CColourPicture* pcColours, CDepthPicture* pcDepths)
-{
-	SDoorPixel*	psPixel;
-	SInt32Vec2	sFrom;
-	ARGB32		sColour;
-	uint16		uiDepth;
-	int32		iDepth;
-	int32		x;
-	int32		y;
-
-	sFrom.Init(psShown->sPlace.x - psDoor->sCorner.x, psShown->sPlace.y - psDoor->sCorner.y);
-	for (y = Greater(0, -sFrom.y); y < Lesser(pcDepths->GetHeight(), psDoor->sSize.y - sFrom.y); y++)
+	psDoor->sSize.Init(sEnd.x - psDoor->sCorner.x, sEnd.y - psDoor->sCorner.y);
+	sClear = COLOUR_CLEAR;
+	psDoor->asLeaf.ReInit();
+	psDoor->asLeaf.AddNum((size)psDoor->sSize.x * psDoor->sSize.y);
+	for (ui = 0; ui < psDoor->asLeaf.NumElements(); ui++)
 	{
-		for (x = Greater(0, -sFrom.x); x < Lesser(pcDepths->GetWidth(), psDoor->sSize.x - sFrom.x); x++)
-		{
-			psPixel = psDoor->asPixels.Get((size)(sFrom.y + y) * psDoor->sSize.x + sFrom.x + x);
-			uiDepth = pcDepths->Get(x, y);
-			if (!psPixel->bLeaf || (uiDepth == 0))
-			{
-				continue;
-			}
-			iDepth = psShown->iDepth + uiDepth - 1;
-			sColour = pcColours->Get(x, y);
-			if ((iDepth < psPixel->iLeaf) && (iDepth >= psPixel->iGap) && (sColour != COLOUR_CLEAR))
-			{
-				psPixel->iGap = iDepth;
-				psPixel->sGap = sColour;
-			}
-		}
+		*psDoor->asLeaf.Get(ui) = sClear;
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
-{
-	CColourPicture	acColours[DOOR_PICTURES];
-	CDepthPicture	acDepths[DOOR_PICTURES];
-	SAreaPicture*	apsShown[DOOR_PICTURES];
-	SAreaPicture*	psShown;
-	CDepthPicture*	pcDepths;
-	SInt32Vec2		sSize;
-	SInt32Vec2		sEnd;
-	size			uiShown;
-	size			ui;
-	int32			iPictures;
-	int32			iTop;
-	int32			i;
-
-	psDoor->bMade = true;
-	iPictures = 0;
-	for (uiShown = 0; (uiShown < pArea->NumShown()) && (iPictures < DOOR_PICTURES); uiShown++)
+	for (ui = psDoor->uiFirst; ui <= psDoor->uiLast; ui++)
 	{
-		psShown = pArea->GetShown(uiShown);
-		if (!IsOf(psDoor, psShown) || (pArea->GetDepths()->GetPicture(psShown->uiPicture) == NULL))
+		psPicture = masPictures.Get(ui);
+		if (psPicture->aiDoors[psDoor->uiSide] != iDoor)
 		{
 			continue;
 		}
-		apsShown[iPictures] = psShown;
-		sSize = mpcStore->GetSize(psShown->uiPicture);
-		if (iPictures == 0)
+		psShown = pArea->GetShown(psPicture->uiShown);
+		cColours.Init();
+		pArea->GetDrawer()->GetColours(&cColours, psShown->uiPicture, pArea->GetDrawer()->GetLook(psPicture->uiShown)->uiLook);
+		for (y = 0; y < cColours.GetHeight(); y++)
 		{
-			psDoor->sCorner = psShown->sPlace;
-			sEnd = psShown->sPlace;
+			for (x = 0; x < cColours.GetWidth(); x++)
+			{
+				if (IsLeaf(pArea, psPicture, psDoor->uiSide, x, y))
+				{
+					*psDoor->asLeaf.Get((size)(psShown->sPlace.y + y - psDoor->sCorner.y) * psDoor->sSize.x + psShown->sPlace.x + x - psDoor->sCorner.x) = cColours.Get(x, y);
+				}
+			}
 		}
-		psDoor->sCorner.Init(Lesser(psDoor->sCorner.x, psShown->sPlace.x), Lesser(psDoor->sCorner.y, psShown->sPlace.y));
-		sEnd.Init(Greater(sEnd.x, psShown->sPlace.x + sSize.x), Greater(sEnd.y, psShown->sPlace.y + sSize.y));
-		acColours[iPictures].Init();
-		acDepths[iPictures].Init();
-		mpcStore->DrawOpened(&acColours[iPictures], &acDepths[iPictures], psShown->uiPicture, (ECitySide)psDoor->uiSide);
-		iPictures++;
+		cColours.Kill();
 	}
-	psDoor->sSize.Init(0, 0);
-	if (iPictures == 0)
-	{
-		return;
-	}
-	psDoor->sSize.Init(sEnd.x - psDoor->sCorner.x, sEnd.y - psDoor->sCorner.y);
-	psDoor->asPixels.AddNum((size)psDoor->sSize.x * psDoor->sSize.y);
-	memset(psDoor->asPixels.GetData(), 0, psDoor->asPixels.NumElements() * sizeof(SDoorPixel));
-	for (i = 0; i < iPictures; i++)
-	{
-		AddLeaf(psDoor, pArea, apsShown[i], &acDepths[i]);
-	}
+	MeasureLeaf(psDoor);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::MeasureLeaf(SAreaDoor* psDoor)
+{
+	int32	iTop;
+	int32	x;
+	int32	y;
+
 	psDoor->iLeft = psDoor->sSize.x;
 	psDoor->iRight = 0;
 	psDoor->iTall = 0;
-	for (ui = 0; ui < psDoor->asPixels.NumElements(); ui++)
-	{
-		if (psDoor->asPixels.Get(ui)->bLeaf)
-		{
-			psDoor->iLeft = Lesser(psDoor->iLeft, (int32)(ui % psDoor->sSize.x));
-			psDoor->iRight = Greater(psDoor->iRight, (int32)(ui % psDoor->sSize.x) + 1);
-		}
-	}
-	for (i = 0; i < psDoor->sSize.x; i++)
+	for (x = 0; x < psDoor->sSize.x; x++)
 	{
 		iTop = -1;
-		for (ui = i; ui < psDoor->asPixels.NumElements(); ui += psDoor->sSize.x)
+		for (y = 0; y < psDoor->sSize.y; y++)
 		{
-			if (psDoor->asPixels.Get(ui)->bLeaf)
+			if (*psDoor->asLeaf.Get((size)y * psDoor->sSize.x + x) != COLOUR_CLEAR)
 			{
-				iTop = (iTop < 0) ? (int32)(ui / psDoor->sSize.x) : iTop;
-				psDoor->iTall = Greater(psDoor->iTall, (int32)(ui / psDoor->sSize.x) - iTop + 1);
+				iTop = (iTop < 0) ? y : iTop;
+				psDoor->iTall = Greater(psDoor->iTall, y - iTop + 1);
+				psDoor->iLeft = Lesser(psDoor->iLeft, x);
+				psDoor->iRight = x + 1;
 			}
 		}
-	}
-	for (uiShown = 0; uiShown < pArea->NumShown(); uiShown++)
-	{
-		psShown = pArea->GetShown(uiShown);
-		sSize = mpcStore->GetSize(psShown->uiPicture);
-		pcDepths = pArea->GetDepths()->GetPicture(psShown->uiPicture);
-		if ((pcDepths == NULL) || (psShown->sPlace.x >= sEnd.x) || (psShown->sPlace.y >= sEnd.y) || (psShown->sPlace.x + sSize.x <= psDoor->sCorner.x) || (psShown->sPlace.y + sSize.y <= psDoor->sCorner.y))
-		{
-			continue;
-		}
-		for (i = 0; (i < iPictures) && (apsShown[i] != psShown); i++)
-		{
-		}
-		AddBehind(psDoor, psShown, (i < iPictures) ? &acColours[i] : mpcStore->GetColours(psShown->uiPicture), (i < iPictures) ? &acDepths[i] : pcDepths);
-	}
-	for (i = 0; i < iPictures; i++)
-	{
-		acColours[i].Kill();
-		acDepths[i].Kill();
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What was so far back along the wall from there, or below it, before the door was as far open as it is.  NULL if that's none of the door.
+// What was so far back along the wall from there, or below it, before the door was as far open as it is.  Clear if that's none of the door.
 //
 //////////////////////////////////////////////////////////////////////////
-SDoorPixel* CAreaDoors::GetSlid(SAreaDoor* psDoor, int32 x, int32 y)
+ARGB32 CAreaDoors::GetSlid(SAreaDoor* psDoor, int32 x, int32 y)
 {
-	SDoorPixel*	psFrom;
 	int32		iMiddle;	//Where its halves meet, or an end of it if it's in one.
 	int32		iWide;		//Of the wider half.
 	int32		iBy;		//Pixels across, two for each one that a wall goes up or down.
@@ -663,69 +665,115 @@ SDoorPixel* CAreaDoors::GetSlid(SAreaDoor* psDoor, int32 x, int32 y)
 		y -= iWay * iDown;
 		if ((iWay < 0) ? (x >= iMiddle) : (x < iMiddle))
 		{
-			return NULL;
+			return COLOUR_CLEAR;
 		}
 	}
 	if ((x < 0) || (x >= psDoor->sSize.x) || (y < 0) || (y >= psDoor->sSize.y))
 	{
-		return NULL;
+		return COLOUR_CLEAR;
 	}
-	psFrom = psDoor->asPixels.Get((size)y * psDoor->sSize.x + x);
-	return psFrom->bLeaf ? psFrom : NULL;
+	return *psDoor->asLeaf.Get((size)y * psDoor->sSize.x + x);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As far open as it is: each pixel's what has slid there, or what's behind it.
+// The door on one side of a picture as far open as it is: each of its pixels is what has slid there, or what's behind it,
+// which is clear if that's in some other picture.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDoors::DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccessor* pcColour)
+void CAreaDoors::OpenSide(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 iSide, CColourPicture* pcColours, CDepthPicture* pcDepths)
 {
-	SDoorPixel*	psPixel;
-	SDoorPixel*	psFrom;
-	ARGB32		sColour;
+	SAreaDoor*	psDoor;
+	SInt32Vec2	sFrom;
+	ARGB32		sSlid;
+	uint16		uiDepth;
 	int32		x;
 	int32		y;
 
-	for (y = 0; y < psDoor->sSize.y; y++)
+	OpenWide(pArea, psPicture, iSide);
+	psDoor = masDoors.Get((size)psPicture->aiDoors[iSide]);
+	sFrom = pArea->GetShown(psPicture->uiShown)->sPlace;
+	sFrom.Init(sFrom.x - psDoor->sCorner.x, sFrom.y - psDoor->sCorner.y);
+	for (y = 0; y < pcColours->GetHeight(); y++)
 	{
-		for (x = 0; x < psDoor->sSize.x; x++)
+		for (x = 0; x < pcColours->GetWidth(); x++)
 		{
-			psPixel = psDoor->asPixels.Get((size)y * psDoor->sSize.x + x);
-			if (!psPixel->bSeen || (psPixel->iGap == 0))
+			if (!IsLeaf(pArea, psPicture, iSide, x, y))
 			{
 				continue;
 			}
-			psFrom = GetSlid(psDoor, x, y);
-			sColour = (psFrom != NULL) ? psFrom->sLeaf : psPixel->sGap;
-			pArea->GetGlow()->Light(psDoor->sCorner.x + x, psDoor->sCorner.y + y, &sColour);
-			pcColour->Set(psDoor->sCorner.x + x, psDoor->sCorner.y + y, &sColour);
-			pArea->GetDepths()->GetRow(psDoor->sCorner.y + y)[psDoor->sCorner.x + x] = (psFrom != NULL) ? psPixel->iLeaf : psPixel->iGap;
+			sSlid = GetSlid(psDoor, sFrom.x + x, sFrom.y + y);
+			if (sSlid != COLOUR_CLEAR)
+			{
+				pcColours->Set(x, y, sSlid);
+				continue;
+			}
+			uiDepth = psPicture->acDepths[iSide].Get(x, y);
+			pcDepths->Set(x, y, uiDepth);
+			pcColours->Set(x, y, (uiDepth != 0) ? psPicture->acOpened[iSide].Get(x, y) : COLOUR_CLEAR);
 		}
 	}
-	psDoor->iDrawn = psDoor->iOpen;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Opens and shuts them by as long as it is since they were last drawn, or if they've only just been found then has them as
-// they'd be.  Returns how many were drawn again.
+// A picture as it is with those of its doors that are open, which the area draws in place of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CAreaDoors::Draw(Ptr<CCityArea> pArea, Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick)
+void CAreaDoors::MakePicture(Ptr<CCityArea> pArea, SDoorPicture* psPicture)
+{
+	CColourPicture	cColours;
+	CDepthPicture	cDepths;
+	SAreaLook*		psLook;
+	size			uiPicture;
+	int32			iSide;
+	bool			bOpen;
+
+	uiPicture = pArea->GetShown(psPicture->uiShown)->uiPicture;
+	psLook = pArea->GetDrawer()->GetLook(psPicture->uiShown);
+	cColours.Init();
+	cDepths.Init();
+	pArea->GetDrawer()->GetColours(&cColours, uiPicture, psLook->uiLook);
+	cDepths.Copy(pArea->GetDepths()->GetPicture(uiPicture));
+	bOpen = false;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((psPicture->aiDoors[iSide] != -1) && (masDoors.Get((size)psPicture->aiDoors[iSide])->iOpen > 0))
+		{
+			OpenSide(pArea, psPicture, iSide, &cColours, &cDepths);
+			bOpen = true;
+		}
+	}
+	if (psPicture->bRuns)
+	{
+		psPicture->cRuns.Kill();
+	}
+	psPicture->bRuns = bOpen;
+	psPicture->uiLook = psLook->uiLook;
+	if (bOpen)
+	{
+		psPicture->cRuns.Init(&cColours, &cDepths, NULL, 0, pArea->GetDrawer()->IsBlueFirst());
+	}
+	cDepths.Kill();
+	cColours.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever wants any of them open.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::LookAtAll(CCitySimulation* pcSimulation, int32 iTick)
 {
 	CCityWalkers*	pcWalkers;
-	CImageAccessor*	pcColour;
-	SAreaDoor*		psDoor;
 	size			ui;
-	int32			iBy;
-	int32			iDrawn;
 
-	if ((masDoors.NumElements() == 0) || (iTick == miTick))
+	if (masDoors.NumElements() == 0)
 	{
-		return 0;
+		return;
 	}
 	pcWalkers = pcSimulation->GetBehaviour()->GetWalkers();
 	LookAtCars(pcSimulation, iTick);
@@ -738,26 +786,131 @@ int32 CAreaDoors::Draw(Ptr<CCityArea> pArea, Ptr<CImage> pImage, CCitySimulation
 		}
 	}
 	LookAtLoading(pcSimulation->GetBehaviour(), iTick);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Opens and shuts them by as long as it is since they last were, or if they've only just been found then has them as they'd be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::MoveDoors(int32 iTick)
+{
+	SAreaDoor*	psDoor;
+	size		ui;
+	int32		iBy;
+
 	iBy = ((miTick < 0) || (iTick < miTick)) ? SHUTTER_TICKS : iTick - miTick;
 	miTick = iTick;
-	iDrawn = 0;
-	pcColour = CreateColourAccessor(pImage);
 	for (ui = 0; ui < masDoors.NumElements(); ui++)
 	{
 		psDoor = masDoors.Get(ui);
 		psDoor->iOpen = (iTick - psDoor->iWanted <= DOOR_LINGERS) ? Lesser(psDoor->iOpen + iBy, psDoor->GetTicks()) : Greater(psDoor->iOpen - iBy, 0);
-		if (psDoor->iOpen == psDoor->iDrawn)
-		{
-			continue;
-		}
-		if (!psDoor->bMade)
-		{
-			MakePixels(psDoor, pArea);
-		}
-		DrawDoor(psDoor, pArea, pcColour);
-		iDrawn++;
 	}
-	pcColour->Kill();
-	return iDrawn;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of its doors isn't as far open as it was made with, or one's open and something else in it looks different.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaDoors::IsOld(CAreaDrawer* pcDrawer, SDoorPicture* psPicture)
+{
+	SAreaDoor*	psDoor;
+	int32		iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if (psPicture->aiDoors[iSide] != -1)
+		{
+			psDoor = masDoors.Get((size)psPicture->aiDoors[iSide]);
+			if ((psDoor->iOpen != psDoor->iMade) || ((psDoor->iOpen > 0) && (psPicture->uiLook != pcDrawer->GetLook(psPicture->uiShown)->uiLook)))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those pictures, and the doors that are open in them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::FindOld(CAreaDrawer* pcDrawer)
+{
+	SDoorPicture*	psPicture;
+	size			ui;
+	int32			iSide;
+
+	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	{
+		psPicture = masPictures.Get(ui);
+		psPicture->bOld = IsOld(pcDrawer, psPicture);
+		for (iSide = 0; psPicture->bOld && (iSide < CS_Max); iSide++)
+		{
+			if ((psPicture->aiDoors[iSide] != -1) && (masDoors.Get((size)psPicture->aiDoors[iSide])->iOpen > 0))
+			{
+				masDoors.Get((size)psPicture->aiDoors[iSide])->bOld = true;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Makes them again, and has the area draw them.  Returns how many pictures there were.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaDoors::MakeOld(Ptr<CCityArea> pArea)
+{
+	SDoorPicture*	psPicture;
+	SAreaDoor*		psDoor;
+	size			ui;
+	int32			iMade;
+
+	for (ui = 0; ui < masDoors.NumElements(); ui++)
+	{
+		psDoor = masDoors.Get(ui);
+		if (psDoor->bOld)
+		{
+			MakeLeaf(pArea, psDoor, (int32)ui);
+		}
+		psDoor->bOld = false;
+		psDoor->iMade = psDoor->iOpen;
+	}
+	iMade = 0;
+	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	{
+		psPicture = masPictures.Get(ui);
+		if (psPicture->bOld)
+		{
+			MakePicture(pArea, psPicture);
+			pArea->GetDrawer()->GetLook(psPicture->uiShown)->pcInstead = psPicture->bRuns ? &psPicture->cRuns : NULL;
+			iMade++;
+		}
+	}
+	return iMade;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which are open, and how far, when the area's next drawn.  It's asked after whatever else changes the pictures' looks.
+// Returns how many pictures were made again.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaDoors::Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
+{
+	if (iTick != miTick)
+	{
+		LookAtAll(pcSimulation, iTick);
+		MoveDoors(iTick);
+	}
+	FindOld(pArea->GetDrawer());
+	return MakeOld(pArea);
+}

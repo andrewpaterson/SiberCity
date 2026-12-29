@@ -309,8 +309,7 @@ static void TestOrderInCity(void)
 				continue;
 			}
 			pArea->Show(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL), 1);
-			cMovers.Forget();
-			cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+			DrawMovers(pArea, &cMovers, &pSimulation);
 			iLooks++;
 			uiSeen += cMovers.NumSeen();
 			uiWrong += cMovers.NumWrong();

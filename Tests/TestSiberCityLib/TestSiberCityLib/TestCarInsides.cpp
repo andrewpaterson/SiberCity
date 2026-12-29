@@ -202,7 +202,7 @@ static void LookAtCar(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulati
 	cMovers.SetPlumes(false);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
 	pArea->Show(SInt32Vec2(sPart.sPlace.x / TRAFFIC_CELL, sPart.sPlace.y / TRAFFIC_CELL), 1);
-	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, &cMovers, pcSimulation);
 	sMiddle = GetMoverPlace(pArea, sPart.sPlace);
 	for (sPoint.y = sMiddle.y - VEHICLE_BOX_Y; sPoint.y < sMiddle.y + VEHICLE_BOX_HEIGHT - VEHICLE_BOX_Y; sPoint.y++)
 	{

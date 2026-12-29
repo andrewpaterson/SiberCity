@@ -209,10 +209,9 @@ static size FindSeenWork(CAreaMovers* pcMovers, CWorkPictures* pcPictures, Ptr<C
 	for (uiWork = FindTestWork(pcWork, pcPictures, uiKind, iDay, 0); uiWork != SIZE_MAX; uiWork = FindTestWork(pcWork, pcPictures, uiKind, iDay, uiWork + 1))
 	{
 		sMiddle = ShowTestWork(pArea, pcWork->Get(uiWork));
-		pcMovers->Forget();
-		pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+		DrawMovers(pArea, pcMovers, pcSimulation);
 		iSeen = CountWorker(pcMovers, pArea, sMiddle, (uint16)(OUTSIDER_WORK_FIRST + uiWork));
-		pcMovers->Erase(pArea->GetImage());
+		pArea->Draw();
 		if (iSeen > 20)
 		{
 			return uiWork;
@@ -271,22 +270,21 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 		sMiddle = ShowTestWork(pArea, psWork);
 		KeepColours(pArea->GetImage(), &auiBefore);
 
-		cMovers.Draw(pArea->GetImage(), pArea, &pDay);
+		DrawMovers(pArea, &cMovers, &pDay);
 		AssertTrue(CountWorker(&cMovers, pArea, sMiddle, uiDriver) > 20);
 		AssertSize(0, cMovers.NumWrong());
 		KeepColours(pArea->GetImage(), &auiUnmarked);
-		cMovers.Erase(pArea->GetImage());
+		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 		cMovers.SetMarkedDriver(uiDriver);
-		cMovers.Draw(pArea->GetImage(), pArea, &pDay);
+		DrawMovers(pArea, &cMovers, &pDay);
 		AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 10);
-		cMovers.Erase(pArea->GetImage());
 		cMovers.SetMarkedDriver(BEHAVIOUR_NONE);
 
-		cMovers.Draw(pArea->GetImage(), pArea, &pNight);
+		DrawMovers(pArea, &cMovers, &pNight);
 		AssertInt(0, CountWorker(&cMovers, pArea, sMiddle, uiDriver));
 		AssertTrue((uiKind != OJ_Cradle) || (CountChangedColours(pArea->GetImage(), &auiBefore) > 400));
-		cMovers.Erase(pArea->GetImage());
+		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 
 		cCard.Make(pDay->GetBehaviour(), uiDriver);

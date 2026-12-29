@@ -97,6 +97,7 @@ void CCityWindow::Init(void)
 	miSpeed = 0;
 	miDone = 0;
 	miBehind = 0;
+	miAnimated = 0;
 	meMapColours = msOptions.eMapColours;
 	mbMapDrawn = false;
 	muiMapChanges = 0;
@@ -114,7 +115,6 @@ void CCityWindow::Init(void)
 	mbExit = false;
 	miSnapshotTicks = -1;
 	mcSights.Init();
-	mcShown.Init();
 	mszSight.Init();
 
 	PostInit();
@@ -381,7 +381,7 @@ void CCityWindow::Class(void)
 	U_Data(CCityMaker, mcMaker);
 	U_Data(CPictureStore, mcStore);
 	M_Pointer(mpSimulation);
-	U_Data(CAreaMovers, mcMovers);
+	U_Unknown(CAreaMovers, mcMovers);
 	U_Data(CAreaChanges, mcChanges);
 	U_Data(CAreaDoors, mcDoors);
 	U_Data(CCitySights, mcSights);
@@ -404,8 +404,6 @@ void CCityWindow::Class(void)
 	M_Pointer(mpLevels);
 	M_Pointer(mpLevelsDraw);
 	M_Pointer(mpArea);
-	M_Pointer(mpShown);
-	U_Data(CShownPicture, mcShown);
 	M_Pointer(mpStatus);
 	M_Pointer(mpPerson);
 	M_Pointer(mpBelongings);
@@ -421,6 +419,7 @@ void CCityWindow::Class(void)
 	U_Int32(miSpeed);
 	U_Int32(miDone);
 	U_Int32(miBehind);
+	U_Int64(miAnimated);
 	U_Enum(meMapColours);
 	U_Bool(mbMapDrawn);
 	U_UInt32(muiMapChanges);
@@ -459,7 +458,6 @@ void CCityWindow::Free(void)
 	msOptions.Kill();
 	mszSight.Kill();
 	mcSights.Kill();
-	mcShown.Kill();
 }
 
 
@@ -545,6 +543,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 	int32	iMinute;
 
 	iMinute = mpSimulation->GetMinute();
+	miAnimated += iMilliseconds;
 	miBehind = (iMilliseconds > CITY_WINDOW_MOST_BEHIND - miBehind) ? CITY_WINDOW_MOST_BEHIND : miBehind + (int32)iMilliseconds;
 	if (miBehind >= CITY_WINDOW_TICK_MILLISECONDS)
 	{
@@ -567,7 +566,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		}
 		else
 		{
-			ShowMovers();
+			DrawArea();
 		}
 		if (GetCityMapChanges(meMapColours, mpSimulation->GetBehaviour()->GetLayers()) != muiMapChanges)
 		{
@@ -587,38 +586,25 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The area itself isn't drawn again.
+// All of the area as it is now, unless nobody would see it.  When the window's seen again what was last drawn is there until
+// the next tick.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::ShowMovers(void)
+void CCityWindow::DrawArea(void)
 {
-	mcMovers.Erase(mpShown);
-	mcChanges.Draw(mpShown, &mpSimulation, mpSimulation->GetTicks());
-	mcDoors.Draw(mpArea, mpShown, &mpSimulation, mpSimulation->GetTicks());
-	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
-	mpShown->Changed();
-	ShowChanged();
-	mpPerson->ShowPicture(&mcMovers, mpArea, &mpSimulation, muiChosen);
-}
+	int32	iAnimation;
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Has the window show again whatever isn't as it was the last time.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::ShowChanged(void)
-{
-	CArrayTemplate<CInt32Rect>	acParts;
-	size						ui;
-
-	acParts.Init();
-	mcShown.FindChanged(mpShown, &acParts);
-	for (ui = 0; ui < acParts.NumElements(); ui++)
+	if (mpWindow->IsHidden())
 	{
-		mpAreaDraw->InvalidatePart(mpAreaCanvas, acParts.Get(ui));
+		return;
 	}
-	acParts.Kill();
+	iAnimation = (int32)(miAnimated / CITY_WINDOW_TICK_MILLISECONDS);
+	mcChanges.Choose(mpArea, &mpSimulation, iAnimation);
+	mcDoors.Choose(mpArea, &mpSimulation, mpSimulation->GetTicks());
+	mcMovers.Find(mpArea, &mpSimulation, iAnimation);
+	mpArea->Draw(&mcMovers);
+	mpAreaCanvas->Invalidate();
+	mpPerson->ShowPicture(&mcMovers, mpArea, &mpSimulation, muiChosen);
 }
 
 
@@ -710,7 +696,7 @@ bool CCityWindow::IsAreaFitting(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Draws the area chosen, the one time it's drawn, and says where it is.
+// Finds what's in the area chosen, draws it, and says where it is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowArea(void)
@@ -726,16 +712,13 @@ void CCityWindow::ShowArea(void)
 		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
 	}
 	mpAreaDraw->SetTimes(iTimes);
-	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround());
+	mpArea->Choose(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround());
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
-	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
 	mpLevelsDraw->SetShown(mcView.GetLevels());
 	mpLevels->Invalidate();
-	mcMovers.Forget();
 	mcChanges.Find(mpArea);
 	mcDoors.Find(mpArea);
-	mcShown.Forget();
-	ShowMovers();
+	DrawArea();
 	if (!mbMapDrawn)
 	{
 		ShowMap();
@@ -922,7 +905,7 @@ void CCityWindow::AreaPressed(int x, int y)
 		{
 			FindThingAt(&mpArea, mpSimulation->GetBehaviour(), sPoint, &msThing);
 		}
-		ShowMovers();
+		DrawArea();
 		ShowPerson();
 	}
 }
@@ -1045,7 +1028,7 @@ void CCityWindow::LinkPressed(CComponent* pcFrom, const SReportLink* psLink)
 void CCityWindow::PersonClosed(CCornerPane* pcPane)
 {
 	Choose(BEHAVIOUR_NONE);
-	ShowMovers();
+	DrawArea();
 	ShowPerson();
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 }
@@ -1189,7 +1172,7 @@ void CCityWindow::FollowOrStop(uint16 uiWho)
 {
 	SetFollowed((uiWho != muiFollowed) ? uiWho : (uint16)BEHAVIOUR_NONE);
 	Follow();
-	ShowMovers();
+	DrawArea();
 	ShowStatus();
 	ShowPerson();
 }
@@ -1235,7 +1218,7 @@ void CCityWindow::GoToSight(void)
 			mcView.ShowStorey(0);
 		}
 	}
-	ShowMovers();
+	DrawArea();
 	ShowStatus();
 	ShowPerson();
 }

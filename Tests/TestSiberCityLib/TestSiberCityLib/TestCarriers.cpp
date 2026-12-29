@@ -768,7 +768,7 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
 	KeepColours(pArea->GetImage(), &auiBefore);
-	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, &cMovers, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) > 1000);
 
 	sMiddle = GetMoverPlace(pArea, psBus->sPlace);
@@ -807,15 +807,13 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	AssertSize(0, cMovers.NumWrong());
 
 	KeepColours(pArea->GetImage(), &auiUnmarked);
-	cMovers.Erase(pArea->GetImage());
 	cMovers.SetMarked(uiSomebody);
-	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, &cMovers, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
-	cMovers.Erase(pArea->GetImage());
 	cMovers.SetMarked(uiDriver);
-	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
+	DrawMovers(pArea, &cMovers, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
-	cMovers.Erase(pArea->GetImage());
+	pArea->Draw();
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 
 	cCard.Init();
@@ -928,15 +926,14 @@ static void TestOutsiderDrives(CCityMaker* pcMaker)
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
-	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+	DrawMovers(pArea, &cMovers, &pSimulation);
 	sRoof = GetMoverPlace(pArea, psBus->sPlace);
 	sRoof.y -= 12 * FINE_HEIGHT;
 	AssertInt(BEHAVIOUR_NONE, cMovers.FindWhoAt(pArea, sRoof));
 	AssertInt(uiBus, cMovers.FindDriverAt(pArea, sRoof));
 	KeepColours(pArea->GetImage(), &auiUnmarked);
-	cMovers.Erase(pArea->GetImage());
 	cMovers.SetMarkedDriver(uiBus);
-	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+	DrawMovers(pArea, &cMovers, &pSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
 	auiUnmarked.Kill();
 	gcObjects.EnableValidation();

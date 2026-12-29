@@ -80,7 +80,7 @@ public:
 	void			Clear(void);
 	void			Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGround);
 	void			MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
-	void			LightRows(const SAreaRows* psRows, bool bBlueFirst);
+	void			LightRows(const SAreaRows* psRows);
 	void			Light(int32 x, int32 y, ARGB32* psColour);
 
 	size			NumLights(void) const;

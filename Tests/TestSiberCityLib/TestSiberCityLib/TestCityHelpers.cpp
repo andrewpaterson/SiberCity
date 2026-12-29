@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <stdlib.h>
 #include "SiberCityLib/CityPlanner.h"
 #include "SupportLib/ImageChannel.h"
+#include "SiberCityLib/AreaMovers.h"
 #include "TestCityHelpers.h"
 
 
@@ -270,6 +271,18 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 	}
 	auiNow.Kill();
 	return iChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area with whoever and whatever goes about in it now.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawMovers(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pcSimulation)
+{
+	pcMovers->Find(pArea, pcSimulation, pcSimulation->GetTicks());
+	pArea->Draw(pcMovers);
 }
 
 

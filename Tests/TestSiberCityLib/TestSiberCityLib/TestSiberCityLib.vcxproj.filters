@@ -357,9 +357,6 @@
     <ClCompile Include="TestSiberCityLib.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="TestShownPicture.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
     <ClCompile Include="TestStreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

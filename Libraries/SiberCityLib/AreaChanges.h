@@ -26,39 +26,34 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySimulation.h"
 
 
-//One picture in the area that changes, where it is and which of its pixels are seen.
+//One picture in the area that changes.
 struct SAreaChange
 {
 	size				uiPicture;	//The store's number of it.
-	SInt32Vec2			sPlace;		//Its upper left on the area.
+	size				uiShown;	//Which of what's shown on the area it is.
 	uint16				uiX;		//The game cell it's in.
 	uint16				uiY;
 	uint16				uiRoom;		//The room it's a window of, or CITY_NONE.
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
-	size				uiFirst;	//Of the pixels seen.
-	int32				iPixels;
 	int32				iFrame;		//Which it shows.
 };
 
 
-//What changes in an area and stays where it is: windows, lit while somebody's up in the room behind, signs, fans, screens and traffic lights.  These
-//are pixels of the area's own picture, changed in it when they're to be another colour, so whatever is drawn over them, as
-//those who walk and drive are (CAreaMovers), must be taken off first and put back after.
+//What changes in an area and stays where it is: windows, lit while somebody's up in the room behind, signs, fans, screens and traffic lights.  It
+//chooses which of its frames each of them shows when the area's next drawn.
 class CAreaChanges
 {
 protected:
 	CCityRooms*					mpcRooms;
-	CAreaGlow*					mpcGlow;		//The area's that they were last found in.
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
-	CArrayTemplate<uint16>		mauiPixels;		//Which of their pictures' pixels each has that are seen.
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
 	void			Kill(void);
 
 	void			Find(Ptr<CCityArea> pArea);
-	int32			Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick);
+	int32			Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick);
 
 	size			NumChanges(void) const;
 	SAreaChange*	GetChange(size uiChange);

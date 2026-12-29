@@ -153,7 +153,96 @@ void TestAreaDrawerRuns(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same with the signs' light, drawn by one thread and by eight, and with its colours either way round.
+// Each of its looks is it with that frame's colours, where there's any of it, and the first is it as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDrawerFrames(void)
+{
+	CColourPicture		acFrames[3];
+	CColourPicture		cGot;
+	CDepthPicture		cDepths;
+	CDepthPicture		cPieces;
+	CRunPicture			cRuns;
+	SChangingPicture	sChanging;
+	SChangingPixel		sPixel;
+	SAreaRows			sRows;
+	ARGB32				sColour;
+	uint32				auiColours[TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT];
+	int32				aiDepths[TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT];
+	int32				iFrame;
+	int32				iUnlike;
+	int32				i;
+
+	MakeTestPicture(&acFrames[0], &cDepths, &cPieces);
+	sChanging.asPixels.Init();
+	sChanging.asColours.Init();
+	sChanging.iFrames = 2;
+	for (iFrame = 0; iFrame < sChanging.iFrames; iFrame++)
+	{
+		acFrames[iFrame + 1].Init();
+		acFrames[iFrame + 1].Copy(&acFrames[0]);
+		for (i = 0; i < TEST_RUNS_PICTURE * TEST_RUNS_PICTURE; i += 3)
+		{
+			sPixel.uiX = (uint8)(i % TEST_RUNS_PICTURE);
+			sPixel.uiY = (uint8)(i / TEST_RUNS_PICTURE);
+			sColour = GetColour(0x102030 + iFrame * 0x400000 + i);
+			sChanging.asColours.Add(&sColour);
+			if (iFrame == 0)
+			{
+				sChanging.asPixels.Add(&sPixel);
+			}
+			if (acFrames[0].Get(sPixel.uiX, sPixel.uiY) != COLOUR_CLEAR)
+			{
+				acFrames[iFrame + 1].Set(sPixel.uiX, sPixel.uiY, sColour);
+			}
+		}
+	}
+	cRuns.Init(&acFrames[0], &cDepths, NULL, 0, true);
+	AssertSize(1, cRuns.NumLooks());
+	cRuns.AddFrames(&sChanging, true);
+	AssertSize(3, cRuns.NumLooks());
+
+	sRows.puiColours = auiColours;
+	sRows.piDepths = aiDepths;
+	sRows.iWidth = TEST_RUNS_WIDTH;
+	sRows.iTop = 0;
+	sRows.iEnd = TEST_RUNS_HEIGHT;
+	sRows.bBlueFirst = true;
+	for (iFrame = 0; iFrame < 3; iFrame++)
+	{
+		for (i = 0; i < TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT; i++)
+		{
+			auiColours[i] = 7;
+			aiDepths[i] = -1;
+		}
+		cRuns.DrawRows(&sRows, SInt32Vec2(3, 2), 5000, (size)iFrame);
+		AssertInt(0, CountWrongRuns(&sRows, &acFrames[iFrame], &cDepths, NULL, 0, SInt32Vec2(3, 2), true));
+		cGot.Init(TEST_RUNS_PICTURE, TEST_RUNS_PICTURE);
+		cRuns.GetColours(&cGot, (size)iFrame, true);
+		iUnlike = 0;
+		for (i = 0; i < TEST_RUNS_PICTURE * TEST_RUNS_PICTURE; i++)
+		{
+			iUnlike += (cGot.Get(i % TEST_RUNS_PICTURE, i / TEST_RUNS_PICTURE) != acFrames[iFrame].Get(i % TEST_RUNS_PICTURE, i / TEST_RUNS_PICTURE)) ? 1 : 0;
+		}
+		AssertInt(0, iUnlike);
+		cGot.Kill();
+	}
+
+	cRuns.Kill();
+	sChanging.asColours.Kill();
+	sChanging.asPixels.Kill();
+	for (iFrame = 0; iFrame < 3; iFrame++)
+	{
+		acFrames[iFrame].Kill();
+	}
+	cPieces.Kill();
+	cDepths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An area with the signs' light is the same drawn by one thread and by eight, and with its colours either way round.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaDrawerThreads(void)
@@ -224,6 +313,7 @@ void TestAreaDrawer(void)
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 	TestAreaDrawerRuns();
+	TestAreaDrawerFrames();
 	TestAreaDrawerThreads();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

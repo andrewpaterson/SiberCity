@@ -42,7 +42,9 @@ void CAreaDrawer::Init(CPictureStore* pcStore, CAreaDepths* pcDepths, CAreaGlow*
 	mapcPictures.Init();
 	mapcPieces.Init();
 	masItems.Init();
+	masLooks.Init();
 	mpuiColours = NULL;
+	mpcOver = NULL;
 }
 
 
@@ -64,6 +66,7 @@ static void KillPictures(CArrayTemplatePtr<CRunPicture>* papcPictures)
 }
 void CAreaDrawer::Kill(void)
 {
+	masLooks.Kill();
 	masItems.Kill();
 	KillPictures(&mapcPieces);
 	KillPictures(&mapcPictures);
@@ -75,8 +78,13 @@ void CAreaDrawer::Kill(void)
 // Nothing's on the area.  The pictures are kept.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDrawer::Clear(void) { masItems.ReInit(); }
+void CAreaDrawer::Clear(void)
+{
+	masItems.ReInit();
+	masLooks.ReInit();
+}
 size CAreaDrawer::NumItems(void) const { return masItems.NumElements(); }
+bool CAreaDrawer::IsBlueFirst(void) const { return mbBlueFirst; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -144,17 +152,27 @@ CRunPicture* CAreaDrawer::GetPiece(size uiPicture, size uiSplit, int32 iPiece)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's shown looks as it is until somebody says otherwise.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDepth)
+void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDepth, size uiWhole, size uiShown)
 {
 	SAreaItem	sItem;
+	SAreaLook	sLook;
 
+	sLook.uiLook = 0;
+	sLook.pcInstead = NULL;
+	while (masLooks.NumElements() <= uiShown)
+	{
+		masLooks.Add(&sLook);
+	}
 	if (!pcPicture->IsEmpty())
 	{
 		sItem.pcPicture = pcPicture;
 		sItem.sPlace = sPlace;
 		sItem.iDepth = iDepth;
+		sItem.uiWhole = uiWhole;
+		sItem.uiShown = uiShown;
 		masItems.Add(&sItem);
 	}
 }
@@ -162,11 +180,55 @@ void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDept
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of the store's pictures over those already there, or a piece of one that's split.
+// One of the store's pictures over those already there, or a piece of one that's split.  uiWhole is the one that uiPicture is
+// a part of, or itself.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDrawer::Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth) { AddItem(GetPicture(uiPicture), sPlace, iDepth); }
-void CAreaDrawer::AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth) { AddItem(GetPiece(uiPicture, uiSplit, iPiece), sPlace, iDepth); }
+void CAreaDrawer::Add(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(GetPicture(uiPicture), sPlace, iDepth, uiWhole, uiShown); }
+void CAreaDrawer::AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(GetPiece(uiPicture, uiSplit, iPiece), sPlace, iDepth, uiPicture, uiShown); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The looks of whatever's on the area and changes, where they haven't been made yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::MakeFrames(CChangingPictures* pcChanging)
+{
+	SChangingPicture*	psChanging;
+	SAreaItem*			psItem;
+	size				ui;
+
+	for (ui = 0; ui < masItems.NumElements(); ui++)
+	{
+		psItem = masItems.Get(ui);
+		psChanging = pcChanging->Get(psItem->uiWhole);
+		if ((psChanging != NULL) && (psItem->pcPicture->NumLooks() == 1))
+		{
+			psItem->pcPicture->AddFrames(psChanging, mbBlueFirst);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How one of the things that are shown looks: until the area's pictures are chosen again.
+//
+//////////////////////////////////////////////////////////////////////////
+SAreaLook* CAreaDrawer::GetLook(size uiShown) { return masLooks.Get(uiShown); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of the store's pictures, with one of its looks.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::GetColours(CColourPicture* pcDest, size uiPicture, size uiLook)
+{
+	pcDest->Copy(mpcStore->GetColours(uiPicture));
+	GetPicture(uiPicture)->GetColours(pcDest, uiLook, mbBlueFirst);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -186,14 +248,16 @@ static void DrawAreaBands(void* pvDrawer, size uiFrom, size uiEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All that was added, onto the four bytes of each pixel of an image that's as big as the area.
+// All that was added, onto the four bytes of each pixel of an image that's as big as the area.  pcOver may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDrawer::Draw(uint32* puiColours)
+void CAreaDrawer::Draw(uint32* puiColours, CAreaOver* pcOver)
 {
 	mpuiColours = puiColours;
+	mpcOver = pcOver;
 	ShareAmong(mpcThreads, DrawAreaBands, this, (size)((mpcDepths->GetHeight() + BAND_ROWS - 1) / BAND_ROWS), 1);
 	mpuiColours = NULL;
+	mpcOver = NULL;
 }
 
 
@@ -206,6 +270,7 @@ void CAreaDrawer::DrawBand(int32 iBand)
 {
 	SAreaRows	sRows;
 	SAreaItem*	psItem;
+	SAreaLook*	psLook;
 	size		ui;
 
 	sRows.puiColours = mpuiColours;
@@ -213,16 +278,29 @@ void CAreaDrawer::DrawBand(int32 iBand)
 	sRows.iWidth = mpcDepths->GetWidth();
 	sRows.iTop = iBand * BAND_ROWS;
 	sRows.iEnd = Lesser(sRows.iTop + BAND_ROWS, mpcDepths->GetHeight());
+	sRows.bBlueFirst = mbBlueFirst;
 	for (ui = (size)sRows.iTop * sRows.iWidth; ui < (size)sRows.iEnd * sRows.iWidth; ui++)
 	{
 		sRows.puiColours[ui] = COLOUR_BLACK;
 	}
 	mpcDepths->ClearRows(sRows.iTop, sRows.iEnd);
-	psItem = masItems.GetData();
 	for (ui = 0; ui < masItems.NumElements(); ui++)
 	{
-		psItem[ui].pcPicture->DrawRows(&sRows, psItem[ui].sPlace, psItem[ui].iDepth);
+		psItem = masItems.Get(ui);
+		psLook = masLooks.Get(psItem->uiShown);
+		if (psLook->pcInstead != NULL)
+		{
+			psLook->pcInstead->DrawRows(&sRows, psItem->sPlace, psItem->iDepth);
+		}
+		else
+		{
+			psItem->pcPicture->DrawRows(&sRows, psItem->sPlace, psItem->iDepth, psLook->uiLook);
+		}
 	}
 	mpcGlow->MakeRows(mpcDepths, sRows.iTop, sRows.iEnd);
-	mpcGlow->LightRows(&sRows, mbBlueFirst);
+	mpcGlow->LightRows(&sRows);
+	if (mpcOver != NULL)
+	{
+		mpcOver->DrawRows(&sRows, mpcGlow);
+	}
 }

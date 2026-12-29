@@ -33,11 +33,30 @@ struct SAreaItem
 	CRunPicture*	pcPicture;
 	SInt32Vec2		sPlace;		//Its upper left on the area.
 	int32			iDepth;		//Of the corner its depths are from.
+	size			uiWhole;	//Which of the store's it is, or is a part of: how it changes is that one's.
+	size			uiShown;	//Which of what's shown on the area it's of: a prop in pieces is more than one.
+};
+
+
+//How one of the things shown on an area looks now.
+struct SAreaLook
+{
+	size			uiLook;		//Of its picture's.
+	CRunPicture*	pcInstead;	//What's drawn in place of its picture, or NULL.
+};
+
+
+//What goes about over an area's pictures, and is drawn a band of rows by each thread, behind whatever's nearer than it is.
+//The threads only read it.
+class CAreaOver
+{
+public:
+	virtual void	DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) = 0;
 };
 
 
 //Draws an area from a list of pictures, the farthest first so that the nearer ones cover them: their colours, how near
-//they are and the signs' light on them.  All of it's drawn each time, in bands of rows that are shared out among threads.
+//they are and the signs' light on them, and then whatever goes about over them.  All of it's drawn each time, in bands of rows that are shared out among threads.
 //The threads only read what's made before they begin, so every picture is made when it's added.
 class CAreaDrawer
 {
@@ -50,24 +69,31 @@ protected:
 	CArrayTemplatePtr<CRunPicture>	mapcPictures;	//By the store's pictures, NULL until one is first added.
 	CArrayTemplatePtr<CRunPicture>	mapcPieces;		//PROP_PIECES for each split of the store's props, the same.
 	CArrayTemplate<SAreaItem>		masItems;
-	uint32*							mpuiColours;	//Of the image that's being drawn on.
+	CArrayTemplate<SAreaLook>		masLooks;		//Of everything that's shown.
+	uint32*							mpuiColours;	//Of the image that's being drawn on, and
+	CAreaOver*						mpcOver;		//what's drawn over it, or NULL.
 
 public:
 	void			Init(CPictureStore* pcStore, CAreaDepths* pcDepths, CAreaGlow* pcGlow, CCityThreads* pcThreads, bool bBlueFirst);
 	void			Kill(void);
 
 	void			Clear(void);
-	void			Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth);
-	void			AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth);
+	void			Add(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, size uiShown);
+	void			AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth, size uiShown);
 	size			NumItems(void) const;
+	bool			IsBlueFirst(void) const;
 
-	void			Draw(uint32* puiColours);
+	void			MakeFrames(CChangingPictures* pcChanging);
+	SAreaLook*		GetLook(size uiShown);
+	void			GetColours(CColourPicture* pcDest, size uiPicture, size uiLook);
+
+	void			Draw(uint32* puiColours, CAreaOver* pcOver);
 	void			DrawBand(int32 iBand);
 
 protected:
 	CRunPicture*	GetPicture(size uiPicture);
 	CRunPicture*	GetPiece(size uiPicture, size uiSplit, int32 iPiece);
-	void			AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDepth);
+	void			AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDepth, size uiWhole, size uiShown);
 };
 
 

@@ -121,6 +121,84 @@ void CRunPicture::AddRuns(CColourPicture* pcColours, CDepthPicture* pcDepths, CD
 //////////////////////////////////////////////////////////////////////////
 int32 CRunPicture::GetHeight(void) const { return (int32)mauiRows.NumElements() - 1; }
 bool CRunPicture::IsEmpty(void) const { return masRuns.IsEmpty(); }
+size CRunPicture::NumLooks(void) const { return IsEmpty() ? 1 : mauiColours.NumElements() / mauiDepths.NumElements(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of its colours a pixel's is, or as many as there are if it's clear.
+//
+//////////////////////////////////////////////////////////////////////////
+size CRunPicture::FindPixel(int32 x, int32 y)
+{
+	SPixelRun*	psRun;
+	uint32		ui;
+
+	for (ui = *mauiRows.Get((size)y); ui < *mauiRows.Get((size)y + 1); ui++)
+	{
+		psRun = masRuns.Get(ui);
+		if ((x >= psRun->iX) && (x < psRun->iX + psRun->uiPixels))
+		{
+			return (size)psRun->uiFirst + (x - psRun->iX);
+		}
+	}
+	return mauiDepths.NumElements();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The looks that come after how it is: the first of psChanging's frames is the second look.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::AddFrames(SChangingPicture* psChanging, bool bBlueFirst)
+{
+	SChangingPixel*	psPixel;
+	size			uiPixels;
+	size			uiAt;
+	size			ui;
+	int32			i;
+
+	uiPixels = mauiDepths.NumElements();
+	mauiColours.Resize(uiPixels * (size)(psChanging->iFrames + 1));
+	for (i = 1; i <= psChanging->iFrames; i++)
+	{
+		memcpy(mauiColours.GetData() + (size)i * uiPixels, mauiColours.GetData(), uiPixels * sizeof(uint32));
+	}
+	for (ui = 0; ui < psChanging->asPixels.NumElements(); ui++)
+	{
+		psPixel = psChanging->asPixels.Get(ui);
+		uiAt = FindPixel(psPixel->uiX, psPixel->uiY);
+		for (i = 1; (uiAt < uiPixels) && (i <= psChanging->iFrames); i++)
+		{
+			*mauiColours.Get((size)i * uiPixels + uiAt) = GetOrderedColour(*psChanging->asColours.Get((size)(i - 1) * psChanging->asPixels.NumElements() + ui), bBlueFirst);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of its looks over a picture that's as big as it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::GetColours(CColourPicture* pcDest, size uiLook, bool bBlueFirst)
+{
+	SPixelRun*	psRun;
+	size		uiFirst;
+	size		ui;
+	int32		i;
+
+	for (ui = 0; ui < masRuns.NumElements(); ui++)
+	{
+		psRun = masRuns.Get(ui);
+		uiFirst = uiLook * mauiDepths.NumElements() + psRun->uiFirst;
+		for (i = 0; i < psRun->uiPixels; i++)
+		{
+			pcDest->Set(psRun->iX + i, psRun->iY, GetOrderedColour(*mauiColours.Get(uiFirst + i), bBlueFirst));
+		}
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -128,10 +206,11 @@ bool CRunPicture::IsEmpty(void) const { return masRuns.IsEmpty(); }
 // What of it's in those rows, over what's there already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth)
+void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth, size uiLook)
 {
 	const SPixelRun*	psRun;
 	const SPixelRun*	psEnd;
+	const uint32*		puiColours;		//Its look's.
 	const uint16*		puiDepths;
 	int32*				piDepths;
 	size				uiAt;		//The first pixel of it, on the area,
@@ -147,6 +226,7 @@ void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDe
 	{
 		return;
 	}
+	puiColours = mauiColours.GetData() + uiLook * mauiDepths.NumElements();
 	psEnd = masRuns.GetData() + *mauiRows.Get((size)iTo);
 	for (psRun = masRuns.GetData() + *mauiRows.Get((size)iFrom); psRun < psEnd; psRun++)
 	{
@@ -158,7 +238,7 @@ void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDe
 		}
 		uiAt = (size)(sPlace.y + psRun->iY) * psRows->iWidth + iLeft;
 		uiFirst = (size)psRun->uiFirst + (iLeft - sPlace.x - psRun->iX);
-		memcpy(psRows->puiColours + uiAt, mauiColours.GetData() + uiFirst, (size)i * sizeof(uint32));
+		memcpy(psRows->puiColours + uiAt, puiColours + uiFirst, (size)i * sizeof(uint32));
 		if (psRun->bDepths)
 		{
 			piDepths = psRows->piDepths + uiAt;

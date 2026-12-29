@@ -142,6 +142,7 @@ int32 CCityArea::GetLevelsAt(int32 x, int32 y)
 }
 int32 CCityArea::GetReach(void) { return mcDepths.GetWidth() / CELL_HALF_WIDTH + mcDepths.GetHeight() / CELL_HALF_HEIGHT; }	//Game cells: nothing further from its middle than this, either way, is on it.
 size CCityArea::NumDrawn(void) { return mcDrawer.NumItems(); }
+CAreaDrawer* CCityArea::GetDrawer(void) { return &mcDrawer; }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
 CAreaGlow* CCityArea::GetGlow(void) { return &mcGlow; }
 size CCityArea::NumShown(void) const { return masShown.NumElements(); }
@@ -230,12 +231,12 @@ SInt32Vec2 CCityArea::GetPlace(int32 x, int32 y, int32 iFineHeight)
 // the corner the picture's depths are from.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
+void CCityArea::AddPicture(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
 {
 	if (IsOnImage(uiPicture, sPlace))
 	{
-		mcDrawer.Add(uiPicture, sPlace, iDepth);
-		AddShown(uiPicture, sPlace, iDepth, sCell);
+		mcDrawer.Add(uiPicture, uiWhole, sPlace, iDepth, masShown.NumElements());
+		AddShown(uiPicture, uiWhole, sPlace, iDepth, sCell);
 	}
 }
 
@@ -257,17 +258,40 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
+void CCityArea::AddShown(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
 {
 	SAreaPicture	sShown;
 
 	sShown.uiPicture = uiPicture;
+	sShown.uiWhole = uiWhole;
 	sShown.sPlace = sPlace;
 	sShown.iDepth = iDepth;
 	sShown.uiX = (uint16)sCell.x;
 	sShown.uiY = (uint16)sCell.y;
 	sShown.uiLevel = (uint16)Greater(0, sCell.z - mpcGrid->GetGroundLevel(sCell.x, sCell.y));
 	masShown.Add(&sShown);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of those shown a picture that's there already is: one of the last, as it's in the same game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityArea::FindShown(size uiPicture, SInt32Vec2 sPlace)
+{
+	SAreaPicture*	psShown;
+	size			ui;
+
+	for (ui = masShown.NumElements() - 1; ui > 0; ui--)
+	{
+		psShown = masShown.Get(ui);
+		if ((psShown->uiPicture == uiPicture) && (psShown->sPlace.x == sPlace.x) && (psShown->sPlace.y == sPlace.y))
+		{
+			return ui;
+		}
+	}
+	return 0;
 }
 
 
@@ -471,7 +495,7 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 			sFront = sPlace;
 			uiFront = uiPicture;
 			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
-			AddPicture(uiPicture, sPlace, iDepth, sCell);
+			AddPicture(uiPicture, uiPicture, sPlace, iDepth, sCell);
 			if (IsCut(x, y, iLevel))
 			{
 				AddFarWalls(x, y, iLevel + 1, sCity);
@@ -485,7 +509,7 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 		}
 		if (bCell && bAny && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front))
 		{
-			AddPicture(uiFront, sFront, iDepth, sCell);
+			AddPicture(uiFront, uiPicture, sFront, iDepth, sCell);
 		}
 	}
 	for (ui = 0; ui < uiProps; ui++)
@@ -530,7 +554,7 @@ void CCityArea::AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
 
 	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Far))
 	{
-		AddPicture(uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
+		AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
 	}
 }
 
@@ -575,6 +599,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 	SInt32Vec3	sFine;
 	size		uiPicture;
 	size		uiSplit;
+	size		uiShown;
 	int32		iSplit;
 	int32		iDepth;
 	int32		iPiece;
@@ -605,26 +630,27 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 		{
 			//Its first piece is up to the railing's top when the next level begins there.
 			uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), PATTERN_SIZE - FIRE_ESCAPE_RAIL);
-			mcDrawer.AddPiece(uiPicture, uiSplit, 0, sPlace, iDepth);
-			AddShown(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+			mcDrawer.AddPiece(uiPicture, uiSplit, 0, sPlace, iDepth, masShown.NumElements());
+			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}
 	else if (!bSplit)
 	{
-		AddPicture(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		AddPicture(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 	}
 	else if (IsOnImage(uiPicture, sPlace))
 	{
 		uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK));
 		iPiece = iLevel - psProp->uiLevel;
 		iLast = (iLevel == iSplit) ? PROP_PIECES - 1 : iPiece;
+		uiShown = (iLevel == psProp->uiLevel) ? masShown.NumElements() : FindShown(uiPicture, sPlace);
 		for (; iPiece <= iLast; iPiece++)
 		{
-			mcDrawer.AddPiece(uiPicture, uiSplit, iPiece, sPlace, iDepth);
+			mcDrawer.AddPiece(uiPicture, uiSplit, iPiece, sPlace, iDepth, uiShown);
 		}
 		if (iLevel == psProp->uiLevel)
 		{
-			AddShown(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}
 	return true;
@@ -681,13 +707,37 @@ SInt32Vec2 CCityArea::GetMiddleShown(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Draws the area with a game cell in the middle of it, and iLevels of the
+// Chooses the area and draws what stays as it is in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround)
+{
+	Choose(sMiddle, iLevels, sOffset, iGround);
+	Draw();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its pictures as they look now, with whatever goes about over them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::Draw(CAreaOver* pcOver)
+{
+	mcDrawer.Draw((uint32*)mpImage->GetData(), pcOver);
+	mpImage->Changed();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Lists what an area has in it with a game cell in the middle of it, and iLevels of the
 // city's levels over ground that's iGround high.  Every column that could be on the image is looked at:
 // those below its bottom edge are in it by as much as they're tall, and
 // what stands on them is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround)
+void CCityArea::Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround)
 {
 	SInt32Vec2	sCity;
 	int32		iAcross;
@@ -724,8 +774,6 @@ void CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int3
 			AddColumn(x, y, sCity);
 		}
 	}
-	mcDrawer.Draw((uint32*)mpImage->GetData());
-	mpImage->Changed();
 }
 
 

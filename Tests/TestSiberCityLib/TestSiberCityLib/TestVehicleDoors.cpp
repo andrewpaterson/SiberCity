@@ -288,7 +288,6 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	CCityBehaviour*			pcPeople;
 	SAreaDoor*				psDoor;
 	size					ui;
-	size					uiPixel;
 	int32					iOpen;
 	int32					iSeen;
 	int32					iTick;
@@ -300,9 +299,8 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	cDoors.Init(pcStore);
 	cDoors.Find(pArea);
 	iTick = pSimulation->GetTicks();
-	cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
+	cDoors.Choose(pArea, &pSimulation, iTick);
 	iOpen = 0;
-	iSeen = 0;
 	bHalf = false;
 	for (ui = 0; ui < cDoors.NumDoors(); ui++)
 	{
@@ -313,20 +311,18 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 		}
 		AssertInt(SHUTTER_TICKS, psDoor->iOpen);
 		iOpen++;
-		for (uiPixel = 0; uiPixel < psDoor->asPixels.NumElements(); uiPixel++)
-		{
-			iSeen += (psDoor->asPixels.Get(uiPixel)->bSeen && (psDoor->asPixels.Get(uiPixel)->iGap != 0)) ? 1 : 0;
-		}
 	}
+	pArea->Draw();
+	iSeen = (iOpen > 0) ? CountChangedColours(pArea->GetImage(), &auiBefore) : 0;
 	if (iSeen > TEST_SHUTTER_SEEN)
 	{
 		AssertTrue(iOpen <= 6);
-		AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) > TEST_SHUTTER_SEEN / 2);
 
 		//It's half way down, and then all the way.
 		WantNone(&cDoors, pcPeople);
 		iTick += SHUTTER_TICKS / 2;
-		cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
+		cDoors.Choose(pArea, &pSimulation, iTick);
+		pArea->Draw();
 		iOpen = 0;
 		for (ui = 0; ui < cDoors.NumDoors(); ui++)
 		{
@@ -335,7 +331,8 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 		AssertTrue(iOpen > 0);
 		bHalf = CountChangedColours(pArea->GetImage(), &auiBefore) > 0;
 		iTick += SHUTTER_TICKS;
-		cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
+		cDoors.Choose(pArea, &pSimulation, iTick);
+		pArea->Draw();
 		for (ui = 0; ui < cDoors.NumDoors(); ui++)
 		{
 			AssertTrue(!cDoors.GetDoor(ui)->bRises || (cDoors.GetDoor(ui)->iOpen == 0));

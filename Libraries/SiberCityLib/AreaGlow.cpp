@@ -408,7 +408,7 @@ void CAreaGlow::Light(int32 x, int32 y, ARGB32* psColour)
 // What's drawn on those rows of the area, once.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::LightRows(const SAreaRows* psRows, bool bBlueFirst)
+void CAreaGlow::LightRows(const SAreaRows* psRows)
 {
 	uint8*	puiLight;
 	size	uiEnd;
@@ -424,7 +424,7 @@ void CAreaGlow::LightRows(const SAreaRows* psRows, bool bBlueFirst)
 		puiLight = mauiLight.GetData() + ui * 3;
 		if ((puiLight[0] | puiLight[1] | puiLight[2]) != 0)
 		{
-			LightColour((uint8*)&psRows->puiColours[ui], puiLight, bBlueFirst);
+			LightColour((uint8*)&psRows->puiColours[ui], puiLight, psRows->bBlueFirst);
 		}
 	}
 }

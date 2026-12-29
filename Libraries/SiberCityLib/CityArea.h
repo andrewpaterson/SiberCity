@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SAreaPicture
 {
 	size			uiPicture;		//The store's.
+	size			uiWhole;		//The one it's the near walls of, or itself: how it changes is that one's.
 	SInt32Vec2		sPlace;			//Its upper left on the area.
 	int32			iDepth;			//Of the corner its depths are from.
 	uint16			uiX;			//The game cell it's in.
@@ -44,7 +45,8 @@ struct SAreaPicture
 };
 
 
-//One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is one of a
+//One area of a city as it's seen, whose pictures are listed when it's chosen (Choose) and drawn onto an image whenever
+//anything in it is to be seen to move (Draw).  Each game cell in it is one of a
 //CAreaDrawer's pictures, the farthest first so that the nearer ones cover them, and so is each prop, after what it stands on.
 //
 //The drawer knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
@@ -82,6 +84,8 @@ public:
 
 	void			SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms);
 	void			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
+	void			Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround);
+	void			Draw(CAreaOver* pcOver = NULL);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
@@ -92,6 +96,7 @@ public:
 	int32			GetHeight(void);
 	int32			GetReach(void);
 	size			NumDrawn(void);
+	CAreaDrawer*	GetDrawer(void);
 	CAreaDepths*	GetDepths(void);
 	CAreaGlow*		GetGlow(void);
 	size			NumShown(void) const;
@@ -117,8 +122,9 @@ protected:
 	void			AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity);
 	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsOnImage(size uiPicture, SInt32Vec2 sPlace);
-	void			AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
-	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
+	size			FindShown(size uiPicture, SInt32Vec2 sPlace);
+	void			AddShown(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
+	void			AddPicture(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
 };
 
 

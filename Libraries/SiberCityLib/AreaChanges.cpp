@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "SupportLib/ImageAccessor.h"
 #include "AreaChanges.h"
 
 
@@ -84,11 +83,9 @@ uint32 GetOwnNumber(SAreaPicture* psShown)
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms)
 {
-	mpcGlow = NULL;
 	mpcRooms = pcRooms;
 	mcPictures.Init(pcStore, pcGrid->GetPropTable());
 	masChanges.Init();
-	mauiPixels.Init();
 }
 
 
@@ -98,7 +95,6 @@ void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* p
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::Kill(void)
 {
-	mauiPixels.Kill();
 	masChanges.Kill();
 	mcPictures.Kill();
 }
@@ -115,52 +111,36 @@ SChangingPicture* CAreaChanges::GetPicture(SAreaChange* psChange) { return mcPic
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All there are in the area, which has just been drawn.
+// All there are in the area, whose pictures have just been chosen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::Find(Ptr<CCityArea> pArea)
 {
 	SAreaPicture*		psShown;
 	SChangingPicture*	psPicture;
-	SChangingPixel*		psPixel;
 	SRoomCell*			psCell;
 	SAreaChange			sChange;
-	uint16				uiPixel;
 	size				ui;
 
-	mpcGlow = pArea->GetGlow();
 	masChanges.ReInit();
-	mauiPixels.ReInit();
+	pArea->GetDrawer()->MakeFrames(&mcPictures);
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		psPicture = mcPictures.Get(psShown->uiPicture);
+		psPicture = mcPictures.Get(psShown->uiWhole);
 		if (psPicture == NULL)
 		{
 			continue;
 		}
-		sChange.uiPicture = psShown->uiPicture;
-		sChange.sPlace = psShown->sPlace;
+		sChange.uiPicture = psShown->uiWhole;
+		sChange.uiShown = ui;
 		sChange.uiX = psShown->uiX;
 		sChange.uiY = psShown->uiY;
 		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown);
-		sChange.uiFirst = mauiPixels.NumElements();
-		sChange.iFrame = ((psPicture->eChange == PC_Shop) && psPicture->bDark) ? SHOP_FRAMES - 1 : 0;
-		for (uiPixel = 0; uiPixel < psPicture->asPixels.NumElements(); uiPixel++)
-		{
-			psPixel = psPicture->asPixels.Get(uiPixel);
-			if (pArea->GetDepths()->IsSeen(psShown->uiPicture, psShown->sPlace.x, psShown->sPlace.y, psShown->iDepth, psPixel->uiX, psPixel->uiY))
-			{
-				mauiPixels.Add(&uiPixel);
-			}
-		}
-		sChange.iPixels = (int32)(mauiPixels.NumElements() - sChange.uiFirst);
-		if (sChange.iPixels > 0)
-		{
-			masChanges.Add(&sChange);
-		}
+		sChange.iFrame = -1;
+		masChanges.Add(&sChange);
 	}
 }
 
@@ -297,46 +277,27 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Changes the pixels of those that aren't as they were when they were last
-// drawn, on the area's picture or on a copy of it in another order of
-// colours.  Returns how many of them there were.
+// The frame of each of them that the area draws next.  Returns how many of them aren't as they were.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick)
+int32 CAreaChanges::Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
 {
-	CImageAccessor*		pcColour;
-	SAreaChange*		psChange;
-	SChangingPicture*	psPicture;
-	SChangingPixel*		psPixel;
-	ARGB32				sColour;
-	uint16				uiPixel;
-	size				ui;
-	int32				iFrame;
-	int32				iChanged;
-	int32				i;
+	SAreaChange*	psChange;
+	size			ui;
+	int32			iFrame;
+	int32			iChanged;
 
-	pcColour = CreateColourAccessor(pImage);
 	iChanged = 0;
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{
 		psChange = masChanges.Get(ui);
 		iFrame = GetFrame(psChange, pcSimulation, iTick);
-		if (iFrame == psChange->iFrame)
+		if (iFrame != psChange->iFrame)
 		{
-			continue;
-		}
-		psChange->iFrame = iFrame;
-		psPicture = GetPicture(psChange);
-		iChanged++;
-		for (i = 0; i < psChange->iPixels; i++)
-		{
-			uiPixel = *mauiPixels.Get(psChange->uiFirst + i);
-			psPixel = psPicture->asPixels.Get(uiPixel);
-			sColour = *psPicture->asColours.Get(iFrame * psPicture->asPixels.NumElements() + uiPixel);
-			mpcGlow->Light(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, &sColour);
-			pcColour->Set(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, &sColour);
+			psChange->iFrame = iFrame;
+			pArea->GetDrawer()->GetLook(psChange->uiShown)->uiLook = (size)iFrame + 1;
+			iChanged++;
 		}
 	}
-	pcColour->Kill();
 	return iChanged;
 }
