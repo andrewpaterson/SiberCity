@@ -451,7 +451,7 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 static void TestPropNames(void)
 {
-	static const char* const	aaszNames[][2] = {{"fish stall one", "Fish stall"}, {"office desk", "Office desk"}, {"sofa 3", "Sofa"}, {"plane dying 2", "Plane tree"}, {"street cherry lush", "Street cherry tree"}, {"street hook thorn dying", "Street hook thorn tree"}, {"stinkwood dead", "Stinkwood tree"}, {"bank fill grass 4", "Bank fill grass"}, {"shrub thin", "Shrub"}};
+	static const char* const	aaszNames[][2] = {{"fish stall one", "Fish stall"}, {"office desk", "Office desk"}, {"sofa 3", "Sofa"}, {"plane dying 2", "Plane tree"}, {"street cherry lush", "Street cherry tree"}, {"street hook thorn dying", "Street hook thorn tree"}, {"stinkwood dead", "Stinkwood tree"}, {"canary pine thin", "Canary pine tree"}, {"viburnum well", "Viburnum"}, {"laurel lush", "Laurel tree"}, {"bank fill grass 4", "Bank fill grass"}, {"shrub thin", "Shrub"}};
 	CChars						szName;
 	size						ui;
 

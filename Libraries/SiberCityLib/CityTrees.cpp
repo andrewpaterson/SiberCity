@@ -50,6 +50,10 @@ static const SCityTree	gasCityTrees[CITY_PICTURED_TREES] =
 	{"Jacaranda mimosifolia",	{PR_JacarandaLush, PR_JacarandaLush},	PR_StreetJacarandaLush},
 	{"Celtis africana",			{PR_StinkwoodLush, PR_StinkwoodLush},	PR_StreetStinkwoodLush},
 	{"Senegalia caffra",		{PR_HookThornLush, PR_HookThornLush},	PR_StreetHookThornLush},
+	{"Pinus canariensis",		{PR_CanaryPineLush, PR_CanaryPineLush},	PR_Max},
+	{"Viburnum odoratissimum",	{PR_ViburnumLush, PR_ViburnumLush},	PR_Max},
+	{"Syzygium paniculatum",	{PR_LillyPillyLush, PR_LillyPillyLush},	PR_Max},
+	{"Laurus nobilis",			{PR_LaurelLush, PR_LaurelLush},		PR_Max},
 };
 
 

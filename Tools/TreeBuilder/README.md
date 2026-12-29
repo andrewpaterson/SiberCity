@@ -32,7 +32,7 @@ Run it from the repository's folder, or say where the picture goes:
 
 | Option | Is | Without it |
 |---|---|---|
-| `--kind` | one of the [kinds](#kinds), or `all` for the city's eleven | it must be there |
+| `--kind` | one of the [kinds](#kinds), or `all` for the city's fifteen | it must be there |
 | `--stage` | lush, well, thin, dying or dead, or `all` | lush |
 | `--turn` | 1 to 4, or `all` for the four side by side | 1 |
 | `--scale` | pixels to one of the game's, each way, 1 to 16 | 4 |
@@ -55,7 +55,7 @@ options to draw it with, where it goes on a prop's sheet, and the scripts that b
 
 ## Kinds
 
-The first eleven are the city's.  A tree is grown and has an age.  A plant is made and has none.
+The first fifteen are the city's.  A tree is grown and has an age.  A plant is made and has none.
 
 | Kind | Species | Made as |
 |---|---|---|
@@ -70,6 +70,10 @@ The first eleven are the city's.  A tree is grown and has an age.  A plant is ma
 | `jacaranda` | Jacaranda, *Jacaranda mimosifolia* | a tree |
 | `white-stinkwood` | White stinkwood, *Celtis africana* | a tree |
 | `hook-thorn` | Common hook-thorn, *Senegalia caffra* | a tree |
+| `canary-pine` | Canary Island pine, *Pinus canariensis* | a tree |
+| `sweet-viburnum` | Sweet viburnum, *Viburnum odoratissimum* | a tree |
+| `lilly-pilly` | Magenta lilly pilly, *Syzygium paniculatum* | a tree |
+| `bay` | Bay laurel, *Laurus nobilis* | a tree |
 | `fir` | Fir, *Abies alba* | a tree |
 | `box` | Box, *Buxus sempervirens* | a tree |
 | `baobab` | Baobab, *Adansonia digitata* | a tree |
@@ -101,7 +105,6 @@ The first eleven are the city's.  A tree is grown and has an age.  A plant is ma
 | `hibiscus` | Hibiscus, *Hibiscus rosa-sinensis* | a tree |
 | `chinese-hackberry` | Chinese hackberry, *Celtis sinensis* | a tree |
 | `karee` | Karee, *Searsia lancea* | a tree |
-| `canary-pine` | Canary Island pine, *Pinus canariensis* | a tree |
 | `wild-olive` | Wild olive, *Olea europaea subsp. cuspidata* | a tree |
 | `ankle-thorn` | Ankle thorn, *Vachellia robusta* | a tree |
 | `red-ironbark` | Red ironbark, *Eucalyptus sideroxylon* | a tree |
@@ -112,9 +115,6 @@ The first eleven are the city's.  A tree is grown and has an age.  A plant is ma
 | `pin-oak` | Pin oak, *Quercus palustris* | a tree |
 | `fever-tree` | Fever tree, *Vachellia xanthophloea* | a tree |
 | `privet` | Glossy privet, *Ligustrum lucidum* | a tree |
-| `sweet-viburnum` | Sweet viburnum, *Viburnum odoratissimum* | a tree |
-| `lilly-pilly` | Magenta lilly pilly, *Syzygium paniculatum* | a tree |
-| `bay` | Bay laurel, *Laurus nobilis* | a tree |
 | `lavender` | Lavender, *Lavandula angustifolia* | a plant |
 | `hydrangea` | Hydrangea, *Hydrangea macrophylla* | a plant |
 | `rose` | Rose, *Rosa chinensis* | a plant |
@@ -139,7 +139,7 @@ Each fills its own room in the picture, so they aren't drawn to one scale unless
 ## Stages and Size
 
 A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.  A plant
-loses them one at a time, and keeps its stems.  The city's eleven have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
+loses them one at a time, and keeps its stems.  The city's fifteen have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
 straw.
 
 A tree is made to fit its kind's room, so a younger one isn't drawn smaller, and a daisy's as large as an oak.

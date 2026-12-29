@@ -28,7 +28,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "TreeKinds.h"
 
 
-#define CITY_TREE_KINDS		11
+#define CITY_TREE_KINDS		15
 #define TREE_KIND_TURNED	0.7f	//How far a dying species' leaves are turned to straw.
 #define CHERRY_PETAL	{{226, 142, 176}, {188, 92, 132}, 0.2f}, {134, 92, 84}
 
@@ -47,6 +47,10 @@ static const STreeColours	gasCityColours[CITY_TREE_KINDS] =
 	{{{92, 132, 64}, {150, 170, 100}, 0.2f}, {138, 116, 84}, {{138, 108, 196}, {110, 80, 170}, 0.3f}, {138, 116, 84}},
 	{{{92, 134, 52}, {150, 172, 96}, 0.35f}, {138, 116, 84}, CHERRY_PETAL},
 	{{{112, 142, 66}, {160, 176, 106}, 0.2f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{72, 112, 58}, {118, 144, 88}, 0.15f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{44, 84, 32}, {108, 136, 70}, 0.4f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{58, 88, 38}, {130, 122, 74}, 0.35f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{62, 92, 44}, {122, 140, 82}, 0.3f}, {138, 116, 84}, CHERRY_PETAL},
 };
 
 
@@ -65,6 +69,10 @@ static const STreeKind		gasTreeKinds[] =
 	{"jacaranda",		"Jacaranda",			TKG_Tree,	22, 1, 16.5f, 7.6f, &gasCityColours[8]},
 	{"white-stinkwood",	"White stinkwood",		TKG_Tree,	16, 8, 15.0f, 7.6f, &gasCityColours[9]},
 	{"hook-thorn",		"Common hook-thorn",	TKG_Tree,	22, 8, 11.5f, 7.6f, &gasCityColours[10]},
+	{"canary-pine",		"Canary Island pine",	TKG_Tree,	26, 1, 21.8f, 4.4f, &gasCityColours[11]},
+	{"sweet-viburnum",	"Sweet viburnum",		TKG_Tree,	10, 7, 8.0f, 6.4f, &gasCityColours[12]},
+	{"lilly-pilly",		"Magenta lilly pilly",	TKG_Tree,	12, 2, 12.0f, 5.6f, &gasCityColours[13]},
+	{"bay",				"Bay laurel",			TKG_Tree,	11, 1, 10.5f, 5.8f, &gasCityColours[14]},
 	{"fir",				"Fir",					TKG_Tree,	23, 1, 21.8f, 7.0f, NULL},
 	{"box",				"Box",					TKG_Tree,	10, 2, 8.0f, 7.4f, NULL},
 	{"baobab",			"Baobab",				TKG_Tree,	18, 3, 21.0f, 7.6f, NULL},
@@ -114,7 +122,6 @@ static const STreeKind		gasTreeKinds[] =
 	{"st-augustine",		"St Augustine grass",	TKG_Plant,	0, 1, 7.0f, 7.6f, NULL},
 	{"chinese-hackberry",	"Chinese hackberry",	TKG_Tree,	22, 1, 18.0f, 7.6f, NULL},
 	{"karee",			"Karee",				TKG_Tree,	22, 1, 15.0f, 7.6f, NULL},
-	{"canary-pine",		"Canary Island pine",	TKG_Tree,	26, 1, 21.8f, 7.6f, NULL},
 	{"wild-olive",		"Wild olive",			TKG_Tree,	22, 1, 15.0f, 7.6f, NULL},
 	{"ankle-thorn",		"Ankle thorn",			TKG_Tree,	22, 1, 19.0f, 7.6f, NULL},
 	{"red-ironbark",		"Red ironbark",			TKG_Tree,	26, 1, 21.8f, 7.6f, NULL},
@@ -125,9 +132,6 @@ static const STreeKind		gasTreeKinds[] =
 	{"pin-oak",			"Pin oak",				TKG_Tree,	24, 1, 21.0f, 7.4f, NULL},
 	{"fever-tree",		"Fever tree",			TKG_Tree,	22, 3, 20.0f, 7.6f, NULL},
 	{"privet",			"Glossy privet",		TKG_Tree,	16, 1, 16.0f, 7.6f, NULL},
-	{"sweet-viburnum",	"Sweet viburnum",		TKG_Tree,	10, 1, 12.0f, 7.6f, NULL},
-	{"lilly-pilly",		"Magenta lilly pilly",	TKG_Tree,	9, 1, 15.0f, 6.6f, NULL},
-	{"bay",				"Bay laurel",			TKG_Tree,	11, 1, 16.0f, 7.2f, NULL},
 };
 
 
