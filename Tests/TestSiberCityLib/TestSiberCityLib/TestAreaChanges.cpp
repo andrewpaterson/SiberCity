@@ -536,6 +536,125 @@ void TestAreaDoors(bool bLift)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much an area's signs light grey everywhere in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int64 SumLight(Ptr<CCityArea> pArea)
+{
+	ARGB32	sColour;
+	int64	iSum;
+	int32	x;
+	int32	y;
+
+	pArea->Draw();
+	iSum = 0;
+	for (y = 0; y < pArea->GetHeight(); y++)
+	{
+		for (x = 0; x < pArea->GetWidth(); x++)
+		{
+			sColour = GetColour(0x3c3c3c);
+			pArea->GetGlow()->Light(x, y, &sColour);
+			iSum += Get8BitRedColour(sColour) + Get8BitGreenColour(sColour) + Get8BitBlueColour(sColour) - 3 * 0x3c;
+		}
+	}
+	return iSum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sign lights nothing when it's out, more with each part of it that comes on, and as much as ever once they all have.  Who
+// goes by is lit less the further they are in front of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAreaChangesLight(CCityMaker* pcMaker)
+{
+	CPictureStore		cStore;
+	CChangingPictures	cPictures;
+	Ptr<CCityArea>		pArea;
+	CAreaGlow*			pcGlow;
+	SChangingPicture*	psPicture;
+	SAreaLight*			psLight;
+	SSignLight*			psSign;
+	ARGB32				sColour;
+	int64				aiBright[3];		//Of grey in front of all the signs, each further than the one before.
+	int32				iDepth;
+	int64				iPainted;
+	int64				iSum;
+	int64				iLast;
+	SInt32Vec2			sMiddle;
+	size				ui;
+	int32				iFrame;
+	int32				iNeon;
+	int32				i;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320);
+	pcGlow = pArea->GetGlow();
+	iNeon = 0;
+	memset(aiBright, 0, sizeof(aiBright));
+	for (sMiddle.Init(100, 100); (sMiddle.y < 500) && (iNeon < 40); sMiddle.y += 45)
+	{
+		for (sMiddle.x = 100; (sMiddle.x < 500) && (iNeon < 40); sMiddle.x += 45)
+		{
+			pArea->Choose(sMiddle, CITY_LEVELS_MAX, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+			iPainted = SumLight(pArea);
+			if ((pcGlow->NumLights() == 0) || (iPainted == 0))
+			{
+				continue;
+			}
+			iLast = -1;
+			for (iFrame = 1; iFrame <= NEON_LETTERS + 1; iFrame++)
+			{
+				for (ui = 0; ui < pcGlow->NumLights(); ui++)
+				{
+					psPicture = cPictures.Get(pcGlow->GetLight(ui)->uiPicture);
+					if (psPicture->eChange == PC_Neon)
+					{
+						pcGlow->SetFrame(ui, iFrame % (NEON_LETTERS + 1), psPicture);
+						iNeon += (iFrame == 1) ? 1 : 0;
+					}
+				}
+				iSum = SumLight(pArea);
+				AssertTrue(iSum >= iLast);
+				iLast = iSum;
+			}
+			AssertTrue(iLast == iPainted);
+
+			for (ui = 0; ui < pcGlow->NumLights(); ui++)
+			{
+				psLight = pcGlow->GetLight(ui);
+				psSign = pcGlow->GetSignNow(psLight);
+				if ((psLight->sPlace.x + psSign->sMiddle.x < 0) || (psLight->sPlace.x + psSign->sMiddle.x >= 480) || (psLight->sPlace.y + psSign->sMiddle.y < 0) || (psLight->sPlace.y + psSign->sMiddle.y >= 320))
+				{
+					continue;
+				}
+				for (i = 0; i < 3; i++)
+				{
+					sColour = GetColour(0x3c3c3c);
+					iDepth = psLight->iDepth + psSign->iDepth + i * 8 * DEPTH_UNITS;
+					pcGlow->LightPixels(&sColour, &iDepth, psLight->sPlace.x + psSign->sMiddle.x, psLight->sPlace.y + psSign->sMiddle.y, 1);
+					aiBright[i] += GetBrightest(sColour);
+				}
+			}
+		}
+	}
+	AssertTrue(iNeon >= 40);
+	AssertTrue(aiBright[0] > aiBright[1]);
+	AssertTrue(aiBright[1] > aiBright[2]);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cPictures.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
@@ -552,6 +671,7 @@ void TestAreaChanges(void)
 	TestMossCreeps(&cMaker);
 	TestPartsDontChange(&cMaker);
 	TestAreaChangesDraw(&cMaker);
+	TestAreaChangesLight(&cMaker);
 	TestAreaDoors(false);
 	TestAreaDoors(true);
 	TestPlumePictures();

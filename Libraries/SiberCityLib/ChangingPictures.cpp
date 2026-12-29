@@ -148,7 +148,7 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 		psPicture->bLookedAt = true;
 		if (mpcStore->HasSlab(uiPicture) || mpcStore->IsPart(uiPicture))
 		{
-			return NULL;	//What changes in a near wall is seen in the picture that it's some of, which is as near.
+			return NULL;	//What changes in a room's near walls is what does in the picture that they're some of: see SAreaPicture's uiWhole.
 		}
 		if (mpcStore->IsProp(uiPicture))
 		{

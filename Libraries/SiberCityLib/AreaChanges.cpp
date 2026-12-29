@@ -67,13 +67,13 @@ uint32 MixNumber(uint32 uiNumber)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// By where in the city it is.  Both levels of a storey have the same, as a
+// By where in the city something is, its level being from the ground.  Both levels of a storey have the same, as a
 // window or a fan is on both.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 GetOwnNumber(SAreaPicture* psShown)
+uint32 GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel)
 {
-	return MixNumber(((uint32)psShown->uiX << 20) ^ ((uint32)psShown->uiY << 8) ^ (uint32)(psShown->uiLevel / LEVELS_IN_STOREY));
+	return MixNumber(((uint32)uiX << 20) ^ ((uint32)uiY << 8) ^ (uint32)(uiLevel / LEVELS_IN_STOREY));
 }
 
 
@@ -86,6 +86,7 @@ void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* p
 	mpcRooms = pcRooms;
 	mcPictures.Init(pcStore, pcGrid->GetPropTable());
 	masChanges.Init();
+	masLights.Init();
 }
 
 
@@ -95,6 +96,7 @@ void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* p
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::Kill(void)
 {
+	masLights.Kill();
 	masChanges.Kill();
 	mcPictures.Kill();
 }
@@ -138,9 +140,40 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiY = psShown->uiY;
 		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
-		sChange.uiOwn = GetOwnNumber(psShown);
+		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		sChange.iFrame = -1;
 		masChanges.Add(&sChange);
+	}
+	FindLights(pArea->GetGlow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The signs that light it.  Each changes as its picture does, as it has the same number of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::FindLights(CAreaGlow* pcGlow)
+{
+	SAreaLight*	psLight;
+	SAreaChange	sChange;
+	size		ui;
+
+	masLights.ReInit();
+	for (ui = 0; ui < pcGlow->NumLights(); ui++)
+	{
+		psLight = pcGlow->GetLight(ui);
+		if (mcPictures.Get(psLight->uiPicture) != NULL)
+		{
+			sChange.uiPicture = psLight->uiPicture;
+			sChange.uiShown = ui;
+			sChange.uiX = psLight->uiX;
+			sChange.uiY = psLight->uiY;
+			sChange.uiRoom = CITY_NONE;
+			sChange.uiOwn = GetOwnNumber(psLight->uiX, psLight->uiY, psLight->uiLevel);
+			sChange.iFrame = -1;
+			masLights.Add(&sChange);
+		}
 	}
 }
 
@@ -277,7 +310,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The frame of each of them that the area draws next.  Returns how many of them aren't as they were.
+// The frame of each of them that the area draws next, and is lit by.  Returns how many of them aren't as they were.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaChanges::Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
@@ -299,5 +332,29 @@ int32 CAreaChanges::Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, 
 			iChanged++;
 		}
 	}
+	ChooseLights(pArea->GetGlow(), pcSimulation, iTick);
 	return iChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick)
+{
+	SAreaChange*	psChange;
+	size			ui;
+	int32			iFrame;
+
+	for (ui = 0; ui < masLights.NumElements(); ui++)
+	{
+		psChange = masLights.Get(ui);
+		iFrame = GetFrame(psChange, pcSimulation, iTick);
+		if (iFrame != psChange->iFrame)
+		{
+			psChange->iFrame = iFrame;
+			pcGlow->SetFrame(psChange->uiShown, iFrame, GetPicture(psChange));
+		}
+	}
 }

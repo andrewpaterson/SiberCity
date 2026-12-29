@@ -675,7 +675,7 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 	mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 	sFine = mpcGrid->GetPropPlace(x, y, psProp);
 	sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-	mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
+	mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT, SInt32Vec3(x, y, Greater(0, psProp->uiLevel - mpcGrid->GetGroundLevel(x, y))));
 }
 
 

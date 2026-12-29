@@ -144,6 +144,7 @@ protected:
 	void	PutInOrder(size uiFound);
 	ARGB32	GetMark(SAreaMover* psMover);
 	void	DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover);
+	void	DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover, int32 x, int32 y, int32 iPixels);
 	bool	IsDrawnAt(SAreaMover* psMover, int32 x, int32 y);
 	int32	GetDepthAt(SAreaMover* psMover, int32 x, int32 y);
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);

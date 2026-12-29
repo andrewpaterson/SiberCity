@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SAreaChange
 {
 	size				uiPicture;	//The store's number of it.
-	size				uiShown;	//Which of what's shown on the area it is.
+	size				uiShown;	//Which of what's shown on the area it is, or of its lights.
 	uint16				uiX;		//The game cell it's in.
 	uint16				uiY;
 	uint16				uiRoom;		//The room it's a window of, or CITY_NONE.
@@ -40,13 +40,14 @@ struct SAreaChange
 
 
 //What changes in an area and stays where it is: windows, lit while somebody's up in the room behind, signs, fans, screens and traffic lights.  It
-//chooses which of its frames each of them shows when the area's next drawn.
+//chooses which of its frames each of them shows when the area's next drawn, and has the signs' light go with that.
 class CAreaChanges
 {
 protected:
 	CCityRooms*					mpcRooms;
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
+	CArrayTemplate<SAreaChange>	masLights;		//The signs that light it, those that aren't shown among them.
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
@@ -60,12 +61,14 @@ public:
 	SChangingPicture*	GetPicture(SAreaChange* psChange);
 
 protected:
+	void			FindLights(CAreaGlow* pcGlow);
+	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 };
 
 
 uint32	MixNumber(uint32 uiNumber);
-uint32	GetOwnNumber(SAreaPicture* psShown);
+uint32	GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 
 
 #endif // __AREA_CHANGES_H__

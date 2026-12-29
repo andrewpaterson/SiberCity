@@ -255,6 +255,7 @@ void CAreaDrawer::Draw(uint32* puiColours, CAreaOver* pcOver)
 {
 	mpuiColours = puiColours;
 	mpcOver = pcOver;
+	mpcGlow->FindReaches();
 	ShareAmong(mpcThreads, DrawAreaBands, this, (size)((mpcDepths->GetHeight() + BAND_ROWS - 1) / BAND_ROWS), 1);
 	mpuiColours = NULL;
 	mpcOver = NULL;

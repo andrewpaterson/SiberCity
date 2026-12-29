@@ -1021,7 +1021,7 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 		{
 			continue;
 		}
-		uiOwn = GetOwnNumber(psShown);
+		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		bFlame = psProp->uiProp == PR_OilDrum;
 		if ((psProp->uiProp != PR_SteamVent) && (((psProp->uiProp != PR_RoofVent) && !bFlame) || (uiOwn % PLUMES_ONE_IN != 0)))
 		{
@@ -1062,7 +1062,7 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 		{
 			continue;
 		}
-		sMover.pcPicture = mcTurning.Get(psProp->uiProp, psProp->uiTurn, iTick + (int32)(GetOwnNumber(psShown) % 1000));
+		sMover.pcPicture = mcTurning.Get(psProp->uiProp, psProp->uiTurn, iTick + (int32)(GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel) % 1000));
 		if (sMover.pcPicture == NULL)
 		{
 			continue;
@@ -1555,19 +1555,14 @@ ARGB32 CAreaMovers::GetMark(SAreaMover* psMover)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What of it's in those rows and isn't behind something.  The outline of whoever's marked or followed is seen through
-// everything.
+// What of it's in those rows and isn't behind something, lit where it is.  The outline of whoever's marked or followed is
+// seen through everything.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover)
 {
 	SInt32Vec2	sFrom;
 	SInt32Vec2	sTo;
-	uint32*		puiColour;
-	int32*		piDepth;
-	ARGB32		sPixel;
-	ARGB32		sMark;
-	bool		bMark;
 	int32		x;
 	int32		y;
 
@@ -1584,32 +1579,70 @@ void CAreaMovers::DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMov
 		sTo.x = Lesser(sTo.x, psMover->sWithin.x + psMover->pcWithin->GetWidth() - psMover->sCorner.x);
 		sTo.y = Lesser(sTo.y, psMover->sWithin.y + psMover->pcWithin->GetHeight() - psMover->sCorner.y);
 	}
-	sMark = GetMark(psMover);
 	for (y = sFrom.y; y < sTo.y; y++)
 	{
-		puiColour = psRows->puiColours + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + sFrom.x);
-		piDepth = psRows->piDepths + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + sFrom.x);
-		for (x = sFrom.x; x < sTo.x; x++, puiColour++, piDepth++)
+		for (x = sFrom.x; x < sTo.x; x += GLOW_PIXELS)
 		{
-			sPixel = psMover->pcPicture->Get(x, y);
-			if (sPixel == COLOUR_CLEAR)
-			{
-				continue;
-			}
-			bMark = (sMark != COLOUR_CLEAR) && (sPixel == PERSON_OUTLINE_COLOUR);
-			if ((!bMark && (psMover->bMark || (*piDepth > GetDepthAt(psMover, x, y)))) || !IsDrawnAt(psMover, x, y))
-			{
-				continue;
-			}
-			if (bMark)
-			{
-				sPixel = sMark;
-			}
-			else if (Get8BitAlphaColour(sPixel) == 255)
-			{
-				pcGlow->Light(psMover->sCorner.x + x, psMover->sCorner.y + y, &sPixel);
-			}
-			*puiColour = MixColour(GetOrderedColour(sPixel, psRows->bBlueFirst), *puiColour);
+			DrawPixels(psRows, pcGlow, psMover, x, y, Lesser(GLOW_PIXELS, sTo.x - x));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So many of a row of its picture's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover, int32 x, int32 y, int32 iPixels)
+{
+	ARGB32		asColours[GLOW_PIXELS];
+	int32		aiDepths[GLOW_PIXELS];		//Of those that are lit, and -1.
+	uint32*		puiColour;
+	int32*		piDepth;
+	ARGB32		sMark;
+	bool		bMark;
+	bool		bLit;
+	int32		iDepth;
+	int32		i;
+
+	sMark = GetMark(psMover);
+	puiColour = psRows->puiColours + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + x);
+	piDepth = psRows->piDepths + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + x);
+	bLit = false;
+	for (i = 0; i < iPixels; i++)
+	{
+		asColours[i] = psMover->pcPicture->Get(x + i, y);
+		aiDepths[i] = -1;
+		if (asColours[i] == COLOUR_CLEAR)
+		{
+			continue;
+		}
+		bMark = (sMark != COLOUR_CLEAR) && (asColours[i] == PERSON_OUTLINE_COLOUR);
+		iDepth = GetDepthAt(psMover, x + i, y);
+		if ((!bMark && (psMover->bMark || (piDepth[i] > iDepth))) || !IsDrawnAt(psMover, x + i, y))
+		{
+			asColours[i] = COLOUR_CLEAR;
+		}
+		else if (bMark)
+		{
+			asColours[i] = sMark;
+		}
+		else if (Get8BitAlphaColour(asColours[i]) == 255)
+		{
+			aiDepths[i] = iDepth;
+			bLit = true;
+		}
+	}
+	if (bLit)
+	{
+		pcGlow->LightPixels(asColours, aiDepths, psMover->sCorner.x + x, psMover->sCorner.y + y, iPixels);
+	}
+	for (i = 0; i < iPixels; i++)
+	{
+		if (asColours[i] != COLOUR_CLEAR)
+		{
+			puiColour[i] = MixColour(GetOrderedColour(asColours[i], psRows->bBlueFirst), puiColour[i]);
 		}
 	}
 }
