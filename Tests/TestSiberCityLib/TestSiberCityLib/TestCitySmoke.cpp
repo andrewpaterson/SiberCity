@@ -461,7 +461,7 @@ void TestCitySmokeOfFires(void)
 				{
 					psSource = cSmoke.GetSource(uj);
 					iFound += ((psSource->uiX == x) && (psSource->uiY == y) && (psSource->uiLevel == psProps[ui].uiLevel) && (psSource->uiKind == ((eFire == CF_Wood) ? SO_Wood : SO_Oil)) &&
-						(psSource->sPlace.z > sPlace.z * FINE_CELL_METRES + 0.6f) && (psSource->sPlace.z < sPlace.z * FINE_CELL_METRES + 2.5f)) ? 1 : 0;
+						(psSource->sPlace.z > sPlace.z * FINE_CELL_METRES + 0.3f) && (psSource->sPlace.z < sPlace.z * FINE_CELL_METRES + 2.5f)) ? 1 : 0;
 				}
 				AssertInt(1, iFound);
 				uiNear = cMaker.mcGrid.IsInside(x - 1, y - 1) ? cMaker.mcGrid.GetProps(x - 1, y - 1, &psNear) : 0;

@@ -44,7 +44,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_QUICK_MORE	0.9f
 #define SMOKE_LEAST_THICK	0.05f
 #define SMOKE_ROOFS_ONE_IN	3		//How many of the vents on roofs steam.
-#define SMOKE_OVER_FIRE		0.6f	//Metres over the mouth of a drum that its smoke leaves from, as its flame's there.
 #define SMOKE_UNDER_CEILING	0.25f	//Metres below what's overhead that a puff stays.
 #define SMOKE_NO_CEILING	10000.0f
 
@@ -52,7 +51,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_MOST_BETWEEN	6
 #define SMOKE_FLAT			0.85f	//How high one is for its width.
 #define SMOKE_FULL			700.0f	//What a kind's thickness is times, in the middle of a puff.
-#define SMOKE_THINS			0.8f	//How soon it thins as it widens.
 #define SMOKE_DEPTH			(2 * DEPTH_UNITS)
 
 #define SMOKE_STEAM_TONE	170
@@ -66,10 +64,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SSmokeKind	gasSmokeKinds[SO_Max] =
 {
-	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0},
-	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0},
-	{7000,	100,	0.2f,	0.2f,	1.3f,	0.5f,	0.55f,	0.6f,	1.3f,	0.8f,	118,	36},
-	{8500,	90,		0.28f,	0.27f,	1.8f,	0.65f,	2.4f,	0.7f,	1.4f,	0.6f,	0,	22},
+	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.8f,	0.0f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0},
+	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0},
+	{7000,	100,	0.36f,	0.2f,	1.2f,	0.5f,	1.7f,	2.1f,	0.35f,	0.6f,	1.3f,	0.6f,	84,	24},
+	{8500,	90,		0.28f,	0.27f,	1.8f,	0.65f,	2.4f,	0.8f,	0.6f,	0.7f,	1.4f,	0.6f,	0,	22},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -162,7 +160,7 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 		if (!bUnder)
 		{
 			sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
-			sSource.sPlace.z += ((eKind == SO_Wood) || (eKind == SO_Oil)) ? SMOKE_OVER_FIRE : 0.0f;
+			sSource.sPlace.z += gasSmokeKinds[eKind].fOver;
 			sSource.uiX = (uint16)x;
 			sSource.uiY = (uint16)y;
 			sSource.uiLevel = psProps[ui].uiLevel;
@@ -585,7 +583,7 @@ void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fA
 	sDisc.x = sNorth.x + (sPlace.x - sPlace.y) * fFine * CELL_HALF_WIDTH / PATTERN_SIZE;
 	sDisc.y = sNorth.y + (sPlace.x + sPlace.y) * fFine * CELL_HALF_HEIGHT / PATTERN_SIZE - sPlace.z * fFine * FINE_HEIGHT;
 	sDisc.fWide = fWide * psSource->fSize * fSize * fFine * CELL_HALF_WIDTH / PATTERN_SIZE * 1.1f;
-	sDisc.fThick = fThick * psSource->fThick * psKind->fThick * SMOKE_FULL * powf(psKind->fNarrow / fWide, SMOKE_THINS) * fminf(1.0f, (fLife - fAge) / (fLife * 0.5f));
+	sDisc.fThick = fThick * psSource->fThick * psKind->fThick * SMOKE_FULL * powf(psKind->fNarrow / fWide, psKind->fThins) * fminf(1.0f, (fLife - fAge) / (fLife * 0.5f));
 	sDisc.iDepth = (int32)((sPlace.x + sPlace.y) * fFine * DEPTH_UNITS) + SMOKE_DEPTH;
 	sDisc.iTone = iTone;
 	masDiscs.Add(&sDisc);

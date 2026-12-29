@@ -47,7 +47,9 @@ struct SSmokeKind
 	float32		fWidens;	//and what's added in each second.
 	float32		fRises;		//Metres a second as it leaves,
 	float32		fDrifts;	//and in the end.
-	float32		fThick;
+	float32		fThick;		//As it leaves,
+	float32		fThins;		//and how soon it thins as it widens: at 2 there's as much of it all the way.
+	float32		fOver;		//Metres over the top of what it comes out of that it's first seen.
 	float32		fSmallest;	//Of all that, how large the smallest source's is,
 	float32		fLargest;	//and the largest's.  Most are nearer the smallest.
 	float32		fUneven;	//How much each comes and goes, and its puffs differ: 0 is hardly.

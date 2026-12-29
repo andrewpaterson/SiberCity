@@ -104,8 +104,8 @@ Steps
      and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
-   The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; f2 and f4 (the
-   flame in the wind); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use
+   The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; f2 and f4
+   (the flame in the wind); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use
    them.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
@@ -200,6 +200,8 @@ f4. The flame is given a wind. Flames ask CCityAir's GetAir, which has what the 
     and lose their sparks downwind, and their own gusts get smaller, or they'd be pushed twice. STOP here: you look at it.
 f4b. Smoke from the fires, which you asked for on 2026-12-29: soft and grey from wood, thick and black from oil. BUILT that
     day, before f2 and f4 on your word. STOP here: you look at it.
+    - TO DO, later on your word: the black is much too overpowering (you, 2026-12-29).
+    - The grey was made darker and more see-through, and starts wide and thick round the flame, as you asked that day.
     - Two more rows in CCitySmoke's table. Black has one more thickness, that hides nearly all that's behind it.
     - What a drum burns goes by what's near it (CityFires): wood by shelters and shacks, oil by cars on blocks, burnt cars,
       tyres, coal conveyors and generators, and of the rest one in four burns oil. City 1 has 151 of wood and 57 of oil.
