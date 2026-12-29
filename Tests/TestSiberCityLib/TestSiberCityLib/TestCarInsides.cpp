@@ -249,6 +249,8 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	int32			iWrong;
 	int32			iDriving;
 	int32			iPassengers;
+	int32			iAstride;
+	int32			iBags;
 	int32			iInFront;
 	int32			iSeen;
 	int32			iVehicle;
@@ -259,6 +261,8 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	iWrong = 0;
 	iDriving = 0;
 	iPassengers = 0;
+	iAstride = 0;
+	iBags = 0;
 	iInFront = 0;
 	for (iTick = 0; iTick < TEST_CAR_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
@@ -276,6 +280,12 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			psVehicle = pcPeople->GetVehicles()->Get(uiOwned);
 			iWrong += (GetCarrierPart(pcPeople, psCarried->uiVehicle, 0, &sPart) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.uiAboard == psCarried->uiVehicle)) ? 0 : 1;
 			iWrong += ((abs(sShown.sPlace.x - sPart.sPlace.x) < TRAFFIC_CELL) && (abs(sShown.sPlace.y - sPart.sPlace.y) < TRAFFIC_CELL)) ? 0 : 1;
+			if (psVehicle->uiKind == VK_Scooter)
+			{
+				iAstride++;
+				iBags += ((pcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) && !pcPeople->GetWalkers()->IsStowed(uiWho)) ? 1 : 0;
+				iWrong += ((sShown.ePose == (EPersonPose)sPart.psCarrier->asPlaces[psCarried->uiPlace].uiPose) && (sShown.eCarried == TH_None)) ? 0 : 1;		//What they've with them is put away.
+			}
 			if (sPart.psCarrier->asPlaces[psCarried->uiPlace].bDriver)
 			{
 				iDriving++;
@@ -287,7 +297,9 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iDriving), " times somebody was at a wheel, and ", IntToString(iPassengers), " beside or behind them", NULL);
+	gcLogger.Info2(IntToString(iDriving), " times somebody was at a wheel, and ", IntToString(iPassengers), " beside or behind them.  ", IntToString(iAstride), " times it was on a scooter, ", IntToString(iBags), " of them with something to carry", NULL);
+	AssertTrue(iAstride > 100);
+	AssertTrue(iBags > 0);
 	AssertTrue(iDriving > 100);
 	AssertInt(0, iInFront);
 	AssertInt(0, iWrong);

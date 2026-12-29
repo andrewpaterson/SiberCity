@@ -137,6 +137,7 @@ protected:
 	uint16		FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo);
 	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		MayDrive(uint16 uiWho, uint16 uiVehicle);
+	bool		MayRide(uint16 uiWho, uint16 uiVehicle);
 	bool		IsByOwnPlace(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sTo);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Take(uint16 uiWho, SDriveChosen* psChosen);

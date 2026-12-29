@@ -182,6 +182,14 @@ bool CCityDrives::MayDrive(uint16 uiWho, uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nobody goes by scooter with a baby in their arms.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::MayRide(uint16 uiWho, uint16 uiVehicle) { return (mpcVehicles->Get(uiVehicle)->uiKind != VK_Scooter) || (mpcPeople->GetTended(uiWho) == BEHAVIOUR_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether they're of a crew that has a car to get away in.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -347,7 +355,7 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 	int32	iSpare;
 
 	psDest->uiVehicle = (mpcTraffic != NULL) ? GetTheirs(uiWho) : (uint16)BEHAVIOUR_NONE;
-	if (psDest->uiVehicle == BEHAVIOUR_NONE)
+	if ((psDest->uiVehicle == BEHAVIOUR_NONE) || !MayRide(uiWho, psDest->uiVehicle))
 	{
 		return false;
 	}

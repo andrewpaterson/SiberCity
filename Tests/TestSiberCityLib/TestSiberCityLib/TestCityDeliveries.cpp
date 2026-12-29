@@ -59,6 +59,8 @@ struct STestRounds
 	int32	iToNobody;		//and to where there's nobody else.
 	int32	iWaiting;		//Times that somebody was seen to wait in for a courier,
 	int32	iLetOut;		//and what they could have gone out to meanwhile.
+	int32	iRiding;		//Times that a courier was on a scooter,
+	int32	iShared;		//and that both who have it were to go by it.
 };
 
 
@@ -206,6 +208,28 @@ static void LookAtWaiting(CCityBehaviour* pcPeople, STestRounds* psSeen)
 		for (uiOffer = 0; uiOffer < pcOffers->NumOffers(); uiOffer++)
 		{
 			psSeen->iLetOut += ((pcPeople->GetParts()->pcHomes->GetArea(pcOffers->Get(uiOffer)->uiArea)->uiLot != pcPeople->GetHomeArea(uiWho)->uiLot) && pcPeople->MayTake(uiWho, uiOffer)) ? 1 : 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The courier who's due later doesn't have the scooter while the other's out with it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtRiding(CCityBehaviour* pcPeople, STestRounds* psSeen)
+{
+	SCityDrive*	psDrive;
+	size		ui;
+
+	for (ui = 0; ui < pcPeople->GetDrives()->NumTaken(); ui++)
+	{
+		psDrive = pcPeople->GetDrives()->GetTaken(ui);
+		if (pcPeople->IsCourier(psDrive->auiRiders[0]))
+		{
+			psSeen->iRiding += (psDrive->uiState == DR_Driving) ? 1 : 0;
+			psSeen->iShared += ((psDrive->uiRiders > 1) && pcPeople->IsCourier(psDrive->auiRiders[1])) ? 1 : 0;
 		}
 	}
 }
@@ -398,6 +422,10 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 				LookAtDriver(pcPeople, psVehicle, iShift, auiSteps.Get(ui * VEHICLE_SHIFTS + iShift), &sSeen);
 			}
 		}
+		if (iTick % TICKS_IN_MINUTE == 0)
+		{
+			LookAtRiding(pcPeople, &sSeen);
+		}
 		if (iTick % (30 * TICKS_IN_MINUTE) == 0)
 		{
 			LookAtWaiting(pcPeople, &sSeen);
@@ -405,12 +433,14 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night.  Couriers brought something ", IntToString(sSeen.iCouriers), " times, ", IntToString(sSeen.iToHomes), " of them to homes, and ", IntToString(sSeen.iToNobody), " to where nobody was any more", NULL);
+		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night.  Couriers brought something ", IntToString(sSeen.iCouriers), " times, ", IntToString(sSeen.iToHomes), " of them to homes, and ", IntToString(sSeen.iToNobody), " to where nobody was any more; they rode for ", IntToString(sSeen.iRiding), " minutes in all", NULL);
 	AssertTrue(sSeen.iCouriers > 5);
 	AssertTrue(sSeen.iToHomes > 0);
 	AssertTrue(sSeen.iToNobody * 2 < sSeen.iCouriers);		//One in four in eight cities, mostly where a shift had ended meanwhile.
 	AssertTrue(sSeen.iWaiting > 0);
 	AssertInt(0, sSeen.iLetOut);
+	AssertTrue(sSeen.iRiding > 100);
+	AssertInt(0, sSeen.iShared);
 	AssertTrue(sSeen.iStops > 30);		//From 11 to 100 in eight cities.
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);

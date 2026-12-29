@@ -103,7 +103,8 @@ bool CCityBehaviour::IsOnRound(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // What they drive for their work, while they're on a round with it or if it's been left far from where it belongs and they're near it: they
-// take it home, or back again.  A taxi's driver keeps it at home, and has it from when they start.  Officers share theirs, so they've only one that's near them.  BEHAVIOUR_NONE otherwise.
+// take it home, or back again.  A taxi's driver keeps it at home, and has it from when they start.  Officers share theirs, so they've only one that's near them.
+// BEHAVIOUR_NONE otherwise.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
@@ -117,6 +118,10 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 
 	uiPost = GetPerson(uiWho)->uiPost;
 	uiVehicle = (uiPost != BEHAVIOUR_NONE) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
+	if ((uiVehicle != BEHAVIOUR_NONE) && IsOutWithOther(uiWho, uiVehicle))
+	{
+		return BEHAVIOUR_NONE;
+	}
 	bOnRound = IsOnRound(uiWho) || IsSent(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) && (FindStolenCar(uiVehicle) != NULL))
 	{
@@ -306,6 +311,31 @@ uint16 CCityBehaviour::FindBinsNear(uint16 uiWho, SPost* psPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the other of two couriers who share a scooter is out delivering something with it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiPost;
+	uint16			uiOther;
+
+	psVehicle = mcVehicles.Get(uiVehicle);
+	if ((psVehicle->uiKind != VK_Scooter) || (psVehicle->uiOwnerKind != VO_Work))
+	{
+		return false;
+	}
+	uiPost = (psVehicle->auiPosts[0] == GetPerson(uiWho)->uiPost) ? psVehicle->auiPosts[1] : psVehicle->auiPosts[0];
+	uiOther = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+	return (uiOther != BEHAVIOUR_NONE) && IsOnRound(uiOther) && IsAwayFromPost(uiOther) && !(IsOnRound(uiWho) && IsAwayFromPost(uiWho));
+}
+
+
+bool CCityBehaviour::IsAwayFromPost(uint16 uiWho) { return GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace)) > STOP_NEAR / 2; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether they take what a stall or a shop sells to whoever wants it, by scooter.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -476,7 +506,7 @@ bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
 		return false;
 	}
 	uiHome = GetArea(psPost->uiWorkplace)->uiKind;
-	bOut = GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(psPost->sPlace)) > STOP_NEAR / 2;
+	bOut = IsAwayFromPost(uiWho);
 	if (IsCourier(uiWho) && !bOut)
 	{
 		uiThem = IsDue(uiWho, COURIER_MINUTES) ? FindCourierStop(uiWho) : (uint16)BEHAVIOUR_NONE;

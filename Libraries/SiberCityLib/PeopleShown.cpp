@@ -1180,6 +1180,7 @@ bool CPeopleShown::ShowAboard(uint16 uiWho, SPersonShown* psDest)
 	psDest->uiFacing = GetCarrierFacing(psPlace, sPart.uiHeading);
 	psDest->iTwist = GetCarrierTwist(sPart.uiHeading);
 	psDest->ePose = (EPersonPose)psPlace->uiPose;
+	psDest->eCarried = sPart.psCarrier->bOpen ? TH_None : psDest->eCarried;		//It's put away, as they hold on.
 	if (psDest->eCarried != TH_None)
 	{
 		psDest->ePose = (psPlace->uiPose == PO_Sitting) ? PO_SittingForward : ((psPlace->uiPose == PO_Walking) ? PO_WalkingForward : PO_StandingForward);

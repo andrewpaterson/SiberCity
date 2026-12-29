@@ -215,6 +215,69 @@ static void TestScooterTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A small child sits behind whoever takes them where they're both going, and there's no room for another.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestChildBehind(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+{
+	CCityDrives*	pcDrives;
+	COwnedVehicles*	pcVehicles;
+	CHouseholds*	pcHouseholds;
+	SDriveChosen	sChosen;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sTo;
+	uint16			uiScooter;
+	uint16			uiOwner;
+	uint16			uiChild;
+	uint16			uiWith;
+	uint16			uiHousehold;
+
+	pcDrives = pcPeople->GetDrives();
+	pcVehicles = pcPeople->GetVehicles();
+	pcHouseholds = pcPeople->GetHouseholds();
+	for (uiScooter = 0; (uiScooter < pcVehicles->NumVehicles()) && ((pcVehicles->Get(uiScooter)->uiKind != VK_Scooter) || (pcVehicles->Get(uiScooter)->uiOwnerKind != VO_Household) || !pcDrives->GetWays()->IsReached(pcVehicles->Get(uiScooter)->uiPlace)); uiScooter++)
+	{
+	}
+	AssertTrue(uiScooter < pcVehicles->NumVehicles());
+	uiOwner = pcVehicles->Get(uiScooter)->uiOwner;
+	sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
+	sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
+	sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+	uiWith = BEHAVIOUR_NONE;
+	for (uiChild = 0; uiChild < pcPeople->NumWhos(); uiChild++)
+	{
+		uiHousehold = pcPeople->GetPerson(uiChild)->uiHousehold;
+		if ((pcPeople->GetCreature(uiChild)->uiAge != CAG_Child) || (uiHousehold == BEHAVIOUR_NONE) || ((uiHousehold != uiOwner) && (pcVehicles->GetOf(uiHousehold) != BEHAVIOUR_NONE)))
+		{
+			continue;
+		}
+		pcVehicles->SetOwner(uiScooter, VO_Household, uiHousehold);
+		uiWith = pcHouseholds->Get(uiHousehold)->uiFirst;
+		while ((uiWith != BEHAVIOUR_NONE) && ((pcPeople->GetCreature(uiWith)->uiAge != CAG_Grown) || !pcDrives->Choose(uiWith, sFrom, sTo, TEST_DRIVES_FAR, &sChosen)))
+		{
+			uiWith = pcHouseholds->GetNext(uiWith);
+		}
+		if (uiWith != BEHAVIOUR_NONE)
+		{
+			break;
+		}
+	}
+	AssertTrue(uiWith != BEHAVIOUR_NONE);
+	AssertInt(uiScooter, sChosen.uiVehicle);
+	pcPeople->GetWalkers()->Get(uiChild)->sGoal = pcPeople->GetWalkers()->Get(uiWith)->sGoal;
+	AssertTrue(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
+	AssertTrue(pcDrives->IsRider(uiScooter, uiChild));
+	AssertInt(uiWith, pcDrives->GetDriver(uiScooter));
+	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));		//Both places are taken.
+	pcDrives->Leave(uiScooter, uiChild);
+	pcDrives->Leave(uiScooter, uiWith);
+	AssertSize(0, pcDrives->NumTaken());
+	pcVehicles->SetOwner(uiScooter, VO_Household, uiOwner);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A look at everything that's taken.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -388,6 +451,7 @@ void TestCityDrives(void)
 	pSimulation->GetBehaviour()->GetDrives()->SetAllowed(true);
 	TestTaken(&cMaker, pSimulation->GetBehaviour());
 	TestScooterTaken(&cMaker, pSimulation->GetBehaviour());
+	TestChildBehind(&cMaker, pSimulation->GetBehaviour());
 	TestDay(&cMaker, &pSimulation);
 	pSimulation = NULL;
 	cMaker.Kill();

@@ -588,6 +588,8 @@ public:
 	SPlace				GetSafePlace(uint16 uiWho) override;
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
+	bool				IsOutWithOther(uint16 uiWho, uint16 uiVehicle);
+	bool				IsAwayFromPost(uint16 uiWho);
 	bool				IsCourier(uint16 uiWho);
 	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);
 	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
