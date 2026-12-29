@@ -134,7 +134,7 @@ static void BeginCouples(CCityBehaviour* pcPeople, CArrayTemplate<SFollowed>* pa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everyone's in one household, which has a home with room for them, and nobody has another's bed.  No child's without somebody grown.
+// Everyone who's alive is in one household, which has a home with room for them, and nobody has another's bed.  No child's without somebody grown.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountWrong(CCitySimulation* pcSimulation)
@@ -181,6 +181,10 @@ static int32 CountWrong(CCitySimulation* pcSimulation)
 		}
 		iPeople += uiPeople;
 		iWrong += (!bGrown || (uiPeople != psHousehold->uiPeople) || (uiPeople > psArea->uiBeds + psArea->uiCots) || (pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiHousehold != ui)) ? 1 : 0;
+	}
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		iPeople += (pcPeople->IsDead(uiWho) || pcPeople->IsGone(uiWho)) ? 1 : 0;
 	}
 	return iWrong + ((iPeople != (int32)pcPeople->NumWhos()) ? 1 : 0);
 }

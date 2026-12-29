@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OLD_AGE_ONE_IN		2000	//Days until somebody old dies of that, more or less.
 #define HURT_ROAD_ONE_IN	3		//Of those who are hurt walking along a street, how many are run into.
 #define HURT_SEEN_FAR		10		//Game cells that somebody's seen to go down from, in the open,
-#define HURT_AMBULANCE_FAR	320		//and that an ambulance comes to them from.
+#define HURT_AMBULANCE_FAR	1200	//and that an ambulance comes to them from: across any city.
 #define HURT_BED_KEPT		30		//Minutes that what heals them is kept for them, each time.
 #define HURT_STRENGTH		255		//Nothing else comes before it.
 #define BODY_LEFT			(12 * 60)	//Minutes that somebody's still there for when they've only just died,
@@ -174,14 +174,15 @@ uint16 CCityBehaviour::FindOneNear(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest place in a hospital where somebody who's badly hurt gets well: a healing tank that's free, or else a bed.  ITEM_NONE if they're
-// all taken.
+// The nearest place in a hospital where somebody who's badly hurt gets well: a healing tank that's free, or else a bed.  It's in one that
+// the vehicle can stop by, or in any if uiVehicle's BEHAVIOUR_NONE.  ITEM_NONE if they're all taken.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindHealing(uint16 uiWho, SInt32Vec2 sFrom)
+uint32 CCityBehaviour::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom)
 {
 	static const uint16	auiTasks[2] = { PTA_BeHealed, PTA_LieInWard };
 	uint32				uiSpot;
+	SInt32Vec2			sStop;
 	uint32				uiBest;
 	uint16				uiArea;
 	int32				iFar;
@@ -204,7 +205,7 @@ uint32 CCityBehaviour::FindHealing(uint16 uiWho, SInt32Vec2 sFrom)
 			{
 				uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, auiTasks[i], uiSpot);
 			}
-			if (uiSpot != HOME_SPOTS_NONE)
+			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || FindLiftStop(uiVehicle, msParts.pcWays->GetStreetCell(GetSpot(uiSpot)->sPlace), &sStop, true)))
 			{
 				uiBest = GetSpot(uiSpot)->uiOffer;
 				iNearest = iFar;
@@ -277,12 +278,16 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 	bDead = psHurt->uiState == HS_Dead;
 	sLift.sMeet = msParts.pcWays->GetStreetCell(GetPlace(psHurt->uiWho));
 	sLift.uiDriver = FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
-	uiOffer = bDead ? ITEM_NONE : FindHealing(psHurt->uiWho, sLift.sMeet);
-	if ((sLift.uiDriver == BEHAVIOUR_NONE) || (!bDead && (uiOffer == ITEM_NONE)))
+	if (sLift.uiDriver == BEHAVIOUR_NONE)
 	{
 		return;
 	}
 	sLift.uiVehicle = mcVehicles.GetOfPost(GetPerson(sLift.uiDriver)->uiPost);
+	uiOffer = bDead ? ITEM_NONE : FindHealing(psHurt->uiWho, sLift.uiVehicle, sLift.sMeet);
+	if (!bDead && (uiOffer == ITEM_NONE))
+	{
+		return;
+	}
 	sTo = msParts.pcWays->GetStreetCell(bDead ? GetPost(GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpOffers->Get(uiOffer)->sPlace);
 	if (!FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
 	{
@@ -353,7 +358,7 @@ void CCityBehaviour::PutDownHurt(uint16 uiWho, const SWant* psWant)
 	mpSteps->Drop(this, uiWho);
 	if (!mpOffers->CanTake(sWant.uiOffer, uiWho, muiNow))
 	{
-		sWant.uiOffer = FindHealing(uiWho, msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
+		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
 	}
 	if (sWant.uiOffer != ITEM_NONE)
 	{

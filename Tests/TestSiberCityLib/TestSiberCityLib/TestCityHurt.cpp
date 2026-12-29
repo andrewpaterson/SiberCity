@@ -279,6 +279,35 @@ static bool IsInSlum(CCityMaker* pcMaker, SInt32Vec2 sCell)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// After some days nearly all who were medics in the streets still are, as they live near enough.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMedics(CCityBehaviour* pcPeople)
+{
+	SPost*	psPost;
+	uint16	ui;
+	int32	iPosts;
+	int32	iEmpty;
+
+	iPosts = 0;
+	iEmpty = 0;
+	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	{
+		psPost = pcPeople->GetPost(ui);
+		if (psPost->uiTask == PTA_StandReady)
+		{
+			iPosts++;
+			iEmpty += (psPost->uiWho == BEHAVIOUR_NONE) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iEmpty), " of ", IntToString(iPosts), " posts for medics in the streets are empty", NULL);
+	AssertTrue(iPosts > 0);
+	AssertTrue(iEmpty * 12 <= iPosts);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Far more go down than ever do by themselves.  Nearly all those outside the slums are reached and healed, and whatever the others
 // leave goes to somebody.  It can all be saved as it is.
 //
@@ -342,6 +371,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iHealed * 10 >= (sSeen.iFell - sSeen.iDied) * 9);
 	AssertInt(sSeen.iHealed, iWell);
 	AssertTrue(CountMoney(pcPeople) == iMoney);
+	TestMedics(pcPeople);
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	AssertTrue(WriteCity(pcMaker, &cStore, pcPeople, TEST_HURT_FILE));

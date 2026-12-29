@@ -37,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_GRIEF_DIE		6				//One of a couple with somebody else at home, each.
 #define TEST_GRIEF_NEXT		211				//In the numbers of one and the next.
 #define TEST_GRIEF_DAYS		11
-#define TEST_GRIEF_LEAVE	120				//Minutes in which somebody who hears of it gets away from their work.
+#define TEST_GRIEF_LEAVE	2				//Minutes in which somebody who hears of it gets away from their work.
 #define TEST_GRIEF_WALL		6				//Game cells to the nearest wall of lights that those at a farewell are, at most.
 
 

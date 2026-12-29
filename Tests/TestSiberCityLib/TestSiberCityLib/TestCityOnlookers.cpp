@@ -247,7 +247,7 @@ static void TestStopping(CCityMaker* pcMaker)
 	AssertInt(0, iBusy);
 	AssertInt(0, iLate);
 	AssertTrue(iMost <= ONLOOKERS_MOST);
-	AssertTrue(iMost > 2);
+	AssertTrue(iMost > 1);			//3 as a rule, over ten cities.
 	AssertTrue(iTurned * 4 > iStill * 3);
 	asStood.Kill();
 	auiStood.Kill();

@@ -1192,10 +1192,11 @@ bool CCityFounding::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate
 
 //////////////////////////////////////////////////////////////////////////
 //
-// By the street's telephones, far enough apart that one of them's soon with whoever's hurt.  Whoever lives nearest and has no work is one.
+// By the street's telephones, far enough apart that one of them's soon with whoever's hurt.  They're those who live nearest, as whoever lives
+// far away would soon lose the post.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddMedics(void)
+void CCityFounding::AddMedics(CPeoplePlan* pcPlan)
 {
 	CArrayTemplate<SJobless>	asFree;
 	CArrayTemplate<SInt32Vec2>	asPlaces;
@@ -1212,7 +1213,7 @@ void CCityFounding::AddMedics(void)
 	}
 	asPlaces.Init();
 	asFree.Init();
-	FindJobless(&asFree);
+	FindMedics(pcPlan, &asFree);
 	for (uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, PAT_Phone); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, PAT_Phone, uiSpot))
 	{
 		sCell = GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace);
@@ -1229,6 +1230,40 @@ void CCityFounding::AddMedics(void)
 	}
 	asFree.Kill();
 	asPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who are grown, but not whoever looks after somebody small.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pasFree)
+{
+	SPlannedHousehold*	psHousehold;
+	SJobless			sFree;
+	size				ui;
+	uint8				uiMember;
+	bool				bYoung;
+
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPlan->GetHousehold(ui);
+		bYoung = false;
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			bYoung = bYoung || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
+		}
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			sFree.uiWho = (uint16)(psHousehold->uiFirst + uiMember);
+			sFree.sHome = mpcPeople->GetHomeCell(sFree.uiWho);
+			if ((mpcPeople->GetCreature(sFree.uiWho)->uiAge == CAG_Grown) && (!bYoung || (uiMember == 0)))
+			{
+				pasFree->Add(&sFree);
+			}
+		}
+	}
 }
 
 
@@ -1442,6 +1477,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		asHomes.Add(&sHome);
 	}
 
+	AddMedics(pcPlan);
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
@@ -1464,7 +1500,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 				{
 					continue;	//They look after whoever's small.
 				}
-				if (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless)
+				if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless))
 				{
 					AddWork(uiWho, &asWork, &asWorkmates, uiKind);
 				}
@@ -1481,7 +1517,6 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
 	AddCots();
-	AddMedics();		//Before a taxi's all that's left for them.
 	AddTaxis();
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{

@@ -581,7 +581,7 @@ protected:
 	bool				LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir);
 	void				EmptyHolder(uint32 uiHolder);
 	bool				IsOutOfReach(uint16 uiWho);
-	uint32				FindHealing(uint16 uiWho, SInt32Vec2 sFrom);
+	uint32				FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom);
 	bool				IsAnyHurtWaiting(void);
 	bool				IsToBeFetched(SHurt* psHurt);
 	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);

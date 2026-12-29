@@ -795,8 +795,11 @@ Badly hurt, and death, is built (2026-12-29):
   as those in tall buildings were counted once for each storey.
 - In two of eight big cities a vehicle stood in a queue at lights for two hours in the evening. It's a full street, not
   one that's stuck, and none had that before.
-- Not right yet: of the 160 posts for street medics in a big city 10 are empty at first and about 26 after two days, so
-  somebody who goes down there may be hours from the nearest. In ten days of one city 9 of 31 died.
+- Street medics are chosen before anybody has work, from those who live nearest. When they were chosen last many lived
+  hours away and soon lost the post, and 26 of 160 were empty after two days. Now it's about 3. In two weeks of two big
+  cities 68 of 77 were reached.
+- An ambulance comes from anywhere in the city, and goes to a hospital that it can stop at. Before, nobody could have been
+  fetched from some districts: in eight cities 69% of those asked about could, and now 83%.
 - Not done: clinics near the worst streets that stay open at night.
 
 Sadness and grief is built (2026-12-29):
@@ -809,6 +812,7 @@ Sadness and grief is built (2026-12-29):
 - They go back to the wall once a week while they're still sad.
 - Two who hold each other stand straight beside each other, face to face. That took some mending: at first they stood on
   one spot or some way apart.
+- Whoever hears of it at work, or on the way there, goes home at once, or once they've brought the vehicle back.
 - Somebody driven goes back to work after two days. One in four of those who are very sad drinks, and one in four is
   angry with everybody.
 - One thing of theirs is kept, and never pawned, sold or lent.
