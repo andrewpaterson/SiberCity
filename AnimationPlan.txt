@@ -119,6 +119,17 @@ Steps
       - It's asked for a place, a height and a time, and gives a direction and a strength along x and y, as FirePlan.txt
         needs. The trees' one number is worked out from that. The last 10 seconds are kept, as the trees ask for times
         that have gone by. It goes by the animation's clock, in steps of a fixed length.
+   The street's air, over the part that's in view (you asked whether it could be finer there, 2026-12-29). What I propose, from ~/tmp/wind's
+   Street.cpp and street.gif.
+      - A second flat sheet, 128 by 128 over 32 by 32 game cells round the view: 0.44 m a square, four to a game cell. It's
+        the lowest few metres. A step takes 0.6 ms, 20 times a second, on the wind's thread.
+      - It takes the city's coarse wind at its edges, and goes back to it in about 3 s. What's higher up, such as the tops of
+        trees and smoke over roofs, asks the coarse one.
+      - Walls and whatever stands in the street are in it, so it curls round corners, kiosks and parked vehicles.
+      - Vehicles draw the air along. At the game's speeds it's 2.1 m/s within 1 m of one that's moving, 1.4 at 1 to 2 m and
+        0.9 at 2 to 4 m, and is still again after about 4 s. People walking are left out.
+      - As the view moves the sheet goes with it by whole squares, and what comes in starts from the coarse wind. Nothing
+        that changes the city may ask it, as it depends on where the user looks.
    c. Smoke that drifts with that wind, partly see-through. Steam is in FirePlan.txt too (its step 3), and is built once.
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
       by script, and one is tried first: bent pixels may look torn.
