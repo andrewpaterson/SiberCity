@@ -713,6 +713,7 @@ void CStreetBuilder::OpenKerbs(void)
 	int32		x;
 	int32		y;
 
+	psProp = NULL;
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
