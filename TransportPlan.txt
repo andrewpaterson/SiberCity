@@ -1,5 +1,6 @@
-Status: all of parts A and B, steps 1 to 13, built by 2026-12-29. Run on Linux; the Windows suites are still to be run
-Next: the questions at the end
+Status: all of parts A and B, steps 1 to 13, built by 2026-12-29, but not step 1b, which came later. Run on Linux; the
+  Windows suites are still to be run
+Next: step 1b, seats that work like the city's chairs, in every vehicle. It may be started
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -43,7 +44,7 @@ row, not new drawing code.
 - Doors: open and shut, drawn with the top.
 - Who's in it: everyone has a place of their own until they get out. They're drawn between base and top from farthest
   to nearest, in their own clothes, and can be pressed, marked and followed.
-- What's in front of whom: see "The order people are drawn in" below. The bus doesn't do it yet.
+- What's in front of whom: see "The order people are drawn in" below. No vehicle does it yet.
 
 The order people are drawn in
 -----------------------------
@@ -78,7 +79,8 @@ What comes of it:
    - Seat backs go up to about the shoulders. Faces must still show in the windows.
    - Pictures of the bus are made for the user, with its top off and on, all twelve ways. Step 2 doesn't wait for their
      look, and what they don't like is mended afterwards.
-   - It comes before step 2, as open doors show more of the inside.
+   - It was to come before step 2, as open doors show more of the inside. Steps 2, 4 and 5 were built without it, so it's
+     now for all of their vehicles too.
    - Everyone is to be painted facing all twelve ways, which the user has decided. It's marked in PixelLabList.txt. The
      step makes the drawing ready for it: whoever has a picture for the way they face is drawn with it, and anyone else
      with the nearest of the four, so that pictures can be added a person at a time.
@@ -108,7 +110,7 @@ What comes of it:
      of the city's time instead of 19, and 199 and 174 give up and walk, where 63 and 126 did. The busiest street draws
      as fast as before.
 4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
-   Seats and depths are as in step 1b, for the drivers and whoever's sitting.
+   Seats and depths are as in step 1b, for the drivers and whoever's sitting. That isn't done yet.
    - Built 2026-12-28. A train holds 148, what fits: 4 sit and 9 stand in each length, and 5 stand behind the driver.
      Whoever gets on goes to the length nearest where they stand. Its doors open on the platform's side.
    - Its driver is still an outsider, and is seen at the front.
@@ -118,7 +120,7 @@ What comes of it:
 5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
    show empty seats.
    - Windows are cut from the painted pictures in every colour, and the inside is modelled with seats and depths as in
-     step 1b. Open doors are still drawn over it.
+     step 1b. Open doors are still drawn over it. The seats and depths aren't done yet.
    - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
      They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
      the user. If heads don't fit, they stay closed.
@@ -265,7 +267,8 @@ What you've decided (2026-12-28)
   needs to be done.
 - Seats and people in every kind of vehicle in steps 4 and 5, not only in the bus and trains (2026-12-29).
 - Steps 1b, 2, 4 and 5 may be done one after another without asking again, but for the sample cars in step 5, which the
-  user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29).
+  user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29). By then all
+  but 1b had been built in another session, on the user's word of the day before to build parts A and B.
 
 Questions for you
 =================
