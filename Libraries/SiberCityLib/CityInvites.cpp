@@ -405,7 +405,7 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	psHousehold = GetHouseholdOf(uiWho);
 	for (uiChild = psHousehold->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
-		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mpSteps->IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)))
+		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mpSteps->IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || IsPastJam(uiWho, GetPlace(uiChild)))
 		{
 			continue;
 		}

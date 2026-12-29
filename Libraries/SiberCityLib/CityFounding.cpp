@@ -1470,7 +1470,7 @@ void CCityFounding::AddMedics(CPeoplePlan* pcPlan)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who are grown, but not whoever looks after somebody small.
+// Those who are grown and live here, but not whoever looks after somebody small.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pasFree)
@@ -1484,6 +1484,10 @@ void CCityFounding::FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pa
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
+		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+		{
+			break;		//Visitors are the last.
+		}
 		bYoung = false;
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
