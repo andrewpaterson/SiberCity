@@ -280,7 +280,7 @@ void TestCityGrief(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(8, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);
+	cMaker.Make(3, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);
 	TestGrief(&cMaker);
 	cMaker.Kill();
 
