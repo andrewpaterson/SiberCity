@@ -1,0 +1,74 @@
+Status: planned 2026-12-29, nothing built
+Next: step 1
+
+SiberCity Fire Plan: live fire and steam that move in the city's wind, and a fluid the wind can use
+===================================================================================================
+
+What it is
+----------
+- Each burning oil drum has a small fluid of its own that's worked out while it's seen, instead of 8 drawn frames.
+- Steam drifts, and both go where the wind blows.
+- The wind itself is planned separately, on another computer, with the trees, washing, awnings and signs that sway in
+  it. This plan is the fire, the steam, and a fluid that's written so that the wind can use it too.
+- Each step is tested and committed by itself, and not pushed until I say so.
+
+What was tried on 2026-12-29
+----------------------------
+- A trial of the flame in a copy of the city, from before AnimationPlan.txt's new drawer. Its code and moving pictures
+  are in ~/tmp/flame on the Linux PC.
+- It's a flat sheet of air, 44 cells wide and 50 high, a cell to a pixel, that stands upright and faces the camera.
+- One drum takes 0.07 ms of each tick, 32 take 2.1 ms, and those that aren't seen take none. One that's only just seen
+  takes about 1 ms, once.
+- However long its steps are they cost as much. Longer than 1, and the flame comes apart into specks.
+- The old arcade way, where each pixel takes the heat of the one below, was quicker but came out as dashes.
+
+What I've decided
+-----------------
+- It's worked out live. It isn't a loop of frames.
+- Amber to magenta: 0x7a2a5e, 0xc63a5c, 0xf0703a, 0xffb04a and 0xffe9b4, from the coolest to the hottest, in flat bands.
+- Two steps of 0.9 in each tick, and as wild as the trial is.
+- One sheet for now. Two, a back and a front, may be tried some day. It won't be 3D, as the camera never turns.
+
+What the wind and this need to agree on
+---------------------------------------
+- One question that everything asks: what's the wind at this place and height, at this moment? The answer is a direction
+  and a strength, along the city's x and y.
+- It goes by the animation's clock, so Space stops it and the city's speed doesn't change it.
+- Rooms that are looked down into have no wind.
+
+Steps
+-----
+1. The live flame: CFlameField and CLiveFlames, moved onto the new drawer without the trial's switch. It's given a wind,
+   which is none until there is one. STOP here: I look at it.
+2. The fluid that's shared: what carries the air, balances the pressure and keeps curls turning is split out, and some
+   of its cells can be solid walls. The flame stays the same to the pixel.
+3. Steam that drifts and thins in the wind it's given, partly see-through. This is the steam of AnimationPlan.txt's 6c.
+   STOP here: I look at it.
+4. Once there's a wind, flames and steam ask it. Flames lean, stream out and lose their sparks downwind, and their own
+   gusts get smaller, or they'd be pushed twice. STOP here: I look at it.
+
+If the wind is to be a fluid
+----------------------------
+- It would be a flat sheet that's seen from above, a cell to a game cell, with buildings as walls. Wind would go down
+  streets, curl at corners and leave yards sheltered. Over the roofs it would be the open wind.
+- I put it at 5 ms a step for the whole city, from the flame's time: a few steps a second, on another thread.
+- One wind with gusts that roll across the city may look as good, so that's tried first and the two are compared.
+
+Checks
+------
+- Flames and steam together take no more than 1 ms of a frame in a busy view.
+- In still air the flame looks as it does in the trial. In a wind it leans that way, and isn't cut off at the edges of
+  its picture.
+- No air goes through a solid cell.
+- Every suite.
+
+What may go wrong
+-----------------
+- If the wind answers another question than the one above, step 4 is more work, so it's best agreed on early.
+- AnimationPlan.txt's steps change how what moves is drawn as well, so step 1 is best done quickly and in one go.
+- The flame faces the camera, so wind straight at it or away from it would hardly show. Streets go diagonally across the
+  screen, so wind along one always shows.
+
+Not in this plan
+----------------
+- Fire that lights the ground as it flickers, rain, litter, and vehicles that stir the air.
