@@ -62,6 +62,7 @@ public:
 	void				CountFare(int32 iMoney);
 	void				PayPool(EMoneyPool ePool, int32 iMoney);
 	void				PayAway(int32 iMoney);
+	void				PayTrains(CCityBehaviour* pcPeople);
 
 	SPlaceBook*			GetPlace(uint16 uiArea);
 	SCorporationBook*	GetCorporation(uint16 uiCorporation);
@@ -80,7 +81,7 @@ protected:
 	int32				GetShort(CCityBehaviour* pcPeople, uint16 uiArea);
 	void				ShareAmongShops(CCityBehaviour* pcPeople, int32 iMoney, int32 iAll, bool bShort);
 	void				SettleLandlords(void);
-	void				SettleCity(void);
+	void				SettleCity(CCityBehaviour* pcPeople);
 	void				SettleWorks(CCityBehaviour* pcPeople, EMoneyPool ePool);
 	void				CloseWeek(CCityBehaviour* pcPeople);
 	void				ShareProfit(CCityBehaviour* pcPeople, uint16 uiArea);

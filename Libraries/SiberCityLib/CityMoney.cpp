@@ -45,6 +45,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RENTS_OFFICES		20
 #define CITYS_REPAIRS		12
 #define CITYS_OFFICES		8
+#define TRAIN_SHIFTS		2			//Drivers that each train has in a day.
+#define TRAIN_WAGE			120
 #define WORKS_OFFICES		10		//Of what a works pays its people.
 
 #define SALES_LEAST			100		//What a works or an office is paid for in a week, against what it needs: at worst,
@@ -384,7 +386,7 @@ void CCityMoney::PassWeek(CCityBehaviour* pcPeople)
 	msCity.iLastAway = 0;
 	SettleShops(pcPeople);
 	SettleLandlords();
-	SettleCity();
+	SettleCity(pcPeople);
 	SettleWorks(pcPeople, MP_Works);
 	SettleWorks(pcPeople, MP_Offices);
 	CloseWeek(pcPeople);
@@ -587,7 +589,7 @@ void CCityMoney::SettleLandlords(void)
 // What it has done for it is by what it pays its own people, so that it can still do with less when it's poor.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMoney::SettleCity(void)
+void CCityMoney::SettleCity(CCityBehaviour* pcPeople)
 {
 	int32	iPart;
 
@@ -595,6 +597,27 @@ void CCityMoney::SettleCity(void)
 	PayCity(-iPart * (CITYS_REPAIRS + CITYS_OFFICES));
 	PayPool(MP_Works, iPart * CITYS_REPAIRS);
 	PayPool(MP_Offices, iPart * CITYS_OFFICES);
+	PayTrains(pcPeople);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever drives the trains lives somewhere else, and that's where what they're paid goes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMoney::PayTrains(CCityBehaviour* pcPeople)
+{
+	CCityRoutes*	pcRoutes;
+	int32			iPay;
+
+	pcRoutes = pcPeople->GetParts()->pcRoutes;
+	if ((pcRoutes != NULL) && (pcRoutes->GetRides() != NULL))
+	{
+		iPay = (int32)pcRoutes->GetRides()->GetRailway()->NumTrains() * TRAIN_SHIFTS * DAYS_IN_WEEK * TRAIN_WAGE;
+		PayCity(-iPay);
+		PayAway(iPay);
+	}
 }
 
 

@@ -125,6 +125,10 @@ protected:
 	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot, int32 iRideMost);
 	void		AddDrivers(void);
 	void		AddBusDrivers(void);
+	void		FindSteadyJobless(CArrayTemplate<SJobless>* pasDest);
+	void		AddStationStaff(void);
+	void		AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiTask, SInt32Vec2 sFoot, int32 iShift, int32 iDayOff);
+	size		FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sCell);
 	size		FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts* pcShifts, size uiShift);
 	bool		FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest);
 	void		AddMedics(CPeoplePlan* pcPlan);

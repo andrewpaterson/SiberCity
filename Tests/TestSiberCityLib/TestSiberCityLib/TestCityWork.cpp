@@ -51,7 +51,18 @@ static void TestWorkTables(void)
 	for (uiKind = 0; uiKind < NumWorkKinds(); uiKind++)
 	{
 		psKind = GetWorkKind(uiKind);
-		AssertInt(uiKind, (psKind->uiTask == PTA_DriveBus) ? FindDriverKind(HK_Depot, VK_Bus) : FindWorkKind(psKind->uiRoom, psKind->uiHome, psKind->uiProp));
+		if (psKind->uiTask == PTA_DriveBus)
+		{
+			AssertInt(uiKind, FindDriverKind(HK_Depot, VK_Bus));
+		}
+		else if (IsStationTask(psKind->uiTask))
+		{
+			AssertInt(uiKind, FindWorkKindOf(psKind->uiTask));
+		}
+		else
+		{
+			AssertInt(uiKind, FindWorkKind(psKind->uiRoom, psKind->uiHome, psKind->uiProp));
+		}
 		AssertTrue(psKind->uiWageLeast < psKind->uiWageMost);
 		AssertTrue((psKind->uiRank == 0) || (psKind->uiWageMost >= 180));
 		AssertTrue(IsWorkTask(psKind->uiTask));

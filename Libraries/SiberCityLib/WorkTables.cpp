@@ -133,6 +133,9 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Police,	PR_Max,	"a constable",	0,	PTA_PatrolFar,	PDR_Police,	WS_Always,	110,	180,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Hospital,	PR_Max,	"an ambulance driver",	0,	PTA_DriveAmbulance,	PDR_Medical,	WS_Always,	90,	150,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a taxi driver",	0,	PTA_DriveTaxi,	PDR_Street,	WS_Late,	30,	60,	0,	SV_None,	WV_None},	//Before what's paid for each drive.
+	//At a train station, in hours of their own (CCityFounding::AddStationStaff).
+	{RK_None,	HK_None,	PR_Max,	"a ticket seller",	0,	PTA_SellTickets,	PDR_Work,	WS_Early,	50,	85,	0,	SV_None,	WV_None},
+	{RK_None,	HK_None,	PR_Max,	"a platform attendant",	0,	PTA_MindPlatform,	PDR_Work,	WS_Early,	55,	90,	0,	SV_None,	WV_None},
 };
 
 
@@ -166,7 +169,7 @@ uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 // The first that's for a task.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8 FindWorkKindOf(uint16 uiTask)
+uint8 FindWorkKindOf(uint16 uiTask)
 {
 	uint8	ui;
 

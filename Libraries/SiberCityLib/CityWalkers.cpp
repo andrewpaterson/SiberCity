@@ -98,6 +98,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiStood = 0;
 	uiWaited = 0;
 	bDrives = false;
+	bOnDuty = false;
 	uiRoom = 0;
 	sPassing.Init();
 }
@@ -437,6 +438,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 	}
 	psWalker->uiLeg = WK_None;
 	psWalker->bDrives = false;
+	psWalker->bOnDuty = false;
 	psWalker->asRoute.ReInit();
 	psWalker->uiRoute = 0;
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
@@ -1396,7 +1398,7 @@ bool CCityWalkers::IsWatched(SCityWalker* psWalker) { return IsOnFoot(psWalker) 
 // What they wait at, if they've stopped.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop); }
+bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop) && !Get(uiWho)->bOnDuty; }
 bool CCityWalkers::IsGettingIn(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_GettingIn); }
 bool CCityWalkers::IsStowed(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStowed; }
 bool CCityWalkers::IsInVehicle(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_Driving); }

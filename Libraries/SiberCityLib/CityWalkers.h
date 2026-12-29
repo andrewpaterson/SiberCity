@@ -186,6 +186,9 @@ public:
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
 	void			SetShuns(uint16 uiWho, uint8 uiShuns);
 	void			SetGoods(uint16 uiWho, bool bGoods);
+	void			GoUp(uint16 uiWho, uint16 uiPlatform, SPlace sFoot);
+	void			ComeDown(uint16 uiWho);
+	bool			IsOnDuty(uint16 uiWho);
 	void			SetNoRides(uint16 uiWho, bool bNoRides);
 	CArrayTemplate<SRideTaken>*	GetTaken(void);
 	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
@@ -230,6 +233,7 @@ protected:
 	int32			GetWayLeft(SCityWalker* psWalker);
 	uint8			CountParty(SCityWalker* psWalker);
 	void			AddTaken(SCityWalker* psWalker);
+	bool			ClimbToStop(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
 	void			WaitForRide(SCityWalker* psWalker);

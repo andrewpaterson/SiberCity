@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "OutsiderWork.h"
 #include "OwnedVehicles.h"
 #include "StandingPlaces.h"
+#include "StationStaff.h"
 #include "PeoplePlan.h"
 #include "PeopleShown.h"
 #include "PersonWear.h"
@@ -300,6 +301,7 @@ protected:
 	COwnedVehicles					mcVehicles;
 	CCityDrives						mcDrives;
 	CBusCrews						mcCrews;
+	CStationStaff					mcStaff;
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
@@ -452,6 +454,7 @@ public:
 	COwnedVehicles*		GetVehicles(void);
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
+	CStationStaff*		GetStaff(void);
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);

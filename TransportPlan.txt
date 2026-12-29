@@ -1,5 +1,5 @@
-Status: steps 1 to 10 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
-Next: step 11, station staff
+Status: steps 1 to 11 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
+Next: step 12, the world outside
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -187,8 +187,9 @@ B. Buses and trains as a service
      pays for them. Teenagers pay. A household with less than 6 walks, which is enough to go somewhere and come back.
      Whoever spent it on the way isn't put off.
    - The city's card says how much of what it took in was fares, and the city's file is version 41.
-   - Measured: some 1,300 a day in city 1, where the city pays out about 100,000. So the service is nearly all paid for by
-     tax. About a tenth fewer ride, and as many have work as before.
+   - Measured over eight days: fares come to some 8,000 a week in each city, where the city spends about a million. So
+     the service is nearly all paid for by tax. In city 1 18% fewer ride a bus, and in city 2 no fewer. As many have
+     work as before.
 10. Hours. More buses at rush hour, fewer in the evening, and no buses or trains from midnight to five. Whoever misses
     the last one walks or takes a taxi, so the streets are riskier at night.
     - Work that starts or ends in those hours is looked for by how long it takes on foot, by car or by taxi. Some night
@@ -201,6 +202,13 @@ B. Buses and trains as a service
       58 and 84 fewer people have work, about one in a hundred.
 11. Station staff. A ticket seller and a platform attendant at each station. Train drivers stay outsiders, and their
     pay leaves the city.
+    - Built 2026-12-29 (StationStaff.cpp): for each platform one of each kind, in two shifts from 5:00 to 23:30, which
+      overlap by half an hour in the afternoon. That's 32 posts in each city, all of them filled. Everybody has two
+      days off, and those of a station's two platforms have different ones, so there's always somebody.
+    - Whoever minds a platform goes up its stairs and stands on it until their shift's over. Whoever sells tickets
+      stands at the foot of the stairs, as there's no booth: it's on PixelLabList.txt.
+    - Each train has two drivers a day at 120, paid by the city each week, and that leaves the city.
+    - Found on the way: a vehicle let in as the green ended could cross just after red. Amber is a little longer now.
 12. The world outside. People come by train for the day and leave again. Newcomers, in part 8 of
     PossessionsCrimeAndGangsPlan.txt, use the same way in.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
@@ -250,5 +258,5 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.
 5. Window cleaners, crane drivers and bargees. They're outsiders, as train drivers are. Should they be people from the
    city, with a wage and a home? A cleaner or a crane driver would need a way up to the cradle or the cab.
-6. Fares. At 1 for a bus and 2 for a train they pay for hardly any of the service: about 1 in 75 of what the city spends.
+6. Fares. At 1 for a bus and 2 for a train they pay for hardly any of the service: about 1 in 115 of what the city spends.
    Is it to stay nearly free, or should fares go up?

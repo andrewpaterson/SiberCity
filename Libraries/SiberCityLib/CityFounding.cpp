@@ -41,6 +41,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FRIENDS_LOOKS		8	//How many the nearest is taken of,
 #define FRIENDS_FAR_1_IN	4	//except for one friend in so many, who may live anywhere.
 #define RUN_UP_MINUTES		75	//Of everyone's day before it's first seen.
+#define STATION_SHIFTS		2
+#define STATION_SHIFT		(9 * 60 + 30)	//Minutes: longer than half of a day's trains, so that there's some time to change over.
+#define STATION_OPENS		(5 * 60)
+#define STATION_SHUTS		(23 * 60 + 30)
+#define STATION_DAYS_APART	3
 #define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
 #define WAGE_AMISS			2	//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
 #define SHOPS_FIRST			4	//How many times nearer a shop with nobody in it seems than it is.
@@ -1197,14 +1202,7 @@ void CCityFounding::AddBusDrivers(void)
 	}
 	asFree.Init();
 	cShifts.Init();
-	FindJobless(&asFree);
-	for (ui = asFree.NumElements(); ui > 0; ui--)
-	{
-		if (mpcPeople->HasBaby(asFree.Get(ui - 1)->uiWho))
-		{
-			asFree.RemoveAt(ui - 1);
-		}
-	}
+	FindSteadyJobless(&asFree);
 	cShifts.Make(&msParts, mpcPeople->NumWhos());
 	psKind = GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
 	for (ui = 0; ui < cShifts.NumShifts(); ui++)
@@ -1228,6 +1226,119 @@ void CCityFounding::AddBusDrivers(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those who can be out for all of a shift: nobody who has a baby.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindSteadyJobless(CArrayTemplate<SJobless>* pasDest)
+{
+	size	ui;
+
+	FindJobless(pasDest);
+	for (ui = pasDest->NumElements(); ui > 0; ui--)
+	{
+		if (mpcPeople->HasBaby(pasDest->Get(ui - 1)->uiWho))
+		{
+			pasDest->RemoveAt(ui - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody to sell tickets and somebody to mind the platform, at the foot of each platform's stairs and for each shift.  Those of a station's two platforms are off on
+// different days, so there's always somebody at a station.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddStationStaff(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	CCityRides*					pcRides;
+	SRideStop*					psStop;
+	size						ui;
+	int32						iShift;
+	int32						iDayOff;
+
+	pcRides = (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL;
+	if (pcRides == NULL)
+	{
+		return;
+	}
+	asFree.Init();
+	FindSteadyJobless(&asFree);
+	for (ui = 0; ui < pcRides->NumStops(); ui++)
+	{
+		psStop = pcRides->GetStop(ui);
+		for (iShift = 0; (psStop->uiPlatform != 0) && (psStop->uiFeet > 0) && (iShift < STATION_SHIFTS); iShift++)
+		{
+			iDayOff = psStop->uiStation + (psStop->uiPlatform - 1) * STATION_DAYS_APART;
+			AddStationPost(&asFree, PTA_SellTickets, psStop->asFeet[0], iShift, iDayOff);
+			AddStationPost(&asFree, PTA_MindPlatform, psStop->asFeet[psStop->uiFeet - 1], iShift, iDayOff);
+		}
+	}
+	asFree.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the city's own.  Whoever lives nearest has it, if anybody's near enough.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiTask, SInt32Vec2 sFoot, int32 iShift, int32 iDayOff)
+{
+	const SWorkKind*	psKind;
+	STimetableEntry		sHours;
+	uint16				uiPost;
+	size				uiBest;
+
+	psKind = GetWorkKind(FindWorkKindOf(uiTask));
+	memset(&sHours, 0, sizeof(STimetableEntry));
+	sHours.uiFrom = (uint16)((iShift == 0) ? STATION_OPENS : STATION_SHUTS - STATION_SHIFT);
+	sHours.uiTo = (uint16)(sHours.uiFrom + STATION_SHIFT);
+	sHours.uiDays = (uint8)(DAYS_ALL & ~((1 << (iDayOff % DAYS_IN_WEEK)) | (1 << ((iDayOff + 1) % DAYS_IN_WEEK))));
+	sHours.uiChance = TIMETABLE_CERTAIN;
+	uiPost = AddPostAt(GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+	mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
+	mpcPeople->GetPost(uiPost)->uiTask = (uint8)uiTask;
+	uiBest = FindNearestTo(pasFree, sFoot);
+	if (uiBest < pasFree->NumElements())
+	{
+		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
+		pasFree->RemoveAt(uiBest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever lives nearest to somewhere and can walk there at any hour, or as many as there are if nobody does.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityFounding::FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sCell)
+{
+	size	uiBest;
+	size	ui;
+	int32	iFar;
+	int32	iBest;
+
+	uiBest = pasFree->NumElements();
+	iBest = WAY_TO_POST_MOST;
+	for (ui = 0; ui < pasFree->NumElements(); ui++)
+	{
+		iFar = GetCellsApart(pasFree->Get(ui)->sHome, sCell);
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever lives nearest to where the shift should begin, or to the next stop along where anybody's near enough to walk there at any hour.  As many as
 // there are if there's nobody.
 //
@@ -1238,9 +1349,6 @@ size CCityFounding::FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts*
 	SInt32Vec2					sBegins;
 	size						uiChange;
 	size						uiBest;
-	size						ui;
-	int32						iFar;
-	int32						iBest;
 
 	asChanges.Init();
 	pcShifts->FindChanges(uiShift, &asChanges);
@@ -1249,16 +1357,7 @@ size CCityFounding::FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts*
 	for (uiChange = 0; (uiBest == pasFree->NumElements()) && (uiChange < asChanges.NumElements()); uiChange++)
 	{
 		sBegins = msParts.pcWays->GetStreetCell(asChanges.Get(uiChange)->sPlace);
-		iBest = WAY_TO_POST_MOST;
-		for (ui = 0; ui < pasFree->NumElements(); ui++)
-		{
-			iFar = GetCellsApart(pasFree->Get(ui)->sHome, sBegins);
-			if (iFar < iBest)
-			{
-				iBest = iFar;
-				uiBest = ui;
-			}
-		}
+		uiBest = FindNearestTo(pasFree, sBegins);
 		if (uiBest < pasFree->NumElements())
 		{
 			pcShifts->SetChange(uiShift, asChanges.Get(uiChange));
@@ -1673,6 +1772,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	FillShops(&asWork);
 	AddDrivers();
 	AddBusDrivers();
+	AddStationStaff();
 	ShareOutWork();
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.

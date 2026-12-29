@@ -176,7 +176,7 @@ static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	for (uiWho = 0; (pcRides != NULL) && (uiWho < pcPeople->NumWhos()); uiWho++)
 	{
 		psWalker = pcPeople->GetWalkers()->Get(uiWho);
-		if (psWalker->uiLeg != WK_AtStop)
+		if ((psWalker->uiLeg != WK_AtStop) || psWalker->bOnDuty)
 		{
 			continue;
 		}

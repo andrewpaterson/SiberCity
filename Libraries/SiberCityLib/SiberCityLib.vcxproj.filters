@@ -126,6 +126,9 @@
     <ClCompile Include="BusCrews.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="StationStaff.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="BusShifts.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -720,6 +723,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="BusCrews.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="StationStaff.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="BusShifts.h">

@@ -147,6 +147,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcVehicles.Init();
 	mcDrives.Init();
 	mcCrews.Init();
+	mcStaff.Init();
 	masLifts.Init();
 	mcCodes.Init();
 	mcOwners.Init();
@@ -233,6 +234,7 @@ void CCityBehaviour::Free(void)
 	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
+	mcStaff.Kill();
 	mcCrews.Kill();
 	mcDrives.Kill();
 	mcVehicles.Kill();
@@ -633,6 +635,10 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 	{
 		return GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
 	}
+	if (IsStationTask(GetPost(uiPost)->uiTask))
+	{
+		return GetWorkKind(FindWorkKindOf(GetPost(uiPost)->uiTask));
+	}
 	if (IsDriverTask(GetPost(uiPost)->uiTask))
 	{
 		uiKind = (GetPost(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetPost(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
@@ -666,6 +672,7 @@ void CCityBehaviour::StartWalks(void)
 		}
 	}
 	mcCrews.Start();
+	mcStaff.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (IsGoing(uiWho))
@@ -791,6 +798,7 @@ void CCityBehaviour::Tick(void)
 	PassLifts();
 	mcDrives.Tick();
 	mcCrews.Tick();
+	mcStaff.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
