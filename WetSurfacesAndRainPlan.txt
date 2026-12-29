@@ -1,0 +1,91 @@
+Status: planned 2026-12-29, nothing built
+Next: step 1, what moves writes its depth
+Waiting on you: your go, and the questions at the end
+
+SiberCity Wet Surfaces and Rain Plan: streets that get wet, shine and dry, and the rain that wets them
+======================================================================================================
+
+"You" is the user, "I" is Claude. Rain was step 6b of AnimationPlan.txt until 2026-12-29.
+
+What it is
+----------
+- Streets, pavements and flat roofs go from dry to soaked and back. They darken, puddles spread, and the city is seen upside
+  down in them.
+- Then rain, that falls, makes rings in the puddles, drips from ledges, and comes and goes.
+- Each step is tested and committed by itself, and not pushed. Each is shown to you before the next.
+
+What's there now (2026-12-29)
+-----------------------------
+- Every sign over the ground is seen in it as a soft smear of its colour, whatever the ground is (CAreaGlow), so the city
+  always looks a little damp. Nothing else is reflected: no walls, windows, people or fires.
+- Puddles, wet asphalt and wet cobbles are painted, and never change.
+- Every pixel of what stays in its place has a depth. People and vehicles have one too, but only test it as they're drawn
+  and don't write it, so what's under them on the area is still the ground's or the wall's.
+
+How it's known what's wet
+-------------------------
+- It isn't stored for the city. It's worked out for the pixels in view, each time they're drawn, by the drawer's threads.
+- A pixel's depth is x + y. Its column on the screen gives x - y, and its row then gives how high it is. So where it is in
+  the city is known.
+- It gets wet if it's as high as the ground or a flat roof there, that's of a kind that wets, and nothing's over it.
+- For the city there's one number: how wet it is now.
+- For each game cell there's a byte: whether it's open to the sky. That's about 330 KB for 576 by 576, found once. The kind of
+  ground, how high it is and its slope are in the grid.
+- For puddles there's a small pattern of low and high spots that repeats, about 64 KB. Kerbs and sunken slabs are lower. A
+  spot is a puddle once it's wet enough for how low it is, so puddles form in the same places, spread, join and shrink.
+- Tyre tracks, and dry patches where a car stood, can't be had that way. They need a map of their own: 21 MB for every fine
+  cell of the city, or 64 KB for the 32 by 32 game cells round the view, which forgets what's scrolled away.
+
+Wet surfaces
+------------
+1. What moves writes its depth: people, vehicles, lifts and flames. Wet ground needs it, or legs would be wet, and so do
+   reflections and rain. It also puts right smoke that's behind somebody, which is drawn over them now, going by the code.
+   - They go on testing against what stays in its place, and not against each other, as they're in order already. Riders and
+     whoever's behind glass would be hidden wrongly otherwise.
+   - A picture's clear pixels write nothing. What has no depths of its own writes the one that it's drawn at.
+   - Clicking on somebody and the person's preview read the depths after a frame, so they're looked at too.
+2. A trial of steps 4 to 6 on pictures of one street, and what it costs. STOP here: you look at it.
+3. How wet it is, from dry to soaked. It soaks in minutes and dries slowly, puddles last. What's under a roof, a bridge or an
+   awning stays dry, with a ragged edge, and so do rooms that are looked down into.
+4. Darker, by the kind of ground. Asphalt, cobbles, paving and roofs darken and shine. Earth, gravel and grass only darken.
+5. Puddles that spread. Slopes have none. The painted ones are where the first of them form.
+6. Reflections. From this camera a wall is seen in the ground under it as the same column of pixels upside down, so they're
+   taken from the frame that's just been drawn, after whoever goes about and before smoke and rain.
+   - They're sharp in puddles, and faint and broken up on wet asphalt.
+   - Lit windows, signs, fires, people and vehicles are all seen in them.
+   - What's off the picture or hidden can't be, so it fades out there. Signs keep the smear that they have now for that.
+7. They move a little with the wind. This was "reflections that shimmer" in AnimationPlan.txt's step 6a.
+   STOP here: you look at it at four stages from dry to soaked, by day and at night.
+
+Rain
+----
+8. Rain that falls, slanted by the wind (CCityAir) and behind what's nearer. It never falls in rooms that are looked down
+   into, or under cover: what's open to the sky is what step 3 found. STOP here: you look at it.
+9. Rings where it lands in puddles, that break up what's seen in them, and drips from ledges.
+10. It comes and goes by itself, and the ground gets wet and dries by it. STOP here: you look at it.
+
+People who run from the rain or put umbrellas up aren't in this plan. How they'd react is D10 of
+IndoorsPeopleAndBehaviourPlan.txt, which is far off.
+
+Checks
+------
+- Dry is the same as today, to the pixel, and so is step 1 but for smoke, steam and arrows by what moves.
+- No wet pixel and no rain is in a room or under cover.
+- Puddles stay where they are as the view scrolls. One thread and eight draw the same.
+- The aim is under 1.5 ms a frame for the wet at 2560 by 1440, and the trial says whether it can be. With rain and
+  everything else a frame is still under 16 ms in the dense middle, on one level and on all.
+- Every suite, on Linux and then on Windows.
+
+What may go wrong
+-----------------
+- Reflections in every wet pixel may be too busy. Then only puddles have them.
+- Rain covers much of the screen, and blended pixels cost more than solid ones.
+- Painted puddles may look like something else beside those that spread. Then they're drawn as those are.
+
+Questions for you
+-----------------
+- What's dry? I'd keep today's slightly damp look as the driest, as neon on the ground would be lost otherwise.
+- How do you see it before there's rain? I'd add a key that steps from dry to soaked, as W shows the wind.
+- Tyre tracks and dry patches: do you want them? I'd leave them out to begin with, and add the map round the view if so.
+- Walls and vehicles: I'd leave them as they are, with no wet shine or streaks.
+- When? After the flame in the wind, light and the other fires, where rain was, or sooner?

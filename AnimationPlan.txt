@@ -105,11 +105,11 @@ Steps
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
    The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; f4 (the
-   flame in the wind); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as
-   other plans use them.
-   a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
-   b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
-      mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
+   flame in the wind); a (light); f5 to f10 (every other fire); d; e. The letters stay as they are, as other
+   plans use them. Rain, which was b, is in WetSurfacesAndRainPlan.txt since 2026-12-29, with the wet ground.
+   a. Light: tubes that buzz and fail, screens that light the room, headlights on the road. The reflections that
+      shimmer are in WetSurfacesAndRainPlan.txt.
+   b. Rain: moved to WetSurfacesAndRainPlan.txt on your word (2026-12-29).
    The wind, before c and d. BUILT 2026-12-29, on your word: a coarse fluid that blows among the buildings, and a finer one in
    the street that's looked at. W in SiberCity shows it as arrows (CWindArrows), orange where traffic has stirred
    it. Nothing else uses it yet.
@@ -275,13 +275,15 @@ Checks
 ------
 - Steps 2 and 3: each pixel and depth is the same as before, in several views, near and far, on one level and on all.
 - Drawn with one thread and with eight, a frame is the same.
-- A sign that's out lights nothing. Rain isn't in a room. Two things of a kind don't move together.
+- A sign that's out lights nothing. Two things of a kind don't move together.
 - A frame at 2560 by 1440 takes less than 16 ms in the dense middle, on one level and on all, after steps 3, 4, 6 and 7.
   If it doesn't, it's made faster before going on.
 - Every suite, on Linux and then on Windows.
 
 With the other plans
 --------------------
+- WetSurfacesAndRainPlan.txt: wet ground, reflections and rain. Its step 1, what moves writes its depth, also puts smoke
+  behind whoever it's behind.
 - ShadingPlan.txt: its shade is best built after step 2, in the new drawer. Its step 4 isn't needed then, as doors and
   windows aren't patched in any more. Its check of the boards' colours goes, and its step 6 overlaps step 4 here.
 - IndoorsPeopleAndBehaviourPlan.txt: Part F, the boards, is for the redesign.
@@ -289,7 +291,7 @@ With the other plans
 
 What may go wrong
 -----------------
-- Blended pixels cost more than solid ones, and rain and smoke cover much of the screen.
+- Blended pixels cost more than solid ones, and smoke covers much of the screen.
 - More frames for each picture is more memory. It's counted at steps 2 and 6.
 - Drawing 60 times a second keeps several cores busy, which a laptop's battery and fan will show.
 - Other sessions change CAreaMovers often, so step 3 is best done quickly and in one go.
