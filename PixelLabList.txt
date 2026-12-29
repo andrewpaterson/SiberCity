@@ -25,6 +25,12 @@ Must be redrawn
   - Marks that shots leave for five days: on walls of concrete, metal and brick, and on a window that has cracked. The city
     keeps where each is (SShotMark), but nothing draws them yet.
   - A flash where a shot's fired. The city keeps who fired and when (SShotFired).
+- Gangs (PossessionsCrimeAndGangsPlan.txt, parts 12 and 13). None of it has the user's go-ahead yet, and a sample comes
+  first.
+  - More gang jackets. A big city has eight gangs, and there are two jackets for men and two for women, so gangs share
+    them. The sixteen names and colours that a gang can have are gasGangNames in CityGangs.cpp. One jacket for each man
+    and woman that can be coloured by the game would do for all sixteen.
+  - A shop that a gang has smashed: its counter broken, or its window. It's put right within some days.
 
 Only if the user wants it
 -------------------------

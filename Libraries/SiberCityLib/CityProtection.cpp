@@ -310,6 +310,7 @@ void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKe
 		psShop->uiSmashed = muiDay;
 		psShop->uiPays = (uint8)((Random(0, 99) < GIVES_IN) ? 1 : 0);
 		mcMoney.PayPlace(this, psShop->uiShop, -SMASHED);
+		mcMoney.PayAway(SMASHED);
 		AddCase(uiWho, uiKeeper, CK_Protection, true);
 		return;
 	}
