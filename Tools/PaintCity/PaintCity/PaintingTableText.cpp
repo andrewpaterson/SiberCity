@@ -83,6 +83,7 @@ static const char* const	gaszHomeFeet[] = {"sandals", "bare", NULL};
 static const char* const	gaszNothing[] = {NULL};
 static const char* const	gaszBuilds[FB_Max] = {"PB_Man", "PB_Woman", "PB_Child"};
 static const EPaintedPerson	gaeAlone[] = {PN_Guard, PN_Guardwoman};								//Those whose head goes with nothing but their own top.
+static const EPaintedPerson	gaeGrey[] = {PN_Grandmother};										//Those whose head goes with nothing but grey hair.
 static const EPaintedPerson	gaeMedical[] = {PN_Medicwoman, PN_Medicman, PN_Medicoveralls};		//What's only worn in one cloth.
 static const EPaintedPerson	gaePrisoners[] = {PN_Prisonman, PN_Prisonwoman};
 static const EPaintedPerson	gaeWarders[] = {PN_Warderman, PN_Warderwoman};
@@ -92,7 +93,7 @@ static const EPaintedPerson	gaeAtHome[] = {PN_Homewoman, PN_Homewoman2, PN_Homem
 
 static const char	gszPaintingStructs[] =
 	"//One of the people painted, and what each of their parts can be worn as, a bit for each style.\nstruct SPersonPainting\n{\n\tconst char*\t\tszName;\n\tuint8\t\t\tuiBuild;\t\t//EPersonBuild.\n"
-	"\tbool\t\t\tbAlone;\t\t\t//Whether the head goes with nothing but the same painting's top.\n\tuint8\t\t\tuiCloth;\t\t//The cloth the top and the legs are only worn in, or PERSON_CLOTHS for any.\n"
+	"\tbool\t\t\tbAlone;\t\t\t//Whether the head goes with nothing but the same painting's top.\n\tbool\t\t\tbGrey;\t\t\t//Whether the head's only for whoever's hair is grey, who then has no other.\n\tuint8\t\t\tuiCloth;\t\t//The cloth the top and the legs are only worn in, or PERSON_CLOTHS for any.\n"
 	"\tuint32\t\t\tuiHeads;\n\tuint32\t\t\tuiTops;\n\tuint32\t\t\tuiMiddles;\t\t//The legs are worn as both a middle\n\tuint32\t\t\tuiLegs;\t\t\t//and what's on the feet.\n\tuint32\t\t\tuiPacks;\n};\n\n\n"
 	"//Where the hips are from the feet in a frame, and the head from the hips.  They sway as they were painted to.\nstruct SPaintingJoints\n{\n\tSPersonJoint\tsHips;\n\tSPersonJoint\tsHead;\n};\n\n\n"
 	"//How a part's frames are laid out on a sheet.\nstruct SPaintingCell\n{\n\tuint8\t\t\tuiLeft;\t\t\t//How far a picture goes from its joint.\n\tuint8\t\t\tuiUp;\n\tuint8\t\t\tuiWidth;\n\tuint8\t\t\tuiHeight;\n\tuint8\t\t\tuiFrames;\n};\n\n\n";
@@ -211,7 +212,7 @@ static void AppendPersonsRow(CChars* pszText, EPaintedPerson ePerson)
 	psPerson = &gasPaintedPeople[ePerson];
 	psAlso = FindWorn(gasAlsoWorn, ePerson);
 	psHead = FindWorn(gasOthersHeads, ePerson);
-	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"%s\", %s, %s, %s,\n", psPerson->szName, gaszBuilds[psPerson->eBuild], IsAmong(gaeAlone, ePerson) ? "true" : "false", GetOnlyCloth(ePerson));
+	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"%s\", %s, %s, %s, %s,\n", psPerson->szName, gaszBuilds[psPerson->eBuild], IsAmong(gaeAlone, ePerson) ? "true" : "false", IsAmong(gaeGrey, ePerson) ? "true" : "false", GetOnlyCloth(ePerson));
 	pszText->Append(szRow);
 	if (psPerson->eHeadOf == PN_None)
 	{
@@ -220,6 +221,11 @@ static void AppendPersonsRow(CChars* pszText, EPaintedPerson ePerson)
 	else
 	{
 		AppendBits(pszText, "WH", NULL, (psHead != NULL) ? psHead->aszHeads : gaszNothing);
+	}
+	if (IsOnlyHead(ePerson))
+	{
+		pszText->Append("\t\t0,\n\t\t0,\n\t\t0,\n\t\t0,\n\t},\n");
+		return;
 	}
 	AppendBits(pszText, "WT", psPerson->szTop, (psAlso != NULL) ? psAlso->aszTops : gaszNothing);
 	AppendBits(pszText, "WM", psPerson->szMiddle, (psAlso != NULL) ? psAlso->aszMiddles : gaszNothing);
@@ -240,7 +246,7 @@ static void AppendPacksRow(CChars* pszText, const SPaintedPack* psPack)
 {
 	char	szRow[128];
 
-	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"pack %s\", %s, false, PERSON_CLOTHS,\n\t\t0,\n\t\t0,\n\t\t0,\n\t\t0,\n", psPack->szName, gaszBuilds[gasPaintedPeople[psPack->eWearer].eBuild]);
+	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"pack %s\", %s, false, false, PERSON_CLOTHS,\n\t\t0,\n\t\t0,\n\t\t0,\n\t\t0,\n", psPack->szName, gaszBuilds[gasPaintedPeople[psPack->eWearer].eBuild]);
 	pszText->Append(szRow);
 	AppendBits(pszText, "WP", psPack->szPack, gaszNothing);
 	pszText->Append("\t},\n");

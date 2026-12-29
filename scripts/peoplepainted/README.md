@@ -74,6 +74,11 @@ A new guide may choose another take, and if it has moved anything in `places.txt
 Nobody was painted at work. Every pose with both hands or one held out or up (`IsAtWork`) is somebody's painted standing or
 sitting one with the figure's arms in place of theirs, in the colours that theirs were painted, so what doesn't move is the
 same from one picture to the next. PixelLab asked for them changed the legs and the face a little each time, which flickers.
+Those after `PN_Whole` are only a head, for the game to put on other people: the three young women's, with tied hair, a bob
+and short hair.  They need no poses, only `pair <name>` and `lie <name>`, which were painted in one picture so that the face
+is the same, from the street medic's `lie`, with only her hair changed.  The standing half of a `lie` is higher than a `pair`
+is: 4 up in front, and 3 up and 1 right behind.  The grandmother's head goes only on whoever's grey (`gaeGrey`).
+
 A bowed head is the upright one with two rows under the eyes taken out (`BowHead` in `PaintingSheets.cpp`).
 What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose. A welder's mask is there
 too, but goes on their head, and a torch's arc is a picture of its own, as it has no line round it.

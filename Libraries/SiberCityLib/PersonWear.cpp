@@ -123,7 +123,6 @@ static const uint8	gauiTrouserCloths[] = {5, 6, 7, 10, 11, 22, 22, 23, 23, 24, 2
 static const uint32	gauiSkins[PERSON_SKINS] = {0xe0a884, 0xf0bc98, 0xc89a78, 0xb07c58, 0x8a5a40, 0x6e4634, 0xd8a07c, 0x9c6a4c};
 static const uint32	gauiHairs[PERSON_HAIRS] = {0x2a2624, 0x4a3022, 0x1c1a1e, 0x6a4c34, 0x80542c, 0x6e2824, 0x9a3a5a, 0x3a6a70, 0x8a8680};
 #define HAIR_DYED	6
-#define HAIR_GREY	8
 static const uint32	gauiLights[PERSON_LIGHTS] = {0x6ff0f0, 0x6fd0d4, 0xe0aa62, 0xf0b050, 0xe08cc8};
 static const uint32	gauiTrims[PERSON_TRIMS] = {0xbeaa78, 0x9a9584, 0x506068, 0xa06a3c, 0x7c8a78, 0xb0a498};
 #define WEAR_DARK	0x2e2e34
@@ -178,7 +177,7 @@ static uint8 PickWear(uint32 uiBits, uint32* puiState)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Who someone is, dressed for the street.
+// Who someone is, dressed for the street.  Every old woman's grey, as that's what her head's chosen by.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool bWoman)
@@ -189,13 +188,13 @@ void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool 
 	psDest->uiBuild = (uint8)((eAge == AG_Child) ? PB_Child : (bWoman ? PB_Woman : PB_Man));
 	psDest->uiSkin = (uint8)(NextWear(&uiState) % PERSON_SKINS);
 	psDest->uiHair = (uint8)(NextWear(&uiState) % HAIR_DYED);
-	if ((eAge == AG_Old) && (NextWear(&uiState) % 100 < 85))
+	if ((eAge == AG_Old) && ((NextWear(&uiState) % 100 < 85) || bWoman))
 	{
-		psDest->uiHair = HAIR_GREY;
+		psDest->uiHair = PERSON_HAIR_GREY;
 	}
 	else if ((eAge != AG_Child) && (NextWear(&uiState) % 100 < 12))
 	{
-		psDest->uiHair = (uint8)(HAIR_DYED + NextWear(&uiState) % (HAIR_GREY - HAIR_DYED));
+		psDest->uiHair = (uint8)(HAIR_DYED + NextWear(&uiState) % (PERSON_HAIR_GREY - HAIR_DYED));
 	}
 	psDest->uiLight = (uint8)(NextWear(&uiState) % PERSON_LIGHTS);
 	psDest->uiTrim = (uint8)(NextWear(&uiState) % PERSON_TRIMS);

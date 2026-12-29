@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_CLOTH_MOURNING	22		//Nearly black.
 #define PERSON_SKINS		8
 #define PERSON_HAIRS		9
+#define PERSON_HAIR_GREY	8
 #define PERSON_LIGHTS		5
 #define PERSON_TRIMS		6
 

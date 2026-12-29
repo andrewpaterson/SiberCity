@@ -369,21 +369,24 @@ bool IsPaintedAs(uint8 uiPainting, const SPersonWear* psWear, EPersonSlot eSlot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of those that are painted as what's worn in a slot, always the same one for its cloth: PAINTING_NONE if there are
+// One of those that are painted as what's worn in a slot, always the same one for its cloth, or for whose head it is: PAINTING_NONE if there are
 // none.  A head that's only worn with its own top is the one that's worn with that, and what's only worn in a cloth is
-// what's worn when it's that.
+// what's worn when it's that.  A head that's only for whoever's grey is what they have.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CPersonPaintings::Pick(const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiTop)
 {
 	uint8	auiFound[PERSON_PAINTINGS];
 	int32	iFound;
+	int32	iWhich;
 	uint8	uiCloth;
 	uint8	ui;
-	bool	bOwnCloth;
+	bool	bGrey;
+	bool	bOnly;
+	bool	bAnyOnly;
 
 	iFound = 0;
-	bOwnCloth = false;
+	bAnyOnly = false;
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
 		if (!mabRead[ui] || !IsPaintedAs(ui, psWear, eSlot))
@@ -399,22 +402,30 @@ uint8 CPersonPaintings::Pick(const SPersonWear* psWear, EPersonSlot eSlot, uint8
 			continue;
 		}
 		uiCloth = ((eSlot == PS_Top) || (eSlot == PS_Middle)) ? gasPersonPaintings[ui].uiCloth : (uint8)PERSON_CLOTHS;
-		if ((uiCloth != PERSON_CLOTHS) && (uiCloth != psWear->auiCloths[eSlot]))
+		bGrey = (eSlot == PS_Head) && gasPersonPaintings[ui].bGrey;
+		if (((uiCloth != PERSON_CLOTHS) && (uiCloth != psWear->auiCloths[eSlot])) || (bGrey && (psWear->uiHair != PERSON_HAIR_GREY)))
 		{
 			continue;
 		}
-		if ((uiCloth != PERSON_CLOTHS) && !bOwnCloth)
+		bOnly = (uiCloth != PERSON_CLOTHS) || bGrey;
+		if (bOnly && !bAnyOnly)
 		{
-			bOwnCloth = true;
+			bAnyOnly = true;
 			iFound = 0;
 		}
-		if ((uiCloth != PERSON_CLOTHS) || !bOwnCloth)
+		if (bOnly || !bAnyOnly)
 		{
 			auiFound[iFound] = ui;
 			iFound++;
 		}
 	}
-	return (iFound == 0) ? (uint8)PAINTING_NONE : auiFound[psWear->auiCloths[eSlot] % iFound];
+	if (iFound == 0)
+	{
+		return PAINTING_NONE;
+	}
+	//Whoever they are, and not what they've on, so that they don't have another face whenever they change.
+	iWhich = (eSlot == PS_Head) ? (psWear->uiSkin + psWear->uiHair + psWear->uiLight + psWear->uiTrim) : psWear->auiCloths[eSlot];
+	return auiFound[iWhich % iFound];
 }
 
 

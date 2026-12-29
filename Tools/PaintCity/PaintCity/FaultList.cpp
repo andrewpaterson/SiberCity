@@ -171,7 +171,7 @@ static float64 FindBad(const CListOf<SPieceSize>& cSizes, int32 iSort)
 		cSorted.Add(s.fSize);
 	}
 	cSorted.Sort([](float64 a, float64 b) { return a < b; });
-	iPieces = Greater((PN_Max - 1) * ((iSort / FS_Max % 2 != 0) ? 2 : 4), (int32)cSorted.Num());
+	iPieces = Greater((PN_Whole - 1) * ((iSort / FS_Max % 2 != 0) ? 2 : 4), (int32)cSorted.Num());
 	iAt = (int32)(iPieces * WORST_SIXTH) - (iPieces - (int32)cSorted.Num());
 	return PyGreater((iAt < 0) ? 0 : cSorted[iAt], gasFaultChecks[eCheck].fLeast * 1.5);
 }
@@ -655,7 +655,7 @@ static void SayFaults(const CFaultyPieces& cPieces, const CListOf<EPaintedPerson
 	{
 		if (cWho.Has(s.eWho))
 		{
-			if ((cWho.Num() != PN_Max - 1) || (iPieces < WORST_SHOWN))
+			if ((cWho.Num() != PN_Whole - 1) || (iPieces < WORST_SHOWN))
 			{
 				AppendPiece(&szText, &s);
 				szText.Append("\n");
@@ -713,7 +713,7 @@ bool ListFaults(int iArguments, char** aszArguments)
 	bResult = WriteFaults(cWorst);
 	if (bKnown)
 	{
-		printf("%d of %d pieces suspected\n", (int)cWorst.Num(), (PN_Max - 1) * (PIECE_KINDS + 1));
+		printf("%d of %d pieces suspected\n", (int)cWorst.Num(), (PN_Whole - 1) * (PIECE_KINDS + 1));
 		bResult = CheckKnown(cWorst) && bResult;
 	}
 	else

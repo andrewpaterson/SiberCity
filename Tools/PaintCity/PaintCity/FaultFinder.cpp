@@ -145,7 +145,7 @@ void CFaultFinder::ForEveryone(PersonStage fStage)
 	CListOf<SFaultTask>	cTasks;
 	int32				i;
 
-	for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Max * FIGURE_SIDES; i++)
+	for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Whole * FIGURE_SIDES; i++)
 	{
 		cTasks.Add({this, fStage, (EPaintedPerson)(i / FIGURE_SIDES), i % FIGURE_SIDES != 0});
 	}
@@ -198,7 +198,7 @@ CFaultyPieces CFaultFinder::Find(void)
 	ForEveryone(&CFaultFinder::FindInPoses);
 	for (CFaults SPersonFaults::* pcFound : {&SPersonFaults::cAlone, &SPersonFaults::cOnOthers, &SPersonFaults::cPoses})
 	{
-		for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Max * FIGURE_SIDES; i++)
+		for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Whole * FIGURE_SIDES; i++)
 		{
 			cFaults.AddAll(maasPeople[i / FIGURE_SIDES][i % FIGURE_SIDES].*pcFound);
 		}
@@ -344,7 +344,7 @@ void CFaultFinder::CheckOrder(EPaintedPerson ePerson, bool bBack, EFaultAct eAct
 	int32				iOther;
 
 	iOwn = 0;
-	for (iOther = PN_None + 1; iOther < PN_Max; iOther++)
+	for (iOther = PN_None + 1; iOther < PN_Whole; iOther++)
 	{
 		if (gasPaintedPeople[iOther].eBuild == gasPaintedPeople[ePerson].eBuild)
 		{
@@ -538,7 +538,7 @@ void CFaultFinder::CheckHidden(EPaintedPerson ePerson, bool bBack)
 		acOdd[i] = FindOdd(ePerson, bBack, i + 1);
 		af[i] = 0;
 	}
-	for (iOther = PN_None + 1; iOther < PN_Max; iOther++)
+	for (iOther = PN_None + 1; iOther < PN_Whole; iOther++)
 	{
 		if ((gasPaintedPeople[iOther].eBuild == gasPaintedPeople[ePerson].eBuild) && !gasPaintedPeople[iOther].IsOnePiece())
 		{
@@ -673,7 +673,7 @@ void CFaultFinder::CompareSides(CFaults* pcDest) const
 	const SPersonFaults*	psPerson;
 	int32					i;
 
-	for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Max * FIGURE_SIDES; i++)
+	for (i = (PN_None + 1) * FIGURE_SIDES; i < PN_Whole * FIGURE_SIDES; i++)
 	{
 		psPerson = &maasPeople[i / FIGURE_SIDES][i % FIGURE_SIDES];
 		for (ELimb e : aeLimbs)
@@ -731,7 +731,7 @@ void CFaultFinder::CompareBuild(CFaults* pcDest, EFigureBuild eBuild, EFaultAct 
 	int32				iPerson;
 	int32				i;
 
-	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+	for (iPerson = PN_None + 1; iPerson < PN_Whole; iPerson++)
 	{
 		for (i = 0; (i < FIGURE_STEPS) && (gasPaintedPeople[iPerson].eBuild == eBuild); i++)
 		{
@@ -744,7 +744,7 @@ void CFaultFinder::CompareBuild(CFaults* pcDest, EFigureBuild eBuild, EFaultAct 
 		afUsual[i] = Median(acStrides[i]);
 	}
 	ListNumbers(szUsual, FAULT_NOTE, afUsual, FIGURE_STEPS);
-	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+	for (iPerson = PN_None + 1; iPerson < PN_Whole; iPerson++)
 	{
 		if (gasPaintedPeople[iPerson].eBuild != eBuild)
 		{
@@ -781,7 +781,7 @@ void CFaultFinder::CompareStrides(CFaults* pcDest) const
 	for (i = 0; i < FA_Gaits * FIGURE_SIDES; i++)
 	{
 		uiDone = 0;
-		for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+		for (iPerson = PN_None + 1; iPerson < PN_Whole; iPerson++)
 		{
 			if ((uiDone & (1 << gasPaintedPeople[iPerson].eBuild)) == 0)
 			{

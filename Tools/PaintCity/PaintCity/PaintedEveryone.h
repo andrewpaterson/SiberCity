@@ -98,7 +98,7 @@ public:
 
 protected:
 	static void		RunTask(void* pvTask);
-	void			ForEveryone(PersonStage fStage, int32 iParts);		//Everybody's of each part, from 0.
+	void			ForEveryone(PersonStage fStage, int32 iParts, EPaintedPerson eEnd = PN_Max);		//Everybody's of each part, from 0.
 	void			CutPersonsPoses(EPaintedPerson ePerson, int32 iSide);
 	void			CleanPersonsSteps(EPaintedPerson ePerson, int32 iGaitAndSide);
 	void			MendPersonsLegs(EPaintedPerson ePerson, int32 iPart);

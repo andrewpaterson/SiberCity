@@ -238,7 +238,7 @@ bool CGuideMaker::FindWanted(CListOf<SGuideWanted>* pcDest, const SGuideKind* ps
 		}
 		pcDest->Add(sWanted);
 	}
-	for (i = PN_None + 1; (iArguments == 0) && (i < PN_Max); i++)
+	for (i = PN_None + 1; (iArguments == 0) && (i < PN_Whole); i++)
 	{
 		sWanted.ePerson = (EPaintedPerson)i;
 		if (!bHeads || (gasPaintedPeople[i].Is(PG_Matched) && (gasPaintedPeople[i].eHeadOf != PN_None)))

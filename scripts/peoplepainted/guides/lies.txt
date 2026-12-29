@@ -114,3 +114,9 @@ streetmedicman,front,2,22
 streetmedicman,back,-2,20
 streetmedicwoman,front,2,22
 streetmedicwoman,back,-2,19
+tiedwoman,front,2,22
+tiedwoman,back,-2,19
+bobwoman,front,2,22
+bobwoman,back,-2,19
+shortwoman,front,2,22
+shortwoman,back,-2,19

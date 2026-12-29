@@ -95,7 +95,7 @@ static CPeopleList GetPeople(EFigureBuild eBuild, bool bNoOnePieces)
 	CPeopleList	cPeople;
 	int32		i;
 
-	for (i = PN_None + 1; i < PN_Max; i++)
+	for (i = PN_None + 1; i < PN_Whole; i++)
 	{
 		if ((gasPaintedPeople[i].eBuild == eBuild) && !(bNoOnePieces && IsOnePiece((EPaintedPerson)i)))
 		{

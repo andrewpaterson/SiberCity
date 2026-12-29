@@ -70,13 +70,13 @@ void CPaintedEveryone::RunTask(void* pvTask)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPaintedEveryone::ForEveryone(PersonStage fStage, int32 iParts)
+void CPaintedEveryone::ForEveryone(PersonStage fStage, int32 iParts, EPaintedPerson eEnd)
 {
 	CListOf<SPersonTask>	cTasks;
 	int32					iPerson;
 	int32					iPart;
 
-	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+	for (iPerson = PN_None + 1; iPerson < eEnd; iPerson++)
 	{
 		for (iPart = 0; iPart < iParts; iPart++)
 		{
@@ -231,7 +231,7 @@ void CPaintedEveryone::MendPersonsLegs(EPaintedPerson ePerson, int32 iPart)
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MendLegs(void)
 {
-	ForEveryone(&CPaintedEveryone::MendPersonsLegs, FP_Max + GT_Max * FIGURE_STEPS);
+	ForEveryone(&CPaintedEveryone::MendPersonsLegs, FP_Max + GT_Max * FIGURE_STEPS, PN_Whole);
 }
 
 
@@ -254,6 +254,10 @@ void CPaintedEveryone::CutPersonsParts(EPaintedPerson ePerson, int32 iPart)
 	for (iFrame = iPart * CUT_AT_ONCE; iFrame < Lesser(PERSON_FRAMES, (iPart + 1) * CUT_AT_ONCE); iFrame++)
 	{
 		ePose = GetFramePose(iFrame);
+		if (IsOnlyHead(ePerson) && (ePose != FP_Standing))
+		{
+			continue;
+		}
 		iStep = GetFrameStep(iFrame);
 		psDest = &maasCut[ePerson][iSide].as[iFrame];
 		if (iStep != 0)
@@ -298,18 +302,30 @@ void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
 	SCutPerson*	psCut;
 	int32		iSide;
 	int32		iFrame;
+	int32		i;
 
 	iSide = iPart / CUT_JOBS;
 	iPart %= CUT_JOBS;
 	cParts.Init(&mcPaintings, ePerson, iSide != 0);
 	for (iFrame = iPart * CUT_AT_ONCE; iFrame < Lesser(PERSON_FRAMES, (iPart + 1) * CUT_AT_ONCE); iFrame++)
 	{
+		if (IsOnlyHead(ePerson) && (GetFramePose(iFrame) != FP_Standing) && (GetFramePose(iFrame) != FP_Lying))
+		{
+			continue;
+		}
 		psCut = &maasCut[ePerson][iSide].as[iFrame];
 		if (GetFramePose(iFrame) == FP_Lying)
 		{
 			cParts.CutLying(psCut, GetPose(ePerson, FP_Lying, iSide != 0));
 		}
 		cParts.MakeFrame(&maasGame[ePerson][iSide].as[iFrame], psCut, iFrame);
+		for (i = 0; IsOnlyHead(ePerson) && (i < CP_Max); i++)
+		{
+			if (i != CP_Head)
+			{
+				maasGame[ePerson][iSide].as[iFrame].ac[i] = CGamePixels();
+			}
+		}
 	}
 }
 
@@ -331,7 +347,7 @@ void CPaintedEveryone::LendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 void CPaintedEveryone::MakeParts(void)
 {
 	ForEveryone(&CPaintedEveryone::MakePersonsParts, PAINTED_SIDES * CUT_JOBS);
-	ForEveryone(&CPaintedEveryone::LendPersonsPoses, PAINTED_SIDES);
+	ForEveryone(&CPaintedEveryone::LendPersonsPoses, PAINTED_SIDES, PN_Whole);
 }
 
 
@@ -393,14 +409,14 @@ void CPaintedEveryone::MendParts(void)
 			if (s.y >= 1)
 			{
 				maacHung[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
-				if (!gasPaintedPeople[iPerson].Is(PG_LongHair))
+				if (!gasPaintedPeople[iPerson].Is(PG_LongHair) && !IsOnlyHead((EPaintedPerson)iPerson))
 				{
 					maacNecks[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
 				}
 			}
 		}
 	}
-	ForEveryone(&CPaintedEveryone::MendPersonsParts, 1);
+	ForEveryone(&CPaintedEveryone::MendPersonsParts, 1, PN_Whole);
 	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
 	{
 		HangPersonsHair((EPaintedPerson)iPerson);
@@ -440,7 +456,7 @@ void CPaintedEveryone::MendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MendPoses(void)
 {
-	ForEveryone(&CPaintedEveryone::MendPersonsPoses, PAINTED_SIDES);
+	ForEveryone(&CPaintedEveryone::MendPersonsPoses, PAINTED_SIDES, PN_Whole);
 }
 
 

@@ -345,6 +345,29 @@ static void KeepLips(CGamePixels* pcHead)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Their eyes are dark whatever hair they have, and aren't the colour of it.  What's over them was painted nearly black, and is only the
+// darker for that whatever hair they have: black, it looked like dark glasses.  Those who're only a head all have them in the same place.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KeepEyes(CGamePixels* pcHead, const SPaint& sHair)
+{
+	for (SPixelOf<SGamePaint>& s : *pcHead)
+	{
+		if ((s.y == 0) && (-1 <= s.x) && (s.x <= 3) && (SumOf(s.t.sPaint) < 170))
+		{
+			s.t.sPaint = gsEye;
+			s.t.uiWhose = PW_Own;
+		}
+		else if ((s.t.uiWhose == PW_Hair) && (-2 <= s.y) && (s.y < 0) && (-2 <= s.x) && (s.x <= 3) && (SumOf(s.t.sPaint) < 60))
+		{
+			s.t.sPaint = Rgb(sHair.r / 2, sHair.g / 2, sHair.b / 2);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 CGamePixels CHeadMender::MakeFace(EPaintedPerson ePerson, const CGamePixels& cHead) const
@@ -362,9 +385,13 @@ CGamePixels CHeadMender::MakeFace(EPaintedPerson ePerson, const CGamePixels& cHe
 	}
 	sLight = (ePerson == PN_Medicoveralls) ? gsMedicLight : GetFaceLight(ePerson, cPixels);
 	cFace = cHead;
-	if (eLike == PN_Streetmedicwoman)
+	if ((eLike == PN_Streetmedicwoman) || IsOnlyHead(eLike))
 	{
 		KeepLips(&cFace);
+	}
+	if (IsOnlyHead(eLike))
+	{
+		KeepEyes(&cFace, gasHair[gasPaintedPeople[eLike].eHair]);
 	}
 	if (eLike == PN_Pilot)
 	{

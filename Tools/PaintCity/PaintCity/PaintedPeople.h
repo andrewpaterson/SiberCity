@@ -25,7 +25,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Wardrobe.h"
 
 
-//Everyone who's been painted from their feet to their head.
+//Everyone who's been painted from their feet to their head, and then those who are only a head for other people to have: they're painted standing
+//and lying, and the rest of them isn't anybody's.
 enum EPaintedPerson
 {
 	PN_None,
@@ -36,6 +37,9 @@ enum EPaintedPerson
 	PN_Hoodchild, PN_Dresschild, PN_Homechild, PN_Coatman, PN_Coatwoman, PN_Suitwoman, PN_Suitman, PN_Suitwoman2, PN_Meshwoman, PN_Meshman, PN_Meshwoman2,
 	PN_Gangwoman, PN_Gangman, PN_Gangwoman2, PN_Gangman2, PN_Towelwoman, PN_Towelman, PN_Barewoman, PN_Bareman,
 	PN_Prisonman, PN_Prisonwoman, PN_Warderman, PN_Warderwoman, PN_Streetmedicman, PN_Streetmedicwoman,
+
+	PN_Whole,
+	PN_Tiedwoman = PN_Whole, PN_Bobwoman, PN_Shortwoman,
 
 	PN_Max,
 };
@@ -131,6 +135,7 @@ extern const SPaint			gasSkins[SC_Max];
 extern const SPaint			gasHair[HC_Max];
 
 
+bool			IsOnlyHead(EPaintedPerson ePerson);
 EPaintedPerson	FindPerson(const char* szName);								//PN_None if there isn't one.
 SShades			MakeShades(const SPaint& sPaint);							//Colder where it's dark.
 SShades			GetShades(const SPaintedPerson* psPerson, EWardrobeSlot eSlot, uint8 uiTag);

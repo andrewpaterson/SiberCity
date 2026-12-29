@@ -200,6 +200,7 @@ void TestPersonWear(void)
 		MakePersonWear(&sAgain, uiPerson, (EPersonAge)iAge, (uiPerson & 8) != 0);
 		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
 		iWrong += ((sWear.uiBuild == PB_Child) == (iAge == AG_Child)) ? 0 : 1;
+		iWrong += ((sWear.uiHair == PERSON_HAIR_GREY) ? (iAge == AG_Old) : ((iAge != AG_Old) || (sWear.uiBuild == PB_Man))) ? 0 : 1;
 		iTied += (((uiPerson & 8) == 0) && (sWear.uiOwnHair == WH_TiedHair)) ? 1 : 0;
 		for (iDress = 0; iDress < PDR_Num; iDress++)
 		{
@@ -542,7 +543,7 @@ void DrawPaintingSheet(CColourPicture* pcDest, SInt32Vec2 sSize, int32 iFaces, u
 //////////////////////////////////////////////////////////////////////////
 //
 // What each painting's worn as is something there is, and whoever's worn whole is painted whole.  One that's only a pack has
-// nothing else.
+// nothing else, and nor has one that's only a head.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPaintingTables(void)
@@ -552,19 +553,20 @@ void TestPaintingTables(void)
 	int32					iPose;
 	uint8					ui;
 	uint8					uiStyle;
-	bool					bPack;
+	bool					bPart;
 	bool					bBare;
 
 	iWrong = 0;
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
 		psPainting = &gasPersonPaintings[ui];
-		bPack = (psPainting->uiPacks != 0) && (psPainting->uiHeads == 0) && (psPainting->uiTops == 0);
+		bPart = ((psPainting->uiPacks != 0) != (psPainting->uiHeads != 0)) && (psPainting->uiTops == 0);
+		iWrong += (psPainting->bGrey && (psPainting->uiHeads == 0)) ? 1 : 0;
 		iWrong += (psPainting->uiHeads < PAINTING_BIT(WH_Max)) ? 0 : 1;
 		iWrong += (psPainting->uiCloth <= PERSON_CLOTHS) ? 0 : 1;
-		iWrong += (((psPainting->uiTops == 0) == bPack) && (psPainting->uiTops < PAINTING_BIT(WT_Max))) ? 0 : 1;
-		iWrong += (((psPainting->uiMiddles == 0) == bPack) && (psPainting->uiMiddles < PAINTING_BIT(WM_Max))) ? 0 : 1;
-		iWrong += (((psPainting->uiLegs == 0) == bPack) && (psPainting->uiLegs < PAINTING_BIT(WL_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiTops == 0) == bPart) && (psPainting->uiTops < PAINTING_BIT(WT_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiMiddles == 0) == bPart) && (psPainting->uiMiddles < PAINTING_BIT(WM_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiLegs == 0) == bPart) && (psPainting->uiLegs < PAINTING_BIT(WL_Max))) ? 0 : 1;
 		iWrong += (psPainting->uiPacks < PAINTING_BIT(WP_Max)) ? 0 : 1;
 		for (uiStyle = 0; uiStyle < WT_Max - WT_Coat; uiStyle++)
 		{
@@ -707,6 +709,8 @@ void TestPersonPaintings(void)
 	uint8				uiMesh;
 	uint8				uiTowel;
 	uint8				uiBare;
+	uint8				uiOldHead;
+	uint8				uiYoungHead;
 	uint32				uiFrame;
 	int32				iWrong;
 	int32				iPose;
@@ -735,6 +739,8 @@ void TestPersonPaintings(void)
 	uiMesh = SavePaintingNamed(&cSheet, "meshwoman");
 	uiTowel = SavePaintingNamed(&cSheet, "towelwoman");
 	uiBare = SavePaintingNamed(&cSheet, "barewoman");
+	uiOldHead = SavePaintingNamed(&cSheet, "grandmother");
+	uiYoungHead = SavePaintingNamed(&cSheet, "tiedwoman");
 	cSheet.Kill();
 
 	cPaintings.Init(TEST_PEOPLE_PICTURES);
@@ -766,6 +772,20 @@ void TestPersonPaintings(void)
 	AssertInt(uiMedic, sPainted.auiPaintings[PP_Top]);
 	AssertInt(uiMedic, sPainted.auiPaintings[PP_Legs]);
 	AssertInt(uiHead, sPainted.auiPaintings[PP_Head]);
+
+	//Whoever's grey has the head that's only for them, and nobody else has it.
+	sWear.auiStyles[PS_Head] = WH_TiedHair;
+	for (uiCloth = 0; uiCloth < 4; uiCloth++)
+	{
+		sWear.uiLight = uiCloth;
+		sWear.uiHair = PERSON_HAIR_GREY;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiOldHead, sPainted.auiPaintings[PP_Head]);
+		sWear.uiHair = uiCloth;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiYoungHead, sPainted.auiPaintings[PP_Head]);
+	}
+	sWear.auiStyles[PS_Head] = WH_LongHair;
 	sWear.auiCloths[PS_Top] = 3;
 	sWear.auiCloths[PS_Middle] = 3;
 	AssertFalse(cPaintings.Find(&sWear, &sPainted));

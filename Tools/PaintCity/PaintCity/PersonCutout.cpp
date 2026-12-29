@@ -1157,12 +1157,17 @@ void CPersonCutout::PaintLying(CPixels* pcPixels) const
 void CPersonCutout::Finish(EFigurePose ePose)
 {
 	CPixels*	pcPixels;
+	bool		bFeetLow;
 
 	pcPixels = &mpsPoses->ac[ePose];
+	bFeetLow = (ePose != FP_Lying) || !mbBack;		//Or it's their head that is.
 	if ((ePose == FP_Lying) && (Is(PN_Medicman) || Is(PN_Medicoveralls)))
 	{
 		PaintLying(pcPixels);
-		DimBoots(pcPixels, mePerson);
+		if (bFeetLow)
+		{
+			DimBoots(pcPixels, mePerson);
+		}
 	}
 	else
 	{
@@ -1170,7 +1175,10 @@ void CPersonCutout::Finish(EFigurePose ePose)
 		{
 			PaintNearest(pcPixels, mePerson, mcPalette);
 		}
-		DimBoots(pcPixels, mePerson);
+		if (bFeetLow)
+		{
+			DimBoots(pcPixels, mePerson);
+		}
 		if (mbBack && Is(PN_Meshwoman))
 		{
 			DimHands(pcPixels);
@@ -1194,6 +1202,14 @@ void CPersonCutout::Cut(bool bPaintedArms)
 	SBestCells					asBest[2];
 	int32						i;
 
+	if (IsOnlyHead(mePerson))
+	{
+		Put(FP_Standing, mcStanding);
+		LieDown();
+		Finish(FP_Standing);
+		Finish(FP_Lying);
+		return;
+	}
 	asBest[0] = FindBest(mpcPaintings, mePerson, mbBack, 0);
 	asBest[1] = FindBest(mpcPaintings, mePerson, mbBack, 1);
 	Put(FP_Standing, mcStanding);

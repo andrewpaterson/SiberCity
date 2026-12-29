@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //Written by "PaintCity people everyone", as the pictures in Pictures/People/Painted are.  Change them there.
 
 
-#define PERSON_PAINTINGS		67
+#define PERSON_PAINTINGS		70
 #define PAINTING_FRAMES			62
 #define PAINTING_HEAD_FRAMES	3		//Upright, lying, and bowed.
 #define PAINTING_BIT(x)			((uint32)1 << (x))
@@ -50,6 +50,7 @@ struct SPersonPainting
 	const char*		szName;
 	uint8			uiBuild;		//EPersonBuild.
 	bool			bAlone;			//Whether the head goes with nothing but the same painting's top.
+	bool			bGrey;			//Whether the head's only for whoever's hair is grey, who then has no other.
 	uint8			uiCloth;		//The cloth the top and the legs are only worn in, or PERSON_CLOTHS for any.
 	uint32			uiHeads;
 	uint32			uiTops;

@@ -90,7 +90,7 @@ const SPaintingCell	gasPaintingCells[PP_Max] =
 const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 {
 	{
-		"worker", PB_Man, false, PERSON_CLOTHS,
+		"worker", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LampHelmet) | PAINTING_BIT(WH_Helmet),
 		PAINTING_BIT(WT_BoilerSuit),
 		PAINTING_BIT(WM_BoilerSuit),
@@ -98,7 +98,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_RadioPack),
 	},
 	{
-		"drifter", PB_Woman, false, PERSON_CLOTHS,
+		"drifter", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Bob) | PAINTING_BIT(WH_ShortHair),
 		PAINTING_BIT(WT_CroppedJacket) | PAINTING_BIT(WT_HoodedTop),
 		PAINTING_BIT(WM_SlimTrousers),
@@ -106,7 +106,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"executive", PB_Man, false, PERSON_CLOTHS,
+		"executive", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_ShortHair) | PAINTING_BIT(WH_Headset) | PAINTING_BIT(WH_TiedHair),
 		PAINTING_BIT(WT_SuitJacket),
 		PAINTING_BIT(WM_SuitTrousers),
@@ -114,7 +114,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"singer", PB_Woman, false, PERSON_CLOTHS,
+		"singer", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LongHair),
 		PAINTING_BIT(WT_Dress),
 		PAINTING_BIT(WM_Dress),
@@ -122,7 +122,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"punk", PB_Man, false, PERSON_CLOTHS,
+		"punk", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Mohawk),
 		PAINTING_BIT(WT_Vest) | PAINTING_BIT(WT_CroppedJacket) | PAINTING_BIT(WT_HoodedTop),
 		PAINTING_BIT(WM_CargoTrousers) | PAINTING_BIT(WM_Skirt),
@@ -130,7 +130,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"courier", PB_Man, false, PERSON_CLOTHS,
+		"courier", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Hood),
 		PAINTING_BIT(WT_HoodedTop),
 		PAINTING_BIT(WM_WorkTrousers) | PAINTING_BIT(WM_SlimTrousers),
@@ -138,7 +138,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_CouriersBox),
 	},
 	{
-		"operator", PB_Woman, false, PERSON_CLOTHS,
+		"operator", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Headset),
 		PAINTING_BIT(WT_Blouse),
 		PAINTING_BIT(WM_Skirt),
@@ -146,7 +146,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"scavenger", PB_Man, false, PERSON_CLOTHS,
+		"scavenger", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_GasMask),
 		PAINTING_BIT(WT_PaddedJacket),
 		PAINTING_BIT(WM_CargoTrousers),
@@ -154,7 +154,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_Rucksack),
 	},
 	{
-		"mechanic", PB_Man, false, PERSON_CLOTHS,
+		"mechanic", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Cap),
 		PAINTING_BIT(WT_WorkShirt) | PAINTING_BIT(WT_Vest) | PAINTING_BIT(WT_Cardigan),
 		PAINTING_BIT(WM_WorkTrousers),
@@ -162,7 +162,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"seer", PB_Woman, false, PERSON_CLOTHS,
+		"seer", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Wrap),
 		PAINTING_BIT(WT_Robe),
 		PAINTING_BIT(WM_Robe),
@@ -170,7 +170,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"bruiser", PB_Man, false, PERSON_CLOTHS,
+		"bruiser", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Shaved),
 		PAINTING_BIT(WT_TShirt),
 		PAINTING_BIT(WM_Shorts),
@@ -178,7 +178,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"guard", PB_Man, true, PERSON_CLOTHS,
+		"guard", PB_Man, true, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Helmet),
 		PAINTING_BIT(WT_Armour),
 		PAINTING_BIT(WM_Armour),
@@ -186,7 +186,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"runner", PB_Woman, false, PERSON_CLOTHS,
+		"runner", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Visor) | PAINTING_BIT(WH_Goggles) | PAINTING_BIT(WH_GasMask) | PAINTING_BIT(WH_Mohawk),
 		PAINTING_BIT(WT_Vest),
 		PAINTING_BIT(WM_CargoTrousers) | PAINTING_BIT(WM_Shorts),
@@ -194,7 +194,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"grandmother", PB_Woman, false, PERSON_CLOTHS,
+		"grandmother", PB_Woman, false, true, PERSON_CLOTHS,
 		PAINTING_BIT(WH_TiedHair) | PAINTING_BIT(WH_ShortHair),
 		PAINTING_BIT(WT_Cardigan),
 		PAINTING_BIT(WM_Skirt),
@@ -202,7 +202,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"student", PB_Man, false, PERSON_CLOTHS,
+		"student", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Beanie) | PAINTING_BIT(WH_LongHair) | PAINTING_BIT(WH_Bob) | PAINTING_BIT(WH_Wrap),
 		PAINTING_BIT(WT_SchoolBlazer),
 		PAINTING_BIT(WM_SuitTrousers) | PAINTING_BIT(WM_SlimTrousers),
@@ -210,7 +210,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"teenager", PB_Woman, false, PERSON_CLOTHS,
+		"teenager", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_SchoolCap) | PAINTING_BIT(WH_Cap) | PAINTING_BIT(WH_Beanie),
 		PAINTING_BIT(WT_SchoolBlazer),
 		PAINTING_BIT(WM_Skirt),
@@ -218,7 +218,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_Rucksack),
 	},
 	{
-		"pilot", PB_Man, false, PERSON_CLOTHS,
+		"pilot", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Goggles) | PAINTING_BIT(WH_Visor) | PAINTING_BIT(WH_Headset),
 		PAINTING_BIT(WT_HoodedTop) | PAINTING_BIT(WT_CroppedJacket),
 		PAINTING_BIT(WM_CargoTrousers),
@@ -226,7 +226,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"loader", PB_Woman, false, PERSON_CLOTHS,
+		"loader", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Hood),
 		PAINTING_BIT(WT_PaddedJacket) | PAINTING_BIT(WT_HoodedTop),
 		PAINTING_BIT(WM_SlimTrousers),
@@ -234,7 +234,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"docker", PB_Man, false, PERSON_CLOTHS,
+		"docker", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Cap) | PAINTING_BIT(WH_SchoolCap),
 		PAINTING_BIT(WT_TShirt) | PAINTING_BIT(WT_WorkShirt),
 		PAINTING_BIT(WM_WorkTrousers),
@@ -242,7 +242,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"child", PB_Child, false, PERSON_CLOTHS,
+		"child", PB_Child, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Beanie) | PAINTING_BIT(WH_ShortHair) | PAINTING_BIT(WH_LongHair) | PAINTING_BIT(WH_Bob) | PAINTING_BIT(WH_TiedHair) | PAINTING_BIT(WH_Shaved) | PAINTING_BIT(WH_Mohawk) | PAINTING_BIT(WH_Cap) | PAINTING_BIT(WH_Hood) | PAINTING_BIT(WH_Wrap) | PAINTING_BIT(WH_Visor) | PAINTING_BIT(WH_Goggles) | PAINTING_BIT(WH_Headset) | PAINTING_BIT(WH_GasMask),
 		PAINTING_BIT(WT_PaddedJacket) | PAINTING_BIT(WT_CroppedJacket),
 		PAINTING_BIT(WM_CargoTrousers) | PAINTING_BIT(WM_SlimTrousers) | PAINTING_BIT(WM_SuitTrousers) | PAINTING_BIT(WM_WorkTrousers),
@@ -250,7 +250,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"schoolchild", PB_Child, false, PERSON_CLOTHS,
+		"schoolchild", PB_Child, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_SchoolCap) | PAINTING_BIT(WH_Cap),
 		PAINTING_BIT(WT_SchoolBlazer),
 		PAINTING_BIT(WM_Shorts) | PAINTING_BIT(WM_Skirt),
@@ -258,7 +258,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_Rucksack),
 	},
 	{
-		"homewoman", PB_Woman, false, PERSON_CLOTHS,
+		"homewoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TShirt),
 		PAINTING_BIT(WM_SlimTrousers),
@@ -266,7 +266,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"homewoman2", PB_Woman, false, PERSON_CLOTHS,
+		"homewoman2", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TShirt),
 		PAINTING_BIT(WM_Shorts),
@@ -274,7 +274,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"officewoman", PB_Woman, false, PERSON_CLOTHS,
+		"officewoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_SuitJacket),
 		PAINTING_BIT(WM_SuitTrousers),
@@ -282,7 +282,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"workwoman", PB_Woman, false, PERSON_CLOTHS,
+		"workwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_WorkShirt),
 		PAINTING_BIT(WM_WorkTrousers),
@@ -290,7 +290,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_ToolRoll),
 	},
 	{
-		"boilerwoman", PB_Woman, false, PERSON_CLOTHS,
+		"boilerwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LampHelmet) | PAINTING_BIT(WH_Helmet),
 		PAINTING_BIT(WT_BoilerSuit),
 		PAINTING_BIT(WM_BoilerSuit),
@@ -298,7 +298,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"guardwoman", PB_Woman, true, PERSON_CLOTHS,
+		"guardwoman", PB_Woman, true, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Visor) | PAINTING_BIT(WH_Helmet),
 		PAINTING_BIT(WT_Armour),
 		PAINTING_BIT(WM_Armour),
@@ -306,7 +306,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"medicwoman", PB_Woman, false, PERSON_CLOTH_MEDICAL,
+		"medicwoman", PB_Woman, false, false, PERSON_CLOTH_MEDICAL,
 		0,
 		PAINTING_BIT(WT_Coat),
 		PAINTING_BIT(WM_Coat),
@@ -314,7 +314,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"homeman", PB_Man, false, PERSON_CLOTHS,
+		"homeman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TShirt),
 		PAINTING_BIT(WM_SlimTrousers) | PAINTING_BIT(WM_Shorts),
@@ -322,7 +322,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"robeman", PB_Man, false, PERSON_CLOTHS,
+		"robeman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Robe),
 		PAINTING_BIT(WM_Robe),
@@ -330,7 +330,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"robewoman", PB_Woman, false, PERSON_CLOTHS,
+		"robewoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Robe),
 		PAINTING_BIT(WM_Robe),
@@ -338,7 +338,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"medicman", PB_Man, false, PERSON_CLOTH_MEDICAL,
+		"medicman", PB_Man, false, false, PERSON_CLOTH_MEDICAL,
 		0,
 		PAINTING_BIT(WT_Coat),
 		PAINTING_BIT(WM_Coat),
@@ -346,7 +346,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"medicoveralls", PB_Man, false, PERSON_CLOTH_MEDICAL,
+		"medicoveralls", PB_Man, false, false, PERSON_CLOTH_MEDICAL,
 		0,
 		PAINTING_BIT(WT_BoilerSuit),
 		PAINTING_BIT(WM_BoilerSuit),
@@ -354,7 +354,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"hoodchild", PB_Child, false, PERSON_CLOTHS,
+		"hoodchild", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_HoodedTop),
 		PAINTING_BIT(WM_SlimTrousers),
@@ -362,7 +362,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"dresschild", PB_Child, false, PERSON_CLOTHS,
+		"dresschild", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Dress),
 		PAINTING_BIT(WM_Dress),
@@ -370,7 +370,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"homechild", PB_Child, false, PERSON_CLOTHS,
+		"homechild", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TShirt),
 		PAINTING_BIT(WM_Shorts) | PAINTING_BIT(WM_SlimTrousers),
@@ -378,7 +378,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"coatman", PB_Man, false, PERSON_CLOTHS,
+		"coatman", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Visor),
 		PAINTING_BIT(WT_Coat),
 		PAINTING_BIT(WM_Coat),
@@ -386,7 +386,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"coatwoman", PB_Woman, false, PERSON_CLOTHS,
+		"coatwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Coat),
 		PAINTING_BIT(WM_Coat),
@@ -394,7 +394,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"suitwoman", PB_Woman, false, PERSON_CLOTHS,
+		"suitwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TightSuit),
 		PAINTING_BIT(WM_TightTrousers),
@@ -402,7 +402,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"suitman", PB_Man, false, PERSON_CLOTHS,
+		"suitman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_TightSuit),
 		PAINTING_BIT(WM_TightTrousers),
@@ -410,7 +410,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"suitwoman2", PB_Woman, false, PERSON_CLOTHS,
+		"suitwoman2", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LongHair),
 		PAINTING_BIT(WT_TightSuit),
 		PAINTING_BIT(WM_TightTrousers),
@@ -418,7 +418,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"meshwoman", PB_Woman, false, PERSON_CLOTHS,
+		"meshwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_MeshTop),
 		PAINTING_BIT(WM_TightTrousers),
@@ -426,7 +426,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"meshman", PB_Man, false, PERSON_CLOTHS,
+		"meshman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_MeshTop),
 		PAINTING_BIT(WM_CargoTrousers),
@@ -434,7 +434,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"meshwoman2", PB_Woman, false, PERSON_CLOTHS,
+		"meshwoman2", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_CroppedJacket),
 		PAINTING_BIT(WM_MeshLeggings),
@@ -442,7 +442,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"gangwoman", PB_Woman, false, PERSON_CLOTHS,
+		"gangwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LongHair),
 		PAINTING_BIT(WT_GangJacket),
 		PAINTING_BIT(WM_StrappedTrousers),
@@ -450,7 +450,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"gangman", PB_Man, false, PERSON_CLOTHS,
+		"gangman", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Mohawk),
 		PAINTING_BIT(WT_GangJacket),
 		PAINTING_BIT(WM_StrappedTrousers),
@@ -458,7 +458,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"gangwoman2", PB_Woman, false, PERSON_CLOTHS,
+		"gangwoman2", PB_Woman, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_LongHair),
 		PAINTING_BIT(WT_GangJacket),
 		PAINTING_BIT(WM_StrappedTrousers),
@@ -466,7 +466,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"gangman2", PB_Man, false, PERSON_CLOTHS,
+		"gangman2", PB_Man, false, false, PERSON_CLOTHS,
 		PAINTING_BIT(WH_Shaved),
 		PAINTING_BIT(WT_GangJacket),
 		PAINTING_BIT(WM_StrappedTrousers),
@@ -474,7 +474,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"towelwoman", PB_Woman, false, PERSON_CLOTHS,
+		"towelwoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Bare),
 		PAINTING_BIT(WM_Towel),
@@ -482,7 +482,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"towelman", PB_Man, false, PERSON_CLOTHS,
+		"towelman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Bare),
 		PAINTING_BIT(WM_Towel),
@@ -490,7 +490,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"barewoman", PB_Woman, false, PERSON_CLOTHS,
+		"barewoman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Bare),
 		PAINTING_BIT(WM_Bare),
@@ -498,7 +498,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"bareman", PB_Man, false, PERSON_CLOTHS,
+		"bareman", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		PAINTING_BIT(WT_Bare),
 		PAINTING_BIT(WM_Bare),
@@ -506,7 +506,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"prisonman", PB_Man, false, PERSON_CLOTH_PRISONER,
+		"prisonman", PB_Man, false, false, PERSON_CLOTH_PRISONER,
 		0,
 		PAINTING_BIT(WT_PrisonOveralls),
 		PAINTING_BIT(WM_PrisonOveralls),
@@ -514,7 +514,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"prisonwoman", PB_Woman, false, PERSON_CLOTH_PRISONER,
+		"prisonwoman", PB_Woman, false, false, PERSON_CLOTH_PRISONER,
 		0,
 		PAINTING_BIT(WT_PrisonOveralls),
 		PAINTING_BIT(WM_PrisonOveralls),
@@ -522,7 +522,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"warderman", PB_Man, false, PERSON_CLOTH_WARDER,
+		"warderman", PB_Man, false, false, PERSON_CLOTH_WARDER,
 		PAINTING_BIT(WH_PeakedCap),
 		PAINTING_BIT(WT_WarderUniform),
 		PAINTING_BIT(WM_WarderUniform),
@@ -530,7 +530,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"warderwoman", PB_Woman, false, PERSON_CLOTH_WARDER,
+		"warderwoman", PB_Woman, false, false, PERSON_CLOTH_WARDER,
 		PAINTING_BIT(WH_PeakedCap),
 		PAINTING_BIT(WT_WarderUniform),
 		PAINTING_BIT(WM_WarderUniform),
@@ -538,7 +538,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"streetmedicman", PB_Man, false, PERSON_CLOTH_STREET_MEDIC,
+		"streetmedicman", PB_Man, false, false, PERSON_CLOTH_STREET_MEDIC,
 		PAINTING_BIT(WH_ShortHair),
 		PAINTING_BIT(WT_MedicJacket),
 		PAINTING_BIT(WM_WorkTrousers),
@@ -546,7 +546,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"streetmedicwoman", PB_Woman, false, PERSON_CLOTH_STREET_MEDIC,
+		"streetmedicwoman", PB_Woman, false, false, PERSON_CLOTH_STREET_MEDIC,
 		PAINTING_BIT(WH_LongHair),
 		PAINTING_BIT(WT_MedicJacket),
 		PAINTING_BIT(WM_SlimTrousers),
@@ -554,7 +554,31 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		0,
 	},
 	{
-		"pack radio woman", PB_Woman, false, PERSON_CLOTHS,
+		"tiedwoman", PB_Woman, false, false, PERSON_CLOTHS,
+		PAINTING_BIT(WH_TiedHair),
+		0,
+		0,
+		0,
+		0,
+	},
+	{
+		"bobwoman", PB_Woman, false, false, PERSON_CLOTHS,
+		PAINTING_BIT(WH_Bob),
+		0,
+		0,
+		0,
+		0,
+	},
+	{
+		"shortwoman", PB_Woman, false, false, PERSON_CLOTHS,
+		PAINTING_BIT(WH_ShortHair),
+		0,
+		0,
+		0,
+		0,
+	},
+	{
+		"pack radio woman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -562,7 +586,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_RadioPack),
 	},
 	{
-		"pack radio child", PB_Child, false, PERSON_CLOTHS,
+		"pack radio child", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -570,7 +594,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_RadioPack),
 	},
 	{
-		"pack box woman", PB_Woman, false, PERSON_CLOTHS,
+		"pack box woman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -578,7 +602,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_CouriersBox),
 	},
 	{
-		"pack box child", PB_Child, false, PERSON_CLOTHS,
+		"pack box child", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -586,7 +610,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_CouriersBox),
 	},
 	{
-		"pack roll man", PB_Man, false, PERSON_CLOTHS,
+		"pack roll man", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -594,7 +618,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_ToolRoll),
 	},
 	{
-		"pack roll child", PB_Child, false, PERSON_CLOTHS,
+		"pack roll child", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -602,7 +626,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_ToolRoll),
 	},
 	{
-		"pack blanket man", PB_Man, false, PERSON_CLOTHS,
+		"pack blanket man", PB_Man, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -610,7 +634,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_Blanket),
 	},
 	{
-		"pack blanket woman", PB_Woman, false, PERSON_CLOTHS,
+		"pack blanket woman", PB_Woman, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -618,7 +642,7 @@ const SPersonPainting	gasPersonPaintings[PERSON_PAINTINGS] =
 		PAINTING_BIT(WP_Blanket),
 	},
 	{
-		"pack blanket child", PB_Child, false, PERSON_CLOTHS,
+		"pack blanket child", PB_Child, false, false, PERSON_CLOTHS,
 		0,
 		0,
 		0,
@@ -919,6 +943,21 @@ const SPaintingJoints	gaaasPaintingJoints[PERSON_PAINTINGS][PERSON_FACES][PAINTI
 	{
 		{{{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{-2, -23, -3}, {-1, -18, -1}}, {{-2, -23, -3}, {-1, -18, -1}}, {{-2, -23, -3}, {-1, -18, -1}}, {{0, -21, 0}, {0, -17, 1}}, {{0, -21, 0}, {0, -17, 1}}, {{0, -21, 0}, {0, -17, 1}}, {{0, -22, 0}, {1, -17, 1}}, {{0, -22, 0}, {1, -17, 1}}, {{0, -22, 0}, {1, -17, 1}}, {{0, -19, 0}, {2, -16, 4}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -9, 0}, {5, -14, 8}}, {{0, -9, 0}, {5, -14, 8}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{-2, -23, -3}, {5, -14, 8}}, {{-2, -23, -3}, {5, -14, 8}}, {{-2, -23, -3}, {5, -14, 8}}, {{-2, -23, -3}, {5, -14, 8}}, {{0, -22, 0}, {0, -18, 0}}, {{-3, -23, -5}, {8, -11, 12}}, {{-3, -23, -5}, {8, -11, 12}}, {{-3, -23, -5}, {8, -11, 12}}, {{-2, -23, -3}, {5, -14, 8}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {1, -17, 1}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -3, 0}, {-12, -9, -19}}, {{0, -21, 0}, {0, -17, 1}}, {{0, -22, 0}, {0, -17, 1}}, {{0, -22, 0}, {0, -18, 1}}, {{0, -22, 0}, {0, -17, 1}}, {{0, -21, 0}, {0, -17, 1}}, {{0, -22, 0}, {0, -17, 1}}, {{0, -22, 0}, {0, -18, 1}}, {{0, -22, 0}, {0, -17, 1}}, {{0, -19, 0}, {2, -16, 4}}, {{0, -21, 0}, {2, -16, 4}}, {{0, -22, 0}, {2, -16, 4}}, {{0, -21, 0}, {2, -16, 4}}, {{0, -19, 0}, {2, -16, 4}}, {{0, -21, 0}, {3, -16, 4}}, {{0, -22, 0}, {3, -16, 4}}, {{0, -21, 0}, {2, -16, 4}}},
 		{{{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{2, -21, 3}, {1, -17, 1}}, {{2, -21, 3}, {1, -17, 1}}, {{2, -21, 3}, {1, -17, 1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -22, 0}, {-1, -18, -1}}, {{0, -22, 0}, {-1, -18, -1}}, {{0, -22, 0}, {-1, -18, -1}}, {{0, -19, 0}, {-2, -19, -4}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -9, 0}, {-5, -19, -8}}, {{0, -9, 0}, {-5, -19, -8}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -14, 0}, {0, -17, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {0, -18, 0}}, {{2, -21, 3}, {-5, -19, -8}}, {{2, -21, 3}, {-5, -19, -8}}, {{2, -21, 3}, {-5, -19, -8}}, {{2, -21, 3}, {-5, -19, -8}}, {{0, -22, 0}, {0, -18, 0}}, {{3, -20, 5}, {-8, -18, -12}}, {{3, -20, 5}, {-8, -18, -12}}, {{3, -20, 5}, {-8, -18, -12}}, {{2, -21, 3}, {-5, -19, -8}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -22, 0}, {-1, -18, -1}}, {{0, -22, 0}, {0, -18, 0}}, {{0, -3, 0}, {12, 3, 19}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -22, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -22, 0}, {0, -18, -1}}, {{0, -21, 0}, {0, -18, -1}}, {{0, -19, 0}, {-2, -19, -4}}, {{0, -20, 0}, {-2, -19, -4}}, {{0, -21, 0}, {-2, -19, -4}}, {{0, -20, 0}, {-2, -19, -4}}, {{0, -19, 0}, {-2, -19, -4}}, {{0, -20, 0}, {-2, -19, -4}}, {{0, -21, 0}, {-2, -19, -4}}, {{0, -20, 0}, {-2, -19, -4}}},
+	},
+	//Tiedwoman
+	{
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {-12, -9, -19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {12, 3, 19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
+	},
+	//Bobwoman
+	{
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {-12, -9, -19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {12, 3, 19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
+	},
+	//Shortwoman
+	{
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {-12, -9, -19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
+		{{{0, -22, 0}, {0, -18, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, -3, 0}, {12, 3, 19}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}}},
 	},
 	//Pack radio woman
 	{

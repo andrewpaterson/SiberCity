@@ -67,7 +67,7 @@ bool FindPeople(CListOf<EPaintedPerson>* pcDest, int iNames, char** aszNames)
 		}
 		pcDest->Add(ePerson);
 	}
-	for (i = PN_None + 1; (iNames == 0) && (i < PN_Max); i++)
+	for (i = PN_None + 1; (iNames == 0) && (i < PN_Whole); i++)
 	{
 		pcDest->Add((EPaintedPerson)i);
 	}
