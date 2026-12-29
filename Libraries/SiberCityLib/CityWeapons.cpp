@@ -389,6 +389,84 @@ void CCityBehaviour::PassShotMarks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It's remembered for as long as there's something of it to see.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
+{
+	SShotFired	sShot;
+
+	if (mbRunningUp)
+	{
+		return;
+	}
+	sShot.uiTick = muiTicks;
+	sShot.uiWho = uiWho;
+	sShot.uiAt = uiAt;
+	sShot.uiWeapon = uiWeapon;
+	masShotsFired.Add(&sShot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassShotsFired(void)
+{
+	while ((masShotsFired.NumElements() > 0) && (muiTicks - masShotsFired.Get(0)->uiTick > TICKS_IN_MINUTE))
+	{
+		masShotsFired.RemoveAt(0);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The last by them, or NULL if they haven't fired in this last minute.
+//
+//////////////////////////////////////////////////////////////////////////
+SShotFired* CCityBehaviour::FindShotBy(uint16 uiWho)
+{
+	size	ui;
+
+	for (ui = masShotsFired.NumElements(); ui > 0; ui--)
+	{
+		if (masShotsFired.Get(ui - 1)->uiWho == uiWho)
+		{
+			return masShotsFired.Get(ui - 1);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityBehaviour::NumShotsFired(void) const { return masShotsFired.NumElements(); }
+SShotFired* CCityBehaviour::GetShotFired(size ui) { return masShotsFired.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has just fired still has it out, whatever they do next, unless they're down.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetInHand(uint16 uiWho)
+{
+	SShotFired*	psShot;
+
+	psShot = FindShotBy(uiWho);
+	return ((psShot != NULL) && (GetCreature(uiWho)->uiLife == CLF_Well)) ? psShot->uiWeapon : CPersonWorld::GetInHand(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Out of doors it's heard streets away.  Indoors nobody can tell where it was.
 //
 //////////////////////////////////////////////////////////////////////////

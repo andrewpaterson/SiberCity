@@ -343,6 +343,7 @@ protected:
 	CArrayTemplate<SBrokenThing>	masBroken;
 	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
+	CArrayTemplate<SShotFired>		masShotsFired;		//The same, of the last minute.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -443,6 +444,7 @@ public:
 	SInt32Vec3			GetChest(uint16 uiWho);
 	bool				FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int32 iMost, SInt32Vec3* psHit);
 	void				PassShotMarks(void);
+	void				PassShotsFired(void);
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
@@ -450,6 +452,7 @@ public:
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
 	void				LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) override;
+	void				Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon) override;
 	int32				GetHeardFar(uint16 uiWho, uint16 uiOther) override;
 	bool				MayTakeFright(uint16 uiWho) override;
 	bool				IsRegistered(uint32 uiItem) override;
@@ -500,6 +503,10 @@ public:
 	bool				IsInStreet(uint16 uiWho);
 	size				NumShotMarks(void) const;
 	SShotMark*			GetShotMark(size ui);
+	size				NumShotsFired(void) const;
+	SShotFired*			GetShotFired(size ui);
+	SShotFired*			FindShotBy(uint16 uiWho);
+	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
 	uint16				GetCarTakenBy(uint16 uiWho);
 	bool				IsDrivingAway(uint16 uiWho);

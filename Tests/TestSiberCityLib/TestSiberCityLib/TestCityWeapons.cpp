@@ -304,7 +304,13 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		}
 		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
 		uiBefore = pcPeople->NumHurts();
+		AssertTrue(pcPeople->FindShotBy(uiWho) == NULL);
 		pcPeople->Shoot(uiWho, uiAt);
+		AssertTrue(pcPeople->FindShotBy(uiWho) != NULL);
+		AssertInt(uiAt, pcPeople->FindShotBy(uiWho)->uiAt);
+		AssertInt(WE_Automatic, pcPeople->FindShotBy(uiWho)->uiWeapon);
+		AssertInt(0, (int32)(pcPeople->GetTicks() - pcPeople->FindShotBy(uiWho)->uiTick));
+		AssertInt(WE_Automatic, pcPeople->GetInHand(uiWho));
 		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 		{
 			iFrightened += ((pcPeople->GetTaskOf(ui) == PTA_GetDown) || (pcPeople->GetTaskOf(ui) == CTA_Leave)) ? 1 : 0;
@@ -320,6 +326,10 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		}
 		iMarks = Greater(iMarks, (int32)pcPeople->NumShotMarks());
 		TickMinutes(&pSimulation, 20);
+		for (uiHurt = 0; uiHurt < pcPeople->NumShotsFired(); uiHurt++)
+		{
+			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShotFired(uiHurt)->uiTick <= TICKS_IN_MINUTE);
+		}
 	}
 	gcLogger.Info2("Of ", IntToString(iShots), " who shot at somebody in the street ", IntToString(iShot), " were hit in all, ", IntToString(iFrightened), " ran or got down, and there were ", IntToString(iMarks), " marks of it", NULL);
 	AssertTrue(iShots > TEST_SHOTS / 2);

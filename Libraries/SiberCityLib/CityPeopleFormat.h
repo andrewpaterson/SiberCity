@@ -168,6 +168,16 @@ struct SShotMark
 DATA_OF_FIXED_WIDTH(SShotMark, 16);
 
 
+//Somebody fired, not long ago.  It isn't saved.
+struct SShotFired
+{
+	uint32	uiTick;		//CCityBehaviour::GetTicks as it was then.
+	uint16	uiWho;
+	uint16	uiAt;
+	uint8	uiWeapon;	//EWeapon.
+};
+
+
 //Somebody who's been told the code of a door that isn't theirs.
 struct SToldCode
 {
