@@ -37,6 +37,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
@@ -380,8 +381,11 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	CAreaMovers				cMovers;
 	CAreaChanges			cChanges;
 	CAreaDoors				cDoors;
+	CCityAir				cAir;
+	CCitySmoke				cSmoke;
 	Ptr<CCityArea>			pArea;
 	char					szFileName[1024];
+	int64					iMilliseconds;
 	int32					iFrame;
 	int32					iTick;
 	bool					bResult;
@@ -390,29 +394,37 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
+	cAir.Init(&pcMaker->mcGrid, false);
+	cSmoke.Init(&pcMaker->mcGrid);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = true;
 	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
 	iFrame = 0;
+	iMilliseconds = 0;
 	do
 	{
 		cChanges.Choose(pArea, &pSimulation, pSimulation->GetTicks());
 		cDoors.Choose(pArea, &pSimulation, pSimulation->GetTicks());
 		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks());
-		pArea->Draw(&cMovers);
+		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
+		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cMovers);
+		pArea->Draw(&cSmoke);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
 		{
 			pSimulation->Tick();
+			iMilliseconds += 1000 / SIMULATION_TICKS_IN_SECOND;
 		}
 		iFrame++;
 	}
 	while (bResult && (iFrame < psOptions->iFrames));
 	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
 	pArea = NULL;
+	cSmoke.Kill();
+	cAir.Kill();
 	cDoors.Kill();
 	cChanges.Kill();
 	cMovers.Kill();

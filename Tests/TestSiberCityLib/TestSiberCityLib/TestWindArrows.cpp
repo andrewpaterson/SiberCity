@@ -39,7 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Those that are shown are in streets and near what's looked at, some of them stirred, and each goes the way that it points.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckArrowsMove(CWindArrows* pcArrows, CCityArea* pcArea, CCitySimulation* pcSimulation)
+static void CheckArrowsMove(CWindArrows* pcArrows, CCityAir* pcAir, CCityArea* pcArea, CCitySimulation* pcSimulation)
 {
 	CArrayTemplate<SFloat32Vec2>	asWere;
 	SWindArrow*						psArrow;
@@ -71,7 +71,8 @@ static void CheckArrowsMove(CWindArrows* pcArrows, CCityArea* pcArea, CCitySimul
 			*asWere.Get(ui) = pcArrows->GetArrow(ui)->sPlace;
 		}
 		pcSimulation->Tick();
-		pcArrows->Find(pcArea, pcSimulation->GetTraffic(), i * TEST_ARROWS_TICK, NULL);
+		pcAir->MoveTo(i * TEST_ARROWS_TICK, sMiddle, pcSimulation->GetTraffic());
+		pcArrows->Find(pcArea, i * TEST_ARROWS_TICK, NULL);
 		for (ui = 0; ui < pcArrows->NumArrows(); ui++)
 		{
 			psArrow = pcArrows->GetArrow(ui);
@@ -176,6 +177,7 @@ void TestWindArrowsOverArea(void)
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pOne;
 	Ptr<CCityArea>			pMany;
+	CCityAir				cAir;
 	CWindArrows				cArrows;
 	CArrayTemplate<uint32>	auiPlain;
 	CArrayTemplate<uint32>	auiArrows;
@@ -199,8 +201,9 @@ void TestWindArrowsOverArea(void)
 	pMany->Show(sMiddle, 1);
 	KeepColours(pOne->GetImage(), &auiPlain);
 
-	cArrows.Init(&cMaker.mcGrid);
-	CheckArrowsMove(&cArrows, &pOne, &pSimulation);
+	cAir.Init(&cMaker.mcGrid);
+	cArrows.Init(&cMaker.mcGrid, &cAir);
+	CheckArrowsMove(&cArrows, &cAir, &pOne, &pSimulation);
 	CheckArrowsHidden(&cArrows, &pOne);
 
 	pOne->Draw(&cArrows);
@@ -212,7 +215,7 @@ void TestWindArrowsOverArea(void)
 
 	for (i = 0; i < 2; i++)
 	{
-		cArrows.Find(&pOne, pSimulation->GetTraffic(), (TEST_ARROWS_TICKS - 1) * TEST_ARROWS_TICK, NULL);
+		cArrows.Find(&pOne, (TEST_ARROWS_TICKS - 1) * TEST_ARROWS_TICK, NULL);
 		pOne->Draw(&cArrows);
 		if (i == 0)
 		{
@@ -226,6 +229,7 @@ void TestWindArrowsOverArea(void)
 	AssertInt(0, CountChangedColours(pOne->GetImage(), &auiPlain));
 
 	cArrows.Kill();
+	cAir.Kill();
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	pMany = NULL;

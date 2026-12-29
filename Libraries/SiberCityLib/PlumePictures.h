@@ -23,32 +23,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ColourPicture.h"
 
 
-#define STEAM_FRAMES		24
-#define STEAM_WIDTH			28
-#define STEAM_HEIGHT		56
 #define FLAME_FRAMES		8
 #define FLAME_WIDTH			14
 #define FLAME_HEIGHT		18
 #define PLUME_FRAME_TICKS	2
 
 
-//Steam and flames, each a few frames that go round, made here and not painted.  What they rise from is at the middle of
-//their pictures' bottom row.  Steam is thin: the top byte of its colours is how much of it there is, of 255.
+//Flames, a few frames that go round, made here and not painted.  What they rise from is at the middle of their pictures'
+//bottom row.
 class CPlumePictures
 {
 protected:
-	CColourPicture		macSteam[STEAM_FRAMES];
 	CColourPicture		macFlames[FLAME_FRAMES];
 
 public:
 	void				Init(void);
 	void				Kill(void);
 
-	CColourPicture*		GetSteam(uint32 uiFrame);
 	CColourPicture*		GetFlame(uint32 uiFrame);
 
 protected:
-	void				DrawSteam(CColourPicture* pcDest, int32 iFrame);
 	void				DrawFlame(CColourPicture* pcDest, int32 iFrame);
 };
 

@@ -1,6 +1,7 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: step 6f1, the live flame, when you say so and once its trial's folder is on this computer (~/tmp/flame there)
-Waiting on you: that folder, from the Linux PC that has it; the word to start; and whether smoke leaves haze (6c)
+Next: you look at the smoke and steam (6c and f3). Then step 6f1, the live flame, once its trial's folder is on this
+  computer (~/tmp/flame there)
+Waiting on you: that look; and the folder, from the Linux PC that has it
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -103,8 +104,9 @@ Steps
      and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
-   The order: f1, f2 and f4 (the oil drums' live flame, and then in the wind); c with f3 (smoke and steam); a (light); f5 to
-   f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use them.
+   The order: c with f3 (smoke and steam), built; f1, f2, f4 and f4b (the oil drums' live flame, then in the wind, then with
+   black smoke); a (light); f5 to f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use
+   them.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
       mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
@@ -127,19 +129,21 @@ Steps
       - The arrows have a CCityAir of their own, made when W is first pressed. What uses the wind next puts one in
         CCityWindow for all of them, and calls MoveTo before the area's drawn. The trees' one number is worked out from
         GetWind then.
-   c. White smoke from the chimneys, which have none now, and steam (f3) in place of its 24 drawn frames, which are faint
-      and don't know the wind. Both are partly see-through. Tried 2026-12-29 outside the game: the films and the code are in
-      ~/tmp/smoke. City 1 has 56 chimneys, 456 vents in the street and about 530 on roofs that steam.
+   c. White smoke from the chimneys, which had none, and steam (f3) in place of its 24 drawn frames, which were faint and
+      didn't know the wind. BUILT 2026-12-29, on your word: CCitySmoke, over the area after the people and vehicles. City 1
+      has 56 chimneys, 456 vents in the street and about 530 on roofs that steam. The trial's films are in ~/tmp/smoke.
       - Smoke has no cells of its own. A puff is a point that rises, spreads and asks the air where it is, so it goes from
-        the street's fine cells into the city's coarse ones by itself. It asks 5 times a second and not in every tick.
+        the street's fine cells into the city's coarse ones by itself. It asks 5 times a second and goes straight on between.
       - Only plumes that may be seen are worked out. The wind's last 10 seconds are kept, so one that comes into view is
-        worked out from them, as if it had always been there. That's up to about 2 ms, once, for 29 of them.
-      - The gaps between puffs are filled, or a strong wind makes beads of them. What's inside a building's wall climbs it.
+        worked out from them, as if it had always been there: within a metre of where it'd be.
+      - The gaps between puffs are filled, or a strong wind makes beads of them. What would go into a building goes up its
+        wall.
       - All puffs are added up for each pixel, behind what's nearer, and mixed in once, in four flat thicknesses.
-      - Moving, adding up and mixing take 0.5 to 1.2 ms a frame with one thread. The last two can be shared among threads.
-      - Haze: what's left of a puff goes into the coarse cells, which carry it on until it's gone, so that it lies in still
-        yards. Looked up for each pixel it took 6.3 ms; from a small table that's made as the wind steps, 0.7 to 1 ms and
-        2 ms on the air's thread 5 times a second. It hardly shows, even where there's most. Yours to decide.
+      - A kind of smoke is a row in a table: how long it lasts, how it rises and spreads, how thick it is and its tone, from
+        black by steam's grey to white.
+      - Left out: haze, where what's left of a puff goes into the coarse cells and lies in still yards. It took as long as
+        all the rest and hardly showed. It may come back as fog or smog, much thicker.
+      - The city's air is in CCityWindow for everything now, and W's arrows use it.
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
       by script, and one is tried first: bent pixels may look torn.
    e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
@@ -185,10 +189,13 @@ f1. The live flame: CFlameField and CLiveFlames, moved onto step 2's drawer with
     which is none until f4. STOP here: you look at it.
 f2. One fluid for the wind and the flame, if they can share it. CAirSheet carries air, balances the pressure and has solid
     walls already. The flame needs what keeps its curls turning as well. Both stay as they are, the flame to the pixel.
-f3. Steam that drifts and thins in the wind, partly see-through, with c's white smoke, as it's described there. STOP here:
-    you look at both.
+f3. Steam that drifts and thins in the wind, partly see-through. BUILT 2026-12-29 with c's white smoke, as it's described
+    there. STOP here: you look at both.
 f4. Flames ask CCityAir's GetAir, which has what the traffic stirs in it. They lean, stream out and lose their sparks
     downwind, and their own gusts get smaller, or they'd be pushed twice. STOP here: you look at it.
+f4b. Black smoke from the fires, which you asked for on 2026-12-29: one more row in CCitySmoke's table, that leaves from the
+    flame's top where the wind has put it. The oil drums outdoors have it. STOP here: you look at it. Whether fires indoors
+    smoke as well is asked then, as nothing blows it out of a room.
 f5. Fire drums: the live flame, with no wind as they're indoors. Their pictures lose the painted flame and keep the glow
     through the holes in the drum. STOP here: you look at it.
 f6. Furnaces: a small live fire in the mouth that never comes out past its edges, where the mouth is seen.

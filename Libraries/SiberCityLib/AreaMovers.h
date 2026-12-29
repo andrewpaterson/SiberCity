@@ -63,7 +63,7 @@ struct SAreaMover
 };
 
 
-//What moves in a city, its people, its vehicles, steam, flames and radar dishes that turn, drawn over a picture of an
+//What moves in a city, its people, its vehicles, flames and radar dishes that turn, drawn over a picture of an
 //area of it, behind whatever is in front of them.  They're found first (Find), and then each of the area's threads draws
 //what of them is in its rows.  One person can be marked, and is outlined brightly, even through whatever's in front of them.
 class CAreaMovers : public CAreaOver

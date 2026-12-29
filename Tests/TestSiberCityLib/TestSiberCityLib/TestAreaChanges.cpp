@@ -315,8 +315,8 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Steam is thin and flames aren't, no frame is empty or like the one
-// before it, and the last goes on to the first.
+// Flames aren't thin, no frame is empty or like the one before it, and
+// the last goes on to the first.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPlumePictures(void)
@@ -324,7 +324,6 @@ void TestPlumePictures(void)
 	CPlumePictures	cPlumes;
 	CColourPicture*	pcPicture;
 	CColourPicture*	pcNext;
-	int32			iKind;
 	uint32			uiFrame;
 	int32			iThin;
 	int32			iUnlike;
@@ -332,27 +331,24 @@ void TestPlumePictures(void)
 	int32			y;
 
 	cPlumes.Init();
-	for (iKind = 0; iKind < 2; iKind++)
+	for (uiFrame = 0; uiFrame < FLAME_FRAMES; uiFrame++)
 	{
-		for (uiFrame = 0; uiFrame < (uint32)((iKind == 0) ? STEAM_FRAMES : FLAME_FRAMES); uiFrame++)
+		pcPicture = cPlumes.GetFlame(uiFrame);
+		pcNext = cPlumes.GetFlame(uiFrame + 1);
+		iThin = 0;
+		iUnlike = 0;
+		for (y = 0; y < pcPicture->GetHeight(); y++)
 		{
-			pcPicture = (iKind == 0) ? cPlumes.GetSteam(uiFrame) : cPlumes.GetFlame(uiFrame);
-			pcNext = (iKind == 0) ? cPlumes.GetSteam(uiFrame + 1) : cPlumes.GetFlame(uiFrame + 1);
-			iThin = 0;
-			iUnlike = 0;
-			for (y = 0; y < pcPicture->GetHeight(); y++)
+			for (x = 0; x < pcPicture->GetWidth(); x++)
 			{
-				for (x = 0; x < pcPicture->GetWidth(); x++)
-				{
-					iThin += ((pcPicture->Get(x, y) != COLOUR_CLEAR) && ((pcPicture->Get(x, y) >> 24) != 255)) ? 1 : 0;
-					iUnlike += (pcPicture->Get(x, y) != pcNext->Get(x, y)) ? 1 : 0;
-				}
+				iThin += ((pcPicture->Get(x, y) != COLOUR_CLEAR) && ((pcPicture->Get(x, y) >> 24) != 255)) ? 1 : 0;
+				iUnlike += (pcPicture->Get(x, y) != pcNext->Get(x, y)) ? 1 : 0;
 			}
-			AssertInt((iKind == 0) ? (int32)pcPicture->NumDrawn() : 0, iThin);
-			AssertTrue((pcPicture->NumDrawn() > 40) && (iUnlike > 10));
 		}
+		AssertInt(0, iThin);
+		AssertTrue((pcPicture->NumDrawn() > 40) && (iUnlike > 10));
 	}
-	AssertTrue(cPlumes.GetSteam(STEAM_FRAMES) == cPlumes.GetSteam(0));
+	AssertTrue(cPlumes.GetFlame(FLAME_FRAMES) == cPlumes.GetFlame(0));
 	cPlumes.Kill();
 }
 

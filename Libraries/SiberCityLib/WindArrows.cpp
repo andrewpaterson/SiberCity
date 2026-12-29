@@ -46,14 +46,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About a third of a second: the city's wind is blown for a while first.
+// About a sixth of a second: the wind of the air that has no traffic is blown for a while first.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWindArrows::Init(CCityGrid* pcGrid)
+void CWindArrows::Init(CCityGrid* pcGrid, CCityAir* pcAir)
 {
 	mpcGrid = pcGrid;
 	mpcUnder = NULL;
-	mcAir.Init(pcGrid);
+	mpcAir = pcAir;
 	mcCalm.Init(pcGrid);
 	mcRandom.Init(ARROW_SEED);
 	masArrows.Init();
@@ -71,17 +71,16 @@ void CWindArrows::Kill(void)
 	masArrows.Kill();
 	mcRandom.Kill();
 	mcCalm.Kill();
-	mcAir.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The air at that moment, and where the arrows have gone with it since the last.  They're over the area as it is now, wherever
-// it was then.
+// Where the arrows have gone since the last moment with the air, which is moved to this one first.  They're over the area as it is
+// now, wherever it was then.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWindArrows::Find(CCityArea* pcArea, CCityTraffic* pcTraffic, int64 iMilliseconds, CAreaOver* pcUnder)
+void CWindArrows::Find(CCityArea* pcArea, int64 iMilliseconds, CAreaOver* pcUnder)
 {
 	SWindArrow*		psArrow;
 	SFloat32Vec2	sAir;
@@ -96,7 +95,6 @@ void CWindArrows::Find(CCityArea* pcArea, CCityTraffic* pcTraffic, int64 iMillis
 	mpcUnder = pcUnder;
 	sMiddle = pcArea->GetMiddle();
 	iReach = (pcArea->GetWidth() / CELL_HALF_WIDTH + pcArea->GetHeight() / CELL_HALF_HEIGHT) / 4 + 1;
-	mcAir.MoveTo(iMilliseconds, sMiddle, pcTraffic);
 	mcCalm.MoveTo(iMilliseconds, sMiddle, NULL);
 	iPast = ((miShown < 0) || (iMilliseconds < miShown)) ? 0 : (int32)((iMilliseconds - miShown > ARROW_MOST_STEP) ? ARROW_MOST_STEP : iMilliseconds - miShown);
 	miShown = iMilliseconds;
@@ -127,7 +125,7 @@ void CWindArrows::Find(CCityArea* pcArea, CCityTraffic* pcTraffic, int64 iMillis
 			continue;
 		}
 		sFine.Init((int32)(psArrow->sPlace.x * PATTERN_SIZE), (int32)(psArrow->sPlace.y * PATTERN_SIZE), mpcGrid->GetGroundHeight((int32)psArrow->sPlace.x, (int32)psArrow->sPlace.y) + ARROW_HIGH);
-		sAir = mcAir.GetAir(sFine, iMilliseconds);
+		sAir = mpcAir->GetAir(sFine, iMilliseconds);
 		sCalm = mcCalm.GetAir(sFine, iMilliseconds);
 		AimArrow(psArrow, pcArea, sAir, hypotf(sAir.x - sCalm.x, sAir.y - sCalm.y));
 		psArrow->sPlace.x += sAir.x * iPast / (1000 * CELL_METRES);
@@ -182,7 +180,7 @@ void CWindArrows::PlaceArrow(SWindArrow* psArrow, SInt32Vec2 sMiddle, int32 iRea
 //////////////////////////////////////////////////////////////////////////
 bool CWindArrows::IsInStreet(SFloat32Vec2 sPlace)
 {
-	return (sPlace.x >= 0.0f) && (sPlace.y >= 0.0f) && mpcGrid->IsInside((int32)sPlace.x, (int32)sPlace.y) && mcAir.GetCityWind()->IsStreet((int32)sPlace.x, (int32)sPlace.y);
+	return (sPlace.x >= 0.0f) && (sPlace.y >= 0.0f) && mpcGrid->IsInside((int32)sPlace.x, (int32)sPlace.y) && mpcAir->GetCityWind()->IsStreet((int32)sPlace.x, (int32)sPlace.y);
 }
 
 

@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
 #include "SiberCityLib/ThingCard.h"
@@ -104,13 +105,15 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the sights and the arrows aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the sights, the air, the smoke and the arrows aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
 	CAreaDoors						mcDoors;
 	CCitySights					mcSights;
+	CCityAir					mcAir;
+	CCitySmoke					mcSmoke;
 	CWindArrows					mcArrows;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;

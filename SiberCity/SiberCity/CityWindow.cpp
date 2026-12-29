@@ -389,6 +389,8 @@ void CCityWindow::Class(void)
 	U_Data(CAreaChanges, mcChanges);
 	U_Data(CAreaDoors, mcDoors);
 	U_Data(CCitySights, mcSights);
+	U_Unknown(CCityAir, mcAir);
+	U_Unknown(CCitySmoke, mcSmoke);
 	U_Unknown(CWindArrows, mcArrows);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
@@ -609,19 +611,21 @@ void CCityWindow::DrawArea(void)
 	mcChanges.Choose(mpArea, &mpSimulation, iAnimation);
 	mcDoors.Choose(mpArea, &mpSimulation, mpSimulation->GetTicks());
 	mcMovers.Find(mpArea, &mpSimulation, iAnimation);
+	mcAir.MoveTo(miAnimated, mpArea->GetMiddle(), mpSimulation->GetTraffic());
+	mcSmoke.Find(&mpArea, &mcAir, miAnimated, &mcMovers);
 	if (mbWind)
 	{
 		if (!mbArrows)
 		{
-			mcArrows.Init(&mcMaker.mcGrid);
+			mcArrows.Init(&mcMaker.mcGrid, &mcAir);
 			mbArrows = true;
 		}
-		mcArrows.Find(&mpArea, mpSimulation->GetTraffic(), miAnimated, &mcMovers);
+		mcArrows.Find(&mpArea, miAnimated, &mcSmoke);
 		mpArea->Draw(&mcArrows);
 	}
 	else
 	{
-		mpArea->Draw(&mcMovers);
+		mpArea->Draw(&mcSmoke);
 	}
 	mpAreaCanvas->Invalidate();
 	mpPerson->ShowPicture(&mcMovers, mpArea, &mpSimulation, muiChosen);
@@ -642,6 +646,8 @@ void CCityWindow::KillCity(void)
 	}
 	if (mbMade)
 	{
+		mcSmoke.Kill();
+		mcAir.Kill();
 		mcDoors.Kill();
 		mcChanges.Kill();
 		mcMovers.Kill();
@@ -674,6 +680,8 @@ void CCityWindow::MakeCity(void)
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
 	mcDoors.Init(&mcStore);
+	mcAir.Init(&mcMaker.mcGrid);
+	mcSmoke.Init(&mcMaker.mcGrid);
 	mbMade = true;
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);

@@ -1,0 +1,154 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_SMOKE_H__
+#define __CITY_SMOKE_H__
+#include "CityArea.h"
+#include "CityAir.h"
+
+
+#define SMOKE_PUFFS			100		//The most that a plume has.
+#define SMOKE_TONES			257
+
+
+enum ESmokeKind
+{
+	SO_Steam,		//Of vents.
+	SO_White,		//Of chimneys.
+	SO_Max
+};
+
+
+//How one kind goes.
+struct SSmokeKind
+{
+	int32		iLife;		//Milliseconds until a puff's gone,
+	int32		iEvery;		//and until the next leaves: no more than SMOKE_PUFFS in a life.
+	float32		fNarrow;	//Metres from a puff's middle to its edge as it leaves,
+	float32		fWidens;	//and what's added in each second.
+	float32		fRises;		//Metres a second as it leaves,
+	float32		fDrifts;	//and in the end.
+	float32		fThick;
+	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white.
+};
+
+
+//What it comes out of.
+struct SSmokeSource
+{
+	SFloat32Vec3	sPlace;		//Metres from the city's northern corner.
+	uint16			uiX;		//Its prop's game cell,
+	uint16			uiY;
+	uint8			uiLevel;	//and level there.
+	uint8			uiKind;		//ESmokeKind.
+	uint16			uiPad;
+	uint32			uiOwn;		//A number of its own, so that no two go together.
+};
+
+
+struct SSmokePuff
+{
+	SFloat32Vec3	sPlace;
+	SFloat32Vec3	sSpeed;		//Metres a second, from when it last asked the air.
+	int32			iAge;		//Milliseconds.
+	int32			iAsks;		//At what age it asks again.
+	uint32			uiOwn;
+};
+
+
+//All of the puffs from one source, by their numbers and round again.
+struct SSmokePlume
+{
+	size		uiSource;
+	int64		iNewest;		//Its number.
+	bool		bWanted;
+	SSmokePuff	asPuffs[SMOKE_PUFFS];
+};
+
+
+//Some smoke on the area: a puff, or part of the way from one to the next.
+struct SSmokeDisc
+{
+	float32		x;			//Its middle, in pixels.
+	float32		y;
+	float32		fWide;		//Half as wide as it is.
+	float32		fThick;
+	int32		iDepth;
+	int32		iTone;
+};
+
+
+//The steam and smoke of a city over an area of it.
+//
+//Smoke has no cells.  A puff is a point that rises, widens and goes with the air where it is, so that it goes from the street's fine
+//air into the city's coarse wind by itself.  Only the plumes that may be seen are kept.  One that comes to be is worked out from
+//what the wind was, as if it had been there all along.
+//
+//All of the puffs over a pixel are added up and mixed into it once, in a few flat thicknesses so that their edges are as crisp as
+//what's painted.  It's drawn after whatever else goes over the area, and behind what's nearer.
+class CCitySmoke : public CAreaOver
+{
+protected:
+	CCityGrid*						mpcGrid;		//Not held.
+	CAreaOver*						mpcUnder;		//What's drawn before it.  Not held, and may be NULL.
+	CArrayTemplate<SSmokeSource>	masSources;
+	CArrayTemplate<SSmokePlume>		masPlumes;
+	CArrayTemplate<SSmokeDisc>		masDiscs;
+	CArrayTemplate<int32>			maiThick;		//For each of the area's pixels, and all 0 but while it's drawn.
+	CArrayTemplate<int32>			maiTone;		//Each part of that times its tone.
+	uint32							mauiColours[SMOKE_TONES];	//In the area's own order.
+	int64							miShown;		//When Find was last asked, or -1.
+
+public:
+	void			Init(CCityGrid* pcGrid);
+	void			Kill(void);
+
+	void			Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, CAreaOver* pcUnder);
+	void			DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
+
+	size			NumSources(void) const;
+	SSmokeSource*	GetSource(size uiSource);
+	size			NumPlumes(void) const;
+	SSmokePlume*	GetPlume(size uiPlume);
+	SSmokePuff*		GetPuff(SSmokePlume* psPlume, int32 iOlder);	//How many are newer than it.  NULL if it's gone.
+	size			NumDiscs(void) const;
+	SSmokeDisc*		GetDisc(size uiDisc);
+
+protected:
+	void			FindSources(int32 x, int32 y);
+	bool			IsShown(CCityArea* pcArea, SSmokeSource* psSource, int32 iReach);
+	SSmokePlume*	WantPlume(size uiSource);
+	void			MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMilliseconds);
+	void			MovePuff(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow);
+	void			AskAir(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iAt, int64 iNow);
+	bool			IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace);
+	void			AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth);
+	void			AddDisc(const SSmokeKind* psKind, SFloat32Vec3 sPlace, float32 fAge, float32 fPart, uint32 uiOwn, SInt32Vec2 sNorth);
+	void			MakeColours(bool bBlueFirst);
+	void			AddUp(const SAreaRows* psRows, SSmokeDisc* psDisc, int32 iTop, int32 iEnd);
+	void			MixRow(const SAreaRows* psRows, int32 y);
+};
+
+
+const SSmokeKind*	GetSmokeKind(uint8 uiKind);
+
+
+#endif // __CITY_SMOKE_H__
+

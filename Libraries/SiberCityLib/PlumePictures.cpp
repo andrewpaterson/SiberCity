@@ -24,10 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PlumePictures.h"
 
 
-#define STEAM_PUFFS		8
-#define STEAM_THICKEST	135		//Of 255.
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -36,11 +32,6 @@ void CPlumePictures::Init(void)
 {
 	int32	i;
 
-	for (i = 0; i < STEAM_FRAMES; i++)
-	{
-		macSteam[i].Init(STEAM_WIDTH, STEAM_HEIGHT);
-		DrawSteam(&macSteam[i], i);
-	}
 	for (i = 0; i < FLAME_FRAMES; i++)
 	{
 		macFlames[i].Init(FLAME_WIDTH, FLAME_HEIGHT);
@@ -61,10 +52,6 @@ void CPlumePictures::Kill(void)
 	{
 		macFlames[i].Kill();
 	}
-	for (i = 0; i < STEAM_FRAMES; i++)
-	{
-		macSteam[i].Kill();
-	}
 }
 
 
@@ -72,55 +59,7 @@ void CPlumePictures::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CColourPicture* CPlumePictures::GetSteam(uint32 uiFrame) { return &macSteam[uiFrame % STEAM_FRAMES]; }
 CColourPicture* CPlumePictures::GetFlame(uint32 uiFrame) { return &macFlames[uiFrame % FLAME_FRAMES]; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Puffs that rise one after another, wider and thinner as they go, each
-// taking all the frames to reach the top.  There are only three
-// thicknesses, so that its edges are as crisp as what's painted.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPlumePictures::DrawSteam(CColourPicture* pcDest, int32 iFrame)
-{
-	float	fAge;
-	float	fThick;
-	float	fRadius;
-	float	fX;
-	float	fY;
-	float	fFar;
-	int32	iThick;
-	int32	i;
-	int32	x;
-	int32	y;
-
-	for (y = 0; y < STEAM_HEIGHT; y++)
-	{
-		for (x = 0; x < STEAM_WIDTH; x++)
-		{
-			fThick = 0.0f;
-			for (i = 0; i < STEAM_PUFFS; i++)
-			{
-				fAge = fmodf((float)iFrame / (float)STEAM_FRAMES + (float)i / (float)STEAM_PUFFS, 1.0f);
-				fRadius = 3.2f + fAge * 7.0f;
-				fX = (float)STEAM_WIDTH * 0.5f + sinf(fAge * 5.0f + (float)i * 2.1f) * fAge * 4.5f + fAge * 2.5f;
-				fY = (float)STEAM_HEIGHT - 1.0f - fAge * (float)(STEAM_HEIGHT - 10);
-				fFar = (((float)x - fX) * ((float)x - fX) + ((float)y - fY) * ((float)y - fY) * 1.3f) / (fRadius * fRadius);
-				if (fFar < 1.0f)
-				{
-					fThick += (1.0f - fFar) * (1.0f - fAge);
-				}
-			}
-			iThick = Lesser((int32)(fThick * 4.2f + 0.55f), 3);
-			if (iThick > 0)
-			{
-				pcDest->Set(x, y, Set32BitColour((uint32)158, (uint32)178, (uint32)176, (uint32)(STEAM_THICKEST * iThick / 3)));
-			}
-		}
-	}
-}
 
 
 //////////////////////////////////////////////////////////////////////////

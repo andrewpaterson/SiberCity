@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
 #define MARKED_COLOUR	GetColour(0xf0d890)	//Pale yellow, as the street's lamps are.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
-#define PLUMES_ONE_IN	3					//How many of the vents on roofs, and of the oil drums, have steam or a flame.
+#define PLUMES_ONE_IN	3					//How many of the oil drums have a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define LIGHTS_HALF		31					//How many have to have died since the city began before half of a shrine's wall is lit,
 #define LIGHTS_ALL		63					//and all of it.
@@ -136,7 +136,7 @@ size CAreaMovers::NumSeen(void) const { return masSeen.NumElements(); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether steam and flames are drawn: they are unless this says not.
+// Whether flames are drawn: they are unless this says not.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::SetPlumes(bool bPlumes)
@@ -997,8 +997,7 @@ void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The steam of vents, but not of all of those on roofs, and the flames of
-// some of the oil drums.
+// The flames of some of the oil drums.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
@@ -1010,7 +1009,6 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 	SInt32Vec2			sPlace;
 	uint32				uiOwn;
 	size				ui;
-	bool				bFlame;
 
 	sMover.Init();
 	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
@@ -1022,16 +1020,15 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 			continue;
 		}
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
-		bFlame = psProp->uiProp == PR_OilDrum;
-		if ((psProp->uiProp != PR_SteamVent) && (((psProp->uiProp != PR_RoofVent) && !bFlame) || (uiOwn % PLUMES_ONE_IN != 0)))
+		if ((psProp->uiProp != PR_OilDrum) || (uiOwn % PLUMES_ONE_IN != 0))
 		{
 			continue;
 		}
 		sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
 		sPlace = GetPlaceOn(psProp, sTop);
 		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
-		sMover.pcPicture = bFlame ? mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES) : mcPlumes.GetSteam((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % STEAM_FRAMES);
-		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + (bFlame ? 3 : 1));
+		sMover.pcPicture = mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES);
+		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + 3);
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
 		AddOnProp(pArea, &sMover, sPlace);
 	}
