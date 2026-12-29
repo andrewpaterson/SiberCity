@@ -340,8 +340,8 @@ static void TestTrainPictures(CCityMaker* pcMaker)
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading += VEHICLE_HEADINGS_A_SIDE)
 		{
 			AssertNotNull(cPictures.GetInside(gauiCarrierKinds[ui], uiHeading));
-			iShut = cPictures.GetInside(gauiCarrierKinds[ui], uiHeading)->cColours.NumDrawn();
-			iOpen = cPictures.GetInside(gauiCarrierKinds[ui], uiHeading, CARRIER_DOOR_STAGES)->cColours.NumDrawn();
+			iShut = (int32)cPictures.GetInside(gauiCarrierKinds[ui], uiHeading)->cColours.NumDrawn();
+			iOpen = (int32)cPictures.GetInside(gauiCarrierKinds[ui], uiHeading, CARRIER_DOOR_STAGES)->cColours.NumDrawn();
 			AssertTrue(iShut > TEST_CARRIER_HOLES);
 			AssertTrue((uiHeading >= CS_South * VEHICLE_HEADINGS_A_SIDE) ? (iOpen > iShut) : (iOpen == iShut));
 		}
