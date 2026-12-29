@@ -59,7 +59,7 @@ static uint8 GetFirstStyle(uint32 uiStyles, uint8 uiNone)
 // What the game would have on somebody who's drawn as they were painted.  False if there's nobody with that name.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* szName)
+bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* szName)
 {
 	const SPersonPainting*	psPainting;
 	SPaintedWear			sPainted;

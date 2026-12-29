@@ -56,10 +56,12 @@ int32 ClampNear(int32 iNear)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SGameJoints GetPlace(const SFloat64Vec3& sAt, bool bBack)
+SGameJoints GetPlace(const SFloat64Vec3& sFrom, bool bBack, float64 fTurn)
 {
+	SFloat64Vec3	sAt;
 	SFloat64Vec3	sSeen;
 
+	sAt = TurnRound(sFrom, fTurn);
 	sSeen = GetOnScreen(sAt, bBack);
 	return {{PyRound(sSeen.x), PyRound(sSeen.y)}, PyRound((bBack ? -1 : 1) * (sAt.x + sAt.y) * PERSON_NEAR), {0, 0}, 0};
 }
@@ -132,8 +134,9 @@ const SGameFrame* SGamePerson::Get(EFigurePose ePose, int32 iStep) const
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CGameParts::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack)
+void CGameParts::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn)
 {
+	mfTurn = fTurn;
 	mpcPaintings = pcPaintings;
 	mePerson = ePerson;
 	mbBack = bBack;
@@ -518,7 +521,7 @@ static bool IsTagBefore(uint8 uiA, uint8 uiB)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static CPixelMap<SHeadPaint> DrawModelHead(EPaintedPerson ePerson, EFigurePose ePose, bool bBack)
+static CPixelMap<SHeadPaint> DrawModelHead(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, float64 fTurn)
 {
 	CPixelMap<SHeadPaint>	cHead;
 	SPaintedPose			sPose;
@@ -529,7 +532,7 @@ static CPixelMap<SHeadPaint> DrawModelHead(EPaintedPerson ePerson, EFigurePose e
 	size					ui;
 
 	PosePainted(&sPose, &gasPaintedPeople[ePerson], ePose, 0);
-	DrawPaintedSlot(&cPicture, &gasPaintedPeople[ePerson], WS_Head, &sPose, bBack);
+	DrawPaintedSlot(&cPicture, &gasPaintedPeople[ePerson], WS_Head, &sPose, bBack, fTurn);
 	for (ui = 0; ui < cPicture.NumSeen(); ui++)
 	{
 		psPixel = cPicture.GetSeen(ui, &x, &y);
@@ -653,8 +656,8 @@ CSlotMap CGameParts::FindHeadPaints(const CNearPixels& cHead, const SPoint& sHea
 	SPoint					sOff;
 	uint8					uiTag;
 
-	cModel = DrawModelHead(mePerson, ePose, mbBack);
-	sOff = GetHeadJoint(mePerson, ePose, 0, mbBack) - sHead;
+	cModel = DrawModelHead(mePerson, ePose, mbBack, mfTurn);
+	sOff = GetHeadJoint(mePerson, ePose, 0, mbBack, mfTurn) - sHead;
 	cHair = GetPaints(GetShades(mePerson, WS_Top, BT_Hair));
 	for (const SPixelOf<SNearPaint>& s : cHead)
 	{
@@ -872,7 +875,7 @@ static void RemoveStub(SCutPerson* psCut, const SPoint& sHips)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, int32 iFrame) const
+void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose ePose, int32 iStep, bool bHead) const
 {
 	SPaintedPose		sPose;
 	SGameJoints			sHips;
@@ -880,18 +883,15 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, int32 iFrame) 
 	CSeenPixels			cFront;
 	CSlotMap			cWhose;
 	const SSeenPaint*	psFront;
-	EFigurePose			ePose;
 	SPoint				asAt[CP_Max];
 	int32				aiNear[CP_Max];
 	int32				iPart;
 	int32				iNear;
 	uint8				uiWhose;
-	bool				bHead;
 
-	ePose = GetFramePose(iFrame);
-	PosePainted(&sPose, &gasPaintedPeople[mePerson], ePose, Greater(0, GetFrameStep(iFrame) - 1));
-	sHips = GetPlace(sPose.sLegs.sHips, mbBack);
-	sHead = GetPlace(sPose.sArms.sHead, mbBack);
+	PosePainted(&sPose, &gasPaintedPeople[mePerson], ePose, Greater(0, iStep - 1));
+	sHips = GetPlace(sPose.sLegs.sHips, mbBack, mfTurn);
+	sHead = GetPlace(sPose.sArms.sHead, mbBack, mfTurn);
 	asAt[CP_Legs] = {FIGURE_FEET_X, FIGURE_FEET_Y};
 	asAt[CP_Top] = asAt[CP_Legs] + sHips.sHips + psCut->sMoved;
 	asAt[CP_Pack] = asAt[CP_Top];
@@ -914,7 +914,6 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, int32 iFrame) 
 		BrightenHands(&psCut->as[CP_Top]);
 	}
 	cFront = FindInFront(psCut, ePose == FP_Lying);
-	bHead = (ePose == FP_Standing) || (ePose == FP_Lying);
 	for (iPart = 0; iPart < (bHead ? CP_Max : CP_Head); iPart++)
 	{
 		cWhose = FindWhose(psCut, (ECutPart)iPart, ePose);
@@ -1075,7 +1074,7 @@ static bool IsSpread(EPaintedPerson ePerson)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack)
+void LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack, bool bLap)
 {
 	static const EFigurePose	aeLeaning[] = {FP_Leaning, FP_LeaningToHead, FP_LeaningInPockets};
 	SGameFrame*					psStanding;
@@ -1091,6 +1090,10 @@ void LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack)
 	}
 	for (const SLentPose& s : gasLentPoses)
 	{
+		if (bLap && bBack && (gasPosePairs[s.ePose].eLegs == LP_Sitting))
+		{
+			continue;
+		}
 		if ((s.ePerson == ePerson) && ((s.uiFlags & (bBack ? LENT_BACK : LENT_FRONT)) != 0))
 		{
 			LendPose(psPerson, s.ePose, s.eFrom, (s.uiFlags & LENT_LEGS) != 0);

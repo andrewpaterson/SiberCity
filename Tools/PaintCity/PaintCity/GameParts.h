@@ -83,11 +83,12 @@ protected:
 	const CPaintings*	mpcPaintings;
 	EPaintedPerson		mePerson;
 	bool				mbBack;
+	float64				mfTurn;
 	SPaint				msSkin;
 
 public:
-	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack);
-	void		MakeFrame(SGameFrame* psDest, SCutPerson* psCut, int32 iFrame) const;		//psCut's changed.
+	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn = 0);
+	void		MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose ePose, int32 iStep, bool bHead) const;		//psCut's changed.  From step 1, or 0 for a pose.
 	void		CutLying(SCutPerson* psDest, const CPixels& cPixels) const;						//Cut by which of the model each pixel's over.
 
 protected:
@@ -106,11 +107,11 @@ protected:
 
 int32		GetGameNear(float64 fNear, int32 y);		//Of a pixel that far below the feet's place: 0 is as near as they are.
 int32		ClampNear(int32 iNear);						//As it's kept.
-SGameJoints	GetPlace(const SFloat64Vec3& sAt, bool bBack);	//sHips and iHips of anything.
+SGameJoints	GetPlace(const SFloat64Vec3& sFrom, bool bBack, float64 fTurn = 0);	//sHips and iHips of anything.
 EFigurePose	GetFramePose(int32 iFrame);
 int32		GetFrameStep(int32 iFrame);					//From 1, or 0 for a pose.
 int32		FindFrame(EFigurePose ePose, int32 iStep);
-void		LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack);			//Poses that came out wrong, with the top or the legs that the same person has in another.
+void		LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack, bool bLap);	//Poses that came out wrong, with the top or the legs that the same person has in another.  bLap if they've been painted sitting again.
 
 
 #endif // __GAME_PARTS_H__

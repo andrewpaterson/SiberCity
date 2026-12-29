@@ -59,13 +59,15 @@ protected:
 public:
 	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, SPersonPoses* psDest);
 	void		Cut(bool bPaintedArms = true);			//Or with the arms that are raised, reaching or in pockets as they were built, to be painted over.
+	CPixels		PutArmsOver(const SDrawnPerson& sBuilt, const SDrawnPerson& sBase, const CPixels& cBase) const;	//What was painted over one figure with the arms of another, which is the same but for them.
+	CPixels		SwapArms(EFigurePose ePose, EFigurePose eBase) const;				//A painted pose with another's arms on it, once they're cut.
+	CPixels		PaintLike(const CSlotMap& cSlots, const CPixels& cPixels) const;		//A built figure in the colours the standing one was painted in, each of its clothes by how light it is.
 
 protected:
 	bool		Is(EPaintedPerson ePerson) const;
 	void		Put(EFigurePose ePose, const CPixels& cPixels);
 	float64		GetLeastOutline(void) const;
 	void		TakePose(const SPaintedPlace& sPlace, const SBestCell& sCell);
-	CPixels		PaintLike(EFigurePose ePose, const CPixels& cPixels) const;			//A built figure in the colours the standing one was painted in, each of its clothes by how light it is.
 	CPixels		PutByHead(EFigurePose ePose, const CPixels& cPixels) const;			//Moved to where its head is the finished one's place, and with nothing of its own head left round that.
 	void		LightenFeet(void);
 	void		PutHeadOn(EFigurePose ePose);
@@ -77,11 +79,11 @@ protected:
 	void		MatchSuitFront(void);
 	void		MatchSuitBack(void);
 	void		PutArmsOn(EFigurePose ePose, EFigurePose eBase);
-	CPixels		SwapArms(EFigurePose ePose, EFigurePose eBase) const;				//A painted pose with another's arms on it.
 	void		PaintArms(CPixels* pcArms, const CSlotMap& cSlots, const CSlotMap& cBaseSlots, const CPixels& cPixels) const;
 	void		PaintArmLights(CPixels* pcArms, const CSlotMap& cSlots, const CSlotMap& cBaseSlots, const CPixels& cPixels) const;
 	void		RemoveThinLines(CPixels* pcPixels, const CPixels& cBuilt, const CPointSet& cChanged) const;
 	void		TakePaintedArms(void);
+	void		TakeLap(void);														//Sitting with their hands in their lap, if they've been painted that way.
 	bool		IsArmKept(EFigurePose ePose, const CPixels& cPixels) const;			//Whether the arm's still where it was built, and not back where it is on the body it was put on.
 	void		LieDown(void);
 	void		Finish(EFigurePose ePose);

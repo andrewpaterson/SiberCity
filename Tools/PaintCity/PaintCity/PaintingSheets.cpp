@@ -146,11 +146,38 @@ static CGamePixels BowHead(const CGamePixels& cHead, bool bBack)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static bool IsTurned(const SPaintingSheet* psPainting) { return psPainting->iFaces == TURNED_FACES; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As the game reads them: 128 more than each.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawJoints(CSheet* pcSheet, const SGamePerson* psPerson, int32 y)
+{
+	const SGameJoints*	psJoints;
+	int32				i;
+
+	for (i = 0; i < PERSON_FRAMES; i++)
+	{
+		psJoints = &psPerson->as[i].sJoints;
+		pcSheet->SetPaint(i, y, Rgb(128 + psJoints->sHips.x, 128 + psJoints->sHips.y, 128 + psJoints->iHips));
+		pcSheet->SetPaint(i, y + 1, Rgb(128 + psJoints->sHead.x, 128 + psJoints->sHead.y, 128 + psJoints->iHead));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 iFace)
 {
 	const SGameFrame*	psFrame;
 	SPoint				sCorner;
 	int32				iHigh;
+	int32				yJoints;
 	int32				iPart;
 	int32				iSide;
 	int32				i;
@@ -158,14 +185,16 @@ void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 
 	iHigh = 0;
 	for (const SPartCell& s : gasPartCells)
 	{
-		iHigh += s.iHigh * FIGURE_SIDES;
+		iHigh += s.iHigh * psPainting->iFaces;
 	}
+	yJoints = iHigh;
+	iHigh += IsTurned(psPainting) ? psPainting->iFaces * 2 : 0;
 	pcSheet->Init(SHEET_WIDE * 2, iHigh);
 	pcSheet->Fill(COLOUR_CLEAR);
 	sCorner.y = 0;
 	for (iPart = 0; iPart < CP_Max; iPart++)
 	{
-		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+		for (iSide = 0; iSide < psPainting->iFaces; iSide++)
 		{
 			for (i = 0; i < ((iPart == CP_Head) ? SHEET_HEAD_FRAMES : PERSON_FRAMES); i++)
 			{
@@ -173,13 +202,17 @@ void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 
 				sCorner.x = i * gasPartCells[iPart].iWide;
 				if ((iPart == CP_Head) && (gaeHeads[i] == FP_StandingBowed))
 				{
-					DrawFrame(pcSheet, psPainting, CP_Head, BowHead(psPainting->apsSides[iSide]->Get(FP_Standing)->ac[CP_Head], iSide != 0), sCorner, iFace);
+					DrawFrame(pcSheet, psPainting, CP_Head, BowHead(psPainting->apsSides[iSide]->Get(FP_Standing)->ac[CP_Head], iSide >= psPainting->iFaces / 2), sCorner, iFace);
 					continue;
 				}
 				DrawFrame(pcSheet, psPainting, (ECutPart)iPart, psFrame->ac[iPart], sCorner, iFace);
 			}
 			sCorner.y += gasPartCells[iPart].iHigh;
 		}
+	}
+	for (iSide = 0; IsTurned(psPainting) && (iSide < psPainting->iFaces); iSide++)
+	{
+		DrawJoints(pcSheet, psPainting->apsSides[iSide], yJoints + iSide * 2);
 	}
 }
 
@@ -192,7 +225,7 @@ bool SavePaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting)
 {
 	char	szName[MOST_PATH];
 
-	snprintf(szName, sizeof(szName), PERSON_SHEETS_FOLDER "%s%s.png", (psPainting->ePerson == PN_None) ? "pack " : "", GetPaintingName(psPainting));
+	snprintf(szName, sizeof(szName), PERSON_SHEETS_FOLDER "%s%s%s.png", (psPainting->ePerson == PN_None) ? "pack " : "", GetPaintingName(psPainting), IsTurned(psPainting) ? " turned" : "");
 	return pcSheet->SaveChanged(szName);
 }
 

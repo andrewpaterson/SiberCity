@@ -65,10 +65,10 @@ void			DrawPlacedSlot(CPlacedPixels* pcDest, const SPaintedPerson* psPerson, EWa
 void			DrawPaintedFigure(CFigurePicture* pcDest, CFigure* pcFigure, const SGarment* psGarment, const SWearer* psWearer, const SFloat64Vec3& sAt, bool bBack);
 SDrawnPerson	DrawPerson(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);
 SDrawnPerson	DrawPerson(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack);			//Or somebody who isn't one of them.
-SDrawnPerson	DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, float64 fTurn);								//So many degrees clockwise of facing east.
+SDrawnPerson	DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, float64 fTurn);					//So many degrees clockwise of the way they'd face.
 SDrawnPerson	DrawPersonsSlot(EPaintedPerson ePerson, EWardrobeSlot eSlot, EFigurePose ePose, int32 iFrame, bool bBack);
-SPoint			GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);		//On their picture.
-SPoint			GetHipsPlace(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack);		//From the feet's.
+SPoint			GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn = 0);		//On their picture.
+SPoint			GetHipsPlace(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn = 0);		//From the feet's.
 
 
 #endif // __PAINTED_FIGURE_H__

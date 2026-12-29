@@ -60,10 +60,16 @@ void PosePainted(SPaintedPose* psDest, const SPaintedPerson* psPerson, EFigurePo
 	const SArmFrames*	psArms;
 
 	psBuild = psPerson->GetBuild();
+	psDest->sWearer = {psBuild, &psDest->sLegs, &psDest->sArms, false};
+	if (ePose == FP_SittingInLap)
+	{
+		PoseLegs(&psDest->sLegs, psBuild, LP_Sitting, 0);
+		PoseArms(&psDest->sArms, psBuild, AP_InLap, 0, psDest->sLegs.fLean, psDest->sLegs.sHips);
+		return;
+	}
 	psArms = &gasArmFrames[FindArmFrames(gasPosePairs[ePose].szArms)];
 	PoseLegs(&psDest->sLegs, psBuild, gasPosePairs[ePose].eLegs, iFrame);
 	PoseArms(&psDest->sArms, psBuild, psArms->ePose, (psArms->iFrames > 1) ? iFrame : 0, psDest->sLegs.fLean, psDest->sLegs.sHips);
-	psDest->sWearer = {psBuild, &psDest->sLegs, &psDest->sArms, false};
 }
 
 
@@ -436,9 +442,9 @@ SDrawnPerson DrawPerson(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame,
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, float64 fTurn)
+SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, float64 fTurn)
 {
-	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, 0, false, fTurn);
+	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, 0, bBack, fTurn);
 }
 
 
@@ -456,13 +462,13 @@ SDrawnPerson DrawPersonsSlot(EPaintedPerson ePerson, EWardrobeSlot eSlot, EFigur
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SPoint GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack)
+SPoint GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn)
 {
 	SPaintedPose	sPose;
 	SFloat64Vec3	sAt;
 
 	PosePainted(&sPose, &gasPaintedPeople[ePerson], ePose, iFrame);
-	sAt = GetOnScreen(sPose.sArms.sHead, bBack);
+	sAt = GetOnScreen(TurnRound(sPose.sArms.sHead, fTurn), bBack);
 	return {PyRound(sAt.x + FIGURE_FEET_X), PyRound(sAt.y + FIGURE_FEET_Y)};
 }
 
@@ -471,13 +477,13 @@ SPoint GetHeadJoint(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, boo
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SPoint GetHipsPlace(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack)
+SPoint GetHipsPlace(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn)
 {
 	SPaintedPose	sPose;
 	SFloat64Vec3	sAt;
 
 	PosePainted(&sPose, &gasPaintedPeople[ePerson], ePose, iFrame);
-	sAt = GetOnScreen(sPose.sLegs.sHips, bBack);
+	sAt = GetOnScreen(TurnRound(sPose.sLegs.sHips, fTurn), bBack);
 	return {PyRound(sAt.x), PyRound(sAt.y)};
 }
 

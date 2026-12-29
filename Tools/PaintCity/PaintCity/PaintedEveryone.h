@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "GameParts.h"
 #include "PaintedPacks.h"
+#include "PaintingSheets.h"
 #include "PartMender.h"
 #include "PersonCutout.h"
 #include "PersonSteps.h"
@@ -63,6 +64,7 @@ protected:
 	SPersonSteps		maaasSteps[PN_Max][GT_Max][PAINTED_SIDES];
 	SCutFrames			maasCut[PN_Max][PAINTED_SIDES];
 	SGamePerson			maasGame[PN_Max][PAINTED_SIDES];
+	SGamePerson			maasTurned[PN_Max][TURNED_FACES];		//Sitting, and their head as they'd stand: nothing else.
 	SGamePerson			maasPacks[PAINTED_PACKS][PAINTED_SIDES];
 	CPointSet			maacNecks[FB_Max][PAINTED_SIDES];		//Where anybody's head of a build comes down over their neck.
 	CPointSet			maacHung[FB_Max][PAINTED_SIDES];		//The same with hair as well that goes far down a back.
@@ -82,6 +84,7 @@ public:
 	void			MendLegs(void);					//Trousers from behind.
 	void			CutParts(void);					//Everyone into head, top, legs and pack, but for those lying.
 	void			MakeParts(void);				//What the game draws them from, as it was painted.
+	void			MakeTurned(void);				//Whoever's painted sitting the ways between, as the game draws them.
 	void			CutPacks(void);					//What nobody was painted with on, from people as they were painted.
 	void			MendParts(void);				//What goes wrong between one step and the next.
 	void			MendHeads(void);				//Everybody's face from in front, and hats and collars.
@@ -104,10 +107,13 @@ protected:
 	void			MendPersonsLegs(EPaintedPerson ePerson, int32 iPart);
 	void			CutPersonsParts(EPaintedPerson ePerson, int32 iPart);
 	void			MakePersonsParts(EPaintedPerson ePerson, int32 iPart);
+	void			MakePersonsTurned(EPaintedPerson ePerson, int32 iFace);
+	EFigurePose		GetPaintedPose(EPaintedPerson ePerson, EFigurePose ePose) const;	//What pose of the figure they were painted over.
 	void			LendPersonsPoses(EPaintedPerson ePerson, int32 iSide);
 	void			MendPersonsParts(EPaintedPerson ePerson, int32 iPart);
 	void			HangPersonsHair(EPaintedPerson ePerson);
 	void			MendPersonsPoses(EPaintedPerson ePerson, int32 iSide);
+	bool			SaveSheets(const CPaintingSheets& cSheets) const;
 };
 
 

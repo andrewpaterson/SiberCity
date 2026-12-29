@@ -76,6 +76,8 @@ enum EArmPose
 	AP_Folded,
 	AP_Embracing,
 
+	AP_InLap,
+
 	AP_Max,
 };
 
@@ -133,6 +135,8 @@ enum EFigurePose
 	FP_Lying,
 
 	FP_Max,
+
+	FP_SittingInLap = FP_Max,		//Painted by itself, each way that a vehicle points: see PeopleTurning.h.  It isn't one of the poses that are listed.
 };
 
 

@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PoseMender.h"
 #include "PaintingSheets.h"
 #include "PeopleSheets.h"
+#include "TurnedCutout.h"
 #include "PersonLegs.h"
 #include "PersonRuns.h"
 #include "SiberCityLib/CityLayout.h"
@@ -266,7 +267,7 @@ void CPaintedEveryone::CutPersonsParts(EPaintedPerson ePerson, int32 iPart)
 		}
 		else if (ePose != FP_Lying)
 		{
-			cCutter.CutPose(psDest, GetPose(ePerson, ePose, iSide != 0), ePose);
+			cCutter.CutPose(psDest, GetPose(ePerson, ePose, iSide != 0), GetPaintedPose(ePerson, ePose));
 		}
 	}
 }
@@ -300,6 +301,7 @@ void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
 {
 	CGameParts	cParts;
 	SCutPerson*	psCut;
+	EFigurePose	ePose;
 	int32		iSide;
 	int32		iFrame;
 	int32		i;
@@ -309,16 +311,17 @@ void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
 	cParts.Init(&mcPaintings, ePerson, iSide != 0);
 	for (iFrame = iPart * CUT_AT_ONCE; iFrame < Lesser(PERSON_FRAMES, (iPart + 1) * CUT_AT_ONCE); iFrame++)
 	{
-		if (IsOnlyHead(ePerson) && (GetFramePose(iFrame) != FP_Standing) && (GetFramePose(iFrame) != FP_Lying))
+		ePose = GetFramePose(iFrame);
+		if (IsOnlyHead(ePerson) && (ePose != FP_Standing) && (ePose != FP_Lying))
 		{
 			continue;
 		}
 		psCut = &maasCut[ePerson][iSide].as[iFrame];
-		if (GetFramePose(iFrame) == FP_Lying)
+		if (ePose == FP_Lying)
 		{
 			cParts.CutLying(psCut, GetPose(ePerson, FP_Lying, iSide != 0));
 		}
-		cParts.MakeFrame(&maasGame[ePerson][iSide].as[iFrame], psCut, iFrame);
+		cParts.MakeFrame(&maasGame[ePerson][iSide].as[iFrame], psCut, GetPaintedPose(ePerson, ePose), GetFrameStep(iFrame), (ePose == FP_Standing) || (ePose == FP_Lying));
 		for (i = 0; IsOnlyHead(ePerson) && (i < CP_Max); i++)
 		{
 			if (i != CP_Head)
@@ -334,9 +337,71 @@ void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+EFigurePose CPaintedEveryone::GetPaintedPose(EPaintedPerson ePerson, EFigurePose ePose) const
+{
+	return ((ePose == FP_Sitting) && IsPaintedTurned(&mcPaintings, ePerson)) ? FP_SittingInLap : ePose;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakePersonsTurned(EPaintedPerson ePerson, int32 iFace)
+{
+	const STurnedWay*	psWay;
+	SGamePerson*		psDest;
+	CPartCutter			cCutter;
+	CGameParts			cParts;
+	SCutPerson			asCut[2];
+	CPixels				cSitting;
+	int32				iWay;
+	int32				i;
+
+	if (!IsPaintedTurned(&mcPaintings, ePerson))
+	{
+		return;
+	}
+	iWay = gauiTurnedCells[iFace];
+	psWay = &gasTurnedWays[iWay];
+	psDest = &maasTurned[ePerson][iFace];
+	cSitting = GetPaintedTurned(&mcPaintings, ePerson, iWay);
+	cCutter.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
+	cParts.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
+	cCutter.CutTurned(&asCut[0], cSitting, FP_SittingInLap);
+	cParts.MakeFrame(psDest->Get(FP_Sitting), &asCut[0], FP_SittingInLap, 0, true);
+	psDest->Get(FP_Standing)->ac[CP_Head] = psDest->Get(FP_Sitting)->ac[CP_Head];
+	psDest->Get(FP_Sitting)->ac[CP_Head] = CGamePixels();
+	if (IsOnlyHead(ePerson))
+	{
+		for (i = 0; i < CP_Head; i++)
+		{
+			psDest->Get(FP_Sitting)->ac[i] = CGamePixels();
+		}
+		return;
+	}
+	cCutter.CutTurned(&asCut[1], GetTurnedForward(&mcPaintings, ePerson, iWay, cSitting), FP_SittingForward);
+	cParts.MakeFrame(psDest->Get(FP_SittingForward), &asCut[1], FP_SittingForward, 0, false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakeTurned(void)
+{
+	ForEveryone(&CPaintedEveryone::MakePersonsTurned, TURNED_FACES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::LendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 {
-	LendPoses(&maasGame[ePerson][iSide], ePerson, iSide != 0);
+	LendPoses(&maasGame[ePerson][iSide], ePerson, iSide != 0, IsPaintedTurned(&mcPaintings, ePerson));
 }
 
 
@@ -498,6 +563,7 @@ void CPaintedEveryone::Make(bool bMended)
 {
 	MakeCut();
 	MakeParts();
+	MakeTurned();
 	CutPacks();
 	if (bMended)
 	{
@@ -512,21 +578,11 @@ void CPaintedEveryone::Make(bool bMended)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPaintedEveryone::Write(void)
+bool CPaintedEveryone::SaveSheets(const CPaintingSheets& cSheets) const
 {
-	CPaintingSheets	cSheets;
-	CSheet			cSheet;
-	int32			i;
-	bool			bResult;
+	CSheet	cSheet;
+	bool	bResult;
 
-	for (i = PN_None + 1; i < PN_Max; i++)
-	{
-		cSheets.Add({(EPaintedPerson)i, NULL, {&maasGame[i][0], &maasGame[i][1]}});
-	}
-	for (i = 0; i < PAINTED_PACKS; i++)
-	{
-		cSheets.Add({PN_None, &gasPaintedPacks[i], {&maasPacks[i][0], &maasPacks[i][1]}});
-	}
 	bResult = true;
 	for (const SPaintingSheet& s : cSheets)
 	{
@@ -534,6 +590,35 @@ bool CPaintedEveryone::Write(void)
 		bResult = SavePaintingSheet(&cSheet, &s) && bResult;
 		cSheet.Kill();
 	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPaintedEveryone::Write(void)
+{
+	CPaintingSheets	cSheets;
+	CPaintingSheets	cTurned;
+	int32			i;
+	bool			bResult;
+
+	for (i = PN_None + 1; i < PN_Max; i++)
+	{
+		cSheets.Add({(EPaintedPerson)i, NULL, FIGURE_SIDES, {&maasGame[i][0], &maasGame[i][1]}});
+		if (IsPaintedTurned(&mcPaintings, (EPaintedPerson)i))
+		{
+			cTurned.Add({(EPaintedPerson)i, NULL, TURNED_FACES, {&maasTurned[i][0], &maasTurned[i][1], &maasTurned[i][2], &maasTurned[i][3]}});
+		}
+	}
+	for (i = 0; i < PAINTED_PACKS; i++)
+	{
+		cSheets.Add({PN_None, &gasPaintedPacks[i], FIGURE_SIDES, {&maasPacks[i][0], &maasPacks[i][1]}});
+	}
+	bResult = SaveSheets(cSheets);
+	bResult = SaveSheets(cTurned) && bResult;
 	return WritePaintingTables(cSheets) && bResult;
 }
 

@@ -6,16 +6,12 @@ record, so new ones go here. Take one out when it's painted, in the commit that 
 
 Must be redrawn
 ---------------
-- Everyone, in all twelve ways that a vehicle points (TransportPlan.txt, step 1b). The user's decision, 2026-12-29.
-  - They're painted facing north, east, south and west, so in a bus that's going round a corner they look up to 30
-    degrees away from the way it points.
-  - Sitting first, as passengers and as drivers. Those standing in the aisle are for step 2.
-  - Six paintings do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now. Some
-    50 painted people, so perhaps 100 to 200 generations.
-  - The game draws whoever has them, a person at a time: Pictures/People/Painted/<name> turned.png, laid out as
-    PersonPaintings.h says. A pose that isn't on it is drawn the nearest of the four ways, as now.
-  - One person has been tried, on the branch painted-greenery (PaintCity's "people turning"). Seen from behind, their
-    hands are in their lap, or an arm hides their thighs and their legs look like a lump.
+- Everyone standing in the aisle of a bus or a train, in all twelve ways that it points (TransportPlan.txt, step 1b).
+  Those who sit, passengers and drivers, were painted on 2026-12-29. Whoever stands is drawn the nearest of the four
+  ways that they're painted, up to 30 degrees off as it goes round a corner.
+  - Six paintings do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now.
+    About 60 people, so perhaps 200 generations. scripts/peoplepainted/README.md, "Sitting, all twelve ways", says how
+    it was done for sitting.
 - The cherry, large and small. A flowering tree must show leaves between its flowers (the user's decision, 2026-12-29),
   and it's solid pink. Lush, well, thin and dying, about 8 pictures and their turns.
   scripts/propmodels/README.md, "References from TreeBuilder", has the commands that draw its references.

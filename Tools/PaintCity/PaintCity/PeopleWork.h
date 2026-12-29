@@ -20,12 +20,14 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_WORK_H__
 #define __PEOPLE_WORK_H__
+#include "SiberCityLib/PersonPaintings.h"
 
 
 #define HOLDING_NEAREST		4		//Quarters of a fine cell between two people.
 #define HOLDING_FURTHEST	9
 
 
+bool	FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* szName);		//What the game would have on whoever was painted, and it says so if nobody was.
 bool	ShowWork(int iArguments, char** aszArguments);		//<people...>: at everything that's done with the hands at work, as the game draws it.
 bool	ShowHolding(int iArguments, char** aszArguments);	//<people...>: each two of them holding each other.
 

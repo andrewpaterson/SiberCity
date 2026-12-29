@@ -29,7 +29,7 @@ Each starts with `PaintCity people`.
 | `close <scale> <across> <person:pose:step:side...>` | Single pictures, enlarged, with a ruler every 5 pixels from the feet: `made/close.png`. `worker:Walking:3:b` is the worker's third step from behind, and `worker:Walking:3:b*` the figure they were painted over |
 | `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
 | `holding <people...>` | Each two of them holding each other, from a fine cell apart to a little over two: `made/holding.png` |
-| `turning <people...>` | Each of them in every seat of a bus that points each of its twelve ways, facing the nearest of four ways as in the city, and under that all twelve: `made/turning <name>.png`, `made/turning <name> open.png` with its top off, and `made/turned <name>.png` without it. Only for whoever's been painted over `guide turned`, a trial that the city doesn't use yet |
+| `turning <people...>` | Each of them sitting all twelve ways that a vehicle points, as a passenger and as a driver, as the game draws them: `made/turning.png`. Then all of them in a bus and in a car, with its top off and on, the first of them driving: `made/turning in <vehicle>.png` |
 | `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
@@ -55,9 +55,11 @@ Each starts with `PaintCity people`.
    Look at the arms and the heads in every picture as well as the feet, and that a walk steps off each foot in turn: `cutouts`
    shows them, and with nobody named lists the steps that look odd. Rows are taken out of the thighs, or added,
    to put each head as high as the figure's, as the animations stretch whoever's on one foot and the head bobs.
-5. Say what they can be worn as in `PaintingTableText.cpp`, and `everyone`.
+5. `guide turned <name>`, and two or three `edit`s: `painted/<name> turned x.png`. See "Sitting, all twelve ways".
+   Whoever's only a head needs this too, as nobody's drawn turned unless their head, top and legs all are.
+6. Say what they can be worn as in `PaintingTableText.cpp`, and `everyone`.
 
-It's 14 or 15 generations for a whole person. `bare`, and look at `pale <name>`, before they're used: cloth that's
+It's 17 or 18 generations for a whole person. `bare`, and look at `pale <name>`, before they're used: cloth that's
 near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `PG_Leather`, in
 `PaintedPeople.h`, is for whoever wears something too like their skin.
 Yellow cloth's best painted on pale skin, for the same reason. A badge or a number on somebody's back comes and goes as
@@ -96,6 +98,24 @@ the same for the walks of whoever's animation came back square on to us, or step
 
 `guide packs [packs...]` and `guide things` are what the packs and what's carried are painted over.
 
+## Sitting, all twelve ways
+
+A vehicle points twelve ways, so whoever's in it is painted sitting six ways, and the other six are those in a mirror. All six
+are on one page, `painted/<name> turned x.png`, with their hands in their lap: from behind, an arm that hung down hid their
+legs. Two of the six are how they sit in the city as well, on every chair and bench, and from behind every other sitting
+pose is that with the figure's arms. A driver's is too, all twelve ways.
+
+The other four are cut as any pose is, by the figure turned as far (`CPartCutter::CutTurned`), and their head is whatever was
+painted where the figure's is. `<name> turned.png` has them for the game, laid out as `PersonPaintings.h` says.
+
+PixelLab keeps to the guide in most of the six and turns somebody round in one or two, most often seen from behind and in a
+coat. Another seed turns somebody else, so each page here is put together from the best of each of the six in two or three
+takes. Say in the prompt which way each of the six faces.
+
+When one of the six is wrong in all of them, paint it from the page as it's been put together, with the guide only in that one's
+place, and say what it should be before anything else. That mended all twelve who needed it, in three takes each. It's 5 or 6
+generations for a whole person.
+
 ## Where it's done
 
 The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryone` in `PaintedEveryone.cpp` uses them.
@@ -107,6 +127,7 @@ The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryon
 | `PersonCutout.cpp`, `PersonMend.cpp`, `PersonFace.cpp` | Each pose cut out, with its colours brought together, and put right where it went wrong |
 | `PersonSteps.cpp` | The same for the walks, and the run from in front |
 | `PersonRuns.cpp` | The run from behind, and the walks that were painted picture by picture. Each picture's top and legs are the ones that keep closest to the figure, from any of the sheets, and the arms swing back the way they came: 2 and 8 can have the same top, and 3 and 7, and 4 and 6. `gasSpoilt` and `gasLame` are the ones it mustn't use |
+| `TurnedCutout.cpp` | Them sitting, all twelve ways |
 | `PersonLegs.cpp` | Five people put right from behind |
 | `PersonModel.cpp`, `PartCutter.cpp` | Each picture cut into parts, with what was hidden of each filled in |
 | `GameParts.cpp` | The parts as the game has them. `gasLentPoses` is whose top or legs in one pose are used in another, where that came out wrong |
@@ -118,4 +139,4 @@ The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryon
 | `PaintingSheets.cpp`, `PaintingTableText.cpp` | The sheets and the tables |
 | `FaultFinder.cpp` and the other `Fault` files | What's wrong with them |
 | `PersonView.cpp`, `PeopleLooks.cpp`, `PeopleCrowd.cpp` | Them as the game draws them, and pictures to look at |
-| `PeopleWork.cpp` | People at work, by the game's own drawing |
+| `PeopleWork.cpp`, `PeopleTurning.cpp` | People at work, and in what they ride in, by the game's own drawing |

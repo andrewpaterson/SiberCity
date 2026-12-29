@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/CityLayout.h"
 #include "PersonCutout.h"
+#include "TurnedCutout.h"
 
 
 #define SHEETS_OF_ARMS	2			//The sheet that raised arms are painted on.
@@ -298,9 +299,8 @@ static bool IsMedicBand(EPaintedPerson ePerson, const SPaint& s)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CPixels CPersonCutout::PaintLike(EFigurePose ePose, const CPixels& cPixels) const
+CPixels CPersonCutout::PaintLike(const CSlotMap& cSlots, const CPixels& cPixels) const
 {
-	CSlotMap	cSlots;
 	CSlotMap	cStanding;
 	CPixels		cPainted;
 	CPaints		cPaints;
@@ -309,7 +309,6 @@ CPixels CPersonCutout::PaintLike(EFigurePose ePose, const CPixels& cPixels) cons
 	bool		bTop;
 	bool		bRed;
 
-	cSlots = DrawPerson(mePerson, ePose, 0, mbBack).cSlots;
 	cStanding = DrawPerson(mePerson, FP_Standing, 0, mbBack).cSlots;
 	cPainted = cPixels;
 	for (i = 0; i < 4; i++)
@@ -420,7 +419,7 @@ void CPersonCutout::TakePose(const SPaintedPlace& sPlace, const SBestCell& sCell
 	if (sCell.fOutline < GetLeastOutline())
 	{
 		cBuilt = DrawHeaded(mePerson, sPlace.ePose, 0, mbBack, mcHead).cPixels;
-		Put(sPlace.ePose, gasPaintedPeople[mePerson].Is(PG_Matched) ? PaintLike(sPlace.ePose, cBuilt) : cBuilt);
+		Put(sPlace.ePose, gasPaintedPeople[mePerson].Is(PG_Matched) ? PaintLike(DrawPerson(mePerson, sPlace.ePose, 0, mbBack).cSlots, cBuilt) : cBuilt);
 		return;
 	}
 	cPixels = sCell.cPixels;
@@ -932,15 +931,21 @@ static CPointSet FindChanged(const CPixels& cFrom, const CPixels& cTo)
 //////////////////////////////////////////////////////////////////////////
 CPixels CPersonCutout::SwapArms(EFigurePose ePose, EFigurePose eBase) const
 {
-	SDrawnPerson	sBuilt;
-	SDrawnPerson	sBase;
+	return PutArmsOver(DrawHeaded(mePerson, ePose, 0, mbBack, mcHead), DrawHeaded(mePerson, eBase, 0, mbBack, mcHead), mpsPoses->ac[eBase]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPixels CPersonCutout::PutArmsOver(const SDrawnPerson& sBuilt, const SDrawnPerson& sBase, const CPixels& cBase) const
+{
 	CPointSet		cChanged;
 	CPixels			cArms;
 	CPixels			cSwapped;
 	const SPaint*	psPaint;
 
-	sBase = DrawHeaded(mePerson, eBase, 0, mbBack, mcHead);
-	sBuilt = DrawHeaded(mePerson, ePose, 0, mbBack, mcHead);
 	cChanged = FindChanged(sBase.cPixels, sBuilt.cPixels);
 	for (const SPoint& s : cChanged)
 	{
@@ -952,10 +957,10 @@ CPixels CPersonCutout::SwapArms(EFigurePose ePose, EFigurePose eBase) const
 	}
 	if (gasPaintedPeople[mePerson].Is(PG_Matched))
 	{
-		PaintArms(&cArms, sBuilt.cSlots, sBase.cSlots, mpsPoses->ac[eBase]);
-		PaintArmLights(&cArms, sBuilt.cSlots, sBase.cSlots, mpsPoses->ac[eBase]);
+		PaintArms(&cArms, sBuilt.cSlots, sBase.cSlots, cBase);
+		PaintArmLights(&cArms, sBuilt.cSlots, sBase.cSlots, cBase);
 	}
-	for (const SPixelOf<SPaint>& s : mpsPoses->ac[eBase])
+	for (const SPixelOf<SPaint>& s : cBase)
 	{
 		if (!cChanged.Has(s.At()))
 		{
@@ -1075,6 +1080,34 @@ void CPersonCutout::TakePaintedArms(void)
 				Put(sPlace.ePose, cPixels);
 			}
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From behind it's that whatever their arms are doing, as an arm that hung down hid their legs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCutout::TakeLap(void)
+{
+	static const EFigurePose	aePoses[] = {FP_SittingForward, FP_SittingToHead, FP_SittingReaching, FP_SittingTypingRight, FP_SittingTypingLeft};
+	SDrawnPerson				sLap;
+
+	if (!IsPaintedTurned(mpcPaintings, mePerson) || IsOnlyHead(mePerson))
+	{
+		return;
+	}
+	Put(FP_Sitting, GetPaintedTurned(mpcPaintings, mePerson, mbBack ? 1 : 0));
+	PutHeadOn(FP_Sitting);
+	if (!mbBack)
+	{
+		return;
+	}
+	sLap = DrawHeaded(mePerson, FP_SittingInLap, 0, mbBack, mcHead);
+	for (EFigurePose ePose : aePoses)
+	{
+		Put(ePose, PutArmsOver(DrawHeaded(mePerson, ePose, 0, mbBack, mcHead), sLap, mpsPoses->ac[FP_Sitting]));
 	}
 }
 
@@ -1253,6 +1286,10 @@ void CPersonCutout::Cut(bool bPaintedArms)
 	if (!mbBack && bPaintedArms)
 	{
 		TakePaintedArms();
+	}
+	if (bPaintedArms)
+	{
+		TakeLap();
 	}
 	if (IsClose(mePerson))
 	{

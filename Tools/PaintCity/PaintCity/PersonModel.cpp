@@ -24,7 +24,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define MOST_MOVED	3
-#define LINE_DARK	30			//The line round someone's no brighter.
+#define PART_MOVED	5
+#define PART_GONE	300		//As unlike as nothing is.
+#define PART_COVERED	150		//For each of their pixels above it.
+#define PART_FURTHER	4.0
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -47,7 +50,7 @@ ECutPart GetPartOf(EWardrobeSlot eSlot)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddSlot(CNearPixels* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack)
+static void AddSlot(CNearPixels* pcDest, const SPaintedPerson* psPerson, EWardrobeSlot eSlot, SPaintedPose* psPose, bool bBack, float64 fTurn = 0)
 {
 	CFigurePicture		cPicture;
 	SFigurePixel*		psPixel;
@@ -59,7 +62,7 @@ static void AddSlot(CNearPixels* pcDest, const SPaintedPerson* psPerson, EWardro
 	size				ui;
 
 	memset(abShades, 0, sizeof(abShades));
-	DrawPaintedSlot(&cPicture, psPerson, eSlot, psPose, bBack);
+	DrawPaintedSlot(&cPicture, psPerson, eSlot, psPose, bBack, fTurn);
 	for (ui = 0; ui < cPicture.NumSeen(); ui++)
 	{
 		psPixel = cPicture.GetSeen(ui, &x, &y);
@@ -82,7 +85,7 @@ static void AddSlot(CNearPixels* pcDest, const SPaintedPerson* psPerson, EWardro
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SPersonModel MakeModel(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack)
+SPersonModel MakeModel(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn)
 {
 	SPersonModel	sModel;
 	SPaintedPose	sPose;
@@ -91,7 +94,7 @@ SPersonModel MakeModel(const SPaintedPerson* psPerson, EFigurePose ePose, int32 
 	PosePainted(&sPose, psPerson, ePose, iFrame);
 	for (iSlot = 0; iSlot < WS_Max; iSlot++)
 	{
-		AddSlot(&sModel.ac[GetPartOf((EWardrobeSlot)iSlot)], psPerson, (EWardrobeSlot)iSlot, &sPose, bBack);
+		AddSlot(&sModel.ac[GetPartOf((EWardrobeSlot)iSlot)], psPerson, (EWardrobeSlot)iSlot, &sPose, bBack, fTurn);
 	}
 	sModel.bPack = psPerson->szPack != NULL;
 	return sModel;
@@ -203,6 +206,65 @@ SPoint FindMoved(const CPixels& cPixels, const CSeenPixels& cSeen)
 		{
 			f = GetAlike(cPixels, cSeen, x, y) - .004 * (abs(x) + abs(y));
 			if (f >= fBest)
+			{
+				fBest = f;
+				sBest = {x, y};
+			}
+		}
+	}
+	return sBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The part's the top of them, a head, so little of them is above it.  Hair that was painted another colour can look more like their coat.
+//
+//////////////////////////////////////////////////////////////////////////
+SPoint FindPartMoved(const CPixels& cPixels, const CNearPixels& cPart)
+{
+	const SPaint*	psPaint;
+	SPoint			sBest;
+	float64			fBest;
+	float64			f;
+	int32			iCost;
+	int32			iTop;
+	int32			iLeft;
+	int32			iRight;
+	int32			x;
+	int32			y;
+
+	iTop = INT_MAX;
+	iLeft = INT_MAX;
+	iRight = INT_MIN;
+	for (const SPixelOf<SNearPaint>& s : cPart)
+	{
+		iTop = Lesser(iTop, s.y);
+		iLeft = Lesser(iLeft, s.x);
+		iRight = Greater(iRight, s.x);
+	}
+
+	fBest = 1e30;
+	sBest = {0, 0};
+	for (y = -PART_MOVED; y <= PART_MOVED; y++)
+	{
+		for (x = -PART_MOVED; x <= PART_MOVED; x++)
+		{
+			iCost = 0;
+			for (const SPixelOf<SNearPaint>& s : cPart)
+			{
+				psPaint = cPixels.Get(s.x + x, s.y + y);
+				iCost += (psPaint == NULL) ? PART_GONE : Far(*psPaint, s.t.sPaint);
+			}
+			for (const SPixelOf<SPaint>& s : cPixels)
+			{
+				if ((s.y < iTop + y) && (s.x >= iLeft + x) && (s.x <= iRight + x))
+				{
+					iCost += PART_COVERED;
+				}
+			}
+			f = (float64)iCost / Greater(1, (int32)cPart.Num()) + (abs(x) + abs(y)) * PART_FURTHER;
+			if (f < fBest)
 			{
 				fBest = f;
 				sBest = {x, y};

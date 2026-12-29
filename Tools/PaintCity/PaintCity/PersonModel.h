@@ -23,6 +23,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintedFigure.h"
 
 
+#define LINE_DARK	30			//The line round someone's no brighter.
+
+
 //What someone's cut into.  The legs are all that's below the waist, trousers and all.
 enum ECutPart
 {
@@ -64,11 +67,12 @@ struct SPersonModel
 
 
 ECutPart		GetPartOf(EWardrobeSlot eSlot);
-SPersonModel	MakeModel(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack);
+SPersonModel	MakeModel(const SPaintedPerson* psPerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn = 0);
 CNearPixels		MakeModelSlot(const SPaintedPerson* psPerson, EWardrobeSlot eSlot, EFigurePose ePose, int32 iFrame, bool bBack);
 CSeenPixels		GetSeen(const SPersonModel& sModel);								//What isn't behind another part.
 CPixels			RemoveOutline(const CPixels& cPixels);
 SPoint			FindMoved(const CPixels& cPixels, const CSeenPixels& cSeen);		//How far what was painted is from its model.
+SPoint			FindPartMoved(const CPixels& cPixels, const CNearPixels& cPart);			//The same of one part.
 CPaints			GetPaints(const SShades& sShades);
 bool			HasPaint(const CPaints& cPaints, const SPaint& sPaint);
 bool			IsShirt(EPaintedPerson ePerson, const SPaint& sPaint);				//Whether a colour that's near a skin's is really what they've on.

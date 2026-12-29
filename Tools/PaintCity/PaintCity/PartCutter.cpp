@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LEAST_BIT	5
+#define HIDDEN_CLOTH	90		//Darker is an outline or a fold.
 
 
 const ECutPart	gaeCutOrder[CP_Max] = {CP_Head, CP_Top, CP_Legs, CP_Pack};
@@ -35,10 +36,27 @@ const ECutPart	gaeCutOrder[CP_Max] = {CP_Head, CP_Top, CP_Legs, CP_Pack};
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPartCutter::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack)
+static CPaints GetColours(const CNearPixels& cPixels)
+{
+	CPaints	cPaints;
+
+	for (const SPixelOf<SNearPaint>& s : cPixels)
+	{
+		AddNew(&cPaints, s.t.sPaint);
+	}
+	return cPaints;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPartCutter::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn)
 {
 	mePerson = ePerson;
 	mbBack = bBack;
+	mfTurn = fTurn;
 	mbAtWork = false;
 	mcOwnHead = GetHead(pcPaintings, ePerson, bBack);
 	mcPalette = GetPalette(pcPaintings, ePerson);
@@ -61,6 +79,57 @@ void CPartCutter::CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePos
 {
 	mbAtWork = IsAtWork(ePose);
 	Cut(psDest, cPixels, MakeModel(&gasPaintedPeople[mePerson], ePose, 0, mbBack), GetHeadJoint(mePerson, ePose, 0, mbBack), {0, 0}, NEAR_REACH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose)
+{
+	SPersonModel	sModel;
+	SPoint			sMoved;
+
+	sModel = MakeModel(&gasPaintedPeople[mePerson], ePose, 0, mbBack, mfTurn);
+	sMoved = FindPartMoved(cPixels, sModel.ac[CP_Head]);
+	sModel.ac[CP_Head] = sModel.ac[CP_Head].Move(sMoved.x, sMoved.y);
+	msHead = GetHeadJoint(mePerson, ePose, 0, mbBack, mfTurn) + sMoved;
+	TakeHead(cPixels, sModel);
+	mbAtWork = false;
+	Cut(psDest, cPixels, sModel, msHead, {0, 0}, NEAR_REACH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A collar that's right by it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel)
+{
+	CSeenPixels			cSeen;
+	const SSeenPaint*	psSeen;
+	CPaints				cHeads;
+	CPaints				cTops;
+
+	cSeen = GetSeen(sModel);
+	cHeads = GetColours(sModel.ac[CP_Head]);
+	cTops = GetColours(sModel.ac[CP_Top]);
+	mcOwnHead = CPixels();
+	for (const SPixelOf<SPaint>& s : cPixels)
+	{
+		psSeen = GetNearest(cSeen, s.At(), 8);
+		if ((psSeen == NULL) || (psSeen->uiPart != CP_Head))
+		{
+			continue;
+		}
+		if ((s.y > msHead.y + 1) && (MostOf(s.t) > LINE_DARK) && (Least(s.t, cTops) < .5 * Least(s.t, cHeads)))
+		{
+			continue;
+		}
+		mcOwnHead.Set(s.At() - msHead, s.t);
+	}
 }
 
 
@@ -103,22 +172,6 @@ void CPartCutter::CutStep(SCutPerson* psDest, const CPixels& cPixels, EFigurePos
 	sHead.x += xBest;
 	mbAtWork = false;
 	Cut(psDest, cPixels, sModel, sHead, FindMoved(RemoveOutline(cPixels), GetSeen(sModel)), FAR_REACH);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static CPaints GetColours(const CNearPixels& cPixels)
-{
-	CPaints	cPaints;
-
-	for (const SPixelOf<SNearPaint>& s : cPixels)
-	{
-		AddNew(&cPaints, s.t.sPaint);
-	}
-	return cPaints;
 }
 
 
@@ -915,24 +968,55 @@ void CPartCutter::PutFaceOn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nobody was painted with a light under a hood, and with a head that has none on, it'd be seen: it's the cloth nearest to it.
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CPartCutter::GetHidden(const CNearPixels& cSeen, ECutPart ePart, const SPixelOf<SNearPaint>& s, ECutPart eOver) const
+{
+	SPaint	sPaint;
+	int32	iBest;
+	int32	iFar;
+
+	sPaint = s.t.sPaint;
+	if ((mfTurn != 0) && (ePart == CP_Top) && (eOver == CP_Head) && IsLit(sPaint) && !HasPaint(mcSkins, sPaint))
+	{
+		iBest = INT_MAX;
+		for (const SPixelOf<SNearPaint>& sSeen : cSeen)
+		{
+			iFar = (sSeen.x - s.x) * (sSeen.x - s.x) + (sSeen.y - s.y) * (sSeen.y - s.y);
+			if ((iFar < iBest) && (SumOf(sSeen.t.sPaint) > HIDDEN_CLOTH))
+			{
+				iBest = iFar;
+				sPaint = sSeen.t.sPaint;
+			}
+		}
+	}
+	return NearestOf(mePerson, sPaint, mcPalette);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's hidden here is always behind what was painted.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPartCutter::FillHidden(void)
 {
 	const uint8*	puiPart;
+	CNearPixels		cSeen;
 	float64			fNear;
 	int32			i;
 
 	for (i = 0; i < CP_Max; i++)
 	{
+		cSeen = mpsDest->as[i].cPixels;
 		for (const SPixelOf<SNearPaint>& s : msModel.ac[i])
 		{
 			puiPart = mcParts.Get(s.At());
 			if ((puiPart != NULL) && (*puiPart != i))
 			{
 				fNear = mpsDest->as[*puiPart].cPixels.Get(s.At())->fNear - .05;
-				mpsDest->as[i].cPixels.Set(s.At(), {NearestOf(mePerson, s.t.sPaint, mcPalette), PyLesser(s.t.fNear, fNear)});
+				mpsDest->as[i].cPixels.Set(s.At(), {GetHidden(cSeen, (ECutPart)i, s, (ECutPart)*puiPart), PyLesser(s.t.fNear, fNear)});
 				if (HasPaint(mcSkins, s.t.sPaint))
 				{
 					mpsDest->as[i].cSkin.Add(s.At());
@@ -1009,7 +1093,7 @@ void CPartCutter::Cut(SCutPerson* psDest, const CPixels& cPixels, const SPersonM
 	RemoveBits();
 	FindRestOfHands();
 	DarkenByHead();
-	if (!mbBack)
+	if (!mbBack && (mfTurn == 0))
 	{
 		PutFaceOn();
 	}

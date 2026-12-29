@@ -21,7 +21,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleGuides.h"
 #include "PaintedEveryone.h"
 #include "PeopleSheets.h"
-#include "PeopleTurning.h"
+#include "TurnedCutout.h"
 #include "PersonCutout.h"
 #include "PersonView.h"
 #include "PythonMath.h"

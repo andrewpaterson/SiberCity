@@ -97,6 +97,7 @@ static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
 	{{16, 44, 4, -30}, {24, 40, 4, -26}},		//With both hands on a torch.
 	{{2, 46, 6, -34}, {2, 46, 6, -34}},			//Hands together, low in front.
 	{{58, 44, 10, -30}, {40, 58, 14, -34}},		//Round somebody.
+	{{8, 56, 5, -34}, {10, 58, 5, -34}},		//Hands together in their lap.
 };
 
 

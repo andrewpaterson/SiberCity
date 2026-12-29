@@ -201,7 +201,7 @@ SPaintingJoints* CPersonPaintings::GetTurnedJoints(uint8 uiPainting, uint8 uiTur
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether all that somebody has on is painted facing that way, one of TURNED_FACES, in the frames of a pose.  If it isn't they're drawn the nearest way
-// that they are, all of them, as parts that face two ways don't look right together.  A pack is left out of it.
+// that they are, all of them, as parts that face two ways don't look right together.  A pack that isn't is put on them as it is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPersonPaintings::IsTurned(const SPaintedWear* psPainted, uint8 uiTurned, uint8 uiLegs, uint8 uiTop, uint8 uiHead)
@@ -209,8 +209,17 @@ bool CPersonPaintings::IsTurned(const SPaintedWear* psPainted, uint8 uiTurned, u
 	const uint8*	auiPaintings;
 
 	auiPaintings = psPainted->auiPaintings;
-	return (mauiTurnedJoints[auiPaintings[PP_Legs]] != PAINTING_NONE) && (mauiTurnedJoints[auiPaintings[PP_Top]] != PAINTING_NONE) && (mauiTurnedJoints[auiPaintings[PP_Head]] != PAINTING_NONE) &&
-		(GetTurned(auiPaintings[PP_Legs], PP_Legs, uiTurned, uiLegs)->uiWidth != 0) && (GetTurned(auiPaintings[PP_Top], PP_Top, uiTurned, uiTop)->uiWidth != 0) && (GetTurned(auiPaintings[PP_Head], PP_Head, uiTurned, uiHead)->uiWidth != 0);
+	return HasTurned(auiPaintings[PP_Legs], PP_Legs, uiTurned, uiLegs) && HasTurned(auiPaintings[PP_Top], PP_Top, uiTurned, uiTop) && HasTurned(auiPaintings[PP_Head], PP_Head, uiTurned, uiHead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonPaintings::HasTurned(uint8 uiPainting, EPaintingPart ePart, uint8 uiTurned, uint8 uiFrame)
+{
+	return (uiTurned != TURNED_NONE) && (mauiTurnedJoints[uiPainting] != PAINTING_NONE) && (GetTurned(uiPainting, ePart, uiTurned, uiFrame)->uiWidth != 0);
 }
 
 

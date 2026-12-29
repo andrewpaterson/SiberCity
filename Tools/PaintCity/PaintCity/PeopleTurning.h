@@ -20,11 +20,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_TURNING_H__
 #define __PEOPLE_TURNING_H__
-#include "PaintingFiles.h"
 
 
-bool	MakeTurnedGuide(const CPaintings* pcPaintings, EPaintedPerson ePerson);		//guides/<name> turned x.png.
-bool	ShowTurning(int iArguments, char** aszArguments);							//<people...>
+bool	ShowTurning(int iArguments, char** aszArguments);							//<people...>, as the game draws them in what they ride in.
 
 
 #endif // __PEOPLE_TURNING_H__

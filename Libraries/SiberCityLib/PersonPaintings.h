@@ -78,6 +78,7 @@ public:
 	SPersonPart*	Get(uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame);
 	void			AddTurned(uint8 uiPainting, CColourPicture* pcSheet);
 	bool			IsTurned(const SPaintedWear* psPainted, uint8 uiTurned, uint8 uiLegs, uint8 uiTop, uint8 uiHead);
+	bool			HasTurned(uint8 uiPainting, EPaintingPart ePart, uint8 uiTurned, uint8 uiFrame);		//Whether that one part is.  Nothing is facing TURNED_NONE.
 	SPersonPart*	GetTurned(uint8 uiPainting, EPaintingPart ePart, uint8 uiTurned, uint8 uiFrame);
 	SPaintingJoints*	GetTurnedJoints(uint8 uiPainting, uint8 uiTurned, uint8 uiFrame);
 	SPaintedPixel*	GetPixels(SPersonPart* psPart);

@@ -291,7 +291,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Legs, uiFace, uiTurned, uiLegs), gsFeet, bMirror);
 	if (psPainted->auiPaintings[PP_Pack] != PAINTING_NONE)
 	{
-		DrawPaintedPart(psDest, psWear, mcPaintings.Get(psPainted->auiPaintings[PP_Pack], PP_Pack, uiFace, uiTop), sHips, bMirror);
+		DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Pack, uiFace, mcPaintings.HasTurned(psPainted->auiPaintings[PP_Pack], PP_Pack, uiTurned, uiTop) ? uiTurned : (uint8)TURNED_NONE, uiTop), sHips, bMirror);
 	}
 	else if (psWear->auiStyles[PS_Pack] != PERSON_NO_PACK)
 	{

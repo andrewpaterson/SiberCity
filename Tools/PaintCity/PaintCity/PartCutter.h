@@ -53,6 +53,7 @@ class CPartCutter
 protected:
 	EPaintedPerson	mePerson;
 	bool			mbBack;
+	float64			mfTurn;			//How far they're turned from the way they'd face.
 	bool			mbAtWork;
 	int32			miReach;
 	SPoint			msHead;			//Where its joint is.
@@ -73,11 +74,13 @@ protected:
 	SCutPerson*		mpsDest;
 
 public:
-	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack);
+	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn = 0);
 	void		CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose);
 	void		CutStep(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iStep);		//From 1.
+	void		CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose);					//Their head's whatever was painted where the model's is.
 
 protected:
+	void		TakeHead(const CPixels& cPixels, const SPersonModel& sModel);
 	void		Cut(SCutPerson* psDest, const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sHead, const SPoint& sMoved, int32 iReach);
 	void		StartCut(const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sMoved);
 	bool		IsPart(const SPoint& sAt, ECutPart ePart) const;
@@ -103,6 +106,7 @@ protected:
 	void		DarkenByHead(void);
 	void		PutFaceOn(void);
 	void		FillHidden(void);
+	SPaint		GetHidden(const CNearPixels& cSeen, ECutPart ePart, const SPixelOf<SNearPaint>& s, ECutPart eOver) const;
 	void		KeepSkin(void);
 };
 

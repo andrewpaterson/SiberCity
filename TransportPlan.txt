@@ -62,7 +62,7 @@ What comes of it:
 1. The platform and one bus. The top is today's painted bus with its windows cut out and the painted figures gone. The
    base comes from a new model of the inside.
    - People are painted facing four ways and a bus points twelve, so on a corner each takes the nearest of the four.
-     That's until they're painted facing all twelve, which the drawing is ready for: see step 1b.
+     Whoever sits has been painted facing all twelve since: see step 1b.
    - Trains and through traffic get an outsider at the wheel: a made-up person who doesn't live in the city, always
      the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
    - Built 2026-12-28. The kinds and their places are the table in Carriers.cpp, and PaintCity's "vehicles carriers"
@@ -91,7 +91,8 @@ What comes of it:
    - Only what's behind the glass of a car, van or truck is there, so for those it's tested that no head is hidden.
    - A train's driver has a wall behind them and the controls before them, so only their head and shoulders are seen.
    - Whoever's been painted facing the ways between has <name> turned.png beside their painting. PersonPaintings.h says how
-     it's laid out. Nobody has one yet.
+     it's laid out. Everybody has one for sitting and driving since 2026-12-29; whoever stands in the aisle is still drawn
+     the nearest of the four ways.
    - The busiest street takes 2.7 ms to draw, the crowded station 3.7 and the docks 1.3, against 2.6, 3.8 and 1.3 without
      it, timed at the same moment.
 2. Every bus. Doors open at stops, and people standing in the aisle. A bus held 40, and the limit

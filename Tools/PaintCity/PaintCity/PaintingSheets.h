@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "GameParts.h"
 #include "PaintedPacks.h"
 #include "Sheet.h"
+#include "SiberCityLib/PersonPaintings.h"
 
 
 #define PERSON_SHEETS_FOLDER	PICTURES_FOLDER "People/Painted/"
@@ -45,7 +46,8 @@ struct SPaintingSheet
 {
 	EPaintedPerson		ePerson;		//PN_None if it's only a pack.
 	const SPaintedPack*	psPack;
-	const SGamePerson*	apsSides[FIGURE_SIDES];
+	int32				iFaces;			//FIGURE_SIDES, or TURNED_FACES of somebody turned (CPersonPaintings).
+	const SGamePerson*	apsSides[TURNED_FACES];		//The second half of them are from behind.
 };
 
 
