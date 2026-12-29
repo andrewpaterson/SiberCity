@@ -221,7 +221,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	{
 		for (iX = 100; iX < 500; iX += 90)
 		{
-			AssertTrue(pArea->Show(SInt32Vec2(iX, iY), CITY_LEVELS_MAX));
+			pArea->Show(SInt32Vec2(iX, iY), CITY_LEVELS_MAX);
 			cChanges.Find(pArea);
 			if (cChanges.NumChanges() > uiMost)
 			{
@@ -232,7 +232,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	}
 	AssertTrue(uiMost > 5);
 
-	AssertTrue(pArea->Show(sMiddle, CITY_LEVELS_MAX));
+	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	cChanges.Find(pArea);
 	AssertSize(uiMost, cChanges.NumChanges());
@@ -255,7 +255,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) <= iPixels);
 	KeepColours(pArea->GetImage(), &auiEach);
 
-	AssertTrue(pArea->Show(sMiddle, CITY_LEVELS_MAX));
+	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	cChanges.Find(pArea);
 	cChanges.Draw(pArea->GetImage(), &pSimulation, 999);
@@ -408,7 +408,7 @@ void TestAreaDoors(bool bLift)
 		}
 	}
 	pSimulation->GetBehaviour()->SetShown(sMiddle, 24);
-	AssertTrue(pArea->Show(sMiddle, 2));
+	pArea->Show(sMiddle, 2);
 	cDoors.Find(pArea);
 	AssertTrue(cDoors.NumDoors() > 5);
 	KeepColours(pArea->GetImage(), &auiBefore);

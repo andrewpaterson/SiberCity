@@ -64,7 +64,7 @@ int32		GetSpread(ARGB32 sColour);
 bool		IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured);
 ARGB32		ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf);
 ARGB32		MixColour(ARGB32 sOver, ARGB32 sUnder);
-Ptr<CImage>	MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight);
+Ptr<CImage>	MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight, bool bBlueFirst = false);
 CImageAccessor*	CreateColourAccessor(Ptr<CImage> pImage);
 void		GetSheetBox(CInt32Rect* pcDest, int32 iBox, int32 iAcross, int32 iWidth, int32 iHeight);
 void		GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);

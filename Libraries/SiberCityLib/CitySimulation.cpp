@@ -150,6 +150,7 @@ bool CCitySimulation::Load(CObjectReader* pcFile)
 //
 //////////////////////////////////////////////////////////////////////////
 CCityBehaviour* CCitySimulation::GetBehaviour(void) { return &mpBehaviour; }
+CCityThreads* CCitySimulation::GetThreads(void) { return &mcThreads; }
 CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
 CCityRailway* CCitySimulation::GetRailway(void) { return &mcRailway; }
 CIndoorWays* CCitySimulation::GetWays(void) { return &mcWays; }

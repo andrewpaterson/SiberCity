@@ -33,9 +33,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Of red, green, blue and opacity, whose pixels are ARGB32s.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CImage> MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight)
+Ptr<CImage> MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight, bool bBlueFirst)
 {
-	return OLMalloc<CImage>(eLifetime, (uint32)iWidth, (uint32)iHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	return OLMalloc<CImage>(eLifetime, (uint32)iWidth, (uint32)iHeight, PT_uint8, bBlueFirst ? IMAGE_DIFFUSE_BLUE : IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, bBlueFirst ? IMAGE_DIFFUSE_RED : IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
 }
 
 

@@ -1,0 +1,172 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "RunPicture.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A colour as an area has it in memory: red, green, blue, or the other way round.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetOrderedColour(ARGB32 sColour, bool bBlueFirst)
+{
+	return bBlueFirst ? ((sColour & 0xff00ff00) | ((sColour >> 16) & 0xff) | ((sColour & 0xff) << 16)) : sColour;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// pcDepths may be NULL.  With pcPieces it's only that piece of the picture.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst)
+{
+	uint32	uiRuns;
+	size	ui;
+	int32	y;
+
+	masRuns.Init();
+	mauiRows.Init();
+	mauiColours.Init();
+	mauiDepths.Init();
+	for (y = 0; y < pcColours->GetHeight(); y++)
+	{
+		uiRuns = (uint32)masRuns.NumElements();
+		mauiRows.Add(&uiRuns);
+		AddRuns(pcColours, pcDepths, pcPieces, iPiece, y);
+	}
+	uiRuns = (uint32)masRuns.NumElements();
+	mauiRows.Add(&uiRuns);
+	for (ui = 0; ui < mauiColours.NumElements(); ui++)
+	{
+		*mauiColours.Get(ui) = GetOrderedColour(*mauiColours.Get(ui), bBlueFirst);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::Kill(void)
+{
+	mauiDepths.Kill();
+	mauiColours.Kill();
+	mauiRows.Kill();
+	masRuns.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of one row.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::AddRuns(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, int32 y)
+{
+	SPixelRun*	psRun;
+	ARGB32		sColour;
+	uint16		uiDepth;
+	int32		x;
+
+	psRun = NULL;
+	for (x = 0; x < pcColours->GetWidth(); x++)
+	{
+		sColour = pcColours->Get(x, y);
+		if ((sColour == COLOUR_CLEAR) || ((pcPieces != NULL) && (pcPieces->Get(x, y) != iPiece + 1)))
+		{
+			psRun = NULL;
+			continue;
+		}
+		uiDepth = (uint16)((pcDepths != NULL) ? pcDepths->Get(x, y) : 0);
+		if ((psRun == NULL) || (psRun->bDepths != (uiDepth != 0)))
+		{
+			psRun = masRuns.Add();
+			psRun->iX = (int16)x;
+			psRun->iY = (int16)y;
+			psRun->uiPixels = 0;
+			psRun->bDepths = uiDepth != 0;
+			psRun->uiFirst = (uint32)mauiColours.NumElements();
+		}
+		psRun->uiPixels++;
+		uiDepth = (uint16)((uiDepth != 0) ? uiDepth - 1 : 0);
+		mauiColours.Add(&sColour);
+		mauiDepths.Add(&uiDepth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRunPicture::GetHeight(void) const { return (int32)mauiRows.NumElements() - 1; }
+bool CRunPicture::IsEmpty(void) const { return masRuns.IsEmpty(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What of it's in those rows, over what's there already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth)
+{
+	const SPixelRun*	psRun;
+	const SPixelRun*	psEnd;
+	const uint16*		puiDepths;
+	int32*				piDepths;
+	size				uiAt;		//The first pixel of it, on the area,
+	size				uiFirst;	//and in the picture.
+	int32				iFrom;
+	int32				iTo;
+	int32				iLeft;
+	int32				i;
+
+	iFrom = Greater(0, psRows->iTop - sPlace.y);
+	iTo = Lesser(GetHeight(), psRows->iEnd - sPlace.y);
+	if (iFrom >= iTo)
+	{
+		return;
+	}
+	psEnd = masRuns.GetData() + *mauiRows.Get((size)iTo);
+	for (psRun = masRuns.GetData() + *mauiRows.Get((size)iFrom); psRun < psEnd; psRun++)
+	{
+		iLeft = Greater(0, sPlace.x + psRun->iX);
+		i = Lesser(psRows->iWidth, sPlace.x + psRun->iX + psRun->uiPixels) - iLeft;		//How many of them are on the area.
+		if (i <= 0)
+		{
+			continue;
+		}
+		uiAt = (size)(sPlace.y + psRun->iY) * psRows->iWidth + iLeft;
+		uiFirst = (size)psRun->uiFirst + (iLeft - sPlace.x - psRun->iX);
+		memcpy(psRows->puiColours + uiAt, mauiColours.GetData() + uiFirst, (size)i * sizeof(uint32));
+		if (psRun->bDepths)
+		{
+			piDepths = psRows->piDepths + uiAt;
+			puiDepths = mauiDepths.GetData() + uiFirst;
+			for (i--; i >= 0; i--)
+			{
+				piDepths[i] = iDepth + puiDepths[i];
+			}
+		}
+	}
+}

@@ -722,7 +722,7 @@ void CCityWindow::ShowArea(void)
 	GetFit(&sArea, &iTimes);
 	if (!IsAreaFitting())
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y);
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, mpSimulation->GetThreads(), mpWindow->GetColourOrder());
 		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
 	}
 	mpAreaDraw->SetTimes(iTimes);

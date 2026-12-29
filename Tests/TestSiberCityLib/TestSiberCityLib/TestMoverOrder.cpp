@@ -308,7 +308,7 @@ static void TestOrderInCity(void)
 			{
 				continue;
 			}
-			AssertTrue(pArea->Show(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL), 1));
+			pArea->Show(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL), 1);
 			cMovers.Forget();
 			cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 			iLooks++;

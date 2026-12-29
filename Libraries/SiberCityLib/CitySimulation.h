@@ -74,6 +74,7 @@ public:
 	void			Tick(void);
 
 	CCityBehaviour*	GetBehaviour(void);
+	CCityThreads*	GetThreads(void);
 	CCityTraffic*	GetTraffic(void);
 	CCityRailway*	GetRailway(void);
 	CIndoorWays*	GetWays(void);

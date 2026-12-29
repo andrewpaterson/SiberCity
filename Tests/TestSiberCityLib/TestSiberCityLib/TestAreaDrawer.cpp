@@ -1,0 +1,232 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/GlobalMemory.h"
+#include "SiberCityLib/CityArea.h"
+#include "SiberCityLib/CityMaker.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
+
+
+#define TEST_RUNS_WIDTH		24		//Of what a picture's drawn on, and
+#define TEST_RUNS_HEIGHT	18
+#define TEST_RUNS_PICTURE	13		//how big that is, each way.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some of it clear, and some of the rest without a depth.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTestPicture(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces)
+{
+	uint32	uiRandom;
+	int32	x;
+	int32	y;
+
+	pcColours->Init(TEST_RUNS_PICTURE, TEST_RUNS_PICTURE);
+	pcDepths->Init(TEST_RUNS_PICTURE, TEST_RUNS_PICTURE);
+	pcPieces->Init(TEST_RUNS_PICTURE, TEST_RUNS_PICTURE);
+	uiRandom = 5;
+	for (y = 0; y < TEST_RUNS_PICTURE; y++)
+	{
+		for (x = 0; x < TEST_RUNS_PICTURE; x++)
+		{
+			uiRandom = uiRandom * 1664525 + 1013904223;
+			if (((uiRandom >> 13) % 4 != 0) && (y != 6))		//A row of it's empty.
+			{
+				pcColours->Set(x, y, GetColour((uiRandom >> 7) & 0xffffff));
+				pcDepths->Set(x, y, (uint16)(((uiRandom >> 17) % 5 != 0) ? 1 + (uiRandom >> 20) % 900 : 0));
+				pcPieces->Set(x, y, (uint16)(1 + (uiRandom >> 10) % 3));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of what it was drawn on aren't as a picture drawn a pixel at a time leaves them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWrongRuns(SAreaRows* psRows, CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, SInt32Vec2 sPlace, bool bBlueFirst)
+{
+	SInt32Vec2	sAt;
+	uint32		uiColour;
+	int32		iDepth;
+	int32		iWrong;
+	int32		x;
+	int32		y;
+
+	iWrong = 0;
+	for (y = 0; y < TEST_RUNS_HEIGHT; y++)
+	{
+		for (x = 0; x < TEST_RUNS_WIDTH; x++)
+		{
+			sAt.Init(x - sPlace.x, y - sPlace.y);
+			uiColour = 7;
+			iDepth = -1;
+			if ((y >= psRows->iTop) && (y < psRows->iEnd) && (pcColours->Get(sAt.x, sAt.y) != COLOUR_CLEAR) && ((pcPieces == NULL) || (pcPieces->Get(sAt.x, sAt.y) == iPiece + 1)))
+			{
+				uiColour = GetOrderedColour(pcColours->Get(sAt.x, sAt.y), bBlueFirst);
+				iDepth = ((pcDepths != NULL) && (pcDepths->Get(sAt.x, sAt.y) != 0)) ? 5000 + pcDepths->Get(sAt.x, sAt.y) - 1 : -1;
+			}
+			iWrong += ((psRows->puiColours[y * TEST_RUNS_WIDTH + x] != uiColour) || (psRows->piDepths[y * TEST_RUNS_WIDTH + x] != iDepth)) ? 1 : 0;
+		}
+	}
+	return iWrong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of it, a piece of it and without its depths, on what it's drawn on and partly off each of its sides, and only on the rows it's told.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDrawerRuns(void)
+{
+	static const int32	aaiPlaces[][2] = {{4, 2}, {0, 0}, {-5, 3}, {17, 3}, {6, -4}, {6, 11}, {-12, -12}, {-13, 2}, {24, 2}, {3, 18}};
+	CColourPicture		cColours;
+	CDepthPicture		cDepths;
+	CDepthPicture		cPieces;
+	CRunPicture			cRuns;
+	SAreaRows			sRows;
+	SInt32Vec2			sPlace;
+	uint32				auiColours[TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT];
+	int32				aiDepths[TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT];
+	size				ui;
+	int32				iCase;
+	int32				i;
+
+	MakeTestPicture(&cColours, &cDepths, &cPieces);
+	sRows.puiColours = auiColours;
+	sRows.piDepths = aiDepths;
+	sRows.iWidth = TEST_RUNS_WIDTH;
+	for (iCase = 0; iCase < 4; iCase++)
+	{
+		cRuns.Init(&cColours, (iCase == 2) ? NULL : &cDepths, (iCase == 1) ? &cPieces : NULL, 1, iCase == 3);
+		AssertInt(TEST_RUNS_PICTURE, cRuns.GetHeight());
+		AssertFalse(cRuns.IsEmpty());
+		for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
+		{
+			for (i = 0; i < TEST_RUNS_WIDTH * TEST_RUNS_HEIGHT; i++)
+			{
+				auiColours[i] = 7;
+				aiDepths[i] = -1;
+			}
+			sPlace.Init(aaiPlaces[ui][0], aaiPlaces[ui][1]);
+			sRows.iTop = ((ui & 1) != 0) ? 4 : 0;
+			sRows.iEnd = ((ui & 1) != 0) ? 15 : TEST_RUNS_HEIGHT;
+			cRuns.DrawRows(&sRows, sPlace, 5000);
+			AssertInt(0, CountWrongRuns(&sRows, &cColours, (iCase == 2) ? NULL : &cDepths, (iCase == 1) ? &cPieces : NULL, 1, sPlace, iCase == 3));
+		}
+		cRuns.Kill();
+	}
+
+	cRuns.Init(&cColours, &cDepths, &cPieces, 3, false);		//There's none of that piece.
+	AssertTrue(cRuns.IsEmpty());
+	cRuns.Kill();
+	cPieces.Kill();
+	cDepths.Kill();
+	cColours.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same with the signs' light, drawn by one thread and by eight, and with its colours either way round.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDrawerThreads(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	CCityThreads			cThreads;
+	Ptr<CCityArea>			pOne;
+	Ptr<CCityArea>			pMany;
+	CArrayTemplate<uint32>	auiColours;
+	SInt32Vec2				sMiddle;
+	size					uiLights;
+	int32					iDepths;
+	int32					x;
+	int32					y;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 40);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cThreads.Init(8);
+	auiColours.Init();
+	gcObjects.DisableValidation();
+	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333);
+	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333, &cThreads, CCO_BGR);
+	AssertInt(CCO_RGB, pOne->GetImage()->GetColourOrder());
+	AssertInt(CCO_BGR, pMany->GetImage()->GetColourOrder());
+	uiLights = 0;
+	iDepths = 0;
+	for (sMiddle.Init(20, 20); sMiddle.y < 96; sMiddle.y += 28)
+	{
+		for (sMiddle.x = 20; sMiddle.x < 128; sMiddle.x += 28)
+		{
+			pOne->Show(sMiddle, (sMiddle.x > 60) ? CITY_AREA_ALL_LEVELS : 1);
+			pMany->Show(sMiddle, (sMiddle.x > 60) ? CITY_AREA_ALL_LEVELS : 1);
+			uiLights += pOne->GetGlow()->NumLights();
+			KeepColours(pOne->GetImage(), &auiColours);
+			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiColours));
+			for (y = 0; y < 333; y++)
+			{
+				for (x = 0; x < 430; x++)
+				{
+					iDepths += (pOne->GetDepths()->Get(x, y) != pMany->GetDepths()->Get(x, y)) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(0, iDepths);
+	AssertTrue(uiLights > 20);
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pMany = NULL;
+	pOne = NULL;
+	auiColours.Kill();
+	cThreads.Kill();
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDrawer(void)
+{
+	BeginTests();
+
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+	TestAreaDrawerRuns();
+	TestAreaDrawerThreads();
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+
+	TestStatistics();
+}

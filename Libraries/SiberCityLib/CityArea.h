@@ -20,14 +20,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_AREA_H__
 #define __CITY_AREA_H__
-#include "StandardLib/Array.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
-#include "SupportLib/ImageCel.h"
-#include "SupportLib/Maps.h"
-#include "SupportLib/SpriteMap.h"
-#include "AreaDepths.h"
-#include "AreaGlow.h"
+#include "SupportLib/ColourFormat.h"
+#include "AreaDrawer.h"
 #include "AreaSteps.h"
 #include "PictureStore.h"
 
@@ -48,10 +44,10 @@ struct SAreaPicture
 };
 
 
-//One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is a sprite in
-//a CSpriteMap, the farthest first so that the nearer ones cover them, and so is each prop, after what it stands on.
+//One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is one of a
+//CAreaDrawer's pictures, the farthest first so that the nearer ones cover them, and so is each prop, after what it stands on.
 //
-//The sprite map knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
+//The drawer knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
 //places), and what stands in front of what is the grid's to say (CCityGrid::GetInFront).
 //
 //The ground isn't all as high, and the city's cut off at one height: so many levels over one place's ground.  Each column is cut
@@ -66,12 +62,9 @@ protected:
 	CCityGrid*			mpcGrid;		//Neither is an object, and both outlive the area.
 	CPictureStore*		mpcStore;
 	Ptr<CImage>			mpImage;
-	Ptr<CSpriteMap>		mpSprites;
-	Ptr<CMaps>			mpMaps;
-	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
-	CArray<CImageCel>	maPieces;		//PROP_PIECES for each split of the store's props, the same.
 	CAreaDepths			mcDepths;		//Not an object, nor is
-	CAreaGlow			mcGlow;			//the signs' light.
+	CAreaGlow			mcGlow;			//the signs' light, nor
+	CAreaDrawer			mcDrawer;		//what draws both of them and the image.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
@@ -80,7 +73,7 @@ protected:
 	CAreaSteps			mcSteps;		//Empty if it's all cut off at the one height.
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight);
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, CCityThreads* pcThreads = NULL, EColourOrder eOrder = CCO_RGB);
 	void			Class(void) override;
 	void			Free(void) override;
 
@@ -88,7 +81,7 @@ public:
 	bool			Load(CObjectReader* pcFile) override;
 
 	void			SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms);
-	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
+	void			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
@@ -98,7 +91,7 @@ public:
 	int32			GetWidth(void);
 	int32			GetHeight(void);
 	int32			GetReach(void);
-	size			NumSprites(void);
+	size			NumDrawn(void);
 	CAreaDepths*	GetDepths(void);
 	CAreaGlow*		GetGlow(void);
 	size			NumShown(void) const;
@@ -125,9 +118,7 @@ protected:
 	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsOnImage(size uiPicture, SInt32Vec2 sPlace);
 	void			AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
-	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat = false);
-	Ptr<CImageCel>	GetCel(size uiPicture);
-	Ptr<CImageCel>	GetPieceCel(size uiPicture, size uiSplit, int32 iPiece);
+	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
 };
 
 

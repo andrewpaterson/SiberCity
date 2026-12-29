@@ -20,8 +20,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __AREA_GLOW_H__
 #define __AREA_GLOW_H__
-#include "SupportLib/Image.h"
 #include "AreaDepths.h"
+#include "RunPicture.h"
 
 
 //What a sign gives off, found once from its picture.
@@ -79,8 +79,8 @@ public:
 
 	void			Clear(void);
 	void			Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGround);
-	void			Make(CAreaDepths* pcDepths);
-	void			Draw(Ptr<CImage> pImage);
+	void			MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
+	void			LightRows(const SAreaRows* psRows, bool bBlueFirst);
 	void			Light(int32 x, int32 y, ARGB32* psColour);
 
 	size			NumLights(void) const;
@@ -89,11 +89,9 @@ protected:
 	SSignLight*		GetSign(size uiPicture);
 	void			LookAt(SSignLight* psSign, size uiPicture);
 	int32			GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y);
-	void			Shed(SAreaLight* psLight, CAreaDepths* pcDepths);
+	void			Shed(SAreaLight* psLight, CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
 	int32			GetReflection(SSignLight* psSign, int32 iAside, int32 iDown, int32 y);
 };
-
-
 
 
 #endif // __AREA_GLOW_H__

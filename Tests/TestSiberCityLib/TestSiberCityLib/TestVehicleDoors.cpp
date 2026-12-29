@@ -295,7 +295,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 	bool					bHalf;
 
 	pcPeople = pSimulation->GetBehaviour();
-	AssertTrue(pArea->Show(sCell, LEVELS_IN_STOREY));
+	pArea->Show(sCell, LEVELS_IN_STOREY);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	cDoors.Init(pcStore);
 	cDoors.Find(pArea);

@@ -37,13 +37,13 @@ public:
 	void	Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight);
 	void	Kill(void);
 
-	void	Clear(void);
-	void	Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, CDepthPicture* pcPieces = NULL, int32 iPiece = 0);
+	void	ClearRows(int32 iTop, int32 iEnd);
 
 	int32	GetWidth(void) const;
 	int32	GetHeight(void) const;
 	int32	Get(int32 x, int32 y);
 	int32*	GetRow(int32 y);
+	CDepthPicture*	MakePicture(size uiPicture);
 	CDepthPicture*	GetPicture(size uiPicture);
 	bool	IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y);
 };

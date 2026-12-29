@@ -57,7 +57,7 @@ void CAreaGlow::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 	masLights.Init();
 	mauiLight.Init();
 	mauiLight.AddNum((size)iWidth * iHeight * 3);
-	Clear();
+	mauiLight.Zero();
 }
 
 
@@ -78,11 +78,7 @@ void CAreaGlow::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Clear(void)
-{
-	masLights.ReInit();
-	memset(mauiLight.GetData(), 0, mauiLight.NumElements());
-}
+void CAreaGlow::Clear(void) { masLights.ReInit(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -221,16 +217,17 @@ void CAreaGlow::Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGrou
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Once everything on the area is in its depths.
+// The light on those rows from iTop up to iEnd, once everything on them is in the depths.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Make(CAreaDepths* pcDepths)
+void CAreaGlow::MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd)
 {
 	size	ui;
 
+	memset(mauiLight.GetData() + (size)iTop * miWidth * 3, 0, (size)(iEnd - iTop) * miWidth * 3);
 	for (ui = 0; ui < masLights.NumElements(); ui++)
 	{
-		Shed(masLights.Get(ui), pcDepths);
+		Shed(masLights.Get(ui), pcDepths, iTop, iEnd);
 	}
 }
 
@@ -281,7 +278,7 @@ int32 CAreaGlow::GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y)
 // painted.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Shed(SAreaLight* psLight, CAreaDepths* pcDepths)
+void CAreaGlow::Shed(SAreaLight* psLight, CAreaDepths* pcDepths, int32 iTop, int32 iEnd)
 {
 	SSignLight*	psSign;
 	SGlowReach	sReach;
@@ -314,7 +311,7 @@ void CAreaGlow::Shed(SAreaLight* psLight, CAreaDepths* pcDepths)
 	sSize = mpcStore->GetSize(psLight->uiPicture);
 	iWide = psSign->iReach * 7;
 	iUp = psSign->iReach * 8;
-	for (y = Greater(0, sReach.sMiddle.y - iUp); y < Lesser(miHeight, sReach.sMiddle.y + Greater(iUp, sReach.iMirror + psSign->sHalf.y + 8)); y++)
+	for (y = Greater(iTop, sReach.sMiddle.y - iUp); y < Lesser(iEnd, sReach.sMiddle.y + Greater(iUp, sReach.iMirror + psSign->sHalf.y + 8)); y++)
 	{
 		//However near what's there is, it's further off than this lets it be outside a circle on the screen.
 		iAcross = sReach.iSquare - (y - sReach.sMiddle.y) * (y - sReach.sMiddle.y) * 5 / 4;
@@ -369,65 +366,65 @@ int32 CAreaGlow::GetReflection(SSignLight* psSign, int32 iAside, int32 iDown, in
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A colour that's to be drawn there, lit.  What gives off light itself
-// stays as it is.
+// The three bytes of a colour, lit.  What gives off light itself stays as it is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Light(int32 x, int32 y, ARGB32* psColour)
+static void LightColour(uint8* puiColour, const uint8* puiLight, bool bBlueFirst)
 {
-	uint8*	puiColour;
-	uint8*	puiLight;
+	uint8*	puiPart;
 	int32	i;
 
-	puiLight = mauiLight.GetData() + ((size)y * miWidth + x) * 3;
-	if ((puiLight[0] | puiLight[1] | puiLight[2]) == 0)
+	if (Greater(puiColour[0], Greater(puiColour[1], puiColour[2])) >= SIGN_BRIGHT)
 	{
 		return;
 	}
-	if (GetBrightest(*psColour) >= SIGN_BRIGHT)
-	{
-		return;
-	}
-	puiColour = (uint8*)psColour;
 	for (i = 0; i < 3; i++)
 	{
-		puiColour[i] = (uint8)Lesser(255, puiColour[i] + ((puiLight[i] * (puiColour[i] * GLOW_OWN / 256 + GLOW_OVER)) >> 8));
+		puiPart = &puiColour[bBlueFirst ? 2 - i : i];
+		*puiPart = (uint8)Lesser(255, *puiPart + ((puiLight[i] * (*puiPart * GLOW_OWN / 256 + GLOW_OVER)) >> 8));
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the area's own picture, once.
+// A colour that's to be drawn there, lit.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Draw(Ptr<CImage> pImage)
+void CAreaGlow::Light(int32 x, int32 y, ARGB32* psColour)
 {
-	CImageAccessor*	pcColour;
-	uint8*			puiLight;
-	ARGB32			sColour;
-	int32			x;
-	int32			y;
+	uint8*	puiLight;
+
+	puiLight = mauiLight.GetData() + ((size)y * miWidth + x) * 3;
+	if ((puiLight[0] | puiLight[1] | puiLight[2]) != 0)
+	{
+		LightColour((uint8*)psColour, puiLight, false);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's drawn on those rows of the area, once.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGlow::LightRows(const SAreaRows* psRows, bool bBlueFirst)
+{
+	uint8*	puiLight;
+	size	uiEnd;
+	size	ui;
 
 	if (masLights.IsEmpty())
 	{
 		return;
 	}
-	pcColour = CreateColourAccessor(pImage);
-	sColour = COLOUR_BLACK;
-	puiLight = mauiLight.GetData();
-	for (y = 0; y < miHeight; y++)
+	uiEnd = (size)psRows->iEnd * miWidth;
+	for (ui = (size)psRows->iTop * miWidth; ui < uiEnd; ui++)
 	{
-		for (x = 0; x < miWidth; x++, puiLight += 3)
+		puiLight = mauiLight.GetData() + ui * 3;
+		if ((puiLight[0] | puiLight[1] | puiLight[2]) != 0)
 		{
-			if ((puiLight[0] | puiLight[1] | puiLight[2]) != 0)
-			{
-				pcColour->Get(x, y, &sColour);
-				Light(x, y, &sColour);
-				pcColour->Set(x, y, &sColour);
-			}
+			LightColour((uint8*)&psRows->puiColours[ui], puiLight, bBlueFirst);
 		}
 	}
-	pcColour->Kill();
 }
-

@@ -683,7 +683,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		{
 			continue;
 		}
-		AssertTrue(pArea->Show(sCell, CITY_LEVELS_MAX));
+		pArea->Show(sCell, CITY_LEVELS_MAX);
 		KeepColours(pArea->GetImage(), &auiBefore);
 		cMovers.Forget();
 		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
@@ -741,7 +741,7 @@ static void TestParkedDrawn(CCityMaker* pcMaker)
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui += 1 + pcVehicles->NumVehicles() / 20)
 	{
 		psPlace = pcVehicles->GetPlace(pcVehicles->Get(ui)->uiPlace);
-		AssertTrue(pArea->Show(SInt32Vec2(psPlace->uiX, psPlace->uiY), 1));
+		pArea->Show(SInt32Vec2(psPlace->uiX, psPlace->uiY), 1);
 		KeepColours(pArea->GetImage(), &auiBefore);
 		cMovers.Forget();
 		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);

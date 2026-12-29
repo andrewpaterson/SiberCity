@@ -48,6 +48,9 @@
     <ClCompile Include="AreaDoors.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaDrawer.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaGlow.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -585,6 +588,9 @@
     <ClCompile Include="RoomSpots.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="RunPicture.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="ParkingPlaces.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -660,6 +666,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaDoors.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaDrawer.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaGlow.h">
@@ -1087,6 +1096,9 @@
     </ClInclude>
     <ClInclude Include="RoomSpots.h">
       <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="RunPicture.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="ParkingPlaces.h">
       <Filter>Source\Layout</Filter>

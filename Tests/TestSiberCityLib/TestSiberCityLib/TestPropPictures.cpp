@@ -255,7 +255,7 @@ void TestPropsDrawn(void)
 	SInt32Vec2		sPlace;
 	SCityProp*		psProp;
 	size			uiPicture;
-	size			uiSprites;
+	size			uiDrawn;
 	int32			i;
 
 	cPatterns.Init();
@@ -268,15 +268,15 @@ void TestPropsDrawn(void)
 	AssertSize(1 + cStore.GetPropPictures()->NumPictures(), cStore.NumPictures());
 	pArea = OTMalloc<CCityArea>(&cGrid, &cStore, 640, 480);
 	sMiddle.Init(24, 24);
-	AssertTrue(pArea->Show(sMiddle, 1));
-	uiSprites = pArea->NumSprites();
+	pArea->Show(sMiddle, 1);
+	uiDrawn = pArea->NumDrawn();
 
 	for (i = 0; i < PR_Max * PATTERN_TURNS; i++)
 	{
 		cGrid.PutProp(17 + i % 20 + i / 800 * 20, 17 + i / 20 % 40, 0, (uint16)(i / PATTERN_TURNS), (uint8)(i % PATTERN_TURNS));
 	}
-	AssertTrue(pArea->Show(sMiddle, 1));
-	AssertTrue(pArea->NumSprites() > uiSprites + 80);
+	pArea->Show(sMiddle, 1);
+	AssertTrue(pArea->NumDrawn() > uiDrawn + 80);
 	DrawExpectedArea(&cGrid, &cStore, pArea, &cExpected);
 	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	AssertTrue(cExpected.Save(TEST_PROP_PICTURES _FS_ "All.png"));

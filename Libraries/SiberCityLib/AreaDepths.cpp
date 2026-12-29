@@ -35,7 +35,7 @@ void CAreaDepths::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 	macPictures.Init();
 	maiDepths.Init();
 	maiDepths.AddNum((size)iWidth * iHeight);
-	Clear();
+	ClearRows(0, iHeight);
 }
 
 
@@ -59,52 +59,32 @@ void CAreaDepths::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing's in those from iTop up to iEnd.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDepths::Clear(void)
+void CAreaDepths::ClearRows(int32 iTop, int32 iEnd)
 {
-	memset(maiDepths.GetData(), 0xff, maiDepths.NumElements() * sizeof(int32));
+	memset(GetRow(iTop), 0xff, (size)(iEnd - iTop) * miWidth * sizeof(int32));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A game cell's picture over those already there, as it's drawn.  iDepth
-// is its northern corner's.  With pcPieces it's only that piece of it.
+// A picture's own, drawn the first time.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, CDepthPicture* pcPieces, int32 iPiece)
+CDepthPicture* CAreaDepths::MakePicture(size uiPicture)
 {
-	CDepthPicture*	pcPicture;
-	uint16*			puiSource;
-	uint16*			puiPieces;
-	int32*			piDest;
-	int32			x;
-	int32			y;
-
 	uiPicture = mpcStore->GetShape(uiPicture);
 	while (macPictures.NumElements() <= uiPicture)
 	{
 		macPictures.Add()->Init();
 	}
-	pcPicture = macPictures.Get(uiPicture);
-	if (pcPicture->GetWidth() == 0)
+	if (macPictures.Get(uiPicture)->GetWidth() == 0)
 	{
-		mpcStore->DrawDepths(pcPicture, uiPicture);
+		mpcStore->DrawDepths(macPictures.Get(uiPicture), uiPicture);
 	}
-	for (y = Greater(0, -iTop); y < Lesser(pcPicture->GetHeight(), miHeight - iTop); y++)
-	{
-		puiSource = pcPicture->GetRow(y);
-		puiPieces = (pcPieces != NULL) ? pcPieces->GetRow(y) : NULL;
-		piDest = maiDepths.GetData() + (size)(iTop + y) * miWidth;
-		for (x = Greater(0, -iLeft); x < Lesser(pcPicture->GetWidth(), miWidth - iLeft); x++)
-		{
-			if ((puiSource[x] != 0) && ((puiPieces == NULL) || (puiPieces[x] == iPiece + 1)))
-			{
-				piDest[iLeft + x] = iDepth + puiSource[x] - 1;
-			}
-		}
-	}
+	return macPictures.Get(uiPicture);
 }
 
 
@@ -120,7 +100,7 @@ int32* CAreaDepths::GetRow(int32 y) { return maiDepths.GetData() + (size)y * miW
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A picture's own, or NULL if it hasn't been added to the area.
+// The same, or NULL if it hasn't been wanted yet.
 //
 //////////////////////////////////////////////////////////////////////////
 CDepthPicture* CAreaDepths::GetPicture(size uiPicture)
@@ -132,8 +112,8 @@ CDepthPicture* CAreaDepths::GetPicture(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a pixel of a picture that was added there is what's seen, and not
-// something in front of it.  None of one that wasn't added is.
+// Whether a pixel of a picture that was drawn there is what's seen, and not
+// something in front of it.  None of one that never was is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y)

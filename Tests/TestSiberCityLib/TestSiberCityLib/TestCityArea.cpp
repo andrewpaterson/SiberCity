@@ -37,7 +37,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the sprite map draws is what the whole city's pictures come to,
+// What the area draws is what the whole city's pictures come to,
 // in the middle, at a corner of the city, and with its tops cut off.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -62,11 +62,11 @@ void TestCityAreaDrawn(void)
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		sMiddle.Init(aaiPlaces[ui][0], aaiPlaces[ui][1]);
-		AssertTrue(pArea->Show(sMiddle, aaiPlaces[ui][2]));
+		pArea->Show(sMiddle, aaiPlaces[ui][2]);
 		sPlace = pArea->GetPlace(sMiddle.x, sMiddle.y, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y));
 		AssertInt(160, sPlace.x);
 		AssertInt(100, sPlace.y);
-		AssertTrue(pArea->NumSprites() > 10);
+		AssertTrue(pArea->NumDrawn() > 10);
 		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
 		AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 		cExpected.Kill();
@@ -111,11 +111,11 @@ void TestCityAreaMoved(void)
 	for (ui = 0; ui < sizeof(aaiMoves) / sizeof(aaiMoves[0]); ui++)
 	{
 		sFrom = sMiddle;
-		AssertTrue(pArea->Show(sMiddle, 40, sOffset));
+		pArea->Show(sMiddle, 40, sOffset);
 		sBefore = pArea->GetPlace(sFrom.x, sFrom.y, 0);
 		pArea->Move(&sMiddle, &sOffset, SInt32Vec2(aaiMoves[ui][0], aaiMoves[ui][1]));
 		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
-		AssertTrue(pArea->Show(sMiddle, 40, sOffset));
+		pArea->Show(sMiddle, 40, sOffset);
 		AssertTrue((pArea->GetMiddle() == sMiddle) && (pArea->GetOffset() == sOffset));
 		sAfter = pArea->GetPlace(sFrom.x, sFrom.y, 0);
 		AssertInt(sBefore.x - aaiMoves[ui][0], sAfter.x);
@@ -248,7 +248,7 @@ void TestTallProps(void)
 	{
 		for (iLevels = 1; iLevels <= 4; iLevels++)
 		{
-			AssertTrue(pArea->Show(asPlaces[uiPlace], iLevels));
+			pArea->Show(asPlaces[uiPlace], iLevels);
 			for (ui = 0; ui < pArea->NumShown(); ui++)
 			{
 				psShown = pArea->GetShown(ui);
@@ -438,7 +438,7 @@ void TestCityAreaDrop(void)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
-	AssertTrue(pArea->Show(sMiddle, 1));
+	pArea->Show(sMiddle, 1);
 	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
 	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	cExpected.Kill();
@@ -536,7 +536,7 @@ void TestCityAreaHeights(void)
 	for (iLevels = 1; iLevels <= 6; iLevels++)
 	{
 		sMiddle.Init(40 * iLevels, 26 * iLevels);
-		AssertTrue(pArea->Show(sMiddle, iLevels));
+		pArea->Show(sMiddle, iLevels);
 		AssertInt(iLevels, pArea->GetLevelsAt(sMiddle.x, sMiddle.y));
 		iGround = pcGrid->GetGroundHeight(sMiddle.x, sMiddle.y);
 		for (y = 0; y < pcGrid->GetDepth(); y++)
@@ -559,7 +559,7 @@ void TestCityAreaHeights(void)
 	{
 		for (iGround = 0; iGround < CITY_HEIGHTS_MOST; iGround += PATTERN_SIZE)
 		{
-			AssertTrue(pArea->Show(sMiddle, iLevels, SInt32Vec2(0, 0), iGround));
+			pArea->Show(sMiddle, iLevels, SInt32Vec2(0, 0), iGround);
 			iFloating += CountFloatingSigns(pcGrid, pArea, &iSigns);
 		}
 	}
@@ -572,10 +572,10 @@ void TestCityAreaHeights(void)
 
 	//Over another ground than the middle's, by a storey's height at a time, and all of them wherever it is.
 	iGround = pcGrid->GetGroundHeight(sMiddle.x, sMiddle.y);
-	AssertTrue(pArea->Show(sMiddle, 5, SInt32Vec2(0, 0), iGround + LEVELS_IN_STOREY * PATTERN_SIZE));
+	pArea->Show(sMiddle, 5, SInt32Vec2(0, 0), iGround + LEVELS_IN_STOREY * PATTERN_SIZE);
 	AssertInt(5, pArea->GetLevels());
 	AssertInt(5 + LEVELS_IN_STOREY, pArea->GetLevelsAt(sMiddle.x, sMiddle.y));
-	AssertTrue(pArea->Show(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), 0));
+	pArea->Show(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), 0);
 	iFewer = 0;
 	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
@@ -646,9 +646,9 @@ static void TestAreaFireEscapes(void)
 			sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
 			iStorey = (pcGrid->GetPropPlace(x, y, psProps).z - pcGrid->GetGroundHeight(sWall.x, sWall.y)) / (LEVELS_IN_STOREY * PATTERN_SIZE);
 			AssertTrue(iStorey > 0);
-			AssertTrue(pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + LEVELS_IN_STOREY));
+			pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + LEVELS_IN_STOREY);
 			AssertFalse(pArea->IsFlightCut(x, y, psProps));
-			AssertTrue(pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + 1));
+			pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + 1);
 			AssertTrue(pArea->IsFlightCut(x, y, psProps));
 			AssertFalse(pArea->IsPropCut(x, y, psProps));
 			DrawExpectedArea(pcGrid, &cStore, pArea, &cExpected);
@@ -725,7 +725,7 @@ static void TestAreaDropLadders(void)
 			sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
 			for (iLevels = 1; iLevels <= LEVELS_IN_STOREY * 2; iLevels++)
 			{
-				AssertTrue(pArea->Show(sWall, iLevels));
+				pArea->Show(sWall, iLevels);
 				AssertBool(iLevels <= LEVELS_IN_STOREY, pArea->IsPropCut(x, y, psProps));
 				DrawExpectedArea(pcGrid, &cStore, pArea, &cExpected);
 				AssertInt(0, CountDifferentPixels(pArea, &cExpected));
@@ -786,7 +786,7 @@ void TestAreaGlow(void)
 	{
 		for (x = 10; (x < 118) && !bFound; x += 12)
 		{
-			AssertTrue(pArea->Show(SInt32Vec2(x, y), 40));
+			pArea->Show(SInt32Vec2(x, y), 40);
 			bFound = pArea->GetGlow()->NumLights() > 12;
 		}
 	}
@@ -916,9 +916,9 @@ void TestAreaGlowOfHidden(void)
 			asLow.Init();
 			aiWhole.Init();
 			aiLow.Init();
-			AssertTrue(pArea->Show(SInt32Vec2(x, y), 1));		//First, before any sign that's higher has been drawn.
+			pArea->Show(SInt32Vec2(x, y), 1);		//First, before any sign that's higher has been drawn.
 			FindAreaLight(pArea, &asLow, &aiLow);
-			AssertTrue(pArea->Show(SInt32Vec2(x, y), 40));
+			pArea->Show(SInt32Vec2(x, y), 40);
 			FindAreaLight(pArea, &asWhole, &aiWhole);
 			for (ui = 0; ui < aiWhole.NumElements(); ui++)
 			{

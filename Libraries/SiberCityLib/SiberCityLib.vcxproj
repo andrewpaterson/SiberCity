@@ -22,6 +22,7 @@
     <ClCompile Include="AreaChanges.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
+    <ClCompile Include="AreaDrawer.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="AreaSteps.cpp" />
@@ -196,6 +197,7 @@
     <ClCompile Include="RoomPlannerWorks.cpp" />
     <ClCompile Include="OutdoorSpots.cpp" />
     <ClCompile Include="RoomSpots.cpp" />
+    <ClCompile Include="RunPicture.cpp" />
     <ClCompile Include="ParkingPlaces.cpp" />
     <ClCompile Include="ServiceParking.cpp" />
     <ClCompile Include="DealerPlaces.cpp" />
@@ -228,6 +230,7 @@
     <ClInclude Include="AreaChanges.h" />
     <ClInclude Include="AreaDepths.h" />
     <ClInclude Include="AreaDoors.h" />
+    <ClInclude Include="AreaDrawer.h" />
     <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="AreaSteps.h" />
@@ -366,6 +369,7 @@
     <ClInclude Include="OutdoorSpots.h" />
     <ClInclude Include="PictureReader.h" />
     <ClInclude Include="RoomSpots.h" />
+    <ClInclude Include="RunPicture.h" />
     <ClInclude Include="ParkingPlaces.h" />
     <ClInclude Include="ServiceParking.h" />
     <ClInclude Include="DealerPlaces.h" />

@@ -239,7 +239,7 @@ void TestGroundSlabsInCity(void)
 
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	sPlace.Init(48, 48);
-	AssertTrue(pArea->Show(sPlace, 40));
+	pArea->Show(sPlace, 40);
 	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
 	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	cExpected.Kill();

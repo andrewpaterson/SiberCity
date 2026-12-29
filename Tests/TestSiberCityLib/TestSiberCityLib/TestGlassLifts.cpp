@@ -171,7 +171,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 400, 1400);
 	sMiddle.Init(psCore->sLift.x - psCore->iStoreys, psCore->sLift.y - psCore->iStoreys);		//Half as high as it is.
-	AssertTrue(pArea->Show(sMiddle, CITY_LEVELS_MAX));
+	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	iInCar = 0;
 	iMoving = 0;

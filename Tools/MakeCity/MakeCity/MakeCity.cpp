@@ -391,7 +391,8 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
-	bResult = pArea->Show(psOptions->sView, psOptions->iLevels);
+	bResult = true;
+	pArea->Show(psOptions->sView, psOptions->iLevels);
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
 	iFrame = 0;

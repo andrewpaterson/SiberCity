@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - being built on your word that day; step 1 and the boards' part of step 2 are built
-Next: step 2's drawer
+Status: in progress 2026-12-29 - being built on your word that day; steps 1 and 2 are built
+Next: step 3
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -65,7 +65,8 @@ Steps
    - SupportLib's sizing blitters copy whole pixels where the two images' are laid out alike, and copy a row they've
      already enlarged. Every program with a window uses these, so TestSupportLib and TestWindowLib are run as well.
    - The two copies of the window stay. They're looked at again if a frame is too slow after step 3.
-2. The new drawer, and no boards.
+2. The new drawer, and no boards. BUILT 2026-12-29: an area of 856 by 480 on one level is drawn in about 1 ms instead of
+   7 ms, and one of 1272 by 952 on all of them in about 5 ms instead of 38 ms. No pixel and no depth is different.
    - CAreaDrawer in place of the sprite map in CCityArea. Each picture is kept as runs of pixels that aren't clear, with
      their depths. Colours, depths and glow are drawn together in bands 32 rows high, shared among CCityThreads.
    - It draws in whichever order of colours it's told: the window's for the game, so nothing is converted, and today's for

@@ -1101,7 +1101,7 @@ static void TestPreviewsOn(void)
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160);
-	AssertTrue(pArea->Show(SInt32Vec2(80, 80), 40));
+	pArea->Show(SInt32Vec2(80, 80), 40);
 	AssertTrue(TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 2 * 60) > 0);
 	TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 13 * 60);
 	gcObjects.EnableValidation();
@@ -1181,7 +1181,7 @@ void TestAreaMovers(void)
 
 	//Nobody's out.
 	sCell.Init(64, 48);
-	AssertTrue(pArea->Show(sCell, 40));
+	pArea->Show(sCell, 40);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	psPerson->sPlace.Init(64 * PATTERN_SIZE * WALK_UNITS, 48 * PATTERN_SIZE * WALK_UNITS, 0);
 	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
@@ -1204,7 +1204,7 @@ void TestAreaMovers(void)
 		{
 			if (cPaths.IsWalkable(sCell.x, sCell.y))
 			{
-				AssertTrue(pArea->Show(sCell, 40));
+				pArea->Show(sCell, 40);
 				psPerson->uiLeg = WK_None;
 				cMovers.Forget();
 				cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
@@ -1248,7 +1248,7 @@ void TestAreaMovers(void)
 		sCell.Init((psLot->cRect.msTopLeft.x + psLot->cRect.msBottomRight.x) / 2, (psLot->cRect.msTopLeft.y + psLot->cRect.msBottomRight.y) / 2);
 		if (cMaker.mcGrid.GetLevels(sCell.x, sCell.y) > cMaker.mcGrid.GetGroundLevel(sCell.x, sCell.y) + 6)
 		{
-			AssertTrue(pArea->Show(sCell, 40));
+			pArea->Show(sCell, 40);
 			KeepColours(pArea->GetImage(), &auiBefore);
 			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cMaker.mcGrid.GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
 			cMovers.Forget();
