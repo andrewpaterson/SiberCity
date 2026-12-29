@@ -589,7 +589,7 @@ SFloat32Vec2 CAreaSways::GetStir(SInt32Vec3 sPlace)
 	{
 		sStep = GetSideStep((ECitySide)ui);
 		sAir = mpcAir->GetAir(SInt32Vec3(sPlace.x + sStep.x * SWAY_STIRRED_AT, sPlace.y + sStep.y * SWAY_STIRRED_AT, sPlace.z), miMilliseconds);
-		if (sAir.SquareMagnitude() > fmaxf(sMost.SquareMagnitude(), sWind.SquareMagnitude()))
+		if (sAir.SquareMagnitude() > fmaxf((float32)sMost.SquareMagnitude(), (float32)sWind.SquareMagnitude()))
 		{
 			sMost = sAir;
 		}

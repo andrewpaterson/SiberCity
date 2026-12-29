@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include "BaseLib/Numbers.h"
 #include "AreaChanges.h"
 #include "WeldSparks.h"
 
@@ -382,7 +383,7 @@ static int32 GetEmberFrame(uint32 uiOwn, int32 iTick)
 	float32	fAt;
 	float32	fDull;
 
-	fAt = (float32)((iTick + GetLate(uiOwn)) % (EMBER_TICKS * EMBER_OTHER_TICKS * 6)) * 2.0f * (float32)M_PI;
+	fAt = (float32)((iTick + GetLate(uiOwn)) % (EMBER_TICKS * EMBER_OTHER_TICKS * 6)) * 2.0f * N_PI;
 	fDull = 0.5f + 0.35f * sinf(fAt / (float32)(EMBER_TICKS + (int32)(uiOwn % 3) * (EMBER_TICKS / 4))) + 0.15f * sinf(fAt / (float32)EMBER_OTHER_TICKS);
 	return Greater(0, Lesser((int32)(fDull * EMBER_FRAMES), EMBER_FRAMES - 1));
 }

@@ -128,7 +128,6 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 	uiWhos = pcSimulation->GetBehaviour()->NumWhos();
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
 	cMovers.SetFlames(false);
-	auiFound.Init();
 	asBefore.Init();
 	asBefore.AddNum(uiWhos);
 	for (uiWho = 0; uiWho < uiWhos; uiWho++)
@@ -189,6 +188,7 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 			cMovers.Blend(pArea, 1.0f);
 			pArea->Draw(&cMovers);
 			iChanged += CountChangedColours(pArea->GetImage(), &auiFound);
+			auiFound.Kill();
 		}
 		pcSimulation->Tick();
 	}
@@ -200,7 +200,6 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 	AssertTrue(iBetween > TEST_SMOOTH_TICKS / 10 * TEST_SMOOTH_PARTS / 2);		//Somebody slow may be at the same pixel.
 	AssertSize(0, uiOrder);
 	asBefore.Kill();
-	auiFound.Kill();
 	cMovers.Kill();
 }
 
@@ -220,7 +219,6 @@ static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcS
 
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
 	cMovers.SetFlames(false);
-	auiMoved.Init();
 	sMiddle = pArea->GetMiddle();
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	AssertFalse(cMovers.IsFoundFor(pArea));
@@ -238,13 +236,13 @@ static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcS
 		cMovers.Find(pArea, pcSimulation, 0);
 		pArea->Draw(&cMovers);
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiMoved));
+		auiMoved.Kill();
 	}
 	pArea->Choose(sMiddle, 1, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	AssertFalse(cMovers.IsFoundFor(pArea));
 	pArea->Choose(SInt32Vec2(sMiddle.x + 4, sMiddle.y), CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	AssertFalse(cMovers.IsFoundFor(pArea));
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	auiMoved.Kill();
 	cMovers.Kill();
 }
 
