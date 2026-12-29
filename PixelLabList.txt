@@ -23,6 +23,18 @@ Must be redrawn
   - Try one first, the lush birch's first turn, to see whether the layers still look like one tree.
   - A flowering tree must go on showing leaves between its flowers (the user's decision, 2026-12-29).
   - scripts/propmodels/README.md, "Trees in Layers", has the commands that take a picture out and put it back.
+- What weapons, the police and the enforcers need (PossessionsCrimeAndGangsPlan.txt, part 11). Until it's painted a plain
+  block or the nearest pose there is stands in for it. A sample of each new look comes first.
+  - Five weapons held in a hand, from each way a hand is seen: a length of pipe, a knife, a pistol, a sawn-off shotgun
+    and an automatic. No miniature electronics: they're heavy, metal and mechanical.
+  - People: a pistol aimed, a long gun aimed from the hip, a knife or a pipe raised, both hands up, crouched with their
+    hands over their head, and going down when they're hit. Everybody grown, but no child, medic or priest has a weapon.
+  - Police: a taser and a rubber bullet gun, held and aimed.
+  - The enforcer: heavy riveted armour from head to foot, a closed helmet with a slit of light, and a heavy automatic.
+    They only stand, walk and aim, and never run or sit. One figure does for all of them.
+  - The enforcers' armoured van, as the ambulance is: from every way that a vehicle goes, with its back doors shut and
+    open.
+  - Marks that shots leave for some days: on walls of concrete, metal and brick, and on a broken shop window.
 
 Only if the user wants it
 -------------------------
