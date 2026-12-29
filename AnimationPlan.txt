@@ -1,6 +1,6 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: f4, the flame in the wind
-Waiting on you: your go for that
+Next: 6g, everything writes its depth, and then f4, the flame in the wind
+Waiting on you: your go for those
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -104,8 +104,8 @@ Steps
      left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
-   The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; f4 (the
-   flame in the wind); a (light); f5 to f10 (every other fire); d; e. The letters stay as they are, as other
+   The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; g (depths);
+   f4 (the flame in the wind); a (light); f5 to f10 (every other fire); d; e. The letters stay as they are, as other
    plans use them. Rain, which was b, is in WetSurfacesAndRainPlan.txt since 2026-12-29, with the wet ground.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road. The reflections that
       shimmer are in WetSurfacesAndRainPlan.txt.
@@ -150,6 +150,17 @@ Steps
       by script, and one is tried first: bent pixels may look torn.
    e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
+   g. Everything writes its depth, on your word (2026-12-29). NOT BUILT. What stays in its place does. People, vehicles,
+      lifts and flames only test theirs as they're drawn, so what's under them on the area is still the ground's or the
+      wall's. Going by the code, smoke, steam and W's arrows that are behind somebody are drawn over them for that reason.
+      - They go on testing against what stays in its place, and not against each other, as they're put in order first.
+        Riders and whoever's behind glass would be hidden wrongly otherwise.
+      - A picture's clear pixels write nothing. What has no depths of its own writes the one that it's drawn at.
+      - Smoke, steam and arrows are see-through, and write none.
+      - Clicking on somebody and the person's preview read the depths after a frame, so they're looked at too.
+      - Its checks: somebody in front of smoke is whole, and somebody behind it isn't. Without smoke, steam and arrows
+        every pixel is the same as before. One thread and eight draw the same. What it costs is measured.
+      STOP here: you look at somebody in front of a fire that smokes.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
    20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
    seen then.
@@ -282,8 +293,8 @@ Checks
 
 With the other plans
 --------------------
-- WetSurfacesAndRainPlan.txt: wet ground, reflections and rain, shelved for now on your word (2026-12-29). Its
-  step 1, what moves writes its depth, also puts smoke behind whoever it's behind.
+- WetSurfacesAndRainPlan.txt: wet ground, reflections and rain, shelved for now on your word (2026-12-29). It
+  needs step 6g here.
 - ShadingPlan.txt: its shade is best built after step 2, in the new drawer. Its step 4 isn't needed then, as doors and
   windows aren't patched in any more. Its check of the boards' colours goes, and its step 6 overlaps step 4 here.
 - IndoorsPeopleAndBehaviourPlan.txt: Part F, the boards, is for the redesign.

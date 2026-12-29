@@ -1,5 +1,5 @@
 Status: shelved for now on your word (2026-12-29), nothing built
-Next: nothing until you take it up again. Then step 1, what moves writes its depth
+Next: nothing until you take it up again. Then step 2, once AnimationPlan.txt's step 6g is built
 Waiting on you: the questions at the end, then
 
 SiberCity Wet Surfaces and Rain Plan: streets that get wet, shine and dry, and the rain that wets them
@@ -38,12 +38,8 @@ How it's known what's wet
 
 Wet surfaces
 ------------
-1. What moves writes its depth: people, vehicles, lifts and flames. Wet ground needs it, or legs would be wet, and so do
-   reflections and rain. It also puts right smoke that's behind somebody, which is drawn over them now, going by the code.
-   - They go on testing against what stays in its place, and not against each other, as they're in order already. Riders and
-     whoever's behind glass would be hidden wrongly otherwise.
-   - A picture's clear pixels write nothing. What has no depths of its own writes the one that it's drawn at.
-   - Clicking on somebody and the person's preview read the depths after a frame, so they're looked at too.
+1. What moves writes its depth: people, vehicles, lifts and flames. Moved to AnimationPlan.txt's step 6g on your word
+   (2026-12-29). It has to be built before the rest: legs would be wet without it, and reflections and rain need it too.
 2. A trial of steps 4 to 6 on pictures of one street, and what it costs. STOP here: you look at it.
 3. How wet it is, from dry to soaked. It soaks in minutes and dries slowly, puddles last. What's under a roof, a bridge or an
    awning stays dry, with a ragged edge, and so do rooms that are looked down into.
@@ -69,7 +65,7 @@ IndoorsPeopleAndBehaviourPlan.txt, which is far off.
 
 Checks
 ------
-- Dry is the same as today, to the pixel, and so is step 1 but for smoke, steam and arrows by what moves.
+- Dry is the same as today, to the pixel.
 - No wet pixel and no rain is in a room or under cover.
 - Puddles stay where they are as the view scrolls. One thread and eight draw the same.
 - The aim is under 1.5 ms a frame for the wet at 2560 by 1440, and the trial says whether it can be. With rain and
