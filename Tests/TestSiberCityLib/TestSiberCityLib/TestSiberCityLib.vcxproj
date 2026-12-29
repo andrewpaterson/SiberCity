@@ -128,6 +128,7 @@
     <ClCompile Include="TestCityPrison.cpp" />
     <ClCompile Include="TestCitySlum.cpp" />
     <ClCompile Include="TestCityMoney.cpp" />
+    <ClCompile Include="TestCityOrders.cpp" />
     <ClCompile Include="TestCityBreaking.cpp" />
     <ClCompile Include="TestCityFailing.cpp" />
     <ClCompile Include="TestCityLending.cpp" />

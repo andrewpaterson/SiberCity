@@ -94,7 +94,14 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 	}
 	psVehicle = pcVehicles->Get(sCrime.uiWhat);
 	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
-	psSeen->iWrong += ((psVehicle->uiOwnerKind == VO_Household) && (psVehicle->uiOwner != pcPeople->GetPerson(sCrime.uiWho)->uiHousehold) && !pcVehicles->IsTaxi(psVehicle)) ? 0 : 1;
+	if (psVehicle->uiOwnerKind == VO_Household)
+	{
+		psSeen->iWrong += ((psVehicle->uiOwner != pcPeople->GetPerson(sCrime.uiWho)->uiHousehold) && !pcVehicles->IsTaxi(psVehicle)) ? 0 : 1;
+	}
+	else
+	{
+		psSeen->iWrong += (pcPeople->IsVanToSteal(sCrime.uiWhat) && (pcPeople->FindFamilyOf(sCrime.uiWho) != NULL)) ? 0 : 1;
+	}
 	sFrom.Init(pcVehicles->GetPlace(psVehicle->uiPlace)->uiX, pcVehicles->GetPlace(psVehicle->uiPlace)->uiY);
 	pcPeople->BeginCrime(&sCrime);
 	psSeen->iBegun++;

@@ -222,6 +222,9 @@
     <ClCompile Include="TestCityMoney.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityOrders.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityBreaking.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

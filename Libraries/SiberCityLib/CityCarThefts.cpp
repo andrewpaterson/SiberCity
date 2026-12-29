@@ -94,7 +94,7 @@ uint16 CCityBehaviour::GetCarTakenBy(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a household's own, that stands where it can be driven from with nobody about to go in it.
+// Whether it's a household's own or a firm's van, that stands where it can be driven from with nobody about to go in it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsCarToSteal(uint16 uiVehicle)
@@ -104,7 +104,7 @@ bool CCityBehaviour::IsCarToSteal(uint16 uiVehicle)
 	size			ui;
 
 	psVehicle = mcVehicles.Get(uiVehicle);
-	if ((psVehicle->uiOwnerKind != VO_Household) || mcVehicles.IsTaxi(psVehicle) || mcVehicles.IsLent(psVehicle) || (mcDrives.GetState(uiVehicle) != DR_None) || !mcDrives.GetWays()->IsReached(psVehicle->uiPlace) || (FindStolenCar(uiVehicle) != NULL))
+	if (((psVehicle->uiOwnerKind != VO_Household) && !IsVanToSteal(uiVehicle)) || mcVehicles.IsTaxi(psVehicle) || mcVehicles.IsLent(psVehicle) || (mcDrives.GetState(uiVehicle) != DR_None) || !mcDrives.GetWays()->IsReached(psVehicle->uiPlace) || (FindStolenCar(uiVehicle) != NULL))
 	{
 		return false;
 	}
@@ -115,7 +115,7 @@ bool CCityBehaviour::IsCarToSteal(uint16 uiVehicle)
 			return false;
 		}
 	}
-	uiFirst = mpHouseholds->Get(psVehicle->uiOwner)->uiFirst;
+	uiFirst = GetWhoseCar(uiVehicle);
 	return (uiFirst != BEHAVIOUR_NONE) && !IsRobbedLately(uiFirst) && (GetSadness(uiFirst) == 0);
 }
 
@@ -135,6 +135,7 @@ bool CCityBehaviour::FindCarTheft(SCrime* psDest)
 	int32					iScore;
 	int32					iBest;
 	bool					bDark;
+	bool					bVan;
 
 	if (mcDrives.GetWays() == NULL)
 	{
@@ -158,12 +159,13 @@ bool CCityBehaviour::FindCarTheft(SCrime* psDest)
 		}
 		sPlace = GetStreetPlace(sCell);
 		uiBy = FindShopThief(sPlace, &auiProne);
-		if ((uiBy != BEHAVIOUR_NONE) && (GetPerson(uiBy)->uiHousehold != mcVehicles.Get(uiVehicle)->uiOwner))
+		bVan = mcVehicles.Get(uiVehicle)->uiOwnerKind == VO_Work;
+		if ((uiBy != BEHAVIOUR_NONE) && (bVan ? (FindWorkshopPlace(uiBy, uiVehicle) != BEHAVIOUR_NONE) : (GetPerson(uiBy)->uiHousehold != mcVehicles.Get(uiVehicle)->uiOwner)))
 		{
 			iBest = iScore;
 			psDest->uiWho = uiBy;
 			psDest->uiWhat = uiVehicle;
-			psDest->uiAgainst = mpHouseholds->Get(mcVehicles.Get(uiVehicle)->uiOwner)->uiFirst;
+			psDest->uiAgainst = GetWhoseCar(uiVehicle);
 			psDest->sPlace = sPlace;
 		}
 	}
@@ -215,7 +217,7 @@ uint8 CCityBehaviour::StartCar(SCrime* psCrime) { return StartCarTo(psCrime, BEH
 
 //////////////////////////////////////////////////////////////////////////
 //
-// To a place that's known already, or to any if that's BEHAVIOUR_NONE.
+// To a place that's known already.  If that's BEHAVIOUR_NONE it's to a family's workshop for one of its people, or anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityBehaviour::StartCarTo(SCrime* psCrime, uint16 uiTo)
@@ -228,6 +230,12 @@ uint8 CCityBehaviour::StartCarTo(SCrime* psCrime, uint16 uiTo)
 		return WI_None;
 	}
 	iWay = Random(0, 99);
+	sCar.uiGang = GANG_NONE;
+	if (uiTo == BEHAVIOUR_NONE)
+	{
+		uiTo = FindWorkshopPlace(psCrime->uiWho, psCrime->uiWhat);
+		sCar.uiGang = (uiTo != BEHAVIOUR_NONE) ? GetGangOf(psCrime->uiWho) : (uint16)GANG_NONE;
+	}
 	sCar.uiTo = (iWay < CAR_STARTS) ? ((uiTo != BEHAVIOUR_NONE) ? uiTo : FindJoyRide(psCrime->uiWhat)) : (uint16)BEHAVIOUR_NONE;
 	if (sCar.uiTo == BEHAVIOUR_NONE)
 	{
@@ -245,40 +253,63 @@ uint8 CCityBehaviour::StartCarTo(SCrime* psCrime, uint16 uiTo)
 //////////////////////////////////////////////////////////////////////////
 //
 // Once a minute.  Whoever's it is finds it gone some hours later, and tells the police.  They see it sooner or later where it was left, or as soon as
-// they have whoever took it, and then it can be fetched.  If nobody can it's towed home by night.
+// they have whoever took it, and then it can be fetched.  If nobody can it's towed home by night, and a firm's van always is.  What a family has
+// stolen isn't found unless whoever took it is caught: a van's emptied and left, and a car's sold.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PassStolenCars(void)
 {
 	SStolenCar*		psCar;
-	SOwnedVehicle*	psVehicle;
 	uint16			uiFirst;
 	uint16			uiAway;
 	size			ui;
+	bool			bVan;
+	bool			bCaught;
 
+	if (muiMinute == CAR_TOWED_AT)
+	{
+		BringOrnaments();
+	}
 	for (ui = masStolenCars.NumElements(); ui > 0; ui--)
 	{
 		psCar = masStolenCars.Get(ui - 1);
-		psVehicle = mcVehicles.Get(psCar->uiVehicle);
-		uiFirst = (psVehicle->uiOwnerKind == VO_Household) ? mpHouseholds->Get(psVehicle->uiOwner)->uiFirst : (uint16)BEHAVIOUR_NONE;
+		uiFirst = GetWhoseCar(psCar->uiVehicle);
+		bVan = mcVehicles.Get(psCar->uiVehicle)->uiOwnerKind == VO_Work;
+		bCaught = FindCaseOf(psCar->uiBy, CS_Caught) != NULL;
 		if (uiFirst == BEHAVIOUR_NONE)
 		{
 			masStolenCars.RemoveAt(ui - 1);
 			continue;
 		}
 		uiAway = (uint16)(muiNow - psCar->uiSince);
-		if ((psCar->uiState == SC_Taken) && ((uiAway >= CAR_MISSED + HashMix32(psCar->uiVehicle + (uint32)psCar->uiBy * 0x10000) % CAR_MISSED_MORE) || (FindCaseOf(psCar->uiBy, CS_Caught) != NULL)))
+		if ((psCar->uiState == SC_Taken) && ((uiAway >= CAR_MISSED + HashMix32(psCar->uiVehicle + (uint32)psCar->uiBy * 0x10000) % CAR_MISSED_MORE) || bCaught))
 		{
+			if (bVan && (psCar->uiGang != GANG_NONE) && !bCaught)
+			{
+				EmptyVan(psCar);
+				psCar->uiGang = GANG_NONE;
+			}
 			psCar->uiState = SC_Missed;
 			psCar->uiSince = muiNow;
 			AddRobbed(uiFirst, CRM_CarTheft);
 		}
-		else if ((psCar->uiState == SC_Missed) && (mcDrives.GetState(psCar->uiVehicle) == DR_None) && ((uiAway >= CAR_FOUND + HashMix32(psCar->uiVehicle * 31u + psCar->uiBy) % CAR_FOUND_MORE) || (FindCaseOf(psCar->uiBy, CS_Caught) != NULL)))
+		else if ((psCar->uiState == SC_Missed) && (psCar->uiGang != GANG_NONE) && !bCaught)
+		{
+			if ((muiMinute == CAR_TOWED_AT) && (mcDrives.GetState(psCar->uiVehicle) == DR_None) && SellPainted(psCar))
+			{
+				masStolenCars.RemoveAt(ui - 1);
+			}
+			else if (uiAway >= CAR_TOWED)
+			{
+				psCar->uiGang = GANG_NONE;		//Nobody would have it, so it's left.
+			}
+		}
+		else if ((psCar->uiState == SC_Missed) && (mcDrives.GetState(psCar->uiVehicle) == DR_None) && ((uiAway >= CAR_FOUND + HashMix32(psCar->uiVehicle * 31u + psCar->uiBy) % CAR_FOUND_MORE) || bCaught))
 		{
 			psCar->uiState = SC_Found;
 			psCar->uiSince = muiNow;
 		}
-		else if ((psCar->uiState == SC_Found) && (uiAway >= CAR_TOWED) && (muiMinute == CAR_TOWED_AT))
+		else if ((psCar->uiState == SC_Found) && (bVan || (uiAway >= CAR_TOWED)) && (muiMinute == CAR_TOWED_AT))
 		{
 			TowHome(psCar->uiVehicle, uiFirst);
 			masStolenCars.RemoveAt(ui - 1);
@@ -289,18 +320,36 @@ void CCityBehaviour::PassStolenCars(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// To where there's room near where they live, or it stays where it is.
+// To where there's room near where they live or to a van's own place, or it stays where it is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TowHome(uint16 uiVehicle, uint16 uiWho)
 {
 	uint16	uiTo;
 
-	uiTo = HasHome(uiWho) ? mcVehicles.FindPlace(GetHomeCell(uiWho), CAR_TOWED_FAR) : (uint16)BEHAVIOUR_NONE;
-	if ((uiTo == BEHAVIOUR_NONE) || (mcDrives.GetState(uiVehicle) != DR_None))
+	if (mcVehicles.Get(uiVehicle)->uiOwnerKind == VO_Work)
 	{
-		return;
+		uiTo = mcVehicles.Get(uiVehicle)->uiOwnPlace;
+		uiTo = ((uiTo != BEHAVIOUR_NONE) && (mcVehicles.GetParked(uiTo) == BEHAVIOUR_NONE)) ? uiTo : (uint16)BEHAVIOUR_NONE;
 	}
+	else
+	{
+		uiTo = HasHome(uiWho) ? mcVehicles.FindPlace(GetHomeCell(uiWho), CAR_TOWED_FAR) : (uint16)BEHAVIOUR_NONE;
+	}
+	if ((uiTo != BEHAVIOUR_NONE) && (mcDrives.GetState(uiVehicle) == DR_None))
+	{
+		Tow(uiVehicle, uiTo);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::Tow(uint16 uiVehicle, uint16 uiTo)
+{
 	if (msParts.pcTraffic != NULL)
 	{
 		msParts.pcTraffic->TakeAway(mcVehicles.Get(uiVehicle)->uiPlace);

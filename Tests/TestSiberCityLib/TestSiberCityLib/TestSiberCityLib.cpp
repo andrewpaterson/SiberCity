@@ -124,6 +124,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityPrison) \
 	SUITE(TestCitySlum) \
 	SUITE(TestCityMoney) \
+	SUITE(TestCityOrders) \
 	SUITE(TestCityFailing) \
 	SUITE(TestCityBreaking) \
 	SUITE(TestCityLending) \

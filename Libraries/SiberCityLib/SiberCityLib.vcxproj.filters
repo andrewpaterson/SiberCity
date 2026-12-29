@@ -351,6 +351,9 @@
     <ClCompile Include="CityOnlookers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityOrders.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityView.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>

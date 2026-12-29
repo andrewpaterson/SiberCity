@@ -459,6 +459,14 @@ public:
 	bool				FindCrime(SCrime* psDest) override;
 	uint8				StartCar(SCrime* psCrime) override;
 	uint8				StartCarTo(SCrime* psCrime, uint16 uiTo);
+	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
+	uint16				GetWhoseCar(uint16 uiVehicle);
+	bool				IsCarToSteal(uint16 uiVehicle);
+	bool				IsVanToSteal(uint16 uiVehicle);
+	void				EmptyVan(SStolenCar* psCar);
+	bool				SellPainted(SStolenCar* psCar);
+	void				BringOrnaments(void);
+	void				Tow(uint16 uiVehicle, uint16 uiTo);
 	void				JobIsAway(SJob* psJob) override;
 	bool				AskProtection(SCrime* psCrime) override;
 	bool				IsFaceToFace(uint16 uiWho, uint16 uiOther) override;
@@ -702,7 +710,6 @@ protected:
 	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
 	bool				FindBurglary(SCrime* psDest);
 	bool				FindCarTheft(SCrime* psDest);
-	bool				IsCarToSteal(uint16 uiVehicle);
 	uint16				FindJoyRide(uint16 uiVehicle);
 	void				PassStolenCars(void);
 	void				TowHome(uint16 uiVehicle, uint16 uiWho);

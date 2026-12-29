@@ -110,6 +110,10 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 	uiPost = GetPerson(uiWho)->uiPost;
 	uiVehicle = (uiPost != BEHAVIOUR_NONE) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
 	bOnRound = IsOnRound(uiWho) || IsSent(uiWho);
+	if ((uiVehicle != BEHAVIOUR_NONE) && (FindStolenCar(uiVehicle) != NULL))
+	{
+		return BEHAVIOUR_NONE;
+	}
 	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar) && !IsSent(uiWho)))
 	{
 		return uiVehicle;
@@ -422,7 +426,7 @@ uint16 CCityBehaviour::FindLeftVehicle(uint16 uiPost)
 	uint16			uiVehicle;
 
 	uiVehicle = mcVehicles.GetOfPost(uiPost);
-	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE))
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindStolenCar(uiVehicle) != NULL))
 	{
 		return BEHAVIOUR_NONE;
 	}

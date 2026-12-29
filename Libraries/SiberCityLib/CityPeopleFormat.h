@@ -149,9 +149,10 @@ struct SStolenCar
 	uint16	uiSince;	//The minute that it came to be so.
 	uint16	uiTo;		//The place that it's driven to.
 	uint16	uiState;	//EStolenCar.
+	uint16	uiGang;		//That it's for, or GANG_NONE if it was only for a ride.
 };
 
-DATA_OF_FIXED_WIDTH(SStolenCar, 10);
+DATA_OF_FIXED_WIDTH(SStolenCar, 12);
 
 
 //What a shot left on whatever solid it hit.

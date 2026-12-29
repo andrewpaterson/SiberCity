@@ -114,6 +114,7 @@
     <ClCompile Include="CityPosts.cpp" />
     <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
+    <ClCompile Include="CityOrders.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />
     <ClCompile Include="CityGangs.cpp" />
