@@ -88,7 +88,8 @@ the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is 
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
 darker city at night, which isn't kept here. `Now and younger, to scale.png` has the
 city's 24 trees of 29 December 2026 as high as they'd really be at their age, each with a younger one next to it and
-somebody 1.75 metres tall. TreeBuilder drew them.
+somebody 1.75 metres tall. TreeBuilder drew them. `birch.png` is the lush birch's first turn in its layers, for the first try at having
+PixelLab paint a tree's parts (`PixelLabList.txt`).
 
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 
