@@ -1,5 +1,5 @@
 Status: planned 2026-12-29, nothing built
-Next: step 1. How walls and levels are cut off is still being talked about, and may change the part on cut walls
+Next: step 1, once the city going down in steps (CAreaSteps) is in, as the shade goes by what that cuts off
 
 SiberCity Shading Plan: shade in every inside corner, and moving things lit where they are
 ==========================================================================================
@@ -15,7 +15,7 @@ What was checked on 2026-12-29
 - Everything that doesn't move has depth for each pixel, which is all the shade needs. So have people, vehicles and
   lifts. Full healing tanks and other props drawn as moving things, turning dishes and a cradle's ropes don't.
 - Nothing in the city is shaded where it meets something else, other than what's painted on it.
-- A sign's light falls on what's shown whether or not the sign is shown itself, since a3c4079d.
+- A sign's light falls on what's shown whether or not the sign is shown itself, since e1e238fa.
 
 What I've decided
 -----------------
@@ -33,10 +33,13 @@ How the shade is found (CAreaShade, beside CAreaGlow)
   seen: showing fewer levels would change the shade, and the far sides of buildings would have none.
 - It's by how much of a small ball round the place is solid: half on flat ground, more in a corner. Only more than half
   is darker, so open pavement and outside corners stay as they are.
-- The tops of walls that are cut low aren't shaded: the grid has the rest of the wall there, so they'd be the darkest.
+- What's cut off makes no shade: a wall that's cut low only shades as high as it's shown, and its top has none. The
+  walls at the back of a storey that's looked down into are shown whole, so they shade up to their tops.
 - Railings, chain-link fences and grilles make no shade. Glass walls do.
 - Everything that doesn't move is shaded by where it is, puddles and litter too, or they'd be bright holes in the bands.
-- The shade of each game cell and level is kept once it's found, as walls don't change. Scrolling pays for what's new.
+- The shade of each game cell and level is kept once it's found, with how many levels were shown there and beside it, as
+  walls don't change but what's cut off does. Scrolling pays for what's new and for buildings that go up or down a
+  storey.
 
 Steps
 -----
@@ -55,10 +58,10 @@ Checks
 ------
 - The board colours' pictures don't change. Open ground isn't shaded, a wall's foot is, and where two walls meet the
   ground is darker. Two walls' inside corner is shaded high up, and an outside corner isn't.
-- The shade is the same with one level shown as with all of them.
+- The shade under the cut is the same with fewer levels shown as with all of them, but for what's near the cut itself.
 - Somebody near a sign is lit, and somebody far in front of a lit wall isn't.
 - If Show takes over 15% longer, the shade is made faster before going on: dragging the view draws it all again.
-- Every suite. TestCityCalls already failed on 2026-12-29, at its line 587, before any of this.
+- Every suite. All of them passed on 2026-12-29, before any of this.
 
 What may go wrong
 -----------------
