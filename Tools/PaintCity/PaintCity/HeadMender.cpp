@@ -721,6 +721,24 @@ void CHeadMender::PutCollarOn(EPaintedPerson ePerson, const CGamePixels& cWas, c
 
 //////////////////////////////////////////////////////////////////////////
 //
+// His head from behind was cut out with his suit's silver collar, and whoever else has that head would have it on too.  It's his neck.
+//
+//////////////////////////////////////////////////////////////////////////
+static void BareNeck(CGamePixels* pcHead)
+{
+	for (SPixelOf<SGamePaint>& s : *pcHead)
+	{
+		if ((s.y >= 1) && (s.t.uiWhose != PW_Skin) && (SumOf(s.t.sPaint) > 130))
+		{
+			s.t.sPaint = (s.x < 2) ? gsNeck : gsNeckShade;
+			s.t.uiWhose = PW_Skin;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CHeadMender::Mend(void)
@@ -749,6 +767,7 @@ void CHeadMender::Mend(void)
 		}
 	}
 	MendHats();
+	BareNeck(GetHead(PN_Executive, true));
 	OpenSuit();
 	RaiseWorkersHead(false);
 	RaiseWorkersHead(true);

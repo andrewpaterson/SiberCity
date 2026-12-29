@@ -148,6 +148,16 @@ go in after everything else is mended, as they don't need it. From in front and 
 ways between have the one that they were painted standing with. Whoever carries something as they go has the top that they stand and
 hold it with. `going <people...>` draws all of it as the game does.
 
+Everybody's painted this way but the two in nothing, who only have the front and the back. Whoever's drawn turned needs the page of
+them sitting as well, for their head: the two in towels have theirs from how they stand. The towel woman's hair was
+taken out of her steps from in front, as it lay on her shoulder whoever's head she had.
+
+`PaintedEveryone.cpp` mends what's left over after they're cut up: a hand that hung over their thighs, or an arm beside them, when they
+walk holding something; hair that swung out behind; and what was filled in behind a head and shows past a smaller one.
+
+The game only turns people twelve ways where a vehicle does. Walkers go along the streets' two directions, and whoever fights or
+talks faces the nearest of four sides (`uiFacing` is an `ECitySide`), so it's in the aisle of a bus or a train that the other eight are for.
+
 ## Holding a weapon
 
 Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton

@@ -37,6 +37,13 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SLIVER_LOW	3			//How far under their head's joint one can be.
 #define FILL_FAR	24			//How far off what's painted beside something filled in can be.
 #define SHOULDER	2			//How far under their head's joint a shoulder is.
+#define TOWEL_DARK	100			//Darker than this is an edge or a deep fold.
+#define TOWEL_LONG	14
+#define JACKET_DARK	70			//Darker than this is an edge.
+#define COLLAR_WIDE	9			//How far to each side of their head's joint their collar goes,
+#define COLLAR_HIGH	4			//over it,
+#define COLLAR_LOW	8			//and under it.
+#define COLLAR_OPEN	4			//From in front their neck's between it.
 #define LOOSE_CUFF	14			//Fewer pixels than this on their own aren't an arm or a boot.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
 #define SHINY_SUM	1.5		//Of what their top is over all: what's brighter shines,
@@ -628,6 +635,46 @@ static void TrimBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A hand that hung over somebody's towel was cut out with it.  A leg never has any of the towel under it, and what has is painted as the
+// towel beside it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CleanTowel(SGameFrame* psFrame)
+{
+	CPixelMap<SGamePaint>	cTowel;
+	const SGamePaint*		psNearest;
+	int32					y;
+
+	for (const SPixelOf<SGamePaint>& s : psFrame->ac[CP_Legs])
+	{
+		if ((s.t.uiWhose == PW_Own) && (s.t.sPaint.b > s.t.sPaint.r) && (SumOf(s.t.sPaint) > TOWEL_DARK))
+		{
+			cTowel.Set(s.At(), s.t);
+		}
+	}
+	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Legs])
+	{
+		if ((s.t.uiWhose != PW_Skin) && (s.t.sPaint.r <= s.t.sPaint.b))
+		{
+			continue;
+		}
+		for (y = 1; y <= TOWEL_LONG; y++)
+		{
+			if (cTowel.Get({s.x, s.y + y}) != NULL)
+			{
+				psNearest = GetNearest(cTowel, s.At(), FILL_FAR);
+				psNearest = (psNearest == NULL) ? cTowel.Get({s.x, s.y + y}) : psNearest;
+				s.t.sPaint = psNearest->sPaint;
+				s.t.uiWhose = PW_Own;
+				break;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A bit of a hand or a cuff that was painted over their thighs isn't any colour that their legs are when they stand.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -696,6 +743,72 @@ static void BareLegs(CGamePixels* pcLegs)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those in the gang whose skin's as brown as their jacket.  From behind it's their collar that's by their head, and none of their skin, and
+// from in front it is to either side.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CoverNeck(SGameFrame* psFrame, bool bBack)
+{
+	CPixelMap<SGamePaint>	cJacket;
+	const SGamePaint*		psNearest;
+	SPoint					sHead;
+	SPoint					sAway;
+
+	sHead = psFrame->sJoints.sHead;
+	for (const SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
+	{
+		if ((s.t.uiWhose == PW_Own) && (Spread(s.t.sPaint) < SHINY_SPREAD) && (SumOf(s.t.sPaint) > JACKET_DARK))
+		{
+			cJacket.Set(s.At(), s.t);
+		}
+	}
+	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
+	{
+		sAway = s.At() - sHead;
+		if ((s.t.uiWhose == PW_Skin) && (abs(sAway.x) <= COLLAR_WIDE) && (bBack || (abs(sAway.x) >= COLLAR_OPEN)) && (sAway.y >= -COLLAR_HIGH) && (sAway.y <= COLLAR_LOW))
+		{
+			psNearest = GetNearest(cJacket, s.At(), FILL_FAR);
+			if (psNearest != NULL)
+			{
+				s.t.uiWhose = PW_Own;
+				s.t.sPaint = psNearest->sPaint;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From behind, their back was filled in under their towel as they stand and hold something, and it showed through as they walked.  It goes
+// no further than the edge of the towel.
+//
+//////////////////////////////////////////////////////////////////////////
+static void EndAtTowel(SGameFrame* psFrame)
+{
+	CPixelMap<int32>	cEdges;
+	const int32*		piEdge;
+	SPoint				sHips;
+
+	sHips = psFrame->sJoints.sHips;
+	for (const SPixelOf<SGamePaint>& s : psFrame->ac[CP_Legs])
+	{
+		if ((s.t.uiWhose == PW_Own) && (s.t.sPaint.b > s.t.sPaint.r) && (SumOf(s.t.sPaint) > TOWEL_DARK))
+		{
+			piEdge = cEdges.Get({s.x, 0});
+			cEdges.Set({s.x, 0}, (piEdge == NULL) ? s.y : Lesser(*piEdge, s.y));
+		}
+	}
+	psFrame->ac[CP_Top].RemoveIf([&](const SPixelOf<SGamePaint>& s)
+	{
+		piEdge = cEdges.Get({s.x + sHips.x, 0});
+		return (s.t.uiWhose == PW_Skin) && (piEdge != NULL) && (s.y + sHips.y > *piEdge);
+	});
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The head that they stand with is the one that they have in everything.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -723,6 +836,14 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 	{
 		BareLegs(&psDest->Get(ePose, iStep)->ac[CP_Legs]);
 	}
+	if ((ePerson == PN_Gangman2) || ((ePerson == PN_Gangwoman2) && psWay->bBack))
+	{
+		CoverNeck(psDest->Get(ePose, iStep), psWay->bBack);
+	}
+	if (gasPaintedPeople[ePerson].Is(PG_Bather) && psWay->bBack && (ePose == FP_StandingForward))
+	{
+		EndAtTowel(psDest->Get(ePose, iStep));
+	}
 	for (ECutPart ePart : {CP_Top, CP_Pack})
 	{
 		psDest->Get(ePose, iStep)->ac[ePart].RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cCutter.IsSwungHair(s.At() - psDest->Get(ePose, iStep)->sJoints.sHead); });
@@ -736,7 +857,14 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 	RemoveSpecks(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Head]);
 	if (iStep != 0)
 	{
-		CleanThighs(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Legs]);
+		if (gasPaintedPeople[ePerson].Is(PG_Bather))
+		{
+			CleanTowel(psDest->Get(ePose, iStep));
+		}
+		else
+		{
+			CleanThighs(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Legs]);
+		}
 	}
 }
 

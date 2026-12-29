@@ -79,6 +79,15 @@ bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* sz
 			psDest->auiStyles[PS_Legs] = GetFirstStyle(psPainting->uiLegs, 0);
 			psDest->auiStyles[PS_Pack] = GetFirstStyle(psPainting->uiPacks, PERSON_NO_PACK);
 			memset(psDest->auiCloths, (psPainting->uiCloth < PERSON_CLOTHS) ? psPainting->uiCloth : 0, sizeof(psDest->auiCloths));
+			//Whose jacket it is goes by its cloth, for those that are painted in more than one of a kind.
+			for (uiCloth = 0; (psPainting->uiCloth == PERSON_CLOTHS) && (uiCloth < PERSON_CLOTHS); uiCloth++)
+			{
+				memset(psDest->auiCloths, uiCloth, sizeof(psDest->auiCloths));
+				if (pcPaintings->Find(psDest, &sPainted) && (sPainted.auiPaintings[PP_Top] == ui))
+				{
+					break;
+				}
+			}
 			//Whose head it is goes by the cloth that a hat would be.
 			for (uiCloth = 0; uiCloth < PERSON_CLOTHS; uiCloth++)
 			{
