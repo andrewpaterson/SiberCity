@@ -204,11 +204,11 @@ static void MakePlanterEmpty(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeStreetTrees(CModels* pcModels)
 {
-	const char*	aszKinds[] = {"plane", "ginkgo", "cherry", "jacaranda"};
+	const char*	aszKinds[] = {"plane", "ginkgo", "cherry", "jacaranda", "stinkwood", "hook thorn"};
 	int32		iStage;
 	int32		i;
 
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < 6; i++)
 	{
 		for (iStage = 0; iStage < TS_NumStages; iStage++)
 		{

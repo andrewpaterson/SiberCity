@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_NO_PLACE		-1		//Instead of a place of PlantPlaces.h: every kind of tree there are pictures of is as likely as any other.
-#define CITY_PICTURED_TREES	9
+#define CITY_PICTURED_TREES	11
 
 
 //The trees of the place a city is in (PlantPlaces.h), of those there are pictures of: each as common as it was counted there, on the kind of
@@ -50,6 +50,7 @@ protected:
 
 
 EPlantGround	GetTreeGround(ELotUse eUse);
+bool			IsStreetTree(uint16 uiProp);  //One of the pavements' small trees, at its best.
 
 
 #endif // __CITY_TREES_H__

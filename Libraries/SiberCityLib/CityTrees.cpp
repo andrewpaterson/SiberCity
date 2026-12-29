@@ -48,6 +48,8 @@ static const SCityTree	gasCityTrees[CITY_PICTURED_TREES] =
 	{"Ginkgo biloba",			{PR_GinkgoLush, PR_GinkgoLush},		PR_StreetGinkgoLush},
 	{"Prunus serrulata",		{PR_CherryLush, PR_CherryLush},		PR_StreetCherryLush},
 	{"Jacaranda mimosifolia",	{PR_JacarandaLush, PR_JacarandaLush},	PR_StreetJacarandaLush},
+	{"Celtis africana",			{PR_StinkwoodLush, PR_StinkwoodLush},	PR_StreetStinkwoodLush},
+	{"Senegalia caffra",		{PR_HookThornLush, PR_HookThornLush},	PR_StreetHookThornLush},
 };
 
 
@@ -166,16 +168,30 @@ uint16 CCityTrees::Pick(EPlantGround eGround, uint32 uiChance, uint32 uiWhich)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityTrees::PickStreet(uint16 uiProp, uint32 uiChance)
 {
+	if (HasPlace() && IsStreetTree(uiProp))
+	{
+		return FindCityTree(PickPlaceTree(maasTrees[PGR_Street], maiNumTrees[PGR_Street], uiChance))->uiStreet;
+	}
+	return uiProp;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsStreetTree(uint16 uiProp)
+{
 	int32	i;
 
 	for (i = 0; i < CITY_PICTURED_TREES; i++)
 	{
-		if (HasPlace() && (uiProp != PR_Max) && (gasCityTrees[i].uiStreet == uiProp))
+		if ((uiProp != PR_Max) && (gasCityTrees[i].uiStreet == uiProp))
 		{
-			return FindCityTree(PickPlaceTree(maasTrees[PGR_Street], maiNumTrees[PGR_Street], uiChance))->uiStreet;
+			return true;
 		}
 	}
-	return uiProp;
+	return false;
 }
 
 

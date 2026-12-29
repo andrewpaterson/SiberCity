@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "ProceduralLib/TreeSpecies.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityTrees.h"
@@ -66,73 +67,132 @@ static void TestCityTreesNone(void)
 }
 
 
+//The kinds counted in Gauteng that have pictures.
+enum EGautengTree
+{
+	GTR_Plane,
+	GTR_Oak,
+	GTR_Ginkgo,
+	GTR_Cherry,
+	GTR_Jacaranda,
+	GTR_Stinkwood,
+	GTR_HookThorn,
+
+	GTR_NumTrees,
+};
+
+
+//Each one's large prop, its other large one if it has two, and its pavement's.
+static const uint16	gaauiGautengTrees[GTR_NumTrees][3] =
+{
+	{PR_PlaneLush, PR_PlaneLush2, PR_StreetPlaneLush},
+	{PR_OakLush, PR_OakLush2, PR_Max},
+	{PR_GinkgoLush, PR_GinkgoLush, PR_StreetGinkgoLush},
+	{PR_CherryLush, PR_CherryLush, PR_StreetCherryLush},
+	{PR_JacarandaLush, PR_JacarandaLush, PR_StreetJacarandaLush},
+	{PR_StinkwoodLush, PR_StinkwoodLush, PR_StreetStinkwoodLush},
+	{PR_HookThornLush, PR_HookThornLush, PR_StreetHookThornLush},
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// Gauteng's trees are those counted there, and never a birch.  Its parks have
-// enough with pictures to have their own: oaks and jacarandas, and a plane now
-// and then.  Its gardens and reserves haven't, so they have the whole place's,
-// most of which are jacarandas and then planes, with a cherry seldom.  Most of
-// its streets' are jacarandas too, and the rest planes.
+// Fails if any of what's picked for a kind of ground isn't one of Gauteng's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountGautengTrees(CCityTrees* pcTrees, EPlantGround eGround, int32* paiTrees)
+{
+	uint16	uiTree;
+	uint32	ui;
+	int32	iKnown;
+	int32	i;
+
+	memset(paiTrees, 0, sizeof(int32) * GTR_NumTrees);
+	iKnown = 0;
+	for (ui = 0; ui < TREES_CHANCES; ui++)
+	{
+		uiTree = (eGround == PGR_Street) ? pcTrees->PickStreet(PR_StreetCherryLush, ui) : pcTrees->Pick(eGround, ui, ui / 7);
+		for (i = 0; i < GTR_NumTrees; i++)
+		{
+			if ((eGround == PGR_Street) ? (uiTree == gaauiGautengTrees[i][2]) : ((uiTree == gaauiGautengTrees[i][0]) || (uiTree == gaauiGautengTrees[i][1])))
+			{
+				paiTrees[i]++;
+				iKnown++;
+			}
+		}
+	}
+	AssertInt(TREES_CHANCES, iKnown);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gauteng's trees are those counted there, on the ground they were counted
+// on.  Its parks have some of most.  Its gardens have stinkwoods and then
+// jacarandas, and a cherry or a ginkgo seldom.  Its reserves have only the two
+// that grow wild, and about as many of each.  Most of its streets' are
+// jacarandas, then planes, with a few of the wild two.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesGauteng(void)
 {
 	CCityTrees	cTrees;
-	int32		iPlanes;
-	int32		iOaks;
-	int32		iCherries;
-	int32		iJacarandas;
-	int32		iGround;
-	uint16		uiTree;
-	uint32		ui;
+	int32		aiTrees[GTR_NumTrees];
 
 	cTrees.Init(FindPlantPlace("Gauteng"));
 	AssertTrue(cTrees.HasPlace());
-	for (iGround = 0; iGround < PGR_NumGrounds; iGround++)
-	{
-		iPlanes = 0;
-		iOaks = 0;
-		iCherries = 0;
-		iJacarandas = 0;
-		for (ui = 0; (ui < TREES_CHANCES) && (iGround != PGR_Street); ui++)
-		{
-			uiTree = cTrees.Pick((EPlantGround)iGround, ui, ui / 7);
-			iPlanes += ((uiTree == PR_PlaneLush) || (uiTree == PR_PlaneLush2)) ? 1 : 0;
-			iOaks += ((uiTree == PR_OakLush) || (uiTree == PR_OakLush2)) ? 1 : 0;
-			iCherries += (uiTree == PR_CherryLush) ? 1 : 0;
-			iJacarandas += (uiTree == PR_JacarandaLush) ? 1 : 0;
-			AssertTrue((uiTree != PR_BirchLush) && (uiTree != PR_BirchLush2) && (uiTree != PR_WillowLush) && (uiTree != PR_PineLush) && (uiTree != PR_PoplarLush));
-		}
-		if (iGround == PGR_Park)
-		{
-			AssertTrue(iOaks > iJacarandas);
-			AssertTrue(iJacarandas > iPlanes);
-			AssertTrue(iPlanes > 0);
-			AssertInt(0, iCherries);
-		}
-		else if (iGround != PGR_Street)
-		{
-			AssertTrue(iJacarandas > iPlanes);
-			AssertTrue(iPlanes > iOaks);
-			AssertTrue(iOaks > iCherries * 3);
-			AssertTrue(iCherries > 0);
-		}
-	}
 
-	iPlanes = 0;
-	iJacarandas = 0;
-	for (ui = 0; ui < TREES_CHANCES; ui++)
-	{
-		uiTree = cTrees.PickStreet(PR_StreetCherryLush, ui);
-		iPlanes += (uiTree == PR_StreetPlaneLush) ? 1 : 0;
-		iJacarandas += (uiTree == PR_StreetJacarandaLush) ? 1 : 0;
-	}
-	AssertInt(TREES_CHANCES, iPlanes + iJacarandas);
-	AssertTrue(iJacarandas > iPlanes);
-	AssertTrue(iPlanes > 0);
+	CountGautengTrees(&cTrees, PGR_Park, aiTrees);
+	AssertTrue(aiTrees[GTR_Oak] > aiTrees[GTR_HookThorn]);
+	AssertTrue(aiTrees[GTR_Stinkwood] > aiTrees[GTR_HookThorn]);
+	AssertTrue(aiTrees[GTR_Jacaranda] > aiTrees[GTR_HookThorn]);
+	AssertTrue(aiTrees[GTR_HookThorn] > aiTrees[GTR_Plane]);
+	AssertTrue(aiTrees[GTR_Plane] > 0);
+	AssertInt(0, aiTrees[GTR_Cherry] + aiTrees[GTR_Ginkgo]);
+
+	CountGautengTrees(&cTrees, PGR_Garden, aiTrees);
+	AssertTrue(aiTrees[GTR_Stinkwood] > aiTrees[GTR_Jacaranda]);
+	AssertTrue(aiTrees[GTR_Jacaranda] > aiTrees[GTR_Cherry] * 3);
+	AssertTrue(aiTrees[GTR_Cherry] > 0);
+	AssertTrue(aiTrees[GTR_Ginkgo] > 0);
+	AssertInt(0, aiTrees[GTR_Plane] + aiTrees[GTR_Oak] + aiTrees[GTR_HookThorn]);
+
+	CountGautengTrees(&cTrees, PGR_Reserve, aiTrees);
+	AssertInt(TREES_CHANCES, aiTrees[GTR_Stinkwood] + aiTrees[GTR_HookThorn]);
+	AssertTrue(aiTrees[GTR_Stinkwood] > TREES_CHANCES / 3);
+	AssertTrue(aiTrees[GTR_HookThorn] > TREES_CHANCES / 3);
+
+	CountGautengTrees(&cTrees, PGR_Street, aiTrees);
+	AssertTrue(aiTrees[GTR_Jacaranda] > aiTrees[GTR_Plane]);
+	AssertTrue(aiTrees[GTR_Plane] > aiTrees[GTR_Stinkwood]);
+	AssertTrue(aiTrees[GTR_Plane] > aiTrees[GTR_HookThorn]);
+	AssertTrue(aiTrees[GTR_Stinkwood] > 0);
+	AssertTrue(aiTrees[GTR_HookThorn] > 0);
+	AssertInt(0, aiTrees[GTR_Cherry] + aiTrees[GTR_Ginkgo]);
+
 	AssertInt(PR_Bin, cTrees.PickStreet(PR_Bin, 5));
 	AssertInt(PR_Max, cTrees.PickStreet(PR_Max, 5));
 	cTrees.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only those with a small picture, at their best.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityTreesStreet(void)
+{
+	int32	i;
+
+	for (i = 0; i < GTR_NumTrees; i++)
+	{
+		AssertBool(i != GTR_Oak, IsStreetTree(gaauiGautengTrees[i][2]));
+		AssertFalse(IsStreetTree(gaauiGautengTrees[i][0]));
+		AssertFalse(IsStreetTree((uint16)(gaauiGautengTrees[i][0] + 1)));
+	}
+	AssertFalse(IsStreetTree(PR_StreetHookThornWell));
+	AssertFalse(IsStreetTree(PR_Bin));
 }
 
 
@@ -163,8 +223,8 @@ static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush, int32 iParts = 4)
 //////////////////////////////////////////////////////////////////////////
 //
 // A whole city in Gauteng has none of the kinds that aren't there, has
-// jacarandas, which one with no place hasn't, and is otherwise the city it
-// would be anywhere.
+// jacarandas, stinkwoods and hook-thorns, which one with no place hasn't, and
+// is otherwise the city it would be anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesCity(void)
@@ -178,9 +238,12 @@ static void TestCityTreesCity(void)
 	cGauteng.Make(3, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
 	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush) + CountTreesOf(&cAnywhere, PR_BirchLush2) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
 	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush) + CountTreesOf(&cGauteng, PR_BirchLush2) + CountTreesOf(&cGauteng, PR_WillowLush));
-	AssertTrue(CountTreesOf(&cGauteng, PR_PlaneLush) + CountTreesOf(&cGauteng, PR_PlaneLush2) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush) + CountTreesOf(&cGauteng, PR_OakLush2) > 0);
 	AssertInt(0, CountTreesOf(&cAnywhere, PR_JacarandaLush) + CountTreesOf(&cAnywhere, PR_StreetJacarandaLush, 1));
+	AssertInt(0, CountTreesOf(&cAnywhere, PR_StinkwoodLush) + CountTreesOf(&cAnywhere, PR_HookThornLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_JacarandaLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_StinkwoodLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_HookThornLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_StreetJacarandaLush, 1) > 0);
 	AssertSize(cAnywhere.mcLayout.GetLots()->NumElements(), cGauteng.mcLayout.GetLots()->NumElements());
 	AssertSize(cAnywhere.muiFurnishings, cGauteng.muiFurnishings);
@@ -211,8 +274,8 @@ static int32 GetPlanterHeight(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A plane's and a jacaranda's roots would break a planter, so they're in the
-// ground.
+// Only a ginkgo and a cherry are in planters.  The others' roots would break
+// one, so they're in the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesPlanters(void)
@@ -225,6 +288,8 @@ static void TestCityTreesPlanters(void)
 		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
+		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetStinkwoodLush + i)));
+		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetHookThornLush + i)));
 	}
 }
 
@@ -241,6 +306,7 @@ void TestCityTrees(void)
 	TestCityTreesNone();
 	TestCityTreesPlanters();
 	TestCityTreesGauteng();
+	TestCityTreesStreet();
 	TestCityTreesCity();
 
 	TestStatistics();

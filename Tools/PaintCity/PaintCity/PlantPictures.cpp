@@ -134,10 +134,17 @@ bool IsInPlanter(CModel* pcModel)
 //////////////////////////////////////////////////////////////////////////
 bool IsInTreePit(CModel* pcModel)
 {
-	const char*	szName;
+	static const char* const	aszInPits[] = {"street plane ", "street jacaranda ", "street stinkwood ", "street hook thorn "};
+	size						ui;
 
-	szName = pcModel->mszName.Text();
-	return (strncmp(szName, "street plane ", 13) == 0) || (strncmp(szName, "street jacaranda ", 17) == 0);
+	for (ui = 0; ui < sizeof(aszInPits) / sizeof(aszInPits[0]); ui++)
+	{
+		if (strncmp(pcModel->mszName.Text(), aszInPits[ui], strlen(aszInPits[ui])) == 0)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

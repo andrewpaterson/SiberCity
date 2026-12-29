@@ -22,13 +22,13 @@ Must be redrawn
 
 Only if the user wants it
 -------------------------
-- The jacaranda, large and small, in five states of health. Its pictures aren't PixelLab's: they're TreeBuilder's
-  drawings with fewer colours and a dark edge (2026-12-29), and look right beside the painted trees. About 10 pictures
-  and their turns.
-- More trees for a city in Gauteng (MakeCity's --place). Of the kinds counted there only the jacaranda, the plane, the
-  oak, the ginkgo and the cherry have pictures, so they're all it has. Then the white stinkwood, the common hook-thorn,
-  the Chinese hackberry, the karee and the Canary Island pine. Each is a large tree in five states of health, and a
-  small one in five more if it's to stand on pavements. TreeBuilder draws references.
+- The jacaranda, the stinkwood and the hook-thorn, large and small, in five states of health. Their pictures aren't
+  PixelLab's: they're TreeBuilder's drawings with fewer colours and a dark edge (2026-12-29), and look right beside
+  the painted trees. About 10 pictures of each and their turns.
+- More trees for a city in Gauteng (MakeCity's --place). Of the kinds counted there the jacaranda, the stinkwood, the
+  hook-thorn, the plane, the oak, the ginkgo and the cherry have pictures, so they're all it has. Then the Chinese
+  hackberry, the karee and the Canary Island pine. Each is a large tree in five states of health, and a small one in
+  five more if it's to stand on pavements. TreeBuilder draws references.
 - The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours, and looks right
   through the windows and the open doors. About 12 pictures.
 - The inside of the trains, for the same reason: five lengths, each from the four sides a railway goes. About 20 pictures.
