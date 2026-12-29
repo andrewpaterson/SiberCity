@@ -422,7 +422,8 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
 		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
 		psPlace = pcVehicles->GetPlace((psVehicle->uiOwnPlace != BEHAVIOUR_NONE) ? psVehicle->uiOwnPlace : psVehicle->uiPlace);
-		iWrong += ((psVehicle->uiOwnerKind != VO_Dealer) && (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY))) ? 1 : 0;		//TestCityDealers has those.
+		iWrong += ((psVehicle->uiOwnerKind != VO_Dealer) && (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY)) &&		//TestCityDealers has those.
+			((psVehicle->uiOwnerKind != VO_Household) || !IsKeptForSale(psPlace->uiKeptFor))) ? 1 : 0;		//It's where they bought it until they drive it home.
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{
 			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) ? 1 : 0;

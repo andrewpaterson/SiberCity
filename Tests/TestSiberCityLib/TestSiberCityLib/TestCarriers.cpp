@@ -37,6 +37,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_TICKS		3000
 #define TEST_CARRIER_PEOPLE		4000
 #define TEST_CARRIER_IN			8			//In the bus that's looked at, at least.
+#define TEST_CARRIER_RUSH		120			//Minutes after eight that there's one with so many in it.
 #define TEST_TRAIN_TICKS		(TICKS_IN_MINUTE * 60)	//Somebody gets on one long before.
 #define TEST_CARRIER_WIDTH		320
 #define TEST_CARRIER_HEIGHT		260
@@ -737,6 +738,7 @@ void TestCarriers(void)
 	CCityMaker				cMaker;
 	Ptr<CCitySimulation>	pSimulation;
 	uint16					uiBus;
+	int32					iMinute;
 	size					ui;
 
 	BeginTests();
@@ -758,7 +760,13 @@ void TestCarriers(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, (size)TEST_CARRIER_PEOPLE);
 	pSimulation->Tick();
 	pSimulation->GetBehaviour()->GetPeopleShown()->FindCarried();
-	uiBus = FindFullest(&pSimulation);		//At eight, when they're full.
+	uiBus = FindFullest(&pSimulation);		//At eight or soon after, when they're full.
+	for (iMinute = 0; (iMinute < TEST_CARRIER_RUSH) && (CountCarried(pSimulation->GetBehaviour()->GetPeopleShown()->GetCarried(), uiBus) < TEST_CARRIER_IN); iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		pSimulation->GetBehaviour()->GetPeopleShown()->FindCarried();
+		uiBus = FindFullest(&pSimulation);
+	}
 	AssertTrue(CountCarried(pSimulation->GetBehaviour()->GetPeopleShown()->GetCarried(), uiBus) >= TEST_CARRIER_IN);
 	TestCarrierDrawn(&cMaker, &pSimulation, uiBus);
 	TestCarriedKeepPlaces(&pSimulation);

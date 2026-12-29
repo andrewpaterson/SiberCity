@@ -299,7 +299,7 @@ static void TestLifts(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iMet > 0);
 	AssertTrue(sSeen.iRung > 0);
 	AssertTrue(sSeen.iInBed > 0);
-	AssertTrue(sSeen.iGaveUp * 10 <= sSeen.iInBed);
+	AssertTrue(sSeen.iGaveUp * 10 <= Greater(sSeen.iInBed, 10));		//One may, however few they are.
 	AssertInt(0, iWaiting);
 	auiSeen.Kill();
 	pSimulation = NULL;

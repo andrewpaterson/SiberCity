@@ -130,6 +130,7 @@ static void TestDozers(CCitySimulation* pcSimulation)
 	int32							iMinute;
 	int32							iPast;
 	int32							iThere;
+	int32							iWoken;
 	size							ui;
 
 	pcPeople = pcSimulation->GetBehaviour();
@@ -160,6 +161,7 @@ static void TestDozers(CCitySimulation* pcSimulation)
 	AssertNotNull(strstr(cCard.cReason.szText.Text(), "sleep in their seat"));
 	cCard.Kill();
 
+	iWoken = 0;
 	for (iMinute = 0; iMinute < TEST_HOME_MINUTES * TICKS_IN_MINUTE; iMinute++)
 	{
 		pcSimulation->Tick();
@@ -167,6 +169,10 @@ static void TestDozers(CCitySimulation* pcSimulation)
 		{
 			psSleeper = asSleepers.Get(ui);
 			psWalker = pcWalkers->Get(psSleeper->uiWho);
+			if (!psSleeper->bPast && pcWalkers->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo == psSleeper->uiCallTo))
+			{
+				iWoken += pcWalkers->Doze(psSleeper->uiWho) ? 1 : 0;		//They woke by themselves, and would have got off in time.
+			}
 			if (!psSleeper->bPast && pcWalkers->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo > psSleeper->uiCallTo))
 			{
 				psSleeper->bPast = true;
@@ -183,8 +189,8 @@ static void TestDozers(CCitySimulation* pcSimulation)
 		iPast += asSleepers.Get(ui)->bPast ? 1 : 0;
 		iThere += asSleepers.Get(ui)->bThere ? 1 : 0;
 	}
-	gcLogger.Info2("Of ", IntToString(TEST_SLEEPERS), " who fell asleep ", IntToString(iPast), " slept past their stop", NULL);
-	AssertTrue(iPast > TEST_SLEEPERS / 3);		//Some wake in time by themselves.
+	gcLogger.Info2("Of ", IntToString(TEST_SLEEPERS), " who fell asleep ", IntToString(iPast), " slept past their stop, and woke ", IntToString(iWoken), " times before it", NULL);
+	AssertTrue(iPast > TEST_SLEEPERS * 3 / 4);		//One may wake just as they're there.
 	AssertInt(TEST_SLEEPERS, iThere);
 	asSleepers.Kill();
 }

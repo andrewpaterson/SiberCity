@@ -133,11 +133,11 @@ static void TestCradleRounds(COutsiderWork* pcWork)
 // The first of a kind that can be seen into and is worked at.  A cradle that goes down once, so that all of it is in the area.
 //
 //////////////////////////////////////////////////////////////////////////
-static size FindTestWork(COutsiderWork* pcWork, CWorkPictures* pcPictures, uint8 uiKind, int32 iDay)
+static size FindTestWork(COutsiderWork* pcWork, CWorkPictures* pcPictures, uint8 uiKind, int32 iDay, size uiFrom)
 {
 	size	ui;
 
-	for (ui = 0; ui < pcWork->NumWork(); ui++)
+	for (ui = uiFrom; ui < pcWork->NumWork(); ui++)
 	{
 		if ((pcWork->Get(ui)->uiKind == uiKind) && pcWork->IsAtWork(ui, iDay, 12 * 60) && pcPictures->IsSeenInto(uiKind, pcWork->Get(ui)->uiTurn) &&
 			((uiKind == OJ_Cradle) ? (pcWork->Get(ui)->uiDown == 1) : (pcWork->Get(ui)->uiTurn < 2)))
@@ -193,6 +193,37 @@ static int32 CountWorker(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, SInt32Vec2
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The first of those that no building's in front of.  SIZE_MAX for none.
+//
+//////////////////////////////////////////////////////////////////////////
+static size FindSeenWork(CAreaMovers* pcMovers, CWorkPictures* pcPictures, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint8 uiKind)
+{
+	COutsiderWork*	pcWork;
+	SInt32Vec2		sMiddle;
+	size			uiWork;
+	int32			iDay;
+	int32			iSeen;
+
+	pcWork = pcSimulation->GetBehaviour()->GetOutsiders();
+	iDay = pcSimulation->GetBehaviour()->GetDay();
+	for (uiWork = FindTestWork(pcWork, pcPictures, uiKind, iDay, 0); uiWork != SIZE_MAX; uiWork = FindTestWork(pcWork, pcPictures, uiKind, iDay, uiWork + 1))
+	{
+		sMiddle = ShowTestWork(pArea, pcWork->Get(uiWork));
+		pcMovers->Forget();
+		pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+		iSeen = CountWorker(pcMovers, pArea, sMiddle, (uint16)(OUTSIDER_WORK_FIRST + uiWork));
+		pcMovers->Erase(pArea->GetImage());
+		if (iSeen > 20)
+		{
+			return uiWork;
+		}
+	}
+	return SIZE_MAX;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's at each kind of work is seen and pressed there by day, and has a card.  Nobody is at night, when only a cradle's drawn.  Once they're
 // erased the area's as it was.
 //
@@ -229,7 +260,7 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 	cCard.Init();
 	for (uiKind = 0; uiKind < OJ_Max; uiKind++)
 	{
-		uiWork = FindTestWork(pcWork, &cPictures, uiKind, pDay->GetBehaviour()->GetDay());
+		uiWork = FindSeenWork(&cMovers, &cPictures, pArea, &pDay, uiKind);
 		AssertTrue(uiWork != SIZE_MAX);
 		if (uiWork == SIZE_MAX)
 		{

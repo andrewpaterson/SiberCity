@@ -168,14 +168,26 @@ static void TestMoneyHiring(CCityBehaviour* pcPeople)
 static void TestMoneyOwners(CCityBehaviour* pcPeople)
 {
 	CCityMoney*	pcMoney;
+	SPost*		psPost;
 	SHousehold*	psHousehold;
 	uint16		uiArea;
 	uint16		uiOwner;
+	uint16		ui;
 	int64		iAll;
 	int32		iBefore;
 
 	pcMoney = pcPeople->GetMoney();
-	uiArea = FindPlaceOf(pcPeople, OW_Person);
+	uiArea = BEHAVIOUR_NONE;
+	for (ui = 0; (ui < pcPeople->NumPosts()) && (uiArea == BEHAVIOUR_NONE); ui++)
+	{
+		psPost = pcPeople->GetPost(ui);
+		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person) &&
+			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop))
+		{
+			uiArea = psPost->uiWorkplace;		//A works would sell to whoever's outside.
+		}
+	}
+	AssertTrue(uiArea != BEHAVIOUR_NONE);
 	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
 	psHousehold = pcPeople->GetHouseholdOf(uiOwner);
 	psHousehold->iMoney += 500;

@@ -1146,6 +1146,7 @@ void TestAreaMovers(void)
 	int32					iWhole;
 	int32					iInside;
 	int32					iTried;
+	size					uiOthers;
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
@@ -1204,6 +1205,16 @@ void TestAreaMovers(void)
 			if (cPaths.IsWalkable(sCell.x, sCell.y))
 			{
 				AssertTrue(pArea->Show(sCell, 40));
+				psPerson->uiLeg = WK_None;
+				cMovers.Forget();
+				cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+				uiOthers = cMovers.NumSeen();
+				cMovers.Erase(pArea->GetImage());
+				psPerson->uiLeg = WK_Street;
+				if (uiOthers != 0)
+				{
+					continue;		//There's a glass lift, which is always drawn.
+				}
 				KeepColours(pArea->GetImage(), &auiBefore);
 				psPerson->sPlace = cPaths.GetSpot(sCell, sKeep);
 				sFeet = GetMoverPlace(pArea, psPerson->sPlace);
