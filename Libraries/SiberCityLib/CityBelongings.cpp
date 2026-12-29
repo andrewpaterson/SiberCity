@@ -52,6 +52,7 @@ bool CCityBehaviour::GetThingTerms(uint8 uiThing, SThingTerms* psDest)
 	psDest->uiWorth = psValuable->uiWorth;
 	psDest->uiSize = psValuable->uiSize;
 	psDest->bOwn = psValuable->bOwn;
+	psDest->uiWeapon = psValuable->uiWeapon;
 	return true;
 }
 
@@ -66,6 +67,10 @@ bool CCityBehaviour::IsThingFor(uint16 uiWho, uint8 uiThing)
 	const SValuable*	psValuable;
 
 	psValuable = GetValuable(uiThing);
+	if (psValuable->uiWeapon != WE_None)
+	{
+		return HasHome(uiWho) && IsWeaponFor(uiWho, uiThing);
+	}
 	return HasHome(uiWho) && (mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : GetPerson(uiWho)->uiHousehold);
 }
 
@@ -288,6 +293,7 @@ void CCityBehaviour::PassThings(void)
 	if ((muiDay % DAYS_IN_WEEK == FILLED_DAY) && (muiMinute == FILLED_MINUTE))
 	{
 		FillShelves((mcDrives.GetWays() != NULL) && mcVehicles.HasDrivers());
+		AddWeapons();
 	}
 	if (muiMinute == SHOWN_MINUTE)
 	{

@@ -144,6 +144,9 @@
     <ClCompile Include="CityVisitors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityWeapons.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityRegulars.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

@@ -1,0 +1,230 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// Who has a weapon in a city, who'd buy one, and where they're to be had.
+//
+//////////////////////////////////////////////////////////////////////////
+#include "BaseLib/HashOf.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "CityBehaviour.h"
+#include "TableRows.h"
+#include "Valuables.h"
+
+
+#define ARMED_OF			1000	//What SArmedTerms' chances are out of.
+#define ARMED_RICH			3		//The rung of the ladder of homes from which somebody's rich.
+#define ARMED_ROBBED		2		//Things stolen from a shop, for whoever minds their own to want a gun.
+#define AFRAID_ARMS_ONE_IN	5		//Of those who've been robbed not long ago.
+#define WEAPONS_ON_SHELF	5		//In a shop that sells any,
+#define WEAPON_TRIES		16		//as long as there are any to be had.
+#define WEAPON_DEAR_ONE_IN	4		//Of the times that a shop would've got a heavy gun.
+
+
+//How many of ARMED_OF have something as a matter of course.
+struct SArmedTerms
+{
+	uint8	uiThing;		//EValuable.
+	uint8	uiCrooked;
+	uint8	uiRich;			//Who aren't that,
+	uint8	uiOther;		//and everybody else.
+};
+
+
+static const SArmedTerms gasArmed[] =
+{
+	{ VA_Pipe,				90,		0,		10 },
+	{ VA_Knife,				160,	10,		30 },
+	{ VA_Pistol,			30,		45,		6 },
+	{ VA_SmuggledPistol,	70,		0,		0 },
+	{ VA_Shotgun,			4,		16,		1 },
+	{ VA_SmuggledShotgun,	18,		0,		0 },
+	{ VA_Automatic,			0,		4,		0 },
+	{ VA_SmuggledAutomatic,	6,		0,		0 },
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody has always had, or VALUABLE_NONE for most.  Always the same for one person.  Nobody young, and nobody whose work is to heal or to
+// keep the law, which gives them what they need.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
+{
+	const SArmedTerms*	psTerms;
+	uint32				uiChance;
+	uint8				uiDress;
+	uint8				uiOf;
+	bool				bCrooked;
+	bool				bRich;
+	size				ui;
+
+	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || !HasHome(uiWho))
+	{
+		return VALUABLE_NONE;
+	}
+	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
+	if ((uiDress == PDR_Police) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || (uiDress == PDR_Warder))
+	{
+		return VALUABLE_NONE;
+	}
+	bCrooked = GetScaleSide(GetPerson(uiWho)->uiScales, PSC_Honest) == SS_Second;
+	bRich = mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= ARMED_RICH;
+	uiChance = HashMix32((uint32)uiWho * 7919 + 613) % ARMED_OF;
+	for (ui = 0; ui < NUM_ROWS(gasArmed); ui++)
+	{
+		psTerms = &gasArmed[ui];
+		uiOf = bCrooked ? psTerms->uiCrooked : (bRich ? psTerms->uiRich : psTerms->uiOther);
+		if (uiChance < uiOf)
+		{
+			return psTerms->uiThing;
+		}
+		uiChance -= uiOf;
+	}
+	return VALUABLE_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they'd buy if they've nothing of the kind: that again, a gun once their own shop has been stolen from twice, or something to feel safer
+// with after they've been robbed.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
+{
+	SPost*			psPost;
+	SOwner			sOwner;
+	uint16			uiShop;
+	uint8			uiKept;
+	size			ui;
+	int32			iStolen;
+
+	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || (GetWeapon(uiWho) != WE_None))
+	{
+		return VALUABLE_NONE;
+	}
+	uiKept = GetWeaponKept(uiWho);
+	if (uiKept != VALUABLE_NONE)
+	{
+		return uiKept;
+	}
+	psPost = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost) : NULL;
+	if ((psPost != NULL) && ((psPost->uiDress == PDR_Police) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (psPost->uiDress == PDR_Warder)))
+	{
+		return VALUABLE_NONE;
+	}
+	uiShop = (psPost != NULL) ? msParts.pcHomes->GetAreaAt(psPost->sPlace) : (uint16)BEHAVIOUR_NONE;
+	if ((uiShop != BEHAVIOUR_NONE) && (GetArea(uiShop)->uiArea == HA_Shop))
+	{
+		sOwner = GetOwnerOfArea(uiShop);
+		iStolen = 0;
+		for (ui = 0; (ui < NumStolen()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
+		{
+			iStolen += (GetStolen(ui)->uiShop == uiShop) ? 1 : 0;
+		}
+		if (iStolen >= ARMED_ROBBED)
+		{
+			return (uint8)((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? VA_Shotgun : VA_Pistol);
+		}
+	}
+	if (FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
+	{
+		return (uint8)((GetToSpend(GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
+	}
+	return VALUABLE_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they'd settle for it: whatever does no more than what they want, but not a pipe if that's a gun.  Only the crooked buy a smuggled one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsWeaponFor(uint16 uiWho, uint8 uiThing)
+{
+	uint8	uiWanted;
+
+	uiWanted = GetWeaponWanted(uiWho);
+	if ((uiWanted == VALUABLE_NONE) || (IsSmuggled(uiThing) && (GetScaleSide(GetPerson(uiWho)->uiScales, PSC_Honest) != SS_Second)))
+	{
+		return false;
+	}
+	return (GetValuable(uiThing)->uiWeapon <= GetValuable(uiWanted)->uiWeapon) && ((uiThing != VA_Pipe) || (uiWanted <= VA_Knife));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once a week, to every shop that has a shelf.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddWeapons(void)
+{
+	uint16	ui;
+
+	for (ui = 0; ui < mauiShelves.NumElements(); ui++)
+	{
+		if (*mauiShelves.Get(ui) != ITEM_NONE)
+		{
+			AddWeaponsTo(ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a shop has of them beside the rest.  Which they are goes by the day and the shop.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
+{
+	const SValuable*	psValuable;
+	uint32				uiShelf;
+	uint32				uiItem;
+	uint32				uiChance;
+	uint8				uiSold;
+	uint8				uiThing;
+	int32				iWanting;
+	int32				iTry;
+
+	uiSold = GetSoldAt(uiShop);
+	uiSold |= (((uiSold & SOLD_PAWN) != 0) && IsFence(uiShop)) ? SOLD_CROOKED : 0;
+	uiShelf = GetShelf(uiShop);
+	iWanting = WEAPONS_ON_SHELF;
+	for (uiItem = mpItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = mpItems->GetNext(uiItem))
+	{
+		iWanting -= (GetWeaponKind(uiItem) != WE_None) ? 1 : 0;
+	}
+	for (iTry = 0; (iTry < WEAPON_TRIES) && (iWanting > 0); iTry++)
+	{
+		uiChance = HashMix32(HashMix32(muiSeed * 211 + (uint32)muiDay * 0x10000 + uiShop) + (uint32)iTry);
+		uiThing = (uint8)(VA_Pipe + uiChance % (VA_Num - VA_Pipe));
+		psValuable = GetValuable(uiThing);
+		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWeapon < WE_Shotgun) || (HashMix32(uiChance) % WEAPON_DEAR_ONE_IN == 0)))
+		{
+			mpItems->AddHeld(PIT_Valuable, uiThing, uiShelf);
+			iWanting--;
+		}
+	}
+}

@@ -454,6 +454,7 @@ void CCityFounding::AddVehicles(void)
 	asCommutes.Kill();
 	MakeLoans();
 	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
+	mpcPeople->AddWeapons();		//Which shops sell smuggled ones goes by whose they are.
 	mpcPeople->mcMoney.Make(mpcPeople);
 	mpcPeople->FindBoards();
 }
@@ -508,7 +509,15 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 	{
 		uiThere |= (uint64)1 << mpcPeople->mcThings.GetThing(uiDwelling, ui)->uiThing;
 	}
-	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->mpHouseholds->GetNext(uiWho))
+	{
+		uiThing = mpcPeople->GetWeaponKept(uiWho);
+		if (uiThing != VALUABLE_NONE)
+		{
+			mpcPeople->AddThing(uiHousehold, uiThing, uiWho);
+		}
+	}
+	for (uiThing = 0; uiThing < VA_Pipe; uiThing++)
 	{
 		psValuable = GetValuable(uiThing);
 		if (psValuable->bOwn)

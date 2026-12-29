@@ -434,6 +434,12 @@ public:
 	bool				TakeCarBack(uint16 uiWho) override;
 	bool				MayBeCaught(uint16 uiWho) override;
 	bool				CanBringThere(uint16 uiOfficer, SPlace sTo) override;
+	bool				IsFence(uint16 uiShop);
+	uint8				GetWeaponKept(uint16 uiWho);
+	uint8				GetWeaponWanted(uint16 uiWho);
+	bool				IsWeaponFor(uint16 uiWho, uint8 uiThing);
+	void				AddWeapons(void);
+	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
@@ -612,7 +618,6 @@ protected:
 	void				FindProne(CArrayTemplate<uint16>* pauiDest);
 	bool				IsShopToSteal(uint16 uiShop, SPlace* psDest);
 	bool				FindShopTheft(SCrime* psDest);
-	bool				IsFence(uint16 uiShop);
 	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
 	bool				FindBurglary(SCrime* psDest);
 	bool				FindCarTheft(SCrime* psDest);

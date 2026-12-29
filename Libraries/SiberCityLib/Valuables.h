@@ -70,6 +70,14 @@ enum EValuable
 	VA_ToyRobot,
 	VA_TeaCups,
 	VA_SilkScarf,
+	VA_Pipe,			//The first weapon.
+	VA_Knife,
+	VA_Pistol,
+	VA_Shotgun,
+	VA_Automatic,
+	VA_SmuggledPistol,	//Nobody's written down as whoever has one of these.
+	VA_SmuggledShotgun,
+	VA_SmuggledAutomatic,
 
 	VA_Num,
 };
@@ -79,8 +87,9 @@ enum EValuable
 #define VALUABLE_PROPS		2
 
 #define SOLD_PAWN			0x01	//Where a thing's sold: at a pawn shop, what others had before,
-#define SOLD_REPAIR			0x02	//at a repairer's
-#define SOLD_MARKET			0x04	//and in a market hall.
+#define SOLD_REPAIR			0x02	//at a repairer's,
+#define SOLD_MARKET			0x04	//in a market hall,
+#define SOLD_CROOKED		0x08	//and at a pawn shop that buys what was stolen.
 
 
 struct SValuable
@@ -91,6 +100,7 @@ struct SValuable
 	uint8		uiRung;						//Of the ladder of homes, the lowest that it's for.
 	uint8		uiLiked;					//How many of 100 households would have one.  None who live here would have a keepsake of it.
 	uint8		uiSold;						//SOLD_..., 0 for what's never on a shelf.
+	uint8		uiWeapon;					//EWeapon.
 	bool		bOwn;						//One person's, who takes it along.  Any other is the whole home's.
 	uint16		auiProps[VALUABLE_PROPS];	//What it looks like in a room, 0 if it isn't seen there.
 };
@@ -100,6 +110,7 @@ const SValuable*	GetValuable(uint8 uiThing);
 uint8				FindValuableOf(uint16 uiProp);
 bool				IsOrnament(uint8 uiThing);
 bool				IsKeepsake(uint8 uiThing);
+bool				IsSmuggled(uint8 uiThing);
 bool				IsLikedBy(uint8 uiThing, uint16 uiWhose);
 uint8				GetSoldIn(uint8 uiRoom);
 
