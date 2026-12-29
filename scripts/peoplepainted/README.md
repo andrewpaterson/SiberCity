@@ -134,6 +134,8 @@ generations, and it's about 50 for one person:
 2. Carrying: the same two runs with the skeletons of `people sticks StandingForward`.
 3. Walking and running, one run each for each of the six ways: from the one standing that way, and the eight steps of
    `people sticks Walking` or `Running`.
+   Put steps 7 and 8 before the eight as well, and leave out the first two pictures that come back. The second picture of a run is
+   often the first one over again, whatever its skeleton: her knee stood still for a step and then jumped.
 
 They're kept as `walks/<name> <pose> turned <way> x.png`, and `<pose> turned <way> frame<step> x.png` for a step, 1 to 8. They're
 used where they are in their picture, as the skeletons are the figure's own.
