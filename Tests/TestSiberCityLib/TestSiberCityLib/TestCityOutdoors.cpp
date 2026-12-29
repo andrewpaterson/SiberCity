@@ -131,8 +131,8 @@ static void TestBenches(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over a day people sit on benches, and are seen to, and go for strolls, some with somebody.  Children play in the yards by daylight.
-// Nobody timid sets out once it's dark.
+// Over a day people sit on benches, and are seen to, and go for strolls, some with somebody, and none of them in what they wear at home or in
+// bed.  Children play in the yards by daylight.  Nobody timid sets out once it's dark.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestOut(CCityMaker* pcMaker)
@@ -156,6 +156,8 @@ static void TestOut(CCityMaker* pcMaker)
 	int32					iAlong;
 	int32					iThere;
 	int32					iTimid;
+	int32					iUndressed;
+	int32					iDressed;
 	int32					iPlays;
 	int32					iPlaying;
 	int32					iPlayWrong;
@@ -172,6 +174,8 @@ static void TestOut(CCityMaker* pcMaker)
 	iAlong = 0;
 	iThere = 0;
 	iTimid = 0;
+	iUndressed = 0;
+	iDressed = 0;
 	iPlays = 0;
 	iPlaying = 0;
 	iPlayWrong = 0;
@@ -185,6 +189,7 @@ static void TestOut(CCityMaker* pcMaker)
 			uiTask = psDoing->sWant.uiTask;
 			bNew = uiTask != *auiTask.Get(uiWho);
 			*auiTask.Get(uiWho) = uiTask;
+			iDressed += (bNew && (uiTask == PTA_DressForStreet)) ? 1 : 0;
 			if ((uiTask != PTA_SitOutside) && (uiTask != PTA_Stroll) && (uiTask != PTA_PlayOutside))
 			{
 				continue;
@@ -196,6 +201,7 @@ static void TestOut(CCityMaker* pcMaker)
 			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
 			bDoes = (psStep != NULL) && (psStep->uiAct == TA_Do) && !pcPeople->GetWalkers()->IsWalking(uiWho);
 			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+			iUndressed += ((uiTask != PTA_PlayOutside) && !IsDressForOut(pcPeople->GetPerson(uiWho)->uiDress)) ? 1 : 0;
 			if (uiTask == PTA_SitOutside)
 			{
 				psSpot = pSimulation->GetHomes()->GetSpot(pSimulation->GetHomes()->GetSpotOfOffer(psDoing->sWant.uiOffer));
@@ -221,11 +227,12 @@ static void TestOut(CCityMaker* pcMaker)
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iSat), " minutes on benches, ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", NULL);
+	gcLogger.Info2(IntToString(iSat), " minutes on benches, ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", IntToString(iDressed), " dressed to go out, and ", IntToString(iUndressed), " minutes were undressed", NULL);
 	gcLogger.Info2("Children went out to play ", IntToString(iPlays), " times for ", IntToString(iPlaying), " minutes, ", IntToString(iPlayWrong), " that shouldn't be", NULL);
 	AssertTrue(iSat > 600);
 	AssertInt(0, iSatWrong);
 	AssertTrue(iStrolls > 100);
+	AssertInt(0, iUndressed);
 	AssertTrue(iAlong > 0);
 	AssertTrue(iThere > 300);
 	AssertInt(0, iTimid);

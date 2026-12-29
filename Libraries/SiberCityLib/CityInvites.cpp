@@ -147,7 +147,8 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They come if they've nothing much on and could do with it, and set about it there and then.
+// They come if they've nothing much on and could do with it, and set about it there and then.  Whoever's out in what they wear at home, as a
+// child who's been playing is, goes home before they go anywhere else.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop)
@@ -169,7 +170,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 			return false;
 		}
 	}
-	else if (IsDueSoon(uiOther) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
+	else if (IsDueSoon(uiOther) || (!IsHome(uiOther) && !IsDressForOut(GetPerson(uiOther)->uiDress)) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
 		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll)) || (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
 		((int32)(HashMix32(muiSeed * 95 + uiOther * 3u + muiNow / 60 * 7919u) % 100) >= GetTalkative(uiOther) + ((GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) ? 15 : 0)))
 	{

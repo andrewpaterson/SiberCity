@@ -812,6 +812,7 @@ protected:
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
+	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
 	bool				FindYard(uint16 uiWho, SStepAt* psAt);
 	uint16				FindPlayingOut(uint16 uiWho);

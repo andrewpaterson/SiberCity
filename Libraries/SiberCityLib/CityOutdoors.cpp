@@ -30,7 +30,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define OUT_FROM			(8 * 60)	//For the sake of it: nobody does earlier
 #define OUT_UNTIL			(22 * 60)	//or later.
-#define OUT_ONE_IN			3			//Of the times that someone at home has nothing to do.
+#define OUT_MINDED			30			//Minutes that somebody's minded to go out for, or isn't,
+#define OUT_TO_DRESS		15			//and as many more, once they're dressed for it.
+#define OUT_ONE_IN			3			//Of those times.
 #define OUT_ONE_IN_DARK		6
 #define OUT_STRENGTH		12			//More than sitting about at home, but nothing's left for it.
 #define BENCH_FREE			60			//Minutes until they're due anywhere,
@@ -55,8 +57,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone at home with nothing to do goes and sits on a bench nearby or for a stroll, and a child goes out to play.  The timid don't once
-// it's dark, and nobody does who's ill or is due somewhere soon.
+// Someone at home with nothing to do goes and sits on a bench nearby or for a stroll, dressed for it, and a child goes out to play.  The
+// timid don't once it's dark, and nobody does who's ill or is due somewhere soon.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
@@ -67,7 +69,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 	bool		bDark;
 
 	psCreature = GetCreature(uiWho);
-	bIdle = IsTaskAtRest(psWant->uiTask);
+	bIdle = IsTaskAtRest(psWant->uiTask) || ((psWant->uiTask == PTA_DressForHome) && (psCreature->uiAge != CAG_Child));
 	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || (muiMinute < OUT_FROM) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho))
 	{
 		return;
@@ -81,18 +83,34 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	bDark = IsDark();
-	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || IsDue(uiWho, BENCH_FREE) || (Random(1, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN) != 1))
+	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
 	{
 		return;
 	}
 	if ((Random(1, 4) <= ((psCreature->uiAge == CAG_Old) ? BENCHES_OF : 4 - BENCHES_OF)) && FindBench(uiWho, psWant))
 	{
+		DressFirst(uiWho, psWant);
 		return;
 	}
 	if (!IsDue(uiWho, STROLL_FREE))
 	{
 		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
+		DressFirst(uiWho, psWant);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once in so many of the times that they might be, and for all of that time, or they'd dress for it and then think better of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn)
+{
+	uint32	uiHash;
+
+	uiHash = HashMix32(muiSeed * 359 + uiWho);
+	return (HashMix32(uiHash + muiNow / OUT_MINDED) % uiOneIn == 0) || (IsDressForOut(GetPerson(uiWho)->uiDress) && (muiNow >= OUT_TO_DRESS) && (HashMix32(uiHash + (muiNow - OUT_TO_DRESS) / OUT_MINDED) % uiOneIn == 0));
 }
 
 

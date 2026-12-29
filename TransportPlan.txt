@@ -295,7 +295,12 @@ word of the same day.
 3. Fares of 2 for a bus and 4 for a train, where they're 1 and 2.
 4. More for visitors to buy, as shops for presents or a market. No more visitors than now.
 5. Two trains each way in the evening, where there's one. TRAINS_EACH_WAY in CityRailway.cpp is the number.
-6. Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing.
+Built:
+- Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing (2026-12-29). Of 2,000
+  people nobody's out in home clothes over a day but the children who play in the yards, and as many go as before: 451
+  strolls and 7,181 minutes on benches, where it was 489 and 7,478. Whoever's out in home clothes isn't asked along on
+  somebody else's stroll until they've been home.
+- The seats in cars, vans and trucks: in step 5.
 
 Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
 train drivers, who stay outsiders.
