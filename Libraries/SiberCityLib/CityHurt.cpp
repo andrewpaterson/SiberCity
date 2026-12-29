@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HURT_ONE_IN			5000	//Days until somebody grown's badly hurt, more or less: about two people a day in a city of 12,000.
 #define HURT_YOUNG			2		//So many times as long for whoever isn't grown yet,
 #define HURT_UNWELL			8		//and one part in so many of it for whoever's ill.
-#define OLD_AGE_ONE_IN		1200	//Days until somebody old dies of that, more or less.
+#define OLD_AGE_ONE_IN		2000	//Days until somebody old dies of that, more or less.
 #define HURT_ROAD_ONE_IN	3		//Of those who are hurt walking along a street, how many are run into.
 #define HURT_SEEN_FAR		10		//Game cells that somebody's seen to go down from, in the open,
 #define HURT_AMBULANCE_FAR	320		//and that an ambulance comes to them from.

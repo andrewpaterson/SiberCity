@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - parts 1 to 7 are built; parts 8 and 9 are being built, on the user's word of 2026-12-28
-Next: part 8 (badly hurt, and death)
+Status: in progress 2026-12-29 - parts 1 to 8 are built; part 9 is being built, on the user's word of 2026-12-28
+Next: part 9 (sadness and grief)
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -245,7 +245,7 @@ How it's built (what came of it is at the end, under "Help that comes when it's 
 - The dead rest as ashes behind small lit doors in a wall at the shrine.
 - Newcomers come by train some days later, of all ages, with families among them. They take over empty homes and jobs.
 
-How it'll be built (2026-12-29), one step at a time:
+How it's built (2026-12-29; what came of it is at the end, under "Badly hurt, and death"), one step at a time:
 1. Going down. Somebody collapses who's ill, falls, is caught by a machine at work or, seldom, is run over. They lie
    where they are, and have an hour. About two a day in a big city, and babies never.
 2. Help. Whoever's nearest runs to a telephone. With nobody near, they get to one themselves some minutes later. Street
@@ -770,3 +770,27 @@ Help that comes when it's called is built (2026-12-29):
   to one's own car fell from 60 and 49 cells on average to 39 and 44, and fewer of them are driven.
 - An old small fault that's left: vehicles that squeeze past one that stands in the road sometimes touch it, for a few
   ticks. With the kept kerbs it's 25 ticks in nine of 32 cities, where it was 13 in five.
+
+Badly hurt, and death, is built (2026-12-29):
+- Somebody who goes down dies in an hour and a half without help, not in an hour. With an hour too few were reached.
+- In a big city about 18 go down in a week. Of 54 in three weeks (20 falls, 14 illnesses, 11 of old age, 6 machines and
+  3 vehicles), 47 were reached in time by a medic, a doctor or an officer, and all of those got well. The other seven
+  died: five who fell, one who was ill and one who was old. Seven more died of old age in their sleep.
+- It takes somebody 55 minutes on average to get there. Street medics wait 64 cells apart, in four shifts, so that
+  there's one in each place day and night. The police help too, if they're nearer. With medics 80 cells apart and the
+  police not helping, only four in ten were reached.
+- One died every day and a half, more than was wanted, so old age is now a little rarer.
+- No child died in those weeks. Only one of the 54 went down in a slum, too few to say if more die there.
+- Whoever leaves, for good or by train, is made up for: after three weeks 10,313 of 10,316 lived in one big city.
+- They're taken to a healing tank and leave after about a day. The household owes the hospital what it can't pay.
+- A sheet covers whoever has died, an officer stands by, and an ambulance without its lights on fetches them. Blood is
+  seen under those who fell, were caught in a machine or were run into, until the end of the next day.
+- What somebody leaves goes to whoever they live with, or to family elsewhere, or the city sells it.
+- Children left with nobody grown move in with whoever they're closest to, or leave by train with an officer.
+- Half of the doors in the wall at the shrine are lit once 31 have died, and all of them once 63 have.
+- Mended on the way: an ambulance with its parking place right after a junction stopped the program. So did mending a
+  machine on a roof, which counted as one of the works below it. Machines also broke more often than once in 40 days,
+  as those in tall buildings were counted once for each storey.
+- In two of eight big cities a vehicle stood in a queue at lights for two hours in the evening. It's a full street, not
+  one that's stuck, and none had that before.
+- Not done: clinics near the worst streets that stay open at night.
