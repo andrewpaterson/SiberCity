@@ -248,7 +248,7 @@ int32 NumCarrierParts(CCityBehaviour* pcPeople, uint16 uiVehicle) { return ((uiV
 //////////////////////////////////////////////////////////////////////////
 uint16 GetOwnedNumber(CCityBehaviour* pcPeople, uint16 uiOwned)
 {
-	return (uint16)(pcPeople->GetParts()->pcTraffic->NumVehicles() + pcPeople->GetParts()->pcRoutes->GetRides()->GetRailway()->NumTrains() + uiOwned);
+	return (uint16)(pcPeople->GetParts()->pcTraffic->NumVehicles() + pcPeople->GetParts()->pcRoutes->GetRides()->NumTrains() + uiOwned);
 }
 
 

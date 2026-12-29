@@ -90,6 +90,7 @@ public:
 
 	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
 	CCityRailway*	GetRailway(void);
+	size			NumTrains(void);
 	void		SetMinute(int32 iMinute);
 
 	size		NumStops(void) const;

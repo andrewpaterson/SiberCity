@@ -614,7 +614,7 @@ void CCityMoney::PayTrains(CCityBehaviour* pcPeople)
 	pcRoutes = pcPeople->GetParts()->pcRoutes;
 	if ((pcRoutes != NULL) && (pcRoutes->GetRides() != NULL))
 	{
-		iPay = (int32)pcRoutes->GetRides()->GetRailway()->NumTrains() * TRAIN_SHIFTS * DAYS_IN_WEEK * TRAIN_WAGE;
+		iPay = (int32)pcRoutes->GetRides()->NumTrains() * TRAIN_SHIFTS * DAYS_IN_WEEK * TRAIN_WAGE;
 		PayCity(-iPay);
 		PayAway(iPay);
 	}

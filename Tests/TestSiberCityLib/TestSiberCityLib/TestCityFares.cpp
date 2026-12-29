@@ -21,12 +21,14 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityMoney.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
 
 #define TEST_FARE_MINUTES	50
+#define TEST_FARE_TOWN		256		//So small that no bus goes through it.
 
 
 //Who got on in a morning.
@@ -188,6 +190,33 @@ static void TestFaresPoor(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A town with neither buses nor a railway pays nobody to drive trains, and what's parked there is numbered as anywhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNothingToRide(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityRides*				pcRides;
+
+	cMaker.Init();
+	cMaker.Make(8, TEST_FARE_TOWN, TEST_FARE_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)200, (size)0);
+	pcPeople = pSimulation->GetBehaviour();
+	pcRides = pcPeople->GetParts()->pcRoutes->GetRides();
+	AssertNull(pcRides->GetRailway());
+	AssertSize(0, pcRides->NumTrains());
+	AssertInt(3 + (int32)pSimulation->GetTraffic()->NumVehicles(), GetOwnedNumber(pcPeople, 3));
+	pcPeople->GetMoney()->PassWeek(pcPeople);
+	TickMinutes(&pSimulation, 5);
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -203,6 +232,7 @@ void TestCityFares(void)
 	TestFaresPaid(&cMaker);
 	TestFaresPoor(&cMaker);
 	cMaker.Kill();
+	TestNothingToRide();
 
 	ObjectsKill(false);
 	TestStatistics();

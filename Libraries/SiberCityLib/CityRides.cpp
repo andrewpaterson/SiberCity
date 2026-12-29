@@ -529,10 +529,11 @@ SInt32Vec3 CCityRides::GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SIn
 
 //////////////////////////////////////////////////////////////////////////
 //
-// NULL if it was made without one.
+// NULL in a town that has no buses either, so that there's nothing to ride.
 //
 //////////////////////////////////////////////////////////////////////////
 CCityRailway* CCityRides::GetRailway(void) { return mpcRailway; }
+size CCityRides::NumTrains(void) { return (mpcRailway != NULL) ? mpcRailway->NumTrains() : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
