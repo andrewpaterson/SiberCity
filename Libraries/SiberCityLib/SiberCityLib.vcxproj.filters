@@ -42,6 +42,9 @@
     <ClCompile Include="AreaChanges.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AirSheet.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaDepths.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -483,6 +486,9 @@
     <ClCompile Include="TreeLayerViews.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="CityWind.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TreeSprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -669,6 +675,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AirSheet.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaDepths.h">
@@ -996,6 +1005,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="TreeLayerViews.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWind.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="TreeSprings.h">

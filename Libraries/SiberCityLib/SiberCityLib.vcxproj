@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="AirSheet.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
     <ClCompile Include="AreaDrawer.cpp" />
@@ -163,6 +164,7 @@
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="ViewFit.cpp" />
     <ClCompile Include="TreeLayerViews.cpp" />
+    <ClCompile Include="CityWind.cpp" />
     <ClCompile Include="TreeSprings.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -231,6 +233,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
+    <ClInclude Include="AirSheet.h" />
     <ClInclude Include="AreaDepths.h" />
     <ClInclude Include="AreaDoors.h" />
     <ClInclude Include="AreaDrawer.h" />
@@ -336,6 +339,7 @@
     <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
     <ClInclude Include="TreeLayerViews.h" />
+    <ClInclude Include="CityWind.h" />
     <ClInclude Include="TreeSprings.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

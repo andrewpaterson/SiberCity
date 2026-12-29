@@ -294,6 +294,12 @@
     <ClCompile Include="TestViewFit.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestAirSheet.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityWind.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestTreeSprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

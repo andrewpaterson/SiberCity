@@ -60,6 +60,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestAreaDrawer) \
 	SUITE(TestLevelGauge) \
 	SUITE(TestViewFit) \
+	SUITE(TestAirSheet) \
+	SUITE(TestCityWind) \
 	SUITE(TestTreeSprings) \
 	SUITE(TestCityView) \
 	SUITE(TestMoverOrder) \
