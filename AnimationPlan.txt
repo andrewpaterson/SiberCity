@@ -104,9 +104,21 @@ Steps
      left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
-   The order: c with f3 (smoke and steam), built; f1 and f4b (the oil drums' live flame and its smoke), built; g (depths);
-   f4 (the flame in the wind); a (light); f5 to f10 (every other fire); d; e. The letters stay as they are, as other
-   plans use them. Rain, which was b, is in WetSurfacesAndRainPlan.txt since 2026-12-29, with the wet ground.
+   The order: g (depths), first of what's left; f4 (the flame in the wind); a (light); f5 to f10 (every other fire); d
+   (trees, and what else sways). c with f3 (smoke and steam), f1 and f4b (the oil drums' flame and smoke) are built. The
+   letters stay as they are, as other plans use them. b, rain, is in WetSurfacesAndRainPlan.txt since 2026-12-29, with the
+   wet ground. e, small life, was taken out on your word that day.
+   g. Everything writes its depth, on your word (2026-12-29). NOT BUILT. What stays in its place does. People, vehicles,
+      lifts and flames only test theirs as they're drawn, so what's under them on the area is still the ground's or the
+      wall's. Going by the code, smoke, steam and W's arrows that are behind somebody are drawn over them for that reason.
+      - They go on testing against what stays in its place, and not against each other, as they're put in order first.
+        Riders and whoever's behind glass would be hidden wrongly otherwise.
+      - A picture's clear pixels write nothing. What has no depths of its own writes the one that it's drawn at.
+      - Smoke, steam and arrows are see-through, and write none.
+      - Clicking on somebody and the person's preview read the depths after a frame, so they're looked at too.
+      - Its checks: somebody in front of smoke is whole, and somebody behind it isn't. Without smoke, steam and arrows
+        every pixel is the same as before. One thread and eight draw the same. What it costs is measured.
+      STOP here: you look at somebody in front of a fire that smokes.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road. The reflections that
       shimmer are in WetSurfacesAndRainPlan.txt.
    b. Rain: moved to WetSurfacesAndRainPlan.txt on your word (2026-12-29).
@@ -175,19 +187,7 @@ Steps
       in a group as it moves. A full screen of trees is timed, before and after.
       STOP here: you look at a birch in wind from four sides, and then at a street of trees in a gust.
       Washing, awnings and hanging signs are after that.
-   e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
-   g. Everything writes its depth, on your word (2026-12-29). NOT BUILT. What stays in its place does. People, vehicles,
-      lifts and flames only test theirs as they're drawn, so what's under them on the area is still the ground's or the
-      wall's. Going by the code, smoke, steam and W's arrows that are behind somebody are drawn over them for that reason.
-      - They go on testing against what stays in its place, and not against each other, as they're put in order first.
-        Riders and whoever's behind glass would be hidden wrongly otherwise.
-      - A picture's clear pixels write nothing. What has no depths of its own writes the one that it's drawn at.
-      - Smoke, steam and arrows are see-through, and write none.
-      - Clicking on somebody and the person's preview read the depths after a frame, so they're looked at too.
-      - Its checks: somebody in front of smoke is whole, and somebody behind it isn't. Without smoke, steam and arrows
-        every pixel is the same as before. One thread and eight draw the same. What it costs is measured.
-      STOP here: you look at somebody in front of a fire that smokes.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
    20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
    seen then.
