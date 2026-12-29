@@ -530,6 +530,11 @@ On 2026-12-29:
   too.
 - Knives and pipes are seen when they're drawn, and a shot has a flash.
 
+Seen and left alone
+===================
+- Of the ways that people take round trouble, one or two in a hundred are a little longer than they need be in some
+  cities (3, 6 and 7 of the onlookers' test). It's how ways are looked for, and nobody goes wrong by it.
+
 Questions for you
 =================
 None are open.
