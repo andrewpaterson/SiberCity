@@ -56,7 +56,7 @@ struct SSmokeKind
 	float32		fUneven;	//How much each comes and goes, and its puffs differ: 0 is hardly.
 	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white,
 	int32		iTonesApart;	//and how many lighter than that a puff may be, so that it billows.
-	bool		bInFlame;	//It begins in the air of its flame (CFlameField), and its puffs are only seen as they leave that.
+	float32		fInFlame;	//How thick it is in the air of its flame (CFlameField), if it begins there: its puffs are only seen as they leave that.
 };
 
 
@@ -116,6 +116,7 @@ struct SSmokeDisc
 struct SSmokeFlame
 {
 	SFlameSeen*	psSeen;		//Not held.
+	float32		fThick;		//Times what the flame's air has.
 	int32		iTone;
 };
 

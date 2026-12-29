@@ -552,6 +552,7 @@ void TestCitySmokeFromFlame(void)
 	int32					iAllRound;
 	int32					iPuffsOver;
 	int32					iPuffsRound;
+	int32					iKind;
 	int32					i;
 
 	cMaker.Init();
@@ -563,56 +564,59 @@ void TestCitySmokeFromFlame(void)
 	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
 	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
-	cAir.Init(&cMaker.mcGrid);
-	cSmoke.Init(&cMaker.mcGrid);
-	cPuffs.Init(&cMaker.mcGrid);
-	psSource = FindSmoky(&cSmoke, SO_Wood);
-	pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
-	pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
-	iAllOver = 0;
-	iAllRound = 0;
-	iPuffsOver = 0;
-	iPuffsRound = 0;
-	for (i = 0; i < TEST_SMOKE_TICKS; i++)
+	for (iKind = SO_Wood; iKind <= SO_Oil; iKind++)
 	{
-		cAir.MoveTo(i * TEST_SMOKE_TICK, pOne->GetMiddle(), pSimulation->GetTraffic());
-		cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);
-		cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
-		cPuffs.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers);
-		if (i % 20 != 19)
+		cAir.Init(&cMaker.mcGrid);
+		cSmoke.Init(&cMaker.mcGrid);
+		cPuffs.Init(&cMaker.mcGrid);
+		psSource = FindSmoky(&cSmoke, (uint8)iKind);
+		pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
+		pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
+		iAllOver = 0;
+		iAllRound = 0;
+		iPuffsOver = 0;
+		iPuffsRound = 0;
+		for (i = 0; i < TEST_SMOKE_TICKS; i++)
 		{
-			continue;
+			cAir.MoveTo(i * TEST_SMOKE_TICK, pOne->GetMiddle(), pSimulation->GetTraffic());
+			cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);
+			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+			cPuffs.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers);
+			if (i % 20 != 19)
+			{
+				continue;
+			}
+			pOne->Draw(&cMovers);
+			KeepColours(pOne->GetImage(), &auiWithout);
+			pOne->Draw(&cSmoke);
+			KeepColours(pOne->GetImage(), &auiSmoke);
+			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+			iAllOver += iOver;
+			iAllRound += iRound;
+			pMany->Draw(&cSmoke);
+			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiSmoke));
+			cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);		//No time has gone by.
+			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+			pOne->Draw(&cSmoke);
+			AssertInt(0, CountChangedColours(pOne->GetImage(), &auiSmoke));
+			auiSmoke.Kill();
+			pOne->Draw(&cPuffs);
+			KeepColours(pOne->GetImage(), &auiSmoke);
+			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+			iPuffsOver += iOver;
+			iPuffsRound += iRound;
+			auiSmoke.Kill();
+			auiWithout.Kill();
 		}
-		pOne->Draw(&cMovers);
-		KeepColours(pOne->GetImage(), &auiWithout);
-		pOne->Draw(&cSmoke);
-		KeepColours(pOne->GetImage(), &auiSmoke);
-		CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
-		iAllOver += iOver;
-		iAllRound += iRound;
-		pMany->Draw(&cSmoke);
-		AssertInt(0, CountChangedColours(pMany->GetImage(), &auiSmoke));
-		cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);		//No time has gone by.
-		cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
-		pOne->Draw(&cSmoke);
-		AssertInt(0, CountChangedColours(pOne->GetImage(), &auiSmoke));
-		auiSmoke.Kill();
-		pOne->Draw(&cPuffs);
-		KeepColours(pOne->GetImage(), &auiSmoke);
-		CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
-		iPuffsOver += iOver;
-		iPuffsRound += iRound;
-		auiSmoke.Kill();
-		auiWithout.Kill();
+		gcLogger.Info2("Smoke is over ", IntToString(iAllOver), " pixels of a flame and ", IntToString(iAllRound), " round it, and puffs by themselves over ", IntToString(iPuffsOver), " and ", IntToString(iPuffsRound), NULL);
+		AssertTrue(iAllRound > 12 * 300);
+		AssertTrue(iAllOver * 3 < iPuffsOver);
+		cPuffs.Kill();
+		cSmoke.Kill();
+		cAir.Kill();
 	}
-	gcLogger.Info2("Smoke is over ", IntToString(iAllOver), " pixels of a flame and ", IntToString(iAllRound), " round it, and puffs by themselves over ", IntToString(iPuffsOver), " and ", IntToString(iPuffsRound), NULL);
-	AssertTrue(iAllRound > 12 * 300);
-	AssertTrue(iAllOver * 3 < iPuffsOver);
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
-	cPuffs.Kill();
-	cSmoke.Kill();
-	cAir.Kill();
 	cMovers.Kill();
 	pMany = NULL;
 	pOne = NULL;

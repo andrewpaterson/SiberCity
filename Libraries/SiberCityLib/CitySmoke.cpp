@@ -58,9 +58,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_FLAME_HIGH	13.0f	//and from its top.
 
 #define SMOKE_STEAM_TONE	170
-#define SMOKE_DARK_TONE		60		//Below which there's one more thickness,
-#define SMOKE_DARK_FROM		400		//from as thick as this,
-#define SMOKE_DARK_THICK	234		//that hides nearly all that's behind it.
 #define SMOKE_BLACK			GetColour(0x0b0a0d)
 #define SMOKE_STEAM			GetColour(0x9eb2b0)
 #define SMOKE_WHITE			GetColour(0xdee2e4)
@@ -68,10 +65,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SSmokeKind	gasSmokeKinds[SO_Max] =
 {
-	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.8f,	0.0f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0,	false},
-	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0,	false},
-	{7000,	100,	0.36f,	0.2f,	1.2f,	0.5f,	1.7f,	2.1f,	0.35f,	0.6f,	1.3f,	0.6f,	84,	24,	true},
-	{8500,	90,		0.28f,	0.27f,	1.8f,	0.65f,	2.4f,	0.8f,	0.6f,	0.7f,	1.4f,	0.6f,	0,	22,	false},
+	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.8f,	0.0f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0,	0.0f},
+	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0,	0.0f},
+	{7000,	100,	0.36f,	0.2f,	1.2f,	0.5f,	1.7f,	2.1f,	0.35f,	0.6f,	1.3f,	0.6f,	84,	24,	1.0f},
+	{7500,	90,		0.3f,	0.2f,	1.8f,	0.65f,	3.0f,	2.0f,	0.35f,	0.6f,	1.3f,	0.7f,	4,	36,	1.9f},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -297,9 +294,10 @@ void CCitySmoke::Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, C
 		MovePlume(masPlumes.Get(ui), pcAir, iMilliseconds);
 		psSource = masSources.Get(masPlumes.Get(ui)->uiSource);
 		psKind = &gasSmokeKinds[psSource->uiKind];
-		sFlame.psSeen = (psKind->bInFlame && (pcFlames != NULL)) ? pcFlames->FindSeen(psSource->uiFire) : NULL;
+		sFlame.psSeen = ((psKind->fInFlame > 0.0f) && (pcFlames != NULL)) ? pcFlames->FindSeen(psSource->uiFire) : NULL;
 		if (sFlame.psSeen != NULL)
 		{
+			sFlame.fThick = psKind->fInFlame;
 			sFlame.iTone = psKind->iTone + psKind->iTonesApart / 2;
 			masFlames.Add(&sFlame);
 		}
@@ -787,7 +785,7 @@ void CCitySmoke::AddFlame(const SAreaRows* psRows, SSmokeFlame* psFlame, int32 i
 		{
 			if ((piDepth[x] <= psFlame->psSeen->iDepth + SMOKE_DEPTH) && (psLive->cPicture.Get(x - sCorner.x, y - sCorner.y) == COLOUR_CLEAR))
 			{
-				iAdd = (int32)(psLive->cField.GetSmoke(x - sCorner.x, iUp) * GetFlamePart(x - sCorner.x + 0.5f, iUp + 0.5f));
+				iAdd = (int32)(psFlame->fThick * psLive->cField.GetSmoke(x - sCorner.x, iUp) * GetFlamePart(x - sCorner.x + 0.5f, iUp + 0.5f));
 				piThick[x] += iAdd;
 				piTone[x] += iAdd * psFlame->iTone;
 			}
@@ -811,7 +809,6 @@ void CCitySmoke::MixRow(const SAreaRows* psRows, int32 y)
 	uint32		uiThick;
 	uint32		uiThin;
 	int32		iThick;
-	int32		iTone;
 	int32		x;
 
 	puiColour = psRows->puiColours + (size)y * psRows->iWidth;
@@ -822,10 +819,9 @@ void CCitySmoke::MixRow(const SAreaRows* psRows, int32 y)
 		if (piThick[x] >= gaiSmokeFrom[0])
 		{
 			for (iThick = SMOKE_THICKNESSES - 1; piThick[x] < gaiSmokeFrom[iThick]; iThick--);
-			iTone = piTone[x] / piThick[x];
-			uiThick = ((iTone < SMOKE_DARK_TONE) && (piThick[x] >= SMOKE_DARK_FROM)) ? SMOKE_DARK_THICK : gauiSmokeThick[iThick];
+			uiThick = gauiSmokeThick[iThick];
 			uiThin = 256 - uiThick;
-			uiOver = mauiColours[iTone];
+			uiOver = mauiColours[piTone[x] / piThick[x]];
 			uiUnder = puiColour[x];
 			puiColour[x] = 0xff000000 | ((((uiUnder & 0xff00ff) * uiThin + (uiOver & 0xff00ff) * uiThick) >> 8) & 0xff00ff) | ((((uiUnder & 0xff00) * uiThin + (uiOver & 0xff00) * uiThick) >> 8) & 0xff00);
 		}
