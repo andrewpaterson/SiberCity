@@ -310,7 +310,7 @@ void TestCityGrief(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(10, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
+	cMaker.Make(16, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
 	TestGrief(&cMaker);
 	cMaker.Kill();
 

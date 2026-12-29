@@ -383,6 +383,7 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 	SRoomSpot*		psSpot;
 	uint32			uiSpot;
 	uint16			uiTask;
+	uint16			uiVisitor;
 	uint16			uiWho;
 	int32			iMinute;
 	int32			i;
@@ -411,7 +412,8 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 			psSeen->iAsleep += ((uiTask == PTA_PrisonSleep) && (psSpot->uiProp == PR_PrisonBunk)) ? 1 : 0;
 			psSeen->iAte += ((uiTask == PTA_PrisonEat) && ((psSpot->uiProp == PR_CanteenTable) || (psSpot->uiProp == PR_CanteenTable + 1))) ? 1 : 0;
 			psSeen->iYard += ((uiTask == PTA_PrisonYard) && ((psSpot->uiProp == PR_WeightsBench) || (psSpot->uiProp == PR_HoldingBench))) ? 1 : 0;
-			psSeen->iTalked += ((uiTask == PTA_PrisonVisited) && (psSpot->uiProp == PR_VisitingBooth) && (psSpot->uiUse == SU_Behind) && (pcPeople->GetTaskOf(pcPeople->FindPrisoner(puiWhos[i])->uiVisitor) == PTA_VisitPrison)) ? 1 : 0;
+			uiVisitor = pcPeople->FindPrisoner(puiWhos[i])->uiVisitor;	//Who may have gone a moment before they get up.
+			psSeen->iTalked += ((uiTask == PTA_PrisonVisited) && (psSpot->uiProp == PR_VisitingBooth) && (psSpot->uiUse == SU_Behind) && (uiVisitor != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiVisitor) == PTA_VisitPrison)) ? 1 : 0;
 		}
 	}
 }
