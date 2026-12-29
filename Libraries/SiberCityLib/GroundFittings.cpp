@@ -79,6 +79,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 	mpcOpen = pcOpen;
 	mpcGrid = pcGrid;
 	mpcTrees = pcTrees;
+	masBanks.Init();
 	mcPlacer.Init(pcGrid);
 }
 
@@ -90,6 +91,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 void CGroundFittings::Kill(void)
 {
 	mcPlacer.Kill();
+	masBanks.Kill();
 	mpcTrees = NULL;
 	mpcGrid = NULL;
 	mpcOpen = NULL;
@@ -132,23 +134,89 @@ bool CGroundFittings::IsBare(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of them are worked out before any's put, as what one's made of depends on those next to it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutBanks(void)
 {
-	int32	x;
-	int32	y;
+	SGroundBank	sBank;
+	int32		x;
+	int32		y;
 
+	masBanks.ReInit();
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (mpcOpen->GetCell(x, y)->uiBank != 0)
+			sBank.bBank = (mpcOpen->GetCell(x, y)->uiBank != 0) && FindBank(x, y, &sBank);
+			sBank.bPaved = false;
+			masBanks.Add(&sBank);
+		}
+	}
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (GetBank(x, y)->bBank && !GetBank(x, y)->bPaved && GetBank(x, y)->bHardTop && IsHardGround(mpcGrid->GetGroundKind(x, y)))
+			{
+				PaveBanks(SInt32Vec2(x, y));
+			}
+		}
+	}
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (GetBank(x, y)->bBank)
 			{
 				PutBank(x, y);
 			}
 		}
 	}
+	masBanks.ReInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SGroundBank* CGroundFittings::GetBank(int32 x, int32 y) { return masBanks.Get(mpcLayout->GetCellIndex(x, y)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that goes from hard ground up to hard ground is concrete, and so are those next to it along the same lot's hard ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PaveBanks(SInt32Vec2 sFrom)
+{
+	CArrayTemplate<SInt32Vec2>	asCells;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sNext;
+	uint16						uiLot;
+	size						ui;
+	int32						iSide;
+
+	asCells.Init();
+	asCells.Add(&sFrom);
+	uiLot = mpcLayout->GetCell(sFrom.x, sFrom.y)->uiLot;
+	GetBank(sFrom.x, sFrom.y)->bPaved = true;
+	for (ui = 0; ui < asCells.NumElements(); ui++)
+	{
+		sCell = *asCells.Get(ui);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sNext = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+			if (mpcLayout->IsInside(sNext.x, sNext.y) && (mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == uiLot) && GetBank(sNext.x, sNext.y)->bBank && !GetBank(sNext.x, sNext.y)->bPaved && IsHardGround(mpcGrid->GetGroundKind(sNext.x, sNext.y)))
+			{
+				GetBank(sNext.x, sNext.y)->bPaved = true;
+				asCells.Add(&sNext);
+			}
+		}
+	}
+	asCells.Kill();
 }
 
 
@@ -172,26 +240,24 @@ int32 CGroundFittings::GetRise(int32 x, int32 y, int32 iX, int32 iY)
 //
 // Along the sides that are higher, one or two next to each other, or round
 // a corner that is.  Its model is high at its north, and at its north west
-// if it's round one, so it's turned from there.
+// if it's round one, so it's turned from there.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundFittings::PutBank(int32 x, int32 y)
+bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sNext;
-	EBankFace	eFace;
 	int32		aiRises[CS_Max];
 	int32		iHigh;
 	int32		iRise;
 	int32		iShape;
 	int32		iSide;
 	int32		i;
-	int32		iChance;
-	uint16		uiProp;
 	bool		bBank;
 
 	iHigh = 0;
 	iSide = 0;
+	psDest->bHardTop = true;
 	for (i = 0; i < CS_Max; i++)
 	{
 		sStep = GetSideStep((ECitySide)i);
@@ -200,6 +266,7 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 		{
 			iHigh++;
 			iSide = i;
+			psDest->bHardTop = psDest->bHardTop && IsHardGround(mpcGrid->GetGroundKind(x + sStep.x, y + sStep.y));
 		}
 	}
 	bBank = iHigh == 1;
@@ -235,23 +302,40 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 				bBank = true;
 				iSide = i;
 				iShape = 1;
+				psDest->bHardTop = IsHardGround(mpcGrid->GetGroundKind(x + sStep.x + sNext.x, y + sStep.y + sNext.y));
 			}
 		}
 	}
-	if (!bBank || !IsBare(x, y))
-	{
-		return;
-	}
+	psDest->uiSide = (uint8)iSide;
+	psDest->uiShape = (uint8)iShape;
+	psDest->uiRise = (uint8)iRise;
+	return bBank && IsBare(x, y);
+}
 
-	eFace = GetBankFace(x, y);
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutBank(int32 x, int32 y)
+{
+	SGroundBank*	psBank;
+	EBankFace		eFace;
+	int32			iRise;
+	int32			iChance;
+	uint16			uiProp;
+
+	psBank = GetBank(x, y);
+	eFace = psBank->bPaved ? BF_Concrete : GetBankFace(x, y);
 	iChance = GetChance(x, y, CH_BankThing);
-	iRise = iRise / 2 - 1;
-	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + iShape) * BANK_HEIGHTS + iRise);
-	if ((iShape == 0) && (eFace == BF_Grass) && (iChance < BANK_STEPS + BANK_PATHS))
+	iRise = psBank->uiRise / 2 - 1;
+	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + psBank->uiShape) * BANK_HEIGHTS + iRise);
+	if ((psBank->uiShape == 0) && (eFace == BF_Grass) && (iChance < BANK_STEPS + BANK_PATHS))
 	{
 		uiProp = (uint16)(PR_BankSteps2 + 2 * iRise + ((iChance < BANK_STEPS) ? 0 : 1));
 	}
-	Put(x, y, uiProp, (uint8)iSide);
+	Put(x, y, uiProp, psBank->uiSide);
 }
 
 
@@ -285,7 +369,7 @@ bool CGroundFittings::IsByLine(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same along a lot: concrete among works, in the middle of the city and beside the canal and the lines, and what grows by its
+// The same along a lot, but for where it's paved over and under it: concrete among works, in the middle of the city and beside the canal and the lines, and what grows by its
 // air anywhere else.
 //
 //////////////////////////////////////////////////////////////////////////

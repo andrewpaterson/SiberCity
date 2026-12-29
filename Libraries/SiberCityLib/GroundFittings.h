@@ -37,6 +37,18 @@ enum EBankFace
 };
 
 
+//A bank before it's put.
+struct SGroundBank
+{
+	uint8	uiSide;		//ECitySide that its model's north is to.
+	uint8	uiShape;	//Up one side, round a corner, up two sides or a hole's filling.
+	uint8	uiRise;		//In fine cells.
+	bool	bBank;		//There's one.
+	bool	bHardTop;	//Nothing that it goes up to is earth or grass.
+	bool	bPaved;		//It's to be concrete, as the ground at both its ends is.
+};
+
+
 //Puts what COpenGround planned on a city's ground once it has its heights: banks, trees and what parks have, and what runs along the edges
 //of lots.  What lies about, puddles and broken glass and the like, goes where there's still nothing when all else is there.
 class CGroundFittings
@@ -48,6 +60,7 @@ protected:
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
 	CCityTrees*			mpcTrees;
+	CArrayTemplate<SGroundBank>	masBanks;	//By game cell, while they're being put.
 
 public:
 	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid, CCityTrees* pcTrees);
@@ -59,6 +72,9 @@ public:
 	void		PutLying(void);
 
 protected:
+	bool		FindBank(int32 x, int32 y, SGroundBank* psDest);
+	SGroundBank*	GetBank(int32 x, int32 y);
+	void		PaveBanks(SInt32Vec2 sFrom);
 	void		PutBank(int32 x, int32 y);
 	int32		GetRise(int32 x, int32 y, int32 iX, int32 iY);
 	EBankFace	GetBankFace(int32 x, int32 y);

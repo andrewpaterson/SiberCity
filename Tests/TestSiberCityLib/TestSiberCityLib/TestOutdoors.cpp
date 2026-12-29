@@ -383,6 +383,65 @@ static void TestPlantsHaveGround(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bank up from paving to paving is concrete.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPavedBanks(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sBefore;
+	size		uiProps;
+	uint8		uiTurn;
+	int32		iShape;
+	int32		iConcrete;
+	int32		iOthers;
+	int32		iWrong;
+	int32		x;
+	int32		y;
+	bool		bHard;
+
+	iConcrete = 0;
+	iOthers = 0;
+	iWrong = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				if ((psProp->uiProp >= PR_BankGrass2) && (psProp->uiProp <= PR_BankPath8))
+				{
+					uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+					sStep = GetSideStep((ECitySide)uiTurn);
+					sBefore = GetSideStep(GetSideBefore(uiTurn));
+					iShape = (psProp->uiProp < PR_BankSteps2) ? (psProp->uiProp - PR_BankGrass2) / 4 % 4 : 0;
+					bHard = IsHardGround(pcMaker->mcGrid.GetGroundKind(x, y));
+					bHard = bHard && ((iShape == 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x, y + sStep.y)));
+					bHard = bHard && ((iShape != 2) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sBefore.x, y + sBefore.y)));
+					bHard = bHard && ((iShape != 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y)));
+					if ((psProp->uiProp >= PR_BankConcrete2) && (psProp->uiProp < PR_BankSteps2))
+					{
+						iConcrete++;
+					}
+					else
+					{
+						iOthers++;
+						iWrong += (bHard && (iShape != 3)) ? 1 : 0;		//What fills a hole goes up to whatever's round it.
+					}
+				}
+				psProp++;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iConcrete > 200);
+	AssertTrue(iOthers > 200);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -402,6 +461,7 @@ void TestOutdoors(void)
 	TestTreesHaveGrass(&cMaker);
 	TestSunkenParks(&cMaker);
 	TestPlantsHaveGround(&cMaker);
+	TestPavedBanks(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill();
