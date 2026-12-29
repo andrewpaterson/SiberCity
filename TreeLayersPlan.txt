@@ -17,7 +17,10 @@ Steps
 4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers.
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
-7. The springs, in SiberCityLib with tests: only for trees on the screen, one step a frame. One that comes into view is already moving.
+7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
+   - TreeSprings.h moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
+   - TreeLayerViews.h reads the layers and cuts them out of their sheets.
+   - CTreeWind is the wind, for step 8 to fill in: its strength at a place and a time.
 8. The wind and the drawing are AnimationPlan.txt's step 6. Then a full screen of trees is measured, before and after.
 9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
 

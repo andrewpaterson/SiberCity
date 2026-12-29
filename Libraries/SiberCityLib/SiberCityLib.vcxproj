@@ -162,6 +162,8 @@
     <ClCompile Include="StandingPlaces.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="ViewFit.cpp" />
+    <ClCompile Include="TreeLayerViews.cpp" />
+    <ClCompile Include="TreeSprings.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
     <ClCompile Include="LinePlanner.cpp" />
@@ -333,6 +335,8 @@
     <ClInclude Include="ThingCard.h" />
     <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
+    <ClInclude Include="TreeLayerViews.h" />
+    <ClInclude Include="TreeSprings.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />
     <ClInclude Include="LinePlanner.h" />

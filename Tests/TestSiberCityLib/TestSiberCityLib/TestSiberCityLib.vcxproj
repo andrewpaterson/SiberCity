@@ -153,6 +153,7 @@
     <ClCompile Include="TestIndoorWays.cpp" />
     <ClCompile Include="TestLevelGauge.cpp" />
     <ClCompile Include="TestViewFit.cpp" />
+    <ClCompile Include="TestTreeSprings.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
     <ClCompile Include="TestCityTrees.cpp" />

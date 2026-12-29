@@ -480,6 +480,12 @@
     <ClCompile Include="ViewFit.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TreeLayerViews.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeSprings.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="LineBuilder.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -987,6 +993,12 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ViewFit.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeLayerViews.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeSprings.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="LineBuilder.h">
