@@ -966,6 +966,15 @@ enum EProp
 	PR_BloodPatch,
 	PR_LongBloodPatch,
 	PR_BloodSpots,
+	PR_HealingTank,
+	PR_FullHealingTank,
+	PR_MedicBag,
+	PR_SealingFoam,
+	PR_WallOfLights,
+	PR_WallHalfLit,
+	PR_WallAllLit,
+	PR_Flowers,
+	PR_GroundCandles,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1024,7 +1033,7 @@ bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
-bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood.
+bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.
 bool	IsOnWallFace(uint16 uiProp);
 bool	IsSteps(uint16 uiProp);			//Up to a door.

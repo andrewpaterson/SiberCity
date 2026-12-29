@@ -445,6 +445,26 @@ static void MakeBottle(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Shut, with its band round it, as it is when it's put down.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCarriedMedicBag(CFigure* pcFigure)
+{
+	const SSlab	asLow[] = {{Vec(0, 0, .06), .56, .28}, {Vec(0, 0, .34), .56, .28}};
+	const SSlab	asBand[] = {{Vec(0, 0, .42), .58, .30}, {Vec(0, 0, .52), .58, .30}};
+	const SSlab	asHigh[] = {{Vec(0, 0, .60), .56, .28}, {Vec(0, 0, .80), .50, .24}};
+
+	pcFigure->Slabs(asLow, 2, BT_Cloth);
+	pcFigure->Slabs(asBand, 2, BT_Trim);
+	pcFigure->Slabs(asHigh, 2, BT_Cloth);
+	pcFigure->Limb(Vec(0, -.24, .92), Vec(0, -.16, 1.1), .06, .06, BT_Dark);
+	pcFigure->Limb(Vec(0, -.16, 1.1), Vec(0, .16, 1.1), .06, .06, BT_Dark);
+	pcFigure->Limb(Vec(0, .16, 1.1), Vec(0, .24, .92), .06, .06, BT_Dark);
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -469,6 +489,7 @@ static const SThingModel	gasThings[] =
 	{"torch", MakeTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
 	{"torch lit", MakeLitTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
 	{"bottle", MakeBottle, {{}, {}, {}, {46, 112, 88}, {206, 196, 150}, {}, {92, 150, 122}, {238, 168, 70}}},
+	{"medic bag", MakeCarriedMedicBag, {{}, {}, {}, {140, 46, 46}, {204, 208, 198}, {34, 38, 42}}},
 };
 
 

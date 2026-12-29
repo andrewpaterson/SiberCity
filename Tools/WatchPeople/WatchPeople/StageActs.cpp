@@ -44,6 +44,7 @@ static const SStageAct	gasOwnActs[] =
 	{SG_Carrying,		AK_Go,		"washing",						PERSON_POSE(CPO_Walking, PAR_Forward),		TH_Washing,		SH_None,		NULL},
 	{SG_Carrying,		AK_Go,		"a drink",						PERSON_POSE(CPO_Walking, PAR_Forward),		TH_Drink,		SH_None,		NULL},
 	{SG_Carrying,		AK_Go,		"a bag, at a run",				PERSON_POSE(CPO_Running, PAR_Forward),		TH_Bag,			SH_None,		NULL},
+	{SG_Carrying,		AK_Go,		"a medic's bag, at a run",		PERSON_POSE(CPO_Running, PAR_Forward),		TH_MedicBag,	SH_None,		NULL},
 
 	{SG_Standing,		AK_Wait,	"waiting",						PERSON_POSE(CPO_Standing, PAR_Down),		TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Wait,	"waiting with a bag",			PERSON_POSE(CPO_Standing, PAR_Forward),		TH_Bag,			SH_None,		NULL},

@@ -88,6 +88,8 @@
     <ClCompile Include="DealerModels.cpp" />
     <ClCompile Include="SlumModels.cpp" />
     <ClCompile Include="AmbulanceModels.cpp" />
+    <ClCompile Include="FarewellModels.cpp" />
+    <ClCompile Include="HealingModels.cpp" />
     <ClCompile Include="PrisonModels.cpp" />
     <ClCompile Include="ClothesMatcher.cpp" />
     <ClCompile Include="Clump.cpp" />

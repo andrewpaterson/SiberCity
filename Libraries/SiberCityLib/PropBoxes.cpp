@@ -890,6 +890,15 @@ static const SBoxedThing	gasThings[] =
 	{PR_BloodPatch,	1,	1,	"blood patch",	true},
 	{PR_LongBloodPatch,	1,	1,	"long blood patch",	true},
 	{PR_BloodSpots,	1,	1,	"blood spots",	true},
+	{PR_HealingTank,	1,	1,	"healing tank",	true},
+	{PR_FullHealingTank,	1,	1,	"full healing tank",	true},
+	{PR_MedicBag,	1,	1,	"medic bag"},
+	{PR_SealingFoam,	1,	1,	"sealing foam",	true},
+	{PR_WallOfLights,	1,	1,	"wall of lights",	true},
+	{PR_WallHalfLit,	1,	1,	"wall half lit",	true},
+	{PR_WallAllLit,	1,	1,	"wall all lit",	true},
+	{PR_Flowers,	1,	1,	"flowers",	true},
+	{PR_GroundCandles,	1,	1,	"ground candles",	true},
 };
 
 
@@ -13086,6 +13095,16 @@ static const SPropBox	gasBoxes[] =
 	{PR_BloodPatch,	{2, 2, 0},	{7, 6, 1},	FK_OilStain},
 	{PR_LongBloodPatch,	{2, 2, 0},	{7, 6, 1},	FK_OilStain},
 	{PR_BloodSpots,	{2, 2, 0},	{7, 6, 1},	FK_OilStain},
+	{PR_HealingTank,	{1, 0, 0},	{7, 7, 14},	FK_Shelf},
+	{PR_FullHealingTank,	{1, 0, 0},	{7, 7, 14},	FK_Shelf},
+	{PR_MedicBag,	{2, 3, 0},	{6, 5, 2},	FK_CardboardBox},
+	{PR_MedicBag,	{2, 2, 2},	{6, 3, 3},	FK_CardboardBox},
+	{PR_SealingFoam,	{2, 2, 0},	{7, 6, 1},	FK_OilStain},
+	{PR_WallOfLights,	{0, 0, 0},	{8, 2, 14},	FK_Shelf},
+	{PR_WallHalfLit,	{0, 0, 0},	{8, 2, 14},	FK_Shelf},
+	{PR_WallAllLit,	{0, 0, 0},	{8, 2, 14},	FK_Shelf},
+	{PR_Flowers,	{2, 2, 0},	{7, 7, 1},	FK_Moss},
+	{PR_GroundCandles,	{2, 2, 0},	{6, 6, 2},	FK_PilotLight},
 };
 
 

@@ -48,6 +48,7 @@ enum EPersonThing
 	TH_Torch,
 	TH_TorchLit,
 	TH_Bottle,
+	TH_MedicBag,
 
 	TH_Max,
 	TH_None = TH_Max,

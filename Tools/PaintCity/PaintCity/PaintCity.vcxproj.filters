@@ -51,6 +51,12 @@
     <ClCompile Include="AmbulanceModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="FarewellModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="HealingModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PrisonModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
