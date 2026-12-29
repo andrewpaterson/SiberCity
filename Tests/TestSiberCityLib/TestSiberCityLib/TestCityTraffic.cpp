@@ -139,9 +139,33 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Who's come to a stand on a road, as on a crossing, and isn't on their way anywhere.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+{
+	SPlace		sPlace;
+	SInt32Vec2	sCell;
+	uint16		uiWho;
+	int32		iInRoad;
+
+	iInRoad = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		sPlace = pcPeople->GetPlace(uiWho);
+		sCell = GetPlaceCell(sPlace);
+		iInRoad += ((GetPlaceStorey(sPlace) == 0) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street)) ? 1 : 0;
+	}
+	return iInRoad;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Two and a half minutes of it, with everyone on their way to work: no
-// vehicle is ever on another, on a pavement or on anybody, none goes
-// against a light, none is stuck, and as many are about at the end.
+// vehicle is ever on another, on a pavement or on anybody, nobody stands
+// in the road, none goes against a light, none is stuck, and as many are
+// about at the end.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityTrafficDrive(CCityMaker* pcMaker)
@@ -162,6 +186,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iTouching;
 	int32					iOffRoad;
 	int32					iOnPeople;
+	int32					iInRoad;
 	int32					iThrough;
 	int32					iAgainst;
 	int32					iCrossed;
@@ -188,6 +213,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	iTouching = 0;
 	iOffRoad = 0;
 	iOnPeople = 0;
+	iInRoad = 0;
 	iThrough = 0;
 	iAgainst = 0;
 	iCrossed = 0;
@@ -236,6 +262,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 		}
 		iTouching += ((iTick & 3) == 0) ? CountTouching(pcTraffic) : 0;
 
+		iInRoad += ((iTick & 15) == 0) ? CountInRoad(pcMaker, pSimulation->GetBehaviour()) : 0;
 		pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 		for (ui = 0; (iTick >= TEST_TRAFFIC_SETTLE) && ((iTick & 15) == 0) && (ui < pcWalkers->NumWalking()); ui++)
 		{
@@ -256,6 +283,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	AssertInt(0, iTouching);
 	AssertInt(0, iOffRoad);
 	AssertInt(0, iOnPeople);
+	AssertInt(0, iInRoad);
 	AssertTrue(iThrough * 100 < iPeople);		//Whoever has waited long for a queue that stands goes through it.
 	AssertInt(0, iAgainst);
 	AssertTrue(iCrossed > 500);

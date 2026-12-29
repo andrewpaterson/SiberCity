@@ -1802,7 +1802,7 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 	{
 		sCell.x = psLot->uiDoorX + Random(-BEAT_FAR, BEAT_FAR);
 		sCell.y = psLot->uiDoorY + Random(-BEAT_FAR, BEAT_FAR);
-		if (msParts.pcPaths->IsWalkable(sCell.x, sCell.y))
+		if (mcStanding.CanStand(MakeCellPlace(sCell)))		//Not on a crossing.
 		{
 			psAt->sPlace = MakeCellPlace(sCell);
 			return;

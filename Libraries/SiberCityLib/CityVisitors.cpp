@@ -389,7 +389,7 @@ void CCityVisitors::Begin(void)
 		for (i = 0; i < VISITOR_TRIES; i++)
 		{
 			sCell = mpcPeople->GetAnyNear(sFoot, VISITORS_ABOUT);
-			if (mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->IsWithin(sFoot, sCell, 2 * VISITORS_ABOUT))
+			if (mpcPeople->GetStanding()->CanStand(GetStreetPlace(sCell)) && mpcPeople->GetParts()->pcPaths->IsWithin(sFoot, sCell, 2 * VISITORS_ABOUT))
 			{
 				break;
 			}
