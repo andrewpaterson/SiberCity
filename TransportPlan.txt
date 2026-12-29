@@ -1,6 +1,6 @@
 Status: step 1 of the platform built 2026-12-28 - people are seen riding in buses
-Next: step 2, every bus
-Waiting on the user: a look at a turning bus, and their word to start step 2
+Next: step 1b, seats that work like the city's chairs, then step 2, every bus
+Waiting on the user: their word to start step 1b, whether people sit facing twelve ways, and a look at a turning bus
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -35,6 +35,21 @@ row, not new drawing code.
 - Doors: open and shut, drawn with the top.
 - Who's in it: everyone has a place of their own until they get out. They're drawn between base and top from farthest
   to nearest, in their own clothes, and can be pressed, marked and followed.
+- What's in front of whom: see "The order people are drawn in" below. The bus doesn't do it yet.
+
+The order people are drawn in
+-----------------------------
+As with chairs in the city, it's settled for each pixel by which is nearer to us, and nothing's split into a back and a
+seat by hand. For every carrier:
+1. The base is drawn. PaintCity's model of it also gives how near each of its pixels is, for all twelve ways.
+2. Those in it are drawn, farthest first. Each of their pixels is left out where the base is nearer there.
+3. The top is drawn over them all, with its windows as holes.
+What comes of it:
+- Whoever faces away from us has the back of their seat over theirs, with their head above it.
+- Whoever faces us is in front of the back of theirs, and everybody's in front of the cushion they're on.
+- Poles and partitions cover whoever's behind them, and those standing in the aisle need nothing more.
+- Seat backs, poles and partitions keep their true depth. Cushions and floors count as 2 fine cells further off, so that
+  nobody sinks into them. It does what the city's small chairs need a rule of their own for.
 
 1. The platform and one bus. The top is today's painted bus with its windows cut out and the painted figures gone. The
    base comes from a new model of the inside.
@@ -48,16 +63,30 @@ row, not new drawing code.
    - Only buses can be seen into. A train or through traffic is pressed anywhere for its driver.
    - Nobody's found by pressing a vehicle that's drawn over them any more.
    - The busiest street takes 2.8 ms to draw, about 3% more than before.
+1b. Seats that work like the city's chairs, in the bus first. Added 2026-12-29, not started.
+   - Today nobody in a bus is compared with its inside, so a seat's back never covers anybody. Its cushions are as high
+     as people's feet, so they float about 2 fine cells over them.
+   - The inside gets its depths, and people are drawn in the order above.
+   - People's feet go down to about the floor, and the cushions come up under their hips. One table sets both.
+   - Seat backs go up to about the shoulders. Faces must still show in the windows.
+   - The user looks at the bus with its top off and on, all twelve ways, before step 2.
+   - It comes before step 2, as open doors show more of the inside.
+   - Tested for every seat and all twelve ways: the back covers whoever faces away and never the face of whoever faces
+     us, and hips are on the cushion.
 2. Every bus. Doors open at stops, and people standing in the aisle. A bus holds 40 now, and the limit
    becomes what really fits.
 3. Bus drivers. Real people from the city, with posts at the depots. They change over at a stop near theirs, and a bus
    without one doesn't run. A guess is up to 30 buses in a big city, so some 60 drivers. The buses are counted before
    any posts are added.
 4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
+   Seats and depths are as in step 1b, for the drivers and whoever's sitting.
 5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
    show empty seats.
-   - Cars are only five or six fine cells high, so heads may not fit under the roof. The car and the wedge saloon are
-     tried first and shown to the user.
+   - Windows are cut from the painted pictures in every colour, and the inside is modelled with seats and depths as in
+     step 1b. Open doors are still drawn over it.
+   - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
+     They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
+     the user. If heads don't fit, they stay closed.
 6. Lifts.
    - Each lift gets a real car that goes from storey to storey, stops, fills up and is shared. People wait for it to
      come.
@@ -96,6 +125,7 @@ What it touches
 Done when
 ---------
 - Whoever is seen in a carrier is really in it, and an empty one looks empty.
+- Nobody in one floats, sinks into their seat, or shows through the back of it.
 - The busiest street and tower draw about as fast as before, measured before and after each step.
 - Nobody's stranded when the service stops, and all money still adds up. No fewer people have work, but for those the
   night hours cost their jobs. The Windows suites pass.
@@ -105,3 +135,9 @@ What you've decided (2026-12-28)
 - Glass lifts go on the outside of some of the tallest towers. The rest are seen only through their doors.
 - The city runs both buses and trains, helped by tax.
 - No buses at night until five.
+
+For you to decide
+-----------------
+- Whether people are painted sitting facing all twelve ways. With four they're up to 30 degrees off their seats in a
+  turning bus, which shows more against taller backs. A trial of one person is done. Claude would do step 1b first.
+- How far to take the seats: (a) every kind in steps 4 and 5, or (b) stop after the bus and trains. Claude would do (a).
