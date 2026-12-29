@@ -29,11 +29,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SAreaRows
 {
 	uint32*		puiColours;		//Of the whole area, one row after another,
-	int32*		piDepths;		//and how near each of its pixels is, as CAreaDepths has it.
+	int32*		piDepths;		//and how near each of its pixels is, as CAreaDepths has it,
+	int32*		piMoved;		//and how near what moves is where it's seen, until it's settled.  -1 for none.
 	int32		iWidth;
 	int32		iTop;			//The first row,
 	int32		iEnd;			//and past the last.
 	bool		bBlueFirst;		//The order of the colours' bytes: blue, green, red and not red, green, blue.
+
+	void	Settle(void) const;
 };
 
 

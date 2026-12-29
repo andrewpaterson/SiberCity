@@ -24,12 +24,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //How near what each pixel of an area shows is, so that something drawn over the area can go behind what's in front of it.
+//
+//People, vehicles and whatever else goes about are put in order before they're drawn, so they're only tested against what stays in its place, and how
+//near they are is kept apart until all of them are drawn (Settle).  From then on theirs is what a pixel's depth is, and what they're in front of is
+//what's kept apart.
 class CAreaDepths
 {
 protected:
 	CPictureStore*					mpcStore;
 	CArrayTemplate<CDepthPicture>	macPictures;	//By the store's pictures, of no size until one is first seen.
 	CArrayTemplate<int32>			maiDepths;		//x + y from the city's northern corner, in DEPTH_UNITS.  -1 where nothing is.
+	CArrayTemplate<int32>			maiOthers;		//What moves, until it's settled, and then what's behind it.  -1 where nothing that moves is seen.
 	int32							miWidth;
 	int32							miHeight;
 
@@ -43,6 +48,8 @@ public:
 	int32	GetHeight(void) const;
 	int32	Get(int32 x, int32 y);
 	int32*	GetRow(int32 y);
+	int32*	GetOtherRow(int32 y);
+	int32	GetStill(int32 x, int32 y);
 	void	Reach(size uiPictures);
 	CDepthPicture*	MakePicture(size uiPicture);
 	CDepthPicture*	GetPicture(size uiPicture);

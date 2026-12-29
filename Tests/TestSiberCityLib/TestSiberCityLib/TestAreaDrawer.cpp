@@ -121,6 +121,7 @@ void TestAreaDrawerRuns(void)
 	MakeTestPicture(&cColours, &cDepths, &cPieces);
 	sRows.puiColours = auiColours;
 	sRows.piDepths = aiDepths;
+	sRows.piMoved = NULL;
 	sRows.iWidth = TEST_RUNS_WIDTH;
 	for (iCase = 0; iCase < 4; iCase++)
 	{
@@ -205,6 +206,7 @@ void TestAreaDrawerFrames(void)
 
 	sRows.puiColours = auiColours;
 	sRows.piDepths = aiDepths;
+	sRows.piMoved = NULL;
 	sRows.iWidth = TEST_RUNS_WIDTH;
 	sRows.iTop = 0;
 	sRows.iEnd = TEST_RUNS_HEIGHT;

@@ -19,7 +19,33 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/IntegerHelper.h"
 #include "RunPicture.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near what moves is becomes its pixels' depths, once all that moves is drawn.  What was there is kept in its place: 0 where there was
+// nothing, as -1 is where nothing moves.
+//
+//////////////////////////////////////////////////////////////////////////
+void SAreaRows::Settle(void) const
+{
+	int32	iDepth;
+	size	uiEnd;
+	size	ui;
+
+	uiEnd = (size)iEnd * iWidth;
+	for (ui = (size)iTop * iWidth; ui < uiEnd; ui++)
+	{
+		if (piMoved[ui] >= 0)
+		{
+			iDepth = Greater(0, piDepths[ui]);
+			piDepths[ui] = piMoved[ui];
+			piMoved[ui] = iDepth;
+		}
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

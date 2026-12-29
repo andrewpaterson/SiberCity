@@ -265,6 +265,52 @@ static bool IsByParked(SCityVehicle* psVehicle, COwnedVehicles* pcParked)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many pixels show something that moves, once an area's been drawn with them.  Their depths are those that it's drawn at: as near as what
+// stays in its place, or nearer.  Those behind them are kept, and no other's changed, whether one thread draws it or eight.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CheckMoverDepths(CCityArea* pcOne, CCityArea* pcMany, CAreaMovers* pcMovers)
+{
+	CArrayTemplate<int32>	aiMoved;
+	CAreaDepths*			pcDepths;
+	size					uiPixels;
+	int32					iMoved;
+	int32					iFarther;
+	int32					iUnlike;
+	int32					x;
+	int32					y;
+
+	pcDepths = pcOne->GetDepths();
+	uiPixels = (size)pcOne->GetWidth() * pcOne->GetHeight();
+	pcMany->Draw(pcMovers);
+	AssertInt(0, memcmp(pcDepths->GetRow(0), pcMany->GetDepths()->GetRow(0), uiPixels * sizeof(int32)));
+	AssertInt(0, memcmp(pcDepths->GetOtherRow(0), pcMany->GetDepths()->GetOtherRow(0), uiPixels * sizeof(int32)));
+
+	aiMoved.Init();
+	aiMoved.Resize(uiPixels);
+	memcpy(aiMoved.GetData(), pcDepths->GetRow(0), uiPixels * sizeof(int32));
+	pcMany->Draw();
+	iMoved = 0;
+	iFarther = 0;
+	iUnlike = 0;
+	for (y = 0; y < pcOne->GetHeight(); y++)
+	{
+		for (x = 0; x < pcOne->GetWidth(); x++)
+		{
+			iMoved += (pcDepths->GetOtherRow(y)[x] >= 0) ? 1 : 0;
+			iFarther += (aiMoved.GetData()[(size)y * pcOne->GetWidth() + x] < pcDepths->GetStill(x, y)) ? 1 : 0;
+			iUnlike += (Greater(0, pcMany->GetDepths()->Get(x, y)) != Greater(0, pcDepths->GetStill(x, y))) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iFarther);
+	AssertInt(0, iUnlike);
+	aiMoved.Kill();
+	return iMoved;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In a city's streets in the morning, wherever something drives by what's
 // parked, whatever's behind something is drawn before it.
 //
@@ -274,7 +320,9 @@ static void TestOrderInCity(void)
 	CCityMaker				cMaker;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
+	CCityThreads			cThreads;
 	Ptr<CCityArea>			pArea;
+	Ptr<CCityArea>			pMany;
 	CTestMovers				cMovers;
 	SCityVehicle*			psVehicle;
 	size					uiSeen;
@@ -282,6 +330,7 @@ static void TestOrderInCity(void)
 	size					uiByMiddles;
 	size					ui;
 	int32					iLooks;
+	int32					iMoved;
 	int32					i;
 
 	cMaker.Init();
@@ -289,8 +338,11 @@ static void TestOrderInCity(void)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cThreads.Init(8);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT);
+	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT, &cThreads);
+	iMoved = 0;
 	uiSeen = 0;
 	uiWrong = 0;
 	uiByMiddles = 0;
@@ -310,6 +362,11 @@ static void TestOrderInCity(void)
 			}
 			pArea->Show(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL), 1);
 			DrawMovers(pArea, &cMovers, &pSimulation);
+			if (iLooks % 8 == 0)
+			{
+				pMany->Show(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL), 1);
+				iMoved += CheckMoverDepths(&pArea, &pMany, &cMovers);
+			}
 			iLooks++;
 			uiSeen += cMovers.NumSeen();
 			uiWrong += cMovers.NumWrong();
@@ -318,11 +375,14 @@ static void TestOrderInCity(void)
 	}
 	gcLogger.Info2("In ", IntToString(iLooks), " looks at ", SizeToString(uiSeen), " things ", SizeToString(uiWrong), " pairs are the wrong way round, and by their middles ", SizeToString(uiByMiddles), NULL);
 	AssertTrue(uiSeen > 200);
+	AssertTrue(iMoved > 2000);
 	AssertTrue(uiByMiddles > 20);
 	AssertTrue(uiWrong * 50 < uiByMiddles);  //Those that are each behind the next all the way round.
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
+	pMany = NULL;
 	pArea = NULL;
+	cThreads.Kill();
 	cMovers.Kill();
 	pSimulation = NULL;
 	cStore.Kill();

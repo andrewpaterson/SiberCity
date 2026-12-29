@@ -1344,7 +1344,7 @@ bool CAreaMovers::IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2
 	x = sPoint.x - psMover->sCorner.x;
 	y = sPoint.y - psMover->sCorner.y;
 	return (sPoint.x >= 0) && (sPoint.y >= 0) && (sPoint.x < pArea->GetWidth()) && (sPoint.y < pArea->GetHeight()) &&
-		IsDrawnAt(psMover, x, y) && (pArea->GetDepths()->Get(sPoint.x, sPoint.y) <= GetDepthAt(psMover, x, y));
+		IsDrawnAt(psMover, x, y) && (pArea->GetDepths()->GetStill(sPoint.x, sPoint.y) <= GetDepthAt(psMover, x, y));
 }
 
 
@@ -1603,7 +1603,7 @@ void CAreaMovers::DrawMover(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMov
 
 //////////////////////////////////////////////////////////////////////////
 //
-// So many of a row of its picture's.
+// So many of a row of its picture's.  How near they are is kept apart, as whatever's drawn after it is in front of it whichever's depth is more.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMover* psMover, int32 x, int32 y, int32 iPixels)
@@ -1612,6 +1612,7 @@ void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMo
 	int32		aiDepths[GLOW_PIXELS];		//Of those that are lit, and -1.
 	uint32*		puiColour;
 	int32*		piDepth;
+	int32*		piMoved;
 	ARGB32		sMark;
 	bool		bMark;
 	bool		bLit;
@@ -1621,6 +1622,7 @@ void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMo
 	sMark = GetMark(psMover);
 	puiColour = psRows->puiColours + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + x);
 	piDepth = psRows->piDepths + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + x);
+	piMoved = psRows->piMoved + (size)(psMover->sCorner.y + y) * psRows->iWidth + (psMover->sCorner.x + x);
 	bLit = false;
 	for (i = 0; i < iPixels; i++)
 	{
@@ -1639,10 +1641,12 @@ void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMo
 		else if (bMark)
 		{
 			asColours[i] = sMark;
+			piMoved[i] = Greater(iDepth, Greater(piDepth[i], piMoved[i]));
 		}
 		else if (Get8BitAlphaColour(asColours[i]) == 255)
 		{
 			aiDepths[i] = iDepth;
+			piMoved[i] = iDepth;
 			bLit = true;
 		}
 	}
@@ -1662,7 +1666,7 @@ void CAreaMovers::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaMo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of them that were found, on those rows.
+// All of them that were found, on those rows, and then how near they are is what those pixels' depths are.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
@@ -1673,6 +1677,7 @@ void CAreaMovers::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
 	{
 		DrawMover(psRows, pcGlow, masSeen.Get(ui));
 	}
+	psRows->Settle();
 }
 
 

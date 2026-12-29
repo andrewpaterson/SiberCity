@@ -139,6 +139,7 @@ static void CheckArrowsHidden(CWindArrows* pcArrows, CCityArea* pcArea)
 		}
 		sRows.puiColours = auiColours.GetData();
 		sRows.piDepths = aiDepths.GetData();
+		sRows.piMoved = NULL;
 		sRows.iWidth = pcArea->GetWidth();
 		sRows.iTop = 0;
 		sRows.iEnd = pcArea->GetHeight();

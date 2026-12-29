@@ -442,6 +442,7 @@ void CAreaDrawer::DrawBand(int32 iBand)
 
 	sRows.puiColours = mpuiColours;
 	sRows.piDepths = mpcDepths->GetRow(0);
+	sRows.piMoved = mpcDepths->GetOtherRow(0);
 	sRows.iWidth = mpcDepths->GetWidth();
 	sRows.iTop = iBand * BAND_ROWS;
 	sRows.iEnd = Lesser(sRows.iTop + BAND_ROWS, mpcDepths->GetHeight());

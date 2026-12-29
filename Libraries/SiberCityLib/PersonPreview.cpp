@@ -386,7 +386,7 @@ ARGB32 CPersonPreview::GetPixel(Ptr<CCityArea> pArea, SInt32Vec2 sPoint, bool bL
 	{
 		sNorth = pArea->GetPlace(0, 0, 0);
 		sAt.Init(sNorth.x + sPoint.x, sNorth.y + sPoint.y);
-		if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < pArea->GetWidth()) && (sAt.y < pArea->GetHeight()) && (pArea->GetDepths()->Get(sAt.x, sAt.y) <= iNearest))
+		if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < pArea->GetWidth()) && (sAt.y < pArea->GetHeight()) && (pArea->GetDepths()->GetStill(sAt.x, sAt.y) <= iNearest))
 		{
 			pArea->GetGlow()->LightPixels(&sPixel, &iNearest, sAt.x, sAt.y, 1);
 		}

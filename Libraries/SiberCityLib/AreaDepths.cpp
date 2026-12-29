@@ -35,6 +35,8 @@ void CAreaDepths::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 	macPictures.Init();
 	maiDepths.Init();
 	maiDepths.AddNum((size)iWidth * iHeight);
+	maiOthers.Init();
+	maiOthers.AddNum((size)iWidth * iHeight);
 	ClearRows(0, iHeight);
 }
 
@@ -47,6 +49,7 @@ void CAreaDepths::Kill(void)
 {
 	size	ui;
 
+	maiOthers.Kill();
 	maiDepths.Kill();
 	for (ui = 0; ui < macPictures.NumElements(); ui++)
 	{
@@ -65,6 +68,7 @@ void CAreaDepths::Kill(void)
 void CAreaDepths::ClearRows(int32 iTop, int32 iEnd)
 {
 	memset(GetRow(iTop), 0xff, (size)(iEnd - iTop) * miWidth * sizeof(int32));
+	memset(GetOtherRow(iTop), 0xff, (size)(iEnd - iTop) * miWidth * sizeof(int32));
 }
 
 
@@ -107,6 +111,21 @@ int32 CAreaDepths::GetWidth(void) const { return miWidth; }
 int32 CAreaDepths::GetHeight(void) const { return miHeight; }
 int32 CAreaDepths::Get(int32 x, int32 y) { return *maiDepths.Get((size)y * miWidth + x); }
 int32* CAreaDepths::GetRow(int32 y) { return maiDepths.GetData() + (size)y * miWidth; }
+int32* CAreaDepths::GetOtherRow(int32 y) { return maiOthers.GetData() + (size)y * miWidth; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near what stays in its place is, whatever goes about in front of it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaDepths::GetStill(int32 x, int32 y)
+{
+	int32	iOther;
+
+	iOther = *maiOthers.Get((size)y * miWidth + x);
+	return (iOther >= 0) ? iOther : Get(x, y);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -123,8 +142,8 @@ CDepthPicture* CAreaDepths::GetPicture(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a pixel of a picture that was drawn there is what's seen, and not
-// something in front of it.  None of one that never was is.
+// Whether a pixel of a picture that was drawn there is what's seen, and not something that stays in its place in front
+// of it.  None of one that never was is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y)
@@ -138,6 +157,6 @@ bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, 
 		return false;
 	}
 	uiDepth = pcPicture->Get(x, y);
-	return (uiDepth != 0) && (Get(iLeft + x, iTop + y) == iDepth + uiDepth - 1);
+	return (uiDepth != 0) && (GetStill(iLeft + x, iTop + y) == iDepth + uiDepth - 1);
 }
 

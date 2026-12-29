@@ -269,6 +269,7 @@ static void CheckSmokeDrawn(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcO
 	}
 	sRows.puiColours = (uint32*)pcOne->GetImage()->GetData();
 	sRows.piDepths = piDepths;
+	sRows.piMoved = NULL;
 	sRows.iWidth = pcOne->GetWidth();
 	sRows.iTop = 0;
 	sRows.iEnd = pcOne->GetHeight();
