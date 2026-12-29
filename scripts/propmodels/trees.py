@@ -34,10 +34,10 @@ def ramp(colours):
 
 SAGE = ramp("2a3322 424e2e 5e6a3c 7c8650 a0a36c")
 STRAW = ramp("3a2c20 5a4630 7a6040 987c54 b4986c")
-RUST = ramp("3a1c12 5e2c18 864222 a85c30 c67c48")
+RUST = ramp("321a14 4e2a1c 6e4028 8c5a38 a87a50")
 BROWN = ramp("1c1416 33262a 4c3a38 69524a 8a6f60 a68c78")
 GREY = ramp("241c1c 3c3230 574a46 746660 92847c aea298")
-DEAD = ramp("151315 242124 383437 4e494b 686161 847b78")
+DEAD = ramp("111012 1e1c1f 2f2c2f 423e40 58524f 706862")
 
 
 class Tree:
@@ -57,8 +57,8 @@ class Tree:
 
 
 BIRCH = [ramp("0b2a12 15431a 26631d 47861f 78ab35 a9cc4e d8e87a"), ramp("16301a 284a20 446726 66852f 90a644 b9c45f dcdc88"), SAGE, STRAW]
-OAK = [ramp("0c2414 143a1c 215427 376f30 578b40 82a858"), ramp("182a18 2a4220 42592a 5f7336 818e4a a3aa66"), SAGE, RUST]
-OAK_2 = [ramp("0c2622 143c33 1f5444 336d56 54896c 82a88a"), ramp("162a24 264238 3c5a48 58725a 7a8e70 9eaa88"), SAGE, RUST]
+OAK = [ramp("08190e 0f2a16 183f1d 285825 41712f 638a40"), ramp("121f12 203318 344620 4d5c29 6b7338 8a8b4e"), SAGE, RUST]
+OAK_2 = [ramp("081a18 0f2b26 183e34 285444 416e58 668a70"), ramp("111f1b 1d332b 2f4638 465a47 627158 828a6c"), SAGE, RUST]
 PLANE = [ramp("102a12 1b451b 2c6224 467f32 6c9c46 9aba64"), ramp("1c2e18 304a22 4a642e 687e3c 8c9a50 b0b46e"), SAGE, RUST]
 CHERRY = [ramp("18301a 28491f 40662b 608338 86a04c"), ramp("20301c 354a26 506434 707e44 949a5a"), SAGE, STRAW]
 CHERRY_FLOWERS = [ramp("5a1c3c 8c305c b84a7c d86c9a ec96b8 f8c2d4"), ramp("552440 80385e a8547c c8769a dc9cb6 ecc4d0"), ramp("443244 645066 86708a a690a8 c4b0c2"), STRAW]
@@ -76,7 +76,7 @@ VIBURNUM = [ramp("0e2a1a 173f22 23582a 357434 54933f 86b659"), ramp("1a2e1c 2945
 LILLY_PILLY = [ramp("171f1a 26331f 3a4b28 546733 748543 9da65c"), ramp("222820 373e26 50582f 6c723b 8c8f4d b0ac68"), HOOK_THORN[2], STRAW]
 LAUREL = [ramp("16271f 243c2b 385539 536f49 76905e a2b47e"), ramp("202c22 34432f 4b5a3c 67744c 879060 abaf80"), ramp("2c3226 474c34 646843 838556 a5a271"), STRAW]
 SILVER = ramp("23262e 4a4e58 7f8590 b3b8c2 dde0e8 f8f9fc")
-OAK_WOOD = ramp("1c100c 351d14 50301f 6c462e 8a6244 a88262")
+OAK_WOOD = ramp("160c09 2a1710 412718 5a3924 755036 946e50")
 PLANE_WOOD = ramp("2c2c30 4c4c50 72727a 9a9a9e bebeba dedccc")
 CHERRY_WOOD = ramp("1c1014 34202a 4e343a 6a4a4c 866662 a2847c")
 WILLOW_WOOD = ramp("16161e 2a2a34 42404a 5c5860 7a7478 98928e")
@@ -95,15 +95,15 @@ TREES = {
     "viburnum": Tree("--kind sweet-viburnum --seed 7 --age 10 --thickness 1.5 --leaf-size 1.2", VIBURNUM, BROWN, high=56, bush=True, dead=BROWN),
     "lilly pilly": Tree("--kind lilly-pilly --seed 2 --age 12 --thickness 1.5 --leaf-size 1.3", LILLY_PILLY, BROWN, high=86, bush=True, dead=BROWN),
     "laurel": Tree("--kind bay --seed 1 --age 11 --thickness 1.5 --leaf-size 1.2", LAUREL, BROWN, high=76, bush=True, dead=BROWN),
-    "oak": Tree("--kind oak --seed 6 --thickness 1.6 --leaf-size 1.3", OAK, OAK_WOOD),
-    "oak 2": Tree("--kind oak --seed 3 --thickness 1.6 --leaf-size 1.3", OAK_2, OAK_WOOD),
-    "plane": Tree("--kind plane --seed 3 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD),
-    "plane 2": Tree("--kind plane --seed 2 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD),
-    "cherry": Tree("--kind cherry --seed 5 --thickness 1.8 --flower-size 1.1 --leaf-size 1.3", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS),
-    "willow": Tree("--kind willow --seed 5 --thickness 1.9 --leaf-size 4.5", WILLOW, WILLOW_WOOD),
-    "ginkgo": Tree("--kind ginkgo --seed 2 --thickness 1.8 --leaf-size 1.4", GINKGO, GREY),
-    "poplar": Tree("--kind poplar --seed 3 --thickness 1.8 --leaf-size 1.3", POPLAR, GREY),
-    "pine": Tree("--kind pine --seed 5 --thickness 1.4 --leaf-size 1.6", PINE, PINE_WOOD),
+    "oak": Tree("--kind oak --seed 6 --thickness 1.6 --leaf-size 1.3", OAK, OAK_WOOD, high=118),
+    "oak 2": Tree("--kind oak --seed 3 --thickness 1.6 --leaf-size 1.3", OAK_2, OAK_WOOD, high=118),
+    "plane": Tree("--kind plane --seed 3 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD, high=122),
+    "plane 2": Tree("--kind plane --seed 2 --thickness 1.6 --leaf-size 1.2", PLANE, PLANE_WOOD, high=122),
+    "cherry": Tree("--kind cherry --seed 5 --thickness 1.8 --flower-size 1.1 --leaf-size 1.3", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, high=104),
+    "willow": Tree("--kind willow --seed 5 --thickness 1.9 --leaf-size 4.5", WILLOW, WILLOW_WOOD, high=108),
+    "ginkgo": Tree("--kind ginkgo --seed 2 --thickness 1.8 --leaf-size 1.4", GINKGO, GREY, high=124),
+    "poplar": Tree("--kind poplar --seed 3 --thickness 1.8 --leaf-size 1.3", POPLAR, GREY, high=128),
+    "pine": Tree("--kind pine --seed 1 --thickness 1.3 --leaf-size 1.6", PINE, PINE_WOOD, high=122),
     "street cherry": Tree("--kind cherry --seed 5 --thickness 2.4 --flower-size 1.7 --leaf-size 2", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, STREET, 60),
     "street ginkgo": Tree("--kind ginkgo --seed 2 --thickness 2.4 --leaf-size 1.9", GINKGO, GREY, None, STREET, 66),
     "street hook thorn": Tree("--kind hook-thorn --seed 8 --age 22 --thickness 2 --leaf-size 2.1", HOOK_THORN, BROWN, None, STREET, 46, dead=BROWN),
@@ -150,8 +150,8 @@ def kind_of(tree, stage, red, green, blue):
     return LEAF if green > blue * 1.12 and green > red * 1.02 else WOOD
 
 
-def shrink(tree, stage, picture, turn, factor, up, inside):
-    """A turn in the game's pixels: {place: (light, kind)}.  inside is for a layer of branches, whose feet in the trunk are black."""
+def shrink(tree, stage, picture, turn, factor, up):
+    """A turn in the game's pixels: {place: (light, kind)}."""
     wide, high, foot = tree.size[:3]
     step = SCALE / factor
     pixels = picture.load()
@@ -164,7 +164,7 @@ def shrink(tree, stage, picture, turn, factor, up, inside):
             for column in range(max(0, round(left)), min(TURN[0] * SCALE, round(left + step))):
                 for row in rows:
                     red, green, blue, there = pixels[turn * TURN[0] * SCALE + column, row]
-                    if there > 90 and not (inside and light(red, green, blue) < 9):
+                    if there > 90:
                         found[kind_of(tree, stage, red, green, blue)].append(light(red, green, blue))
             most = max(found, key=len)
             kind = found.index(most)
@@ -322,16 +322,16 @@ def make_stage(job):
     work, name, stage, factor, up = job
     tree = TREES[name]
     count = len(read_layers(work, name)[0])
-    whole = [shrink(tree, stage, Image.open(drawing(work, name, stage)).convert("RGBA"), turn, factor, up, False) for turn in range(4)]
+    whole = [shrink(tree, stage, Image.open(drawing(work, name, stage)).convert("RGBA"), turn, factor, up) for turn in range(4)]
     shade = shades(whole)
     turns = [[] for _ in range(4)]
     for layer in range(count):
         picture = Image.open(drawing(work, name, stage, layer)).convert("RGBA")
         for turn in range(4):
-            turns[turn].append(colour(tree, stage, shrink(tree, stage, picture, turn, factor, up, layer > 0), shade))
+            turns[turn].append(colour(tree, stage, shrink(tree, stage, picture, turn, factor, up), shade))
     dead = Image.open(drawing(work, name, "dead")).convert("RGBA")
     for turn in range(4):
-        wood = shrink(tree, "dead", dead, turn, factor, up, False)
+        wood = shrink(tree, "dead", dead, turn, factor, up)
         if turns[turn][0]:
             mend(turns[turn][0], wood, tree.size[2] - 10)
         if tree.bush:

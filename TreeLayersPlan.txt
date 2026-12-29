@@ -14,7 +14,8 @@ Steps
    colours and packs each view's on a square of 256 by 256, which PixelLab can take whole.
 3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel, with the same
    seeds and settings. BUILT 2026-12-29: they're the same trees, to within a few pixels.
-4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers.
+4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers. BUILT 2026-12-29, with seeds
+   and colours chosen to be near the paintings. TREES in trees.py has them, and changing one is a line there and about a minute.
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
 7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
@@ -33,4 +34,9 @@ Decided
 
 Questions for the user
 ----------------------
-- Look at both birches in all their stages: ~/tmp/tree-builder/Layers/birches.png, each below the painting it replaces.
+~/tmp/tree-builder/Layers/Replaced trees.png has each tree below the painting it replaces, in all five healths.
+1. Are the shapes and colours of the replaced trees right? They're real trees' shapes, so they have no round clumps, and most are lighter than the
+   paintings.
+2. The painted pine was a cone, like a spruce. TreeBuilder's is a Scots pine, with a bare trunk and a flat top. Is that wanted, or a spruce?
+3. The second birch was two trunks from one root. Now it's a birch like the first from another seed, as TreeBuilder doesn't grow clumps. Is that good
+   enough?
