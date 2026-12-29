@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define LEAST_BIT	5
 #define HAIR_SWUNG	18		//How far out from the head's joint long hair can be,
 #define HAIR_HUNG	16		//and how far down.
+#define HAIR_OUT	2		//How far from any of the figure is out past it.
 #define HIDDEN_CLOTH	90		//Darker is an outline or a fold.
 
 
@@ -179,19 +180,22 @@ void CPartCutter::TakeHair(const CPixels& cPixels, const SPersonModel& sModel)
 {
 	static const SPoint	asBeside[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 	CPaints				cHair;
+	CPaints				cClothes;
 	CPaints				cOthers;
 	CListOf<SPoint>		cEdge;
 	const SPaint*		psPaint;
 	SPoint				sAt;
 	int32				i;
+	bool				bOut;
 
 	cHair = GetPaints(GetShades(mePerson, WS_Top, BT_Hair));
 	//Steel's too like silver hair to tell them apart, and it's hardly ever beside it.
-	cOthers = GetPaints(GetShades(mePerson, WS_Top, BT_Cloth));
+	cClothes = GetPaints(GetShades(mePerson, WS_Top, BT_Cloth));
 	for (const SPaint& s : GetPaints(GetShades(mePerson, WS_Top, BT_Light)))
 	{
-		cOthers.Add(s);
+		cClothes.Add(s);
 	}
+	cOthers = cClothes;
 	for (const SPaint& s : mcSkins)
 	{
 		cOthers.Add(s);
@@ -206,7 +210,9 @@ void CPartCutter::TakeHair(const CPixels& cPixels, const SPersonModel& sModel)
 		{
 			sAt = cEdge[i] + sWay;
 			psPaint = cPixels.Get(sAt + msHead);
-			if ((psPaint != NULL) && !mcOwnHead.Has(sAt) && (abs(sAt.x) <= HAIR_SWUNG) && (sAt.y <= HAIR_HUNG) && (MostOf(*psPaint) > LINE_DARK) && (Least(*psPaint, cHair) < Least(*psPaint, cOthers)))
+			//Fair hair's shadows are a skin's colour, and out where no arm is they're only hair.
+			bOut = (GetNearest(sModel.ac[CP_Top], sAt + msHead, HAIR_OUT) == NULL);
+			if ((psPaint != NULL) && !mcOwnHead.Has(sAt) && (abs(sAt.x) <= HAIR_SWUNG) && (sAt.y <= HAIR_HUNG) && (MostOf(*psPaint) > LINE_DARK) && (Least(*psPaint, cHair) <= Least(*psPaint, bOut ? cClothes : cOthers)))
 			{
 				mcOwnHead.Set(sAt, *psPaint);
 				cEdge.Add(sAt);

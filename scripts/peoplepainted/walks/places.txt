@@ -66,10 +66,6 @@ child,Walking,front,1,1
 child,Walking,back,-2,1
 child,Running,front,2,2
 child,Running,back,-3,2
-schoolchild,Walking,front,1,1
-schoolchild,Walking,back,1,1
-schoolchild,Running,front,2,2
-schoolchild,Running,back,-3,2
 homewoman,Walking,front,3,2
 homewoman,Walking,back,-3,1
 homewoman,Running,front,4,3
@@ -130,10 +126,6 @@ dresschild,Walking,front,2,1
 dresschild,Walking,back,-2,0
 dresschild,Running,front,2,2
 dresschild,Running,back,-3,2
-coatman,Walking,front,3,2
-coatman,Walking,back,-2,1
-coatman,Running,front,3,1
-coatman,Running,back,-2,4
 coatwoman,Walking,front,2,2
 coatwoman,Walking,back,-1,1
 coatwoman,Running,front,2,3
@@ -158,10 +150,6 @@ gangwoman,Walking,front,2,2
 gangwoman,Walking,back,0,-1
 gangwoman,Running,front,-2,3
 gangwoman,Running,back,-4,4
-gangman,Walking,front,3,1
-gangman,Walking,back,-1,-1
-gangman,Running,front,0,4
-gangman,Running,back,-4,4
 gangwoman2,Walking,front,2,2
 gangwoman2,Walking,back,-1,-1
 gangwoman2,Running,front,0,2
@@ -214,7 +202,3 @@ streetmedicman,Walking,front,2,3
 streetmedicman,Walking,back,-4,2
 streetmedicman,Running,front,4,4
 streetmedicman,Running,back,-4,4
-streetmedicwoman,Walking,front,2,3
-streetmedicwoman,Walking,back,-3,2
-streetmedicwoman,Running,front,3,4
-streetmedicwoman,Running,back,-4,4
