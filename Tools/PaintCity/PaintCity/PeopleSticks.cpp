@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintedFigure.h"
 #include "PaintedPeople.h"
 #include "PaintingFiles.h"
+#include "PaintedEveryone.h"
 #include "PeopleGuides.h"
 #include "PeopleSheets.h"
 #include "PersonCutout.h"
@@ -48,6 +49,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STICK_BACK		0xff7c7470
 #define STICK_NOSE		0xff00e0ff
 #define START_LINE		40				//What's darker is somebody's outline.
+#define HEAD_MOVED		1				//Any more, and they were given another hat or their head's held higher.
 #define STICK_GROUND	0xff90c830
 
 
@@ -421,15 +423,116 @@ bool ShowSticks(int iArguments, char** aszArguments)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 FindTop(const CPixels& cPixels)
+{
+	int32	iTop;
+
+	iTop = PAIR_WIDE;
+	for (const SPixelOf<SPaint>& s : cPixels)
+	{
+		iTop = Lesser(iTop, s.y);
+	}
+	return iTop;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever's nearest of their parts is on top.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels PutTogether(const SGameFrame* psFrame, CPixels* pcHead)
+{
+	CNearMap		cNearest;
+	CPixels			cWhole;
+	SPoint			asFrom[CP_Max];
+	int32			aiNear[CP_Max];
+	const int32*	piWas;
+	SPoint			sAt;
+	int32			iNear;
+	int32			i;
+
+	asFrom[CP_Legs] = {0, 0};
+	asFrom[CP_Top] = psFrame->sJoints.sHips;
+	asFrom[CP_Pack] = psFrame->sJoints.sHips;
+	asFrom[CP_Head] = psFrame->sJoints.sHips + psFrame->sJoints.sHead;
+	aiNear[CP_Legs] = 0;
+	aiNear[CP_Top] = psFrame->sJoints.iHips;
+	aiNear[CP_Pack] = psFrame->sJoints.iHips;
+	aiNear[CP_Head] = psFrame->sJoints.iHips + psFrame->sJoints.iHead;
+	for (i = 0; i < CP_Max; i++)
+	{
+		for (const SPixelOf<SGamePaint>& s : psFrame->ac[i])
+		{
+			sAt = s.At() + asFrom[i] + SPoint{FIGURE_FEET_X, FIGURE_FEET_Y};
+			iNear = s.t.iNear + aiNear[i];
+			piWas = cNearest.Get(sAt);
+			if ((piWas == NULL) || (iNear > *piWas))
+			{
+				cNearest.Set(sAt, iNear);
+				cWhole.Set(sAt, s.t.sPaint);
+				if (i == CP_Head)
+				{
+					pcHead->Set(sAt, s.t.sPaint);
+				}
+			}
+		}
+	}
+	return cWhole;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The body's as it was painted, as cutting it up and mending it only took from it, and the head's as the game has it.  Whoever's head was
+// moved since has the game's body as well, as there's a neck on it.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels GetStart(CPaintedEveryone* pcEveryone, EPaintedPerson ePerson, bool bBack)
+{
+	CPersonCutout	cCutout;
+	SPersonPoses	sPoses;
+	CPixels			acWhole[FIGURE_SIDES];
+	CPixels			acHeads[FIGURE_SIDES];
+	CPixels			cPainted;
+	int32			iSide;
+	bool			bMoved;
+
+	bMoved = false;
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		acWhole[iSide] = PutTogether(pcEveryone->GetGame(ePerson, iSide != 0)->Get(FP_Standing), &acHeads[iSide]);
+		bMoved = bMoved || (FindTop(pcEveryone->GetPose(ePerson, FP_Standing, iSide != 0)) - FindTop(acHeads[iSide]) > HEAD_MOVED);
+	}
+	if (bMoved)
+	{
+		return acWhole[bBack];
+	}
+	sPoses = SPersonPoses();
+	cCutout.Init(pcEveryone->GetPaintings(), ePerson, bBack, &sPoses);
+	cCutout.Cut();
+	cPainted = sPoses.ac[FP_Standing];
+	KeepBiggest(&cPainted);
+	for (const SPixelOf<SPaint>& s : acHeads[bBack])
+	{
+		cPainted.Set(s.At(), s.t);
+	}
+	return cPainted;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Only who's asked for, with an outline all the way round them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool ShowStarts(int iArguments, char** aszArguments)
 {
 	static const SPoint	asBeside[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-	CPaintings			cPaintings;
-	CPersonCutout		cCutout;
-	SPersonPoses		sPoses;
+	CPaintedEveryone*	pcEveryone;
+	CPixels				cWhole;
 	CPixels				cStart;
 	EPaintedPerson		ePerson;
 	char				szName[PAINTING_NAME];
@@ -437,27 +540,30 @@ bool ShowStarts(int iArguments, char** aszArguments)
 	int32				iSide;
 	bool				bResult;
 
-	bResult = cPaintings.Init();
+	pcEveryone = new CPaintedEveryone;
+	bResult = pcEveryone->Init();
+	if (bResult)
+	{
+		pcEveryone->Make(true);
+	}
 	for (i = 0; bResult && (i < iArguments); i++)
 	{
 		ePerson = FindPerson(aszArguments[i]);
 		if (ePerson == PN_None)
 		{
 			printf("There isn't anybody called %s.\n", aszArguments[i]);
-			return false;
+			bResult = false;
+			break;
 		}
 		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
 		{
-			sPoses = SPersonPoses();
-			cCutout.Init(&cPaintings, ePerson, iSide != 0, &sPoses);
-			cCutout.Cut();
-			cStart = sPoses.ac[FP_Standing];
-			KeepBiggest(&cStart);
-			for (const SPixelOf<SPaint>& s : sPoses.ac[FP_Standing])
+			cWhole = GetStart(pcEveryone, ePerson, iSide != 0);
+			cStart = cWhole;
+			for (const SPixelOf<SPaint>& s : cWhole)
 			{
 				for (const SPoint& sWay : asBeside)
 				{
-					if ((MostOf(s.t) > START_LINE) && !cStart.Has(s.At() + sWay))
+					if ((MostOf(s.t) > START_LINE) && !cWhole.Has(s.At() + sWay))
 					{
 						cStart.Set(s.At() + sWay, gsStartLine);
 					}
@@ -467,6 +573,8 @@ bool ShowStarts(int iArguments, char** aszArguments)
 			bResult = SavePage(cStart, PAIR_WIDE, PAIR_WIDE, szName) && bResult;
 		}
 	}
+	pcEveryone->Kill();
+	delete pcEveryone;
 	return bResult;
 }
 
