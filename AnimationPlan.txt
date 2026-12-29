@@ -146,8 +146,30 @@ Steps
       - Left out: haze, where what's left of a puff goes into the coarse cells and lies in still yards. It took as long as
         all the rest and hardly showed. It may come back as fog or smog, much thicker.
       - The city's air is in CCityWindow for everything now, and W's arrows use it.
-   d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
-      by script, and one is tried first: bent pixels may look torn.
+   d. Trees, washing, awnings and hanging signs that move in that wind. The trees come first. They're TreeBuilder's, in a
+      trunk and up to 12 groups of branches (TreeLayersPlan.txt), and stand still until this.
+      The trees sway in 3D, on your word (2026-12-29). NOT BUILT.
+      - Now their springs are flat (CTreeSprings). Each group goes left or right on the screen with a little up and down, and
+        CTreeWind gives one number, left or right. Wind towards you or away hardly moves a tree, and its groups never pass
+        in front of each other.
+      - The wind blows any way along the ground, x and y in metres a second (CCityAir's GetWind). It has no up or down of its
+        own. Branches go up and down as they swing round their joints.
+      d1. TreeBuilder exports in 3D. It knows where each group leaves the trunk and where its middle is in 3D already
+          (STreeLayer), and flattens both for each turn as it writes them. It's to write, for each group, its joint, its middle
+          and how far it reaches as x, y and z from the trunk's foot, in the game's fine cells, and a picture of how near each
+          of its pixels is. trees.py and PaintCity carry those through to Pictures/Layers for all 24 trees. TreePainter fills
+          some holes between leaves, and those pixels take the depth of what's beside them.
+      d2. The springs in 3D. The trunk leans, and each group swings round its joint, any way. A gust reaches what's upwind
+          first. With the wind across the screen a tree moves as the birch in the trial did, which you said is fine.
+      d3. The drawing. A pixel moves by how far it is from the joint in 3D, and then goes on the screen as the city does:
+          along x or y is aside and up or down, and up is up. Groups that come nearer pass in front of others. Their pixels
+          write their depth (6g), so smoke, people and vehicles go behind and in front of the right branches.
+          What a turned group would show of its other side isn't drawn, as each is a picture, so they only swing so far.
+      d4. The wind: CCityAir in place of the one number, at each tree's place and height.
+      Checks: with no wind each tree is as it stands now, to the pixel. Wind the four ways moves it four ways. No holes open
+      in a group as it moves. A full screen of trees is timed, before and after.
+      STOP here: you look at a birch in wind from four sides, and then at a street of trees in a gust.
+      Washing, awnings and hanging signs are after that.
    e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
    g. Everything writes its depth, on your word (2026-12-29). NOT BUILT. What stays in its place does. People, vehicles,
