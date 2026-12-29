@@ -14,7 +14,7 @@ Must be redrawn
     of the four ways until then, up to 30 degrees off as it goes round a corner.
   - Walkers only go along the streets' two directions, and whoever fights or talks faces the nearest of four sides
     (uiFacing is an ECitySide). The game has to turn them twelve ways before more than the aisle is seen.
-  - Thirty-two people are painted, and the enforcer. The other 24 are being painted (the user's go-ahead, 2026-12-29).
+  - Thirty-nine people are painted, and the enforcer. The other 17 are being painted (the user's go-ahead, 2026-12-29).
     README.md there, "On their feet, all twelve ways", says how: from skeletons, 42 generations a person.
 - What the police, the enforcers and whoever's hit need (PossessionsCrimeAndGangsPlan.txt, part 11). The weapons, everybody
   aiming them and the enforcer are painted, and the user approved the guns and the enforcer on 2026-12-29. None of what's
