@@ -274,10 +274,7 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 		psPicture->eChange = PC_Fan;
 		iFrames = FAN_TURNS;
 		InitFrames(acFrames, iFrames, pcColours);
-		for (i = 1; i < iFrames; i++)
-		{
-			mpcStore->DrawTurnedFan(&acFrames[i], uiPicture, i);
-		}
+		mpcStore->DrawTurnedFans(acFrames, uiPicture);
 	}
 	else
 	{

@@ -389,12 +389,19 @@ bool WriteFacadeSheets(const char* szPictures)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::Init(const char* szDirectory)
 {
+	int32	i;
+
 	masFacades.Init();
 	masGrounds.Init();
 	masInsides.Init();
 	masFans.Init();
 	masWindows.Init();
 	mpasSwitched.Init();
+	for (i = 0; i < FAN_TURNS; i++)
+	{
+		mafCos[i] = cosf((float)i * ONCE_ROUND / (float)FAN_TURNS);
+		mafSin[i] = sinf((float)i * ONCE_ROUND / (float)FAN_TURNS);
+	}
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
@@ -734,12 +741,11 @@ void CFacades::AddFan(uint8 uiStyle, size uiLower, size uiUpper)
 // Whether a side is one that a painted fan is on.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFacades::HasFan(const uint16* puiKinds)
+bool CFacades::HasFan(const uint16* puiKinds) { return IsFan(Find(puiKinds)); }
+bool CFacades::IsFan(const SFacade* psFacade)
 {
-	const SFacade*	psFacade;
-	size			ui;
+	size	ui;
 
-	psFacade = Find(puiKinds);
 	for (ui = 0; (psFacade != NULL) && (ui < masFans.NumElements()); ui++)
 	{
 		if ((psFacade == masFacades.Get(masFans.Get(ui)->auiFacades[0])) || (psFacade == masFacades.Get(masFans.Get(ui)->auiFacades[1])))
@@ -896,8 +902,8 @@ bool CFacades::GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDo
 		{
 			return false;
 		}
-		fCos = cosf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
-		fSin = sinf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
+		fCos = mafCos[iTurn];
+		fSin = mafSin[iTurn];
 		iFromX = (int32)floorf(psFan->fX + fX * fCos + fY * fSin);
 		iFromY = (int32)floorf(psFan->fY + fY * fCos - fX * fSin);
 		*psDest = psFan->aaasPixels[iSheet][(iFromY < FACADE_HEIGHT) ? 1 : 0][(iFromY % FACADE_HEIGHT) * FACADE_WIDTH + iFromX];

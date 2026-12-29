@@ -153,6 +153,8 @@ protected:
 	CArrayTemplate<SPaintedInside>	masInsides;
 	CArrayTemplate<SPaintedFan>		masFans;
 	CArrayTemplate<SPaintedWindow>	masWindows;		//A level of a storey each.
+	float							mafCos[FAN_TURNS];	//Of each of a fan's turns.
+	float							mafSin[FAN_TURNS];
 	CArrayTemplate<const ARGB32*>	mpasSwitched;	//How each of the facades is painted with its windows switched, or NULL.
 
 public:
@@ -164,6 +166,7 @@ public:
 	const SFacade*	FindWall(uint16 uiKind);
 	size			NumGrounds(void) const;
 	bool			HasFan(const uint16* puiKinds);
+	bool			IsFan(const SFacade* psFacade);
 	EWindowLight	GetWindowLight(const uint16* puiKinds);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, const SFacadeLook* psLook, ARGB32* psDest);
 	size			NumInsides(void) const;

@@ -119,7 +119,7 @@ public:
 	bool			IsPart(size uiPicture);
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
-	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
+	void			DrawTurnedFans(CColourPicture* pacDest, size uiPicture);
 	EWindowLight	GetWindowLight(size uiPicture);
 	void			DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture);
 	uint8			GetDoorSides(size uiPicture);

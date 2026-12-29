@@ -68,6 +68,7 @@ SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 SInt32Vec2	GetFineScreenPlace(SInt32Vec3 sFine);
 int32		GetPictureHeight(uint8 uiSlope);
 void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL, const SFinePattern* psWalls = NULL, ERoomPart ePart = RP_Max, const SFacadeLook* psLook = NULL);
+void		DrawTurnedGuides(CColourPicture* pacDest, int32 iTurns, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CFacades* pcFacades, const SFacadeLook* psLook);
 ARGB32		GetGuideColour(uint16 uiKind, int32 iPercent);
 ARGB32		GetSideColour(uint16 uiKind, ECitySide eSide);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);

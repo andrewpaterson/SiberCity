@@ -832,16 +832,16 @@ bool CPictureStore::HasFan(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The picture with its fan turned, iTurn of FAN_TURNS.
+// The picture with its fan turned, once for each of FAN_TURNS.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn)
+void CPictureStore::DrawTurnedFans(CColourPicture* pacDest, size uiPicture)
 {
-	SFacadeLook	sLook;
+	SCityPicture*	psPicture;
+	SFacadeLook		sLook;
 
-	uiPicture = GetMadeLook(&sLook, uiPicture);
-	sLook.iFanTurn = iTurn;
-	DrawGuideOf(pcDest, uiPicture, NULL, &sLook);
+	psPicture = mpcList->Get(GetMadeLook(&sLook, uiPicture));
+	DrawTurnedGuides(pacDest, FAN_TURNS, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &mcFacades, &sLook);
 }
 
 
