@@ -42,8 +42,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OUTSIDER_SEED	7919					//So that they aren't somebody who lives there.
 
 
-//One each side of the aisle, by the windows and clear of the two doors on its left, and three across its back.  Ten stand along the aisle, by its poles, and one inside each
-//door.
+//One each side of the aisle, by the windows and clear of the two doors on its left, and three across its back.  No more than two stand, which is the
+//user's rule, and each has a pole to hold, out of the way of the doors.
 static const SCarrierPlace	gasBusPlaces[] =
 {
 	//Along.		Across.			High.		Turn.		Pose.				Driver.
@@ -60,18 +60,8 @@ static const SCarrierPlace	gasBusPlaces[] =
 	{CELLS(-9.8),	CELLS(2.5),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
 	{CELLS(-9.8),	CELLS(0.0),		FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
 	{CELLS(-9.8),	CELLS(-2.5),	FLOOR_HIGH,	CS_North,	PO_Sitting,			false},
-	{CELLS(7.7),	CELLS(0.4),		FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
-	{CELLS(6.0),	CELLS(-0.4),	FLOOR_HIGH,	CS_West,	PO_Standing,	false},
-	{CELLS(4.3),	CELLS(0.4),		FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
-	{CELLS(2.6),	CELLS(-0.4),	FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
-	{CELLS(0.9),	CELLS(0.4),		FLOOR_HIGH,	CS_West,	PO_Standing,	false},
-	{CELLS(-0.8),	CELLS(-0.4),	FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
-	{CELLS(-2.5),	CELLS(0.4),		FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
-	{CELLS(-4.2),	CELLS(-0.4),	FLOOR_HIGH,	CS_West,	PO_Standing,	false},
-	{CELLS(-5.9),	CELLS(0.4),		FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
+	{CELLS(1.9),	CELLS(-0.4),	FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
 	{CELLS(-7.6),	CELLS(-0.4),	FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
-	{CELLS(5.6),	CELLS(-2.4),	FLOOR_HIGH,	CS_East,	PO_Standing,	false},
-	{CELLS(-3.1),	CELLS(-2.4),	FLOOR_HIGH,	CS_East,	PO_StandingInPockets,	false},
 };
 
 

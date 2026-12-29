@@ -43,6 +43,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_HEIGHT		260
 #define TEST_CARRIER_HOLES		150		//Pixels: the least there is to be seen through from any side,
 #define TEST_CARRIER_OUT		20		//and the most of everyone in it that's past its edges, but for the feet of those who sit, which aren't drawn there.
+#define TEST_BUS_SEATS			12
+#define TEST_BUS_STANDING		2
 #define TEST_SEAT_PIXELS		20		//The least of a head or a body for it to say anything.
 
 
@@ -194,10 +196,20 @@ static void TestCarrierDoors(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestCarrierHolds(void)
 {
-	int32	iHolds;
-	int32	iPart;
+	const SCarrier*	psBus;
+	int32			iHolds;
+	int32			iPart;
+	int32			iStanding;
+	int32			i;
 
-	AssertInt(GetCarrier(VK_Bus)->uiPlaces - 1, GetCarrierHolds(VK_Bus));
+	psBus = GetCarrier(VK_Bus);
+	iStanding = 0;
+	for (i = 0; i < psBus->uiPlaces; i++)
+	{
+		iStanding += ((psBus->asPlaces[i].uiPose == PO_Sitting) || (psBus->asPlaces[i].uiPose == PO_SittingForward)) ? 0 : 1;
+	}
+	AssertInt(TEST_BUS_STANDING, iStanding);
+	AssertInt(TEST_BUS_SEATS + TEST_BUS_STANDING, GetCarrierHolds(VK_Bus));
 	AssertInt(3, GetCarrierHolds(VK_Car));
 	AssertInt(1, GetCarrierHolds(VK_Van));
 	iHolds = 0;

@@ -98,8 +98,11 @@ What comes of it:
      it, timed at the same moment.
 2. Every bus. Doors open at stops, and people standing in the aisle. A bus held 40, and the limit
    becomes what really fits.
-   - Built 2026-12-28. A bus holds 24: 12 sit, 10 stand along the aisle and one stands inside each door. A child at
-     somebody's side takes a place too, which wasn't counted before.
+   - Built 2026-12-28. A child at somebody's side takes a place too, which wasn't counted before.
+   - A bus holds 14: 12 sit, and no more than 2 stand, each by a pole in the aisle. The user's decision, 2026-12-29. It held
+     24 at first, with 10 along the aisle and one inside each door.
+     From 6:00 to 10:00 in city 1, 830 get on a bus or a train instead of 873, 143 give up waiting instead of 96, and 2.5%
+     of the buses are full at any moment instead of 0.9%.
    - Its doors part once it has stopped and shut before it goes. Whoever gets on walks from the front door to their place.
    - From 7:00 to 8:00 in city 1 its 127 buses have 1.5 people aboard each on the whole, and 1.7% of them are full.
      Nobody gave up waiting. The busiest street draws as fast as before.
