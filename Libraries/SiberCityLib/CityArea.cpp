@@ -41,7 +41,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	miLevels = 0;
 	miGround = 0;
 	mcDepths.Init(pcStore, iWidth, iHeight);
-	mcGlow.Init(pcStore, iWidth, iHeight);
+	mcGlow.Init(pcStore, mpcGrid->GetPropTable(), iWidth, iHeight);
 	mcSteps.Init();
 	mcDrawer.Init(pcStore, &mcDepths, &mcGlow, pcThreads, eOrder == CCO_BGR);
 	masShown.Init();
@@ -707,23 +707,34 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The light of a sign, whether or not it's shown itself: what's under the levels that aren't is as lit as if they were.
+// The light of a sign, whether or not it's shown itself: what's under the levels that aren't is as lit as if they were.  That of a
+// screen, if the room it's in may be looked into: it's on the highest storey that's shown there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity)
 {
 	SInt32Vec2	sPlace;
 	SInt32Vec3	sFine;
+	SInt32Vec3	sCell;
 	size		uiPicture;
+	bool		bScreen;
+	int32		iUnder;		//How far under it the ground is, or a screen's floor.
 
-	if (((psProp->uiState & PROP_GONE) != 0) || !IsNeon(psProp->uiProp))
+	bScreen = (GetScreenKind(psProp->uiProp) != SN_None) && ((psProp->uiState & PROP_BROKEN) == 0);
+	if (((psProp->uiState & PROP_GONE) != 0) || (!bScreen && !IsNeon(psProp->uiProp)))
+	{
+		return;
+	}
+	sCell.Init(x, y, Greater(0, psProp->uiLevel - mpcGrid->GetGroundLevel(x, y)));
+	if (bScreen && (sCell.z / LEVELS_IN_STOREY < (Lesser(GetLevelsAt(x, y), mpcGrid->GetLevels(x, y) - mpcGrid->GetGroundLevel(x, y)) - 1) / LEVELS_IN_STOREY))
 	{
 		return;
 	}
 	mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 	sFine = mpcGrid->GetPropPlace(x, y, psProp);
 	sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-	mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT, SInt32Vec3(x, y, Greater(0, psProp->uiLevel - mpcGrid->GetGroundLevel(x, y))));
+	iUnder = sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT;
+	mcGlow.Add(uiPicture, sPlace, sFine, bScreen ? iUnder - sCell.z / LEVELS_IN_STOREY * LEVELS_IN_STOREY * PATTERN_SIZE : iUnder, sCell);
 }
 
 

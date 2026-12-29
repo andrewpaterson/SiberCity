@@ -1078,12 +1078,23 @@ protected:
 };
 
 
+//What's on something that lights the room it stands in.
+enum EScreenKind
+{
+	SN_None,
+	SN_Programme,	//Pictures that change, while somebody's in the room.
+	SN_Text,		//Lines of text, the same.
+	SN_Steady,		//A picture that's always there.
+};
+
+
 bool	IsVehicle(uint16 uiProp);
 bool	IsOwnVehicle(uint16 uiProp);	//One of the city's: the police's, an ambulance, a rubbish truck.
 bool	IsBigScreen(uint16 uiProp);
 bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
+EScreenKind	GetScreenKind(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
 bool	IsRooted(uint16 uiProp);			//Weeds, a shrub or a sapling, which need ground that they can grow out of.

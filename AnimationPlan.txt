@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: a, light. The rest is being built on your word (2026-12-29), without stopping between the parts
+Next: f5, the fire drums. The rest is being built on your word (2026-12-29), without stopping between the parts
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -104,7 +104,7 @@ Steps
      left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
-   The order: g (depths) and f4 (the flame in the wind), built; a (light); f5 to f10 (every other fire); d
+   The order: g (depths) and f4 (the flame in the wind), built, as is a (light); f5 to f10 (every other fire); d
    (trees, and what else sways). c with f3 (smoke and steam), f1 and f4b (the oil drums' flame and smoke) are built. The
    letters stay as they are, as other plans use them. b, rain, is in WetSurfacesAndRainPlan.txt since 2026-12-29, with the
    wet ground. e, small life, was taken out on your word that day.
@@ -118,8 +118,21 @@ Steps
       - In 200 frames of eleven views nothing else changed but a few pixels at the tips of flames, which smoke was over. It
         costs 0.02 to 0.05 ms a frame at 856 by 480.
       - Before and after are in ~/tmp/sibercity-animation.
-   a. Light: tubes that buzz and fail, screens that light the room, headlights on the road. The reflections that
-      shimmer are in WetSurfacesAndRainPlan.txt.
+   a. Light. BUILT 2026-12-29. Films are in ~/tmp/sibercity-animation. The reflections that shimmer are in
+      WetSurfacesAndRainPlan.txt.
+      - Headlights light the road ahead for 8.8 m, and whoever's in it, warm white and dipped. They stop at walls, at what
+        stands in the way and at the next vehicle, whose back they light (CHeadlights). A parked vehicle's are off, though
+        its lamps are painted lit. A train's aren't built, as it's asked for on the road.
+      - Televisions, walls of screens and karaoke screens change scene every half a second to five seconds, and the light in
+        the room changes with them. They're off when nobody's up in the room, as its lamp is.
+      - Terminals light their room as well, with their text going up, and are off then too. Jukeboxes, vending machines and
+        the screens of lessons and of who's wanted light it all the time.
+      - That light stops at the room's walls, floor and ceiling, and falls in front of what gives it, also when that's seen
+        from behind. The city has 2500 televisions, so only those in rooms that are looked into are counted.
+      - Of a row of neon tubes one in twelve is failing: out with a flash now and then, trying to start, and then buzzing.
+        One in twelve buzzes, one in four flickers now and then as before, and the rest are steady. One sign in twelve buzzes.
+      - Headlights cost too little to measure. Screens cost up to 0.7 ms a frame at 856 by 480 in a street full of shops,
+        and much less elsewhere.
    b. Rain: moved to WetSurfacesAndRainPlan.txt on your word (2026-12-29).
    The wind, before c and d. BUILT 2026-12-29, on your word: a coarse fluid that blows among the buildings, and a finer one in
    the street that's looked at. W in SiberCity shows it as arrows (CWindArrows), orange where traffic has stirred

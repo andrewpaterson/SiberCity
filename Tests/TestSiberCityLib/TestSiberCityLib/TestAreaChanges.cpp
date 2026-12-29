@@ -164,11 +164,11 @@ void TestChangingProps(CCityMaker* pcMaker)
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
 	CheckChangingProp(&cPictures, &cStore, PR_Antenna, PC_Beacon, 2);
-	CheckChangingProp(&cPictures, &cStore, PR_PublicTerminal, PC_Screen, 1 + SCREEN_FRAMES);
-	CheckChangingProp(&cPictures, &cStore, PR_Sign, PC_Neon, 1 + NEON_LETTERS);
-	CheckChangingProp(&cPictures, &cStore, PR_Sign + PROP_SIGNS - 1, PC_Neon, 1 + NEON_LETTERS);
-	CheckChangingProp(&cPictures, &cStore, PR_BladeSign, PC_Neon, 1 + NEON_LETTERS);
-	CheckChangingProp(&cPictures, &cStore, PR_TallSign + PROP_TALL_SIGNS - 1, PC_Neon, 1 + NEON_LETTERS);
+	CheckChangingProp(&cPictures, &cStore, PR_PublicTerminal, PC_Screen, 1 + SCREEN_FRAMES + 1);
+	CheckChangingProp(&cPictures, &cStore, PR_Sign, PC_Neon, NEON_FRAMES);
+	CheckChangingProp(&cPictures, &cStore, PR_Sign + PROP_SIGNS - 1, PC_Neon, NEON_FRAMES);
+	CheckChangingProp(&cPictures, &cStore, PR_BladeSign, PC_Neon, NEON_FRAMES);
+	CheckChangingProp(&cPictures, &cStore, PR_TallSign + PROP_TALL_SIGNS - 1, PC_Neon, NEON_FRAMES);
 	CheckChangingProp(&cPictures, &cStore, PR_BigScreen, PC_Show, SCREEN_SHOWS + 1);
 	CheckChangingProp(&cPictures, &cStore, PR_BigScreen + 2 * SCREEN_SHOWS - 1, PC_Show, SCREEN_SHOWS + 1);
 	CheckChangingProp(&cPictures, &cStore, PR_AirConditioner, PC_Fan, FAN_TURNS);

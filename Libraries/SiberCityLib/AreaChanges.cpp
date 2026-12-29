@@ -29,11 +29,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_LETTER_ROUND	220
 #define NEON_LETTER_BLINK	8		//At the end of a round it goes out and on again, for this long each, and
 #define NEON_LETTER_BLINKS	32		//for this long in all.
+#define NEON_BUZZ_FAINT		23		//One that buzzes is nearly out one time in so many.
+#define NEON_FAILING_ROUND	320		//A tube that's failing is out for half of this, or up to twice as long.
+#define NEON_FAILING_FLASH	14
+#define NEON_STARTS			26
 #define SHOP_ROUND			400
 #define SHOP_TICKS			9
 #define BEACON_ROUND		36
 #define BEACON_ON			12
 #define SCREEN_TICKS		7
+#define SCENE_TICKS			9		//A television's picture may change this often, and
+#define SCENE_CHANGES		4		//does one time in so many, or after
+#define SCENE_MOST			12		//as many without.
 #define MOSS_TICKS			40
 #define SHOW_BETWEEN		4		//Ticks that a big screen has none of its pictures.
 
@@ -47,6 +54,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FANS_TURNING		9
 #define NEON_FLICKERING		5
 #define NEON_LETTERED		8		//The parts of those from there to here come on one after another.
+#define NEON_BUZZING		9
+#define TUBES_FLICKERING	3
+#define TUBES_FAILING		4
+#define TUBES_BUZZING		5
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -138,7 +149,7 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiShown = ui;
 		sChange.uiX = psShown->uiX;
 		sChange.uiY = psShown->uiY;
-		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
+		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		sChange.iFrame = -1;
@@ -150,7 +161,45 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The signs that light it.  Each changes as its picture does, as it has the same number of its own.
+// Which room a screen is in, or CITY_NONE, and which of the game cells round it are of that room.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
+{
+	SRoomCell*	psCell;
+	uint16		uiRoom;
+	uint64		uiBit;
+	int32		iStorey;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	iStorey = psLight->uiLevel / LEVELS_IN_STOREY;
+	psCell = mpcRooms->GetCell(psLight->uiX, psLight->uiY, iStorey);
+	uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+	psLight->uiCells = 0;
+	psLight->uiSouth = 0;
+	psLight->uiEast = 0;
+	for (i = 0; i < GLOW_ROOM * GLOW_ROOM; i++)
+	{
+		x = psLight->uiX - GLOW_ROOM_BEFORE + i % GLOW_ROOM;
+		y = psLight->uiY - GLOW_ROOM_BEFORE + i / GLOW_ROOM;
+		uiBit = 1ULL << i;
+		psCell = mpcRooms->GetCell(x, y, iStorey);
+		if (((psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE) == uiRoom)
+		{
+			psLight->uiCells |= uiBit;
+			psLight->uiSouth |= ((uiRoom != CITY_NONE) && (mpcRooms->GetCell(x, y + 1, iStorey) == NULL)) ? uiBit : 0;
+			psLight->uiEast |= ((uiRoom != CITY_NONE) && (mpcRooms->GetCell(x + 1, y, iStorey) == NULL)) ? uiBit : 0;
+		}
+	}
+	return uiRoom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The signs and screens that light it.  Each changes as its picture does, as it has the same number of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaChanges::FindLights(CAreaGlow* pcGlow)
@@ -163,13 +212,13 @@ void CAreaChanges::FindLights(CAreaGlow* pcGlow)
 	for (ui = 0; ui < pcGlow->NumLights(); ui++)
 	{
 		psLight = pcGlow->GetLight(ui);
-		if (mcPictures.Get(psLight->uiPicture) != NULL)
+		sChange.uiRoom = pcGlow->GetSignNow(psLight)->bScreen ? FindRoom(psLight) : (uint16)CITY_NONE;
+		sChange.uiPicture = pcGlow->GetFront(psLight);
+		if (mcPictures.Get(sChange.uiPicture) != NULL)
 		{
-			sChange.uiPicture = psLight->uiPicture;
 			sChange.uiShown = ui;
 			sChange.uiX = psLight->uiX;
 			sChange.uiY = psLight->uiY;
-			sChange.uiRoom = CITY_NONE;
 			sChange.uiOwn = GetOwnNumber(psLight->uiX, psLight->uiY, psLight->uiLevel);
 			sChange.iFrame = -1;
 			masLights.Add(&sChange);
@@ -223,16 +272,70 @@ static int32 GetShopFrame(uint32 uiOwn, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One whose current is never quite steady: darker for a moment, again and again, and now and then nearly out.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetNeonFrame(uint32 uiOwn, int32 iTick)
+static int32 GetBuzzFrame(uint32 uiOwn, int32 iTick)
+{
+	uint32	uiMix;
+
+	uiMix = MixNumber(uiOwn + (uint32)iTick);
+	if (MixNumber(uiOwn ^ (uint32)(iTick / 3)) % NEON_BUZZ_FAINT == 0)
+	{
+		return NEON_FAINT;
+	}
+	return ((uiMix & 3) == 0) ? NEON_DIM : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tube that's at its end: it's out, with a flash now and then, goes on and off fast as it tries to start, and then buzzes for a
+// while until it's out again.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetFailingFrame(uint32 uiOwn, int32 iTick)
+{
+	int32	iRound;
+	int32	iAt;
+	uint32	uiMix;
+
+	iRound = NEON_FAILING_ROUND + (int32)((uiOwn >> 5) % NEON_FAILING_ROUND);
+	iAt = (iTick + GetLate(uiOwn)) % iRound;
+	if (iAt < iRound / 2)
+	{
+		return (MixNumber(uiOwn + (uint32)(iAt / 2)) % NEON_FAILING_FLASH == 0) ? NEON_FAINT : 1;
+	}
+	if (iAt < iRound / 2 + NEON_STARTS)
+	{
+		uiMix = MixNumber(uiOwn + (uint32)(iAt / 2)) % 5;
+		return (uiMix < 2) ? 1 : ((uiMix < 4) ? NEON_FAINT : 0);
+	}
+	return GetBuzzFrame(uiOwn, iTick);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tube has no letters to come on one after another.  There are many in a row, so fewer of them change.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetNeonFrame(uint32 uiOwn, int32 iTick, bool bTube)
 {
 	int32	iAt;
 
-	if (GetSort(uiOwn) < NEON_FLICKERING)
+	if (GetSort(uiOwn) < (bTube ? TUBES_FLICKERING : NEON_FLICKERING))
 	{
 		iAt = (iTick + GetLate(uiOwn)) % (NEON_ROUND + (int32)((uiOwn >> 5) % NEON_ROUND));
 		return (iAt < NEON_BOUT) ? (int32)(MixNumber(uiOwn + (uint32)(iAt / 3)) & 1) : 0;
+	}
+	if (bTube && (GetSort(uiOwn) < TUBES_BUZZING))
+	{
+		return (GetSort(uiOwn) < TUBES_FAILING) ? GetFailingFrame(uiOwn, iTick) : GetBuzzFrame(uiOwn, iTick);
+	}
+	if (bTube)
+	{
+		return 0;
 	}
 	if (GetSort(uiOwn) < NEON_LETTERED)
 	{
@@ -243,14 +346,32 @@ static int32 GetNeonFrame(uint32 uiOwn, int32 iTick)
 		}
 		return ((iAt >= NEON_LETTER_ROUND - NEON_LETTER_BLINKS) && (((iAt / NEON_LETTER_BLINK) & 1) != 0)) ? 1 : 0;
 	}
-	return 0;
+	return (GetSort(uiOwn) < NEON_BUZZING) ? GetBuzzFrame(uiOwn, iTick) : 0;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which frame it's on.  A window or a shop is lit by who's behind it.  What else is alike doesn't all behave alike: most signs
-// never change.
+// What's on a television: each scene for a while, some long and some short.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetScene(uint32 uiOwn, int32 iTick)
+{
+	uint32	uiAt;
+	int32	i;
+
+	uiAt = uiOwn + (uint32)(iTick / SCENE_TICKS);
+	for (i = 0; (i < SCENE_MOST) && (MixNumber(uiAt - (uint32)i) % SCENE_CHANGES != 0); i++)
+	{
+	}
+	return (int32)(MixNumber((uiAt - (uint32)i) ^ 0x5bd1e995) % PROGRAMME_SCENES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which frame it's on.  A window, a shop or a screen is lit by who's in the room.  What else is alike doesn't all behave alike:
+// most signs never change.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
@@ -282,10 +403,17 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return (GetSort(uiOwn) < FANS_TURNING) ? (iTick / (1 + GetSort(uiOwn) % 2) + GetLate(uiOwn)) % psPicture->iFrames : 0;
 
 	case PC_Neon:
-		return GetNeonFrame(uiOwn, iTick);
+		return GetNeonFrame(uiOwn, iTick, psPicture->bTube);
 
 	case PC_Screen:
+		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom))
+		{
+			return 1 + SCREEN_FRAMES;
+		}
 		return 1 + (iTick / SCREEN_TICKS + GetLate(uiOwn)) % SCREEN_FRAMES;
+
+	case PC_Programme:
+		return ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom)) ? 1 : 2 + GetScene(uiOwn, iTick);
 
 	case PC_Show:
 		//Both its halves are alike.

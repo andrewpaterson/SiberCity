@@ -47,7 +47,7 @@ protected:
 	CCityRooms*					mpcRooms;
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
-	CArrayTemplate<SAreaChange>	masLights;		//The signs that light it, those that aren't shown among them.
+	CArrayTemplate<SAreaChange>	masLights;		//The signs and screens that light it, those that aren't shown among them.
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
@@ -62,6 +62,7 @@ public:
 
 protected:
 	void			FindLights(CAreaGlow* pcGlow);
+	uint16			FindRoom(SAreaLight* psLight);
 	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 };

@@ -32,11 +32,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOP_FAN_RADIUS			11.5f	//An air conditioner's, across the screen.
 #define MOSS_UP					2.4f	//How far, in pixels, living moss creeps.
 #define MOSS_ALONG				1.3f
+#define SCREEN_BRIGHT			130		//A screen's pixel is this bright, and
+#define SCREEN_COLOURED			50		//as far as this from grey,
+#define SCREEN_COLD				120		//but not only red, as what's round it may be painted.
+#define SCREEN_WHITE			150		//What's as bright as this among them is of it as well.
+#define SCREEN_OFF_PERCENT		14
+#define SCENE_BLOCK				5		//Pixels: how big the lighter and darker parts of a scene are.
+#define NEON_DIM_PERCENT		72		//Of a sign's or a tube's own light.
+#define NEON_FAINT_PERCENT		50
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
 
-static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (1 + NEON_LETTERS <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
+static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (NEON_FRAMES <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES + 1 <= CHANGING_FRAMES_MOST) && (2 + PROGRAMME_SCENES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
 	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
 static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
 
@@ -401,7 +409,6 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	switch (psProp->uiProp)
 	{
 	case PR_AirConditioner:	psPicture->eChange = PC_Fan;			psPicture->iFrames = FAN_TURNS;				break;
-	case PR_PublicTerminal:	psPicture->eChange = PC_Screen;			psPicture->iFrames = 1 + SCREEN_FRAMES;		break;
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
 	case PR_MossPicture:	psPicture->eChange = PC_Moss;			psPicture->iFrames = MOSS_FRAMES;			break;
@@ -412,10 +419,21 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 			psPicture->iFrames = SCREEN_SHOWS + 1;
 			psPicture->iLate = (psProp->uiProp - PR_BigScreen) / 2 * SHOW_TICKS / SCREEN_SHOWS;
 		}
+		else if (GetScreenKind(psProp->uiProp) == SN_Text)
+		{
+			psPicture->eChange = PC_Screen;
+			psPicture->iFrames = 1 + SCREEN_FRAMES + 1;
+		}
+		else if (GetScreenKind(psProp->uiProp) == SN_Programme)
+		{
+			psPicture->eChange = PC_Programme;
+			psPicture->iFrames = 2 + PROGRAMME_SCENES;
+		}
 		else if (IsNeon(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Neon;
-			psPicture->iFrames = 1 + NEON_LETTERS;
+			psPicture->iFrames = NEON_FRAMES;
+			psPicture->bTube = IsNeonTube(psProp->uiProp);
 		}
 		else
 		{
@@ -430,6 +448,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Neon:			MakeNeon(acFrames);				break;
 	case PC_Fan:			TurnTopFan(acFrames, psProp);	break;
 	case PC_Screen:			MakeScreen(acFrames);			break;
+	case PC_Programme:		MakeProgramme(acFrames);		break;
 	case PC_Show:			MakeShow(acFrames, psProp);		break;
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
 	case PC_Moss:			MakeMoss(acFrames);				break;
@@ -492,7 +511,8 @@ void CChangingPictures::AddFrames(SChangingPicture* psPicture, CColourPicture* p
 //
 // The second frame is out: its letters are dark, and its board isn't lit
 // by them.  Each after it has one more part of its letters on, from the
-// left, or from the top of a sign that hangs upright.
+// left, or from the top of a sign that hangs upright.  In the last two all
+// of it's darker.
 //
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
@@ -553,6 +573,91 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 			}
 		}
 	}
+
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			sColour = pacFrames[0].Get(x, y);
+			if ((sColour != COLOUR_CLEAR) && ((GetBrightest(sColour) > iLetters) || (GetSpread(sColour) > 25)))
+			{
+				pacFrames[NEON_DIM].Set(x, y, ScaleColour(sColour, NEON_DIM_PERCENT, 100));
+				pacFrames[NEON_FAINT].Set(x, y, ScaleColour(sColour, NEON_FAINT_PERCENT, 100));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which pixels of a picture of something with a screen are of that, and of anything else on it that's lit in colours: 1 for each
+// that is, a row after another.  Something that's seen from behind has none.
+//
+//////////////////////////////////////////////////////////////////////////
+void FindScreen(CArrayTemplate<uint8>* pauiOn, CColourPicture* pcColours)
+{
+	CInt32Rect	cBox;
+	ARGB32		sColour;
+	bool		bCold;
+	int32		x;
+	int32		y;
+
+	pauiOn->ReInit();
+	pauiOn->AddNum((size)pcColours->GetWidth() * pcColours->GetHeight());
+	pauiOn->Zero();
+	cBox.Init(pcColours->GetWidth(), pcColours->GetHeight(), 0, 0);
+	for (y = 0; y < pcColours->GetHeight(); y++)
+	{
+		for (x = 0; x < pcColours->GetWidth(); x++)
+		{
+			sColour = pcColours->Get(x, y);
+			if (IsLitColour(sColour, SCREEN_BRIGHT, SCREEN_COLOURED) && (Greater(Get8BitGreenColour(sColour), Get8BitBlueColour(sColour)) >= SCREEN_COLD))
+			{
+				*pauiOn->Get((size)y * pcColours->GetWidth() + x) = 1;
+				cBox.GrowToContain(x, y);
+			}
+		}
+	}
+	for (y = cBox.GetTop(); y < cBox.GetBottom(); y++)
+	{
+		for (x = cBox.GetLeft(); x < cBox.GetRight(); x++)
+		{
+			sColour = pcColours->Get(x, y);
+			bCold = (sColour != COLOUR_CLEAR) && (Greater(Get8BitGreenColour(sColour), Get8BitBlueColour(sColour)) >= SCREEN_COLD);
+			if (bCold && (GetBrightest(sColour) >= SCREEN_WHITE))
+			{
+				*pauiOn->Get((size)y * pcColours->GetWidth() + x) = 1;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Dark glass.
+//
+//////////////////////////////////////////////////////////////////////////
+static void SwitchScreenOff(CColourPicture* pcDest, CColourPicture* pcOn)
+{
+	CArrayTemplate<uint8>	auiOn;
+	int32					x;
+	int32					y;
+
+	auiOn.Init();
+	FindScreen(&auiOn, pcOn);
+	for (y = 0; y < pcOn->GetHeight(); y++)
+	{
+		for (x = 0; x < pcOn->GetWidth(); x++)
+		{
+			if (*auiOn.Get((size)y * pcOn->GetWidth() + x) != 0)
+			{
+				pcDest->Set(x, y, ScaleColour(pcOn->Get(x, y), SCREEN_OFF_PERCENT, 100));
+			}
+		}
+	}
+	auiOn.Kill();
 }
 
 
@@ -585,6 +690,47 @@ void CChangingPictures::MakeScreen(CColourPicture* pacFrames)
 			}
 		}
 	}
+	SwitchScreenOff(&pacFrames[1 + SCREEN_FRAMES], &pacFrames[0]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Off, and then scenes.  Each is the painted picture in its own colours, with some parts of it lighter and some darker, so that it's
+// a different picture at the size a screen is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeProgramme(CColourPicture* pacFrames)
+{
+	static const int32		aaiPercents[PROGRAMME_SCENES][3] = {{100, 100, 100}, {58, 62, 92}, {135, 108, 74}, {74, 78, 80}, {135, 130, 125}, {66, 96, 62}};
+	CArrayTemplate<uint8>	auiOn;
+	ARGB32					sColour;
+	int32					iPart;
+	int32					i;
+	int32					x;
+	int32					y;
+
+	SwitchScreenOff(&pacFrames[1], &pacFrames[0]);
+	auiOn.Init();
+	FindScreen(&auiOn, &pacFrames[0]);
+	for (i = 0; i < PROGRAMME_SCENES; i++)
+	{
+		for (y = 0; y < pacFrames[0].GetHeight(); y++)
+		{
+			for (x = 0; x < pacFrames[0].GetWidth(); x++)
+			{
+				if (*auiOn.Get((size)y * pacFrames[0].GetWidth() + x) == 0)
+				{
+					continue;
+				}
+				sColour = pacFrames[0].Get(x, y);
+				iPart = 60 + (int32)(((uint32)(x / SCENE_BLOCK * 7 + y / SCENE_BLOCK * 31 + i * 101) * 2654435761u >> 16) % 70);
+				sColour = Set32BitColour((uint32)Lesser(255, Get8BitRedColour(sColour) * aaiPercents[i][0] * iPart / 9400), (uint32)Lesser(255, Get8BitGreenColour(sColour) * aaiPercents[i][1] * iPart / 9400), (uint32)Lesser(255, Get8BitBlueColour(sColour) * aaiPercents[i][2] * iPart / 9400));
+				pacFrames[2 + i].Set(x, y, sColour);
+			}
+		}
+	}
+	auiOn.Kill();
 }
 
 

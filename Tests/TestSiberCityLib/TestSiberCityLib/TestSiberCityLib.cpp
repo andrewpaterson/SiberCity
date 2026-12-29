@@ -59,6 +59,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestAreaChanges) \
 	SUITE(TestAreaDrawer) \
 	SUITE(TestHeadlights) \
+	SUITE(TestScreenLight) \
 	SUITE(TestLevelGauge) \
 	SUITE(TestViewFit) \
 	SUITE(TestAirSheet) \

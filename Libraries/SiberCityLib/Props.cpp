@@ -770,6 +770,43 @@ bool IsNeon(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One that's broken has nothing on it.
+//
+//////////////////////////////////////////////////////////////////////////
+EScreenKind GetScreenKind(uint16 uiProp)
+{
+	switch (GetPlainProp(uiProp))
+	{
+	case PR_Television:
+	case PR_TelevisionCrate:
+	case PR_BigTelevision:
+	case PR_WallOfScreens:
+	case PR_KaraokeScreen:
+		return SN_Programme;
+
+	case PR_PublicTerminal:
+	case PR_HomeTerminal:
+	case PR_HomeComputer:
+	case PR_PoolTerminal:
+	case PR_ScreenedDesk:
+	case PR_SupervisorConsole:
+	case PR_TeachersConsole:
+		return SN_Text;
+
+	case PR_LessonScreen:
+	case PR_WantedScreen:
+	case PR_Jukebox:
+	case PR_VendingMachine:
+		return SN_Steady;
+
+	default:
+		return SN_None;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What comes in several designs that are all put and used the same: any of them by iPick, or itself.  They follow one
 // another, after the plain one that goes by its own name.
 //

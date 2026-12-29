@@ -26,7 +26,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define NEON_LETTERS		4		//How many parts of a sign come on one after another.
+#define NEON_DIM			(1 + NEON_LETTERS)	//The frame that all of it's a little darker in, and
+#define NEON_FAINT			(2 + NEON_LETTERS)	//the one that it's hardly lit in.
+#define NEON_FRAMES			(3 + NEON_LETTERS)
 #define SCREEN_FRAMES		4
+#define PROGRAMME_SCENES	6
 #define SHOW_TICKS			160		//How long a big screen has a picture.
 #define WINDOW_FRAMES		2
 #define SHOP_FRAMES			4
@@ -40,8 +44,9 @@ enum EPictureChange
 	PC_Window,			//Frames: as it is, and dark, or lit if it's dark as it is.
 	PC_Shop,			//Lit, a little dimmer, and nearly out, and then dark if it's painted so as well.
 	PC_Fan,				//FAN_TURNS, a whole turn.
-	PC_Neon,			//As it is, out, and then with one more part of it lit in each.
-	PC_Screen,			//As it is, and then SCREEN_FRAMES of lines of text going up.
+	PC_Neon,			//As it is, out, with one more part of it lit in each, dim and faint.
+	PC_Screen,			//As it is, SCREEN_FRAMES of lines of text going up, and then off.
+	PC_Programme,		//As it is, off, and then PROGRAMME_SCENES of what may be on a television.
 	PC_Show,			//Each of a big screen's pictures from its own on, and then between two of them.
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
@@ -64,6 +69,7 @@ struct SChangingPicture
 	EPictureChange					eChange;
 	int32							iFrames;
 	bool							bDark;			//A window or a shop's that's dark as it is.
+	bool							bTube;			//Neon that isn't a sign.
 	int32							iLate;			//Ticks that every one of it is behind others that change like it.
 	CArrayTemplate<SChangingPixel>	asPixels;
 	CArrayTemplate<ARGB32>			asColours;		//A frame's after another's.
@@ -94,12 +100,16 @@ protected:
 	void				AddFrames(SChangingPicture* psPicture, CColourPicture* pacFrames, int32 iFrames);
 	void				MakeNeon(CColourPicture* pacFrames);
 	void				MakeScreen(CColourPicture* pacFrames);
+	void				MakeProgramme(CColourPicture* pacFrames);
 	void				MakeShow(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakeBeacon(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
 	void				MakeMoss(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
+
+
+void	FindScreen(CArrayTemplate<uint8>* pauiOn, CColourPicture* pcColours);
 
 
 #endif // __CHANGING_PICTURES_H__
