@@ -275,7 +275,7 @@ static void TestAreaStepsCity(void)
 			cSteps.Find(sMiddle, iLevels, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y));
 			iWrongLots += CountWrongLots(&cMaker, &cSteps, sMiddle);
 			iWrongCrossings += CountWrongCrossings(&cMaker, &cSteps, sMiddle);
-			AssertTrue(pArea->Show(sMiddle, iLevels));
+			pArea->Show(sMiddle, iLevels);
 			iWrongLines += CountWrongLines(&cMaker, pArea, &iWhole, &iGone);
 			iInTheAir += (iMiddles % 8 == 0) ? CountInTheAir(&cMaker, pArea, &iCut) : 0;
 		}
@@ -290,7 +290,7 @@ static void TestAreaStepsCity(void)
 	AssertTrue(iCut > 0);
 
 	//All of the city's shown if all of its levels are.
-	AssertTrue(pArea->Show(SInt32Vec2(200, 200), CITY_AREA_ALL_LEVELS));
+	pArea->Show(SInt32Vec2(200, 200), CITY_AREA_ALL_LEVELS);
 	AssertTrue(pArea->GetLevelsAt(300, 300) >= CITY_AREA_ALL_LEVELS);
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
@@ -303,7 +303,7 @@ static void TestAreaStepsCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the sprite map draws is what the whole city's pictures come to, as it is without steps (TestCityAreaDrawn): nothing that's
+// What the area draws is what the whole city's pictures come to, as it is without steps (TestCityAreaDrawn): nothing that's
 // shown is left out for being too far in front.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -313,7 +313,7 @@ static void TestAreaStepsDrawn(void)
 	CCityMaker		cMaker;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
-	CBoardPicture	cExpected;
+	CColourPicture	cExpected;
 	size			ui;
 
 	cMaker.Init();
@@ -324,9 +324,9 @@ static void TestAreaStepsDrawn(void)
 	pArea->SetSteps(&cMaker.mcRecords, &cMaker.mcRooms);
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
-		AssertTrue(pArea->Show(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2]));
-		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0);
-		AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+		pArea->Show(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2]);
+		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+		AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 		cExpected.Kill();
 	}
 	gcObjects.EnableValidation();

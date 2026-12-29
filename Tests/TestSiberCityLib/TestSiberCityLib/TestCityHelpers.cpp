@@ -175,7 +175,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				uiPart = 0;
 				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Far))
 				{
-					pcDest->Draw(pcStore->Get(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
+					pcDest->Draw(pcStore->GetColours(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
 				}
 
 				bThing = false;
