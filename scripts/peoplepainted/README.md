@@ -119,19 +119,19 @@ generations for a whole person.
 ## On their feet, all twelve ways
 
 Whoever has `walks/<name> StandingForward turned <way> x.png` is drawn standing, walking, running and carrying something from pictures
-that PixelLab painted from skeletons, in all twelve ways. The drifter's the only one so far. A way is `front` or `back`, which are the
+that PixelLab painted from skeletons, in all twelve ways. A way is `front` or `back`, which are the
 two that everybody's painted, or 0 to 3 for the four between, and the other six are those in a mirror.
 
 PixelLab only knows eight compass directions, and none of the twelve is one of those: they're 15, 45, 75, 105, 135 and 165 degrees
 from facing us. Told in words, or over a figure, it paints the nearest of the eight. It keeps to a skeleton, though.
 `people sticks <pose> <people...>` draws them as stick figures at the true angles, and writes where each of their joints is.
 `skeleton` in `pixellab.lua` takes one finished picture with its joints, and a skeleton for each picture that's wanted. A run's 3
-generations, and it's about 50 for one person:
+generations, and it's 42 for one person:
 
-1. Standing: from heading 3, which is the front that's painted already, round all twelve, and the same from heading 9, the back.
+1. Standing and carrying: from heading 3, which is the front that's painted already, round all twelve, and the same from heading 9, the back.
    Take the ways that face us from the first and the others from the second: started from the front, what's on their back loses its
    lights. Each way's there twice, once in a mirror, so take the better.
-2. Carrying: the same two runs with the skeletons of `people sticks StandingForward`.
+2. The skeletons of `people sticks StandingForward` go in the same two runs, after those that stand.
 3. Walking and running, one run each for each of the six ways: from the one standing that way, and the eight steps of
    `people sticks Walking` or `Running`.
    Put steps 7 and 8 before the eight as well, and leave out the first two pictures that come back. The second picture of a run is
@@ -147,6 +147,21 @@ The front and the back are painted this way as well, and not left as they were, 
 go in after everything else is mended, as they don't need it. From in front and behind they keep the head that they had, and the
 ways between have the one that they were painted standing with. Whoever carries something as they go has the top that they stand and
 hold it with. `going <people...>` draws all of it as the game does.
+
+## Holding a weapon
+
+Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton
+whose hands are where that weapon's are, and the weapon's drawn by itself and laid in them. `PeopleGuns.cpp` has both: how far along,
+across and up each hand is, where it points, and the weapon as a model, so that they're at the same angle whichever way they face.
+
+`people sticks <weapon> <people...>` writes the skeletons, for Pistol, Shotgun, Automatic, AutomaticLow and Knife. Three of them go in
+one run from the front and one from the back, 6 generations a person, as `walks/<name> StandingAiming`, `StandingAimingLong` and
+`StandingRaising turned <way> x.png`, and the enforcer's `StandingGunLow`. Whoever has none of those has the figure's arms, in the colours
+of theirs. `people weapons` draws `Pictures/People/Weapons.png`: each weapon from the six ways, and beside it how near it is.
+`people armed <people...>` draws them with every weapon as the game does.
+
+The enforcer has no face to be seen and is one painting, whoever's inside. PixelLab gave them another helmet in every picture, so
+their own was put back on from the guide.
 
 ## Where it's done
 

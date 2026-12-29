@@ -14,22 +14,17 @@ Must be redrawn
     of the four ways until then, up to 30 degrees off as it goes round a corner.
   - Walkers only go along the streets' two directions, and whoever fights or talks faces the nearest of four sides
     (uiFacing is an ECitySide). The game has to turn them twelve ways before more than the aisle is seen.
-  - The drifter's painted standing, walking, running and carrying as a sample. Everybody else waits for the user's look at
-    it. README.md there, "On their feet, all twelve ways", says how: from skeletons, about 50 generations a person.
-  - Weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
-- What weapons, the police and the enforcers need (PossessionsCrimeAndGangsPlan.txt, part 11). Until it's painted a plain
-  block or the nearest pose there is stands in for it. A sample of each new look comes first.
-  - Five weapons held in a hand, from each way a hand is seen: a length of pipe, a knife, a pistol, a sawn-off shotgun
-    and an automatic. No miniature electronics: they're heavy, metal and mechanical.
-  - People: a pistol aimed, a long gun aimed from the hip, a knife or a pipe raised, both hands up, crouched with their
-    hands over their head, and going down when they're hit. Everybody grown, but no child, medic or priest has a weapon.
-  - Police: a taser and a rubber bullet gun, held and aimed.
-  - The enforcer: heavy riveted armour from head to foot, a closed helmet with a slit of light, and a heavy automatic.
-    They only stand, walk and aim, and never run or sit. One figure does for all of them.
+  - Twenty people are painted, and the enforcer. The other 36 are being painted (the user's go-ahead, 2026-12-29).
+    README.md there, "On their feet, all twelve ways", says how: from skeletons, 42 generations a person.
+- What the police, the enforcers and whoever's hit need (PossessionsCrimeAndGangsPlan.txt, part 11). The weapons, everybody
+  aiming them and the enforcer are painted, and the user approved the guns and the enforcer on 2026-12-29. None of what's
+  left has the user's go-ahead yet, and a sample of each new look comes first.
+  - Somebody going down when they're hit.
   - The enforcers' armoured van, as the ambulance is: from every way that a vehicle goes, with its back doors shut and
-    open.
+    open. There's a sample of it, painted over the ambulance.
   - Marks that shots leave for five days: on walls of concrete, metal and brick, and on a window that has cracked. The city
     keeps where each is (SShotMark), but nothing draws them yet.
+  - A flash where a shot's fired. The city keeps who fired and when (SShotFired).
 
 Only if the user wants it
 -------------------------
