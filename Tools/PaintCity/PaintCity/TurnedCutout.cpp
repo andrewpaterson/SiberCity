@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define NECK_ROWS	3		//How far under their head's joint their back begins.
+#define SIDE_TURN	.55		//How much of their turn whoever's painted nearly from the side is drawn with in a guide.
 #define FACE_SKIN	60		//How different from their skin what's painted of a face can be.
 #define START_LEFT	((PAIR_WIDE - CELL_WIDE) / 2)		//Of a cell, in the picture that they're animated from.
 
@@ -266,21 +267,24 @@ static CPixels GetTurnedHead(const CPaintings* pcPaintings, EPaintedPerson ePers
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The figure in the colours that they were painted in, with their own head on.
+// The figure in the colours that they were painted in, with their own head on.  At bGuide those from the side are turned less, so that some of
+// their chest or of their back's seen: turned all the way they were painted square on from the side, and the two looked the same.
 //
 //////////////////////////////////////////////////////////////////////////
-static SFitted FitTurnedStep(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iFrame)
+static SFitted FitTurnedStep(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iFrame, bool bGuide)
 {
 	const STurnedWay*	psWay;
 	CPersonCutout		cCutout;
 	SPersonPoses		sPoses;
 	SDrawnPerson		sDrawn;
+	float64				fTurn;
 
 	psWay = &gasTurnedWays[iWay];
 	cCutout.Init(pcPaintings, ePerson, psWay->bBack, &sPoses);
-	sDrawn = DrawTurned(ePerson, ePose, psWay->bBack, psWay->fTurn, iFrame);
+	fTurn = psWay->fTurn * ((bGuide && ((iWay == gauiTurnedCells[0]) || (iWay == gauiTurnedCells[2]))) ? SIDE_TURN : 1);
+	sDrawn = DrawTurned(ePerson, ePose, psWay->bBack, fTurn, iFrame);
 	sDrawn.cPixels = cCutout.PaintLike(sDrawn.cSlots, sDrawn.cPixels);
-	return FitCell(PutHeadOn(sDrawn, ePerson, ePose, iFrame, psWay->bBack, psWay->fTurn, GetTurnedHead(pcPaintings, ePerson, iWay)).cPixels);
+	return FitCell(PutHeadOn(sDrawn, ePerson, ePose, iFrame, psWay->bBack, fTurn, GetTurnedHead(pcPaintings, ePerson, iWay)).cPixels);
 }
 
 
@@ -297,7 +301,7 @@ bool MakeTurnedStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson)
 
 	for (i = 0; i < GUIDE_CELLS; i++)
 	{
-		sSheet.ac[i] = ((i < FIGURE_SIDES) ? FitCell(GetStanding(pcPaintings, ePerson, i != 0)) : FitTurnedStep(pcPaintings, ePerson, i, FP_Standing, 0)).cPixels;
+		sSheet.ac[i] = ((i < FIGURE_SIDES) ? FitCell(GetStanding(pcPaintings, ePerson, i != 0)) : FitTurnedStep(pcPaintings, ePerson, i, FP_Standing, 0, true)).cPixels;
 	}
 	snprintf(szName, PAINTING_NAME, "guides/%s standing turned x", gasPaintedPeople[ePerson].szName);
 	return SaveCells(sSheet, szName);
@@ -347,7 +351,7 @@ static bool MakeTurnedFirst(const CPaintings* pcPaintings, EPaintedPerson ePerso
 	sSheet = SplitCells(*pcStanding);
 	for (i = FIGURE_SIDES; i < GUIDE_CELLS; i++)
 	{
-		sSheet.ac[i] = FitTurnedStep(pcPaintings, ePerson, i, ePose, 0).cPixels;
+		sSheet.ac[i] = FitTurnedStep(pcPaintings, ePerson, i, ePose, 0, true).cPixels;
 	}
 	snprintf(szName, PAINTING_NAME, "guides/%s %s turned x", gasPaintedPeople[ePerson].szName, GetGaitName(ePose));
 	return SaveCells(sSheet, szName);
@@ -428,7 +432,7 @@ CPixels GetTurnedStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson,
 	int32	iWay;
 
 	iWay = gauiTurnedCells[iFace];
-	return PlacePainted(pcPaintings, ePerson, iWay, FP_Standing, 0, SplitCells(*FindTurnedStanding(pcPaintings, ePerson)).ac[iWay], FitTurnedStep(pcPaintings, ePerson, iWay, FP_Standing, 0));
+	return PlacePainted(pcPaintings, ePerson, iWay, FP_Standing, 0, SplitCells(*FindTurnedStanding(pcPaintings, ePerson)).ac[iWay], FitTurnedStep(pcPaintings, ePerson, iWay, FP_Standing, 0, false));
 }
 
 
@@ -461,6 +465,6 @@ CPixels GetTurnedStep(const CPaintings* pcPaintings, EPaintedPerson ePerson, int
 	GetTurnedName(szName, ePerson, iFace, ePose);
 	snprintf(&szName[strlen(szName)], PAINTING_NAME - strlen(szName), " frame%d", (int)iStep);
 	cPixels = pcPaintings->Get(szName);
-	return PlacePainted(pcPaintings, ePerson, iWay, ePose, iStep - 1, cPixels.Move(-START_LEFT, 0), FitTurnedStep(pcPaintings, ePerson, iWay, ePose, 0));
+	return PlacePainted(pcPaintings, ePerson, iWay, ePose, iStep - 1, cPixels.Move(-START_LEFT, 0), FitTurnedStep(pcPaintings, ePerson, iWay, ePose, 0, false));
 }
 

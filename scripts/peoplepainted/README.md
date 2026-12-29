@@ -127,6 +127,11 @@ carrying something. The drifter's the only one so far. It's about 15 generations
 3. `guide turned-starts <name>` cuts those into `walks/<name> Walking turned <way> x.png` and `Running`. `animate` each of the
    eight with 8 frames that end on the first: `walks/<name> Walking turned <way> frame<step> x.png`, 1 to 8.
 
+Two of the ways are nearly from the side, and the guides turn whoever it is a good deal less there than they're turned in the game,
+so that some of their chest shows in one and some of their back in the other. Turned all the way, both were painted square on from
+the side and looked the same. Say in the prompt which of the two shows the front of what they wear and which the back and the
+pack, and look at each step for it: some takes turn round halfway.
+
 The steps were painted over the figure one by one at first, four to a sheet, and their clothes changed from one step to the next. An
 animation keeps them the same and steps off each foot in turn, and it kept whoever goes straight away from us that way, run
 and all.

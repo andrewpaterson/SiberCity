@@ -30,6 +30,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CUT_AT_ONCE		8				//Frames of someone that are one thread's job.
+#define THIGH		12		//How far under the hips a hand can hang.
+#define OFF_THIGH	90		//How different from every colour of their thighs what isn't theirs is.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
 #define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
 
@@ -433,6 +435,43 @@ static void TrimBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, cons
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bit of a hand or a cuff that was painted over their thighs isn't any colour that their legs are when they stand.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CleanThighs(SGameFrame* psFrame, const CGamePixels& cStanding)
+{
+	const SGamePaint*	psNearest;
+	int32				iBest;
+	int32				i;
+
+	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Legs])
+	{
+		if (s.y > psFrame->sJoints.sHips.y + THIGH)
+		{
+			continue;
+		}
+		iBest = 0x7fffffff;
+		psNearest = NULL;
+		for (const SPixelOf<SGamePaint>& sOther : cStanding)
+		{
+			i = Far(s.t.sPaint, sOther.t.sPaint);
+			if ((sOther.y <= psFrame->sJoints.sHips.y + THIGH) && (i < iBest))
+			{
+				iBest = i;
+				psNearest = &sOther.t;
+			}
+		}
+		if ((psNearest != NULL) && (iBest > OFF_THIGH))
+		{
+			s.t.sPaint = psNearest->sPaint;
+			s.t.uiWhose = psNearest->uiWhose;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MakeTurnedFrame(EPaintedPerson ePerson, int32 iFace, EFigurePose ePose, int32 iStep, const CPixels& cPixels)
@@ -448,12 +487,17 @@ void CPaintedEveryone::MakeTurnedFrame(EPaintedPerson ePerson, int32 iFace, EFig
 	cCutter.CutTurned(&sCut, cPixels, ePose, Greater(0, iStep - 1));
 	cParts.MakeFrame(maasTurned[ePerson][iFace].Get(ePose, iStep), &sCut, ePose, iStep, false);
 	TrimBehindHead(maasTurned[ePerson][iFace].Get(ePose, iStep), cCutter, maasTurned[ePerson][iFace].Get(FP_Standing)->ac[CP_Head]);
+	if (iStep != 0)
+	{
+		CleanThighs(maasTurned[ePerson][iFace].Get(ePose, iStep), maasTurned[ePerson][iFace].Get(FP_Standing)->ac[CP_Legs]);
+	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever carries something as they go has the top that they stand and hold it with.
+// Whoever carries something as they go has the top that they stand and hold it with, and stands on the legs that they do without it: what was
+// painted of a hand that hung down is on the others.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MakePersonsTurnedUp(EPaintedPerson ePerson, int32 iFace)
@@ -471,6 +515,7 @@ void CPaintedEveryone::MakePersonsTurnedUp(EPaintedPerson ePerson, int32 iFace)
 	cPixels = GetTurnedStanding(&mcPaintings, ePerson, iFace);
 	MakeTurnedFrame(ePerson, iFace, FP_Standing, 0, cPixels);
 	MakeTurnedFrame(ePerson, iFace, FP_StandingForward, 0, SwapTurnedArms(&mcPaintings, ePerson, iWay, FP_StandingForward, FP_Standing, cPixels));
+	LendPose(&maasTurned[ePerson][iFace], FP_StandingForward, FP_Standing, true);
 	for (const EFigurePose* aeSteps : aaeSteps)
 	{
 		if (!IsTurnedGait(&mcPaintings, ePerson, iFace, aeSteps[0]))
