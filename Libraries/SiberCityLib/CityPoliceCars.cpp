@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define COMES_FROM_CAR		60		//Game cells from an officer that their car is, and they still take it.
 #define HELD_LOOKS			20		//Ticks between looks at whether whoever's caught is to go by car.
+#define BROUGHT_ON_FOOT		70		//Game cells that somebody's walked to the prison.
 #define COMES_WITH_CAR		30		//Minutes later that they may be there, as whoever's caught can be brought in by car.
 
 
@@ -172,4 +173,71 @@ bool CCityBehaviour::SeatHeld(SCase* psCase)
 		Follow(uiWho);
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On foot if it isn't far, or in a car of theirs that's near.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::CanBringThere(uint16 uiOfficer, SPlace sTo)
+{
+	SParkingPlace*	psPlace;
+	SInt32Vec2		sFrom;
+	uint16			uiVehicle;
+
+	if (uiOfficer == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiOfficer));
+	if (GetCellsApart(sFrom, msParts.pcWays->GetStreetCell(sTo)) <= BROUGHT_ON_FOOT)
+	{
+		return true;
+	}
+	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiOfficer)->uiPost);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetWays() == NULL))
+	{
+		return false;
+	}
+	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
+	return GetCellsApart(sFrom, SInt32Vec2(psPlace->uiX, psPlace->uiY)) <= COMES_FROM_CAR;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever of the police is at work, has a car standing by them and isn't after anybody: the one who'd be there soonest.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
+{
+	SInt32Vec2	sTo;
+	uint16		uiPost;
+	uint16		uiWho;
+	uint16		uiVehicle;
+	uint16		uiFound;
+	int32		iTicks;
+	int32		iBest;
+
+	uiFound = BEHAVIOUR_NONE;
+	iBest = INT32_MAX;
+	sTo = msParts.pcWays->GetStreetCell(sPlace);
+	for (uiPost = 0; (uiPost < NumPosts()) && (mcDrives.GetWays() != NULL); uiPost++)
+	{
+		uiWho = GetPost(uiPost)->uiWho;
+		uiVehicle = mcVehicles.GetOfPost(uiPost);
+		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiDress != PDR_Police) || !IsWorking(uiWho) || IsBusyWithLaw(uiWho) || IsSent(uiWho))
+		{
+			continue;
+		}
+		iTicks = mcDrives.ReckonCall(uiVehicle, msParts.pcWays->GetStreetCell(GetPlace(uiWho)), sTo);
+		if (iTicks < iBest)
+		{
+			iBest = iTicks;
+			uiFound = uiWho;
+		}
+	}
+	return uiFound;
 }

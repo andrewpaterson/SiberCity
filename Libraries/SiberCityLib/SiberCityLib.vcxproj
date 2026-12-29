@@ -46,6 +46,7 @@
     <ClCompile Include="StationStaff.cpp" />
     <ClCompile Include="StationBuskers.cpp" />
     <ClCompile Include="CityBurglaries.cpp" />
+    <ClCompile Include="CityCarThefts.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
     <ClCompile Include="CityRegulars.cpp" />
     <ClCompile Include="BusShifts.cpp" />

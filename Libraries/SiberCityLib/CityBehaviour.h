@@ -341,6 +341,7 @@ protected:
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
 	CArrayTemplate<SBrokenThing>	masBroken;
+	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -428,6 +429,12 @@ public:
 	bool				FindCell(uint16 uiWho, SPlace* psDest, bool bPrison) override;
 	uint8				NumBooths(void) override;
 	bool				FindCrime(SCrime* psDest) override;
+	uint8				StartCar(SCrime* psCrime) override;
+	bool				IsCarToFetch(uint16 uiHousehold) override;
+	bool				TakeCarBack(uint16 uiWho) override;
+	bool				MayBeCaught(uint16 uiWho) override;
+	bool				CanBringThere(uint16 uiOfficer, SPlace sTo) override;
+	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
 	uint32				FindShelfOf(uint16 uiShop) override;
@@ -469,6 +476,11 @@ public:
 	bool				MayTakePost(uint16 uiWho, uint16 uiPost) override;
 	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
+	size				NumStolenCars(void) const;
+	SStolenCar*			GetStolenCar(size ui);
+	SStolenCar*			FindStolenCar(uint16 uiVehicle);
+	uint16				GetCarTakenBy(uint16 uiWho);
+	bool				IsDrivingAway(uint16 uiWho);
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
 	CStationStaff*		GetStaff(void);
@@ -603,6 +615,14 @@ protected:
 	bool				IsFence(uint16 uiShop);
 	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
 	bool				FindBurglary(SCrime* psDest);
+	bool				FindCarTheft(SCrime* psDest);
+	bool				IsCarToSteal(uint16 uiVehicle);
+	uint16				FindJoyRide(uint16 uiVehicle);
+	void				PassStolenCars(void);
+	void				TowHome(uint16 uiVehicle, uint16 uiWho);
+	SStolenCar*			FindFoundCar(uint16 uiHousehold);
+	bool				FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
+	void				PassGetaways(void);
 	int32				GetWorthBurgling(uint16 uiArea);
 	bool				HasOwnDoor(uint16 uiUnit);
 	bool				IsHomeToBurgle(uint16 uiDwelling);

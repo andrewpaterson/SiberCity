@@ -1294,7 +1294,7 @@ SInt32Vec2 CCityTraffic::GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int3
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityTraffic::IsBus(SCityVehicle* psVehicle) { return psVehicle->uiLine != CITY_NONE; }
-bool CCityTraffic::IsUrgent(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && HasBeacons(psVehicle->uiKind) && (psVehicle->uiColour != BEACON_OUT) && !IsStanding(psVehicle); }
+bool CCityTraffic::IsUrgent(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (psVehicle->bFlees || (HasBeacons(psVehicle->uiKind) && (psVehicle->uiColour != BEACON_OUT))) && !IsStanding(psVehicle); }
 int32 CCityTraffic::GetQuicken(const SCityVehicle* psVehicle) { return IsUrgent(psVehicle) ? TRAFFIC_URGENT_QUICKEN : TRAFFIC_QUICKEN; }
 int32 CCityTraffic::GetTurnSpeed(const SCityVehicle* psVehicle) { return IsUrgent(psVehicle) ? TRAFFIC_URGENT_TURN : TRAFFIC_TURN_SPEED; }
 uint8 CCityTraffic::GetRoadBit(STrafficJunction* psJunction, STrafficLane* psLane) { return (uint8)((IsAlongX(psLane->uiSide) == psJunction->bMainAlongX) ? 1 : 2); }

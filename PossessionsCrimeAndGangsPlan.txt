@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
-Next: part 10 (crimes that need no gang), step 7; then part 11 (weapons, police and enforcers)
+Next: part 10 (crimes that need no gang), step 8; then part 11 (weapons, police and enforcers)
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -345,7 +345,13 @@ How it's built (2026-12-29), one step at a time:
    Built 2026-12-29. Two warders are there on each shift, with a cook and an office. Half of those inside eat and are
    in the yard while the other half are in their cells. Visitors come in the afternoon, to a booth with glass in it.
    Only cities of 384 by 384 or larger have a prison. In a smaller one it's a day in a cell.
+   In a big city the prison is hours away on foot, so whoever's sentenced waits in a cell until an officer with a car
+   fetches them. The way is still about four hours by car across the biggest cities, as it is for anybody.
 7. Car theft, with the chase, the car found where it was left, and somebody run over now and then.
+   Built 2026-12-29. Four or five are tried a day in a big city, and about half come off. The car is left 70 to
+   240 game cells away. Whoever's it is misses it within some hours, and fetches it once the police have found it. One
+   that nobody fetches in three days is towed home. During a chase neither car stops at a light, and now and then
+   somebody grown is run over.
 8. Measured over some weeks in big and small cities.
 
 11. Weapons, police and enforcers

@@ -141,6 +141,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiLostProperty.Init();
 	masBoards.Init();
 	masBroken.Init();
+	masStolenCars.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -213,6 +214,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
+	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -248,6 +250,7 @@ void CCityBehaviour::Free(void)
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
 	masBroken.Kill();
+	masStolenCars.Kill();
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
@@ -298,6 +301,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcOwners.Write(pcFile));
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(masBroken.Write(pcFile));
+	ReturnOnFalse(masStolenCars.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -326,6 +330,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcOwners.Read(pcFile));
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(masBroken.Read(pcFile));
+	ReturnOnFalse(masStolenCars.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -765,6 +770,7 @@ void CCityBehaviour::NextMinute(void)
 	}
 	CPersonWorld::NextMinute();
 	LendCars();
+	PassStolenCars();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();
@@ -821,6 +827,7 @@ void CCityBehaviour::Tick(void)
 	mcVisitors.Tick();
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
+	PassGetaways();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -2004,6 +2011,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Broken:
 		return FindByBroken(uiWho, psAt);
+	case PAT_JoyRide:
+	case PAT_OwnCar:
+		return FindStolenAt(uiWho, uiAt, psAt);
 	case PAT_Phone:
 		FindPhone(uiWho, psAt);
 		return true;

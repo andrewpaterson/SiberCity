@@ -91,7 +91,7 @@ bool CCityBehaviour::IsCarToSell(uint16 uiHousehold)
 {
 	SHousehold*	psHousehold;
 
-	if ((mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.FindOf(uiHousehold)) || mcVehicles.IsLent(mcVehicles.FindOf(uiHousehold)))
+	if ((mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.FindOf(uiHousehold)) || mcVehicles.IsLent(mcVehicles.FindOf(uiHousehold)) || (FindStolenCar(mcVehicles.GetOf(uiHousehold)) != NULL))
 	{
 		return false;
 	}
@@ -294,7 +294,7 @@ bool CCityBehaviour::IsCarToSpare(uint16 uiVehicle)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mcVehicles.Get(uiVehicle);
-	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && !IsFarToWork(psVehicle->uiOwner);
+	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && (FindStolenCar(uiVehicle) == NULL) && !IsFarToWork(psVehicle->uiOwner);
 }
 
 

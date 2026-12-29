@@ -172,6 +172,8 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_ShopTheft,		"Taking something without paying",	"Off to a shop to steal something"},
 	{PTA_RunAfter,		"Has hold of ~, a thief",			"Running after ~, a thief"},
 	{PTA_Burgle,		"Breaking in somewhere",			"Off to break in somewhere"},
+	{PTA_StealCar,		"Stealing a car",					"In a stolen car, or on the way to one"},
+	{PTA_FetchCar,		"Fetching their stolen car",		"On the way to fetch their stolen car"},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},
@@ -490,7 +492,7 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 //////////////////////////////////////////////////////////////////////////
 void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 {
-	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary" };
+	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft" };
 	SPrisoner*			psPrisoner;
 	size				uiStart;
 	int32				iDays;

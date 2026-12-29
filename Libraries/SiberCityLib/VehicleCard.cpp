@@ -120,6 +120,7 @@ void AppendVehicleName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiVehic
 	szKind.Init();
 	pcPeople->GetVehicles()->Describe(&szKind, pcPeople->GetVehicles()->Get(uiVehicle));
 	AppendWithoutArticle(pszDest, szKind.Text());
+	pszDest->Append((pcPeople->FindStolenCar(uiVehicle) != NULL) ? ", stolen" : "");
 	szKind.Kill();
 }
 

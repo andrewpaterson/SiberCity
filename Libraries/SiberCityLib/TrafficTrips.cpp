@@ -255,8 +255,27 @@ void CCityTraffic::TakeAway(uint16 uiPlace)
 void CCityTraffic::SetPace(SCityVehicle* psVehicle, uint8 uiColour)
 {
 	psVehicle->uiColour = uiColour;
+	psVehicle->bFlees = false;
 	psVehicle->iPace = gasVehicleKinds[psVehicle->uiKind].iPace;
 	psVehicle->iPace = (HasBeacons(psVehicle->uiKind) && (uiColour != BEACON_OUT)) ? psVehicle->iPace * URGENT_PACE / 100 : psVehicle->iPace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It has the police after it, and stops for no light.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::DriveAway(uint16 uiVehicle)
+{
+	SCityVehicle*	psVehicle;
+
+	psVehicle = GetVehicle(uiVehicle);
+	if (!psVehicle->bFlees)
+	{
+		psVehicle->bFlees = true;
+		psVehicle->iPace = psVehicle->iPace * URGENT_PACE / 100;
+	}
 }
 
 

@@ -212,7 +212,7 @@ bool CCityBehaviour::IsShopToBurgle(uint16 uiShop)
 	}
 	for (ui = 0; ui < NumCrimes(); ui++)
 	{
-		if (GetCrime(ui)->uiWhat == uiShop)
+		if ((GetCrime(ui)->uiWhat == uiShop) && (GetCrime(ui)->uiKind != CRM_CarTheft))
 		{
 			return false;
 		}

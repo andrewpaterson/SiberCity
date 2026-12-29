@@ -28,6 +28,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define PRISON_LOOKS		200		//Places along a step that are looked at.
 #define PRISON_TOWN			1500
 #define PRISON_THREADS		4
+#define PRISON_STARTS		(7 * 60 + 30)
+#define PRISON_SHUT			(16 * 60 + 17)	//To visitors.
 #define PRISON_HELD			14
 #define PRISON_NEAR			240		//Minutes.
 
@@ -54,6 +56,7 @@ struct STestHeld
 	int32	iAte;			//at a table,
 	int32	iYard;			//by something in the yard,
 	int32	iTalked;		//or at the glass with a visitor.
+	int32	iLate;			//Visitors who are still at it when there are none to be.
 };
 
 
@@ -380,6 +383,7 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 	SRoomSpot*		psSpot;
 	uint32			uiSpot;
 	uint16			uiTask;
+	uint16			uiWho;
 	int32			iMinute;
 	int32			i;
 
@@ -387,6 +391,10 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 	for (iMinute = 0; iMinute < MINUTES_IN_DAY; iMinute++)
 	{
 		TickMinutes(pcSimulation, 1);
+		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iMinute > PRISON_SHUT - PRISON_STARTS); uiWho++)
+		{
+			psSeen->iLate += (pcPeople->GetTaskOf(uiWho) == PTA_VisitPrison) ? 1 : 0;
+		}
 		for (i = 0; i < iIn; i++)
 		{
 			sCell = GetPlaceCell(pcPeople->GetPlace(puiWhos[i]));
@@ -421,7 +429,7 @@ static void TestLifeInPrison(CCityMaker* pcMaker, size uiPrison)
 	uint16					auiWhos[PRISON_HELD];
 	int32					iIn;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, (size)PRISON_TOWN, (size)0, PRISON_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, PRISON_STARTS, (size)PRISON_TOWN, (size)0, PRISON_THREADS);
 	iIn = PutInPrison(&pSimulation, auiWhos);
 	AssertInt(PRISON_HELD, iIn);
 	memset(&sSeen, 0, sizeof(STestHeld));
@@ -433,6 +441,7 @@ static void TestLifeInPrison(CCityMaker* pcMaker, size uiPrison)
 	AssertTrue(sSeen.iAte / iIn > 40);
 	AssertTrue(sSeen.iYard / iIn > 50);
 	AssertTrue(sSeen.iTalked > 20);
+	AssertInt(0, sSeen.iLate);
 	AssertTrue(sSeen.iGoing / iIn < 360);
 	pSimulation = NULL;
 	ORoot()->RemoveAll();

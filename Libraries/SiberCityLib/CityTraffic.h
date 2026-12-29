@@ -192,6 +192,7 @@ struct SCityVehicle
 	bool		bLetIn;			//It has the next junction's leave to cross it.
 	bool		bMakesWay;		//It's to one side of its lane, or on its way back, as one with its lights on goes past.  Or it's that one.
 	bool		bSlows;			//It went slower the last tick than the one before.
+	bool		bFlees;			//The police are after it, and it goes as they do with their lights on.
 	bool		bOffRoad;		//It's on its trip's way off the road, whether it's in a lane's line too or not.
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
 	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
@@ -302,6 +303,7 @@ public:
 	size				NumTrips(void) const;
 	bool				IsAbout(const SCityVehicle* psVehicle);
 	bool				IsUrgent(const SCityVehicle* psVehicle);
+	void				DriveAway(uint16 uiVehicle);
 	int32				GetQuicken(const SCityVehicle* psVehicle);
 	int32				GetTurnSpeed(const SCityVehicle* psVehicle);
 	SCityVehicle*		GetVehicle(size uiVehicle);

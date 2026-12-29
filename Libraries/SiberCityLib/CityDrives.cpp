@@ -31,7 +31,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_THERE			20		//From where it stands, that it's there already.
 #define DRIVE_JOIN_FAR		80		//From whoever would come along to where it stands.
 #define DRIVE_PARK_FAR		40		//From where they're going, that it's parked,
-#define DRIVE_PARK_WORK		70		//and by whoever drives for a living.
+#define DRIVE_PARK_WORK		70		//by whoever drives for a living,
+#define DRIVE_PARK_HELD		160		//and by an officer who brings somebody in, as they'd walk all the way otherwise.
 #define DRIVE_WALKS			15		//How far that is, usually.
 #define DRIVE_TICKS_ANY		1300	//As a trip usually takes, however far it is,
 #define DRIVE_TICKS_CELL	6		//and for each game cell.
@@ -112,7 +113,7 @@ bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= D
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they're to be driven in, what their work has for them to drive, or their household's.  Whoever's held only goes in what they're
+// What they've stolen, what they're to be driven in, what their work has for them to drive, or their household's unless that's stolen.  Whoever's held only goes in what they're
 // put in, and officers after somebody only in a car of theirs.  BEHAVIOUR_NONE if they've none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -120,6 +121,11 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 {
 	uint16	uiVehicle;
 
+	uiVehicle = mpcPeople->GetCarTakenBy(uiWho);
+	if (uiVehicle != BEHAVIOUR_NONE)
+	{
+		return uiVehicle;
+	}
 	uiVehicle = mpcPeople->GetLiftVehicle(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->IsSent(uiWho))
@@ -127,7 +133,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 		return uiVehicle;
 	}
 	uiVehicle = mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold);
-	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->FindStolenCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -137,7 +143,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 // street door of where its driver works, or of their home.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)); }
+bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle); }
 SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 {
 	if (mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household)
@@ -369,8 +375,14 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 {
 	uint16	uiDealer;
 	uint16	uiSoonest;
+	uint16	uiStolenTo;
 	int32	iFar;
 
+	if (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle)
+	{
+		uiStolenTo = mpcPeople->FindStolenCar(uiVehicle)->uiTo;
+		return mpcVehicles->IsFree(uiStolenTo) ? uiStolenTo : mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_WORK, false);
+	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
 		uiDealer = mpcPeople->GetDealerFor(uiWho);
@@ -389,6 +401,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 		return FindPlaceForHurt(uiVehicle, sTo, DRIVE_FETCHED_WALK);
 	}
 	iFar = IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
+	iFar = (mpcPeople->IsSent(uiWho) && !mpcPeople->IsHurryingTo(uiWho)) ? DRIVE_PARK_HELD : iFar;
 	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, IsByOwnPlace(uiVehicle, uiWho, sTo));
 }
 
@@ -720,7 +733,11 @@ void CCityDrives::Tick(void)
 		{
 			SetOff(uiVehicle);
 		}
-		else if ((psDrive->uiState == DR_Driving) && mpcTraffic->IsThere(psDrive->uiTraffic))
+		if ((psDrive->uiState == DR_Driving) && (psDrive->uiRiders > 0) && mpcPeople->IsDrivingAway(psDrive->auiRiders[0]))
+		{
+			mpcTraffic->DriveAway(psDrive->uiTraffic);
+		}
+		if ((psDrive->uiState == DR_Driving) && mpcTraffic->IsThere(psDrive->uiTraffic))
 		{
 			if (!mpcTraffic->IsStanding(mpcTraffic->GetVehicle(psDrive->uiTraffic)))
 			{

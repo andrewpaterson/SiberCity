@@ -1,0 +1,430 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// Which cars are stolen, where they're driven and left, and how whoever's they are have them back.
+//
+//////////////////////////////////////////////////////////////////////////
+#include "BaseLib/HashOf.h"
+#include "CityBehaviour.h"
+#include "CityMaker.h"
+
+
+#define CAR_CHANCE			96			//How much of which it is is chance, where 255 is how safe a street can be.
+#define CAR_STARTS			80			//Of 100, how often they get it to go,
+#define CAR_OPEN			15			//and how often it was left open.
+#define RIDE_LEAST			70			//Game cells that it's driven, as the crow flies,
+#define RIDE_MOST			240			//at most,
+#define RIDE_TRIES			64			//and places that are looked at for it.
+#define CAR_MISSED			60			//Minutes until whoever's it is finds it gone, at least,
+#define CAR_MISSED_MORE		420			//and how much longer it can be.
+#define CAR_FOUND			120			//The same until the police see it.
+#define CAR_FOUND_MORE		960
+#define CAR_TOWED			(3 * MINUTES_IN_DAY)	//That nobody has fetched it for.
+#define CAR_TOWED_AT		(4 * 60)
+#define CAR_TOWED_FAR		160			//Game cells from their home.
+#define RUN_OVER_ONE_IN		25			//Minutes of a chase in which somebody is, if there's anybody that near.
+#define RUN_OVER_NEAR		(TRAFFIC_CELL * 5 / 4)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What becomes of a car that somebody's taken, or NULL if nobody has.
+//
+//////////////////////////////////////////////////////////////////////////
+SStolenCar* CCityBehaviour::FindStolenCar(uint16 uiVehicle)
+{
+	size	ui;
+
+	for (ui = 0; ui < masStolenCars.NumElements(); ui++)
+	{
+		if (masStolenCars.Get(ui)->uiVehicle == uiVehicle)
+		{
+			return masStolenCars.Get(ui);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityBehaviour::NumStolenCars(void) const { return masStolenCars.NumElements(); }
+SStolenCar* CCityBehaviour::GetStolenCar(size ui) { return masStolenCars.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody has stolen and is driving, or is about to.  BEHAVIOUR_NONE if they haven't.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetCarTakenBy(uint16 uiWho)
+{
+	SCrime*	psCrime;
+
+	psCrime = (GetTaskOf(uiWho) == PTA_StealCar) ? FindCrimeBy(uiWho) : NULL;
+	return ((psCrime != NULL) && (psCrime->uiKind == CRM_CarTheft) && (psCrime->uiState == CRS_At)) ? psCrime->uiWhat : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a household's own, that stands where it can be driven from with nobody about to go in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCarToSteal(uint16 uiVehicle)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiFirst;
+	size			ui;
+
+	psVehicle = mcVehicles.Get(uiVehicle);
+	if ((psVehicle->uiOwnerKind != VO_Household) || mcVehicles.IsTaxi(psVehicle) || mcVehicles.IsLent(psVehicle) || (mcDrives.GetState(uiVehicle) != DR_None) || !mcDrives.GetWays()->IsReached(psVehicle->uiPlace) || (FindStolenCar(uiVehicle) != NULL))
+	{
+		return false;
+	}
+	for (ui = 0; ui < NumCrimes(); ui++)
+	{
+		if ((GetCrime(ui)->uiKind == CRM_CarTheft) && (GetCrime(ui)->uiWhat == uiVehicle))
+		{
+			return false;
+		}
+	}
+	uiFirst = mpHouseholds->Get(psVehicle->uiOwner)->uiFirst;
+	return (uiFirst != BEHAVIOUR_NONE) && !IsRobbedLately(uiFirst) && (GetSadness(uiFirst) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's parked where a street doesn't feel safe, and one of those near who'd take it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindCarTheft(SCrime* psDest)
+{
+	CArrayTemplate<uint16>	auiProne;
+	SInt32Vec2				sCell;
+	SPlace					sPlace;
+	uint16					uiVehicle;
+	uint16					uiBy;
+	int32					iScore;
+	int32					iBest;
+	bool					bDark;
+
+	if (mcDrives.GetWays() == NULL)
+	{
+		return false;
+	}
+	bDark = IsDark();
+	auiProne.Init();
+	FindProne(&auiProne);
+	iBest = INT32_MIN;
+	for (uiVehicle = 0; uiVehicle < mcVehicles.NumVehicles(); uiVehicle++)
+	{
+		if (!IsCarToSteal(uiVehicle))
+		{
+			continue;
+		}
+		sCell = mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell;
+		iScore = (int32)(HashMix32(GetMinuteOfAll() * 65599u + uiVehicle) % CAR_CHANCE) - mcLayers.GetSafety(sCell, bDark);
+		if (iScore <= iBest)
+		{
+			continue;
+		}
+		sPlace = GetStreetPlace(sCell);
+		uiBy = FindShopThief(sPlace, &auiProne);
+		if ((uiBy != BEHAVIOUR_NONE) && (GetPerson(uiBy)->uiHousehold != mcVehicles.Get(uiVehicle)->uiOwner))
+		{
+			iBest = iScore;
+			psDest->uiWho = uiBy;
+			psDest->uiWhat = uiVehicle;
+			psDest->uiAgainst = mpHouseholds->Get(mcVehicles.Get(uiVehicle)->uiOwner)->uiFirst;
+			psDest->sPlace = sPlace;
+		}
+	}
+	auiProne.Kill();
+	return iBest != INT32_MIN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere far enough off that it's worth the drive, with room for it, which the roads go to and home from again.  BEHAVIOUR_NONE if there isn't any.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindJoyRide(uint16 uiVehicle)
+{
+	SInt32Vec2	sFrom;
+	uint16		uiPlace;
+	uint32		uiChance;
+	int32		iFar;
+	int32		i;
+
+	sFrom = mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell;
+	uiChance = GetMinuteOfAll() * 131u + uiVehicle;
+	for (i = 0; i < RIDE_TRIES; i++)
+	{
+		uiChance = HashMix32(uiChance + 1);
+		uiPlace = (uint16)(uiChance % mcVehicles.NumOffRoads());
+		if (!mcVehicles.IsFree(uiPlace) || !mcDrives.GetWays()->IsReached(uiPlace))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(sFrom, mcDrives.GetWays()->GetFoot(uiPlace)->sCell);
+		if ((iFar >= RIDE_LEAST) && (iFar <= RIDE_MOST) && (mcDrives.GetWays()->GetTicks(mcVehicles.Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX) && (mcDrives.GetWays()->GetTicks(uiPlace, mcVehicles.Get(uiVehicle)->uiPlace) != INT32_MAX))
+		{
+			return uiPlace;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its door gives, or was left open.  It isn't theirs, but they drive it from now on.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::StartCar(SCrime* psCrime)
+{
+	SStolenCar	sCar;
+	int32		iWay;
+
+	if ((mcDrives.GetWays() == NULL) || (mcDrives.GetState(psCrime->uiWhat) != DR_None) || (FindStolenCar(psCrime->uiWhat) != NULL))
+	{
+		return WI_None;
+	}
+	iWay = Random(0, 99);
+	sCar.uiTo = (iWay < CAR_STARTS) ? FindJoyRide(psCrime->uiWhat) : (uint16)BEHAVIOUR_NONE;
+	if (sCar.uiTo == BEHAVIOUR_NONE)
+	{
+		return WI_None;
+	}
+	sCar.uiVehicle = psCrime->uiWhat;
+	sCar.uiBy = psCrime->uiWho;
+	sCar.uiSince = muiNow;
+	sCar.uiState = SC_Taken;
+	masStolenCars.Add(&sCar);
+	return (uint8)((iWay < CAR_OPEN) ? WI_Open : WI_Forced);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once a minute.  Whoever's it is finds it gone some hours later, and tells the police.  They see it sooner or later where it was left, or as soon as
+// they have whoever took it, and then it can be fetched.  If nobody can it's towed home by night.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassStolenCars(void)
+{
+	SStolenCar*		psCar;
+	SOwnedVehicle*	psVehicle;
+	uint16			uiFirst;
+	uint16			uiAway;
+	size			ui;
+
+	for (ui = masStolenCars.NumElements(); ui > 0; ui--)
+	{
+		psCar = masStolenCars.Get(ui - 1);
+		psVehicle = mcVehicles.Get(psCar->uiVehicle);
+		uiFirst = (psVehicle->uiOwnerKind == VO_Household) ? mpHouseholds->Get(psVehicle->uiOwner)->uiFirst : (uint16)BEHAVIOUR_NONE;
+		if (uiFirst == BEHAVIOUR_NONE)
+		{
+			masStolenCars.RemoveAt(ui - 1);
+			continue;
+		}
+		uiAway = (uint16)(muiNow - psCar->uiSince);
+		if ((psCar->uiState == SC_Taken) && ((uiAway >= CAR_MISSED + HashMix32(psCar->uiVehicle + (uint32)psCar->uiBy * 0x10000) % CAR_MISSED_MORE) || (FindCaseOf(psCar->uiBy, CS_Caught) != NULL)))
+		{
+			psCar->uiState = SC_Missed;
+			psCar->uiSince = muiNow;
+			AddRobbed(uiFirst, CRM_CarTheft);
+		}
+		else if ((psCar->uiState == SC_Missed) && (mcDrives.GetState(psCar->uiVehicle) == DR_None) && ((uiAway >= CAR_FOUND + HashMix32(psCar->uiVehicle * 31u + psCar->uiBy) % CAR_FOUND_MORE) || (FindCaseOf(psCar->uiBy, CS_Caught) != NULL)))
+		{
+			psCar->uiState = SC_Found;
+			psCar->uiSince = muiNow;
+		}
+		else if ((psCar->uiState == SC_Found) && (uiAway >= CAR_TOWED) && (muiMinute == CAR_TOWED_AT))
+		{
+			TowHome(psCar->uiVehicle, uiFirst);
+			masStolenCars.RemoveAt(ui - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To where there's room near where they live, or it stays where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::TowHome(uint16 uiVehicle, uint16 uiWho)
+{
+	uint16	uiTo;
+
+	uiTo = HasHome(uiWho) ? mcVehicles.FindPlace(GetHomeCell(uiWho), CAR_TOWED_FAR) : (uint16)BEHAVIOUR_NONE;
+	if ((uiTo == BEHAVIOUR_NONE) || (mcDrives.GetState(uiVehicle) != DR_None))
+	{
+		return;
+	}
+	if (msParts.pcTraffic != NULL)
+	{
+		msParts.pcTraffic->TakeAway(mcVehicles.Get(uiVehicle)->uiPlace);
+	}
+	mcVehicles.MoveTo(uiVehicle, uiTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's been found, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SStolenCar* CCityBehaviour::FindFoundCar(uint16 uiHousehold)
+{
+	SStolenCar*		psCar;
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+
+	for (ui = 0; ui < masStolenCars.NumElements(); ui++)
+	{
+		psCar = masStolenCars.Get(ui);
+		psVehicle = mcVehicles.Get(psCar->uiVehicle);
+		if ((psCar->uiState == SC_Found) && (psVehicle->uiOwnerKind == VO_Household) && (psVehicle->uiOwner == uiHousehold))
+		{
+			return psCar;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCarToFetch(uint16 uiHousehold) { return (mcDrives.GetWays() != NULL) && (FindFoundCar(uiHousehold) != NULL); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're by it, and it's theirs to drive again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::TakeCarBack(uint16 uiWho)
+{
+	SStolenCar*	psCar;
+
+	psCar = FindFoundCar(GetPerson(uiWho)->uiHousehold);
+	if (psCar == NULL)
+	{
+		return false;
+	}
+	masStolenCars.RemoveAt((size)(psCar - masStolenCars.Get(0)));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a car that's been stolen is driven to, or where it was found.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
+{
+	SStolenCar*	psCar;
+	uint16		uiPlace;
+
+	if (uiAt == PAT_JoyRide)
+	{
+		psCar = (GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) ? FindStolenCar(GetCarTakenBy(uiWho)) : NULL;
+		uiPlace = (psCar != NULL) ? psCar->uiTo : (uint16)BEHAVIOUR_NONE;
+	}
+	else
+	{
+		psCar = FindFoundCar(GetPerson(uiWho)->uiHousehold);
+		uiPlace = (psCar != NULL) ? mcVehicles.Get(psCar->uiVehicle)->uiPlace : (uint16)BEHAVIOUR_NONE;
+	}
+	if ((uiPlace == BEHAVIOUR_NONE) || (mcDrives.GetWays() == NULL))
+	{
+		return false;
+	}
+	psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(uiPlace)->sCell);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody drives a stolen car with the police after them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsDrivingAway(uint16 uiWho) { return (GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) && (FindCaseOf(uiWho, CS_Sent) != NULL) && IsArrestTask(GetTaskOf(FindCaseOf(uiWho, CS_Sent)->uiOfficer)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not in a car on the road, nor on a bus or a train between stops.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::MayBeCaught(uint16 uiWho) { return !mcWalkers.IsWalking(uiWho) || (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every tick.  Now and then, while the police are after one, somebody grown who walks beside the road is run over.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassGetaways(void)
+{
+	SStolenCar*		psCar;
+	SCityVehicle*	psVehicle;
+	SInt32Vec2		sFeet;
+	uint16			uiTraffic;
+	uint16			uiWho;
+	size			ui;
+	size			uiWalking;
+
+	for (ui = 0; ui < masStolenCars.NumElements(); ui++)
+	{
+		psCar = masStolenCars.Get(ui);
+		uiTraffic = (psCar->uiState == SC_Taken) ? mcDrives.GetTraffic(psCar->uiVehicle) : (uint16)CITY_NONE;
+		if ((uiTraffic == CITY_NONE) || !IsDrivingAway(psCar->uiBy) || (HashMix32((uint32)psCar->uiVehicle * 0x10000 + GetMinuteOfAll()) % RUN_OVER_ONE_IN != 0))
+		{
+			continue;
+		}
+		psVehicle = msParts.pcTraffic->GetVehicle(uiTraffic);
+		for (uiWalking = 0; (uiWalking < mcWalkers.NumWalking()) && (psVehicle->iSpeed > 0); uiWalking++)
+		{
+			uiWho = mcWalkers.GetWalking(uiWalking);
+			sFeet.Init(mcWalkers.Get(uiWho)->sPlace.x, mcWalkers.Get(uiWho)->sPlace.y);
+			if ((Greater(abs(sFeet.x - psVehicle->sPlace.x), abs(sFeet.y - psVehicle->sPlace.y)) <= RUN_OVER_NEAR) && (uiWho != psCar->uiBy) && IsInStreet(uiWho) && MayBeRobbed(uiWho) && CanGoDown(uiWho) && GoDown(uiWho, HB_Vehicle))
+			{
+				break;
+			}
+		}
+	}
+}

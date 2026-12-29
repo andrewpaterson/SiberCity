@@ -133,6 +133,27 @@ struct SOwnedVehicle
 DATA_OF_FIXED_WIDTH(SOwnedVehicle, 16);
 
 
+//How it is with a car that somebody's stolen.
+enum EStolenCar
+{
+	SC_Taken,		//Whoever's it is doesn't know yet.
+	SC_Missed,		//They've told the police.
+	SC_Found,		//It's known where it is.
+};
+
+
+struct SStolenCar
+{
+	uint16	uiVehicle;	//An SOwnedVehicle.
+	uint16	uiBy;
+	uint16	uiSince;	//The minute that it came to be so.
+	uint16	uiTo;		//The place that it's driven to.
+	uint16	uiState;	//EStolenCar.
+};
+
+DATA_OF_FIXED_WIDTH(SStolenCar, 10);
+
+
 //Somebody who's been told the code of a door that isn't theirs.
 struct SToldCode
 {
