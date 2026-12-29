@@ -15,7 +15,7 @@ Must be redrawn
   - Walkers only go along the streets' two directions, and whoever fights or talks faces the nearest of four sides
     (uiFacing is an ECitySide). The game has to turn them twelve ways before more than the aisle is seen.
   - The drifter's painted standing, walking, running and carrying as a sample. Everybody else waits for the user's look at
-    it. README.md there, "On their feet, all twelve ways", says how: about 15 to 20 generations a person.
+    it. README.md there, "On their feet, all twelve ways", says how: from skeletons, about 50 generations a person.
   - Nobody shoots yet: weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
 - Every large tree and pavement tree, in layers (the user's decision, 2026-12-29). They're TreeBuilder's drawings with fewer
   colours, and PixelLab is to repaint their trunks and branches: 24 trees in five states of health and four turns, so 480

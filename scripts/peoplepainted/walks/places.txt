@@ -2,10 +2,6 @@ worker,Walking,front,3,3
 worker,Walking,back,-3,2
 worker,Running,front,4,4
 worker,Running,back,-4,4
-drifter,Walking,front,2,3
-drifter,Walking,back,-3,2
-drifter,Running,front,4,4
-drifter,Running,back,-4,4
 executive,Walking,front,3,2
 executive,Walking,back,-3,1
 executive,Running,front,4,3

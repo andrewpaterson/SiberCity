@@ -74,9 +74,6 @@ protected:
 	bool		MakeArms(const SGuideWanted* psWanted);				//Raised, reaching and pocketed, on painted bodies.
 	bool		MakeLying(const SGuideWanted* psWanted);
 	bool		MakeTurned(const SGuideWanted* psWanted);			//Sitting, facing the ways between.
-	bool		MakeTurnedStanding(const SGuideWanted* psWanted);
-	bool		MakeTurnedSteps(const SGuideWanted* psWanted);
-	bool		MakeTurnedStarts(const SGuideWanted* psWanted);
 	bool		MakeStarts(const SGuideWanted* psWanted);			//The first frame of each walk and run.
 	bool		MakeRuns(const SGuideWanted* psWanted);
 	bool		MakeWalksBehind(const SGuideWanted* psWanted);

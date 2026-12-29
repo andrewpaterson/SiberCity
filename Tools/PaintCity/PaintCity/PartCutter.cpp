@@ -144,6 +144,11 @@ void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel, b
 		}
 		mcOwnHead.Set(s.At() - msHead, s.t);
 	}
+	if (bChin)
+	{
+		//A hand that's swung up beside it is as much their skin's colour as their face.
+		KeepBiggest(&mcOwnHead);
+	}
 }
 
 

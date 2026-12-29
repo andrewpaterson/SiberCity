@@ -33,7 +33,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SCommand	gasPeopleCommands[] =
 {
-	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, turned, turned-standing, turned-steps, turned-starts, runs, walks-behind, walks-in-front, packs or things"},
+	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, turned, runs, walks-behind, walks-in-front, packs or things"},
 	{"guides",	0,	MakeOutfitGuides,	"",				"the outfits to paint: scripts/peoplemodels/painted/outfits <n> guide.png"},
 	{"painted",	0,	ListPaintedParts,	"",				"how much of each garment was painted the colour it's meant to be"},
 	{"finish",	0,	MakePeopleSheets,	"[styles...]",	"every part's sheet in every pose, or only those styles', and PeopleTables.h and .cpp"},

@@ -32,6 +32,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CUT_AT_ONCE		8				//Frames of someone that are one thread's job.
 #define THIGH		12		//How far under the hips a hand can hang.
 #define OFF_THIGH	90		//How different from every colour of their thighs what isn't theirs is.
+#define SLIVER		3			//Less wide than this beside a head isn't a shoulder.
+#define SLIVER_LOW	3			//How far under their head's joint one can be.
+#define FILL_FAR	6			//How far off what's painted beside something filled in can be.
+#define LOOSE_CUFF	14			//Fewer pixels than this on their own aren't an arm or a boot.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
 #define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
 
@@ -105,6 +109,10 @@ void CPaintedEveryone::CutPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 
 	cCutout.Init(&mcPaintings, ePerson, iSide != 0, &maasPoses[ePerson][iSide]);
 	cCutout.Cut();
+	if (IsTurnedPose(&mcPaintings, ePerson, iSide, FP_StandingForward, 0))
+	{
+		maasPoses[ePerson][iSide].ac[FP_StandingForward] = GetTurnedPose(&mcPaintings, ePerson, iSide, FP_StandingForward, 0);
+	}
 }
 
 
@@ -128,12 +136,23 @@ void CPaintedEveryone::CleanPersonsSteps(EPaintedPerson ePerson, int32 iGaitAndS
 	CAnimatedSteps	cAnimated;
 	SPersonSteps*	psDest;
 	EGait			eGait;
+	int32			iSide;
+	int32			i;
 	bool			bBack;
 
 	eGait = (EGait)(iGaitAndSide / PAINTED_SIDES);
-	bBack = iGaitAndSide % PAINTED_SIDES != 0;
-	psDest = &maaasSteps[ePerson][eGait][bBack ? 1 : 0];
-	if (HasPaintedSteps(&mcPaintings, ePerson, eGait, bBack))
+	iSide = iGaitAndSide % PAINTED_SIDES;
+	bBack = iSide != 0;
+	psDest = &maaasSteps[ePerson][eGait][iSide];
+	if (IsTurnedPose(&mcPaintings, ePerson, iSide, GetGaitPose(eGait), 1))
+	{
+		psDest->szNote[0] = 0;
+		for (i = 0; i < FIGURE_STEPS; i++)
+		{
+			psDest->ac[i] = GetTurnedPose(&mcPaintings, ePerson, iSide, GetGaitPose(eGait), i + 1);
+		}
+	}
+	else if (HasPaintedSteps(&mcPaintings, ePerson, eGait, bBack))
 	{
 		cPainted.Init(&mcPaintings, ePerson, eGait, bBack);
 		cPainted.Make(psDest);
@@ -385,7 +404,7 @@ void CPaintedEveryone::MakePersonsTurned(EPaintedPerson ePerson, int32 iFace)
 	}
 	cCutter.CutTurned(&asCut[1], SwapTurnedArms(&mcPaintings, ePerson, iWay, FP_SittingForward, FP_SittingInLap, cSitting), FP_SittingForward);
 	cParts.MakeFrame(psDest->Get(FP_SittingForward), &asCut[1], FP_SittingForward, 0, false);
-	MakePersonsTurnedUp(ePerson, iFace);
+	MakeTurnedUp(psDest, ePerson, iWay);
 }
 
 
@@ -394,6 +413,148 @@ void CPaintedEveryone::MakePersonsTurned(EPaintedPerson ePerson, int32 iFace)
 // Their top was filled in behind their head as it was painted here.  Where that was past the head that they're drawn with, what's outermost of
 // it goes: a chin's shape in their jacket's colour.
 //
+//////////////////////////////////////////////////////////////////////////
+//
+// A sliver of a collar that stands up right beside their head.
+//
+//////////////////////////////////////////////////////////////////////////
+//
+// What isn't joined to the rest of them, as a cuff that shows past their head isn't, and a pixel that sticks out by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static void RemoveSpecks(SGameFrame* psFrame, const CGamePixels& cHead)
+{
+	static const SPoint	asBeside[] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+	SPoint				asFrom[CP_Max];
+	CPointSet			cAll;
+	CPointSet			cDone;
+	CPointSet			cGone;
+	CListOf<SPoint>		cPiece;
+	int32				iBeside;
+	int32				i;
+
+	asFrom[CP_Legs] = {0, 0};
+	asFrom[CP_Top] = psFrame->sJoints.sHips;
+	asFrom[CP_Pack] = psFrame->sJoints.sHips;
+	asFrom[CP_Head] = psFrame->sJoints.sHips + psFrame->sJoints.sHead;
+	for (i = 0; i < CP_Max; i++)
+	{
+		for (const SPixelOf<SGamePaint>& s : (i == CP_Head) ? cHead : psFrame->ac[i])
+		{
+			cAll.Add(s.At() + asFrom[i]);
+		}
+	}
+	for (const SPoint& s : cAll)
+	{
+		iBeside = 0;
+		for (const SPoint& sWay : asBeside)
+		{
+			iBeside += cAll.Has(s + sWay);
+		}
+		if (iBeside <= 1)
+		{
+			cGone.Add(s);
+		}
+		if (cDone.Has(s))
+		{
+			continue;
+		}
+		cPiece = CListOf<SPoint>();
+		cPiece.Add(s);
+		cDone.Add(s);
+		for (i = 0; i < (int32)cPiece.Num(); i++)
+		{
+			for (const SPoint& sWay : asBeside)
+			{
+				if (cAll.Has(cPiece[i] + sWay) && !cDone.Has(cPiece[i] + sWay))
+				{
+					cDone.Add(cPiece[i] + sWay);
+					cPiece.Add(cPiece[i] + sWay);
+				}
+			}
+		}
+		if (cPiece.Num() < LOOSE_CUFF)
+		{
+			for (const SPoint& sPiece : cPiece)
+			{
+				cGone.Add(sPiece);
+			}
+		}
+	}
+	for (i = 0; i < CP_Head; i++)
+	{
+		psFrame->ac[i].RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cGone.Has(s.At() + asFrom[i]); });
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+static void TrimBesideHead(CGamePixels* pcPart, const SPoint& sHead, const CGamePixels& cHead)
+{
+	CPointSet		cSeen;
+	CPointSet		cGone;
+	int32			iLeft;
+	int32			iRight;
+
+	for (const SPixelOf<SGamePaint>& s : *pcPart)
+	{
+		if (cHead.Get(s.At() - sHead) == NULL)
+		{
+			cSeen.Add(s.At());
+		}
+	}
+	for (const SPoint& s : cSeen)
+	{
+		for (iLeft = s.x; cSeen.Has({iLeft - 1, s.y}); iLeft--)
+		{
+		}
+		for (iRight = s.x; cSeen.Has({iRight + 1, s.y}); iRight++)
+		{
+		}
+		if ((s.y <= sHead.y + SLIVER_LOW) && (iRight - iLeft < SLIVER) && ((cHead.Get(SPoint{iLeft - 1, s.y} - sHead) != NULL) || (cHead.Get(SPoint{iRight + 1, s.y} - sHead) != NULL)))
+		{
+			cGone.Add(s);
+		}
+	}
+	pcPart->RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cGone.Has(s.At()); });
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What was filled in behind their head and shows past the one that they're drawn with has the colours of what's painted beside it: from
+// behind it could be the lit edge of a collar that's only in front.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PaintBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, const CGamePixels& cHead)
+{
+	CPixelMap<SGamePaint>	cPainted;
+	const SGamePaint*		psNearest;
+	SPoint					sHead;
+
+	sHead = psFrame->sJoints.sHead;
+	for (const SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
+	{
+		if (!cCutter.IsOwnHead(s.At() - sHead))
+		{
+			cPainted.Set(s.At(), s.t);
+		}
+	}
+	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
+	{
+		if (cCutter.IsOwnHead(s.At() - sHead) && (cHead.Get(s.At() - sHead) == NULL))
+		{
+			psNearest = GetNearest(cPainted, s.At(), FILL_FAR);
+			if (psNearest != NULL)
+			{
+				s.t.sPaint = psNearest->sPaint;
+				s.t.uiWhose = psNearest->uiWhose;
+			}
+		}
+	}
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 static void TrimBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, const CGamePixels& cHead)
 {
@@ -472,62 +633,77 @@ static void CleanThighs(SGameFrame* psFrame, const CGamePixels& cStanding)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The head that they stand with is the one that they have in everything.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPaintedEveryone::MakeTurnedFrame(EPaintedPerson ePerson, int32 iFace, EFigurePose ePose, int32 iStep, const CPixels& cPixels)
+void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iStep, const CPixels& cPixels)
 {
 	const STurnedWay*	psWay;
 	CPartCutter			cCutter;
 	CGameParts			cParts;
 	SCutPerson			sCut;
+	CGamePixels			cHead;
 
-	psWay = &gasTurnedWays[gauiTurnedCells[iFace]];
+	psWay = &gasTurnedWays[iWay];
+	cHead = psDest->Get(FP_Standing)->ac[CP_Head];
 	cCutter.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
 	cParts.Init(&mcPaintings, ePerson, psWay->bBack, psWay->fTurn);
 	cCutter.CutTurned(&sCut, cPixels, ePose, Greater(0, iStep - 1));
-	cParts.MakeFrame(maasTurned[ePerson][iFace].Get(ePose, iStep), &sCut, ePose, iStep, false);
-	TrimBehindHead(maasTurned[ePerson][iFace].Get(ePose, iStep), cCutter, maasTurned[ePerson][iFace].Get(FP_Standing)->ac[CP_Head]);
+	*psDest->Get(ePose, iStep) = SGameFrame();
+	cParts.MakeFrame(psDest->Get(ePose, iStep), &sCut, ePose, iStep, ePose == FP_Standing);
+	if ((ePose == FP_Standing) && (iWay < FIGURE_SIDES))
+	{
+		//Which was mended already.
+		psDest->Get(FP_Standing)->ac[CP_Head] = cHead;
+	}
+	TrimBehindHead(psDest->Get(ePose, iStep), cCutter, psDest->Get(FP_Standing)->ac[CP_Head]);
+	for (ECutPart ePart : {CP_Top, CP_Pack})
+	{
+		TrimBesideHead(&psDest->Get(ePose, iStep)->ac[ePart], psDest->Get(ePose, iStep)->sJoints.sHead, psDest->Get(FP_Standing)->ac[CP_Head]);
+	}
+	PaintBehindHead(psDest->Get(ePose, iStep), cCutter, psDest->Get(FP_Standing)->ac[CP_Head]);
+	RemoveSpecks(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Head]);
 	if (iStep != 0)
 	{
-		CleanThighs(maasTurned[ePerson][iFace].Get(ePose, iStep), maasTurned[ePerson][iFace].Get(FP_Standing)->ac[CP_Legs]);
+		CleanThighs(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Legs]);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever carries something as they go has the top that they stand and hold it with, and stands on the legs that they do without it: what was
-// painted of a hand that hung down is on the others.
+// Whoever carries something as they go has the top that they stand and hold it with, and stands on the legs that they do without it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPaintedEveryone::MakePersonsTurnedUp(EPaintedPerson ePerson, int32 iFace)
+void CPaintedEveryone::MakeTurnedUp(SGamePerson* psDest, EPaintedPerson ePerson, int32 iWay)
 {
 	static const EFigurePose	aaeSteps[][2] = {{FP_Walking, FP_WalkingForward}, {FP_Running, FP_RunningForward}};
-	CPixels						cPixels;
-	int32						iWay;
+	static const EFigurePose	aeStood[] = {FP_Standing, FP_StandingForward};
 	int32						iStep;
 
-	if (!IsTurnedStanding(&mcPaintings, ePerson))
+	if (!IsTurnedPose(&mcPaintings, ePerson, iWay, FP_StandingForward, 0))
 	{
 		return;
 	}
-	iWay = gauiTurnedCells[iFace];
-	cPixels = GetTurnedStanding(&mcPaintings, ePerson, iFace);
-	MakeTurnedFrame(ePerson, iFace, FP_Standing, 0, cPixels);
-	MakeTurnedFrame(ePerson, iFace, FP_StandingForward, 0, SwapTurnedArms(&mcPaintings, ePerson, iWay, FP_StandingForward, FP_Standing, cPixels));
-	LendPose(&maasTurned[ePerson][iFace], FP_StandingForward, FP_Standing, true);
+	for (EFigurePose ePose : aeStood)
+	{
+		if (IsTurnedPose(&mcPaintings, ePerson, iWay, ePose, 0))
+		{
+			MakeTurnedFrame(psDest, ePerson, iWay, ePose, 0, GetTurnedPose(&mcPaintings, ePerson, iWay, ePose, 0));
+		}
+	}
+	LendPose(psDest, FP_StandingForward, FP_Standing, true);
 	for (const EFigurePose* aeSteps : aaeSteps)
 	{
-		if (!IsTurnedGait(&mcPaintings, ePerson, iFace, aeSteps[0]))
+		if (!IsTurnedPose(&mcPaintings, ePerson, iWay, aeSteps[0], 1))
 		{
 			continue;
 		}
 		for (iStep = 1; iStep <= FIGURE_STEPS; iStep++)
 		{
-			cPixels = GetTurnedStep(&mcPaintings, ePerson, iFace, aeSteps[0], iStep);
-			MakeTurnedFrame(ePerson, iFace, aeSteps[0], iStep, cPixels);
+			MakeTurnedFrame(psDest, ePerson, iWay, aeSteps[0], iStep, GetTurnedPose(&mcPaintings, ePerson, iWay, aeSteps[0], iStep));
 		}
-		LendPose(&maasTurned[ePerson][iFace], aeSteps[1], FP_StandingForward, false);
+		LendPose(psDest, aeSteps[1], FP_StandingForward, false);
 	}
 }
 
@@ -549,6 +725,8 @@ void CPaintedEveryone::MakeTurned(void)
 void CPaintedEveryone::LendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
 {
 	LendPoses(&maasGame[ePerson][iSide], ePerson, iSide != 0, IsPaintedTurned(&mcPaintings, ePerson));
+	MakeTurnedUp(&maasGame[ePerson][iSide], ePerson, iSide);		//For whoever borrows from them.
+
 }
 
 
@@ -676,6 +854,27 @@ void CPaintedEveryone::MendPoses(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakePersonsUp(EPaintedPerson ePerson, int32 iSide)
+{
+	MakeTurnedUp(&maasGame[ePerson][iSide], ePerson, iSide);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// After everything's mended, as they were painted right all the way round.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakeUp(void)
+{
+	ForEveryone(&CPaintedEveryone::MakePersonsUp, PAINTED_SIDES, PN_Whole);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::CutPacks(void)
 {
 	CPackPainter	cPainter;
@@ -718,6 +917,7 @@ void CPaintedEveryone::Make(bool bMended)
 		MendHeads();
 		MendPoses();
 	}
+	MakeUp();
 }
 
 

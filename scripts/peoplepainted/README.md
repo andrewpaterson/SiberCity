@@ -118,37 +118,32 @@ generations for a whole person.
 
 ## On their feet, all twelve ways
 
-Whoever has `painted/<name> standing turned x.png` is drawn standing, walking and running the four ways between as well, and
-carrying something. The drifter's the only one so far. It's about 15 generations for one take of everything:
+Whoever has `walks/<name> StandingForward turned <way> x.png` is drawn standing, walking, running and carrying something from pictures
+that PixelLab painted from skeletons, in all twelve ways. The drifter's the only one so far. A way is `front` or `back`, which are the
+two that everybody's painted, or 0 to 3 for the four between, and the other six are those in a mirror.
 
-1. `guide turned-standing <name>`, and two or three `edit`s of it, as sitting is done: `painted/<name> standing turned x.png`.
-2. `guide turned-steps <name>`, which has that standing and the first step of each way over the figure, and an `edit` or two of
-   each: `painted/<name> walk turned x.png` and `run`.
-3. `guide turned-starts <name>` cuts those into `walks/<name> Walking turned <way> x.png` and `Running`. `animate` each of the
-   eight with 8 frames that end on the first: `walks/<name> Walking turned <way> frame<step> x.png`, 1 to 8.
+PixelLab only knows eight compass directions, and none of the twelve is one of those: they're 15, 45, 75, 105, 135 and 165 degrees
+from facing us. Told in words, or over a figure, it paints the nearest of the eight. It keeps to a skeleton, though.
+`people sticks <pose> <people...>` draws them as stick figures at the true angles, and writes where each of their joints is.
+`skeleton` in `pixellab.lua` takes one finished picture with its joints, and a skeleton for each picture that's wanted. A run's 3
+generations, and it's about 50 for one person:
 
-Two of the ways are nearly from the side, and the guides turn whoever it is a good deal less there than they're turned in the game,
-so that some of their chest shows in one and some of their back in the other. Turned all the way, both were painted square on from
-the side and looked the same. Say in the prompt which of the two shows the front of what they wear and which the back and the
-pack, and look at each step for it: some takes turn round halfway.
+1. Standing: from heading 3, which is the front that's painted already, round all twelve, and the same from heading 9, the back.
+   Take the ways that face us from the first and the others from the second: started from the front, what's on their back loses its
+   lights. Each way's there twice, once in a mirror, so take the better.
+2. Carrying: the same two runs with the skeletons of `people sticks StandingForward`.
+3. Walking and running, one run each for each of the six ways: from the one standing that way, and the eight steps of
+   `people sticks Walking` or `Running`.
 
-**With skeletons.** PixelLab only knows eight compass directions, and none of the twelve is one of those: they're 15, 45, 75, 105,
-135 and 165 degrees from facing us. Told in words, or over a figure, it paints the nearest of the eight. It keeps to a skeleton,
-though. `people sticks <pose> <people...>` draws them as stick figures at the true angles, and writes where each of their joints is.
-`skeleton` in `pixellab.lua` takes one finished picture with its joints, and a skeleton for each picture that's wanted:
-
-- Standing: from the way that's painted already, heading 3, round all twelve and back to it. It's 12 pictures and 3 generations,
-  all in the same clothes. Each way's there twice, once in a mirror, so take the better.
-- Walking and running: from the one standing that way, and the eight steps of `people sticks Walking`. 3 generations a way.
+They're kept as `walks/<name> <pose> turned <way> x.png`, and `<pose> turned <way> frame<step> x.png` for a step, 1 to 8. They're
+used where they are in their picture, as the skeletons are the figure's own.
 
 Lay the skeleton over the start picture first: they have to line up. Clean the start too: a smudge between its boots came back as a
-shadow in every step, whatever was said. This was tried on the drifter and isn't used yet.
+shadow in every step, whatever was said.
 
-The steps were painted over the figure one by one at first, four to a sheet, and their clothes changed from one step to the next. An
-animation keeps them the same and steps off each foot in turn, and it kept whoever goes straight away from us that way, run
-and all.
-
-The head's the one that they sit with, so it never changes. Whoever carries something as they go has the top that they stand and
+The front and the back are painted this way as well, and not left as they were, or their boots and jacket change as they turn. They
+go in after everything else is mended, as they don't need it. From in front and behind they keep the head that they had, and the
+ways between have the one that they were painted standing with. Whoever carries something as they go has the top that they stand and
 hold it with. `going <people...>` draws all of it as the game does.
 
 ## Where it's done

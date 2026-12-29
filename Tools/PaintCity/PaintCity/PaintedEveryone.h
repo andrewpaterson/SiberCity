@@ -84,6 +84,7 @@ public:
 	void			MendLegs(void);					//Trousers from behind.
 	void			CutParts(void);					//Everyone into head, top, legs and pack, but for those lying.
 	void			MakeParts(void);				//What the game draws them from, as it was painted.
+	void			MakeUp(void);					//The two ways that everybody's painted, for whoever was painted on their feet from skeletons.
 	void			MakeTurned(void);				//Whoever's painted the ways between, as the game draws them.
 	void			CutPacks(void);					//What nobody was painted with on, from people as they were painted.
 	void			MendParts(void);				//What goes wrong between one step and the next.
@@ -108,8 +109,9 @@ protected:
 	void			CutPersonsParts(EPaintedPerson ePerson, int32 iPart);
 	void			MakePersonsParts(EPaintedPerson ePerson, int32 iPart);
 	void			MakePersonsTurned(EPaintedPerson ePerson, int32 iFace);
-	void			MakeTurnedFrame(EPaintedPerson ePerson, int32 iFace, EFigurePose ePose, int32 iStep, const CPixels& cPixels);	//From step 1, or 0 for a pose.
-	void			MakePersonsTurnedUp(EPaintedPerson ePerson, int32 iFace);			//On their feet.
+	void			MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, int32 iStep, const CPixels& cPixels);	//From step 1, or 0 for a pose.
+	void			MakePersonsUp(EPaintedPerson ePerson, int32 iSide);
+	void			MakeTurnedUp(SGamePerson* psDest, EPaintedPerson ePerson, int32 iWay);		//On their feet, if that was painted from skeletons.
 	EFigurePose		GetPaintedPose(EPaintedPerson ePerson, EFigurePose ePose) const;	//What pose of the figure they were painted over.
 	void			LendPersonsPoses(EPaintedPerson ePerson, int32 iSide);
 	void			MendPersonsParts(EPaintedPerson ePerson, int32 iPart);
