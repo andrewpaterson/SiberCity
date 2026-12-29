@@ -57,6 +57,7 @@ void CAreaGlow::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 	masFrames.Init();
 	masLights.Init();
 	masReaches.Init();
+	mcHeadlights.Init(iWidth, iHeight);
 	mauiLight.Init();
 	mauiLight.AddNum((size)iWidth * iHeight * 3);
 	mauiLight.Zero();
@@ -70,6 +71,7 @@ void CAreaGlow::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 void CAreaGlow::Kill(void)
 {
 	mauiLight.Kill();
+	mcHeadlights.Kill();
 	masReaches.Kill();
 	masLights.Kill();
 	masFrames.Kill();
@@ -86,6 +88,7 @@ void CAreaGlow::Clear(void)
 {
 	masReaches.ReInit();
 	masLights.ReInit();
+	mcHeadlights.Clear();
 }
 
 
@@ -95,6 +98,7 @@ void CAreaGlow::Clear(void)
 //////////////////////////////////////////////////////////////////////////
 size CAreaGlow::NumLights(void) const { return masLights.NumElements(); }
 SAreaLight* CAreaGlow::GetLight(size uiLight) { return masLights.Get(uiLight); }
+CHeadlights* CAreaGlow::GetHeadlights(void) { return &mcHeadlights; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -301,11 +305,16 @@ void CAreaGlow::Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGrou
 void CAreaGlow::MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd)
 {
 	size	ui;
+	int32	y;
 
 	memset(mauiLight.GetData() + (size)iTop * miWidth * 3, 0, (size)(iEnd - iTop) * miWidth * 3);
 	for (ui = 0; ui < masReaches.NumElements(); ui++)
 	{
 		Shed(masReaches.Get(ui), pcDepths, iTop, iEnd);
+	}
+	for (y = iTop; y < iEnd; y++)
+	{
+		mcHeadlights.LightRow(mauiLight.GetData() + (size)y * miWidth * 3, pcDepths->GetRow(y), 0, y, miWidth);
 	}
 }
 
@@ -549,17 +558,15 @@ void CAreaGlow::Light(int32 x, int32 y, ARGB32* psColour)
 void CAreaGlow::LightPixels(ARGB32* psColours, const int32* piDepths, int32 x, int32 y, int32 iPixels)
 {
 	SGlowReach*	psReach;
-	int32		aaiLight[GLOW_PIXELS][3];
-	uint8		auiLight[3];
+	uint8		aauiLight[GLOW_PIXELS][3];
 	size		ui;
 	int32		iFrom;
 	int32		iTo;
 	int32		iLight;
 	int32		i;
 	int32		iPart;
-	bool		bAny;
 
-	bAny = false;
+	memset(aauiLight, 0, (size)iPixels * sizeof(aauiLight[0]));
 	for (ui = 0; ui < masReaches.NumElements(); ui++)
 	{
 		psReach = masReaches.Get(ui);
@@ -567,30 +574,22 @@ void CAreaGlow::LightPixels(ARGB32* psColours, const int32* piDepths, int32 x, i
 		{
 			continue;
 		}
-		if (!bAny)
-		{
-			memset(aaiLight, 0, (size)iPixels * sizeof(aaiLight[0]));
-			bAny = true;
-		}
 		GetAcross(psReach, y, &iFrom, &iTo);
 		for (i = Greater(0, iFrom - x); i < Lesser(iPixels, iTo - x); i++)
 		{
 			iLight = (piDepths[i] < 0) ? 0 : GetLightAt(psReach, (piDepths[i] - psReach->psLight->iDepth - psReach->psSign->iDepth) / (DEPTH_UNITS / GLOW_PARTS), x + i, y);
 			for (iPart = 0; (iLight > 0) && (iPart < 3); iPart++)
 			{
-				aaiLight[i][iPart] += psReach->psSign->aiColour[iPart] * iLight >> 8;
+				aauiLight[i][iPart] = (uint8)Lesser(255, aauiLight[i][iPart] + (psReach->psSign->aiColour[iPart] * iLight >> 8));
 			}
 		}
 	}
-	for (i = 0; bAny && (i < iPixels); i++)
+	mcHeadlights.LightRow(aauiLight[0], piDepths, x, y, iPixels);
+	for (i = 0; i < iPixels; i++)
 	{
-		if ((aaiLight[i][0] | aaiLight[i][1] | aaiLight[i][2]) != 0)
+		if ((piDepths[i] >= 0) && ((aauiLight[i][0] | aauiLight[i][1] | aauiLight[i][2]) != 0))
 		{
-			for (iPart = 0; iPart < 3; iPart++)
-			{
-				auiLight[iPart] = (uint8)Lesser(255, aaiLight[i][iPart]);
-			}
-			LightColour((uint8*)&psColours[i], auiLight, false);
+			LightColour((uint8*)&psColours[i], aauiLight[i], false);
 		}
 	}
 }
@@ -607,7 +606,7 @@ void CAreaGlow::LightRows(const SAreaRows* psRows)
 	size	uiEnd;
 	size	ui;
 
-	if (masLights.IsEmpty())
+	if (masLights.IsEmpty() && (mcHeadlights.NumBeams() == 0))
 	{
 		return;
 	}

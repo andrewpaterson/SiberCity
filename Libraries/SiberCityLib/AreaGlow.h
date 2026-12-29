@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_GLOW_H__
 #include "AreaDepths.h"
 #include "ChangingPictures.h"
+#include "Headlights.h"
 #include "RunPicture.h"
 
 
@@ -90,6 +91,7 @@ protected:
 	CArrayTemplate<SSignLight>		masFrames;		//Of those that change, a sign's after another's.
 	CArrayTemplate<SAreaLight>		masLights;
 	CArrayTemplate<SGlowReach>		masReaches;		//Of those that are lit now.
+	CHeadlights						mcHeadlights;
 	CArrayTemplate<uint8>			mauiLight;		//Red, green and blue for every pixel.
 
 public:
@@ -99,6 +101,7 @@ public:
 	void			Clear(void);
 	void			Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGround, SInt32Vec3 sCell);
 	void			SetFrame(size uiLight, int32 iFrame, SChangingPicture* psChanging);
+	CHeadlights*	GetHeadlights(void);
 	void			FindReaches(void);
 	void			MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
 	void			LightRows(const SAreaRows* psRows);

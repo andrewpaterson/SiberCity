@@ -468,6 +468,9 @@
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="Headlights.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="HomeTables.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -982,6 +985,9 @@
     </ClInclude>
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Headlights.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="HomeTables.h">
       <Filter>Source\Simulation</Filter>

@@ -657,6 +657,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 		psVehicle = pcTraffic->GetVehicle(ui);
 		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
+			pArea->GetGlow()->GetHeadlights()->Add(psVehicle->sPlace, psVehicle->uiHeading, psVehicle->uiKind, true);
 			uiOwned = (psVehicle->uiTrip != CITY_NONE) ? pcSimulation->GetBehaviour()->GetDrives()->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE;
 			if (!AddCarrier(pArea, pcSimulation->GetBehaviour(), (uiOwned != BEHAVIOUR_NONE) ? GetOwnedNumber(pcSimulation->GetBehaviour(), uiOwned) : (uint16)ui, 0, iTick))
 			{
@@ -689,9 +690,14 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	{
 		psVehicle = pcVehicles->Get(ui);
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
-		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle) && !pcSimulation->GetTraffic()->IsStandingIn(psVehicle->uiPlace) && !AddCarrier(pArea, pcPeople, GetOwnedNumber(pcPeople, (uint16)ui), 0, iTick))
+		if (pcVehicles->IsDriven(ui) || !IsNear(pArea, sMiddle) || !IsBelowTop(pArea, sMiddle) || pcSimulation->GetTraffic()->IsStandingIn(psVehicle->uiPlace))
 		{
-			uiHeading = (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
+			continue;
+		}
+		uiHeading = (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
+		pArea->GetGlow()->GetHeadlights()->Add(sMiddle, uiHeading, psVehicle->uiKind, false);
+		if (!AddCarrier(pArea, pcPeople, GetOwnedNumber(pcPeople, (uint16)ui), 0, iTick))
+		{
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, uiHeading), sMiddle, psVehicle->uiKind, uiHeading, (uint16)ui);
 		}
 	}
@@ -1696,9 +1702,11 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	masSeen.ReInit();
 	masParts.ReInit();
 	masRiders.ReInit();
+	pArea->GetGlow()->GetHeadlights()->Clear();
 	FindPeople(pArea, pcSimulation, iTick);
 	FindVehicles(pArea, pcSimulation, iTick);
 	FindParked(pArea, pcSimulation, iTick);
+	pArea->GetGlow()->GetHeadlights()->Find(mpcGrid, pArea->GetPlace(0, 0, 0));
 	FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	FindTrains(pArea, pcSimulation, iTick);
 	FindGlassLifts(pArea, pcSimulation);

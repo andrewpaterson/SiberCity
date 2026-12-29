@@ -158,6 +158,7 @@
     <ClCompile Include="GroundMaker.cpp" />
     <ClCompile Include="GroundSlabs.cpp" />
     <ClCompile Include="Guide.cpp" />
+    <ClCompile Include="Headlights.cpp" />
     <ClCompile Include="HomeTables.cpp" />
     <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="DoorTurns.cpp" />
@@ -330,6 +331,7 @@
     <ClInclude Include="GroundMaker.h" />
     <ClInclude Include="GroundSlabs.h" />
     <ClInclude Include="Guide.h" />
+    <ClInclude Include="Headlights.h" />
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="HomeThings.h" />
     <ClInclude Include="LotWays.h" />
