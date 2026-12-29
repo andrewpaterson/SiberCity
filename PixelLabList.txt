@@ -20,7 +20,8 @@ Must be redrawn
 - Every large tree and pavement tree, in layers (the user's decision, 2026-12-29). They're TreeBuilder's drawings with fewer
   colours, and PixelLab is to repaint their trunks and branches: 24 trees in five states of health and four turns, so 480
   pictures. A picture has all of a turn's layers, and is 256 by 256.
-  - Try one first, the lush birch's first turn, to see whether the layers still look like one tree.
+  - The lush birch's first turn was tried on 2026-12-29, and its layers still look like one tree. TreeLayersPlan.txt, step 10,
+    says how. Its other three turns are next, to see whether they match.
   - A flowering tree must go on showing leaves between its flowers (the user's decision, 2026-12-29).
   - scripts/propmodels/README.md, "Trees in Layers", has the commands that take a picture out and put it back.
 - What weapons, the police and the enforcers need (PossessionsCrimeAndGangsPlan.txt, part 11). Until it's painted a plain

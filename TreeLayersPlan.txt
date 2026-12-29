@@ -29,8 +29,17 @@ Steps
    - CTreeWind is the wind, for step 8 to fill in: its strength at a place and a time.
 8. The wind and the drawing are AnimationPlan.txt's step 6. Then a full screen of trees is measured, before and after.
 9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
-   BUILT 2026-12-29, but for the trial: treesheets.py takes a view out and puts it back painted, with only its colours changed. The trial needs
-   Aseprite and PixelLab's plugin, which the computer this was built on hasn't got.
+   BUILT 2026-12-29: treesheets.py takes a view out and puts it back painted, with only its colours changed.
+10. The trial: the lush birch's first turn, painted by PixelLab's "edit". DONE 2026-12-29, in 8 generations, and none of it is in the game yet.
+   - From TreeBuilder's own drawing PixelLab only changes the colours, whatever it's told.
+   - From shaded balls it paints big leaves over large ones, and keeps small ones as balls.
+   - From each part as a flat patch of one green with a ragged edge, on its bare wood, it paints leaves, twigs and barred bark. The parts were laid
+     further apart for that, 8 pixels round each, and all 13 came back where they were and separate. Guidance was 14.
+   - It draws a dark outline round each part. That's cleared from the bottom of each branch and 2 pixels up it, or the branch looks stuck on.
+   - The painted crown is larger than TreeBuilder's: 59% of its pixels are outside the old shapes. But it covers 99% of those, so its colours
+     alone can be taken, too.
+   - It left the leaves off the top of the trunk, so a white tip shows there.
+   - Not known: whether four turns and five healths come out as the same tree.
 
 Decided
 -------
@@ -48,4 +57,5 @@ Decided
 
 Questions for the user
 ----------------------
-- PixelLab's trial with one birch view, 1 generation: on which computer? scripts/propmodels/README.md, "Trees in Layers", has the commands.
+- Does a painted tree keep TreeBuilder's shapes and take only the colours, or have the shapes that PixelLab painted?
+- How many generations may be used after the birch's other three turns? All 480 views are at least 480.
