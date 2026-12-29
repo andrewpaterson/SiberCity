@@ -147,13 +147,22 @@ static CPixels LevelHead(const CPixels& cPixels, int32 iMoved, int32 yHead, int3
 //////////////////////////////////////////////////////////////////////////
 //
 // The worker's face was put on after his colours were counted, and without a skin among them it's painted in his helmet's yellow.
+// The woman in his kind of suit has had his helmet since hers were.
 //
 //////////////////////////////////////////////////////////////////////////
 static CPaints GetTurnedPalette(const CPaintings* pcPaintings, EPaintedPerson ePerson)
 {
-	CPaints	cPalette;
+	static const SPaint	asHelmet[] = {{244, 160, 29}, {179, 122, 26}, {136, 96, 32}};
+	CPaints				cPalette;
 
 	cPalette = GetPalette(pcPaintings, ePerson);
+	if (ePerson == PN_Boilerwoman)
+	{
+		for (const SPaint& s : asHelmet)
+		{
+			cPalette.Add(s);
+		}
+	}
 	if (ePerson == PN_Worker)
 	{
 		for (const SPaint& s : GetPaints(GetShades(ePerson, WS_Top, BT_Skin)))

@@ -641,6 +641,37 @@ static void CleanThighs(SGameFrame* psFrame, const CGamePixels& cStanding)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The shade on bare legs may be nearer to some red cloth of theirs than to any skin that their figure has.  Only one of those who go
+// bare legged wears anything red so low.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBareLegged(EPaintedPerson ePerson)
+{
+	const char*	szLegs;
+
+	szLegs = gasPaintedPeople[ePerson].szLegs;
+	return (szLegs != NULL) && ((strcmp(szLegs, "sandals") == 0) || (strcmp(szLegs, "bare") == 0)) && (ePerson != PN_Robewoman);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void BareLegs(CGamePixels* pcLegs)
+{
+	for (SPixelOf<SGamePaint>& s : *pcLegs)
+	{
+		if ((s.t.uiWhose == PW_Own) && (s.t.sPaint.r > s.t.sPaint.g + 20) && (s.t.sPaint.g >= s.t.sPaint.b - 10))
+		{
+			s.t.uiWhose = PW_Skin;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The head that they stand with is the one that they have in everything.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -663,6 +694,10 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 	{
 		//Which was mended already.
 		psDest->Get(FP_Standing)->ac[CP_Head] = cHead;
+	}
+	if (IsBareLegged(ePerson))
+	{
+		BareLegs(&psDest->Get(ePose, iStep)->ac[CP_Legs]);
 	}
 	for (ECutPart ePart : {CP_Top, CP_Pack})
 	{

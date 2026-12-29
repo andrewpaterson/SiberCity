@@ -776,6 +776,33 @@ bool CGameParts::IsHanging(const SPaint& s) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's hair is under a hat that they were painted in: above the lowest of its yellow, nothing's hair or skin.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KeepHat(CSlotMap* pcWhose, const CNearPixels& cHead)
+{
+	int32	iBrim;
+
+	iBrim = -0x7fffffff;
+	for (const SPixelOf<SNearPaint>& s : cHead)
+	{
+		if ((s.t.sPaint.r > 140) && (s.t.sPaint.g > 80) && (s.t.sPaint.b < 60))
+		{
+			iBrim = Greater(iBrim, s.y);
+		}
+	}
+	for (const SPixelOf<SNearPaint>& s : cHead)
+	{
+		if ((s.y < iBrim) || ((s.y == iBrim) && (s.t.sPaint.r > s.t.sPaint.b + 80)))
+		{
+			pcWhose->Set(s.At(), PW_Own);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 CSlotMap CGameParts::FindWhose(const SCutPerson* psCut, ECutPart ePart, EFigurePose ePose) const
@@ -824,6 +851,10 @@ CSlotMap CGameParts::FindWhose(const SCutPerson* psCut, ECutPart ePart, EFigureP
 		{
 			cWhose.Set(s.At(), psPart->cSkin.Has(s.At()) ? PW_Skin : PW_Own);
 		}
+	}
+	if ((ePart == CP_Head) && (mePerson == PN_Boilerwoman))
+	{
+		KeepHat(&cWhose, psPart->cPixels);
 	}
 	return cWhose;
 }
