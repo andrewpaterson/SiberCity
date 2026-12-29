@@ -84,6 +84,21 @@ struct SGuideHit
 };
 
 
+#define SIGHT_CELLS			23		//The most fine cells that a line of sight goes through, and the end.
+#define SIGHT_FACE_SHIFT	9		//Above which of a pattern's fine cells it is,
+#define SIGHT_CELL_MASK		0x1ff
+#define SIGHT_END			0xffff
+
+
+//The fine cells that each pixel's line of sight goes through where the ground's level, from the top down.  They're the same
+//whatever's in them, so they're found once.
+struct SSightLines
+{
+	uint16	aauiCells[PICTURE_WIDTH * PICTURE_HEIGHT][SIGHT_CELLS];		//And the face that it goes in by.
+	uint8	aauiSteps[PICTURE_WIDTH * PICTURE_HEIGHT][SIGHT_CELLS];		//How many steps up it is there.
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Where the northern corner of a game cell's ground is on the screen at
@@ -511,40 +526,110 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many of the pattern's levels of fine cells there are up to the
-// highest with anything in it.
+// Half way down a step, so it's never on the edge of a cell.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetLevelsUsed(const SFinePattern* psPattern)
+static void SetHitStep(SGuideHit* psHit, int32 iScreenX, int32 iScreenY, int32 iStep)
 {
-	int32	x;
-	int32	y;
-	int32	z;
-
-	for (z = PATTERN_SIZE - 1; z >= 0; z--)
-	{
-		for (y = 0; y < PATTERN_SIZE; y++)
-		{
-			for (x = 0; x < PATTERN_SIZE; x++)
-			{
-				if (psPattern->auiKinds[GetFineIndex(x, y, z)] != FK_Air)
-				{
-					return z + 1;
-				}
-			}
-		}
-	}
-	return 0;
+	psHit->iX = 2 * (2 * iScreenY + iScreenX) + 2 * iStep - 1;
+	psHit->iY = 2 * (2 * iScreenY - iScreenX) + 2 * iStep - 1;
+	psHit->iHigh = 2 * iStep - 1;
+}
+static void SetHitCell(SGuideHit* psHit)
+{
+	psHit->x = psHit->iX / GUIDE_ACROSS;
+	psHit->y = psHit->iY / GUIDE_ACROSS;
+	psHit->z = psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Follows a pixel's line of sight down through the cells from iSteps up to the first that isn't air, or a hole in a fence.
-// False if there's none.  The pixel's place is in half pixels from the tile's northern corner, at the ground.
+// A pixel's place on the picture is given in half pixels from the tile's northern corner, at the ground.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, int32 iScreenX, int32 iScreenY, int32 iSteps)
+static void MakeSightLine(uint16* puiCells, uint8* puiSteps, int32 iScreenX, int32 iScreenY)
+{
+	SGuideHit	sHit;
+	EGuideFace	eFace;
+	int32		iLastX;
+	int32		iLastZ;
+	int32		iStep;
+
+	iLastX = PATTERN_SIZE * 2;
+	iLastZ = PATTERN_SIZE * 2;
+	for (iStep = PATTERN_SIZE * GUIDE_HEIGHT_STEPS; iStep > 0; iStep -= GetStepsInCell(sHit.iX, sHit.iY, sHit.iHigh, SLOPE_FLAT))
+	{
+		SetHitStep(&sHit, iScreenX, iScreenY, iStep);
+		if ((sHit.iX < 0) || (sHit.iY < 0))
+		{
+			break;
+		}
+		SetHitCell(&sHit);
+		if ((sHit.x < PATTERN_SIZE) && (sHit.y < PATTERN_SIZE))
+		{
+			eFace = (sHit.z != iLastZ) ? GF_Top : ((sHit.x != iLastX) ? GF_East : GF_South);
+			*puiCells++ = (uint16)(GetFineIndex(sHit.x, sHit.y, sHit.z) | ((size)eFace << SIGHT_FACE_SHIFT));
+			*puiSteps++ = (uint8)iStep;
+		}
+		iLastX = sHit.x;
+		iLastZ = sHit.z;
+	}
+	*puiCells = SIGHT_END;
+}
+static const SSightLines* MakeSightLines(void)
+{
+	static SSightLines	sLines;
+	int32				x;
+	int32				y;
+
+	for (y = 0; y < PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PICTURE_WIDTH; x++)
+		{
+			MakeSightLine(sLines.aauiCells[y * PICTURE_WIDTH + x], sLines.aauiSteps[y * PICTURE_WIDTH + x], 2 * x + 1 - PICTURE_WIDTH, 2 * y + 1 - 2 * PATTERN_SIZE * FINE_HEIGHT);
+		}
+	}
+	return &sLines;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first thing that a pixel shows where the ground's level, that isn't air or a hole in a fence.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindLevelHit(SGuideHit* psHit, const SFinePattern* psPattern, const SSightLines* psLines, int32 iPixel, int32 iScreenX, int32 iScreenY)
+{
+	const uint16*	puiCell;
+
+	for (puiCell = psLines->aauiCells[iPixel]; *puiCell != SIGHT_END; puiCell++)
+	{
+		psHit->uiKind = psPattern->auiKinds[*puiCell & SIGHT_CELL_MASK];
+		if (psHit->uiKind == FK_Air)
+		{
+			continue;
+		}
+		psHit->eFace = (EGuideFace)(*puiCell >> SIGHT_FACE_SHIFT);
+		SetHitStep(psHit, iScreenX, iScreenY, psLines->aauiSteps[iPixel][puiCell - psLines->aauiCells[iPixel]]);
+		SetHitCell(psHit);
+		psHit->eFence = IsFence(psHit->uiKind) ? GetFencePixel(psPattern, psHit) : FP_Hole;
+		if ((psHit->eFence != FP_Hole) || !IsFence(psHit->uiKind))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Follows a pixel's line of sight down through the cells from iSteps up to the first that isn't air, or a hole in a fence,
+// where the ground slopes.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindSlopeHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, int32 iScreenX, int32 iScreenY, int32 iSteps)
 {
 	int32	iLastX;
 	int32	iLastY;
@@ -556,27 +641,19 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 	iLastZ = PATTERN_SIZE * 2;
 	for (iStep = iSteps; iStep > 0; iStep -= GetStepsInCell(psHit->iX, psHit->iY, psHit->iHigh, uiSlope))
 	{
-		//Half way down the step, so it's never on the edge of a cell.
-		psHit->iX = 2 * (2 * iScreenY + iScreenX) + 2 * iStep - 1;
-		psHit->iY = 2 * (2 * iScreenY - iScreenX) + 2 * iStep - 1;
-		psHit->iHigh = 2 * iStep - 1;
+		SetHitStep(psHit, iScreenX, iScreenY, iStep);
 		if ((psHit->iX < 0) || (psHit->iY < 0))
 		{
 			return false;
 		}
-		psHit->x = psHit->iX / GUIDE_ACROSS;
-		psHit->y = psHit->iY / GUIDE_ACROSS;
-		psHit->z = psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS);
+		SetHitCell(psHit);
 		psHit->uiKind = FK_Air;
 		psHit->eFence = FP_Hole;
 		if ((psHit->x < PATTERN_SIZE) && (psHit->y < PATTERN_SIZE))
 		{
-			if (uiSlope != SLOPE_FLAT)
-			{
-				psHit->iHigh = psHit->iHigh * GUIDE_RISE_PARTS - GetFinerRise(uiSlope, psHit->iX, psHit->iY, PATTERN_SIZE * GUIDE_ACROSS) * GUIDE_RISE;
-				psHit->z = (psHit->iHigh >= 0) ? psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS * GUIDE_RISE_PARTS) : -1;
-				psHit->iHigh = psHit->iHigh / GUIDE_RISE_PARTS;
-			}
+			psHit->iHigh = psHit->iHigh * GUIDE_RISE_PARTS - GetFinerRise(uiSlope, psHit->iX, psHit->iY, PATTERN_SIZE * GUIDE_ACROSS) * GUIDE_RISE;
+			psHit->z = (psHit->iHigh >= 0) ? psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS * GUIDE_RISE_PARTS) : -1;
+			psHit->iHigh = psHit->iHigh / GUIDE_RISE_PARTS;
 			if ((psHit->z < 0) && ((uiSlope & LEAN_DOWN) != 0))
 			{
 				psHit->z = 0;
@@ -593,7 +670,7 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 		}
 
 		psHit->eFace = (psHit->z != iLastZ) ? GF_Top : ((psHit->x != iLastX) ? GF_East : GF_South);
-		if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->x < PATTERN_SIZE) && (psHit->y < PATTERN_SIZE) && (psHit->z < PATTERN_SIZE))
+		if (((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->x < PATTERN_SIZE) && (psHit->y < PATTERN_SIZE) && (psHit->z < PATTERN_SIZE))
 		{
 			psHit->eFace = (psHit->x != iLastX) ? GF_East : GF_South;	//Outside it the heights are those of level ground, so they say nothing.
 			if ((psHit->z >= 0) && (psHit->iHigh % (2 * GUIDE_HEIGHT_STEPS) >= 2 * GUIDE_HEIGHT_STEPS - 2 * GUIDE_HEIGHT_STEPS / FINE_HEIGHT) &&
@@ -724,13 +801,15 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 //////////////////////////////////////////////////////////////////////////
 void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart)
 {
+	static const SSightLines*	psLines = MakeSightLines();
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
 	SGuideHit			sHit;
 	const SFinePattern*	psPainted;
 	ARGB32				sColour;
 	int32				iTop;
-	int32				iSteps;
+	int32				iScreenX;
+	int32				iScreenY;
 	int32				x;
 	int32				y;
 
@@ -745,12 +824,13 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 		pcDepths->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	}
 	iTop = (GetPictureHeight(uiSlope) - PICTURE_HEIGHT) / FINE_HEIGHT + PATTERN_SIZE;
-	iSteps = ((uiSlope == SLOPE_FLAT) ? GetLevelsUsed(&sTurned) : iTop) * GUIDE_HEIGHT_STEPS;	//There's only air above.
 	for (y = 0; y < pcDest->GetHeight(); y++)
 	{
 		for (x = 0; x < PICTURE_WIDTH; x++)
 		{
-			if (!FindGuideHit(&sHit, &sTurned, uiSlope, 2 * x + 1 - PICTURE_WIDTH, 2 * y + 1 - 2 * iTop * FINE_HEIGHT, iSteps))
+			iScreenX = 2 * x + 1 - PICTURE_WIDTH;
+			iScreenY = 2 * y + 1 - 2 * iTop * FINE_HEIGHT;
+			if (!((uiSlope == SLOPE_FLAT) ? FindLevelHit(&sHit, &sTurned, psLines, y * PICTURE_WIDTH + x, iScreenX, iScreenY) : FindSlopeHit(&sHit, &sTurned, uiSlope, iScreenX, iScreenY, iTop * GUIDE_HEIGHT_STEPS)))
 			{
 				continue;
 			}
