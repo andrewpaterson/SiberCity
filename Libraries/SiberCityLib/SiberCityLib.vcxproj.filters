@@ -162,6 +162,12 @@
     <ClCompile Include="CityLayers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityCalls.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPoliceCars.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityLifts.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -301,6 +307,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="TrafficTrips.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficUrgent.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="DriveWays.cpp">

@@ -61,6 +61,15 @@ struct SItemShown
 };
 
 
+//A stretcher on wheels that somebody pushes.
+struct SStretcherShown
+{
+	SInt32Vec3		sPlace;		//In WALK_UNITS, its middle on the floor.
+	int32			iStorey;
+	uint8			uiFacing;	//ECitySide, the way it's pushed.
+};
+
+
 //How everyone in a city is to be drawn, and what lies about near what's watched.  It changes nothing of what they do: what
 //small things they get up to while they wait and which way they look are only how they're drawn.
 class CPeopleShown
@@ -88,6 +97,8 @@ public:
 	void		FindCarried(void);
 	CCarried*	GetCarried(void);
 
+	bool		FindStretcher(uint16 uiPusher, SStretcherShown* psDest);
+
 	bool		IsLeaner(uint16 uiWho);
 	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);
 
@@ -105,6 +116,8 @@ protected:
 	void		ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void		ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
 	bool		ShowFighter(uint16 uiWho, SPersonShown* psDest);
+	bool		IsPushing(uint16 uiWho);
+	bool		ShowOnStretcher(uint16 uiPusher, SPersonShown* psDest);
 	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
 	bool		ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest);
 	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);

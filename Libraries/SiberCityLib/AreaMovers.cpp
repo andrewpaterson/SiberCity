@@ -404,6 +404,34 @@ int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The prop's picture, turned as it's pushed, whose corner is where that has it in its game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddStretcher(Ptr<CCityArea> pArea, SStretcherShown* psStretcher)
+{
+	const SPropShape*	psShape;
+	SPropPicture*		psPicture;
+	SAreaMover			sMover;
+	SInt32Vec3			sCorner;
+	SInt32Vec2			sPlace;
+
+	psShape = mpcGrid->GetPropTable()->Get(PR_Stretcher);
+	psPicture = mpcStore->GetPropPictures()->Get(mpcStore->GetPropPictures()->Find(PR_Stretcher, psStretcher->uiFacing));
+	sCorner = psStretcher->sPlace;
+	sCorner.x += (psShape->asHomes[psStretcher->uiFacing].x - PATTERN_SIZE / 2) * WALK_UNITS;
+	sCorner.y += (psShape->asHomes[psStretcher->uiFacing].y - PATTERN_SIZE / 2) * WALK_UNITS;
+	sPlace = GetMoverPlace(pArea, sCorner);
+	sMover.Init();
+	sMover.pcPicture = &psPicture->cColours;
+	sMover.sCorner.Init(sPlace.x + psPicture->sCorner.x, sPlace.y + psPicture->sCorner.y);
+	sMover.iDepth = psStretcher->sPlace.x + psStretcher->sPlace.y - 1;		//Whoever's on it is over it.
+	sMover.sBox.Init(psStretcher->sPlace, MOVER_HALF, MOVER_HIGH);
+	AddMover(pArea, &sMover);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Everyone who can be seen in the area: out of doors, and in the rooms of the storeys it shows.  And what lies
 // about there.  Whoever's riding is found with what they ride in.
 //
@@ -412,6 +440,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 {
 	CCityBehaviour*	pcPeople;
 	SPersonShown	sPerson;
+	SStretcherShown	sStretcher;
 	SItemShown*		psItem;
 	uint16			uiWho;
 	size			ui;
@@ -429,6 +458,13 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && IsPersonSeen(pArea, &sPerson))
 		{
 			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, GetPersonNearer(&sPerson), uiWho);
+		}
+	}
+	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
+	{
+		if (pcPeople->GetPeopleShown()->FindStretcher(pcPeople->GetLift(ui)->uiDriver, &sStretcher) && (sStretcher.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sStretcher.sPlace)) && IsPersonOn(pArea, sStretcher.sPlace))
+		{
+			AddStretcher(pArea, &sStretcher);
 		}
 	}
 	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumLying(); ui++)

@@ -33,7 +33,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TRAFFIC_TURN_SPEED		52
 #define TRAFFIC_MOTORWAY_SPEED	250		//18 m a second.
 #define TRAFFIC_QUICKEN			2		//How much faster it can be the tick after.
-#define TRAFFIC_BRAKE			4
+#define TRAFFIC_URGENT_QUICKEN	4		//The same with its lights on,
+#define TRAFFIC_URGENT_TURN		80		//and how fast it goes round a corner.
 #define TRAFFIC_GAP				378		//Between two that are standing still: 1.3 m, for somebody to walk between them,
 #define TRAFFIC_GAP_MORE		88		//and up to 30 cm more, as whoever drives keeps.
 #define TRAFFIC_STOP_GAP		150		//And in front of a crossing.
@@ -66,6 +67,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_WALK				60		//Then all vehicles stop: how long people may start to cross, and how long they have to finish.
 #define LIGHTS_WALK_CLEAR		180
 #define LIGHTS_NEAR				(25 * TRAFFIC_CELL)	//How far off a vehicle is when its lights know of it.
+#define URGENT_NEAR				(10 * TRAFFIC_CELL)	//How far off one with its lights on is when nobody else goes into the junction before it.
 #define LIGHTS_HURRY		3		//How much faster the other road's green goes by for it.
 #define LIGHTS_BUS_HELD			160		//How much longer a bus's own can last.
 #define LIGHTS_ROUND			(LIGHTS_BOTH + 2 * LIGHTS_CLEAR + LIGHTS_WALK + LIGHTS_WALK_CLEAR)
@@ -221,6 +223,7 @@ void CCityTraffic::Init(void)
 	muiFirstTrip = 0;
 	miMinute = TRAFFIC_NOON;
 	mbEverywhere = false;
+	mbUrgent = false;
 }
 
 
@@ -931,6 +934,10 @@ bool CCityTraffic::CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	}
 
 	psJunction = masJunctions.Get(uiCrossing / CS_Max);
+	if (psJunction->uiUrgentNear != 0)
+	{
+		return false;
+	}
 	iSide = uiCrossing % CS_Max;
 	for (i = 0; i < psJunction->iVehicles; i++)
 	{
@@ -1178,6 +1185,7 @@ void CCityTraffic::AddBuses(size uiMost)
 void CCityTraffic::AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong)
 {
 	psVehicle->iAside = 0;
+	psVehicle->bMakesWay = false;
 	InsertVehicle(psVehicle, uiLane, iAlong);
 }
 
@@ -1285,6 +1293,10 @@ SInt32Vec2 CCityTraffic::GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int3
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityTraffic::IsBus(SCityVehicle* psVehicle) { return psVehicle->uiLine != CITY_NONE; }
+bool CCityTraffic::IsUrgent(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && HasBeacons(psVehicle->uiKind) && (psVehicle->uiColour != BEACON_OUT); }
+int32 CCityTraffic::GetQuicken(const SCityVehicle* psVehicle) { return IsUrgent(psVehicle) ? TRAFFIC_URGENT_QUICKEN : TRAFFIC_QUICKEN; }
+int32 CCityTraffic::GetTurnSpeed(const SCityVehicle* psVehicle) { return IsUrgent(psVehicle) ? TRAFFIC_URGENT_TURN : TRAFFIC_TURN_SPEED; }
+uint8 CCityTraffic::GetRoadBit(STrafficJunction* psJunction, STrafficLane* psLane) { return (uint8)((IsAlongX(psLane->uiSide) == psJunction->bMainAlongX) ? 1 : 2); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1317,6 +1329,7 @@ bool CCityTraffic::IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, S
 	iLong = Greater(GetSquareRoot(sHeading.x * sHeading.x + sHeading.y * sHeading.y), 1);
 	iForward = (sPlace.x * sHeading.x + sPlace.y * sHeading.y) / iLong;
 	iAside = (sPlace.x * sHeading.y - sPlace.y * sHeading.x) / iLong;
+	iAside -= psVehicle->bMakesWay ? psVehicle->iAside : 0;
 	return (abs(iForward) < gasVehicleKinds[psVehicle->uiKind].iLength / 2 + iBeside) && (abs(iAside) < gasVehicleKinds[psVehicle->uiKind].iWide * WALK_UNITS / 2 + iBeside);
 }
 
@@ -1366,8 +1379,8 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 		sPlace.Init(sFrom.x + (sTo.x - sFrom.x) * iGone / iFar, sFrom.y + (sTo.y - sFrom.y) * iGone / iFar);
 		for (; iTick < i + iAfter; iTick++)
 		{
-			iFastest = Lesser(iFastest + TRAFFIC_QUICKEN, iTop);
-			iFastest = (iTurns >= 0) ? Lesser(iFastest, GetSpeedFor(TRAFFIC_TURN_SPEED, iTurns - iMost)) : iFastest;
+			iFastest = Lesser(iFastest + GetQuicken(psVehicle), iTop);
+			iFastest = (iTurns >= 0) ? Lesser(iFastest, GetSpeedFor(GetTurnSpeed(psVehicle), iTurns - iMost)) : iFastest;
 			iMost += iFastest;
 		}
 		iLeast = Lesser(psVehicle->iSpeed, TRAFFIC_TURN_SPEED) * iTick / 2;
@@ -1392,10 +1405,10 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether someone who sets off in iAfter ticks from one place to another isn't hit by anything that's on its way across a junction
-// already, or if bAnywhere by anything at all.
+// already, or if bAnywhere by anything at all.  With bStandingWait those that stand let them by, as they do whoever's before them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere)
+bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait)
 {
 	SCityVehicle*	psVehicle;
 	size			ui;
@@ -1405,6 +1418,10 @@ bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 
 		psVehicle = masVehicles.Get(ui);
 		if (!IsAbout(psVehicle) || IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sFrom.x) > PEOPLE_LOOK_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > PEOPLE_LOOK_FAR) ||
 			(!bAnywhere && !psVehicle->bOffRoad && !psVehicle->bLetIn && !psVehicle->bCrossing && (psVehicle->uiLeaving == CITY_NONE)))
+		{
+			continue;
+		}
+		if (bStandingWait && (psVehicle->iSpeed == 0) && !psVehicle->bOffRoad)
 		{
 			continue;
 		}
@@ -1962,6 +1979,14 @@ bool CCityTraffic::HasRoom(uint16 uiLane, int32 iLength)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether one with its lights on is about to come into a junction by its other road, so that nobody goes in from this one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsHeldUp(STrafficJunction* psJunction, STrafficLane* psLane) { return (psJunction->uiUrgentNear != 0) && ((psJunction->uiUrgentNear & GetRoadBit(psJunction, psLane)) == 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the junction ahead gives it leave now.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1971,10 +1996,16 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 	STrafficLane*		psLane;
 	SCityVehicle*		psOther;
 	int32				i;
+	bool				bUrgent;
 
 	psLane = masLanes.Get(psVehicle->uiLane);
 	psJunction = masJunctions.Get(psLane->uiTo);
-	if ((psVehicle->uiNext == CITY_NONE) || (psJunction->iVehicles == TRAFFIC_CROSSING_VEHICLES) || (GetLight(psJunction, (ECitySide)psLane->uiSide) != TL_Green))
+	bUrgent = IsUrgent(psVehicle);
+	if ((psVehicle->uiNext == CITY_NONE) || (psJunction->iVehicles == TRAFFIC_CROSSING_VEHICLES))
+	{
+		return false;
+	}
+	if (!bUrgent && ((GetLight(psJunction, (ECitySide)psLane->uiSide) != TL_Green) || IsHeldUp(psJunction, psLane)))
 	{
 		return false;
 	}
@@ -2001,7 +2032,7 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 			return false;		//It'd have to slow down for it at the line, and the lights might've changed by then.
 		}
 	}
-	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength + GetRoomKept(psVehicle)) && !IsTurnOfAnother(psVehicle);
+	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength + GetRoomKept(psVehicle)) && (bUrgent || !IsTurnOfAnother(psVehicle));
 }
 
 
@@ -2022,7 +2053,7 @@ bool CCityTraffic::IsTurnOfAnother(SCityVehicle* psVehicle)
 	for (i = 0; i < CS_Max * TRAFFIC_LANES; i++)
 	{
 		uiLane = psJunction->aauiIn[i / TRAFFIC_LANES][i % TRAFFIC_LANES];
-		if ((uiLane == CITY_NONE) || (uiLane == psVehicle->uiLane) || (masLanes.Get(uiLane)->uiFirst == CITY_NONE))
+		if ((uiLane == CITY_NONE) || (uiLane == psVehicle->uiLane) || (masLanes.Get(uiLane)->uiFirst == CITY_NONE) || IsHeldUp(psJunction, masLanes.Get(uiLane)))
 		{
 			continue;
 		}
@@ -2154,9 +2185,10 @@ int32 CCityTraffic::GetRoomAhead(SCityVehicle* psVehicle)
 
 	psLane = masLanes.Get(psVehicle->uiLane);
 	iHalf = gasVehicleKinds[psVehicle->uiKind].iLength / 2;
-	if (!psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
+	uiOther = GetNextAhead(psVehicle);
+	if (!psVehicle->bCrossing && (uiOther != CITY_NONE))
 	{
-		psOther = masVehicles.Get(psVehicle->uiAhead);
+		psOther = masVehicles.Get(uiOther);
 		return GetGap(psVehicle->uiKind, psOther->uiKind, GetTail(psOther) - psVehicle->iAlong) - GetGapMore(GetIndex(psVehicle));
 	}
 	if (psLane->uiTo == CITY_NONE)
@@ -2396,19 +2428,25 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	int32				iRoom;
 	int32				iSpeed;
 	int32				iSideways;
+	int32				iWayMade;
 	bool				bTurns;
 	SBusCall*			psCall;
 
 	if (psVehicle->iStands > 0)
 	{
+		if (mbUrgent)
+		{
+			MoveAside(psVehicle, FindWayMade(psVehicle));
+		}
 		StandAtStop(psVehicle);
 		return;
 	}
 	psCall = GetNextCall(psVehicle);
 	psLane = masLanes.Get(psVehicle->uiLane);
+	iWayMade = mbUrgent ? FindWayMade(psVehicle) : 0;
 	iMost = GetLaneSpeed(psLane) * psVehicle->iPace / 100;
 	bTurns = IsTurning(psVehicle);
-	if (!psVehicle->bCrossing && !psVehicle->bLetIn && (psVehicle->uiAhead == CITY_NONE) && (psLane->uiTo != CITY_NONE) && (psCall == NULL))
+	if (!psVehicle->bCrossing && !psVehicle->bLetIn && (psVehicle->uiAhead == CITY_NONE) && (psLane->uiTo != CITY_NONE) && (psCall == NULL) && (iWayMade <= 0))
 	{
 		iRoom = GetRoom(psVehicle);
 		if ((iRoom < GetBrakingFar(psVehicle->iSpeed) + TRAFFIC_ASK_EARLY) && AskToCross(psVehicle))
@@ -2436,20 +2474,29 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	}
 	if (bTurns)
 	{
-		iMost = Lesser(iMost, GetSpeedFor(TRAFFIC_TURN_SPEED, psVehicle->bCrossing ? 0 : psLane->iLength - psVehicle->iAlong));
+		iMost = Lesser(iMost, GetSpeedFor(GetTurnSpeed(psVehicle), psVehicle->bCrossing ? 0 : psLane->iLength - psVehicle->iAlong));
 	}
 	iRoom = Greater(GetRoom(psVehicle), 0);
 	iRoom = (psCall != NULL) ? Lesser(iRoom, Greater(psCall->iAlong - psVehicle->iAlong, 0)) : iRoom;
 	iRoom = IsOnLastLane(psVehicle) ? Lesser(iRoom, Greater(GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - psVehicle->iAlong, 0)) : iRoom;
 	iRoom = masInRoad.IsEmpty() ? iRoom : Lesser(iRoom, GetRoomToPeople(psVehicle));
 	iMost = Lesser(iMost, GetSpeedFor(0, iRoom));
-	iSpeed = Lesser(psVehicle->iSpeed + TRAFFIC_QUICKEN, iMost);
+	iMost = (iWayMade > 0) ? Lesser(iMost, GetSpeedMakingWay(psVehicle, iWayMade)) : iMost;
+	iSpeed = Lesser(psVehicle->iSpeed + GetQuicken(psVehicle), iMost);
 	iSpeed = Lesser(iSpeed, iRoom);
 	psVehicle->bSlows = iSpeed < psVehicle->iSpeed;
 	psVehicle->iSpeed = iSpeed;
 	psVehicle->iAlong += iSpeed;
-	iSideways = (psLane->uiRoad == TR_Street) ? iSpeed * 2 / 3 : iSpeed / 3;		//Out from a kerb there's less room than on the motorway.
-	psVehicle->iAside = (psVehicle->iAside > 0) ? Greater(psVehicle->iAside - iSideways, 0) : Lesser(psVehicle->iAside + iSideways, 0);
+	if ((iWayMade != 0) || psVehicle->bMakesWay)
+	{
+		MoveAside(psVehicle, iWayMade);
+		GetBy(psVehicle);
+	}
+	else
+	{
+		iSideways = (psLane->uiRoad == TR_Street) ? iSpeed * 2 / 3 : iSpeed / 3;		//Out from a kerb there's less room than on the motorway.
+		psVehicle->iAside = (psVehicle->iAside > 0) ? Greater(psVehicle->iAside - iSideways, 0) : Lesser(psVehicle->iAside + iSideways, 0);
+	}
 	if ((psCall != NULL) && (psVehicle->iAlong >= psCall->iAlong))
 	{
 		ArriveAtStop(psVehicle);
@@ -2598,7 +2645,7 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		psVehicle->sPlace.x += sStep.y * psVehicle->iAside;
 		psVehicle->sPlace.y -= sStep.x * psVehicle->iAside;
-		if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street) && !IsStraight(psVehicle, psVehicle->uiLane))
+		if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street) && !psVehicle->bMakesWay && !IsStraight(psVehicle, psVehicle->uiLane))
 		{
 			//Its nose is towards the road when it comes out from a kerb, and towards that when it comes to it.
 			psVehicle->uiHeading = (uint8)((psVehicle->uiHeading + (IsOnLastLane(psVehicle) ? VEHICLE_HEADINGS - 1 : 1)) % VEHICLE_HEADINGS);
@@ -2652,10 +2699,14 @@ void CCityTraffic::NoticeWhoComes(void)
 	{
 		masJunctions.Get(ui)->uiBuses = 0;
 		masJunctions.Get(ui)->uiComing = 0;
+		masJunctions.Get(ui)->uiUrgent = 0;
+		masJunctions.Get(ui)->uiUrgentNear = 0;
 	}
+	mbUrgent = false;
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
 		psVehicle = masVehicles.Get(ui);
+		mbUrgent = mbUrgent || ((psVehicle->uiLane != CITY_NONE) && (IsUrgent(psVehicle) || psVehicle->bMakesWay));
 		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bCrossing)
 		{
 			continue;
@@ -2664,9 +2715,14 @@ void CCityTraffic::NoticeWhoComes(void)
 		if ((psLane->uiTo != CITY_NONE) && (psLane->iLength - psVehicle->iAlong < LIGHTS_NEAR) && (GetNextCall(psVehicle) == NULL))
 		{
 			psJunction = masJunctions.Get(psLane->uiTo);
-			uiRoad = (IsAlongX(psLane->uiSide) == psJunction->bMainAlongX) ? 1 : 2;
+			uiRoad = GetRoadBit(psJunction, psLane);
 			psJunction->uiComing |= uiRoad;
 			psJunction->uiBuses |= IsBus(psVehicle) ? uiRoad : (uint8)0;
+			if (IsUrgent(psVehicle))
+			{
+				psJunction->uiUrgent |= uiRoad;
+				psJunction->uiUrgentNear |= (psLane->iLength - psVehicle->iAlong < URGENT_NEAR) ? uiRoad : (uint8)0;
+			}
 		}
 	}
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
@@ -2676,6 +2732,7 @@ void CCityTraffic::NoticeWhoComes(void)
 		{
 			continue;
 		}
+		psJunction->uiBuses = (psJunction->uiUrgent != 0) ? psJunction->uiUrgent : psJunction->uiBuses;
 		ePhase = GetPhase(psJunction, miTick, &iLeft);
 		uiGreen = (ePhase == LP_Main) ? 1 : ((ePhase == LP_Other) ? 2 : 0);
 		if (uiGreen == 0)

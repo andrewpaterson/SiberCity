@@ -120,8 +120,8 @@ static uint8 GetParkingFor(CCityLayout* pcLayout, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 //
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
-// they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, and a car
-// dealer's that only what's for sale does.
+// they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
+// dealer's that only what's for sale does, and some that only whoever's called to help does.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
@@ -152,6 +152,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 					sPlace.uiFacing = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 					sPlace.uiAside = GetAside(pcLayout, x, y);
 					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
+					sPlace.uiKeptFor = ((psProp->uiState & PROP_KEPT) != 0) ? (uint8)PARKING_FOR_HELP : sPlace.uiKeptFor;
 					pcGrid->GetParking()->Add(&sPlace);
 				}
 			}

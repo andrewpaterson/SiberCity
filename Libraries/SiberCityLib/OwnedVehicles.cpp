@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
+#define KEPT_FARTHER		6		//Game cells that a place kept for whoever comes to help may be past another, and still be the one they take.
 #define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
 #define KEEPER_FAR			40		//Game cells from one of the city's vehicles to the depot or the station whose it is.
@@ -364,9 +365,9 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 // Whether there's nothing in a place that's kept for nobody and is no vehicle's own, and it can be driven to.
 //
 //////////////////////////////////////////////////////////////////////////
-bool COwnedVehicles::IsFree(uint16 uiPlace)
+bool COwnedVehicles::IsFree(uint16 uiPlace, uint8 uiFor)
 {
-	return (*mauiParked.Get(uiPlace) == BEHAVIOUR_NONE) && (*mauiOwned.Get(uiPlace) == BEHAVIOUR_NONE) && (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && ((mpcDriveWays == NULL) || mpcDriveWays->IsReached(uiPlace));
+	return (*mauiParked.Get(uiPlace) == BEHAVIOUR_NONE) && (*mauiOwned.Get(uiPlace) == BEHAVIOUR_NONE) && (GetPlace(uiPlace)->uiKeptFor == uiFor) && ((mpcDriveWays == NULL) || mpcDriveWays->IsReached(uiPlace));
 }
 
 
@@ -391,42 +392,77 @@ size COwnedVehicles::NumFree(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest free one that's kept for nobody, or BEHAVIOUR_NONE if there's none within iFar game cells.
+// In game cells.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar)
+int32 COwnedVehicles::GetAway(uint16 uiPlace, SInt32Vec2 sNear)
 {
 	SParkingPlace*	psPlace;
-	uint16			uiBest;
-	uint16			ui;
-	int32			iAway;
 
-	uiBest = BEHAVIOUR_NONE;
-	for (ui = 0; ui < mauiParked.NumElements(); ui++)
-	{
-		psPlace = GetPlace(ui);
-		iAway = abs(psPlace->uiX - sNear.x) + abs(psPlace->uiY - sNear.y);
-		if ((iAway <= iFar) && IsFree(ui))
-		{
-			iFar = iAway - 1;
-			uiBest = ui;
-		}
-	}
-	return uiBest;
+	psPlace = GetPlace(uiPlace);
+	return abs(psPlace->uiX - sNear.x) + abs(psPlace->uiY - sNear.y);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same for one vehicle, whose own place is the one if it's on its way back and has any.
+// The nearest free one that's kept for nobody, or BEHAVIOUR_NONE if there's none within iFar game cells.  One that's a long way round to
+// walk to only does if they all are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor)
+{
+	uint16	uiBest;
+	uint16	uiNearest;
+	uint16	ui;
+	int32	iAway;
+	int32	iLeast;
+
+	uiBest = BEHAVIOUR_NONE;
+	uiNearest = BEHAVIOUR_NONE;
+	iLeast = iFar;
+	for (ui = 0; ui < mauiParked.NumElements(); ui++)
+	{
+		iAway = GetAway(ui, sNear);
+		if ((iAway > iFar) || !IsFree(ui, uiFor))
+		{
+			continue;
+		}
+		if (iAway <= iLeast)
+		{
+			iLeast = iAway - 1;
+			uiNearest = ui;
+		}
+		if ((mpcDriveWays != NULL) && mpcDriveWays->IsReached(ui) && mpcDriveWays->IsWalkShort(ui, sNear))
+		{
+			iFar = iAway - 1;
+			uiBest = ui;
+		}
+	}
+	return (uiBest != BEHAVIOUR_NONE) ? uiBest : uiNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same for one vehicle, whose own place is the one if it's on its way back and has any.  An ambulance or a police car stops where that's
+// kept for them if it can.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack)
 {
 	uint16	uiOwn;
+	uint16	uiKept;
+	uint16	uiAny;
 
 	uiOwn = masVehicles.Get(uiVehicle)->uiOwnPlace;
-	return (bBack && (uiOwn != BEHAVIOUR_NONE) && (*mauiParked.Get(uiOwn) == BEHAVIOUR_NONE)) ? uiOwn : FindPlace(sNear, iFar);
+	if (bBack && (uiOwn != BEHAVIOUR_NONE) && (*mauiParked.Get(uiOwn) == BEHAVIOUR_NONE))
+	{
+		return uiOwn;
+	}
+	uiKept = HasBeacons(masVehicles.Get(uiVehicle)->uiKind) ? FindPlace(sNear, iFar, PARKING_FOR_HELP) : (uint16)BEHAVIOUR_NONE;
+	uiAny = FindPlace(sNear, iFar);
+	return ((uiKept != BEHAVIOUR_NONE) && ((uiAny == BEHAVIOUR_NONE) || (GetAway(uiKept, sNear) <= GetAway(uiAny, sNear) + KEPT_FARTHER))) ? uiKept : uiAny;
 }
 
 
@@ -445,7 +481,7 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if ((uiKind == PARKING_FOR_ANY) || IsKeptForSale(uiKind))
+		if ((uiKind == PARKING_FOR_ANY) || (uiKind == PARKING_FOR_HELP) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}

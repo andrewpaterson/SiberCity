@@ -40,6 +40,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_LIFTS_CALLED	1		//They've called for somebody to drive them,
 #define TEST_LIFTS_MET		2		//they've been met,
 #define TEST_LIFTS_DRIVEN	4		//and they've been driven.
+#define TEST_LIFTS_WARD		8		//It's an ambulance that they wait for or are in,
+#define TEST_LIFTS_RUNG		16		//and somebody has gone to a telephone for it.
 
 
 //What was seen of those who are driven.
@@ -50,6 +52,9 @@ struct STestLifts
 	int32	iCalled;
 	int32	iWrong;
 	int32	iMet;		//Who are very ill and have been met by whoever drives an ambulance.
+	int32	iRung;
+	int32	iInBed;		//Who were brought to a ward,
+	int32	iGaveUp;	//and who weren't.
 };
 
 
@@ -117,6 +122,17 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 		psLift = pcPeople->GetLift(ui);
 		psSeen->iWrong += ((psLift->uiWho != psLift->uiDriver) && IsFareTask(pcPeople->GetPost(pcPeople->GetPerson(psLift->uiDriver)->uiPost)->uiTask)) ? 0 : 1;
 		psSeen->iWrong += (!psLift->bGoing || psLift->bMet) ? 0 : 1;
+		if (psLift->bWard)
+		{
+			*pauiSeen->Get(psLift->uiWho) |= TEST_LIFTS_WARD;
+			psSeen->iWrong += ((psLift->uiCaller != BEHAVIOUR_NONE) && pcDrives->IsUnderWay(psLift->uiVehicle)) ? 1 : 0;		//Nobody has told them.
+			psSeen->iWrong += ((pcPeople->GetTaskOf(psLift->uiWho) == PTA_BeCarried) && (pcPeople->GetCarrierOf(psLift->uiWho) != psLift->uiDriver)) ? 1 : 0;
+		}
+		if ((psLift->uiCaller != BEHAVIOUR_NONE) && ((*pauiSeen->Get(psLift->uiWho) & TEST_LIFTS_RUNG) == 0))
+		{
+			*pauiSeen->Get(psLift->uiWho) |= TEST_LIFTS_RUNG;
+			psSeen->iRung++;
+		}
 		if (psLift->bMet && (psLift->sWant.uiTask == PTA_LieInWard) && ((*pauiSeen->Get(psLift->uiWho) & TEST_LIFTS_MET) == 0))
 		{
 			*pauiSeen->Get(psLift->uiWho) |= TEST_LIFTS_MET;
@@ -142,6 +158,34 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 			*pauiSeen->Get(psDrive->auiRiders[1]) |= TEST_LIFTS_DRIVEN;
 			(bTaxi ? psSeen->iTaxis : psSeen->iWards)++;
 			psSeen->iWrong += (!bTaxi && (pcPeople->GetTaskOf(psDrive->auiRiders[1]) != PTA_LieInWard)) ? 1 : 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those whom an ambulance was called for and isn't any more, who should be in a bed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtBeds(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSeen, STestLifts* psSeen)
+{
+	uint16	uiWho;
+	size	ui;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((*pauiSeen->Get(uiWho) & TEST_LIFTS_WARD) == 0)
+		{
+			continue;
+		}
+		for (ui = 0; (ui < pcPeople->NumLifts()) && (pcPeople->GetLift(ui)->uiWho != uiWho); ui++)
+		{
+		}
+		if (ui == pcPeople->NumLifts())
+		{
+			*pauiSeen->Get(uiWho) &= (uint8)~TEST_LIFTS_WARD;
+			((pcPeople->GetTaskOf(uiWho) == PTA_LieInWard) ? psSeen->iInBed : psSeen->iGaveUp)++;
 		}
 	}
 }
@@ -221,6 +265,7 @@ static void TestLifts(CCityMaker* pcMaker)
 		}
 		pSimulation->Tick();
 		LookAtLifts(pcPeople, &auiSeen, &sSeen);
+		LookAtBeds(pcPeople, &auiSeen, &sSeen);
 	}
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -235,10 +280,13 @@ static void TestLifts(CCityMaker* pcMaker)
 	{
 		iWaiting += ((*auiSeen.Get(uiWho) != 0) && IsLeftWaiting(pcPeople, uiWho)) ? 1 : 0;
 	}
-	gcLogger.Info2(IntToString(sSeen.iCalled), " called for somebody to drive them: ", IntToString(sSeen.iTaxis), " went by taxi and ", IntToString(sSeen.iWards), " by ambulance, whose drivers met ", IntToString(sSeen.iMet), NULL);
+	gcLogger.Info2(IntToString(sSeen.iCalled), " called for somebody to drive them: ", IntToString(sSeen.iTaxis), " went by taxi and ", IntToString(sSeen.iWards), " by ambulance, whose drivers met ", IntToString(sSeen.iMet), "; ", IntToString(sSeen.iRung), " were rung for, ", IntToString(sSeen.iInBed), " got to a bed and ", IntToString(sSeen.iGaveUp), " didn't", NULL);
 	AssertInt(0, sSeen.iWrong);
 	AssertTrue(sSeen.iTaxis > 3);
-	AssertTrue(sSeen.iMet > 0);		//It can be morning before they're in a ward.
+	AssertTrue(sSeen.iMet > 0);
+	AssertTrue(sSeen.iRung > 0);
+	AssertTrue(sSeen.iInBed > 0);
+	AssertTrue(sSeen.iGaveUp * 10 <= sSeen.iInBed);
 	AssertInt(0, iWaiting);
 	auiSeen.Kill();
 	pSimulation = NULL;

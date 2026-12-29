@@ -58,6 +58,7 @@ static void TestBenches(CCityMaker* pcMaker)
 	int32					iInYards;
 	int32					iInStreets;
 	int32					iMachines;
+	int32					iPhones;
 	int32					iTaps;
 	int32					iToilets;
 	int32					iCutOff;
@@ -76,6 +77,7 @@ static void TestBenches(CCityMaker* pcMaker)
 	iInYards = 0;
 	iInStreets = 0;
 	iMachines = 0;
+	iPhones = 0;
 	iTaps = 0;
 	iToilets = 0;
 	iCutOff = 0;
@@ -88,6 +90,11 @@ static void TestBenches(CCityMaker* pcMaker)
 		sFine = GetPlaceFine(psSpot->sPlace);
 		sCell = GetPlaceCell(psSpot->sPlace);
 		iCutOff += pcPaths->CanStand(sFine) ? 0 : 1;
+		if (psSpot->uiAt == PAT_Phone)
+		{
+			iPhones++;
+			continue;
+		}
 		iOfferless += ((psSpot->uiOffer != ITEM_NONE) && (pcHomes->GetSpotOfOffer(psSpot->uiOffer) == uiSpot)) ? 0 : 1;
 		if (psSpot->uiTask == PTA_EatFromMachine)
 		{
@@ -113,6 +120,7 @@ static void TestBenches(CCityMaker* pcMaker)
 	AssertTrue(iInStreets > 10);
 	AssertTrue(iMachines > 10);
 	AssertTrue((iTaps > 0) && (iToilets > 0));
+	AssertTrue(iPhones > 5);
 	AssertInt(0, iCutOff);
 	AssertInt(0, iFar);
 	AssertInt(0, iBehind);

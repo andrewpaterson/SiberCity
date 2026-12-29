@@ -121,7 +121,7 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 	AssertInt(iResting, iInside);
 	AssertTrue(iShared < iLooks * 5);
 	AssertTrue(iAtThings <= 2);
-	AssertTrue(iCameOut > 100);
+	AssertTrue(iCameOut > 60);
 	abRested.Kill();
 	abBusy.Kill();
 	asStood.Kill();

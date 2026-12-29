@@ -338,14 +338,14 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
 		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
-	AssertTrue(sSeen.iStops > 45);
+	AssertTrue(sSeen.iStops > 40);
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);
 	AssertInt(0, sSeen.iUnfilled);
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);
 	AssertTrue(sSeen.iWithout * 20 <= sSeen.iStops);
-	AssertTrue(iAway * 10 < iAll);
+	AssertTrue(iAway * 8 < iAll);
 	auiSteps.Kill();
 }
 

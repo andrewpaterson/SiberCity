@@ -218,7 +218,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	InitFilled(&auiWalked, pcPeople->NumWhos(), (uint32)0);
 	InitFilled(&abThere, pcPeople->NumWhos(), false);
 	uiHeld = BEHAVIOUR_NONE;
-	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
+	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && ((uiHeld == BEHAVIOUR_NONE) || (iChased == 0) || !pcPeople->IsLockedUp(uiHeld)); iMinute++)		//Whoever's sent first may be one who doesn't run.
 	{
 		if ((iMinute % 60 == 0) && (iMinute > 0))
 		{

@@ -333,6 +333,7 @@ DATA_OF_FIXED_WIDTH(SCityProp, 8);
 
 #define PROP_GONE			0x01	//It isn't there for now, as it's nobody's.
 #define PROP_BROKEN			0x02	//It looks as GetBrokenProp says, until it's mended.
+#define PROP_KEPT			0x04	//While the city's made: what stands there keeps a place for whoever's called to help (PARKING_FOR_HELP).
 
 #define PROP_PLACE_MASK		0x07
 #define PROP_PLACE_Y_SHIFT	3
@@ -351,7 +352,7 @@ struct SParkingPlace
 	uint8		uiLevel;		//and which level of that column's it stands on.
 	uint8		uiFacing;		//ECitySide.
 	uint8		uiAside;		//How many fine cells further east or south it is than that, across the way it points.
-	uint8		uiKeptFor;		//The EVehicleKind that only stands there, PARKING_FOR_ANY, or one of PARKING_FOR_SALE.
+	uint8		uiKeptFor;		//The EVehicleKind that only stands there, PARKING_FOR_ANY, or another of those after it.
 };
 DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 
@@ -359,6 +360,7 @@ DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 #define PARKING_FOR_ANY		0xff
 #define PARKING_FOR_SALE	0xfe	//Only for what a car dealer has for sale,
 #define PARKING_FOR_OLD		0xfd	//or one that sells cars which have been driven for years.
+#define PARKING_FOR_HELP	0xfc	//At the kerb, for ambulances and the police's cars to stop.
 
 
 //A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.
@@ -372,7 +374,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			42
+#define CITY_FILE_VERSION			43
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

@@ -299,7 +299,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 	AssertInt(0, iBedApart);
 	AssertInt(iWalked, iSaid);
 	AssertTrue(iWalked > 100);
-	AssertTrue(iTogether * 4 > iMade * 3);
+	AssertTrue(iTogether * 3 >= iMade * 2);		//Whoever owes rent waits until it's paid.
 	AssertTrue(iApart * 4 > COUPLES_MADE * 3);
 	asFollowed.Kill();
 }

@@ -1754,6 +1754,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindAtPolice(uiWho, psAt);
 	case PAT_Broken:
 		return FindByBroken(uiWho, psAt);
+	case PAT_Phone:
+		FindPhone(uiWho, psAt);
+		return true;
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);

@@ -199,6 +199,11 @@ void CCityWalkers::GetOut(SCityWalker* psWalker)
 	{
 		return;
 	}
+	if ((psWalker->uiBack == BU_None) && (mpcDrives->GetBackUse(psLeg->uiLine, GetWho(psWalker)) == BU_Goods))
+	{
+		psWalker->uiBack = BU_Goods;		//It was in there already.
+		psWalker->bStowed = true;
+	}
 	uiDoor = (uint8)((psWalker->uiBack == BU_Patient) ? VD_Back : VD_Side);
 	mpcDrives->GetDoors()->Want(psLeg->uiLine, uiDoor);
 	if (!mpcDrives->GetDoors()->IsWide(psLeg->uiLine, uiDoor) || ((miTick + GetWho(psWalker)) % DRIVE_OUT_TICKS != 0))

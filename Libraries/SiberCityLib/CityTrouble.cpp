@@ -232,17 +232,21 @@ void CCityBehaviour::PassFightsSeen(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first bunk of the police's cells that nobody's held at.
+// The nearest bunk on foot of the police's cells that nobody's held at.  What can't be walked to is the farthest.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 {
-	SPlace	sPlace;
-	uint32	uiSpot;
-	size	ui;
-	uint8	uiCase;
-	bool	bTaken;
+	SPlace		sPlace;
+	uint32		uiSpot;
+	size		ui;
+	int32		iFar;
+	int32		iNearest;
+	uint8		uiCase;
+	bool		bTaken;
 
+	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
+	iNearest = INT32_MAX;
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
 		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, PAT_Cell);
@@ -254,14 +258,15 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 			{
 				bTaken = bTaken || ((GetCase(uiCase)->uiState == CS_Caught) && GetCase(uiCase)->sPlace.Is(sPlace));
 			}
-			if (!bTaken)
+			iFar = msParts.pcPaths->GetMeasured(msParts.pcWays->GetStreetCell(sPlace));
+			if (!bTaken && (iFar < iNearest))
 			{
+				iNearest = iFar;
 				*psDest = sPlace;
-				return true;
 			}
 		}
 	}
-	return false;
+	return iNearest != INT32_MAX;
 }
 
 

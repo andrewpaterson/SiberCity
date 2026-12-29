@@ -115,6 +115,10 @@ struct STrafficLane
 };
 
 
+#define TRAFFIC_BRAKE	4		//How much slower one can be the tick after.
+#define URGENT_PACE		150		//How fast one goes that has its lights on, of 100 as others of its kind do.
+
+
 //Where roads meet: the square both cover, with the places people cross at its sides.
 struct STrafficJunction
 {
@@ -127,6 +131,8 @@ struct STrafficJunction
 	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
 	uint8		uiBuses;								//Whether buses are coming to it by that road, 1, and by the other, 2,
 	uint8		uiComing;								//and whether anything is.
+	uint8		uiUrgent;								//The same of those that have been called and have their lights on,
+	uint8		uiUrgentNear;							//and of those of them that are nearly there.
 	int32		iHeld;									//How long a light has stayed green for one.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
 	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
@@ -172,6 +178,7 @@ struct SCityVehicle
 	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
 	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
 	bool		bLetIn;			//It has the next junction's leave to cross it.
+	bool		bMakesWay;		//It's to one side of its lane, or on its way back, as one with its lights on goes past.  Or it's that one.
 	bool		bSlows;			//It went slower the last tick than the one before.
 	bool		bOffRoad;		//It's on its trip's way off the road, whether it's in a lane's line too or not.
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
@@ -206,6 +213,9 @@ struct SCityVehicle
 //
 //Buses go up and down their lines and stand at every stop.
 //
+//An ambulance or a police car with its lights on goes faster, the lights change for it, and it doesn't wait for a green one when nothing's in
+//its way.  Whoever's ahead of it goes to the kerb and stops until it's by.  Nobody else goes into a junction that it's nearly at.
+//
 //Others go from one place to park to another when they're told to (SetOff), along the lanes by the shortest way.  Off the road what's
 //ahead of one is kept for it alone, and nobody steps out before it on the pavement once it has leave to go over that.
 //
@@ -230,6 +240,7 @@ protected:
 	int32								miTick;
 	int32								miMinute;		//Of the day.
 	bool								mbEverywhere;	//They go about every road, and don't only pass by on the motorway.
+	bool								mbUrgent;		//Something has its lights on, or isn't back from making way for that yet.
 
 public:
 	void				Init(void);
@@ -245,7 +256,7 @@ public:
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void				AddInRoad(SInt32Vec2 sPlace);
-	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere);
+	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait = false);
 	int32				GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind);
 
 	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
@@ -263,6 +274,9 @@ public:
 	size				NumVehicles(void) const;
 	size				NumTrips(void) const;
 	bool				IsAbout(const SCityVehicle* psVehicle);
+	bool				IsUrgent(const SCityVehicle* psVehicle);
+	int32				GetQuicken(const SCityVehicle* psVehicle);
+	int32				GetTurnSpeed(const SCityVehicle* psVehicle);
 	SCityVehicle*		GetVehicle(size uiVehicle);
 	size				NumLanes(void) const;
 	STrafficLane*		GetLane(size uiLane);
@@ -302,6 +316,7 @@ protected:
 	void				GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				Roll(SCityVehicle* psVehicle, SCityTrip* psTrip, int32 iStop);
 	void				AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	bool				HasWaitedLonger(SCityTrip* psTrip, uint16 uiPlace, int32 iMore);
 	bool				HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd);
 	void				DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	bool				IsOnLastLane(SCityVehicle* psVehicle);
@@ -313,6 +328,16 @@ protected:
 	void				MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept);
 	void				HoldPeople(SDriveWay* psWay, bool bHeld);
 	bool				IsAnybodyOn(SDriveWay* psWay);
+
+	bool				CanMakeWay(SCityVehicle* psVehicle);
+	bool				GoesPast(SCityVehicle* psUrgent, SCityVehicle* psOther);
+	int32				FindWayMade(SCityVehicle* psVehicle);
+	void				MoveAside(SCityVehicle* psVehicle, int32 iAside);
+	int32				GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside);
+	bool				CanGetBy(SCityVehicle* psVehicle, SCityVehicle* psOther);
+	uint16				GetNextAhead(SCityVehicle* psVehicle);
+	void				GetBy(SCityVehicle* psVehicle);
+	void				SwapWithAhead(SCityVehicle* psVehicle, SCityVehicle* psOther);
 
 	bool				IsClearAt(uint16 uiLane, int32 iAlong, uint8 uiKind);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
@@ -350,6 +375,8 @@ protected:
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);
 	bool				IsBus(SCityVehicle* psVehicle);
+	bool				IsHeldUp(STrafficJunction* psJunction, STrafficLane* psLane);
+	uint8				GetRoadBit(STrafficJunction* psJunction, STrafficLane* psLane);
 	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
 	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);

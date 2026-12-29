@@ -111,6 +111,7 @@ public:
 	void		Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths);
 
 	SDriveEnd*	GetEnd(size uiPlace);
+	bool		IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo);
 	bool		IsReached(uint16 uiPlace);
 	int32		GetTicks(uint16 uiFrom, uint16 uiTo);
 	int32		FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiLanes);
@@ -119,6 +120,7 @@ public:
 	SDriveFoot*	GetFoot(uint16 uiPlace);
 	SInt32Vec3	GetFootTurn(uint16 uiPlace, int32 iTurn);
 	int32		GetTrouble(uint16 uiFrom, uint16 uiTo, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool		IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo);
 	SInt32Vec3	GetVehicleAt(uint16 uiPlace);
 	void		GetSpot(SDriveWay* psWay, int32 iAlong, SInt32Vec2* psPlace, SInt32Vec2* psHeading);
 

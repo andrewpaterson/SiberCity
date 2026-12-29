@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 - parts 1 to 6 are built; parts 7 to 9 are being built, on the user's word of 2026-12-28
-Next: part 7 (help that comes when it's called)
+Status: in progress 2026-12-29 - parts 1 to 7 are built; parts 8 and 9 are being built, on the user's word of 2026-12-28
+Next: part 8 (badly hurt, and death)
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -209,7 +209,7 @@ B. Life and death
 - Whoever can't walk is carried out, and prisoners go by car.
 - People run to a call box in the street or a telephone in a shop. Officers have a radio on their back.
 
-How it'll be built (2026-12-28), one step at a time:
+How it's built (what came of it is at the end, under "Help that comes when it's called"):
 1. Telephones. Whoever has seen a crime runs to the nearest telephone: a phone booth, an emergency phone, or one on a
    wall or a table in the building they're in. If an officer's near they tell them instead. Until now they stood where
    they were with a hand to their head, and the police knew. Somebody who's ill calls from home, or somebody they live
@@ -225,7 +225,6 @@ How it'll be built (2026-12-28), one step at a time:
    the rest. Whoever they catch goes to the station in the back of the car.
 6. Measured: from the call to the ambulance being there, and to being in a bed. I'd aim for under an hour and a half,
    where it was four to six hours.
-Pictures to be asked of Graphics: a stretcher on wheels, empty and with a blanket.
 
 8. Badly hurt, and death
 ------------------------
@@ -245,6 +244,26 @@ Pictures to be asked of Graphics: a stretcher on wheels, empty and with a blanke
   leave by train with a bag, and an officer sees them to the station.
 - The dead rest as ashes behind small lit doors in a wall at the shrine.
 - Newcomers come by train some days later, of all ages, with families among them. They take over empty homes and jobs.
+
+How it'll be built (2026-12-29), one step at a time:
+1. Going down. Somebody collapses who's ill, falls, is caught by a machine at work or, seldom, is run over. They lie
+   where they are, and have an hour. About two a day in a big city, and babies never.
+2. Help. Whoever's nearest runs to a telephone. With nobody near, they get to one themselves some minutes later. Street
+   medics wait by call boxes all over the city, about 80 cells apart, by day and by night. The nearest runs there with a
+   bag, and keeps them alive until the ambulance comes.
+3. Healing tanks at the hospitals. The ambulance takes them there, and after about a day they're well. Whoever can't pay
+   owes the hospital, and pays it off week by week.
+4. Death. Somebody old may also die in their sleep. A body lies still with a little blood, or none if they were ill. An
+   officer comes, covers it and stands by, and an ambulance without its lights on fetches it.
+5. What they leave: to whoever they live with, or else to family elsewhere, or else the city sells it.
+6. Children left with nobody grown move to whoever they're closest to, or leave by train with an officer.
+7. Newcomers. Some days later others come by train with a bag, in the numbers of those who've gone, and live in an
+   empty home. They have names, looks and natures of their own.
+8. The wall at the shrine, with a small lit door for each who has died.
+9. Measured: how many go down, how many are reached in time in and outside the slums, how many die of what, and that
+   the city has as many people after eight weeks as before.
+Pictures to be asked of Graphics: a healing tank, empty and with somebody in it; a medic's bag, carried and put down; a
+street medic's jacket; sealing foam on the ground; and the wall of small doors.
 
 9. Sadness and grief
 --------------------
@@ -727,3 +746,27 @@ The slum and the prison are built (2026-12-28):
 - Whoever's locked up stays in their own cell when it's crowded. A station has only four, so more than one may share.
 - Somebody only goes to a car dealer who's within four hours' walk. In a big city that leaves many out who live far off.
 - Not done: patchy power, and a medic who takes what people can pay.
+
+Help that comes when it's called is built (2026-12-29):
+- Telephones: whoever has seen a crime runs to the nearest one and tells the police, or tells an officer who's near.
+  Somebody who's too ill to walk rings from home, or whoever they live with runs to ring for them.
+- An ambulance driver only sets out once they've been rung for. Before, they set out by themselves after half an hour.
+- Lights on: a trip takes 1,141 ticks on average where it took 1,823, in 40 trips across a small city. Others pull over
+  or wait for it, lights change for it, and it goes over a red one when nothing's in its way.
+- A clear stretch of kerb is kept every ten cells or so. That leaves less room for vans, which make 6% fewer deliveries.
+- The driver brings a stretcher to whoever's ill, indoors too, and wheels them out on it, and in to a bed at the other
+  end.
+- From the call to the driver being with them takes about 1 h 50 to 2 h 25 in five big cities, where it was 4 to 6
+  hours. Until they're in a bed it's 3 h 55 to 4 h 50. I'd aimed for an hour and a half and it isn't met. What's left is
+  the drive (40 to 70 minutes each way), and walking between the street and the bed with a stretcher.
+- 31 of the 36 who were fetched in those cities got to a bed. The other five hadn't when I stopped looking.
+- Police by car: a big city has 80 to 181 police posts, and 18 to 30 of them have a car. Whoever would be there soonest
+  is sent, by car or at a run. Whoever they catch goes back in the car if that's not much slower than on foot.
+- In three big cities the police were sent after 44 in most of a day, and caught 37, half of them within about an hour,
+  as before. The way back took up to 11 hours. Now it's mostly 2 to 6, as they go to the nearest cell by the way that
+  can be walked, and not to the first on the list. The farthest are still a long way: up to 480 cells.
+- Whoever drives leaves a car where it isn't a long way round to walk to. Over a main road or a railway the next
+  crossing can be 100 cells away, and people were sent round by it to a car that looked near. In two big cities the walk
+  to one's own car fell from 60 and 49 cells on average to 39 and 44, and fewer of them are driven.
+- An old small fault that's left: vehicles that squeeze past one that stands in the road sometimes touch it, for a few
+  ticks. With the kept kerbs it's 25 ticks in nine of 32 cities, where it was 13 in five.

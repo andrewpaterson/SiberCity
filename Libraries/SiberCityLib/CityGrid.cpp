@@ -448,6 +448,23 @@ void CCityGrid::PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The vehicle in a column stands where only whoever's called to help will stop.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::KeepForHelp(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		psProp->uiState |= IsVehicle(psProp->uiProp) ? PROP_KEPT : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The rest of the vehicle that's in the column is in the next cell on that side.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -153,6 +153,28 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 //
 //////////////////////////////////////////////////////////////////////////
 SDriveEnd* CDriveWays::GetEnd(size uiPlace) { return masEnds.Get(uiPlace); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's no place to park between two places along a lane, nor a way out to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
+{
+	SDriveEnd*	psEnd;
+	size		ui;
+
+	for (ui = 0; ui < masEnds.NumElements(); ui++)
+	{
+		psEnd = masEnds.Get(ui);
+		if ((psEnd->uiLane == uiLane) && (psEnd->iAlong > iFrom) && (psEnd->iAlong < iTo))
+		{
+			return false;
+		}
+	}
+	return true;
+}
 bool CDriveWays::IsReached(uint16 uiPlace) { return masEnds.Get(uiPlace)->uiLane != CITY_NONE; }
 uint8* CDriveWays::GetToRoad(SInt32Vec2 sCell) { return mauiToRoad.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)); }
 bool CDriveWays::IsDriven(SInt32Vec2 sCell) { return mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && (*GetToRoad(sCell) != 0) && IsRoom(sCell.x, sCell.y); }

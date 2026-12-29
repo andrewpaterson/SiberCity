@@ -448,7 +448,7 @@ uint16 CCityWalkers::GetWho(SCityWalker* psWalker) { return (uint16)(psWalker - 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Finds the way.
+// Finds the way.  Whoever runs has no time for a car, unless driving is what they do.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Begin(uint16 uiWho)
@@ -457,7 +457,7 @@ void CCityWalkers::Begin(uint16 uiWho)
 
 	psWalker = Get(uiWho);
 	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal);
-	if ((mpcDrives != NULL) && !psWalker->bRunning)
+	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho)))
 	{
 		DriveInstead(psWalker);
 	}

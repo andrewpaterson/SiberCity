@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 
 
+#define STRETCHER_BEFORE	(6 * WALK_UNITS)	//Its middle, from whoever pushes it.
+#define STRETCHER_HIGH		(6 * WALK_UNITS)	//What's lain on, over the floor.
 #define HELD_APART			32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
 #define STOOD_UNKNOWN		2000	//Ticks, for whoever has nothing to do and has stood for who knows how long.
 #define LEAN_AFTER			80		//Ticks before anybody leans on a wall,
@@ -550,7 +552,7 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	int32			iFar;
 
 	psWalker = mpcWalkers->Get(uiWho);
-	if ((psDest->eCarried != TH_None) || (mpcWalkers->IsBeside(uiWho) && IsArrestTask(mpcPeople->GetTaskOf(uiWho))))
+	if ((psDest->eCarried != TH_None) || IsPushing(uiWho) || (mpcWalkers->IsBeside(uiWho) && IsArrestTask(mpcPeople->GetTaskOf(uiWho))))
 	{
 		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
@@ -706,6 +708,62 @@ bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they've a stretcher before them, and it isn't in what it came in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->HasStretcher(uiWho) && !mpcWalkers->IsStowed(uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where it is before whoever pushes it.  False if there's none, or it isn't to be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindStretcher(uint16 uiPusher, SStretcherShown* psDest)
+{
+	SPersonShown	sPusher;
+	SInt32Vec2		sStep;
+
+	if (!IsPushing(uiPusher) || !FindShown(uiPusher, &sPusher) || sPusher.bRaised)
+	{
+		return false;
+	}
+	sStep = GetSideStep((ECitySide)sPusher.uiFacing);
+	psDest->sPlace = sPusher.sPlace;
+	psDest->sPlace.x += sStep.x * STRETCHER_BEFORE;
+	psDest->sPlace.y += sStep.y * STRETCHER_BEFORE;
+	psDest->iStorey = sPusher.iStorey;
+	psDest->uiFacing = sPusher.uiFacing;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody lying on it, their head foremost.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowOnStretcher(uint16 uiPusher, SPersonShown* psDest)
+{
+	SStretcherShown	sStretcher;
+
+	if (!FindStretcher(uiPusher, &sStretcher))
+	{
+		return false;
+	}
+	psDest->sPlace = sStretcher.sPlace;
+	psDest->sPlace.z += STRETCHER_HIGH;
+	psDest->iStorey = sStretcher.iStorey;
+	psDest->uiFacing = (uint8)GetOppositeSide((ECitySide)sStretcher.uiFacing);
+	psDest->ePose = PO_Lying;
+	psDest->eCarried = TH_None;
+	psDest->bOn = true;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How someone's to be drawn.  False if they can't be seen: they're somewhere that isn't gone into, or in a lift, or too far
 // from what's watched to be worked out, or a baby in someone's arms.
 //
@@ -749,6 +807,10 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	if (ShowFighter(uiWho, psDest))
 	{
 		return true;
+	}
+	if (mpcPeople->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
+	{
+		return ShowOnStretcher(mpcPeople->GetCarrierOf(uiWho), psDest);
 	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
@@ -855,6 +917,10 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 {
+	if (mpcPeople->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
+	{
+		return FindShown(uiWho, psDest);
+	}
 	if (!FindShown(uiWho, psDest))
 	{
 		return ShowAboard(uiWho, psDest) || ShowInLift(uiWho, psDest);

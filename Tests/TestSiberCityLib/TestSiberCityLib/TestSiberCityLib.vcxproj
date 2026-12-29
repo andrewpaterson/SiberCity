@@ -154,6 +154,7 @@
     <ClCompile Include="TestCityDealers.cpp" />
     <ClCompile Include="TestVehicleDoors.cpp" />
     <ClCompile Include="TestCityDeliveries.cpp" />
+    <ClCompile Include="TestCityCalls.cpp" />
     <ClCompile Include="TestCityLifts.cpp" />
     <ClCompile Include="TestServiceParking.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />

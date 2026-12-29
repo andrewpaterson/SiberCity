@@ -291,6 +291,9 @@
     <ClCompile Include="TestCityDeliveries.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityCalls.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityLifts.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

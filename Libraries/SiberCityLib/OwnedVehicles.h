@@ -107,7 +107,8 @@ public:
 	SOwnedVehicle*	FindOf(uint16 uiHousehold);
 	uint16			GetOfPost(uint16 uiPost);
 	bool			HasDrivers(void) const;
-	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar);
+	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor = PARKING_FOR_ANY);
+	int32			GetAway(uint16 uiPlace, SInt32Vec2 sNear);
 	uint16			GetOwnerOfPlace(uint16 uiPlace);
 	uint16			FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack);
 	void			Keep(uint16 uiPlace, uint16 uiVehicle);
@@ -119,6 +120,7 @@ public:
 	uint8			GetFacing(const SOwnedVehicle* psVehicle);
 	SParkingPlace*	GetPlace(size uiPlace);
 	uint16			GetParked(size uiPlace);
+	bool			IsFree(uint16 uiPlace, uint8 uiFor = PARKING_FOR_ANY);
 	void			Describe(CChars* pszDest, const SOwnedVehicle* psVehicle);
 
 protected:
@@ -136,7 +138,6 @@ protected:
 	void			AddForSale(uint32 uiSeed);
 	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
 	size			NumFree(void);
-	bool			IsFree(uint16 uiPlace);
 };
 
 

@@ -694,7 +694,11 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	{
 		return true;
 	}
-	if (IsFareTask(GetTaskOf(uiWho)) && ((FindLiftFor(uiWho) != NULL) || (psStep->uiState == 1)))
+	if (IsAwaitingAmbulanceTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_BeCarried))
+	{
+		return FindLiftOf(uiWho) == NULL;
+	}
+	if (IsFareTask(GetTaskOf(uiWho)) && (IsCalledFor(uiWho) || (psStep->uiState == 1)))
 	{
 		return (psStep->uiState == 0) || IsFareHere(uiWho);
 	}

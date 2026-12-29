@@ -1,0 +1,229 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityTraffic.h"
+
+
+#define MAKE_WAY_FAR		(12 * TRAFFIC_CELL)		//How far behind it something has its lights on when it makes way for that.
+#define MAKE_WAY_STOP		(4 * TRAFFIC_CELL)		//Before a place that either is going to, that it doesn't.
+#define MAKE_WAY_KERB		(2 * TRAFFIC_CELL)		//The room there has to be between two places to park, to stand by the kerb there.
+#define MAKE_WAY_SPEED		60						//A tick, until it's by the kerb.
+#define MAKE_WAY_SLIDE		5						//The same, sideways, by what stands behind others and has hardly any room.
+#define MAKE_WAY_MAIN		240						//How far to the left it goes on a main road,
+#define MAKE_WAY_STREET		470						//and on a street, where that's as far as what's parked there.
+#define GET_BY_MAIN			(-360)					//And how far to the right the other goes, which leaves the other way free.
+#define GET_BY_STREET		(-90)
+#define GET_BY_APART		550						//So that they're this far apart, which is a little more than any of them is wide.
+#define GET_BY_LEAVES		(TRAFFIC_CELL * 5 / 4)	//How far into a junction it stays to that side, until its back is past whoever stands before it.
+#define GET_BY_TAIL			300						//How much farther back its own back may still be, when it counts as the one in front.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it makes way if it's told to: it isn't in a junction or about to be, nor off the road, and it isn't nearly where it's going to
+// itself.  On a street it only can where nothing's parked.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::CanMakeWay(SCityVehicle* psVehicle)
+{
+	STrafficLane*	psLane;
+
+	if (IsUrgent(psVehicle) || psVehicle->bCrossing || psVehicle->bLetIn || psVehicle->bOffRoad || (psVehicle->uiLeaving != CITY_NONE))
+	{
+		return false;
+	}
+	psLane = masLanes.Get(psVehicle->uiLane);
+	if (psLane->uiRoad != TR_Street)
+	{
+		return false;
+	}
+	if (psVehicle->bMakesWay)
+	{
+		return true;
+	}
+	if (IsOnLastLane(psVehicle) && (GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - psVehicle->iAlong < MAKE_WAY_STOP))
+	{
+		return false;
+	}
+	return (psLane->uiKind != CG_Street) || mcDriveWays.IsKerbFree(psVehicle->uiLane, psVehicle->iAlong - MAKE_WAY_KERB, psVehicle->iAlong + MAKE_WAY_KERB);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one with its lights on goes on past another, and doesn't stop before it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::GoesPast(SCityVehicle* psUrgent, SCityVehicle* psOther)
+{
+	if (!IsUrgent(psUrgent) || psUrgent->bOffRoad || psUrgent->bCrossing || (psOther->iAlong - psUrgent->iAlong > MAKE_WAY_FAR))
+	{
+		return false;
+	}
+	return !IsOnLastLane(psUrgent) || (GetTripStop(psUrgent, masTrips.Get(psUrgent->uiTrip)) - psOther->iAlong > (psOther->bMakesWay ? MAKE_WAY_STOP / 2 : MAKE_WAY_STOP));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far to its lane's left it's to be: by the kerb if something with its lights on comes behind it, or to the right for that one while it
+// goes by.  0 for the rest, and for whoever has one between them that can't make way: it'd be no use, and they'd wait for each other.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::FindWayMade(SCityVehicle* psVehicle)
+{
+	SCityVehicle*	psOther;
+	uint16			uiOther;
+	bool			bStreet;
+
+	bStreet = masLanes.Get(psVehicle->uiLane)->uiKind == CG_Street;
+	if (IsUrgent(psVehicle))
+	{
+		if (psVehicle->bCrossing)
+		{
+			return (psVehicle->iAlong < GET_BY_LEAVES) ? psVehicle->iAside : 0;
+		}
+		psOther = (psVehicle->uiBehind != CITY_NONE) ? masVehicles.Get(psVehicle->uiBehind) : NULL;
+		if ((psOther != NULL) && psOther->bMakesWay && (psVehicle->iAlong - psOther->iAlong < (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[psOther->uiKind].iLength) / 2))
+		{
+			return bStreet ? GET_BY_STREET : GET_BY_MAIN;
+		}
+		psOther = (psVehicle->uiAhead != CITY_NONE) ? masVehicles.Get(psVehicle->uiAhead) : NULL;
+		return ((psOther != NULL) && psOther->bMakesWay && !psOther->bLetIn && GoesPast(psVehicle, psOther)) ? (bStreet ? GET_BY_STREET : GET_BY_MAIN) : 0;
+	}
+	if (CanMakeWay(psVehicle))
+	{
+		for (uiOther = psVehicle->uiBehind; (uiOther != CITY_NONE) && (psVehicle->iAlong - masVehicles.Get(uiOther)->iAlong <= MAKE_WAY_FAR); uiOther = masVehicles.Get(uiOther)->uiBehind)
+		{
+			if (GoesPast(masVehicles.Get(uiOther), psVehicle))
+			{
+				return bStreet ? MAKE_WAY_STREET : MAKE_WAY_MAIN;
+			}
+			if (!CanMakeWay(masVehicles.Get(uiOther)))
+			{
+				return 0;
+			}
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nearer to where it's to be from side to side, for how far it has gone.  What only stands there still gets to the kerb, but doesn't come
+// back from it until it goes on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::MoveAside(SCityVehicle* psVehicle, int32 iAside)
+{
+	int32	iStep;
+
+	iStep = Greater(psVehicle->iSpeed * 2 / 3, (iAside != 0) ? MAKE_WAY_SLIDE : 0);
+	psVehicle->iAside = (psVehicle->iAside > iAside) ? Greater(psVehicle->iAside - iStep, iAside) : Lesser(psVehicle->iAside + iStep, iAside);
+	psVehicle->bMakesWay = (iAside != 0) || (psVehicle->iAside != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It slows down to go to the kerb, and stops there.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside)
+{
+	return Greater(psVehicle->iSpeed - TRAFFIC_BRAKE, (psVehicle->iAside >= iAside) ? 0 : MAKE_WAY_SPEED);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for it between one that stands by the kerb and what comes the other way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::CanGetBy(SCityVehicle* psVehicle, SCityVehicle* psOther)
+{
+	return psOther->bMakesWay && !psOther->bLetIn && !psOther->bCrossing && (psOther->iAside - psVehicle->iAside >= GET_BY_APART) && GoesPast(psVehicle, psOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who's in front of it in its lane, but for those that it goes by.  CITY_NONE for nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityTraffic::GetNextAhead(SCityVehicle* psVehicle)
+{
+	uint16	uiAhead;
+
+	uiAhead = psVehicle->uiAhead;
+	if (IsUrgent(psVehicle))
+	{
+		while ((uiAhead != CITY_NONE) && CanGetBy(psVehicle, masVehicles.Get(uiAhead)))
+		{
+			uiAhead = masVehicles.Get(uiAhead)->uiAhead;
+		}
+	}
+	return uiAhead;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's the one in front once it's about as far along as whoever it goes by, though it isn't past them yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::GetBy(SCityVehicle* psVehicle)
+{
+	SCityVehicle*	psOther;
+
+	while (IsUrgent(psVehicle) && !psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
+	{
+		psOther = masVehicles.Get(psVehicle->uiAhead);
+		if (!CanGetBy(psVehicle, psOther) || (psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 + GET_BY_TAIL < psOther->iAlong - gasVehicleKinds[psOther->uiKind].iLength / 2))
+		{
+			return;
+		}
+		SwapWithAhead(psVehicle, psOther);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the line of their lane.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::SwapWithAhead(SCityVehicle* psVehicle, SCityVehicle* psOther)
+{
+	STrafficLane*	psLane;
+	uint16			uiVehicle;
+	uint16			uiOther;
+
+	psLane = masLanes.Get(psVehicle->uiLane);
+	uiVehicle = GetIndex(psVehicle);
+	uiOther = GetIndex(psOther);
+	*((psOther->uiAhead != CITY_NONE) ? &masVehicles.Get(psOther->uiAhead)->uiBehind : &psLane->uiFirst) = uiVehicle;
+	*((psVehicle->uiBehind != CITY_NONE) ? &masVehicles.Get(psVehicle->uiBehind)->uiAhead : &psLane->uiLast) = uiOther;
+	psVehicle->uiAhead = psOther->uiAhead;
+	psOther->uiBehind = psVehicle->uiBehind;
+	psVehicle->uiBehind = uiOther;
+	psOther->uiAhead = uiVehicle;
+}

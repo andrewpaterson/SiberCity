@@ -244,8 +244,11 @@ struct SLift
 	uint16		uiWho;
 	uint16		uiDriver;
 	uint16		uiVehicle;
+	uint16		uiCaller;	//Who's on their way to a telephone for them, or BEHAVIOUR_NONE once whoever drives knows.
 	SInt32Vec2	sMeet;		//Where in the streets they meet.
 	bool		bFetched;	//It comes to near where they are.
+	bool		bWard;		//Whoever drives an ambulance brings them to a bed on a stretcher.
+	bool		bDriven;	//It has been on its way to them.
 	bool		bMet;		//They're with whoever drives,
 	bool		bGoing;		//and on their way to get in.
 };
@@ -415,6 +418,7 @@ public:
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
+	uint16				GetComing(uint16 uiOfficer, SPlace sTo) override;
 	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
 	uint16				FindPasser(uint32 uiItem) override;
 	uint32				FindLostProperty(uint16 uiWho) override;
@@ -425,6 +429,7 @@ public:
 	void				Deliver(uint16 uiWho) override;
 	bool				Collect(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
+	void				PutDownFare(uint16 uiWho) override;
 	uint16				GetCarCost(uint16 uiHousehold) override;
 	bool				IsCarToSell(uint16 uiHousehold) override;
 	bool				IsTimeToBuyCar(uint16 uiHousehold) override;
@@ -449,6 +454,13 @@ public:
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
+	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
+	bool				IsChasing(uint16 uiWho);
+	bool				HasStretcher(uint16 uiWho);
+	bool				IsCalledFor(uint16 uiDriver);
+	void				CallHelp(uint16 uiWho) override;
+	uint16				FindCaller(uint16 uiWho);
+	uint16				GetCarrierOf(uint16 uiWho);
 	uint16				GetLiftVehicle(uint16 uiWho);
 	bool				IsTaxiInUse(uint16 uiVehicle, uint16 uiWho);
 	size				NumLifts(void);
@@ -670,6 +682,8 @@ protected:
 	void				TellCode(uint16 uiWho);
 	void				TellFriends(void);
 	void				PassHeld(void);
+	uint16				GetHeldIn(uint16 uiWho);
+	bool				SeatHeld(SCase* psCase);
 	void				PassTogether(void);
 	bool				MayJoin(uint16 uiWho);
 	static void			ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd);
@@ -750,6 +764,10 @@ protected:
 	bool				IsFareHere(uint16 uiDriver);
 	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest);
 	SLift*				FindLiftOf(uint16 uiWho);
+	bool				IsAwaitingLift(uint16 uiWho);
+	bool				LiftUp(SLift* psLift);
+	void				LayDown(SLift* psLift, SPlace sPlace);
+	bool				PassStretcher(SLift* psLift);
 	SLift*				FindLiftFor(uint16 uiDriver);
 	SLift*				FindLiftIn(uint16 uiVehicle);
 	bool				FindLiftPlace(uint16 uiWho, SStepAt* psAt);
@@ -800,6 +818,10 @@ protected:
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
 	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
+	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
+	uint16				FindOfficerNear(uint16 uiWho);
+	uint32				FindCallBox(SInt32Vec2 sFrom);
+	void				FindPhone(uint16 uiWho, SStepAt* psAt);
 	void				AddLostProperty(void);
 };
 

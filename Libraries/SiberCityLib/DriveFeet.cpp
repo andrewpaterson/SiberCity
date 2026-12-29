@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FOOT_ASIDE			(TRAFFIC_CELL * 7 / 10)		//From the middle of what's driven along, where there's the room.
 #define FOOT_BY_DOOR		(TRAFFIC_CELL * 3 / 4)		//From a vehicle's middle, to its left.
 #define FOOT_BY_BACK		TRAFFIC_CELL				//And as far back from there as its back is.
+#define FOOT_ROUND			24		//Game cells farther than it looks that a walk may be, and still be short.
 #define FOOT_AT_DOORS		60							//Ticks, with the code, and to get out again.
 #define FOOT_HEADING		(TRAFFIC_CELL / 8)			//As far on as this is looked to for which way it goes.
 
@@ -161,6 +162,18 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 	}
 	sTurn.Init(sSpot.x, sSpot.y, mpcPaths->GetSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS));
 	return sTurn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's hardly any farther than it looks on foot from there to a game cell of the streets.  Over a main road or a railway the next
+// crossing can be a hundred game cells away.  Any of the city's threads may ask.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDriveWays::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
+{
+	return !mpcPaths->IsWalkable(sTo.x, sTo.y) || mpcPaths->IsWithin(GetFoot(uiPlace)->sCell, sTo, GetCellsApart(GetFoot(uiPlace)->sCell, sTo) + FOOT_ROUND);
 }
 
 

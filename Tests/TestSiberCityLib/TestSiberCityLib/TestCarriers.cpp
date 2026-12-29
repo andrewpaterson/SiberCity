@@ -33,6 +33,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_PICTURES	".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
 #define TEST_CARRIER_TICKS		3000
 #define TEST_CARRIER_PEOPLE		4000
+#define TEST_CARRIER_IN			8			//In the bus that's looked at, once there's one so full.
 #define TEST_CARRIER_WIDTH		320
 #define TEST_CARRIER_HEIGHT		260
 #define TEST_CARRIER_HOLES		150		//Pixels: the least there is to be seen through from any side,
@@ -227,6 +228,27 @@ static int32 CountCarried(CCarried* pcCarried, uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindFullest(CCitySimulation* pcSimulation)
+{
+	CCarried*	pcCarried;
+	uint16		uiFullest;
+	size		ui;
+
+	pcCarried = pcSimulation->GetBehaviour()->GetPeopleShown()->GetCarried();
+	uiFullest = 0;
+	for (ui = 0; ui < pcSimulation->GetTraffic()->NumVehicles(); ui++)
+	{
+		uiFullest = (CountCarried(pcCarried, (uint16)ui) > CountCarried(pcCarried, uiFullest)) ? (uint16)ui : uiFullest;
+	}
+	return uiFullest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's in a bus has a place of their own there from when they get in to when they get out, and nobody else has one.  The most in one of them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -241,7 +263,6 @@ static uint16 TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	SCityVehicle*				psVehicle;
 	uint16						uiWho;
 	uint16						uiFullest;
-	size						ui;
 	int32						iTick;
 	int32						iMoved;
 	int32						iShared;
@@ -306,10 +327,12 @@ static uint16 TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	auiTaken.Kill();
 	asWere.Kill();
 
-	uiFullest = 0;
-	for (ui = 0; ui < pcSimulation->GetTraffic()->NumVehicles(); ui++)
+	uiFullest = FindFullest(pcSimulation);
+	for (iTick = 0; (iTick < TEST_CARRIER_TICKS) && (CountCarried(pcShown->GetCarried(), uiFullest) < TEST_CARRIER_IN); iTick++)
 	{
-		uiFullest = (CountCarried(pcShown->GetCarried(), (uint16)ui) > CountCarried(pcShown->GetCarried(), uiFullest)) ? (uint16)ui : uiFullest;
+		pcSimulation->Tick();
+		pcShown->FindCarried();
+		uiFullest = FindFullest(pcSimulation);
 	}
 	return uiFullest;
 }

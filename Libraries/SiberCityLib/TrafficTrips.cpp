@@ -34,6 +34,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TRIP_ASK_EARLY		600		//How far from where it turns in a vehicle has its way in kept for it.
 #define TRIP_HOLDS			(5 * TRAFFIC_CELL)	//How far before its way in it waits for that, so that whoever's coming out has room.
 #define TRIP_ASKED			3		//Ticks until it knows who's on that.
+#define TRIP_IN_TURN		200		//Ticks longer that another has stood for the same way out, for it to go first,
+#define TRIP_IN_TURN_LONG	1200	//and for it to go before one that's coming in.
 #define TRIP_WAITS_MOST		400		//Ticks that it stands in the road for that before it drives round again.
 #define TRIP_AWAY			200		//Ticks that it's out of the city, to come back by the road's other side.
 #define TRIP_MARK_EVERY		(TRAFFIC_CELL / 2)
@@ -155,9 +157,11 @@ uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 
 	psVehicle->uiKind = uiKind;
 	psVehicle->uiColour = uiColour;
 	psVehicle->iPace = gasVehicleKinds[uiKind].iPace;
+	psVehicle->iPace = IsUrgent(psVehicle) ? psVehicle->iPace * URGENT_PACE / 100 : psVehicle->iPace;
 	psVehicle->iSpeed = 0;
 	psVehicle->iWaited = 0;
 	psVehicle->iAside = 0;
+	psVehicle->bMakesWay = false;
 	psVehicle->bCrossing = false;
 	psVehicle->bLetIn = false;
 	psVehicle->uiLane = CITY_NONE;
@@ -419,6 +423,37 @@ void CCityTraffic::WaitToComeOut(SCityTrip* psTrip)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether another has stood for so much longer where it was parked, and comes out at the same place on the road.  Whoever happened to ask as
+// the way was clear would always go first otherwise.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::HasWaitedLonger(SCityTrip* psTrip, uint16 uiPlace, int32 iMore)
+{
+	SCityTrip*	psOther;
+	SDriveEnd*	psEnd;
+	SDriveEnd*	psOut;
+	size		ui;
+
+	psEnd = mcDriveWays.GetEnd(uiPlace);
+	for (ui = 0; ui < masTrips.NumElements(); ui++)
+	{
+		psOther = masTrips.Get(ui);
+		if ((psOther->uiState != TS_ComingOut) || psOther->bMarked || (psOther->iWaited <= psTrip->iWaited + iMore))
+		{
+			continue;
+		}
+		psOut = mcDriveWays.GetEnd(psOther->uiFrom);
+		if (!psOut->bKerb && (psOut->uiLane == psEnd->uiLane) && (abs(psOut->iAlong - psEnd->iAlong) < 2 * TRAFFIC_CELL))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Out of where it stood: from a kerb into the lane as soon as there's room, and from anywhere else to the pavement, over that and into
 // the lane when there's room and nobody's before it.
 //
@@ -448,12 +483,14 @@ void CCityTraffic::ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	}
 	if (!psTrip->bMarked)
 	{
-		if (!IsWayFree(&psTrip->sWay))
+		psTrip->iWaited++;
+		if (!IsWayFree(&psTrip->sWay) || HasWaitedLonger(psTrip, psTrip->uiFrom, TRIP_IN_TURN))
 		{
 			return;
 		}
 		MarkWay(&psTrip->sWay, 0, psTrip->sWay.iLength, true);
 		psTrip->bMarked = true;
+		psTrip->iWaited = 0;
 	}
 	iJoins = psEnd->iAlong + DRIVE_JOINS;
 	if (!psTrip->bOver && (psTrip->iGone >= psTrip->sWay.iKerb))
@@ -607,7 +644,7 @@ void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	if (!psTrip->bMarked)
 	{
 		mcDriveWays.FindWayIn(psTrip->uiTo, &psTrip->sWay);
-		if (IsWayFree(&psTrip->sWay))
+		if (IsWayFree(&psTrip->sWay) && !HasWaitedLonger(psTrip, psTrip->uiTo, TRIP_IN_TURN_LONG))
 		{
 			MarkWay(&psTrip->sWay, 0, psTrip->sWay.iLength, true);
 			psTrip->bMarked = true;
@@ -696,14 +733,19 @@ void CCityTraffic::GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Right after a junction its back was still in that.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::StopThere(SCityVehicle* psVehicle, SCityTrip* psTrip)
 {
+	if (psVehicle->uiLeaving != CITY_NONE)
+	{
+		Leave(psVehicle);
+	}
 	psVehicle->uiLane = CITY_NONE;
 	psVehicle->bOffRoad = false;
 	psVehicle->iAside = 0;
+	psVehicle->bMakesWay = false;
 	psVehicle->iSpeed = 0;
 	psTrip->bOver = false;
 	psTrip->uiState = TS_There;

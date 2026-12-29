@@ -32,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_RUBBISH_EVERY	11
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
+#define HELP_EVERY				24	//Game cells along a street from one place that's kept for whoever's called to help to the next.
 #define PARKING_LEAST			65	//Of 100 such places on the street with the fewest that a vehicle can stand in, and up to 70 more on others.
 #define WAY_IN_WIDE				4	//Game cells of the kerb before a car park or a service's yard, in the middle.
 #define SERVICE_CHANCE			65		//Of what's at the kerb beside a police station or a hospital being theirs.  It always is in front.
@@ -375,7 +376,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 //
 // Places for vehicles along the kerbs of the streets, once the ground has its heights.
 // Traffic keeps to the left, so what's parked points the way that has the
-// kerb on its left.  Some streets have more than others.
+// kerb on its left.  Some streets have more than others, and every one has some that nobody else may stand in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetBuilder::Park(CBusLines* pcBuses)
@@ -385,6 +386,7 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 	ECitySide			eSide;
 	uint8				uiKind;
 	bool				bRoom;
+	bool				bHelp;
 	int32				iKerb;
 	int32				iChance;
 	int32				i;
@@ -406,7 +408,8 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				sStep = GetSideStep(eSide);
 				iChance = GetChance(x, y, CH_Parked);
 				uiKind = GetParkedKind(x, y, (ECitySide)iKerb);
-				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || ((uiKind == VK_Max) && (iChance >= PARKING_LEAST + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10)))
+				bHelp = (uiKind == VK_Max) && (((sStep.x != 0) ? x : y) % HELP_EVERY == 0);
+				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || ((uiKind == VK_Max) && !bHelp && (iChance >= PARKING_LEAST + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10)))
 				{
 					continue;
 				}
@@ -421,6 +424,10 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				if (bRoom && mpcGrid->IsSameGround(x, y, sBefore.x, sBefore.y))
 				{
 					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), (uiKind != VK_Max) ? uiKind : (uint8)VK_Car, 0, eSide);
+					if (bHelp)
+					{
+						mpcGrid->KeepForHelp(x, y);
+					}
 				}
 			}
 		}

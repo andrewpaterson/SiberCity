@@ -96,6 +96,7 @@ public:
 	void				PutProp(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void				AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16 uiProp, uint8 uiTurn);
 	void				PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 uiColour, ECitySide eSide);
+	void				KeepForHelp(int32 x, int32 y);
 	void				LinkProp(int32 x, int32 y, ECitySide eSide);
 	size				GetProps(int32 x, int32 y, SCityProp** ppsProps);
 	bool				HasProps(int32 x, int32 y);

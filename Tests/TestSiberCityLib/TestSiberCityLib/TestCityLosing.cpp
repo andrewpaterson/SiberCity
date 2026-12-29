@@ -27,9 +27,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define LOSING_PEOPLE	1500
 #define LOSING_FROM		(10 * 60)
-#define LOSING_THINGS	40
+#define LOSING_THINGS	80
 #define LOSING_DOUBLES	60		//Households that are given another of something.
-#define LOSING_DAYS		4
+#define LOSING_DAYS		6
 
 
 //////////////////////////////////////////////////////////////////////////
