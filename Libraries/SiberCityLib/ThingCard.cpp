@@ -309,7 +309,7 @@ const char* GetUsePhrase(EWhoMayUse eWho)
 void AppendPropName(CChars* pszDest, const char* szName)
 {
 	static const char* const	aszLeftOut[] = {" one", " two", " three", " four", " five", " six", " eight", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " lush", " well", " thin", " dying", " dead"};
-	static const char* const	aszTrees[] = {"plane", "poplar", "willow", "pine", "birch", "oak", "ginkgo", "cherry"};
+	static const char* const	aszTrees[] = {"plane", "poplar", "willow", "pine", "birch", "oak", "ginkgo", "cherry", "jacaranda"};
 	size						uiLength;
 	size						uiEnd;
 	size						ui;

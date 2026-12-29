@@ -47,6 +47,7 @@ static const SCityTree	gasCityTrees[CITY_PICTURED_TREES] =
 	{"Quercus robur",			{PR_OakLush, PR_OakLush2},			PR_Max},
 	{"Ginkgo biloba",			{PR_GinkgoLush, PR_GinkgoLush},		PR_StreetGinkgoLush},
 	{"Prunus serrulata",		{PR_CherryLush, PR_CherryLush},		PR_StreetCherryLush},
+	{"Jacaranda mimosifolia",	{PR_JacarandaLush, PR_JacarandaLush},	PR_StreetJacarandaLush},
 };
 
 

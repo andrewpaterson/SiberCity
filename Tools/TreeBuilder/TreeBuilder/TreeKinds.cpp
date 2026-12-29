@@ -28,7 +28,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "TreeKinds.h"
 
 
-#define CITY_TREE_KINDS		8
+#define CITY_TREE_KINDS		9
 #define TREE_KIND_TURNED	0.7f	//How far a dying species' leaves are turned to straw.
 #define CHERRY_PETAL	{{226, 142, 176}, {188, 92, 132}, 0.2f}, {134, 92, 84}
 
@@ -44,6 +44,7 @@ static const STreeColours	gasCityColours[CITY_TREE_KINDS] =
 	{{{54, 88, 62}, {116, 138, 92}, 0.35f}, {120, 84, 50}, CHERRY_PETAL},
 	{{{206, 166, 66}, {226, 196, 112}, 0.3f}, {142, 108, 52}, CHERRY_PETAL},
 	{{{104, 126, 62}, {150, 150, 96}, 0.4f}, {134, 92, 84}, CHERRY_PETAL},
+	{{{92, 132, 64}, {150, 170, 100}, 0.2f}, {138, 116, 84}, {{138, 108, 196}, {110, 80, 170}, 0.3f}, {138, 116, 84}},
 };
 
 
@@ -59,6 +60,7 @@ static const STreeKind		gasTreeKinds[] =
 	{"oak",				"Oak",					TKG_Tree,	28, 1, 17.0f, 7.6f, &gasCityColours[5]},
 	{"ginkgo",			"Ginkgo",				TKG_Tree,	24, 2, 20.0f, 5.4f, &gasCityColours[6]},
 	{"cherry",			"Cherry",				TKG_Tree,	22, 2, 15.5f, 7.2f, &gasCityColours[7]},
+	{"jacaranda",		"Jacaranda",			TKG_Tree,	22, 1, 16.5f, 7.6f, &gasCityColours[8]},
 	{"fir",				"Fir",					TKG_Tree,	23, 1, 21.8f, 7.0f, NULL},
 	{"box",				"Box",					TKG_Tree,	10, 2, 8.0f, 7.4f, NULL},
 	{"baobab",			"Baobab",				TKG_Tree,	18, 3, 21.0f, 7.6f, NULL},
@@ -67,7 +69,6 @@ static const STreeKind		gasTreeKinds[] =
 	{"sugar-maple",		"Sugar maple",			TKG_Tree,	22, 1, 21.0f, 7.6f, NULL},
 	{"umbrella-thorn",	"Umbrella thorn",		TKG_Tree,	23, 3, 16.0f, 7.6f, NULL},
 	{"dragon-tree",		"Dragon's blood tree",	TKG_Tree,	21, 3, 17.0f, 7.6f, NULL},
-	{"jacaranda",		"Jacaranda",			TKG_Tree,	22, 1, 18.0f, 7.6f, NULL},
 	{"cypress",			"Italian cypress",		TKG_Tree,	26, 1, 21.8f, 7.6f, NULL},
 	{"stone-pine",		"Stone pine",			TKG_Tree,	23, 4, 20.0f, 7.6f, NULL},
 	{"spruce",			"Norway spruce",		TKG_Tree,	12, 2, 21.8f, 7.6f, NULL},

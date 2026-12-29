@@ -121,7 +121,8 @@ bool IsInPlanter(CModel* pcModel)
 	const char*	szName;
 
 	szName = pcModel->mszName.Text();
-	return (strncmp(szName, "street plane ", 13) == 0) || (strncmp(szName, "street ginkgo ", 14) == 0) || (strncmp(szName, "street cherry ", 14) == 0) || (strcmp(szName, "planter shrub") == 0);
+	return (strncmp(szName, "street plane ", 13) == 0) || (strncmp(szName, "street ginkgo ", 14) == 0) || (strncmp(szName, "street cherry ", 14) == 0) ||
+		(strncmp(szName, "street jacaranda ", 17) == 0) || (strcmp(szName, "planter shrub") == 0);
 }
 
 

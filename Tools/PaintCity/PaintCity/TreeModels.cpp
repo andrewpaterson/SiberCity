@@ -63,6 +63,7 @@ const STreeKind	gasTreeKinds[] =
 	{"oak", 2, 4.0, 1.3, 5, .95, 4.6, .7, 3, 2.5, .72, {64, 60, 54, false}, {54, 88, 62, false}, {120, 84, 50, false}, 17.0, 7.6},
 	{"ginkgo", 1, 6.0, .6, 4, .45, 4.2, .7, 3, 1.9, .95, {88, 86, 78, false}, {206, 166, 66, false}, {142, 108, 52, false}, 20.0, 5.4},
 	{"cherry", 1, 4.4, .7, 5, .78, 4.2, .68, 3, 2.0, .75, {66, 52, 54, false}, {212, 126, 160, false}, {134, 92, 84, false}, 15.5, 7.2},
+	{"jacaranda", 1, 4.6, .7, 4, .7, 4.8, .7, 3, 2.1, .7, {104, 90, 74, false}, {134, 106, 196, false}, {138, 116, 84, false}, 16.5, 7.6},
 };
 
 
@@ -630,7 +631,7 @@ static void AddHangingLeaves(CSolids* pcParts, CPythonRandom* pcRandom, STreeLoo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's fallen under a cherry or a ginkgo.
+// What's fallen under a cherry, a ginkgo or a jacaranda.
 //
 //////////////////////////////////////////////////////////////////////////
 static void AddFallenLeaves(CSolids* pcParts, CPythonRandom* pcRandom, const SPaint& sLeaf)
@@ -735,7 +736,7 @@ void AddTree(CSolids* pcParts, const char* szKind, int32 iStage, int32 iSeed)
 	{
 		AddLimbs(pcParts, &cRandom, &sLook, &sGrowth);
 		AddLeaves(pcParts, &cRandom, &sLook, &sGrowth);
-		if ((iStage == TS_Lush) && ((strcmp(szKind, "cherry") == 0) || (strcmp(szKind, "ginkgo") == 0)))
+		if ((iStage == TS_Lush) && ((strcmp(szKind, "cherry") == 0) || (strcmp(szKind, "ginkgo") == 0) || (strcmp(szKind, "jacaranda") == 0)))
 		{
 			AddFallenLeaves(pcParts, &cRandom, sLook.sLeaf);
 		}

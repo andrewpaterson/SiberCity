@@ -107,7 +107,7 @@ uint16 GetStreetTree(uint16 uiProp, EPlantHealth eHealth)
 {
 	bool	bTree;
 
-	bTree = (uiProp == PR_StreetPlaneLush) || (uiProp == PR_StreetGinkgoLush) || (uiProp == PR_StreetCherryLush);
+	bTree = (uiProp == PR_StreetPlaneLush) || (uiProp == PR_StreetGinkgoLush) || (uiProp == PR_StreetCherryLush) || (uiProp == PR_StreetJacarandaLush);
 	return (uint16)(uiProp + (bTree ? eHealth : 0));
 }
 

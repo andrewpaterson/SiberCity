@@ -29,8 +29,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TREES_CHANCES	1000
 
 
-//Whether a prop is a tree of one kind, of any health.  It's 2 by 2 game cells, a part each.
-static bool IsTreeOf(uint16 uiProp, uint16 uiLush) { return (uiProp >= uiLush) && (uiProp < uiLush + PH_Max * 4); }
+//Whether a prop is a tree of one kind, of any health.  It's 2 by 2 game cells, a part each, or a pavement's of one.
+static bool IsTreeOf(uint16 uiProp, uint16 uiLush, int32 iParts) { return (uiProp >= uiLush) && (uiProp < uiLush + PH_Max * iParts); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -67,8 +67,11 @@ static void TestCityTreesNone(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Gauteng's trees are those counted there: planes and oaks far oftener than
-// the ginkgo and the cherry that were seen once each, and never a birch.
+// Gauteng's trees are those counted there, and never a birch.  Its parks have
+// enough with pictures to have their own: oaks and jacarandas, and a plane now
+// and then.  Its gardens and reserves haven't, so they have the whole place's,
+// most of which are jacarandas and then planes, with a cherry seldom.  Most of
+// its streets' are jacarandas too, and the rest planes.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesGauteng(void)
@@ -77,6 +80,7 @@ static void TestCityTreesGauteng(void)
 	int32		iPlanes;
 	int32		iOaks;
 	int32		iCherries;
+	int32		iJacarandas;
 	int32		iGround;
 	uint16		uiTree;
 	uint32		ui;
@@ -88,23 +92,43 @@ static void TestCityTreesGauteng(void)
 		iPlanes = 0;
 		iOaks = 0;
 		iCherries = 0;
+		iJacarandas = 0;
 		for (ui = 0; (ui < TREES_CHANCES) && (iGround != PGR_Street); ui++)
 		{
 			uiTree = cTrees.Pick((EPlantGround)iGround, ui, ui / 7);
 			iPlanes += ((uiTree == PR_PlaneLush) || (uiTree == PR_PlaneLush2)) ? 1 : 0;
 			iOaks += ((uiTree == PR_OakLush) || (uiTree == PR_OakLush2)) ? 1 : 0;
 			iCherries += (uiTree == PR_CherryLush) ? 1 : 0;
+			iJacarandas += (uiTree == PR_JacarandaLush) ? 1 : 0;
 			AssertTrue((uiTree != PR_BirchLush) && (uiTree != PR_BirchLush2) && (uiTree != PR_WillowLush) && (uiTree != PR_PineLush) && (uiTree != PR_PoplarLush));
 		}
-		AssertTrue((iGround == PGR_Street) || (iPlanes > iOaks));
-		AssertTrue((iGround == PGR_Street) || (iOaks > iCherries * 3));
-		AssertTrue((iGround == PGR_Street) || (iCherries > 0));
+		if (iGround == PGR_Park)
+		{
+			AssertTrue(iOaks > iJacarandas);
+			AssertTrue(iJacarandas > iPlanes);
+			AssertTrue(iPlanes > 0);
+			AssertInt(0, iCherries);
+		}
+		else if (iGround != PGR_Street)
+		{
+			AssertTrue(iJacarandas > iPlanes);
+			AssertTrue(iPlanes > iOaks);
+			AssertTrue(iOaks > iCherries * 3);
+			AssertTrue(iCherries > 0);
+		}
 	}
 
+	iPlanes = 0;
+	iJacarandas = 0;
 	for (ui = 0; ui < TREES_CHANCES; ui++)
 	{
-		AssertInt(PR_StreetPlaneLush, cTrees.PickStreet(PR_StreetCherryLush, ui));
+		uiTree = cTrees.PickStreet(PR_StreetCherryLush, ui);
+		iPlanes += (uiTree == PR_StreetPlaneLush) ? 1 : 0;
+		iJacarandas += (uiTree == PR_StreetJacarandaLush) ? 1 : 0;
 	}
+	AssertInt(TREES_CHANCES, iPlanes + iJacarandas);
+	AssertTrue(iJacarandas > iPlanes);
+	AssertTrue(iPlanes > 0);
 	AssertInt(PR_Bin, cTrees.PickStreet(PR_Bin, 5));
 	AssertInt(PR_Max, cTrees.PickStreet(PR_Max, 5));
 	cTrees.Kill();
@@ -112,7 +136,7 @@ static void TestCityTreesGauteng(void)
 
 
 //How many of a city's trees are of a kind.
-static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush)
+static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush, int32 iParts = 4)
 {
 	SCityProp*	psProp;
 	size		uiNum;
@@ -127,7 +151,7 @@ static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush)
 		{
 			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
 			{
-				iTrees += IsTreeOf(psProp->uiProp, uiLush) ? 1 : 0;
+				iTrees += IsTreeOf(psProp->uiProp, uiLush, iParts) ? 1 : 0;
 			}
 		}
 	}
@@ -137,8 +161,9 @@ static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A whole city in Gauteng has none of the kinds that aren't there, and is
-// otherwise the city it would be anywhere.
+// A whole city in Gauteng has none of the kinds that aren't there, has
+// jacarandas, which one with no place hasn't, and is otherwise the city it
+// would be anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesCity(void)
@@ -153,6 +178,9 @@ static void TestCityTreesCity(void)
 	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush) + CountTreesOf(&cAnywhere, PR_BirchLush2) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
 	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush) + CountTreesOf(&cGauteng, PR_BirchLush2) + CountTreesOf(&cGauteng, PR_WillowLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_PlaneLush) + CountTreesOf(&cGauteng, PR_PlaneLush2) > 0);
+	AssertInt(0, CountTreesOf(&cAnywhere, PR_JacarandaLush) + CountTreesOf(&cAnywhere, PR_StreetJacarandaLush, 1));
+	AssertTrue(CountTreesOf(&cGauteng, PR_JacarandaLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_StreetJacarandaLush, 1) > 0);
 	AssertSize(cAnywhere.mcLayout.GetLots()->NumElements(), cGauteng.mcLayout.GetLots()->NumElements());
 	AssertSize(cAnywhere.muiFurnishings, cGauteng.muiFurnishings);
 	cGauteng.Kill();

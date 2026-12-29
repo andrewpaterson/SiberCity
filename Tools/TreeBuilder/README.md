@@ -31,7 +31,7 @@ Run it from the repository's folder, or say where the picture goes:
 
 | Option | Is | Without it |
 |---|---|---|
-| `--kind` | one of the [kinds](#kinds), or `all` for the city's eight | it must be there |
+| `--kind` | one of the [kinds](#kinds), or `all` for the city's nine | it must be there |
 | `--stage` | lush, well, thin, dying or dead, or `all` | lush |
 | `--turn` | 1 to 4, or `all` for the four side by side | 1 |
 | `--scale` | pixels to one of the game's, each way, 1 to 16 | 4 |
@@ -48,7 +48,7 @@ saves exactly what its command draws.  A Windows build's can differ from a Linux
 
 ## Kinds
 
-The first eight are the city's.  A tree is grown and has an age.  A plant is made and has none.
+The first nine are the city's.  A tree is grown and has an age.  A plant is made and has none.
 
 | Kind | Species | Made as |
 |---|---|---|
@@ -60,6 +60,7 @@ The first eight are the city's.  A tree is grown and has an age.  A plant is mad
 | `oak` | Oak, *Quercus robur* | a tree |
 | `ginkgo` | Ginkgo, *Ginkgo biloba* | a tree |
 | `cherry` | Cherry, *Prunus serrulata* | a tree |
+| `jacaranda` | Jacaranda, *Jacaranda mimosifolia* | a tree |
 | `fir` | Fir, *Abies alba* | a tree |
 | `box` | Box, *Buxus sempervirens* | a tree |
 | `baobab` | Baobab, *Adansonia digitata* | a tree |
@@ -68,7 +69,6 @@ The first eight are the city's.  A tree is grown and has an age.  A plant is mad
 | `sugar-maple` | Sugar maple, *Acer saccharum* | a tree |
 | `umbrella-thorn` | Umbrella thorn, *Vachellia tortilis* | a tree |
 | `dragon-tree` | Dragon's blood tree, *Dracaena cinnabari* | a tree |
-| `jacaranda` | Jacaranda, *Jacaranda mimosifolia* | a tree |
 | `cypress` | Italian cypress, *Cupressus sempervirens* | a tree |
 | `stone-pine` | Stone pine, *Pinus pinea* | a tree |
 | `spruce` | Norway spruce, *Picea abies* | a tree |
@@ -132,7 +132,7 @@ Each fills its own room in the picture, so they aren't drawn to one scale.
 ## Stages and Size
 
 A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.  A plant
-loses them one at a time, and keeps its stems.  The city's eight have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
+loses them one at a time, and keeps its stems.  The city's nine have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
 straw.
 
 A tree is always made to fit its kind's room, so a younger one isn't drawn smaller.
