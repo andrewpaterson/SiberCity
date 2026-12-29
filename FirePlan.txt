@@ -1,13 +1,15 @@
 Status: planned 2026-12-29, nothing built
 Next: step 1
 
-SiberCity Fire Plan: live fire and steam that move in the city's wind, and a fluid the wind can use
-===================================================================================================
+SiberCity Fire Plan: every fire in the city, and steam, moving in its wind, and a fluid the wind can use
+========================================================================================================
 
 What it is
 ----------
 - Each burning oil drum has a small fluid of its own that's worked out while it's seen, instead of 8 drawn frames.
-- Steam drifts, and both go where the wind blows.
+- Every other fire moves as well: the large ones by the same fluid, candles and embers by a few frames, and welding by
+  its sparks. Now only the oil drums do.
+- Steam drifts, and what's outdoors goes where the wind blows.
 - The wind itself is planned separately, on another computer, with the trees, washing, awnings and signs that sway in
   it. This plan is the fire, the steam, and a fluid that's written so that the wind can use it too.
 - Each step is tested and committed by itself, and not pushed until I say so.
@@ -22,8 +24,22 @@ What was tried on 2026-12-29
 - However long its steps are they cost as much. Longer than 1, and the flame comes apart into specks.
 - The old arcade way, where each pixel takes the heat of the one below, was quicker but came out as dashes.
 
+What burns in the city
+----------------------
+Counted in city 1 on 2026-12-29, before the trees changed, so the numbers may be a little out.
+- Oil drums outdoors: 579, about a third of them lit. They have the drawn flame.
+- Fire drums in squats: 7. Their flame is painted on and still.
+- Furnaces on factory floors: 41. A painted glow in the mouth, that's seen from one side only.
+- Wok ranges in galleys: 90, with a painted glow under the woks.
+- Candles: 146 shrines in the street, 40 candle racks and 16 altars in shrine rooms, and those that are left on the
+  ground at a farewell. Each flame is a pixel or two.
+- Embers and rings: 169 barrel tables, 160 noodle counters, 90 noodle bars, 733 cookers and 1704 kitchenettes.
+- Welding: 173 benches and 29 screens, each with a still white or blue spot.
+- Nothing else does: burnt cars are out, and no building, vehicle or rubbish is ever on fire.
+
 What I've decided
 -----------------
+- All of them are done.
 - It's worked out live. It isn't a loop of frames.
 - Amber to magenta: 0x7a2a5e, 0xc63a5c, 0xf0703a, 0xffb04a and 0xffe9b4, from the coolest to the hottest, in flat bands.
 - Two steps of 0.9 in each tick, and as wild as the trial is.
@@ -47,6 +63,18 @@ Steps
 4. Once there's a wind, flames and steam ask it. Flames lean, stream out and lose their sparks downwind, and their own
    gusts get smaller, or they'd be pushed twice. STOP here: I look at it.
 
+5. Fire drums: the live flame, with no wind as they're indoors. Their pictures lose the painted flame and keep the glow
+   through the holes in the drum. STOP here: I look at it.
+6. Furnaces: a small live fire in the mouth that never comes out past its edges, where the mouth is seen.
+7. Wok ranges: a low live flame under a wok that flares up now and then. STOP here: I look at 6 and 7.
+8. Candles: two or three frames each in its own time, chosen when they're drawn as signs' are. Those in the street
+   gutter in the wind and don't go out.
+9. Embers and rings: barrel tables' embers and what's under pots brighten and dim slowly. Cookers and kitchenettes only
+   do where they're lit now. STOP here: I look at 8 and 9.
+10. Welding: the spot flickers, goes out between welds, and throws the flame's sparks, which fall and don't rise. STOP
+    here: I look at it.
+Steps 5 to 10 need step 1. Only the street's candles need the wind, and they flicker without it until it's there.
+
 If the wind is to be a fluid
 ----------------------------
 - It would be a flat sheet that's seen from above, a cell to a game cell, with buildings as walls. Wind would go down
@@ -56,7 +84,10 @@ If the wind is to be a fluid
 
 Checks
 ------
-- Flames and steam together take no more than 1 ms of a frame in a busy view.
+- Everything here together takes no more than 1 ms of a frame in a busy view, and in a galley with several ranges.
+- Two of a kind side by side don't move together.
+- Nothing indoors moves in the wind. A furnace's fire isn't drawn outside its mouth.
+- With the flames taken off, the fire drums' pictures have no hole where the painted one was, from all four sides.
 - In still air the flame looks as it does in the trial. In a wind it leans that way, and isn't cut off at the edges of
   its picture.
 - No air goes through a solid cell.
@@ -66,9 +97,13 @@ What may go wrong
 -----------------
 - If the wind answers another question than the one above, step 4 is more work, so it's best agreed on early.
 - AnimationPlan.txt's steps change how what moves is drawn as well, so step 1 is best done quickly and in one go.
+- A flame in a furnace or under a wok is only a few pixels high, and may be a blur. If the fluid doesn't show there, it
+  gets a few frames, as candles do.
+- Kitchens are everywhere, so slow changes there may be busy to look at. Then only those with somebody cooking do it.
 - The flame faces the camera, so wind straight at it or away from it would hardly show. Streets go diagonally across the
   screen, so wind along one always shows.
 
 Not in this plan
 ----------------
-- Fire that lights the ground as it flickers, rain, litter, and vehicles that stir the air.
+- Fire that lights the ground as it flickers, or that spreads to what's near it.
+- Rain, litter, and vehicles that stir the air.
