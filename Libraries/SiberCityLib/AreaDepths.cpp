@@ -133,18 +133,20 @@ CDepthPicture* CAreaDepths::GetPicture(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether a pixel of a picture that was added there is what's seen, and not
-// something in front of it.
+// something in front of it.  None of one that wasn't added is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y)
 {
-	uint16	uiDepth;
+	CDepthPicture*	pcPicture;
+	uint16			uiDepth;
 
-	if ((iLeft + x < 0) || (iTop + y < 0) || (iLeft + x >= miWidth) || (iTop + y >= miHeight))
+	pcPicture = GetPicture(uiPicture);
+	if ((pcPicture == NULL) || (iLeft + x < 0) || (iTop + y < 0) || (iLeft + x >= miWidth) || (iTop + y >= miHeight))
 	{
 		return false;
 	}
-	uiDepth = macPictures.Get(mpcStore->GetShape(uiPicture))->Get(x, y);
+	uiDepth = pcPicture->Get(x, y);
 	return (uiDepth != 0) && (Get(iLeft + x, iTop + y) == iDepth + uiDepth - 1);
 }
 

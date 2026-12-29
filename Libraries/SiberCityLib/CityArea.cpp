@@ -573,6 +573,10 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 			AddPicture(uiFront, sFront, iDepth, sCell);
 		}
 	}
+	for (ui = 0; ui < uiProps; ui++)
+	{
+		AddLight(x, y, &psProps[ui], sCity);
+	}
 }
 
 
@@ -673,11 +677,29 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 			AddShown(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}
-	if ((meBoard == BD_Max) && (iLevel == psProp->uiLevel))
-	{
-		mcGlow.Add(uiPicture, sPlace, iDepth, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
-	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The light of a sign, whether or not it's shown itself: what's under the levels that aren't is as lit as if they were.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec3	sFine;
+	size		uiPicture;
+
+	if ((meBoard != BD_Max) || ((psProp->uiState & PROP_GONE) != 0) || !IsNeon(psProp->uiProp))
+	{
+		return;
+	}
+	mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+	sFine = mpcGrid->GetPropPlace(x, y, psProp);
+	sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+	mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
 }
 
 

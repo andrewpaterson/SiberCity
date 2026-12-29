@@ -856,6 +856,97 @@ void TestAreaGlow(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How light grey is at every pixel of an area, and how near what's there is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindAreaLight(Ptr<CCityArea> pArea, CArrayTemplate<ARGB32>* pasLit, CArrayTemplate<int32>* paiDepths)
+{
+	ARGB32	sColour;
+	int32	iDepth;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pArea->GetHeight(); y++)
+	{
+		for (x = 0; x < pArea->GetWidth(); x++)
+		{
+			sColour = GetColour(0x3c3c3c);
+			pArea->GetGlow()->Light(x, y, &sColour);
+			iDepth = pArea->GetDepths()->Get(x, y);
+			pasLit->Add(&sColour);
+			paiDepths->Add(&iDepth);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's shown with only the ground floor is as lit as it is with every level, by signs that aren't shown themselves.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaGlowOfHidden(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	Ptr<CCityArea>			pArea;
+	CArrayTemplate<ARGB32>	asWhole;
+	CArrayTemplate<ARGB32>	asLow;
+	CArrayTemplate<int32>	aiWhole;
+	CArrayTemplate<int32>	aiLow;
+	size					ui;
+	int32					iLit;
+	int32					iUnlike;
+	int32					x;
+	int32					y;
+
+	cMaker.Init();
+	cMaker.Make(5, 128, 96, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480, BD_Max);
+	iLit = 0;
+	iUnlike = 0;
+	for (y = 22; y < 80; y += 24)
+	{
+		for (x = 22; x < 110; x += 24)
+		{
+			asWhole.Init();
+			asLow.Init();
+			aiWhole.Init();
+			aiLow.Init();
+			AssertTrue(pArea->Show(SInt32Vec2(x, y), 1));		//First, before any sign that's higher has been drawn.
+			FindAreaLight(pArea, &asLow, &aiLow);
+			AssertTrue(pArea->Show(SInt32Vec2(x, y), 40));
+			FindAreaLight(pArea, &asWhole, &aiWhole);
+			for (ui = 0; ui < aiWhole.NumElements(); ui++)
+			{
+				if ((*aiWhole.Get(ui) >= 0) && (*aiWhole.Get(ui) == *aiLow.Get(ui)))
+				{
+					iLit += (*asWhole.Get(ui) != GetColour(0x3c3c3c)) ? 1 : 0;
+					iUnlike += (*asWhole.Get(ui) != *asLow.Get(ui)) ? 1 : 0;
+				}
+			}
+			aiLow.Kill();
+			aiWhole.Kill();
+			asLow.Kill();
+			asWhole.Kill();
+		}
+	}
+	gcLogger.Info2(IntToString(iLit), " lit pixels are seen with one level or all of them, ", IntToString(iUnlike), " of what's seen not as light", NULL);
+	AssertTrue(iLit > 5000);
+	AssertInt(0, iUnlike);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityArea(void)
@@ -874,6 +965,7 @@ void TestCityArea(void)
 	TestAreaDropLadders();
 	TestCityAreaDrop();
 	TestAreaGlow();
+	TestAreaGlowOfHidden();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

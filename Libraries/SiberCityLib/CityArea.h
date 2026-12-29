@@ -113,6 +113,7 @@ protected:
 	bool			IsRoadCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
 	bool			AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity);
+	void			AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity);
 	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsOnImage(size uiPicture, SInt32Vec2 sPlace);
 	void			AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
