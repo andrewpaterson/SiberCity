@@ -1,6 +1,6 @@
-Status: in progress 2026-12-29 - parts 1 to 11 are built; 12 and 13 are planned
-Next: part 12 (gangs), once the user says so
-Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
+Status: in progress 2026-12-29 - parts 1 to 11 are built; 12 is being built, then 13
+Next: part 12, step 1 (who's in a gang)
+Waiting on the user: nothing
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -431,6 +431,24 @@ How it's built, one step at a time:
 - Feuds start with a stare or a shove, or with grief. A killing is paid back within days, and streets change hands
   with who wins. Witnesses can be frightened into silence, and a detective asks round for some days.
 
+How it's built, one step at a time:
+1. Who's in one. Gangs with their members, a leader and a colour, by the city's size. Free ones are of grown people in
+   the slums, and owned ones of people without other work who live in good flats. Whoever dies, leaves or goes to
+   prison for long is replaced, and somebody else leads. Nobody who isn't grown is ever in one.
+2. Their streets. Each gang has some that lie together, free ones in the slums. They're on a map that can be shown, and
+   clicking on a member says which gang it is.
+3. Their days. They wear the colour, stand about together on their streets, and those who are owned are paid for it.
+4. The families. The boss, lieutenants and bookkeeper, the front with its books, the doctor, the workshop, whoever
+   brings in guns, and the bought officers.
+5. Protection. Two of them go round the shops on their streets each week. A shop pays out of its takings. One that
+   won't has something broken, and later somebody hurt.
+6. Stolen goods. Members do more of the city's crimes, on the numbers of part 10, and the gang has its share.
+7. Feuds. Members of two gangs who meet stare, shove or fight, and a killing is paid back within days. Streets change
+   hands. A free gang pays a family, is bought up or is driven out, and new ones come up in the slums.
+8. The law. Officers come to the slums only for a killing. Witnesses are frightened into silence, a detective asks
+   round, and a bought officer looks away until they're found out.
+9. Measured over some weeks in big and small cities, against one killed and 20 badly hurt a day in a big one.
+
 13. Organised crime's own jobs
 ------------------------------
 - Home robbery, every two or three days: two to four force their way in while people are there, for a safe, an
@@ -440,6 +458,13 @@ How it's built, one step at a time:
 - Bank robbery, every week or two: days of watching, then a crew of four to six, a driver outside and minutes to empty
   the vault. The bell brings the police and then an enforcer, and it ends in a car chase or a stand-off. The loss is
   the bank's owner's, and nobody's savings are touched.
+
+How it's built, one step at a time:
+1. A crew: several people who do one job together, each with their own part in it, and who get away together.
+2. Home robbery, and what it does to those who live there. Nobody touches a child who's at home.
+3. Things to order: cars through the workshop, vans with what's in them, and ornaments for a boss.
+4. Bank robbery, from the days of watching to the chase or the stand-off.
+5. Measured, and then the whole plan against "Done when".
 
 New pictures
 ============
@@ -501,7 +526,9 @@ On 2026-12-28:
 On 2026-12-29:
 - An ambulance that can't park near enough stops in the road with its lights on. Others wait behind it or go round until
   the stretcher is in.
-- Parts 10 and 11 are to be built now. Parts 12 and 13 wait for your word.
+- Parts 10 and 11 are to be built now. Later that day: carry on with the rest of the plan to completion, so 12 and 13
+  too.
+- Knives and pipes are seen when they're drawn, and a shot has a flash.
 
 Questions for you
 =================
