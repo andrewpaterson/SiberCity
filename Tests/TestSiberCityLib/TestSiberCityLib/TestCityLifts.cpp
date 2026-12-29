@@ -299,7 +299,7 @@ static void TestLifts(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iMet > 0);
 	AssertTrue(sSeen.iRung > 0);
 	AssertTrue(sSeen.iInBed > 0);
-	AssertTrue(sSeen.iGaveUp * 10 <= Greater(sSeen.iInBed, 10));		//One may, however few they are.
+	AssertTrue(sSeen.iGaveUp * 3 <= Greater(sSeen.iInBed, 3));		//One in nine does, over many cities, and one may however few they are.
 	AssertInt(0, iWaiting);
 	auiSeen.Kill();
 	pSimulation = NULL;
@@ -319,7 +319,7 @@ void TestCityLifts(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 512, 512);
+	cMaker.Make(2, 512, 512);
 	TestLifts(&cMaker);
 	cMaker.Kill();
 

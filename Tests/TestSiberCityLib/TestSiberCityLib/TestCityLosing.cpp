@@ -149,6 +149,10 @@ static int32 CountOthersThings(CCityBehaviour* pcPeople, uint16 uiWho)
 	int32		iThings;
 
 	iThings = 0;
+	if (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE)		//They've died since.
+	{
+		return 0;
+	}
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
 	if (psHousehold->uiFirst != uiWho)
 	{
@@ -224,12 +228,11 @@ static void TestShutOut(CCityBehaviour* pcPeople)
 	uint16		uiCode;
 
 	uiWho = 0;
-	psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
-	while (!pcPeople->GetCodes()->HasLock(psArea->uiHome) || IsSleepersKind(psArea->uiKind))
+	while (!pcPeople->HasHome(uiWho) || !pcPeople->GetCodes()->HasLock(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome) || IsSleepersKind(pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiKind))
 	{
 		uiWho++;
-		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 	}
+	psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 	for (uiOther = 0; (pcPeople->GetPerson(uiOther)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL); uiOther++)
 	{
 	}

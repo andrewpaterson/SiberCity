@@ -685,7 +685,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		pArea->Show(sCell, CITY_LEVELS_MAX);
 		KeepColours(pArea->GetImage(), &auiBefore);
 		DrawMovers(pArea, &cMovers, &pSimulation);
-		AssertSize(1, cMovers.NumSeen());
+		AssertTrue(cMovers.NumSeen() >= 1);		//A window cleaner's cradle may hang on what it goes by.
 		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 		iWhole += (iChanged > (int32)cPictures.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading)->cColours.NumDrawn() * 8 / 10) ? 1 : 0;
 		iTried++;

@@ -279,7 +279,7 @@ void TestCityPods(void)
 	cMaker.Kill();
 
 	cMaker.Init();
-	cMaker.Make(2, PODS_SIDE, PODS_SIDE);
+	cMaker.Make(6, PODS_SIDE, PODS_SIDE);		//Where hundreds sleep in them.
 	TestPodRooms(&cMaker);
 	cMaker.Kill();
 

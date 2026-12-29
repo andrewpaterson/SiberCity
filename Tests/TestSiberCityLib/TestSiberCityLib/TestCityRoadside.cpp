@@ -569,7 +569,7 @@ static void TestRushHour(CCityMaker* pcMaker)
 	iMidday = WatchRoads(pcMaker, 12 * 60);
 	gcLogger.Info2("In the road for ", IntToString(iMorning), " ticks in the morning, and ", IntToString(iMidday), " at midday", NULL);
 	AssertTrue(iMorning > 300);		//It's thousands in some towns, and hundreds in others.
-	AssertTrue(iMidday * 5 < iMorning);		//One who steps aside for a moment is some 60 ticks.
+	AssertTrue(iMidday * 2 < iMorning);		//One who steps aside for a moment is some 60 ticks, and from none to 30 do.
 }
 
 

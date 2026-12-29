@@ -609,7 +609,7 @@ void TestCityRides(void)
 	ObjectsInit();
 
 	sCity.cMaker.Init();
-	sCity.cMaker.Make(2, 384, 384);		//In many smaller ones nobody's way is far enough for a bus.
+	sCity.cMaker.Make(5, 384, 384);		//In many smaller ones nobody's way is far enough for a bus.
 	InitTestPaths(&sCity.cPaths, &sCity.cMaker);
 	sCity.cWays.Init();
 	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);

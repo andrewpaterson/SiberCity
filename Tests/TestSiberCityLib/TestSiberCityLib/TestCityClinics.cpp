@@ -127,6 +127,10 @@ static void TestNightClinics(CCityMaker* pcMaker)
 		for (ui = 0; ui < auiPosts.NumElements(); ui++)
 		{
 			psPost = pcPeople->GetPost(*auiPosts.Get(ui));
+			if (psPost->uiWho == BEHAVIOUR_NONE)		//It's been given up since.
+			{
+				continue;
+			}
 			iDue += pcPeople->IsDue(psPost->uiWho, 0) ? 1 : 0;
 			iOpen += (pcPeople->IsDue(psPost->uiWho, 0) && pcPeople->IsOpen(psPost->uiWorkplace, SV_Clinic)) ? 1 : 0;
 		}
@@ -136,7 +140,7 @@ static void TestNightClinics(CCityMaker* pcMaker)
 	for (ui = 0; ui < auiPosts.NumElements(); ui++)
 	{
 		psPost = pcPeople->GetPost(*auiPosts.Get(ui));
-		if (!pcPeople->IsDue(psPost->uiWho, 0))
+		if ((psPost->uiWho == BEHAVIOUR_NONE) || !pcPeople->IsDue(psPost->uiWho, 0))
 		{
 			continue;
 		}
