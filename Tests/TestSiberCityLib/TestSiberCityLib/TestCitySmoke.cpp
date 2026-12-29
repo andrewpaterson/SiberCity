@@ -205,7 +205,7 @@ static void CheckSmokeFromNothing(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityAre
 	int32			iUnlike;
 	int32			iOlder;
 
-	cNew.Init(pcGrid);
+	cNew.Init(pcGrid, true);
 	cNew.Find(pcArea, pcAir, TEST_SMOKE_LAST, NULL);
 	AssertInt((int32)pcSmoke->NumPlumes(), (int32)cNew.NumPlumes());
 	fFar = 0.0f;
@@ -336,7 +336,7 @@ void TestCitySmokeOverArea(void)
 	for (iKind = 0; iKind < SO_Max; iKind++)
 	{
 		cAir.Init(&cMaker.mcGrid);
-		cSmoke.Init(&cMaker.mcGrid);
+		cSmoke.Init(&cMaker.mcGrid, true);
 		psSource = FindSmoky(&cSmoke, (uint8)iKind);
 		sMiddle.Init(psSource->uiX, psSource->uiY);
 		sOffset.Init(0, -((int32)(psSource->sPlace.z / FINE_CELL_METRES) - cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y)) * FINE_HEIGHT);
@@ -422,6 +422,7 @@ void TestCitySmokeOfFires(void)
 {
 	CCityMaker		cMaker;
 	CCitySmoke		cSmoke;
+	CCitySmoke		cGrey;
 	SCityProp*		psProps;
 	SCityProp*		psNear;
 	SSmokeSource*	psSource;
@@ -440,7 +441,8 @@ void TestCitySmokeOfFires(void)
 
 	cMaker.Init();
 	cMaker.Make(1, 2 * TEST_SMOKE_CELLS, 2 * TEST_SMOKE_CELLS, 40);
-	cSmoke.Init(&cMaker.mcGrid);
+	cSmoke.Init(&cMaker.mcGrid, true);
+	cGrey.Init(&cMaker.mcGrid);
 	iByShack = 0;
 	for (y = 0; y < 2 * TEST_SMOKE_CELLS; y++)
 	{
@@ -491,6 +493,15 @@ void TestCitySmokeOfFires(void)
 	AssertTrue(aiFires[SO_Wood] > aiFires[SO_Oil]);
 	AssertTrue(aiFires[SO_Oil] > 5);
 	AssertTrue(iByShack > 0);
+	AssertInt((int32)cSmoke.NumSources(), (int32)cGrey.NumSources());
+	iFound = 0;
+	for (ui = 0; ui < cGrey.NumSources(); ui++)
+	{
+		iFound += (cGrey.GetSource(ui)->uiKind == SO_Wood) ? 1 : 0;
+		AssertTrue(cGrey.GetSource(ui)->uiKind != SO_Oil);
+	}
+	AssertInt(aiFires[SO_Wood] + aiFires[SO_Oil], iFound);
+	cGrey.Kill();
 	cSmoke.Kill();
 	cMaker.Kill();
 }
@@ -567,8 +578,8 @@ void TestCitySmokeFromFlame(void)
 	for (iKind = SO_Wood; iKind <= SO_Oil; iKind++)
 	{
 		cAir.Init(&cMaker.mcGrid);
-		cSmoke.Init(&cMaker.mcGrid);
-		cPuffs.Init(&cMaker.mcGrid);
+		cSmoke.Init(&cMaker.mcGrid, true);
+		cPuffs.Init(&cMaker.mcGrid, true);
 		psSource = FindSmoky(&cSmoke, (uint8)iKind);
 		pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
 		pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);

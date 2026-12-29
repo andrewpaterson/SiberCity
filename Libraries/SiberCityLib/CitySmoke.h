@@ -141,10 +141,11 @@ protected:
 	CArrayTemplate<int32>			maiThick;		//For each of the area's pixels, and all 0 but while it's drawn.
 	CArrayTemplate<int32>			maiTone;		//Each part of that times its tone.
 	uint32							mauiColours[SMOKE_TONES];	//In the area's own order.
+	bool							mbBlack;
 	int64							miShown;		//When Find was last asked, or -1.
 
 public:
-	void			Init(CCityGrid* pcGrid);
+	void			Init(CCityGrid* pcGrid, bool bBlack = false);		//Whether oil smokes black, or grey as wood does.
 	void			Kill(void);
 
 	void			Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, CAreaOver* pcUnder, CLiveFlames* pcFlames = NULL);

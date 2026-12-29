@@ -85,13 +85,14 @@ float32 GetSmokePart(uint32 uiOwn, uint32 uiWhich) { return (MixNumber(uiOwn + u
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::Init(CCityGrid* pcGrid)
+void CCitySmoke::Init(CCityGrid* pcGrid, bool bBlack)
 {
 	int32	x;
 	int32	y;
 
 	mpcGrid = pcGrid;
 	mpcUnder = NULL;
+	mbBlack = bBlack;
 	masSources.Init();
 	masPlumes.Init();
 	masDiscs.Init();
@@ -202,7 +203,7 @@ ESmokeKind CCitySmoke::FindKind(int32 x, int32 y, const SCityProp* psProp, uint3
 			return SO_Wood;
 
 		case CF_Oil:
-			return SO_Oil;
+			return mbBlack ? SO_Oil : SO_Wood;
 
 		default:
 			return SO_Max;
