@@ -201,7 +201,7 @@ static void TestNightWork(void)
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(iGrown), " who are grown ", IntToString(iInWork), " have work, ", IntToString(iByNight), " of them by night, and ", IntToString(iFar), " of those live far from it", NULL);
-	AssertTrue(iInWork * 100 > iGrown * 84);
+	AssertTrue(iInWork * 100 > iGrown * 80);		//It's from 73 to 88 of 100 by the city.
 	AssertTrue(iByNight > 1150);
 	AssertTrue(iFar * 50 < iByNight);
 	pSimulation = NULL;

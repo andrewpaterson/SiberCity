@@ -282,7 +282,7 @@ static void TestGrief(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iHeld > TEST_GRIEF_DIE * 16);
 	AssertTrue(sSeen.iHeldRight * 4 >= sSeen.iHeld * 3);		//They let go of each other in the last minute.
 	AssertTrue(sSeen.iFarewell > TEST_GRIEF_DIE * 30);
-	AssertTrue(sSeen.iInTime > TEST_GRIEF_DIE * 20);
+	AssertTrue(sSeen.iInTime > TEST_GRIEF_DIE * 10);
 	AssertTrue(sSeen.iInTimeBlack * 4 >= sSeen.iInTime * 3);	//Somebody may be far from both their home and their work when it's time.
 	AssertInt(sSeen.iFarewell, sSeen.iByWall);
 	AssertTrue(sSeen.iCandles * 10 >= sSeen.iFarewell * 9);

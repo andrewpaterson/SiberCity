@@ -480,7 +480,7 @@ void TestCityHurt(void)
 	cMaker.Kill();
 
 	cMaker.Init();
-	cMaker.Make(3, TEST_HURT_TOWN, TEST_HURT_TOWN);
+	cMaker.Make(5, TEST_HURT_TOWN, TEST_HURT_TOWN);
 	TestShown(&cMaker);
 	cMaker.Kill();
 

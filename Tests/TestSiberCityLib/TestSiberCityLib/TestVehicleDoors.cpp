@@ -270,6 +270,7 @@ static void WantNone(CAreaDoors* pcDoors, CCityBehaviour* pcPeople)
 		if (pcPeople->GetTaskOf(uiWho) == PTA_Deliver)
 		{
 			pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask = CTA_Leave;
+			pcPeople->GetSteps()->Get(uiWho)->uiStep = 0;	//It has fewer.
 		}
 	}
 }

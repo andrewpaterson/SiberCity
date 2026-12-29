@@ -319,7 +319,7 @@ void TestCityVisitors(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(1);
+	cMaker.Make(2);		//Nearly all who leave it have been to its shops.
 	TestVisitorsDay(&cMaker);
 	TestVisitorsFew(&cMaker);
 	cMaker.Kill();

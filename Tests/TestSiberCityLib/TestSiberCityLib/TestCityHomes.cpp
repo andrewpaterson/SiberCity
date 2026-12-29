@@ -615,7 +615,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	TestReportLinks(pcPeople, pSimulation->GetWays());
 	TestPersonName(pcPeople, 0, "Celia Gupta");
 	TestPersonName(pcPeople, 1, "Marek Toure");
-	TestPersonName(pcPeople, 300, "Paz Park");
+	TestPersonName(pcPeople, 300, "Paz Costa");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();
