@@ -49,6 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 	"Z: near or far.\n" \
 	"M: map's colours.\n" \
 	"N: new city.\n" \
+	"W: the wind.  Orange is stirred by traffic.\n" \
 	"Space: stop time.   + and -: its speed.\n" \
 	"H: show or hide this."
 
@@ -101,6 +102,8 @@ void CCityWindow::Init(void)
 	meMapColours = msOptions.eMapColours;
 	mbMapDrawn = false;
 	muiMapChanges = 0;
+	mbWind = false;
+	mbArrows = false;
 	mbBoard = false;
 	mbStopped = false;
 	mbDragging = false;
@@ -364,6 +367,7 @@ void CCityWindow::AddKeys(void)
 	mpCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "W", this, &CCityWindow::WindKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
@@ -385,6 +389,7 @@ void CCityWindow::Class(void)
 	U_Data(CAreaChanges, mcChanges);
 	U_Data(CAreaDoors, mcDoors);
 	U_Data(CCitySights, mcSights);
+	U_Unknown(CWindArrows, mcArrows);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
 	M_Pointer(mpFontFamily);
@@ -423,6 +428,8 @@ void CCityWindow::Class(void)
 	U_Enum(meMapColours);
 	U_Bool(mbMapDrawn);
 	U_UInt32(muiMapChanges);
+	U_Bool(mbWind);
+	U_Bool(mbArrows);
 	U_Bool(mbBoard);
 	U_Bool(mbStopped);
 	U_Bool(mbDragging);
@@ -602,7 +609,20 @@ void CCityWindow::DrawArea(void)
 	mcChanges.Choose(mpArea, &mpSimulation, iAnimation);
 	mcDoors.Choose(mpArea, &mpSimulation, mpSimulation->GetTicks());
 	mcMovers.Find(mpArea, &mpSimulation, iAnimation);
-	mpArea->Draw(&mcMovers);
+	if (mbWind)
+	{
+		if (!mbArrows)
+		{
+			mcArrows.Init(&mcMaker.mcGrid);
+			mbArrows = true;
+		}
+		mcArrows.Find(&mpArea, mpSimulation->GetTraffic(), miAnimated, &mcMovers);
+		mpArea->Draw(&mcArrows);
+	}
+	else
+	{
+		mpArea->Draw(&mcMovers);
+	}
 	mpAreaCanvas->Invalidate();
 	mpPerson->ShowPicture(&mcMovers, mpArea, &mpSimulation, muiChosen);
 }
@@ -615,6 +635,11 @@ void CCityWindow::DrawArea(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::KillCity(void)
 {
+	if (mbArrows)
+	{
+		mcArrows.Kill();
+		mbArrows = false;
+	}
 	if (mbMade)
 	{
 		mcDoors.Kill();
@@ -1436,6 +1461,18 @@ void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
 {
 	msOptions.uiSeed++;
 	MakeCity();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's shown at once, though the city's time may be stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::WindKey(SComponentInputEvent* psEvent)
+{
+	mbWind = !mbWind;
+	DrawArea();
 }
 
 

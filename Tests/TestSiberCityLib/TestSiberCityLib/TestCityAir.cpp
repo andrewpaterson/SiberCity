@@ -62,44 +62,6 @@ static int32 CountDifferentAir(CCityAir* pcLeft, CCityAir* pcRight)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game cell that the most vehicles are going along near.
-//
-//////////////////////////////////////////////////////////////////////////
-static SInt32Vec2 FindBusyPlace(CCityTraffic* pcTraffic)
-{
-	SCityVehicle*	psVehicle;
-	SCityVehicle*	psOther;
-	SInt32Vec2		sBusy;
-	size			ui;
-	size			uj;
-	int32			iNear;
-	int32			iMost;
-
-	sBusy.Init(TEST_AIR_CELLS / 2, TEST_AIR_CELLS / 2);
-	iMost = 0;
-	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
-	{
-		psVehicle = pcTraffic->GetVehicle(ui);
-		iNear = 0;
-		for (uj = 0; pcTraffic->IsAbout(psVehicle) && (uj < pcTraffic->NumVehicles()); uj++)
-		{
-			psOther = pcTraffic->GetVehicle(uj);
-			iNear += (pcTraffic->IsAbout(psOther) && (psOther->iSpeed > TRAFFIC_STREET_SPEED / 2) && (abs(psOther->sPlace.x - psVehicle->sPlace.x) < 10 * TRAFFIC_CELL) &&
-				(abs(psOther->sPlace.y - psVehicle->sPlace.y) < 10 * TRAFFIC_CELL)) ? 1 : 0;
-		}
-		if (iNear > iMost)
-		{
-			iMost = iNear;
-			sBusy.Init(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
-		}
-	}
-	AssertTrue(iMost > 0);
-	return sBusy;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The thread makes no difference to what the air is at any moment, as whoever looks goes along the street.  The traffic does.
 //
 //////////////////////////////////////////////////////////////////////////

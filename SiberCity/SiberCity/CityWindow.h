@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
 #include "SiberCityLib/ThingCard.h"
+#include "SiberCityLib/WindArrows.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
@@ -82,7 +83,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do.  Dragging the area with
 //the middle button moves the city under the pointer.  The cursor keys move the area, Z goes between that and showing as
 //little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, and N makes the
-//next seed's city.  Space stops the city's time and starts it again, and + and - make it faster and slower.
+//next seed's city.  W shows the wind, and what the traffic stirs of it, as arrows (CWindArrows).  Space stops the city's time and starts it again, and + and - make it faster and slower.
 //
 //A click on someone chooses them: they're outlined, and their pane has a picture of them with what they're doing and why and
 //who they are (CPersonPane).  A button there opens a pane of whom and which doors they know and what they own
@@ -103,13 +104,14 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors and the sights aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the sights and the arrows aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
 	CAreaDoors						mcDoors;
 	CCitySights					mcSights;
+	CWindArrows					mcArrows;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CFontFamily>			mpFontFamily;	//The same font in other sizes, and bold.
@@ -148,6 +150,8 @@ protected:
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
+	bool						mbWind;			//The air's shown as arrows.
+	bool						mbArrows;		//There are some of this city's.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
@@ -205,6 +209,7 @@ public:
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
 	void	NewCityKey(SComponentInputEvent* psEvent);
+	void	WindKey(SComponentInputEvent* psEvent);
 	void	StopKey(SComponentInputEvent* psEvent);
 	void	FasterKey(SComponentInputEvent* psEvent);
 	void	SlowerKey(SComponentInputEvent* psEvent);

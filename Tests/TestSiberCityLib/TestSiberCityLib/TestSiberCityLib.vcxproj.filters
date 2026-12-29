@@ -306,6 +306,9 @@
     <ClCompile Include="TestCityAir.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestWindArrows.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestTreeSprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

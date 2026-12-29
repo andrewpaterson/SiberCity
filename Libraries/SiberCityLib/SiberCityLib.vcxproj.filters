@@ -492,6 +492,9 @@
     <ClCompile Include="StreetAir.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="WindArrows.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1017,6 +1020,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="StreetAir.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindArrows.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityWind.h">
