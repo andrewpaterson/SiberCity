@@ -19,6 +19,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
+#include "HeadMender.h"
 #include "PaintingSheets.h"
 #include "PersonFace.h"
 #include "PersonGuides.h"
@@ -36,6 +37,7 @@ static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying, F
 
 
 #define BOWED_EYES	1		//The lowest row of the eyes, from the head's joint,
+#define BOWED_LIPS	2
 #define BOWED_ROWS	2		//and how many of those under them aren't seen.
 
 
@@ -105,13 +107,22 @@ static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPar
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Their eyes are nearer to their chin, and all of it but the neck's a little further the way they face.
+// Their eyes are nearer to their chin, and all of it but the neck's a little further the way they face.  Red lips are seen all the
+// same, right under them.
 //
 //////////////////////////////////////////////////////////////////////////
 static CGamePixels BowHead(const CGamePixels& cHead, bool bBack)
 {
 	CGamePixels	cBowed;
+	CGamePixels	cLips;
 
+	for (const SPixelOf<SGamePaint>& s : cHead)
+	{
+		if (!bBack && (s.y == BOWED_LIPS) && (s.t.uiWhose == PW_Own) && IsLips(s))
+		{
+			cLips.Set(s.x + 1, s.y + 1, s.t);
+		}
+	}
 	for (const SPixelOf<SGamePaint>& s : cHead)
 	{
 		if (s.y > BOWED_EYES + BOWED_ROWS)
@@ -126,6 +137,7 @@ static CGamePixels BowHead(const CGamePixels& cHead, bool bBack)
 			cBowed.Set(s.x + (bBack ? -1 : 1), s.y + BOWED_ROWS, s.t);
 		}
 	}
+	cBowed.SetAll(cLips);
 	return cBowed;
 }
 

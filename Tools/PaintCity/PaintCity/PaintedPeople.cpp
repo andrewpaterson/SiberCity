@@ -118,6 +118,8 @@ const SPaintedPerson	gasPaintedPeople[PN_Max] =
 	{"tiedwoman", FB_Woman, "tied hair", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {104, 60, 50}, {}, HC_Brown, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
 	{"bobwoman", FB_Woman, "bob", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {168, 112, 34}, {}, HC_Red, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
 	{"shortwoman", FB_Woman, "short hair", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
+	{"oldbobwoman", FB_Woman, "bob", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {168, 112, 34}, {}, HC_White, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched},
+	{"oldlongwoman", FB_Woman, "long hair", "t-shirt", "slim trousers", "trainers", NULL, {74, 88, 96}, {50, 56, 66}, {98, 34, 66}, {}, HC_White, SC_Pale, AC_Cyan, 0, PN_None, PG_Matched | PG_LongHair},
 };
 
 

@@ -77,7 +77,12 @@ same from one picture to the next. PixelLab asked for them changed the legs and 
 Those after `PN_Whole` are only a head, for the game to put on other people: the three young women's, with tied hair, a bob
 and short hair.  They need no poses, only `pair <name>` and `lie <name>`, which were painted in one picture so that the face
 is the same, from the street medic's `lie`, with only her hair changed.  The standing half of a `lie` is higher than a `pair`
-is: 4 up in front, and 3 up and 1 right behind.  The grandmother's head goes only on whoever's grey (`gaeGrey`).
+is: 4 up in front, and 3 up and 1 right behind.
+
+Two are old women's, with a bob, from the grandmother's `lie`, and with long hair, from the medic's.  Their `pair` is the top
+half of their `lie`, as it is.  Those and the grandmother's go only on whoever's grey (`gaeGrey`).  `CHeadMender::MendOnlyHeads`
+tidies all five: their neck's whole, nothing's loose beside it or their face, their hair's seen on both sides of their face,
+and none of the collar that they were painted in is left.
 
 A bowed head is the upright one with two rows under the eyes taken out (`BowHead` in `PaintingSheets.cpp`).
 What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose. A welder's mask is there

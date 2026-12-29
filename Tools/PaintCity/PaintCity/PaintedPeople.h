@@ -39,7 +39,7 @@ enum EPaintedPerson
 	PN_Prisonman, PN_Prisonwoman, PN_Warderman, PN_Warderwoman, PN_Streetmedicman, PN_Streetmedicwoman,
 
 	PN_Whole,
-	PN_Tiedwoman = PN_Whole, PN_Bobwoman, PN_Shortwoman,
+	PN_Tiedwoman = PN_Whole, PN_Bobwoman, PN_Shortwoman, PN_Oldbobwoman, PN_Oldlongwoman,
 
 	PN_Max,
 };

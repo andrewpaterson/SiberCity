@@ -110,6 +110,7 @@
     <ClCompile Include="Grounds.cpp" />
     <ClCompile Include="HeadMender.cpp" />
     <ClCompile Include="HeadMenderHats.cpp" />
+    <ClCompile Include="HeadMenderOnly.cpp" />
     <ClCompile Include="HomeModels.cpp" />
     <ClCompile Include="IndoorModels.cpp" />
     <ClCompile Include="Insides.cpp" />

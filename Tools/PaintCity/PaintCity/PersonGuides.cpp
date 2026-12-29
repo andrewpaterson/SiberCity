@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define HAIR_WIDE		8		//Pixels from a head's joint that hair hangs to, at most.
 #define HAIR_LONG		18
+#define SILVER_LONG		10		//There are pale bands on the sleeves under it.
 #define PALETTE_COLOURS		40
 #define PALETTE_APART		300			//How far each is from the others, squared.
 #define SCORED_HEAD			14			//Rows of it, for how much it's changed.
@@ -141,7 +142,7 @@ static bool IsBesideHead(const CSlotMap& cSlots, int32 xAt, int32 yAt)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's fair hair that hangs down a back, and neither the jacket nor skin.  sAt's from the head's joint.
+// Whether it's fair or silver hair that hangs down a back, and neither the jacket nor skin.  sAt's from the head's joint.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsLongHair(EPaintedPerson ePerson, const SPoint& sAt, const SPaint& s)
@@ -149,6 +150,10 @@ static bool IsLongHair(EPaintedPerson ePerson, const SPoint& sAt, const SPaint& 
 	if (!gasPaintedPeople[ePerson].Is(PG_LongHair) || (abs(sAt.x) > HAIR_WIDE) || (sAt.y > HAIR_LONG))
 	{
 		return false;
+	}
+	if (gasPaintedPeople[ePerson].eHair == HC_White)
+	{
+		return (Spread(s) < 45) && (SumOf(s) > 130) && (sAt.y <= SILVER_LONG);
 	}
 	return (s.r > 50) && (s.g > s.b * 1.35) && (s.r < s.g * 1.7);
 }

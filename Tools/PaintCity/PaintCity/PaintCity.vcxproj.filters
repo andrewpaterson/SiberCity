@@ -117,6 +117,9 @@
     <ClCompile Include="HeadMenderHats.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
+    <ClCompile Include="HeadMenderOnly.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="HomeModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>

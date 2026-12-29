@@ -120,3 +120,7 @@ bobwoman,front,2,22
 bobwoman,back,-2,19
 shortwoman,front,2,22
 shortwoman,back,-2,19
+oldbobwoman,front,2,22
+oldbobwoman,back,-2,20
+oldlongwoman,front,2,22
+oldlongwoman,back,-2,20

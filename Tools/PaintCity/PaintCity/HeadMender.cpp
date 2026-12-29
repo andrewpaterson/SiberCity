@@ -335,32 +335,9 @@ static void KeepLips(CGamePixels* pcHead)
 {
 	for (SPixelOf<SGamePaint>& s : *pcHead)
 	{
-		if ((s.t.uiWhose == PW_Skin) && (abs(s.x) < 5) && (s.y >= 1) && (s.t.sPaint.r > 100) && (s.t.sPaint.r > s.t.sPaint.g * 2.5))
+		if ((s.t.uiWhose == PW_Skin) && IsLips(s))
 		{
 			s.t.uiWhose = PW_Own;
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Their eyes are dark whatever hair they have, and aren't the colour of it.  What's over them was painted nearly black, and is only the
-// darker for that whatever hair they have: black, it looked like dark glasses.  Those who're only a head all have them in the same place.
-//
-//////////////////////////////////////////////////////////////////////////
-static void KeepEyes(CGamePixels* pcHead, const SPaint& sHair)
-{
-	for (SPixelOf<SGamePaint>& s : *pcHead)
-	{
-		if ((s.y == 0) && (-1 <= s.x) && (s.x <= 3) && (SumOf(s.t.sPaint) < 170))
-		{
-			s.t.sPaint = gsEye;
-			s.t.uiWhose = PW_Own;
-		}
-		else if ((s.t.uiWhose == PW_Hair) && (-2 <= s.y) && (s.y < 0) && (-2 <= s.x) && (s.x <= 3) && (SumOf(s.t.sPaint) < 60))
-		{
-			s.t.sPaint = Rgb(sHair.r / 2, sHair.g / 2, sHair.b / 2);
 		}
 	}
 }
@@ -388,10 +365,6 @@ CGamePixels CHeadMender::MakeFace(EPaintedPerson ePerson, const CGamePixels& cHe
 	if ((eLike == PN_Streetmedicwoman) || IsOnlyHead(eLike))
 	{
 		KeepLips(&cFace);
-	}
-	if (IsOnlyHead(eLike))
-	{
-		KeepEyes(&cFace, gasHair[gasPaintedPeople[eLike].eHair]);
 	}
 	if (eLike == PN_Pilot)
 	{
@@ -779,5 +752,6 @@ void CHeadMender::Mend(void)
 	OpenSuit();
 	RaiseWorkersHead(false);
 	RaiseWorkersHead(true);
+	MendOnlyHeads();
 }
 
