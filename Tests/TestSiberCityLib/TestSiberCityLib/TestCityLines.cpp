@@ -173,6 +173,54 @@ void TestLinesBuilt(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The railings along the canal go round its corners, and don't stop a fine cell short of each other.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestQuayCorners(CCityMaker* pcMaker)
+{
+	CCityGrid*	pcGrid;
+	int32		iRailings;
+	int32		iGaps;
+	int32		x;
+	int32		y;
+	int32		z;
+	int32		i;
+	bool		abRailing[4];
+
+	pcGrid = &pcMaker->mcGrid;
+	iRailings = 0;
+	iGaps = 0;
+	for (y = 1; y < pcMaker->mcLayout.GetDepth(); y++)
+	{
+		for (x = 1; x < pcMaker->mcLayout.GetWidth(); x++)
+		{
+			for (i = 0; i < 4; i++)
+			{
+				if (pcMaker->mcLayout.GetGround(x - (i & 1), y - i / 2) != CG_Lot)
+				{
+					break;
+				}
+			}
+			if (i == 4)
+			{
+				continue;
+			}
+			z = pcGrid->GetGroundLevel(x - (i & 1), y - i / 2) * PATTERN_SIZE + PAVEMENT_SURFACE_Z + 4;
+			for (i = 0; i < 4; i++)
+			{
+				abRailing[i] = pcGrid->GetPatternKind(x * PATTERN_SIZE - (i & 1), y * PATTERN_SIZE - i / 2, z) == FK_Railing;
+				iRailings += abRailing[i] ? 1 : 0;
+			}
+			iGaps += ((abRailing[0] == abRailing[3]) && (abRailing[1] == abRailing[2]) && (abRailing[0] != abRailing[1])) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iGaps);
+	AssertTrue(iRailings > 200);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether any corner of something that's driven, or the middle of its side, is in a barrier.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -748,6 +796,7 @@ void TestCityLines(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	TestLinesBuilt(&cMaker);
+	TestQuayCorners(&cMaker);
 	TestSlipRoadsBuilt(&cMaker);
 	TestSlipRoadsCut(&cMaker);
 	TestMergeEnds(&cMaker);

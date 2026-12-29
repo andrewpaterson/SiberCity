@@ -323,6 +323,31 @@ static int32 GetAcross(const SGuideHit* psHit, int32 iWidth)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a railing's fine cell and those over and under it have no more of the railing in their pattern to any side, though they're in a
+// corner of it: the railings that they join are both in the next patterns.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsFenceCorner(const SFinePattern* psPattern, const SGuideHit* psHit)
+{
+	int32	z;
+
+	if ((psHit->uiKind != FK_Railing) || ((psHit->x != 0) && (psHit->x != PATTERN_SIZE - 1)) || ((psHit->y != 0) && (psHit->y != PATTERN_SIZE - 1)))
+	{
+		return false;
+	}
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		if ((psPattern->auiKinds[GetFineIndex((psHit->x == 0) ? 1 : psHit->x - 1, psHit->y, z)] == psHit->uiKind) || (psPattern->auiKinds[GetFineIndex(psHit->x, (psHit->y == 0) ? 1 : psHit->y - 1, z)] == psHit->uiKind))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A fence is thinner than its fine cells: rails, posts and wire on the
 // side of them that it goes along, with what's behind seen through it.
 //
@@ -338,7 +363,7 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 		return FP_Hole;
 	}
 	uiBeside = (psHit->eFace == GF_East) ? GetFineIndex(psHit->x, (psHit->y > 0) ? psHit->y - 1 : 1, psHit->z) : GetFineIndex((psHit->x > 0) ? psHit->x - 1 : 1, psHit->y, psHit->z);
-	if (psPattern->auiKinds[uiBeside] != psHit->uiKind)
+	if ((psPattern->auiKinds[uiBeside] != psHit->uiKind) && !IsFenceCorner(psPattern, psHit))
 	{
 		return FP_Hole;
 	}

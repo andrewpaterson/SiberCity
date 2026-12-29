@@ -243,13 +243,15 @@ bool IsStationStairs(CCityLayout* pcLayout, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's along every edge of the ground that's over the canal's water.
+// What's along every edge of the ground that's over the canal's water.  Where the water has a corner the ground's only touches it, and has
+// the one fine cell in which the railings to either side meet.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineBuilder::BuildQuays(void)
 {
 	SInt32Vec2	sCell;
 	SInt32Vec2	sStep;
+	SInt32Vec2	sBefore;
 	int32		iLevel;
 	int32		iSide;
 	int32		iPost;
@@ -270,6 +272,17 @@ void CLineBuilder::BuildQuays(void)
 				sStep = GetSideStep((ECitySide)iSide);
 				if (!IsCanalWater(mpcLayout, sCell.x + sStep.x, sCell.y + sStep.y))
 				{
+					sBefore = GetSideStep(GetSideBefore(iSide));
+					if (!IsCanalWater(mpcLayout, sCell.x + sBefore.x, sCell.y + sBefore.y) && HasQuayRailing(sCell, sStep, sBefore) && HasQuayRailing(sCell, sBefore, sStep))
+					{
+						if (!bEdge)
+						{
+							Read(sCell, iLevel);
+						}
+						bEdge = true;
+						FillSide(&msPattern, (ECitySide)iSide, 0, 1, 0, 1, PAVEMENT_SURFACE_Z + 4, PAVEMENT_SURFACE_Z + 5, FK_Railing);
+						FillSide(&msPattern, (ECitySide)iSide, 0, 1, 0, 1, PAVEMENT_SURFACE_Z + 2, PAVEMENT_SURFACE_Z + 3, FK_Railing);
+					}
 					continue;
 				}
 				if (!bEdge)
@@ -299,6 +312,20 @@ void CLineBuilder::BuildQuays(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what's beside a game cell that way has a railing over the water that's the other way from it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLineBuilder::HasQuayRailing(SInt32Vec2 sCell, SInt32Vec2 sBeside, SInt32Vec2 sWater)
+{
+	SInt32Vec2	sNext;
+
+	sNext.Init(sCell.x + sBeside.x, sCell.y + sBeside.y);
+	return (mpcLayout->GetGround(sNext.x, sNext.y) != CG_Lot) && IsCanalWater(mpcLayout, sNext.x + sWater.x, sNext.y + sWater.y) && !IsDockWater(mpcLayout, sNext.x + sWater.x, sNext.y + sWater.y);
 }
 
 

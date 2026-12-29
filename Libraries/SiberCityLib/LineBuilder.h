@@ -52,6 +52,7 @@ public:
 
 protected:
 	void	BuildQuays(void);
+	bool	HasQuayRailing(SInt32Vec2 sCell, SInt32Vec2 sBeside, SInt32Vec2 sWater);
 	void	BuildRailway(int32 iAcross, SInt32Vec2 sCell);
 	void	BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
 	void	BuildMergeLine(SInt32Vec2 sBeside, bool bMirror);
