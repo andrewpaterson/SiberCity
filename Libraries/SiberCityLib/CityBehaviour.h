@@ -815,6 +815,7 @@ protected:
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
+	bool				BuyPresent(uint16 uiWho, SCityVisitor* psVisitor);
 	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);

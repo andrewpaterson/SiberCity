@@ -1928,7 +1928,10 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	switch (uiAt)
 	{
 	case PAT_Wardrobe:
-		psAt->sPlace = (GetPerson(uiWho)->uiWardrobe != ITEM_NONE) ? mpItems->GetHolder(GetPerson(uiWho)->uiWardrobe)->sPlace : psAt->sPlace;
+		if ((GetPerson(uiWho)->uiWardrobe != ITEM_NONE) && (mcVisitors.Find(uiWho) == NULL))		//Visitors have a bag with them.
+		{
+			psAt->sPlace = mpItems->GetHolder(GetPerson(uiWho)->uiWardrobe)->sPlace;
+		}
 		return true;
 	case PAT_Cooker:
 		UseSpot(uiWho, psArea->uiShared, PAT_Cooker, psAt);

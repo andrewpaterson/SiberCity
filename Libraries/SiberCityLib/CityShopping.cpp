@@ -148,6 +148,10 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 			return false;
 		}
 	}
+	if ((psStep->uiAct == PAC_BuyThing) && (mcVisitors.Find(uiWho) != NULL))
+	{
+		return BuyPresent(uiWho, mcVisitors.Find(uiWho));
+	}
 	return CPersonWorld::DoAct(uiWho, psStep, uiOffer);
 }
 

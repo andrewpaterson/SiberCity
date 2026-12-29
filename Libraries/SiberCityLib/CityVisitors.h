@@ -47,12 +47,15 @@ struct SCityVisitor
 	uint16	uiFrom;		//The minutes of the day that they come at,
 	uint16	uiUntil;	//and that they set out for home at.
 	uint8	uiVisit;	//EVisit.
-	uint8	auiPad[3];
+	uint8	uiPresents;	//How many more they'd still buy to take home,
+	uint8	uiShopsAt;	//and the quarter of an hour of the day that they next look for one at.
+	uint8	uiPad;
 };
 
 
 //Those who come into the city by train for the day.  They're people like any other, with needs and with money to spend, but have no
-//home and no work here, and while they're away nothing happens to them.  They come in on a train that's seen, and leave on one.
+//home and no work here, and while they're away nothing happens to them.  They come in on a train that's seen, and leave on one, with the presents
+//that they've bought.
 //
 //Whoever's given a home here is a visitor no longer, wherever they are at the time.
 class CCityVisitors
@@ -79,8 +82,13 @@ public:
 	SCityVisitor*	Find(uint16 uiWho);
 	bool			IsOut(uint16 uiWho);
 	size			NumHere(void);
+	bool			IsTimeToShop(SCityVisitor* psVisitor);
+	uint8			ChoosePresent(SCityVisitor* psVisitor);
 
 protected:
+	int32			GetToSpend(uint16 uiWho);
+	void			CarryPresents(uint16 uiWho);
+	void			TakePresentsHome(uint16 uiWho);
 	bool			IsVisiting(SCityVisitor* psVisitor);
 	uint16			FindPlatform(SCityVisitor* psVisitor);
 	SPlace			GetAway(uint16 uiPlatform);

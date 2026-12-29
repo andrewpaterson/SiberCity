@@ -266,7 +266,7 @@ void CCityBehaviour::FillShelf(uint32 uiShelf, uint8 uiSold)
 	iWanting -= CountHeld(uiShelf, PIT_Valuable);
 	for (iTries = iWanting * SHELF_TRIES; (iTries > 0) && (iWanting > 0); iTries--)
 	{
-		uiThing = (uint8)Random(0, VA_Num - 1);
+		uiThing = (uint8)Random(0, VA_PaperFan - 1);
 		psValuable = GetValuable(uiThing);
 		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWorth <= SHELF_DEAR) || (Random(1, SHELF_DEAR_1_IN) == 1)))
 		{

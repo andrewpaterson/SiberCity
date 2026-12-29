@@ -1,6 +1,7 @@
-Status: parts A and B, steps 1 to 13, and step 1b built by 2026-12-29. Run on Linux; the Windows suites are still to be
-  run. The ambulance's patient and the police's prisoners wait for PossessionsCrimeAndGangsPlan.txt
-Next: the changes under "Still to build", at the end
+Status: parts A and B, steps 1 to 13, step 1b and the changes from your answers built by 2026-12-29. Run on Linux; the
+  Windows suites are still to be run. The ambulance's patient and the police's prisoners wait for
+  PossessionsCrimeAndGangsPlan.txt
+Next: nothing is left to build here
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -286,14 +287,10 @@ What you've decided (2026-12-28)
   user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29). By then all
   but 1b had been built in another session, on the user's word of the day before to build parts A and B. 1b followed.
 
-Still to build, from your answers (2026-12-29)
-=============================================
-You answered the nine questions that were here. These follow from them, and are being built on your
-word of the same day.
+Built from your answers (2026-12-29)
+====================================
+You answered the nine questions that were here. These followed from them, and were built on your word of the same day.
 
-1. More for visitors to buy, as shops for presents or a market. No more visitors than now.
-
-Built:
 - Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing (2026-12-29). Of 2,000
   people nobody's out in home clothes over a day but the children who play in the yards, and as many go as before: 451
   strolls and 7,181 minutes on benches, where it was 489 and 7,478. Whoever's out in home clothes isn't asked along on
@@ -322,6 +319,15 @@ Built:
     Grown people with work           8,327           8,503    8,441           8,586
     Of them by night                 1,111           1,198    1,272           1,361
   They live as near to it as before, about two hours of the city's time away. Founding a city takes a second longer.
+- Presents for visitors to buy (2026-12-29). Any shop that sells what people keep has eight kinds, from a paper fan at 12
+  to a silk scarf at 75: about 100 shops in each city, so none had to be added. A visitor wants up to four in a day and
+  keeps 30 for the way home. They go home with them in a bag in their hand. Counted on a day of the week, with as many
+  visitors as before:
+                                     City 1 before   after    City 2 before   after
+    Visitors who came                92              87       100             100
+    Spent by each                    14              39       16              42
+    Presents bought                  0               73       0               89
+  A bag looks as anybody else's does, so nothing needs painting. Nobody who lives here buys them.
 
 Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
 train drivers, who stay outsiders.

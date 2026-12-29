@@ -62,6 +62,14 @@ enum EValuable
 	VA_Vase,
 	VA_TeaSet,
 	VA_Meteorite,
+	VA_PaperFan,		//The first keepsake.  Any shop that sells what people keep has them, for those who visit the city.
+	VA_LuckyCat,
+	VA_PaperLantern,
+	VA_PrintedShirt,
+	VA_PictureBook,
+	VA_ToyRobot,
+	VA_TeaCups,
+	VA_SilkScarf,
 
 	VA_Num,
 };
@@ -81,8 +89,8 @@ struct SValuable
 	uint16		uiWorth;
 	uint8		uiSize;						//EThingSize.
 	uint8		uiRung;						//Of the ladder of homes, the lowest that it's for.
-	uint8		uiLiked;					//How many of 100 households would have one.
-	uint8		uiSold;						//SOLD_...
+	uint8		uiLiked;					//How many of 100 households would have one.  None who live here would have a keepsake of it.
+	uint8		uiSold;						//SOLD_..., 0 for what's never on a shelf.
 	bool		bOwn;						//One person's, who takes it along.  Any other is the whole home's.
 	uint16		auiProps[VALUABLE_PROPS];	//What it looks like in a room, 0 if it isn't seen there.
 };
@@ -91,6 +99,7 @@ struct SValuable
 const SValuable*	GetValuable(uint8 uiThing);
 uint8				FindValuableOf(uint16 uiProp);
 bool				IsOrnament(uint8 uiThing);
+bool				IsKeepsake(uint8 uiThing);
 bool				IsLikedBy(uint8 uiThing, uint16 uiWhose);
 uint8				GetSoldIn(uint8 uiRoom);
 

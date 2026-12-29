@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityRides.h"
 #include "CityVisitors.h"
+#include "Valuables.h"
 
 
 #define VISITOR_TICKS		5				//Between looks at who's to leave.
@@ -40,6 +41,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define VISITORS_SIT		4				//One in so many who've nothing to do sits down on a bench if there's one near.
 #define LEAVE_STRENGTH		240
 #define LOOK_ABOUT_STRENGTH	20
+#define PRESENTS_MOST		4				//That one of them would take home.
+#define PRESENT_STRENGTH	30
+#define PRESENT_LEAST		12				//Nothing costs less.
+#define VISIT_KEPT			30				//They keep so much for the way home and something to eat.
+#define SHOP_QUARTER		15				//Minutes.
+#define SHOP_SOONEST		2				//Quarters of an hour from one shop to the next at least,
+#define SHOP_LATEST			6				//and at most.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -256,6 +264,101 @@ void CCityVisitors::Arrive(SCityVisitor* psVisitor)
 	psCreature->uiUnwell = 0;
 	mpcPeople->DressFor(psVisitor->uiWho, PDR_Street);
 	SetMoney(psVisitor->uiWho, VISIT_MONEY + mpcPeople->Random(0, VISIT_MONEY_MORE));
+	psVisitor->uiPresents = (uint8)mpcPeople->Random(0, PRESENTS_MOST);
+	psVisitor->uiShopsAt = (uint8)(mpcPeople->muiMinute / SHOP_QUARTER + mpcPeople->Random(0, SHOP_LATEST));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of what they have on them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityVisitors::GetToSpend(uint16 uiWho) { return mpcPeople->GetHouseholdOf(uiWho)->iMoney - VISIT_KEPT; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityVisitors::IsTimeToShop(SCityVisitor* psVisitor)
+{
+	return (psVisitor->uiPresents > 0) && (mpcPeople->muiMinute / SHOP_QUARTER >= psVisitor->uiShopsAt) && (GetToSpend(psVisitor->uiWho) >= PRESENT_LEAST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any that they can pay for and haven't got yet, VALUABLE_NONE if there's none.  They look for the next after a while.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityVisitors::ChoosePresent(SCityVisitor* psVisitor)
+{
+	uint64	uiHas;
+	uint8	uiThing;
+	uint8	uiChosen;
+	int32	iMost;
+	int32	iSeen;
+
+	psVisitor->uiPresents -= (psVisitor->uiPresents > 0) ? 1 : 0;
+	psVisitor->uiShopsAt = (uint8)(mpcPeople->muiMinute / SHOP_QUARTER + mpcPeople->Random(SHOP_SOONEST, SHOP_LATEST));
+	uiHas = mpcPeople->GetThings(mpcPeople->GetPerson(psVisitor->uiWho)->uiHousehold);
+	iMost = GetToSpend(psVisitor->uiWho);
+	uiChosen = VALUABLE_NONE;
+	iSeen = 0;
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		if (IsKeepsake(uiThing) && ((int32)GetValuable(uiThing)->uiWorth <= iMost) && ((uiHas & ((uint64)1 << uiThing)) == 0))
+		{
+			iSeen++;
+			uiChosen = (mpcPeople->Random(1, (int16)iSeen) == 1) ? uiThing : uiChosen;
+		}
+	}
+	return uiChosen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bag with what they've bought, in their hand on the way home.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::CarryPresents(uint16 uiWho)
+{
+	CItemStore*	pcItems;
+	uint32		uiItem;
+
+	pcItems = mpcPeople->GetItems();
+	uiItem = pcItems->GetFirstHeld(mpcPeople->GetHouseholdOf(uiWho)->uiThings);
+	if ((uiItem != ITEM_NONE) && (pcItems->GetFirstCarried(uiWho) == ITEM_NONE))
+	{
+		pcItems->PickUp(uiItem, uiWho);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're out of the city with them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityVisitors::TakePresentsHome(uint16 uiWho)
+{
+	CItemStore*	pcItems;
+	uint32		uiThings;
+	uint32		uiItem;
+
+	pcItems = mpcPeople->GetItems();
+	for (uiItem = pcItems->FindCarried(uiWho, PIT_Valuable); uiItem != ITEM_NONE; uiItem = pcItems->FindCarried(uiWho, PIT_Valuable))
+	{
+		pcItems->Remove(uiItem);
+	}
+	uiThings = mpcPeople->GetHouseholdOf(uiWho)->uiThings;
+	for (uiItem = pcItems->GetFirstHeld(uiThings); uiItem != ITEM_NONE; uiItem = pcItems->GetFirstHeld(uiThings))
+	{
+		pcItems->Remove(uiItem);
+	}
 }
 
 
@@ -413,7 +516,12 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 		GoAway(psVisitor);
 		return;
 	}
-	if ((mpcPeople->GetTaskOf(uiWho) != PTA_TakeTrain) || mpcPeople->IsGoing(uiWho) || mpcPeople->GetWalkers()->IsWalking(uiWho))
+	if (mpcPeople->GetTaskOf(uiWho) != PTA_TakeTrain)
+	{
+		return;
+	}
+	CarryPresents(uiWho);
+	if (mpcPeople->IsGoing(uiWho) || mpcPeople->GetWalkers()->IsWalking(uiWho))
 	{
 		return;
 	}
@@ -433,7 +541,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With what they haven't spent.
+// With what they haven't spent, and what they've bought.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityVisitors::GoAway(SCityVisitor* psVisitor)
@@ -442,13 +550,15 @@ void CCityVisitors::GoAway(SCityVisitor* psVisitor)
 	mpcPeople->GetSteps()->Get(psVisitor->uiWho)->Init();
 	mpcPeople->SetPlace(psVisitor->uiWho, mpcPeople->GetCreature(psVisitor->uiWho)->sHome);
 	SetMoney(psVisitor->uiWho, 0);
+	TakePresentsHome(psVisitor->uiWho);
 	psVisitor->uiVisit = VS_Away;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What somebody who's only visiting does: sees to whatever they need, and looks about the city until it's time to go home.
+// What somebody who's only visiting does: sees to whatever they need, buys presents now and then, and looks about the city until it's time to go
+// home.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant)
@@ -463,9 +573,34 @@ void CCityBehaviour::FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWan
 		return;
 	}
 	CCreatureWorld::FindWant(uiWho, psWant);
+	if (mcVisitors.IsTimeToShop(psVisitor))
+	{
+		WantOffer(uiWho, PTA_BuyThing, PRESENT_STRENGTH, BL_Duty, PDU_Thing, psWant);
+	}
 	if ((psWant->uiTask == CTA_Linger) && ((Random(1, VISITORS_SIT) != 1) || !FindBench(uiWho, psWant)))
 	{
 		psWant->Init(PTA_Stroll, LOOK_ABOUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something to take home from the shop that they're in, which always has some.  False if there's none that they can pay for.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::BuyPresent(uint16 uiWho, SCityVisitor* psVisitor)
+{
+	uint8	uiThing;
+	uint32	uiItem;
+
+	uiThing = mcVisitors.ChoosePresent(psVisitor);
+	uiItem = (uiThing != VALUABLE_NONE) ? mpItems->AddCarried(PIT_Valuable, uiThing, uiWho) : ITEM_NONE;
+	if (uiItem == ITEM_NONE)
+	{
+		return false;
+	}
+	mpItems->SetOwner(uiItem, uiWho);
+	return PayFor(uiWho, GetValuable(uiThing)->uiWorth);
 }
 

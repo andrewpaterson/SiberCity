@@ -64,6 +64,14 @@ static const SValuable	gasValuables[] =
 	{"a porcelain vase",	2000,	TZ_Pocket,	3,	40,	SOLD_PAWN,	false,	{PR_PorcelainVase}},
 	{"a silver tea set",	1500,	TZ_Pocket,	3,	40,	SOLD_PAWN,	false,	{PR_SilverTeaSet}},
 	{"a meteorite",	4000,	TZ_Pocket,	3,	20,	SOLD_PAWN,	false,	{PR_MeteoriteCase}},
+	{"a paper fan",	12,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a lucky cat",	18,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a paper lantern",	22,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a printed shirt",	28,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a book of pictures of the city",	34,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a toy robot",	40,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a pair of tea cups",	52,	TZ_Pocket,	0,	0,	0,	true,	{0}},
+	{"a silk scarf",	75,	TZ_Pocket,	0,	0,	0,	true,	{0}},
 };
 
 
@@ -77,7 +85,8 @@ static_assert(VA_Num <= VALUABLES_MOST, "An item's state has room for them, and 
 //
 //////////////////////////////////////////////////////////////////////////
 const SValuable* GetValuable(uint8 uiThing) { return (uiThing < VA_Num) ? &gasValuables[uiThing] : NULL; }
-bool IsOrnament(uint8 uiThing) { return (uiThing >= VA_Bonsai) && (uiThing < VA_Num); }
+bool IsOrnament(uint8 uiThing) { return (uiThing >= VA_Bonsai) && (uiThing < VA_PaperFan); }
+bool IsKeepsake(uint8 uiThing) { return (uiThing >= VA_PaperFan) && (uiThing < VA_Num); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -49,17 +49,22 @@ static void TestValuableTable(void)
 	uint8				uiThing;
 	uint8				ui;
 	int32				iOrnaments;
+	int32				iKeepsakes;
 
 	uiSold = 0;
 	iOrnaments = 0;
+	iKeepsakes = 0;
 	for (uiThing = 0; uiThing < VA_Num; uiThing++)
 	{
 		psValuable = GetValuable(uiThing);
-		AssertTrue(psValuable->uiWorth >= 40);
-		AssertTrue((psValuable->uiLiked > 0) && (psValuable->uiLiked <= 100));
+		AssertTrue(psValuable->uiWorth >= (IsKeepsake(uiThing) ? 12 : 40));
+		AssertTrue((psValuable->uiLiked > 0) != IsKeepsake(uiThing));		//Those are for visitors,
+		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and aren't on a shelf.
+		AssertTrue(psValuable->uiLiked <= 100);
 		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_Armful));	//Nobody walks home with more.
 		uiSold |= psValuable->uiSold;
 		iOrnaments += IsOrnament(uiThing) ? 1 : 0;
+		iKeepsakes += IsKeepsake(uiThing) ? 1 : 0;
 		for (ui = 0; ui < VALUABLE_PROPS; ui++)
 		{
 			if (psValuable->auiProps[ui] != 0)
@@ -69,6 +74,7 @@ static void TestValuableTable(void)
 		}
 	}
 	AssertInt(20, iOrnaments);
+	AssertInt(8, iKeepsakes);
 	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET, uiSold);
 	AssertTrue(GetValuable(VA_Num) == NULL);
 	AssertInt(VALUABLE_NONE, FindValuableOf(0));
