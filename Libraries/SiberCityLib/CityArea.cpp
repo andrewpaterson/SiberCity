@@ -561,6 +561,10 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 			uiFront = uiPicture;
 			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
 			AddPicture(uiPicture, sPlace, iDepth, sCell);
+			if (IsCut(x, y, iLevel))
+			{
+				AddFarWalls(x, y, iLevel + 1, sCity);
+			}
 		}
 		bAny = false;
 		for (ui = 0; (ui < uiProps) && (psProps[ui].uiLevel <= iLevel); ui++)
@@ -576,6 +580,46 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 	for (ui = 0; ui < uiProps; ui++)
 	{
 		AddLight(x, y, &psProps[ui], sCity);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a road goes up or down there, or over what's there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsUnderSlope(int32 x, int32 y)
+{
+	int32	iLevel;
+
+	for (iLevel = mpcGrid->GetGroundLevel(x, y); iLevel < mpcGrid->GetLevels(x, y); iLevel++)
+	{
+		if (mpcGrid->GetPatterns()->GetLean(mpcGrid->GetPattern(x, y, iLevel).uiPattern) != SLOPE_FLAT)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A storey that's looked down into has its walls on the far sides whole, so
+// that there's something behind what's in it: they go up over the level
+// that's cut off, and hide nothing of it.  A slip road's sides, and what
+// holds it up, aren't walls.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Far))
+	{
+		AddPicture(uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
 	}
 }
 

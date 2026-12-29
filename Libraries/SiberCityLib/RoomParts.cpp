@@ -114,6 +114,10 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 	{
 		return false;
 	}
+	if (ePart == RP_Far)
+	{
+		return HasOutsideWall(psPattern, CS_North) || HasOutsideWall(psPattern, CS_West);
+	}
 	if (((ePart != RP_Cut) || !HasSteps(psPattern)) && (HasOutsideWall(psPattern, CS_East) || HasOutsideWall(psPattern, CS_South)))
 	{
 		return true;
@@ -172,7 +176,8 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 				bInside = (GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0;
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
-				if ((((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
+				if (((ePart == RP_Far) && (bInside || !bFar)) ||
+					(((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
 					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar && !bSteps))))
 				{
 					uiKind = FK_Air;

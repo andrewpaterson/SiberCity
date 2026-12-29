@@ -20,7 +20,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/BuildingPatterns.h"
+#include "SiberCityLib/ColourPicture.h"
 #include "SiberCityLib/FineKind.h"
+#include "SiberCityLib/Guide.h"
 #include "SiberCityLib/RoomParts.h"
 #include "TestLib/Assert.h"
 
@@ -102,6 +104,70 @@ static void TestRoomPartsWalls(void)
 	MakeRoomPart(&sPart, &sRoom, RP_CutFront);
 	AssertInt(-1, GetTop(&sPart, 4, 0));
 	AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 7, 4));
+
+	//The far one alone, all the way up.
+	AssertBool(true, HasRoomPart(&sRoom, RP_Far));
+	MakeRoomPart(&sPart, &sRoom, RP_Far);
+	AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, 4, 0));
+	AssertInt(-1, GetTop(&sPart, 0, 4));
+	AssertInt(-1, GetTop(&sPart, 7, 4));
+	AssertInt(-1, GetTop(&sPart, 4, 4));
+}
+
+
+/** The pixels that are the top of a wall that's been cut off: its dark middle or its pale edge. **/
+static int32 CountCutPixels(const SFinePattern* psRoom, ERoomPart ePart)
+{
+	CColourPicture	cPicture;
+	SFinePattern	sPart;
+	ARGB32			sColour;
+	int32			iPixels;
+	int32			x;
+	int32			y;
+
+	sPart = *psRoom;
+	if (ePart != RP_Max)
+	{
+		MakeRoomPart(&sPart, psRoom, ePart);
+	}
+	cPicture.Init();
+	DrawGuide(&cPicture, &sPart, 0, SLOPE_FLAT, NULL, NULL, NULL, psRoom, ePart);
+	iPixels = 0;
+	for (y = 0; y < cPicture.GetHeight(); y++)
+	{
+		for (x = 0; x < cPicture.GetWidth(); x++)
+		{
+			sColour = cPicture.Get(x, y);
+			iPixels += ((sColour == GetColour(0x0e1519)) || (sColour == GetColour(0x7f9894))) ? 1 : 0;
+		}
+	}
+	cPicture.Kill();
+	return iPixels;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever a wall's made of, its top's the same where it's cut off, and only there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsCutTops(void)
+{
+	SFinePattern	sRoom;
+	SFinePattern	sOther;
+	size			ui;
+
+	MakeTestRoom(&sRoom, (1 << CS_North) | (1 << CS_East), 1 << CS_West);
+	sOther = sRoom;
+	for (ui = 0; ui < PATTERN_CELLS; ui++)
+	{
+		sOther.auiKinds[ui] = (sOther.auiKinds[ui] == FK_InsideTile) ? (uint16)FK_InsidePlaster : sOther.auiKinds[ui];
+	}
+	AssertInt(0, CountCutPixels(&sRoom, RP_Max));
+	AssertInt(0, CountCutPixels(&sRoom, RP_Front));
+	AssertTrue(CountCutPixels(&sRoom, RP_Cut) > 100);
+	AssertTrue(CountCutPixels(&sRoom, RP_Far) > 100);
+	AssertInt(CountCutPixels(&sRoom, RP_Cut), CountCutPixels(&sOther, RP_Cut));
 }
 
 
@@ -119,7 +185,9 @@ static void TestRoomPartsHas(void)
 	MakeTestRoom(&sRoom, (1 << CS_North) | (1 << CS_West), 0);
 	AssertBool(false, HasRoomPart(&sRoom, RP_Front));
 	AssertBool(false, HasRoomPart(&sRoom, RP_Cut));
+	AssertBool(true, HasRoomPart(&sRoom, RP_Far));
 	MakeTestRoom(&sRoom, 0, 1 << CS_North);
+	AssertBool(false, HasRoomPart(&sRoom, RP_Far));
 	AssertBool(false, HasRoomPart(&sRoom, RP_Front));
 	AssertBool(false, HasRoomPart(&sRoom, RP_CutFront));
 	AssertBool(true, HasRoomPart(&sRoom, RP_Cut));
@@ -180,6 +248,7 @@ void TestRoomParts(void)
 	BeginTests();
 
 	TestRoomPartsWalls();
+	TestRoomPartsCutTops();
 	TestRoomPartsHas();
 	TestRoomPartsSteps(CS_West);
 	TestRoomPartsSteps(CS_East);

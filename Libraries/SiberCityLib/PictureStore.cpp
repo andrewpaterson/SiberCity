@@ -253,8 +253,8 @@ uint64 CPictureStore::GetMadeKey(const SMadePicture* psMade)
 //////////////////////////////////////////////////////////////////////////
 //
 // A cut is from the guide, as a finished picture shows nothing of what's
-// behind the wall.  What's in front is some of the picture it's drawn
-// over.  Either picture may be NULL.
+// behind the wall, and so are the far walls.  What's in front is some of the
+// picture it's drawn over.  Either picture may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture)
@@ -273,16 +273,16 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 	pcWhole = ((pcDest != NULL) && (psMade->uiPart == RP_Front)) ? GetColours(psMade->uiWhole) : NULL;
 	StartMade(uiPicture);
 	cGuide.Init();
-	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
+	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned, (ERoomPart)psMade->uiPart);
 	if (pcDest != NULL)
 	{
 		pcDest->Copy(&cGuide);
 		if (psMade->uiPart == RP_CutFront)
 		{
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);
-			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned);
+			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned, RP_Cut);
 		}
-		for (y = 0; (psMade->uiPart != RP_Cut) && (y < pcDest->GetHeight()); y++)
+		for (y = 0; (psMade->uiPart != RP_Cut) && (psMade->uiPart != RP_Far) && (y < pcDest->GetHeight()); y++)
 		{
 			for (x = 0; x < pcDest->GetWidth(); x++)
 			{

@@ -29,6 +29,7 @@ enum ERoomPart
 	RP_Front,		//Its walls on the sides nearest whoever's looking, which go over what stands in it.
 	RP_Cut,			//All of it with those, and its inside walls, cut off low, as it is where nothing over it is shown.
 	RP_CutFront,
+	RP_Far,			//Only its outside walls on the far sides: what's shown of the level over one that's looked down into.
 
 	RP_Max,
 };

@@ -32,6 +32,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GUIDE_JOINT_WIDTH	8		//Of these as well: a pixel's worth.
 #define GUIDE_JOINT_PERCENT	66		//The brightness of a joint, of 100 of the piece's.
 #define GUIDE_MOST_PIXELS	1000	//Of the 1600 of the tile's ground: a kind with as much is most of the tile.
+#define CUT_EDGE			9		//GUIDE_ACROSS: how wide the pale edge of a wall that's cut off is.
+#define CUT_COLOUR			GetColour(0x0e1519)
+#define CUT_EDGE_COLOUR		GetColour(0x7f9894)
 #define GUIDE_WIRE_PERCENT	50		//The brightness of a fence's wire, of 100 of its rails'.
 #define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
 #define GUIDE_RISE_PARTS	20		//A step of the ground is a fine cell up over the whole tile across: 2 * GUIDE_HEIGHT_STEPS for
@@ -618,6 +621,70 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a wall's been cut off there: it goes on up in the whole of the pattern and not in the part that's drawn, or that's the far
+// walls and it's their top.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsCutOff(const SFinePattern* psPattern, const SFinePattern* psWhole, ERoomPart ePart, int32 x, int32 y, int32 z)
+{
+	if ((x < 0) || (y < 0) || (x >= PATTERN_SIZE) || (y >= PATTERN_SIZE) || (psPattern->auiKinds[GetFineIndex(x, y, z)] == FK_Air))
+	{
+		return false;
+	}
+	if (z == PATTERN_SIZE - 1)
+	{
+		return ePart == RP_Far;
+	}
+	return (psWhole->auiKinds[GetFineIndex(x, y, z + 1)] != FK_Air) && (psPattern->auiKinds[GetFineIndex(x, y, z + 1)] == FK_Air);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The top of a wall that's been cut off: the same whatever it's made of, dark with a pale edge.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool GetCutColour(const SGuideHit* psHit, const SFinePattern* psPattern, const SFinePattern* psWhole, ERoomPart ePart, ARGB32* psDest)
+{
+	static const int32	aaiSides[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+	int32				aiFrom[4];
+	int32				i;
+	int32				x;
+	int32				y;
+	bool				bEdge;
+
+	if (((ePart != RP_Cut) && (ePart != RP_Far)) || (psHit->eFace != GF_Top) || (psHit->z < 0) || !IsCutOff(psPattern, psWhole, ePart, psHit->x, psHit->y, psHit->z))
+	{
+		return false;
+	}
+	aiFrom[0] = psHit->iX % GUIDE_ACROSS;
+	aiFrom[1] = GUIDE_ACROSS - 1 - aiFrom[0];
+	aiFrom[2] = psHit->iY % GUIDE_ACROSS;
+	aiFrom[3] = GUIDE_ACROSS - 1 - aiFrom[2];
+	bEdge = false;
+	for (i = 0; i < 4; i++)
+	{
+		x = psHit->x + aaiSides[i][0];
+		y = psHit->y + aaiSides[i][1];
+		if ((aiFrom[i] >= CUT_EDGE) || IsCutOff(psPattern, psWhole, ePart, x, y, psHit->z))
+		{
+			continue;
+		}
+		if ((x < 0) || (y < 0) || (x >= PATTERN_SIZE) || (y >= PATTERN_SIZE))
+		{
+			//Past the tile's edge the wall goes on, unless it runs along that edge.
+			bEdge = bEdge || IsCutOff(psPattern, psWhole, ePart, psHit->x + aaiSides[i][1], psHit->y + aaiSides[i][0], psHit->z) || IsCutOff(psPattern, psWhole, ePart, psHit->x - aaiSides[i][1], psHit->y - aaiSides[i][0], psHit->z);
+			continue;
+		}
+		bEdge = true;
+	}
+	*psDest = bEdge ? CUT_EDGE_COLOUR : CUT_COLOUR;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The colour of what's seen: a fence's own, what's painted, or its kind's and its joints'.  psPainted is what the painted
 // colours go by, which is more than psPattern if that's only some of it.
 //
@@ -655,12 +722,13 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 // pattern is only some of that.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart)
 {
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
 	SGuideHit			sHit;
 	const SFinePattern*	psPainted;
+	ARGB32				sColour;
 	int32				iTop;
 	int32				iSteps;
 	int32				x;
@@ -686,7 +754,11 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 			{
 				continue;
 			}
-			pcDest->Set(x, y, GetHitColour(&sHit, &sTurned, psPainted, &sWalls, pcFacades));
+			if (!GetCutColour(&sHit, &sTurned, psPainted, ePart, &sColour))
+			{
+				sColour = GetHitColour(&sHit, &sTurned, psPainted, &sWalls, pcFacades);
+			}
+			pcDest->Set(x, y, sColour);
 			if (pasSeen != NULL)
 			{
 				AddSeen(pasSeen, sHit.uiKind, sHit.eFace == GF_Top, sHit.x, sHit.y, Greater(sHit.z, 0));

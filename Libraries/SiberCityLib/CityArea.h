@@ -105,6 +105,7 @@ public:
 	bool			IsLadderCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsFlightCut(int32 x, int32 y, const SCityProp* psProp);
+	bool			IsUnderSlope(int32 x, int32 y);
 
 protected:
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
@@ -112,6 +113,7 @@ protected:
 	bool			IsWallCut(SInt32Vec2 sWall, int32 iUp);
 	bool			IsRoadCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
+	void			AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
 	bool			AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity);
 	void			AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity);
 	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);

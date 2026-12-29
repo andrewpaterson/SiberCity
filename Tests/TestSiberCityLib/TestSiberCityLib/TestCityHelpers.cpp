@@ -139,6 +139,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sPlace;
+	SInt32Vec2	sOver;
 	size		uiPicture;
 	size		uiPart;
 	size		uiProps;
@@ -146,6 +147,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 	bool		bThing;
 	bool		bCell;
 	bool		bCut;
+	bool		bOver;		//There's more over it that isn't shown, but for the walls on the far sides.
 	int32		x;
 	int32		y;
 	int32		z;
@@ -163,10 +165,16 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				bCell = (z < pcGrid->GetLevels(x, y)) && pcStore->FindShownCell(x, y, z, &uiPicture, &sPlace);
 				bCut = bCell && ((pArea->GetLevelsAt(x, y) & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y) - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
 				uiPart = uiPicture;
+				bOver = bCut;
 				bCut = bCut && pcStore->FindPart(&uiPart, RP_Cut);
 				if (bCell)
 				{
 					pcDest->Draw(pcStore->Get(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+				}
+				uiPart = 0;
+				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Far))
+				{
+					pcDest->Draw(pcStore->Get(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
 				}
 
 				bThing = false;
