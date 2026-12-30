@@ -222,6 +222,7 @@ public:
 	SLayoutBlock*			AddBlock(const CInt32Rect* pcRect, ELineKind eLine, uint16 uiLine);
 	size					CutBlock(size uiBlock, int32 iLength, bool bFar, int32 iAlley);
 	uint16					AddLot(CInt32Rect* pcRect, uint16 uiBlock);
+	bool					FindFront(const CInt32Rect* pcRect, int32 iSides, ECitySide* peSide, ECityGround* peRoad);	//False if none of those sides, of 1 << ECitySide, is on a road.
 	void					MarkCrossings(void);
 	void					SetDistricts(void);
 

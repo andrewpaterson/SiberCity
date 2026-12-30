@@ -94,6 +94,8 @@ public:
 	bool			HasBackDoor(int32 x, int32 y, ECitySide eSide);
 	bool			IsSameUnit(int32 x, int32 y, int32 iOtherX, int32 iOtherY);
 	bool			IsAtFront(int32 x, int32 y);
+	SInt32Vec2		GetWallPlace(SLayoutLot* psLot, int32 iAlong);
+	bool			IsForStar(int32 x, int32 y, int32 iStorey);		//Whether it's the wall over a police station's door, that's kept blank.
 	bool			IsPost(int32 x, int32 y);
 	bool			IsWay(int32 x, int32 y);
 	bool			IsBeforeDoor(int32 x, int32 y);
@@ -106,8 +108,8 @@ protected:
 	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			PlaceDoors(size uiLot);
 	int32			FindUnitDoor(size uiLot, int32 iUnit);
-	SInt32Vec2		GetWallPlace(SLayoutLot* psLot, int32 iAlong);
 	int32			FindBackDoor(size uiLot, ECitySide eSide);
+	bool			HasWallOver(int32 x, int32 y, ECitySide eSide);
 	int32			GetDoorCost(int32 x, int32 y, ECitySide eSide);
 	SInt32Vec2		GetOutside(int32 x, int32 y, ECitySide eSide);
 	void			BuildColumn(int32 x, int32 y);

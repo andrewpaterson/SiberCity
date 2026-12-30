@@ -130,6 +130,7 @@ protected:
 
 	ELotUse	PickUse(SLayoutLot* psLot);
 	void	MoveToStreets(void);
+	void	ShowStations(void);
 	void	AddMissingUses(void);
 	void	SetStoreys(SLayoutLot* psLot);
 	void	RaiseTall(void);

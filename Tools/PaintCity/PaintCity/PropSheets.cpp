@@ -62,7 +62,7 @@ static const char* const	gaszHung[] =
 	"posters", "posters torn", "graffiti one", "graffiti two", "awning round", "awning lit", "awning slats", "wall riser", "wall louvres", "wall machine", "wall lamp", "wall cradle",
 	"wall ledge", "wall cornice", "wall buttress", "buttress foot", "wide pipe", "wide pipe foot", "warm pipe", "pipe run", "shop recess", "dead bowl", "dead words", "dead arrow",
 	"dead blade words", "dead blade bars", "drop ladder", "scrap balcony", "scrap balcony washing", "wall ladder", "meter tangle", "awning tin", "awning rags", "herb tins", "ragged eaves", "slum bar sign",
-	"pawn sign", "medic sign", "window cage",
+	"pawn sign", "medic sign", "window cage", "law star",
 };
 
 

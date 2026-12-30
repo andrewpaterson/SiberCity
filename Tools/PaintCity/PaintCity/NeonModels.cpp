@@ -22,12 +22,16 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "SiberCityLib/NeonDesigns.h"
 #include "PythonMath.h"
+#include "LawStar.h"
 #include "ModelPaints.h"
 #include "NeonModels.h"
 
 
 #define CAR_SIGN_WIDE	14
 #define CAR_SIGN_HIGH	7
+#define LAW_SIGN_UP		3.2		//The middle of the law's sign.
+#define LAW_SIGN_ROUND	3.1
+#define LAW_SIGN_STAR	2.2
 
 
 const SPaint	gsBoard = {17, 24, 30, false};
@@ -348,5 +352,34 @@ void AddCarSigns(CModels* pcModels)
 {
 	AddCarSign(pcModels->Add("neon car", 2, 1), GetNeonPaint(gasNeonColours[1].uiColour), GetNeonPaint(gasNeonColours[1].uiOther), MakeCarTubes);
 	AddCarSign(pcModels->Add("neon old car", 2, 1), GetNeonPaint(gasNeonColours[5].uiColour), GetNeonPaint(gasNeonColours[4].uiColour), MakeOldCarTubes);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The star of law enforcement on a dark steel disc, in a ring of blue light.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddLawSign(CModels* pcModels)
+{
+	CModel*			pcModel;
+	const SPaint	sBlue = Rgb(66, 150, 236);
+
+	pcModel = pcModels->Add("law star", 1, 1);
+	pcModel->Cylinder(1, 4, LAW_SIGN_UP, LAW_SIGN_ROUND, 0, .8, [=](const SPoint& p, const SPoint& n)
+	{
+		float64	fOut;
+
+		fOut = PyHypot(p.x - 4, p.z - LAW_SIGN_UP);
+		if ((n.y < .5) || (fOut > LAW_SIGN_ROUND - .22))
+		{
+			return Rgb(46, 52, 60);
+		}
+		if (fOut > LAW_SIGN_ROUND - .58)
+		{
+			return (p.z > LAW_SIGN_UP) ? Blend(sBlue, gsWhite, .4) : sBlue;
+		}
+		return GetLawStarPaint(p.x - 4, p.z - LAW_SIGN_UP, LAW_SIGN_STAR, (fOut > LAW_SIGN_ROUND - .8) ? Rgb(30, 62, 104) : Rgb(26, 29, 36));
+	}, FK_NeonSign)->Keep();
 }
 

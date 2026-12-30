@@ -22,6 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "Models.h"
+#include "NeonModels.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -158,6 +159,7 @@ void AddEveryModel(CModels* pcModels)
 	AddAmbulanceModels(pcModels);
 	AddHealingModels(pcModels);
 	AddFarewellModels(pcModels);
+	AddLawSign(pcModels);
 	AddBacks(pcModels);
 }
 

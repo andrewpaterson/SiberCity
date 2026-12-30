@@ -498,6 +498,10 @@ uint8 CBuildingFeatures::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuilding
 	{
 		return WF_Dark;
 	}
+	if (mpcBuildings->IsForStar(x, y, iStorey))
+	{
+		return WF_Panel;
+	}
 	GetWallLayout(x, y, &sLayout);
 	bLit = IsLitFront(psFeatures->uiFront);
 	if ((psFeatures->uiOpening == WO_Shop) || (psFeatures->uiOpening == WO_Shutter))

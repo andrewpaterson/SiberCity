@@ -46,6 +46,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_UP				3
 #define CORNICE_UP			14	//At the very top of a storey.
 #define PIPE_RUN_UP			9
+#define LAW_STAR_UP			3	//The law's star, in the storey over a police station's door.
 #define DEALER_SIGN_UP		4	//A car in neon, in the storey over the windows.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
 
@@ -134,6 +135,7 @@ void CBuildingFittings::HangAll(void)
 			FitStack();
 			continue;
 		}
+		HangLawStar();
 		HangDealerSigns();
 		HangScreen();
 		HangTallSign();
@@ -411,6 +413,10 @@ bool CBuildingFittings::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey
 
 	sBeside = GetBeside(x, y, eSide);
 	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y) || IsBeforeGlassLift(sBeside) || IsUnderCradle(x, y, eSide, iStorey))
+	{
+		return false;
+	}
+	if ((uiProp != PR_LawStar) && mpcBuildings->IsForStar(x, y, iStorey))
 	{
 		return false;
 	}
@@ -1192,6 +1198,23 @@ void CBuildingFittings::HangTallSign(void)
 				return;
 			}
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over a police station's main door, on wall that's kept blank for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangLawStar(void)
+{
+	SInt32Vec2	sPlace;
+
+	if ((mpsLot->eUse == LU_Police) && IsSeenSide(mpsLot->eFront))
+	{
+		sPlace = mpcBuildings->GetWallPlace(mpsLot, mpsBuilding->asUnits[0].iDoorAlong);
+		Hang(sPlace.x, sPlace.y, mpsLot->eFront, 1, LAW_STAR_UP, PR_LawStar);
 	}
 }
 

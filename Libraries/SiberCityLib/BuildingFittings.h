@@ -146,6 +146,7 @@ protected:
 	bool	IsSlumAlley(SLayoutRoad* psRoad);
 	void	CrossSlum(size uiRoad);
 
+	void	HangLawStar(void);
 	void	HangDealerSigns(void);
 	bool	HangDealerSign(ECitySide eSide, uint16 uiProp);
 	void	HangScreen(void);

@@ -1293,6 +1293,126 @@ static void TestDesksChairs(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every police station has its door on a street on a side that's seen, and blank wall over that.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPoliceStations(void)
+{
+	STestGround			sGround;
+	CBuildingBuilder	cBuilder;
+	SBuildingFeatures	sFeatures;
+	SLayoutLot*			psLot;
+	SInt32Vec2			sDoor;
+	SInt32Vec2			sAlong;
+	uint32				uiSeed;
+	size				uiLot;
+	int32				iStations;
+	int32				iUnseen;
+	int32				iNotBlank;
+	int32				i;
+
+	iStations = 0;
+	iUnseen = 0;
+	iNotBlank = 0;
+	for (uiSeed = 1; uiSeed <= 6; uiSeed++)
+	{
+		PlanTestCity(&sGround.cLayout, uiSeed);
+		InitTestGround(&sGround);
+		cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
+		for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
+		{
+			psLot = sGround.cLayout.GetLots()->Get(uiLot);
+			if (psLot->eUse != LU_Police)
+			{
+				continue;
+			}
+			iStations++;
+			iUnseen += (IsSeenSide(psLot->eFront) && (psLot->eFrontRoad <= CG_Street)) ? 0 : 1;
+			sDoor = cBuilder.GetWallPlace(psLot, cBuilder.GetBuilding(uiLot)->asUnits[0].iDoorAlong);
+			sAlong = GetSideAlong(psLot->eFront);
+			for (i = -1; i <= 1; i++)
+			{
+				memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+				iNotBlank += (cBuilder.GetFeatures(sDoor.x + sAlong.x * i, sDoor.y + sAlong.y * i, LEVELS_IN_STOREY, &sFeatures) && (sFeatures.uiFront == WF_Panel) && ((sFeatures.uiWalls & (1 << psLot->eFront)) != 0)) ? 0 : 1;
+			}
+		}
+		cBuilder.Kill();
+		KillTestGround(&sGround);
+	}
+	AssertTrue(iStations >= 6);
+	AssertInt(0, iUnseen);
+	AssertInt(0, iNotBlank);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each has the law's star, in the storey over its door, and nothing else in the city has one.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPoliceStars(void)
+{
+	CCityMaker	cMaker;
+	SLayoutLot*	psLot;
+	SCityProp*	psProps;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sWall;
+	SInt32Vec2	sFine;
+	uint32		uiSeed;
+	uint16		uiLot;
+	size		uiProps;
+	size		ui;
+	int32		iStations;
+	int32		iStars;
+	int32		iOverDoors;
+	int32		iHigh;
+	int32		x;
+	int32		y;
+
+	iStations = 0;
+	iStars = 0;
+	iOverDoors = 0;
+	for (uiSeed = 1; uiSeed <= 1; uiSeed++)
+	{
+		cMaker.Init();
+		cMaker.Make(uiSeed);
+		for (ui = 0; ui < cMaker.mcLayout.GetLots()->NumElements(); ui++)
+		{
+			iStations += (cMaker.mcLayout.GetLots()->Get(ui)->eUse == LU_Police) ? 1 : 0;
+		}
+		for (y = 0; y < cMaker.mcGrid.GetDepth(); y++)
+		{
+			for (x = 0; x < cMaker.mcGrid.GetWidth(); x++)
+			{
+				uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+				for (ui = 0; ui < uiProps; ui++)
+				{
+					if (psProps[ui].uiProp != PR_LawStar)
+					{
+						continue;
+					}
+					iStars++;
+					sStep = GetSideStep((ECitySide)(psProps[ui].uiPlace >> PROP_TURN_SHIFT));		//To the wall it's on.
+					sWall.Init(x + sStep.x, y + sStep.y);
+					uiLot = cMaker.mcLayout.GetCell(sWall.x, sWall.y)->uiLot;
+					psLot = (uiLot != CITY_NONE) ? cMaker.mcLayout.GetLots()->Get(uiLot) : NULL;
+					sFine.Init(sWall.x * PATTERN_SIZE + ((sStep.x < 0) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2), sWall.y * PATTERN_SIZE + ((sStep.y < 0) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2));
+					iHigh = cMaker.mcGrid.GetPropPlace(x, y, &psProps[ui]).z;
+					iOverDoors += ((psLot != NULL) && (psLot->eUse == LU_Police) && (cMaker.mcGrid.GetKind(sFine.x, sFine.y, cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 0) + PATTERN_SIZE / 2) == FK_Door) &&
+								   (iHigh > cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 1)) && (iHigh < cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 2))) ? 1 : 0;
+				}
+			}
+		}
+		cMaker.Kill();
+	}
+	AssertTrue(iStations >= 2);
+	AssertInt(iStations, iStars);
+	AssertInt(iStars, iOverDoors);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingBuilder(void)
@@ -1309,6 +1429,8 @@ void TestBuildingBuilder(void)
 	TestBuildingKinds();
 	TestPropsOfCity();
 	TestBuildingLooks();
+	TestPoliceStations();
+	TestPoliceStars();
 	TestCellsHaveBars();
 	TestDesksChairs();
 

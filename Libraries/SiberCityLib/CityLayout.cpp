@@ -628,33 +628,25 @@ size CCityLayout::CutBlock(size uiBlock, int32 iLength, bool bFar, int32 iAlley)
 // The front is the side on the largest road, the longer of two alike.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
+bool CCityLayout::FindFront(const CInt32Rect* pcRect, int32 iSides, ECitySide* peSide, ECityGround* peRoad)
 {
-	SLayoutLot*		psLot;
 	SLayoutRoad*	psRoad;
 	ECityGround		eRoad;
-	uint16			uiLot;
 	int32			iSide;
 	int32			iLength;
 	int32			iLongest;
 	int32			x;
 	int32			y;
 
-	uiLot = (uint16)masLots.NumElements();
-	psLot = masLots.Add();
-	psLot->cRect = *pcRect;
-	psLot->uiBlock = uiBlock;
-	psLot->uiDistrict = masBlocks.Get(uiBlock)->uiDistrict;
-	psLot->eUse = LU_Vacant;
-	psLot->eKind = BK_Any;
-	psLot->iStoreys = 0;
-	psLot->eFront = CS_North;
-	psLot->eFrontRoad = CG_Max;
-	psLot->eDealer = DL_None;
-
+	*peSide = CS_North;
+	*peRoad = CG_Max;
 	iLongest = 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
+		if (((1 << iSide) & iSides) == 0)
+		{
+			continue;
+		}
 		x = (pcRect->GetLeft() + pcRect->GetRight()) / 2;
 		y = (pcRect->GetTop() + pcRect->GetBottom()) / 2;
 		switch (iSide)
@@ -668,13 +660,39 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 
 		psRoad = GetRoadAt(x, y);
 		eRoad = (psRoad != NULL) ? psRoad->eKind : CG_Max;
-		if ((eRoad < psLot->eFrontRoad) || ((eRoad == psLot->eFrontRoad) && (eRoad != CG_Max) && (iLength > iLongest)))
+		if ((eRoad < *peRoad) || ((eRoad == *peRoad) && (eRoad != CG_Max) && (iLength > iLongest)))
 		{
-			psLot->eFront = (ECitySide)iSide;
-			psLot->eFrontRoad = eRoad;
+			*peSide = (ECitySide)iSide;
+			*peRoad = eRoad;
 			iLongest = iLength;
 		}
 	}
+	return *peRoad != CG_Max;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
+{
+	SLayoutLot*		psLot;
+	uint16			uiLot;
+	int32			x;
+	int32			y;
+
+	uiLot = (uint16)masLots.NumElements();
+	psLot = masLots.Add();
+	psLot->cRect = *pcRect;
+	psLot->uiBlock = uiBlock;
+	psLot->uiDistrict = masBlocks.Get(uiBlock)->uiDistrict;
+	psLot->eUse = LU_Vacant;
+	psLot->eKind = BK_Any;
+	psLot->iStoreys = 0;
+	psLot->eDealer = DL_None;
+	FindFront(pcRect, (1 << CS_Max) - 1, &psLot->eFront, &psLot->eFrontRoad);
 
 	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
 	{

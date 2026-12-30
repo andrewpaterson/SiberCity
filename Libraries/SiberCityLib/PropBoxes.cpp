@@ -947,6 +947,7 @@ static const SBoxedThing	gasThings[] =
 	{PR_WallAllLit,	1,	1,	"wall all lit",	true},
 	{PR_Flowers,	1,	1,	"flowers",	true},
 	{PR_GroundCandles,	1,	1,	"ground candles",	true},
+	{PR_LawStar,	1,	1,	"law star"},
 };
 
 
@@ -16782,6 +16783,9 @@ static const SPropBox	gasBoxes[] =
 	{PR_WallAllLit,	{0, 0, 0},	{8, 2, 14},	FK_Shelf},
 	{PR_Flowers,	{2, 2, 0},	{7, 7, 1},	FK_Moss},
 	{PR_GroundCandles,	{2, 2, 0},	{6, 6, 2},	FK_PilotLight},
+	{PR_LawStar,	{2, 0, 0},	{6, 1, 6},	FK_NeonSign},
+	{PR_LawStar,	{1, 0, 1},	{2, 1, 5},	FK_NeonSign},
+	{PR_LawStar,	{6, 0, 1},	{7, 1, 5},	FK_NeonSign},
 };
 
 

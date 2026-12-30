@@ -1200,6 +1200,7 @@ void CCityPlanner::PlanUses(void)
 	}
 	AddMissingUses();
 	MoveToStreets();
+	ShowStations();
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		SetStoreys(pasLots->Get(ui));
@@ -1278,6 +1279,55 @@ void CCityPlanner::MoveToStreets(void)
 		else if (psLot->eUse == LU_CarPark)
 		{
 			psLot->eUse = LU_Vacant;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A police station has the law's star over its door, so it's on a street that's on a side of it that's seen, and faces that.  One that
+// isn't changes places with the nearest lot that is, of a use that the city can have any number of.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::ShowStations(void)
+{
+	CArrayLayoutLot*	pasLots;
+	SLayoutLot*			psLot;
+	SLayoutLot*			psOther;
+	SLayoutLot*			psBest;
+	ECitySide			eSide;
+	ECityGround			eRoad;
+	size				ui;
+	size				uiOther;
+	int32				iFar;
+	int32				iBest;
+
+	pasLots = mpcLayout->GetLots();
+	for (ui = 0; ui < pasLots->NumElements(); ui++)
+	{
+		psLot = pasLots->Get(ui);
+		if (psLot->eUse != LU_Police)
+		{
+			continue;
+		}
+		psBest = NULL;
+		iBest = INT32_MAX;
+		for (uiOther = 0; uiOther < pasLots->NumElements(); uiOther++)
+		{
+			psOther = pasLots->Get(uiOther);
+			iFar = abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop());
+			if ((iFar < iBest) && ((psOther == psLot) || ((psOther->eUse < LU_Yard) && (gasLotUseKinds[psOther->eUse].iAtLeast == 0))) && mpcLayout->FindFront(&psOther->cRect, SEEN_SIDES, &eSide, &eRoad) && (eRoad <= CG_Street))
+			{
+				psBest = psOther;
+				iBest = iFar;
+			}
+		}
+		if (psBest != NULL)
+		{
+			psLot->eUse = psBest->eUse;
+			psBest->eUse = LU_Police;
+			mpcLayout->FindFront(&psBest->cRect, SEEN_SIDES, &psBest->eFront, &psBest->eFrontRoad);
 		}
 	}
 }

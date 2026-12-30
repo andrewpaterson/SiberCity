@@ -350,6 +350,27 @@ bool CBuildingBuilder::IsAtFront(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It's a game cell wider than the law's star is, to each side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::IsForStar(int32 x, int32 y, int32 iStorey)
+{
+	SLayoutLot*	psLot;
+	int32		iAlong;
+	int32		iBack;
+
+	psLot = mpcLayout->GetLotAt(x, y);
+	if ((iStorey != 1) || (psLot == NULL) || (psLot->eUse != LU_Police) || !IsBuilt(x, y, 1) || !IsAtFront(x, y))
+	{
+		return false;
+	}
+	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
+	return Absolute(iAlong - GetUnit(x, y)->iDoorAlong) <= 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something holds up what's over an open cell: at its corners and
 // in rows between, but never in a way to a door.  Capsules need none.
 //

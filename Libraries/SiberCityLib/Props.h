@@ -1023,6 +1023,7 @@ enum EProp
 	PR_WallAllLit,
 	PR_Flowers,
 	PR_GroundCandles,
+	PR_LawStar,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

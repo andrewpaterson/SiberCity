@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_HIGHEST	9		//Fine cells a door may be above the ground outside with steps up to it.
 #define DOOR_STEPS		1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF	2000
+#define DOOR_NO_STAR	4000	//More than any steps are, of a police station's with no wall over it for the law's star.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -92,6 +93,7 @@ int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
 		if ((mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && (GetCell(sPlace.x, sPlace.y)->uiUnit == iUnit))
 		{
 			iCost = GetDoorCost(sPlace.x, sPlace.y, psLot->eFront) + Absolute(iAlong - iPlanned);
+			iCost += ((psLot->eUse == LU_Police) && !HasWallOver(sPlace.x, sPlace.y, psLot->eFront)) ? DOOR_NO_STAR : 0;
 			if (iCost < iBestCost)
 			{
 				iBest = iAlong;
@@ -100,6 +102,30 @@ int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
 		}
 	}
 	return iBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the storey over the ground's is as flat, there and to each side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::HasWallOver(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sAlong;
+	SInt32Vec2	sBeside;
+	int32		i;
+
+	sAlong = GetSideAlong(eSide);
+	for (i = -1; i <= 1; i++)
+	{
+		sBeside = GetBeside(x + sAlong.x * i, y + sAlong.y * i, eSide);
+		if (!IsBuilt(x + sAlong.x * i, y + sAlong.y * i, 1) || IsBuilt(sBeside.x, sBeside.y, 1))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 

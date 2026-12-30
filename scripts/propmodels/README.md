@@ -28,6 +28,7 @@ do, and so does each of its first words.
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
 | `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, how near each pixel of that is, `<name> inside near.png`, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out, and again with its doors open, `<name> doors.png`. Of cars, vans, trucks and the like, only what's seen through their glass, `<name> inside.png`, and its `<name> inside near.png` |
 | `vehicles van [guide.png]` | The enforcers' van, all twelve ways round, `Pictures/Vehicles/armoured van.png`: a model of flat faces with `painted/armoured van painted.png` laid on it, which has the four ways along the roads, and then made darker. Its star and its lamps are drawn. With a file's name, only the guide that was painted over. Run `vehicles doors` and `vehicles carriers` after it |
+| `vehicles police` | The police car, all twelve ways round, `Pictures/Vehicles/police car.png`: `painted/police car.png` with the law's star on each front door. Run `vehicles doors` after it |
 | `train [folder]` | The railway's trains, all twelve ways round, before their windows are cut out: `painted/train ....png`. Run `vehicles carriers` after it |
 
 A picture that hasn't changed isn't written again.
@@ -37,7 +38,7 @@ A picture that hasn't changed isn't written again.
 | `RoofModels`, `YardModels`, `CanalModels` | Roofs, then streets, alleys and yards, and what's pasted on walls, then what's by the canal, the railway and the motorway |
 | `HomeModels`, `OfficeModels`, `ShopModels`, `WorksModels` | What stands in the rooms people live in, in offices and machine rooms, in shops, bars and the like, and in works, police stations, hospitals, schools and the city's stations |
 | `TreeModels`, `ParkModels`, `BankModels`, `GroundModels` | Trees and shrubs from dead to lush, what's in parks and squares, banks, fences and walls, and what lies on the ground |
-| `NeonModels`, `WallModels` | Neon in six colours, and signs that are out; buttresses, ledges, pipes and the like on outside walls |
+| `NeonModels`, `WallModels` | Neon in six colours, signs that are out, and the law's star that's over a police station's door; buttresses, ledges, pipes and the like on outside walls |
 | `IndoorModels`, `OutdoorModels` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
 | `TreasureModels` | The ornaments of the rich |
 | `MoneyModels` | What's in banks |
