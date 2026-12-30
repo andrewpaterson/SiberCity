@@ -40,7 +40,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CAR_SIDES		8		//in most of the ways that it points.
 
 
-static const uint8	gauiCarKinds[] = {VK_Car, VK_Saloon, VK_Van, VK_Truck, VK_Police, VK_Ambulance, VK_RubbishTruck};
+static const uint8	gauiCarKinds[] = {VK_Car, VK_Saloon, VK_Van, VK_Truck, VK_Police, VK_Ambulance, VK_RubbishTruck, VK_ArmouredVan};
 
 
 //////////////////////////////////////////////////////////////////////////

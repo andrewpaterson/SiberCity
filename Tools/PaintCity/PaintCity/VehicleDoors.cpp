@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehicleColours.h"
 #include "SiberCityLib/VehiclePictures.h"
+#include "ArmouredVan.h"
 #include "CarrierSheets.h"
 #include "Commands.h"
 #include "Scooter.h"
@@ -280,6 +281,28 @@ static const SPaintedDoor	gasDoors[] =
 			{-0.4, 0.8, 3.6, 5.8, 0, 3.6, {78, 67, 49}}, {-0.4, 2.4, 3.6, 5.8, 0, 1.4, {78, 67, 49}},
 			{2.9, 3.1, 0.8, 1.8, 1.5, 1.9, {236, 164, 88}, true}, {3, 6, 0.2, 6, 0.7, 2.2, {50, 54, 58}},
 			{-3, 9, 6.2, 9, 0, 9, {34, 40, 44}}, {-3, -0.5, 0, 9, 0, 9, {38, 42, 46}},
+		}},
+	{VK_ArmouredVan, DW_Slide,
+		{{{90.9, 53.0}, {102.2, 47.4}, {112.2, 60.5}, {112.2, 71.6}, {107.0, 74.2}, {105.2, 82.6}, {95.2, 87.6}, {95.2, 69.0}}, {{59.6, 60.3}, {70.8, 65.9}, {72.2, 84.7}, {72.2, 95.8}, {67.0, 93.2}, {65.2, 99.8}, {55.2, 94.8}, {55.2, 76.2}}},
+		{{95.2, 87.6}, {55.2, 94.8}}, {DOOR_NO_POINT, DOOR_NO_POINT},
+		{1.5, 3.1}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{
+			{-3, 9, 0, 9, -3, 0, {40, 42, 48}},
+			{-0.4, 0.8, 0.5, 2.6, 0, 3.6, {72, 78, 92}}, {-0.4, 2.4, 0.5, 2.6, 0, 1.4, {72, 78, 92}},
+			{-0.4, 0.8, 3.6, 5.8, 0, 3.6, {58, 64, 76}}, {-0.4, 2.4, 3.6, 5.8, 0, 1.4, {58, 64, 76}},
+			{2.9, 3.1, 0.8, 1.8, 1.5, 1.9, {90, 176, 232}, true}, {3, 6, 0.2, 6, 0.7, 2.2, {46, 50, 58}},
+			{-3, 9, 6.2, 9, 0, 9, {32, 36, 42}}, {-3, -0.5, 0, 9, 0, 9, {36, 40, 46}},
+		}},
+	{VK_ArmouredVan, DW_Part,
+		{{{16.3, 59.2}, {45.3, 73.7}, {48.2, 91.2}, {48.2, 108.9}, {10.8, 90.2}, {10.8, 72.5}, DOOR_NO_POINT, DOOR_NO_POINT}},
+		{{10.8, 90.2}, DOOR_NO_POINT}, {{29.5, 0}, DOOR_NO_POINT},
+		{1.6, 3.2}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{
+			{0, 7.5, 0, 9, -3, 0, {62, 66, 74}},
+			{0, 1.7, 0.6, 7.4, 0.9, 1.4, {84, 92, 110}}, {5.8, 7.5, 0.6, 7.4, 0.9, 1.4, {84, 92, 110}},
+			{0, 0.5, 0.6, 7.4, 1.4, 3.4, {66, 72, 86}}, {7, 7.5, 0.6, 7.4, 1.4, 3.4, {66, 72, 86}},
+			{2.6, 4.9, 6.4, 7.4, 0.3, 3.2, {48, 52, 60}},
+			{0, 7.5, 3.2, 3.7, 5, 5.3, {126, 200, 246}, true}, {0, 7.5, 7.5, 9, 0, 9, {76, 82, 94}}, {7.5, 9, 0, 9, 0, 9, {70, 76, 88}}, {-2, 0, 0, 9, 0, 9, {60, 66, 76}},
 		}},
 };
 
@@ -931,6 +954,7 @@ static bool DrawDoorSheets(int iArguments, char** aszArguments)
 
 static const SCommand	gasVehicleCommands[] =
 {
+	{"van",	0,	DrawArmouredVan,	"[guide.png]",			"the enforcers' van all twelve ways, from what's painted of it, or a guide of it to paint"},
 	{"doors",	0,	DrawDoorSheets,	"",						"the sheets of their doors, half open and open, that are drawn over them"},
 	{"carriers",	0,	DrawCarrierSheets,	"",					"the insides of what people ride in, and its outsides with the windows cut out of what's painted"},
 	{"scooter",	0,	DrawScooter,	"",						"the scooter, all twelve ways, how near it is, and the guide that it's painted over"},

@@ -52,6 +52,7 @@ static void TestDoorsOpen(void)
 	AssertTrue(HasBackDoors(VK_Van));
 	AssertTrue(HasBackDoors(VK_Truck));
 	AssertTrue(HasBackDoors(VK_Ambulance));
+	AssertTrue(HasBackDoors(VK_ArmouredVan));
 	AssertFalse(HasBackDoors(VK_Car));
 	AssertFalse(HasBackDoors(VK_RubbishTruck));
 

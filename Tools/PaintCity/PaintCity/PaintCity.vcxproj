@@ -81,6 +81,7 @@
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="ArmouredVan.cpp" />
     <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="BrokenModels.cpp" />
@@ -292,6 +293,7 @@
     <ClInclude Include="TreePaints.h" />
     <ClInclude Include="TreeShaper.h" />
     <ClInclude Include="TurfPaints.h" />
+    <ClInclude Include="ArmouredVan.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />
     <ClInclude Include="Scooter.h" />

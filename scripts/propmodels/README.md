@@ -27,6 +27,7 @@ do, and so does each of its first words.
 | `insides guide <1 to 3> <strip.png>`, `insides finish` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of them |
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
 | `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, how near each pixel of that is, `<name> inside near.png`, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out, and again with its doors open, `<name> doors.png`. Of cars, vans, trucks and the like, only what's seen through their glass, `<name> inside.png`, and its `<name> inside near.png` |
+| `vehicles van [guide.png]` | The enforcers' van, all twelve ways round, `Pictures/Vehicles/armoured van.png`: a model of flat faces with `painted/armoured van painted.png` laid on it, which has the four ways along the roads, and then made darker. Its star and its lamps are drawn. With a file's name, only the guide that was painted over. Run `vehicles doors` and `vehicles carriers` after it |
 | `train [folder]` | The railway's trains, all twelve ways round, before their windows are cut out: `painted/train ....png`. Run `vehicles carriers` after it |
 
 A picture that hasn't changed isn't written again.

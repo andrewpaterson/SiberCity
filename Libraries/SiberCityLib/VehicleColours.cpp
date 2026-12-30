@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "Guide.h"
 #include "Props.h"
+#include "TableRows.h"
 #include "VehicleColours.h"
 
 
@@ -44,6 +45,30 @@ struct SVehicleBody
 	int32		iStrengthTo;
 	int32		iBrightnessTo;
 	int32		iGiven;			//How bright its top is painted: a colour is as given there.
+};
+
+
+//A lamp's colour as it's painted, and while it's lit and out.
+struct SBeaconColour
+{
+	uint32		uiPainted;
+	uint32		uiLit;
+	uint32		uiOut;
+	uint8		uiTurn;			//Lit when that is.
+};
+
+
+//The enforcers' van has two blue ones, each painted in three shades that are the other lamp's but for one of blue.
+static const SBeaconColour	gasBeaconColours[] =
+{
+	{0xe04a3c,	0xff604a,	0x542022,	BEACON_RED},
+	{0x5ab0e8,	0x84d6ff,	0x1e3854,	BEACON_BLUE},
+	{0x78c4fa,	0xb4e6ff,	0x2c4868,	BEACON_RED},
+	{0x4296ec,	0x68bcff,	0x1e3854,	BEACON_RED},
+	{0x2868be,	0x4892e6,	0x142840,	BEACON_RED},
+	{0x78c4fb,	0xb4e6ff,	0x2c4868,	BEACON_BLUE},
+	{0x4296ed,	0x68bcff,	0x1e3854,	BEACON_BLUE},
+	{0x2868bf,	0x4892e6,	0x142840,	BEACON_BLUE},
 };
 
 
@@ -166,7 +191,7 @@ bool HasBeacons(uint8 uiKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The red and the blue by turns, for one that has them on.
+// The red and the blue by turns, for one that has them on, or its two blue ones.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 GetBeaconColour(uint8 uiColour, int32 iTick)
@@ -186,30 +211,29 @@ uint8 GetBeaconColour(uint8 uiColour, int32 iTick)
 //////////////////////////////////////////////////////////////////////////
 void SetBeacons(CColourPicture* pcPicture, uint8 uiColour)
 {
-	ARGB32	sRed;
-	ARGB32	sBlue;
-	ARGB32	sPixel;
-	int32	x;
-	int32	y;
+	const SBeaconColour*	psBeacon;
+	ARGB32					sPixel;
+	int32					x;
+	int32					y;
+	size					ui;
 
 	if (uiColour == 0)
 	{
 		return;
 	}
-	sRed = GetColour(0xe04a3c);
-	sBlue = GetColour(0x5ab0e8);
 	for (y = 0; y < pcPicture->GetHeight(); y++)
 	{
 		for (x = 0; x < pcPicture->GetWidth(); x++)
 		{
 			sPixel = pcPicture->Get(x, y);
-			if (sPixel == sRed)
+			for (ui = 0; ui < NUM_ROWS(gasBeaconColours); ui++)
 			{
-				pcPicture->Set(x, y, (uiColour == BEACON_RED) ? GetColour(0xff604a) : GetColour(0x542022));
-			}
-			else if (sPixel == sBlue)
-			{
-				pcPicture->Set(x, y, (uiColour == BEACON_BLUE) ? GetColour(0x84d6ff) : GetColour(0x1e3854));
+				psBeacon = &gasBeaconColours[ui];
+				if (sPixel == GetColour(psBeacon->uiPainted))
+				{
+					pcPicture->Set(x, y, GetColour((uiColour == psBeacon->uiTurn) ? psBeacon->uiLit : psBeacon->uiOut));
+					break;
+				}
 			}
 		}
 	}

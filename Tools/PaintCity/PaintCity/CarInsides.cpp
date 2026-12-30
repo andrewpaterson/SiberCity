@@ -139,6 +139,14 @@ static const SCarPane	gasAmbulancePanes[] =
 };
 
 
+//As ArmouredVan.cpp has them.
+static const SCarPane	gasArmouredPanes[] =
+{
+	{CP_Front,	{4.94,	4.94},	{4.19,	4.19},	{2.97,	2.75},	{5.8,	6.9}},
+	{CP_Side,	{2,	4.4},	{2,	3.75},	{3.74,	3.29},	{5.6,	6.8}},
+};
+
+
 static const SCarPane	gasRubbishPanes[] =
 {
 	{CP_Front,	{8,	8},	{7.37,	7.37},	{3.27,	3.37},	{4.6,	7.23}},
@@ -156,6 +164,7 @@ static const SCarInside	gasInsides[] =
 	{VK_Police,			gasPolicePanes,		NUM_ROWS(gasPolicePanes),		{{16, 22, 26, false}, {16, 20, 23, false}, {14, 18, 20, false}, {22, 29, 33, false}},		{66, 74, 92, false},	-5,		3.2,	3.5,	3.7},
 	{VK_Ambulance,		gasAmbulancePanes,	NUM_ROWS(gasAmbulancePanes),	{{33, 47, 57, false}, {28, 41, 51, false}, {22, 35, 42, false}, {97, 119, 131, false}, {70, 92, 103, false}},	{62, 104, 108, false},	2.6,	6.8,	3.6,	4.6},
 	{VK_RubbishTruck,	gasRubbishPanes,	NUM_ROWS(gasRubbishPanes),		{{19, 26, 30, false}, {25, 33, 36, false}, {21, 29, 32, false}, {13, 18, 22, false}},		{96, 82, 60, false},	3.6,	7.8,	3.7,	4.4},
+	{VK_ArmouredVan,	gasArmouredPanes,	NUM_ROWS(gasArmouredPanes),		{{20, 28, 36, false}},		{72, 78, 92, false},	1.4,	5,		3.4,	5.5},
 };
 
 

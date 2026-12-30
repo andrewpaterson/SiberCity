@@ -20,9 +20,17 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/PropPictures.h"
 #include "SiberCityLib/Props.h"
 #include "SiberCityLib/VehicleColours.h"
+#include "SiberCityLib/VehiclePictures.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+
+
+#define TEST_VEHICLE_PICTURES	".." _FS_ ".." _FS_ ".." _FS_ "Pictures"
+#define TEST_LAMP_PIXELS		40		//At least so many of each lamp are seen.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -102,6 +110,63 @@ void TestVehicleColoursBody(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The enforcers' van has two blue ones, that are lit by turns and out
+// together, and nothing red.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTwoBlueBeacons(void)
+{
+	CPropTable			cProps;
+	CPropPictures		cPictures;
+	CVehiclePictures	cVehicles;
+	CColourPicture*		pcOut;
+	CColourPicture*		pcFirst;
+	CColourPicture*		pcSecond;
+	ARGB32				sOut;
+	ARGB32				sFirst;
+	ARGB32				sSecond;
+	int32				aiLit[2];
+	int32				iRed;
+	int32				x;
+	int32				y;
+	uint8				uiHeading;
+
+	cProps.Init();
+	cPictures.Init(&cProps, TEST_VEHICLE_PICTURES);
+	cVehicles.Init(&cProps, &cPictures, TEST_VEHICLE_PICTURES);
+	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+	{
+		pcOut = &cVehicles.Get(VK_ArmouredVan, BEACON_OUT, uiHeading)->cColours;
+		pcFirst = &cVehicles.Get(VK_ArmouredVan, BEACON_RED, uiHeading)->cColours;
+		pcSecond = &cVehicles.Get(VK_ArmouredVan, BEACON_BLUE, uiHeading)->cColours;
+		aiLit[0] = 0;
+		aiLit[1] = 0;
+		iRed = 0;
+		for (y = 0; y < pcOut->GetHeight(); y++)
+		{
+			for (x = 0; x < pcOut->GetWidth(); x++)
+			{
+				sOut = pcOut->Get(x, y);
+				sFirst = pcFirst->Get(x, y);
+				sSecond = pcSecond->Get(x, y);
+				AssertTrue((sFirst == sOut) || (sSecond == sOut));
+				aiLit[0] += (sFirst != sOut) ? 1 : 0;
+				aiLit[1] += (sSecond != sOut) ? 1 : 0;
+				iRed += ((Get8BitRedColour(sFirst) > 80) && (Get8BitRedColour(sFirst) > 2 * Get8BitBlueColour(sFirst)) && (Get8BitRedColour(sFirst) > 2 * Get8BitGreenColour(sFirst))) ? 1 : 0;
+			}
+		}
+		AssertTrue(aiLit[0] > TEST_LAMP_PIXELS);
+		AssertTrue(aiLit[1] > TEST_LAMP_PIXELS);
+		AssertInt(0, iRed);
+	}
+	cVehicles.Kill();
+	cPictures.Kill();
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Only a police car's and an ambulance's lamps change, and never what isn't
 // a lamp.
 //
@@ -150,6 +215,7 @@ void TestVehicleBeacons(void)
 		AssertIntHex(sTail, cPicture.Get(2, 0));
 		cPicture.Kill();
 	}
+	TestTwoBlueBeacons();
 }
 
 
@@ -235,6 +301,8 @@ void TestVehicleColoursProps(void)
 void TestVehicleColours(void)
 {
 	BeginTests();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
 
 	TestVehicleColoursPicked();
 	TestVehicleColoursBody();
@@ -242,5 +310,7 @@ void TestVehicleColours(void)
 	TestVehicleBeacons();
 	TestVehicleColoursProps();
 
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
 	TestStatistics();
 }
