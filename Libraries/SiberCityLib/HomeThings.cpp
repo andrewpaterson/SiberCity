@@ -37,6 +37,8 @@ void CHomeThings::Init(void)
 	mauiHas.Init();
 	mauiBroken.Init();
 	masMachines.Init();
+	masCounters.Init();
+	mauiCounterAreas.Init();
 	masWalls.Init();
 	masChanged.Init();
 }
@@ -59,8 +61,14 @@ void CHomeThings::Kill(void)
 	{
 		masMachines.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
 	}
+	for (ui = 0; ui < masCounters.NumElements(); ui++)
+	{
+		masCounters.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
+	}
 	masChanged.Kill();
 	masWalls.Kill();
+	mauiCounterAreas.Kill();
+	masCounters.Kill();
 	masMachines.Kill();
 	mauiBroken.Kill();
 	mauiHas.Kill();
@@ -106,6 +114,14 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 		{
 			AddHome(pcCity, psArea->uiHome, (psArea->uiKind == HK_Shrine) ? HT_Walls : HT_Machines);
 		}
+		else if ((psArea->uiHome != CITY_NONE) && (psArea->uiArea == HA_Shop))
+		{
+			AddHome(pcCity, psArea->uiHome, HT_Counters);
+			while (mauiCounterAreas.NumElements() < masCounters.NumElements())
+			{
+				*mauiCounterAreas.Add() = (uint16)ui;
+			}
+		}
 	}
 }
 
@@ -130,7 +146,7 @@ void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Either what's kept there, or the machines there that look different once they're broken, or a shrine's wall of lights.
+// Either what's kept there, or the machines and counters there that look different once they're broken, or a shrine's wall of lights.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich)
@@ -167,6 +183,10 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich)
 				else if ((eWhich == HT_Machines) && (psProp->uiLevel == iLevel) && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
 				{
 					masMachines.Add(&sThing);
+				}
+				else if ((eWhich == HT_Counters) && (psProp->uiLevel == iLevel) && (GetSmashedProp(psProp->uiProp) != psProp->uiProp))
+				{
+					masCounters.Add(&sThing);
 				}
 				if ((eWhich == HT_Walls) && (GetPlainProp(psProp->uiProp) == PR_WallOfLights))
 				{
@@ -227,6 +247,10 @@ void CHomeThings::SetState(SHomeThing* psThing, uint8 uiState)
 uint64 CHomeThings::GetWorking(uint16 uiDwelling) { return *mauiHas.Get(uiDwelling) & ~*mauiBroken.Get(uiDwelling); }
 size CHomeThings::NumMachines(void) const { return masMachines.NumElements(); }
 SHomeThing* CHomeThings::GetMachine(size uiMachine) { return masMachines.Get(uiMachine); }
+size CHomeThings::NumCounters(void) const { return masCounters.NumElements(); }
+SHomeThing* CHomeThings::GetCounter(size uiCounter) { return masCounters.Get(uiCounter); }
+uint16 CHomeThings::GetCounterArea(size uiCounter) { return *mauiCounterAreas.Get(uiCounter); }
+void CHomeThings::ShowCounter(size uiCounter, bool bSmashed) { SetState(masCounters.Get(uiCounter), (uint8)(bSmashed ? PROP_BROKEN : 0)); }
 size CHomeThings::NumWalls(void) const { return masWalls.NumElements(); }
 SHomeThing* CHomeThings::GetWall(size uiWall) { return masWalls.Get(uiWall); }
 void CHomeThings::ShowMachine(size uiMachine, bool bBroken) { SetState(masMachines.Get(uiMachine), (uint8)(bBroken ? PROP_BROKEN : 0)); }

@@ -522,6 +522,9 @@ public:
 	SProtected*			FindProtected(uint16 uiShop);
 	bool				WontPayGang(uint16 uiShop);
 	bool				IsSmashedLately(SProtected* psShop);
+	bool				IsShopSmashed(uint16 uiShop);
+	bool				IsRoomSmashed(uint16 uiRoom);
+	void				ShowSmashed(void);
 	void				FundGang(uint8 uiGang);
 	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang);
 	uint8				GetBeatenOf(void) override;

@@ -432,7 +432,7 @@ static const SCommand	gasWallCommands[] =
 	{"guides",	0,	DrawInputs,	"",							"the sheets to paint, scripts/wallsheets/in, from the walls as they were and MakeCity's guides"},
 	{"doors",	1,	DrawDoorInputs,	"<styles...>",				"doors to paint on their finished walls, into scripts/wallsheets/in: for a style whose doors are to be painted again"},
 	{"finish",	0,	Finish,		"[styles...]",				"Pictures/Facades, from what's painted"},
-	{"marks",	0,	DrawShotMarks,	"",						"what shots leave on walls and windows, Pictures/Facades/shot marks.png"},
+	{"marks",	0,	DrawShotMarks,	"",						"what shots leave on walls and windows and a shop's window that's been smashed, Pictures/Facades/shot marks.png and smashed window.png"},
 	{"show",	2,	Show,		"<out.png> <sheets...>",	"sheets side by side, twice the size"},
 };
 

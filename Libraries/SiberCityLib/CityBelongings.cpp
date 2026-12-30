@@ -108,7 +108,7 @@ void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every home, those that nobody lives in any more too, and what's broken in the works.
+// Every home, those that nobody lives in any more too, what's broken in the works, and counters that have been smashed.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::ShowThings(void)
@@ -129,6 +129,7 @@ void CCityBehaviour::ShowThings(void)
 			mcThings.ShowMachine((size)masBroken.Get(uiBroken)->uiMachine, true);
 		}
 	}
+	ShowSmashed();
 }
 
 

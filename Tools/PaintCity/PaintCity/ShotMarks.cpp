@@ -31,6 +31,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CRACK_BOTTOM		193
 #define CRACK_HIT_X			164
 #define CRACK_HIT_Y			176
+#define SMASHED_LEFT		10			//The smashed window that was painted.
+#define SMASHED_TOP			24
+#define SMASHED_GAP			60			//As dark as where there's no glass.
 #define CRACK_HOLE			4		//How far round that the hole is.
 
 
@@ -130,6 +133,54 @@ static void DrawCrack(CSheet* pcDest, CSheet* pcPainting)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A shop's window that's been smashed, half as big, with nothing where it's broken out.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawSmashedWindow(void)
+{
+	CSheet	cPainting;
+	CSheet	cSheet;
+	SPaint	sPaint;
+	SPaint	sBest;
+	bool	bResult;
+	int32	iDark;
+	int32	i;
+	int32	x;
+	int32	y;
+
+	if (!LoadWallSheet(&cPainting, "painted/", SMASHED_SHEET, ".png"))
+	{
+		return false;
+	}
+	cSheet.Init(SMASHED_WIDTH, SMASHED_HEIGHT);
+	cSheet.Fill(COLOUR_CLEAR);
+	for (y = 0; y < SMASHED_HEIGHT; y++)
+	{
+		for (x = 0; x < SMASHED_WIDTH; x++)
+		{
+			iDark = 0;
+			sBest = Rgb(0, 0, 0);
+			for (i = 0; i < 4; i++)
+			{
+				sPaint = cPainting.GetPaint(SMASHED_LEFT + x * 2 + i % 2, SMASHED_TOP + y * 2 + i / 2);
+				iDark += (Greater(sPaint.r, Greater(sPaint.g, sPaint.b)) < SMASHED_GAP) ? 1 : 0;
+				sBest = (Greater(sPaint.r, Greater(sPaint.g, sPaint.b)) > Greater(sBest.r, Greater(sBest.g, sBest.b))) ? sPaint : sBest;
+			}
+			if (iDark < 2)
+			{
+				cSheet.SetPaint(x, y, sBest);
+			}
+		}
+	}
+	bResult = cSheet.SaveChanged(PICTURES_FOLDER "Facades/" SMASHED_SHEET ".png");
+	cSheet.Kill();
+	cPainting.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool DrawShotMarks(int iArguments, char** aszArguments)
@@ -155,7 +206,7 @@ bool DrawShotMarks(int iArguments, char** aszArguments)
 		DrawHole(&cSheet, &acPaintings[gaasHoles[i / MARK_KINDS][i % MARK_KINDS].iPainting], &gaasHoles[i / MARK_KINDS][i % MARK_KINDS], i % MARK_KINDS * MARK_SIZE, i / MARK_KINDS * MARK_SIZE, i / MARK_KINDS == MW_Concrete);
 	}
 	DrawCrack(&cSheet, &acPaintings[0]);
-	bResult = cSheet.SaveChanged(PICTURES_FOLDER "Facades/" MARKS_SHEET ".png");
+	bResult = cSheet.SaveChanged(PICTURES_FOLDER "Facades/" MARKS_SHEET ".png") && DrawSmashedWindow();
 	cSheet.Kill();
 	acPaintings[1].Kill();
 	acPaintings[0].Kill();

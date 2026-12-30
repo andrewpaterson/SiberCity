@@ -1024,6 +1024,7 @@ enum EProp
 	PR_Flowers,
 	PR_GroundCandles,
 	PR_LawStar,
+	PR_SmashedTillCounter,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1103,6 +1104,7 @@ bool	IsFlat(uint16 uiProp);		//On a floor, and walked over.
 uint16	GetPropDesign(uint16 uiProp, int32 iPick);
 uint16	GetPlainProp(uint16 uiProp);
 uint16	GetBrokenProp(uint16 uiProp);
+uint16	GetSmashedProp(uint16 uiProp);
 uint16	GetOtherHalf(uint16 uiVehicle);
 uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
 uint8	GetVehicleKind(uint16 uiVehicle);

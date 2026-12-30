@@ -903,6 +903,14 @@ uint16 GetBrokenProp(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same of what only breaks when somebody breaks it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetSmashedProp(uint16 uiProp) { return (uiProp == PR_TillCounter) ? (uint16)PR_SmashedTillCounter : uiProp; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A prop's fine cells where they usually are, from the ground's bottom, in
 // a game cell that it's by the north side of.  The mug has none.
 //

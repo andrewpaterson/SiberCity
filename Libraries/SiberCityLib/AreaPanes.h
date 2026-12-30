@@ -80,7 +80,7 @@ protected:
 	CPanePictures					mcPictures;
 	CArrayTemplate<SPictureGlass>	masGlass;		//By the store's pictures.
 	CArrayTemplate<SAreaPane>		masPanes;		//The farthest first.
-	CAreaMarks*						mpcMarks;		//What a crack looks like, or NULL.
+	CAreaMarks*						mpcMarks;		//What broken glass looks like, or NULL.
 	CArrayTemplate<SPaneCrack>		masCracks;		//One of the area's panes' after another's.
 
 public:

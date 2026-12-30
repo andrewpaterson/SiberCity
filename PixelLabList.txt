@@ -16,11 +16,10 @@ Must be redrawn
   aiming them, the enforcer, the flash of a gun and the marks that shots leave are painted. The user approved the sample of
   what's left on 2026-12-30.
   - Somebody going down when they're hit.
-- Gangs (PossessionsCrimeAndGangsPlan.txt, parts 12 and 13). The user approved samples of both on 2026-12-30.
+- Gangs (PossessionsCrimeAndGangsPlan.txt, parts 12 and 13). The user approved a sample on 2026-12-30.
   - More gang jackets. A big city has eight gangs, and there are two jackets for men and two for women, so gangs share
     them. The sixteen names and colours that a gang can have are gasGangNames in CityGangs.cpp. One jacket for each man
     and woman that can be coloured by the game would do for all sixteen.
-  - A shop that a gang has smashed: its counter broken, or its window. It's put right within some days.
 
 Only if the user wants it
 -------------------------

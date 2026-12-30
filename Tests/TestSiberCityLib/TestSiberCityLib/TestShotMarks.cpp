@@ -230,6 +230,19 @@ void TestShotMarksSheet(void)
 		AssertInt(cMarks.GetCrackColour(0, i % CRACK_WIDTH - CRACK_WIDTH / 2, i / CRACK_WIDTH - CRACK_HEIGHT / 2), cMarks.GetCrackColour(3, CRACK_WIDTH / 2 - i % CRACK_WIDTH, CRACK_HEIGHT / 2 - i / CRACK_WIDTH));
 	}
 	AssertTrue(iLines > 40);
+
+	//A shop's window has glass left round its edge and none in the middle, and nothing's solid.
+	AssertNotNull((void*)cMarks.GetSmashed());
+	iLines = 0;
+	iDark = 0;
+	for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+	{
+		iLines += (cMarks.GetSmashed()[i] != COLOUR_CLEAR) ? 1 : 0;
+		iDark += (Get8BitAlphaColour(cMarks.GetSmashed()[i]) == 255) ? 1 : 0;
+	}
+	AssertTrue((iLines > SMASHED_WIDTH * SMASHED_HEIGHT / 3) && (iLines < SMASHED_WIDTH * SMASHED_HEIGHT * 9 / 10));
+	AssertInt(0, iDark);
+	AssertInt(COLOUR_CLEAR, cMarks.GetSmashed()[(36 + SMASHED_HEIGHT / 2) * GLASS_WIDTH + GLASS_WIDTH / 2]);
 	cMarks.Kill();
 
 	AssertInt(MW_Concrete, GetMarkedWall(FK_Brick));

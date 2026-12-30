@@ -197,3 +197,47 @@ void AddBrokenModels(CModels* pcModels)
 	MakeBrokenLathe(pcModels);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shop's, that a gang has been at: caved in half way along, with what
+// was on it thrown about.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddSmashedModels(CModels* pcModels)
+{
+	const CPaint	cBody = ShopsRibbedPaint(gsShopsGun);
+	const CPaint	cTop([](const SPoint& p, const SPoint& n) { return (n.z > .5) ? gsShopsChrome : Times(gsShopsChrome, .7); });
+	const SPaint	sInside = {12, 16, 20, false};
+	const SPaint	sSplit = {150, 160, 152, false};
+	CModel*			pcModel;
+
+	pcModel = pcModels->Add("smashed till counter");
+	pcModel->TakeCellsOf(pcModels->Get("till counter"));
+	pcModel->Box(0, .8, 0, 2.3, 3.4, 3.4, cBody, FK_Counter);
+	pcModel->Box(5, .8, 0, 7, 3.4, 3.4, cBody, FK_Counter);
+	pcModel->Box(2.3, 1, 0, 5, 3.2, .3, sInside);
+	pcModel->Box(2.3, .8, 0, 5, 1, 1.5, cBody);
+	pcModel->Box(2.3, .8, 1.5, 3, 1, 2.4, cBody);
+	pcModel->Box(2.3, 3.2, 0, 5, 3.4, .9, cBody);
+	pcModel->Box(2.3, 3.2, .9, 2.9, 3.4, 2.2, cBody);
+	pcModel->Box(4.3, 3.2, .9, 5, 3.4, 1.7, cBody);
+	pcModel->Box(2.3, 1, .3, 2.34, 3.2, 3.4, sInside);
+	pcModel->Box(4.96, 1, .3, 5, 3.2, 3.4, sInside);
+	pcModel->Box(0, .6, 3.4, 2, 3.8, 3.8, cTop, FK_Counter);
+	pcModel->Box(2, .6, 3.4, 2.7, 1.7, 3.8, cTop);
+	pcModel->Box(2, 2.6, 3.4, 2.5, 3.8, 3.8, cTop);
+	pcModel->Box(5.3, .6, 3.4, 7, 3.8, 3.8, cTop, FK_Counter);
+	pcModel->Box(4.8, 1.5, 3.4, 5.3, 3, 3.8, cTop);
+	pcModel->Picture(SPoint(2.5, 3.3, 3.5), SPoint(2.5, 1.7, 3.5), SPoint(3.9, 3, 1.1), [=](float64 u, float64 v) { return (PyMod(u * 1.7 + v, 1.1) < .18) ? sSplit : Times(gsShopsChrome, .85); });
+	pcModel->Picture(SPoint(5, .9, 3.4), SPoint(5, 2.4, 3.2), SPoint(3.9, 1.1, 1.3), [=](float64 u, float64 v) { return (PyMod(u + v * 1.4, 1) < .2) ? sSplit : Times(gsShopsChrome, .7); });
+	pcModel->Box(.2, 3.4, 2.8, 1.9, 3.6, 3.2, gsCyan)->Keep();
+	pcModel->Box(5.5, 3.4, 2.8, 6.8, 3.6, 3.2, gsCyan)->Keep();
+	pcModel->Box(5.2, 1.2, 3.8, 6.6, 2.7, 4.7, gsSlate);		//The till, on its back with its drawer out.
+	pcModel->Box(5.4, 2.7, 3.8, 6.4, 3.3, 4.1, gsShopsGun);
+	pcModel->Box(5.5, 2.8, 4.1, 6.3, 3.2, 4.12, Rgb(196, 176, 112));
+	pcModel->Box(.3, 2.4, 3.8, 1, 3, 4.7, Rgb(176, 60, 56));
+	pcModel->Box(1.1, 1.4, 3.8, 1.9, 2.2, 4.2, Rgb(74, 124, 132));
+	pcModel->Box(.4, 1.1, 3.8, .8, 1.9, 4.1, Rgb(190, 152, 84));
+}
+

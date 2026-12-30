@@ -47,7 +47,7 @@ A picture that hasn't changed isn't written again.
 | `PrisonModels` | The prison's: its wall, towers, gate and sign, and the bunks, canteen tables and visiting booths inside |
 | `AmbulanceModels` | The ambulance's stretcher, somebody under a sheet, and patches of blood on the ground |
 | `HealingModels`, `FarewellModels` | Healing tanks, a street medic's bag and sealing foam; the wall of lights at the shrine, and flowers and candles that are left on the ground |
-| `BrokenModels` | Televisions and works machines once they break. Each takes the cells of the working one, to stand in its place |
+| `BrokenModels` | Televisions and works machines once they break, and a shop's counter that a gang has smashed. Each takes the cells of the working one, to stand in its place |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 

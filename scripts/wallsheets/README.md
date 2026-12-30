@@ -17,7 +17,7 @@ painted into sheets that go together. It's run from the repository's own folder.
 | `PaintCity walls guides` | Makes `in` from `before` and `guides` |
 | `PaintCity walls doors <styles...>` | Makes `in/<style> doors 1.png` to `3`, doors to paint on a style's finished walls: only for doors that are to be painted again |
 | `PaintCity walls finish [styles...]` | Cuts `painted` into `Pictures/Facades`, every style's or only those |
-| `PaintCity walls marks` | Cuts what shots leave out of `painted/shot marks 1.png` and `2.png` into `Pictures/Facades/shot marks.png` |
+| `PaintCity walls marks` | Cuts what shots leave out of `painted/shot marks 1.png` and `2.png` into `Pictures/Facades/shot marks.png`, and a shop's smashed window out of `painted/smashed window.png` into `Pictures/Facades/smashed window.png` |
 | `PaintCity walls show <out.png> <sheets...>` | Sheets side by side, twice the size |
 
 `walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and

@@ -583,7 +583,7 @@ Behaviour, each waiting for your word:
 
 Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
 - Somebody going down when they're hit.
-- More gang jackets, and a shop that a gang has smashed.
+- More gang jackets.
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards

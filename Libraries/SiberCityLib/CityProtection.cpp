@@ -220,6 +220,10 @@ void CCityBehaviour::PassProtection(void)
 	uint8	uiGang;
 	bool	bOut;
 
+	if (muiMinute == 0)
+	{
+		ShowSmashed();		//Those that were a week ago have been put right.
+	}
 	if ((muiMinute < ASKED_FROM) || (muiMinute >= ASKED_TO))
 	{
 		return;
@@ -308,6 +312,7 @@ void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKe
 	if (psShop->uiRefused < HIT_TIMES)
 	{
 		psShop->uiSmashed = muiDay;
+		ShowSmashed();
 		psShop->uiPays = (uint8)((Random(0, 99) < GIVES_IN) ? 1 : 0);
 		mcMoney.PayPlace(this, psShop->uiShop, -SMASHED);
 		mcMoney.PayAway(SMASHED);
@@ -326,3 +331,50 @@ void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKe
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsSmashedLately(SProtected* psShop) { return (psShop->uiRefused >= SMASHED_TIMES) && ((uint16)(muiDay - psShop->uiSmashed) < SMASHED_DAYS); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsShopSmashed(uint16 uiShop)
+{
+	SProtected*	psShop;
+
+	psShop = (masProtected.NumElements() > 0) ? FindProtected(uiShop) : NULL;
+	return (psShop != NULL) && IsSmashedLately(psShop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's one of a shop's that is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsRoomSmashed(uint16 uiRoom)
+{
+	uint16	uiHome;
+	uint16	uiShop;
+
+	uiHome = (masProtected.NumElements() > 0) ? msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
+	uiShop = (uiHome != CITY_NONE) ? msParts.pcHomes->GetAreaOf(uiHome) : (uint16)BEHAVIOUR_NONE;
+	return (uiShop != BEHAVIOUR_NONE) && IsShopSmashed(uiShop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Their counters look it until they've been put right.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ShowSmashed(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < mcThings.NumCounters(); ui++)
+	{
+		mcThings.ShowCounter(ui, IsShopSmashed(mcThings.GetCounterArea(ui)));
+	}
+}
+

@@ -22,10 +22,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaChanges.h"
 #include "AreaMovers.h"
 #include "FineKind.h"
-#include "WindowGlass.h"
+#include "PanePainter.h"
 
 
 #define MARK_FINE_WIDE	(CELL_HALF_WIDTH / PATTERN_SIZE)	//Pixels that a fine cell of a wall is.
+#define SHARD_EDGE		150				//As bright as the edge of a piece of glass is,
+#define SHARD_EDGE_ALPHA	225			//and how well it and the rest of the piece are seen.
+#define SHARD_ALPHA		105
 #define MARK_DEPTH		DEPTH_UNITS		//How far a wall may be from where the shot hit it and still have the hole.
 
 
@@ -42,6 +45,7 @@ void CAreaMarks::Init(CCityGrid* pcGrid, const char* szDirectory, CChars* pszPro
 	mpcOver = NULL;
 	mcSheet.Init();
 	mbLoaded = false;
+	mbSmashed = false;
 	masMarks.Init();
 	masCracks.Init();
 	if (szDirectory != NULL)
@@ -49,8 +53,48 @@ void CAreaMarks::Init(CCityGrid* pcGrid, const char* szDirectory, CChars* pszPro
 		GetPaintedFileName(&szFileName, szDirectory, "Facades", MARKS_SHEET);
 		mbLoaded = mcSheet.LoadSized(szFileName.Text(), MARKS_WIDTH, MARKS_HEIGHT, pszProblems);
 		szFileName.Kill();
+		MakeSmashed(szDirectory, pszProblems);
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's left in a shop's window frame.  There's nothing at all where it's broken out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMarks::MakeSmashed(const char* szDirectory, CChars* pszProblems)
+{
+	const SPaneLayout*	psLayout;
+	CColourPicture		cPicture;
+	CChars				szFileName;
+	ARGB32				sColour;
+	int32				i;
+
+	cPicture.Init();
+	GetPaintedFileName(&szFileName, szDirectory, "Facades", SMASHED_SHEET);
+	mbSmashed = cPicture.LoadSized(szFileName.Text(), SMASHED_WIDTH, SMASHED_HEIGHT, pszProblems);
+	szFileName.Kill();
+	memset(masSmashed, 0, sizeof(masSmashed));
+	psLayout = GetPaneLayout(GZ_Shop);
+	for (i = 0; mbSmashed && (i < SMASHED_WIDTH * SMASHED_HEIGHT); i++)
+	{
+		sColour = cPicture.Get(i % SMASHED_WIDTH, i / SMASHED_WIDTH);
+		if (sColour != COLOUR_CLEAR)
+		{
+			masSmashed[(psLayout->aiRows[0] + i / SMASHED_WIDTH) * GLASS_WIDTH + psLayout->aiColumns[0] + i % SMASHED_WIDTH] = SetAlpha(sColour, (GetBrightest(sColour) >= SHARD_EDGE) ? SHARD_EDGE_ALPHA : SHARD_ALPHA);
+		}
+	}
+	cPicture.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if there's no picture of it.
+//
+//////////////////////////////////////////////////////////////////////////
+const ARGB32* CAreaMarks::GetSmashed(void) const { return mbSmashed ? masSmashed : NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////

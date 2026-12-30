@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __SHOT_MARKS_H__
 
 
-bool	DrawShotMarks(int iArguments, char** aszArguments);		//Pictures/Facades' "shot marks", from what's painted.
+bool	DrawShotMarks(int iArguments, char** aszArguments);		//Pictures/Facades' "shot marks" and "smashed window", from what's painted.
 
 
 #endif // __SHOT_MARKS_H__

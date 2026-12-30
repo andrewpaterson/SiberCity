@@ -220,7 +220,7 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 //////////////////////////////////////////////////////////////////////////
 //
 // A window is lit by who's in the room behind it, and its blind is down for whoever's asleep or undressed there.  A shop's shutter is down while
-// nobody's in it.  From inside, it's the street that's seen.
+// nobody's in it, and what a gang's left of its window is seen while somebody is.  From inside, it's the street that's seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
@@ -252,6 +252,11 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 			return;
 		}
 		eLight = (EPaneLight)(PL_Lit + GetShopFrame(psPane->uiOwn, iTick));
+	}
+	if ((psGlazing->eGlazing == GZ_Shop) && (mpcMarks != NULL) && (mpcMarks->GetSmashed() != NULL) && (psPane->uiRoom != CITY_NONE) && pcSimulation->GetBehaviour()->IsRoomSmashed(psPane->uiRoom))
+	{
+		psPane->apasPictures[eSide] = mpcMarks->GetSmashed();
+		return;
 	}
 	eLight = IsFarSide(eSide) ? PL_Inside : eLight;
 	psPane->apasPictures[eSide] = mcPictures.Get(psGlazing, eLight, uiPanes);

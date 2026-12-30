@@ -92,6 +92,13 @@ static void TestBrokenProps(CCityMaker* pcMaker)
 		AssertInt(pcProps->Get(auiProps[ui])->asSizes[0].y, pcProps->Get(uiBroken)->asSizes[0].y);
 	}
 	AssertInt(PR_Sofa, GetBrokenProp(PR_Sofa));
+	AssertInt(PR_TillCounter, GetBrokenProp(PR_TillCounter));		//It doesn't break by itself.
+	uiBroken = GetSmashedProp(PR_TillCounter);
+	AssertInt(PR_SmashedTillCounter, uiBroken);
+	AssertInt(PR_Sofa, GetSmashedProp(PR_Sofa));
+	AssertInt(pcProps->Get(PR_TillCounter)->iHeight, pcProps->Get(uiBroken)->iHeight);
+	AssertInt(pcProps->Get(PR_TillCounter)->asSizes[0].x, pcProps->Get(uiBroken)->asSizes[0].x);
+	AssertInt(pcProps->Get(PR_TillCounter)->asSizes[0].y, pcProps->Get(uiBroken)->asSizes[0].y);
 	AssertInt(PR_BrokenTelevision2, GetBrokenProp(PR_Television2));
 }
 

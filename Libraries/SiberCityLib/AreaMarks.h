@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_MARKS_H__
 #include "CityArea.h"
 #include "CitySimulation.h"
+#include "WindowGlass.h"
 
 
 #define MARKS_SHEET		"shot marks"	//In Facades.
@@ -29,6 +30,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MARK_KINDS		4
 #define CRACK_WIDTH		35
 #define CRACK_HEIGHT	27
+#define SMASHED_SHEET	"smashed window"	//In Facades: a shop's.
+#define SMASHED_WIDTH	30
+#define SMASHED_HEIGHT	36
 #define MARKS_WIDTH		(MARK_SIZE * MARK_KINDS)
 #define MARKS_HEIGHT	(MARK_SIZE * MW_Max + CRACK_HEIGHT)
 
@@ -69,7 +73,8 @@ struct SAreaCrack
 
 
 //What shots have left on the walls of an area.  Holes are drawn on whatever wall was hit, before whoever goes about in front of it.  Windows that are
-//cracked are CAreaPanes' to draw, which asks what a crack looks like.
+//cracked are CAreaPanes' to draw, which asks what a crack looks like, and a shop's
+//window that's been smashed.
 class CAreaMarks : public CAreaOver
 {
 protected:
@@ -77,6 +82,8 @@ protected:
 	CAreaOver*					mpcOver;		//What's drawn after them, or NULL.
 	CColourPicture				mcSheet;
 	bool						mbLoaded;
+	bool						mbSmashed;
+	ARGB32						masSmashed[GLASS_WIDTH * GLASS_HEIGHT];		//A shop's window that a gang has smashed, as CPanePictures has them.
 	CArrayTemplate<SAreaMark>	masMarks;
 	CArrayTemplate<SAreaCrack>	masCracks;
 
@@ -92,8 +99,10 @@ public:
 	size			NumCracks(void) const;
 	SAreaCrack*		GetCrack(size uiCrack);
 	ARGB32			GetCrackColour(uint8 uiKind, int32 x, int32 y);
+	const ARGB32*	GetSmashed(void) const;
 
 protected:
+	void			MakeSmashed(const char* szDirectory, CChars* pszProblems);
 	void			AddMark(Ptr<CCityArea> pArea, const SShotMark* psShot, uint8 uiKind);
 	void			AddCrack(const SShotMark* psShot, uint8 uiKind);
 	void			DrawMark(const SAreaRows* psRows, CAreaGlow* pcGlow, const SAreaMark* psMark);

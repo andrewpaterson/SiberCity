@@ -332,7 +332,7 @@ DATA_OF_FIXED_WIDTH(SCityProp, 8);
 
 
 #define PROP_GONE			0x01	//It isn't there for now, as it's nobody's.
-#define PROP_BROKEN			0x02	//It looks as GetBrokenProp says, until it's mended.
+#define PROP_BROKEN			0x02	//It looks as GetBrokenProp or GetSmashedProp says, until it's mended.
 #define PROP_KEPT			0x04	//While the city's made: what stands there keeps a place for whoever's called to help (PARKING_FOR_HELP),
 #define PROP_SCOOTERS		0x08	//or two for scooters, one behind the other.
 

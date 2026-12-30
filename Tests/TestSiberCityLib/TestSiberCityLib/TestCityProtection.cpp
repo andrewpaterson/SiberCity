@@ -54,6 +54,45 @@ static int32 CountShopCases(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// That shop's counters and rooms look smashed if it is, and no other's do.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckSmashed(CCityBehaviour* pcPeople, uint16 uiShop, bool bSmashed)
+{
+	CHomeThings*	pcThings;
+	CCityRooms*		pcRooms;
+	uint16			uiHome;
+	uint16			uiRoom;
+	size			ui;
+	int32			iWrong;
+	int32			iRooms;
+
+	AssertTrue(pcPeople->IsShopSmashed(uiShop) == bSmashed);
+	pcThings = pcPeople->GetHomeThings();
+	pcRooms = &pcPeople->GetParts()->pcCity->mcRooms;
+	iWrong = 0;
+	for (ui = 0; ui < pcThings->NumCounters(); ui++)
+	{
+		iWrong += (((pcThings->GetCounter(ui)->psProp->uiState & PROP_BROKEN) != 0) != pcPeople->IsShopSmashed(pcThings->GetCounterArea(ui))) ? 1 : 0;
+	}
+	AssertTrue(pcThings->NumCounters() > 0);
+	iRooms = 0;
+	for (uiRoom = 0; uiRoom < pcRooms->NumRooms(); uiRoom++)
+	{
+		uiHome = pcRooms->GetRoom(uiRoom)->uiHome;
+		if ((uiHome != CITY_NONE) && (pcPeople->GetParts()->pcHomes->GetAreaOf(uiHome) == uiShop))
+		{
+			iRooms++;
+			iWrong += (pcPeople->IsRoomSmashed(uiRoom) != bSmashed) ? 1 : 0;
+		}
+	}
+	AssertTrue(iRooms > 0);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's honest and has nerve is told, then has something broken, and pays in the end.  Whoever isn't pays at once.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -91,11 +130,19 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	psShop = pcPeople->FindProtected(uiShop);
 	AssertInt(1, psShop->uiRefused);
 	AssertFalse(pcPeople->IsSmashedLately(psShop));
+	CheckSmashed(pcPeople, uiShop, false);
 	AssertInt(1000, pcPeople->GetMoney()->GetPlace(uiShop)->iTill);
 	AssertInt(0, CountShopCases(pcPeople));
 
 	AssertTrue(pcPeople->AskProtection(&sCrime));
 	AssertTrue(pcPeople->IsSmashedLately(psShop));
+	CheckSmashed(pcPeople, uiShop, true);
+	psShop->uiSmashed = (uint16)(psShop->uiSmashed - 7);
+	pcPeople->ShowSmashed();
+	CheckSmashed(pcPeople, uiShop, false);		//It's been put right.
+	psShop->uiSmashed = (uint16)(psShop->uiSmashed + 7);
+	pcPeople->ShowSmashed();
+	CheckSmashed(pcPeople, uiShop, true);
 	AssertTrue(pcPeople->GetMoney()->GetPlace(uiShop)->iTill < 1000);
 	AssertInt(1, CountShopCases(pcPeople));
 	AssertInt(iGang, pcPeople->GetGang(0)->iMoney);

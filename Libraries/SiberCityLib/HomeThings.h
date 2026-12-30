@@ -43,6 +43,7 @@ enum EHomeThings
 {
 	HT_Kept,		//What's somebody's who lives there.
 	HT_Machines,
+	HT_Counters,	//A shop's.
 	HT_Walls,
 };
 
@@ -51,7 +52,7 @@ enum EHomeThings
 
 
 //What of a city's homes is there only while it's somebody's: a television that's pawned isn't in the room any more.  The city's own props say
-//which are gone (PROP_GONE), and which of them and of the machines in its works are broken (PROP_BROKEN), and are as they were made again
+//which are gone (PROP_GONE), and which of them, of the machines in its works and of its shops' counters are broken (PROP_BROKEN), and are as they were made again
 //once this is killed.
 class CHomeThings
 {
@@ -61,6 +62,8 @@ protected:
 	CArrayTemplate<uint64>		mauiHas;		//By dwelling, a bit for each EValuable that whoever lives there has at home.
 	CArrayTemplate<uint64>		mauiBroken;		//The same, of those that don't work.
 	CArrayTemplate<SHomeThing>	masMachines;	//Those that can break, in every works.  They aren't an EValuable.
+	CArrayTemplate<SHomeThing>	masCounters;	//Those that can be smashed, in every shop,
+	CArrayTemplate<uint16>		mauiCounterAreas;	//and whose each is.
 	CArrayTemplate<SHomeThing>	masWalls;		//The walls of lights in the shrines, where those who've died rest.
 	CArrayTemplate<SInt32Vec2>	masChanged;		//Where any have come or gone since they were last asked for.
 
@@ -76,6 +79,10 @@ public:
 	size		NumMachines(void) const;
 	SHomeThing*	GetMachine(size uiMachine);
 	void		ShowMachine(size uiMachine, bool bBroken);
+	size		NumCounters(void) const;
+	SHomeThing*	GetCounter(size uiCounter);
+	uint16		GetCounterArea(size uiCounter);
+	void		ShowCounter(size uiCounter, bool bSmashed);
 	size		NumWalls(void) const;
 	SHomeThing*	GetWall(size uiWall);
 	bool		TakeChanges(SInt32Vec2 sMiddle, int32 iFar);

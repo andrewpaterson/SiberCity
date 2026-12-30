@@ -160,6 +160,7 @@ void AddEveryModel(CModels* pcModels)
 	AddHealingModels(pcModels);
 	AddFarewellModels(pcModels);
 	AddLawSign(pcModels);
+	AddSmashedModels(pcModels);
 	AddBacks(pcModels);
 }
 
