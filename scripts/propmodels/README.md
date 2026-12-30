@@ -135,6 +135,7 @@ Colours are changed without that.
 
 Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `trees.py` gives such a
 place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing. It leaves out any few pixels that touch nothing, as they'd hang in the air.
+The willow's sprays hang by stalks too thin to show, so more of what's loose is left out there (`loose` in `TREES`), and the yellow leaves of its thin stage are told from bark as a dying tree's are.
 
 `props finish` gives the trees the look of the rest of the city before it writes them, and leaves the drawings in `plants` as they are, so it can be
 run again at any time. `TreePainter.cpp` in PaintCity does it: leaves in four flat tones, light above and dark below, with small ones a little lighter

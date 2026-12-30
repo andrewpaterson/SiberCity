@@ -43,9 +43,9 @@ DEAD = ramp("111012 1e1c1f 2f2c2f 423e40 58524f 706862")
 
 class Tree:
     """How a tree's drawn, and its colours.  high is its height in pixels where it isn't TreeBuilder's own.  A bush has leaves to the ground, and a pale
-    tree has light bark even in its own shade."""
+    tree has light bark even in its own shade.  loose is LOOSE, or more where whole sprays hang by stalks too thin to show."""
 
-    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None):
+    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None, loose=LOOSE):
         self.options = options
         self.leaves = dict(zip(STAGES, leaves))
         self.flowers = dict(zip(STAGES, flowers or ()))
@@ -55,6 +55,7 @@ class Tree:
         self.bush = bush
         self.pale = pale
         self.dead = dead or DEAD
+        self.loose = loose
 
 
 BIRCH = [ramp("0b2a12 15431a 26631d 47861f 78ab35 a9cc4e d8e87a"), ramp("16301a 284a20 446726 66852f 90a644 b9c45f dcdc88"), SAGE, STRAW]
@@ -104,7 +105,8 @@ TREES = {
     "plane": Tree("--kind plane --seed 1 --age 12 --thickness 1.6 --leaf-size 1.92", PLANE, PLANE_WOOD, high=131),
     "plane 2": Tree("--kind plane --seed 22 --age 14 --thickness 1.6 --leaf-size 2.29", PLANE, PLANE_WOOD, high=131),
     "cherry": Tree("--kind cherry --seed 5 --age 10 --thickness 1.8 --leaf-size 0.98 --flower-size .75", CHERRY, CHERRY_WOOD, CHERRY_FLOWERS, high=81),
-    "willow": Tree("--kind willow --seed 2 --age 9 --thickness 1.9 --leaf-size 5.60", WILLOW, WILLOW_WOOD, high=109),
+    "willow": Tree("--kind willow --seed 18 --age 5 --branch-angle 60 --rise 0 --growth 1.8 --shedding 0.3 --thickness 3 --leaves 8 --leaf-years 1 --leaf-size 4 --leaf-angle 85 --leaf-droop 2.4 "
+                   "--leaf-width 0.32 --leaflets 20", WILLOW, WILLOW_WOOD, high=109, loose=60),
     "ginkgo": Tree("--kind ginkgo --seed 2 --age 10 --thickness 1.8 --leaf-size 1.04", GINKGO, GREY, high=128),
     "poplar": Tree("--kind poplar --seed 3 --age 9 --thickness 1.8 --leaf-size 1.25", POPLAR, GREY, high=140),
     "pine": Tree("--kind pine --seed 21 --age 12 --thickness 1.3 --leaf-size 1.18", PINE, PINE_WOOD, high=128),
@@ -148,7 +150,7 @@ def kind_of(tree, stage, red, green, blue):
     if tree.flowers:
         if (blue > green * 1.02 and red > green * 1.05) if "cherry" in tree.options else (blue > red * 1.02 and blue > green):
             return FLOWER
-    if "ginkgo" in tree.options or stage == "dying":
+    if "ginkgo" in tree.options or stage == "dying" or stage == "thin" and "willow" in tree.options:
         return LEAF if red > blue * 1.55 or green > red * 1.02 and green > blue * 1.15 else WOOD
     return LEAF if green > blue * 1.12 and green > red * 1.02 else WOOD
 
@@ -334,7 +336,7 @@ def set_order(layers, near, whole):
     return order, {layer: round(depths[layer] - depths[0]) for layer in order}
 
 
-def loose(places):
+def loose(places, most):
     """The places in small groups that touch nothing else: a leaf or two whose twig's too thin to show, which would hang in the air."""
     left, found = set(places), set()
     while left:
@@ -345,7 +347,7 @@ def loose(places):
             near = {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)} & left
             left -= near
             edges.extend(near)
-        if len(group) <= LOOSE:
+        if len(group) <= most:
             found |= group
     return found
 
@@ -363,7 +365,7 @@ def make_stage(job):
         for turn in range(4):
             turns[turn].append(colour(tree, stage, shrink(tree, stage, picture, turn, factor, up), shade))
     for turn in range(4):
-        for at in loose(whole[turn]):
+        for at in loose(whole[turn], tree.loose):
             for places in (whole[turn], *turns[turn]):
                 places.pop(at, None)
     dead = Image.open(drawing(work, name, "dead")).convert("RGBA")

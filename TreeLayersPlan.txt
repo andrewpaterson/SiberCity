@@ -50,6 +50,8 @@ Steps
    - TreeShaper.cpp gathers the leaves into round clumps, light above and dark below. There's a black line where a dark clump hangs over a light one,
      and round the thicker branches among the leaves. The two cherries have a line under every clump.
    - The lines are painted over leaves, so no layer's shape changes.
+13. Another willow, with a few separate domes on bare branches. BUILT 2026-12-30: seed 18, 5 years old, with long sprays that hang from each tip.
+   - Dark stripes down its leaves were tried and taken out. It's painted as the others are.
 
 Decided
 -------
