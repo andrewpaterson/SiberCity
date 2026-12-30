@@ -56,10 +56,10 @@ A vehicle is painted in one colour and shown in four, by `gasVehicleColours` in 
 `gasVehicleBodies` there says which of a picture's hues are its body. A taxi is a car in ochre, with a sign on its roof
 that isn't painted either.
 
-The police car, the bus, the ambulance and the rubbish truck never park, so they aren't props and all twelve of their
-ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the
-vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
-pixels that flash.
+The bus never parks. The police car, the ambulance and the rubbish truck only park where the city keeps them, by a station, a
+clinic or a warehouse, and those are taken from the same sheets. All twelve of their ways are on them, 30 degrees apart from
+north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the vehicle at (88, 112) of each. The two lamps on a roof are
+exactly (224, 74, 60) and (90, 176, 232), which are the only pixels that flash.
 
 People are seen riding in the bus. `bus inside.png`, laid out as `bus.png` is, is its floor, seats and far walls, and `bus.png`
 is its outside with holes for windows, drawn over whoever's in it. PaintCity's `vehicles carriers` makes both: the inside from

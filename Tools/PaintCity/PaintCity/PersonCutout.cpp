@@ -1162,6 +1162,7 @@ void CPersonCutout::TakeFalls(void)
 		if (sBest.bPainted)
 		{
 			Clean(&sBest.cPixels);
+			KeepBiggest(&sBest.cPixels);
 			Put(sPlace.ePose, sBest.cPixels.Move(sPlace.iLeft, sPlace.iUp));
 		}
 	}

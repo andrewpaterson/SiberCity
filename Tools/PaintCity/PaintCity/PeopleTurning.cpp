@@ -35,6 +35,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TURNING_ACROSS		6
 #define TURNING_POSES		2
 #define GOING_STEPS			8
+#define GOING_STANDING		4		//Rows of them standing.
 #define FIRING_ACROSS		96		//Of each picture with a flash, which can go beyond the person's.
 
 
@@ -95,8 +96,8 @@ static void DrawTwelve(CSheet* pcSheet, CPeoplePictures* pcPeople, const SPerson
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everybody's first row's them standing, the next carrying a crate, and then there's each step of a walk, of the same with a crate, and of
-// a run.
+// Everybody's first row's them standing, then carrying a crate, holding a rail and with their hands in their pockets.  Then there's each
+// step of a walk, of the same with a crate, and of a run.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShowGoing(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
@@ -110,7 +111,7 @@ static bool ShowGoing(CPeoplePictures* pcPeople, const SPersonWear* asWear, int3
 	uint32						uiStep;
 	bool						bResult;
 
-	iRows = 2 + (int32)(sizeof(aePoses) / sizeof(EPersonPose)) * GOING_STEPS;
+	iRows = GOING_STANDING + (int32)(sizeof(aePoses) / sizeof(EPersonPose)) * GOING_STEPS;
 	cSheet.Init(VEHICLE_HEADINGS * PERSON_PICTURE_WIDTH, iPeople * iRows * PERSON_PICTURE_HEIGHT);
 	cSheet.Fill(TURNING_BACKDROP);
 	iTop = 0;
@@ -119,7 +120,9 @@ static bool ShowGoing(CPeoplePictures* pcPeople, const SPersonWear* asWear, int3
 		psWear = &asWear[i];
 		DrawTwelve(&cSheet, pcPeople, psWear, PO_Standing, 0, TH_None, iTop);
 		DrawTwelve(&cSheet, pcPeople, psWear, PO_StandingForward, 0, TH_Crate, iTop + PERSON_PICTURE_HEIGHT);
-		iTop += 2 * PERSON_PICTURE_HEIGHT;
+		DrawTwelve(&cSheet, pcPeople, psWear, PO_StandingReaching, 0, TH_None, iTop + 2 * PERSON_PICTURE_HEIGHT);
+		DrawTwelve(&cSheet, pcPeople, psWear, PO_StandingInPockets, 0, TH_None, iTop + 3 * PERSON_PICTURE_HEIGHT);
+		iTop += GOING_STANDING * PERSON_PICTURE_HEIGHT;
 		for (EPersonPose ePose : aePoses)
 		{
 			for (uiStep = 0; uiStep < GOING_STEPS; uiStep++)

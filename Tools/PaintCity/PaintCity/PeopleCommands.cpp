@@ -45,7 +45,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"work",	1,	ShowWork,		"<people...>",	"them at everything that's done with the hands at work, as the game draws it, a picture for every two ticks: made/work <movement>.png"},
 	{"holding",	2,	ShowHolding,	"<people...>",	"each two of them holding each other, from nearest to furthest apart: made/holding.png"},
 	{"turning",	1,	ShowTurning,	"<people...>",	"each of them sitting all twelve ways, as a passenger and as a driver, as the game draws them: made/turning.png.  Then all of them in a bus and a car, with its top off and on, and on a scooter, the first of them driving: made/turning in <vehicle>.png"},
-	{"going",	1,	ShowPeopleGoing,	"<people...>",	"each of them all twelve ways as the game draws them, a row to each: standing, standing with a crate, and eight steps of a walk, of a walk with a crate and of a run: made/going.png"},
+	{"going",	1,	ShowPeopleGoing,	"<people...>",	"each of them all twelve ways as the game draws them, a row to each: standing, with a crate, holding a rail, with their hands in their pockets, and eight steps of a walk, of a walk with a crate and of a run: made/going.png"},
 	{"armed",	1,	ShowPeopleArmed,	"<people...>",	"the same with each weapon, giving up, and down while somebody shoots: made/armed.png"},
 	{"falling",	1,	ShowPeopleFalling,	"<people...>",	"each of them going down when they're hit, a row to each: standing, the four pictures of the fall and lying on their back, each of the four ways: made/falling.png"},
 	{"firing",	1,	ShowPeopleFiring,	"<people...>",	"the same with each gun that flashes, before and as it does: made/firing 0.png and 1"},

@@ -52,7 +52,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What people do with their arms as they stand, that's painted by itself where it's been.
-static const EFigurePose	gaeHeldOut[] = {FP_StandingForward, FP_StandingHandsUp, FP_StandingAiming, FP_StandingAimingLong, FP_StandingGunLow, FP_StandingRaising};
+static const EFigurePose	gaeHeldOut[] = {FP_StandingForward, FP_StandingHandsUp, FP_StandingAiming, FP_StandingAimingLong, FP_StandingGunLow, FP_StandingRaising, FP_StandingReaching, FP_StandingInPockets};
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -581,9 +581,6 @@ Behaviour, each waiting for your word:
    left is something to eat at work, more jobs, the city's books, and checking it all over ten weeks.
 2. A list of who died, where and of what.
 
-Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
-- Somebody going down when they're hit.
-
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards
   (Part F).
