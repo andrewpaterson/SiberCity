@@ -197,7 +197,6 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	AssertBool(false, pcPeople->GetWindows()->IsOpen(uiWindow));
 	AssertInt(CITY_WINDOW_NONE, pcPeople->FindWindowInto(uiUnit, NULL));
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 
@@ -219,7 +218,6 @@ void TestWindowClimbs(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)100, (size)0, CLIMB_THREADS);
 	TestClimbLines(&cMaker, &pSimulation);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 	TestClimbIn(&cMaker, true);
 	TestClimbIn(&cMaker, false);
 	cMaker.Kill();
