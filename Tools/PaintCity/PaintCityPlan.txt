@@ -29,7 +29,7 @@ Steps
 
 1. The reference: every script run from clean.  Props' are being made; people's and the walls' wait for their steps.
 2. The program's frame, PNGs, a command that compares pictures, and Python's random numbers, maths and dictionary order.
-   Done: CMersenneTwister's seeding with several words, NextBits and NextUnit, and Sha512, in BaseLib (86936e704).
+   Done: CMersenneTwister's seeding with several words, NextBits and NextUnit, and Sha512, in BaseLib (a66f86392).
 3. iso.py, and roofs.py as a trial: its speed, and how a model reads in C++.
    Done: Model, Solid, Paint, ModelPaints and RoofModels.  22 props' cells and 299,201 pixels are the same, and are made in
    0.4 seconds, so there's no file of them kept, as props.pickle was.  "PaintCity props save <file>" writes them as text to
