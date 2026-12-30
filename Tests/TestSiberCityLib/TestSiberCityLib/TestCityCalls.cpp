@@ -49,6 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_BACK			100			//Ticks of that.
 #define TEST_CALLS_BESIDE		48			//Scooters that wait at a junction as something comes up behind them that has its lights on,
 #define TEST_CALLS_BESIDE_TICKS	8000		//At most, until both are there.
+#define TEST_CALLS_BETWEEN		24			//Times that something goes round one that stands in the road, with another before it and an ambulance behind it.
 
 
 //Traffic that something can be put into anywhere.
@@ -56,6 +57,7 @@ class CTestTraffic : public CCityTraffic
 {
 public:
 	void	PutInLane(uint16 uiVehicle, int32 iAlong, int32 iSpeed);
+	void	TakeOff(uint16 uiVehicle);
 };
 
 
@@ -255,6 +257,7 @@ void CTestTraffic::PutInLane(uint16 uiVehicle, int32 iAlong, int32 iSpeed)
 	psVehicle->iSpeed = iSpeed;
 	psTrip->uiState = TS_OnRoad;
 }
+void CTestTraffic::TakeOff(uint16 uiVehicle) { RemoveVehicle(GetVehicle(uiVehicle)); }		//The road.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -508,6 +511,172 @@ static void TestStandingInRoad(CCityMaker* pcMaker)
 	AssertTrue(iRound > TEST_STANDING / 2);
 	AssertTrue(iHeld * 20 < iStood * TEST_STANDS);		//Few have to wait, and not for long.
 	AssertTrue(iTouching <= iStood / 2);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next place to park by a lane's kerb from uiFrom on, or as many as there are.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindByKerb(CDriveWays* pcWays, uint16 uiFrom, uint16 uiPlaces, uint16 uiLane)
+{
+	SDriveEnd*	psEnd;
+	uint16		ui;
+
+	for (ui = uiFrom; ui < uiPlaces; ui++)
+	{
+		psEnd = pcWays->GetEnd(ui);
+		if (pcWays->IsReached(ui) && psEnd->bKerb && !psEnd->bInRoad && (psEnd->uiLane == uiLane))
+		{
+			return ui;
+		}
+	}
+	return uiPlaces;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A scooter is before a car that goes round an ambulance that stands in the road, and another ambulance comes up behind the car with its
+// lights on.  The scooter doesn't wait for that one to go by, as it can't until the car has gone on, and that can't until the scooter has.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBetween(CCityMaker* pcMaker)
+{
+	CFootPaths		cPaths;
+	CTestTraffic	cTraffic;
+	CDriveWays*		pcWays;
+	SCityVehicle*	psStands;
+	uint32			uiRandom;
+	uint16			uiPlaces;
+	uint16			uiRoad;
+	uint16			uiFrom;
+	uint16			uiLane;
+	uint16			uiStands;
+	uint16			auiFrom[3];
+	uint16			auiTo[3];
+	uint16			auiTrip[3];
+	int32			iTimes;
+	int32			iStuck;
+	int32			iThere;
+	int32			iTick;
+	int32			i;
+	static uint8	auiKind[3] = { VK_Scooter, VK_Car, VK_Ambulance };
+	static int32	aiBefore[3] = { 3, -4, -8 };		//Game cells from the one that stands.
+
+	InitTestPaths(&cPaths, pcMaker);
+	cTraffic.Init();
+	cTraffic.Make(pcMaker, &cPaths, 1);
+	pcWays = cTraffic.GetDriveWays();
+	uiPlaces = (uint16)pcMaker->mcGrid.GetParking()->NumElements();
+	uiRandom = 5;
+	iTimes = 0;
+	iStuck = 0;
+	for (uiRoad = 0; (uiRoad < uiPlaces) && (iTimes < TEST_CALLS_BETWEEN); uiRoad++)
+	{
+		if (!pcWays->IsReached(uiRoad) || !pcWays->GetEnd(uiRoad)->bInRoad)
+		{
+			continue;
+		}
+		uiLane = pcWays->GetEnd(uiRoad)->uiLane;
+		auiFrom[0] = FindByKerb(pcWays, 0, uiPlaces, uiLane);
+		auiFrom[1] = FindByKerb(pcWays, (uint16)(auiFrom[0] + 1), uiPlaces, uiLane);
+		auiFrom[2] = FindByKerb(pcWays, (uint16)(auiFrom[1] + 1), uiPlaces, uiLane);
+		if ((auiFrom[2] >= uiPlaces) || (cTraffic.GetLane(uiLane)->uiTo == CITY_NONE))
+		{
+			continue;
+		}
+		do
+		{
+			uiFrom = PickFarPlace(pcMaker, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
+		}
+		while (pcWays->GetTicks(uiFrom, uiRoad) == INT32_MAX);
+		uiStands = cTraffic.SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
+		AssertTrue(uiStands != CITY_NONE);
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.IsThere(uiStands); iTick++)
+		{
+			cTraffic.Tick();
+		}
+		psStands = cTraffic.GetVehicle(uiStands);
+		AssertTrue(cTraffic.IsStanding(psStands));
+		if ((psStands->iAlong < TRAFFIC_CELL * 10) || (cTraffic.GetLane(uiLane)->iLength - psStands->iAlong < TRAFFIC_CELL * 5))
+		{
+			cTraffic.TakeAway(uiRoad);
+			continue;
+		}
+		for (i = 0; i < 3; i++)
+		{
+			auiTo[i] = PickFarPlace(pcMaker, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
+			auiTrip[i] = cTraffic.SetOff(auiKind[i], (i == 2) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
+			AssertTrue(auiTrip[i] != CITY_NONE);
+			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + aiBefore[i] * TRAFFIC_CELL, 0);
+		}
+		iThere = 0;
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && (iThere < 3); iTick++)
+		{
+			cTraffic.Tick();
+			for (i = 0, iThere = 0; i < 3; i++)
+			{
+				iThere += cTraffic.IsThere(auiTrip[i]) ? 1 : 0;
+			}
+		}
+		iStuck += (iThere < 3) ? 1 : 0;
+		iTimes++;
+		for (i = 0; i < 3; i++)
+		{
+			if (!cTraffic.IsThere(auiTrip[i]))
+			{
+				cTraffic.TakeOff(auiTrip[i]);
+			}
+			cTraffic.EndTrip(auiTrip[i]);
+		}
+		cTraffic.TakeAway(uiRoad);
+	}
+	gcLogger.Info2(IntToString(iTimes), " times something was between two ambulances with a scooter before it, and ", IntToString(iStuck), " times none of them went on", NULL);
+	AssertInt(TEST_CALLS_BETWEEN, iTimes);
+	AssertInt(0, iStuck);
+	cTraffic.Kill();
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An ambulance that's left standing in the road is at its own place within the hour, but not while somebody would see it go.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLeftInRoad(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	COwnedVehicles*			pcVehicles;
+	SParkingPlace*			psPlace;
+	uint32					uiRandom;
+	uint16					uiVehicle;
+	uint16					uiRoad;
+	uint16					uiOwn;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 5, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
+	StopDriving(&pSimulation);
+	pcPeople = pSimulation->GetBehaviour();
+	pcVehicles = pcPeople->GetVehicles();
+	for (uiVehicle = 0; (uiVehicle < pcVehicles->NumVehicles()) && ((pcVehicles->Get(uiVehicle)->uiKind != VK_Ambulance) || (pcVehicles->Get(uiVehicle)->uiOwnPlace != pcVehicles->Get(uiVehicle)->uiPlace)); uiVehicle++)
+	{
+	}
+	AssertTrue(uiVehicle < pcVehicles->NumVehicles());
+	uiOwn = pcVehicles->Get(uiVehicle)->uiOwnPlace;
+	uiRandom = 7;
+	uiRoad = PickPlace(pcMaker, &pSimulation, &uiRandom, true, uiOwn);
+	pcVehicles->MoveTo(uiVehicle, uiRoad);
+	psPlace = pcVehicles->GetPlace(uiRoad);
+	pcPeople->SetShown(SInt32Vec2(psPlace->uiX, psPlace->uiY), 20);
+	TickMinutes(&pSimulation, 60);
+	AssertInt(uiRoad, pcVehicles->Get(uiVehicle)->uiPlace);
+	pcPeople->SetShown(SInt32Vec2(0, 0), 0);
+	TickMinutes(&pSimulation, 60);
+	AssertInt(uiOwn, pcVehicles->Get(uiVehicle)->uiPlace);
 	pSimulation = NULL;
 }
 
@@ -821,6 +990,8 @@ void TestCityCalls(void)
 	TestLightsOn(&cMaker);
 	TestBesideScooters(&cMaker);
 	TestStandingInRoad(&cMaker);
+	TestBetween(&cMaker);
+	TestLeftInRoad(&cMaker);
 	TestPoliceCar(&cMaker);
 	cMaker.Kill();
 

@@ -270,6 +270,10 @@ void CCityBehaviour::PassStolenCars(void)
 	{
 		BringOrnaments();
 	}
+	if (muiMinute % 60 == 0)
+	{
+		ClearRoads();
+	}
 	for (ui = masStolenCars.NumElements(); ui > 0; ui--)
 	{
 		psCar = masStolenCars.Get(ui - 1);
@@ -340,6 +344,57 @@ void CCityBehaviour::TowHome(uint16 uiVehicle, uint16 uiWho)
 	{
 		Tow(uiVehicle, uiTo);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a crew left standing in the road goes back to its own place within the hour, unless they're out on a call or somebody would see it go.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ClearRoads(void)
+{
+	SOwnedVehicle*	psVehicle;
+	SParkingPlace*	psPlace;
+	uint16			ui;
+
+	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	{
+		psVehicle = mcVehicles.Get(ui);
+		psPlace = mcVehicles.GetPlace(psVehicle->uiPlace);
+		if ((psPlace->uiKeptFor != PARKING_IN_ROAD) || (psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (mcVehicles.GetParked(psVehicle->uiOwnPlace) != BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		if ((mcDrives.GetState(ui) == DR_None) && !IsCrewOut(ui) && !IsForHurt(ui) && !mcWalkers.IsShown(MakeCellPlace(SInt32Vec2(psPlace->uiX, psPlace->uiY))))
+		{
+			Tow(ui, psVehicle->uiOwnPlace);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anybody whose work it is to drive it is on a call.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCrewOut(uint16 uiVehicle)
+{
+	uint16	uiPost;
+	uint16	uiWho;
+	int32	i;
+
+	for (i = 0; i < VEHICLE_SHIFTS; i++)
+	{
+		uiPost = mcVehicles.Get(uiVehicle)->auiPosts[i];
+		uiWho = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		if ((uiWho != BEHAVIOUR_NONE) && IsSent(uiWho))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

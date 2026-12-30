@@ -119,8 +119,8 @@ bool CCityTraffic::IsByStanding(SCityVehicle* psVehicle)
 //////////////////////////////////////////////////////////////////////////
 //
 // How far to its lane's left it's to be: by the kerb if something with its lights on comes behind it, or to the right for that one while it
-// goes by, as it is for one that stands in the road.  0 for the rest, and for whoever has one between them that can't make way: it'd be no
-// use, and they'd wait for each other.
+// goes by, as it is for one that stands in the road.  0 for the rest, and for whoever has one between them that can't make way, as when it's
+// going round one that stands in the road: it'd be no use, and they'd wait for each other.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityTraffic::FindWayMade(SCityVehicle* psVehicle)
@@ -156,7 +156,7 @@ int32 CCityTraffic::FindWayMade(SCityVehicle* psVehicle)
 			{
 				return bStreet ? MAKE_WAY_STREET : MAKE_WAY_MAIN;
 			}
-			if (!CanMakeWay(masVehicles.Get(uiOther)))
+			if (!CanMakeWay(masVehicles.Get(uiOther)) || IsByStanding(masVehicles.Get(uiOther)))
 			{
 				return 0;
 			}

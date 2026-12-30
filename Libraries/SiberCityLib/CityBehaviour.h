@@ -826,6 +826,8 @@ protected:
 	uint16				FindJoyRide(uint16 uiVehicle);
 	void				PassStolenCars(void);
 	void				TowHome(uint16 uiVehicle, uint16 uiWho);
+	void				ClearRoads(void);
+	bool				IsCrewOut(uint16 uiVehicle);
 	SStolenCar*			FindFoundCar(uint16 uiHousehold);
 	bool				FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	void				PassGetaways(void);

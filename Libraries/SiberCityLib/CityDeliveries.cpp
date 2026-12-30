@@ -51,7 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FAR_BEAT_FOUND		5		//The best of so many.
 #define FAR_BEAT_APART		80		//Game cells from any other officer that are as good as any more.
 #define BROUGHT_ONCE_IN		(DAYS_IN_WEEK * MINUTES_IN_DAY)
-#define TAKEN_BACK_FAR		60		//Game cells from where it belongs that a vehicle of their work's is taken back from,
+#define TAKEN_BACK_FAR		60		//Game cells from where it belongs that a vehicle of their work's is taken back from, or from any that's in the road,
 #define TAKEN_BACK_NEAR		60		//by its driver if they're as near to it as this.
 
 
@@ -138,7 +138,7 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 		return BEHAVIOUR_NONE;
 	}
 	sBelongs = (mcVehicles.Get(uiVehicle)->uiOwnerKind == VO_Household) ? GetHomeCell(uiWho) : GetPlaceCell(GetPost(uiPost)->sPlace);
-	return (bOnRound || (GetCellsApart(sStands, sBelongs) > TAKEN_BACK_FAR)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	return (bOnRound || (GetCellsApart(sStands, sBelongs) > TAKEN_BACK_FAR) || (psPlace->uiKeptFor == PARKING_IN_ROAD)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
