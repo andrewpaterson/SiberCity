@@ -48,7 +48,7 @@ struct SAppointmentsSeen
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Both have work, live apart, have each other's and are to be free then.
+// Both have work, live apart, have each other's and are to be free then, and out of doors there's room to stand where it is, that isn't on a crossing.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsAppointmentRight(CCityBehaviour* pcPeople, uint16 uiWho)
@@ -63,7 +63,8 @@ static bool IsAppointmentRight(CCityBehaviour* pcPeople, uint16 uiWho)
 	psOther = pcPeople->GetAppointment(uiOther);
 	iAt = pcPeople->GetMinuteOfDay() + (int16)(psAppointment->uiAt - pcPeople->GetNow());
 	return (psOther->uiWith == uiWho) && (psOther->uiAt == psAppointment->uiAt) && (psOther->sCell.x == psAppointment->sCell.x) && (psOther->sCell.y == psAppointment->sCell.y) && (iAt >= APPOINTMENTS_FIRST) && (iAt <= APPOINTMENTS_LAST) &&
-		(pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(uiOther)->uiHousehold);
+		(pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(uiOther)->uiHousehold) &&
+		((psAppointment->uiShop != BEHAVIOUR_NONE) || pcPeople->GetStanding()->CanStand(GetStreetPlace(psAppointment->sCell)));
 }
 
 

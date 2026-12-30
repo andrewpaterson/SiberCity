@@ -155,8 +155,8 @@ static void TestTrainsAtNight(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There's no ride to work that begins or ends at night, but those who live near it do it, and what others wanted by day is theirs.  If they didn't, 83 of
-// 100 would have work here and 1,111 of them by night.
+// There's no ride to work that begins or ends at night, but those who live near it do it, and what others wanted by day is theirs.  If they didn't, 84 of
+// 100 would have work here in place of 85, and 1,068 of them by night in place of 1,134.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestNightWork(void)
@@ -202,7 +202,7 @@ static void TestNightWork(void)
 	}
 	gcLogger.Info2("Of ", IntToString(iGrown), " who are grown ", IntToString(iInWork), " have work, ", IntToString(iByNight), " of them by night, and ", IntToString(iFar), " of those live far from it", NULL);
 	AssertTrue(iInWork * 100 > iGrown * 60);		//It's from 65 to 88 of 100 by the city.
-	AssertTrue(iByNight > 1150);
+	AssertTrue(iByNight > 1100);
 	AssertTrue(iFar * 25 < iByNight);		//From one in a hundred to three.
 	pSimulation = NULL;
 	cMaker.Kill();

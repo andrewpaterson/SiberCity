@@ -239,8 +239,8 @@ bool CCityBehaviour::SettleToMeet(uint16 uiWho, uint16 uiOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About half way between where they live: by the door of a bar or the like, or if they're only to talk, in a yard, a park or a street.
-// False if it's too far for either.
+// About half way between where they live: by the door of a bar or the like, or if they're only to talk, in a yard, a park or a street, but not
+// on a crossing.  False if it's too far for either.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment* psDest)
@@ -267,7 +267,7 @@ bool CCityBehaviour::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment
 		for (i = 0; (i < MEET_TRIES) && (!bFound || !msParts.pcPaths->IsYard(psDest->sCell.x, psDest->sCell.y)); i++)
 		{
 			sCell = GetAnyNear(sMiddle, MEET_NEAR);
-			if (msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
+			if (mcStanding.CanStand(GetStreetPlace(sCell)) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
 			{
 				psDest->sCell = sCell;
 				bFound = true;
