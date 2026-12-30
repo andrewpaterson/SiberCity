@@ -43,7 +43,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FALLEN_ARM_GAP		7	//The most of an arm that goes with the head in front of it.
 #define FALLEN_SCRAP		10	//Pixels.
 #define FALLEN_HAIR			9	//How far past a head seen from behind its hair may hang.
-#define FALLEN_NECK			5	//The most below the middle of a head that their shoulders are.
+#define FALLEN_NECK			3	//The most below the middle of a head that their shoulders are, as its neck isn't seen.
 #define FALLEN_SHOULDERS	5	//How many pixels across are more than a neck.
 #define FALLEN_CARRIED_ON	8	//How far off what's carried on under it may be.
 #define FALLEN_HEAD_BESIDE	3	//How much further than a head some of it may go.

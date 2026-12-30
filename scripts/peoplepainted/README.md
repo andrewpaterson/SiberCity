@@ -185,7 +185,8 @@ do for: look at everybody from behind with `falling` whenever any of it's change
 
 That's only to take the painted head off and carry their clothes on under it. They were painted with it hanging in front of their chest,
 and a standing head put there looks as if it's come off their neck. So the game's goes on the end of their neck, `sOverNeck` in
-`FigurePoses.h`, and lower where their shoulders were painted lower (`GetHeadDrop`). What went with the painted head is put right by
+`FigurePoses.h`, and lower where their shoulders were painted lower (`GetHeadDrop`). It has no neck, from in front or behind, as a head that
+hangs hides it: that's the fourth head on each sheet, `HangHead` in `PaintingSheets.cpp`. What went with the painted head is put right by
 `JoinArms` and `RemoveWisps`, and `PartJacket` keeps a gang's colour on its jacket and off its trousers.
 
 ## Holding a weapon

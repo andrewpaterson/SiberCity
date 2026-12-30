@@ -262,7 +262,7 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Upright, lying or bowed.
+// Upright, lying, bowed, or hanging.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint8 GetHeadFrame(EPersonPose ePose)
@@ -272,10 +272,11 @@ static uint8 GetHeadFrame(EPersonPose ePose)
 	case PO_Lying:				return 1;
 	case PO_StandingBowed:
 	case PO_WalkingBowed:
-	case PO_StandingEmbracing:
+	case PO_StandingEmbracing:	return 2;
 	case PO_FallingHit:
+	case PO_FallingKneeling:
 	case PO_FallingOnHands:
-	case PO_Fallen:				return 2;
+	case PO_Fallen:				return 3;
 	default:					return 0;
 	}
 }
