@@ -481,8 +481,8 @@ Part 3, fans and people:
 From your answers of 2026-12-30:
 28. Fans in the walls of works run while anybody works in the room, and stop when they leave.
     BUILT 2026-12-30: of the city's 513, 190 to 330 are on at any hour, for about 40 minutes each. 399 are in warehouses and
-    91 in garages. Factory floors, assembly halls and workshops have none in their walls. Nobody's posted in the turbine
-    hall or the pump rooms, so their 17 stay off.
+    91 in garages. Factory floors, assembly halls and workshops have none in their walls. None of the four jobs
+    in the turbine hall, the control room and the pump rooms has anybody in it in today's city, so the 18 there stay off.
 29. The 12 galleys without an outside wall get an extractor, with a duct to a vent on the roof. It's switched on as a fan in
     a wall is, and the smoke comes out as a wisp on the roof.
     BUILT 2026-12-30: 11 galleys have none in a wall today, and all of them have an extractor with a vent on the roof of the
