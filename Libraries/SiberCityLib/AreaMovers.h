@@ -147,6 +147,7 @@ protected:
 	SPersonPicture*	DrawPerson(SPersonShown* psShown, int32 iTick);
 	int32	GetPersonNearer(SPersonShown* psPerson);
 	void	MakePerson(Ptr<CCityArea> pArea, SAreaMover* psDest, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer);
+	void	AddFlash(Ptr<CCityArea> pArea, SPersonPicture* psWho, EPersonThing eWeapon, SInt32Vec3 sPlace, int32 iNearer);
 	void	AddProp(Ptr<CCityArea> pArea, SPropShown* psShown, uint32 uiMover = MOVER_NOBODY);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	MakeVehicle(Ptr<CCityArea> pArea, SAreaMover* psDest, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading);

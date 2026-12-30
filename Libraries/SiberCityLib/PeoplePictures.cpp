@@ -105,6 +105,12 @@ void CPeoplePictures::Init(const char* szDirectory)
 		psPicture->cDepths.Init();
 	}
 	muiPictures = 0;
+	for (ui = 0; ui < FLASHES_MOST; ui++)
+	{
+		masFlashes[ui].cColours.Init();
+		masFlashes[ui].cDepths.Init();
+	}
+	muiFlashes = 0;
 }
 
 
@@ -115,6 +121,11 @@ void CPeoplePictures::Kill(void)
 {
 	size	ui;
 
+	for (ui = 0; ui < FLASHES_MOST; ui++)
+	{
+		masFlashes[ui].cDepths.Kill();
+		masFlashes[ui].cColours.Kill();
+	}
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
 	{
 		masPictures.Get(ui)->cDepths.Kill();
@@ -133,7 +144,17 @@ void CPeoplePictures::Kill(void)
 // The pictures there were aren't wanted any longer.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePictures::Restart(void) { muiPictures = 0; }
+void CPeoplePictures::Restart(void)
+{
+	muiPictures = 0;
+	muiFlashes = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 const char* CPeoplePictures::GetProblems(void) { return mcParts.GetProblems(); }
 const char* CPeoplePictures::GetThingProblems(void) { return mszProblems.Text(); }
 const char* CPeoplePictures::GetPaintingProblems(void) { return mcPaintings.GetProblems(); }
@@ -170,6 +191,8 @@ SPersonPicture* CPeoplePictures::Clear(void)
 	}
 	psPicture->cColours.Fill(COLOUR_CLEAR);
 	psPicture->cDepths.Fill(0);
+	psPicture->iWeaponFace = 0;
+	psPicture->bMirror = false;
 	return psPicture;
 }
 
@@ -190,6 +213,7 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 
 	psPicture = Clear();
 	bMirror = !IsAlongX(uiFacing);
+	psPicture->bMirror = bMirror;
 	uiFace = GetFace(uiFacing);
 	if (mcPaintings.Find(psWear, &sPainted))
 	{
@@ -449,6 +473,7 @@ void CPeoplePictures::DrawWeapon(SPersonPicture* psDest, EPersonThing eWeapon, i
 	int32			y;
 	bool			bLine;
 
+	psDest->iWeaponFace = iFace;
 	sHands = psDest->sHands;
 	for (y = 0; y < WEAPON_HEIGHT; y++)
 	{
@@ -466,6 +491,66 @@ void CPeoplePictures::DrawWeapon(SPersonPicture* psDest, EPersonThing eWeapon, i
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the gun in the hands of somebody who's been drawn, as it's fired.  Whoever points it away from us is in front of its flash, and there's none if
+// they hide all of it but a few pixels.
+//
+//////////////////////////////////////////////////////////////////////////
+SFlashPicture* CPeoplePictures::DrawFlash(SPersonPicture* psWho, EPersonThing eWeapon)
+{
+	SFlashPicture*	psFlash;
+	ARGB32			sColour;
+	uint8			uiNear;
+	int32			iSeen;
+	int32			xWho;
+	int32			yWho;
+	int32			x;
+	int32			y;
+	bool			bOver;
+
+	if (muiFlashes >= FLASHES_MOST)
+	{
+		return NULL;
+	}
+	psFlash = &masFlashes[muiFlashes];
+	if (psFlash->cColours.GetWidth() == 0)
+	{
+		psFlash->cColours.Init(FLASH_WIDTH, FLASH_HEIGHT);
+		psFlash->cDepths.Init(FLASH_WIDTH, FLASH_HEIGHT);
+	}
+	psFlash->cColours.Fill(COLOUR_CLEAR);
+	psFlash->cDepths.Fill(0);
+	psFlash->sCorner.Init(psWho->bMirror ? FLASH_X - FLASH_WIDTH - psWho->sHands.iX : psWho->sHands.iX - FLASH_X, psWho->sHands.iY - FLASH_Y);
+	iSeen = 0;
+	for (y = 0; y < FLASH_HEIGHT; y++)
+	{
+		for (x = 0; x < FLASH_WIDTH; x++)
+		{
+			if (!mcThings.GetFlash(eWeapon, psWho->iWeaponFace, psWho->bMirror ? FLASH_WIDTH - 1 - x : x, y, &sColour, &uiNear, &bOver))
+			{
+				continue;
+			}
+			xWho = PERSON_FEET_X + psFlash->sCorner.x + x;
+			yWho = PERSON_FEET_Y + psFlash->sCorner.y + y;
+			if (!bOver && (xWho >= 0) && (xWho < PERSON_PICTURE_WIDTH) && (yWho >= 0) && (yWho < PERSON_PICTURE_HEIGHT) && (psWho->cColours.Get(xWho, yWho) != COLOUR_CLEAR))
+			{
+				continue;
+			}
+			psFlash->cColours.Set(x, y, sColour);
+			psFlash->cDepths.Set(x, y, (uint16)(MOVER_DEPTH_MIDDLE + (psWho->sHands.iNear + uiNear - PERSON_NEAR_MIDDLE) * DEPTH_UNITS / PERSON_NEAR_UNITS));
+			iSeen++;
+		}
+	}
+	if (iSeen < FLASH_LEAST)
+	{
+		return NULL;
+	}
+	muiFlashes++;
+	return psFlash;
 }
 
 

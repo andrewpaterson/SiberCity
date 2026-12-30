@@ -602,6 +602,14 @@ void DrawGarment(CFigurePicture* pcDest, const SFigureView* psView, const SGarme
 //////////////////////////////////////////////////////////////////////////
 float64 GetSouthEast(const SFigurePixel* psPixel, int32 y, int32 yFeet)
 {
-	return (psPixel->fNear + .08333 * (y + .5 - yFeet)) / .82073;
+	return GetSouthEastOf(psPixel->fNear, y + .5 - yFeet);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+float64 GetSouthEastOf(float64 fNear, float64 fDown) { return (fNear + .08333 * fDown) / .82073; }
 

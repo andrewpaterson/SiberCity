@@ -360,6 +360,30 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's seen at the muzzle of the gun that somebody has just fired.  It's found after them, so it's drawn over them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddFlash(Ptr<CCityArea> pArea, SPersonPicture* psWho, EPersonThing eWeapon, SInt32Vec3 sPlace, int32 iNearer)
+{
+	SFlashPicture*	psFlash;
+	SAreaMover		sMover;
+
+	psFlash = mcPeople.DrawFlash(psWho, eWeapon);
+	if (psFlash == NULL)
+	{
+		return;
+	}
+	MakePerson(pArea, &sMover, psWho, sPlace, iNearer);
+	sMover.pcPicture = &psFlash->cColours;
+	sMover.pcDepths = &psFlash->cDepths;
+	sMover.sCorner.x += PERSON_FEET_X + psFlash->sCorner.x;
+	sMover.sCorner.y += PERSON_FEET_Y + psFlash->sCorner.y;
+	AddMover(pArea, &sMover);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A picture of a vehicle, or of some of a train, whose middle on the road is at a place.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -519,7 +543,9 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	SPropShown		sProp;
 	SAreaMover		sRider;
 	SItemShown*		psItem;
+	SPersonPicture*	psPicture;
 	uint16			uiWho;
+	int32			iNearer;
 	size			ui;
 
 	pcPeople = pcSimulation->GetBehaviour();
@@ -542,7 +568,13 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 				masRiders.Add(&sRider);
 				continue;
 			}
-			AddPerson(pArea, DrawPerson(&sPerson, iTick), sPerson.sPlace, GetPersonNearer(&sPerson) - (sPerson.bBaby ? 0 : GetBehindGlass(pArea, pcSimulation->GetWays(), &sPerson)), uiWho);
+			psPicture = DrawPerson(&sPerson, iTick);
+			iNearer = GetPersonNearer(&sPerson) - (sPerson.bBaby ? 0 : GetBehindGlass(pArea, pcSimulation->GetWays(), &sPerson));
+			AddPerson(pArea, psPicture, sPerson.sPlace, iNearer, uiWho);
+			if (sPerson.bFires)
+			{
+				AddFlash(pArea, psPicture, sPerson.eCarried, sPerson.sPlace, iNearer);
+			}
 			if (pcPeople->GetPeopleShown()->FindBag(uiWho, &sPerson, &sProp))
 			{
 				AddProp(pArea, &sProp, MakeMover(MVS_Bag, uiWho));

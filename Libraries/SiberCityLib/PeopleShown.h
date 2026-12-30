@@ -50,6 +50,7 @@ struct SPersonShown
 	uint16			uiOn;		//and then the prop that they sit or lie on.  PR_Max if they stand in it, or it's in a vehicle.
 	uint16			uiAboard;	//Which bus, train or car they're seen riding in, as the CCityRides number them, or CITY_NONE.
 	uint16			uiGlassLift;	//The core of the glass lift that they're seen in, or CITY_NONE.
+	bool			bFires;		//What they've in their hands flashes just now.
 	uint8			uiSmoke;	//EPersonSmoke.
 	bool			bHeld;		//A young child whose hand is held,
 	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.
@@ -95,6 +96,8 @@ public:
 
 	bool		GetShown(uint16 uiWho, SPersonShown* psDest);
 	bool		FindShown(uint16 uiWho, SPersonShown* psDest);
+
+	bool		IsFlashing(uint16 uiWho);
 
 	void		FindLying(void);
 	size		NumLying(void);

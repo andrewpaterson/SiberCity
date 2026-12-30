@@ -92,15 +92,24 @@ enum EPersonSmoke
 #define WEAPON_LINE		255		//How blue what's only its line is, which is drawn where there's somebody behind it.
 
 
-//Pictures of small things, from Things.png and Weapons.png in the folder People, which PaintCity makes.  They're seen
+#define FLASH_WIDTH		96		//The same of what's seen at their muzzles as they fire, in the same order.
+#define FLASH_HEIGHT	96
+#define FLASH_X			48
+#define FLASH_Y			48
+#define FLASH_OVER		255		//How blue it is if it's in front of whoever fires.
+
+
+//Pictures of small things, from Things.png, Weapons.png and Flashes.png in the folder People, which PaintCity makes.  They're seen
 //from in front and from behind, as people's parts are.  Without the sheets there are none.
 class CPersonThings
 {
 protected:
 	CColourPicture	mcSheet;
 	CColourPicture	mcWeapons;
+	CColourPicture	mcFlashes;
 	bool			mbLoaded;
 	bool			mbArmed;
+	bool			mbFlashes;
 
 public:
 	void	Init(const char* szDirectory, CChars* pszProblems);
@@ -108,6 +117,7 @@ public:
 
 	bool	Get(EPersonThing eThing, uint8 uiFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear);
 	bool	GetWeapon(EPersonThing eWeapon, int32 iFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear, bool* pbLine);
+	bool	GetFlash(EPersonThing eWeapon, int32 iFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear, bool* pbOver);
 };
 
 

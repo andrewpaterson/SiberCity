@@ -445,6 +445,68 @@ void TestPersonPoses(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Only the pistol has one, 12 by 10 pixels, 20 to the right of the hand that has it.  It's in front of whoever fires it towards us.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTestFlashes(CColourPicture* pcSheet)
+{
+	int32	iFace;
+	int32	x;
+	int32	y;
+
+	pcSheet->Init(FLASH_WIDTH * (TH_Max - TH_Weapons) * 2, FLASH_HEIGHT * WEAPON_FACES);
+	pcSheet->Fill(COLOUR_CLEAR);
+	for (iFace = 0; iFace < WEAPON_FACES; iFace++)
+	{
+		for (y = 0; y < 10; y++)
+		{
+			for (x = 0; x < 12; x++)
+			{
+				pcSheet->Set(FLASH_X + 20 + x, iFace * FLASH_HEIGHT + FLASH_Y + y, 0xff20f0ff);
+				pcSheet->Set((TH_Max - TH_Weapons) * FLASH_WIDTH + FLASH_X + 20 + x, iFace * FLASH_HEIGHT + FLASH_Y + y, (iFace == 0) ? 0xffff8080 : 0xff808080);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's by the hand that has the gun, whichever way they face, and a knife has none.  No more are drawn than there can be, until the next time.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckFlash(CPeoplePictures* pcPeople, const SPersonWear* psWear)
+{
+	SPersonPicture*	psWho;
+	SFlashPicture*	psFlash;
+	int32			i;
+
+	pcPeople->Restart();
+	psWho = pcPeople->Draw(psWear, PO_StandingAiming, CS_East, 0, TH_Pistol);
+	psFlash = pcPeople->DrawFlash(psWho, TH_Pistol);
+	AssertTrue(psFlash != NULL);
+	AssertInt(120, (int32)psFlash->cColours.NumDrawn());
+	AssertTrue(psFlash->cColours.Get(FLASH_X + 20, FLASH_Y) != COLOUR_CLEAR);
+	AssertInt(psWho->sHands.iX, psFlash->sCorner.x + FLASH_X);
+	AssertInt(psWho->sHands.iY, psFlash->sCorner.y + FLASH_Y);
+	AssertTrue(pcPeople->DrawFlash(psWho, TH_Knife) == NULL);
+
+	psWho = pcPeople->Draw(psWear, PO_StandingAiming, CS_South, 0, TH_Pistol);
+	psFlash = pcPeople->DrawFlash(psWho, TH_Pistol);
+	AssertInt(120, (int32)psFlash->cColours.NumDrawn());
+	AssertInt(-1 - psWho->sHands.iX - 20, psFlash->sCorner.x + FLASH_WIDTH - 1 - FLASH_X - 20);		//In a mirror.
+	AssertTrue(psFlash->cColours.Get(FLASH_WIDTH - 1 - FLASH_X - 20, FLASH_Y) != COLOUR_CLEAR);
+	for (i = 2; i < FLASHES_MOST; i++)
+	{
+		AssertTrue(pcPeople->DrawFlash(psWho, TH_Pistol) != NULL);
+	}
+	AssertTrue(pcPeople->DrawFlash(psWho, TH_Pistol) == NULL);
+	pcPeople->Restart();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Without its sheet there's nothing of any thing.  With it each is where someone's feet would be, and someone who carries
 // one is drawn with it in front of them, or behind them if it's their back that's seen.
 //
@@ -489,6 +551,9 @@ void TestPersonThings(void)
 	cSheet.Fill(COLOUR_CLEAR);
 	AssertTrue(cSheet.Save(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Weapons.png"));
 	cSheet.Kill();
+	MakeTestFlashes(&cSheet);
+	AssertTrue(cSheet.Save(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Flashes.png"));
+	cSheet.Kill();
 
 	cPeople.Init(TEST_PEOPLE_PICTURES);
 	AssertString("", cPeople.GetThingProblems());
@@ -517,6 +582,7 @@ void TestPersonThings(void)
 	}
 	AssertInt(60, aiMore[0]);
 	AssertTrue(aiMore[1] < 50);
+	CheckFlash(&cPeople, &sWear);
 	cPeople.Kill();
 }
 

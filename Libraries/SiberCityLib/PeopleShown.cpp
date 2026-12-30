@@ -44,6 +44,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HELD_YOUNGER		9		//Years: a child who's younger holds the hand of whoever they walk beside,
 #define HELD_FAR			112		//unless they're further off than this.
 #define ARGUE_TURN			10		//Ticks that one has their arms up for before the other does.
+#define FLASH_TICKS			2		//How long a gun flashes for,
+#define FLASH_AGAIN			4		//and how long after that began an automatic does again,
+#define FLASHES_TICKS		10		//for so long.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1011,6 +1014,30 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Just after they fired, and an automatic does again and again.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsFlashing(uint16 uiWho)
+{
+	SShotFired*	psShot;
+	uint32		uiSince;
+
+	psShot = mpcPeople->FindShotBy(uiWho);
+	if (psShot == NULL)
+	{
+		return false;
+	}
+	uiSince = mpcPeople->GetTicks() - psShot->uiTick;
+	if ((psShot->uiWeapon == WE_Automatic) || (psShot->uiWeapon == WE_Enforcer))
+	{
+		return (uiSince < FLASHES_TICKS) && (uiSince % FLASH_AGAIN < FLASH_TICKS);
+	}
+	return uiSince < FLASH_TICKS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What they've in their hands to use on somebody, and whoever gives up to the police has both of theirs up.  An enforcer's points at the
 // ground until they're there.
 //
@@ -1043,6 +1070,7 @@ void CPeopleShown::ShowArmed(uint16 uiWho, SPersonShown* psDest)
 	{
 		psDest->ePose = ePose;
 		psDest->eCarried = eWeapon;
+		psDest->bFires = IsFlashing(uiWho);
 		psDest->uiSmoke = SK_None;
 		psDest->bHeld = false;
 	}
@@ -1082,6 +1110,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	psDest->uiGlassLift = CITY_NONE;
 	psDest->uiSmoke = SK_None;
 	psDest->bHeld = false;
+	psDest->bFires = false;
 	psDest->sHeldFrom.Init(0, 0, 0);
 	psDest->eCarried = TH_None;
 	uiItem = mpcPeople->GetItems()->GetFirstCarried(uiWho);
@@ -1216,6 +1245,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(sWalk.bStands ? CPO_Standing : CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 	psDest->uiWalked += (uint32)(abs(sWalk.sPlace.x - mpcWalkers->Get(uiWho)->sPlace.x) + abs(sWalk.sPlace.y - mpcWalkers->Get(uiWho)->sPlace.y));
 	psDest->bHeld = false;
+	psDest->bFires = false;
 	psDest->uiSmoke = SK_None;
 	return true;
 }

@@ -38,6 +38,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_FEET_Y			56
 
 #define PEOPLE_PICTURES_MOST	2048	//At once.
+#define FLASHES_MOST			16		//Of what's seen at guns' muzzles.
+#define FLASH_LEAST				8		//How many pixels of one have to be seen past whoever fires.
 
 #define PERSON_OUTLINE_COLOUR	GetColour(0x08090c)	//Nearly black, and nothing else of anyone's is just this.
 
@@ -49,6 +51,17 @@ struct SPersonPicture
 	CDepthPicture	cDepths;
 	SPersonJoint	sHead;		//From their feet, before it's mirrored.
 	SPersonJoint	sHands;
+	int32			iWeaponFace;	//Which of WEAPON_FACES what's in their hands is seen from, if it's a weapon.
+	bool			bMirror;
+};
+
+
+//What's seen at a gun's muzzle as it's fired.
+struct SFlashPicture
+{
+	CColourPicture	cColours;
+	CDepthPicture	cDepths;	//As theirs who fires it.
+	SInt32Vec2		sCorner;	//Where its upper left is from their feet.
 };
 
 
@@ -65,6 +78,8 @@ protected:
 	CPersonThings					mcThings;
 	CArrayTemplate<SPersonPicture>	masPictures;
 	size							muiPictures;	//How many are being used.
+	SFlashPicture					masFlashes[FLASHES_MOST];
+	size							muiFlashes;		//The same.
 	CChars							mszProblems;	//The things'.
 
 public:
@@ -73,6 +88,7 @@ public:
 
 	void				Restart(void);
 	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None, int32 iTwist = 0);
+	SFlashPicture*		DrawFlash(SPersonPicture* psWho, EPersonThing eWeapon);		//NULL if none of it's to be seen.
 	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
 	void				DrawTouches(SPersonPicture* psDest, const SPersonShown* psShown, uint32 uiTick);
 	const char*			GetProblems(void);

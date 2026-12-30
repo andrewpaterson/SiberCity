@@ -168,7 +168,8 @@ across and up each hand is, where it points, and the weapon as a model, so that 
 `people sticks <weapon> <people...>` writes the skeletons, for Pistol, Shotgun, Automatic, AutomaticLow and Knife. Three of them go in
 one run from the front and one from the back, 6 generations a person, as `walks/<name> StandingAiming`, `StandingAimingLong` and
 `StandingRaising turned <way> x.png`, and the enforcer's `StandingGunLow`. Whoever has none of those has the figure's arms, in the colours
-of theirs. `people weapons` draws `Pictures/People/Weapons.png`: each weapon from the six ways, and beside it how near it is.
+of theirs. `people weapons` draws `Pictures/People/Weapons.png`: each weapon from the six ways, and beside it how near it is,
+and `Flashes.png`: what's seen at its muzzle as it's fired.
 `people armed <people...>` draws them with every weapon as the game does.
 
 The enforcer has no face to be seen and is one painting, whoever's inside. Their lights are red here and the

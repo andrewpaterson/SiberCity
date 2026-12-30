@@ -120,6 +120,7 @@ public:
 void	DrawFigure(CFigurePicture* pcDest, CFigure* pcFigure, const SFigureView* psView, const SGarment* psGarment = NULL, const SWearer* psWearer = NULL);	//Initialises it.
 void	DrawGarment(CFigurePicture* pcDest, const SFigureView* psView, const SGarment* psGarment, const SWearer* psWearer);	//The same, for what one makes.
 float64	GetSouthEast(const SFigurePixel* psPixel, int32 y, int32 yFeet);		//How much further south and east than its joint a pixel's seen to be, in fine cells.
+float64	GetSouthEastOf(float64 fNear, float64 fDown);						//The same of a point that's so near, and so many pixels below its joint.
 
 
 #endif // __FIGURE_PICTURE_H__

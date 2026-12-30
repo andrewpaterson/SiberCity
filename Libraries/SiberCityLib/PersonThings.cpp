@@ -33,8 +33,10 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 
 	mcSheet.Init();
 	mcWeapons.Init();
+	mcFlashes.Init();
 	mbLoaded = false;
 	mbArmed = false;
+	mbFlashes = false;
 	if (szDirectory == NULL)
 	{
 		return;
@@ -44,6 +46,9 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 	szFileName.Kill();
 	GetPaintedFileName(&szFileName, szDirectory, "People", "Weapons");
 	mbArmed = mcWeapons.LoadSized(szFileName.Text(), WEAPON_WIDTH * (TH_Max - TH_Weapons) * 2, WEAPON_HEIGHT * WEAPON_FACES, pszProblems);
+	szFileName.Kill();
+	GetPaintedFileName(&szFileName, szDirectory, "People", "Flashes");
+	mbFlashes = mcFlashes.LoadSized(szFileName.Text(), FLASH_WIDTH * (TH_Max - TH_Weapons) * 2, FLASH_HEIGHT * WEAPON_FACES, pszProblems);
 	szFileName.Kill();
 }
 
@@ -55,6 +60,7 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 //////////////////////////////////////////////////////////////////////////
 void CPersonThings::Kill(void)
 {
+	mcFlashes.Kill();
 	mcWeapons.Kill();
 	mcSheet.Kill();
 }
@@ -98,6 +104,29 @@ bool CPersonThings::GetWeapon(EPersonThing eWeapon, int32 iFace, int32 x, int32 
 	sNear = mcWeapons.Get(x + (TH_Max - TH_Weapons) * WEAPON_WIDTH, y);
 	*puiNear = Get8BitRedColour(sNear);
 	*pbLine = Get8BitBlueColour(sNear) == WEAPON_LINE;
+	return *psColour != COLOUR_CLEAR;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A pixel of its flash, and whether that's in front of whoever fires.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonThings::GetFlash(EPersonThing eWeapon, int32 iFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear, bool* pbOver)
+{
+	ARGB32	sNear;
+
+	if (!mbFlashes || !IsWeapon(eWeapon))
+	{
+		return false;
+	}
+	x += (eWeapon - TH_Weapons) * FLASH_WIDTH;
+	y += iFace * FLASH_HEIGHT;
+	*psColour = mcFlashes.Get(x, y);
+	sNear = mcFlashes.Get(x + (TH_Max - TH_Weapons) * FLASH_WIDTH, y);
+	*puiNear = Get8BitRedColour(sNear);
+	*pbOver = Get8BitBlueColour(sNear) == FLASH_OVER;
 	return *psColour != COLOUR_CLEAR;
 }
 

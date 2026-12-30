@@ -311,6 +311,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		AssertInt(WE_Automatic, pcPeople->FindShotBy(uiWho)->uiWeapon);
 		AssertInt(0, (int32)(pcPeople->GetTicks() - pcPeople->FindShotBy(uiWho)->uiTick));
 		AssertInt(WE_Automatic, pcPeople->GetInHand(uiWho));
+		AssertTrue(pcPeople->GetPeopleShown()->IsFlashing(uiWho));
 		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 		{
 			iFrightened += ((pcPeople->GetTaskOf(ui) == PTA_GetDown) || (pcPeople->GetTaskOf(ui) == CTA_Leave)) ? 1 : 0;
@@ -326,6 +327,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		}
 		iMarks = Greater(iMarks, (int32)pcPeople->NumShotMarks());
 		TickMinutes(&pSimulation, 20);
+		AssertTrue((pcPeople->FindShotBy(uiWho) != NULL) || !pcPeople->GetPeopleShown()->IsFlashing(uiWho));
 		for (uiHurt = 0; uiHurt < pcPeople->NumShotsFired(); uiHurt++)
 		{
 			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShotFired(uiHurt)->uiTick <= TICKS_IN_MINUTE);

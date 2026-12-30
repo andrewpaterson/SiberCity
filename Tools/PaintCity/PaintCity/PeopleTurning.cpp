@@ -25,7 +25,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PropPictures.h"
 #include "SiberCityLib/VehiclePictures.h"
-#include "MuzzleFlash.h"
 #include "PaintingFiles.h"
 #include "PeopleWork.h"
 #include "Sheet.h"
@@ -176,27 +175,18 @@ static void DrawFiring(CSheet* pcSheet, CPeoplePictures* pcPeople, const SPerson
 {
 	const SCarrierPlace*	psPlace;
 	SPersonPicture*			psPicture;
-	int32					iTwist;
+	SFlashPicture*			psFlash;
 	int32					iLeft;
-	int32					iFace;
-	int32					iAcross;
-	uint8					uiFacing;
-	bool					bMirror;
 
 	psPlace = &GetCarrier(VK_Bus)->asPlaces[1];
-	uiFacing = GetCarrierFacing(psPlace, uiHeading);
-	iTwist = GetCarrierTwist(uiHeading);
-	bMirror = !IsAlongX(uiFacing);
-	iFace = ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
-	iFace = (iTwist == 0) ? iFace : PERSON_FACES + iFace * 2 + (((iTwist > 0) != bMirror) ? 1 : 0);
 	pcPeople->Restart();
-	psPicture = pcPeople->Draw(psWear, psRow->ePose, uiFacing, 0, psRow->eWeapon, iTwist);
+	psPicture = pcPeople->Draw(psWear, psRow->ePose, GetCarrierFacing(psPlace, uiHeading), 0, psRow->eWeapon, GetCarrierTwist(uiHeading));
 	iLeft = uiHeading * FIRING_ACROSS + (FIRING_ACROSS - PERSON_PICTURE_WIDTH) / 2;
 	PutPicture(pcSheet, &psPicture->cColours, iLeft, iTop);
-	if (bLit)
+	psFlash = bLit ? pcPeople->DrawFlash(psPicture, psRow->eWeapon) : NULL;
+	if (psFlash != NULL)
 	{
-		iAcross = PERSON_FEET_X + (bMirror ? -1 - psPicture->sHands.iX : psPicture->sHands.iX);
-		DrawMuzzleFlash(pcSheet, SInt32Vec2(iLeft + iAcross, iTop + PERSON_FEET_Y + psPicture->sHands.iY), psRow->eWeapon - TH_Weapons, iFace, bMirror, TURNING_BACKDROP);
+		PutPicture(pcSheet, &psFlash->cColours, iLeft + PERSON_FEET_X + psFlash->sCorner.x, iTop + PERSON_FEET_Y + psFlash->sCorner.y);
 	}
 }
 

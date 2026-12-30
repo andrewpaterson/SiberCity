@@ -22,7 +22,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <string.h>
 #include "FigurePicture.h"
-#include "MuzzleFlash.h"
 #include "PeopleSheets.h"
 #include "PixelWork.h"
 #include "PythonMath.h"
@@ -33,7 +32,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GUN_MIDDLE		.6		//How far along a gun from its grip is where it's judged to be in front of somebody or behind them.
 #define GUN_BESIDE		4
 #define FLASH_FAR		18		//Pixels from a muzzle that none of its flash is further than.
-#define FLASH_LEAST		8		//How many of its pixels have to be seen past whoever has it.
+#define FLASH_WIDE		96		//Of each on their sheet, both ways, with the hand that has its gun in the middle: FLASH_WIDTH and the others in PersonThings.h.
+#define FLASH_MIDDLE	48
+#define FLASH_OVER		255		//How blue it is where it says how near it is, if it's in front of whoever has it.
 #define WEAPON_WIDE		48		//Of each on their sheet, with the hand that has it in the middle: WEAPON_WIDTH and the others in PersonThings.h.
 #define WEAPON_HIGH		48
 #define WEAPON_LEFT		24
@@ -399,32 +400,6 @@ static void DrawWeapon(CSheet* pcSheet, int32 iWeapon, int32 iFace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-bool MakePeopleWeapons(int iArguments, char** aszArguments)
-{
-	CSheet	cSheet;
-	int32	iWeapon;
-	int32	iFace;
-	bool	bResult;
-
-	cSheet.Init(WEAPON_WIDE * NUM_WEAPONS * 2, WEAPON_HIGH * (FIGURE_SIDES + TURNED_FACES));
-	cSheet.Fill(COLOUR_CLEAR);
-	for (iWeapon = 0; iWeapon < NUM_WEAPONS; iWeapon++)
-	{
-		for (iFace = 0; iFace < FIGURE_SIDES + TURNED_FACES; iFace++)
-		{
-			DrawWeapon(&cSheet, iWeapon, iFace);
-		}
-	}
-	bResult = cSheet.SaveChanged(PICTURES_FOLDER "People/Weapons.png");
-	cSheet.Kill();
-	return bResult;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Where a point of a gun that's in a hand is from that, in pixels, and how near.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -472,10 +447,11 @@ static int32 FindFlashColour(const SFloat64Vec3* asTongues, float64 fFlash, floa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever points it away from us is in front of it.
+// Its colours in the sheet's left half, with the hand that has it in the middle, and in its right half how near its muzzle is, and whether that's in
+// front of whoever has it.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawMuzzleFlash(CSheet* pcSheet, const SInt32Vec2& sHand, int32 iWeapon, int32 iFace, bool bMirror, uint32 uiBehind)
+static void DrawFlash(CSheet* pcSheet, int32 iWeapon, int32 iFace)
 {
 	const STurnedWay*	psWay;
 	const SGunHold*		psHold;
@@ -483,51 +459,81 @@ void DrawMuzzleFlash(CSheet* pcSheet, const SInt32Vec2& sHand, int32 iWeapon, in
 	SFloat64Vec3		asTongues[FLASH_TONGUES];
 	SFloat64Vec3		sMuzzle;
 	int32				iColour;
-	int32				iSeen;
+	int32				iNear;
 	int32				xAt;
 	int32				yAt;
 	int32				x;
 	int32				y;
 	int32				i;
 
-	if (gasMuzzles[iWeapon].fFlash == 0)
+	psMuzzle = &gasMuzzles[iWeapon];
+	if (psMuzzle->fFlash == 0)
 	{
 		return;
 	}
 	psWay = &gasTurnedWays[(iFace < FIGURE_SIDES) ? iFace : gauiTurnedCells[iFace - FIGURE_SIDES]];
 	psHold = &gasGunHolds[iWeapon];
-	psMuzzle = &gasMuzzles[iWeapon];
 	sMuzzle = GetFromHand(psHold, psWay, psMuzzle->sAt);
 	for (i = 0; i < FLASH_TONGUES; i++)
 	{
 		asTongues[i] = Less(GetFromHand(psHold, psWay, Sum(psMuzzle->sAt, Scale(gasFlashTongues[i].sTo, psMuzzle->fFlash))), sMuzzle);
 	}
-	iSeen = 0;
-	for (i = 0; i < 2; i++)
+	iNear = Greater(1, Lesser(FLASH_OVER - 1, (int32)(PERSON_NEAR_AT_JOINT + GetSouthEastOf(sMuzzle.z, sMuzzle.y) * PERSON_NEAR + .5)));
+	for (y = -FLASH_FAR; y <= FLASH_FAR; y++)
 	{
-		for (y = -FLASH_FAR; y <= FLASH_FAR; y++)
+		for (x = -FLASH_FAR; x <= FLASH_FAR; x++)
 		{
-			for (x = -FLASH_FAR; x <= FLASH_FAR; x++)
+			xAt = (int32)floor(sMuzzle.x) + x;
+			yAt = (int32)floor(sMuzzle.y) + y;
+			iColour = FindFlashColour(asTongues, psMuzzle->fFlash, xAt + .5 - sMuzzle.x, yAt + .5 - sMuzzle.y);
+			if (iColour < 0)
 			{
-				xAt = (int32)floor(sMuzzle.x) + x;
-				yAt = (int32)floor(sMuzzle.y) + y;
-				iColour = FindFlashColour(asTongues, psMuzzle->fFlash, xAt + .5 - sMuzzle.x, yAt + .5 - sMuzzle.y);
-				xAt = sHand.x + (bMirror ? -xAt : xAt);
-				yAt += sHand.y;
-				if ((iColour < 0) || ((asTongues[0].z <= 0) && (pcSheet->Get(xAt, yAt) != uiBehind)))
-				{
-					continue;
-				}
-				if (i == 0)
-				{
-					iSeen++;
-				}
-				else if (iSeen >= FLASH_LEAST)
-				{
-					pcSheet->SetPaint(xAt, yAt, gasFlashColours[iColour].sPaint);
-				}
+				continue;
 			}
+			xAt += FLASH_MIDDLE;
+			yAt += FLASH_MIDDLE;
+			if ((xAt < 0) || (yAt < 0) || (xAt >= FLASH_WIDE) || (yAt >= FLASH_WIDE))
+			{
+				printf("%s's flash goes past the edge\n", psHold->szName);
+				continue;
+			}
+			xAt += iWeapon * FLASH_WIDE;
+			yAt += iFace * FLASH_WIDE;
+			pcSheet->SetPaint(xAt, yAt, gasFlashColours[iColour].sPaint);
+			pcSheet->SetPaint(xAt + NUM_WEAPONS * FLASH_WIDE, yAt, Rgb(iNear, iNear, (asTongues[0].z > 0) ? FLASH_OVER : iNear));
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool MakePeopleWeapons(int iArguments, char** aszArguments)
+{
+	CSheet	cWeapons;
+	CSheet	cFlashes;
+	int32	iWeapon;
+	int32	iFace;
+	bool	bResult;
+
+	cWeapons.Init(WEAPON_WIDE * NUM_WEAPONS * 2, WEAPON_HIGH * (FIGURE_SIDES + TURNED_FACES));
+	cWeapons.Fill(COLOUR_CLEAR);
+	cFlashes.Init(FLASH_WIDE * NUM_WEAPONS * 2, FLASH_WIDE * (FIGURE_SIDES + TURNED_FACES));
+	cFlashes.Fill(COLOUR_CLEAR);
+	for (iWeapon = 0; iWeapon < NUM_WEAPONS; iWeapon++)
+	{
+		for (iFace = 0; iFace < FIGURE_SIDES + TURNED_FACES; iFace++)
+		{
+			DrawWeapon(&cWeapons, iWeapon, iFace);
+			DrawFlash(&cFlashes, iWeapon, iFace);
+		}
+	}
+	bResult = cWeapons.SaveChanged(PICTURES_FOLDER "People/Weapons.png") && cFlashes.SaveChanged(PICTURES_FOLDER "People/Flashes.png");
+	cFlashes.Kill();
+	cWeapons.Kill();
+	return bResult;
 }
 

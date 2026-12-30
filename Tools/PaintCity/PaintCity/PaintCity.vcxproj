@@ -252,7 +252,6 @@
     <ClInclude Include="PeopleCommands.h" />
     <ClInclude Include="PeopleGuides.h" />
     <ClInclude Include="PeopleLooks.h" />
-    <ClInclude Include="MuzzleFlash.h" />
     <ClInclude Include="PeopleGuns.h" />
     <ClInclude Include="PeopleSticks.h" />
     <ClInclude Include="PeopleTurning.h" />

@@ -536,9 +536,6 @@
     <ClInclude Include="PeopleLooks.h">
       <Filter>Source\People</Filter>
     </ClInclude>
-    <ClInclude Include="MuzzleFlash.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
     <ClInclude Include="PeopleGuns.h">
       <Filter>Source\People</Filter>
     </ClInclude>

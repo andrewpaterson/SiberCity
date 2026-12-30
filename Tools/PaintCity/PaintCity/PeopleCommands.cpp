@@ -58,7 +58,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"packs",	0,	ShowPacks,		"",				"what nobody was painted with on their backs, on somebody: made/packs look.png"},
 	{"bare",	0,	CheckSkins,		"",				"who has more skin showing than their figure has"},
 	{"scores",	0,	ListScores,		"[people...]",	"how well each take kept to its guide"},
-	{"weapons",	0,	MakePeopleWeapons,	"",				"what people are armed with, all twelve ways: Pictures/People/Weapons.png"},
+	{"weapons",	0,	MakePeopleWeapons,	"",				"what people are armed with, all twelve ways, and its flashes: Pictures/People/Weapons.png and Flashes.png"},
 	{"things",	0,	MakePeopleThings,	"",				"what's carried and what lies about, as it's been painted: Pictures/People/Things.png"},
 };
 
