@@ -197,6 +197,8 @@ protected:
 	void			AddInBlock(SSmokeSource* psSource);
 	void			WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds);
 	void			AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide);
+	void			AddRoomVent(uint32 uiFan);
+	void			AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace);
 	SFloat32Vec3	GetExitPlace(ERoomExit eExit, int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fOut);
 	void			SetNow(SSmokeSource* psSource, int64 iNow);
 	float32			GetNow(SSmokeSource* psSource);

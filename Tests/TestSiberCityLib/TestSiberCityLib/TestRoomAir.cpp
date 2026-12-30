@@ -319,20 +319,23 @@ static void TestStairs(CCityMaker* pcMaker, CRoomAir* pcAir)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every fan's in the room that it's for, found by its place, and switched by what that room is.  Every galley with a wall for one has one.
+// Every fan's in the room that it's for, found by its place, and switched by what that room is.  Every galley with a wall for one has one, and any other has
+// an extractor with a vent over it: how many that is.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFansFound(CCityMaker* pcMaker)
+static int32 TestFansFound(CCityMaker* pcMaker)
 {
 	CCityFans*	pcFans;
 	SCityFan*	psFan;
 	SCityFan*	psBefore;
 	SCityRoom*	psRoom;
-	int32		aiKinds[FN_Street + 1];
+	int32		aiKinds[FN_Duct + 1];
 	int32		aiSwitches[FS_Work + 1];
 	int32		iWrong;
 	int32		iGalleys;
 	int32		iWith;
+	int32		iDucts;
+	SInt32Vec2	sVent;
 	uint32		ui;
 	uint32		uiWhich;
 	uint16		uiRoom;
@@ -360,6 +363,12 @@ static void TestFansFound(CCityMaker* pcMaker)
 		iWrong += ((psFan->uiKind == FN_Wall) && ((psRoom->uiKind == RK_Toilets) != (psFan->uiSwitch == FS_Light)) && (psRoom->uiKind != RK_Bathroom) && (psRoom->uiKind != RK_Washroom)) ? 1 : 0;
 		iWrong += ((psFan->uiKind == FN_Wall) && (psRoom->uiKind == RK_Boiler) && (psFan->uiSwitch != FS_Hot)) ? 1 : 0;
 		iWrong += ((psRoom->uiKind == RK_Warehouse) && ((psFan->uiKind == FN_Wall) != (psFan->uiSwitch == FS_Work))) ? 1 : 0;
+		if (psFan->uiKind == FN_Duct)
+		{
+			iWrong += (psRoom->uiKind == RK_Galley) ? 0 : 1;
+			iWrong += FindVent(&pcMaker->mcGrid, &pcMaker->mcRooms, psFan->uiRoom, SInt32Vec2(psFan->uiX, psFan->uiY), &sVent) ? 0 : 1;
+			iWrong += ((sVent.x == psFan->uiVentX) && (sVent.y == psFan->uiVentY)) ? 0 : 1;
+		}
 		bWith = false;
 		for (uiWhich = 0; uiWhich < pcFans->NumIn(psFan->uiRoom); uiWhich++)
 		{
@@ -379,6 +388,7 @@ static void TestFansFound(CCityMaker* pcMaker)
 
 	iGalleys = 0;
 	iWith = 0;
+	iDucts = 0;
 	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
 	{
 		if (pcMaker->mcRooms.GetRoom(uiRoom)->uiKind != RK_Galley)
@@ -393,11 +403,14 @@ static void TestFansFound(CCityMaker* pcMaker)
 				iWith++;
 				break;
 			}
+			iDucts += (pcFans->Get(pcFans->GetIn(uiRoom, uiWhich))->uiKind == FN_Duct) ? 1 : 0;
 		}
 	}
-	gcLogger.Info2(IntToString(iWith), " of ", IntToString(iGalleys), " galleys have a fan in a wall", NULL);
-	AssertTrue(iGalleys > 0);
+	gcLogger.Info2(IntToString(iWith), " of ", IntToString(iGalleys), " galleys have a fan in a wall and ", IntToString(iDucts), " an extractor", NULL);
 	AssertTrue(iWith > 0);
+	AssertInt(iGalleys, iWith + iDucts);
+	AssertInt(iDucts, aiKinds[FN_Duct]);
+	return iDucts;
 }
 
 
@@ -641,10 +654,14 @@ void TestRoomAir(void)
 	TestHeatPasses(&cAir);
 	TestWhatCools(&cAir);
 	cAir.Kill();
-	TestFansFound(&cMaker);
+	AssertInt(0, TestFansFound(&cMaker));
 	TestFanTurns(&cMaker);
 	TestInCity(&cMaker);
 	TestWorksFans(&cMaker);
+	cMaker.Kill();
+	cMaker.Init();
+	cMaker.Make(TOWN_OF_EXTRACTORS, AIR_TOWN, AIR_TOWN);
+	AssertTrue(TestFansFound(&cMaker) > 1);
 	cMaker.Kill();
 	ObjectsKill(false);
 

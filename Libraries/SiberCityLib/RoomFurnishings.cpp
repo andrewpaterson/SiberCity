@@ -706,12 +706,12 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_NoodleBar,	0,	PR_RubberMat,	FU_Middle,	50,	0,	1,	0},
 	{RK_Galley,	0,	PR_WokRange,	FU_Wall,	100,	0,	2,	8},
 	{RK_Galley,	0,	PR_KitchenSink,	FU_Wall,	100,	0,	1,	0},
+	{RK_Galley,	0,	PR_AirDuct,	FU_Corner,	100,	0,	1,	0},		//What clears the smoke of those with no wall for a fan.
 	{RK_Galley,	0,	PR_StockPots,	FU_Wall,	100,	0,	2,	5},
 	{RK_Galley,	0,	PR_Fridge,	FU_Corner,	100,	0,	1,	0},
 	{RK_Galley,	0,	PR_StockCrates,	FU_Corner,	80,	6,	1,	0},
 	{RK_Galley,	0,	PR_GasBottle,	FU_Corner,	60,	0,	1,	0},
 	{RK_Galley,	0,	PR_RubbishBin,	FU_Corner,	70,	0,	1,	0},
-	{RK_Galley,	0,	PR_AirDuct,	FU_Corner,	80,	0,	1,	0},
 	{RK_Galley,	0,	PR_PipeStack,	FU_Corner,	40,	0,	1,	0},
 	{RK_Galley,	0,	PR_RubberMat,	FU_Middle,	70,	0,	1,	0},
 	{RK_Galley,	0,	PR_FloorDrain,	FU_Middle,	60,	0,	1,	0},

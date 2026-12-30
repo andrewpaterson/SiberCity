@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaChanges.h"
 #include "BuildingFittings.h"
 #include "CityChance.h"
+#include "CityFans.h"
 #include "PanePictures.h"
 #include "WindowOpening.h"
 
@@ -486,6 +487,151 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 		return false;
 	}
 	mpcBuildings->PutFan(sBest.x, sBest.y, psRoom->uiStorey);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that have none have nothing but an extractor to clear their smoke, so there's a vent for it on the roof.  How many were put: there may be one near
+// enough already.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::PutGalleyVents(CCityRooms* pcRooms)
+{
+	SInt32Vec2	sDuct;
+	SInt32Vec2	sVent;
+	size		ui;
+	int32		iPut;
+
+	iPut = 0;
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		if ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && !HasFanIn(pcRooms, ui) && FindDuct(mpcGrid, pcRooms, (uint16)ui, &sDuct) && !FindVent(mpcGrid, pcRooms, (uint16)ui, sDuct, &sVent))
+		{
+			iPut += (PutVentFor(pcRooms, (uint16)ui, sDuct, true) || PutVentFor(pcRooms, (uint16)ui, sDuct, false)) ? 1 : 0;
+		}
+	}
+	return iPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HasFanIn(CCityRooms* pcRooms, size uiRoom)
+{
+	SBuildingFeatures	sFeatures;
+	SCityRoom*			psRoom;
+	SRoomCell*			psCell;
+	int32				x;
+	int32				y;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			psCell = pcRooms->GetCell(x, y, psRoom->uiStorey);
+			if ((psCell != NULL) && (psCell->uiRoom == uiRoom) && mpcBuildings->GetFeatures(x, y, psRoom->uiStorey * LEVELS_IN_STOREY, &sFeatures) && (sFeatures.uiFront == WF_Fan) && ((sFeatures.uiWalls & ~sFeatures.uiBlank) != 0))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As nearly over the extractor as there's a clear piece of roof for it, that's flat or that isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, bool bFlat)
+{
+	SCityRoom*	psRoom;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	for (iFar = 0; iFar <= 2 * DUCT_FAR; iFar++)
+	{
+		for (y = sDuct.y - DUCT_FAR; y <= sDuct.y + DUCT_FAR; y++)
+		{
+			for (x = sDuct.x - DUCT_FAR; x <= sDuct.x + DUCT_FAR; x++)
+			{
+				if ((abs(x - sDuct.x) + abs(y - sDuct.y) != iFar) || !mpcLayout->IsInside(x, y) || (pcRooms->GetLotAt(x, y) != psRoom->uiLot))
+				{
+					continue;
+				}
+				if ((mpcBuildings->GetStoreys(x, y) > psRoom->uiStorey) && PutVentAt(x, y, bFlat))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On a roof that isn't flat it's let down from over it until something stops it, as there may be room under that as well.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::PutVentAt(int32 x, int32 y, bool bFlat)
+{
+	int32	iHeight;
+	int32	iUp;
+
+	if (!IsClearRoof(x, y, bFlat))
+	{
+		return false;
+	}
+	iHeight = mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y));
+	if (!bFlat)
+	{
+		for (iUp = STOREY_HEIGHT; (iUp >= 0) && mcPlacer.CanPut(x, y, iHeight + iUp + mpcGrid->GetPropTable()->Get(PR_RoofVent)->iHomeHeight, PR_RoofVent, CS_North); iUp--)
+		{
+		}
+		iHeight += iUp + 1;
+	}
+	return mcPlacer.PutThing(x, y, iHeight + PROP_FOOT, PR_RoofVent, CS_North);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With nothing on it, and flat or not.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsClearRoof(int32 x, int32 y, bool bFlat)
+{
+	SBuildingFeatures	sFeatures;
+	SCityProp*			psProp;
+	size				uiProps;
+	int32				iLevel;
+
+	iLevel = mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY;
+	if (!mpcBuildings->GetFeatures(x, y, iLevel, &sFeatures) || (sFeatures.uiPart != BP_Roof))
+	{
+		return false;
+	}
+	if (bFlat ? ((sFeatures.uiThing != RT_None) || (sFeatures.uiStyle == BS_WorksPanels)) : ((sFeatures.uiThing != RT_None) && (sFeatures.uiThing < RT_SawLow)))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (psProp->uiLevel - mpcGrid->GetGroundLevel(x, y) >= iLevel)
+		{
+			return false;
+		}
+	}
 	return true;
 }
 

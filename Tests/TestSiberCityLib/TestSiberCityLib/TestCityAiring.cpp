@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CitySmoke.h"
 #include "TestCityHelpers.h"
 
 
@@ -187,6 +188,66 @@ static void TestStreetFansOn(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody switches on the extractor of a galley that's full of smoke, that comes out of its vent on the roof, and it clears the room.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	CCitySmoke		cSmoke;
+	SSmokeSource*	psSource;
+	SCityFan*		psFan;
+	uint32			uiFan;
+	size			ui;
+	int32			iMinute;
+	int32			iVents;
+	float32			afSmoke[2];
+	int32			i;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	for (uiFan = 0; (uiFan < pcMaker->mcFans.NumFans()) && (pcMaker->mcFans.Get(uiFan)->uiKind != FN_Duct); uiFan++)
+	{
+	}
+	AssertTrue(uiFan < pcMaker->mcFans.NumFans());
+	psFan = pcMaker->mcFans.Get(uiFan);
+	AssertInt(FS_Hand, psFan->uiSwitch);
+	for (iMinute = 0; (iMinute < 4 * AIRING_MINUTES) && !pcPeople->GetFans()->IsOn(uiFan); iMinute++)
+	{
+		SetAir(pcPeople, psFan->uiRoom, 30.0f, 0.8f);
+		TickMinutes(pcSimulation, 1);
+	}
+	AssertTrue(pcPeople->GetFans()->IsOn(uiFan));
+
+	cSmoke.Init(&pcMaker->mcGrid);
+	cSmoke.AddRooms(pcPeople);
+	iVents = 0;
+	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	{
+		psSource = cSmoke.GetSource(ui);
+		if ((psSource->uiExit == RE_Fan) && (psSource->uiWhich == uiFan))
+		{
+			iVents++;
+			AssertInt(psFan->uiVentX, psSource->uiX);
+			AssertInt(psFan->uiVentY, psSource->uiY);
+			AssertTrue(psSource->uiLevel > pcMaker->mcGrid.GetGroundLevel(psFan->uiX, psFan->uiY) + psFan->uiLevel);
+		}
+	}
+	AssertInt(1, iVents);
+	cSmoke.Kill();
+
+	for (i = 0; i < 2; i++)
+	{
+		pcPeople->SwitchFan(uiFan, i == 1);
+		SetAir(pcPeople, psFan->uiRoom, 30.0f, 0.8f);
+		TickMinutes(pcSimulation, 2);
+		afSmoke[i] = pcPeople->GetAir()->GetRoomSmoke(psFan->uiRoom);
+	}
+	AssertTrue(afSmoke[1] < afSmoke[0]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -210,6 +271,15 @@ void TestCityAiring(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60 + 30, (size)AIRING_PEOPLE);
 	TickMinutes(&pSimulation, 31);
 	TestRoomsAired(&cMaker, &pSimulation, 25.0f, 0.6f);
+	gcObjects.EnableValidation();
+	pSimulation = NULL;
+	cMaker.Kill();
+
+	gcObjects.DisableValidation();
+	cMaker.Init();
+	cMaker.Make(TOWN_OF_EXTRACTORS, AIRING_TOWN, AIRING_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60 + 30, (size)AIRING_PEOPLE);
+	TestExtractor(&cMaker, &pSimulation);
 	gcObjects.EnableValidation();
 	pSimulation = NULL;
 	cMaker.Kill();

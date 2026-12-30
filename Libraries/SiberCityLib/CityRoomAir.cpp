@@ -231,7 +231,7 @@ void CCityBehaviour::OpenWindow(uint32 uiWindow, bool bOpen)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One in a wall blows out, one that stands on the floor stirs the air towards wherever it can go, and a cooler cools whatever's under it.
+// One in a wall or with a duct blows out, one that stands on the floor stirs the air towards wherever it can go, and a cooler cools whatever's under it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
@@ -251,10 +251,10 @@ void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
 	}
 	fSign = bOn ? 1.0f : -1.0f;
 	iStorey = msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
-	if ((psFan->uiKind == FN_Wall) || (psFan->uiKind == FN_Standing))
+	if ((psFan->uiKind == FN_Wall) || (psFan->uiKind == FN_Standing) || (psFan->uiKind == FN_Duct))
 	{
 		uiCell = mcAir.Find(psFan->uiRoom, psFan->uiX, psFan->uiY);
-		if (psFan->uiKind == FN_Wall)
+		if (psFan->uiKind != FN_Standing)
 		{
 			mcAir.Open(uiCell, WALL_FAN_BLOWS * fSign);
 		}

@@ -79,6 +79,10 @@ void CCitySmoke::AddRooms(CCityBehaviour* pcPeople)
 		{
 			AddRoomExit(RE_Fan, ui, psFan->uiX, psFan->uiY, psFan->uiLevel / LEVELS_IN_STOREY, psFan->uiRoom, psFan->uiSide);
 		}
+		else if (psFan->uiKind == FN_Duct)
+		{
+			AddRoomVent(ui);
+		}
 	}
 }
 
@@ -141,15 +145,56 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide)
 {
+	AddExitAt(eExit, uiWhich, uiRoom, SInt32Vec2(x, y), mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY,
+		MixNumber(GetOwnNumber((uint16)x, (uint16)y, (uint16)(iStorey * CS_Max + uiSide)) + eExit), GetExitPlace(eExit, x, y, iStorey, uiSide, ROOM_EXIT_OUT));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The top of the vent on the roof that a galley's extractor blows out by.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::AddRoomVent(uint32 uiFan)
+{
+	SCityFan*		psFan;
+	SCityProp*		psProp;
+	SInt32Vec3		sPlace;
+	SInt32Vec3		sTop;
+	SFloat32Vec3	sFrom;
+	size			uiProps;
+
+	psFan = mpcPeople->GetFans()->GetFans()->Get(uiFan);
+	for (uiProps = mpcGrid->GetProps(psFan->uiVentX, psFan->uiVentY, &psProp); (uiProps > 0) && (psProp->uiProp != PR_RoofVent); uiProps--)
+	{
+		psProp++;
+	}
+	if (uiProps == 0)
+	{
+		return;
+	}
+	sPlace = mpcGrid->GetPropPlace(psFan->uiVentX, psFan->uiVentY, psProp);
+	sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiPlace >> PROP_TURN_SHIFT);
+	sFrom.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
+	AddExitAt(RE_Fan, uiFan, psFan->uiRoom, SInt32Vec2(psFan->uiVentX, psFan->uiVentY), psProp->uiLevel, MixNumber(GetOwnNumber(psFan->uiVentX, psFan->uiVentY, psProp->uiLevel) + RE_Fan), sFrom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace)
+{
 	SSmokeSource	sSource;
 
-	sSource.sPlace = GetExitPlace(eExit, x, y, iStorey, uiSide, ROOM_EXIT_OUT);
-	sSource.uiX = (uint16)x;
-	sSource.uiY = (uint16)y;
-	sSource.uiLevel = (uint8)(mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY);
+	sSource.sPlace = sPlace;
+	sSource.uiX = (uint16)sCell.x;
+	sSource.uiY = (uint16)sCell.y;
+	sSource.uiLevel = (uint8)iLevel;
 	sSource.uiKind = SO_Airing;
 	sSource.uiPad = 0;
-	sSource.uiOwn = MixNumber(GetOwnNumber((uint16)x, (uint16)y, (uint16)(iStorey * CS_Max + uiSide)) + eExit);
+	sSource.uiOwn = uiOwn;
 	sSource.uiFire = 0;
 	sSource.uiRoom = uiRoom;
 	sSource.uiExit = (uint8)eExit;
@@ -241,8 +286,10 @@ SFloat32Vec3 CCitySmoke::GetExitPlace(ERoomExit eExit, int32 x, int32 y, int32 i
 //////////////////////////////////////////////////////////////////////////
 float32 CCitySmoke::GetNow(SSmokeSource* psSource)
 {
-	float32	fSmoke;
-	bool	bOpen;
+	SCityFan*	psFan;
+	SInt32Vec2	sCell;
+	float32		fSmoke;
+	bool		bOpen;
 
 	if (psSource->uiExit == RE_None)
 	{
@@ -253,7 +300,13 @@ float32 CCitySmoke::GetNow(SSmokeSource* psSource)
 	{
 		return 0.0f;
 	}
-	fSmoke = mpcPeople->GetAir()->GetSmoke(mpcPeople->GetAir()->Find(psSource->uiRoom, psSource->uiX, psSource->uiY));
+	sCell.Init(psSource->uiX, psSource->uiY);
+	if (psSource->uiExit == RE_Fan)		//It's in the room, and a duct's vent isn't.
+	{
+		psFan = mpcPeople->GetFans()->GetFans()->Get(psSource->uiWhich);
+		sCell.Init(psFan->uiX, psFan->uiY);
+	}
+	fSmoke = mpcPeople->GetAir()->GetSmoke(mpcPeople->GetAir()->Find(psSource->uiRoom, sCell.x, sCell.y));
 	return (fSmoke > ROOM_AIRS_FROM) ? fminf(1.0f, fSmoke / ROOM_AIRS_FULL) : 0.0f;
 }
 
@@ -284,7 +337,7 @@ void CCitySmoke::SetNow(SSmokeSource* psSource, int64 iNow)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest way out of a room that there is now, but a fan before any window, and just inside it.  RE_None if everything's shut.
+// The nearest way out of a room that there is now, but a fan before any window, and just inside it or in the middle of an extractor.  RE_None if everything's shut.
 //
 //////////////////////////////////////////////////////////////////////////
 ERoomExit CCitySmoke::FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit)
@@ -306,7 +359,7 @@ ERoomExit CCitySmoke::FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* 
 	for (ui = 0; ui < pcFans->NumIn(uiRoom); ui++)
 	{
 		psFan = pcFans->Get(pcFans->GetIn(uiRoom, ui));
-		if ((psFan->uiKind == FN_Wall) && mpcPeople->GetFans()->IsOn(pcFans->GetIn(uiRoom, ui)))
+		if (((psFan->uiKind == FN_Wall) || (psFan->uiKind == FN_Duct)) && mpcPeople->GetFans()->IsOn(pcFans->GetIn(uiRoom, ui)))
 		{
 			sPlace = GetExitPlace(RE_Fan, psFan->uiX, psFan->uiY, psFan->uiLevel / LEVELS_IN_STOREY, psFan->uiSide, -ROOM_EXIT_IN);
 			fFar = fabsf(sPlace.x - sFrom.x) + fabsf(sPlace.y - sFrom.y);
