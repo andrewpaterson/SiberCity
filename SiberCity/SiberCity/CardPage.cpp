@@ -27,7 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CardPage.h"
 
 
-static const char	gacReportLinks[RL_Max] = { 'p', 'h', 'w', 'v' };
+static const char	gacReportLinks[RL_Max] = { 'p', 'h', 'w', 'v', 'd' };
 
 
 //////////////////////////////////////////////////////////////////////////

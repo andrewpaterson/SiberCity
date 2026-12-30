@@ -488,6 +488,10 @@ SPlace GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink)
 		sMiddle = pcVehicles->GetMiddle(pcVehicles->Get(psLink->uiWho));
 		return MakeCityPlace(SInt32Vec2(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS), 0);
 	}
+	if (psLink->uiLink == RL_Dead)
+	{
+		return pcPeople->GetDead(psLink->uiWho)->sPlace;
+	}
 	uiPost = pcPeople->GetPerson(psLink->uiWho)->uiPost;
 	if (psLink->uiLink == RL_Home)
 	{

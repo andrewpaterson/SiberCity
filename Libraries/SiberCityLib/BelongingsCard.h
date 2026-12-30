@@ -89,8 +89,9 @@ protected:
 };
 
 
-void	AppendCode(CChars* pszDest, uint16 uiCode);
-void	AppendDaysAgo(CChars* pszDest, int32 iDays);
+void		AppendCode(CChars* pszDest, uint16 uiCode);
+void		AppendDaysAgo(CChars* pszDest, int32 iDays);
+const char*	GetUnitPhrase(uint8 uiHomeKind);
 
 
 #endif // __BELONGINGS_CARD_H__

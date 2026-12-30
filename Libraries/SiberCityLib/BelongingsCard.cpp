@@ -234,7 +234,7 @@ static const char* GetHowPhrase(EKnownDoor eKnown, bool bSchool)
 // What a door's of, in one word or two.
 //
 //////////////////////////////////////////////////////////////////////////
-static const char* GetUnitPhrase(uint8 uiHomeKind)
+const char* GetUnitPhrase(uint8 uiHomeKind)
 {
 	switch (uiHomeKind)
 	{

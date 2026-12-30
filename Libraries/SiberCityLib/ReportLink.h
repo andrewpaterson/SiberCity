@@ -30,6 +30,7 @@ enum EReportLink
 	RL_Home,
 	RL_Post,		//Where they work or go to school.
 	RL_Vehicle,		//Where it's kept.
+	RL_Dead,		//Where they died.
 
 	RL_Max,
 };
@@ -40,7 +41,7 @@ struct SReportLink
 {
 	uint32	uiStart;
 	uint32	uiLength;
-	uint16	uiWho;		//Who it is, or whose home or work, or which vehicle.
+	uint16	uiWho;		//Who it is, or whose home or work, or which vehicle, or which of the dead (CPersonWorld::GetDead).
 	uint8	uiLink;		//EReportLink.
 };
 

@@ -723,6 +723,9 @@
     <ClCompile Include="DealerPlaces.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="DeathsCard.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -1312,6 +1315,9 @@
     </ClInclude>
     <ClInclude Include="DealerPlaces.h">
       <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="DeathsCard.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>

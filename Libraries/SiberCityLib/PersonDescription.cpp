@@ -35,17 +35,34 @@ const char* GetPersonFamily(CCityBehaviour* pcPeople, uint16 uiNamed) { return G
 
 //////////////////////////////////////////////////////////////////////////
 //
+// From the numbers that the town gave them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendNamed(CChars* pszDest, CCityBehaviour* pcPeople, uint32 uiGiven, uint16 uiNamed)
+{
+	pszDest->Append(GetGivenName(HashMix32(pcPeople->GetSeed() * 131 + uiGiven)))->Append(" ")->Append(GetPersonFamily(pcPeople, uiNamed));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they were called, whoever has their number now.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendDeadName(CChars* pszDest, CCityBehaviour* pcPeople, const SDead* psDead) { AppendNamed(pszDest, pcPeople, psDead->uiGiven, psDead->uiFamily); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A family has one name, and flatmates each have their own.  They keep it wherever they live.
 //
 //////////////////////////////////////////////////////////////////////////
 void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
-	uint32	uiSeed;
 	size	uiStart;
 
 	uiStart = pszDest->Length();
-	uiSeed = pcPeople->GetSeed();
-	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + pcPeople->GetGiven(uiWho))))->Append(" ")->Append(GetPersonFamily(pcPeople, pcPeople->GetNamed(uiWho)));
+	AppendNamed(pszDest, pcPeople, pcPeople->GetGiven(uiWho), pcPeople->GetNamed(uiWho));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

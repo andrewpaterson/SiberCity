@@ -164,6 +164,7 @@
     <ClCompile Include="CardPage.cpp" />
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
+    <ClCompile Include="DeathsPane.cpp" />
     <ClCompile Include="LevelsCanvasDraw.cpp" />
     <ClCompile Include="LinkText.cpp" />
     <ClCompile Include="MapCanvasDraw.cpp" />
@@ -177,6 +178,7 @@
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowOptions.h" />
     <ClInclude Include="CityWindowTick.h" />
+    <ClInclude Include="DeathsPane.h" />
     <ClInclude Include="LevelsCanvasDraw.h" />
     <ClInclude Include="LinkText.h" />
     <ClInclude Include="MapCanvasDraw.h" />

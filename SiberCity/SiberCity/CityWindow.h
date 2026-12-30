@@ -55,6 +55,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowTheme.h"
 #include "AreaCanvasDraw.h"
 #include "BelongingsPane.h"
+#include "DeathsPane.h"
 #include "CityWindowOptions.h"
 #include "LevelsCanvasDraw.h"
 #include "MapCanvasDraw.h"
@@ -98,6 +99,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
 //They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
 //
+//D shows who's died, where and of what (CDeathsPane), and each name's a link to where it was.
+//
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
 //
@@ -130,6 +133,7 @@ protected:
 	Ptr<CCornerPane>			mpCityPane;
 	Ptr<CCornerPane>			mpPersonPane;
 	Ptr<CCornerPane>			mpBelongingsPane;
+	Ptr<CCornerPane>			mpDeathsPane;
 	Ptr<CCornerPane>			mpKeysPane;
 	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>			mpMapKey;
@@ -143,6 +147,7 @@ protected:
 	Ptr<CLabel>					mpStatus;
 	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen,
 	Ptr<CBelongingsPane>		mpBelongings;	//and what they know and own.
+	Ptr<CDeathsPane>			mpDeaths;
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
@@ -205,6 +210,7 @@ public:
 	void	BelongingsPressed(CButton* pcButton);
 	void	PersonClosed(CCornerPane* pcPane);
 	void	BelongingsClosed(CCornerPane* pcPane);
+	void	DeathsClosed(CCornerPane* pcPane);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
 	void	GoLeftKey(SComponentInputEvent* psEvent);
@@ -215,6 +221,7 @@ public:
 	void	FewerLevelsKey(SComponentInputEvent* psEvent);
 	void	FollowKey(SComponentInputEvent* psEvent);
 	void	SightKey(SComponentInputEvent* psEvent);
+	void	DeathsKey(SComponentInputEvent* psEvent);
 	void	KeysKey(SComponentInputEvent* psEvent);
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
@@ -259,6 +266,7 @@ protected:
 	uint16	FindPointed(void);
 	void	ShowPerson(void);
 	void	ShowBelongings(void);
+	void	ShowDeaths(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	ShowMap(void);

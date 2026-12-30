@@ -1,5 +1,5 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
-Next: EconomyPlan.txt, whose four steps are being built since 2026-12-30; then a list of who died
+Next: EconomyPlan.txt, whose last step is being measured since 2026-12-30
 Waiting on the user: nothing
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -579,7 +579,6 @@ Still to come, when you want it
 Behaviour, each waiting for your word:
 1. The city's economy, which has a plan of its own: EconomyPlan.txt. Food money and keeping one's work are built. What's
    left is something to eat at work, more jobs, the city's books, and checking it all over ten weeks.
-2. A list of who died, where and of what.
 
 Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
 - Somebody going down when they're hit.
@@ -587,6 +586,15 @@ Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards
   (Part F).
+
+Who has died
+============
+Built 2026-12-30, on the user's word.
+- D opens a pane of whoever has died, the latest first: their name, how old they were, of what, how many days ago and
+  where, as in "Hospital" or "Street". Above them it says how many there are from each cause. H's pane has the key.
+- A name's a link to where it happened, and not to a person, as somebody else has their number before long.
+- It lists the latest 100 (DEATHS_LISTED). The city kept all of it already, so nothing that's saved has changed.
+- CDeathsCard has the facts, and CDeathsPane lays them out.
 
 Mended since
 ============

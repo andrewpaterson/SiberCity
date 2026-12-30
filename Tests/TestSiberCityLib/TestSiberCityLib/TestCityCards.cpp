@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/DeathsCard.h"
 #include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
@@ -35,6 +36,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CARDS_TIMES		4
 #define CARDS_MINUTES	100		//Between each of those.
 #define CARDS_LOGGED	150		//One in so many people.
+#define CARDS_DYING		4		//How many die for the card of them,
+#define CARDS_DYING_NEXT	53	//and how far apart their numbers are.
 #define CARDS_IN_VEHICLE	2	//Game cells from the nose of one to its middle, at most.
 
 
@@ -465,6 +468,75 @@ static void TestMoneyAndVehicles(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those who die one after the other are on it, the last first, with the names and places that they had.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDeathsCard(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CDeathsCard				cCard;
+	SDeathOnCard*			psDeath;
+	SReportLink				sLink;
+	CChars					aszNames[CARDS_DYING];
+	SPlace					asPlaces[CARDS_DYING];
+	CChars					szText;
+	uint16					uiWho;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CARDS_FROM, CARDS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	cCard.Init();
+	cCard.Make(pcPeople);
+	AssertInt(0, cCard.iDied);
+	AssertSize(0, cCard.asDeaths.NumElements());
+
+	uiWho = 0;
+	for (i = 0; i < CARDS_DYING; i++)
+	{
+		uiWho += CARDS_DYING_NEXT;
+		while (!pcPeople->GoDown(uiWho, (uint8)((i == 0) ? HB_Illness : HB_Shot)))
+		{
+			uiWho++;
+		}
+		aszNames[i].Init();
+		AppendPersonName(&aszNames[i], pcPeople, uiWho);
+		pcPeople->FindHurt(uiWho)->uiUntil = pcPeople->GetNow();
+		TickMinutes(&pSimulation, 2);
+		AssertTrue(pcPeople->IsDead(uiWho));
+		asPlaces[i] = pcPeople->GetPlace(uiWho);
+	}
+	cCard.Make(pcPeople);
+	AssertInt(CARDS_DYING, cCard.iDied);
+	AssertSize(CARDS_DYING, cCard.asDeaths.NumElements());
+	AssertInt(1, cCard.aiBy[HB_Illness]);
+	AssertInt(CARDS_DYING - 1, cCard.aiBy[HB_Shot]);
+	szText.Init();
+	cCard.AppendCauses(&szText);
+	AssertString("4 so far: 1 from an illness, 3 from being shot", szText.Text());
+	for (i = 0; i < CARDS_DYING; i++)
+	{
+		psDeath = cCard.asDeaths.Get(CARDS_DYING - 1 - i);
+		szText.Set("");
+		AppendDeadName(&szText, pcPeople, pcPeople->GetDead(psDeath->uiDead));
+		AssertString(aszNames[i].Text(), szText.Text());
+		AssertString((i == 0) ? "an illness" : "being shot", psDeath->szBy);
+		AssertInt(0, psDeath->iDays);
+		AssertTrue(psDeath->szPlace[0] != 0);
+		sLink.uiWho = psDeath->uiDead;
+		sLink.uiLink = RL_Dead;
+		AssertTrue(asPlaces[i].Is(GetReportLinkPlace(pcPeople, &sLink)));
+		gcLogger.Info2(szText.Text(), ", ", IntToString((int32)psDeath->uiYears), ", from ", psDeath->szBy, ": ", psDeath->szPlace, NULL);
+		aszNames[i].Kill();
+	}
+	szText.Kill();
+	cCard.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -481,6 +553,7 @@ void TestCityCards(void)
 	cMaker.Make(2, 192, 160);
 	TestPeoplesCards(&cMaker);
 	TestMoneyAndVehicles(&cMaker);
+	TestDeathsCard(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

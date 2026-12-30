@@ -47,6 +47,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 	"Wheel, gauge, or Page Up, Page Down: storeys.\n" \
 	"F: follow who's under the pointer.\n" \
 	"G: go to something that's going on.\n" \
+	"D: who has died, where and of what.\n" \
 	"Z: near or far.\n" \
 	"M: map's colours.\n" \
 	"N: new city.\n" \
@@ -66,7 +67,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_FONT_SIZE			13.0f
 #define CITY_WINDOW_BOLD				600.0f	//The weight of it.
 #define CITY_WINDOW_KEYS_WIDTH			340
-#define CITY_WINDOW_KEYS_HEIGHT			460
+#define CITY_WINDOW_KEYS_HEIGHT			500
+#define CITY_WINDOW_DEATHS_WIDTH		300
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
 #define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
 #define CITY_WINDOW_FRAME_MILLISECONDS	16		//The city's drawn as often as this, with what moves between where it was and is.
@@ -307,6 +309,14 @@ void CCityWindow::AddPanes(void)
 	mpBelongingsPane->GetClosedEvent()->Add(this, &CCityWindow::BelongingsClosed);
 	mpBelongingsPane->SetShown(false);
 
+	mpDeaths = OTMalloc<CDeathsPane>(mpWindow, mpTheme, mpFontFamily);
+	mpDeaths->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
+	mpDeathsPane = AddPane("Who has died", mpDeaths, true, CRN_TopRight);
+	mpDeathsPane->SetContentSize(CITY_WINDOW_DEATHS_WIDTH, CITY_WINDOW_PANE_HEIGHT);
+	mpDeathsPane->SetSharesHeight(true);
+	mpDeathsPane->GetClosedEvent()->Add(this, &CCityWindow::DeathsClosed);
+	mpDeathsPane->SetShown(false);
+
 	mpMapNote = MakeLabel(TC_Icon, "");
 	mpMapKey = OTMalloc<CMapKeyPane>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), mpTheme->GetColour(TC_Icon));
 	mpMapKey->SetInsets(CITY_WINDOW_GAP, 0, CITY_WINDOW_GAP * 2, 0);
@@ -366,6 +376,7 @@ void CCityWindow::AddKeys(void)
 	mpCorners->AddInputAction(IAF_KeyDown, "Page Down", this, &CCityWindow::FewerLevelsKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "D", this, &CCityWindow::DeathsKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "H", this, &CCityWindow::KeysKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
 	mpCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
@@ -407,6 +418,7 @@ void CCityWindow::Class(void)
 	M_Pointer(mpCityPane);
 	M_Pointer(mpPersonPane);
 	M_Pointer(mpBelongingsPane);
+	M_Pointer(mpDeathsPane);
 	M_Pointer(mpKeysPane);
 	M_Pointer(mpMapNote);
 	M_Pointer(mpMapKey);
@@ -420,6 +432,7 @@ void CCityWindow::Class(void)
 	M_Pointer(mpStatus);
 	M_Pointer(mpPerson);
 	M_Pointer(mpBelongings);
+	M_Pointer(mpDeaths);
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
@@ -602,9 +615,13 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 	{
 		ShowStatus();
 	}
-	if ((mpSimulation->GetMinute() != iMinute) && IsAnyChosen())
+	if (mpSimulation->GetMinute() != iMinute)
 	{
-		ShowPerson();
+		if (IsAnyChosen())
+		{
+			ShowPerson();
+		}
+		ShowDeaths();
 	}
 }
 
@@ -884,6 +901,7 @@ void CCityWindow::ShowArea(void)
 	}
 	ShowStatus();
 	ShowPerson();
+	ShowDeaths();
 }
 
 
@@ -1207,6 +1225,15 @@ void CCityWindow::BelongingsClosed(CCornerPane* pcPane)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::DeathsClosed(CCornerPane* pcPane) { mpWindow->GetFocus()->SetFocus(mpAreaCanvas); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The keys are the city's again, as they are once either of the buttons has been pressed.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1484,6 +1511,25 @@ void CCityWindow::ShowBelongings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing's looked for while it isn't shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowDeaths(void)
+{
+	CDeathsCard	cCard;
+
+	if (mpDeathsPane->IsShown())
+	{
+		cCard.Init();
+		cCard.Make(mpSimulation->GetBehaviour());
+		mpDeaths->Show(&cCard, mpSimulation->GetBehaviour());
+		cCard.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Let go, or another window is the active one.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1560,6 +1606,20 @@ void CCityWindow::FewerLevelsKey(SComponentInputEvent* psEvent)
 void CCityWindow::FollowKey(SComponentInputEvent* psEvent) { FollowPointed(); }
 void CCityWindow::SightKey(SComponentInputEvent* psEvent) { GoToSight(); }
 void CCityWindow::KeysKey(SComponentInputEvent* psEvent) { mpKeysPane->SetShown(!mpKeysPane->IsShown()); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::DeathsKey(SComponentInputEvent* psEvent)
+{
+	mpDeathsPane->SetShown(!mpDeathsPane->IsShown());
+	ShowDeaths();
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
