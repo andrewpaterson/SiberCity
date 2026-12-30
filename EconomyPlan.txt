@@ -1,6 +1,6 @@
-Status: in progress 2026-12-30 - food money, keeping one's work, eating at work, hiring and the city's books are built
-Next: step 4, check it all
-Waiting on the user: nothing; they gave the word for the rest on 2026-12-30
+Status: built 2026-12-30 - all four steps are built and measured; not run on Windows yet
+Next: nothing, unless the question is answered with a yes
+Waiting on the user: one question, at the end: whether those without work can move nearer to it
 
 SiberCity Economy Plan
 ======================
@@ -107,17 +107,33 @@ The city's books (step 3)
 - Hiring (step 2) brings money in from outside too: some 10,000 a week more in city 6 after five weeks, on top of 117,000,
   for 20 more posts.
 
-Still to build
-==============
-4. Check it all
----------------
-- Whether people still get stuck in city 8. Before the sackings were mended, but with the food money, about 300 stood
-  on their way to a toilet in weeks nine and ten and 671 were hungry. Without the food money that hadn't happened.
-  Nobody knows why yet.
-- Ten weeks of cities 5 to 8 and four weeks of the big one: at work, hungry and how many of those are children, the
-  city's money, shops shut, owners' money, and that every household's whole and the money adds up.
-- How fast it is: the big city took 2.62 ms a tick before any of this.
-- The docs, this plan's status lines, and every Windows suite.
+Checked over ten weeks (step 4)
+-------------------------------
+With all four steps, the mends below and what the other sessions had put on main by then.
+- Hungry at the evening count in week four: 50 in city 5, 71 in city 6, 70 in city 7, 81 in city 8, and 544 in the big city.
+  Before the food money it was 247 in city 6, 158 in city 8 and 1,087 in the big one.
+- In week ten: 55, 101, 69 and 83. City 6 still goes up a little each week. Its hungry have no work and no money.
+- Children among the hungry, at nine on the last evening of week four: 54 of 88 in city 5, 9 of 119 in city 6, 20 of 207 in
+  city 7 and 26 of 136 in city 8.
+- At work in week four: 421, 369, 270 and 381, and 2,947 in the big city.
+- The city's money after ten weeks: 730,000, 172,000, 756,000 and 223,000. The big city had 2,125,000 after four.
+- No more than 3 businesses were shut at any week's end in the small cities, and 5 in the big one.
+- The richest hundredth of homes have 13 to 17 of 100 of what all homes have by week ten, and it was 7 to 12 after one.
+- Every household was whole and the money added up in every week.
+- Speed: the steps cost nothing that could be measured. The big city took 8.7 to 9.2 ms of one processor a tick before them
+  and 9.0 with them. With what came from main it's 6.3. The 2.62 ms from before were on the clock, which can't be compared
+  while other programs run.
+
+Why people got stuck
+--------------------
+It was the traffic, and not the toilets. It came in city 5 in week ten this time, and 240 never got to bed or to a toilet.
+- An ambulance had stood in the road for two days. A bus that was going round it couldn't go on, as another bus and a
+  scooter before it had pulled over for a second ambulance with its lights on. That one was behind the first bus. So all of
+  them waited for each other for good, more buses came up behind, and nobody on foot could cross.
+- Nobody makes way now when what's between them and the one with its lights on is going round something in the road.
+- A crew left what they'd come in if it was within 60 cells of where it belongs. They drive it back from the road now, and
+  what's still there on the hour goes to its own place, unless somebody would see it go (CCityBehaviour::ClearRoads).
+- Eight towns (seeds 5 to 12) had nothing standing for as long as six hours in ten weeks after it.
 
 Seen on the way
 ---------------
@@ -141,17 +157,14 @@ To go on with it on another computer
   anything goes on main, and TestCityDeciding, TestCityThreads and TestCityDrives in Debug as well.
 - Nothing's pushed without the user's word, and there's no Co-Authored-By line on commits.
 - Any change to what's saved needs the next CITY_FILE_VERSION, 64 by now (CityFormat.h).
-- The folder EconomyPlan has the programs that the numbers above are from, as text. They're quick work and not built
-  by any project. Each is one file to build by itself against the test's libraries (TestLib, ThreadLib, BaseLib,
-  StandardLib, SupportLib, ProceduralLib and SiberCityLib), and each says what it's given at its top:
-  - Month: week by week, who's at work, asleep and hungry and how poor, the city's money, crimes and what doesn't add
-    up. `Month 6 192 2000 28 3` is city 6 for four weeks.
-  - Books: each week, who has the money, what came from outside, and how many posts and people without work there are.
-  - Churn: who gets and loses a post, and why.
-  - Late: everybody's way to work, by how late they are.
-  - Morning: what those who are very late did, line by line.
-- The folder goes when the plan's finished.
+- The programs that the numbers above are from were in the folder EconomyPlan, which went when the last step was built.
+  They're in git before that.
 
 Questions for you
 =================
-None are open.
+1. Should those without work be able to move nearer to it? Cities 6 and 8 have work that nobody does and many who have none,
+   but hardly any of them live within three hours of it (Hiring, above).
+   - Claude's recommendation: yes. A firm with room takes somebody on wherever they live if there's a home that they can pay
+     for within reach of it, and they move there first.
+   - Or there could be more work where they live, which means that cities are laid out differently.
+   - Or it stays as it is, as a poor part of the city that work doesn't reach.
