@@ -169,7 +169,6 @@ static void TestMuggings(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iStopped > 0);
 	AssertTrue(sSeen.iRobbed * 2 > sSeen.iBegun);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 
@@ -265,7 +264,6 @@ static void TestShopThefts(CCityMaker* pcMaker)
 		{
 		}
 		pSimulation = NULL;
-		ORoot()->RemoveAll();
 	}
 	gcLogger.Info2("Of ", IntToString(sSeen.iBegun), " in shops ", IntToString(sSeen.iTaken), " came away with something, ", IntToString(sSeen.iKept), " have it still, and ", IntToString(sSeen.iChased), " were run after", NULL);
 	AssertTrue(sSeen.iBegun >= TEST_THEFTS_LEAST * TEST_THEFT_DAYS);
@@ -387,7 +385,6 @@ static void TestBurglaries(CCityMaker* pcMaker)
 	AssertTrue(sSeen.iLooked > 0);
 	AssertTrue(iFound > 0);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 

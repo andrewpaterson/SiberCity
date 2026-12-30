@@ -322,7 +322,6 @@ static void TestPrisonStaff(CCityMaker* pcMaker, size uiPrison)
 	AssertTrue(iOthers > 0);
 	AssertInt(0, iLive);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 
@@ -446,7 +445,6 @@ static void TestLifeInPrison(CCityMaker* pcMaker, size uiPrison)
 	AssertInt(0, sSeen.iLate);
 	AssertTrue(sSeen.iGoing / iIn < 360);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 

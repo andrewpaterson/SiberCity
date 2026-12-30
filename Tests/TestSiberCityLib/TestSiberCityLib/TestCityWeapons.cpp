@@ -371,7 +371,6 @@ void TestCityWeapons(void)
 	TestAfraid(pSimulation);
 	TestShotsInStreets(pSimulation);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 	cMaker.Kill();
 
 	ImageChannelDescriptorKill();

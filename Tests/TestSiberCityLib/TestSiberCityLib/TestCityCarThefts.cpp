@@ -199,7 +199,6 @@ static void TestCarThefts(CCityMaker* pcMaker)
 	AssertInt(0, iAway);
 	AssertTrue(iFetched > 0);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 

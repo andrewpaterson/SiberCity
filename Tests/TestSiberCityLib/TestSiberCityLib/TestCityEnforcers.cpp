@@ -89,7 +89,6 @@ static void TestMadeWhole(CCityMaker* pcMaker)
 	}
 	AssertInt(0, iWrong);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 
@@ -351,7 +350,6 @@ void TestCityEnforcers(void)
 	TestWhoIsAnEnforcer(pSimulation->GetBehaviour());
 	TestStandsInStreets(&pSimulation);
 	pSimulation = NULL;
-	ORoot()->RemoveAll();
 	cMaker.Kill();
 
 	ImageChannelDescriptorKill();
