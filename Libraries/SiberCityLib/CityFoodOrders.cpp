@@ -427,7 +427,7 @@ void CCityBehaviour::PassFoodOrders(void)
 	{
 		psOrder = masFoodOrders.Get(ui - 1);
 		uiMinutes = GetMinuteOfAll() - psOrder->uiSince;
-		bOver = (GetCreature(psOrder->uiWho)->uiLife != CLF_Well) || (uiMinutes > (psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
+		bOver = (GetCreature(psOrder->uiWho)->uiLife != CLF_Well) || (uiMinutes > (uint32)(psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
 		bOver = bOver || (psOrder->bHome && !psOrder->bBrought && (psOrder->uiCourier == BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(GetPlace(psOrder->uiWho)), GetPlaceCell(GetCreature(psOrder->uiWho)->sHome)) > ORDER_ABOUT));
 		if (bOver)
 		{
