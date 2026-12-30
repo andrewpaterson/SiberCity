@@ -48,7 +48,8 @@ struct SCommute
 	SInt32Vec2	sWork;
 	int32		iFar;		//Between them, 0 if nobody goes to any,
 	int32		iTicks;		//and how long it takes without a car.
-	bool		bTeen;		//One of them is a teenager.
+	bool		bTeen;		//One of them is a teenager,
+	bool		bChild;		//or a small child.
 };
 
 
@@ -153,9 +154,10 @@ protected:
 	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
 	void			AddForSale(uint32 uiSeed);
 	void			AddCouriers(CCityHomes* pcHomes, uint32 uiSeed);
-	void			AddSecondScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
-	bool			AddScooter(uint16 uiPlace, uint16 uiHousehold, uint32 uiChance);
+	void			AddSecondScooters(CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	bool			AddScooter(SInt32Vec2 sHome, int32 iFar, uint16 uiHousehold, uint32 uiChance);
 	void			AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	void			AddScootersFor(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed, int32 iFar, int32 iLeast, size* puiMay);
 	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
 	size			NumFree(uint8 uiFor = PARKING_FOR_ANY);
 };

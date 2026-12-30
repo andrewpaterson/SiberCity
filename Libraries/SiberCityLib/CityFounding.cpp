@@ -443,7 +443,9 @@ void CCityFounding::AddVehicles(void)
 			continue;
 		}
 		psCommute = asCommutes.Get(psPerson->uiHousehold);
+		psCommute->sHome = mpcPeople->GetHomeCell(uiWho);
 		psCommute->bTeen = psCommute->bTeen || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Teen);
+		psCommute->bChild = psCommute->bChild || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child);
 		if ((psPerson->uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiAge < CAG_Grown))
 		{
 			continue;
@@ -453,7 +455,6 @@ void CCityFounding::AddVehicles(void)
 		iMost = GetRideMost(&mpcPeople->GetPost(psPerson->uiPost)->sHours);
 		if (iFar > psCommute->iFar)
 		{
-			psCommute->sHome = mpcPeople->GetHomeCell(uiWho);
 			psCommute->sWork = sWork;
 			psCommute->iFar = iFar;
 			iRide = mpcPeople->GetRideTicks(psCommute->sHome, sWork);

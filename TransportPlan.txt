@@ -1,8 +1,8 @@
 Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: what follows from the user's answers about scooters of 2026-12-30, at the end of step 14. They said to build all of it
-  the same day; it's paused, part built. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
+Next: couriers and the food they bring, the last of what follows from the user's answers of 2026-12-30 (step 14). And
+  PixelLab's paintings of the scooter, the ticket booth and the scooter shop, on PixelLabList.txt
 Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
@@ -393,17 +393,47 @@ C. Scooters
     - 35 in 100 who'd go by scooter still find nowhere near to leave it, where it was 31. By car it's 31, where it was 35.
     - The city's file has a new version, 64.
 
-    In this order, with the same six cities measured after each: two vehicles to a household; the shop and the price;
-    families; couriers and the food they bring.
-    Paused by the user on 2026-12-30:
-    - Places on the pavement: built, measured and on main. In one of eight towns 62 gang members were counted off their
-      streets, against none on main before it, and that hasn't been looked into.
-    - Two vehicles to a household: built and on main, where all 136 suites pass. The six cities haven't been measured.
-    - The shop and the price: written, on the branch scooter only. It has no tests yet, and only two suites have been run on
-      it. TestCityDashing trips there as too few people run in the road in its town (line 118), which one town in eight does
-      on main too. PRICE_OF_SCOOTER is 200, PlaceScooterShops picks the lots, and PutShopBays puts what's for sale on the
-      pavement. The city's file is version 65.
-    - Families, and couriers and the food they bring: not started.
+    Built 2026-12-30: two vehicles to a household, a shop for scooters, and families.
+    - One in ten households with a car has a scooter as well, or one in five with a teenager. Whoever goes somewhere takes
+      whichever suits them, so two of them can be out at once.
+    - A scooter shop sells them and car dealers don't: one in a small city and two in a big one, on a lot with room before
+      it, by a main street if there is one. What it has for sale stands on the pavement, up to 8. A new one costs 200, and
+      the shop buys an old one back for half its price and sells it on.
+    - A shop with less than half of what it has room for gets a new one from outside the city each morning, for half its
+      price, unless fewer than one in six of the places for scooters are free. Without that it would soon have none.
+    - Those with a small child and no car choose a scooter first. A small child goes along on it to school and home again,
+      or to the shops, one at a time, and the driver waits for it. Any other way counts as twice as long to a parent with a
+      small child, or they'd walk with it as before. A child who came along to a shop goes home with its parent.
+    - Schools have up to four places for scooters by them and shops up to two, kept for whoever comes there: with no
+      place near, parents couldn't go by scooter at all.
+    - In the test towns 20 to 40 in 100 of the households with a small child and no car have a scooter, and 1 to 3 in 100 of
+      the others without a car.
+    - The six cities from 6:00 to 22:00, before (with two vehicles to a household) and after. How often a small child is
+      seen on a scooter, which the user asked for, is the last line:
+                                         Before   After
+        Households' scooters             988      1,049
+        Couriers' scooters               259      266
+        Households' cars                 6,428    6,439
+        Households with a car and more   413      358
+        Trips by scooter                 359      617
+        Trips by household car           825      854
+        Couriers' trips                  530      565
+        Trips by van and truck           1,081    1,003
+        Got on a bus                     6,709    6,499
+        Got on a train                   888      853
+        Fares taken                      15,006   14,722
+        Traffic's speed, km/h            36.7     35.8
+        Of its time spent standing       12.0%    13.6%
+        Small children who rode behind   3        73
+    - Found on the way and put right: a scooter was sometimes given to somebody whose nearest place for it was too long a
+      walk round from their home, so they never rode it.
+    - Tests that counted on what happens to happen in one town in a day wait for it longer now, or are looser. Each was run
+      in eight towns on this and on main first, and failed as often on both. But the one of stalls failed more often here:
+      it counted couriers as serving at their stall, and they're out more than they were. It leaves them out now.
+    - The city's file has a new version, 65.
+
+    Left: couriers and the food they bring. And in one of eight towns 62 gang members were counted off their streets with
+    the places on the pavements, against none on main before them: it hasn't been looked into.
 
 What it touches
 ---------------

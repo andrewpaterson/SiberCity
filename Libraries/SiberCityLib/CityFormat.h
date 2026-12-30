@@ -363,6 +363,7 @@ DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 #define PARKING_FOR_SALE	0xfe	//Only for what a car dealer has for sale,
 #define PARKING_FOR_OLD		0xfd	//or one that sells cars which have been driven for years.
 #define PARKING_FOR_SCOOTERS	0xfa	//Only for what a scooter shop has for sale, on the pavement.
+#define PARKING_FOR_CALLS	0xf9	//A scooter's, by a school or shops, for whoever comes there: nobody keeps theirs in it at home.
 #define PARKING_FOR_HELP	0xfc	//At the kerb, for ambulances and the police's cars to stop.
 #define PARKING_IN_ROAD		0xfb	//In a lane, where nobody parks: only an ambulance stops there, for somebody it can't get nearer to.
 

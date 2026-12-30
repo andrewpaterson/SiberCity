@@ -113,6 +113,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestParkingPlaces) \
 	SUITE(TestScooterBays) \
 	SUITE(TestTwoVehicles) \
+	SUITE(TestCityChildren) \
 	SUITE(TestDriveWays) \
 	SUITE(TestCityDrives) \
 	SUITE(TestCityDeliveries) \

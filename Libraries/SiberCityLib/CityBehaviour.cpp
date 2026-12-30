@@ -905,6 +905,7 @@ void CCityBehaviour::Tick(void)
 	PassShotsFired();
 	PassFightsSeen();
 	PassLifts();
+	PassChildren();
 	mcDrives.Tick();
 	mcCrews.Tick();
 	mcStaff.Tick();

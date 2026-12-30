@@ -105,7 +105,7 @@ bool IsInScooterBay(CCityLayout* pcLayout, const SParkingPlace* psPlace) { retur
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsKeptForSale(uint8 uiKeptFor) { return (uiKeptFor == PARKING_FOR_SALE) || (uiKeptFor == PARKING_FOR_OLD) || (uiKeptFor == PARKING_FOR_SCOOTERS); }
-bool IsForScooters(uint8 uiKeptFor) { return (uiKeptFor == VK_Scooter) || (uiKeptFor == PARKING_FOR_SCOOTERS); }
+bool IsForScooters(uint8 uiKeptFor) { return (uiKeptFor == VK_Scooter) || (uiKeptFor == PARKING_FOR_SCOOTERS) || (uiKeptFor == PARKING_FOR_CALLS); }
 
 
 //////////////////////////////////////////////////////////////////////////

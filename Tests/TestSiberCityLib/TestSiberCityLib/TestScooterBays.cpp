@@ -127,6 +127,7 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 	SInt32Vec2						sAlong;
 	SInt32Vec2						sTail;
 	size							ui;
+	bool							bSale;
 
 	cPaths.Init();
 	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
@@ -160,16 +161,17 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		psSeen->iScooters += (psPlace->uiKeptFor == VK_Scooter) ? 1 : 0;
+		bSale = IsKeptForSale(psPlace->uiKeptFor);
+		psSeen->iScooters += (IsForScooters(psPlace->uiKeptFor) && !bSale) ? 1 : 0;
 		if (!IsInScooterBay(&pcMaker->mcLayout, psPlace))
 		{
 			continue;
 		}
-		psSeen->iBays++;
+		psSeen->iBays += bSale ? 0 : 1;
 		eKerb = GetSideAfter(psPlace->uiFacing);
 		sAlong = GetSideStep((ECitySide)psPlace->uiFacing);
 		sRoad = GetBeside(psPlace->uiX, psPlace->uiY, eKerb);
-		psSeen->iMain += (pcMaker->mcLayout.GetGround(sRoad.x, sRoad.y) == CG_Arterial) ? 1 : 0;
+		psSeen->iMain += ((pcMaker->mcLayout.GetGround(sRoad.x, sRoad.y) == CG_Arterial) && !bSale) ? 1 : 0;
 		psSeen->iWrong += (pcMaker->mcLayout.GetGround(sRoad.x, sRoad.y) <= CG_Street) ? 0 : 1;
 		psSeen->iShut += *auiParked.Get(pcMaker->mcLayout.GetCellIndex(sRoad.x, sRoad.y));
 		psSeen->iDoors += *auiDoors.Get(pcMaker->mcLayout.GetCellIndex(psPlace->uiX, psPlace->uiY));

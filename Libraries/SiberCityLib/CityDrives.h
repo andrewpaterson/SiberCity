@@ -125,6 +125,7 @@ public:
 	CVehicleDoors*	GetDoors(void);
 	bool			HasDoors(uint16 uiVehicle);
 	int32			GetSeats(uint16 uiVehicle);
+	bool			HasRoom(uint16 uiVehicle);
 	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
 
 protected:
@@ -148,7 +149,7 @@ protected:
 	int32		GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
 	uint8		FindRider(SCityDrive* psDrive, uint16 uiWho);
 	void		RemoveRider(SCityDrive* psDrive, uint8 uiRider);
-	bool		IsWaiting(SCityDrive* psDrive);
+	bool		IsWaiting(uint16 uiVehicle);
 	void		SetOff(uint16 uiVehicle);
 	void		End(uint16 uiVehicle);
 };

@@ -157,7 +157,6 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop)
 {
-	SInvite*	psInvite;
 	SCreature*	psOther;
 	bool		bAtHome;
 
@@ -180,9 +179,22 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 	{
 		return false;
 	}
+	return Invite(uiWho, uiOther, (uint16)((uiTask == PTA_EatAtHome) ? (uint16)PTA_JoinMeal : uiTask), uiShop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if they'd sooner do something else.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop)
+{
+	SInvite*	psInvite;
+
 	psInvite = GetInvite(uiOther);
 	psInvite->uiBy = uiWho;
-	psInvite->uiTask = (uint16)((uiTask == PTA_EatAtHome) ? (uint16)PTA_JoinMeal : uiTask);
+	psInvite->uiTask = uiTask;
 	psInvite->uiShop = uiShop;
 	psInvite->uiUntil = (uint16)(muiNow + ASK_LASTS);
 	psInvite->bBegun = false;
@@ -306,7 +318,7 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 		return true;
 	}
 	uiTask = GetTaskOf(psInvite->uiBy);
-	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal));
+	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (((uiTask != PTA_Shop) && (uiTask != PTA_Fetch)) || (psInvite->uiTask != PTA_GoAlong));
 }
 
 
@@ -340,6 +352,11 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 	uint8		uiNeed;
 
 	psInvite = GetInvite(uiWho);
+	if (psInvite->uiTask == PTA_GoAlong)
+	{
+		psWant->Init(PTA_GoAlong, ALONG_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, psInvite->uiBy);
+		return psInvite->bBegun || !IsDoneOut(psInvite->uiBy);
+	}
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));
 	uiOffer = (!mpSteps->IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask)) ? mpSteps->Get(uiWho)->sWant.uiOffer : ITEM_NONE;
 	if ((uiOffer == ITEM_NONE) && (psInvite->uiShop != BEHAVIOUR_NONE))

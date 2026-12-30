@@ -169,7 +169,7 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 		{
 			psPost = pcPeople->GetPost(uiPost);
 			uiArea = psPost->uiWorkplace;
-			if ((uiArea != POST_NO_WORKPLACE) && (psPost->uiWho != BEHAVIOUR_NONE) && pcHomes->IsStall(uiArea) && IsWellWithin(pcPeople, psPost))
+			if ((uiArea != POST_NO_WORKPLACE) && (psPost->uiWho != BEHAVIOUR_NONE) && pcHomes->IsStall(uiArea) && !pcPeople->IsCourier(psPost->uiWho) && IsWellWithin(pcPeople, psPost))
 			{
 				iDue++;
 				iThere += pcPeople->GetPlace(psPost->uiWho).Is(psPost->sPlace) ? 1 : 0;

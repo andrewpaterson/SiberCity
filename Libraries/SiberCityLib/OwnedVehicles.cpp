@@ -70,7 +70,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCOOTER_BY_CAR		10		//And of 100 with a car, how many have one besides it,
 #define SCOOTER_FOR_TEEN	20		//or with a teenager.
 #define SCOOTER_COMMUTE		60		//Game cells to work: of those who go as far as that, those who go about the farthest choose first,
-#define SCOOTER_LIKELIER	2		//and they're so many times likelier to have one.
+#define SCOOTER_LIKELIER	2		//and they're so many times likelier to have one, as are those with a small child.
+#define SCOOTER_FAMILIES	-1		//Whoever has a small child, however far they go to work.
 #define SCOOTERS_FREE		3		//One in so many of the places for scooters is left free, to go to.
 
 #define COMMUTE_NEAR		60		//Game cells: those who work nearer than this don't drive there.
@@ -542,6 +543,7 @@ uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iF
 		return uiOwn;
 	}
 	uiKept = HasBeacons(masVehicles.Get(uiVehicle)->uiKind) ? FindPlace(sNear, iFar, PARKING_FOR_HELP) : (uint16)BEHAVIOUR_NONE;
+	uiKept = ((masVehicles.Get(uiVehicle)->uiKind == VK_Scooter) && !bBack) ? FindPlace(sNear, iFar, PARKING_FOR_CALLS) : uiKept;
 	uiAny = FindPlaceOfKind(masVehicles.Get(uiVehicle)->uiKind, sNear, iFar);
 	return ((uiKept != BEHAVIOUR_NONE) && ((uiAny == BEHAVIOUR_NONE) || (GetAway(uiKept, sNear) <= GetAway(uiAny, sNear) + KEPT_FARTHER))) ? uiKept : uiAny;
 }
@@ -562,7 +564,7 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if ((uiKind == PARKING_FOR_ANY) || (uiKind == VK_Scooter) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
+		if ((uiKind == PARKING_FOR_ANY) || IsForScooters(uiKind) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}
@@ -724,7 +726,7 @@ void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHousehol
 	{
 		Release(*auiAtWork.Get(uiOf));
 	}
-	AddSecondScooters(pcHomes, pcHouseholds, pasCommutes, uiSeed);
+	AddSecondScooters(pcHouseholds, pasCommutes, uiSeed);
 	AddScooters(pcHomes, pcHouseholds, pasCommutes, uiSeed);
 	AddForSale(uiSeed);
 	auiDwellings.Kill();
@@ -758,10 +760,9 @@ int32 GetScooterChance(uint8 uiHomeKind)
 // For a few of those who have a car, and for more of them if there's a teenager to go on it.
 //
 //////////////////////////////////////////////////////////////////////////
-void COwnedVehicles::AddSecondScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
+void COwnedVehicles::AddSecondScooters(CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
 {
 	SDwelling*	psDwelling;
-	SInt32Vec2	sHome;
 	uint32		uiChance;
 	uint16		ui;
 
@@ -773,62 +774,89 @@ void COwnedVehicles::AddSecondScooters(CCityHomes* pcHomes, CHouseholds* pcHouse
 		{
 			continue;
 		}
-		sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
-		AddScooter(FindPlace(sHome, gaiScooterFar[NUM_ROWS(gaiScooterFar) - 1], VK_Scooter), psDwelling->uiHousehold, uiChance);
+		AddScooter(pasCommutes->Get(psDwelling->uiHousehold)->sHome, gaiScooterFar[NUM_ROWS(gaiScooterFar) - 1], psDwelling->uiHousehold, uiChance);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// In a place at most iFar from their home, that isn't a long walk round to.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool COwnedVehicles::AddScooter(uint16 uiPlace, uint16 uiHousehold, uint32 uiChance) { return Add(uiPlace, VK_Scooter, VO_Household, uiHousehold, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))); }
+bool COwnedVehicles::AddScooter(SInt32Vec2 sHome, int32 iFar, uint16 uiHousehold, uint32 uiChance)
+{
+	uint16	uiPlace;
+
+	uiPlace = FindPlace(sHome, iFar, VK_Scooter);
+	if ((uiPlace == BEHAVIOUR_NONE) || ((mpcDriveWays != NULL) && !mpcDriveWays->IsWalkShort(uiPlace, sHome)))
+	{
+		return false;
+	}
+	return Add(uiPlace, VK_Scooter, VO_Household, uiHousehold, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS)));
+}
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// For those who've no car, first those who go far to work, the farthest before the others, and then anybody, until only so many of the
-// places for scooters are free.
+// For those who've no car: first those with a small child, then those who go far to work, the farthest before the others, and then anybody, until
+// only so many of the places for scooters are free.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
 {
-	SDwelling*	psDwelling;
-	SInt32Vec2	sHome;
-	uint32		uiChance;
-	size		uiMay;
-	uint16		ui;
-	size		uiRound;
-	int32		iLeast;
-	int32		iFar;
-	bool		bFar;
+	size	uiMay;
+	size	uiRound;
+	int32	iLeast;
 
 	uiMay = NumFree(VK_Scooter);
 	uiMay -= uiMay / SCOOTERS_FREE;
 	for (uiRound = 0; uiRound < NUM_ROWS(gaiScooterFar); uiRound++)
 	{
+		AddScootersFor(pcHomes, pcHouseholds, pasCommutes, uiSeed, gaiScooterFar[uiRound], SCOOTER_FAMILIES, &uiMay);
+	}
+	for (uiRound = 0; uiRound < NUM_ROWS(gaiScooterFar); uiRound++)
+	{
 		for (iLeast = COMMUTE_FARTHEST; iLeast >= 0; iLeast -= COMMUTE_BAND)
 		{
-			for (ui = 0; (ui < pcHouseholds->NumDwellings()) && (uiMay > 0); ui++)
-			{
-				psDwelling = pcHouseholds->GetDwelling(ui);
-				if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (FindOf(psDwelling->uiHousehold) != NULL))
-				{
-					continue;
-				}
-				iFar = pasCommutes->Get(psDwelling->uiHousehold)->iFar;
-				bFar = iFar >= SCOOTER_COMMUTE;
-				uiChance = HashMix32(uiSeed * 227 + ui);
-				if (((iFar / COMMUTE_BAND * COMMUTE_BAND != iLeast) && ((iFar < COMMUTE_FARTHEST) || (iLeast != COMMUTE_FARTHEST))) || ((int32)(uiChance % 100) >= GetScooterChance(pcHomes->GetArea(ui)->uiKind) * (bFar ? SCOOTER_LIKELIER : 1)))
-				{
-					continue;
-				}
-				sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
-				uiMay -= AddScooter(FindPlace(sHome, gaiScooterFar[uiRound], VK_Scooter), psDwelling->uiHousehold, uiChance) ? 1 : 0;
-			}
+			AddScootersFor(pcHomes, pcHouseholds, pasCommutes, uiSeed, gaiScooterFar[uiRound], iLeast, &uiMay);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who go from iLeast game cells to a band more than that, or SCOOTER_FAMILIES, with a place at most iFar from their home.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::AddScootersFor(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed, int32 iFar, int32 iLeast, size* puiMay)
+{
+	SDwelling*	psDwelling;
+	SCommute*	psCommute;
+	uint32		uiChance;
+	uint16		ui;
+	int32		iLikelier;
+
+	for (ui = 0; (ui < pcHouseholds->NumDwellings()) && (*puiMay > 0); ui++)
+	{
+		psDwelling = pcHouseholds->GetDwelling(ui);
+		if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (FindOf(psDwelling->uiHousehold) != NULL))
+		{
+			continue;
+		}
+		psCommute = pasCommutes->Get(psDwelling->uiHousehold);
+		if ((iLeast == SCOOTER_FAMILIES) ? !psCommute->bChild : (Lesser(psCommute->iFar, COMMUTE_FARTHEST) / COMMUTE_BAND * COMMUTE_BAND != iLeast))
+		{
+			continue;
+		}
+		uiChance = HashMix32(uiSeed * 227 + ui);
+		iLikelier = (psCommute->bChild || (psCommute->iFar >= SCOOTER_COMMUTE)) ? SCOOTER_LIKELIER : 1;
+		if ((int32)(uiChance % 100) >= GetScooterChance(pcHomes->GetArea(ui)->uiKind) * iLikelier)
+		{
+			continue;
+		}
+		*puiMay -= AddScooter(psCommute->sHome, iFar, psDwelling->uiHousehold, uiChance) ? 1 : 0;
 	}
 }
 

@@ -27,21 +27,25 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetFittings.h"
 
 
-#define BAY_MAIN_CHANCE		20		//Of 100 places along a main street's kerb that one could begin at, how many do,
-#define BAY_STREET_CHANCE	25		//and along a street's, where they're only between the places for cars.
+#define BAY_MAIN_CHANCE		30		//Of 100 places along a main street's kerb that one could begin at, how many do,
+#define BAY_STREET_CHANCE	35		//and along a street's, where they're only between the places for cars.
 #define BAY_MAIN_ROOM		4		//Scooters in one, at most.
 #define BAY_STREET_ROOM		3
 #define SHOP_PLACES			8		//What a scooter shop has for sale, at most,
 #define SHOP_BAY_ROOM		4		//with so many together if there's room,
 #define SHOP_BAY_LEAST		2		//or fewer, but never one by itself,
 #define SHOP_BAY_FAR		24		//and no more game cells than this from the middle of its front.
+#define SCHOOL_BAY_FAR		24		//The same of where whoever brings a child to school stops, with
+#define SCHOOL_BAY_ROOM		4		//room for so many at most,
+#define FRONT_BAY_FAR		12		//and of where whoever comes to a shop or a stack of them does.
+#define FRONT_BAY_ROOM		2
 #define BAY_APART			10		//Game cells along a main street from one to the next: room for an ambulance to stop in the road between.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Room for a few scooters on the pavement, one behind the other along its kerb.  They're all along the main streets, where nobody parks in the
-// road, and on the others wherever no car stands before them.  Nothing else has been put on the pavements yet but what's always there.
+// road, and on the others wherever no car stands before them, but schools and shops have some by them first.  Nothing else has been put on the pavements yet but what's always there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
@@ -53,6 +57,8 @@ void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
 	bool			bMain;
 
 	PutShopBays(pasBays);
+	PutBaysTo(LU_School, SCHOOL_BAY_ROOM, SCHOOL_BAY_FAR, pasBays);
+	PutBaysTo(LU_Shops, FRONT_BAY_ROOM, FRONT_BAY_FAR, pasBays);
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
@@ -123,7 +129,7 @@ void CStreetFittings::PutShopBays(CArrayTemplate<SParkingPlace>* pasBays)
 		iLeft = SHOP_PLACES;
 		for (iRoom = SHOP_BAY_ROOM; iRoom >= SHOP_BAY_LEAST; iRoom--)
 		{
-			while ((iLeft >= iRoom) && PutShopBay(psLot, iRoom, pasBays))
+			while ((iLeft >= iRoom) && PutBayBefore(psLot, iRoom, SHOP_BAY_FAR, PARKING_FOR_SCOOTERS, pasBays))
 			{
 				iLeft -= iRoom;
 			}
@@ -134,10 +140,36 @@ void CStreetFittings::PutShopBays(CArrayTemplate<SParkingPlace>* pasBays)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest stretch of kerb to the middle of its front that has room for so many.  False if there's none.
+// Room for up to so many near each lot that's used for something, to come to it by scooter.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStreetFittings::PutShopBay(SLayoutLot* psLot, int32 iRoom, CArrayTemplate<SParkingPlace>* pasBays)
+void CStreetFittings::PutBaysTo(ELotUse eUse, int32 iMost, int32 iFar, CArrayTemplate<SParkingPlace>* pasBays)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+	int32		iRoom;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if (psLot->eUse != eUse)
+		{
+			continue;
+		}
+		for (iRoom = iMost; (iRoom > 0) && !PutBayBefore(psLot, iRoom, iFar, PARKING_FOR_CALLS, pasBays); iRoom--)
+		{
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along the nearest stretch of kerb to the middle of its front that has room for so many, and is no farther from that than iMostFar.  False if
+// there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::PutBayBefore(SLayoutLot* psLot, int32 iRoom, int32 iMostFar, uint8 uiKeptFor, CArrayTemplate<SParkingPlace>* pasBays)
 {
 	SInt32Vec2	sFront;
 	SInt32Vec2	sBest;
@@ -149,10 +181,10 @@ bool CStreetFittings::PutShopBay(SLayoutLot* psLot, int32 iRoom, CArrayTemplate<
 
 	sFront = GetLotPlace(psLot, GetLotLength(psLot) / 2, 0);
 	sBest = sFront;
-	iBest = SHOP_BAY_FAR + 1;
-	for (y = sFront.y - SHOP_BAY_FAR; y <= sFront.y + SHOP_BAY_FAR; y++)
+	iBest = iMostFar + 1;
+	for (y = sFront.y - iMostFar; y <= sFront.y + iMostFar; y++)
 	{
-		for (x = sFront.x - SHOP_BAY_FAR; x <= sFront.x + SHOP_BAY_FAR; x++)
+		for (x = sFront.x - iMostFar; x <= sFront.x + iMostFar; x++)
 		{
 			iFar = GetCellsApart(SInt32Vec2(x, y), sFront);
 			if ((iFar >= iBest) || !mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Pavement))
@@ -167,11 +199,11 @@ bool CStreetFittings::PutShopBay(SLayoutLot* psLot, int32 iRoom, CArrayTemplate<
 			}
 		}
 	}
-	if (iBest > SHOP_BAY_FAR)
+	if (iBest > iMostFar)
 	{
 		return false;
 	}
-	PutScooterBay(sBest.x, sBest.y, psLot->eFront, iRoom, PARKING_FOR_SCOOTERS, pasBays);
+	PutScooterBay(sBest.x, sBest.y, psLot->eFront, iRoom, uiKeptFor, pasBays);
 	return true;
 }
 

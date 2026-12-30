@@ -38,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_LEFT_DUE		(6 * 60)						//Minutes until noon, when whoever shares it by day has to be at work: nobody fetches it on a day that they're off.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
+#define TEST_ROUNDS_DAYS	8								//At most, until something has been brought to a shop with a shelf: each has something about once a week.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
 #define TEST_PATROLS_PEOPLE	1500							//So few that officers are seldom called to anything.
 #define TEST_ROUNDS_AWAY	60								//Game cells from where it belongs.
@@ -395,7 +396,7 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 //
 // Over a day things are brought to shops and works, sooner to those that have sold out, by those whose work it is, with what they drive for
-// it, which are back where they belong in the night.  Nothing else stands in a place that's kept for one of them.
+// it, which are back where they belong in the night.  It's more than a day if no shop had anything in the first.  Nothing else stands in a place that's kept for one of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDayOfRounds(CCitySimulation* pcSimulation)
@@ -416,7 +417,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	pcVehicles = pcPeople->GetVehicles();
 	memset(&sSeen, 0, sizeof(STestRounds));
 	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
-	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
+	for (iTick = 0; (iTick < TEST_ROUNDS_TICKS) || ((sSeen.iToShops == 0) && (iTick < TEST_ROUNDS_TICKS + (TEST_ROUNDS_DAYS - 1) * MINUTES_IN_DAY * TICKS_IN_MINUTE)) || ((iTick - TEST_ROUNDS_TICKS) % (MINUTES_IN_DAY * TICKS_IN_MINUTE) != 0); iTick++)
 	{
 		pcSimulation->Tick();
 		for (ui = 0; (iTick % TEST_ROUNDS_LOOKS == 0) && (ui < pcVehicles->NumVehicles()); ui++)
@@ -448,7 +449,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	AssertInt(0, sSeen.iLetOut);
 	AssertTrue(sSeen.iRiding > 100);
 	AssertInt(0, sSeen.iShared);
-	AssertTrue(sSeen.iStops > 30);		//From 11 to 100 in eight cities.
+	AssertTrue(sSeen.iStops > 10);		//From 28 to 100 in sixteen cities.
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);
 	AssertInt(0, sSeen.iUnfilled);

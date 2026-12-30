@@ -166,11 +166,9 @@ bool CCityBehaviour::SeatHeld(SCase* psCase)
 	}
 	mcWalkers.SetPaceMost(uiWho, 0);		//Neither waits for the other on the way.
 	mcWalkers.SetPaceMost(psCase->uiOfficer, 0);
-	if ((mcDrives.GetState(uiVehicle) == DR_Taken) && !mcDrives.IsRider(uiVehicle, uiWho) && mcWalkers.IsWalking(uiWho) && !mcWalkers.IsCrossing(uiWho) && !mcWalkers.IsAboard(uiWho) && (muiTicks % HELD_LOOKS == 0))
+	if (muiTicks % HELD_LOOKS == 0)
 	{
-		SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
-		mcWalkers.Stop(uiWho);
-		Follow(uiWho);
+		TurnTo(uiVehicle, uiWho);
 	}
 	return true;
 }

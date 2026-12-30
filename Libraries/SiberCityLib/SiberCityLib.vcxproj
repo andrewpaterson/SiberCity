@@ -99,6 +99,7 @@
     <ClCompile Include="CityTally.cpp" />
     <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityAppointments.cpp" />
+    <ClCompile Include="CityChildren.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityRunning.cpp" />
