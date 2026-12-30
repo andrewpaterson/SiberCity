@@ -309,7 +309,7 @@ uint16 CCityBehaviour::FindBinsNear(uint16 uiWho, SPost* psPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the other of two couriers who share a scooter is out delivering something with it.
+// Whether the other of two couriers who share a scooter has taken it already, or is out delivering something with it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
@@ -322,6 +322,10 @@ bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
 	if ((psVehicle->uiKind != VK_Scooter) || (psVehicle->uiOwnerKind != VO_Work))
 	{
 		return false;
+	}
+	if (mcDrives.GetState(uiVehicle) != DR_None)
+	{
+		return !mcDrives.IsRider(uiVehicle, uiWho);
 	}
 	uiPost = (psVehicle->auiPosts[0] == GetPerson(uiWho)->uiPost) ? psVehicle->auiPosts[1] : psVehicle->auiPosts[0];
 	uiOther = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
