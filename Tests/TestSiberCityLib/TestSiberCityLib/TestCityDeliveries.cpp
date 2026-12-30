@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_BEAT_FAR		60								//Game cells from an officer to their car, at most.
 #define TEST_LEFT_NEAR		80								//Game cells from its station that a car's been left, at least,
 #define TEST_LEFT_FAR		110								//and at most.
+#define TEST_LEFT_DUE		(6 * 60)						//Minutes until noon, when whoever shares it by day has to be at work: nobody fetches it on a day that they're off.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
@@ -351,7 +352,7 @@ static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As if whoever drove one of the police's cars had been called away from it.  The car.
+// As if whoever drove one of the police's cars had been called away from it, on a day that somebody's there to fetch it.  The car.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 LeaveCar(CCityBehaviour* pcPeople)
@@ -359,6 +360,7 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 	COwnedVehicles*	pcVehicles;
 	SParkingPlace*	psPlace;
 	uint16			uiPlace;
+	uint16			uiWho;
 	uint16			ui;
 	int32			iFar;
 
@@ -366,6 +368,11 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
 		if ((pcVehicles->Get(ui)->uiKind != VK_Police) || (pcVehicles->Get(ui)->auiPosts[0] == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		uiWho = pcPeople->GetPost(pcVehicles->Get(ui)->auiPosts[0])->uiWho;
+		if ((uiWho == BEHAVIOUR_NONE) || !pcPeople->IsDue(uiWho, TEST_LEFT_DUE))
 		{
 			continue;
 		}
