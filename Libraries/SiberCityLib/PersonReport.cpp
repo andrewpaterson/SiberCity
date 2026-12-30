@@ -404,6 +404,7 @@ void AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwned
 {
 	uint16	uiVehicle;
 	uint16	uiDriver;
+	uint8	uiHome;
 
 	uiVehicle = (uint16)(psVehicle - pcPeople->GetVehicles()->Get(0));
 	uiDriver = pcPeople->GetDrives()->GetDriver(uiVehicle);
@@ -428,7 +429,8 @@ void AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwned
 		pszDest->Append((pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiPeople > 1) ? " and those they live with" : "");
 		break;
 	case VO_Work:
-		pszDest->Append("one of the ")->Append(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind])->Append(" near by");
+		uiHome = pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind;
+		pszDest->Append((uiHome == HK_None) ? "a stall" : "one of the ")->Append((uiHome == HK_None) ? "" : gaszHomeNames[uiHome])->Append(" near by");
 		break;
 	case VO_Dealer:
 		pszDest->Append("a car dealer, who asks ")->Append((int32)pcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace))->Append(" for it");

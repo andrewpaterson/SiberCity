@@ -59,6 +59,7 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiDriver;
+	uint8			uiHome;
 
 	Kill();
 	Init();
@@ -92,8 +93,9 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 	case VO_Work:
 		cOwner.Add("Belongs to ");
 		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
-		cOwner.Add(", for one of the ");
-		cOwner.Add(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind]);
+		uiHome = pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind;
+		cOwner.Add((uiHome == HK_None) ? ", for a stall" : ", for one of the ");
+		cOwner.Add((uiHome == HK_None) ? "" : gaszHomeNames[uiHome]);
 		cOwner.Add(" near by");
 		break;
 	case VO_Dealer:

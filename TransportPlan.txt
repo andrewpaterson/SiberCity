@@ -279,7 +279,7 @@ C. Scooters
     - Later: weaving between the cars and up to the lights. Until then a scooter keeps its place in the lane, as a short car.
     - The user's answers of 2026-12-29: teenagers, no trike, couriers after the rest, weaving later, and
       small children behind, as in South Africa.
-    - Built 2026-12-29, all but its painting. The city's file has a new version, 59.
+    - Built 2026-12-29, all but its painting. The city's file has a new version, 63 with the gangs' changes.
     - Two scooters have room every 24 cells along each kerb, and in 40 of 100 of the gaps where no car can stand. A
       household with no car may have one, at 250 and 4 a week. Couriers work from places that sell food, in two shifts, one
       bag at a time, and whoever sent for it waits in at home or is at work.

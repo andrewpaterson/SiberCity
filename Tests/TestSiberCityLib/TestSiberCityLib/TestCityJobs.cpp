@@ -158,6 +158,39 @@ static void TestHomeRobberies(Ptr<CCitySimulation> pSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whatever's found to get away in has room for all who go in it, whoever drives, though there are scooters nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGetaways(CCityBehaviour* pcPeople)
+{
+	COwnedVehicles*	pcVehicles;
+	uint16			uiWho;
+	uint16			uiCar;
+	uint16			ui;
+	int32			iScooters;
+	int32			iFound;
+
+	pcVehicles = pcPeople->GetVehicles();
+	iScooters = 0;
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		iScooters += ((pcVehicles->Get(ui)->uiKind == VK_Scooter) && pcPeople->IsCarToSteal(ui)) ? 1 : 0;
+	}
+	iFound = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 7)
+	{
+		uiCar = pcPeople->FindJobCar(uiWho, pcPeople->GetPlace(uiWho));
+		iFound += (uiCar != BEHAVIOUR_NONE) ? 1 : 0;
+		AssertTrue((uiCar == BEHAVIOUR_NONE) || (pcPeople->GetDrives()->GetSeats(uiCar) > JOB_CAR_HOLDS));
+	}
+	gcLogger.Info2(IntToString(iFound), " found a car to get away in, with ", IntToString(iScooters), " scooters about that could be stolen", NULL);
+	AssertTrue(iFound > 10);
+	AssertTrue(iScooters > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One of a family's gang looks on for some days, then four or more go in together.  The police know of it at once.  What's taken is the bank's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -241,6 +274,7 @@ void TestCityJobs(void)
 	cMaker.Make(5, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, JOB_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
+	TestGetaways(pSimulation->GetBehaviour());
 	TestHomeRobberies(pSimulation);
 	TestBankRobbery(pSimulation);
 	pSimulation = NULL;

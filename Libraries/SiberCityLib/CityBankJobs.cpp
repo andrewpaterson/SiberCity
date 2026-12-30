@@ -128,7 +128,7 @@ bool CCityBehaviour::FindBankJob(SJob* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody's that's parked near whoever is to drive and can be brought to the bank, or BEHAVIOUR_NONE.
+// Somebody's that's parked near whoever is to drive, can be brought to the bank and has room for those who get away in it, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
@@ -143,7 +143,7 @@ uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
 	iNearest = BANK_CAR_FAR + 1;
 	for (uiVehicle = 0; (uiVehicle < mcVehicles.NumVehicles()) && (mcDrives.GetWays() != NULL); uiVehicle++)
 	{
-		if (!IsCarToSteal(uiVehicle))
+		if (!IsCarToSteal(uiVehicle) || (mcDrives.GetSeats(uiVehicle) <= JOB_CAR_HOLDS))
 		{
 			continue;
 		}
