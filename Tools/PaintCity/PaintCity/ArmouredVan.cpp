@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PythonMath.h"
 #include "Sheet.h"
 #include "ArmouredVan.h"
+#include "LawStar.h"
 
 
 //The enforcers' van is a model of flat faces.  PixelLab painted over a guide of it from the four ways along the roads, and what it painted is
@@ -58,16 +59,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define VAN_HIGH			7.7
 #define VAN_WHEEL_HIGH		1.4
 
-//The star of law enforcement, on each of its sides.
-#define STAR_ALONG			-1.12
-#define STAR_HIGH			3.3
-#define STAR_POINTS			8
-#define STAR_OUT			1.95		//To its points,
-#define STAR_IN				1.0			//and to the notches between them.
-#define STAR_RING			.72
-#define STAR_MIDDLE			.4
-#define STAR_TALLER			1.08		//It's drawn wider than it's high, and would look squat.
-#define STAR_FINE			8			//Each pixel is looked at in so many places, each way.
+#define VAN_STAR_ALONG		-1.12		//The middle of the star on each of its sides.
+#define VAN_STAR_HIGH		3.3
+#define VAN_STAR_SIZE		1.95		//From there to its points.
 
 
 //Which of its flat surfaces a face is on.  What's painted on one is only laid on the same one.
@@ -133,11 +127,6 @@ static const SPaint	gsVanLine = {15, 16, 20, false};		//Between two plates, from
 static const SPaint	gsVanGlass = {20, 28, 36, false};
 static const SPaint	gsVanGlint = {66, 82, 94, false};
 
-static const SPaint	gsStarEdge = {30, 26, 24, false};
-static const SPaint	gsStarGold = {206, 172, 88, false};
-static const SPaint	gsStarLit = {238, 212, 136, false};
-static const SPaint	gsStarRing = {120, 92, 44, false};
-
 
 //The van's faces, and what's seen of them from one way.
 class CArmouredVan
@@ -169,7 +158,6 @@ protected:
 	void	LookAtFace(CArrayTemplate<SVanSeen>* pasSeen, int32 iBox, int32 iMiddleX, int32 iMiddleY, uint8 uiHeading, const SVanFace* psFace);
 	SPaint	GetPainted(CArrayTemplate<SVanSeen>* apasRoads, const SVanSeen* psSeen, uint8 uiHeading);
 	bool	FindPainted(CArrayTemplate<SVanSeen>* pasRoad, const SVanSeen* psSeen, uint8 uiRoad, SPaint* psPaint);
-	void	DrawStar(CSheet* pcSheet, int32 iLeft, int32 iTop, int32 iBox, int32 iMiddleX, int32 iMiddleY, uint8 uiHeading, float64 fSide);
 };
 
 
@@ -192,6 +180,25 @@ static SFloat64Vec3 Project(const SFloat64Vec3& sPlace, uint8 uiHeading)
 	fSouth = sPlace.x * fForwardY + sPlace.y * fForwardX;
 	sSeen.Init((fEast - fSouth) * 5, (fEast + fSouth) * 2.5 - sPlace.z * FINE_HEIGHT, (fEast + fSouth) * 1.2 + sPlace.z);
 	return sSeen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing, if the side faces away.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawStar(CSheet* pcSheet, int32 iMiddleX, int32 iMiddleY, uint8 uiHeading, float64 fSide)
+{
+	SFloat64Vec3	sMiddle;
+	SFloat64Vec3	sAlong;
+
+	sMiddle = Project(SFloat64Vec3(VAN_STAR_ALONG, VAN_WIDE * fSide, VAN_STAR_HIGH), uiHeading);
+	sAlong = Project(SFloat64Vec3(VAN_STAR_ALONG + 1, VAN_WIDE * fSide, VAN_STAR_HIGH), uiHeading);
+	if ((sAlong.x - sMiddle.x) * fSide > 0)
+	{
+		DrawLawStar(pcSheet, iMiddleX + sMiddle.x, iMiddleY + sMiddle.y, sAlong.x - sMiddle.x, sAlong.y - sMiddle.y, VAN_STAR_SIZE);
+	}
 }
 
 
@@ -681,8 +688,8 @@ void CArmouredVan::DrawGuide(CSheet* pcSheet)
 		}
 		DrawEdge(pcSheet, &asSeen, iLeft, iTop, VAN_GUIDE_BOX);
 		asSeen.Kill();
-		DrawStar(pcSheet, iLeft, iTop, VAN_GUIDE_BOX, VAN_GUIDE_X, VAN_GUIDE_Y, (uint8)(iRoad * VAN_WAYS_A_ROAD), 1);
-		DrawStar(pcSheet, iLeft, iTop, VAN_GUIDE_BOX, VAN_GUIDE_X, VAN_GUIDE_Y, (uint8)(iRoad * VAN_WAYS_A_ROAD), -1);
+		DrawStar(pcSheet, iLeft + VAN_GUIDE_X, iTop + VAN_GUIDE_Y, (uint8)(iRoad * VAN_WAYS_A_ROAD), 1);
+		DrawStar(pcSheet, iLeft + VAN_GUIDE_X, iTop + VAN_GUIDE_Y, (uint8)(iRoad * VAN_WAYS_A_ROAD), -1);
 	}
 }
 
@@ -803,110 +810,13 @@ void CArmouredVan::Draw(CSheet* pcSheet, uint8 uiHeading)
 		DrawLines(pcSheet, &asSeen, iLeft, iTop, VEHICLE_WHOLE_BOX);
 	}
 	DrawEdge(pcSheet, &asSeen, iLeft, iTop, VEHICLE_WHOLE_BOX);
-	DrawStar(pcSheet, iLeft, iTop, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y, uiHeading, 1);
-	DrawStar(pcSheet, iLeft, iTop, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y, uiHeading, -1);
+	DrawStar(pcSheet, iLeft + VEHICLE_WHOLE_BOX_X, iTop + VEHICLE_WHOLE_BOX_Y, uiHeading, 1);
+	DrawStar(pcSheet, iLeft + VEHICLE_WHOLE_BOX_X, iTop + VEHICLE_WHOLE_BOX_Y, uiHeading, -1);
 	asSeen.Kill();
 	for (i = 0; i < VAN_ROADS; i++)
 	{
 		aasRoads[i].Kill();
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// By how far along the side and up it something is from its middle.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsInStar(float64 fAlong, float64 fHigh)
-{
-	const float64	fHalf = PyRadians(180.0 / STAR_POINTS);
-	float64			fTurned;
-	float64			fFar;
-	float64			fEdgeX;
-	float64			fEdgeY;
-
-	//As far round as it is from the nearest point, and which side of the edge from there to the next notch.
-	fTurned = PyMod(atan2(fAlong, fHigh), 2 * fHalf);
-	fTurned = PyLesser(fTurned, 2 * fHalf - fTurned);
-	fFar = hypot(fAlong, fHigh);
-	fEdgeX = STAR_IN * sin(fHalf);
-	fEdgeY = STAR_IN * cos(fHalf) - STAR_OUT;
-	return fEdgeX * (fFar * cos(fTurned) - STAR_OUT) - fEdgeY * fFar * sin(fTurned) <= 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Gold, with a dark edge and a dark ring in its middle.  Nothing, if the side faces away.
-//
-//////////////////////////////////////////////////////////////////////////
-void CArmouredVan::DrawStar(CSheet* pcSheet, int32 iLeft, int32 iTop, int32 iBox, int32 iMiddleX, int32 iMiddleY, uint8 uiHeading, float64 fSide)
-{
-	CArrayTemplate<uint8>	auiStar;		//0 for none, and then its gold, its ring and its middle.
-	SFloat64Vec3			sMiddle;
-	SFloat64Vec3			sAlong;
-	SPaint					sPaint;
-	float64					fAlong;
-	float64					fHigh;
-	float64					fFar;
-	int32					iIn;
-	int32					iRing;
-	int32					iCentre;
-	int32					i;
-	int32					x;
-	int32					y;
-	bool					bLit;
-
-	sMiddle = Project(SFloat64Vec3(STAR_ALONG, VAN_WIDE * fSide, STAR_HIGH), uiHeading);
-	sAlong = Project(SFloat64Vec3(STAR_ALONG + 1, VAN_WIDE * fSide, STAR_HIGH), uiHeading);
-	sAlong.x -= sMiddle.x;
-	sAlong.y -= sMiddle.y;
-	if (sAlong.x * fSide <= 0)
-	{
-		return;
-	}
-	auiStar.Init();
-	auiStar.Resize(iBox * iBox);
-	for (y = 0; y < iBox; y++)
-	{
-		for (x = 0; x < iBox; x++)
-		{
-			iIn = 0;
-			iRing = 0;
-			iCentre = 0;
-			for (i = 0; i < STAR_FINE * STAR_FINE; i++)
-			{
-				fAlong = (x + (i % STAR_FINE + .5) / STAR_FINE - iMiddleX - sMiddle.x) / sAlong.x;
-				fHigh = (sMiddle.y + fAlong * sAlong.y - (y + (i / STAR_FINE + .5) / STAR_FINE - iMiddleY)) / FINE_HEIGHT * STAR_TALLER;
-				fFar = hypot(fAlong, fHigh);
-				iIn += ((fFar <= STAR_OUT) && IsInStar(fAlong, fHigh)) ? 1 : 0;
-				iRing += (fFar < STAR_RING) ? 1 : 0;
-				iCentre += (fFar < STAR_MIDDLE) ? 1 : 0;
-			}
-			i = STAR_FINE * STAR_FINE / 2;
-			*auiStar.Get(y * iBox + x) = (uint8)((iIn < i) ? 0 : ((iCentre >= i) ? 3 : ((iRing >= i) ? 2 : 1)));
-		}
-	}
-	for (y = 1; y < iBox - 1; y++)
-	{
-		for (x = 1; x < iBox - 1; x++)
-		{
-			i = *auiStar.Get(y * iBox + x);
-			if (i == 0)
-			{
-				if ((*auiStar.Get(y * iBox + x - 1) | *auiStar.Get(y * iBox + x + 1) | *auiStar.Get((y - 1) * iBox + x) | *auiStar.Get((y + 1) * iBox + x)) != 0)
-				{
-					pcSheet->SetPaint(iLeft + x, iTop + y, gsStarEdge);
-				}
-				continue;
-			}
-			bLit = (i == 3) || (*auiStar.Get((y - 1) * iBox + x) == 0) || (*auiStar.Get(y * iBox + x - 1) == 0);
-			sPaint = (i == 2) ? gsStarRing : (bLit ? gsStarLit : gsStarGold);
-			pcSheet->SetPaint(iLeft + x, iTop + y, sPaint);
-		}
-	}
-	auiStar.Kill();
 }
 
 

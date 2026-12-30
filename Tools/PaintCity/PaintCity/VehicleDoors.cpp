@@ -27,6 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ArmouredVan.h"
 #include "CarrierSheets.h"
 #include "Commands.h"
+#include "LawStar.h"
 #include "Scooter.h"
 #include "Sheet.h"
 #include "VehicleDoors.h"
@@ -955,6 +956,7 @@ static bool DrawDoorSheets(int iArguments, char** aszArguments)
 static const SCommand	gasVehicleCommands[] =
 {
 	{"van",	0,	DrawArmouredVan,	"[guide.png]",			"the enforcers' van all twelve ways, from what's painted of it, or a guide of it to paint"},
+	{"police",	0,	DrawPoliceCar,	"",						"the police car as it was painted, with a star on each of its front doors"},
 	{"doors",	0,	DrawDoorSheets,	"",						"the sheets of their doors, half open and open, that are drawn over them"},
 	{"carriers",	0,	DrawCarrierSheets,	"",					"the insides of what people ride in, and its outsides with the windows cut out of what's painted"},
 	{"scooter",	0,	DrawScooter,	"",						"the scooter, all twelve ways, how near it is, and the guide that it's painted over"},

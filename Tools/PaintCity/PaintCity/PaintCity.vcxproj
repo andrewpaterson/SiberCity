@@ -87,6 +87,7 @@
     <ClCompile Include="BrokenModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="DealerModels.cpp" />
+    <ClCompile Include="LawStar.cpp" />
     <ClCompile Include="SlumModels.cpp" />
     <ClCompile Include="AmbulanceModels.cpp" />
     <ClCompile Include="FarewellModels.cpp" />
@@ -229,6 +230,7 @@
     <ClInclude Include="Grounds.h" />
     <ClInclude Include="HeadMender.h" />
     <ClInclude Include="Insides.h" />
+    <ClInclude Include="LawStar.h" />
     <ClInclude Include="LimbFigure.h" />
     <ClInclude Include="LimbPaints.h" />
     <ClInclude Include="ListOf.h" />
