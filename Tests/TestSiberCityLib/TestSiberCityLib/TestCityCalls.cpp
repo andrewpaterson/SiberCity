@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_STANDS				600		//for so many ticks each time,
 #define TEST_STANDING_TICKS		24000
 #define TEST_STANDING_OTHERS	200		//with so many others about.
+#define TEST_CALLS_SEED			3
 #define TEST_CALLS_PEOPLE		4000
 #define TEST_CALLS_OTHERS		60			//Vehicles that just drive about.
 #define TEST_CALLS_AT_ONCE		4
@@ -185,13 +186,17 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 //////////////////////////////////////////////////////////////////////////
 static void TestLightsOn(CCityMaker* pcMaker)
 {
-	int32	iLit;
-	int32	iOut;
-	int32	iTouchingLit;
-	int32	iTouching;
-	int32	iMadeWay;
-	int32	iNone;
+	CCityMaker	cOther;
+	uint32		uiSeed;
+	int32		iLit;
+	int32		iOut;
+	int32		iTouchingLit;
+	int32		iTouching;
+	int32		iMadeWay;
+	int32		iNone;
+	int32		iTouchingOther;
 
+	iTouchingOther = 0;
 	iTouchingLit = 0;
 	iTouching = 0;
 	iMadeWay = 0;
@@ -201,7 +206,14 @@ static void TestLightsOn(CCityMaker* pcMaker)
 	gcLogger.Info2(IntToString(TEST_CALLS_TRIPS), " trips took ", IntToString(iLit / TEST_CALLS_TRIPS), " ticks each with lights on and ", IntToString(iOut / TEST_CALLS_TRIPS), " without; others made way for ", IntToString(iMadeWay),
 		" ticks; touching: ", IntToString(iTouchingLit), " and ", IntToString(iTouching), NULL);
 	AssertTrue(iLit * 5 < iOut * 4);
-	AssertTrue(iMadeWay > 0);		//From 69 to 1861 in most of sixteen towns: it's only as many as happen to be before it.
+	for (uiSeed = TEST_CALLS_SEED + 1; (iMadeWay == 0) && (uiSeed < TEST_CALLS_SEED + TEST_CALLS_TOWNS); uiSeed++)
+	{
+		cOther.Init();		//Nobody happens to be before it in one town in three.
+		cOther.Make(uiSeed, 256, 256);
+		DriveTrips(&cOther, BEACON_RED, &iTouchingOther, &iMadeWay);
+		cOther.Kill();
+	}
+	AssertTrue(iMadeWay > 0);
 	AssertInt(0, iNone);
 	AssertTrue(iTouchingLit <= iTouching + TEST_CALLS_TRIPS / 5);		//It's 0 to 6, over ten cities.
 }
@@ -805,7 +817,7 @@ void TestCityCalls(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 256, 256);
+	cMaker.Make(TEST_CALLS_SEED, 256, 256);
 	TestLightsOn(&cMaker);
 	TestBesideScooters(&cMaker);
 	TestStandingInRoad(&cMaker);
