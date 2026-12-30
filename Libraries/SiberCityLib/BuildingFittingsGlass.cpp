@@ -414,6 +414,84 @@ void CBuildingFittings::AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiR
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every galley that hasn't a fan in its wall gets one, if it has a window of its own to put it in place of: one that's seen from the street if it can be.  How many
+// did.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::PutGalleyFans(CCityRooms* pcRooms)
+{
+	size	ui;
+	int32	iPut;
+
+	iPut = 0;
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		iPut += ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && PutFanIn(pcRooms, ui)) ? 1 : 0;
+	}
+	return iPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
+{
+	SBuildingFeatures	sFeatures;
+	SCityRoom*			psRoom;
+	SRoomCell*			psCell;
+	SInt32Vec2			sBest;
+	EWindowShape		eShape;
+	int32				iSide;
+	int32				x;
+	int32				y;
+	bool				bSeen;
+	bool				bBestSeen;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	sBest.Init(-1, -1);
+	bBestSeen = false;
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			psCell = pcRooms->GetCell(x, y, psRoom->uiStorey);
+			if ((psCell == NULL) || (psCell->uiRoom != uiRoom) || !mpcBuildings->GetFeatures(x, y, psRoom->uiStorey * LEVELS_IN_STOREY, &sFeatures))
+			{
+				continue;
+			}
+			eShape = gasBuildingStyles[sFeatures.uiStyle].eWindow;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				if (((sFeatures.uiWalls & ~sFeatures.uiBlank & (1 << iSide)) == 0) || (eShape == WS_Curtain) || (eShape == WS_None) || !mpcBuildings->CanMakeSolid(x, y, (ECitySide)iSide, psRoom->uiStorey))
+				{
+					continue;
+				}
+				if (sFeatures.uiFront == WF_Fan)
+				{
+					return false;
+				}
+				bSeen = !IsFarSide((ECitySide)iSide);
+				if ((sBest.x < 0) || (bSeen && !bBestSeen))
+				{
+					sBest.Init(x, y);
+					bBestSeen = bSeen;
+				}
+			}
+		}
+	}
+	if (sBest.x < 0)
+	{
+		return false;
+	}
+	mpcBuildings->PutFan(sBest.x, sBest.y, psRoom->uiStorey);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every room's, on every side of it.
 //
 //////////////////////////////////////////////////////////////////////////

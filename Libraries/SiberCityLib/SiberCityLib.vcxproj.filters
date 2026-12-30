@@ -555,6 +555,18 @@
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="RoomAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoomAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomHeats.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFans.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="WindowClimbs.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1164,6 +1176,15 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityWind.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomAir.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomHeats.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFans.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WindowClimbs.h">

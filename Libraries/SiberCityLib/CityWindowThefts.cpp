@@ -145,7 +145,7 @@ void CCityBehaviour::MakeWindowsSafe(uint16 uiWhat)
 	}
 	for (; uiWindow != CITY_WINDOW_NONE; uiWindow = FindWindowInto(uiUnit, NULL))
 	{
-		mcWindows.Open(uiWindow, false, muiTicks);
+		OpenWindow(uiWindow, false);
 	}
 }
 

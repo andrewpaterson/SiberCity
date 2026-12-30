@@ -48,6 +48,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 #include "PersonWear.h"
 #include "ReportLink.h"
+#include "RoomAir.h"
+#include "RoomHeats.h"
 #include "WindowsNow.h"
 #include "WindowClimbs.h"
 
@@ -337,6 +339,9 @@ protected:
 	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it.
 	CArrayTemplate<SRoomBlinds>		masBlinds;		//Each room's windows'.
 	CWindowsNow						mcWindows;		//Which of those are open.
+	CFansNow						mcFans;
+	CRoomAir						mcAir;			//How hot and smoky each room is,
+	CRoomHeats						mcHeats;		//and by what.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
@@ -402,6 +407,13 @@ public:
 	bool				IsRoomLit(uint16 uiRoom);
 	int32				GetBlinds(uint16 uiRoom);
 	CWindowsNow*		GetWindows(void);
+	CFansNow*			GetFans(void);
+	CRoomAir*			GetAir(void);
+	CRoomHeats*			GetHeats(void);
+	void				OpenWindow(uint32 uiWindow, bool bOpen);
+	void				SwitchFan(uint32 uiFan, bool bOn);
+	bool				IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
+	bool				IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
 	uint32				FindWindowInto(uint16 uiUnit, SWindowClimb* psDest);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
@@ -846,6 +858,15 @@ protected:
 	void				CountPassing(void);
 	bool				IsPrivate(uint16 uiWho);
 	void				CountInRooms(uint32 uiMoved);
+	void				MakeAir(void);
+	void				SettleAir(void);
+	void				PassAir(void);
+	void				HeatRooms(int32 iPart);
+	void				AddWindowAir(uint32 uiWindow, bool bOpen);
+	void				AddFanAir(uint32 uiFan, bool bOn);
+	void				SwitchFans(int32 iPart);
+	bool				WouldRun(uint32 uiFan);
+	bool				IsCoolerWanted(SCityFan* psFan, bool bOn);
 	void				MoveBlinds(uint32 uiMoved);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);

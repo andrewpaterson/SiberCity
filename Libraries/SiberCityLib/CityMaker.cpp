@@ -57,6 +57,7 @@ void CCityMaker::Init(void)
 	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
 	mcWindows.Init();
+	mcFans.Init();
 	mcRecords.Init();
 	muiSeed = 0;
 	miRelief = 0;
@@ -76,6 +77,7 @@ void CCityMaker::Init(void)
 void CCityMaker::Kill(void)
 {
 	mcRecords.Kill();
+	mcFans.Kill();
 	mcWindows.Kill();
 	mcRooms.Kill();
 	mcBuses.Kill();
@@ -200,6 +202,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
 	mcWindows.Init();
+	mcFans.Init();
 	mcRecords.Init();
 	muiSeed = uiSeed;
 
@@ -252,6 +255,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cPrisons.Kill();
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	cFittings.HangAll();
+	cFittings.PutGalleyFans(&mcRooms);
 	cFittings.FindWindows(&mcRooms, &mcWindows);
 	cFittings.Kill();
 	cGroundFittings.PutThings();
@@ -264,6 +268,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cStreetFittings.FitAll(&cOpen, &asBays);
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
+	mcFans.Make(&mcGrid, &mcRooms, &cBuildings);
 	cOpen.Kill();
 	cLayers.Kill();
 	cStreetFittings.Kill();

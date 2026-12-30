@@ -2210,4 +2210,5 @@ void CCityFounding::Begin(uint16 uiMinute)
 	mpcPeople->StartWalks();
 	mpcPeople->FindWaitingIn();
 	mpcPeople->CountInRooms(mpcPeople->muiTicks - BLINDS_DOWN);
+	mpcPeople->SettleAir();
 }

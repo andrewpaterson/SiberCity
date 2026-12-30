@@ -337,6 +337,9 @@ static void TestPeopleSaved(SCityParts* psParts)
 	}
 	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
 	pPeople->GetWindows()->Bar(uiOpens + 1);
+	pPeople->SwitchFan(5, true);
+	pPeople->GetAir()->SetDegrees(7, 31.5f);
+	pPeople->GetAir()->SetSmoke(7, 0.25f);
 	cBefore.Init();
 	cBefore.Make(psParts->pcCity, &pPeople);
 	AssertTrue(WriteNamedObjectFile(CPointer(pPeople).BaseObject(), TEST_SAVED_FILE));
@@ -362,6 +365,10 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertInt(WINDOW_OPEN, pPeople->GetWindows()->GetOpen(uiOpens, pPeople->GetTicks()));
 	AssertFalse(pPeople->GetWindows()->IsOpen(uiOpens + 1));
 	AssertTrue(pPeople->GetWindows()->IsBarred(uiOpens + 1));
+	AssertTrue(pPeople->GetFans()->IsOn(5));
+	AssertInt(GetFanFastest(5, pPeople->GetFans()->GetFans()->Get(5)->uiKind), pPeople->GetFans()->GetSpeed(5, pPeople->GetTicks()));
+	AssertFloat(31.5f, pPeople->GetAir()->GetDegrees(7), 4);
+	AssertFloat(0.25f, pPeople->GetAir()->GetSmoke(7), 4);
 	AssertSize(uiVisitors, pPeople->GetVisitors()->NumVisitors());
 	AssertInt(VS_Away, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);
 	AssertInt(1001, pPeople->GetVisitors()->GetVisitor(4)->uiUntil);

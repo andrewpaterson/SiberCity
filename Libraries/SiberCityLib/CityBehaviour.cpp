@@ -135,6 +135,9 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiPrivate.Init();
 	masBlinds.Init();
 	mcWindows.Init();
+	mcFans.Init();
+	mcAir.Init();
+	mcHeats.Init();
 	mauiCustomers.Init();
 	mauiArrived.Init();
 	mauiMay.Init();
@@ -208,6 +211,9 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiPrivate);
 	U_Unknown(CArrayTemplate<SRoomBlinds>, masBlinds);
 	U_Unknown(CWindowsNow, mcWindows);
+	U_Unknown(CFansNow, mcFans);
+	U_Unknown(CRoomAir, mcAir);
+	U_Unknown(CRoomHeats, mcHeats);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
@@ -288,6 +294,9 @@ void CCityBehaviour::Free(void)
 	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
+	mcHeats.Kill();
+	mcAir.Kill();
+	mcFans.Kill();
 	mcWindows.Kill();
 	masBlinds.Kill();
 	mauiPrivate.Kill();
@@ -331,6 +340,8 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masProtected.Write(pcFile));
 	ReturnOnFalse(masShotMarks.Write(pcFile));
 	ReturnOnFalse(mcWindows.Write(pcFile));
+	ReturnOnFalse(mcFans.Write(pcFile));
+	ReturnOnFalse(mcAir.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -364,6 +375,8 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masProtected.Read(pcFile));
 	ReturnOnFalse(masShotMarks.Read(pcFile));
 	ReturnOnFalse(mcWindows.Read(pcFile));
+	ReturnOnFalse(mcFans.Read(pcFile));
+	ReturnOnFalse(mcAir.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -423,6 +436,8 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 		psBlinds->uiMoved = muiTicks - BLINDS_DOWN;
 	}
 	mcWindows.Make(&msParts.pcCity->mcWindows, msParts.pcCity->mcRooms.NumRooms(), muiTicks);
+	mcFans.Make(&msParts.pcCity->mcFans, muiTicks);
+	MakeAir();
 	mauiCustomers.ReInit();
 	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiCustomers.Zero();
@@ -472,6 +487,9 @@ uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return *mauiNamed.Get(uiWho); }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return &mcWindows; }
+CFansNow* CCityBehaviour::GetFans(void) { return &mcFans; }
+CRoomAir* CCityBehaviour::GetAir(void) { return &mcAir; }
+CRoomHeats* CCityBehaviour::GetHeats(void) { return &mcHeats; }
 CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
@@ -884,6 +902,7 @@ void CCityBehaviour::Tick(void)
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PassGetaways();
+	PassAir();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
