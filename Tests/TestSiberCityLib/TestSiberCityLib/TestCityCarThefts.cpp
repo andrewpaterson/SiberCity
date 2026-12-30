@@ -183,7 +183,7 @@ static void TestCarThefts(CCityMaker* pcMaker)
 				iAway--;
 			}
 		}
-		for (uiWho = 0; uiWho < TEST_CARS_PEOPLE; uiWho++)
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			iFetched += (pcPeople->GetTaskOf(uiWho) == PTA_FetchCar) ? 1 : 0;
 		}
