@@ -1287,7 +1287,8 @@ void CCityPlanner::MoveToStreets(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A police station has the law's star over its door, so it's on a street that's on a side of it that's seen, and faces that.  One that
-// isn't changes places with the nearest lot that is, of a use that the city can have any number of.
+// isn't changes places with the nearest lot that is, of a use that the city can have any number of, but not
+// with shops: whoever has no kitchen near those eats there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::ShowStations(void)
@@ -1317,7 +1318,7 @@ void CCityPlanner::ShowStations(void)
 		{
 			psOther = pasLots->Get(uiOther);
 			iFar = abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop());
-			if ((iFar < iBest) && ((psOther == psLot) || ((psOther->eUse < LU_Yard) && (gasLotUseKinds[psOther->eUse].iAtLeast == 0))) && mpcLayout->FindFront(&psOther->cRect, SEEN_SIDES, &eSide, &eRoad) && (eRoad <= CG_Street))
+			if ((iFar < iBest) && ((psOther == psLot) || ((psOther->eUse < LU_Yard) && (psOther->eUse != LU_Shops) && (gasLotUseKinds[psOther->eUse].iAtLeast == 0))) && mpcLayout->FindFront(&psOther->cRect, SEEN_SIDES, &eSide, &eRoad) && (eRoad <= CG_Street))
 			{
 				psBest = psOther;
 				iBest = iFar;
