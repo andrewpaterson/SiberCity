@@ -407,6 +407,8 @@ protected:
 	void				LetIn(SCityVehicle* psVehicle);
 	void				MoveOn(SCityVehicle* psVehicle);
 	void				Leave(SCityVehicle* psVehicle);
+	void				GiveLeaveBack(SCityVehicle* psVehicle);
+	void				TakeOut(uint16 uiJunction, SCityVehicle* psVehicle);
 	void				SetPlace(SCityVehicle* psVehicle);
 	bool				IsStraight(SCityVehicle* psVehicle, uint16 uiLane);
 

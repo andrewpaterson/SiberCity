@@ -37,6 +37,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_TRIPS_SETS_OFF		14000	//Whoever sets off by then has the rest of the time to get there.
 #define TEST_TRIPS_PEOPLE		4000
 #define TEST_TRIPS_OTHERS		40		//Vehicles that just drive about.
+#define TEST_BEFORE_PEOPLE		200		//The same, where one comes out before another.
+#define TEST_BEFORE_TICKS		6000	//The one behind has so long to come along,
+#define TEST_BEFORE_APART		1500	//and is so far behind it, which is just enough.
+#define TEST_BEFORE_ENDS		2600	//How near the junction the other comes out, at most.
+#define TEST_BEFORE_TIMES		5
+#define TEST_BEFORE_GONE		6000	//Ticks that both have to go on in, which is a few times through the lights.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -515,6 +521,129 @@ static void TestTrips(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A place at the same lane's kerb, for one that comes along that before it gets to iAlong.  CITY_NONE if there isn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindKerbBefore(CCityTraffic* pcTraffic, size uiPlaces, uint16 uiLane, int32 iAlong)
+{
+	SDriveEnd*	psEnd;
+	uint16		uiPlace;
+
+	for (uiPlace = 0; uiPlace < uiPlaces; uiPlace++)
+	{
+		psEnd = pcTraffic->GetDriveWays()->GetEnd(uiPlace);
+		if (pcTraffic->GetDriveWays()->IsReached(uiPlace) && psEnd->bKerb && (psEnd->uiLane == uiLane) && (psEnd->iAlong < iAlong - 2 * TEST_BEFORE_APART))
+		{
+			return uiPlace;
+		}
+	}
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void FinishTrip(CCitySimulation* pcSimulation, uint16 uiTrip)
+{
+	int32	iTick;
+
+	for (iTick = 0; (iTick < TEST_TRIPS_TICKS) && !pcSimulation->GetTraffic()->IsThere(uiTrip); iTick++)
+	{
+		pcSimulation->Tick();
+	}
+	pcSimulation->GetTraffic()->EndTrip(uiTrip);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One comes out into a lane between the junction and another that the junction has let in already.  That one's to give its leave
+// back, or neither would ever go: the junction would wait for the one behind, and that for the one before it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestComesOutBefore(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityTraffic*			pcTraffic;
+	SCityVehicle*			psBehind;
+	SDriveEnd*				psEnd;
+	size					uiPlaces;
+	uint16					uiPlace;
+	uint16					uiBefore;
+	uint16					uiTo;
+	uint16					uiTrip;
+	uint16					uiBehind;
+	int32					iTick;
+	int32					iTimes;
+	int32					iKept;
+	int32					iStuck;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_BEFORE_PEOPLE, TEST_TRIPS_OTHERS);
+	StopDriving(&pSimulation);
+	pcTraffic = pSimulation->GetTraffic();
+	uiPlaces = pSimulation->GetBehaviour()->GetVehicles()->NumOffRoads();
+	iTimes = 0;
+	iKept = 0;
+	iStuck = 0;
+	for (uiPlace = 0; (uiPlace < uiPlaces) && (iTimes < TEST_BEFORE_TIMES) && (iStuck == 0); uiPlace++)
+	{
+		psEnd = pcTraffic->GetDriveWays()->GetEnd(uiPlace);
+		uiTo = (uint16)((uiPlace + uiPlaces / 2) % uiPlaces);
+		if (!pcTraffic->GetDriveWays()->IsReached(uiPlace) || !pcTraffic->GetDriveWays()->IsReached(uiTo) || !psEnd->bKerb || (pcTraffic->GetLane(psEnd->uiLane)->uiTo == CITY_NONE) ||
+			(psEnd->iAlong < pcTraffic->GetLane(psEnd->uiLane)->iLength - TEST_BEFORE_ENDS))
+		{
+			continue;
+		}
+		uiBefore = FindKerbBefore(pcTraffic, uiPlaces, psEnd->uiLane, psEnd->iAlong);
+		uiBehind = (uiBefore != CITY_NONE) ? pcTraffic->SetOff(VK_Car, 1, uiBefore, uiTo) : (uint16)CITY_NONE;
+		if (uiBehind == CITY_NONE)
+		{
+			continue;
+		}
+		psBehind = pcTraffic->GetVehicle(uiBehind);
+		for (iTick = 0; (iTick < TEST_BEFORE_TICKS) && !((psBehind->uiLane == psEnd->uiLane) && psBehind->bLetIn); iTick++)
+		{
+			pSimulation->Tick();
+		}
+		uiTrip = (iTick < TEST_BEFORE_TICKS) ? pcTraffic->SetOff(VK_Car, 1, uiPlace, uiBefore) : (uint16)CITY_NONE;
+		if (uiTrip != CITY_NONE)
+		{
+			psBehind->iAlong = psEnd->iAlong - TEST_BEFORE_APART;		//As if it had stopped to let the other one out.
+			psBehind->iSpeed = 0;
+			pSimulation->Tick();
+			if (psBehind->uiAhead == uiTrip)
+			{
+				iTimes++;
+				iKept += psBehind->bLetIn ? 1 : 0;
+				for (iTick = 0; (iTick < TEST_BEFORE_GONE) && (psBehind->uiLane == psEnd->uiLane); iTick++)
+				{
+					pSimulation->Tick();
+				}
+				iStuck += (psBehind->uiLane == psEnd->uiLane) ? 1 : 0;
+			}
+		}
+		if (iStuck == 0)
+		{
+			FinishTrip(&pSimulation, uiBehind);
+		}
+		if ((iStuck == 0) && (uiTrip != CITY_NONE))
+		{
+			FinishTrip(&pSimulation, uiTrip);
+		}
+	}
+	gcLogger.Info2(IntToString(iTimes), " came out before one that was let in, which kept its leave ", IntToString(iKept), " times and was stuck ", IntToString(iStuck), NULL);
+	AssertInt(0, iKept);
+	AssertInt(0, iStuck);
+	AssertInt(TEST_BEFORE_TIMES, iTimes);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -539,6 +668,7 @@ void TestDriveWays(void)
 	cTraffic.Kill();
 	cPaths.Kill();
 	TestTrips(&cMaker);
+	TestComesOutBefore(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

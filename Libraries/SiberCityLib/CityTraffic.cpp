@@ -1231,6 +1231,7 @@ void CCityTraffic::InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 i
 	if (uiBehind != CITY_NONE)
 	{
 		masVehicles.Get(uiBehind)->uiAhead = uiVehicle;
+		GiveLeaveBack(masVehicles.Get(uiBehind));
 	}
 	else
 	{
@@ -2148,11 +2149,39 @@ void CCityTraffic::LetIn(SCityVehicle* psVehicle)
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::Leave(SCityVehicle* psVehicle)
 {
+	TakeOut(psVehicle->uiLeaving, psVehicle);
+	psVehicle->uiLeaving = CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something's come out in front of it before it got to the junction.  If it kept its leave the junction would wait for it, it'd wait
+// for the one in front, and that for the junction, for ever.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::GiveLeaveBack(SCityVehicle* psVehicle)
+{
+	if (psVehicle->bLetIn && !psVehicle->bCrossing)
+	{
+		TakeOut(masLanes.Get(psVehicle->uiLane)->uiTo, psVehicle);
+		psVehicle->bLetIn = false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of those that a junction has let in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::TakeOut(uint16 uiJunction, SCityVehicle* psVehicle)
+{
 	STrafficJunction*	psJunction;
 	uint16				uiVehicle;
 	int32				i;
 
-	psJunction = masJunctions.Get(psVehicle->uiLeaving);
+	psJunction = masJunctions.Get(uiJunction);
 	uiVehicle = GetIndex(psVehicle);
 	for (i = 0; psJunction->auiVehicles[i] != uiVehicle; i++)
 	{
@@ -2162,7 +2191,6 @@ void CCityTraffic::Leave(SCityVehicle* psVehicle)
 	{
 		psJunction->auiVehicles[i] = psJunction->auiVehicles[i + 1];
 	}
-	psVehicle->uiLeaving = CITY_NONE;
 }
 
 
