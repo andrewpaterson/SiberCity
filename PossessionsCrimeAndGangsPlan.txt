@@ -1,5 +1,5 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
-Next: only the pictures under "Still to come"
+Next: nothing
 Waiting on the user: nothing here; EconomyPlan.txt has a question
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -577,9 +577,6 @@ On 2026-12-30:
 Still to come, when you want it
 ===============================
 The city's economy, which has a plan of its own (EconomyPlan.txt), is built since 2026-12-30.
-
-Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
-- Somebody going down when they're hit.
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards

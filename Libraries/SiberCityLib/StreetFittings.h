@@ -65,11 +65,16 @@ public:
 	void			Kill(void);
 
 	void			PutStops(void);
+	void			PutTicketBooths(void);
 	void			FitAll(COpenGround* pcOpen, CArrayTemplate<SParkingPlace>* pasBays);
 
 protected:
 	bool			PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter);
 	bool			CanStopAt(SInt32Vec2 sCell, ECitySide eSide);
+	void			PutTicketBooth(SLayoutStation* psStation, int32 iSide);
+	bool			IsBoothPlace(int32 x, int32 y);
+	bool			IsWayPast(int32 x, int32 y);
+	bool			IsByDoor(int32 x, int32 y);
 	bool			PutShelter(SInt32Vec2 sCell, ECitySide eSide);
 	void			FitPavement(int32 x, int32 y, COpenGround* pcOpen);
 	void			FitAlley(int32 x, int32 y);

@@ -952,6 +952,7 @@ enum EProp
 	PR_BasementSteps,
 	PR_SubwayEntrance,
 	PR_BarrelTable = PR_SubwayEntrance + 2,
+	PR_TicketBooth,
 	PR_GlowingBonsai,
 	PR_JellyfishColumn,
 	PR_OrchidCase,

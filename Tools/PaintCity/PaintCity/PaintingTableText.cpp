@@ -348,7 +348,7 @@ static bool WritePaintingHeader(int32 iPaintings)
 		return false;
 	}
 	szText.Append("#ifndef __PAINTING_TABLES_H__\n#define __PAINTING_TABLES_H__\n#include \"PeopleTables.h\"\n\n\n" PAINTINGS_BY "#define PERSON_PAINTINGS\t\t")->Append(iPaintings);
-	szText.Append("\n#define PAINTING_FRAMES\t\t\t")->Append((int32)PERSON_FRAMES)->Append("\n#define PAINTING_HEAD_FRAMES\t")->Append((int32)SHEET_HEAD_FRAMES)->Append("\t\t//Upright, lying, and bowed.\n#define PAINTING_BIT(x)\t\t\t((uint32)1 << (x))\n\n\n");
+	szText.Append("\n#define PAINTING_FRAMES\t\t\t")->Append((int32)PERSON_FRAMES)->Append("\n#define PAINTING_HEAD_FRAMES\t")->Append((int32)SHEET_HEAD_FRAMES)->Append("\t\t//Upright, lying, bowed, and hanging with no neck to be seen.\n#define PAINTING_BIT(x)\t\t\t((uint32)1 << (x))\n\n\n");
 	szText.Append("//What's cut from a painting of someone.  The legs are what's on them and on the feet, and a dress or a robe is all top.\nenum EPaintingPart\n{\n");
 	for (i = 0; i < CP_Max; i++)
 	{

@@ -505,7 +505,8 @@ void PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, 
 	psDest->sUp = Vec(sin(a), 0, cos(a));
 	psDest->sOut = Vec(cos(a), 0, -sin(a));
 	psDest->fTrunk = psBuild->fTrunk;
-	psDest->sHead = Sum(psDest->GetTrunk(1.0 + psBuild->fNeck / psBuild->fTrunk), Vec(0, 0, psBuild->fHead * .82));
+	psDest->sOverNeck = Sum(psDest->GetTrunk(1.0 + psBuild->fNeck / psBuild->fTrunk), Vec(0, 0, psBuild->fHead * .82));
+	psDest->sHead = psDest->sOverNeck;
 	if ((AP_FallingHit <= ePose) && (ePose <= AP_Fallen))
 	{
 		//Hanging, between their shoulders.

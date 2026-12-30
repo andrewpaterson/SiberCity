@@ -30,8 +30,9 @@ Each starts with `PaintCity people`.
 | `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
 | `holding <people...>` | Each two of them holding each other, from a fine cell apart to a little over two: `made/holding.png` |
 | `turning <people...>` | Each of them sitting all twelve ways that a vehicle points, as a passenger and as a driver, as the game draws them: `made/turning.png`. Then all of them in a bus and in a car, with its top off and on, the first of them driving: `made/turning in <vehicle>.png` |
+| `falling <people...>` | Each of them going down when they're hit, a row to each: standing, the four pictures of the fall and lying on their back, each of the four ways: `made/falling.png` |
 | `firing <people...>` | Each of them with each gun that flashes, all twelve ways, before it does and as it does, with the flash worked out from the gun: `made/firing 0.png` and `1` |
-| `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
+| `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything. All of the enforcer's are listed whatever's done, as his lights are red here and blue there |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
 | `skins` | Everybody in several skins, and lying, and how far the game's parts are from what was cut out |
@@ -127,7 +128,7 @@ PixelLab only knows eight compass directions, and none of the twelve is one of t
 from facing us. Told in words, or over a figure, it paints the nearest of the eight. It keeps to a skeleton, though.
 `people sticks <pose> <people...>` draws them as stick figures at the true angles, and writes where each of their joints is.
 `skeleton` in `pixellab.lua` takes one finished picture with its joints, and a skeleton for each picture that's wanted. A run's 3
-generations, and it's 42 for one person:
+generations, and it's 48 for one person:
 
 1. Standing and carrying: from heading 3, which is the front that's painted already, round all twelve, and the same from heading 9, the back.
    Take the ways that face us from the first and the others from the second: started from the front, what's on their back loses its
@@ -137,6 +138,9 @@ generations, and it's 42 for one person:
    `people sticks Walking` or `Running`.
    Put steps 7 and 8 before the eight as well, and leave out the first two pictures that come back. The second picture of a run is
    often the first one over again, whatever its skeleton: her knee stood still for a step and then jumped.
+
+4. Holding a rail and with their hands in their pockets, as they stand in a bus or a train: the skeletons of
+   `people sticks StandingReaching` and `StandingInPockets`, both in one run from the front and one from the back.
 
 They're kept as `walks/<name> <pose> turned <way> x.png`, and `<pose> turned <way> frame<step> x.png` for a step, 1 to 8. They're
 used where they are in their picture, as the skeletons are the figure's own.
@@ -167,6 +171,23 @@ There are four jackets, two for men and two for women, and sixteen gangs. They w
 game gives them the colour of whoever's gang wears one (`gasGangNames` in `CityGangs.cpp`). `GetGangPercent` in `PaintingSheets.cpp` says of each
 pixel of the top whether it's leather or a mark, by how bright and how strong its colour is, and how bright it is of the gang's colour. Seams, studs
 and what's under the jacket stay as they were painted. A gang has the same jacket for all its men, and the same for all its women.
+
+## Going down
+
+Whoever's hit goes down in four pictures: hit, on their knees, on their hands, and on their front (`FP_FallingHit` to `FP_Fallen`).
+`guide falls <name>` draws the figure at all four, one sheet from in front and one from behind, and each is an `edit`, 1 generation:
+`painted/fall <name> front a x.png`, then `b` and on for more takes. The best of the takes is used, picture by picture. About half
+were worth another take.
+
+Their head's cut out where it was painted, and that's seldom quite where the figure's is. `GetHeadOff` in `GameParts.cpp` looks for it
+by its colours, and by its shape where their clothes are of the same colours. `gasFallenHeads` says where it is for whoever that doesn't
+do for: look at everybody from behind with `falling` whenever any of it's changed, as what puts one right moves another.
+
+That's only to take the painted head off and carry their clothes on under it. They were painted with it hanging in front of their chest,
+and a standing head put there looks as if it's come off their neck. So the game's goes on the end of their neck, `sOverNeck` in
+`FigurePoses.h`, and lower where their shoulders were painted lower (`GetHeadDrop`). It has no neck, from in front or behind, as a head that
+hangs hides it: that's the fourth head on each sheet, `HangHead` in `PaintingSheets.cpp`. What went with the painted head is put right by
+`JoinArms` and `RemoveWisps`, and `PartJacket` keeps a gang's colour on its jacket and off its trousers.
 
 ## Holding a weapon
 

@@ -47,6 +47,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_HURT_FEW		3000
 #define TEST_HURT_AT_ONCE	12
 #define TEST_HURT_SHOWN		480
+#define TEST_HURT_FALLS		8
+#define TEST_HURT_PICTURE	4				//Ticks that each picture of somebody going down is there for.
 
 
 //By person, how far it's gone.
@@ -476,6 +478,56 @@ static void TestShown(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's seen to go down is hit, kneels, is on their hands and lies there, in turn, facing one way throughout.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFalls(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SPersonShown			sShown;
+	uint32					uiNext;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iPose;
+	int32					iFell;
+	int32					iWrong;
+	int32					i;
+	uint8					uiFacing;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_HURT_FEW);
+	pcPeople = pSimulation->GetBehaviour();
+	pcPeople->SetShown(SInt32Vec2(TEST_HURT_TOWN / 2, TEST_HURT_TOWN / 2), TEST_HURT_TOWN);
+	TickMinutes(&pSimulation, 1);
+	uiNext = 5;
+	iFell = 0;
+	iWrong = 0;
+	for (i = 0; (i < 100) && (iFell < TEST_HURT_FALLS); i++)
+	{
+		uiWho = GoDownNext(pcPeople, &uiNext, HB_Fall);
+		AssertTrue(uiWho != BEHAVIOUR_NONE);
+		if ((pcPeople->FindFall(uiWho) == NULL) || !pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) || sShown.bOn)
+		{
+			continue;		//Nobody saw it, or they were by their bed and are on it.
+		}
+		iFell++;
+		uiFacing = pcPeople->FindFall(uiWho)->uiFacing;
+		for (iTick = 0; iTick < 6 * TEST_HURT_PICTURE; iTick++)
+		{
+			iPose = PO_FallingHit + iTick / TEST_HURT_PICTURE;
+			iPose = (iPose > PO_Fallen) ? PO_Fallen : iPose;
+			iWrong += (pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && (sShown.ePose == iPose) && (sShown.uiFacing == uiFacing)) ? 0 : 1;
+			pSimulation->Tick();
+		}
+	}
+	AssertInt(TEST_HURT_FALLS, iFell);
+	AssertInt(0, iWrong);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -498,6 +550,7 @@ void TestCityHurt(void)
 	cMaker.Init();
 	cMaker.Make(7, TEST_HURT_TOWN, TEST_HURT_TOWN);
 	TestShown(&cMaker);
+	TestFalls(&cMaker);
 	cMaker.Kill();
 
 	cFileUtil.RemoveDir(TEST_HURT_FOLDER);

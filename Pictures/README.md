@@ -56,10 +56,10 @@ A vehicle is painted in one colour and shown in four, by `gasVehicleColours` in 
 `gasVehicleBodies` there says which of a picture's hues are its body. A taxi is a car in ochre, with a sign on its roof
 that isn't painted either.
 
-The police car, the bus, the ambulance and the rubbish truck never park, so they aren't props and all twelve of their
-ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the
-vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
-pixels that flash.
+The bus never parks. The police car, the ambulance and the rubbish truck only park where the city keeps them, by a station, a
+clinic or a warehouse, and those are taken from the same sheets. All twelve of their ways are on them, 30 degrees apart from
+north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the vehicle at (88, 112) of each. The two lamps on a roof are
+exactly (224, 74, 60) and (90, 176, 232), which are the only pixels that flash.
 
 People are seen riding in the bus. `bus inside.png`, laid out as `bus.png` is, is its floor, seats and far walls, and `bus.png`
 is its outside with holes for windows, drawn over whoever's in it. PaintCity's `vehicles carriers` makes both: the inside from
@@ -90,6 +90,11 @@ darker city at night, which isn't kept here. `Now and younger, to scale.png` has
 city's 24 trees of 29 December 2026 as high as they'd really be at their age, each with a younger one next to it and
 somebody 1.75 metres tall. TreeBuilder drew them. `birch.png` is the lush birch's first turn in its layers, for the first try at having
 PixelLab paint a tree's parts (`PixelLabList.txt`).
+
+`Concept/Plane trees` has the planes PixelLab painted on 28 December 2026, when the city's were too even: F, G and H, and
+four more after each of them. The trees are TreeBuilder's instead since the day after (`TreeLayersPlan.txt`), so these only
+show how uneven a real crown is. `Concept/Slum` is the look that was chosen for the slum the same day, steel plates,
+containers and old space age capsules in one stack, by day, at night and in the dark.
 
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 

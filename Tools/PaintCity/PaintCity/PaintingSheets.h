@@ -27,7 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PERSON_SHEETS_FOLDER	PICTURES_FOLDER "People/Painted/"
-#define SHEET_HEAD_FRAMES		3			//Standing, lying, and bowed.
+#define SHEET_HEAD_FRAMES		4			//Standing, lying, bowed, and hanging, which has no neck to be seen.
 
 
 //How a part's pictures lie on a sheet: how far they go left and up of its joint, and how big they are.
@@ -57,6 +57,7 @@ typedef CListOf<SPaintingSheet>	CPaintingSheets;
 extern const SPartCell	gasPartCells[CP_Max];
 
 
+bool	IsGangMark(const SPaint& sPaint);
 int32	GetFaceBright(const CPaintings* pcPaintings, EPaintedPerson ePerson);				//What a face's skin's percentages are of, or 0 if it's what their skin's are.
 int32	GetPercent(EPaintedPerson ePerson, ECutPart ePart, const SGamePaint& sPaint, int32 iFace);		//How bright a pixel of skin or hair is, of what's usual for it: on a head, the face's own brightest usual colour.
 void	DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 iFace);	//Initialises it.  The colours are in its left half, and in its right half how near each pixel is, whose it is and its percentage.

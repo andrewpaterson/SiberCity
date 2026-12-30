@@ -55,12 +55,17 @@ static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads the
 #define LEATHER_LIGHT		95
 
 
-static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying, FP_StandingBowed};
+static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying, FP_StandingBowed, FP_FallingHit};
 
 
 #define BOWED_EYES	1		//The lowest row of the eyes, from the head's joint,
 #define BOWED_LIPS	2
 #define BOWED_ROWS	2		//and how many of those under them aren't seen.
+#define HUNG_CHIN	4		//The row that's some people's chin, or the back of their head, and others' neck.
+#define HUNG_NECK	4		//Pixels across.
+#define HUNG_NAPE	5		//The same from behind, with what's in its shadow.
+#define HUNG_HOOD	7		//A hood's or a helmet's wider than this until it's down to their neck.
+#define HUNG_HAIR	7		//Hair that comes down to this row is long.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -120,6 +125,22 @@ static SPaint GetPoliceBlue(const SPaint& sPaint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An armband, or some of the mark on their back.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsGangMark(const SPaint& sPaint)
+{
+	int32	iMost;
+	int32	iLeast;
+
+	iMost = Greater(sPaint.r, Greater(sPaint.g, sPaint.b));
+	iLeast = Lesser(sPaint.r, Lesser(sPaint.g, sPaint.b));
+	return (iMost >= GANG_MARK_LEAST) && (iMost - iLeast > iMost * GANG_MARK_STRONG) && ((iMost == sPaint.g) || (sPaint.b > sPaint.g));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How bright a pixel of a gang's jacket is of the gang's colour, or 0 if it stays as it was painted.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -130,7 +151,7 @@ static int32 GetGangPercent(const SPaint& sPaint)
 
 	iMost = Greater(sPaint.r, Greater(sPaint.g, sPaint.b));
 	iLeast = Lesser(sPaint.r, Lesser(sPaint.g, sPaint.b));
-	if ((iMost >= GANG_MARK_LEAST) && (iMost - iLeast > iMost * GANG_MARK_STRONG) && ((iMost == sPaint.g) || (sPaint.b > sPaint.g)))
+	if (IsGangMark(sPaint))
 	{
 		return GANG_MARK_PERCENT;
 	}
@@ -217,6 +238,74 @@ static CGamePixels BowHead(const CGamePixels& cHead, bool bBack)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a row of a bowed head is of its neck, or of a collar round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsNeckRow(const int32* aiCounts, const int32* aiAbove, int32 y, bool bBack)
+{
+	int32	iAcross;
+
+	iAcross = aiCounts[PW_Own] + aiCounts[PW_Skin] + aiCounts[PW_Hair];
+	if (y < HUNG_CHIN)
+	{
+		return false;
+	}
+	if (y > HUNG_CHIN)
+	{
+		return (y > HUNG_CHIN + 1) || (aiCounts[PW_Own] <= HUNG_NECK + 1) || (iAcross <= (bBack ? HUNG_HOOD : HUNG_NECK + 1));
+	}
+	if (!bBack)
+	{
+		return (aiCounts[PW_Skin] == HUNG_NECK) && (aiCounts[PW_Own] == 0);
+	}
+	if ((iAcross <= HUNG_NAPE) || (aiCounts[PW_Hair] == iAcross) || ((aiCounts[PW_Own] >= HUNG_NAPE) && (aiAbove[PW_Own] >= HUNG_NAPE)))
+	{
+		return iAcross <= HUNG_NAPE;
+	}
+	return (aiCounts[PW_Skin] < HUNG_NAPE) || (aiAbove[PW_Skin] <= aiAbove[PW_Own] + aiAbove[PW_Hair]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bowed head without its neck, for whoever's going down: it hangs in front of that, or behind it.  Long hair still falls over it.
+//
+//////////////////////////////////////////////////////////////////////////
+static CGamePixels HangHead(const CGamePixels& cBowed, bool bBack)
+{
+	CGamePixels	cHung;
+	int32		aaiCounts[64][PW_Max];
+	int32		iRow;
+	int32		iMostHair;
+
+	memset(aaiCounts, 0, sizeof(aaiCounts));
+	for (const SPixelOf<SGamePaint>& s : cBowed)
+	{
+		aaiCounts[s.y + 32][s.t.uiWhose]++;
+	}
+	if (bBack && (aaiCounts[HUNG_HAIR + 32][PW_Hair] >= HUNG_NECK))
+	{
+		return cBowed;
+	}
+	for (const SPixelOf<SGamePaint>& s : cBowed)
+	{
+		if (bBack && (s.y >= HUNG_CHIN) && !cBowed.Has(s.x, HUNG_CHIN - 1))
+		{
+			continue;		//The end of a collar.
+		}
+		iRow = s.y + 32;
+		iMostHair = bBack ? 0 : aaiCounts[iRow][PW_Hair];
+		if (!IsNeckRow(aaiCounts[iRow], aaiCounts[iRow - 1], s.y, bBack) || ((s.t.uiWhose == PW_Hair) && (iMostHair > 1)))
+		{
+			cHung.Set(s.At(), s.t);
+		}
+	}
+	return cHung;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsTurned(const SPaintingSheet* psPainting) { return psPainting->iFaces == TURNED_FACES; }
@@ -248,7 +337,9 @@ static void DrawJoints(CSheet* pcSheet, const SGamePerson* psPerson, int32 y)
 void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 iFace)
 {
 	const SGameFrame*	psFrame;
+	CGamePixels			cBowed;
 	SPoint				sCorner;
+	bool				bBack;
 	int32				iHigh;
 	int32				yJoints;
 	int32				iPart;
@@ -273,9 +364,11 @@ void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 
 			{
 				psFrame = (iPart == CP_Head) ? psPainting->apsSides[iSide]->Get(gaeHeads[i]) : &psPainting->apsSides[iSide]->as[i];
 				sCorner.x = i * gasPartCells[iPart].iWide;
-				if ((iPart == CP_Head) && (gaeHeads[i] == FP_StandingBowed))
+				if ((iPart == CP_Head) && ((gaeHeads[i] == FP_StandingBowed) || (gaeHeads[i] == FP_FallingHit)))
 				{
-					DrawFrame(pcSheet, psPainting, CP_Head, BowHead(psPainting->apsSides[iSide]->Get(FP_Standing)->ac[CP_Head], iSide >= psPainting->iFaces / 2), sCorner, iFace);
+					bBack = iSide >= psPainting->iFaces / 2;
+					cBowed = BowHead(psPainting->apsSides[iSide]->Get(FP_Standing)->ac[CP_Head], bBack);
+					DrawFrame(pcSheet, psPainting, CP_Head, (gaeHeads[i] == FP_FallingHit) ? HangHead(cBowed, bBack) : cBowed, sCorner, iFace);
 					continue;
 				}
 				DrawFrame(pcSheet, psPainting, (ECutPart)iPart, psFrame->ac[iPart], sCorner, iFace);

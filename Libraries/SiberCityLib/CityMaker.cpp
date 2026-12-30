@@ -263,6 +263,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cFittings.PutGalleyVents(&mcRooms);
 	cFittings.FindWindows(&mcRooms, &mcWindows);
 	cFittings.Kill();
+	cStreetFittings.PutTicketBooths();
 	cGroundFittings.PutThings();
 	cGroups.Init(&mcLayout, &cBuildings, &mcGrid);
 	cGroups.FitRoofs();

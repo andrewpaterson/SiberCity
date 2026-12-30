@@ -3270,6 +3270,91 @@ static void MakeBarrelTable(CModels* pcModels)
 }
 
 
+static const SPaint	gsTicketLight = {250, 150, 54, false};		//As strong as they're painted, or that would be taken for rust.
+static const SPaint	gsTicketSign = {255, 150, 0, false};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The steel under a ticket booth's windows and behind it: panels with a rib between them and a stripe.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintTicketSteel(const SPoint& p, const SPoint& n)
+{
+	float64	q;
+
+	if (fabs(n.z) > .5)
+	{
+		return Rgb(58, 72, 74);
+	}
+	q = (fabs(n.y) > .5) ? p.x : p.y;
+	if ((p.z < .5) || (fabs(q - 4) < .15))
+	{
+		return Rgb(34, 44, 48);
+	}
+	if ((2.5 < p.z) && (p.z < 2.9))
+	{
+		return Rgb(206, 146, 72);
+	}
+	return Rgb(92, 108, 106);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sign's lit band with a ticket on it, notched at both ends and with a line to tear it by.  u is from its middle.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintTicketSign(float64 u, float64 v)
+{
+	if ((v < .2) || (v > 1.4))
+	{
+		return Rgb(60, 72, 74);
+	}
+	if ((fabs(u) < 1.9) && (fabs(v - .8) < .48))
+	{
+		return ((fabs(u - .8) < .12) || ((fabs(u) > 1.6) && (fabs(v - .8) < .2))) ? gsTicketSign : Rgb(58, 40, 30);
+	}
+	return gsTicketSign;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever sells tickets stands in the middle of it, and is seen through its windows.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTicketBooth(CModels* pcModels)
+{
+	const float64	afX[] = {.6, 7};
+	CModel*			pcModel;
+	int32			i;
+	int32			j;
+
+	pcModel = pcModels->Add("ticket booth");
+	pcModel->Box(.6, .6, 0, 7.4, 7.4, 3.4, PaintTicketSteel, FK_GuardBooth);
+	pcModel->Box(.6, .6, 3.4, 7.4, .9, 10.8, PaintTicketSteel, FK_GuardBooth);
+	pcModel->Box(.8, .8, 3.4, 7.2, 7.2, 10.8, gsTicketLight);		//The glass.  It has no cells, so it's as near as the middle, and whoever's there is in front of it.
+	for (i = 0; i < 2; i++)
+	{
+		for (j = 0; j < 2; j++)
+		{
+			pcModel->Box(afX[i], afX[j], 3.4, afX[i] + .4, afX[j] + .4, 10.8, Rgb(98, 114, 112), FK_GuardBooth);
+		}
+	}
+	pcModel->Box(.4, 7.2, 3.3, 7.6, 8, 3.7, Rgb(140, 154, 148), FK_GuardBooth);
+	pcModel->Box(0, 0, 10.8, 8, 8, 12.4, [](const SPoint& p, const SPoint& n)
+	{
+		if (fabs(n.z) > .5)
+		{
+			return Rgb(70, 86, 86);
+		}
+		return ((n.y > .5) || (fabs(n.x) > .5)) ? PaintTicketSign(((n.y > .5) ? p.x : p.y) - 4, p.z - 10.8) : Rgb(60, 72, 74);
+	}, FK_GuardBooth);
+	pcModel->ThinWire(SPoint(6.6, 1.2, 12.4), SPoint(6.6, 1.2, 14.6), Rgb(130, 144, 140));
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -3282,6 +3367,7 @@ static void MakeStreetLife(CModels* pcModels)
 	MakeBasementSteps(pcModels);
 	MakeSubwayEntrance(pcModels);
 	MakeBarrelTable(pcModels);
+	MakeTicketBooth(pcModels);
 }
 
 

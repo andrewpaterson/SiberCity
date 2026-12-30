@@ -49,6 +49,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STATION_OPENS		(5 * 60)
 #define STATION_SHUTS		(23 * 60 + 30)
 #define STATION_DAYS_APART	3
+#define BOOTH_NEAR			7	//Game cells from the foot of a platform's stairs to the way into its ticket booth, at most.
 #define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
 #define WAGE_AMISS			2	//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
 #define SHOPS_FIRST			4	//How many times nearer a shop with nobody in it seems than it is.
@@ -1408,7 +1409,7 @@ void CCityFounding::FindSteadyJobless(CArrayTemplate<SJobless>* pasDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody to sell tickets and somebody to mind the platform, at the foot of each platform's stairs and for each shift.  Those of a station's two platforms are off on
+// Somebody to sell tickets, in the booth there, and somebody to mind the platform, at the foot of each platform's stairs and for each shift.  Those of a station's two platforms are off on
 // different days, so there's always somebody at a station.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1452,15 +1453,17 @@ void CCityFounding::AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiT
 	const SWorkKind*	psKind;
 	STimetableEntry		sHours;
 	uint16				uiPost;
+	uint32				uiSpot;
 	size				uiBest;
 
 	psKind = GetWorkKind(FindWorkKindOf(uiTask));
+	uiSpot = (uiTask == PTA_SellTickets) ? FindBoothBy(sFoot) : HOME_SPOTS_NONE;
 	memset(&sHours, 0, sizeof(STimetableEntry));
 	sHours.uiFrom = (uint16)((iShift == 0) ? STATION_OPENS : STATION_SHUTS - STATION_SHIFT);
 	sHours.uiTo = (uint16)(sHours.uiFrom + STATION_SHIFT);
 	sHours.uiDays = (uint8)(DAYS_ALL & ~((1 << (iDayOff % DAYS_IN_WEEK)) | (1 << ((iDayOff + 1) % DAYS_IN_WEEK))));
 	sHours.uiChance = TIMETABLE_CERTAIN;
-	uiPost = AddPostAt(GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+	uiPost = AddPostAt((uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot)->sPlace : GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
 	mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
 	mpcPeople->GetPost(uiPost)->uiTask = (uint8)uiTask;
 	uiBest = FindNearestTo(pasFree, sFoot);
@@ -1469,6 +1472,39 @@ void CCityFounding::AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiT
 		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
 		pasFree->RemoveAt(uiBest);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The place in the ticket booth that's nearest to the foot of a platform's stairs, or HOME_SPOTS_NONE if there's none by it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityFounding::FindBoothBy(SInt32Vec2 sFoot)
+{
+	uint16	uiOutdoors;
+	uint32	uiBest;
+	uint32	uiSpot;
+	int32	iFar;
+	int32	iBest;
+
+	uiBest = HOME_SPOTS_NONE;
+	iBest = BOOTH_NEAR + 1;
+	uiOutdoors = msParts.pcHomes->GetOutdoors();
+	if (uiOutdoors == BEHAVIOUR_NONE)
+	{
+		return HOME_SPOTS_NONE;
+	}
+	for (uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, CPA_TicketBooth); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiOutdoors, CPA_TicketBooth, uiSpot))
+	{
+		iFar = GetCellsApart(GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), sFoot);
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = uiSpot;
+		}
+	}
+	return uiBest;
 }
 
 

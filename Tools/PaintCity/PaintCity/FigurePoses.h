@@ -240,6 +240,7 @@ struct SFigureArms
 	SFloat64Vec3	sOut;
 	float64			fTrunk;
 	SFloat64Vec3	sHead;
+	SFloat64Vec3	sOverNeck;		//Where a head's put on them. It's only somewhere else when they fall: they were painted with it hanging, and it looked as if it wasn't on their neck.
 	SArmJoints		asSides[FIGURE_SIDES];
 
 	SFloat64Vec3	GetTrunk(float64 fUp, float64 fForward = 0) const;	//The spine, from 0 at the hips to 1 at the shoulders.

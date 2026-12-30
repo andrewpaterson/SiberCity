@@ -151,6 +151,7 @@ protected:
 	void		FindSteadyJobless(CArrayTemplate<SJobless>* pasDest);
 	void		AddStationStaff(void);
 	void		AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiTask, SInt32Vec2 sFoot, int32 iShift, int32 iDayOff);
+	uint32		FindBoothBy(SInt32Vec2 sFoot);
 	size		FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sCell);
 	size		FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts* pcShifts, size uiShift);
 	bool		FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest);
