@@ -340,7 +340,10 @@ void TestBuildingsOfCity(void)
 						}
 					}
 				}
-				iOpen += IsFineKindSolid(sGround.cGrid.GetKind(x * PATTERN_SIZE + 3, y * PATTERN_SIZE + 3, cBuilder.GetStoreys(x, y) * 16)) ? 0 : 1;
+				for (z = 0; (z < PATTERN_SIZE) && !IsFineKindSolid(sGround.cGrid.GetKind(x * PATTERN_SIZE + 3, y * PATTERN_SIZE + 3, cBuilder.GetStoreys(x, y) * 16 + z)); z++)
+				{
+				}
+				iOpen += (z < PATTERN_SIZE) ? 0 : 1;		//Its slab, or its top if it's saw-toothed.
 
 				if (!cBuilder.IsBuilt(x, y, 0))
 				{

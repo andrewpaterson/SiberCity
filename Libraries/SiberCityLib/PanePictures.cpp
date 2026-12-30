@@ -25,6 +25,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PANE_ALPHA			115			//Of 255: 45%.
 #define PANE_INSIDE_ALPHA	50			//The street's dark enough by itself.
+#define PANE_ROOF_ALPHA		165			//Years of dirt: 65%.
+#define PANE_ROOF_COLOUR	0x23292d
 #define PANE_LIT_COLOUR		0xee903a
 #define PANE_DARK_COLOUR	0x101218
 
@@ -77,8 +79,12 @@ void CPanePictures::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 GetPaneTint(EPaneLight eLight)
+ARGB32 GetPaneTint(EGlazing eGlazing, EPaneLight eLight)
 {
+	if (eGlazing == GZ_Roof)
+	{
+		return SetAlpha(GetColour(PANE_ROOF_COLOUR), PANE_ROOF_ALPHA);
+	}
 	switch (eLight)
 	{
 	case PL_Dark:	return SetAlpha(GetColour(PANE_DARK_COLOUR), PANE_ALPHA);
@@ -133,7 +139,7 @@ const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, u
 		*ppasPicture = (ARGB32*)malloc(GLASS_WIDTH * GLASS_HEIGHT * sizeof(ARGB32));
 		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
 		{
-			(*ppasPicture)[i] = GetPaneTint(eLight);
+			(*ppasPicture)[i] = GetPaneTint(psGlazing->eGlazing, eLight);
 		}
 		PaintPanes(*ppasPicture, psGlazing->eGlazing, eLight, uiKind);
 	}

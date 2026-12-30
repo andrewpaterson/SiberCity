@@ -63,7 +63,7 @@ protected:
 };
 
 
-ARGB32	GetPaneTint(EPaneLight eLight);
+ARGB32	GetPaneTint(EGlazing eGlazing, EPaneLight eLight);
 uint32	GetPanesNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 
 

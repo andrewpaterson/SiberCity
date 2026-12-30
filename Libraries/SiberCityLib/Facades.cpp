@@ -922,6 +922,25 @@ void CFacades::PaintShopFront(size uiFacade)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a side's seen through, and where: a painted wall with windows, or a saw-toothed roof's glass.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFacades::GetGlazing(SGlazing* psDest, const uint16* puiKinds)
+{
+	const SFacade*	psFacade;
+
+	psFacade = Find(puiKinds);
+	if (psFacade == NULL)
+	{
+		return FindRoofGlazing(psDest, puiKinds);
+	}
+	*psDest = psFacade->sGlazing;
+	return psDest->uiBoxes != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // GLASS_WIDTH by GLASS_HEIGHT pixels, or NULL if the style's aren't painted.
 //
 //////////////////////////////////////////////////////////////////////////

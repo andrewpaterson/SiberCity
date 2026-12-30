@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 
 
+#define ROOF_GLASS_Z		2		//A saw-toothed roof's glass, of its fine cells' heights,
+#define ROOF_GLASS_END		6		//and past the last.
 #define FLOOR_SURFACE_Z		1		//A storey's floor is at the pavement's height, over a slab.
 
 
@@ -258,7 +260,7 @@ struct SBuildingFeatures
 	uint8	uiStyle;
 	uint8	uiUpper;		//The upper of a storey's two levels.
 	uint8	uiWalls;		//The sides with an outside wall, or a roof's parapet, or a yard's fence.
-	uint8	uiBlank;		//Those of them another building is against.  A yard's: those that a line's painted along.
+	uint8	uiBlank;		//Those of them another building is against.  A yard's: those that a line's painted along.  A saw-toothed roof's: its teeth's ends.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
 	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one, and LIFT_GOODS for such a lift.

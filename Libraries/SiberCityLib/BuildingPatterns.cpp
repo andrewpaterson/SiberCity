@@ -412,25 +412,37 @@ static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 //////////////////////////////////////////////////////////////////////////
 //
 // A tooth is two game cells, going up a fine cell in every three to the
-// east, and then straight down in glass.  Its ends are the wall's.
+// east, and then straight down in glass.  Its ends are the wall's.  Under
+// the half with the glass there's no slab, and nothing in it but the room's
+// air, so that the works can be seen through it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
 {
+	bool	bHigh;
 	int32	i;
 	int32	iTop;
 
+	bHigh = psFeatures->uiThing == RT_SawHigh;
 	for (i = 0; i < PATTERN_SIZE; i++)
 	{
-		iTop = 2 + (i + ((psFeatures->uiThing == RT_SawHigh) ? PATTERN_SIZE : 0)) / 3;
+		iTop = 2 + (i + (bHigh ? PATTERN_SIZE : 0)) / 3;
 		FillPattern(psPattern, i, 0, 1, i + 1, 8, iTop, psStyle->uiWall);
 		FillPattern(psPattern, i, 0, iTop - 1, i + 1, 8, iTop, psStyle->uiRoof);
+		if (bHigh && (i < PATTERN_SIZE - 1) && ((i > 0) || ((psFeatures->uiBlank & (1 << CS_West)) == 0)))
+		{
+			FillPattern(psPattern, i, ((psFeatures->uiBlank & (1 << CS_North)) != 0) ? 1 : 0, 0, i + 1, ((psFeatures->uiBlank & (1 << CS_South)) != 0) ? 7 : 8, iTop - 1, FK_Air);
+		}
 	}
-	if (psFeatures->uiThing == RT_SawHigh)
+	if (bHigh)
 	{
-		FillPattern(psPattern, 7, 0, 2, 8, 8, 6, FK_WiredGlass);
-		FillPattern(psPattern, 7, 0, 2, 8, 1, 6, psStyle->uiFrame);
-		FillPattern(psPattern, 7, 0, 6, 8, 8, 7, psStyle->uiParapet);
+		FillPattern(psPattern, 7, 0, ROOF_GLASS_Z, 8, 8, ROOF_GLASS_END, FK_WiredGlass);
+		FillPattern(psPattern, 7, 0, ROOF_GLASS_Z, 8, 1, ROOF_GLASS_END, psStyle->uiFrame);
+		if ((psFeatures->uiBlank & (1 << CS_South)) != 0)
+		{
+			FillPattern(psPattern, 7, 7, ROOF_GLASS_Z, 8, 8, ROOF_GLASS_END, psStyle->uiFrame);
+		}
+		FillPattern(psPattern, 7, 0, ROOF_GLASS_END, 8, 8, ROOF_GLASS_END + 1, psStyle->uiParapet);
 	}
 }
 

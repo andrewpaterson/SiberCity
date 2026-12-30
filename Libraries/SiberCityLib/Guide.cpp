@@ -471,7 +471,7 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 struct SGuideWalls
 {
 	const SFacade*		apsFacades[GF_Max];
-	const SGlazing*		apsGlazing[CS_Max];		//Where they're seen through, those on the far sides from inside, or NULL.
+	SGlazing			asGlazing[CS_Max];		//Where they're seen through, those on the far sides from inside, if they are.
 	bool				abSolid[CS_Max];		//They're an outside wall that isn't anywhere.
 	const SFacadeLook*	psLook;		//How they are.
 	const SFacade*		psWall;		//That was last looked for by its kind alone,
@@ -482,15 +482,30 @@ struct SGuideWalls
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether one of a glazed tooth's sides is closed, under its top.
 //
 //////////////////////////////////////////////////////////////////////////
-static const SGlazing* GetGlazingOf(const SFacade* psFacade) { return ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0)) ? &psFacade->sGlazing : NULL; }
+static bool IsRoofEnd(const SFinePattern* psPattern, ECitySide eSide)
+{
+	int32	x;
+	int32	y;
+
+	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &x, &y);
+	return psPattern->auiKinds[GetFineIndex(x, y, ROOF_GLASS_Z)] != FK_Air;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades, const SFacadeLook* psLook)
 {
-	const SFacade*	psFacade;
 	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	bool			bRoof;
 	int32			iSide;
 
+	bRoof = false;
 	memset(psDest, 0, sizeof(SGuideWalls));
 	psDest->psLook = psLook;
 	psDest->uiWall = FK_Air;
@@ -500,13 +515,17 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			GetFacadeKinds(psPattern, (ECitySide)iSide, auiKinds);
-			psFacade = pcFacades->Find(auiKinds);
-			psDest->apsGlazing[iSide] = GetGlazingOf(psFacade);
-			psDest->abSolid[iSide] = (psDest->apsGlazing[iSide] == NULL) && HasOutsideWall(psPattern, (ECitySide)iSide);
+			psDest->abSolid[iSide] = !pcFacades->GetGlazing(&psDest->asGlazing[iSide], auiKinds) && HasOutsideWall(psPattern, (ECitySide)iSide);
+			bRoof = bRoof || (psDest->asGlazing[iSide].eGlazing == GZ_Roof);
 			if (!IsFarSide((ECitySide)iSide))
 			{
-				psDest->apsFacades[(iSide == CS_East) ? GF_East : GF_South] = psFacade;
+				psDest->apsFacades[(iSide == CS_East) ? GF_East : GF_South] = pcFacades->Find(auiKinds);
 			}
+		}
+		for (iSide = 0; bRoof && (iSide < CS_Max); iSide++)
+		{
+			//A tooth that goes on into the next cell has the edge of its top there, and no end.
+			psDest->abSolid[iSide] = psDest->abSolid[iSide] && IsRoofEnd(psPattern, (ECitySide)iSide);
 		}
 	}
 }
@@ -893,8 +912,8 @@ static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 ui
 		}
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			psGlazing = psWalls->apsGlazing[iSide];
-			if ((psGlazing == NULL) || !IsInWall(psHit, (ECitySide)iSide))
+			psGlazing = &psWalls->asGlazing[iSide];
+			if ((psGlazing->uiBoxes == 0) || !IsInWall(psHit, (ECitySide)iSide))
 			{
 				continue;
 			}
@@ -939,7 +958,7 @@ static bool IsInWindowWall(const SGuideHit* psHit, const SGuideWalls* psWalls, c
 			{
 				return false;
 			}
-			bWindows = bWindows || (psWalls->apsGlazing[iSide] != NULL);
+			bWindows = bWindows || (psWalls->asGlazing[iSide].uiBoxes != 0);
 		}
 	}
 	if (!bWindows)
@@ -1144,7 +1163,7 @@ static void AddPanes(SWallGlass* psDest, SSightGlass* psGlass, const SGuideWalls
 		psPane = &psGlass->asPanes[psGlass->iPanes - 1];
 		psPane->uiX = (uint8)x;
 		psPane->uiY = (uint8)y;
-		psDest->asGlazing[psPane->uiSide] = *psWalls->apsGlazing[psPane->uiSide];
+		psDest->asGlazing[psPane->uiSide] = psWalls->asGlazing[psPane->uiSide];
 		psDest->asPixels.Add(psPane);
 	}
 }

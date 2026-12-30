@@ -835,17 +835,14 @@ void CPictureStore::DrawTurnedFans(CColourPicture* pacDest, size uiPicture)
 bool CPictureStore::HasGlass(size uiPicture)
 {
 	SPatternSides	sSides;
-	const SFacade*	psEast;
-	const SFacade*	psSouth;
+	SGlazing		sGlazing;
 
 	if (IsProp(uiPicture) || IsFinished(GetListed(uiPicture)))
 	{
 		return false;
 	}
 	GetSides(&sSides, uiPicture);
-	psEast = mcFacades.Find(sSides.auiEast);
-	psSouth = mcFacades.Find(sSides.auiSouth);
-	return ((psEast != NULL) && (psEast->sGlazing.uiBoxes != 0)) || ((psSouth != NULL) && (psSouth->sGlazing.uiBoxes != 0));
+	return mcFacades.GetGlazing(&sGlazing, sSides.auiEast) || mcFacades.GetGlazing(&sGlazing, sSides.auiSouth);
 }
 
 
@@ -857,7 +854,7 @@ bool CPictureStore::HasGlass(size uiPicture)
 bool CPictureStore::HasFarGlass(size uiPicture)
 {
 	SFinePattern	sTurned;
-	const SFacade*	psFacade;
+	SGlazing		sGlazing;
 	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 	int32			iSide;
 
@@ -871,8 +868,7 @@ bool CPictureStore::HasFarGlass(size uiPicture)
 		if (IsFarSide((ECitySide)iSide))
 		{
 			GetFacadeKinds(&sTurned, (ECitySide)iSide, auiKinds);
-			psFacade = mcFacades.Find(auiKinds);
-			if ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0))
+			if (mcFacades.GetGlazing(&sGlazing, auiKinds))
 			{
 				return true;
 			}

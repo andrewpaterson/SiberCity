@@ -39,6 +39,7 @@ enum EGlazing
 	GZ_Office,		//A wall of glass.
 	GZ_Works,		//The same, of wired glass.
 	GZ_Shop,
+	GZ_Roof,		//Down the side of a saw-toothed roof.
 
 	GZ_Max
 };
@@ -95,6 +96,7 @@ struct SWallGlass
 
 bool	IsFarSide(ECitySide eSide);
 void	FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper);
+bool	FindRoofGlazing(SGlazing* psDest, const uint16* puiKinds);
 
 
 #endif // __WINDOW_GLASS_H__

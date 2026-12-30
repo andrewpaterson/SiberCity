@@ -153,6 +153,7 @@ public:
 	size			NumGrounds(void) const;
 	bool			HasFan(const uint16* puiKinds);
 	bool			IsFan(const SFacade* psFacade);
+	bool			GetGlazing(SGlazing* psDest, const uint16* puiKinds);
 	const ARGB32*	GetShutter(uint8 uiStyle, int32 iSheet);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, const SFacadeLook* psLook, ARGB32* psDest);
 	size			NumInsides(void) const;

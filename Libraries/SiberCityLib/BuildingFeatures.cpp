@@ -732,6 +732,18 @@ void CBuildingFeatures::GetRoof(int32 x, int32 y, SBuildingFeatures* psDest)
 	if (psDest->uiStyle == BS_WorksPanels)
 	{
 		psDest->uiThing = (((x - psLot->cRect.GetLeft()) & 1) == 0) ? RT_SawLow : RT_SawHigh;
+		for (iSide = 0; (iSide < CS_Max) && (psDest->uiThing == RT_SawHigh); iSide++)
+		{
+			sBeside = GetBeside(x, y, (ECitySide)iSide);
+			if (iSide == CS_East)
+			{
+				continue;		//Its glass.
+			}
+			if (((psDest->uiWalls & (1 << iSide)) != 0) || (mpcBuildings->GetStoreys(sBeside.x, sBeside.y) != iStoreys) || (mpcBuildings->GetStyle(sBeside.x, sBeside.y, iStoreys - 1) != BS_WorksPanels))
+			{
+				psDest->uiBlank |= 1 << iSide;
+			}
+		}
 		psDest->uiWalls = 0;
 		return;
 	}

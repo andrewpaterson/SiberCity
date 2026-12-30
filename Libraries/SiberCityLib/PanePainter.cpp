@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SPaneLayout	gsOfficeLayout = {2, 2, {0, 18, 36}, {0, 26, 86}, 2, 25, 8, 40};
 static const SPaneLayout	gsWorksLayout = {4, 7, {0, 9, 18, 27, 36}, {0, 12, 24, 36, 49, 61, 73, 86}, 2, 30, 35, 60};
+static const SPaneLayout	gsRoofLayout = {3, 2, {0, 12, 24, 36}, {12, 24, 37}, 1, 25, 25, 0};
 static const SPaneLayout	gsShopLayout = {2, 2, {5, 20, 35}, {36, 44, 73}, 1, 20, 12, 0};
 
 
@@ -69,6 +70,7 @@ const SPaneLayout* GetPaneLayout(EGlazing eGlazing)
 	case GZ_Office:	return &gsOfficeLayout;
 	case GZ_Works:	return &gsWorksLayout;
 	case GZ_Shop:	return &gsShopLayout;
+	case GZ_Roof:	return &gsRoofLayout;
 	default:		return NULL;
 	}
 }
@@ -168,7 +170,7 @@ void CPanePainter::PaintWire(const SPaneBox* psPane)
 	{
 		for (x = psPane->iLeft; x < psPane->iRight; x++)
 		{
-			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0) && (Get8BitAlphaColour(mpasDest[y * GLASS_WIDTH + x]) <= Get8BitAlphaColour(GetPaneTint(PL_Lit))))
+			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0) && (Get8BitAlphaColour(mpasDest[y * GLASS_WIDTH + x]) <= Get8BitAlphaColour(GetPaneTint(GZ_Works, PL_Lit))))
 			{
 				SetPixel(psPane, x, y, SetAlpha(GetColour(PANE_WIRE_COLOUR), PANE_WIRE_ALPHA));
 			}

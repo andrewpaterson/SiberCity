@@ -195,3 +195,44 @@ void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFr
 	psDest->uiFirst = bUpper ? 0 : GLASS_HEIGHT / 2;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The glass in a saw-toothed roof, from a side's fine cells as GetFacadeKinds has them.  It isn't painted, so it's where its cells are.  False if
+// the side isn't one of those.
+//
+//////////////////////////////////////////////////////////////////////////
+bool FindRoofGlazing(SGlazing* psDest, const uint16* puiKinds)
+{
+	SGlassBox	sBox;
+	int32		iLeft;
+	int32		iRight;
+	int32		i;
+	int32		z;
+
+	psDest->Init();
+	iLeft = (puiKinds[ROOF_GLASS_Z * PATTERN_SIZE] == FK_WiredGlass) ? 0 : 1;
+	iRight = (puiKinds[ROOF_GLASS_Z * PATTERN_SIZE + PATTERN_SIZE - 1] == FK_WiredGlass) ? PATTERN_SIZE : (PATTERN_SIZE - 1);
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		for (i = iLeft; i < iRight; i++)
+		{
+			if ((puiKinds[z * PATTERN_SIZE + i] == FK_WiredGlass) != ((z >= ROOF_GLASS_Z) && (z < ROOF_GLASS_END)))
+			{
+				return false;
+			}
+		}
+	}
+	if (puiKinds[(PATTERN_SIZE - 1) * PATTERN_SIZE + iLeft] != FK_Air)
+	{
+		return false;
+	}
+	sBox.uiLeft = (uint8)(iLeft * GLASS_WIDTH / PATTERN_SIZE);
+	sBox.uiRight = (uint8)(iRight * GLASS_WIDTH / PATTERN_SIZE);
+	sBox.uiTop = (uint8)((PATTERN_SIZE - ROOF_GLASS_END) * GLASS_HEIGHT / 2 / PATTERN_SIZE);
+	sBox.uiEnd = (uint8)((PATTERN_SIZE - ROOF_GLASS_Z) * GLASS_HEIGHT / 2 / PATTERN_SIZE);
+	AddBox(psDest, GZ_Roof, &sBox);
+	psDest->uiStyle = BS_WorksPanels;
+	return true;
+}
+

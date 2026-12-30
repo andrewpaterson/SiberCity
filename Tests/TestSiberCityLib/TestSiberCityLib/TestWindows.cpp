@@ -277,6 +277,65 @@ void TestWindowHoles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A saw-toothed roof's glass is seen through to what's under the roof, all along it but where the tooth ends, and it's a darker grey than a window's.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowRoofs(void)
+{
+	static const uint8	auiEnds[4] = {0, 1 << CS_North, 1 << CS_South, (1 << CS_North) | (1 << CS_South)};
+	static const int32	aiWide[4] = {35, 35, 30, 30};		//There's a post between each two, on the north.
+	CFacades			cFacades;
+	CColourPicture		cPicture;
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	SWallGlass			sGlass;
+	SGlassPixel*		psPixel;
+	ARGB32				sTint;
+	size				ui;
+	int32				iClear;
+	int32				i;
+
+	cFacades.Init(TEST_PICTURES);
+	cPicture.Init();
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Roof;
+	sFeatures.uiStyle = BS_WorksPanels;
+	sFeatures.uiThing = RT_SawHigh;
+	for (i = 0; i < 4; i++)
+	{
+		sFeatures.uiBlank = auiEnds[i];
+		MakeBuildingPattern(&sFeatures, &sPattern);
+		sGlass.Init();
+		DrawGuide(&cPicture, &sPattern, 0, SLOPE_FLAT, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
+		AssertInt(GZ_Roof, sGlass.asGlazing[CS_East].eGlazing);
+		AssertSize(aiWide[i] * 24, sGlass.asPixels.NumElements());
+		iClear = 0;
+		for (ui = 0; ui < sGlass.asPixels.NumElements(); ui++)
+		{
+			psPixel = sGlass.asPixels.Get(ui);
+			iClear += (cPicture.Get(psPixel->uiX, psPixel->uiY) == COLOUR_CLEAR) ? 1 : 0;
+		}
+		AssertBool((auiEnds[i] & (1 << CS_North)) == 0, iClear > (int32)sGlass.asPixels.NumElements() / 2);		//Or its end's what is seen.
+		sGlass.Kill();
+	}
+
+	sFeatures.uiThing = RT_SawLow;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	sGlass.Init();
+	DrawGuide(&cPicture, &sPattern, 0, SLOPE_FLAT, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
+	AssertSize(0, sGlass.asPixels.NumElements());
+	sGlass.Kill();
+	cPicture.Kill();
+	cFacades.Kill();
+
+	sTint = GetPaneTint(GZ_Roof, PL_Dark);
+	AssertTrue(Get8BitAlphaColour(sTint) > Get8BitAlphaColour(GetPaneTint(GZ_Works, PL_Dark)));
+	AssertTrue(Get8BitAlphaColour(sTint) < 255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of a pane's pixels aren't the plain tint.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -332,8 +391,8 @@ static void CheckPanes(EGlazing eGlazing)
 	{
 		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
 		{
-			asLit[i] = GetPaneTint(PL_Lit);
-			asDark[i] = GetPaneTint(PL_Dark);
+			asLit[i] = GetPaneTint(eGlazing, PL_Lit);
+			asDark[i] = GetPaneTint(eGlazing, PL_Dark);
 		}
 		cPainter.Paint(asLit, eGlazing, (uint32)iKind);
 		cPainter.Paint(asDark, eGlazing, (uint32)iKind);
@@ -361,7 +420,7 @@ static void CheckPanes(EGlazing eGlazing)
 			for (x = 0; x < psLayout->iColumns; x++)
 			{
 				iWire = (eGlazing == GZ_Works) ? 6 : 0;		//As many crossings as there are in one at the least.
-				i = CountMarked(asLit, psLayout, x, y, GetPaneTint(PL_Lit));
+				i = CountMarked(asLit, psLayout, x, y, GetPaneTint(eGlazing, PL_Lit));
 				iWhole += (i <= 2 * iWire) ? 1 : 0;
 				iMarked += (i > 2 * iWire) ? 1 : 0;
 			}
@@ -403,7 +462,7 @@ static void PaintAdvert(ARGB32* pasDest, EGlazing eGlazing, int32 iAdvert, EPane
 
 	for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
 	{
-		pasDest[i] = GetPaneTint(eLight);
+		pasDest[i] = GetPaneTint(eGlazing, eLight);
 	}
 	cPainter.Paint(pasDest, eGlazing, iAdvert, (eLight == PL_Lit) ? 100 : 0);
 }
@@ -445,7 +504,7 @@ static void CheckAdverts(EGlazing eGlazing)
 		{
 			iMoved += (Get8BitAlphaColour(aasLit[iAdvert][i]) != Get8BitAlphaColour(asDark[i])) ? 1 : 0;
 			iSolid += (Get8BitAlphaColour(aasLit[iAdvert][i]) == 255) ? 1 : 0;
-			if (aasLit[iAdvert][i] != GetPaneTint(PL_Lit))
+			if (aasLit[iAdvert][i] != GetPaneTint(eGlazing, PL_Lit))
 			{
 				iBright += GetBrightest(aasLit[iAdvert][i]);
 				iUnlit += GetBrightest(asDark[i]);
@@ -459,7 +518,7 @@ static void CheckAdverts(EGlazing eGlazing)
 		iPanes = 0;
 		for (i = 0; i < psLayout->iColumns * psLayout->iRows; i++)
 		{
-			iPanes += (CountMarked(aasLit[iAdvert], psLayout, i % psLayout->iColumns, i / psLayout->iColumns, GetPaneTint(PL_Lit)) > 0) ? 1 : 0;
+			iPanes += (CountMarked(aasLit[iAdvert], psLayout, i % psLayout->iColumns, i / psLayout->iColumns, GetPaneTint(eGlazing, PL_Lit)) > 0) ? 1 : 0;
 		}
 		AssertTrue(iPanes > 0);
 		iOne += (iPanes == 1) ? 1 : 0;
@@ -867,6 +926,52 @@ static bool IsKeptOffGlass(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every tooth of the city's roofs is closed where the next cell isn't some of the same one.  Or its room would be seen from the
+// side, and what's hung on a wall beside it would be in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoofEnds(CCityGrid* pcGrid)
+{
+	int32	iTeeth;
+	int32	iOpen;
+	int32	iLevel;
+	int32	iAt;
+	int32	x;
+	int32	y;
+
+	iTeeth = 0;
+	iOpen = 0;
+	for (y = 1; y < pcGrid->GetDepth() - 1; y++)
+	{
+		for (x = 1; x < pcGrid->GetWidth() - 1; x++)
+		{
+			for (iLevel = pcGrid->GetGroundLevel(x, y); iLevel < pcGrid->GetLevels(x, y); iLevel++)
+			{
+				iAt = pcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE;
+				if ((pcGrid->GetPatternKind(x * PATTERN_SIZE + 7, y * PATTERN_SIZE + 4, iAt + ROOF_GLASS_Z) != FK_WiredGlass) || (pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, iAt) != FK_Air) ||
+					(pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, iAt + 5) != FK_CorrugatedSteel))
+				{
+					continue;
+				}
+				iTeeth++;
+				if (pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 7, iAt + ROOF_GLASS_Z) == FK_Air)
+				{
+					iOpen += (pcGrid->GetPatternKind(x * PATTERN_SIZE + 7, (y + 1) * PATTERN_SIZE + 4, iAt + ROOF_GLASS_Z) != FK_WiredGlass) ? 1 : 0;
+				}
+				if (pcGrid->GetPatternKind(x * PATTERN_SIZE, y * PATTERN_SIZE + 4, iAt + 1) == FK_Air)
+				{
+					iOpen += (pcGrid->GetPatternKind(x * PATTERN_SIZE - 1, y * PATTERN_SIZE + 4, iAt + 3) != FK_CorrugatedSteel) ? 1 : 0;		//The top of its other half.
+				}
+			}
+		}
+	}
+	AssertTrue(iTeeth > 300);
+	AssertInt(0, iOpen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Lamps, machines, signs, posters and pipes are on the wall between the windows, and there are still plenty of them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -907,6 +1012,7 @@ void TestWindowsClear(void)
 	AssertInt(0, iOver);
 	AssertTrue(iHung > 500);
 	AssertTrue(iSigns > 100);
+	TestRoofEnds(&cMaker.mcGrid);
 	cFacades.Kill();
 	cMaker.Kill();
 }
@@ -926,6 +1032,7 @@ void TestWindows(void)
 	TestWindowGlazing();
 	TestWindowWalls();
 	TestWindowHoles();
+	TestWindowRoofs();
 	TestWindowPanes();
 	TestWindowAdverts();
 	TestWindowBlinds();
