@@ -39,11 +39,11 @@ void MakeTestJunction(CCityLayout* pcLayout)
 	CInt32Rect	cRect;
 
 	pcLayout->Init(64, 64);
-	cRect.Init(0, 16, 64, 28);
+	cRect.Init(0, 16, 64, 30);
 	pcLayout->AddRoad(CG_Arterial, true, &cRect);
-	cRect.Init(20, 28, 26, 64);
+	cRect.Init(20, 30, 26, 64);
 	pcLayout->AddRoad(CG_Street, false, &cRect);
-	cRect.Init(40, 28, 42, 64);
+	cRect.Init(40, 30, 42, 64);
 	pcLayout->AddRoad(CG_Alley, false, &cRect);
 	pcLayout->MarkCrossings();
 }
@@ -67,31 +67,31 @@ void TestStreetFeatures(void)
 	sGround.cStreets.GetFeatures(5, 16, &sFeatures);
 	AssertInt(CG_Pavement, sFeatures.uiGround);
 	AssertInt(0, sFeatures.uiKerbs);
-	sGround.cStreets.GetFeatures(5, 17, &sFeatures);
+	sGround.cStreets.GetFeatures(5, 18, &sFeatures);
 	AssertInt(1 << CS_South, sFeatures.uiKerbs);
 	AssertInt(0, sFeatures.uiDropped);
-	sGround.cStreets.GetFeatures(5, 18, &sFeatures);
+	sGround.cStreets.GetFeatures(5, 19, &sFeatures);
 	AssertInt(CG_Arterial, sFeatures.uiGround);
 	AssertInt(1 << CS_North, sFeatures.uiKerbs);
 	AssertInt(SL_None, sFeatures.uiLine);
-	sGround.cStreets.GetFeatures(5, 19, &sFeatures);
+	sGround.cStreets.GetFeatures(5, 20, &sFeatures);
 	AssertInt(SL_Dashes, sFeatures.uiLine);
-	AssertInt(CS_South, sFeatures.uiLineSide);
-	sGround.cStreets.GetFeatures(5, 21, &sFeatures);
-	AssertInt(SL_Centre, sFeatures.uiLine);
 	AssertInt(CS_South, sFeatures.uiLineSide);
 	sGround.cStreets.GetFeatures(5, 22, &sFeatures);
 	AssertInt(SL_Centre, sFeatures.uiLine);
+	AssertInt(CS_South, sFeatures.uiLineSide);
+	sGround.cStreets.GetFeatures(5, 23, &sFeatures);
+	AssertInt(SL_Centre, sFeatures.uiLine);
 	AssertInt(CS_North, sFeatures.uiLineSide);
-	sGround.cStreets.GetFeatures(5, 24, &sFeatures);
+	sGround.cStreets.GetFeatures(5, 25, &sFeatures);
 	AssertInt(SL_Dashes, sFeatures.uiLine);
 	AssertInt(CS_North, sFeatures.uiLineSide);
 
 	//The street's crossing, and the corner of its pavement: dropped both ways, with the lights.
-	sGround.cStreets.GetFeatures(22, 26, &sFeatures);
+	sGround.cStreets.GetFeatures(22, 27, &sFeatures);
 	AssertInt(SL_Crossing, sFeatures.uiLine);
 	AssertInt(CS_East, sFeatures.uiLineSide);
-	sGround.cStreets.GetFeatures(20, 26, &sFeatures);
+	sGround.cStreets.GetFeatures(20, 27, &sFeatures);
 	AssertInt((1 << CS_North) | (1 << CS_East), sFeatures.uiKerbs);
 	AssertInt((1 << CS_North) | (1 << CS_East), sFeatures.uiDropped);
 	AssertInt(ST_TrafficLight, sFeatures.uiThing);
@@ -101,7 +101,7 @@ void TestStreetFeatures(void)
 	AssertInt(CS_East, uiTurn);
 
 	//Where the alley comes out, the kerb is dropped but there's no crossing.
-	sGround.cStreets.GetFeatures(40, 26, &sFeatures);
+	sGround.cStreets.GetFeatures(40, 27, &sFeatures);
 	AssertInt(1 << CS_North, sFeatures.uiDropped);
 	AssertInt(0, sFeatures.uiCrossings);
 	sGround.cStreets.GetFeatures(40, 30, &sFeatures);
@@ -138,29 +138,29 @@ void TestStreetCells(void)
 	sGround.cStreets.Build();
 
 	x = 6 * 8 + 6;
-	y = 18 * 8;	//The carriageway's first fine cell.
+	y = 19 * 8;	//The carriageway's first fine cell.
 	AssertInt(FK_ConcreteKerb, sGround.cGrid.GetKind(x, y - 1, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_PavingSlab, sGround.cGrid.GetKind(x, y - 2, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Air, sGround.cGrid.GetKind(x, y - 1, PAVEMENT_SURFACE_Z + 1));
 	AssertInt(FK_Gutter, sGround.cGrid.GetKind(x, y, ROAD_SURFACE_Z));
 	AssertInt(FK_Air, sGround.cGrid.GetKind(x, y, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Asphalt, sGround.cGrid.GetKind(x, y + 1, ROAD_SURFACE_Z));
-	AssertInt(FK_YellowRoadLine, sGround.cGrid.GetKind(x, 22 * 8 - 1, ROAD_SURFACE_Z));
-	AssertInt(FK_YellowRoadLine, sGround.cGrid.GetKind(x, 22 * 8, ROAD_SURFACE_Z));
-	AssertInt(FK_Asphalt, sGround.cGrid.GetKind(x, 22 * 8 + 1, ROAD_SURFACE_Z));
+	AssertInt(FK_YellowRoadLine, sGround.cGrid.GetKind(x, 23 * 8 - 1, ROAD_SURFACE_Z));
+	AssertInt(FK_YellowRoadLine, sGround.cGrid.GetKind(x, 23 * 8, ROAD_SURFACE_Z));
+	AssertInt(FK_Asphalt, sGround.cGrid.GetKind(x, 23 * 8 + 1, ROAD_SURFACE_Z));
 	AssertInt(FK_Earth, sGround.cGrid.GetKind(4, 4, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Cobble, sGround.cGrid.GetKind(40 * 8 + 1, 60 * 8, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Gutter, sGround.cGrid.GetKind(41 * 8, 60 * 8, PAVEMENT_SURFACE_Z));
-	AssertInt(FK_DroppedKerb, sGround.cGrid.GetKind(40 * 8 + 1, 26 * 8, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_DroppedKerb, sGround.cGrid.GetKind(40 * 8 + 1, 27 * 8, PAVEMENT_SURFACE_Z));
 
 	//The lights at the corner stand on the pavement and aren't in its pattern.
-	AssertInt(1, sGround.cGrid.GetLevels(20, 26));
-	AssertInt(FK_Pole, sGround.cGrid.GetKind(20 * 8 + 6, 26 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
-	AssertInt(FK_Air, sGround.cGrid.GetPatternKind(20 * 8 + 6, 26 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
+	AssertInt(1, sGround.cGrid.GetLevels(20, 27));
+	AssertInt(FK_Pole, sGround.cGrid.GetKind(20 * 8 + 6, 27 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
+	AssertInt(FK_Air, sGround.cGrid.GetPatternKind(20 * 8 + 6, 27 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
 
 	//The two halves of the arterial are one pattern, turned half round.
-	sNorth = sGround.cGrid.GetPattern(6, 21, 0);
-	sSouth = sGround.cGrid.GetPattern(6, 22, 0);
+	sNorth = sGround.cGrid.GetPattern(6, 22, 0);
+	sSouth = sGround.cGrid.GetPattern(6, 23, 0);
 	AssertInt(sNorth.uiPattern, sSouth.uiPattern);
 	AssertInt(2, (sSouth.uiTurn - sNorth.uiTurn) & 3);
 

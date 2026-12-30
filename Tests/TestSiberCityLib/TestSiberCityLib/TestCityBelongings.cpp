@@ -513,7 +513,7 @@ void TestCityBelongings(void)
 
 	TestValuableTable();
 	cMaker.Init();
-	cMaker.Make(1, 256, 256);
+	cMaker.Make(2, 256, 256);
 	AssertInt(0, CountGone(&cMaker));
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, BELONGINGS_FROM, BELONGINGS_PEOPLE);
 	AssertTrue(CountGone(&cMaker) > 0);

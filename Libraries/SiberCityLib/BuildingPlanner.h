@@ -151,6 +151,7 @@ protected:
 	bool	IsLotNear(SLayoutLot* psOther);
 	void	PlaceCores(void);
 	void	PlaceCore(int32 iUnit);
+	void	DropWalledIn(void);
 	void	PlaceGlassLift(void);
 	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);
 

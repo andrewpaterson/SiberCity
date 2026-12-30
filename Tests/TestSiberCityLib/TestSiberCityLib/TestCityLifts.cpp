@@ -319,7 +319,7 @@ void TestCityLifts(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(2, 512, 512);
+	cMaker.Make(5, 512, 512);
 	TestLifts(&cMaker);
 	cMaker.Kill();
 

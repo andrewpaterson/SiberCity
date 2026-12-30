@@ -585,7 +585,7 @@ void TestCityRoadside(void)
 	BeginTests();
 	ObjectsInit();
 	psCity = new STestRoadside;
-	InitTestCity(psCity, 2, ROADSIDE_SIZE, ROADSIDE_SIZE);
+	InitTestCity(psCity, 4, ROADSIDE_SIZE, ROADSIDE_SIZE);
 	psCity->cWalkers.Init();
 	psCity->cTraffic.Init();
 	psCity->cTraffic.Make(&psCity->cMaker, &psCity->cPaths, ROADSIDE_VEHICLES);

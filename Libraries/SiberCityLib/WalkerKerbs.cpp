@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
 #define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
 #define MIDDLE_LONG		200					//Ticks that they stand there, and then only what moves is waited for.
+#define MIDDLE_LONGEST		(3 * 820)			//Ticks, three rounds of the lights, until they squeeze between those that stand there as close as they can.
 #define VEHICLE_NEAR	150			//How far before the game cells that something drives through on the pavement they stop.
 
 
@@ -126,7 +127,7 @@ bool CCityWalkers::CanDash(SCityWalker* psWalker, int32 iAfter)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether someone who's running would come to the middle of a wide road this tick, and has to let something by there.  Whoever has
-// stood there for long goes on between those that stand in the road too.
+// stood there for long goes on between those that stand in the road too, but not through one until that has been in their way for longer.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
@@ -145,7 +146,12 @@ bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	sPlace = psWalker->sPlace;
 	iWide = GetLongerWay(sTo, sFrom);
 	iFar = GetLongerWay(GetFlat(sPlace), sFrom);
-	return (iWide >= ROAD_WIDE) && (iFar <= iWide / 2) && (iFar + iPace > iWide / 2) && !mpcTraffic->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcPaths->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG);
+	if ((iWide < ROAD_WIDE) || (iFar > iWide / 2) || (iFar + iPace <= iWide / 2))
+	{
+		return false;
+	}
+	return !mpcTraffic->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcPaths->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
+		((psWalker->uiStood <= MIDDLE_LONGEST) && mpcTraffic->IsStandingBetween(GetFlat(sPlace), sTo));
 }
 
 

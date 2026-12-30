@@ -275,6 +275,7 @@ public:
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void				AddInRoad(SInt32Vec2 sPlace);
 	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait = false);
+	bool				IsStandingBetween(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	int32				GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind);
 
 	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
@@ -315,6 +316,7 @@ public:
 	int32				NumInLane(uint16 uiLane);
 	size				NumJunctions(void) const;
 	STrafficJunction*	GetJunction(size uiJunction);
+	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
 	ETrafficLight		GetLight(STrafficJunction* psJunction, ECitySide eSide);
 	bool				FindLight(int32 x, int32 y, ECitySide eSide, ETrafficLight* peLight);
 
@@ -418,7 +420,6 @@ protected:
 	bool				IsBus(SCityVehicle* psVehicle);
 	bool				IsHeldUp(STrafficJunction* psJunction, STrafficLane* psLane);
 	uint8				GetRoadBit(STrafficJunction* psJunction, STrafficLane* psLane);
-	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
 	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);
 	int32				GetWayAhead(SCityVehicle* psVehicle);

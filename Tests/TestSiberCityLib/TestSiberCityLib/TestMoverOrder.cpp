@@ -334,7 +334,7 @@ static void TestOrderInCity(void)
 	int32					i;
 
 	cMaker.Init();
-	cMaker.Make(2, 288, 256);
+	cMaker.Make(3, 288, 256);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);

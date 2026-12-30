@@ -37,6 +37,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_LIGHTS_BOTH		480		//that one road or the other has green for,
 #define TEST_LIGHTS_AMBER		36
 #define TEST_LIGHTS_WALK		60		//and that people may start to cross for.
+#define TEST_TURN_PLACES	64			//That are looked at on the way round a corner.
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_SETTLE	100		//The streets are filled wherever anyone's walking already.
 #define TEST_TRAFFIC_PEOPLE	6000
@@ -134,6 +135,67 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 	AssertInt(0, iStuck);
 	AssertTrue(iLights > 10);
 	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever turns left goes round the corner of the pavement, however wide that is, and not over it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLeftTurns(CCityMaker* pcMaker)
+{
+	CFootPaths			cPaths;
+	CCityTraffic		cTraffic;
+	STrafficJunction*	psJunction;
+	SInt32Vec2			sPlace;
+	SInt32Vec2			sLast;
+	SInt32Vec2			sHeading;
+	uint16				uiFrom;
+	uint16				uiTo;
+	size				ui;
+	int32				iTurns;
+	int32				iOver;
+	int32				iFar;
+	int32				iSide;
+	int32				i;
+
+	cPaths.Init();
+	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cTraffic.Init();
+	cTraffic.Make(pcMaker, &cPaths, 1);
+	iTurns = 0;
+	iOver = 0;
+	iFar = 0;
+	for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+	{
+		psJunction = cTraffic.GetJunction(ui);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			uiFrom = psJunction->aauiIn[iSide][0];
+			uiTo = psJunction->aauiOut[GetSideBefore(iSide)][0];
+			if ((uiFrom == CITY_NONE) || (uiTo == CITY_NONE) || IsSlipLane(&cTraffic, uiFrom) || IsSlipLane(&cTraffic, uiTo))
+			{
+				continue;
+			}
+			iTurns++;
+			sLast = cTraffic.GetWayPlace(uiFrom, uiTo, 0, TEST_TURN_PLACES, &sHeading);
+			for (i = 0; i <= TEST_TURN_PLACES; i++)
+			{
+				sPlace = cTraffic.GetWayPlace(uiFrom, uiTo, i, TEST_TURN_PLACES, &sHeading);
+				iOver += (pcMaker->mcLayout.GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) > CG_Street) ? 1 : 0;
+				iFar = Greater(iFar, abs(sPlace.x - sLast.x) + abs(sPlace.y - sLast.y));
+				sLast = sPlace;
+			}
+			AssertInt(cTraffic.GetLane(uiTo)->sStart.x, sLast.x);
+			AssertInt(cTraffic.GetLane(uiTo)->sStart.y, sLast.y);
+		}
+	}
+	AssertTrue(iTurns > 50);
+	AssertInt(0, iOver);
+	AssertTrue(iFar < TRAFFIC_CELL / 2);		//It never jumps.
+	cTraffic.Kill();
+	cPaths.Kill();
 }
 
 
@@ -781,6 +843,7 @@ void TestCityTraffic(void)
 	cMaker.Make(1);
 	TestVehicleHeadings();
 	TestCityTrafficLanes(&cMaker);
+	TestLeftTurns(&cMaker);
 	TestCityTrafficLights(&cMaker);
 	TestCityTrafficSame(&cMaker);
 	TestCityTrafficPassing();

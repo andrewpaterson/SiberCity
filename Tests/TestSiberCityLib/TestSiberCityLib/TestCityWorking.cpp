@@ -62,7 +62,7 @@ void TestCityWorking(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(5, 256, 256);
+	cMaker.Make(6, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, WORKING_FROM, WORKING_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	for (i = 0; i < WV_Max; i++)

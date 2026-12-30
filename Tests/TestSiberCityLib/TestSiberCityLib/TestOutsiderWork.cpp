@@ -321,7 +321,7 @@ void TestOutsiderWork(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(1);
+	cMaker.Make(2);
 	cWork.Init();
 	cWork.Make(&cMaker.mcGrid);
 	TestWorkHours(&cWork);

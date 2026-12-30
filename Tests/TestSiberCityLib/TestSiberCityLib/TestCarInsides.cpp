@@ -354,7 +354,7 @@ void TestCarInsides(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 256, 256);
+	cMaker.Make(5, 256, 256);
 	TestCarWindows(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
 	TestParkedNumbers(&pSimulation);

@@ -78,8 +78,8 @@ Part A: a flat city's streets, blocks and districts
   StarControlRedux, PC only.
 - A1 (done). The layout map: a square kilometre as 576 by 576 game cells, each saying what it is (arterial, street,
   alley, pavement, lot), which lot, which district. Flat; ground height comes in Part C.
-- A2 (done). Arterials: a few roads right across, 12 cells wide (21 m: four lanes and two pavements), cutting the square
-  into superblocks 250 to 400 m across.
+- A2 (done). Arterials: a few roads right across, 14 cells wide (24.5 m: four lanes, and two pavements of 5.25 m that
+  were 3.5 m until 2026-12-30), cutting the square into superblocks 250 to 400 m across.
 - A3 (done). Streets: each superblock split again and again into blocks 60 to 120 m across, the splits placed at random
   within limits so it is no chessboard; streets 6 cells wide (10.5 m).
 - A4 (done). Alleys, 2 cells wide (3.5 m), through the larger blocks.

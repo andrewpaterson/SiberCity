@@ -90,6 +90,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WAY_PLACES				8		//Two ways across a junction are held to be apart if as many places on each, and its end, are.
 #define WAY_APART				(TRAFFIC_CELL * 19 / 10)
+#define WAY_ROUND_MOST			(3 * TRAFFIC_CELL)		//How far from the corner of a left turn that it begins and ends, at most.
 #define LANE_WIDE				(2 * TRAFFIC_CELL)
 #define PASSING_AT_NIGHT		20			//Of 100 that pass by on the motorway in the rush hours, how many do at night,
 #define PASSING_BY_DAY			65			//and at any other time of day.
@@ -1409,6 +1410,40 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether something that stands in the road is in the way of somebody who goes straight from one place to another.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsStandingBetween(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SCityVehicle*	psVehicle;
+	SInt32Vec2		sPlace;
+	size			ui;
+	int32			iFar;
+	int32			iAt;
+
+	iFar = Greater(GetLongerWay(sTo, sFrom), 1);
+	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	{
+		psVehicle = masVehicles.Get(ui);
+		if (!IsAbout(psVehicle) || (psVehicle->iSpeed != 0) || IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sFrom.x) > iFar + COVERING_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > iFar + COVERING_FAR))
+		{
+			continue;
+		}
+		for (iAt = 0; iAt <= iFar; iAt += PEOPLE_CLEAR)
+		{
+			sPlace.Init(sFrom.x + (sTo.x - sFrom.x) * iAt / iFar, sFrom.y + (sTo.y - sFrom.y) * iAt / iFar);
+			if (IsCovering(psVehicle, 0, GetWayAhead(psVehicle), sPlace, 0))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone who sets off in iAfter ticks from one place to another isn't hit by anything that's on its way across a junction
 // already, or if bAnywhere by anything at all.  With bStandingWait those that stand let them by, as they do whoever's before them.
 //
@@ -1871,7 +1906,8 @@ int32 CCityTraffic::GetWayLength(uint16 uiFrom, uint16 uiTo)
 //////////////////////////////////////////////////////////////////////////
 //
 // iAlong out of iLength of the way across: a curve that leaves the first
-// lane straight on and comes into the second the same.
+// lane straight on and comes into the second the same.  To the left it only
+// starts once it's near enough to the corner not to go over the pavement there, however wide that is.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityTraffic::GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading)
@@ -1882,8 +1918,13 @@ SInt32Vec2 CCityTraffic::GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, i
 	SInt32Vec2		sCorner;
 	SInt32Vec2		sEnd;
 	SInt32Vec2		sPlace;
+	SInt32Vec2		sIn;
+	SInt32Vec2		sOut;
 	int64			iLeft;
 	int64			iSquare;
+	int32			iBefore;	//Straight on before the curve,
+	int32			iAfter;		//and after it.
+	int32			iRound;
 
 	psFrom = masLanes.Get(uiFrom);
 	psTo = masLanes.Get(uiTo);
@@ -1900,6 +1941,31 @@ SInt32Vec2 CCityTraffic::GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, i
 	else
 	{
 		sCorner.Init(sStart.x, sEnd.y);
+	}
+
+	if (((psTo->uiSide - psFrom->uiSide) & 3) == 3)
+	{
+		iBefore = Greater(abs(sCorner.x - sStart.x) + abs(sCorner.y - sStart.y) - WAY_ROUND_MOST, 0);
+		iAfter = Greater(abs(sEnd.x - sCorner.x) + abs(sEnd.y - sCorner.y) - WAY_ROUND_MOST, 0);
+		iRound = (abs(sEnd.x - sStart.x) + abs(sEnd.y - sStart.y) - iBefore - iAfter) * 4 / 5;		//A curve's as much shorter than its two sides.
+		iAlong = (int32)((int64)iAlong * (iBefore + iRound + iAfter) / iLength);
+		iLength = iRound;
+		sIn = GetSideStep((ECitySide)psFrom->uiSide);
+		sOut = GetSideStep((ECitySide)psTo->uiSide);
+		if (iAlong < iBefore)
+		{
+			*psHeading = sIn;
+			return SInt32Vec2(sStart.x + sIn.x * iAlong, sStart.y + sIn.y * iAlong);
+		}
+		iAlong -= iBefore;
+		if (iAlong > iRound)
+		{
+			*psHeading = sOut;
+			iAlong = iRound + iAfter - iAlong;		//What's left.
+			return SInt32Vec2(sEnd.x - sOut.x * iAlong, sEnd.y - sOut.y * iAlong);
+		}
+		sStart.Init(sStart.x + sIn.x * iBefore, sStart.y + sIn.y * iBefore);
+		sEnd.Init(sEnd.x - sOut.x * iAfter, sEnd.y - sOut.y * iAfter);
 	}
 
 	iLeft = iLength - iAlong;

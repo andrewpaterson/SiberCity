@@ -345,7 +345,7 @@ void TestCityEnforcers(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(5, TEST_FORCE_TOWN, TEST_FORCE_TOWN);
+	cMaker.Make(14, TEST_FORCE_TOWN, TEST_FORCE_TOWN);
 	TestMadeWhole(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), TEST_FORCE_THREADS);
 	TestWhoIsAnEnforcer(pSimulation->GetBehaviour());

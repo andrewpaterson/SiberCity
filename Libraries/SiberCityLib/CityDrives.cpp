@@ -143,17 +143,20 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether it's their work's or they're selling or have just bought it, and they don't leave it behind and go any other way.  And where it belongs: the
-// street door of where its driver works, or of their home.
+// street door of where its driver works, or of their home, as for whoever has stolen it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle); }
 SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 {
-	if (mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household)
+	uint16	uiPost;
+
+	uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
+	if ((mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household) || (uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle))
 	{
 		return mpcPeople->GetHomeCell(uiWho);
 	}
-	return mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+	return mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace);
 }
 
 

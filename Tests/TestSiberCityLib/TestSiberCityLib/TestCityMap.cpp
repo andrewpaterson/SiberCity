@@ -59,7 +59,7 @@ void TestCityMapPictures(void)
 	//An arterial's carriageway is grey.
 	psRoad = cLayout.GetRoads()->Get(0);
 	x = 0;
-	y = psRoad->cRect.GetTop() + 2;
+	y = psRoad->cRect.GetTop() + gasRoadKinds[CG_Arterial].iPavement;
 	psPixels = (ARGB32*)pImage->GetData();
 	AssertIntHex(Set32BitColour((uint32)96, (uint32)96, (uint32)104, (uint32)255), psPixels[y * 2 * CITY_CELLS_IN_KILOMETRE * 2 + x]);
 	AssertIntHex(GetCityMapColour(&cLayout, 40, 40, CMC_District), psPixels[80 * CITY_CELLS_IN_KILOMETRE * 2 + 80]);

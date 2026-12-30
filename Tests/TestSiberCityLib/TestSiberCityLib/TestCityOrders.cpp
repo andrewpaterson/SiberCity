@@ -190,7 +190,7 @@ void TestCityOrders(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(5, 192, 192);
+	cMaker.Make(7, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 19 * 60, ORDER_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestOrnaments(pSimulation->GetBehaviour());

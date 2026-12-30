@@ -36,7 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RIDE_TRAIN_STOP		270		//what each of those takes, with slowing down for it,
 #define RIDE_TRAIN_WAIT		700		//how long it's waited for,
 #define RIDE_TRAIN_CLIMB	300		//and how long the stairs and the platform take, up and down.
-#define RIDE_CHANGE_FAR		40		//Game cells that they'd walk from one stop to another to change.
+#define RIDE_CHANGE_FAR		44		//Game cells that they'd walk from one stop to another to change: over two main streets, if they're at a corner.
 #define RIDE_NEAR_FAR		90		//And to a stop at all.
 #define RIDE_WAIT_FAR		3		//Game cells from a stop's own that they stand in while they wait.
 #define RIDE_WAIT_CELLS		8
@@ -935,16 +935,23 @@ bool CCityRides::IsBetween(uint16 uiVehicle, uint16 uiLine, uint16 uiCall, uint1
 
 //////////////////////////////////////////////////////////////////////////
 //
-// By the one it stands at or was at last, and never before the call that it was got on at.
+// By the one it stands at or was at last, and never before the call that it was got on at.  By the line's last one if it has carried them
+// past that: a bus goes out of the city from there, and comes back as another line's.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityRides::GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCall)
 {
+	int32	iLast;
 	int32	iCall;
 
+	iLast = NumCalls(uiLine) - 1;
 	iCall = GetCallNow(uiVehicle);
 	iCall -= IsStanding(uiVehicle) ? 0 : 1;
-	return masStops.Get(FindStop(uiLine, (uint16)Greater(iCall, uiCall)))->asFeet[0];
+	if (!IsTrain(uiLine) && (mpcTraffic->GetVehicle(uiVehicle)->uiLine != uiLine))
+	{
+		iCall = iLast;
+	}
+	return masStops.Get(FindStop(uiLine, (uint16)Lesser(Greater(iCall, uiCall), iLast)))->asFeet[0];
 }
 
 

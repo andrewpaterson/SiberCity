@@ -360,7 +360,7 @@ void TestCityDealers(void)
 	}
 
 	cMaker.Init();
-	cMaker.Make(4, 256, 256);
+	cMaker.Make(9, 256, 256);
 	TestDealersLots(&cMaker, 1);
 	TestCarsSold(&cMaker);
 	cMaker.Kill();

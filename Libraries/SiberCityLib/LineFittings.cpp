@@ -396,7 +396,7 @@ void CLineFittings::PutCranes(void)
 //////////////////////////////////////////////////////////////////////////
 bool CLineFittings::IsClear(int32 x, int32 y, size uiLot)
 {
-	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcGrid->HasProps(x, y) &&
+	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcGrid->HasProps(x, y) && !IsMotorwayPier(mpcLayout, x, y) &&
 		(mpcGrid->GetPatternKind(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE) == FK_Air);
 }
 

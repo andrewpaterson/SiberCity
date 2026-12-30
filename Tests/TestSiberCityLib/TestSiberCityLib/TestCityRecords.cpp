@@ -39,13 +39,13 @@ void TestRoadGraphSmall(void)
 	uint16			uiAlong;
 
 	cLayout.Init(64, 64);
-	cRect.Init(0, 16, 64, 28);
+	cRect.Init(0, 16, 64, 30);
 	cLayout.AddRoad(CG_Arterial, true, &cRect);
 	cRect.Init(20, 0, 26, 64);
 	cLayout.AddRoad(CG_Street, false, &cRect);
 	cRect.Init(26, 40, 64, 46);
 	cLayout.AddRoad(CG_Street, true, &cRect);
-	cRect.Init(40, 28, 42, 40);
+	cRect.Init(40, 30, 42, 40);
 	cLayout.AddRoad(CG_Alley, false, &cRect);
 
 	cGraph.Init();
@@ -64,7 +64,7 @@ void TestRoadGraphSmall(void)
 	AssertInt(CITY_NONE, psNode->auiEdges[CS_West]);
 	psNode = cGraph.GetNode(psEdge->uiTo);
 	AssertInt(23, psNode->uiX);
-	AssertInt(22, psNode->uiY);
+	AssertInt(23, psNode->uiY);
 	AssertInt(0, psNode->uiFlags);
 	AssertInt((1 << CG_Arterial) | (1 << CG_Street), psNode->uiKinds);
 	AssertInt(0, psNode->auiEdges[CS_West]);
@@ -77,7 +77,7 @@ void TestRoadGraphSmall(void)
 	AssertInt(CITY_NONE, psNode->auiEdges[CS_North]);
 	psEdge = cGraph.GetEdge(psNode->auiEdges[CS_South]);
 	AssertInt(CG_Alley, psEdge->uiKind);
-	AssertInt(21, psEdge->uiLength);
+	AssertInt(20, psEdge->uiLength);
 	AssertInt(43, cGraph.GetNode(psEdge->uiTo)->uiY);
 
 	uiEdge = cGraph.FindEdge(33, 17, &uiAlong);

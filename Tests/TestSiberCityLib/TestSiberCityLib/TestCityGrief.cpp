@@ -188,7 +188,7 @@ static void LookAtGrief(CCityBehaviour* pcPeople, STestGrief* psSeen, CArrayInt*
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		paiHome->SetValue(uiWho, pcPeople->StaysHome(uiWho) ? paiHome->GetValue(uiWho) + 1 : 0);
-		psSeen->iWorked += ((paiHome->GetValue(uiWho) > TEST_GRIEF_LEAVE) && pcPeople->IsWorking(uiWho)) ? 1 : 0;
+		psSeen->iWorked += ((paiHome->GetValue(uiWho) > TEST_GRIEF_LEAVE) && pcPeople->IsWorking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_Deliver)) ? 1 : 0;		//Whoever's out with a van brings it back first.
 		uiTask = pcPeople->GetTaskOf(uiWho);
 		if (uiTask == PTA_BeComforted)
 		{
@@ -310,7 +310,7 @@ void TestCityGrief(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(6, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
+	cMaker.Make(8, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
 	TestGrief(&cMaker);
 	cMaker.Kill();
 

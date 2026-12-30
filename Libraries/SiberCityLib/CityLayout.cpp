@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SRoadKind	gasRoadKinds[] =
 {
-	{12,	2},		//Four lanes of 3.5 m.
+	{14,	3},		//Four lanes of 3.5 m, and room beside them to walk, to queue for a bus and to leave a scooter.
 	{6,		1},		//Two.
 	{2,		0},
 };

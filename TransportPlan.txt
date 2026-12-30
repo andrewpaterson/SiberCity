@@ -1,8 +1,8 @@
 Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: what follows from the user's answers about scooters of 2026-12-30, at the end of step 14. None of it's built, and it
-  waits for their word. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
+Next: what follows from the user's answers about scooters of 2026-12-30, at the end of step 14. They said to build all of it
+  the same day, and it's being built. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
 Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
@@ -307,7 +307,7 @@ C. Scooters
       two who fought with something between them never reached each other.
     - Left: PixelLab's painting, and what follows from the answers below.
 
-    The user's answers, 2026-12-30. None of this is built yet. Where it differs from a to h, this is what counts.
+    The user's answers, 2026-12-30. Where they differ from a to h, they're what counts. What's built of them is below.
     1. Scooters park mostly on the pavement, 70% of the time.
     2. One that finds no scooter place near takes a car's place, as built.
     3. A new scooter costs 200, not 250.
@@ -340,6 +340,31 @@ C. Scooters
     - Nobody rides with a baby in their arms, and there's room for one child. A family only goes by scooter where it's
       quicker than on foot, so having more of them may not be enough.
     - One or two trips a shift don't pay for a courier's wage. What each costs and brings in is to be measured.
+
+    Built 2026-12-30: wider pavements on the main streets, which the user added.
+    - Each side of a road with four lanes has 5.25 m of pavement and not 3.5. The lanes are as they were, so it's 24.5 m
+      wide, and the blocks beside it give up the room. Every city's laid out anew by that. Other streets keep their 1.75 m.
+    - Over 24 cities there are 5% fewer places to park, 2,070 a city, and 7% more beds.
+    - The six cities, from 6:00 to 22:00, before and after. They're other cities now, so some of it is chance:
+                                         Before   After
+        Households' scooters             410      502
+        Households' cars                 7,564    6,537
+        Trips by scooter                 160      196
+        Trips by household car           567      766
+        Couriers' trips                  248      261
+        Trips by van and truck           976      958
+        Got on a bus                     5,661    6,376
+        Got on a train                   1,024    1,069
+        Fares taken                      13,706   15,098
+        Traffic's speed, km/h            38.7     38.1
+        Of its time spent standing       9.3%     10.5%
+    - Those who change buses walk up to 44 cells for it and not 40, as that's over two wider streets. In small towns fewer go
+      by bus than did: it's the quickest way for 23 in 100 pairs of stops, where it was 32.
+    - What turns left goes straight on until it's near the corner, or it would have gone over the wider pavement.
+    - Found on the way and put right, all but the first there before: a glass lift had a tower right against it; cars were
+      parked where a slip road's piers stand; somebody carried out of the city by bus was looked for at a stop that isn't
+      there, which could end the game; so was the work of a car thief who has none; and people in a hurry ran through a car
+      that stood in a queue. They wait for it now, for up to three rounds of the lights.
 
     In this order, with the same six cities measured after each: places on the pavement; two vehicles to a household; the
     shop and the price; families; couriers and the food they bring.

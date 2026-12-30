@@ -335,7 +335,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	*piSwitchrooms += aiKinds[RK_Switchroom];
 	for (i = HK_Factory; i <= HK_Shrine; i++)
 	{
-		AssertTrue(aiHomes[i] >= 2);
+		AssertTrue(aiHomes[i] >= ((i == HK_Station) ? 1 : 2));
 	}
 
 	iTiny = 0;

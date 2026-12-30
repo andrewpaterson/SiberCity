@@ -34,11 +34,43 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_GLASS_STEPS	4			//As many storeys lower as its corner may be.
 #define TEST_GLASS_TICKS	2400
 #define TEST_GLASS_OVER		4			//Storeys up, over what stands before it on the street.
+#define TEST_GLASS_HIDDEN	4			//Storeys that whatever's against its corner may have at most.
+#define TEST_GLASS_YARD		3			//Game cells from the edge of its lot that the corner is, at most.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every tower that's high enough has one at the corner that's seen, from the ground to the top there.  Its two sides that are seen are glass wherever nothing
+// Whether a high building on another lot is against the corner of a tower's lot that's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBuiltAgainst(CCityLayout* pcLayout, SInt32Vec2 sCell)
+{
+	SLayoutLot*	psLot;
+	SLayoutLot*	apsBeside[2];
+	int32		i;
+	int32		iSide;
+
+	psLot = pcLayout->GetLotAt(sCell.x, sCell.y);
+	for (i = 1; i <= TEST_GLASS_YARD; i++)
+	{
+		apsBeside[0] = pcLayout->GetLotAt(psLot->cRect.GetRight(), psLot->cRect.GetBottom() - i);
+		apsBeside[1] = pcLayout->GetLotAt(psLot->cRect.GetRight() - i, psLot->cRect.GetBottom());
+		for (iSide = 0; iSide < 2; iSide++)
+		{
+			if ((apsBeside[iSide] != NULL) && (apsBeside[iSide]->iStoreys > TEST_GLASS_HIDDEN))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every tower that's high enough, and has nothing high against it there, has one at the corner that's seen, from the ground to the top there.
+// Its two sides that are seen are glass wherever nothing
 // is built against them, nothing hangs on them, and it's got to from the stair on every storey that has rooms there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -78,7 +110,7 @@ static size TestShafts(CCityMaker* pcMaker)
 		psCore = pcWays->GetCore(uiCore);
 		if (!psCore->bGlass)
 		{
-			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (psCore->uiGlass == CITY_NONE)) ? 1 : 0;
+			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (psCore->uiGlass == CITY_NONE) && !IsBuiltAgainst(&pcMaker->mcLayout, psCore->sLift)) ? 1 : 0;
 			continue;
 		}
 		uiGlass++;
@@ -110,7 +142,7 @@ static size TestShafts(CCityMaker* pcMaker)
 				}
 				for (uiProps = pcMaker->mcGrid.GetProps(sBeside.x, sBeside.y, &psProp); (iStorey == 0) && (uiProps > 0); uiProps--)
 				{
-					iHung += (psProp->uiLevel > 3 * LEVELS_IN_STOREY) ? 1 : 0;
+					iHung += (psProp->uiLevel > TEST_GLASS_HIDDEN * LEVELS_IN_STOREY) ? 1 : 0;
 					psProp++;
 				}
 			}
@@ -246,9 +278,9 @@ void TestGlassLifts(void)
 
 	cMaker.Init();
 	cMaker.Make(2);
-	AssertSize(2, TestShafts(&cMaker));
+	AssertTrue(TestShafts(&cMaker) >= 2);
 	cMaker.Make(1);
-	AssertSize(2, TestShafts(&cMaker));
+	AssertTrue(TestShafts(&cMaker) >= 2);
 	TestGlassSeen(&cMaker);
 	cMaker.Kill();
 

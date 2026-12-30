@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOWER_STOREYS		6	//A block higher than this is a tower on its podium, if there's room.
 #define STEPPED_STOREYS		14	//One higher than this is stepped in again.
 #define TOWER_INSET			2
+#define GLASS_LIFT_HIDDEN	4	//Storeys of it that another building may stand before.
 #define GLASS_LIFT_STOREYS	16	//One as high as this has a glass lift too, and goes straight up from its podium at the corner where that is.
 #define LOW_STOREYS			5	//The most of what isn't a tower,
 #define LOW_STOREYS_FRONT	3	//and with its street behind it.
@@ -181,10 +182,40 @@ void CBuildingPlanner::PlanAll(CGroundMaker* pcGround)
 			}
 		}
 	}
+	DropWalledIn();
 	memset(maiGaps, 0, sizeof(maiGaps));
 	auiGaps.Kill();
 	aiFloors.Kill();
 	aiStoreys.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tower has no glass lift where a high building's against one of the sides of it that are seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::DropWalledIn(void)
+{
+	SLotBuilding*	psBuilding;
+	SBuildingUnit*	psUnit;
+	SInt32Vec2		sBeside;
+	size			uiLot;
+	int32			iSide;
+
+	for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+	{
+		psBuilding = mpasBuildings->Get(uiLot);
+		psUnit = &psBuilding->asUnits[0];
+		for (iSide = CS_East; (iSide <= CS_South) && (psBuilding->iUnits > 0) && psUnit->bGlass; iSide++)
+		{
+			sBeside = GetBeside(psUnit->sGlass.x, psUnit->sGlass.y, (ECitySide)iSide);
+			if (mpcLayout->IsInside(sBeside.x, sBeside.y) && (GetCell(sBeside.x, sBeside.y)->uiStoreys > GLASS_LIFT_HIDDEN))
+			{
+				psUnit->bGlass = false;
+			}
+		}
+	}
 }
 
 

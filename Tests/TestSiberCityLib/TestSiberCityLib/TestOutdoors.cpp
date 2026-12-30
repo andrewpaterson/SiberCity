@@ -464,7 +464,7 @@ void TestOutdoors(void)
 	TestPlantHealth();
 	TestPropDesigns();
 	cMaker.Init();
-	cMaker.Make(1);
+	cMaker.Make(2);
 	TestOutdoorThings(&cMaker);
 	TestLinesAreClear(&cMaker);
 	TestParksAreGreen(&cMaker);

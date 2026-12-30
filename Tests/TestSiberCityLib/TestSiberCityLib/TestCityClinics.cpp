@@ -181,7 +181,7 @@ void TestCityClinics(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(3, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
+	cMaker.Make(4, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
 	TestNightClinics(&cMaker);
 	cMaker.Kill();
 

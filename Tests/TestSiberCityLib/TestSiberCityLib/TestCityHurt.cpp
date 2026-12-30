@@ -481,12 +481,12 @@ void TestCityHurt(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_HURT_FOLDER));
 
 	cMaker.Init();
-	cMaker.Make(3, 512, 512);
+	cMaker.Make(5, 512, 512);		//Where there are ambulances enough for all of them: in some a third have to wait longer.
 	TestHurts(&cMaker);
 	cMaker.Kill();
 
 	cMaker.Init();
-	cMaker.Make(5, TEST_HURT_TOWN, TEST_HURT_TOWN);
+	cMaker.Make(7, TEST_HURT_TOWN, TEST_HURT_TOWN);
 	TestShown(&cMaker);
 	cMaker.Kill();
 

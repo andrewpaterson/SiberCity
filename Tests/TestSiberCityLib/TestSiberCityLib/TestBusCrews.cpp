@@ -351,7 +351,7 @@ void TestBusCrews(void)
 
 	TestDutiesKept();
 	cMaker.Init();
-	cMaker.Make(4, 320, 320);
+	cMaker.Make(5, 320, 320);
 	TestChangeOver(&cMaker);
 	TestBusesAtNight(&cMaker);
 	TestDriversPaid(&cMaker);

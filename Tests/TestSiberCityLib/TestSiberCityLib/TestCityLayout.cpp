@@ -111,36 +111,36 @@ void TestCityLayoutTJunction(void)
 	int32			x;
 
 	cLayout.Init(40, 40);
-	cRect.Init(0, 10, 40, 22);
+	cRect.Init(0, 10, 40, 24);
 	AssertInt(0, cLayout.AddRoad(CG_Arterial, true, &cRect));
-	cRect.Init(15, 22, 21, 40);
+	cRect.Init(15, 24, 21, 40);
 	AssertInt(1, cLayout.AddRoad(CG_Street, false, &cRect));
 	cLayout.MarkCrossings();
 
 	//Across the arterial, away from the street.
 	AssertInt(CG_Lot, cLayout.GetGround(3, 9));
 	AssertInt(CG_Pavement, cLayout.GetGround(3, 10));
-	AssertInt(CG_Pavement, cLayout.GetGround(3, 11));
-	AssertInt(CG_Arterial, cLayout.GetGround(3, 12));
-	AssertInt(CG_Arterial, cLayout.GetGround(3, 19));
-	AssertInt(CG_Pavement, cLayout.GetGround(3, 20));
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 12));
+	AssertInt(CG_Arterial, cLayout.GetGround(3, 13));
+	AssertInt(CG_Arterial, cLayout.GetGround(3, 20));
 	AssertInt(CG_Pavement, cLayout.GetGround(3, 21));
-	AssertInt(CG_Lot, cLayout.GetGround(3, 22));
-	AssertInt(LAYOUT_ALONG_X, cLayout.GetCell(3, 12)->uiMarks);
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 23));
+	AssertInt(CG_Lot, cLayout.GetGround(3, 24));
+	AssertInt(LAYOUT_ALONG_X, cLayout.GetCell(3, 13)->uiMarks);
 
 	//The street's carriageway goes through the arterial's pavement, and people cross there.
-	AssertInt(CG_Pavement, cLayout.GetGround(15, 21));
-	AssertInt(CG_Street, cLayout.GetGround(16, 21));
-	AssertInt(CG_Street, cLayout.GetGround(19, 20));
-	AssertInt(CG_Pavement, cLayout.GetGround(20, 20));
-	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(16, 20)->uiMarks);
-	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(19, 21)->uiMarks);
-	AssertInt(LAYOUT_ALONG_Y, cLayout.GetCell(16, 22)->uiMarks);
+	AssertInt(CG_Pavement, cLayout.GetGround(15, 23));
+	AssertInt(CG_Street, cLayout.GetGround(16, 23));
+	AssertInt(CG_Street, cLayout.GetGround(19, 21));
+	AssertInt(CG_Pavement, cLayout.GetGround(20, 21));
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(16, 21)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(19, 23)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y, cLayout.GetCell(16, 24)->uiMarks);
 
 	//And they cross the arterial in line with each of the street's pavements.
 	for (x = 0; x < 40; x++)
 	{
-		AssertBool((x == 15) || (x == 20), (cLayout.GetCell(x, 14)->uiMarks & LAYOUT_CROSSING) != 0);
+		AssertBool((x == 15) || (x == 20), (cLayout.GetCell(x, 15)->uiMarks & LAYOUT_CROSSING) != 0);
 	}
 	cLayout.Kill();
 }
@@ -156,17 +156,17 @@ void TestCityLayoutCrossroads(void)
 	CInt32Rect		cRect;
 
 	cLayout.Init(40, 40);
-	cRect.Init(0, 10, 40, 22);
+	cRect.Init(0, 10, 40, 24);
 	cLayout.AddRoad(CG_Arterial, true, &cRect);
-	cRect.Init(14, 0, 26, 40);
+	cRect.Init(14, 0, 28, 40);
 	cLayout.AddRoad(CG_Arterial, false, &cRect);
 	cLayout.MarkCrossings();
 
-	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(16, 12)->uiMarks);
-	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(23, 19)->uiMarks);
-	AssertInt(LAYOUT_ALONG_X | LAYOUT_CROSSING, cLayout.GetCell(15, 12)->uiMarks);
-	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(16, 11)->uiMarks);
-	AssertInt(CG_Pavement, cLayout.GetGround(15, 11));
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(17, 13)->uiMarks);
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(24, 20)->uiMarks);
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_CROSSING, cLayout.GetCell(16, 13)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(17, 12)->uiMarks);
+	AssertInt(CG_Pavement, cLayout.GetGround(16, 12));
 	AssertInt(CG_Pavement, cLayout.GetGround(14, 10));
 	AssertInt(CG_Lot, cLayout.GetGround(13, 9));
 	cLayout.Kill();
@@ -213,13 +213,13 @@ void TestCityLayoutLotFront(void)
 	cLayout.Init(60, 60);
 	cRect.Init(0, 0, 60, 6);
 	cLayout.AddRoad(CG_Street, true, &cRect);
-	cRect.Init(0, 6, 12, 60);
+	cRect.Init(0, 6, 14, 60);
 	cLayout.AddRoad(CG_Arterial, false, &cRect);
 	psBlock = cLayout.GetBlocks()->Add();
-	psBlock->cRect.Init(12, 6, 60, 60);
+	psBlock->cRect.Init(14, 6, 60, 60);
 	psBlock->uiDistrict = CITY_NONE;
 
-	cRect.Init(12, 6, 40, 20);
+	cRect.Init(14, 6, 40, 20);
 	AssertInt(0, cLayout.AddLot(&cRect, 0));
 	cRect.Init(40, 6, 60, 20);
 	AssertInt(1, cLayout.AddLot(&cRect, 0));
