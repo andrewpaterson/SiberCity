@@ -1,4 +1,4 @@
-Status: steps 1 to 26 and 28 to 31 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
+Status: steps 1 to 26 and 28 to 32 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
 Next: step 27, where you look at a squat, a galley, a boiler room and the street outside
 Waiting on you: a look at what's in ~/tmp/sibercity-heat
 
@@ -481,7 +481,7 @@ Part 3, fans and people:
 From your answers of 2026-12-30:
 28. Fans in the walls of works run while anybody works in the room, and stop when they leave.
     BUILT 2026-12-30: of the city's 513, 190 to 330 are on at any hour, for about 40 minutes each. 399 are in warehouses and
-    91 in garages. Factory floors, assembly halls and workshops have none in their walls. None of the four jobs
+    91 in garages. Factory floors, assembly halls and workshops had none in their walls until step 32. None of the four jobs
     in the turbine hall, the control room and the pump rooms has anybody in it in today's city, so the 18 there stay off.
 29. The 12 galleys without an outside wall get an extractor, with a duct to a vent on the roof. It's switched on as a fan in
     a wall is, and the smoke comes out as a wisp on the roof.
@@ -493,6 +493,11 @@ From your answers of 2026-12-30:
 31. Smoke leaves a window or a fan anywhere in the part of it that's open, and not all from its middle, as you asked.
     BUILT 2026-12-30: each puff starts at a place of its own: in the pane that's swung or tilted out, in the half that a
     sliding one leaves open, in a fan's round hole, or over the top of a galley's vent. In the room it goes out the same way.
+32. Factory floors, assembly halls and workshops get fans in their walls too, as you asked.
+    BUILT 2026-12-30: about one for every eight stretches of outside wall, and one at least: 405 in 96 of the city's 100.
+    The other four have no outside wall. They run while anybody works in the room. A works' wall of glass has its fan in a
+    steel panel. 124 fans were in walls of glass that showed none: those in works are there to be seen now, and
+    those in glass towers are gone.
 
 Its checks:
 - Tests for each step. Open windows, bars, switches, heat and smoke are saved with the city.

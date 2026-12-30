@@ -205,11 +205,15 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 	int32			iHeld;
 	int32			iGone;
 	int32			iMinute;
+	int32			iTold;
 	size			ui;
+	bool			bIn;
 
 	pcPeople = pSimulation->GetBehaviour();
 	iHeld = 0;
 	iGone = 0;
+	iTold = 0;
+	bIn = false;
 	iCosts = 0;
 	iGang = 0;
 	psJob = NULL;
@@ -233,9 +237,15 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 			AssertCrew(pcPeople, psJob);
 		}
 		uiLeads = (psJob != NULL) ? psJob->GetHand(JP_Leads) : (uint16)BEHAVIOUR_NONE;
+		if ((psJob != NULL) && (psJob->uiState == JS_GoesIn) && !bIn)
+		{
+			//Only as they go in: one who's caught later is fined and has no case any more, if there's no cell for them.
+			AssertTrue((uiLeads == BEHAVIOUR_NONE) || (pcPeople->FindCaseOf(uiLeads, CS_Told) != NULL) || (pcPeople->FindCaseOf(uiLeads, CS_Sent) != NULL));
+			iTold++;
+		}
+		bIn = (psJob != NULL) && (psJob->uiState >= JS_GoesIn);
 		if ((psJob != NULL) && (psJob->uiState == JS_At))
 		{
-			AssertTrue((uiLeads == BEHAVIOUR_NONE) || (pcPeople->FindCaseOf(uiLeads, CS_Told) != NULL) || (pcPeople->FindCaseOf(uiLeads, CS_Sent) != NULL));
 			iCosts = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts;
 			iGang = pcPeople->GetGang(psJob->uiGang)->iMoney;
 		}
@@ -254,6 +264,7 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 	}
 	gcLogger.Info2("A bank lost ", IntToString(iGone), " after ", IntToString(iMinute / (24 * 60)), " days, and people were held up for ", IntToString(iHeld), " minutes", NULL);
 	AssertTrue(iGone > 0);
+	AssertTrue(iTold > 0);
 }
 
 

@@ -259,7 +259,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 
 	sLine = psWalker->GetLine();
 	iFar = GetWalkFar(psWalker->sNext, sLine);
-	bWaits = (iFar == 0) && MustWait(psWalker);
+	bWaits = (iFar == 0) && WaitAtKerb(psWalker);
 	if (psWalker->bStill)
 	{
 		bWaits = true;

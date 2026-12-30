@@ -4,8 +4,7 @@ Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answe
 Next: only PixelLab's paintings of the scooter shop, on PixelLabList.txt. The changes from both sets of the user's answers
   of 2026-12-30 (step 14) were built the same day. The Windows suites have passed for the first set, and haven't been run
   for the second
-Waiting on the user: they're checking about pickpockets (step 13), and which lights they'd have for people who cross (the end
-  of step 14)
+Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -507,8 +506,21 @@ C. Scooters
       and not on the motorway, at 48. The town by itself went from 15.1 to 14.0 with the wider pavements, and does 13.9
       with no scooters at all. Two thirds of the time that's spent standing there is at red lights, which stop everybody
       for 240 of every 820 ticks for people to cross, whether or not there's anybody.
-    - Not built, and the user's to choose: lights that stop everybody only when somebody wants to cross and only until
-      they're over. Tried in a copy, the town does 14.5 km/h and stands 35% of the time, where it's 37%.
+
+    Built 2026-12-30: lights that wait to be asked, which the user chose from three.
+    - The lights stop all vehicles for people on foot only if somebody has waited to cross since the last time, and only
+      until they're over. Before, that was 240 ticks of every 820, whoever was there.
+    - Nearly one turn in five is left out, and the others end once everybody's over. Green, amber and what buses,
+      ambulances and police cars get are as they were.
+    - A day of twelve cities from 6:00 to 22:00, before and after:
+                                         Before   After
+        The town's speed, km/h           14.4     14.7
+        Of its time spent standing       35.4%    33.9%
+        Of that at red lights            23.2     20.8
+        All vehicles' speed, km/h        35.5     35.7
+        Of their time spent standing     13.4%    12.8%
+      It's a little less than a trial in six cities had promised, as one city differs from another by more than this.
+    - Nobody on foot waits longer for it: those held at a kerb for 820 ticks went from 3,603 to 3,129.
 
 What it touches
 ---------------

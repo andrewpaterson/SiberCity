@@ -140,6 +140,14 @@ static void MakeWallPiece(SFinePattern* psPattern, const SBuildingStyle* psStyle
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a fan can be in a style's wall, in place of its window.  In a works' wall of glass it's in a steel panel, and a tower that's all glass has none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CanHaveFan(const SBuildingStyle* psStyle) { return (psStyle->eWindow != WS_None) && (psStyle->uiWall != psStyle->uiGlass); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether there's a light behind its window.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -162,7 +170,7 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 	uiGlass = (eFront == WF_Blind) ? (uint16)FK_BlindLitGlassPane : (IsLitFront((uint8)eFront) ? (uint16)FK_LitGlassPane : psStyle->uiGlass);
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
-	if ((eFront == WF_Fan) && (psStyle->eWindow != WS_Curtain) && (psStyle->eWindow != WS_None))
+	if ((eFront == WF_Fan) && CanHaveFan(psStyle))
 	{
 		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 5, iTop, FK_MachineRoomAirConditioner);
 		FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 6, bUpper ? 2 : PATTERN_SIZE, FK_VentGrille);

@@ -64,7 +64,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_BOTH				(LIGHTS_MAIN + LIGHTS_OTHER)
 #define LIGHTS_CLEAR			50
 #define LIGHTS_AMBER			36		//The first of the clear: as long as one that's let in as the green ends can take to reach the line, slowing down for a turn.
-#define LIGHTS_WALK				60		//Then all vehicles stop: how long people may start to cross, and how long they have to finish.
+#define LIGHTS_WALK				60		//Then all vehicles stop, if somebody wants to cross: how long people may start to, and how long they have at most to finish.
 #define LIGHTS_WALK_CLEAR		180
 #define LIGHTS_NEAR				(25 * TRAFFIC_CELL)	//How far off a vehicle is when its lights know of it.
 #define URGENT_NEAR				(10 * TRAFFIC_CELL)	//How far off one with its lights on is when nobody else goes into the junction before it.
@@ -981,6 +981,23 @@ bool CCityTraffic::CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone waits to step onto a game cell.  If it's a crossing's, its lights stop all vehicles when they come round to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::AskToWalk(SInt32Vec2 sCell)
+{
+	uint16	uiCrossing;
+
+	uiCrossing = GetCrossing(sCell);
+	if (uiCrossing != CITY_NONE)
+	{
+		masJunctions.Get(uiCrossing / CS_Max)->bAsked = true;
+	}
 }
 
 
@@ -2991,6 +3008,49 @@ bool CCityTraffic::IsStraight(SCityVehicle* psVehicle, uint16 uiLane)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether anybody's on one of its crossings.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWalkedOver(STrafficJunction* psJunction)
+{
+	int32	iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((psJunction->aaiPeople[iSide][0] > 0) || (psJunction->aaiPeople[iSide][1] > 0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The time when all vehicles stand for whoever's on foot is left out if nobody has asked for it, and is over once everybody has crossed.
+// It's left out a tick before it would begin, so that nobody steps out on its first.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PassWalk(STrafficJunction* psJunction, ELightPhase ePhase, int32 iLeft)
+{
+	if ((ePhase == LP_OtherClear) && (iLeft == 1) && !psJunction->bAsked)
+	{
+		psJunction->iLightsAt = (psJunction->iLightsAt + LIGHTS_WALK + LIGHTS_WALK_CLEAR) % LIGHTS_ROUND;
+	}
+	else if (ePhase == LP_WalkClear)
+	{
+		psJunction->bAsked = false;
+		if (!IsWalkedOver(psJunction))
+		{
+			psJunction->iLightsAt = (psJunction->iLightsAt + iLeft - 1) % LIGHTS_ROUND;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lights are quicker to change for a bus and slower to change against it, and quicker for anything that comes when nothing does by the
 // road that's green.  Only what's green is longer or shorter for them, and never the time that people have to cross.
 //
@@ -3050,6 +3110,7 @@ void CCityTraffic::NoticeWhoComes(void)
 		if (uiGreen == 0)
 		{
 			psJunction->iHeld = 0;
+			PassWalk(psJunction, ePhase, iLeft);
 			continue;
 		}
 		bHurry = (psJunction->uiBuses != 0) ? ((psJunction->uiBuses & uiGreen) == 0) : ((psJunction->uiComing != 0) && ((psJunction->uiComing & uiGreen) == 0));

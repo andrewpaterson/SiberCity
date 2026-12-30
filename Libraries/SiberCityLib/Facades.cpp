@@ -155,7 +155,7 @@ static const SFanPlace		gasFanPlaces[] =
 	{BS_RivetedPanels,		18.0f,	48.5f,	15.0f},
 	{BS_PanelBlock,			21.5f,	47.5f,	16.0f},
 	{BS_GlazedTile,			20.0f,	48.0f,	11.5f},
-	{BS_SheetSteel,			18.5f,	49.0f,	14.0f},
+	{BS_SheetSteel,			20.0f,	49.0f,	14.0f},
 	{BS_ArmouredHall,		19.5f,	48.0f,	11.5f},
 	{BS_CapsuleShell,		19.7f,	47.7f,	12.5f},
 	{BS_RibbedConcrete,		20.0f,	47.3f,	12.5f},
@@ -163,6 +163,7 @@ static const SFanPlace		gasFanPlaces[] =
 	{BS_Container,			20.7f,	48.0f,	14.0f},
 	{BS_WeldedPlate,		20.7f,	48.0f,	14.0f},
 	{BS_OldCapsule,			20.7f,	48.0f,	14.0f},
+	{BS_WorksPanels,		20.0f,	49.0f,	14.0f},
 };
 
 

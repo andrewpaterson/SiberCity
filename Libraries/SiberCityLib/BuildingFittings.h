@@ -89,6 +89,7 @@ public:
 
 	void	HangAll(void);
 	int32	PutGalleyFans(CCityRooms* pcRooms);
+	int32	PutWorksFans(CCityRooms* pcRooms);
 	int32	PutGalleyVents(CCityRooms* pcRooms);
 	void	FindWindows(CCityRooms* pcRooms, CCityWindows* pcDest);		//Once they all have what's on them.
 
@@ -112,6 +113,9 @@ protected:
 	void	GetGlass(int32 x, int32 y, ECitySide eSide, int32 iLevel, SGlazing* psDest);
 	void	AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiRoomKind, SInt32Vec3 sPlace, ECitySide eSide);
 	bool	PutFanIn(CCityRooms* pcRooms, size uiRoom);
+	int32	PutFansAlong(CCityRooms* pcRooms, size uiRoom, ECitySide eSide);
+	bool	CanPutFan(CCityRooms* pcRooms, size uiRoom, int32 x, int32 y, ECitySide eSide, bool* pbWall);
+	bool	IsFanHidden(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	HasFanIn(CCityRooms* pcRooms, size uiRoom);
 	bool	PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, bool bFlat);
 	bool	PutVentAt(int32 x, int32 y, bool bFlat);

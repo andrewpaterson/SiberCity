@@ -145,6 +145,7 @@ struct STrafficJunction
 	uint8		uiComing;								//and whether anything is.
 	uint8		uiUrgent;								//The same of those that have been called and have their lights on,
 	uint8		uiUrgentNear;							//and of those of them that are nearly there.
+	bool		bAsked;									//Somebody's waiting to go over one of its crossings, since its lights last let people.
 	int32		iHeld;									//How long a light has stayed green for one.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
 	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
@@ -273,6 +274,7 @@ public:
 	void				AddPerson(SInt32Vec2 sCell, SInt32Vec2 sGoing);
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void				AskToWalk(SInt32Vec2 sCell);
 	void				AddInRoad(SInt32Vec2 sPlace);
 	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait = false);
 	bool				IsStandingBetween(SInt32Vec2 sFrom, SInt32Vec2 sTo);

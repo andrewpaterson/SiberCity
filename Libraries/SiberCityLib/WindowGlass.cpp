@@ -145,7 +145,7 @@ static void AddStyleBox(SGlazing* psDest, uint8 uiStyle)
 //////////////////////////////////////////////////////////////////////////
 //
 // What a level of a storey has: GZ_None if there's nothing to see through.  A shop's shutter is over its glass, so it has some
-// whether it's down or not.  A wall of glass is the same whatever a building's layout has on it.
+// whether it's down or not.  A wall of glass is the same whatever a building's layout has on it, but for a fan's panel.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper)
@@ -159,7 +159,7 @@ void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFr
 	{
 		AddBox(psDest, GZ_Shop, &gsShopBox);
 	}
-	else if (gasBuildingStyles[uiStyle].eWindow == WS_Curtain)
+	else if ((gasBuildingStyles[uiStyle].eWindow == WS_Curtain) && ((eFront != WF_Fan) || !CanHaveFan(&gasBuildingStyles[uiStyle])))
 	{
 		AddStyleBox(psDest, uiStyle);
 	}

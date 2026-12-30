@@ -416,6 +416,86 @@ static int32 TestFansFound(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a wall's fan can be seen from one side of it or the other.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsFanInWall(CCityMaker* pcMaker, SCityFan* psFan)
+{
+	CCityGrid*			pcGrid;
+	const SFinePattern*	psPattern;
+	int32				i;
+
+	pcGrid = &pcMaker->mcGrid;
+	psPattern = pcGrid->GetPatterns()->Get(pcGrid->GetPattern(psFan->uiX, psFan->uiY, pcGrid->GetStoreyLevel(psFan->uiX, psFan->uiY, psFan->uiLevel / LEVELS_IN_STOREY)).uiPattern);
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		if (psPattern->auiKinds[i] == FK_MachineRoomAirConditioner)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every one in a wall is there to be seen.  A factory's floor, an assembly hall and a workshop have some wherever they have windows, that go while
+// somebody works there, and more of them the longer their walls are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFansInWorks(CCityMaker* pcMaker)
+{
+	CCityFans*	pcFans;
+	SCityFan*	psFan;
+	uint32		ui;
+	uint32		uiWindows;
+	uint16		uiRoom;
+	uint8		uiKind;
+	int32		iUnseen;
+	int32		iWrong;
+	int32		iRooms;
+	int32		iFans;
+	int32		iIn;
+
+	pcFans = &pcMaker->mcFans;
+	iUnseen = 0;
+	for (ui = 0; ui < pcFans->NumFans(); ui++)
+	{
+		iUnseen += ((pcFans->Get(ui)->uiKind == FN_Wall) && !IsFanInWall(pcMaker, pcFans->Get(ui))) ? 1 : 0;
+	}
+	AssertInt(0, iUnseen);
+
+	iWrong = 0;
+	iRooms = 0;
+	iFans = 0;
+	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	{
+		uiKind = pcMaker->mcRooms.GetRoom(uiRoom)->uiKind;
+		uiWindows = pcMaker->mcWindows.NumIn(uiRoom);
+		if (((uiKind != RK_FactoryFloor) && (uiKind != RK_Assembly) && (uiKind != RK_Workshop)) || (uiWindows == 0))
+		{
+			continue;
+		}
+		iIn = 0;
+		for (ui = 0; ui < pcFans->NumIn(uiRoom); ui++)
+		{
+			psFan = pcFans->Get(pcFans->GetIn(uiRoom, ui));
+			iIn += (psFan->uiKind == FN_Wall) ? 1 : 0;
+			iWrong += ((psFan->uiKind == FN_Wall) && (psFan->uiSwitch != FS_Work)) ? 1 : 0;
+		}
+		iWrong += ((iIn == 0) || (iIn > 2 + (int32)uiWindows / 2) || ((uiWindows > 40) && (iIn < 3))) ? 1 : 0;
+		iRooms++;
+		iFans += iIn;
+	}
+	gcLogger.Info2(IntToString(iFans), " fans in the walls of ", IntToString(iRooms), " rooms where things are made", NULL);
+	AssertTrue(iRooms > 0);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // It speeds up, goes evenly, slows down and stands still, and its blades never jump.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -655,6 +735,7 @@ void TestRoomAir(void)
 	TestWhatCools(&cAir);
 	cAir.Kill();
 	AssertInt(0, TestFansFound(&cMaker));
+	TestFansInWorks(&cMaker);
 	TestFanTurns(&cMaker);
 	TestInCity(&cMaker);
 	TestWorksFans(&cMaker);

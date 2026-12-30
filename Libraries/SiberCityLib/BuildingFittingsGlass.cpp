@@ -27,6 +27,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowOpening.h"
 
 
+#define WORKS_FAN_EVERY		8		//Game cells of a works' outside wall to a fan.
+#define FAN_LOWEST			5		//Of a storey's fine cells, where a fan in its wall is,
+#define FAN_HIGHEST			12
+#define FAN_CLEAR			2		//and how much is clear in front of it.
 #define GLASS_COVERED	12		//Of a fine cell's 30 pixels, more than which it's over a window.  Few windows begin where a fine cell does.
 #define GLASS_LOWEST	6		//Fine cells down that something goes to be clear of one, and
 #define GLASS_HIGHEST	14		//up: over the window, and past the floor over it.
@@ -448,7 +452,6 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 	SCityRoom*			psRoom;
 	SRoomCell*			psCell;
 	SInt32Vec2			sBest;
-	EWindowShape		eShape;
 	int32				iSide;
 	int32				x;
 	int32				y;
@@ -467,10 +470,9 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 			{
 				continue;
 			}
-			eShape = gasBuildingStyles[sFeatures.uiStyle].eWindow;
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
-				if (((sFeatures.uiWalls & ~sFeatures.uiBlank & (1 << iSide)) == 0) || (eShape == WS_Curtain) || (eShape == WS_None) || !mpcBuildings->CanMakeSolid(x, y, (ECitySide)iSide, psRoom->uiStorey))
+				if (((sFeatures.uiWalls & ~sFeatures.uiBlank & (1 << iSide)) == 0) || !CanHaveFan(&gasBuildingStyles[sFeatures.uiStyle]) || !mpcBuildings->CanMakeSolid(x, y, (ECitySide)iSide, psRoom->uiStorey))
 				{
 					continue;
 				}
@@ -493,6 +495,143 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 	}
 	mpcBuildings->PutFan(sBest.x, sBest.y, psRoom->uiStorey);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rooms of a works where something's made get fans all along their outside walls, and one at least if there's a wall that could have it.  How many were put.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::PutWorksFans(CCityRooms* pcRooms)
+{
+	size	ui;
+	uint8	uiKind;
+	int32	iSide;
+	int32	iIn;
+	int32	iPut;
+
+	iPut = 0;
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		uiKind = pcRooms->GetRoom(ui)->uiKind;
+		if ((uiKind != RK_FactoryFloor) && (uiKind != RK_Assembly) && (uiKind != RK_Workshop))
+		{
+			continue;
+		}
+		iIn = 0;
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			iIn += PutFansAlong(pcRooms, ui, (ECitySide)iSide);
+		}
+		iPut += ((iIn == 0) && PutFanIn(pcRooms, ui)) ? 1 : iIn;
+	}
+	return iPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first is half as far from the end of the wall as they are from each other.  One that can't be where it should is at the next place that it can.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::PutFansAlong(CCityRooms* pcRooms, size uiRoom, ECitySide eSide)
+{
+	SCityRoom*	psRoom;
+	int32		iPut;
+	int32		iSince;
+	int32		iAcross;
+	int32		iAlong;
+	int32		iRows;
+	int32		iCells;
+	int32		x;
+	int32		y;
+	bool		bAlongX;
+	bool		bWall;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	bAlongX = (eSide == CS_North) || (eSide == CS_South);
+	iRows = bAlongX ? psRoom->uiDepth : psRoom->uiWidth;
+	iCells = bAlongX ? psRoom->uiWidth : psRoom->uiDepth;
+	iPut = 0;
+	iSince = WORKS_FAN_EVERY / 2;
+	for (iAcross = 0; iAcross < iRows; iAcross++)
+	{
+		for (iAlong = 0; iAlong < iCells; iAlong++)
+		{
+			x = psRoom->uiX + (bAlongX ? iAlong : iAcross);
+			y = psRoom->uiY + (bAlongX ? iAcross : iAlong);
+			if (CanPutFan(pcRooms, uiRoom, x, y, eSide, &bWall) && (iSince >= WORKS_FAN_EVERY))
+			{
+				mpcBuildings->PutFan(x, y, psRoom->uiStorey);
+				iPut++;
+				iSince = 0;
+			}
+			iSince += bWall ? 1 : 0;
+		}
+	}
+	return iPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// pbWall is whether the room has an outside wall there at all.  A corner's both of its walls would have one, so it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::CanPutFan(CCityRooms* pcRooms, size uiRoom, int32 x, int32 y, ECitySide eSide, bool* pbWall)
+{
+	SBuildingFeatures	sFeatures;
+	SRoomCell*			psCell;
+	int32				iStorey;
+	int32				iOpen;
+
+	*pbWall = false;
+	iStorey = pcRooms->GetRoom(uiRoom)->uiStorey;
+	psCell = pcRooms->GetCell(x, y, iStorey);
+	if ((psCell == NULL) || (psCell->uiRoom != uiRoom) || !mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures))
+	{
+		return false;
+	}
+	iOpen = sFeatures.uiWalls & ~sFeatures.uiBlank;
+	*pbWall = (iOpen & (1 << eSide)) != 0;
+	return (iOpen == (1 << eSide)) && CanHaveFan(&gasBuildingStyles[sFeatures.uiStyle]) && mpcBuildings->CanMakeSolid(x, y, eSide, iStorey) && !IsFanHidden(x, y, eSide, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something's against the outside of the wall where a fan would be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsFanHidden(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sFine;
+	int32		iHeight;
+	int32		iAlong;
+	int32		iOut;
+	int32		iIn;
+	int32		z;
+
+	sBeside = GetBeside(x, y, eSide);
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey);
+	for (z = iHeight + FAN_LOWEST; z < iHeight + FAN_HIGHEST; z++)
+	{
+		for (iAlong = 1; iAlong < PATTERN_SIZE - 1; iAlong++)
+		{
+			for (iOut = 0; iOut < FAN_CLEAR; iOut++)
+			{
+				iIn = ((eSide == CS_North) || (eSide == CS_West)) ? PATTERN_SIZE - 1 - iOut : iOut;
+				sFine.Init(IsAlongX(eSide) ? iIn : iAlong, IsAlongX(eSide) ? iAlong : iIn);
+				if (mpcGrid->GetKind(sBeside.x * PATTERN_SIZE + sFine.x, sBeside.y * PATTERN_SIZE + sFine.y, z) != FK_Air)
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
 }
 
 

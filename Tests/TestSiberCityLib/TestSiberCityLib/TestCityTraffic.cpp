@@ -33,10 +33,12 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_PASSING_TICKS		1500		//Longer than it takes to go by the motorway's whole length.
-#define TEST_LIGHTS_ROUND		820		//Ticks that the lights take to go round,
+#define TEST_LIGHTS_ROUND		820		//Ticks that the lights take at most to go round,
 #define TEST_LIGHTS_BOTH		480		//that one road or the other has green for,
 #define TEST_LIGHTS_AMBER		36
-#define TEST_LIGHTS_WALK		60		//and that people may start to cross for.
+#define TEST_LIGHTS_WALK		60		//that people may start to cross for,
+#define TEST_LIGHTS_WALK_CLEAR	180		//and that they have at most to finish.
+#define TEST_LIGHTS_WAYS		3		//Nobody wants to cross, somebody asks but doesn't go, and somebody's on the crossings all the time.
 #define TEST_TURN_PLACES	64			//That are looked at on the way round a corner.
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_SETTLE	100		//The streets are filled wherever anyone's walking already.
@@ -369,10 +371,10 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // With only one bus about every junction's lights go round alike: the larger road's green, the other's, and then a while for
-// whoever's on foot.  No two are ever on at once.
+// whoever's on foot, if they've asked, until they're over.  No two are ever on at once.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityTrafficLights(CCityMaker* pcMaker)
+static void TestLightsRound(CCityMaker* pcMaker, int32 iWay)
 {
 	CArrayTemplate<int32>	aiTicks;	//By junction: that each road has had green, and amber.
 	CArrayTemplate<SInt32Vec2>	asWalks;	//The cells of the crossings that are stepped onto from the pavement to their west,
@@ -388,6 +390,8 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	int32					iWrong;
 	int32					iLit;
 	int32					iLitWalks;
+	int32					iRound;
+	int32					iWalk;
 	int32					i;
 
 	cPaths.Init();
@@ -410,11 +414,26 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	}
 	InitFilled(&aiWalks, asWalks.NumElements(), 0);
 
+	iWalk = (iWay == 0) ? 0 : TEST_LIGHTS_WALK;
+	iRound = (iWay == 2) ? TEST_LIGHTS_ROUND : ((iWay == 1) ? TEST_LIGHTS_ROUND - TEST_LIGHTS_WALK_CLEAR + 1 : TEST_LIGHTS_ROUND - TEST_LIGHTS_WALK_CLEAR - TEST_LIGHTS_WALK);
 	iBoth = 0;
-	for (iTick = 0; iTick < TEST_LIGHTS_ROUND; iTick++)
+	for (iTick = -TEST_LIGHTS_ROUND; iTick < iRound; iTick++)
 	{
 		cTraffic.ClearPeople();
+		for (ui = 0; (iWay > 0) && (ui < asWalks.NumElements()); ui++)
+		{
+			sCell = *asWalks.Get(ui);
+			cTraffic.AskToWalk(sCell);
+			if (iWay == 2)
+			{
+				cTraffic.AddPerson(sCell, SInt32Vec2(sCell.x + 1, sCell.y));
+			}
+		}
 		cTraffic.Tick();
+		if (iTick < 0)
+		{
+			continue;		//Some of them began in the middle of it.
+		}
 		for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
 		{
 			psJunction = cTraffic.GetJunction(ui);
@@ -448,7 +467,7 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 		}
 		else
 		{
-			iWrong += ((*aiTicks.Get(ui * 4) == TEST_LIGHTS_ROUND) && (*aiTicks.Get(ui * 4 + 1) == TEST_LIGHTS_ROUND)) ? 0 : 1;
+			iWrong += ((*aiTicks.Get(ui * 4) == iRound) && (*aiTicks.Get(ui * 4 + 1) == iRound)) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iWrong);
@@ -458,8 +477,8 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	iLitWalks = 0;
 	for (ui = 0; ui < aiWalks.NumElements(); ui++)
 	{
-		iLitWalks += (*aiWalks.Get(ui) == TEST_LIGHTS_WALK) ? 1 : 0;
-		iWrong += ((*aiWalks.Get(ui) == TEST_LIGHTS_WALK) || (*aiWalks.Get(ui) == TEST_LIGHTS_ROUND)) ? 0 : 1;
+		iLitWalks += (*aiWalks.Get(ui) == iWalk) ? 1 : 0;
+		iWrong += ((*aiWalks.Get(ui) == iWalk) || (*aiWalks.Get(ui) == iRound)) ? 0 : 1;
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iLitWalks > 20);
@@ -872,6 +891,7 @@ static void TestParkedDrawn(CCityMaker* pcMaker)
 void TestCityTraffic(void)
 {
 	CCityMaker	cMaker;
+	int32		iWay;
 
 	BeginTests();
 	ObjectsInit();
@@ -883,7 +903,10 @@ void TestCityTraffic(void)
 	TestVehiclesTouching();
 	TestCityTrafficLanes(&cMaker);
 	TestLeftTurns(&cMaker);
-	TestCityTrafficLights(&cMaker);
+	for (iWay = 0; iWay < TEST_LIGHTS_WAYS; iWay++)
+	{
+		TestLightsRound(&cMaker, iWay);
+	}
 	TestCityTrafficSame(&cMaker);
 	TestCityTrafficPassing();
 	TestVehiclePictures(&cMaker);

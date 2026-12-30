@@ -332,6 +332,7 @@ protected:
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	void			TakeRound(SCityWalker* psWalker, SPlace sFrom);
 	bool			MustWait(SCityWalker* psWalker);
+	bool			WaitAtKerb(SCityWalker* psWalker);
 	bool			CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	bool			IsBeforeVehicle(SCityWalker* psWalker);
