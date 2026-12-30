@@ -152,6 +152,7 @@ void CCityPlanner::Init(CCityLayout* pcLayout, uint32 uiSeed, SCityLimits* psLim
 	mcRandom.Init(uiSeed);
 	mcSlumRandom.Init(uiSeed ^ PLANNER_SLUM_SEED);
 	muiPrison = CITY_NONE;
+	miCornerStreets = 0;
 	macSuperblocks.Init();
 	masAcross.Init();
 	masDown.Init();
@@ -291,6 +292,7 @@ void CCityPlanner::PlanStreets(void)
 	SLayoutLine*	psAlongY;
 	size			ui;
 
+	FindCornerStreets();
 	for (ui = 0; ui < macSuperblocks.NumElements(); ui++)
 	{
 		cRect = *macSuperblocks.Get(ui);
@@ -537,6 +539,63 @@ void CCityPlanner::SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The streets along the canal's turn can't be anywhere else, so where they'll be is known before any other's picked: one that meets the same
+// road from across it would be laid too near to them otherwise.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::FindCornerStreets(void)
+{
+	CInt32Rect	cFirst;
+	CInt32Rect	cSecond;
+	size		ui;
+
+	for (ui = 0; (ui < macSuperblocks.NumElements()) && (miCornerStreets == 0); ui++)
+	{
+		if (mcLines.FindCorner(macSuperblocks.Get(ui), &cFirst, &cSecond))
+		{
+			GetCornerStreets(macSuperblocks.Get(ui), &cFirst, &cSecond, macCornerStreets);
+			miCornerStreets = 2;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one along x and then the one along y, or the other way round if the canal's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::GetCornerStreets(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond, CInt32Rect* pacStreets)
+{
+	CInt32Rect	cRect;
+	CInt32Rect	cFirst;
+	CInt32Rect	cSecond;
+	bool		bTurned;
+	int32		iStreet;
+
+	bTurned = pcFirst->GetHeight() > pcFirst->GetWidth();
+	cRect = *pcRect;
+	cFirst = *pcFirst;
+	cSecond = *pcSecond;
+	if (bTurned)
+	{
+		TurnRect(&cRect);
+		TurnRect(&cFirst);
+		TurnRect(&cSecond);
+	}
+	iStreet = gasRoadKinds[CG_Street].iWidth;
+	pacStreets[0].Init(cRect.GetLeft(), cFirst.GetTop() - iStreet, cRect.GetRight(), cFirst.GetTop());
+	pacStreets[1].Init(cSecond.GetRight(), cRect.GetTop(), cSecond.GetRight() + iStreet, cRect.GetBottom());
+	if (bTurned)
+	{
+		TurnRect(&pacStreets[0]);
+		TurnRect(&pacStreets[1]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the canal turns, streets go along the outside of both its legs, so
 // none has to end at the water, and inside there's the block that has the
 // basin.
@@ -565,18 +624,13 @@ void CCityPlanner::SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32
 	}
 
 	iStreet = gasRoadKinds[CG_Street].iWidth;
-	acStreets[0].Init(cRect.GetLeft(), cFirst.GetTop() - iStreet, cRect.GetRight(), cFirst.GetTop());
-	acStreets[1].Init(cSecond.GetRight(), cRect.GetTop(), cSecond.GetRight() + iStreet, cRect.GetBottom());
+	GetCornerStreets(pcRect, pcFirst, pcSecond, acStreets);
 	acBlocks[0].Init(cRect.GetLeft(), cRect.GetTop(), cSecond.GetRight(), cFirst.GetTop() - iStreet);
 	acBlocks[1].Init(cSecond.GetRight() + iStreet, cRect.GetTop(), cRect.GetRight(), cFirst.GetTop() - iStreet);
 	acBlocks[2].Init(cSecond.GetRight() + iStreet, cFirst.GetTop(), cRect.GetRight(), cRect.GetBottom());
 	acBlocks[3].Init(cRect.GetLeft(), cSecond.GetTop(), cSecond.GetLeft(), cRect.GetBottom());
 	for (i = 0; i < 2; i++)
 	{
-		if (bTurned)
-		{
-			TurnRect(&acStreets[i]);
-		}
 		mpcLayout->AddRoad(CG_Street, (i == 0) != bTurned, &acStreets[i]);
 	}
 	for (i = 0; i < 4; i++)
@@ -743,6 +797,27 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a street along the canal's turn is there or will be, and which.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::IsCornerStreet(int32 x, int32 y, CInt32Rect* pcStreet)
+{
+	int32	i;
+
+	for (i = 0; i < miCornerStreets; i++)
+	{
+		if (macCornerStreets[i].ContainsPoint(x, y))
+		{
+			*pcStreet = macCornerStreets[i];
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A street would end at (x, y), its first cell of the road it meets, if
 // it started there going the other way.  Returns how many cells there are
 // between it and the nearest street on that road's other side, up to
@@ -752,6 +827,7 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 {
 	SLayoutRoad*	psRoad;
+	CInt32Rect		cStreet;
 	int32			iWidth;
 	int32			iRoad;
 	int32			i;
@@ -775,8 +851,12 @@ int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 		psRoad = (iStepX != 0) ? mpcLayout->GetRoadAt(x, y + i) : mpcLayout->GetRoadAt(x + i, y);
 		if (psRoad != NULL)
 		{
-			iPlace = (iStepX != 0) ? psRoad->cRect.GetTop() : psRoad->cRect.GetLeft();
-			if ((psRoad->eKind != CG_Street) || (iPlace != ((iStepX != 0) ? y : x)))
+			cStreet = psRoad->cRect;
+		}
+		if ((psRoad != NULL) || IsCornerStreet((iStepX != 0) ? x : x + i, (iStepX != 0) ? y + i : y, &cStreet))
+		{
+			iPlace = (iStepX != 0) ? cStreet.GetTop() : cStreet.GetLeft();
+			if (((psRoad != NULL) && (psRoad->eKind != CG_Street)) || (iPlace != ((iStepX != 0) ? y : x)))
 			{
 				iClear = Lesser(iClear, Greater(Greater(-i - 1, i - iRoad), 0));
 			}

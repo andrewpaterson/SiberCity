@@ -84,6 +84,8 @@ protected:
 	SCityLimits					msLimits;
 	CRandom						mcRandom;
 	CRandom						mcSlumRandom;	//One of its own, so that the rest of a city stays as it is when the slums are planned otherwise.
+	CInt32Rect					macCornerStreets[2];	//Those along the outside of the canal's turn, before they're laid and after.
+	int32						miCornerStreets;
 	uint16						muiPrison;		//The block that's one, or CITY_NONE.
 	CArrayTemplate<CInt32Rect>	macSuperblocks;
 	CArrayTemplate<SInt32Vec2>	masAcross;			//Where the superblocks start and end, by x and by y.
@@ -110,6 +112,8 @@ protected:
 	bool	PickPlace(SInt32Vec2* psPiece, int32 iWidth, int32 iLeast, int32 iLeastAfter, int32* piPlace);
 	bool	CanTurn(SInt32Vec2* psPiece, int32 iPlace, bool bDocks) const;
 	void	SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayoutLine* psAlongY);
+	void	FindCornerStreets(void);
+	void	GetCornerStreets(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond, CInt32Rect* pacStreets);
 	void	SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond);
 	void	CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLine, int32 iLeastEnd, CArrayTemplate<SInt32Vec2>* pasPieces);
 	void	SplitSuperblock(CInt32Rect* pcRect, bool bDocks);
@@ -117,6 +121,7 @@ protected:
 	bool	CanCut(int32 iLength, int32 iShort) const;
 	bool	CanEnd(int32 iLength, int32 iLeast) const;
 	int32	GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY);
+	bool	IsCornerStreet(int32 x, int32 y, CInt32Rect* pcStreet);
 	void	AddBlock(CInt32Rect* pcRect, bool bDocks);
 	bool	RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind);
 

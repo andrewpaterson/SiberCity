@@ -211,14 +211,14 @@ void TestCityPlannerStreetsMeetInLine(void)
 				{
 					iMeetings++;
 					iStaggered += (iApart != 0) ? 1 : 0;
-					iOverlapping += ((iApart != 0) && (iApart < gasRoadKinds[CG_Street].iWidth)) ? 1 : 0;
+					iOverlapping += ((iApart != 0) && (iApart <= gasRoadKinds[CG_Street].iWidth)) ? 1 : 0;
 				}
 			}
 		}
 		cLayout.Kill();
 	}
 	AssertTrue(iMeetings > 0);
-	AssertTrue(iOverlapping <= 1);		//In one city of thirty there's nowhere better.
+	AssertInt(0, iOverlapping);		//Their junctions would be one over the other, and vehicles would be let into both.
 	AssertTrue(iStaggered * 10 < iMeetings);
 }
 
