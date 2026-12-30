@@ -491,6 +491,141 @@ void TestWindowsDrawn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The glass of one level of a wall, by how it's painted, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+static const SGlazing* FindWallGlass(CCityGrid* pcGrid, CFacades* pcFacades, int32 x, int32 y, int32 iLevel, ECitySide eSide)
+{
+	SFinePattern	sPattern;
+	const SFacade*	psFacade;
+	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32			i;
+
+	memset(&sPattern, 0, sizeof(SFinePattern));
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		//Only the wall's layer of it.
+		sPattern.auiKinds[GetFineIndex((eSide == CS_East) ? PATTERN_SIZE - 1 : i % PATTERN_SIZE, (eSide == CS_East) ? i % PATTERN_SIZE : PATTERN_SIZE - 1, i / PATTERN_SIZE)] =
+			pcGrid->GetPatternKind(x * PATTERN_SIZE + ((eSide == CS_East) ? PATTERN_SIZE - 1 : i % PATTERN_SIZE), y * PATTERN_SIZE + ((eSide == CS_East) ? i % PATTERN_SIZE : PATTERN_SIZE - 1), pcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE + i / PATTERN_SIZE);
+	}
+	GetFacadeKinds(&sPattern, eSide, auiKinds);
+	psFacade = pcFacades->Find(auiKinds);
+	return ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0)) ? &psFacade->sGlazing : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the fine cells of a prop that's on a wall are over that wall's glass, but for those that are only over some of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOverGlass(CCityGrid* pcGrid, CFacades* pcFacades, int32 x, int32 y, SCityProp* psProp)
+{
+	const SPropShape*	psShape;
+	const SGlazing*		psGlazing;
+	SInt32Vec3			sPlace;
+	ECitySide			eSide;
+	uint8				uiTurn;
+	int32				iAcross;
+	int32				iGlass;
+	int32				iOver;
+	int32				iUp;
+	int32				i;
+	int32				j;
+	int32				k;
+	int32				z;
+
+	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+	eSide = GetOppositeSide((ECitySide)uiTurn);
+	psShape = pcGrid->GetPropTable()->Get(psProp->uiProp);
+	sPlace = pcGrid->GetPropPlace(x, y, psProp);
+	iOver = 0;
+	for (z = 0; z < psShape->iHeight; z++)
+	{
+		iUp = sPlace.z + z - pcGrid->GetBase(x - ((eSide == CS_East) ? 1 : 0), y - ((eSide == CS_South) ? 1 : 0));
+		psGlazing = (iUp >= 0) ? FindWallGlass(pcGrid, pcFacades, x - ((eSide == CS_East) ? 1 : 0), y - ((eSide == CS_South) ? 1 : 0), iUp / PATTERN_SIZE, eSide) : NULL;
+		for (k = 0; (psGlazing != NULL) && (k < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y); k++)
+		{
+			i = k % psShape->asSizes[uiTurn].x;
+			j = k / psShape->asSizes[uiTurn].x;
+			if (pcGrid->GetPropTable()->GetKind(psProp->uiProp, uiTurn, i, j, z) == FK_Air)
+			{
+				continue;
+			}
+			iAcross = (eSide == CS_East) ? (PATTERN_SIZE - 1 - (sPlace.y + j) % PATTERN_SIZE) : ((sPlace.x + i) % PATTERN_SIZE);
+			iGlass = 0;
+			for (i = 0; i < 30; i++)
+			{
+				iGlass += psGlazing->IsGlass(iAcross * 5 + i % 5, (PATTERN_SIZE - 1 - iUp % PATTERN_SIZE) * 6 + i / 5) ? 1 : 0;
+			}
+			iOver += (iGlass > 12) ? 1 : 0;
+		}
+	}
+	return iOver;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What must never be over a window.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsKeptOffGlass(uint16 uiProp)
+{
+	return ((uiProp >= PR_Posters) && (uiProp <= PR_GraffitiTwo)) || (uiProp == PR_WallDuct) || (uiProp == PR_WallCables) || (uiProp == PR_WallCooler) || ((uiProp >= PR_WallRiser) && (uiProp <= PR_WallLamp)) ||
+		((uiProp >= PR_NeonBowlPink) && (uiProp < PR_NeonDoorwayPink)) || ((uiProp >= PR_DeadBowl) && (uiProp <= PR_DeadBladeBars)) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || (uiProp == PR_PipeRun) || (uiProp == PR_MeterTangle) || IsCarSign(uiProp);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Lamps, machines, signs, posters and pipes are on the wall between the windows, and there are still plenty of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowsClear(void)
+{
+	CCityMaker		cMaker;
+	CFacades		cFacades;
+	SCityProp*		psProp;
+	size			uiProps;
+	int32			iHung;
+	int32			iSigns;
+	int32			iOver;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 192, 192, 40);
+	cFacades.Init(TEST_PICTURES);
+	iHung = 0;
+	iSigns = 0;
+	iOver = 0;
+	for (y = 1; y < cMaker.mcGrid.GetDepth(); y++)
+	{
+		for (x = 1; x < cMaker.mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				if (IsKeptOffGlass(psProp->uiProp) && (((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_North) || ((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_West)))
+				{
+					iHung++;
+					iSigns += IsNeon(psProp->uiProp) ? 1 : 0;
+					iOver += (CountOverGlass(&cMaker.mcGrid, &cFacades, x, y, psProp) > 0) ? 1 : 0;
+				}
+				psProp++;
+			}
+		}
+	}
+	AssertInt(0, iOver);
+	AssertTrue(iHung > 500);
+	AssertTrue(iSigns > 100);
+	cFacades.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -505,6 +640,7 @@ void TestWindows(void)
 	TestWindowHoles();
 	TestWindowPanes();
 	TestWindowsDrawn();
+	TestWindowsClear();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

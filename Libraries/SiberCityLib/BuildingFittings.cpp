@@ -398,10 +398,10 @@ bool CBuildingFittings::IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iSt
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether something can be on the outside of the cell's wall on that side, iUp from the bottom of
-// the storey.
+// the storey and iShift along from where it usually is, whether or not there's a window behind it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
+bool CBuildingFittings::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, int32 iShift, uint16 uiProp)
 {
 	SInt32Vec2	sBeside;
 	SInt32Vec2	sMiddle;
@@ -433,6 +433,10 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	{
 		return false;
 	}
+	if ((uiProp >= PR_Posters) && (uiProp <= PR_GraffitiTwo) && (iHeight < mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + PROP_FOOT))
+	{
+		return false;
+	}
 
 	//Where a walkway comes in there's no wall to hang anything on.
 	sMiddle.Init(x * PATTERN_SIZE + ((sBeside.x > x) ? PATTERN_SIZE - 1 : ((sBeside.x < x) ? 0 : PATTERN_SIZE / 2)), y * PATTERN_SIZE + ((sBeside.y > y) ? PATTERN_SIZE - 1 : ((sBeside.y < y) ? 0 : PATTERN_SIZE / 2)));
@@ -440,7 +444,7 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	{
 		return false;
 	}
-	return !IsOnCrossing(sBeside.x, sBeside.y, iHeight, uiProp) && mcPlacer.CanPut(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+	return !IsOnCrossing(sBeside.x, sBeside.y, iHeight, uiProp) && mcPlacer.CanPut(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide), iShift);
 }
 
 
@@ -501,13 +505,18 @@ bool CBuildingFittings::IsOnCrossing(int32 x, int32 y, int32 iHeight, uint16 uiP
 bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
 {
 	SInt32Vec2	sBeside;
+	SHangPlace	sPlace;
 
-	if (!CanHang(x, y, eSide, iStorey, iUp, uiProp))
+	if (!FindPlace(x, y, eSide, iStorey, iUp, uiProp, &sPlace))
 	{
 		return false;
 	}
+	if (sPlace.bSolid)
+	{
+		BuildUp(x, y, eSide, iStorey, sPlace.iUp, uiProp);
+	}
 	sBeside = GetBeside(x, y, eSide);
-	return mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(x, y, iStorey) + iUp, uiProp, (uint8)GetOppositeSide(eSide));
+	return mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(x, y, iStorey) + sPlace.iUp, uiProp, (uint8)GetOppositeSide(eSide), sPlace.iShift);
 }
 
 
@@ -795,7 +804,7 @@ void CBuildingFittings::FitHomeWall(const SWallCell* psWall)
 //
 // What isn't homes has conduits from storey to storey, as far apart all along
 // the wall, and between them coolers, louvres, and cabinets of electronics
-// with nowhere to go inside: over dark windows, but not a wall of glass.
+// with nowhere to go inside: where it's dark, but not on a wall of glass.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::FitWorkWall(const SWallCell* psWall)
@@ -1012,8 +1021,8 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Posters, or something sprayed on, where nobody cleans it off: over dark
-// windows and shutters at street level, but not a shop that's open.
+// Posters, or something sprayed on, where nobody cleans it off: by dark
+// windows and on shutters at street level, but not a shop that's open.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::PasteWall(const SWallCell* psWall)

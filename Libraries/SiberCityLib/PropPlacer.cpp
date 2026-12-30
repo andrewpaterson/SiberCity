@@ -34,15 +34,16 @@ void CPropPlacer::Kill(void) { mpcGrid = NULL; }
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether there's room for a prop in the game cell where it usually is,
-// with its lowest at a height of the city's.
+// with its lowest at a height of the city's, or iShift fine cells along
+// whatever it has its back to: to the east, or to the south.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropPlacer::CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+bool CPropPlacer::CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, int32 iShift)
 {
 	SInt32Vec3	sPlace;
 	int32		iLevel;
 
-	return FindPlace(x, y, iHeight, uiProp, uiTurn, &sPlace, &iLevel);
+	return FindPlace(x, y, iHeight, uiProp, uiTurn, iShift, &sPlace, &iLevel);
 }
 
 
@@ -51,12 +52,12 @@ bool CPropPlacer::CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 u
 // False if there isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, int32 iShift)
 {
 	SInt32Vec3	sPlace;
 	int32		iLevel;
 
-	if (!FindPlace(x, y, iHeight, uiProp, uiTurn, &sPlace, &iLevel))
+	if (!FindPlace(x, y, iHeight, uiProp, uiTurn, iShift, &sPlace, &iLevel))
 	{
 		return false;
 	}
@@ -131,19 +132,29 @@ int32 CPropPlacer::GetRise(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
 // isn't room for it there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropPlacer::FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, SInt32Vec3* psPlace, int32* piLevel)
+bool CPropPlacer::FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, int32 iShift, SInt32Vec3* psPlace, int32* piLevel)
 {
 	const SPropShape*	psShape;
+	SInt32Vec2			sHome;
 	int32				iUp;
 
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
-	psPlace->Init(x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
-	iUp = iHeight - mpcGrid->GetBase(x, y) - GetRise(x, y, uiProp, uiTurn);
+	sHome = psShape->asHomes[uiTurn];
+	if (IsAlongX((ECitySide)uiTurn))
+	{
+		sHome.y += iShift;
+	}
+	else
+	{
+		sHome.x += iShift;
+	}
+	psPlace->Init(x * PATTERN_SIZE + sHome.x, y * PATTERN_SIZE + sHome.y, iHeight);
+	iUp = iHeight - mpcGrid->GetBase(x, y) - GetRiseUnder(mpcGrid->GetSlope(x, y), sHome, psShape->asSizes[uiTurn]);
 	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, *psPlace, uiProp, uiTurn))
 	{
 		return false;
 	}
-	psPlace->Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, iUp & (PATTERN_SIZE - 1));
+	psPlace->Init(sHome.x, sHome.y, iUp & (PATTERN_SIZE - 1));
 	*piLevel = iUp >> PATTERN_SHIFT;
 	return true;
 }

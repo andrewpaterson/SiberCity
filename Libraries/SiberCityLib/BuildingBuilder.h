@@ -31,6 +31,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class COpenGround;
 
 
+//A wall that has none of its windows, as something large is on it.
+struct SSolidWall
+{
+	int32	x;
+	int32	y;
+	int32	iStorey;
+	int32	iSides;		//A bit for each ECitySide.
+};
+
+
 //Puts a building on each lot from its use, its storeys and the side its front is on, and lays out the open ground of the
 //rest: parks, car parks, yards and vacant lots.  What kind of building it is, and where it's how high, is CBuildingPlanner's
 //to say.
@@ -57,6 +67,8 @@ protected:
 	CArrayLotBuilding									masBuildings;	//One for each lot.
 	CArrayTemplate<SBuiltCell>							masCells;		//What's on each game cell.
 	CHashMapTemplate<SBuildingFeatures, STurnedPattern>	mcMade;
+	CArrayTemplate<SSolidWall>							masSolid;		//In the order they were made so.
+	CArrayTemplate<bool>								mabSolid;		//For each game cell, whether it has any.
 
 public:
 	void			Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround = NULL, CCityRooms* pcRooms = NULL);
@@ -86,6 +98,8 @@ public:
 	bool			IsWay(int32 x, int32 y);
 	bool			IsBeforeDoor(int32 x, int32 y);
 	bool			GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
+	bool			CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void			MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 
 protected:
 	void			StepBuilding(size uiLot);
@@ -97,6 +111,7 @@ protected:
 	int32			GetDoorCost(int32 x, int32 y, ECitySide eSide);
 	SInt32Vec2		GetOutside(int32 x, int32 y, ECitySide eSide);
 	void			BuildColumn(int32 x, int32 y);
+	STurnedPattern	GetMade(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	uint8			GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	void			PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void			PutDesk(int32 x, int32 y, int32 iLevel);

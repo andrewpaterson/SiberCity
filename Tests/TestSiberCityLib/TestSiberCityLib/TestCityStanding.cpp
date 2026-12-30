@@ -260,6 +260,26 @@ static bool IsFrightened(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody's down there while there's shooting.  Everyone's where they were when it began, all in one place or not.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsUnderFire(CCityBehaviour* pcPeople, SPlace sPlace)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((pcPeople->GetTaskOf(uiWho) == PTA_GetDown) && pcPeople->GetPlace(uiWho).Is(sPlace))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In the evening hardly anybody stands where another does, and nobody's on a seat or a bed, or off it, from one tick to the next.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -318,6 +338,10 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 				continue;
 			}
 			sPlace = pcPeople->GetPlace(uiWho);
+			if (IsUnderFire(pcPeople, sPlace))
+			{
+				continue;
+			}
 			for (ui = 0; ui < asStood.NumElements(); ui++)
 			{
 				iShared += asStood.Get(ui)->Is(sPlace) ? 1 : 0;

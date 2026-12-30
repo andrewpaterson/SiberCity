@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingBuilder.h"
 #include "CityRooms.h"
 #include "PropPlacer.h"
+#include "WindowGlass.h"
 
 
 #define NEON_COLOURS	6		//Pink, cyan, violet, green, red and amber.
@@ -79,12 +80,24 @@ struct SWallCell
 };
 
 
+//Where something that's hung goes, and what's done to the wall behind it.
+struct SHangPlace
+{
+	int32	iUp;		//From the bottom of the storey, in fine cells.
+	int32	iShift;		//Along the wall from where it usually is.
+	bool	bSolid;		//It's over a window, that has to go.
+};
+
+
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
 //ledges, buttresses, pipes, some as thick as a person, signs, screens, and cables over alleys.  They're all props, so no
 //pattern of the city is different for them.  It's done once the ground has its heights.
 //
 //Only a wall that faces south or east is seen, so only those have any.  Nothing is hung where there isn't room for it, or
 //over another building's ground, or lower than a person over ground that's walked on.
+//
+//Nothing's over a window's glass but what goes with one or is stood on, as an awning and a balcony are.  What's small goes to the nearest clear
+//wall in its game cell, what's large has the window behind it built up, and what can have neither isn't hung (BuildingFittingsGlass.cpp).
 class CBuildingFittings
 {
 protected:
@@ -121,7 +134,14 @@ protected:
 	uint16	GetNeon(const SWallCell* psWall, ENeon eNeon, int32 iWhat);
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 
+	bool	HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, int32 iShift, uint16 uiProp);
 	bool	CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	void	GetGlass(int32 x, int32 y, ECitySide eSide, int32 iLevel, SGlazing* psDest);
+	bool	IsOverGlass(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, int32 iShift, uint16 uiProp);
+	bool	CanBuildUp(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	void	BuildUp(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	bool	FindClearPlace(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp, SHangPlace* psDest);
+	bool	FindPlace(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp, SHangPlace* psDest);
 	void	FindCrossings(CCityRooms* pcRooms);
 	bool	IsOnCrossing(int32 x, int32 y, int32 iHeight, uint16 uiProp);
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);

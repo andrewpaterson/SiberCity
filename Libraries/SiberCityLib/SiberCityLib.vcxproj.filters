@@ -102,6 +102,9 @@
     <ClCompile Include="BuildingFittings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingFittingsGlass.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingFittingsSlum.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

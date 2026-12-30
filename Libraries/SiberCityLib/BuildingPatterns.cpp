@@ -254,7 +254,7 @@ static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySid
 		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 3 : PATTERN_SIZE, FK_SteelGirder);
 		if (!IsLitFront((uint8)eFront))
 		{
-			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? 2 : PATTERN_SIZE, FK_RollerShutter);
+			FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : iBottom + 1, bUpper ? 2 : PATTERN_SIZE, FK_RollerShutter);		//On a sill, that a lorry's hasn't.
 			break;
 		}
 		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 4, bUpper ? 2 : PATTERN_SIZE, (eFront == WF_Lit) ? FK_CyanLitGlassPane : FK_LitGlassPane);

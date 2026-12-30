@@ -34,6 +34,7 @@
     <ClCompile Include="BuildingDoors.cpp" />
     <ClCompile Include="BuildingFeatures.cpp" />
     <ClCompile Include="BuildingFittings.cpp" />
+    <ClCompile Include="BuildingFittingsGlass.cpp" />
     <ClCompile Include="BuildingFittingsSlum.cpp" />
     <ClCompile Include="BuildingLooks.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />

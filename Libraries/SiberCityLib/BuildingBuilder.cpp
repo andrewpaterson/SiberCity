@@ -62,6 +62,8 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	masBuildings.Init();
 	masCells.Init();
 	mcMade.Init();
+	masSolid.Init();
+	mabSolid.Init();
 	if (mpcLayout->GetLots()->NumElements() > 0)
 	{
 		masBuildings.AddNum(mpcLayout->GetLots()->NumElements());
@@ -70,6 +72,8 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	{
 		masCells.AddNum((size)mpcLayout->GetWidth() * mpcLayout->GetDepth());
 		memset(masCells.GetData(), 0, masCells.NumElements() * sizeof(SBuiltCell));
+		mabSolid.AddNum((size)mpcLayout->GetWidth() * mpcLayout->GetDepth());
+		memset(mabSolid.GetData(), 0, mabSolid.ByteSize());
 	}
 
 	cPlanner.Init(pcLayout, &masCells, &masBuildings);
@@ -189,6 +193,8 @@ int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, 
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::Kill(void)
 {
+	mabSolid.Kill();
+	masSolid.Kill();
 	mcMade.Kill();
 	masCells.Kill();
 	masBuildings.Kill();
@@ -396,7 +402,6 @@ int32 CBuildingBuilder::GetLevels(int32 x, int32 y)
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::SetOpenGround(COpenGround* pcOpen) { mcFeatures.SetOpenGround(pcOpen); }
-bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest) { return mcFeatures.Get(x, y, iLevel, psDest); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -417,6 +422,114 @@ void CBuildingBuilder::Build(void)
 				BuildColumn(x, y);
 			}
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What it is, with nothing in those of its walls that have been made solid.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest)
+{
+	SSolidWall*	psSolid;
+	size		ui;
+
+	if (!mcFeatures.Get(x, y, iLevel, psDest))
+	{
+		return false;
+	}
+	if ((psDest->uiPart != BP_Storey) || masSolid.IsEmpty() || !*mabSolid.Get((size)y * mpcLayout->GetWidth() + x))
+	{
+		return true;
+	}
+	for (ui = 0; ui < masSolid.NumElements(); ui++)
+	{
+		psSolid = masSolid.Get(ui);
+		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->iStorey == iLevel / LEVELS_IN_STOREY))
+		{
+			psDest->uiBlank = (uint8)(psDest->uiBlank | (psSolid->iSides & psDest->uiWalls));
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With its building's look.
+//
+//////////////////////////////////////////////////////////////////////////
+STurnedPattern CBuildingBuilder::GetMade(int32 x, int32 y, SBuildingFeatures* psFeatures)
+{
+	SFinePattern	sPattern;
+	STurnedPattern	sMade;
+	STurnedPattern*	psMade;
+	bool			bAdded;
+
+	psMade = mcMade.FindOrAdd(psFeatures, &bAdded);
+	if (bAdded)
+	{
+		MakeBuildingPattern(psFeatures, &sPattern);
+		*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
+	}
+	sMade = *psMade;
+	sMade.uiLook = GetLook(x, y, psFeatures);
+	return sMade;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a storey's wall could have no window, once the ground is made: it has nothing but one in it, and it's still as it was built.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+	STurnedPattern		sMade;
+	STurnedPattern		sThere;
+	int32				i;
+
+	for (i = 0; i < LEVELS_IN_STOREY; i++)
+	{
+		if (!GetFeatures(x, y, iStorey * LEVELS_IN_STOREY + i, &sFeatures) || (sFeatures.uiPart != BP_Storey) || ((sFeatures.uiWalls & (1 << eSide)) == 0) || ((sFeatures.uiOpening != WO_Window) && (sFeatures.uiSide == eSide)))
+		{
+			return false;
+		}
+		sMade = GetMade(x, y, &sFeatures);
+		sThere = mpcGrid->GetPattern(x, y, mpcGrid->GetStoreyLevel(x, y, iStorey) + i);
+		if ((sMade.uiPattern != sThere.uiPattern) || (sMade.uiTurn != sThere.uiTurn))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only if it could be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+	SSolidWall			sSolid;
+	int32				i;
+
+	sSolid.x = x;
+	sSolid.y = y;
+	sSolid.iStorey = iStorey;
+	sSolid.iSides = 1 << eSide;
+	masSolid.Add(&sSolid);
+	*mabSolid.Get((size)y * mpcLayout->GetWidth() + x) = true;
+	for (i = 0; i < LEVELS_IN_STOREY; i++)
+	{
+		GetFeatures(x, y, iStorey * LEVELS_IN_STOREY + i, &sFeatures);
+		mpcGrid->SetPattern(x, y, mpcGrid->GetStoreyLevel(x, y, iStorey) + i, GetMade(x, y, &sFeatures));
 	}
 }
 
@@ -446,13 +559,10 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 	SBuildingFeatures	asFeatures[CITY_LEVELS_MAX];
 	bool				abBuilt[CITY_LEVELS_MAX];	//Or it is only air.
 	SBuildingFeatures*	psFeatures;
-	SFinePattern		sPattern;
-	STurnedPattern*		psMade;
 	uint16				uiProp;
 	uint8				uiTurn;
 	int32				iLevels;
 	int32				iLevel;
-	bool				bAdded;
 
 	iLevels = GetLevels(x, y);
 	memset(asLevels, 0, iLevels * sizeof(STurnedPattern));
@@ -464,14 +574,7 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 		{
 			continue;
 		}
-		psMade = mcMade.FindOrAdd(psFeatures, &bAdded);
-		if (bAdded)
-		{
-			MakeBuildingPattern(psFeatures, &sPattern);
-			*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
-		}
-		asLevels[iLevel] = *psMade;
-		asLevels[iLevel].uiLook = GetLook(x, y, psFeatures);
+		asLevels[iLevel] = GetMade(x, y, psFeatures);
 	}
 	mpcGrid->SetColumn(x, y, asLevels, iLevels);
 	for (iLevel = 0; iLevel < iLevels; iLevel++)

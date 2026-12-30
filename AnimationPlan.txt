@@ -381,7 +381,13 @@ Part 1, windows:
    Tall panes for offices, and small square ones with wire in them for works. BUILT 2026-12-30: CPanePainter, in code. A
    patch is boards, tin or cardboard. There are 32 different ones of each, and a place always has the same one.
 10. Nothing hung over glass. Lamps, wall machines, signs, posters and graffiti go on the wall between windows, and are
-    left out where there's no room.
+    left out where there's no room. BUILT 2026-12-30 (BuildingFittingsGlass.cpp). In city 1, 2,400 of these were over
+    glass and none is now, and most are still there:
+    - What's small goes to the nearest clear wall in its game cell, along, up or down.
+    - What's large has the window behind it built up: big screens, tall signs, wall machines, meters, and pipes and ducts
+      that go all along or up a wall. Pipes and machines aren't put on a wall that's all glass.
+    - Balconies, awnings, fire escapes, ladders, window cages, tins of herbs, cornices and window washers' cradles stay.
+    - A works' shutter and a shut shop's were the same pattern below, so works had shop windows after step 8. It's mended.
 11. Cellophane adverts inside 1 in 4 of the big windows of shops and works, fewer in offices and none in homes. The room
     shows through them, and they glow when the light's on. Neighbours differ, some go over several panes, and some are
     faded or peeling. They're drawn in code from the neon signs' words and pictures.
