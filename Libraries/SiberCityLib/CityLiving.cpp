@@ -132,22 +132,41 @@ void CCityBehaviour::CountPassing(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's awake, by the room they're in.
+// Whether they'd have a blind down: whoever has nothing on or only a towel, and whoever's in bed asleep, but not those who nod off somewhere.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::CountInRooms(void)
+bool CCityBehaviour::IsPrivate(uint16 uiWho)
+{
+	uint8	uiDress;
+
+	uiDress = GetPerson(uiWho)->uiDress;
+	return (uiDress == PDR_Bare) || (uiDress == PDR_Wash) || ((uiDress == PDR_Bed) && IsAsleep(uiWho));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's awake, and whoever wouldn't be seen, by the room they're in.  Blinds that have to move begin to at uiMoved.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::CountInRooms(uint32 uiMoved)
 {
 	SRoomCell*	psCell;
 	SInt32Vec2	sCell;
 	uint16		uiWho;
 	uint8		uiLeg;
-	uint8*		puiUp;
+	uint8*		puiCount;
+	bool		bUp;
+	bool		bPrivate;
 
 	mauiUp.Zero();
+	mauiPrivate.Zero();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		uiLeg = mcWalkers.Get(uiWho)->uiLeg;
-		if (((uiLeg != WK_None) && (uiLeg != WK_Waiting) && (uiLeg != WK_Indoors)) || IsAsleep(uiWho))
+		bUp = !IsAsleep(uiWho);
+		bPrivate = IsPrivate(uiWho);
+		if (((uiLeg != WK_None) && (uiLeg != WK_Waiting) && (uiLeg != WK_Indoors)) || (!bUp && !bPrivate))
 		{
 			continue;
 		}
@@ -155,10 +174,53 @@ void CCityBehaviour::CountInRooms(void)
 		psCell = msParts.pcCity->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(GetPlace(uiWho)));
 		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE))
 		{
-			puiUp = mauiUp.Get(psCell->uiRoom);
-			*puiUp = (uint8)Lesser(*puiUp + 1, 255);
+			puiCount = mauiUp.Get(psCell->uiRoom);
+			*puiCount = (uint8)Lesser(*puiCount + (bUp ? 1 : 0), 255);
+			puiCount = mauiPrivate.Get(psCell->uiRoom);
+			*puiCount = (uint8)Lesser(*puiCount + (bPrivate ? 1 : 0), 255);
 		}
 	}
+	MoveBlinds(uiMoved);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Down where somebody wouldn't be seen, and up again when nobody's left there who wouldn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::MoveBlinds(uint32 uiMoved)
+{
+	SRoomBlinds*	psBlinds;
+	size			ui;
+	bool			bDown;
+
+	for (ui = 0; ui < masBlinds.NumElements(); ui++)
+	{
+		psBlinds = masBlinds.Get(ui);
+		bDown = *mauiPrivate.Get(ui) != 0;
+		if (bDown != psBlinds->bDown)
+		{
+			psBlinds->bDown = bDown;
+			psBlinds->uiMoved = uiMoved;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far down a room's are, of BLINDS_DOWN.  They take as many ticks.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetBlinds(uint16 uiRoom)
+{
+	SRoomBlinds*	psBlinds;
+	int32			iMoved;
+
+	psBlinds = masBlinds.Get(uiRoom);
+	iMoved = (int32)Lesser(muiTicks - psBlinds->uiMoved, (uint32)BLINDS_DOWN);
+	return psBlinds->bDown ? iMoved : (BLINDS_DOWN - iMoved);
 }
 
 

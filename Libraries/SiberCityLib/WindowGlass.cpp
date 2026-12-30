@@ -183,6 +183,7 @@ void FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFr
 	}
 	psDest->uiStyle = uiStyle;
 	psDest->bLit = IsLitFront((uint8)eFront);
+	psDest->bBlind = (eFront == WF_Blind) && (eOpening == WO_Window);
 	psDest->uiFirst = bUpper ? 0 : GLASS_HEIGHT / 2;
 }
 

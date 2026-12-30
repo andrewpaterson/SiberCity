@@ -132,6 +132,8 @@ void CCityBehaviour::InitUnsaved(void)
 	masPushed.Init();
 	mcLayers.Init();
 	mauiUp.Init();
+	mauiPrivate.Init();
+	masBlinds.Init();
 	mauiCustomers.Init();
 	mauiArrived.Init();
 	mauiMay.Init();
@@ -201,6 +203,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masPushed);
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
+	U_Unknown(CArrayTemplate<uint8>, mauiPrivate);
+	U_Unknown(CArrayTemplate<SRoomBlinds>, masBlinds);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
@@ -279,6 +283,8 @@ void CCityBehaviour::Free(void)
 	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
+	masBlinds.Kill();
+	mauiPrivate.Kill();
 	mauiUp.Kill();
 	mcLayers.Kill();
 	masPushed.Kill();
@@ -378,7 +384,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	mcVisitors.GoOn();
 	StartWalks();
 	FindWaitingIn();
-	CountInRooms();
+	CountInRooms(muiTicks - BLINDS_DOWN);
 }
 
 
@@ -389,13 +395,25 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
-	uint16	uiWho;
+	SRoomBlinds*	psBlinds;
+	uint16			uiRoom;
+	uint16			uiWho;
 
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
 	mauiUp.ReInit();
 	mauiUp.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiUp.Zero();
+	mauiPrivate.ReInit();
+	mauiPrivate.AddNum(msParts.pcCity->mcRooms.NumRooms());
+	mauiPrivate.Zero();
+	masBlinds.ReInit();
+	for (uiRoom = 0; uiRoom < msParts.pcCity->mcRooms.NumRooms(); uiRoom++)
+	{
+		psBlinds = masBlinds.Add();
+		psBlinds->bDown = false;
+		psBlinds->uiMoved = muiTicks - BLINDS_DOWN;
+	}
 	mauiCustomers.ReInit();
 	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiCustomers.Zero();
@@ -804,7 +822,7 @@ void CCityBehaviour::NextMinute(void)
 	if (!mbRunningUp)
 	{
 		CountPassing();
-		CountInRooms();
+		CountInRooms(muiTicks);
 		PassHaste();
 		if (muiMinute % 60 == 0)
 		{

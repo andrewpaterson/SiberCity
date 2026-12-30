@@ -41,6 +41,7 @@ void CPanePictures::Init(CPictureStore* pcStore)
 {
 	mpcStore = pcStore;
 	memset(maapasPictures, 0, sizeof(maapasPictures));
+	memset(maapasBlinds, 0, sizeof(maapasBlinds));
 }
 
 
@@ -62,6 +63,7 @@ void CPanePictures::Kill(void)
 			for (iKind = 0; iKind < PANE_KINDS; iKind++)
 			{
 				SafeFree(maapasPictures[iGlazing][iLight][iKind]);
+				SafeFree(maapasBlinds[iGlazing][iLight][iKind]);
 			}
 		}
 	}
@@ -94,16 +96,29 @@ uint32 GetPanesNumber(uint16 uiX, uint16 uiY, uint16 uiLevel)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPanePictures::PaintPanes(ARGB32* pasDest, EGlazing eGlazing, EPaneLight eLight, uint32 uiKind)
+{
+	CPanePainter	cPainter;
+	CAdvertPainter	cAdverts;
+
+	cAdverts.Paint(pasDest, eGlazing, GetAdvert(eGlazing, uiKind), gaiLightPercents[eLight]);
+	cPainter.Paint(pasDest, eGlazing, uiKind);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // uiOwn is the place's own number, and any place with the same one has the same panes, whatever the light.  Only one thread may ask.
 //
 //////////////////////////////////////////////////////////////////////////
 const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn)
 {
-	CPanePainter	cPainter;
-	CAdvertPainter	cAdverts;
-	ARGB32**		ppasPicture;
-	uint32			uiKind;
-	int32			i;
+	ARGB32**	ppasPicture;
+	uint32		uiKind;
+	int32		i;
 
 	uiKind = (GetPaneLayout(psGlazing->eGlazing) != NULL) ? uiOwn % PANE_KINDS : 0;
 	ppasPicture = &maapasPictures[psGlazing->eGlazing][eLight][uiKind];
@@ -114,8 +129,31 @@ const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, u
 		{
 			(*ppasPicture)[i] = GetPaneTint(eLight);
 		}
-		cAdverts.Paint(*ppasPicture, psGlazing->eGlazing, GetAdvert(psGlazing->eGlazing, uiKind), gaiLightPercents[eLight]);
-		cPainter.Paint(*ppasPicture, psGlazing->eGlazing, uiKind);
+		PaintPanes(*ppasPicture, psGlazing->eGlazing, eLight, uiKind);
+	}
+	return *ppasPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With its blind down, behind its panes.  All of a home's room are alike, by uiRoom, and those of big windows are all of steel slats.
+//
+//////////////////////////////////////////////////////////////////////////
+const ARGB32* CPanePictures::GetBlind(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn, uint32 uiRoom)
+{
+	ARGB32**	ppasPicture;
+	uint32		uiKind;
+	bool		bBig;
+
+	bBig = GetPaneLayout(psGlazing->eGlazing) != NULL;
+	uiKind = bBig ? uiOwn % PANE_KINDS : MixNumber(uiRoom) % BLIND_KINDS;
+	ppasPicture = &maapasBlinds[psGlazing->eGlazing][eLight][uiKind];
+	if (*ppasPicture == NULL)
+	{
+		*ppasPicture = (ARGB32*)malloc(GLASS_WIDTH * GLASS_HEIGHT * sizeof(ARGB32));
+		PaintBlind(*ppasPicture, bBig ? 0 : (int32)uiKind, gaiLightPercents[eLight]);
+		PaintPanes(*ppasPicture, psGlazing->eGlazing, eLight, uiKind);
 	}
 	return *ppasPicture;
 }

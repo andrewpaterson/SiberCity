@@ -394,6 +394,11 @@ Part 1, windows:
     1 in 16 in offices. There are 16 for shops, 16 for works and 4 for offices, and no two windows beside, over or under
     each other have the same one. The signs' strokes are the library's now (NeonDesigns.cpp), and PaintCity uses them too.
 12. Blinds that are real: down while somebody's asleep or undressed, and up otherwise. Boarded windows stay boarded.
+    BUILT 2026-12-30 (BlindPainter.cpp, CCityBehaviour::GetBlinds): for whoever's bare, in a towel, or in bed asleep, and not
+    for those who nod off somewhere. They're counted each minute, with who's up, and a blind takes 0.8 seconds. A home's are
+    slats or a sheet in one of five colours, each room's its own; big windows' are steel slats. In city 1, 4,589 of 20,563
+    rooms have theirs down at 02:00 and 373 at 19:00. Windows with no room behind them that were painted lit behind blinds
+    still have them down.
 13. From inside too: a cut-away room's far windows show the street instead of painted night.
 14. You look at it, by day and at night, before anything opens.
 15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert

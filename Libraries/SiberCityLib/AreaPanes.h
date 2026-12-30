@@ -45,7 +45,9 @@ struct SAreaPane
 	uint8			uiLook;			//Its building's.
 	uint32			uiOwn;			//A number of its own, so that no two that are alike change together.
 	uint32			uiPanes;		//Which panes, and advert, it has: see GetPanesNumber.
-	const ARGB32*	apasPictures[CS_Max];		//How each side's windows are now, as CPanePictures has them.
+	const ARGB32*	apasPictures[CS_Max];		//How each side's windows are now, as CPanePictures has them,
+	const ARGB32*	apasBlinds[CS_Max];			//and how they are with a blind down, for as many of a storey's rows as
+	uint8			auiBlinds[CS_Max];			//it's down to now: 0 if it's up.
 };
 
 
@@ -77,7 +79,7 @@ public:
 
 protected:
 	void			Reach(size uiPictures);
-	const ARGB32*	ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide);
+	void			ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide);
 	void			DrawPane(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane);
 	void			DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane, const SGlassPixel* psPixels, int32 iPixels, int32 iRow);
 };

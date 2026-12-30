@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PANE_PICTURES_H__
 #define __PANE_PICTURES_H__
+#include "BlindPainter.h"
 #include "ColourPicture.h"
 #include "PanePainter.h"
 #include "PictureStore.h"
@@ -40,19 +41,24 @@ enum EPaneLight
 
 //How windows are over what's seen through them: a storey of a wall, GLASS_WIDTH by GLASS_HEIGHT, seen from straight in front, of which only
 //what's glass is used.  Its colours are as see-through as they are, and a big window's bars and patches aren't at all.  Some big windows have an
-//advert inside.  Each is made when it's first asked for.
+//advert inside, and behind that any window may have a blind that's down.  Each is made when it's first asked for.
 class CPanePictures
 {
 protected:
 	CPictureStore*	mpcStore;
 	ARGB32*			maapasPictures[GZ_Max][PL_Max][PANE_KINDS];		//NULL until they're made.
+	ARGB32*			maapasBlinds[GZ_Max][PL_Max][PANE_KINDS];		//The same with a blind down.  Those of small windows are by BLIND_KINDS.
 
 public:
 	void			Init(CPictureStore* pcStore);
 	void			Kill(void);
 
 	const ARGB32*	Get(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn);
+	const ARGB32*	GetBlind(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn, uint32 uiRoom);
 	const ARGB32*	GetShutter(const SGlazing* psGlazing, uint8 uiLook, uint32 uiOwn);
+
+protected:
+	void			PaintPanes(ARGB32* pasDest, EGlazing eGlazing, EPaneLight eLight, uint32 uiKind);
 };
 
 

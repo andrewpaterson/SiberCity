@@ -54,6 +54,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JAM_MINUTES		12		//That a way that was blocked has to have been clear for until they go back that way.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
+#define BLINDS_DOWN		16		//How far down a blind goes, and the ticks that it takes.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
@@ -207,6 +208,14 @@ enum EKnownDoor
 };
 
 
+//A room's windows'.
+struct SRoomBlinds
+{
+	bool	bDown;		//They are, or on their way.
+	uint32	uiMoved;	//The tick that they began to at.
+};
+
+
 //What's known of somebody only for as long as the city's open: none of it is saved.
 struct SPersonNow
 {
@@ -322,7 +331,9 @@ protected:
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
-	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
+	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute, and
+	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it.
+	CArrayTemplate<SRoomBlinds>		masBlinds;		//Each room's windows'.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
@@ -385,6 +396,7 @@ public:
 	SAppointment*		GetAppointment(uint16 uiWho);
 	bool				HasMet(uint16 uiWho, uint16 uiOther);
 	bool				IsRoomLit(uint16 uiRoom);
+	int32				GetBlinds(uint16 uiRoom);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
@@ -811,7 +823,9 @@ protected:
 	void				PassBreaking(void);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
-	void				CountInRooms(void);
+	bool				IsPrivate(uint16 uiWho);
+	void				CountInRooms(uint32 uiMoved);
+	void				MoveBlinds(uint32 uiMoved);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
 	void				FitNursery(uint16 uiHousehold);

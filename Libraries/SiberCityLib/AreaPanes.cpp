@@ -207,27 +207,45 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A window is lit by who's in the room behind it, and a shop's shutter is down while nobody is.
+// A window is lit by who's in the room behind it, and its blind is down for whoever's asleep or undressed there.  A shop's shutter is down while
+// nobody's in it.
 //
 //////////////////////////////////////////////////////////////////////////
-const ARGB32* CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
+void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
 {
-	uint32	uiPanes;
-	bool	bLit;
-	int32	iFrame;
+	EPaneLight	eLight;
+	uint32		uiPanes;
+	bool		bLit;
+	int32		iDown;
 
-	bLit = (psPane->uiRoom != CITY_NONE) ? pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom) : psGlazing->bLit;
+	psPane->auiBlinds[eSide] = 0;
 	uiPanes = psPane->uiPanes + (uint32)eSide * 2;
+	if (psPane->uiRoom != CITY_NONE)
+	{
+		bLit = pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
+		iDown = pcSimulation->GetBehaviour()->GetBlinds(psPane->uiRoom);
+	}
+	else
+	{
+		bLit = psGlazing->bLit && ((psGlazing->eGlazing == GZ_Shop) || (GetWindowFrame(psPane->uiOwn, iTick) == 0));
+		iDown = psGlazing->bBlind ? BLINDS_DOWN : 0;
+	}
+	eLight = bLit ? PL_Lit : PL_Dark;
 	if (psGlazing->eGlazing == GZ_Shop)
 	{
-		iFrame = GetShopFrame(psPane->uiOwn, iTick);
-		return bLit ? mcPictures.Get(psGlazing, (EPaneLight)(PL_Lit + iFrame), uiPanes) : mcPictures.GetShutter(psGlazing, psPane->uiLook, uiPanes);
+		if (!bLit)
+		{
+			psPane->apasPictures[eSide] = mcPictures.GetShutter(psGlazing, psPane->uiLook, uiPanes);
+			return;
+		}
+		eLight = (EPaneLight)(PL_Lit + GetShopFrame(psPane->uiOwn, iTick));
 	}
-	if (psPane->uiRoom == CITY_NONE)
+	psPane->apasPictures[eSide] = mcPictures.Get(psGlazing, eLight, uiPanes);
+	if (iDown > 0)
 	{
-		bLit = bLit && (GetWindowFrame(psPane->uiOwn, iTick) == 0);
+		psPane->apasBlinds[eSide] = mcPictures.GetBlind(psGlazing, eLight, uiPanes, (psPane->uiRoom != CITY_NONE) ? psPane->uiRoom : psPane->uiOwn);
+		psPane->auiBlinds[eSide] = (uint8)(psGlazing->asBoxes[0].uiTop + (psGlazing->asBoxes[0].uiEnd - psGlazing->asBoxes[0].uiTop) * iDown / BLINDS_DOWN);
 	}
-	return mcPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, uiPanes);
 }
 
 
@@ -251,7 +269,10 @@ void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* p
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			psGlazing = &masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide];
-			psPane->apasPictures[iSide] = (psGlazing->uiBoxes != 0) ? ChoosePicture(psPane, psGlazing, pcSimulation, iTick, (ECitySide)iSide) : NULL;
+			if (psGlazing->uiBoxes != 0)
+			{
+				ChoosePicture(psPane, psGlazing, pcSimulation, iTick, (ECitySide)iSide);
+			}
 		}
 	}
 }
@@ -320,6 +341,7 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 	ARGB32				asColours[GLOW_PIXELS];		//Only of those that aren't seen through.
 	int32				aiDepths[GLOW_PIXELS];		//-1 for the others.
 	const SGlassPixel*	psPixel;
+	const ARGB32*		pasPicture;
 	ARGB32				sColour;
 	size				uiAt;
 	bool				bSolid;
@@ -343,7 +365,8 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 		{
 			continue;
 		}
-		sColour = psPane->apasPictures[psPixel->uiSide][(size)psPixel->uiDown * GLASS_WIDTH + psPixel->uiAcross];
+		pasPicture = (psPixel->uiDown < psPane->auiBlinds[psPixel->uiSide]) ? psPane->apasBlinds[psPixel->uiSide] : psPane->apasPictures[psPixel->uiSide];
+		sColour = pasPicture[(size)psPixel->uiDown * GLASS_WIDTH + psPixel->uiAcross];
 		if (Get8BitAlphaColour(sColour) == 255)
 		{
 			asColours[psPixel->uiX - iFirst] = sColour;

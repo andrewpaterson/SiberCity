@@ -2204,5 +2204,5 @@ void CCityFounding::Begin(uint16 uiMinute)
 	mpcPeople->mcVisitors.Begin();
 	mpcPeople->StartWalks();
 	mpcPeople->FindWaitingIn();
-	mpcPeople->CountInRooms();
+	mpcPeople->CountInRooms(mpcPeople->muiTicks - BLINDS_DOWN);
 }

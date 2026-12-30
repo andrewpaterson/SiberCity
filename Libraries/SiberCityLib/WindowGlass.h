@@ -59,7 +59,8 @@ struct SGlazing
 {
 	EGlazing	eGlazing;
 	uint8		uiStyle;
-	bool		bLit;		//It's one that's lit where nobody's known to be behind it.
+	bool		bLit;		//It's one that's lit where nobody's known to be behind it,
+	bool		bBlind;		//and that has its blind down there.
 	uint8		uiFirst;	//Which of the storey's rows is the level's first.
 	uint8		uiBoxes;
 	SGlassBox	asBoxes[GLASS_BOXES];

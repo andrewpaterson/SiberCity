@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AdvertPainter.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/BlindPainter.h"
 #include "SiberCityLib/PanePainter.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -503,6 +504,144 @@ void TestWindowAdverts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing's seen through one, it's brighter with a light behind it, and no two kinds are alike.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBlindPictures(void)
+{
+	ARGB32	aasLit[BLIND_KINDS][GLASS_WIDTH * GLASS_HEIGHT];
+	ARGB32	asDark[GLASS_WIDTH * GLASS_HEIGHT];
+	int32	iBlind;
+	int32	iOther;
+	int32	iOpen;
+	int32	iDarker;
+	int32	i;
+
+	iOpen = 0;
+	iDarker = 0;
+	for (iBlind = 0; iBlind < BLIND_KINDS; iBlind++)
+	{
+		PaintBlind(aasLit[iBlind], iBlind, 100);
+		PaintBlind(asDark, iBlind, 0);
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		{
+			iOpen += ((Get8BitAlphaColour(aasLit[iBlind][i]) != 255) || (Get8BitAlphaColour(asDark[i]) != 255)) ? 1 : 0;
+			iDarker += (GetBrightest(asDark[i]) < GetBrightest(aasLit[iBlind][i])) ? 1 : 0;
+		}
+		for (iOther = 0; iOther < iBlind; iOther++)
+		{
+			AssertTrue(memcmp(aasLit[iBlind], aasLit[iOther], sizeof(asDark)) != 0);
+		}
+	}
+	AssertInt(0, iOpen);
+	AssertInt(BLIND_KINDS * GLASS_WIDTH * GLASS_HEIGHT, iDarker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anybody who's in a room, and not on their way through it, has little on or is in bed asleep.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasPrivate(CCityBehaviour* pcPeople, CCityMaker* pcMaker, uint16 uiRoom)
+{
+	SInt32Vec2	sCell;
+	SRoomCell*	psCell;
+	uint8		uiDress;
+	uint16		uiWho;
+	uint8		uiLeg;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiDress = pcPeople->GetPerson(uiWho)->uiDress;
+		uiLeg = pcPeople->GetWalkers()->Get(uiWho)->uiLeg;
+		if (((uiDress != PDR_Bare) && (uiDress != PDR_Wash) && ((uiDress != PDR_Bed) || !pcPeople->IsAsleep(uiWho))) || ((uiLeg != WK_None) && (uiLeg != WK_Waiting) && (uiLeg != WK_Indoors)))
+		{
+			continue;
+		}
+		sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+		psCell = pcMaker->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
+		if ((psCell != NULL) && (psCell->uiRoom == uiRoom))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Late in the evening blinds are down in every room where somebody wouldn't be seen and up in every other, as they are from the start, and those that
+// move are a little further each tick until they're all the way.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBlindsMove(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CArrayTemplate<int32>	aiWas;
+	int32					iBlinds;
+	int32					iTick;
+	int32					iWrong;
+	int32					iJumps;
+	int32					iMoving;
+	int32					iDown;
+	uint16					uiRoom;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 40);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 22 * 60);
+	pcPeople = pSimulation->GetBehaviour();
+	InitFilled(&aiWas, cMaker.mcRooms.NumRooms(), 0);
+	iWrong = 0;
+	iDown = 0;
+	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+	{
+		iBlinds = pcPeople->GetBlinds(uiRoom);
+		iWrong += (iBlinds != (HasPrivate(pcPeople, &cMaker, uiRoom) ? BLINDS_DOWN : 0)) ? 1 : 0;
+		iDown += (iBlinds != 0) ? 1 : 0;
+		*aiWas.Get(uiRoom) = iBlinds;
+	}
+	AssertInt(0, iWrong);
+	AssertTrue((iDown > 10) && (iDown < (int32)cMaker.mcRooms.NumRooms() / 2));
+
+	iJumps = 0;
+	iMoving = 0;
+	for (iTick = 0; iTick < 30 * TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+		{
+			iBlinds = pcPeople->GetBlinds(uiRoom);
+			iMoving += (iBlinds != *aiWas.Get(uiRoom)) ? 1 : 0;
+			iJumps += (abs(iBlinds - *aiWas.Get(uiRoom)) > 1) ? 1 : 0;
+			*aiWas.Get(uiRoom) = iBlinds;
+		}
+	}
+	AssertInt(0, iJumps);
+	AssertTrue(iMoving > 5 * BLINDS_DOWN);
+	aiWas.Kill();
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowBlinds(void)
+{
+	TestBlindPictures();
+	TestBlindsMove();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of the pixels that windows are over aren't the colour that one, or some, of them would make of one that's flat.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -586,6 +725,7 @@ void TestWindowsDrawn(void)
 					bLit = pSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
+					iWrong += ((psPane->auiBlinds[iSide] != 0) != (pSimulation->GetBehaviour()->GetBlinds(psPane->uiRoom) != 0)) ? 1 : 0;
 					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}
@@ -771,6 +911,7 @@ void TestWindows(void)
 	TestWindowHoles();
 	TestWindowPanes();
 	TestWindowAdverts();
+	TestWindowBlinds();
 	TestWindowsDrawn();
 	TestWindowsClear();
 	ImageChannelDescriptorKill();
