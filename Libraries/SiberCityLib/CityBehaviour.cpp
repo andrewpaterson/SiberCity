@@ -2064,6 +2064,10 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	SPlace		sPlace;
 	uint16		uiHome;
 
+	if (HasLostRound(uiWho))
+	{
+		return false;
+	}
 	uiHome = GetCreature(uiWho)->uiHome;
 	psArea = GetHomeArea(uiWho);
 	switch (uiAt)

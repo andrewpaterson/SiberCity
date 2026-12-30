@@ -38,6 +38,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_LEFT_DUE		(6 * 60)						//Minutes until noon, when whoever shares it by day has to be at work: nobody fetches it on a day that they're off.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
+#define TEST_LOST_FROM		(8 * 60)						//When they begin to lose their posts,
+#define TEST_LOST_MINUTES	360								//for so long,
+#define TEST_LOST_END		180								//and how much longer it takes them at most to be off the road.
+#define TEST_LOST_LEAST		5
 #define TEST_ROUNDS_DAYS	3								//At most, until something has been brought to a shop with a shelf.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
 #define TEST_PATROLS_PEOPLE	1500							//So few that officers are seldom called to anything.
@@ -509,6 +513,52 @@ static void TestPatrols(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever has no post any more while they're out on their round is done with it when they get to where they were going.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLostOnRound(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CPersonWorld*			pcWorld;
+	CArrayTemplate<uint16>	auiLost;
+	uint16					uiWho;
+	int32					iStill;
+	int32					iMinute;
+	size					ui;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, TEST_LOST_FROM, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWorld = pcPeople;
+	auiLost.Init();
+	for (iMinute = 0; iMinute < TEST_LOST_MINUTES + TEST_LOST_END; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iMinute < TEST_LOST_MINUTES) && (iMinute % 10 == 0); uiWho++)
+		{
+			if (pcPeople->IsOnRound(uiWho) && (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && pcPeople->IsAwayFromPost(uiWho))
+			{
+				pcWorld->GivePost(uiWho, BEHAVIOUR_NONE);
+				auiLost.Add(&uiWho);
+				break;
+			}
+		}
+	}
+	iStill = 0;
+	for (ui = 0; ui < auiLost.NumElements(); ui++)
+	{
+		iStill += (IsDriverTask(pcPeople->GetTaskOf(*auiLost.Get(ui))) && (pcPeople->GetPerson(*auiLost.Get(ui))->uiPost == BEHAVIOUR_NONE)) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString((int32)auiLost.NumElements()), " lost their post while they were out, and ", IntToString(iStill), " are still at it", NULL);
+	AssertTrue(auiLost.NumElements() >= TEST_LOST_LEAST);
+	AssertInt(0, iStill);
+	auiLost.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -528,6 +578,7 @@ void TestCityDeliveries(void)
 	TestDayOfRounds(&pSimulation);
 	pSimulation = NULL;
 	TestPatrols(&cMaker);
+	TestLostOnRound(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

@@ -704,6 +704,7 @@ public:
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
 	bool				IsOutWithOther(uint16 uiWho, uint16 uiVehicle);
+	bool				HasLostRound(uint16 uiWho);
 	bool				IsAwayFromPost(uint16 uiWho);
 	bool				IsCourier(uint16 uiWho);
 	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);

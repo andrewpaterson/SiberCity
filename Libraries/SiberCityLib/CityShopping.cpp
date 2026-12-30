@@ -144,6 +144,10 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 {
 	SOffer*	psOffer;
 
+	if (HasLostRound(uiWho))
+	{
+		return false;
+	}
 	if (((psStep->uiAct == PAC_Pay) || (psStep->uiAct == PAC_Bank) || (psStep->uiAct == PAC_SellCar) || (psStep->uiAct == PAC_BuyCar)) && (uiOffer != ITEM_NONE))
 	{
 		psOffer = mpOffers->Get(uiOffer);

@@ -333,6 +333,7 @@ bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
 }
 
 
+bool CCityBehaviour::HasLostRound(uint16 uiWho) { return IsDriverTask(GetTaskOf(uiWho)) && (GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE); }		//A gang took them on, or their work's place shut, while they were out.
 bool CCityBehaviour::IsAwayFromPost(uint16 uiWho) { return GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace)) > STOP_NEAR / 2; }
 
 
