@@ -95,6 +95,40 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, uint8 uiAge, bool bCar)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Far from where somebody starts, across the city, by the free place nearest to there that their vehicle can be driven to.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 FindTestEnd(CCityMaker* pcMaker, CCityBehaviour* pcPeople, uint16 uiVehicle, SInt32Vec2 sFrom)
+{
+	COwnedVehicles*	pcVehicles;
+	CDriveWays*		pcWays;
+	SInt32Vec2		sFar;
+	SInt32Vec2		sFound;
+	uint16			uiPlace;
+	int32			iNearest;
+	int32			iFar;
+
+	pcVehicles = pcPeople->GetVehicles();
+	pcWays = pcPeople->GetDrives()->GetWays();
+	sFar.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
+	sFar.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+	sFound = sFar;
+	iNearest = INT32_MAX;
+	for (uiPlace = 0; uiPlace < pcVehicles->NumOffRoads(); uiPlace++)
+	{
+		iFar = GetCellsApart(pcWays->GetFoot(uiPlace)->sCell, sFar);
+		if ((iFar < iNearest) && (pcVehicles->GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && pcVehicles->IsFree(uiPlace) && (pcWays->GetTicks(pcVehicles->Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX))
+		{
+			iNearest = iFar;
+			sFound = pcWays->GetFoot(uiPlace)->sCell;
+		}
+	}
+	return sFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody grown can take their household's, and a place is kept for it where they're going until they think better of it.  Nobody else can
 // take it meanwhile, a child or a teenager never can and nor can whoever has none.
 //
@@ -116,8 +150,7 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	uiWho = FindTestDriver(pcPeople, CAG_Grown, true);
 	AssertTrue(uiWho != BEHAVIOUR_NONE);
 	sFrom = GetTestStreet(pcPeople, uiWho);
-	sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
-	sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+	sTo = FindTestEnd(pcMaker, pcPeople, pcVehicles->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold), sFrom);
 	AssertFalse(pcDrives->Choose(uiWho, sFrom, sTo, 100, &sChosen));		//They'd sooner walk.
 	AssertInt(100, pcDrives->Reckon(uiWho, sFrom, sTo, 100));
 	AssertTrue(pcDrives->Reckon(uiWho, sFrom, sTo, TEST_DRIVES_FAR) < TEST_DRIVES_FAR);
@@ -193,8 +226,7 @@ static void TestScooterTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 		AssertTrue(uiWho != BEHAVIOUR_NONE);
 		pcVehicles->SetOwner(uiScooter, VO_Household, pcPeople->GetPerson(uiWho)->uiHousehold);
 		sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
-		sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
-		sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+		sTo = FindTestEnd(pcMaker, pcPeople, uiScooter, sFrom);
 		if (auiAges[ui] == CAG_Child)
 		{
 			AssertFalse(pcDrives->Choose(uiWho, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
@@ -241,8 +273,7 @@ static void TestChildBehind(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	AssertTrue(uiScooter < pcVehicles->NumVehicles());
 	uiOwner = pcVehicles->Get(uiScooter)->uiOwner;
 	sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
-	sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
-	sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
+	sTo = FindTestEnd(pcMaker, pcPeople, uiScooter, sFrom);
 	uiWith = BEHAVIOUR_NONE;
 	for (uiChild = 0; uiChild < pcPeople->NumWhos(); uiChild++)
 	{

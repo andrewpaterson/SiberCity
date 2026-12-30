@@ -39,7 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's nearest to a place, who isn't at work.
+// Whoever's nearest to a place, who isn't at work and can go down where they are.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 FindNearestTo(CCityBehaviour* pcPeople, SPlace sPlace)
@@ -53,7 +53,7 @@ static uint16 FindNearestTo(CCityBehaviour* pcPeople, SPlace sPlace)
 	iNearest = INT32_MAX;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->IsDue(uiWho, 0) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->IsDue(uiWho, 0) || !pcPeople->CanGoDown(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
 		{
 			continue;
 		}

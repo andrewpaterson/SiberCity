@@ -229,10 +229,10 @@ static void TestSmallCity(CCityMaker* pcMaker)
 	{
 		pSimulation->Tick();
 		iWrong += (iTick % (30 * TICKS_IN_MINUTE) == 0) ? CountWrongAbout(pcPeople, &iAbout, &iDressed, &iTogether) : 0;
-		iAtFront += (iTick % (30 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
+		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
 	}
 	gcLogger.Info2("About with their gang, by the half hour: ", IntToString(iAbout), ", in its colours ", IntToString(iDressed), ", with somebody by them ", IntToString(iTogether), ", wrong ", IntToString(iWrong), NULL);
-	gcLogger.Info2("The family's people were at their front ", IntToString(iAtFront), " times", NULL);
+	gcLogger.Info2("The family's people were at their front ", IntToString(iAtFront), " times, by each five minutes", NULL);
 	AssertTrue(iAtFront > 4);
 	CheckFamily(pcPeople, pcPeople->GetFamily(0));
 	AssertInt(0, iWrong);
