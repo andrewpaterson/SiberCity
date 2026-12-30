@@ -2,8 +2,10 @@ Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answe
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
 Next: only PixelLab's paintings of the scooter, the ticket booth and the scooter shop, on PixelLabList.txt. The changes from
-  the user's answers of 2026-12-30 (step 14) were built the same day, and the Windows suites haven't been run for them
-Waiting on the user: they're checking about pickpockets (step 13)
+  both sets of the user's answers of 2026-12-30 (step 14) were built the same day, and the Windows suites haven't been
+  run for them
+Waiting on the user: they're checking about pickpockets (step 13), and which lights they'd have for people who cross (the end
+  of step 14)
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -468,6 +470,44 @@ C. Scooters
     - The 62 gang members who were counted off their streets once were a fault of the test. They were one person who had
       died, seen every half hour in the clothes that they lay in. It leaves the dead out now. A few who stand just off
       their streets are counted in some towns, on main before the scooters as well.
+
+    Built 2026-12-30: the user's answers about couriers and small children.
+    - A courier runs between the scooter and the door, parks up to 40 cells off, and gets 4. They have a jogger's breath,
+      and run nine tenths of the time that they're on foot with somebody's food.
+    - 36 in 100 homes can be reached, where it was 22. In a day of four cities 179 sent for something and 82 had it
+      brought, where it was 132 and 70. It still takes two and a quarter to three and a quarter hours, as they go further.
+    - Two couriers of one shop could have the same scooter, if the one who was out with it saw to something of their own on
+      the way. The other waits now until it's back.
+    - A small child goes along to a park, to a restaurant or a stall, and to friends of its parent's, in the scooter's seat
+      behind if they have one, or else in the car. It's from 45 to 120 cells from home, and a short walk from where they
+      park: a parent sets out between eight and half past five, if they've nothing on for three hours.
+    - The child sits down by its parent and is served as well, and its household pays. It doesn't go home for the toilet
+      until it has to, and one who's tired isn't taken along.
+    - Half of the families with a small child and a car have a scooter too, for this. With one in ten, as others have, there
+      were too few to be seen.
+    - A small child goes behind a grown-up only, and not behind a brother or a sister who's a teenager.
+    - The six cities from 6:00 to 22:00, before, with the couriers' part, and with both:
+                                         Before   Couriers Both
+        Households' scooters             940      944      969
+        Couriers' scooters               297      297      297
+        Households' cars                 6,427    6,419    6,424
+        Trips by scooter                 643      633      632
+        Trips by household car           878      879      869
+        Couriers' trips                  718      889      863
+        Trips by van and truck           1,019    1,020    1,015
+        Got on a bus                     6,432    6,435    6,392
+        Got on a train                   844      850      852
+        Fares taken                      14,564   14,572   14,516
+        Traffic's speed, km/h            35.8     35.5     35.5
+        Of its time spent standing       13.4%    13.9%    13.7%
+        Small children who rode behind   69       69       129
+    - Why traffic is slower than before the scooters, which the user asked: the scooters hold nobody up. Nine tenths of the
+      fall from 38.7 to 35.8 km/h is the average's own, as more of the vehicles are in the town, where they go at 14 to 15,
+      and not on the motorway, at 48. The town by itself went from 15.1 to 14.0 with the wider pavements, and does 13.9
+      with no scooters at all. Two thirds of the time that's spent standing there is at red lights, which stop everybody
+      for 240 of every 820 ticks for people to cross, whether or not there's anybody.
+    - Not built, and the user's to choose: lights that stop everybody only when somebody wants to cross and only until
+      they're over. Tried in a copy, the town does 14.5 km/h and stands 35% of the time, where it's 37%.
 
 What it touches
 ---------------
