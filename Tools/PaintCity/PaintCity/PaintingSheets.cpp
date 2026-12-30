@@ -30,6 +30,14 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MOST_SKIN		112							//Percent.
 #define MOST_HAIR		200
 
+//The enforcers' lights were painted red, and they're the blue of the police's lamps.  They're only changed here, at the end, as what's a light and what's
+//steel is told apart by colour before that.
+#define RED_LEAST		40
+#define RED_OVER_GREEN	1.3
+#define RED_OVER_BLUE	1.25
+#define BLUE_STRENGTH	.76			//Of the red's.
+#define BLUE_GREEN		.483		//How far its green is from the strongest of its colours to the weakest.
+
 
 const SPartCell			gasPartCells[CP_Max] = {{"Legs", 28, 33, 52, 46}, {"Top", 28, 30, 52, 59}, {"Pack", 28, 31, 54, 46}, {"Head", 13, 10, 26, 22}};
 static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads them.
@@ -80,6 +88,24 @@ static const char* GetPaintingName(const SPaintingSheet* psPainting)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As bright as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint GetPoliceBlue(const SPaint& sPaint)
+{
+	float64	fLeast;
+
+	if ((sPaint.r <= RED_LEAST) || (sPaint.r <= sPaint.g * RED_OVER_GREEN) || (sPaint.r <= sPaint.b * RED_OVER_BLUE))
+	{
+		return sPaint;
+	}
+	fLeast = sPaint.r - (sPaint.r - Lesser(sPaint.g, sPaint.b)) * BLUE_STRENGTH;
+	return Truncate(fLeast + .5, sPaint.r - (sPaint.r - fLeast) * BLUE_GREEN + .5, sPaint.r);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One picture of a part, with its corner at sCorner.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -99,7 +125,7 @@ static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPar
 			printf("%s's %s goes past the edge at %d, %d\n", GetPaintingName(psPainting), psCell->szName, (int)s.x, (int)s.y);
 			continue;
 		}
-		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, s.t.sPaint);
+		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, (psPainting->ePerson == PN_Enforcer) ? GetPoliceBlue(s.t.sPaint) : s.t.sPaint);
 		pcSheet->SetPaint(SHEET_WIDE + sCorner.x + x, sCorner.y + y, Rgb(s.t.iNear, gauiWhose[s.t.uiWhose], (s.t.uiWhose == PW_Own) ? 0 : GetPercent(psPainting->ePerson, ePart, s.t, iFace)));
 	}
 }

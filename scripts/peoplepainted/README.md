@@ -170,7 +170,8 @@ one run from the front and one from the back, 6 generations a person, as `walks/
 of theirs. `people weapons` draws `Pictures/People/Weapons.png`: each weapon from the six ways, and beside it how near it is.
 `people armed <people...>` draws them with every weapon as the game does.
 
-The enforcer has no face to be seen and is one painting, whoever's inside. PixelLab gave them another helmet in every picture, so
+The enforcer has no face to be seen and is one painting, whoever's inside. Their lights are red here and the
+police's blue in the game: `PaintingSheets.cpp` turns them as it writes the sheets. PixelLab gave them another helmet in every picture, so
 their own was put back on from the guide.
 
 ## Where it's done
