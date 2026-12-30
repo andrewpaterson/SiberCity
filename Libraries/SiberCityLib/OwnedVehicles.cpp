@@ -41,7 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KEEPER_FAR			40		//Game cells from one of the city's vehicles to the depot or the station whose it is.
 #define STATION_CARS		2		//Of the police's that are driven, at each.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
-#define COURIER_CHANCE		60		//Of 100 stalls and shops that sell something to eat, how many have a scooter for a courier,
+#define COURIER_CHANCE		50		//Of 100 stalls and shops that sell something to eat, how many have a scooter for a courier,
 #define COURIER_SCOOTER_FAR	20		//if there's a place for one this near, or they'd be as quick on foot,
 #define COURIER_PLACES		5		//as long as they've no more than one in so many of the places for scooters.
 #define PLACES_FREE			30		//One in so many is left free for whoever comes.
@@ -1020,6 +1020,8 @@ void COwnedVehicles::AddCouriers(CCityHomes* pcHomes, uint32 uiSeed)
 	SInt32Vec2	sCell;
 	uint32		uiChance;
 	size		uiMay;
+	uint16		uiPlace;
+	uint16		uiCalls;
 	uint16		ui;
 
 	uiMay = (NumFree(VK_Scooter) + COURIER_PLACES - 1) / COURIER_PLACES;
@@ -1032,7 +1034,10 @@ void COwnedVehicles::AddCouriers(CCityHomes* pcHomes, uint32 uiSeed)
 			continue;
 		}
 		sCell = GetPlaceCell(pcHomes->GetSpot(psArea->uiFirstSpot)->sPlace);
-		uiMay -= Add(FindPlace(sCell, COURIER_SCOOTER_FAR, VK_Scooter), VK_Scooter, VO_Work, ui, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))) ? 1 : 0;
+		uiPlace = FindPlace(sCell, COURIER_SCOOTER_FAR, VK_Scooter);
+		uiCalls = FindPlace(sCell, COURIER_SCOOTER_FAR, PARKING_FOR_CALLS);
+		uiPlace = ((uiCalls != BEHAVIOUR_NONE) && ((uiPlace == BEHAVIOUR_NONE) || (GetAway(uiCalls, sCell) < GetAway(uiPlace, sCell)))) ? uiCalls : uiPlace;
+		uiMay -= Add(uiPlace, VK_Scooter, VO_Work, ui, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))) ? 1 : 0;
 	}
 }
 

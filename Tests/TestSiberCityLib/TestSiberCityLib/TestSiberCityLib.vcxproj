@@ -202,6 +202,7 @@
     <ClCompile Include="TestParkingPlaces.cpp" />
     <ClCompile Include="TestScooterBays.cpp" />
     <ClCompile Include="TestCityChildren.cpp" />
+    <ClCompile Include="TestCityFoodOrders.cpp" />
     <ClCompile Include="TestTwoVehicles.cpp" />
     <ClCompile Include="TestDriveWays.cpp" />
     <ClCompile Include="TestCityDrives.cpp" />

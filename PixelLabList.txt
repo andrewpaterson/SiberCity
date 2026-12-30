@@ -16,6 +16,9 @@ Must be redrawn
   aiming them, the enforcer, the flash of a gun and the marks that shots leave are painted. The user approved the sample of
   what's left on 2026-12-30.
   - Somebody going down when they're hit.
+- The inside of a fan in a wall (the user's decision, 2026-12-30; AnimationPlan.txt, step 22). It's seen in a far wall when a
+  building's cut open. FanDrawer draws it in code until then. Only its outside is painted. The blades have to come apart
+  from the frame, as they turn. Seen from two sides, the north and the west: 1 picture, as the other is it in a mirror.
 
 Only if the user wants it
 -------------------------

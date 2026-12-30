@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_FRAMES			3
 #define MOSS_FRAMES			16
 #define EMBER_FRAMES		8
+#define EMBER_OUT			EMBER_FRAMES	//The frame after those, in which nothing glows.
 
 
 //What a picture has in it that changes.
@@ -52,7 +53,7 @@ enum EPictureChange
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
 	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
-	PC_Ember,			//As it is, and duller in each of EMBER_FRAMES.
+	PC_Ember,			//As it is, duller in each of EMBER_FRAMES, and out.
 	PC_Weld,			//One for each EWeldArc.
 };
 

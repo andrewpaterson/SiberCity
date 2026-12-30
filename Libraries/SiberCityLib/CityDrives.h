@@ -117,6 +117,7 @@ public:
 	bool		IsAtWheel(uint16 uiWho);
 	bool		HasGetaway(uint16 uiWho);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
+	int32		GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	uint16		FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	size		NumTaken(void) const;
 	SCityDrive*	GetTaken(size ui);

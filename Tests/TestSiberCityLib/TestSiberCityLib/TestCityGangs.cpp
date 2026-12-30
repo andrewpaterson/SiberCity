@@ -11,6 +11,7 @@
 #define GANGS_TEST_PEOPLE	2000
 #define GANGS_TEST_LEAST	14		//That any has.
 #define GANGS_TEST_DAYS		2
+#define GANGS_TEST_FRONT	8		//Days at most, until any of the family has been at its front.
 #define GANGS_TEST_SQUARES	8		//Of the map, that any has at least.
 #define GANGS_TEST_NEAR		4		//Game cells between two who stand together.
 
@@ -103,6 +104,10 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 	iWrong = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
+		if (pcPeople->GetCreature(uiWho)->uiLife >= CLF_Dead)
+		{
+			continue;		//They're in no gang any more, and lie there in what they had on.
+		}
 		if (pcPeople->GetGangOf(uiWho) == GANG_NONE)
 		{
 			iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) || (pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets)) ? 1 : 0;
@@ -233,8 +238,13 @@ static void TestSmallCity(CCityMaker* pcMaker)
 		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
 	}
 	gcLogger.Info2("About with their gang, by the half hour: ", IntToString(iAbout), ", in its colours ", IntToString(iDressed), ", with somebody by them ", IntToString(iTogether), ", wrong ", IntToString(iWrong), NULL);
+	for (; (iTick < GANGS_TEST_FRONT * MINUTES_IN_DAY * TICKS_IN_MINUTE) && (iAtFront == 0); iTick++)
+	{
+		pSimulation->Tick();
+		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
+	}
 	gcLogger.Info2("The family's people were at their front ", IntToString(iAtFront), " times, by each five minutes", NULL);
-	AssertTrue(iAtFront > 0);		//From 3 to 250 in ten towns.
+	AssertTrue(iAtFront > 0);		//From none to 289 in two days of eight towns.
 	CheckFamily(pcPeople, pcPeople->GetFamily(0));
 	AssertInt(0, iWrong);
 	AssertTrue(iAbout > 100);

@@ -1,6 +1,6 @@
-Status: steps 1 to 26 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
+Status: steps 1 to 26 and 28 to 30 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
 Next: step 27, where you look at a squat, a galley, a boiler room and the street outside
-Waiting on you: a look at what's in ~/tmp/sibercity-heat, and the four questions at the end
+Waiting on you: a look at what's in ~/tmp/sibercity-heat
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -468,7 +468,7 @@ Part 3, fans and people:
     BUILT 2026-12-30: CityAiring.cpp. From 28 degrees, or when it's smoky, a fan in a wall comes first, then a standing
     one, then a window, one thing every ten minutes at most. Whoever's eating or cooking isn't sent. A third forget on
     going out or to bed, and a burglar may come in that way. Some 150 windows are open in the whole city at a time. The
-    dozen galleys that have no outside wall stay smoky.
+    dozen galleys that have no outside wall stayed smoky until step 29.
 25. Air conditioners run while rooms below them are hot and in use. Only they can cool a room below what it is outside.
     Street fans run while their shop's open.
     BUILT 2026-12-30: one goes on when somebody's up in a room of the three storeys under it at 27 degrees or more, and off
@@ -477,6 +477,19 @@ Part 3, fans and people:
 26. Galleys without a wall fan get one (44 of 66). Squats open a window instead.
     BUILT 2026-12-30: 64 of the city's 78 galleys have one. Two have only glass for walls, and 12 have no outside wall.
 27. You look at it: a squat, a galley, a machine room, and the street outside.
+
+From your answers of 2026-12-30:
+28. Fans in the walls of works run while anybody works in the room, and stop when they leave.
+    BUILT 2026-12-30: of the city's 513, 190 to 330 are on at any hour, for about 40 minutes each. 399 are in warehouses and
+    91 in garages. Factory floors, assembly halls and workshops have none in their walls. None of the four jobs
+    in the turbine hall, the control room and the pump rooms has anybody in it in today's city, so the 18 there stay off.
+29. The 12 galleys without an outside wall get an extractor, with a duct to a vent on the roof. It's switched on as a fan in
+    a wall is, and the smoke comes out as a wisp on the roof.
+    BUILT 2026-12-30: 11 galleys have none in a wall today, and all of them have an extractor with a vent on the roof of the
+    same building, most of them right over it. Both were painted already: the air duct that stood in most of these galleys
+    and did nothing, and the vent that's on other roofs. Two of the vents are behind a taller part of the city.
+30. Cookers and hotplates only glow while somebody cooks at them. The glow that's painted on them is taken off otherwise.
+    BUILT 2026-12-30: a ring that's off is black. Pots on a shop's stove, boilers and barrel tables glow all the time.
 
 Its checks:
 - Tests for each step. Open windows, bars, switches, heat and smoke are saved with the city.
@@ -531,11 +544,7 @@ What may go wrong
 
 Questions for you
 -----------------
-1. Of the city's 3,500 fans in walls only some 500 turn at a time, as few rooms get hot. Should those in works run while
-   anybody works there, for more to be seen turning?
-2. Twelve galleys have no outside wall, so nothing takes their smoke out. Should they have a duct to the roof?
-3. Cookers and hotplates glow all the time, as they're painted. Should they only glow while somebody cooks, as woks do?
-4. A fan that's only seen from inside, in a far wall, is drawn in code. Should it go on PixelLabList.txt to be painted?
+None are open.
 
 Answered on 2026-12-30:
 1. Fires indoors do smoke, but less than those outdoors (step 21).
@@ -543,3 +552,7 @@ Answered on 2026-12-30:
 3. Steel, tin and slatted awnings, and neon signs on two brackets, don't shake in a strong wind yet.
 4. People don't need more frames to walk with.
 5. The upright glass in works' saw-toothed roofs is a darker translucent grey, and the works are dimly seen through it.
+6. Fans in the walls of works run while anybody works there (step 28), but not those of shops.
+7. Galleys without an outside wall get a duct to the roof (step 29).
+8. Cookers and hotplates only glow while somebody cooks (step 30).
+9. The inside of a fan in a far wall goes on PixelLabList.txt.

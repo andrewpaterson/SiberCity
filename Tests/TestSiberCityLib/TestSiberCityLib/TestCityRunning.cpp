@@ -76,7 +76,7 @@ static void LookAtRunner(CCityBehaviour* pcPeople, uint16 uiWho, STestRunning* p
 		return;
 	}
 
-	(*puiRun)++;
+	*puiRun = (uint16)((psWalker->uiStood == 0) ? *puiRun + 1 : Greater((int32)*puiRun - 1, 0));		//Held up for a moment they get breath back.
 	psRunning->iLongest = Greater(psRunning->iLongest, (int32)*puiRun);
 	psRunning->iLate += (psWalker->uiHaste == HA_Late) ? 1 : 0;
 	psRunning->iJogging += (psWalker->uiHaste == HA_Jog) ? 1 : 0;
@@ -119,6 +119,10 @@ static void TestRunning(CCityMaker* pcMaker)
 	for (iTicks = 0; iTicks < RUNNING_MINUTES * TICKS_IN_MINUTE; iTicks++)
 	{
 		pSimulation->Tick();
+		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
+		{
+			*auiRun.Get(ui) = pcPeople->GetWalkers()->IsWalking((uint16)ui) ? *auiRun.Get(ui) : 0;		//Or the next run would count as more of the last.
+		}
 		for (ui = 0; ui < pcPeople->GetWalkers()->NumWalking(); ui++)
 		{
 			uiWho = pcPeople->GetWalkers()->GetWalking(ui);

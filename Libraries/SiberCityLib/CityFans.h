@@ -29,6 +29,7 @@ class CObjectWriter;
 
 
 #define CITY_FAN_NONE		UINT32_MAX
+#define DUCT_FAR			4			//Game cells each way that a galley's vent may be from its extractor.
 #define FAN_ROUND			4096		//Of its blades' way round once.
 #define FAN_SWEEP			32			//Times that a standing one's blades go round while its head goes from side to side and back.
 #define FAN_UP				50			//Ticks until one that's switched on goes as fast as it does,
@@ -42,6 +43,7 @@ enum EFanKind
 	FN_Cooler,		//An air conditioner on a roof,
 	FN_Chiller,		//and a machine room's own.
 	FN_Street,		//A shop's, outside it.
+	FN_Duct,		//An extractor on the floor of a galley without one in its wall.  It blows out by a vent on the roof.
 };
 
 
@@ -53,6 +55,7 @@ enum EFanSwitch
 	FS_Hot,			//It does itself when it's hot,
 	FS_InUse,		//or when it's hot where somebody is.
 	FS_Shop,		//While its shop's open.
+	FS_Work,		//While anybody works in the room.
 };
 
 
@@ -66,6 +69,8 @@ struct SCityFan
 	uint8	uiSwitch;		//EFanSwitch.
 	uint8	uiSide;			//ECitySide of the wall that it's in.
 	uint8	uiPad;
+	uint16	uiVentX;		//Where the vent of a duct is.
+	uint16	uiVentY;
 };
 
 
@@ -98,6 +103,7 @@ protected:
 	void		AddInWalls(CCityRooms* pcRooms, CBuildingBuilder* pcBuildings, int32 x, int32 y);
 	void		AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 y);
 	void		Add(SCityRoom* psRoom, EFanKind eKind, int32 x, int32 y, int32 iLevel, uint16 uiRoom, int32 iSide);
+	void		RemoveDucts(size uiRooms);
 	void		Finish(size uiRooms);
 };
 
@@ -143,6 +149,8 @@ protected:
 
 
 uint8	GetFanSwitch(uint8 uiKind, uint8 uiRoomKind);
+bool	FindDuct(CCityGrid* pcGrid, CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2* psDest);
+bool	FindVent(CCityGrid* pcGrid, CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, SInt32Vec2* psDest);
 int32	GetFanFastest(uint32 uiFan, uint8 uiKind);
 
 

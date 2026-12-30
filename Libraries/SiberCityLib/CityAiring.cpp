@@ -130,18 +130,19 @@ EAirNeed CCityBehaviour::GetAirNeed(uint16 uiRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's to be opened or switched on in a room, or with bOn false what's to be shut or switched off.  A fan in a wall is best.  Against heat one that
+// What's to be opened or switched on in a room, or with bOn false what's to be shut or switched off.  A fan in a wall or a duct is best.  Against heat one that
 // stands there is next, as it's nearer than a window, but it does nothing about smoke.  False if there's nothing, or if it's only just been seen to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeast, SAirErrand* psErrand)
 {
+	static const uint8	auiKinds[] = {FN_Wall, FN_Duct, FN_Standing};
 	CCityFans*		pcFans;
 	CCityWindows*	pcWindows;
 	uint32			uiFan;
 	uint32			uiWindow;
 	uint32			ui;
-	int32			iKind;
+	int32			i;
 
 	psErrand->uiWho = BEHAVIOUR_NONE;
 	psErrand->uiRoom = uiRoom;
@@ -149,12 +150,12 @@ bool CCityBehaviour::FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLe
 	psErrand->bOn = bOn;
 	psErrand->bFailed = false;
 	pcFans = mcFans.GetFans();
-	for (iKind = FN_Wall; iKind <= ((bOn && bSmoky) ? FN_Wall : FN_Standing); iKind++)
+	for (i = 0; i < ((bOn && bSmoky) ? 2 : 3); i++)
 	{
 		for (ui = 0; ui < pcFans->NumIn(uiRoom); ui++)
 		{
 			uiFan = pcFans->GetIn(uiRoom, ui);
-			if ((pcFans->Get(uiFan)->uiKind == iKind) && (pcFans->Get(uiFan)->uiSwitch == FS_Hand) && (mcFans.IsOn(uiFan) != bOn) && (muiTicks - mcFans.GetMoved(uiFan) >= uiLeast))
+			if ((pcFans->Get(uiFan)->uiKind == auiKinds[i]) && (pcFans->Get(uiFan)->uiSwitch == FS_Hand) && (mcFans.IsOn(uiFan) != bOn) && (muiTicks - mcFans.GetMoved(uiFan) >= uiLeast))
 			{
 				psErrand->uiWhich = uiFan;
 				psErrand->bFan = true;

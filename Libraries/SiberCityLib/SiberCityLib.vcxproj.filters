@@ -300,6 +300,9 @@
     <ClCompile Include="CityAppointments.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityFoodOrders.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityChildren.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

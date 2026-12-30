@@ -79,6 +79,7 @@ void CCityFans::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CBuildingBuilder* p
 			AddProps(pcGrid, pcRooms, x, y);
 		}
 	}
+	RemoveDucts(pcRooms->NumRooms());
 	Finish(pcRooms->NumRooms());
 }
 
@@ -112,6 +113,18 @@ uint8 GetFanSwitch(uint8 uiKind, uint8 uiRoomKind)
 	case RK_Boiler:
 	case RK_PlantRoom:
 		return FS_Hot;
+	case RK_FactoryFloor:
+	case RK_Assembly:
+	case RK_Foreman:
+	case RK_Workshop:
+	case RK_PartsStore:
+	case RK_Warehouse:
+	case RK_Dispatch:
+	case RK_Garage:
+	case RK_Turbines:
+	case RK_ControlRoom:
+	case RK_Pumps:
+		return (uiKind == FN_Wall) ? FS_Work : FS_Hand;
 	default:
 		return FS_Hand;
 	}
@@ -134,6 +147,8 @@ void CCityFans::Add(SCityRoom* psRoom, EFanKind eKind, int32 x, int32 y, int32 i
 	sFan.uiSwitch = GetFanSwitch(sFan.uiKind, (psRoom != NULL) ? psRoom->uiKind : (uint8)RK_None);
 	sFan.uiSide = (uint8)iSide;
 	sFan.uiPad = 0;
+	sFan.uiVentX = 0;
+	sFan.uiVentY = 0;
 	masFans.Add(&sFan);
 }
 
@@ -182,6 +197,7 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 {
 	SCityProp*	psProp;
 	SRoomCell*	psCell;
+	SInt32Vec2	sVent;
 	EFanKind	eKind;
 	uint16		uiRoom;
 	size		uiProps;
@@ -189,6 +205,7 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 	int32		iStorey;
 	int32		i;
 
+	sVent.Init(0, 0);
 	for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 	{
 		iLevel = Greater(psProp->uiLevel - pcGrid->GetGroundLevel(x, y), 0);
@@ -210,6 +227,15 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 				uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
 			}
 			break;
+		case PR_AirDuct:
+			eKind = FN_Duct;
+			psCell = pcRooms->GetCell(x, y, iStorey);
+			uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+			if ((uiRoom == CITY_NONE) || (pcRooms->GetRoom(uiRoom)->uiKind != RK_Galley) || !FindVent(pcGrid, pcRooms, uiRoom, SInt32Vec2(x, y), &sVent))
+			{
+				continue;
+			}
+			break;
 		case PR_StreetFan:
 			eKind = FN_Street;
 			for (i = 1; (i <= CS_Max * STREET_FAN_FAR) && (uiRoom == CITY_NONE); i++)
@@ -222,7 +248,124 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 			continue;
 		}
 		Add((uiRoom != CITY_NONE) ? pcRooms->GetRoom(uiRoom) : NULL, eKind, x, y, iLevel, uiRoom, CS_Max);
+		if (eKind == FN_Duct)
+		{
+			masFans.Tail()->uiVentX = (uint16)sVent.x;
+			masFans.Tail()->uiVentY = (uint16)sVent.y;
+		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The extractor that stands in a room.
+//
+//////////////////////////////////////////////////////////////////////////
+bool FindDuct(CCityGrid* pcGrid, CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2* psDest)
+{
+	SCityRoom*	psRoom;
+	SRoomCell*	psCell;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			psCell = pcRooms->GetCell(x, y, psRoom->uiStorey);
+			if ((psCell == NULL) || (psCell->uiRoom != uiRoom))
+			{
+				continue;
+			}
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp == PR_AirDuct) && ((psProp->uiLevel - pcGrid->GetGroundLevel(x, y)) / LEVELS_IN_STOREY == psRoom->uiStorey))
+				{
+					psDest->Init(x, y);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest vent to an extractor that's on the roof of the same building.
+//
+//////////////////////////////////////////////////////////////////////////
+bool FindVent(CCityGrid* pcGrid, CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, SInt32Vec2* psDest)
+{
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iFar;
+	int32		iNearest;
+	int32		x;
+	int32		y;
+
+	psRoom = pcRooms->GetRoom(uiRoom);
+	iNearest = INT32_MAX;
+	for (y = sDuct.y - DUCT_FAR; y <= sDuct.y + DUCT_FAR; y++)
+	{
+		for (x = sDuct.x - DUCT_FAR; x <= sDuct.x + DUCT_FAR; x++)
+		{
+			iFar = abs(x - sDuct.x) + abs(y - sDuct.y);
+			if ((iFar >= iNearest) || !pcGrid->IsInside(x, y) || (pcRooms->GetLotAt(x, y) != psRoom->uiLot))
+			{
+				continue;
+			}
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp == PR_RoofVent) && (psProp->uiLevel - pcGrid->GetGroundLevel(x, y) > psRoom->uiStorey * LEVELS_IN_STOREY))
+				{
+					iNearest = iFar;
+					psDest->Init(x, y);
+				}
+			}
+		}
+	}
+	return iNearest != INT32_MAX;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The duct of a galley with a fan in its wall isn't used, and only stands there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFans::RemoveDucts(size uiRooms)
+{
+	CArrayTemplate<uint8>	auiWalls;
+	SCityFan*				psFan;
+	size					ui;
+
+	auiWalls.Init();
+	auiWalls.Resize(uiRooms);
+	auiWalls.Zero();
+	for (ui = 0; ui < masFans.NumElements(); ui++)
+	{
+		psFan = masFans.Get(ui);
+		if ((psFan->uiKind == FN_Wall) && (psFan->uiRoom != CITY_NONE))
+		{
+			*auiWalls.Get(psFan->uiRoom) = 1;
+		}
+	}
+	for (ui = masFans.NumElements(); ui > 0; ui--)
+	{
+		psFan = masFans.Get(ui - 1);
+		if ((psFan->uiKind == FN_Duct) && (*auiWalls.Get(psFan->uiRoom) != 0))
+		{
+			masFans.RemoveAt(ui - 1);
+		}
+	}
+	auiWalls.Kill();
 }
 
 

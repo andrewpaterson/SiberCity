@@ -40,6 +40,7 @@ class CAreaMovers;
 
 #define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 #define TEST_PICTURES		".." _FS_ ".." _FS_ ".." _FS_ "Pictures"	//The city's own, from where the tests are run.
+#define TOWN_OF_EXTRACTORS	8		//The seed of a town of 192 game cells square, with galleys that have no wall for a fan.
 
 
 struct STestCity

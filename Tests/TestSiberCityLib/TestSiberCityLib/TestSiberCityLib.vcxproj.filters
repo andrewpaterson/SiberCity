@@ -435,6 +435,9 @@
     <ClCompile Include="TestCityChildren.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityFoodOrders.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestTwoVehicles.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
