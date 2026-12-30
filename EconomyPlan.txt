@@ -127,7 +127,7 @@ To go on with it on another computer
   Tests\TestSiberCityLib\TestSiberCityLib.sln, whose program runs one suite if it's given its name. Every suite before
   anything goes on main, and TestCityDeciding, TestCityThreads and TestCityDrives in Debug as well.
 - Nothing's pushed without the user's word, and there's no Co-Authored-By line on commits.
-- Any change to what's saved needs the next CITY_FILE_VERSION, 64 by now (CityFormat.h).
+- Any change to what's saved needs the next CITY_FILE_VERSION, 65 by now (CityFormat.h).
 - The folder EconomyPlan has the programs that the numbers above are from, as text. They're quick work and not built
   by any project. Each is one file to build by itself against the test's libraries (TestLib, ThreadLib, BaseLib,
   StandardLib, SupportLib, ProceduralLib and SiberCityLib), and each says what it's given at its top:

@@ -1,7 +1,7 @@
 Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: only PixelLab's paintings of the scooter, the ticket booth and the scooter shop, on PixelLabList.txt. The changes from
+Next: only PixelLab's paintings of the ticket booth and the scooter shop, on PixelLabList.txt. The changes from
   both sets of the user's answers of 2026-12-30 (step 14) were built the same day, and the Windows suites haven't been
   run for them
 Waiting on the user: they're checking about pickpockets (step 13), and which lights they'd have for people who cross (the end
@@ -273,7 +273,7 @@ C. Scooters
     b. The scooter: a kind of vehicle and a carrier, with a place to drive and one behind. It's open, which is new: whoever's
        on it is seen whole, but for what of it is nearer than they are, and it has no doors to wait for.
     c. Its picture: PixelLab paints it, all twelve ways (the user, 2026-12-29). A guide for that is drawn from a model,
-       which also gives how near each pixel is. The guide stands in for the painting until that's done.
+       which also gives how near each pixel is.
     d. Where they stand: short places of their own at the kerb, where the motorbikes and mopeds that never move are now.
     e. Whose they are: households that have no car. They're bought, sold, lent and stolen as cars are, and cost less.
     f. Teenagers ride them as well, but don't drive cars. Anybody sits behind, small children too.
@@ -307,7 +307,7 @@ C. Scooters
       it was 1,027 trips, but 110 scooters and 55 couriers' trips. The user chose the pavement: see their answers below.
     - Found on the way and put right: those who are called out got stuck behind a short vehicle that made way for them, and
       two who fought with something between them never reached each other.
-    - Left: PixelLab's painting, and what follows from the answers below.
+    - PixelLab painted it 2026-12-30: six ways on one page, and the other six in a mirror. Left: what follows from the answers below.
 
     The user's answers, 2026-12-30. Where they differ from a to h, they're what counts. What's built of them is below.
     1. Scooters park mostly on the pavement, 70% of the time.
