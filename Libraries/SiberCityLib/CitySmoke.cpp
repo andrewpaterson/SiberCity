@@ -102,6 +102,7 @@ void CCitySmoke::Init(CCityGrid* pcGrid, bool bBlack)
 	mpcPeople = NULL;
 	mbBlack = bBlack;
 	masSources.Init();
+	mauiFirst.Init();
 	masPlumes.Init();
 	masDiscs.Init();
 	masFlames.Init();
@@ -116,6 +117,7 @@ void CCitySmoke::Init(CCityGrid* pcGrid, bool bBlack)
 			FindSources(x, y);
 		}
 	}
+	muiStreet = masSources.NumElements();
 }
 
 
@@ -130,6 +132,7 @@ void CCitySmoke::Kill(void)
 	masFlames.Kill();
 	masDiscs.Kill();
 	masPlumes.Kill();
+	mauiFirst.Kill();
 	masSources.Kill();
 }
 
@@ -185,6 +188,7 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 			sSource.fNow = 1.0f;
 			sSource.iOff = INT64_MIN;
 			sSource.iOn = -1;
+			sSource.uiNext = SMOKE_SOURCE_NONE;
 			SetSourceApart(&sSource);
 			masSources.Add(&sSource);
 		}
@@ -286,22 +290,16 @@ void CCitySmoke::Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, C
 		masPlumes.Get(ui)->bWanted = false;
 	}
 	iReach = (pcArea->GetWidth() / CELL_HALF_WIDTH + pcArea->GetHeight() / CELL_HALF_HEIGHT) / 4 + SMOKE_REACH;
-	for (ui = 0; ui < masSources.NumElements(); ui++)
+	for (ui = 0; ui < muiStreet; ui++)
 	{
-		psSource = masSources.Get(ui);
-		if (!IsShown(pcArea, psSource, (psSource->uiRoom == CITY_NONE) ? iReach : iReach - SMOKE_REACH + ROOM_SMOKE_REACH))
+		if (IsShown(pcArea, masSources.Get(ui), iReach))
 		{
-			continue;
+			WantPlume(ui)->bWanted = true;
 		}
-		if (psSource->uiRoom != CITY_NONE)
-		{
-			SetNow(psSource, iMilliseconds);
-			if ((psSource->iOn < 0) || (iMilliseconds - psSource->iOn > gasSmokeKinds[psSource->uiKind].iLife))
-			{
-				continue;
-			}
-		}
-		WantPlume(ui)->bWanted = true;
+	}
+	if (mpcPeople != NULL)
+	{
+		WantRooms(pcArea, iReach - SMOKE_REACH + ROOM_SMOKE_REACH, iMilliseconds);
 	}
 	for (ui = masPlumes.NumElements(); ui > 0; ui--)
 	{

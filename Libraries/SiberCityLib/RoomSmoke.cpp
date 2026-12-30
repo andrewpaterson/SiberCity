@@ -40,6 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROOM_SMOKE_ASKS		100						//Milliseconds until a puff asks again.
 #define ROOM_AIRS_FROM		0.04f					//How smoky a room is from where that's seen in the street, and
 #define ROOM_AIRS_FULL		0.6f					//where there's as much of it as there can be.
+#define ROOM_BLOCK			16						//Game cells along each side of a block.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -54,6 +55,11 @@ void CCitySmoke::AddRooms(CCityBehaviour* pcPeople)
 	uint32			ui;
 
 	mpcPeople = pcPeople;
+	mauiFirst.Resize((size)((mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK) * ((mpcGrid->GetDepth() + ROOM_BLOCK - 1) / ROOM_BLOCK));
+	for (ui = 0; ui < mauiFirst.NumElements(); ui++)
+	{
+		*mauiFirst.Get(ui) = SMOKE_SOURCE_NONE;
+	}
 	for (ui = 0; ui < pcPeople->GetHeats()->NumSources(); ui++)
 	{
 		AddRoomSource(ui);
@@ -124,7 +130,7 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 	sSource.iOff = INT64_MIN;
 	sSource.iOn = -1;
 	SetSourceApart(&sSource);
-	masSources.Add(&sSource);
+	AddInBlock(&sSource);
 }
 
 
@@ -152,7 +158,62 @@ void CCitySmoke::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, 
 	sSource.iOff = INT64_MIN;
 	sSource.iOn = -1;
 	SetSourceApart(&sSource);
-	masSources.Add(&sSource);
+	AddInBlock(&sSource);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's one for each window that opens, which is far too many to look through in every frame.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::AddInBlock(SSmokeSource* psSource)
+{
+	uint32*	puiFirst;
+
+	puiFirst = mauiFirst.Get((size)(psSource->uiY / ROOM_BLOCK) * ((mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK) + psSource->uiX / ROOM_BLOCK);
+	psSource->uiNext = *puiFirst;
+	*puiFirst = (uint32)masSources.NumElements();
+	masSources.Add(psSource);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The plumes of those near enough to be seen that smoke, or did until so lately that some of it's left.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds)
+{
+	SSmokeSource*	psSource;
+	SInt32Vec2		sMiddle;
+	uint32			ui;
+	int32			iWidth;
+	int32			iDepth;
+	int32			x;
+	int32			y;
+
+	sMiddle = pcArea->GetMiddle();
+	iWidth = (mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK;
+	iDepth = (mpcGrid->GetDepth() + ROOM_BLOCK - 1) / ROOM_BLOCK;
+	for (y = Greater(sMiddle.y - iReach, 0) / ROOM_BLOCK; y <= Lesser((sMiddle.y + iReach) / ROOM_BLOCK, iDepth - 1); y++)
+	{
+		for (x = Greater(sMiddle.x - iReach, 0) / ROOM_BLOCK; x <= Lesser((sMiddle.x + iReach) / ROOM_BLOCK, iWidth - 1); x++)
+		{
+			for (ui = *mauiFirst.Get((size)y * iWidth + x); ui != SMOKE_SOURCE_NONE; ui = psSource->uiNext)
+			{
+				psSource = masSources.Get(ui);
+				if (IsShown(pcArea, psSource, iReach))
+				{
+					SetNow(psSource, iMilliseconds);
+					if ((psSource->iOn >= 0) && (iMilliseconds - psSource->iOn <= GetSmokeKind(psSource->uiKind)->iLife))
+					{
+						WantPlume(ui)->bWanted = true;
+					}
+				}
+			}
+		}
+	}
 }
 
 

@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SMOKE_PUFFS			100		//The most that a plume has.
 #define SMOKE_TONES			257
+#define SMOKE_SOURCE_NONE	UINT32_MAX
 
 
 enum ESmokeKind
@@ -90,6 +91,7 @@ struct SSmokeSource
 	uint16			uiRoom;		//That it's in or comes out of, or CITY_NONE for all that's out of doors.
 	uint8			uiExit;		//ERoomExit, if it comes out of one.
 	uint32			uiWhich;	//Of its room's heats, or of the city's windows or fans.
+	uint32			uiNext;		//The next in the same block of the city, or SMOKE_SOURCE_NONE.  Only for a room's.
 	float32			fNow;		//How much of it there is now, from 0 to 1.
 	int64			iOff;		//When it was last seen to have none, or INT64_MIN.
 	int64			iOn;		//The same for some, or -1.
@@ -159,7 +161,9 @@ protected:
 	CCityGrid*						mpcGrid;		//Not held.
 	CCityBehaviour*					mpcPeople;		//Who light what's in rooms.  Not held, and NULL if there's no smoke in them.
 	CAreaOver*						mpcUnder;		//What's drawn before it.  Not held, and may be NULL.
-	CArrayTemplate<SSmokeSource>	masSources;
+	CArrayTemplate<SSmokeSource>	masSources;		//The street's, and then the rooms'.
+	CArrayTemplate<uint32>			mauiFirst;		//For each block of the city the first of the rooms' that's in it, which leads to the others, or SMOKE_SOURCE_NONE.
+	size							muiStreet;		//How many are the street's.
 	CArrayTemplate<SSmokePlume>		masPlumes;
 	CArrayTemplate<SSmokeDisc>		masDiscs;
 	CArrayTemplate<SSmokeFlame>		masFlames;
@@ -190,6 +194,8 @@ protected:
 	ESmokeKind		FindKind(int32 x, int32 y, const SCityProp* psProp, uint32 uiOwn);
 	void			SetSourceApart(SSmokeSource* psSource);
 	void			AddRoomSource(uint32 uiHeat);
+	void			AddInBlock(SSmokeSource* psSource);
+	void			WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds);
 	void			AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide);
 	SFloat32Vec3	GetExitPlace(ERoomExit eExit, int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fOut);
 	void			SetNow(SSmokeSource* psSource, int64 iNow);
