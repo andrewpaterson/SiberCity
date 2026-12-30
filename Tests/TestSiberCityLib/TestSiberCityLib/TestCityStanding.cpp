@@ -252,6 +252,14 @@ static bool IsStoodNear(SPlace sPlace, SPlace sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever runs or gets down from a shot does it where they are, however many are there.  Those in a hall are put by its door.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsFrightened(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeople->GetTaskOf(uiWho) == CTA_Leave) || (pcPeople->GetTaskOf(uiWho) == PTA_GetDown); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In the evening hardly anybody stands where another does, and nobody's on a seat or a bed, or off it, from one tick to the next.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -305,7 +313,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 			{
 				*asWas.Get(uiWho) = sShown.sPlace;
 			}
-			if ((iTick % (TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho))
+			if ((iTick % (TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho) || IsFrightened(pcPeople, uiWho))
 			{
 				continue;
 			}

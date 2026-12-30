@@ -171,8 +171,20 @@ bool CCityBehaviour::MayTakePost(uint16 uiWho, uint16 uiPost)
 			return false;
 		}
 	}
+	if ((GetWeapon(uiWho) != WE_None) && IsPostUnarmed(GetPost(uiPost)->uiDress))
+	{
+		return false;
+	}
 	return CPersonWorld::MayTakePost(uiWho, uiPost);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Neither the law nor a hospital takes on anybody who has a weapon of their own.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsPostUnarmed(uint8 uiDress) { return (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || IsDressOfLaw(uiDress); }
 
 
 //////////////////////////////////////////////////////////////////////////

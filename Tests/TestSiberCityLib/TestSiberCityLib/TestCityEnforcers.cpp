@@ -219,12 +219,14 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 	bool			bDriven;
 	bool			bMet;
 	bool			bStopped;
+	bool			bGaveUp;		//Some are fined after that, or let go by an officer who's paid for it.
 
 	pcPeople = pcSimulation->GetBehaviour();
 	uiEnforcer = BEHAVIOUR_NONE;
 	bHeldOut = false;
 	bDriven = false;
 	bMet = false;
+	bGaveUp = false;
 	for (uiMinute = 0; uiMinute < TEST_FORCE_MOST; uiMinute++)
 	{
 		psCase = FindOpenCase(pcPeople, uiWho);
@@ -233,6 +235,7 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 			break;
 		}
 		bHeldOut = bHeldOut || (psCase->uiStand == SO_HoldsOut);
+		bGaveUp = bGaveUp || (psCase->uiStand == SO_GivesUp);
 		uiEnforcer = (psCase->uiEnforcer != BEHAVIOUR_NONE) ? psCase->uiEnforcer : uiEnforcer;
 		for (ui = 0; ui < TICKS_IN_MINUTE; ui++)
 		{
@@ -251,7 +254,7 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 	psStands->iCalled += (uiEnforcer != BEHAVIOUR_NONE) ? 1 : 0;
 	psStands->iDriven += bDriven ? 1 : 0;
 	psStands->iMet += bMet ? 1 : 0;
-	psStands->iStopped += (bMet && bStopped) ? 1 : 0;
+	psStands->iStopped += (bMet && (bStopped || bGaveUp)) ? 1 : 0;
 	psStands->iAway += bStopped ? 0 : 1;
 	psStands->iHurt += ((uiEnforcer != BEHAVIOUR_NONE) && (pcPeople->GetCreature(uiEnforcer)->uiLife != CLF_Well)) ? 1 : 0;
 }

@@ -43,6 +43,9 @@ SiberCityLib, "People eat and go to the toilet at home before a day's work". Non
   50 minutes to go or serves at a stall.
 - No going far for a meal in one's hours (HasTimeFor, OUT_STARVING): 170 minutes there and back at most, however
   hungry.
+- What the tests showed on top of that: neither the law nor a hospital takes on anybody who has a weapon
+  (CCityBehaviour::IsPostUnarmed), a shop whose keeper has just gone out isn't stolen from, and a car thief has 120
+  minutes to get to the car, as a burglar has, and not 90, in which many were still on their way.
 - Nearer work (LookNearer): every fifth day, whoever has over 90 minutes to go changes to an empty post that's no more
   than half as far and pays three quarters as much.
 
@@ -102,6 +105,13 @@ Still to build
   city's money, shops shut, owners' money, and that every household's whole and the money adds up.
 - How fast it is: the big city took 2.62 ms a tick before any of this.
 - The docs, this plan's status lines, and every Windows suite.
+
+Seen on the way, and still to mend
+----------------------------------
+- Whoever's in the hall between a building's front door and its stairs when somebody draws a gun near them jumps back to
+  that door, up to 15 game cells, and all who were in it are on one spot until they run. Seen in TestCityStanding, 10
+  minutes in. It's older than this plan. CCityWalkers::GetPlace can't leave anybody in a hall, as
+  CIndoorWays::GetDoorOf knows the door of a room but of no hall, and gives where that part of their way began.
 
 Done when
 =========

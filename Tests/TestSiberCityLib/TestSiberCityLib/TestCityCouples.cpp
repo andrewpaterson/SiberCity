@@ -184,7 +184,7 @@ static int32 CountWrong(CCitySimulation* pcSimulation)
 	}
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iPeople += (pcPeople->IsDead(uiWho) || pcPeople->IsGone(uiWho)) ? 1 : 0;
+		iPeople += (pcPeople->IsDead(uiWho) || pcPeople->IsGone(uiWho) || (pcPeople->GetCreature(uiWho)->uiLife == CLF_Leaving)) ? 1 : 0;	//A child with nobody left leaves by train.
 	}
 	return iWrong + ((iPeople != (int32)pcPeople->NumWhos()) ? 1 : 0);
 }

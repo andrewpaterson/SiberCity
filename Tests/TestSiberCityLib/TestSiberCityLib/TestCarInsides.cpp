@@ -311,8 +311,8 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 		uiTraffic = pcPeople->GetDrives()->GetTraffic(uiOwned);
 		if ((uiTraffic != CITY_NONE) && (pcPeople->GetDrives()->GetDriver(uiOwned) != BEHAVIOUR_NONE))
 		{
-			//Some go by a road out of the city and in again, and aren't to be seen until they're back.
-			uiDriven = pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)) ? uiOwned : uiDriven;
+			//Some go by a road out of the city and in again, and aren't to be seen until they're back.  A scooter's too small for this.
+			uiDriven = (pcPeople->GetVehicles()->Get(uiOwned)->uiKind != VK_Scooter) && pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)) ? uiOwned : uiDriven;
 		}
 		else if ((iParked < TEST_CAR_PARKED) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
 		{

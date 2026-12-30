@@ -92,6 +92,8 @@ bool CCityBehaviour::FindShopTheft(SCrime* psDest)
 	uint32					uiBest;
 	uint16					uiShop;
 	uint16					uiBy;
+	SCrime					sShop;
+	bool					bGuard;
 
 	auiProne.Init();
 	FindProne(&auiProne);
@@ -104,7 +106,9 @@ bool CCityBehaviour::FindShopTheft(SCrime* psDest)
 			continue;
 		}
 		uiBy = FindShopThief(sPlace, &auiProne);
-		if (uiBy != BEHAVIOUR_NONE)
+		sShop.Init(CRM_ShopTheft);
+		sShop.uiWhat = uiShop;
+		if ((uiBy != BEHAVIOUR_NONE) && (FindKeeper(&sShop, &bGuard) != BEHAVIOUR_NONE))	//They may have gone out since it was open.
 		{
 			uiBest = uiScore;
 			psDest->uiWho = uiBy;

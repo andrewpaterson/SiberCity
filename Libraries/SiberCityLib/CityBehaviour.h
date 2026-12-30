@@ -560,6 +560,7 @@ public:
 	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
 	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
 	bool				MayTakePost(uint16 uiWho, uint16 uiPost) override;
+	static bool			IsPostUnarmed(uint8 uiDress);
 	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
 	size				NumStolenCars(void) const;
