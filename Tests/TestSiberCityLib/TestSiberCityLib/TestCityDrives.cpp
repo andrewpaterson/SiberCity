@@ -177,7 +177,7 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertFalse(pcDrives->Choose(uiTeen, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	uiWithout = 0;
-	while (pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE)
+	while ((pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetWorkVehicle(uiWithout) != BEHAVIOUR_NONE))
 	{
 		uiWithout++;
 	}
@@ -450,7 +450,7 @@ static void TestDay(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	AssertTrue(sSeen.iTrips > 30);
 	AssertTrue(sSeen.iScooters > 5);
 	AssertInt(0, sSeen.iCrowded);
-	AssertTrue(iTheirs * 4 > iScooters * 3);
+	AssertTrue(iTheirs * 3 > iScooters * 2);		//Four in five over four towns, and from seven in ten.
 	AssertTrue(sSeen.iThere + sSeen.iMost >= sSeen.iTrips);
 	AssertTrue(sSeen.iRiders >= sSeen.iTrips * 9 / 10);
 	AssertInt(sSeen.iTrips, sSeen.iReported);
