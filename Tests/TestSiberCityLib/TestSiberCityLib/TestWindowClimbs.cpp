@@ -114,6 +114,7 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	int32					iTick;
 	int32					iClimbed;
 	int32					iJumps;
+	int32					iStoppable;
 	bool					bIn;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60 + 30, (size)CLIMB_PEOPLE, (size)0, CLIMB_THREADS);
@@ -168,6 +169,7 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 		pcPeople->BeginCrime(&sCrime);
 		iClimbed = 0;
 		iJumps = 0;
+		iStoppable = 0;
 		for (iTick = 0; (iTick < CLIMB_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL) && !bIn; iTick++)
 		{
 			if (iTick % TICKS_IN_MINUTE == 0)
@@ -180,6 +182,7 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 			if (pcWalkers->IsClimbing(sCrime.uiWho))
 			{
 				iClimbed++;
+				iStoppable += pcWalkers->IsBetween(sCrime.uiWho) ? 0 : 1;
 				iJumps += (Greater(Greater(abs(sNow.x - sWas.x), abs(sNow.y - sWas.y)), abs(sNow.z - sWas.z)) > WALK_UNITS) ? 1 : 0;
 			}
 			psCrime = pcPeople->FindCrimeBy(sCrime.uiWho);
@@ -188,6 +191,7 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	}
 	AssertTrue(bIn);
 	AssertInt(0, iJumps);
+	AssertInt(0, iStoppable);
 	AssertBool(bWatched, iClimbed > 20);
 
 	for (iMinute = 0; (iMinute < 24 * 60) && pcPeople->GetWindows()->IsOpen(uiWindow); iMinute++)

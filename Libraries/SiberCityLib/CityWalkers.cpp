@@ -321,7 +321,7 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 // Where there's no stopping until they've got to the end of it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboard(uiWho) || IsOnStair(uiWho) || IsInCar(uiWho); }
+bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboard(uiWho) || IsOnStair(uiWho) || IsInCar(uiWho) || IsClimbing(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
