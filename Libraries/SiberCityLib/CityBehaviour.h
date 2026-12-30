@@ -359,6 +359,7 @@ protected:
 	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
 	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
 	CArrayTemplate<SShotFired>		masShotsFired;		//The same, of the last minute.  They aren't saved.
+	CArrayTemplate<SFall>			masFalls;			//The same, of whoever's down.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -499,6 +500,8 @@ public:
 	bool				FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int32 iMost, SInt32Vec3* psHit);
 	void				PassShotMarks(void);
 	void				PassShotsFired(void);
+	void				AddFall(uint16 uiWho);
+	void				PassFalls(void);
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
@@ -590,6 +593,7 @@ public:
 	size				NumShotsFired(void) const;
 	SShotFired*			GetShotFired(size ui);
 	SShotFired*			FindShotBy(uint16 uiWho);
+	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
 	uint16				GetCarTakenBy(uint16 uiWho);

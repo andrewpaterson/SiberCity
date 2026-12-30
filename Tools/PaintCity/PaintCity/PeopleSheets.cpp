@@ -105,9 +105,13 @@ const SArmFrames	gasArmFrames[] =
 	{"AimingLong", AP_AimingLong, 1, 0, 0, 0},
 	{"GunLow", AP_GunLow, 1, 0, 0, 0},
 	{"Raising", AP_Raising, 1, 0, 0, 0},
+	{"FallingHit", AP_FallingHit, 1, 52, 0, 4},
+	{"FallingKneeling", AP_FallingKneeling, 1, 48, 0, 4},
+	{"FallingOnHands", AP_FallingOnHands, 1, 68, 0, 4},
+	{"Fallen", AP_Fallen, 1, FALLEN_LEAN, 0, 5},
 };
 const int32			giArmFrames = sizeof(gasArmFrames) / sizeof(SArmFrames);
-const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 29, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
+const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {32, 29, 34, 26}, {26, 26, 26, 20}, {12, 14, 12, 14}};
 
 
 const SPosePair	gasPosePairs[FP_Max] =
@@ -166,11 +170,15 @@ const SPosePair	gasPosePairs[FP_Max] =
 	{"StandingGunLow", LP_Standing, "GunLow"},
 	{"WalkingGunLow", LP_Walking, "GunLow"},
 	{"StandingRaising", LP_Standing, "Raising"},
+	{"FallingHit", LP_FallingHit, "FallingHit"},
+	{"FallingKneeling", LP_FallingKneeling, "FallingKneeling"},
+	{"FallingOnHands", LP_FallingOnHands, "FallingOnHands"},
+	{"Fallen", LP_Fallen, "Fallen"},
 	{"Lying", LP_Lying, "Lying"},
 };
 
 
-static const float64	gafPackLeans[PERSON_PACK_LEANS] = {0, 13, 24, LYING_LEAN};
+static const float64	gafPackLeans[PERSON_PACK_LEANS] = {0, 13, 24, LYING_LEAN, 68, FALLEN_LEAN};
 
 
 //What of red, green and blue a tag's saved as, by EBodyTag.

@@ -190,6 +190,24 @@ CPixels GetHead(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBac
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Three across while they're upright, and then two, which are wider.
+//
+//////////////////////////////////////////////////////////////////////////
+SFallCell GetFallCell(EFigurePose ePose)
+{
+	switch (ePose)
+	{
+	case FP_FallingHit:			return {CELL_WIDE, 0, CELL_WIDE};
+	case FP_FallingKneeling:	return {2 * CELL_WIDE, 0, CELL_WIDE + 2};
+	case FP_FallingOnHands:		return {0, CELL_HIGH, CELL_HIGH};
+	case FP_Fallen:				return {CELL_HIGH, CELL_HIGH, CELL_HIGH};
+	default:					return {0, 0, CELL_WIDE};
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHandAtHead(EFigurePose ePose)

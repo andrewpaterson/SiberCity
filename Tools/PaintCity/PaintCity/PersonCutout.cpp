@@ -506,7 +506,7 @@ void CPersonCutout::CleanCoats(void)
 	//What stood out round the finished head, of the one that was painted there.
 	for (i = 0; i < FP_Max; i++)
 	{
-		if (mabThere[i] && (i != FP_Standing) && (i != FP_StandingForward) && (i != FP_Running) && (i != FP_RunningForward))
+		if (mabThere[i] && !IsFalling((EFigurePose)i) && (i != FP_Standing) && (i != FP_StandingForward) && (i != FP_Running) && (i != FP_RunningForward))
 		{
 			RemoveRoundHead((EFigurePose)i, &mpsPoses->ac[i], 0);
 		}
@@ -1116,6 +1116,60 @@ void CPersonCutout::TakeLap(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each is where its guide was on the sheet.  Whoever hasn't been painted falling does it as they were built.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCutout::TakeFalls(void)
+{
+	const CPixels*	pcGuide;
+	SPaintedPlace	sPlace;
+	SFallCell		sAt;
+	SBestCell		sBest;
+	SBestCell		sCell;
+	SDrawnPerson	sBuilt;
+	char			szName[PAINTING_NAME];
+	int32			i;
+
+	for (i = FP_FallingHit; i <= FP_Fallen; i++)
+	{
+		sBuilt = DrawHeaded(mePerson, (EFigurePose)i, 0, mbBack, mcHead);
+		Put((EFigurePose)i, PaintLike(DrawPerson(mePerson, (EFigurePose)i, 0, mbBack).cSlots, sBuilt.cPixels));
+	}
+	snprintf(szName, PAINTING_NAME, "guides/fall %s %s", gasPaintedPeople[mePerson].szName, GetSideName(mbBack));
+	pcGuide = mpcPaintings->Find(szName);
+	if (pcGuide == NULL)
+	{
+		return;
+	}
+	snprintf(szName, PAINTING_NAME, "painted/fall %s %s", gasPaintedPeople[mePerson].szName, GetSideName(mbBack));
+	for (const SPaintedPlace& s : mpcPaintings->mcFalls)
+	{
+		if ((s.ePerson != mePerson) || (s.bBack != mbBack))
+		{
+			continue;
+		}
+		sPlace = s;
+		sAt = GetFallCell(sPlace.ePose);
+		sBest.bPainted = false;
+		for (const CPixels* pcTake : mpcPaintings->FindTakes(szName, true))
+		{
+			sCell = ScoreCell(Crop(*pcGuide, sAt.x, sAt.y, sAt.iWide, CELL_HIGH), Crop(*pcTake, sAt.x, sAt.y, sAt.iWide, CELL_HIGH));
+			if (!sBest.bPainted || (sCell.fScore > sBest.fScore))
+			{
+				sBest = sCell;
+			}
+		}
+		if (sBest.bPainted)
+		{
+			Clean(&sBest.cPixels);
+			Put(sPlace.ePose, sBest.cPixels.Move(sPlace.iLeft, sPlace.iUp));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonCutout::LieDown(void)
@@ -1195,7 +1249,7 @@ void CPersonCutout::Finish(EFigurePose ePose)
 	bool		bFeetLow;
 
 	pcPixels = &mpsPoses->ac[ePose];
-	bFeetLow = (ePose != FP_Lying) || !mbBack;		//Or it's their head that is.
+	bFeetLow = !IsFalling(ePose) && ((ePose != FP_Lying) || !mbBack);		//Or it's their head that is, or a hand.
 	if ((ePose == FP_Lying) && (Is(PN_Medicman) || Is(PN_Medicoveralls)))
 	{
 		PaintLying(pcPixels);
@@ -1218,7 +1272,7 @@ void CPersonCutout::Finish(EFigurePose ePose)
 		{
 			DimHands(pcPixels);
 		}
-		if (ePose != FP_Lying)
+		if ((ePose != FP_Lying) && !IsFalling(ePose))
 		{
 			*pcPixels = MendPerson(mePerson, mbBack, *pcPixels, GetHeadJoint(mePerson, ePose, 0, mbBack), mcHead.GetTop());
 		}
@@ -1255,13 +1309,14 @@ void CPersonCutout::Cut(bool bPaintedArms)
 			TakePose(sPlace, asBest[sPlace.iSheet].as[sPlace.iCell]);
 		}
 	}
+	TakeFalls();
 	if (Is(PN_Homewoman) && !mbBack)
 	{
 		LightenFeet();
 	}
 	for (i = 0; i < FP_Max; i++)
 	{
-		if (mabThere[i] && (i != FP_Standing))
+		if (mabThere[i] && (i != FP_Standing) && !IsFalling((EFigurePose)i))
 		{
 			PutHeadOn((EFigurePose)i);
 		}

@@ -35,6 +35,10 @@ enum ELegPose
 	LP_Crouching,
 	LP_Bending,
 	LP_Stooping,
+	LP_FallingHit,
+	LP_FallingKneeling,
+	LP_FallingOnHands,
+	LP_Fallen,
 	LP_Lying,
 
 	LP_Max,
@@ -83,6 +87,12 @@ enum EArmPose
 	AP_AimingLong,
 	AP_GunLow,
 	AP_Raising,
+
+	//Going down when they're hit.
+	AP_FallingHit,
+	AP_FallingKneeling,
+	AP_FallingOnHands,
+	AP_Fallen,
 
 	AP_InLap,
 
@@ -147,6 +157,10 @@ enum EFigurePose
 	FP_StandingGunLow,
 	FP_WalkingGunLow,
 	FP_StandingRaising,
+	FP_FallingHit,
+	FP_FallingKneeling,
+	FP_FallingOnHands,
+	FP_Fallen,			//On their front, where they've fallen.
 	FP_Lying,
 
 	FP_Max,
@@ -167,6 +181,7 @@ enum EFigureBuild
 
 #define FIGURE_STEPS	8		//Frames of a walk, 54 / 64 of a fine cell of ground apart.
 #define LYING_LEAN		-90
+#define FALLEN_LEAN		84
 #define FIGURE_SIDES	2		//Their right, at y > 0, and their left.
 
 
@@ -237,6 +252,7 @@ extern const int32			gaiSides[FIGURE_SIDES];				//Which way y is.
 extern const int32			gaiLegFrames[LP_Max];
 
 
+bool	IsFalling(EFigurePose ePose);		//Or fallen.
 bool	IsAtWork(EFigurePose ePose);		//One hand or both held out to something, or up.
 bool	IsOneHanded(EArmPose ePose);		//Whether it's done with the left hand alone.
 bool	IsHoldingWeapon(EArmPose ePose);

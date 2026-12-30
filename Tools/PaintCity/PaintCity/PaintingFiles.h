@@ -31,6 +31,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLACES_FILE				"guides/places.txt"
 #define ARMS_FILE				"guides/arms.txt"
 #define LIES_FILE				"guides/lies.txt"
+#define FALLS_FILE				"guides/falls.txt"
 #define RUNS_FILE				"guides/runs.txt"
 #define WALKS_FRONT_FILE		"guides/walks front.txt"
 #define WALKS_BACK_FILE			"guides/walks back.txt"
@@ -39,6 +40,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //What's in each line of those: a person, a pose, a side, a step, a sheet, a cell, left and up.
 #define POSE_FIELDS				"nqshilu"
 #define LIE_FIELDS				"nslu"
+#define FALL_FIELDS				"nqslu"
 #define STEP_FIELDS				"nkhilu"
 #define ANIMATION_FIELDS		"nqslu"
 
@@ -79,6 +81,7 @@ public:
 	CPlaces		mcPoses;
 	CPlaces		mcArms;
 	CPlaces		mcLies;
+	CPlaces		mcFalls;
 	CPlaces		mcRuns;
 	CPlaces		macWalks[2];				//From in front, and from behind.
 	CPlaces		mcAnimations;

@@ -179,6 +179,15 @@ struct SShotFired
 };
 
 
+//Somebody who went down while it was watched, for as long as they're there.  It isn't saved: they've fallen already then.
+struct SFall
+{
+	uint32	uiTick;		//CCityBehaviour::GetTicks as it was then.
+	uint16	uiWho;
+	uint8	uiFacing;	//The ECitySide that they fell to.
+};
+
+
 //Somebody who's been told the code of a door that isn't theirs.
 struct SToldCode
 {

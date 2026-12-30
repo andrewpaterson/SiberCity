@@ -33,6 +33,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define LAID_LEFT		11			//How far a view of somebody lying is moved in its half of a sheet.
 #define LAID_UP			14
 #define PACK_POSES		3
+#define FALL_POSES		(FP_Fallen - FP_FallingHit + 1)
 #define FOLD_ROUNDS		3
 
 
@@ -562,6 +563,8 @@ CGamePixels CPackPainter::CutView(int32 iView) const
 void CPackPainter::Cut(SGamePerson* psDest, bool bBack) const
 {
 	CGamePixels			acPoses[PACK_POSES];		//As gasPackViews has them.
+	CGamePixels			acFalls[FALL_POSES];
+	SPackView			sFall;
 	CGamePixels			cWorn;
 	const SPackView*	psView;
 	EFigurePose			ePose;
@@ -594,10 +597,19 @@ void CPackPainter::Cut(SGamePerson* psDest, bool bBack) const
 			acPoses[i] = CarryPack(MakeModel(psView), MakeModel(&gasPackViews[bBack ? 1 : 0]), acPoses[0]);
 		}
 	}
+	for (i = 0; i < FALL_POSES; i++)
+	{
+		sFall = {(EFigurePose)(FP_FallingHit + i), 0, bBack};
+		acFalls[i] = CarryPack(MakeModel(&sFall), acPoses[0], acPoses[0]);
+	}
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
 		ePose = GetFramePose(i);
-		if (ePose != FP_Lying)
+		if (IsFalling(ePose))
+		{
+			psDest->as[i].ac[CP_Pack] = acFalls[ePose - FP_FallingHit];
+		}
+		else if (ePose != FP_Lying)
 		{
 			psDest->as[i].ac[CP_Pack] = acPoses[((ePose == FP_Running) || (ePose == FP_RunningForward)) ? 1 : (((ePose == FP_CrouchingForward) || (ePose == FP_CrouchingReaching)) ? 2 : 0)];
 		}

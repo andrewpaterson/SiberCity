@@ -23,9 +23,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PythonMath.h"
 
 
+#define FALLEN_BACK		1.2	//How far behind their feet they lie, so that they stay in the picture: six pixels across and three up.
 #define FOOT_LENGTH		.62
 #define HEEL_BACK		.12
 #define LIE_HIGH		.45		//How high the hips are of someone who's lying down.
+#define KNEES_FORWARD	.55		//Of where they were standing, once they're on them.
 
 
 //How somebody goes, for someone as tall as the man.
@@ -68,7 +70,7 @@ const SFigureBuild	gasFigureBuilds[FB_Max] =
 };
 const uint16		gauiSideBones[FIGURE_SIDES] = {RIGHT_BONE, LEFT_BONE};
 const int32			gaiSides[FIGURE_SIDES] = {1, -1};
-const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1, 1, 1};
+const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 
 //Each arm's as if it were their right, which is the first.  Whatever's done with one hand is done with their left, which shows past them
@@ -101,6 +103,10 @@ static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
 	{{128, 104, 30, -34}, {128, 104, 30, -34}},	//Both hands over their head, that's down,
 	{{96, 74, 52, 8}, {96, 74, 52, 8}},		//and both up.
 	{}, {}, {}, {},								//With a weapon, which says where they are.
+	{{-10, 62, 14, -40}, {-6, 66, 14, -40}},		//Falling: both hands at their belly,
+	{{-22, 12, 6, 2}, {6, 14, 10, 2}},		//one of them coming away,
+	{{-24, 4, 6, 4}, {-20, 4, 6, 4}},			//both on the ground,
+	{{4, 66, 28, -20}, {-6, 84, 34, -10}},		//and their forearms along it.
 	{{8, 56, 5, -34}, {10, 58, 5, -34}},		//Hands together in their lap.
 };
 
@@ -244,6 +250,29 @@ static void PlaceFeet(SFigureLegs* psDest, SFoot* asFeet, const SFigureBuild* ps
 		fHigh -= .06;
 		psDest->fLean = 24;
 	}
+	else if (ePose == LP_FallingHit)
+	{
+		psDest->sHips.x = -.62;
+		fHigh -= .26;
+		psDest->fLean = 52;
+		asFeet[1].x = -.36;
+	}
+	else if (ePose == LP_FallingKneeling)
+	{
+		psDest->sHips.x = -.40;
+		fHigh = psBuild->fThigh * .86;
+		asFeet[0] = {KNEES_FORWARD - psBuild->fShin, fAnkle + .30, -60};
+		asFeet[1] = {KNEES_FORWARD - .15 - psBuild->fShin, fAnkle + .30, -60};
+		psDest->fLean = 48;
+	}
+	else if (ePose == LP_FallingOnHands)
+	{
+		psDest->sHips.x = .05;
+		fHigh = psBuild->fThigh * .98 + .2;
+		asFeet[0] = {KNEES_FORWARD + .1 - psBuild->fShin, fAnkle + .10, -70};
+		asFeet[1] = {KNEES_FORWARD - .25 - psBuild->fShin, fAnkle + .10, -70};
+		psDest->fLean = 68;
+	}
 	psDest->sHips.z = fHigh;
 }
 
@@ -273,6 +302,46 @@ static void LieDown(SFigureLegs* psDest, const SFigureBuild* psBuild)
 	}
 	psDest->sHips = Vec(0, 0, LIE_HIGH);
 	psDest->fLean = LYING_LEAN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On their front, their head to +x and off the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LieAsFallen(SFigureLegs* psDest, const SFigureBuild* psBuild)
+{
+	SLegJoints*	psLeg;
+	float64		xHips;
+	float64		xAnkle;
+	int32		iSide;
+	int32		y;
+
+	xHips = psBuild->fThigh * .3 - FALLEN_BACK;
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		psLeg = &psDest->asSides[iSide];
+		y = gaiSides[iSide];
+		xAnkle = xHips - psBuild->fThigh - psBuild->fShin + ((y > 0) ? .1 : .25);
+		psLeg->sHip = Vec(xHips, y * psBuild->fHips, LIE_HIGH);
+		psLeg->sKnee = Vec(xHips - psBuild->fThigh, y * ((y > 0) ? .44 : .62), .34);
+		psLeg->sAnkle = Vec(xAnkle, y * ((y > 0) ? .46 : .74), .34);
+		psLeg->sToe = Vec(xAnkle - FOOT_LENGTH * .9, y * .62, .14);
+		psLeg->sHeel = Vec(xAnkle - .1, y * .46, .52);
+	}
+	psDest->sHips = Vec(xHips, 0, LIE_HIGH);
+	psDest->fLean = FALLEN_LEAN;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsFalling(EFigurePose ePose)
+{
+	return (FP_FallingHit <= ePose) && (ePose <= FP_Fallen);
 }
 
 
@@ -325,6 +394,11 @@ void PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, 
 	if (ePose == LP_Lying)
 	{
 		LieDown(psDest, psBuild);
+		return;
+	}
+	if (ePose == LP_Fallen)
+	{
+		LieAsFallen(psDest, psBuild);
 		return;
 	}
 	PlaceFeet(psDest, asFeet, psBuild, ePose, iFrame);
@@ -432,6 +506,11 @@ void PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, 
 	psDest->sOut = Vec(cos(a), 0, -sin(a));
 	psDest->fTrunk = psBuild->fTrunk;
 	psDest->sHead = Sum(psDest->GetTrunk(1.0 + psBuild->fNeck / psBuild->fTrunk), Vec(0, 0, psBuild->fHead * .82));
+	if ((AP_FallingHit <= ePose) && (ePose <= AP_Fallen))
+	{
+		//Hanging, between their shoulders.
+		psDest->sHead = Sum(psDest->GetTrunk(1.02, .16), Vec(0, 0, psBuild->fHead * ((ePose == AP_Fallen) ? .55 : -.10)));
+	}
 	fWave = cos(iFrame * FIGURE_PI / 4);
 	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
 	{

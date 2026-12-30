@@ -44,6 +44,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HELD_YOUNGER		9		//Years: a child who's younger holds the hand of whoever they walk beside,
 #define HELD_FAR			112		//unless they're further off than this.
 #define ARGUE_TURN			10		//Ticks that one has their arms up for before the other does.
+#define FALL_TICKS			4		//How long each picture of somebody going down is there for.
 #define FLASH_TICKS			2		//How long a gun flashes for,
 #define FLASH_AGAIN			4		//and how long after that began an automatic does again,
 #define FLASHES_TICKS		10		//for so long.
@@ -285,6 +286,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 {
 	SPropShown	sProp;
 	SRoomSpot*	psSpot;
+	SFall*		psFall;
 	uint32		uiSpot;
 	uint16		uiCarrier;
 
@@ -320,6 +322,8 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 		{
 			return;
 		}
+		psFall = mpcPeople->FindFall(psHurt->uiWho);
+		sProp.uiFacing = (psFall != NULL) ? (uint8)GetOppositeSide((ECitySide)psFall->uiFacing) : sProp.uiFacing;
 		uiSpot = mpcPeople->FindSpotOf(psHurt->uiWho);
 		psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
 		if ((psSpot != NULL) && (psSpot->uiUse == SU_Lie))
@@ -871,6 +875,37 @@ void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody who's hurt or dead goes down onto their front and stays as they fell, until a medic sees to them: then they've been turned
+// over, with their head where it was.  False if they're only asleep.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowFallen(uint16 uiWho, SPersonShown* psDest)
+{
+	SHurt*	psHurt;
+	SFall*	psFall;
+	uint32	uiSince;
+
+	psHurt = psDest->bBaby ? NULL : mpcPeople->FindHurt(uiWho);
+	if ((psHurt == NULL) || ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead)))
+	{
+		return false;
+	}
+	psFall = mpcPeople->FindFall(uiWho);
+	psDest->uiFacing = (psFall != NULL) ? psFall->uiFacing : psDest->uiFacing;
+	if (psHurt->uiState == HS_Kept)
+	{
+		psDest->uiFacing = (uint8)GetOppositeSide((ECitySide)psDest->uiFacing);
+		psDest->ePose = PO_Lying;
+		return true;
+	}
+	uiSince = (psFall != NULL) ? (mpcPeople->GetTicks() - psFall->uiTick) / FALL_TICKS : PO_Fallen - PO_FallingHit;
+	psDest->ePose = (EPersonPose)Lesser((int32)PO_Fallen, (int32)(PO_FallingHit + uiSince));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody on the floor: at psSpot, or in the queue for it, or by nothing if that's NULL.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -892,8 +927,11 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
 	if ((uiPose & CREATURE_LEGS) == CPO_Lying)
 	{
-		psDest->ePose = GetPoseOf(uiPose);		//As they fell, with nothing in their hands.
 		psDest->eCarried = TH_None;
+		if (!ShowFallen(uiWho, psDest))
+		{
+			psDest->ePose = GetPoseOf(uiPose);
+		}
 		return;
 	}
 	if (!psDest->bBaby)

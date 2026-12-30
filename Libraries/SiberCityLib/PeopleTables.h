@@ -232,14 +232,18 @@ enum EPersonPose
 	PO_StandingGunLow,
 	PO_WalkingGunLow,
 	PO_StandingRaising,
+	PO_FallingHit,
+	PO_FallingKneeling,
+	PO_FallingOnHands,
+	PO_Fallen,
 	PO_Lying,
 
 	PO_Max,
 };
 
 
-#define PERSON_LEG_FRAMES		31
-#define PERSON_ARM_FRAMES		54
+#define PERSON_LEG_FRAMES		35
+#define PERSON_ARM_FRAMES		58
 #define PERSON_FACES			2		//Seen from the front, and from behind.
 #define PERSON_NEAR_UNITS		8		//Of a fine cell further south and east.
 #define PERSON_NEAR_MIDDLE		128

@@ -158,7 +158,7 @@ bool CPaintings::Init(void)
 		cPaintings.Add(*ps);
 	}
 	mcPaintings = std::move(cPaintings);
-	bResult = bResult && ReadPlaces(&mcPoses, PLACES_FILE, POSE_FIELDS) && ReadPlaces(&mcArms, ARMS_FILE, POSE_FIELDS) && ReadPlaces(&mcLies, LIES_FILE, LIE_FIELDS);
+	bResult = bResult && ReadPlaces(&mcPoses, PLACES_FILE, POSE_FIELDS) && ReadPlaces(&mcArms, ARMS_FILE, POSE_FIELDS) && ReadPlaces(&mcLies, LIES_FILE, LIE_FIELDS) && ReadPlaces(&mcFalls, FALLS_FILE, FALL_FIELDS);
 	bResult = bResult && ReadPlaces(&mcRuns, RUNS_FILE, STEP_FIELDS) && ReadPlaces(&macWalks[0], WALKS_FRONT_FILE, STEP_FIELDS) && ReadPlaces(&macWalks[1], WALKS_BACK_FILE, STEP_FIELDS);
 	return bResult && ReadPlaces(&mcAnimations, ANIMATIONS_FILE, ANIMATION_FIELDS);
 }

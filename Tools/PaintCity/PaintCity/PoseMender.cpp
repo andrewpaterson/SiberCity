@@ -303,7 +303,7 @@ void CPoseMender::RemoveFloating(void)
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
 		ePose = GetFramePose(i);
-		if ((ePose == FP_Walking) || (ePose == FP_Running) || (ePose == FP_Lying))
+		if ((ePose == FP_Walking) || (ePose == FP_Running) || IsCutWhole(ePose))
 		{
 			continue;
 		}
@@ -370,7 +370,7 @@ void CPoseMender::LowerFarShoulders(void)
 
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
-		if (GetFramePose(i) == FP_Lying)
+		if (IsCutWhole(GetFramePose(i)))
 		{
 			continue;
 		}
@@ -768,7 +768,7 @@ static bool IsBoot(const CGamePixels& cLegs, const SPixelOf<SGamePaint>& s)
 //////////////////////////////////////////////////////////////////////////
 static bool IsSameClothes(EFigurePose ePose)
 {
-	return (ePose != FP_Walking) && (ePose != FP_Lying);
+	return (ePose != FP_Walking) && !IsCutWhole(ePose);
 }
 
 
@@ -846,7 +846,7 @@ void CPoseMender::BareShins(void)
 	}
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
-		if (GetFramePose(i) == FP_Lying)
+		if (IsCutWhole(GetFramePose(i)))
 		{
 			continue;
 		}

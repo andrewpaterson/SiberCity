@@ -89,7 +89,8 @@ protected:
 public:
 	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn = 0);
 	void		MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose ePose, int32 iStep, bool bHead) const;		//psCut's changed.  From step 1, or 0 for a pose.
-	void		CutLying(SCutPerson* psDest, const CPixels& cPixels) const;						//Cut by which of the model each pixel's over.
+	void		TakeFallenHead(SCutPerson* psDest, EFigurePose ePose) const;										//The one they were painted with, wherever that is, so that anybody's goes there.
+	void		CutWhole(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose) const;	//Lying or falling, Cut by which of the model each pixel's over.
 
 protected:
 	bool		IsGang(void) const;
@@ -108,6 +109,7 @@ protected:
 int32		GetGameNear(float64 fNear, int32 y);		//Of a pixel that far below the feet's place: 0 is as near as they are.
 int32		ClampNear(int32 iNear);						//As it's kept.
 SGameJoints	GetPlace(const SFloat64Vec3& sFrom, bool bBack, float64 fTurn = 0);	//sHips and iHips of anything.
+bool		IsCutWhole(EFigurePose ePose);						//Whether they were painted whole in it: lying, or going down.
 EFigurePose	GetFramePose(int32 iFrame);
 int32		GetFrameStep(int32 iFrame);					//From 1, or 0 for a pose.
 int32		FindFrame(EFigurePose ePose, int32 iStep);

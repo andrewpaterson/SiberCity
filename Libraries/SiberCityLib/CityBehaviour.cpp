@@ -149,6 +149,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masProtected.Init();
 	masShotMarks.Init();
 	masShotsFired.Init();
+	masFalls.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -227,6 +228,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
 	U_Unknown(CArrayTemplate<SShotMark>, masShotMarks);
 	U_Unknown(CArrayTemplate<SShotFired>, masShotsFired);
+	U_Unknown(CArrayTemplate<SFall>, masFalls);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -265,6 +267,7 @@ void CCityBehaviour::Free(void)
 	masStolenCars.Kill();
 	masProtected.Kill();
 	masFamilies.Kill();
+	masFalls.Kill();
 	masShotsFired.Kill();
 	masShotMarks.Kill();
 	masBoards.Kill();
@@ -856,6 +859,7 @@ void CCityBehaviour::Tick(void)
 	{
 		muiMinuteAt = muiTicks;
 		mcShown.FindLying();
+		PassFalls();
 	}
 	if (muiTicks % STANDERS_TICKS == 0)
 	{

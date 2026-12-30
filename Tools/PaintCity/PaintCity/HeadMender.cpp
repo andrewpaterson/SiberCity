@@ -695,7 +695,7 @@ void CHeadMender::PutCollarOn(EPaintedPerson ePerson, const CGamePixels& cWas, c
 	{
 		psFrame = &maasGame[ePerson][0].as[i];
 		pcTop = &psFrame->ac[CP_Top];
-		if ((GetFramePose(i) == FP_Lying) || pcTop->IsEmpty())
+		if (IsCutWhole(GetFramePose(i)) || pcTop->IsEmpty())
 		{
 			continue;
 		}

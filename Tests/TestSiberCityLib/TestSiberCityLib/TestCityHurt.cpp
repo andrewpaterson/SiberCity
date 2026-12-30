@@ -412,6 +412,7 @@ static void TestShown(CCityMaker* pcMaker)
 	int32					iBlood;
 	int32					iCovered;
 	int32					iWrong;
+	bool					bDown;
 	bool					bBlood;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_HURT_FEW);
@@ -449,7 +450,8 @@ static void TestShown(CCityMaker* pcMaker)
 				continue;		//Inside something that isn't seen into.
 			}
 			iLying++;
-			iWrong += ((sShown.ePose == PO_Lying) && (sShown.eCarried == TH_None)) ? 0 : 1;
+			bDown = ((psHurt->uiState == HS_Kept) || sShown.bOn) ? (sShown.ePose == PO_Lying) : ((sShown.ePose >= PO_FallingHit) && (sShown.ePose <= PO_Fallen));		//Turned over once they're kept, or on a bed.
+			iWrong += (bDown && (sShown.eCarried == TH_None)) ? 0 : 1;
 			bBlood = IsBeside(pcPeople, psHurt->uiWho, PR_BloodPatch) || IsBeside(pcPeople, psHurt->uiWho, PR_LongBloodPatch) || IsBeside(pcPeople, psHurt->uiWho, PR_BloodSpots);
 			iBlood += (bBlood && (psHurt->uiBy == HB_Fall)) ? 1 : 0;
 			iWrong += ((psHurt->uiHelper != BEHAVIOUR_NONE) && !pcPeople->IsGoing(psHurt->uiHelper) && (GetCellsApart(GetPlaceFine(pcPeople->GetPlace(psHurt->uiHelper)), GetPlaceFine(pcPeople->GetPlace(psHurt->uiWho))) == 0)) ? 1 : 0;

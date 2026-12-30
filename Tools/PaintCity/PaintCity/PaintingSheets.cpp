@@ -26,7 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 
 
-#define SHEET_WIDE		(54 * PERSON_FRAMES)		//Half of it: the widest part's.
+#define SHEET_WIDE		(64 * PERSON_FRAMES)		//Half of it: the widest part's.
 #define MOST_SKIN		112							//Percent.
 #define MOST_HAIR		200
 
@@ -39,7 +39,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BLUE_GREEN		.483		//How far its green is from the strongest of its colours to the weakest.
 
 
-const SPartCell			gasPartCells[CP_Max] = {{"Legs", 28, 33, 52, 46}, {"Top", 28, 30, 52, 59}, {"Pack", 28, 31, 54, 46}, {"Head", 13, 10, 26, 22}};
+const SPartCell			gasPartCells[CP_Max] = {{"Legs", 32, 33, 64, 50}, {"Top", 32, 32, 64, 61}, {"Pack", 28, 31, 54, 46}, {"Head", 13, 10, 26, 22}};
 static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads them.
 
 //The leather of a gang's jacket, its armbands and the mark on its back are the colour of whoever's gang wears it.  They were painted black or brown, and

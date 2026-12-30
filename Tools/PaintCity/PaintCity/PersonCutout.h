@@ -85,6 +85,7 @@ protected:
 	void		TakePaintedArms(void);
 	void		TakeLap(void);														//Sitting with their hands in their lap, if they've been painted that way.
 	bool		IsArmKept(EFigurePose ePose, const CPixels& cPixels) const;			//Whether the arm's still where it was built, and not back where it is on the body it was put on.
+	void		TakeFalls(void);													//Going down, the best of each.
 	void		LieDown(void);
 	void		Finish(EFigurePose ePose);
 	void		PaintLying(CPixels* pcPixels) const;

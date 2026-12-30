@@ -425,7 +425,7 @@ void CHeadMender::OpenSuit(void)
 
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
-		if (GetFramePose(i) == FP_Lying)
+		if (IsCutWhole(GetFramePose(i)))
 		{
 			continue;
 		}
@@ -458,7 +458,7 @@ void CHeadMender::RaiseWorkersHead(bool bBack)
 
 	for (i = 0; i < PERSON_FRAMES; i++)
 	{
-		if (GetFramePose(i) == FP_Lying)
+		if (IsCutWhole(GetFramePose(i)))
 		{
 			continue;
 		}

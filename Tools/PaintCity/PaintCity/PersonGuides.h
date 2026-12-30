@@ -55,6 +55,15 @@ struct SCells
 };
 
 
+//Where one of the four poses of a fall is on its sheet, under how they were painted standing and beside it.
+struct SFallCell
+{
+	int32	x;
+	int32	y;
+	int32	iWide;
+};
+
+
 //A pose in the middle of a cell, and how far it was moved to be there.
 struct SFitted
 {
@@ -70,6 +79,7 @@ CPixels			GetHead(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bB
 SDrawnPerson	DrawHeaded(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, const CPixels& cHead);		//The figure in a pose, with the painted head on it.  What each pixel's of is by the figure's own.
 SDrawnPerson	PutHeadOn(SDrawnPerson sDrawn, EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn, const CPixels& cHead);		//In place of the figure's own.
 bool			IsHandAtHead(EFigurePose ePose);													//Whether a hand's in front of it, or an arm.
+SFallCell		GetFallCell(EFigurePose ePose);														//Or for standing.
 SCells			SplitCells(const CPixels& cSheet);
 SFitted			FitCell(const CPixels& cPixels);
 SBestCell		ScoreCell(const CPixels& cGuide, const CPixels& cPainted);							//How well what was painted keeps to its guide.

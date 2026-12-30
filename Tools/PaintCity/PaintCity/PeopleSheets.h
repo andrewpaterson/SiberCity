@@ -24,7 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "FigurePicture.h"
 
 
-#define PERSON_PACK_LEANS		4
+#define PERSON_PACK_LEANS		6
 #define PERSON_HEAD_FRAMES		2		//Upright, and laid down.
 #define PERSON_SET_COLOUR		95		//A set colour's 1, at full brightness.
 #define PERSON_NEAR				8		//How much brighter the right half of a sheet is for each fine cell further south and east.

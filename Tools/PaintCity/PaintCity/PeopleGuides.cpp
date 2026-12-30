@@ -53,6 +53,7 @@ const CGuideMaker::SGuideKind	CGuideMaker::gasKinds[] =
 	{"poses", &CGuideMaker::MakePoses, PLACES_FILE, POSE_FIELDS, false},
 	{"arms", &CGuideMaker::MakeArms, ARMS_FILE, POSE_FIELDS, false},
 	{"lying", &CGuideMaker::MakeLying, LIES_FILE, LIE_FIELDS, false},
+	{"falls", &CGuideMaker::MakeFalls, FALLS_FILE, FALL_FIELDS, false},
 	{"starts", &CGuideMaker::MakeStarts, ANIMATIONS_FILE, ANIMATION_FIELDS, false},
 	{"turned", &CGuideMaker::MakeTurned},
 	{"runs", &CGuideMaker::MakeRuns, RUNS_FILE, STEP_FIELDS, true},
@@ -544,6 +545,47 @@ bool CGuideMaker::MakeLying(const SGuideWanted* psWanted)
 	}
 	snprintf(szName, PAINTING_NAME, "guides/lie %s x", gasPaintedPeople[psWanted->ePerson].szName);
 	return SavePage(cPage, PAGE_SIZE, PAGE_SIZE, szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sheet for each side: how they were painted standing, and the four poses of going down.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGuideMaker::MakeFalls(const SGuideWanted* psWanted)
+{
+	SFallCell	sCell;
+	CPixels		cPage;
+	CPixels		cHead;
+	CPixels		cPose;
+	char		szName[PAINTING_NAME];
+	int32		iLeft;
+	int32		iUp;
+	int32		iPose;
+	int32		i;
+
+	for (i = 0; i < FIGURE_SIDES; i++)
+	{
+		cPage = CPixels();
+		cHead = GetHead(&mcPaintings, psWanted->ePerson, i != 0);
+		PutInCell(&cPage, FitCell(GetStanding(&mcPaintings, psWanted->ePerson, i != 0)).cPixels, {0, 0}, CELL_WIDE, CELL_HIGH);
+		for (iPose = FP_FallingHit; iPose <= FP_Fallen; iPose++)
+		{
+			sCell = GetFallCell((EFigurePose)iPose);
+			cPose = DrawHeaded(psWanted->ePerson, (EFigurePose)iPose, 0, i != 0, cHead).cPixels;
+			iLeft = PyFloor(cPose.GetLeft() + cPose.GetRight() + 1, 2) - sCell.iWide / 2;
+			iUp = PyFloor(cPose.GetTop() + cPose.GetLow() + 1, 2) - CELL_HIGH / 2;
+			PutInCell(&cPage, cPose.Move(-iLeft, -iUp), {sCell.x, sCell.y}, sCell.iWide, CELL_HIGH);
+			mcPlaces.Add({psWanted->ePerson, (EFigurePose)iPose, i != 0, 0, 0, 0, iLeft, iUp});
+		}
+		snprintf(szName, PAINTING_NAME, "guides/fall %s %s x", gasPaintedPeople[psWanted->ePerson].szName, GetSideName(i != 0));
+		if (!SavePage(cPage, PAGE_SIZE, PAGE_SIZE, szName))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 

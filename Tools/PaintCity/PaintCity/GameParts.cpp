@@ -27,6 +27,15 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LYING_REACH		3
 #define SURE_SKIN		26		//How unlike a hat's or hair's colours skin beside it has to be.
+#define FALLEN_HEAD_FAR		12	//How far from the figure's their head may have been painted as they fall.
+#define FALLEN_HEAD_BEHIND	18	//The same from behind.
+#define FALLEN_HEAD_COLOURS	.7	//How much of how unlike it is goes by the colours alone, from behind.
+#define FALLEN_HEAD_CLOTHES	.71	//Unless this much of their clothes is of them too,
+#define FALLEN_HEAD_ALIKE	16	//which is as near as this.
+#define FALLEN_HEAD_BESIDE	3	//How much further than a head some of it may go.
+#define FALLEN_HEAD_REACH	7
+#define FALLEN_HEAD_NEARER	6
+#define FALLEN_LINE			48	//What's darker than this is the line round it.
 
 
 static const ECutPart	gaeLyingOrder[CP_Max] = {CP_Legs, CP_Top, CP_Pack, CP_Head};
@@ -65,6 +74,13 @@ SGameJoints GetPlace(const SFloat64Vec3& sFrom, bool bBack, float64 fTurn)
 	sSeen = GetOnScreen(sAt, bBack);
 	return {{PyRound(sSeen.x), PyRound(sSeen.y)}, PyRound((bBack ? -1 : 1) * (sAt.x + sAt.y) * PERSON_NEAR), {0, 0}, 0};
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsCutWhole(EFigurePose ePose) { return (ePose == FP_Lying) || IsFalling(ePose); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -234,10 +250,211 @@ static bool IsBesideSkin(const CNearPixels& cModel, const SPoint& sAt, const CPa
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How unlike their head what was painted at a place is: 0 is the same.  From behind it hangs at a slant, so there fColours of
+// it goes by whether it's of the head's colours anywhere.  It's often as dark as their clothes, but there's nothing of them
+// beyond it: the way sBeyond is, and with bOver not above it either.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetHeadOff(const CPixels& cHead, const CPaints& cHeads, const CPixels& cPainted, const SPoint& sAt, const SPoint& sBeyond, bool bOver, float64 fColours)
+{
+	const SPaint*	psPainted;
+	float64			fOff;
+	float64			fLike;
+	int32			iPast;
+	int32			iEdge;
+
+	fOff = 0;
+	iPast = 0;
+	iEdge = 0;
+	for (const SPixelOf<SPaint>& s : cHead)
+	{
+		for (const SPoint& sPast : {sBeyond, bOver ? SPoint{0, -1} : sBeyond})
+		{
+			if ((sBeyond.x != 0) && (s.y < cHead.GetTop() + FALLEN_HEAD_REACH) && !cHead.Has(s.At() + sPast))
+			{
+				iEdge++;
+				iPast += cPainted.Has(s.At() + sPast + sPast + sAt) ? 1 : 0;
+			}
+		}
+		psPainted = cPainted.Get(s.At() + sAt);
+		if (psPainted == NULL)
+		{
+			fOff += 1;
+			continue;
+		}
+		fLike = PyLesser(1, Off(s.t, *psPainted) / 90.0);
+		fOff += fLike * (1 - fColours) + ((fColours > 0) ? (PyLesser(1, Least(*psPainted, cHeads) / 60.0) * fColours) : 0);
+	}
+	return fOff / Greater(1, (int32)cHead.Num()) + (float64)iPast * .6 / Greater(1, iEdge);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest of a part to a place, or NULL if there's none by it.
+//
+//////////////////////////////////////////////////////////////////////////
+static const SNearPaint* FindBeside(const CNearPixels& cPixels, const SPoint& sAt, int32 iReach)
+{
+	const SNearPaint*	psBeside;
+	const SNearPaint*	psBest;
+	int32				iBest;
+	int32				x;
+	int32				y;
+
+	psBest = NULL;
+	iBest = 0x7fffffff;
+	for (y = -iReach; y <= iReach; y++)
+	{
+		for (x = -iReach; x <= iReach; x++)
+		{
+			psBeside = cPixels.Get(sAt + SPoint{x, y});
+			if ((psBeside != NULL) && (x * x + y * y < iBest))
+			{
+				psBest = psBeside;
+				iBest = x * x + y * y;
+			}
+		}
+	}
+	return psBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's some of a part on both sides of a place, or above it and below.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBetween(const CNearPixels& cPixels, const SPoint& sAt)
+{
+	bool	abThere[4];
+	int32	i;
+	int32	iFar;
+
+	for (i = 0; i < 4; i++)
+	{
+		abThere[i] = false;
+		for (iFar = 1; iFar <= FALLEN_HEAD_BESIDE; iFar++)
+		{
+			abThere[i] = abThere[i] || (cPixels.Get(sAt + ((i < 2) ? SPoint{(i * 2 - 1) * iFar, 0} : SPoint{0, (i * 2 - 5) * iFar})) != NULL);
+		}
+	}
+	return (abThere[0] && abThere[1]) || (abThere[2] && abThere[3]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They were painted with their head hung lower, or further on, than the figure's is.  What's of it goes, and their clothes are carried on
+// under where it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGameParts::TakeFallenHead(SCutPerson* psDest, EFigurePose ePose) const
+{
+	CPixels				cHead;
+	CPixels				cPainted;
+	CNearPixels			cKept;
+	CPaints				cHeads;
+	CPaints				cClothes;
+	CPaints				cSkins;
+	CPointSet			cUnder;
+	CPoints				cGone;
+	const SNearPaint*	psBeside;
+	SPoint				sAt;
+	SPoint				sBest;
+	SPoint				sFrom;
+	SPoint				sBeyond;
+	CSlotMap			cSlots;
+	const uint8*		puiSlot;
+	float64				fOff;
+	float64				fBest;
+	float64				fColours;
+	int32				iFar;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	cHead = RemoveOutline(GetHead(mpcPaintings, mePerson, mbBack));
+	cSkins = GetPaints(GetShades(mePerson, WS_Top, BT_Skin));
+	for (const SPixelOf<SPaint>& s : cHead)
+	{
+		cHeads.Add(s.t);
+	}
+	for (i = 0; i < CP_Max; i++)
+	{
+		for (const SPixelOf<SNearPaint>& s : psDest->as[i].cPixels)
+		{
+			if (!cPainted.Has(s.At()) || (i == CP_Head))
+			{
+				cPainted.Set(s.At(), s.t.sPaint);
+			}
+		}
+	}
+	cSlots = DrawPerson(mePerson, FP_Standing, 0, mbBack).cSlots;
+	for (const SPixelOf<SPaint>& s : GetStanding(mpcPaintings, mePerson, mbBack))
+	{
+		puiSlot = cSlots.Get(s.At());
+		if ((puiSlot != NULL) && !cHead.Has(s.At() - GetHeadJoint(mePerson, FP_Standing, 0, mbBack)) && ((*puiSlot == WS_Top) || (*puiSlot == WS_Middle)) && (Least(s.t, cSkins) >= SURE_SKIN) && (SumOf(s.t) >= FALLEN_LINE))
+		{
+			cClothes.Add(s.t);
+		}
+	}
+	fOff = 0;
+	for (const SPaint& s : cClothes)
+	{
+		fOff += (Least(s, cHeads) < FALLEN_HEAD_ALIKE) ? (1.0 / cClothes.Num()) : 0;
+	}
+	fColours = (mbBack && (fOff < FALLEN_HEAD_CLOTHES)) ? FALLEN_HEAD_COLOURS : 0;
+	sFrom = psDest->sHead;
+	sBeyond = {mbBack ? -1 : ((ePose == FP_FallingHit) ? 1 : 0), 0};
+	fBest = 1e30;
+	iFar = mbBack ? FALLEN_HEAD_BEHIND : FALLEN_HEAD_FAR;
+	for (y = -iFar; y <= iFar; y++)
+	{
+		for (x = -iFar; x <= iFar; x++)
+		{
+			fOff = GetHeadOff(cHead, cHeads, cPainted, sFrom + SPoint{x, y}, sBeyond, mbBack, fColours) + (abs(x) + abs(y)) * (mbBack ? ((ePose == FP_Fallen) ? .0005 : .003) : .006);
+			if (fOff < fBest)
+			{
+				fBest = fOff;
+				sBest = SPoint{x, y};
+			}
+		}
+	}
+	psDest->sHead = sFrom + sBest;
+	for (const SPixelOf<SPaint>& s : cHead)
+	{
+		cUnder.Add(s.At() + psDest->sHead);
+	}
+	for (const SPixelOf<SNearPaint>& s : psDest->as[CP_Top].cPixels)
+	{
+		sAt = s.At() - psDest->sHead;
+		if (cUnder.Has(s.At()) || ((sAt.x >= cHead.GetLeft() - FALLEN_HEAD_BESIDE) && (sAt.x <= cHead.GetRight() + FALLEN_HEAD_BESIDE) && (sAt.y >= cHead.GetTop() - FALLEN_HEAD_BESIDE) && (sAt.y <= cHead.GetLow() + 1) && ((SumOf(s.t.sPaint) < FALLEN_LINE) || (Least(s.t.sPaint, cHeads) < Least(s.t.sPaint, cClothes)))))
+		{
+			cGone.Add(s.At());
+			continue;
+		}
+		cKept.Set(s.At(), s.t);
+	}
+	psDest->as[CP_Top].cPixels = cKept;
+	for (const SPoint& s : cGone)
+	{
+		psDest->as[CP_Top].cSkin.Remove(s);
+		psBeside = FindBeside(cKept, s, FALLEN_HEAD_BESIDE + 1);
+		if ((psBeside != NULL) && (cUnder.Has(s) || IsBetween(cKept, s)))
+		{
+			psDest->as[CP_Top].cPixels.Set(s, *psBeside);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They were painted whole, so they're matched whole.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGameParts::CutLying(SCutPerson* psDest, const CPixels& cPixels) const
+void CGameParts::CutWhole(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose) const
 {
 	SPaintedPerson	sBare;
 	SPersonModel	sModel;
@@ -254,9 +471,12 @@ void CGameParts::CutLying(SCutPerson* psDest, const CPixels& cPixels) const
 	int32			i;
 
 	sBare = gasPaintedPeople[mePerson];
-	sBare.szPack = NULL;
-	sBare.uiWorn &= ~(WN_Bag | WN_BackBox);
-	sModel = MakeModel(&sBare, FP_Lying, 0, mbBack);
+	if (ePose == FP_Lying)
+	{
+		sBare.szPack = NULL;
+		sBare.uiWorn &= ~(WN_Bag | WN_BackBox);
+	}
+	sModel = MakeModel(&sBare, ePose, 0, mbBack);
 	cSeen = GetSeen(sModel);
 	cBare = RemoveOutline(cPixels);
 	psDest->sMoved = FindMoved(cBare, cSeen);
@@ -290,7 +510,11 @@ void CGameParts::CutLying(SCutPerson* psDest, const CPixels& cPixels) const
 			}
 		}
 	}
-	psDest->sHead = GetHeadJoint(mePerson, FP_Lying, 0, mbBack) + psDest->sMoved;
+	psDest->sHead = GetHeadJoint(mePerson, ePose, 0, mbBack) + psDest->sMoved;
+	if (IsFalling(ePose))
+	{
+		TakeFallenHead(psDest, ePose);
+	}
 }
 
 
@@ -817,7 +1041,7 @@ CSlotMap CGameParts::FindWhose(const SCutPerson* psCut, ECutPart ePart, EFigureP
 	{
 		cWhose = FindHeadPaints(psPart->cPixels, psCut->sHead, ePose);
 	}
-	if (mbBack && (ePart == CP_Top) && (ePose != FP_Lying))
+	if (mbBack && (ePart == CP_Top) && !IsCutWhole(ePose))
 	{
 		for (const SPixelOf<SNearPaint>& s : psPart->cPixels)
 		{
@@ -932,7 +1156,7 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose eP
 	aiNear[CP_Pack] = sHips.iHips;
 	aiNear[CP_Head] = sHead.iHips;
 	psDest->sJoints = {sHips.sHips + psCut->sMoved, sHips.iHips, asAt[CP_Head] - asAt[CP_Top], sHead.iHips - sHips.iHips};
-	if (mbBack && ((mePerson == PN_Gangman) || (mePerson == PN_Gangman2)) && (ePose != FP_Lying))
+	if (mbBack && ((mePerson == PN_Gangman) || (mePerson == PN_Gangman2)) && !IsCutWhole(ePose))
 	{
 		OpenCollar(psCut);
 	}
@@ -944,7 +1168,7 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose eP
 	{
 		BrightenHands(&psCut->as[CP_Top]);
 	}
-	cFront = FindInFront(psCut, ePose == FP_Lying);
+	cFront = FindInFront(psCut, IsCutWhole(ePose));
 	for (iPart = 0; iPart < (bHead ? CP_Max : CP_Head); iPart++)
 	{
 		cWhose = FindWhose(psCut, (ECutPart)iPart, ePose);
@@ -963,6 +1187,17 @@ void CGameParts::MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose eP
 				iNear = Lesser(iNear, GetGameNear(psFront->fNear, s.y - psCut->sMoved.y) - 1);
 			}
 			psDest->ac[iPart].Set(s.At() - asAt[iPart], {s.t.sPaint, uiWhose, ClampNear(128 + iNear - aiNear[iPart])});
+		}
+	}
+	if (IsFalling(ePose))
+	{
+		//It hangs over whatever's behind it, from either side.
+		for (const SPixelOf<SGamePaint>& s : psDest->ac[CP_Top])
+		{
+			if ((abs(s.x - psDest->sJoints.sHead.x) <= FALLEN_HEAD_REACH) && (abs(s.y - psDest->sJoints.sHead.y) <= FALLEN_HEAD_REACH))
+			{
+				psDest->sJoints.iHead = Greater(psDest->sJoints.iHead, s.t.iNear - 128 + FALLEN_HEAD_NEARER);
+			}
 		}
 	}
 }

@@ -328,7 +328,7 @@ void CPersonPreview::SetCorner(SPersonShown* psPerson, SInt32Vec2 sFeet)
 		msCorner.Init(sFeet.x - PREVIEW_FEET_X, sFeet.y - PREVIEW_FEET_Y);
 		return;
 	}
-	iUp = (psPerson->ePose == PO_Lying) ? PREVIEW_LYING_UP : PREVIEW_SITTING_UP;
+	iUp = ((psPerson->ePose == PO_Lying) || (psPerson->ePose == PO_Fallen)) ? PREVIEW_LYING_UP : PREVIEW_SITTING_UP;
 	iTop = Lesser(msOn.y + msOnFrom.y, sFeet.y - iUp);
 	iBottom = Greater(msOn.y + msOnTo.y, sFeet.y + PREVIEW_DOWN);
 	msCorner.x = msOn.x + (msOnFrom.x + msOnTo.x - PREVIEW_WIDTH) / 2;

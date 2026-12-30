@@ -254,7 +254,7 @@ void CPaintedEveryone::MendPersonsLegs(EPaintedPerson ePerson, int32 iPart)
 	}
 	if (iPart < FP_Max)
 	{
-		if (iPart != FP_Lying)
+		if (!IsCutWhole((EFigurePose)iPart))
 		{
 			MendSeam(&maasPoses[ePerson][1].ac[iPart], (EFigurePose)iPart, 0);
 		}
@@ -305,7 +305,7 @@ void CPaintedEveryone::CutPersonsParts(EPaintedPerson ePerson, int32 iPart)
 		{
 			cCutter.CutStep(psDest, GetStep(ePerson, (ePose == FP_Running) ? GT_Run : GT_Walk, iStep, iSide != 0), ePose, iStep);
 		}
-		else if (ePose != FP_Lying)
+		else if (!IsCutWhole(ePose))
 		{
 			cCutter.CutPose(psDest, GetPose(ePerson, ePose, iSide != 0), GetPaintedPose(ePerson, ePose));
 		}
@@ -357,9 +357,9 @@ void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
 			continue;
 		}
 		psCut = &maasCut[ePerson][iSide].as[iFrame];
-		if (ePose == FP_Lying)
+		if (IsCutWhole(ePose))
 		{
-			cParts.CutLying(psCut, GetPose(ePerson, FP_Lying, iSide != 0));
+			cParts.CutWhole(psCut, GetPose(ePerson, ePose, iSide != 0), ePose);
 		}
 		cParts.MakeFrame(&maasGame[ePerson][iSide].as[iFrame], psCut, GetPaintedPose(ePerson, ePose), GetFrameStep(iFrame), (ePose == FP_Standing) || (ePose == FP_Lying));
 		for (i = 0; IsOnlyHead(ePerson) && (i < CP_Max); i++)

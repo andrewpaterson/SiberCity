@@ -106,6 +106,72 @@ bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's just gone down falls the way they faced.  Nobody saw it if they weren't on their feet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddFall(uint16 uiWho)
+{
+	SPersonShown	sShown;
+	SFall			sFall;
+
+	if (mbRunningUp || (GetCreature(uiWho)->uiLife != CLF_Hurt) || (FindFall(uiWho) != NULL))
+	{
+		return;
+	}
+	if (!mcShown.FindShown(uiWho, &sShown) || sShown.bOn)
+	{
+		return;
+	}
+	sFall.uiTick = muiTicks;
+	sFall.uiWho = uiWho;
+	sFall.uiFacing = sShown.uiFacing;
+	masFalls.Add(&sFall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's been taken away, or is up again, didn't fall just now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassFalls(void)
+{
+	SHurt*	psHurt;
+	size	ui;
+
+	for (ui = masFalls.NumElements(); ui > 0; ui--)
+	{
+		psHurt = FindHurt(masFalls.Get(ui - 1)->uiWho);
+		if ((psHurt == NULL) || ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead)))
+		{
+			masFalls.RemoveAt(ui - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if nobody saw them go down.
+//
+//////////////////////////////////////////////////////////////////////////
+SFall* CCityBehaviour::FindFall(uint16 uiWho)
+{
+	size	ui;
+
+	for (ui = 0; ui < masFalls.NumElements(); ui++)
+	{
+		if (masFalls.Get(ui)->uiWho == uiWho)
+		{
+			return masFalls.Get(ui);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They're where they'd got to on their way, and nobody drives them or talks to them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -113,6 +179,7 @@ void CCityBehaviour::Stopped(uint16 uiWho)
 {
 	SLift*	psLift;
 
+	AddFall(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho))

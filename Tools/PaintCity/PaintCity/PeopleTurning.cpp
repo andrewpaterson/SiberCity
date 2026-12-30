@@ -168,6 +168,39 @@ static bool ShowArmed(CPeoplePictures* pcPeople, const SPersonWear* asWear, int3
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The four ways that somebody walks, one after another.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowFalling(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
+{
+	static const EPersonPose	aePoses[] = {PO_Standing, PO_FallingHit, PO_FallingKneeling, PO_FallingOnHands, PO_Fallen, PO_Lying};
+	SPersonPicture*				psPicture;
+	CSheet						cSheet;
+	int32						iPoses;
+	int32						i;
+	int32						iPerson;
+	bool						bResult;
+
+	iPoses = (int32)(sizeof(aePoses) / sizeof(EPersonPose));
+	cSheet.Init(CS_Max * iPoses * PERSON_PICTURE_WIDTH, iPeople * PERSON_PICTURE_HEIGHT);
+	cSheet.Fill(TURNING_BACKDROP);
+	for (iPerson = 0; iPerson < iPeople; iPerson++)
+	{
+		for (i = 0; i < CS_Max * iPoses; i++)
+		{
+			pcPeople->Restart();
+			psPicture = pcPeople->Draw(&asWear[iPerson], aePoses[i % iPoses], (uint8)(i / iPoses), 0, TH_None);
+			PutPicture(&cSheet, &psPicture->cColours, i * PERSON_PICTURE_WIDTH, iPerson * PERSON_PICTURE_HEIGHT);
+		}
+	}
+	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/falling.png");
+	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody with a gun, and its flash if bLit.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -432,5 +465,6 @@ static bool ShowPeople(int iArguments, char** aszArguments, ShowPeopleFunc fShow
 //////////////////////////////////////////////////////////////////////////
 bool ShowPeopleGoing(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowGoing); }
 bool ShowPeopleArmed(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowArmed); }
+bool ShowPeopleFalling(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowFalling); }
 bool ShowPeopleFiring(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowFiring); }
 
