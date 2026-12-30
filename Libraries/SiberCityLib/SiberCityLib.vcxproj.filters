@@ -552,6 +552,9 @@
     <ClCompile Include="CitySmoke.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="RoomSmoke.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

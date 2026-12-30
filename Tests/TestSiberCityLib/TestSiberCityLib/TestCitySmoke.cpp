@@ -334,7 +334,7 @@ void TestCitySmokeOverArea(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 600);
 	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
 	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
-	for (iKind = 0; iKind < SO_Max; iKind++)
+	for (iKind = 0; iKind < SO_Wisp; iKind++)		//All that are out of doors.
 	{
 		cAir.Init(&cMaker.mcGrid);
 		cSmoke.Init(&cMaker.mcGrid, true);

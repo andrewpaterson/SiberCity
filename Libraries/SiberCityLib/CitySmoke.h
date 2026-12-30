@@ -35,6 +35,9 @@ enum ESmokeKind
 	SO_White,		//Of chimneys.
 	SO_Wood,		//Of wood that burns in an oil drum: soft and grey.
 	SO_Oil,			//Of oil that does: thick and black.
+	SO_Wisp,		//Of a fire in a room, which has a chimney's worth of draught of its own: thin and short.
+	SO_Cooking,		//What rises from a wok or a cooker with somebody at it.
+	SO_Airing,		//What comes out of a smoky room into the street, by an open window or a fan.
 	SO_Max
 };
 
@@ -60,6 +63,15 @@ struct SSmokeKind
 };
 
 
+//A way out of a room for its smoke.
+enum ERoomExit
+{
+	RE_None,
+	RE_Window,		//While it's open.
+	RE_Fan,			//In a wall, while it's on.
+};
+
+
 //What it comes out of.
 struct SSmokeSource
 {
@@ -75,6 +87,12 @@ struct SSmokeSource
 	float32			fRises;		//how fast they rise,
 	float32			fThick;		//how thick they are,
 	float32			fLasts;		//and how much of their life they're seen for.
+	uint16			uiRoom;		//That it's in or comes out of, or CITY_NONE for all that's out of doors.
+	uint8			uiExit;		//ERoomExit, if it comes out of one.
+	uint32			uiWhich;	//Of its room's heats, or of the city's windows or fans.
+	float32			fNow;		//How much of it there is now, from 0 to 1.
+	int64			iOff;		//When it was last seen to have none, or INT64_MIN.
+	int64			iOn;		//The same for some, or -1.
 };
 
 
@@ -121,6 +139,9 @@ struct SSmokeFlame
 };
 
 
+class CCityBehaviour;
+
+
 //The steam and smoke of a city over an area of it.
 //
 //Smoke has no cells.  A puff is a point that rises, widens and goes with the air where it is, so that it goes from the street's fine
@@ -129,10 +150,14 @@ struct SSmokeFlame
 //
 //All of the puffs over a pixel are added up and mixed into it once, in a few flat thicknesses so that their edges are as crisp as
 //what's painted.  It's drawn after whatever else goes over the area, and behind what's nearer.
+//
+//In a room there's no wind.  Smoke goes up to the ceiling and along that to the nearest way out that there is, and what's in the air of
+//a room comes out into the street there.
 class CCitySmoke : public CAreaOver
 {
 protected:
 	CCityGrid*						mpcGrid;		//Not held.
+	CCityBehaviour*					mpcPeople;		//Who light what's in rooms.  Not held, and NULL if there's no smoke in them.
 	CAreaOver*						mpcUnder;		//What's drawn before it.  Not held, and may be NULL.
 	CArrayTemplate<SSmokeSource>	masSources;
 	CArrayTemplate<SSmokePlume>		masPlumes;
@@ -147,6 +172,7 @@ protected:
 public:
 	void			Init(CCityGrid* pcGrid, bool bBlack = false);		//Whether oil smokes black, or grey as wood does.
 	void			Kill(void);
+	void			AddRooms(CCityBehaviour* pcPeople);			//What burns and what's cooked on in rooms smokes as well.
 
 	void			Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, CAreaOver* pcUnder, CLiveFlames* pcFlames = NULL);
 	void			DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
@@ -163,6 +189,13 @@ protected:
 	void			FindSources(int32 x, int32 y);
 	ESmokeKind		FindKind(int32 x, int32 y, const SCityProp* psProp, uint32 uiOwn);
 	void			SetSourceApart(SSmokeSource* psSource);
+	void			AddRoomSource(uint32 uiHeat);
+	void			AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide);
+	SFloat32Vec3	GetExitPlace(ERoomExit eExit, int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fOut);
+	void			SetNow(SSmokeSource* psSource, int64 iNow);
+	float32			GetNow(SSmokeSource* psSource);
+	ERoomExit		FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit);
+	void			AskRoom(SSmokePuff* psPuff, SSmokeSource* psSource);
 	bool			IsShown(CCityArea* pcArea, SSmokeSource* psSource, int32 iReach);
 	SSmokePlume*	WantPlume(size uiSource);
 	void			MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMilliseconds);

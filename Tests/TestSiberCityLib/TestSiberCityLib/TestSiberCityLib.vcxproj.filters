@@ -75,6 +75,9 @@
     <ClCompile Include="TestFansDrawn.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestRoomSmoke.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestShotMarks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

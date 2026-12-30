@@ -791,6 +791,7 @@ void CCityWindow::MakeCity(void)
 	mcPanes.Init(&mcStore, &mcMaker.mcRooms);
 	mcAir.Init(&mcMaker.mcGrid);
 	mcSmoke.Init(&mcMaker.mcGrid);
+	mcSmoke.AddRooms(mpSimulation->GetBehaviour());
 	mbMade = true;
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);

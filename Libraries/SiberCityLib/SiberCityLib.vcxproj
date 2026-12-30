@@ -186,6 +186,7 @@
     <ClCompile Include="WindArrows.cpp" />
     <ClCompile Include="CityFires.cpp" />
     <ClCompile Include="CitySmoke.cpp" />
+    <ClCompile Include="RoomSmoke.cpp" />
     <ClCompile Include="CityWind.cpp" />
     <ClCompile Include="RoomAir.cpp" />
     <ClCompile Include="CityRoomAir.cpp" />

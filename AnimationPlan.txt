@@ -448,6 +448,9 @@ Part 2, heat and smoke:
     hottest over 50.
 21. Less smoke from fires indoors: a thin, short wisp, about a quarter of what's outdoors. It leans to an open window or a
     running fan, and comes out into the street there.
+    BUILT 2026-12-30: RoomSmoke.cpp. It goes up to the ceiling and along that to the way out, never through a wall. Woks
+    and cookers in use have a lighter wisp. What comes out into the street goes with the wind there, and there's as much of
+    it as the room is smoky.
 
 Part 3, fans and people:
 22. Real fans, each with a switch. They speed up, slow down and stand still. Those in walls blow heat and smoke out. The

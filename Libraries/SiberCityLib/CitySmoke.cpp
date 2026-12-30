@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SMOKE_REACH			36		//Game cells past the area's that a plume may come from and still be seen.
+#define ROOM_SMOKE_REACH	4			//The same for what's in a room.
 #define SMOKE_ASKS			200		//Milliseconds until a puff asks the air again, but
 #define SMOKE_YOUNG			400		//until it's this old
 #define SMOKE_YOUNG_ASKS	50		//it asks as often as this.
@@ -72,6 +73,9 @@ static const SSmokeKind	gasSmokeKinds[SO_Max] =
 	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0,	0.0f},
 	{7000,	100,	0.36f,	0.2f,	1.2f,	0.5f,	1.7f,	2.1f,	0.35f,	0.6f,	1.3f,	0.6f,	84,	24,	1.0f},
 	{7500,	90,		0.3f,	0.2f,	1.8f,	0.65f,	3.0f,	2.0f,	0.35f,	0.6f,	1.3f,	0.7f,	4,	36,	1.9f},
+	{3200,	100,	0.14f,	0.1f,	1.1f,	0.35f,	0.9f,	1.5f,	0.35f,	0.8f,	1.2f,	0.6f,	100,	24,	0.25f},
+	{2400,	120,	0.09f,	0.1f,	0.9f,	0.3f,	0.5f,	1.3f,	0.0f,	0.7f,	1.1f,	0.9f,	150,	18,	0.0f},
+	{3600,	120,	0.15f,	0.13f,	0.6f,	0.5f,	0.7f,	1.3f,	0.0f,	0.8f,	1.2f,	0.7f,	118,	24,	0.0f},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -95,6 +99,7 @@ void CCitySmoke::Init(CCityGrid* pcGrid, bool bBlack)
 
 	mpcGrid = pcGrid;
 	mpcUnder = NULL;
+	mpcPeople = NULL;
 	mbBlack = bBlack;
 	masSources.Init();
 	masPlumes.Init();
@@ -174,6 +179,12 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 			sSource.uiKind = (uint8)eKind;
 			sSource.uiPad = 0;
 			sSource.uiFire = GetFireNumber(mpcGrid, x, y, &psProps[ui]);
+			sSource.uiRoom = CITY_NONE;
+			sSource.uiExit = RE_None;
+			sSource.uiWhich = 0;
+			sSource.fNow = 1.0f;
+			sSource.iOff = INT64_MIN;
+			sSource.iOn = -1;
 			SetSourceApart(&sSource);
 			masSources.Add(&sSource);
 		}
@@ -277,10 +288,20 @@ void CCitySmoke::Find(CCityArea* pcArea, CCityAir* pcAir, int64 iMilliseconds, C
 	iReach = (pcArea->GetWidth() / CELL_HALF_WIDTH + pcArea->GetHeight() / CELL_HALF_HEIGHT) / 4 + SMOKE_REACH;
 	for (ui = 0; ui < masSources.NumElements(); ui++)
 	{
-		if (IsShown(pcArea, masSources.Get(ui), iReach))
+		psSource = masSources.Get(ui);
+		if (!IsShown(pcArea, psSource, (psSource->uiRoom == CITY_NONE) ? iReach : iReach - SMOKE_REACH + ROOM_SMOKE_REACH))
 		{
-			WantPlume(ui)->bWanted = true;
+			continue;
 		}
+		if (psSource->uiRoom != CITY_NONE)
+		{
+			SetNow(psSource, iMilliseconds);
+			if ((psSource->iOn < 0) || (iMilliseconds - psSource->iOn > gasSmokeKinds[psSource->uiKind].iLife))
+			{
+				continue;
+			}
+		}
+		WantPlume(ui)->bWanted = true;
 	}
 	for (ui = masPlumes.NumElements(); ui > 0; ui--)
 	{
@@ -406,6 +427,7 @@ void CCitySmoke::BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNu
 	fSurge = (float32)(0.32 * sin(fSlow * 2.0 * 3.14159265) + 0.18 * sin(fQuick * 2.0 * 3.14159265));
 	psPuff->fSize = (0.8f + ((psPuff->uiOwn >> 16) & 63) / 150.0f) * (1.0f + fUneven * (0.8f * fSurge + 0.5f * (GetSmokePart(psPuff->uiOwn, 1) - 0.5f)));
 	psPuff->fThick = fmaxf(SMOKE_LEAST_THICK, 1.0f + fUneven * (1.5f * fSurge + 0.6f * (GetSmokePart(psPuff->uiOwn, 2) - 0.5f)));
+	psPuff->fThick *= (iBorn > psSource->iOff) ? psSource->fNow : 0.0f;
 }
 
 
@@ -451,7 +473,7 @@ void CCitySmoke::LeanPuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* 
 	float32			fStrong;
 	float32			fLean;
 
-	if (gasSmokeKinds[psSource->uiKind].fInFlame <= 0.0f)
+	if ((gasSmokeKinds[psSource->uiKind].fInFlame <= 0.0f) || (psSource->uiRoom != CITY_NONE))
 	{
 		return;
 	}
@@ -486,6 +508,11 @@ void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pc
 	float32				fCeiling;
 	int32				i;
 
+	if ((psSource->uiRoom != CITY_NONE) && (psSource->uiExit == RE_None))
+	{
+		AskRoom(psPuff, psSource);
+		return;
+	}
 	psKind = &gasSmokeKinds[psSource->uiKind];
 	sFine.Init((int32)(psPuff->sPlace.x / FINE_CELL_METRES), (int32)(psPuff->sPlace.y / FINE_CELL_METRES), (int32)(psPuff->sPlace.z / FINE_CELL_METRES));
 	sAir = (iNow - iAt <= SMOKE_NOW) ? pcAir->GetAir(sFine, iNow) : pcAir->GetWind(sFine, iAt);
@@ -647,7 +674,7 @@ void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fA
 	psKind = &gasSmokeKinds[psSource->uiKind];
 	fFine = 1.0f / FINE_CELL_METRES;
 	fLife = psKind->iLife * 0.001f * psSource->fLasts;
-	if (fAge >= fLife)
+	if ((fAge >= fLife) || (fThick <= 0.0f))
 	{
 		return;
 	}
