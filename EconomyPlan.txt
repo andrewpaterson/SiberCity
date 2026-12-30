@@ -124,6 +124,12 @@ With all four steps, the mends below and what the other sessions had put on main
   and 9.0 with them. With what came from main it's 6.3. The 2.62 ms from before were on the clock, which can't be compared
   while other programs run.
 
+Checked again with what came on main later the same day (people send for food, children go along):
+- Hungry in week four: 51 in city 5, 76 in city 6, 70 in city 7 and 70 in city 8. The big city wasn't run again.
+- At work: 424, 367, 268 and 384. Every household was whole and the money added up.
+- City 7 crashed in its second week. A gang had taken on a rubbish collector who was emptying bins, so they had no post while
+  they were still at it. A round ends at its next step now if its post is gone (CCityBehaviour::HasLostRound).
+
 Why people got stuck
 --------------------
 It was the traffic, and not the toilets. It came in city 5 in week ten this time, and 240 never got to bed or to a toilet.
