@@ -390,7 +390,9 @@ Part 1, windows:
     - A works' shutter and a shut shop's were the same pattern below, so works had shop windows after step 8. It's mended.
 11. Cellophane adverts inside 1 in 4 of the big windows of shops and works, fewer in offices and none in homes. The room
     shows through them, and they glow when the light's on. Neighbours differ, some go over several panes, and some are
-    faded or peeling. They're drawn in code from the neon signs' words and pictures.
+    faded or peeling. They're drawn in code from the neon signs' words and pictures. BUILT 2026-12-30 (AdvertPainter.cpp):
+    1 in 16 in offices. There are 16 for shops, 16 for works and 4 for offices, and no two windows beside, over or under
+    each other have the same one. The signs' strokes are the library's now (NeonDesigns.cpp), and PaintCity uses them too.
 12. Blinds that are real: down while somebody's asleep or undressed, and up otherwise. Boarded windows stay boarded.
 13. From inside too: a cut-away room's far windows show the street instead of painted night.
 14. You look at it, by day and at night, before anything opens.

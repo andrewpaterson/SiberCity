@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "AreaChanges.h"
 #include "PanePainter.h"
+#include "PanePictures.h"
 
 
 #define PANE_BAR_COLOUR		0x31444c
@@ -155,7 +156,7 @@ void CPanePainter::PaintBars(const SPaneLayout* psLayout)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Crossed wires, so thin that they're only some of a pixel.
+// Crossed wires, so thin that they're only some of a pixel.  They're not seen over an advert, that light comes through less.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPanePainter::PaintWire(const SPaneBox* psPane)
@@ -167,7 +168,7 @@ void CPanePainter::PaintWire(const SPaneBox* psPane)
 	{
 		for (x = psPane->iLeft; x < psPane->iRight; x++)
 		{
-			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0))
+			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0) && (Get8BitAlphaColour(mpasDest[y * GLASS_WIDTH + x]) == Get8BitAlphaColour(GetPaneTint(PL_Lit))))
 			{
 				SetPixel(psPane, x, y, SetAlpha(GetColour(PANE_WIRE_COLOUR), PANE_WIRE_ALPHA));
 			}
@@ -253,12 +254,20 @@ void CPanePainter::PaintPatch(const SPaneBox* psPane)
 //////////////////////////////////////////////////////////////////////////
 void CPanePainter::PaintReplaced(const SPaneBox* psPane)
 {
-	ARGB32	sTint;
+	ARGB32*	psPixel;
 	ARGB32	sNew;
+	int32	x;
+	int32	y;
 
-	sTint = mpasDest[psPane->iTop * GLASS_WIDTH + psPane->iLeft];
-	sNew = MixColour(SetAlpha(GetColour(gauiNewGlass[GetPick(sizeof(gauiNewGlass) / sizeof(uint32))]), 128), SetAlpha(sTint, 255));
-	Fill(psPane, SetAlpha(sNew, Get8BitAlphaColour(sTint)));
+	sNew = SetAlpha(GetColour(gauiNewGlass[GetPick(sizeof(gauiNewGlass) / sizeof(uint32))]), 128);
+	for (y = psPane->iTop; y < psPane->iEnd; y++)
+	{
+		for (x = psPane->iLeft; x < psPane->iRight; x++)
+		{
+			psPixel = &mpasDest[y * GLASS_WIDTH + x];
+			*psPixel = SetAlpha(MixColour(sNew, *psPixel), Get8BitAlphaColour(*psPixel));
+		}
+	}
 }
 
 

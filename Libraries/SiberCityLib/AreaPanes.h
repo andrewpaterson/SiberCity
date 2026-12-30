@@ -44,6 +44,7 @@ struct SAreaPane
 	uint16			uiRoom;			//The room they're windows of, or CITY_NONE.
 	uint8			uiLook;			//Its building's.
 	uint32			uiOwn;			//A number of its own, so that no two that are alike change together.
+	uint32			uiPanes;		//Which panes, and advert, it has: see GetPanesNumber.
 	const ARGB32*	apasPictures[CS_Max];		//How each side's windows are now, as CPanePictures has them.
 };
 

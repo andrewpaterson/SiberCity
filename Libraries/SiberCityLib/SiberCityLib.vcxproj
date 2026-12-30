@@ -212,6 +212,7 @@
     <ClCompile Include="PanePictures.cpp" />
     <ClCompile Include="NeonDesigns.cpp" />
     <ClCompile Include="PanePainter.cpp" />
+    <ClCompile Include="AdvertPainter.cpp" />
     <ClCompile Include="WindowGlass.cpp" />
     <ClCompile Include="SwayPicture.cpp" />
     <ClCompile Include="WeldSparks.cpp" />
@@ -408,6 +409,7 @@
     <ClInclude Include="PanePictures.h" />
     <ClInclude Include="NeonDesigns.h" />
     <ClInclude Include="PanePainter.h" />
+    <ClInclude Include="AdvertPainter.h" />
     <ClInclude Include="WindowGlass.h" />
     <ClInclude Include="SwayPicture.h" />
     <ClInclude Include="WeldSparks.h" />

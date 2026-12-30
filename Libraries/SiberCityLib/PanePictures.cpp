@@ -18,7 +18,8 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "PanePainter.h"
+#include "AdvertPainter.h"
+#include "AreaChanges.h"
 #include "PanePictures.h"
 
 
@@ -81,12 +82,25 @@ ARGB32 GetPaneTint(EPaneLight eLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What uiOwn is for a storey of a game cell's wall, and a few more for another side of it.  It's odd in one and even in the next, along a wall
+// and up it, so that no two next to each other are of the same kind, or have the same advert.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetPanesNumber(uint16 uiX, uint16 uiY, uint16 uiLevel)
+{
+	return GetOwnNumber(uiX, uiY, uiLevel) * 2 + ((uint32)(uiX + uiY + uiLevel / LEVELS_IN_STOREY) & 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // uiOwn is the place's own number, and any place with the same one has the same panes, whatever the light.  Only one thread may ask.
 //
 //////////////////////////////////////////////////////////////////////////
 const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn)
 {
 	CPanePainter	cPainter;
+	CAdvertPainter	cAdverts;
 	ARGB32**		ppasPicture;
 	uint32			uiKind;
 	int32			i;
@@ -100,6 +114,7 @@ const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, u
 		{
 			(*ppasPicture)[i] = GetPaneTint(eLight);
 		}
+		cAdverts.Paint(*ppasPicture, psGlazing->eGlazing, GetAdvert(psGlazing->eGlazing, uiKind), gaiLightPercents[eLight]);
 		cPainter.Paint(*ppasPicture, psGlazing->eGlazing, uiKind);
 	}
 	return *ppasPicture;

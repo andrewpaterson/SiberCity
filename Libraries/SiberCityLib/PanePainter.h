@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //A pane at the most in each of as many columns and rows.
 #define PANE_COLUMNS	4
 #define PANE_ROWS		8
+#define PANE_KINDS		64		//Of each window, as different places have different panes cracked, patched or replaced, and different adverts.
 
 
 //Some of a storey, as an SGlassBox is.

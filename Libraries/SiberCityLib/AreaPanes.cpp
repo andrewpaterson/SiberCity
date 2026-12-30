@@ -199,6 +199,7 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 		sPane.uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
 		sPane.uiLook = mpcStore->GetLook(psShown->uiPicture);
 		sPane.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
+		sPane.uiPanes = GetPanesNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		masPanes.Add(&sPane);
 	}
 }
@@ -216,7 +217,7 @@ const ARGB32* CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGla
 	int32	iFrame;
 
 	bLit = (psPane->uiRoom != CITY_NONE) ? pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom) : psGlazing->bLit;
-	uiPanes = MixNumber(psPane->uiOwn + eSide);
+	uiPanes = psPane->uiPanes + (uint32)eSide * 2;
 	if (psGlazing->eGlazing == GZ_Shop)
 	{
 		iFrame = GetShopFrame(psPane->uiOwn, iTick);

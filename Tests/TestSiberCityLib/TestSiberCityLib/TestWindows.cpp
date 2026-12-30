@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/AdvertPainter.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/PanePainter.h"
@@ -30,6 +31,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WINDOWS_AREA_HIGH	360
 #define WINDOWS_FLAT_COLOUR	0x4080c0
 #define WINDOWS_NEAR		(1 << 28)
+#define WINDOWS_ADVERTS		16
+#define WINDOWS_ADVERT_CELLS	64
 
 
 //Something of one colour over all of an area, as near as it's told to be.
@@ -372,6 +375,134 @@ void TestWindowPanes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void PaintAdvert(ARGB32* pasDest, EGlazing eGlazing, int32 iAdvert, EPaneLight eLight)
+{
+	CAdvertPainter	cPainter;
+	int32			i;
+
+	for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+	{
+		pasDest[i] = GetPaneTint(eLight);
+	}
+	cPainter.Paint(pasDest, eGlazing, iAdvert, (eLight == PL_Lit) ? 100 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of a kind of window's adverts is like no other, is seen through, is where it is whatever the light, and is far brighter with one behind it.  Some
+// are on one pane and some go over several.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckAdverts(EGlazing eGlazing)
+{
+	const SPaneLayout*	psLayout;
+	ARGB32				aasLit[WINDOWS_ADVERTS][GLASS_WIDTH * GLASS_HEIGHT];
+	ARGB32				asDark[GLASS_WIDTH * GLASS_HEIGHT];
+	int64				iBright;
+	int64				iUnlit;
+	int32				iAdvert;
+	int32				iOther;
+	int32				iMoved;
+	int32				iSolid;
+	int32				iPanes;
+	int32				iOne;
+	int32				i;
+
+	psLayout = GetPaneLayout(eGlazing);
+	AssertTrue(GetNumAdverts(eGlazing) <= WINDOWS_ADVERTS);
+	iMoved = 0;
+	iSolid = 0;
+	iOne = 0;
+	for (iAdvert = 0; iAdvert < GetNumAdverts(eGlazing); iAdvert++)
+	{
+		PaintAdvert(aasLit[iAdvert], eGlazing, iAdvert, PL_Lit);
+		PaintAdvert(asDark, eGlazing, iAdvert, PL_Dark);
+		iBright = 0;
+		iUnlit = 0;
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		{
+			iMoved += (Get8BitAlphaColour(aasLit[iAdvert][i]) != Get8BitAlphaColour(asDark[i])) ? 1 : 0;
+			iSolid += (Get8BitAlphaColour(aasLit[iAdvert][i]) == 255) ? 1 : 0;
+			if (aasLit[iAdvert][i] != GetPaneTint(PL_Lit))
+			{
+				iBright += GetBrightest(aasLit[iAdvert][i]);
+				iUnlit += GetBrightest(asDark[i]);
+			}
+		}
+		AssertTrue(iBright > iUnlit * 2);
+		for (iOther = 0; iOther < iAdvert; iOther++)
+		{
+			AssertTrue(memcmp(aasLit[iAdvert], aasLit[iOther], sizeof(asDark)) != 0);
+		}
+		iPanes = 0;
+		for (i = 0; i < psLayout->iColumns * psLayout->iRows; i++)
+		{
+			iPanes += (CountMarked(aasLit[iAdvert], psLayout, i % psLayout->iColumns, i / psLayout->iColumns, GetPaneTint(PL_Lit)) > 0) ? 1 : 0;
+		}
+		AssertTrue(iPanes > 0);
+		iOne += (iPanes == 1) ? 1 : 0;
+	}
+	AssertInt(0, iMoved);
+	AssertInt(0, iSolid);
+	AssertTrue(iOne < GetNumAdverts(eGlazing));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// 1 in 4 of the windows of shops and works have an advert, fewer of offices' and none of homes', and no two next to each other have the same one.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowAdverts(void)
+{
+	int32	aiHave[GZ_Max];
+	int32	iGlazing;
+	int32	iWindows;
+	int32	iSame;
+	uint16	x;
+	uint16	y;
+	uint16	uiLevel;
+	uint32	uiKind;
+
+	memset(aiHave, 0, sizeof(aiHave));
+	iWindows = 0;
+	iSame = 0;
+	for (uiLevel = 0; uiLevel < 4 * LEVELS_IN_STOREY; uiLevel++)
+	{
+		for (y = 0; y < WINDOWS_ADVERT_CELLS; y++)
+		{
+			for (x = 0; x < WINDOWS_ADVERT_CELLS; x++)
+			{
+				uiKind = GetPanesNumber(x, y, uiLevel) % PANE_KINDS;
+				AssertInt((int32)uiKind, (int32)(GetPanesNumber(x, y, uiLevel / LEVELS_IN_STOREY * LEVELS_IN_STOREY) % PANE_KINDS));
+				iSame += (uiKind == GetPanesNumber(x + 1, y, uiLevel) % PANE_KINDS) ? 1 : 0;
+				iSame += (uiKind == GetPanesNumber(x, y + 1, uiLevel) % PANE_KINDS) ? 1 : 0;
+				iSame += (uiKind == GetPanesNumber(x, y, uiLevel + LEVELS_IN_STOREY) % PANE_KINDS) ? 1 : 0;
+				for (iGlazing = 0; iGlazing < GZ_Max; iGlazing++)
+				{
+					aiHave[iGlazing] += (GetAdvert((EGlazing)iGlazing, uiKind) != NO_ADVERT) ? 1 : 0;
+				}
+				iWindows++;
+			}
+		}
+	}
+	AssertInt(0, iSame);
+	AssertInt(0, aiHave[GZ_Small] + aiHave[GZ_Band] + aiHave[GZ_Tall]);
+	AssertTrue((aiHave[GZ_Shop] > iWindows * 23 / 100) && (aiHave[GZ_Shop] < iWindows * 27 / 100));
+	AssertInt(aiHave[GZ_Shop], aiHave[GZ_Works]);
+	AssertTrue((aiHave[GZ_Office] > 0) && (aiHave[GZ_Office] < aiHave[GZ_Shop] / 2));
+	CheckAdverts(GZ_Shop);
+	CheckAdverts(GZ_Works);
+	CheckAdverts(GZ_Office);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of the pixels that windows are over aren't the colour that one, or some, of them would make of one that's flat.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -455,7 +586,7 @@ void TestWindowsDrawn(void)
 					bLit = pSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
-					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, MixNumber(psPane->uiOwn + iSide)), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
+					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}
 			pOne->Draw(&cPanes);
@@ -639,6 +770,7 @@ void TestWindows(void)
 	TestWindowWalls();
 	TestWindowHoles();
 	TestWindowPanes();
+	TestWindowAdverts();
 	TestWindowsDrawn();
 	TestWindowsClear();
 	ImageChannelDescriptorKill();

@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PANE_PICTURES_H__
 #define __PANE_PICTURES_H__
 #include "ColourPicture.h"
+#include "PanePainter.h"
 #include "PictureStore.h"
 #include "WindowGlass.h"
 
@@ -37,12 +38,9 @@ enum EPaneLight
 };
 
 
-#define PANE_KINDS	32		//Of each window, as different places have different panes cracked, patched or replaced.
-
-
 //How windows are over what's seen through them: a storey of a wall, GLASS_WIDTH by GLASS_HEIGHT, seen from straight in front, of which only
-//what's glass is used.  Its colours are as see-through as they are, and a big window's bars and patches aren't at all.  Each is made when it's
-//first asked for.
+//what's glass is used.  Its colours are as see-through as they are, and a big window's bars and patches aren't at all.  Some big windows have an
+//advert inside.  Each is made when it's first asked for.
 class CPanePictures
 {
 protected:
@@ -59,6 +57,7 @@ public:
 
 
 ARGB32	GetPaneTint(EPaneLight eLight);
+uint32	GetPanesNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 
 
 #endif // __PANE_PICTURES_H__
