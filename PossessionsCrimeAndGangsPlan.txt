@@ -1,6 +1,6 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
 Next: a list of who died, where and of what, when it's wanted
-Waiting on the user: one question (people without work), and the go-ahead for the pictures that aren't painted
+Waiting on the user: the go-ahead for the pictures that aren't painted
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -503,7 +503,8 @@ How it's built, one step at a time:
    - Three stolen vans and two cars that were sold on: a family's people do few of the car thefts.
    - The big city takes 2.62 ms a tick with 12,000 people, against 2.50 ms before parts 12 and 13, so 5% more. It's
      spread over everything, as people do more, and not any one thing that could be made faster.
-   - More go hungry each week, with gangs or without. See "Questions for you".
+   - More go hungry each week, with gangs or without. EconomyPlan.txt has why, and what's
+     being done about it.
 
 New pictures
 ============
@@ -569,6 +570,10 @@ On 2026-12-29:
   too.
 - Knives and pipes are seen when they're drawn, and a shot has a flash.
 
+On 2026-12-30:
+- The city pays people without work a little each week out of its tax, enough for plain food. That and the rest of the
+  city's economy are in EconomyPlan.txt.
+
 Still to come, when you want it
 ===============================
 - A list of who died, where and of what.
@@ -582,12 +587,7 @@ Seen and left alone
 
 Questions for you
 =================
-1. People without work run out of money and go hungry, and there are more of them each week. In a big city 424 of 12,000
-   were hungry in the evening in the first week and 1,087 in the fourth, about one in seven of them children. By then
-   over a quarter of its households have next to nothing. It's the same without gangs. What should they live on?
-   (a) The city pays them a little each week out of its tax, enough for plain food. (Recommended)
-   (b) A kitchen that gives a free meal, in the slums and by the stations.
-   (c) Nothing: they beg, steal or leave by train.
+None are open.
 
 Parts 1 to 4, as they were planned
 ==================================

@@ -1,0 +1,136 @@
+Status: in progress 2026-12-30 - food money and keeping one's work are built; four steps are left
+Next: step 1, something to eat at work
+Waiting on the user: the word to start the rest
+
+SiberCity Economy Plan
+======================
+
+What it is
+----------
+- The city isn't short of money. It doesn't reach those who need it, because too few have work and some cities spend
+  more than they collect. It comes from PossessionsCrimeAndGangsPlan.txt, whose last question was what people without
+  work should live on.
+- The user decided on 2026-12-30:
+  - The city pays people without work a little each week out of its tax, enough for plain food.
+  - All four mends are to be built, in this order and each measured: stop the sackings, make more jobs, balance the
+    city's books, and keep the food money as a safety net. Then they asked to stop at a good point and for this plan.
+- The numbers further down are Claude's, to change on the user's word.
+
+What was found
+--------------
+Measured on 2026-12-30 in cities of 192 by 192 cells and 2,000 asked for (seeds 5 to 8), and in the big one of 576 by
+576 and 12,000 (seed 11).
+- There aren't enough jobs. Of 1,693 who are grown in city 6, 760 have no work at the start, of 1,289 in city 8 353,
+  and of 8,884 in the big city 2,951.
+- 57 desk workers in city 6 lost their work in four days, 56 of them for lateness. They came to work on time and
+  hungry, walked for hours to a place to eat, and came back three to six hours later.
+- City 6's money grew from 2.1 to 2.9 million in six weeks, and its firms have over a million of it. Its homes with
+  less than 30 went from 31 to 550 in five weeks.
+- Few businesses fail: 2 to 4 of 255 there owed money. Works and offices are paid from outside the city for whatever
+  the city itself doesn't buy, so they never go short.
+- City 8's purse went from 764,000 to 200,000 in debt in ten weeks, as tax only moves by 1 of 100 a week. Cities 5 and
+  7 gained.
+
+Built
+=====
+In ProceduralLib (CommonLibraries), "food money for homes with next to nothing, and people keep their work", and in
+SiberCityLib, "People eat and go to the toilet at home before a day's work". None of it changes what's saved.
+- Food money (CPersonWorld::GetFoodMoney, paid in PassWeek after the rent): 84 a week, which is three meals a day at
+  4, for each in a home who has no pay and no pension, children too. A home with two weeks of it for everybody gets
+  none. Nor does anybody in prison.
+- Ready in time (GetToBeReady): getting dressed is counted when they work out when to leave, and so are breakfast
+  (CCityBehaviour::FindBreakfast) for whoever's hungry with food at home, and the toilet (GoesFirst) for whoever has
+  50 minutes to go or serves at a stall.
+- No going far for a meal in one's hours (HasTimeFor, OUT_STARVING): 170 minutes there and back at most, however
+  hungry.
+- Nearer work (LookNearer): every fifth day, whoever has over 90 minutes to go changes to an empty post that's no more
+  than half as far and pays three quarters as much.
+
+Measured after it
+-----------------
+- 6 desk workers of city 6 lost their work in four days, and not 57, and their places stay filled.
+- At work at the evening count in week four, before and after it: 405 and 525 in city 5, 316 and 405 in city 6, 248
+  and 277 in city 7, 346 and 370 in city 8.
+- Hungry then, before and after it: 95 and 221 in city 5, 121 and 175 in city 6, 132 and 138 in city 7, 111 and 107 in
+  city 8. Both have the food money. Without it city 6 had 247 and city 8 had 158.
+- So hunger rose in two of the four. It's likely to be those at work who have nothing to eat near by and no longer
+  walk off to find it, but that hasn't been looked at.
+- Not run with it yet: the big city, and more than four weeks.
+
+Still to build
+==============
+1. Something to eat at work
+---------------------------
+- Find out who's hungry in cities 5 and 6, where they are, and whether they have money and food at home.
+- If it's as I think, whoever has food at home takes a meal along to work and eats it in the middle of their hours.
+  PAC_Lunch already does that for those who drive (CPersonWorld::EatLunch), and it costs PRICE_OF_MEAL.
+- Whoever has no kitchen buys one from the machine or the stall that's nearest to home or work.
+- Done when no more are hungry in any of the four than before the sackings were mended: 95, 121, 132 and 111.
+
+2. More jobs
+------------
+- Each week, after CCityBehaviour::PassBusinesses, those who own a firm or a shop and have money put by take people on
+  at desks and machines that nobody works at. Most offices have some that were never filled
+  (CCityFounding::AddVacancies).
+- Whoever lives nearest and has no work gets it, if it's no more than 90 minutes away. No more than two a week at one
+  place.
+- An owner keeps two weeks' costs in hand. A shop only takes somebody on out of what it made last week.
+- It stops when one in ten of those who could work is without, and adds at most one post to every 15 in a week.
+- EconomyPlan\Hiring.cpp.txt is a draft of all of it. It's never been compiled or run. It needs in CityBehaviour.h:
+  - struct SOpening { uint16 uiArea; uint8 uiKind; uint8 uiShift; uint32 uiSpot; SInt32Vec2 sDoor; };
+  - PassHiring, FindJobless, GetCorporationsSpare, GetToHireWith, FindOpenings, FindOpeningsIn and TakeOnNear;
+  - and CityHiring.cpp in SiberCityLib's .vcxproj and .filters, under Source\Simulation.
+- Works and offices are paid from outside for more people too, so see that this doesn't only pour money in: how much
+  the whole city has each week, before and after.
+- Tests: somebody near is taken on where there's money, nobody where there's none, at a shop that made a loss, at a
+  place that's waiting for somebody already, or once one in ten is without.
+
+3. The city's books
+-------------------
+- Tax moves by up to 3 of 100 a week (CCityMoney::SetTax) when the city loses money or has far too much, and stays
+  from 8 to 25.
+- Rich owners pay tax on their share of the profits, at the same rate (CCityMoney::ShareProfit and ShareCorporations).
+- Pensions and food money are always paid first. The city takes nobody on while it's poor, as now.
+- Done when no city is in debt after ten weeks.
+
+4. Check it all
+---------------
+- Whether people still get stuck in city 8. Before the sackings were mended, but with the food money, about 300 stood
+  on their way to a toilet in weeks nine and ten and 671 were hungry. Without the food money that hadn't happened.
+  Nobody knows why yet.
+- Ten weeks of cities 5 to 8 and four weeks of the big one: at work, hungry and how many of those are children, the
+  city's money, shops shut, owners' money, and that every household's whole and the money adds up.
+- How fast it is: the big city took 2.62 ms a tick before any of this.
+- The docs, this plan's status lines, and every Windows suite.
+
+Done when
+=========
+- No more than one in ten of those who could work is without, or I say why not.
+- Fewer are hungry in each city in week four than there were before the food money: 247 in city 6, 158 in city 8, and
+  1,087 in the big city.
+- No city is in debt after ten weeks, few businesses fail, and the money adds up.
+
+To go on with it on another computer
+====================================
+- It needs both repositories: SiberCity's main and CommonLibraries' master, side by side in one folder. What's built
+  here is in both, so pull both.
+- Read CommonLibraries\CLAUDE.md first for how the code is written, built and committed.
+- Tests, Release x64 with MSVC: CommonLibraries\Tests\TestProceduralLib\TestProceduralLib.sln, and
+  Tests\TestSiberCityLib\TestSiberCityLib.sln, whose program runs one suite if it's given its name. Every suite before
+  anything goes on main, and TestCityDeciding, TestCityThreads and TestCityDrives in Debug as well.
+- Nothing's pushed without the user's word, and there's no Co-Authored-By line on commits.
+- Any change to what's saved needs the next CITY_FILE_VERSION, 64 by now (CityFormat.h).
+- The folder EconomyPlan has the programs that the numbers above are from, as text. They're quick work and not built
+  by any project. Each is one file to build by itself against the test's libraries (TestLib, ThreadLib, BaseLib,
+  StandardLib, SupportLib, ProceduralLib and SiberCityLib), and each says what it's given at its top:
+  - Month: week by week, who's at work, asleep and hungry and how poor, the city's money, crimes and what doesn't add
+    up. `Month 6 192 2000 28 3` is city 6 for four weeks.
+  - Books: each week, who has the money, what came from outside, and how many posts and people without work there are.
+  - Churn: who gets and loses a post, and why.
+  - Late: everybody's way to work, by how late they are.
+  - Morning: what those who are very late did, line by line.
+- The folder goes when the plan's finished.
+
+Questions for you
+=================
+None are open.

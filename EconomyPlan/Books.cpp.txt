@@ -1,0 +1,17 @@
+#include <algorithm>
+#include <map>
+#include <vector>
+#include <stdio.h>
+#include <stdlib.h>
+#include "commonn.h"
+//books <seed> <size> <people> <weeks> <threads>: each week who has the money, what came from outside, how many grown people have no work, and how many posts nobody has
+int __cdecl main(int n,char**a){ (void)n; gcLogger.Init((const char*)NULL); TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit(); ImageChannelDescriptorInit(); CCityMaker& m=*new CCityMaker; m.Init(); int W=atoi(a[2]); m.Make(atoi(a[1]),W,W);
+ Ptr<CCitySimulation> s=OPMalloc<CCitySimulation>(&m,(uint16)(7*60),(size)atoi(a[3]),(size)(atoi(a[3])/30),atoi(a[5])); CCityBehaviour*B=s->GetBehaviour(); CHouseholds*H=B->GetHouseholds(); CCityMoney*M=B->GetMoney(); int away0=0;
+ for(int w=0;w<=atoi(a[4]);w++){ if(w)for(int t=0;t<(w==1?6*1440+16*60:7*1440)*20;t++)s->Tick();
+  long long hh=0,till=0,corp=0,shopt=0,shopc=0,wkt=0,wkc=0,gang=0; int owe=0,places=0; for(uint16 h=0;h<H->NumHouseholds();h++)if(H->Get(h)->uiPeople)hh+=H->Get(h)->iMoney;
+  for(int u=0;u<65535;u++){SPlaceBook*p=M->GetPlace((uint16)u); if(!p)continue; places++; till+=p->iTill; owe+=p->iTill<0; if(B->GetParts()->pcHomes->GetArea((uint16)u)->uiArea==HA_Shop){shopt+=p->iTakings;shopc+=p->iCosts;}else{wkt+=p->iTakings;wkc+=p->iCosts;}}
+  for(size c=0;c<M->NumCorporations();c++)corp+=M->GetCorporation((uint16)c)->iMoney; for(uint8 g=0;g<B->NumGangs();g++)gang+=B->GetGang(g)->iMoney; SCityPurse*c=M->GetCity();
+  int grown=0,idle=0,old=0,post=0,empty=0; long long wages=0,rents=0,pens=0; for(uint16 q=0;q<B->NumWhos();q++){if(B->IsGone(q))continue; int g=B->GetCreature(q)->uiAge; if(g==CAG_Old)old++; if(g==CAG_Grown){grown++;idle+=B->GetPerson(q)->uiPost==BEHAVIOUR_NONE;}}
+  for(uint16 q=0;q<B->NumPosts();q++){SPost*p=B->GetPost(q); if(!p->uiWage)continue; post++; if(p->uiWho==BEHAVIOUR_NONE)empty++; else wages+=p->uiWage;}
+  for(uint16 h=0;h<H->NumHouseholds();h++)if(H->Get(h)->uiPeople&&H->Get(h)->uiDwelling!=BEHAVIOUR_NONE)rents+=H->GetDwelling(H->Get(h)->uiDwelling)->uiRent;
+  int net=c->iFromAway-c->iToAway; printf("%s week %d: homes %lld, tills %lld (%d of %d owe), firms %lld, city %d, gangs %lld, all %lld; from outside less to it %d; shops took %lld paid %lld, others took %lld paid %lld; city took %d paid %d tax %d; grown %d without work %d, old %d; posts %d empty %d, wages a day %lld, rents a week %lld\n",a[1],w,hh,till,owe,places,corp,c->iMoney,gang,hh+till+corp+c->iMoney+gang,net-away0,shopt,shopc,wkt,wkc,c->iTakings,c->iCosts,c->uiTax,grown,idle,old,post,empty,wages,rents); away0=net; fflush(stdout); } _exit(0);}

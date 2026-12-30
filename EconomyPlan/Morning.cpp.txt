@@ -1,0 +1,18 @@
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
+#include <stdio.h>
+#include <stdlib.h>
+#include "commonn.h"
+struct CB : public CCityBehaviour { using CCityBehaviour::GetWayToPost; using CPersonWorld::GetSpare; using CCityBehaviour::GetToBeReady; using CPersonWorld::IsDue; using CPersonWorld::IsJob; using CPersonWorld::GetShiftMinute; using CPersonWorld::IsWorking; using CCityBehaviour::mcWalkers; };
+//morning <seed> <size> <people> <from day> <days> <threads> <late> <show>: what people who are later than <late> did, from three hours before their hours, a line for each change
+int __cdecl main(int n,char**a){ (void)n; gcLogger.Init((const char*)NULL); TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit(); ImageChannelDescriptorInit(); CCityMaker& m=*new CCityMaker; m.Init(); int W=atoi(a[2]); m.Make(atoi(a[1]),W,W);
+ Ptr<CCitySimulation> s=OPMalloc<CCitySimulation>(&m,(uint16)(7*60),(size)atoi(a[3]),(size)(atoi(a[3])/30),atoi(a[6])); CB*B=(CB*)s->GetBehaviour(); int F=atoi(a[4]),D=atoi(a[5]);
+ int N=B->NumWhos(); std::vector<std::string> log(N); std::vector<int> last(N,-1); std::vector<char> in(N,0); int shown=0; char z[300];
+ for(int t=0;t<(F+D)*1440&&shown<atoi(a[8]);t++){ for(int k=0;k<20;k++)s->Tick(); if(t<F*1440-400)continue;
+  for(int w=0;w<N;w++){ uint16 u=(uint16)w; if(B->IsGone(u)||!B->IsJob(u)||B->GetCreature(u)->uiUnwell||B->GetPost(B->GetPerson(u)->uiPost)->uiMarks==255){log[w].clear();last[w]=-1;continue;}
+   bool due=B->IsDue(u,0); if(!due&&!B->IsDue(u,300)){ log[w].clear(); last[w]=-1; in[w]=0; continue; } if(in[w])continue;
+   int sh=B->GetShiftMinute(u); if(B->IsWorking(u)&&due){ if(sh>atoi(a[7])&&t>=F*1440&&log[w].size()&&w%7==0){ printf("%d late %d (driven %d):%s\n",w,sh,(int)GetScaleSide(B->GetPerson(u)->uiScales,PSC_Driven),log[w].c_str()); shown++; } in[w]=1; log[w].clear(); last[w]=-1; continue; }
+   SDoing*d=B->GetSteps()->Get(u); int key=d->sWant.uiTask*20+d->uiStep; if(key!=last[w]){ last[w]=key; uint8*L=B->GetCreature(u)->auiLevels; sprintf_s(z,300,"\n    %5d: task %d step %d for %d/%d, %s, way %d+%d+%d, rest %d food %d toilet %d", sh,d->sWant.uiTask-32,d->uiStep,d->sWant.sReason.uiLevel,d->sWant.uiStrength,B->IsHome(u)?"home":"out",B->GetWayToPost(u),B->GetToBeReady(u),B->GetSpare(u),L[CN_Tiredness],L[CN_Hunger],L[CN_Toilet]); log[w]+=z; } } }
+ fflush(stdout); _exit(0);}

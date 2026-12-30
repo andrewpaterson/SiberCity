@@ -1,0 +1,17 @@
+#include <algorithm>
+#include <map>
+#include <vector>
+#include <stdio.h>
+#include <stdlib.h>
+#include "commonn.h"
+struct CB : public CCityBehaviour { using CCityBehaviour::MayTakePost; using CPersonWorld::GetWayToWork; using CCityBehaviour::KeepsPost; };
+//churn <seed> <size> <people> <from day> <days> <threads>: who gets a post and who loses one, by task, how long they had it, their marks and how long they'd been away from it
+int __cdecl main(int n,char**a){ (void)n; gcLogger.Init((const char*)NULL); TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit(); ImageChannelDescriptorInit(); CCityMaker& m=*new CCityMaker; m.Init(); int W=atoi(a[2]); m.Make(atoi(a[1]),W,W);
+ Ptr<CCitySimulation> s=OPMalloc<CCitySimulation>(&m,(uint16)(7*60),(size)atoi(a[3]),(size)(atoi(a[3])/30),atoi(a[6])); CB*B=(CB*)s->GetBehaviour(); int F=atoi(a[4]),D=atoi(a[5]);
+ int P=B->NumPosts(); std::vector<int> who(P,-2),since(P,-1),mark(P,0),at(P,0),way(P,0); std::map<int,int> got,lost,held,cause; std::map<int,int> askEmpty; int shown=0;
+ for(int t=0;t<(F+D)*1440;t++){ for(int k=0;k<20;k++)s->Tick(); 
+  for(int p=0;p<P;p++){ SPost*o=B->GetPost((uint16)p); if(!o->uiWage)continue; int w=o->uiWho==BEHAVIOUR_NONE?-1:o->uiWho; int y=o->uiTask-32;
+   if(who[p]!=-2&&w!=who[p]&&t>=F*1440){ if(w>=0)got[y]++; if(who[p]>=0){ lost[y]++; int away=(uint16)(at[p]); int h=since[p]<0?99:(t-since[p])/1440; if(y==26){held[h>14?99:h]++; int c=B->IsGone((uint16)who[p])?1:B->GetCreature((uint16)who[p])->uiAge==CAG_Old?2:(mark[p]!=255&&mark[p]>=2)?3:away>7*1440-60?4:way[p]>180?5:6; cause[c]++; if(shown++<12)printf("  lost by %d after %d days: marks %d, away %d minutes, %d minutes from home, at %02d:%02d, shift %d..\n",who[p],h,mark[p],away,way[p],((7*60+t)%1440)/60,((7*60+t)%1440)%60,(int)o->sHours.uiFrom); } } }
+   if(w!=who[p]){ if(who[p]!=-2)since[p]=t; who[p]=w; if(w>=0)way[p]=B->GetWayToWork((uint16)w,(uint16)p); }
+   mark[p]=o->uiMarks; if(w>=0)at[p]=(uint16)(B->GetNow()-B->GetPerson((uint16)w)->uiAtPost); } }
+ printf("%s days %d to %d: got/lost by task:",a[1],F,F+D); for(auto&x:lost)printf(" %d:%d/%d",x.first,got[x.first],x.second); printf("; desk posts held for days:"); for(auto&x:held)printf(" %d:%d",x.first,x.second); printf("; cause 1 gone 2 old 3 marks 4 absent 5 far 6 other:"); for(auto&x:cause)printf(" %d:%d",x.first,x.second); printf("\n"); fflush(stdout); _exit(0);}
