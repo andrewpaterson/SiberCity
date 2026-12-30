@@ -61,7 +61,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURIER_COMES	150		//Minutes until a courier has brought what somebody sent for, or about,
 #define COURIER_MINUTES	160		//and how long before they stop work they still set out.
 #define COURIER_RIDE	90		//Minutes from where the scooter stands to the door, on a clear road, at most.
-#define COURIER_WALK	25		//Game cells from where they park to the door, at most.
+#define COURIER_WALK	40		//Game cells from where they park to the door, at most.
 #define BLINDS_DOWN		16		//How far down a blind goes, and the ticks that it takes.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,

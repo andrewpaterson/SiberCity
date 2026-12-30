@@ -605,7 +605,7 @@ bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk) {
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From where it stands, on a clear road, with the walk from where it's parked.  INT32_MAX if it can't be parked within iWalk of there or doesn't
+// From where it stands, on a clear road, with the run from where it's parked.  INT32_MAX if it can't be parked within iWalk of there or doesn't
 // get there and back.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -620,7 +620,7 @@ int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 		return INT32_MAX;
 	}
 	uiFrom = mpcVehicles->Get(uiVehicle)->uiPlace;
-	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS) / TICKS_IN_MINUTE;
+	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS / RUN_FASTER) / TICKS_IN_MINUTE;
 }
 
 
