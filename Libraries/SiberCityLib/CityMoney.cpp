@@ -33,9 +33,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WEEKS_FIRST	6		//Of what it pays out, that a new city has.
 #define WEEKS_POOR			3		//The city puts the tax up when it has less than it pays out in so many,
 #define WEEKS_RICH			10		//and down when it has more than in so many.
-#define TAX_FIRST			15		//Of 100.
+#define TAX_FIRST			20		//Of 100.
 #define TAX_LEAST			8
 #define TAX_MOST			25
+#define TAX_STEP			3		//In a week, at most.
 
 //Parts of 100 of what they take, or of the rent, or of what the city does.
 #define SHOPS_STOCK			15		//What shops buy to sell, from works and warehouses,
@@ -733,8 +734,29 @@ void CCityMoney::ShareProfit(CCityBehaviour* pcPeople, uint16 uiArea)
 	}
 	else if (iOver > 0)
 	{
-		psBook->iTill -= MoveToOwner(pcPeople, uiHousehold, iOver / PROFIT_PART);
+		psBook->iTill -= ShareWithOwner(pcPeople, uiHousehold, iOver / PROFIT_PART);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What an owner has out of a business in a week.  They pay tax on it as the business does on what it takes, but only on what's more than
+// they need to live on (CPersonWorld::GetPlenty).  It says how much came out of the business.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityMoney::ShareWithOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int32 iMoney)
+{
+	int32	iMoved;
+	int32	iTax;
+
+	iMoved = MoveToOwner(pcPeople, uiHousehold, iMoney);
+	if (iMoved > 0)
+	{
+		iTax = (int32)((int64)Greater(Lesser(iMoved, pcPeople->GetPlenty(uiHousehold)), 0) * msCity.uiTax / 100);
+		PayCity(-MoveToOwner(pcPeople, uiHousehold, -iTax));
+	}
+	return iMoved;
 }
 
 
@@ -757,7 +779,7 @@ void CCityMoney::ShareCorporations(CCityBehaviour* pcPeople)
 		iOver = psBook->iMoney - psBook->iCosts * WEEKS_KEPT;
 		if (iOver > 0)
 		{
-			psBook->iMoney -= MoveToOwner(pcPeople, pcPeople->GetPerson(pcPeople->GetOwners()->GetCorporation(ui)->uiOwner)->uiHousehold, iOver / PROFIT_PART);
+			psBook->iMoney -= ShareWithOwner(pcPeople, pcPeople->GetPerson(pcPeople->GetOwners()->GetCorporation(ui)->uiOwner)->uiHousehold, iOver / PROFIT_PART);
 		}
 		psBook->iTakings = 0;
 		psBook->iCosts = 0;
@@ -768,18 +790,24 @@ void CCityMoney::ShareCorporations(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A step at a time, so that nobody's ruined by it.
+// As far as it takes to pay its way, up while it's poor and loses money and down when it has far too much, but a step at a time, so that
+// nobody's ruined by it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityMoney::SetTax(void)
 {
-	if ((msCity.iMoney < msCity.iCosts * WEEKS_POOR) && (msCity.uiTax < TAX_MOST))
+	int32	iGain;
+	int32	iStep;
+
+	iGain = msCity.iTakings - msCity.iCosts;
+	iStep = (int32)Lesser((int64)abs(iGain) * msCity.uiTax / Greater(msCity.iTakings, 1) + 1, (int64)TAX_STEP);
+	if ((msCity.iMoney < msCity.iCosts * WEEKS_POOR) && (iGain < 0))
 	{
-		msCity.uiTax++;
+		msCity.uiTax = (uint16)Lesser(msCity.uiTax + iStep, TAX_MOST);
 	}
-	else if ((msCity.iMoney > msCity.iCosts * WEEKS_RICH) && (msCity.uiTax > TAX_LEAST))
+	else if ((msCity.iMoney > msCity.iCosts * WEEKS_RICH) && (iGain > 0))
 	{
-		msCity.uiTax--;
+		msCity.uiTax = (uint16)Greater(msCity.uiTax - iStep, TAX_LEAST);
 	}
 	msCity.iLastTakings = msCity.iTakings;
 	msCity.iLastCosts = msCity.iCosts;

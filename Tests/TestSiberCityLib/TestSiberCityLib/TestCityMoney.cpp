@@ -211,7 +211,7 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 	AssertTrue(uiArea != BEHAVIOUR_NONE);
 	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
 	psHousehold = pcPeople->GetHouseholdOf(uiOwner);
-	psHousehold->iMoney += 500;
+	psHousehold->iMoney = 500;						//Not so much that there's tax on what they have out of it.
 	pcMoney->GetCity()->aiPools[MP_Shops] = 0;		//Or some of that would be this shop's,
 	pcMoney->GetPlace(uiArea)->iTakings = 0;		//and there'd be tax on this.
 	pcMoney->PayPlace(pcPeople, uiArea, -pcMoney->GetPlace(uiArea)->iTill - 300);
@@ -230,6 +230,90 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 	AssertInt(500, pcMoney->GetPlace(uiArea)->iTill);
 	AssertInt(iBefore + 500, psHousehold->iMoney);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has plenty pays tax on what they have out of their shop, and whoever has little doesn't.  It's the city's then.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyTaxed(CCityBehaviour* pcPeople)
+{
+	CCityMoney*	pcMoney;
+	SHousehold*	psHousehold;
+	SPlaceBook*	psBook;
+	uint16		uiArea;
+	int64		iAll;
+	int32		iBefore;
+	int32		iTax;
+
+	pcMoney = pcPeople->GetMoney();
+	for (uiArea = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); (pcPeople->GetOwnerOfArea(uiArea).uiKind != OW_Person) || (CountPlacesOf(pcPeople, pcPeople->GetOwnerOfArea(uiArea).uiWhich) != 1); uiArea++)
+	{
+	}
+	psHousehold = pcPeople->GetHouseholdOf(pcPeople->GetOwnerOfArea(uiArea).uiWhich);
+	psBook = pcMoney->GetPlace(uiArea);
+	iTax = pcMoney->GetCity()->uiTax;
+	psBook->iTakings = 0;
+	psBook->iCosts = 0;
+	psBook->iTill = 2000;
+	psHousehold->iMoney = TEST_MONEY_SPENT;
+	iAll = CountMoney(pcPeople);
+	iBefore = psHousehold->iMoney;
+	pcMoney->PassWeek(pcPeople);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	AssertInt(iBefore + 2000 - psBook->iTill - (2000 - psBook->iTill) * iTax / 100, psHousehold->iMoney);
+
+	psBook->iTill = 2000;
+	psHousehold->iMoney = -TEST_MONEY_SPENT;
+	iBefore = psHousehold->iMoney;
+	iAll = CountMoney(pcPeople);
+	pcMoney->PassWeek(pcPeople);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	AssertInt(iBefore + 2000 - psBook->iTill, psHousehold->iMoney);
+	psHousehold->iMoney = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How the tax goes in a week when the city has iMoney, takes iTakings and pays iCosts.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetTaxAfter(CCityBehaviour* pcPeople, uint16 uiTax, int32 iMoney, int32 iTakings, int32 iCosts)
+{
+	SCityPurse	sWas;
+	SCityPurse*	psCity;
+	int32		iTax;
+
+	psCity = pcPeople->GetMoney()->GetCity();
+	sWas = *psCity;
+	psCity->uiTax = uiTax;
+	psCity->iMoney = iMoney;
+	psCity->iTakings = iTakings;
+	psCity->iCosts = iCosts;
+	pcPeople->GetMoney()->SetTax();
+	iTax = psCity->uiTax;
+	*psCity = sWas;
+	return iTax;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It goes up when the city's poor and loses money, by more when that's a lot, and down when it has far too much.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyTaxSet(CCityBehaviour* pcPeople)
+{
+	AssertInt(18, GetTaxAfter(pcPeople, 15, 100000, 50000, 100000));
+	AssertInt(16, GetTaxAfter(pcPeople, 15, 100000, 98000, 100000));
+	AssertInt(15, GetTaxAfter(pcPeople, 15, 100000, 102000, 100000));	//It pays its way again.
+	AssertInt(15, GetTaxAfter(pcPeople, 15, 500000, 50000, 100000));	//It can live on what it has.
+	AssertInt(25, GetTaxAfter(pcPeople, 24, -100000, 50000, 100000));
+	AssertInt(12, GetTaxAfter(pcPeople, 15, 2000000, 200000, 100000));
+	AssertInt(8, GetTaxAfter(pcPeople, 9, 2000000, 200000, 100000));
 }
 
 
@@ -410,6 +494,8 @@ void TestCityMoney(void)
 	TestMoneyPlenty(pSimulation->GetBehaviour());
 	TestMoneyOwners(pSimulation->GetBehaviour());
 	TestMoneyHomes(pSimulation->GetBehaviour());
+	TestMoneyTaxed(pSimulation->GetBehaviour());
+	TestMoneyTaxSet(pSimulation->GetBehaviour());
 	pSimulation = NULL;
 	TestMoneyWeek(&sCity.cMaker);
 

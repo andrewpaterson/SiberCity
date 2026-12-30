@@ -1,5 +1,5 @@
-Status: in progress 2026-12-30 - food money, keeping one's work, eating at work and hiring are built; two steps are left
-Next: step 3, the city's books
+Status: in progress 2026-12-30 - food money, keeping one's work, eating at work, hiring and the city's books are built
+Next: step 4, check it all
 Waiting on the user: nothing; they gave the word for the rest on 2026-12-30
 
 SiberCity Economy Plan
@@ -86,16 +86,29 @@ Hiring (step 2)
   lives within three hours of any of them, and one in seven in city 8. The offices are in one part of the city and those
   without work live in another. The posts that stand empty there, 60 to 80, do so for the same reason.
 
+The city's books (step 3)
+-------------------------
+- Tax moves by as much as would close the gap, 3 of 100 a week at most (CCityMoney::SetTax). It goes up while the city has
+  less than three weeks' costs and loses money, and down when it has over ten weeks' and gains. It stays from 8 to 25.
+- Owners pay tax on their share of the profits at the same rate, but only on what's more than they need to live on
+  (ShareWithOwner). Pensions and food money are always paid first, and the city takes nobody on while it's poor, as before.
+- What's not as it was planned: a new city's tax is 20 of 100 and not 15. With 15, city 8 was still 3,000 in debt after ten
+  weeks and city 6 had 48,000. Both spent most of what they had before the tax had gone up.
+- The city's money after ten weeks, before and after it, and where the tax ended:
+  - City 5: 394,000 and 488,000, at 20.
+  - City 6: 295,000 in debt and 101,000, at 25.
+  - City 7: 416,000 and 664,000, at 14.
+  - City 8: 280,000 in debt and 37,000, at 25.
+- It's close in city 8, which was still losing some 5,000 a week by then with the tax as high as it goes. In its
+  second week it paid out 223,000: about 150,000 in wages, a third of that to its hospital, 47,000 in pensions and 23,000
+  in food money. Longer than ten weeks hasn't been run.
+- People have about as much as before: homes had from 1.1 to 1.9 million between them after ten weeks, and
+  it was 1.1 to 2.1. As many businesses owe money, up to 70 in city 5 and 45 in city 8.
+- Hiring (step 2) brings money in from outside too: some 10,000 a week more in city 6 after five weeks, on top of 117,000,
+  for 20 more posts.
+
 Still to build
 ==============
-3. The city's books
--------------------
-- Tax moves by up to 3 of 100 a week (CCityMoney::SetTax) when the city loses money or has far too much, and stays
-  from 8 to 25.
-- Rich owners pay tax on their share of the profits, at the same rate (CCityMoney::ShareProfit and ShareCorporations).
-- Pensions and food money are always paid first. The city takes nobody on while it's poor, as now.
-- Done when no city is in debt after ten weeks.
-
 4. Check it all
 ---------------
 - Whether people still get stuck in city 8. Before the sackings were mended, but with the food money, about 300 stood

@@ -53,6 +53,7 @@ public:
 
 	void				Make(CCityBehaviour* pcPeople);
 	void				PassWeek(CCityBehaviour* pcPeople);
+	void				SetTax(void);
 
 	void				PayPlace(CCityBehaviour* pcPeople, uint16 uiArea, int32 iMoney);
 	void				PayOwner(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
@@ -84,9 +85,9 @@ protected:
 	void				SettleCity(CCityBehaviour* pcPeople);
 	void				SettleWorks(CCityBehaviour* pcPeople, EMoneyPool ePool);
 	void				CloseWeek(CCityBehaviour* pcPeople);
+	int32				ShareWithOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int32 iMoney);
 	void				ShareProfit(CCityBehaviour* pcPeople, uint16 uiArea);
 	void				ShareCorporations(CCityBehaviour* pcPeople);
-	void				SetTax(void);
 	int32				MoveToOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int32 iMoney);
 };
 
