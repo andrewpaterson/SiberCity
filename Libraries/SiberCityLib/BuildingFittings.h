@@ -22,40 +22,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __BUILDING_FITTINGS_H__
 #include "BuildingBuilder.h"
 #include "CityRooms.h"
+#include "NeonDesigns.h"
 #include "PropPlacer.h"
 #include "WindowGlass.h"
-
-
-#define NEON_COLOURS	6		//Pink, cyan, violet, green, red and amber.
-
-
-//The neon that's a prop in every one of its colours, in their order in Props.h.
-enum ENeon
-{
-	NE_Bowl,			//Flat on a wall, the first of NEON_FLAT.
-	NE_Eye,
-	NE_Dice,
-	NE_Glass,
-	NE_Arrow,
-	NE_Bolt,
-	NE_Cross,
-	NE_Words,
-	NE_MoreWords,
-
-	NE_BladeWords,		//Out over the pavement, the first of NEON_BLADES,
-	NE_BladeBowl,
-	NE_BladeArrow,
-	NE_BladeEye,
-	NE_BladeLong,		//and the first of NEON_LONG that are higher than a storey.
-	NE_BladeBars,
-	NE_Banner,			//Most of the way over an alley.
-
-	NE_Tube,			//Along a game cell of a wall.
-	NE_Doorway,
-	NE_Upright,			//A storey of a building's corner.
-
-	NE_Max,
-};
 
 
 #define NEON_FLAT		9
