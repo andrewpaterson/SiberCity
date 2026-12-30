@@ -361,8 +361,16 @@ void ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a place is on the road that a vehicle covers, its nose and tail
-// a little short of the room it takes.
+// How far its nose and its sides are from the middle of what a vehicle covers, its nose and tail a little short of where they are.
+//
+//////////////////////////////////////////////////////////////////////////
+static float GetHalfLong(SCityVehicle* psVehicle) { return (float)(gasVehicleKinds[psVehicle->uiKind].iLong * WALK_UNITS * 9 / 20); }
+static float GetHalfWide(SCityVehicle* psVehicle) { return (float)(gasVehicleKinds[psVehicle->uiKind].iWide * WALK_UNITS / 2); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a place is on the road that a vehicle covers.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y)
@@ -378,7 +386,7 @@ bool IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y)
 	fY = (float)(y - psVehicle->sPlace.y);
 	fForward = fX * sinf(fAngle) - fY * cosf(fAngle);
 	fAside = fX * cosf(fAngle) + fY * sinf(fAngle);
-	return (fabsf(fForward) < (float)(TRAFFIC_CELL * 9 / 10)) && (fabsf(fAside) < (float)(TRAFFIC_CELL / 2));
+	return (fabsf(fForward) < GetHalfLong(psVehicle)) && (fabsf(fAside) < GetHalfWide(psVehicle));
 }
 
 
@@ -423,8 +431,8 @@ bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
 	{
 		for (iAside = -1; iAside <= 1; iAside++)
 		{
-			x = psFirst->sPlace.x + (int32)((float)iForward * sinf(fAngle) * TRAFFIC_CELL * 0.9f + (float)iAside * cosf(fAngle) * TRAFFIC_CELL * 0.5f);
-			y = psFirst->sPlace.y + (int32)(-(float)iForward * cosf(fAngle) * TRAFFIC_CELL * 0.9f + (float)iAside * sinf(fAngle) * TRAFFIC_CELL * 0.5f);
+			x = psFirst->sPlace.x + (int32)((float)iForward * sinf(fAngle) * GetHalfLong(psFirst) + (float)iAside * cosf(fAngle) * GetHalfWide(psFirst));
+			y = psFirst->sPlace.y + (int32)(-(float)iForward * cosf(fAngle) * GetHalfLong(psFirst) + (float)iAside * sinf(fAngle) * GetHalfWide(psFirst));
 			if (IsUnderVehicle(psSecond, x, y))
 			{
 				return true;

@@ -572,6 +572,44 @@ void TestVehicleHeadings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether two of a kind touch, one so far behind the other or beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DoTwoTouch(uint8 uiKind, int32 iBehind, int32 iBeside)
+{
+	SCityVehicle	sFirst;
+	SCityVehicle	sSecond;
+
+	memset(&sFirst, 0, sizeof(SCityVehicle));
+	sFirst.uiKind = uiKind;
+	sFirst.sPlace.Init(100 * TRAFFIC_CELL, 100 * TRAFFIC_CELL, 0);
+	sSecond = sFirst;
+	sSecond.sPlace.x += iBeside;
+	sSecond.sPlace.y += iBehind;
+	return DoVehiclesTouch(&sFirst, &sSecond) && DoVehiclesTouch(&sSecond, &sFirst);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The other tests count those that touch by how big each kind is: scooters stand nearer to each other than cars do, and buses don't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestVehiclesTouching(void)
+{
+	AssertTrue(DoTwoTouch(VK_Scooter, TRAFFIC_CELL * 3 / 4, 0));
+	AssertFalse(DoTwoTouch(VK_Scooter, TRAFFIC_CELL * 5 / 4, 0));
+	AssertTrue(DoTwoTouch(VK_Scooter, 0, TRAFFIC_CELL / 4));
+	AssertFalse(DoTwoTouch(VK_Scooter, 0, TRAFFIC_CELL / 2));
+	AssertTrue(DoTwoTouch(VK_Car, TRAFFIC_CELL * 3 / 2, 0));
+	AssertFalse(DoTwoTouch(VK_Car, TRAFFIC_CELL * 2, 0));
+	AssertTrue(DoTwoTouch(VK_Bus, TRAFFIC_CELL * 5 / 2, 0));
+	AssertFalse(DoTwoTouch(VK_Bus, TRAFFIC_CELL * 3, 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A sheet of a vehicle's turns: each way is cut out of its own box with its
 // middle where it was, an empty box stays the nearest way there is, and a
 // sheet of the wrong size isn't read.
@@ -842,6 +880,7 @@ void TestCityTraffic(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	TestVehicleHeadings();
+	TestVehiclesTouching();
 	TestCityTrafficLanes(&cMaker);
 	TestLeftTurns(&cMaker);
 	TestCityTrafficLights(&cMaker);
