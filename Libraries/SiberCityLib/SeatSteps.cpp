@@ -76,7 +76,7 @@ bool CSeatSteps::Move(uint16 uiWho, int32 iTick, int32 iStorey, bool bOn, bool b
 	iTicks = iTick - psStep->iTick;
 	sFar.Init(psPlace->x - psStep->sPlace.x, psPlace->y - psStep->sPlace.y, psPlace->z - psStep->sPlace.z);
 	iFar = Greater(Greater(abs(sFar.x), abs(sFar.y)), abs(sFar.z));
-	iGoes = iTicks * SEAT_STEP_PACE;
+	iGoes = iTicks * (bWalks ? SEAT_STEP_CATCH : SEAT_STEP_PACE);
 	iMost = (psStep->bOver || psStep->bOn || bOn) ? SEAT_STEP_FAR : (bWalks ? 0 : SEAT_STEP_SHUFFLE);
 	if ((psStep->iTick >= 0) && (iTicks >= 0) && (iTicks <= SEAT_STEP_FORGOTTEN) && (psStep->iStorey == iStorey) && (iFar > iGoes) && (iFar <= iMost))
 	{

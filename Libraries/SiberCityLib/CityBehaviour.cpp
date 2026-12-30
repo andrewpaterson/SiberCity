@@ -1033,8 +1033,8 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone who's walking is wherever they've got to.  In the middle of a road they think of nothing but getting over
-// it, and there's no getting off a bus between stops.  Whoever leaves the city chooses nothing more, but still has to be walked there.
+// Someone who's walking is wherever they've got to.  In the middle of a road or on a stair they think of nothing but getting over
+// it, and there's no getting off a bus between stops, nor out of a lift.  Whoever leaves the city chooses nothing more, but still has to be walked there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::StartTurn(uint16 uiWho)
@@ -1043,7 +1043,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 	{
 		if (mcWalkers.IsWalking(uiWho))
 		{
-			if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
+			if (mcWalkers.IsBetween(uiWho))
 			{
 				PassMinute(uiWho);
 				return false;
@@ -1061,7 +1061,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 	PassJam(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
-		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
+		if (mcWalkers.IsBetween(uiWho))
 		{
 			PassRide(uiWho);
 			PassMinute(uiWho);

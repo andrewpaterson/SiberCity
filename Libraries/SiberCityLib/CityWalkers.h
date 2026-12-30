@@ -185,6 +185,7 @@ public:
 	bool			FindInLift(uint16 uiWho, int32 iEarly, SLiftWalk* psDest);
 	bool			IsLiftWatched(uint16 uiCore);
 	bool			IsInCar(uint16 uiWho);
+	bool			IsBetween(uint16 uiWho);
 	CLiftCars*		GetLifts(void);
 	uint8			FindLook(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
@@ -234,6 +235,9 @@ protected:
 	bool			AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOthers);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsLineInRoad(SCityWalker* psWalker);
+	bool			IsLineOnStair(SCityWalker* psWalker);
+	bool			CanSetOffFrom(SPlace sPlace);
+	bool			FindOffStair(SCityWalker* psWalker, SPlace* psDest);
 	SPlace			GetLinePlace(SCityWalker* psWalker);
 	bool			IsCellShown(SInt32Vec2 sCell);
 	bool			IsGoingOn(SCityWalker* psWalker);

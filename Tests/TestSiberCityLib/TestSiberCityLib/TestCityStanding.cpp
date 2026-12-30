@@ -34,6 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STANDING_MINUTES	40
 #define STANDING_IN_ROOM	6		//As many as are given places about one spot.
 #define STANDING_JUMP		256		//Further than anybody goes in a tick, in WALK_UNITS.
+#define STANDING_THROWN		(WALK_UNITS * PATTERN_SIZE)	//Further than anybody steps aside to stand somewhere: a game cell.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -204,11 +205,13 @@ static void TestSteppingOver(void)
 	uint32		uiWalked;
 	uint8		uiFacing;
 	int32		iTick;
+	bool		bBehind;
 
 	cSteps.Init();
 	cSteps.Make(1);
 	uiFacing = CS_South;
 	uiWalked = 0;
+	bBehind = true;
 	sPlace.Init(1000, 1000, 0);
 	AssertFalse(cSteps.Move(0, 0, 0, false, false, &sPlace, &uiFacing, &uiWalked));
 	for (iTick = 1; iTick <= 10; iTick++)
@@ -223,13 +226,19 @@ static void TestSteppingOver(void)
 	sPlace.Init(1000, 1000, 0);
 	AssertTrue(cSteps.Move(0, 11, 0, false, true, &sPlace, &uiFacing, &uiWalked));
 	AssertInt(CS_West, uiFacing);
-	AssertInt(1000 + SEAT_STEP_PACE * 9, sPlace.x);
+	AssertInt(1000 + SEAT_STEP_PACE * 10 - SEAT_STEP_CATCH, sPlace.x);
+	for (iTick = 1; iTick <= 20; iTick++)
+	{
+		sPlace.Init(1000 - PACE_FASTEST * RUN_FASTER * iTick, 1000, 0);		//They run, and are drawn where they are before long.
+		bBehind = cSteps.Move(0, 11 + iTick, 0, false, true, &sPlace, &uiFacing, &uiWalked);
+	}
+	AssertFalse(bBehind);
 
 	sPlace.Init(1000, 1000, 0);
-	AssertFalse(cSteps.Move(0, 12 + SEAT_STEP_FORGOTTEN, 0, false, true, &sPlace, &uiFacing, &uiWalked));
+	AssertFalse(cSteps.Move(0, 32 + SEAT_STEP_FORGOTTEN, 0, false, true, &sPlace, &uiFacing, &uiWalked));
 	AssertInt(1000, sPlace.x);
 	sPlace.Init(1000 + SEAT_STEP_SHUFFLE, 1000, 0);
-	AssertFalse(cSteps.Move(0, 13 + SEAT_STEP_FORGOTTEN, 0, false, true, &sPlace, &uiFacing, &uiWalked));
+	AssertFalse(cSteps.Move(0, 33 + SEAT_STEP_FORGOTTEN, 0, false, true, &sPlace, &uiFacing, &uiWalked));
 	cSteps.Kill();
 }
 
@@ -252,35 +261,8 @@ static bool IsStoodNear(SPlace sPlace, SPlace sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever runs or gets down from a shot does it where they are, however many are there.  Those in a hall are put by its door.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsFrightened(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeople->GetTaskOf(uiWho) == CTA_Leave) || (pcPeople->GetTaskOf(uiWho) == PTA_GetDown); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether somebody's down there while there's shooting.  Everyone's where they were when it began, all in one place or not.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsUnderFire(CCityBehaviour* pcPeople, SPlace sPlace)
-{
-	uint16	uiWho;
-
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		if ((pcPeople->GetTaskOf(uiWho) == PTA_GetDown) && pcPeople->GetPlace(uiWho).Is(sPlace))
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In the evening hardly anybody stands where another does, and nobody's on a seat or a bed, or off it, from one tick to the next.
+// In the evening hardly anybody stands where another does, and nobody's on a seat or a bed, or off it, from one tick to the next.  Nor is
+// anybody anywhere else on their storey, however they're interrupted on their way.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestOnePlaceEach(CCityMaker* pcMaker)
@@ -288,6 +270,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
 	CArrayTemplate<SInt32Vec3>	asWas;
+	CArrayTemplate<int32>		aiStorey;	//The storey that they were on then.
 	CArrayTemplate<uint8>		auiWas;		//0 if they weren't seen, 1 on the floor and 2 on something.
 	CArrayTemplate<SPlace>		asStood;
 	SPersonShown				sShown;
@@ -301,6 +284,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	int32						iStood;
 	int32						iOnOff;
 	int32						iJumps;
+	int32						iThrown;	//More than a game cell away in a tick.
 	bool						bSeen;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60, STANDING_PEOPLE);
@@ -309,12 +293,14 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	asStood.Init();
 	uiNow = 0;
 	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
+	InitFilled(&aiStorey, pcPeople->NumWhos(), (int32)0);
 	InitFilled(&auiWas, pcPeople->NumWhos(), (uint8)0);
 	iShared = 0;
 	iNear = 0;
 	iStood = 0;
 	iOnOff = 0;
 	iJumps = 0;
+	iThrown = 0;
 	for (iTick = 0; iTick < STANDING_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
@@ -328,20 +314,18 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 				iOnOff++;
 				iJumps += (GetWalkFar(sShown.sPlace, *asWas.Get(uiWho)) > STANDING_JUMP) ? 1 : 0;
 			}
+			iThrown += ((uiNow != 0) && (*auiWas.Get(uiWho) != 0) && (sShown.iStorey == *aiStorey.Get(uiWho)) && (GetWalkFar(sShown.sPlace, *asWas.Get(uiWho)) > STANDING_THROWN)) ? 1 : 0;
 			*auiWas.Get(uiWho) = uiNow;
 			if (uiNow != 0)
 			{
 				*asWas.Get(uiWho) = sShown.sPlace;
+				*aiStorey.Get(uiWho) = sShown.iStorey;
 			}
-			if ((iTick % (TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho) || IsFrightened(pcPeople, uiWho))
+			if ((iTick % (TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho))
 			{
 				continue;
 			}
 			sPlace = pcPeople->GetPlace(uiWho);
-			if (IsUnderFire(pcPeople, sPlace))
-			{
-				continue;
-			}
 			for (ui = 0; ui < asStood.NumElements(); ui++)
 			{
 				iShared += asStood.Get(ui)->Is(sPlace) ? 1 : 0;
@@ -354,10 +338,12 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	gcLogger.Info2("Got on or off a seat or a bed ", IntToString(iOnOff), " times, and jumped ", IntToString(iJumps), " of them.  Two stood in one place ", IntToString(iShared), " times in ", IntToString(STANDING_MINUTES / 5), " looks, and nearer than they need ", IntToString(iNear), " times of ", IntToString(iStood), NULL);
 	AssertTrue(iOnOff > 500);
 	AssertInt(0, iJumps);
+	AssertInt(0, iThrown);
 	AssertTrue(iShared <= STANDING_MINUTES / 5 * 2);
 	AssertTrue(iNear * 25 <= iStood);		//Those in queues, mostly.
 	asStood.Kill();
 	auiWas.Kill();
+	aiStorey.Kill();
 	asWas.Kill();
 	pSimulation = NULL;
 }

@@ -1,6 +1,6 @@
 Status: in progress 2026-12-30 - food money and keeping one's work are built; four steps are left
 Next: step 1, something to eat at work
-Waiting on the user: the word to start the rest
+Waiting on the user: nothing; they gave the word for the rest on 2026-12-30
 
 SiberCity Economy Plan
 ======================
@@ -108,8 +108,8 @@ Still to build
 
 Seen on the way
 ---------------
-- People in a hall jump back to its door when somebody draws a gun near them. It's older than this plan, and is under
-  "Still to mend" in PossessionsCrimeAndGangsPlan.txt.
+- People in a hall jumped back to its door when somebody drew a gun near them. It was older than this plan, and is mended
+  (PossessionsCrimeAndGangsPlan.txt, "Mended since").
 
 Done when
 =========

@@ -309,6 +309,14 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where there's no stopping until they've got to the end of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboard(uiWho) || IsOnStair(uiWho) || IsInCar(uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Getting on, or on their way from one stop to the next, as there's no way off until it stands at one.  Whoever has gone up to a
 // platform doesn't think better of it either, nor anybody who's got as far as what they drive, or drives a bus.
 //
@@ -358,7 +366,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker = Get(uiWho);
 	sFine = GetPlaceFine(sFrom);
 	psWalker->bGoingOn = (psWalker->iStopped == miTick) && (psWalker->iStorey == GetPlaceStorey(sFrom)) &&
-		(((abs(psWalker->GetLine().x / WALK_UNITS - sFine.x) <= GOING_ON_FAR) && (abs(psWalker->GetLine().y / WALK_UNITS - sFine.y) <= GOING_ON_FAR)) || IsLineInRoad(psWalker));
+		(((abs(psWalker->GetLine().x / WALK_UNITS - sFine.x) <= GOING_ON_FAR) && (abs(psWalker->GetLine().y / WALK_UNITS - sFine.y) <= GOING_ON_FAR)) || IsLineInRoad(psWalker) || IsLineOnStair(psWalker));
 	psWalker->sFrom = sFrom;
 	psWalker->sGoal = sTo;
 	psWalker->uiLeg = WK_Waiting;
@@ -1250,7 +1258,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	if ((psWalker->uiLeg == WK_Street) || (psWalker->uiLeg == WK_Indoors))
 	{
 		sPlace = GetLinePlace(psWalker);
-		if ((psWalker->uiLeg == WK_Street) || (mpcWays->GetDoorOf(sPlace) != CITY_NONE))
+		if ((psWalker->uiLeg == WK_Street) || CanSetOffFrom(sPlace) || FindOffStair(psWalker, &sPlace))
 		{
 			return sPlace;
 		}
@@ -1276,6 +1284,51 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 		return psWalker->sFrom;
 	}
 	return IsThere(psWalker) ? psWalker->sGoal : psWalker->asRoute.Get(psWalker->uiRoute - 1)->sTo;	//Where this part began.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they last were on this storey before they came to a stair, or to a roof that they go over, as they may have to be let in where that
+// takes them.  Whoever's on a flight already is as good as where it ends.  False if none of their way on this storey is somewhere they could
+// set off from.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::FindOffStair(SCityWalker* psWalker, SPlace* psDest)
+{
+	SIndoorStep*	psStep;
+	SPlace			sPlace;
+	size			ui;
+
+	for (ui = Lesser((size)psWalker->uiStep, psWalker->asIndoors.NumElements()); ui > 0; ui--)
+	{
+		psStep = psWalker->asIndoors.Get(ui - 1);
+		if (psStep->iStorey != psWalker->iStorey)
+		{
+			break;
+		}
+		sPlace = MakeCityPlace(psStep->sPlace, psStep->iStorey);
+		if (CanSetOffFrom(sPlace))
+		{
+			*psDest = sPlace;
+			return true;
+		}
+	}
+	for (ui = psWalker->uiStep; ui < psWalker->asIndoors.NumElements(); ui++)
+	{
+		psStep = psWalker->asIndoors.Get(ui);
+		if (psStep->iStorey != psWalker->iStorey)
+		{
+			break;
+		}
+		sPlace = MakeCityPlace(psStep->sPlace, psStep->iStorey);
+		if (CanSetOffFrom(sPlace))
+		{
+			*psDest = sPlace;
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -1359,6 +1412,28 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
 	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || IsOffKerb(psWalker) || mpcTraffic->IsDriven(psTold->sCell);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether that's where nobody can stay: on a stair, or going over a roof.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsLineOnStair(SCityWalker* psWalker) { return !IsLineInRoad(psWalker) && !CanSetOffFrom(GetLinePlace(psWalker)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a way can be found from there: it's on a street, or it's known by which door it's got to from one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::CanSetOffFrom(SPlace sPlace)
+{
+	SInt32Vec2	sCell;
+
+	sCell = GetPlaceCell(sPlace);
+	return (mpcWays->GetDoorOf(sPlace) != CITY_NONE) || ((GetPlaceStorey(sPlace) == 0) && mpcPaths->IsWalkable(sCell.x, sCell.y));
 }
 
 

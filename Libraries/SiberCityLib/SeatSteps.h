@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SEAT_STEP_PACE		24		//WALK_UNITS a tick,
+#define SEAT_STEP_CATCH		64		//or as many as this once they're on their way, so that somebody who runs doesn't get ahead of where they're drawn,
 #define SEAT_STEP_FAR		1024	//and no seat's further than this from where it's got into.
 #define SEAT_STEP_SHUFFLE	256		//Those who stop beside the place that they stand at step over to it as well, if it's as near as this.
 #define SEAT_STEP_FORGOTTEN	8		//Ticks since they were last drawn: nobody saw where they were.

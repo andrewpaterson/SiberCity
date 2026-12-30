@@ -42,17 +42,20 @@ struct SLotDoors
 class CLotWays
 {
 protected:
+	CCityGrid*						mpcGrid;
 	CCityRooms*						mpcRooms;
 	CFootPaths*						mpcPaths;
 	CArrayTemplate<SRoomWay>*		mpasRooms;		//The city's.
 	CArrayTemplate<uint16>*			mpauiCoreDoors;	//The same.
+	CArrayTemplate<uint16>*			mpauiGroundDoors;	//The same, by game cell.
 	CRoomFloor						mcFloor;		//The storey that's being looked at.
 	CArrayTemplate<SStreetDoor>		masDoors;		//Of all the lots that this has done.  Until AddTo they're numbered by where they are in it.
 	CArrayTemplate<uint16>			mauiRoomsLeft;	//Of that storey, those no door or stair has been found for,
 	CArrayTemplate<uint16>			mauiCoresLeft;	//and the lot's stairs.
+	CArrayTemplate<SInt32Vec2>		masGroundLeft;	//The same of the lot's game cells that are in no room and aren't a street's.
 
 public:
-	void		Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors);
+	void		Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CArrayTemplate<SRoomWay>* pasRooms, CArrayTemplate<uint16>* pauiCoreDoors, CArrayTemplate<uint16>* pauiGroundDoors);
 	void		Kill(void);
 
 	static void	ShareLots(void* pvShare, size uiFrom, size uiEnd);
@@ -63,6 +66,9 @@ protected:
 	void		FindPart(size uiFirst, size uiDoor);
 	void		FindLeft(SLotRooms* psLot, int32 iStorey);
 	void		ReachFromDoors(size uiFirst, bool bOthers);
+	void		FindGroundLeft(size uiLot);
+	void		ReachGround(uint16 uiDoor);
+	uint16*		GetGroundDoor(SInt32Vec2 sCell);
 	void		KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell);
 	void		AddDoors(size uiLot);
 	bool		IsWayOut(SInt32Vec2 sCell, ECitySide eSide);

@@ -43,6 +43,7 @@ void CIndoorWays::Init(void)
 	masDoors.Init();
 	masRooms.Init();
 	mauiCoreDoors.Init();
+	mauiGroundDoors.Init();
 	mauiYardDoors.Init();
 	mauiOnStairs.Init();
 	mauiAtLifts.Init();
@@ -65,6 +66,7 @@ void CIndoorWays::Kill(void)
 	mauiAtLifts.Kill();
 	mauiOnStairs.Kill();
 	mauiYardDoors.Kill();
+	mauiGroundDoors.Kill();
 	mauiCoreDoors.Kill();
 	masRooms.Kill();
 	masDoors.Kill();
@@ -158,6 +160,10 @@ void CIndoorWays::MakeLots(CCityThreads* pcThreads)
 	int32			i;
 
 	uiNone = CITY_NONE;
+	for (ui = 0; ui < (size)mpcGrid->GetWidth() * mpcGrid->GetDepth(); ui++)
+	{
+		mauiGroundDoors.Add(&uiNone);
+	}
 	sShare.asLots.Init();
 	for (ui = 0; ui < mpcRooms->NumLots(); ui++)
 	{
@@ -173,7 +179,7 @@ void CIndoorWays::MakeLots(CCityThreads* pcThreads)
 	}
 	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
-		sShare.acWays[i].Init(mpcGrid, mpcRooms, mpcPaths, &masRooms, &mauiCoreDoors);
+		sShare.acWays[i].Init(mpcGrid, mpcRooms, mpcPaths, &masRooms, &mauiCoreDoors, &mauiGroundDoors);
 	}
 	ShareAmong(pcThreads, CLotWays::ShareLots, &sShare, sShare.asLots.NumElements(), LOTS_EACH);
 	for (ui = 0; ui < sShare.asLots.NumElements(); ui++)
@@ -220,13 +226,15 @@ uint16 CIndoorWays::GetRoomAt(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The door to the street of whoever's somewhere, or CITY_NONE.  Somebody in a prison's yard goes out by the prison's.
+// The door to the street of whoever's somewhere, or CITY_NONE: on a stair too, as nobody stops there.  Somebody in a prison's yard goes out by
+// the prison's.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
 {
-	uint16	uiRoom;
-	uint16	uiLot;
+	SInt32Vec2	sCell;
+	uint16		uiRoom;
+	uint16		uiLot;
 
 	uiRoom = GetRoomAt(sPlace);
 	if (uiRoom != CITY_NONE)
@@ -234,6 +242,11 @@ uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
 		return masRooms.Get(uiRoom)->uiDoor;
 	}
 	uiLot = GetLotOf(sPlace);
+	if ((uiLot != CITY_NONE) && (*mauiYardDoors.Get(uiLot) == CITY_NONE) && (GetPlaceStorey(sPlace) == 0))
+	{
+		sCell = GetPlaceCell(sPlace);
+		return *mauiGroundDoors.Get((size)sCell.y * mpcGrid->GetWidth() + sCell.x);
+	}
 	return (uiLot != CITY_NONE) ? *mauiYardDoors.Get(uiLot) : (uint16)CITY_NONE;
 }
 

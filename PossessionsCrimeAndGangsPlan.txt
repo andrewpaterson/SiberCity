@@ -1,6 +1,6 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
-Next: people in a hall jump back to its door when a gun's drawn ("Still to mend"); then EconomyPlan.txt, on the user's word
-Waiting on the user: the word for the economy's four steps and for a list of who died
+Next: EconomyPlan.txt, whose four steps are being built since 2026-12-30; then a list of who died
+Waiting on the user: nothing
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -588,18 +588,18 @@ Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards
   (Part F).
 
-Still to mend
-=============
-- People in a hall jump back to its door when somebody draws a gun near them. A hall is what's between a building's
-  front door and its stairs. They go up to 15 game cells in one tick, and all of them are on one spot until they run.
-  - Why: CCityWalkers::GetPlace can't leave anybody in a hall, as CIndoorWays::GetDoorOf knows the door of a room but
-    of no hall. So it gives where that part of their way began.
-  - To mend it, a hall needs a door as a room has one, so that whoever's stopped there stays where they are and their
-    next way can be found from there. See that whoever else asks GetDoorOf still gets what they need.
-  - Seen in TestCityStanding on 2026-12-30, 10 minutes in. The test passes over whoever's frightened (IsFrightened)
-    until it's mended. That goes then, and the test sees that nobody's further off from one tick to the next than they
-    can go.
-  - It's older than the economy's changes, which only brought it out.
+Mended since
+============
+- 2026-12-30: people in a hall no longer jump back to its door when somebody draws a gun near them. It was more than
+  that: whoever changed their mind on the way in from the street, on a stair or in a lift was put back where that part
+  of their way began, up to 23 game cells off. It happened from 6 to 17 times in the first half hour or so of four
+    small cities, and doesn't now.
+  - The ground of a building's lot that's in no room, as between the front door and the stairs, has a door to the street
+    now as rooms have (CIndoorWays::GetDoorOf). Whoever's stopped there stays where they are.
+  - Nobody thinks of anything else on a stair or in a lift until they're off it, as in the middle of a road.
+  - Whoever ran off a chair was drawn too far behind and then jumped after themselves. They're drawn faster now.
+  - TestCityStanding sees that nobody's more than a game cell off from one tick to the next, and no longer passes over
+    whoever's frightened.
 
 Seen and left alone
 ===================

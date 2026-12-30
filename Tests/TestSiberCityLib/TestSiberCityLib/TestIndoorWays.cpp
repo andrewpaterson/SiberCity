@@ -232,6 +232,85 @@ static void TestIndoorWaysHomes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The ground of a building's lot that's in none of its rooms, as the way in from the street to its stair, is got to by a door as they are.  A
+// stair is by none, as nobody stops on it, nor is what's shut in.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestIndoorWaysGround(void)
+{
+	STestCity					sCity;
+	CArrayTemplate<SIndoorStep>	asWay;
+	SStreetDoor*				psDoor;
+	CInt32Rect*					pcRect;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sFine;
+	SPlace						sPlace;
+	SPlace						sDoor;
+	size						uiLot;
+	uint16						uiRoom;
+	uint16						uiDoor;
+	int32						iGround;	//Game cells of it that somebody could stand on,
+	int32						iDoors;		//and those of them that have a door.
+	int32						iStairs;
+	int32						iWrong;
+	int32						i;
+
+	InitTestCity(&sCity, 2, 192, 160);
+	asWay.Init();
+	iGround = 0;
+	iDoors = 0;
+	iStairs = 0;
+	iWrong = 0;
+	for (uiLot = 0; uiLot < sCity.cMaker.mcRooms.NumLots(); uiLot++)
+	{
+		if (!sCity.cMaker.mcRooms.IsDivided(uiLot))
+		{
+			continue;
+		}
+		pcRect = sCity.cMaker.mcRooms.GetRect(uiLot);
+		for (i = 0; i < pcRect->GetWidth() * pcRect->GetHeight(); i++)
+		{
+			sCell.Init(pcRect->GetLeft() + i % pcRect->GetWidth(), pcRect->GetTop() + i / pcRect->GetWidth());
+			sFine.Init(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2);
+			sPlace = MakeCityPlace(sFine, 0);
+			uiRoom = sCity.cWays.GetRoomAt(sPlace);
+			uiDoor = sCity.cWays.GetDoorOf(sPlace);
+			if (uiRoom != CITY_NONE)
+			{
+				if (sCity.cMaker.mcRooms.GetRoom(uiRoom)->uiKind == RK_Core)
+				{
+					iStairs++;
+					iWrong += (uiDoor != CITY_NONE) ? 1 : 0;
+				}
+				continue;
+			}
+			if (sCity.cPaths.IsWalkable(sCell.x, sCell.y) || !sCity.cWays.CanStand(sPlace))
+			{
+				continue;
+			}
+			iGround++;
+			if (uiDoor == CITY_NONE)
+			{
+				continue;
+			}
+			iDoors++;
+			psDoor = sCity.cWays.GetDoor(uiDoor);
+			sDoor = MakeCityPlace(psDoor->sInside, 0);
+			iWrong += (sCity.cWays.IsSameLot(sPlace, sDoor) && IsAt(sCity.cWays.GetStreetCell(sPlace), psDoor->sOutside)) ? 0 : 1;
+			iWrong += (sCity.cWays.FindWay(&asWay, sDoor, sPlace) && sCity.cWays.FindWay(&asWay, sPlace, sDoor)) ? 0 : 1;
+		}
+	}
+	AssertTrue(iStairs > 100);
+	AssertTrue(iDoors > 1000);
+	AssertTrue(iDoors * 3 > iGround * 2);
+	AssertInt(0, iWrong);
+	asWay.Kill();
+	KillTestCity(&sCity);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where there's room to stand on a storey is the same each time it's asked, whichever others were kept or dropped since.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -294,11 +373,12 @@ static void TestIndoorWaysKept(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many doors and rooms two makings of the same ways don't have alike.
+// How many doors and rooms two makings of the same ways don't have alike, and game cells whose door isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms)
+static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms, int32 iWidth, int32 iDepth)
 {
+	SPlace			sGround;
 	SStreetDoor*	psOne;
 	SStreetDoor*	psOther;
 	size			ui;
@@ -314,6 +394,11 @@ static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms)
 	for (ui = 0; ui < uiRooms; ui++)
 	{
 		iUnlike += ((pcOne->GetRoomWay(ui)->uiDoor == pcOther->GetRoomWay(ui)->uiDoor) && (pcOne->GetRoomWay(ui)->uiCore == pcOther->GetRoomWay(ui)->uiCore)) ? 0 : 1;
+	}
+	for (ui = 0; ui < (size)iWidth * iDepth; ui++)
+	{
+		sGround = MakeCellPlace(SInt32Vec2((int32)ui % iWidth, (int32)ui / iWidth));
+		iUnlike += (pcOne->GetDoorOf(sGround) == pcOther->GetDoorOf(sGround)) ? 0 : 1;
 	}
 	return iUnlike;
 }
@@ -349,7 +434,7 @@ static void TestIndoorWaysThreads(void)
 		AssertSize(cAlone.NumDoors(), cShared.NumDoors());
 		AssertSize(cAlone.NumCores(), cShared.NumCores());
 		AssertSize(cAlone.NumNoWay(), cShared.NumNoWay());
-		AssertInt(0, CountUnlike(&cAlone, &cShared, cMaker.mcRooms.NumRooms()));
+		AssertInt(0, CountUnlike(&cAlone, &cShared, cMaker.mcRooms.NumRooms(), 192, 160));
 	}
 	cShared.Kill();
 	cAlone.Kill();
@@ -446,6 +531,7 @@ void TestIndoorWays(void)
 
 	TestCityPlaces();
 	TestIndoorWaysHomes();
+	TestIndoorWaysGround();
 	TestIndoorWaysKept();
 	TestIndoorWaysThreads();
 	TestFindStand();
