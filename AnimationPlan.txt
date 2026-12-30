@@ -425,6 +425,12 @@ Part 1, windows:
     banks 85. Cells always have them and never open. It comes to 11,467 windows. Walls that are all glass have none.
 17. Burglars climb in by an open window without bars, on the ground floor or by a fire escape. Nobody uses fire escapes
     yet, so climbing one is made first.
+    BUILT 2026-12-30:
+      - Climbing is a leg of its own in somebody's way (RL_Climb, WalkerClimbs.cpp): up the drop ladder, round by the
+        platforms and up the flights, or straight over a sill. FindWindowClimb says where their feet go.
+      - A home with such a window is worth more to a burglar than one with a door of its own. They leave by the door.
+      - Whoever comes home to it shuts the window, and 3 of 4 who can pay the 70 have bars put on all that can be got at.
+      - In a town of 256 by 256, 551 windows can be got in at from the street and 6 from a fire escape.
 
 Part 2, heat and smoke:
 18. Woks and welding only while somebody's at them.

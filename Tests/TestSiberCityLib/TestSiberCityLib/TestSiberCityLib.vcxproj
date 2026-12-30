@@ -79,6 +79,7 @@
     <ClCompile Include="TestAreaDrawer.cpp" />
     <ClCompile Include="TestWindows.cpp" />
     <ClCompile Include="TestWindowsOpen.cpp" />
+    <ClCompile Include="TestWindowClimbs.cpp" />
     <ClCompile Include="TestShotMarks.cpp" />
     <ClCompile Include="TestHeadlights.cpp" />
     <ClCompile Include="TestScreenLight.cpp" />

@@ -60,6 +60,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestAreaDrawer) \
 	SUITE(TestWindows) \
 	SUITE(TestWindowsOpen) \
+	SUITE(TestWindowClimbs) \
 	SUITE(TestShotMarks) \
 	SUITE(TestHeadlights) \
 	SUITE(TestScreenLight) \

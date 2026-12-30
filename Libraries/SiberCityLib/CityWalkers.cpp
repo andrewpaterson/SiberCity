@@ -53,6 +53,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	asRoute.Init();
 	asWay.Init();
 	asIndoors.Init();
+	asClimb.Init();
 	asRoom.Init();
 	sFrom.Init(0, 0);
 	sGoal.Init(0, 0);
@@ -99,6 +100,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	iBreathAt = 0;
 	bVia = false;
 	sVia.Init(0, 0);
+	bClimbs = false;
+	sClimbsTo.Init(0, 0);
 	uiRoadFrom = 0;
 	uiCutsFrom = 0;
 	bGoingOn = false;
@@ -123,6 +126,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 void SCityWalker::Kill(void)
 {
 	asRoom.Kill();
+	asClimb.Kill();
 	asIndoors.Kill();
 	asWay.Kill();
 	asRoute.Kill();
@@ -285,7 +289,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
+	return IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Climbing) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
 }
 
 
@@ -363,6 +367,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->sGoal = sTo;
 	psWalker->uiLeg = WK_Waiting;
 	psWalker->bVia = false;
+	psWalker->bClimbs = false;
 	psWalker->iHidden = 0;
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
@@ -496,9 +501,16 @@ void CCityWalkers::Begin(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	if (psWalker->bVia)
+	if (psWalker->bVia || psWalker->bClimbs)
 	{
-		PlanRound(psWalker);
+		if (psWalker->bClimbs)
+		{
+			PlanClimb(psWalker);
+		}
+		else
+		{
+			PlanRound(psWalker);
+		}
 		StartLeg(psWalker, 0);
 		return;
 	}
@@ -540,6 +552,9 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		return;
 	case RL_Over:
 		StartOver(psWalker);
+		return;
+	case RL_Climb:
+		StartClimb(psWalker);
 		return;
 	case RL_Ride:
 		StartRide(psWalker);
@@ -1109,6 +1124,11 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 		else if (IsAtVehicle(psWalker))
 		{
 			Drive(psWalker);
+			iTicks--;
+		}
+		else if (psWalker->uiLeg == WK_Climbing)
+		{
+			Climb(psWalker);
 			iTicks--;
 		}
 		else if (bAmongOthers && IsInCar(uiWho))

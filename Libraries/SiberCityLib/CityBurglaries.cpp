@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BURGLE_RUNG			8		//What each rung of the ladder of homes is worth to them,
 #define BURGLE_OWN_DOOR		60		//a door of its own,
 #define BURGLE_OPEN			12		//one that isn't locked today,
+#define BURGLE_WINDOW		75		//a window that's open and can be got in at,
 #define BURGLE_POOR			(-50)	//one with no lock, where there's nothing worth it,
 #define BURGLE_STRONG		(-120)	//and one that's been made stronger.
 #define BURGLE_SHOP_ONE_IN	6		//Of those by night, how many are of a shop.
@@ -118,6 +119,7 @@ int32 CCityBehaviour::GetWorthBurgling(uint16 uiArea)
 	iWorth = (uiArea < msParts.pcHomes->NumDwellings()) ? (int32)mpHouseholds->GetDwelling(uiArea)->uiRung * BURGLE_RUNG : 0;
 	iWorth += HasOwnDoor(uiUnit) ? BURGLE_OWN_DOOR : 0;
 	iWorth += mcCodes.HasLock(uiUnit) ? (IsLeftOpen(uiUnit) ? BURGLE_OPEN : 0) : BURGLE_POOR;
+	iWorth += (FindWindowInto(uiUnit, NULL) != CITY_WINDOW_NONE) ? BURGLE_WINDOW : 0;
 	return iWorth + (mcCodes.IsStrong(uiUnit) ? BURGLE_STRONG : 0);
 }
 
@@ -302,6 +304,10 @@ uint8 CCityBehaviour::FindWayIn(SCrime* psCrime)
 	uint16	uiUnit;
 
 	uiUnit = GetArea(psCrime->uiWhat)->uiHome;
+	if ((FindCrimeBy(psCrime->uiWho) == psCrime) && (FindWindowInto(uiUnit, NULL) != CITY_WINDOW_NONE))
+	{
+		return WI_Open;		//They don't need the door.
+	}
 	if (KnowsCode(psCrime->uiWho, uiUnit) && mcCodes.HasLock(uiUnit))
 	{
 		return WI_Code;
@@ -370,6 +376,7 @@ void CCityBehaviour::MakeSafe(uint16 uiWhat, uint16 uiHow)
 
 	uiUnit = GetArea(uiWhat)->uiHome;
 	mcCodes.Change(uiUnit);
+	MakeWindowsSafe(uiWhat);
 	if (uiHow != WI_Forced)
 	{
 		return;

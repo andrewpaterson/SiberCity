@@ -141,6 +141,9 @@
     <ClCompile Include="CityBurglaries.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityWindowThefts.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityCarThefts.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -552,6 +555,9 @@
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="WindowClimbs.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SwaySprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -775,6 +781,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerBreath.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerClimbs.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerLifts.cpp">
@@ -1155,6 +1164,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityWind.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowClimbs.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwaySprings.h">

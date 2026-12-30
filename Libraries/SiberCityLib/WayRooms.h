@@ -34,6 +34,7 @@ enum EWalkLeg
 	WK_Indoors,
 	WK_Street,
 	WK_Over,		//On a walkway or a bridge between two buildings.
+	WK_Climbing,	//In at a window from the street.
 	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
 	WK_GettingOn,
 	WK_Riding,		//on it, out of sight,
@@ -120,6 +121,8 @@ struct SCityWalker
 	int32						iBreathAt;	//The tick that uiBreath is right at.
 	bool						bVia;		//They go round by sVia, on foot.
 	SPlace						sVia;
+	bool						bClimbs;	//They get in at a window that's over sVia,
+	SPlace						sClimbsTo;	//and this is where they are then.
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.
@@ -143,6 +146,7 @@ struct SCityWalker
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
+	CArrayTemplate<SInt32Vec3>	asClimb;	//Where their feet go on the way in at a window.
 	CArrayTemplate<SWayRoom>	asRoom;		//Along the leg that they're on, if they're seen on it.
 
 	void		Init(CRandom* pcRandom);

@@ -1185,6 +1185,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	SPlace				sFrom;
 	SPlace				sVia;
 	SPlace				sTo;
+	SWindowClimb		sClimb;
 	bool				bGoing;
 	bool				bQueuing;
 	bool				bKeptOff;
@@ -1273,6 +1274,12 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	{
 		mcWalkers.SetVia(uiWho, sVia);
 	}
+	sClimb.Init();
+	if (bGoing && FindClimbOf(uiWho, sFrom, sTo, &sClimb))
+	{
+		mcWalkers.SetClimb(uiWho, &sClimb);
+	}
+	sClimb.Kill();
 	ComeToDoors(uiWho, sFrom, sTo);
 }
 
@@ -2097,7 +2104,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
-		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideOf(FindCrimeBy(uiWho)->uiWhat) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideFor(FindCrimeBy(uiWho)) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
 		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;

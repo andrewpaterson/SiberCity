@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityDrives;
+struct SWindowClimb;
 
 
 //Somewhere that someone can let another by.
@@ -137,6 +138,8 @@ public:
 	void			SetBreath(uint16 uiWho, uint16 uiMost);
 	void			SetJogs(uint16 uiWho, bool bJogs);
 	void			SetVia(uint16 uiWho, SPlace sVia);
+	void			SetClimb(uint16 uiWho, SWindowClimb* psClimb);
+	bool			IsClimbing(uint16 uiWho);
 	bool			Advance(uint16 uiWho, int32 iTicks);
 	void			Tick(CArrayTemplate<uint16>* pauiArrived);
 
@@ -228,6 +231,9 @@ protected:
 	void			AddBreath(SCityWalker* psWalker, int32 iBy);
 	void			PassBreath(SCityWalker* psWalker);
 	void			PlanRound(SCityWalker* psWalker);
+	void			PlanClimb(SCityWalker* psWalker);
+	void			StartClimb(SCityWalker* psWalker);
+	void			Climb(SCityWalker* psWalker);
 	int32			GetPace(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);

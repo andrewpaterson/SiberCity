@@ -47,6 +47,7 @@
     <ClCompile Include="StationStaff.cpp" />
     <ClCompile Include="StationBuskers.cpp" />
     <ClCompile Include="CityBurglaries.cpp" />
+    <ClCompile Include="CityWindowThefts.cpp" />
     <ClCompile Include="CityCarThefts.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
     <ClCompile Include="CityWeapons.cpp" />
@@ -186,6 +187,7 @@
     <ClCompile Include="CityFires.cpp" />
     <ClCompile Include="CitySmoke.cpp" />
     <ClCompile Include="CityWind.cpp" />
+    <ClCompile Include="WindowClimbs.cpp" />
     <ClCompile Include="SwaySprings.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -265,6 +267,7 @@
     <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
     <ClCompile Include="WalkerBreath.cpp" />
+    <ClCompile Include="WalkerClimbs.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
     <ClCompile Include="WalkerRides.cpp" />
@@ -389,6 +392,7 @@
     <ClInclude Include="CityFires.h" />
     <ClInclude Include="CitySmoke.h" />
     <ClInclude Include="CityWind.h" />
+    <ClInclude Include="WindowClimbs.h" />
     <ClInclude Include="SwaySprings.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

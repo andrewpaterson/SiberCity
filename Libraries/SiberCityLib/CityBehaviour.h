@@ -49,6 +49,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonWear.h"
 #include "ReportLink.h"
 #include "WindowsNow.h"
+#include "WindowClimbs.h"
 
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
@@ -401,6 +402,7 @@ public:
 	bool				IsRoomLit(uint16 uiRoom);
 	int32				GetBlinds(uint16 uiRoom);
 	CWindowsNow*		GetWindows(void);
+	uint32				FindWindowInto(uint16 uiUnit, SWindowClimb* psDest);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
@@ -757,6 +759,10 @@ protected:
 	bool				IsHomeToBurgle(uint16 uiDwelling);
 	bool				IsShopToBurgle(uint16 uiShop);
 	SPlace				GetOutsideOf(uint16 uiArea);
+	bool				FindClimbOf(uint16 uiWho, SPlace sFrom, SPlace sTo, SWindowClimb* psDest);
+	SPlace				GetOutsideFor(SCrime* psCrime);
+	void				MakeWindowsSafe(uint16 uiWhat);
+	void				BarWindows(uint16 uiUnit);
 	SPlace				FindWhereKept(uint16 uiArea);
 	uint16				FindPartner(SCrime* psCrime, CArrayTemplate<uint16>* pauiProne);
 	bool				HasBrokenIn(uint16 uiWho, uint16 uiUnit);
