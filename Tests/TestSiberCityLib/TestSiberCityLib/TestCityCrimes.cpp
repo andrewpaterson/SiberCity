@@ -36,7 +36,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_MUG_TRIES		300		//Minutes in which somebody's found for one of them.
 #define TEST_MUG_WAIT		60		//Minutes until it's over.
 #define TEST_MUG_SEEN		12		//Game cells around that are watched.
-#define TEST_MUG_MOVED		2		//Game cells that somebody could've gone since the minute before.
+#define TEST_MUG_MOVED		2		//Game cells that somebody could've gone since the minute before,
+#define TEST_MUG_ASIDE		6		//and if nobody's watching, when they're stood on free ground near by at once.  It's STAND_FURTHEST, across and along.
 #define TEST_THEFTS			12		//From shops, as many as there's time for in a day,
 #define TEST_THEFTS_LEAST	8		//and at least so many,
 #define TEST_THEFT_DAYS		3		//in each of so many: in one it may be that nobody keeps what they took.
@@ -135,7 +136,7 @@ static bool PassMugging(Ptr<CCitySimulation> pSimulation, bool bWatched, STestMu
 		if (bStands && !bStood)
 		{
 			psSeen->iStopped++;
-			psSeen->iMoved += (GetCellsApart(sBefore, sNow) > TEST_MUG_MOVED) ? 1 : 0;
+			psSeen->iMoved += (GetCellsApart(sBefore, sNow) > (bWatched ? TEST_MUG_MOVED : TEST_MUG_ASIDE)) ? 1 : 0;
 		}
 		bStood = bStands;
 		sBefore = sNow;
