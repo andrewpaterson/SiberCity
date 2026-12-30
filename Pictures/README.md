@@ -91,6 +91,11 @@ city's 24 trees of 29 December 2026 as high as they'd really be at their age, ea
 somebody 1.75 metres tall. TreeBuilder drew them. `birch.png` is the lush birch's first turn in its layers, for the first try at having
 PixelLab paint a tree's parts (`PixelLabList.txt`).
 
+`Concept/Plane trees` has the planes PixelLab painted on 28 December 2026, when the city's were too even: F, G and H, and
+four more after each of them. The trees are TreeBuilder's instead since the day after (`TreeLayersPlan.txt`), so these only
+show how uneven a real crown is. `Concept/Slum` is the look that was chosen for the slum the same day, steel plates,
+containers and old space age capsules in one stack, by day, at night and in the dark.
+
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 
     Tools\MakeCity\x64\Release\MakeCity.exe --pictures Pictures --paint 20
