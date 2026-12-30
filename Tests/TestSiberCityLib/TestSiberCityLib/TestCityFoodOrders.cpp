@@ -41,7 +41,10 @@ struct STestFood
 	int32	iTwice;		//Orders by somebody who has another.
 	int32	iPoor;		//By a household that can't pay.
 	int32	iYoung;		//By a child.
-	int32	iIdle;		//Kept by a courier who isn't at work.
+	int32	iIdle;		//Kept by a courier who isn't at work, a minute after they stopped.
+	uint16	uiIdle;		//Who wasn't at the last look.
+	int32	iRan;		//Looks at a courier on foot in the street with somebody's food, who ran,
+	int32	iWalked;	//and who had to get their breath back.
 };
 
 
@@ -54,14 +57,26 @@ static void LookAtOrders(CCityBehaviour* pcPeople, STestFood* psSeen)
 {
 	SFoodOrder*	psOrder;
 	size		ui;
+	uint16		uiIdle;
 
+	uiIdle = BEHAVIOUR_NONE;
 	for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
 	{
 		psOrder = pcPeople->GetFoodOrder(ui);
 		psSeen->iTwice += (pcPeople->FindFoodOrder(psOrder->uiWho) != psOrder) ? 1 : 0;
 		psSeen->iYoung += (pcPeople->GetCreature(psOrder->uiWho)->uiAge < CAG_Teen) ? 1 : 0;
-		psSeen->iIdle += ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (pcPeople->GetTaskOf(psOrder->uiCourier) != PTA_Deliver)) ? 1 : 0;
+		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (pcPeople->GetTaskOf(psOrder->uiCourier) != PTA_Deliver))
+		{
+			psSeen->iIdle += (psOrder->uiCourier == psSeen->uiIdle) ? 1 : 0;
+			uiIdle = psOrder->uiCourier;
+		}
+		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && pcPeople->GetWalkers()->IsWalking(psOrder->uiCourier) && !pcPeople->GetWalkers()->IsAboard(psOrder->uiCourier) && (pcPeople->GetWalkers()->Get(psOrder->uiCourier)->uiLeg == WK_Street))
+		{
+			psSeen->iRan += pcPeople->GetWalkers()->IsRunning(psOrder->uiCourier) ? 1 : 0;
+			psSeen->iWalked += pcPeople->GetWalkers()->IsRunning(psOrder->uiCourier) ? 0 : 1;
+		}
 	}
+	psSeen->uiIdle = uiIdle;
 }
 
 
@@ -88,6 +103,7 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 
 	pcPeople = pcSimulation->GetBehaviour();
 	memset(&sSeen, 0, sizeof(STestFood));
+	sSeen.uiIdle = BEHAVIOUR_NONE;
 	asBefore.Init();
 	InitFilled(&auiHunger, pcPeople->NumWhos(), (uint8)0);
 	InitFilled(&aiMoney, pcPeople->GetHouseholds()->NumHouseholds(), (int32)0);
@@ -141,7 +157,7 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 			LookAtOrders(pcPeople, &sSeen);
 		}
 	}
-	gcLogger.Info2("People sent for something to eat ", IntToString(sSeen.iSentFor), " times; it was brought to a home ", IntToString(sSeen.iBrought), " times, and ", IntToString(sSeen.iEaten), " were eaten and ", IntToString(sSeen.iCold), " not", NULL);
+	gcLogger.Info2("People sent for something to eat ", IntToString(sSeen.iSentFor), " times; it was brought to a home ", IntToString(sSeen.iBrought), " times, and ", IntToString(sSeen.iEaten), " were eaten and ", IntToString(sSeen.iCold), " not.  Couriers with it ran at ", IntToString(sSeen.iRan), " looks and walked at ", IntToString(sSeen.iWalked), NULL);
 	AssertTrue(sSeen.iSentFor > 0);
 	AssertTrue(sSeen.iBrought > 0);
 	AssertTrue(sSeen.iEaten > 0);
@@ -151,6 +167,7 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 	AssertInt(0, sSeen.iPoor);
 	AssertInt(0, sSeen.iYoung);
 	AssertInt(0, sSeen.iIdle);
+	AssertTrue(sSeen.iRan > sSeen.iWalked);
 	aiMoney.Kill();
 	auiHunger.Kill();
 	asBefore.Kill();

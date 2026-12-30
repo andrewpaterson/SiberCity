@@ -61,7 +61,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURIER_COMES	150		//Minutes until a courier has brought what somebody sent for, or about,
 #define COURIER_MINUTES	160		//and how long before they stop work they still set out.
 #define COURIER_RIDE	90		//Minutes from where the scooter stands to the door, on a clear road, at most.
-#define COURIER_WALK	25		//Game cells from where they park to the door, at most.
+#define COURIER_WALK	40		//Game cells from where they park to the door, at most.
 #define BLINDS_DOWN		16		//How far down a blind goes, and the ticks that it takes.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
@@ -543,6 +543,9 @@ public:
 	bool				IsCrewComing(uint16 uiDriver);
 	bool				IsChildComing(uint16 uiVehicle, uint16 uiDriver);
 	bool				HasChildToBring(uint16 uiWho);
+	bool				IsTakingOut(uint16 uiWho);
+	static bool			IsTaskWithChild(uint16 uiTask);
+	static bool			IsAlongTask(uint16 uiTask);
 	bool				IsWithChild(uint16 uiVehicle, uint16 uiDriver);
 	int32				GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy);
 	void				FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iComes, int32 iWalks, CArrayTemplate<uint16>* pauiDest);
@@ -645,6 +648,7 @@ public:
 	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
 	void				EatSent(uint16 uiWho) override;
+	void				SatAlong(uint16 uiWho) override;
 	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
 	bool				Collect(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
@@ -1109,13 +1113,23 @@ protected:
 	void				PassChildren(void);
 	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
 	bool				MayBring(uint16 uiVehicle, uint16 uiChild);
-	bool				IsSettingOutToShop(uint16 uiWho);
+	static bool			IsTaskOut(uint16 uiTask);
+	static bool			IsMealOut(uint16 uiTask);
+	bool				IsSettingOut(uint16 uiWho);
 	bool				IsDoneOut(uint16 uiWho);
 	bool				IsChildSettingOut(uint16 uiDriver, uint16 uiChild);
 	bool				IsBroughtBy(uint16 uiWho, uint16 uiChild);
 	bool				IsAnyBroughtBy(uint16 uiWho);
 	void				PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChild);
+	bool				MayComeAlong(uint16 uiChild);
 	bool				BringChild(uint16 uiWho, uint16 uiChild);
+	uint16				FindOutingVehicle(uint16 uiWho);
+	static bool			IsPastime(uint16 uiTask);
+	void				FindOuting(uint16 uiWho, SWant* psWant);
+	bool				IsOutingTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
+	bool				FindFarMeal(uint16 uiWho, uint16 uiVehicle, SWant* psWant);
+	bool				FindFarFriend(uint16 uiWho, uint16 uiVehicle, SWant* psWant);
+	bool				FindFarPark(uint16 uiWho, SStepAt* psAt);
 	bool				IsFetched(uint16 uiWho, uint16 uiChild);
 	bool				TurnTo(uint16 uiVehicle, uint16 uiWho);
 	bool				IsInviteOver(uint16 uiWho);

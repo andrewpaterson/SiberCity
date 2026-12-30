@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "ShopTables.h"
 #include "PersonClothes.h"
 #include "StandingHabits.h"
 
@@ -441,7 +442,8 @@ void CCityBehaviour::StayFor(uint16 uiWho, uint16 uiGuest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest free seat to whom their task's about, if they're sitting, or else where they are already.
+// The nearest free seat to whom their task's about, if they're sitting, or else where they are already.  A child who's come along to eat doesn't wait
+// until its parent sits down, and at a stall it's a place at the counter.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
@@ -450,6 +452,7 @@ void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
 	SRoomSpot*			psSpot;
 	SPlace				sTheirs;
 	uint32				uiSpot;
+	uint32				uiOffer;
 	uint16				uiThem;
 	uint16				uiArea;
 	int32				iNearest;
@@ -458,12 +461,20 @@ void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
 	psAt->sPlace = GetPlace(uiWho);
 	uiThem = GetThem(uiWho);
 	psStep = (uiThem != BEHAVIOUR_NONE) ? mpSteps->GetStep(this, uiThem) : NULL;
-	if ((psStep == NULL) || ((psStep->uiPose & CREATURE_LEGS) != CPO_Sitting))
+	if ((psStep == NULL) || (((psStep->uiPose & CREATURE_LEGS) != CPO_Sitting) && (GetTaskOf(uiWho) != PTA_SitAlong)))
 	{
 		return;
 	}
 	sTheirs = GetPlace(uiThem);
 	uiArea = msParts.pcHomes->GetAreaAt(sTheirs);
+	uiOffer = (GetTaskOf(uiThem) == PTA_EatAtStall) ? mpSteps->Get(uiThem)->sWant.uiOffer : ITEM_NONE;
+	uiOffer = (uiOffer != ITEM_NONE) ? FindOfferIn(uiWho, mpOffers->Get(uiOffer)->uiArea, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;		//Its stools are in front of it.
+	if ((uiOffer != ITEM_NONE) && ((mpOffers->Get(uiOffer)->uiHeldBy == BEHAVIOUR_NONE) || IsMinutePast(muiNow, mpOffers->Get(uiOffer)->uiHeldUntil)))		//They don't queue for one.
+	{
+		psAt->sPlace = mpOffers->Get(uiOffer)->sPlace;
+		psAt->uiOffer = uiOffer;
+		return;
+	}
 	iNearest = SEAT_BY_THEM;
 	uiSpot = (uiArea != BEHAVIOUR_NONE) ? msParts.pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE;
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))

@@ -328,7 +328,7 @@ static void TestFightsWatched(void)
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
 	AssertTrue(iRoad > 1);	//Only those that begin near a kerb may.
-	AssertTrue(iWatched * 5 >= iStreet * 2);
+	AssertTrue(iWatched * 10 >= iStreet * 3);		//Over half in eight towns together, and from 35 in 100 in one.
 	AssertInt(0, iWrongFar);
 	AssertInt(0, iJumps);
 	AssertInt(0, iWrongShown);

@@ -67,6 +67,7 @@ enum EWalkHaste
 	HA_None,
 	HA_Late,		//They should be there by now, or won't be in time at a walk.
 	HA_Jog,			//For the sake of it.
+	HA_Courier,		//Between their scooter and a door, whatever they're carrying.
 };
 
 

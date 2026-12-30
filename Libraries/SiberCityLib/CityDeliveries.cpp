@@ -309,14 +309,17 @@ uint16 CCityBehaviour::FindBinsNear(uint16 uiWho, SPost* psPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the other of two couriers who share a scooter has taken it already, or is out delivering something with it.
+// Whether the other of two couriers who share a scooter has taken it already, or is out with it, even if they're seeing to something of their own
+// there.  Whoever's on it is still where they got on, so where it stands or is going counts too.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
+	SParkingPlace*	psPlace;
 	uint16			uiPost;
 	uint16			uiOther;
+	bool			bAway;
 
 	psVehicle = mcVehicles.Get(uiVehicle);
 	if ((psVehicle->uiKind != VK_Scooter) || (psVehicle->uiOwnerKind != VO_Work))
@@ -329,7 +332,13 @@ bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
 	}
 	uiPost = (psVehicle->auiPosts[0] == GetPerson(uiWho)->uiPost) ? psVehicle->auiPosts[1] : psVehicle->auiPosts[0];
 	uiOther = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
-	return (uiOther != BEHAVIOUR_NONE) && IsOnRound(uiOther) && IsAwayFromPost(uiOther) && !(IsOnRound(uiWho) && IsAwayFromPost(uiWho));
+	if (uiOther == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	psPlace = mcVehicles.GetPlace(psVehicle->uiPlace);
+	bAway = IsAwayFromPost(uiOther) || (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(GetPost(uiPost)->sPlace)) > TAKEN_BACK_FAR);
+	return bAway && (IsOnRound(uiOther) || IsDue(uiOther, 0)) && !(IsOnRound(uiWho) && IsAwayFromPost(uiWho));
 }
 
 

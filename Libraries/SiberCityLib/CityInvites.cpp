@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TELEVISION_LEVEL	235		//The same of boredom, for the television.
 #define ALONG_URGENCY		60		//How much somebody who's asked wants what they're asked for,
 #define ALONG_STRENGTH		44		//and how much they'd sooner do it than something else.
+#define ALONG_HOLDS_OUT		110		//The same for a small child who's out with a parent already: it doesn't go home for the toilet until it has to.
 #define ALONG_AGE			5		//Years: whoever's younger isn't taken out for a meal.
 #define VISIT_FROM			(10 * 60)
 #define VISIT_UNTIL			(21 * 60)
@@ -276,6 +277,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindSentMeal(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
+	FindOuting(uiWho, psWant);
 	FindMending(uiWho, psWant);
 	FindAiring(uiWho, psWant);
 }
@@ -320,7 +322,7 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 		return true;
 	}
 	uiTask = GetTaskOf(psInvite->uiBy);
-	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (((uiTask != PTA_Shop) && (uiTask != PTA_Fetch)) || (psInvite->uiTask != PTA_GoAlong));
+	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (!IsTaskWithChild(uiTask) || !IsAlongTask(psInvite->uiTask));
 }
 
 
@@ -354,9 +356,9 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 	uint8		uiNeed;
 
 	psInvite = GetInvite(uiWho);
-	if (psInvite->uiTask == PTA_GoAlong)
+	if (IsAlongTask(psInvite->uiTask))
 	{
-		psWant->Init(PTA_GoAlong, ALONG_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, psInvite->uiBy);
+		psWant->Init(psInvite->uiTask, (uint8)(IsHome(uiWho) ? ALONG_STRENGTH : ALONG_HOLDS_OUT), ITEM_NONE, BL_Tie, CN_Company, psInvite->uiBy);
 		return psInvite->bBegun || !IsDoneOut(psInvite->uiBy);
 	}
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));

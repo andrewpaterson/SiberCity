@@ -103,7 +103,7 @@ void CCityWalkers::PassBreath(SCityWalker* psWalker)
 bool CCityWalkers::IsHastening(SCityWalker* psWalker)
 {
 	return (psWalker->uiHaste != HA_None) && !psWalker->bPuffed && (psWalker->uiBreathMost > 0) && (psWalker->uiLeg == WK_Street) && (psWalker->uiPaceMost == 0) && (psWalker->uiBeside == PASS_NONE) &&
-		!psWalker->bGoods && !psWalker->bStill && !psWalker->sPassing.bCrowd;
+		(!psWalker->bGoods || (psWalker->uiHaste == HA_Courier)) && !psWalker->bStill && !psWalker->sPassing.bCrowd;
 }
 
 

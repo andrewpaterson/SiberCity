@@ -68,7 +68,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCOOTER_IN_BED		35
 #define SCOOTER_IN_HOME		50
 #define SCOOTER_BY_CAR		10		//And of 100 with a car, how many have one besides it,
-#define SCOOTER_FOR_TEEN	20		//or with a teenager.
+#define SCOOTER_FOR_TEEN	20		//or with a teenager,
+#define SCOOTER_FOR_CHILD	50		//or with a small child to take out on it.
 #define SCOOTER_COMMUTE		60		//Game cells to work: of those who go as far as that, those who go about the farthest choose first,
 #define SCOOTER_LIKELIER	2		//and they're so many times likelier to have one, as are those with a small child.
 #define SCOOTER_FAMILIES	-1		//Whoever has a small child, however far they go to work.
@@ -757,24 +758,32 @@ int32 GetScooterChance(uint8 uiHomeKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// For a few of those who have a car, and for more of them if there's a teenager to go on it.
+// For a few of those who have a car, and for more of them if there's a teenager to go on it, or a small child to go behind.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddSecondScooters(CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
 {
 	SDwelling*	psDwelling;
+	SCommute*	psCommute;
 	uint32		uiChance;
 	uint16		ui;
+	int32		iOf;
 
 	for (ui = 0; ui < pcHouseholds->NumDwellings(); ui++)
 	{
 		psDwelling = pcHouseholds->GetDwelling(ui);
-		uiChance = HashMix32(uiSeed * 239 + ui);
-		if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (GetCarOf(psDwelling->uiHousehold) == BEHAVIOUR_NONE) || ((int32)(uiChance % 100) >= (pasCommutes->Get(psDwelling->uiHousehold)->bTeen ? SCOOTER_FOR_TEEN : SCOOTER_BY_CAR)))
+		if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (GetCarOf(psDwelling->uiHousehold) == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
-		AddScooter(pasCommutes->Get(psDwelling->uiHousehold)->sHome, gaiScooterFar[NUM_ROWS(gaiScooterFar) - 1], psDwelling->uiHousehold, uiChance);
+		psCommute = pasCommutes->Get(psDwelling->uiHousehold);
+		iOf = psCommute->bChild ? SCOOTER_FOR_CHILD : (psCommute->bTeen ? SCOOTER_FOR_TEEN : SCOOTER_BY_CAR);
+		uiChance = HashMix32(uiSeed * 239 + ui);
+		if ((int32)(uiChance % 100) >= iOf)
+		{
+			continue;
+		}
+		AddScooter(psCommute->sHome, gaiScooterFar[NUM_ROWS(gaiScooterFar) - 1], psDwelling->uiHousehold, uiChance);
 	}
 }
 

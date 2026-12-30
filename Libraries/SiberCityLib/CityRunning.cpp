@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 //////////////////////////////////////////////////////////////////////////
 //
-// Who runs because they're late or for the sake of it, and for how long they can.
+// Who runs because they're late, for the sake of it or with what somebody has sent for, and for how long they can.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define BREATH_TIRED		160			//Of a need's 255: whoever's as tired or as hungry has less.
-#define BREATH_JOGGER		250			//Of 100: what whoever's used to it has.
+#define BREATH_JOGGER		250			//Of 100: what whoever's used to it has, as joggers and couriers are.
 #define JOG_FROM			(6 * 60)	//In the morning,
 #define JOG_UNTIL			(8 * 60 + 30)
 #define JOG_FROM_LATE		(17 * 60)	//and after work.
@@ -65,7 +65,7 @@ uint16 CCityBehaviour::GetBreathMost(uint16 uiWho)
 	iMost = (GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) ? iMost * 5 / 4 : iMost;
 	iMost = (psCreature->auiLevels[CN_Tiredness] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
 	iMost = (psCreature->auiLevels[CN_Hunger] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
-	return (uint16)(IsJogger(uiWho) ? iMost * BREATH_JOGGER / 100 : iMost);
+	return (uint16)((IsJogger(uiWho) || IsCourier(uiWho)) ? iMost * BREATH_JOGGER / 100 : iMost);
 }
 
 
@@ -175,6 +175,10 @@ uint8 CCityBehaviour::FindHaste(uint16 uiWho)
 	if (GetTaskOf(uiWho) == PTA_Stroll)
 	{
 		return (uint8)(psWalker->bJogs ? HA_Jog : HA_None);
+	}
+	if (IsCourier(uiWho) && IsOnRound(uiWho))
+	{
+		return HA_Courier;
 	}
 	uiLeft = (uint16)(((psWalker->uiLeg == WK_Street) && (psWalker->asWay.NumElements() > psWalker->uiStep)) ? (psWalker->asWay.NumElements() - psWalker->uiStep) * WALK_CELL_TICKS / TICKS_IN_MINUTE : 0);
 	if (GetTaskOf(uiWho) == PTA_MeetUp)

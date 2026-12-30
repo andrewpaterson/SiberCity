@@ -56,6 +56,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_HURT_COVERED	8
 #define TEST_HURT_DIED		16
 #define TEST_HURT_SLUM		32
+#define TEST_HURT_WELL		64				//Healed.  Somebody may be hurt again by themselves later.
 
 #define TEST_HURT_WAYS		7
 
@@ -335,6 +336,13 @@ static void TestHurts(CCityMaker* pcMaker)
 		}
 		TickMinutes(&pSimulation, 1);
 		LookAtHurts(pcPeople, &auiSeen, &auiDown, &sSeen);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if (((*auiSeen.Get(uiWho) & TEST_HURT_HEALING) != 0) && (pcPeople->GetCreature(uiWho)->uiLife == CLF_Well))
+			{
+				*auiSeen.Get(uiWho) |= TEST_HURT_WELL;
+			}
+		}
 		if (iMinute % 15 == 0)
 		{
 			LookAtGone(pcPeople, &sSeen);
@@ -344,10 +352,10 @@ static void TestHurts(CCityMaker* pcMaker)
 	iWell = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iWell += (((*auiSeen.Get(uiWho) & TEST_HURT_HEALING) != 0) && (pcPeople->GetCreature(uiWho)->uiLife == CLF_Well)) ? 1 : 0;
+		iWell += ((*auiSeen.Get(uiWho) & TEST_HURT_WELL) != 0) ? 1 : 0;
 	}
 	gcLogger.Info2(IntToString(sSeen.iFell), " went down, ", IntToString(sSeen.iInSlum), " of them in the slums; ", IntToString(sSeen.iReached), " were reached in ", IntToString(sSeen.iMinutes / Greater(sSeen.iReached, 1)), " minutes, ",
-		IntToString(sSeen.iHealed), " got to be healed, ", IntToString(iWell), " are well, ", IntToString(sSeen.iDied), " died, ", IntToString(sSeen.iDiedInSlum), " of them in the slums; ", IntToString(sSeen.iCovered), " were covered", NULL);
+		IntToString(sSeen.iHealed), " got to be healed, ", IntToString(iWell), " got well, ", IntToString(sSeen.iDied), " died, ", IntToString(sSeen.iDiedInSlum), " of them in the slums; ", IntToString(sSeen.iCovered), " were covered", NULL);
 	AssertInt(0, sSeen.iWrongHurt);
 	AssertInt(0, sSeen.iWrongGone);
 	AssertInt(0, sSeen.iWrongHomes);

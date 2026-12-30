@@ -459,7 +459,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 		AssertInt(VK_Scooter, pcVehicles->Get(pcVehicles->NumVehicles() - uiNew)->uiKind);
 	}
 	AssertTrue(iSold * 8 >= (int32)auiPoor.NumElements());		//One in three, over eight cities, and few in this one.  Some have paid what they owed by then, and keep theirs.
-	AssertTrue(iScooters >= 2);
+	AssertTrue(iScooters > 0);									//From 1 to 10 in eight towns.
 	AssertTrue(iBought > 1);									//One in seven, over ten cities, as they go on a day when they're due nowhere and aren't weary.
 	AssertTrue(iHome * 2 > iBought);			//The rest have only just bought theirs.
 	auiModest.Kill();

@@ -358,6 +358,10 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 	{
 		return false;
 	}
+	if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (mpcPeople->GetCreature(psDrive->auiRiders[0])->uiAge < CAG_Grown))
+	{
+		return false;	//Not behind a brother or a sister.
+	}
 	psDrive->auiRiders[psDrive->uiRiders] = uiWho;
 	psDrive->abAboard[psDrive->uiRiders] = false;
 	psDrive->uiRiders++;
@@ -398,11 +402,15 @@ void CCityDrives::Take(uint16 uiWho, SDriveChosen* psChosen)
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest)
 {
+	uint16	uiSecond;
+	int32	iFirst;
 	int32	i;
 
+	uiSecond = GetTheirs(uiWho, HOUSEHOLD_VEHICLES - 1, sTo);
+	iFirst = ((uiSecond != BEHAVIOUR_NONE) && (mpcVehicles->Get(uiSecond)->uiKind == VK_Scooter) && mpcPeople->IsTakingOut(uiWho)) ? HOUSEHOLD_VEHICLES - 1 : 0;	//Out with a child they'd sooner go on the scooter.
 	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (mpcTraffic != NULL); i++)
 	{
-		psDest->uiVehicle = GetTheirs(uiWho, i, sTo);
+		psDest->uiVehicle = GetTheirs(uiWho, (iFirst + i) % HOUSEHOLD_VEHICLES, sTo);
 		if (ChooseIn(uiWho, sFrom, sTo, iOtherwise, psDest))
 		{
 			return true;
@@ -605,7 +613,22 @@ bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk) {
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From where it stands, on a clear road, with the walk from where it's parked.  INT32_MAX if it can't be parked within iWalk of there or doesn't
+// Whether it can be parked within iWalk of there on foot, without looking for the way it'd be driven.  It only reads, and any of the city's threads
+// may ask.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::HasPlaceNear(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
+{
+	uint16	uiTo;
+
+	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
+	return (uiTo != BEHAVIOUR_NONE) && mpcWays->IsReached(uiTo) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where it stands, on a clear road, with the run from where it's parked.  INT32_MAX if it can't be parked within iWalk of there or doesn't
 // get there and back.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -620,7 +643,7 @@ int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 		return INT32_MAX;
 	}
 	uiFrom = mpcVehicles->Get(uiVehicle)->uiPlace;
-	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS) / TICKS_IN_MINUTE;
+	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS / RUN_FASTER) / TICKS_IN_MINUTE;
 }
 
 

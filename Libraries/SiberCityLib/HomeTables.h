@@ -52,7 +52,7 @@ struct SHomeTerms
 #define PRICE_AT_STALL		8		//in the street,
 #define PRICE_EATING_OUT	12		//and at a counter, from this to
 #define PRICE_DEAREST		24
-#define COURIER_FEE			2		//On top, for whoever brings it to the door.
+#define COURIER_FEE			4		//On top, for whoever brings it to the door.
 #define WORK_NEARER			8		//How far a place of work seems to someone looking for one is from this to 7 more, in eighths,
 									//as not everyone finds the nearest.
 #define WAY_TO_POST_MOST	135		//Game cells to work or to school on foot, or a bus ride that takes as long: not quite three hours of the city's time.
