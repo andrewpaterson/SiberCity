@@ -624,6 +624,9 @@
     <ClCompile Include="AreaPanes.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaMarks.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="PanePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1215,6 +1218,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaPanes.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaMarks.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PanePictures.h">

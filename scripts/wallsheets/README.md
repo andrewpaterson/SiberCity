@@ -17,6 +17,7 @@ painted into sheets that go together. It's run from the repository's own folder.
 | `PaintCity walls guides` | Makes `in` from `before` and `guides` |
 | `PaintCity walls doors <styles...>` | Makes `in/<style> doors 1.png` to `3`, doors to paint on a style's finished walls: only for doors that are to be painted again |
 | `PaintCity walls finish [styles...]` | Cuts `painted` into `Pictures/Facades`, every style's or only those |
+| `PaintCity walls marks` | Cuts what shots leave out of `painted/shot marks 1.png` and `2.png` into `Pictures/Facades/shot marks.png` |
 | `PaintCity walls show <out.png> <sheets...>` | Sheets side by side, twice the size |
 
 `walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and
@@ -46,3 +47,10 @@ Their doors are other styles', without a painting of their own (`gasSalvagedDoor
 always the first take's, that has it straight.
 
 Brown ribbed steel looks like wooden planks, so no container is brown.
+
+## What shots leave
+
+`Pictures/Facades/shot marks.png` has four holes for walls of concrete and brick, four for steel and four for tiles and blocks, each
+9 by 9, and under them a cracked window, 35 by 27. The game (`AreaMarks.cpp`) puts a hole flat on the wall that was hit, and a crack only on the pane of
+glass that was. They're cut from two paintings of walls that have been shot (256 by 256, `edit`, seeds 31 and 32), by a table in
+`ShotMarks.cpp` of where each hole is.

@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/AreaMarks.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
@@ -107,13 +108,14 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the sights, the air, the smoke and the arrows aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the marks, the sights, the air, the smoke and the arrows aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
 	CAreaDoors						mcDoors;
 	CAreaSways						mcSways;
+	CAreaMarks						mcMarks;
 	CAreaPanes						mcPanes;
 	CCitySights					mcSights;
 	CCityAir					mcAir;

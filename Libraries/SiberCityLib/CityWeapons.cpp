@@ -389,12 +389,23 @@ void CCityBehaviour::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots)
 		{
 			sMark.uiSide = (uint8)((sTo.y > sFrom.y) ? CS_North : CS_South);
 		}
-		if (masShotMarks.NumElements() >= SHOT_MARKS_MOST)
-		{
-			masShotMarks.RemoveAt(0);
-		}
-		masShotMarks.Add(&sMark);
+		AddShotMark(&sMark);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The oldest is mended if there'd be too many.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddShotMark(SShotMark* psMark)
+{
+	if (masShotMarks.NumElements() >= SHOT_MARKS_MOST)
+	{
+		masShotMarks.RemoveAt(0);
+	}
+	masShotMarks.Add(psMark);
 }
 
 

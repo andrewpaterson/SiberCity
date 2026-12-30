@@ -209,6 +209,7 @@
     <ClCompile Include="LiveFlames.cpp" />
     <ClCompile Include="AreaSways.cpp" />
     <ClCompile Include="AreaPanes.cpp" />
+    <ClCompile Include="AreaMarks.cpp" />
     <ClCompile Include="PanePictures.cpp" />
     <ClCompile Include="NeonDesigns.cpp" />
     <ClCompile Include="PanePainter.cpp" />
@@ -408,6 +409,7 @@
     <ClInclude Include="LiveFlames.h" />
     <ClInclude Include="AreaSways.h" />
     <ClInclude Include="AreaPanes.h" />
+    <ClInclude Include="AreaMarks.h" />
     <ClInclude Include="PanePictures.h" />
     <ClInclude Include="NeonDesigns.h" />
     <ClInclude Include="PanePainter.h" />

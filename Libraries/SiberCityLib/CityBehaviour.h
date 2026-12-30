@@ -581,6 +581,7 @@ public:
 	size				NumStolenCars(void) const;
 	SStolenCar*			GetStolenCar(size ui);
 	bool				IsInStreet(uint16 uiWho);
+	void				AddShotMark(SShotMark* psMark);
 	size				NumShotMarks(void) const;
 	SShotMark*			GetShotMark(size ui);
 	size				NumShotsFired(void) const;

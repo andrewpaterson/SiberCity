@@ -22,6 +22,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaChanges.h"
 
 
+#define CRACK_IN_DARK	130		//How well a crack's seen with no light behind it, of 255.
+#define CRACK_LINE		120		//As bright as a crack is, and what's darker is the hole.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -35,6 +39,8 @@ void CAreaPanes::Init(CPictureStore* pcStore, CCityRooms* pcRooms)
 	mcPictures.Init(pcStore);
 	masGlass.Init();
 	masPanes.Init();
+	mpcMarks = NULL;
+	masCracks.Init();
 }
 
 
@@ -52,9 +58,11 @@ void CAreaPanes::Kill(void)
 		masGlass.Get(ui)->auiRows.Kill();
 		masGlass.Get(ui)->sGlass.Kill();
 	}
+	masCracks.Kill();
 	masPanes.Kill();
 	masGlass.Kill();
 	mcPictures.Kill();
+	mpcMarks = NULL;
 	mpcUnder = NULL;
 	mpcRooms = NULL;
 	mpcStore = NULL;
@@ -69,6 +77,7 @@ void CAreaPanes::Kill(void)
 size CAreaPanes::NumPanes(void) const { return masPanes.NumElements(); }
 SAreaPane* CAreaPanes::GetPane(size uiPane) { return masPanes.Get(uiPane); }
 SPictureGlass* CAreaPanes::GetGlass(size uiPicture) { return masGlass.Get(uiPicture); }
+size CAreaPanes::NumCracks(void) const { return masCracks.NumElements(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -196,6 +205,9 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 		sPane.uiPicture = psShown->uiPicture;
 		sPane.sPlace = psShown->sPlace;
 		sPane.iDepth = psShown->iDepth;
+		sPane.uiX = (uint16)psShown->uiX;
+		sPane.uiY = (uint16)psShown->uiY;
+		sPane.uiStorey = (uint16)(psShown->uiLevel / LEVELS_IN_STOREY);
 		sPane.uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
 		sPane.uiLook = mpcStore->GetLook(psShown->uiPicture);
 		sPane.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
@@ -231,6 +243,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		iDown = psGlazing->bBlind ? BLINDS_DOWN : 0;
 	}
 	eLight = bLit ? PL_Lit : PL_Dark;
+	psPane->bLit = bLit || IsFarSide(eSide);
 	if (psGlazing->eGlazing == GZ_Shop)
 	{
 		if (!bLit)
@@ -252,11 +265,11 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How each of them is when the area's next drawn.  pcUnder is what goes over the area before them, whoever's in its rooms among that.  It may be
-// NULL.
+// How each of them is when the area's next drawn.  pcUnder is what goes over the area before them, whoever's in its rooms among that, and pcMarks has
+// which have been shot.  Either may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* pcUnder)
+void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* pcUnder, CAreaMarks* pcMarks)
 {
 	SAreaPane*		psPane;
 	const SGlazing*	psGlazing;
@@ -264,6 +277,8 @@ void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* p
 	int32			iSide;
 
 	mpcUnder = pcUnder;
+	mpcMarks = pcMarks;
+	masCracks.ReInit();
 	for (ui = 0; ui < masPanes.NumElements(); ui++)
 	{
 		psPane = masPanes.Get(ui);
@@ -275,7 +290,119 @@ void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* p
 				ChoosePicture(psPane, psGlazing, pcSimulation, iTick, (ECitySide)iSide);
 			}
 		}
+		ChooseCracks(psPane);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far something is outside two edges.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetOutside(int32 i, int32 iFrom, int32 iEnd) { return Greater(0, Greater(iFrom - i, i - (iEnd - 1))); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pane that was hit, or the nearest if it was hit between them.  A window that isn't divided is one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindPane(SPaneBox* psDest, const SGlazing* psGlazing, SInt32Vec2 sHit)
+{
+	const SPaneLayout*	psLayout;
+	SPaneBox			sBox;
+	int32				iPanes;
+	int32				iNearest;
+	int32				iFar;
+	int32				i;
+
+	psLayout = GetPaneLayout(psGlazing->eGlazing);
+	iPanes = (psLayout != NULL) ? psLayout->iColumns * psLayout->iRows : psGlazing->uiBoxes;
+	iNearest = INT32_MAX;
+	for (i = 0; i < iPanes; i++)
+	{
+		if (psLayout != NULL)
+		{
+			sBox.iLeft = psLayout->aiColumns[i % psLayout->iColumns];
+			sBox.iRight = psLayout->aiColumns[i % psLayout->iColumns + 1] - 1;
+			sBox.iTop = psLayout->aiRows[i / psLayout->iColumns];
+			sBox.iEnd = psLayout->aiRows[i / psLayout->iColumns + 1] - psLayout->iCrossBar;
+		}
+		else
+		{
+			sBox.iLeft = psGlazing->asBoxes[i].uiLeft;
+			sBox.iRight = psGlazing->asBoxes[i].uiRight;
+			sBox.iTop = psGlazing->asBoxes[i].uiTop;
+			sBox.iEnd = psGlazing->asBoxes[i].uiEnd;
+		}
+		iFar = GetOutside(sHit.x, sBox.iLeft, sBox.iRight) + GetOutside(sHit.y, sBox.iTop, sBox.iEnd);
+		if (iFar < iNearest)
+		{
+			iNearest = iFar;
+			*psDest = sBox;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of what's been shot is this one's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaPanes::ChooseCracks(SAreaPane* psPane)
+{
+	const SGlazing*	psGlazing;
+	SAreaCrack*		psShot;
+	SPaneCrack		sCrack;
+	size			ui;
+
+	psPane->uiFirstCrack = masCracks.NumElements();
+	psPane->uiCracks = 0;
+	for (ui = 0; (mpcMarks != NULL) && (ui < mpcMarks->NumCracks()); ui++)
+	{
+		psShot = mpcMarks->GetCrack(ui);
+		psGlazing = &masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[psShot->uiSide];
+		if ((psShot->uiX != psPane->uiX) || (psShot->uiY != psPane->uiY) || (psShot->uiStorey != psPane->uiStorey) || (psGlazing->uiBoxes == 0))
+		{
+			continue;
+		}
+		sCrack.uiSide = psShot->uiSide;
+		sCrack.uiKind = psShot->uiKind;
+		FindPane(&sCrack.sPane, psGlazing, psShot->sHit);
+		sCrack.sHit.Init(Greater(sCrack.sPane.iLeft + 1, Lesser(sCrack.sPane.iRight - 2, psShot->sHit.x)), Greater(sCrack.sPane.iTop + 1, Lesser(sCrack.sPane.iEnd - 2, psShot->sHit.y)));
+		masCracks.Add(&sCrack);
+		psPane->uiCracks++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a crack is there, or COLOUR_CLEAR.  It shines with a light behind it, and what's through the hole is dark.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 CAreaPanes::GetCrackAt(const SAreaPane* psPane, const SGlassPixel* psPixel)
+{
+	const SPaneCrack*	psCrack;
+	ARGB32				sColour;
+	size				ui;
+
+	for (ui = psPane->uiFirstCrack; ui < psPane->uiFirstCrack + psPane->uiCracks; ui++)
+	{
+		psCrack = masCracks.Get(ui);
+		if ((psPixel->uiSide != psCrack->uiSide) || (GetOutside(psPixel->uiAcross, psCrack->sPane.iLeft, psCrack->sPane.iRight) + GetOutside(psPixel->uiDown, psCrack->sPane.iTop, psCrack->sPane.iEnd) > 0))
+		{
+			continue;
+		}
+		sColour = mpcMarks->GetCrackColour(psCrack->uiKind, psPixel->uiAcross - psCrack->sHit.x, psPixel->uiDown - psCrack->sHit.y);
+		if (sColour != COLOUR_CLEAR)
+		{
+			return (psPane->bLit || (GetBrightest(sColour) < CRACK_LINE)) ? sColour : SetAlpha(sColour, CRACK_IN_DARK);
+		}
+	}
+	return COLOUR_CLEAR;
 }
 
 
@@ -344,7 +471,9 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 	const SGlassPixel*	psPixel;
 	const ARGB32*		pasPicture;
 	ARGB32				sColour;
+	ARGB32				sCrack;
 	size				uiAt;
+	bool				bBlind;
 	bool				bSolid;
 	int32				iFirst;
 	int32				iWide;
@@ -366,11 +495,13 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 		{
 			continue;
 		}
-		pasPicture = (psPixel->uiDown < psPane->auiBlinds[psPixel->uiSide]) ? psPane->apasBlinds[psPixel->uiSide] : psPane->apasPictures[psPixel->uiSide];
+		bBlind = psPixel->uiDown < psPane->auiBlinds[psPixel->uiSide];
+		pasPicture = bBlind ? psPane->apasBlinds[psPixel->uiSide] : psPane->apasPictures[psPixel->uiSide];
 		sColour = pasPicture[(size)psPixel->uiDown * GLASS_WIDTH + psPixel->uiAcross];
+		sCrack = (psPane->uiCracks > 0) ? GetCrackAt(psPane, psPixel) : COLOUR_CLEAR;
 		if (Get8BitAlphaColour(sColour) == 255)
 		{
-			asColours[psPixel->uiX - iFirst] = sColour;
+			asColours[psPixel->uiX - iFirst] = bBlind ? MixColour(sCrack, sColour) : sColour;		//Whatever else can't be seen through isn't behind glass.
 			aiDepths[psPixel->uiX - iFirst] = iDepth;
 			psRows->piDepths[uiAt] = iDepth;
 			bSolid = true;
@@ -378,6 +509,10 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 		else if (Get8BitAlphaColour(sColour) != 0)
 		{
 			psRows->puiColours[uiAt] = MixColour(GetOrderedColour(sColour, psRows->bBlueFirst), psRows->puiColours[uiAt]);
+			if (sCrack != COLOUR_CLEAR)
+			{
+				psRows->puiColours[uiAt] = MixColour(GetOrderedColour(sCrack, psRows->bBlueFirst), psRows->puiColours[uiAt]);
+			}
 		}
 	}
 	if (!bSolid)

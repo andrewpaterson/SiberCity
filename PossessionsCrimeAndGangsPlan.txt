@@ -1,6 +1,6 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
 Next: people in a hall jump back to its door when a gun's drawn ("Still to mend"); then EconomyPlan.txt, on the user's word
-Waiting on the user: the word for the economy's four steps and for a list of who died, and the go-ahead for the pictures
+Waiting on the user: the word for the economy's four steps and for a list of who died
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -581,9 +581,8 @@ Behaviour, each waiting for your word:
    left is something to eat at work, more jobs, the city's books, and checking it all over ten weeks.
 2. A list of who died, where and of what.
 
-Pictures, in PixelLabList.txt, none with your go-ahead yet:
+Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
 - Somebody going down when they're hit.
-- The marks of shots, on walls and windows.
 - More gang jackets, and a shop that a gang has smashed.
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:

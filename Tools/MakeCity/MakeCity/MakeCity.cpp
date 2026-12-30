@@ -33,6 +33,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/AreaMarks.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
@@ -384,6 +385,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	CAreaChanges			cChanges;
 	CAreaDoors				cDoors;
 	CAreaSways				cSways;
+	CAreaMarks				cMarks;
 	CAreaPanes				cPanes;
 	CCityAir				cAir;
 	CCitySmoke				cSmoke;
@@ -399,6 +401,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
 	cSways.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
+	cMarks.Init(&pcMaker->mcGrid, psOptions->szPictures);
 	cPanes.Init(pcStore, &pcMaker->mcRooms);
 	cAir.Init(&pcMaker->mcGrid, false);
 	cSmoke.Init(&pcMaker->mcGrid);
@@ -418,7 +421,8 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
 		cSways.Choose(pArea, &cAir, iMilliseconds, NULL);
 		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks(), &cAir, iMilliseconds);
-		cPanes.Choose(&pSimulation, pSimulation->GetTicks(), &cMovers);
+		cMarks.Find(pArea, &pSimulation, &cMovers);
+		cPanes.Choose(&pSimulation, pSimulation->GetTicks(), &cMarks, &cMarks);
 		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cPanes, cMovers.GetFlames());
 		pArea->Draw(&cSmoke);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
@@ -436,6 +440,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cSmoke.Kill();
 	cAir.Kill();
 	cPanes.Kill();
+	cMarks.Kill();
 	cSways.Kill();
 	cDoors.Kill();
 	cChanges.Kill();
