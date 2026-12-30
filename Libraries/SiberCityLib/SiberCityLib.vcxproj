@@ -216,6 +216,10 @@
     <ClCompile Include="BlindPainter.cpp" />
     <ClCompile Include="AdvertPainter.cpp" />
     <ClCompile Include="WindowGlass.cpp" />
+    <ClCompile Include="WindowsNow.cpp" />
+    <ClCompile Include="CityWindows.cpp" />
+    <ClCompile Include="SashDrawer.cpp" />
+    <ClCompile Include="WindowOpening.cpp" />
     <ClCompile Include="SwayPicture.cpp" />
     <ClCompile Include="WeldSparks.cpp" />
     <ClCompile Include="CandleFlames.cpp" />
@@ -416,6 +420,10 @@
     <ClInclude Include="BlindPainter.h" />
     <ClInclude Include="AdvertPainter.h" />
     <ClInclude Include="WindowGlass.h" />
+    <ClInclude Include="WindowsNow.h" />
+    <ClInclude Include="CityWindows.h" />
+    <ClInclude Include="SashDrawer.h" />
+    <ClInclude Include="WindowOpening.h" />
     <ClInclude Include="SwayPicture.h" />
     <ClInclude Include="WeldSparks.h" />
     <ClInclude Include="CandleFlames.h" />

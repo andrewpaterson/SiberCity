@@ -253,6 +253,9 @@ enum EChance
 
 	//Where they stand on a pavement.
 	CH_ScooterBay,
+
+	//Which windows have burglar bars.
+	CH_WindowBars,	//And its storey, by side.
 };
 
 

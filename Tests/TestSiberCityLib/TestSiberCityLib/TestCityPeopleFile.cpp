@@ -298,6 +298,7 @@ static Ptr<CCityBehaviour> MakePeople(SCityParts* psParts, uint16 uiMinute)
 //////////////////////////////////////////////////////////////////////////
 static void TestPeopleSaved(SCityParts* psParts)
 {
+	uint32					uiOpens;		//A window that opens.
 	Ptr<CCityBehaviour>	pPeople;
 	CCityPeopleRecords	cBefore;
 	CCityPeopleRecords	cAfter;
@@ -329,6 +330,13 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(uiVisitors > 10);
 	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;		//On a train, that isn't saved.
 	pPeople->GetVisitors()->GetVisitor(4)->uiUntil = 1001;
+	uiOpens = 0;
+	while (psParts->pcCity->mcWindows.Get(uiOpens)->uiOpens == 0)
+	{
+		uiOpens++;
+	}
+	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
+	pPeople->GetWindows()->Bar(uiOpens + 1);
 	cBefore.Init();
 	cBefore.Make(psParts->pcCity, &pPeople);
 	AssertTrue(WriteNamedObjectFile(CPointer(pPeople).BaseObject(), TEST_SAVED_FILE));
@@ -350,6 +358,10 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertFalse(bRefused);
 	AssertTrue(pPeople.IsNotNull());
 	pPeople->GoOn(psParts);
+	AssertTrue(pPeople->GetWindows()->IsOpen(uiOpens));
+	AssertInt(WINDOW_OPEN, pPeople->GetWindows()->GetOpen(uiOpens, pPeople->GetTicks()));
+	AssertFalse(pPeople->GetWindows()->IsOpen(uiOpens + 1));
+	AssertTrue(pPeople->GetWindows()->IsBarred(uiOpens + 1));
 	AssertSize(uiVisitors, pPeople->GetVisitors()->NumVisitors());
 	AssertInt(VS_Away, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);
 	AssertInt(1001, pPeople->GetVisitors()->GetVisitor(4)->uiUntil);

@@ -79,6 +79,52 @@ const SPaneLayout* GetPaneLayout(EGlazing eGlazing)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//////////////////////////////////////////////////////////////////////////
+static void GetPane(SPaneBox* psDest, const SPaneLayout* psLayout, int32 iPane)
+{
+	int32	x;
+	int32	y;
+
+	x = iPane % psLayout->iColumns;
+	y = iPane / psLayout->iColumns;
+	psDest->iLeft = psLayout->aiColumns[x];
+	psDest->iRight = psLayout->aiColumns[x + 1] - 1;
+	psDest->iTop = psLayout->aiRows[y];
+	psDest->iEnd = psLayout->aiRows[y + 1] - psLayout->iCrossBar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which one pane of a big window opens, or -1 if none does.  It's over the heads of those in the room.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetTiltingPane(EGlazing eGlazing, uint32 uiKind)
+{
+	switch (eGlazing)
+	{
+	case GZ_Office:	return (int32)(MixNumber(uiKind) % (uint32)gsOfficeLayout.iColumns);
+	case GZ_Works:	return gsWorksLayout.iColumns + (int32)(MixNumber(uiKind) % (uint32)(gsWorksLayout.iColumns * 2));
+	default:		return -1;
+	}
+}
+bool GetTiltingPane(SPaneBox* psDest, EGlazing eGlazing, uint32 uiKind)
+{
+	int32	iPane;
+
+	iPane = GetTiltingPane(eGlazing, uiKind);
+	if (iPane < 0)
+	{
+		return false;
+	}
+	GetPane(psDest, GetPaneLayout(eGlazing), iPane);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CPanePainter::GetPick(int32 iMost)
@@ -283,8 +329,7 @@ void CPanePainter::Paint(ARGB32* pasDest, EGlazing eGlazing, uint32 uiKind)
 	const SPaneLayout*	psLayout;
 	SPaneBox			sPane;
 	int32				iPick;
-	int32				x;
-	int32				y;
+	int32				iPane;
 
 	psLayout = GetPaneLayout(eGlazing);
 	if (psLayout == NULL)
@@ -293,34 +338,29 @@ void CPanePainter::Paint(ARGB32* pasDest, EGlazing eGlazing, uint32 uiKind)
 	}
 	mpasDest = pasDest;
 	muiChance = MixNumber(uiKind * GZ_Max + eGlazing);
-	for (y = 0; y < psLayout->iRows; y++)
+	for (iPane = 0; iPane < psLayout->iRows * psLayout->iColumns; iPane++)
 	{
-		for (x = 0; x < psLayout->iColumns; x++)
+		GetPane(&sPane, psLayout, iPane);
+		iPick = GetPick(1000);
+		iPick = (iPane == GetTiltingPane(eGlazing, uiKind)) ? 1000 : iPick;		//It's always whole.
+		if (iPick < psLayout->iPatched)
 		{
-			sPane.iLeft = psLayout->aiColumns[x];
-			sPane.iRight = psLayout->aiColumns[x + 1] - 1;
-			sPane.iTop = psLayout->aiRows[y];
-			sPane.iEnd = psLayout->aiRows[y + 1] - psLayout->iCrossBar;
-			iPick = GetPick(1000);
-			if (iPick < psLayout->iPatched)
-			{
-				PaintPatch(&sPane);
-				continue;
-			}
-			iPick -= psLayout->iPatched;
-			if (iPick < psLayout->iReplaced)
-			{
-				PaintReplaced(&sPane);
-				continue;
-			}
-			if (eGlazing == GZ_Works)
-			{
-				PaintWire(&sPane);
-			}
-			if (iPick - psLayout->iReplaced < psLayout->iCracked)
-			{
-				PaintCracks(&sPane);
-			}
+			PaintPatch(&sPane);
+			continue;
+		}
+		iPick -= psLayout->iPatched;
+		if (iPick < psLayout->iReplaced)
+		{
+			PaintReplaced(&sPane);
+			continue;
+		}
+		if (eGlazing == GZ_Works)
+		{
+			PaintWire(&sPane);
+		}
+		if (iPick - psLayout->iReplaced < psLayout->iCracked)
+		{
+			PaintCracks(&sPane);
 		}
 	}
 	PaintBars(psLayout);

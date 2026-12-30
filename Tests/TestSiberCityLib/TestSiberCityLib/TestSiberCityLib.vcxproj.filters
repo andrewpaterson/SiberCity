@@ -63,6 +63,9 @@
     <ClCompile Include="TestWindows.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestWindowsOpen.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestShotMarks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

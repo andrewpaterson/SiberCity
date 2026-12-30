@@ -48,6 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 #include "PersonWear.h"
 #include "ReportLink.h"
+#include "WindowsNow.h"
 
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
@@ -334,6 +335,7 @@ protected:
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute, and
 	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it.
 	CArrayTemplate<SRoomBlinds>		masBlinds;		//Each room's windows'.
+	CWindowsNow						mcWindows;		//Which of those are open.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
@@ -398,6 +400,7 @@ public:
 	bool				HasMet(uint16 uiWho, uint16 uiOther);
 	bool				IsRoomLit(uint16 uiRoom);
 	int32				GetBlinds(uint16 uiRoom);
+	CWindowsNow*		GetWindows(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);

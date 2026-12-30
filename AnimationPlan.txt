@@ -353,8 +353,8 @@ Fire that lights the ground as it flickers, or that spreads to what's near it, i
 
 Windows, heat and fans (steps 8 to 27)
 --------------------------------------
-Agreed on 2026-12-30. You've said to build steps 8 to 14, which is part 1 as far as your look at it. The rest waits for
-your go.
+Agreed on 2026-12-30. You said to build steps 8 to 14, which is part 1 as far as your look at it, and later that day to
+build all the rest.
 
 Windows you can see through and people can open, with bars on some. Rooms get hot and smoky, and people open a window or
 switch on a fan that really cools and clears them.
@@ -410,8 +410,19 @@ Part 1, windows:
     1.3 ms at 856x480, as it did before; moving to a new place takes 5 to 17 ms longer.
 15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert
     on it. They're moved in code, as awnings are. One style first.
+    BUILT 2026-12-30:
+      - CCityWindows has every window of every room as the city's made: 65,513 in city 1, of which 62,486 open. CWindowsNow
+        says which are open, and is saved. It's the simulation's, so nobody has to be looking.
+      - FindOpening says what opens: small and tall windows swing (46,224), half of a band slides over its other half
+        (13,537), and one pane of a big window tilts (2,725). Shop fronts and windows with an advert don't open.
+      - DrawSash turns a sash in the wall's own place on the screen, with depths. It takes 0.8 s to open or shut.
+      - Where a window's open, a lit room's light still shows a little, or the hole looked like a dark patch.
+      - Nobody opens one yet: that's step 24.
 16. Burglar bars, drawn in code: mostly on ground floors, by fire escapes, on shops and in poorer streets. A home that's
     been burgled may add them.
+    BUILT 2026-12-30, but for the burgled home, which is with step 17: at the ground 25 of 100 have them in the best
+    districts and up to 60 in the poorer ones, by a fire escape 60, higher up 3, shops 35, and pawn shops, pharmacies and
+    banks 85. Cells always have them and never open. It comes to 11,467 windows. Walls that are all glass have none.
 17. Burglars climb in by an open window without bars, on the ground floor or by a fire escape. Nobody uses fire escapes
     yet, so climbing one is made first.
 

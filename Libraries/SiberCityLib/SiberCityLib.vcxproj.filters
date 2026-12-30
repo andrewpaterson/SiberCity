@@ -645,6 +645,18 @@
     <ClCompile Include="WindowGlass.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="WindowsNow.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWindows.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="SashDrawer.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowOpening.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SwayPicture.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1239,6 +1251,18 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WindowGlass.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowsNow.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWindows.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="SashDrawer.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowOpening.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwayPicture.h">
