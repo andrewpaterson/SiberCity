@@ -610,6 +610,54 @@ static void TestAreaChangesLight(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The rings of one are out until somebody cooks at it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCookerGlows(CCityMaker* pcMaker, CCitySimulation* pcSimulation, CPictureStore* pcStore)
+{
+	Ptr<CCityArea>	pArea;
+	CAreaChanges	cChanges;
+	SAreaChange*	psChange;
+	SHeatSource*	psSource;
+	size			ui;
+	int32			iFound;
+	int32			i;
+
+	psSource = NULL;
+	for (ui = 0; (ui < pcSimulation->GetBehaviour()->GetHeats()->NumSources()) && (psSource == NULL); ui++)
+	{
+		psSource = pcSimulation->GetBehaviour()->GetHeats()->Get((uint32)ui);
+		psSource = ((psSource->uiProp == PR_Cooker) || (psSource->uiProp == PR_HotPlate) || (psSource->uiProp == PR_Kitchenette)) ? psSource : NULL;
+	}
+	AssertNotNull(psSource);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, 856, 480);
+	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	pArea->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
+	cChanges.Find(&pArea);
+	for (i = 0; i < 2; i++)
+	{
+		psSource->bOn = i == 1;
+		cChanges.Choose(&pArea, pcSimulation, 100);
+		iFound = 0;
+		for (ui = 0; ui < cChanges.NumChanges(); ui++)
+		{
+			psChange = cChanges.GetChange(ui);
+			if ((psChange->uiX == psSource->uiX) && (psChange->uiY == psSource->uiY) && (psChange->uiProp == psSource->uiProp) && (cChanges.GetPicture(psChange)->eChange == PC_Ember))
+			{
+				AssertBool(i == 1, psChange->iFrame < EMBER_OUT);
+				iFound++;
+			}
+		}
+		AssertInt(1, iFound);
+	}
+	psSource->bOn = false;
+	cChanges.Kill();
+	pArea = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Only a few pixels of each glow, redder as they're duller, and they change by a frame at a time and not all together.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -636,6 +684,7 @@ static void TestEmbers(CCityMaker* pcMaker)
 	int32					iMoved;
 	int32					iTogether;
 	int32					iEmbers;
+	int32					iLit;
 	int32					iMoving;
 	int32					iTick;
 	int32					i;
@@ -650,16 +699,20 @@ static void TestEmbers(CCityMaker* pcMaker)
 		psChanging = cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(auiProps[i], CS_North));
 		AssertTrue(psChanging != NULL);
 		AssertInt(PC_Ember, psChanging->eChange);
-		AssertInt(EMBER_FRAMES, psChanging->iFrames);
+		AssertInt(EMBER_OUT + 1, psChanging->iFrames);
 		uiPixels = psChanging->asPixels.NumElements();
 		AssertTrue((uiPixels >= 4) && (uiPixels <= 80));
 		iWrong = 0;
-		for (ui = uiPixels; ui < psChanging->asColours.NumElements(); ui++)
+		for (ui = uiPixels; ui < uiPixels * EMBER_FRAMES; ui++)
 		{
 			sBefore = *psChanging->asColours.Get(ui - uiPixels);
 			sColour = *psChanging->asColours.Get(ui);
 			iWrong += (Get8BitRedColour(sColour) >= Get8BitRedColour(sBefore)) ? 1 : 0;
 			iWrong += (Get8BitGreenColour(sColour) * Get8BitRedColour(sBefore) > (Get8BitGreenColour(sBefore) + 3) * Get8BitRedColour(sColour)) ? 1 : 0;
+		}
+		for (; ui < psChanging->asColours.NumElements(); ui++)
+		{
+			iWrong += (Get8BitRedColour(*psChanging->asColours.Get(ui)) >= 64) ? 1 : 0;
 		}
 		AssertInt(0, iWrong);
 	}
@@ -674,7 +727,7 @@ static void TestEmbers(CCityMaker* pcMaker)
 			uiProps = pcMaker->mcGrid.GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
-				if (((psProps[ui].uiProp == PR_Kitchenette) || (psProps[ui].uiProp == PR_Cooker)) && (psProps[ui].uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y)))
+				if (((psProps[ui].uiProp == PR_StockPots) || (psProps[ui].uiProp == PR_Boiler)) && (psProps[ui].uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y)))
 				{
 					sCell.Init(x, y);
 				}
@@ -693,6 +746,7 @@ static void TestEmbers(CCityMaker* pcMaker)
 	iMoved = 0;
 	iTogether = 0;
 	iEmbers = 0;
+	iLit = 0;
 	for (iTick = 0; iTick < 400; iTick++)
 	{
 		cChanges.Choose(pArea, &pSimulation, iTick);
@@ -703,6 +757,11 @@ static void TestEmbers(CCityMaker* pcMaker)
 			psChange = cChanges.GetChange(ui);
 			if (cChanges.GetPicture(psChange)->eChange != PC_Ember)
 			{
+				continue;
+			}
+			if ((GetHeatKind(psChange->uiProp) != NULL) && GetHeatKind(psChange->uiProp)->bManned)
+			{
+				iLit += (psChange->iFrame != EMBER_OUT) ? 1 : 0;	//There's nobody to cook.
 				continue;
 			}
 			if (iTick == 0)
@@ -722,7 +781,9 @@ static void TestEmbers(CCityMaker* pcMaker)
 	AssertInt(0, iJumps);
 	AssertInt(0, iTogether);
 	AssertTrue(iMoved > 20);
+	AssertInt(0, iLit);
 	aiFrames.Kill();
+	TestCookerGlows(pcMaker, &pSimulation, &cStore);
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	cChanges.Kill();

@@ -45,6 +45,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define EMBER_RED				45		//how much more than it's green, and
 #define EMBER_WARM				60		//than it's blue.
 #define EMBER_LOW_PERCENT		62		//Of its red in the dullest frame.
+#define EMBER_OUT_COLOUR		0x2b2d31	//A ring that's cold.
 #define ARC_BLUE				225		//A welder's arc is this blue and
 #define ARC_GREEN				170		//green at the least, and
 #define ARC_COLD				40		//so much bluer than it's red.
@@ -400,7 +401,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 		else if (HasEmbers(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Ember;
-			psPicture->iFrames = EMBER_FRAMES;
+			psPicture->iFrames = EMBER_OUT + 1;
 		}
 		else if (IsNeon(psProp->uiProp))
 		{
@@ -848,7 +849,7 @@ bool HasEmbers(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whatever glows is redder as it's duller.
+// Whatever glows is redder as it's duller, and black when it's out.
 //
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::MakeEmber(CColourPicture* pacFrames)
@@ -879,6 +880,7 @@ void CChangingPictures::MakeEmber(CColourPicture* pacFrames)
 				iPercent = 100 - (100 - EMBER_LOW_PERCENT) * i / (EMBER_FRAMES - 1);
 				pacFrames[i].Set(x, y, Set32BitColour((uint32)(iRed * iPercent / 100), (uint32)(iGreen * iPercent * iPercent / 10000), (uint32)(iBlue * iPercent * iPercent / 10000)));
 			}
+			pacFrames[EMBER_OUT].Set(x, y, GetColour(EMBER_OUT_COLOUR));
 		}
 	}
 }

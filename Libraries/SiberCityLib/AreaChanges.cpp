@@ -472,7 +472,8 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return (iTick / MOSS_TICKS + GetLate(uiOwn)) % MOSS_FRAMES;
 
 	case PC_Ember:
-		return GetEmberFrame(uiOwn, iTick);
+		//A cooker's rings are only on while somebody's at it.
+		return pcSimulation->GetBehaviour()->IsHeatOn(psChange->uiX, psChange->uiY, psChange->uiProp, psChange->uiLevel) ? GetEmberFrame(uiOwn, iTick) : EMBER_OUT;
 
 	case PC_Weld:
 		//The screen shows what's done at a bench by it.
