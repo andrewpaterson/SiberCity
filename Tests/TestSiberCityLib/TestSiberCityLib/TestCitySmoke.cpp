@@ -468,6 +468,7 @@ void TestCitySmokeOfFires(void)
 						(psSource->sPlace.z > sPlace.z * FINE_CELL_METRES + 0.3f) && (psSource->sPlace.z < sPlace.z * FINE_CELL_METRES + 2.5f)) ? 1 : 0;
 				}
 				AssertInt(1, iFound);
+				psNear = NULL;
 				uiNear = cMaker.mcGrid.IsInside(x - 1, y - 1) ? cMaker.mcGrid.GetProps(x - 1, y - 1, &psNear) : 0;
 				for (; uiNear > 0; uiNear--, psNear++)
 				{

@@ -160,6 +160,7 @@ ECityFire GetFire(CCityGrid* pcGrid, int32 x, int32 y, const SCityProp* psProp)
 		return CF_None;
 	}
 	bOil = false;
+	psNear = NULL;
 	for (iY = y - FIRES_NEAR; iY <= y + FIRES_NEAR; iY++)
 	{
 		for (iX = x - FIRES_NEAR; iX <= x + FIRES_NEAR; iX++)
