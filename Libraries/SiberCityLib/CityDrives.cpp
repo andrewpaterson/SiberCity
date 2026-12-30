@@ -469,7 +469,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
 		uiDealer = mpcPeople->GetDealerFor(uiWho);
-		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer) : (uint16)BEHAVIOUR_NONE;
+		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
 	}
 	if (mpcPeople->IsCalledOut(uiVehicle, uiWho))
 	{

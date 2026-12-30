@@ -80,9 +80,13 @@ protected:
 	void			DigUp(size uiRoad);
 	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
 	void			PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays);
+	void			PutShopBays(CArrayTemplate<SParkingPlace>* pasBays);
+	bool			PutShopBay(SLayoutLot* psLot, int32 iRoom, CArrayTemplate<SParkingPlace>* pasBays);
+	ECitySide		GetOnlyKerb(int32 x, int32 y);
 	bool			IsByBay(int32 x, int32 y, ECitySide eKerb);
+	bool			IsScooterWindow(int32 x, int32 y);
 	bool			IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom);
-	void			PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, CArrayTemplate<SParkingPlace>* pasBays);
+	void			PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, uint8 uiKeptFor, CArrayTemplate<SParkingPlace>* pasBays);
 	bool			IsInBay(int32 x, int32 y);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 uiProp);
 	bool			IsFree(int32 x, int32 y);

@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // The one behind a place's own, with a vehicle's tail in it.  A scooter's no longer than its own.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetTailCell(const SParkingPlace* psPlace) { return (psPlace->uiKeptFor == VK_Scooter) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, GetOppositeSide(psPlace->uiFacing)); }
+SInt32Vec2 GetTailCell(const SParkingPlace* psPlace) { return IsForScooters(psPlace->uiKeptFor) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, GetOppositeSide(psPlace->uiFacing)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -96,15 +96,16 @@ static bool IsOnPlinth(CCityGrid* pcGrid, int32 x, int32 y)
 // Whether it's on a pavement, by the kerb that's to its right.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsInScooterBay(CCityLayout* pcLayout, const SParkingPlace* psPlace) { return (psPlace->uiKeptFor == VK_Scooter) && (pcLayout->GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement); }
+bool IsInScooterBay(CCityLayout* pcLayout, const SParkingPlace* psPlace) { return IsForScooters(psPlace->uiKeptFor) && (pcLayout->GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether only what a car dealer sells stands there.
+// Whether only what a dealer sells stands there, and whether only scooters do.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsKeptForSale(uint8 uiKeptFor) { return (uiKeptFor == PARKING_FOR_SALE) || (uiKeptFor == PARKING_FOR_OLD); }
+bool IsKeptForSale(uint8 uiKeptFor) { return (uiKeptFor == PARKING_FOR_SALE) || (uiKeptFor == PARKING_FOR_OLD) || (uiKeptFor == PARKING_FOR_SCOOTERS); }
+bool IsForScooters(uint8 uiKeptFor) { return (uiKeptFor == VK_Scooter) || (uiKeptFor == PARKING_FOR_SCOOTERS); }
 
 
 //////////////////////////////////////////////////////////////////////////

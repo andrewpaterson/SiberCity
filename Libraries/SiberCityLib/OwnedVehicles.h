@@ -104,8 +104,9 @@ public:
 	SSalePlace*		GetSale(size ui);
 	int32			NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner);
 	uint16			GetDealerAt(uint16 uiPlace);
-	uint16			FindPlaceToSell(uint16 uiDealer);
+	uint16			FindPlaceToSell(uint16 uiDealer, uint8 uiKind);
 	uint16			GetAsked(uint8 uiKind, uint16 uiPlace);
+	uint16			AddStock(uint16 uiDealer, uint32 uiChance);
 
 	size			NumVehicles(void) const;
 	size			NumPlaces(void) const;

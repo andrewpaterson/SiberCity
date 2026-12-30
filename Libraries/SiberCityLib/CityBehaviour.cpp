@@ -845,6 +845,7 @@ void CCityBehaviour::NextMinute(void)
 	}
 	CPersonWorld::NextMinute();
 	LendCars();
+	StockShops();
 	PassStolenCars();
 	PassShotMarks();
 	PassProtection();

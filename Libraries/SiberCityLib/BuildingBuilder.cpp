@@ -730,7 +730,7 @@ void CBuildingBuilder::HangSigns(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || !IsLitFront(sFeatures.uiFront) || (mpcLayout->GetLotAt(x, y)->eDealer != DL_None))
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || !IsLitFront(sFeatures.uiFront) || (mpcLayout->GetLotAt(x, y)->eDealer == DL_Smart) || (mpcLayout->GetLotAt(x, y)->eDealer == DL_Cheap))
 			{
 				continue;
 			}

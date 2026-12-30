@@ -66,8 +66,9 @@ static const SShopKind	gasStackShops[] =
 };
 
 
-//The only thing that's ever in a building of its own kind.
+//The only things that are ever in a building of their own kind.
 static const SShopKind	gsShowroom = {RK_Showroom,	RK_Office,	1,	400,	66,	1,	true};
+static const SShopKind	gsScooterShop = {RK_ScooterShop,	RK_Stockroom,	1,	400,	75,	1,	true};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -228,7 +229,7 @@ void CRoomPlanner::PlanShop(void)
 	psKind = NULL;
 	switch (mpsBuilding->eKind)
 	{
-	case BK_Showroom:	psKind = &gsShowroom;		break;
+	case BK_Showroom:	psKind = (mpsLot->eDealer == DL_Scooters) ? &gsScooterShop : &gsShowroom;	break;
 	case BK_Stack:		psKind = PickStackShop();	break;
 	default:			psKind = (mpsLot->eUse == LU_Arch) ? PickArch(iCells, iDeep, iStair) : PickShop(iCells, iDeep, iStair);	break;
 	}

@@ -137,12 +137,13 @@ enum EBuildingKind
 };
 
 
-//What a lot is to a car dealer: where they sell, or the car park beside it, which has the cars that they've for sale.
+//What a lot is to a dealer: where they sell, or the car park beside it, which has the cars that they've for sale.
 enum EDealer
 {
 	DL_None,
 	DL_Smart,
 	DL_Cheap,		//Used cars, under strings of lamps.
+	DL_Scooters,	//A shop on a main street, with no car park: what it sells stands on the pavement before it.
 };
 
 

@@ -274,7 +274,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 
 	if (mpsLot->eUse == LU_Shops)
 	{
-		if ((mpsBuilding->eKind == BK_Showroom) && ((iStorey == 0) || (mpsLot->eDealer != DL_Cheap)))
+		if ((mpsBuilding->eKind == BK_Showroom) && ((iStorey == 0) || (mpsLot->eDealer == DL_Smart)))
 		{
 			return (iStorey == 0) ? SP_Shop : SP_Agencies;
 		}

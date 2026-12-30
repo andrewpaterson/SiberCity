@@ -185,7 +185,7 @@ void CCityBehaviour::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 	for (ui = 0; (ui < mcVehicles.NumSales()) && !mcVehicles.IsTaxi(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None); ui++)
 	{
 		uiDealer = mcVehicles.GetSale(ui)->uiDealer;
-		uiPlace = mcVehicles.FindPlaceToSell(uiDealer);
+		uiPlace = mcVehicles.FindPlaceToSell(uiDealer, psVehicle->uiKind);
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
 			mcVehicles.SetOwner(uiVehicle, VO_Dealer, uiDealer);

@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
+#include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/ShopTables.h"
 #include "SiberCityLib/WorkTables.h"
@@ -35,34 +36,70 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_DEALERS_POOR		24			//Households with a car that are left with no money,
 #define TEST_DEALERS_RICH		30			//and those without that are given enough for one.
 #define TEST_DEALERS_GIVEN		6000
+#define TEST_SCOOTER_GIVEN		700			//Enough for a scooter for as long as this goes on, and less than a car costs.
 #define TEST_DEALERS_FAR		200			//Minutes from a dealer that those live at most.  Nobody goes to one that's much further.
 #define TEST_DEALERS_DAYS		5			//Most go on a day off.
+#define TEST_SHOP_FAR			40			//Game cells from the middle of a scooter shop's front that what it sells stands at most.
+#define TEST_SCOOTER_PRICE		200
 #define TEST_PARK_HOME			70			//Game cells from home that there has to be room for what they buy (CityCars.cpp).
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every dealer has a building with a showroom and a car park beside it, with somebody's desk and with places in it that nobody else parks in.
+// Whether there's a scooter shop no further from a game cell than what it sells stands.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsScooterShopNear(CCityMaker* pcMaker, SInt32Vec2 sCell)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+
+	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	{
+		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		if ((psLot->eDealer == DL_Scooters) && (GetCellsApart(GetLotPlace(psLot, GetLotLength(psLot) / 2, 0), sCell) <= TEST_SHOP_FAR))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every car dealer has a building with a showroom and a car park beside it, with somebody's desk and with places in it that nobody else parks in.
+// A scooter shop has its own room, no car park, and its places on the pavement near it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDealersLots(CCityMaker* pcMaker, int32 iLeast)
 {
 	SLayoutLot*	psLot;
 	SCityRoom*	psRoom;
+	SParkingPlace*	psPlace;
 	size		ui;
 	int32		iBuildings;
 	int32		iParks;
 	int32		iShowrooms;
 	int32		iPlaces;
+	int32		iScooterShops;
+	int32		iScooterRooms;
+	int32		iScooterPlaces;
 	int32		iWrong;
 
+	iScooterShops = 0;
 	iBuildings = 0;
 	iParks = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
 	{
 		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
-		if (psLot->eDealer != DL_None)
+		if (psLot->eDealer == DL_Scooters)
+		{
+			iScooterShops++;
+			iWrong += ((psLot->eUse == LU_Shops) && (psLot->eKind == BK_Showroom)) ? 0 : 1;
+		}
+		else if (psLot->eDealer != DL_None)
 		{
 			iBuildings += (psLot->eUse == LU_Shops) ? 1 : 0;
 			iParks += (psLot->eUse == LU_CarPark) ? 1 : 0;
@@ -74,20 +111,35 @@ static void TestDealersLots(CCityMaker* pcMaker, int32 iLeast)
 		}
 	}
 	iShowrooms = 0;
+	iScooterRooms = 0;
 	for (ui = 0; ui < pcMaker->mcRooms.NumRooms(); ui++)
 	{
 		psRoom = pcMaker->mcRooms.GetRoom(ui);
 		iShowrooms += (psRoom->uiKind == RK_Showroom) ? 1 : 0;
+		iScooterRooms += (psRoom->uiKind == RK_ScooterShop) ? 1 : 0;
 	}
 	iPlaces = 0;
+	iScooterPlaces = 0;
 	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
 	{
-		iPlaces += IsKeptForSale(pcMaker->mcGrid.GetParking()->Get(ui)->uiKeptFor) ? 1 : 0;
+		psPlace = pcMaker->mcGrid.GetParking()->Get(ui);
+		if (psPlace->uiKeptFor == PARKING_FOR_SCOOTERS)
+		{
+			iScooterPlaces++;
+			iWrong += ((pcMaker->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement) && IsScooterShopNear(pcMaker, SInt32Vec2(psPlace->uiX, psPlace->uiY))) ? 0 : 1;
+		}
+		else
+		{
+			iPlaces += IsKeptForSale(psPlace->uiKeptFor) ? 1 : 0;
+		}
 	}
 	AssertTrue(iBuildings >= iLeast);
 	AssertInt(iBuildings, iParks);
 	AssertInt(iBuildings, iShowrooms);
 	AssertTrue(iPlaces >= iBuildings * 8);
+	AssertTrue(iScooterShops >= 1);
+	AssertInt(iScooterShops, iScooterRooms);
+	AssertTrue(iScooterPlaces >= iScooterShops * 2);
 	AssertInt(0, iWrong);
 }
 
@@ -115,6 +167,7 @@ static int32 LookAtSales(CCityBehaviour* pcPeople, int32* piWrong)
 			iForSale++;
 			(*piWrong) += (pcVehicles->GetDealerAt(psVehicle->uiPlace) == psVehicle->uiOwner) ? 0 : 1;
 			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon) || (psVehicle->uiKind == VK_Scooter)) ? 0 : 1;
+			(*piWrong) += ((psVehicle->uiKind == VK_Scooter) == IsForScooters(pcVehicles->GetPlace(psVehicle->uiPlace)->uiKeptFor)) ? 0 : 1;
 			(*piWrong) += (pcVehicles->IsTaxi(psVehicle) || pcVehicles->IsDriven(ui) || (pcVehicles->GetParked(psVehicle->uiPlace) != ui)) ? 1 : 0;
 		}
 		else
@@ -230,6 +283,46 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A scooter shop asks TEST_SCOOTER_PRICE for one, gives half of that for an old one, and has nothing to do with cars, nor car dealers with scooters.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestScooterShop(CCityBehaviour* pcPeople)
+{
+	COwnedVehicles*	pcVehicles;
+	SSalePlace*		psSale;
+	size			ui;
+	uint16			uiVehicle;
+	int32			iPlaces;
+	int32			iForSale;
+	int32			iWrong;
+
+	pcVehicles = pcPeople->GetVehicles();
+	iPlaces = 0;
+	iForSale = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
+	{
+		psSale = pcVehicles->GetSale(ui);
+		if (!IsForScooters(pcVehicles->GetPlace(psSale->uiPlace)->uiKeptFor))
+		{
+			iWrong += (pcVehicles->FindPlaceToSell(psSale->uiDealer, VK_Scooter) == BEHAVIOUR_NONE) ? 0 : 1;
+			continue;
+		}
+		iPlaces++;
+		uiVehicle = pcVehicles->GetParked(psSale->uiPlace);
+		iForSale += (uiVehicle != BEHAVIOUR_NONE) ? 1 : 0;
+		iWrong += (pcVehicles->GetAsked(VK_Scooter, psSale->uiPlace) == TEST_SCOOTER_PRICE) ? 0 : 1;
+		iWrong += (pcVehicles->FindPlaceToSell(psSale->uiDealer, VK_Car) == BEHAVIOUR_NONE) ? 0 : 1;
+		iWrong += pcPeople->GetDrives()->GetWays()->IsReached(psSale->uiPlace) ? 0 : 1;
+	}
+	gcLogger.Info2(IntToString(iForSale), " scooters for sale in ", IntToString(iPlaces), " places", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue((iPlaces >= 2) && (iForSale * 2 >= iPlaces));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether they live near enough to anybody who sells cars.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -254,8 +347,27 @@ static bool IsDealerInReach(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many scooters are for sale.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountScootersForSale(COwnedVehicles* pcVehicles)
+{
+	size	ui;
+	int32	iScooters;
+
+	iScooters = 0;
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		iScooters += ((pcVehicles->Get(ui)->uiKind == VK_Scooter) && (pcVehicles->Get(ui)->uiOwnerKind == VO_Dealer)) ? 1 : 0;
+	}
+	return iScooters;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those with no money left take their cars there and go home with some, and those who have it and far to go to work go home in one.  There are as many
-// as there were.
+// cars as there were, and at most a new scooter a day.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCarsSold(CCityMaker* pcMaker)
@@ -267,12 +379,16 @@ static void TestCarsSold(CCityMaker* pcMaker)
 	SHousehold*				psHousehold;
 	CArrayTemplate<uint16>	auiPoor;
 	CArrayTemplate<uint16>	auiRich;
+	CArrayTemplate<uint16>	auiModest;		//With the money for a scooter, and not for a car.
 	uint16					ui;
 	size					uiVehicles;
+	size					uiNew;
 	size					uiAt;
 	int32					iSold;
 	int32					iBought;
 	int32					iHome;
+	int32					iScooters;
+	bool					bScooter;
 	int32					iWrong;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_DEALERS_PEOPLE);
@@ -281,9 +397,11 @@ static void TestCarsSold(CCityMaker* pcMaker)
 	pcVehicles = pcPeople->GetVehicles();
 	TestStock(pcPeople);
 	TestScooterForSale(pcPeople);
+	TestScooterShop(pcPeople);
 
 	auiPoor.Init();
 	auiRich.Init();
+	auiModest.Init();
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
 	{
 		psHousehold = pcHouseholds->Get(ui);
@@ -301,15 +419,17 @@ static void TestCarsSold(CCityMaker* pcMaker)
 		}
 		else if ((pcVehicles->GetOf(ui) == BEHAVIOUR_NONE) && pcPeople->IsFarToWork(ui) && IsDealerInReach(pcPeople, psHousehold->uiFirst) && (auiRich.NumElements() < TEST_DEALERS_RICH))
 		{
-			psHousehold->iMoney += TEST_DEALERS_GIVEN;
+			bScooter = (auiModest.NumElements() < auiRich.NumElements()) && (pcVehicles->FindPlaceOfKind(VK_Scooter, GetPlaceCell(pcPeople->GetCreature(psHousehold->uiFirst)->sHome), TEST_PARK_HOME) != BEHAVIOUR_NONE);
+			psHousehold->iMoney = bScooter ? psHousehold->iMoney + TEST_SCOOTER_GIVEN - pcPeople->GetCarBudget(ui) : psHousehold->iMoney + TEST_DEALERS_GIVEN;
 			psHousehold->uiDebt = 0;
 			psHousehold->uiWeeksOwed = 0;
 			AssertTrue(pcPeople->IsTimeToBuyCar(ui));
 			AssertFalse(pcPeople->IsCarToSell(ui));
-			auiRich.Add(&ui);
+			(bScooter ? &auiModest : &auiRich)->Add(&ui);
 		}
 	}
 	uiVehicles = pcVehicles->NumVehicles();
+	iScooters = CountScootersForSale(pcVehicles);
 	TickMinutes(&pSimulation, TEST_DEALERS_DAYS * MINUTES_IN_DAY);
 
 	iSold = 0;
@@ -327,13 +447,22 @@ static void TestCarsSold(CCityMaker* pcMaker)
 	}
 	iWrong = 0;
 	LookAtSales(pcPeople, &iWrong);
+	uiNew = pcVehicles->NumVehicles() - uiVehicles;
+	iScooters += (int32)uiNew - CountScootersForSale(pcVehicles);
+	gcLogger.Info2(IntToString(iScooters), " more scooters were bought than were sold, and ", IntToString((int32)uiNew), " were new", NULL);
 	gcLogger.Info2("In ", IntToString(TEST_DEALERS_DAYS), " days ", IntToString(iSold), " of ", IntToString((int32)auiPoor.NumElements()), " households who couldn't keep their car sold it.  Of ", IntToString((int32)auiRich.NumElements()), " with the money for one ",
 		IntToString(iBought), " bought one, and ", IntToString(iHome), " have it at home", NULL);
 	AssertInt(0, iWrong);
-	AssertInt((int)uiVehicles, (int)pcVehicles->NumVehicles());
+	AssertTrue(uiNew <= TEST_DEALERS_DAYS);			//One a day at most, for the scooter shop.
+	for (; uiNew > 0; uiNew--)
+	{
+		AssertInt(VK_Scooter, pcVehicles->Get(pcVehicles->NumVehicles() - uiNew)->uiKind);
+	}
 	AssertTrue(iSold * 8 >= (int32)auiPoor.NumElements());		//One in three, over eight cities, and few in this one.  Some have paid what they owed by then, and keep theirs.
+	AssertTrue(iScooters >= 2);
 	AssertTrue(iBought > 1);									//One in seven, over ten cities, as they go on a day when they're due nowhere and aren't weary.
 	AssertTrue(iHome * 2 > iBought);			//The rest have only just bought theirs.
+	auiModest.Kill();
 	auiRich.Kill();
 	auiPoor.Kill();
 	pSimulation = NULL;

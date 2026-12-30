@@ -196,6 +196,7 @@ enum ERoomKind
 	RK_Bank,			//Its tellers and those they serve, and
 	RK_Vault,			//where what they pay in goes.
 	RK_Showroom,		//A car dealer's.
+	RK_ScooterShop,		//Where they're sold and mended.
 	RK_Market,			//A hall of stalls.
 
 	RK_FactoryFloor,	//Lines of machines.
@@ -361,6 +362,7 @@ DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 #define PARKING_FOR_ANY		0xff
 #define PARKING_FOR_SALE	0xfe	//Only for what a car dealer has for sale,
 #define PARKING_FOR_OLD		0xfd	//or one that sells cars which have been driven for years.
+#define PARKING_FOR_SCOOTERS	0xfa	//Only for what a scooter shop has for sale, on the pavement.
 #define PARKING_FOR_HELP	0xfc	//At the kerb, for ambulances and the police's cars to stop.
 #define PARKING_IN_ROAD		0xfb	//In a lane, where nobody parks: only an ambulance stops there, for somebody it can't get nearer to.
 
@@ -376,7 +378,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			64
+#define CITY_FILE_VERSION			65
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

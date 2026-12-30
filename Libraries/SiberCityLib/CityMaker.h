@@ -65,7 +65,7 @@ public:
 	void	MakeKinds(uint32 uiSeed);
 
 protected:
-	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace);
+	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops);
 };
 
 

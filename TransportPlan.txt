@@ -2,7 +2,7 @@ Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answe
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
 Next: what follows from the user's answers about scooters of 2026-12-30, at the end of step 14. They said to build all of it
-  the same day, and it's being built. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
+  the same day; it's paused, part built. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
 Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
@@ -393,8 +393,17 @@ C. Scooters
     - 35 in 100 who'd go by scooter still find nowhere near to leave it, where it was 31. By car it's 31, where it was 35.
     - The city's file has a new version, 64.
 
-    In this order, with the same six cities measured after each: places on the pavement; two vehicles to a household; the
-    shop and the price; families; couriers and the food they bring.
+    In this order, with the same six cities measured after each: two vehicles to a household; the shop and the price;
+    families; couriers and the food they bring.
+    Paused by the user on 2026-12-30:
+    - Places on the pavement: built, measured and on main. In one of eight towns 62 gang members were counted off their
+      streets, against none on main before it, and that hasn't been looked into.
+    - Two vehicles to a household: built and on main, where all 136 suites pass. The six cities haven't been measured.
+    - The shop and the price: written, on the branch scooter only. It has no tests yet, and only two suites have been run on
+      it. TestCityDashing trips there as too few people run in the road in its town (line 118), which one town in eight does
+      on main too. PRICE_OF_SCOOTER is 200, PlaceScooterShops picks the lots, and PutShopBays puts what's for sale on the
+      pavement. The city's file is version 65.
+    - Families, and couriers and the food they bring: not started.
 
 What it touches
 ---------------

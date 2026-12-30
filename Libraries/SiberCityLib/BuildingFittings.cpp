@@ -1228,7 +1228,7 @@ void CBuildingFittings::HangDealerSigns(void)
 {
 	uint16	uiProp;
 
-	if (mpsBuilding->eKind == BK_Showroom)
+	if ((mpsBuilding->eKind == BK_Showroom) && (mpsLot->eDealer != DL_Scooters))
 	{
 		uiProp = (uint16)((mpsLot->eDealer == DL_Cheap) ? PR_NeonOldCar : PR_NeonCar);
 		HangDealerSign(CS_South, uiProp);

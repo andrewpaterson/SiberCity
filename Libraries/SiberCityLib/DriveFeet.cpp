@@ -144,7 +144,7 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 		psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
 		sTurn = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
 		sSide = GetSideStep(GetSideBefore(psPlace->uiFacing));
-		iAside = (psPlace->uiKeptFor == VK_Scooter) ? FOOT_BY_SCOOTER : FOOT_BY_DOOR;
+		iAside = IsForScooters(psPlace->uiKeptFor) ? FOOT_BY_SCOOTER : FOOT_BY_DOOR;
 		sSpot.Init(sTurn.x + sSide.x * iAside, sTurn.y + sSide.y * iAside);
 		if (iTurn == GetFoot(uiPlace)->iTurns)
 		{

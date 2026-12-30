@@ -855,6 +855,7 @@ protected:
 	bool				IsCarToSpare(uint16 uiVehicle);
 	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
+	void				StockShops(void);
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
 	void				ShutPlace(uint16 uiArea);

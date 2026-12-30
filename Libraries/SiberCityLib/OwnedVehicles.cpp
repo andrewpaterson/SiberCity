@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonHouseholds.h"
 #include "CityGrid.h"
 #include "CityHomes.h"
+#include "CityMaker.h"
 #include "CityPlaces.h"
 #include "CityTraffic.h"
 #include "DriveWays.h"
@@ -50,12 +51,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOMES_TO_A_CAR		4		//At least.
 #define PRICE_OF_CAR		800		//As a dealer asks,
 #define PRICE_OF_SALOON		2000
-#define PRICE_OF_SCOOTER	250
+#define PRICE_OF_SCOOTER	200
 #define PRICE_OLD			60		//and so many hundredths of it for one that has been driven for years.
 #define FOR_SALE_FULL		50		//How many of 100 places at a dealer's have something in them, to begin with.
 #define FOR_SALE_SALOONS	30		//Of 100 of them,
 #define FOR_SALE_OLD		10		//and of the old ones.
-#define FOR_SALE_SCOOTERS	20		//And scooters, of either.
+#define FOR_SALE_SCOOTERS	75		//And of 100 places before a scooter shop, how many have one.
+#define STOCK_FREE			6		//A shop gets no new ones when fewer than one in so many of the places for scooters are free.
 
 #define CAR_IN_BED			25		//Of 100 households in each kind of home, how many have a car.
 #define CAR_IN_STUDIO		85
@@ -1087,7 +1089,7 @@ void COwnedVehicles::FindDealers(CCityHomes* pcHomes)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest shop to it that sells cars.
+// The nearest shop to it that sells what stands there.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 COwnedVehicles::FindDealer(CCityHomes* pcHomes, uint16 uiPlace)
@@ -1105,7 +1107,8 @@ uint16 COwnedVehicles::FindDealer(CCityHomes* pcHomes, uint16 uiPlace)
 	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
 	{
 		psArea = pcHomes->GetArea(ui);
-		if ((psArea->uiArea != HA_Shop) || (psArea->uiSpots == 0) || ((psArea->uiServices & ((uint32)1 << SV_Cars)) == 0))
+		if ((psArea->uiArea != HA_Shop) || (psArea->uiSpots == 0) || (psArea->uiLot == CITY_NONE) || ((psArea->uiServices & ((uint32)1 << SV_Cars)) == 0) ||
+			((mpcDriveWays->GetCity()->mcLayout.GetLots()->Get(psArea->uiLot)->eDealer == DL_Scooters) != IsForScooters(psPlace->uiKeptFor)))
 		{
 			continue;
 		}
@@ -1131,7 +1134,7 @@ SSalePlace* COwnedVehicles::GetSale(size ui) { return masSales.Get(ui); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whose place it is to sell cars from, or BEHAVIOUR_NONE.
+// Whose place it is to sell from, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 COwnedVehicles::GetDealerAt(uint16 uiPlace)
@@ -1151,16 +1154,56 @@ uint16 COwnedVehicles::GetDealerAt(uint16 uiPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where a dealer has room for one more, or BEHAVIOUR_NONE.
+// A new scooter for a shop that has sold more than half of what it has room for, while there's still somewhere in the city to leave them.  Its place, or
+// BEHAVIOUR_NONE if it wants none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 COwnedVehicles::FindPlaceToSell(uint16 uiDealer)
+uint16 COwnedVehicles::AddStock(uint16 uiDealer, uint32 uiChance)
+{
+	SSalePlace*	psSale;
+	size		ui;
+	size		uiPlaces;
+	uint16		uiPlace;
+	int32		iRoom;
+	int32		iHas;
+
+	iRoom = 0;
+	iHas = 0;
+	for (ui = 0; ui < masSales.NumElements(); ui++)
+	{
+		psSale = masSales.Get(ui);
+		if ((psSale->uiDealer == uiDealer) && IsForScooters(GetPlace(psSale->uiPlace)->uiKeptFor))
+		{
+			iRoom++;
+			iHas += (GetParked(psSale->uiPlace) != BEHAVIOUR_NONE) ? 1 : 0;
+		}
+	}
+	if (iHas * 2 >= iRoom)
+	{
+		return BEHAVIOUR_NONE;
+	}
+	uiPlaces = 0;
+	for (ui = 0; ui < mauiParked.NumElements(); ui++)
+	{
+		uiPlaces += (GetPlace(ui)->uiKeptFor == VK_Scooter) ? 1 : 0;
+	}
+	uiPlace = (NumFree(VK_Scooter) * STOCK_FREE > uiPlaces) ? FindPlaceToSell(uiDealer, VK_Scooter) : (uint16)BEHAVIOUR_NONE;
+	return Add(uiPlace, VK_Scooter, VO_Dealer, uiDealer, PickVehicleColour(VK_Scooter, (int32)(uiChance % PARKED_COLOURS))) ? uiPlace : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a dealer has room for one more of a kind, or BEHAVIOUR_NONE if they've none or don't sell those.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindPlaceToSell(uint16 uiDealer, uint8 uiKind)
 {
 	size	ui;
 
 	for (ui = 0; ui < masSales.NumElements(); ui++)
 	{
-		if ((masSales.Get(ui)->uiDealer == uiDealer) && (GetParked(masSales.Get(ui)->uiPlace) == BEHAVIOUR_NONE))
+		if ((masSales.Get(ui)->uiDealer == uiDealer) && (GetParked(masSales.Get(ui)->uiPlace) == BEHAVIOUR_NONE) && (IsForScooters(GetPlace(masSales.Get(ui)->uiPlace)->uiKeptFor) == (uiKind == VK_Scooter)))
 		{
 			return masSales.Get(ui)->uiPlace;
 		}
@@ -1185,7 +1228,7 @@ uint16 COwnedVehicles::GetAsked(uint8 uiKind, uint16 uiPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About half of the dealers' places have a car or a scooter in them.
+// About half of the car dealers' places have one in them, and most of a scooter shop's.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddForSale(uint32 uiSeed)
@@ -1195,18 +1238,20 @@ void COwnedVehicles::AddForSale(uint32 uiSeed)
 	uint32		uiChance;
 	uint8		uiKind;
 	bool		bOld;
+	bool		bScooters;
 
 	for (ui = 0; ui < masSales.NumElements(); ui++)
 	{
 		psSale = masSales.Get(ui);
 		uiChance = HashMix32(uiSeed * 419 + psSale->uiPlace);
-		if ((GetParked(psSale->uiPlace) != BEHAVIOUR_NONE) || ((int32)(uiChance % 100) >= FOR_SALE_FULL))
+		bScooters = IsForScooters(GetPlace(psSale->uiPlace)->uiKeptFor);
+		if ((GetParked(psSale->uiPlace) != BEHAVIOUR_NONE) || ((int32)(uiChance % 100) >= (bScooters ? FOR_SALE_SCOOTERS : FOR_SALE_FULL)))
 		{
 			continue;
 		}
 		bOld = GetPlace(psSale->uiPlace)->uiKeptFor == PARKING_FOR_OLD;
 		uiKind = (uint8)(((int32)((uiChance >> 8) % 100) < (bOld ? FOR_SALE_OLD : FOR_SALE_SALOONS)) ? VK_Saloon : VK_Car);
-		uiKind = ((int32)((uiChance >> 24) % 100) < FOR_SALE_SCOOTERS) ? (uint8)VK_Scooter : uiKind;
+		uiKind = bScooters ? (uint8)VK_Scooter : uiKind;
 		Add(psSale->uiPlace, uiKind, VO_Dealer, psSale->uiDealer, PickVehicleColour(uiKind, (int32)((uiChance >> 16) % ((uiKind != VK_Car) ? PARKED_COLOURS : CARS_COLOURS))));
 	}
 }
