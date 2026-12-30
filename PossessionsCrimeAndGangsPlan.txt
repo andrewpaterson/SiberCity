@@ -457,8 +457,8 @@ How it's built, one step at a time:
    round, and a bought officer looks away until they're found out.
    Built 2026-12-29. Of 100 who saw an ordinary person do something 78 told, and 36 if it was somebody of a gang.
 9. Measured over some weeks in big and small cities, against one killed and 20 badly hurt a day in a big one.
-   Measured 2026-12-30, with part 13. In three weeks of a big city 1.3 people a day were killed by somebody else, and 14
-   badly hurt by somebody else and 2 to 3 otherwise. Nine in ten of all of them lived.
+   Measured 2026-12-30, with part 13. In four weeks of a big city 1.4 people a day were killed by somebody else, and 15
+   badly hurt by somebody else and 3 otherwise. Nine in ten of all of them lived.
 
 13. Organised crime's own jobs
 ------------------------------
@@ -486,16 +486,20 @@ How it's built, one step at a time:
    them at once. Of four crews that were watched, one was chased by car, one had somebody who held out until an
    enforcer came, and seven of their 22 people were caught that day. The bank's owner loses 4,000 to 11,000.
 5. Measured, and then the whole plan against "Done when".
-   Measured 2026-12-30, four weeks in six small cities and three weeks in a big one:
+   Measured 2026-12-30, four weeks in six small cities and in a big one:
    - Every household was whole, and nobody who isn't grown was hurt by anybody or had a weapon.
    - All the money is somebody's. A smashed shop used to pay for its repair and nobody was paid, which is mended.
-   - As many work and sleep as with every gang disbanded: 322 and 345 at work in the fourth week in two cities, against
-     329 and 342 without any.
-   - At most one business was shut at the end in any of the cities.
+   - In the fourth week of the big city 2,143 were at work, 7,768 asleep and 1,087 hungry. With every gang disbanded it
+     was 2,200, 7,744 and 1,144. So 3% fewer work, and the rest is about the same. So it is in two small cities.
+   - At first 1,714 were hungry, and it wasn't the gangs. A car that had stopped to let another out of a parking place
+     kept its leave to cross the junction, and the two waited for each other for ever with the buses behind them. That's
+     as old as people's driving. It's mended and has a test, and nothing stood for good in four weeks since.
+   - 11 businesses were shut at the end in the big city, and 10 without gangs. In the small ones it was one at most.
+   - No owner piles it up for ever. In ten weeks of four small cities the richest home had 65,000 to 205,000 and had
+     stopped gaining in three of them, and gained less each week in the other. They spend a third of what's over a week.
    - Tried in the big city, each day: 11 muggings, 21 thefts from shops, 8 burglaries and 4 of cars. You chose 8, 20, 6
-     and 3. Some of them fail: 37 cars were taken in three weeks, for 89 tries.
-   - Homes were robbed 6 times in three weeks, which is every three or four days and not every two or three. Banks were
-     robbed twice.
+     and 3. Some of them fail: 48 cars were taken in four weeks, for 118 tries.
+   - Homes were robbed 11 times in four weeks, which is every two or three days, and banks three times.
    - Three stolen vans and two cars that were sold on: a family's people do few of the car thefts.
    - The big city takes 2.62 ms a tick with 12,000 people, against 2.50 ms before parts 12 and 13, so 5% more. It's
      spread over everything, as people do more, and not any one thing that could be made faster.
@@ -579,9 +583,8 @@ Seen and left alone
 Questions for you
 =================
 1. People without work run out of money and go hungry, and there are more of them each week. In a big city 424 of 12,000
-   were hungry in the evening in the first week and 1,192 in the third. In a small one with little work, 600 of 1,586
-   households have next to nothing after four weeks. It isn't the gangs: it's the same without them. What should they
-   live on?
+   were hungry in the evening in the first week and 1,087 in the fourth, about one in seven of them children. By then
+   over a quarter of its households have next to nothing. It's the same without gangs. What should they live on?
    (a) The city pays them a little each week out of its tax, enough for plain food. (Recommended)
    (b) A kitchen that gives a free meal, in the slums and by the stations.
    (c) Nothing: they beg, steal or leave by train.
