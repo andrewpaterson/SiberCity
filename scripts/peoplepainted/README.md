@@ -183,6 +183,11 @@ Their head's cut out where it was painted, and that's seldom quite where the fig
 by its colours, and by its shape where their clothes are of the same colours. `gasFallenHeads` says where it is for whoever that doesn't
 do for: look at everybody from behind with `falling` whenever any of it's changed, as what puts one right moves another.
 
+That's only to take the painted head off and carry their clothes on under it. They were painted with it hanging in front of their chest,
+and a standing head put there looks as if it's come off their neck. So the game's goes on the end of their neck, `sOverNeck` in
+`FigurePoses.h`, and lower where their shoulders were painted lower (`GetHeadDrop`). What went with the painted head is put right by
+`JoinArms` and `RemoveWisps`, and `PartJacket` keeps a gang's colour on its jacket and off its trousers.
+
 ## Holding a weapon
 
 Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton

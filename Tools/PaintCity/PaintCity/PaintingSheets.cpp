@@ -120,6 +120,22 @@ static SPaint GetPoliceBlue(const SPaint& sPaint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An armband, or some of the mark on their back.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsGangMark(const SPaint& sPaint)
+{
+	int32	iMost;
+	int32	iLeast;
+
+	iMost = Greater(sPaint.r, Greater(sPaint.g, sPaint.b));
+	iLeast = Lesser(sPaint.r, Lesser(sPaint.g, sPaint.b));
+	return (iMost >= GANG_MARK_LEAST) && (iMost - iLeast > iMost * GANG_MARK_STRONG) && ((iMost == sPaint.g) || (sPaint.b > sPaint.g));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How bright a pixel of a gang's jacket is of the gang's colour, or 0 if it stays as it was painted.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -130,7 +146,7 @@ static int32 GetGangPercent(const SPaint& sPaint)
 
 	iMost = Greater(sPaint.r, Greater(sPaint.g, sPaint.b));
 	iLeast = Lesser(sPaint.r, Lesser(sPaint.g, sPaint.b));
-	if ((iMost >= GANG_MARK_LEAST) && (iMost - iLeast > iMost * GANG_MARK_STRONG) && ((iMost == sPaint.g) || (sPaint.b > sPaint.g)))
+	if (IsGangMark(sPaint))
 	{
 		return GANG_MARK_PERCENT;
 	}

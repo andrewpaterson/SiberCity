@@ -89,7 +89,8 @@ protected:
 public:
 	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn = 0);
 	void		MakeFrame(SGameFrame* psDest, SCutPerson* psCut, EFigurePose ePose, int32 iStep, bool bHead) const;		//psCut's changed.  From step 1, or 0 for a pose.
-	void		TakeFallenHead(SCutPerson* psDest, EFigurePose ePose) const;										//The one they were painted with, wherever that is, so that anybody's goes there.
+	void		TakeFallenHead(SCutPerson* psDest, const CNearPixels& cTop, EFigurePose ePose, int32 iNeck) const;		//The one they were painted with, wherever that is, so that anybody's goes there.
+	void		PartJacket(SCutPerson* psDest) const;
 	void		MoveCrumbs(SCutPerson* psDest) const;
 	void		CutWhole(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose) const;	//Lying or falling, Cut by which of the model each pixel's over.
 
