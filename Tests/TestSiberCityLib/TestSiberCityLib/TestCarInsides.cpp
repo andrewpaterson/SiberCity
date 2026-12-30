@@ -238,6 +238,7 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	SOwnedVehicle*	psVehicle;
 	uint16			uiWho;
 	uint16			uiOwned;
+	uint16			uiTraffic;
 	uint16			uiDriven;
 	uint16			uiParked;
 	int32			iTick;
@@ -291,9 +292,11 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	uiParked = BEHAVIOUR_NONE;
 	for (uiOwned = 0; uiOwned < pcPeople->GetVehicles()->NumVehicles(); uiOwned++)
 	{
-		if ((pcPeople->GetDrives()->GetTraffic(uiOwned) != CITY_NONE) && (pcPeople->GetDrives()->GetDriver(uiOwned) != BEHAVIOUR_NONE))
+		uiTraffic = pcPeople->GetDrives()->GetTraffic(uiOwned);
+		if ((uiTraffic != CITY_NONE) && (pcPeople->GetDrives()->GetDriver(uiOwned) != BEHAVIOUR_NONE))
 		{
-			uiDriven = uiOwned;
+			//Some go by a road out of the city and in again, and aren't to be seen until they're back.
+			uiDriven = pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)) ? uiOwned : uiDriven;
 		}
 		else if ((uiParked == BEHAVIOUR_NONE) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
 		{
