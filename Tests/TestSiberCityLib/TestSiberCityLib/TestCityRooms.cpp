@@ -316,7 +316,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	AssertTrue(aiHomes[HK_Agency] >= 1);
 	AssertTrue(aiHomes[HK_Shop] >= 200);
 
-	//There's some of every kind of shop.
+	//There's some of every kind of shop.  Those that sell scooters are only chosen once the ground is made, and TestCityDealers looks at them.
 	memset(aiKinds, 0, sizeof(aiKinds));
 	for (ui = 0; ui < cRooms.NumRooms(); ui++)
 	{
@@ -324,7 +324,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	}
 	for (i = RK_Passage; i <= RK_Market; i++)
 	{
-		AssertTrue(aiKinds[i] >= 2);
+		AssertTrue((aiKinds[i] >= 2) || (i == RK_ScooterShop));
 	}
 
 	//And of everything in works, and in what the city runs itself.

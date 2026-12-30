@@ -25,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BusLines.h"
 #include "CityRecords.h"
 #include "CityTrees.h"
+#include "CityFans.h"
+#include "CityWindows.h"
 #include "GroundMaker.h"
 #include "PictureList.h"
 #include "RoadGraph.h"
@@ -42,6 +44,8 @@ public:
 	CRoadGraph		mcRoads;
 	CBusLines		mcBuses;
 	CCityRooms		mcRooms;		//Of the buildings that are divided.
+	CCityWindows	mcWindows;		//Of those rooms.
+	CCityFans		mcFans;
 	CCityRecords	mcRecords;		//What a simulation starts from.
 	uint32			muiSeed;
 	int32			miRelief;	//How far its ground rises and falls, in fine cells.
@@ -61,7 +65,7 @@ public:
 	void	MakeKinds(uint32 uiSeed);
 
 protected:
-	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace);
+	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops);
 };
 
 

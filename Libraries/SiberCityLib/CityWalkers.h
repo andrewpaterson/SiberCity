@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityDrives;
+struct SWindowClimb;
 
 
 //Somewhere that someone can let another by.
@@ -137,6 +138,8 @@ public:
 	void			SetBreath(uint16 uiWho, uint16 uiMost);
 	void			SetJogs(uint16 uiWho, bool bJogs);
 	void			SetVia(uint16 uiWho, SPlace sVia);
+	void			SetClimb(uint16 uiWho, SWindowClimb* psClimb);
+	bool			IsClimbing(uint16 uiWho);
 	bool			Advance(uint16 uiWho, int32 iTicks);
 	void			Tick(CArrayTemplate<uint16>* pauiArrived);
 
@@ -188,6 +191,7 @@ public:
 	bool			IsBetween(uint16 uiWho);
 	CLiftCars*		GetLifts(void);
 	uint8			FindLook(uint16 uiWho);
+	uint8			GetHeadingShown(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
 	int32			GetStoreyShown(uint16 uiWho);
@@ -229,6 +233,9 @@ protected:
 	void			AddBreath(SCityWalker* psWalker, int32 iBy);
 	void			PassBreath(SCityWalker* psWalker);
 	void			PlanRound(SCityWalker* psWalker);
+	void			PlanClimb(SCityWalker* psWalker);
+	void			StartClimb(SCityWalker* psWalker);
+	void			Climb(SCityWalker* psWalker);
 	int32			GetPace(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
@@ -318,6 +325,9 @@ protected:
 	void			StandAside(SCityWalker* psWalker);
 	void			EndAside(SCityWalker* psWalker);
 	void			FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace);
+	void			FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace);
+	void			SetSide(SCityWalker* psWalker, uint8 uiSide);
+	void			TurnOn(SCityWalker* psWalker);
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	void			TakeRound(SCityWalker* psWalker, SPlace sFrom);

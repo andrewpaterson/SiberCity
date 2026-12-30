@@ -124,6 +124,76 @@ void TestGangJackets(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether two pictures have the same colours all over.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSamePerson(SPersonPicture* psPicture, SPersonPicture* psOther)
+{
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			if (psPicture->cColours.Get(x, y) != psOther->cColours.Get(x, y))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody who's painted is drawn otherwise 30 degrees to either side, however they walk, carry or run.  Whoever has their hands in their
+// pockets or dawdles is as they are with their arms down there, and there's nothing between for what isn't painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPeopleTurned(void)
+{
+	static const EPersonPose	aePoses[] = {PO_Standing, PO_StandingForward, PO_Walking, PO_WalkingForward, PO_WalkingInPockets, PO_Dawdling, PO_DawdlingInPockets, PO_Running, PO_RunningForward, PO_WalkingBowed};
+	CPeoplePictures		cPictures;
+	SPersonWear			sWear;
+	SPersonPicture*		apsPictures[3];
+	SPersonPicture*		psDown;
+	uint32				uiWho;
+	size				uiPose;
+	uint8				uiFacing;
+	int32				iTwist;
+
+	cPictures.Init(TEST_PICTURES);
+	for (uiWho = 0; uiWho < 12; uiWho++)
+	{
+		MakePersonWear(&sWear, uiWho * 7919, (uiWho % 4 == 0) ? AG_Child : AG_Grown, (uiWho & 1) != 0);
+		for (uiPose = 0; uiPose < sizeof(aePoses) / sizeof(EPersonPose); uiPose++)
+		{
+			for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+			{
+				cPictures.Restart();
+				for (iTwist = -1; iTwist <= 1; iTwist++)
+				{
+					apsPictures[iTwist + 1] = cPictures.Draw(&sWear, aePoses[uiPose], uiFacing, 3, TH_None, iTwist);
+				}
+				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[0], apsPictures[1]));
+				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[2], apsPictures[1]));
+				AssertBool(aePoses[uiPose] == PO_WalkingBowed, IsSamePerson(apsPictures[0], apsPictures[2]));
+				if (aePoses[uiPose] == PO_WalkingInPockets)
+				{
+					psDown = cPictures.Draw(&sWear, PO_Dawdling, uiFacing, 3, TH_None, 1);
+					AssertTrue(IsSamePerson(apsPictures[2], psDown));
+				}
+			}
+		}
+	}
+	cPictures.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A sheet with one pixel in each frame, at another place in each.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1146,6 +1216,7 @@ void TestPeoplePictures(void)
 
 	TestPartPixels();
 	TestGangJackets();
+	TestPeopleTurned();
 	TestPersonParts();
 	TestPersonWear();
 	TestWardrobes();

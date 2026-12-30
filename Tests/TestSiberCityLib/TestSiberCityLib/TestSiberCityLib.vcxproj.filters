@@ -63,6 +63,24 @@
     <ClCompile Include="TestWindows.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestWindowsOpen.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestWindowClimbs.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestRoomAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestFansDrawn.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestRoomSmoke.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityAiring.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestShotMarks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -412,6 +430,9 @@
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="TestScooterBays.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityChildren.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="TestTwoVehicles.cpp">

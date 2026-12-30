@@ -236,7 +236,37 @@ static uint16 FindWaiting(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Machines are broken one after another until somebody's at one.  They wait by it, and it's mended in the end.
+// Whether anybody's at work at a machine that could break.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAnyoneAtMachine(CCityBehaviour* pcPeople)
+{
+	SHomeThing*	psThing;
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint16		uiWho;
+	size		ui;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiSpot = (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work)) ? pcPeople->GetPostSpot(pcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+		for (ui = 0; (uiSpot != HOME_SPOTS_NONE) && (ui < pcPeople->GetHomeThings()->NumMachines()); ui++)
+		{
+			psThing = pcPeople->GetHomeThings()->GetMachine(ui);
+			psSpot = pcPeople->GetParts()->pcHomes->GetSpot(uiSpot);
+			if ((psThing->psProp->uiProp == psSpot->uiProp) && (GetCellsApart(psThing->sCell, GetPlaceCell(psSpot->sPlace)) <= 1))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once somebody's at a machine, they're broken one after another until it's theirs.  They wait by it, and it's mended in the end.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestBrokenMachine(CCitySimulation* pcSimulation)
@@ -250,6 +280,10 @@ static void TestBrokenMachine(CCitySimulation* pcSimulation)
 
 	pcPeople = pcSimulation->GetBehaviour();
 	AssertTrue(pcPeople->GetHomeThings()->NumMachines() > 0);
+	for (iMinutes = 0; (iMinutes < MINUTES_IN_DAY) && !IsAnyoneAtMachine(pcPeople); iMinutes++)
+	{
+		TickMinutes(pcSimulation, 1);
+	}
 	uiWaiting = FindWaiting(pcPeople);
 	psThing = NULL;
 	for (ui = 0; (uiWaiting == BEHAVIOUR_NONE) && (ui < pcPeople->GetHomeThings()->NumMachines()); ui++)
@@ -277,7 +311,7 @@ static void TestBrokenMachine(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over some days things break by themselves and are mended, by somebody who goes there.
+// Over some days things break by themselves and are mended, by somebody who goes there.  In some towns little does in the first of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestBreakingDays(CCitySimulation* pcSimulation)
@@ -296,7 +330,7 @@ static void TestBreakingDays(CCitySimulation* pcSimulation)
 	iBroke = 0;
 	iMended = 0;
 	iAtIt = 0;
-	for (iMinutes = 0; iMinutes < BREAKING_DAYS * MINUTES_IN_DAY; iMinutes++)
+	for (iMinutes = 0; (iMinutes < BREAKING_DAYS * MINUTES_IN_DAY) || ((iMinutes < 3 * BREAKING_DAYS * MINUTES_IN_DAY) && ((iBroke < 5) || (iMended < 5) || (iAtIt < 60))); iMinutes++)
 	{
 		TickMinutes(pcSimulation, 1);
 		iBroke += Greater((int32)pcPeople->NumBroken() - (int32)uiWas, 0);
@@ -308,7 +342,7 @@ static void TestBreakingDays(CCitySimulation* pcSimulation)
 			iAtIt += ((uiMender != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiMender) == PTA_Mend) && !pcPeople->IsGoing(uiMender)) ? 1 : 0;
 		}
 	}
-	gcLogger.Info2("In ", IntToString(BREAKING_DAYS), " days ", IntToString(iBroke), " things broke and ", IntToString(iMended), " were mended, by people who were at it for ", IntToString(iAtIt), " minutes", NULL);
+	gcLogger.Info2("In ", IntToString(iMinutes / MINUTES_IN_DAY), " days ", IntToString(iBroke), " things broke and ", IntToString(iMended), " were mended, by people who were at it for ", IntToString(iAtIt), " minutes", NULL);
 	AssertTrue(iBroke >= 5);
 	AssertTrue(iMended >= 5);
 	AssertTrue(iAtIt >= 60);

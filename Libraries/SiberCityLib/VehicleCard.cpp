@@ -99,7 +99,7 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 		cOwner.Add(" near by");
 		break;
 	case VO_Dealer:
-		cOwner.Add("Belongs to a car dealer, who asks ");
+		cOwner.Add((psVehicle->uiKind == VK_Scooter) ? "Belongs to a scooter shop, which asks " : "Belongs to a car dealer, who asks ");
 		cOwner.Add(IntToString((int32)pcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace)));
 		cOwner.Add(" for it");
 		break;

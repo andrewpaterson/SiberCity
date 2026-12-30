@@ -43,8 +43,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_OWN_PLACE		30		//And whoever has brought somebody there leaves it in its own place, if that's no farther than this.
 #define DRIVE_HELP_FAR		36		//From whoever's ill, that an ambulance is parked at most.
 #define DRIVE_HELD_LONGER	150		//Out of 100 of how long whoever's held would walk, that they're still driven in.
+#define DRIVE_WITH_CHILD		200		//Out of 100 of how long it takes any other way, that it counts as with a small child.
 #define DRIVE_FOR_WORK		(1 << 24)	//Ticks: longer than any drive.
 #define DRIVE_WAIT_MOST		400		//Ticks for those who are coming along,
+#define DRIVE_WAIT_CHILD	900		//for a small child, who may have to get dressed first,
 #define DRIVE_GIVE_UP		1200	//and for there to be room on the roads.
 
 
@@ -103,6 +105,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
 CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
 int32 CCityDrives::GetSeats(uint16 uiVehicle) { return (mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? GetCarrierHolds(VK_Scooter) + 1 : DRIVE_RIDERS; }		//With whoever drives.
+bool CCityDrives::HasRoom(uint16 uiVehicle) { return GetDrive(uiVehicle)->uiRiders < GetSeats(uiVehicle); }
 bool CCityDrives::HasDoors(uint16 uiVehicle) { return !GetCarrier(mpcVehicles->Get(uiVehicle)->uiKind)->bOpen; }		//They only get on a scooter.
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
 size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
@@ -241,6 +244,7 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 	{
 		return iOtherwise * (mpcPeople->IsHurryingTo(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
 	}
+	iOtherwise = mpcPeople->HasChildToBring(uiWho) ? iOtherwise * DRIVE_WITH_CHILD / 100 : iOtherwise;
 	return iOtherwise + (IsForWork(uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare);
 }
 
@@ -350,7 +354,7 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 
 	psDrive = GetDrive(uiVehicle);
 	bSame = (mpcPeople->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
-	if ((psDrive->uiRiders >= GetSeats(uiVehicle)) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
+	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
 	}
@@ -469,7 +473,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
 		uiDealer = mpcPeople->GetDealerFor(uiWho);
-		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer) : (uint16)BEHAVIOUR_NONE;
+		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
 	}
 	if (mpcPeople->IsCalledOut(uiVehicle, uiWho))
 	{
@@ -745,11 +749,13 @@ int32 CCityDrives::Skip(uint16 uiVehicle)
 // Whether somebody who's coming along isn't in it yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsWaiting(SCityDrive* psDrive)
+bool CCityDrives::IsWaiting(uint16 uiVehicle)
 {
-	uint8	ui;
+	SCityDrive*	psDrive;
+	uint8		ui;
 
-	if (mpcPeople->IsCrewComing(psDrive->auiRiders[0]))
+	psDrive = GetDrive(uiVehicle);
+	if (mpcPeople->IsCrewComing(psDrive->auiRiders[0]) || mpcPeople->IsChildComing(uiVehicle, psDrive->auiRiders[0]))
 	{
 		return true;
 	}
@@ -774,7 +780,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	psDrive->uiWaited++;
-	if ((IsWaiting(psDrive) && (psDrive->uiWaited < DRIVE_WAIT_MOST)) || !mcDoors.IsShut(uiVehicle))
+	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->IsWithChild(uiVehicle, psDrive->auiRiders[0]) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
 	{
 		return;
 	}

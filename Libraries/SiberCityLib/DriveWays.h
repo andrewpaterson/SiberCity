@@ -114,6 +114,7 @@ public:
 	SDriveEnd*	GetEnd(size uiPlace);
 	bool		IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo);
 	bool		IsReached(uint16 uiPlace);
+	CCityMaker*	GetCity(void);
 	int32		GetTicks(uint16 uiFrom, uint16 uiTo);
 	int32		FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiLanes);
 	bool		FindWayOut(uint16 uiPlace, SDriveWay* psDest);

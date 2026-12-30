@@ -29,6 +29,7 @@ enum ERouteLeg
 {
 	RL_Indoors,		//From one place in a building, or on its lot, to another.
 	RL_Over,		//A walkway or a bridge.
+	RL_Climb,		//In at a window from the street.
 	RL_Street,
 	RL_Ride,		//By bus or train.
 	RL_Drive,		//In somebody's own vehicle.
@@ -93,6 +94,7 @@ public:
 	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRides* pcRides = NULL);
 
 	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot = false, int32 iCellTicks = WALK_CELL_TICKS);
+	void			AddClimb(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
 	void			InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut);
 	CCityRides*		GetRides(void);
 	size			NumCrossings(void) const;

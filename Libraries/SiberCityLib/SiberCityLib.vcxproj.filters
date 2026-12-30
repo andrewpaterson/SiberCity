@@ -141,6 +141,9 @@
     <ClCompile Include="CityBurglaries.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityWindowThefts.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityCarThefts.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -295,6 +298,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityAppointments.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityChildren.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityInvites.cpp">
@@ -552,7 +558,34 @@
     <ClCompile Include="CitySmoke.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="RoomSmoke.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="CityWind.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoomAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityAiring.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomHeats.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFans.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="FanDrawer.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="AreaFans.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowClimbs.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="SwaySprings.cpp">
@@ -646,6 +679,18 @@
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="WindowGlass.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowsNow.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWindows.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="SashDrawer.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowOpening.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="SwayPicture.cpp">
@@ -769,6 +814,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerBreath.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerClimbs.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerLifts.cpp">
@@ -1151,6 +1199,24 @@
     <ClInclude Include="CityWind.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="RoomAir.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomHeats.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFans.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="FanDrawer.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaFans.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowClimbs.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
     <ClInclude Include="SwaySprings.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
@@ -1245,6 +1311,18 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WindowGlass.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowsNow.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWindows.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="SashDrawer.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowOpening.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwayPicture.h">

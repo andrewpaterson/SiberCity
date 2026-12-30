@@ -1,6 +1,6 @@
-Status: steps 1 to 7 built 2026-12-30. Windows, heat and fans (steps 8 to 27) are under way: 8 to 13 are being built
-Next: step 14, where you look at the windows before anything opens
-Waiting on you: a look at what's in ~/tmp/sibercity-animation
+Status: steps 1 to 26 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
+Next: step 27, where you look at a squat, a galley, a boiler room and the street outside
+Waiting on you: a look at what's in ~/tmp/sibercity-heat, and the four questions at the end
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -353,8 +353,8 @@ Fire that lights the ground as it flickers, or that spreads to what's near it, i
 
 Windows, heat and fans (steps 8 to 27)
 --------------------------------------
-Agreed on 2026-12-30. You've said to build steps 8 to 14, which is part 1 as far as your look at it. The rest waits for
-your go.
+Agreed on 2026-12-30. You said to build steps 8 to 14, which is part 1 as far as your look at it, and later that day to
+build all the rest.
 
 Windows you can see through and people can open, with bars on some. Rooms get hot and smoky, and people open a window or
 switch on a fan that really cools and clears them.
@@ -410,37 +410,82 @@ Part 1, windows:
     1.3 ms at 856x480, as it did before; moving to a new place takes 5 to 17 ms longer.
 15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert
     on it. They're moved in code, as awnings are. One style first.
+    BUILT 2026-12-30:
+      - CCityWindows has every window of every room as the city's made: 65,513 in city 1, of which 62,486 open. CWindowsNow
+        says which are open, and is saved. It's the simulation's, so nobody has to be looking.
+      - FindOpening says what opens: small and tall windows swing (46,224), half of a band slides over its other half
+        (13,537), and one pane of a big window tilts (2,725). Shop fronts and windows with an advert don't open.
+      - DrawSash turns a sash in the wall's own place on the screen, with depths. It takes 0.8 s to open or shut.
+      - Where a window's open, a lit room's light still shows a little, or the hole looked like a dark patch.
+      - Nobody opens one yet: that's step 24.
 16. Burglar bars, drawn in code: mostly on ground floors, by fire escapes, on shops and in poorer streets. A home that's
     been burgled may add them.
+    BUILT 2026-12-30, but for the burgled home, which is with step 17: at the ground 25 of 100 have them in the best
+    districts and up to 60 in the poorer ones, by a fire escape 60, higher up 3, shops 35, and pawn shops, pharmacies and
+    banks 85. Cells always have them and never open. It comes to 11,467 windows. Walls that are all glass have none.
 17. Burglars climb in by an open window without bars, on the ground floor or by a fire escape. Nobody uses fire escapes
     yet, so climbing one is made first.
+    BUILT 2026-12-30:
+      - Climbing is a leg of its own in somebody's way (RL_Climb, WalkerClimbs.cpp): up the drop ladder, round by the
+        platforms and up the flights, or straight over a sill. FindWindowClimb says where their feet go.
+      - A home with such a window is worth more to a burglar than one with a door of its own. They leave by the door.
+      - Whoever comes home to it shuts the window, and 3 of 4 who can pay the 70 have bars put on all that can be got at.
+      - In a town of 256 by 256, 551 windows can be got in at from the street and 6 from a fire escape.
 
 Part 2, heat and smoke:
 18. Woks and welding only while somebody's at them.
+    BUILT 2026-12-30: each knows where whoever uses it stands. The welding screen beside a bench flashes with it. A
+    welder's bench in a yard has nobody, so it's never lit.
 19. Heat cells like the wind's: the same 7 m squares, on every storey, but cut along the walls. A small room is one cell.
     Each holds how hot it is and how smoky. Both pass slowly through doorways, faster by an open window, and rise up
     stairs. Walls and floors let a little heat through. Outside it's always 24 degrees.
+    BUILT 2026-12-30: RoomAir.h. The whole city has 72,603 cells in 26,893 rooms, a twentieth of them worked out at each
+    tick. With what heats them and what switches itself, that's 0.09 ms a tick. It's saved with the city.
 20. What's hot: furnaces, boilers, cookers, woks and welding with somebody at them, mainframes, fires and crowds. Smoke
     comes from fire drums, woks and cookers.
+    BUILT 2026-12-30: RoomHeats.h, a table of how hot and smoky each kind of thing is. Over a day most rooms are within
+    a degree of outside, crowded ones 2 to 4 over it, machine rooms at 27 to 30, boiler rooms at about 36, and the
+    hottest over 50.
 21. Less smoke from fires indoors: a thin, short wisp, about a quarter of what's outdoors. It leans to an open window or a
     running fan, and comes out into the street there.
+    BUILT 2026-12-30: RoomSmoke.cpp. It goes up to the ceiling and along that to the way out, never through a wall. Woks
+    and cookers in use have a lighter wisp. What comes out into the street goes with the wind there, and there's as much of
+    it as the room is smoky.
 
 Part 3, fans and people:
 22. Real fans, each with a switch. They speed up, slow down and stand still. Those in walls blow heat and smoke out. The
     standing ones swing, and push the air to the door or window.
+    BUILT 2026-12-30: CityFans.h has every fan and how fast it goes, and which are on is saved. FanDrawer.h turns the blades
+    and swings the heads of the standing ones, out of their own paintings. One in a wall that's only seen from inside is
+    drawn there in code. Fans whose building has no rooms go on as they did.
 23. What switches a wall fan on, by the kind of room: a toilet's or bathroom's comes on with the light; a machine, boiler
     or plant room's runs by itself when it's hot; all others wait for somebody to switch them on.
+    BUILT 2026-12-30. Counted over a day in the whole city: 80 to 200 are on with the light, for about 40 minutes each;
+    250 in machine and boiler rooms, for 38; 40 to 50 air conditioners, for 45; and up to 60 that somebody switched on,
+    nearly all in galleys, for 2 to 3 hours.
 24. People feel heat and smoke. The nearest who's free switches a fan on or opens a window, and undoes it when it's
     better, at bedtime or on going out. Some forget. Neither makes anybody ill.
+    BUILT 2026-12-30: CityAiring.cpp. From 28 degrees, or when it's smoky, a fan in a wall comes first, then a standing
+    one, then a window, one thing every ten minutes at most. Whoever's eating or cooking isn't sent. A third forget on
+    going out or to bed, and a burglar may come in that way. Some 150 windows are open in the whole city at a time. The
+    dozen galleys that have no outside wall stay smoky.
 25. Air conditioners run while rooms below them are hot and in use. Only they can cool a room below what it is outside.
     Street fans run while their shop's open.
+    BUILT 2026-12-30: one goes on when somebody's up in a room of the three storeys under it at 27 degrees or more, and off
+    at 23.5. A machine room's own chiller does the same by itself, at 29 and 27. Each stays as it is for 15 minutes at
+    least.
 26. Galleys without a wall fan get one (44 of 66). Squats open a window instead.
+    BUILT 2026-12-30: 64 of the city's 78 galleys have one. Two have only glass for walls, and 12 have no outside wall.
 27. You look at it: a squat, a galley, a machine room, and the street outside.
 
 Its checks:
 - Tests for each step. Open windows, bars, switches, heat and smoke are saved with the city.
 - The time to draw is measured before and after, with people moving behind the glass.
+  MEASURED 2026-12-30, in 14 places at half past seven in the evening, in processor time on one thread: a picture takes
+  12.5 ms where it took 10.9 before windows opened. A third of all windows open and every fan on adds 0.1 ms to that.
+  The game shares most of it out over its threads.
 - Heat is worked out for the whole city, a part of it each tick, in less than 0.2 ms a tick.
+  MEASURED 2026-12-30: 0.175 ms with everything that switches itself, on a busy computer.
 
 What may go wrong with it:
 - The heat's numbers need tuning, or every fan runs or none does. How many run through a day is counted.
@@ -486,7 +531,11 @@ What may go wrong
 
 Questions for you
 -----------------
-None are open.
+1. Of the city's 3,500 fans in walls only some 500 turn at a time, as few rooms get hot. Should those in works run while
+   anybody works there, for more to be seen turning?
+2. Twelve galleys have no outside wall, so nothing takes their smoke out. Should they have a duct to the roof?
+3. Cookers and hotplates glow all the time, as they're painted. Should they only glow while somebody cooks, as woks do?
+4. A fan that's only seen from inside, in a far wall, is drawn in code. Should it go on PixelLabList.txt to be painted?
 
 Answered on 2026-12-30:
 1. Fires indoors do smoke, but less than those outdoors (step 21).

@@ -42,7 +42,7 @@ struct SPersonShown
 	int32			iStorey;
 	bool			bRaised;	//On the way to or from a train: whether they're seen goes by how high they are, not by a storey.
 	uint8			uiFacing;	//ECitySide,
-	int8			iTwist;		//and how much further round to the right they are, of VEHICLE_HEADINGS: 0 unless they ride in what's going round a corner.
+	int8			iTwist;		//and how much further round to the right they are, of VEHICLE_HEADINGS: 0 unless they're walking, or ride in what's going round a corner.
 	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod or a toilet in the street, where nobody outside it sees them.
@@ -138,6 +138,7 @@ protected:
 	bool		ShowFighter(uint16 uiWho, SPersonShown* psDest);
 	bool		IsPushing(uint16 uiWho);
 	bool		ShowOnStretcher(uint16 uiPusher, SPersonShown* psDest);
+	void		ShowSquare(uint16 uiWho, SPersonShown* psDest);
 	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
 	bool		ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest);
 	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);

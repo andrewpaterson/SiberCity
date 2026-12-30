@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "InputLib/NativeInput.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaDoors.h"
+#include "SiberCityLib/AreaFans.h"
 #include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/AreaMarks.h"
@@ -117,6 +118,7 @@ protected:
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
 	CAreaDoors						mcDoors;
+	CAreaFans						mcFans;
 	CAreaSways						mcSways;
 	CAreaMarks						mcMarks;
 	CAreaPanes						mcPanes;

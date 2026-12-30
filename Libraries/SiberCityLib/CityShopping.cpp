@@ -156,7 +156,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 	{
 		return BuyPresent(uiWho, mcVisitors.Find(uiWho));
 	}
-	return CPersonWorld::DoAct(uiWho, psStep, uiOffer);
+	return (psStep->uiAct == CAC_Air) ? SeeToAir(uiWho) : CPersonWorld::DoAct(uiWho, psStep, uiOffer);
 }
 
 

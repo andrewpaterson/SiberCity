@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/Numbers.h"
 #include "AreaChanges.h"
+#include "Props.h"
 #include "WeldSparks.h"
 
 
@@ -100,6 +101,7 @@ uint32 GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel)
 void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms)
 {
 	mpcRooms = pcRooms;
+	mpcStore = pcStore;
 	mcPictures.Init(pcStore, pcGrid->GetPropTable());
 	masChanges.Init();
 	masLights.Init();
@@ -154,6 +156,8 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiShown = ui;
 		sChange.uiX = psShown->uiX;
 		sChange.uiY = psShown->uiY;
+		sChange.uiLevel = psShown->uiLevel;
+		sChange.uiProp = (uint16)(mpcStore->IsProp(psShown->uiPicture) ? mpcStore->GetProp(psShown->uiPicture)->uiProp : (uint16)PR_Max);
 		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
@@ -224,6 +228,8 @@ void CAreaChanges::FindLights(CAreaGlow* pcGlow)
 			sChange.uiShown = ui;
 			sChange.uiX = psLight->uiX;
 			sChange.uiY = psLight->uiY;
+			sChange.uiLevel = psLight->uiLevel;
+			sChange.uiProp = PR_Max;
 			sChange.uiOwn = GetOwnNumber(psLight->uiX, psLight->uiY, psLight->uiLevel);
 			sChange.iFrame = -1;
 			masLights.Add(&sChange);
@@ -391,6 +397,26 @@ static int32 GetEmberFrame(uint32 uiOwn, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One that a room has is as its switch has it.  Nobody knows what's behind the others, so some of them turn.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaChanges::GetFanFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick, int32 iFrames)
+{
+	CFansNow*	pcNow;
+	uint32		uiFan;
+
+	pcNow = pcSimulation->GetBehaviour()->GetFans();
+	uiFan = (psChange->uiProp == PR_AirConditioner) ? pcNow->GetFans()->Find(psChange->uiX, psChange->uiY, FN_Cooler, psChange->uiLevel) : pcNow->GetFans()->Find(psChange->uiX, psChange->uiY, FN_Wall, (uint16)(psChange->uiLevel / LEVELS_IN_STOREY * LEVELS_IN_STOREY));
+	if ((uiFan != CITY_FAN_NONE) && (pcNow->GetFans()->Get(uiFan)->uiRoom != CITY_NONE))
+	{
+		return pcNow->GetTurned(uiFan, pcSimulation->GetBehaviour()->GetTicks()) * iFrames / FAN_ROUND;
+	}
+	return (GetSort(psChange->uiOwn) < FANS_TURNING) ? (iTick / (1 + GetSort(psChange->uiOwn) % 2) + GetLate(psChange->uiOwn)) % iFrames : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which frame it's on.  A window, a shop or a screen is lit by who's in the room.  What else is alike doesn't all behave alike:
 // most signs never change.
 //
@@ -401,6 +427,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	SChangingPicture*	psPicture;
 	uint32				uiOwn;
 	int32				iAt;
+	bool				bLit;
 
 	psPicture = GetPicture(psChange);
 	uiOwn = psChange->uiOwn;
@@ -421,7 +448,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return GetShopFrame(uiOwn, iTick);
 
 	case PC_Fan:
-		return (GetSort(uiOwn) < FANS_TURNING) ? (iTick / (1 + GetSort(uiOwn) % 2) + GetLate(uiOwn)) % psPicture->iFrames : 0;
+		return GetFanFrame(psChange, pcSimulation, iTick, psPicture->iFrames);
 
 	case PC_Neon:
 		return GetNeonFrame(uiOwn, iTick, psPicture->bTube);
@@ -448,7 +475,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return GetEmberFrame(uiOwn, iTick);
 
 	case PC_Weld:
-		return GetWeldArc(uiOwn, iTick);
+		//The screen shows what's done at a bench by it.
+		bLit = (psChange->uiProp == PR_WeldingScreen) ? pcSimulation->GetBehaviour()->IsHeatNear(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel) : pcSimulation->GetBehaviour()->IsHeatOn(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel);
+		return bLit ? GetWeldArc(uiOwn, iTick) : WA_Out;
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityChance.h"
+#include "CityPlaces.h"
 #include "CityTraffic.h"
 #include "ParkingPlaces.h"
 #include "PropBoxes.h"
@@ -26,29 +27,38 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetFittings.h"
 
 
-#define BAY_MAIN_CHANCE		20		//Of 100 places along a main street's kerb that one could begin at, how many do,
-#define BAY_STREET_CHANCE	25		//and along a street's, where they're only between the places for cars.
+#define BAY_MAIN_CHANCE		30		//Of 100 places along a main street's kerb that one could begin at, how many do,
+#define BAY_STREET_CHANCE	35		//and along a street's, where they're only between the places for cars.
 #define BAY_MAIN_ROOM		4		//Scooters in one, at most.
 #define BAY_STREET_ROOM		3
+#define SHOP_PLACES			8		//What a scooter shop has for sale, at most,
+#define SHOP_BAY_ROOM		4		//with so many together if there's room,
+#define SHOP_BAY_LEAST		2		//or fewer, but never one by itself,
+#define SHOP_BAY_FAR		24		//and no more game cells than this from the middle of its front.
+#define SCHOOL_BAY_FAR		24		//The same of where whoever brings a child to school stops, with
+#define SCHOOL_BAY_ROOM		4		//room for so many at most,
+#define FRONT_BAY_FAR		12		//and of where whoever comes to a shop or a stack of them does.
+#define FRONT_BAY_ROOM		2
 #define BAY_APART			10		//Game cells along a main street from one to the next: room for an ambulance to stop in the road between.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Room for a few scooters on the pavement, one behind the other along its kerb.  They're all along the main streets, where nobody parks in the
-// road, and on the others wherever no car stands before them.  Nothing else has been put on the pavements yet but what's always there.
+// road, and on the others wherever no car stands before them, but schools and shops have some by them first.  Nothing else has been put on the pavements yet but what's always there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
 {
-	SStreetFeatures	sFeatures;
 	ECitySide		eKerb;
 	int32			iRoom;
-	int32			iSide;
 	int32			x;
 	int32			y;
 	bool			bMain;
 
+	PutShopBays(pasBays);
+	PutBaysTo(LU_School, SCHOOL_BAY_ROOM, SCHOOL_BAY_FAR, pasBays);
+	PutBaysTo(LU_Shops, FRONT_BAY_ROOM, FRONT_BAY_FAR, pasBays);
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
@@ -57,15 +67,11 @@ void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
 			{
 				continue;
 			}
-			mpcStreets->GetFeatures(x, y, &sFeatures);
-			for (iSide = 0; (iSide < CS_Max) && (sFeatures.uiKerbs != (1 << iSide)); iSide++)
-			{
-			}
-			if (iSide == CS_Max)
+			eKerb = GetOnlyKerb(x, y);
+			if (eKerb == CS_Max)
 			{
 				continue;
 			}
-			eKerb = (ECitySide)iSide;
 			bMain = mpcLayout->GetGround(x + GetSideStep(eKerb).x, y + GetSideStep(eKerb).y) == CG_Arterial;
 			if ((GetChance(x, y, CH_ScooterBay) >= (bMain ? BAY_MAIN_CHANCE : BAY_STREET_CHANCE)) || (bMain && IsByBay(x, y, eKerb)))
 			{
@@ -76,10 +82,129 @@ void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
 			}
 			if (iRoom > 0)
 			{
-				PutScooterBay(x, y, eKerb, iRoom, pasBays);
+				PutScooterBay(x, y, eKerb, iRoom, VK_Scooter, pasBays);
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which side of a pavement's game cell is its kerb.  CS_Max if none is, or more than one.
+//
+//////////////////////////////////////////////////////////////////////////
+ECitySide CStreetFittings::GetOnlyKerb(int32 x, int32 y)
+{
+	SStreetFeatures	sFeatures;
+	int32			iSide;
+
+	mpcStreets->GetFeatures(x, y, &sFeatures);
+	for (iSide = 0; (iSide < CS_Max) && (sFeatures.uiKerbs != (1 << iSide)); iSide++)
+	{
+	}
+	return (ECitySide)iSide;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a scooter shop sells stands near it, before anybody else has the room there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutShopBays(CArrayTemplate<SParkingPlace>* pasBays)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+	int32		iRoom;
+	int32		iLeft;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if (psLot->eDealer != DL_Scooters)
+		{
+			continue;
+		}
+		iLeft = SHOP_PLACES;
+		for (iRoom = SHOP_BAY_ROOM; iRoom >= SHOP_BAY_LEAST; iRoom--)
+		{
+			while ((iLeft >= iRoom) && PutBayBefore(psLot, iRoom, SHOP_BAY_FAR, PARKING_FOR_SCOOTERS, pasBays))
+			{
+				iLeft -= iRoom;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Room for up to so many near each lot that's used for something, to come to it by scooter.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutBaysTo(ELotUse eUse, int32 iMost, int32 iFar, CArrayTemplate<SParkingPlace>* pasBays)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+	int32		iRoom;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if (psLot->eUse != eUse)
+		{
+			continue;
+		}
+		for (iRoom = iMost; (iRoom > 0) && !PutBayBefore(psLot, iRoom, iFar, PARKING_FOR_CALLS, pasBays); iRoom--)
+		{
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along the nearest stretch of kerb to the middle of its front that has room for so many, and is no farther from that than iMostFar.  False if
+// there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::PutBayBefore(SLayoutLot* psLot, int32 iRoom, int32 iMostFar, uint8 uiKeptFor, CArrayTemplate<SParkingPlace>* pasBays)
+{
+	SInt32Vec2	sFront;
+	SInt32Vec2	sBest;
+	ECitySide	eKerb;
+	int32		iBest;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	sFront = GetLotPlace(psLot, GetLotLength(psLot) / 2, 0);
+	sBest = sFront;
+	iBest = iMostFar + 1;
+	for (y = sFront.y - iMostFar; y <= sFront.y + iMostFar; y++)
+	{
+		for (x = sFront.x - iMostFar; x <= sFront.x + iMostFar; x++)
+		{
+			iFar = GetCellsApart(SInt32Vec2(x, y), sFront);
+			if ((iFar >= iBest) || !mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Pavement))
+			{
+				continue;
+			}
+			eKerb = GetOnlyKerb(x, y);
+			if ((eKerb == psLot->eFront) && IsRoomForBay(x, y, eKerb, iRoom))
+			{
+				iBest = iFar;
+				sBest.Init(x, y);
+			}
+		}
+	}
+	if (iBest > iMostFar)
+	{
+		return false;
+	}
+	PutScooterBay(sBest.x, sBest.y, psLot->eFront, iRoom, uiKeptFor, pasBays);
+	return true;
 }
 
 
@@ -122,7 +247,7 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 		sCell.Init(x + i * sAlong.x, y + i * sAlong.y);
 		sRoad = GetBeside(sCell.x, sCell.y, eKerb);
 		sBack = GetBeside(sCell.x, sCell.y, GetOppositeSide(eKerb));
-		if (!IsFree(sCell.x, sCell.y) || !IsEmpty(sRoad.x, sRoad.y) || (mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(x, y)))
+		if (!IsFree(sCell.x, sCell.y) || IsInBay(sCell.x, sCell.y) || !IsEmpty(sRoad.x, sRoad.y) || (mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(x, y)))
 		{
 			return false;
 		}
@@ -131,8 +256,8 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 		{
 			return false;
 		}
-		//Nobody comes out of a door or looks into a shop's window with one right before them.
-		if ((mpcLayout->GetGround(sBack.x, sBack.y) == CG_Lot) && !IsPlainWall(sBack.x, sBack.y, eKerb))
+		//Nobody comes out of a door or looks into a shop's window with one right before them, but for the window of a shop that sells them.
+		if ((mpcLayout->GetGround(sBack.x, sBack.y) == CG_Lot) && !IsPlainWall(sBack.x, sBack.y, eKerb) && !IsScooterWindow(sBack.x, sBack.y))
 		{
 			return false;
 		}
@@ -143,10 +268,31 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a scooter shop has a window there, and not its door.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsScooterWindow(int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+	int32		iAlong;
+	int32		iBack;
+
+	psLot = mpcLayout->GetLotAt(x, y);
+	if ((psLot->eDealer != DL_Scooters) || !mpcBuildings->IsBuilt(x, y, 0))
+	{
+		return false;
+	}
+	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
+	return iAlong != mpcBuildings->GetUnit(x, y)->iDoorAlong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Traffic keeps to the left, so they point the way that has the kerb on their right.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, CArrayTemplate<SParkingPlace>* pasBays)
+void CStreetFittings::PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, uint8 uiKeptFor, CArrayTemplate<SParkingPlace>* pasBays)
 {
 	SParkingPlace	sPlace;
 	SInt32Vec2		sAlong;
@@ -160,7 +306,7 @@ void CStreetFittings::PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRo
 		sPlace.uiLevel = mpcGrid->GetGroundLevel(sPlace.uiX, sPlace.uiY);
 		sPlace.uiFacing = GetSideBefore(eKerb);
 		sPlace.iAside = (int8)(((eKerb == CS_South) || (eKerb == CS_East)) ? PATTERN_SIZE / 2 - SCOOTER_BAY_DEEP / 2 : SCOOTER_BAY_DEEP / 2 - PATTERN_SIZE / 2);
-		sPlace.uiKeptFor = VK_Scooter;
+		sPlace.uiKeptFor = uiKeptFor;
 		pasBays->Add(&sPlace);
 		*mauiBays.Get(mpcLayout->GetCellIndex(sPlace.uiX, sPlace.uiY)) = 1;
 	}

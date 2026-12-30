@@ -105,6 +105,7 @@ public:
 	int32			GetPavementDepth(int32 x, int32 y, ECitySide eKerb);
 	ECityDistrict	GetDistrictBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsParking(int32 x, int32 y, ECitySide eKerb);
+	SLayoutLot*		GetLotBehind(int32 x, int32 y, ECitySide eSide);
 	uint8			GetParkedKind(int32 x, int32 y, ECitySide eKerb);
 
 protected:

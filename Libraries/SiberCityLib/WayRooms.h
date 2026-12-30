@@ -26,6 +26,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LiftCars.h"
 
 
+#define HEADING_NONE	0xff
+
+
 //How someone's getting along.
 enum EWalkLeg
 {
@@ -34,6 +37,7 @@ enum EWalkLeg
 	WK_Indoors,
 	WK_Street,
 	WK_Over,		//On a walkway or a bridge between two buildings.
+	WK_Climbing,	//In at a window from the street.
 	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
 	WK_GettingOn,
 	WK_Riding,		//on it, out of sight,
@@ -110,7 +114,9 @@ struct SCityWalker
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
-	uint8						uiFacing;	//ECitySide.
+	uint8						uiFacing;	//ECitySide, the nearest to the way that they're going: what's at their side goes by it.
+	uint8						uiHeading;	//The way that they're drawn facing, of VEHICLE_HEADINGS, once they've turned to it,
+	uint8						uiTurned;	//and how far round they are by now.  HEADING_NONE if they were put where they are and have nothing to turn from.
 	bool						bRunning;	//Whatever it takes out of them: they're after somebody, or get away, or go to somebody's aid.
 	uint8						uiHaste;	//EWalkHaste: they run for as long as they've breath, where there's room.
 	bool						bJogs;		//They're out for a jog, and not for a walk.
@@ -120,6 +126,8 @@ struct SCityWalker
 	int32						iBreathAt;	//The tick that uiBreath is right at.
 	bool						bVia;		//They go round by sVia, on foot.
 	SPlace						sVia;
+	bool						bClimbs;	//They get in at a window that's over sVia,
+	SPlace						sClimbsTo;	//and this is where they are then.
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.
@@ -143,6 +151,7 @@ struct SCityWalker
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
+	CArrayTemplate<SInt32Vec3>	asClimb;	//Where their feet go on the way in at a window.
 	CArrayTemplate<SWayRoom>	asRoom;		//Along the leg that they're on, if they're seen on it.
 
 	void		Init(CRandom* pcRandom);

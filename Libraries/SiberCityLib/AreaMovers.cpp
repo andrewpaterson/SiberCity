@@ -1144,7 +1144,7 @@ void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 // The flames of some of the oil drums, and of whatever else has a fire in it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir, int64 iMilliseconds)
+void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick, CCityAir* pcAir, int64 iMilliseconds)
 {
 	const SPropFire*	psFires;
 	SAreaPicture*		psShown;
@@ -1172,7 +1172,7 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir,
 			AddCandles(pArea, psShown, psProp, uiOwn, iTick, IsFlameIndoors(psProp->uiProp) ? SFloat32Vec2(0.0f, 0.0f) : GetWindAt(psShown, 0, pcAir, iMilliseconds));
 			continue;
 		}
-		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn))
+		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn) || !pcSimulation->GetBehaviour()->IsHeatOn(psShown->uiX, psShown->uiY, psProp->uiProp, psShown->uiLevel))
 		{
 			continue;
 		}
@@ -2012,7 +2012,7 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	FindTrains(pArea, pcSimulation, iTick);
 	FindGlassLifts(pArea, pcSimulation);
 	FindOutsiders(pArea, pcSimulation);
-	FindFlames(pArea, iTick, pcAir, iMilliseconds);
+	FindFlames(pArea, pcSimulation, iTick, pcAir, iMilliseconds);
 	FindTurning(pArea, iTick);
 	FindFilled(pArea, pcSimulation->GetBehaviour());
 	Blend(pArea, 1.0f);

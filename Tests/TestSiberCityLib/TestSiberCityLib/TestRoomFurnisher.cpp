@@ -28,6 +28,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define LINES_SEED		4
+#define LINES_TOWNS		4
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // How many of a prop a room has, of any design, or places to sleep if it's PR_Max.
@@ -119,20 +123,16 @@ static bool IsInLine(CCityGrid* pcGrid, int32 x, int32 y, SCityProp* psProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Most of what there are many of is next to another like it, but not all.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-static void AssertInLines(CCityMaker* pcMaker, uint16 uiProp, int32 iPercent)
+static void CountInLines(CCityMaker* pcMaker, uint16 uiProp, int32* piAll, int32* piInLine)
 {
 	SCityProp*	psProp;
 	size		uiProps;
-	int32		iAll;
-	int32		iInLine;
 	int32		x;
 	int32		y;
 
-	iAll = 0;
-	iInLine = 0;
 	for (y = 1; y < pcMaker->mcGrid.GetDepth() - 1; y++)
 	{
 		for (x = 1; x < pcMaker->mcGrid.GetWidth() - 1; x++)
@@ -141,15 +141,49 @@ static void AssertInLines(CCityMaker* pcMaker, uint16 uiProp, int32 iPercent)
 			{
 				if (psProp->uiProp == uiProp)
 				{
-					iAll++;
-					iInLine += IsInLine(&pcMaker->mcGrid, x, y, psProp) ? 1 : 0;
+					(*piAll)++;
+					*piInLine += IsInLine(&pcMaker->mcGrid, x, y, psProp) ? 1 : 0;
 				}
 				psProp++;
 			}
 		}
 	}
-	AssertTrue(iAll >= 8);
-	AssertTrue(iInLine * 100 > iAll * iPercent);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most of what there are many of is next to another like it, but not all.  No town has some of everything, so it's of a few.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherLines(void)
+{
+	static const uint16	auiProps[] = {PR_GameCabinet, PR_RobotArm, PR_Conveyor, PR_AssemblyBench};
+	static const int32	aiPercents[] = {85, 60, 80, 80};
+	CCityMaker			cMaker;
+	int32				aiAll[NUM_ROWS(auiProps)];
+	int32				aiInLine[NUM_ROWS(auiProps)];
+	uint32				uiSeed;
+	size				ui;
+
+	memset(aiAll, 0, sizeof(aiAll));
+	memset(aiInLine, 0, sizeof(aiInLine));
+	for (uiSeed = LINES_SEED; uiSeed < LINES_SEED + LINES_TOWNS; uiSeed++)
+	{
+		cMaker.Init();
+		cMaker.Make(uiSeed, 192, 160);
+		for (ui = 0; ui < NUM_ROWS(auiProps); ui++)
+		{
+			CountInLines(&cMaker, auiProps[ui], &aiAll[ui], &aiInLine[ui]);
+		}
+		cMaker.Kill();
+	}
+	for (ui = 0; ui < NUM_ROWS(auiProps); ui++)
+	{
+		gcLogger.Info2("Of ", IntToString(aiAll[ui]), " of prop ", IntToString(auiProps[ui]), ", ", IntToString(aiInLine[ui]), " are in a line", NULL);
+		AssertTrue(aiAll[ui] >= 8);
+		AssertTrue(aiInLine[ui] * 100 > aiAll[ui] * aiPercents[ui]);
+	}
 }
 
 
@@ -202,7 +236,7 @@ static void TestRoomFurnisherDesigns(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every home has somewhere to sleep for all who live there, and what stands in a room is in some order.
+// Every home has somewhere to sleep for all who live there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherBeds(void)
@@ -227,10 +261,6 @@ static void TestRoomFurnisherBeds(void)
 	}
 	AssertInt(0, iShort);
 	AssertInt(0, iNone);
-	AssertInLines(&cMaker, PR_GameCabinet, 85);
-	AssertInLines(&cMaker, PR_RobotArm, 60);
-	AssertInLines(&cMaker, PR_Conveyor, 80);
-	AssertInLines(&cMaker, PR_AssemblyBench, 80);
 	cMaker.Kill();
 }
 
@@ -960,6 +990,7 @@ void TestRoomFurnisher(void)
 	TestRoomFloorReachPast();
 	TestRoomFurnisherDesigns();
 	TestRoomFurnisherBeds();
+	TestRoomFurnisherLines();
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();
 	TestRoomFurnisherThreads();

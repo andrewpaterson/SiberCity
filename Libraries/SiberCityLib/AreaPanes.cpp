@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CRACK_IN_DARK	130		//How well a crack's seen with no light behind it, of 255.
+#define HOLE_LIT_ALPHA	60		//How much of a lit room's light is seen where a window's open.
 #define CRACK_LINE		120		//As bright as a crack is, and what's darker is the hole.
 
 
@@ -95,6 +96,7 @@ void CAreaPanes::Reach(size uiPictures)
 		psGlass->bLookedAt = false;
 		psGlass->sGlass.Init();
 		psGlass->auiRows.Init();
+		memset(psGlass->asWalls, 0, sizeof(psGlass->asWalls));
 	}
 }
 
@@ -121,6 +123,13 @@ void CAreaPanes::LookAt(size uiPicture)
 	if (psGlass->sGlass.asPixels.IsEmpty())
 	{
 		return;
+	}
+	for (uiPixel = 0; uiPixel < psGlass->sGlass.asPixels.NumElements(); uiPixel++)
+	{
+		if (!psGlass->asWalls[psGlass->sGlass.asPixels.Get(uiPixel)->uiSide].bThere)
+		{
+			FindWallPlace(&psGlass->asWalls[psGlass->sGlass.asPixels.Get(uiPixel)->uiSide], psGlass->sGlass.asPixels.Get(uiPixel), SInt32Vec2(0, 0), 0);
+		}
 	}
 	iRows = mpcStore->GetSize(uiPicture).y;
 	uiPixel = 0;
@@ -231,7 +240,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 	int32		iDown;
 
 	psPane->auiBlinds[eSide] = 0;
-	uiPanes = psPane->uiPanes + (uint32)eSide * 2;
+	uiPanes = GetSidePanes(psPane->uiPanes, eSide);
 	if (psPane->uiRoom != CITY_NONE)
 	{
 		bLit = pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
@@ -270,6 +279,60 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of the city's windows it has, and how they open.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaPanes::FindWindows(SAreaPane* psPane, CCityWindows* pcWindows)
+{
+	const SGlazing*	psGlazing;
+	int32			iSide;
+
+	psPane->bFound = true;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		psGlazing = &masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide];
+		psPane->auiWindows[iSide] = CITY_WINDOW_NONE;
+		psPane->asOpenings[iSide].Init();
+		if ((psGlazing->uiBoxes != 0) && (psPane->uiRoom != CITY_NONE))
+		{
+			psPane->auiWindows[iSide] = pcWindows->Find(psPane->uiRoom, psPane->uiX, psPane->uiY, (ECitySide)iSide);
+			FindOpening(&psPane->asOpenings[iSide], psGlazing, GetSidePanes(psPane->uiPanes, (ECitySide)iSide));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaPanes::ChooseOpen(SAreaPane* psPane, CCitySimulation* pcSimulation)
+{
+	CWindowsNow*	pcWindows;
+	uint32			uiWindow;
+	int32			iSide;
+
+	pcWindows = pcSimulation->GetBehaviour()->GetWindows();
+	if (!psPane->bFound)
+	{
+		FindWindows(psPane, pcWindows->GetWindows());
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		uiWindow = psPane->auiWindows[iSide];
+		psPane->auiOpen[iSide] = (uint8)((uiWindow != CITY_WINDOW_NONE) ? pcWindows->GetOpen(uiWindow, pcSimulation->GetBehaviour()->GetTicks()) : 0);
+		psPane->asHoles[iSide] = COLOUR_CLEAR;
+		if ((psPane->auiOpen[iSide] > 0) && !IsFarSide((ECitySide)iSide) && pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom))
+		{
+			psPane->asHoles[iSide] = SetAlpha(GetPaneTint(masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide].eGlazing, PL_Lit), HOLE_LIT_ALPHA);
+		}
+		psPane->abBarred[iSide] = (uiWindow != CITY_WINDOW_NONE) && pcWindows->IsBarred(uiWindow);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How each of them is when the area's next drawn.  pcUnder is what goes over the area before them, whoever's in its rooms among that, and pcMarks has
 // which have been shot.  Either may be NULL.
 //
@@ -295,6 +358,7 @@ void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* p
 				ChoosePicture(psPane, psGlazing, pcSimulation, iTick, (ECitySide)iSide);
 			}
 		}
+		ChooseOpen(psPane, pcSimulation);
 		ChooseCracks(psPane);
 	}
 }
@@ -461,6 +525,61 @@ void CAreaPanes::DrawPane(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane*
 			DrawPixels(psRows, pcGlow, psPane, psGlass->sGlass.asPixels.Get(uiPixel), iPixels, iRow);
 		}
 	}
+	DrawSashes(psRows, pcGlow, psPane);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that have come out of the wall.  Its storey's two levels are two pictures, and it goes with the one that its top is on, which is the later.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaPanes::DrawSashes(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane)
+{
+	const SGlazing*	psGlazing;
+	SOpenSash		sSash;
+	int32			iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		psGlazing = &masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide];
+		sSash.sOpening = psPane->asOpenings[iSide];
+		if ((psPane->auiOpen[iSide] == 0) || psPane->abBarred[iSide] || ((sSash.sOpening.eOpens != WN_Swings) && (sSash.sOpening.eOpens != WN_Tilts)) ||
+			((psGlazing->uiFirst == 0) != (sSash.sOpening.sPane.iTop < GLASS_HEIGHT / 2)))
+		{
+			continue;
+		}
+		sSash.sWall = masGlass.Get(psPane->uiPicture)->asWalls[iSide];
+		sSash.sWall.fX += (float32)psPane->sPlace.x;
+		sSash.sWall.fY += (float32)psPane->sPlace.y;
+		sSash.sWall.fDepth += (float32)psPane->iDepth;
+		sSash.eSide = (ECitySide)iSide;
+		sSash.iOpen = psPane->auiOpen[iSide];
+		DrawSash(psRows, pcGlow, &sSash);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's at a place on a window that's open.  Only the room's light is where its sash was.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 CAreaPanes::GetOpenAt(const SAreaPane* psPane, const SGlassPixel* psPixel, ARGB32 sGlass)
+{
+	const SWindowOpening*	psOpening;
+
+	psOpening = &psPane->asOpenings[psPixel->uiSide];
+	if ((psPixel->uiAcross < psOpening->sPane.iLeft) || (psPixel->uiAcross >= psOpening->sPane.iRight) || (psPixel->uiDown < psOpening->sPane.iTop) || (psPixel->uiDown >= psOpening->sPane.iEnd))
+	{
+		return sGlass;
+	}
+	if (psOpening->eOpens == WN_Slides)
+	{
+		sGlass = GetSlidAt(&psOpening->sPane, psPane->auiOpen[psPixel->uiSide], psPixel->uiAcross, psPixel->uiDown, sGlass);
+		return (sGlass != COLOUR_CLEAR) ? sGlass : psPane->asHoles[psPixel->uiSide];
+	}
+	return psPane->asHoles[psPixel->uiSide];
 }
 
 
@@ -477,6 +596,7 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 	const ARGB32*		pasPicture;
 	ARGB32				sColour;
 	ARGB32				sCrack;
+	ARGB32				sBar;
 	size				uiAt;
 	bool				bBlind;
 	bool				bSolid;
@@ -503,12 +623,14 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 		bBlind = psPixel->uiDown < psPane->auiBlinds[psPixel->uiSide];
 		pasPicture = bBlind ? psPane->apasBlinds[psPixel->uiSide] : psPane->apasPictures[psPixel->uiSide];
 		sColour = pasPicture[(size)psPixel->uiDown * GLASS_WIDTH + psPixel->uiAcross];
-		sCrack = (psPane->uiCracks > 0) ? GetCrackAt(psPane, psPixel) : COLOUR_CLEAR;
+		sColour = ((psPane->auiOpen[psPixel->uiSide] > 0) && !bBlind) ? GetOpenAt(psPane, psPixel, sColour) : sColour;
+		sCrack = ((psPane->uiCracks > 0) && (sColour != COLOUR_CLEAR)) ? GetCrackAt(psPane, psPixel) : COLOUR_CLEAR;
+		sBar = psPane->abBarred[psPixel->uiSide] ? GetBarAt(&masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[psPixel->uiSide], psPixel->uiAcross, psPixel->uiDown) : COLOUR_CLEAR;
+		sColour = (sBar != COLOUR_CLEAR) ? sBar : sColour;
 		if (Get8BitAlphaColour(sColour) == 255)
 		{
 			asColours[psPixel->uiX - iFirst] = bBlind ? MixColour(sCrack, sColour) : sColour;		//Whatever else can't be seen through isn't behind glass.
 			aiDepths[psPixel->uiX - iFirst] = iDepth;
-			psRows->piDepths[uiAt] = iDepth;
 			bSolid = true;
 		}
 		else if (Get8BitAlphaColour(sColour) != 0)
@@ -520,17 +642,9 @@ void CAreaPanes::DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPan
 			}
 		}
 	}
-	if (!bSolid)
+	if (bSolid)
 	{
-		return;
-	}
-	pcGlow->LightPixels(asColours, aiDepths, psPane->sPlace.x + iFirst, psPane->sPlace.y + iRow, iWide);
-	for (i = 0; i < iWide; i++)
-	{
-		if (aiDepths[i] >= 0)
-		{
-			psRows->puiColours[(size)(psPane->sPlace.y + iRow) * psRows->iWidth + psPane->sPlace.x + iFirst + i] = GetOrderedColour(asColours[i], psRows->bBlueFirst);
-		}
+		PutSolid(psRows, pcGlow, asColours, aiDepths, psPane->sPlace.x + iFirst, psPane->sPlace.y + iRow, iWide);
 	}
 }
 

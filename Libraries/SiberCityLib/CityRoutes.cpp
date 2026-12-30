@@ -169,6 +169,7 @@ void CCityRoutes::AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing,
 	pasDest->Tail()->bBack = bBack;
 	pasDest->Tail()->uiCrossing = uiCrossing;
 }
+void CCityRoutes::AddClimb(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo) { AddLeg(pasDest, RL_Climb, sFrom, sTo); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -34,6 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_TWO_PEOPLE		4000
 #define TEST_TWO_FAR		1000000		//Ticks: whatever they'd drive, it's sooner than that.
 #define TEST_TWO_MONEY		20000
+#define TEST_TWO_HOME		70			//Game cells from home that they'd keep one (CityCars.cpp).
 #define TEST_TWO_PARKS		20			//Game cells from where they go.
 
 
@@ -94,7 +95,8 @@ static uint16 FindTestVehicle(CCityBehaviour* pcPeople, bool bScooter)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of a household who's well and that old, but for uiNot, and whose work has nothing for them to drive.  BEHAVIOUR_NONE if there's none.
+// One of a household who's well and that old, but for uiNot, who isn't at work and whose work has nothing for them to drive.  BEHAVIOUR_NONE if there's
+// none.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 FindTestRider(CCityBehaviour* pcPeople, uint16 uiHousehold, uint8 uiAge, uint16 uiNot)
@@ -103,7 +105,7 @@ static uint16 FindTestRider(CCityBehaviour* pcPeople, uint16 uiHousehold, uint8 
 
 	for (uiWho = pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = pcPeople->GetHouseholds()->GetNext(uiWho))
 	{
-		if ((uiWho != uiNot) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && (pcPeople->GetTended(uiWho) == BEHAVIOUR_NONE))
+		if ((uiWho != uiNot) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && !IsWorkTask(pcPeople->GetTaskOf(uiWho)) && (pcPeople->GetTended(uiWho) == BEHAVIOUR_NONE))
 		{
 			return uiWho;
 		}
@@ -114,7 +116,7 @@ static uint16 FindTestRider(CCityBehaviour* pcPeople, uint16 uiHousehold, uint8 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A household with two grown-ups and a teenager who can all go out, and has nothing to go in.
+// A household with two grown-ups and a teenager who can all go out, and has nothing to go in, but somewhere to keep a scooter.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 FindTestFamily(CCityBehaviour* pcPeople)
@@ -124,7 +126,7 @@ static uint16 FindTestFamily(CCityBehaviour* pcPeople)
 
 	for (ui = 0; ui < pcPeople->GetHouseholds()->NumHouseholds(); ui++)
 	{
-		uiWho = (pcPeople->GetVehicles()->NumOf(ui) == 0) ? FindTestRider(pcPeople, ui, CAG_Grown, BEHAVIOUR_NONE) : (uint16)BEHAVIOUR_NONE;
+		uiWho = ((pcPeople->GetVehicles()->NumOf(ui) == 0) && (pcPeople->GetHouseholds()->Get(ui)->uiPeople != 0) && (pcPeople->GetVehicles()->FindPlaceOfKind(VK_Scooter, GetPlaceCell(pcPeople->GetCreature(pcPeople->GetHouseholds()->Get(ui)->uiFirst)->sHome), TEST_TWO_HOME) != BEHAVIOUR_NONE)) ? FindTestRider(pcPeople, ui, CAG_Grown, BEHAVIOUR_NONE) : (uint16)BEHAVIOUR_NONE;
 		if ((uiWho != BEHAVIOUR_NONE) && (FindTestRider(pcPeople, ui, CAG_Grown, uiWho) != BEHAVIOUR_NONE) && (FindTestRider(pcPeople, ui, CAG_Teen, BEHAVIOUR_NONE) != BEHAVIOUR_NONE))
 		{
 			return ui;

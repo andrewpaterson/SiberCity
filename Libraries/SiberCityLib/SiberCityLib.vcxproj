@@ -47,6 +47,7 @@
     <ClCompile Include="StationStaff.cpp" />
     <ClCompile Include="StationBuskers.cpp" />
     <ClCompile Include="CityBurglaries.cpp" />
+    <ClCompile Include="CityWindowThefts.cpp" />
     <ClCompile Include="CityCarThefts.cpp" />
     <ClCompile Include="CityVisitors.cpp" />
     <ClCompile Include="CityWeapons.cpp" />
@@ -98,6 +99,7 @@
     <ClCompile Include="CityTally.cpp" />
     <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityAppointments.cpp" />
+    <ClCompile Include="CityChildren.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityRunning.cpp" />
@@ -186,7 +188,16 @@
     <ClCompile Include="WindArrows.cpp" />
     <ClCompile Include="CityFires.cpp" />
     <ClCompile Include="CitySmoke.cpp" />
+    <ClCompile Include="RoomSmoke.cpp" />
     <ClCompile Include="CityWind.cpp" />
+    <ClCompile Include="RoomAir.cpp" />
+    <ClCompile Include="CityRoomAir.cpp" />
+    <ClCompile Include="CityAiring.cpp" />
+    <ClCompile Include="RoomHeats.cpp" />
+    <ClCompile Include="CityFans.cpp" />
+    <ClCompile Include="FanDrawer.cpp" />
+    <ClCompile Include="AreaFans.cpp" />
+    <ClCompile Include="WindowClimbs.cpp" />
     <ClCompile Include="SwaySprings.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -217,6 +228,10 @@
     <ClCompile Include="BlindPainter.cpp" />
     <ClCompile Include="AdvertPainter.cpp" />
     <ClCompile Include="WindowGlass.cpp" />
+    <ClCompile Include="WindowsNow.cpp" />
+    <ClCompile Include="CityWindows.cpp" />
+    <ClCompile Include="SashDrawer.cpp" />
+    <ClCompile Include="WindowOpening.cpp" />
     <ClCompile Include="SwayPicture.cpp" />
     <ClCompile Include="WeldSparks.cpp" />
     <ClCompile Include="CandleFlames.cpp" />
@@ -263,6 +278,7 @@
     <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
     <ClCompile Include="WalkerBreath.cpp" />
+    <ClCompile Include="WalkerClimbs.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
     <ClCompile Include="WalkerRides.cpp" />
@@ -387,6 +403,12 @@
     <ClInclude Include="CityFires.h" />
     <ClInclude Include="CitySmoke.h" />
     <ClInclude Include="CityWind.h" />
+    <ClInclude Include="RoomAir.h" />
+    <ClInclude Include="RoomHeats.h" />
+    <ClInclude Include="CityFans.h" />
+    <ClInclude Include="FanDrawer.h" />
+    <ClInclude Include="AreaFans.h" />
+    <ClInclude Include="WindowClimbs.h" />
     <ClInclude Include="SwaySprings.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />
@@ -418,6 +440,10 @@
     <ClInclude Include="BlindPainter.h" />
     <ClInclude Include="AdvertPainter.h" />
     <ClInclude Include="WindowGlass.h" />
+    <ClInclude Include="WindowsNow.h" />
+    <ClInclude Include="CityWindows.h" />
+    <ClInclude Include="SashDrawer.h" />
+    <ClInclude Include="WindowOpening.h" />
     <ClInclude Include="SwayPicture.h" />
     <ClInclude Include="WeldSparks.h" />
     <ClInclude Include="CandleFlames.h" />

@@ -184,6 +184,7 @@ bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
 	return true;
 }
 bool CDriveWays::IsReached(uint16 uiPlace) { return masEnds.Get(uiPlace)->uiLane != CITY_NONE; }
+CCityMaker* CDriveWays::GetCity(void) { return mpcCity; }
 uint8* CDriveWays::GetToRoad(SInt32Vec2 sCell) { return mauiToRoad.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)); }
 bool CDriveWays::IsDriven(SInt32Vec2 sCell) { return mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && (*GetToRoad(sCell) != 0) && IsRoom(sCell.x, sCell.y); }
 bool CDriveWays::IsPavement(SInt32Vec2 sCell) { return mpcCity->mcLayout.GetGround(sCell.x, sCell.y) == CG_Pavement; }
@@ -256,7 +257,7 @@ void CDriveWays::TakePlaces(void)
 		asCells[1] = GetTailCell(psPlace);
 		for (i = 0; i < 2; i++)
 		{
-			asCells[i + 2] = ((psPlace->iAside == 0) || (psPlace->uiKeptFor == VK_Scooter)) ? asCells[i] : GetBeside(asCells[i].x, asCells[i].y, IsAlongX(psPlace->uiFacing) ? CS_South : CS_East);
+			asCells[i + 2] = ((psPlace->iAside == 0) || IsForScooters(psPlace->uiKeptFor)) ? asCells[i] : GetBeside(asCells[i].x, asCells[i].y, IsAlongX(psPlace->uiFacing) ? CS_South : CS_East);
 		}
 		for (i = 0; i < 4; i++)
 		{

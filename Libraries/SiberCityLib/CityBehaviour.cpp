@@ -134,6 +134,10 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiUp.Init();
 	mauiPrivate.Init();
 	masBlinds.Init();
+	mcWindows.Init();
+	mcFans.Init();
+	mcAir.Init();
+	mcHeats.Init();
 	mauiCustomers.Init();
 	mauiArrived.Init();
 	mauiMay.Init();
@@ -144,6 +148,8 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiLostProperty.Init();
 	masBoards.Init();
 	masBroken.Init();
+	masAirErrands.Init();
+	mauiRoomOf.Init();
 	masStolenCars.Init();
 	masFamilies.Init();
 	masProtected.Init();
@@ -206,6 +212,10 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<uint8>, mauiPrivate);
 	U_Unknown(CArrayTemplate<SRoomBlinds>, masBlinds);
+	U_Unknown(CWindowsNow, mcWindows);
+	U_Unknown(CFansNow, mcFans);
+	U_Unknown(CRoomAir, mcAir);
+	U_Unknown(CRoomHeats, mcHeats);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
@@ -225,6 +235,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
+	U_Unknown(CArrayTemplate<SAirErrand>, masAirErrands);
+	U_Unknown(CArrayTemplate<uint16>, mauiRoomOf);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
 	U_Unknown(CArrayTemplate<SShotMark>, masShotMarks);
 	U_Unknown(CArrayTemplate<SShotFired>, masShotsFired);
@@ -263,6 +275,8 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
+	mauiRoomOf.Kill();
+	masAirErrands.Kill();
 	masBroken.Kill();
 	masStolenCars.Kill();
 	masProtected.Kill();
@@ -286,6 +300,10 @@ void CCityBehaviour::Free(void)
 	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
+	mcHeats.Kill();
+	mcAir.Kill();
+	mcFans.Kill();
+	mcWindows.Kill();
 	masBlinds.Kill();
 	mauiPrivate.Kill();
 	mauiUp.Kill();
@@ -327,6 +345,10 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masFamilies.Write(pcFile));
 	ReturnOnFalse(masProtected.Write(pcFile));
 	ReturnOnFalse(masShotMarks.Write(pcFile));
+	ReturnOnFalse(mcWindows.Write(pcFile));
+	ReturnOnFalse(mcFans.Write(pcFile));
+	ReturnOnFalse(mcAir.Write(pcFile));
+	ReturnOnFalse(masAirErrands.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -359,6 +381,10 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masFamilies.Read(pcFile));
 	ReturnOnFalse(masProtected.Read(pcFile));
 	ReturnOnFalse(masShotMarks.Read(pcFile));
+	ReturnOnFalse(mcWindows.Read(pcFile));
+	ReturnOnFalse(mcFans.Read(pcFile));
+	ReturnOnFalse(mcAir.Read(pcFile));
+	ReturnOnFalse(masAirErrands.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -417,6 +443,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 		psBlinds->bDown = false;
 		psBlinds->uiMoved = muiTicks - BLINDS_DOWN;
 	}
+	mcWindows.Make(&msParts.pcCity->mcWindows, msParts.pcCity->mcRooms.NumRooms(), muiTicks);
+	mcFans.Make(&msParts.pcCity->mcFans, muiTicks);
+	MakeAir();
 	mauiCustomers.ReInit();
 	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiCustomers.Zero();
@@ -465,6 +494,10 @@ const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return *mauiNamed.Get(uiWho); }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
+CWindowsNow* CCityBehaviour::GetWindows(void) { return &mcWindows; }
+CFansNow* CCityBehaviour::GetFans(void) { return &mcFans; }
+CRoomAir* CCityBehaviour::GetAir(void) { return &mcAir; }
+CRoomHeats* CCityBehaviour::GetHeats(void) { return &mcHeats; }
 CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
@@ -812,6 +845,7 @@ void CCityBehaviour::NextMinute(void)
 	}
 	CPersonWorld::NextMinute();
 	LendCars();
+	StockShops();
 	PassStolenCars();
 	PassShotMarks();
 	PassProtection();
@@ -827,6 +861,7 @@ void CCityBehaviour::NextMinute(void)
 	{
 		CountPassing();
 		CountInRooms(muiTicks);
+		PassAirErrands();
 		PassHaste();
 		if (muiMinute % 60 == 0)
 		{
@@ -871,6 +906,7 @@ void CCityBehaviour::Tick(void)
 	PassShotsFired();
 	PassFightsSeen();
 	PassLifts();
+	PassChildren();
 	mcDrives.Tick();
 	mcCrews.Tick();
 	mcStaff.Tick();
@@ -878,6 +914,7 @@ void CCityBehaviour::Tick(void)
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PassGetaways();
+	PassAir();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1179,6 +1216,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	SPlace				sFrom;
 	SPlace				sVia;
 	SPlace				sTo;
+	SWindowClimb		sClimb;
 	bool				bGoing;
 	bool				bQueuing;
 	bool				bKeptOff;
@@ -1267,6 +1305,12 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	{
 		mcWalkers.SetVia(uiWho, sVia);
 	}
+	sClimb.Init();
+	if (bGoing && FindClimbOf(uiWho, sFrom, sTo, &sClimb))
+	{
+		mcWalkers.SetClimb(uiWho, &sClimb);
+	}
+	sClimb.Kill();
 	ComeToDoors(uiWho, sFrom, sTo);
 }
 
@@ -2091,7 +2135,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
-		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideOf(FindCrimeBy(uiWho)->uiWhat) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideFor(FindCrimeBy(uiWho)) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
 		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
@@ -2099,6 +2143,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Broken:
 		return FindByBroken(uiWho, psAt);
+	case CPA_Airing:
+		return FindByAir(uiWho, psAt);
 	case PAT_JoyRide:
 	case PAT_OwnCar:
 		return FindStolenAt(uiWho, uiAt, psAt);

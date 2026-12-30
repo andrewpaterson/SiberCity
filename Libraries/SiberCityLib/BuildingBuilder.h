@@ -37,7 +37,8 @@ struct SSolidWall
 	int32	x;
 	int32	y;
 	int32	iStorey;
-	int32	iSides;		//A bit for each ECitySide.
+	int32	iSides;		//A bit for each ECitySide,
+	bool	bFan;		//or it has a fan in place of its window, and is as it was otherwise.
 };
 
 
@@ -102,6 +103,8 @@ public:
 	bool			GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 	bool			CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void			MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void			PutFan(int32 x, int32 y, int32 iStorey);
+	void			ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, bool bFan);
 
 protected:
 	void			StepBuilding(size uiLot);

@@ -1093,7 +1093,7 @@ void CBuildingPlanner::PlanShanty(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A car dealer's: glass along the front with offices over it, or for a cheap one a low shed at the back of its yard, with a second storey in
+// A dealer's: glass along the front with offices over it, less of it with a home over it for a scooter shop, or for a cheap one a low shed at the back of its yard, with a second storey in
 // the middle that has its sign.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1111,8 +1111,8 @@ void CBuildingPlanner::PlanShowroom(void)
 		Set(miLength / 2 - UNIT_CORE / 2, miDepth - iDeep - 1, UNIT_CORE, iDeep, 0, 2, BS_PatchedSheet);
 		return;
 	}
-	iWide = Lesser(miLength - 2, 13);
-	iDeep = Lesser(miDepth - 2, 11);
+	iWide = Lesser(miLength - 2, (mpsLot->eDealer == DL_Scooters) ? 9 : 13);
+	iDeep = Lesser(miDepth - 2, (mpsLot->eDealer == DL_Scooters) ? 8 : 11);
 	Set((miLength - iWide) / 2, 1, iWide, iDeep, 0, 2, BS_GlazedTile);
 }
 

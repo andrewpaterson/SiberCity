@@ -23,7 +23,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 
 
+class CGroundMaker;
+class CStreetBuilder;
+
+
 void	PlaceCarDealers(CCityLayout* pcLayout);
+void	PlaceScooterShops(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CGroundMaker* pcGround);
 
 
 #endif // __DEALER_PLACES_H__

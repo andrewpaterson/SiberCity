@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingCrossings.h"
 #include "CityDrives.h"
 #include "CityWalkers.h"
+#include "MoverOrder.h"
 
 
 #define WALKERS_EACH			64		//How many a thread sees to at a time.
@@ -35,6 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NO_WAY_TICKS			600		//What a way that can't be found takes.
 #define GOING_ON_FAR			2		//Fine cells.
 #define FACE_KEPT				5		//They face as they did for as long as that way's at least 4 of so many parts of the other.
+#define HEADING_KEPT			87		//And they're drawn as they were for as long as that's within 21 degrees of the way they go: the square of its cosine, in hundredths.
+#define TURN_TICKS				2		//That 30 degrees take somebody who walks.  Whoever runs does it in one.
 #define STOOD_TICKS				2		//Until they don't look as if they walk.
 #define STOOD_MOST				10000
 #define CUT_WAIT				160		//Ticks that someone waits for a gap, before they go round by a crossing.
@@ -53,6 +56,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	asRoute.Init();
 	asWay.Init();
 	asIndoors.Init();
+	asClimb.Init();
 	asRoom.Init();
 	sFrom.Init(0, 0);
 	sGoal.Init(0, 0);
@@ -90,6 +94,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	bStowed = false;
 	uiPace = (uint8)pcRandom->Next(PACE_SLOWEST, PACE_FASTEST);
 	uiFacing = CS_South;
+	uiHeading = CS_South * VEHICLE_HEADINGS_A_SIDE;
+	uiTurned = HEADING_NONE;
 	bRunning = false;
 	uiHaste = HA_None;
 	bJogs = false;
@@ -99,6 +105,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	iBreathAt = 0;
 	bVia = false;
 	sVia.Init(0, 0);
+	bClimbs = false;
+	sClimbsTo.Init(0, 0);
 	uiRoadFrom = 0;
 	uiCutsFrom = 0;
 	bGoingOn = false;
@@ -123,6 +131,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 void SCityWalker::Kill(void)
 {
 	asRoom.Kill();
+	asClimb.Kill();
 	asIndoors.Kill();
 	asWay.Kill();
 	asRoute.Kill();
@@ -285,7 +294,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
+	return IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Climbing) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
 }
 
 
@@ -371,6 +380,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->sGoal = sTo;
 	psWalker->uiLeg = WK_Waiting;
 	psWalker->bVia = false;
+	psWalker->bClimbs = false;
 	psWalker->iHidden = 0;
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
@@ -504,9 +514,16 @@ void CCityWalkers::Begin(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	if (psWalker->bVia)
+	if (psWalker->bVia || psWalker->bClimbs)
 	{
-		PlanRound(psWalker);
+		if (psWalker->bClimbs)
+		{
+			PlanClimb(psWalker);
+		}
+		else
+		{
+			PlanRound(psWalker);
+		}
 		StartLeg(psWalker, 0);
 		return;
 	}
@@ -548,6 +565,9 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		return;
 	case RL_Over:
 		StartOver(psWalker);
+		return;
+	case RL_Climb:
+		StartClimb(psWalker);
 		return;
 	case RL_Ride:
 		StartRide(psWalker);
@@ -894,6 +914,24 @@ void CCityWalkers::Face(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a way that isn't nowhere is within 21 degrees of a heading.  15 is as far as it may be from the nearest one.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsNearHeading(uint8 uiHeading, int32 iX, int32 iY)
+{
+	SInt32Vec2	sForward;
+	int64		iAlong;
+	int64		iLong;
+
+	sForward = GetMoverForward(uiHeading);
+	iAlong = (int64)iX * sForward.x + (int64)iY * sForward.y;
+	iLong = ((int64)iX * iX + (int64)iY * iY) * MOVER_FORWARD_ONE * MOVER_FORWARD_ONE;
+	return (iAlong > 0) && (iAlong * iAlong * 100 >= iLong * HEADING_KEPT);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Towards somewhere.  They turn as seldom as they can: a way that's nearly as much along as across doesn't turn them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -918,7 +956,60 @@ void CCityWalkers::FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace)
 		bAlongX = abs(iX) * (FACE_KEPT - 1) > abs(iY) * FACE_KEPT;
 	}
 	psWalker->uiFacing = (uint8)GetSideOn(bAlongX, (bAlongX ? iX : iY) < 0);
+	if (!IsNearHeading(psWalker->uiHeading, iX, iY))
+	{
+		psWalker->uiHeading = GetNearestHeading(iX, iY);
+	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of the four sides, and square to it: at the door of a car, up a ladder, or at a stop.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::SetSide(SCityWalker* psWalker, uint8 uiSide)
+{
+	psWalker->uiFacing = uiSide;
+	psWalker->uiHeading = (uint8)(uiSide * VEHICLE_HEADINGS_A_SIDE);
+}
+void CCityWalkers::FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace)
+{
+	FaceTo(psWalker, sPlace);
+	SetSide(psWalker, psWalker->uiFacing);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of turning to the way that they're to be drawn facing, by whichever way round is the shorter.  Whoever can't be seen, or
+// was put where they are, is round already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TurnOn(SCityWalker* psWalker)
+{
+	int32	iRound;
+
+	if ((psWalker->uiTurned == HEADING_NONE) || (psWalker->iHidden > 0) || psWalker->bUnseen)
+	{
+		psWalker->uiTurned = psWalker->uiHeading;
+		return;
+	}
+	iRound = (psWalker->uiHeading + VEHICLE_HEADINGS - psWalker->uiTurned) % VEHICLE_HEADINGS;
+	if ((iRound == 0) || ((miTick % TURN_TICKS != 0) && !DoesRun(psWalker)))
+	{
+		return;
+	}
+	psWalker->uiTurned = (uint8)((psWalker->uiTurned + ((iRound <= VEHICLE_HEADINGS / 2) ? 1 : VEHICLE_HEADINGS - 1)) % VEHICLE_HEADINGS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The way that somebody who's walking is drawn facing now, of VEHICLE_HEADINGS.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityWalkers::GetHeadingShown(uint16 uiWho) { return (Get(uiWho)->uiTurned != HEADING_NONE) ? Get(uiWho)->uiTurned : Get(uiWho)->uiHeading; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1119,6 +1210,11 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 			Drive(psWalker);
 			iTicks--;
 		}
+		else if (psWalker->uiLeg == WK_Climbing)
+		{
+			Climb(psWalker);
+			iTicks--;
+		}
 		else if (bAmongOthers && IsInCar(uiWho))
 		{
 			RideLift(psWalker);
@@ -1195,6 +1291,7 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 		bThere = (psWalker->uiLeg != WK_Waiting) && AdvanceBy(psWalker, 1, true);
 		psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
 		PassBreath(psWalker);
+		TurnOn(psWalker);
 		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && IsAtCut(psWalker))
 		{
 			GoByCrossing(psWalker);
@@ -1474,6 +1571,7 @@ void CCityWalkers::AddStander(uint16 uiWho, SInt32Vec3 sPlace)
 void CCityWalkers::Put(SCityWalker* psWalker, SInt32Vec3 sPlace)
 {
 	psWalker->sPlace = sPlace;
+	psWalker->uiTurned = HEADING_NONE;
 	Settle(psWalker);
 }
 

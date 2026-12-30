@@ -41,8 +41,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define KP_Quiet	1		//Behind which pavements: the homes' and industry's,
-#define KP_Busy		2		//and the commerce's.
-#define KP_All		(KP_Quiet | KP_Busy)
+#define KP_Busy		2		//the commerce's,
+#define KP_ForSale	4		//and a shop's that sells what stands there.
+#define KP_Others	(KP_Quiet | KP_Busy)
+#define KP_All		(KP_Others | KP_ForSale)
 
 
 //What stands by a kerb, and where along it: the first that has a place there is what does.
@@ -56,7 +58,7 @@ static const struct
 gasKerbThings[] =
 {
 	{ST_Lamp,		KP_All,		14,	0},
-	{ST_Bin,		KP_All,		28,	5},
+	{ST_Bin,		KP_Others,	28,	5},
 	{ST_Hydrant,	KP_All,		56,	19},
 	{ST_Terminal,	KP_Busy,	56,	36},
 	{ST_Bench,		KP_Quiet,	28,	8},
@@ -362,12 +364,13 @@ bool CStreetBuilder::IsRoadway(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether a vehicle may stand in this cell of a street, by its kerb on that
-// side: not by a crossing, an alley's mouth or a hydrant, and not on a slope.
+// side: not by a crossing, an alley's mouth or a hydrant, not on a slope, and not before a scooter shop, which has those it sells there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 {
 	SStreetFeatures	sFeatures;
+	SLayoutLot*		psLot;
 	SInt32Vec2		sStep;
 
 	if ((mpcLayout->GetGround(x, y) != CG_Street) || ((mpcBuses != NULL) && mpcBuses->IsAtStop(SInt32Vec2(x, y))))
@@ -379,9 +382,38 @@ bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 	{
 		return false;
 	}
+	psLot = GetLotBehind(x, y, eKerb);
+	if ((psLot != NULL) && (psLot->eDealer == DL_Scooters) && (psLot->eFront == GetOppositeSide(eKerb)))
+	{
+		return false;
+	}
 	sStep = GetSideStep(eKerb);
 	GetFeatures(x + sStep.x, y + sStep.y, &sFeatures);
 	return (sFeatures.uiDropped == 0) && (sFeatures.uiThing != ST_Hydrant);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot across the pavement on that side of a game cell of a road or of the pavement itself.  NULL if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+SLayoutLot* CStreetBuilder::GetLotBehind(int32 x, int32 y, ECitySide eSide)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sStep;
+	int32		i;
+
+	sStep = GetSideStep(eSide);
+	for (i = 1; (i <= PAVEMENT_MOST) && mpcLayout->IsInside(x + i * sStep.x, y + i * sStep.y); i++)
+	{
+		psLot = mpcLayout->GetLotAt(x + i * sStep.x, y + i * sStep.y);
+		if (psLot != NULL)
+		{
+			return psLot;
+		}
+	}
+	return NULL;
 }
 
 
@@ -393,25 +425,11 @@ bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 {
 	SLayoutLot*	psLot;
-	SInt32Vec2	sStep;
 	uint8		uiKind;
-	int32		i;
 
-	sStep = GetSideStep(eKerb);
-	for (i = 1; i <= PAVEMENT_MOST; i++)
-	{
-		if (!mpcLayout->IsInside(x + i * sStep.x, y + i * sStep.y))
-		{
-			return VK_Max;
-		}
-		psLot = mpcLayout->GetLotAt(x + i * sStep.x, y + i * sStep.y);
-		if (psLot != NULL)
-		{
-			uiKind = GetServiceVehicle(psLot->eUse);
-			return (((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && ((psLot->eFront == GetOppositeSide(eKerb)) || (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE))) ? uiKind : (uint8)VK_Max;
-		}
-	}
-	return VK_Max;
+	psLot = GetLotBehind(x, y, eKerb);
+	uiKind = (psLot != NULL) ? GetServiceVehicle(psLot->eUse) : (uint8)VK_Max;
+	return (((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && ((psLot->eFront == GetOppositeSide(eKerb)) || (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE))) ? uiKind : (uint8)VK_Max;
 }
 
 
@@ -891,6 +909,7 @@ ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKer
 void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest)
 {
 	ECityDistrict	eDistrict;
+	SLayoutLot*		psLot;
 	uint8			uiWhere;
 	int32			iAlong;
 	size			ui;
@@ -898,6 +917,8 @@ void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFea
 	iAlong = (!IsAlongX(eKerb) ? x : y) + eKerb * 5;
 	eDistrict = GetDistrictBehind(x, y, eKerb);
 	uiWhere = ((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce)) ? KP_Busy : KP_Quiet;
+	psLot = GetLotBehind(x, y, GetOppositeSide(eKerb));
+	uiWhere = ((psLot != NULL) && (psLot->eDealer == DL_Scooters)) ? KP_ForSale : uiWhere;
 
 	psDest->uiThingSide = 0;
 	for (ui = 0; ui < NUM_ROWS(gasKerbThings); ui++)

@@ -78,6 +78,12 @@
     <ClCompile Include="TestAreaSteps.cpp" />
     <ClCompile Include="TestAreaDrawer.cpp" />
     <ClCompile Include="TestWindows.cpp" />
+    <ClCompile Include="TestWindowsOpen.cpp" />
+    <ClCompile Include="TestWindowClimbs.cpp" />
+    <ClCompile Include="TestRoomAir.cpp" />
+    <ClCompile Include="TestFansDrawn.cpp" />
+    <ClCompile Include="TestRoomSmoke.cpp" />
+    <ClCompile Include="TestCityAiring.cpp" />
     <ClCompile Include="TestShotMarks.cpp" />
     <ClCompile Include="TestHeadlights.cpp" />
     <ClCompile Include="TestScreenLight.cpp" />
@@ -195,6 +201,7 @@
     <ClCompile Include="TestRoomParts.cpp" />
     <ClCompile Include="TestParkingPlaces.cpp" />
     <ClCompile Include="TestScooterBays.cpp" />
+    <ClCompile Include="TestCityChildren.cpp" />
     <ClCompile Include="TestTwoVehicles.cpp" />
     <ClCompile Include="TestDriveWays.cpp" />
     <ClCompile Include="TestCityDrives.cpp" />

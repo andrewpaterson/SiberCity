@@ -59,6 +59,12 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestAreaChanges) \
 	SUITE(TestAreaDrawer) \
 	SUITE(TestWindows) \
+	SUITE(TestWindowsOpen) \
+	SUITE(TestWindowClimbs) \
+	SUITE(TestRoomAir) \
+	SUITE(TestFansDrawn) \
+	SUITE(TestRoomSmoke) \
+	SUITE(TestCityAiring) \
 	SUITE(TestShotMarks) \
 	SUITE(TestHeadlights) \
 	SUITE(TestScreenLight) \
@@ -107,6 +113,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestParkingPlaces) \
 	SUITE(TestScooterBays) \
 	SUITE(TestTwoVehicles) \
+	SUITE(TestCityChildren) \
 	SUITE(TestDriveWays) \
 	SUITE(TestCityDrives) \
 	SUITE(TestCityDeliveries) \

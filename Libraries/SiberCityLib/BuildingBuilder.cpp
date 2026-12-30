@@ -471,6 +471,7 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->iStorey == iLevel / LEVELS_IN_STOREY))
 		{
 			psDest->uiBlank = (uint8)(psDest->uiBlank | (psSolid->iSides & psDest->uiWalls));
+			psDest->uiFront = (uint8)(psSolid->bFan ? (uint8)WF_Fan : psDest->uiFront);
 		}
 	}
 	return true;
@@ -535,7 +536,9 @@ bool CBuildingBuilder::CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iSt
 // Only if it could be.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey) { ChangeWall(x, y, iStorey, 1 << eSide, false); }
+void CBuildingBuilder::PutFan(int32 x, int32 y, int32 iStorey) { ChangeWall(x, y, iStorey, 0, true); }
+void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, bool bFan)
 {
 	SBuildingFeatures	sFeatures;
 	SSolidWall			sSolid;
@@ -544,7 +547,8 @@ void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStore
 	sSolid.x = x;
 	sSolid.y = y;
 	sSolid.iStorey = iStorey;
-	sSolid.iSides = 1 << eSide;
+	sSolid.iSides = iSides;
+	sSolid.bFan = bFan;
 	masSolid.Add(&sSolid);
 	*mabSolid.Get((size)y * mpcLayout->GetWidth() + x) = true;
 	for (i = 0; i < LEVELS_IN_STOREY; i++)
@@ -726,7 +730,7 @@ void CBuildingBuilder::HangSigns(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || !IsLitFront(sFeatures.uiFront) || (mpcLayout->GetLotAt(x, y)->eDealer != DL_None))
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || !IsLitFront(sFeatures.uiFront) || (mpcLayout->GetLotAt(x, y)->eDealer == DL_Smart) || (mpcLayout->GetLotAt(x, y)->eDealer == DL_Cheap))
 			{
 				continue;
 			}

@@ -79,6 +79,7 @@ protected:
 
 
 const SPaneLayout*	GetPaneLayout(EGlazing eGlazing);
+bool				GetTiltingPane(SPaneBox* psDest, EGlazing eGlazing, uint32 uiKind);
 
 
 #endif // __PANE_PAINTER_H__

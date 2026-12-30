@@ -135,7 +135,7 @@ bool CCityBehaviour::SellPainted(SStolenCar* psCar)
 	for (ui = 0; ui < mcVehicles.NumSales(); ui++)
 	{
 		uiDealer = mcVehicles.GetSale(ui)->uiDealer;
-		uiPlace = mcVehicles.FindPlaceToSell(uiDealer);
+		uiPlace = mcVehicles.FindPlaceToSell(uiDealer, psVehicle->uiKind);
 		if (uiPlace == BEHAVIOUR_NONE)
 		{
 			continue;

@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CAR_FAR_TO_WORK		60		//Game cells that it's needed for.
 #define CAR_PARK_HOME		70		//Game cells from their home that there has to be room for it.
 #define CAR_DEALER_NEAR		40		//Game cells from the middle of a dealer's to the street that they go in from.
+#define CAR_STOCK_MINUTE	(5 * 60)		//When a scooter shop gets a new one.
 #define CAR_LEND_MINUTE		(20 * 60)
 #define CAR_LEND_DAYS		7
 #define CAR_LEND_LIKED		45		//What one of those who need it has to be to one of those who have it.
@@ -251,7 +252,7 @@ bool CCityBehaviour::IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer
 		return false;
 	}
 	uiPlace = mcVehicles.Get(uiVehicle)->uiPlace;
-	return (mcVehicles.GetDealerAt(uiPlace) == uiDealer) || (mcDrives.GetWays()->IsReached(uiPlace) && (mcVehicles.FindPlaceToSell(uiDealer) != BEHAVIOUR_NONE));
+	return (mcVehicles.GetDealerAt(uiPlace) == uiDealer) || (mcDrives.GetWays()->IsReached(uiPlace) && (mcVehicles.FindPlaceToSell(uiDealer, mcVehicles.Get(uiVehicle)->uiKind) != BEHAVIOUR_NONE));
 }
 
 
@@ -392,6 +393,31 @@ uint16 CCityBehaviour::FindCarToBorrow(uint16 uiHousehold)
 		}
 	}
 	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each morning a scooter shop that has few left gets a new one from outside the city, for half of what it'll ask.  Car
+// dealers only sell what they've been sold.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::StockShops(void)
+{
+	uint16	uiArea;
+	uint16	uiPlace;
+	int32	iPrice;
+
+	for (uiArea = (uint16)msParts.pcHomes->NumDwellings(); (uiArea < msParts.pcHomes->NumAreas()) && (muiMinute == CAR_STOCK_MINUTE) && (mcDrives.GetWays() != NULL); uiArea++)
+	{
+		uiPlace = ((GetArea(uiArea)->uiServices & ((uint32)1 << SV_Cars)) != 0) ? mcVehicles.AddStock(uiArea, HashMix32(muiSeed * 443 + (uint32)muiDay * 0x10000 + uiArea)) : (uint16)BEHAVIOUR_NONE;
+		if (uiPlace != BEHAVIOUR_NONE)
+		{
+			iPrice = mcVehicles.GetAsked(VK_Scooter, uiPlace) >> 1;
+			mcMoney.PayPlace(this, uiArea, -iPrice);
+			mcMoney.PayAway(iPrice);
+		}
+	}
 }
 
 

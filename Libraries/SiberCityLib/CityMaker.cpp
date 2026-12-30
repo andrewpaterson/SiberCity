@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingFittings.h"
 #include "CityLayers.h"
 #include "CityPlanner.h"
+#include "DealerPlaces.h"
 #include "GroundFittings.h"
 #include "LineBuilder.h"
 #include "LineFittings.h"
@@ -56,6 +57,8 @@ void CCityMaker::Init(void)
 	mcRoads.Init();
 	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
+	mcWindows.Init();
+	mcFans.Init();
 	mcRecords.Init();
 	muiSeed = 0;
 	miRelief = 0;
@@ -75,6 +78,8 @@ void CCityMaker::Init(void)
 void CCityMaker::Kill(void)
 {
 	mcRecords.Kill();
+	mcFans.Kill();
+	mcWindows.Kill();
 	mcRooms.Kill();
 	mcBuses.Kill();
 	mcRoads.Kill();
@@ -102,7 +107,7 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, 
 	cPlanner.Init(&mcLayout, uiSeed);
 	cPlanner.Plan();
 	cPlanner.Kill();
-	Build(uiSeed, iRelief, iThreads, iPlace);
+	Build(uiSeed, iRelief, iThreads, iPlace, true);
 }
 
 
@@ -162,16 +167,16 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
 		}
 	}
-	Build(uiSeed, 0, 1, CITY_NO_PLACE);
+	Build(uiSeed, 0, 1, CITY_NO_PLACE, false);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everything on the layout.
+// Everything on the layout.  Where the ground's level is known before the scooter shops are chosen, and those before what's put on the pavements.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace)
+void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops)
 {
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
@@ -197,15 +202,20 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	mcRoads.Init();
 	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
+	mcWindows.Init();
+	mcFans.Init();
 	mcRecords.Init();
 	muiSeed = uiSeed;
 
 	cStreets.Init(&mcLayout, &mcGrid);
-	cStreets.Build();
-
 	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
 	cGround.Plan();
 	miRelief = cGround.GetRelief();
+	if (bScooterShops)
+	{
+		PlaceScooterShops(&mcLayout, &cStreets, &cGround);
+	}
+	cStreets.Build();
 	cBuildings.Init(&mcLayout, &mcGrid, &cGround, &mcRooms);
 	muiRoomsCutOff = cBuildings.NumRoomsCutOff();
 	cLayers.Init();
@@ -249,6 +259,8 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cPrisons.Kill();
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	cFittings.HangAll();
+	cFittings.PutGalleyFans(&mcRooms);
+	cFittings.FindWindows(&mcRooms, &mcWindows);
 	cFittings.Kill();
 	cGroundFittings.PutThings();
 	cGroups.Init(&mcLayout, &cBuildings, &mcGrid);
@@ -260,6 +272,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cStreetFittings.FitAll(&cOpen, &asBays);
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
+	mcFans.Make(&mcGrid, &mcRooms, &cBuildings);
 	cOpen.Kill();
 	cLayers.Kill();
 	cStreetFittings.Kill();

@@ -814,6 +814,53 @@ bool CPictureStore::HasFan(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a room's picture shows the inside of a wall that a fan's built into.  bUpper if that's its upper half, and fMiddle is how far along the wall its middle is,
+// in fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasFarFan(size uiPicture, ECitySide* peSide, bool* pbUpper, float32* pfMiddle)
+{
+	SFinePattern	sTurned;
+	int32			iSide;
+	int32			iHigh;
+	int32			iFirst;
+	int32			iCells;
+	int32			i;
+
+	if (IsProp(uiPicture) || (IsPart(uiPicture) && (GetMade(uiPicture)->uiPart != RP_Cut) && !IsFarPart((ERoomPart)GetMade(uiPicture)->uiPart)))
+	{
+		return false;
+	}
+	GetTurned(&sTurned, GetListed(uiPicture));
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		for (iHigh = 0; IsFarSide((ECitySide)iSide) && (iHigh < PATTERN_SIZE); iHigh += PATTERN_SIZE - 1)
+		{
+			iFirst = PATTERN_SIZE;
+			iCells = 0;
+			for (i = 0; i < PATTERN_SIZE; i++)
+			{
+				if (sTurned.auiKinds[(iSide == CS_North) ? GetFineIndex(i, 0, iHigh) : GetFineIndex(0, i, iHigh)] == FK_VentGrille)
+				{
+					iFirst = (i < iFirst) ? i : iFirst;
+					iCells++;
+				}
+			}
+			if ((iCells > 0) && (iCells < PATTERN_SIZE - 1))		//Not a wall that's all grille.
+			{
+				*peSide = (ECitySide)iSide;
+				*pbUpper = iHigh == 0;
+				*pfMiddle = (float32)iFirst + (float32)iCells * 0.5f;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The picture with its fan turned, once for each of FAN_TURNS.
 //
 //////////////////////////////////////////////////////////////////////////

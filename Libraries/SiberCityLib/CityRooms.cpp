@@ -91,6 +91,7 @@ const SRoomKind	gasRoomKinds[RK_Max] =
 	{"bank",			'M',	IF_Sheet,		IL_Tile,		1,	true},
 	{"vault",			'W',	IF_Concrete,	IL_Tread,		6,	false},
 	{"showroom",		'$',	IF_Tiles,		IL_Tile,		1,	true},
+	{"scooter shop",	'$',	IF_Sheet,		IL_Concrete,	1,	true},
 	{"market",			'*',	IF_Sheet,		IL_Concrete,	1,	true},
 	{"factory floor",	'Y',	IF_Sheet,		IL_Tread,		1,	true},
 	{"assembly floor",	'Z',	IF_Sheet,		IL_Tread,		1,	true},
