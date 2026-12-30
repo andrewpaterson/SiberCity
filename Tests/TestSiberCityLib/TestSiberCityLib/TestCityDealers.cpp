@@ -219,9 +219,11 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 	pcVehicles->SetOwner(ui, VO_Household, uiHousehold);
 	iScooter = pcPeople->GetCarCost(uiHousehold);
 	pcVehicles->Get(ui)->uiKind = VK_Car;
+	pcVehicles->Get(ui)->uiColour = (uint8)((sBefore.uiColour == TAXI_COLOUR) ? TAXI_COLOUR + 1 : sBefore.uiColour);		//A taxi costs them nothing.
 	iCar = pcPeople->GetCarCost(uiHousehold);
 	AssertTrue((iScooter > 0) && (iScooter * 3 < iCar));
 	pcVehicles->Get(ui)->uiKind = sBefore.uiKind;
+	pcVehicles->Get(ui)->uiColour = sBefore.uiColour;
 	pcVehicles->SetOwner(ui, VO_Dealer, sBefore.uiOwner);
 }
 

@@ -192,6 +192,7 @@
     <ClCompile Include="TestRoomFurnisher.cpp" />
     <ClCompile Include="TestRoomParts.cpp" />
     <ClCompile Include="TestParkingPlaces.cpp" />
+    <ClCompile Include="TestScooterBays.cpp" />
     <ClCompile Include="TestDriveWays.cpp" />
     <ClCompile Include="TestCityDrives.cpp" />
     <ClCompile Include="TestCityDealers.cpp" />

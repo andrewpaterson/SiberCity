@@ -294,7 +294,7 @@ void TestCityLending(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(8, 256, 256);
+	cMaker.Make(10, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, LENDING_FROM, LENDING_PEOPLE);
 	TestLentThing(pSimulation->GetBehaviour());
 	TestLentCar(pSimulation->GetBehaviour());

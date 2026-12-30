@@ -366,6 +366,33 @@ C. Scooters
       there, which could end the game; so was the work of a car thief who has none; and people in a hurry ran through a car
       that stood in a queue. They wait for it now, for up to three rounds of the lights.
 
+    Built 2026-12-30: places for scooters on the pavements.
+    - Three or four stand one behind the other along the kerb, taking half of the pavement's outermost cell. There's a cell
+      free at each end for them to go down to the road by, and no car's place is before them, so nothing shuts them in.
+    - None is by a corner, a crossing, a bus stop, a dropped kerb, a building's door or a shop's window. People go past on
+      the other half of the cell, or on the rest of a main street's pavement, and round them whether they're there or not.
+    - There's more than enough room. Without care 92 in 100 of the places would be on the pavements, so there are fewer of
+      those and more at the kerb: over 24 cities 316 places a city, 72 in 100 of them on a pavement, and 4 in 5 of those by
+      a main street. There were 162 places before, all at the kerb.
+    - Of the scooters that stand somewhere, hour by hour, 64 in 100 are on a pavement, 31 at the kerb and 5 in a car's place.
+    - The six cities, before (with the wider pavements) and after:
+                                         Before   After
+        Households' scooters             502      894
+        Couriers' scooters               160      263
+        Households' cars                 6,537    6,687
+        Trips by scooter                 196      345
+        Trips by household car           766      843
+        Couriers' trips                  261      487
+        Trips by van and truck           958      1,029
+        Got on a bus                     6,376    6,392
+        Got on a train                   1,069    1,066
+        Fares taken                      15,098   15,016
+        Traffic's speed, km/h            38.1     36.9
+        Of its time spent standing       10.5%    12.0%
+      There are so many more scooters because a household has one only if there's somewhere near home to leave it.
+    - 35 in 100 who'd go by scooter still find nowhere near to leave it, where it was 31. By car it's 31, where it was 35.
+    - The city's file has a new version, 64.
+
     In this order, with the same six cities measured after each: places on the pavement; two vehicles to a household; the
     shop and the price; families; couriers and the food they bring.
 

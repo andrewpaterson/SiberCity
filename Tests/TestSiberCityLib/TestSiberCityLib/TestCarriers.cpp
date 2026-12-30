@@ -1067,7 +1067,7 @@ void TestCarriers(void)
 	TestCarrierSeats();
 	TestOutsiders();
 	cMaker.Init();
-	cMaker.Make(4, 320, 320);
+	cMaker.Make(6, 320, 320);
 	TestCarrierPictures(&cMaker);
 	TestOpenCarriers(&cMaker);
 	TestTrainPictures(&cMaker);

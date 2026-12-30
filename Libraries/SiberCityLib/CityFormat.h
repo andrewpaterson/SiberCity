@@ -344,7 +344,7 @@ DATA_OF_FIXED_WIDTH(SCityProp, 8);
 #define PROP_LINK_SHIFT		5		//on this side, an ECitySide.
 
 
-//Where a vehicle can stand: at a kerb, in a car park, under the motorway or where the city keeps its own.  Among the props
+//Where a vehicle can stand: at a kerb, on the pavement if it's a scooter, in a car park, under the motorway or where the city keeps its own.  Among the props
 //there's one there that's always PROP_GONE, so that nothing's put there and nobody walks through whatever stands there.
 struct SParkingPlace
 {
@@ -352,7 +352,7 @@ struct SParkingPlace
 	uint16		uiY;
 	uint8		uiLevel;		//and which level of that column's it stands on.
 	uint8		uiFacing;		//ECitySide.
-	uint8		uiAside;		//How many fine cells further east or south it is than that, across the way it points.
+	int8		iAside;			//How many fine cells further east or south it is than that, across the way it points.
 	uint8		uiKeptFor;		//The EVehicleKind that only stands there, PARKING_FOR_ANY, or another of those after it.
 };
 DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
@@ -376,7 +376,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			63
+#define CITY_FILE_VERSION			64
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

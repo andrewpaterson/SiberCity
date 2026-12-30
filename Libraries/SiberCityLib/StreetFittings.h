@@ -58,13 +58,14 @@ protected:
 	CCityGrid*			mpcGrid;
 	CCityTrees*			mpcTrees;
 	CPropPlacer			mcPlacer;
+	CArrayTemplate<uint8>	mauiBays;		//By game cell: 1 where a scooter has a place on the pavement.
 
 public:
 	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid, CCityTrees* pcTrees);
 	void			Kill(void);
 
 	void			PutStops(void);
-	void			FitAll(COpenGround* pcOpen);
+	void			FitAll(COpenGround* pcOpen, CArrayTemplate<SParkingPlace>* pasBays);
 
 protected:
 	bool			PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter);
@@ -78,6 +79,11 @@ protected:
 	bool			HasWire(int32 x, int32 y);
 	void			DigUp(size uiRoad);
 	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
+	void			PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays);
+	bool			IsByBay(int32 x, int32 y, ECitySide eKerb);
+	bool			IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom);
+	void			PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, CArrayTemplate<SParkingPlace>* pasBays);
+	bool			IsInBay(int32 x, int32 y);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 uiProp);
 	bool			IsFree(int32 x, int32 y);
 	bool			IsBeforeStairs(int32 x, int32 y);

@@ -248,6 +248,7 @@
     <ClCompile Include="OutsiderWork.cpp" />
     <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
+    <ClCompile Include="ScooterBays.cpp" />
     <ClCompile Include="ShopTables.cpp" />
     <ClCompile Include="SlumDivider.cpp" />
     <ClCompile Include="PrisonPlanner.cpp" />

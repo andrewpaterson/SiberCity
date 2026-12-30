@@ -43,7 +43,7 @@ SInt32Vec3 GetParkedMiddle(CCityGrid* pcGrid, const SParkingPlace* psPlace)
 	int32		iAside;
 
 	sTail = GetTailCell(psPlace);
-	iAside = psPlace->uiAside * WALK_UNITS;
+	iAside = psPlace->iAside * WALK_UNITS;
 	return SInt32Vec3((psPlace->uiX + sTail.x + 1) * TRAFFIC_CELL / 2 + (IsAlongX(psPlace->uiFacing) ? 0 : iAside), (psPlace->uiY + sTail.y + 1) * TRAFFIC_CELL / 2 + (IsAlongX(psPlace->uiFacing) ? iAside : 0),
 		(pcGrid->GetBase(psPlace->uiX, psPlace->uiY) + psPlace->uiLevel * PATTERN_SIZE + PROP_FOOT) * WALK_UNITS);
 }
@@ -54,7 +54,7 @@ SInt32Vec3 GetParkedMiddle(CCityGrid* pcGrid, const SParkingPlace* psPlace)
 // How far a car park's bay is along from its game cell, 0 anywhere else.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint8 GetAside(CCityLayout* pcLayout, int32 x, int32 y)
+static int8 GetAside(CCityLayout* pcLayout, int32 x, int32 y)
 {
 	SLayoutLot*	psLot;
 	int32		iAlong;
@@ -66,7 +66,7 @@ static uint8 GetAside(CCityLayout* pcLayout, int32 x, int32 y)
 		return 0;
 	}
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	return (uint8)(((iAlong - CAR_PARK_LANE) % PARKING_BAY_CELLS == 1) ? PARKING_BAY_ASIDE : 0);
+	return (int8)(((iAlong - CAR_PARK_LANE) % PARKING_BAY_CELLS == 1) ? PARKING_BAY_ASIDE : 0);
 }
 
 
@@ -89,6 +89,14 @@ static bool IsOnPlinth(CCityGrid* pcGrid, int32 x, int32 y)
 	}
 	return false;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's on a pavement, by the kerb that's to its right.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsInScooterBay(CCityLayout* pcLayout, const SParkingPlace* psPlace) { return (psPlace->uiKeptFor == VK_Scooter) && (pcLayout->GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -155,7 +163,7 @@ static void AddPlacesInRoads(CCityLayout* pcLayout, CCityGrid* pcGrid)
 				sPlace.uiY = (uint16)y;
 				sPlace.uiLevel = 0;
 				sPlace.uiFacing = (uint8)iSide;
-				sPlace.uiAside = 0;
+				sPlace.iAside = 0;
 				sPlace.uiKeptFor = PARKING_IN_ROAD;
 				eLeft = GetSideBefore(iSide);
 				if (((IsAlongX(iSide) ? x : y) % IN_ROAD_EVERY == 0) && IsByPavement(pcLayout, SInt32Vec2(x, y), eLeft) && IsByPavement(pcLayout, GetTailCell(&sPlace), eLeft))
@@ -173,15 +181,16 @@ static void AddPlacesInRoads(CCityLayout* pcLayout, CCityGrid* pcGrid)
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
 // they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
 // dealer's that only what's for sale does, and some that only whoever's called to help does.  Where
-// one's held for scooters there's room for two of them.  Those in the roads come after all the others.
+// one's held for scooters there's room for two of them, and pasBays has those on the pavements.  Those in the roads come after all the others.
 //
 //////////////////////////////////////////////////////////////////////////
-void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
+void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<SParkingPlace>* pasBays)
 {
 	SParkingPlace	sPlace;
 	SInt32Vec2		sBehind;
 	SCityProp*		psProp;
 	size			uiProps;
+	size			ui;
 	int32			x;
 	int32			y;
 
@@ -203,7 +212,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 					sPlace.uiY = (uint16)y;
 					sPlace.uiLevel = psProp->uiLevel;
 					sPlace.uiFacing = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
-					sPlace.uiAside = GetAside(pcLayout, x, y);
+					sPlace.iAside = GetAside(pcLayout, x, y);
 					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_KEPT) != 0) ? (uint8)PARKING_FOR_HELP : sPlace.uiKeptFor;
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_SCOOTERS) != 0) ? (uint8)VK_Scooter : sPlace.uiKeptFor;
@@ -218,6 +227,10 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 				}
 			}
 		}
+	}
+	for (ui = 0; ui < pasBays->NumElements(); ui++)
+	{
+		pcGrid->GetParking()->Add(pasBays->Get(ui));
 	}
 	AddPlacesInRoads(pcLayout, pcGrid);
 }

@@ -34,9 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
 #define HELP_EVERY				24	//Game cells along a street from one place that's kept for whoever's called to help to the next.
-#define SCOOTERS_EVERY			24	//And from one that two scooters have to the next,
-#define SCOOTERS_AT				12	//and how far into those it is.
-#define SCOOTERS_IN_GAPS		40	//Of 100 places that no car can stand in.  The street's dug up in some of the others.
+#define SCOOTERS_IN_GAPS		90	//Of 100 places that no car can stand in, how many two scooters can.  More of them stand on the pavement by the others (ScooterBays.cpp).
 #define PARKING_LEAST			65	//Of 100 such places on the street with the fewest that a vehicle can stand in, and up to 70 more on others.
 #define WAY_IN_WIDE				4	//Game cells of the kerb before a car park or a service's yard, in the middle.
 #define SERVICE_CHANCE			65		//Of what's at the kerb beside a police station or a hospital being theirs.  It always is in front.
@@ -422,7 +420,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 // Places for vehicles along the kerbs of the streets, once the ground has its heights.
 // Traffic keeps to the left, so what's parked points the way that has the
 // kerb on its left.  Some streets have more than others, and every one has some that nobody else may stand in, and
-// some for scooters: a few on every street, and more on one that has fewer for cars.
+// some of those that no car can stand in are for scooters.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetBuilder::Park(CBusLines* pcBuses)
@@ -459,9 +457,8 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				uiKind = GetParkedKind(x, y, (ECitySide)iKerb);
 				iAlong = (sStep.x != 0) ? x : y;
 				bHelp = (uiKind == VK_Max) && (iAlong % HELP_EVERY == 0);
-				bScooters = (uiKind == VK_Max) && (iAlong % SCOOTERS_EVERY == SCOOTERS_AT);
-				bGap = (uiKind == VK_Max) && !bHelp && !bScooters && (iChance >= PARKING_LEAST + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10);
-				bScooters = bScooters || (bGap && (GetChance(x, y, CH_ParkedScooters) < SCOOTERS_IN_GAPS));
+				bGap = (uiKind == VK_Max) && !bHelp && (iChance >= PARKING_LEAST + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10);
+				bScooters = bGap && (GetChance(x, y, CH_ParkedScooters) < SCOOTERS_IN_GAPS);
 				if ((iAlong % PARKING_EVERY != 0) || (bGap && !bScooters))
 				{
 					continue;
