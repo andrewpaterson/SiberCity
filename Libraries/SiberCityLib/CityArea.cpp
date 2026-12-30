@@ -716,7 +716,7 @@ void CCityArea::SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms) { mcSteps
 // storey that's shown.  Its ground is as far below the middle as that's up.
 // Somebody in a bed that's by the back wall of a building is over what's
 // behind it, so ground that isn't the building's own gives way to what is, a
-// game cell in front.
+// game cell in front.  So does a street that's as high as the building.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityArea::GetMiddleShown(void)
@@ -725,20 +725,30 @@ SInt32Vec2 CCityArea::GetMiddleShown(void)
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sCell;
 	SInt32Vec2	sFront;
+	SInt32Vec2	sLevel;		//The first whose ground is as high as the area's,
+	bool		bLevel;		//if there is one.
 	int32		i;
 
 	sNorth = GetPlace(0, 0, miGround + (miLevels - 1) / LEVELS_IN_STOREY * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT);
 	sPlace.Init((int32)mpImage->GetWidth() / 2 - sNorth.x, (int32)mpImage->GetHeight() / 2 - sNorth.y);
 	sCell.Init((sPlace.y * 2 + sPlace.x) / PICTURE_WIDTH, (sPlace.y * 2 - sPlace.x) / PICTURE_WIDTH);
+	sLevel = sCell;
+	bLevel = false;
 	for (i = 0; i < 4; i++)
 	{
 		sFront.Init(sCell.x + (i & 1), sCell.y + (i >> 1));
-		if (mpcGrid->IsInside(sFront.x, sFront.y) && (mpcGrid->GetGroundHeight(sFront.x, sFront.y) == miGround))
+		if (!mpcGrid->IsInside(sFront.x, sFront.y) || (mpcGrid->GetGroundHeight(sFront.x, sFront.y) != miGround))
+		{
+			continue;
+		}
+		if (mcSteps.IsEmpty() || (mcSteps.GetIndex(sFront.x, sFront.y) != CITY_NONE))
 		{
 			return sFront;
 		}
+		sLevel = bLevel ? sLevel : sFront;
+		bLevel = true;
 	}
-	return sCell;
+	return sLevel;
 }
 
 
