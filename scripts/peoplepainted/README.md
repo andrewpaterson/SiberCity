@@ -30,6 +30,7 @@ Each starts with `PaintCity people`.
 | `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
 | `holding <people...>` | Each two of them holding each other, from a fine cell apart to a little over two: `made/holding.png` |
 | `turning <people...>` | Each of them sitting all twelve ways that a vehicle points, as a passenger and as a driver, as the game draws them: `made/turning.png`. Then all of them in a bus and in a car, with its top off and on, the first of them driving: `made/turning in <vehicle>.png` |
+| `firing <people...>` | Each of them with each gun that flashes, all twelve ways, before it does and as it does, with the flash worked out from the gun: `made/firing 0.png` and `1` |
 | `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |

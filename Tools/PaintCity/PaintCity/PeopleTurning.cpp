@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PropPictures.h"
 #include "SiberCityLib/VehiclePictures.h"
+#include "MuzzleFlash.h"
 #include "PaintingFiles.h"
 #include "PeopleWork.h"
 #include "Sheet.h"
@@ -35,6 +36,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TURNING_ACROSS		6
 #define TURNING_POSES		2
 #define GOING_STEPS			8
+#define FIRING_ACROSS		96		//Of each picture with a flash, which can go beyond the person's.
 
 
 typedef bool (*ShowPeopleFunc)(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople);
@@ -161,6 +163,73 @@ static bool ShowArmed(CPeoplePictures* pcPeople, const SPersonWear* asWear, int3
 	}
 	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/armed.png");
 	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody with a gun, and its flash if bLit.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawFiring(CSheet* pcSheet, CPeoplePictures* pcPeople, const SPersonWear* psWear, const SArmedRow* psRow, uint8 uiHeading, int32 iTop, bool bLit)
+{
+	const SCarrierPlace*	psPlace;
+	SPersonPicture*			psPicture;
+	int32					iTwist;
+	int32					iLeft;
+	int32					iFace;
+	int32					iAcross;
+	uint8					uiFacing;
+	bool					bMirror;
+
+	psPlace = &GetCarrier(VK_Bus)->asPlaces[1];
+	uiFacing = GetCarrierFacing(psPlace, uiHeading);
+	iTwist = GetCarrierTwist(uiHeading);
+	bMirror = !IsAlongX(uiFacing);
+	iFace = ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
+	iFace = (iTwist == 0) ? iFace : PERSON_FACES + iFace * 2 + (((iTwist > 0) != bMirror) ? 1 : 0);
+	pcPeople->Restart();
+	psPicture = pcPeople->Draw(psWear, psRow->ePose, uiFacing, 0, psRow->eWeapon, iTwist);
+	iLeft = uiHeading * FIRING_ACROSS + (FIRING_ACROSS - PERSON_PICTURE_WIDTH) / 2;
+	PutPicture(pcSheet, &psPicture->cColours, iLeft, iTop);
+	if (bLit)
+	{
+		iAcross = PERSON_FEET_X + (bMirror ? -1 - psPicture->sHands.iX : psPicture->sHands.iX);
+		DrawMuzzleFlash(pcSheet, SInt32Vec2(iLeft + iAcross, iTop + PERSON_FEET_Y + psPicture->sHands.iY), psRow->eWeapon - TH_Weapons, iFace, bMirror, TURNING_BACKDROP);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each gun that flashes, all twelve ways, before it does and as it does.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowFiring(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
+{
+	static const SArmedRow	asRows[] = {{PO_StandingAiming, TH_Pistol}, {PO_StandingAimingLong, TH_Shotgun}, {PO_StandingAimingLong, TH_Automatic}, {PO_StandingGunLow, TH_AutomaticLow}};
+	CSheet					cSheet;
+	char					szFile[256];
+	int32					iRows;
+	int32					iLit;
+	int32					i;
+	bool					bResult;
+
+	iRows = (int32)(sizeof(asRows) / sizeof(SArmedRow));
+	bResult = true;
+	for (iLit = 0; bResult && (iLit < 2); iLit++)
+	{
+		cSheet.Init(VEHICLE_HEADINGS * FIRING_ACROSS, iPeople * iRows * PERSON_PICTURE_HEIGHT);
+		cSheet.Fill(TURNING_BACKDROP);
+		for (i = 0; i < iPeople * iRows * VEHICLE_HEADINGS; i++)
+		{
+			DrawFiring(&cSheet, pcPeople, &asWear[i / VEHICLE_HEADINGS / iRows], &asRows[i / VEHICLE_HEADINGS % iRows], (uint8)(i % VEHICLE_HEADINGS), i / VEHICLE_HEADINGS * PERSON_PICTURE_HEIGHT, iLit != 0);
+		}
+		snprintf(szFile, sizeof(szFile), PEOPLE_PAINTED_FOLDER "made/firing %i.png", (int)iLit);
+		bResult = cSheet.SaveChanged(szFile);
+		cSheet.Kill();
+	}
 	return bResult;
 }
 
@@ -373,4 +442,5 @@ static bool ShowPeople(int iArguments, char** aszArguments, ShowPeopleFunc fShow
 //////////////////////////////////////////////////////////////////////////
 bool ShowPeopleGoing(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowGoing); }
 bool ShowPeopleArmed(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowArmed); }
+bool ShowPeopleFiring(int iArguments, char** aszArguments) { return ShowPeople(iArguments, aszArguments, ShowFiring); }
 

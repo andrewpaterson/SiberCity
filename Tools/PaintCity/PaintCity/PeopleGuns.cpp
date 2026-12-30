@@ -22,6 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <string.h>
 #include "FigurePicture.h"
+#include "MuzzleFlash.h"
 #include "PeopleSheets.h"
 #include "PixelWork.h"
 #include "PythonMath.h"
@@ -31,6 +32,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define GUN_MIDDLE		.6		//How far along a gun from its grip is where it's judged to be in front of somebody or behind them.
 #define GUN_BESIDE		4
+#define FLASH_FAR		18		//Pixels from a muzzle that none of its flash is further than.
+#define FLASH_LEAST		8		//How many of its pixels have to be seen past whoever has it.
 #define WEAPON_WIDE		48		//Of each on their sheet, with the hand that has it in the middle: WEAPON_WIDTH and the others in PersonThings.h.
 #define WEAPON_HIGH		48
 #define WEAPON_LEFT		24
@@ -95,6 +98,44 @@ static const SGunPart	gasPipe[] =
 	{Vec(1.52, 0, 0), Vec(1.74, 0, 0), .25, .25, BT_Dark},			//The joint at its end.
 };
 
+
+//One of a flash's tongues, from its muzzle as a gun's parts are from its grip, in pixels as wide as that where it begins.
+struct SFlashTongue
+{
+	SFloat64Vec3	sTo;
+	float64			fWide;
+};
+
+
+//What's within that much of each tongue is that colour, from the outermost in.
+struct SFlashColour
+{
+	float64		fOf;
+	SPaint		sPaint;
+};
+
+
+//Where a gun's muzzle is from its grip, and how big its flash is.  None if that's 0.
+struct SMuzzle
+{
+	SFloat64Vec3	sAt;
+	float64			fFlash;
+};
+
+
+static const SFlashTongue	gasFlashTongues[] = {{Vec(1.9, 0, 0), 2.6}, {Vec(.75, .62, 0), 1.5}, {Vec(.75, -.62, 0), 1.5}, {Vec(.75, 0, .62), 1.5}, {Vec(.75, 0, -.62), 1.5}};
+static const SFlashColour	gasFlashColours[] = {{1, {226, 138, 28}}, {.74, {255, 206, 66}}, {.46, {255, 250, 222}}};
+
+//In the order of gasGunHolds.
+static const SMuzzle		gasMuzzles[] =
+{
+	{Vec(1.16, 0, .26), .85},	{Vec(2.16, 0, .24), 1.2},	{Vec(2.68, 0, .20), 1},		{Vec(2.68, 0, .20), 1},
+	{Vec(0, 0, 0), 0},			{Vec(1.94, 0, .20), .7},	{Vec(0, 0, 0), 0},			{Vec(0, 0, 0), 0},
+};
+
+
+#define FLASH_TONGUES	((int32)(sizeof(gasFlashTongues) / sizeof(SFlashTongue)))
+#define FLASH_COLOURS	((int32)(sizeof(gasFlashColours) / sizeof(SFlashColour)))
 
 #define PARTS(as)	as, (int32)(sizeof(as) / sizeof(SGunPart))
 
@@ -379,5 +420,114 @@ bool MakePeopleWeapons(int iArguments, char** aszArguments)
 	bResult = cSheet.SaveChanged(PICTURES_FOLDER "People/Weapons.png");
 	cSheet.Kill();
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a point of a gun that's in a hand is from that, in pixels, and how near.
+//
+//////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 GetFromHand(const SGunHold* psHold, const STurnedWay* psWay, const SFloat64Vec3& sFromGrip)
+{
+	SFigureArms	sArms;
+
+	memset(&sArms, 0, sizeof(sArms));
+	return GetOnScreen(TurnRound(GetOnGun(&sArms, psHold, sFromGrip), psWay->fTurn), psWay->bBack);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of gasFlashColours a point's in, from the muzzle, or -1 for none.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 FindFlashColour(const SFloat64Vec3* asTongues, float64 fFlash, float64 x, float64 y)
+{
+	float64	fAlong;
+	float64	fLong;
+	float64	fOf;
+	int32	iFound;
+	int32	iColour;
+	int32	i;
+
+	iFound = -1;
+	for (iColour = 0; iColour < FLASH_COLOURS; iColour++)
+	{
+		fOf = gasFlashColours[iColour].fOf;
+		for (i = 0; i < FLASH_TONGUES; i++)
+		{
+			fLong = asTongues[i].x * asTongues[i].x + asTongues[i].y * asTongues[i].y;
+			fAlong = (fLong > .01) ? (x * asTongues[i].x + y * asTongues[i].y) / fLong : 0;
+			fAlong = (fAlong < 0) ? 0 : ((fAlong > fOf) ? fOf : fAlong);
+			if (hypot(x - asTongues[i].x * fAlong, y - asTongues[i].y * fAlong) <= gasFlashTongues[i].fWide * fFlash * (fOf - fAlong) + .35)
+			{
+				iFound = iColour;
+			}
+		}
+	}
+	return iFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever points it away from us is in front of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawMuzzleFlash(CSheet* pcSheet, const SInt32Vec2& sHand, int32 iWeapon, int32 iFace, bool bMirror, uint32 uiBehind)
+{
+	const STurnedWay*	psWay;
+	const SGunHold*		psHold;
+	const SMuzzle*		psMuzzle;
+	SFloat64Vec3		asTongues[FLASH_TONGUES];
+	SFloat64Vec3		sMuzzle;
+	int32				iColour;
+	int32				iSeen;
+	int32				xAt;
+	int32				yAt;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	if (gasMuzzles[iWeapon].fFlash == 0)
+	{
+		return;
+	}
+	psWay = &gasTurnedWays[(iFace < FIGURE_SIDES) ? iFace : gauiTurnedCells[iFace - FIGURE_SIDES]];
+	psHold = &gasGunHolds[iWeapon];
+	psMuzzle = &gasMuzzles[iWeapon];
+	sMuzzle = GetFromHand(psHold, psWay, psMuzzle->sAt);
+	for (i = 0; i < FLASH_TONGUES; i++)
+	{
+		asTongues[i] = Less(GetFromHand(psHold, psWay, Sum(psMuzzle->sAt, Scale(gasFlashTongues[i].sTo, psMuzzle->fFlash))), sMuzzle);
+	}
+	iSeen = 0;
+	for (i = 0; i < 2; i++)
+	{
+		for (y = -FLASH_FAR; y <= FLASH_FAR; y++)
+		{
+			for (x = -FLASH_FAR; x <= FLASH_FAR; x++)
+			{
+				xAt = (int32)floor(sMuzzle.x) + x;
+				yAt = (int32)floor(sMuzzle.y) + y;
+				iColour = FindFlashColour(asTongues, psMuzzle->fFlash, xAt + .5 - sMuzzle.x, yAt + .5 - sMuzzle.y);
+				xAt = sHand.x + (bMirror ? -xAt : xAt);
+				yAt += sHand.y;
+				if ((iColour < 0) || ((asTongues[0].z <= 0) && (pcSheet->Get(xAt, yAt) != uiBehind)))
+				{
+					continue;
+				}
+				if (i == 0)
+				{
+					iSeen++;
+				}
+				else if (iSeen >= FLASH_LEAST)
+				{
+					pcSheet->SetPaint(xAt, yAt, gasFlashColours[iColour].sPaint);
+				}
+			}
+		}
+	}
 }
 
