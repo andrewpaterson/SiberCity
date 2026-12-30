@@ -371,7 +371,12 @@ What was found:
 
 Part 1, windows:
 8. Clear glass in every style. The tint is one plain colour at 45%: warm if the light's on, nearly black if it's off.
-   People inside show through it. None of the painted lamps, plants and furniture stay on it.
+   People inside show through it. None of the painted lamps, plants and furniture stay on it. BUILT 2026-12-30:
+   - Glass is a hole in the wall's picture (WindowGlass.h), and the tint is drawn over whatever's further away than it
+     after the people and before the smoke (CAreaPanes). All 41,335 stretches of wall with a window in city 1 have it.
+   - A frame of 856 by 480 takes 0.2 to 1 ms more, with up to 157 pictures that have glass in view.
+   - A shop whose room is dark has its painted shutter down over the glass. The front round the glass is drawn in code, as
+     some of the sheets had cabinets and light left round it.
 9. Panes in the big windows: thin upright bars and thicker cross bars, with the odd pane cracked, patched or replaced.
    Tall panes for offices, and small square ones with wire in them for works.
 10. Nothing hung over glass. Lamps, wall machines, signs, posters and graffiti go on the wall between windows, and are

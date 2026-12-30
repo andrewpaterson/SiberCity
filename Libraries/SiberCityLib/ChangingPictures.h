@@ -33,7 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PROGRAMME_SCENES	6
 #define SHOW_TICKS			160		//How long a big screen has a picture.
 #define WINDOW_FRAMES		2
-#define SHOP_FRAMES			4
+#define SHOP_FRAMES			3
 #define MOSS_FRAMES			16
 #define EMBER_FRAMES		8
 
@@ -42,8 +42,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 enum EPictureChange
 {
 	PC_None,
-	PC_Window,			//Frames: as it is, and dark, or lit if it's dark as it is.
-	PC_Shop,			//Lit, a little dimmer, and nearly out, and then dark if it's painted so as well.
+	PC_Window,			//A light behind glass that isn't a window's (WindowGlass.h).  Frames: as it is, and dark.
+	PC_Shop,			//The same, of a shop's: lit, a little dimmer, and nearly out.
 	PC_Fan,				//FAN_TURNS, a whole turn.
 	PC_Neon,			//As it is, out, with one more part of it lit in each, dim and faint.
 	PC_Screen,			//As it is, SCREEN_FRAMES of lines of text going up, and then off.
@@ -64,14 +64,12 @@ struct SChangingPixel
 };
 
 
-//One picture's pixels that change, and what they are in each of its frames.  The first frame is the picture itself, but for
-//a shop that's painted dark, whose first is it lit and whose last is itself.
+//One picture's pixels that change, and what they are in each of its frames.  The first frame is the picture itself.
 struct SChangingPicture
 {
 	bool							bLookedAt;
 	EPictureChange					eChange;
 	int32							iFrames;
-	bool							bDark;			//A window or a shop's that's dark as it is.
 	bool							bTube;			//Neon that isn't a sign.
 	int32							iLate;			//Ticks that every one of it is behind others that change like it.
 	CArrayTemplate<SChangingPixel>	asPixels;
@@ -79,8 +77,8 @@ struct SChangingPicture
 };
 
 
-//What changes in each picture of a store, worked out from the pictures themselves when it's first asked for: a lit window's
-//orange, a sign's letters, a painted fan turned.  So nothing more is painted for them.
+//What changes in each picture of a store, worked out from the pictures themselves when it's first asked for: a glass
+//roof's light, a sign's letters, a painted fan turned.  So nothing more is painted for them.
 class CChangingPictures
 {
 protected:
@@ -98,7 +96,6 @@ public:
 protected:
 	void				Reach(size uiPicture);
 	void				LookAt(SChangingPicture* psPicture, size uiPicture);
-	void				MakeWindow(SChangingPicture* psPicture, size uiPicture, EWindowLight eLight);
 	void				LookAtProp(SChangingPicture* psPicture, SPropPicture* psProp);
 	void				AddFrames(SChangingPicture* psPicture, CColourPicture* pacFrames, int32 iFrames);
 	void				MakeNeon(CColourPicture* pacFrames);

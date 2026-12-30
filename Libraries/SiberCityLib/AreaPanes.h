@@ -1,0 +1,86 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __AREA_PANES_H__
+#define __AREA_PANES_H__
+#include "CityArea.h"
+#include "CityRooms.h"
+#include "CitySimulation.h"
+#include "PanePictures.h"
+
+
+//A picture's glass, once it's been looked for.
+struct SPictureGlass
+{
+	bool					bLookedAt;
+	SWallGlass				sGlass;
+	CArrayTemplate<uint32>	auiRows;		//The first of each row's pixels, and then how many there are.
+};
+
+
+//One of the pictures in the area that has windows.
+struct SAreaPane
+{
+	size			uiPicture;		//The store's number of it.
+	SInt32Vec2		sPlace;			//Its upper left on the area.
+	int32			iDepth;			//Of the corner its depths are from.
+	uint16			uiRoom;			//The room they're windows of, or CITY_NONE.
+	uint8			uiLook;			//Its building's.
+	uint32			uiOwn;			//A number of its own, so that no two that are alike change together.
+	const ARGB32*	apasPictures[CS_Max];		//How each side's windows are now, as CPanePictures has them.
+};
+
+
+//The windows of an area.  A wall's picture has holes where its glass is, and what's behind them is drawn as everything is; then the glass goes
+//over whatever's further away than it is, whoever's in the room among that, in a colour that says whether the light's on.  What isn't seen
+//through at all, as a shop's shutter, is as near from then on as it is.
+class CAreaPanes : public CAreaOver
+{
+protected:
+	CPictureStore*					mpcStore;		//None of these is held.
+	CCityRooms*						mpcRooms;
+	CAreaOver*						mpcUnder;		//What's drawn before them, or NULL.
+	CPanePictures					mcPictures;
+	CArrayTemplate<SPictureGlass>	masGlass;		//By the store's pictures.
+	CArrayTemplate<SAreaPane>		masPanes;		//The farthest first.
+
+public:
+	void			Init(CPictureStore* pcStore, CCityRooms* pcRooms);
+	void			Kill(void);
+
+	void			Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads);
+	void			Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* pcUnder);
+	void			DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
+
+	size			NumPanes(void) const;
+	SAreaPane*		GetPane(size uiPane);
+	SPictureGlass*	GetGlass(size uiPicture);
+	void			LookAt(size uiPicture);
+
+protected:
+	void			Reach(size uiPictures);
+	const ARGB32*	ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick);
+	void			DrawPane(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane);
+	void			DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane, const SGlassPixel* psPixels, int32 iPixels, int32 iRow);
+};
+
+
+#endif // __AREA_PANES_H__
+

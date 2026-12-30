@@ -112,6 +112,14 @@ static const SFacadeSheet	gasFacadeSheets[FS_Max] =
 };
 
 
+//A shop's front, round its glass, of the storey's rows.
+#define SHOP_FRONT_TOP			30
+#define SHOP_FRONT_END			84
+#define SHOP_FRONT_COLOUR		0x111d23
+#define SHOP_FRAME_COLOUR		0x2a3a3e
+#define SHOP_REBATE_COLOUR		0x070c10		//Between the frame and the glass.
+
+
 //Windows that are the same but for the light behind them.
 struct SFrontPair
 {
@@ -122,6 +130,8 @@ struct SFrontPair
 
 static const SFrontPair		gasFrontPairs[] =
 {
+	{WF_Lit,		WF_Dark},
+	{WF_Blind,		WF_Dark},
 	{WF_SmallLit,	WF_Small},
 	{WF_PairLit,	WF_Pair},
 	{WF_TallLit,	WF_Tall},
@@ -180,21 +190,23 @@ static void MakeFacadePattern(SFinePattern* psDest, uint8 uiStyle, const SFacade
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The outermost fine cells of the pattern's south or east side, the two
-// that are seen.
+// The outermost fine cells of one of the pattern's sides, seen from
+// outside.
 //
 //////////////////////////////////////////////////////////////////////////
 void GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest)
 {
 	int32	i;
+	int32	x;
+	int32	y;
 	int32	z;
 
-	for (z = 0; z < PATTERN_SIZE; z++)
+	for (i = 0; i < PATTERN_SIZE; i++)
 	{
-		for (i = 0; i < PATTERN_SIZE; i++)
+		GetSidePlace(eSide, PATTERN_SIZE - 1 - i, 0, &x, &y);
+		for (z = 0; z < PATTERN_SIZE; z++)
 		{
-			puiDest[z * PATTERN_SIZE + i] = (eSide == CS_South) ? psPattern->auiKinds[GetFineIndex(i, PATTERN_SIZE - 1, z)] :
-				psPattern->auiKinds[GetFineIndex(PATTERN_SIZE - 1, PATTERN_SIZE - 1 - i, z)];
+			puiDest[z * PATTERN_SIZE + i] = psPattern->auiKinds[GetFineIndex(x, y, z)];
 		}
 	}
 }
@@ -396,8 +408,7 @@ void CFacades::Init(const char* szDirectory)
 	masInsides.Init();
 	masPlains.Init();
 	masFans.Init();
-	masWindows.Init();
-	mpasSwitched.Init();
+	masShutters.Init();
 	for (i = 0; i < FAN_TURNS; i++)
 	{
 		mafCos[i] = cosf((float)i * ONCE_ROUND / (float)FAN_TURNS);
@@ -406,7 +417,6 @@ void CFacades::Init(const char* szDirectory)
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
-		FindSwitched();
 		AddGrounds(szDirectory);
 		AddPlains(szDirectory);
 		AddInsides(szDirectory);
@@ -519,8 +529,7 @@ void CFacades::AddSheets(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::Kill(void)
 {
-	mpasSwitched.Kill();
-	masWindows.Kill();
+	masShutters.Kill();
 	masFans.Kill();
 	masInsides.Kill();
 	masPlains.Kill();
@@ -584,6 +593,7 @@ void CFacades::AddPlains(const char* szDirectory)
 	uint16		uiKind;
 	int32		i;
 
+	sPlain.sGlazing.Init();
 	for (uiKind = 0; uiKind < FK_Max; uiKind++)
 	{
 		if (LoadPainted(szDirectory, "Facades", uiKind, FACADE_WIDTH, FACADE_HEIGHT, sPlain.aasPixels[0]))
@@ -623,17 +633,16 @@ void CFacades::AddInsides(const char* szDirectory)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// A window's wall is painted as it is with no light behind it, and a shop's as it is with its shutter up.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacadeStorey* pasStoreys)
 {
 	SFinePattern	sPattern;
-	size			ui;
-	size			auiLevels[2];
 	size			aauiWindows[WF_Max][2];
 	size			aauiShops[WF_Max][2];
-	SFinePattern	sDark;
+	size			auiLevels[2];
+	size			ui;
 	int32			iLevel;
 	int32			i;
 
@@ -645,11 +654,16 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacade
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &pasStoreys[ui], iLevel == 1);
 			auiLevels[iLevel] = AddFacade(&sPattern, pacPainted, GetSheetPlace(ui, iLevel == 1));
+			if (auiLevels[iLevel] == SIZE_MAX)
+			{
+				continue;
+			}
+			FindGlazing(&masFacades.Get(auiLevels[iLevel])->sGlazing, uiStyle, pasStoreys[ui].eOpening, pasStoreys[ui].eFront, iLevel == 1);
 			if (pasStoreys[ui].eOpening == WO_Window)
 			{
 				aauiWindows[pasStoreys[ui].eFront][iLevel] = auiLevels[iLevel];
 			}
-			else if ((pasStoreys[ui].eOpening == WO_Shop) && (auiLevels[iLevel] != SIZE_MAX))
+			else if (pasStoreys[ui].eOpening == WO_Shop)
 			{
 				aauiShops[pasStoreys[ui].eFront][iLevel] = auiLevels[iLevel];
 			}
@@ -658,20 +672,20 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacade
 		{
 			AddFan(uiStyle, auiLevels[0], auiLevels[1]);
 		}
+		if ((pasStoreys[ui].eOpening == WO_Shop) && (pasStoreys[ui].eFront == WF_Dark))
+		{
+			AddShutter(uiStyle, pacPainted, ui);
+		}
 	}
 	for (iLevel = 0; iLevel < 2; iLevel++)
 	{
-		AddWindow(aauiWindows[WF_Lit][iLevel], aauiWindows[WF_Blind][iLevel], aauiWindows[WF_Dark][iLevel], false);
-		AddWindow(aauiShops[WF_Lit][iLevel], SIZE_MAX, aauiShops[WF_Dark][iLevel], true);
+		PaintAs(aauiShops[WF_Dark][iLevel], aauiShops[WF_Lit][iLevel]);
+		PaintShopFront(aauiShops[WF_Dark][iLevel]);
+		PaintShopFront(aauiShops[WF_Lit][iLevel]);
+		PaintShopFront(aauiShops[WF_Blind][iLevel]);
 		for (i = 0; i < (int32)NUM_ROWS(gasFrontPairs); i++)
 		{
-			AddWindow(aauiWindows[gasFrontPairs[i].eLit][iLevel], SIZE_MAX, aauiWindows[gasFrontPairs[i].eDark][iLevel], false);
-		}
-		if (aauiShops[WF_Blind][iLevel] != SIZE_MAX)
-		{
-			//A warmly lit shop is as dark as any other is, which is on the first sheet, and that one when it's lit isn't it.
-			MakeFacadePattern(&sDark, uiStyle, &gasFacadeStoreys[FACADE_SHEET_ACROSS + 2], iLevel == 1);
-			AddWarmShop(aauiShops[WF_Blind][iLevel], &sDark);
+			PaintAs(aauiWindows[gasFrontPairs[i].eLit][iLevel], aauiWindows[gasFrontPairs[i].eDark][iLevel]);
 		}
 	}
 }
@@ -714,6 +728,7 @@ size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pacPaint
 	int32			x;
 	int32			y;
 
+	sFacade.sGlazing.Init();
 	GetFacadeKinds(psPattern, CS_South, sFacade.auiKinds);
 	if (Find(sFacade.auiKinds) != NULL)
 	{
@@ -791,117 +806,99 @@ bool CFacades::IsFan(const SFacade* psFacade)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One level of a style's.  It's no use without a lit one and a dark one: NULL.
+// As it was painted on each sheet, both levels.
 //
 //////////////////////////////////////////////////////////////////////////
-SPaintedWindow* CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop)
+void CFacades::AddShutter(uint8 uiStyle, CColourPicture* pacPainted, size uiStorey)
 {
-	SPaintedWindow*	psWindow;
+	SPaintedShutter*	psShutter;
+	CColourPicture*		pcPainted;
+	SInt32Vec2			sPlace;
+	int32				iSheet;
+	int32				i;
 
-	if ((uiLit == SIZE_MAX) || (uiDark == SIZE_MAX))
+	psShutter = masShutters.Add();
+	psShutter->uiStyle = uiStyle;
+	sPlace = GetSheetPlace(uiStorey, true);
+	for (iSheet = 0; iSheet < LOOK_SHEETS; iSheet++)
 	{
-		return NULL;
-	}
-	psWindow = masWindows.Add();
-	psWindow->uiLit = uiLit;
-	psWindow->uiBlind = uiBlind;
-	psWindow->uiDark = uiDark;
-	psWindow->bShop = bShop;
-	memcpy(psWindow->aasLit, masFacades.Get(uiLit)->aasPixels, sizeof(psWindow->aasLit));
-	memcpy(psWindow->aasDark, masFacades.Get(uiDark)->aasPixels, sizeof(psWindow->aasDark));
-	return psWindow;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The dark one stays the other shop's.
-//
-//////////////////////////////////////////////////////////////////////////
-void CFacades::AddWarmShop(size uiLit, const SFinePattern* psDark)
-{
-	SPaintedWindow*	psWindow;
-	const SFacade*	psFacade;
-	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
-
-	GetFacadeKinds(psDark, CS_South, auiKinds);
-	psFacade = Find(auiKinds);
-	if (psFacade != NULL)
-	{
-		psWindow = AddWindow(uiLit, SIZE_MAX, (size)(psFacade - masFacades.GetData()), true);
-		psWindow->uiDark = SIZE_MAX;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a side has a window that's painted both ways, and which of them it is.
-//
-//////////////////////////////////////////////////////////////////////////
-EWindowLight CFacades::GetWindowLight(const uint16* puiKinds)
-{
-	const SFacade*	psFacade;
-	SPaintedWindow*	psWindow;
-	size			uiFacade;
-	size			ui;
-
-	psFacade = Find(puiKinds);
-	if (psFacade == NULL)
-	{
-		return WL_None;
-	}
-	uiFacade = (size)(psFacade - masFacades.GetData());
-	for (ui = 0; ui < masWindows.NumElements(); ui++)
-	{
-		psWindow = masWindows.Get(ui);
-		if (uiFacade == psWindow->uiDark)
+		pcPainted = &pacPainted[(pacPainted[iSheet].GetWidth() != 0) ? iSheet : 0];
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
 		{
-			return psWindow->bShop ? WL_ShopDark : WL_Dark;
-		}
-		if ((uiFacade == psWindow->uiLit) || (uiFacade == psWindow->uiBlind))
-		{
-			return psWindow->bShop ? WL_ShopLit : WL_Lit;
+			psShutter->aasPixels[iSheet][i] = pcPainted->Get(sPlace.x + i % GLASS_WIDTH, sPlace.y + i / GLASS_WIDTH) | COLOUR_OPAQUE;
 		}
 	}
-	return WL_None;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How every window that's lit is painted dark, and every dark one lit, once they've all been added.
+// A side's painting in place of another's, if there are both.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::FindSwitched(void)
+void CFacades::PaintAs(size uiFacade, size uiOther)
 {
-	SPaintedWindow*	psWindow;
-	size			ui;
-
-	for (ui = 0; ui < masFacades.NumElements(); ui++)
+	if ((uiFacade != SIZE_MAX) && (uiOther != SIZE_MAX))
 	{
-		*mpasSwitched.Add() = NULL;
-	}
-	for (ui = 0; ui < masWindows.NumElements(); ui++)
-	{
-		psWindow = masWindows.Get(ui);
-		SetSwitched(psWindow->uiLit, psWindow->aasDark[0]);
-		SetSwitched(psWindow->uiBlind, psWindow->aasDark[0]);
-		SetSwitched(psWindow->uiDark, psWindow->aasLit[0]);
+		memcpy(masFacades.Get(uiFacade)->aasPixels, masFacades.Get(uiOther)->aasPixels, sizeof(SFacade::aasPixels));
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What was painted in a shop is round its glass on some of the sheets, so its front is a plain one in all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::SetSwitched(size uiFacade, const ARGB32* pasPixels)
+void CFacades::PaintShopFront(size uiFacade)
 {
-	if (uiFacade != SIZE_MAX)
+	SFacade*			psFacade;
+	const SGlassBox*	psBox;
+	uint32				uiColour;
+	int32				iFrom;		//The glass.
+	int32				iDown;
+	int32				iSheet;
+	int32				i;
+
+	if (uiFacade == SIZE_MAX)
 	{
-		*mpasSwitched.Get(uiFacade) = pasPixels;
+		return;
 	}
+	psFacade = masFacades.Get(uiFacade);
+	psBox = &psFacade->sGlazing.asBoxes[0];
+	for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT; i++)
+	{
+		iDown = i / FACADE_WIDTH + psFacade->sGlazing.uiFirst;
+		if ((iDown >= SHOP_FRONT_TOP) && (iDown < SHOP_FRONT_END))
+		{
+			iFrom = Greater(Greater(psBox->uiLeft - i % FACADE_WIDTH, i % FACADE_WIDTH - psBox->uiRight + 1), Greater(psBox->uiTop - iDown, iDown - psBox->uiEnd + 1));
+			uiColour = (iFrom == 1) ? SHOP_REBATE_COLOUR : ((iFrom == 2) ? SHOP_FRAME_COLOUR : SHOP_FRONT_COLOUR);
+			for (iSheet = 0; iSheet < LOOK_SHEETS; iSheet++)
+			{
+				psFacade->aasPixels[iSheet][i] = GetColour(uiColour);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// GLASS_WIDTH by GLASS_HEIGHT pixels, or NULL if the style's aren't painted.
+//
+//////////////////////////////////////////////////////////////////////////
+const ARGB32* CFacades::GetShutter(uint8 uiStyle, int32 iSheet)
+{
+	size	ui;
+
+	for (ui = 0; ui < masShutters.NumElements(); ui++)
+	{
+		if (masShutters.Get(ui)->uiStyle == uiStyle)
+		{
+			return masShutters.Get(ui)->aasPixels[iSheet];
+		}
+	}
+	return NULL;
 }
 
 
@@ -947,21 +944,15 @@ bool CFacades::GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of a sheet's pixels, with any window switched or fan turned.
+// One of a sheet's pixels, with any fan turned.
 //
 //////////////////////////////////////////////////////////////////////////
 ARGB32 CFacades::GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, int32 iDown, const SFacadeLook* psLook)
 {
-	const ARGB32*	pasSwitched;
 	ARGB32			sColour;
 	size			uiFacade;
 
 	uiFacade = (size)(psFacade - masFacades.GetData());
-	pasSwitched = psLook->bSwitched ? *mpasSwitched.Get(uiFacade) : NULL;
-	if (pasSwitched != NULL)
-	{
-		return pasSwitched[(iSheet * FACADE_HEIGHT + iDown) * FACADE_WIDTH + iAcross];
-	}
 	if ((psLook->iFanTurn != 0) && (iSheet == GetLookSheet(psLook->uiLook)) && GetFanPixel(uiFacade, iSheet, iAcross, iDown, psLook->iFanTurn, &sColour))
 	{
 		return sColour;
@@ -1127,14 +1118,12 @@ bool CFacades::GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A building's look and which of the ways its lit windows are painted, or none and 0.
+// A building's look, or none.
 //
 //////////////////////////////////////////////////////////////////////////
-void SFacadeLook::Init(uint8 uiBuildingLook, uint8 uiLitWindows)
+void SFacadeLook::Init(uint8 uiBuildingLook)
 {
 	uiLook = uiBuildingLook;
-	uiWindows = uiLitWindows;
-	bSwitched = false;
 	iFanTurn = 0;
 	uiLaidKind = FK_Air;
 	pasLaid = NULL;
@@ -1143,26 +1132,12 @@ void SFacadeLook::Init(uint8 uiBuildingLook, uint8 uiLitWindows)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A wall's pixel as the look has it.  What's seen through lit glass isn't
-// the wall's, and is any sheet's.
+// A wall's pixel as the look has it.
 //
 //////////////////////////////////////////////////////////////////////////
 ARGB32 CFacades::GetWallColour(const SFacade* psFacade, int32 iAcross, int32 iDown, const SFacadeLook* psLook)
 {
-	const uint16*	puiRow;
-	uint16			uiKind;
-
-	puiRow = &psFacade->auiKinds[(FACADE_HEIGHT - 1 - iDown) / FINE_HEIGHT * PATTERN_SIZE];
-	uiKind = puiRow[iAcross * PATTERN_SIZE / FACADE_WIDTH];
-	if ((psLook->uiLook == LOOK_NONE) || !IsLitGlass(uiKind))
-	{
-		return TintWall(GetPixel(psFacade, GetLookSheet(psLook->uiLook), iAcross, iDown, psLook), psLook->uiLook);
-	}
-	if (((psLook->uiWindows & 1) != 0) && (puiRow[(FACADE_WIDTH - 1 - iAcross) * PATTERN_SIZE / FACADE_WIDTH] == uiKind))
-	{
-		iAcross = FACADE_WIDTH - 1 - iAcross;
-	}
-	return GetPixel(psFacade, psLook->uiWindows / 2, iAcross, iDown, psLook);
+	return TintWall(GetPixel(psFacade, GetLookSheet(psLook->uiLook), iAcross, iDown, psLook), psLook->uiLook);
 }
 
 
@@ -1175,13 +1150,4 @@ bool IsLitGlass(uint16 uiKind)
 {
 	return (GetFineKind(uiKind)->eClass == FC_Glass) && ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0);
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which of the ways the lit windows of a game cell's storey are painted, of
-// FACADE_WINDOWS.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 GetWindowsAt(int32 x, int32 y, int32 iStorey) { return (uint8)(GetChance(x, y, CH_FacadeWindow + iStorey) % FACADE_WINDOWS); }
 

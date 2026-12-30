@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CliffPatterns.h"
 #include "ColourPicture.h"
 #include "FinePattern.h"
+#include "WindowGlass.h"
 
 
 #define FACADE_WIDTH			40		//A game cell of a wall seen from straight in front: 5 pixels to a fine cell,
@@ -34,9 +35,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FACADE_SHEET_DOWN		2
 #define FACADE_SHEET_LEFT		8
 #define FACADE_SHEET_TOP		64		//Above it is a strip of the concept art, for PixelLab to match.
-
-
-#define FACADE_WINDOWS			(LOOK_SHEETS * 2)	//Ways a lit window is painted: each sheet's, and the other way round.
 
 
 #define GROUND_WIDTH			80		//A game cell's ground as it is on the screen.
@@ -62,6 +60,7 @@ struct SFacade
 {
 	uint16		auiKinds[PATTERN_SIZE * PATTERN_SIZE];		//From the left seen from outside, and from the bottom.
 	ARGB32		aasPixels[LOOK_SHEETS][FACADE_WIDTH * FACADE_HEIGHT];		//From the top left.
+	SGlazing	sGlazing;		//Where it isn't painted, but seen through.
 };
 
 
@@ -79,26 +78,11 @@ struct SPaintedFan
 };
 
 
-//A window of a style, or its shop's, with a light behind it, with a blind down before that, and without: which walls each
-//is, and how they were painted.
-struct SPaintedWindow
+//A shop's shutter when it's down, a storey of it from the top left.
+struct SPaintedShutter
 {
-	size		uiLit;				//SIZE_MAX for any that's painted as another style's.
-	size		uiBlind;
-	size		uiDark;
-	bool		bShop;
-	ARGB32		aasLit[LOOK_SHEETS][FACADE_WIDTH * FACADE_HEIGHT];
-	ARGB32		aasDark[LOOK_SHEETS][FACADE_WIDTH * FACADE_HEIGHT];
-};
-
-
-enum EWindowLight
-{
-	WL_None,		//There isn't a window.
-	WL_Lit,
-	WL_Dark,
-	WL_ShopLit,
-	WL_ShopDark,
+	uint8		uiStyle;
+	ARGB32		aasPixels[LOOK_SHEETS][GLASS_WIDTH * GLASS_HEIGHT];
 };
 
 
@@ -124,13 +108,11 @@ struct SPaintedInside
 struct SFacadeLook
 {
 	uint8			uiLook;			//BuildingLooks.h's.
-	uint8			uiWindows;		//Of FACADE_WINDOWS.
-	bool			bSwitched;		//Every window that's painted lit is dark, and every dark one lit.
 	int32			iFanTurn;		//How far fans' blades have turned clockwise from how they're painted, of FAN_TURNS.
 	uint16			uiLaidKind;		//The kind that has other ground laid over its own,
 	const ARGB32*	pasLaid;		//GROUND_WIDTH by GROUND_HEIGHT pixels of it, or NULL.
 
-	void	Init(uint8 uiBuildingLook = LOOK_NONE, uint8 uiLitWindows = 0);
+	void	Init(uint8 uiBuildingLook = LOOK_NONE);
 };
 
 
@@ -141,6 +123,9 @@ struct SFacadeLook
 //A painted sheet is <style>.png in the folder Facades, as large as its guide.  What isn't painted stays plain.  Each kind of
 //cliff has one there as well.  A style may have others that are the same but for how they're painted, <style> 2.png and on, for
 //its buildings to differ by: SFacadeLook has a building's sheet and its colour.
+//
+//Windows are painted on the sheets, but their glass is seen through: where it is in each wall is its SGlazing, and only what's
+//round it is taken from the sheet.  A shop's shutter is kept apart, as it goes up and down over the glass.
 //
 //The walls of rooms, and their doors, are <kind>.png in the folder Insides, a storey high.
 //
@@ -153,10 +138,9 @@ protected:
 	CArrayTemplate<SPaintedInside>	masInsides;
 	CArrayTemplate<SFacade>			masPlains;		//All of one kind, painted wherever in a game cell they are and not only at its edge.
 	CArrayTemplate<SPaintedFan>		masFans;
-	CArrayTemplate<SPaintedWindow>	masWindows;		//A level of a storey each.
+	CArrayTemplate<SPaintedShutter>	masShutters;
 	float							mafCos[FAN_TURNS];	//Of each of a fan's turns.
 	float							mafSin[FAN_TURNS];
-	CArrayTemplate<const ARGB32*>	mpasSwitched;	//How each of the facades is painted with its windows switched, or NULL.
 
 public:
 	void			Init(const char* szDirectory);
@@ -169,7 +153,7 @@ public:
 	size			NumGrounds(void) const;
 	bool			HasFan(const uint16* puiKinds);
 	bool			IsFan(const SFacade* psFacade);
-	EWindowLight	GetWindowLight(const uint16* puiKinds);
+	const ARGB32*	GetShutter(uint8 uiStyle, int32 iSheet);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, const SFacadeLook* psLook, ARGB32* psDest);
 	size			NumInsides(void) const;
 	bool			GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* psDest);
@@ -181,10 +165,9 @@ protected:
 	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted);
 	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
-	SPaintedWindow*	AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop);
-	void			AddWarmShop(size uiLit, const SFinePattern* psDark);
-	void			FindSwitched(void);
-	void			SetSwitched(size uiFacade, const ARGB32* pasPixels);
+	void			AddShutter(uint8 uiStyle, CColourPicture* pacPainted, size uiStorey);
+	void			PaintAs(size uiFacade, size uiOther);
+	void			PaintShopFront(size uiFacade);
 	ARGB32			GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, int32 iDown, const SFacadeLook* psLook);
 	bool			GetFanPixel(size uiFacade, int32 iSheet, int32 iAcross, int32 iDown, int32 iTurn, ARGB32* psDest);
 	void			AddGrounds(const char* szDirectory);
@@ -194,7 +177,6 @@ protected:
 
 
 bool	IsLitGlass(uint16 uiKind);
-uint8	GetWindowsAt(int32 x, int32 y, int32 iStorey);
 size	NumBuildingStyles(void);
 void	GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest);
 void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, EFacadeSheet eSheet = FS_First);

@@ -77,6 +77,7 @@
     <ClCompile Include="TestAreaChanges.cpp" />
     <ClCompile Include="TestAreaSteps.cpp" />
     <ClCompile Include="TestAreaDrawer.cpp" />
+    <ClCompile Include="TestWindows.cpp" />
     <ClCompile Include="TestHeadlights.cpp" />
     <ClCompile Include="TestScreenLight.cpp" />
     <ClCompile Include="TestCityCards.cpp" />

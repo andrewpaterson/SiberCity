@@ -81,9 +81,11 @@ static void EmptyFacadePictures(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every pixel of a flat wall is on the screen once and in its own column,
-// each column so much lower than the last, whichever way the wall faces.
-// The wall's end is painted too, in the shade, and nothing else changes.
+// Every pixel of a flat wall but its window's glass is on the screen once and
+// in its own column, each column so much lower than the last, whichever way
+// the wall faces.
+// The wall's end is painted too, in the shade, and nothing else changes but
+// its top, which is always under the next level.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFacadeWalls(void)
@@ -93,9 +95,13 @@ void TestFacadeWalls(void)
 	CColourPicture		cPainted;
 	SFinePattern		sPattern;
 	SBuildingFeatures	sFeatures;
+	SWallGlass			sGlass;
 	const SFacade*		psFacade;
 	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 	bool				abSeen[FACADE_WIDTH * FACADE_HEIGHT];
+	bool				abGlass[PICTURE_WIDTH * PICTURE_HEIGHT];
+	bool				abReached[PICTURE_WIDTH];		//The wall's face, in each column.
+	size				ui;
 	ARGB32				sColour;
 	int32				iWall;
 	int32				iWrong;
@@ -140,7 +146,14 @@ void TestFacadeWalls(void)
 	cPlain.Init();
 	cPainted.Init();
 	DrawGuide(&cPlain, &sPattern, 0, 0, NULL);
-	DrawGuide(&cPainted, &sPattern, 0, 0, NULL, NULL, &cFacades);
+	sGlass.Init();
+	DrawGuide(&cPainted, &sPattern, 0, 0, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
+	memset(abGlass, 0, sizeof(abGlass));
+	for (ui = 0; ui < sGlass.asPixels.NumElements(); ui++)
+	{
+		abGlass[sGlass.asPixels.Get(ui)->uiY * PICTURE_WIDTH + sGlass.asPixels.Get(ui)->uiX] = true;
+	}
+	memset(abReached, 0, sizeof(abReached));
 	memset(abSeen, 0, sizeof(abSeen));
 	iWall = 0;
 	iWrong = 0;
@@ -149,7 +162,12 @@ void TestFacadeWalls(void)
 		for (x = 0; x < cPainted.GetWidth(); x++)
 		{
 			sColour = cPainted.Get(x, y);
-			if ((sColour != COLOUR_CLEAR) && (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE))
+			if (abGlass[y * PICTURE_WIDTH + x])
+			{
+				abReached[x] = true;
+				iWall++;
+			}
+			else if ((sColour != COLOUR_CLEAR) && (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE))
 			{
 				iAcross = (int32)(sColour & 0xff) - FACADE_SHEET_LEFT;
 				iDown = (int32)((sColour >> 8) & 0xff) - FACADE_SHEET_TOP - FACADE_HEIGHT;
@@ -161,9 +179,10 @@ void TestFacadeWalls(void)
 				{
 					abSeen[iDown * FACADE_WIDTH + iAcross] = true;
 				}
+				abReached[x] = true;
 				iWall++;
 			}
-			else if ((x < FACADE_WIDTH) || (((sColour >> 16) & 0xff) != TEST_FACADE_BLUE * 74 / 100))
+			else if (((x < FACADE_WIDTH) && abReached[x]) || ((x >= FACADE_WIDTH + CELL_HALF_WIDTH / PATTERN_SIZE) && (((sColour >> 16) & 0xff) != TEST_FACADE_BLUE * 74 / 100)))
 			{
 				iWrong += (sColour != cPlain.Get(x, y)) ? 1 : 0;
 			}
@@ -171,6 +190,8 @@ void TestFacadeWalls(void)
 	}
 	AssertInt(0, iWrong);
 	AssertInt(FACADE_WIDTH * FACADE_HEIGHT, iWall);
+
+	AssertSize(35 * 6, sGlass.asPixels.NumElements());
 
 	//A quarter turn from facing south it faces another way, and on one of them it's seen in the shade.
 	iWall = 0;
@@ -189,7 +210,8 @@ void TestFacadeWalls(void)
 			}
 		}
 	}
-	AssertInt(FACADE_WIDTH * FACADE_HEIGHT, iWall);
+	AssertInt(FACADE_WIDTH * FACADE_HEIGHT - 35 * 6, iWall);
+	sGlass.Kill();
 	cPainted.Kill();
 	cPlain.Kill();
 	cFacades.Kill();

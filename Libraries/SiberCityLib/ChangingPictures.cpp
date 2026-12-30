@@ -124,7 +124,6 @@ void CChangingPictures::Reach(size uiPicture)
 		psPicture->eChange = PC_None;
 		psPicture->iFrames = 0;
 		psPicture->iLate = 0;
-		psPicture->bDark = false;
 		psPicture->asPixels.Init();
 		psPicture->asColours.Init();
 	}
@@ -313,19 +312,12 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 {
 	CColourPicture	acFrames[CHANGING_FRAMES_MOST];
 	CColourPicture*	pcColours;
-	EWindowLight	eLight;
 	int32			iFrames;
 	int32			iOrange;
 	int32			iCyan;
 	int32			x;
 	int32			y;
 
-	eLight = mpcStore->GetWindowLight(uiPicture);
-	if (eLight != WL_None)
-	{
-		MakeWindow(psPicture, uiPicture, eLight);
-		return;
-	}
 	pcColours = mpcStore->GetColours(uiPicture);
 	if (mpcStore->HasFan(uiPicture))
 	{
@@ -334,7 +326,7 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 		InitFrames(acFrames, iFrames, pcColours);
 		mpcStore->DrawTurnedFans(acFrames, uiPicture);
 	}
-	else
+	else if (!mpcStore->HasGlass(uiPicture))		//What's lit in one that has is its room's.
 	{
 		iOrange = 0;
 		iCyan = 0;
@@ -351,7 +343,7 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 			return;
 		}
 		psPicture->eChange = (iOrange >= iCyan) ? PC_Window : PC_Shop;
-		iFrames = (psPicture->eChange == PC_Window) ? WINDOW_FRAMES : SHOP_FRAMES - 1;	//Not painted dark, it has no frame of that.
+		iFrames = (psPicture->eChange == PC_Window) ? WINDOW_FRAMES : SHOP_FRAMES;
 		InitFrames(acFrames, iFrames, pcColours);
 		if (psPicture->eChange == PC_Window)
 		{
@@ -363,48 +355,12 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 			DimShop(&acFrames[2], pcColours, SHOP_FAINT_PERCENT);
 		}
 	}
-	AddFrames(psPicture, acFrames, iFrames);
-	KillFrames(acFrames, iFrames);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// One that's painted with a light behind it and without.
-//
-//////////////////////////////////////////////////////////////////////////
-void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, EWindowLight eLight)
-{
-	CColourPicture	acFrames[SHOP_FRAMES];
-	CColourPicture	cSwitched;
-	CColourPicture*	pcColours;
-	CColourPicture*	pcLit;
-	int32			iFrames;
-
-	cSwitched.Init();
-	mpcStore->DrawSwitchedWindow(&cSwitched, uiPicture);
-	pcColours = mpcStore->GetColours(uiPicture);		//Last, as drawing the other may make more pictures.
-	psPicture->bDark = (eLight == WL_Dark) || (eLight == WL_ShopDark);
-	if ((eLight == WL_Lit) || (eLight == WL_Dark))
-	{
-		psPicture->eChange = PC_Window;
-		iFrames = WINDOW_FRAMES;
-		InitFrames(acFrames, iFrames, pcColours);
-		acFrames[1].Copy(&cSwitched);
-	}
 	else
 	{
-		psPicture->eChange = PC_Shop;
-		iFrames = SHOP_FRAMES;
-		pcLit = psPicture->bDark ? &cSwitched : pcColours;
-		InitFrames(acFrames, iFrames, pcLit);
-		DimShop(&acFrames[1], pcLit, SHOP_DIM_PERCENT);
-		DimShop(&acFrames[2], pcLit, SHOP_FAINT_PERCENT);
-		acFrames[SHOP_FRAMES - 1].Copy(psPicture->bDark ? pcColours : &cSwitched);
+		return;
 	}
 	AddFrames(psPicture, acFrames, iFrames);
 	KillFrames(acFrames, iFrames);
-	cSwitched.Kill();
 }
 
 

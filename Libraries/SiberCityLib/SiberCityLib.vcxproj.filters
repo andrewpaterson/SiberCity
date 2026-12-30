@@ -618,6 +618,15 @@
     <ClCompile Include="AreaSways.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaPanes.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="PanePictures.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowGlass.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SwayPicture.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1185,6 +1194,15 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaSways.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaPanes.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="PanePictures.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowGlass.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwayPicture.h">

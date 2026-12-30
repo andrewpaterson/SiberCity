@@ -64,7 +64,6 @@ enum EChance
 	CH_FrontPatch					= 700,	//And its storey.
 	CH_Sign							= 800,
 	CH_StandingCarColour			= 850,
-	CH_FacadeWindow					= 1300,	//And its storey.
 	CH_WallWarm						= 1400,
 	CH_WallGarage					= 1401,
 	CH_WallBay						= 1402,

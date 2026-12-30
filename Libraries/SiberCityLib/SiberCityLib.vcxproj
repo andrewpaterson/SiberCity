@@ -207,6 +207,9 @@
     <ClCompile Include="FlameField.cpp" />
     <ClCompile Include="LiveFlames.cpp" />
     <ClCompile Include="AreaSways.cpp" />
+    <ClCompile Include="AreaPanes.cpp" />
+    <ClCompile Include="PanePictures.cpp" />
+    <ClCompile Include="WindowGlass.cpp" />
     <ClCompile Include="SwayPicture.cpp" />
     <ClCompile Include="WeldSparks.cpp" />
     <ClCompile Include="CandleFlames.cpp" />
@@ -398,6 +401,9 @@
     <ClInclude Include="FlameField.h" />
     <ClInclude Include="LiveFlames.h" />
     <ClInclude Include="AreaSways.h" />
+    <ClInclude Include="AreaPanes.h" />
+    <ClInclude Include="PanePictures.h" />
+    <ClInclude Include="WindowGlass.h" />
     <ClInclude Include="SwayPicture.h" />
     <ClInclude Include="WeldSparks.h" />
     <ClInclude Include="CandleFlames.h" />

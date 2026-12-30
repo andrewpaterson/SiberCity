@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
@@ -113,6 +114,7 @@ protected:
 	CAreaChanges					mcChanges;
 	CAreaDoors						mcDoors;
 	CAreaSways						mcSways;
+	CAreaPanes						mcPanes;
 	CCitySights					mcSights;
 	CCityAir					mcAir;
 	CCitySmoke					mcSmoke;

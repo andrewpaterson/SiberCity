@@ -33,6 +33,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
@@ -383,6 +384,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	CAreaChanges			cChanges;
 	CAreaDoors				cDoors;
 	CAreaSways				cSways;
+	CAreaPanes				cPanes;
 	CCityAir				cAir;
 	CCitySmoke				cSmoke;
 	Ptr<CCityArea>			pArea;
@@ -397,6 +399,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
 	cSways.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
+	cPanes.Init(pcStore, &pcMaker->mcRooms);
 	cAir.Init(&pcMaker->mcGrid, false);
 	cSmoke.Init(&pcMaker->mcGrid);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
@@ -405,6 +408,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
 	cSways.Find(pArea, NULL);
+	cPanes.Find(pArea, NULL);
 	iFrame = 0;
 	iMilliseconds = 0;
 	do
@@ -414,7 +418,8 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
 		cSways.Choose(pArea, &cAir, iMilliseconds, NULL);
 		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks(), &cAir, iMilliseconds);
-		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cMovers, cMovers.GetFlames());
+		cPanes.Choose(&pSimulation, pSimulation->GetTicks(), &cMovers);
+		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cPanes, cMovers.GetFlames());
 		pArea->Draw(&cSmoke);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
@@ -430,6 +435,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	pArea = NULL;
 	cSmoke.Kill();
 	cAir.Kill();
+	cPanes.Kill();
 	cSways.Kill();
 	cDoors.Kill();
 	cChanges.Kill();

@@ -1,0 +1,395 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/AreaPanes.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestCityHelpers.h"
+
+
+#define WINDOWS_AREA_WIDE	500
+#define WINDOWS_AREA_HIGH	360
+#define WINDOWS_FLAT_COLOUR	0x4080c0
+#define WINDOWS_NEAR		(1 << 28)
+
+
+//Something of one colour over all of an area, as near as it's told to be.
+class CTestFlat : public CAreaOver
+{
+public:
+	int32	miDepth;
+
+	void	DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow) override;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTestFlat::DrawRows(const SAreaRows* psRows, CAreaGlow* pcGlow)
+{
+	size	ui;
+
+	for (ui = (size)psRows->iTop * psRows->iWidth; ui < (size)psRows->iEnd * psRows->iWidth; ui++)
+	{
+		psRows->puiColours[ui] = GetOrderedColour(GetColour(WINDOWS_FLAT_COLOUR), psRows->bBlueFirst);
+		psRows->piDepths[ui] = miDepth;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of a storey's pixels are glass.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountGlass(uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, EGlazing eExpected)
+{
+	SGlazing	sGlazing;
+	int32		iGlass;
+	int32		iLevel;
+	int32		i;
+
+	iGlass = 0;
+	for (iLevel = 0; iLevel < 2; iLevel++)
+	{
+		FindGlazing(&sGlazing, uiStyle, eOpening, eFront, iLevel == 1);
+		AssertInt(eExpected, sGlazing.eGlazing);
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT / 2; i++)
+		{
+			iGlass += sGlazing.IsGlass(i % GLASS_WIDTH, i / GLASS_WIDTH) ? 1 : 0;
+		}
+	}
+	return iGlass;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowGlazing(void)
+{
+	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Dark, GZ_Band));
+	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Blind, GZ_Band));
+	AssertInt(35 * 84, CountGlass(BS_GlassTower, WO_Window, WF_Lit, GZ_Office));
+	AssertInt(35 * 84, CountGlass(BS_WorksPanels, WO_Window, WF_Fan, GZ_Works));		//Its fan isn't on the glass.
+	AssertInt(20 * 18, CountGlass(BS_RivetedPanels, WO_Window, WF_Lit, GZ_Small));
+	AssertInt(10 * 12, CountGlass(BS_RivetedPanels, WO_Window, WF_SmallLit, GZ_Small));
+	AssertInt(2 * 10 * 18, CountGlass(BS_RivetedPanels, WO_Window, WF_Pair, GZ_Small));
+	AssertInt(10 * 60, CountGlass(BS_RivetedPanels, WO_Window, WF_TallLit, GZ_Tall));
+	AssertInt(30 * 36, CountGlass(BS_RivetedPanels, WO_Shop, WF_Lit, GZ_Shop));
+	AssertInt(30 * 36, CountGlass(BS_RivetedPanels, WO_Shop, WF_Dark, GZ_Shop));
+	AssertInt(0, CountGlass(BS_RivetedPanels, WO_Window, WF_Boarded, GZ_None));
+	AssertInt(0, CountGlass(BS_RivetedPanels, WO_Window, WF_Pipe, GZ_None));
+	AssertInt(0, CountGlass(BS_RivetedPanels, WO_Door, WF_Dark, GZ_None));
+	AssertInt(0, CountGlass(BS_GlassTower, WO_Blank, WF_Dark, GZ_None));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of a front's painted pixels are as bright as a light, or as a shop's, where nothing's seen through it.  The upper level has to have windows.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountLitPaint(CFacades* pcFacades, uint8 uiStyle, EWallOpening eOpening)
+{
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	const SFacade*		psFacade;
+	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	ARGB32				sColour;
+	int32				iUpper;
+	int32				iSheet;
+	int32				iLit;
+	int32				i;
+
+	iLit = 0;
+	for (iUpper = 0; iUpper < 2; iUpper++)
+	{
+		memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+		sFeatures.uiPart = BP_Storey;
+		sFeatures.uiStyle = uiStyle;
+		sFeatures.uiUpper = (uint8)iUpper;
+		sFeatures.uiWalls = 1 << CS_South;
+		sFeatures.uiSide = CS_South;
+		sFeatures.uiOpening = (uint8)eOpening;
+		sFeatures.uiFront = WF_Lit;
+		MakeBuildingPattern(&sFeatures, &sPattern);
+		GetFacadeKinds(&sPattern, CS_South, auiKinds);
+		psFacade = pcFacades->Find(auiKinds);
+		AssertNotNull((void*)psFacade);
+		AssertTrue(((psFacade->sGlazing.uiBoxes == 1) && psFacade->sGlazing.bLit) || (iUpper == 0));		//The lower level may be all wall, and then it's any's.
+		for (i = 0; i < LOOK_SHEETS * FACADE_WIDTH * FACADE_HEIGHT; i++)
+		{
+			iSheet = i / (FACADE_WIDTH * FACADE_HEIGHT);
+			sColour = psFacade->aasPixels[iSheet][i % (FACADE_WIDTH * FACADE_HEIGHT)];
+			iLit += (!psFacade->sGlazing.IsGlass(i % FACADE_WIDTH, i / FACADE_WIDTH % FACADE_HEIGHT) && IsLitColour(sColour, 190, 80)) ? 1 : 0;
+		}
+	}
+	return iLit;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every style's windows can be found in its painted walls, and nothing of a light that was painted behind one is left round it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowWalls(void)
+{
+	CFacades	cFacades;
+	int32		iStyle;
+
+	cFacades.Init(TEST_PICTURES);
+	AssertTrue(cFacades.NumFacades() > 100);
+	for (iStyle = 0; iStyle < BS_Max; iStyle++)
+	{
+		if ((iStyle != BS_Container) && (iStyle != BS_OldCapsule))		//Whose own paint is as bright.
+		{
+			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Window));
+			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Shop));
+		}
+	}
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Behind the glass is the room: its floor, further away than the glass, or whatever's behind the picture.  A wall without a window has none, and how near it is
+// is the same as when it isn't painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowHoles(void)
+{
+	CFacades			cFacades;
+	CColourPicture		cPicture;
+	CDepthPicture		cDepths;
+	CDepthPicture		cPlain;
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	SWallGlass			sGlass;
+	SGlassPixel*		psPixel;
+	size				ui;
+	int32				iTurn;
+	int32				iNearer;
+	int32				iDifferent;
+	int32				iOnSide;
+	int32				i;
+
+	cFacades.Init(TEST_PICTURES);
+	cPicture.Init();
+	cDepths.Init();
+	cPlain.Init();
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiStyle = BS_GlassTower;
+	sFeatures.uiWalls = 1 << CS_South;
+	sFeatures.uiSide = CS_South;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	for (iTurn = 0; iTurn < 4; iTurn++)
+	{
+		sGlass.Init();
+		DrawGuide(&cPicture, &sPattern, (uint8)iTurn, SLOPE_FLAT, NULL, &cDepths, &cFacades, NULL, RP_Max, NULL, &sGlass);
+		DrawGuide(&cPicture, &sPattern, (uint8)iTurn, SLOPE_FLAT, NULL, &cPlain);
+		iNearer = 0;
+		iOnSide = 0;
+		for (ui = 0; ui < sGlass.asPixels.NumElements(); ui++)
+		{
+			psPixel = sGlass.asPixels.Get(ui);
+			iNearer += (cDepths.Get(psPixel->uiX, psPixel->uiY) >= psPixel->uiDepth) ? 1 : 0;
+			iOnSide += (psPixel->uiSide == ((iTurn == 0) ? CS_South : CS_East)) ? 1 : 0;
+			cPlain.Set(psPixel->uiX, psPixel->uiY, cDepths.Get(psPixel->uiX, psPixel->uiY));
+		}
+		AssertInt(0, iNearer);
+		AssertInt((iOnSide > 0) ? 35 * 36 : 0, iOnSide);		//The lower level of it.
+		AssertSize(iOnSide, sGlass.asPixels.NumElements());
+		AssertTrue((iOnSide > 0) || (iTurn != 0));
+		iDifferent = 0;
+		for (i = 0; i < PICTURE_WIDTH * PICTURE_HEIGHT; i++)
+		{
+			if ((iOnSide > 0) && (((i % PICTURE_WIDTH < CELL_HALF_WIDTH) != (iTurn == 0)) || (i / PICTURE_WIDTH <= CELL_HALF_HEIGHT + Lesser(i % PICTURE_WIDTH, PICTURE_WIDTH - 1 - i % PICTURE_WIDTH) / 2)))
+			{
+				continue;		//The end of a wall is always behind the next cell, and its top under the next level.
+			}
+			iDifferent += (cDepths.Get(i % PICTURE_WIDTH, i / PICTURE_WIDTH) != cPlain.Get(i % PICTURE_WIDTH, i / PICTURE_WIDTH)) ? 1 : 0;
+		}
+		AssertInt(0, iDifferent);
+		sGlass.Kill();
+	}
+
+	sFeatures.uiBlank = 1 << CS_South;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	sGlass.Init();
+	DrawGuide(&cPicture, &sPattern, 0, SLOPE_FLAT, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
+	AssertSize(0, sGlass.asPixels.NumElements());
+	sGlass.Kill();
+	cPlain.Kill();
+	cDepths.Kill();
+	cPicture.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of the pixels that windows are over aren't the colour that one, or some, of them would make of one that's flat.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountTinted(Ptr<CCityArea> pArea)
+{
+	CArrayTemplate<uint32>	auiColours;
+	size					ui;
+	int32					iTinted;
+
+	KeepColours(pArea->GetImage(), &auiColours);
+	iTinted = 0;
+	for (ui = 0; ui < auiColours.NumElements(); ui++)
+	{
+		iTinted += (*auiColours.Get(ui) != (GetColour(WINDOWS_FLAT_COLOUR) & 0xffffff)) ? 1 : 0;
+	}
+	auiColours.Kill();
+	return iTinted;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Glass is over whatever's behind it, whoever's in the room among that, and not over what's in front.  A window's lit if its room is, and a shop's shutter is down if
+// its isn't.  It's the same however many threads there are.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowsDrawn(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	CCityThreads			cThreads;
+	CAreaPanes				cPanes;
+	CTestFlat				cFlat;
+	CPanePictures			cPictures;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pOne;
+	Ptr<CCityArea>			pMany;
+	CArrayTemplate<uint32>	auiColours;
+	SAreaPane*				psPane;
+	const SGlazing*			psGlazing;
+	SInt32Vec2				sMiddle;
+	size					ui;
+	int32					iLit;
+	int32					iDark;
+	int32					iWrong;
+	int32					iSide;
+	bool					bLit;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 40);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 20 * 60);
+	TickMinutes(&pSimulation, 2);
+	cThreads.Init(8);
+	cPanes.Init(&cStore, &cMaker.mcRooms);
+	cPictures.Init(&cStore);
+	gcObjects.DisableValidation();
+	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH);
+	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH, &cThreads);
+	iLit = 0;
+	iDark = 0;
+	iWrong = 0;
+	for (sMiddle.Init(24, 24); sMiddle.y < 96; sMiddle.y += 24)
+	{
+		for (sMiddle.x = 24; sMiddle.x < 128; sMiddle.x += 32)
+		{
+			pOne->Choose(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+			pMany->Choose(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+			cPanes.Find(pMany, &cThreads);
+			cPanes.Choose(&pSimulation, 1000, NULL);
+			for (ui = 0; ui < cPanes.NumPanes(); ui++)
+			{
+				psPane = cPanes.GetPane(ui);
+				for (iSide = 0; (iSide < CS_Max) && (psPane->uiRoom != CITY_NONE); iSide++)
+				{
+					psGlazing = &cPanes.GetGlass(psPane->uiPicture)->sGlass.asGlazing[iSide];
+					if ((psGlazing->eGlazing == GZ_None) || (psGlazing->eGlazing == GZ_Shop))
+					{
+						continue;
+					}
+					bLit = pSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
+					iLit += bLit ? 1 : 0;
+					iDark += bLit ? 0 : 1;
+					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
+				}
+			}
+			pOne->Draw(&cPanes);
+			pMany->Draw(&cPanes);
+			KeepColours(pOne->GetImage(), &auiColours);
+			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiColours));
+			auiColours.Kill();
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLit > 50);
+	AssertTrue(iDark > 50);
+
+	cFlat.miDepth = 0;
+	cPanes.Choose(&pSimulation, 1000, &cFlat);
+	pMany->Draw(&cPanes);
+	AssertTrue(CountTinted(pMany) > 1000);
+	cFlat.miDepth = WINDOWS_NEAR;
+	pMany->Draw(&cPanes);
+	AssertInt(0, CountTinted(pMany));
+
+	gcObjects.EnableValidation();
+	pMany = NULL;
+	pOne = NULL;
+	cPictures.Kill();
+	cPanes.Kill();
+	cThreads.Kill();
+	pSimulation = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindows(void)
+{
+	BeginTests();
+
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+	TestWindowGlazing();
+	TestWindowWalls();
+	TestWindowHoles();
+	TestWindowsDrawn();
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+
+	TestStatistics();
+}
+

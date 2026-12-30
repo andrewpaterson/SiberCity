@@ -39,7 +39,7 @@ struct SAreaChange
 };
 
 
-//What changes in an area and stays where it is: windows, lit while somebody's up in the room behind, signs, fans, screens and traffic lights.  It
+//What changes in an area and stays where it is: light under glass roofs, signs, fans, screens and traffic lights, but not windows (CAreaPanes).  It
 //chooses which of its frames each of them shows when the area's next drawn, and has the signs' light go with that.
 class CAreaChanges
 {
@@ -70,6 +70,8 @@ protected:
 
 uint32	MixNumber(uint32 uiNumber);
 uint32	GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
+int32	GetWindowFrame(uint32 uiOwn, int32 iTick);
+int32	GetShopFrame(uint32 uiOwn, int32 iTick);
 
 
 #endif // __AREA_CHANGES_H__

@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CUT_EDGE			9		//GUIDE_ACROSS: how wide the pale edge of a wall that's cut off is.
 #define CUT_COLOUR			GetColour(0x0e1519)
 #define CUT_EDGE_COLOUR		GetColour(0x7f9894)
+#define GLASS_REVEAL		10		//GUIDE_ACROSS: how thick a wall is seen to be round its windows.
 #define GUIDE_WIRE_PERCENT	50		//The brightness of a fence's wire, of 100 of its rails'.
 #define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
 #define GUIDE_RAMP_PERCENT	84		//The brightness of a dropped kerb's slope, of 100 of what's level.
@@ -90,6 +91,15 @@ struct SGuideHit
 	int32		x;			//The fine cell.
 	int32		y;
 	int32		z;			//Less than 0 in the earth under a slope.
+	bool		bReveal;	//It's the side of the hole that a window's in.
+};
+
+
+//The panes that a line of sight has gone through, the nearest first.
+struct SSightGlass
+{
+	int32		iPanes;
+	SGlassPixel	asPanes[CS_Max];
 };
 
 
@@ -309,6 +319,14 @@ ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As CDepthPicture has it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetHitDepth(const SGuideHit* psHit) { return (psHit->iX + psHit->iY) * DEPTH_UNITS / GUIDE_ACROSS + 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsRailing(uint16 uiKind) { return (uiKind == FK_Railing) || (uiKind == FK_LandingRailing) || (uiKind == FK_WoodenLandingRailing); }
@@ -452,6 +470,7 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 struct SGuideWalls
 {
 	const SFacade*		apsFacades[GF_Max];
+	const SGlazing*		apsGlazing[CS_Max];		//Where they're seen through, or NULL.
 	const SFacadeLook*	psLook;		//How they are.
 	const SFacade*		psWall;		//That was last looked for by its kind alone,
 	uint16				uiWall;		//and the kind, or air.
@@ -463,6 +482,7 @@ struct SGuideWalls
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static const SGlazing* GetGlazingOf(const SFacade* psFacade) { return ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0)) ? &psFacade->sGlazing : NULL; }
 static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades, const SFacadeLook* psLook)
 {
 	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
@@ -477,6 +497,8 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 		psDest->apsFacades[GF_East] = pcFacades->Find(auiKinds);
 		GetFacadeKinds(psPattern, CS_South, auiKinds);
 		psDest->apsFacades[GF_South] = pcFacades->Find(auiKinds);
+		psDest->apsGlazing[CS_East] = GetGlazingOf(psDest->apsFacades[GF_East]);
+		psDest->apsGlazing[CS_South] = GetGlazingOf(psDest->apsFacades[GF_South]);
 	}
 }
 
@@ -782,11 +804,133 @@ static bool IsHitInRamp(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far a place is into one of a pattern's walls from its outside, in GUIDE_ACROSS, and which pixel of the wall it's behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetIntoWall(const SGuideHit* psHit, ECitySide eSide, int32* piAcross, int32* piDown)
+{
+	int32	iPast;
+
+	iPast = PATTERN_SIZE * GUIDE_ACROSS - 1;
+	*piAcross = ((eSide == CS_East) ? (iPast - psHit->iY) : psHit->iX) * FACADE_WIDTH / (iPast + 1);
+	*piDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
+	return iPast - ((eSide == CS_East) ? psHit->iX : psHit->iY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInWall(const SGuideHit* psHit, ECitySide eSide)
+{
+	return ((eSide == CS_East) ? psHit->x : psHit->y) == PATTERN_SIZE - 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddPane(SSightGlass* psGlass, const SGuideHit* psHit, ECitySide eSide, const SGlazing* psGlazing, int32 iAcross, int32 iDown)
+{
+	SGlassPixel*	psPane;
+
+	if ((psGlass != NULL) && (psGlass->iPanes < CS_Max))
+	{
+		psPane = &psGlass->asPanes[psGlass->iPanes];
+		psPane->uiSide = (uint8)eSide;
+		psPane->uiAcross = (uint8)iAcross;
+		psPane->uiDown = (uint8)(iDown + psGlazing->uiFirst);
+		psPane->uiDepth = (uint16)GetHitDepth(psHit);
+		psGlass->iPanes++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a line of sight ends in a cell of a wall that has windows, once it has gone into it: it goes in through the glass, and
+// then there's nothing in the wall but the sides of the hole, which are thinner than its cells.  What it goes through is added
+// to psGlass.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, SSightGlass* psGlass)
+{
+	const SGlazing*	psGlazing;
+	EGuideFace		eInto;
+	size			uiCell;
+	int32			iAcross;
+	int32			iDown;
+	int32			iInto;
+	int32			iStep;
+	int32			iSide;
+	bool			bGlass;
+
+	uiCell = psCell->uiCell & SIGHT_CELL_MASK;
+	eInto = psHit->eFace;
+	for (iStep = psCell->uiStep; (iStep > 0) && SetHitStep(psHit, uiSlope, sPlace.x, sPlace.y, iStep); iStep--)
+	{
+		if ((psHit->z < 0) || (GetFineIndex(psHit->x, psHit->y, psHit->z) != uiCell))
+		{
+			return false;
+		}
+		for (iSide = CS_East; iSide <= CS_South; iSide++)
+		{
+			psGlazing = psWalls->apsGlazing[iSide];
+			if ((psGlazing == NULL) || !IsInWall(psHit, (ECitySide)iSide))
+			{
+				continue;
+			}
+			iInto = GetIntoWall(psHit, (ECitySide)iSide, &iAcross, &iDown);
+			bGlass = psGlazing->IsGlass(iAcross, iDown);
+			if ((iStep == psCell->uiStep) && (eInto == ((iSide == CS_East) ? GF_East : GF_South)))
+			{
+				if (!bGlass)
+				{
+					return true;
+				}
+				AddPane(psGlass, psHit, (ECitySide)iSide, psGlazing, iAcross, iDown);
+			}
+			else if (!bGlass && (iInto < GLASS_REVEAL))
+			{
+				psHit->bReveal = true;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a cell is some of a wall that has windows, and what goes into it isn't on the top of one that's been cut off.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInWindowWall(const SGuideHit* psHit, const SGuideWalls* psWalls, const SFinePattern* psPattern, ERoomPart ePart)
+{
+	if (((psWalls->apsGlazing[CS_East] == NULL) || !IsInWall(psHit, CS_East)) && ((psWalls->apsGlazing[CS_South] == NULL) || !IsInWall(psHit, CS_South)))
+	{
+		return false;
+	}
+	if (psHit->eFace != GF_Top)
+	{
+		return true;
+	}
+	return (psHit->z == PATTERN_SIZE - 1) ? !IsFarPart(ePart) : (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] != FK_Air);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a line of sight ends in a cell that it goes into, and as what.  A hole in a fence is as if nothing was there: on a
 // slope it's looked for at each step in the cell, as its tops aren't level.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, bool* pbOverRamp)
+static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, const SGuideWalls* psWalls, ERoomPart ePart, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, bool* pbOverRamp, SSightGlass* psGlass)
 {
 	int32	iStep;
 	size	uiCell;
@@ -800,6 +944,7 @@ static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 	}
 	SetHitStep(psHit, uiSlope, sPlace.x, sPlace.y, psCell->uiStep);
 	psHit->eFence = FP_Hole;
+	psHit->bReveal = false;
 	psHit->eFace = (EGuideFace)((psCell->uiCell >> SIGHT_FACE_SHIFT) & SIGHT_FACE_MASK);
 	if (((psCell->uiCell & SIGHT_BRIM) != 0) && ((psHit->z == PATTERN_SIZE - 1) ? (GetFineKind(psHit->uiKind)->eClass == FC_Road) : (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] == FK_Air)))
 	{
@@ -810,6 +955,10 @@ static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 		return IsHitInRamp(psHit, psPattern, uiSlope, psCell, sPlace, pbOverRamp);
 	}
 	*pbOverRamp = false;
+	if ((psHit->z >= 0) && IsInWindowWall(psHit, psWalls, psPattern, ePart))
+	{
+		return IsHitInWindow(psHit, psWalls, uiSlope, psCell, sPlace, psGlass);
+	}
 	if ((psHit->z < 0) || !IsFence(psHit->uiKind))
 	{
 		return true;
@@ -830,24 +979,27 @@ static bool IsHitInCell(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first thing that a pixel shows that isn't air, or a hole in a fence.  False if there's none.
+// The first thing that a pixel shows that isn't air, glass or a hole in a fence.  False if there's none.  psGlass is what glass it's seen
+// through, and may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, const SSightLines* psLines, int32 x, int32 y)
+static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, const SGuideWalls* psWalls, ERoomPart ePart, uint8 uiSlope, int32 x, int32 y, SSightGlass* psGlass)
 {
 	const SSightCell*	psCell;
 	const SSightCell*	psEnd;
+	const SSightLines*	psLines;
 	const uint32*		puiPixel;
 	SInt32Vec2			sPlace;
 	bool				bOverRamp;
 
 	bOverRamp = false;
+	psLines = GetSightLines(uiSlope);
 	sPlace = GetSightPlace(uiSlope, x, y);
 	puiPixel = psLines->auiPixels.GetData() + (size)y * PICTURE_WIDTH + x;
 	psEnd = psLines->asCells.GetData() + puiPixel[1];
 	for (psCell = psLines->asCells.GetData() + puiPixel[0]; psCell < psEnd; psCell++)
 	{
-		if (IsHitInCell(psHit, psPattern, uiSlope, psCell, sPlace, &bOverRamp))
+		if (IsHitInCell(psHit, psPattern, psWalls, ePart, uiSlope, psCell, sPlace, &bOverRamp, psGlass))
 		{
 			return true;
 		}
@@ -931,6 +1083,10 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 	ARGB32	sColour;
 	int32	iBright;
 
+	if (psHit->bReveal)
+	{
+		return GetGuideColour(FK_WindowFrame, GetBrightness(FK_WindowFrame, psHit->eFace));
+	}
 	if (psHit->eFence != FP_Hole)
 	{
 		return GetGuideColour(psHit->uiKind, (psHit->eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
@@ -946,6 +1102,26 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The glass that a pixel's line of sight goes through, the farthest first as that's the order it's drawn in.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddPanes(SWallGlass* psDest, SSightGlass* psGlass, const SGuideWalls* psWalls, int32 x, int32 y)
+{
+	SGlassPixel*	psPane;
+
+	for (; (psDest != NULL) && (psGlass->iPanes > 0); psGlass->iPanes--)
+	{
+		psPane = &psGlass->asPanes[psGlass->iPanes - 1];
+		psPane->uiX = (uint8)x;
+		psPane->uiY = (uint8)y;
+		psDest->asGlazing[psPane->uiSide] = *psWalls->apsGlazing[psPane->uiSide];
+		psDest->asPixels.Add(psPane);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern's guide: its fine cells each as a block of its kind's
 // colour, lit from the upper left, with the joints of what's laid in
 // pieces.  Every pixel's line of sight is followed down through the cells
@@ -956,20 +1132,22 @@ static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern
 // pasSeen may be NULL; the kinds seen are added to it.  pcDepths may be too,
 // and is made the picture's size.  If pcFacades isn't, its painted walls
 // and ground are used: the walls that psWalls has, already turned, if the
-// pattern is only some of that.
+// pattern is only some of that.  Their windows' glass is left clear, or what's
+// behind it, and is added to psGlass if that isn't NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart, const SFacadeLook* psLook)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls, ERoomPart ePart, const SFacadeLook* psLook, SWallGlass* psGlass)
 {
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
 	SFacadeLook			sPlain;
 	SGuideHit			sHit;
-	const SSightLines*	psLines;
+	SSightGlass			sGlass;
 	const SFinePattern*	psPainted;
 	ARGB32				sColour;
 	int32				x;
 	int32				y;
+	bool				bHit;
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
 	psPainted = (psWalls != NULL) ? psWalls : &sTurned;
@@ -982,12 +1160,14 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 		pcDepths->Kill();
 		pcDepths->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	}
-	psLines = GetSightLines(uiSlope);
 	for (y = 0; y < pcDest->GetHeight(); y++)
 	{
 		for (x = 0; x < PICTURE_WIDTH; x++)
 		{
-			if (!FindGuideHit(&sHit, &sTurned, uiSlope, psLines, x, y))
+			sGlass.iPanes = 0;
+			bHit = FindGuideHit(&sHit, &sTurned, &sWalls, ePart, uiSlope, x, y, &sGlass);
+			AddPanes(psGlass, &sGlass, &sWalls, x, y);
+			if (!bHit)
 			{
 				continue;
 			}
@@ -1002,7 +1182,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 			}
 			if (pcDepths != NULL)
 			{
-				pcDepths->Set(x, y, (uint16)((sHit.iX + sHit.iY) * DEPTH_UNITS / GUIDE_ACROSS + 1));
+				pcDepths->Set(x, y, (uint16)GetHitDepth(&sHit));
 			}
 		}
 	}
@@ -1043,7 +1223,7 @@ void DrawTurnedGuides(CColourPicture* pacDest, int32 iTurns, const SFinePattern*
 	{
 		for (x = 0; x < PICTURE_WIDTH; x++)
 		{
-			if (!FindGuideHit(&sHit, &sTurned, uiSlope, GetSightLines(uiSlope), x, y))
+			if (!FindGuideHit(&sHit, &sTurned, &sWalls, RP_Max, uiSlope, x, y, NULL))
 			{
 				continue;
 			}

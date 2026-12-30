@@ -246,7 +246,7 @@ static int32 GetSort(uint32 uiOwn) { return (int32)(uiOwn % CHANGE_SORTS); }
 // One that nobody's known to be behind: it's used, or it never changes.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetWindowFrame(uint32 uiOwn, int32 iTick)
+int32 GetWindowFrame(uint32 uiOwn, int32 iTick)
 {
 	int32	iRound;
 	int32	iAt;
@@ -262,7 +262,7 @@ static int32 GetWindowFrame(uint32 uiOwn, int32 iTick)
 // A shop that's lit.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetShopFrame(uint32 uiOwn, int32 iTick)
+int32 GetShopFrame(uint32 uiOwn, int32 iTick)
 {
 	int32	iAt;
 
@@ -409,12 +409,12 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	case PC_Window:
 		if (psChange->uiRoom != CITY_NONE)
 		{
-			return (pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) == psPicture->bDark) ? 1 : 0;
+			return pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) ? 0 : 1;
 		}
-		return psPicture->bDark ? 0 : GetWindowFrame(uiOwn, iTick);
+		return GetWindowFrame(uiOwn, iTick);
 
 	case PC_Shop:
-		if ((psChange->uiRoom != CITY_NONE) ? !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) : psPicture->bDark)
+		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom))
 		{
 			return psPicture->iFrames - 1;
 		}

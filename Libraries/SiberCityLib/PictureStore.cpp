@@ -53,7 +53,6 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	masMade.Init();
 	mcMadeIndices.Init();
 	mauiParts.Init();
-	mauiLitWalls.Init();
 	mauiSlabKinds.Init();
 	szFinished.Init(mszDirectory.Text());
 	szFinished.Append(_FS_)->Append("Finished");
@@ -101,31 +100,8 @@ void CPictureStore::LookAtList(void)
 			uiParts |= ((psPicture->uiSlope == SLOPE_FLAT) && HasRoomPart(&sTurned, (ERoomPart)i)) ? 1 << i : 0;
 		}
 		mauiParts.Add(&uiParts);
-		*mauiLitWalls.Add() = HasLitWall(ui) ? 1 : 0;
 		*mauiSlabKinds.Add() = FindSlabKind(ui);
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CPictureStore::HasLitWall(size uiPicture)
-{
-	SPatternSides	sSides;
-	int32			i;
-
-	GetSides(&sSides, uiPicture);
-	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
-	{
-		if (IsLitGlass(sSides.auiEast[i]) || IsLitGlass(sSides.auiSouth[i]))
-		{
-			return true;
-		}
-	}
-	return false;
 }
 
 
@@ -143,7 +119,7 @@ const char* CPictureStore::GetDirectory(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Its index, and it's added if this is the first that's been asked for of
-// it.  Only its uiPicture, uiSlab, uiLook, uiWindows and uiPart are used.
+// it.  Only its uiPicture, uiSlab, uiLook and uiPart are used.
 //
 //////////////////////////////////////////////////////////////////////////
 size CPictureStore::FindMade(const SMadePicture* psMade)
@@ -166,14 +142,13 @@ size CPictureStore::FindMade(const SMadePicture* psMade)
 	sAdded = *psMade;
 	sAdded.uiShape = sAdded.uiPicture;
 	sAdded.uiWhole = sAdded.uiPicture;
-	if ((sAdded.uiPart != RP_Max) && ((sAdded.uiLook != LOOK_NONE) || (sAdded.uiWindows != 0)))
+	if ((sAdded.uiPart != RP_Max) && (sAdded.uiLook != LOOK_NONE))
 	{
 		sOther = sAdded;
 		sOther.uiPart = RP_Max;
 		sAdded.uiWhole = (uint32)FindMade(&sOther);
 		sOther = sAdded;
 		sOther.uiLook = LOOK_NONE;
-		sOther.uiWindows = 0;
 		sAdded.uiShape = (uint32)FindMade(&sOther);
 	}
 	uiIndex = (uint32)masPictures.NumElements();
@@ -205,7 +180,7 @@ size CPictureStore::GetMadeLook(SFacadeLook* psDest, size uiPicture)
 		return uiPicture;
 	}
 	psMade = GetMade(uiPicture);
-	psDest->Init(psMade->uiLook, psMade->uiWindows);
+	psDest->Init(psMade->uiLook);
 	if (psMade->uiSlab != 0)
 	{
 		psDest->uiLaidKind = *mauiSlabKinds.Get(psMade->uiPicture);
@@ -222,7 +197,7 @@ size CPictureStore::GetMadeLook(SFacadeLook* psDest, size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 uint64 CPictureStore::GetMadeKey(const SMadePicture* psMade)
 {
-	return (uint64)psMade->uiPicture << 32 | (uint64)psMade->uiSlab << 16 | (uint64)psMade->uiLook << 8 | (uint64)psMade->uiWindows << 4 | psMade->uiPart;
+	return (uint64)psMade->uiPicture << 32 | (uint64)psMade->uiSlab << 16 | (uint64)psMade->uiLook << 8 | psMade->uiPart;
 }
 
 
@@ -367,7 +342,6 @@ void CPictureStore::Kill(void)
 	masPictures.Kill();
 	mcProps.Kill();
 	mauiSlabKinds.Kill();
-	mauiLitWalls.Kill();
 	mauiParts.Kill();
 	mcMadeIndices.Kill();
 	masMade.Kill();
@@ -669,8 +643,7 @@ bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, S
 //////////////////////////////////////////////////////////////////////////
 //
 // The same, but as it's shown there: ground that has slabs with the part of
-// one that's laid there, and a building's walls in its look, any lit window
-// one of those it might be by its place.
+// one that's laid there, and a building's walls in its look.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace)
@@ -690,10 +663,6 @@ bool CPictureStore::FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPictu
 	if (!IsFinished(*puiPicture))
 	{
 		sMade.uiLook = mpcGrid->GetPattern(x, y, iLevel).uiLook;
-		if ((sMade.uiLook != LOOK_NONE) && (*mauiLitWalls.Get(*puiPicture) != 0))
-		{
-			sMade.uiWindows = GetWindowsAt(x, y, (iLevel - mpcGrid->GetGroundLevel(x, y)) / LEVELS_IN_STOREY);
-		}
 	}
 	if ((sMade.uiSlab != 0) || (sMade.uiLook != LOOK_NONE))
 	{
@@ -860,37 +829,61 @@ void CPictureStore::DrawTurnedFans(CColourPicture* pacDest, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it has a window that's on a wall that's painted with a light behind it and without, and which it is.
+// Whether some of one of its walls is seen through.  A finished picture's glass is as it was painted.
 //
 //////////////////////////////////////////////////////////////////////////
-EWindowLight CPictureStore::GetWindowLight(size uiPicture)
+bool CPictureStore::HasGlass(size uiPicture)
 {
 	SPatternSides	sSides;
-	EWindowLight	eLight;
+	const SFacade*	psEast;
+	const SFacade*	psSouth;
 
-	if (IsFinished(GetListed(uiPicture)))
+	if (IsProp(uiPicture) || IsFinished(GetListed(uiPicture)))
 	{
-		return WL_None;
+		return false;
 	}
 	GetSides(&sSides, uiPicture);
-	eLight = mcFacades.GetWindowLight(sSides.auiEast);
-	return (eLight != WL_None) ? eLight : mcFacades.GetWindowLight(sSides.auiSouth);
+	psEast = mcFacades.Find(sSides.auiEast);
+	psSouth = mcFacades.Find(sSides.auiSouth);
+	return ((psEast != NULL) && (psEast->sGlazing.uiBoxes != 0)) || ((psSouth != NULL) && (psSouth->sGlazing.uiBoxes != 0));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With its light out if it's lit, and lit if it isn't.
+// Where its glass is.  Nothing's added to it for a picture that has none.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture)
+void CPictureStore::FindGlass(SWallGlass* psDest, size uiPicture)
 {
-	SFacadeLook	sLook;
+	CColourPicture	cGuide;
+	SCityPicture*	psPicture;
+	SFinePattern	sTurned;
+	SFinePattern	sSome;
 
-	uiPicture = GetMadeLook(&sLook, uiPicture);
-	sLook.bSwitched = true;
-	DrawGuideOf(pcDest, uiPicture, NULL, &sLook);
+	if (!HasGlass(uiPicture))
+	{
+		return;
+	}
+	psPicture = mpcList->Get(GetListed(uiPicture));
+	GetTurned(&sTurned, GetListed(uiPicture));
+	sSome = sTurned;
+	if (IsPart(uiPicture))
+	{
+		MakeRoomPart(&sSome, &sTurned, (ERoomPart)GetMade(uiPicture)->uiPart);
+	}
+	cGuide.Init();
+	DrawGuide(&cGuide, &sSome, 0, psPicture->uiSlope, NULL, NULL, &mcFacades, &sTurned, IsPart(uiPicture) ? (ERoomPart)GetMade(uiPicture)->uiPart : RP_Max, NULL, psDest);
+	cGuide.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shop's shutter in one of its style's looks, GLASS_WIDTH by GLASS_HEIGHT, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+const ARGB32* CPictureStore::GetShutter(uint8 uiStyle, uint8 uiLook) { return mcFacades.GetShutter(uiStyle, GetLookSheet(uiLook)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1071,7 +1064,7 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	}
 	cGuide.Init();
 	psPicture = mpcList->Get(uiPicture);
-	DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, pcDest);
+	DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, pcDest, &mcFacades);
 	cGuide.Kill();
 	if (IsFinished(uiPicture))
 	{

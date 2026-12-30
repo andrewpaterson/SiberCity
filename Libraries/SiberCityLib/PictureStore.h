@@ -51,7 +51,6 @@ struct SMadePicture
 	uint32		uiWhole;		//The one it's some of, if it's a part.
 	uint16		uiSlab;			//CGroundSlabs' part and 1, or 0.
 	uint8		uiLook;			//BuildingLooks.h's.
-	uint8		uiWindows;		//Which of the ways its lit windows are painted.
 	uint8		uiPart;			//ERoomPart, or RP_Max for all of it.
 };
 
@@ -69,7 +68,7 @@ struct SPatternSides
 //are ever seen.
 //
 //Last are those that are made from the list's when they're first found: ground and roofs with a slab's part on them, walls in
-//their building's look with one of a number of windows, and parts of what has rooms in it (RoomParts.h).  A city has many
+//their building's look, some with holes for their windows' glass, and parts of what has rooms in it (RoomParts.h).  A city has many
 //thousands and few are ever seen, so there are more pictures as more of the city is, and each is drawn when it's first asked
 //for.  Only FindShownCell and FindPart give one of these; FindCell gives the list's.
 //
@@ -88,7 +87,6 @@ protected:
 	CArrayTemplate<SMadePicture>		masMade;
 	CHashMapTemplate<uint64, uint32>	mcMadeIndices;	//By GetMadeKey.
 	CArrayTemplate<uint8>				mauiParts;		//Of each of the list's, a bit for each ERoomPart it has.
-	CArrayTemplate<uint8>				mauiLitWalls;	//And whether it has a lit window that's seen from outside.
 	CArrayTemplate<uint16>				mauiSlabKinds;	//Of each of the list's, the kind of its ground that has slabs, or air.
 	CChars								mszDirectory;
 	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
@@ -122,8 +120,9 @@ public:
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
 	void			DrawTurnedFans(CColourPicture* pacDest, size uiPicture);
-	EWindowLight	GetWindowLight(size uiPicture);
-	void			DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture);
+	bool			HasGlass(size uiPicture);
+	void			FindGlass(SWallGlass* psDest, size uiPicture);
+	const ARGB32*	GetShutter(uint8 uiStyle, uint8 uiLook);
 	uint8			GetDoorSides(size uiPicture);
 	uint8			GetShutterSides(size uiPicture);
 	bool			HasDoubleDoor(size uiPicture, ECitySide eSide);
@@ -152,7 +151,6 @@ protected:
 	bool			LoadFinished(size uiPicture);
 	uint16			FindSlabKind(size uiPicture);
 	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
-	bool			HasLitWall(size uiPicture);
 	size			FindMade(const SMadePicture* psMade);
 	uint64			GetMadeKey(const SMadePicture* psMade);
 	size			GetFirstMade(void);
