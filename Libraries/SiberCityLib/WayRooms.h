@@ -26,6 +26,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LiftCars.h"
 
 
+#define HEADING_NONE	0xff
+
+
 //How someone's getting along.
 enum EWalkLeg
 {
@@ -111,7 +114,9 @@ struct SCityWalker
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
-	uint8						uiFacing;	//ECitySide.
+	uint8						uiFacing;	//ECitySide, the nearest to the way that they're going: what's at their side goes by it.
+	uint8						uiHeading;	//The way that they're drawn facing, of VEHICLE_HEADINGS, once they've turned to it,
+	uint8						uiTurned;	//and how far round they are by now.  HEADING_NONE if they were put where they are and have nothing to turn from.
 	bool						bRunning;	//Whatever it takes out of them: they're after somebody, or get away, or go to somebody's aid.
 	uint8						uiHaste;	//EWalkHaste: they run for as long as they've breath, where there's room.
 	bool						bJogs;		//They're out for a jog, and not for a walk.

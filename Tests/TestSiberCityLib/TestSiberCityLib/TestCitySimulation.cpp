@@ -864,7 +864,7 @@ static void TestPreview(CAreaMovers* pcMovers, CPeoplePictures* pcPictures, Ptr<
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's out is turned in a preview as they're turned in the city, and they're the same there pixel for pixel but where
+// Whoever's out is turned in a preview as they're turned in the city, all twelve ways, and they're the same there pixel for pixel but where
 // something's in front of them, in the light of a sign too.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -879,8 +879,8 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 	SInt32Vec2		sFeet;
 	SInt32Vec2		sAt;
 	size			uiAt;
-	uint8			uiFaced;
-	uint8			auiSeen[CS_Max];
+	uint8			uiTurned;
+	uint8			auiSeen[VEHICLE_HEADINGS];
 	int32			iSame;
 	int32			iSeen;
 	int32			i;
@@ -890,16 +890,16 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
 	memset(auiSeen, 0, sizeof(auiSeen));
 	psWalker = pcSimulation->GetBehaviour()->GetWalkers()->Get(uiWho);
-	uiFaced = psWalker->uiFacing;
-	for (i = 0; i < CS_Max; i++)
+	uiTurned = psWalker->uiTurned;
+	for (i = 0; i < VEHICLE_HEADINGS; i++)
 	{
-		psWalker->uiFacing = (uint8)i;
+		psWalker->uiTurned = (uint8)i;
 		AssertTrue(pcSimulation->GetBehaviour()->GetPeopleShown()->GetShown(uiWho, &sShown));
-		auiSeen[sShown.uiFacing] = 1;
+		auiSeen[(sShown.uiFacing * VEHICLE_HEADINGS_A_SIDE + sShown.iTwist + VEHICLE_HEADINGS) % VEHICLE_HEADINGS] = 1;
 		DrawMovers(pArea, pcMovers, pcSimulation);
 		pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, TEST_PREVIEW_GROUND);
 		pcPictures->Restart();
-		psPicture = pcPictures->Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, sShown.uiWalked / GetFrameUnits(sShown.ePose), sShown.eCarried);
+		psPicture = pcPictures->Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, sShown.uiWalked / GetFrameUnits(sShown.ePose), sShown.eCarried, sShown.iTwist);
 		sFeet = GetMoverPlace(pArea, sShown.sPlace);
 		KeepColours(pArea->GetImage(), &auiArea);
 		KeepColours(pImage, &auiPreview);
@@ -927,8 +927,11 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 		auiPreview.Kill();
 		auiArea.Kill();
 	}
-	psWalker->uiFacing = uiFaced;
-	AssertInt(CS_Max, auiSeen[CS_North] + auiSeen[CS_East] + auiSeen[CS_South] + auiSeen[CS_West]);
+	psWalker->uiTurned = uiTurned;
+	for (i = 0; i < VEHICLE_HEADINGS; i++)
+	{
+		AssertInt(1, auiSeen[i]);
+	}
 }
 
 

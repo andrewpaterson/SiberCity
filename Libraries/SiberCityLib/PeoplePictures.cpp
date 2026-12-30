@@ -283,6 +283,14 @@ static uint8 GetHeadFrame(EPersonPose ePose)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they go with their arms still.  Those aren't painted turned, but whoever stands with theirs down is, and that's nearly the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsStrolling(EPersonPose ePose) { return (ePose == PO_Dawdling) || (ePose == PO_WalkingInPockets) || (ePose == PO_DawdlingInPockets); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The hips are where the legs' painting has them, and the head's where the top's has its own.  A pack that nobody's
 // painted with is the modelled one.
 //
@@ -294,6 +302,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	SPersonJoint		sHead;
 	uint8				uiLegs;
 	uint8				uiTop;
+	uint8				uiArms;
 	uint8				uiTurned;
 	uint8				uiBuild;
 
@@ -301,10 +310,9 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
 	uiTop = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
 	uiTurned = (iTwist == 0) ? (uint8)TURNED_NONE : (uint8)(uiFace * 2 + (((iTwist > 0) != bMirror) ? 1 : 0));		//In a mirror right's left.
-	if ((uiTurned != TURNED_NONE) && !mcPaintings.IsTurned(psPainted, uiTurned, uiLegs, uiTop, GetHeadFrame(ePose)))
-	{
-		uiTurned = TURNED_NONE;
-	}
+	uiArms = (IsStrolling(ePose) && !mcPaintings.HasTurned(psPainted->auiPaintings[PP_Top], PP_Top, uiTurned, uiTop)) ? gasPaintingPoses[PO_Standing].uiArms : uiTop;
+	uiTurned = mcPaintings.IsTurned(psPainted, uiTurned, uiLegs, uiArms, GetHeadFrame(ePose)) ? uiTurned : (uint8)TURNED_NONE;
+	uiTop = (uiTurned != TURNED_NONE) ? uiArms : uiTop;
 	if (uiTurned != TURNED_NONE)
 	{
 		sHips = mcPaintings.GetTurnedJoints(psPainted->auiPaintings[PP_Legs], uiTurned, uiLegs)->sHips;

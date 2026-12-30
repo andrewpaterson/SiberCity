@@ -125,6 +125,7 @@ bool			GetCarrierPart(CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, S
 uint8			GetCarrierDoors(int32 iStood, int32 iStands);
 bool			GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked);
 SInt32Vec3		GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, uint8 uiHeading);
+uint8			GetHeadingSide(uint8 uiHeading);
 uint8			GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading);
 int8			GetCarrierTwist(uint8 uiHeading);
 

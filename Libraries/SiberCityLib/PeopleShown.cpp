@@ -696,6 +696,18 @@ void CPeopleShown::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The nearest of the four ways that they've been going, for what people are only painted at from those.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::ShowSquare(uint16 uiWho, SPersonShown* psDest)
+{
+	psDest->uiFacing = mpcWalkers->Get(uiWho)->uiFacing;
+	psDest->iTwist = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who has stopped on their way: at a stop, at a lift, or behind others.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -705,6 +717,7 @@ void CPeopleShown::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 
 	if (ShowTalk(uiWho, puiPose, psDest))
 	{
+		psDest->iTwist = 0;
 		return;
 	}
 	uiStood = mpcWalkers->Get(uiWho)->uiStood;
@@ -712,6 +725,7 @@ void CPeopleShown::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 	{
 		return;
 	}
+	ShowSquare(uiWho, psDest);
 	if ((psDest->eCarried == TH_None) && IsSmokingNow(uiWho, uiStood))
 	{
 		ShowSmoke(uiWho, puiPose, psDest);
@@ -802,7 +816,12 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	uiPose = mpcWalkers->IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
 	psDest->sPlace = psWalker->sPlace;
 	psDest->sPlace.z -= psWalker->sPassing.iDown;
-	psDest->uiFacing = psWalker->uiFacing;
+	psDest->uiFacing = GetHeadingSide(mpcWalkers->GetHeadingShown(uiWho));
+	psDest->iTwist = GetCarrierTwist(mpcWalkers->GetHeadingShown(uiWho));
+	if (IsPushing(uiWho) || (psWalker->sPassing.uiState == PS_Blocked))
+	{
+		ShowSquare(uiWho, psDest);		//There are only four pictures of a stretcher, and of somebody's arms as they argue.
+	}
 	psDest->iStorey = mpcWalkers->GetStoreyShown(uiWho);
 	psDest->bRaised = mpcWalkers->IsOnRide(psWalker) || mpcWalkers->IsClimbing(uiWho);
 	psDest->uiWalked = psWalker->uiWalked;
@@ -1293,6 +1312,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 	psDest->iStorey = sWalk.iStorey;
 	psDest->uiGlassLift = sWalk.bGlass ? sWalk.uiCore : (uint16)CITY_NONE;
 	psDest->uiFacing = (uint8)(sWalk.bOut ? eOut : GetOppositeSide(eOut));
+	psDest->iTwist = 0;
 	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(sWalk.bStands ? CPO_Standing : CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 	psDest->uiWalked += (uint32)(abs(sWalk.sPlace.x - mpcWalkers->Get(uiWho)->sPlace.x) + abs(sWalk.sPlace.y - mpcWalkers->Get(uiWho)->sPlace.y));
 	psDest->bHeld = false;
@@ -1320,6 +1340,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{
 		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
+		psDest->iTwist = 0;
 		psDest->uiSmoke = SK_None;
 		psDest->bInside = false;
 		psDest->bOn = false;

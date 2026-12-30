@@ -249,7 +249,7 @@ bool CCityWalkers::TakeOut(SCityWalker* psWalker)
 	}
 	if (psWalker->uiWaited == 0)
 	{
-		FaceTo(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCallTo));
+		FaceSquare(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCallTo));
 	}
 	psWalker->uiWaited++;
 	mpcDrives->GetDoors()->Want(psLeg->uiLine, VD_Back);
@@ -312,7 +312,7 @@ void CCityWalkers::Drive(SCityWalker* psWalker)
 		}
 		psWalker->uiStep--;
 		psWalker->uiLeg = WK_GettingIn;
-		FaceTo(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCall));
+		FaceSquare(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCall));
 		return;
 	case WK_GettingIn:
 		GetIn(psWalker);

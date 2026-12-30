@@ -267,7 +267,7 @@ bool CCityWalkers::ClimbToStop(SCityWalker* psWalker)
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
 	if (psWalker->uiStep == pcRides->NumTurns(uiStop) - 1)
 	{
-		psWalker->uiFacing = pcRides->GetStop(uiStop)->uiFacing;
+		SetSide(psWalker, pcRides->GetStop(uiStop)->uiFacing);
 		return true;
 	}
 	psWalker->uiStep++;

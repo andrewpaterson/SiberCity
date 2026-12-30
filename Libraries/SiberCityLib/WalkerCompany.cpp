@@ -173,6 +173,7 @@ void CCityWalkers::KeepBeside(uint16 uiWho)
 	psWalker->uiWalked += (uint32)Lesser(iFar, iPace);
 	psWalker->uiStood = (Lesser(iFar, iPace) > 0) ? 0 : psWalker->uiStood;	//Tick only knows of those who go by themselves.
 	psWalker->uiFacing = psWith->uiFacing;
+	psWalker->uiHeading = psWith->uiHeading;
 	psWalker->sPlace.Init(sTo.x, sTo.y, psWith->sPlace.z);
 	psWalker->sPassing.sAside.Init(0, 0);		//They're on a line of their own until they've caught up.
 	if (iFar <= BESIDE_CATCH)

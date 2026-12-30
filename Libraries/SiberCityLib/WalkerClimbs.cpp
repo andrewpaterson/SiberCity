@@ -135,7 +135,7 @@ void CCityWalkers::Climb(SCityWalker* psWalker)
 		}
 		else
 		{
-			FaceTo(psWalker, *psWalker->asClimb.Tail());		//Up a ladder.
+			FaceSquare(psWalker, *psWalker->asClimb.Tail());		//Up a ladder.
 		}
 	}
 }

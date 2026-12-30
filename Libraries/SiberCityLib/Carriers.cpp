@@ -396,12 +396,13 @@ SInt32Vec3 GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest of the four sides to the way that they face.
+// The nearest of the four sides to a heading, and to the way that whoever's in a place faces.
 //
 //////////////////////////////////////////////////////////////////////////
+uint8 GetHeadingSide(uint8 uiHeading) { return (uint8)((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) / VEHICLE_HEADINGS_A_SIDE % CS_Max); }
 uint8 GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading)
 {
-	return (uint8)(((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) / VEHICLE_HEADINGS_A_SIDE + psPlace->uiTurn) % CS_Max);
+	return (uint8)((GetHeadingSide(uiHeading) + psPlace->uiTurn) % CS_Max);
 }
 
 

@@ -156,8 +156,10 @@ taken out of her steps from in front, as it lay on her shoulder whoever's head s
 `PaintedEveryone.cpp` mends what's left over after they're cut up: a hand that hung over their thighs, or an arm beside them, when they
 walk holding something; hair that swung out behind; and what was filled in behind a head and shows past a smaller one.
 
-The game only turns people twelve ways where a vehicle does. Walkers go along the streets' two directions, and whoever fights or
-talks faces the nearest of four sides (`uiFacing` is an `ECitySide`), so it's in the aisle of a bus or a train that the other eight are for.
+The game turns people twelve ways as they walk (`uiHeading` of an `SCityWalker`) and as they ride in a vehicle. Whoever fights, talks or
+pushes a stretcher, or has stood still for a while, faces the nearest of four sides (`uiFacing` is an `ECitySide`). Nobody's painted turned with
+their hands in their pockets, or with their arms as still as they are when they dawdle, so between the four sides they have the arms of
+whoever stands with them down.
 
 ## The gangs' colours
 

@@ -190,6 +190,7 @@ public:
 	bool			IsInCar(uint16 uiWho);
 	CLiftCars*		GetLifts(void);
 	uint8			FindLook(uint16 uiWho);
+	uint8			GetHeadingShown(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
 	int32			GetStoreyShown(uint16 uiWho);
@@ -320,6 +321,9 @@ protected:
 	void			StandAside(SCityWalker* psWalker);
 	void			EndAside(SCityWalker* psWalker);
 	void			FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace);
+	void			FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace);
+	void			SetSide(SCityWalker* psWalker, uint8 uiSide);
+	void			TurnOn(SCityWalker* psWalker);
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	void			TakeRound(SCityWalker* psWalker, SPlace sFrom);

@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
+#include "SiberCityLib/MoverOrder.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -39,6 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PASSING_THROUGH		48		//Two whose middles are nearer than this are in one place.
 #define PASSING_BRUSH		2		//Ticks that two who squeeze past each other in a narrow way may be a little nearer than that.
 #define STREET_LONG			14		//Game cells.
+#define CORNER_TRIPS		6
 #define MEETINGS_MINUTES	150		//Of an evening: until some have given up on a way.
 #define JAMMED_MINUTES		30
 #define STRAIGHT_TRIES		400
@@ -61,6 +63,8 @@ struct SPassingRun
 	int32	iTooFast;
 	int32	iNearest;		//That any two got who weren't setting off or there.
 	int32	iSqueezes;
+	int32	iJumps;			//Times that anybody was drawn turning by more than 30 degrees in a tick.
+	uint32	uiWays;			//Those of VEHICLE_HEADINGS that they were drawn facing, a bit each.
 };
 
 
@@ -97,6 +101,9 @@ static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint1
 	SCityWalker*			psOther;
 	SInt32Vec3				asBefore[PASSING_MOST];
 	uint8					auiFacing[PASSING_MOST];
+	uint8					auiHeading[PASSING_MOST];
+	uint8					uiHeading;
+	uint8					uiRound;
 	uint16					ui;
 	uint16					uiOther;
 	int32					iFar;
@@ -128,6 +135,11 @@ static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint1
 				continue;
 			}
 			psRun->iTurns += ((auiFacing[ui] != 0xff) && (auiFacing[ui] != psWalker->uiFacing)) ? 1 : 0;
+			uiHeading = pcWalkers->GetHeadingShown(ui);
+			uiRound = (uint8)((auiFacing[ui] != 0xff) ? (uiHeading + VEHICLE_HEADINGS - auiHeading[ui]) % VEHICLE_HEADINGS : 0);
+			psRun->iJumps += ((uiRound > 1) && (uiRound < VEHICLE_HEADINGS - 1)) ? 1 : 0;
+			psRun->uiWays |= 1u << uiHeading;
+			auiHeading[ui] = uiHeading;
 			auiFacing[ui] = psWalker->uiFacing;
 			iFar = GetWalkFar(psWalker->sPlace, asBefore[ui]);
 			psRun->iTooFast += ((iFar > psWalker->uiPace) && (iFar < 2 * TRAFFIC_CELL)) ? 1 : 0;
@@ -328,6 +340,40 @@ static void TestPassingInStreet(STestPassing* psCity)
 }
 
 
+/** Whoever goes from one street to another turns 30 degrees at a time on the way, and by the end of some of those has faced all twelve ways. **/
+static void TestTurningCorners(STestPassing* psCity)
+{
+	SPassingRun	sRun;
+	SInt32Vec2	sCell;
+	SPlace		sFrom;
+	SPlace		sTo;
+	uint32		uiWays;
+	int32		iTrips;
+
+	uiWays = 0;
+	iTrips = 0;
+	sCell.Init(0, 0);
+	AssertTrue(FindStreet(psCity, &sCell));
+	sFrom = GetStreetPlace(sCell);
+	for (sCell.y += 9; (iTrips < CORNER_TRIPS) && FindStreet(psCity, &sCell); sCell.y += 9)
+	{
+		sTo = GetStreetPlace(SInt32Vec2(sCell.x + (iTrips % 2) * STREET_LONG, sCell.y));
+		RunPassing(psCity, &sFrom, &sTo, 1, &sRun);
+		AssertInt(1, sRun.iThere);
+		AssertInt(0, sRun.iJumps);
+		uiWays |= sRun.uiWays;
+		RunPassing(psCity, &sTo, &sFrom, 1, &sRun);
+		AssertInt(1, sRun.iThere);
+		AssertInt(0, sRun.iJumps);
+		uiWays |= sRun.uiWays;
+		sFrom = sTo;
+		iTrips++;
+	}
+	AssertTrue(iTrips > 2);
+	AssertInt((1 << VEHICLE_HEADINGS) - 1, (int32)uiWays);
+}
+
+
 /** Two dozen who cross each other's ways all get where they're going, and nobody walks through somebody who comes the other way. **/
 static void TestPassingAtCrossroads(STestPassing* psCity)
 {
@@ -352,6 +398,7 @@ static void TestPassingAtCrossroads(STestPassing* psCity)
 		RunPassing(psCity, asFrom, asTo, 24, &sRun);
 		AssertInt(24, sRun.iThere);
 		AssertInt(0, sRun.iTooFast);
+		AssertInt(0, sRun.iJumps);
 		AssertTrue(sRun.iHeadOn <= 2);
 		sCell.y += 5;
 	}
@@ -596,6 +643,42 @@ static void TestHomePastJam(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody faces the nearest of the twelve ways to where they're going, and keeps to it until another is well nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTwelveWays(STestPassing* psCity)
+{
+	SCityWalker*	psWalker;
+	SInt32Vec3		sPlace;
+	SInt32Vec2		sForward;
+	uint8			uiHeading;
+
+	psWalker = psCity->cWalkers.Get(0);
+	sPlace = psWalker->sPlace;
+	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+	{
+		sForward = GetMoverForward(uiHeading);
+		psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x + sForward.x * 9, sPlace.y + sForward.y * 9, 0));
+		AssertInt(uiHeading, psWalker->uiHeading);
+	}
+	psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x, sPlace.y - 500, 0));
+	AssertInt(0, psWalker->uiHeading);
+	psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x + 171, sPlace.y - 470, 0));		//20 degrees round,
+	AssertInt(0, psWalker->uiHeading);
+	psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x + 195, sPlace.y - 460, 0));		//23,
+	AssertInt(1, psWalker->uiHeading);
+	AssertInt(CS_North, psWalker->uiFacing);
+	psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x + 87, sPlace.y - 492, 0));			//10,
+	AssertInt(1, psWalker->uiHeading);
+	psCity->cWalkers.FaceWhat(0, SInt32Vec3(sPlace.x + 70, sPlace.y - 495, 0));			//and 8.
+	AssertInt(0, psWalker->uiHeading);
+	psCity->cWalkers.FaceWhat(0, sPlace);
+	AssertInt(0, psWalker->uiHeading);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -613,6 +696,8 @@ void TestCityPassing(void)
 	TestStraightLines(psCity);
 	TestPassingInStreet(psCity);
 	TestPassingAtCrossroads(psCity);
+	TestTurningCorners(psCity);
+	TestTwelveWays(psCity);
 	TestPassingAtDoors(psCity);
 	TestPassingWayRound(psCity);
 	TestCityMeetings(&psCity->cMaker);
