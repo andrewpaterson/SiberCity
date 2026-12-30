@@ -38,7 +38,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_MUG_SEEN		12		//Game cells around that are watched.
 #define TEST_MUG_MOVED		2		//Game cells that somebody could've gone since the minute before.
 #define TEST_THEFTS			12		//From shops, as many as there's time for in a day,
-#define TEST_THEFTS_LEAST	8		//and at least so many.
+#define TEST_THEFTS_LEAST	8		//and at least so many,
+#define TEST_THEFT_DAYS		3		//in each of so many: in one it may be that nobody keeps what they took.
 #define TEST_THEFT_WAIT		150		//Minutes until one's over.
 #define TEST_BURGLARIES		10
 #define TEST_BURGLE_WAIT	240		//Minutes until one's over.
@@ -245,28 +246,32 @@ static bool PassShopTheft(Ptr<CCitySimulation> pSimulation, bool bWatched, STest
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About half or more come away with something from a shop that's open, and some are run after.
+// In a few towns that began at different times about half or more come away with something from a shop that's open, and some are run after.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestShopThefts(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestThefts				sSeen;
+	int32					iDay;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60, (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
 	memset(&sSeen, 0, sizeof(STestThefts));
-	for (i = 0; (i < TEST_THEFTS) && PassShopTheft(pSimulation, (i & 1) != 0, &sSeen); i++)
+	for (iDay = 0; iDay < TEST_THEFT_DAYS; iDay++)
 	{
+		pSimulation = OPMalloc<CCitySimulation>(pcMaker, (uint16)(9 * 60 + iDay * 15), (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
+		for (i = 0; (i < TEST_THEFTS) && PassShopTheft(pSimulation, (i & 1) != 0, &sSeen); i++)
+		{
+		}
+		pSimulation = NULL;
+		ORoot()->RemoveAll();
 	}
 	gcLogger.Info2("Of ", IntToString(sSeen.iBegun), " in shops ", IntToString(sSeen.iTaken), " came away with something, ", IntToString(sSeen.iKept), " have it still, and ", IntToString(sSeen.iChased), " were run after", NULL);
-	AssertTrue(sSeen.iBegun >= TEST_THEFTS_LEAST);
+	AssertTrue(sSeen.iBegun >= TEST_THEFTS_LEAST * TEST_THEFT_DAYS);
 	AssertInt(0, sSeen.iWrong);
 	AssertTrue(sSeen.iTaken * 5 > sSeen.iBegun * 2);
 	AssertTrue(sSeen.iKept > 0);
 	AssertTrue((sSeen.iChased > 0) && (sSeen.iChased < sSeen.iTaken));
-	pSimulation = NULL;
-	ORoot()->RemoveAll();
 }
 
 

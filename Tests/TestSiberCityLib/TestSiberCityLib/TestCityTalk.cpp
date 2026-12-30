@@ -65,7 +65,8 @@ static void TestTalking(CCityMaker* pcMaker)
 	int32					iHeld;
 	int32					iStuck;
 	int32					iLiked;
-	int32					iWentOn;
+	int32					iOver;		//Of those in the street,
+	int32					iWentOn;	//and those of them who were on their way again then.
 	bool					bTalks;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, TALKS_PEOPLE);
@@ -83,6 +84,7 @@ static void TestTalking(CCityMaker* pcMaker)
 	iHeld = 0;
 	iStuck = 0;
 	iLiked = 0;
+	iOver = 0;
 	iWentOn = 0;
 	for (iTick = 0; iTick < TALKS_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
@@ -96,6 +98,7 @@ static void TestTalking(CCityMaker* pcMaker)
 			if ((uiBefore == 1) && (*auiWas.Get(uiWho) != 1))
 			{
 				iStuck += (pcWalkers->IsStill(uiWho) && (pcPeople->GetOnlooker(uiWho)->uiDoes == OL_Nothing)) ? 1 : 0;
+				iOver++;
 				iWentOn += pcWalkers->IsWalking(uiWho) ? 1 : 0;
 			}
 			if (!bTalks)
@@ -132,7 +135,7 @@ static void TestTalking(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iStreet / 2), " talks on the way and ", IntToString(iBeside / 2), " where they were, ", IntToString(iLiked), " of whom like the other; ticks: ", IntToString(iAlone), " alone, ", IntToString(iFar), " too far off, ",
 		IntToString(iLong), " too long, ", IntToString(iWrong), " asleep or a baby, ", IntToString(iHeld), " not standing still.  ", NULL);
-	gcLogger.Info2(IntToString(iAway), " look away; ", IntToString(iWentOn), " went on afterwards and ", IntToString(iStuck), " still stand there", NULL);
+	gcLogger.Info2(IntToString(iAway), " look away; ", IntToString(iWentOn), " of ", IntToString(iOver), " went on afterwards and ", IntToString(iStuck), " still stand there", NULL);
 	AssertTrue(iStreet > 10);
 	AssertTrue(iBeside > 60);
 	AssertInt(0, iAlone);
@@ -143,7 +146,8 @@ static void TestTalking(CCityMaker* pcMaker)
 	AssertInt(0, iAway);
 	AssertInt(0, iStuck);
 	AssertTrue(iLiked * 4 >= (iStreet + iBeside) * 3);
-	AssertTrue(iWentOn * 10 >= iStreet * 8);
+	AssertTrue(iOver > 20);
+	AssertTrue(iWentOn * 10 >= iOver * 8);
 	auiWas.Kill();
 	pSimulation = NULL;
 }
