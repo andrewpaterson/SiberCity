@@ -53,6 +53,7 @@ enum EFanSwitch
 	FS_Hot,			//It does itself when it's hot,
 	FS_InUse,		//or when it's hot where somebody is.
 	FS_Shop,		//While its shop's open.
+	FS_Work,		//While anybody works in the room.
 };
 
 

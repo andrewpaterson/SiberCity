@@ -480,6 +480,9 @@ Part 3, fans and people:
 
 From your answers of 2026-12-30, to build when you say so:
 28. Fans in the walls of works run while anybody works in the room, and stop when they leave.
+    BUILT 2026-12-30: of the city's 513, 190 to 330 are on at any hour, for about 40 minutes each. 399 are in warehouses and
+    91 in garages. Factory floors, assembly halls and workshops have none in their walls. Nobody's posted in the turbine
+    hall or the pump rooms, so their 17 stay off.
 29. The 12 galleys without an outside wall get an extractor, with a duct to a vent on the roof. It's switched on as a fan in
     a wall is, and the smoke comes out as a wisp on the roof. The extractor and the vent need drawing.
 30. Cookers and hotplates only glow while somebody cooks at them. The glow that's painted on them is taken off otherwise.

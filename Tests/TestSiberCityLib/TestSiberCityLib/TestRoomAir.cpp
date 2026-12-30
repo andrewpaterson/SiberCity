@@ -329,7 +329,7 @@ static void TestFansFound(CCityMaker* pcMaker)
 	SCityFan*	psBefore;
 	SCityRoom*	psRoom;
 	int32		aiKinds[FN_Street + 1];
-	int32		aiSwitches[FS_Shop + 1];
+	int32		aiSwitches[FS_Work + 1];
 	int32		iWrong;
 	int32		iGalleys;
 	int32		iWith;
@@ -359,6 +359,7 @@ static void TestFansFound(CCityMaker* pcMaker)
 		psRoom = pcMaker->mcRooms.GetRoom(psFan->uiRoom);
 		iWrong += ((psFan->uiKind == FN_Wall) && ((psRoom->uiKind == RK_Toilets) != (psFan->uiSwitch == FS_Light)) && (psRoom->uiKind != RK_Bathroom) && (psRoom->uiKind != RK_Washroom)) ? 1 : 0;
 		iWrong += ((psFan->uiKind == FN_Wall) && (psRoom->uiKind == RK_Boiler) && (psFan->uiSwitch != FS_Hot)) ? 1 : 0;
+		iWrong += ((psRoom->uiKind == RK_Warehouse) && ((psFan->uiKind == FN_Wall) != (psFan->uiSwitch == FS_Work))) ? 1 : 0;
 		bWith = false;
 		for (uiWhich = 0; uiWhich < pcFans->NumIn(psFan->uiRoom); uiWhich++)
 		{
@@ -373,6 +374,7 @@ static void TestFansFound(CCityMaker* pcMaker)
 	AssertTrue(aiSwitches[FS_Hand] > 50);
 	AssertTrue(aiSwitches[FS_Light] > 0);
 	AssertTrue(aiSwitches[FS_Hot] > 0);
+	AssertTrue(aiSwitches[FS_Work] > 0);
 	AssertInt((int32)CITY_FAN_NONE, (int32)pcFans->Find(0, 0, FN_Wall, 0));
 
 	iGalleys = 0;
@@ -457,6 +459,68 @@ static void TestFanTurns(CCityMaker* pcMaker)
 	AssertInt(0, cNow.GetSpeed(3, 1500));
 	AssertFalse(cNow.IsOn(3));
 	cNow.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWorkedIn(CCityBehaviour* pcPeople, uint16 uiRoom)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (pcPeople->IsWorking(uiWho) && (pcPeople->GetRoomAt(pcPeople->GetPlace(uiWho)) == uiRoom))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of works run while somebody works in their room, and stop once nobody does.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWorksFans(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	uint32					ui;
+	int32					iMinute;
+	int32					iWorks;
+	int32					iOn;
+	int32					iManned;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 13 * 60, (size)AIR_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	iWorks = 0;
+	iOn = 0;
+	iManned = 0;
+	for (iMinute = 0; iMinute < 60; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (ui = 0; ui < pcMaker->mcFans.NumFans(); ui++)
+		{
+			if (pcMaker->mcFans.Get(ui)->uiSwitch == FS_Work)
+			{
+				iWorks++;
+				if (pcPeople->GetFans()->IsOn(ui))
+				{
+					iOn++;
+					iManned += IsWorkedIn(pcPeople, pcMaker->mcFans.Get(ui)->uiRoom) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertTrue(iOn > 0);
+	AssertTrue(iOn < iWorks);
+	AssertTrue(iManned * 10 > iOn * 8);		//Each is switched once a minute.
+	pSimulation = NULL;
 }
 
 
@@ -580,6 +644,7 @@ void TestRoomAir(void)
 	TestFansFound(&cMaker);
 	TestFanTurns(&cMaker);
 	TestInCity(&cMaker);
+	TestWorksFans(&cMaker);
 	cMaker.Kill();
 	ObjectsKill(false);
 

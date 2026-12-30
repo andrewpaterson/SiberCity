@@ -326,6 +326,8 @@ bool CCityBehaviour::WouldRun(uint32 uiFan)
 		return mcAir.GetRoomDegrees(psFan->uiRoom) >= (mcFans.IsOn(uiFan) ? HOT_OFF : HOT_ON);
 	case FS_InUse:
 		return IsCoolerWanted(psFan, mcFans.IsOn(uiFan));
+	case FS_Work:
+		return *mauiWorking.Get(psFan->uiRoom) != 0;
 	case FS_Shop:
 		if (psFan->uiRoom == CITY_NONE)		//It's a shop that nobody's in, so it keeps hours of its own.
 		{

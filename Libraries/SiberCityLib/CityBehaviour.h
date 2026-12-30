@@ -389,7 +389,8 @@ protected:
 	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute, and
-	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it.
+	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it,
+	CArrayTemplate<uint8>			mauiWorking;	//and how many are at work.
 	CArrayTemplate<SRoomBlinds>		masBlinds;		//Each room's windows'.
 	CWindowsNow						mcWindows;		//Which of those are open.
 	CFansNow						mcFans;

@@ -112,6 +112,18 @@ uint8 GetFanSwitch(uint8 uiKind, uint8 uiRoomKind)
 	case RK_Boiler:
 	case RK_PlantRoom:
 		return FS_Hot;
+	case RK_FactoryFloor:
+	case RK_Assembly:
+	case RK_Foreman:
+	case RK_Workshop:
+	case RK_PartsStore:
+	case RK_Warehouse:
+	case RK_Dispatch:
+	case RK_Garage:
+	case RK_Turbines:
+	case RK_ControlRoom:
+	case RK_Pumps:
+		return (uiKind == FN_Wall) ? FS_Work : FS_Hand;
 	default:
 		return FS_Hand;
 	}

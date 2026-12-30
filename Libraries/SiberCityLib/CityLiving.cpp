@@ -146,7 +146,7 @@ bool CCityBehaviour::IsPrivate(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's awake, and whoever wouldn't be seen, by the room they're in.  Blinds that have to move begin to at uiMoved.
+// Whoever's awake, whoever's at work, and whoever wouldn't be seen, by the room they're in.  Blinds that have to move begin to at uiMoved.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::CountInRooms(uint32 uiMoved)
@@ -161,6 +161,7 @@ void CCityBehaviour::CountInRooms(uint32 uiMoved)
 
 	mauiUp.Zero();
 	mauiPrivate.Zero();
+	mauiWorking.Zero();
 	if (mauiRoomOf.NumElements() != NumWhos())
 	{
 		mauiRoomOf.Resize(NumWhos());
@@ -183,6 +184,8 @@ void CCityBehaviour::CountInRooms(uint32 uiMoved)
 			mcAir.AddHeat(mcAir.Find(psCell->uiRoom, sCell.x, sCell.y), PERSON_HEAT);
 			puiCount = mauiUp.Get(psCell->uiRoom);
 			*puiCount = (uint8)Lesser(*puiCount + (bUp ? 1 : 0), 255);
+			puiCount = mauiWorking.Get(psCell->uiRoom);
+			*puiCount = (uint8)Lesser(*puiCount + ((bUp && IsWorking(uiWho)) ? 1 : 0), 255);
 			puiCount = mauiPrivate.Get(psCell->uiRoom);
 			*puiCount = (uint8)Lesser(*puiCount + (bPrivate ? 1 : 0), 255);
 		}

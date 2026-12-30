@@ -133,6 +133,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcLayers.Init();
 	mauiUp.Init();
 	mauiPrivate.Init();
+	mauiWorking.Init();
 	masBlinds.Init();
 	mcWindows.Init();
 	mcFans.Init();
@@ -211,6 +212,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<uint8>, mauiPrivate);
+	U_Unknown(CArrayTemplate<uint8>, mauiWorking);
 	U_Unknown(CArrayTemplate<SRoomBlinds>, masBlinds);
 	U_Unknown(CWindowsNow, mcWindows);
 	U_Unknown(CFansNow, mcFans);
@@ -305,6 +307,7 @@ void CCityBehaviour::Free(void)
 	mcFans.Kill();
 	mcWindows.Kill();
 	masBlinds.Kill();
+	mauiWorking.Kill();
 	mauiPrivate.Kill();
 	mauiUp.Kill();
 	mcLayers.Kill();
@@ -437,6 +440,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiPrivate.ReInit();
 	mauiPrivate.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiPrivate.Zero();
+	mauiWorking.ReInit();
+	mauiWorking.AddNum(msParts.pcCity->mcRooms.NumRooms());
+	mauiWorking.Zero();
 	masBlinds.ReInit();
 	for (uiRoom = 0; uiRoom < msParts.pcCity->mcRooms.NumRooms(); uiRoom++)
 	{
