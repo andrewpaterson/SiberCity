@@ -1009,6 +1009,10 @@ protected:
 	void				LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
+	void				FindBreakfast(uint16 uiWho, SWant* psWant);
+	void				EatFirst(uint16 uiWho, SWant* psWant);
+	uint16				GetToBeReady(uint16 uiWho) override;
+	bool				GoesFirst(uint16 uiWho);
 	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
 	bool				IsAtStall(uint16 uiWho);
 	bool				IsHoldingOn(uint16 uiWho) override;

@@ -34,11 +34,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SUPPER_LEVEL		90		//Hunger: whoever's no fuller than this has something before they go to bed,
 #define SUPPER_FAR			15		//if it's no more minutes away.
 #define SUPPER_URGENCY		200
+#define BREAKFAST_LEVEL		130		//Whoever's to go to work eats before they set off, if they're no fuller than this,
+#define BREAKFAST_MINUTES	35		//which takes them so long.
 #define STALL_FAR			40		//Game cells on foot to a stall,
 #define SNACK_FAR			14		//or to one that somebody stops at on their way home, or on a walk.
 #define SNACK_LEVEL			185		//Hunger: whoever's no fuller than this may,
 #define SNACK_CHANCE		60		//in a hundred, the same all evening.
-#define TOILET_LEVEL		200		//Whoever's to serve at a stall goes before they set off, if they're below this.
+#define TOILET_LEVEL		200		//Whoever's to serve at a stall, or has a long way to work, goes before they set off, if they're below this,
+#define TOILET_FAR			50		//as so many minutes is,
+#define TOILET_MINUTES		10		//which takes them so long.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -265,14 +269,75 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSupper(uint16 uiWho, SWant* psWant)
 {
+	if ((psWant->uiTask == PTA_GoToBed) && (GetCreature(uiWho)->uiAge != CAG_Baby) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= SUPPER_LEVEL) && !IsAsleep(uiWho) && IsHome(uiWho))
+	{
+		EatFirst(uiWho, psWant);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before they set off for work, of what there is at home or near by: there may be nothing by where they work, and whoever looks for it
+// from there is away for hours.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindBreakfast(uint16 uiWho, SWant* psWant)
+{
+	if ((psWant->sReason.uiLevel == BL_Duty) && (IsWorkTask(psWant->uiTask) || (psWant->uiTask == PTA_DressForPost)) && IsHome(uiWho) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= BREAKFAST_LEVEL))
+	{
+		EatFirst(uiWho, psWant);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They get up sooner to have it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetToBeReady(uint16 uiWho)
+{
+	uint16	uiReady;
+
+	uiReady = CPersonWorld::GetToBeReady(uiWho);
+	if (IsHome(uiWho) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= BREAKFAST_LEVEL) && HasFoodAtHome(uiWho))
+	{
+		uiReady = (uint16)(uiReady + BREAKFAST_MINUTES);
+	}
+	return (uint16)(uiReady + (GoesFirst(uiWho) ? TOILET_MINUTES : 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they go to the toilet at home before they set off for work.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::GoesFirst(uint16 uiWho)
+{
+	uint16	uiPost;
+
+	uiPost = GetPerson(uiWho)->uiPost;
+	if ((uiPost == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || (GetCreature(uiWho)->auiLevels[CN_Toilet] >= TOILET_LEVEL) || !IsHome(uiWho))
+	{
+		return false;
+	}
+	return msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) || (CPersonWorld::GetWayToPost(uiWho) >= TOILET_FAR);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever there is to eat near by, in place of psWant and as strong a want.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::EatFirst(uint16 uiWho, SWant* psWant)
+{
 	SWant	sWant;
 	uint8	auiUrgencies[CN_Num];
 	uint8	uiStrength;
 
-	if ((psWant->uiTask != PTA_GoToBed) || (GetCreature(uiWho)->uiAge == CAG_Baby) || (GetCreature(uiWho)->auiLevels[CN_Hunger] > SUPPER_LEVEL) || IsAsleep(uiWho) || !IsHome(uiWho))
-	{
-		return;
-	}
 	memset(auiUrgencies, 0, sizeof(auiUrgencies));
 	auiUrgencies[CN_Hunger] = SUPPER_URGENCY;
 	if (!ChooseAround(uiWho, auiUrgencies, &sWant) || (sWant.uiOffer == ITEM_NONE) || (GetDistance(uiWho, GetPlace(uiWho), mpOffers->Get(sWant.uiOffer)->sPlace) > SUPPER_FAR))
@@ -287,19 +352,16 @@ void CCityBehaviour::FindSupper(uint16 uiWho, SWant* psWant)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// At home, by whoever's about to go to a stall, as there's seldom a toilet near it.
+// At home, by whoever's about to go to a stall, as there's seldom a toilet near it, or a long way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindToiletFirst(uint16 uiWho, SWant* psWant)
 {
 	SWant	sWant;
-	uint16	uiPost;
 	uint8	auiUrgencies[CN_Num];
 	uint8	uiStrength;
 
-	uiPost = GetPerson(uiWho)->uiPost;
-	if ((psWant->sReason.uiLevel != BL_Duty) || !IsWorkTask(psWant->uiTask) || (uiPost == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || !msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) ||
-		(GetCreature(uiWho)->auiLevels[CN_Toilet] >= TOILET_LEVEL) || !IsHome(uiWho))
+	if ((psWant->sReason.uiLevel != BL_Duty) || !IsWorkTask(psWant->uiTask) || !GoesFirst(uiWho))
 	{
 		return;
 	}
