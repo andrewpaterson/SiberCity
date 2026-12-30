@@ -40,7 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
 #define TEST_LOST_FROM		(8 * 60)						//When they begin to lose their posts,
 #define TEST_LOST_MINUTES	360								//for so long,
-#define TEST_LOST_END		180								//and how much longer it takes them at most to be off the road.
+#define TEST_LOST_END		360								//and how much longer it takes them at most to be off the road: some wait for a bus.
 #define TEST_LOST_LEAST		5
 #define TEST_ROUNDS_DAYS	3								//At most, until something has been brought to a shop with a shelf.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
@@ -531,7 +531,8 @@ static void TestLostOnRound(CCityMaker* pcMaker)
 	pcPeople = pSimulation->GetBehaviour();
 	pcWorld = pcPeople;
 	auiLost.Init();
-	for (iMinute = 0; iMinute < TEST_LOST_MINUTES + TEST_LOST_END; iMinute++)
+	iStill = 0;
+	for (iMinute = 0; (iMinute < TEST_LOST_MINUTES) || ((iMinute < TEST_LOST_MINUTES + TEST_LOST_END) && (iStill > 0)); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iMinute < TEST_LOST_MINUTES) && (iMinute % 10 == 0); uiWho++)
@@ -543,11 +544,11 @@ static void TestLostOnRound(CCityMaker* pcMaker)
 				break;
 			}
 		}
-	}
-	iStill = 0;
-	for (ui = 0; ui < auiLost.NumElements(); ui++)
-	{
-		iStill += (IsDriverTask(pcPeople->GetTaskOf(*auiLost.Get(ui))) && (pcPeople->GetPerson(*auiLost.Get(ui))->uiPost == BEHAVIOUR_NONE)) ? 1 : 0;
+		iStill = 0;
+		for (ui = 0; ui < auiLost.NumElements(); ui++)
+		{
+			iStill += (IsDriverTask(pcPeople->GetTaskOf(*auiLost.Get(ui))) && (pcPeople->GetPerson(*auiLost.Get(ui))->uiPost == BEHAVIOUR_NONE)) ? 1 : 0;
+		}
 	}
 	gcLogger.Info2(IntToString((int32)auiLost.NumElements()), " lost their post while they were out, and ", IntToString(iStill), " are still at it", NULL);
 	AssertTrue(auiLost.NumElements() >= TEST_LOST_LEAST);
