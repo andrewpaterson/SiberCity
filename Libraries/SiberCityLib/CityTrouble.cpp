@@ -290,7 +290,7 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 		return false;
 	}
 	psAt->sPlace = GetPlace(uiThem);
-	if ((GetTaskOf(uiWho) == PTA_GoAlong) && mcWalkers.IsWalking(uiThem))
+	if (IsAlongTask(GetTaskOf(uiWho)) && mcWalkers.IsWalking(uiThem))
 	{
 		psAt->sPlace = mcWalkers.Get(uiThem)->sGoal;
 	}

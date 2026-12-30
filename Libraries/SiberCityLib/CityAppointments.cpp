@@ -702,7 +702,7 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	{
 		return (psStep->uiState == 0) || IsFareHere(uiWho);
 	}
-	if (GetTaskOf(uiWho) == PTA_GoAlong)
+	if (IsAlongTask(GetTaskOf(uiWho)))
 	{
 		return IsDoneOut(GetThem(uiWho));
 	}

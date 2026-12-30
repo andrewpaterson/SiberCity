@@ -26,10 +26,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "ShopTables.h"
 
 
 #define CHILD_LOOKS		20		//Ticks between looks at whether there's a child to come along.
 #define CHILD_NEAR		40		//Game cells from what they'd go in, as they'd have to come back to it.
+#define ALONG_RESTED	60		//Of 255: a child who's more tired than this stays at home.
+#define ALONG_FILLS		180		//Hunger: what a meal out does for a child, as for anybody.
+#define OUTING_FROM		(8 * 60)	//A parent with a small child, and something to go in.
+#define OUTING_UNTIL	(17 * 60 + 30)	//It takes them an hour or more to get there.
+#define OUTING_FREE		180		//Minutes until they're due anywhere.
+#define OUTING_ONE_IN	2		//Of the half hours that they've nothing else to do in.
+#define OUTING_STRENGTH	14		//A little more than a stroll by themselves.
+#define OUTING_NEAR		45		//Game cells from home: they'd walk to anything nearer,
+#define OUTING_FAR		120		//and it's at most this far.
+#define OUTING_WALK		20		//The same on foot from where they park,
+#define OUTING_FETCH	25		//and from home to what they go in.
+#define OUTING_HUNGRY	150		//They eat out if they're no fuller than this,
+#define OUTING_KEEPS	40		//and have this left when they've paid for two.
+#define OUTING_TRIES	80		//Any places that they think of, for a park.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -89,7 +104,7 @@ void CCityBehaviour::PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChi
 	{
 		return;
 	}
-	if (!IsBroughtBy(uiDriver, uiChild) && ((IsSettingOutToShop(uiDriver) && !IsAnyBroughtBy(uiDriver)) || (IsFetched(uiDriver, uiChild) && !IsSameWay(uiChild, uiDriver))))
+	if (!IsBroughtBy(uiDriver, uiChild) && ((IsSettingOut(uiDriver) && !IsAnyBroughtBy(uiDriver)) || (IsFetched(uiDriver, uiChild) && !IsSameWay(uiChild, uiDriver))))
 	{
 		BringChild(uiDriver, uiChild);
 		return;
@@ -142,22 +157,41 @@ bool CCityBehaviour::MayBring(uint16 uiVehicle, uint16 uiChild)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// What a parent may have a small child along for, and what the child's at meanwhile.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsSettingOutToShop(uint16 uiWho)
+bool CCityBehaviour::IsTaskWithChild(uint16 uiTask) { return (uiTask == PTA_Shop) || (uiTask == PTA_Fetch) || IsTaskOut(uiTask); }
+bool CCityBehaviour::IsTaskOut(uint16 uiTask) { return (uiTask == PTA_Stroll) || IsMealOut(uiTask) || (uiTask == PTA_Visit); }
+bool CCityBehaviour::IsMealOut(uint16 uiTask) { return (uiTask == PTA_EatOut) || (uiTask == PTA_EatAtStall); }
+bool CCityBehaviour::IsAlongTask(uint16 uiTask) { return (uiTask == PTA_GoAlong) || (uiTask == PTA_SitAlong); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've just set about going to a shop, to a park or for a walk, to eat out or to see a friend.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsSettingOut(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
 	psStep = mpSteps->GetStep(this, uiWho);
-	return (GetTaskOf(uiWho) == PTA_Shop) && (psStep != NULL) && (psStep->uiAct == TA_Go) && (psStep->uiAt == PAT_Goods);
+	if ((psStep == NULL) || (psStep->uiAct != TA_Go))
+	{
+		return false;
+	}
+	if (GetTaskOf(uiWho) == PTA_Shop)
+	{
+		return psStep->uiAt == PAT_Goods;
+	}
+	return IsTaskOut(GetTaskOf(uiWho)) && (mpSteps->Get(uiWho)->uiStep == 0) && !mcWalkers.Get(uiWho)->bJogs;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether whoever shops has what they came for, or whoever fetches a child has it with them, so that they're on the way home.  Or they aren't at
-// it any more.
+// Whether whoever shops has what they came for, whoever fetches a child has it with them or whoever's out for a walk has been there, so that they're
+// on the way home.  Or they aren't at it any more.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsDoneOut(uint16 uiWho)
@@ -165,7 +199,7 @@ bool CCityBehaviour::IsDoneOut(uint16 uiWho)
 	const STaskStep*	psStep;
 
 	psStep = mpSteps->GetStep(this, uiWho);
-	return ((GetTaskOf(uiWho) != PTA_Shop) && (GetTaskOf(uiWho) != PTA_Fetch)) || (psStep == NULL) || (psStep->uiAt == PAT_Larder) || (psStep->uiAt == CAT_Home) || (psStep->uiAct == PAC_Unpack) || (psStep->uiAct == PAC_Drop);
+	return !IsTaskWithChild(GetTaskOf(uiWho)) || (psStep == NULL) || (psStep->uiAt == PAT_Larder) || (psStep->uiAt == CAT_Home) || (psStep->uiAct == PAC_Unpack) || (psStep->uiAct == PAC_Drop);
 }
 
 
@@ -184,7 +218,7 @@ bool CCityBehaviour::IsChildSettingOut(uint16 uiDriver, uint16 uiChild)
 		(IsFetched(uiDriver, uiChild) && mcWalkers.IsWalking(uiChild) && IsSameWay(uiChild, uiDriver));
 }
 bool CCityBehaviour::IsFetched(uint16 uiWho, uint16 uiChild) { return (GetTaskOf(uiWho) == PTA_Fetch) && (GetThem(uiWho) == uiChild) && IsDoneOut(uiWho) && !IsAtPost(uiChild); }
-bool CCityBehaviour::IsBroughtBy(uint16 uiWho, uint16 uiChild) { return (GetInvite(uiChild)->uiTask == PTA_GoAlong) && (GetInvite(uiChild)->uiBy == uiWho); }
+bool CCityBehaviour::IsBroughtBy(uint16 uiWho, uint16 uiChild) { return IsAlongTask(GetInvite(uiChild)->uiTask) && (GetInvite(uiChild)->uiBy == uiWho); }
 bool CCityBehaviour::IsAnyBroughtBy(uint16 uiWho)
 {
 	uint16	uiChild;
@@ -267,7 +301,7 @@ bool CCityBehaviour::HasChildToBring(uint16 uiWho)
 	}
 	for (uiChild = GetHouseholdOf(uiWho)->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
-		if ((GetCreature(uiChild)->uiAge == CAG_Child) && (IsBroughtBy(uiWho, uiChild) || (IsSettingOutToShop(uiWho) && IsHome(uiChild) && !IsAsleep(uiChild)) ||
+		if ((GetCreature(uiChild)->uiAge == CAG_Child) && (IsBroughtBy(uiWho, uiChild) || (IsSettingOut(uiWho) && IsHome(uiChild) && !IsAsleep(uiChild)) ||
 			(mcWalkers.IsWalking(uiChild) && mcWalkers.IsWalking(uiWho) && (GetCellsApart(GetPlaceCell(GetPlace(uiChild)), GetPlaceCell(GetPlace(uiWho))) <= CHILD_NEAR) && IsSameWay(uiChild, uiWho))))
 		{
 			return true;
@@ -279,10 +313,215 @@ bool CCityBehaviour::HasChildToBring(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A child who's been fetched comes home, and one at home with nothing on comes along to the shops.
+// A child who's been fetched comes home, and one at home with nothing on, who isn't tired, comes along to wherever they're going.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::BringChild(uint16 uiWho, uint16 uiChild) { return (IsFetched(uiWho, uiChild) || (IsHome(uiChild) && IsFreeToAsk(uiChild) && !IsDueSoon(uiChild))) && Invite(uiWho, uiChild, PTA_GoAlong, BEHAVIOUR_NONE); }
+bool CCityBehaviour::MayComeAlong(uint16 uiChild)
+{
+	return (GetCreature(uiChild)->uiAge == CAG_Child) && IsHome(uiChild) && IsFreeToAsk(uiChild) && !IsDueSoon(uiChild) && !IsNight(uiChild) && (GetCreature(uiChild)->auiLevels[CN_Tiredness] >= ALONG_RESTED);
+}
+bool CCityBehaviour::BringChild(uint16 uiWho, uint16 uiChild)
+{
+	bool	bSits;
+
+	bSits = IsMealOut(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_Visit);
+	return (IsFetched(uiWho, uiChild) || MayComeAlong(uiChild)) && Invite(uiWho, uiChild, (uint16)(bSits ? PTA_SitAlong : PTA_GoAlong), BEHAVIOUR_NONE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As it sits down it has something to eat too, if that's what they came for, and whoever it lives with pays.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::SatAlong(uint16 uiWho)
+{
+	uint32	uiOffer;
+	uint16	uiThem;
+	uint16	uiShop;
+
+	CPersonWorld::SatAlong(uiWho);
+	uiThem = GetThem(uiWho);
+	uiOffer = ((uiThem != BEHAVIOUR_NONE) && IsMealOut(GetTaskOf(uiThem))) ? mpSteps->Get(uiThem)->sWant.uiOffer : ITEM_NONE;
+	uiShop = (uiOffer != ITEM_NONE) ? mpOffers->Get(uiOffer)->uiArea : (uint16)BEHAVIOUR_NONE;
+	if ((uiShop != BEHAVIOUR_NONE) && PayFor(uiWho, GetFoodPrice(uiShop), MW_Shops))
+	{
+		Meet(uiWho, CN_Hunger, ALONG_FILLS);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a parent at home could go out in with a small child who's there too and has nothing on, or BEHAVIOUR_NONE.  The scooter, if there's a car
+// too.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsTakingOut(uint16 uiWho) { return IsTaskOut(GetTaskOf(uiWho)) && IsSettingOut(uiWho) && HasChildToBring(uiWho); }
+uint16 CCityBehaviour::FindOutingVehicle(uint16 uiWho)
+{
+	uint16	uiVehicle;
+	uint16	uiFound;
+	uint16	uiChild;
+	int32	i;
+
+	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !IsHome(uiWho) || (mcDrives.GetWays() == NULL))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	for (uiChild = GetHouseholdOf(uiWho)->uiFirst; (uiChild != BEHAVIOUR_NONE) && !MayComeAlong(uiChild); uiChild = mpHouseholds->GetNext(uiChild))
+	{
+	}
+	uiFound = BEHAVIOUR_NONE;
+	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (uiChild != BEHAVIOUR_NONE); i++)
+	{
+		uiVehicle = mcVehicles.GetOneOf(GetPerson(uiWho)->uiHousehold, i);
+		if ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetState(uiVehicle) == DR_None) && mcDrives.MayDrive(uiWho, uiVehicle) && mcDrives.MayRide(uiWho, uiVehicle) && !IsTaxiInUse(uiVehicle, uiWho) && (FindStolenCar(uiVehicle) == NULL) &&
+			(GetCellsApart(GetHomeCell(uiWho), mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell) <= OUTING_FETCH))
+		{
+			uiFound = ((uiFound == BEHAVIOUR_NONE) || (mcVehicles.Get(uiVehicle)->uiKind == VK_Scooter)) ? uiVehicle : uiFound;
+		}
+	}
+	return uiFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they'd as soon take a child out as go on with that: they've nothing on, or only a pastime at home.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsPastime(uint16 uiTask)
+{
+	return IsTaskAtRest(uiTask) || (uiTask == PTA_Television) || (uiTask == PTA_Read) || (uiTask == PTA_Music) || (uiTask == PTA_Terminal) || (uiTask == PTA_PlayWith);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Now and then they take a small child further than they'd walk: out to eat if they're hungry, or else to a friend of theirs who's at home or to a
+// park, which FindStroll finds for them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindOuting(uint16 uiWho, SWant* psWant)
+{
+	uint16	uiVehicle;
+	uint8	uiStrength;
+	bool	bMeal;
+
+	bMeal = psWant->uiTask == PTA_EatAtHome;
+	if ((!bMeal && !IsPastime(psWant->uiTask)) || (GetCreature(uiWho)->uiUnwell != 0) || (muiMinute < OUTING_FROM) || (muiMinute >= OUTING_UNTIL) || IsNight(uiWho) || IsWaitingIn(uiWho) || IsDue(uiWho, OUTING_FREE) || IsDue(uiWho, OUTING_FREE / 2) ||
+		!IsMindedToGoOut(uiWho, OUTING_ONE_IN))
+	{
+		return;
+	}
+	uiVehicle = FindOutingVehicle(uiWho);
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	uiStrength = (uint8)Greater(psWant->uiStrength, OUTING_STRENGTH);
+	if (!FindFarMeal(uiWho, uiVehicle, psWant) && !bMeal && !FindFarFriend(uiWho, uiVehicle, psWant))
+	{
+		psWant->Init(PTA_Stroll, OUTING_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
+	}
+	psWant->uiStrength = uiStrength;
+	DressFirst(uiWho, psWant);
+}
+bool CCityBehaviour::IsOutingTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	int32	iFar;
+
+	iFar = GetCellsApart(GetHomeCell(uiWho), sTo);
+	return (iFar >= OUTING_NEAR) && (iFar <= OUTING_FAR) && mcDrives.HasPlaceNear(uiVehicle, sTo, OUTING_WALK);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any of the restaurants and stalls that are open, from one of its own on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindFarMeal(uint16 uiWho, uint16 uiVehicle, SWant* psWant)
+{
+	uint32	uiOffer;
+	uint16	uiShop;
+	uint16	uiShops;
+	uint16	uiArea;
+	uint16	ui;
+	bool	bStall;
+
+	if (GetCreature(uiWho)->auiLevels[CN_Hunger] > OUTING_HUNGRY)
+	{
+		return false;
+	}
+	uiShops = (uint16)(msParts.pcHomes->NumAreas() - msParts.pcHomes->NumDwellings());
+	uiShop = (uint16)(HashMix32(uiWho + (uint32)muiDay * 6007) % Greater((int32)uiShops, 1));
+	for (ui = 0; ui < uiShops; ui++)
+	{
+		uiShop = (uint16)((uiShop + 1) % uiShops);
+		uiArea = (uint16)(uiShop + msParts.pcHomes->NumDwellings());
+		bStall = (uiArea >= msParts.pcHomes->GetFirstStall()) && (uiArea < msParts.pcHomes->GetOutdoors());
+		if (!IsOpen(uiArea, (uint8)(bStall ? SV_Stall : SV_Eating)) || !IsOutingTo(uiWho, uiVehicle, msParts.pcHomes->GetShopDoor(uiArea)))
+		{
+			continue;
+		}
+		uiOffer = FindOfferIn(uiWho, uiArea, (uint8)(bStall ? SV_Stall : SV_Eating), (uint16)(bStall ? BEHAVIOUR_NONE : PTA_EatOut));
+		if ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= 2 * (int32)GetPrice(uiOffer) + OUTING_KEEPS))
+		{
+			psWant->Init((uint16)(bStall ? PTA_EatAtStall : PTA_EatOut), OUTING_STRENGTH, uiOffer, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindFarFriend(uint16 uiWho, uint16 uiVehicle, SWant* psWant)
+{
+	uint16	uiOther;
+	uint8	ui;
+
+	for (ui = 0; ui < TIES_EACH; ui++)
+	{
+		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
+		if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold) && IsHome(uiOther) && !IsAsleep(uiOther) && !IsDue(uiOther, OUTING_FREE) && IsOutingTo(uiWho, uiVehicle, GetHomeCell(uiOther)))
+		{
+			psWant->Init(PTA_Visit, OUTING_STRENGTH, ITEM_NONE, BL_Need, CN_Company, uiOther);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A park or a yard that's further than they'd walk.  False if they've no child to take or nothing to go in, or there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindFarPark(uint16 uiWho, SStepAt* psAt)
+{
+	SInt32Vec2	sCell;
+	uint16		uiVehicle;
+	int32		i;
+
+	uiVehicle = FindOutingVehicle(uiWho);
+	for (i = 0; (i < OUTING_TRIES) && (uiVehicle != BEHAVIOUR_NONE); i++)
+	{
+		sCell = GetAnyNear(GetHomeCell(uiWho), OUTING_FAR);
+		if (msParts.pcPaths->IsYard(sCell.x, sCell.y) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && IsOutingTo(uiWho, uiVehicle, sCell) && FindOutdoorPlace(uiWho, sCell, psAt))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

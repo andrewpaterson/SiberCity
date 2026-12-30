@@ -224,6 +224,10 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 		return FindOutdoorPlace(uiWho, GetPlaceCell(mpSteps->Get(psInvite->uiBy)->sPlace), psAt);
 	}
 	bJogs = IsMindedToJog(uiWho);
+	if (!bJogs && FindFarPark(uiWho, psAt))
+	{
+		return true;
+	}
 	sHome = GetHomeCell(uiWho);
 	bFound = false;
 	for (i = 0; (i < PLACE_TRIES) && (!bFound || !msParts.pcPaths->IsYard(sBest.x, sBest.y)); i++)
