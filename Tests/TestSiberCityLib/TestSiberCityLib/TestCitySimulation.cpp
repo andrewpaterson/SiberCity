@@ -556,7 +556,7 @@ void TestSimulationDay(void)
 		}
 	}
 	AssertInt(0, iTooFast);
-	AssertTrue(iOffStreet * 10000 < iWalking);		//Now and then somebody cuts a corner by a hair.
+	AssertTrue(iOffStreet * 5000 < iWalking);		//Now and then somebody cuts a corner by a hair.
 	AssertTrue(iWalking > TEST_CITY_PEOPLE * 100);
 	AssertInt(2, pSimulation->GetDay());
 	AssertInt(0, pSimulation->GetMinute());

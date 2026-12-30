@@ -332,7 +332,7 @@ static void TestSmoothMoversCity(void)
 	size					ui;
 
 	cMaker.Init();
-	cMaker.Make(2, 192, 160);
+	cMaker.Make(1, 192, 160);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 13 * 60);
 	gcObjects.DisableValidation();
