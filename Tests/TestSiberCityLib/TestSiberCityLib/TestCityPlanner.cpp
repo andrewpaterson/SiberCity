@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/CityPlanner.h"
+#include "SiberCityLib/CityTraffic.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -122,6 +123,7 @@ void TestCityPlannerRoads(void)
 	int32			iAcross;
 	int32			iSlums;
 	int32			iShort;
+	int32			iForBuses;
 	int32			i;
 
 	InitCityLimits(&sLimits);
@@ -130,6 +132,7 @@ void TestCityPlannerRoads(void)
 		PlanTestCity(&cLayout, uiSeed);
 		iSlums = 0;
 		iShort = 0;
+		iForBuses = 0;
 		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
 		{
 			psBlock = cLayout.GetBlocks()->Get(ui);
@@ -145,10 +148,12 @@ void TestCityPlannerRoads(void)
 			}
 			iAcross = Lesser(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight());
 			AssertTrue(iAcross >= TEST_REST_LEAST);
-			iShort += (iAcross < sLimits.iBlockMin - 6) ? 1 : 0;
+			iShort += (iAcross < sLimits.iBlockMin - 12) ? 1 : 0;
+			iForBuses += ((iAcross >= sLimits.iBlockMin - 12) && (iAcross < sLimits.iBlockMin - 6)) ? 1 : 0;
 		}
 		AssertTrue((iSlums >= 1) && (iSlums <= 2));
 		AssertTrue(iShort <= iSlums + 1);		//What a slum leaves, and in one city of twenty a block beside that.
+		AssertTrue(iForBuses <= 3);				//Beside a street that's moved so that a bus has room before the next.
 		for (ui = 0; ui < cLayout.GetRoads()->NumElements(); ui++)
 		{
 			psRoad = cLayout.GetRoads()->Get(ui);
@@ -171,7 +176,8 @@ void TestCityPlannerRoads(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Two streets that meet a road from opposite sides do it in line or some
-// way apart: never overlapping, and seldom near.
+// way apart: never overlapping, seldom near, and never with less room than
+// a bus needs between their junctions.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityPlannerStreetsMeetInLine(void)
@@ -187,10 +193,12 @@ void TestCityPlannerStreetsMeetInLine(void)
 	int32			iMeetings;
 	int32			iStaggered;
 	int32			iOverlapping;
+	int32			iNoBus;
 
 	iMeetings = 0;
 	iStaggered = 0;
 	iOverlapping = 0;
+	iNoBus = 0;
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
 		PlanTestCity(&cLayout, uiSeed);
@@ -212,12 +220,14 @@ void TestCityPlannerStreetsMeetInLine(void)
 					iMeetings++;
 					iStaggered += (iApart != 0) ? 1 : 0;
 					iOverlapping += ((iApart != 0) && (iApart <= gasRoadKinds[CG_Street].iWidth)) ? 1 : 0;
+					iNoBus += ((iApart > gasRoadKinds[CG_Street].iWidth) && ((iApart - gasRoadKinds[CG_Street].iWidth) * TRAFFIC_CELL < gasVehicleKinds[VK_Bus].iLength + TRAFFIC_CELL)) ? 1 : 0;
 				}
 			}
 		}
 		cLayout.Kill();
 	}
 	AssertTrue(iMeetings > 0);
+	AssertInt(0, iNoBus);			//It'd wait for ever, and so would the others that give way to it.
 	AssertInt(0, iOverlapping);		//Their junctions would be one over the other, and vehicles would be let into both.
 	AssertTrue(iStaggered * 10 < iMeetings);
 }

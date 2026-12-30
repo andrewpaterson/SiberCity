@@ -31,7 +31,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PLANNER_CLEAR_CELLS		10	//Two roads meeting another from opposite sides, not in line, are this far apart if they can be.
-#define PLANNER_SHORT_CELLS		6	//How much shorter than its least a block may be, for streets not to overlap where they meet.
+#define PLANNER_SHORT_CELLS		6	//How much shorter than its least a block may be, for streets not to overlap where they meet,
+#define PLANNER_SHORTEST_CELLS	12	//and for a bus to have room between them.
+#define PLANNER_BUS_CELLS		4	//What a bus needs there, with room before it and behind it.
 
 
 #define PLANNER_LINE_TRIES		200	//Superblocks for the lines, before there's held to be no room for them.
@@ -728,8 +730,9 @@ void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect, bool bDocks)
 // Where a street through the block starts: one of the places that leave
 // both sides a length that can be cut into blocks, picked from those
 // whose ends are the clearest of other streets.  Where every one overlaps
-// a street opposite, blocks a little shorter are let in.  Each side can be
-// asked to be longer than a block has to be.
+// a street opposite, blocks a little shorter are let in, and shorter again
+// where a bus still hasn't room between the two: it'd wait there for ever.
+// Each side can be asked to be longer than a block has to be.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefore, int32 iLeastAfter)
@@ -749,7 +752,7 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 	iRoad = gasRoadKinds[CG_Street].iWidth;
 	iStart = GetStart(pcRect, !bAlongX);
 	iLength = GetBreadth(pcRect, bAlongX);
-	for (iShort = 0; (iShort <= PLANNER_SHORT_CELLS) && (iMost < iRoad); iShort += PLANNER_SHORT_CELLS)
+	for (iShort = 0; (iShort <= PLANNER_SHORTEST_CELLS) && (iMost < ((iShort > PLANNER_SHORT_CELLS) ? PLANNER_BUS_CELLS : iRoad)); iShort += PLANNER_SHORT_CELLS)
 	{
 		for (iFirst = msLimits.iBlockMin - iShort; iFirst <= iLength - iRoad - msLimits.iBlockMin + iShort; iFirst++)
 		{
@@ -757,7 +760,7 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 			{
 				continue;
 			}
-			if ((iShort > 0) && CanCut(iFirst, 0) && CanCut(iLength - iRoad - iFirst, 0))
+			if ((iShort > 0) && CanCut(iFirst, iShort - PLANNER_SHORT_CELLS) && CanCut(iLength - iRoad - iFirst, iShort - PLANNER_SHORT_CELLS))
 			{
 				continue;	//It has been looked at.
 			}
