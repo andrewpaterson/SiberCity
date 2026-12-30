@@ -1,8 +1,9 @@
 Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
   The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
-Waiting on the user: they're checking about pickpockets (step 13), and the questions about scooters (step 14)
+Next: what follows from the user's answers about scooters of 2026-12-30, at the end of step 14. None of it's built, and it
+  waits for their word. And PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
+Waiting on the user: they're checking about pickpockets (step 13)
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -246,7 +247,7 @@ B. Buses and trains as a service
     - The busiest street takes 4.2 ms to draw and the docks 1.2, against 4.3 and 1.1 for the city as it was after step 7,
       timed at the same moment on a busy computer.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
-    dodgers. Pickpockets wait for part 10 of that plan.
+    dodgers. Pickpockets wait for the user, who's checking about them. Part 10 of that plan is built without them.
     - Built 2026-12-29 (CityRegulars.cpp, StationBuskers.cpp, CityFares.cpp). Whoever's very tired may fall asleep on a bus
       or a train. Most wake in time. About 2 riders in 100 don't, get off at the next stop and find their way from there.
     - Two who'd take to each other, one pair in six, know each other after riding together on three days within a few of
@@ -301,10 +302,47 @@ C. Scooters
       Somebody rode behind on 2 of those trips. Four more meant to, one of them a small child, but never got on.
       Whoever would go by scooter found nowhere to leave it 28 times in 100, and by car 32, where it was 31.
     - Vans and trucks make 11% fewer trips. Most of that is the kerb that scooters have now: with scooters only in the gaps
-      it was 1,027 trips, but 110 scooters and 55 couriers' trips. It's the user's to choose, in the questions.
+      it was 1,027 trips, but 110 scooters and 55 couriers' trips. The user chose the pavement: see their answers below.
     - Found on the way and put right: those who are called out got stuck behind a short vehicle that made way for them, and
       two who fought with something between them never reached each other.
-    - Left: PixelLab's painting, and the answers to ~/tmp/scooters/questions.txt.
+    - Left: PixelLab's painting, and what follows from the answers below.
+
+    The user's answers, 2026-12-30. None of this is built yet. Where it differs from a to h, this is what counts.
+    1. Scooters park mostly on the pavement, 70% of the time.
+    2. One that finds no scooter place near takes a car's place, as built.
+    3. A new scooter costs 200, not 250.
+    4. A shop of their own sells them, not the car dealers.
+    5. A household with a car may have a scooter as well, so it can have two vehicles.
+    6. No helmets.
+    7. Two on a scooter at most, as built.
+    8. The same couriers, but more trips: they park nearer the door and walk less.
+    9. What's brought is paid for and eaten, with a little extra for bringing it. Hungry people send for it if they can
+       afford it.
+    10. Families with a small child and no car are likelier to have a scooter, and take the child to school or the shops on
+        it. How often that's seen is to be counted.
+
+    Claude's, to change on the user's word:
+    - 70 in 100 of the places for scooters are on the pavement and the rest at the kerb.
+    - One in ten households with a car has a scooter too, or one in five if there's a teenager.
+    - Whoever sends for food pays the shop its price and gives the courier 2, as a taxi driver keeps their fares. The shop
+      pays the courier's wage, 40 to 70 a day, as it does now.
+    - The scooter shop buys old ones back at half price and sells them on. A scooter still costs 4 a week.
+
+    What to look out for:
+    - A street's pavement is one cell wide, 1.75 m. People must still get past, doors stay clear, and no parked car may shut
+      a scooter in. Whether there's room for 70 in 100 is counted first.
+    - The code gives a household one vehicle (COwnedVehicles::GetOf). A second would never be driven, and IsCarToSell sells
+      one of the two within about ten days. Buying, selling, lending, driving and the cards all go by it.
+    - A courier is sent to anybody who'll be in for 150 minutes. If only hungry people who can pay send for food, there may
+      be fewer trips, not more, and they may eat something else while they wait.
+    - A car dealer needs a car park beside it, and some small cities have none. The scooter shop needs a rule of its own for
+      where it goes. A buyer takes the dearest that they can pay for, so who chooses a scooter needs a rule as well.
+    - Nobody rides with a baby in their arms, and there's room for one child. A family only goes by scooter where it's
+      quicker than on foot, so having more of them may not be enough.
+    - One or two trips a shift don't pay for a courier's wage. What each costs and brings in is to be measured.
+
+    In this order, with the same six cities measured after each: places on the pavement; two vehicles to a household; the
+    shop and the price; families; couriers and the food they bring.
 
 What it touches
 ---------------
