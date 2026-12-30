@@ -751,7 +751,7 @@ void TestSmallFires(void)
 				bFound = true;
 				for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 				{
-					AssertInt(2, CountFiresOf(&cMaker, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_WokRange, uiTurn));
+					AssertInt(0, CountFiresOf(&cMaker, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_WokRange, uiTurn));		//Nobody's at it.
 					AssertInt(((uiTurn == CS_North) || (uiTurn == CS_West)) ? 1 : 0, CountFiresOf(&cMaker, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_Furnace, uiTurn));
 				}
 			}

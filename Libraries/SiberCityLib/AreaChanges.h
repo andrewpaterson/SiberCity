@@ -33,6 +33,8 @@ struct SAreaChange
 	size				uiShown;	//Which of what's shown on the area it is, or of its lights.
 	uint16				uiX;		//The game cell it's in.
 	uint16				uiY;
+	uint16				uiLevel;	//From the ground.
+	uint16				uiProp;		//PR_Max for one of a building's.
 	uint16				uiRoom;		//The room it's a window of, or CITY_NONE.
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
 	int32				iFrame;		//Which it shows.
@@ -45,6 +47,7 @@ class CAreaChanges
 {
 protected:
 	CCityRooms*					mpcRooms;
+	CPictureStore*				mpcStore;
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
 	CArrayTemplate<SAreaChange>	masLights;		//The signs and screens that light it, those that aren't shown among them.
@@ -65,6 +68,7 @@ protected:
 	uint16			FindRoom(SAreaLight* psLight);
 	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
+	int32			GetFanFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick, int32 iFrames);
 };
 
 

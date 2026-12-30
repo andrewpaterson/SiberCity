@@ -391,6 +391,7 @@ void CCityWindow::Class(void)
 	U_Unknown(CAreaMovers, mcMovers);
 	U_Data(CAreaChanges, mcChanges);
 	U_Data(CAreaDoors, mcDoors);
+	U_Data(CAreaFans, mcFans);
 	U_Data(CAreaSways, mcSways);
 	U_Unknown(CAreaMarks, mcMarks);
 	U_Unknown(CAreaPanes, mcPanes);
@@ -706,6 +707,7 @@ void CCityWindow::DrawArea(bool bFind)
 	}
 	mcChanges.Choose(mpArea, &mpSimulation, (int32)(miAnimated / CITY_WINDOW_TICK_MILLISECONDS));
 	mcDoors.Choose(mpArea, &mpSimulation, mpSimulation->GetTicks());
+	mcFans.Choose(mpArea, mpSimulation->GetBehaviour()->GetFans(), mpSimulation->GetBehaviour()->GetTicks());
 	mcAir.MoveTo(miAnimated, mpArea->GetMiddle(), mpSimulation->GetTraffic());
 	mcSways.Choose(mpArea, &mcAir, miAnimated, mpSimulation->GetThreads());
 	mcMovers.Blend(mpArea, GetTickPart());
@@ -750,6 +752,7 @@ void CCityWindow::KillCity(void)
 		mcPanes.Kill();
 		mcMarks.Kill();
 		mcSways.Kill();
+		mcFans.Kill();
 		mcDoors.Kill();
 		mcChanges.Kill();
 		mcMovers.Kill();
@@ -782,6 +785,7 @@ void CCityWindow::MakeCity(void)
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
 	mcDoors.Init(&mcStore);
+	mcFans.Init(&mcStore);
 	mcSways.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcMarks.Init(&mcMaker.mcGrid, CITY_WINDOW_PICTURES);
 	mcPanes.Init(&mcStore, &mcMaker.mcRooms);
@@ -859,6 +863,7 @@ void CCityWindow::ChooseArea(void)
 	}
 	mcChanges.Find(mpArea);
 	mcDoors.Find(mpArea);
+	mcFans.Find(mpArea, &mcMaker.mcFans);
 	mcSways.Find(mpArea, mpSimulation->GetThreads());
 	mcPanes.Find(mpArea, mpSimulation->GetThreads());
 	if (mbMapDrawn)

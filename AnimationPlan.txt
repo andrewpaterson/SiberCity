@@ -434,24 +434,38 @@ Part 1, windows:
 
 Part 2, heat and smoke:
 18. Woks and welding only while somebody's at them.
+    BUILT 2026-12-30: each knows where whoever uses it stands. The welding screen beside a bench flashes with it. A
+    welder's bench in a yard has nobody, so it's never lit.
 19. Heat cells like the wind's: the same 7 m squares, on every storey, but cut along the walls. A small room is one cell.
     Each holds how hot it is and how smoky. Both pass slowly through doorways, faster by an open window, and rise up
     stairs. Walls and floors let a little heat through. Outside it's always 24 degrees.
+    BUILT 2026-12-30: RoomAir.h. The whole city has 72,603 cells in 26,893 rooms, a twentieth of them worked out at each
+    tick. With what heats them and what switches itself, that's 0.09 ms a tick. It's saved with the city.
 20. What's hot: furnaces, boilers, cookers, woks and welding with somebody at them, mainframes, fires and crowds. Smoke
     comes from fire drums, woks and cookers.
+    BUILT 2026-12-30: RoomHeats.h, a table of how hot and smoky each kind of thing is. Over a day most rooms are within
+    a degree of outside, crowded ones 2 to 4 over it, machine rooms at 27 to 30, boiler rooms at about 36, and the
+    hottest over 50.
 21. Less smoke from fires indoors: a thin, short wisp, about a quarter of what's outdoors. It leans to an open window or a
     running fan, and comes out into the street there.
 
 Part 3, fans and people:
 22. Real fans, each with a switch. They speed up, slow down and stand still. Those in walls blow heat and smoke out. The
     standing ones swing, and push the air to the door or window.
+    BUILT 2026-12-30: CityFans.h has every fan and how fast it goes, and which are on is saved. FanDrawer.h turns the blades
+    and swings the heads of the standing ones, out of their own paintings. One in a wall that's only seen from inside is
+    drawn there in code. Fans whose building has no rooms go on as they did.
 23. What switches a wall fan on, by the kind of room: a toilet's or bathroom's comes on with the light; a machine, boiler
     or plant room's runs by itself when it's hot; all others wait for somebody to switch them on.
 24. People feel heat and smoke. The nearest who's free switches a fan on or opens a window, and undoes it when it's
     better, at bedtime or on going out. Some forget. Neither makes anybody ill.
 25. Air conditioners run while rooms below them are hot and in use. Only they can cool a room below what it is outside.
     Street fans run while their shop's open.
+    BUILT 2026-12-30: one goes on when somebody's up in a room of the three storeys under it at 27 degrees or more, and off
+    at 23.5. A machine room's own chiller does the same by itself, at 29 and 27. Each stays as it is for 15 minutes at
+    least.
 26. Galleys without a wall fan get one (44 of 66). Squats open a window instead.
+    BUILT 2026-12-30: 64 of the city's 78 galleys have one. Two have only glass for walls, and 12 have no outside wall.
 27. You look at it: a squat, a galley, a machine room, and the street outside.
 
 Its checks:

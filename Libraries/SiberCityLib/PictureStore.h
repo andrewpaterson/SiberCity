@@ -119,6 +119,7 @@ public:
 	bool			IsPart(size uiPicture);
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
+	bool			HasFarFan(size uiPicture, ECitySide* peSide, bool* pbUpper, float32* pfMiddle);
 	void			DrawTurnedFans(CColourPicture* pacDest, size uiPicture);
 	bool			HasGlass(size uiPicture);
 	bool			HasFarGlass(size uiPicture);

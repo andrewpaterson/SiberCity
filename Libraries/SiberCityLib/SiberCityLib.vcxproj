@@ -191,6 +191,8 @@
     <ClCompile Include="CityRoomAir.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
+    <ClCompile Include="FanDrawer.cpp" />
+    <ClCompile Include="AreaFans.cpp" />
     <ClCompile Include="WindowClimbs.cpp" />
     <ClCompile Include="SwaySprings.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
@@ -399,6 +401,8 @@
     <ClInclude Include="RoomAir.h" />
     <ClInclude Include="RoomHeats.h" />
     <ClInclude Include="CityFans.h" />
+    <ClInclude Include="FanDrawer.h" />
+    <ClInclude Include="AreaFans.h" />
     <ClInclude Include="WindowClimbs.h" />
     <ClInclude Include="SwaySprings.h" />
     <ClInclude Include="LineBuilder.h" />

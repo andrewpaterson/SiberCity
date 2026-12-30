@@ -567,6 +567,12 @@
     <ClCompile Include="CityFans.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="FanDrawer.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="AreaFans.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="WindowClimbs.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1185,6 +1191,12 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityFans.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="FanDrawer.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaFans.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WindowClimbs.h">

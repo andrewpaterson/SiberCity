@@ -1,0 +1,410 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/AreaFans.h"
+#include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/FanDrawer.h"
+#include "SiberCityLib/Props.h"
+#include "SiberCityLib/WeldSparks.h"
+#include "TestCityHelpers.h"
+
+
+#define FANS_TOWN		192
+#define FANS_PEOPLE		1000
+#define FANS_WIDTH		640
+#define FANS_HEIGHT		400
+#define FANS_TICKS		60
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A fan faced and turned as it's painted is its painting.  Turned further, only its blades change, and faced aside its pole and its foot are where they were.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckDrawnFan(CPictureStore* pcStore, uint16 uiProp, uint8 uiTurn)
+{
+	SPropPicture*	psProp;
+	CDepthPicture	cFrom;
+	CDepthPicture	cDepths;
+	CColourPicture	cColours;
+	SFanDisc		sDisc;
+	ARGB32			sPainted;
+	int32			iTurned;
+	int32			iWrong;
+	int32			iSwing;
+	int32			iSpin;
+	int32			iPixels;
+	int32			iLast;
+	int32			x;
+	int32			y;
+
+	psProp = pcStore->GetPropPictures()->Get(pcStore->GetPropPictures()->Find(uiProp, uiTurn));
+	AssertTrue(FindFanDisc(psProp, &sDisc));
+	AssertBool(uiProp == PR_StandingFan, sDisc.iNeck != 0);
+	cFrom.Init();
+	pcStore->GetPropPictures()->DrawDepths(&cFrom, pcStore->GetPropPictures()->Find(uiProp, uiTurn));
+	cColours.Init(psProp->cColours.GetWidth() + 2 * FAN_BESIDE, psProp->cColours.GetHeight() + 2 * FAN_BESIDE);
+	cDepths.Init(cColours.GetWidth(), cColours.GetHeight());
+	iWrong = 0;
+	iLast = INT32_MAX;
+	for (iSwing = 0; iSwing < FAN_SWINGS; iSwing++)
+	{
+		for (iSpin = 0; iSpin < FAN_SPINS; iSpin++)
+		{
+			DrawFan(psProp, &cFrom, &sDisc, iSwing, iSpin, &cColours, &cDepths);
+			iTurned = 0;
+			iPixels = 0;
+			for (y = 0; y < cColours.GetHeight(); y++)
+			{
+				for (x = 0; x < cColours.GetWidth(); x++)
+				{
+					sPainted = ((x >= FAN_BESIDE) && (y >= FAN_BESIDE) && (x < cColours.GetWidth() - FAN_BESIDE) && (y < cColours.GetHeight() - FAN_BESIDE)) ? psProp->cColours.Get(x - FAN_BESIDE, y - FAN_BESIDE) : COLOUR_CLEAR;
+					iPixels += ((cColours.Get(x, y) != COLOUR_CLEAR) && (y < sDisc.iNeck + FAN_BESIDE)) ? 1 : 0;
+					iTurned += (cColours.Get(x, y) != sPainted) ? 1 : 0;
+					iWrong += ((cColours.Get(x, y) == COLOUR_CLEAR) != (cDepths.Get(x, y) == 0)) ? 1 : 0;
+					iWrong += ((sDisc.iNeck != 0) && (y > sDisc.iNeck + 3 * FAN_BESIDE) && (cColours.Get(x, y) != sPainted)) ? 1 : 0;
+				}
+			}
+			if ((iSwing == FAN_SWINGS / 2) || (sDisc.iNeck == 0))
+			{
+				iWrong += ((iSpin == 0) != (iTurned == 0)) ? 1 : 0;
+			}
+		}
+		if (sDisc.iNeck != 0)
+		{
+			iWrong += (iPixels < iLast) ? 0 : 1;		//From nearly face on to nearly edge on.
+			iLast = iPixels;
+		}
+	}
+	AssertInt(0, iWrong);
+	cColours.Kill();
+	cDepths.Kill();
+	cFrom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDrawnFans(CPictureStore* pcStore)
+{
+	SFanDisc	sDisc;
+	uint8		uiTurn;
+
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		CheckDrawnFan(pcStore, PR_StandingFan, uiTurn);
+	}
+	CheckDrawnFan(pcStore, PR_StreetFan, CS_North);
+	CheckDrawnFan(pcStore, PR_StreetFan, CS_West);
+	AssertFalse(FindFanDisc(pcStore->GetPropPictures()->Get(pcStore->GetPropPictures()->Find(PR_StreetFan, CS_East)), &sDisc));
+	AssertFalse(IsDrawnFan(PR_Chiller));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's round in the wall's plane, it isn't drawn where there's nothing, and its two halves are one fan.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFanInside(void)
+{
+	CColourPicture	acHalves[2];
+	CColourPicture	cTurned;
+	int32			aiDrawn[2];
+	int32			iClear;
+	int32			iTurned;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	iClear = 0;
+	iTurned = 0;
+	for (i = 0; i < 2; i++)
+	{
+		acHalves[i].Init(PICTURE_WIDTH, PICTURE_HEIGHT);
+		acHalves[i].Fill(COLOUR_OPAQUE);
+		for (y = 0; y < PICTURE_HEIGHT; y++)
+		{
+			acHalves[i].Set(PICTURE_WIDTH / 2 + 12, y, COLOUR_CLEAR);
+		}
+		cTurned.Init();
+		cTurned.Copy(&acHalves[i]);
+		DrawFanInside(&acHalves[i], CS_North, i == 1, 3.5f, 0);
+		DrawFanInside(&cTurned, CS_North, i == 1, 3.5f, 1);
+		aiDrawn[i] = 0;
+		for (y = 0; y < PICTURE_HEIGHT; y++)
+		{
+			for (x = 0; x < PICTURE_WIDTH; x++)
+			{
+				aiDrawn[i] += ((acHalves[i].Get(x, y) != COLOUR_CLEAR) && (acHalves[i].Get(x, y) != (ARGB32)COLOUR_OPAQUE)) ? 1 : 0;
+				iTurned += (acHalves[i].Get(x, y) != cTurned.Get(x, y)) ? 1 : 0;
+			}
+			iClear += (acHalves[i].Get(PICTURE_WIDTH / 2 + 12, y) == COLOUR_CLEAR) ? 1 : 0;
+		}
+		cTurned.Kill();
+	}
+	AssertInt(2 * PICTURE_HEIGHT, iClear);
+	AssertTrue(iTurned > 40);
+	AssertTrue((aiDrawn[0] > 120) && (aiDrawn[0] < 230));
+	AssertTrue(abs(aiDrawn[0] - aiDrawn[1]) < 30);
+	acHalves[0].Kill();
+	acHalves[1].Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of the changes is that of such a fan or such a bench, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+static SAreaChange* FindChange(CAreaChanges* pcChanges, EPictureChange eChange, int32 x, int32 y)
+{
+	SAreaChange*	psChange;
+	size			ui;
+
+	for (ui = 0; ui < pcChanges->NumChanges(); ui++)
+	{
+		psChange = pcChanges->GetChange(ui);
+		if ((psChange->uiX == x) && (psChange->uiY == y) && (pcChanges->GetPicture(psChange)->eChange == eChange))
+		{
+			return psChange;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How often what's drawn for it changes in a while, and it's of the frames that it's in.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, EPictureChange eChange, SInt32Vec2 sCell)
+{
+	int32	iWas;
+	int32	iFrames;
+	int32	i;
+
+	iWas = -1;
+	iFrames = 0;
+	for (i = 0; i < FANS_TICKS; i++)
+	{
+		pcSimulation->Tick();
+		pcChanges->Choose(pArea, pcSimulation, i);
+		iFrames += (FindChange(pcChanges, eChange, sCell.x, sCell.y)->iFrame != iWas) ? 1 : 0;
+		iWas = FindChange(pcChanges, eChange, sCell.x, sCell.y)->iFrame;
+	}
+	return iFrames;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One in a wall turns while it's on, and stands still while it's off.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWallFanTurns(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+{
+	CAreaChanges	cChanges;
+	SCityFan*		psFan;
+	SInt32Vec2		sCell;
+	int32			iTried;
+	uint32			ui;
+
+	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	iTried = 0;
+	for (ui = 0; (ui < pcMaker->mcFans.NumFans()) && (iTried < 3); ui++)
+	{
+		psFan = pcMaker->mcFans.Get(ui);
+		if ((psFan->uiKind != FN_Wall) || (psFan->uiSwitch != FS_Hand) || (psFan->uiRoom == CITY_NONE))
+		{
+			continue;
+		}
+		sCell.Init(psFan->uiX, psFan->uiY);
+		pArea->Choose(sCell, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		cChanges.Find(pArea);
+		if (FindChange(&cChanges, PC_Fan, sCell.x, sCell.y) == NULL)
+		{
+			continue;		//Its building's isn't painted.
+		}
+		iTried++;
+		pcSimulation->GetBehaviour()->SwitchFan(ui, false);
+		TickMinutes(pcSimulation, 6);
+		AssertInt(1, CountFrames(&cChanges, pArea, pcSimulation, PC_Fan, sCell));
+		pcSimulation->GetBehaviour()->SwitchFan(ui, true);
+		TickMinutes(pcSimulation, 4);
+		AssertTrue(CountFrames(&cChanges, pArea, pcSimulation, PC_Fan, sCell) > FANS_TICKS / 3);
+	}
+	AssertInt(3, iTried);
+	cChanges.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A standing one's own picture is replaced.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStandingFanShown(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+{
+	CAreaFans		cFans;
+	SCityFan*		psFan;
+	CRunPicture*	pcWas;
+	SAreaLook*		psLook;
+	int32			iStorey;
+	int32			iPictures;
+	uint32			uiFan;
+	int32			i;
+
+	for (uiFan = 0; (uiFan < pcMaker->mcFans.NumFans()) && (pcMaker->mcFans.Get(uiFan)->uiKind != FN_Standing); uiFan++)
+	{
+	}
+	AssertTrue(uiFan < pcMaker->mcFans.NumFans());
+	psFan = pcMaker->mcFans.Get(uiFan);
+	iStorey = pcMaker->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	cFans.Init(pcStore);
+	pArea->Choose(SInt32Vec2(psFan->uiX, psFan->uiY), (iStorey + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+	cFans.Find(pArea, &pcMaker->mcFans);
+	AssertTrue(cFans.NumFans() > 0);
+	pcSimulation->GetBehaviour()->SwitchFan(uiFan, true);
+	pcWas = NULL;
+	iPictures = 0;
+	for (i = 0; i < FANS_TICKS; i++)
+	{
+		pcSimulation->Tick();
+		cFans.Choose(pArea, pcSimulation->GetBehaviour()->GetFans(), pcSimulation->GetBehaviour()->GetTicks());
+		psLook = pArea->GetDrawer()->GetLook(cFans.GetFan(uiFan)->uiShown);
+		AssertBool(true, (psLook->pcInstead != NULL) && !psLook->pcInstead->IsEmpty());
+		iPictures += (psLook->pcInstead != pcWas) ? 1 : 0;
+		pcWas = psLook->pcInstead;
+	}
+	AssertTrue(iPictures > FANS_TICKS / 3);
+	pArea->Draw(NULL);
+	cFans.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A wok only burns and a torch only flashes while somebody's there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLitWhileManned(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+{
+	CAreaChanges	cChanges;
+	CAreaMovers		cMovers;
+	SHeatSource*	psSource;
+	uint32			uiOwn;
+	int32			iWoks;
+	int32			iBenches;
+	int32			iTick;
+	int32			iBright;
+	int32			i;
+	size			ui;
+
+	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	cMovers.Init(&pcMaker->mcGrid, pcStore, NULL);
+	iWoks = 0;
+	iBenches = 0;
+	for (ui = 0; ui < pcSimulation->GetBehaviour()->GetHeats()->NumSources(); ui++)
+	{
+		psSource = pcSimulation->GetBehaviour()->GetHeats()->Get(ui);
+		if (((psSource->uiProp != PR_WokRange) || (iWoks > 0)) && ((psSource->uiProp != PR_WeldingBench) || (iBenches > 0)))
+		{
+			continue;
+		}
+		pArea->Choose(SInt32Vec2(psSource->uiX, psSource->uiY), (psSource->uiLevel / LEVELS_IN_STOREY + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		uiOwn = GetOwnNumber(psSource->uiX, psSource->uiY, psSource->uiLevel);
+		for (i = 0; i < 2; i++)
+		{
+			psSource->bOn = i == 1;
+			if (psSource->uiProp == PR_WokRange)
+			{
+				cMovers.Find(pArea, pcSimulation, 0);
+				AssertBool(i == 1, cMovers.GetFlames()->FindSeen(uiOwn) != NULL);
+				AssertBool(i == 1, cMovers.GetFlames()->FindSeen(MixNumber(uiOwn + 1)) != NULL);
+				iWoks++;
+				continue;
+			}
+			cChanges.Find(pArea);
+			iBright = 0;
+			for (iTick = 0; iTick < 2000; iTick++)
+			{
+				cChanges.Choose(pArea, pcSimulation, iTick);
+				iBright += (FindChange(&cChanges, PC_Weld, psSource->uiX, psSource->uiY)->iFrame != WA_Out) ? 1 : 0;
+			}
+			AssertBool(i == 1, iBright > 100);
+			AssertBool(i == 1, iBright > 0);
+			iBenches++;
+		}
+	}
+	AssertInt(2, iWoks);
+	AssertInt(2, iBenches);
+	cMovers.Kill();
+	cChanges.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFansDrawn(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+
+	BeginTests();
+
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+	gcObjects.DisableValidation();
+	TestFanInside();
+	cMaker.Init();
+	cMaker.Make(1, FANS_TOWN, FANS_TOWN);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	TestDrawnFans(&cStore);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)FANS_PEOPLE);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, FANS_WIDTH, FANS_HEIGHT);
+	pArea->SetSteps(&cMaker.mcRecords, &cMaker.mcRooms);
+	TestWallFanTurns(&cMaker, &cStore, &pSimulation, pArea);
+	TestStandingFanShown(&cMaker, &cStore, &pSimulation, pArea);
+	TestLitWhileManned(&cMaker, &cStore, &pSimulation, pArea);
+	gcObjects.EnableValidation();
+	pArea = NULL;
+	pSimulation = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+
+	TestStatistics();
+}
+
