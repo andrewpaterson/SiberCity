@@ -159,6 +159,13 @@ walk holding something; hair that swung out behind; and what was filled in behin
 The game only turns people twelve ways where a vehicle does. Walkers go along the streets' two directions, and whoever fights or
 talks faces the nearest of four sides (`uiFacing` is an `ECitySide`), so it's in the aisle of a bus or a train that the other eight are for.
 
+## The gangs' colours
+
+There are four jackets, two for men and two for women, and sixteen gangs. They were painted black and brown, with pink and green marks, and the
+game gives them the colour of whoever's gang wears one (`gasGangNames` in `CityGangs.cpp`). `GetGangPercent` in `PaintingSheets.cpp` says of each
+pixel of the top whether it's leather or a mark, by how bright and how strong its colour is, and how bright it is of the gang's colour. Seams, studs
+and what's under the jacket stay as they were painted. A gang has the same jacket for all its men, and the same for all its women.
+
 ## Holding a weapon
 
 Told in words to hold a gun, PixelLab draws every one flat across them. So people are painted with empty fists, from a skeleton

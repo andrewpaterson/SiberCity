@@ -65,6 +65,7 @@ bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* sz
 	SPaintedWear			sPainted;
 	size					ui;
 	uint8					uiCloth;
+	uint8					uiFirst;
 
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
@@ -80,7 +81,8 @@ bool FindWear(CPersonPaintings* pcPaintings, SPersonWear* psDest, const char* sz
 			psDest->auiStyles[PS_Pack] = GetFirstStyle(psPainting->uiPacks, PERSON_NO_PACK);
 			memset(psDest->auiCloths, (psPainting->uiCloth < PERSON_CLOTHS) ? psPainting->uiCloth : 0, sizeof(psDest->auiCloths));
 			//Whose jacket it is goes by its cloth, for those that are painted in more than one of a kind.
-			for (uiCloth = 0; (psPainting->uiCloth == PERSON_CLOTHS) && (uiCloth < PERSON_CLOTHS); uiCloth++)
+			uiFirst = (uint8)((psDest->auiStyles[PS_Top] == WT_GangJacket) ? PERSON_CLOTH_GANGS : 0);
+			for (uiCloth = uiFirst; (psPainting->uiCloth == PERSON_CLOTHS) && (uiCloth < uiFirst + PERSON_CLOTHS); uiCloth++)
 			{
 				memset(psDest->auiCloths, uiCloth, sizeof(psDest->auiCloths));
 				if (pcPaintings->Find(psDest, &sPainted) && (sPainted.auiPaintings[PP_Top] == ui))

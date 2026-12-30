@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "CityGangs.h"
 #include "CityLayout.h"
 #include "TableRows.h"
 #include "PersonWear.h"
@@ -235,6 +236,10 @@ static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
 	{
 		return (uint8)((uiTop == WT_MedicJacket) ? PERSON_CLOTH_STREET_MEDIC : PERSON_CLOTH_MOURNING);
 	}
+	if (uiTop == WT_GangJacket)
+	{
+		return (uint8)(PERSON_CLOTH_GANGS + NextWear(puiState) % GANG_NAMES);		//Some gang's, until it's known whose they are.
+	}
 	return (uint8)((uiTop == WT_SchoolBlazer) ? CLOTH_BLAZER : NextWear(puiState) % PERSON_CLOTHS);
 }
 
@@ -398,6 +403,24 @@ bool IsWearRight(const SPersonWear* psWear)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its own, or a gang's.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 GetClothColour(uint8 uiCloth)
+{
+	const SGangName*	psGang;
+
+	if (uiCloth < PERSON_CLOTHS)
+	{
+		return gauiCloths[uiCloth];
+	}
+	psGang = &gasGangNames[(uiCloth - PERSON_CLOTH_GANGS) % GANG_NAMES];
+	return ((uint32)psGang->uiRed << 16) | ((uint32)psGang->uiGreen << 8) | psGang->uiBlue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a part's pixel is coloured with, as 0xRRGGBB.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -412,7 +435,7 @@ uint32 GetWearColour(const SPersonWear* psWear, EPersonSlot eSlot, EPersonTag eT
 	{
 	case PT_Skin:	return gauiSkins[psWear->uiSkin];
 	case PT_Hair:	return gauiHairs[psWear->uiHair];
-	case PT_Cloth:	return gauiCloths[psWear->auiCloths[eSlot]];
+	case PT_Cloth:	return GetClothColour(psWear->auiCloths[eSlot]);
 	case PT_Trim:	return gauiTrims[psWear->uiTrim];
 	case PT_Metal:	return WEAR_METAL;
 	case PT_Light:	return gauiLights[psWear->uiLight];

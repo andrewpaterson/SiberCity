@@ -384,7 +384,7 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 		{
 			if (psPixel->sColour != COLOUR_CLEAR)
 			{
-				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ScaleColour(GetColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag)), psPixel->uiPercent, 100);
+				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ScaleColour(GetColour(GetWearColour(psWear, (psPixel->uiTag == PT_Cloth) ? PS_Top : PS_Head, (EPersonTag)psPixel->uiTag)), psPixel->uiPercent, 100);
 				PutNearer(psDest, sJoint.iX + psPart->iLeft + x, sJoint.iY + psPart->iTop + y, bMirror, sJoint.iNear + psPixel->uiNear, sColour);
 			}
 			psPixel++;

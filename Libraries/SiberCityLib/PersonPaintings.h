@@ -37,8 +37,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 struct SPaintedPixel
 {
 	ARGB32	sColour;		//As it was painted, or COLOUR_CLEAR for nothing there.
-	uint8	uiTag;			//PT_Skin and PT_Hair have whoever wears it's own colour, and PT_Max has the painted one.
-	uint8	uiPercent;		//How bright, of their own colour.
+	uint8	uiTag;			//PT_Skin and PT_Hair have whoever wears it's own colour, PT_Cloth has their top's, and PT_Max has the painted one.
+	uint8	uiPercent;		//How bright, of that colour.
 	uint8	uiNear;			//As SPartPixel's.
 };
 

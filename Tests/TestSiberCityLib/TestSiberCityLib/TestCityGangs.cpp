@@ -122,6 +122,7 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 		}
 		(*piAbout)++;
 		*piDressed += (pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) ? 1 : 0;
+		iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) && (pcPeople->GetLook(uiWho)->auiCloths[PS_Top] != PERSON_CLOTH_GANGS + pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiColour)) ? 1 : 0;
 		*piTogether += bTogether ? 1 : 0;
 	}
 	return iWrong;

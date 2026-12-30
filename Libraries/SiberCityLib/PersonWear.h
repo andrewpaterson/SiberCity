@@ -31,6 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_CLOTH_WARDER		6		//Olive.
 #define PERSON_CLOTH_STREET_MEDIC	15		//Dull red.
 #define PERSON_CLOTH_MOURNING	22		//Nearly black.
+#define PERSON_CLOTH_GANGS		PERSON_CLOTHS	//What a gang jacket's of: the gangs' own colours come after the cloths, in the order of gasGangNames.
 #define PERSON_SKINS		8
 #define PERSON_HAIRS		9
 #define PERSON_HAIR_GREY	8
@@ -43,7 +44,7 @@ struct SPersonWear
 {
 	uint8	uiBuild;				//EPersonBuild.
 	uint8	auiStyles[PS_Max];		//Each slot's own numbers.  A pack may be PERSON_NO_PACK.
-	uint8	auiCloths[PS_Max];		//Each slot's cloth, of PERSON_CLOTHS.  Lower legs have their middle's.
+	uint8	auiCloths[PS_Max];		//Each slot's cloth, of PERSON_CLOTHS, or a gang's after those.  Lower legs have their middle's.
 	uint8	uiSkin;
 	uint8	uiHair;
 	uint8	uiLight;

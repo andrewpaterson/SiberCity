@@ -440,7 +440,7 @@ How it's built, one step at a time:
    clicking on a member says which gang it is.
    Built 2026-12-29. The city's map has a setting that shows whose streets they are.
 3. Their days. They wear the colour, stand about together on their streets, and those who are owned are paid for it.
-   Built 2026-12-29. There are only two jackets for men and two for women, so gangs share them until more are painted.
+   Built 2026-12-29. Every gang's jacket is its own colour since 2026-12-30.
 4. The families. The boss, lieutenants and bookkeeper, the front with its books, the doctor, the workshop, whoever
    brings in guns, and the bought officers.
    Built 2026-12-29. A family pays its gangs about 945 a day, mostly out of its front's takings.
@@ -583,7 +583,6 @@ Behaviour, each waiting for your word:
 
 Pictures, in PixelLabList.txt, whose samples you approved on 2026-12-30:
 - Somebody going down when they're hit.
-- More gang jackets.
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards

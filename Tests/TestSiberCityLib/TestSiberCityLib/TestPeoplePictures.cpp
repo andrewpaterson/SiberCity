@@ -26,6 +26,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"
@@ -62,6 +63,62 @@ void TestPartPixels(void)
 	AssertInt(PT_Max, sPixel.uiTag);
 	sPixel = GetPartPixel(Set32BitColour((uint32)60, (uint32)0, (uint32)120, (uint32)255), COLOUR_BLACK);
 	AssertInt(PT_Max, sPixel.uiTag);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything of a gang's jacket that's its colour is another gang's in another's, and nothing else is.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestGangJackets(void)
+{
+	CPeoplePictures		cPictures;
+	SPersonWear			sWear;
+	SPersonPicture*		psPicture;
+	ARGB32				asFirst[PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT];
+	ARGB32				sColour;
+	uint8				uiFacing;
+	uint8				uiGang;
+	int32				iSame;
+	int32				iOther;
+	int32				iWoman;
+	int32				i;
+
+	cPictures.Init(TEST_PICTURES);
+	for (iWoman = 0; iWoman < 2; iWoman++)
+	{
+		MakePersonWear(&sWear, 5, AG_Grown, iWoman == 1);
+		DressPerson(&sWear, 5, AG_Grown, PDR_Gang);
+		AssertInt(WT_GangJacket, sWear.auiStyles[PS_Top]);
+		AssertTrue((sWear.auiCloths[PS_Top] >= PERSON_CLOTH_GANGS) && (sWear.auiCloths[PS_Top] < PERSON_CLOTH_GANGS + GANG_NAMES));
+		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+		{
+			//Every second one has the same jacket.
+			for (uiGang = 0; uiGang < GANG_NAMES; uiGang += 2)
+			{
+				sWear.auiCloths[PS_Top] = (uint8)(PERSON_CLOTH_GANGS + uiGang);
+				MatchCloths(&sWear);
+				psPicture = cPictures.Draw(&sWear, PO_Standing, uiFacing, 0);
+				iSame = 0;
+				iOther = 0;
+				for (i = 0; i < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; i++)
+				{
+					sColour = psPicture->cColours.Get(i % PERSON_PICTURE_WIDTH, i / PERSON_PICTURE_WIDTH);
+					asFirst[i] = (uiGang == 0) ? sColour : asFirst[i];
+					iSame += ((sColour != COLOUR_CLEAR) && (sColour == asFirst[i])) ? 1 : 0;
+					iOther += (sColour != asFirst[i]) ? 1 : 0;
+				}
+				if (uiGang == 0)
+				{
+					continue;
+				}
+				AssertTrue(iOther >= 40);
+				AssertTrue(iSame > iOther * 2);
+			}
+		}
+	}
+	cPictures.Kill();
 }
 
 
@@ -1088,6 +1145,7 @@ void TestPeoplePictures(void)
 	ImageChannelDescriptorInit();
 
 	TestPartPixels();
+	TestGangJackets();
 	TestPersonParts();
 	TestPersonWear();
 	TestWardrobes();

@@ -2318,17 +2318,24 @@ bool CCityBehaviour::IsServed(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In something of their own that's for it.
+// In something of their own that's for it, or in their gang's jacket, which is of its colour.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::DressFor(uint16 uiWho, uint8 uiDress)
 {
-	SPerson*	psPerson;
+	SPerson*		psPerson;
+	SPersonWear*	psWear;
 
 	psPerson = GetPerson(uiWho);
 	if (psPerson->uiWardrobe != ITEM_NONE)
 	{
 		DressFromWardrobe(&mpItems, psPerson->uiWardrobe, psPerson->uiWorn, GetLook(uiWho), uiWho, GetAgeOfWear(GetCreature(uiWho)->uiAge), uiDress, HashMix32(muiSeed + uiWho * 31 + muiNow));
+	}
+	if ((uiDress == PDR_Gang) && (GetGangOf(uiWho) != GANG_NONE))
+	{
+		psWear = GetLook(uiWho);
+		psWear->auiCloths[PS_Top] = (uint8)(PERSON_CLOTH_GANGS + GetGang(GetGangOf(uiWho))->uiColour);
+		MatchCloths(psWear);
 	}
 	return CPersonWorld::DressFor(uiWho, uiDress);
 }

@@ -82,7 +82,7 @@ SPaintedPixel GetPaintedPixel(ARGB32 sColour, ARGB32 sHow)
 
 	iWhose = Get8BitGreenColour(sHow);
 	sPixel.sColour = sColour;
-	sPixel.uiTag = (uint8)((iWhose > 192) ? PT_Hair : ((iWhose > 64) ? PT_Skin : PT_Max));
+	sPixel.uiTag = (uint8)((iWhose > 192) ? PT_Hair : ((iWhose > 64) ? PT_Skin : ((iWhose > 24) ? PT_Cloth : PT_Max)));
 	sPixel.uiPercent = (uint8)Get8BitBlueColour(sHow);
 	sPixel.uiNear = (uint8)Get8BitRedColour(sHow);
 	return sPixel;
