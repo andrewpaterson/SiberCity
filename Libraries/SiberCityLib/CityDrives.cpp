@@ -116,26 +116,48 @@ bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= D
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they've stolen, what they're to be driven in, what their work has for them to drive, or their household's unless that's stolen.  Whoever's held only goes in what they're
-// put in, and officers after somebody only in a car of theirs.  BEHAVIOUR_NONE if they've none.
+// What they've stolen, what they're to be driven in, what their work has for them to drive, or one of their household's.  Whoever's held only goes in what they're put in, and
+// officers after somebody only in a car of theirs.  BEHAVIOUR_NONE if there's none, and iOne is under HOUSEHOLD_VEHICLES.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityDrives::GetTheirs(uint16 uiWho)
+uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 {
 	uint16	uiVehicle;
 
 	uiVehicle = mpcPeople->GetCarTakenBy(uiWho);
-	if (uiVehicle != BEHAVIOUR_NONE)
-	{
-		return uiVehicle;
-	}
-	uiVehicle = mpcPeople->GetLiftVehicle(uiWho);
+	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetLiftVehicle(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->IsSent(uiWho))
 	{
-		return uiVehicle;
+		return (iOne == 0) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 	}
-	uiVehicle = mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold);
+	return GetHouseholds(uiWho, iOne, sTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Their household's car or its scooter, unless it's stolen.  Whoever's selling one only goes in that, and only to where they'll sell it.  Whoever's buying one or
+// fetching theirs goes there without, or there'd be two to bring home.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
+{
+	uint16	uiHousehold;
+	uint16	uiVehicle;
+	uint16	uiTask;
+
+	uiHousehold = mpcPeople->GetPerson(uiWho)->uiHousehold;
+	uiVehicle = mpcVehicles->GetOneOf(uiHousehold, iOne);
+	uiTask = mpcPeople->GetTaskOf(uiWho);
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
+	if (((uiTask == PTA_SellCar) && ((uiVehicle != mpcPeople->GetCarToSell(uiHousehold)) || !mpcPeople->IsToDealer(uiWho, sTo))) || ((uiTask == PTA_BuyCar) && (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) == BEHAVIOUR_NONE)) || ((uiTask == PTA_FetchCar) && mpcPeople->IsCarToFetch(uiHousehold)))
+	{
+		return BEHAVIOUR_NONE;
+	}
 	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->FindStolenCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -232,13 +254,30 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 //////////////////////////////////////////////////////////////////////////
 int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise)
 {
+	int32	iTicks;
+	int32	i;
+
+	iTicks = iOtherwise;
+	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (mpcTraffic != NULL) && (iTicks == iOtherwise); i++)
+	{
+		iTicks = ReckonIn(uiWho, GetTheirs(uiWho, i, sTo), sFrom, sTo, iOtherwise);
+	}
+	return iTicks;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in one of them, that may be BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::ReckonIn(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise)
+{
 	SDriveFoot*	psFoot;
-	uint16		uiVehicle;
 	uint16		uiPlace;
 	int32		iWalk;
 	int32		iSit;
 
-	uiVehicle = (mpcTraffic != NULL) ? GetTheirs(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if ((uiVehicle == BEHAVIOUR_NONE) || (GetState(uiVehicle) != DR_None))
 	{
 		return iOtherwise;
@@ -350,14 +389,34 @@ void CCityDrives::Take(uint16 uiWho, SDriveChosen* psChosen)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether they go from one game cell of the streets to another by car, and which.  It has to be less trouble than iOtherwise ticks on foot,
-// which it takes any other way.
+// which it takes any other way.  They go by scooter if they can't have the car, as that has room for whoever comes along.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest)
 {
+	int32	i;
+
+	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (mpcTraffic != NULL); i++)
+	{
+		psDest->uiVehicle = GetTheirs(uiWho, i, sTo);
+		if (ChooseIn(uiWho, sFrom, sTo, iOtherwise, psDest))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same for the one that psDest has already, which may be BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest)
+{
 	int32	iSpare;
 
-	psDest->uiVehicle = (mpcTraffic != NULL) ? GetTheirs(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if ((psDest->uiVehicle == BEHAVIOUR_NONE) || !MayRide(uiWho, psDest->uiVehicle))
 	{
 		return false;
@@ -375,7 +434,7 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 
 	iSpare = GetSpare(uiWho, psDest->uiVehicle, sTo);
 	iOtherwise = GetWorth(uiWho, psDest->uiVehicle, iOtherwise, iSpare);
-	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR) && !IsCarTask(mpcPeople->GetTaskOf(uiWho))) || (Reckon(uiWho, sFrom, sTo, iOtherwise) == iOtherwise))
+	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR) && !IsCarTask(mpcPeople->GetTaskOf(uiWho))) || (ReckonIn(uiWho, psDest->uiVehicle, sFrom, sTo, iOtherwise) == iOtherwise))
 	{
 		return false;
 	}

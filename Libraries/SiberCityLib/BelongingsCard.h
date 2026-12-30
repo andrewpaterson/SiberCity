@@ -26,7 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CARD_CLOSE		60		//What's felt for a friend who's a close one,
 #define CARD_DISLIKED	-10		//and for somebody who isn't liked.
 #define CARD_AT_HOME	-1		//For days: they live together.
-#define CARD_NO_VEHICLE	BEHAVIOUR_NONE
 
 
 //Somebody that a person has a tie to.  It's what they feel, and the other may not feel the same.
@@ -70,7 +69,7 @@ public:
 	CArrayTemplate<uint8>			auiThings;	//The same, of the whole home's.
 	CArrayTemplate<uint8>			auiPledged;	//The same, at a pawn shop.
 	CCardText						cLost;		//What they've lost, and what they found or took that's somebody else's.
-	uint16							uiVehicle;	//By its number, or CARD_NO_VEHICLE.
+	CArrayTemplate<uint16>			auiVehicles;	//By their numbers: a car, a scooter or both.
 
 	void	Init(void);
 	void	Kill(void);

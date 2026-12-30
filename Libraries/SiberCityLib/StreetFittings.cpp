@@ -128,6 +128,9 @@ void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBu
 	mpcGrid = pcGrid;
 	mpcTrees = pcTrees;
 	mcPlacer.Init(pcGrid);
+	mauiBays.Init();
+	mauiBays.AddNum((size)pcLayout->GetWidth() * pcLayout->GetDepth());
+	mauiBays.Zero();
 }
 
 
@@ -137,6 +140,7 @@ void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBu
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::Kill(void)
 {
+	mauiBays.Kill();
 	mcPlacer.Kill();
 	mpcTrees = NULL;
 	mpcGrid = NULL;
@@ -165,7 +169,7 @@ const SStreetFitting* PickStreetFitting(const SStreetFitting* pasFittings, size 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::FitAll(COpenGround* pcOpen)
+void CStreetFittings::FitAll(COpenGround* pcOpen, CArrayTemplate<SParkingPlace>* pasBays)
 {
 	size	ui;
 	int32	x;
@@ -179,6 +183,7 @@ void CStreetFittings::FitAll(COpenGround* pcOpen)
 			StringWires(ui);
 		}
 	}
+	PutScooterBays(pasBays);
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
@@ -480,7 +485,7 @@ bool CStreetFittings::IsEmpty(int32 x, int32 y)
 	SCityProp*	psProp;
 	size		uiProps;
 
-	if (!mpcLayout->IsInside(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
+	if (!mpcLayout->IsInside(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)) || IsInBay(x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}

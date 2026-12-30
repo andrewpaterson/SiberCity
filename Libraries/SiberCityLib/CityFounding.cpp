@@ -438,11 +438,16 @@ void CCityFounding::AddVehicles(void)
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
 		psPerson = mpcPeople->GetPerson(uiWho);
-		if ((psPerson->uiPost == BEHAVIOUR_NONE) || (psPerson->uiHousehold == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiAge < CAG_Grown))
+		if (psPerson->uiHousehold == BEHAVIOUR_NONE)
 		{
 			continue;
 		}
 		psCommute = asCommutes.Get(psPerson->uiHousehold);
+		psCommute->bTeen = psCommute->bTeen || (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Teen);
+		if ((psPerson->uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiAge < CAG_Grown))
+		{
+			continue;
+		}
 		sWork = GetPlaceCell(mpcPeople->GetPost(psPerson->uiPost)->sPlace);
 		iFar = GetCellsApart(mpcPeople->GetHomeCell(uiWho), sWork);
 		iMost = GetRideMost(&mpcPeople->GetPost(psPerson->uiPost)->sHours);

@@ -250,6 +250,9 @@ enum EChance
 
 	//Whether scooters stand where no car can.
 	CH_ParkedScooters,
+
+	//Where they stand on a pavement.
+	CH_ScooterBay,
 };
 
 

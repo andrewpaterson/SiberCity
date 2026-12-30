@@ -189,6 +189,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	COpenGround			cOpen;
 	CGroundFittings		cGroundFittings;
 	CCityTrees			cTrees;
+	CArrayTemplate<SParkingPlace>	asBays;
 
 	mcPatterns.Init();
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
@@ -255,7 +256,8 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cGroups.FitGrounds();
 	cGroups.Kill();
 	cGroundFittings.PutEdges();
-	cStreetFittings.FitAll(&cOpen);
+	asBays.Init();
+	cStreetFittings.FitAll(&cOpen, &asBays);
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
 	cOpen.Kill();
@@ -268,7 +270,8 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cBuildings.Kill();
 	cStreets.Kill();
 
-	FindParkingPlaces(&mcLayout, &mcGrid);
+	FindParkingPlaces(&mcLayout, &mcGrid, &asBays);
+	asBays.Kill();
 	mcPictures.Gather(&mcGrid);
 }
 

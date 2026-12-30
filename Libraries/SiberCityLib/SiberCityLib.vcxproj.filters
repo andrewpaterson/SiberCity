@@ -723,6 +723,9 @@
     <ClCompile Include="StreetFittings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="ScooterBays.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TurningPictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

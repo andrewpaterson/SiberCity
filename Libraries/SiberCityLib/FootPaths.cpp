@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/NativeThread.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "FootPaths.h"
+#include "ParkingPlaces.h"
 
 
 #define TROUBLE_AROUND			2		//Game cells on every side of trouble that are kept off.
@@ -83,6 +84,7 @@ void CFootPaths::Init(void)
 	muiMeasured = 0;
 	mauiKept.Init();
 	mauiStand.Init();
+	mauiBays.Init();
 	masLayers.Init();
 	maiHigh.Init();
 	mauiTrouble.Init();
@@ -104,6 +106,7 @@ void CFootPaths::Kill(void)
 	masLayers.Kill();
 	mauiTrouble.Kill();
 	mauiMarked.Kill();
+	mauiBays.Kill();
 	mauiStand.Kill();
 	mauiKept.Kill();
 	for (ui = 0; ui < masMeasures.NumElements(); ui++)
@@ -165,6 +168,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pc
 	mauiMarked.AddNum(uiCells);
 	mauiMarked.Zero();
 	maiHigh.AddNum(uiCells);
+	FindBays();
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
@@ -1368,7 +1372,7 @@ uint64 CFootPaths::FindRoomOnLevel(int32 x, int32 y, int32 iHigh)
 	{
 		for (i = 0; i < iAcross; i++)
 		{
-			abSolid[j * iAcross + i] = abAny[(j + PATTERN_SIZE - 1) / PATTERN_SIZE][(i + PATTERN_SIZE - 1) / PATTERN_SIZE] && mpcGrid->HasSolid(x * PATTERN_SIZE + i - 1, y * PATTERN_SIZE + j - 1, iFeet + 1, PERSON_HEIGHT - 1);
+			abSolid[j * iAcross + i] = IsInBay(x * PATTERN_SIZE + i - 1, y * PATTERN_SIZE + j - 1) || (abAny[(j + PATTERN_SIZE - 1) / PATTERN_SIZE][(i + PATTERN_SIZE - 1) / PATTERN_SIZE] && mpcGrid->HasSolid(x * PATTERN_SIZE + i - 1, y * PATTERN_SIZE + j - 1, iFeet + 1, PERSON_HEIGHT - 1));
 		}
 	}
 	uiStand = 0;
@@ -1432,6 +1436,59 @@ int32 CFootPaths::FindSurface(int32 iFineX, int32 iFineY)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where scooters stand on the pavements.  They're walked round whether there's one there or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindBays(void)
+{
+	SParkingPlace*	psPlace;
+	size			ui;
+
+	mauiBays.AddNum((size)msSize.x * msSize.y);
+	for (ui = 0; ui < mauiBays.NumElements(); ui++)
+	{
+		*mauiBays.Get(ui) = CS_Max;
+	}
+	for (ui = 0; ui < mpcGrid->GetParking()->NumElements(); ui++)
+	{
+		psPlace = mpcGrid->GetParking()->Get(ui);
+		if (IsInScooterBay(mpcLayout, psPlace))
+		{
+			*mauiBays.Get(GetIndex(psPlace->uiX, psPlace->uiY)) = (uint8)GetSideAfter(psPlace->uiFacing);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsInBay(int32 iFineX, int32 iFineY)
+{
+	int32	x;
+	int32	y;
+
+	if (!mpcLayout->IsInside(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT))
+	{
+		return false;
+	}
+	x = iFineX & (PATTERN_SIZE - 1);
+	y = iFineY & (PATTERN_SIZE - 1);
+	switch (*mauiBays.Get(GetIndex(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT)))
+	{
+	case CS_North:	return y < SCOOTER_BAY_DEEP;
+	case CS_East:	return x >= PATTERN_SIZE - SCOOTER_BAY_DEEP;
+	case CS_South:	return y >= PATTERN_SIZE - SCOOTER_BAY_DEEP;
+	case CS_West:	return x < SCOOTER_BAY_DEEP;
+	default:		return false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone can stand there: nothing solid is where they'd be, nor
 // at any side of it.
 //
@@ -1446,7 +1503,7 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
 	{
 		//A kerb or a slope beside them is no higher than a step.
-		if (mpcGrid->HasSolid(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1], iFeet + 1, PERSON_HEIGHT - 1))
+		if (IsInBay(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1]) || mpcGrid->HasSolid(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1], iFeet + 1, PERSON_HEIGHT - 1))
 		{
 			return false;
 		}
@@ -1484,7 +1541,7 @@ bool CFootPaths::HasSpot(int32 x, int32 y)
 {
 	int32		i;
 
-	if (!mpcGrid->HasProps(x, y))
+	if (!mpcGrid->HasProps(x, y) && (*mauiBays.Get(GetIndex(x, y)) == CS_Max))
 	{
 		return true;
 	}

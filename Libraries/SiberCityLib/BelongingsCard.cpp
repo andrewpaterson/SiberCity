@@ -41,7 +41,7 @@ void CBelongingsCard::Init(void)
 	auiThings.Init();
 	auiPledged.Init();
 	cLost.Init();
-	uiVehicle = CARD_NO_VEHICLE;
+	auiVehicles.Init();
 }
 
 
@@ -52,6 +52,7 @@ void CBelongingsCard::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CBelongingsCard::Kill(void)
 {
+	auiVehicles.Kill();
 	cLost.Kill();
 	auiPledged.Kill();
 	auiThings.Kill();
@@ -492,6 +493,8 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 	uint64	uiPledged;
 	uint32	uiItem;
 	uint16	uiHousehold;
+	uint16	uiVehicle;
+	int32	i;
 
 	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	AddSharedWith(&cShared, pcPeople, uiWho);
@@ -503,7 +506,14 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 		uiPledged |= (uint64)1 << pcPeople->GetItems()->GetState(uiItem);
 	}
 	AddThings(&auiPledged, uiPledged);
-	uiVehicle = pcPeople->GetVehicles()->GetOf(uiHousehold);
+	for (i = 0; i < HOUSEHOLD_VEHICLES; i++)
+	{
+		uiVehicle = pcPeople->GetVehicles()->GetOneOf(uiHousehold, i);
+		if (uiVehicle != BEHAVIOUR_NONE)
+		{
+			auiVehicles.Add(&uiVehicle);
+		}
+	}
 }
 
 

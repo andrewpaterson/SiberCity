@@ -562,7 +562,10 @@ public:
 	uint16				GetDealerFor(uint16 uiWho);
 	int32				GetCarBudget(uint16 uiHousehold);
 	bool				IsFarToWork(uint16 uiHousehold);
-	uint16				FindCarAt(uint16 uiDealer, int32 iMost, SInt32Vec2 sHome);
+	int32				NumFarToGo(uint16 uiHousehold, uint8 uiYoungest);
+	uint16				GetCarToSell(uint16 uiHousehold);
+	bool				IsToDealer(uint16 uiWho, SInt32Vec2 sTo);
+	uint16				FindCarAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost);
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
 	void				ThingsChanged(uint16 uiHousehold) override;
 	bool				IsBroken(uint32 uiItem) override;
@@ -776,6 +779,7 @@ protected:
 	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);
 	void				PutDownHurt(uint16 uiWho, const SWant* psWant);
 	bool				IsCarToSpare(uint16 uiVehicle);
+	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);

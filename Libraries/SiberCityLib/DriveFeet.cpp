@@ -62,7 +62,7 @@ void CDriveWays::FindFeet(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pavement beside its nose, or beside its tail.
+// The pavement beside its nose, or beside its tail, or that it stands on.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CDriveWays::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
@@ -75,7 +75,7 @@ bool CDriveWays::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
 	sTail = GetTailCell(psPlace);
 	eLeft = GetSideBefore(psPlace->uiFacing);
 	psDest->iTurns = 1;
-	psDest->sCell = GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
+	psDest->sCell = IsInScooterBay(&mpcCity->mcLayout, psPlace) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
 	if (!mpcPaths->IsWalkable(psDest->sCell.x, psDest->sCell.y))
 	{
 		psDest->sCell = GetBeside(sTail.x, sTail.y, eLeft);

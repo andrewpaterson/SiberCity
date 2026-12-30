@@ -295,7 +295,7 @@ static int32 CheckBelongingsCard(CCityBehaviour* pcPeople, CBelongingsCard* pcCa
 	{
 		iWrong += GetValuable(*pcCard->auiOwn.Get(ui))->bOwn ? 0 : 1;
 	}
-	iWrong += ((pcCard->uiVehicle != CARD_NO_VEHICLE) != (pcPeople->GetVehicles()->FindOf(pcPeople->GetPerson(pcCard->uiWho)->uiHousehold) != NULL)) ? 1 : 0;
+	iWrong += ((int32)pcCard->auiVehicles.NumElements() != pcPeople->GetVehicles()->NumOf(pcPeople->GetPerson(pcCard->uiWho)->uiHousehold)) ? 1 : 0;
 	return iWrong;
 }
 
@@ -446,7 +446,7 @@ static void TestMoneyAndVehicles(CCityMaker* pcMaker)
 			uiWho = pcPeople->GetHouseholds()->Get(pcPeople->GetVehicles()->Get(uiVehicle)->uiOwner)->uiFirst;
 			iWrong += (cVehicle.cOwner.asLinks.Get(0)->uiWho != uiWho) ? 1 : 0;
 			cBelongings.Make(pcPeople, uiWho);
-			iWrong += (cBelongings.uiVehicle != uiVehicle) ? 1 : 0;
+			iWrong += cBelongings.auiVehicles.Contains(&uiVehicle) ? 0 : 1;
 		}
 		//Its link's to where it can be found.
 		sLink.uiWho = uiVehicle;

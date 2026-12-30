@@ -79,7 +79,7 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	iHalvesHeld = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		iHalvesHeld += IsPlaceInRoad(pcMaker, (uint16)ui) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other.
+		iHalvesHeld += (IsPlaceInRoad(pcMaker, (uint16)ui) || IsInScooterBay(&pcMaker->mcLayout, pasPlaces->Get(ui))) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other, but on a pavement.
 	}
 	AssertInt(iHalvesHeld, iHalves);
 	AssertInt(0, iSeen);
@@ -88,7 +88,7 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if (IsPlaceInRoad(pcMaker, (uint16)ui))
+		if (IsPlaceInRoad(pcMaker, (uint16)ui) || IsInScooterBay(&pcMaker->mcLayout, psPlace))
 		{
 			continue;
 		}

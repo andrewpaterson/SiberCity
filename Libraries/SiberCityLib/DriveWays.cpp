@@ -256,7 +256,7 @@ void CDriveWays::TakePlaces(void)
 		asCells[1] = GetTailCell(psPlace);
 		for (i = 0; i < 2; i++)
 		{
-			asCells[i + 2] = (psPlace->uiAside == 0) ? asCells[i] : GetBeside(asCells[i].x, asCells[i].y, IsAlongX(psPlace->uiFacing) ? CS_South : CS_East);
+			asCells[i + 2] = ((psPlace->iAside == 0) || (psPlace->uiKeptFor == VK_Scooter)) ? asCells[i] : GetBeside(asCells[i].x, asCells[i].y, IsAlongX(psPlace->uiFacing) ? CS_South : CS_East);
 		}
 		for (i = 0; i < 4; i++)
 		{
@@ -456,7 +456,7 @@ bool CDriveWays::FindLaneBeside(SInt32Vec2 sPlace, ECitySide eToRoad, SDriveEnd*
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a place is at the kerb of a lane that goes the way it points.
+// Whether a place is at the kerb of a lane that goes the way it points, in the road or on the pavement.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CDriveWays::FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd)
@@ -464,7 +464,7 @@ bool CDriveWays::FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd)
 	SInt32Vec3	sMiddle;
 
 	sMiddle = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
-	if ((mpcCity->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) > CG_Street) || !FindLaneBeside(SInt32Vec2(sMiddle.x, sMiddle.y), GetSideAfter(psPlace->uiFacing), psEnd))
+	if (((mpcCity->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) > CG_Street) && !IsInScooterBay(&mpcCity->mcLayout, psPlace)) || !FindLaneBeside(SInt32Vec2(sMiddle.x, sMiddle.y), GetSideAfter(psPlace->uiFacing), psEnd))
 	{
 		return false;
 	}

@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PersonReport.h"
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/ParkingPlaces.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -788,6 +789,28 @@ void TestMeasuredTogether(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a scooter may stand on the pavement there or beside it, which is walked round though there's nothing (TestScooterBays).
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsByScooterBay(CCityMaker* pcMaker, int32 x, int32 y)
+{
+	SParkingPlace*	psPlace;
+	size			ui;
+
+	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
+	{
+		psPlace = pcMaker->mcGrid.GetParking()->Get(ui);
+		if (IsInScooterBay(&pcMaker->mcLayout, psPlace) && (abs(psPlace->uiX - x) + abs(psPlace->uiY - y) <= 1))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether anything's in the way of somebody whose feet are at iSurface, asked of every fine cell by itself.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -863,7 +886,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 					iWrong += (cPaths.GetSurface(sFine.x, sFine.y) != cPaths.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
 					iWrong += (cPaths.CanStand(sFine) != (cPaths.IsWalkable(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
 					iWrong += (cPaths.CanStandInRoad(sFine) != (cPaths.IsRoad(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
-					iWrong += (cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(&pcMaker->mcGrid, sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) ? 1 : 0;
+					iWrong += ((cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(&pcMaker->mcGrid, sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcMaker, x, y)) ? 1 : 0;
 					iRoad += (cPaths.IsRoad(x, y) && !cPaths.CanStandInRoad(sFine)) ? 1 : 0;
 					bVaried = bVaried || (cPaths.LookAtSurface(sFine.x, sFine.y) != iHigh);
 					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.CanStand(sFine)) ? 1 : 0;

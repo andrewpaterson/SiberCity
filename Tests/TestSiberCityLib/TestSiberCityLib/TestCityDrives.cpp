@@ -71,8 +71,8 @@ static SInt32Vec2 GetTestStreet(CCityBehaviour* pcPeople, uint16 uiWho) { return
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody of an age, CAG_Grown being that or older, whose household has a car or none that nobody has taken, and whose work has none
-// for them, or BEHAVIOUR_NONE.
+// Somebody of an age, CAG_Grown being that or older, whose household has a car and no scooter or has neither, and whose work has none for
+// them, or BEHAVIOUR_NONE.  TestTwoVehicles has those with both.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 FindTestDriver(CCityBehaviour* pcPeople, uint8 uiAge, bool bCar)
@@ -84,7 +84,7 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, uint8 uiAge, bool bCar)
 	{
 		uiVehicle = pcPeople->GetVehicles()->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold);
 		if (((uiVehicle != BEHAVIOUR_NONE) == bCar) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
-			(!bCar || ((pcPeople->GetVehicles()->Get(uiVehicle)->uiKind != VK_Scooter) && pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))))
+			(!bCar || ((pcPeople->GetVehicles()->GetScooterOf(pcPeople->GetPerson(uiWho)->uiHousehold) == BEHAVIOUR_NONE) && pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))))
 		{
 			return uiWho;
 		}

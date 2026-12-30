@@ -212,16 +212,18 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 		}
 	}
 	AssertTrue(uiHousehold < pcPeople->GetHouseholds()->NumHouseholds());
-	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, 0, sHome));
-	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, iScooter, sHome))->uiKind);
+	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, 0));
+	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, iScooter))->uiKind);
 
 	AssertInt(0, pcPeople->GetCarCost(uiHousehold));
 	pcVehicles->SetOwner(ui, VO_Household, uiHousehold);
 	iScooter = pcPeople->GetCarCost(uiHousehold);
 	pcVehicles->Get(ui)->uiKind = VK_Car;
+	pcVehicles->Get(ui)->uiColour = (uint8)((sBefore.uiColour == TAXI_COLOUR) ? TAXI_COLOUR + 1 : sBefore.uiColour);		//A taxi costs them nothing.
 	iCar = pcPeople->GetCarCost(uiHousehold);
 	AssertTrue((iScooter > 0) && (iScooter * 3 < iCar));
 	pcVehicles->Get(ui)->uiKind = sBefore.uiKind;
+	pcVehicles->Get(ui)->uiColour = sBefore.uiColour;
 	pcVehicles->SetOwner(ui, VO_Dealer, sBefore.uiOwner);
 }
 

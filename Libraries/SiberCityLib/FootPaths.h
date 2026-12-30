@@ -83,6 +83,7 @@ protected:
 	CArrayTemplate<uint64>		mauiWithin;		//FOOT_WITHINS answers with what was asked (GetWithinAsked), each where its hash puts it, over whichever was there.
 	CArrayTemplate<uint8>		mauiKept;		//Whether what's in the next two is known for each game cell: only for those that people walk and vehicles drive on.
 	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of it that there's room for someone in.
+	CArrayTemplate<uint8>		mauiBays;		//For each game cell, the ECitySide of the kerb that a scooter stands by in it, and CS_Max if none does.
 	CArrayTemplate<SSolidLayers>	masLayers;	//Each of the grid's patterns', only while it's being made.
 	CArrayTemplate<int32>		maiHigh;		//Its surface, or SURFACE_VARIES if it isn't the same all over.
 	CArrayTemplate<uint8>		mauiTrouble;	//What each game cell's known for,
@@ -127,6 +128,8 @@ protected:
 	int32		FindSurface(int32 iFineX, int32 iFineY);
 	int32		FindHigh(int32 x, int32 y);
 	bool		IsClear(int32 iFineX, int32 iFineY);
+	void		FindBays(void);
+	bool		IsInBay(int32 iFineX, int32 iFineY);
 	bool		HasRoom(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
 	bool		IsOpen(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iHigh);

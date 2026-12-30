@@ -632,7 +632,7 @@ bool CCityFileChecker::AreVehiclesGood(void)
 	psPlace = mpcFile->GetItems<SParkingPlace>(CITY_SECTION_PARKING, &uiItems);
 	for (ui = 0; ui < uiItems; ui++)
 	{
-		if ((psPlace[ui].uiFacing >= CS_Max) || (psPlace[ui].uiAside >= PATTERN_SIZE) || (psPlace[ui].uiX >= mpcFile->GetHeader()->uiWidth) || (psPlace[ui].uiY >= mpcFile->GetHeader()->uiDepth))
+		if ((psPlace[ui].uiFacing >= CS_Max) || (psPlace[ui].iAside >= PATTERN_SIZE) || (psPlace[ui].iAside <= -PATTERN_SIZE) || (psPlace[ui].uiX >= mpcFile->GetHeader()->uiWidth) || (psPlace[ui].uiY >= mpcFile->GetHeader()->uiDepth))
 		{
 			return false;
 		}
