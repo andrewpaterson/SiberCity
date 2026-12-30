@@ -37,6 +37,7 @@ enum ERoomPart
 };
 
 
+bool	HasOutsideWall(const SFinePattern* psPattern, ECitySide eSide);
 bool	IsFarPart(ERoomPart ePart);
 bool	HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart);
 void	MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart ePart);

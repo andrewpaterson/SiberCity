@@ -208,7 +208,7 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 //////////////////////////////////////////////////////////////////////////
 //
 // A window is lit by who's in the room behind it, and its blind is down for whoever's asleep or undressed there.  A shop's shutter is down while
-// nobody's in it.
+// nobody's in it.  From inside, it's the street that's seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
@@ -240,11 +240,12 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		}
 		eLight = (EPaneLight)(PL_Lit + GetShopFrame(psPane->uiOwn, iTick));
 	}
+	eLight = IsFarSide(eSide) ? PL_Inside : eLight;
 	psPane->apasPictures[eSide] = mcPictures.Get(psGlazing, eLight, uiPanes);
 	if (iDown > 0)
 	{
 		psPane->apasBlinds[eSide] = mcPictures.GetBlind(psGlazing, eLight, uiPanes, (psPane->uiRoom != CITY_NONE) ? psPane->uiRoom : psPane->uiOwn);
-		psPane->auiBlinds[eSide] = (uint8)(psGlazing->asBoxes[0].uiTop + (psGlazing->asBoxes[0].uiEnd - psGlazing->asBoxes[0].uiTop) * iDown / BLINDS_DOWN);
+		psPane->auiBlinds[eSide] = (uint8)((iDown == BLINDS_DOWN) ? GLASS_HEIGHT : (psGlazing->asBoxes[0].uiTop + (psGlazing->asBoxes[0].uiEnd - psGlazing->asBoxes[0].uiTop) * iDown / BLINDS_DOWN));
 	}
 }
 

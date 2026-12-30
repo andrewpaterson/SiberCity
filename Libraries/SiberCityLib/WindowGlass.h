@@ -93,6 +93,7 @@ struct SWallGlass
 };
 
 
+bool	IsFarSide(ECitySide eSide);
 void	FindGlazing(SGlazing* psDest, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront, bool bUpper);
 
 

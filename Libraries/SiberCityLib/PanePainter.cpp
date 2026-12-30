@@ -168,7 +168,7 @@ void CPanePainter::PaintWire(const SPaneBox* psPane)
 	{
 		for (x = psPane->iLeft; x < psPane->iRight; x++)
 		{
-			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0) && (Get8BitAlphaColour(mpasDest[y * GLASS_WIDTH + x]) == Get8BitAlphaColour(GetPaneTint(PL_Lit))))
+			if (((x + y) % PANE_WIRE_EVERY == 0) && ((x - y + GLASS_HEIGHT) % PANE_WIRE_EVERY == 0) && (Get8BitAlphaColour(mpasDest[y * GLASS_WIDTH + x]) <= Get8BitAlphaColour(GetPaneTint(PL_Lit))))
 			{
 				SetPixel(psPane, x, y, SetAlpha(GetColour(PANE_WIRE_COLOUR), PANE_WIRE_ALPHA));
 			}

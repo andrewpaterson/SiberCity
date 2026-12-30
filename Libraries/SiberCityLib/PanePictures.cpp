@@ -24,12 +24,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PANE_ALPHA			115			//Of 255: 45%.
+#define PANE_INSIDE_ALPHA	50			//The street's dark enough by itself.
 #define PANE_LIT_COLOUR		0xee903a
 #define PANE_DARK_COLOUR	0x101218
 
 
 //Of 100 of how bright a lit window is.
-static const int32	gaiLightPercents[PL_Max] = {100, 82, 45, 0};
+static const int32	gaiLightPercents[PL_Max] = {100, 82, 45, 0, 30};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -78,7 +79,12 @@ void CPanePictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetPaneTint(EPaneLight eLight)
 {
-	return SetAlpha((eLight == PL_Dark) ? GetColour(PANE_DARK_COLOUR) : ScaleColour(GetColour(PANE_LIT_COLOUR), gaiLightPercents[eLight], 100), PANE_ALPHA);
+	switch (eLight)
+	{
+	case PL_Dark:	return SetAlpha(GetColour(PANE_DARK_COLOUR), PANE_ALPHA);
+	case PL_Inside:	return SetAlpha(GetColour(PANE_DARK_COLOUR), PANE_INSIDE_ALPHA);
+	default:		return SetAlpha(ScaleColour(GetColour(PANE_LIT_COLOUR), gaiLightPercents[eLight], 100), PANE_ALPHA);
+	}
 }
 
 

@@ -162,6 +162,7 @@ public:
 protected:
 	void			AddSheets(const char* szDirectory);
 	void			AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacadeStorey* pasStoreys);
+	void			AddWarmShops(void);
 	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted);
 	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);

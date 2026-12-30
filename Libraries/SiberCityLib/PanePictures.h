@@ -34,6 +34,7 @@ enum EPaneLight
 	PL_Dim,			//A shop's, when something's on its screens, and
 	PL_Faint,		//when its tube is going.
 	PL_Dark,
+	PL_Inside,		//The street, seen from the room.
 
 	PL_Max
 };

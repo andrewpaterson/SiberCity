@@ -520,6 +520,7 @@ void CFacades::AddSheets(const char* szDirectory)
 			szName.Kill();
 		}
 	}
+	AddWarmShops();
 }
 
 
@@ -801,6 +802,43 @@ bool CFacades::IsFan(const SFacade* psFacade)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A warmly lit shop's on a style's second sheet.  One of a style that hasn't a second is painted as its other lit shop is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddWarmShops(void)
+{
+	static const SFacadeStorey	asShops[] = {{WO_Shop, WF_Lit}, {WO_Shop, WF_Blind}};
+
+	SFinePattern	sPattern;
+	SFacade			sFacade;
+	const SFacade*	psLit;
+	size			ui;
+	int32			iLevel;
+
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	{
+		for (iLevel = 0; iLevel < 2; iLevel++)
+		{
+			MakeFacadePattern(&sPattern, (uint8)ui, &asShops[0], iLevel == 1);
+			GetFacadeKinds(&sPattern, CS_South, sFacade.auiKinds);
+			psLit = Find(sFacade.auiKinds);
+			if (psLit != NULL)
+			{
+				sFacade = *psLit;
+				MakeFacadePattern(&sPattern, (uint8)ui, &asShops[1], iLevel == 1);
+				GetFacadeKinds(&sPattern, CS_South, sFacade.auiKinds);
+				if (Find(sFacade.auiKinds) == NULL)
+				{
+					masFacades.Add(&sFacade);
+				}
+			}
+		}
+	}
 }
 
 

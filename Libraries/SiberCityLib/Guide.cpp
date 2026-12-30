@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 #include "Facades.h"
 #include "Guide.h"
+#include "RoomParts.h"
 
 
 #define LIFT_GLASS_BEAM		2		//Pixels.
@@ -470,7 +471,8 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 struct SGuideWalls
 {
 	const SFacade*		apsFacades[GF_Max];
-	const SGlazing*		apsGlazing[CS_Max];		//Where they're seen through, or NULL.
+	const SGlazing*		apsGlazing[CS_Max];		//Where they're seen through, those on the far sides from inside, or NULL.
+	bool				abSolid[CS_Max];		//They're an outside wall that isn't anywhere.
 	const SFacadeLook*	psLook;		//How they are.
 	const SFacade*		psWall;		//That was last looked for by its kind alone,
 	uint16				uiWall;		//and the kind, or air.
@@ -485,7 +487,9 @@ struct SGuideWalls
 static const SGlazing* GetGlazingOf(const SFacade* psFacade) { return ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0)) ? &psFacade->sGlazing : NULL; }
 static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades, const SFacadeLook* psLook)
 {
-	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	const SFacade*	psFacade;
+	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32			iSide;
 
 	memset(psDest, 0, sizeof(SGuideWalls));
 	psDest->psLook = psLook;
@@ -493,12 +497,17 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 	psDest->bUpper = psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0)] != FK_FloorSlab;
 	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
 	{
-		GetFacadeKinds(psPattern, CS_East, auiKinds);
-		psDest->apsFacades[GF_East] = pcFacades->Find(auiKinds);
-		GetFacadeKinds(psPattern, CS_South, auiKinds);
-		psDest->apsFacades[GF_South] = pcFacades->Find(auiKinds);
-		psDest->apsGlazing[CS_East] = GetGlazingOf(psDest->apsFacades[GF_East]);
-		psDest->apsGlazing[CS_South] = GetGlazingOf(psDest->apsFacades[GF_South]);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			GetFacadeKinds(psPattern, (ECitySide)iSide, auiKinds);
+			psFacade = pcFacades->Find(auiKinds);
+			psDest->apsGlazing[iSide] = GetGlazingOf(psFacade);
+			psDest->abSolid[iSide] = (psDest->apsGlazing[iSide] == NULL) && HasOutsideWall(psPattern, (ECitySide)iSide);
+			if (!IsFarSide((ECitySide)iSide))
+			{
+				psDest->apsFacades[(iSide == CS_East) ? GF_East : GF_South] = psFacade;
+			}
+		}
 	}
 }
 
@@ -540,8 +549,8 @@ static uint16 GetLiningKind(uint16 uiKind)
 //
 // The painted colour of a place on the side of a wall that faces the room
 // it's round.  An outside wall is lined, if it goes up to the top of its
-// level as a storey's does.  It's night outside its windows, whether
-// they're lit or not.
+// level as a storey's does.  Glass that isn't of a wall that's seen through
+// is as it is with no light behind it.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, const SGuideHit* psHit, int32 iAcross, int32 iDown, ARGB32* psDest)
@@ -804,17 +813,22 @@ static bool IsHitInRamp(SGuideHit* psHit, const SFinePattern* psPattern, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far a place is into one of a pattern's walls from its outside, in GUIDE_ACROSS, and which pixel of the wall it's behind.
+// How far a place is into one of a pattern's walls, in GUIDE_ACROSS, from its outside, or its inside if it's on a far side, as that's what's seen of it.
+// Which pixel of the wall it's behind is as it's seen from outside.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 GetIntoWall(const SGuideHit* psHit, ECitySide eSide, int32* piAcross, int32* piDown)
 {
 	int32	iPast;
+	int32	iAlong;
+	int32	iIn;
 
 	iPast = PATTERN_SIZE * GUIDE_ACROSS - 1;
-	*piAcross = ((eSide == CS_East) ? (iPast - psHit->iY) : psHit->iX) * FACADE_WIDTH / (iPast + 1);
+	iAlong = ((eSide == CS_East) || (eSide == CS_West)) ? psHit->iY : psHit->iX;
+	iIn = ((eSide == CS_East) || (eSide == CS_West)) ? psHit->iX : psHit->iY;
+	*piAcross = (((eSide == CS_East) || (eSide == CS_North)) ? (iPast - iAlong) : iAlong) * FACADE_WIDTH / (iPast + 1);
 	*piDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
-	return iPast - ((eSide == CS_East) ? psHit->iX : psHit->iY);
+	return IsFarSide(eSide) ? (GUIDE_ACROSS - 1 - iIn) : (iPast - iIn);
 }
 
 
@@ -825,7 +839,7 @@ static int32 GetIntoWall(const SGuideHit* psHit, ECitySide eSide, int32* piAcros
 //////////////////////////////////////////////////////////////////////////
 static bool IsInWall(const SGuideHit* psHit, ECitySide eSide)
 {
-	return ((eSide == CS_East) ? psHit->x : psHit->y) == PATTERN_SIZE - 1;
+	return (((eSide == CS_East) || (eSide == CS_West)) ? psHit->x : psHit->y) == (IsFarSide(eSide) ? 0 : (PATTERN_SIZE - 1));
 }
 
 
@@ -854,7 +868,7 @@ static void AddPane(SSightGlass* psGlass, const SGuideHit* psHit, ECitySide eSid
 //
 // Whether a line of sight ends in a cell of a wall that has windows, once it has gone into it: it goes in through the glass, and
 // then there's nothing in the wall but the sides of the hole, which are thinner than its cells.  What it goes through is added
-// to psGlass.
+// to psGlass.  From inside, a wall was painted with its glass where its cells are.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 uiSlope, const SSightCell* psCell, SInt32Vec2 sPlace, SSightGlass* psGlass)
@@ -877,7 +891,7 @@ static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 ui
 		{
 			return false;
 		}
-		for (iSide = CS_East; iSide <= CS_South; iSide++)
+		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			psGlazing = psWalls->apsGlazing[iSide];
 			if ((psGlazing == NULL) || !IsInWall(psHit, (ECitySide)iSide))
@@ -885,8 +899,8 @@ static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 ui
 				continue;
 			}
 			iInto = GetIntoWall(psHit, (ECitySide)iSide, &iAcross, &iDown);
-			bGlass = psGlazing->IsGlass(iAcross, iDown);
-			if ((iStep == psCell->uiStep) && (eInto == ((iSide == CS_East) ? GF_East : GF_South)))
+			bGlass = IsFarSide((ECitySide)iSide) ? (GetFineKind(psHit->uiKind)->eClass == FC_Glass) : psGlazing->IsGlass(iAcross, iDown);
+			if ((iStep == psCell->uiStep) && (eInto == (((iSide == CS_East) || (iSide == CS_West)) ? GF_East : GF_South)))
 			{
 				if (!bGlass)
 				{
@@ -907,12 +921,28 @@ static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a cell is some of a wall that has windows, and what goes into it isn't on the top of one that's been cut off.
+// Whether a cell is some of a wall that has windows, and not of one that hasn't as well, and what goes into it isn't on the top of one that's been
+// cut off.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsInWindowWall(const SGuideHit* psHit, const SGuideWalls* psWalls, const SFinePattern* psPattern, ERoomPart ePart)
 {
-	if (((psWalls->apsGlazing[CS_East] == NULL) || !IsInWall(psHit, CS_East)) && ((psWalls->apsGlazing[CS_South] == NULL) || !IsInWall(psHit, CS_South)))
+	bool	bWindows;
+	int32	iSide;
+
+	bWindows = false;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if (IsInWall(psHit, (ECitySide)iSide))
+		{
+			if (psWalls->abSolid[iSide])
+			{
+				return false;
+			}
+			bWindows = bWindows || (psWalls->apsGlazing[iSide] != NULL);
+		}
+	}
+	if (!bWindows)
 	{
 		return false;
 	}

@@ -121,6 +121,7 @@ public:
 	bool			HasFan(size uiPicture);
 	void			DrawTurnedFans(CColourPicture* pacDest, size uiPicture);
 	bool			HasGlass(size uiPicture);
+	bool			HasFarGlass(size uiPicture);
 	void			FindGlass(SWallGlass* psDest, size uiPicture);
 	const ARGB32*	GetShutter(uint8 uiStyle, uint8 uiLook);
 	uint8			GetDoorSides(size uiPicture);

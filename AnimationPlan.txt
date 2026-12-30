@@ -400,6 +400,9 @@ Part 1, windows:
     rooms have theirs down at 02:00 and 373 at 19:00. Windows with no room behind them that were painted lit behind blinds
     still have them down.
 13. From inside too: a cut-away room's far windows show the street instead of painted night.
+    BUILT 2026-12-30 (Guide.cpp's IsHitInWindow): with their panes, blinds and adverts, and hardly any tint, as it's light
+    inside. A glass tower's wall that another building is against is concrete now, not glass. Works' and glass towers'
+    warmly lit shops had been left without glass: they have it now. 77,016 of city 1's walls are seen through.
 14. You look at it, by day and at night, before anything opens.
 15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert
     on it. They're moved in code, as awnings are. One style first.
@@ -479,7 +482,8 @@ What may go wrong
 
 Questions for you
 -----------------
-None are open.
+1. The upright glass in works' saw-toothed roofs is still painted black, and it's 5,121 pieces in city 1. It wasn't in the
+   plan. Should it be seen through too, down into the works?
 
 Answered on 2026-12-30:
 1. Fires indoors do smoke, but less than those outdoors (step 21).

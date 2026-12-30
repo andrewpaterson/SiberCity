@@ -118,7 +118,7 @@ void TestWindowGlazing(void)
 // How many of a front's painted pixels are as bright as a light, or as a shop's, where nothing's seen through it.  The upper level has to have windows.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountLitPaint(CFacades* pcFacades, uint8 uiStyle, EWallOpening eOpening)
+static int32 CountLitPaint(CFacades* pcFacades, uint8 uiStyle, EWallOpening eOpening, EWallFront eFront)
 {
 	SFinePattern		sPattern;
 	SBuildingFeatures	sFeatures;
@@ -140,7 +140,7 @@ static int32 CountLitPaint(CFacades* pcFacades, uint8 uiStyle, EWallOpening eOpe
 		sFeatures.uiWalls = 1 << CS_South;
 		sFeatures.uiSide = CS_South;
 		sFeatures.uiOpening = (uint8)eOpening;
-		sFeatures.uiFront = WF_Lit;
+		sFeatures.uiFront = (uint8)eFront;
 		MakeBuildingPattern(&sFeatures, &sPattern);
 		GetFacadeKinds(&sPattern, CS_South, auiKinds);
 		psFacade = pcFacades->Find(auiKinds);
@@ -173,8 +173,9 @@ void TestWindowWalls(void)
 	{
 		if ((iStyle != BS_Container) && (iStyle != BS_OldCapsule))		//Whose own paint is as bright.
 		{
-			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Window));
-			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Shop));
+			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Window, WF_Lit));
+			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Shop, WF_Lit));
+			AssertInt(0, CountLitPaint(&cFacades, (uint8)iStyle, WO_Shop, WF_Blind));
 		}
 	}
 	cFacades.Kill();
@@ -183,8 +184,8 @@ void TestWindowWalls(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Behind the glass is the room: its floor, further away than the glass, or whatever's behind the picture.  A wall without a window has none, and how near it is
-// is the same as when it isn't painted.
+// Behind the glass is the room, or the street if it's seen from inside: further away than the glass, or whatever's behind the picture.  A wall
+// without a window has none, and how near it is is the same as when it isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestWindowHoles(void)
@@ -203,6 +204,7 @@ void TestWindowHoles(void)
 	int32				iDifferent;
 	int32				iOnSide;
 	int32				i;
+	uint8				uiSides;
 
 	cFacades.Init(TEST_PICTURES);
 	cPicture.Init();
@@ -214,6 +216,7 @@ void TestWindowHoles(void)
 	sFeatures.uiWalls = 1 << CS_South;
 	sFeatures.uiSide = CS_South;
 	MakeBuildingPattern(&sFeatures, &sPattern);
+	uiSides = 0;
 	for (iTurn = 0; iTurn < 4; iTurn++)
 	{
 		sGlass.Init();
@@ -225,17 +228,23 @@ void TestWindowHoles(void)
 		{
 			psPixel = sGlass.asPixels.Get(ui);
 			iNearer += (cDepths.Get(psPixel->uiX, psPixel->uiY) >= psPixel->uiDepth) ? 1 : 0;
-			iOnSide += (psPixel->uiSide == ((iTurn == 0) ? CS_South : CS_East)) ? 1 : 0;
+			iOnSide += (psPixel->uiSide == sGlass.asPixels.Get(0)->uiSide) ? 1 : 0;
 			cPlain.Set(psPixel->uiX, psPixel->uiY, cDepths.Get(psPixel->uiX, psPixel->uiY));
 		}
 		AssertInt(0, iNearer);
-		AssertInt((iOnSide > 0) ? 35 * 36 : 0, iOnSide);		//The lower level of it.
+		AssertTrue(iOnSide > 0);
 		AssertSize(iOnSide, sGlass.asPixels.NumElements());
-		AssertTrue((iOnSide > 0) || (iTurn != 0));
+		uiSides |= (uint8)(1 << sGlass.asPixels.Get(0)->uiSide);
+		if (IsFarSide((ECitySide)sGlass.asPixels.Get(0)->uiSide))
+		{
+			sGlass.Kill();
+			continue;		//It's seen from inside, where its glass was painted bigger.
+		}
+		AssertInt(35 * 36, iOnSide);		//The lower level of it.
 		iDifferent = 0;
 		for (i = 0; i < PICTURE_WIDTH * PICTURE_HEIGHT; i++)
 		{
-			if ((iOnSide > 0) && (((i % PICTURE_WIDTH < CELL_HALF_WIDTH) != (iTurn == 0)) || (i / PICTURE_WIDTH <= CELL_HALF_HEIGHT + Lesser(i % PICTURE_WIDTH, PICTURE_WIDTH - 1 - i % PICTURE_WIDTH) / 2)))
+			if (((i % PICTURE_WIDTH < CELL_HALF_WIDTH) != (iTurn == 0)) || (i / PICTURE_WIDTH <= CELL_HALF_HEIGHT + Lesser(i % PICTURE_WIDTH, PICTURE_WIDTH - 1 - i % PICTURE_WIDTH) / 2))
 			{
 				continue;		//The end of a wall is always behind the next cell, and its top under the next level.
 			}
@@ -245,12 +254,20 @@ void TestWindowHoles(void)
 		sGlass.Kill();
 	}
 
+	AssertInt((1 << CS_Max) - 1, uiSides);
+
+	//Nor has any style's, from inside or out, where another building's against it.
 	sFeatures.uiBlank = 1 << CS_South;
-	MakeBuildingPattern(&sFeatures, &sPattern);
-	sGlass.Init();
-	DrawGuide(&cPicture, &sPattern, 0, SLOPE_FLAT, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
-	AssertSize(0, sGlass.asPixels.NumElements());
-	sGlass.Kill();
+	for (i = 0; i < BS_Max * 2 * 4; i++)
+	{
+		sFeatures.uiStyle = (uint8)(i / 8);
+		sFeatures.uiUpper = (uint8)(i / 4 % 2);
+		MakeBuildingPattern(&sFeatures, &sPattern);
+		sGlass.Init();
+		DrawGuide(&cPicture, &sPattern, (uint8)(i % 4), SLOPE_FLAT, NULL, NULL, &cFacades, NULL, RP_Max, NULL, &sGlass);
+		AssertSize(0, sGlass.asPixels.NumElements());
+		sGlass.Kill();
+	}
 	cPlain.Kill();
 	cDepths.Kill();
 	cPicture.Kill();
@@ -726,7 +743,7 @@ void TestWindowsDrawn(void)
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
 					iWrong += ((psPane->auiBlinds[iSide] != 0) != (pSimulation->GetBehaviour()->GetBlinds(psPane->uiRoom) != 0)) ? 1 : 0;
-					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
+					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, IsFarSide((ECitySide)iSide) ? PL_Inside : (bLit ? PL_Lit : PL_Dark), psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}
 			pOne->Draw(&cPanes);

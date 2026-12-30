@@ -311,7 +311,8 @@ static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
-			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, psStyle->uiWall);
+			//One that's all glass isn't where another building's against it.
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, ((psStyle->uiWall == psStyle->uiGlass) && ((psFeatures->uiBlank & (1 << iSide)) != 0)) ? (uint16)FK_Concrete : psStyle->uiWall);
 			if (!bUpper)
 			{
 				//The edge of the floor, a steel band round the building at every storey.

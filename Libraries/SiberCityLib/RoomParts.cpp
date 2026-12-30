@@ -33,7 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // say so, as they may be another wall's.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool HasOutsideWall(const SFinePattern* psPattern, ECitySide eSide)
+bool HasOutsideWall(const SFinePattern* psPattern, ECitySide eSide)
 {
 	uint16	uiKind;
 	int32	i;

@@ -829,7 +829,7 @@ void CPictureStore::DrawTurnedFans(CColourPicture* pacDest, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether some of one of its walls is seen through.  A finished picture's glass is as it was painted.
+// Whether some of one of its near walls is seen through.  A finished picture's glass is as it was painted.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::HasGlass(size uiPicture)
@@ -851,6 +851,39 @@ bool CPictureStore::HasGlass(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same of a wall that's only seen from inside.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasFarGlass(size uiPicture)
+{
+	SFinePattern	sTurned;
+	const SFacade*	psFacade;
+	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32			iSide;
+
+	if (IsProp(uiPicture) || IsFinished(GetListed(uiPicture)))
+	{
+		return false;
+	}
+	GetTurned(&sTurned, GetListed(uiPicture));
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if (IsFarSide((ECitySide)iSide))
+		{
+			GetFacadeKinds(&sTurned, (ECitySide)iSide, auiKinds);
+			psFacade = mcFacades.Find(auiKinds);
+			if ((psFacade != NULL) && (psFacade->sGlazing.uiBoxes != 0))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where its glass is.  Nothing's added to it for a picture that has none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -861,7 +894,7 @@ void CPictureStore::FindGlass(SWallGlass* psDest, size uiPicture)
 	SFinePattern	sTurned;
 	SFinePattern	sSome;
 
-	if (!HasGlass(uiPicture))
+	if (!HasGlass(uiPicture) && !HasFarGlass(uiPicture))
 	{
 		return;
 	}
