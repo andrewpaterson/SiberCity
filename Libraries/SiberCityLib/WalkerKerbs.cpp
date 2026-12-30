@@ -45,6 +45,22 @@ bool CCityWalkers::MustWait(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, and they ask the lights for their turn.  It's only for the tick, as MustWait may be asked from any of the city's threads.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::WaitAtKerb(SCityWalker* psWalker)
+{
+	if (!MustWait(psWalker))
+	{
+		return false;
+	}
+	mpcTraffic->AskToWalk(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the next step would take them out in front of something that's crossing the pavement.  Whoever's in the road already goes on, as
 // it waits for them.
 //

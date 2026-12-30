@@ -1080,7 +1080,7 @@ void CCityWalkers::Walk(SCityWalker* psWalker, int32 iPace)
 	while ((iPace > 0) && !IsThere(psWalker) && IsOnFoot(psWalker))
 	{
 		iPace = Step(psWalker, iPace);
-		if ((iPace < 0) || MustWait(psWalker))
+		if ((iPace < 0) || WaitAtKerb(psWalker))
 		{
 			return;
 		}
