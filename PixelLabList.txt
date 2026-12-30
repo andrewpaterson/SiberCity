@@ -16,11 +16,16 @@ Must be redrawn
   aiming them and the enforcer are painted, and the user approved the guns and the enforcer on 2026-12-29. None of what's
   left has the user's go-ahead yet, and a sample of each new look comes first.
   - Somebody going down when they're hit.
-  - The enforcers' armoured van, as the ambulance is: from every way that a vehicle goes, with its back doors shut and
-    open. There's a sample of it, painted over the ambulance.
+  - The enforcers' armoured van: from every way that a vehicle goes, with its back doors shut and open. The first sample
+    was painted over the ambulance and looked like one. The second has a shape of its own, blue lamps and no red, and the
+    star of law enforcement on each side. The user wants it darker than that one was (2026-12-30).
   - Marks that shots leave for five days: on walls of concrete, metal and brick, and on a window that has cracked. The city
     keeps where each is (SShotMark), but nothing draws them yet.
   - A flash where a shot's fired. The city keeps who fired and when (SShotFired).
+- The star of law enforcement: gold, with eight points, a dark edge and a dark ring in its middle. The user chose it for
+  the enforcers' van and wants it on these as well (2026-12-30). A sample comes first.
+  - The police stations, where it's seen from the street.
+  - The police cars, on each side, from every way that they go, and on their doors when those are open.
 - Gangs (PossessionsCrimeAndGangsPlan.txt, parts 12 and 13). None of it has the user's go-ahead yet, and a sample comes
   first.
   - More gang jackets. A big city has eight gangs, and there are two jackets for men and two for women, so gangs share
