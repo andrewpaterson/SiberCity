@@ -120,6 +120,7 @@ bool CWindowsNow::Read(CObjectReader* pcFile) { return mauiSaved.Read(pcFile); }
 //////////////////////////////////////////////////////////////////////////
 CCityWindows* CWindowsNow::GetWindows(void) { return mpcWindows; }
 bool CWindowsNow::IsOpen(uint32 uiWindow) { return masNow.Get(uiWindow)->bOpen; }
+uint32 CWindowsNow::GetMoved(uint32 uiWindow) { return masNow.Get(uiWindow)->uiMoved; }
 bool CWindowsNow::IsBarred(uint32 uiWindow) { return masNow.Get(uiWindow)->bBarred || ((mpcWindows->Get(uiWindow)->uiFlags & WINDOW_BARRED) != 0); }
 void CWindowsNow::Bar(uint32 uiWindow) { masNow.Get(uiWindow)->bBarred = true; }
 int32 CWindowsNow::NumOpenIn(uint16 uiRoom) { return *mauiOpenIn.Get(uiRoom); }

@@ -83,6 +83,7 @@
     <ClCompile Include="TestRoomAir.cpp" />
     <ClCompile Include="TestFansDrawn.cpp" />
     <ClCompile Include="TestRoomSmoke.cpp" />
+    <ClCompile Include="TestCityAiring.cpp" />
     <ClCompile Include="TestShotMarks.cpp" />
     <ClCompile Include="TestHeadlights.cpp" />
     <ClCompile Include="TestScreenLight.cpp" />

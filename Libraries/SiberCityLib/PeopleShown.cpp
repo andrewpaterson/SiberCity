@@ -574,16 +574,18 @@ void CPeopleShown::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Towards whom their task's about, if they're by them, or what they're mending.
+// Towards whom their task's about, if they're by them, or what they're mending or opening.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::FaceThem(uint16 uiWho, uint8* puiFacing)
 {
 	SBrokenThing*	psBroken;
 	SHomeThing*		psThing;
+	SAirErrand*		psErrand;
 	SInt32Vec2		sFine;
 	SInt32Vec2		sTheirs;
 	uint16			uiThem;
+	int32			iSide;
 
 	uiThem = mpcPeople->GetSteps()->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : mpcPeople->GetThem(uiWho);
 	psBroken = (mpcPeople->GetTaskOf(uiWho) == PTA_Mend) ? mpcPeople->FindToMend(uiWho) : NULL;
@@ -592,6 +594,17 @@ void CPeopleShown::FaceThem(uint16 uiWho, uint8* puiFacing)
 	{
 		sFine = GetPlaceFine(mpcPeople->GetPlace(uiWho));
 		sTheirs = GetPlaceFine(MakeCellPlace(psThing->sCell));
+		FaceSide(SInt32Vec3(sFine.x, sFine.y, 0), SInt32Vec3(sTheirs.x, sTheirs.y, 0), puiFacing);
+		return;
+	}
+	psErrand = (mpcPeople->GetTaskOf(uiWho) == CTK_Air) ? mpcPeople->FindAirErrand(uiWho) : NULL;
+	if (psErrand != NULL)
+	{
+		sFine = GetPlaceFine(mpcPeople->GetPlace(uiWho));
+		sTheirs = GetPlaceFine(MakeCellPlace(mpcPeople->GetAirCell(psErrand)));
+		iSide = mpcPeople->GetAirSide(psErrand);
+		sTheirs.x += (iSide == CS_East) ? PATTERN_SIZE : ((iSide == CS_West) ? -PATTERN_SIZE : 0);
+		sTheirs.y += (iSide == CS_South) ? PATTERN_SIZE : ((iSide == CS_North) ? -PATTERN_SIZE : 0);
 		FaceSide(SInt32Vec3(sFine.x, sFine.y, 0), SInt32Vec3(sTheirs.x, sTheirs.y, 0), puiFacing);
 		return;
 	}

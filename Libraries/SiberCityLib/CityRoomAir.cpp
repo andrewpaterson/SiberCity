@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // How hot and smoky it is where people are: what heats their rooms, what's open, and the fans that switch themselves on.
 //
 //////////////////////////////////////////////////////////////////////////
+#include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityMaker.h"
 
@@ -39,6 +40,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define COOLED_ON			27.0f	//An air conditioner the same.
 #define COOLED_OFF			23.5f
 #define RUNS_LEAST			15		//Minutes that what switches itself stays as it is.
+#define SHOP_FAN_FROM		(7 * 60)	//The minutes that the fan in the street outside a shop that has no rooms goes on and off again from,
+#define SHOP_FAN_TO			(19 * 60)
+#define SHOP_FAN_APART		180			//and how much later than that some do.
 #define HEAT_NEAR			5
 #define SETTLES				40		//Minutes that the air's worked out for before anybody looks.
 
@@ -297,7 +301,7 @@ void CCityBehaviour::SwitchFans(int32 iPart)
 	uiFans = mcFans.GetFans()->NumFans();
 	for (ui = (uint32)(uiFans * iPart / AIR_PARTS); ui < uiFans * (iPart + 1) / AIR_PARTS; ui++)
 	{
-		if ((mcFans.GetFans()->Get(ui)->uiSwitch != FS_Hand) && (mcFans.GetFans()->Get(ui)->uiRoom != CITY_NONE))
+		if ((mcFans.GetFans()->Get(ui)->uiSwitch == FS_Shop) || ((mcFans.GetFans()->Get(ui)->uiSwitch != FS_Hand) && (mcFans.GetFans()->Get(ui)->uiRoom != CITY_NONE)))
 		{
 			SwitchFan(ui, WouldRun(ui));
 		}
@@ -306,6 +310,7 @@ void CCityBehaviour::SwitchFans(int32 iPart)
 bool CCityBehaviour::WouldRun(uint32 uiFan)
 {
 	SCityFan*	psFan;
+	uint32		uiOwn;
 	uint16		uiArea;
 
 	psFan = mcFans.GetFans()->Get(uiFan);
@@ -322,6 +327,11 @@ bool CCityBehaviour::WouldRun(uint32 uiFan)
 	case FS_InUse:
 		return IsCoolerWanted(psFan, mcFans.IsOn(uiFan));
 	case FS_Shop:
+		if (psFan->uiRoom == CITY_NONE)		//It's a shop that nobody's in, so it keeps hours of its own.
+		{
+			uiOwn = HashMix32(uiFan * 7919 + 1);
+			return (muiMinute >= SHOP_FAN_FROM + uiOwn % SHOP_FAN_APART) && (muiMinute < SHOP_FAN_TO + (uiOwn >> 8) % SHOP_FAN_APART);
+		}
 		uiArea = msParts.pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiX, msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiY)));
 		return ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Shop)) ? (*mauiOpen.Get(uiArea) != 0) : IsRoomLit(psFan->uiRoom);
 	default:

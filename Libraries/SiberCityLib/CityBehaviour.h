@@ -272,6 +272,43 @@ struct SBoard
 };
 
 
+//What a city's people do beside what any do.
+enum ECityTask
+{
+	CTK_Air = PTA_Own,		//They open a window or switch a fan on, or see to it that it's shut or off again.
+};
+
+
+enum ECityAct
+{
+	CAC_Air = PAC_Own,		//CCityBehaviour::SeeToAir.
+};
+
+
+//How the air in a room is to whoever's there.
+enum EAirNeed
+{
+	AN_None,
+	AN_Hot,
+	AN_Smoky,
+	AN_Good,		//Nothing that's open or on is needed any more.
+};
+
+
+//Somebody who's on their way to a window or a fan.
+struct SAirErrand
+{
+	uint16	uiWho;
+	uint16	uiRoom;
+	uint32	uiWhich;		//Of the city's fans, or of its windows.
+	uint32	uiSince;		//The minute that they were sent, or that they couldn't get to it.
+	bool	bFan;
+	bool	bOn;			//Or open.
+	bool	bFailed;		//They couldn't.
+	uint8	uiPad;
+};
+
+
 //A home's television or a machine in a works that has to be mended.
 struct SBrokenThing
 {
@@ -362,6 +399,8 @@ protected:
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
 	CArrayTemplate<SBrokenThing>	masBroken;
+	CArrayTemplate<SAirErrand>		masAirErrands;
+	CArrayTemplate<uint16>			mauiRoomOf;		//By person, the room that they were up in at the last minute, or CITY_NONE.
 	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<SFamily>			masFamilies;
 	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
@@ -426,6 +465,7 @@ public:
 	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
 
 	void				NextMinute(void) override;
+	const STaskKind*	GetTask(uint16 uiTask) override;
 	uint8				GetDecider(void) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
@@ -738,6 +778,11 @@ public:
 	SBrokenThing*		FindBrokenItem(uint32 uiItem);
 	SBrokenThing*		FindBrokenAt(SInt32Vec2 sCell, const SCityProp* psProp);
 	SBrokenThing*		FindToMend(uint16 uiWho);
+	size				NumAirErrands(void) const;
+	SAirErrand*			GetAirErrand(size uiErrand);
+	SAirErrand*			FindAirErrand(uint16 uiWho);
+	SInt32Vec2			GetAirCell(SAirErrand* psErrand);
+	int32				GetAirSide(SAirErrand* psErrand);
 	SHomeThing*			FindBrokenThing(SBrokenThing* psBroken);
 	bool				BreakItem(uint16 uiHousehold, uint32 uiItem);
 	void				BreakMachine(size uiMachine);
@@ -851,6 +896,16 @@ protected:
 	SInt32Vec2			GetBrokenCell(SBrokenThing* psBroken);
 	bool				FindByBroken(uint16 uiWho, SStepAt* psAt);
 	void				FindMending(uint16 uiWho, SWant* psWant);
+	SAirErrand*			FindAirErrandIn(uint16 uiRoom);
+	EAirNeed			GetAirNeed(uint16 uiRoom);
+	bool				FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeast, SAirErrand* psErrand);
+	bool				MaySeeToAir(uint16 uiWho);
+	void				SendToAir(void);
+	void				PassAirErrands(void);
+	bool				FindLeftOn(uint16 uiWho, SAirErrand* psErrand);
+	void				FindAiring(uint16 uiWho, SWant* psWant);
+	bool				FindByAir(uint16 uiWho, SStepAt* psAt);
+	bool				SeeToAir(uint16 uiWho);
 	void				BreakSome(void);
 	void				PassBroken(size uiBroken);
 	void				PassBreaking(void);

@@ -64,6 +64,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestRoomAir) \
 	SUITE(TestFansDrawn) \
 	SUITE(TestRoomSmoke) \
+	SUITE(TestCityAiring) \
 	SUITE(TestShotMarks) \
 	SUITE(TestHeadlights) \
 	SUITE(TestScreenLight) \

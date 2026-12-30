@@ -1,6 +1,6 @@
-Status: steps 1 to 7 built 2026-12-30. Windows, heat and fans (steps 8 to 27) are under way: 8 to 13 are being built
-Next: step 14, where you look at the windows before anything opens
-Waiting on you: a look at what's in ~/tmp/sibercity-animation
+Status: steps 1 to 26 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
+Next: step 27, where you look at a squat, a galley, a boiler room and the street outside
+Waiting on you: a look at what's in ~/tmp/sibercity-heat, and the four questions at the end
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -460,8 +460,15 @@ Part 3, fans and people:
     drawn there in code. Fans whose building has no rooms go on as they did.
 23. What switches a wall fan on, by the kind of room: a toilet's or bathroom's comes on with the light; a machine, boiler
     or plant room's runs by itself when it's hot; all others wait for somebody to switch them on.
+    BUILT 2026-12-30. Counted over a day in the whole city: 80 to 200 are on with the light, for about 40 minutes each;
+    250 in machine and boiler rooms, for 38; 40 to 50 air conditioners, for 45; and up to 60 that somebody switched on,
+    nearly all in galleys, for 2 to 3 hours.
 24. People feel heat and smoke. The nearest who's free switches a fan on or opens a window, and undoes it when it's
     better, at bedtime or on going out. Some forget. Neither makes anybody ill.
+    BUILT 2026-12-30: CityAiring.cpp. From 28 degrees, or when it's smoky, a fan in a wall comes first, then a standing
+    one, then a window, one thing every ten minutes at most. Whoever's eating or cooking isn't sent. A third forget on
+    going out or to bed, and a burglar may come in that way. Some 150 windows are open in the whole city at a time. The
+    dozen galleys that have no outside wall stay smoky.
 25. Air conditioners run while rooms below them are hot and in use. Only they can cool a room below what it is outside.
     Street fans run while their shop's open.
     BUILT 2026-12-30: one goes on when somebody's up in a room of the three storeys under it at 27 degrees or more, and off
@@ -520,7 +527,11 @@ What may go wrong
 
 Questions for you
 -----------------
-None are open.
+1. Of the city's 3,500 fans in walls only some 500 turn at a time, as few rooms get hot. Should those in works run while
+   anybody works there, for more to be seen turning?
+2. Twelve galleys have no outside wall, so nothing takes their smoke out. Should they have a duct to the roof?
+3. Cookers and hotplates glow all the time, as they're painted. Should they only glow while somebody cooks, as woks do?
+4. A fan that's only seen from inside, in a far wall, is drawn in code. Should it go on PixelLabList.txt to be painted?
 
 Answered on 2026-12-30:
 1. Fires indoors do smoke, but less than those outdoors (step 21).

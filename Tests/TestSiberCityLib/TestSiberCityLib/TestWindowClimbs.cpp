@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CLIMB_PEOPLE		3000
 #define CLIMB_THREADS		4
 #define CLIMB_TRIES			400		//Minutes in which somebody's found who'd get in at a window.
+#define CLIMB_BURGLARIES	8
 #define CLIMB_WAIT			240		//Minutes until it's over.
 #define CLIMB_SEEN			12		//Game cells around that are watched.
 
@@ -101,11 +102,14 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	CCityWalkers*			pcWalkers;
 	SCrime					sCrime;
 	SCrime*					psCrime;
+	CArrayTemplate<bool>	abUp;
 	SInt32Vec3				sWas;
 	SInt32Vec3				sNow;
 	uint32					uiWindow;
 	uint16					uiUnit;
+	uint16					uiWho;
 	size					ui;
+	int32					iTry;
 	int32					iMinute;
 	int32					iTick;
 	int32					iClimbed;
@@ -115,55 +119,72 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60 + 30, (size)CLIMB_PEOPLE, (size)0, CLIMB_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
+	abUp.Init();
+	abUp.Resize(pcMaker->mcRooms.NumHomes());
+	abUp.Zero();
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiUnit = pcPeople->GetUnitAt(pcPeople->GetPlace(uiWho));
+		if (uiUnit != CITY_NONE)
+		{
+			*abUp.Get(uiUnit) = true;
+		}
+	}
 	for (ui = 0; ui < pcMaker->mcWindows.NumWindows(); ui++)
 	{
-		if (pcMaker->mcWindows.Get(ui)->uiOpens != WN_Shut)
+		uiUnit = pcMaker->mcRooms.GetRoom(pcMaker->mcWindows.Get(ui)->uiRoom)->uiHome;
+		if ((pcMaker->mcWindows.Get(ui)->uiOpens != WN_Shut) && (uiUnit != CITY_NONE) && !*abUp.Get(uiUnit))		//Those who are in would shut theirs as they went out.
 		{
 			pcPeople->GetWindows()->Open((uint32)ui, true, 0);
 		}
 	}
+	abUp.Kill();
 
-	uiWindow = CITY_WINDOW_NONE;
-	uiUnit = CITY_NONE;
-	for (iMinute = 0; (iMinute < CLIMB_TRIES) && (uiWindow == CITY_WINDOW_NONE); iMinute++)
-	{
-		sCrime.Init(CRM_Burglary);
-		if (pcPeople->FindCrime(&sCrime) && (sCrime.uiAgainst != BEHAVIOUR_NONE))
-		{
-			uiUnit = pSimulation->GetHomes()->GetArea(sCrime.uiWhat)->uiHome;
-			uiWindow = pcPeople->FindWindowInto(uiUnit, NULL);
-		}
-		if (uiWindow == CITY_WINDOW_NONE)
-		{
-			TickMinutes(&pSimulation, 1);
-		}
-	}
-	AssertTrue(uiWindow != CITY_WINDOW_NONE);
-	if (uiWindow == CITY_WINDOW_NONE)
-	{
-		return;
-	}
-
-	pcPeople->BeginCrime(&sCrime);
 	iClimbed = 0;
 	iJumps = 0;
 	bIn = false;
-	for (iTick = 0; (iTick < CLIMB_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL) && !bIn; iTick++)
+	for (iTry = 0; (iTry < CLIMB_BURGLARIES) && !bIn; iTry++)		//Those who live there may come home first.
 	{
-		if (iTick % TICKS_IN_MINUTE == 0)
+		uiWindow = CITY_WINDOW_NONE;
+		uiUnit = CITY_NONE;
+		for (iMinute = 0; (iMinute < CLIMB_TRIES) && (uiWindow == CITY_WINDOW_NONE); iMinute++)
 		{
-			pcPeople->SetShown(bWatched ? GetPlaceCell(pcWalkers->IsWalking(sCrime.uiWho) ? pcWalkers->GetPlace(sCrime.uiWho) : pcPeople->GetPlace(sCrime.uiWho)) : SInt32Vec2(0, 0), bWatched ? CLIMB_SEEN : 0);
+			sCrime.Init(CRM_Burglary);
+			if (pcPeople->FindCrime(&sCrime) && (sCrime.uiAgainst != BEHAVIOUR_NONE))
+			{
+				uiUnit = pSimulation->GetHomes()->GetArea(sCrime.uiWhat)->uiHome;
+				uiWindow = pcPeople->FindWindowInto(uiUnit, NULL);
+			}
+			if (uiWindow == CITY_WINDOW_NONE)
+			{
+				TickMinutes(&pSimulation, 1);
+			}
 		}
-		sWas = pcWalkers->Get(sCrime.uiWho)->sPlace;
-		pSimulation->Tick();
-		sNow = pcWalkers->Get(sCrime.uiWho)->sPlace;
-		if (pcWalkers->IsClimbing(sCrime.uiWho))
+		if (uiWindow == CITY_WINDOW_NONE)
 		{
-			iClimbed++;
-			iJumps += (Greater(Greater(abs(sNow.x - sWas.x), abs(sNow.y - sWas.y)), abs(sNow.z - sWas.z)) > WALK_UNITS) ? 1 : 0;
+			break;
 		}
-		psCrime = pcPeople->FindCrimeBy(sCrime.uiWho);
-		bIn = (psCrime != NULL) && (psCrime->uiState == CRS_At) && (pcPeople->GetUnitAt(pcPeople->GetPlace(sCrime.uiWho)) == uiUnit);
+
+		pcPeople->BeginCrime(&sCrime);
+		iClimbed = 0;
+		iJumps = 0;
+		for (iTick = 0; (iTick < CLIMB_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL) && !bIn; iTick++)
+		{
+			if (iTick % TICKS_IN_MINUTE == 0)
+			{
+				pcPeople->SetShown(bWatched ? GetPlaceCell(pcWalkers->IsWalking(sCrime.uiWho) ? pcWalkers->GetPlace(sCrime.uiWho) : pcPeople->GetPlace(sCrime.uiWho)) : SInt32Vec2(0, 0), bWatched ? CLIMB_SEEN : 0);
+			}
+			sWas = pcWalkers->Get(sCrime.uiWho)->sPlace;
+			pSimulation->Tick();
+			sNow = pcWalkers->Get(sCrime.uiWho)->sPlace;
+			if (pcWalkers->IsClimbing(sCrime.uiWho))
+			{
+				iClimbed++;
+				iJumps += (Greater(Greater(abs(sNow.x - sWas.x), abs(sNow.y - sWas.y)), abs(sNow.z - sWas.z)) > WALK_UNITS) ? 1 : 0;
+			}
+			psCrime = pcPeople->FindCrimeBy(sCrime.uiWho);
+			bIn = (psCrime != NULL) && (psCrime->uiState == CRS_At) && (pcPeople->GetUnitAt(pcPeople->GetPlace(sCrime.uiWho)) == uiUnit);
+		}
 	}
 	AssertTrue(bIn);
 	AssertInt(0, iJumps);

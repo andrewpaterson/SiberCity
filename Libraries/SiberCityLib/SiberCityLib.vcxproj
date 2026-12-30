@@ -190,6 +190,7 @@
     <ClCompile Include="CityWind.cpp" />
     <ClCompile Include="RoomAir.cpp" />
     <ClCompile Include="CityRoomAir.cpp" />
+    <ClCompile Include="CityAiring.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
     <ClCompile Include="FanDrawer.cpp" />

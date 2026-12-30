@@ -564,6 +564,9 @@
     <ClCompile Include="CityRoomAir.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="CityAiring.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="RoomHeats.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

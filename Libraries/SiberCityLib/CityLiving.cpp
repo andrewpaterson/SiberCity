@@ -161,8 +161,13 @@ void CCityBehaviour::CountInRooms(uint32 uiMoved)
 
 	mauiUp.Zero();
 	mauiPrivate.Zero();
+	if (mauiRoomOf.NumElements() != NumWhos())
+	{
+		mauiRoomOf.Resize(NumWhos());
+	}
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
+		*mauiRoomOf.Get(uiWho) = CITY_NONE;
 		uiLeg = mcWalkers.Get(uiWho)->uiLeg;
 		if ((uiLeg != WK_None) && (uiLeg != WK_Waiting) && (uiLeg != WK_Indoors))
 		{
@@ -174,6 +179,7 @@ void CCityBehaviour::CountInRooms(uint32 uiMoved)
 		{
 			bUp = !IsAsleep(uiWho);
 			bPrivate = IsPrivate(uiWho);
+			*mauiRoomOf.Get(uiWho) = bUp ? psCell->uiRoom : (uint16)CITY_NONE;
 			mcAir.AddHeat(mcAir.Find(psCell->uiRoom, sCell.x, sCell.y), PERSON_HEAT);
 			puiCount = mauiUp.Get(psCell->uiRoom);
 			*puiCount = (uint8)Lesser(*puiCount + (bUp ? 1 : 0), 255);

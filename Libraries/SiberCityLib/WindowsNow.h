@@ -59,6 +59,7 @@ public:
 	void			Open(uint32 uiWindow, bool bOpen, uint32 uiTick);
 	void			Bar(uint32 uiWindow);
 	bool			IsOpen(uint32 uiWindow);
+	uint32			GetMoved(uint32 uiWindow);		//The tick that it was last opened or shut.
 	bool			IsBarred(uint32 uiWindow);
 	int32			GetOpen(uint32 uiWindow, uint32 uiTick);
 	int32			NumOpenIn(uint16 uiRoom);

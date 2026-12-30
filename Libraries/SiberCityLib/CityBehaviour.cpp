@@ -148,6 +148,8 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiLostProperty.Init();
 	masBoards.Init();
 	masBroken.Init();
+	masAirErrands.Init();
+	mauiRoomOf.Init();
 	masStolenCars.Init();
 	masFamilies.Init();
 	masProtected.Init();
@@ -233,6 +235,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
+	U_Unknown(CArrayTemplate<SAirErrand>, masAirErrands);
+	U_Unknown(CArrayTemplate<uint16>, mauiRoomOf);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
 	U_Unknown(CArrayTemplate<SShotMark>, masShotMarks);
 	U_Unknown(CArrayTemplate<SShotFired>, masShotsFired);
@@ -271,6 +275,8 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
+	mauiRoomOf.Kill();
+	masAirErrands.Kill();
 	masBroken.Kill();
 	masStolenCars.Kill();
 	masProtected.Kill();
@@ -342,6 +348,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcWindows.Write(pcFile));
 	ReturnOnFalse(mcFans.Write(pcFile));
 	ReturnOnFalse(mcAir.Write(pcFile));
+	ReturnOnFalse(masAirErrands.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -377,6 +384,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcWindows.Read(pcFile));
 	ReturnOnFalse(mcFans.Read(pcFile));
 	ReturnOnFalse(mcAir.Read(pcFile));
+	ReturnOnFalse(masAirErrands.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -851,6 +859,7 @@ void CCityBehaviour::NextMinute(void)
 	{
 		CountPassing();
 		CountInRooms(muiTicks);
+		PassAirErrands();
 		PassHaste();
 		if (muiMinute % 60 == 0)
 		{
@@ -2131,6 +2140,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Broken:
 		return FindByBroken(uiWho, psAt);
+	case CPA_Airing:
+		return FindByAir(uiWho, psAt);
 	case PAT_JoyRide:
 	case PAT_OwnCar:
 		return FindStolenAt(uiWho, uiAt, psAt);

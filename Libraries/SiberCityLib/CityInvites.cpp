@@ -264,6 +264,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
 	FindMending(uiWho, psWant);
+	FindAiring(uiWho, psWant);
 }
 
 
