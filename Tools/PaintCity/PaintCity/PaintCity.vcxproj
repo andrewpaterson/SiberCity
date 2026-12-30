@@ -190,8 +190,10 @@
     <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
+    <ClCompile Include="TreeGrids.cpp" />
     <ClCompile Include="TreePainter.cpp" />
     <ClCompile Include="TreePaints.cpp" />
+    <ClCompile Include="TreeShaper.cpp" />
     <ClCompile Include="TurfPaints.cpp" />
     <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
@@ -285,8 +287,10 @@
     <ClInclude Include="TextFiles.h" />
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
+    <ClInclude Include="TreeGrids.h" />
     <ClInclude Include="TreePainter.h" />
     <ClInclude Include="TreePaints.h" />
+    <ClInclude Include="TreeShaper.h" />
     <ClInclude Include="TurfPaints.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />

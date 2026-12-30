@@ -79,6 +79,8 @@ struct STreePaint
 	ETreeLeaf			eLeaf;
 	int32				iShortest;					//Leaves, in pixels.  The lightest ones are one less.
 	int32				iLongest;
+	float64				fClump;						//How far across a clump of its leaves is, in pixels.
+	bool				bEveryLine;					//Whether there's a line under every clump, and not only where a dark one's over a light one.
 	const STreeLeaves*	apsLeaves[TREE_HEALTHS];	//Lush, well, thin and dying.
 	const STreeFlowers*	apsFlowers[TREE_HEALTHS];	//NULL without any.
 };
@@ -87,6 +89,7 @@ struct STreePaint
 const STreePaint*	GetTreePaint(const char* szTree);		//NULL if it's to stay as it's drawn.
 int32				GetTreeHealth(const char* szProp);		//Which of a paint's leaves it has.  -1 if it's dead.
 const char*			GetTreeHealthName(int32 iHealth);		//As it is in a prop's name, with the space before it.
+const STreeLeaves*	GetTreeLeaves(const STreePaint* psPaint, int32 iHealth, bool bFlower);
 SPaint				GetTreeColour(uint32 uiColour);
 
 

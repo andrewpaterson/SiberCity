@@ -21,20 +21,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __TREE_PAINTER_H__
 #define __TREE_PAINTER_H__
 #include "SiberCityLib/SwayLayers.h"
-#include "GridOf.h"
 #include "PixelWork.h"
 #include "PythonMath.h"
 #include "Sheet.h"
-#include "TreePaints.h"
-
-
-#define TREE_TONE_WOOD	-1		//What a pixel of a tree is, if it isn't one of its leaves' tones,
-#define TREE_TONE_CLEAR	-2		//and if nothing's there.
-
-
-typedef CGridOf<bool>		CMarks;
-typedef CGridOf<int32>		CTones;
-typedef CGridOf<float64>	CLights;
+#include "TreeGrids.h"
 
 
 //One of a tree's layers while it's painted, each from its box's own corner.
@@ -51,18 +41,6 @@ struct STreeLayerPaint
 	CTones		cTones;
 	CTones		cBark;
 };
-
-
-//Which pixel of the sheet is seen at a place in a turn, with the tree put together.
-struct STreeSeen
-{
-	SInt32Vec2	sSheet;
-	int32		iTone;
-	bool		bFlower;
-};
-
-
-typedef CGridOf<STreeSeen>	CTreeSeen;
 
 
 //Gives TreeBuilder's drawing of a tree the look of the rest of the city: leaves in a few flat tones, light above and dark below, with the twigs showing in the
@@ -92,6 +70,7 @@ protected:
 	const STreeLeaves*	GetLeaves(bool bFlower);
 	SPaint	GetTone(bool bFlower, int32 iTone);
 	void	Look(CTreeSeen* pcDest, int32 iTurn);
+	void	ReadTone(STreeSeen* psSeen);
 	void	SetTone(const STreeSeen& sSeen, int32 iTone);
 
 	bool	FillHoles(int32 iTurn);
@@ -118,6 +97,7 @@ protected:
 	bool	DropDots(int32 iTurn);
 	void	DropCrumbs(int32 iTurn, int32 iTone, int32 iMost);
 	void	AddDetail(int32 iTurn);
+	void	PaintShaped(int32 iTurn, const CPixels& cLeaves);
 	void	MarkLeaves(CPixels* pcPixels, const CTreeSeen& cSeen);
 	void	MarkRims(CPixels* pcPixels, const CTreeSeen& cSeen);
 	SPaint	GetLighter(const STreeSeen& sSeen);

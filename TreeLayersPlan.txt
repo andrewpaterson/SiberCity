@@ -46,6 +46,10 @@ Steps
    - No layer loses a pixel or has one outside its box. 3% are added, in holes between leaves.
    - Holes a pixel wide in the lush and well trees are down by 45 to 95%, tree by tree.
    - Dead trees are as TreeBuilder drew them.
+12. Clumps and outlines on the repainted trees, so that they stand out as the rest of the city's things do. BUILT 2026-12-30 for the 21 trees.
+   - TreeShaper.cpp gathers the leaves into round clumps, light above and dark below. There's a black line where a dark clump hangs over a light one,
+     and round the thicker branches among the leaves. The two cherries have a line under every clump.
+   - The lines are painted over leaves, so no layer's shape changes.
 
 Decided
 -------

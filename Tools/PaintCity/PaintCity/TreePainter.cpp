@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "TreePainter.h"
+#include "TreeShaper.h"
 
 
 #define FILL_TIMES			3
@@ -51,173 +52,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define LEAF_REACH			.2		//How much darker a place may be for a leaf to go on over it.
 #define FURROW_AREA			16		//Pixels of a trunk for each.
 #define TIP_SHARE			.8		//Of the tops of the lightest leaves, how many are brighter still.
-
-
-static const SPoint		gasAround[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};		//The four sides, and then the corners.
-
-
-#define AROUND	(sizeof(gasAround) / sizeof(gasAround[0]))
-#define SIDES	4
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How many of the eight round a place are marked.
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 CountAround(const CMarks& cMarks, int32 x, int32 y)
-{
-	size	ui;
-	int32	iNum;
-
-	iNum = 0;
-	for (ui = 0; ui < AROUND; ui++)
-	{
-		iNum += cMarks.Get(x + gasAround[ui].x, y + gasAround[ui].y) ? 1 : 0;
-	}
-	return iNum;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether it's in a square of two by two that's all marked, and so isn't in a line a pixel wide.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsWide(const CMarks& cMarks, int32 x, int32 y)
-{
-	int32	i;
-	int32	j;
-
-	for (j = y - 1; j <= y; j++)
-	{
-		for (i = x - 1; i <= x; i++)
-		{
-			if (cMarks.Get(i, j) && cMarks.Get(i + 1, j) && cMarks.Get(i, j + 1) && cMarks.Get(i + 1, j + 1))
-			{
-				return true;
-			}
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Those that touch at their sides.
-//
-//////////////////////////////////////////////////////////////////////////
-static CListOf<CPoints> FindPatches(const CMarks& cMarks)
-{
-	CListOf<CPoints>	cPatches;
-	CPoints				cPatch;
-	CMarks				cLeft;
-	SPoint				sNext;
-	size				ui;
-	int32				x;
-	int32				y;
-	int32				i;
-
-	cLeft = cMarks;
-	for (y = 0; y < cMarks.GetHeight(); y++)
-	{
-		for (x = 0; x < cMarks.GetWidth(); x++)
-		{
-			if (!cLeft.Get(x, y))
-			{
-				continue;
-			}
-			cPatch.Empty();
-			cPatch.Add({x, y});
-			cLeft.Set(x, y, false);
-			for (ui = 0; ui < cPatch.Num(); ui++)
-			{
-				for (i = 0; i < SIDES; i++)
-				{
-					sNext = cPatch[ui] + gasAround[i];
-					if (cLeft.IsInside(sNext.x, sNext.y) && cLeft.Get(sNext.x, sNext.y))
-					{
-						cLeft.Set(sNext.x, sNext.y, false);
-						cPatch.Add(sNext);
-					}
-				}
-			}
-			cPatches.Add(cPatch);
-		}
-	}
-	return cPatches;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How light the marked places are with their neighbours' light mixed in, as far as they're marked too.
-//
-//////////////////////////////////////////////////////////////////////////
-static CLights Blur(const CLights& cLights, const CMarks& cMarks, float64 fSpread)
-{
-	CLights	cBlurred;
-	float64	fShare;
-	float64	fShares;
-	float64	fSum;
-	int32	iFar;
-	int32	x;
-	int32	y;
-	int32	i;
-	int32	j;
-
-	cBlurred.Init(cLights.GetWidth(), cLights.GetHeight(), 0, 0);
-	iFar = (int32)(3 * fSpread) + 1;
-	for (y = 0; y < cLights.GetHeight(); y++)
-	{
-		for (x = 0; x < cLights.GetWidth(); x++)
-		{
-			if (!cMarks.Get(x, y))
-			{
-				continue;
-			}
-			fSum = 0;
-			fShares = 0;
-			for (j = -iFar; j <= iFar; j++)
-			{
-				for (i = -iFar; i <= iFar; i++)
-				{
-					if (cMarks.Get(x + i, y + j))
-					{
-						fShare = exp(-(i * i + j * j) / (2 * fSpread * fSpread));
-						fSum += fShare * cLights.Get(x + i, y + j);
-						fShares += fShare;
-					}
-				}
-			}
-			cBlurred.Set(x, y, fSum / fShares);
-		}
-	}
-	return cBlurred;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The tone that there's most of.  Of two there's as much of it's the lighter one or the darker.  -1 if there's none of any.
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 FindMost(const int32* aiNums, bool bLighter)
-{
-	int32	iMost;
-	int32	i;
-
-	iMost = -1;
-	for (i = 0; i < TREE_TONES; i++)
-	{
-		if ((aiNums[i] > 0) && ((iMost < 0) || (aiNums[i] > aiNums[iMost]) || (bLighter && (aiNums[i] == aiNums[iMost]))))
-		{
-			iMost = i;
-		}
-	}
-	return iMost;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -361,7 +195,7 @@ bool CTreePainter::IsDrawnIn(int32 x, int32 y, const uint32* auiColours)
 //////////////////////////////////////////////////////////////////////////
 const STreeLeaves* CTreePainter::GetLeaves(bool bFlower)
 {
-	return bFlower ? &mpsPaint->apsFlowers[miHealth]->sPaint : mpsPaint->apsLeaves[miHealth];
+	return GetTreeLeaves(mpsPaint, miHealth, bFlower);
 }
 
 
@@ -384,11 +218,9 @@ void CTreePainter::Look(CTreeSeen* pcDest, int32 iTurn)
 {
 	SSwayPlace*	psPlace;
 	STreeSeen			sSeen;
-	SPaint				sPaint;
 	int32				iLayer;
 	int32				x;
 	int32				y;
-	int32				i;
 
 	sSeen.sSheet.Init(0, 0);
 	sSeen.iTone = TREE_TONE_CLEAR;
@@ -406,23 +238,37 @@ void CTreePainter::Look(CTreeSeen* pcDest, int32 iTurn)
 				{
 					continue;
 				}
-				sPaint = mpcSheet->GetPaint(sSeen.sSheet.x, sSeen.sSheet.y);
-				sSeen.iTone = TREE_TONE_WOOD;
-				sSeen.bFlower = false;
-				for (i = 0; i < TREE_TONES; i++)
-				{
-					if (IsSame(sPaint, GetTone(false, i)))
-					{
-						sSeen.iTone = i;
-					}
-					else if ((mpsPaint->apsFlowers[miHealth] != NULL) && IsSame(sPaint, GetTone(true, i)))
-					{
-						sSeen.iTone = i;
-						sSeen.bFlower = true;
-					}
-				}
+				ReadTone(&sSeen);
 				pcDest->Set(psPlace->sPlace.x + x, psPlace->sPlace.y + y, sSeen);
 			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's at a place on the sheet.  Anything that isn't one of the tones is wood.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreePainter::ReadTone(STreeSeen* psSeen)
+{
+	SPaint	sPaint;
+	int32	i;
+
+	sPaint = mpcSheet->GetPaint(psSeen->sSheet.x, psSeen->sSheet.y);
+	psSeen->iTone = TREE_TONE_WOOD;
+	psSeen->bFlower = false;
+	for (i = 0; i < TREE_TONES; i++)
+	{
+		if (IsSame(sPaint, GetTone(false, i)))
+		{
+			psSeen->iTone = i;
+		}
+		else if ((mpsPaint->apsFlowers[miHealth] != NULL) && IsSame(sPaint, GetTone(true, i)))
+		{
+			psSeen->iTone = i;
+			psSeen->bFlower = true;
 		}
 	}
 }
@@ -1349,24 +1195,65 @@ void CTreePainter::DropCrumbs(int32 iTurn, int32 iTone, int32 iMost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Little enough lighter or darker than what it's on that the tones still show as they are.
+// Small leaves that are little enough lighter or darker than what they're on that the tones still show as they are, and then the shape of the whole.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTreePainter::AddDetail(int32 iTurn)
 {
-	CTreeSeen			cSeen;
-	CPixels				cPixels;
-	const STreeSeen*	psSeen;
+	CTreeShaper	cShaper;
+	CTreeSeen	cSeen;
+	CPixels		cMarks;
+	CPixels		cLeaves;
+	CPixels		cLines;
 
 	Look(&cSeen, iTurn);
 	mcRandom.Init((uint32)(5 + iTurn));
-	MarkLeaves(&cPixels, cSeen);
-	MarkRims(&cPixels, cSeen);
+	MarkLeaves(&cMarks, cSeen);
+	MarkRims(&cMarks, cSeen);
 	mcRandom.Kill();
-	for (const SPixelOf<SPaint>& s : cPixels)
+	cShaper.Shape(&cLeaves, &cLines, cSeen, cMarks, mpsPaint, miHealth, iTurn);
+	PaintShaped(iTurn, cLeaves);
+	for (const SPixelOf<SPaint>& s : cLines)
 	{
-		psSeen = &cSeen.Get(s.x, s.y);
-		mpcSheet->SetPaint(psSeen->sSheet.x, psSeen->sSheet.y, s.t);
+		mpcSheet->SetPaint(cSeen.Get(s.x, s.y).sSheet.x, cSeen.Get(s.x, s.y).sSheet.y, s.t);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves that are behind others are painted as those are, so that nothing else shows when the wind moves one from in front of another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreePainter::PaintShaped(int32 iTurn, const CPixels& cLeaves)
+{
+	SSwayPlace*			psPlace;
+	STreeSeen			sSeen;
+	const SPaint*		psPaint;
+	int32				iLayer;
+	int32				x;
+	int32				y;
+
+	for (iLayer = 0; iLayer < mpcPlaces->NumLayers(iTurn); iLayer++)
+	{
+		psPlace = mpcPlaces->Get(iTurn, iLayer);
+		for (y = 0; y < psPlace->sSize.y; y++)
+		{
+			for (x = 0; x < psPlace->sSize.x; x++)
+			{
+				sSeen.sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
+				psPaint = cLeaves.Get(psPlace->sPlace.x + x, psPlace->sPlace.y + y);
+				if (mpcSheet->IsClear(sSeen.sSheet.x, sSeen.sSheet.y) || (psPaint == NULL))
+				{
+					continue;
+				}
+				ReadTone(&sSeen);
+				if (sSeen.iTone >= 0)
+				{
+					mpcSheet->SetPaint(sSeen.sSheet.x, sSeen.sSheet.y, *psPaint);
+				}
+			}
+		}
 	}
 }
 

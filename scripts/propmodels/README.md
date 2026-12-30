@@ -138,7 +138,9 @@ place the whole tree's colour, on the layer that's in front, and says for each t
 
 `props finish` gives the trees the look of the rest of the city before it writes them, and leaves the drawings in `plants` as they are, so it can be
 run again at any time. `TreePainter.cpp` in PaintCity does it: leaves in four flat tones, light above and dark below, with small ones a little lighter
-or darker on them, twigs where it's shaded, and bark in bars, furrows or flakes. It fills the holes between leaves that are a pixel wide. What's wood in a
+or darker on them, twigs where it's shaded, and bark in bars, furrows or flakes. `TreeShaper.cpp` then gathers the leaves, as each side of the tree is seen, into round clumps
+that are light above and dark below, with a black line where a dark one hangs over a light one, and one round the thicker branches among the leaves.
+The cherries have a line under every clump (`bEveryLine`), and `fClump` is how far across a clump is. It fills the holes between leaves that are a pixel wide. What's wood in a
 drawing where the dead tree has none is taken for a leaf. `gasTreePaints` in `TreePaints.cpp` has each tree's colours, bark and leaves. If the
 colours of a tree in `trees.py` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
 table stays as TreeBuilder drew it, as the viburnum, the lilly pilly and the laurel do, and so does every dead one.
