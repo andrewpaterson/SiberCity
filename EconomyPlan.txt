@@ -106,12 +106,10 @@ Still to build
 - How fast it is: the big city took 2.62 ms a tick before any of this.
 - The docs, this plan's status lines, and every Windows suite.
 
-Seen on the way, and still to mend
-----------------------------------
-- Whoever's in the hall between a building's front door and its stairs when somebody draws a gun near them jumps back to
-  that door, up to 15 game cells, and all who were in it are on one spot until they run. Seen in TestCityStanding, 10
-  minutes in. It's older than this plan. CCityWalkers::GetPlace can't leave anybody in a hall, as
-  CIndoorWays::GetDoorOf knows the door of a room but of no hall, and gives where that part of their way began.
+Seen on the way
+---------------
+- People in a hall jump back to its door when somebody draws a gun near them. It's older than this plan, and is under
+  "Still to mend" in PossessionsCrimeAndGangsPlan.txt.
 
 Done when
 =========
