@@ -132,6 +132,7 @@
     <ClCompile Include="CityDrives.cpp" />
     <ClCompile Include="CityBreaking.cpp" />
     <ClCompile Include="CityFailing.cpp" />
+    <ClCompile Include="CityHiring.cpp" />
     <ClCompile Include="CityFamilies.cpp" />
     <ClCompile Include="CityFeuds.cpp" />
     <ClCompile Include="CityLaw.cpp" />

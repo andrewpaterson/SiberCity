@@ -290,6 +290,17 @@ enum EBrokenWait
 };
 
 
+//Somewhere that a firm or a shop could take somebody on, by its owner's money and by what there is to work at there.
+struct SOpening
+{
+	uint16		uiArea;
+	uint8		uiKind;		//Of work.
+	uint8		uiShift;
+	uint32		uiSpot;
+	SInt32Vec2	sDoor;		//Its lot's, in game cells.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -712,6 +723,9 @@ public:
 	uint16				GetAdvertiser(SInt32Vec2 sCell);
 	void				PassAdvertising(void);
 	void				PassBusinesses(void);
+	uint16				PassHiring(void);
+	int32				GetCorporationsSpare(uint16 uiCorporation);
+	int32				GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32>* paiCorporations);
 	bool				IsShutDown(uint16 uiArea);
 	bool				IsNightMedics(uint16 uiPost);
 	int32				GetPlacePrice(uint16 uiArea);
@@ -792,6 +806,12 @@ protected:
 	void				LendCars(void);
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
+	size				FindJobless(CArrayTemplate<uint16>* pauiDest);
+	void				FindOpenings(CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest);
+	void				FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<uint8>* pauiPosts, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest);
+	uint16				GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
+	void				MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpening);
+	bool				TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings);
 	void				ShutPlace(uint16 uiArea);
 	uint16				FindPostOfOwner(uint16 uiArea);
 	void				TakeOver(uint16 uiWho, uint16 uiArea);

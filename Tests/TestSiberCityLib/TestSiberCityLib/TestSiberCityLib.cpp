@@ -136,6 +136,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityMoney) \
 	SUITE(TestCityOrders) \
 	SUITE(TestCityFailing) \
+	SUITE(TestCityHiring) \
 	SUITE(TestCityBreaking) \
 	SUITE(TestCityLending) \
 	SUITE(TestCityLosing) \

@@ -821,6 +821,7 @@ void CCityBehaviour::NextMinute(void)
 		PassAdvertising();
 		mcMoney.PassWeek(this);
 		PassBusinesses();
+		PassHiring();
 	}
 	if (!mbRunningUp)
 	{

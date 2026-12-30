@@ -135,6 +135,7 @@
     <ClCompile Include="TestCityOrders.cpp" />
     <ClCompile Include="TestCityBreaking.cpp" />
     <ClCompile Include="TestCityFailing.cpp" />
+    <ClCompile Include="TestCityHiring.cpp" />
     <ClCompile Include="TestCityLending.cpp" />
     <ClCompile Include="TestCityLosing.cpp" />
     <ClCompile Include="TestCityRoadside.cpp" />

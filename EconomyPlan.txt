@@ -1,5 +1,5 @@
-Status: in progress 2026-12-30 - food money, keeping one's work and eating at work are built; three steps are left
-Next: step 2, more jobs
+Status: in progress 2026-12-30 - food money, keeping one's work, eating at work and hiring are built; two steps are left
+Next: step 3, the city's books
 Waiting on the user: nothing; they gave the word for the rest on 2026-12-30
 
 SiberCity Economy Plan
@@ -71,26 +71,23 @@ Eating at work (step 1)
   75 in city 8. All four are below what they were before the sackings were mended.
 - Those left in city 6 have no work and no money, not even for a meal at home. Steps 2 and 3 are for them.
 
+Hiring (step 2)
+---------------
+- Each week, once the books are closed, corporations and shopkeepers with money by take people on at desks and machines
+  that nobody works at (CityHiring.cpp, CCityBehaviour::PassHiring). The limits are those that were planned: two a week
+  at one place, one post to every 15, two weeks' wages in hand, a shop only out of what it made, and none once one in ten
+  is without work.
+- What's not as it was planned: it's 180 minutes from home and not 90. That's as far as people go for any other post
+  (POST_FAR), and most of those who have work go over 90. Their way is measured before they're taken on.
+- It takes on 12 in the first week in city 6, 23 in city 8 and 50 in the big city, and none in cities 5 and 7, where
+  fewer than one in ten are without. The big city gets down to one in ten.
+- Cities 6 and 8 don't get there, and more money or other rules wouldn't do it. In city 6 there are 1,093 places at desks
+  and machines that nobody has, in firms that could pay, and 694 people without work. But only one in 28 of those people
+  lives within three hours of any of them, and one in seven in city 8. The offices are in one part of the city and those
+  without work live in another. The posts that stand empty there, 60 to 80, do so for the same reason.
+
 Still to build
 ==============
-2. More jobs
-------------
-- Each week, after CCityBehaviour::PassBusinesses, those who own a firm or a shop and have money put by take people on
-  at desks and machines that nobody works at. Most offices have some that were never filled
-  (CCityFounding::AddVacancies).
-- Whoever lives nearest and has no work gets it, if it's no more than 90 minutes away. No more than two a week at one
-  place.
-- An owner keeps two weeks' costs in hand. A shop only takes somebody on out of what it made last week.
-- It stops when one in ten of those who could work is without, and adds at most one post to every 15 in a week.
-- EconomyPlan\Hiring.cpp.txt is a draft of all of it. It's never been compiled or run. It needs in CityBehaviour.h:
-  - struct SOpening { uint16 uiArea; uint8 uiKind; uint8 uiShift; uint32 uiSpot; SInt32Vec2 sDoor; };
-  - PassHiring, FindJobless, GetCorporationsSpare, GetToHireWith, FindOpenings, FindOpeningsIn and TakeOnNear;
-  - and CityHiring.cpp in SiberCityLib's .vcxproj and .filters, under Source\Simulation.
-- Works and offices are paid from outside for more people too, so see that this doesn't only pour money in: how much
-  the whole city has each week, before and after.
-- Tests: somebody near is taken on where there's money, nobody where there's none, at a shop that made a loss, at a
-  place that's waiting for somebody already, or once one in ten is without.
-
 3. The city's books
 -------------------
 - Tax moves by up to 3 of 100 a week (CCityMoney::SetTax) when the city loses money or has far too much, and stays
