@@ -2209,7 +2209,6 @@ void CCityFounding::Begin(uint16 uiMinute)
 	mpcPeople->mbRunningUp = false;
 	mpcPeople->mcVisitors.Begin();
 	mpcPeople->StartWalks();
-	mpcPeople->FindWaitingIn();
 	mpcPeople->CountInRooms(mpcPeople->muiTicks - BLINDS_DOWN);
 	mpcPeople->SettleAir();
 }

@@ -600,12 +600,27 @@ bool CCityDrives::IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo)
 // from there back to its own.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
+bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk) { return GetMinutesTo(uiVehicle, sTo, iWalk) != INT32_MAX; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where it stands, on a clear road, with the walk from where it's parked.  INT32_MAX if it can't be parked within iWalk of there or doesn't
+// get there and back.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 {
 	uint16	uiTo;
+	uint16	uiFrom;
 
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	return (uiTo != BEHAVIOUR_NONE) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) && IsWayThereAndBack(uiVehicle, uiTo);
+	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
+	{
+		return INT32_MAX;
+	}
+	uiFrom = mpcVehicles->Get(uiVehicle)->uiPlace;
+	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS) / TICKS_IN_MINUTE;
 }
 
 

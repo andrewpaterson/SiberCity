@@ -58,6 +58,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JAM_MINUTES		12		//That a way that was blocked has to have been clear for until they go back that way.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
+#define COURIER_COMES	150		//Minutes until a courier has brought what somebody sent for, or about,
+#define COURIER_MINUTES	160		//and how long before they stop work they still set out.
+#define COURIER_RIDE	90		//Minutes from where the scooter stands to the door, on a clear road, at most.
+#define COURIER_WALK	25		//Game cells from where they park to the door, at most.
 #define BLINDS_DOWN		16		//How far down a blind goes, and the ticks that it takes.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
@@ -151,6 +155,18 @@ struct STalk
 	bool	bStreet;	//They stopped on their way for it.
 
 	void	Init(void);
+};
+
+
+//What somebody has sent for to eat, or what a courier takes to them without being asked.
+struct SFoodOrder
+{
+	uint32	uiSince;	//The minute of all that they sent for it, or that it came.
+	uint16	uiWho;
+	uint16	uiShop;		//The area that it's from.
+	uint16	uiCourier;	//Who has it with them, or BEHAVIOUR_NONE while it waits to be taken.
+	bool	bHome;		//Rather than at work.
+	bool	bBrought;	//It's there, and paid for.
 };
 
 
@@ -394,7 +410,7 @@ protected:
 	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
-	CArrayTemplate<uint16>			mauiWaitingIn;	//Who a courier is on the way to at home.
+	CArrayTemplate<SFoodOrder>		masFoodOrders;	//Those who've waited the longest first.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
@@ -615,6 +631,8 @@ public:
 	bool				IsThingFor(uint16 uiWho, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
+	void				EatSent(uint16 uiWho) override;
+	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
 	bool				Collect(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
 	void				PutDownFare(uint16 uiWho) override;
@@ -678,8 +696,25 @@ public:
 	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);
 	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
 	uint16				FindCourierStop(uint16 uiWho);
-	void				FindWaitingIn(void);
 	bool				IsWaitingIn(uint16 uiWho);
+	size				NumFoodOrders(void) const;
+	SFoodOrder*			GetFoodOrder(size ui);
+	SFoodOrder*			FindFoodOrder(uint16 uiWho);
+	SFoodOrder*			FindFoodWith(uint16 uiCourier);
+	SFoodOrder*			FindFoodHere(uint16 uiCourier);
+	bool				IsInSameArea(uint16 uiWho, uint16 uiOther);
+	uint16				GetFoodPrice(uint16 uiShop);
+	SPlace				GetFoodPlace(uint16 uiWho);
+	bool				MayOrder(uint16 uiWho, uint16 uiShop);
+	void				SendForFood(uint16 uiWho);
+	uint16				FindFoodShop(uint16 uiWho);
+	bool				IsCourierIn(uint16 uiVehicle);
+	int32				CountWaitingFor(uint16 uiShop);
+	void				AddFoodOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier, bool bHome);
+	uint16				TakeFoodOrder(uint16 uiCourier);
+	void				BringFood(uint16 uiCourier);
+	void				FindSentMeal(uint16 uiWho, SWant* psWant);
+	void				PassFoodOrders(void);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsChasing(uint16 uiWho);

@@ -269,7 +269,7 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSupper(uint16 uiWho, SWant* psWant)
 {
-	if ((psWant->uiTask == PTA_GoToBed) && (GetCreature(uiWho)->uiAge != CAG_Baby) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= SUPPER_LEVEL) && !IsAsleep(uiWho) && IsHome(uiWho))
+	if ((psWant->uiTask == PTA_GoToBed) && (GetCreature(uiWho)->uiAge != CAG_Baby) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= SUPPER_LEVEL) && !IsWaitingIn(uiWho) && !IsAsleep(uiWho) && IsHome(uiWho))
 	{
 		EatFirst(uiWho, psWant);
 	}

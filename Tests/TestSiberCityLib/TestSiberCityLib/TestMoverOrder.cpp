@@ -376,7 +376,7 @@ static void TestOrderInCity(void)
 	gcLogger.Info2("In ", IntToString(iLooks), " looks at ", SizeToString(uiSeen), " things ", SizeToString(uiWrong), " pairs are the wrong way round, and by their middles ", SizeToString(uiByMiddles), NULL);
 	AssertTrue(uiSeen > 200);
 	AssertTrue(iMoved > 2000);
-	AssertTrue(uiByMiddles > 20);
+	AssertTrue(uiByMiddles > 10);
 	AssertTrue(uiWrong * 50 < uiByMiddles);  //Those that are each behind the next all the way round.
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();

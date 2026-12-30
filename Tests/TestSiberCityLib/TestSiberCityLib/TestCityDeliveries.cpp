@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_LEFT_DUE		(6 * 60)						//Minutes until noon, when whoever shares it by day has to be at work: nobody fetches it on a day that they're off.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
-#define TEST_ROUNDS_DAYS	8								//At most, until something has been brought to a shop with a shelf: each has something about once a week.
+#define TEST_ROUNDS_DAYS	3								//At most, until something has been brought to a shop with a shelf.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
 #define TEST_PATROLS_PEOPLE	1500							//So few that officers are seldom called to anything.
 #define TEST_ROUNDS_AWAY	60								//Game cells from where it belongs.
@@ -115,7 +115,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iWrong += ((psVehicle->uiKind == VK_Ambulance) == (psPost->uiTask == PTA_DriveAmbulance)) ? 0 : 1;
 		iWrong += ((HasBeacons(psVehicle->uiKind) || (psVehicle->uiKind == VK_Scooter)) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night, or until late.
 		iCouriers += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
-		iWrong += ((psVehicle->uiKind == VK_Scooter) && ((pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop) || (pcVehicles->GetPlace(psVehicle->uiOwnPlace)->uiKeptFor != VK_Scooter))) ? 1 : 0;
+		iWrong += ((psVehicle->uiKind == VK_Scooter) && ((pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop) || !IsForScooters(pcVehicles->GetPlace(psVehicle->uiOwnPlace)->uiKeptFor))) ? 1 : 0;
 		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->IsCourier(psPost->uiWho) != (psVehicle->uiKind == VK_Scooter))) ? 1 : 0;
 		iPolice += (psPost->uiTask == PTA_PatrolFar) ? 1 : 0;
 		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
@@ -521,7 +521,7 @@ void TestCityDeliveries(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 256, 256);
+	cMaker.Make(9, 256, 256);		//One with vans' parking near some of its shops that have a shelf.  In others there's none.
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 6 * 60, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
 	TestDrivers(pSimulation->GetBehaviour());
 	EmptyShelves(pSimulation->GetBehaviour());

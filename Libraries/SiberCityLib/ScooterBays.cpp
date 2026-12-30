@@ -38,14 +38,16 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SCHOOL_BAY_FAR		24		//The same of where whoever brings a child to school stops, with
 #define SCHOOL_BAY_ROOM		4		//room for so many at most,
 #define FRONT_BAY_FAR		12		//and of where whoever comes to a shop or a stack of them does.
-#define FRONT_BAY_ROOM		2
+#define FRONT_BAY_ROOM		3
+#define DOOR_BAY_FAR		20		//The same before flats, for whoever brings something to the door.
+#define DOOR_BAY_ROOM		1
 #define BAY_APART			10		//Game cells along a main street from one to the next: room for an ambulance to stop in the road between.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Room for a few scooters on the pavement, one behind the other along its kerb.  They're all along the main streets, where nobody parks in the
-// road, and on the others wherever no car stands before them, but schools and shops have some by them first.  Nothing else has been put on the pavements yet but what's always there.
+// road, and on the others wherever no car stands before them, but schools, shops and flats have some by them first.  Nothing else has been put on the pavements yet but what's always there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
@@ -59,6 +61,7 @@ void CStreetFittings::PutScooterBays(CArrayTemplate<SParkingPlace>* pasBays)
 	PutShopBays(pasBays);
 	PutBaysTo(LU_School, SCHOOL_BAY_ROOM, SCHOOL_BAY_FAR, pasBays);
 	PutBaysTo(LU_Shops, FRONT_BAY_ROOM, FRONT_BAY_FAR, pasBays);
+	PutBaysTo(LU_Apartments, DOOR_BAY_ROOM, DOOR_BAY_FAR, pasBays);
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)

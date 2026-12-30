@@ -1,0 +1,183 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/HomeTables.h"
+#include "SiberCityLib/OwnedVehicles.h"
+#include "StandardLib/Objects.h"
+#include "TestCityHelpers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_FOOD_PEOPLE	4000
+#define TEST_FOOD_FROM		(6 * 60)
+#define TEST_FOOD_DAYS		2
+
+
+//What became of what was sent for.
+struct STestFood
+{
+	int32	iSentFor;
+	int32	iBrought;
+	int32	iEaten;
+	int32	iCold;		//Paid for, and not eaten.
+	int32	iUnpaid;	//Brought by a courier whose household has no more than before.
+	int32	iTwice;		//Orders by somebody who has another.
+	int32	iPoor;		//By a household that can't pay.
+	int32	iYoung;		//By a child.
+	int32	iIdle;		//Kept by a courier who isn't at work.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each order is by somebody who may, and there's one of them for each.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtOrders(CCityBehaviour* pcPeople, STestFood* psSeen)
+{
+	SFoodOrder*	psOrder;
+	size		ui;
+
+	for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+	{
+		psOrder = pcPeople->GetFoodOrder(ui);
+		psSeen->iTwice += (pcPeople->FindFoodOrder(psOrder->uiWho) != psOrder) ? 1 : 0;
+		psSeen->iYoung += (pcPeople->GetCreature(psOrder->uiWho)->uiAge < CAG_Teen) ? 1 : 0;
+		psSeen->iIdle += ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (pcPeople->GetTaskOf(psOrder->uiCourier) != PTA_Deliver)) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over two days people send for something to eat, and pay for it as it comes: the courier has their fee, and whoever eats it is less hungry.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDaysOfFood(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*				pcPeople;
+	CArrayTemplate<SFoodOrder>	asBefore;
+	CArrayTemplate<uint8>		auiHunger;		//By who they are, a moment before.
+	CArrayTemplate<int32>		aiMoney;		//By household, the same.
+	STestFood					sSeen;
+	SFoodOrder*					psWas;
+	SFoodOrder*					psNow;
+	uint16						uiHousehold;
+	uint16						uiWho;
+	size						ui;
+	size						uiWas;
+	int32						iTick;
+	bool						bFilled;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	memset(&sSeen, 0, sizeof(STestFood));
+	asBefore.Init();
+	InitFilled(&auiHunger, pcPeople->NumWhos(), (uint8)0);
+	InitFilled(&aiMoney, pcPeople->GetHouseholds()->NumHouseholds(), (int32)0);
+	for (iTick = 0; iTick < TEST_FOOD_DAYS * MINUTES_IN_DAY * TICKS_IN_MINUTE; iTick++)
+	{
+		asBefore.ReInit();
+		for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+		{
+			psNow = pcPeople->GetFoodOrder(ui);
+			asBefore.Add(psNow);
+			*auiHunger.Get(psNow->uiWho) = pcPeople->GetCreature(psNow->uiWho)->auiLevels[CN_Hunger];
+			if (psNow->uiCourier != BEHAVIOUR_NONE)
+			{
+				uiHousehold = pcPeople->GetPerson(psNow->uiCourier)->uiHousehold;
+				*aiMoney.Get(uiHousehold) = pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney;
+			}
+		}
+		pcSimulation->Tick();
+		for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+		{
+			uiWho = pcPeople->GetFoodOrder(ui)->uiWho;
+			psWas = NULL;
+			for (uiWas = 0; (uiWas < asBefore.NumElements()) && (psWas == NULL); uiWas++)
+			{
+				psWas = (asBefore.Get(uiWas)->uiWho == uiWho) ? asBefore.Get(uiWas) : NULL;
+			}
+			if (psWas == NULL)
+			{
+				sSeen.iSentFor += (pcPeople->GetFoodOrder(ui)->uiCourier == BEHAVIOUR_NONE) ? 1 : 0;
+				sSeen.iPoor += (pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->iMoney < pcPeople->GetFoodPrice(pcPeople->GetFoodOrder(ui)->uiShop) + COURIER_FEE) ? 1 : 0;
+			}
+			else if (!psWas->bBrought && pcPeople->GetFoodOrder(ui)->bBrought)
+			{
+				uiHousehold = pcPeople->GetPerson(psWas->uiCourier)->uiHousehold;
+				sSeen.iBrought++;
+				sSeen.iUnpaid += (pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney <= *aiMoney.Get(uiHousehold)) ? 1 : 0;
+			}
+		}
+		for (ui = 0; ui < asBefore.NumElements(); ui++)
+		{
+			psWas = asBefore.Get(ui);
+			if (psWas->bBrought && (pcPeople->FindFoodOrder(psWas->uiWho) == NULL))
+			{
+				bFilled = pcPeople->GetCreature(psWas->uiWho)->auiLevels[CN_Hunger] > *auiHunger.Get(psWas->uiWho);
+				sSeen.iEaten += bFilled ? 1 : 0;
+				sSeen.iCold += bFilled ? 0 : 1;
+			}
+		}
+		if (iTick % TICKS_IN_MINUTE == 0)
+		{
+			LookAtOrders(pcPeople, &sSeen);
+		}
+	}
+	gcLogger.Info2("People sent for something to eat ", IntToString(sSeen.iSentFor), " times; it was brought to a home ", IntToString(sSeen.iBrought), " times, and ", IntToString(sSeen.iEaten), " were eaten and ", IntToString(sSeen.iCold), " not", NULL);
+	AssertTrue(sSeen.iSentFor > 0);
+	AssertTrue(sSeen.iBrought > 0);
+	AssertTrue(sSeen.iEaten > 0);
+	AssertTrue(sSeen.iEaten > sSeen.iCold);
+	AssertInt(0, sSeen.iUnpaid);
+	AssertInt(0, sSeen.iTwice);
+	AssertInt(0, sSeen.iPoor);
+	AssertInt(0, sSeen.iYoung);
+	AssertInt(0, sSeen.iIdle);
+	aiMoney.Kill();
+	auiHunger.Kill();
+	asBefore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFoodOrders(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_FOOD_FROM, (size)TEST_FOOD_PEOPLE);
+	TestDaysOfFood(&pSimulation);
+	pSimulation = NULL;
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

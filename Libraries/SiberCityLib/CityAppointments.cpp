@@ -683,7 +683,7 @@ void CCityBehaviour::PassAppointment(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
-// Whoever drives people waits for them.
+// Whoever drives people waits for them, and a courier only until somebody has sent for something.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
@@ -705,6 +705,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	if (GetTaskOf(uiWho) == PTA_GoAlong)
 	{
 		return IsDoneOut(GetThem(uiWho));
+	}
+	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (CountWaitingFor(GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace) > 0))
+	{
+		return true;
 	}
 	if (GetTaskOf(uiWho) != PTA_MeetUp)
 	{
