@@ -73,10 +73,23 @@ enum ERoomExit
 };
 
 
+//How far smoke may be from the middle of an opening as it goes through it, in metres.  Nothing at all for what's no opening.
+struct SSmokeSpread
+{
+	SFloat32Vec3	sAcross;	//From the middle to one side,
+	SFloat32Vec3	sUp;		//and to its top.
+	bool			bRound;
+
+	void			Init(void);
+	SFloat32Vec3	GetAt(uint32 uiOwn) const;		//Anywhere in it, by a puff's number.
+};
+
+
 //What it comes out of.
 struct SSmokeSource
 {
 	SFloat32Vec3	sPlace;		//Metres from the city's northern corner.
+	SSmokeSpread	sSpread;	//If it's an opening, that's its middle.
 	uint16			uiX;		//Its prop's game cell,
 	uint16			uiY;
 	uint8			uiLevel;	//and level there.
@@ -142,6 +155,8 @@ struct SSmokeFlame
 
 
 class CCityBehaviour;
+struct SCityFan;
+struct SCityWindow;
 
 
 //The steam and smoke of a city over an area of it.
@@ -196,13 +211,15 @@ protected:
 	void			AddRoomSource(uint32 uiHeat);
 	void			AddInBlock(SSmokeSource* psSource);
 	void			WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds);
-	void			AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide);
+	void			AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread);
+	SFloat32Vec3	GetWindowPlace(SCityWindow* psWindow, float32 fOut, SSmokeSpread* psSpread);
+	SFloat32Vec3	GetFanPlace(SCityFan* psFan, float32 fOut, SSmokeSpread* psSpread);
 	void			AddRoomVent(uint32 uiFan);
-	void			AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace);
-	SFloat32Vec3	GetExitPlace(ERoomExit eExit, int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fOut);
+	void			AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread);
+	SFloat32Vec3	GetWallPlace(int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fAlong, float32 fUp, float32 fOut);
 	void			SetNow(SSmokeSource* psSource, int64 iNow);
 	float32			GetNow(SSmokeSource* psSource);
-	ERoomExit		FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit);
+	ERoomExit		FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit, SSmokeSpread* psSpread);
 	void			AskRoom(SSmokePuff* psPuff, SSmokeSource* psSource);
 	bool			IsShown(CCityArea* pcArea, SSmokeSource* psSource, int32 iReach);
 	SSmokePlume*	WantPlume(size uiSource);

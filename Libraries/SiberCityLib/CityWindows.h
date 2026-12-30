@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOWS_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "CityFormat.h"
+#include "WindowGlass.h"
 
 
 class CCityRooms;
@@ -45,6 +46,7 @@ struct SCityWindow
 	uint8	uiOpens;		//EWindowOpens.
 	uint8	uiFlags;		//WINDOW_...
 	uint8	uiPad;
+	SGlassBox	sOpen;		//The part of its storey that's open when it is.  Nothing if it doesn't open.
 };
 
 

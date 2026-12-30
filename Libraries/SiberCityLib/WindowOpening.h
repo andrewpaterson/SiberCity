@@ -43,7 +43,8 @@ struct SWindowOpening
 	EWindowOpens	eOpens;
 	SPaneBox		sPane;		//On its storey.
 
-	void	Init(void);
+	void		Init(void);
+	SGlassBox	GetOpen(void) const;	//What there's no glass in once it's open.
 };
 
 

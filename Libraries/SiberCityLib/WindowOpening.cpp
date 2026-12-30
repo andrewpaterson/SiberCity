@@ -37,6 +37,23 @@ void SWindowOpening::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of its pane, but the left half of one that slides.
+//
+//////////////////////////////////////////////////////////////////////////
+SGlassBox SWindowOpening::GetOpen(void) const
+{
+	SGlassBox	sOpen;
+
+	sOpen.uiLeft = (uint8)sPane.iLeft;
+	sOpen.uiTop = (uint8)sPane.iTop;
+	sOpen.uiRight = (uint8)((eOpens == WN_Slides) ? (sPane.iLeft + sPane.iRight) / 2 : sPane.iRight);
+	sOpen.uiEnd = (uint8)sPane.iEnd;
+	return sOpen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The number that says which panes one side of a game cell has, from that of the cell (GetPanesNumber).
 //
 //////////////////////////////////////////////////////////////////////////
