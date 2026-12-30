@@ -1,6 +1,6 @@
 Status: built 2026-12-30, steps 1 to 7
-Next: nothing. Everything is built, on your word (2026-12-29), and checked
-Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
+Next: woks and welding only where somebody's at them, on your go. Everything else is built and checked
+Waiting on you: question 1 at the end, that go, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -389,8 +389,9 @@ What may go wrong
 
 Questions for you
 -----------------
-What I've chosen meanwhile is what's built, and each can be changed.
 1. Do fires indoors smoke? They don't, as nothing blows it out of a room.
-2. Are woks and welders' benches to burn only where somebody's at them? They always do, as they're painted lit.
-3. Do steel, tin and slatted awnings, and neon signs on two brackets, shake in a strong wind? They stay still.
-4. Do people need more frames to walk with? They have 8, and their feet still step while the rest of them glides.
+
+Answered on 2026-12-30:
+2. Woks and welders' benches burn only while somebody's at them. DECIDED, not built: it waits for your go.
+3. Steel, tin and slatted awnings, and neon signs on two brackets, don't shake in a strong wind yet.
+4. People don't need more frames to walk with.
