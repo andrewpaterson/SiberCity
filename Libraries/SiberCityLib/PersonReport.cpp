@@ -354,10 +354,11 @@ static void AppendThings(CChars* pszDest, uint64 uiThings, int32 iMost)
 void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 {
 	SHousehold*		psHousehold;
-	SOwnedVehicle*	psVehicle;
 	uint64			uiThings;
 	uint64			uiPledged;
 	uint32			uiItem;
+	uint16			uiVehicle;
+	int32			i;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
 	uiThings = pcPeople->GetThingsOf(pcPeople->GetPerson(uiWho)->uiHousehold, uiWho);
@@ -385,12 +386,15 @@ void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 		pszDest->Append("; at the pawn shop: ");
 		AppendThings(pszDest, uiPledged, REPORT_THINGS);
 	}
-	psVehicle = pcPeople->GetVehicles()->FindOf(pcPeople->GetPerson(uiWho)->uiHousehold);
-	if (psVehicle != NULL)
+	for (i = 0; i < HOUSEHOLD_VEHICLES; i++)
 	{
-		pszDest->Append("; ");
-		pcPeople->GetVehicles()->Describe(pszDest, psVehicle);
-		pszDest->Append(" is theirs");
+		uiVehicle = pcPeople->GetVehicles()->GetOneOf(pcPeople->GetPerson(uiWho)->uiHousehold, i);
+		if (uiVehicle != BEHAVIOUR_NONE)
+		{
+			pszDest->Append("; ");
+			pcPeople->GetVehicles()->Describe(pszDest, pcPeople->GetVehicles()->Get(uiVehicle));
+			pszDest->Append(" is theirs");
+		}
 	}
 }
 

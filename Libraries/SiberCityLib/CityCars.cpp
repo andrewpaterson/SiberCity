@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CAR_SELL_DAYS		10		//They think about it one day in so many.
 #define CAR_FAR_TO_WORK		60		//Game cells that it's needed for.
 #define CAR_PARK_HOME		70		//Game cells from their home that there has to be room for it.
+#define CAR_DEALER_NEAR		40		//Game cells from the middle of a dealer's to the street that they go in from.
 #define CAR_LEND_MINUTE		(20 * 60)
 #define CAR_LEND_DAYS		7
 #define CAR_LEND_LIKED		45		//What one of those who need it has to be to one of those who have it.
@@ -45,54 +46,89 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A taxi pays for itself.
+// What the household pays each week for its car and its scooter.  A taxi pays for itself.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetCarCost(uint16 uiHousehold)
+uint16 CCityBehaviour::GetCarCost(uint16 uiHousehold) { return GetCostOf(mcVehicles.GetCarOf(uiHousehold)) + GetCostOf(mcVehicles.GetScooterOf(uiHousehold)); }
+uint16 CCityBehaviour::GetCostOf(uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
 
-	psVehicle = mcVehicles.FindOf(uiHousehold);
-	if ((psVehicle == NULL) || mcVehicles.IsTaxi(psVehicle))
+	if ((uiVehicle == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.Get(uiVehicle)))
 	{
 		return 0;
 	}
+	psVehicle = mcVehicles.Get(uiVehicle);
 	return (uint16)((psVehicle->uiKind == VK_Saloon) ? SALOON_COSTS : ((psVehicle->uiKind == VK_Scooter) ? SCOOTER_COSTS : CAR_COSTS));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether any of them works too far away to walk there.
+// How many of them who are uiYoungest or older work or learn too far away to walk there, and whether any grown-up does.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFarToWork(uint16 uiHousehold)
+int32 CCityBehaviour::NumFarToGo(uint16 uiHousehold, uint8 uiYoungest)
 {
 	uint16	uiWho;
 	uint16	uiPost;
+	int32	iFar;
 
+	iFar = 0;
 	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
 		uiPost = GetPerson(uiWho)->uiPost;
-		if ((uiPost != BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiAge >= CAG_Grown) && (GetCellsApart(GetHomeCell(uiWho), GetPlaceCell(GetPost(uiPost)->sPlace)) >= CAR_FAR_TO_WORK))
-		{
-			return true;
-		}
+		iFar += ((uiPost != BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiAge >= uiYoungest) && (GetCellsApart(GetHomeCell(uiWho), GetPlaceCell(GetPost(uiPost)->sPlace)) >= CAR_FAR_TO_WORK)) ? 1 : 0;
 	}
-	return false;
+	return iFar;
+}
+
+
+bool CCityBehaviour::IsFarToWork(uint16 uiHousehold) { return NumFarToGo(uiHousehold, CAG_Grown) > 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which one they'd part with first, or BEHAVIOUR_NONE: another of the same kind that somebody brought with them, then their car, as a scooter costs so
+// little to keep.  Not a taxi, nor what's lent or stolen.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetCarToSell(uint16 uiHousehold)
+{
+	uint16	uiFirst;
+	uint16	uiVehicle;
+	int32	i;
+
+	uiFirst = BEHAVIOUR_NONE;
+	for (i = 0; i < HOUSEHOLD_VEHICLES; i++)
+	{
+		uiVehicle = mcVehicles.GetOneOf(uiHousehold, i);
+		if ((uiVehicle == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.Get(uiVehicle)) || mcVehicles.IsLent(mcVehicles.Get(uiVehicle)) || (FindStolenCar(uiVehicle) != NULL))
+		{
+			continue;
+		}
+		if (mcVehicles.HasMoreOf(uiHousehold, i != 0))
+		{
+			return uiVehicle;
+		}
+		uiFirst = (uiFirst != BEHAVIOUR_NONE) ? uiFirst : uiVehicle;
+	}
+	return uiFirst;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They owe rent or have nothing left, or they've one that they don't need: another besides it, or nowhere far to go in it and little money.
+// They owe rent or have nothing left, or they've one that they don't need: another of the same kind, or more than go far in them and little money.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsCarToSell(uint16 uiHousehold)
 {
 	SHousehold*	psHousehold;
+	uint16		uiVehicle;
 
-	if ((mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.FindOf(uiHousehold)) || mcVehicles.IsLent(mcVehicles.FindOf(uiHousehold)) || (FindStolenCar(mcVehicles.GetOf(uiHousehold)) != NULL))
+	uiVehicle = GetCarToSell(uiHousehold);
+	if (uiVehicle == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
@@ -105,11 +141,11 @@ bool CCityBehaviour::IsCarToSell(uint16 uiHousehold)
 	{
 		return false;
 	}
-	if ((psHousehold->iMoney < (int32)mpHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent * CAR_RENTS_KEPT + CAR_MONEY_KEPT) && !IsFarToWork(uiHousehold))
+	if ((psHousehold->iMoney < (int32)mpHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent * CAR_RENTS_KEPT + CAR_MONEY_KEPT) && (NumFarToGo(uiHousehold, CAG_Teen) < mcVehicles.NumOf(uiHousehold)))
 	{
 		return true;
 	}
-	return mcVehicles.NumOwnedBy(VO_Household, uiHousehold) > 1;
+	return mcVehicles.HasMoreOf(uiHousehold, mcVehicles.Get(uiVehicle)->uiKind == VK_Scooter);
 }
 
 
@@ -129,7 +165,8 @@ int32 CCityBehaviour::GetCarBudget(uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They've none, owe nobody anything, and somebody has far to go to work.  Whether there's one that they can pay for is for IsCarDealtWith.
+// They owe nobody anything, and somebody has far to go to work.  They've none, or a car or a scooter and more than one of them who'd go in it, and a
+// teenager only goes by scooter.  Whether there's one that they can pay for is for IsCarDealtWith.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsTimeToBuyCar(uint16 uiHousehold)
@@ -137,22 +174,24 @@ bool CCityBehaviour::IsTimeToBuyCar(uint16 uiHousehold)
 	SHousehold*	psHousehold;
 
 	psHousehold = mpHouseholds->Get(uiHousehold);
-	if ((mcVehicles.GetOf(uiHousehold) != BEHAVIOUR_NONE) || (psHousehold->uiDebt != 0) || (psHousehold->uiWeeksOwed != 0))
+	if ((mcVehicles.NumOf(uiHousehold) == HOUSEHOLD_VEHICLES) || (psHousehold->uiDebt != 0) || (psHousehold->uiWeeksOwed != 0) || (GetCarBudget(uiHousehold) <= 0) || !IsFarToWork(uiHousehold))
 	{
 		return false;
 	}
-	return (GetCarBudget(uiHousehold) > 0) && IsFarToWork(uiHousehold);
+	return (mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || (NumFarToGo(uiHousehold, (mcVehicles.GetCarOf(uiHousehold) != BEHAVIOUR_NONE) ? CAG_Teen : CAG_Grown) > 1);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The best that a dealer has which costs no more than iMost and has somewhere to stand near their home, or BEHAVIOUR_NONE.
+// The best that a dealer has which costs no more than iMost and has somewhere to stand near a household's home, or BEHAVIOUR_NONE.  It's a car or a
+// scooter, but not the one of them that they have.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, int32 iMost, SInt32Vec2 sHome)
+uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost)
 {
 	SSalePlace*	psSale;
+	SInt32Vec2	sHome;
 	uint16		uiBest;
 	uint16		uiVehicle;
 	uint16		uiAsked;
@@ -163,8 +202,9 @@ uint16 CCityBehaviour::FindCarAt(uint16 uiDealer, int32 iMost, SInt32Vec2 sHome)
 
 	uiBest = BEHAVIOUR_NONE;
 	uiMost = 0;
-	bCars = mcVehicles.FindPlaceOfKind(VK_Car, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE;
-	bScooters = mcVehicles.FindPlaceOfKind(VK_Scooter, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE;
+	sHome = GetHomeCell(mpHouseholds->Get(uiHousehold)->uiFirst);
+	bCars = (mcVehicles.GetCarOf(uiHousehold) == BEHAVIOUR_NONE) && (mcVehicles.FindPlaceOfKind(VK_Car, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE);
+	bScooters = (mcVehicles.GetScooterOf(uiHousehold) == BEHAVIOUR_NONE) && (mcVehicles.FindPlaceOfKind(VK_Scooter, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE);
 	for (ui = 0; ui < mcVehicles.NumSales(); ui++)
 	{
 		psSale = mcVehicles.GetSale(ui);
@@ -203,9 +243,9 @@ bool CCityBehaviour::IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer
 	}
 	if (uiTask == PTA_BuyCar)
 	{
-		return FindCarAt(uiDealer, GetCarBudget(uiHousehold), GetHomeCell(uiWho)) != BEHAVIOUR_NONE;
+		return FindCarAt(uiDealer, uiHousehold, GetCarBudget(uiHousehold)) != BEHAVIOUR_NONE;
 	}
-	uiVehicle = mcVehicles.GetOf(uiHousehold);
+	uiVehicle = GetCarToSell(uiHousehold);
 	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetState(uiVehicle) != DR_None))
 	{
 		return false;
@@ -231,6 +271,20 @@ uint16 CCityBehaviour::GetDealerFor(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a game cell of the streets is where whoever's selling or buying one goes in, and not on their way home from there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsToDealer(uint16 uiWho, SInt32Vec2 sTo)
+{
+	uint16	uiDealer;
+
+	uiDealer = GetDealerFor(uiWho);
+	return (uiDealer != BEHAVIOUR_NONE) && (GetCellsApart(GetAreaCell(uiDealer), sTo) <= CAR_DEALER_NEAR);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A dealer gives half of what they'll ask for it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -243,7 +297,7 @@ bool CCityBehaviour::SellCar(uint16 uiWho)
 	uint16			uiPrice;
 
 	uiHousehold = GetPerson(uiWho)->uiHousehold;
-	uiVehicle = mcVehicles.GetOf(uiHousehold);
+	uiVehicle = GetCarToSell(uiHousehold);
 	uiDealer = GetDealerFor(uiWho);
 	if ((uiVehicle == BEHAVIOUR_NONE) || (uiDealer == BEHAVIOUR_NONE))
 	{
@@ -274,8 +328,8 @@ bool CCityBehaviour::BuyCar(uint16 uiWho)
 	uint16			uiVehicle;
 
 	uiHousehold = GetPerson(uiWho)->uiHousehold;
-	uiVehicle = FindCarAt(GetDealerFor(uiWho), GetCarBudget(uiHousehold), GetHomeCell(uiWho));
-	if ((uiVehicle == BEHAVIOUR_NONE) || (mcVehicles.GetOf(uiHousehold) != BEHAVIOUR_NONE))
+	uiVehicle = FindCarAt(GetDealerFor(uiWho), uiHousehold, GetCarBudget(uiHousehold));
+	if (uiVehicle == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
@@ -291,7 +345,7 @@ bool CCityBehaviour::BuyCar(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever has it doesn't need it for work, and it's standing somewhere.  A taxi's for work.
+// Whoever has it has another for each of them who goes far to work, or none does, and it's standing somewhere.  A taxi's for work.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsCarToSpare(uint16 uiVehicle)
@@ -299,7 +353,7 @@ bool CCityBehaviour::IsCarToSpare(uint16 uiVehicle)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mcVehicles.Get(uiVehicle);
-	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && (FindStolenCar(uiVehicle) == NULL) && !IsFarToWork(psVehicle->uiOwner);
+	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && (FindStolenCar(uiVehicle) == NULL) && (NumFarToGo(psVehicle->uiOwner, CAG_Teen) < mcVehicles.NumOf(psVehicle->uiOwner));
 }
 
 
@@ -315,6 +369,7 @@ uint16 CCityBehaviour::FindCarToBorrow(uint16 uiHousehold)
 	uint16			uiTheirs;
 	uint16			uiVehicle;
 	uint8			uiTie;
+	int32			i;
 
 	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
@@ -326,10 +381,13 @@ uint16 CCityBehaviour::FindCarToBorrow(uint16 uiHousehold)
 			{
 				continue;
 			}
-			uiVehicle = mcVehicles.GetOf(uiTheirs);
-			if ((uiVehicle != BEHAVIOUR_NONE) && (mcVehicles.Get(uiVehicle)->uiOwner == uiTheirs) && IsCarToSpare(uiVehicle) && (GetCellsApart(GetHomeCell(uiWho), GetHomeCell(psTie->uiWho)) <= CAR_LEND_FAR))
+			for (i = 0; (i < HOUSEHOLD_VEHICLES) && (GetCellsApart(GetHomeCell(uiWho), GetHomeCell(psTie->uiWho)) <= CAR_LEND_FAR); i++)
 			{
-				return uiVehicle;
+				uiVehicle = mcVehicles.GetOneOf(uiTheirs, i);
+				if ((uiVehicle != BEHAVIOUR_NONE) && (mcVehicles.Get(uiVehicle)->uiOwner == uiTheirs) && IsCarToSpare(uiVehicle))
+				{
+					return uiVehicle;
+				}
 			}
 		}
 	}

@@ -212,8 +212,8 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 		}
 	}
 	AssertTrue(uiHousehold < pcPeople->GetHouseholds()->NumHouseholds());
-	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, 0, sHome));
-	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, iScooter, sHome))->uiKind);
+	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, 0));
+	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, iScooter))->uiKind);
 
 	AssertInt(0, pcPeople->GetCarCost(uiHousehold));
 	pcVehicles->SetOwner(ui, VO_Household, uiHousehold);

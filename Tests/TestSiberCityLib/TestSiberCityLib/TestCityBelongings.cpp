@@ -444,7 +444,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			(*auiCars.Get(psVehicle->uiOwner))++;
 			iTaxis += pcVehicles->IsTaxi(psVehicle) ? 1 : 0;
 			iScooters += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
-			iWrong += (pcVehicles->FindOf(psVehicle->uiOwner) != psVehicle) ? 1 : 0;	//It's their only one.
+			iWrong += (pcVehicles->GetOneOf(psVehicle->uiOwner, (psVehicle->uiKind == VK_Scooter) ? 1 : 0) != (uint16)(psVehicle - pcVehicles->Get(0))) ? 1 : 0;	//It's their only one of the two kinds.
 		}
 		else if (psVehicle->uiOwnerKind == VO_Work)
 		{

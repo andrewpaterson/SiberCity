@@ -198,6 +198,7 @@ void CBelongingsPane::ShowThings(CBelongingsCard* pcCard, CCityBehaviour* pcPeop
 {
 	CRichBlock*	pcBlock;
 	CChars		szVehicle;
+	size		ui;
 
 	mpThings->AddHeading("Owns");
 	if (!pcCard->cPlaces.Empty())
@@ -212,16 +213,16 @@ void CBelongingsPane::ShowThings(CBelongingsCard* pcCard, CCityBehaviour* pcPeop
 	{
 		mpThings->AddCard(mpThings->AddParagraph(), &pcCard->cShared, true);
 	}
-	if (pcCard->cPlaces.Empty() && (pcCard->auiOwn.NumElements() == 0) && (pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && pcCard->cLost.Empty() && (pcCard->uiVehicle == CARD_NO_VEHICLE))
+	if (pcCard->cPlaces.Empty() && (pcCard->auiOwn.NumElements() == 0) && (pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && pcCard->cLost.Empty() && (pcCard->auiVehicles.NumElements() == 0))
 	{
 		mpThings->AddDim(mpThings->AddParagraph(), "Nothing of any worth");
 		return;
 	}
-	if (pcCard->uiVehicle != CARD_NO_VEHICLE)
+	for (ui = 0; ui < pcCard->auiVehicles.NumElements(); ui++)
 	{
 		szVehicle.Init();
-		AppendVehicleName(&szVehicle, pcPeople, pcCard->uiVehicle);
-		mpThings->AddLink(mpThings->AddParagraph(), szVehicle.Text(), RL_Vehicle, pcCard->uiVehicle);
+		AppendVehicleName(&szVehicle, pcPeople, *pcCard->auiVehicles.Get(ui));
+		mpThings->AddLink(mpThings->AddParagraph(), szVehicle.Text(), RL_Vehicle, *pcCard->auiVehicles.Get(ui));
 		szVehicle.Kill();
 	}
 	if (pcCard->auiThings.NumElements() > 0)

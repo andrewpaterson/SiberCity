@@ -408,6 +408,9 @@
     <ClCompile Include="TestScooterBays.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestTwoVehicles.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestDriveWays.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

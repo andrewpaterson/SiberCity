@@ -48,7 +48,11 @@ struct SCommute
 	SInt32Vec2	sWork;
 	int32		iFar;		//Between them, 0 if nobody goes to any,
 	int32		iTicks;		//and how long it takes without a car.
+	bool		bTeen;		//One of them is a teenager.
 };
+
+
+#define HOUSEHOLD_VEHICLES	2		//A car and a scooter at most, but for what somebody brought with them, which is sold.
 
 
 //Somewhere that a dealer's cars stand.
@@ -71,7 +75,9 @@ protected:
 	CArrayTemplate<uint16>			mauiOwned;		//By place: whose own place it is, or BEHAVIOUR_NONE.
 	size							muiOffRoads;	//The places before those that are PARKING_IN_ROAD.
 	CArrayTemplate<uint8>			mauiDriven;		//By vehicle: 1 while it's on its way to its place.
-	CArrayTemplate<uint16>			mauiOf;			//By household, as far as any has one: its first, or BEHAVIOUR_NONE.
+	CArrayTemplate<uint16>			mauiCarOf;		//By household, as far as any has one: its first car, or BEHAVIOUR_NONE,
+	CArrayTemplate<uint16>			mauiScooterOf;	//and its first scooter.
+	CArrayTemplate<uint16>			mauiMore;		//The vehicles of a household that aren't the first of their kind.
 	CArrayTemplate<uint16>			mauiOfPosts;	//By post, the same: what whoever has it drives.
 	CArrayTemplate<SSalePlace>		masSales;
 
@@ -107,6 +113,11 @@ public:
 	SOwnedVehicle*	Get(size uiVehicle);
 	SOwnedVehicle*	FindAt(SInt32Vec2 sCell);
 	uint16			GetOf(uint16 uiHousehold);
+	uint16			GetCarOf(uint16 uiHousehold);
+	uint16			GetScooterOf(uint16 uiHousehold);
+	uint16			GetOneOf(uint16 uiHousehold, int32 iOne);
+	int32			NumOf(uint16 uiHousehold);
+	bool			HasMoreOf(uint16 uiHousehold, bool bScooters);
 	SOwnedVehicle*	FindOf(uint16 uiHousehold);
 	uint16			GetOfPost(uint16 uiPost);
 	bool			HasDrivers(void) const;
@@ -141,6 +152,8 @@ protected:
 	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
 	void			AddForSale(uint32 uiSeed);
 	void			AddCouriers(CCityHomes* pcHomes, uint32 uiSeed);
+	void			AddSecondScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	bool			AddScooter(uint16 uiPlace, uint16 uiHousehold, uint32 uiChance);
 	void			AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
 	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
 	size			NumFree(uint8 uiFor = PARKING_FOR_ANY);

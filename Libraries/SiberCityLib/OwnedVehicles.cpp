@@ -65,6 +65,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCOOTER_IN_SHACK	10		//And of 100 of those who've no car, how many have a scooter.
 #define SCOOTER_IN_BED		35
 #define SCOOTER_IN_HOME		50
+#define SCOOTER_BY_CAR		10		//And of 100 with a car, how many have one besides it,
+#define SCOOTER_FOR_TEEN	20		//or with a teenager.
 #define SCOOTER_COMMUTE		60		//Game cells to work: of those who go as far as that, those who go about the farthest choose first,
 #define SCOOTER_LIKELIER	2		//and they're so many times likelier to have one.
 #define SCOOTERS_FREE		3		//One in so many of the places for scooters is left free, to go to.
@@ -114,7 +116,9 @@ void COwnedVehicles::Init(void)
 	mauiParked.Init();
 	mauiOwned.Init();
 	mauiDriven.Init();
-	mauiOf.Init();
+	mauiCarOf.Init();
+	mauiScooterOf.Init();
+	mauiMore.Init();
 	mauiOfPosts.Init();
 	masSales.Init();
 }
@@ -129,7 +133,9 @@ void COwnedVehicles::Kill(void)
 {
 	masSales.Kill();
 	mauiOfPosts.Kill();
-	mauiOf.Kill();
+	mauiMore.Kill();
+	mauiScooterOf.Kill();
+	mauiCarOf.Kill();
 	mauiDriven.Kill();
 	mauiOwned.Kill();
 	mauiParked.Kill();
@@ -205,7 +211,9 @@ void COwnedVehicles::FindOwners(void)
 {
 	uint16	ui;
 
-	mauiOf.ReInit();
+	mauiCarOf.ReInit();
+	mauiScooterOf.ReInit();
+	mauiMore.ReInit();
 	mauiOfPosts.ReInit();
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
@@ -224,6 +232,7 @@ void COwnedVehicles::AddOwner(uint16 uiVehicle)
 	SOwnedVehicle*	psVehicle;
 	uint16			uiDriver;
 	int32			i;
+	bool			bScooter;
 
 	psVehicle = masVehicles.Get(uiVehicle);
 	for (i = 0; i < VEHICLE_SHIFTS; i++)
@@ -234,9 +243,18 @@ void COwnedVehicles::AddOwner(uint16 uiVehicle)
 		}
 	}
 	uiDriver = IsLent(psVehicle) ? psVehicle->uiLentTo : psVehicle->uiOwner;
-	if ((psVehicle->uiOwnerKind == VO_Household) && (GetOf(uiDriver) == BEHAVIOUR_NONE))
+	if (psVehicle->uiOwnerKind != VO_Household)
 	{
-		PutIn(&mauiOf, uiDriver, uiVehicle);
+		return;
+	}
+	bScooter = psVehicle->uiKind == VK_Scooter;
+	if ((bScooter ? GetScooterOf(uiDriver) : GetCarOf(uiDriver)) == BEHAVIOUR_NONE)
+	{
+		PutIn(bScooter ? &mauiScooterOf : &mauiCarOf, uiDriver, uiVehicle);
+	}
+	else
+	{
+		mauiMore.Add(&uiVehicle);
 	}
 }
 
@@ -273,13 +291,40 @@ void COwnedVehicles::SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A household's first, or BEHAVIOUR_NONE, what whoever has a post drives, and what a place is kept for.
+// What a household has to go in, or BEHAVIOUR_NONE: their car, their scooter, or the car before the scooter.  Then what whoever has a post drives,
+// and what a place is kept for.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 COwnedVehicles::GetOf(uint16 uiHousehold) { return (uiHousehold < mauiOf.NumElements()) ? *mauiOf.Get(uiHousehold) : (uint16)BEHAVIOUR_NONE; }
+uint16 COwnedVehicles::GetCarOf(uint16 uiHousehold) { return (uiHousehold < mauiCarOf.NumElements()) ? *mauiCarOf.Get(uiHousehold) : (uint16)BEHAVIOUR_NONE; }
+uint16 COwnedVehicles::GetScooterOf(uint16 uiHousehold) { return (uiHousehold < mauiScooterOf.NumElements()) ? *mauiScooterOf.Get(uiHousehold) : (uint16)BEHAVIOUR_NONE; }
+uint16 COwnedVehicles::GetOneOf(uint16 uiHousehold, int32 iOne) { return (iOne == 0) ? GetCarOf(uiHousehold) : GetScooterOf(uiHousehold); }		//Of HOUSEHOLD_VEHICLES.
+uint16 COwnedVehicles::GetOf(uint16 uiHousehold) { return (GetCarOf(uiHousehold) != BEHAVIOUR_NONE) ? GetCarOf(uiHousehold) : GetScooterOf(uiHousehold); }
+int32 COwnedVehicles::NumOf(uint16 uiHousehold) { return ((GetCarOf(uiHousehold) != BEHAVIOUR_NONE) ? 1 : 0) + ((GetScooterOf(uiHousehold) != BEHAVIOUR_NONE) ? 1 : 0); }
 uint16 COwnedVehicles::GetOfPost(uint16 uiPost) { return (uiPost < mauiOfPosts.NumElements()) ? *mauiOfPosts.Get(uiPost) : (uint16)BEHAVIOUR_NONE; }
 uint16 COwnedVehicles::GetOwnerOfPlace(uint16 uiPlace) { return *mauiOwned.Get(uiPlace); }
 bool COwnedVehicles::HasDrivers(void) const { return mauiOfPosts.NumElements() > 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've another car or scooter besides that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::HasMoreOf(uint16 uiHousehold, bool bScooters)
+{
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+
+	for (ui = 0; ui < mauiMore.NumElements(); ui++)
+	{
+		psVehicle = Get(*mauiMore.Get(ui));
+		if ((psVehicle->uiOwner == uiHousehold) && ((psVehicle->uiKind == VK_Scooter) == bScooters))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -631,7 +676,7 @@ uint16 COwnedVehicles::FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiK
 //////////////////////////////////////////////////////////////////////////
 //
 // A car for most who can pay for one, as long as there are places.  Those who'd drive to work have one first.  Then those who've somewhere near home to keep it, and of them the richest choose first and
-// have saloons.  Some of those who are left have a scooter.  The dealers have some others for sale.
+// have saloons.  A few of them have a scooter as well, and some of those who are left have one.  The dealers have some others for sale.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
@@ -677,6 +722,7 @@ void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHousehol
 	{
 		Release(*auiAtWork.Get(uiOf));
 	}
+	AddSecondScooters(pcHomes, pcHouseholds, pasCommutes, uiSeed);
 	AddScooters(pcHomes, pcHouseholds, pasCommutes, uiSeed);
 	AddForSale(uiSeed);
 	auiDwellings.Kill();
@@ -703,6 +749,40 @@ int32 GetScooterChance(uint8 uiHomeKind)
 		return SCOOTER_IN_HOME;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For a few of those who have a car, and for more of them if there's a teenager to go on it.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::AddSecondScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
+{
+	SDwelling*	psDwelling;
+	SInt32Vec2	sHome;
+	uint32		uiChance;
+	uint16		ui;
+
+	for (ui = 0; ui < pcHouseholds->NumDwellings(); ui++)
+	{
+		psDwelling = pcHouseholds->GetDwelling(ui);
+		uiChance = HashMix32(uiSeed * 239 + ui);
+		if ((psDwelling->uiHousehold == BEHAVIOUR_NONE) || (GetCarOf(psDwelling->uiHousehold) == BEHAVIOUR_NONE) || ((int32)(uiChance % 100) >= (pasCommutes->Get(psDwelling->uiHousehold)->bTeen ? SCOOTER_FOR_TEEN : SCOOTER_BY_CAR)))
+		{
+			continue;
+		}
+		sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
+		AddScooter(FindPlace(sHome, gaiScooterFar[NUM_ROWS(gaiScooterFar) - 1], VK_Scooter), psDwelling->uiHousehold, uiChance);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::AddScooter(uint16 uiPlace, uint16 uiHousehold, uint32 uiChance) { return Add(uiPlace, VK_Scooter, VO_Household, uiHousehold, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -744,7 +824,7 @@ void COwnedVehicles::AddScooters(CCityHomes* pcHomes, CHouseholds* pcHouseholds,
 					continue;
 				}
 				sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
-				uiMay -= Add(FindPlace(sHome, gaiScooterFar[uiRound], VK_Scooter), VK_Scooter, VO_Household, psDwelling->uiHousehold, PickVehicleColour(VK_Scooter, (int32)((uiChance >> 8) % PARKED_COLOURS))) ? 1 : 0;
+				uiMay -= AddScooter(FindPlace(sHome, gaiScooterFar[uiRound], VK_Scooter), psDwelling->uiHousehold, uiChance) ? 1 : 0;
 			}
 		}
 	}

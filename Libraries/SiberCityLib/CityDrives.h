@@ -129,7 +129,10 @@ public:
 
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);
-	uint16		GetTheirs(uint16 uiWho);
+	uint16		GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo);
+	uint16		GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo);
+	int32		ReckonIn(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise);
+	bool		ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest);
 	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
 	bool		IsLeftIfSlower(uint16 uiWho);
 	int32		GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, int32 iSpare);
