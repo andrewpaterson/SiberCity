@@ -76,7 +76,7 @@ public:
 
 protected:
 	void			Reach(size uiPictures);
-	const ARGB32*	ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick);
+	const ARGB32*	ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide);
 	void			DrawPane(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane);
 	void			DrawPixels(const SAreaRows* psRows, CAreaGlow* pcGlow, SAreaPane* psPane, const SGlassPixel* psPixels, int32 iPixels, int32 iRow);
 };

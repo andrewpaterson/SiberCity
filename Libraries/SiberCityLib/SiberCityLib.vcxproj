@@ -209,6 +209,7 @@
     <ClCompile Include="AreaSways.cpp" />
     <ClCompile Include="AreaPanes.cpp" />
     <ClCompile Include="PanePictures.cpp" />
+    <ClCompile Include="PanePainter.cpp" />
     <ClCompile Include="WindowGlass.cpp" />
     <ClCompile Include="SwayPicture.cpp" />
     <ClCompile Include="WeldSparks.cpp" />
@@ -403,6 +404,7 @@
     <ClInclude Include="AreaSways.h" />
     <ClInclude Include="AreaPanes.h" />
     <ClInclude Include="PanePictures.h" />
+    <ClInclude Include="PanePainter.h" />
     <ClInclude Include="WindowGlass.h" />
     <ClInclude Include="SwayPicture.h" />
     <ClInclude Include="WeldSparks.h" />

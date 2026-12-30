@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/PanePainter.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestCityHelpers.h"
@@ -255,6 +256,122 @@ void TestWindowHoles(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of a pane's pixels aren't the plain tint.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountMarked(const ARGB32* pasPicture, const SPaneLayout* psLayout, int32 iColumn, int32 iRow, ARGB32 sTint)
+{
+	int32	iMarked;
+	int32	x;
+	int32	y;
+
+	iMarked = 0;
+	for (y = psLayout->aiRows[iRow]; y < psLayout->aiRows[iRow + 1] - psLayout->iCrossBar; y++)
+	{
+		for (x = psLayout->aiColumns[iColumn]; x < psLayout->aiColumns[iColumn + 1] - 1; x++)
+		{
+			iMarked += (pasPicture[y * GLASS_WIDTH + x] != sTint) ? 1 : 0;
+		}
+	}
+	return iMarked;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Between every two panes of a big window is a bar that nothing's seen through, one pixel wide upright and never thinner across.  Most panes are
+// whole, but not all are, and it's the same ones whether the light's on or not.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckPanes(EGlazing eGlazing)
+{
+	const SPaneLayout*	psLayout;
+	ARGB32				asLit[GLASS_WIDTH * GLASS_HEIGHT];
+	ARGB32				asDark[GLASS_WIDTH * GLASS_HEIGHT];
+	CPanePainter		cPainter;
+	int32				iKind;
+	int32				iOpen;
+	int32				iOther;
+	int32				iWhole;
+	int32				iMarked;
+	int32				iPanes;
+	int32				iWire;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	psLayout = GetPaneLayout(eGlazing);
+	AssertNotNull((void*)psLayout);
+	AssertTrue(psLayout->iCrossBar >= 1);
+	iOpen = 0;
+	iOther = 0;
+	iWhole = 0;
+	iMarked = 0;
+	for (iKind = 0; iKind < PANE_KINDS; iKind++)
+	{
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		{
+			asLit[i] = GetPaneTint(PL_Lit);
+			asDark[i] = GetPaneTint(PL_Dark);
+		}
+		cPainter.Paint(asLit, eGlazing, (uint32)iKind);
+		cPainter.Paint(asDark, eGlazing, (uint32)iKind);
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		{
+			iOther += ((Get8BitAlphaColour(asLit[i]) != Get8BitAlphaColour(asDark[i])) || ((Get8BitAlphaColour(asLit[i]) == 255) && (asLit[i] != asDark[i]))) ? 1 : 0;
+		}
+		for (y = psLayout->aiRows[0]; y < psLayout->aiRows[psLayout->iRows] - psLayout->iCrossBar; y++)
+		{
+			for (x = 1; x < psLayout->iColumns; x++)
+			{
+				iOpen += (Get8BitAlphaColour(asLit[y * GLASS_WIDTH + psLayout->aiColumns[x] - 1]) != 255) ? 1 : 0;
+			}
+		}
+		for (x = psLayout->aiColumns[0]; x < psLayout->aiColumns[psLayout->iColumns] - 1; x++)
+		{
+			for (y = 1; y < psLayout->iRows; y++)
+			{
+				iOpen += (Get8BitAlphaColour(asLit[(psLayout->aiRows[y] - psLayout->iCrossBar) * GLASS_WIDTH + x]) != 255) ? 1 : 0;
+				iOpen += (Get8BitAlphaColour(asLit[(psLayout->aiRows[y] - 1) * GLASS_WIDTH + x]) != 255) ? 1 : 0;
+			}
+		}
+		for (y = 0; y < psLayout->iRows; y++)
+		{
+			for (x = 0; x < psLayout->iColumns; x++)
+			{
+				iWire = (eGlazing == GZ_Works) ? 6 : 0;		//As many crossings as there are in one at the least.
+				i = CountMarked(asLit, psLayout, x, y, GetPaneTint(PL_Lit));
+				iWhole += (i <= 2 * iWire) ? 1 : 0;
+				iMarked += (i > 2 * iWire) ? 1 : 0;
+			}
+		}
+	}
+	iPanes = PANE_KINDS * psLayout->iColumns * psLayout->iRows;
+	AssertInt(0, iOpen);
+	AssertInt(0, iOther);
+	AssertInt(iPanes, iWhole + iMarked);
+	AssertTrue(iMarked > 0);
+	AssertTrue(iWhole > iPanes * 3 / 4);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWindowPanes(void)
+{
+	AssertNull((void*)GetPaneLayout(GZ_Small));
+	AssertNull((void*)GetPaneLayout(GZ_Band));
+	CheckPanes(GZ_Office);
+	CheckPanes(GZ_Works);
+	CheckPanes(GZ_Shop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of the pixels that windows are over aren't the colour that one, or some, of them would make of one that's flat.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -338,7 +455,7 @@ void TestWindowsDrawn(void)
 					bLit = pSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
-					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
+					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, MixNumber(psPane->uiOwn + iSide)), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}
 			pOne->Draw(&cPanes);
@@ -386,6 +503,7 @@ void TestWindows(void)
 	TestWindowGlazing();
 	TestWindowWalls();
 	TestWindowHoles();
+	TestWindowPanes();
 	TestWindowsDrawn();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

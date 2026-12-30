@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "PanePainter.h"
 #include "PanePictures.h"
 
 
@@ -37,22 +38,34 @@ static const int32	gaiLightPercents[PL_Max] = {100, 82, 45, 0};
 //////////////////////////////////////////////////////////////////////////
 void CPanePictures::Init(CPictureStore* pcStore)
 {
-	ARGB32	sColour;
-	int32	iLight;
-	int32	i;
-
 	mpcStore = pcStore;
-	for (iLight = 0; iLight < PL_Max; iLight++)
+	memset(maapasPictures, 0, sizeof(maapasPictures));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPanePictures::Kill(void)
+{
+	int32	iGlazing;
+	int32	iLight;
+	int32	iKind;
+
+	for (iGlazing = 0; iGlazing < GZ_Max; iGlazing++)
 	{
-		sColour = (iLight == PL_Dark) ? GetColour(PANE_DARK_COLOUR) : ScaleColour(GetColour(PANE_LIT_COLOUR), gaiLightPercents[iLight], 100);
-		sColour = Set32BitColour(Get8BitRedColour(sColour), Get8BitGreenColour(sColour), Get8BitBlueColour(sColour), PANE_ALPHA);
-		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		for (iLight = 0; iLight < PL_Max; iLight++)
 		{
-			maasTints[iLight][i] = sColour;
+			for (iKind = 0; iKind < PANE_KINDS; iKind++)
+			{
+				SafeFree(maapasPictures[iGlazing][iLight][iKind]);
+			}
 		}
 	}
+	mpcStore = NULL;
 }
-void CPanePictures::Kill(void) { mpcStore = NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -60,7 +73,37 @@ void CPanePictures::Kill(void) { mpcStore = NULL; }
 //
 //
 //////////////////////////////////////////////////////////////////////////
-const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight) { return maasTints[eLight]; }
+ARGB32 GetPaneTint(EPaneLight eLight)
+{
+	return SetAlpha((eLight == PL_Dark) ? GetColour(PANE_DARK_COLOUR) : ScaleColour(GetColour(PANE_LIT_COLOUR), gaiLightPercents[eLight], 100), PANE_ALPHA);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiOwn is the place's own number, and any place with the same one has the same panes, whatever the light.  Only one thread may ask.
+//
+//////////////////////////////////////////////////////////////////////////
+const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn)
+{
+	CPanePainter	cPainter;
+	ARGB32**		ppasPicture;
+	uint32			uiKind;
+	int32			i;
+
+	uiKind = (GetPaneLayout(psGlazing->eGlazing) != NULL) ? uiOwn % PANE_KINDS : 0;
+	ppasPicture = &maapasPictures[psGlazing->eGlazing][eLight][uiKind];
+	if (*ppasPicture == NULL)
+	{
+		*ppasPicture = (ARGB32*)malloc(GLASS_WIDTH * GLASS_HEIGHT * sizeof(ARGB32));
+		for (i = 0; i < GLASS_WIDTH * GLASS_HEIGHT; i++)
+		{
+			(*ppasPicture)[i] = GetPaneTint(eLight);
+		}
+		cPainter.Paint(*ppasPicture, psGlazing->eGlazing, uiKind);
+	}
+	return *ppasPicture;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -68,11 +111,11 @@ const ARGB32* CPanePictures::Get(const SGlazing* psGlazing, EPaneLight eLight) {
 // A shop's when it's shut, which nothing's seen through.  It's only dark glass if its style's shutter isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
-const ARGB32* CPanePictures::GetShutter(const SGlazing* psGlazing, uint8 uiLook)
+const ARGB32* CPanePictures::GetShutter(const SGlazing* psGlazing, uint8 uiLook, uint32 uiOwn)
 {
 	const ARGB32*	pasShutter;
 
 	pasShutter = mpcStore->GetShutter(psGlazing->uiStyle, uiLook);
-	return (pasShutter != NULL) ? pasShutter : maasTints[PL_Dark];
+	return (pasShutter != NULL) ? pasShutter : Get(psGlazing, PL_Dark, uiOwn);
 }
 

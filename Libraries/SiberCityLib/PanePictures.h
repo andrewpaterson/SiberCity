@@ -37,21 +37,28 @@ enum EPaneLight
 };
 
 
+#define PANE_KINDS	32		//Of each window, as different places have different panes cracked, patched or replaced.
+
+
 //How windows are over what's seen through them: a storey of a wall, GLASS_WIDTH by GLASS_HEIGHT, seen from straight in front, of which only
-//what's glass is used.  Its colours are as see-through as they are.  Each is made when it's first asked for.
+//what's glass is used.  Its colours are as see-through as they are, and a big window's bars and patches aren't at all.  Each is made when it's
+//first asked for.
 class CPanePictures
 {
 protected:
 	CPictureStore*	mpcStore;
-	ARGB32			maasTints[PL_Max][GLASS_WIDTH * GLASS_HEIGHT];
+	ARGB32*			maapasPictures[GZ_Max][PL_Max][PANE_KINDS];		//NULL until they're made.
 
 public:
 	void			Init(CPictureStore* pcStore);
 	void			Kill(void);
 
-	const ARGB32*	Get(const SGlazing* psGlazing, EPaneLight eLight);
-	const ARGB32*	GetShutter(const SGlazing* psGlazing, uint8 uiLook);
+	const ARGB32*	Get(const SGlazing* psGlazing, EPaneLight eLight, uint32 uiOwn);
+	const ARGB32*	GetShutter(const SGlazing* psGlazing, uint8 uiLook, uint32 uiOwn);
 };
+
+
+ARGB32	GetPaneTint(EPaneLight eLight);
 
 
 #endif // __PANE_PICTURES_H__

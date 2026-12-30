@@ -62,6 +62,7 @@ ARGB32		GetColour(uint32 uiRGB);
 int32		GetBrightest(ARGB32 sColour);
 int32		GetSpread(ARGB32 sColour);
 bool		IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured);
+ARGB32		SetAlpha(ARGB32 sColour, int32 iAlpha);
 ARGB32		ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf);
 ARGB32		MixColour(ARGB32 sOver, ARGB32 sUnder);
 Ptr<CImage>	MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight, bool bBlueFirst = false);

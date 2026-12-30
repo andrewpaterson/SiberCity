@@ -378,7 +378,8 @@ Part 1, windows:
    - A shop whose room is dark has its painted shutter down over the glass. The front round the glass is drawn in code, as
      some of the sheets had cabinets and light left round it.
 9. Panes in the big windows: thin upright bars and thicker cross bars, with the odd pane cracked, patched or replaced.
-   Tall panes for offices, and small square ones with wire in them for works.
+   Tall panes for offices, and small square ones with wire in them for works. BUILT 2026-12-30: CPanePainter, in code. A
+   patch is boards, tin or cardboard. There are 32 different ones of each, and a place always has the same one.
 10. Nothing hung over glass. Lamps, wall machines, signs, posters and graffiti go on the wall between windows, and are
     left out where there's no room.
 11. Cellophane adverts inside 1 in 4 of the big windows of shops and works, fewer in offices and none in homes. The room

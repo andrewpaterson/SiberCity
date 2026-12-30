@@ -624,6 +624,9 @@
     <ClCompile Include="PanePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="PanePainter.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="WindowGlass.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1200,6 +1203,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PanePictures.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="PanePainter.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WindowGlass.h">

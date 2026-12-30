@@ -209,22 +209,24 @@ void CAreaPanes::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 // A window is lit by who's in the room behind it, and a shop's shutter is down while nobody is.
 //
 //////////////////////////////////////////////////////////////////////////
-const ARGB32* CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick)
+const ARGB32* CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCitySimulation* pcSimulation, int32 iTick, ECitySide eSide)
 {
+	uint32	uiPanes;
 	bool	bLit;
 	int32	iFrame;
 
 	bLit = (psPane->uiRoom != CITY_NONE) ? pcSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom) : psGlazing->bLit;
+	uiPanes = MixNumber(psPane->uiOwn + eSide);
 	if (psGlazing->eGlazing == GZ_Shop)
 	{
 		iFrame = GetShopFrame(psPane->uiOwn, iTick);
-		return bLit ? mcPictures.Get(psGlazing, (EPaneLight)(PL_Lit + iFrame)) : mcPictures.GetShutter(psGlazing, psPane->uiLook);
+		return bLit ? mcPictures.Get(psGlazing, (EPaneLight)(PL_Lit + iFrame), uiPanes) : mcPictures.GetShutter(psGlazing, psPane->uiLook, uiPanes);
 	}
 	if (psPane->uiRoom == CITY_NONE)
 	{
 		bLit = bLit && (GetWindowFrame(psPane->uiOwn, iTick) == 0);
 	}
-	return mcPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark);
+	return mcPictures.Get(psGlazing, bLit ? PL_Lit : PL_Dark, uiPanes);
 }
 
 
@@ -248,7 +250,7 @@ void CAreaPanes::Choose(CCitySimulation* pcSimulation, int32 iTick, CAreaOver* p
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			psGlazing = &masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide];
-			psPane->apasPictures[iSide] = (psGlazing->uiBoxes != 0) ? ChoosePicture(psPane, psGlazing, pcSimulation, iTick) : NULL;
+			psPane->apasPictures[iSide] = (psGlazing->uiBoxes != 0) ? ChoosePicture(psPane, psGlazing, pcSimulation, iTick, (ECitySide)iSide) : NULL;
 		}
 	}
 }
