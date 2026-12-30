@@ -75,7 +75,7 @@ static const SSmokeKind	gasSmokeKinds[SO_Max] =
 	{7500,	90,		0.3f,	0.2f,	1.8f,	0.65f,	3.0f,	2.0f,	0.35f,	0.6f,	1.3f,	0.7f,	4,	36,	1.9f},
 	{3200,	100,	0.14f,	0.1f,	1.1f,	0.35f,	0.9f,	1.5f,	0.35f,	0.8f,	1.2f,	0.6f,	100,	24,	0.25f},
 	{2400,	120,	0.09f,	0.1f,	0.9f,	0.3f,	0.5f,	1.3f,	0.0f,	0.7f,	1.1f,	0.9f,	150,	18,	0.0f},
-	{3600,	120,	0.15f,	0.13f,	0.6f,	0.5f,	0.7f,	1.3f,	0.0f,	0.8f,	1.2f,	0.7f,	118,	24,	0.0f},
+	{3600,	50,		0.15f,	0.13f,	0.6f,	0.5f,	0.7f,	1.3f,	0.0f,	0.8f,	1.2f,	0.7f,	118,	24,	0.0f},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -176,6 +176,7 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 		{
 			sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
 			sSource.sPlace.z += gasSmokeKinds[eKind].fOver;
+			sSource.sSpread.Init();
 			sSource.uiX = (uint16)x;
 			sSource.uiY = (uint16)y;
 			sSource.uiLevel = psProps[ui].uiLevel;
@@ -408,16 +409,18 @@ void CCitySmoke::MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMillise
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNumber, int64 iBorn)
 {
-	float32		fUneven;
-	float32		fSurge;
-	float64		fSlow;
-	float64		fQuick;
+	SFloat32Vec3	sFrom;
+	float32			fUneven;
+	float32			fSurge;
+	float64			fSlow;
+	float64			fQuick;
 
-	psPuff->sPlace = psSource->sPlace;
+	psPuff->uiOwn = MixNumber(psSource->uiOwn + (uint32)iNumber);
+	sFrom = psSource->sSpread.GetAt(psPuff->uiOwn);
+	psPuff->sPlace.Init(psSource->sPlace.x + sFrom.x, psSource->sPlace.y + sFrom.y, psSource->sPlace.z + sFrom.z);
 	psPuff->sSpeed.Init(0.0f, 0.0f, 0.0f);
 	psPuff->iAge = 0;
 	psPuff->iAsks = 0;
-	psPuff->uiOwn = MixNumber(psSource->uiOwn + (uint32)iNumber);
 
 	fUneven = gasSmokeKinds[psSource->uiKind].fUneven;
 	fSlow = iBorn * 0.001 / (SMOKE_SLOW + SMOKE_SLOW_MORE * GetSmokePart(psSource->uiOwn, 5)) + GetSmokePart(psSource->uiOwn, 6);
@@ -603,7 +606,8 @@ static float32 GetFlamePart(float32 x, float32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its puffs, and some between those that are far from each other, or a strong wind would make beads of them.
+// Its puffs, and some between those that are far from each other, or a strong wind would make beads of them.  Those that leave anywhere in an opening aren't
+// in a line.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth, SFlameSeen* psFlame)
@@ -639,7 +643,7 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth, SFlameSeen* p
 		fNextSize = (iOlder == 0) ? psPuff->fSize : fNextSize;
 		fNextThick = (iOlder == 0) ? psPuff->fThick : fNextThick;
 		fFar = sqrtf((sNext.x - psPuff->sPlace.x) * (sNext.x - psPuff->sPlace.x) + (sNext.y - psPuff->sPlace.y) * (sNext.y - psPuff->sPlace.y) + (sNext.z - psPuff->sPlace.z) * (sNext.z - psPuff->sPlace.z));
-		iParts = Greater(1, Lesser(SMOKE_MOST_BETWEEN, (int32)ceilf(fFar / (fWide * SMOKE_CLOSE))));
+		iParts = (psSource->uiExit != RE_None) ? 1 : Greater(1, Lesser(SMOKE_MOST_BETWEEN, (int32)ceilf(fFar / (fWide * SMOKE_CLOSE))));
 		iTone = psKind->iTone + (int32)(psKind->iTonesApart * GetSmokePart(psPuff->uiOwn, 3));
 		fEach = (iParts > 1) ? 1.25f / iParts + 0.25f : 1.0f;
 		for (i = 0; i < iParts; i++)

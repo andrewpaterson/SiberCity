@@ -407,6 +407,11 @@ void CBuildingFittings::AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiR
 	sWindow.uiPad = 0;
 	FindOpening(&sOpening, &sGlazing, GetSidePanes(GetPanesNumber(sWindow.uiX, sWindow.uiY, (uint16)(sPlace.z * LEVELS_IN_STOREY)), eSide));
 	sWindow.uiOpens = (uint8)(((uiRoomKind == RK_Cell) || (uiRoomKind == RK_PrisonCell)) ? WN_Shut : sOpening.eOpens);
+	if (sWindow.uiOpens == WN_Shut)
+	{
+		sOpening.Init();
+	}
+	sWindow.sOpen = sOpening.GetOpen();
 	sWindow.uiFlags = (uint8)((IsByFireEscape(sPlace.x, sPlace.y, eSide, sPlace.z) ? WINDOW_BY_ESCAPE : 0) | ((sPlace.z == 0) ? WINDOW_LOW : 0));
 	sWindow.uiFlags |= IsBarred(&sWindow, uiRoomKind) ? WINDOW_BARRED : 0;
 	pcDest->Add(&sWindow);

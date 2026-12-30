@@ -275,6 +275,116 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What comes out of a window or a fan leaves anywhere in the part of it that's open, and nowhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSmokeOverOpenings(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+{
+	CCitySmoke		cSmoke;
+	SSmokeSource*	psSource;
+	SCityWindow*	psWindow;
+	SCityFan*		psFan;
+	SFloat32Vec3	sFrom;
+	float32			fAlong;		//Of its storey's wall, in game cells from the left, seen from outside,
+	float32			fDown;		//and in storeys from the top.
+	float32			fFloor;
+	float32			afLeast[2];
+	float32			afMost[2];
+	float32			fFarthest;
+	bool			abSides[CS_Max];
+	size			uiStreet;
+	size			ui;
+	int32			iWrong;
+	int32			iNarrow;
+	int32			iWindows;
+	int32			iFans;
+	int32			iSide;
+	uint32			i;
+
+	cSmoke.Init(&pcMaker->mcGrid);
+	uiStreet = cSmoke.NumSources();
+	for (ui = 0; ui < uiStreet; ui++)
+	{
+		sFrom = cSmoke.GetSource(ui)->sSpread.GetAt((uint32)ui);
+		AssertTrue((sFrom.x == 0.0f) && (sFrom.y == 0.0f) && (sFrom.z == 0.0f));
+	}
+	cSmoke.AddRooms(pcSimulation->GetBehaviour());
+	memset(abSides, 0, sizeof(abSides));
+	iWrong = 0;
+	iNarrow = 0;
+	iWindows = 0;
+	iFans = 0;
+	for (ui = uiStreet; ui < cSmoke.NumSources(); ui++)
+	{
+		psSource = cSmoke.GetSource(ui);
+		if (psSource->uiExit == RE_None)
+		{
+			continue;
+		}
+		psWindow = (psSource->uiExit == RE_Window) ? pcMaker->mcWindows.Get(psSource->uiWhich) : NULL;
+		psFan = (psSource->uiExit == RE_Fan) ? pcMaker->mcFans.Get(psSource->uiWhich) : NULL;
+		if ((psFan != NULL) && (psFan->uiKind != FN_Wall))
+		{
+			continue;
+		}
+		iSide = (psWindow != NULL) ? psWindow->uiSide : psFan->uiSide;
+		fFloor = (pcMaker->mcGrid.GetBase(psSource->uiX, psSource->uiY) + psSource->uiLevel * PATTERN_SIZE) * FINE_CELL_METRES;
+		afLeast[0] = afLeast[1] = 1.0f;
+		afMost[0] = afMost[1] = 0.0f;
+		fFarthest = 0.0f;
+		for (i = 0; i < 200; i++)
+		{
+			sFrom = psSource->sSpread.GetAt(i * 7919);
+			fAlong = ((iSide == CS_East) || (iSide == CS_West)) ? ((psSource->sPlace.y + sFrom.y) / CELL_METRES - psSource->uiY) : ((psSource->sPlace.x + sFrom.x) / CELL_METRES - psSource->uiX);
+			fAlong = ((iSide == CS_East) || (iSide == CS_North)) ? (1.0f - fAlong) : fAlong;
+			fDown = 1.0f - (psSource->sPlace.z + sFrom.z - fFloor) / (STOREY_HEIGHT * FINE_CELL_METRES);
+			afLeast[0] = fminf(afLeast[0], fAlong);
+			afMost[0] = fmaxf(afMost[0], fAlong);
+			afLeast[1] = fminf(afLeast[1], fDown);
+			afMost[1] = fmaxf(afMost[1], fDown);
+			fFarthest = fmaxf(fFarthest, sFrom.Magnitude());
+		}
+		if (psWindow != NULL)
+		{
+			iWrong += ((afLeast[0] * GLASS_WIDTH >= psWindow->sOpen.uiLeft) && (afMost[0] * GLASS_WIDTH <= psWindow->sOpen.uiRight)) ? 0 : 1;
+			iWrong += ((afLeast[1] * GLASS_HEIGHT >= psWindow->sOpen.uiTop) && (afMost[1] * GLASS_HEIGHT <= psWindow->sOpen.uiEnd)) ? 0 : 1;
+			iNarrow += ((afMost[0] - afLeast[0]) * GLASS_WIDTH < 0.75f * (psWindow->sOpen.uiRight - psWindow->sOpen.uiLeft)) ? 1 : 0;
+			iNarrow += ((afMost[1] - afLeast[1]) * GLASS_HEIGHT < 0.75f * (psWindow->sOpen.uiEnd - psWindow->sOpen.uiTop)) ? 1 : 0;
+			iWindows++;
+		}
+		else
+		{
+			iWrong += ((fFarthest < 2.0f * FINE_CELL_METRES) && (afLeast[0] >= 0.25f) && (afMost[0] <= 0.75f)) ? 0 : 1;
+			iNarrow += ((fFarthest < 1.2f * FINE_CELL_METRES) || (afMost[0] - afLeast[0] < 0.3f) || (afMost[1] - afLeast[1] < 0.15f)) ? 1 : 0;
+			iFans++;
+		}
+		abSides[iSide] = true;
+	}
+	AssertInt(0, iWrong);
+	AssertInt(0, iNarrow);
+	AssertTrue(iWindows > 100);
+	AssertTrue(iFans > 20);
+	AssertTrue(abSides[CS_North] && abSides[CS_East] && abSides[CS_South] && abSides[CS_West]);
+
+	iWrong = 0;
+	for (i = 0; i < pcMaker->mcWindows.NumWindows(); i++)
+	{
+		psWindow = pcMaker->mcWindows.Get(i);
+		if (psWindow->uiOpens == WN_Shut)
+		{
+			iWrong += ((psWindow->sOpen.uiLeft == psWindow->sOpen.uiRight) && (psWindow->sOpen.uiTop == psWindow->sOpen.uiEnd)) ? 0 : 1;
+			continue;
+		}
+		iWrong += ((psWindow->sOpen.uiLeft < psWindow->sOpen.uiRight) && (psWindow->sOpen.uiRight <= GLASS_WIDTH) && (psWindow->sOpen.uiTop < psWindow->sOpen.uiEnd) && (psWindow->sOpen.uiEnd <= GLASS_HEIGHT)) ? 0 : 1;
+		iWrong += ((psWindow->uiOpens == WN_Slides) && (psWindow->sOpen.uiRight > (GLASS_WIDTH * 3) / 4)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	cSmoke.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How much smoke there is of a kind, in all its puffs: about a quarter as much of a fire's in a room.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -320,6 +430,7 @@ void TestRoomSmoke(void)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)SMOKY_PEOPLE);
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, SMOKY_WIDTH, SMOKY_HEIGHT);
+	TestSmokeOverOpenings(&cMaker, &pSimulation);
 	TestSmokeInRoom(&cMaker, &pSimulation, &pArea);
 	gcObjects.EnableValidation();
 	pArea = NULL;
