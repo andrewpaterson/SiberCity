@@ -38,7 +38,7 @@ struct SStationDuty
 
 
 //Those who mind the platforms are up on them, where nobody else gets to but by waiting for a train.  They walk to the foot of the stairs as
-//to any other work, and are sent up and down from here.  Whoever sells tickets stays down.
+//to any other work, and are sent up and down from here.  Whoever sells tickets stays down, in a booth.
 class CStationStaff
 {
 protected:

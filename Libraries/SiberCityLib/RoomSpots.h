@@ -46,6 +46,7 @@ enum ECityAt
 	CPA_NurseryCot,
 	CPA_PrisonBunk,
 	CPA_Airing,		//Beside the window or the fan that they're to see to.  A step does ask for this one.
+	CPA_TicketBooth,
 };
 
 

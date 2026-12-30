@@ -57,7 +57,7 @@ struct SStallKind
 };
 
 
-//The benches and the vending machines in a city's yards, parks and streets, as places to sit and to eat, and its food stalls.
+//The benches and the vending machines in a city's yards, parks and streets, as places to sit and to eat, its food stalls, and its stations' ticket booths.
 class COutdoorSpots
 {
 protected:
@@ -74,6 +74,7 @@ public:
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
+	void	AddBooth(CArrayTemplate<SRoomSpot>* pasDest, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);
 	bool	FindStallEnd(const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome, SInt32Vec2* psStand, SInt32Vec3* psBody);
 	bool	FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest, bool bPrison = false);

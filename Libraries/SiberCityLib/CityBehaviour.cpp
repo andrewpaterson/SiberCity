@@ -705,11 +705,11 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 	uint32	uiSpot;
 
 	uiSpot = GetPostSpot(uiPost);
-	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom == CITY_NONE))
+	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom == CITY_NONE) && (GetPost(uiPost)->uiWorkplace != POST_NO_WORKPLACE))
 	{
 		return GetArea(GetPost(uiPost)->uiWorkplace)->uiLot;
 	}
-	if (uiSpot != HOME_SPOTS_NONE)
+	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom != CITY_NONE))
 	{
 		return msParts.pcCity->mcRooms.GetRoom(GetSpot(uiSpot)->uiRoom)->uiLot;
 	}

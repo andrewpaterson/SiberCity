@@ -1,9 +1,9 @@
 Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
-  The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
+  The Windows suites have run and passed for all but the last changes of step 14. The ambulance's patient
   and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: only PixelLab's paintings of the ticket booth and the scooter shop, on PixelLabList.txt. The changes from
-  both sets of the user's answers of 2026-12-30 (step 14) were built the same day, and the Windows suites haven't been
-  run for them
+Next: only PixelLab's paintings of the scooter shop, on PixelLabList.txt. The changes from both sets of the user's answers
+  of 2026-12-30 (step 14) were built the same day. The Windows suites have passed for the first set, and haven't been run
+  for the second
 Waiting on the user: they're checking about pickpockets (step 13), and which lights they'd have for people who cross (the end
   of step 14)
 
@@ -230,7 +230,8 @@ B. Buses and trains as a service
       overlap by half an hour in the afternoon. That's 32 posts in each city, all of them filled. Everybody has two
       days off, and those of a station's two platforms have different ones, so there's always somebody.
     - Whoever minds a platform goes up its stairs and stands on it until their shift's over. Whoever sells tickets
-      stands at the foot of the stairs, as there's no booth: it's on PixelLabList.txt.
+      is in the ticket booth past the foot of the stairs (CStreetFittings::PutTicketBooth, 2026-12-30), or stands at the
+      foot of them if the lane has no room for one. All eight platforms of cities 1 and 2 have one.
     - Each train has two drivers a day at 120, paid by the city each week, and that leaves the city.
     - Found on the way: a vehicle let in as the green ended could cross just after red. Amber is a little longer now.
 12. The world outside. People come by train for the day and leave again. Newcomers, in part 8 of

@@ -20,8 +20,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "CityChance.h"
+#include "FootPaths.h"
 #include "GroundFittings.h"
 #include "LineBuilder.h"
+#include "LinePlanner.h"
 #include "PropBoxes.h"
 #include "ServiceParking.h"
 #include "TableRows.h"
@@ -31,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PAVEMENT_EVERY		5		//Game cells from one place that may have something to the next.
 #define PASSING_ROOM		3		//Fine cells someone needs to walk past.
 #define STOP_TRIES			13		//Game cells either way from where a stop would best be.
+#define BOOTH_FAR			5		//Game cells past a station's stairs that its ticket booth may be.
 #define STREET_TRIES		8
 #define DIG_LENGTH			4		//Game cells: a barrier at each end of two of trench.
 #define DIG_TRIES			16
@@ -223,6 +226,144 @@ void CStreetFittings::PutStops(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By each platform's stairs, once what hangs on walls is up: a fire escape's ladder comes down where one might be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutTicketBooths(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
+	{
+		PutTicketBooth(mpcLayout->GetStations()->Get(ui), 0);
+		PutTicketBooth(mpcLayout->GetStations()->Get(ui), 1);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Past the foot of a platform's stairs, in the half of the lane that they aren't in, so that there's a way by.  Its counter's
+// to whoever comes to them from there, which is a side that's seen.  There's none where the lane has no room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutTicketBooth(SLayoutStation* psStation, int32 iSide)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sBefore;
+	bool		bAlongX;
+	int32		iWidth;
+	int32		iAlong;
+
+	bAlongX = mpcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
+	iWidth = gasLineKinds[LK_Railway].iWidth;
+	for (iAlong = PLATFORM_LENGTH + STATION_STAIRS + 1; iAlong <= PLATFORM_LENGTH + STATION_STAIRS + BOOTH_FAR; iAlong++)
+	{
+		sCell = GetCellAlong(&psStation->cRect, bAlongX, iAlong, (iSide == 0) ? 0 : iWidth - 1);
+		sBeside = GetCellAlong(&psStation->cRect, bAlongX, iAlong, (iSide == 0) ? 1 : iWidth - 2);
+		sBefore = GetCellAlong(&psStation->cRect, bAlongX, iAlong + 1, (iSide == 0) ? 0 : iWidth - 1);
+		if (IsBoothPlace(sCell.x, sCell.y) && IsWayPast(sBeside.x, sBeside.y) && IsWayPast(sBefore.x, sBefore.y) && !IsByDoor(sCell.x, sCell.y) &&
+			mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_TicketBooth, (uint8)GetSideOn(bAlongX, true)))
+		{
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's there that's lower than it is high.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsBoothPlace(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	if (!IsWayPast(x, y) || IsBeforeStairs(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (mpcGrid->GetPropPlace(x, y, psProp).z < mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + mpcGrid->GetPropTable()->Get(PR_TicketBooth)->iHeight)
+		{
+			return false;
+		}
+		psProp++;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On level ground that people walk on, with nothing in the middle of it that they'd bump into.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsWayPast(int32 x, int32 y)
+{
+	int32	iX;
+	int32	iY;
+
+	if (!mpcLayout->IsInside(x, y) || ((mpcLayout->GetGround(x, y) != CG_Alley) && (mpcLayout->GetGround(x, y) != CG_Pavement)) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT))
+	{
+		return false;
+	}
+	for (iY = PASSING_ROOM - 1; iY < PATTERN_SIZE - PASSING_ROOM + 1; iY++)
+	{
+		for (iX = PASSING_ROOM - 1; iX < PATTERN_SIZE - PASSING_ROOM + 1; iX++)
+		{
+			if (mpcGrid->HasSolid(x * PATTERN_SIZE + iX, y * PATTERN_SIZE + iY, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + 1, PERSON_HEIGHT - 1))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a way into a building on any side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsByDoor(int32 x, int32 y)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+	int32				iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)iSide);
+		if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
+		{
+			continue;
+		}
+		if (!mpcBuildings->IsBuilt(sBeside.x, sBeside.y, 0))
+		{
+			if (mpcBuildings->IsWay(sBeside.x, sBeside.y))
+			{
+				return true;
+			}
+			continue;
+		}
+		mpcBuildings->GetFeatures(sBeside.x, sBeside.y, 0, &sFeatures);
+		if ((sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)) && ((sFeatures.uiOpening == WO_Door) || (sFeatures.uiOpening == WO_DoubleDoor) || (sFeatures.uiOpening == WO_Shutter)))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

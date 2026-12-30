@@ -57,6 +57,10 @@ static const SStallKind		gasStallKinds[] =
 };
 
 
+//Whoever sells tickets is at its counter, where they're seen through a window beside its corner's post.
+static const SStallKind		gsBoothKind = {PR_TicketBooth, CELL_QUARTERS, 0, {CELL_QUARTERS / 2, CELL_QUARTERS * 3 / 4, 0, SU_In}, {{0, 0, 0, SU_Floor}, {0, 0, 0, SU_Floor}, {0, 0, 0, SU_Floor}}};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Both outlive it.
@@ -110,6 +114,10 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 					{
 						AddThing(pasDest, &gasOutdoorKinds[ui], (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), sCorner);
 					}
+				}
+				if (uiProp == PR_TicketBooth)
+				{
+					AddBooth(pasDest, (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
 				}
 				psProp++;
 			}
@@ -205,6 +213,28 @@ static SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32
 	default:		sAt.Init(iOut, CELL_QUARTERS - iAlong);						break;
 	}
 	return SInt32Vec3(sHome.x * WALK_UNITS + sAt.x * WALK_UNITS / QUARTERS, sHome.y * WALK_UNITS + sAt.y * WALK_UNITS / QUARTERS, sHome.z * WALK_UNITS + iHigh * WALK_UNITS / QUARTERS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever sells tickets does it, got to from one side of it or from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::AddBooth(CArrayTemplate<SRoomSpot>* pasDest, uint8 uiTurn, SInt32Vec3 sHome)
+{
+	SRoomSpot	sSpot;
+	SInt32Vec2	sStand;
+
+	InitSpot(&sSpot, CITY_NONE, gsBoothKind.uiProp, SU_In);
+	if (FindStallEnd(&gsBoothKind, uiTurn, sHome, &sStand, &sSpot.sBody))
+	{
+		sSpot.sPlace = MakeCityPlace(sStand, 0);
+		sSpot.uiAt = CPA_TicketBooth;
+		sSpot.uiFacing = (uint8)GetOppositeSide((ECitySide)uiTurn);
+		sSpot.uiBodyFacing = sSpot.uiFacing;
+		pasDest->Add(&sSpot);
+	}
 }
 
 
