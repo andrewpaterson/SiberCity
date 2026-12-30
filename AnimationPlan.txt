@@ -1,6 +1,6 @@
-Status: built 2026-12-30, steps 1 to 7
-Next: woks and welding only where somebody's at them, on your go. Everything else is built and checked
-Waiting on you: question 1 at the end, that go, and a look at what's in ~/tmp/sibercity-animation
+Status: steps 1 to 7 built 2026-12-30. Windows, heat and fans (steps 8 to 27) are under way: 8 to 13 are being built
+Next: step 14, where you look at the windows before anything opens
+Waiting on you: a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -351,6 +351,77 @@ What may go wrong with it:
 
 Fire that lights the ground as it flickers, or that spreads to what's near it, isn't in this plan.
 
+Windows, heat and fans (steps 8 to 27)
+--------------------------------------
+Agreed on 2026-12-30. You've said to build steps 8 to 14, which is part 1 as far as your look at it. The rest waits for
+your go.
+
+Windows you can see through and people can open, with bars on some. Rooms get hot and smoky, and people open a window or
+switch on a fan that really cools and clears them.
+
+What was found:
+- Seeing through is cheap. The rooms behind walls are already drawn, and then covered. With the glass cut out in a trial,
+  drawing took as long as before (0.3 to 0.6 ms at 856 by 480).
+- The camera looks down, so what's seen is the floor and what's on it, about 1.3 to 2.6 m in, and not the far wall.
+- City 1 has about 22,600 stretches of wall with windows that face the camera, in 6,563 rooms. About 2,000 of them are
+  big: glass walls and shop fronts.
+- The wind's cells are flat squares of 4 by 4 game cells (7 m) over the whole city, and rooms have no air at all.
+- 2,996 stretches of wall have a painted fan, in 1,285 rooms. There are 752 standing fans, 61 in the street and 2,367
+  air conditioners, nearly all of them on roofs.
+
+Part 1, windows:
+8. Clear glass in every style. The tint is one plain colour at 45%: warm if the light's on, nearly black if it's off.
+   People inside show through it. None of the painted lamps, plants and furniture stay on it.
+9. Panes in the big windows: thin upright bars and thicker cross bars, with the odd pane cracked, patched or replaced.
+   Tall panes for offices, and small square ones with wire in them for works.
+10. Nothing hung over glass. Lamps, wall machines, signs, posters and graffiti go on the wall between windows, and are
+    left out where there's no room.
+11. Cellophane adverts inside 1 in 4 of the big windows of shops and works, fewer in offices and none in homes. The room
+    shows through them, and they glow when the light's on. Neighbours differ, some go over several panes, and some are
+    faded or peeling. They're drawn in code from the neon signs' words and pictures.
+12. Blinds that are real: down while somebody's asleep or undressed, and up otherwise. Boarded windows stay boarded.
+13. From inside too: a cut-away room's far windows show the street instead of painted night.
+14. You look at it, by day and at night, before anything opens.
+15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert
+    on it. They're moved in code, as awnings are. One style first.
+16. Burglar bars, drawn in code: mostly on ground floors, by fire escapes, on shops and in poorer streets. A home that's
+    been burgled may add them.
+17. Burglars climb in by an open window without bars, on the ground floor or by a fire escape. Nobody uses fire escapes
+    yet, so climbing one is made first.
+
+Part 2, heat and smoke:
+18. Woks and welding only while somebody's at them.
+19. Heat cells like the wind's: the same 7 m squares, on every storey, but cut along the walls. A small room is one cell.
+    Each holds how hot it is and how smoky. Both pass slowly through doorways, faster by an open window, and rise up
+    stairs. Walls and floors let a little heat through. Outside it's always 24 degrees.
+20. What's hot: furnaces, boilers, cookers, woks and welding with somebody at them, mainframes, fires and crowds. Smoke
+    comes from fire drums, woks and cookers.
+21. Less smoke from fires indoors: a thin, short wisp, about a quarter of what's outdoors. It leans to an open window or a
+    running fan, and comes out into the street there.
+
+Part 3, fans and people:
+22. Real fans, each with a switch. They speed up, slow down and stand still. Those in walls blow heat and smoke out. The
+    standing ones swing, and push the air to the door or window.
+23. What switches a wall fan on, by the kind of room: a toilet's or bathroom's comes on with the light; a machine, boiler
+    or plant room's runs by itself when it's hot; all others wait for somebody to switch them on.
+24. People feel heat and smoke. The nearest who's free switches a fan on or opens a window, and undoes it when it's
+    better, at bedtime or on going out. Some forget. Neither makes anybody ill.
+25. Air conditioners run while rooms below them are hot and in use. Only they can cool a room below what it is outside.
+    Street fans run while their shop's open.
+26. Galleys without a wall fan get one (44 of 66). Squats open a window instead.
+27. You look at it: a squat, a galley, a machine room, and the street outside.
+
+Its checks:
+- Tests for each step. Open windows, bars, switches, heat and smoke are saved with the city.
+- The time to draw is measured before and after, with people moving behind the glass.
+- Heat is worked out for the whole city, a part of it each tick, in less than 0.2 ms a tick.
+
+What may go wrong with it:
+- The heat's numbers need tuning, or every fan runs or none does. How many run through a day is counted.
+- Keeping signs and lamps off the glass changes how existing streets look.
+- Rooms were furnished to be seen from above. Some may look odd or empty through a window.
+- Steps 16, 17, 18 and 24 change how people behave, which another session works on. They're agreed with it first.
+
 After that
 ----------
 - More poses and work movements for people. PixelLab's generations are the limit there and not drawing, so they go on
@@ -389,9 +460,10 @@ What may go wrong
 
 Questions for you
 -----------------
-1. Do fires indoors smoke? They don't, as nothing blows it out of a room.
+None are open.
 
 Answered on 2026-12-30:
-2. Woks and welders' benches burn only while somebody's at them. DECIDED, not built: it waits for your go.
+1. Fires indoors do smoke, but less than those outdoors (step 21).
+2. Woks and welders' benches burn only while somebody's at them (step 18).
 3. Steel, tin and slatted awnings, and neon signs on two brackets, don't shake in a strong wind yet.
 4. People don't need more frames to walk with.
