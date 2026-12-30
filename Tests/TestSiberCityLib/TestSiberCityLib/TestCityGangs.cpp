@@ -113,9 +113,9 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 			iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) || (pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets)) ? 1 : 0;
 			continue;
 		}
-		if ((pcPeople->GetTaskOf(uiWho) != PTA_KeepStreets) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiKind == GK_Family))
+		if ((pcPeople->GetTaskOf(uiWho) != PTA_KeepStreets) || (pcPeople->GetSteps()->Get(uiWho)->uiStep == 0) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiKind == GK_Family))
 		{
-			continue;
+			continue;		//Whoever's still on the way may stop anywhere for a moment.
 		}
 		uiAt = pcPeople->GetGangAt(GetPlaceCell(pcPeople->GetPlace(uiWho)));
 		iWrong += ((uiAt == pcPeople->GetGangOf(uiWho)) || pcPeople->IsRivals(uiAt, pcPeople->GetGangOf(uiWho))) ? 0 : 1;

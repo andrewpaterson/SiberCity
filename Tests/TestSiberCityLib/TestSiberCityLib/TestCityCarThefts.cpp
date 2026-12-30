@@ -216,7 +216,7 @@ void TestCityCarThefts(void)
 	ImageChannelDescriptorInit();
 
 	cMaker.Init();
-	cMaker.Make(4, TEST_CARS_TOWN, TEST_CARS_TOWN);
+	cMaker.Make(3, TEST_CARS_TOWN, TEST_CARS_TOWN);		//One where the police go after 11.  In eight towns it's from none to that.
 	TestCarThefts(&cMaker);
 	cMaker.Kill();
 
