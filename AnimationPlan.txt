@@ -404,6 +404,8 @@ Part 1, windows:
     inside. A glass tower's wall that another building is against is concrete now, not glass. Works' and glass towers'
     warmly lit shops had been left without glass: they have it now. 77,016 of city 1's walls are seen through.
 14. You look at it, by day and at night, before anything opens.
+    READY 2026-12-30: pictures from before and now, at 13:00 and 22:00, are in ~/tmp/sibercity-windows. Drawing takes 0.3 to
+    1.3 ms at 856x480, as it did before; moving to a new place takes 5 to 17 ms longer.
 15. Opening. Small windows swing, bands of windows slide, and in the big ones single panes tilt, never one with an advert
     on it. They're moved in code, as awnings are. One style first.
 16. Burglar bars, drawn in code: mostly on ground floors, by fire escapes, on shops and in poorer streets. A home that's
