@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MEALS_DAY			(24 * 60)
 #define MEALS_MINUTES		(2 * MEALS_DAY)
 #define MEALS_HUNGRY		30
+#define MEALS_WORK_FAR		24			//Game cells that somebody's round takes them from their post, at most.
 #define MEALS_STARVED		(5 * 60)	//Minutes in all that a baby has nothing left.
 
 
@@ -120,7 +121,7 @@ static void TestMachinesPastJams(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // On the second day, when nobody has what they set out with any more, few are hungry.  Some have eaten from a machine in the street, and
-// hardly a baby's gone without.
+// hardly a baby's gone without.  Those with nowhere to eat near their work eat there what they brought, which cost more without a kitchen.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestFed(CCityMaker* pcMaker)
@@ -139,6 +140,13 @@ static void TestFed(CCityMaker* pcMaker)
 	int32					iPeople;
 	int32					iHungry;	//Hungry minutes in a thousand.
 	int32					iUnfed;
+	int32					iLunches;	//Minutes,
+	int32					iAway;		//and those of them that were far from their post, but for whoever's on their beat.
+	int32					iBought;	//People with no kitchen.
+	int32					iWrong;
+	bool					bKitchen;
+	SInt32Vec2				sFrom;
+	SInt32Vec2				sPost;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, MEALS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -149,6 +157,8 @@ static void TestFed(CCityMaker* pcMaker)
 	InitFilled(&aiStarved, iPeople, 0);
 	iStreet = 0;
 	iHungry = 0;
+	iLunches = 0;
+	iAway = 0;
 	for (iMinute = 0; iMinute < MEALS_MINUTES; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
@@ -157,6 +167,13 @@ static void TestFed(CCityMaker* pcMaker)
 			iHungry += ((iMinute >= MEALS_DAY) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] < MEALS_HUNGRY)) ? 1 : 0;
 			*aiStarved.Get(uiWho) += (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] == 0) ? 1 : 0;
 			psDoing = pcSteps->Get(uiWho);
+			iLunches += (psDoing->sWant.uiTask == PTA_EatLunch) ? 1 : 0;
+			if ((psDoing->sWant.uiTask == PTA_EatLunch) && (pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiTask != PTA_Patrol))
+			{
+				sFrom = GetPlaceCell(pcPeople->GetPlace(uiWho));
+				sPost = GetPlaceCell(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+				iAway += ((abs(sFrom.x - sPost.x) > MEALS_WORK_FAR) || (abs(sFrom.y - sPost.y) > MEALS_WORK_FAR)) ? 1 : 0;
+			}
 			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
 			if ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psDoing->sWant.uiTask == PTA_EatFromMachine) && (psDoing->sWant.uiOffer != ITEM_NONE))
 			{
@@ -167,14 +184,23 @@ static void TestFed(CCityMaker* pcMaker)
 	}
 	iHungry = (int32)((int64)iHungry * 1000 / ((int64)iPeople * (MEALS_MINUTES - MEALS_DAY)));
 	iUnfed = 0;
+	iBought = 0;
+	iWrong = 0;
 	for (uiWho = 0; uiWho < iPeople; uiWho++)
 	{
+		bKitchen = (pcPeople->GetCreature(uiWho)->uiHome != BEHAVIOUR_NONE) && (pSimulation->GetHomes()->FindTaskSpot(pcPeople->GetCreature(uiWho)->uiHome, PTA_EatAtHome) != HOME_SPOTS_NONE);
+		iBought += bKitchen ? 0 : 1;
+		iWrong += ((pcPeople->GetLunchPrice(uiWho) > PRICE_OF_MEAL) != bKitchen) ? 0 : 1;
 		iUnfed += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) && (*aiStarved.Get(uiWho) > MEALS_STARVED)) ? 1 : 0;
 	}
-	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long", NULL);
+	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long.  ", IntToString(iLunches), " minutes of lunch at work, ", IntToString(iAway), " of them far from it; ", IntToString(iBought), " have no kitchen", NULL);
 	AssertTrue(iHungry < 120);
 	AssertTrue(iStreet > 50);
 	AssertTrue(iUnfed <= 4);		//Of 25: those whose only parent works, with no free cot near.  It varies by one or two.
+	AssertTrue(iLunches > 300);
+	AssertInt(0, iAway);
+	AssertTrue(iBought > 0);
+	AssertInt(0, iWrong);
 	aiStarved.Kill();
 	pSimulation = NULL;
 }

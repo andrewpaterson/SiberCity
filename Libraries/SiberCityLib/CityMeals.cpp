@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
+#include "HomeTables.h"
 #include "ShopTables.h"
 
 
@@ -306,6 +307,24 @@ uint16 CCityBehaviour::GetToBeReady(uint16 uiWho)
 		uiReady = (uint16)(uiReady + BREAKFAST_MINUTES);
 	}
 	return (uint16)(uiReady + (GoesFirst(uiWho) ? TOILET_MINUTES : 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they take to work with them.  Whoever has no kitchen bought it from a machine on the way.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetLunchPrice(uint16 uiWho)
+{
+	uint16	uiHome;
+
+	uiHome = GetCreature(uiWho)->uiHome;
+	if ((uiHome == BEHAVIOUR_NONE) || (msParts.pcHomes->FindTaskSpot(uiHome, PTA_EatAtHome) == HOME_SPOTS_NONE))
+	{
+		return PRICE_OF_MACHINE;
+	}
+	return CPersonWorld::GetLunchPrice(uiWho);
 }
 
 

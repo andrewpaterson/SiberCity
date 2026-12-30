@@ -422,6 +422,7 @@ public:
 	void				TroubleAt(SPlace sPlace, uint8 uiKind) override;
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
 	uint16				GetPrice(uint32 uiOffer) override;
+	uint16				GetLunchPrice(uint16 uiWho) override;
 	bool				IsServed(uint16 uiWho) override;
 	uint32				FindBedToRest(uint16 uiWho) override;
 	bool				IsShutIn(uint16 uiWho);

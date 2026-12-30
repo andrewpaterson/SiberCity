@@ -1,5 +1,5 @@
-Status: in progress 2026-12-30 - food money and keeping one's work are built; four steps are left
-Next: step 1, something to eat at work
+Status: in progress 2026-12-30 - food money, keeping one's work and eating at work are built; three steps are left
+Next: step 2, more jobs
 Waiting on the user: nothing; they gave the word for the rest on 2026-12-30
 
 SiberCity Economy Plan
@@ -60,16 +60,19 @@ Measured after it
   walk off to find it, but that hasn't been looked at.
 - Not run with it yet: the big city, and more than four weeks.
 
+Eating at work (step 1)
+-----------------------
+- Who was hungry: mostly people with work and money and no kitchen, on their way home after a shift without a meal. So
+  what was reckoned here, that whoever has food at home would take some along, was only the smaller part of it.
+- Whoever is hungry in the middle of their hours and has nowhere to eat near by eats what they brought, where they are
+  (PTA_EatLunch, CPersonWorld::IsLunchBrought). It costs what a meal at home does, or what a machine's does without a
+  kitchen (GetLunchPrice). Those who drive for their work eat at a stop, as before.
+- Hungry in week four, before and after it: 95 and 58 in city 5, 134 and 83 in city 6, 136 and 100 in city 7, 118 and
+  75 in city 8. All four are below what they were before the sackings were mended.
+- Those left in city 6 have no work and no money, not even for a meal at home. Steps 2 and 3 are for them.
+
 Still to build
 ==============
-1. Something to eat at work
----------------------------
-- Find out who's hungry in cities 5 and 6, where they are, and whether they have money and food at home.
-- If it's as I think, whoever has food at home takes a meal along to work and eats it in the middle of their hours.
-  PAC_Lunch already does that for those who drive (CPersonWorld::EatLunch), and it costs PRICE_OF_MEAL.
-- Whoever has no kitchen buys one from the machine or the stall that's nearest to home or work.
-- Done when no more are hungry in any of the four than before the sackings were mended: 95, 121, 132 and 111.
-
 2. More jobs
 ------------
 - Each week, after CCityBehaviour::PassBusinesses, those who own a firm or a shop and have money put by take people on
