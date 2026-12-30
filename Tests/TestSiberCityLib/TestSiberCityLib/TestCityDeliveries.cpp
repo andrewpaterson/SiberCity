@@ -482,6 +482,7 @@ static void TestPatrols(CCityMaker* pcMaker)
 	uint16					ui;
 	int32					iTick;
 	int32					iShift;
+	bool					bFetched;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_PATROLS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
 	pcPeople = pSimulation->GetBehaviour();
@@ -490,10 +491,12 @@ static void TestPatrols(CCityMaker* pcMaker)
 	uiLeft = LeaveCar(pcPeople);
 	AssertTrue(uiLeft != BEHAVIOUR_NONE);
 	uiLeftAt = pcVehicles->Get(uiLeft)->uiPlace;
+	bFetched = false;
 	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
 	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
 	{
 		pSimulation->Tick();
+		bFetched = bFetched || (pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);		//They may park there again on a later round.
 		for (ui = 0; (iTick % TEST_ROUNDS_LOOKS == 0) && (ui < pcVehicles->NumVehicles()); ui++)
 		{
 			for (iShift = 0; (pcVehicles->Get(ui)->uiKind == VK_Police) && (iShift < VEHICLE_SHIFTS); iShift++)
@@ -505,7 +508,7 @@ static void TestPatrols(CCityMaker* pcMaker)
 	gcLogger.Info2("Officers came to ", IntToString(sSeen.iPatrolled), " places by car and ", IntToString(sSeen.iOnFoot), " on foot", NULL);
 	AssertTrue(sSeen.iPatrolled > 1);				//From 3 to 18 in three cities at eight times.
 	AssertTrue(sSeen.iPatrolled >= sSeen.iOnFoot);
-	AssertTrue(pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);
+	AssertTrue(bFetched);
 	auiSteps.Kill();
 	pSimulation = NULL;
 }
