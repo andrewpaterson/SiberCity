@@ -99,7 +99,9 @@ void TestWindowGlazing(void)
 	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Dark, GZ_Band));
 	AssertInt(35 * 18, CountGlass(BS_ConcreteSlab, WO_Window, WF_Blind, GZ_Band));
 	AssertInt(35 * 84, CountGlass(BS_GlassTower, WO_Window, WF_Lit, GZ_Office));
-	AssertInt(35 * 84, CountGlass(BS_WorksPanels, WO_Window, WF_Fan, GZ_Works));		//Its fan isn't on the glass.
+	AssertInt(35 * 84, CountGlass(BS_WorksPanels, WO_Window, WF_Pipe, GZ_Works));
+	AssertInt(0, CountGlass(BS_WorksPanels, WO_Window, WF_Fan, GZ_None));		//It's in a panel.
+	AssertInt(35 * 84, CountGlass(BS_GlassTower, WO_Window, WF_Fan, GZ_Office));		//Which has none.
 	AssertInt(20 * 18, CountGlass(BS_RivetedPanels, WO_Window, WF_Lit, GZ_Small));
 	AssertInt(10 * 12, CountGlass(BS_RivetedPanels, WO_Window, WF_SmallLit, GZ_Small));
 	AssertInt(2 * 10 * 18, CountGlass(BS_RivetedPanels, WO_Window, WF_Pair, GZ_Small));

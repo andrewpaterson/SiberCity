@@ -260,6 +260,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	cFittings.HangAll();
 	cFittings.PutGalleyFans(&mcRooms);
+	cFittings.PutWorksFans(&mcRooms);
 	cFittings.PutGalleyVents(&mcRooms);
 	cFittings.FindWindows(&mcRooms, &mcWindows);
 	cFittings.Kill();

@@ -281,6 +281,7 @@ struct SBuildingFeatures
 
 
 bool	IsLitFront(uint8 uiFront);
+bool		CanHaveFan(const SBuildingStyle* psStyle);
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
 bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
 

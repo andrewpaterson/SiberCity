@@ -508,6 +508,10 @@ uint8 CBuildingFeatures::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuilding
 	{
 		return (uint8)((psFeatures->uiOpening == WO_Shutter) ? (sLayout.bGarage ? WF_Garage : WF_Dark) : (bLit ? (sLayout.bWarm ? WF_Blind : WF_Lit) : WF_Dark));
 	}
+	if ((psFeatures->uiFront == WF_Fan) && !CanHaveFan(&gasBuildingStyles[psFeatures->uiStyle]))
+	{
+		return WF_Dark;
+	}
 	if ((psFeatures->uiFront == WF_Fan) || (psFeatures->uiFront == WF_Pipe) || (sLayout.iBay == 0))
 	{
 		return psFeatures->uiFront;
