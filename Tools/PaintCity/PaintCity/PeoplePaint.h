@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define MOST_GARMENTS	24		//In a slot.
+#define PAINTED_PARTS	(WS_Max * MOST_GARMENTS * 2)	//From in front and behind.
 
 
 //A pixel that was painted, by where it is on the body.
@@ -50,7 +51,7 @@ struct SPaintedPart
 class CPeoplePaint
 {
 protected:
-	SPaintedPart	maaasParts[WS_Max][MOST_GARMENTS][2];
+	SPaintedPart	masParts[PAINTED_PARTS];
 
 public:
 	bool			Init(void);			//False if a sheet can't be read, and it says so.
@@ -62,7 +63,7 @@ public:
 protected:
 	void			ReadSheet(CSheet* pcSheet, int32 iSheet);
 	void			ReadOutfit(CSheet* pcSheet, int32 iSheet, int32 iOutfit, bool bBack);
-	void			KeepBest(SPaintedPart* asRead, const int32* aiPixels, const int32* aiKept, const SOutfit* psOutfit, bool bBack);
+	void			KeepBest(SPaintedPart* asRead, const int32* aiPixels, const int32* aiKept, const SPaintedOutfit* psOutfit, bool bBack);
 };
 
 

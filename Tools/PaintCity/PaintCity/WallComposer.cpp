@@ -45,7 +45,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CELL_CABLES			3
 
 
-struct SWallCell
+struct SPaintCell
 {
 	SPaint	aasPaints[WALL_CELL_HIGH][WALL_CELL_WIDE];
 };
@@ -61,7 +61,7 @@ struct SWallMask
 //What was painted in a cell, and where it isn't plain wall.
 struct SWallPiece
 {
-	SWallCell	sCell;
+	SPaintCell	sCell;
 	SWallMask	sMask;
 	float64		fClutter;
 };
@@ -87,15 +87,15 @@ protected:
 	CSheet				mcBefore;		//The walls as they were.
 	SWallPainting		msFirst;
 	SWallPainting		msMore;
-	SWallCell			msPlainGuide;
-	SWallCell			msWas;			//The plain wall as it was.
+	SPaintCell			msPlainGuide;
+	SPaintCell			msWas;			//The plain wall as it was.
 	SWallPiece			masPieces[WALL_CANDIDATES];
 	int32				miPieces;
-	SWallCell			msMiddle;		//What most of those have at each pixel.
-	SWallCell			msPlain;
+	SPaintCell			msMiddle;		//What most of those have at each pixel.
+	SPaintCell			msPlain;
 	SFloat64Vec3		msMean;			//The plain wall's colour.
 	SFloat64Vec3		msGain;			//What each of its colours is made more by.
-	SWallCell			msBase;			//The plain wall in the end.
+	SPaintCell			msBase;			//The plain wall in the end.
 
 public:
 	bool	Init(const SWallStyle* psStyle, int32 iTake);
@@ -111,7 +111,7 @@ protected:
 
 	void	GetMask(SWallMask* psDest, CSheet* pcGuide, int32 iCell, int32 iGrow);
 	void	FindGlass(SWallMask* psDest, CSheet* pcGuide, int32 iCell);
-	void	GetSource(SWallCell* psDest, SWallPainting* psPainting, int32 iCell);
+	void	GetSource(SPaintCell* psDest, SWallPainting* psPainting, int32 iCell);
 
 	void	AddPieces(SWallPainting* psPainting);
 	void	FindMiddle(void);
@@ -122,12 +122,12 @@ protected:
 	float64	GetLightRound(int32 x, int32 y);
 	void	MakeBase(void);
 
-	void	Put(CSheet* pcDest, int32 iCell, const SWallCell* psCell, const SWallMask* psMask);
+	void	Put(CSheet* pcDest, int32 iCell, const SPaintCell* psCell, const SWallMask* psMask);
 	void	PutAll(SWallPainting* psPainting);
 	void	KeepOld(int32 iCell);
 	void	Soften(SWallPainting* psPainting, int32 iCell);
 	void	Pair(SWallPainting* psPainting, int32 iLit, int32 iDark);
-	SPaint	FindBoard(const SWallCell* psCell);
+	SPaint	FindBoard(const SPaintCell* psCell);
 	void	BoardUp(void);
 	void	JoinCables(void);
 	void	Tint(SWallPainting* psPainting);
@@ -147,7 +147,7 @@ static float64 GetLight(const SFloat64Vec3& c) { return c.x * .3 + c.y * .59 + c
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void CutCell(SWallCell* psDest, CSheet* pcSheet, int32 iCell)
+static void CutCell(SPaintCell* psDest, CSheet* pcSheet, int32 iCell)
 {
 	int32	xCell;
 	int32	yCell;
@@ -313,7 +313,7 @@ void CWallComposer::KillPainting(SWallPainting* psPainting)
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::GetMask(SWallMask* psDest, CSheet* pcGuide, int32 iCell, int32 iGrow)
 {
-	SWallCell	sCell;
+	SPaintCell	sCell;
 	int32		x;
 	int32		y;
 	int32		i;
@@ -340,7 +340,7 @@ void CWallComposer::GetMask(SWallMask* psDest, CSheet* pcGuide, int32 iCell, int
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::FindGlass(SWallMask* psDest, CSheet* pcGuide, int32 iCell)
 {
-	SWallCell	sCell;
+	SPaintCell	sCell;
 	int32		x;
 	int32		y;
 
@@ -360,7 +360,7 @@ void CWallComposer::FindGlass(SWallMask* psDest, CSheet* pcGuide, int32 iCell)
 // The cell as it was painted, or as another of the style's sheets has it if this one's window isn't lit.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWallComposer::GetSource(SWallCell* psDest, SWallPainting* psPainting, int32 iCell)
+void CWallComposer::GetSource(SPaintCell* psDest, SWallPainting* psPainting, int32 iCell)
 {
 	SWallMask	sGlass;
 	int32		iGlass;
@@ -528,7 +528,7 @@ void CWallComposer::FindPlain(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SFloat64Vec3 GetMean(const SWallCell* psCell)
+static SFloat64Vec3 GetMean(const SPaintCell* psCell)
 {
 	int32	iRed;
 	int32	iGreen;
@@ -680,7 +680,7 @@ void CWallComposer::MakeBase(void)
 // The masked pixels of a piece on the plain wall.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWallComposer::Put(CSheet* pcDest, int32 iCell, const SWallCell* psCell, const SWallMask* psMask)
+void CWallComposer::Put(CSheet* pcDest, int32 iCell, const SPaintCell* psCell, const SWallMask* psMask)
 {
 	SPaint	sPaint;
 	int32	xCell;
@@ -706,7 +706,7 @@ void CWallComposer::Put(CSheet* pcDest, int32 iCell, const SWallCell* psCell, co
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::PutAll(SWallPainting* psPainting)
 {
-	SWallCell	sCell;
+	SPaintCell	sCell;
 	SWallMask	sMask;
 	int32		i;
 
@@ -730,7 +730,7 @@ void CWallComposer::PutAll(SWallPainting* psPainting)
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::KeepOld(int32 iCell)
 {
-	SWallCell	sOld;
+	SPaintCell	sOld;
 	SWallMask	sMask;
 	int32		xCell;
 	int32		yCell;
@@ -813,8 +813,8 @@ void CWallComposer::Soften(SWallPainting* psPainting, int32 iCell)
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::Pair(SWallPainting* psPainting, int32 iLit, int32 iDark)
 {
-	SWallCell	sLit;
-	SWallCell	sDark;
+	SPaintCell	sLit;
+	SPaintCell	sDark;
 	SWallMask	sGlass;
 	SWallMask	sMask;
 	SPaint		sPaint;
@@ -859,7 +859,7 @@ void CWallComposer::Pair(SWallPainting* psPainting, int32 iLit, int32 iDark)
 // The colour that most of what's over a boarded window has in its guide.
 //
 //////////////////////////////////////////////////////////////////////////
-SPaint CWallComposer::FindBoard(const SWallCell* psCell)
+SPaint CWallComposer::FindBoard(const SPaintCell* psCell)
 {
 	SPaint	sBest;
 	SPaint	sPaint;
@@ -904,7 +904,7 @@ SPaint CWallComposer::FindBoard(const SWallCell* psCell)
 void CWallComposer::BoardUp(void)
 {
 	const SPaint	asSteel[] = {Rgb(46, 54, 56), Rgb(38, 48, 52), Rgb(54, 60, 60)};
-	SWallCell		sCell;
+	SPaintCell		sCell;
 	SPaint			sBoard;
 	SPaint			sPaint;
 	float64			f;

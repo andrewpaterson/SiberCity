@@ -60,10 +60,10 @@ bool CPeoplePaint::Init(void)
 	int32		i;
 	size		ui;
 
-	for (i = 0; i < WS_Max * MOST_GARMENTS * 2; i++)
+	for (i = 0; i < PAINTED_PARTS; i++)
 	{
-		maaasParts[0][0][i].fKept = 0;
-		maaasParts[0][0][i].asSpots.Init();
+		masParts[i].fKept = 0;
+		masParts[i].asSpots.Init();
 	}
 	bResult = true;
 	FindFileNames(&aszFiles, PEOPLE_FOLDER, "png");
@@ -98,9 +98,9 @@ void CPeoplePaint::Kill(void)
 {
 	int32	i;
 
-	for (i = 0; i < WS_Max * MOST_GARMENTS * 2; i++)
+	for (i = 0; i < PAINTED_PARTS; i++)
 	{
-		maaasParts[0][0][i].asSpots.Kill();
+		masParts[i].asSpots.Kill();
 	}
 }
 
@@ -111,7 +111,7 @@ void CPeoplePaint::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 SPaintedPart* CPeoplePaint::GetPart(EWardrobeSlot eSlot, int32 iGarment, bool bBack)
 {
-	return &maaasParts[eSlot][iGarment][bBack ? 1 : 0];
+	return &masParts[(eSlot * MOST_GARMENTS + iGarment) * 2 + (bBack ? 1 : 0)];
 }
 
 
@@ -163,7 +163,7 @@ static bool IsEdge(CFigurePicture* pcPicture, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePaint::ReadOutfit(CSheet* pcSheet, int32 iSheet, int32 iOutfit, bool bBack)
 {
-	const SOutfit*	psOutfit;
+	const SPaintedOutfit*	psOutfit;
 	CFigurePicture	cPicture;
 	SFigurePixel*	psPixel;
 	SPaintedSpot	sSpot;
@@ -233,7 +233,7 @@ static bool IsMisread(int32 iSlot, const char* szName, bool bBack)
 // From whichever sheet a part was kept best in.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPeoplePaint::KeepBest(SPaintedPart* asRead, const int32* aiPixels, const int32* aiKept, const SOutfit* psOutfit, bool bBack)
+void CPeoplePaint::KeepBest(SPaintedPart* asRead, const int32* aiPixels, const int32* aiKept, const SPaintedOutfit* psOutfit, bool bBack)
 {
 	const char*		aszNames[WS_Max];
 	const SGarment*	psGarment;

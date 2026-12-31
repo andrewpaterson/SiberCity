@@ -41,7 +41,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define NUM_HAIRS			5
 
 
-const SOutfit	gaasOutfits[OUTFIT_SHEETS][OUTFITS_ON_SHEET] =
+const SPaintedOutfit	gaasOutfits[OUTFIT_SHEETS][OUTFITS_ON_SHEET] =
 {
 	{
 		{FB_Man, "lamp helmet", "boiler suit", "boiler suit", "heavy boots", "radio pack", {170, 82, 40}, {}, {214, 150, 40}, {}},
@@ -113,7 +113,7 @@ static void PutOn(CFigurePicture* pcDest, const SFigureView* psView, EWardrobeSl
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawOutfit(CFigurePicture* pcDest, const SOutfit* psOutfit, bool bBack)
+void DrawOutfit(CFigurePicture* pcDest, const SPaintedOutfit* psOutfit, bool bBack)
 {
 	SFigureView	sView;
 	SFigureLegs	sLegs;
@@ -139,7 +139,7 @@ void DrawOutfit(CFigurePicture* pcDest, const SOutfit* psOutfit, bool bBack)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SPaint GetOutfitColour(const SOutfit* psOutfit, int32 iPerson, uint8 uiSlot, uint8 uiTag)
+SPaint GetOutfitColour(const SPaintedOutfit* psOutfit, int32 iPerson, uint8 uiSlot, uint8 uiTag)
 {
 	SPaint	sCloth;
 
@@ -249,7 +249,7 @@ static bool DrawStrip(CSheet* pcSheet)
 //////////////////////////////////////////////////////////////////////////
 static void DrawOutfitGuide(CSheet* pcSheet, int32 iSheet, int32 iOutfit, bool bBack)
 {
-	const SOutfit*	psOutfit;
+	const SPaintedOutfit*	psOutfit;
 	CFigurePicture	cPicture;
 	SFigurePixel*	psPixel;
 	SPaint			sPaint;

@@ -43,7 +43,7 @@ enum EBankShape
 };
 
 
-enum EBankFace
+enum EBankModelFace
 {
 	BF_Grass,
 	BF_Dry,

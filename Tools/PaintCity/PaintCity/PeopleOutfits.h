@@ -31,7 +31,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Someone who's painted standing.  A colour of 0, 0, 0 is none: a middle's is its top's, then.
-struct SOutfit
+struct SPaintedOutfit
 {
 	EFigureBuild	eBuild;
 	const char*		szHead;
@@ -47,12 +47,12 @@ struct SOutfit
 
 
 //Between them they wear one of everything there is.
-extern const SOutfit	gaasOutfits[OUTFIT_SHEETS][OUTFITS_ON_SHEET];
+extern const SPaintedOutfit	gaasOutfits[OUTFIT_SHEETS][OUTFITS_ON_SHEET];
 extern const int32		gaiOutfits[OUTFIT_SHEETS];
 
 
-void	DrawOutfit(CFigurePicture* pcDest, const SOutfit* psOutfit, bool bBack);		//Standing, and shaded.  Initialises it.
-SPaint	GetOutfitColour(const SOutfit* psOutfit, int32 iPerson, uint8 uiSlot, uint8 uiTag);		//What someone's tag is on a part.  iPerson says which skin and hair they have.
+void	DrawOutfit(CFigurePicture* pcDest, const SPaintedOutfit* psOutfit, bool bBack);		//Standing, and shaded.  Initialises it.
+SPaint	GetOutfitColour(const SPaintedOutfit* psOutfit, int32 iPerson, uint8 uiSlot, uint8 uiTag);		//What someone's tag is on a part.  iPerson says which skin and hair they have.
 void	FindOutfitPlace(int32* px, int32* py, int32 iOutfit, bool bBack);		//Where a sheet has 0, 0 of its picture.
 void	MakeSheetName(CChars* pszDest, int32 iSheet, const char* szEnding);	//Initialises it.
 bool	MakeOutfitGuides(int iArguments, char** aszArguments);					//To paint, under a strip of the people there were first.
