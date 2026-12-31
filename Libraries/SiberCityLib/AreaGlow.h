@@ -37,6 +37,7 @@ struct SSignLight
 	bool		bLooked;
 	bool		bLit;
 	bool		bScreen;		//It lights only the room it's in, and isn't seen in the ground.
+	bool		bLamp;			//It lights what's lower than it all round, but not the insides of buildings, and only in the dark hours.
 	size		uiFront;		//The picture that shows what's lit.  A screen that's seen from behind isn't on its own.
 	int64		iBright;		//How bright all of a screen's lit pixels are between them.
 	int32		iFrames;		//How many frames it has been looked at in: 0 before it's first seen to change.
@@ -65,8 +66,8 @@ struct SAreaLight
 	uint16		uiY;
 	uint16		uiLevel;
 	int32		iFrame;			//Which it shows, or -1 if that hasn't been said: it's as it was painted.
-	uint64		uiCells;		//Of the GLOW_ROOM by GLOW_ROOM game cells round it, a bit for each that a screen lights.
-	uint64		uiSouth;		//Those of them whose south side is an outside wall, and
+	uint64		uiCells;		//Of the GLOW_ROOM by GLOW_ROOM game cells round it, a bit for each that a screen lights, or for a lamp each that's outside.
+	uint64		uiSouth;		//Those of them whose south side is an outside wall, or for a lamp of the others, and
 	uint64		uiEast;			//whose east side is.
 };
 
@@ -91,11 +92,22 @@ struct SGlowReach
 };
 
 
+//What a lamp may light of a row.
+struct SLampSpan
+{
+	SGlowReach*		psReach;
+	int32			iFrom;
+	int32			iTo;
+};
+
+
 //The light that the signs in an area shed on what's near them: the wall they hang on, whoever goes by, and the wet ground
 //in front, which they're seen in upside down.  It isn't part of any picture, so a wall's is the same wherever it is.  A sign
 //gives off what's lit of it in the frame that it shows, and none when it's out.
 //
 //A television, a terminal or a jukebox lights the room it stands in as well, up to its walls, whichever way it's turned.
+//
+//A lamp in a street or a park makes a pool of light under it, once it's dark.
 class CAreaGlow
 {
 protected:
@@ -109,6 +121,11 @@ protected:
 	CArrayTemplate<SGlowReach>		masReaches;		//Of those that are lit now.
 	CHeadlights						mcHeadlights;
 	CArrayTemplate<uint8>			mauiLight;		//Red, green and blue for every pixel.
+	bool							mbLamps;		//Whether the lamps are on.
+	CArrayTemplate<uint8>			mauiLamps;		//The lamps' light for every pixel, which stays the same, and
+	CArrayTemplate<int32>			maiLampDepths;	//how near what's there was when it was found.
+	CArrayTemplate<uint32>			mauiLampRows;	//The muiLamps that each row of them was found for.
+	uint32							muiLamps;		//Goes by which lamps are lit and where.
 
 public:
 	void			Init(CPictureStore* pcStore, CPropTable* pcProps, int32 iWidth, int32 iHeight);
@@ -117,6 +134,7 @@ public:
 	void			Clear(void);
 	void			Add(size uiPicture, SInt32Vec2 sPlace, SInt32Vec3 sFine, int32 iGround, SInt32Vec3 sCell);
 	void			SetFrame(size uiLight, int32 iFrame, SChangingPicture* psChanging);
+	void			SetLamps(bool bLamps);
 	CHeadlights*	GetHeadlights(void);
 	void			FindReaches(void);
 	void			MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
@@ -136,12 +154,16 @@ protected:
 	void			SumColour(SSignLight* psSign, CColourPicture* pcColours, CDepthPicture* pcDepths, CArrayTemplate<uint8>* pauiOn);
 	void			TurnRound(SSignLight* psSign, size uiPicture);
 	bool			IsInRoom(SGlowReach* psReach, int32 iNear, int32 iAside, int32 iHigh);
+	bool			IsOutside(SGlowReach* psReach, int32 iNear, int32 iAside);
 	void			LookAtFrames(size uiPicture, SChangingPicture* psChanging);
 	void			SetReach(SGlowReach* psReach, SAreaLight* psLight, SSignLight* psSign);
 	void			GetAcross(SGlowReach* psReach, int32 y, int32* piFrom, int32* piTo);
 	int32			GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y);
 	int32			GetReflectionAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y);
+	bool			IsOwn(SGlowReach* psReach, CAreaDepths* pcDepths, int32 x, int32 y);
 	void			Shed(SGlowReach* psReach, CAreaDepths* pcDepths, int32 iTop, int32 iEnd);
+	void			ShedLamps(CAreaDepths* pcDepths, int32 y);
+	void			FindLampLight(SLampSpan* pasSpans, size uiSpans, CAreaDepths* pcDepths, int32 x, int32 y);
 	int32			GetReflection(SSignLight* psSign, int32 iAside, int32 iDown, int32 y);
 };
 

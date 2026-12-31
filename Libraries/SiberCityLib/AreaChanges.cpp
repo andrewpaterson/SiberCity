@@ -169,6 +169,39 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The game cells round a lamp that no room's in, and the walls of the others that are lit from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::FindOutside(SAreaLight* psLight)
+{
+	uint64	uiBit;
+	int32	iStorey;
+	int32	x;
+	int32	y;
+	int32	i;
+
+	iStorey = psLight->uiLevel / LEVELS_IN_STOREY;
+	psLight->uiCells = 0;
+	psLight->uiSouth = 0;
+	psLight->uiEast = 0;
+	for (i = 0; i < GLOW_ROOM * GLOW_ROOM; i++)
+	{
+		x = psLight->uiX - GLOW_ROOM_BEFORE + i % GLOW_ROOM;
+		y = psLight->uiY - GLOW_ROOM_BEFORE + i / GLOW_ROOM;
+		uiBit = 1ULL << i;
+		if (mpcRooms->GetCell(x, y, iStorey) == NULL)
+		{
+			psLight->uiCells |= uiBit;
+			continue;
+		}
+		psLight->uiSouth |= (mpcRooms->GetCell(x, y + 1, iStorey) == NULL) ? uiBit : 0;
+		psLight->uiEast |= (mpcRooms->GetCell(x + 1, y, iStorey) == NULL) ? uiBit : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which room a screen is in, or CITY_NONE, and which of the game cells round it are of that room.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -292,6 +325,11 @@ void CAreaChanges::FindLights(CAreaGlow* pcGlow)
 	for (ui = 0; ui < pcGlow->NumLights(); ui++)
 	{
 		psLight = pcGlow->GetLight(ui);
+		if (pcGlow->GetSignNow(psLight)->bLamp)
+		{
+			FindOutside(psLight);
+			continue;
+		}
 		sChange.uiRoom = pcGlow->GetSignNow(psLight)->bScreen ? FindRoom(psLight) : (uint16)CITY_NONE;
 		sChange.uiPicture = pcGlow->GetFront(psLight);
 		if (mcPictures.Get(sChange.uiPicture) != NULL)

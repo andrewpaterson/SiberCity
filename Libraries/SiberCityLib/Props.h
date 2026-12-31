@@ -1387,6 +1387,7 @@ bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 EScreenKind	GetScreenKind(uint16 uiProp);
+int32	GetLampReach(uint16 uiProp);	//How far a light out of doors shines, in fine cells, or 0 for anything else.
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsBank(uint16 uiProp);
 bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.

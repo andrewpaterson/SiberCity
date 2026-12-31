@@ -72,6 +72,7 @@ protected:
 	void			FindGame(SAreaChange* psChange, SAreaPicture* psShown);
 	void			FindPlayers(CCitySimulation* pcSimulation);
 	uint16			FindRoom(SAreaLight* psLight);
+	void			FindOutside(SAreaLight* psLight);
 	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);

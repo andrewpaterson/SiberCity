@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/TableRows.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -229,7 +230,7 @@ static void CheckOverTime(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CCitySi
 		{
 			psChange = pcChanges->GetChange(ui);
 			psPicture = pcChanges->GetPicture(psChange);
-			*auiSeen.Get(ui) |= 1u << psChange->iFrame;
+			*auiSeen.Get(ui) |= 1u << (psChange->iFrame & 31);		//There are more of a game's, but they aren't asked about.
 			*auiMixed.Get(ui) = *auiMixed.Get(ui) * 31 + (uint32)psChange->iFrame;
 			if ((psPicture->eChange == PC_Programme) || (psPicture->eChange == PC_Screen))
 			{
@@ -324,6 +325,142 @@ static void TestScreensInCity(CCity* pcCity, CPictureStore* pcStore)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A lamp lights the ground all round it and less the further off that is, nothing that's over it, and nothing at all unless the lamps
+// are on.  Each is lit, whatever its design is and whichever way it's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLampsShine(CCity* pcCity, CPictureStore* pcStore)
+{
+	static const uint16	auiLamps[] = {PR_LampPost, PR_LampPost2, PR_LampPost3, PR_LampsAcross, PR_ParkLamp, PR_WallLamp, PR_LampString, PR_LampString + 1};
+	static const int32	aaiRound[4][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+	CAreaGlow			cGlow;
+	SPropPicture*		psPicture;
+	SSignLight*			psLamp;
+	SInt32Vec2			sCorner;
+	SInt32Vec2			sAt;		//The lamp, from the prop's corner in fine cells.
+	ARGB32				sColour;
+	size				uiPicture;
+	size				ui;
+	uint8				uiTurn;
+	int32				iAside;
+	int32				iHigh;
+	int32				iDepth;
+	int32				iNear;
+	int32				iFar;
+	int32				i;
+
+	cGlow.Init(pcStore, pcCity->GetGrid()->GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	sCorner.Init(TEST_SCREEN_WIDTH / 2, TEST_SCREEN_HEIGHT / 2);
+	iDepth = (800 + 800) * DEPTH_UNITS;
+	for (ui = 0; ui < NUM_ROWS(auiLamps); ui++)
+	{
+		AssertTrue(GetLampReach(auiLamps[ui]) > 0);
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			uiPicture = pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(auiLamps[ui], uiTurn);
+			psPicture = pcStore->GetProp(uiPicture);
+			cGlow.Clear();
+			cGlow.SetLamps(true);
+			cGlow.Add(uiPicture, SInt32Vec2(sCorner.x + psPicture->sCorner.x, sCorner.y + psPicture->sCorner.y), SInt32Vec3(800, 800, 0), 0, SInt32Vec3(100, 100, 0));
+			AssertSize(1, cGlow.NumLights());
+			cGlow.GetLight(0)->uiCells = UINT64_MAX;
+			psLamp = cGlow.GetSignNow(cGlow.GetLight(0));
+			AssertTrue(psLamp->bLamp && psLamp->bLit);
+			iAside = (psPicture->sCorner.x + psLamp->sMiddle.x) / 5;
+			sAt.Init((psLamp->iDepth / DEPTH_UNITS + iAside) / 2, (psLamp->iDepth / DEPTH_UNITS - iAside) / 2);
+			iHigh = (psLamp->iDepth / DEPTH_UNITS * 5 / 2 - psPicture->sCorner.y - psLamp->sMiddle.y) / FINE_HEIGHT;
+			cGlow.FindReaches();
+			for (i = 0; i < 4; i++)
+			{
+				iNear = GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiRound[i][0] * 3, sAt.y + aaiRound[i][1] * 3, iHigh - GetLampReach(auiLamps[ui]) / 2, &sColour);
+				iFar = GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiRound[i][0] * 9, sAt.y + aaiRound[i][1] * 9, iHigh - GetLampReach(auiLamps[ui]) / 2, &sColour);
+				AssertTrue(iNear > iFar);
+				AssertTrue(iFar > 0);
+				AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x + aaiRound[i][0] * 3, sAt.y + aaiRound[i][1] * 3, iHigh + 5, &sColour));
+			}
+			cGlow.SetLamps(false);
+			cGlow.FindReaches();
+			AssertInt(0, GetLightOn(&cGlow, sCorner, iDepth, sAt.x + 3, sAt.y, iHigh - 8, &sColour));
+		}
+	}
+	AssertInt(0, GetLampReach(PR_DeadParkLamp));
+	AssertInt(0, GetLampReach(PR_FloorLamp));
+	AssertInt(0, GetLampReach(PR_TrafficLight));
+	cGlow.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a city they light the street and the fronts of what's beside it, and not the insides of rooms.  With the lamps off again it all looks
+// as it did.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLampsInCity(CCity* pcCity, CPictureStore* pcStore)
+{
+	CArrayTemplate<uint32>	auiOff;
+	CArrayTemplate<uint32>	auiOn;
+	Ptr<CCityArea>			pArea;
+	CAreaChanges			cChanges;
+	SAreaLight*				psLight;
+	size					ui;
+	int32					iLamps;
+	int32					iLit;
+	int32					iInside;
+	int32					iWalls;
+	int32					i;
+	int32					iCell;
+
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
+	iLamps = 0;
+	iLit = 0;
+	iInside = 0;
+	iWalls = 0;
+	for (i = 0; i < 12; i++)
+	{
+		pArea->Choose(SInt32Vec2(20 + i % 4 * 27, 20 + i / 4 * 26), LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		cChanges.Find(pArea);
+		for (ui = 0; ui < pArea->GetGlow()->NumLights(); ui++)
+		{
+			psLight = pArea->GetGlow()->GetLight(ui);
+			if (!pArea->GetGlow()->GetSignNow(psLight)->bLamp)
+			{
+				continue;
+			}
+			iLamps++;
+			iWalls += ((psLight->uiSouth | psLight->uiEast) != 0) ? 1 : 0;
+			for (iCell = 0; iCell < GLOW_ROOM * GLOW_ROOM; iCell++)
+			{
+				iInside += (((psLight->uiCells >> iCell) & 1) != 0) && (pcCity->GetRooms()->GetCell(psLight->uiX - GLOW_ROOM_BEFORE + iCell % GLOW_ROOM, psLight->uiY - GLOW_ROOM_BEFORE + iCell / GLOW_ROOM, psLight->uiLevel / LEVELS_IN_STOREY) != NULL) ? 1 : 0;
+			}
+		}
+		pArea->Draw();
+		KeepColours(pArea->GetImage(), &auiOff);
+		pArea->GetGlow()->SetLamps(true);
+		pArea->Draw();
+		iLit += CountChangedColours(pArea->GetImage(), &auiOff);
+		KeepColours(pArea->GetImage(), &auiOn);
+		pArea->Draw();		//With the light that was kept.
+		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiOn));
+		auiOn.Kill();
+		pArea->GetGlow()->SetLamps(false);
+		pArea->Draw();
+		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiOff));
+		auiOff.Kill();
+	}
+	gcLogger.Info2("Lamps ", IntToString(iLamps), " lit ", IntToString(iLit), " pixels, ", IntToString(iWalls), " of them the front of something", NULL);
+	AssertTrue(iLamps >= 12);
+	AssertTrue(iLit > iLamps * 1000);
+	AssertTrue(iWalls > 0);
+	AssertInt(0, iInside);
+	cChanges.Kill();
+	pArea = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestScreenLight(void)
@@ -344,6 +481,8 @@ void TestScreenLight(void)
 	TestScreensTurn(&cCity, &cStore, PR_HomeTerminal);
 	TestScreensTurn(&cCity, &cStore, PR_Jukebox);
 	TestScreensInCity(&cCity, &cStore);
+	TestLampsShine(&cCity, &cStore);
+	TestLampsInCity(&cCity, &cStore);
 	cStore.Kill();
 	cCity.Kill();
 	gcObjects.EnableValidation();

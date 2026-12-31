@@ -744,7 +744,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The light of a sign, whether or not it's shown itself: what's under the levels that aren't is as lit as if they were.  That of a
+// The light of a sign or a lamp, whether or not it's shown itself: what's under the levels that aren't is as lit as if they were.  That of a
 // screen, if the room it's in may be looked into: it's on the highest storey that's shown there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -755,10 +755,12 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 	SInt32Vec3	sCell;
 	size		uiPicture;
 	bool		bScreen;
+	bool		bLamp;
 	int32		iUnder;		//How far under it the ground is, or a screen's floor.
 
 	bScreen = (GetScreenKind(psProp->uiProp) != SN_None) && ((psProp->uiState & PROP_BROKEN) == 0);
-	if (((psProp->uiState & PROP_GONE) != 0) || (!bScreen && !IsNeon(psProp->uiProp)))
+	bLamp = (GetLampReach(psProp->uiProp) > 0) && ((psProp->uiState & PROP_BROKEN) == 0);
+	if (((psProp->uiState & PROP_GONE) != 0) || (!bScreen && !bLamp && !IsNeon(psProp->uiProp)))
 	{
 		return;
 	}

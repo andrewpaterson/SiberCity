@@ -36,6 +36,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GLOW_MOST_PROGRAMME	92		//What a television lights anything by,
 #define GLOW_MOST_TEXT		60		//what a terminal does, and
 #define GLOW_MOST_STEADY	70		//what else has a screen.
+#define GLOW_MOST_LAMP		135		//What a lamp lights the ground right by it by.
+#define LAMP_RED			205		//Its bulb or its tube is as bright as this, and
+#define LAMP_GREEN			165		//no more orange than this.
+#define LAMP_LEAST_LIT		4		//Pixels.
+#define LAMP_OVER			1		//Fine cells over the middle of a lamp's light that it still lights.
+#define LAMPS_IN_ROW		64		//At most, that light any of the one row.
+#define LAMP_WHITENESS		20		//Of 100, as SCREEN_WHITENESS.
 #define SCREEN_REACH		9		//In fine cells: 2 m, and one more for each
 #define SCREEN_REACH_LIT	30		//pixels of it.
 #define SCREEN_BRIGHTEST	140		//Of 100: how bright a frame may be next to how it was painted.
@@ -70,6 +77,15 @@ void CAreaGlow::Init(CPictureStore* pcStore, CPropTable* pcProps, int32 iWidth, 
 	mauiLight.Init();
 	mauiLight.AddNum((size)iWidth * iHeight * 3);
 	mauiLight.Zero();
+	mbLamps = false;
+	mauiLamps.Init();
+	mauiLamps.AddNum((size)iWidth * iHeight * 3);
+	maiLampDepths.Init();
+	maiLampDepths.AddNum((size)iWidth * iHeight);
+	mauiLampRows.Init();
+	mauiLampRows.AddNum(iHeight);
+	mauiLampRows.Zero();
+	muiLamps = 0;
 }
 
 
@@ -79,6 +95,9 @@ void CAreaGlow::Init(CPictureStore* pcStore, CPropTable* pcProps, int32 iWidth, 
 //////////////////////////////////////////////////////////////////////////
 void CAreaGlow::Kill(void)
 {
+	mauiLampRows.Kill();
+	maiLampDepths.Kill();
+	mauiLamps.Kill();
 	mauiLight.Kill();
 	mcHeadlights.Kill();
 	masReaches.Kill();
@@ -109,6 +128,7 @@ void CAreaGlow::Clear(void)
 size CAreaGlow::NumLights(void) const { return masLights.NumElements(); }
 SAreaLight* CAreaGlow::GetLight(size uiLight) { return masLights.Get(uiLight); }
 CHeadlights* CAreaGlow::GetHeadlights(void) { return &mcHeadlights; }
+void CAreaGlow::SetLamps(bool bLamps) { mbLamps = bLamps; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -133,7 +153,7 @@ SSignLight* CAreaGlow::GetSign(size uiPicture)
 	{
 		psSign->bLooked = true;
 		psSign->uiFront = uiPicture;
-		if ((psProp != NULL) && IsNeon(psProp->uiProp))
+		if ((psProp != NULL) && (IsNeon(psProp->uiProp) || (GetLampReach(psProp->uiProp) > 0)))
 		{
 			LookAt(psSign, uiPicture, &psProp->cColours);
 		}
@@ -283,7 +303,7 @@ void CAreaGlow::SumColour(SSignLight* psSign, CColourPicture* pcColours, CDepthP
 			cBox.GrowToContain(x, y);
 		}
 	}
-	if (psSign->iLit < SIGN_LEAST_LIT)
+	if (psSign->iLit < (psSign->bLamp ? LAMP_LEAST_LIT : SIGN_LEAST_LIT))
 	{
 		return;
 	}
@@ -301,6 +321,14 @@ void CAreaGlow::SumColour(SSignLight* psSign, CColourPicture* pcColours, CDepthP
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A lamp's bulb, or its tube, that may be as good as white.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLampLight(ARGB32 sColour) { return (sColour != COLOUR_CLEAR) && (Get8BitRedColour(sColour) >= LAMP_RED) && (Get8BitGreenColour(sColour) >= LAMP_GREEN); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a sign gives off by the bright pixels of its picture, as that is in pcColours.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -311,8 +339,10 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture, CColourPicture* pcCol
 	CDepthPicture			cDepths;
 	int32					x;
 	int32					y;
+	int32					i;
 
 	psProp = mpcStore->GetProp(uiPicture);
+	psSign->bLamp = GetLampReach(psProp->uiProp) > 0;
 	cDepths.Init();
 	mpcStore->DrawDepths(&cDepths, uiPicture);
 	auiOn.Init();
@@ -321,7 +351,7 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture, CColourPicture* pcCol
 	{
 		for (x = 0; x < pcColours->GetWidth(); x++)
 		{
-			*auiOn.Get((size)y * pcColours->GetWidth() + x) = IsLitColour(pcColours->Get(x, y), SIGN_BRIGHT, SIGN_COLOURED) ? 1 : 0;
+			*auiOn.Get((size)y * pcColours->GetWidth() + x) = (psSign->bLamp ? IsLampLight(pcColours->Get(x, y)) : IsLitColour(pcColours->Get(x, y), SIGN_BRIGHT, SIGN_COLOURED)) ? 1 : 0;
 		}
 	}
 	SumColour(psSign, pcColours, &cDepths, &auiOn);
@@ -340,6 +370,15 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture, CColourPicture* pcCol
 		psSign->iMost = GLOW_MOST_SCREEN;
 	}
 	psSign->iReach = Lesser(SIGN_REACH + psSign->iLit / 60, SIGN_REACH_MOST);
+	if (psSign->bLamp)
+	{
+		psSign->iMost = GLOW_MOST_LAMP;
+		psSign->iReach = GetLampReach(psProp->uiProp);
+		for (i = 0; i < 3; i++)
+		{
+			psSign->aiColour[i] = (psSign->aiColour[i] * (100 - LAMP_WHITENESS) + 255 * LAMP_WHITENESS) / 100;
+		}
+	}
 }
 
 
@@ -458,10 +497,14 @@ void CAreaGlow::MakeRows(CAreaDepths* pcDepths, int32 iTop, int32 iEnd)
 	memset(mauiLight.GetData() + (size)iTop * miWidth * 3, 0, (size)(iEnd - iTop) * miWidth * 3);
 	for (ui = 0; ui < masReaches.NumElements(); ui++)
 	{
-		Shed(masReaches.Get(ui), pcDepths, iTop, iEnd);
+		if (!masReaches.Get(ui)->psSign->bLamp)
+		{
+			Shed(masReaches.Get(ui), pcDepths, iTop, iEnd);
+		}
 	}
 	for (y = iTop; y < iEnd; y++)
 	{
+		ShedLamps(pcDepths, y);
 		mcHeadlights.LightRow(mauiLight.GetData() + (size)y * miWidth * 3, pcDepths->GetRow(y), 0, y, miWidth);
 	}
 }
@@ -515,6 +558,31 @@ bool CAreaGlow::IsInRoom(SGlowReach* psReach, int32 iNear, int32 iAside, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether something's out of doors, or on the outside of a wall that faces whoever looks, which a lamp lights as well.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaGlow::IsOutside(SGlowReach* psReach, int32 iNear, int32 iAside)
+{
+	SAreaLight*	psLight;
+	uint64		uiCell;
+	int32		x;
+	int32		y;
+
+	psLight = psReach->psLight;
+	x = psReach->sRoom.x + (iNear + iAside) / 2;
+	y = psReach->sRoom.y + (iNear - iAside) / 2;
+	if ((x < 0) || (y < 0) || (x >= GLOW_ROOM * PATTERN_SIZE * GLOW_PARTS) || (y >= GLOW_ROOM * PATTERN_SIZE * GLOW_PARTS))
+	{
+		return false;
+	}
+	uiCell = 1ULL << (y / (PATTERN_SIZE * GLOW_PARTS) * GLOW_ROOM + x / (PATTERN_SIZE * GLOW_PARTS));
+	return ((psLight->uiCells & uiCell) != 0) || (((psLight->uiSouth & uiCell) != 0) && (y % (PATTERN_SIZE * GLOW_PARTS) >= (PATTERN_SIZE - 1) * GLOW_PARTS)) ||
+		(((psLight->uiEast & uiCell) != 0) && (x % (PATTERN_SIZE * GLOW_PARTS) >= (PATTERN_SIZE - 1) * GLOW_PARTS));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How brightly a sign lights what a pixel shows, that's iNear from it along x + y in GLOW_PARTS.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -529,14 +597,14 @@ int32 CAreaGlow::GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y)
 	psSign = psReach->psSign;
 	iAside = (x - psReach->sMiddle.x) * GLOW_PARTS / GLOW_CELL_WIDTH;
 	iHigh = (iNear * GLOW_CELL_WIDTH / 2 - (y - psReach->sMiddle.y) * GLOW_PARTS) / FINE_HEIGHT;
-	if (GetInFront(psSign, iNear, iAside) < -psSign->iBehind)
+	if (psSign->bLamp ? (iHigh > LAMP_OVER * GLOW_PARTS) : (GetInFront(psSign, iNear, iAside) < -psSign->iBehind))
 	{
 		return 0;
 	}
 
 	//Most of what's on the screen near a sign isn't near it, so that's found out first.
 	iFar = (iNear * iNear + iAside * iAside) / 2 + iHigh * iHigh;
-	if ((iFar >= psReach->iSquare) || (psSign->bScreen && !IsInRoom(psReach, iNear, iAside, iHigh)))
+	if ((iFar >= psReach->iSquare) || (psSign->bScreen && !IsInRoom(psReach, iNear, iAside, iHigh)) || (psSign->bLamp && !IsOutside(psReach, iNear, iAside)))
 	{
 		return 0;
 	}
@@ -581,13 +649,13 @@ void CAreaGlow::SetReach(SGlowReach* psReach, SAreaLight* psLight, SSignLight* p
 	psReach->sMiddle.Init(psLight->sPlace.x + psSign->sMiddle.x, psLight->sPlace.y + psSign->sMiddle.y);
 	psReach->sSize = mpcStore->GetSize(psLight->uiPicture);
 	psReach->iSquare = iReach * iReach;
-	psReach->bGround = (psLight->iGround > 0) && !psSign->bScreen;
+	psReach->bGround = (psLight->iGround > 0) && !psSign->bScreen && !psSign->bLamp;
 	psReach->iGround = -(psLight->iGround * GLOW_PARTS + psSign->sHalf.y * GLOW_PARTS / FINE_HEIGHT);
 	psReach->iMirror = -psReach->iGround * FINE_HEIGHT * 2 / GLOW_PARTS;
 	psReach->iWide = psSign->iReach * 7;
-	psReach->iTop = psReach->sMiddle.y - psSign->iReach * 8;
-	psReach->iEnd = psReach->sMiddle.y + (psSign->bScreen ? psSign->iReach * 8 : Greater(psSign->iReach * 8, psReach->iMirror + psSign->sHalf.y + 8));
-	if (psSign->bScreen)
+	psReach->iTop = psReach->sMiddle.y - psSign->iReach * (psSign->bLamp ? 4 : 8);
+	psReach->iEnd = psReach->sMiddle.y + ((psSign->bScreen || psSign->bLamp) ? psSign->iReach * 8 : Greater(psSign->iReach * 8, psReach->iMirror + psSign->sHalf.y + 8));
+	if (psSign->bScreen || psSign->bLamp)
 	{
 		sFrom.x = psSign->iDepth * GLOW_PARTS / DEPTH_UNITS;
 		sFrom.y = (mpcStore->GetProp(psLight->uiPicture)->sCorner.x + psSign->sMiddle.x) * GLOW_PARTS / GLOW_CELL_WIDTH;
@@ -609,18 +677,28 @@ void CAreaGlow::FindReaches(void)
 {
 	SSignLight*	psSign;
 	SGlowReach	sReach;
+	uint32		uiLamps;
 	size		ui;
 
 	masReaches.ReInit();
+	uiLamps = 1;
 	for (ui = 0; ui < masLights.NumElements(); ui++)
 	{
 		psSign = GetSignNow(masLights.Get(ui));
-		if (psSign->bLit)
+		if (psSign->bLit && (mbLamps || !psSign->bLamp))
 		{
 			SetReach(&sReach, masLights.Get(ui), psSign);
 			masReaches.Add(&sReach);
+			if (psSign->bLamp)
+			{
+				uiLamps = HashMix32(uiLamps + (uint32)sReach.psLight->uiPicture);
+				uiLamps = HashMix32(uiLamps + (uint32)sReach.sMiddle.x * 65537 + (uint32)sReach.sMiddle.y);
+				uiLamps = HashMix32(uiLamps + (uint32)sReach.psLight->iDepth);
+				uiLamps = HashMix32(uiLamps + (uint32)(sReach.psLight->uiCells ^ (sReach.psLight->uiCells >> 32)));
+			}
 		}
 	}
+	muiLamps = Greater(uiLamps, 1u);
 }
 
 
@@ -636,9 +714,25 @@ void CAreaGlow::GetAcross(SGlowReach* psReach, int32 y, int32* piFrom, int32* pi
 
 	iAcross = psReach->iSquare - (y - psReach->sMiddle.y) * (y - psReach->sMiddle.y) * 5 / 4;
 	iAcross = (iAcross > 0) ? (int32)sqrtf((float)iAcross * 4 / 5) + 3 : 0;
-	iAcross = Lesser(psReach->iWide, (!psReach->psSign->bScreen && (abs(y - psReach->sMiddle.y - psReach->iMirror) < psReach->psSign->sHalf.y + REFLECTION_MORE)) ? Greater(iAcross, psReach->psSign->sHalf.x + 5) : iAcross);
+	iAcross = Lesser(psReach->iWide, (!psReach->psSign->bScreen && !psReach->psSign->bLamp && (abs(y - psReach->sMiddle.y - psReach->iMirror) < psReach->psSign->sHalf.y + REFLECTION_MORE)) ? Greater(iAcross, psReach->psSign->sHalf.x + 5) : iAcross);
 	*piFrom = Greater(0, psReach->sMiddle.x - iAcross);
 	*piTo = Lesser(miWidth, psReach->sMiddle.x + iAcross);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what's seen there is the sign itself, which isn't lit by its own light.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaGlow::IsOwn(SGlowReach* psReach, CAreaDepths* pcDepths, int32 x, int32 y)
+{
+	SAreaLight*	psLight;
+	SInt32Vec2	sOwn;		//Of its own picture.
+
+	psLight = psReach->psLight;
+	sOwn.Init(x - psLight->sPlace.x, y - psLight->sPlace.y);
+	return (sOwn.x >= 0) && (sOwn.y >= 0) && (sOwn.x < psReach->sSize.x) && (sOwn.y < psReach->sSize.y) && pcDepths->IsSeen(psLight->uiPicture, psLight->sPlace.x, psLight->sPlace.y, psLight->iDepth, sOwn.x, sOwn.y);
 }
 
 
@@ -653,7 +747,6 @@ void CAreaGlow::Shed(SGlowReach* psReach, CAreaDepths* pcDepths, int32 iTop, int
 {
 	SSignLight*	psSign;
 	SAreaLight*	psLight;
-	SInt32Vec2	sOwn;			//Of its own picture.
 	uint8*		puiLight;
 	int32*		piDepths;
 	int32		iNearest;		//The most along x + y that anything lit is, on the ground that shines as well.
@@ -667,7 +760,7 @@ void CAreaGlow::Shed(SGlowReach* psReach, CAreaDepths* pcDepths, int32 iTop, int
 
 	psSign = psReach->psSign;
 	psLight = psReach->psLight;
-	iNearest = psSign->bScreen ? psSign->iReach * GLOW_PARTS * 3 / 2 : Greater(psSign->iReach * GLOW_PARTS * 3 / 2, (abs(psReach->iGround) + GLOW_GROUND) * FINE_HEIGHT + (psReach->iMirror + psSign->sHalf.y + REFLECTION_MORE) * GLOW_PARTS);
+	iNearest = (psSign->bScreen || psSign->bLamp) ? psSign->iReach * GLOW_PARTS * 3 / 2 : Greater(psSign->iReach * GLOW_PARTS * 3 / 2, (abs(psReach->iGround) + GLOW_GROUND) * FINE_HEIGHT + (psReach->iMirror + psSign->sHalf.y + REFLECTION_MORE) * GLOW_PARTS);
 	for (y = Greater(iTop, psReach->iTop); y < Lesser(iEnd, psReach->iEnd); y++)
 	{
 		GetAcross(psReach, y, &iFrom, &iTo);
@@ -681,8 +774,7 @@ void CAreaGlow::Shed(SGlowReach* psReach, CAreaDepths* pcDepths, int32 iTop, int
 				continue;
 			}
 			iLight = GetLightAt(psReach, iNear, x, y) + GetReflectionAt(psReach, iNear, x, y);
-			sOwn.Init(x - psLight->sPlace.x, y - psLight->sPlace.y);
-			if ((iLight > 0) && ((sOwn.x < 0) || (sOwn.y < 0) || (sOwn.x >= psReach->sSize.x) || (sOwn.y >= psReach->sSize.y) || !pcDepths->IsSeen(psLight->uiPicture, psLight->sPlace.x, psLight->sPlace.y, psLight->iDepth, sOwn.x, sOwn.y)))
+			if ((iLight > 0) && !IsOwn(psReach, pcDepths, x, y))
 			{
 				for (i = 0; i < 3; i++)
 				{
@@ -690,6 +782,118 @@ void CAreaGlow::Shed(SGlowReach* psReach, CAreaDepths* pcDepths, int32 iTop, int
 				}
 			}
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What all of the lamps light a pixel by.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGlow::FindLampLight(SLampSpan* pasSpans, size uiSpans, CAreaDepths* pcDepths, int32 x, int32 y)
+{
+	SGlowReach*	psReach;
+	uint8*		puiLamps;
+	size		ui;
+	int32		iDepth;
+	int32		iLight;
+	int32		i;
+
+	puiLamps = mauiLamps.GetData() + ((size)y * miWidth + x) * 3;
+	memset(puiLamps, 0, 3);
+	iDepth = pcDepths->GetRow(y)[x];
+	for (ui = 0; (ui < uiSpans) && (iDepth >= 0); ui++)
+	{
+		if ((x < pasSpans[ui].iFrom) || (x >= pasSpans[ui].iTo))
+		{
+			continue;
+		}
+		psReach = pasSpans[ui].psReach;
+		iLight = GetLightAt(psReach, (iDepth - psReach->psLight->iDepth - psReach->psSign->iDepth) / (DEPTH_UNITS / GLOW_PARTS), x, y);
+		if ((iLight > 0) && !IsOwn(psReach, pcDepths, x, y))
+		{
+			for (i = 0; i < 3; i++)
+			{
+				puiLamps[i] = (uint8)Lesser(255, puiLamps[i] + (psReach->psSign->aiColour[i] * iLight >> 8));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Adds the lamps' light to a row.  It's only worked out again for what's nearer or further than it was the last time, such as a door that
+// opens, as a street's lamps light a lot of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGlow::ShedLamps(CAreaDepths* pcDepths, int32 y)
+{
+	SLampSpan	asSpans[LAMPS_IN_ROW];		//By where they start.
+	SLampSpan	sSpan;
+	SGlowReach*	psReach;
+	uint8*		puiLight;
+	uint8*		puiLamps;
+	int32*		piWere;
+	int32*		piDepths;
+	size		uiSpans;
+	size		uiAt;
+	size		ui;
+	int32		iDone;
+	int32		i;
+	int32		x;
+
+	uiSpans = 0;
+	for (ui = 0; (ui < masReaches.NumElements()) && (uiSpans < LAMPS_IN_ROW); ui++)
+	{
+		psReach = masReaches.Get(ui);
+		if (!psReach->psSign->bLamp || (y < psReach->iTop) || (y >= psReach->iEnd))
+		{
+			continue;
+		}
+		sSpan.psReach = psReach;
+		GetAcross(psReach, y, &sSpan.iFrom, &sSpan.iTo);
+		for (uiAt = uiSpans; (uiAt > 0) && (asSpans[uiAt - 1].iFrom > sSpan.iFrom); uiAt--)
+		{
+			asSpans[uiAt] = asSpans[uiAt - 1];
+		}
+		asSpans[uiAt] = sSpan;
+		uiSpans++;
+	}
+	if (uiSpans == 0)
+	{
+		return;
+	}
+	piWere = maiLampDepths.GetData() + (size)y * miWidth;
+	piDepths = pcDepths->GetRow(y);
+	if (*mauiLampRows.Get(y) != muiLamps)
+	{
+		for (x = 0; x < miWidth; x++)
+		{
+			piWere[x] = INT32_MIN;
+		}
+		*mauiLampRows.Get(y) = muiLamps;
+	}
+	iDone = 0;
+	for (ui = 0; ui < uiSpans; ui++)
+	{
+		iDone = Greater(iDone, asSpans[ui].iFrom);
+		puiLight = mauiLight.GetData() + ((size)y * miWidth + iDone) * 3;
+		puiLamps = mauiLamps.GetData() + ((size)y * miWidth + iDone) * 3;
+		for (x = iDone; x < asSpans[ui].iTo; x++, puiLight += 3, puiLamps += 3)
+		{
+			if (piWere[x] != piDepths[x])
+			{
+				piWere[x] = piDepths[x];
+				FindLampLight(asSpans, uiSpans, pcDepths, x, y);
+			}
+			for (i = 0; i < 3; i++)
+			{
+				puiLight[i] = (uint8)Lesser(255, puiLight[i] + puiLamps[i]);
+			}
+		}
+		iDone = Greater(iDone, asSpans[ui].iTo);
 	}
 }
 

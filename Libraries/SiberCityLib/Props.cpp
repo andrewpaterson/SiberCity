@@ -776,6 +776,33 @@ bool IsNeon(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In fine cells: a street's has to come down from two storeys up, and as far again along the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLampReach(uint16 uiProp)
+{
+	switch (GetPlainProp(uiProp))
+	{
+	case PR_LampPost:
+		return 40;
+
+	case PR_ParkLamp:
+	case PR_LampsAcross:
+		return 28;
+
+	case PR_LampString:
+	case PR_LampString + 1:
+	case PR_WallLamp:
+		return 18;
+
+	default:
+		return 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One that's broken has nothing on it.
 //
 //////////////////////////////////////////////////////////////////////////
