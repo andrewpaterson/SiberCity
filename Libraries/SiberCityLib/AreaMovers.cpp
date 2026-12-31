@@ -1846,6 +1846,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySim
 	if (!bShown)
 	{
 		sPerson.sPlace.Init(0, 0, 0);
+		sPerson.iStorey = 0;
 		sPerson.uiFacing = CS_East;
 		sPerson.uiOn = PR_Max;
 		sPerson.ePose = IsWeapon(sPerson.eCarried) ? GetArmedPose(sPerson.eCarried, PO_Standing) : ((sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing);

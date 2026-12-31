@@ -1149,7 +1149,7 @@ void CPeopleShown::ShowArmed(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rest of it.
+// The rest of it.  What they look like is set even if they aren't seen, as they're still drawn by themselves.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
@@ -1164,10 +1164,6 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	uint8				uiLegs;
 	bool				bOn;
 
-	if (mpcPeople->IsGone(uiWho) || mpcPeople->IsCovered(uiWho) || IsInTank(uiWho, &psSpot))
-	{
-		return false;
-	}
 	psDest->psWear = mpcPeople->GetLook(uiWho);
 	psDest->bBaby = mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
@@ -1183,6 +1179,10 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	psDest->bFires = false;
 	psDest->sHeldFrom.Init(0, 0, 0);
 	psDest->eCarried = TH_None;
+	if (mpcPeople->IsGone(uiWho) || mpcPeople->IsCovered(uiWho) || IsInTank(uiWho, &psSpot))
+	{
+		return false;
+	}
 	uiItem = mpcPeople->GetItems()->GetFirstCarried(uiWho);
 	if ((uiItem != ITEM_NONE) && !mpcWalkers->IsStowed(uiWho))
 	{
