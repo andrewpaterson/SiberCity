@@ -149,11 +149,11 @@ static SCase* FindOpenCase(CCityBehaviour* pcPeople, uint16 uiWho)
 {
 	uint8	ui;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		if ((pcPeople->GetCase(ui)->uiWho == uiWho) && (pcPeople->GetCase(ui)->uiState < CS_Caught))
+		if ((pcPeople->GetCases()->Get(ui)->uiWho == uiWho) && (pcPeople->GetCases()->Get(ui)->uiState < CS_Caught))
 		{
-			return pcPeople->GetCase(ui);
+			return pcPeople->GetCases()->Get(ui);
 		}
 	}
 	return NULL;
@@ -173,8 +173,8 @@ static uint16 FindGunman(CCityBehaviour* pcPeople, uint16 uiFrom)
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 	{
 		uiWho = (uint16)((uiFrom + ui) % pcPeople->NumWhos());
-		if (pcPeople->IsInStreet(uiWho) && pcPeople->HasHome(uiWho) && pcPeople->GetWeapons()->MayBeAttacked(uiWho) && !pcPeople->GetWeapons()->IsOnDuty(uiWho) && !pcPeople->IsLockedUp(uiWho) &&
-			(FindOpenCase(pcPeople, uiWho) == NULL) && (pcPeople->FindCaseOf(uiWho, CS_Caught) == NULL) && (pcPeople->GetWeapons()->Get(uiWho) == WE_None))
+		if (pcPeople->IsInStreet(uiWho) && pcPeople->HasHome(uiWho) && pcPeople->GetWeapons()->MayBeAttacked(uiWho) && !pcPeople->GetWeapons()->IsOnDuty(uiWho) && !pcPeople->GetCases()->IsLockedUp(uiWho) &&
+			(FindOpenCase(pcPeople, uiWho) == NULL) && (pcPeople->GetCases()->FindOf(uiWho, CS_Caught) == NULL) && (pcPeople->GetWeapons()->Get(uiWho) == WE_None))
 		{
 			return uiWho;
 		}
@@ -249,7 +249,7 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 			psStands->iRan += (pcPeople->GetWalkers()->IsWalking(uiEnforcer) && pcPeople->GetWalkers()->Get(uiEnforcer)->bRunning) ? 1 : 0;
 		}
 	}
-	bStopped = (pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->FindCaseOf(uiWho, CS_Caught) != NULL);
+	bStopped = (pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCases()->FindOf(uiWho, CS_Caught) != NULL);
 	psStands->iHeldOut += bHeldOut ? 1 : 0;
 	psStands->iCalled += (uiEnforcer != BEHAVIOUR_NONE) ? 1 : 0;
 	psStands->iDriven += bDriven ? 1 : 0;
@@ -308,7 +308,7 @@ static void TestStandsInStreets(CCitySimulation* pcSimulation)
 		}
 		AssertTrue(uiWho != BEHAVIOUR_NONE);
 		AssertTrue(pcPeople->GetBelongings()->Add(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
-		pcPeople->AddReport(uiWho, FindTeller(pcPeople, uiWho), CK_Killing, FindTeller(pcPeople, uiWho));
+		pcPeople->GetCases()->AddReport(uiWho, FindTeller(pcPeople, uiWho), CK_Killing, FindTeller(pcPeople, uiWho));
 		psCase = FindOpenCase(pcPeople, uiWho);
 		AssertTrue(psCase != NULL);
 		psCase->uiState = CS_Told;

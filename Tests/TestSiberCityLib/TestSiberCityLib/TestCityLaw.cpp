@@ -29,7 +29,7 @@ static uint16 FindAnybody(CCityBehaviour* pcPeople, bool bInSlum, uint16 uiAfter
 		{
 			continue;
 		}
-		if (pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Theft) != bInSlum)
+		if (pcPeople->GetCases()->IsLawKept(pcPeople->GetPlace(uiWho), CK_Theft) != bInSlum)
 		{
 			return uiWho;
 		}
@@ -54,18 +54,18 @@ static void TestSlums(Ptr<CCitySimulation> pSimulation)
 	uiWho = FindAnybody(pcPeople, true, (uint16)-1);
 	uiOther = FindAnybody(pcPeople, true, uiWho);
 	AssertTrue((uiWho != BEHAVIOUR_NONE) && (uiOther != BEHAVIOUR_NONE));
-	AssertTrue(pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Killing));
-	AssertFalse(pcPeople->IsLawKept(pcPeople->GetPlace(uiWho), CK_Wounding));
+	AssertTrue(pcPeople->GetCases()->IsLawKept(pcPeople->GetPlace(uiWho), CK_Killing));
+	AssertFalse(pcPeople->GetCases()->IsLawKept(pcPeople->GetPlace(uiWho), CK_Wounding));
 
-	pcPeople->AddTold(uiWho, uiOther, CK_Wounding);
+	pcPeople->GetCases()->AddTold(uiWho, uiOther, CK_Wounding);
 	for (iMinute = 0; iMinute < 90; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		AssertTrue(pcPeople->FindCaseOf(uiWho, CS_Sent) == NULL);
+		AssertTrue(pcPeople->GetCases()->FindOf(uiWho, CS_Sent) == NULL);
 	}
-	AssertTrue(pcPeople->FindCaseOf(uiWho, CS_Told) != NULL);
-	pcPeople->FindCaseOf(uiWho, CS_Told)->uiKind = CK_Killing;
-	for (iMinute = 0; (iMinute < 120) && (pcPeople->FindCaseOf(uiWho, CS_Told) != NULL); iMinute++)
+	AssertTrue(pcPeople->GetCases()->FindOf(uiWho, CS_Told) != NULL);
+	pcPeople->GetCases()->FindOf(uiWho, CS_Told)->uiKind = CK_Killing;
+	for (iMinute = 0; (iMinute < 120) && (pcPeople->GetCases()->FindOf(uiWho, CS_Told) != NULL); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -99,15 +99,15 @@ static void TestFrightened(CCityBehaviour* pcPeople)
 		{
 			break;
 		}
-		if (pcPeople->AddReport(uiWho, BEHAVIOUR_NONE, CK_Fight, uiTells))
+		if (pcPeople->GetCases()->AddReport(uiWho, BEHAVIOUR_NONE, CK_Fight, uiTells))
 		{
 			iOfAnybody++;
-			pcPeople->DropCase(pcPeople->FindCaseOf(uiWho, CS_Seen));
+			pcPeople->GetCases()->Drop(pcPeople->GetCases()->FindOf(uiWho, CS_Seen));
 		}
-		if (pcPeople->AddReport(uiMember, BEHAVIOUR_NONE, CK_Fight, uiTells))
+		if (pcPeople->GetCases()->AddReport(uiMember, BEHAVIOUR_NONE, CK_Fight, uiTells))
 		{
 			iOfGang++;
-			pcPeople->DropCase(pcPeople->FindCaseOf(uiMember, CS_Seen));
+			pcPeople->GetCases()->Drop(pcPeople->GetCases()->FindOf(uiMember, CS_Seen));
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(i), " who saw something ", IntToString(iOfAnybody), " told of somebody and ", IntToString(iOfGang), " of one of a gang", NULL);
@@ -181,15 +181,15 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 	uiMember = pcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
 	AssertTrue(uiOfficer != BEHAVIOUR_NONE);
 	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(uiOfficer));
-	AssertFalse(pcPeople->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
-	AssertFalse(pcPeople->LooksAway(uiOfficer, pcPeople->GetGangs()->Get(1)->uiLeader));
-	AssertTrue(pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL);
-	for (i = 0; (i < LAW_TEST_TIMES) && (pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL); i++)
+	AssertFalse(pcPeople->GetCases()->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
+	AssertFalse(pcPeople->GetCases()->LooksAway(uiOfficer, pcPeople->GetGangs()->Get(1)->uiLeader));
+	AssertTrue(pcPeople->GetCases()->FindOf(uiOfficer, CS_Told) == NULL);
+	for (i = 0; (i < LAW_TEST_TIMES) && (pcPeople->GetCases()->FindOf(uiOfficer, CS_Told) == NULL); i++)
 	{
-		AssertTrue(pcPeople->LooksAway(uiOfficer, uiMember));
+		AssertTrue(pcPeople->GetCases()->LooksAway(uiOfficer, uiMember));
 	}
 	AssertTrue(i < LAW_TEST_TIMES);
-	AssertInt(CK_Bribe, pcPeople->FindCaseOf(uiOfficer, CS_Told)->uiKind);
+	AssertInt(CK_Bribe, pcPeople->GetCases()->FindOf(uiOfficer, CS_Told)->uiKind);
 }
 
 

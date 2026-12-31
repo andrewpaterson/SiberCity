@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
-#define SEE_FAR				10		//Game cells.
 #define BESIDE_FAR			3		//Fine cells: how far apart two stand who are together.
 #define FIGHT_BEGINS_FAR	3		//Game cells that one runs up to the other from.
 
@@ -53,41 +52,6 @@ bool CCityBehaviour::IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar)
 	sOne = GetPlaceCell(sPlace);
 	sOther = GetPlaceCell(sTheirs);
 	return (abs(sOne.x - sOther.x) <= iFar) && (abs(sOne.y - sOther.y) <= iFar) && (msParts.pcWays->GetDoorOf(sPlace) == msParts.pcWays->GetDoorOf(sTheirs));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whoever's nearest of those who aren't young and are awake, or one of those who are up on a platform or aboard with them.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindWitness(uint16 uiWho, uint16 uiAgainst)
-{
-	uint16	uiFound;
-	uint16	uiOther;
-	int32	iNearest;
-	int32	iFar;
-
-	if (mcWalkers.IsRiding(uiWho) || mcWalkers.IsAtPlatform(uiWho))
-	{
-		return FindWitnessBeside(uiWho, uiAgainst);
-	}
-	uiFound = BEHAVIOUR_NONE;
-	iNearest = INT32_MAX;
-	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
-	{
-		if ((uiOther == uiWho) || (uiOther == uiAgainst) || (GetCreature(uiOther)->uiAge < CAG_Teen) || (GetCreature(uiOther)->uiLife != CLF_Well) || !IsWithin(uiWho, uiOther, SEE_FAR) || IsAsleep(uiOther))
-		{
-			continue;
-		}
-		iFar = msParts.pcWays->GetFar(GetPlace(uiWho), GetPlace(uiOther));
-		if (iFar < iNearest)
-		{
-			iNearest = iFar;
-			uiFound = uiOther;
-		}
-	}
-	return uiFound;
 }
 
 
@@ -202,51 +166,6 @@ void CCityBehaviour::PassFightsSeen(void)
 			SetPlace(psFighter->uiWho, MakeCityPlace(sFine, psSeen->iStorey));
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The nearest bunk on foot of the police's cells that nobody's held at, or any that's free in the prison.  What can't be walked to is the
-// farthest.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
-{
-	SPlace		sPlace;
-	uint32		uiSpot;
-	size		ui;
-	int32		iFar;
-	int32		iNearest;
-	uint8		uiCase;
-	bool		bTaken;
-
-	if (bPrison)
-	{
-		return GetPrison()->FindBunk(uiWho, psDest);
-	}
-	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
-	iNearest = INT32_MAX;
-	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
-	{
-		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, PAT_Cell);
-		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot((uint16)ui, PAT_Cell, uiSpot))
-		{
-			sPlace = GetSpot(uiSpot)->sPlace;
-			bTaken = false;
-			for (uiCase = 0; uiCase < NumCases(); uiCase++)
-			{
-				bTaken = bTaken || ((GetCase(uiCase)->uiState == CS_Caught) && GetCase(uiCase)->sPlace.Is(sPlace));
-			}
-			iFar = msParts.pcPaths->GetMeasured(msParts.pcWays->GetStreetCell(sPlace));
-			if (!bTaken && (iFar < iNearest))
-			{
-				iNearest = iFar;
-				*psDest = sPlace;
-			}
-		}
-	}
-	return iNearest != INT32_MAX;
 }
 
 

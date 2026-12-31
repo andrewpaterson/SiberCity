@@ -797,9 +797,9 @@ static bool IsCellKept(CCityBehaviour* pcPeople, SPlace sCell, uint16 uiWho)
 {
 	uint8	ui;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		if ((pcPeople->GetCase(ui)->uiWho != uiWho) && (pcPeople->GetCase(ui)->uiState == CS_Caught) && pcPeople->GetCase(ui)->sPlace.Is(sCell))
+		if ((pcPeople->GetCases()->Get(ui)->uiWho != uiWho) && (pcPeople->GetCases()->Get(ui)->uiState == CS_Caught) && pcPeople->GetCases()->Get(ui)->sPlace.Is(sCell))
 		{
 			return true;
 		}
@@ -848,11 +848,11 @@ static SCase* FindCaseAbout(CCityBehaviour* pcPeople, uint16 uiWho)
 {
 	uint8	ui;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		if (pcPeople->GetCase(ui)->uiWho == uiWho)
+		if (pcPeople->GetCases()->Get(ui)->uiWho == uiWho)
 		{
-			return pcPeople->GetCase(ui);
+			return pcPeople->GetCases()->Get(ui);
 		}
 	}
 	return NULL;
@@ -890,14 +890,14 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 	for (iTick = 0; (iTick < TEST_CALLS_CHASE) && (uiWanted == BEHAVIOUR_NONE); iTick++)
 	{
 		pSimulation->Tick();
-		uiOfficer = ((iTick % TICKS_IN_MINUTE == 0) && (pcPeople->NumCases() > 0)) ? FindOfficerWithCar(pcPeople) : (uint16)BEHAVIOUR_NONE;
+		uiOfficer = ((iTick % TICKS_IN_MINUTE == 0) && (pcPeople->GetCases()->Num() > 0)) ? FindOfficerWithCar(pcPeople) : (uint16)BEHAVIOUR_NONE;
 		uiWanted = (uiOfficer != BEHAVIOUR_NONE) ? FindFarAway(pcPeople, uiOfficer) : (uint16)BEHAVIOUR_NONE;
 	}
 	if (uiWanted == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
-	psCase = pcPeople->GetCase(0);		//Somebody else's until now.
+	psCase = pcPeople->GetCases()->Get(0);		//Somebody else's until now.
 	psCase->uiWho = uiWanted;
 	psCase->uiKind = CK_Fight;			//The first theft's only a fine.
 	psCase->uiUnseen = 0;
@@ -908,7 +908,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 	iCaught = 0;
 	iCar = 0;
 	bCaught = false;
-	for (iTick = 0; (iTick < TEST_CALLS_CHASE) && !pcPeople->IsLockedUp(uiWanted); iTick++)
+	for (iTick = 0; (iTick < TEST_CALLS_CHASE) && !pcPeople->GetCases()->IsLockedUp(uiWanted); iTick++)
 	{
 		pSimulation->Tick();
 		psCase = FindCaseAbout(pcPeople, uiWanted);
@@ -937,7 +937,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 	}
 	gcLogger.Info2("They were caught after ", IntToString(iCaught / TICKS_IN_MINUTE), " minutes with the car ", IntToString(iCar), " game cells away, and in a cell after ", IntToString(iTick / TICKS_IN_MINUTE), ".  Driven for ",
 		IntToString(psSeen->iThere), " ticks to whoever's wanted and ", IntToString(psSeen->iBack), " back with them so far", NULL);
-	AssertTrue(pcPeople->IsLockedUp(uiWanted));
+	AssertTrue(pcPeople->GetCases()->IsLockedUp(uiWanted));
 	return true;
 }
 

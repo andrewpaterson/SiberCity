@@ -337,7 +337,7 @@ void CCityBehaviour::JobGoesIn(SJob* psJob)
 	{
 		if (psJob->asHands[ui].uiWho != BEHAVIOUR_NONE)
 		{
-			AddTold(psJob->asHands[ui].uiWho, BEHAVIOUR_NONE, CK_BankRobbery);
+			GetCases()->AddTold(psJob->asHands[ui].uiWho, BEHAVIOUR_NONE, CK_BankRobbery);
 		}
 	}
 }
@@ -409,5 +409,5 @@ void CCityBehaviour::TakeForJob(SJob* psJob)
 	iMoney = Random(BANK_LOOT_LEAST, BANK_LOOT_MOST);
 	mcMoney.PayPlace(this, psJob->uiWhat, -iMoney);
 	ShareJob(psJob, iMoney);
-	TroubleAt(psJob->sPlace, CK_BankRobbery);
+	GetCases()->TroubleAt(psJob->sPlace, CK_BankRobbery);
 }

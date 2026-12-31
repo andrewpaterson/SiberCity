@@ -347,7 +347,7 @@ static int32 PutInPrison(CCitySimulation* pcSimulation, uint16* puiWhos)
 		sCase.uiWho = uiWho;
 		sCase.uiKind = CK_Burglary;
 		sCase.uiDays = 5;
-		if (pcPeople->IsGoing(uiWho) || (pcPeople->GetTaskOf(uiWho) == PTA_Toilet) || (pcPeople->GetTaskOf(uiWho) == PTA_EatFromMachine) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !pcPeople->GetPrison()->MayGo(uiWho) || !pcPeople->FindCell(uiWho, &sCase.sPlace, true) ||
+		if (pcPeople->IsGoing(uiWho) || (pcPeople->GetTaskOf(uiWho) == PTA_Toilet) || (pcPeople->GetTaskOf(uiWho) == PTA_EatFromMachine) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !pcPeople->GetPrison()->MayGo(uiWho) || !pcPeople->GetCases()->FindCell(uiWho, &sCase.sPlace, true) ||
 			(pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, sCase.sPlace) > PRISON_NEAR))		//So that those they live with could come.  Whoever's on the toilet or eating would go on with that where they were.
 		{
 			continue;

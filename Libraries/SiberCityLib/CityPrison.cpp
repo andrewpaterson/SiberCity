@@ -90,9 +90,9 @@ bool CCityPrison::IsBunkTaken(SPlace sPlace)
 			return true;
 		}
 	}
-	for (uiCase = 0; uiCase < mpcPeople->NumCases(); uiCase++)
+	for (uiCase = 0; uiCase < mpcPeople->GetCases()->Num(); uiCase++)
 	{
-		if ((mpcPeople->GetCase(uiCase)->uiState == CS_Caught) && mpcPeople->GetCase(uiCase)->sPlace.Is(sPlace))
+		if ((mpcPeople->GetCases()->Get(uiCase)->uiState == CS_Caught) && mpcPeople->GetCases()->Get(uiCase)->sPlace.Is(sPlace))
 		{
 			return true;
 		}

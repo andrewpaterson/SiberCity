@@ -82,7 +82,7 @@ bool CCityBehaviour::IsDetective(SPost* psPost)
 // They come to a slum only for a killing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsLawKept(SPlace sPlace, uint8 uiKind)
+bool CCityCases::IsLawKept(SPlace sPlace, uint8 uiKind)
 {
 	SInt32Vec2	sCell;
 	SLayoutLot*	psLot;
@@ -92,8 +92,8 @@ bool CCityBehaviour::IsLawKept(SPlace sPlace, uint8 uiKind)
 		return true;
 	}
 	sCell = GetPlaceCell(sPlace);
-	psLot = msParts.pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y);
-	return (psLot == NULL) || (msParts.pcCity->GetLayout()->GetDistrictOf(psLot) != CD_Slum);
+	psLot = mpcPeople->GetParts()->pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y);
+	return (psLot == NULL) || (mpcPeople->GetParts()->pcCity->GetLayout()->GetDistrictOf(psLot) != CD_Slum);
 }
 
 
@@ -102,13 +102,13 @@ bool CCityBehaviour::IsLawKept(SPlace sPlace, uint8 uiKind)
 // An officer whom a family pays doesn't see any of its people, and is found out sooner or later.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::LooksAway(uint16 uiOfficer, uint16 uiWho)
+bool CCityCases::LooksAway(uint16 uiOfficer, uint16 uiWho)
 {
-	if (!mcFamilies.IsBoughtOfficer(uiOfficer) || (mcFamilies.FindFamilyOf(uiWho) != mcFamilies.FindFamilyOf(uiOfficer)))
+	if (!mpcPeople->GetFamilies()->IsBoughtOfficer(uiOfficer) || (mpcPeople->GetFamilies()->FindFamilyOf(uiWho) != mpcPeople->GetFamilies()->FindFamilyOf(uiOfficer)))
 	{
 		return false;
 	}
-	if (Random(1, FOUND_OUT_ONE_IN) == 1)
+	if (mpcPeople->Random(1, FOUND_OUT_ONE_IN) == 1)
 	{
 		AddTold(uiOfficer, BEHAVIOUR_NONE, CK_Bribe);
 	}

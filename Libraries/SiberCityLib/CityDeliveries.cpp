@@ -120,12 +120,12 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	bOnRound = IsOnRound(uiWho) || IsSent(uiWho);
+	bOnRound = IsOnRound(uiWho) || GetCases()->IsSent(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) && (mcStolenCars.FindCar(uiVehicle) != NULL))
 	{
 		return BEHAVIOUR_NONE;
 	}
-	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar) && !IsSent(uiWho)))
+	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar) && !GetCases()->IsSent(uiWho)))
 	{
 		return uiVehicle;
 	}

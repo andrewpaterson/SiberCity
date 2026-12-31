@@ -237,11 +237,11 @@ void CCityBehaviour::PassHeld(void)
 	SCase*	psCase;
 	uint8	ui;
 
-	for (ui = 0; ui < NumCases(); ui++)
+	for (ui = 0; ui < GetCases()->Num(); ui++)
 	{
-		psCase = GetCase(ui);
+		psCase = GetCases()->Get(ui);
 		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mpSteps->Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
-			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
+			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !GetCases()->SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
 			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
 		{
 			mcWalkers.WaitForOther(psCase->uiOfficer, psCase->uiWho);

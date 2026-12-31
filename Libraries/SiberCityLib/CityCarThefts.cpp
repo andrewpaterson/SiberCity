@@ -298,7 +298,7 @@ void CStolenCars::NextMinute(void)
 		psCar = masCars.Get(ui - 1);
 		uiFirst = mpcPeople->GetWhoseCar(psCar->uiVehicle);
 		bVan = mpcPeople->GetVehicles()->Get(psCar->uiVehicle)->uiOwnerKind == VO_Work;
-		bCaught = mpcPeople->FindCaseOf(psCar->uiBy, CS_Caught) != NULL;
+		bCaught = mpcPeople->GetCases()->FindOf(psCar->uiBy, CS_Caught) != NULL;
 		if (uiFirst == BEHAVIOUR_NONE)
 		{
 			masCars.RemoveAt(ui - 1);
@@ -451,7 +451,7 @@ bool CStolenCars::FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 // Whether somebody drives a stolen car with the police after them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStolenCars::IsDrivingAway(uint16 uiWho) { return (GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) && (mpcPeople->FindCaseOf(uiWho, CS_Sent) != NULL) && IsArrestTask(mpcPeople->GetTaskOf(mpcPeople->FindCaseOf(uiWho, CS_Sent)->uiOfficer)); }
+bool CStolenCars::IsDrivingAway(uint16 uiWho) { return (GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) && (mpcPeople->GetCases()->FindOf(uiWho, CS_Sent) != NULL) && IsArrestTask(mpcPeople->GetTaskOf(mpcPeople->GetCases()->FindOf(uiWho, CS_Sent)->uiOfficer)); }
 
 
 //////////////////////////////////////////////////////////////////////////

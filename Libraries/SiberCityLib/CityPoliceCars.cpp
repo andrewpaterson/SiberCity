@@ -32,9 +32,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Whether they're an officer who's after somebody and hasn't caught them yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsChasing(uint16 uiWho)
+bool CCityCases::IsChasing(uint16 uiWho)
 {
-	return (uiWho != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(uiWho)) && (GetThem(uiWho) != BEHAVIOUR_NONE) && (FindCaseOf(GetThem(uiWho), CS_Caught) == NULL);
+	return (uiWho != BEHAVIOUR_NONE) && IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && (mpcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) && (FindOf(mpcPeople->GetThem(uiWho), CS_Caught) == NULL);
 }
 
 
@@ -43,11 +43,11 @@ bool CCityBehaviour::IsChasing(uint16 uiWho)
 // Whether they've been told to go to somebody, whom they're to catch, to keep alive or to stand by.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsSent(uint16 uiWho)
+bool CCityCases::IsSent(uint16 uiWho)
 {
 	uint16	uiTask;
 
-	uiTask = GetTaskOf(uiWho);
+	uiTask = mpcPeople->GetTaskOf(uiWho);
 	return IsArrestTask(uiTask) || (uiTask == PTA_KeepBack) || (uiTask == PTA_Enforce) || (uiTask == PTA_GiveAid) || (uiTask == PTA_StandBy);
 }
 
@@ -57,7 +57,7 @@ bool CCityBehaviour::IsSent(uint16 uiWho)
 // And that it can't wait.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return IsChasing(uiWho) || ((uiWho != BEHAVIOUR_NONE) && ((GetTaskOf(uiWho) == PTA_GiveAid) || (GetTaskOf(uiWho) == PTA_Enforce)) && IsGoing(uiWho)); }
+bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return GetCases()->IsChasing(uiWho) || ((uiWho != BEHAVIOUR_NONE) && ((GetTaskOf(uiWho) == PTA_GiveAid) || (GetTaskOf(uiWho) == PTA_Enforce)) && IsGoing(uiWho)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,7 +66,7 @@ bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return IsChasing(uiWho) || ((u
 // could walk in twice the time.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetComing(uint16 uiOfficer, SPlace sTo)
+uint16 CCityCases::GetComing(uint16 uiOfficer, SPlace sTo)
 {
 	SParkingPlace*	psPlace;
 	SInt32Vec2		sFrom;
@@ -74,19 +74,19 @@ uint16 CCityBehaviour::GetComing(uint16 uiOfficer, SPlace sTo)
 	uint16			uiWalk;
 	int32			iTicks;
 
-	uiWalk = CPersonWorld::GetComing(uiOfficer, sTo);
-	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiOfficer)->uiPost);
-	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetWays() == NULL))
+	uiWalk = CPersonCases::GetComing(uiOfficer, sTo);
+	uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(uiOfficer)->uiPost);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetDrives()->GetWays() == NULL))
 	{
 		return uiWalk;
 	}
-	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
-	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiOfficer));
+	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
 	if (GetCellsApart(sFrom, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > COMES_FROM_CAR)
 	{
 		return uiWalk;
 	}
-	iTicks = mcDrives.ReckonCall(uiVehicle, sFrom, msParts.pcWays->GetStreetCell(sTo));
+	iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(sTo));
 	if (iTicks == INT32_MAX)
 	{
 		return uiWalk;
@@ -133,18 +133,18 @@ uint16 CCityBehaviour::GetRunThere(uint16 uiWho, SPlace sTo)
 // The car that whoever's held is brought in: what the officer who has them has taken.  BEHAVIOUR_NONE if they go on foot.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetHeldIn(uint16 uiWho)
+uint16 CCityCases::GetHeldIn(uint16 uiWho)
 {
 	SCase*	psCase;
 	uint16	uiVehicle;
 
-	psCase = FindCaseOf(uiWho, CS_Caught);
-	if ((psCase == NULL) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !IsArrestTask(GetTaskOf(psCase->uiOfficer)) || (GetThem(psCase->uiOfficer) != uiWho) || (GetPerson(psCase->uiOfficer)->uiPost == BEHAVIOUR_NONE))
+	psCase = FindOf(uiWho, CS_Caught);
+	if ((psCase == NULL) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !IsArrestTask(mpcPeople->GetTaskOf(psCase->uiOfficer)) || (mpcPeople->GetThem(psCase->uiOfficer) != uiWho) || (mpcPeople->GetPerson(psCase->uiOfficer)->uiPost == BEHAVIOUR_NONE))
 	{
 		return BEHAVIOUR_NONE;
 	}
-	uiVehicle = mcVehicles.GetOfPost(GetPerson(psCase->uiOfficer)->uiPost);
-	return ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetDriver(uiVehicle) == psCase->uiOfficer)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(psCase->uiOfficer)->uiPost);
+	return ((uiVehicle != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetDriver(uiVehicle) == psCase->uiOfficer)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -153,7 +153,7 @@ uint16 CCityBehaviour::GetHeldIn(uint16 uiWho)
 // Whoever's caught sets out for the car once the officer has taken it.  False if they go on foot.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::SeatHeld(SCase* psCase)
+bool CCityCases::SeatHeld(SCase* psCase)
 {
 	uint16	uiVehicle;
 	uint16	uiWho;
@@ -164,11 +164,11 @@ bool CCityBehaviour::SeatHeld(SCase* psCase)
 	{
 		return false;
 	}
-	mcWalkers.SetPaceMost(uiWho, 0);		//Neither waits for the other on the way.
-	mcWalkers.SetPaceMost(psCase->uiOfficer, 0);
-	if (muiTicks % HELD_LOOKS == 0)
+	mpcPeople->GetWalkers()->SetPaceMost(uiWho, 0);		//Neither waits for the other on the way.
+	mpcPeople->GetWalkers()->SetPaceMost(psCase->uiOfficer, 0);
+	if (mpcPeople->GetTicks() % HELD_LOOKS == 0)
 	{
-		TurnTo(uiVehicle, uiWho);
+		mpcPeople->TurnTo(uiVehicle, uiWho);
 	}
 	return true;
 }
@@ -179,7 +179,7 @@ bool CCityBehaviour::SeatHeld(SCase* psCase)
 // On foot if it isn't far, or in a car of theirs that's near.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::CanBringThere(uint16 uiOfficer, SPlace sTo)
+bool CCityCases::CanBringThere(uint16 uiOfficer, SPlace sTo)
 {
 	SParkingPlace*	psPlace;
 	SInt32Vec2		sFrom;
@@ -189,17 +189,17 @@ bool CCityBehaviour::CanBringThere(uint16 uiOfficer, SPlace sTo)
 	{
 		return false;
 	}
-	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiOfficer));
-	if (GetCellsApart(sFrom, msParts.pcWays->GetStreetCell(sTo)) <= BROUGHT_ON_FOOT)
+	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
+	if (GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(sTo)) <= BROUGHT_ON_FOOT)
 	{
 		return true;
 	}
-	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiOfficer)->uiPost);
-	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetWays() == NULL))
+	uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(uiOfficer)->uiPost);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetDrives()->GetWays() == NULL))
 	{
 		return false;
 	}
-	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
+	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
 	return GetCellsApart(sFrom, SInt32Vec2(psPlace->uiX, psPlace->uiY)) <= COMES_FROM_CAR;
 }
 
@@ -209,7 +209,7 @@ bool CCityBehaviour::CanBringThere(uint16 uiOfficer, SPlace sTo)
 // Whoever of the police is at work, has a car standing by them and isn't after anybody: the one who'd be there soonest.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
+uint16 CCityCases::FindFetcher(SPlace sPlace)
 {
 	SInt32Vec2	sTo;
 	uint16		uiPost;
@@ -221,16 +221,16 @@ uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
 
 	uiFound = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
-	sTo = msParts.pcWays->GetStreetCell(sPlace);
-	for (uiPost = 0; (uiPost < GetWork()->Num()) && (mcDrives.GetWays() != NULL); uiPost++)
+	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(sPlace);
+	for (uiPost = 0; (uiPost < mpcPeople->GetWork()->Num()) && (mpcPeople->GetDrives()->GetWays() != NULL); uiPost++)
 	{
-		uiWho = GetWork()->Get(uiPost)->uiWho;
-		uiVehicle = mcVehicles.GetOfPost(uiPost);
-		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (GetWork()->Get(uiPost)->uiDress != PDR_Police) || !GetWork()->IsWorking(uiWho) || IsBusyWithLaw(uiWho) || IsSent(uiWho))
+		uiWho = mpcPeople->GetWork()->Get(uiPost)->uiWho;
+		uiVehicle = mpcPeople->GetVehicles()->GetOfPost(uiPost);
+		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || !mpcPeople->GetWork()->IsWorking(uiWho) || mpcPeople->IsBusyWithLaw(uiWho) || IsSent(uiWho))
 		{
 			continue;
 		}
-		iTicks = mcDrives.ReckonCall(uiVehicle, msParts.pcWays->GetStreetCell(GetPlace(uiWho)), sTo);
+		iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)), sTo);
 		if (iTicks < iBest)
 		{
 			iBest = iTicks;
@@ -246,5 +246,5 @@ uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
 // Not in a car on the road, nor on a bus or a train between stops.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayBeCaught(uint16 uiWho) { return !mcWalkers.IsWalking(uiWho) || (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho)); }
+bool CCityCases::MayBeCaught(uint16 uiWho) { return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (!mpcPeople->GetWalkers()->IsAboard(uiWho) && !mpcPeople->GetWalkers()->IsInVehicle(uiWho)); }
 

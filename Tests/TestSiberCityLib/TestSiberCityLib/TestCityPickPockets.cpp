@@ -260,7 +260,7 @@ static void TestSlippingAway(CCity* pcCity)
 			sSlip.bOff = false;
 			asSlips.Add(&sSlip);
 			iPlatforms += sSlip.bPlatform ? 1 : 0;
-			uiSaw = pcPeople->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
+			uiSaw = pcPeople->GetCases()->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
 			iSeen += (uiSaw != BEHAVIOUR_NONE) ? 1 : 0;
 			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
 			pcPeople->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);

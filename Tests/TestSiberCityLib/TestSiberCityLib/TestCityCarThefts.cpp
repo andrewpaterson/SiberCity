@@ -118,7 +118,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 		}
 		if (bSeen && !bTold)
 		{
-			pcPeople->AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_CarTheft, sCrime.uiAgainst);
+			pcPeople->GetCases()->AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_CarTheft, sCrime.uiAgainst);
 			bTold = true;
 		}
 		uiTraffic = pcPeople->GetDrives()->GetTraffic(sCrime.uiWhat);
@@ -127,7 +127,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 			continue;
 		}
 		psSeen->iWrong += (pcPeople->GetDrives()->GetDriver(sCrime.uiWhat) == sCrime.uiWho) ? 0 : 1;
-		psSeen->iWrong += (pcPeople->FindCaseOf(sCrime.uiWho, CS_Caught) == NULL) ? 0 : 1;		//Not while it goes.
+		psSeen->iWrong += (pcPeople->GetCases()->FindOf(sCrime.uiWho, CS_Caught) == NULL) ? 0 : 1;		//Not while it goes.
 		bChased = bChased || pcPeople->GetStolenCars()->IsDrivingAway(sCrime.uiWho);
 		bFled = bFled || pSimulation->GetTraffic()->GetVehicle(uiTraffic)->bFlees;
 	}

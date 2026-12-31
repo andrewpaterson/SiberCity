@@ -102,9 +102,9 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 		{
 			continue;
 		}
-		uiWitness = pcPeople->FindWitness(uiWho, uiFrom);
+		uiWitness = pcPeople->GetCases()->FindWitness(uiWho, uiFrom);
 		iWrong += ((uiWitness == uiWho) || (uiWitness == uiFrom)) ? 1 : 0;
-		iThefts += (pcPeople->AddReport(uiWho, uiFrom, CK_Theft, uiFrom) && pcPeople->AddReport(uiWho, uiFrom, CK_Theft, uiFrom)) ? 1 : 0;
+		iThefts += (pcPeople->GetCases()->AddReport(uiWho, uiFrom, CK_Theft, uiFrom) && pcPeople->GetCases()->AddReport(uiWho, uiFrom, CK_Theft, uiFrom)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	return iThefts;
@@ -129,9 +129,9 @@ static void CheckEscorts(CCityBehaviour* pcPeople, CArrayTemplate<bool>* pabTher
 	bool			bNear;
 
 	pcWalkers = pcPeople->GetWalkers();
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		psCase = pcPeople->GetCase(ui);
+		psCase = pcPeople->GetCases()->Get(ui);
 		pbThere = pabThere->Get(psCase->uiWho);
 		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
 		{
@@ -159,9 +159,9 @@ static void CheckChases(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiLa
 	uint8	ui;
 	bool	bBusy;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		psCase = pcPeople->GetCase(ui);
+		psCase = pcPeople->GetCases()->Get(ui);
 		uiOfficer = psCase->uiOfficer;
 		puiLate = pauiLate->Get(psCase->uiWho);
 		if (psCase->uiState != CS_Sent)
@@ -249,11 +249,11 @@ static void TestCityThefts(CCity* pcCity)
 			CheckChases(pcPeople, &auiLate, &iChased, &uiLatest);
 			CheckEscorts(pcPeople, &abThere, &auiWalked, &iBeside, &iNear, &iSlides);
 		}
-		uiMost = (pcPeople->NumCases() > uiMost) ? pcPeople->NumCases() : uiMost;
+		uiMost = (pcPeople->GetCases()->Num() > uiMost) ? pcPeople->GetCases()->Num() : uiMost;
 		uiHeld = BEHAVIOUR_NONE;
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			uiHeld = pcPeople->IsLockedUp(uiWho) ? uiWho : uiHeld;
+			uiHeld = pcPeople->GetCases()->IsLockedUp(uiWho) ? uiWho : uiHeld;
 		}
 	}
 	AssertTrue(uiMost > 0);
@@ -275,11 +275,11 @@ static void TestCityThefts(CCity* pcCity)
 		}
 		AssertTrue(uiSpot != HOME_SPOTS_NONE);
 		iTaken = 0;
-		for (ui = 0; ui < pcPeople->NumCases(); ui++)
+		for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 		{
-			iTaken += (pcPeople->GetCase((uint8)ui)->uiState == CS_Caught) ? 1 : 0;
+			iTaken += (pcPeople->GetCases()->Get((uint8)ui)->uiState == CS_Caught) ? 1 : 0;
 		}
-		AssertBool(iTaken < iCells, pcPeople->FindCell(uiHeld, &sCell, false));
+		AssertBool(iTaken < iCells, pcPeople->GetCases()->FindCell(uiHeld, &sCell, false));
 		AssertTrue((iTaken >= iCells) || !sCell.Is(sPlace));
 		AssertTrue(pcPeople->IsServed(uiHeld));
 		AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiHeld, &sShown));

@@ -344,11 +344,11 @@ void CCityProtection::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiK
 		psShop->uiPays = (uint8)((mpcPeople->Random(0, 99) < GIVES_IN) ? 1 : 0);
 		mpcPeople->GetMoney()->PayPlace(mpcPeople, psShop->uiShop, -SMASHED);
 		mpcPeople->GetMoney()->PayAway(SMASHED);
-		mpcPeople->AddCase(uiWho, uiKeeper, CK_Protection, true);
+		mpcPeople->GetCases()->Add(uiWho, uiKeeper, CK_Protection, true);
 		return;
 	}
 	psShop->uiPays = 1;
-	mpcPeople->AddCase(uiWho, uiKeeper, CK_Protection, true);
+	mpcPeople->GetCases()->Add(uiWho, uiKeeper, CK_Protection, true);
 	mpcPeople->GetFights()->Start(uiWho, uiKeeper);
 }
 

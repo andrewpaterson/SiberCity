@@ -78,9 +78,9 @@ void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArr
 	SCase*						psCase;
 	uint8						ui;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		psCase = pcPeople->GetCase(ui);
+		psCase = pcPeople->GetCases()->Get(ui);
 		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
 		{
 			pszDest->Append(aszFor[psCase->uiKind]);
@@ -278,11 +278,11 @@ bool IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho)
 {
 	uint8	ui;
 
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		if ((pcPeople->GetCase(ui)->uiWho == uiWho) && (pcPeople->GetCase(ui)->uiState == CS_Caught))
+		if ((pcPeople->GetCases()->Get(ui)->uiWho == uiWho) && (pcPeople->GetCases()->Get(ui)->uiState == CS_Caught))
 		{
-			return pcPeople->GetCase(ui)->uiDays != 0;
+			return pcPeople->GetCases()->Get(ui)->uiDays != 0;
 		}
 	}
 	return false;

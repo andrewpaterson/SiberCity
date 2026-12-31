@@ -211,7 +211,7 @@ uint16 CGivenLifts::GetLiftVehicle(uint16 uiWho)
 
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld)
 	{
-		return mpcPeople->GetHeldIn(uiWho);
+		return mpcPeople->GetCases()->GetHeldIn(uiWho);
 	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_Job)
 	{

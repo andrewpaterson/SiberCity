@@ -241,7 +241,7 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 		if ((psJob != NULL) && (psJob->uiState == JS_GoesIn) && !bIn)
 		{
 			//Only as they go in: one who's caught later is fined and has no case any more, if there's no cell for them.
-			AssertTrue((uiLeads == BEHAVIOUR_NONE) || (pcPeople->FindCaseOf(uiLeads, CS_Told) != NULL) || (pcPeople->FindCaseOf(uiLeads, CS_Sent) != NULL));
+			AssertTrue((uiLeads == BEHAVIOUR_NONE) || (pcPeople->GetCases()->FindOf(uiLeads, CS_Told) != NULL) || (pcPeople->GetCases()->FindOf(uiLeads, CS_Sent) != NULL));
 			iTold++;
 		}
 		bIn = (psJob != NULL) && (psJob->uiState >= JS_GoesIn);

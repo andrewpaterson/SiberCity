@@ -568,7 +568,7 @@ void CCityVisitors::GoAway(SCityVisitor* psVisitor)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant)
 {
-	if (FindPolice(uiWho, psWant))
+	if (GetCases()->FindPolice(uiWho, psWant))
 	{
 		return;
 	}

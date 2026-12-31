@@ -251,7 +251,7 @@ static bool FindShooter(CCityBehaviour* pcPeople, uint16* puiWho, uint16* puiAt)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->GetWeapons()->MayBeAttacked(uiWho) || (pcPeople->GetWeapons()->Get(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho) || IsDressOfLaw(pcPeople->GetPerson(uiWho)->uiDress))
+		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->GetWeapons()->MayBeAttacked(uiWho) || (pcPeople->GetWeapons()->Get(uiWho) != WE_None) || pcPeople->GetCases()->IsLockedUp(uiWho) || IsDressOfLaw(pcPeople->GetPerson(uiWho)->uiDress))
 		{
 			continue;
 		}

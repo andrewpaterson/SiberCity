@@ -535,7 +535,7 @@ bool CCityBehaviour::IsCrewOut(uint16 uiVehicle)
 	for (i = 0; i < VEHICLE_SHIFTS; i++)
 	{
 		uiWho = GetCrewOf(uiVehicle, i);
-		if ((uiWho != BEHAVIOUR_NONE) && IsSent(uiWho))
+		if ((uiWho != BEHAVIOUR_NONE) && GetCases()->IsSent(uiWho))
 		{
 			return true;
 		}

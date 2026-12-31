@@ -138,7 +138,7 @@ void CCityBehaviour::MakeAppointments(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::MayMeet(uint16 uiWho)
 {
-	return (GetCreature(uiWho)->uiAge == CAG_Grown) && GetWork()->IsJob(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !IsLockedUp(uiWho) && (GetAppointment(uiWho)->uiWith == BEHAVIOUR_NONE);
+	return (GetCreature(uiWho)->uiAge == CAG_Grown) && GetWork()->IsJob(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !GetCases()->IsLockedUp(uiWho) && (GetAppointment(uiWho)->uiWith == BEHAVIOUR_NONE);
 }
 
 

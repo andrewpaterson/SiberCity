@@ -35,8 +35,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DARK_UNTIL			(6 * 60)
 #define DAYS_WELL_MOST		120		//They're ill on one day in this where the air's clean,
 #define DAYS_WELL_LEAST		30		//and in this where it couldn't be worse.
-#define CRIME_THEFT			60		//Of 255, what a square's known for after one.
-#define CRIME_FIGHT			85
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -197,13 +195,3 @@ uint8 CCityBehaviour::GetDaysWell(uint16 uiWho)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TroubleAt(SPlace sPlace, uint8 uiKind)
-{
-	mcLayers.AddCrime(GetPlaceCell(sPlace), ((uiKind == CK_Theft) || (uiKind == CK_ShopTheft) || (uiKind == CK_Burglary) || (uiKind == CK_CarTheft)) ? CRIME_THEFT : CRIME_FIGHT);
-	TellPaths();
-}

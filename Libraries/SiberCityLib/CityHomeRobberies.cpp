@@ -254,7 +254,7 @@ uint8 CCityBehaviour::OpenForJob(SJob* psJob)
 		uiHears = FindWhoHears(&sCrime);
 		if (uiHears != BEHAVIOUR_NONE)
 		{
-			AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_HomeRobbery, uiHears);
+			GetCases()->AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_HomeRobbery, uiHears);
 		}
 	}
 	return uiHow;

@@ -45,9 +45,9 @@ static int32 CountShopCases(CCityBehaviour* pcPeople)
 	int32	iCases;
 
 	iCases = 0;
-	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	for (ui = 0; ui < pcPeople->GetCases()->Num(); ui++)
 	{
-		iCases += (pcPeople->GetCase(ui)->uiKind == CK_Protection) ? 1 : 0;
+		iCases += (pcPeople->GetCases()->Get(ui)->uiKind == CK_Protection) ? 1 : 0;
 	}
 	return iCases;
 }

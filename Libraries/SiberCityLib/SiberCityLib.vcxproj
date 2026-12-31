@@ -200,6 +200,7 @@
     <ClCompile Include="CityRoomAir.cpp" />
     <ClCompile Include="CityAiring.cpp" />
     <ClCompile Include="CityCarOrders.cpp" />
+    <ClCompile Include="CityCases.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
     <ClCompile Include="CityFoundingFamilies.cpp" />
@@ -430,6 +431,7 @@
     <ClInclude Include="CityAir.h" />
     <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="CityCarThefts.h" />
+    <ClInclude Include="CityCases.h" />
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />

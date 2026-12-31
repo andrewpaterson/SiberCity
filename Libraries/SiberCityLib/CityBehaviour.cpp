@@ -133,6 +133,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcGrief = NewMalloc<CCityGrief>();
 	mpcLosing = NewMalloc<CCityLosing>();
 	mpcWork = NewMalloc<CCityWork>();
+	mpcCases = NewMalloc<CCityCases>();
 	CPersonWorld::NewTopics();
 }
 
@@ -463,6 +464,7 @@ CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
 CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
 CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mpcLosing; }
 CCityWork* CCityBehaviour::GetWork(void) { return (CCityWork*)mpcWork; }
+CCityCases* CCityBehaviour::GetCases(void) { return (CCityCases*)mpcCases; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -1394,7 +1396,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		bMine = mcStanding.Take(uiWho, sMine);
 	}
 	bCompany = (psStep != NULL) && (IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
-	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!GetWork()->IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !IsLockedUp(uiWho);
+	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!GetWork()->IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !GetCases()->IsLockedUp(uiWho);
 	iApart = 1;
 	if (bIdle || bCompany || (bAnywhere && (psStep->uiAt == AT_Found) && (psDoing->uiFound == ITEM_NONE)))
 	{
@@ -2288,7 +2290,7 @@ bool CCityBehaviour::IsServed(uint16 uiWho)
 	SDoing*	psDoing;
 
 	psDoing = mpSteps->Get(uiWho);
-	if (((psDoing->sWant.uiTask == PTA_LieInWard) && (psDoing->uiStep >= IN_BED_STEP)) || IsLockedUp(uiWho))
+	if (((psDoing->sWant.uiTask == PTA_LieInWard) && (psDoing->uiStep >= IN_BED_STEP)) || GetCases()->IsLockedUp(uiWho))
 	{
 		return true;
 	}
