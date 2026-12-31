@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's 20, 21, 22 and the part of 19 that changes no picture.  Not pushed.  The work is on the
+Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's but for the three faults of step 19 that change pictures.  Not pushed.  The work is on the
 branch bigclasses, in both repositories
-Next: step 23, the species' tables.
+Next: step 19's three faults that change pictures, once the trees' plan is done.
 Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
 
 # ProceduralLib and the big classes
@@ -136,10 +136,11 @@ classes have theirs as parts.
 21. One struct for a cell of the isosurface (corners, distances, case, crossings), which marching cubes, dual contouring and the octree each work out now.
 22. Small things shared: BaseLib's `Deg2Rad` for six private macros; one way to hand on the flag that stops a generator; the numbers that say what a random
     draw is for in one enum, where two are both 1200 now.
-23. The species' tables: bark forms with names (30 forms among 57 trees' barks), a flower's centre only where it has one, and a test that every value is in
-    its setting's range and isn't its default.
-24. Pages and comments that say other than the code, about a dozen, put right as each area is touched (growth.md's "half as much again" for 1.6, wood.md's
-    two slots for four, behaviour.md's times of a fight).
+23. Built 2026-12-31: the barks' 40 forms have names (`SSolidBarkForm`), and the common ones are shared.  A flower has a centre's material only where it has a
+    centre.  97 values that were their setting's default are gone.  Spinifex's and feather grass's leaves are 0.02 wide in their tables, as they're drawn, with
+    the 0.014 and 0.012 that they should be beside them.  A test keeps every value in its range, said once, and not the default.
+24. Built 2026-12-31: some thirty places where a page or a comment said other than the code are put right, most on behaviour.md, where the names of methods that the
+    topics have now were the old ones.
 
 ## Left out
 - A library of their own for the Behaviour, Creature and Person files (26,700 of ProceduralLib's 49,000 lines, which include nothing of the rest and which only
