@@ -135,31 +135,31 @@ static void TestInquiries(Ptr<CCitySimulation> pSimulation)
 	pcPeople = pSimulation->GetBehaviour();
 	uiMember = pcPeople->GetGang(0)->uiLeader;
 	uiWitness = FindAnybody(pcPeople, false, (uint16)-1);
-	uiBefore = pcPeople->NumInquiries();
+	uiBefore = pcPeople->GetInquiries()->Num();
 	for (ui = 0; ui < LAW_TEST_KILLINGS; ui++)
 	{
 		uiWitness = FindAnybody(pcPeople, false, (uint16)(uiWitness + 50));
-		pcPeople->AddInquiry(uiMember, BEHAVIOUR_NONE, uiWitness);
+		pcPeople->GetInquiries()->Add(uiMember, BEHAVIOUR_NONE, uiWitness);
 	}
-	AssertInt((int)uiBefore + LAW_TEST_KILLINGS, (int)pcPeople->NumInquiries());
+	AssertInt((int)uiBefore + LAW_TEST_KILLINGS, (int)pcPeople->GetInquiries()->Num());
 	iSent = 0;
 	for (iMinute = 0; iMinute < 5 * 60; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		for (ui = 0; ui < pcPeople->NumInquiries(); ui++)
+		for (ui = 0; ui < pcPeople->GetInquiries()->Num(); ui++)
 		{
-			if (pcPeople->GetInquiry(ui)->uiDetective != BEHAVIOUR_NONE)
+			if (pcPeople->GetInquiries()->Get(ui)->uiDetective != BEHAVIOUR_NONE)
 			{
-				AssertInt(PTA_AskRound, pcPeople->GetTaskOf(pcPeople->GetInquiry(ui)->uiDetective));
+				AssertInt(PTA_AskRound, pcPeople->GetTaskOf(pcPeople->GetInquiries()->Get(ui)->uiDetective));
 				iSent++;
 			}
 		}
 	}
-	gcLogger.Info2("Detectives were off asking for ", IntToString(iSent), " minutes, and ", IntToString((int)pcPeople->NumInquiries()), " killings are still asked about", NULL);
+	gcLogger.Info2("Detectives were off asking for ", IntToString(iSent), " minutes, and ", IntToString((int)pcPeople->GetInquiries()->Num()), " killings are still asked about", NULL);
 	AssertTrue(iSent > 0);
-	for (ui = 0; ui < pcPeople->NumInquiries(); ui++)
+	for (ui = 0; ui < pcPeople->GetInquiries()->Num(); ui++)
 	{
-		AssertInt(pcPeople->GetDay(), pcPeople->GetInquiry(ui)->uiLast);
+		AssertInt(pcPeople->GetDay(), pcPeople->GetInquiries()->Get(ui)->uiLast);
 	}
 }
 
