@@ -25,6 +25,7 @@ along with Codaphela TrafficStress.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/VehicleColours.h"
 #include "TestCityHelpers.h"
