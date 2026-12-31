@@ -29,12 +29,19 @@ class CCityThreads;
 class CIndoorWays;
 
 
-//A door between a building and the street, or a gap in the fence round it.
+//A door between a building and the street, a gap in the fence round it, or a whole side that's open, which can be gone through anywhere.
 struct SStreetDoor
 {
 	SInt32Vec2	sInside;		//The fine cell someone's at when they've come in,
-	SInt32Vec2	sOutside;		//and the game cell outside.
+	SInt32Vec2	sOutside;		//and the game cell outside: both in its middle.
 	uint16		uiPart;			//The first of the doors that can be walked to from it without going out.
+	uint8		uiSide;			//The ECitySide that the street's on,
+	uint16		uiBefore;		//and how many more game cells it's as wide as to the north or the west of its middle,
+	uint16		uiAfter;		//and to the south or the east.
+
+	int32		GetAlong(SInt32Vec2 sCell) const;
+	SInt32Vec2	GetInside(int32 iAlong) const;
+	SInt32Vec2	GetOutside(int32 iAlong) const;
 };
 
 

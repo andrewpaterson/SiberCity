@@ -522,6 +522,42 @@ int32 CIndoorWays::GetFar(SPlace sFrom, SPlace sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, by way of the stair or the lift that they'd go by, which may be off to one side.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CIndoorWays::GetFarByStair(SPlace sFrom, SPlace sTo)
+{
+	SInt32Vec2	sFoot;
+	uint16		uiCore;
+	int32		iFar;
+
+	iFar = GetFar(sFrom, sTo);
+	uiCore = (GetPlaceStorey(sFrom) != GetPlaceStorey(sTo)) ? GetCoreOf((GetPlaceStorey(sFrom) > GetPlaceStorey(sTo)) ? sFrom : sTo) : (uint16)CITY_NONE;
+	if (uiCore == CITY_NONE)
+	{
+		return iFar;
+	}
+	sFoot = GetStairFoot(GetCore(uiCore));
+	return iFar - GetCellsApart(GetPlaceFine(sFrom), GetPlaceFine(sTo)) + GetCellsApart(GetPlaceFine(sFrom), sFoot) + GetCellsApart(sFoot, GetPlaceFine(sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever's somewhere sets off from on the ground storey: the foot of their stair, if they're upstairs.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CIndoorWays::GetGroundFine(SPlace sPlace)
+{
+	uint16	uiCore;
+
+	uiCore = (GetPlaceStorey(sPlace) != 0) ? GetCoreOf(sPlace) : (uint16)CITY_NONE;
+	return (uiCore != CITY_NONE) ? GetStairFoot(GetCore(uiCore)) : GetPlaceFine(sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // On foot to a place, as a step of a way indoors.
 //
 //////////////////////////////////////////////////////////////////////////

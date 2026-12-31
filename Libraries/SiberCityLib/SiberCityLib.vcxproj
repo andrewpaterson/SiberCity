@@ -308,6 +308,7 @@
     <ClCompile Include="PeopleMovers.cpp" />
     <ClCompile Include="PictureWalls.cpp" />
     <ClCompile Include="PicturePainting.cpp" />
+    <ClCompile Include="DoorDetours.cpp" />
     <ClCompile Include="FootMeasures.cpp" />
     <ClCompile Include="FootRoom.cpp" />
     <ClCompile Include="VehicleSales.cpp" />
@@ -595,6 +596,7 @@
     <ClInclude Include="SeenMovers.h" />
     <ClInclude Include="PictureWalls.h" />
     <ClInclude Include="PicturePainting.h" />
+    <ClInclude Include="DoorDetours.h" />
     <ClInclude Include="FootMeasures.h" />
     <ClInclude Include="FootRoom.h" />
     <ClInclude Include="FoundingVehicles.h" />

@@ -40,6 +40,7 @@ void CFootPaths::Init(void)
 	mpcGrid = NULL;
 	msSize.Init(0, 0);
 	mauiWalkable.Init();
+	mauiKept.Init();
 	mauiSteps.Init();
 	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
@@ -81,6 +82,7 @@ void CFootPaths::Kill(void)
 		masSearches[i].auiSearch.Kill();
 	}
 	mauiSteps.Kill();
+	mauiKept.Kill();
 	mauiWalkable.Kill();
 }
 
@@ -88,7 +90,7 @@ void CFootPaths::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Pavements and alleys but for where there's no way past what stands there,
-// crossings, and yards where nothing's in the way.  The layout and the grid
+// crossings, and yards and the ground under the motorway where nothing's in the way.  The layout and the grid
 // outlive it.  pcThreads, if there are any, are only for making it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -114,13 +116,14 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pc
 	mauiMarked.AddNum(uiCells);
 	mauiMarked.Zero();
 	mcRoom.Make();
+	FindKept();
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
 		{
 			psCell = pcLayout->GetCell(x, y);
 			bWalkable = (((psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley)) && mcRoom.HasSpot(x, y)) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0);
-			if (IsYard(x, y))
+			if (IsYard(x, y) || IsUnderMotorway(x, y))
 			{
 				bWalkable = mcRoom.IsClear(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2);
 			}
@@ -129,6 +132,31 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pc
 	}
 	mcRoom.Fill(pcThreads);
 	FindSteps();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which lots have a parking place on them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindKept(void)
+{
+	SParkingPlace*	psPlace;
+	SLayoutCell*	psCell;
+	size			ui;
+
+	mauiKept.AddNum(mpcLayout->GetLots()->NumElements());
+	mauiKept.Zero();
+	for (ui = 0; ui < mpcGrid->GetParking()->NumElements(); ui++)
+	{
+		psPlace = mpcGrid->GetParking()->Get(ui);
+		psCell = mpcLayout->GetCell(psPlace->uiX, psPlace->uiY);
+		if (psCell->uiLot != CITY_NONE)
+		{
+			*mauiKept.Get(psCell->uiLot) = 1;
+		}
+	}
 }
 
 
@@ -371,6 +399,24 @@ bool CFootPaths::IsYard(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The ground under the motorway, where no vehicles are kept: open to anybody too.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsUnderMotorway(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	if (!mpcLayout->IsInside(x, y))
+	{
+		return false;
+	}
+	psCell = mpcLayout->GetCell(x, y);
+	return (psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Undercroft) && (*mauiKept.Get(psCell->uiLot) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the ground of two cells side by side is near enough in height to
 // step from one to the other: a yard's may not be.
 //
@@ -427,6 +473,14 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How long the last way is that was found on this thread, in fine cells, with what's shunned on it counted as more.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootPaths::GetFoundFar(void) { return GetSearch()->iFar * PATTERN_SIZE / WAY_SIDE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether somebody who shuns as much as that keeps off a game cell.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -469,6 +523,7 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 	//A cell is marked when it's looked at, not when it's found, as a shorter way to it may be found first.
 	psSearch = GetSearch();
 	psSearch->uiSearch++;
+	psSearch->iFar = GetLeastFar(sFrom.x - sTo.x, sFrom.y - sTo.y);
 	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
 	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * WAY_SIDES;
 	iNow = 0;
@@ -485,6 +540,7 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 			{
 				return false;
 			}
+			psSearch->iFar++;
 			iNow = (iNow + 1) % WAY_COSTS;
 		}
 		psSearch->aauiFound[iNow].Pop(&uiFound);

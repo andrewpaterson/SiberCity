@@ -29,6 +29,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define TEST_OPEN_WAYS		100		//Of each kind of ground.
+#define TEST_DETOUR_FAR		32		//Game cells: how far from a door CDoorDetours looks.
+#define TEST_OPEN_FAR		24		//Game cells.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Each part of a trip begins where the one before it ends, or on the other
@@ -309,6 +314,454 @@ static void TestRoutesInOneLot(STestCity* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In a straight line, in 16ths of what they're in.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetStraightFar(SInt32Vec2 sOne, SInt32Vec2 sOther)
+{
+	int64	iX;
+	int64	iY;
+
+	iX = sOne.x - sOther.x;
+	iY = sOne.y - sOther.y;
+	return (int32)SquareRoot((iX * iX + iY * iY) * 256);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a trip is on foot, in fine cells, as it's walked.  -1 if a part of it has no way.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetRouteFar(STestCity* psCity, CArrayTemplate<SRouteLeg>* pasRoute)
+{
+	CArrayTemplate<SInt32Vec2>	asWay;
+	CArrayTemplate<SIndoorStep>	asSteps;
+	SRouteLeg*					psLeg;
+	SInt32Vec2					sAt;
+	size						ui;
+	size						uiStep;
+	int32						iFar;
+
+	asWay.Init();
+	asSteps.Init();
+	iFar = 0;
+	for (ui = 0; (ui < pasRoute->NumElements()) && (iFar >= 0); ui++)
+	{
+		psLeg = pasRoute->Get(ui);
+		if (psLeg->uiKind == RL_Street)
+		{
+			iFar = psCity->cPaths.FindWay(&asWay, GetPlaceCell(psLeg->sFrom), GetPlaceCell(psLeg->sTo)) ? iFar + psCity->cPaths.GetFoundFar() : -1;
+		}
+		else if (psLeg->uiKind == RL_Over)
+		{
+			iFar += GetCellsApart(GetPlaceFine(psLeg->sFrom), GetPlaceFine(psLeg->sTo));
+		}
+		else if (psCity->cWays.FindWay(&asSteps, psLeg->sFrom, psLeg->sTo))
+		{
+			sAt = GetPlaceFine(psLeg->sFrom);
+			for (uiStep = 0; uiStep < asSteps.NumElements(); uiStep++)
+			{
+				iFar += GetStraightFar(sAt, asSteps.Get(uiStep)->sPlace) / 16;
+				sAt = asSteps.Get(uiStep)->sPlace;
+			}
+		}
+		else
+		{
+			iFar = -1;
+		}
+	}
+	asSteps.Kill();
+	asWay.Kill();
+	return iFar;
+}
+
+
+/** Hardly anybody walks any further than they would by the middle of the door that's nearest their own room at each end, and many go by another of their building's
+because it's shorter. **/
+static void TestShortestDoors(STestCity* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CArrayTemplate<SRouteLeg>	asPlain;
+	CArrayTemplate<SPlace>		asPlaces;
+	SRouteLeg					sLeg;
+	SCityRoom*					psRoom;
+	SPlace						sPlace;
+	SPlace						sFrom;
+	SPlace						sTo;
+	uint16						uiOut;
+	uint16						uiIn;
+	size						ui;
+	size						uiOther;
+	int32						iTried;
+	int32						iLonger;
+	int32						iShorter;
+	int32						iFar;
+	int32						iPlain;
+	int64						iAll;
+	int64						iAllPlain;
+
+	asRoute.Init();
+	asPlain.Init();
+	asPlaces.Init();
+	for (ui = 0; ui < psCity->cCity.GetRooms()->NumRooms(); ui += 11)
+	{
+		psRoom = psCity->cCity.GetRooms()->GetRoom(ui);
+		sPlace = MakeCityPlace(SInt32Vec2((psRoom->uiX * 2 + psRoom->uiWidth) * PATTERN_SIZE / 2, (psRoom->uiY * 2 + psRoom->uiDepth) * PATTERN_SIZE / 2), psRoom->uiStorey);
+		if ((psCity->cWays.GetDoors()->GetDoorOf(sPlace) != CITY_NONE) && psCity->cWays.GetFloors()->CanStand(sPlace))
+		{
+			asPlaces.Add(&sPlace);
+		}
+	}
+	iTried = 0;
+	iAll = 0;
+	iAllPlain = 0;
+	iLonger = 0;
+	iShorter = 0;
+	for (ui = 0; ui < asPlaces.NumElements(); ui++)
+	{
+		uiOther = (ui * 31 + 17) % asPlaces.NumElements();
+		sFrom = *asPlaces.Get(ui);
+		sTo = *asPlaces.Get(uiOther);
+		if (psCity->cWays.IsSameLot(sFrom, sTo))
+		{
+			continue;
+		}
+		uiOut = psCity->cWays.GetDoors()->GetDoorOf(sFrom);
+		uiIn = psCity->cWays.GetDoors()->GetDoorOf(sTo);
+		asPlain.ReInit();
+		memset(&sLeg, 0, sizeof(SRouteLeg));
+		sLeg.uiKind = RL_Indoors;
+		sLeg.sFrom = sFrom;
+		sLeg.sTo = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiOut)->sInside, 0);
+		asPlain.Add(&sLeg);
+		sLeg.uiKind = RL_Street;
+		sLeg.sFrom = GetStreetPlace(psCity->cWays.GetDoors()->Get(uiOut)->sOutside);
+		sLeg.sTo = GetStreetPlace(psCity->cWays.GetDoors()->Get(uiIn)->sOutside);
+		asPlain.Add(&sLeg);
+		sLeg.uiKind = RL_Indoors;
+		sLeg.sFrom = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiIn)->sInside, 0);
+		sLeg.sTo = sTo;
+		asPlain.Add(&sLeg);
+		iPlain = GetRouteFar(psCity, &asPlain);
+
+		psCity->cRoutes.Plan(&asRoute, sFrom, sTo, true);
+		AssertInt(0, CountBreaks(&asRoute, sFrom, sTo));
+		iFar = GetRouteFar(psCity, &asRoute);
+		if ((iFar >= 0) && (iPlain >= 0))
+		{
+			iTried++;
+			iLonger += (iFar > iPlain + iPlain / 20 + PATTERN_SIZE) ? 1 : 0;
+			iAll += iFar;
+			iAllPlain += iPlain;
+			iShorter += (iFar < iPlain) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2("From room to room of the city: ", IntToString(iTried), " ways, ", IntToString(iShorter), " of them shorter than by the nearest doors and ", IntToString(iLonger), " longer, ", IntToString((int32)(iAll * 1000 / iAllPlain)), " thousandths as far", NULL);
+	AssertTrue(iTried > 200);
+	AssertTrue(iLonger * 30 <= iTried);		//A long trip goes by what its way's likely to be: out of a big block that's shut on one side it may be far round.
+	AssertTrue(iShorter * 4 > iTried);
+	AssertTrue(iAll * 100 < iAllPlain * 99);
+	asPlaces.Kill();
+	asPlain.Kill();
+	asRoute.Kill();
+}
+
+
+/** Whoever's upstairs goes by the nearest of the stairs that come to their floor, but for the few rooms that it can't be got to from. **/
+static void TestNearestStair(STestCity* psCity)
+{
+	SLotRooms*	psLot;
+	SCityRoom*	psRoom;
+	uint16		uiCore;
+	uint16		uiOwn;
+	size		uiLot;
+	size		uiRoom;
+	size		ui;
+	int32		iRooms;
+	int32		iFurther;
+	int32		iOwn;
+	SInt32Vec2	sMiddle;
+
+	iRooms = 0;
+	iFurther = 0;
+	for (uiLot = 0; uiLot < psCity->cCity.GetRooms()->NumLots(); uiLot++)
+	{
+		psLot = psCity->cCity.GetRooms()->GetLot(uiLot);
+		if ((psLot->uiFirstCell == UINT32_MAX) || (psLot->uiCores < 2))
+		{
+			continue;
+		}
+		for (uiRoom = psLot->uiFirstRoom; uiRoom < (size)psLot->uiFirstRoom + psLot->uiRooms; uiRoom++)
+		{
+			psRoom = psCity->cCity.GetRooms()->GetRoom(uiRoom);
+			uiOwn = psCity->cWays.GetDoors()->GetRoomWay(uiRoom)->uiCore;
+			if ((psRoom->uiStorey == 0) || (uiOwn == CITY_NONE))
+			{
+				continue;
+			}
+			sMiddle.Init((psRoom->uiX * 2 + psRoom->uiWidth) * PATTERN_SIZE / 2, (psRoom->uiY * 2 + psRoom->uiDepth) * PATTERN_SIZE / 2);
+			iOwn = GetCellsApart(sMiddle, GetStairFoot(psCity->cCity.GetRooms()->GetCore(uiOwn)));
+			iRooms++;
+			for (ui = uiRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
+			{
+				//Another room of the same floor shows which stairs come to it.
+				uiCore = psCity->cWays.GetDoors()->GetRoomWay(ui)->uiCore;
+				if ((psCity->cCity.GetRooms()->GetRoom(ui)->uiStorey == psRoom->uiStorey) && (uiCore != CITY_NONE) && (GetCellsApart(sMiddle, GetStairFoot(psCity->cCity.GetRooms()->GetCore(uiCore))) < iOwn))
+				{
+					iFurther++;
+					break;
+				}
+			}
+		}
+	}
+	gcLogger.Info2("Upstairs: ", IntToString(iRooms), " rooms with stairs to choose from, ", IntToString(iFurther), " that don't go by the nearest", NULL);
+	AssertTrue(iRooms > 20);
+	AssertTrue(iFurther * 5 <= iRooms);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's air all along a straight line over level ground, wide enough for somebody, and no road.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOpenAllAlong(STestCity* psCity, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sAt;
+	int32		iSteps;
+	int32		iHigh;
+	int32		iBeside;
+	int32		i;
+	int32		z;
+
+	iSteps = GetLongerWay(sFrom, sTo) * 2;
+	iHigh = psCity->cCity.GetGrid()->GetGroundHeight(sFrom.x >> PATTERN_SHIFT, sFrom.y >> PATTERN_SHIFT);
+	for (i = 0; i <= iSteps; i++)
+	{
+		for (iBeside = 0; iBeside < 9; iBeside++)
+		{
+			sAt.Init(sFrom.x + (sTo.x - sFrom.x) * i / iSteps + iBeside % 3 - 1, sFrom.y + (sTo.y - sFrom.y) * i / iSteps + iBeside / 3 - 1);
+			if (!psCity->cCity.GetLayout()->IsInside(sAt.x >> PATTERN_SHIFT, sAt.y >> PATTERN_SHIFT) || psCity->cPaths.GetRoom()->IsRoad(sAt.x >> PATTERN_SHIFT, sAt.y >> PATTERN_SHIFT))
+			{
+				return false;
+			}
+			if (psCity->cCity.GetGrid()->GetGroundHeight(sAt.x >> PATTERN_SHIFT, sAt.y >> PATTERN_SHIFT) != iHigh)
+			{
+				return false;
+			}
+			for (z = PROP_FOOT; z < PERSON_HEIGHT; z++)
+			{
+				if (psCity->cCity.GetGrid()->GetKind(sAt.x, sAt.y, iHigh + z) != FK_Air)
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far somebody really walks from one place to another, in 16ths of WALK_UNITS, and how far it is straight.  False if they don't get there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool WalkBetween(CCityWalkers* pcWalkers, SPlace sFrom, SPlace sTo, int32* piWalked, int32* piStraight)
+{
+	SInt32Vec2	sFirst;
+	SInt32Vec2	sLast;
+	int32		iTicks;
+	bool		bThere;
+
+	*piWalked = 0;
+	pcWalkers->SetShown(GetPlaceCell(sFrom), 4 * TEST_OPEN_FAR);
+	pcWalkers->Start(0, sFrom, sTo);
+	bThere = pcWalkers->Advance(0, 1);
+	sFirst = GetFlat(pcWalkers->Get(0)->sPlace);
+	sLast = sFirst;
+	for (iTicks = 0; !bThere && (iTicks < 6000); iTicks++)
+	{
+		bThere = pcWalkers->Advance(0, 1);
+		*piWalked += GetStraightFar(GetFlat(pcWalkers->Get(0)->sPlace), sLast);
+		sLast = GetFlat(pcWalkers->Get(0)->sPlace);
+	}
+	*piStraight = GetStraightFar(sFirst, sLast);
+	bThere = bThere && (GetCellsApart(GetPlaceCell(pcWalkers->GetPlace(0)), GetPlaceCell(sTo)) == 0);
+	pcWalkers->Stop(0);
+	return bThere;
+}
+
+
+/** What's said of how much longer the ways from a door are than they look is never more than the way to anywhere over there really is, and some doors are far round. **/
+static void TestDoorDetours(STestCity* psCity)
+{
+	CDoorDetours				cDetours;
+	CArrayTemplate<SInt32Vec2>	asWay;
+	SInt32Vec2					sStreet;
+	SInt32Vec2					sTo;
+	size						ui;
+	size						uiWay;
+	bool						bNear;
+	int32						iTried;
+	int32						iTooLong;
+	int32						iRound;
+	int32						iLonger;
+	int32						iAlong;
+	int32						i;
+
+	asWay.Init();
+	cDetours.Init();
+	cDetours.Make(&psCity->cPaths, &psCity->cWays, psCity->cCity.GetRooms());
+	iTried = 0;
+	iTooLong = 0;
+	iRound = 0;
+	for (ui = 0; ui < psCity->cWays.GetDoors()->NumDoors(); ui += 7)
+	{
+		sStreet = psCity->cWays.GetDoors()->Get(ui)->sOutside;
+		for (i = 0; i < TEST_DETOUR_FAR * 4; i++)
+		{
+			//All the way round it, that far off.
+			iAlong = i % TEST_DETOUR_FAR;
+			switch (i / TEST_DETOUR_FAR)
+			{
+			case 0:		sTo.Init(sStreet.x + TEST_DETOUR_FAR - iAlong, sStreet.y + iAlong); break;
+			case 1:		sTo.Init(sStreet.x - iAlong, sStreet.y + TEST_DETOUR_FAR - iAlong); break;
+			case 2:		sTo.Init(sStreet.x - TEST_DETOUR_FAR + iAlong, sStreet.y - iAlong); break;
+			default:	sTo.Init(sStreet.x + iAlong, sStreet.y - TEST_DETOUR_FAR + iAlong); break;
+			}
+			iLonger = cDetours.GetLonger((uint16)ui, sTo);
+			iRound += (iLonger >= TEST_DETOUR_FAR * PATTERN_SIZE / 2) ? 1 : 0;
+			if (psCity->cPaths.IsWalkable(sTo.x, sTo.y) && psCity->cPaths.FindWay(&asWay, sStreet, sTo))
+			{
+				bNear = true;
+				for (uiWay = 0; uiWay + 1 < asWay.NumElements(); uiWay++)
+				{
+					bNear = bNear && (GetCellsApart(sStreet, *asWay.Get(uiWay)) < TEST_DETOUR_FAR);	//It doesn't look for those that go further off and come back.
+				}
+				iTried += bNear ? 1 : 0;
+				iTooLong += (bNear && (iLonger > ((int32)asWay.NumElements() - 1 - TEST_DETOUR_FAR) * PATTERN_SIZE)) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iTried > 1000);
+	AssertInt(0, iTooLong);
+	AssertTrue(iRound > 0);
+	cDetours.Kill();
+	asWay.Kill();
+}
+
+
+/** A wide door can be walked along from its middle to each end of it: two rooms side by side have a door each. **/
+static void TestWideDoors(STestCity* psCity)
+{
+	CArrayTemplate<SIndoorStep>	asSteps;
+	SStreetDoor*				psDoor;
+	size						ui;
+	int32						iWide;
+	int32						iWalled;
+	int32						iAlong;
+
+	asSteps.Init();
+	iWide = 0;
+	iWalled = 0;
+	for (ui = 0; ui < psCity->cWays.GetDoors()->NumDoors(); ui++)
+	{
+		psDoor = psCity->cWays.GetDoors()->Get(ui);
+		iWide += (psDoor->uiBefore + psDoor->uiAfter > 0) ? 1 : 0;
+		for (iAlong = -(int32)psDoor->uiBefore; iAlong <= (int32)psDoor->uiAfter; iAlong++)
+		{
+			iWalled += psCity->cWays.FindWay(&asSteps, MakeCityPlace(psDoor->sInside, 0), MakeCityPlace(psDoor->GetInside(iAlong), 0)) ? 0 : 1;
+			iWalled += psCity->cPaths.IsWalkable(psDoor->GetOutside(iAlong).x, psDoor->GetOutside(iAlong).y) ? 0 : 1;
+		}
+	}
+	AssertTrue(iWide > 100);
+	AssertInt(0, iWalled);
+	asSteps.Kill();
+}
+
+
+/** Nobody goes round two sides of open ground: under a building on columns as in a yard or a park, whoever's there goes nearly straight to wherever on the
+pavement they can see. **/
+static void TestStraightOverOpenGround(STestCity* psCity)
+{
+	static const char*	aszKinds[] = {"a yard's or a park's", "a building's"};
+	CCityWalkers		cWalkers;
+	CCityLayout*		pcLayout;
+	SInt32Vec2			sFrom;
+	SInt32Vec2			sTo;
+	SPlace				sGround;
+	uint32				uiRandom;
+	uint16				uiDoor;
+	int32				aiWays[2];
+	int64				aiWalked[2];
+	int64				aiStraight[2];
+	int32				iKind;
+	int32				iLost;
+	int32				iWalked;
+	int32				iStraight;
+	int32				i;
+
+	pcLayout = psCity->cCity.GetLayout();
+	cWalkers.Init();
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 1);
+	memset(aiWays, 0, sizeof(aiWays));
+	memset(aiWalked, 0, sizeof(aiWalked));
+	memset(aiStraight, 0, sizeof(aiStraight));
+	iLost = 0;
+	uiRandom = 1;
+	for (i = 0; (i < 4000000) && ((aiWays[0] < TEST_OPEN_WAYS) || (aiWays[1] < TEST_OPEN_WAYS)); i++)
+	{
+		uiRandom = uiRandom * 1664525 + 1013904223;
+		sFrom.Init((int32)((uiRandom >> 8) % pcLayout->GetWidth()), (int32)((uiRandom >> 16) % pcLayout->GetDepth()));
+		uiRandom = uiRandom * 1664525 + 1013904223;
+		sTo.Init(sFrom.x + (int32)((uiRandom >> 8) % (2 * TEST_OPEN_FAR + 1)) - TEST_OPEN_FAR, sFrom.y + (int32)((uiRandom >> 16) % (2 * TEST_OPEN_FAR + 1)) - TEST_OPEN_FAR);
+		if ((GetCellsApart(sFrom, sTo) < 6) || (pcLayout->GetCell(sFrom.x, sFrom.y)->uiLot == CITY_NONE) || !psCity->cPaths.IsWalkable(sTo.x, sTo.y) || (pcLayout->GetCell(sTo.x, sTo.y)->uiLot != CITY_NONE))
+		{
+			continue;
+		}
+		sGround = MakeCityPlace(SInt32Vec2(sFrom.x * PATTERN_SIZE + PATTERN_SIZE / 2, sFrom.y * PATTERN_SIZE + PATTERN_SIZE / 2), 0);
+		if (psCity->cPaths.IsWalkable(sFrom.x, sFrom.y))
+		{
+			iKind = 0;
+			sGround = GetStreetPlace(sFrom);
+		}
+		else
+		{
+			iKind = 1;
+			uiDoor = psCity->cWays.GetDoors()->GetDoorOf(sGround);
+			if ((psCity->cWays.GetRoomAt(sGround) != CITY_NONE) || (uiDoor == CITY_NONE) || (psCity->cWays.GetRoomAt(MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor)->sInside, 0)) != CITY_NONE) || !psCity->cWays.GetFloors()->CanStand(sGround))
+			{
+				continue;
+			}
+		}
+		if ((aiWays[iKind] >= TEST_OPEN_WAYS) || !IsOpenAllAlong(psCity, GetPlaceFine(sGround), SInt32Vec2(sTo.x * PATTERN_SIZE + PATTERN_SIZE / 2, sTo.y * PATTERN_SIZE + PATTERN_SIZE / 2)))
+		{
+			continue;
+		}
+		if (!(((i & 1) == 0) ? WalkBetween(&cWalkers, sGround, GetStreetPlace(sTo), &iWalked, &iStraight) : WalkBetween(&cWalkers, GetStreetPlace(sTo), sGround, &iWalked, &iStraight)))
+		{
+			iLost++;
+			continue;
+		}
+		aiWays[iKind]++;
+		aiWalked[iKind] += iWalked / 16;
+		aiStraight[iKind] += iStraight / 16;
+	}
+	AssertInt(0, iLost);
+	for (i = 0; i < 2; i++)
+	{
+		gcLogger.Info2("Over ", aszKinds[i], " open ground: ", IntToString(aiWays[i]), " ways, ", IntToString((int32)(aiWalked[i] * 1000 / Greater(aiStraight[i], (int64)1))), " thousandths of the straight line", NULL);
+		AssertTrue(aiWays[i] > TEST_OPEN_WAYS / 4);
+		AssertTrue(aiWalked[i] * 100 <= aiStraight[i] * 106);
+	}
+	cWalkers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Nothing that stands in a street is in the way of what goes over it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -349,6 +802,11 @@ void TestCityRoutes(void)
 	TestRouteOver(&sCity);
 	TestRoutesBetween(&sCity);
 	TestRoutesInOneLot(&sCity);
+	TestShortestDoors(&sCity);
+	TestNearestStair(&sCity);
+	TestDoorDetours(&sCity);
+	TestWideDoors(&sCity);
+	TestStraightOverOpenGround(&sCity);
 
 	KillTestCity(&sCity);
 	TestCrossingsClear();

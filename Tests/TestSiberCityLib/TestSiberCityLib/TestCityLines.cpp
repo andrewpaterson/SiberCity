@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/BuildingFittings.h"
 #include "SiberCityLib/CityArea.h"
@@ -834,6 +835,88 @@ void TestMergeEnds(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// People walk straight through under the motorway, but not where vehicles are kept.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestUnderMotorway(CCity* pcCity)
+{
+	CArrayTemplate<SInt32Vec2>	asWay;
+	CFootPaths					cPaths;
+	SLayoutLot*					psLot;
+	SInt32Vec2					sFrom;
+	SInt32Vec2					sTo;
+	size						uiLot;
+	int32						iKept;
+	int32						iOpen;
+	int32						iWrong;
+	int32						iWays;
+	int32						iLost;
+	int32						iFar;
+	int32						iStraight;
+	int32						iAlong;
+	int32						i;
+	bool						bAlongX;
+	bool						bKept;
+
+	asWay.Init();
+	cPaths.Init();
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
+	iKept = 0;
+	iOpen = 0;
+	iWrong = 0;
+	iWays = 0;
+	iLost = 0;
+	iFar = 0;
+	iStraight = 0;
+	for (uiLot = 0; uiLot < pcCity->GetLayout()->GetLots()->NumElements(); uiLot++)
+	{
+		psLot = pcCity->GetLayout()->GetLots()->Get(uiLot);
+		if (psLot->eUse != LU_Undercroft)
+		{
+			continue;
+		}
+		bAlongX = pcCity->GetLayout()->GetLines()->Get(pcCity->GetLayout()->GetBlockOf(psLot)->uiLine)->bAlongX;
+		bKept = !cPaths.IsUnderMotorway(psLot->cRect.GetLeft(), psLot->cRect.GetTop());
+		iKept += bKept ? 1 : 0;
+		iOpen += bKept ? 0 : 1;
+		for (i = 0; i < psLot->cRect.GetWidth() * psLot->cRect.GetHeight(); i++)
+		{
+			iWrong += (bKept && cPaths.IsWalkable(psLot->cRect.GetLeft() + i % psLot->cRect.GetWidth(), psLot->cRect.GetTop() + i / psLot->cRect.GetWidth())) ? 1 : 0;
+		}
+		for (iAlong = 0; !bKept && (iAlong < (bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight())); iAlong++)
+		{
+			sFrom.Init(psLot->cRect.GetLeft() + (bAlongX ? iAlong : -1), psLot->cRect.GetTop() + (bAlongX ? -1 : iAlong));
+			sTo.Init(bAlongX ? sFrom.x : psLot->cRect.GetRight(), bAlongX ? psLot->cRect.GetBottom() : sFrom.y);
+			if (!cPaths.IsWalkable(sFrom.x, sFrom.y) || !cPaths.IsWalkable(sTo.x, sTo.y))
+			{
+				continue;
+			}
+			if (cPaths.FindWay(&asWay, sFrom, sTo))
+			{
+				iWays++;
+				iFar += cPaths.GetFoundFar();
+				iStraight += GetCellsApart(sFrom, sTo) * PATTERN_SIZE;
+			}
+			else
+			{
+				iLost++;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertInt(0, iLost);
+	AssertTrue(iKept > 0);
+	AssertTrue(iOpen > 0);
+	AssertTrue(iWays > 100);
+	AssertTrue(iFar * 100 <= iStraight * 115);
+	gcLogger.Info2("Under the motorway: ", IntToString(iWays), " ways through, ", IntToString((int32)((int64)iFar * 1000 / Greater(iStraight, 1))), " thousandths of straight across", NULL);
+	cPaths.Kill();
+	asWay.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityLines(void)
@@ -856,6 +939,7 @@ void TestCityLines(void)
 	TestMergeEnds(&cCity);
 	TestMotorwayTraffic(&cCity);
 	TestTrains(&cCity);
+	TestUnderMotorway(&cCity);
 	cCity.Kill();
 
 	ImageChannelDescriptorKill();

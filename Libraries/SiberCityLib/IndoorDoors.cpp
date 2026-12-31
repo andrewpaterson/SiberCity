@@ -25,6 +25,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far along it from its middle is the nearest to a game cell, less than 0 to the north or the west.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 SStreetDoor::GetAlong(SInt32Vec2 sCell) const
+{
+	return Lesser(Greater(IsAlongX(uiSide) ? sCell.y - sOutside.y : sCell.x - sOutside.x, -(int32)uiBefore), (int32)uiAfter);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The two sides of it, so far along it.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 SStreetDoor::GetInside(int32 iAlong) const { return SInt32Vec2(sInside.x + GetSideAlong(uiSide).x * iAlong * PATTERN_SIZE, sInside.y + GetSideAlong(uiSide).y * iAlong * PATTERN_SIZE); }
+SInt32Vec2 SStreetDoor::GetOutside(int32 iAlong) const { return SInt32Vec2(sOutside.x + GetSideAlong(uiSide).x * iAlong, sOutside.y + GetSideAlong(uiSide).y * iAlong); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////

@@ -91,6 +91,8 @@ public:
 	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair, bool bGoods = false);
 	bool			FindWayByStair(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
+	int32			GetFarByStair(SPlace sFrom, SPlace sTo);
+	SInt32Vec2		GetGroundFine(SPlace sPlace);
 
 	void			ClearStairs(void);
 	void			AddOnStair(uint16 uiCore);

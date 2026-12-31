@@ -42,11 +42,12 @@ struct SFootSearch
 	CArrayTemplate<uint8>	auiFrom;		//The ECitySide it came from, or CS_Max more than that for the corner between it and the next.
 	CArrayTemplate<uint32>	aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's so much longer.
 	uint32					uiSearch;
+	int32					iFar;			//How long the way was that it found, in what WAY_SIDE is in.
 };
 
 
-//Where people can walk in a city, its pavements, its alleys and its crossings, and the ways over them.  Its parts are the room that there is to stand (CFootRoom),
-//and how far it is (CFootMeasures).  Several of the city's threads may ask FindWay at once, and anything that only reads.
+//Where people can walk in a city, its pavements, its alleys, its crossings and the ground that's open to anybody, and the ways over them.
+//Its parts are the room that there is to stand (CFootRoom), and how far it is (CFootMeasures).  Several of the city's threads may ask FindWay at once, and anything that only reads.
 class CFootPaths
 {
 protected:
@@ -54,6 +55,7 @@ protected:
 	CCityGrid*					mpcGrid;
 	SInt32Vec2					msSize;
 	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
+	CArrayTemplate<uint8>		mauiKept;		//For each lot, whether vehicles are kept on it.
 	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to, and then for each corner.
 	SFootSearch					masSearches[CITY_THREADS_MOST];	//By GetCityThread.
 	CArrayTemplate<uint8>		mauiTrouble;	//What each game cell's known for,
@@ -70,10 +72,12 @@ public:
 
 	bool			IsWalkable(int32 x, int32 y);
 	bool			IsYard(int32 x, int32 y);
+	bool			IsUnderMotorway(int32 x, int32 y);
 	bool			CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 	bool			IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
+	int32			GetFoundFar(void);
 
 	size			Reach(SInt32Vec2 sFrom);
 	bool			IsReached(int32 x, int32 y);
@@ -93,6 +97,7 @@ public:
 	CFootMeasures*	GetMeasures(void);
 
 protected:
+	void		FindKept(void);
 	void		FindSteps(void);
 	void		FindCorners(void);
 	bool		CanCutCorner(int32 x, int32 y, int32 iCorner);

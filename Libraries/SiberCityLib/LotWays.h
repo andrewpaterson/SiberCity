@@ -72,7 +72,9 @@ protected:
 	void		KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell);
 	void		AddDoors(size uiLot);
 	bool		IsWayOut(SInt32Vec2 sCell, ECitySide eSide);
+	bool		IsOpenOn(SInt32Vec2 sCell, ECitySide eSide);
 	void		ReachFromCores(SLotRooms* psLot, int32 iStorey, bool bOthers);
+	int32		GetFarToStair(uint16 uiRoom, uint16 uiCore);
 };
 
 
