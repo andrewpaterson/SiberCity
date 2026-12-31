@@ -1,7 +1,6 @@
-Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's but for the three faults of step 19 that change pictures.  Not pushed.  The work is on the
-branch bigclasses, in both repositories
+Status: parked 2026-12-31 — every step is built but for three faults of step 19 that change pictures, which wait for the trees' plan (TreeLayersPlan.txt).
+Merged into both repositories' local main branches and not pushed
 Next: step 19's three faults that change pictures, once the trees' plan is done.
-Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
 
 # ProceduralLib and the big classes
 
@@ -156,7 +155,7 @@ classes have theirs as parts.
 - The order of random draws and of each minute's work must not move, or every city changes.  That's the main risk.
 - Parts B to D change ProceduralLib too, so its tests run at each step, and both repositories merge together.
 - A fault in ProceduralLib's people files is mended on the branch, not on master: the branch changes 45 of that library's files.
-- Merge after every step or two, since other sessions work on main.  This wasn't kept: the branch is 25 commits ahead of main and 2 behind (2026-12-31).
+- Merge after every step or two, since other sessions work on main.  This wasn't kept: it was merged after step 13 and again after step 24.
 - While suites run, don't merge or change SiberCity/Pictures: the run folders link to the worktree's Pictures and Libraries.
 - The tools (`~/CodaphelaCleanup/tools`): look with `t_X.py --look` first; `step.sh` builds even if the script failed; `topic.py` moves every overload of a
   name; a city method that hides the world's of the same name with other arguments reports a CLASH, and one such changed behaviour with no build error.
