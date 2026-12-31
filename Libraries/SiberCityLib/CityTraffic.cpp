@@ -782,7 +782,7 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 		psOther = GetVehicle(psJunction->auiVehicles[i]);
 		if (psOther->uiLeaving == psLane->uiTo)
 		{
-			if (IsBus(psVehicle) && IsTurning(psVehicle) && (psOther->iSpeed < TRAFFIC_TURN_SPEED))
+			if (IsBus(psVehicle) && IsTurning(psVehicle) && ((psOther->iSpeed < TRAFFIC_TURN_SPEED) || !GetsClear(psOther)))
 			{
 				return false;
 			}
@@ -799,6 +799,25 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 		}
 	}
 	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength + GetRoomKept(psVehicle)) && (bUrgent || !IsTurnOfAnother(psVehicle));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something that leaves a junction can go on until its back's out of it, and doesn't stop before that for one ahead, at a bus stop or by where it's
+// going to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::GetsClear(SCityVehicle* psVehicle)
+{
+	SBusCall*	psCall;
+	int32		iRoom;
+
+	psCall = mcBuses.GetNextCall(psVehicle);
+	iRoom = GetRoom(psVehicle);
+	iRoom = (psCall != NULL) ? Lesser(iRoom, psCall->iAlong - psVehicle->iAlong) : iRoom;
+	iRoom = mcTrips.IsOnLastLane(psVehicle) ? Lesser(iRoom, mcTrips.GetStop(psVehicle, mcTrips.GetOf(psVehicle)) - psVehicle->iAlong) : iRoom;
+	return iRoom >= gasVehicleKinds[psVehicle->uiKind].iLength / 2 - psVehicle->iAlong;
 }
 
 
@@ -824,7 +843,7 @@ bool CCityTraffic::IsTurnOfAnother(SCityVehicle* psVehicle)
 			continue;
 		}
 		psOther = GetVehicle(mcNetwork.GetLane(uiLane)->uiFirst);
-		if ((psOther->iWaited > ((IsBus(psOther)) ? VEHICLES_GIVE_BUS_WAY : VEHICLES_GIVE_WAY)) && (psOther->iWaited > psVehicle->iWaited) && !psOther->bLetIn &&
+		if ((psOther->uiNext != CITY_NONE) && (psOther->iWaited > ((IsBus(psOther)) ? VEHICLES_GIVE_BUS_WAY : VEHICLES_GIVE_WAY)) && (psOther->iWaited > psVehicle->iWaited) && !psOther->bLetIn &&
 			(mcLights.Get(psJunction, (ECitySide)mcNetwork.GetLane(uiLane)->uiSide) == TL_Green) && mcNetwork.IsInTheWay(psVehicle->uiLane, psVehicle->uiNext, uiLane, psOther->uiNext) &&
 			HasRoom(psOther->uiNext, gasVehicleKinds[psOther->uiKind].iLength))
 		{

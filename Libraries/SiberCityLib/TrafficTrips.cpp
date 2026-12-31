@@ -812,19 +812,25 @@ int32 CTrafficTrips::GetTail(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the one that's ahead of it stands clear of its way off the road.
+// Whether the one that's ahead of it stands clear of its way off the road, and so does any that's still partly in its lane.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CTrafficTrips::HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd)
 {
 	SCityVehicle*	psOther;
+	int32			iNeeds;
 
+	iNeeds = psEnd->iAlong + TRIP_TURNS_WIDE;
+	if (!psEnd->bBacked && mpcTraffic->GetOvertaking()->IsAny() && (mpcTraffic->GetOvertaking()->GetRoomTo(psVehicle) < iNeeds - psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 - TRAFFIC_GAP))
+	{
+		return false;
+	}
 	if (psEnd->bBacked || (psVehicle->uiAhead == CITY_NONE))
 	{
 		return true;
 	}
 	psOther = mpcTraffic->GetVehicle(psVehicle->uiAhead);
-	return GetTail(psOther) - gasVehicleKinds[psOther->uiKind].iLength / 2 >= psEnd->iAlong + TRIP_TURNS_WIDE;
+	return GetTail(psOther) - gasVehicleKinds[psOther->uiKind].iLength / 2 >= iNeeds;
 }
 
 

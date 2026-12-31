@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_WEAVING_LONGEST	3000		//Ticks that anything may stand with few of them about: three or four rounds of the lights.
 #define TEST_WEAVING_NEAR		(6 * TRAFFIC_CELL)	//One gives way to the other before they're by each other, mostly.
 #define TEST_WEAVING_PEOPLE		6000
-#define TEST_WEAVING_WALKERS	4000		//Ticks with people on foot.
+#define TEST_WEAVING_WALKERS	8000		//Ticks with people on foot: few of them have scooters, and in half as many none may go past anything.
 #define TEST_WEAVING_SETTLE		100			//The streets are filled wherever anyone's walking already.
 
 
@@ -260,6 +260,23 @@ static void TestManyWeave(uint32 uiSeed, int32 iUrgent)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Cities where two once did touch, whether any scooters meet there or not.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNoneTouches(uint32 uiSeed, int32 iUrgent)
+{
+	SWeavingRun	sRun;
+
+	RunStreets(uiSeed, TEST_WEAVING_MANY, iUrgent, &sRun);
+	AssertInt(0, sRun.iTouching);
+	AssertTrue(sRun.iPast > 1000);
+	AssertTrue(sRun.iThere > TEST_WEAVING_MANY / 2);
+	AssertTrue(sRun.iUrgentThere >= iUrgent);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A city whose people go about by themselves: a scooter that goes past others never drives into anybody who's crossing.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -330,6 +347,8 @@ void TestTrafficWeaving(void)
 	TestFewWeave();
 	TestManyWeave(15, 0);
 	TestManyWeave(2, TEST_WEAVING_URGENT);
+	TestNoneTouches(6, TEST_WEAVING_URGENT);		//A bus turns past an ambulance that stops right after the junction.
+	TestNoneTouches(36, TEST_WEAVING_URGENT);		//A scooter turns off the road by a van that changes lane.
 	TestWeavePastPeople();
 
 	ObjectsKill(false);

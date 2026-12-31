@@ -58,6 +58,7 @@ protected:
 	bool	IsWanted(SCityVehicle* psVehicle);
 	bool	IsSlowed(SCityVehicle* psVehicle);
 	bool	IsKerbFree(SCityVehicle* psVehicle);
+	bool	IsClearOfSlips(SCityVehicle* psVehicle, uint16 uiLane);
 	bool	IsRoomBeside(SCityVehicle* psVehicle, uint16 uiBeside);
 	uint16	GetAheadIn(uint16 uiLane, int32 iAlong);
 	void	ChangeWay(SCityVehicle* psVehicle, uint16 uiBeside);

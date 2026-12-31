@@ -179,6 +179,7 @@ protected:
 	int32				GetRoomToLetIn(SCityVehicle* psVehicle);
 	int32				GetRoomKept(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);
+	bool				GetsClear(SCityVehicle* psVehicle);
 	bool				IsTurnOfAnother(SCityVehicle* psVehicle);
 	void				LetIn(SCityVehicle* psVehicle);
 	void				GiveLeaveBack(SCityVehicle* psVehicle);

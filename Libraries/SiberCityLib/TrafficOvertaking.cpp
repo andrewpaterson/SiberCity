@@ -267,6 +267,40 @@ bool CTrafficOvertaking::IsKerbFree(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether nobody who leaves the motorway by a slip road is still partly in a lane of it nearby.  They're slow there, and take long to be out of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficOvertaking::IsClearOfSlips(SCityVehicle* psVehicle, uint16 uiLane)
+{
+	STrafficLane*	psSlip;
+	SCityVehicle*	psOther;
+	size			ui;
+	uint16			uiOther;
+	int32			iApart;
+
+	for (ui = 0; (ui < mpcNetwork->NumLanes()) && (mpcNetwork->GetLane(uiLane)->uiRoad == TR_Motorway); ui++)
+	{
+		psSlip = mpcNetwork->GetLane((uint16)ui);
+		if ((psSlip->uiRoad != TR_SlipDown) || (psSlip->uiJoins != uiLane))
+		{
+			continue;
+		}
+		for (uiOther = psSlip->uiLast; uiOther != CITY_NONE; uiOther = psOther->uiAhead)
+		{
+			psOther = mpcTraffic->GetVehicle(uiOther);
+			iApart = psSlip->iJoinsAt + psOther->iAlong - psVehicle->iAlong;
+			if ((psOther->iAside != 0) && (Absolute(iApart) < CHANGE_APART + GetBrakingFar((iApart > 0) ? psVehicle->iSpeed : psOther->iSpeed)))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether nobody's beside it in the other lane or comes up too fast there, and there's enough room before it in both until it's over.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -277,7 +311,7 @@ bool CTrafficOvertaking::IsRoomBeside(SCityVehicle* psVehicle, uint16 uiBeside)
 	int32			iBrakes;
 	int32			iClears;
 
-	if (!mpcTraffic->CanMoveOver(psVehicle, uiBeside, psVehicle->iAlong))
+	if (!mpcTraffic->CanMoveOver(psVehicle, uiBeside, psVehicle->iAlong) || !IsClearOfSlips(psVehicle, uiBeside))
 	{
 		return false;
 	}

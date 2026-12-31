@@ -37,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GET_BY_APART		513						//They're at least this far apart then, and none of them is wider than 512.
 #define GET_BY_LEAVES		(TRAFFIC_CELL * 5 / 4)	//How far into a junction it stays to that side, until its back is past whoever stands before it.
 #define GET_BY_FROM			(5 * TRAFFIC_CELL)		//How far behind one that stands in the road something begins to move over, to go round it.
-#define GET_BY_BEHIND		(3 * TRAFFIC_CELL)		//How far behind it somebody may still be that it isn't past: a scooter may have come in between.
+#define GET_BY_BEHIND		(5 * TRAFFIC_CELL)		//How far behind it somebody may still be that it isn't past: a scooter may have come in between, and be behind that one itself.
 #define GET_BY_TAIL			300						//How much farther back its own back or its front may still be, when it counts as the one in front.
 
 
