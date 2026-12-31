@@ -160,13 +160,13 @@ uint16 CCityJobs::FindJobCar(uint16 uiDriver, SPlace sBy)
 		{
 			continue;
 		}
-		iFar = GetCellsApart(mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell, GetPlaceCell(mpcPeople->GetPlace(uiDriver)));
+		iFar = GetCellsApart(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell, GetPlaceCell(mpcPeople->GetPlace(uiDriver)));
 		if (iFar >= iNearest)
 		{
 			continue;
 		}
 		uiTo = mpcPeople->GetVehicles()->FindPlaceFor(uiVehicle, GetPlaceCell(sBy), BANK_CAR_WAITS, false);
-		if ((uiTo != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetWays()->GetTicks(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX))
+		if ((uiTo != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetWays()->GetRoutes()->GetTicks(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX))
 		{
 			iNearest = iFar;
 			uiFound = uiVehicle;
@@ -332,7 +332,7 @@ bool CCityJobs::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 		return mpcPeople->FindAt(uiWho, CAT_Home, NULL, psAt);
 	}
 	uiPlace = (uiAt == PAT_JobCar) ? mpcPeople->GetVehicles()->Get(psJob->uiCar)->uiPlace : psCar->uiTo;
-	psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell);
+	psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
 	return true;
 }
 

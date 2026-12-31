@@ -174,7 +174,7 @@ bool CStolenCars::FindCarTheft(SCrime* psDest)
 		{
 			continue;
 		}
-		sCell = mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell;
+		sCell = mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell;
 		iScore = (int32)(HashMix32(mpcPeople->GetMinuteOfAll() * 65599u + uiVehicle) % CAR_CHANCE) - mpcPeople->GetLayers()->GetSafety(sCell, bDark);
 		if (iScore <= iBest)
 		{
@@ -214,7 +214,7 @@ uint16 CStolenCars::FindJoyRide(uint16 uiVehicle)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	sFrom = mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell;
+	sFrom = mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell;
 	uiChance = mpcPeople->GetMinuteOfAll() * 131u + uiVehicle;
 	for (i = 0; i < RIDE_TRIES; i++)
 	{
@@ -224,8 +224,8 @@ uint16 CStolenCars::FindJoyRide(uint16 uiVehicle)
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sFrom, mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell);
-		if ((iFar >= RIDE_LEAST) && (iFar <= RIDE_MOST) && (mpcPeople->GetDrives()->GetWays()->GetTicks(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX) && (mpcPeople->GetDrives()->GetWays()->GetTicks(uiPlace, mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace) != INT32_MAX))
+		iFar = GetCellsApart(sFrom, mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
+		if ((iFar >= RIDE_LEAST) && (iFar <= RIDE_MOST) && (mpcPeople->GetDrives()->GetWays()->GetRoutes()->GetTicks(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX) && (mpcPeople->GetDrives()->GetWays()->GetRoutes()->GetTicks(uiPlace, mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace) != INT32_MAX))
 		{
 			return uiPlace;
 		}
@@ -441,7 +441,7 @@ bool CStolenCars::FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		return false;
 	}
-	psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell);
+	psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell);
 	return true;
 }
 

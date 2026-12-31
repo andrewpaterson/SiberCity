@@ -291,8 +291,8 @@ int32 CCityDrives::ReckonIn(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SI
 	{
 		return iOtherwise;
 	}
-	psFoot = mpcWays->GetFoot(uiPlace);
-	if ((!IsForWork(uiVehicle, uiWho) || IsLeftIfSlower(uiWho)) && !mpcWays->IsWalkShort(uiPlace, sFrom))
+	psFoot = mpcWays->GetFeet()->Get(uiPlace);
+	if ((!IsForWork(uiVehicle, uiWho) || IsLeftIfSlower(uiWho)) && !mpcWays->GetFeet()->IsWalkShort(uiPlace, sFrom))
 	{
 		return iOtherwise;
 	}
@@ -317,11 +317,11 @@ int32 CCityDrives::ReckonCall(uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo
 	uint16		uiPlace;
 
 	uiPlace = mpcVehicles->Get(uiVehicle)->uiPlace;
-	if ((mpcTraffic == NULL) || (GetState(uiVehicle) != DR_None) || !mpcWays->IsReached(uiPlace) || !mpcWays->IsWalkShort(uiPlace, sFrom))
+	if ((mpcTraffic == NULL) || (GetState(uiVehicle) != DR_None) || !mpcWays->IsReached(uiPlace) || !mpcWays->GetFeet()->IsWalkShort(uiPlace, sFrom))
 	{
 		return INT32_MAX;
 	}
-	psFoot = mpcWays->GetFoot(uiPlace);
+	psFoot = mpcWays->GetFeet()->Get(uiPlace);
 	return (GetCellsApart(sFrom, psFoot->sCell) + psFoot->iTurns + DRIVE_WALKS) * WALK_CELL_TICKS / RUN_FASTER + (DRIVE_TICKS_ANY + GetCellsApart(psFoot->sCell, sTo) * DRIVE_TICKS_CELL) * 100 / URGENT_PACE;
 }
 
@@ -353,8 +353,8 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 	bool		bSame;
 
 	psDrive = GetDrive(uiVehicle);
-	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->GetTogether()->IsSameWay(uiWho, psDrive->auiRiders[0]);
-	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
+	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFeet()->Get(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->GetTogether()->IsSameWay(uiWho, psDrive->auiRiders[0]);
+	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFeet()->Get(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
 	}
@@ -452,7 +452,7 @@ bool CCityDrives::ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32
 		return false;
 	}
 	psDest->uiTo = FindPlaceTo(uiWho, psDest->uiVehicle, sTo);
-	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
+	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetFeet()->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
 	{
 		return false;
 	}
@@ -518,7 +518,7 @@ uint16 CCityDrives::FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWa
 	auiTo[2] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FETCHED, false);
 	for (i = 0; i < 3; i++)
 	{
-		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(auiTo[i])->sCell, sTo, iWalk) : mpcWays->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
+		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(auiTo[i])->sCell, sTo, iWalk) : mpcWays->GetFeet()->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
 		{
 			return auiTo[i];
 		}
@@ -553,8 +553,8 @@ uint16 CCityDrives::FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo)
 		{
 			continue;
 		}
-		iWalk = (GetCellsApart(mpcWays->GetFoot(ui)->sCell, sTo) + mpcWays->GetFoot(ui)->iTurns) * WALK_CELL_TICKS;		//There and back, at a run.
-		iTicks = ((iWalk < iBest) && mpcWays->IsWalkShort(ui, sTo)) ? mpcWays->GetTicks(uiFrom, ui) : INT32_MAX;
+		iWalk = (GetCellsApart(mpcWays->GetFeet()->Get(ui)->sCell, sTo) + mpcWays->GetFeet()->Get(ui)->iTurns) * WALK_CELL_TICKS;		//There and back, at a run.
+		iTicks = ((iWalk < iBest) && mpcWays->GetFeet()->IsWalkShort(ui, sTo)) ? mpcWays->GetRoutes()->GetTicks(uiFrom, ui) : INT32_MAX;
 		if ((iTicks != INT32_MAX) && (iWalk + iTicks * 100 / URGENT_PACE < iBest))
 		{
 			iBest = iWalk + iTicks * 100 / URGENT_PACE;
@@ -599,7 +599,7 @@ bool CCityDrives::IsWayThereAndBack(uint16 uiVehicle, uint16 uiTo)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mpcVehicles->Get(uiVehicle);
-	return ((psVehicle->uiPlace == uiTo) || (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX)) && ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (psVehicle->uiOwnPlace == uiTo) || (mpcWays->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
+	return ((psVehicle->uiPlace == uiTo) || (mpcWays->GetRoutes()->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX)) && ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (psVehicle->uiOwnPlace == uiTo) || (mpcWays->GetRoutes()->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
 }
 
 
@@ -623,7 +623,7 @@ bool CCityDrives::HasPlaceNear(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 	uint16	uiTo;
 
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	return (uiTo != BEHAVIOUR_NONE) && mpcWays->IsReached(uiTo) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk);
+	return (uiTo != BEHAVIOUR_NONE) && mpcWays->IsReached(uiTo) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk);
 }
 
 
@@ -639,12 +639,12 @@ int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 	uint16	uiFrom;
 
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
+	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
 	{
 		return INT32_MAX;
 	}
 	uiFrom = mpcVehicles->Get(uiVehicle)->uiPlace;
-	return (((uiFrom != uiTo) ? mpcWays->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFoot(uiTo)->sCell, sTo) * WALK_CELL_TICKS / RUN_FASTER) / TICKS_IN_MINUTE;
+	return (((uiFrom != uiTo) ? mpcWays->GetRoutes()->GetTicks(uiFrom, uiTo) : 0) + GetCellsApart(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo) * WALK_CELL_TICKS / RUN_FASTER) / TICKS_IN_MINUTE;
 }
 
 
@@ -777,7 +777,7 @@ int32 CCityDrives::Skip(uint16 uiVehicle)
 {
 	int32	iTicks;
 
-	iTicks = mpcWays->GetTicks(mpcVehicles->Get(uiVehicle)->uiPlace, GetDrive(uiVehicle)->uiTo);
+	iTicks = mpcWays->GetRoutes()->GetTicks(mpcVehicles->Get(uiVehicle)->uiPlace, GetDrive(uiVehicle)->uiTo);
 	mpcTraffic->GetTrips()->TakeAway(mpcVehicles->Get(uiVehicle)->uiPlace);
 	mpcVehicles->MoveTo(uiVehicle, GetDrive(uiVehicle)->uiTo);
 	End(uiVehicle);

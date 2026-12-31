@@ -21,8 +21,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityRides.h"
 #include "CitySides.h"
-#include "CityTraffic.h"
+#include "FootPaths.h"
 #include "DriveWays.h"
+#include "DriveFeet.h"
 #include "ParkingPlaces.h"
 #include "CityUnits.h"
 
@@ -39,22 +40,46 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CDriveFeet::Init(CDriveWays* pcWays)
+{
+	mpcWays = pcWays;
+	mpcGround = pcWays->GetGround();
+	masFeet.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CDriveFeet::Kill(void)
+{
+	masFeet.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How whoever drives gets from the pavement to where a vehicle stands, and back: along the way that it's driven by, or straight to it at a
 // kerb.  Nothing's driven to where nobody can walk.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDriveWays::FindFeet(void)
+void CDriveFeet::Make(void)
 {
 	SDriveFoot	sFoot;
 	uint16		ui;
 
-	for (ui = 0; ui < masEnds.NumElements(); ui++)
+	for (ui = 0; ui < mpcWays->NumEnds(); ui++)
 	{
 		sFoot.sCell.Init(0, 0);
 		sFoot.iTurns = 0;
-		if (IsReached(ui) && !(GetEnd(ui)->bKerb ? FindFootAtKerb(ui, &sFoot) : FindFootOfWay(ui, &sFoot)))
+		if (mpcWays->IsReached(ui) && !(mpcWays->GetEnd(ui)->bKerb ? FindFootAtKerb(ui, &sFoot) : FindFootOfWay(ui, &sFoot)))
 		{
-			GetEnd(ui)->uiLane = CITY_NONE;
+			mpcWays->GetEnd(ui)->uiLane = CITY_NONE;
 		}
 		masFeet.Add(&sFoot);
 	}
@@ -66,22 +91,22 @@ void CDriveWays::FindFeet(void)
 // The pavement beside its nose, or beside its tail, or that it stands on.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CDriveWays::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
+bool CDriveFeet::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
 {
 	SParkingPlace*	psPlace;
 	SInt32Vec2		sTail;
 	ECitySide		eLeft;
 
-	psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
+	psPlace = mpcWays->GetCity()->GetGrid()->GetParking()->Get(uiPlace);
 	sTail = GetTailCell(psPlace);
 	eLeft = GetSideBefore(psPlace->uiFacing);
 	psDest->iTurns = 1;
-	psDest->sCell = IsInScooterBay(mpcCity->GetLayout(), psPlace) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
-	if (!mpcPaths->IsWalkable(psDest->sCell.x, psDest->sCell.y))
+	psDest->sCell = IsInScooterBay(mpcWays->GetCity()->GetLayout(), psPlace) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
+	if (!mpcWays->GetPaths()->IsWalkable(psDest->sCell.x, psDest->sCell.y))
 	{
 		psDest->sCell = GetBeside(sTail.x, sTail.y, eLeft);
 	}
-	return mpcPaths->IsWalkable(psDest->sCell.x, psDest->sCell.y);
+	return mpcWays->GetPaths()->IsWalkable(psDest->sCell.x, psDest->sCell.y);
 }
 
 
@@ -90,20 +115,20 @@ bool CDriveWays::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
 // The first of the pavement that its way out comes to.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CDriveWays::FindFootOfWay(uint16 uiPlace, SDriveFoot* psDest)
+bool CDriveFeet::FindFootOfWay(uint16 uiPlace, SDriveFoot* psDest)
 {
 	SDriveWay	sWay;
 	SInt32Vec2	sSpot;
 	SInt32Vec2	sHeading;
 	int32		iAt;
 
-	FindWayOut(uiPlace, &sWay);
+	mpcWays->FindWayOut(uiPlace, &sWay);
 	psDest->iTurns = 1;
 	for (iAt = FOOT_TURNS_APART; iAt < sWay.iLength; iAt += FOOT_TURNS_APART)
 	{
-		GetSpot(&sWay, iAt, &sSpot, &sHeading);
+		mpcWays->GetSpot(&sWay, iAt, &sSpot, &sHeading);
 		psDest->sCell.Init(sSpot.x / TRAFFIC_CELL, sSpot.y / TRAFFIC_CELL);
-		if (IsPavement(psDest->sCell) && mpcPaths->IsWalkable(psDest->sCell.x, psDest->sCell.y))
+		if (mpcGround->IsPavement(psDest->sCell) && mpcWays->GetPaths()->IsWalkable(psDest->sCell.x, psDest->sCell.y))
 		{
 			return true;
 		}
@@ -118,8 +143,8 @@ bool CDriveWays::FindFootOfWay(uint16 uiPlace, SDriveFoot* psDest)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SDriveFoot* CDriveWays::GetFoot(uint16 uiPlace) { return masFeet.Get(uiPlace); }
-SInt32Vec3 CDriveWays::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(mpcCity->GetGrid(), mpcCity->GetGrid()->GetParking()->Get(uiPlace)); }
+SDriveFoot* CDriveFeet::Get(uint16 uiPlace) { return masFeet.Get(uiPlace); }
+SInt32Vec3 CDriveFeet::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(mpcWays->GetCity()->GetGrid(), mpcWays->GetCity()->GetGrid()->GetParking()->Get(uiPlace)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -128,7 +153,7 @@ SInt32Vec3 CDriveWays::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(mpc
 // what's driven along.  One more is at the corner of its back.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
+SInt32Vec3 CDriveFeet::GetTurn(uint16 uiPlace, int32 iTurn)
 {
 	SParkingPlace*	psPlace;
 	SDriveWay		sWay;
@@ -140,31 +165,31 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 	int32			iAt;
 	int32			iAside;
 
-	if (iTurn >= GetFoot(uiPlace)->iTurns - 1)
+	if (iTurn >= Get(uiPlace)->iTurns - 1)
 	{
-		psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
-		sTurn = GetParkedMiddle(mpcCity->GetGrid(), psPlace);
+		psPlace = mpcWays->GetCity()->GetGrid()->GetParking()->Get(uiPlace);
+		sTurn = GetParkedMiddle(mpcWays->GetCity()->GetGrid(), psPlace);
 		sSide = GetSideStep(GetSideBefore(psPlace->uiFacing));
 		iAside = IsForScooters(psPlace->uiKeptFor) ? FOOT_BY_SCOOTER : FOOT_BY_DOOR;
 		sSpot.Init(sTurn.x + sSide.x * iAside, sTurn.y + sSide.y * iAside);
-		if (iTurn == GetFoot(uiPlace)->iTurns)
+		if (iTurn == Get(uiPlace)->iTurns)
 		{
 			sSide = GetSideStep(GetOppositeSide(psPlace->uiFacing));
 			sOn.Init(sSpot.x + sSide.x * FOOT_BY_BACK, sSpot.y + sSide.y * FOOT_BY_BACK);
-			sSpot = HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
+			sSpot = mpcGround->HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
 		}
 	}
 	else
 	{
-		FindWayOut(uiPlace, &sWay);
-		iAt = (GetFoot(uiPlace)->iTurns - 1 - iTurn) * FOOT_TURNS_APART;
-		GetSpot(&sWay, iAt, &sSpot, &sHeading);
-		GetSpot(&sWay, iAt + FOOT_HEADING, &sOn, &sHeading);
+		mpcWays->FindWayOut(uiPlace, &sWay);
+		iAt = (Get(uiPlace)->iTurns - 1 - iTurn) * FOOT_TURNS_APART;
+		mpcWays->GetSpot(&sWay, iAt, &sSpot, &sHeading);
+		mpcWays->GetSpot(&sWay, iAt + FOOT_HEADING, &sOn, &sHeading);
 		sHeading.Init(sOn.x - sSpot.x, sOn.y - sSpot.y);
 		sOn.Init(sSpot.x + sHeading.y * FOOT_ASIDE / FOOT_HEADING, sSpot.y - sHeading.x * FOOT_ASIDE / FOOT_HEADING);		//What's left of east is north.
-		sSpot = HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
+		sSpot = mpcGround->HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
 	}
-	sTurn.Init(sSpot.x, sSpot.y, mpcPaths->GetSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS));
+	sTurn.Init(sSpot.x, sSpot.y, mpcWays->GetPaths()->GetSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS));
 	return sTurn;
 }
 
@@ -175,9 +200,9 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 // crossing can be a hundred game cells away.  Any of the city's threads may ask.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CDriveWays::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
+bool CDriveFeet::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
 {
-	return !mpcPaths->IsWalkable(sTo.x, sTo.y) || mpcPaths->IsWithin(GetFoot(uiPlace)->sCell, sTo, GetCellsApart(GetFoot(uiPlace)->sCell, sTo) + FOOT_ROUND);
+	return !mpcWays->GetPaths()->IsWalkable(sTo.x, sTo.y) || mpcWays->GetPaths()->IsWithin(Get(uiPlace)->sCell, sTo, GetCellsApart(Get(uiPlace)->sCell, sTo) + FOOT_ROUND);
 }
 
 
@@ -187,19 +212,19 @@ bool CDriveWays::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
 // on foot as would be no worse.  INT32_MAX if there's no way.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::GetTrouble(uint16 uiFrom, uint16 uiTo, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+int32 CDriveFeet::GetTrouble(uint16 uiFrom, uint16 uiTo, SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
 	SDriveFoot*	psFrom;
 	SDriveFoot*	psTo;
 	int32		iTicks;
 
-	iTicks = GetTicks(uiFrom, uiTo);
+	iTicks = mpcWays->GetRoutes()->GetTicks(uiFrom, uiTo);
 	if (iTicks == INT32_MAX)
 	{
 		return INT32_MAX;
 	}
-	psFrom = GetFoot(uiFrom);
-	psTo = GetFoot(uiTo);
+	psFrom = Get(uiFrom);
+	psTo = Get(uiTo);
 	return FOOT_AT_DOORS + (GetCellsApart(sFrom, psFrom->sCell) + psFrom->iTurns + psTo->iTurns + GetCellsApart(psTo->sCell, sTo)) * WALK_CELL_TICKS + DRIVE_AS_WALKED(DRIVE_LONGER(iTicks));
 }
 

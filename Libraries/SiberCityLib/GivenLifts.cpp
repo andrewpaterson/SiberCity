@@ -356,7 +356,7 @@ bool CGivenLifts::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* p
 	{
 		return false;
 	}
-	*psDest = mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell;
+	*psDest = mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(uiPlace)->sCell;
 	return bFetched || (mpcPeople->GetParts()->pcPaths->IsWithin(*psDest, sNear, LIFT_PARK_WALK) && mpcPeople->GetDrives()->CanBeDrivenTo(uiVehicle, *psDest, LIFT_PARK_WALK));
 }
 

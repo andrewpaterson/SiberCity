@@ -557,10 +557,10 @@ bool CFoundingServices::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemp
 			iAway = Lesser(iAway, GetCellsApart(*pasRanks->Get(uiRank), sBar));
 		}
 		uiPlace = ((iAway > iBest) && (GetCellsApart(sHome, sBar) < RANK_FROM_HOME)) ? pcVehicles->FindPlace(sBar, RANK_FAR) : (uint16)BEHAVIOUR_NONE;
-		if ((uiPlace != BEHAVIOUR_NONE) && pcWays->IsReached(uiPlace) && (pcWays->GetTicks(uiKept, uiPlace) != INT32_MAX) && (pcWays->GetTicks(uiPlace, uiKept) != INT32_MAX))
+		if ((uiPlace != BEHAVIOUR_NONE) && pcWays->IsReached(uiPlace) && (pcWays->GetRoutes()->GetTicks(uiKept, uiPlace) != INT32_MAX) && (pcWays->GetRoutes()->GetTicks(uiPlace, uiKept) != INT32_MAX))
 		{
 			iBest = iAway;
-			*psDest = GetStreetPlace(pcWays->GetFoot(uiPlace)->sCell);
+			*psDest = GetStreetPlace(pcWays->GetFeet()->Get(uiPlace)->sCell);
 		}
 	}
 	return iBest >= 0;

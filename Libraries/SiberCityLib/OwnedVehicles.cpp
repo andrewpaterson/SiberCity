@@ -502,7 +502,7 @@ uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor)
 			iLeast = iAway - 1;
 			uiNearest = ui;
 		}
-		if ((mpcDriveWays != NULL) && mpcDriveWays->IsReached(ui) && mpcDriveWays->IsWalkShort(ui, sNear))
+		if ((mpcDriveWays != NULL) && mpcDriveWays->IsReached(ui) && mpcDriveWays->GetFeet()->IsWalkShort(ui, sNear))
 		{
 			iFar = iAway - 1;
 			uiBest = ui;
@@ -798,7 +798,7 @@ bool COwnedVehicles::AddScooter(SInt32Vec2 sHome, int32 iFar, uint16 uiHousehold
 	uint16	uiPlace;
 
 	uiPlace = FindPlace(sHome, iFar, VK_Scooter);
-	if ((uiPlace == BEHAVIOUR_NONE) || ((mpcDriveWays != NULL) && !mpcDriveWays->IsWalkShort(uiPlace, sHome)))
+	if ((uiPlace == BEHAVIOUR_NONE) || ((mpcDriveWays != NULL) && !mpcDriveWays->GetFeet()->IsWalkShort(uiPlace, sHome)))
 	{
 		return false;
 	}
@@ -937,7 +937,7 @@ uint16 COwnedVehicles::FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute)
 	uint16	uiAtWork;
 
 	uiAtWork = FindPlace(psCommute->sWork, COMMUTE_PARKS);
-	if ((uiAtWork == BEHAVIOUR_NONE) || (uiAtWork == uiAtHome) || (mpcDriveWays->GetTrouble(uiAtHome, uiAtWork, psCommute->sHome, psCommute->sWork) >= psCommute->iTicks))
+	if ((uiAtWork == BEHAVIOUR_NONE) || (uiAtWork == uiAtHome) || (mpcDriveWays->GetFeet()->GetTrouble(uiAtHome, uiAtWork, psCommute->sHome, psCommute->sWork) >= psCommute->iTicks))
 	{
 		return BEHAVIOUR_NONE;
 	}

@@ -743,7 +743,7 @@ bool CCitySpots::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 	}
 	if (IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && mpcPeople->GetStolenCars()->IsDrivingAway(uiThem) && (mpcPeople->GetDrives()->GetWays() != NULL))
 	{
-		psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetStolenCars()->FindCar(mpcPeople->GetStolenCars()->GetCarTakenBy(uiThem))->uiTo)->sCell);		//They'll have to stop there.
+		psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetStolenCars()->FindCar(mpcPeople->GetStolenCars()->GetCarTakenBy(uiThem))->uiTo)->sCell);		//They'll have to stop there.
 	}
 	if (mpcPeople->GetWalkers()->IsShown(psAt->sPlace) && (GetPlaceStorey(psAt->sPlace) != CITY_PLACE_INSIDE))
 	{

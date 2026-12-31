@@ -24,12 +24,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "DriveWays.h"
 #include "ParkingPlaces.h"
-#include "StreetBuilder.h"
 #include "CityUnits.h"
 
 
-#define DRIVE_ENDS			(4 * TRAFFIC_CELL)	//Of a lane: nothing comes onto it or leaves it within that of a junction.
-#define DRIVE_KERB_FAR		4					//Game cells from a lane's middle to its pavement, at most.
 #define DRIVE_STANDS		(2 * TRAFFIC_CELL)	//From a junction to the middle of the longest that waits at it, at least.
 #define DRIVE_PAVEMENT		4					//Game cells of pavement that are driven over, at most.
 #define DRIVE_PASSES		(9 * TRAFFIC_CELL / 4)	//How far past a bay it goes to back into it.
@@ -39,15 +36,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_BACK_MOST		10					//Game cells that something backs in from the road, at most.
 #define DRIVE_TICKS_OFF		20					//Ticks for each game cell off the road,
 #define DRIVE_TICKS_BAY		80					//and to come out or go in.
-#define DRIVE_TICKS_JUNCTION	90				//At each junction, usually.
-#define DRIVE_TICKS_ODD		1500				//More, to turn from the lane that's not for it, across those beside it: only if there's hardly another way.
-#define DRIVE_TICKS_QUEUE	30					//For each vehicle in a lane.
-#define DRIVE_TICKS_AWAY	300					//Out of the city and back.
-#define DRIVE_ROAD_WIDE		(9 * TRAFFIC_CELL)	//Farther than from any lane of a road to another.
-#define DRIVE_STEP			2					//Fine cells up or down from one game cell to the next, at most.
-#define DRIVE_HIGH			4					//Fine cells over the ground that have to be clear.
-#define DRIVE_OPEN_SHIFT	4
-#define DRIVE_HALF			3					//And from the middle of a game cell to each side.
 #define DRIVE_STAND_ASIDE	240					//How far to its lane's left something stands in the road at least, for others to have room to go round it.
 #define DRIVE_STAND_FROM	(8 * TRAFFIC_CELL)	//And how far it is from where the lane starts, for others to have room to come into that,
 #define DRIVE_STAND_BEFORE	(4 * TRAFFIC_CELL)	//from a place or a way out further on,
@@ -65,15 +53,9 @@ void CDriveWays::Init(void)
 	mpcTraffic = NULL;
 	mpcPaths = NULL;
 	masEnds.Init();
-	masFeet.Init();
-	mauiToRoad.Init();
-	mauiFar.Init();
-	mauiFree.Init();
-	mauiOpen.Init();
-	mauiLots.Init();
-	masCells.Init();
-	maiTicks.Init();
-	mauiBefore.Init();
+	mcGround.Init(this);
+	mcRoutes.Init(this);
+	mcFeet.Init(this);
 }
 
 
@@ -84,15 +66,9 @@ void CDriveWays::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CDriveWays::Kill(void)
 {
-	mauiBefore.Kill();
-	maiTicks.Kill();
-	masCells.Kill();
-	mauiLots.Kill();
-	mauiOpen.Kill();
-	mauiFree.Kill();
-	mauiFar.Kill();
-	mauiToRoad.Kill();
-	masFeet.Kill();
+	mcFeet.Kill();
+	mcRoutes.Kill();
+	mcGround.Kill();
 	masEnds.Kill();
 	mpcPaths = NULL;
 	mpcTraffic = NULL;
@@ -110,7 +86,6 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
 	SDriveEnd						sEnd;
-	size							uiCells;
 	uint16							ui;
 	bool							bFound;
 
@@ -119,28 +94,8 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 	mpcCity = pcCity;
 	mpcTraffic = pcTraffic;
 	mpcPaths = pcPaths;
-	uiCells = (size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth();
-	mauiToRoad.AddNum(uiCells);
-	mauiToRoad.Zero();
-	mauiFar.AddNum(uiCells);
-	mauiFar.Zero();
-	mauiFree.AddNum(uiCells);
-	mauiFree.Zero();
-	mauiOpen.AddNum(uiCells);
-	mauiOpen.Zero();
-	mauiLots.AddNum(pcCity->GetLayout()->GetLots()->NumElements() + 1);
-	mauiLots.Zero();
+	mcGround.Make();
 	pasPlaces = pcCity->GetGrid()->GetParking();
-	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
-	{
-		psPlace = pasPlaces->Get(ui);
-		if (pcCity->GetLayout()->GetCell(psPlace->uiX, psPlace->uiY)->uiLot != CITY_NONE)
-		{
-			*mauiLots.Get(pcCity->GetLayout()->GetCell(psPlace->uiX, psPlace->uiY)->uiLot) = 1;
-		}
-	}
-	TakePlaces();
-	FindFromRoads();
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		memset(&sEnd, 0, sizeof(SDriveEnd));
@@ -152,7 +107,7 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 		}
 		masEnds.Add(&sEnd);
 	}
-	FindFeet();
+	mcFeet.Make();
 }
 
 
@@ -161,6 +116,7 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 //
 //
 //////////////////////////////////////////////////////////////////////////
+size CDriveWays::NumEnds(void) const { return masEnds.NumElements(); }
 SDriveEnd* CDriveWays::GetEnd(size uiPlace) { return masEnds.Get(uiPlace); }
 
 
@@ -186,239 +142,6 @@ bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
 }
 bool CDriveWays::IsReached(uint16 uiPlace) { return masEnds.Get(uiPlace)->uiLane != CITY_NONE; }
 CCity* CDriveWays::GetCity(void) { return mpcCity; }
-uint8* CDriveWays::GetToRoad(SInt32Vec2 sCell) { return mauiToRoad.Get(mpcCity->GetLayout()->GetCellIndex(sCell.x, sCell.y)); }
-bool CDriveWays::IsDriven(SInt32Vec2 sCell) { return mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) && (*GetToRoad(sCell) != 0) && IsRoom(sCell.x, sCell.y); }
-bool CDriveWays::IsPavement(SInt32Vec2 sCell) { return mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) == CG_Pavement; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether there's something over the ground there that a vehicle would drive into.  A kerb's no higher than it can go over.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDriveWays::HasThing(int32 iFineX, int32 iFineY)
-{
-	return mpcCity->GetGrid()->HasSolid(iFineX, iFineY, (mpcPaths->GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS + 1, DRIVE_HIGH);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a vehicle has room in a game cell.  There's none where others park.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDriveWays::IsRoom(int32 x, int32 y)
-{
-	SRoomCell*	psRoom;
-	uint8*		puiFree;
-	int32		i;
-	int32		j;
-
-	if (!mpcCity->GetLayout()->IsInside(x, y))
-	{
-		return false;
-	}
-	puiFree = mauiFree.Get(mpcCity->GetLayout()->GetCellIndex(x, y));
-	if (*puiFree == 0)
-	{
-		psRoom = mpcCity->GetRooms()->GetCell(x, y, 0);
-		*puiFree = ((psRoom == NULL) || (psRoom->uiRoom == CITY_NONE)) ? 1 : 2;
-		for (j = PATTERN_SIZE / 2 - DRIVE_HALF; (j < PATTERN_SIZE / 2 + DRIVE_HALF) && (*puiFree == 1); j++)
-		{
-			for (i = PATTERN_SIZE / 2 - DRIVE_HALF; (i < PATTERN_SIZE / 2 + DRIVE_HALF) && (*puiFree == 1); i++)
-			{
-				*puiFree = HasThing(x * PATTERN_SIZE + i, y * PATTERN_SIZE + j) ? 2 : 1;
-			}
-		}
-	}
-	return *puiFree == 1;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Nobody drives through the places themselves, but for those in the road.  One that's half a game cell along takes up some of the next too.
-//
-//////////////////////////////////////////////////////////////////////////
-void CDriveWays::TakePlaces(void)
-{
-	SParkingPlace*	psPlace;
-	SInt32Vec2		asCells[4];
-	size			ui;
-	int32			i;
-
-	for (ui = 0; ui < mpcCity->GetGrid()->GetParking()->NumElements(); ui++)
-	{
-		psPlace = mpcCity->GetGrid()->GetParking()->Get(ui);
-		if (psPlace->uiKeptFor == PARKING_IN_ROAD)
-		{
-			continue;
-		}
-		asCells[0].Init(psPlace->uiX, psPlace->uiY);
-		asCells[1] = GetTailCell(psPlace);
-		for (i = 0; i < 2; i++)
-		{
-			asCells[i + 2] = ((psPlace->iAside == 0) || IsForScooters(psPlace->uiKeptFor)) ? asCells[i] : GetBeside(asCells[i].x, asCells[i].y, IsAlongX(psPlace->uiFacing) ? CS_South : CS_East);
-		}
-		for (i = 0; i < 4; i++)
-		{
-			if (mpcCity->GetLayout()->IsInside(asCells[i].x, asCells[i].y))
-			{
-				*mauiFree.Get(mpcCity->GetLayout()->GetCellIndex(asCells[i].x, asCells[i].y)) = 2;
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether something can be driven from one game cell into the one beside it: there's no step, and no fence between them.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDriveWays::IsOpen(SInt32Vec2 sFrom, ECitySide eSide)
-{
-	uint8*	puiOpen;
-
-	puiOpen = mauiOpen.Get(mpcCity->GetLayout()->GetCellIndex(sFrom.x, sFrom.y));
-	if ((*puiOpen & (1 << eSide)) == 0)
-	{
-		*puiOpen = (uint8)(*puiOpen | (1 << eSide) | (FindOpen(sFrom, eSide) ? (1 << (eSide + DRIVE_OPEN_SHIFT)) : 0));
-	}
-	return (*puiOpen & (1 << (eSide + DRIVE_OPEN_SHIFT))) != 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The first time that it's asked.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDriveWays::FindOpen(SInt32Vec2 sFrom, ECitySide eSide)
-{
-	SInt32Vec2	sStep;
-	SInt32Vec2	sTo;
-	SInt32Vec2	sFine;
-	int32		iAcross;
-	int32		iAlong;
-
-	sStep = GetSideStep(eSide);
-	sTo.Init(sFrom.x + sStep.x, sFrom.y + sStep.y);
-	if (!IsRoom(sTo.x, sTo.y) || (abs(mpcCity->GetGrid()->GetGroundHeight(sFrom.x, sFrom.y) - mpcCity->GetGrid()->GetGroundHeight(sTo.x, sTo.y)) > DRIVE_STEP))
-	{
-		return false;
-	}
-	for (iAlong = 0; iAlong < PATTERN_SIZE; iAlong++)
-	{
-		for (iAcross = -DRIVE_HALF; iAcross < DRIVE_HALF; iAcross++)
-		{
-			sFine.x = sFrom.x * PATTERN_SIZE + PATTERN_SIZE / 2 + sStep.x * iAlong + ((sStep.x == 0) ? iAcross : 0);
-			sFine.y = sFrom.y * PATTERN_SIZE + PATTERN_SIZE / 2 + sStep.y * iAlong + ((sStep.y == 0) ? iAcross : 0);
-			if (HasThing(sFine.x, sFine.y))
-			{
-				return false;
-			}
-		}
-	}
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The game cells of the pavement along a lane that can be driven over to it: where the kerb's dropped for that, and nobody parks in the
-// road between nor right beside that.
-//
-//////////////////////////////////////////////////////////////////////////
-void CDriveWays::AddKerbs(uint16 uiLane)
-{
-	STrafficLane*	psLane;
-	SInt32Vec2		sStep;
-	SInt32Vec2		sPlace;
-	SInt32Vec2		sCell;
-	int32			iAlong;
-	int32			i;
-	bool			bRoom;
-
-	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
-	sStep = GetSideStep((ECitySide)psLane->uiSide);
-	for (iAlong = DRIVE_ENDS; iAlong + DRIVE_ENDS <= psLane->iLength; iAlong += TRAFFIC_CELL)
-	{
-		sPlace.Init(psLane->sStart.x + sStep.x * iAlong, psLane->sStart.y + sStep.y * iAlong);
-		sCell.Init(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
-		bRoom = true;
-		for (i = 0; bRoom && (i < DRIVE_KERB_FAR) && (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street); i++)
-		{
-			bRoom = IsRoom(sCell.x, sCell.y) && IsRoom(sCell.x - sStep.x, sCell.y - sStep.y) && IsRoom(sCell.x + sStep.x, sCell.y + sStep.y);
-			sCell.x += sStep.y;		//What's left of east is north.
-			sCell.y -= sStep.x;
-		}
-		if (bRoom && (i < DRIVE_KERB_FAR) && mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) && IsRoom(sCell.x, sCell.y) && (*GetToRoad(sCell) == 0) && IsWayIn(mpcCity->GetGrid(), sCell, (ECitySide)GetSideAfter(psLane->uiSide)))
-		{
-			*GetToRoad(sCell) = (uint8)(1 << GetSideAfter(psLane->uiSide));
-			masCells.Add(&sCell);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// From the kerbs straight over the pavement, and from there every way in the lots that have places to park.
-//
-//////////////////////////////////////////////////////////////////////////
-void CDriveWays::FindFromRoads(void)
-{
-	SLayoutCell*	psCell;
-	SInt32Vec2		sCell;
-	SInt32Vec2		sTo;
-	uint8*			puiToRoad;
-	uint16*			puiFar;
-	uint16			uiFar;
-	uint16			ui;
-	size			uiAt;
-	int32			iSide;
-	bool			bOurs;
-
-	masCells.ReInit();
-	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
-	{
-		if ((mpcTraffic->GetNetwork()->GetLane(ui)->uiRoad == TR_Street) && (mpcTraffic->GetNetwork()->GetLane(ui)->uiLane == 0))
-		{
-			AddKerbs(ui);
-		}
-	}
-	for (uiAt = 0; uiAt < masCells.NumElements(); uiAt++)
-	{
-		sCell = *masCells.Get(uiAt);
-		uiFar = *mauiFar.Get(mpcCity->GetLayout()->GetCellIndex(sCell.x, sCell.y));
-		for (iSide = 0; iSide < CS_Max; iSide++)
-		{
-			sTo = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
-			psCell = mpcCity->GetLayout()->GetCell(sTo.x, sTo.y);
-			if ((psCell == NULL) || (psCell->uiGround <= CG_Street) || (IsPavement(sCell) && ((*GetToRoad(sCell) & (1 << GetOppositeSide(iSide))) == 0)) || (IsPavement(sTo) && !IsPavement(sCell)))
-			{
-				continue;
-			}
-			bOurs = (psCell->uiGround == CG_Pavement) || ((psCell->uiLot != CITY_NONE) && (*mauiLots.Get(psCell->uiLot) != 0));
-			puiToRoad = GetToRoad(sTo);
-			puiFar = mauiFar.Get(mpcCity->GetLayout()->GetCellIndex(sTo.x, sTo.y));
-			if (!bOurs || ((*puiToRoad != 0) && ((*puiFar != uiFar + 1) || IsPavement(sTo))) || !IsOpen(sCell, (ECitySide)iSide))
-			{
-				continue;
-			}
-			if (*puiToRoad == 0)
-			{
-				*puiFar = (uint16)(uiFar + 1);
-				masCells.Add(&sTo);
-			}
-			*puiToRoad = (uint8)(*puiToRoad | (1 << GetOppositeSide(iSide)));
-		}
-	}
-	masCells.ReInit();
-}
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The lane that goes by somewhere off the road, that way from it.
@@ -487,7 +210,7 @@ bool CDriveWays::FindInRoad(SParkingPlace* psPlace, SDriveEnd* psEnd)
 	SInt32Vec2	sTail;
 
 	sTail = GetTailCell(psPlace);
-	if (!IsRoom(psPlace->uiX, psPlace->uiY) || !IsRoom(sTail.x, sTail.y) || !FindKerbLane(psPlace, psEnd))
+	if (!mcGround.IsRoom(psPlace->uiX, psPlace->uiY) || !mcGround.IsRoom(sTail.x, sTail.y) || !FindKerbLane(psPlace, psEnd))
 	{
 		return false;
 	}
@@ -555,91 +278,6 @@ bool CDriveWays::FindWays(uint16 uiPlace, SDriveEnd* psEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which way it goes on to the road: the way that it's going already or, if it's to turn as soon as it can, another.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 CDriveWays::PickSide(SInt32Vec2 sCell, uint8 uiAlong, bool bTurns)
-{
-	uint8	uiToRoad;
-	uint8	uiSide;
-
-	uiToRoad = *GetToRoad(sCell);
-	if (((uiToRoad & (1 << uiAlong)) != 0) && (!bTurns || (uiToRoad == (1 << uiAlong))))
-	{
-		return uiAlong;
-	}
-	for (uiSide = 0; ((uiToRoad & (1 << uiSide)) == 0) || (uiSide == uiAlong); uiSide++)
-	{
-	}
-	return uiSide;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether there's room on that side of it too, with nothing between.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CDriveWays::IsBeside(SInt32Vec2 sCell, uint8 uiSide)
-{
-	SInt32Vec2	sBeside;
-
-	sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)uiSide);
-	return mpcCity->GetLayout()->IsInside(sBeside.x, sBeside.y) && (IsPavement(sCell) ? IsPavement(sBeside) : (IsDriven(sBeside) && !IsPavement(sBeside))) && IsOpen(sCell, (ECitySide)uiSide);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How far to its right it keeps, from there on as far as it goes straight: half a game cell to one side or the other where that's in
-// the middle of a lane that's two wide, or 0.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::FindMiddle(SInt32Vec2 sCell, uint8 uiAlong)
-{
-	int32	iLeft;		//How many game cells only have room there.
-	int32	iRight;
-	bool	bLeft;
-	bool	bRight;
-	bool	bNoLeft;	//There's no room there somewhere on the way.
-	bool	bNoRight;
-
-	bNoLeft = false;
-	bNoRight = false;
-	iLeft = 0;
-	iRight = 0;
-	for (;;)
-	{
-		if (!mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) || (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street))
-		{
-			break;
-		}
-		bLeft = IsBeside(sCell, (uint8)GetSideBefore(uiAlong));
-		bRight = IsBeside(sCell, (uint8)GetSideAfter(uiAlong));
-		if (!bLeft && !bRight)
-		{
-			return 0;
-		}
-		bNoLeft = bNoLeft || !bLeft;
-		bNoRight = bNoRight || !bRight;
-		iLeft += (bRight || IsPavement(sCell)) ? 0 : 1;
-		iRight += (bLeft || IsPavement(sCell)) ? 0 : 1;
-		if (PickSide(sCell, uiAlong, false) != uiAlong)
-		{
-			break;
-		}
-		sCell = GetBeside(sCell.x, sCell.y, (ECitySide)uiAlong);
-	}
-	if ((iRight > 0) && !bNoRight)
-	{
-		return TRAFFIC_CELL / 2;
-	}
-	return ((iLeft > 0) && !bNoLeft) ? -TRAFFIC_CELL / 2 : 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The corners of the way from a place as far as the last game cell before the road.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -658,7 +296,7 @@ bool CDriveWays::WalkToRoad(uint16 uiPlace, SDriveWay* psDest, SDriveWalk* psWal
 	memset(psWalk, 0, sizeof(SDriveWalk));
 	psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
 	sCell = GetFront(psPlace);
-	if (!IsDriven(sCell))
+	if (!mcGround.IsDriven(sCell))
 	{
 		return false;
 	}
@@ -669,12 +307,12 @@ bool CDriveWays::WalkToRoad(uint16 uiPlace, SDriveWay* psDest, SDriveWalk* psWal
 	uiAlong = psPlace->uiFacing;
 	do
 	{
-		uiSide = PickSide(sCell, uiAlong, psWalk->iCells == 0);
+		uiSide = mcGround.PickSide(sCell, uiAlong, psWalk->iCells == 0);
 		if (uiSide != uiAlong)
 		{
 			//The corner's where the two lines cross.
 			psWalk->bStraight = false;
-			iMiddle = FindMiddle(sCell, uiSide);
+			iMiddle = mcGround.FindMiddle(sCell, uiSide);
 			sStep = GetSideStep(GetSideAfter(uiSide));
 			sLine.x = IsAlongX(uiSide) ? sLine.x : sCell.x * TRAFFIC_CELL + TRAFFIC_CELL / 2 + sStep.x * iMiddle;
 			sLine.y = IsAlongX(uiSide) ? sCell.y * TRAFFIC_CELL + TRAFFIC_CELL / 2 + sStep.y * iMiddle : sLine.y;
@@ -682,7 +320,7 @@ bool CDriveWays::WalkToRoad(uint16 uiPlace, SDriveWay* psDest, SDriveWalk* psWal
 			uiAlong = uiSide;
 		}
 		psWalk->iCells++;
-		psWalk->iPavement += IsPavement(sCell) ? 1 : 0;
+		psWalk->iPavement += mcGround.IsPavement(sCell) ? 1 : 0;
 		sCell = GetBeside(sCell.x, sCell.y, (ECitySide)uiSide);
 	}
 	while (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) > CG_Street);
@@ -761,7 +399,7 @@ void CDriveWays::Finish(SDriveWay* psWay)
 		sAt = psWay->asPoints[i];
 		sAfter = psWay->asPoints[i + 1];
 		sInside.Init((sBefore.x + sAfter.x > 2 * sAt.x) ? 1 : ((sBefore.x + sAfter.x < 2 * sAt.x) ? -1 : 0), (sBefore.y + sAfter.y > 2 * sAt.y) ? 1 : ((sBefore.y + sAfter.y < 2 * sAt.y) ? -1 : 0));
-		psWay->aiRound[i] = IsRoom((sAt.x + sInside.x * DRIVE_INSIDE) / TRAFFIC_CELL, (sAt.y + sInside.y * DRIVE_INSIDE) / TRAFFIC_CELL) ? DRIVE_ROUND : DRIVE_ROUND_LESS;
+		psWay->aiRound[i] = mcGround.IsRoom((sAt.x + sInside.x * DRIVE_INSIDE) / TRAFFIC_CELL, (sAt.y + sInside.y * DRIVE_INSIDE) / TRAFFIC_CELL) ? DRIVE_ROUND : DRIVE_ROUND_LESS;
 	}
 }
 
@@ -858,7 +496,7 @@ bool CDriveWays::FindWayIn(uint16 uiPlace, SDriveWay* psDest)
 		for (iPast = TRAFFIC_CELL; iPast <= DRIVE_PASSES + TRAFFIC_CELL; iPast += TRAFFIC_CELL)
 		{
 			sPast.Init((sAt.x + sStep.x * iPast) / TRAFFIC_CELL, (sAt.y + sStep.y * iPast) / TRAFFIC_CELL);
-			if (!IsDriven(sPast) || IsPavement(sPast))
+			if (!mcGround.IsDriven(sPast) || mcGround.IsPavement(sPast))
 			{
 				return false;
 			}
@@ -940,196 +578,20 @@ void CDriveWays::GetSpot(SDriveWay* psWay, int32 iAlong, SInt32Vec2* psPlace, SI
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About how long it takes along so much of a lane.
+// What its parts work with.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::GetLaneTicks(uint16 uiLane, int32 iFar) { return Greater(iFar, 0) / mpcTraffic->GetNetwork()->GetLaneSpeed(mpcTraffic->GetNetwork()->GetLane(uiLane)); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// To the end of a lane from the one before it, if that's the quickest there yet.  Whoever's in it already has to get out of it first.
-//
-//////////////////////////////////////////////////////////////////////////
-void CDriveWays::TryLane(uint16 uiBefore, uint16 uiLane, int32 iTicks)
-{
-	iTicks += GetLaneTicks(uiLane, mpcTraffic->GetNetwork()->GetLane(uiLane)->iLength) + mpcTraffic->NumInLane(uiLane) * DRIVE_TICKS_QUEUE;
-	if (iTicks < *maiTicks.Get(uiLane))
-	{
-		*maiTicks.Get(uiLane) = iTicks;
-		*mauiBefore.Get(uiLane) = uiBefore;
-	}
-}
+CCityTraffic* CDriveWays::GetTraffic(void) { return mpcTraffic; }
+CFootPaths* CDriveWays::GetPaths(void) { return mpcPaths; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over the junction that it goes to, any way but back.  Whoever goes straight on over it stays in the lane that it's in.
+// Its parts.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDriveWays::TryLanesAfter(uint16 uiLane, int32 iTicks)
-{
-	STrafficJunction*	psJunction;
-	STrafficLane*		psLane;
-	uint16				uiNext;
-	int32				iTurn;		//1 is right, 3 left.
-	int32				iSide;
-	int32				i;
-	bool				bOdd;
+CDriveGround* CDriveWays::GetGround(void) { return &mcGround; }
+CDriveRoutes* CDriveWays::GetRoutes(void) { return &mcRoutes; }
+CDriveFeet* CDriveWays::GetFeet(void) { return &mcFeet; }
 
-	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
-	psJunction = mpcTraffic->GetNetwork()->GetJunction(psLane->uiTo);
-	for (iSide = 0; iSide < CS_Max; iSide++)
-	{
-		iTurn = (iSide - psLane->uiSide + CS_Max) & (CS_Max - 1);
-		bOdd = (iTurn != 0) && (psJunction->aauiIn[GetOppositeSide(psLane->uiSide)][1] != CITY_NONE) && (psLane->uiLane != ((iTurn == 1) ? 1 : 0));
-		for (i = 0; (i < TRAFFIC_LANES) && (iTurn != 2); i++)
-		{
-			uiNext = psJunction->aauiOut[iSide][i];
-			if ((uiNext != CITY_NONE) && (mpcTraffic->GetNetwork()->GetLane(uiNext)->uiRoad == TR_Street) && ((iTurn != 0) || (i == psLane->uiLane) || (psJunction->aauiOut[iSide][1] == CITY_NONE)))
-			{
-				TryLane(uiLane, uiNext, iTicks + DRIVE_TICKS_JUNCTION + (bOdd ? DRIVE_TICKS_ODD : 0));
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Out of the city by its end, and back in by the other side of the same road.
-//
-//////////////////////////////////////////////////////////////////////////
-void CDriveWays::TryLanesBack(uint16 uiLane, int32 iTicks)
-{
-	STrafficLane*	psLane;
-	STrafficLane*	psBack;
-	SInt32Vec2		sStep;
-	uint16			ui;
-
-	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
-	sStep = GetSideStep((ECitySide)psLane->uiSide);
-	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
-	{
-		psBack = mpcTraffic->GetNetwork()->GetLane(ui);
-		if ((psBack->uiRoad == TR_Street) && (psBack->uiFrom == CITY_NONE) && (psBack->uiSide == GetOppositeSide(psLane->uiSide)) &&
-			(abs(psBack->sStart.x - psLane->sStart.x - sStep.x * psLane->iLength) + abs(psBack->sStart.y - psLane->sStart.y - sStep.y * psLane->iLength) < DRIVE_ROAD_WIDE))
-		{
-			TryLane(uiLane, ui, iTicks + DRIVE_TICKS_AWAY);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Along the lanes from somewhere on one to a place's, by the way that takes the least.  pauiLanes has room for DRIVE_LANES_MOST, and is
-// the lanes in order, with CITY_NONE after the last.  Returns about how many ticks that is, or INT32_MAX if there's no way.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiLanes)
-{
-	SDriveEnd*			psEnd;
-	uint16				ui;
-	uint16				uiBest;
-	int32				iTicks;
-	int32				iLanes;
-	int32				i;
-
-	psEnd = masEnds.Get(uiTo);
-	pauiLanes[0] = uiLane;
-	pauiLanes[1] = CITY_NONE;
-	if ((uiLane == psEnd->uiLane) && (iAlong <= psEnd->iAlong - DRIVE_LEAVES))
-	{
-		return GetLaneTicks(uiLane, psEnd->iAlong - iAlong);
-	}
-
-	//How long it is to the end of each lane.  It may have to come round again to the one that it's on.
-	maiTicks.ReInit();
-	maiTicks.AddNum(mpcTraffic->GetNetwork()->NumLanes());
-	mauiBefore.ReInit();
-	mauiBefore.AddNum(mpcTraffic->GetNetwork()->NumLanes());
-	masCells.ReInit();
-	for (ui = 0; ui < maiTicks.NumElements(); ui++)
-	{
-		*maiTicks.Get(ui) = INT32_MAX;
-		*mauiBefore.Get(ui) = CITY_NONE;
-	}
-	masCells.AddNum(maiTicks.NumElements());
-	masCells.Zero();		//Whether each is done, in x.
-	uiBest = uiLane;
-	iTicks = GetLaneTicks(uiLane, mpcTraffic->GetNetwork()->GetLane(uiLane)->iLength - iAlong);
-	while (uiBest != CITY_NONE)
-	{
-		if (mpcTraffic->GetNetwork()->GetLane(uiBest)->uiTo != CITY_NONE)
-		{
-			TryLanesAfter(uiBest, iTicks);
-		}
-		else
-		{
-			TryLanesBack(uiBest, iTicks);
-		}
-
-		uiBest = CITY_NONE;
-		iTicks = INT32_MAX;
-		for (ui = 0; ui < maiTicks.NumElements(); ui++)
-		{
-			if ((masCells.Get(ui)->x == 0) && (*maiTicks.Get(ui) < iTicks))
-			{
-				uiBest = ui;
-				iTicks = *maiTicks.Get(ui);
-			}
-		}
-		if (uiBest == psEnd->uiLane)
-		{
-			break;
-		}
-		if (uiBest != CITY_NONE)
-		{
-			masCells.Get(uiBest)->x = 1;
-		}
-	}
-	if (uiBest == CITY_NONE)
-	{
-		return INT32_MAX;
-	}
-
-	//Back from there, and then the other way round.
-	iLanes = 1;
-	for (ui = *mauiBefore.Get(uiBest); (ui != uiLane) && (iLanes < DRIVE_LANES_MOST); ui = *mauiBefore.Get(ui))
-	{
-		iLanes++;
-	}
-	if (iLanes + 2 > DRIVE_LANES_MOST)
-	{
-		return INT32_MAX;
-	}
-	pauiLanes[iLanes + 1] = CITY_NONE;
-	ui = uiBest;
-	for (i = iLanes; i > 0; i--)
-	{
-		pauiLanes[i] = ui;
-		ui = *mauiBefore.Get(ui);
-	}
-	return iTicks - GetLaneTicks(psEnd->uiLane, mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->iLength - psEnd->iAlong);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// From one place to another, with what it takes to come out and go in.  INT32_MAX if there's no way.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::GetTicks(uint16 uiFrom, uint16 uiTo)
-{
-	uint16	auiLanes[DRIVE_LANES_MOST];
-	int32	iTicks;
-
-	if (!IsReached(uiFrom) || !IsReached(uiTo))
-	{
-		return INT32_MAX;
-	}
-	iTicks = FindRoute(GetEnd(uiFrom)->uiLane, GetEnd(uiFrom)->iAlong, uiTo, auiLanes);
-	return (iTicks == INT32_MAX) ? INT32_MAX : iTicks + GetEnd(uiFrom)->iTicks + GetEnd(uiTo)->iTicks;
-}
 

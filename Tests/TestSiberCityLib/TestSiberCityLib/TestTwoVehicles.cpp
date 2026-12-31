@@ -158,16 +158,16 @@ static SInt32Vec2 FindTestFar(CCityBehaviour* pcPeople, uint16 uiCar, uint16 uiS
 	iBest = 0;
 	for (ui = 0; ui < pcVehicles->NumOffRoads(); ui++)
 	{
-		if (!pcWays->IsReached(ui) || !pcVehicles->IsFree(ui) || (pcVehicles->GetPlace(ui)->uiKeptFor != PARKING_FOR_ANY) || (pcWays->GetTicks(pcVehicles->Get(uiCar)->uiPlace, ui) == INT32_MAX))
+		if (!pcWays->IsReached(ui) || !pcVehicles->IsFree(ui) || (pcVehicles->GetPlace(ui)->uiKeptFor != PARKING_FOR_ANY) || (pcWays->GetRoutes()->GetTicks(pcVehicles->Get(uiCar)->uiPlace, ui) == INT32_MAX))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(pcWays->GetFoot(ui)->sCell, sFrom);
-		uiPlace = (iFar > iBest) ? pcVehicles->FindPlaceFor(uiScooter, pcWays->GetFoot(ui)->sCell, TEST_TWO_PARKS, false) : (uint16)BEHAVIOUR_NONE;
-		if ((uiPlace != BEHAVIOUR_NONE) && (pcVehicles->GetPlace(uiPlace)->uiKeptFor == VK_Scooter) && (pcWays->GetTicks(pcVehicles->Get(uiScooter)->uiPlace, uiPlace) != INT32_MAX))
+		iFar = GetCellsApart(pcWays->GetFeet()->Get(ui)->sCell, sFrom);
+		uiPlace = (iFar > iBest) ? pcVehicles->FindPlaceFor(uiScooter, pcWays->GetFeet()->Get(ui)->sCell, TEST_TWO_PARKS, false) : (uint16)BEHAVIOUR_NONE;
+		if ((uiPlace != BEHAVIOUR_NONE) && (pcVehicles->GetPlace(uiPlace)->uiKeptFor == VK_Scooter) && (pcWays->GetRoutes()->GetTicks(pcVehicles->Get(uiScooter)->uiPlace, uiPlace) != INT32_MAX))
 		{
 			iBest = iFar;
-			sBest = pcWays->GetFoot(ui)->sCell;
+			sBest = pcWays->GetFeet()->Get(ui)->sCell;
 		}
 	}
 	return sBest;
@@ -195,8 +195,8 @@ static void TestBothTaken(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 uiCa
 
 	pcDrives = pcPeople->GetDrives();
 	pcVehicles = pcPeople->GetVehicles();
-	sByCar = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiCar)->uiPlace)->sCell;
-	sByScooter = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
+	sByCar = pcDrives->GetWays()->GetFeet()->Get(pcVehicles->Get(uiCar)->uiPlace)->sCell;
+	sByScooter = pcDrives->GetWays()->GetFeet()->Get(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
 	sTo = FindTestFar(pcPeople, uiCar, uiScooter, sByCar);
 	uiFirst = FindTestRider(pcPeople, uiFamily, CAG_Grown, BEHAVIOUR_NONE);
 	uiSecond = FindTestRider(pcPeople, uiFamily, CAG_Grown, uiFirst);

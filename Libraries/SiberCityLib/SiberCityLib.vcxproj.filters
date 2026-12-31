@@ -546,6 +546,12 @@
     <ClCompile Include="DriveFeet.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
+    <ClCompile Include="DriveGround.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="DriveRoutes.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
     <ClCompile Include="DriveWays.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
@@ -1473,6 +1479,15 @@
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="CityTraffic.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="DriveFeet.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="DriveGround.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="DriveRoutes.h">
       <Filter>Source\Traffic</Filter>
     </ClInclude>
     <ClInclude Include="DriveWays.h">

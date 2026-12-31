@@ -117,11 +117,11 @@ static SInt32Vec2 FindTestEnd(CCity* pcCity, CCityBehaviour* pcPeople, uint16 ui
 	iNearest = INT32_MAX;
 	for (uiPlace = 0; uiPlace < pcVehicles->NumOffRoads(); uiPlace++)
 	{
-		iFar = GetCellsApart(pcWays->GetFoot(uiPlace)->sCell, sFar);
-		if ((iFar < iNearest) && (pcVehicles->GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && pcVehicles->IsFree(uiPlace) && (pcWays->GetTicks(pcVehicles->Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX))
+		iFar = GetCellsApart(pcWays->GetFeet()->Get(uiPlace)->sCell, sFar);
+		if ((iFar < iNearest) && (pcVehicles->GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && pcVehicles->IsFree(uiPlace) && (pcWays->GetRoutes()->GetTicks(pcVehicles->Get(uiVehicle)->uiPlace, uiPlace) != INT32_MAX))
 		{
 			iNearest = iFar;
-			sFound = pcWays->GetFoot(uiPlace)->sCell;
+			sFound = pcWays->GetFeet()->Get(uiPlace)->sCell;
 		}
 	}
 	return sFound;
@@ -226,7 +226,7 @@ static void TestScooterTaken(CCity* pcCity, CCityBehaviour* pcPeople)
 		uiWho = FindTestDriver(pcPeople, auiAges[ui], false);
 		AssertTrue(uiWho != BEHAVIOUR_NONE);
 		pcVehicles->SetOwner(uiScooter, VO_Household, pcPeople->GetPerson(uiWho)->uiHousehold);
-		sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
+		sFrom = pcDrives->GetWays()->GetFeet()->Get(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
 		sTo = FindTestEnd(pcCity, pcPeople, uiScooter, sFrom);
 		if (auiAges[ui] == CAG_Child)
 		{
@@ -273,7 +273,7 @@ static void TestChildBehind(CCity* pcCity, CCityBehaviour* pcPeople)
 	}
 	AssertTrue(uiScooter < pcVehicles->NumVehicles());
 	uiOwner = pcVehicles->Get(uiScooter)->uiOwner;
-	sFrom = pcDrives->GetWays()->GetFoot(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
+	sFrom = pcDrives->GetWays()->GetFeet()->Get(pcVehicles->Get(uiScooter)->uiPlace)->sCell;
 	sTo = FindTestEnd(pcCity, pcPeople, uiScooter, sFrom);
 	uiWith = BEHAVIOUR_NONE;
 	for (uiChild = 0; uiChild < pcPeople->NumWhos(); uiChild++)
@@ -381,7 +381,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 		{
 			uiVehicle = pcPeople->GetWalkers()->Get(uiWho)->GetLeg()->uiLine;
 			psSeen->iPeopleWrong += (pcPeople->GetWalkers()->IsSeen(uiWho) || !pcPeople->GetDrives()->IsRider(uiVehicle, uiWho)) ? 1 : 0;
-			sFoot = pcPeople->GetDrives()->GetWays()->GetFoot(pcVehicles->Get(uiVehicle)->uiPlace)->sCell;
+			sFoot = pcPeople->GetDrives()->GetWays()->GetFeet()->Get(pcVehicles->Get(uiVehicle)->uiPlace)->sCell;
 			psSeen->iSavedWrong += (pcPeople->GetDrives()->IsUnderWay(uiVehicle) && !pcPeople->GetWalkers()->GetPlace(uiWho).Is(GetStreetPlace(sFoot))) ? 1 : 0;
 		}
 	}

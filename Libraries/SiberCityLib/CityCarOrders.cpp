@@ -54,7 +54,7 @@ uint16 CCityBehaviour::FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle)
 		return BEHAVIOUR_NONE;
 	}
 	uiTo = mcVehicles.FindPlaceFor(uiVehicle, GetAreaCell(psFamily->uiWorkshop), WORKSHOP_FAR, false);
-	return ((uiTo != BEHAVIOUR_NONE) && (mcDrives.GetWays()->GetTicks(mcVehicles.Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX)) ? uiTo : (uint16)BEHAVIOUR_NONE;
+	return ((uiTo != BEHAVIOUR_NONE) && (mcDrives.GetWays()->GetRoutes()->GetTicks(mcVehicles.Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX)) ? uiTo : (uint16)BEHAVIOUR_NONE;
 }
 
 

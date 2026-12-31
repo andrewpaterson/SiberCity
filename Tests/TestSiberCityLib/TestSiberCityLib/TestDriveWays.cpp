@@ -302,7 +302,7 @@ static void TestPlacesInRoads(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths
 		}
 		iReached++;
 		sMiddle = GetParkedMiddle(pcCity->GetGrid(), psPlace);
-		sFoot = pcWays->GetFoot(ui)->sCell;
+		sFoot = pcWays->GetFeet()->Get(ui)->sCell;
 		iWrong += (psEnd->bInRoad && psEnd->bKerb && (pcCity->GetLayout()->GetGround(psPlace->uiX, psPlace->uiY) <= CG_Street)) ? 0 : 1;
 		iWrong += (abs(sMiddle.z - pcPaths->GetSurface(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS)) <= 2 * WALK_UNITS) ? 0 : 1;
 		iWrong += pcCity->GetGrid()->HasSolid(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS, sMiddle.z / WALK_UNITS + 2, 2) ? 1 : 0;
@@ -350,7 +350,7 @@ static void TestRoutes(CCity* pcCity, CCityTraffic* pcTraffic)
 			continue;
 		}
 		iAsked++;
-		if (pcWays->FindRoute(pcWays->GetEnd(ui)->uiLane, pcWays->GetEnd(ui)->iAlong, uiTo, auiLanes) == INT32_MAX)
+		if (pcWays->GetRoutes()->Find(pcWays->GetEnd(ui)->uiLane, pcWays->GetEnd(ui)->iAlong, uiTo, auiLanes) == INT32_MAX)
 		{
 			continue;
 		}

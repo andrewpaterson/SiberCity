@@ -388,7 +388,7 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 			psPlace = pcVehicles->GetPlace(uiPlace);
 			iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetWork()->Get(pcVehicles->Get(ui)->auiPosts[0])->sPlace));
 			if ((iFar >= TEST_LEFT_NEAR) && (iFar <= TEST_LEFT_FAR) && (psPlace->uiKeptFor == PARKING_FOR_ANY) && (pcVehicles->GetParked(uiPlace) == BEHAVIOUR_NONE) &&
-				(pcPeople->GetDrives()->GetWays()->GetTicks(uiPlace, pcVehicles->Get(ui)->uiPlace) != INT32_MAX))
+				(pcPeople->GetDrives()->GetWays()->GetRoutes()->GetTicks(uiPlace, pcVehicles->Get(ui)->uiPlace) != INT32_MAX))
 			{
 				pcVehicles->MoveTo(ui, uiPlace);
 				return ui;

@@ -539,7 +539,7 @@ void CCityRounds::FindByVehicle(uint16 uiWho, SStepAt* psAt)
 	psAt->sPlace = mpcPeople->GetPlace(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetWays() != NULL) && (mpcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE))
 	{
-		psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell);
+		psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell);
 	}
 }
 
@@ -619,7 +619,7 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 		uiVehicle = FindLeftVehicle(mpcPeople->GetPerson(uiWho)->uiPost);
 		if (uiVehicle != BEHAVIOUR_NONE)
 		{
-			psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell);
+			psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell);
 		}
 		return;
 	}
@@ -634,7 +634,7 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 	for (i = 0; (i < FAR_BEAT_TRIES) && (iFound < FAR_BEAT_FOUND); i++)
 	{
 		//A little way from where they'd park if they can walk there, or right beside it.
-		psFoot = mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->Random(0, (int32)mpcPeople->GetVehicles()->NumOffRoads() - 1));
+		psFoot = mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->Random(0, (int32)mpcPeople->GetVehicles()->NumOffRoads() - 1));
 		sCell.x = psFoot->sCell.x + mpcPeople->Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
 		sCell.y = psFoot->sCell.y + mpcPeople->Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
 		sCell = mpcPeople->GetParts()->pcPaths->IsWithin(psFoot->sCell, sCell, FAR_BEAT_WALK * 2) ? sCell : psFoot->sCell;

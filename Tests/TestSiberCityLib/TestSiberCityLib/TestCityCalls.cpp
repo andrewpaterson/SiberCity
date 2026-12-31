@@ -236,7 +236,7 @@ static uint16 PickFarPlace(CCity* pcCity, CDriveWays* pcWays, uint16 uiFrom, uin
 		*puiRandom = *puiRandom * 1103515245 + 12345;
 		uiTo = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
 	}
-	while ((uiTo == uiTaken) || !pcWays->IsReached(uiTo) || IsPlaceInRoad(pcCity, uiTo) || (pcWays->GetEnd(uiTo)->uiLane == pcWays->GetEnd(uiFrom)->uiLane) || (pcWays->GetTicks(uiFrom, uiTo) == INT32_MAX) || (pcWays->GetTicks(uiOther, uiTo) == INT32_MAX));
+	while ((uiTo == uiTaken) || !pcWays->IsReached(uiTo) || IsPlaceInRoad(pcCity, uiTo) || (pcWays->GetEnd(uiTo)->uiLane == pcWays->GetEnd(uiFrom)->uiLane) || (pcWays->GetRoutes()->GetTicks(uiFrom, uiTo) == INT32_MAX) || (pcWays->GetRoutes()->GetTicks(uiOther, uiTo) == INT32_MAX));
 	return uiTo;
 }
 
@@ -357,7 +357,7 @@ static uint16 PickPlace(CCity* pcCity, CCitySimulation* pcSimulation, uint32* pu
 		uiPlace = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
 		bFree = (IsPlaceInRoad(pcCity, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE);
 	}
-	while (!bFree || ((uiFrom != BEHAVIOUR_NONE) && ((uiFrom == uiPlace) || (pcWays->GetTicks(uiFrom, uiPlace) == INT32_MAX))));
+	while (!bFree || ((uiFrom != BEHAVIOUR_NONE) && ((uiFrom == uiPlace) || (pcWays->GetRoutes()->GetTicks(uiFrom, uiPlace) == INT32_MAX))));
 	return uiPlace;
 }
 
@@ -593,7 +593,7 @@ static void TestBetween(CCity* pcCity)
 		{
 			uiFrom = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
 		}
-		while (pcWays->GetTicks(uiFrom, uiRoad) == INT32_MAX);
+		while (pcWays->GetRoutes()->GetTicks(uiFrom, uiRoad) == INT32_MAX);
 		uiStands = cTraffic.GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
 		AssertTrue(uiStands != CITY_NONE);
 		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.GetTrips()->IsThere(uiStands); iTick++)
@@ -743,7 +743,7 @@ static uint16 FindOfficerWithCar(CCityBehaviour* pcPeople)
 		}
 		psPlace = pcVehicles->GetPlace(pcVehicles->Get(uiVehicle)->uiPlace);
 		if ((GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetPlace(uiWho))) <= TEST_CALLS_BY_CAR) &&
-			pcPeople->GetDrives()->GetWays()->IsWalkShort(pcVehicles->Get(uiVehicle)->uiPlace, pcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(pcPeople->GetPlace(uiWho))))
+			pcPeople->GetDrives()->GetWays()->GetFeet()->IsWalkShort(pcVehicles->Get(uiVehicle)->uiPlace, pcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(pcPeople->GetPlace(uiWho))))
 		{
 			return uiWho;
 		}
@@ -779,7 +779,7 @@ static uint16 FindFarAway(CCityBehaviour* pcPeople, uint16 uiOfficer)
 			continue;
 		}
 		uiPlace = pcVehicles->FindPlaceFor(uiVehicle, sTo, TEST_CALLS_BY_CAR, false);
-		if ((uiPlace != BEHAVIOUR_NONE) && (pcPeople->GetDrives()->GetWays()->GetTrouble(pcVehicles->Get(uiVehicle)->uiPlace, uiPlace, sFrom, sTo) < iFar * WALK_CELL_TICKS / RUN_FASTER))
+		if ((uiPlace != BEHAVIOUR_NONE) && (pcPeople->GetDrives()->GetWays()->GetFeet()->GetTrouble(pcVehicles->Get(uiVehicle)->uiPlace, uiPlace, sFrom, sTo) < iFar * WALK_CELL_TICKS / RUN_FASTER))
 		{
 			return uiWho;
 		}

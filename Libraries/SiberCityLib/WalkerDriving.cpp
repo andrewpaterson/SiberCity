@@ -81,7 +81,7 @@ void CWalkerDriving::DriveInstead(SCityWalker* psWalker)
 	if (mpcWalkers->GetDrives()->Choose(mpcWalkers->GetWho(psWalker), sFrom, sTo, Lesser(iTicks, GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS * 2), &sChosen))
 	{
 		psWalker->asRoute.RemoveRange(uiFirst, uiEnd);
-		mpcWalkers->GetRoutes()->InsertDrive(&psWalker->asRoute, uiFirst, sFrom, sTo, mpcWalkers->GetDrives()->GetWays()->GetFoot(sChosen.uiFrom)->sCell, mpcWalkers->GetDrives()->GetWays()->GetFoot(sChosen.uiTo)->sCell);
+		mpcWalkers->GetRoutes()->InsertDrive(&psWalker->asRoute, uiFirst, sFrom, sTo, mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(sChosen.uiFrom)->sCell, mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(sChosen.uiTo)->sCell);
 		psLeg = psWalker->asRoute.Get(uiFirst + 1);
 		psLeg->uiLine = sChosen.uiVehicle;
 		psLeg->uiCall = sChosen.uiFrom;
@@ -124,7 +124,7 @@ void CWalkerDriving::Start(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CWalkerDriving::TurnTo(SCityWalker* psWalker, uint16 uiPlace)
 {
-	psWalker->sNext = mpcWalkers->GetDrives()->GetWays()->GetFootTurn(uiPlace, psWalker->uiStep);
+	psWalker->sNext = mpcWalkers->GetDrives()->GetWays()->GetFeet()->GetTurn(uiPlace, psWalker->uiStep);
 	mpcWalkers->Face(psWalker);
 }
 
@@ -162,7 +162,7 @@ void CWalkerDriving::GetIn(SCityWalker* psWalker)
 	bool		bBack;
 
 	psLeg = psWalker->GetLeg();
-	iTurns = mpcWalkers->GetDrives()->GetWays()->GetFoot(psLeg->uiCall)->iTurns;
+	iTurns = mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(psLeg->uiCall)->iTurns;
 	bBack = psWalker->uiStep == iTurns;
 	iTicks = bBack ? DRIVE_BACK_TICKS : DRIVE_CODE_TICKS;
 	psWalker->uiWaited++;
@@ -222,8 +222,8 @@ void CWalkerDriving::GetOut(SCityWalker* psWalker)
 	mpcWalkers->GetDrives()->Leave(psLeg->uiLine, mpcWalkers->GetWho(psWalker));
 	psWalker->uiLeg = WK_FromVehicle;
 	psWalker->uiWaited = 0;
-	psWalker->uiStep = (uint16)(mpcWalkers->GetDrives()->GetWays()->GetFoot(psLeg->uiCallTo)->iTurns - ((uiDoor == VD_Back) ? 0 : 1));
-	psWalker->sPlace = mpcWalkers->GetDrives()->GetWays()->GetFootTurn(psLeg->uiCallTo, psWalker->uiStep);
+	psWalker->uiStep = (uint16)(mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(psLeg->uiCallTo)->iTurns - ((uiDoor == VD_Back) ? 0 : 1));
+	psWalker->sPlace = mpcWalkers->GetDrives()->GetWays()->GetFeet()->GetTurn(psLeg->uiCallTo, psWalker->uiStep);
 	psWalker->sNext = psWalker->sPlace;
 	mpcWalkers->Settle(psWalker);
 }
@@ -244,7 +244,7 @@ bool CWalkerDriving::TakeOut(SCityWalker* psWalker)
 		return false;
 	}
 	psLeg = psWalker->GetLeg();
-	iTurns = mpcWalkers->GetDrives()->GetWays()->GetFoot(psLeg->uiCallTo)->iTurns;
+	iTurns = mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(psLeg->uiCallTo)->iTurns;
 	if (psWalker->uiStep != iTurns)
 	{
 		psWalker->uiStep = (uint16)iTurns;
@@ -253,7 +253,7 @@ bool CWalkerDriving::TakeOut(SCityWalker* psWalker)
 	}
 	if (psWalker->uiWaited == 0)
 	{
-		mpcWalkers->FaceSquare(psWalker, mpcWalkers->GetDrives()->GetWays()->GetVehicleAt(psLeg->uiCallTo));
+		mpcWalkers->FaceSquare(psWalker, mpcWalkers->GetDrives()->GetWays()->GetFeet()->GetVehicleAt(psLeg->uiCallTo));
 	}
 	psWalker->uiWaited++;
 	mpcWalkers->GetDrives()->GetDoors()->Want(psLeg->uiLine, VD_Back);
@@ -280,7 +280,7 @@ bool CWalkerDriving::IsAtBack(uint16 uiWho)
 	{
 		return psWalker->bStowed;
 	}
-	return (psWalker->uiLeg == WK_GettingIn) && (psWalker->uiStep == mpcWalkers->GetDrives()->GetWays()->GetFoot(psWalker->GetLeg()->uiCall)->iTurns);
+	return (psWalker->uiLeg == WK_GettingIn) && (psWalker->uiStep == mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(psWalker->GetLeg()->uiCall)->iTurns);
 }
 
 
@@ -308,7 +308,7 @@ void CWalkerDriving::Drive(SCityWalker* psWalker)
 			return;
 		}
 		psWalker->uiStep++;
-		iTurns = mpcWalkers->GetDrives()->GetWays()->GetFoot(psLeg->uiCall)->iTurns;
+		iTurns = mpcWalkers->GetDrives()->GetWays()->GetFeet()->Get(psLeg->uiCall)->iTurns;
 		if ((psWalker->uiStep < iTurns) || ((psWalker->uiStep == iTurns) && (psWalker->uiBack != BU_None) && !psWalker->bStowed))
 		{
 			TurnTo(psWalker, psLeg->uiCall);
@@ -316,7 +316,7 @@ void CWalkerDriving::Drive(SCityWalker* psWalker)
 		}
 		psWalker->uiStep--;
 		psWalker->uiLeg = WK_GettingIn;
-		mpcWalkers->FaceSquare(psWalker, mpcWalkers->GetDrives()->GetWays()->GetVehicleAt(psLeg->uiCall));
+		mpcWalkers->FaceSquare(psWalker, mpcWalkers->GetDrives()->GetWays()->GetFeet()->GetVehicleAt(psLeg->uiCall));
 		return;
 	case WK_GettingIn:
 		GetIn(psWalker);

@@ -217,7 +217,7 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 	psVehicle = GetDriven(ui);
 	psEnd = mcDriveWays.GetEnd(uiFrom);
 	memset(psTrip, 0, sizeof(SCityTrip));
-	if (mcDriveWays.FindRoute(psEnd->uiLane, psEnd->iAlong, uiTo, psTrip->auiLanes) == INT32_MAX)
+	if (mcDriveWays.GetRoutes()->Find(psEnd->uiLane, psEnd->iAlong, uiTo, psTrip->auiLanes) == INT32_MAX)
 	{
 		return CITY_NONE;
 	}
@@ -269,7 +269,7 @@ uint16 CTrafficTrips::SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo)
 	uint16			auiLanes[DRIVE_LANES_MOST];
 
 	psVehicle = FindStanding(uiFrom);
-	if ((psVehicle == NULL) || (uiFrom == uiTo) || !mcDriveWays.IsReached(uiTo) || (mcDriveWays.FindRoute(psVehicle->uiLane, psVehicle->iAlong, uiTo, auiLanes) == INT32_MAX))
+	if ((psVehicle == NULL) || (uiFrom == uiTo) || !mcDriveWays.IsReached(uiTo) || (mcDriveWays.GetRoutes()->Find(psVehicle->uiLane, psVehicle->iAlong, uiTo, auiLanes) == INT32_MAX))
 	{
 		return CITY_NONE;
 	}
@@ -901,7 +901,7 @@ void CTrafficTrips::DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	uint16	auiLanes[DRIVE_LANES_MOST];
 
 	psTrip->iWaited = 0;
-	if (mcDriveWays.FindRoute(psVehicle->uiLane, Greater(psVehicle->iAlong, GetEnd(psTrip)) + 1, psTrip->uiTo, auiLanes) == INT32_MAX)
+	if (mcDriveWays.GetRoutes()->Find(psVehicle->uiLane, Greater(psVehicle->iAlong, GetEnd(psTrip)) + 1, psTrip->uiTo, auiLanes) == INT32_MAX)
 	{
 		return;
 	}

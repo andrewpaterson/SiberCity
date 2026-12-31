@@ -371,7 +371,7 @@ uint16 CCityChildren::FindOutingVehicle(uint16 uiWho)
 	{
 		uiVehicle = mpcPeople->GetVehicles()->GetOneOf(mpcPeople->GetPerson(uiWho)->uiHousehold, i);
 		if ((uiVehicle != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None) && mpcPeople->GetDrives()->MayDrive(uiWho, uiVehicle) && mpcPeople->GetDrives()->MayRide(uiWho, uiVehicle) && !mpcPeople->GetGivenLifts()->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL) &&
-			(GetCellsApart(mpcPeople->GetHomeCell(uiWho), mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell) <= OUTING_FETCH))
+			(GetCellsApart(mpcPeople->GetHomeCell(uiWho), mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell) <= OUTING_FETCH))
 		{
 			uiFound = ((uiFound == BEHAVIOUR_NONE) || (mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_Scooter)) ? uiVehicle : uiFound;
 		}
