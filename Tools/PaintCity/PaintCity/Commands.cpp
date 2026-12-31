@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "Commands.h"
 
 
@@ -43,5 +44,15 @@ bool RunCommand(const SCommand* asCommands, int iCommands, const char* szGroup, 
 		printf("PaintCity %s%s %s\n    %s\n", szGroup, asCommands[i].szName, asCommands[i].szArguments, asCommands[i].szWhat);
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsAsked(const char* szName, int iArguments, char** aszArguments)
+{
+	return (iArguments == 0) || IsStringInList(szName, aszArguments, iArguments);
 }
 

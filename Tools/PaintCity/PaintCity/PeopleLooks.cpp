@@ -74,6 +74,24 @@ static CListOf<EPaintedPerson> GetEverybody(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Everybody, mended, for the viewer to draw.  NULL if what's painted can't be read, and it says so.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPaintedEveryone* MakeViewed(CPeopleViewer* pcViewer)
+{
+	CPaintedEveryone*	pcEveryone;
+
+	pcEveryone = MakeEveryone(true);
+	if (pcEveryone != NULL)
+	{
+		pcViewer->Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
+	}
+	return pcEveryone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From in front, and then from behind.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -139,12 +157,11 @@ bool ShowPeople(int iArguments, char** aszArguments)
 	{
 		return false;
 	}
-	pcEveryone = MakeEveryone(true);
+	pcEveryone = MakeViewed(&cViewer);
 	if (pcEveryone == NULL)
 	{
 		return false;
 	}
-	cViewer.Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
 	bResult = true;
 	for (ui = 0; ui < cPeople.Num(); ui += PEOPLE_ON_SHEET)
 	{
@@ -283,12 +300,11 @@ bool ShowClose(int iArguments, char** aszArguments)
 		printf("How much it's enlarged and how many there are to a row come first\n");
 		return false;
 	}
-	pcEveryone = MakeEveryone(true);
+	pcEveryone = MakeViewed(&cViewer);
 	if (pcEveryone == NULL)
 	{
 		return false;
 	}
-	cViewer.Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
 	bResult = true;
 	for (i = 2; bResult && (i < iArguments); i++)
 	{
@@ -320,12 +336,11 @@ bool ShowPale(int iArguments, char** aszArguments)
 	{
 		return false;
 	}
-	pcEveryone = MakeEveryone(true);
+	pcEveryone = MakeViewed(&cViewer);
 	if (pcEveryone == NULL)
 	{
 		return false;
 	}
-	cViewer.Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
 	for (EPaintedPerson ePerson : cPeople)
 	{
 		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
@@ -413,12 +428,11 @@ bool ShowSkins(int iArguments, char** aszArguments)
 	CPeopleViewer		cViewer;
 	bool				bResult;
 
-	pcEveryone = MakeEveryone(true);
+	pcEveryone = MakeViewed(&cViewer);
 	if (pcEveryone == NULL)
 	{
 		return false;
 	}
-	cViewer.Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
 	bResult = SaveSkins(&cViewer) && SaveLying(&cViewer) && CheckGameParts(pcEveryone, &cViewer);
 	ForgetEveryone(pcEveryone);
 	return bResult;
@@ -444,12 +458,11 @@ bool ShowPacks(int iArguments, char** aszArguments)
 	int32						i;
 	bool						bResult;
 
-	pcEveryone = MakeEveryone(true);
+	pcEveryone = MakeViewed(&cViewer);
 	if (pcEveryone == NULL)
 	{
 		return false;
 	}
-	cViewer.Init(pcEveryone->GetPaintings(), pcEveryone->GetGame());
 	for (iPack = 0; iPack < PAINTED_PACKS; iPack++)
 	{
 		psPack = &gasPaintedPacks[iPack];

@@ -89,8 +89,10 @@ void AddShopsCounter(CSolids* pcParts, int32 x1, float64 y0, float64 y1, float64
 
 //In factories and workshops.
 CPaint StripedPaint(const SPaint& sA = gsWorksHazard, const SPaint& sB = gsDark, float64 fEvery = 1.6);
+void AddStampingPress(CSolids* pcParts, float64 zRam);			//With its ram that high.
 
 //What's in any building.
+void AddCastors(CSolids* pcParts, float64 x0, float64 y0, float64 x1, float64 y1);		//One under each corner.
 void AddKnobs(CSolids* pcParts, float64 x0, float64 x1, float64 z, float64 y, int32 iNum, const SPaint& sColour = Rgb(196, 190, 160));
 
 

@@ -1914,23 +1914,12 @@ static void MakeElectrics(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakePotPlant(CModels* pcModels)
+static void MakePlants(CModels* pcModels)
 {
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("pot plant", 1, 1, 1);
 	AddPlant(pcModel, 1.5, 1.5, 4.6, Rgb(150, 92, 66), Rgb(74, 118, 82), 4);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeBigPlant(CModels* pcModels)
-{
-	CModel*	pcModel;
-
 	pcModel = pcModels->Add("big plant", 1, 1, 1);
 	AddPlant(pcModel, 1.8, 1.8, 7.4, Rgb(96, 106, 104), Rgb(64, 112, 88), 9);
 }
@@ -2230,8 +2219,7 @@ static void MakeStreetBins(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeShared(CModels* pcModels)
 {
-	MakePotPlant(pcModels);
-	MakeBigPlant(pcModels);
+	MakePlants(pcModels);
 	MakeDrinksBar(pcModels);
 	MakeFrontDesk(pcModels);
 	MakeNoticeBoard(pcModels);

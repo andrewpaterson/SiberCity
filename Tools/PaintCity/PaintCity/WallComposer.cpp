@@ -323,7 +323,7 @@ void CWallComposer::GetMask(SWallMask* psDest, CSheet* pcGuide, int32 iCell, int
 	{
 		for (x = 0; x < WALL_CELL_WIDE; x++)
 		{
-			psDest->aabIn[y][x] = !IsSamePaint(sCell.aasPaints[y][x], msPlainGuide.aasPaints[y][x]);
+			psDest->aabIn[y][x] = !IsSame(sCell.aasPaints[y][x], msPlainGuide.aasPaints[y][x]);
 		}
 	}
 	for (i = 0; i < iGrow; i++)
@@ -658,7 +658,7 @@ void CWallComposer::MakeBase(void)
 		{
 			sPaint = msPlain.aasPaints[y][x];
 			f = 1;
-			if (IsSamePaint(msPlainGuide.aasPaints[y][x], msPlainGuide.aasPaints[WALL_MIDDLE_Y][WALL_MIDDLE_X]))
+			if (IsSame(msPlainGuide.aasPaints[y][x], msPlainGuide.aasPaints[WALL_MIDDLE_Y][WALL_MIDDLE_X]))
 			{
 				fLight = GetLuminance(sPaint);
 				fMore = fLight * pow(fMean / PyGreater(4, GetLightRound(x, y)), .8) - fMean;
@@ -882,7 +882,7 @@ SPaint CWallComposer::FindBoard(const SWallCell* psCell)
 			{
 				for (xOther = 15; xOther < 26; xOther++)
 				{
-					iSame += (IsSamePaint(psCell->aasPaints[yOther][xOther], sPaint) && !IsSamePaint(sPaint, msPlainGuide.aasPaints[yOther][xOther])) ? 1 : 0;
+					iSame += (IsSame(psCell->aasPaints[yOther][xOther], sPaint) && !IsSame(sPaint, msPlainGuide.aasPaints[yOther][xOther])) ? 1 : 0;
 				}
 			}
 			if (iSame > iBest)
@@ -927,7 +927,7 @@ void CWallComposer::BoardUp(void)
 	{
 		for (x = 0; x < WALL_CELL_WIDE; x++)
 		{
-			if (IsSamePaint(sCell.aasPaints[y][x], sBoard))
+			if (IsSame(sCell.aasPaints[y][x], sBoard))
 			{
 				iLeft = Lesser(iLeft, x);
 				iTop = Lesser(iTop, y);
@@ -940,7 +940,7 @@ void CWallComposer::BoardUp(void)
 	{
 		for (x = iLeft; x <= iRight; x++)
 		{
-			if (!IsSamePaint(sCell.aasPaints[y][x], sBoard))
+			if (!IsSame(sCell.aasPaints[y][x], sBoard))
 			{
 				continue;
 			}

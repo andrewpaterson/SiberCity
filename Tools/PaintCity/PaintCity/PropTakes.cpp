@@ -379,46 +379,29 @@ static int32 GetLastTake(STakeRow* psRow)
 static int32 LayOutRows(CSheet* pcPage, CArrayTemplate<STakeRow*>* papsRows, CArrayBetterTakes* pasBetter)
 {
 	STakeRow*	psRow;
-	int32		iAcross;
-	int32		iDown;
-	int32		iHighest;
-	int32		iRow;
-	int32		iInRow;
+	SSheetRows	sRows;
 	int32		iWide;
 	int32		iAll;
 	size		ui;
 	bool		bResult;
 
-	iAcross = 0;
-	iDown = 0;
-	iHighest = 0;
-	iRow = 1;
-	iInRow = 0;
+	sRows.Init();
 	bResult = true;
 	for (ui = 0; bResult && (ui < papsRows->NumElements()); ui++)
 	{
 		psRow = *papsRows->Get(ui);
 		iWide = (psRow->aiPlaces[PP_Right] - psRow->aiPlaces[PP_Left] + 2 * TAKES_EDGE) * TAKES_LARGER;
 		iAll = iWide * (GetLastTake(psRow) + 1);
-		if ((iInRow > 0) && (iAcross + iAll > TAKES_WIDE))
-		{
-			iAcross = 0;
-			iDown += iHighest + TAKES_GAP;
-			iHighest = 0;
-			iRow++;
-			iInRow = 0;
-		}
-		iInRow++;
+		sRows.StartNext(iAll, TAKES_WIDE, TAKES_GAP);
 		if (pcPage != NULL)
 		{
-			printf("row %d, %d: %s:%d on %s uses %d", (int)iRow, (int)iInRow, psRow->szName.Text(), (int)psRow->aiPlaces[PP_Turn], psRow->szSheet.Text(), (int)GetTake(pasBetter, psRow->szName.Text(), psRow->aiPlaces[PP_Turn]));
-			bResult = DrawRow(pcPage, psRow, iAcross, iDown, iWide);
+			printf("row %d, %d: %s:%d on %s uses %d", (int)sRows.iRow, (int)sRows.iInRow, psRow->szName.Text(), (int)psRow->aiPlaces[PP_Turn], psRow->szSheet.Text(), (int)GetTake(pasBetter, psRow->szName.Text(), psRow->aiPlaces[PP_Turn]));
+			bResult = DrawRow(pcPage, psRow, sRows.iAcross, sRows.iDown, iWide);
 			printf("\n");
 		}
-		iAcross += iAll + TAKES_GAP;
-		iHighest = Greater(iHighest, (psRow->aiPlaces[PP_Bottom] - psRow->aiPlaces[PP_Top] + 2 * TAKES_EDGE) * TAKES_LARGER);
+		sRows.Add(iAll + TAKES_GAP, (psRow->aiPlaces[PP_Bottom] - psRow->aiPlaces[PP_Top] + 2 * TAKES_EDGE) * TAKES_LARGER);
 	}
-	return bResult ? iDown + iHighest : 0;
+	return bResult ? sRows.GetHigh() : 0;
 }
 
 

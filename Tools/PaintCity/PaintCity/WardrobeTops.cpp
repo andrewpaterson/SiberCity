@@ -28,6 +28,45 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define NUM_STYLES(as)	((int32)(sizeof(as) / sizeof(SGarment)))
 
 
+//A top that's nothing but a body and its sleeves.
+struct SPlainTop
+{
+	SBodyCut	sBody;
+	SSleeveCut	sSleeves;
+};
+
+
+//Plates over a suit.
+struct SArmour
+{
+	SBodyCut	sSuit;
+	SBodyCut	sPlates;
+	SSleeveCut	sSleeves;
+	float64		fShoulderUp;	//The ball on each shoulder: how far over it that is, and its radius.
+	float64		fShoulder;
+};
+
+
+static const SPlainTop	gsPaddedJacket		= {{.10, .12, 1.05, BT_Cloth, -.10, .98, .20}, {.43, .40, .34, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsWorkShirt			= {{.02, .02, 1.02, BT_Cloth, -.10, .98, .13}, {.35, .33, .30, BT_Cloth, 0, BT_Skin, .24}};
+static const SPlainTop	gsSuitJacket		= {{.06, .05, 1, BT_Cloth, -.22, .98, .12}, {.35, .32, .28, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsBlouse			= {{.02, .03, .94, BT_Cloth, -.10, .98, .12}, {.35, .34, .24, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsTShirt			= {{.03, .03, 1.04, BT_Cloth, -.10, .95, 0}, {.36, .2, .2, BT_Cloth, -.45, BT_Skin, .24}};
+static const SPlainTop	gsSchoolBlazer		= {{.10, .08, 1.12, BT_Cloth, -.18, .98, .13}, {.39, .36, .33, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsCardigan			= {{.06, .10, 1.12, BT_Cloth, -.16, .98, 0}, {.36, .35, .31, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsTightSuit			= {{-.03, -.03, .94, BT_Cloth, -.10, .98, .12}, {.31, .28, .23, BT_Cloth, 1, BT_Dark, .24}};
+static const SPlainTop	gsMeshTop			= {{0, 0, .98, BT_Cloth, -.10, .92, 0}, {.29, .26, .21, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsBare				= {{0, 0, 1, BT_Skin, -.10, .94, 0}, {.28, .25, .20, BT_Skin, 1, BT_Skin, .24}};
+static const SPlainTop	gsCoat				= {{.09, .10, 1.06, BT_Cloth, -.10, .98, .24}, {.42, .38, .33, BT_Cloth, 1, BT_Dark, .24}};
+static const SPlainTop	gsRobe				= {{.05, .06, 1.02, BT_Cloth, -.10, .98, .13}, {.37, .36, .33, BT_Cloth, 1, BT_Skin, .24}};
+static const SPlainTop	gsDress				= {{.0, .02, .92, BT_Cloth, -.10, .98, 0}, {.32, .2, .2, BT_Cloth, -.50, BT_Skin, .24}};
+static const SPlainTop	gsBoilerSuit		= {{.06, .06, 1.10, BT_Cloth, -.10, .98, .18}, {.39, .36, .30, BT_Cloth, 1, BT_Dark, .29}};
+static const SPlainTop	gsPrisonOveralls	= {{.08, .08, 1.12, BT_Cloth, -.10, .98, .13}, {.38, .36, .32, BT_Cloth, 0, BT_Skin, .24}};		//Loose, and all of one piece.
+
+static const SArmour	gsArmour			= {{.02, .02, 1, BT_Dark, -.10, .98, 0}, {.12, .12, 1, BT_Cloth, .30, .92, .18}, {.34, .34, .31, BT_Cloth, 1, BT_Dark, .28}, .08, .50};
+static const SArmour	gsEnforcerArmour	= {{.04, .04, 1, BT_Dark, -.10, .98, 0}, {.18, .18, 1, BT_Cloth, .10, .94, .20}, {.38, .40, .40, BT_Cloth, 1, BT_Dark, .30}, .12, .60};		//Heavier than what the police have, with a round plate on each shoulder and a pack that's part of it.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -63,10 +102,41 @@ static bool IsClothOf(const SFigurePoint* psPoint, EBodyBone eBone)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakePaddedJacket(CFigure* pcFigure, const SWearer* psWearer)
+template<const SPlainTop& sTop>
+static void MakePlainTop(CFigure* pcFigure, const SWearer* psWearer)
 {
-	MakeBody(pcFigure, psWearer, {.10, .12, 1.05, BT_Cloth, -.10, .98, .20});
-	MakeSleeves(pcFigure, psWearer, {.43, .40, .34, BT_Cloth, 1, BT_Skin, .24});
+	MakeBody(pcFigure, psWearer, sTop.sBody);
+	MakeSleeves(pcFigure, psWearer, sTop.sSleeves);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A ball on each of them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddShoulders(CFigure* pcFigure, const SWearer* psWearer, float64 fUp, float64 fRadius, uint8 uiTag)
+{
+	int32	iSide;
+
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, fUp)), fRadius, uiTag, BB_Pad);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+template<const SArmour& sArmour>
+static void MakeArmour(CFigure* pcFigure, const SWearer* psWearer)
+{
+	MakeBody(pcFigure, psWearer, sArmour.sSuit);
+	MakeBody(pcFigure, psWearer, sArmour.sPlates);
+	MakeSleeves(pcFigure, psWearer, sArmour.sSleeves);
+	AddShoulders(pcFigure, psWearer, sArmour.fShoulderUp, sArmour.fShoulder, BT_Cloth);
 }
 
 
@@ -219,17 +289,6 @@ static uint8 MarkHoodedTop(const SWearer* psWearer, const SFigurePoint* psPoint)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeWorkShirt(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.02, .02, 1.02, BT_Cloth, -.10, .98, .13});
-	MakeSleeves(pcFigure, psWearer, {.35, .33, .30, BT_Cloth, 0, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkWorkShirt(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && IsInFront(psPoint, .06))
@@ -245,17 +304,6 @@ static uint8 MarkWorkShirt(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Trim;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeSuitJacket(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.06, .05, 1, BT_Cloth, -.22, .98, .12});
-	MakeSleeves(pcFigure, psWearer, {.35, .32, .28, BT_Cloth, 1, BT_Skin, .24});
 }
 
 
@@ -295,17 +343,6 @@ static uint8 MarkSuitJacket(const SWearer* psWearer, const SFigurePoint* psPoint
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBlouse(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.02, .03, .94, BT_Cloth, -.10, .98, .12});
-	MakeSleeves(pcFigure, psWearer, {.35, .34, .24, BT_Cloth, 1, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkBlouse(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && IsInFront(psPoint, .06))
@@ -324,17 +361,6 @@ static uint8 MarkBlouse(const SWearer* psWearer, const SFigurePoint* psPoint)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeTShirt(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.03, .03, 1.04, BT_Cloth, -.10, .95, 0});
-	MakeSleeves(pcFigure, psWearer, {.36, .2, .2, BT_Cloth, -.45, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkTShirt(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && (psPoint->n.x > .45) && (fabs(psPoint->p.y) < .42) && IsBetween(GetUpTrunk(psWearer, psPoint->p), .60, .70))
@@ -342,17 +368,6 @@ static uint8 MarkTShirt(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Trim;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeSchoolBlazer(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.10, .08, 1.12, BT_Cloth, -.18, .98, .13});
-	MakeSleeves(pcFigure, psWearer, {.39, .36, .33, BT_Cloth, 1, BT_Skin, .24});
 }
 
 
@@ -378,17 +393,6 @@ static uint8 MarkSchoolBlazer(const SWearer* psWearer, const SFigurePoint* psPoi
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeCardigan(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.06, .10, 1.12, BT_Cloth, -.16, .98, 0});
-	MakeSleeves(pcFigure, psWearer, {.36, .35, .31, BT_Cloth, 1, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkCardigan(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && IsInFront(psPoint, .20))
@@ -396,17 +400,6 @@ static uint8 MarkCardigan(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return (fabs(psPoint->p.y) < .13) ? BT_Under : BT_Trim;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeTightSuit(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {-.03, -.03, .94, BT_Cloth, -.10, .98, .12});
-	MakeSleeves(pcFigure, psWearer, {.31, .28, .23, BT_Cloth, 1, BT_Dark, .24});
 }
 
 
@@ -425,17 +418,6 @@ static uint8 MarkTightSuit(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Dark;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeMeshTop(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {0, 0, .98, BT_Cloth, -.10, .92, 0});
-	MakeSleeves(pcFigure, psWearer, {.29, .26, .21, BT_Cloth, 1, BT_Skin, .24});
 }
 
 
@@ -516,28 +498,6 @@ static uint8 MarkGangJacket(const SWearer* psWearer, const SFigurePoint* psPoint
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBare(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {0, 0, 1, BT_Skin, -.10, .94, 0});
-	MakeSleeves(pcFigure, psWearer, {.28, .25, .20, BT_Skin, 1, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeCoat(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.09, .10, 1.06, BT_Cloth, -.10, .98, .24});
-	MakeSleeves(pcFigure, psWearer, {.42, .38, .33, BT_Cloth, 1, BT_Dark, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkCoat(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && (psPoint->n.x > .2) && (fabs(psPoint->p.y) < .30))
@@ -553,17 +513,6 @@ static uint8 MarkCoat(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Light;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeRobe(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.05, .06, 1.02, BT_Cloth, -.10, .98, .13});
-	MakeSleeves(pcFigure, psWearer, {.37, .36, .33, BT_Cloth, 1, BT_Skin, .24});
 }
 
 
@@ -592,17 +541,6 @@ static uint8 MarkRobe(const SWearer* psWearer, const SFigurePoint* psPoint)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeDress(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.0, .02, .92, BT_Cloth, -.10, .98, 0});
-	MakeSleeves(pcFigure, psWearer, {.32, .2, .2, BT_Cloth, -.50, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkDress(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsPart(psPoint, BB_Trunk) && IsBetween(GetUpTrunk(psWearer, psPoint->p), .16, .24))
@@ -610,17 +548,6 @@ static uint8 MarkDress(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Dark;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeBoilerSuit(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.06, .06, 1.10, BT_Cloth, -.10, .98, .18});
-	MakeSleeves(pcFigure, psWearer, {.39, .36, .30, BT_Cloth, 1, BT_Dark, .29});
 }
 
 
@@ -660,24 +587,6 @@ static uint8 MarkBoilerSuit(const SWearer* psWearer, const SFigurePoint* psPoint
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeArmour(CFigure* pcFigure, const SWearer* psWearer)
-{
-	int32	iSide;
-
-	MakeBody(pcFigure, psWearer, {.02, .02, 1, BT_Dark, -.10, .98, 0});
-	MakeBody(pcFigure, psWearer, {.12, .12, 1, BT_Cloth, .30, .92, .18});
-	MakeSleeves(pcFigure, psWearer, {.34, .34, .31, BT_Cloth, 1, BT_Dark, .28});
-	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
-	{
-		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, .08)), .50, BT_Cloth, BB_Pad);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static uint8 MarkArmour(const SWearer* psWearer, const SFigurePoint* psPoint)
 {
 	if (IsClothOf(psPoint, BB_Trunk) && (psPoint->n.x > .3) && (fabs(psPoint->p.y) < .30) && IsBetween(GetUpTrunk(psWearer, psPoint->p), .58, .66))
@@ -693,25 +602,6 @@ static uint8 MarkArmour(const SWearer* psWearer, const SFigurePoint* psPoint)
 		return BT_Light;
 	}
 	return BT_None;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Heavier than what the police have, with a round plate on each shoulder and a pack that's part of it.
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeEnforcerArmour(CFigure* pcFigure, const SWearer* psWearer)
-{
-	int32	iSide;
-
-	MakeBody(pcFigure, psWearer, {.04, .04, 1, BT_Dark, -.10, .98, 0});
-	MakeBody(pcFigure, psWearer, {.18, .18, 1, BT_Cloth, .10, .94, .20});
-	MakeSleeves(pcFigure, psWearer, {.38, .40, .40, BT_Cloth, 1, BT_Dark, .30});
-	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
-	{
-		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, .12)), .60, BT_Cloth, BB_Pad);
-	}
 }
 
 
@@ -806,19 +696,7 @@ static uint8 MarkMedicJacket(const SWearer* psWearer, const SFigurePoint* psPoin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Loose, and all of one piece.  A dark band goes round the chest and the arms.
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakePrisonOveralls(CFigure* pcFigure, const SWearer* psWearer)
-{
-	MakeBody(pcFigure, psWearer, {.08, .08, 1.12, BT_Cloth, -.10, .98, .13});
-	MakeSleeves(pcFigure, psWearer, {.38, .36, .32, BT_Cloth, 0, BT_Skin, .24});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
+// A dark band goes round the chest and the arms.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint8 MarkPrisonOveralls(const SWearer* psWearer, const SFigurePoint* psPoint)
@@ -845,14 +723,9 @@ static uint8 MarkPrisonOveralls(const SWearer* psWearer, const SFigurePoint* psP
 //////////////////////////////////////////////////////////////////////////
 static void MakeWarderUniform(CFigure* pcFigure, const SWearer* psWearer)
 {
-	int32	iSide;
-
 	MakeBody(pcFigure, psWearer, {.05, .05, .98, BT_Cloth, -.16, .98, .16});
 	MakeSleeves(pcFigure, psWearer, {.36, .34, .30, BT_Cloth, 1, BT_Skin, .24});
-	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
-	{
-		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, .20)), .28, BT_Trim, BB_Pad);
-	}
+	AddShoulders(pcFigure, psWearer, .20, .28, BT_Trim);
 }
 
 
@@ -891,31 +764,31 @@ static uint8 MarkWarderUniform(const SWearer* psWearer, const SFigurePoint* psPo
 
 static const SGarment	gasTops[] =
 {
-	{"padded jacket", MakePaddedJacket, MarkPaddedJacket},
+	{"padded jacket", MakePlainTop<gsPaddedJacket>, MarkPaddedJacket},
 	{"cropped jacket", MakeCroppedJacket, MarkCroppedJacket},
 	{"vest", MakeVest, MarkVest},
 	{"hooded top", MakeHoodedTop, MarkHoodedTop},
-	{"work shirt", MakeWorkShirt, MarkWorkShirt},
-	{"suit jacket", MakeSuitJacket, MarkSuitJacket},
-	{"blouse", MakeBlouse, MarkBlouse},
-	{"t-shirt", MakeTShirt, MarkTShirt},
-	{"school blazer", MakeSchoolBlazer, MarkSchoolBlazer},
-	{"cardigan", MakeCardigan, MarkCardigan},
-	{"tight suit", MakeTightSuit, MarkTightSuit},
-	{"mesh top", MakeMeshTop, MarkMeshTop},
+	{"work shirt", MakePlainTop<gsWorkShirt>, MarkWorkShirt},
+	{"suit jacket", MakePlainTop<gsSuitJacket>, MarkSuitJacket},
+	{"blouse", MakePlainTop<gsBlouse>, MarkBlouse},
+	{"t-shirt", MakePlainTop<gsTShirt>, MarkTShirt},
+	{"school blazer", MakePlainTop<gsSchoolBlazer>, MarkSchoolBlazer},
+	{"cardigan", MakePlainTop<gsCardigan>, MarkCardigan},
+	{"tight suit", MakePlainTop<gsTightSuit>, MarkTightSuit},
+	{"mesh top", MakePlainTop<gsMeshTop>, MarkMeshTop},
 	{"gang jacket", MakeGangJacket, MarkGangJacket},
-	{"bare", MakeBare, NULL},
+	{"bare", MakePlainTop<gsBare>, NULL},
 	{"medic jacket", MakeMedicJacket, MarkMedicJacket},
 
 	//Only ever worn with the middle that has the same name.
-	{"coat", MakeCoat, MarkCoat},
-	{"dress", MakeDress, MarkDress},
-	{"robe", MakeRobe, MarkRobe},
-	{"boiler suit", MakeBoilerSuit, MarkBoilerSuit},
-	{"armour", MakeArmour, MarkArmour},
-	{"prison overalls", MakePrisonOveralls, MarkPrisonOveralls},
+	{"coat", MakePlainTop<gsCoat>, MarkCoat},
+	{"dress", MakePlainTop<gsDress>, MarkDress},
+	{"robe", MakePlainTop<gsRobe>, MarkRobe},
+	{"boiler suit", MakePlainTop<gsBoilerSuit>, MarkBoilerSuit},
+	{"armour", MakeArmour<gsArmour>, MarkArmour},
+	{"prison overalls", MakePlainTop<gsPrisonOveralls>, MarkPrisonOveralls},
 	{"warder uniform", MakeWarderUniform, MarkWarderUniform},
-	{"enforcer armour", MakeEnforcerArmour, MarkArmour},
+	{"enforcer armour", MakeArmour<gsEnforcerArmour>, MarkArmour},
 
 	//Nobody wears one, but one of the painted outfits has it.
 	{"cyber arm", MakeCyberArm, MarkCyberArm},

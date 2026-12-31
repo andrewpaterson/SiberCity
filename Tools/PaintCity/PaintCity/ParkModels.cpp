@@ -35,6 +35,17 @@ const SPaint	gsPlate = {78, 98, 98, false};
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Earth, lighter and darker by the cell: from fLeast of the colour to fMore more of it, and fScale as fine.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPaint EarthPaint(const SPaint& sColour, float64 fLeast, float64 fMore, float64 fScale, int32 iSeed)
+{
+	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(sColour, fLeast + fMore * Dice(p.x * fScale, p.y * fScale, iSeed)); });
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Riveted plate, with an edge that catches the light and earth in it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -59,7 +70,7 @@ static void AddPlanter(CSolids* pcParts, float64 fHigh = 2.2, bool bRust = false
 		}
 		return Times(gsPlate, (p.z < .5) ? .8 : 1);
 	});
-	const CPaint	cSoil([](const SPoint& p, const SPoint& n) { return Times(Rgb(64, 56, 48), .75 + .5 * Dice(p.x * 2.4, p.y * 2.4, 2)); });
+	const CPaint	cSoil(EarthPaint(Rgb(64, 56, 48), .75, .5, 2.4, 2));
 	pcParts->Box(1, 1, 0, 7, 7, fHigh, cSide, FK_PlanterBox);
 	pcParts->Box(1.5, 1.5, fHigh - .2, 6.5, 6.5, fHigh + .03, cSoil, FK_PlanterBox);
 }
@@ -79,20 +90,10 @@ static SPaint PaintKerb(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint PaintSoil(const SPoint& p, const SPoint& n)
-{
-	return Times(Rgb(66, 58, 48), .7 + .6 * Dice(p.x * 2.2, p.y * 2.2, 4));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void AddBase(CSolids* pcParts)
 {
 	pcParts->Box(.2, 1, 0, 7.8, 7, .9, PaintKerb, FK_CopingStone);
-	pcParts->Box(.8, 1.6, .5, 7.2, 6.4, .95, PaintSoil);
+	pcParts->Box(.8, 1.6, .5, 7.2, 6.4, .95, EarthPaint(Rgb(66, 58, 48), .7, .6, 2.2, 4));
 }
 
 
@@ -115,7 +116,7 @@ static SPaint PaintBin(const SPoint& p, const SPoint& n)
 static void AddTreePit(CSolids* pcParts)
 {
 	const CPaint	cEdge([](const SPoint& p, const SPoint& n) { return Times(Rgb(122, 126, 122), (n.z > .5) ? 1 : .7); });
-	const CPaint	cSoil([](const SPoint& p, const SPoint& n) { return Times(Rgb(64, 56, 48), .75 + .5 * Dice(p.x * 2.4, p.y * 2.4, 2)); });
+	const CPaint	cSoil(EarthPaint(Rgb(64, 56, 48), .75, .5, 2.4, 2));
 
 	pcParts->Box(.8, .8, 0, 7.2, 7.2, .2, cEdge, FK_PlanterBox);
 	pcParts->Box(1.3, 1.3, .1, 6.7, 6.7, .25, cSoil, FK_PlanterBox);
@@ -331,16 +332,6 @@ static SPaint PaintPool(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint PaintDryPool(const SPoint& p, const SPoint& n)
-{
-	return Times(Rgb(70, 72, 66), .75 + .5 * Dice(p.x * 1.6, p.y * 1.6, 5));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void AddFountainBasins(CSolids* pcParts, const CPaint& cPool)
 {
 	pcParts->Cylinder(2, 8, 8, 7.2, 0, 2.2, PaintRim, FK_Concrete);
@@ -391,7 +382,7 @@ static void MakeDryFountain(CModels* pcModels)
 	int32			i;
 
 	pcModel = pcModels->Add("dry fountain", 2, 2);
-	AddFountainBasins(pcModel, PaintDryPool);
+	AddFountainBasins(pcModel, EarthPaint(Rgb(70, 72, 66), .75, .5, 1.6, 5));
 	for (i = 0; i < 5; i++)
 	{
 		pcModel->ThinWire(SPoint(afX[i], afY[i], 2.2), SPoint(afX[i] + .2, afY[i], 3.3), Rgb(92, 112, 74));

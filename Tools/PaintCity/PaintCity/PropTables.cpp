@@ -52,6 +52,15 @@ struct SCellBlock
 };
 
 
+//What's between the first szAfter and the next szBefore gives way to szNew.
+struct SReplacedText
+{
+	const char*	szAfter;
+	const char*	szBefore;
+	const char*	szNew;
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The kinds' names in the order of EFineKind, from its header, as a program has only their numbers.
@@ -286,25 +295,48 @@ static bool AppendProp(CChars* pszThings, CChars* pszBoxes, int32* piBoxes, SDra
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Replaces what's between the first szAfter and the next szBefore.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool ReplaceBetween(CChars* pszText, const char* szAfter, const char* szBefore, const char* szNew, const char* szFileName)
+static bool ReplaceBetween(CChars* pszText, const SReplacedText& sReplaced, const char* szFileName)
 {
 	size	uiFrom;
 	size	uiTo;
 
-	uiFrom = pszText->Find(szAfter);
-	uiTo = (uiFrom != ARRAY_ELEMENT_NOT_FOUND) ? pszText->Find(uiFrom + strlen(szAfter), szBefore) : ARRAY_ELEMENT_NOT_FOUND;
-	if ((pszText->Occurrences(szAfter) != 1) || (uiTo == ARRAY_ELEMENT_NOT_FOUND))
+	uiFrom = pszText->Find(sReplaced.szAfter);
+	uiTo = (uiFrom != ARRAY_ELEMENT_NOT_FOUND) ? pszText->Find(uiFrom + strlen(sReplaced.szAfter), sReplaced.szBefore) : ARRAY_ELEMENT_NOT_FOUND;
+	if ((pszText->Occurrences(sReplaced.szAfter) != 1) || (uiTo == ARRAY_ELEMENT_NOT_FOUND))
 	{
 		printf("%s: hasn't what goes round the table\n", szFileName);
 		return false;
 	}
-	uiFrom += strlen(szAfter);
+	uiFrom += strlen(sReplaced.szAfter);
 	pszText->Remove(uiFrom, uiTo);
-	pszText->Insert(uiFrom, szNew);
+	pszText->Insert(uiFrom, sReplaced.szNew);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In one of SiberCityLib's files, one after the other.  It's left as it was unless both can be.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReplaceInLibrary(const char* szFileName, const SReplacedText& sFirst, const SReplacedText& sSecond)
+{
+	CChars	szPath;
+	CChars	szText;
+	bool	bResult;
+
+	szPath.Init(CITY_LIBRARY);
+	szPath.Append(szFileName);
+	bResult = ReadText(&szText, szPath.Text());
+	if (bResult)
+	{
+		bResult = ReplaceBetween(&szText, sFirst, szFileName) && ReplaceBetween(&szText, sSecond, szFileName) && WriteChanged(szPath.Text(), &szText);
+		szText.Kill();
+	}
+	szPath.Kill();
+	return bResult;
 }
 
 
@@ -315,17 +347,8 @@ static bool ReplaceBetween(CChars* pszText, const char* szAfter, const char* szB
 //////////////////////////////////////////////////////////////////////////
 static bool WriteNumbers(const char* szNumbers, const char* szLast)
 {
-	CChars	szText;
-	bool	bResult;
-
-	if (!ReadText(&szText, CITY_LIBRARY "Props.h"))
-	{
-		return false;
-	}
-	bResult = ReplaceBetween(&szText, "\tPR_Boxed,\t\t\t//The first that's made of the boxes in PropBoxes.cpp, some on more than one game cell.\n", "\n\tPR_OtherColours", szNumbers, "Props.h") &&
-		ReplaceBetween(&szText, "\n\tPR_OtherColours", ",", szLast, "Props.h") && WriteChanged(CITY_LIBRARY "Props.h", &szText);
-	szText.Kill();
-	return bResult;
+	return ReplaceInLibrary("Props.h", {"\tPR_Boxed,\t\t\t//The first that's made of the boxes in PropBoxes.cpp, some on more than one game cell.\n", "\n\tPR_OtherColours", szNumbers},
+		{"\n\tPR_OtherColours", ",", szLast});
 }
 
 
@@ -335,17 +358,7 @@ static bool WriteNumbers(const char* szNumbers, const char* szLast)
 //////////////////////////////////////////////////////////////////////////
 static bool WriteBoxes(const char* szThings, const char* szBoxes)
 {
-	CChars	szText;
-	bool	bResult;
-
-	if (!ReadText(&szText, CITY_LIBRARY "PropBoxes.cpp"))
-	{
-		return false;
-	}
-	bResult = ReplaceBetween(&szText, "gasThings[] =\n{\n", "};", szThings, "PropBoxes.cpp") && ReplaceBetween(&szText, "gasBoxes[] =\n{\n", "};", szBoxes, "PropBoxes.cpp") &&
-		WriteChanged(CITY_LIBRARY "PropBoxes.cpp", &szText);
-	szText.Kill();
-	return bResult;
+	return ReplaceInLibrary("PropBoxes.cpp", {"gasThings[] =\n{\n", "};", szThings}, {"gasBoxes[] =\n{\n", "};", szBoxes});
 }
 
 

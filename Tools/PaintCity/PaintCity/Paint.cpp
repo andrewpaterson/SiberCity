@@ -213,3 +213,13 @@ bool CPaint::IsSet(void) const
 {
 	return (mpcFunction != NULL) || !msColour.bOpen;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsSame(const SPaint& a, const SPaint& b)
+{
+	return (a.r == b.r) && (a.g == b.g) && (a.b == b.b);
+}

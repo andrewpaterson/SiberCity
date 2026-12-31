@@ -297,21 +297,6 @@ static CPointSet GetTopRows(const CPixels& cPixels, int32 x)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-static float64 GetHueOff(const SPaint& a, const SPaint& b)
-{
-	int32	iA;
-	int32	iB;
-
-	iA = SumOf(a) + 30;
-	iB = SumOf(b) + 30;
-	return fabs((float64)a.r / iA - (float64)b.r / iB) + fabs((float64)a.g / iA - (float64)b.g / iB) + fabs((float64)a.b / iA - (float64)b.b / iB);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // How well a picture's top keeps to the guide's, from the head's joint: its outline, its colours, and whether the pack's
 // there.
 //
@@ -347,7 +332,7 @@ SStepScore CPaintedSteps::ScoreTop(int32 iStep, const CPixels& cPixels) const
 		psGuidePaint = psGuide->cPixels.Get(s);
 		if ((psPaint != NULL) && (puiSlot != NULL) && (*puiSlot == WS_Top) && (MostOf(*psGuidePaint) > 30))
 		{
-			fHue += PyLesser(1, 3 * GetHueOff(*psGuidePaint, *psPaint));
+			fHue += PyLesser(1, 3 * GetClearHueApart(*psGuidePaint, *psPaint));
 			iTop++;
 		}
 	}

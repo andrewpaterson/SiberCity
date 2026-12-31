@@ -450,22 +450,6 @@ void CPartMender::MendNeck(const CPointSet& cNeck)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far a colour's hue is from another's.
-//
-//////////////////////////////////////////////////////////////////////////
-static float64 GetHueOff(const SPaint& a, const SPaint& b)
-{
-	int32	iA;
-	int32	iB;
-
-	iA = Greater(1, SumOf(a));
-	iB = Greater(1, SumOf(b));
-	return fabs((float64)a.r / iA - (float64)b.r / iB) + fabs((float64)a.g / iA - (float64)b.g / iB) + fabs((float64)a.b / iA - (float64)b.b / iB);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 static CPointSet FindChest(const SGameFrame* psFrame, const SPaint& sSkin, bool bRobe, float64 fOff)
@@ -483,7 +467,7 @@ static CPointSet FindChest(const SGameFrame* psFrame, const SPaint& sSkin, bool 
 		{
 			continue;
 		}
-		if ((s.t.uiWhose == PW_Skin) || ((GetHueOff(s.t.sPaint, sSkin) <= fOff) && (SumOf(s.t.sPaint) > 90)))
+		if ((s.t.uiWhose == PW_Skin) || ((GetHueApart(s.t.sPaint, sSkin) <= fOff) && (SumOf(s.t.sPaint) > 90)))
 		{
 			cSkin.Add(s.At());
 		}
@@ -537,7 +521,7 @@ void CPartMender::MendChest(void)
 	fCloth = 1e30;
 	for (const SPaint& s : GetPaints(GetShades(mePerson, WS_Top, BT_Cloth)))
 	{
-		fCloth = PyLesser(fCloth, GetHueOff(s, sSkin));
+		fCloth = PyLesser(fCloth, GetHueApart(s, sSkin));
 	}
 	if ((fCloth < .2) && !bRobe)
 	{

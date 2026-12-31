@@ -201,7 +201,7 @@ static void MakeButtressFoot(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeWidePipe(CModels* pcModels)
+static void MakeWidePipe(CModels* pcModels, const char* szName, const SPaint& sPipe, const SPaint& sJoint)
 {
 	const int32	aiZ[] = {0, 8};
 	const int32	aiZ2[] = {4, 12};
@@ -209,12 +209,12 @@ static void MakeWidePipe(CModels* pcModels)
 	int32		i;
 	int32		z;
 
-	pcModel = pcModels->Add("wide pipe", 1, 1, 2);
-	pcModel->Cylinder(2, 4, 1.5, 1.35, 0, 16, BandPaint(Rgb(86, 108, 104)), FK_Conduit);
+	pcModel = pcModels->Add(szName, 1, 1, 2);
+	pcModel->Cylinder(2, 4, 1.5, 1.35, 0, 16, BandPaint(sPipe), FK_Conduit);
 	for (i = 0; i < 2; i++)
 	{
 		z = aiZ[i];
-		pcModel->Cylinder(2, 4, 1.5, 1.6, z, z + .7, Rgb(118, 136, 128), FK_Conduit);
+		pcModel->Cylinder(2, 4, 1.5, 1.6, z, z + .7, sJoint, FK_Conduit);
 	}
 	for (i = 0; i < 2; i++)
 	{
@@ -240,33 +240,6 @@ static void MakeWidePipeFoot(CModels* pcModels)
 	pcModel->Cylinder(1, 4, 5, .5, 2.8, 3.25, Rgb(120, 48, 40));
 	pcModel->Box(5.4, .4, 5.6, 6.6, 1.6, 7.6, Rgb(96, 110, 104), FK_JunctionBox);
 	pcModel->Ball(SPoint(6, 1.7, 7), .25, gsAmber)->Keep();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeWarmPipe(CModels* pcModels)
-{
-	const int32	aiZ[] = {0, 8};
-	const int32	aiZ2[] = {4, 12};
-	CModel*		pcModel;
-	int32		i;
-	int32		z;
-
-	pcModel = pcModels->Add("warm pipe", 1, 1, 2);
-	pcModel->Cylinder(2, 4, 1.5, 1.35, 0, 16, BandPaint(Rgb(132, 92, 66)), FK_Conduit);
-	for (i = 0; i < 2; i++)
-	{
-		z = aiZ[i];
-		pcModel->Cylinder(2, 4, 1.5, 1.6, z, z + .7, Rgb(164, 122, 88), FK_Conduit);
-	}
-	for (i = 0; i < 2; i++)
-	{
-		z = aiZ2[i];
-		pcModel->Box(2.2, 0, z, 5.8, .8, z + .6, Rgb(58, 72, 74));
-	}
 }
 
 
@@ -354,9 +327,9 @@ static void MakeAllWalls(CModels* pcModels)
 	MakeWallCornice(pcModels);
 	MakeWallButtress(pcModels);
 	MakeButtressFoot(pcModels);
-	MakeWidePipe(pcModels);
+	MakeWidePipe(pcModels, "wide pipe", Rgb(86, 108, 104), Rgb(118, 136, 128));
 	MakeWidePipeFoot(pcModels);
-	MakeWarmPipe(pcModels);
+	MakeWidePipe(pcModels, "warm pipe", Rgb(132, 92, 66), Rgb(164, 122, 88));
 	MakePipeRun(pcModels);
 	MakeShopRecess(pcModels);
 	MakeDropLadder(pcModels);

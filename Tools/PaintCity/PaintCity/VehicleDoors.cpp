@@ -315,24 +315,10 @@ static const SPaintedDoor	gasDoors[] =
 //////////////////////////////////////////////////////////////////////////
 static bool IsInEdges(const SDoorPoint* asEdges, float64 x, float64 y)
 {
-	const SDoorPoint*	psA;
-	const SDoorPoint*	psB;
-	int32				iPoints;
-	int32				i;
-	bool				bIn;
+	int32	iPoints;
 
 	for (iPoints = 0; (iPoints < DOOR_POINTS) && (asEdges[iPoints].x != 0); iPoints++);
-	bIn = false;
-	for (i = 0; i < iPoints; i++)
-	{
-		psA = &asEdges[i];
-		psB = &asEdges[(i + 1) % iPoints];
-		if (((psA->y > y) != (psB->y > y)) && (x < (psB->x - psA->x) * (y - psA->y) / (psB->y - psA->y) + psA->x))
-		{
-			bIn = !bIn;
-		}
-	}
-	return bIn;
+	return IsInOutline(asEdges, iPoints, x, y);
 }
 
 

@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LEAST_PIECE		6
+#define CLEAR_HUE		30		//How light a colour has to be before its hue counts for much.
 
 
 const SPoint	gasRightFirst[NEIGHBOURS] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -53,16 +54,6 @@ static CListOf<SNearSpot> MakeNear(void)
 
 
 const CListOf<SNearSpot>	gcNear = MakeNear();
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsSame(const SPaint& a, const SPaint& b)
-{
-	return (a.r == b.r) && (a.g == b.g) && (a.b == b.b);
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -194,6 +185,37 @@ int32 SumOf(const SPaint& sPaint)
 int32 Lum(const SPaint& sPaint)
 {
 	return sPaint.r * 3 + sPaint.g * 6 + sPaint.b;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far apart the shares that red, green and blue have of so much of each are.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetSharesApart(const SPaint& a, int32 iA, const SPaint& b, int32 iB)
+{
+	return fabs((float64)a.r / iA - (float64)b.r / iB) + fabs((float64)a.g / iA - (float64)b.g / iB) + fabs((float64)a.b / iA - (float64)b.b / iB);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+float64 GetHueApart(const SPaint& a, const SPaint& b)
+{
+	return GetSharesApart(a, Greater(1, SumOf(a)), b, Greater(1, SumOf(b)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+float64 GetClearHueApart(const SPaint& a, const SPaint& b)
+{
+	return GetSharesApart(a, SumOf(a) + CLEAR_HUE, b, SumOf(b) + CLEAR_HUE);
 }
 
 

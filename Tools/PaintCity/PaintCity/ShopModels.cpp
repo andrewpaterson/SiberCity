@@ -1969,26 +1969,13 @@ static void MakeInstrumentCabinet(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakePatientMonitor(CModels* pcModels)
 {
-	const float64	afX[] = {.4, 2.4};
-	const float64	afY[] = {.4, 2};
 	const SPaint	asColours[] = {gsRed, gsAmber, gsGreen, gsCyan};
 	CModel*			pcModel;
 	int32			i;
-	float64			x;
-	int32			j;
-	float64			y;
 	SPaint			sColour;
 
 	pcModel = pcModels->Add("patient monitor");
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = afY[j];
-			pcModel->Cylinder(2, x, y, .35, 0, .5, gsBlack);
-		}
-	}
+	AddCastors(pcModel, .4, .4, 2.4, 2);
 	pcModel->Box(0, 0, .5, 2.8, 2.4, .8, gsShopsGun, FK_MainframeCabinet);
 	pcModel->Box(1.1, .6, .8, 1.7, 1.2, 4, gsShopsChrome, FK_MainframeCabinet);
 	pcModel->Box(0, .1, 4, 2.8, 2, 6.4, gsShopsGun, FK_ComputerTerminalDisplay);

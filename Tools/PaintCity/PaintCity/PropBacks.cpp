@@ -302,20 +302,12 @@ static int32 LayOutBacks(CSheet* pcPage, CArraySeenBacks* pasBacks)
 {
 	SSeenBack*	psBack;
 	CModelView*	pcView;
-	int32		iAcross;
-	int32		iDown;
+	SSheetRows	sRows;
 	int32		iWide;
-	int32		iHighest;
-	int32		iRow;
-	int32		iInRow;
 	int32		iTurn;
 	size		ui;
 
-	iAcross = 0;
-	iDown = 0;
-	iHighest = 0;
-	iRow = 1;
-	iInRow = 0;
+	sRows.Init();
 	for (ui = 0; ui < pasBacks->NumElements(); ui++)
 	{
 		psBack = pasBacks->Get(ui);
@@ -325,32 +317,23 @@ static int32 LayOutBacks(CSheet* pcPage, CArraySeenBacks* pasBacks)
 			pcView = &psBack->psDrawn->acViews[iTurn];
 			iWide += (pcView->GetRight() - pcView->GetLeft()) * BACKS_LARGER + BACKS_GAP;
 		}
-		if ((iInRow > 0) && (iAcross + iWide > BACKS_WIDE))
-		{
-			iAcross = 0;
-			iDown += iHighest + BACKS_GAP;
-			iHighest = 0;
-			iRow++;
-			iInRow = 0;
-		}
-		iInRow++;
+		sRows.StartNext(iWide, BACKS_WIDE, BACKS_GAP);
 		if (pcPage != NULL)
 		{
-			printf("row %d, %d: %s, %d%% flat, and its front %d%%, %d unlike it, %d pixels%s\n", (int)iRow, (int)iInRow, psBack->psDrawn->pcModel->mszName.Text(), (int)(psBack->fBack * 100), (int)(psBack->fFront * 100), (int)psBack->fUnlike, (int)psBack->iSize, psBack->bPainted ? "" : ", not painted");
+			printf("row %d, %d: %s, %d%% flat, and its front %d%%, %d unlike it, %d pixels%s\n", (int)sRows.iRow, (int)sRows.iInRow, psBack->psDrawn->pcModel->mszName.Text(), (int)(psBack->fBack * 100), (int)(psBack->fFront * 100), (int)psBack->fUnlike, (int)psBack->iSize, psBack->bPainted ? "" : ", not painted");
 		}
 		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
 		{
 			pcView = &psBack->psDrawn->acViews[iTurn];
 			if (pcPage != NULL)
 			{
-				DrawView(pcPage, pcView, iAcross, iDown);
+				DrawView(pcPage, pcView, sRows.iAcross, sRows.iDown);
 			}
-			iAcross += (pcView->GetRight() - pcView->GetLeft()) * BACKS_LARGER + BACKS_GAP;
-			iHighest = Greater(iHighest, (pcView->GetBottom() - pcView->GetTop()) * BACKS_LARGER);
+			sRows.Add((pcView->GetRight() - pcView->GetLeft()) * BACKS_LARGER + BACKS_GAP, (pcView->GetBottom() - pcView->GetTop()) * BACKS_LARGER);
 		}
-		iAcross += BACKS_GAP * 4;
+		sRows.iAcross += BACKS_GAP * 4;
 	}
-	return iDown + iHighest;
+	return sRows.GetHigh();
 }
 
 
