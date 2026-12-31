@@ -1393,7 +1393,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::FindOffStair(SCityWalker* psWalker, SPlace* psDest)
 {
-	return FindOffStairFrom(psWalker, (int32)Lesser((size)psWalker->uiStep, psWalker->asIndoors.NumElements()) - 1, -1, psDest) || FindOffStairFrom(psWalker, psWalker->uiStep, 1, psDest);
+	return FindOffStairFrom(psWalker, Lesser(psWalker->uiStep, (int32)psWalker->asIndoors.NumElements()) - 1, -1, psDest) || FindOffStairFrom(psWalker, psWalker->uiStep, 1, psDest);
 }
 
 
