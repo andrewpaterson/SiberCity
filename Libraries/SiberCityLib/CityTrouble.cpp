@@ -275,7 +275,7 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 	}
 	if (mcWalkers.IsShown(psAt->sPlace) && (GetPlaceStorey(psAt->sPlace) != CITY_PLACE_INSIDE))
 	{
-		FindNextTo(uiWho, psAt->sPlace, GetBesideFar(uiWho, BESIDE_FAR), &psAt->sPlace);
+		FindNextTo(uiWho, psAt->sPlace, GetGrief()->GetBesideFar(uiWho, BESIDE_FAR), &psAt->sPlace);
 	}
 	return true;
 }

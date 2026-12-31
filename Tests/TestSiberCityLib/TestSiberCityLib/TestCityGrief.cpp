@@ -123,7 +123,7 @@ static int32 GetFarToWall(CCityBehaviour* pcPeople, uint16 uiWho)
 	iNearest = INT32_MAX;
 	for (ui = 0; ui < pcPeople->NumDead(); ui++)
 	{
-		if (pcPeople->FindRest(uiWho, pcPeople->GetDead(ui), &sWall))
+		if (pcPeople->GetGrief()->FindRest(uiWho, pcPeople->GetDead(ui), &sWall))
 		{
 			iFar = GetCellsApart(GetPlaceCell(sWall), GetPlaceCell(pcPeople->GetPlace(uiWho)));
 			iNearest = Lesser(iNearest, iFar);
@@ -188,7 +188,7 @@ static void LookAtGrief(CCityBehaviour* pcPeople, STestGrief* psSeen, CArrayInt*
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		paiHome->SetValue(uiWho, pcPeople->StaysHome(uiWho) ? paiHome->GetValue(uiWho) + 1 : 0);
+		paiHome->SetValue(uiWho, pcPeople->GetGrief()->StaysHome(uiWho) ? paiHome->GetValue(uiWho) + 1 : 0);
 		psSeen->iWorked += ((paiHome->GetValue(uiWho) > TEST_GRIEF_LEAVE) && pcPeople->IsWorking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_Deliver)) ? 1 : 0;		//Whoever's out with a van brings it back first.
 		uiTask = pcPeople->GetTaskOf(uiWho);
 		if (uiTask == PTA_BeComforted)
@@ -270,7 +270,7 @@ static void TestGrief(CCity* pcCity)
 		ShowGrief(pcPeople);
 		TickMinutes(&pSimulation, 1);
 		LookAtGrief(pcPeople, &sSeen, &aiHome);
-		iSorrows = Greater(iSorrows, (int32)pcPeople->NumSorrows());
+		iSorrows = Greater(iSorrows, (int32)pcPeople->GetGrief()->Num());
 	}
 	gcLogger.Info2(IntToString(iSorrows), " grieved for ", IntToString((int32)pcPeople->NumDead()), " who died: ", IntToString(sSeen.iMourning), " minutes with them, held for ", IntToString(sSeen.iHeld), ", ",
 		IntToString(sSeen.iHeldRight), " of those face to face", NULL);

@@ -139,7 +139,7 @@ bool CStolenCars::IsCarToSteal(uint16 uiVehicle)
 		return false;
 	}
 	uiFirst = mpcPeople->GetWhoseCar(uiVehicle);
-	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->IsRobbedLately(uiFirst) && (mpcPeople->GetSadness(uiFirst) == 0);
+	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->IsRobbedLately(uiFirst) && (mpcPeople->GetGrief()->GetSadness(uiFirst) == 0);
 }
 
 

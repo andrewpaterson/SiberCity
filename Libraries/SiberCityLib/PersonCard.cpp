@@ -554,9 +554,9 @@ void CPersonCard::FindSorrow(CCityBehaviour* pcPeople)
 	size		ui;
 
 	psDeepest = NULL;
-	for (ui = 0; ui < pcPeople->NumSorrows(); ui++)
+	for (ui = 0; ui < pcPeople->GetGrief()->Num(); ui++)
 	{
-		psSorrow = pcPeople->GetSorrow(ui);
+		psSorrow = pcPeople->GetGrief()->Get(ui);
 		if ((psSorrow->uiWho == uiWho) && ((psDeepest == NULL) || (psSorrow->uiDepth > psDeepest->uiDepth)))
 		{
 			psDeepest = psSorrow;

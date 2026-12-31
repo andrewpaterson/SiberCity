@@ -187,7 +187,7 @@ bool CCityBehaviour::IsHomeToBurgle(uint16 uiDwelling)
 	}
 	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0))
+		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetGrief()->GetSadness(uiWho) != 0))
 		{
 			return false;
 		}

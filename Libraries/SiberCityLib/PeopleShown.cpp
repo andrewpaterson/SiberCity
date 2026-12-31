@@ -369,7 +369,7 @@ void CPeopleShown::FindFallen(void)
 	for (ui = 0; ui < mpcPeople->NumDead(); ui++)
 	{
 		psDead = mpcPeople->GetDead(ui);
-		if (mpcPeople->HasFlowers(psDead) && FindOnGround(mpcPeople->GetSpotOf(psDead), PR_Flowers, &sFlowers))
+		if (mpcPeople->GetGrief()->HasFlowers(psDead) && FindOnGround(mpcPeople->GetGrief()->GetSpotOf(psDead), PR_Flowers, &sFlowers))
 		{
 			masFallen.Add(&sFlowers);
 		}

@@ -135,7 +135,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	bIn = false;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0) || (GetGangs()->GetOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
+		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetGrief()->GetSadness(uiWho) != 0) || (GetGangs()->GetOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
 		{
 			return INT32_MIN;
 		}

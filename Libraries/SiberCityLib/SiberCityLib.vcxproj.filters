@@ -1517,6 +1517,9 @@
     <ClInclude Include="GangNames.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
+    <ClInclude Include="CityGrief.h">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
     <ClInclude Include="CityHurt.h">
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>

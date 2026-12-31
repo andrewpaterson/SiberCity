@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityGrief.h"
 #include "CityFeuds.h"
 #include "CityGangs.h"
 #include "CityPrison.h"
@@ -406,6 +407,7 @@ public:
 	CCityPrison*		GetPrison(void);
 	CCityGangs*			GetGangs(void);
 	CCityFeuds*			GetFeuds(void);
+	CCityGrief*			GetGrief(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -633,11 +635,6 @@ public:
 	void				HasCome(uint16 uiWho, uint16 uiFirst) override;
 	bool				FindOutside(uint16 uiDwelling, SPlace* psDest) override;
 	bool				FindStation(uint16 uiWho, SPlace* psDest) override;
-	bool				FindSpot(uint16 uiWho, const SDead* psDead, SPlace* psDest) override;
-	bool				FindRest(uint16 uiWho, const SDead* psDead, SPlace* psDest) override;
-	bool				MayComeTo(uint16 uiWho, uint16 uiThem) override;
-	SPlace				GetSpotOf(const SDead* psDead);
-	bool				HasFlowers(const SDead* psDead);
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -717,6 +714,8 @@ public:
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
 	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
+	bool				MustKnock(uint16 uiUnit);
+	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -885,7 +884,6 @@ protected:
 	EKnownDoor			GetOwnDoor(uint16 uiWho, uint16 uiUnit);
 	void				AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDest);
 	bool				IsArranged(uint16 uiWho, uint16 uiUnit);
-	bool				MustKnock(uint16 uiUnit);
 	void				ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo);
 	uint16				FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo);
 	void				PassDoors(void);
@@ -1049,10 +1047,6 @@ protected:
 	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
-	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
-	bool				FindGrieving(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt);
-	bool				FindGrievingPlace(uint16 uiWho, SPlace* psDest);
-	int32				GetBesideFar(uint16 uiWho, int32 iBeside);
 	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
 	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);

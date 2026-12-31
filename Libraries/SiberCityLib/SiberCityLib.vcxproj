@@ -441,6 +441,7 @@
     <ClInclude Include="CityFeuds.h" />
     <ClInclude Include="CityFoodOrders.h" />
     <ClInclude Include="CityGangs.h" />
+    <ClInclude Include="CityGrief.h" />
     <ClInclude Include="CityHurt.h" />
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />

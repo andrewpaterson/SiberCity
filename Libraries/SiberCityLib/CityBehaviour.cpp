@@ -137,6 +137,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcPrison = NewMalloc<CCityPrison>();
 	mpcGangs = NewMalloc<CCityGangs>();
 	mpcFeuds = NewMalloc<CCityFeuds>();
+	mpcGrief = NewMalloc<CCityGrief>();
 	CPersonWorld::NewTopics();
 }
 
@@ -485,6 +486,7 @@ CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
 CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
 CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
 CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
+CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -1458,7 +1460,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	{
 		return FindBeside(uiWho, GetPlace(GetThem(uiWho)), ((psDoing->sWant.uiTask == PTA_StandBy) && (psStep->uiAct == TA_Do)) ? STAND_BY_FAR : AID_FAR);
 	}
-	if ((psStep != NULL) && (psStep->uiAct != TA_Go) && FindGrievingPlace(uiWho, &sPlace))
+	if ((psStep != NULL) && (psStep->uiAct != TA_Go) && GetGrief()->FindGrievingPlace(uiWho, &sPlace))
 	{
 		return sPlace;
 	}
@@ -2180,7 +2182,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindStation(uiWho, &psAt->sPlace);
 	case PAT_Spot:
 	case PAT_Rest:
-		return FindGrieving(uiWho, uiAt, psStep, psAt);
+		return GetGrief()->FindGrieving(uiWho, uiAt, psStep, psAt);
 	case PAT_Fare:
 		return mcGivenLifts.FindFare(uiWho, psAt);
 	case PAT_FareTo:
