@@ -30,6 +30,7 @@ Run it from the repository's folder, or say where the picture goes:
     TreeBuilder --kind cherry --age 12 --branch-angle 70 --seed 8 --to cherry.png
     TreeBuilder --kind sequoia --to-scale 30
     TreeBuilder --kind birch --layers 13 --turn all
+    TreeBuilder --kind barberry --trees 5 --row-apart 7 --turn all
 
 | Option | Is | Without it |
 |---|---|---|
@@ -49,6 +50,18 @@ An option that won't do draws nothing, says which it is, and returns 1.
 A picture is `<kind> <stage> <turn>.png`, or `<kind> <stage>.png` with all four turns.  A turn is 188 by 224 of the game's pixels, as PaintCity
 draws a prop of 2 by 2 game cells.  The light stays where it is as the tree turns.  The same options draw the same picture each time, and the window
 saves exactly what its command draws.  A Windows build's can differ from a Linux one's in a pixel or so.
+
+## Rows
+
+`--row-apart` plants the `--trees` in a row and not scattered, as a hedge is, that many lengths of stem apart.  They grow together, so they fill the
+gaps between them and each has the light the others leave.  Bushes 6 to 10 apart grow into one, and from about 14 they stand by themselves.  With a
+large `--trees` it's a long hedge, up to 20 plants.
+
+Each plant of a row is as big as one by itself would be, and the picture is as much larger as the row needs.  `--turn` 1 and 3 are along the game's x and
+2 and 4 along its y.  A row can have every stage, and layers.  It isn't trimmed: it has the plants' own round outline.
+
+All the leaves of a picture together have at most a million triangles.  A row that would have more has fewer leaves, and larger ones, up to a limit, so
+it's still as full.  Three barberries are already past it.
 
 ## Layers
 
@@ -142,6 +155,9 @@ The first fifteen are the city's.  A tree is grown and has an age.  A plant is m
 | `pin-oak` | Pin oak, *Quercus palustris* | a tree |
 | `fever-tree` | Fever tree, *Vachellia xanthophloea* | a tree |
 | `privet` | Glossy privet, *Ligustrum lucidum* | a tree |
+| `barberry` | Japanese barberry, *Berberis thunbergii* f. *atropurpurea* | a tree |
+| `num-num` | Num-num, *Carissa macrocarpa* | a tree |
+| `plumbago` | Cape plumbago, *Plumbago auriculata* | a tree |
 | `lavender` | Lavender, *Lavandula angustifolia* | a plant |
 | `hydrangea` | Hydrangea, *Hydrangea macrophylla* | a plant |
 | `rose` | Rose, *Rosa chinensis* | a plant |

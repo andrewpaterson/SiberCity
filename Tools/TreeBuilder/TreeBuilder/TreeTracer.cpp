@@ -430,7 +430,7 @@ void CTreeTracer::AddRay(STreePixel* psPixel, int32 x, int32 y, int32 iTurn, int
 	fAcross = ((x + sRandom.Next()) / miScale + miLeft) / TREE_VIEW_X;
 	fDown = ((y + sRandom.Next()) / miScale + miTop) / TREE_VIEW_Y - 2.0f * TREE_MIDDLE;
 	sFrom = SFloat32Vec3((fDown + fAcross) * 0.5f, (fDown - fAcross) * 0.5f, 0.0f);
-	sFrom += SFloat32Vec3(TREE_VIEW_BACK, TREE_VIEW_BACK, 1.0f) * fmaxf(TREE_START, msSize.fHigh + 1.0f);
+	sFrom += SFloat32Vec3(TREE_VIEW_BACK, TREE_VIEW_BACK, 1.0f) * fmaxf(TREE_START, fmaxf(msSize.fHigh, msSize.fWide) + 1.0f);
 	sFrom = GetTreeWay(iTurn, sFrom) * (1.0f / msSize.fFit);
 	if (TraceRay(&sLight, mpcTree, mbLayer, sFrom, sWay, &sSun, 1.0f / (TREE_VIEW_X * miScale * msSize.fFit), &sRandom))
 	{

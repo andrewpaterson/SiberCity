@@ -73,6 +73,7 @@ void CGrownTree::Class(void)
 	U_Bool(mbWhole);
 	U_Float32(mfHigh);
 	U_Float32(mfWide);
+	U_Float32(mfPlantWide);
 }
 
 
@@ -140,7 +141,7 @@ void CGrownTree::GetSize(STreeSize* psDest, int32 iToScale, const STreeOwnSize* 
 
 	if (iToScale == 0)
 	{
-		psDest->fFit = fminf(mpsKind->fHigh / mfHigh, mpsKind->fWide / mfWide);
+		psDest->fFit = fminf(mpsKind->fHigh / mfHigh, mpsKind->fWide / mfPlantWide);
 	}
 	else
 	{
@@ -205,12 +206,42 @@ void CGrownTree::Measure(void)
 
 	mfHigh = TREE_LEAST_SIZE;
 	mfWide = TREE_LEAST_SIZE;
+	mfPlantWide = TREE_LEAST_SIZE;
 	for (i = 0; i < mpMesh->NumCorners(); i++)
 	{
 		psPosition = mpMesh->GetPosition(i);
 		mfHigh = fmaxf(mfHigh, psPosition->y);
 		mfWide = fmaxf(mfWide, hypotf(psPosition->x, psPosition->z));
+		mfPlantWide = fmaxf(mfPlantWide, GetOut(psPosition));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The trunk it's from may not be the nearest in a row, but then it's among the next plant's branches and makes the row no wider.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CGrownTree::GetOut(SFloat32Vec3* psPosition)
+{
+	SFloat32Vec3*	psTrunk;
+	CGrowth*		pcGrowth;
+	float32			fOut;
+	lsize			u;
+
+	fOut = hypotf(psPosition->x, psPosition->z);
+	if (mpWoody.IsNull() || (mpWoody->GetParameterValue(MTS_Row) == 0.0))
+	{
+		return fOut;
+	}
+	pcGrowth = mpWoody->GetGrowth();
+	fOut = FLOAT32_BOUNDS_LARGEST;
+	for (u = 0; (u < pcGrowth->NumPoints()) && (pcGrowth->GetPoint(u)->iParent == -1); u++)
+	{
+		psTrunk = &pcGrowth->GetPoint(u)->sPosition;
+		fOut = fminf(fOut, hypotf(psPosition->x - psTrunk->x, psPosition->z - psTrunk->z));
+	}
+	return fOut;
 }
 
 
