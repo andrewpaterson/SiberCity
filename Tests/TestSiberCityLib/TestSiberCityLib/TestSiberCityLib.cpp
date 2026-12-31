@@ -87,6 +87,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestWorkMovements) \
 	SUITE(TestCitySimulation) \
 	SUITE(TestCityTraffic) \
+	SUITE(TestTrafficWeaving) \
 	SUITE(TestBuildingBuilder) \
 	SUITE(TestCityRooms) \
 	SUITE(TestRoomParts) \

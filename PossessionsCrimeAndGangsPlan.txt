@@ -1,5 +1,5 @@
-Status: built 2026-12-30 - all thirteen parts are built and measured
-Next: nothing
+Status: built 2026-12-30 - all thirteen parts are built and measured. Pickpockets were added 2026-12-31 and aren't built
+Next: pickpockets, when you want them (under "Still to come")
 Waiting on the user: nothing here; EconomyPlan.txt has its own
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -577,6 +577,15 @@ On 2026-12-30:
 Still to come, when you want it
 ===============================
 The city's economy, which has a plan of its own (EconomyPlan.txt), is built since 2026-12-30.
+
+Pickpockets, moved here from step 13 of TransportPlan.txt on your word of 2026-12-31. Not built. They'd be one more of the
+crimes that need no gang (part 10). What follows is my suggestion, for you to change:
+- Where: on crowded buses, trains and platforms, and wherever else people stand close together.
+- Who: whoever part 10 would pick for a crime. Children are never robbed, as everywhere in this plan.
+- What's taken: some of the cash that somebody carries, or one small thing of theirs. Nobody's hurt or threatened.
+- Mostly it isn't noticed until later, and then they report it. Now and then they or somebody near sees it and shouts, and
+  it goes on as after any other theft.
+- How many a day is for you to say. Part 10's numbers are 20 shopliftings, 8 muggings, 6 burglaries and 3 car thefts.
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards

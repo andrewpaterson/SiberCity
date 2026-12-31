@@ -105,6 +105,9 @@
     <ClCompile Include="TestCityTraffic.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestTrafficWeaving.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityFights.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

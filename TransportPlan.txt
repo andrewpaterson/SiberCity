@@ -1,10 +1,8 @@
-Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
-  The Windows suites have run and passed for all but the last changes of step 14. The ambulance's patient
-  and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
-Next: only PixelLab's paintings of the scooter shop, on PixelLabList.txt. The changes from both sets of the user's answers
-  of 2026-12-30 (step 14) were built the same day. The Windows suites have passed for the first set, and haven't been run
-  for the second
-Waiting on the user: they're checking about pickpockets (step 13)
+Status: finished 2026-12-31, by the user's word. Parts A, B and C, steps 1 to 14 and 1b, and every change from the user's
+  answers are built, with scooters that weave through traffic last. All 148 suites pass on Linux. On Windows those of the
+  traffic have passed with the weaving. The rest haven't run there since the first set of answers of 2026-12-30
+Next: nothing. What's still to be painted is on PixelLabList.txt
+Waiting on the user: nothing. Scooters that weave by the kerb on streets (step 14) aren't built
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -249,7 +247,7 @@ B. Buses and trains as a service
     - The busiest street takes 4.2 ms to draw and the docks 1.2, against 4.3 and 1.1 for the city as it was after step 7,
       timed at the same moment on a busy computer.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
-    dodgers. Pickpockets wait for the user, who's checking about them. Part 10 of that plan is built without them.
+    dodgers.
     - Built 2026-12-29 (CityRegulars.cpp, StationBuskers.cpp, CityFares.cpp). Whoever's very tired may fall asleep on a bus
       or a train. Most wake in time. About 2 riders in 100 don't, get off at the next stop and find their way from there.
     - Two who'd take to each other, one pair in six, know each other after riding together on three days within a few of
@@ -279,7 +277,7 @@ C. Scooters
     f. Teenagers ride them as well, but don't drive cars. Anybody sits behind, small children too.
     g. Measured, as steps 8 and 9 were: who rides them, and what becomes of the buses, the fares and the streets' speed.
     h. Then couriers: food stalls and small shops send somebody out by scooter, so that they're about all day.
-    - Later: weaving between the cars and up to the lights. Until then a scooter keeps its place in the lane, as a short car.
+    - Later: weaving between the cars and up to the lights. Built 2026-12-31, below.
     - The user's answers of 2026-12-29: teenagers, no trike, couriers after the rest, weaving later, and
       small children behind, as in South Africa.
     - Built 2026-12-29, all but its painting. The city's file has a new version, 63 with the gangs' changes.
@@ -521,6 +519,31 @@ C. Scooters
         Of their time spent standing     13.4%    12.8%
       It's a little less than a trial in six cities had promised, as one city differs from another by more than this.
     - Nobody on foot waits longer for it: those held at a kerb for 820 ticks went from 3,603 to 3,129.
+
+    Built 2026-12-31: scooters weave through traffic, by the user's rules.
+    - On a main road a scooter goes past what stands or crawls before it. From the lane by the middle of the road it goes
+      down the middle line, on its own side of it, and from the lane by the kerb between the two lanes. All scooters do,
+      also with somebody behind. It goes 15 km/h past what stands, and leaves what does more than 17 alone.
+    - It comes back where there's a gap, or at the front of the queue, before the junction. Only one comes in before the
+      same car as that stands, or the car would never get over.
+    - When two meet on the middle line, the one with fewer scooters going its way gives way and comes back in. If it can't
+      find a gap, they pass slowly, each on its own side.
+    - Not on streets: the lanes there are so near each other that a scooter in the middle would be hit. It could go by the
+      kerb where nothing's parked, which isn't built.
+    - Ambulances and police cars drove into others before this, in 11 of 12 towns in three hours. Each lane has its own
+      distances now, for one that makes way and one that gets by, and there's just room for all of them side by side, both
+      ways. On a street too, where two ambulances can meet between cars that make way.
+    - Twelve cities from 7:00 to 10:00, before and after, on the town's streets:
+                                         Before   After
+        Scooters' speed, km/h            15.8     16.6
+        Cars, vans and trucks', km/h     15.6     15.5
+        Buses' speed, km/h               13.3     13.3
+        Ticks that two vehicles touched  216      0
+      Scooters are faster in all twelve. The others' difference is less than one city's from another. Scooters set out to
+      go past others 275 times, about eight times an hour in each city: there are few of them, and most queues are short.
+    - Nothing touches in 96 harder runs either: 24 cities, 10 minutes each, with 20 or 120 scooters on their way at once,
+      and with three ambulances or none. With 120, which is far more than usual, the others
+      are an eighth to a sixth slower.
 
 What it touches
 ---------------

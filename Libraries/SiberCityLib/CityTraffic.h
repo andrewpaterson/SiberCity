@@ -170,6 +170,25 @@ enum ETripState
 };
 
 
+//What a vehicle covers, along a lane from its start, and to the lane's left from its middle.
+struct SLaneExtent
+{
+	int32	iBack;
+	int32	iFront;
+	int32	iRight;
+	int32	iLeft;
+};
+
+
+//Whether a scooter goes past what stands or crawls before it.
+enum EWeaving
+{
+	PW_None,
+	PW_Past,			//It's beside its lane's line, and not in it.  Nobody in the line knows of it.
+	PW_Back,			//It's in the line again, but still to one side until nothing's between.
+};
+
+
 struct SCityTrip
 {
 	uint16		uiFrom;			//Places to park, of the grid's.
@@ -217,6 +236,8 @@ struct SCityVehicle
 	uint8		uiService;		//EBusService.
 	uint16		uiCallOnly;		//Where an empty one stands all the same, or CITY_NONE.
 	uint16		uiTrip;			//Its own trip, or CITY_NONE if it just drives about.
+	uint8		uiWeaves;		//EWeaving.
+	uint8		uiLetBefore;	//How many scooters have come into the line right before it as it stood, since it came onto the lane.
 };
 
 
@@ -238,6 +259,9 @@ struct SCityVehicle
 //Others go from one place to park to another when they're told to (SetOff), along the lanes by the shortest way.  Off the road what's
 //ahead of one is kept for it alone, and nobody steps out before it on the pavement once it has leave to go over that.
 //
+//A scooter goes past those that stand or crawl on a main road, to the right of its lane's line, and comes back into that before the first
+//of them or where there's a gap (Weave).
+//
 //It only reads the city, and the same city always has the same traffic.
 class CCityTraffic
 {
@@ -253,6 +277,7 @@ protected:
 	CArrayTemplate<SInt32Vec2>			masInRoad;		//Those who are in the road without having asked.
 	CBusRounds							mcRounds;
 	CDriveWays							mcDriveWays;
+	CArrayTemplate<uint16>				mauiWeaving;	//Those that are out of their lane's line, or not quite back in it.
 	CArrayTemplate<SCityTrip>			masTrips;		//Those of the vehicles from muiFirstTrip on.
 	size								muiFirstTrip;
 	CArrayTemplate<uint8>				mauiDriven;		//By game cell off the road: whether it's kept for a vehicle, and if anybody may step into it.
@@ -362,6 +387,7 @@ protected:
 	int32				GetTail(SCityVehicle* psVehicle);
 	int32				GetTripEnd(SCityTrip* psTrip);
 	int32				GetTripStop(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	bool				IsGoingToKerb(SCityVehicle* psVehicle);
 	void				StopThere(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	bool				IsWayFree(SDriveWay* psWay);
 	void				MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept);
@@ -372,6 +398,8 @@ protected:
 	bool				GoesPast(SCityVehicle* psUrgent, SCityVehicle* psOther);
 	bool				GoesRound(SCityVehicle* psVehicle, SCityVehicle* psOther);
 	bool				IsByStanding(SCityVehicle* psVehicle);
+	int32				GetAsideToMakeWay(STrafficLane* psLane);
+	int32				GetAsideToGetBy(STrafficLane* psLane);
 	int32				FindWayMade(SCityVehicle* psVehicle);
 	void				MoveAside(SCityVehicle* psVehicle, int32 iAside);
 	int32				GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside);
@@ -380,6 +408,21 @@ protected:
 	void				GetBy(SCityVehicle* psVehicle);
 	void				SwapWithAhead(SCityVehicle* psVehicle, SCityVehicle* psOther);
 
+	bool				CanWeave(SCityVehicle* psVehicle);
+	void				StartWeaving(SCityVehicle* psVehicle);
+	void				Weave(SCityVehicle* psVehicle);
+	bool				GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside, SLaneExtent* psDest);
+	int32				GetRoomBeside(SCityVehicle* psVehicle, int32 iTo);
+	bool				IsWeavingTowards(SCityVehicle* psVehicle, bool bStarts);
+	uint16				GetFirstBefore(uint16 uiLane, int32 iAlong);
+	bool				ComeBackIntoLine(SCityVehicle* psVehicle);
+	bool				IsBesideLine(SCityVehicle* psVehicle);
+	void				GetBackInLine(SCityVehicle* psVehicle);
+	bool				IsByWeaving(SCityVehicle* psVehicle, int32 iAside);
+	int32				GetRoomToWeaving(SCityVehicle* psVehicle, int32 iAside);
+
+	void				FindWeaving(void);
+	int32				GetWeavingIn(uint16 uiLane);
 	bool				IsClearAt(uint16 uiLane, int32 iAlong, uint8 uiKind);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
