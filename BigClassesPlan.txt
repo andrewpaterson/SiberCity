@@ -1,4 +1,13 @@
-Status: under way since 2026-12-31 on the branch bigclasses
+Status: paused 2026-12-31 on the branch bigclasses, in both repositories; not merged into main since it was brought in (9d8fb1a0)
+
+## Where it stands
+- Done: step 1; step 2 but for CCityFounding's getters; the other agreed changes but for CCityTraffic (step 9); step 3; step 4.
+- Step 5: Belongings and Weapons are done.  Next are Work, Trouble, Stealing and Burglary, Crime (with PickPockets) and Jobs, then Estate.
+- Simple questions that the city answers its own way stay virtual on the world.  A city has a class for a topic only if it does a good deal about it.
+- Checked: all 151 suites pass on everything up to Losing, 150 of them with the same logs as before it.  The other is TestCityHabits, which failed once pickpockets
+  came in, as it took a crowd that looks at a caught thief for fidgeting, and is mended.  ProceduralLib's tests pass after every topic.
+- Still to check before a merge: the suites on Couples, Belongings and Weapons; that all the programs build; and seeds 1, 2 and 7 against a MakeCity from main.
+- To mend: BaseLib's ReturnOnFalse(p) doesn't put p in brackets, so ReturnOnFalse(a && b) goes on when a fails.  CPersonWorld::Load and the topics' Read use it so.
 
 # Splitting CPersonWorld, CCityBehaviour and the other big classes
 
