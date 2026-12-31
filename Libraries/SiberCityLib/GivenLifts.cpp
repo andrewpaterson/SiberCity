@@ -459,7 +459,7 @@ uint16 CGivenLifts::FindCaller(uint16 uiWho)
 	for (uiOther = 0; mpcPeople->IsHome(uiWho) && (uiOther < mpcPeople->NumWhos()); uiOther++)
 	{
 		if ((uiOther != uiWho) && (mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Child) && (mpcPeople->GetCreature(uiOther)->uiUnwell == 0) && mpcPeople->IsHome(uiOther) &&
-			!mpcPeople->IsAsleep(uiOther) && !mpcPeople->GetWalkers()->IsWalking(uiOther) && mpcPeople->GetSteps()->BreakIn(uiOther, &sCall) && mpcPeople->Begin(uiOther, &sCall))
+			!mpcPeople->IsAsleep(uiOther) && !mpcPeople->GetWalkers()->IsWalking(uiOther) && mpcPeople->BeginNow(uiOther, &sCall))
 		{
 			return uiOther;
 		}
@@ -621,7 +621,7 @@ bool CGivenLifts::LiftUp(SLift* psLift)
 		return false;
 	}
 	sCarried.Init(PTA_BeCarried, LIFT_CARRIED, ITEM_NONE, BL_Reaction, PDU_Unwell, psLift->uiDriver);
-	return mpcPeople->GetSteps()->BreakIn(psLift->uiWho, &sCarried) && mpcPeople->Begin(psLift->uiWho, &sCarried);
+	return mpcPeople->BeginNow(psLift->uiWho, &sCarried);
 }
 
 
