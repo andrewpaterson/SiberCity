@@ -58,7 +58,19 @@ gaps between them and each has the light the others leave.  Bushes 6 to 10 apart
 large `--trees` it's a long hedge, up to 20 plants.
 
 Each plant of a row is as big as one by itself would be, and the picture is as much larger as the row needs.  `--turn` 1 and 3 are along the game's x and
-2 and 4 along its y.  A row can have every stage, and layers.  It isn't trimmed: it has the plants' own round outline.
+2 and 4 along its y.  A row can have every stage, and layers.  It has the plants' own round outline, unless it's clipped.
+
+## Clipping
+
+`--clip-height` has the plants clipped each year as they grow, to a block that high, and `--clip-width` wide, in lengths of stem:
+
+    TreeBuilder --kind box --trees 5 --row-apart 8 --clip-height 14 --clip-width 12 --age 16
+
+`--clip-taper` 0.4 has two fifths of the width gone at the top, and `--clip-round` goes from 0, with sharp edges, to 1, as round as there's room for.  A
+single plant is clipped to a block by itself.
+
+The plants have to be old enough to reach the shape: 12 to 16 years for a bush and a shape 14 high.  A larger shape has smaller leaves for its size.  Kinds with
+one bud at a joint don't fill one: the beech and the privet need `--buds 3`.
 
 All the leaves of a picture together have at most a million triangles.  A row that would have more has fewer leaves, and larger ones, up to a limit, so
 it's still as full.  Three barberries are already past it.
