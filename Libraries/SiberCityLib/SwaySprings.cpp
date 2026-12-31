@@ -62,12 +62,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANT_RIPPLE_UP		0.5f
 #define PLANT_RIPPLE_ACROSS	0.4f
 
-#define BUSH_FAR			0.14f		//A bush's top hardly goes anywhere,
-#define BUSH_FLUTTER		0.12f		//but its leaves shake, and
-#define BUSH_RIPPLES		3.0f
-#define BUSH_RIPPLE_UP		1.9f		//those that are 8 pixels from each other don't together.
-#define BUSH_RIPPLE_ACROSS	1.5f
-
 
 //How something that hangs by its top swings, for how long it is.
 struct SHangingSpring
@@ -103,12 +97,10 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	SSwayLayer*				psLayer;
 	SSwaySpring				sSpring;
 	bool					bHanging;
-	bool					bBush;		//The plant that a part is of.
 	int32					i;
 	int32					j;
 
 	bHanging = false;
-	bBush = false;
 	mpcView = pcView;
 	msPlace = sPlace;
 	mbBare = bBare;
@@ -144,8 +136,7 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 		memset(&sSpring, 0, sizeof(SSwaySpring));
 		if (pcView->Get(i)->eHold >= SWH_Plant)
 		{
-			bBush = (pcView->Get(i)->eHold == SWH_Bush) || ((pcView->Get(i)->eHold == SWH_PlantPart) && bBush);
-			MakePlant(&sSpring, pcView->Get(i), bBush);
+			MakePlant(&sSpring, pcView->Get(i));
 			bHanging = true;
 			miBefore = PLANT_BEFORE;
 		}
@@ -278,12 +269,10 @@ void CSwaySprings::MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer)
 // How quick its parts are goes by the whole plant's height.  An upper part is slower than what it's on, and a right half than the left one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer, bool bBush)
+void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer)
 {
 	float32	fLong;		//From where this part bends to its end.
 	float32	fSwings;
-	float32	fFar;
-	float32	fBare;
 	bool	bUpper;
 	bool	bRight;
 
@@ -298,14 +287,12 @@ void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer, bool bB
 	psSpring->fDamping = 2.0f * PLANT_DAMPING * fSwings;
 	psSpring->fRiseSpring = psSpring->fSpring;
 	psSpring->fRiseDamping = psSpring->fDamping;
-	fBare = mbBare ? SWAY_BARE : 1.0f;
-	fFar = bBush ? BUSH_FAR : (bUpper ? PLANT_PART_FAR : PLANT_FAR);
-	psSpring->fPush = fFar * fBare * (bRight ? PLANT_RIGHT_FAR : 1.0f) * fLong * fLong / mpcView->GetHigh() * psSpring->fSpring;
+	psSpring->fPush = (bUpper ? PLANT_PART_FAR : PLANT_FAR) * (bRight ? PLANT_RIGHT_FAR : 1.0f) * fLong * fLong / mpcView->GetHigh() * psSpring->fSpring;
 	psSpring->fKeep = 1.0f;
-	psSpring->fFlutter = (bBush ? BUSH_FLUTTER : PLANT_FLUTTER) * fBare * mpcView->GetHigh();
-	psSpring->fRipples = bBush ? BUSH_RIPPLES : PLANT_RIPPLES;
-	psSpring->fRippleUp = bBush ? BUSH_RIPPLE_UP : PLANT_RIPPLE_UP;
-	psSpring->fRippleAcross = bBush ? BUSH_RIPPLE_ACROSS : PLANT_RIPPLE_ACROSS;
+	psSpring->fFlutter = PLANT_FLUTTER * mpcView->GetHigh();
+	psSpring->fRipples = PLANT_RIPPLES;
+	psSpring->fRippleUp = PLANT_RIPPLE_UP;
+	psSpring->fRippleAcross = PLANT_RIPPLE_ACROSS;
 }
 
 

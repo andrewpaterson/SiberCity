@@ -25,12 +25,33 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelParts.h"
 #include "Clump.h"
 #include "Models.h"
+#include "TreeModels.h"
 
 
 const SPaint	gsGrass = {62, 92, 68, false};
 const SPaint	gsDry = {104, 102, 66, false};
 const SPaint	gsEarth = {74, 68, 58, false};
 const SPaint	gsStone = {104, 116, 112, false};
+
+
+//One of the kinds in hedges.py, in fine cells.  The first three are clipped, and the rest are as wide as they grow.
+struct SHedgeModel
+{
+	const char*	szName;
+	int32		iWide;		//With room for the leaves that stick out.
+	int32		iHigh;
+};
+
+
+static const SHedgeModel	gasHedges[] =
+{
+	{"box",			5,	5},
+	{"barberry",	5,	4},
+	{"privet",		5,	6},
+	{"plumbago",	7,	6},
+	{"num num",		7,	5},
+	{"hibiscus",	7,	6},
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -136,43 +157,22 @@ static void MakeBrokenWall(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its picture's TreeBuilder's (hedges.py).  The cell at one end that nothing's seen of is for each side to have a picture of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeHedge(CModels* pcModels, const char* szName, const char* szSeed, int32 iClumps, const SPaint& sColour, float64 fHole, bool bWell)
+static void MakeHedge(CModels* pcModels, const SHedgeModel* psHedge, int32 iStage)
 {
-	CPythonRandom	cRandom;
-	CModel*			pcModel;
-	SPoint			q;
-	float64			fRadius;
-	int32			x;
-	int32			i;
+	CModel*	pcModel;
+	CChars	szName;
+	SPaint	sColour;
 
-	pcModel = pcModels->Add(szName);
-	if (bWell)
-	{
-		pcModel->Box(0, .8, 0, 8, 1.3, 1.6, Rgb(52, 48, 44), FK_TreeTrunk);
-	}
-	else
-	{
-		pcModel->Box(0, .9, 0, 8, 1.2, .8, Rgb(62, 58, 52), FK_TreeTrunk);
-	}
-	cRandom.Init(szSeed);
-	for (i = 0; i < iClumps; i++)
-	{
-		q.x = (i > 8) ? cRandom.Uniform(.5, 7.5) : i * .92 + .3;
-		q.y = 1.2 + cRandom.Uniform(-.25, .35);
-		q.z = cRandom.Uniform(.8, 3.7);
-		fRadius = cRandom.Uniform(.75, 1.05);
-		AddClump(pcModel, q, fRadius, Times(sColour, cRandom.Uniform(.85, 1.12)), fHole, i, SPoint(4, 1.1, .8));
-	}
-	for (x = 1; x < 8; x++)
-	{
-		q.x = x + cRandom.Uniform(-.8, .8);
-		q.y = 1.2;
-		q.z = cRandom.Uniform(2.4, 4.2);
-		pcModel->ThinWire(SPoint(x, 1, 0), q, Rgb(74, 66, 58));
-	}
-	cRandom.Kill();
+	szName.Init(psHedge->szName);
+	szName.Append(" hedge ")->Append(GetTreeStageName(iStage));
+	pcModel = pcModels->Add(szName.Text());
+	szName.Kill();
+	sColour = (iStage < TS_Dying) ? Rgb(40, 72, 50) : Rgb(88, 70, 46);
+	pcModel->Box(0, 0, 0, MODEL_CELLS, psHedge->iWide, psHedge->iHigh, sColour, (iStage == TS_Dead) ? FK_TreeTrunk : FK_Leaves);
+	pcModel->Room(0, 1, psHedge->iHigh, 1, 2, psHedge->iHigh + 1, FK_Leaves);
 }
 
 
@@ -182,9 +182,16 @@ static void MakeHedge(CModels* pcModels, const char* szName, const char* szSeed,
 //////////////////////////////////////////////////////////////////////////
 static void MakeHedges(CModels* pcModels)
 {
-	MakeHedge(pcModels, "hedge well", "well", 46, Rgb(40, 72, 50), .05, true);
-	MakeHedge(pcModels, "hedge thin", "thin", 30, Rgb(62, 72, 48), .22, false);
-	MakeHedge(pcModels, "hedge dying", "dying", 17, Rgb(88, 70, 46), .36, false);
+	size	ui;
+	int32	iStage;
+
+	for (ui = 0; ui < sizeof(gasHedges) / sizeof(gasHedges[0]); ui++)
+	{
+		for (iStage = 0; iStage < TS_NumStages; iStage++)
+		{
+			MakeHedge(pcModels, &gasHedges[ui], iStage);
+		}
+	}
 }
 
 

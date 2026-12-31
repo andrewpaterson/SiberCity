@@ -48,7 +48,6 @@ static const STurfSheet	gasTurfSheets[] =
 	{PLANTS_FOLDER "turf tufted.png",	0,	0,	256,	256,	.6},
 	{PLANTS_FOLDER "turf dry.png",		0,	0,	256,	216,	.6},
 	{PLANTS_FOLDER "turf earth.png",	72,	0,	104,	256,	.6},
-	{PLANTS_FOLDER "turf leaves.png",	0,	0,	128,	128,	.5},
 };
 
 
@@ -167,11 +166,6 @@ static bool IsGreen(const SPaint& sPaint) { return (sPaint.g > sPaint.r * GREENE
 //////////////////////////////////////////////////////////////////////////
 static bool FindTurf(ETurf* peTurf, const char* szName)
 {
-	if (strncmp(szName, "hedge ", 6) == 0)
-	{
-		*peTurf = TF_Leaves;
-		return true;
-	}
 	if (strncmp(szName, "bank ", 5) != 0)
 	{
 		return false;

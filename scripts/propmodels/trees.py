@@ -22,11 +22,12 @@ TURN = (188, 224)               # a turn of TreeBuilder's at scale 1,
 FOOT = (94, 180)                # and where its trunk stands in it
 LARGE = (128, 144, 140, 13)     # wide, high, the row the trunk stands on, layers
 STREET = (60, 88, 82, 7)
+SHRUB = (60, 60, 54, 4)
 SHEET = 256                     # each turn's, both ways: the most that PixelLab takes
 GAP = 2                         # between the layers on it
 INK = (12, 16, 16)
 LOOSE = 6                       # pixels: a group this small that touches nothing is left out
-STEM = 5                        # how much of a bush's stem shows below its leaves
+STEM = 5                        # how much of a large bush's stem shows below its leaves
 
 
 def ramp(colours):
@@ -43,9 +44,12 @@ DEAD = ramp("111012 1e1c1f 2f2c2f 423e40 58524f 706862")
 
 class Tree:
     """How a tree's drawn, and its colours.  high is its height in pixels where it isn't TreeBuilder's own.  A bush has leaves to the ground, and a pale
-    tree has light bark even in its own shade.  loose is LOOSE, or more where whole sprays hang by stalks too thin to show."""
+    tree has light bark even in its own shade.  loose is LOOSE, or more where whole sprays hang by stalks too thin to show.  stem is how much of a bush's
+    shows below its leaves, and one with none has a thin one behind them.  twigs is how much of a pixel has to be wood for it to show.  is_flower and
+    is_leaf say which a pixel of the drawing is, where a tree's aren't told as the others' are."""
 
-    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None, loose=LOOSE):
+    def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None, loose=LOOSE, stem=STEM, twigs=.30, is_flower=None,
+                 is_leaf=None, stages=STAGES):
         self.options = options
         self.leaves = dict(zip(STAGES, leaves))
         self.flowers = dict(zip(STAGES, flowers or ()))
@@ -56,6 +60,11 @@ class Tree:
         self.pale = pale
         self.dead = dead or DEAD
         self.loose = loose
+        self.stem = stem
+        self.twigs = twigs
+        self.is_flower = is_flower
+        self.is_leaf = is_leaf
+        self.stages = stages
 
 
 BIRCH = [ramp("0b2a12 15431a 26631d 47861f 78ab35 a9cc4e d8e87a"), ramp("16301a 284a20 446726 66852f 90a644 b9c45f dcdc88"), SAGE, STRAW]
@@ -78,6 +87,15 @@ VIBURNUM = [ramp("0e2a1a 173f22 23582a 357434 54933f 86b659"), ramp("1a2e1c 2945
 LILLY_PILLY = [ramp("171f1a 26331f 3a4b28 546733 748543 9da65c"), ramp("222820 373e26 50582f 6c723b 8c8f4d b0ac68"), HOOK_THORN[2], STRAW]
 LAUREL = [ramp("16271f 243c2b 385539 536f49 76905e a2b47e"), ramp("202c22 34432f 4b5a3c 67744c 879060 abaf80"), ramp("2c3226 474c34 646843 838556 a5a271"), STRAW]
 SILVER = ramp("23262e 4a4e58 7f8590 b3b8c2 dde0e8 f8f9fc")
+BOX = [ramp("0a2012 12301a 1e4a24 306a30 4a8a3c 78ac54"), ramp("182a1a 283f24 3f5a2c 5d7838 7d9648 a2b064"), SAGE, STRAW]
+PRIVET = [ramp("0c241c 143828 205638 34764a 549660 84b880"), ramp("1a2c24 2a4234 415e42 5f7c50 809860 a4b278"), SAGE, STRAW]
+PLUMBAGO = [ramp("16301c 244a28 386a34 548a42 78a856 a4c674"), ramp("203420 34502e 4e6e3a 6c8a48 8fa65c b0bc78"), SAGE, STRAW]
+PLUMBAGO_FLOWERS = [ramp("3a4a7c 5468a0 7890c4 9cb4dc bcd0ee dce8f8")] * 3
+NUM_NUM = [ramp("0a2418 103820 1a5229 2a6e34 459040 74b25a"), ramp("182c1c 263f26 3a5a30 547640 74924e 9caa66"), SAGE, STRAW]
+NUM_NUM_FLOWERS = [ramp("7c8878 a4ac9c c4cabc dce0d4 eef0e8 fafaf6")] * 3
+BARBERRY = [ramp("260a16 40101f 5e1a2c 80283a a43e4c c4646a"), ramp("2c121a 481e26 643034 824644 a0625a bc8478"), ramp("30201e 4c3430 685044 846c58 a28a70"), STRAW]
+HIBISCUS = [ramp("0e2a16 174220 25602c 3a8038 5a9e48 8abe60"), ramp("1c301c 2c4826 446434 60803e 809a4e a4b266"), SAGE, STRAW]
+HIBISCUS_FLOWERS = [ramp("5c0c14 8c1420 b8202c dc3a3c f0665c f8a08c")] * 3
 OAK_WOOD = ramp("160c09 2a1710 412718 5a3924 755036 946e50")
 PLANE_WOOD = ramp("2c2c30 4c4c50 72727a 9a9a9e bebeba dedccc")
 CHERRY_WOOD = ramp("1c1014 34202a 4e343a 6a4a4c 866662 a2847c")
@@ -86,6 +104,24 @@ PINE_WOOD = ramp("24120c 44241a 673a28 8a5438 ac7450 c8966e")
 STINK_WOOD = ramp("2b2627 494142 6d6462 948a82 b9ae9f d8cfbd")
 CANARY_WOOD = ramp("26140f 45241a 6a3a28 8f5438 b0744e cc966c")
 JACARANDA_WOOD = ramp("1e1614 362822 503c30 6c5442 8a6e56 a68a70")
+
+
+
+def is_blue(red, green, blue):
+    return blue > green * 1.02 and blue > red * 1.05
+
+
+def is_white(red, green, blue):
+    return min(red, green, blue) > 120 and max(red, green, blue) < min(red, green, blue) * 1.35
+
+
+def is_red(red, green, blue):
+    return red > green * 1.6 and red > 90
+
+
+def is_crimson(red, green, blue):
+    return red > green * 1.5
+
 
 # They're young trees, to one scale with the city's people, who are 46 pixels high and 1.75 metres: 26 pixels to a metre.  A grown plane would be 790.
 # The larger kinds have been made a little larger and the smaller ones a little smaller, each by a random amount.  Leaves are up to about twice as
@@ -116,6 +152,15 @@ TREES = {
     "street jacaranda": Tree("--kind jacaranda --seed 11 --age 8 --branch-angle 35 --thickness 2.2 --leaf-size 1.58", JACARANDA, JACARANDA_WOOD, JACARANDA_FLOWERS, STREET, 69, dead=JACARANDA_WOOD),
     "street plane": Tree("--kind plane --seed 7 --age 9 --branch-angle 30 --thickness 1.9 --leaf-size 1.94", PLANE, PLANE_WOOD, None, STREET, 78),
     "street stinkwood": Tree("--kind white-stinkwood --seed 11 --age 8 --thickness 2.2 --leaf-size 1.38", STINKWOOD, STINK_WOOD, None, STREET, 60, dead=STINK_WOOD),
+    "plumbago shrub": Tree("--kind plumbago --seed 5 --age 7 --thickness 1 --leaf-size 1.2 --flower-size 0.6", PLUMBAGO, BROWN, PLUMBAGO_FLOWERS, SHRUB, 36, bush=True, dead=BROWN,
+                           stem=0, twigs=.12, is_flower=is_blue),
+    "num num shrub": Tree("--kind num-num --seed 2 --age 8 --thickness 1 --leaf-size 1.2 --flower-size 0.9", NUM_NUM, BROWN, NUM_NUM_FLOWERS, SHRUB, 32, bush=True, dead=BROWN,
+                          stem=0, twigs=.12, is_flower=is_white),
+    "barberry shrub": Tree("--kind barberry --seed 2 --age 8 --thickness 1 --leaf-size 1.5", BARBERRY, BROWN, None, SHRUB, 28, bush=True, dead=BROWN, stem=0, twigs=.12, is_leaf=is_crimson),
+    "hibiscus shrub": Tree("--kind hibiscus --seed 1 --age 7 --thickness 1 --leaf-size 0.8 --flower-size 0.4", HIBISCUS, BROWN, HIBISCUS_FLOWERS, SHRUB, 40, bush=True, dead=BROWN,
+                           stem=0, twigs=.12, is_flower=is_red),
+    "planter shrub": Tree("--kind box --seed 2 --age 14 --thickness 1 --clip-height 14 --clip-width 16 --clip-round 1", BOX, BROWN, None, SHRUB, 30, bush=True, dead=BROWN, stem=0, twigs=.12,
+                          stages=("lush",)),
 }
 
 LEAF, FLOWER, WOOD = range(3)
@@ -127,6 +172,8 @@ def drawing(work, name, stage, layer=None):
 
 def prop(name, stage):
     """What the city calls a tree in a stage: birch lush 2."""
+    if len(TREES[name].stages) == 1:
+        return name
     kind, second, _ = name.partition(" 2")
     return f"{kind} {stage}{second}"
 
@@ -147,7 +194,11 @@ def kind_of(tree, stage, red, green, blue):
     """Which of a tree's colours a pixel of a drawing is one of."""
     if stage == "dead":
         return WOOD
-    if tree.flowers:
+    if tree.is_flower and stage != "dying" and tree.is_flower(red, green, blue):
+        return FLOWER
+    if tree.is_leaf and stage != "dying":
+        return LEAF if tree.is_leaf(red, green, blue) else WOOD
+    if tree.flowers and not tree.is_flower:
         if (blue > green * 1.02 and red > green * 1.05) if "cherry" in tree.options else (blue > red * 1.02 and blue > green):
             return FLOWER
     if "ginkgo" in tree.options or stage == "dying" or stage == "thin" and "willow" in tree.options:
@@ -173,7 +224,7 @@ def shrink(tree, stage, picture, turn, factor, up):
                         found[kind_of(tree, stage, red, green, blue)].append(light(red, green, blue))
             most = max(found, key=len)
             kind = found.index(most)
-            if sum(map(len, found)) >= step * step * (.30 if kind == WOOD or stage in ("thin", "dying") else .36) and most:
+            if sum(map(len, found)) >= step * step * (tree.twigs if kind == WOOD else .30 if stage in ("thin", "dying") else .36) and most:
                 places[x, y] = (sum(most) / len(most), kind)
     return places
 
@@ -189,8 +240,9 @@ def shades(whole):
     return found, min(crown, default=0), max(crown, default=0) + 1
 
 
-def colour(tree, stage, places, shade):
-    """The places' colours: leaves lighter at the top of the tree and of each spray, and wood by its light alone."""
+def colour(tree, stage, places, shade, rows=None):
+    """The places' colours: leaves lighter at the top of the tree and of each spray, and wood by its light alone.  rows says how far down the tree a place is,
+    where that's not its own row."""
     found, top, bottom = shade
     ramps = {LEAF: tree.leaves.get(stage), FLOWER: tree.flowers.get(stage), WOOD: tree.dead if stage == "dead" else tree.wood}
     coloured = {}
@@ -206,7 +258,7 @@ def colour(tree, stage, places, shade):
         else:
             under = sum((x, y + j) in places and places[x, y + j][1] != WOOD for j in (1, 2, 3))
             over = sum((x, y - j) in places and places[x, y - j][1] != WOOD for j in (1, 2, 3))
-            tone = .40 * here + .27 * soft + .13 * (1 - (y - top) / (bottom - top)) + .07 * (3 - over) - .05 * (3 - under) + .08
+            tone = .40 * here + .27 * soft + .13 * (1 - ((rows[x, y] if rows else y) - top) / (bottom - top)) + .07 * (3 - over) - .05 * (3 - under) + .08
         colours = ramps[kind]
         coloured[x, y] = colours[max(0, min(len(colours) - 1, int(tone * len(colours))))]
     return coloured
@@ -231,7 +283,7 @@ def add_stem(tree, trunk, shape, up):
     wide, _, foot, _ = tree.size
     level = foot - up
     across = [x for x, y in shape if y == level - 2 and abs(x - wide // 2) < 9] or [wide // 2 - 1, wide // 2 + 1]
-    width = max(3, min(7, max(across) - min(across) + 1))
+    width = max(3, min(7, max(across) - min(across) + 1)) if tree.stem else 3
     first = wide // 2 - width // 2
     for y in range(level - 6, foot):
         flare = 1 if y >= foot - 2 else 0
@@ -286,7 +338,7 @@ def fit(tree, work, name):
         for y in range(round(FOOT[1] * factor), part.height):
             if sum(value >= 100 for value in part.crop((0, y, part.width, y + 1)).getdata()) >= 8:
                 below = max(below, y - round(FOOT[1] * factor))
-    return min((tree.high - (below + STEM) * .6) / high, factor), below + STEM
+    return min((tree.high - (below + tree.stem) * .6) / high, factor), below + tree.stem
 
 
 def disagreement(layers, order, whole):
@@ -413,7 +465,7 @@ def write(work, name, factor, up, stages):
     for layers, drawn in stages:
         for turn in range(4):
             match(layers[turn], orders[turn][0], drawn[turn])
-    sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in STAGES]
+    sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in tree.stages]
     lines = ["turn layer depth joint-x joint-y joint-near middle-x middle-y middle-near weight sheet-x sheet-y wide high left top corner-x corner-y"]
     for turn in range(4):
         boxes = {}
@@ -435,7 +487,7 @@ def write(work, name, factor, up, stages):
             for sheet, (layers, _) in zip(sheets, stages):
                 for (x, y), its in layers[turn][layer].items():
                     sheet.putpixel((turn * SHEET + packed[layer][0] + x - left, packed[layer][1] + y - top), its + (255,))
-    for sheet, stage, (layers, _) in zip(sheets, STAGES, stages):
+    for sheet, stage, (layers, _) in zip(sheets, tree.stages, stages):
         built = Image.new("RGBA", (wide * 4, high))
         for turn in range(4):
             built.paste(together(tree, layers[turn], orders[turn][0]), (turn * wide, 0))
@@ -459,12 +511,12 @@ def main():
     os.makedirs(os.path.join(work, "whole"), exist_ok=True)
     os.makedirs(LAYERS, exist_ok=True)
     with ThreadPoolExecutor(4) as threads:      # each draws with as many threads as there are processors
-        list(threads.map(lambda job: draw(builder, work, *job), [(name, stage) for name in names for stage in STAGES]))
+        list(threads.map(lambda job: draw(builder, work, *job), [(name, stage) for name in names for stage in dict.fromkeys(TREES[name].stages + ("dead",))]))
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as processes:
         fits = {name: fit(TREES[name], work, name) for name in names}
-        made = processes.map(make_stage, [(work, name, stage, *fits[name]) for name in names for stage in STAGES])
+        made = processes.map(make_stage, [(work, name, stage, *fits[name]) for name in names for stage in TREES[name].stages])
         for name in names:
-            missing, more, colours = write(work, name, *fits[name], [next(made) for _ in STAGES])
+            missing, more, colours = write(work, name, *fits[name], [next(made) for _ in TREES[name].stages])
             print(f"{name}: at most {missing:.1f}% of a view missing and {more:.1f}% too many, and colours {colours:.0f} of 765 off", flush=True)
 
 

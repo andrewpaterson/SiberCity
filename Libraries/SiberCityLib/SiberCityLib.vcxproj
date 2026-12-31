@@ -186,7 +186,6 @@
     <ClCompile Include="ViewFit.cpp" />
     <ClCompile Include="HangingThings.cpp" />
     <ClCompile Include="PlantHalves.cpp" />
-    <ClCompile Include="PlantPot.cpp" />
     <ClCompile Include="SmallPlants.cpp" />
     <ClCompile Include="SwayLayers.cpp" />
     <ClCompile Include="CityAir.cpp" />
@@ -416,7 +415,6 @@
     <ClInclude Include="ViewFit.h" />
     <ClInclude Include="HangingThings.h" />
     <ClInclude Include="PlantHalves.h" />
-    <ClInclude Include="PlantPot.h" />
     <ClInclude Include="SmallPlants.h" />
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
