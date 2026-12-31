@@ -107,11 +107,9 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 24. Pages and comments that say other than the code, about a dozen, put right as each area is touched (growth.md's "half as much again" for 1.6, wood.md's
     two slots for four, behaviour.md's times of a fight).
 
-## G. Last, and not agreed
-25. Behaviour, Creature and Person files as a library of their own: 26,700 of ProceduralLib's 49,000 lines, which include nothing of the rest and which only
-    SiberCity uses.  Only once everything above is merged, as 249 of SiberCity's files include them.
-
 ## Left out
+- A library of their own for the Behaviour, Creature and Person files (26,700 of ProceduralLib's 49,000 lines, which include nothing of the rest and which only
+  SiberCity uses): they stay in ProceduralLib for now.
 - Names by type for "none": `BEHAVIOUR_NONE` is written 1,175 times in the city.
 - One helper for chance that changes the arithmetic: every city would change.  Names for the salts are fine; other numbers aren't.
 - Shared libraries' big classes (`CObjects`, `CWindow`, `CTextArea` and so on).
@@ -136,3 +134,4 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 - 2026-12-31: Homes and StandOffs are topics, Newcomers goes with Estate, Outings stays on the world.
 - 2026-12-31: the plant faults that change what's drawn wait for the tree work.
 - 2026-12-31: this is the one plan, here, on main as well as on the branch.
+- 2026-12-31: the Behaviour, Creature and Person files stay in ProceduralLib for now.
