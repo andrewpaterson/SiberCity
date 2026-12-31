@@ -180,12 +180,14 @@ and the plumbago, the num-num and the hibiscus grow as they like. Their colours 
 - The row is made as large as it has to be for its plants to be a whole number to a game cell.
 - The cut goes up the hedge's side and back over its top, wherever the leaves there are most like those a cell further on. Both ends of a piece are the same
   cut, so any number of them go together without a seam or a hole.
+- A few of its clumps of leaves have a dark line under them, as a tree's have, with the leaves over it lighter and those under it in shadow. `undersides` puts
+  one wherever light leaves hang over dark ones the most, and `UNDER_WIDE` and `UNDER_HIGH` say how far apart they are.
 - The row's own end is behind that, for where the hedge stops. Otherwise the next piece hides it.
 - The leaves are lighter at the top by the ground beside them, and not by their row in the picture, as the row goes down across it.
 
 `plants/<hedge> hedge <stage>.png` has the four turns, each 88 by 120 with the middle of the hedge's game cell on row 80. PaintCity puts it there
 (`HEDGE_MIDDLE`), as a hedge has no foot. Its model (`gasHedges` in `GroundModels.cpp`) is only a block, as wide and as high as the picture needs.
-Copy nothing: run `props finish` with its name. A hedge doesn't move in the wind yet.
+Copy nothing: run `props finish` with its name. `HedgePieces.cpp` moves it in the wind.
 
 ## References from TreeBuilder
 

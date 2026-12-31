@@ -111,6 +111,7 @@ them. What's below has one picture and stands still. With no wind each must be a
      pixel apart where they meet, in any health and turn. A dead piece goes less far in its middle, and as far at its ends.
    - A low plant's spring ran away to infinity in a strong gust, as each step threw it back harder than the last. The weeds' could too. It can't now.
    - A piece takes 45 microseconds of one thread.
+   - Hedges have a few dark lines under their clumps of leaves, as trees have (the user, the same day). hedges.py finds where light leaves hang over dark ones.
 18. Grass, a trial: one lawn in a film, both ways, and nothing in the game. The user chooses before step 19.
    a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
    b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be
