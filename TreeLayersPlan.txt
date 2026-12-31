@@ -120,6 +120,11 @@ them. What's below has one picture and stands still. With no wind each must be a
    a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
    b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be
       used in layers, as it only makes layers for what it grows.
+   THE FILMS ARE MADE, 31 December 2026, and the user hasn't chosen yet. They're in ~/tmp/tree-builder/Grass, of a green lawn and of a dry one with bare earth, each
+   both ways, and as it is now beside both. Nothing is in the game. The program that made them, over frames of the city, is in there too.
+   - The game's own gusts are some 75 metres long, so a whole lawn goes up and down with one. Bands a few metres long are added, that roll along with the wind.
+   - Blades are found in a slab as what's lighter or darker than its plain colour. Each leans from its own foot, in 6 steps, and what's under it is that colour.
+   - Many lawns are in yards with hardly any wind, 1.8 metres a second for the middle one, so their grass will hardly move.
 19. The grass on the ground: all six slabs, which are grass, flowered, patchy, worn patchy, dry and worn dry.
    - A ground's picture is made once and kept with its slab in it, so moving grass goes over it in each frame, only where grass is what's seen.
    - Bare earth in a patchy slab stays still. PaintCity's DrawTurf knows which pixels those are, and has to write it down.
