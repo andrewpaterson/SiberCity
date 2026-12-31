@@ -474,7 +474,7 @@ EPersonThing CPersonStage::GetCarriedAfter(const STaskStep* psStep)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How they're drawn now, as CCityBehaviour::GetShown would have it.
+// How they're drawn now, as CPeopleShown::GetShown would have it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonStage::Show(void)
