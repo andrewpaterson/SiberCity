@@ -62,7 +62,8 @@ that isn't painted either.
 The bus never parks. The police car, the ambulance and the rubbish truck only park where the city keeps them, by a station, a
 clinic or a warehouse, and those are taken from the same sheets. All twelve of their ways are on them, 30 degrees apart from
 north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the vehicle at (88, 112) of each. The two lamps on a roof are
-exactly (224, 74, 60) and (90, 176, 232), which are the only pixels that flash.
+exactly (224, 74, 60) and (90, 176, 232), which are the only pixels that flash. A police car's are both blue, and its first
+is (90, 176, 231).
 
 People are seen riding in the bus. `bus inside.png`, laid out as `bus.png` is, is its floor, seats and far walls, and `bus.png`
 is its outside with holes for windows, drawn over whoever's in it. PaintCity's `vehicles carriers` makes both: the inside from

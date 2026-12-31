@@ -110,11 +110,11 @@ void TestVehicleColoursBody(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The enforcers' van has two blue ones, that are lit by turns and out
-// together, and nothing red.
+// Whichever has two blue ones: they're lit by turns and out together, and
+// aren't red.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestTwoBlueBeacons(void)
+static void TestTwoBlueBeacons(uint8 uiKind)
 {
 	CPropTable			cProps;
 	CPropPictures		cPictures;
@@ -136,9 +136,9 @@ static void TestTwoBlueBeacons(void)
 	cVehicles.Init(&cProps, &cPictures, TEST_VEHICLE_PICTURES);
 	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 	{
-		pcOut = &cVehicles.Get(VK_ArmouredVan, BEACON_OUT, uiHeading)->cColours;
-		pcFirst = &cVehicles.Get(VK_ArmouredVan, BEACON_RED, uiHeading)->cColours;
-		pcSecond = &cVehicles.Get(VK_ArmouredVan, BEACON_BLUE, uiHeading)->cColours;
+		pcOut = &cVehicles.Get(uiKind, BEACON_OUT, uiHeading)->cColours;
+		pcFirst = &cVehicles.Get(uiKind, BEACON_RED, uiHeading)->cColours;
+		pcSecond = &cVehicles.Get(uiKind, BEACON_BLUE, uiHeading)->cColours;
 		aiLit[0] = 0;
 		aiLit[1] = 0;
 		iRed = 0;
@@ -152,7 +152,7 @@ static void TestTwoBlueBeacons(void)
 				AssertTrue((sFirst == sOut) || (sSecond == sOut));
 				aiLit[0] += (sFirst != sOut) ? 1 : 0;
 				aiLit[1] += (sSecond != sOut) ? 1 : 0;
-				iRed += ((Get8BitRedColour(sFirst) > 80) && (Get8BitRedColour(sFirst) > 2 * Get8BitBlueColour(sFirst)) && (Get8BitRedColour(sFirst) > 2 * Get8BitGreenColour(sFirst))) ? 1 : 0;
+				iRed += ((sFirst != sOut) && (Get8BitRedColour(sFirst) > 80) && (Get8BitRedColour(sFirst) > 2 * Get8BitBlueColour(sFirst)) && (Get8BitRedColour(sFirst) > 2 * Get8BitGreenColour(sFirst))) ? 1 : 0;
 			}
 		}
 		AssertTrue(aiLit[0] > TEST_LAMP_PIXELS);
@@ -215,7 +215,8 @@ void TestVehicleBeacons(void)
 		AssertIntHex(sTail, cPicture.Get(2, 0));
 		cPicture.Kill();
 	}
-	TestTwoBlueBeacons();
+	TestTwoBlueBeacons(VK_ArmouredVan);
+	TestTwoBlueBeacons(VK_Police);
 }
 
 

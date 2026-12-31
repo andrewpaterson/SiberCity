@@ -58,11 +58,12 @@ struct SBeaconColour
 };
 
 
-//The enforcers' van has two blue ones, each painted in three shades that are the other lamp's but for one of blue.
+//A police car has two blue ones, and the enforcers' van two in three shades each.  Each is painted as the other lamp is but for one of blue.
 static const SBeaconColour	gasBeaconColours[] =
 {
 	{0xe04a3c,	0xff604a,	0x542022,	BEACON_RED},
 	{0x5ab0e8,	0x84d6ff,	0x1e3854,	BEACON_BLUE},
+	{0x5ab0e7,	0x84d6ff,	0x1e3854,	BEACON_RED},
 	{0x78c4fa,	0xb4e6ff,	0x2c4868,	BEACON_RED},
 	{0x4296ec,	0x68bcff,	0x1e3854,	BEACON_RED},
 	{0x2868be,	0x4892e6,	0x142840,	BEACON_RED},
