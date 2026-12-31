@@ -163,7 +163,7 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 		return;
 	}
 	sPlace = mpcGrid->GetPropPlace(psHeat->uiX, psHeat->uiY, &psProps[ui]);
-	sTop = GetTop(mpcGrid->GetPropTable()->Get(psHeat->uiProp), psProps[ui].uiPlace >> PROP_TURN_SHIFT);
+	sTop = GetTop(mpcGrid->GetPropTable()->Get(psHeat->uiProp), GetPropTurn(&psProps[ui]));
 	sSource.uiKind = (uint8)((psHeat->uiProp == PR_FireDrum) ? SO_Wisp : SO_Cooking);
 	sSource.sSpread.Init();
 	sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES + GetSmokeKind(sSource.uiKind)->fOver);
@@ -217,7 +217,7 @@ void CCitySmoke::AddRoomVent(uint32 uiFan)
 		return;
 	}
 	sPlace = mpcGrid->GetPropPlace(psFan->uiVentX, psFan->uiVentY, psProp);
-	sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiPlace >> PROP_TURN_SHIFT);
+	sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), GetPropTurn(psProp));
 	sFrom.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
 	sSpread.sAcross.Init(ROOM_VENT_RADIUS * FINE_CELL_METRES, 0.0f, 0.0f);
 	sSpread.sUp.Init(0.0f, ROOM_VENT_RADIUS * FINE_CELL_METRES, 0.0f);

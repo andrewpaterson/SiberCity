@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BelongingsCard.h"
 #include "CityPlaces.h"
 #include "HomeTables.h"
 #include "PersonDescription.h"
@@ -133,9 +134,7 @@ static void AppendCouple(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho
 static void AppendDoorCode(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	CDoorCodes*	pcCodes;
-	char		szCode[5];
 	uint16		uiUnit;
-	uint16		uiCode;
 	size		ui;
 	int32		iOf;
 	int32		i;
@@ -147,14 +146,8 @@ static void AppendDoorCode(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 		pszDest->Append("; their door has no lock");
 		return;
 	}
-	uiCode = pcCodes->GetCode(uiUnit);
-	for (i = 3; i >= 0; i--)
-	{
-		szCode[i] = (char)('0' + uiCode % 10);
-		uiCode = (uint16)(uiCode / 10);
-	}
-	szCode[4] = 0;
-	pszDest->Append("; the code of their door is ")->Append(szCode);
+	pszDest->Append("; the code of their door is ");
+	AppendCode(pszDest, pcCodes->GetCode(uiUnit));
 	iOf = 0;
 	for (ui = 0; ui < pcCodes->NumTold(); ui++)
 	{

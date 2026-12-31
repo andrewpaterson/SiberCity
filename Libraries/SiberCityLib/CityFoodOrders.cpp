@@ -243,14 +243,12 @@ uint16 CCityFoodOrders::FindFoodShop(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityFoodOrders::IsCourierIn(uint16 uiVehicle)
 {
-	uint16	uiPost;
 	uint16	uiCourier;
 	int32	iShift;
 
 	for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 	{
-		uiPost = mpcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[iShift];
-		uiCourier = (uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		uiCourier = mpcPeople->GetCrewOf(uiVehicle, iShift);
 		if ((uiCourier != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiCourier) == PTA_Deliver) && mpcPeople->IsDue(uiCourier, COURIER_MINUTES) && !mpcPeople->IsAwayFromPost(uiCourier) && (FindFoodWith(uiCourier) == NULL))
 		{
 			return true;
@@ -312,7 +310,7 @@ uint16 CCityFoodOrders::TakeOrder(uint16 uiCourier)
 	uint16		uiShop;
 	size		ui;
 
-	uiShop = mpcPeople->GetPost(mpcPeople->GetPerson(uiCourier)->uiPost)->uiWorkplace;
+	uiShop = mpcPeople->GetPostOf(uiCourier)->uiWorkplace;
 	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->IsAwayFromPost(uiCourier); ui++)
 	{
 		psOrder = masOrders.Get(ui);

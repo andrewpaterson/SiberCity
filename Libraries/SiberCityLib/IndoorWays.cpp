@@ -215,12 +215,10 @@ size CIndoorWays::NumNoWay(void) const { return muiNoWay; }
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorWays::GetRoomAt(SPlace sPlace)
 {
-	SRoomCell*	psCell;
 	SInt32Vec2	sCell;
 
 	sCell = GetPlaceCell(sPlace);
-	psCell = mpcRooms->GetCell(sCell.x, sCell.y, GetPlaceStorey(sPlace));
-	return (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+	return mpcRooms->GetRoomAt(sCell.x, sCell.y, GetPlaceStorey(sPlace));
 }
 
 

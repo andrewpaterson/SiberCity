@@ -561,7 +561,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	bool				bWork;
 	bool				bBehind;
 
-	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+	uiTurn = GetPropTurn(psProp);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
 	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
 	iPlaces = psKind->uiPlaces;

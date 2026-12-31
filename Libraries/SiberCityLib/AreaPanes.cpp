@@ -252,7 +252,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		iDown = psGlazing->bBlind ? BLINDS_DOWN : 0;
 	}
 	eLight = bLit ? PL_Lit : PL_Dark;
-	psPane->bLit = bLit || IsFarSide(eSide);
+	psPane->bLit = bLit || !IsSeenSide(eSide);
 	if (psGlazing->eGlazing == GZ_Shop)
 	{
 		if (!bLit)
@@ -267,7 +267,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		psPane->apasPictures[eSide] = mpcMarks->GetSmashed();
 		return;
 	}
-	eLight = IsFarSide(eSide) ? PL_Inside : eLight;
+	eLight = !IsSeenSide(eSide) ? PL_Inside : eLight;
 	psPane->apasPictures[eSide] = mcPictures.Get(psGlazing, eLight, uiPanes);
 	if (iDown > 0)
 	{
@@ -322,7 +322,7 @@ void CAreaPanes::ChooseOpen(SAreaPane* psPane, CCitySimulation* pcSimulation)
 		uiWindow = psPane->auiWindows[iSide];
 		psPane->auiOpen[iSide] = (uint8)((uiWindow != CITY_WINDOW_NONE) ? pcWindows->GetOpen(uiWindow, pcSimulation->GetBehaviour()->GetTicks()) : 0);
 		psPane->asHoles[iSide] = COLOUR_CLEAR;
-		if ((psPane->auiOpen[iSide] > 0) && !IsFarSide((ECitySide)iSide) && pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psPane->uiRoom))
+		if ((psPane->auiOpen[iSide] > 0) && IsSeenSide(iSide) && pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psPane->uiRoom))
 		{
 			psPane->asHoles[iSide] = SetAlpha(GetPaneTint(masGlass.Get(psPane->uiPicture)->sGlass.asGlazing[iSide].eGlazing, PL_Lit), HOLE_LIT_ALPHA);
 		}

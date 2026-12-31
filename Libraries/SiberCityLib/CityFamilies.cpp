@@ -301,7 +301,7 @@ bool CCityFamilies::IsHelperFor(uint16 uiWho, bool bOfficer)
 	{
 		return false;
 	}
-	uiDress = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->uiDress;
+	uiDress = mpcPeople->GetPostOf(uiWho)->uiDress;
 	return (GetScaleSide(mpcPeople->GetPerson(uiWho)->uiScales, PSC_Honest) != SS_First) && (bOfficer ? (uiDress == PDR_Police) : ((uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic)));
 }
 

@@ -529,14 +529,12 @@ void CCityBehaviour::ClearRoads(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsCrewOut(uint16 uiVehicle)
 {
-	uint16	uiPost;
 	uint16	uiWho;
 	int32	i;
 
 	for (i = 0; i < VEHICLE_SHIFTS; i++)
 	{
-		uiPost = mcVehicles.Get(uiVehicle)->auiPosts[i];
-		uiWho = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		uiWho = GetCrewOf(uiVehicle, i);
 		if ((uiWho != BEHAVIOUR_NONE) && IsSent(uiWho))
 		{
 			return true;

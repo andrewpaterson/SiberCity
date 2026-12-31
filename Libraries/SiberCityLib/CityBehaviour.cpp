@@ -439,6 +439,34 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whose work somebody does, or NULL if they've none.
+//
+//////////////////////////////////////////////////////////////////////////
+SPost* CCityBehaviour::GetPostOf(uint16 uiWho)
+{
+	uint16	uiPost;
+
+	uiPost = GetPerson(uiWho)->uiPost;
+	return (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's work it is to drive it in one of its VEHICLE_SHIFTS, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
+{
+	uint16	uiPost;
+
+	uiPost = mcVehicles.Get(uiVehicle)->auiPosts[iShift];
+	return (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -976,12 +1004,12 @@ void CCityBehaviour::MeasureWay(uint16 uiWho)
 	int32	iMeasured;
 
 	sHome = GetCreature(uiWho)->sHome;
-	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+	sPost = GetPostOf(uiWho)->sPlace;
 	*mauiLonger.Get(uiWho) = WAY_AS_RECKONED;
-	miRideMost = Greater(GetPost(GetPerson(uiWho)->uiPost)->sHours.uiFrom - SERVICE_FROM, 0);
+	miRideMost = Greater(GetPostOf(uiWho)->sHours.uiFrom - SERVICE_FROM, 0);
 	iReckoned = GetDistance(uiWho, sHome, sPost);
 	SetFromHome(uiWho);
-	miRideMost = Greater(GetPost(GetPerson(uiWho)->uiPost)->sHours.uiFrom - SERVICE_FROM, 0);
+	miRideMost = Greater(GetPostOf(uiWho)->sHours.uiFrom - SERVICE_FROM, 0);
 	iMeasured = GetDistance(uiWho, sHome, sPost);
 	EndFromHome();
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
@@ -1495,7 +1523,7 @@ int32 CCityBehaviour::GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, i
 	}
 	if ((GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (GetCellsApart(sFrom, GetHomeCell(uiWho)) == 0))
 	{
-		psPost = GetPost(GetPerson(uiWho)->uiPost);
+		psPost = GetPostOf(uiWho);
 		iUntil = (psPost->sHours.uiFrom - muiMinute + MINUTES_IN_DAY) % MINUTES_IN_DAY;
 		if (psPost->sPlace.Is(sGoal) && (iUntil * TICKS_IN_MINUTE >= iRide) && (iUntil <= MINUTES_IN_DAY - (psPost->sHours.uiTo - psPost->sHours.uiFrom + MINUTES_IN_DAY) % MINUTES_IN_DAY))
 		{
@@ -1677,7 +1705,7 @@ void CCityBehaviour::MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLong
 	uint16	ui;
 	int32	iFarThere;
 
-	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+	sPost = GetPostOf(uiWho)->sPlace;
 	iFarThere = GetFarToDoor(sPost);
 	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(sPost));
 	for (ui = 0; ui < pauiLongest->NumElements(); ui++)
@@ -1851,7 +1879,7 @@ uint16 CCityBehaviour::GetWorkArea(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	psPost = GetPost(GetPerson(uiWho)->uiPost);
+	psPost = GetPostOf(uiWho);
 	if ((psPost->uiWorkplace == POST_NO_WORKPLACE) || (GetDistance(uiWho, GetPlace(uiWho), psPost->sPlace) > AT_WORK_FAR))
 	{
 		return BEHAVIOUR_NONE;

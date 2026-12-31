@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FLAME_COLOURS		5
-#define FLAME_FOOT_HALF		7.6f
 #define FLAME_STEPS			2		//For each tick that it's drawn in,
 #define FLAME_STEP			0.9f	//of this long.  Longer than 1, and the flame comes apart.
 #define FLAME_TIMES_A_SECOND	(FLAME_STEP * FLAME_STEPS * 20.0f)	//Of the field's, as there are 20 ticks in one.
@@ -468,7 +467,7 @@ void CLiveFlames::DrawInDrum(SLiveFlame* psFlame)
 	iLeft = LIVE_FLAME_WIDTH / 2 - psFlame->cField.GetFoot();
 	for (x = 0; x < FLAME_FIELD_WIDTH; x++)
 	{
-		fAside = ((float32)x + 0.5f - (float32)psFlame->cField.GetFoot()) / FLAME_FOOT_HALF;
+		fAside = ((float32)x + 0.5f - (float32)psFlame->cField.GetFoot()) / BURNING_HALF;
 		iFoot = (fabsf(fAside) < 1.0f) ? (int32)(sqrtf(1.0f - fAside * fAside) * LIVE_FLAME_FOOT + 0.5f) : 0;
 		for (y = -LIVE_FLAME_FOOT; y < FLAME_FIELD_HEIGHT; y++)
 		{

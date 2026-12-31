@@ -259,14 +259,12 @@ bool CCityRoomAir::IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLeve
 //////////////////////////////////////////////////////////////////////////
 bool CCityRoomAir::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
 {
-	SRoomCell*	psCell;
 	uint16		uiRoom;
 	uint32		uiSource;
 	int32		x;
 	int32		y;
 
-	psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
-	uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+	uiRoom = mpcPeople->GetParts()->pcCity->mcRooms.GetRoomAt(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
 	for (y = Greater(uiY - HEAT_NEAR, 0); (y <= uiY + HEAT_NEAR) && (uiRoom != CITY_NONE); y++)
 	{
 		for (x = Greater(uiX - HEAT_NEAR, 0); x <= uiX + HEAT_NEAR; x++)

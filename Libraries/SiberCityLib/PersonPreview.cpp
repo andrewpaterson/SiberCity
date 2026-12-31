@@ -174,7 +174,7 @@ SCityProp* CPersonPreview::FindOn(SPersonShown* psPerson, SInt32Vec2* psCell)
 					continue;
 				}
 				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
-				sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+				sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[GetPropTurn(psProp)];
 				iFar = Greater(GetOutside(psPerson->sPlace.x, sCorner.x, sSize.x), GetOutside(psPerson->sPlace.y, sCorner.y, sSize.y));
 				iUp = psPerson->sPlace.z - sCorner.z * WALK_UNITS;
 				if ((iFar < iBest) && (iUp >= -WALK_UNITS) && (iUp <= ON_LEVELS_UP * WALK_UNITS))
@@ -247,7 +247,7 @@ void CPersonPreview::SetOn(SPersonShown* psPerson)
 	mpcStore->FindProp(sCell.x, sCell.y, psProp, &uiPicture, &msOn);
 	KeepOn(uiPicture);
 	sCorner = mpcGrid->GetPropPlace(sCell.x, sCell.y, psProp);
-	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[GetPropTurn(psProp)];
 	miOn = (sCorner.x + sCorner.y) * DEPTH_UNITS;
 	mbThrough = mbThrough || IsHidden();
 	msFoot = GetFineScreenPlace(SInt32Vec3(sCorner.x + sSize.x / 2, sCorner.y + sSize.y / 2, sCorner.z));

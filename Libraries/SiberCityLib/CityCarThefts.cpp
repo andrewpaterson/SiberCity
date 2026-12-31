@@ -127,19 +127,15 @@ bool CStolenCars::IsCarToSteal(uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiFirst;
-	size			ui;
 
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
 	if (((psVehicle->uiOwnerKind != VO_Household) && !mpcPeople->IsVanToSteal(uiVehicle)) || mpcPeople->GetVehicles()->IsTaxi(psVehicle) || mpcPeople->GetVehicles()->IsLent(psVehicle) || (mpcPeople->GetDrives()->GetState(uiVehicle) != DR_None) || !mpcPeople->GetDrives()->GetWays()->IsReached(psVehicle->uiPlace) || (FindCar(uiVehicle) != NULL))
 	{
 		return false;
 	}
-	for (ui = 0; ui < mpcPeople->NumCrimes(); ui++)
+	if (mpcPeople->IsCrimeAt(CRM_CarTheft, uiVehicle))
 	{
-		if ((mpcPeople->GetCrime(ui)->uiKind == CRM_CarTheft) && (mpcPeople->GetCrime(ui)->uiWhat == uiVehicle))
-		{
-			return false;
-		}
+		return false;
 	}
 	uiFirst = mpcPeople->GetWhoseCar(uiVehicle);
 	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->IsRobbedLately(uiFirst) && (mpcPeople->GetSadness(uiFirst) == 0);

@@ -419,7 +419,7 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 		if (psProp->uiLevel == iLevel)
 		{
 			sPlace = mpcGrid->GetPropPlace(x, y, psProp);
-			Put(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT, SInt32Vec2(sPlace.x, sPlace.y));
+			Put(psProp->uiProp, GetPropTurn(psProp), SInt32Vec2(sPlace.x, sPlace.y));
 		}
 		psProp++;
 	}

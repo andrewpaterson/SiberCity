@@ -184,7 +184,7 @@ bool CPropPlacer::HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, ui
 	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
 		psOther = mpcGrid->GetPropTable()->Get(psProp->uiProp);
-		uiOtherTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+		uiOtherTurn = GetPropTurn(psProp);
 		sOther = mpcGrid->GetPropPlace(x, y, psProp);
 		bNear = bNear || ((sPlace.x < sOther.x + psOther->asSizes[uiOtherTurn].x) && (sOther.x < sPlace.x + psShape->asSizes[uiTurn].x) &&
 			(sPlace.y < sOther.y + psOther->asSizes[uiOtherTurn].y) && (sOther.y < sPlace.y + psShape->asSizes[uiTurn].y) &&

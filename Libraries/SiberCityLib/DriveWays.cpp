@@ -738,14 +738,6 @@ void CDriveWays::AddPoint(SDriveWay* psWay, SInt32Vec2 sPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 GetFar(SInt32Vec2 sFrom, SInt32Vec2 sTo) { return abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // How long it is, and how far its corners are cut: less where something's on the inside.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -760,7 +752,7 @@ void CDriveWays::Finish(SDriveWay* psWay)
 	psWay->iLength = 0;
 	for (i = 1; i < psWay->iPoints; i++)
 	{
-		psWay->iLength += GetFar(psWay->asPoints[i - 1], psWay->asPoints[i]);
+		psWay->iLength += GetCellsApart(psWay->asPoints[i - 1], psWay->asPoints[i]);
 	}
 	for (i = 1; i < psWay->iPoints - 1; i++)
 	{
@@ -907,11 +899,11 @@ void CDriveWays::GetSpot(SDriveWay* psWay, int32 iAlong, SInt32Vec2* psPlace, SI
 
 	iAlong = Greater(0, Lesser(iAlong, psWay->iLength));
 	iAt = 0;
-	for (i = 1; (i < psWay->iPoints - 1) && (iAt + GetFar(psWay->asPoints[i - 1], psWay->asPoints[i]) <= iAlong); i++)
+	for (i = 1; (i < psWay->iPoints - 1) && (iAt + GetCellsApart(psWay->asPoints[i - 1], psWay->asPoints[i]) <= iAlong); i++)
 	{
-		iAt += GetFar(psWay->asPoints[i - 1], psWay->asPoints[i]);
+		iAt += GetCellsApart(psWay->asPoints[i - 1], psWay->asPoints[i]);
 	}
-	iFar = Greater(GetFar(psWay->asPoints[i - 1], psWay->asPoints[i]), 1);
+	iFar = Greater(GetCellsApart(psWay->asPoints[i - 1], psWay->asPoints[i]), 1);
 	sFrom = psWay->asPoints[i - 1];
 	sTo = psWay->asPoints[i];
 	psHeading->Init((sTo.x - sFrom.x) * TRAFFIC_CELL / iFar, (sTo.y - sFrom.y) * TRAFFIC_CELL / iFar);
@@ -925,14 +917,14 @@ void CDriveWays::GetSpot(SDriveWay* psWay, int32 iAlong, SInt32Vec2* psPlace, SI
 		sFrom = psWay->asPoints[i - 1];
 		sCorner = psWay->asPoints[i];
 		sTo = psWay->asPoints[i + 1];
-		iRound = Lesser(psWay->aiRound[i], Lesser(GetFar(sFrom, sCorner), GetFar(sCorner, sTo)) / 2);
+		iRound = Lesser(psWay->aiRound[i], Lesser(GetCellsApart(sFrom, sCorner), GetCellsApart(sCorner, sTo)) / 2);
 		iIn = iAlong - iAt + iRound;
 		if ((iIn > 0) && (iIn < 2 * iRound))
 		{
 			iWhole = 2 * iRound;
 			iLeft = iWhole - iIn;
-			sFrom.Init(sCorner.x + (sFrom.x - sCorner.x) * iRound / GetFar(sFrom, sCorner), sCorner.y + (sFrom.y - sCorner.y) * iRound / GetFar(sFrom, sCorner));
-			sTo.Init(sCorner.x + (sTo.x - sCorner.x) * iRound / GetFar(sCorner, sTo), sCorner.y + (sTo.y - sCorner.y) * iRound / GetFar(sCorner, sTo));
+			sFrom.Init(sCorner.x + (sFrom.x - sCorner.x) * iRound / GetCellsApart(sFrom, sCorner), sCorner.y + (sFrom.y - sCorner.y) * iRound / GetCellsApart(sFrom, sCorner));
+			sTo.Init(sCorner.x + (sTo.x - sCorner.x) * iRound / GetCellsApart(sCorner, sTo), sCorner.y + (sTo.y - sCorner.y) * iRound / GetCellsApart(sCorner, sTo));
 			psPlace->x = (int32)(((int64)iLeft * iLeft * sFrom.x + (int64)2 * iLeft * iIn * sCorner.x + (int64)iIn * iIn * sTo.x) / ((int64)iWhole * iWhole));
 			psPlace->y = (int32)(((int64)iLeft * iLeft * sFrom.y + (int64)2 * iLeft * iIn * sCorner.y + (int64)iIn * iIn * sTo.y) / ((int64)iWhole * iWhole));
 			psHeading->Init((iLeft * (sCorner.x - sFrom.x) + iIn * (sTo.x - sCorner.x)) / iWhole, (iLeft * (sCorner.y - sFrom.y) + iIn * (sTo.y - sCorner.y)) / iWhole);

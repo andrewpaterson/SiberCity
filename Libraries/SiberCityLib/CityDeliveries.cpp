@@ -343,7 +343,7 @@ bool CCityBehaviour::IsOutWithOther(uint16 uiWho, uint16 uiVehicle)
 
 
 bool CCityBehaviour::HasLostRound(uint16 uiWho) { return IsDriverTask(GetTaskOf(uiWho)) && (GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE); }		//A gang took them on, or their work's place shut, while they were out.
-bool CCityBehaviour::IsAwayFromPost(uint16 uiWho) { return GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace)) > STOP_NEAR / 2; }
+bool CCityBehaviour::IsAwayFromPost(uint16 uiWho) { return GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPostOf(uiWho)->sPlace)) > STOP_NEAR / 2; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -389,7 +389,7 @@ uint16 CCityBehaviour::FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes)
 	uint16	uiThem;
 	uint16	ui;
 
-	uiShop = GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace;
+	uiShop = GetPostOf(uiWho)->uiWorkplace;
 	if (uiArea < msParts.pcHomes->NumDwellings())
 	{
 		ui = mpHouseholds->GetDwelling(uiArea)->uiHousehold;
@@ -450,7 +450,7 @@ uint16 CCityBehaviour::FindCourierStop(uint16 uiWho)
 		uiThem = ((iFar >= COURIER_NEAR) && (iFar <= COURIER_FAR)) ? FindInArea(uiWho, uiArea, COURIER_COMES) : (uint16)BEHAVIOUR_NONE;
 		if ((uiThem != BEHAVIOUR_NONE) && (mcDrives.GetMinutesTo(GetWorkVehicle(uiWho), msParts.pcWays->GetStreetCell(GetPlace(uiThem)), COURIER_WALK) <= COURIER_RIDE))
 		{
-			mcFoodOrders.AddOrder(uiThem, GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace, uiWho, uiArea < msParts.pcHomes->NumDwellings());
+			mcFoodOrders.AddOrder(uiThem, GetPostOf(uiWho)->uiWorkplace, uiWho, uiArea < msParts.pcHomes->NumDwellings());
 			return uiThem;
 		}
 	}
@@ -475,7 +475,7 @@ bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
 	uint16	uiThem;
 	bool	bOut;
 
-	psPost = GetPost(GetPerson(uiWho)->uiPost);
+	psPost = GetPostOf(uiWho);
 	if ((mcDrives.GetWays() == NULL) || (GetWorkVehicle(uiWho) == BEHAVIOUR_NONE))
 	{
 		return false;
@@ -557,7 +557,7 @@ void CCityBehaviour::FindByVehicle(uint16 uiWho, SStepAt* psAt)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Collect(uint16 uiWho)
 {
-	if (msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace)
+	if (msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == GetPostOf(uiWho)->uiWorkplace)
 	{
 		GetPerson(uiWho)->uiAtPost = muiNow;
 		return true;
@@ -649,7 +649,7 @@ void CCityBehaviour::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 	{
 		return;
 	}
-	sStation = GetPlaceCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace);
+	sStation = GetPlaceCell(GetPostOf(uiWho)->sPlace);
 	sHere = GetPlaceCell(GetPlace(uiWho));
 	iFound = 0;
 	iBest = INT32_MIN;

@@ -41,7 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_COMFORT		1500	//Ticks later than any other way that they'd still sooner be driven.
 #define LIFT_KEPT_TO		170		//How much whoever's called for one wants to wait for it: they'd leave it for little else.
 #define LIFT_WARD_KEPT_TO	235		//The same for an ambulance, that nothing they need makes them get up from.
-#define LIFT_BESIDE			12		//As near as the two are when they've met.
+#define LIFT_MET			12		//As near as the two are when they've met.
 #define LIFT_DUE			60		//Minutes that whoever drives a taxi has left to work.  An ambulance's go as long as they're there.
 #define LIFT_BED_KEPT		30		//Minutes longer that a bed's kept for whoever an ambulance is called for.
 #define LIFT_CALL			230		//How much somebody wants to call one for whom they live with,
@@ -229,14 +229,12 @@ uint16 CGivenLifts::GetLiftVehicle(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CGivenLifts::IsTaxiInUse(uint16 uiVehicle, uint16 uiWho)
 {
-	uint16	uiPost;
 	uint16	uiDriver;
 	int32	iShift;
 
 	for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 	{
-		uiPost = mpcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[iShift];
-		uiDriver = (uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		uiDriver = mpcPeople->GetCrewOf(uiVehicle, iShift);
 		if ((uiDriver != BEHAVIOUR_NONE) && (uiDriver != uiWho) && (mpcPeople->GetTaskOf(uiDriver) == PTA_DriveTaxi))
 		{
 			return true;
@@ -577,7 +575,7 @@ bool CGivenLifts::IsFareHere(uint16 uiDriver)
 	{
 		return true;
 	}
-	return !mpcPeople->IsGoing(psLift->uiWho) && (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(uiDriver)), GetPlaceCell(mpcPeople->GetPlace(psLift->uiWho))) <= LIFT_BESIDE);
+	return !mpcPeople->IsGoing(psLift->uiWho) && (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(uiDriver)), GetPlaceCell(mpcPeople->GetPlace(psLift->uiWho))) <= LIFT_MET);
 }
 
 
@@ -722,7 +720,7 @@ bool CGivenLifts::FindFareTo(uint16 uiWho, SStepAt* psAt)
 	psLift = FindLiftFor(uiWho);
 	if ((mpcPeople->GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet || mpcPeople->IsDead(psLift->uiWho)))
 	{
-		psAt->sPlace = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace;
+		psAt->sPlace = mpcPeople->GetPostOf(uiWho)->sPlace;
 		return true;
 	}
 	if ((psLift == NULL) || !psLift->bMet || !FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))

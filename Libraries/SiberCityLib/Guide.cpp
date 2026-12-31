@@ -517,7 +517,7 @@ static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, C
 			GetFacadeKinds(psPattern, (ECitySide)iSide, auiKinds);
 			psDest->abSolid[iSide] = !pcFacades->GetGlazing(&psDest->asGlazing[iSide], auiKinds) && HasOutsideWall(psPattern, (ECitySide)iSide);
 			bRoof = bRoof || (psDest->asGlazing[iSide].eGlazing == GZ_Roof);
-			if (!IsFarSide((ECitySide)iSide))
+			if (IsSeenSide(iSide))
 			{
 				psDest->apsFacades[(iSide == CS_East) ? GF_East : GF_South] = pcFacades->Find(auiKinds);
 			}
@@ -847,7 +847,7 @@ static int32 GetIntoWall(const SGuideHit* psHit, ECitySide eSide, int32* piAcros
 	iIn = ((eSide == CS_East) || (eSide == CS_West)) ? psHit->iX : psHit->iY;
 	*piAcross = (((eSide == CS_East) || (eSide == CS_North)) ? (iPast - iAlong) : iAlong) * FACADE_WIDTH / (iPast + 1);
 	*piDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
-	return IsFarSide(eSide) ? (GUIDE_ACROSS - 1 - iIn) : (iPast - iIn);
+	return !IsSeenSide(eSide) ? (GUIDE_ACROSS - 1 - iIn) : (iPast - iIn);
 }
 
 
@@ -858,7 +858,7 @@ static int32 GetIntoWall(const SGuideHit* psHit, ECitySide eSide, int32* piAcros
 //////////////////////////////////////////////////////////////////////////
 static bool IsInWall(const SGuideHit* psHit, ECitySide eSide)
 {
-	return (((eSide == CS_East) || (eSide == CS_West)) ? psHit->x : psHit->y) == (IsFarSide(eSide) ? 0 : (PATTERN_SIZE - 1));
+	return (((eSide == CS_East) || (eSide == CS_West)) ? psHit->x : psHit->y) == (!IsSeenSide(eSide) ? 0 : (PATTERN_SIZE - 1));
 }
 
 
@@ -918,7 +918,7 @@ static bool IsHitInWindow(SGuideHit* psHit, const SGuideWalls* psWalls, uint8 ui
 				continue;
 			}
 			iInto = GetIntoWall(psHit, (ECitySide)iSide, &iAcross, &iDown);
-			bGlass = IsFarSide((ECitySide)iSide) ? (GetFineKind(psHit->uiKind)->eClass == FC_Glass) : psGlazing->IsGlass(iAcross, iDown);
+			bGlass = !IsSeenSide(iSide) ? (GetFineKind(psHit->uiKind)->eClass == FC_Glass) : psGlazing->IsGlass(iAcross, iDown);
 			if ((iStep == psCell->uiStep) && (eInto == (((iSide == CS_East) || (iSide == CS_West)) ? GF_East : GF_South)))
 			{
 				if (!bGlass)

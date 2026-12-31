@@ -175,7 +175,7 @@ uint16 CCityProtection::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 		{
 			continue;
 		}
-		iFar = GetCellsApart(GetPlaceCell(sTo), mpcPeople->GetWalkers()->IsWalking(uiWho) ? GetWalkCell(mpcPeople->GetWalkers()->Get(uiWho)->sPlace) : GetPlaceCell(mpcPeople->GetPlace(uiWho)));
+		iFar = GetCellsApart(GetPlaceCell(sTo), mpcPeople->GetWhereabouts(uiWho));
 		if ((iFar < iBest) && (mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), sTo) <= ASKED_WALKS_MOST))
 		{
 			iBest = iFar;

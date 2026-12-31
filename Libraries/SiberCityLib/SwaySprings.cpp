@@ -25,7 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //What the springs are like was tried out on a birch of SWAY_HIGH fine cells.  A smaller tree goes less far, and its branches swing as fast.
 #define SWAY_HIGH			19.3f
 #define SWAY_REACH			3.4f		//A branch this long, in fine cells, swings SWAY_BRANCH times a second.  A longer one's slower.
-#define SWAY_LEAST_REACH	1.7f
 #define SWAY_BRANCH			1.0f
 #define SWAY_TRUNK_SWINGS	0.42f		//The same, for the trunk.
 #define SWAY_DAMPING		0.13f		//Of what would stop it with no swing at all.

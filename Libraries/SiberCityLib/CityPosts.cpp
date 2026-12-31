@@ -112,8 +112,8 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	{
 		uiWho = *pauiWorkers->Get(ui);
 		*psDest->auiHome.Get(uiWho) = AddCellOnce(&asHomes, mpcPeople->GetHomeCell(uiWho));
-		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, msParts.pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace));
-		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
+		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, msParts.pcWays->GetStreetCell(mpcPeople->GetPostOf(uiWho)->sPlace));
+		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetPostOf(uiWho)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
 	}
 	psDest->uiAcross = asWork.NumElements();
 	for (ui = 0; ui < asHomes.NumElements(); ui++)
@@ -171,7 +171,7 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 	int32	iSaves;
 	int32	iMost;
 
-	psPost = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost);
+	psPost = mpcPeople->GetPostOf(uiWho);
 	iWage = psPost->uiWage;
 	uiBest = BEHAVIOUR_NONE;
 	iMost = SWAP_SAVES - 1;
@@ -183,7 +183,7 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 		{
 			continue;
 		}
-		psOthers = mpcPeople->GetPost(mpcPeople->GetPerson(uiOther)->uiPost);
+		psOthers = mpcPeople->GetPostOf(uiOther);
 		iOthersWage = psOthers->uiWage;
 		if ((IsDressOfLaw(psPost->uiDress) == IsDressOfLaw(psOthers->uiDress)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10) &&
 			mpcPeople->MayTakePost(uiWho, mpcPeople->GetPerson(uiOther)->uiPost) && mpcPeople->MayTakePost(uiOther, mpcPeople->GetPerson(uiWho)->uiPost))
@@ -458,7 +458,7 @@ void CCityFounding::FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTem
 			continue;
 		}
 		iFar = (int32)msParts.pcPaths->GetMeasured(mpcPeople->GetHomeCell(uiWho));
-		psPost = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost);
+		psPost = mpcPeople->GetPostOf(uiWho);
 		iWage = Lesser(Greater((int32)psPost->uiWage, (int32)psKind->uiWageLeast), (int32)psKind->uiWageMost);
 		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||
 			(abs(iWage - psPost->uiWage) * 10 > Greater(iWage, (int32)psPost->uiWage) * SWAP_WAGES_OF_10))

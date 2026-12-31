@@ -212,7 +212,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<
 					sPlace.uiX = (uint16)x;
 					sPlace.uiY = (uint16)y;
 					sPlace.uiLevel = psProp->uiLevel;
-					sPlace.uiFacing = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+					sPlace.uiFacing = GetPropTurn(psProp);
 					sPlace.iAside = GetAside(pcLayout, x, y);
 					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_KEPT) != 0) ? (uint8)PARKING_FOR_HELP : sPlace.uiKeptFor;

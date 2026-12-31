@@ -372,7 +372,7 @@ bool CBuildingFittings::IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 
 	iHeight = mpcGrid->GetBase(x, y) + (mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY) * PATTERN_SIZE;
 	for (uiProps = mpcGrid->GetProps(sBeside.x, sBeside.y, &psProp); uiProps > 0; uiProps--)
 	{
-		if ((psProp->uiProp == PR_FireEscape) && ((psProp->uiPlace >> PROP_TURN_SHIFT) == GetOppositeSide(eSide)) && (abs(mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp).z - iHeight) < STOREY_HEIGHT / 2))
+		if ((psProp->uiProp == PR_FireEscape) && (GetPropTurn(psProp) == GetOppositeSide(eSide)) && (abs(mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp).z - iHeight) < STOREY_HEIGHT / 2))
 		{
 			return true;
 		}
@@ -480,7 +480,7 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 				{
 					return false;
 				}
-				bSeen = !IsFarSide((ECitySide)iSide);
+				bSeen = IsSeenSide(iSide);
 				if ((sBest.x < 0) || (bSeen && !bBestSeen))
 				{
 					sBest.Init(x, y);

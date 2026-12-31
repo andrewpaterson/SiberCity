@@ -748,7 +748,7 @@ void CStreetBuilder::OpenKerbs(void)
 			{
 				if (IsOwnVehicle(psProp->uiProp) && !IsTail(psProp->uiProp))
 				{
-					OpenKerb(SInt32Vec2(x, y), (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
+					OpenKerb(SInt32Vec2(x, y), (ECitySide)GetPropTurn(psProp));
 					break;		//The props are put elsewhere while what's before it is changed.
 				}
 				psProp++;

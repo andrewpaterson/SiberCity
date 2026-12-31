@@ -356,7 +356,7 @@ bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::FindWall(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2* psWall, int32* piUp)
 {
-	*psWall = GetBeside(x, y, (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
+	*psWall = GetBeside(x, y, (ECitySide)GetPropTurn(psProp));
 	if (!mpcGrid->IsInside(psWall->x, psWall->y))
 	{
 		return false;

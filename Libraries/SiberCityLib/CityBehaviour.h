@@ -372,6 +372,10 @@ public:
 	bool				IsHeld(uint16 uiBaby);
 	SCityMood*			GetMood(uint16 uiWho);
 	SCityJam*			GetJam(uint16 uiWho);
+	SPost*				GetPostOf(uint16 uiWho);
+	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
+	bool				IsCrimeAt(uint8 uiKind, uint16 uiWhat);
+	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	SCompany*			GetCompany(uint16 uiWho);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
@@ -976,7 +980,6 @@ protected:
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
 	void				FindGangWant(uint16 uiWho, SWant* psWant);
 	bool				FindCorner(uint16 uiWho, SPlace* psDest);
-	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
 	uint16				FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot);
 	void				PassFate(uint8 uiGang);

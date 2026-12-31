@@ -401,7 +401,7 @@ void CCityBehaviour::FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest
 	SPlace	sPost;
 
 	sHome = GetCreature(uiWho)->sHome;
-	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+	sPost = GetPostOf(uiWho)->sPlace;
 	psDest->uiFromHome = GetDistance(uiWho, sHome, sPlace);
 	psDest->uiFromPost = GetDistance(uiWho, sPost, sPlace);
 	psDest->uiToPost = GetDistance(uiWho, sHome, sPost);
@@ -705,7 +705,7 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	{
 		return IsDoneOut(GetThem(uiWho));
 	}
-	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace) > 0))
+	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetPostOf(uiWho)->uiWorkplace) > 0))
 	{
 		return true;
 	}

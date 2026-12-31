@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 
 
+#define SWAY_LEAST_REACH	1.7f		//From a layer's joint to its middle, in fine cells: a nearer one would swing too wildly.
 #define SWAY_TURNS		4
 #define SWAY_LAYERS		24		//In a turn.
 #define SWAY_SHEET		256		//Each turn's, both ways.

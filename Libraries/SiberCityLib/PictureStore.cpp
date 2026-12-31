@@ -683,7 +683,7 @@ void CPictureStore::FindProp(int32 x, int32 y, const SCityProp* psProp, size* pu
 	uint16	uiProp;
 
 	uiProp = ((psProp->uiState & PROP_BROKEN) != 0) ? GetSmashedProp(GetBrokenProp(psProp->uiProp)) : psProp->uiProp;
-	uiPicture = mcProps.Find(uiProp, psProp->uiPlace >> PROP_TURN_SHIFT);
+	uiPicture = mcProps.Find(uiProp, GetPropTurn(psProp));
 	*puiPicture = NumPatternPictures() + uiPicture;
 	*psPlace = GetFineScreenPlace(mpcGrid->GetPropPlace(x, y, psProp));
 	psPlace->x += mcProps.Get(uiPicture)->sCorner.x;
@@ -834,7 +834,7 @@ bool CPictureStore::HasFarFan(size uiPicture, ECitySide* peSide, bool* pbUpper, 
 	GetTurned(&sTurned, GetListed(uiPicture));
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		for (iHigh = 0; IsFarSide((ECitySide)iSide) && (iHigh < PATTERN_SIZE); iHigh += PATTERN_SIZE - 1)
+		for (iHigh = 0; !IsSeenSide(iSide) && (iHigh < PATTERN_SIZE); iHigh += PATTERN_SIZE - 1)
 		{
 			iFirst = PATTERN_SIZE;
 			iCells = 0;
@@ -912,7 +912,7 @@ bool CPictureStore::HasFarGlass(size uiPicture)
 	GetTurned(&sTurned, GetListed(uiPicture));
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		if (IsFarSide((ECitySide)iSide))
+		if (!IsSeenSide(iSide))
 		{
 			GetFacadeKinds(&sTurned, (ECitySide)iSide, auiKinds);
 			if (mcFacades.GetGlazing(&sGlazing, auiKinds))

@@ -485,7 +485,7 @@ void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
 		}
 		for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 		{
-			uiWho = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? pcPeople->GetPost(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
+			uiWho = pcPeople->GetCrewOf(uiVehicle, iShift);
 			if (uiWho == BEHAVIOUR_NONE)
 			{
 				continue;

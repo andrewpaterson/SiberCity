@@ -28,7 +28,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SWAY_NUMBERS		18			//On each line.
 #define SWAY_LINE			176
-#define SWAY_LEAST_REACH	1.7f		//From a layer's joint to its middle, in fine cells: a nearer one would swing too wildly.
 #define SWAY_FARTHEST		1.35f		//What's farther out than so many times that goes no farther sideways.
 #define SWAY_BEND			1.4f		//More than 1, so that a branch bends more towards its end.
 #define SWAY_LEAST_ACROSS	10.0f		//Pixels from its joint that a branch gets as near as its middle in, at the least, if it comes straight towards us.

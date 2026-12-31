@@ -584,7 +584,7 @@ SInt32Vec3 CCityGrid::GetPropPlace(int32 x, int32 y, const SCityProp* psProp)
 	uiSlope = GetSlope(x, y);
 	if (uiSlope != SLOPE_FLAT)
 	{
-		sPlace.z += GetRiseUnder(uiSlope, sCorner, mcProps.Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT]);
+		sPlace.z += GetRiseUnder(uiSlope, sCorner, mcProps.Get(psProp->uiProp)->asSizes[GetPropTurn(psProp)]);
 	}
 	return sPlace;
 }
@@ -626,7 +626,7 @@ uint16 CCityGrid::GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
 		sPlace = GetPropPlace(x, y, psProp);
-		uiKind = mcProps.GetKind(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT, iFineX - sPlace.x, iFineY - sPlace.y, iFineZ - sPlace.z);
+		uiKind = mcProps.GetKind(psProp->uiProp, GetPropTurn(psProp), iFineX - sPlace.x, iFineY - sPlace.y, iFineZ - sPlace.z);
 		if ((uiKind != FK_Air) && !IsFlat(psProp->uiProp))
 		{
 			return uiKind;

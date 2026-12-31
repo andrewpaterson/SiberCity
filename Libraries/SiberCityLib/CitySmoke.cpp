@@ -166,7 +166,7 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 		}
 		psShape = mpcGrid->GetPropTable()->Get(psProps[ui].uiProp);
 		sPlace = mpcGrid->GetPropPlace(x, y, &psProps[ui]);
-		sTop = GetTop(psShape, psProps[ui].uiPlace >> PROP_TURN_SHIFT);
+		sTop = GetTop(psShape, GetPropTurn(&psProps[ui]));
 		bUnder = false;
 		for (uiOver = 0; (eKind == SO_White) && (uiOver < uiProps); uiOver++)
 		{

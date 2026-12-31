@@ -2171,8 +2171,8 @@ void CCityFounding::PutWhereTheyAre(uint16 uiWho)
 	psCreature->auiLevels[CN_Safety] = NEED_MET;
 	if (mpcPeople->IsDueAbout(uiWho))
 	{
-		mpcPeople->SetPlace(uiWho, mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace);
-		mpcPeople->DressFor(uiWho, mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->uiDress);
+		mpcPeople->SetPlace(uiWho, mpcPeople->GetPostOf(uiWho)->sPlace);
+		mpcPeople->DressFor(uiWho, mpcPeople->GetPostOf(uiWho)->uiDress);
 	}
 	else
 	{

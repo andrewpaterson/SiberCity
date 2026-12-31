@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <ctype.h>
+#include "BelongingsCard.h"
 #include "CityHomes.h"
 #include "CityMaker.h"
 #include "CityPlaces.h"
@@ -188,14 +189,7 @@ void CThingCard::AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken)
 
 	iDays = (int32)(uint16)(pcPeople->GetDay() - psBroken->uiSince);
 	szText.Init("\nIt broke ");
-	if (iDays < 2)
-	{
-		szText.Append((iDays == 0) ? "today" : "yesterday");
-	}
-	else
-	{
-		szText.Append(iDays)->Append(" days ago");
-	}
+	AppendDaysAgo(&szText, iDays);
 	switch (pcPeople->GetBrokenThings()->GetBrokenWait(psBroken))
 	{
 	case BW_Mender:

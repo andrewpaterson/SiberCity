@@ -193,3 +193,24 @@ uint16 CCityBehaviour::FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiPron
 	}
 	return uiBest;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's at one of that kind there already, or on their way to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCrimeAt(uint8 uiKind, uint16 uiWhat)
+{
+	size	ui;
+
+	for (ui = 0; ui < NumCrimes(); ui++)
+	{
+		if ((GetCrime(ui)->uiKind == uiKind) && (GetCrime(ui)->uiWhat == uiWhat))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+

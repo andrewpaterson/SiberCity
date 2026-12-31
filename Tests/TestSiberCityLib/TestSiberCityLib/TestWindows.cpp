@@ -237,7 +237,7 @@ void TestWindowHoles(void)
 		AssertTrue(iOnSide > 0);
 		AssertSize(iOnSide, sGlass.asPixels.NumElements());
 		uiSides |= (uint8)(1 << sGlass.asPixels.Get(0)->uiSide);
-		if (IsFarSide((ECitySide)sGlass.asPixels.Get(0)->uiSide))
+		if (!IsSeenSide((ECitySide)sGlass.asPixels.Get(0)->uiSide))
 		{
 			sGlass.Kill();
 			continue;		//It's seen from inside, where its glass was painted bigger.
@@ -804,7 +804,7 @@ void TestWindowsDrawn(void)
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
 					iWrong += ((psPane->auiBlinds[iSide] != 0) != (pSimulation->GetBehaviour()->GetRoomsNow()->GetBlinds(psPane->uiRoom) != 0)) ? 1 : 0;
-					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, IsFarSide((ECitySide)iSide) ? PL_Inside : (bLit ? PL_Lit : PL_Dark), psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
+					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, !IsSeenSide((ECitySide)iSide) ? PL_Inside : (bLit ? PL_Lit : PL_Dark), psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}
 			pOne->Draw(&cPanes);

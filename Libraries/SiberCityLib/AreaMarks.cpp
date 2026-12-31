@@ -186,7 +186,7 @@ void CAreaMarks::AddMark(Ptr<CCityArea> pArea, const SShotMark* psShot, uint8 ui
 	SInt32Vec3	sPlace;
 	EMarkedWall	eWall;
 
-	if (IsFarSide((ECitySide)psShot->uiSide))
+	if (!IsSeenSide(psShot->uiSide))
 	{
 		return;
 	}

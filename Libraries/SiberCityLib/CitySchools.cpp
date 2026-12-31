@@ -59,7 +59,7 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 		{
 			continue;
 		}
-		psPost = IsJob(uiWho) ? GetPost(GetPerson(uiWho)->uiPost) : NULL;
+		psPost = IsJob(uiWho) ? GetPostOf(uiWho) : NULL;
 		if ((psPost == NULL) || (psPost->sHours.uiTo <= psPost->sHours.uiFrom))
 		{
 			return false;
@@ -145,7 +145,7 @@ void CCityBehaviour::FitNursery(uint16 uiHousehold)
 		if (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 		{
 			sHours.uiDays = (uint8)(bAlone ? sHours.uiDays : 0);
-			GetPost(GetPerson(uiWho)->uiPost)->sHours = sHours;
+			GetPostOf(uiWho)->sHours = sHours;
 		}
 	}
 }

@@ -161,7 +161,6 @@ void CCityFans::Add(SCityRoom* psRoom, EFanKind eKind, int32 x, int32 y, int32 i
 void CCityFans::AddInWalls(CCityRooms* pcRooms, CBuildingBuilder* pcBuildings, int32 x, int32 y)
 {
 	SBuildingFeatures	sFeatures;
-	SRoomCell*			psCell;
 	int32				iStorey;
 	int32				iSide;
 	int32				i;
@@ -178,8 +177,7 @@ void CCityFans::AddInWalls(CCityRooms* pcRooms, CBuildingBuilder* pcBuildings, i
 			iSide = (i + CS_East) % CS_Max;		//Those that are seen from the street first.
 			if (((sFeatures.uiWalls & (1 << iSide)) != 0) && ((sFeatures.uiBlank & (1 << iSide)) == 0) && ((sFeatures.uiSide != iSide) || (sFeatures.uiOpening == WO_Window)))
 			{
-				psCell = pcRooms->GetCell(x, y, iStorey);
-				uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+				uiRoom = pcRooms->GetRoomAt(x, y, iStorey);
 				Add((uiRoom != CITY_NONE) ? pcRooms->GetRoom(uiRoom) : NULL, FN_Wall, x, y, iStorey * LEVELS_IN_STOREY, uiRoom, iSide);
 				break;
 			}
@@ -196,7 +194,6 @@ void CCityFans::AddInWalls(CCityRooms* pcRooms, CBuildingBuilder* pcBuildings, i
 void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 y)
 {
 	SCityProp*	psProp;
-	SRoomCell*	psCell;
 	SInt32Vec2	sVent;
 	EFanKind	eKind;
 	uint16		uiRoom;
@@ -216,21 +213,18 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 		case PR_StandingFan:
 		case PR_Chiller:
 			eKind = (psProp->uiProp == PR_Chiller) ? FN_Chiller : FN_Standing;
-			psCell = pcRooms->GetCell(x, y, iStorey);
-			uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+			uiRoom = pcRooms->GetRoomAt(x, y, iStorey);
 			break;
 		case PR_AirConditioner:
 			eKind = FN_Cooler;
 			for (; (iStorey >= 0) && (uiRoom == CITY_NONE); iStorey--)
 			{
-				psCell = pcRooms->GetCell(x, y, iStorey);
-				uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+				uiRoom = pcRooms->GetRoomAt(x, y, iStorey);
 			}
 			break;
 		case PR_AirDuct:
 			eKind = FN_Duct;
-			psCell = pcRooms->GetCell(x, y, iStorey);
-			uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+			uiRoom = pcRooms->GetRoomAt(x, y, iStorey);
 			if ((uiRoom == CITY_NONE) || (pcRooms->GetRoom(uiRoom)->uiKind != RK_Galley) || !FindVent(pcGrid, pcRooms, uiRoom, SInt32Vec2(x, y), &sVent))
 			{
 				continue;
@@ -240,8 +234,7 @@ void CCityFans::AddProps(CCityGrid* pcGrid, CCityRooms* pcRooms, int32 x, int32 
 			eKind = FN_Street;
 			for (i = 1; (i <= CS_Max * STREET_FAN_FAR) && (uiRoom == CITY_NONE); i++)
 			{
-				psCell = pcRooms->GetCell(x + GetSideStep((ECitySide)(i % CS_Max)).x * ((i + CS_Max - 1) / CS_Max), y + GetSideStep((ECitySide)(i % CS_Max)).y * ((i + CS_Max - 1) / CS_Max), 0);
-				uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+				uiRoom = pcRooms->GetRoomAt(x + GetSideStep((ECitySide)(i % CS_Max)).x * ((i + CS_Max - 1) / CS_Max), y + GetSideStep((ECitySide)(i % CS_Max)).y * ((i + CS_Max - 1) / CS_Max), 0);
 			}
 			break;
 		default:

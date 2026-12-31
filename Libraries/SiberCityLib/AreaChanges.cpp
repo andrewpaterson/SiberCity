@@ -160,7 +160,6 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 //////////////////////////////////////////////////////////////////////////
 uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 {
-	SRoomCell*	psCell;
 	uint16		uiRoom;
 	uint64		uiBit;
 	int32		iStorey;
@@ -169,8 +168,7 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 	int32		i;
 
 	iStorey = psLight->uiLevel / LEVELS_IN_STOREY;
-	psCell = mpcRooms->GetCell(psLight->uiX, psLight->uiY, iStorey);
-	uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+	uiRoom = mpcRooms->GetRoomAt(psLight->uiX, psLight->uiY, iStorey);
 	psLight->uiCells = 0;
 	psLight->uiSouth = 0;
 	psLight->uiEast = 0;
@@ -179,8 +177,7 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 		x = psLight->uiX - GLOW_ROOM_BEFORE + i % GLOW_ROOM;
 		y = psLight->uiY - GLOW_ROOM_BEFORE + i / GLOW_ROOM;
 		uiBit = 1ULL << i;
-		psCell = mpcRooms->GetCell(x, y, iStorey);
-		if (((psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE) == uiRoom)
+		if (mpcRooms->GetRoomAt(x, y, iStorey) == uiRoom)
 		{
 			psLight->uiCells |= uiBit;
 			psLight->uiSouth |= ((uiRoom != CITY_NONE) && (mpcRooms->GetCell(x, y + 1, iStorey) == NULL)) ? uiBit : 0;
@@ -374,7 +371,7 @@ static int32 GetEmberFrame(uint32 uiOwn, int32 iTick)
 	float32	fAt;
 	float32	fDull;
 
-	fAt = (float32)((iTick + GetLate(uiOwn)) % (EMBER_TICKS * EMBER_OTHER_TICKS * 6)) * 2.0f * N_PI;
+	fAt = (float32)((iTick + GetLate(uiOwn)) % (EMBER_TICKS * EMBER_OTHER_TICKS * 6)) * ONCE_ROUND;
 	fDull = 0.5f + 0.35f * sinf(fAt / (float32)(EMBER_TICKS + (int32)(uiOwn % 3) * (EMBER_TICKS / 4))) + 0.15f * sinf(fAt / (float32)EMBER_OTHER_TICKS);
 	return Greater(0, Lesser((int32)(fDull * EMBER_FRAMES), EMBER_FRAMES - 1));
 }

@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Float32Vec2.h"
 
 
+#define BURNING_HALF		7.6f	//Cells to each side of the middle.
 #define FLAME_FIELD_WIDTH	60
 #define FLAME_FIELD_HEIGHT	50
 #define FLAME_FIELD_ACROSS	64		//From one row to the next, with a border that's not all used,

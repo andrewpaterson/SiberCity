@@ -97,7 +97,7 @@ uint16 CCityBehaviour::GetToiletAtWork(uint16 uiWho)
 {
 	uint16	uiWork;
 
-	uiWork = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
+	uiWork = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPostOf(uiWho)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
 	return (uiWork != POST_NO_WORKPLACE) ? GetArea(uiWork)->uiToilet : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -228,7 +228,7 @@ bool CCityBehaviour::IsLetInAnywhere(uint16 uiWho)
 {
 	uint8	uiDress;
 
-	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
+	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPostOf(uiWho)->uiDress : (uint8)PDR_Street;
 	return IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic);
 }
 

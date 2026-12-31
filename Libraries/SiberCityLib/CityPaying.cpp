@@ -71,13 +71,13 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		MoveLoan(FindShopNear(uiHousehold, SV_Bank), -iMoney);
 		return;
 	case MW_Employer:
-		uiTask = GetPost(GetPerson(uiWho)->uiPost)->uiTask;
+		uiTask = GetPostOf(uiWho)->uiTask;
 		if (IsMedicsPost(GetPerson(uiWho)->uiPost) || (uiTask == PTA_DriveBus) || IsStationTask(uiTask))
 		{
 			mcMoney.PayCity(-iMoney);
 			return;
 		}
-		uiArea = GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace;
+		uiArea = GetPostOf(uiWho)->uiWorkplace;
 		break;
 	default:
 		uiArea = GetPaidArea(uiWho);
@@ -196,7 +196,7 @@ bool CCityBehaviour::KeepsPost(uint16 uiWho)
 {
 	uint16	uiArea;
 
-	uiArea = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
+	uiArea = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPostOf(uiWho)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
 	return (uiArea != BEHAVIOUR_NONE) && (mcMoney.GetPlace(uiArea) != NULL) && IsSameOwner(GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiWho));
 }
 

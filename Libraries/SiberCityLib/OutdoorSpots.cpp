@@ -112,12 +112,12 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 				{
 					if ((gasOutdoorKinds[ui].sKind.uiProp == uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 					{
-						AddThing(pasDest, &gasOutdoorKinds[ui], (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), sCorner);
+						AddThing(pasDest, &gasOutdoorKinds[ui], GetPropTurn(psProp), sCorner);
 					}
 				}
 				if (uiProp == PR_TicketBooth)
 				{
-					AddBooth(pasDest, (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
+					AddBooth(pasDest, GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
 				}
 				psProp++;
 			}
@@ -154,7 +154,7 @@ void COutdoorSpots::FindStalls(CArrayTemplate<SRoomSpot>* pasDest)
 					sHome = mpcGrid->GetPropPlace(x, y, psProp);
 					if ((gasStallKinds[ui].uiProp == GetPlainProp(psProp->uiProp)) && (sHome.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 					{
-						uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+						uiTurn = GetPropTurn(psProp);
 						psShape = mpcGrid->GetPropTable()->Get(psProp->uiProp);
 						sHome.Init(sHome.x - psShape->asHomes[uiTurn].x, sHome.y - psShape->asHomes[uiTurn].y, sHome.z);
 						AddStall(pasDest, &gasStallKinds[ui], uiTurn, sHome);

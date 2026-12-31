@@ -44,7 +44,6 @@ bool CCityBehaviour::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 {
 	SHomeArea*	psArea;
 	uint32		uiSpot;
-	size		ui;
 
 	psArea = GetArea(uiShop);
 	if ((psArea->uiArea != HA_Shop) || msParts.pcHomes->IsStall(uiShop))
@@ -67,12 +66,9 @@ bool CCityBehaviour::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 	{
 		return false;
 	}
-	for (ui = 0; ui < NumCrimes(); ui++)
+	if (IsCrimeAt(CRM_ShopTheft, uiShop))
 	{
-		if ((GetCrime(ui)->uiKind == CRM_ShopTheft) && (GetCrime(ui)->uiWhat == uiShop))
-		{
-			return false;
-		}
+		return false;
 	}
 	*psDest = GetSpot(uiSpot)->sPlace;
 	return true;

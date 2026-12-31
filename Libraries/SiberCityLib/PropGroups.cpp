@@ -692,7 +692,7 @@ bool CPropGroups::IsUsedFrom(int32 x, int32 y)
 	for (uiProps = mpcGrid->GetProps(x, y - 1, &psProp); uiProps > 0; uiProps--)
 	{
 		uiProp = GetPlainProp(psProp->uiProp);
-		if (((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_North) && (IsUsedOutdoors(uiProp) || ((GetThingSize((uint16)(uiProp - 1), CS_North).x > 1) && IsUsedOutdoors((uint16)(uiProp - 1)))))
+		if ((GetPropTurn(psProp) == CS_North) && (IsUsedOutdoors(uiProp) || ((GetThingSize((uint16)(uiProp - 1), CS_North).x > 1) && IsUsedOutdoors((uint16)(uiProp - 1)))))
 		{
 			return true;
 		}

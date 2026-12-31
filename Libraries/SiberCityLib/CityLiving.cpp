@@ -95,7 +95,7 @@ bool CCityBehaviour::IsInStreet(uint16 uiWho)
 // One of the police, in the hours they work.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsOnBeat(uint16 uiWho) { return IsJob(uiWho) && (GetPost(GetPerson(uiWho)->uiPost)->uiDress == PDR_Police) && IsDue(uiWho, 0); }
+bool CCityBehaviour::IsOnBeat(uint16 uiWho) { return IsJob(uiWho) && (GetPostOf(uiWho)->uiDress == PDR_Police) && IsDue(uiWho, 0); }
 
 
 //////////////////////////////////////////////////////////////////////////

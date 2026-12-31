@@ -118,7 +118,7 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 		}
 		return VALUABLE_NONE;
 	}
-	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
+	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPostOf(uiWho)->uiDress : (uint8)PDR_Street;
 	if (IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || (uiDress == PDR_Warder))
 	{
 		return VALUABLE_NONE;
@@ -164,7 +164,7 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 	{
 		return uiKept;
 	}
-	psPost = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost) : NULL;
+	psPost = GetPostOf(uiWho);
 	if ((psPost != NULL) && (IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (psPost->uiDress == PDR_Warder)))
 	{
 		return VALUABLE_NONE;

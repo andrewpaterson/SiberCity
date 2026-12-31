@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FIELD_W			FLAME_FIELD_WIDTH
 #define FIELD_H			FLAME_FIELD_HEIGHT
 #define FIELD_ACROSS	FLAME_FIELD_ACROSS
-#define BURNING_HALF	7.6f		//Cells to each side of the middle.
 #define BURNING_UP		1.3f		//How fast it comes out of what burns.
 #define HEAT_MOST		1.1f
 #define HEAT_UP			0.56f
