@@ -177,6 +177,47 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A courier with something for several people brings it to whoever's nearest first, whoever sent for it first.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNearestNext(CCityBehaviour* pcPeople)
+{
+	CCityFoodOrders*	pcOrders;
+	uint16				uiCourier;
+	uint16				uiWho;
+	uint16				uiNearest;
+	int32				iFar;
+	int32				iNearest;
+	int32				iOrders;
+
+	pcOrders = pcPeople->GetFoodOrders();
+	uiCourier = 0;
+	uiNearest = BEHAVIOUR_NONE;
+	iNearest = INT32_MAX;
+	iOrders = 0;
+	AssertTrue(pcOrders->FindFoodWith(uiCourier) == NULL);
+	for (uiWho = 1; (uiWho < (uint16)pcPeople->NumWhos()) && (iOrders < 6); uiWho += 7)
+	{
+		if ((pcOrders->FindOrder(uiWho) != NULL) || !pcPeople->HasHome(uiWho))
+		{
+			continue;
+		}
+		pcOrders->AddOrder(uiWho, 0, uiCourier, true);
+		iOrders++;
+		iFar = GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiCourier)), GetPlaceCell(pcOrders->GetFoodPlace(uiWho)));
+		if (iFar < iNearest)
+		{
+			iNearest = iFar;
+			uiNearest = uiWho;
+		}
+		AssertInt(uiNearest, pcOrders->FindFoodWith(uiCourier)->uiWho);
+	}
+	AssertInt(6, iOrders);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -192,6 +233,7 @@ void TestCityFoodOrders(void)
 	MakeCity(&cCity, 3, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_FOOD_FROM, (size)TEST_FOOD_PEOPLE);
 	TestDaysOfFood(&pSimulation);
+	TestNearestNext(pSimulation->GetBehaviour());
 	pSimulation = NULL;
 	cCity.Kill();
 

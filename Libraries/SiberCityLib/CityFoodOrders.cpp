@@ -103,21 +103,36 @@ SFoodOrder* CCityFoodOrders::FindOrder(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What a courier has with them for somebody, or NULL.
+// What a courier has with them for whoever's nearest to where they are, so that they go from one to the next, or NULL.
 //
 //////////////////////////////////////////////////////////////////////////
 SFoodOrder* CCityFoodOrders::FindFoodWith(uint16 uiCourier)
 {
-	size	ui;
+	SFoodOrder*	psOrder;
+	SFoodOrder*	psNearest;
+	SInt32Vec2	sFrom;
+	size		ui;
+	int32		iFar;
+	int32		iNearest;
 
+	psNearest = NULL;
+	iNearest = INT32_MAX;
+	sFrom = GetPlaceCell(mpcPeople->GetPlace(uiCourier));
 	for (ui = 0; ui < masOrders.NumElements(); ui++)
 	{
-		if ((masOrders.Get(ui)->uiCourier == uiCourier) && !masOrders.Get(ui)->bBrought)
+		psOrder = masOrders.Get(ui);
+		if ((psOrder->uiCourier != uiCourier) || psOrder->bBrought)
 		{
-			return masOrders.Get(ui);
+			continue;
+		}
+		iFar = GetCellsApart(sFrom, GetPlaceCell(GetFoodPlace(psOrder->uiWho)));
+		if (iFar < iNearest)
+		{
+			iNearest = iFar;
+			psNearest = psOrder;
 		}
 	}
-	return NULL;
+	return psNearest;
 }
 
 

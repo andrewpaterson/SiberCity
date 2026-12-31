@@ -324,6 +324,17 @@ bool COwnedVehicles::IsFree(uint16 uiPlace, uint8 uiFor)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Free, and either anybody's or kept for vehicles like that one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::IsFreeForKind(uint16 uiPlace, uint8 uiKind)
+{
+	return IsFree(uiPlace) || (HasBeacons(uiKind) && IsFree(uiPlace, PARKING_FOR_HELP)) || ((uiKind == VK_Scooter) && (IsFree(uiPlace, VK_Scooter) || IsFree(uiPlace, PARKING_FOR_CALLS)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many places that anybody's may stand in have nothing in them, or of another sort.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -107,6 +107,7 @@ public:
 	int32			GetAway(uint16 uiPlace, SInt32Vec2 sNear);
 
 	bool			IsFree(uint16 uiPlace, uint8 uiFor = PARKING_FOR_ANY);
+	bool			IsFreeForKind(uint16 uiPlace, uint8 uiKind);
 	size			NumFree(uint8 uiFor = PARKING_FOR_ANY);
 	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor = PARKING_FOR_ANY);
 	uint16			FindPlaceOfKind(uint8 uiKind, SInt32Vec2 sNear, int32 iFar);

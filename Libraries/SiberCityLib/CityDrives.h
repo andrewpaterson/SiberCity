@@ -147,7 +147,8 @@ protected:
 	bool		IsLeftIfSlower(uint16 uiWho);
 	int32		GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, int32 iSpare);
 	uint16		FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
-	uint16		FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo);
+	uint16		FindPlaceForWork(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar);
+	uint16		FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar, int32 iWalk, int32 iPace);
 	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		IsByOwnPlace(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sTo);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);

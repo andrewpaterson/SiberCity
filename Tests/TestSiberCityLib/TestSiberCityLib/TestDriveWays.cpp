@@ -444,6 +444,41 @@ static void TestRoutes(CCity* pcCity, CCityTraffic* pcTraffic)
 	gcLogger.Info2(IntToString(iFound), " of ", IntToString(iAsked), " routes found, that leave the city ", IntToString(iOut), " times", NULL);
 	AssertInt(0, iWrong);
 	AssertInt(iAsked, iFound);
+	AssertTrue(iOut <= iFound / 2);		//Of a town this small many roads are only turned round on past its edge.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ways from one place to all others, looked for at once, are as long as each of them by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestReached(CDriveWays* pcWays, uint16 uiPlaces)
+{
+	uint16	uiFrom;
+	uint16	uiTo;
+	int32	iSame;
+	int32	iOther;
+
+	iSame = 0;
+	iOther = 0;
+	for (uiFrom = 3; uiFrom < uiPlaces; uiFrom += uiPlaces / 5)
+	{
+		for (uiTo = 0; uiTo < uiPlaces; uiTo += 5)
+		{
+			pcWays->GetRoutes()->ReachFrom(uiFrom);
+			if (pcWays->GetRoutes()->GetTicksReached(uiTo) == pcWays->GetRoutes()->GetTicks(uiFrom, uiTo))
+			{
+				iSame++;
+			}
+			else
+			{
+				iOther++;
+			}
+		}
+	}
+	AssertInt(0, iOther);
+	AssertTrue(iSame > 100);
 }
 
 
@@ -777,6 +812,7 @@ void TestDriveWays(void)
 	TestPlacesInRoads(&cCity, &cTraffic, &cPaths);
 	TestKerbsFree(&cTraffic);
 	TestRoutes(&cCity, &cTraffic);
+	TestReached(cTraffic.GetTrips()->GetDriveWays(), (uint16)cCity.GetGrid()->GetParking()->NumElements());
 	cTraffic.Kill();
 	cPaths.Kill();
 	TestTrips(&cCity);
