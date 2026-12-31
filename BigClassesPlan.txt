@@ -1,5 +1,5 @@
 Status: parked 2026-12-31 — every step is built but for three faults of step 19 that change pictures, which wait for the trees' plan (TreeLayersPlan.txt).
-Merged into both repositories' local main branches and not pushed
+Merged into both repositories' main branches and pushed
 Next: step 19's three faults that change pictures, once the trees' plan is done.
 
 # ProceduralLib and the big classes
