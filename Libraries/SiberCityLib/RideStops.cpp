@@ -20,8 +20,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include <string.h>
+#include "Carriers.h"
 #include "City.h"
 #include "CityRides.h"
+#include "CityTraffic.h"
 #include "RideStops.h"
 #include "LineBuilder.h"
 #include "LinePlanner.h"
@@ -33,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLATFORM_WAIT_FIRST	2		//Game cells along a platform from the stairs that people wait at,
 #define PLATFORM_WAIT_LAST	11
 #define PLATFORM_WAIT_DEEP	3		//and fine cells from its edge, at the least.
+#define BUS_DOOR_OUT		(5 * WALK_UNITS / 2)	//How far out of a bus's door they stand to step up into it: its side's at the kerb.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -311,7 +314,7 @@ SInt32Vec3 CRideStops::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint3
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where they get on and off.
+// Where they get on and off a train, at the platform's edge.  A bus's door is GetBusDoor.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 CRideStops::GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SInt32Vec2 sKeep)
@@ -321,13 +324,38 @@ SInt32Vec3 CRideStops::GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SIn
 	SInt32Vec2	sStep;
 
 	psStop = masStops.Get(uiStop);
-	if (psStop->uiPlatform == 0)
-	{
-		return mpcRides->GetPaths()->GetRoom()->GetSpot(sFoot, sKeep);
-	}
 	sPlace = GetTurn(uiStop, sFoot, RIDE_CLIMB - 1, uiWho, sKeep);
 	sStep = GetSideStep((ECitySide)psStop->uiFacing);
 	return SInt32Vec3(sPlace.x + sStep.x * PLATFORM_WAIT_DEEP * WALK_UNITS, sPlace.y + sStep.y * PLATFORM_WAIT_DEEP * WALK_UNITS, sPlace.z);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bus's front door where it is now, as high as its floor: whoever's got on is walked on from there (GetCarrierWalk).  And the pavement just
+// outside it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec3 GetFromBusDoor(SCityVehicle* psBus, int32 iOut)
+{
+	const SCarrier*	psCarrier;
+	SCarrierPlace	sDoor;
+
+	psCarrier = GetCarrier(VK_Bus);
+	memset(&sDoor, 0, sizeof(SCarrierPlace));
+	sDoor.iAlong = psCarrier->iDoor;
+	sDoor.iAcross = (int16)(psCarrier->iSide - iOut);
+	sDoor.iHigh = psCarrier->iFloor;
+	return GetCarrierPlace(&sDoor, psBus->sPlace, psBus->uiHeading);
+}
+SInt32Vec3 CRideStops::GetBusDoor(uint16 uiBus) { return GetFromBusDoor(mpcRides->GetTraffic()->GetVehicle(uiBus), 0); }
+SInt32Vec3 CRideStops::GetByBusDoor(uint16 uiBus)
+{
+	SInt32Vec3	sPlace;
+
+	sPlace = GetFromBusDoor(mpcRides->GetTraffic()->GetVehicle(uiBus), BUS_DOOR_OUT);
+	sPlace.z = mpcRides->GetPaths()->GetRoom()->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS);
+	return sPlace;
 }
 
 

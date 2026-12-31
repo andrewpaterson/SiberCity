@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define RIDE_OFF_TICKS		8	//One in this many of those who get off does on each tick.
+#define RIDE_ON_TICKS		8	//And of those who get on a bus, as they do that by one door.
 #define RIDE_CLEAR_TICKS	12	//From when someone's got off until others get on.
 #define RIDE_WAIT_MOST		2400	//Ticks that somebody stands at a stop until they walk after all.
 
@@ -158,11 +159,7 @@ void CWalkerRiding::Ride(SCityWalker* psWalker)
 		WaitFor(psWalker);
 		return;
 	case WK_GettingOn:
-		pcRides->GetVehicles()->Hold(psWalker->uiRide);
-		if ((mpcWalkers->Step(psWalker, mpcWalkers->GetPace(psWalker)) >= 0) || (pcRides->GetVehicles()->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide))
-		{
-			psWalker->uiLeg = WK_Riding;
-		}
+		GetOn(psWalker);
 		return;
 	case WK_Riding:
 		if (psWalker->bDozes)
@@ -183,9 +180,46 @@ void CWalkerRiding::Ride(SCityWalker* psWalker)
 		}
 		return;
 	default:
+		if (!pcRides->IsTrain(psLeg->uiLine))
+		{
+			pcRides->GetVehicles()->Hold(psWalker->uiRide);
+		}
 		GoDown(psWalker);
 		return;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To what they get on, which waits for them if it's a bus: along the pavement until they're outside its door, and then up into it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRiding::GetOn(SCityWalker* psWalker)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+
+	pcRides = mpcWalkers->GetRoutes()->GetRides();
+	psLeg = psWalker->GetLeg();
+	pcRides->GetVehicles()->Hold(psWalker->uiRide);
+	if (pcRides->GetVehicles()->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide)
+	{
+		psWalker->uiLeg = WK_Riding;
+		return;
+	}
+	if (mpcWalkers->Step(psWalker, mpcWalkers->GetPace(psWalker)) < 0)
+	{
+		return;
+	}
+	if (!pcRides->IsTrain(psLeg->uiLine) && (psWalker->uiStep == 0))
+	{
+		psWalker->uiStep++;
+		psWalker->sNext = pcRides->GetStops()->GetBusDoor(psWalker->uiRide);
+		mpcWalkers->Face(psWalker);
+		return;
+	}
+	psWalker->uiLeg = WK_Riding;
 }
 
 
@@ -229,6 +263,7 @@ void CWalkerRiding::WaitFor(SCityWalker* psWalker)
 	uint16		uiStop;
 	uint16		uiRide;
 	int32		iTurns;
+	bool		bTurn;
 
 	if (psWalker->bOnDuty)
 	{
@@ -255,13 +290,14 @@ void CWalkerRiding::WaitFor(SCityWalker* psWalker)
 	{
 		mpcWalkers->GetTurns()->Open(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick(), RIDE_CLEAR_TICKS);
 	}
-	if ((uiRide != CITY_NONE) && !mpcWalkers->GetTurns()->IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick()) && pcRides->GetVehicles()->GetOn(uiRide, CountParty(psWalker)))
+	bTurn = pcRides->IsTrain(psLeg->uiLine) || ((mpcWalkers->GetTick() + mpcWalkers->GetWho(psWalker)) % RIDE_ON_TICKS == 0);
+	if ((uiRide != CITY_NONE) && bTurn && !mpcWalkers->GetTurns()->IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick()) && pcRides->GetVehicles()->GetOn(uiRide, CountParty(psWalker)))
 	{
 		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
 		AddTaken(psWalker);
-		psWalker->sNext = pcRides->GetStops()->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+		psWalker->sNext = pcRides->IsTrain(psLeg->uiLine) ? pcRides->GetStops()->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), mpcWalkers->GetWho(psWalker), psWalker->sKeep) : pcRides->GetStops()->GetByBusDoor(uiRide);
 		mpcWalkers->Face(psWalker);
 	}
 	else
@@ -528,7 +564,7 @@ bool CWalkerRiding::IsOnDuty(uint16 uiWho) { return mpcWalkers->Get(uiWho)->bOnD
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They get off a few at a time, on to the pavement or on to a platform.
+// They get off a few at a time, down on to the pavement by a bus's door or on to a platform.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWalkerRiding::Leave(SCityWalker* psWalker)
@@ -541,9 +577,14 @@ void CWalkerRiding::Leave(SCityWalker* psWalker)
 	psLeg = psWalker->GetLeg();
 	pcRides->GetVehicles()->GetOff(psWalker->uiRide, psWalker->uiParty);
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo);
-	if (pcRides->GetStops()->NumTurns(uiStop) == 1)
+	if (!pcRides->IsTrain(psLeg->uiLine))
 	{
-		mpcWalkers->NextLeg(psWalker);
+		mpcWalkers->Settle(psWalker);
+		psWalker->uiLeg = WK_GettingOff;
+		psWalker->uiStep = 0;
+		psWalker->sPlace = pcRides->GetStops()->GetBusDoor(psWalker->uiRide);
+		psWalker->sNext = pcRides->GetStops()->GetByBusDoor(psWalker->uiRide);
+		mpcWalkers->Face(psWalker);
 		return;
 	}
 	psWalker->uiLeg = WK_GettingOff;

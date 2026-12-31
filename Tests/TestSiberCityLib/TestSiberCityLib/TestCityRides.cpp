@@ -490,8 +490,22 @@ static void TestAtKerb(STestRides* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far somebody who has just got on a bus that stands, or is about to get off it, is from its door.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetFarFromBusDoor(STestRides* psCity, SCityWalker* psWalker)
+{
+	SInt32Vec3	sDoor;
+
+	sDoor = psCity->cRides.GetStops()->GetBusDoor(psWalker->uiRide);
+	return GetWalkFar(sDoor, psWalker->sPlace) + abs(sDoor.z - psWalker->sPlace.z);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Many ride from stop to stop and on again, so that there are people to get off wherever others wait: nobody gets on until
-// they've all got off.
+// they've all got off.  They get on and off by the bus's own door, and are never put anywhere else.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestLettingOff(STestRides* psCity)
@@ -512,6 +526,10 @@ static void TestLettingOff(STestRides* psCity)
 	int32					iOff;
 	int32					iTooSoon;
 	int32					iCrowded;
+	int32					iByDoor;
+	int32					iElsewhere;
+	int32					iDown;
+	int32					iInRoad;
 	bool					bTooSoon;
 
 	cWalkers.Init();
@@ -527,6 +545,10 @@ static void TestLettingOff(STestRides* psCity)
 	iOff = 0;
 	iTooSoon = 0;
 	iCrowded = 0;
+	iByDoor = 0;
+	iElsewhere = 0;
+	iDown = 0;
+	iInRoad = 0;
 	for (iTicks = 0; iTicks < TEST_CROWD_TICKS; iTicks++)
 	{
 		for (ui = 0; ui < auiArrived.NumElements(); ui++)
@@ -545,6 +567,19 @@ static void TestLettingOff(STestRides* psCity)
 		{
 			psWalker = cWalkers.Get(uiWho);
 			iOff += ((auiLegs[uiWho] == WK_Riding) && (psWalker->uiLeg != WK_Riding)) ? 1 : 0;
+			if (((auiLegs[uiWho] == WK_GettingOn) && (psWalker->uiLeg == WK_Riding)) || ((auiLegs[uiWho] == WK_Riding) && (psWalker->uiLeg == WK_GettingOff)))
+			{
+				if (!psCity->cRides.IsTrain(psWalker->GetLeg()->uiLine) && psCity->cRides.GetVehicles()->IsStanding(psWalker->uiRide))
+				{
+					iByDoor++;
+					iElsewhere += (GetFarFromBusDoor(psCity, psWalker) != 0) ? 1 : 0;
+				}
+			}
+			if ((auiLegs[uiWho] == WK_GettingOff) && (psWalker->uiLeg == WK_Street))
+			{
+				iDown++;
+				iInRoad += (psCity->cCity.GetLayout()->GetGround(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) == CG_Pavement) ? 0 : 1;
+			}
 			if ((auiLegs[uiWho] == WK_AtStop) && (psWalker->uiLeg == WK_GettingOn))
 			{
 				iOn++;
@@ -572,6 +607,10 @@ static void TestLettingOff(STestRides* psCity)
 	AssertTrue(iOff > TEST_CROWD / 5);
 	AssertInt(0, iTooSoon);
 	AssertInt(0, iCrowded);
+	gcLogger.Info2(IntToString(iByDoor), " times by a bus's door and ", IntToString(iElsewhere), " elsewhere, ", IntToString(iDown), " down on the pavement and ", IntToString(iInRoad), " in the road", NULL);
+	AssertTrue(iByDoor > TEST_CROWD / 5);
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iInRoad);
 	for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
 	{
 		cWalkers.Stop(uiWho);

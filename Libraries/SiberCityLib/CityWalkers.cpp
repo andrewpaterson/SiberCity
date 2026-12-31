@@ -322,7 +322,7 @@ bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboar
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Getting on, or on their way from one stop to the next, as there's no way off until it stands at one.  Whoever has gone up to a
+// Getting on or off, or on their way from one stop to the next, as there's no way off until it stands at one.  Whoever has gone up to a
 // platform doesn't think better of it either, nor anybody who's got as far as what they drive, or drives a bus.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -335,7 +335,7 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || mcDriving.IsAtVehicle(psWalker) || mcRiding.IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->GetVehicles()->IsStanding(psWalker->uiRide));
+	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_GettingOff) || mcDriving.IsAtVehicle(psWalker) || mcRiding.IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->GetVehicles()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -1406,6 +1406,10 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	if ((psWalker->uiLeg == WK_FromVehicle) || ((psWalker->uiLeg == WK_Driving) && mpcDrives->IsUnderWay(psWalker->GetLeg()->uiLine)))
 	{
 		return psWalker->GetLeg()->sTo;		//There's no getting out before that.
+	}
+	if ((psWalker->uiLeg == WK_GettingOff) && !mcRiding.IsOnPlatform(psWalker))
+	{
+		return psWalker->GetLeg()->sTo;		//By the door of a bus.
 	}
 	if ((psWalker->uiLeg == WK_Waiting) || (psWalker->uiRoute == 0))
 	{

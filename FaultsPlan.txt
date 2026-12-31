@@ -99,6 +99,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 58 Buses at the kerb **[sure]**: `CTrafficBuses::StandAtStop` never moves the bus aside, so it stands on its lane's middle, 0.9 to 1.65 m out. Slide `iAside` to the kerb as it nears its call.
   Built 2026-12-31: a bus goes in to the kerb over its last cell and a half before a stop and out again as it leaves, and stays in its lane's middle where something's parked. A stop has no parking place from 2 cells behind it to 4 ahead. A bus that turns waits for one that's held up as it leaves the junction. The stress of 384 runs has vehicles touching in 2, and had in 4.
 - 59 Walking into the bus **[sure]**: `CRideStops::GetDoors` gives a pavement spot where riders vanish. Return the standing bus's front door, with a step up; leaving starts there. After 58.
+  Built 2026-12-31: people get on and off by the door that the bus has at its front: they walk to it, step up one after another and come down at it, and the bus waits for the last. TrafficStress's film takes bus, for a stop with people at it.
 
 ## Stage 7: things, shops and rubbish
 - 12 Containers and bags **[new]**, first: items only count now. One table of sizes, capacities for hands, bag, box, trolley, boot, van, and one `Fits()`. A container is an item holder that follows its carrier.

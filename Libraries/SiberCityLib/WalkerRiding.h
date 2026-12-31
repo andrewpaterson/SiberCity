@@ -73,6 +73,7 @@ protected:
 	void						WalkInstead(SCityWalker* psWalker);
 	void						WaitFor(SCityWalker* psWalker);
 	bool						ClimbToStop(SCityWalker* psWalker);
+	void						GetOn(SCityWalker* psWalker);
 	SCityWalker*				StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPlace sFoot);
 	void						WakePastStop(SCityWalker* psWalker, uint16 uiCall);
 	void						Leave(SCityWalker* psWalker);

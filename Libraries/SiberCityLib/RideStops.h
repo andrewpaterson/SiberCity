@@ -70,6 +70,8 @@ public:
 	int32		NumTurns(size uiStop);
 	SInt32Vec3	GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep);
 	SInt32Vec3	GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SInt32Vec2 sKeep);
+	SInt32Vec3	GetBusDoor(uint16 uiBus);
+	SInt32Vec3	GetByBusDoor(uint16 uiBus);
 	SInt32Vec2	GetPlatformCell(SRideStop* psStop, int32 iAcross, int32 iAlong);
 
 	bool		IsByBusStop(SInt32Vec2 sCell);
