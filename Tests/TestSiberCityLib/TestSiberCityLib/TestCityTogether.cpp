@@ -117,11 +117,11 @@ static void TestWalkingTogether(CCity* pcCity)
 			{
 				*auiHas.Get(uiWho) = 2;
 			}
-			for (ui = 0; pcWalkers->IsBeside(uiWho) && (ui < pcWalkers->NumAtSides()) && (pcWalkers->GetAtSide(ui) != uiWho); ui++)
+			for (ui = 0; pcWalkers->GetCompany()->IsBeside(uiWho) && (ui < pcWalkers->GetCompany()->NumAtSides()) && (pcWalkers->GetCompany()->GetAtSide(ui) != uiWho); ui++)
 			{
 			}
-			iUnlisted += (pcWalkers->IsBeside(uiWho) && (ui == pcWalkers->NumAtSides())) ? 1 : 0;
-			if (!pcWalkers->IsBeside(uiWho) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_Arrest) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_ArrestIdly))
+			iUnlisted += (pcWalkers->GetCompany()->IsBeside(uiWho) && (ui == pcWalkers->GetCompany()->NumAtSides())) ? 1 : 0;
+			if (!pcWalkers->GetCompany()->IsBeside(uiWho) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_Arrest) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_ArrestIdly))
 			{
 				*auiWith.Get(uiWho) = BEHAVIOUR_NONE;
 				*auiElsewhere.Get(uiWho) = 0;

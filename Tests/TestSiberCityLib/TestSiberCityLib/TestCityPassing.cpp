@@ -552,9 +552,9 @@ static void TestCityMeetings(CCity* pcCity)
 	for (iTick = 0; iTick < MEETINGS_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
-		for (ui = 0; ui < pcWalkers->NumBlocked(); ui++)
+		for (ui = 0; ui < pcWalkers->GetMeetings()->NumBlocked(); ui++)
 		{
-			psBlocked = pcWalkers->GetBlocked(ui);
+			psBlocked = pcWalkers->GetMeetings()->GetBlocked(ui);
 			iBlocked++;
 			iRunning = (pcWalkers->Get(psBlocked->uiWho)->bRunning != pcWalkers->Get(psBlocked->uiOther)->bRunning) ? 1 : 0;
 			iCalm += ((iRunning == 0) && ((pcPeople->GetMoods()->Get(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMoods()->Get(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMoods()->Get(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;

@@ -217,7 +217,7 @@ void CCityTogether::WaitFor(uint16 uiWho, uint16 uiOther)
 	{
 		return;
 	}
-	mpcPeople->GetWalkers()->WaitForOther(uiWho, uiOther);
+	mpcPeople->GetWalkers()->GetCompany()->WaitForOther(uiWho, uiOther);
 	psOne->uiWaited += TOGETHER_TICKS;
 	psOther->uiWaited += TOGETHER_TICKS;
 	psOne->uiWaits = mpcPeople->GetTicks();
@@ -292,12 +292,12 @@ void CCityTogether::Pass(void)
 			psCompany->sGoal = mpcPeople->GetWalkers()->Get(uiWho)->sGoal;
 			psCompany->uiWaited = 0;
 		}
-		if (mpcPeople->GetWalkers()->IsBeside(uiWho))
+		if (mpcPeople->GetWalkers()->GetCompany()->IsBeside(uiWho))
 		{
 			uiOther = mpcPeople->GetWalkers()->Get(uiWho)->uiBeside;
 			if (!IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && (!mpcPeople->GetWalkers()->IsWalking(uiOther) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->GetWalkers()->Get(uiOther)->bRunning || (mpcPeople->GetWalkers()->Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
 			{
-				mpcPeople->GetWalkers()->LeaveSide(uiWho);
+				mpcPeople->GetWalkers()->GetCompany()->LeaveSide(uiWho);
 				continue;
 			}
 			Get(uiOther)->uiLed = mpcPeople->GetTicks();
@@ -313,7 +313,7 @@ void CCityTogether::Pass(void)
 		uiOther = ((*mauiMay.Get(uiWho) != 0) && MayJoin(uiWho)) ? Find(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if (uiOther != BEHAVIOUR_NONE)
 		{
-			if (IsLeader(uiWho, uiOther) ? mpcPeople->GetWalkers()->WalkBeside(uiOther, uiWho) : mpcPeople->GetWalkers()->WalkBeside(uiWho, uiOther))
+			if (IsLeader(uiWho, uiOther) ? mpcPeople->GetWalkers()->GetCompany()->WalkBeside(uiOther, uiWho) : mpcPeople->GetWalkers()->GetCompany()->WalkBeside(uiWho, uiOther))
 			{
 				Get(uiWho)->uiLed = mpcPeople->GetTicks();
 				Get(uiOther)->uiLed = mpcPeople->GetTicks();
@@ -328,7 +328,7 @@ void CCityTogether::Pass(void)
 			psCompany->uiWaits = 0;
 			if (psCompany->uiLed != mpcPeople->GetTicks())
 			{
-				mpcPeople->GetWalkers()->SetPaceMost(uiWho, 0);
+				mpcPeople->GetWalkers()->GetCompany()->SetPaceMost(uiWho, 0);
 			}
 		}
 	}

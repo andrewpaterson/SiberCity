@@ -133,7 +133,7 @@ static void CheckEscorts(CCityBehaviour* pcPeople, CArrayTemplate<bool>* pabTher
 	{
 		psCase = pcPeople->GetCases()->Get(ui);
 		pbThere = pabThere->Get(psCase->uiWho);
-		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
+		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->GetCompany()->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
 		{
 			*pbThere = false;
 			continue;

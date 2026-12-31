@@ -283,7 +283,7 @@ static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 			if (psVehicle->uiKind == VK_Scooter)
 			{
 				iAstride++;
-				iBags += ((pcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) && !pcPeople->GetWalkers()->IsStowed(uiWho)) ? 1 : 0;
+				iBags += ((pcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) && !pcPeople->GetWalkers()->GetDriving()->IsStowed(uiWho)) ? 1 : 0;
 				iWrong += ((sShown.ePose == (EPersonPose)sPart.psCarrier->asPlaces[psCarried->uiPlace].uiPose) && (sShown.eCarried == TH_None)) ? 0 : 1;		//What they've with them is put away.
 			}
 			if (sPart.psCarrier->asPlaces[psCarried->uiPlace].bDriver)

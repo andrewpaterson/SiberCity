@@ -73,8 +73,8 @@ static void LookAtOrders(CCityBehaviour* pcPeople, STestFood* psSeen)
 		}
 		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && pcPeople->GetWalkers()->IsWalking(psOrder->uiCourier) && !pcPeople->GetWalkers()->IsAboard(psOrder->uiCourier) && (pcPeople->GetWalkers()->Get(psOrder->uiCourier)->uiLeg == WK_Street))
 		{
-			psSeen->iRan += pcPeople->GetWalkers()->IsRunning(psOrder->uiCourier) ? 1 : 0;
-			psSeen->iWalked += pcPeople->GetWalkers()->IsRunning(psOrder->uiCourier) ? 0 : 1;
+			psSeen->iRan += pcPeople->GetWalkers()->GetRoadside()->IsRunning(psOrder->uiCourier) ? 1 : 0;
+			psSeen->iWalked += pcPeople->GetWalkers()->GetRoadside()->IsRunning(psOrder->uiCourier) ? 0 : 1;
 		}
 	}
 	psSeen->uiIdle = uiIdle;

@@ -162,7 +162,6 @@ void CCityWalkers::Init(void)
 	mpcDrives = NULL;
 	masWalkers.Init();
 	mauiWalking.Init();
-	mauiAtSides.Init();
 	mauiWaiting.Init();
 	msShown.Init(0, 0);
 	miShownFar = -1;
@@ -170,16 +169,16 @@ void CCityWalkers::Init(void)
 	mcWayRooms.Init();
 	mcPassing.Init();
 	mcTurns.Init();
-	mcLifts.Init();
-	masStanders.Init();
-	masBlocked.Init();
-	masShoves.Init();
-	masTaken.Init();
 	mpcThreads = NULL;
 	masTold.Init();
 	masOthersInRoad.Init();
-	masRound.Init();
 	masOther.Init();
+	mcCompany.Init(this);
+	mcMeetings.Init(this);
+	mcLifts.Init(this);
+	mcRiding.Init(this);
+	mcDriving.Init(this);
+	mcRoadside.Init(this);
 }
 
 
@@ -192,23 +191,21 @@ void CCityWalkers::Kill(void)
 {
 	size	ui;
 
+	mcRoadside.Kill();
+	mcRiding.Kill();
+	mcLifts.Kill();
+	mcMeetings.Kill();
+	mcCompany.Kill();
 	for (ui = 0; ui < masWalkers.NumElements(); ui++)
 	{
 		masWalkers.Get(ui)->Kill();
 	}
-	masRound.Kill();
 	masOther.Kill();
 	masOthersInRoad.Kill();
 	masTold.Kill();
-	masTaken.Kill();
-	masShoves.Kill();
-	masBlocked.Kill();
-	masStanders.Kill();
-	mcLifts.Kill();
 	mcTurns.Kill();
 	mcPassing.Kill();
 	mauiWaiting.Kill();
-	mauiAtSides.Kill();
 	mauiWalking.Kill();
 	masWalkers.Kill();
 }
@@ -251,10 +248,7 @@ SCityWalker* CCityWalkers::Get(uint16 uiWho) { return masWalkers.Get(uiWho); }
 bool CCityWalkers::IsWalking(uint16 uiWho) { return Get(uiWho)->uiLeg != WK_None; }
 size CCityWalkers::NumWalking(void) const { return mauiWalking.NumElements(); }
 uint16 CCityWalkers::GetWalking(size ui) { return *mauiWalking.Get(ui); }
-size CCityWalkers::NumAtSides(void) const { return mauiAtSides.NumElements(); }
-uint16 CCityWalkers::GetAtSide(size ui) { return *mauiAtSides.Get(ui); }
-
-
+void CCityWalkers::AddWalking(uint16 uiWho) { mauiWalking.Add(&uiWho); }
 //////////////////////////////////////////////////////////////////////////
 //
 // What's watched: every game cell that's no further than iFar from a middle, each way.  Nothing is if it's less than
@@ -282,6 +276,7 @@ bool CCityWalkers::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsShown(SPlace sPlace) { return IsCellShown(GetPlaceCell(sPlace)); }
+bool CCityWalkers::IsAnyShown(void) { return miShownFar >= 0; }
 bool CCityWalkers::IsCellShown(SInt32Vec2 sCell) { return GetLongerWay(sCell, msShown) <= miShownFar; }
 
 
@@ -295,7 +290,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Climbing) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
+	return IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Climbing) || (mcCompany.IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (mcRiding.IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (mcDriving.IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
 }
 
 
@@ -309,7 +304,7 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	if (IsBeside(uiWho))
+	if (mcCompany.IsBeside(uiWho))
 	{
 		return IsCrossing(psWalker->uiBeside);
 	}
@@ -322,7 +317,7 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 // Where there's no stopping until they've got to the end of it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboard(uiWho) || IsOnStair(uiWho) || IsInCar(uiWho) || IsClimbing(uiWho); }
+bool CCityWalkers::IsBetween(uint16 uiWho) { return IsCrossing(uiWho) || IsAboard(uiWho) || mcMeetings.IsOnStair(uiWho) || mcLifts.IsInCar(uiWho) || IsClimbing(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -336,11 +331,11 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	if (IsBeside(uiWho))
+	if (mcCompany.IsBeside(uiWho))
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || mcDriving.IsAtVehicle(psWalker) || mcRiding.IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -390,11 +385,11 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->uiKnocked = 0;
 	psWalker->bStranger = false;
 	psWalker->sPassing.EndMeeting();
-	EndRoadside(psWalker);		//Their new way takes them up from it.
+	mcRoadside.End(psWalker);		//Their new way takes them up from it.
 	psWalker->uiPaceMost = 0;
 	psWalker->bStill = false;
 	psWalker->sPassing.uiHeldBy = PASS_NONE;
-	mauiWalking.Add(&uiWho);
+	AddWalking(uiWho);
 	mauiWaiting.Add(&uiWho);
 }
 
@@ -406,7 +401,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityWalkers::GetPace(SCityWalker* psWalker)
 {
-	if ((psWalker->uiPaceMost != 0) && !DoesRun(psWalker))
+	if ((psWalker->uiPaceMost != 0) && !mcRoadside.DoesRun(psWalker))
 	{
 		return Lesser(psWalker->uiPaceMost, psWalker->uiPace);
 	}
@@ -414,17 +409,15 @@ int32 CCityWalkers::GetPace(SCityWalker* psWalker)
 }
 int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker)
 {
-	if (!DoesRun(psWalker))
+	if (!mcRoadside.DoesRun(psWalker))
 	{
 		return psWalker->uiPace;
 	}
-	return (IsUrgent(psWalker) || (psWalker->uiHaste != HA_Jog)) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace * JOG_PERCENT / 100;
+	return (mcRoadside.IsUrgent(psWalker) || (psWalker->uiHaste != HA_Jog)) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace * JOG_PERCENT / 100;
 }
 void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 void CCityWalkers::SetShuns(uint16 uiWho, uint8 uiShuns) { Get(uiWho)->uiShuns = uiShuns; }
 void CCityWalkers::SetGoods(uint16 uiWho, bool bGoods) { Get(uiWho)->bGoods = bGoods; }
-void CCityWalkers::SetNoRides(uint16 uiWho, bool bNoRides) { Get(uiWho)->bNoRides = bNoRides; }
-CArrayTemplate<SRideTaken>* CCityWalkers::GetTaken(void) { return &masTaken; }
 bool CCityWalkers::IsStill(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStill; }
 void CCityWalkers::FaceWhat(uint16 uiWho, SInt32Vec3 sPlace) { FaceTo(Get(uiWho), sPlace); }
 
@@ -487,12 +480,12 @@ void CCityWalkers::Stop(uint16 uiWho)
 	{
 		mpcRoutes->GetRides()->GetOff(psWalker->uiRide, psWalker->uiParty);
 	}
-	LeaveDrive(psWalker);
-	if (IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen))
+	mcDriving.Leave(psWalker);
+	if (IsOnFoot(psWalker) || (mcCompany.IsBeside(uiWho) && !psWalker->bUnseen))
 	{
 		psWalker->iStopped = miTick;
 	}
-	if (IsBeside(uiWho))
+	if (mcCompany.IsBeside(uiWho))
 	{
 		Get(psWalker->uiBeside)->uiPaceMost = 0;
 		psWalker->uiBeside = PASS_NONE;
@@ -523,8 +516,6 @@ void CCityWalkers::Stop(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsThere(SCityWalker* psWalker) { return psWalker->uiRoute >= psWalker->asRoute.NumElements(); }
 bool CCityWalkers::IsOnFoot(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_Indoors) || (psWalker->uiLeg == WK_Street) || (psWalker->uiLeg == WK_Over)) && (psWalker->iHidden == 0); }
-bool CCityWalkers::IsOnRide(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding) || (psWalker->uiLeg == WK_GettingOff); }
-bool CCityWalkers::IsOnPlatform(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOff)) && mpcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine); }
 bool CCityWalkers::IsGoingOn(SCityWalker* psWalker) { return (psWalker->uiRoute > 0) ? IsOnFoot(psWalker) : psWalker->bGoingOn; }
 uint16 CCityWalkers::GetWho(SCityWalker* psWalker) { return (uint16)(psWalker - masWalkers.Get(0)); }
 
@@ -555,7 +546,7 @@ void CCityWalkers::Begin(uint16 uiWho)
 	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bNoRides, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
 	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho) || mpcDrives->HasGetaway(uiWho)))
 	{
-		DriveInstead(psWalker);
+		mcDriving.DriveInstead(psWalker);
 	}
 	StartLeg(psWalker, 0);
 }
@@ -576,7 +567,7 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 	psWalker->sPassing.uiState = PS_None;
 	psWalker->sLift.uiState = LR_None;
 	psWalker->sLift.uiTicks = 0;
-	EndRoadside(psWalker);
+	mcRoadside.End(psWalker);
 	if (IsThere(psWalker))
 	{
 		psWalker->iHidden = 0;
@@ -595,10 +586,10 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		StartClimb(psWalker);
 		return;
 	case RL_Ride:
-		StartRide(psWalker);
+		mcRiding.Start(psWalker);
 		return;
 	case RL_Drive:
-		StartDrive(psWalker);
+		mcDriving.Start(psWalker);
 		return;
 	default:
 		StartStreet(psWalker);
@@ -787,7 +778,7 @@ void CCityWalkers::LayWay(SCityWalker* psWalker, bool bSkipFirst)
 	{
 		psWalker->asWay.RemoveAt(0);	//Not back to where the game cell they're in is walked through.
 	}
-	CutAcross(psWalker);
+	mcRoadside.CutAcross(psWalker);
 	mcWayRooms.Straighten(psWalker);
 	psWalker->sNext = mcWayRooms.GetStreetSpot(psWalker, 0);
 	psWalker->sPassing.bRoadRuns = IsLineInRoad(psWalker);		//They get off the road first, if that's where they thought better of it.
@@ -849,27 +840,52 @@ bool CCityWalkers::GoAnotherWay(uint16 uiWho)
 			return false;
 		}
 	}
-	TakeWay(psWalker, sCell);
+	TakeWay(psWalker, sCell, &masOther);
 	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On along masOther from where they are, in sCell.
+// On along pasWay from where they are, in sCell.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell)
+void CCityWalkers::TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell, CArrayTemplate<SInt32Vec2>* pasWay)
 {
 	psWalker->GetLeg()->sFrom = GetStreetPlace(sCell);
 	psWalker->asWay.ReInit();
-	psWalker->asWay.InsertArrayAfterEnd(&masOther);
+	psWalker->asWay.InsertArrayAfterEnd(pasWay);
 	psWalker->uiStep = 0;
 	psWalker->asRoom.ReInit();
 	psWalker->uiRoom = 0;
 	psWalker->sPassing.uiState = PS_None;
 	LayWay(psWalker, true);
 	Face(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along pasRound from where they are, instead of the way that they were on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeRound(SCityWalker* psWalker, SPlace sFrom, CArrayTemplate<SIndoorStep>* pasRound)
+{
+	SIndoorStep	sStep;
+
+	sStep = MakeFootStep(sFrom);
+	psWalker->asIndoors.ReInit();
+	psWalker->asIndoors.Add(&sStep);
+	psWalker->asIndoors.InsertArrayAfterEnd(pasRound);
+	psWalker->GetLeg()->sFrom = sFrom;
+	psWalker->iStorey = sStep.iStorey;
+	psWalker->uiStep = 0;
+	psWalker->asRoom.ReInit();
+	psWalker->sPassing.EndMeeting();
+	psWalker->sPassing.uiHeldBy = PASS_NONE;
+	psWalker->sLift.uiState = LR_None;
+	psWalker->sLift.uiTicks = 0;
+	TakeIndoorStep(psWalker);
 }
 
 
@@ -1021,7 +1037,7 @@ void CCityWalkers::TurnOn(SCityWalker* psWalker)
 		return;
 	}
 	iRound = (psWalker->uiHeading + VEHICLE_HEADINGS - psWalker->uiTurned) % VEHICLE_HEADINGS;
-	if ((iRound == 0) || ((miTick % TURN_TICKS != 0) && !DoesRun(psWalker)))
+	if ((iRound == 0) || ((miTick % TURN_TICKS != 0) && !mcRoadside.DoesRun(psWalker)))
 	{
 		return;
 	}
@@ -1113,7 +1129,7 @@ void CCityWalkers::Walk(SCityWalker* psWalker, int32 iPace)
 	while ((iPace > 0) && !IsThere(psWalker) && IsOnFoot(psWalker))
 	{
 		iPace = Step(psWalker, iPace);
-		if ((iPace < 0) || WaitAtKerb(psWalker))
+		if ((iPace < 0) || mcRoadside.WaitAtKerb(psWalker))
 		{
 			return;
 		}
@@ -1207,7 +1223,7 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 	int32	iSkip;
 
 	uiWho = GetWho(psWalker);
-	if (IsBeside(uiWho))
+	if (mcCompany.IsBeside(uiWho))
 	{
 		return false;
 	}
@@ -1217,22 +1233,22 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 	}
 	while ((iTicks > 0) && !IsThere(psWalker))
 	{
-		if (IsOnRide(psWalker) && (iTicks > 1))
+		if (mcRiding.IsOnRide(psWalker) && (iTicks > 1))
 		{
-			iTicks -= SkipRide(psWalker, iTicks);
+			iTicks -= mcRiding.Skip(psWalker, iTicks);
 		}
-		else if (IsOnRide(psWalker))
+		else if (mcRiding.IsOnRide(psWalker))
 		{
-			Ride(psWalker);
+			mcRiding.Ride(psWalker);
 			iTicks--;
 		}
-		else if (IsAtVehicle(psWalker) && (iTicks > 1))
+		else if (mcDriving.IsAtVehicle(psWalker) && (iTicks > 1))
 		{
-			iTicks -= SkipDrive(psWalker, iTicks);
+			iTicks -= mcDriving.Skip(psWalker, iTicks);
 		}
-		else if (IsAtVehicle(psWalker))
+		else if (mcDriving.IsAtVehicle(psWalker))
 		{
-			Drive(psWalker);
+			mcDriving.Drive(psWalker);
 			iTicks--;
 		}
 		else if (psWalker->uiLeg == WK_Climbing)
@@ -1240,9 +1256,9 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 			Climb(psWalker);
 			iTicks--;
 		}
-		else if (bAmongOthers && IsInCar(uiWho))
+		else if (bAmongOthers && mcLifts.IsInCar(uiWho))
 		{
-			RideLift(psWalker);
+			mcLifts.Ride(psWalker);
 			iTicks--;
 		}
 		else if (psWalker->iHidden > 0)
@@ -1250,7 +1266,7 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 			iSkip = Lesser(psWalker->iHidden, iTicks);
 			psWalker->iHidden -= iSkip;
 			iTicks -= iSkip;
-			if ((psWalker->iHidden == 0) && (psWalker->uiLeg == WK_Indoors) && bAmongOthers && !StepOut(psWalker))
+			if ((psWalker->iHidden == 0) && (psWalker->uiLeg == WK_Indoors) && bAmongOthers && !mcLifts.StepOut(psWalker))
 			{
 				psWalker->iHidden = 1;
 			}
@@ -1263,7 +1279,7 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 		{
 			if (!bAmongOthers || !IsWatched(psWalker) || mcPassing.IsWalker(uiWho))
 			{
-				WalkAmong(psWalker);
+				mcMeetings.WalkAmong(psWalker);
 			}
 			iTicks--;
 		}
@@ -1301,12 +1317,12 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	}
 	mauiWaiting.RemoveRange(0, ui);
 
-	masBlocked.ReInit();
-	masShoves.ReInit();
-	masTaken.ReInit();
+	mcMeetings.Forget();
+	mcRoadside.Forget();
+	mcRiding.Forget();
 	if (miTick % PASS_LOOK_TICKS == 0)
 	{
-		LookAhead();
+		mcMeetings.LookAhead();
 	}
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
@@ -1317,9 +1333,9 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 		psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
 		PassBreath(psWalker);
 		TurnOn(psWalker);
-		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && IsAtCut(psWalker))
+		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && mcRoadside.IsAtCut(psWalker))
 		{
-			GoByCrossing(psWalker);
+			mcRoadside.GoByCrossing(psWalker);
 		}
 		if (bThere)
 		{
@@ -1329,19 +1345,9 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 			pauiArrived->Add(&uiWho);
 		}
 	}
-	mauiAtSides.ReInit();
-	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
-	{
-		uiWho = *mauiWalking.Get(ui - 1);
-		if (IsBeside(uiWho))
-		{
-			mauiAtSides.Add(&uiWho);
-			uiWalked = Get(uiWho)->uiWalked;
-			KeepBeside(uiWho);
-			Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Get(uiWho)->uiStood);
-		}
-	}
-	mcLifts.Tick(miTick);
+	mcCompany.Pass();
+
+	mcLifts.Tick();
 	TellTraffic();
 }
 
@@ -1358,7 +1364,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	size			ui;
 
 	psWalker = Get(uiWho);
-	if (IsBeside(uiWho) && IsWalking(psWalker->uiBeside))
+	if (mcCompany.IsBeside(uiWho) && IsWalking(psWalker->uiBeside))
 	{
 		sPlace = GetLinePlace(psWalker);
 		if (!psWalker->bUnseen && (GetPassFar(psWalker->GetLine(), Get(psWalker->uiBeside)->GetLine()) > BESIDE_CATCH) && (mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) || mpcWays->CanStand(sPlace)))
@@ -1385,7 +1391,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 			return sPlace;
 		}
 	}
-	if ((psWalker->uiLeg == WK_AtStop) && !IsOnPlatform(psWalker) && mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL))
+	if ((psWalker->uiLeg == WK_AtStop) && !mcRiding.IsOnPlatform(psWalker) && mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL))
 	{
 		return GetStreetPlace(GetWalkCell(psWalker->sPlace));
 	}
@@ -1526,11 +1532,11 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);
 	}
-	if (IsNearKerb(psWalker))
+	if (mcRoadside.IsNearKerb(psWalker))
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
-	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || IsOffKerb(psWalker) || mpcTraffic->IsDriven(psTold->sCell);
+	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->IsDriven(psTold->sCell);
 }
 
 
@@ -1572,21 +1578,6 @@ bool CCityWalkers::IsLineInRoad(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone who isn't on their way stands there, until ClearStanders.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWalkers::AddStander(uint16 uiWho, SInt32Vec3 sPlace)
-{
-	SStander*	psStander;
-
-	psStander = masStanders.Add();
-	psStander->uiWho = uiWho;
-	psStander->sPlace = sPlace;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // They're on the line there, not beside it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1619,31 +1610,13 @@ bool CCityWalkers::IsWatched(SCityWalker* psWalker) { return IsOnFoot(psWalker) 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they wait at, if they've stopped.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop) && !Get(uiWho)->bOnDuty; }
-bool CCityWalkers::IsGettingIn(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_GettingIn); }
-bool CCityWalkers::IsStowed(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStowed; }
-bool CCityWalkers::IsInVehicle(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_Driving); }
-bool CCityWalkers::IsAtPlatform(uint16 uiWho) { return IsWalking(uiWho) && IsOnPlatform(Get(uiWho)); }
-bool CCityWalkers::IsByLift(uint16 uiWho) { return IsWalking(uiWho) && (FindLift(Get(uiWho)) != NULL); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Where the line that they follow has them.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityWalkers::GetLinePlace(SCityWalker* psWalker) { return MakeCityPlace(GetWalkFine(psWalker->GetLine()), psWalker->iStorey); }
 void CCityWalkers::SetKeep(uint16 uiWho, int32 iKeep) { Get(uiWho)->sPassing.iKeep = (int16)iKeep; }
-void CCityWalkers::ClearStanders(void) { masStanders.ReInit(); }
 void CCityWalkers::AddInRoad(SInt32Vec2 sPlace) { masOthersInRoad.Add(&sPlace); }
 CCityPassing* CCityWalkers::GetPassing(void) { return &mcPassing; }
-size CCityWalkers::NumBlocked(void) const { return masBlocked.NumElements(); }
-SBlocked* CCityWalkers::GetBlocked(size uiBlocked) { return masBlocked.Get(uiBlocked); }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // They're on their way and aren't getting anywhere.  Whoever waits for somebody but runs out of something's way is.  Whoever's beside somebody goes as that one does, whatever they were
@@ -1655,9 +1628,38 @@ bool CCityWalkers::IsStood(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	if (IsBeside(uiWho))
+	if (mcCompany.IsBeside(uiWho))
 	{
 		return psWalker->uiStood >= STOOD_TICKS;
 	}
-	return (psWalker->uiStood >= STOOD_TICKS) || ((psWalker->uiPaceMost == PACE_WAITS) && !IsRunning(uiWho)) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
+	return (psWalker->uiStood >= STOOD_TICKS) || ((psWalker->uiPaceMost == PACE_WAITS) && !mcRoadside.IsRunning(uiWho)) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What its parts work with.
+//
+//////////////////////////////////////////////////////////////////////////
+CFootPaths* CCityWalkers::GetPaths(void) { return mpcPaths; }
+CIndoorWays* CCityWalkers::GetWays(void) { return mpcWays; }
+CCityRoutes* CCityWalkers::GetRoutes(void) { return mpcRoutes; }
+CCityTraffic* CCityWalkers::GetTraffic(void) { return mpcTraffic; }
+CCityDrives* CCityWalkers::GetDrives(void) { return mpcDrives; }
+CWayRooms* CCityWalkers::GetWayRooms(void) { return &mcWayRooms; }
+CDoorTurns* CCityWalkers::GetTurns(void) { return &mcTurns; }
+CWalkerCompany* CCityWalkers::GetCompany(void) { return &mcCompany; }
+CWalkerMeetings* CCityWalkers::GetMeetings(void) { return &mcMeetings; }
+CWalkerLifts* CCityWalkers::GetLifts(void) { return &mcLifts; }
+CWalkerRiding* CCityWalkers::GetRiding(void) { return &mcRiding; }
+CWalkerDriving* CCityWalkers::GetDriving(void) { return &mcDriving; }
+CWalkerRoadside* CCityWalkers::GetRoadside(void) { return &mcRoadside; }
+int32 CCityWalkers::GetTick(void) { return miTick; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::SetDrives(CCityDrives* pcDrives) { mpcDrives = pcDrives; }

@@ -211,7 +211,7 @@ bool CCityTalks::CanStopToTalk(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
-	return mpcPeople->IsWell(uiWho) && mpcPeople->GetWalkers()->IsWalking(uiWho) && mpcPeople->GetWalkers()->IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mpcPeople->GetWalkers()->IsShown(mpcPeople->GetWalkers()->GetPlace(uiWho)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !psWalker->bStill && !mpcPeople->GetWalkers()->IsInRoad(uiWho) && !IsTalking(uiWho) &&
+	return mpcPeople->IsWell(uiWho) && mpcPeople->GetWalkers()->IsWalking(uiWho) && mpcPeople->GetWalkers()->IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mpcPeople->GetWalkers()->IsShown(mpcPeople->GetWalkers()->GetPlace(uiWho)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !psWalker->bStill && !mpcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho) && !IsTalking(uiWho) &&
 		(mpcPeople->GetTicks() >= Get(uiWho)->uiNext) && mpcPeople->IsGoing(uiWho) && (mpcPeople->GetOnlookers()->Get(uiWho)->uiDoes == OL_Nothing) && mpcPeople->GetOnlookers()->HasTimeToStand(uiWho);
 }
 

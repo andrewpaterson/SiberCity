@@ -164,8 +164,8 @@ bool CCityCases::SeatHeld(SCase* psCase)
 	{
 		return false;
 	}
-	mpcPeople->GetWalkers()->SetPaceMost(uiWho, 0);		//Neither waits for the other on the way.
-	mpcPeople->GetWalkers()->SetPaceMost(psCase->uiOfficer, 0);
+	mpcPeople->GetWalkers()->GetCompany()->SetPaceMost(uiWho, 0);		//Neither waits for the other on the way.
+	mpcPeople->GetWalkers()->GetCompany()->SetPaceMost(psCase->uiOfficer, 0);
 	if (mpcPeople->GetTicks() % HELD_LOOKS == 0)
 	{
 		mpcPeople->GetChildren()->TurnTo(uiVehicle, uiWho);
@@ -246,5 +246,5 @@ uint16 CCityCases::FindFetcher(SPlace sPlace)
 // Not in a car on the road, nor on a bus or a train between stops.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityCases::MayBeCaught(uint16 uiWho) { return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (!mpcPeople->GetWalkers()->IsAboard(uiWho) && !mpcPeople->GetWalkers()->IsInVehicle(uiWho)); }
+bool CCityCases::MayBeCaught(uint16 uiWho) { return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (!mpcPeople->GetWalkers()->IsAboard(uiWho) && !mpcPeople->GetWalkers()->GetDriving()->IsInVehicle(uiWho)); }
 

@@ -494,7 +494,7 @@ void CCityVisitors::ComeIn(SCityVisitor* psVisitor)
 	}
 	uiPlatform = FindPlatform(psVisitor);
 	uiTrain = (uiPlatform != CITY_NONE) ? mpcRides->FindComingIn(mpcRides->GetPlatformLine(uiPlatform)) : (uint16)CITY_NONE;
-	if ((uiTrain != CITY_NONE) && mpcPeople->GetWalkers()->ComeIn(psVisitor->uiWho, uiPlatform, uiTrain))
+	if ((uiTrain != CITY_NONE) && mpcPeople->GetWalkers()->GetRiding()->ComeIn(psVisitor->uiWho, uiPlatform, uiTrain))
 	{
 		Arrive(psVisitor);
 		psVisitor->uiVisit = VS_Coming;
@@ -516,7 +516,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 	uint16				uiLine;
 
 	uiWho = psVisitor->uiWho;
-	if (mpcPeople->GetWalkers()->HasLeftCity(uiWho))
+	if (mpcPeople->GetWalkers()->GetRiding()->HasLeftCity(uiWho))
 	{
 		GoAway(psVisitor);
 		return;
@@ -539,7 +539,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 	uiLine = mpcRides->GetPlatformLine(uiPlatform);
 	if (!mpcRides->IsOver(uiLine, mpcRides->FindCall(uiLine, uiPlatform), mpcRides->FindCall(uiLine, uiPlatform)))
 	{
-		mpcPeople->GetWalkers()->LeaveCity(uiWho, uiPlatform, GetStreetPlace(sFoot));
+		mpcPeople->GetWalkers()->GetRiding()->LeaveCity(uiWho, uiPlatform, GetStreetPlace(sFoot));
 	}
 }
 

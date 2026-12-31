@@ -307,7 +307,7 @@ static void TestLiftsWatched(CCity* pcCity)
 	{
 		pSimulation->Tick();
 	}
-	AssertSize(0, pcWalkers->GetLifts()->NumCars());
+	AssertSize(0, pcWalkers->GetLifts()->GetCars()->NumCars());
 	pcPeople->SetShown(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), pcCity->GetGrid()->GetWidth());
 	for (iTick = 0; iTick < TEST_LIFT_TICKS; iTick++)
 	{
@@ -315,7 +315,7 @@ static void TestLiftsWatched(CCity* pcCity)
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psWalker = pcWalkers->Get(uiWho);
-			if (!pcWalkers->IsInCar(uiWho))
+			if (!pcWalkers->GetLifts()->IsInCar(uiWho))
 			{
 				if ((*aiTo.Get(uiWho) >= 0) && (psWalker->uiLeg == WK_Indoors) && pcWalkers->IsSeen(uiWho))
 				{
@@ -323,16 +323,16 @@ static void TestLiftsWatched(CCity* pcCity)
 					iElsewhere += (psWalker->iStorey != *aiTo.Get(uiWho)) ? 1 : 0;
 				}
 				*aiTo.Get(uiWho) = -1;
-				*aiWaited.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && pcWalkers->IsByLift(uiWho)) ? *aiWaited.Get(uiWho) + 1 : 0;
+				*aiWaited.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && pcWalkers->GetLifts()->IsBy(uiWho)) ? *aiWaited.Get(uiWho) + 1 : 0;
 				iWaited = Greater(iWaited, *aiWaited.Get(uiWho));
 				continue;
 			}
 			*aiWaited.Get(uiWho) = 0;
 			*aiTo.Get(uiWho) = psWalker->asIndoors.Get(psWalker->uiStep)->iStorey;
-			psCar = pcWalkers->GetLifts()->GetCar(psWalker->sLift.uiCar);
+			psCar = pcWalkers->GetLifts()->GetCars()->GetCar(psWalker->sLift.uiCar);
 			iWrong += ((psCar->uiPlaces & (1 << psWalker->sLift.uiPlace)) != 0) ? 0 : 1;
 			iWrong += (psCar->uiCore == psWalker->asIndoors.Get(psWalker->uiStep)->uiCore) ? 0 : 1;
-			if (pcWalkers->FindInLift(uiWho, 0, &sWalk))
+			if (pcWalkers->GetLifts()->FindIn(uiWho, 0, &sWalk))
 			{
 				iSeen++;
 				iWrong += (((psCar->uiState != LC_Shut) || psCar->bGlass) && (psCar->iStorey == sWalk.iStorey) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.iStorey == sWalk.iStorey)) ? 0 : 1;
@@ -359,7 +359,7 @@ static void TestLiftsWatched(CCity* pcCity)
 	iWrong = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iWrong += pcWalkers->IsInCar(uiWho) ? 1 : 0;
+		iWrong += pcWalkers->GetLifts()->IsInCar(uiWho) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	aiWaited.Kill();

@@ -106,7 +106,7 @@ void CCityWaiting::PassSmokes(void)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiWho = mpcPeople->GetWalkers()->GetWalking(ui);
-		if (!mpcPeople->GetWalkers()->IsAtStop(uiWho) || !mpcPeople->GetWalkers()->IsSeen(uiWho))
+		if (!mpcPeople->GetWalkers()->GetRiding()->IsAtStop(uiWho) || !mpcPeople->GetWalkers()->IsSeen(uiWho))
 		{
 			continue;
 		}
@@ -141,12 +141,12 @@ void CCityWaiting::Pass(void)
 			continue;
 		}
 		psMood = mpcPeople->GetMoods()->Get(uiWho);
-		if (!mpcPeople->GetWalkers()->IsHeldUp(uiWho))
+		if (!mpcPeople->GetWalkers()->GetMeetings()->IsHeldUp(uiWho))
 		{
 			psMood->uiWaited = (uint16)((psMood->uiWaited > 0) ? psMood->uiWaited - 1 : 0);
 			continue;
 		}
-		psMood->uiWaited = (uint16)(psMood->uiWaited + (mpcPeople->GetWalkers()->IsBehindBlocked(uiWho) ? 2 : 1));		//Two who argue are twice the nuisance.
+		psMood->uiWaited = (uint16)(psMood->uiWaited + (mpcPeople->GetWalkers()->GetMeetings()->IsBehindBlocked(uiWho) ? 2 : 1));		//Two who argue are twice the nuisance.
 		uiPatience = GetPatience(uiWho);
 		if ((psMood->uiWaited >= uiPatience) && ((psMood->uiWaited >= uiPatience * PATIENCE_AHEAD) || IsLastInLine(uiWho)))
 		{
@@ -200,7 +200,7 @@ bool CCityWaiting::IsLastInLine(uint16 uiWho)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiOther = mpcPeople->GetWalkers()->GetWalking(ui);
-		if ((mpcPeople->GetWalkers()->Get(uiOther)->sPassing.uiHeldBy == uiWho) && (uiOther != uiWho) && mpcPeople->GetWalkers()->IsHeldUp(uiOther))
+		if ((mpcPeople->GetWalkers()->Get(uiOther)->sPassing.uiHeldBy == uiWho) && (uiOther != uiWho) && mpcPeople->GetWalkers()->GetMeetings()->IsHeldUp(uiOther))
 		{
 			return false;
 		}
@@ -251,11 +251,11 @@ void CCityWaiting::GiveUp(uint16 uiWho)
 	}
 	psJam = GetJam(uiWho);
 	sBefore = *psJam;
-	psJam->bOnStair = mpcPeople->GetWalkers()->IsOnStair(uiBy) || mpcPeople->GetWalkers()->IsOnStair(uiWho);
+	psJam->bOnStair = mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiBy) || mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiWho);
 	psJam->sTurned = mpcPeople->GetWalkers()->GetPlace(uiWho);
 	psJam->sBlocked = mpcPeople->GetWalkers()->GetPlace(uiBy);
 	psJam->sGoal = mpcPeople->GetWalkers()->Get(uiWho)->sGoal;
-	if (mpcPeople->GetWalkers()->GoRound(uiWho, uiBy))
+	if (mpcPeople->GetWalkers()->GetMeetings()->GoRound(uiWho, uiBy))
 	{
 		psJam->bAvoided = false;
 		mpcPeople->GetMoods()->Set(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
@@ -304,7 +304,7 @@ void CCityWaiting::PassJam(uint16 uiWho)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiOther = mpcPeople->GetWalkers()->GetWalking(ui);
-		if (mpcPeople->GetWalkers()->IsHeldUp(uiOther) && (abs(mpcPeople->GetWalkers()->Get(uiOther)->iStorey - GetPlaceStorey(psJam->sBlocked)) <= 1) &&
+		if (mpcPeople->GetWalkers()->GetMeetings()->IsHeldUp(uiOther) && (abs(mpcPeople->GetWalkers()->Get(uiOther)->iStorey - GetPlaceStorey(psJam->sBlocked)) <= 1) &&
 			(abs(mpcPeople->GetWalkers()->Get(uiOther)->sPlace.x - sFine.x * WALK_UNITS) < JAM_NEAR) && (abs(mpcPeople->GetWalkers()->Get(uiOther)->sPlace.y - sFine.y * WALK_UNITS) < JAM_NEAR))
 		{
 			iHeld++;

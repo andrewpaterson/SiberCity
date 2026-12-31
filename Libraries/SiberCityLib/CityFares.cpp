@@ -76,7 +76,7 @@ void CCityBehaviour::PayFares(void)
 	uint16						uiFare;
 	size						ui;
 
-	pasTaken = mcWalkers.GetTaken();
+	pasTaken = mcWalkers.GetRiding()->GetTaken();
 	for (ui = 0; ui < pasTaken->NumElements(); ui++)
 	{
 		psTaken = pasTaken->Get(ui);

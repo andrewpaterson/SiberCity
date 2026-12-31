@@ -144,15 +144,15 @@ EPickPlace CCityCrimes::GetPickPlace(uint16 uiWho)
 	if (mpcPeople->GetWalkers()->IsWalking(uiWho))
 	{
 		psWalker = mpcPeople->GetWalkers()->Get(uiWho);
-		if (mpcPeople->GetWalkers()->IsRiding(uiWho))
+		if (mpcPeople->GetWalkers()->GetRiding()->IsRiding(uiWho))
 		{
 			return PK_Aboard;
 		}
-		if (mpcPeople->GetWalkers()->IsAtPlatform(uiWho))
+		if (mpcPeople->GetWalkers()->GetRiding()->IsAtPlatform(uiWho))
 		{
-			return mpcPeople->GetWalkers()->IsWaitingUp(uiWho) ? PK_Platform : PK_Num;
+			return mpcPeople->GetWalkers()->GetRiding()->IsWaitingUp(uiWho) ? PK_Platform : PK_Num;
 		}
-		if (mpcPeople->GetWalkers()->IsAtStop(uiWho))
+		if (mpcPeople->GetWalkers()->GetRiding()->IsAtStop(uiWho))
 		{
 			return PK_Stop;
 		}
@@ -226,7 +226,7 @@ int32 CCityCrimes::GetEasyToRob(uint16 uiWho)
 {
 	bool	bDozes;
 
-	bDozes = mpcPeople->GetWalkers()->IsRiding(uiWho) && mpcPeople->GetWalkers()->Get(uiWho)->bDozes;
+	bDozes = mpcPeople->GetWalkers()->GetRiding()->IsRiding(uiWho) && mpcPeople->GetWalkers()->Get(uiWho)->bDozes;
 	return ((mpcPeople->GetVisitors()->Find(uiWho) != NULL) ? PICK_EASY : 0) + (bDozes ? PICK_EASY : 0) + (mpcPeople->GetBuskers()->IsHeardAt(mpcPeople->GetWhereabouts(uiWho)) ? PICK_EASY : 0);
 }
 
@@ -273,11 +273,11 @@ bool CCityCrimes::IsBesideThere(uint16 uiWho, uint16 uiOther)
 
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
 	psOther = mpcPeople->GetWalkers()->Get(uiOther);
-	if (mpcPeople->GetWalkers()->IsRidingWith(uiWho, uiOther))
+	if (mpcPeople->GetWalkers()->GetRiding()->IsRidingWith(uiWho, uiOther))
 	{
 		return true;
 	}
-	return mpcPeople->GetWalkers()->IsWaitingUp(uiWho) && mpcPeople->GetWalkers()->IsWaitingUp(uiOther) && (psOther->iStorey == psWalker->iStorey) && (GetCellsApart(GetWalkCell(psOther->sPlace), GetWalkCell(psWalker->sPlace)) <= PICK_BESIDE_FAR);
+	return mpcPeople->GetWalkers()->GetRiding()->IsWaitingUp(uiWho) && mpcPeople->GetWalkers()->GetRiding()->IsWaitingUp(uiOther) && (psOther->iStorey == psWalker->iStorey) && (GetCellsApart(GetWalkCell(psOther->sPlace), GetWalkCell(psWalker->sPlace)) <= PICK_BESIDE_FAR);
 }
 
 
@@ -296,7 +296,7 @@ uint16 CCityCrimes::FindPickerBeside(uint16 uiWho)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiBy = mpcPeople->GetWalkers()->GetWalking(ui);
-		if (IsBesideThere(uiWho, uiBy) && !mpcPeople->GetWalkers()->Get(uiBy)->bDozes && !mpcPeople->GetWalkers()->IsBeside(uiBy) && (mpcPeople->GetVisitors()->Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !mpcPeople->GetChildren()->HasAlong(uiBy))
+		if (IsBesideThere(uiWho, uiBy) && !mpcPeople->GetWalkers()->Get(uiBy)->bDozes && !mpcPeople->GetWalkers()->GetCompany()->IsBeside(uiBy) && (mpcPeople->GetVisitors()->Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !mpcPeople->GetChildren()->HasAlong(uiBy))
 		{
 			uiBest = uiBy;
 		}
@@ -332,7 +332,7 @@ uint16 CCityCrimes::FindWitnessBeside(uint16 uiWho, uint16 uiAgainst)
 // Off at the next stop, or down from the platform, and on foot from there.  That's where the police run after them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityCrimes::SlipAway(uint16 uiWho, uint16) { mpcPeople->GetWalkers()->GetOffNext(uiWho); }
+void CCityCrimes::SlipAway(uint16 uiWho, uint16) { mpcPeople->GetWalkers()->GetRiding()->GetOffNext(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////

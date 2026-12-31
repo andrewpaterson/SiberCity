@@ -176,7 +176,7 @@ void CCityMoods::Meet(uint16 uiWho, uint16 uiOther)
 		uiRunner = mpcPeople->GetWalkers()->Get(uiWho)->bRunning ? uiWho : uiOther;
 		uiGives = (uiRunner == uiWho) ? uiOther : uiWho;
 		Set(uiGives, CMO_Cowed, uiRunner, 0);
-		mpcPeople->GetWalkers()->GiveWay(uiGives, uiRunner);
+		mpcPeople->GetWalkers()->GetMeetings()->GiveWay(uiGives, uiRunner);
 		return;
 	}
 	auiWhos[0] = uiWho;
@@ -199,7 +199,7 @@ void CCityMoods::Meet(uint16 uiWho, uint16 uiOther)
 	}
 	else if (!abAngry[0] && !abAngry[1])
 	{
-		i = (mpcPeople->GetWalkers()->GetFarBack(uiWho, uiOther) <= mpcPeople->GetWalkers()->GetFarBack(uiOther, uiWho)) ? 0 : 1;
+		i = (mpcPeople->GetWalkers()->GetMeetings()->GetFarBack(uiWho, uiOther) <= mpcPeople->GetWalkers()->GetMeetings()->GetFarBack(uiOther, uiWho)) ? 0 : 1;
 	}
 	else
 	{
@@ -209,7 +209,7 @@ void CCityMoods::Meet(uint16 uiWho, uint16 uiOther)
 	sQuarrel.uiOther = auiWhos[1 - i];
 	sQuarrel.uiTicks = (uint16)iTicks;
 	masQuarrels.Add(&sQuarrel);
-	mpcPeople->GetWalkers()->SetBlockedFor(uiWho, uiOther, iTicks + STARE_TICKS);
+	mpcPeople->GetWalkers()->GetMeetings()->SetBlockedFor(uiWho, uiOther, iTicks + STARE_TICKS);
 	for (i = 0; i < 2; i++)
 	{
 		Set(auiWhos[i], (uint8)(abAngry[i] ? (uint8)CMO_Angry : (uint8)CMO_Cowed), auiWhos[1 - i], (uint32)iTicks);
@@ -244,10 +244,10 @@ void CCityMoods::PassQuarrels(void)
 		if (sQuarrel.bFight && mpcPeople->GetWalkers()->IsWalking(sQuarrel.uiOther) && mpcPeople->GetFights()->Start(sQuarrel.uiOther, sQuarrel.uiWho))
 		{
 			mpcPeople->Follow(sQuarrel.uiOther);
-			mpcPeople->GetWalkers()->SetBlockedFor(sQuarrel.uiWho, sQuarrel.uiOther, FIGHT_HELD);
+			mpcPeople->GetWalkers()->GetMeetings()->SetBlockedFor(sQuarrel.uiWho, sQuarrel.uiOther, FIGHT_HELD);
 			continue;
 		}
-		mpcPeople->GetWalkers()->GiveWay(sQuarrel.uiWho, sQuarrel.uiOther);
+		mpcPeople->GetWalkers()->GetMeetings()->GiveWay(sQuarrel.uiWho, sQuarrel.uiOther);
 	}
 }
 
@@ -264,9 +264,9 @@ void CCityMoods::PassPushes(void)
 	SBlocked		sShove;
 	size			ui;
 
-	for (ui = 0; ui < mpcPeople->GetWalkers()->NumShoves(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->GetRoadside()->NumShoves(); ui++)
 	{
-		sShove = *mpcPeople->GetWalkers()->GetShove(ui);
+		sShove = *mpcPeople->GetWalkers()->GetRoadside()->GetShove(ui);
 		mpcPeople->Resent(sShove.uiOther, sShove.uiWho, PUSHED_RESENTED, CTR_Quarrel);
 		Set(sShove.uiOther, CMO_Pushed, sShove.uiWho, 0);
 		if ((GetScaleSide(mpcPeople->GetCreature(sShove.uiOther)->uiScales, CSC_Calm) == SS_Second) && (mpcPeople->Random(1, PUSHED_ONE_IN) == 1))
@@ -281,7 +281,7 @@ void CCityMoods::PassPushes(void)
 	for (ui = masPushed.NumElements(); ui > 0; ui--)
 	{
 		sPushed = *masPushed.Get(ui - 1);
-		if (mpcPeople->GetWalkers()->Confront(sPushed.uiWho, sPushed.uiOther) || (--masPushed.Get(ui - 1)->uiTicks == 0))
+		if (mpcPeople->GetWalkers()->GetRoadside()->Confront(sPushed.uiWho, sPushed.uiOther) || (--masPushed.Get(ui - 1)->uiTicks == 0))
 		{
 			masPushed.RemoveAt(ui - 1, false);
 		}

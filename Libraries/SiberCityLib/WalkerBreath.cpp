@@ -89,7 +89,7 @@ void CCityWalkers::PassBreath(SCityWalker* psWalker)
 {
 	int32	iBy;
 
-	iBy = ((psWalker->uiStood > 0) || !IsOnFoot(psWalker)) ? BREATH_STAND : (DoesRun(psWalker) ? -BREATH_RUN : BREATH_WALK);
+	iBy = ((psWalker->uiStood > 0) || !IsOnFoot(psWalker)) ? BREATH_STAND : (mcRoadside.DoesRun(psWalker) ? -BREATH_RUN : BREATH_WALK);
 	AddBreath(psWalker, iBy);
 	psWalker->iBreathAt = miTick;
 }

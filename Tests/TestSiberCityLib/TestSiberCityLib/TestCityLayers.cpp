@@ -362,7 +362,7 @@ static void TestLivedIn(CCity* pcCity)
 	uiPeople = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiPeople += ((pcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_AtStop) && !pcPeople->GetWalkers()->IsOnDuty(uiWho)) ? 1 : 0;
+		uiPeople += ((pcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_AtStop) && !pcPeople->GetWalkers()->GetRiding()->IsOnDuty(uiWho)) ? 1 : 0;
 	}
 	for (i = 0; i < (int32)pcCity->GetBuses()->NumStops(); i++)
 	{

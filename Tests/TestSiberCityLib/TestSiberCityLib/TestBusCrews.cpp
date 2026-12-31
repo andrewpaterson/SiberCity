@@ -149,7 +149,7 @@ static int32 CountBuses(CCitySimulation* pcSimulation, int32* piWrong)
 			*piWrong += (psBus->uiService == SV_Empty) ? 0 : 1;		//It's on its way to them.
 			continue;
 		}
-		*piWrong += (pcPeople->GetWalkers()->GetWheel(uiDriver) == ui) ? 0 : 1;
+		*piWrong += (pcPeople->GetWalkers()->GetRiding()->GetWheel(uiDriver) == ui) ? 0 : 1;
 		*piWrong += pcPeople->GetWalkers()->IsAboard(uiDriver) ? 0 : 1;
 		*piWrong += (pcCrews->FindDutyOf(uiDriver) != NULL) ? 0 : 1;
 		*piWrong += (!pcPeople->GetWork()->IsDue(uiDriver, 0) || (psBus->uiService == SV_Running)) ? 0 : 1;
@@ -257,7 +257,7 @@ static void TestBusesAtNight(CCity* pcCity)
 	iRiding = 0;
 	for (uiWho = 0; uiWho < pSimulation->GetBehaviour()->NumWhos(); uiWho++)
 	{
-		iRiding += (pcWalkers->GetWheel(uiWho) != CITY_NONE) ? 1 : 0;
+		iRiding += (pcWalkers->GetRiding()->GetWheel(uiWho) != CITY_NONE) ? 1 : 0;
 		iRiding += ((pcWalkers->Get(uiWho)->uiLeg == WK_Riding) && (pcWalkers->Get(uiWho)->uiRide < pSimulation->GetTraffic()->NumVehicles())) ? 1 : 0;
 	}
 	AssertInt(0, iRiding);

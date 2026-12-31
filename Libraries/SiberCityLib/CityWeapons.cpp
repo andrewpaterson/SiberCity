@@ -339,7 +339,7 @@ bool CCityWeapons::MayTakeFright(uint16 uiWho)
 		return false;
 	}
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
-	return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (((psWalker->uiLeg == WK_Hidden) || mpcPeople->GetWalkers()->IsOnFoot(psWalker)) && (psWalker->uiLeg != WK_Over) && !mpcPeople->GetWalkers()->IsCrossing(uiWho) && !mpcPeople->GetWalkers()->IsInRoad(uiWho) && !mpcPeople->GetWalkers()->IsOnStair(uiWho));
+	return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (((psWalker->uiLeg == WK_Hidden) || mpcPeople->GetWalkers()->IsOnFoot(psWalker)) && (psWalker->uiLeg != WK_Over) && !mpcPeople->GetWalkers()->IsCrossing(uiWho) && !mpcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho) && !mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiWho));
 }
 
 

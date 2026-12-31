@@ -222,7 +222,7 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 		sPlace = GetSightPlace(pcPeople, uiWho);
 		if (pcWalkers->IsWalking(uiWho))
 		{
-			eKind = !pcWalkers->IsAtStop(uiWho) ? SG_Max : (pcWalkers->IsAtPlatform(uiWho) ? SG_Platform : SG_BusQueue);
+			eKind = !pcWalkers->GetRiding()->IsAtStop(uiWho) ? SG_Max : (pcWalkers->GetRiding()->IsAtPlatform(uiWho) ? SG_Platform : SG_BusQueue);
 		}
 		if ((eKind == SG_Max) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 		{

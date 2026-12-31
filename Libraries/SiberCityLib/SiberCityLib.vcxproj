@@ -142,7 +142,6 @@
     <ClCompile Include="CityJobs.cpp" />
     <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
-    <ClCompile Include="WalkerDrives.cpp" />
     <ClCompile Include="CityCrimes.cpp" />
     <ClCompile Include="CityPickPockets.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
@@ -289,6 +288,8 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="WalkerDriving.cpp" />
+    <ClCompile Include="WalkerRiding.cpp" />
     <ClCompile Include="GangNames.cpp" />
     <ClCompile Include="SubjectCard.cpp" />
     <ClCompile Include="SmokePainter.cpp" />
@@ -305,12 +306,10 @@
     <ClCompile Include="PlantCard.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
     <ClCompile Include="WalkerDoors.cpp" />
-    <ClCompile Include="WalkerKerbs.cpp" />
     <ClCompile Include="WalkerBreath.cpp" />
     <ClCompile Include="WalkerClimbs.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
-    <ClCompile Include="WalkerRides.cpp" />
     <ClCompile Include="WayRooms.cpp" />
     <ClCompile Include="WorkTables.cpp" />
   </ItemGroup>
@@ -523,6 +522,12 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="WalkerRoadside.h" />
+    <ClInclude Include="WalkerDriving.h" />
+    <ClInclude Include="WalkerRiding.h" />
+    <ClInclude Include="WalkerLifts.h" />
+    <ClInclude Include="WalkerMeetings.h" />
+    <ClInclude Include="WalkerCompany.h" />
     <ClInclude Include="GangNames.h" />
     <ClInclude Include="SubjectCard.h" />
     <ClInclude Include="SmokePainter.h" />

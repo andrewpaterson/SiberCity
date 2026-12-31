@@ -160,7 +160,7 @@ static bool IsWaiting(CCityBehaviour* pcPeople, uint16 uiWho, SPersonShown* psSh
 	}
 	if (pcPeople->GetWalkers()->IsWalking(uiWho))
 	{
-		return pcPeople->GetWalkers()->IsAtStop(uiWho) && pcPeople->GetWalkers()->IsSeen(uiWho) && (pcPeople->GetWalkers()->Get(uiWho)->uiStood >= 2);
+		return pcPeople->GetWalkers()->GetRiding()->IsAtStop(uiWho) && pcPeople->GetWalkers()->IsSeen(uiWho) && (pcPeople->GetWalkers()->Get(uiWho)->uiStood >= 2);
 	}
 	if (pcPeople->GetSteps()->IsFree(uiWho) || (pcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) || psShown->bBaby || psShown->bOn || (psShown->ePose == PO_Walking))
 	{
@@ -235,7 +235,7 @@ static void TestHabitsOfACity(CCity* pcCity)
 				continue;
 			}
 			iHeld += sShown.bHeld ? 1 : 0;
-			iBadHeld += (sShown.bHeld && ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || !pcWalkers->IsBeside(uiWho))) ? 1 : 0;
+			iBadHeld += (sShown.bHeld && ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || !pcWalkers->GetCompany()->IsBeside(uiWho))) ? 1 : 0;
 			iSmoking += (sShown.uiSmoke != SK_None) ? 1 : 0;
 			iBadSmokers += ((sShown.uiSmoke != SK_None) && ((pcPeople->GetPerson(uiWho)->uiHabits & HABIT_SMOKES) == 0)) ? 1 : 0;
 			iLeaning += ((sShown.ePose == PO_Leaning) || (sShown.ePose == PO_LeaningToHead) || (sShown.ePose == PO_LeaningInPockets)) ? 1 : 0;

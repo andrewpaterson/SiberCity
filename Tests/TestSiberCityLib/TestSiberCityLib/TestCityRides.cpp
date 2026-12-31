@@ -579,7 +579,7 @@ static void TestTrains(STestRides* psCity)
 		for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
 		{
 			psWalker = cWalkers.Get(uiWho);
-			if (cWalkers.IsOnRide(psWalker) && psCity->cRides.IsTrain(psWalker->asRoute.Get(psWalker->uiRoute)->uiLine))
+			if (cWalkers.GetRiding()->IsOnRide(psWalker) && psCity->cRides.IsTrain(psWalker->asRoute.Get(psWalker->uiRoute)->uiLine))
 			{
 				iTrains += ((psWalker->uiLeg == WK_GettingOff) && (auiLegs[uiWho] == WK_Riding)) ? 1 : 0;
 				if (cWalkers.IsSeen(uiWho))

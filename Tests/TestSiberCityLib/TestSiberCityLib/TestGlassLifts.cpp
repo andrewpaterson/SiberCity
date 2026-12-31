@@ -222,12 +222,12 @@ static void TestGlassSeen(CCity* pcCity)
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			if (!pcWalkers->IsInCar(uiWho) || !pcWalkers->FindInLift(uiWho, 0, &sWalk) || (sWalk.uiCore != uiCore))
+			if (!pcWalkers->GetLifts()->IsInCar(uiWho) || !pcWalkers->GetLifts()->FindIn(uiWho, 0, &sWalk) || (sWalk.uiCore != uiCore))
 			{
 				continue;
 			}
 			iInCar++;
-			psCar = pcWalkers->GetLifts()->FindCar(uiCore);
+			psCar = pcWalkers->GetLifts()->GetCars()->FindCar(uiCore);
 			AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown));
 			AssertInt(uiCore, sShown.uiGlassLift);
 			AssertInt(pSimulation->GetWays()->GetFloorHeight(SInt32Vec2(psCore->sLift.x * PATTERN_SIZE, psCore->sLift.y * PATTERN_SIZE), 0) + psCar->GetHeight(), sShown.sPlace.z);

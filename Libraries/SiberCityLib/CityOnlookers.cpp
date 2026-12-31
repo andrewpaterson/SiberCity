@@ -192,7 +192,7 @@ void CCityOnlookers::NoticeTrouble(uint16 uiWho)
 	SCityTrouble*	psTrouble;
 	SOnlooker*		psLook;
 
-	if (!mpcPeople->GetWalkers()->IsOnFoot(mpcPeople->GetWalkers()->Get(uiWho)) || (mpcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_Over) || mpcPeople->GetWalkers()->IsOnStair(uiWho))
+	if (!mpcPeople->GetWalkers()->IsOnFoot(mpcPeople->GetWalkers()->Get(uiWho)) || (mpcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_Over) || mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiWho))
 	{
 		return;
 	}
@@ -228,7 +228,7 @@ uint8 CCityOnlookers::Choose(uint16 uiWho, SCityTrouble* psTrouble)
 	bool		bOnDuty;
 
 	uiLevel = mpcPeople->GetSteps()->IsFree(uiWho) ? (uint8)BL_Reaction : mpcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel;
-	if ((uiLevel == BL_Reaction) || mpcPeople->GetWalkers()->IsBeside(uiWho) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->IsOnBeat(uiWho))
+	if ((uiLevel == BL_Reaction) || mpcPeople->GetWalkers()->GetCompany()->IsBeside(uiWho) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->IsOnBeat(uiWho))
 	{
 		return OL_Nothing;
 	}
@@ -366,7 +366,7 @@ void CCityOnlookers::KeepOff(uint16 uiWho, SCityTrouble* psTrouble)
 		End(uiWho);
 		return;
 	}
-	if (mpcPeople->GetWalkers()->GoAnotherWay(uiWho) || mpcPeople->GetWalkers()->GoRound(uiWho, psTrouble->uiWho))
+	if (mpcPeople->GetWalkers()->GoAnotherWay(uiWho) || mpcPeople->GetWalkers()->GetMeetings()->GoRound(uiWho, psTrouble->uiWho))
 	{
 		psLook->uiDoes = OL_GoesRound;
 		return;
@@ -407,7 +407,7 @@ bool CCityOnlookers::IsClearToStand(uint16 uiWho)
 	SPlace	sPlace;
 
 	sPlace = mpcPeople->GetWalkers()->GetPlace(uiWho);
-	return (mpcPeople->GetWalkers()->Get(uiWho)->sPassing.uiState == PS_None) && !mpcPeople->GetWalkers()->IsOnStair(uiWho) && !mpcPeople->GetWalkers()->IsInRoad(uiWho) && mpcPeople->GetStanding()->IsOutOfTheWay(sPlace, mpcPeople->GetRoomAt(sPlace)) && mpcPeople->GetWaiting()->IsLastInLine(uiWho);
+	return (mpcPeople->GetWalkers()->Get(uiWho)->sPassing.uiState == PS_None) && !mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiWho) && !mpcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho) && mpcPeople->GetStanding()->IsOutOfTheWay(sPlace, mpcPeople->GetRoomAt(sPlace)) && mpcPeople->GetWaiting()->IsLastInLine(uiWho);
 }
 
 

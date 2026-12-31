@@ -101,17 +101,17 @@ static void AppendDriving(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 	CCityDrives*	pcDrives;
 	uint16			uiVehicle;
 
-	if (pcPeople->GetWalkers()->IsAtBack(uiWho))
+	if (pcPeople->GetWalkers()->GetDriving()->IsAtBack(uiWho))
 	{
 		pszDest->Append(", at the back of what they came in");
 		return;
 	}
-	if (pcPeople->GetWalkers()->IsGettingIn(uiWho))
+	if (pcPeople->GetWalkers()->GetDriving()->IsGettingIn(uiWho))
 	{
 		pszDest->Append(", tapping in the car's code");
 		return;
 	}
-	if (!pcPeople->GetWalkers()->IsInVehicle(uiWho))
+	if (!pcPeople->GetWalkers()->GetDriving()->IsInVehicle(uiWho))
 	{
 		return;
 	}
@@ -138,16 +138,16 @@ static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 	szFor = NULL;
 	if (pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->GetWalkers()->IsSeen(uiWho) && !pcPeople->GetWalkers()->IsStill(uiWho) && (pcPeople->GetWalkers()->Get(uiWho)->uiStood >= HABIT_AFTER))
 	{
-		if (pcPeople->GetWalkers()->IsAtStop(uiWho))
+		if (pcPeople->GetWalkers()->GetRiding()->IsAtStop(uiWho))
 		{
-			szFor = pcPeople->GetWalkers()->IsAtPlatform(uiWho) ? ", waiting for a train" : ", waiting for a bus";
+			szFor = pcPeople->GetWalkers()->GetRiding()->IsAtPlatform(uiWho) ? ", waiting for a train" : ", waiting for a bus";
 		}
 		else
 		{
-			szFor = pcPeople->GetWalkers()->IsByLift(uiWho) ? ", waiting for the lift" : (pcPeople->GetWalkers()->IsHeldUp(uiWho) ? ", waiting behind others" : NULL);
+			szFor = pcPeople->GetWalkers()->GetLifts()->IsBy(uiWho) ? ", waiting for the lift" : (pcPeople->GetWalkers()->GetMeetings()->IsHeldUp(uiWho) ? ", waiting behind others" : NULL);
 		}
 	}
-	else if (pcPeople->GetWalkers()->IsInCar(uiWho))
+	else if (pcPeople->GetWalkers()->GetLifts()->IsInCar(uiWho))
 	{
 		pszDest->Append(", in the lift");
 	}
@@ -192,7 +192,7 @@ static void AppendRiding(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho
 {
 	SCityWalker*	psWalker;
 
-	if (!pcPeople->GetWalkers()->IsRiding(uiWho))
+	if (!pcPeople->GetWalkers()->GetRiding()->IsRiding(uiWho))
 	{
 		return;
 	}
@@ -218,17 +218,17 @@ static void AppendRoadside(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 	const char*	szKind;
 	uint8		uiBy;
 
-	if (!pcPeople->GetWalkers()->IsInRoad(uiWho))
+	if (!pcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho))
 	{
 		return;
 	}
-	if (pcPeople->GetWalkers()->GetRoadside(uiWho) == RO_None)
+	if (pcPeople->GetWalkers()->GetRoadside()->GetRoadside(uiWho) == RO_None)
 	{
 		pszDest->Append(pcPeople->GetWalkers()->Get(uiWho)->bRunning ? ", running across the road" : (pcPeople->GetGaits()->IsHurried(uiWho) ? ", dashing across, as they're late" : ", dashing across the road"));
 		return;
 	}
 	uiBy = pcPeople->GetWalkers()->Get(uiWho)->sPassing.uiRoadBy;
-	if (pcPeople->GetWalkers()->GetRoadside(uiWho) == RO_Out)
+	if (pcPeople->GetWalkers()->GetRoadside()->GetRoadside(uiWho) == RO_Out)
 	{
 		pszDest->Append(", walking in the road, as the pavement's full");
 	}

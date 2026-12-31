@@ -216,7 +216,7 @@ void CBusCrews::PassBus(uint16 uiBus)
 	pcTraffic = msParts.pcTraffic;
 	psBus = pcTraffic->GetVehicle(uiBus);
 	psCrew = masCrews.Get(uiBus);
-	if ((psCrew->uiDriver != BEHAVIOUR_NONE) && (mpcPeople->mcWalkers.GetWheel(psCrew->uiDriver) != uiBus))
+	if ((psCrew->uiDriver != BEHAVIOUR_NONE) && (mpcPeople->mcWalkers.GetRiding()->GetWheel(psCrew->uiDriver) != uiBus))
 	{
 		psCrew->uiDriver = BEHAVIOUR_NONE;		//Something else has become of them.
 	}
@@ -227,7 +227,7 @@ void CBusCrews::PassBus(uint16 uiBus)
 	}
 	if ((psCrew->uiDriver != BEHAVIOUR_NONE) && (psBus->uiLane != CITY_NONE) && (psBus->iStands > 0))
 	{
-		mpcPeople->mcWalkers.PassStop(psCrew->uiDriver, GetStopPlace(psBus->uiLine, psBus->uiCall));
+		mpcPeople->mcWalkers.GetRiding()->PassStop(psCrew->uiDriver, GetStopPlace(psBus->uiLine, psBus->uiCall));
 	}
 	if ((psCrew->uiDriver != BEHAVIOUR_NONE) && IsOnShift(psCrew->uiDriver, 0))
 	{
@@ -299,7 +299,7 @@ void CBusCrews::TakeOver(SBusDuty* psDuty, uint16 uiWho, uint16 uiBus)
 	masCrews.Get(uiBus)->uiDriver = uiWho;
 	msParts.pcTraffic->GetVehicle(uiBus)->uiService = SV_Running;
 	msParts.pcTraffic->GetVehicle(uiBus)->uiCallOnly = CITY_NONE;
-	mpcPeople->mcWalkers.TakeWheel(uiWho, uiBus, GetStopPlace(psDuty->uiLine, psDuty->uiCall));
+	mpcPeople->mcWalkers.GetRiding()->TakeWheel(uiWho, uiBus, GetStopPlace(psDuty->uiLine, psDuty->uiCall));
 }
 
 
@@ -315,7 +315,7 @@ void CBusCrews::LeaveWheel(uint16 uiBus)
 
 	uiWho = masCrews.Get(uiBus)->uiDriver;
 	masCrews.Get(uiBus)->uiDriver = BEHAVIOUR_NONE;
-	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->mcWalkers.GetWheel(uiWho) != uiBus))
+	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->mcWalkers.GetRiding()->GetWheel(uiWho) != uiBus))
 	{
 		return;
 	}
@@ -518,7 +518,7 @@ bool CBusCrews::IsWaiting(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
-	if ((mpcPeople->GetTaskOf(uiWho) != PTA_DriveBus) || mpcPeople->IsGoing(uiWho) || (mpcPeople->mcWalkers.GetWheel(uiWho) != CITY_NONE) || !IsOnShift(uiWho, 0) || !IsOnShift(uiWho, SHIFT_LEAST))
+	if ((mpcPeople->GetTaskOf(uiWho) != PTA_DriveBus) || mpcPeople->IsGoing(uiWho) || (mpcPeople->mcWalkers.GetRiding()->GetWheel(uiWho) != CITY_NONE) || !IsOnShift(uiWho, 0) || !IsOnShift(uiWho, SHIFT_LEAST))
 	{
 		return false;
 	}

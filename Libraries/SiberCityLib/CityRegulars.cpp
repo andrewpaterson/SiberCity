@@ -144,7 +144,7 @@ void CCityBehaviour::PassRide(uint16 uiWho)
 	uint16	uiOther;
 	size	ui;
 
-	if (!mcWalkers.IsRiding(uiWho))
+	if (!mcWalkers.GetRiding()->IsRiding(uiWho))
 	{
 		return;
 	}
@@ -152,11 +152,11 @@ void CCityBehaviour::PassRide(uint16 uiWho)
 	{
 		if (Random(1, DOZE_WAKES) == 1)
 		{
-			mcWalkers.Wake(uiWho);
+			mcWalkers.GetRiding()->Wake(uiWho);
 		}
 		return;
 	}
-	if ((GetCreature(uiWho)->auiLevels[CN_Tiredness] < DOZE_TIRED) && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (Random(1, DOZE_ONE_IN) == 1) && mcWalkers.Doze(uiWho))
+	if ((GetCreature(uiWho)->auiLevels[CN_Tiredness] < DOZE_TIRED) && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (Random(1, DOZE_ONE_IN) == 1) && mcWalkers.GetRiding()->Doze(uiWho))
 	{
 		return;
 	}
@@ -182,7 +182,7 @@ void CCityBehaviour::PassRide(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::WouldTalkAboard(uint16 uiWho, uint16 uiOther)
 {
-	return mcWalkers.IsRidingWith(uiWho, uiOther) && !mcWalkers.Get(uiOther)->bDozes && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (GetCreature(uiOther)->uiAge >= CAG_Teen);
+	return mcWalkers.GetRiding()->IsRidingWith(uiWho, uiOther) && !mcWalkers.Get(uiOther)->bDozes && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (GetCreature(uiOther)->uiAge >= CAG_Teen);
 }
 
 

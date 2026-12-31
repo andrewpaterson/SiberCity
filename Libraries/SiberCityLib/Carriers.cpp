@@ -428,7 +428,7 @@ uint16 GetVehicleOf(CCityBehaviour* pcPeople, uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = pcPeople->GetWalkers()->Get(uiWho);
-	if (pcPeople->GetWalkers()->IsBeside(uiWho))
+	if (pcPeople->GetWalkers()->GetCompany()->IsBeside(uiWho))
 	{
 		psWalker = pcPeople->GetWalkers()->Get(psWalker->uiBeside);
 	}
@@ -532,7 +532,7 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 		sCarried.uiPlace = CARRIER_PLACE_NONE;
 		sCarried.iSince = bGettingOn ? (int32)pcPeople->GetTicks() : IN_LONG_AGO;
 		uiOwned = GetOwnedOf(pcPeople, uiVehicle);
-		if ((uiOwned != BEHAVIOUR_NONE) ? (pcPeople->GetDrives()->GetDriver(uiOwned) == uiWho) : (pcWalkers->GetWheel(uiWho) == uiVehicle))
+		if ((uiOwned != BEHAVIOUR_NONE) ? (pcPeople->GetDrives()->GetDriver(uiOwned) == uiWho) : (pcWalkers->GetRiding()->GetWheel(uiWho) == uiVehicle))
 		{
 			GiveDrivers(sPart.psCarrier, &sCarried);
 		}
@@ -574,7 +574,7 @@ bool CCarried::FindFree(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16 uiWho
 	iFirst = (int32)(HashMix32(uiWho + 1u) % (uint32)iParts);
 	if (bGettingOn && (iParts > 1))
 	{
-		sFrom = pcPeople->GetWalkers()->Get(pcPeople->GetWalkers()->IsBeside(uiWho) ? pcPeople->GetWalkers()->Get(uiWho)->uiBeside : uiWho)->sPlace;
+		sFrom = pcPeople->GetWalkers()->Get(pcPeople->GetWalkers()->GetCompany()->IsBeside(uiWho) ? pcPeople->GetWalkers()->Get(uiWho)->uiBeside : uiWho)->sPlace;
 		iBest = INT32_MAX;
 		for (iPart = 0; iPart < iParts; iPart++)
 		{

@@ -921,7 +921,7 @@ void CAreaMovers::FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimula
 		{
 			continue;
 		}
-		psCar = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts()->FindCar((uint16)ui);
+		psCar = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts()->GetCars()->FindCar((uint16)ui);
 		sCorner.z = (psCar != NULL) ? psCar->GetHeight() : 0;
 		if (sCorner.z < GetLevelsAt(pArea, sCorner) * PATTERN_SIZE * WALK_UNITS)
 		{

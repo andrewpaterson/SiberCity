@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "CityWalkers.h"
+#include "WalkerRoadside.h"
 #include "CityUnits.h"
 
 
@@ -43,6 +44,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOWN_STEP		24		//How fast they get down from the kerb, and up it.
 #define CUT_WIDE		8		//Game cells: the widest road that's crossed where there's no crossing.
 #define CUTS_MOST		4		//On one way.
+#define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
+#define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
+#define MIDDLE_LONG		200					//Ticks that they stand there, and then only what moves is waited for.
+#define MIDDLE_LONGEST		(3 * 820)			//Ticks, three rounds of the lights, until they squeeze between those that stand there as close as they can.
+#define VEHICLE_NEAR	150			//How far before the game cells that something drives through on the pavement they stop.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -50,15 +56,40 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom) { Get(uiWho)->uiRoadFrom = uiRoadFrom; }
-void CCityWalkers::SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom) { Get(uiWho)->uiCutsFrom = uiCutsFrom; }
-uint8 CCityWalkers::GetRoadside(uint16 uiWho) { return (IsWalking(uiWho) && IsWatched(Get(uiWho))) ? Get(uiWho)->sPassing.uiRoadside : (uint8)RO_None; }
-bool CCityWalkers::IsRunning(uint16 uiWho) { return DoesRun(Get(uiWho)); }
-bool CCityWalkers::IsUrgent(SCityWalker* psWalker) { return psWalker->bRunning || psWalker->sPassing.bRoadRuns; }
-bool CCityWalkers::DoesRun(SCityWalker* psWalker) { return IsUrgent(psWalker) || IsHastening(psWalker); }
-bool CCityWalkers::IsInRoad(uint16 uiWho) { return IsWalking(uiWho) && IsWatched(Get(uiWho)) && IsOffKerb(Get(uiWho)); }
-size CCityWalkers::NumShoves(void) const { return masShoves.NumElements(); }
-SBlocked* CCityWalkers::GetShove(size uiShove) { return masShoves.Get(uiShove); }
+void CWalkerRoadside::Init(CCityWalkers* pcWalkers)
+{
+	mpcWalkers = pcWalkers;
+	masShoves.Init();
+	masByCrossing.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRoadside::Kill(void)
+{
+	masByCrossing.Kill();
+	masShoves.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRoadside::SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom) { mpcWalkers->Get(uiWho)->uiRoadFrom = uiRoadFrom; }
+void CWalkerRoadside::SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom) { mpcWalkers->Get(uiWho)->uiCutsFrom = uiCutsFrom; }
+uint8 CWalkerRoadside::GetRoadside(uint16 uiWho) { return (mpcWalkers->IsWalking(uiWho) && mpcWalkers->IsWatched(mpcWalkers->Get(uiWho))) ? mpcWalkers->Get(uiWho)->sPassing.uiRoadside : (uint8)RO_None; }
+bool CWalkerRoadside::IsRunning(uint16 uiWho) { return DoesRun(mpcWalkers->Get(uiWho)); }
+bool CWalkerRoadside::IsUrgent(SCityWalker* psWalker) { return psWalker->bRunning || psWalker->sPassing.bRoadRuns; }
+bool CWalkerRoadside::DoesRun(SCityWalker* psWalker) { return IsUrgent(psWalker) || mpcWalkers->IsHastening(psWalker); }
+bool CWalkerRoadside::IsInRoad(uint16 uiWho) { return mpcWalkers->IsWalking(uiWho) && mpcWalkers->IsWatched(mpcWalkers->Get(uiWho)) && IsOffKerb(mpcWalkers->Get(uiWho)); }
+size CWalkerRoadside::NumShoves(void) const { return masShoves.NumElements(); }
+SBlocked* CWalkerRoadside::GetShove(size uiShove) { return masShoves.Get(uiShove); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,7 +97,7 @@ SBlocked* CCityWalkers::GetShove(size uiShove) { return masShoves.Get(uiShove); 
 // Whether they've stepped off the pavement themselves, which isn't so on a crossing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && mpcPaths->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL); }
+bool CWalkerRoadside::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -75,7 +106,7 @@ bool CCityWalkers::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg ==
 // there has to be pavement as far as the kerb, and nothing parked there.
 //
 //////////////////////////////////////////////////////////////////////////
-int16 CCityWalkers::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide)
+int16 CWalkerRoadside::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide)
 {
 	SInt32Vec2	sFine;
 	int32		iFar;
@@ -85,7 +116,7 @@ int16 CCityWalkers::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSi
 	for (iFar = ROAD_STEP; iFar <= ROAD_FAR; iFar += ROAD_STEP)
 	{
 		sFine = GetWalkFine(GetPassBeside(sPlace, sLeft, iFar * iSide));
-		if (mpcPaths->CanStandInRoad(sFine))
+		if (mpcWalkers->GetPaths()->CanStandInRoad(sFine))
 		{
 			iKerb = (iKerb == 0) ? iFar : iKerb;
 			if (iFar >= iKerb + ROAD_OUT)
@@ -93,7 +124,7 @@ int16 CCityWalkers::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSi
 				return (int16)(iFar * iSide);
 			}
 		}
-		else if ((iKerb != 0) || !mpcPaths->IsWalkable(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT))
+		else if ((iKerb != 0) || !mpcWalkers->GetPaths()->IsWalkable(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT))
 		{
 			return 0;
 		}
@@ -107,7 +138,7 @@ int16 CCityWalkers::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSi
 // On whichever side the road's nearer to a place along their way.  Not by a bus stop.
 //
 //////////////////////////////////////////////////////////////////////////
-int16 CCityWalkers::FindRoad(SCityWalker* psWalker, size uiRoom)
+int16 CWalkerRoadside::FindRoad(SCityWalker* psWalker, size uiRoom)
 {
 	SWayRoom*	psRoom;
 	SInt32Vec2	sLeft;
@@ -117,13 +148,13 @@ int16 CCityWalkers::FindRoad(SCityWalker* psWalker, size uiRoom)
 
 	psRoom = psWalker->asRoom.Get(uiRoom);
 	sCell = GetWalkCell(psRoom->sPlace);
-	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (mcWayRooms.IsInTraffic(sCell) || ((mpcRoutes->GetRides() != NULL) && mpcRoutes->GetRides()->IsByBusStop(sCell))))
+	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (mpcWalkers->GetWayRooms()->IsInTraffic(sCell) || ((mpcWalkers->GetRoutes()->GetRides() != NULL) && mpcWalkers->GetRoutes()->GetRides()->IsByBusStop(sCell))))
 	{
 		psRoom->iRoad = 0;
 	}
 	if (psRoom->iRoad == PASS_ROAD_UNKNOWN)
 	{
-		sLeft = mcWayRooms.GetLeftAt(psWalker, uiRoom);
+		sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, uiRoom);
 		iLeft = GetRoadBeside(psRoom->sPlace, sLeft, 1);
 		iRight = GetRoadBeside(psRoom->sPlace, sLeft, -1);
 		psRoom->iRoad = ((iLeft != 0) && ((iRight == 0) || (iLeft <= -iRight))) ? iLeft : iRight;
@@ -137,13 +168,13 @@ int16 CCityWalkers::FindRoad(SCityWalker* psWalker, size uiRoom)
 // How much there is of the road at each of the places ahead that's to be known, or as many as they've left.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::LearnRoadAhead(SCityWalker* psWalker)
+void CWalkerRoadside::LearnRoadAhead(SCityWalker* psWalker)
 {
 	size	uiEnd;
 	size	ui;
 
-	uiEnd = (size)Lesser((int32)mcWayRooms.GetNow(psWalker) + ROAD_KNOWN, (int32)psWalker->asRoom.NumElements());
-	for (ui = mcWayRooms.GetNow(psWalker); ui < uiEnd; ui++)
+	uiEnd = (size)Lesser((int32)mpcWalkers->GetWayRooms()->GetNow(psWalker) + ROAD_KNOWN, (int32)psWalker->asRoom.NumElements());
+	for (ui = mpcWalkers->GetWayRooms()->GetNow(psWalker); ui < uiEnd; ui++)
 	{
 		FindRoad(psWalker, ui);
 	}
@@ -155,7 +186,7 @@ void CCityWalkers::LearnRoadAhead(SCityWalker* psWalker)
 // Whether there's room at the edge of the road, on one side all along, for so many places ahead.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
+bool CWalkerRoadside::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 {
 	size	uiNow;
 	int16	iBefore;
@@ -163,7 +194,7 @@ bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 	int32	i;
 
 	LearnRoadAhead(psWalker);
-	uiNow = mcWayRooms.GetNow(psWalker);
+	uiNow = mpcWalkers->GetWayRooms()->GetNow(psWalker);
 	if (uiNow + ROAD_KNOWN > psWalker->asRoom.NumElements())
 	{
 		return false;		//They're nearly at the end of their way.
@@ -187,10 +218,10 @@ bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 // Whether it's something for them at all just now: they're by themselves, on their way along a street and not crossing one.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::CanWalkInRoad(SCityWalker* psWalker)
+bool CWalkerRoadside::CanWalkInRoad(SCityWalker* psWalker)
 {
-	return (psWalker->uiRoadFrom != 0) && (psWalker->uiLeg == WK_Street) && IsWatched(psWalker) && mcPassing.IsWalker(GetWho(psWalker)) && (psWalker->uiPaceMost == 0) && !psWalker->bRunning && !psWalker->bStill &&
-		(psWalker->sPassing.uiState == PS_None) && !mcWayRooms.IsInTraffic(GetWalkCell(psWalker->GetLine())) && !psWalker->asRoom.IsEmpty();
+	return (psWalker->uiRoadFrom != 0) && (psWalker->uiLeg == WK_Street) && mpcWalkers->IsWatched(psWalker) && mpcWalkers->GetPassing()->IsWalker(mpcWalkers->GetWho(psWalker)) && (psWalker->uiPaceMost == 0) && !psWalker->bRunning && !psWalker->bStill &&
+		(psWalker->sPassing.uiState == PS_None) && !mpcWalkers->GetWayRooms()->IsInTraffic(GetWalkCell(psWalker->GetLine())) && !psWalker->asRoom.IsEmpty();
 }
 
 
@@ -200,7 +231,7 @@ bool CCityWalkers::CanWalkInRoad(SCityWalker* psWalker)
 // coming.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::WouldStepOff(SCityWalker* psWalker)
+bool CWalkerRoadside::WouldStepOff(SCityWalker* psWalker)
 {
 	SPassing*	psPassing;
 	SWayRoom*	psRoom;
@@ -209,7 +240,7 @@ bool CCityWalkers::WouldStepOff(SCityWalker* psWalker)
 	uint8		uiKind;
 
 	psPassing = &psWalker->sPassing;
-	if ((mcPassing.CountAhead(GetWho(psWalker), ROAD_CROWD_FAR, ROAD_CROWD_WIDE) < psWalker->uiRoadFrom) || ((psPassing->uiEaseTo == PASS_EASE_WHOLE) && (psPassing->uiHeld == 0) && !psPassing->bCrowd))
+	if ((mpcWalkers->GetPassing()->CountAhead(mpcWalkers->GetWho(psWalker), ROAD_CROWD_FAR, ROAD_CROWD_WIDE) < psWalker->uiRoadFrom) || ((psPassing->uiEaseTo == PASS_EASE_WHOLE) && (psPassing->uiHeld == 0) && !psPassing->bCrowd))
 	{
 		psPassing->uiRoadFor = 0;
 		return false;
@@ -218,10 +249,10 @@ bool CCityWalkers::WouldStepOff(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	sLeft = mcWayRooms.GetLeftAt(psWalker, mcWayRooms.GetNow(psWalker));
-	psRoom = psWalker->asRoom.Get(mcWayRooms.GetNow(psWalker));
+	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, mpcWalkers->GetWayRooms()->GetNow(psWalker));
+	psRoom = psWalker->asRoom.Get(mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	sAt = GetPassBeside(psWalker->GetLine(), sLeft, psRoom->iRoad);
-	return (mcPassing.CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcTraffic->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
+	return (mpcWalkers->GetPassing()->CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcWalkers->GetTraffic()->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
 }
 
 
@@ -230,7 +261,7 @@ bool CCityWalkers::WouldStepOff(SCityWalker* psWalker)
 // Off the kerb if it's too full in front of them, and up again when there's room, somebody's in their way or something comes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
+void CWalkerRoadside::LookAtRoad(SCityWalker* psWalker)
 {
 	SPassing*	psPassing;
 	uint8		uiKind;
@@ -247,14 +278,14 @@ void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
 		}
 		return;
 	}
-	if (!mcPassing.IsWalker(GetWho(psWalker)))
+	if (!mpcWalkers->GetPassing()->IsWalker(mpcWalkers->GetWho(psWalker)))
 	{
-		EndRoadside(psWalker);
+		End(psWalker);
 		return;
 	}
 
 	uiKind = VK_Max;
-	iTicks = mpcTraffic->GetTicksUntilBy(GetFlat(psWalker->sPlace), ROAD_WARNED, &uiKind);
+	iTicks = mpcWalkers->GetTraffic()->GetTicksUntilBy(GetFlat(psWalker->sPlace), ROAD_WARNED, &uiKind);
 	if (iTicks < ROAD_WARNED)
 	{
 		psPassing->uiRoadside = RO_Back;
@@ -264,7 +295,7 @@ void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
 	else if (psPassing->uiRoadside == RO_Out)
 	{
 		if (!CanWalkInRoad(psWalker) || ((psPassing->uiHeld > ROAD_PUSH_AFTER) && IsOffKerb(psWalker)) ||
-			((psPassing->uiRoadFor >= ROAD_LEAST) && (mcPassing.CountAhead(GetWho(psWalker), ROAD_CROWD_FAR, ROAD_CROWD_WIDE) <= psWalker->uiRoadFrom / 2)))
+			((psPassing->uiRoadFor >= ROAD_LEAST) && (mpcWalkers->GetPassing()->CountAhead(mpcWalkers->GetWho(psWalker), ROAD_CROWD_FAR, ROAD_CROWD_WIDE) <= psWalker->uiRoadFrom / 2)))
 		{
 			psPassing->uiRoadside = RO_Back;
 		}
@@ -275,7 +306,7 @@ void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
 	}
 	if ((psPassing->uiRoadside == RO_Back) && !IsOffKerb(psWalker))
 	{
-		EndRoadside(psWalker);
+		End(psWalker);
 	}
 }
 
@@ -285,7 +316,7 @@ void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
 // They're on the pavement, or as good as.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::EndRoadside(SCityWalker* psWalker)
+void CWalkerRoadside::End(SCityWalker* psWalker)
 {
 	psWalker->sPassing.uiRoadside = RO_None;
 	psWalker->sPassing.uiRoadFor = 0;
@@ -299,14 +330,14 @@ void CCityWalkers::EndRoadside(SCityWalker* psWalker)
 // They're to get up out of the road, and push whoever's in their way if they've waited or there isn't the time to.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::ComeUp(SCityWalker* psWalker)
+void CWalkerRoadside::ComeUp(SCityWalker* psWalker)
 {
 	SPassing*	psPassing;
 
 	psPassing = &psWalker->sPassing;
 	if (!IsOffKerb(psWalker))
 	{
-		EndRoadside(psWalker);
+		End(psWalker);
 	}
 	else if ((psPassing->uiHeldBy != PASS_NONE) && (psPassing->uiHeld > (psPassing->bRoadRuns ? 0 : ROAD_PUSH_AFTER)))
 	{
@@ -320,25 +351,25 @@ void CCityWalkers::ComeUp(SCityWalker* psWalker)
 // By whoever's there, who stumbles a step away from the road.  Those who only stand there are brushed by.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::Shove(SCityWalker* psWalker, uint16 uiOther)
+void CWalkerRoadside::Shove(SCityWalker* psWalker, uint16 uiOther)
 {
 	SPassing*	psTheirs;
 	SBlocked*	psShove;
 	SInt32Vec2	sAway;
 	int32		iFar;
 
-	mcPassing.Push(&psWalker->sPassing);
-	if (!mcPassing.IsWalker(uiOther))
+	mpcWalkers->GetPassing()->Push(&psWalker->sPassing);
+	if (!mpcWalkers->GetPassing()->IsWalker(uiOther))
 	{
 		return;
 	}
-	psTheirs = &Get(uiOther)->sPassing;
+	psTheirs = &mpcWalkers->Get(uiOther)->sPassing;
 	sAway.Init(-psWalker->sPassing.sAside.x, -psWalker->sPassing.sAside.y);		//Straight up from the road.
 	iFar = Greater(Greater(abs(sAway.x), abs(sAway.y)), 1);
 	psTheirs->sShove.Init(sAway.x * SHOVE_FAR / iFar, sAway.y * SHOVE_FAR / iFar);
 	psTheirs->uiShoved = SHOVE_TICKS;
 	psShove = masShoves.Add();
-	psShove->uiWho = GetWho(psWalker);
+	psShove->uiWho = mpcWalkers->GetWho(psWalker);
 	psShove->uiOther = uiOther;
 }
 
@@ -348,7 +379,7 @@ void CCityWalkers::Shove(SCityWalker* psWalker, uint16 uiOther)
 // A tick of that, if there's room.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::Stumble(SCityWalker* psWalker)
+void CWalkerRoadside::Stumble(SCityWalker* psWalker)
 {
 	SPassing*	psPassing;
 	SInt32Vec3	sTo;
@@ -360,7 +391,7 @@ void CCityWalkers::Stumble(SCityWalker* psWalker)
 	}
 	psPassing->uiShoved--;
 	sTo.Init(psWalker->sPlace.x + psPassing->sShove.x, psWalker->sPlace.y + psPassing->sShove.y, psWalker->sPlace.z);
-	if ((psWalker->uiLeg == WK_Street) && mpcPaths->CanStand(GetWalkFine(sTo)))
+	if ((psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->CanStand(GetWalkFine(sTo)))
 	{
 		psWalker->sPlace = sTo;
 		psPassing->sAside.Init(psPassing->sAside.x + psPassing->sShove.x, psPassing->sAside.y + psPassing->sShove.y);
@@ -373,11 +404,11 @@ void CCityWalkers::Stumble(SCityWalker* psWalker)
 // The road's lower than the pavement that their line's on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::SetDown(SCityWalker* psWalker)
+void CWalkerRoadside::SetDown(SCityWalker* psWalker)
 {
 	int32	iDown;
 
-	iDown = IsOffKerb(psWalker) ? psWalker->sPlace.z - mpcPaths->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS) : 0;
+	iDown = IsOffKerb(psWalker) ? psWalker->sPlace.z - mpcWalkers->GetPaths()->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS) : 0;
 	psWalker->sPassing.iDown = (int16)((psWalker->sPassing.iDown < iDown) ? Lesser(psWalker->sPassing.iDown + DOWN_STEP, iDown) : Greater(psWalker->sPassing.iDown - DOWN_STEP, iDown));
 }
 
@@ -387,14 +418,14 @@ void CCityWalkers::SetDown(SCityWalker* psWalker)
 // Somebody has it out with whoever pushed them, once both are on the pavement.  False if they can't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::Confront(uint16 uiWho, uint16 uiOther)
+bool CWalkerRoadside::Confront(uint16 uiWho, uint16 uiOther)
 {
-	if (!mcPassing.IsWalker(uiWho) || !mcPassing.IsWalker(uiOther) || IsOffKerb(Get(uiWho)) || IsOffKerb(Get(uiOther)) || (Get(uiWho)->sPassing.uiState != PS_None) || (Get(uiOther)->sPassing.uiState != PS_None) ||
-		(GetPassFar(Get(uiWho)->sPlace, Get(uiOther)->sPlace) > CONFRONT_FAR))
+	if (!mpcWalkers->GetPassing()->IsWalker(uiWho) || !mpcWalkers->GetPassing()->IsWalker(uiOther) || IsOffKerb(mpcWalkers->Get(uiWho)) || IsOffKerb(mpcWalkers->Get(uiOther)) || (mpcWalkers->Get(uiWho)->sPassing.uiState != PS_None) || (mpcWalkers->Get(uiOther)->sPassing.uiState != PS_None) ||
+		(GetPassFar(mpcWalkers->Get(uiWho)->sPlace, mpcWalkers->Get(uiOther)->sPlace) > CONFRONT_FAR))
 	{
 		return false;
 	}
-	Block(uiWho, uiOther);
+	mpcWalkers->GetMeetings()->Block(uiWho, uiOther);
 	return true;
 }
 
@@ -404,7 +435,7 @@ bool CCityWalkers::Confront(uint16 uiWho, uint16 uiOther)
 // Whether the next step's off the kerb where there's no crossing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsAtCut(SCityWalker* psWalker) { return GetKerb(psWalker) == WB_Road; }
+bool CWalkerRoadside::IsAtCut(SCityWalker* psWalker) { return GetKerb(psWalker) == WB_Road; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -412,9 +443,9 @@ bool CCityWalkers::IsAtCut(SCityWalker* psWalker) { return GetKerb(psWalker) == 
 // WB_None if that was the last of their way.
 //
 //////////////////////////////////////////////////////////////////////////
-EWayKerb CCityWalkers::GetKerb(SCityWalker* psWalker)
+EWayKerb CWalkerRoadside::GetKerb(SCityWalker* psWalker)
 {
-	if ((mpcTraffic == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()))
+	if ((mpcWalkers->GetTraffic() == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()))
 	{
 		return WB_None;
 	}
@@ -432,16 +463,16 @@ EWayKerb CCityWalkers::GetKerb(SCityWalker* psWalker)
 // There's another step on their way.
 //
 //////////////////////////////////////////////////////////////////////////
-EWayKerb CCityWalkers::FindKerb(SCityWalker* psWalker)
+EWayKerb CWalkerRoadside::FindKerb(SCityWalker* psWalker)
 {
 	SInt32Vec2	sNext;
 
 	sNext = *psWalker->asWay.Get(psWalker->uiStep + 1);
-	if (mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !mcWayRooms.IsInTraffic(sNext))
+	if (mpcWalkers->GetWayRooms()->IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !mpcWalkers->GetWayRooms()->IsInTraffic(sNext))
 	{
 		return WB_None;
 	}
-	return mpcPaths->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing;
+	return mpcWalkers->GetPaths()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing;
 }
 
 
@@ -451,7 +482,7 @@ EWayKerb CCityWalkers::FindKerb(SCityWalker* psWalker)
 //be parked in between.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityWalkers::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo)
+int32 CWalkerRoadside::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sCell;
@@ -464,19 +495,19 @@ int32 CCityWalkers::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECi
 	for (iFar = 1; iFar <= CUT_WIDE + 1; iFar++)
 	{
 		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
-		if (!mpcPaths->IsRoad(sCell.x, sCell.y))
+		if (!mpcWalkers->GetPaths()->IsRoad(sCell.x, sCell.y))
 		{
 			break;
 		}
 		for (i = 0; i < PATTERN_SIZE; i++)
 		{
-			if (!mpcPaths->CanStandInRoad(SInt32Vec2(sCell.x * PATTERN_SIZE + ((sStep.x != 0) ? i : PATTERN_SIZE / 2), sCell.y * PATTERN_SIZE + ((sStep.y != 0) ? i : PATTERN_SIZE / 2))))
+			if (!mpcWalkers->GetPaths()->CanStandInRoad(SInt32Vec2(sCell.x * PATTERN_SIZE + ((sStep.x != 0) ? i : PATTERN_SIZE / 2), sCell.y * PATTERN_SIZE + ((sStep.y != 0) ? i : PATTERN_SIZE / 2))))
 			{
 				return 0;
 			}
 		}
 	}
-	if ((iFar == 1) || (iFar > CUT_WIDE + 1) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || mcWayRooms.IsInTraffic(sCell))
+	if ((iFar == 1) || (iFar > CUT_WIDE + 1) || !mpcWalkers->GetPaths()->IsWalkable(sCell.x, sCell.y) || mpcWalkers->GetWayRooms()->IsInTraffic(sCell))
 	{
 		return 0;
 	}
@@ -497,7 +528,7 @@ int32 CCityWalkers::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECi
 // Takes a way straight over the road where that's enough nearer than by the crossings, for those who would.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::CutAcross(SCityWalker* psWalker)
+void CWalkerRoadside::CutAcross(SCityWalker* psWalker)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sCell;
@@ -511,14 +542,14 @@ void CCityWalkers::CutAcross(SCityWalker* psWalker)
 	int32		iMost;
 	int32		iFar;
 
-	for (iCuts = 0; (psWalker->uiCutsFrom != 0) && (mpcTraffic != NULL) && (iCuts < CUTS_MOST); iCuts++)
+	for (iCuts = 0; (psWalker->uiCutsFrom != 0) && (mpcWalkers->GetTraffic() != NULL) && (iCuts < CUTS_MOST); iCuts++)
 	{
 		iMost = psWalker->uiCutsFrom - 1;
 		uiBest = 0;
 		uiBestTo = 0;
 		for (uiFrom = 0; uiFrom < psWalker->asWay.NumElements(); uiFrom++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(uiFrom)); iSide++)
+			for (iSide = 0; (iSide < CS_Max) && !mpcWalkers->GetWayRooms()->IsInTraffic(*psWalker->asWay.Get(uiFrom)); iSide++)
 			{
 				iNearer = FindCut(&psWalker->asWay, uiFrom, (ECitySide)iSide, &uiTo);
 				if (iNearer > iMost)
@@ -551,15 +582,181 @@ void CCityWalkers::CutAcross(SCityWalker* psWalker)
 // There's been no gap in the traffic: they go round after all, if they can.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::GoByCrossing(SCityWalker* psWalker)
+void CWalkerRoadside::GoByCrossing(SCityWalker* psWalker)
 {
 	SInt32Vec2	sCell;
 
 	sCell = GetWalkCell(psWalker->GetLine());
-	if (mcWayRooms.IsInTraffic(sCell) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || !mpcPaths->FindWay(&masOther, sCell, GetPlaceCell(psWalker->GetLeg()->sTo), psWalker->uiShuns))
+	if (mpcWalkers->GetWayRooms()->IsInTraffic(sCell) || !mpcWalkers->GetPaths()->IsWalkable(sCell.x, sCell.y) || !mpcWalkers->GetPaths()->FindWay(&masByCrossing, sCell, GetPlaceCell(psWalker->GetLeg()->sTo), psWalker->uiShuns))
 	{
 		return;
 	}
 	psWalker->uiCutsFrom = 0;
-	TakeWay(psWalker, sCell);
+	mpcWalkers->TakeWay(psWalker, sCell, &masByCrossing);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What was found on the last tick is forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRoadside::Forget(void) { masShoves.ReInit(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're at a kerb and can't cross the road yet.  Whoever's running doesn't mind the lights, but only what's coming.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
+{
+	if ((mpcWalkers->GetTraffic() == NULL) || (psWalker->uiLeg != WK_Street) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()))
+	{
+		return false;
+	}
+	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcWalkers->GetTraffic()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, and they ask the lights for their turn.  It's only for the tick, as MustWait may be asked from any of the city's threads.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::WaitAtKerb(SCityWalker* psWalker)
+{
+	if (!MustWait(psWalker))
+	{
+		return false;
+	}
+	mpcWalkers->GetTraffic()->AskToWalk(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the next step would take them out in front of something that's crossing the pavement.  Whoever's in the road already goes on, as
+// it waits for them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsBeforeVehicle(SCityWalker* psWalker)
+{
+	SInt32Vec3	sLine;
+	SInt32Vec2	sAhead;
+	int32		iFar;
+
+	if ((mpcWalkers->GetTraffic() == NULL) || (psWalker->uiLeg != WK_Street) || IsOffKerb(psWalker))
+	{
+		return false;
+	}
+	sLine = psWalker->GetLine();
+	iFar = GetWalkFar(psWalker->sNext, sLine);
+	if (iFar == 0)
+	{
+		return false;
+	}
+	sAhead.Init(sLine.x + (psWalker->sNext.x - sLine.x) * Lesser(iFar, VEHICLE_NEAR) / iFar, sLine.y + (psWalker->sNext.y - sLine.y) * Lesser(iFar, VEHICLE_NEAR) / iFar);
+	return !mpcWalkers->GetTraffic()->IsDriven(GetWalkCell(sLine)) && mpcWalkers->GetTraffic()->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The places on both sides of the crossing that they're on, or that their way's next step is onto.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerRoadside::FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo)
+{
+	SInt32Vec3	sFrom;
+	SInt32Vec3	sTo;
+	size		uiFrom;
+	size		uiTo;
+
+	uiFrom = psWalker->uiStep;
+	while ((uiFrom > 0) && mpcWalkers->GetWayRooms()->IsInTraffic(*psWalker->asWay.Get(uiFrom)))
+	{
+		uiFrom--;
+	}
+	uiTo = uiFrom + 1;
+	while ((uiTo + 1 < psWalker->asWay.NumElements()) && mpcWalkers->GetWayRooms()->IsInTraffic(*psWalker->asWay.Get(uiTo)))
+	{
+		uiTo++;
+	}
+	sFrom = mpcWalkers->GetWayRooms()->GetStreetSpot(psWalker, uiFrom);
+	sTo = mpcWalkers->GetWayRooms()->GetStreetSpot(psWalker, uiTo);
+	psFrom->Init(sFrom.x + psWalker->sPassing.sAside.x, sFrom.y + psWalker->sPassing.sAside.y);
+	psTo->Init(sTo.x + psWalker->sPassing.sAside.x, sTo.y + psWalker->sPassing.sAside.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's at a kerb in iAfter ticks can run across the road there, or as far as the middle of a wide one.  True if it isn't
+// a kerb.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::CanDash(SCityWalker* psWalker, int32 iAfter)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	int32		iPace;
+	bool		bCut;
+
+	if (GetKerb(psWalker) == WB_None)
+	{
+		return true;
+	}
+	FindKerbs(psWalker, &sFrom, &sTo);
+	iPace = psWalker->uiPace * RUN_FASTER;
+	bCut = IsAtCut(psWalker);
+	return mpcWalkers->GetTraffic()->IsClear(sFrom, sTo, iPace, iAfter, bCut) || ((GetLongerWay(sTo, sFrom) >= ROAD_WIDE) &&
+		mpcWalkers->GetTraffic()->IsClear(sFrom, SInt32Vec2((sFrom.x + sTo.x) / 2, (sFrom.y + sTo.y) / 2), iPace, iAfter, bCut));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's running would come to the middle of a wide road this tick, and has to let something by there.  Whoever has
+// stood there for long goes on between those that stand in the road too, but not through one until that has been in their way for longer.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	SInt32Vec3	sPlace;
+	int32		iWide;
+	int32		iFar;
+
+	if (!IsUrgent(psWalker) || (mpcWalkers->GetTraffic() == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !mpcWalkers->GetWayRooms()->IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	{
+		return false;
+	}
+	FindKerbs(psWalker, &sFrom, &sTo);
+	sPlace = psWalker->sPlace;
+	iWide = GetLongerWay(sTo, sFrom);
+	iFar = GetLongerWay(GetFlat(sPlace), sFrom);
+	if ((iWide < ROAD_WIDE) || (iFar > iWide / 2) || (iFar + iPace <= iWide / 2))
+	{
+		return false;
+	}
+	return !mpcWalkers->GetTraffic()->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcWalkers->GetPaths()->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
+		((psWalker->uiStood <= MIDDLE_LONGEST) && mpcWalkers->GetTraffic()->IsStandingBetween(GetFlat(sPlace), sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's running is about to cross a road.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsNearKerb(SCityWalker* psWalker)
+{
+	EWayKerb	eKerb;
+
+	eKerb = (psWalker->uiLeg == WK_Street) ? GetKerb(psWalker) : WB_None;
+	return ((eKerb == WB_Road) || ((eKerb == WB_Crossing) && psWalker->bRunning)) && (GetWalkFar(psWalker->sNext, psWalker->GetLine()) <= KERB_NEAR * mpcWalkers->GetPace(psWalker));
+}
+

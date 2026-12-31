@@ -163,7 +163,7 @@ static STestStaff CountStaff(CCityBehaviour* pcPeople)
 	for (uiDuty = 0; uiDuty < pcPeople->GetStaff()->NumDuties(); uiDuty++)
 	{
 		psDuty = pcPeople->GetStaff()->GetDuty(uiDuty);
-		if ((psDuty->uiUp == BEHAVIOUR_NONE) || !pcWalkers->IsOnDuty(psDuty->uiUp))
+		if ((psDuty->uiUp == BEHAVIOUR_NONE) || !pcWalkers->GetRiding()->IsOnDuty(psDuty->uiUp))
 		{
 			continue;
 		}
@@ -171,7 +171,7 @@ static STestStaff CountStaff(CCityBehaviour* pcPeople)
 		psStop = pcPeople->GetParts()->pcRoutes->GetRides()->GetStop(psDuty->uiStop);
 		sStaff.iUp++;
 		sStaff.iWrong += ((sPlace.z > 8 * WALK_UNITS) && (abs(sPlace.x / TRAFFIC_CELL - psStop->asFeet[0].x) + abs(sPlace.y / TRAFFIC_CELL - psStop->asFeet[0].y) < 40)) ? 0 : 1;
-		sStaff.iWrong += pcWalkers->IsAtStop(psDuty->uiUp) ? 1 : 0;		//They don't wait for a train.
+		sStaff.iWrong += pcWalkers->GetRiding()->IsAtStop(psDuty->uiUp) ? 1 : 0;		//They don't wait for a train.
 	}
 	return sStaff;
 }

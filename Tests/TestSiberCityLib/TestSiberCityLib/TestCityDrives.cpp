@@ -377,7 +377,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 	}
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->GetWalkers()->IsInVehicle(uiWho))
+		if (pcPeople->GetWalkers()->GetDriving()->IsInVehicle(uiWho))
 		{
 			uiVehicle = pcPeople->GetWalkers()->Get(uiWho)->GetLeg()->uiLine;
 			psSeen->iPeopleWrong += (pcPeople->GetWalkers()->IsSeen(uiWho) || !pcPeople->GetDrives()->IsRider(uiVehicle, uiWho)) ? 1 : 0;

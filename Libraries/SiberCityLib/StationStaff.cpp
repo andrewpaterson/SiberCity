@@ -124,18 +124,18 @@ void CStationStaff::Tick(void)
 	{
 		psDuty = masDuties.Get(ui);
 		uiWho = mpcPeople->GetWork()->Get(psDuty->uiPost)->uiWho;
-		if ((psDuty->uiUp != BEHAVIOUR_NONE) && !mpcPeople->GetWalkers()->IsOnDuty(psDuty->uiUp))
+		if ((psDuty->uiUp != BEHAVIOUR_NONE) && !mpcPeople->GetWalkers()->GetRiding()->IsOnDuty(psDuty->uiUp))
 		{
 			psDuty->uiUp = BEHAVIOUR_NONE;		//Something else has become of them.
 		}
 		if ((psDuty->uiUp != BEHAVIOUR_NONE) && ((psDuty->uiUp != uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, 0)))
 		{
-			mpcPeople->GetWalkers()->ComeDown(psDuty->uiUp);
+			mpcPeople->GetWalkers()->GetRiding()->ComeDown(psDuty->uiUp);
 			psDuty->uiUp = BEHAVIOUR_NONE;
 		}
 		else if ((psDuty->uiUp == BEHAVIOUR_NONE) && (uiWho != BEHAVIOUR_NONE) && IsReady(uiWho))
 		{
-			mpcPeople->GetWalkers()->GoUp(uiWho, psDuty->uiStop, mpcPeople->GetWork()->Get(psDuty->uiPost)->sPlace);
+			mpcPeople->GetWalkers()->GetRiding()->GoUp(uiWho, psDuty->uiStop, mpcPeople->GetWork()->Get(psDuty->uiPost)->sPlace);
 			psDuty->uiUp = uiWho;
 		}
 	}

@@ -144,7 +144,7 @@ static void TestDozers(CCitySimulation* pcSimulation)
 		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (asSleepers.NumElements() < TEST_SLEEPERS); uiWho++)
 		{
 			psWalker = pcWalkers->Get(uiWho);
-			if (pcWalkers->IsRiding(uiWho) && !psWalker->bDozes && (pcRides->GetCallNow(psWalker->uiRide) == psWalker->GetLeg()->uiCallTo) && pcWalkers->Doze(uiWho))
+			if (pcWalkers->GetRiding()->IsRiding(uiWho) && !psWalker->bDozes && (pcRides->GetCallNow(psWalker->uiRide) == psWalker->GetLeg()->uiCallTo) && pcWalkers->GetRiding()->Doze(uiWho))
 			{
 				sSleeper.uiWho = uiWho;
 				sSleeper.uiCallTo = psWalker->GetLeg()->uiCallTo;
@@ -170,11 +170,11 @@ static void TestDozers(CCitySimulation* pcSimulation)
 		{
 			psSleeper = asSleepers.Get(ui);
 			psWalker = pcWalkers->Get(psSleeper->uiWho);
-			if (!psSleeper->bPast && pcWalkers->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo == psSleeper->uiCallTo))
+			if (!psSleeper->bPast && pcWalkers->GetRiding()->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo == psSleeper->uiCallTo))
 			{
-				iWoken += pcWalkers->Doze(psSleeper->uiWho) ? 1 : 0;		//They woke by themselves, and would have got off in time.
+				iWoken += pcWalkers->GetRiding()->Doze(psSleeper->uiWho) ? 1 : 0;		//They woke by themselves, and would have got off in time.
 			}
-			if (!psSleeper->bPast && pcWalkers->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo > psSleeper->uiCallTo))
+			if (!psSleeper->bPast && pcWalkers->GetRiding()->IsRiding(psSleeper->uiWho) && !psWalker->bDozes && (psWalker->GetLeg()->uiLine == psSleeper->uiLine) && (psWalker->GetLeg()->uiCallTo > psSleeper->uiCallTo))
 			{
 				psSleeper->bPast = true;
 				AssertTrue(psWalker->sGoal.Is(psSleeper->sGoal));

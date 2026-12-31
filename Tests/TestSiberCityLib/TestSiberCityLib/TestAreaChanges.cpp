@@ -426,7 +426,7 @@ void TestAreaDoors(bool bLift)
 		for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
 		{
 			psWalker = pcWalkers->Get(pcWalkers->GetWalking(ui));
-			if (pcWalkers->FindInLift(pcWalkers->GetWalking(ui), 0, &sWalk))
+			if (pcWalkers->GetLifts()->FindIn(pcWalkers->GetWalking(ui), 0, &sWalk))
 			{
 				psDoor = cDoors.FindDoor(SInt32Vec2(sWalk.sPlace.x / WALK_UNITS, sWalk.sPlace.y / WALK_UNITS), sWalk.iStorey);
 				iInDoorways += (psDoor != NULL) ? 1 : 0;
@@ -468,9 +468,9 @@ void TestAreaDoors(bool bLift)
 	{
 		pcWalkers->Get(pcWalkers->GetWalking(ui))->uiLeg = WK_None;
 	}
-	for (ui = 0; ui < pcWalkers->GetLifts()->NumCars(); ui++)
+	for (ui = 0; ui < pcWalkers->GetLifts()->GetCars()->NumCars(); ui++)
 	{
-		pcWalkers->GetLifts()->GetCar(ui)->uiState = LC_Shut;
+		pcWalkers->GetLifts()->GetCars()->GetCar(ui)->uiState = LC_Shut;
 	}
 	AssertTrue(cDoors.Choose(pArea, &pSimulation, iTick + DOOR_SLIDE_TICKS) > 0);
 	pArea->Draw();

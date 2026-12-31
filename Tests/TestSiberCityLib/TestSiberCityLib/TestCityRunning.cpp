@@ -70,7 +70,7 @@ static void LookAtRunner(CCityBehaviour* pcPeople, uint16 uiWho, STestRunning* p
 		*puiSeen |= 1;
 	}
 	*puiSeen = (uint8)(*puiSeen | (psWalker->bPuffed ? 2 : 0));
-	if (!pcPeople->GetWalkers()->IsRunning(uiWho) || psWalker->bRunning || psWalker->sPassing.bRoadRuns)
+	if (!pcPeople->GetWalkers()->GetRoadside()->IsRunning(uiWho) || psWalker->bRunning || psWalker->sPassing.bRoadRuns)
 	{
 		*puiRun = 0;
 		return;

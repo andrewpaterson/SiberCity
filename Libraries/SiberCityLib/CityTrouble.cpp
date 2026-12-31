@@ -37,9 +37,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsNearby(uint16 uiWho, uint16 uiOther)
 {
-	if (mcWalkers.IsRiding(uiWho) || mcWalkers.IsRiding(uiOther))
+	if (mcWalkers.GetRiding()->IsRiding(uiWho) || mcWalkers.GetRiding()->IsRiding(uiOther))
 	{
-		return mcWalkers.IsRidingWith(uiWho, uiOther) && IsWell(uiOther);
+		return mcWalkers.GetRiding()->IsRidingWith(uiWho, uiOther) && IsWell(uiOther);
 	}
 	return CPersonWorld::IsNearby(uiWho, uiOther);
 }
@@ -83,7 +83,7 @@ bool CCityBehaviour::MayFight(uint16 uiWho)
 		return false;
 	}
 	psWalker = mcWalkers.Get(uiWho);
-	if (mcWalkers.IsWalking(uiWho) && (((psWalker->uiLeg != WK_Hidden) && !mcWalkers.IsOnFoot(psWalker)) || (psWalker->uiLeg == WK_Over) || mcWalkers.IsCrossing(uiWho) || mcWalkers.IsInRoad(uiWho) || mcWalkers.IsOnStair(uiWho)))
+	if (mcWalkers.IsWalking(uiWho) && (((psWalker->uiLeg != WK_Hidden) && !mcWalkers.IsOnFoot(psWalker)) || (psWalker->uiLeg == WK_Over) || mcWalkers.IsCrossing(uiWho) || mcWalkers.GetRoadside()->IsInRoad(uiWho) || mcWalkers.GetMeetings()->IsOnStair(uiWho)))
 	{
 		return false;
 	}

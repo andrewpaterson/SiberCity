@@ -99,8 +99,8 @@ static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uin
 	auiArrived.Init();
 	for (ui = 0; ui < uiNum; ui++)
 	{
-		pcWalkers->SetRoadFrom(ui, uiRoadFrom);
-		pcWalkers->SetCutsFrom(ui, uiCutsFrom);
+		pcWalkers->GetRoadside()->SetRoadFrom(ui, uiRoadFrom);
+		pcWalkers->GetRoadside()->SetCutsFrom(ui, uiCutsFrom);
 		pcWalkers->Start(ui, asFrom[ui], asTo[ui]);
 	}
 	for (; (psRun->iTicks < ROADSIDE_TICKS) && (psRun->iThere < uiNum); psRun->iTicks++)
@@ -112,17 +112,17 @@ static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uin
 		pcWalkers->Tick(&auiArrived);
 		psCity->cTraffic.Tick();
 		psRun->iThere += (int32)auiArrived.NumElements();
-		psRun->iPushes += (int32)pcWalkers->NumShoves();
+		psRun->iPushes += (int32)pcWalkers->GetRoadside()->NumShoves();
 		for (ui = 0; ui < uiNum; ui++)
 		{
 			psWalker = pcWalkers->Get(ui);
-			if (!pcWalkers->IsInRoad(ui))
+			if (!pcWalkers->GetRoadside()->IsInRoad(ui))
 			{
 				continue;
 			}
 			bOut = IsWellOut(&psCity->cPaths, psWalker->sPlace);
 			psRun->iOut += bOut ? 1 : 0;
-			psRun->iRan += (bOut && pcWalkers->IsRunning(ui)) ? 1 : 0;
+			psRun->iRan += (bOut && pcWalkers->GetRoadside()->IsRunning(ui)) ? 1 : 0;
 			psRun->iUnder += IsUnderAny(&psCity->cTraffic, psWalker->sPlace) ? 1 : 0;
 			psRun->iLeaps += (GetWalkFar(psWalker->sPlace, asBefore[ui]) > PEAK_LEAPS) ? 1 : 0;
 		}
@@ -529,17 +529,17 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 			psWalker = pcWalkers->Get(uiWho);
 			if (psWalker->uiLeg == WK_Street)
 			{
-				iKerbs += (pcWalkers->GetKerb(psWalker) != WB_None) ? 1 : 0;
-				iWrongKerbs += (pcWalkers->GetKerb(psWalker) != FindKerbAhead(&pSimulation, psWalker)) ? 1 : 0;
+				iKerbs += (pcWalkers->GetRoadside()->GetKerb(psWalker) != WB_None) ? 1 : 0;
+				iWrongKerbs += (pcWalkers->GetRoadside()->GetKerb(psWalker) != FindKerbAhead(&pSimulation, psWalker)) ? 1 : 0;
 			}
-			if (!pcWalkers->IsInRoad(uiWho))
+			if (!pcWalkers->GetRoadside()->IsInRoad(uiWho))
 			{
 				continue;
 			}
-			iOut += (pcWalkers->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
+			iOut += (pcWalkers->GetRoadside()->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
 			iUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
 			iWrong += (((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) && IsWellInRoad(pcPeople->GetParts()->pcPaths, psWalker->sPlace)) ? 1 : 0;
-			if (pcWalkers->GetRoadside(uiWho) == RO_Out)
+			if (pcWalkers->GetRoadside()->GetRoadside(uiWho) == RO_Out)
 			{
 				cCard.Init();
 				cCard.Make(pcPeople, uiWho);

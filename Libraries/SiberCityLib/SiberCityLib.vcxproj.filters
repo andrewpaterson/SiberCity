@@ -495,10 +495,7 @@
     <ClCompile Include="WalkerDoors.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerDrives.cpp">
-      <Filter>Source\Walkers</Filter>
-    </ClCompile>
-    <ClCompile Include="WalkerKerbs.cpp">
+    <ClCompile Include="WalkerDriving.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
     <ClCompile Include="WalkerLifts.cpp">
@@ -507,7 +504,7 @@
     <ClCompile Include="WalkerMeetings.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerRides.cpp">
+    <ClCompile Include="WalkerRiding.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
     <ClCompile Include="WalkerRoadside.cpp">
@@ -1359,6 +1356,24 @@
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="LiftCars.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerCompany.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerDriving.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerLifts.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerMeetings.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerRiding.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkerRoadside.h">
       <Filter>Source\Walkers</Filter>
     </ClInclude>
     <ClInclude Include="WayRooms.h">

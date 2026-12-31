@@ -67,7 +67,7 @@ bool CCityLosing::FindWhereAbout(uint16 uiWho, SPlace* psDest)
 		return !mpcPeople->IsShutIn(uiWho);
 	}
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
-	if (!mpcPeople->GetWalkers()->IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Over) || mpcPeople->GetWalkers()->IsCrossing(uiWho) || mpcPeople->GetWalkers()->IsInRoad(uiWho) || mpcPeople->GetWalkers()->IsOnStair(uiWho))
+	if (!mpcPeople->GetWalkers()->IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Over) || mpcPeople->GetWalkers()->IsCrossing(uiWho) || mpcPeople->GetWalkers()->GetRoadside()->IsInRoad(uiWho) || mpcPeople->GetWalkers()->GetMeetings()->IsOnStair(uiWho))
 	{
 		return false;
 	}

@@ -244,7 +244,7 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 			{
 				continue;
 			}
-			bDriven = bDriven || pcPeople->GetWalkers()->IsInVehicle(uiEnforcer);
+			bDriven = bDriven || pcPeople->GetWalkers()->GetDriving()->IsInVehicle(uiEnforcer);
 			bMet = bMet || (pcPeople->GetWeapons()->GetShotFar(uiEnforcer, uiWho) <= TEST_FORCE_NEAR);
 			psStands->iRan += (pcPeople->GetWalkers()->IsWalking(uiEnforcer) && pcPeople->GetWalkers()->Get(uiEnforcer)->bRunning) ? 1 : 0;
 		}

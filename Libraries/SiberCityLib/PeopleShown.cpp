@@ -496,7 +496,7 @@ bool CPeopleShown::IsSmokingNow(uint16 uiWho, uint32 uiStood)
 
 	psPerson = mpcPeople->GetPerson(uiWho);
 	return ((psPerson->uiHabits & HABIT_SMOKES) != 0) && !mpcPeople->IsOnGuard(uiWho) && (uiStood >= SMOKE_AFTER + HashMix32(uiWho * 13u) % SMOKE_AFTER_MORE) && IsMinutePast(mpcPeople->GetNow(), (uint16)(psPerson->uiSmoked + SMOKE_EACH)) &&
-		(mpcWalkers->IsAtStop(uiWho) || (!mpcWalkers->IsWalking(uiWho) && (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho)) == CITY_NONE)));
+		(mpcWalkers->GetRiding()->IsAtStop(uiWho) || (!mpcWalkers->IsWalking(uiWho) && (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho)) == CITY_NONE)));
 }
 
 
@@ -511,7 +511,7 @@ bool CPeopleShown::IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom)
 	SCityWalker*	psWith;
 	uint16			uiWith;
 
-	if (!mpcWalkers->IsBeside(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || (mpcPeople->GetYears(uiWho) >= HELD_YOUNGER))
+	if (!mpcWalkers->GetCompany()->IsBeside(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || (mpcPeople->GetYears(uiWho) >= HELD_YOUNGER))
 	{
 		return false;
 	}
@@ -722,7 +722,7 @@ void CPeopleShown::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 		return;
 	}
 	uiStood = mpcWalkers->Get(uiWho)->uiStood;
-	if ((uiStood < HABIT_AFTER) || (mpcWalkers->Get(uiWho)->sPassing.uiState != PS_None) || mpcWalkers->IsBeside(uiWho))
+	if ((uiStood < HABIT_AFTER) || (mpcWalkers->Get(uiWho)->sPassing.uiState != PS_None) || mpcWalkers->GetCompany()->IsBeside(uiWho))
 	{
 		return;
 	}
@@ -736,7 +736,7 @@ void CPeopleShown::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 	{
 		FindTroubleSide(uiWho, &psDest->uiFacing);
 	}
-	ShowHabit(uiWho, uiStood, mpcWalkers->FindLook(uiWho), puiPose, psDest);
+	ShowHabit(uiWho, uiStood, mpcWalkers->GetMeetings()->FindLook(uiWho), puiPose, psDest);
 }
 
 
@@ -810,11 +810,11 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	int32			iFar;
 
 	psWalker = mpcWalkers->Get(uiWho);
-	if ((psDest->eCarried != TH_None) || IsPushing(uiWho) || (mpcWalkers->IsBeside(uiWho) && IsArrestTask(mpcPeople->GetTaskOf(uiWho))))
+	if ((psDest->eCarried != TH_None) || IsPushing(uiWho) || (mpcWalkers->GetCompany()->IsBeside(uiWho) && IsArrestTask(mpcPeople->GetTaskOf(uiWho))))
 	{
 		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
-	uiPose = mpcWalkers->IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
+	uiPose = mpcWalkers->GetRoadside()->IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
 	psDest->sPlace = psWalker->sPlace;
 	psDest->sPlace.z -= psWalker->sPassing.iDown;
 	psDest->uiFacing = GetHeadingSide(mpcWalkers->GetHeadingShown(uiWho));
@@ -823,8 +823,8 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	{
 		ShowSquare(uiWho, psDest);		//There are only four pictures of a stretcher, and of somebody's arms as they argue.
 	}
-	psDest->iStorey = mpcWalkers->GetStoreyShown(uiWho);
-	psDest->bRaised = mpcWalkers->IsOnRide(psWalker) || mpcWalkers->IsClimbing(uiWho);
+	psDest->iStorey = mpcWalkers->GetMeetings()->GetStoreyShown(uiWho);
+	psDest->bRaised = mpcWalkers->GetRiding()->IsOnRide(psWalker) || mpcWalkers->IsClimbing(uiWho);
 	psDest->uiWalked = psWalker->uiWalked;
 	psDest->bHeld = (psDest->eCarried == TH_None) && IsHandHeld(uiWho, &psDest->sHeldFrom);
 	if (psDest->bHeld)
@@ -1014,7 +1014,7 @@ bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
 // Whether they've a stretcher before them, and it isn't in what it came in.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->GetGivenLifts()->HasStretcher(uiWho) && !mpcWalkers->IsStowed(uiWho); }
+bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->GetGivenLifts()->HasStretcher(uiWho) && !mpcWalkers->GetDriving()->IsStowed(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1185,7 +1185,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 		return false;
 	}
 	uiItem = mpcPeople->GetItems()->GetFirstCarried(uiWho);
-	if ((uiItem != ITEM_NONE) && !mpcWalkers->IsStowed(uiWho))
+	if ((uiItem != ITEM_NONE) && !mpcWalkers->GetDriving()->IsStowed(uiWho))
 	{
 		psDest->eCarried = GetThingOf(mpcPeople->GetItems()->GetKind(uiItem), mpcPeople->GetItems()->GetState(uiItem));
 		psDest->eCarried = ((psDest->eCarried == TH_Crate) && mpcPeople->GetRounds()->IsCourier(uiWho)) ? TH_Bag : psDest->eCarried;		//There's no room for a crate on a scooter.
@@ -1208,7 +1208,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	if (mpcWalkers->IsSeen(uiWho))
 	{
 		psDest->eCarried = ((psDest->eCarried == TH_None) && ((mpcPeople->GetTaskOf(uiWho) == PTA_StandReady) || (mpcPeople->GetTaskOf(uiWho) == PTA_GiveAid)) && (mpcPeople->GetPerson(uiWho)->uiDress != PDR_Enforcer)) ? TH_MedicBag : psDest->eCarried;
-		uiPose = mpcWalkers->IsAtBack(uiWho) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : uiPose;
+		uiPose = mpcWalkers->GetDriving()->IsAtBack(uiWho) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : uiPose;
 		ShowWalking(uiWho, uiPose, psDest);
 		return true;
 	}
@@ -1303,7 +1303,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 	SLiftWalk	sWalk;
 	ECitySide	eOut;
 
-	if (!mpcWalkers->FindInLift(uiWho, 0, &sWalk))
+	if (!mpcWalkers->GetLifts()->FindIn(uiWho, 0, &sWalk))
 	{
 		return false;
 	}

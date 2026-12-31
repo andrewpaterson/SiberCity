@@ -967,17 +967,17 @@ void CCityBehaviour::FindStanders(void)
 	SPersonShown	sShown;
 	uint16			uiWho;
 
-	mcWalkers.ClearStanders();
+	mcWalkers.GetMeetings()->ClearStanders();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (mcWalkers.IsShown(GetPlace(uiWho)) && GetHurt()->IsCovered(uiWho) && (mcGivenLifts.GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
 		{
-			mcWalkers.AddStander(uiWho, GetFeet(uiWho));
+			mcWalkers.GetMeetings()->AddStander(uiWho, GetFeet(uiWho));
 		}
 		else if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && mcShown.FindShown(uiWho, &sShown) &&
 			((sShown.ePose < PO_Sitting) || (sShown.ePose > PO_SittingReaching)) && ((sShown.ePose != PO_Lying) || !sShown.bOn) && !sShown.bInside && !sShown.bBaby)
 		{
-			mcWalkers.AddStander(uiWho, sShown.sPlace);
+			mcWalkers.GetMeetings()->AddStander(uiWho, sShown.sPlace);
 		}
 	}
 }
@@ -1208,10 +1208,10 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	mcWalkers.SetKeep(uiWho, mcGaits.FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, mcOnlookers.FindShuns(uiWho));
 	mcWalkers.SetGoods(uiWho, GetItems()->GetFirstCarried(uiWho) != ITEM_NONE);
-	mcWalkers.SetNoRides(uiWho, !CanPayToRide(uiWho));
+	mcWalkers.GetRiding()->SetNoRides(uiWho, !CanPayToRide(uiWho));
 	bKeptOff = mcGaits.IsKeptOffRoad(uiWho);
-	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindRoadFrom(uiWho));
-	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindCutsFrom(uiWho));
+	mcWalkers.GetRoadside()->SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindRoadFrom(uiWho));
+	mcWalkers.GetRoadside()->SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindCutsFrom(uiWho));
 	mcWalkers.SetBreath(uiWho, mcGaits.GetBreathMost(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
 	mcWalkers.SetHaste(uiWho, mcGaits.FindHaste(uiWho));
@@ -1583,7 +1583,7 @@ bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
 {
 	if (mcWalkers.IsWalking(uiWho))
 	{
-		return mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho) || mcWalkers.IsInVehicle(uiWho) || mcWalkers.IsOnStair(uiWho) || mcWalkers.IsByLift(uiWho) || mcDrives.IsAtWheel(uiWho);
+		return mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho) || mcWalkers.GetDriving()->IsInVehicle(uiWho) || mcWalkers.GetMeetings()->IsOnStair(uiWho) || mcWalkers.GetLifts()->IsBy(uiWho) || mcDrives.IsAtWheel(uiWho);
 	}
 	return (GetPlaceStorey(GetPlace(uiWho)) != CITY_PLACE_INSIDE) && IsShutIn(uiWho);
 }
@@ -1601,7 +1601,7 @@ void CCityBehaviour::Stopped(uint16 uiWho)
 	GetHurt()->AddFall(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
-		if (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho))
+		if (!mcWalkers.IsAboard(uiWho) && !mcWalkers.GetDriving()->IsInVehicle(uiWho))
 		{
 			SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
 		}
@@ -1927,9 +1927,9 @@ void CCityBehaviour::PassStreet(void)
 	}
 	mcMoods.PassQuarrels();
 	mcMoods.PassPushes();
-	for (ui = 0; ui < mcWalkers.NumBlocked(); ui++)
+	for (ui = 0; ui < mcWalkers.GetMeetings()->NumBlocked(); ui++)
 	{
-		sBlocked = *mcWalkers.GetBlocked(ui);
+		sBlocked = *mcWalkers.GetMeetings()->GetBlocked(ui);
 		mcMoods.Meet(sBlocked.uiWho, sBlocked.uiOther);
 	}
 	if (muiTicks % WAITING_TICKS == 0)
@@ -1955,10 +1955,10 @@ void CCityBehaviour::PassHeld(void)
 	{
 		psCase = GetCases()->Get(ui);
 		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mcSteps.Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
-			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !GetCases()->SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
-			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
+			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !GetCases()->SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.GetCompany()->IsBeside(psCase->uiOfficer) &&
+			!mcWalkers.GetCompany()->WalkBeside(psCase->uiOfficer, psCase->uiWho))
 		{
-			mcWalkers.WaitForOther(psCase->uiOfficer, psCase->uiWho);
+			mcWalkers.GetCompany()->WaitForOther(psCase->uiOfficer, psCase->uiWho);
 		}
 	}
 }

@@ -136,7 +136,7 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 	if (sCrime.uiState == CRS_At)
 	{
 		psSeen->iThere++;
-		psSeen->iWrong += (pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiWho)) && pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiAgainst))) ? 0 : 1;
+		psSeen->iWrong += (pcPeople->GetWalkers()->GetRiding()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiWho)) && pcPeople->GetWalkers()->GetRiding()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiAgainst))) ? 0 : 1;
 		return true;
 	}
 	psSeen->iWrong += (pcPeople->GetCrimes()->GetPickPlace(sCrime.uiAgainst) < PK_Aboard) ? 0 : 1;
@@ -210,7 +210,7 @@ static uint16 FindRider(CCityBehaviour* pcPeople, bool bPlatform, CArrayTemplate
 		{
 			bSlipped = bSlipped || (pasSlips->Get(uiSlip)->uiWho == uiWho);
 		}
-		if (!bSlipped && (bPlatform ? pcWalkers->IsWaitingUp(uiWho) : pcWalkers->IsRiding(uiWho)) && !pcWalkers->IsBeside(uiWho) && !pcPeople->GetChildren()->HasAlong(uiWho))
+		if (!bSlipped && (bPlatform ? pcWalkers->GetRiding()->IsWaitingUp(uiWho) : pcWalkers->GetRiding()->IsRiding(uiWho)) && !pcWalkers->GetCompany()->IsBeside(uiWho) && !pcPeople->GetChildren()->HasAlong(uiWho))
 		{
 			return uiWho;
 		}
@@ -264,10 +264,10 @@ static void TestSlippingAway(CCity* pcCity)
 			iPlatforms += sSlip.bPlatform ? 1 : 0;
 			uiSaw = pcPeople->GetCases()->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
 			iSeen += (uiSaw != BEHAVIOUR_NONE) ? 1 : 0;
-			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
+			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->GetRiding()->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
 			for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
 			{
-				iWrong += ((pcWalkers->IsRiding(sSlip.uiWho) || pcWalkers->IsRiding(uiOther)) && pcPeople->IsNearby(sSlip.uiWho, uiOther) && !pcWalkers->IsRidingWith(sSlip.uiWho, uiOther)) ? 1 : 0;
+				iWrong += ((pcWalkers->GetRiding()->IsRiding(sSlip.uiWho) || pcWalkers->GetRiding()->IsRiding(uiOther)) && pcPeople->IsNearby(sSlip.uiWho, uiOther) && !pcWalkers->GetRiding()->IsRidingWith(sSlip.uiWho, uiOther)) ? 1 : 0;
 			}
 			pcPeople->GetCrimes()->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);
 		}
@@ -281,8 +281,8 @@ static void TestSlippingAway(CCity* pcCity)
 				continue;
 			}
 			psSlip->iMinutes++;
-			psSlip->bOff = !pcWalkers->IsWalking(psSlip->uiWho) || !pcWalkers->IsOnRide(pcWalkers->Get(psSlip->uiWho)) || (psSlip->iMinutes >= TEST_SLIP_MOST);
-			iRodeOn += ((psSlip->iMinutes >= TEST_SLIP_MOST) || (psSlip->bPlatform && pcWalkers->IsRiding(psSlip->uiWho))) ? 1 : 0;
+			psSlip->bOff = !pcWalkers->IsWalking(psSlip->uiWho) || !pcWalkers->GetRiding()->IsOnRide(pcWalkers->Get(psSlip->uiWho)) || (psSlip->iMinutes >= TEST_SLIP_MOST);
+			iRodeOn += ((psSlip->iMinutes >= TEST_SLIP_MOST) || (psSlip->bPlatform && pcWalkers->GetRiding()->IsRiding(psSlip->uiWho))) ? 1 : 0;
 			iLeft += psSlip->bOff ? 0 : 1;
 		}
 	}

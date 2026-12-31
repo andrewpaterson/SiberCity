@@ -651,10 +651,10 @@ bool CCityChildren::HasAlong(uint16 uiWho)
 	{
 		return true;
 	}
-	for (ui = 0; ui < mpcPeople->GetWalkers()->NumAtSides(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->GetCompany()->NumAtSides(); ui++)
 	{
-		uiOther = mpcPeople->GetWalkers()->GetAtSide(ui);
-		if (mpcPeople->GetWalkers()->IsBeside(uiOther) && (mpcPeople->GetWalkers()->Get(uiOther)->uiBeside == uiWho) && (mpcPeople->GetCreature(uiOther)->uiAge == CAG_Child))
+		uiOther = mpcPeople->GetWalkers()->GetCompany()->GetAtSide(ui);
+		if (mpcPeople->GetWalkers()->GetCompany()->IsBeside(uiOther) && (mpcPeople->GetWalkers()->Get(uiOther)->uiBeside == uiWho) && (mpcPeople->GetCreature(uiOther)->uiAge == CAG_Child))
 		{
 			return true;
 		}

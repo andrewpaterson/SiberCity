@@ -173,12 +173,12 @@ static void TestStairsClimbed(CCity* pcCity)
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			if (!pcWalkers->IsWalking(uiWho) || !pcWalkers->IsOnStair(uiWho))
+			if (!pcWalkers->IsWalking(uiWho) || !pcWalkers->GetMeetings()->IsOnStair(uiWho))
 			{
 				if ((*aiStoreys.Get(uiWho) >= 0) && pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->uiLeg == WK_Indoors))
 				{
-					iUp += (pcWalkers->GetStoreyShown(uiWho) > *aiStoreys.Get(uiWho)) ? 1 : 0;
-					iDown += (pcWalkers->GetStoreyShown(uiWho) == *aiStoreys.Get(uiWho)) ? 1 : 0;
+					iUp += (pcWalkers->GetMeetings()->GetStoreyShown(uiWho) > *aiStoreys.Get(uiWho)) ? 1 : 0;
+					iDown += (pcWalkers->GetMeetings()->GetStoreyShown(uiWho) == *aiStoreys.Get(uiWho)) ? 1 : 0;
 				}
 				*aiStoreys.Get(uiWho) = -1;
 				continue;
@@ -236,7 +236,7 @@ static void TestStairsArrived(CCity* pcCity)
 				if ((psWalker->uiLeg == WK_Indoors) && (psWalker->uiRoute >= psWalker->asRoute.NumElements()))
 				{
 					iThere++;
-					iWrong += (pcWalkers->IsOnStair(uiWho) || (pcWalkers->GetStoreyShown(uiWho) != psWalker->iStorey)) ? 1 : 0;
+					iWrong += (pcWalkers->GetMeetings()->IsOnStair(uiWho) || (pcWalkers->GetMeetings()->GetStoreyShown(uiWho) != psWalker->iStorey)) ? 1 : 0;
 				}
 			}
 		}

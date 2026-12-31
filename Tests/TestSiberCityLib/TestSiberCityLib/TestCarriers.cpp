@@ -729,7 +729,7 @@ static bool IsAtWheel(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiVehicle)
 	uint16	uiOwned;
 
 	uiOwned = GetOwnedOf(pcPeople, uiVehicle);
-	return (uiOwned != BEHAVIOUR_NONE) ? (pcPeople->GetDrives()->GetDriver(uiOwned) == uiWho) : (pcPeople->GetWalkers()->GetWheel(uiWho) == uiVehicle);
+	return (uiOwned != BEHAVIOUR_NONE) ? (pcPeople->GetDrives()->GetDriver(uiOwned) == uiWho) : (pcPeople->GetWalkers()->GetRiding()->GetWheel(uiWho) == uiVehicle);
 }
 
 

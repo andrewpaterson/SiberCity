@@ -109,7 +109,7 @@ static STestFares WatchFares(CCitySimulation* pcSimulation)
 	for (iTicks = 0; iTicks < TEST_FARE_MINUTES * TICKS_IN_MINUTE; iTicks++)
 	{
 		pcSimulation->Tick();
-		pasTaken = pcPeople->GetWalkers()->GetTaken();
+		pasTaken = pcPeople->GetWalkers()->GetRiding()->GetTaken();
 		for (ui = 0; ui < pasTaken->NumElements(); ui++)
 		{
 			uiFare = pcPeople->GetFare(pasTaken->Get(ui)->uiWho, pasTaken->Get(ui)->bTrain);
