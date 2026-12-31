@@ -1,4 +1,4 @@
-Status: in progress 2026-12-31 — A, B and C's steps 8 to 10 are built, and F's 21, 22 and the part of 19 that changes no picture.  A to E are on the branch
+Status: in progress 2026-12-31 — A, B, C's steps 8 to 10 and D's 12 and 13 are built, and F's 21, 22 and the part of 19 that changes no picture.  A to E are on the branch
 bigclasses, in both repositories; part F is on CommonLibraries' master
 Next: step 11, the measure and the merge.
 Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
@@ -83,9 +83,11 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 11. Measure speed and size against main.  Merge both repositories, and from here on merge after every step or two.
 
 ## D. Tidy what the split leaves (after the merge; the library and the city together)
-12. Walks: one way to visit a household's people and one for somebody's ties (37 and 19 loops written out in the library, 29 and 10 in the city).
-13. The step queue is told its world once, not on each of 16 methods.  Named tests of the life state in place of three spellings.  A header for time:
-    `IsDayPast` beside `IsMinutePast`, and a minute with its tick, which `StartStep`, `Aim` and the ticks left all use.
+12. Built 2026-12-31: `CTieTable::GetFirst` and `GetNext` walk somebody's ties, in 25 loops that went slot by slot.  The households' walks (about 60) stay: they
+    already have one shape, and each asks something different of the people it finds.
+13. Built 2026-12-31: `CStepQueue` is a plain part of its world, told of it once.  `IsWell`, `IsDead` and `IsGone` on CCreatureWorld in place of comparing the life
+    state.  BehaviourTime.h has the lengths of time, `IsMinutePast` and `IsDayPast`, and the world `GetDaysSince`.  A minute with its tick isn't a struct of its
+    own, since an SDoing is kept to 32 bytes: `SetTicksLeft` is the one that sets the two and `GetTicksLeft` the one that reads them.
 14. A task's attributes (outdoors, by an officer, least age) as columns of the task table, in place of 21 switch functions.  One length of a year, where ages
     use 365 days and birthdays 336.  One top of the ladder of homes, where there are `LADDER_RUNGS` 8 and `LADDER_TOP` 4.
 15. One path each for what's written four times: the nearest person at a post, following somebody, starting a reaction, and telling the police of something
