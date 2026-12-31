@@ -769,13 +769,13 @@ bool CBuildingBuilder::IsWay(int32 x, int32 y)
 	int32			iBack;
 	int32			iFromDoor;
 
-	psLot = mpcLayout->GetLotAt(x, y);
-	psBuilding = GetBuildingAt(x, y);
-	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	if (!IsAtFront(x, y))
 	{
 		return false;
 	}
+	psLot = mpcLayout->GetLotAt(x, y);
+	psBuilding = GetBuildingAt(x, y);
+	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 
 	//Beyond the ends of the building there's no wall for a door to be in.
 	sStep = GetSideStep(GetOppositeSide(psLot->eFront));

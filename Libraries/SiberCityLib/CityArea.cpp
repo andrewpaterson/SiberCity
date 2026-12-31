@@ -69,11 +69,11 @@ void CCityArea::Class(void)
 	U_Data(SInt32Vec2, msOffset);
 	U_Int32(miLevels);
 	U_Int32(miGround);
-	U_Data(CAreaDepths, mcDepths);
-	U_Data(CAreaGlow, mcGlow);
-	U_Data(CAreaSteps, mcSteps);
+	U_Unknown(CAreaDepths, mcDepths);
+	U_Unknown(CAreaGlow, mcGlow);
+	U_Unknown(CAreaSteps, mcSteps);
 	U_Unknown(CAreaDrawer, mcDrawer);
-	U_Data(CArrayTemplate<SAreaPicture>, masShown);
+	U_Unknown(CArrayTemplate<SAreaPicture>, masShown);
 }
 
 
@@ -320,12 +320,12 @@ size CCityArea::FindShown(size uiPicture, SInt32Vec2 sPlace)
 	SAreaPicture*	psShown;
 	size			ui;
 
-	for (ui = masShown.NumElements() - 1; ui > 0; ui--)
+	for (ui = masShown.NumElements(); ui > 0; ui--)
 	{
-		psShown = masShown.Get(ui);
+		psShown = masShown.Get(ui - 1);
 		if ((psShown->uiPicture == uiPicture) && (psShown->sPlace.x == sPlace.x) && (psShown->sPlace.y == sPlace.y))
 		{
-			return ui;
+			return ui - 1;
 		}
 	}
 	return 0;

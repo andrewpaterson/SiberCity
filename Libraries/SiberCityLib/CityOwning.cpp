@@ -215,8 +215,12 @@ SOwner CCityBehaviour::FindOwnerOfStall(SInt32Vec2 sCell)
 	iNearest = INT32_MAX;
 	for (ui = msParts.pcHomes->GetFirstStall(); ui < msParts.pcHomes->GetOutdoors(); ui++)
 	{
+		if ((GetArea(ui)->uiSpots == 0) || (mcOwners.GetOfArea(ui).uiKind != OW_Person))
+		{
+			continue;
+		}
 		iFar = GetCellsApart(sCell, GetPlaceCell(GetSpot(GetArea(ui)->uiFirstSpot)->sPlace));
-		if ((iFar < iNearest) && (GetArea(ui)->uiSpots > 0) && (mcOwners.GetOfArea(ui).uiKind == OW_Person))
+		if (iFar < iNearest)
 		{
 			uiNearest = ui;
 			iNearest = iFar;

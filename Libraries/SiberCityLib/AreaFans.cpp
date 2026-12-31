@@ -223,7 +223,8 @@ CRunPicture* CAreaFans::GetRuns(CCityArea* pcArea, SFanPictures* psPictures, int
 			cDepths.Init(cColours.GetWidth(), cColours.GetHeight());
 			DrawFan(psProp, &psPictures->cDepths, &psPictures->sDisc, iSwing, iSpin, &cColours, &cDepths);
 		}
-		psPictures->acRuns[iMade].Init(&cColours, &cDepths, NULL, 0, pcArea->GetDrawer()->IsBlueFirst());
+		psPictures->acRuns[iMade].Init();
+		psPictures->acRuns[iMade].Make(&cColours, &cDepths, NULL, 0, pcArea->GetDrawer()->IsBlueFirst());
 		psPictures->abMade[iMade] = true;
 		cDepths.Kill();
 		cColours.Kill();

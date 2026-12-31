@@ -1010,10 +1010,13 @@ ARGB32 CFacades::GetPixel(const SFacade* psFacade, int32 iSheet, int32 iAcross, 
 	ARGB32			sColour;
 	size			uiFacade;
 
-	uiFacade = (size)(psFacade - masFacades.GetData());
-	if ((psLook->iFanTurn != 0) && (iSheet == GetLookSheet(psLook->uiLook)) && GetFanPixel(uiFacade, iSheet, iAcross, iDown, psLook->iFanTurn, &sColour))
+	if ((psLook->iFanTurn != 0) && (iSheet == GetLookSheet(psLook->uiLook)) && IsFan(psFacade))
 	{
-		return sColour;
+		uiFacade = (size)(psFacade - masFacades.GetData());
+		if (GetFanPixel(uiFacade, iSheet, iAcross, iDown, psLook->iFanTurn, &sColour))
+		{
+			return sColour;
+		}
 	}
 	return psFacade->aasPixels[iSheet][iDown * FACADE_WIDTH + iAcross];
 }

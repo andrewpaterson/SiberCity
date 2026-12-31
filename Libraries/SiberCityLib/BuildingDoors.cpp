@@ -175,6 +175,7 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 	iLength = GetLength(&psLot->cRect, !IsAlongX(eSide));
 	iBest = -1;
 	iBestCost = DOOR_CUT_OFF;
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));		//GetCore looks at what's there already.
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
 		sPlace = GetCellInFrom(&psLot->cRect, eSide, iAlong, 0);

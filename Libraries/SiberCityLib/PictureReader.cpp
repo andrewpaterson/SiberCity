@@ -97,13 +97,17 @@ void CPictureReader::Add(const char* szFileName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// NULL if it can't be read.  It lasts until one that hasn't been read is asked for.
+// NULL if it can't be read, or isn't kept any more.  It lasts until one that hasn't been read is asked for.
 //
 //////////////////////////////////////////////////////////////////////////
 CColourPicture* CPictureReader::Get(size uiPicture)
 {
 	SReadPicture*	psPicture;
 
+	if ((uiPicture < muiFirst) || (uiPicture >= masPictures.NumElements()))
+	{
+		return NULL;
+	}
 	while (uiPicture >= muiEnd)
 	{
 		ReadMore();

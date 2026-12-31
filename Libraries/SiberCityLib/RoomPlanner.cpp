@@ -1925,7 +1925,7 @@ void CRoomPlanner::NameHouseRooms(void)
 	int32	iBeds;
 
 	uiRooms = 0;
-	for (ui = 0; (ui < masRooms.NumElements()) && (uiRooms < PLAN_SIDE); ui++)
+	for (ui = 0; (ui < masRooms.NumElements()) && (ui < PLAN_SIDE); ui++)
 	{
 		aiCells[ui] = CountCells((uint16)(PC_Room + ui));
 		if ((aiCells[ui] > 0) && (masRooms.Get(ui)->uiKind == RK_Bedroom))

@@ -263,7 +263,7 @@ void CCityShots::Tick(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The last by them, or NULL if they haven't fired in this last minute.
+// The last by them, or NULL if they haven't fired in this last second.
 //
 //////////////////////////////////////////////////////////////////////////
 SShotFired* CCityShots::FindBy(uint16 uiWho)

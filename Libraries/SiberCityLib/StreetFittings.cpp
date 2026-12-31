@@ -117,6 +117,9 @@ static const SStreetFitting	gasAlleyFittings[] =
 };
 
 
+static_assert((CH_PavementPick + STREET_TRIES <= CH_PavementPickLow) && (CH_PavementPickLow + STREET_TRIES <= CH_PavementDesign), "Two of the tries for a pavement would be by the same chance.");
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // All of these outlive it.  The ground has its heights and the buildings are up.

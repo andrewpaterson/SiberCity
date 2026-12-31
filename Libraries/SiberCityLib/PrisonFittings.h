@@ -27,7 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What stands on a prison's ground: a wall round all of it with a tower at each corner, a gate where the way in is, and what's in the yard.
-//It's put there before anything else is, so that the rest keeps out of its way.
+//It keeps out of the way of what's there already: the stops, whatever's parked and the lines' fittings.
 class CPrisonFittings
 {
 protected:

@@ -159,6 +159,7 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 	mcLayout.GetDistricts()->Add(&sDistrict);
 
 	//Those left over at the end are parks.
+	static_assert(BK_Max - BK_Any - 1 <= KINDS_ACROSS * KINDS_DOWN, "There are more kinds of building than places for them.");
 	for (iKind = BK_Any + 1; iKind <= KINDS_ACROSS * KINDS_DOWN; iKind++)
 	{
 		iBest = 0;
@@ -279,14 +280,14 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
 	mcFans.Make(&mcGrid, &mcRooms, &cBuildings);
-	cOpen.Kill();
-	cLayers.Kill();
 	cStreetFittings.Kill();
 	cTrees.Kill();
 
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);
 	cGround.Kill();
 	cBuildings.Kill();
+	cOpen.Kill();		//The buildings had it.
+	cLayers.Kill();
 	cStreets.Kill();
 
 	FindParkingPlaces(&mcLayout, &mcGrid, &asBays);

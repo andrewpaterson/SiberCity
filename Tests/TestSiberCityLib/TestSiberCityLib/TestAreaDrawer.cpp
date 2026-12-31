@@ -125,7 +125,8 @@ void TestAreaDrawerRuns(void)
 	sRows.iWidth = TEST_RUNS_WIDTH;
 	for (iCase = 0; iCase < 4; iCase++)
 	{
-		cRuns.Init(&cColours, (iCase == 2) ? NULL : &cDepths, (iCase == 1) ? &cPieces : NULL, 1, iCase == 3);
+		cRuns.Init();
+		cRuns.Make(&cColours, (iCase == 2) ? NULL : &cDepths, (iCase == 1) ? &cPieces : NULL, 1, iCase == 3);
 		AssertInt(TEST_RUNS_PICTURE, cRuns.GetHeight());
 		AssertFalse(cRuns.IsEmpty());
 		for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
@@ -144,7 +145,8 @@ void TestAreaDrawerRuns(void)
 		cRuns.Kill();
 	}
 
-	cRuns.Init(&cColours, &cDepths, &cPieces, 3, false);		//There's none of that piece.
+	cRuns.Init();
+	cRuns.Make(&cColours, &cDepths, &cPieces, 3, false);		//There's none of that piece.
 	AssertTrue(cRuns.IsEmpty());
 	cRuns.Kill();
 	cPieces.Kill();
@@ -199,7 +201,8 @@ void TestAreaDrawerFrames(void)
 			}
 		}
 	}
-	cRuns.Init(&acFrames[0], &cDepths, NULL, 0, true);
+	cRuns.Init();
+	cRuns.Make(&acFrames[0], &cDepths, NULL, 0, true);
 	AssertSize(1, cRuns.NumLooks());
 	cRuns.AddFrames(&sChanging, true);
 	AssertSize(3, cRuns.NumLooks());

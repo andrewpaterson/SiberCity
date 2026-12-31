@@ -77,16 +77,15 @@ void CRunPicture::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// pcDepths may be NULL.  With pcPieces it's only that piece of the picture.
+// Once, and with nothing in it yet.  pcDepths may be NULL.  With pcPieces it's only that piece of the picture.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRunPicture::Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst)
+void CRunPicture::Make(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst)
 {
 	uint32	uiRuns;
 	size	ui;
 	int32	y;
 
-	Init();
 	for (y = 0; y < pcColours->GetHeight(); y++)
 	{
 		uiRuns = (uint32)masRuns.NumElements();

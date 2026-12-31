@@ -66,7 +66,7 @@ protected:
 
 public:
 	void	Init(void);
-	void	Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst);
+	void	Make(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst);
 	void	Kill(void);
 	void	Remake(const ARGB32* psColours, const uint16* puiDepths, int32 iWidth, int32 iHeight, bool bBlueFirst);
 

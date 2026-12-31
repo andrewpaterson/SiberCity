@@ -753,7 +753,8 @@ void CAreaDoors::MakePicture(Ptr<CCityArea> pArea, SDoorPicture* psPicture)
 	psPicture->uiLook = psLook->uiLook;
 	if (bOpen)
 	{
-		psPicture->cRuns.Init(&cColours, &cDepths, NULL, 0, pArea->GetDrawer()->IsBlueFirst());
+		psPicture->cRuns.Init();
+		psPicture->cRuns.Make(&cColours, &cDepths, NULL, 0, pArea->GetDrawer()->IsBlueFirst());
 	}
 	cDepths.Kill();
 	cColours.Kill();

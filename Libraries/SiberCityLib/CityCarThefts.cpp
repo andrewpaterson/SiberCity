@@ -88,7 +88,7 @@ uint16 CCityBehaviour::GetCarTakenBy(uint16 uiWho)
 		return GetJobCarOf(uiWho, true);
 	}
 	psCrime = (GetTaskOf(uiWho) == PTA_StealCar) ? FindCrimeBy(uiWho) : NULL;
-	return ((psCrime != NULL) && (psCrime->uiKind == CRM_CarTheft) && (psCrime->uiState == CRS_At)) ? psCrime->uiWhat : (uint16)BEHAVIOUR_NONE;
+	return ((psCrime != NULL) && (psCrime->uiKind == CRM_CarTheft) && (psCrime->uiState == CRS_At) && (FindStolenCar(psCrime->uiWhat) != NULL)) ? psCrime->uiWhat : (uint16)BEHAVIOUR_NONE;
 }
 
 

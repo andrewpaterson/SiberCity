@@ -274,7 +274,7 @@ void CAreaDrawer::MakePicture(size uiWanted)
 	if (uiWanted < mauiWanted.NumElements())
 	{
 		uiPicture = mauiWanted.GetValue(uiWanted);
-		mapcPictures.GetPtr(uiPicture)->Init(mpcStore->GetColours(uiPicture), IsFlatProp(uiPicture) ? NULL : mpcDepths->MakePicture(uiPicture), NULL, 0, mbBlueFirst);
+		mapcPictures.GetPtr(uiPicture)->Make(mpcStore->GetColours(uiPicture), IsFlatProp(uiPicture) ? NULL : mpcDepths->MakePicture(uiPicture), NULL, 0, mbBlueFirst);
 		return;
 	}
 	uiSplit = mauiWantedSplits.GetValue(uiWanted - mauiWanted.NumElements());
@@ -282,7 +282,7 @@ void CAreaDrawer::MakePicture(size uiWanted)
 	pcPieces = mpcStore->GetPropPictures()->GetPieces(uiSplit);
 	for (i = 0; i < PROP_PIECES; i++)
 	{
-		mapcPieces.GetPtr(uiSplit * PROP_PIECES + i)->Init(mpcStore->GetColours(uiPicture), mpcDepths->MakePicture(uiPicture), pcPieces, i, mbBlueFirst);
+		mapcPieces.GetPtr(uiSplit * PROP_PIECES + i)->Make(mpcStore->GetColours(uiPicture), mpcDepths->MakePicture(uiPicture), pcPieces, i, mbBlueFirst);
 	}
 }
 

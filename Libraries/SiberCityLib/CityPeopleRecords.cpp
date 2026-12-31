@@ -210,6 +210,7 @@ void CCityPeopleRecords::MakePeople(void)
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
 		psPerson = masPeople.Add();
+		memset(psPerson, 0, sizeof(SCityPerson));
 		psPerson->sPerson = *mpcPeople->GetPerson(uiWho);
 		psPerson->sCreature = *mpcPeople->GetCreature(uiWho);
 		psPerson->sPlace = mpcPeople->GetPlace(uiWho);

@@ -49,7 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Both outlive it.  Everything's been built, and no other props are there.
+// Both outlive it.  Everything's been built, and what's at the stops and whatever's parked is there already.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)

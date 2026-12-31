@@ -26,7 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //Stands the city's own vehicles where they belong: police cars at the police stations, ambulances at the hospitals and
 //rubbish trucks at the depots, in what's left open of their lots, side by side with their noses to the front.  It's done
-//once the ground has its heights, and before anything else is put there.  The kerbs outside are CStreetBuilder's.
+//once the ground has its heights, and before anything but the bus stops is put there.  The kerbs outside are CStreetBuilder's.
 class CServiceParking
 {
 protected:

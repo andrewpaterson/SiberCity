@@ -1121,7 +1121,7 @@ bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
 		return false;
 	}
 	uiAsked = GetWithinAsked(sFrom, sTo, iCells);
-	if (uiAsked == WITHIN_NONE)
+	if ((uiAsked == WITHIN_NONE) || (sizeof(lsize) < sizeof(uint64)))		//What's kept is 64 bits, that have to be stored at once.
 	{
 		return SearchWithin(sFrom, sTo, iCells);
 	}

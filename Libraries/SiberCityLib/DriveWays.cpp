@@ -705,6 +705,10 @@ void CDriveWays::AddPoint(SDriveWay* psWay, SInt32Vec2 sPoint)
 	SInt32Vec2*	psLast;
 	SInt32Vec2*	psBefore;
 
+	if (psWay->iPoints > DRIVE_WAY_POINTS)
+	{
+		return;			//It's too long already, so there's no last to look at.
+	}
 	if (psWay->iPoints >= 1)
 	{
 		psLast = &psWay->asPoints[psWay->iPoints - 1];

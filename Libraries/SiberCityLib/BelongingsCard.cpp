@@ -160,7 +160,7 @@ void CBelongingsCard::FindPeople(CCityBehaviour* pcPeople)
 		sKnown.szFeeling = GetFeelingPhrase(psTie->iFeeling);
 		sKnown.szWhy = GetWhyPhrase(psTie);
 		sKnown.iDays = (uint8)(pcPeople->GetDay() - psTie->uiMet);
-		if (pcPeople->GetPerson(psTie->uiWho)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold)
+		if (pcPeople->HasHome(uiWho) && (pcPeople->GetPerson(psTie->uiWho)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold))
 		{
 			sKnown.iDays = CARD_AT_HOME;
 		}

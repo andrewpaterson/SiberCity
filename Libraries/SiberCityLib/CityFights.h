@@ -67,7 +67,7 @@ struct SCityFight
 	SInt32Vec2		sMiddle;	//Between the two of them, in WALK_UNITS,
 	SInt32Vec2		sHome;		//and where that was when they came together.
 	SInt32Vec2		sVia;		//Where whoever began it goes first, to get round what's between them,
-	SPlace			sPlace;		//The last that they were at which isn't in the road.
+	SPlace			sPlace;		//Where the second was when it began, whose room they stay in.
 	int32			iStorey;
 	int32			iAngle;		//Which way the second is from the first.
 	int32			iTicks;		//Since they came together.  Less than 0 until they have.
