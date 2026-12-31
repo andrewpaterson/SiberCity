@@ -114,7 +114,7 @@ void CCityEstate::LeavePlace(uint16 uiArea, uint16 uiHeir)
 	{
 		if (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL)
 		{
-			mpcPeople->ShutPlace(uiArea);
+			mpcPeople->GetBusinesses()->Shut(uiArea);
 			return;
 		}
 		mpcPeople->GetOwners()->SetOfArea(uiArea, MakeOwner(OW_Lot));
@@ -124,7 +124,7 @@ void CCityEstate::LeavePlace(uint16 uiArea, uint16 uiHeir)
 	uiPost = BEHAVIOUR_NONE;
 	if ((mpcPeople->GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiHeir) == GANG_NONE) && (mpcPeople->GetCreature(uiHeir)->uiAge == CAG_Grown) && mpcPeople->IsWell(uiHeir))
 	{
-		uiPost = mpcPeople->FindPostOfOwner(uiArea);
+		uiPost = mpcPeople->GetBusinesses()->FindPostOfOwner(uiArea);
 	}
 	if (uiPost != BEHAVIOUR_NONE)
 	{
@@ -147,7 +147,7 @@ bool CCityEstate::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 ui
 	uiHeir = (uiBoss != BEHAVIOUR_NONE) ? uiBoss : uiHeir;
 	if (uiHeir == BEHAVIOUR_NONE)
 	{
-		mpcPeople->SellCorporation(uiCorporation);
+		mpcPeople->GetBusinesses()->SellCorporation(uiCorporation);
 		if (mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiFailed != 0)
 		{
 			return true;

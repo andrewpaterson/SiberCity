@@ -708,7 +708,7 @@
     <ClCompile Include="WindowsNow.cpp">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClCompile>
-    <ClCompile Include="CityDeliveries.cpp">
+    <ClCompile Include="CityBusinesses.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
     <ClCompile Include="CityFoodOrders.cpp">
@@ -717,14 +717,11 @@
     <ClCompile Include="CityMeals.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
-    <ClCompile Include="CityShops.cpp">
+    <ClCompile Include="CityRounds.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
-    <ClCompile Include="CityAdvertising.cpp">
-      <Filter>Source\Behaviour\Work and Money</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFailing.cpp">
-      <Filter>Source\Behaviour\Work and Money</Filter>
+    <ClCompile Include="CityShops.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
     <ClCompile Include="CityHiring.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
@@ -1502,7 +1499,13 @@
     <ClInclude Include="WindowsNow.h">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
+    <ClInclude Include="CityBusinesses.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
     <ClInclude Include="CityFoodOrders.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRounds.h">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
     <ClInclude Include="CityShops.h">

@@ -396,7 +396,7 @@ static void TestShutters(CCity* pcCity, Ptr<CCitySimulation> pSimulation)
 		for (uiWho = 0; (iTick % 100 == 0) && (uiWho < pcPeople->NumWhos()) && !bSeen; uiWho++)
 		{
 			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
-			if (pcPeople->IsLoadingAt(uiWho, sCell))
+			if (pcPeople->GetRounds()->IsLoadingAt(uiWho, sCell))
 			{
 				iLoading++;
 				bSeen = TestShutterAt(&cStore, pSimulation, pArea, sCell);

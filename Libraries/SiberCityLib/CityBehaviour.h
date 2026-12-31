@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBelongings.h"
 #include "CityBreaking.h"
 #include "CityBurglaries.h"
+#include "CityBusinesses.h"
 #include "CityCarThefts.h"
 #include "CityCases.h"
 #include "CityCrimes.h"
@@ -51,6 +52,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityProtection.h"
 #include "CityRegulars.h"
 #include "CityRoomAir.h"
+#include "CityRounds.h"
 #include "CityShops.h"
 #include "CityShots.h"
 #include "CityTroubles.h"
@@ -271,15 +273,6 @@ struct SCityQuarrel
 };
 
 
-//Somewhere that corporations pay to be shown.
-struct SBoard
-{
-	SInt32Vec2	sCell;
-	uint16		uiLot;		//Of the building it's on, or CITY_NONE for the city's own.
-	uint16		uiPrice;	//A week.
-};
-
-
 //What a city's people do beside what any do.
 enum ECityTask
 {
@@ -344,15 +337,14 @@ protected:
 													//looked for, and so never when it's saved.
 	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CCityFoodOrders					mcFoodOrders;
-	CArrayTemplate<SBoard>			masBoards;
 	CCityShops					mcShops;
+	CCityRounds					mcRounds;
+	CCityBusinesses				mcBusinesses;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
 	CCityFamilies					mcFamilies;
 	CCityProtection					mcProtection;
 	CCityShots						mcShots;
-	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
-	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
@@ -496,6 +488,8 @@ public:
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
 	CCityShops*			GetShops(void);
+	CCityRounds*		GetRounds(void);
+	CCityBusinesses*	GetBusinesses(void);
 	CBrokenThings*		GetBrokenThings(void);
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
@@ -516,16 +510,6 @@ public:
 	bool				IsDodger(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	SPlace				GetSafePlace(uint16 uiWho) override;
-	bool				IsOnRound(uint16 uiWho);
-	uint16				GetWorkVehicle(uint16 uiWho);
-	bool				IsOutWithOther(uint16 uiWho, uint16 uiVehicle);
-	bool				HasLostRound(uint16 uiWho);
-	bool				IsAwayFromPost(uint16 uiWho);
-	bool				IsCourier(uint16 uiWho);
-	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);
-	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
-	uint16				FindCourierStop(uint16 uiWho);
-	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool				IsHurryingTo(uint16 uiWho);
 	void				Stopped(uint16 uiWho) override;
 	bool				IsOnGround(uint16 uiWho);
@@ -572,16 +556,7 @@ public:
 	bool				IsVisitTask(uint16 uiTask);
 	bool				IsWith(uint16 uiWho, uint16 uiOther);
 
-	void				FindBoards(void);
-	size				NumBoards(void) const;
-	uint16				GetBoardPrice(uint16 uiProp);
-	uint16				GetAdvertiser(SInt32Vec2 sCell);
-	void				PassAdvertising(void);
-	void				PassBusinesses(void);
-	bool				IsShutDown(uint16 uiArea);
 	bool				IsNightMedics(uint16 uiPost);
-	int32				GetPlacePrice(uint16 uiArea);
-	bool				FindTaker(uint16 uiArea);
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
@@ -617,10 +592,6 @@ public:
 	void				TellPaths(void);
 	bool				TurnTo(uint16 uiVehicle, uint16 uiWho);
 	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
-	bool				IsShortOfThings(uint16 uiArea);
-	void				ShutPlace(uint16 uiArea);
-	uint16				FindPostOfOwner(uint16 uiArea);
-	void				SellCorporation(uint16 uiCorporation);
 	bool				LikesOwnSex(uint16 uiWho);
 	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
 	bool				IsDueSoon(uint16 uiWho);
@@ -628,26 +599,25 @@ public:
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
 	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
+	void				FindBeat(uint16 uiWho, SStepAt* psAt);
+	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
+	void				MoveLoan(uint16 uiBank, int32 iMoney);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
 	void				ClearRoads(void);
 	bool				IsCrewOut(uint16 uiVehicle);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
-	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
 	SOwner				FindOwnerOfStall(SInt32Vec2 sCell);
 	uint16				GetPaidArea(uint16 uiWho);
 	SOwner				GetSellerOfHome(uint16 uiHome);
-	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	uint16				FindCarToBorrow(uint16 uiHousehold);
 	bool				IsCarToSpare(uint16 uiVehicle);
 	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
 	void				StockShops(void);
 	void				PassLentCar(uint16 uiVehicle);
-	void				PayShopLoan(uint16 uiArea);
-	void				TakeOver(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
@@ -682,16 +652,6 @@ protected:
 	bool				IsDueAbout(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
-	void				FindBeat(uint16 uiWho, SStepAt* psAt);
-	void				ForgetBrought(void);
-	bool				IsStopFor(SPost* psPost, uint16 uiArea);
-	uint16				FindStopFor(uint16 uiWho, SPost* psPost);
-	uint16				FindBinsNear(uint16 uiWho, SPost* psPost);
-	int32				GetFarFromPolice(uint16 uiWho, SInt32Vec2 sCell);
-	uint16				FindLeftVehicle(uint16 uiPost);
-	void				FindFarBeat(uint16 uiWho, SStepAt* psAt);
-	void				FindByVehicle(uint16 uiWho, SStepAt* psAt);
-	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void				FindStanders(void);
 

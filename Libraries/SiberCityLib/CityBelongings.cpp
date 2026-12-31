@@ -256,7 +256,7 @@ void CCityBelongings::FillShelves(bool bShortOnly)
 
 	for (ui = 0; ui < mauiShelves.NumElements(); ui++)
 	{
-		if ((*mauiShelves.Get(ui) != ITEM_NONE) && (!bShortOnly || mpcPeople->IsShortOfThings((uint16)ui)))
+		if ((*mauiShelves.Get(ui) != ITEM_NONE) && (!bShortOnly || mpcPeople->GetRounds()->IsShortOfThings((uint16)ui)))
 		{
 			FillShelf(*mauiShelves.Get(ui), GetSoldAt(ui));
 		}

@@ -400,7 +400,7 @@ void CCityFounding::AddBelongings(void)
 	}
 	mpcPeople->GetBelongings()->AddShelves();
 	mpcPeople->GetBelongings()->FillShelves();
-	mpcPeople->ForgetBrought();
+	mpcPeople->GetRounds()->ForgetBrought();
 	mpcPeople->GetBelongings()->Show();
 	mpcPeople->GetCodes()->Make(msParts.pcCity->GetRooms(), mpcPeople->GetSeed());
 	mpcPeople->TellFriends();
@@ -460,7 +460,7 @@ void CCityFounding::AddVehicles(void)
 	AddFamilies();
 	mpcPeople->GetWeapons()->StockShops();		//Which shops sell smuggled ones goes by whose they are.
 	mpcPeople->GetMoney()->Make(mpcPeople);
-	mpcPeople->FindBoards();
+	mpcPeople->GetBusinesses()->FindBoards();
 }
 
 

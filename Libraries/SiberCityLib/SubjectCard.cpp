@@ -224,7 +224,7 @@ void CSubjectCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SC
 	}
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfProp(sCell, psProp));
-	uiShown = (pcPeople->GetBoardPrice(uiProp) != 0) ? pcPeople->GetAdvertiser(sCell) : (uint16)CORPORATION_NONE;
+	uiShown = (pcPeople->GetBusinesses()->GetBoardPrice(uiProp) != 0) ? pcPeople->GetBusinesses()->GetAdvertiser(sCell) : (uint16)CORPORATION_NONE;
 	if (uiShown != CORPORATION_NONE)
 	{
 		cOwner.Add("\nPaid for by ");
@@ -266,7 +266,7 @@ void CSubjectCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 	else if (pcMoney->GetPlace(uiArea)->uiShut != 0)
 	{
 		szText.Append("\nIt's shut, until somebody takes it over for ");
-		AppendRands(&szText, pcPeople->GetPlacePrice(uiArea));
+		AppendRands(&szText, pcPeople->GetBusinesses()->GetPrice(uiArea));
 	}
 	else
 	{

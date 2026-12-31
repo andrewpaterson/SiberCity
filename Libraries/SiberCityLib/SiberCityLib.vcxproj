@@ -24,7 +24,6 @@
     <ClCompile Include="BuildingPlan.cpp" />
     <ClCompile Include="City.cpp" />
     <ClCompile Include="BuildingFittingsFans.cpp" />
-    <ClCompile Include="CityAdvertising.cpp" />
     <ClCompile Include="AirSheet.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
@@ -112,7 +111,6 @@
     <ClCompile Include="CityRunning.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
     <ClCompile Include="CityCars.cpp" />
-    <ClCompile Include="CityDeliveries.cpp" />
     <ClCompile Include="CityCouples.cpp" />
     <ClCompile Include="CityDoors.cpp" />
     <ClCompile Include="HomeThings.cpp" />
@@ -139,7 +137,6 @@
     <ClCompile Include="DriveFeet.cpp" />
     <ClCompile Include="CityDrives.cpp" />
     <ClCompile Include="CityBreaking.cpp" />
-    <ClCompile Include="CityFailing.cpp" />
     <ClCompile Include="CityHiring.cpp" />
     <ClCompile Include="CityMovingToWork.cpp" />
     <ClCompile Include="CityFamilies.cpp" />
@@ -199,6 +196,7 @@
     <ClCompile Include="RoomAir.cpp" />
     <ClCompile Include="CityRoomAir.cpp" />
     <ClCompile Include="CityAiring.cpp" />
+    <ClCompile Include="CityBusinesses.cpp" />
     <ClCompile Include="CityCarOrders.cpp" />
     <ClCompile Include="CityCases.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
@@ -208,6 +206,7 @@
     <ClCompile Include="CityFoundingWork.cpp" />
     <ClCompile Include="CityHomeRobberies.cpp" />
     <ClCompile Include="CityNurseries.cpp" />
+    <ClCompile Include="CityRounds.cpp" />
     <ClCompile Include="CityShops.cpp" />
     <ClCompile Include="FanDrawer.cpp" />
     <ClCompile Include="AreaFans.cpp" />
@@ -435,6 +434,7 @@
     <ClInclude Include="CityBelongings.h" />
     <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="CityBurglaries.h" />
+    <ClInclude Include="CityBusinesses.h" />
     <ClInclude Include="CityCarThefts.h" />
     <ClInclude Include="CityCases.h" />
     <ClInclude Include="CityCrimes.h" />
@@ -458,6 +458,7 @@
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />
     <ClInclude Include="CityRoomAir.h" />
+    <ClInclude Include="CityRounds.h" />
     <ClInclude Include="CityShops.h" />
     <ClInclude Include="FanDrawer.h" />
     <ClInclude Include="AreaFans.h" />

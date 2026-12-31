@@ -129,7 +129,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 
 	uiVehicle = mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho);
-	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
+	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetRounds()->GetVehicle(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->GetCases()->IsSent(uiWho))
 	{
 		return (iOne == 0) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
@@ -171,7 +171,7 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 // street door of where its driver works, or of their home, as for whoever has stolen it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle); }
+bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetRounds()->GetVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle); }
 SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 {
 	uint16	uiPost;
@@ -204,7 +204,7 @@ bool CCityDrives::MayDrive(uint16 uiWho, uint16 uiVehicle)
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	return mbAllowed && (psCreature->uiAge >= ((mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? CAG_Teen : CAG_Grown)) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->GetCases()->IsSent(uiWho)) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE));
+	return mbAllowed && (psCreature->uiAge >= ((mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? CAG_Teen : CAG_Grown)) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->GetCases()->IsSent(uiWho)) || (mpcPeople->GetRounds()->GetVehicle(uiWho) != BEHAVIOUR_NONE));
 }
 
 

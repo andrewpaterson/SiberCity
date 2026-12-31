@@ -66,7 +66,7 @@ uint16 CCityBehaviour::GetBreathMost(uint16 uiWho)
 	iMost = (GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) ? iMost * 5 / 4 : iMost;
 	iMost = (psCreature->auiLevels[CN_Tiredness] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
 	iMost = (psCreature->auiLevels[CN_Hunger] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
-	return (uint16)((IsJogger(uiWho) || IsCourier(uiWho)) ? iMost * BREATH_JOGGER / 100 : iMost);
+	return (uint16)((IsJogger(uiWho) || mcRounds.IsCourier(uiWho)) ? iMost * BREATH_JOGGER / 100 : iMost);
 }
 
 
@@ -177,7 +177,7 @@ uint8 CCityBehaviour::FindHaste(uint16 uiWho)
 	{
 		return (uint8)(psWalker->bJogs ? HA_Jog : HA_None);
 	}
-	if (IsCourier(uiWho) && IsOnRound(uiWho))
+	if (mcRounds.IsCourier(uiWho) && mcRounds.IsOn(uiWho))
 	{
 		return HA_Courier;
 	}

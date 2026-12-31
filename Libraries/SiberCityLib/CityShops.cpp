@@ -136,7 +136,7 @@ bool CCityShops::IsAt(uint16 uiWho, uint16 uiShop)
 //////////////////////////////////////////////////////////////////////////
 bool CCityShops::IsOpen(uint16 uiShop, uint8 uiService)
 {
-	return (IsUnattended(uiService) && !mpcPeople->IsShutDown(uiShop)) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
+	return (IsUnattended(uiService) && !mpcPeople->GetBusinesses()->IsShut(uiShop)) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
 }
 bool CCityShops::IsAnythingOpen(uint16 uiShop) { return *mauiOpen.Get(uiShop) != 0; }
 

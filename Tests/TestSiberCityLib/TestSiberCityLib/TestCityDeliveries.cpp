@@ -122,7 +122,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iWrong += ((HasBeacons(psVehicle->uiKind) || (psVehicle->uiKind == VK_Scooter)) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night, or until late.
 		iCouriers += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
 		iWrong += ((psVehicle->uiKind == VK_Scooter) && ((pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop) || !IsForScooters(pcVehicles->GetPlace(psVehicle->uiOwnPlace)->uiKeptFor))) ? 1 : 0;
-		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->IsCourier(psPost->uiWho) != (psVehicle->uiKind == VK_Scooter))) ? 1 : 0;
+		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->GetRounds()->IsCourier(psPost->uiWho) != (psVehicle->uiKind == VK_Scooter))) ? 1 : 0;
 		iPolice += (psPost->uiTask == PTA_PatrolFar) ? 1 : 0;
 		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
 		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psVehicle->uiKind))) ? 0 : 1;
@@ -190,7 +190,7 @@ static void LookAtCourier(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* p
 	}
 	psSeen->iCouriers++;
 	psSeen->iToHomes += (uiArea < pcPeople->GetParts()->pcHomes->NumDwellings()) ? 1 : 0;
-	psSeen->iToNobody += (pcPeople->FindInArea(uiWho, uiArea, 0) == BEHAVIOUR_NONE) ? 1 : 0;
+	psSeen->iToNobody += (pcPeople->GetRounds()->FindInArea(uiWho, uiArea, 0) == BEHAVIOUR_NONE) ? 1 : 0;
 }
 
 
@@ -234,10 +234,10 @@ static void LookAtRiding(CCityBehaviour* pcPeople, STestRounds* psSeen)
 	for (ui = 0; ui < pcPeople->GetDrives()->NumTaken(); ui++)
 	{
 		psDrive = pcPeople->GetDrives()->GetTaken(ui);
-		if (pcPeople->IsCourier(psDrive->auiRiders[0]))
+		if (pcPeople->GetRounds()->IsCourier(psDrive->auiRiders[0]))
 		{
 			psSeen->iRiding += (psDrive->uiState == DR_Driving) ? 1 : 0;
-			psSeen->iShared += ((psDrive->uiRiders > 1) && pcPeople->IsCourier(psDrive->auiRiders[1])) ? 1 : 0;
+			psSeen->iShared += ((psDrive->uiRiders > 1) && pcPeople->GetRounds()->IsCourier(psDrive->auiRiders[1])) ? 1 : 0;
 		}
 	}
 }
@@ -332,7 +332,7 @@ static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int
 	{
 		return;
 	}
-	uiStep = pcPeople->IsOnRound(uiWho) ? (uint8)pcPeople->GetSteps()->Get(uiWho)->uiStep : (uint8)0;
+	uiStep = pcPeople->GetRounds()->IsOn(uiWho) ? (uint8)pcPeople->GetSteps()->Get(uiWho)->uiStep : (uint8)0;
 	if (uiStep == *puiBefore + 1)
 	{
 		psStep = &gasPersonTasks[pcPeople->GetTaskOf(uiWho) - CTA_Own].asSteps[uiStep - 1];
@@ -542,7 +542,7 @@ static void TestLostOnRound(CCity* pcCity)
 		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iMinute < TEST_LOST_MINUTES) && (iMinute % 10 == 0); uiWho++)
 		{
-			if (pcPeople->IsOnRound(uiWho) && (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && pcPeople->IsAwayFromPost(uiWho))
+			if (pcPeople->GetRounds()->IsOn(uiWho) && (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && pcPeople->GetRounds()->IsAway(uiWho))
 			{
 				pcWorld->GetWork()->Give(uiWho, BEHAVIOUR_NONE);
 				auiLost.Add(&uiWho);

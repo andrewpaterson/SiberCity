@@ -84,7 +84,7 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, uint8 uiAge, bool bCar)
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		uiVehicle = pcPeople->GetVehicles()->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold);
-		if (((uiVehicle != BEHAVIOUR_NONE) == bCar) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
+		if (((uiVehicle != BEHAVIOUR_NONE) == bCar) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (pcPeople->GetRounds()->GetVehicle(uiWho) == BEHAVIOUR_NONE) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
 			(!bCar || ((pcPeople->GetVehicles()->GetScooterOf(pcPeople->GetPerson(uiWho)->uiHousehold) == BEHAVIOUR_NONE) && pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))))
 		{
 			return uiWho;
@@ -178,7 +178,7 @@ static void TestTaken(CCity* pcCity, CCityBehaviour* pcPeople)
 	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertFalse(pcDrives->Choose(uiTeen, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	uiWithout = 0;
-	while ((pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetWorkVehicle(uiWithout) != BEHAVIOUR_NONE))
+	while ((pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE) || (pcPeople->GetRounds()->GetVehicle(uiWithout) != BEHAVIOUR_NONE))
 	{
 		uiWithout++;
 	}

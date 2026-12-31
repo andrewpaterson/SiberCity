@@ -178,7 +178,7 @@ void CCityFoodOrders::SendForFood(uint16 uiWho)
 	uint16	uiShop;
 
 	if ((mpcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || (HashMix32(mpcPeople->GetSeed() * 263 + uiWho * 7919u + mpcPeople->GetMinuteOfAll() / 60) % 100 >= ORDER_CHANCE) || (mpcPeople->GetUrgency(uiWho, CN_Hunger) == 0) || !mpcPeople->IsFreeToAsk(uiWho) || !mpcPeople->IsHome(uiWho) || (mpcPeople->GetVisitors()->Find(uiWho) != NULL) ||
-		(mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho)) != mpcPeople->GetCreature(uiWho)->uiHome) || !mpcPeople->WillStay(uiWho, true, COURIER_COMES))
+		(mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho)) != mpcPeople->GetCreature(uiWho)->uiHome) || !mpcPeople->GetRounds()->WillStay(uiWho, true, COURIER_COMES))
 	{
 		return;
 	}
@@ -249,7 +249,7 @@ bool CCityFoodOrders::IsCourierIn(uint16 uiVehicle)
 	for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 	{
 		uiCourier = mpcPeople->GetCrewOf(uiVehicle, iShift);
-		if ((uiCourier != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiCourier) == PTA_Deliver) && mpcPeople->GetWork()->IsDue(uiCourier, COURIER_MINUTES) && !mpcPeople->IsAwayFromPost(uiCourier) && (FindFoodWith(uiCourier) == NULL))
+		if ((uiCourier != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiCourier) == PTA_Deliver) && mpcPeople->GetWork()->IsDue(uiCourier, COURIER_MINUTES) && !mpcPeople->GetRounds()->IsAway(uiCourier) && (FindFoodWith(uiCourier) == NULL))
 		{
 			return true;
 		}
@@ -311,10 +311,10 @@ uint16 CCityFoodOrders::TakeOrder(uint16 uiCourier)
 	size		ui;
 
 	uiShop = mpcPeople->GetWork()->GetOf(uiCourier)->uiWorkplace;
-	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->IsAwayFromPost(uiCourier); ui++)
+	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->GetRounds()->IsAway(uiCourier); ui++)
 	{
 		psOrder = masOrders.Get(ui);
-		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetWorkVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
+		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetRounds()->GetVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
 		{
 			psOrder->uiCourier = uiCourier;
 		}
@@ -376,7 +376,7 @@ void CCityFoodOrders::BringFood(uint16 uiCourier)
 	uint16		uiPrice;
 
 	psOrder = FindFoodHere(uiCourier);
-	if ((psOrder == NULL) || !mpcPeople->IsAwayFromPost(uiCourier))
+	if ((psOrder == NULL) || !mpcPeople->GetRounds()->IsAway(uiCourier))
 	{
 		return;
 	}

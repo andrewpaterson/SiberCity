@@ -88,17 +88,17 @@ static void TestAdvertising(CCityBehaviour* pcPeople)
 	int64		iAll;
 	uint16		uiCorporation;
 
-	AssertTrue(pcPeople->NumBoards() > 0);
+	AssertTrue(pcPeople->GetBusinesses()->NumBoards() > 0);
 	sCell.Init(20, 30);
-	uiCorporation = pcPeople->GetAdvertiser(sCell);
+	uiCorporation = pcPeople->GetBusinesses()->GetAdvertiser(sCell);
 	AssertTrue(uiCorporation < pcPeople->GetMoney()->NumCorporations());
-	AssertInt(uiCorporation, pcPeople->GetAdvertiser(sCell));
-	AssertInt(0, pcPeople->GetBoardPrice(PR_AirConditioner));
-	AssertTrue(pcPeople->GetBoardPrice(PR_BigScreen) > pcPeople->GetBoardPrice(PR_Billboard));
-	AssertInt(0, pcPeople->GetBoardPrice(PR_BigScreen + 1));
+	AssertInt(uiCorporation, pcPeople->GetBusinesses()->GetAdvertiser(sCell));
+	AssertInt(0, pcPeople->GetBusinesses()->GetBoardPrice(PR_AirConditioner));
+	AssertTrue(pcPeople->GetBusinesses()->GetBoardPrice(PR_BigScreen) > pcPeople->GetBusinesses()->GetBoardPrice(PR_Billboard));
+	AssertInt(0, pcPeople->GetBusinesses()->GetBoardPrice(PR_BigScreen + 1));
 
 	iAll = CountMoney(pcPeople);
-	pcPeople->PassAdvertising();
+	pcPeople->GetBusinesses()->PassAdvertising();
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 }
 
@@ -123,23 +123,23 @@ static uint16 TestShopFails(CCityBehaviour* pcPeople)
 	psBook = pcPeople->GetMoney()->GetPlace(uiArea);
 	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
 	psBook->iTill = -TEST_FAILING_OWED;
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt(1, psBook->uiShort);
 	psBook->iTill = 0;
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt(0, psBook->uiShort);
 
 	psBook->iTill = -TEST_FAILING_OWED;
 	iAll = CountMoney(pcPeople);
 	for (uiWeek = 0; uiWeek < 2; uiWeek++)
 	{
-		pcPeople->PassBusinesses();
-		AssertFalse(pcPeople->IsShutDown(uiArea));
+		pcPeople->GetBusinesses()->Pass();
+		AssertFalse(pcPeople->GetBusinesses()->IsShut(uiArea));
 		AssertTrue(CountStaff(pcPeople, uiArea) > 0);
 	}
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
-	AssertTrue(pcPeople->IsShutDown(uiArea));
+	AssertTrue(pcPeople->GetBusinesses()->IsShut(uiArea));
 	AssertInt(0, (int)CountStaff(pcPeople, uiArea));
 	AssertInt(BEHAVIOUR_NONE, pcPeople->GetPerson(uiOwner)->uiPost);
 	AssertFalse(IsSameOwner(pcPeople->GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiOwner)));
@@ -178,30 +178,30 @@ static void TestShopTaken(CCityBehaviour* pcPeople, uint16 uiArea)
 		aiMoney.Add(&pcHouseholds->Get(ui)->iMoney);
 		pcHouseholds->Get(ui)->iMoney = 0;
 	}
-	AssertFalse(pcPeople->FindTaker(uiArea));
-	AssertTrue(pcPeople->IsShutDown(uiArea));
+	AssertFalse(pcPeople->GetBusinesses()->FindTaker(uiArea));
+	AssertTrue(pcPeople->GetBusinesses()->IsShut(uiArea));
 
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
 	{
-		pcHouseholds->Get(ui)->iMoney = pcPeople->GetPlacePrice(uiArea) / 2 + ((pcHouseholds->Get(ui)->uiDwelling != BEHAVIOUR_NONE) ? 4 * pcHouseholds->GetWeeksCost(ui) : 0);
+		pcHouseholds->Get(ui)->iMoney = pcPeople->GetBusinesses()->GetPrice(uiArea) / 2 + ((pcHouseholds->Get(ui)->uiDwelling != BEHAVIOUR_NONE) ? 4 * pcHouseholds->GetWeeksCost(ui) : 0);
 	}
 	iAll = CountMoney(pcPeople);
-	AssertTrue(pcPeople->FindTaker(uiArea));
+	AssertTrue(pcPeople->GetBusinesses()->FindTaker(uiArea));
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
-	AssertFalse(pcPeople->IsShutDown(uiArea));
+	AssertFalse(pcPeople->GetBusinesses()->IsShut(uiArea));
 	sOwner = pcPeople->GetOwnerOfArea(uiArea);
 	AssertInt(OW_Person, sOwner.uiKind);
 	AssertInt(uiArea, pcPeople->GetWork()->Get(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace);
 	AssertInt(1, (int)CountStaff(pcPeople, uiArea));
 	AssertTrue(psBook->iTill > 0);
-	AssertTrue(psBook->iLoan > pcPeople->GetPlacePrice(uiArea) / 3);
+	AssertTrue(psBook->iLoan > pcPeople->GetBusinesses()->GetPrice(uiArea) / 3);
 
 	iLoan = psBook->iLoan;
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt(iLoan - psBook->uiLoanWeek, psBook->iLoan);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	psBook->iLoan = 10;
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt(0, psBook->iLoan);
 
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
@@ -245,10 +245,10 @@ static void TestCorporationFails(CCityBehaviour* pcPeople)
 	iAll = CountMoney(pcPeople);
 	for (ui = 0; ui < 3; ui++)
 	{
-		pcPeople->PassBusinesses();
+		pcPeople->GetBusinesses()->Pass();
 		AssertInt(0, pcOwners->GetCorporation(uiFailed)->uiFailed);
 	}
-	pcPeople->PassBusinesses();
+	pcPeople->GetBusinesses()->Pass();
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	AssertInt(1, pcOwners->GetCorporation(uiFailed)->uiFailed);
 	AssertInt(0, pcMoney->GetCorporation(uiFailed)->iMoney);
@@ -269,7 +269,7 @@ static void TestCorporationFails(CCityBehaviour* pcPeople)
 	}
 	for (ui = 0; ui < TEST_FAILING_WEEKS; ui++)
 	{
-		pcPeople->PassBusinesses();
+		pcPeople->GetBusinesses()->Pass();
 	}
 	uiLeft = 0;
 	for (ui = 0; ui < pcMoney->NumCorporations(); ui++)

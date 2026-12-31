@@ -138,7 +138,7 @@ bool CCityWork::MayTake(uint16 uiWho, uint16 uiPost)
 	if ((mpcPeople->GetMoney()->NumPlaces() != 0) && (uiArea != POST_NO_WORKPLACE) && (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL))
 	{
 		sOwner = mpcPeople->GetOwnerOfArea(uiArea);
-		if (mpcPeople->IsShutDown(uiArea) || ((sOwner.uiKind == OW_City) && (mpcPeople->GetMoney()->GetCity()->iMoney < mpcPeople->GetMoney()->GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mpcPeople->GetMoney()->GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mpcPeople->GetMoney()->GetPlace(uiArea)->iTill < 0))
+		if (mpcPeople->GetBusinesses()->IsShut(uiArea) || ((sOwner.uiKind == OW_City) && (mpcPeople->GetMoney()->GetCity()->iMoney < mpcPeople->GetMoney()->GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mpcPeople->GetMoney()->GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mpcPeople->GetMoney()->GetPlace(uiArea)->iTill < 0))
 		{
 			return false;
 		}

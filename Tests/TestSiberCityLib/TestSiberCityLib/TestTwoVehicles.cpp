@@ -106,7 +106,7 @@ static uint16 FindTestRider(CCityBehaviour* pcPeople, uint16 uiHousehold, uint8 
 
 	for (uiWho = pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = pcPeople->GetHouseholds()->GetNext(uiWho))
 	{
-		if ((uiWho != uiNot) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && !IsWorkTask(pcPeople->GetTaskOf(uiWho)) && (pcPeople->GetTended(uiWho) == BEHAVIOUR_NONE))
+		if ((uiWho != uiNot) && (Lesser(pcPeople->GetCreature(uiWho)->uiAge, CAG_Grown) == uiAge) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) && (pcPeople->GetRounds()->GetVehicle(uiWho) == BEHAVIOUR_NONE) && !IsWorkTask(pcPeople->GetTaskOf(uiWho)) && (pcPeople->GetTended(uiWho) == BEHAVIOUR_NONE))
 		{
 			return uiWho;
 		}

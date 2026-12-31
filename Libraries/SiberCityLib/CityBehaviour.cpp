@@ -169,15 +169,14 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiArrived.Init();
 	mauiMay.Init();
 	mcFoodOrders.Init(this);
-	masBoards.Init();
 	mcShops.Init(this);
+	mcRounds.Init(this);
+	mcBusinesses.Init(this);
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
 	mcFamilies.Init(this);
 	mcProtection.Init(this);
 	mcShots.Init(this);
-	mauiBrought.Init();
-	mauiEmptied.Init();
 	mcThings.Init();
 	mcVehicles.Init();
 	mcDrives.Init();
@@ -238,15 +237,14 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
-	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CCityShops, mcShops);
+	U_Unknown(CCityRounds, mcRounds);
+	U_Unknown(CCityBusinesses, mcBusinesses);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
 	U_Unknown(CCityFamilies, mcFamilies);
 	U_Unknown(CCityProtection, mcProtection);
 	U_Unknown(CCityShots, mcShots);
-	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
-	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
 	U_Unknown(CGivenLifts, mcGivenLifts);
@@ -277,15 +275,14 @@ void CCityBehaviour::Free(void)
 	mcDrives.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
-	mauiEmptied.Kill();
-	mauiBrought.Kill();
 	mcBroken.Kill();
+	mcBusinesses.Kill();
+	mcRounds.Kill();
 	mcShops.Kill();
 	mcStolenCars.Kill();
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
-	masBoards.Kill();
 	mcFoodOrders.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
@@ -378,8 +375,8 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	psParts->pcHomes->AddOffers(&pOffers);
 	SetParts(psParts);
 	GetBelongings()->FindShelves();
-	FindBoards();
-	ForgetBrought();
+	mcBusinesses.FindBoards();
+	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
 	mcShops.FindOpen();
 	mcVisitors.GoOn();
@@ -488,6 +485,8 @@ COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
 CCityShops* CCityBehaviour::GetShops(void) { return &mcShops; }
+CCityRounds* CCityBehaviour::GetRounds(void) { return &mcRounds; }
+CCityBusinesses* CCityBehaviour::GetBusinesses(void) { return &mcBusinesses; }
 CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
@@ -866,9 +865,9 @@ void CCityBehaviour::NextMinute(void)
 	GetWork()->PassEmpty();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
-		PassAdvertising();
+		mcBusinesses.PassAdvertising();
 		mcMoney.PassWeek(this);
-		PassBusinesses();
+		mcBusinesses.Pass();
 		GetWork()->PassHiring();
 	}
 	if (!mbRunningUp)
@@ -1997,7 +1996,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	SPlace		sPlace;
 	uint16		uiHome;
 
-	if (HasLostRound(uiWho))
+	if (mcRounds.HasLost(uiWho))
 	{
 		return false;
 	}
@@ -2038,12 +2037,12 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		FindBeat(uiWho, psAt);
 		return true;
 	case PAT_FarBeat:
-		FindFarBeat(uiWho, psAt);
+		mcRounds.FindFarBeat(uiWho, psAt);
 		return true;
 	case PAT_Stop:
-		return FindStop(uiWho, psAt);
+		return mcRounds.FindStop(uiWho, psAt);
 	case PAT_Vehicle:
-		FindByVehicle(uiWho, psAt);
+		mcRounds.FindByVehicle(uiWho, psAt);
 		return true;
 	case PAT_Lift:
 		return mcGivenLifts.FindLiftPlace(uiWho, psAt);
@@ -2649,7 +2648,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 {
 	SOffer*	psOffer;
 
-	if (HasLostRound(uiWho))
+	if (mcRounds.HasLost(uiWho))
 	{
 		return false;
 	}
@@ -2719,3 +2718,54 @@ uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return mcShops.GetWashPrice(
 uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask) { return mcShops.FindOffer(uiWho, uiTask); }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::GetMinuteOfAll(void) { return (uint32)muiDay * MINUTES_IN_DAY + muiMinute; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityBehaviour::GetAreaCell(uint16 uiArea) { return GetPlaceCell(GetSpot(GetArea(uiArea)->uiFirstSpot)->sPlace); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever sent for something has it, and a shop's shelves are full again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::Deliver(uint16 uiWho)
+{
+	uint32	uiShelf;
+	uint16	uiShop;
+
+	CPersonWorld::Deliver(uiWho);
+	mcFoodOrders.BringFood(uiWho);
+	uiShop = mcShops.GetAt(GetPlace(uiWho));
+	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetBelongings()->FindShelfOf(uiShop) : ITEM_NONE;
+	if (uiShelf != ITEM_NONE)
+	{
+		GetBelongings()->FillShelf(uiShelf, GetBelongings()->GetSoldAt(uiShop));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's nothing to fetch where they work, if they came back there and not to one more stop.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::Collect(uint16 uiWho)
+{
+	if (msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == GetWork()->GetOf(uiWho)->uiWorkplace)
+	{
+		GetPerson(uiWho)->uiAtPost = muiNow;
+		return true;
+	}
+	return CPersonWorld::Collect(uiWho);
+}

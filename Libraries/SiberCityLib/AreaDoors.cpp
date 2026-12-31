@@ -498,7 +498,7 @@ void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
 			{
 				psDoor = masDoors.Get(ui);
 				iFar = GetCellsApart(sAt, SInt32Vec2(psDoor->uiX, psDoor->uiY));
-				if (psDoor->bRises && (iFar < iBest) && pcPeople->IsLoadingAt(uiWho, SInt32Vec2(psDoor->uiX, psDoor->uiY)))
+				if (psDoor->bRises && (iFar < iBest) && pcPeople->GetRounds()->IsLoadingAt(uiWho, SInt32Vec2(psDoor->uiX, psDoor->uiY)))
 				{
 					psBest = psDoor;
 					iBest = iFar;
