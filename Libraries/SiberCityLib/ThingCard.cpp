@@ -196,7 +196,7 @@ void CThingCard::AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken)
 	{
 		szText.Append(iDays)->Append(" days ago");
 	}
-	switch (pcPeople->GetBrokenWait(psBroken))
+	switch (pcPeople->GetBrokenThings()->GetBrokenWait(psBroken))
 	{
 	case BW_Mender:
 		szText.Append(pcPeople->IsGoing(psBroken->uiMender) ? ", and ~ is on the way to mend it" : ", and ~ is mending it");
@@ -230,7 +230,7 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	uint16			uiShown;
 
 	uiProp = GetPlainProp(psProp->uiProp);
-	psBroken = pcPeople->FindBrokenAt(sCell, psProp);
+	psBroken = pcPeople->GetBrokenThings()->FindBrokenAt(sCell, psProp);
 	sPlace = pcPeople->GetPlaceOfProp(sCell, psProp);
 	uiRoom = pcPeople->GetRoomAt(sPlace);
 	AppendPropName(&szName, pcPeople->GetParts()->pcCity->mcGrid.GetPropTable()->Get((psBroken != NULL) ? GetBrokenProp(uiProp) : uiProp)->szName);

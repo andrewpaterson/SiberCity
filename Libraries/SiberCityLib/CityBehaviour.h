@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
+#include "CityBreaking.h"
 #include "CityFights.h"
 #include "CityHomes.h"
 #include "CityGangs.h"
@@ -326,28 +327,6 @@ struct SAirErrand
 };
 
 
-//A home's television or a machine in a works that has to be mended.
-struct SBrokenThing
-{
-	uint32	uiItem;			//ITEM_NONE for a machine,
-	uint32	uiMachine;		//which of CHomeThings's it is.
-	uint16	uiHousehold;	//That has it.  BEHAVIOUR_NONE for a machine.
-	uint16	uiSince;		//The day it broke,
-	uint16	uiAsk;			//and that whoever pays for it sends for somebody.
-	uint16	uiMender;		//On their way to it or at it, or BEHAVIOUR_NONE.
-};
-
-
-//Why something's still broken.
-enum EBrokenWait
-{
-	BW_Mender,		//Somebody's seeing to it.
-	BW_Landlord,	//Who's been asked, and takes their time.
-	BW_Money,		//There isn't enough.
-	BW_Nobody,		//There's nobody free to do it yet.
-};
-
-
 //Somewhere that a firm or a shop could take somebody on, by its owner's money and by what there is to work at there.
 struct SOpening
 {
@@ -435,7 +414,7 @@ protected:
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
-	CArrayTemplate<SBrokenThing>	masBroken;
+	CBrokenThings					mcBroken;
 	CArrayTemplate<SAirErrand>		masAirErrands;
 	CArrayTemplate<uint16>			mauiRoomOf;		//By person, the room that they were up in at the last minute, or CITY_NONE.
 	CArrayTemplate<SStolenCar>		masStolenCars;
@@ -687,6 +666,7 @@ public:
 	SStolenCar*			GetStolenCar(size ui);
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
+	CBrokenThings*		GetBrokenThings(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
@@ -832,27 +812,16 @@ public:
 	int32				GetPlacePrice(uint16 uiArea);
 	bool				FindTaker(uint16 uiArea);
 
-	size				NumBroken(void) const;
-	SBrokenThing*		GetBroken(size uiBroken);
-	SBrokenThing*		FindBrokenItem(uint32 uiItem);
-	SBrokenThing*		FindBrokenAt(SInt32Vec2 sCell, const SCityProp* psProp);
-	SBrokenThing*		FindToMend(uint16 uiWho);
 	size				NumAirErrands(void) const;
 	SAirErrand*			GetAirErrand(size uiErrand);
 	SAirErrand*			FindAirErrand(uint16 uiWho);
 	SInt32Vec2			GetAirCell(SAirErrand* psErrand);
 	int32				GetAirSide(SAirErrand* psErrand);
-	SHomeThing*			FindBrokenThing(SBrokenThing* psBroken);
-	bool				BreakItem(uint16 uiHousehold, uint32 uiItem);
-	void				BreakMachine(size uiMachine);
-	uint16				GetMendingPrice(SBrokenThing* psBroken);
-	SOwner				GetPayerOfMending(SBrokenThing* psBroken);
-	EBrokenWait			GetBrokenWait(SBrokenThing* psBroken);
-	bool				IsWorkBroken(uint16 uiWho);
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
+	SHomeArea*			GetArea(size uiArea);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -950,7 +919,6 @@ protected:
 	uint32				FindAppointmentOffer(uint16 uiWho);
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
-	SHomeArea*			GetArea(size uiArea);
 	SCityLot*			GetLot(size uiLot);
 	void				SetRents(void);
 	void				ShowThings(void);
@@ -960,22 +928,6 @@ protected:
 	void				FillShelf(uint32 uiShelf, uint8 uiSold);
 	void				PassThings(void);
 	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
-	uint64				GetBrokenIn(uint16 uiHousehold);
-	SHomeThing*			FindThingOf(uint16 uiHousehold, uint8 uiThing);
-	uint16				GetWorkOfMachine(size uiMachine);
-	void				AddBroken(uint32 uiItem, uint32 uiMachine, uint16 uiHousehold, uint16 uiAsk);
-	bool				IsStillBroken(SBrokenThing* psBroken);
-	bool				CanPayMending(SBrokenThing* psBroken);
-	bool				PayMending(SBrokenThing* psBroken, uint16 uiWho);
-	void				FollowBroken(SBrokenThing* psBroken);
-	void				EndBroken(size uiBroken);
-	bool				MayBeSentToMend(uint16 uiWho);
-	uint16				FindCaretaker(uint16 uiDwelling);
-	uint16				FindRepairer(SInt32Vec2 sCell);
-	uint16				FindMender(SBrokenThing* psBroken);
-	SInt32Vec2			GetBrokenCell(SBrokenThing* psBroken);
-	bool				FindByBroken(uint16 uiWho, SStepAt* psAt);
-	void				FindMending(uint16 uiWho, SWant* psWant);
 	SAirErrand*			FindAirErrandIn(uint16 uiRoom);
 	EAirNeed			GetAirNeed(uint16 uiRoom);
 	bool				FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeast, SAirErrand* psErrand);
@@ -986,9 +938,6 @@ protected:
 	void				FindAiring(uint16 uiWho, SWant* psWant);
 	bool				FindByAir(uint16 uiWho, SStepAt* psAt);
 	bool				SeeToAir(uint16 uiWho);
-	void				BreakSome(void);
-	void				PassBroken(size uiBroken);
-	void				PassBreaking(void);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
 	bool				IsPrivate(uint16 uiWho);

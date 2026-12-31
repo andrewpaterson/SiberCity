@@ -18,8 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileReader.h"
+#include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityBreaking.h"
 #include "CityMaker.h"
 #include "CityPlaces.h"
 #include "HomeTables.h"
@@ -50,9 +53,31 @@ static bool IsRepairer(const SWorkKind* psKind) { return (psKind != NULL) && (ps
 //
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumBroken(void) const { return masBroken.NumElements(); }
-SBrokenThing* CCityBehaviour::GetBroken(size uiBroken) { return masBroken.Get(uiBroken); }
-bool CCityBehaviour::IsBroken(uint32 uiItem) { return FindBrokenItem(uiItem) != NULL; }
+void CBrokenThings::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	masBroken.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBrokenThings::Kill(void) { masBroken.Kill(); }
+bool CBrokenThings::Write(CFileWriter* pcFile) { return masBroken.Write(pcFile); }
+bool CBrokenThings::Read(CFileReader* pcFile) { return masBroken.Read(pcFile); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CBrokenThings::NumBroken(void) const { return masBroken.NumElements(); }
+SBrokenThing* CBrokenThings::GetBroken(size uiBroken) { return masBroken.Get(uiBroken); }
+bool CBrokenThings::IsBroken(uint32 uiItem) { return FindBrokenItem(uiItem) != NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -60,7 +85,7 @@ bool CCityBehaviour::IsBroken(uint32 uiItem) { return FindBrokenItem(uiItem) != 
 // NULL for what works.
 //
 //////////////////////////////////////////////////////////////////////////
-SBrokenThing* CCityBehaviour::FindBrokenItem(uint32 uiItem)
+SBrokenThing* CBrokenThings::FindBrokenItem(uint32 uiItem)
 {
 	size	ui;
 
@@ -80,7 +105,7 @@ SBrokenThing* CCityBehaviour::FindBrokenItem(uint32 uiItem)
 // What they've been sent to mend, or NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-SBrokenThing* CCityBehaviour::FindToMend(uint16 uiWho)
+SBrokenThing* CBrokenThings::FindToMend(uint16 uiWho)
 {
 	size	ui;
 
@@ -100,7 +125,7 @@ SBrokenThing* CCityBehaviour::FindToMend(uint16 uiWho)
 // The one that stands there in the city, or NULL if it works.
 //
 //////////////////////////////////////////////////////////////////////////
-SBrokenThing* CCityBehaviour::FindBrokenAt(SInt32Vec2 sCell, const SCityProp* psProp)
+SBrokenThing* CBrokenThings::FindBrokenAt(SInt32Vec2 sCell, const SCityProp* psProp)
 {
 	SHomeThing*	psThing;
 	size		ui;
@@ -122,16 +147,16 @@ SBrokenThing* CCityBehaviour::FindBrokenAt(SInt32Vec2 sCell, const SCityProp* ps
 // One of what stands in their home that they own such a thing for, and that would look broken.  NULL if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-SHomeThing* CCityBehaviour::FindThingOf(uint16 uiHousehold, uint8 uiThing)
+SHomeThing* CBrokenThings::FindThingOf(uint16 uiHousehold, uint8 uiThing)
 {
 	SHomeThing*	psThing;
 	uint16		uiDwelling;
 	size		ui;
 
-	uiDwelling = mpHouseholds->Get(uiHousehold)->uiDwelling;
-	for (ui = 0; (uiDwelling != BEHAVIOUR_NONE) && (ui < mcThings.NumThings(uiDwelling)); ui++)
+	uiDwelling = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling;
+	for (ui = 0; (uiDwelling != BEHAVIOUR_NONE) && (ui < mpcPeople->GetHomeThings()->NumThings(uiDwelling)); ui++)
 	{
-		psThing = mcThings.GetThing(uiDwelling, ui);
+		psThing = mpcPeople->GetHomeThings()->GetThing(uiDwelling, ui);
 		if ((psThing->uiThing == uiThing) && (GetBrokenProp(psThing->psProp->uiProp) != psThing->psProp->uiProp))
 		{
 			return psThing;
@@ -146,13 +171,13 @@ SHomeThing* CCityBehaviour::FindThingOf(uint16 uiHousehold, uint8 uiThing)
 // Where it stands in the city.  NULL for a home's that has nowhere to stand since they moved.
 //
 //////////////////////////////////////////////////////////////////////////
-SHomeThing* CCityBehaviour::FindBrokenThing(SBrokenThing* psBroken)
+SHomeThing* CBrokenThings::FindBrokenThing(SBrokenThing* psBroken)
 {
 	if (psBroken->uiItem == ITEM_NONE)
 	{
-		return mcThings.GetMachine((size)psBroken->uiMachine);
+		return mpcPeople->GetHomeThings()->GetMachine((size)psBroken->uiMachine);
 	}
-	return IsStillBroken(psBroken) ? FindThingOf(psBroken->uiHousehold, mpItems->GetState(psBroken->uiItem)) : NULL;
+	return IsStillBroken(psBroken) ? FindThingOf(psBroken->uiHousehold, mpcPeople->GetItems()->GetState(psBroken->uiItem)) : NULL;
 }
 
 
@@ -161,7 +186,7 @@ SHomeThing* CCityBehaviour::FindBrokenThing(SBrokenThing* psBroken)
 // A bit for each EValuable that they have and that doesn't work.
 //
 //////////////////////////////////////////////////////////////////////////
-uint64 CCityBehaviour::GetBrokenIn(uint16 uiHousehold)
+uint64 CBrokenThings::GetBrokenIn(uint16 uiHousehold)
 {
 	uint64	uiBroken;
 	size	ui;
@@ -171,7 +196,7 @@ uint64 CCityBehaviour::GetBrokenIn(uint16 uiHousehold)
 	{
 		if ((masBroken.Get(ui)->uiHousehold == uiHousehold) && IsStillBroken(masBroken.Get(ui)))
 		{
-			uiBroken |= (uint64)1 << mpItems->GetState(masBroken.Get(ui)->uiItem);
+			uiBroken |= (uint64)1 << mpcPeople->GetItems()->GetState(masBroken.Get(ui)->uiItem);
 		}
 	}
 	return uiBroken;
@@ -183,10 +208,10 @@ uint64 CCityBehaviour::GetBrokenIn(uint16 uiHousehold)
 // False for a home's that isn't there any more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsStillBroken(SBrokenThing* psBroken)
+bool CBrokenThings::IsStillBroken(SBrokenThing* psBroken)
 {
-	return (psBroken->uiItem == ITEM_NONE) || (mpItems->IsItem(psBroken->uiItem) && (mpItems->GetKind(psBroken->uiItem) == PIT_Valuable) && (mpItems->GetWhere(psBroken->uiItem) == IW_Held) &&
-		(mpItems->GetWhose(psBroken->uiItem) == mpHouseholds->Get(psBroken->uiHousehold)->uiThings));
+	return (psBroken->uiItem == ITEM_NONE) || (mpcPeople->GetItems()->IsItem(psBroken->uiItem) && (mpcPeople->GetItems()->GetKind(psBroken->uiItem) == PIT_Valuable) && (mpcPeople->GetItems()->GetWhere(psBroken->uiItem) == IW_Held) &&
+		(mpcPeople->GetItems()->GetWhose(psBroken->uiItem) == mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiThings));
 }
 
 
@@ -195,14 +220,14 @@ bool CCityBehaviour::IsStillBroken(SBrokenThing* psBroken)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddBroken(uint32 uiItem, uint32 uiMachine, uint16 uiHousehold, uint16 uiAsk)
+void CBrokenThings::AddBroken(uint32 uiItem, uint32 uiMachine, uint16 uiHousehold, uint16 uiAsk)
 {
 	SBrokenThing	sBroken;
 
 	sBroken.uiItem = uiItem;
 	sBroken.uiMachine = uiMachine;
 	sBroken.uiHousehold = uiHousehold;
-	sBroken.uiSince = muiDay;
+	sBroken.uiSince = mpcPeople->GetDay();
 	sBroken.uiAsk = uiAsk;
 	sBroken.uiMender = BEHAVIOUR_NONE;
 	masBroken.Add(&sBroken);
@@ -215,21 +240,21 @@ void CCityBehaviour::AddBroken(uint32 uiItem, uint32 uiMachine, uint16 uiHouseho
 // same day or put it off, as that one always does.  False if there's nothing to be seen of it there, or it is already.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::BreakItem(uint16 uiHousehold, uint32 uiItem)
+bool CBrokenThings::BreakItem(uint16 uiHousehold, uint32 uiItem)
 {
 	static const uint16	auiPutsOff[] = {0, 0, 2, 9};
 	SOwner				sPayer;
 	uint16				uiAsk;
 
-	if (IsBroken(uiItem) || (FindThingOf(uiHousehold, mpItems->GetState(uiItem)) == NULL))
+	if (IsBroken(uiItem) || (FindThingOf(uiHousehold, mpcPeople->GetItems()->GetState(uiItem)) == NULL))
 	{
 		return false;
 	}
-	AddBroken(uiItem, 0, uiHousehold, muiDay);
+	AddBroken(uiItem, 0, uiHousehold, mpcPeople->GetDay());
 	sPayer = GetPayerOfMending(masBroken.Tail());
 	uiAsk = (sPayer.uiKind == OW_Household) ? (uint16)0 : auiPutsOff[HashMix32(((uint32)sPayer.uiKind << 16) + sPayer.uiWhich) % NUM_ROWS(auiPutsOff)];
-	masBroken.Tail()->uiAsk = (uint16)(muiDay + uiAsk);
-	ThingsChanged(uiHousehold);
+	masBroken.Tail()->uiAsk = (uint16)(mpcPeople->GetDay() + uiAsk);
+	mpcPeople->ThingsChanged(uiHousehold);
 	return true;
 }
 
@@ -239,10 +264,10 @@ bool CCityBehaviour::BreakItem(uint16 uiHousehold, uint32 uiItem)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::BreakMachine(size uiMachine)
+void CBrokenThings::BreakMachine(size uiMachine)
 {
-	AddBroken(ITEM_NONE, (uint32)uiMachine, BEHAVIOUR_NONE, muiDay);
-	mcThings.ShowMachine(uiMachine, true);
+	AddBroken(ITEM_NONE, (uint32)uiMachine, BEHAVIOUR_NONE, mpcPeople->GetDay());
+	mpcPeople->GetHomeThings()->ShowMachine(uiMachine, true);
 }
 
 
@@ -251,12 +276,12 @@ void CCityBehaviour::BreakMachine(size uiMachine)
 // The works that it stands in.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetWorkOfMachine(size uiMachine)
+uint16 CBrokenThings::GetWorkOfMachine(size uiMachine)
 {
 	SHomeThing*	psThing;
 
-	psThing = mcThings.GetMachine(uiMachine);
-	return msParts.pcHomes->GetAreaAt(GetPlaceOfProp(psThing->sCell, psThing->psProp));
+	psThing = mpcPeople->GetHomeThings()->GetMachine(uiMachine);
+	return mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp));
 }
 
 
@@ -265,7 +290,7 @@ uint16 CCityBehaviour::GetWorkOfMachine(size uiMachine)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetMendingPrice(SBrokenThing* psBroken) { return (uint16)((psBroken->uiItem != ITEM_NONE) ? GetWorth(psBroken->uiItem) / TELEVISION_MENDED : MACHINE_MENDED); }
+uint16 CBrokenThings::GetMendingPrice(SBrokenThing* psBroken) { return (uint16)((psBroken->uiItem != ITEM_NONE) ? mpcPeople->GetWorth(psBroken->uiItem) / TELEVISION_MENDED : MACHINE_MENDED); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -273,17 +298,17 @@ uint16 CCityBehaviour::GetMendingPrice(SBrokenThing* psBroken) { return (uint16)
 // Whoever has the works, or lets the home.  Whoever lives in their own, or somewhere that's nobody's to let, pays for it themselves.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetPayerOfMending(SBrokenThing* psBroken)
+SOwner CBrokenThings::GetPayerOfMending(SBrokenThing* psBroken)
 {
 	SOwner	sOwner;
 	uint16	uiDwelling;
 
 	if (psBroken->uiItem == ITEM_NONE)
 	{
-		return GetOwnerOfArea(GetWorkOfMachine((size)psBroken->uiMachine));
+		return mpcPeople->GetOwnerOfArea(GetWorkOfMachine((size)psBroken->uiMachine));
 	}
-	uiDwelling = mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling;
-	sOwner = (uiDwelling != BEHAVIOUR_NONE) ? GetOwnerOfArea(uiDwelling) : MakeOwner(OW_Nobody);
+	uiDwelling = mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling;
+	sOwner = (uiDwelling != BEHAVIOUR_NONE) ? mpcPeople->GetOwnerOfArea(uiDwelling) : MakeOwner(OW_Nobody);
 	return (sOwner.uiKind == OW_Nobody) ? MakeOwner(OW_Household, psBroken->uiHousehold) : sOwner;
 }
 
@@ -293,9 +318,9 @@ SOwner CCityBehaviour::GetPayerOfMending(SBrokenThing* psBroken)
 // A landlord always can, sooner or later.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::CanPayMending(SBrokenThing* psBroken)
+bool CBrokenThings::CanPayMending(SBrokenThing* psBroken)
 {
-	return (psBroken->uiItem == ITEM_NONE) || (GetPayerOfMending(psBroken).uiKind != OW_Household) || (mpHouseholds->Get(psBroken->uiHousehold)->iMoney >= (int32)GetMendingPrice(psBroken));
+	return (psBroken->uiItem == ITEM_NONE) || (GetPayerOfMending(psBroken).uiKind != OW_Household) || (mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->iMoney >= (int32)GetMendingPrice(psBroken));
 }
 
 
@@ -305,7 +330,7 @@ bool CCityBehaviour::CanPayMending(SBrokenThing* psBroken)
 // if they can't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::PayMending(SBrokenThing* psBroken, uint16 uiWho)
+bool CBrokenThings::PayMending(SBrokenThing* psBroken, uint16 uiWho)
 {
 	SOwner	sPayer;
 	uint16	uiPrice;
@@ -315,28 +340,28 @@ bool CCityBehaviour::PayMending(SBrokenThing* psBroken, uint16 uiWho)
 	sPayer = GetPayerOfMending(psBroken);
 	if (psBroken->uiItem == ITEM_NONE)
 	{
-		mcMoney.PayPlace(this, GetWorkOfMachine((size)psBroken->uiMachine), -(int32)uiPrice);
+		mpcPeople->GetMoney()->PayPlace(mpcPeople, GetWorkOfMachine((size)psBroken->uiMachine), -(int32)uiPrice);
 	}
 	else if (sPayer.uiKind != OW_Household)
 	{
-		mcMoney.PayOwner(this, sPayer, -(int32)uiPrice);
+		mpcPeople->GetMoney()->PayOwner(mpcPeople, sPayer, -(int32)uiPrice);
 	}
-	else if (!mpHouseholds->Pay(psBroken->uiHousehold, mpHouseholds->Get(psBroken->uiHousehold)->uiFirst, uiPrice, false))
+	else if (!mpcPeople->GetHouseholds()->Pay(psBroken->uiHousehold, mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiFirst, uiPrice, false))
 	{
 		return false;
 	}
-	uiPost = (uiWho != BEHAVIOUR_NONE) ? GetPerson(uiWho)->uiPost : (uint16)BEHAVIOUR_NONE;
+	uiPost = (uiWho != BEHAVIOUR_NONE) ? mpcPeople->GetPerson(uiWho)->uiPost : (uint16)BEHAVIOUR_NONE;
 	if (uiWho == BEHAVIOUR_NONE)
 	{
-		mcMoney.PayPool(MP_Works, uiPrice);
+		mpcPeople->GetMoney()->PayPool(MP_Works, uiPrice);
 	}
-	else if ((uiPost != BEHAVIOUR_NONE) && IsRepairer(GetWorkOf(uiPost)))
+	else if ((uiPost != BEHAVIOUR_NONE) && IsRepairer(mpcPeople->GetWorkOf(uiPost)))
 	{
-		mcMoney.PayPlace(this, GetPost(uiPost)->uiWorkplace, uiPrice);
+		mpcPeople->GetMoney()->PayPlace(mpcPeople, mpcPeople->GetPost(uiPost)->uiWorkplace, uiPrice);
 	}
 	else
 	{
-		mpHouseholds->EarnCash(GetPerson(uiWho)->uiHousehold, uiWho, uiPrice);
+		mpcPeople->GetHouseholds()->EarnCash(mpcPeople->GetPerson(uiWho)->uiHousehold, uiWho, uiPrice);
 	}
 	return true;
 }
@@ -347,25 +372,25 @@ bool CCityBehaviour::PayMending(SBrokenThing* psBroken, uint16 uiWho)
 // It's whoever has it now's, if those whose it was have moved in with somebody and brought it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FollowBroken(SBrokenThing* psBroken)
+void CBrokenThings::FollowBroken(SBrokenThing* psBroken)
 {
 	uint32	uiHolder;
 	uint16	uiWas;
 	uint16	ui;
 
-	if ((psBroken->uiItem == ITEM_NONE) || IsStillBroken(psBroken) || !mpItems->IsItem(psBroken->uiItem) || (mpItems->GetWhere(psBroken->uiItem) != IW_Held))
+	if ((psBroken->uiItem == ITEM_NONE) || IsStillBroken(psBroken) || !mpcPeople->GetItems()->IsItem(psBroken->uiItem) || (mpcPeople->GetItems()->GetWhere(psBroken->uiItem) != IW_Held))
 	{
 		return;
 	}
-	uiHolder = mpItems->GetWhose(psBroken->uiItem);
+	uiHolder = mpcPeople->GetItems()->GetWhose(psBroken->uiItem);
 	uiWas = psBroken->uiHousehold;
-	for (ui = 0; ui < mpHouseholds->NumHouseholds(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumHouseholds(); ui++)
 	{
-		if (mpHouseholds->Get(ui)->uiThings == uiHolder)
+		if (mpcPeople->GetHouseholds()->Get(ui)->uiThings == uiHolder)
 		{
 			psBroken->uiHousehold = ui;
-			ThingsChanged(uiWas);
-			ThingsChanged(ui);
+			mpcPeople->ThingsChanged(uiWas);
+			mpcPeople->ThingsChanged(ui);
 			return;
 		}
 	}
@@ -377,7 +402,7 @@ void CCityBehaviour::FollowBroken(SBrokenThing* psBroken)
 // It works, or it isn't there any more.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::EndBroken(size uiBroken)
+void CBrokenThings::EndBroken(size uiBroken)
 {
 	SBrokenThing	sBroken;
 
@@ -385,11 +410,11 @@ void CCityBehaviour::EndBroken(size uiBroken)
 	masBroken.RemoveAt(uiBroken);
 	if (sBroken.uiItem == ITEM_NONE)
 	{
-		mcThings.ShowMachine((size)sBroken.uiMachine, false);
+		mpcPeople->GetHomeThings()->ShowMachine((size)sBroken.uiMachine, false);
 	}
 	else
 	{
-		ThingsChanged(sBroken.uiHousehold);
+		mpcPeople->ThingsChanged(sBroken.uiHousehold);
 	}
 }
 
@@ -399,7 +424,7 @@ void CCityBehaviour::EndBroken(size uiBroken)
 // Nobody counts it against a repairer that they were away for it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::Mend(uint16 uiWho)
+bool CBrokenThings::Mend(uint16 uiWho)
 {
 	SBrokenThing*	psBroken;
 
@@ -408,9 +433,9 @@ bool CCityBehaviour::Mend(uint16 uiWho)
 	{
 		return false;
 	}
-	if ((GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && IsRepairer(GetWorkOf(GetPerson(uiWho)->uiPost)))
+	if ((mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && IsRepairer(mpcPeople->GetWorkOf(mpcPeople->GetPerson(uiWho)->uiPost)))
 	{
-		GetPerson(uiWho)->uiAtPost = muiNow;
+		mpcPeople->GetPerson(uiWho)->uiAtPost = mpcPeople->GetNow();
 	}
 	EndBroken((size)(psBroken - masBroken.GetData()));
 	return true;
@@ -422,13 +447,13 @@ bool CCityBehaviour::Mend(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-EBrokenWait CCityBehaviour::GetBrokenWait(SBrokenThing* psBroken)
+EBrokenWait CBrokenThings::GetBrokenWait(SBrokenThing* psBroken)
 {
 	if (psBroken->uiMender != BEHAVIOUR_NONE)
 	{
 		return BW_Mender;
 	}
-	if ((int16)(muiDay - psBroken->uiAsk) < 0)
+	if ((int16)(mpcPeople->GetDay() - psBroken->uiAsk) < 0)
 	{
 		return BW_Landlord;
 	}
@@ -441,7 +466,7 @@ EBrokenWait CCityBehaviour::GetBrokenWait(SBrokenThing* psBroken)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayBeSentToMend(uint16 uiWho) { return (uiWho != BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiAge >= CAG_Grown) && (GetCreature(uiWho)->uiUnwell == 0) && (FindToMend(uiWho) == NULL); }
+bool CBrokenThings::MayBeSentToMend(uint16 uiWho) { return (uiWho != BEHAVIOUR_NONE) && (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && (mpcPeople->GetCreature(uiWho)->uiUnwell == 0) && (FindToMend(uiWho) == NULL); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -449,19 +474,19 @@ bool CCityBehaviour::MayBeSentToMend(uint16 uiWho) { return (uiWho != BEHAVIOUR_
 // One who's at home in the same building with nothing that they have to do.  BEHAVIOUR_NONE if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCaretaker(uint16 uiDwelling)
+uint16 CBrokenThings::FindCaretaker(uint16 uiDwelling)
 {
 	uint16	uiHousehold;
 	uint16	uiWho;
 	uint16	ui;
 
-	for (ui = 0; ui < msParts.pcHomes->NumDwellings(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumDwellings(); ui++)
 	{
-		uiHousehold = ((GetArea(ui)->uiKind == HK_Caretaker) && (GetArea(ui)->uiLot == GetArea(uiDwelling)->uiLot)) ? mpHouseholds->GetDwelling(ui)->uiHousehold : (uint16)BEHAVIOUR_NONE;
-		uiWho = (uiHousehold != BEHAVIOUR_NONE) ? mpHouseholds->Get(uiHousehold)->uiFirst : (uint16)BEHAVIOUR_NONE;
-		for (; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
+		uiHousehold = ((mpcPeople->GetArea(ui)->uiKind == HK_Caretaker) && (mpcPeople->GetArea(ui)->uiLot == mpcPeople->GetArea(uiDwelling)->uiLot)) ? mpcPeople->GetHouseholds()->GetDwelling(ui)->uiHousehold : (uint16)BEHAVIOUR_NONE;
+		uiWho = (uiHousehold != BEHAVIOUR_NONE) ? mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst : (uint16)BEHAVIOUR_NONE;
+		for (; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 		{
-			if (MayBeSentToMend(uiWho) && IsFreeToGo(uiWho) && IsHome(uiWho) && !IsAsleep(uiWho))
+			if (MayBeSentToMend(uiWho) && mpcPeople->IsFreeToGo(uiWho) && mpcPeople->IsHome(uiWho) && !mpcPeople->IsAsleep(uiWho))
 			{
 				return uiWho;
 			}
@@ -476,7 +501,7 @@ uint16 CCityBehaviour::FindCaretaker(uint16 uiDwelling)
 // The nearest who's at work at a repair shop, with enough of their day left.  BEHAVIOUR_NONE if there's none near enough.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindRepairer(SInt32Vec2 sCell)
+uint16 CBrokenThings::FindRepairer(SInt32Vec2 sCell)
 {
 	uint16	uiNearest;
 	uint16	uiWho;
@@ -486,15 +511,15 @@ uint16 CCityBehaviour::FindRepairer(SInt32Vec2 sCell)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = MEND_FAR + 1;
-	for (ui = 0; ui < NumPosts(); ui++)
+	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
 	{
-		uiWho = GetPost(ui)->uiWho;
-		if ((uiWho == BEHAVIOUR_NONE) || !IsRepairer(GetWorkOf(ui)))
+		uiWho = mpcPeople->GetPost(ui)->uiWho;
+		if ((uiWho == BEHAVIOUR_NONE) || !IsRepairer(mpcPeople->GetWorkOf(ui)))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sCell, GetPlaceCell(GetPost(ui)->sPlace));
-		if ((iFar < iNearest) && MayBeSentToMend(uiWho) && IsWorking(uiWho) && IsAtPost(uiWho) && IsDue(uiWho, (uint16)(iFar * WALK_CELL_TICKS / TICKS_IN_MINUTE + MEND_LASTS)))
+		iFar = GetCellsApart(sCell, GetPlaceCell(mpcPeople->GetPost(ui)->sPlace));
+		if ((iFar < iNearest) && MayBeSentToMend(uiWho) && mpcPeople->IsWorking(uiWho) && mpcPeople->IsAtPost(uiWho) && mpcPeople->IsDue(uiWho, (uint16)(iFar * WALK_CELL_TICKS / TICKS_IN_MINUTE + MEND_LASTS)))
 		{
 			uiNearest = uiWho;
 			iNearest = iFar;
@@ -509,11 +534,11 @@ uint16 CCityBehaviour::FindRepairer(SInt32Vec2 sCell)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindMender(SBrokenThing* psBroken)
+uint16 CBrokenThings::FindMender(SBrokenThing* psBroken)
 {
 	uint16	uiWho;
 
-	uiWho = ((psBroken->uiItem != ITEM_NONE) && (mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling != BEHAVIOUR_NONE)) ? FindCaretaker(mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling) : (uint16)BEHAVIOUR_NONE;
+	uiWho = ((psBroken->uiItem != ITEM_NONE) && (mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling != BEHAVIOUR_NONE)) ? FindCaretaker(mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling) : (uint16)BEHAVIOUR_NONE;
 	return (uiWho != BEHAVIOUR_NONE) ? uiWho : FindRepairer(GetBrokenCell(psBroken));
 }
 
@@ -523,12 +548,12 @@ uint16 CCityBehaviour::FindMender(SBrokenThing* psBroken)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CCityBehaviour::GetBrokenCell(SBrokenThing* psBroken)
+SInt32Vec2 CBrokenThings::GetBrokenCell(SBrokenThing* psBroken)
 {
 	SHomeThing*	psThing;
 
 	psThing = FindBrokenThing(psBroken);
-	return (psThing != NULL) ? psThing->sCell : GetDwellingCell(mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling);
+	return (psThing != NULL) ? psThing->sCell : mpcPeople->GetDwellingCell(mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling);
 }
 
 
@@ -537,7 +562,7 @@ SInt32Vec2 CCityBehaviour::GetBrokenCell(SBrokenThing* psBroken)
 // Beside it, or about the home if there's nowhere there that isn't somebody's.  False if they've nothing to mend, or can't get at it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindByBroken(uint16 uiWho, SStepAt* psAt)
+bool CBrokenThings::FindByBroken(uint16 uiWho, SStepAt* psAt)
 {
 	SBrokenThing*	psBroken;
 	SHomeThing*		psThing;
@@ -551,14 +576,14 @@ bool CCityBehaviour::FindByBroken(uint16 uiWho, SStepAt* psAt)
 	psThing = FindBrokenThing(psBroken);
 	if (psThing != NULL)
 	{
-		sPlace = GetPlaceOfProp(psThing->sCell, psThing->psProp);
-		if (mcStanding.FindFree(uiWho, sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+		sPlace = mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp);
+		if (mpcPeople->GetStanding()->FindFree(uiWho, sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
 			return true;
 		}
 	}
-	return (psBroken->uiItem != ITEM_NONE) && (mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling != BEHAVIOUR_NONE) && FindDwellingPlace(mpHouseholds->Get(psBroken->uiHousehold)->uiDwelling, &psAt->sPlace);
+	return (psBroken->uiItem != ITEM_NONE) && (mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling != BEHAVIOUR_NONE) && mpcPeople->FindDwellingPlace(mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling, &psAt->sPlace);
 }
 
 
@@ -567,12 +592,12 @@ bool CCityBehaviour::FindByBroken(uint16 uiWho, SStepAt* psAt)
 // It comes before whatever they were at, and before a meal: somebody's waiting for them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindMending(uint16 uiWho, SWant* psWant)
+void CBrokenThings::FindMending(uint16 uiWho, SWant* psWant)
 {
 	if ((psWant->sReason.uiLevel != BL_Reaction) && !masBroken.IsEmpty() && (FindToMend(uiWho) != NULL))
 	{
 		psWant->Init(PTA_Mend, 255, ITEM_NONE, BL_Duty, PDU_Mend, BEHAVIOUR_NONE);
-		DressFirst(uiWho, psWant);
+		mpcPeople->DressFirst(uiWho, psWant);
 	}
 }
 
@@ -582,20 +607,20 @@ void CCityBehaviour::FindMending(uint16 uiWho, SWant* psWant)
 // Whether the machine that they work at is broken.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWorkBroken(uint16 uiWho)
+bool CBrokenThings::IsWorkBroken(uint16 uiWho)
 {
 	SHomeThing*	psThing;
 	SRoomSpot*	psSpot;
 	uint32		uiSpot;
 	size		ui;
 
-	uiSpot = GetPostSpot(GetPerson(uiWho)->uiPost);
+	uiSpot = mpcPeople->GetPostSpot(mpcPeople->GetPerson(uiWho)->uiPost);
 	for (ui = 0; (uiSpot != HOME_SPOTS_NONE) && (ui < masBroken.NumElements()); ui++)
 	{
-		psThing = (masBroken.Get(ui)->uiItem == ITEM_NONE) ? mcThings.GetMachine((size)masBroken.Get(ui)->uiMachine) : NULL;
-		psSpot = GetSpot(uiSpot);
+		psThing = (masBroken.Get(ui)->uiItem == ITEM_NONE) ? mpcPeople->GetHomeThings()->GetMachine((size)masBroken.Get(ui)->uiMachine) : NULL;
+		psSpot = mpcPeople->GetSpot(uiSpot);
 		if ((psThing != NULL) && (psThing->psProp->uiProp == psSpot->uiProp) && (GetCellsApart(psThing->sCell, GetPlaceCell(psSpot->sPlace)) <= 1) &&
-			(GetPlaceStorey(GetPlaceOfProp(psThing->sCell, psThing->psProp)) == GetPlaceStorey(psSpot->sPlace)))
+			(GetPlaceStorey(mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp)) == GetPlaceStorey(psSpot->sPlace)))
 		{
 			return true;
 		}
@@ -610,7 +635,7 @@ bool CCityBehaviour::IsWorkBroken(uint16 uiWho)
 // does.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::BreakSome(void)
+void CBrokenThings::BreakSome(void)
 {
 	uint32	uiItem;
 	uint32	uiToday;
@@ -619,19 +644,19 @@ void CCityBehaviour::BreakSome(void)
 	size	ui;
 	bool	bWatched;
 
-	uiToday = HashMix32(muiSeed * 263 + muiDay);
-	for (uiHousehold = muiMinute; uiHousehold < mpHouseholds->NumHouseholds(); uiHousehold = (uint16)(uiHousehold + MINUTES_IN_DAY))
+	uiToday = HashMix32(mpcPeople->GetSeed() * 263 + mpcPeople->GetDay());
+	for (uiHousehold = mpcPeople->GetMinuteOfDay(); uiHousehold < mpcPeople->GetHouseholds()->NumHouseholds(); uiHousehold = (uint16)(uiHousehold + MINUTES_IN_DAY))
 	{
-		if ((mpHouseholds->Get(uiHousehold)->uiPeople == 0) || (mpHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE))
+		if ((mpcPeople->GetHouseholds()->Get(uiHousehold)->uiPeople == 0) || (mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
 		bWatched = false;
-		for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
+		for (uiWho = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 		{
-			bWatched |= GetTaskOf(uiWho) == PTA_Television;
+			bWatched |= mpcPeople->GetTaskOf(uiWho) == PTA_Television;
 		}
-		for (uiItem = mpItems->GetFirstHeld(mpHouseholds->Get(uiHousehold)->uiThings); !bWatched && (uiItem != ITEM_NONE); uiItem = mpItems->GetNext(uiItem))
+		for (uiItem = mpcPeople->GetItems()->GetFirstHeld(mpcPeople->GetHouseholds()->Get(uiHousehold)->uiThings); !bWatched && (uiItem != ITEM_NONE); uiItem = mpcPeople->GetItems()->GetNext(uiItem))
 		{
 			if (HashMix32(uiToday + uiItem) % TELEVISION_BREAKS == 0)
 			{
@@ -639,9 +664,9 @@ void CCityBehaviour::BreakSome(void)
 			}
 		}
 	}
-	for (ui = muiMinute; ui < mcThings.NumMachines(); ui += MINUTES_IN_DAY)
+	for (ui = mpcPeople->GetMinuteOfDay(); ui < mpcPeople->GetHomeThings()->NumMachines(); ui += MINUTES_IN_DAY)
 	{
-		if ((HashMix32(uiToday ^ (uint32)(ui * 7919 + 1)) % MACHINE_BREAKS == 0) && ((mcThings.GetMachine(ui)->psProp->uiState & PROP_BROKEN) == 0))
+		if ((HashMix32(uiToday ^ (uint32)(ui * 7919 + 1)) % MACHINE_BREAKS == 0) && ((mpcPeople->GetHomeThings()->GetMachine(ui)->psProp->uiState & PROP_BROKEN) == 0))
 		{
 			BreakMachine(ui);
 		}
@@ -655,7 +680,7 @@ void CCityBehaviour::BreakSome(void)
 // done from outside, and what can't be paid for is thrown out in the end.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassBroken(size uiBroken)
+void CBrokenThings::PassBroken(size uiBroken)
 {
 	SBrokenThing*	psBroken;
 	uint16			uiTask;
@@ -663,34 +688,34 @@ void CCityBehaviour::PassBroken(size uiBroken)
 	psBroken = masBroken.Get(uiBroken);
 	if (psBroken->uiMender != BEHAVIOUR_NONE)
 	{
-		uiTask = GetTaskOf(psBroken->uiMender);
+		uiTask = mpcPeople->GetTaskOf(psBroken->uiMender);
 		psBroken->uiMender = ((uiTask == PTA_Mend) || IsDressTask(uiTask)) ? psBroken->uiMender : (uint16)BEHAVIOUR_NONE;
 	}
-	if ((psBroken->uiMender != BEHAVIOUR_NONE) || ((int16)(muiDay - psBroken->uiAsk) < 0))
+	if ((psBroken->uiMender != BEHAVIOUR_NONE) || ((int16)(mpcPeople->GetDay() - psBroken->uiAsk) < 0))
 	{
 		return;
 	}
 	if (!CanPayMending(psBroken))
 	{
-		if ((uint16)(muiDay - psBroken->uiSince) >= THROWN_OUT_DAYS)
+		if ((uint16)(mpcPeople->GetDay() - psBroken->uiSince) >= THROWN_OUT_DAYS)
 		{
-			mpItems->Remove(psBroken->uiItem);
+			mpcPeople->GetItems()->Remove(psBroken->uiItem);
 			EndBroken(uiBroken);
 		}
 	}
-	else if (((uint16)(muiDay - psBroken->uiAsk) >= NOBODY_DAYS) && (muiMinute == OUTSIDE_MINUTE))
+	else if (((uint16)(mpcPeople->GetDay() - psBroken->uiAsk) >= NOBODY_DAYS) && (mpcPeople->GetMinuteOfDay() == OUTSIDE_MINUTE))
 	{
 		if (PayMending(psBroken, BEHAVIOUR_NONE))
 		{
 			EndBroken(uiBroken);
 		}
 	}
-	else if ((muiMinute >= MENDED_FROM) && (muiMinute < MENDED_TO) && ((uiBroken + muiMinute) % MEND_EACH == 0))
+	else if ((mpcPeople->GetMinuteOfDay() >= MENDED_FROM) && (mpcPeople->GetMinuteOfDay() < MENDED_TO) && ((uiBroken + mpcPeople->GetMinuteOfDay()) % MEND_EACH == 0))
 	{
 		psBroken->uiMender = FindMender(psBroken);
 		if (psBroken->uiMender != BEHAVIOUR_NONE)
 		{
-			Decide(psBroken->uiMender);
+			mpcPeople->Decide(psBroken->uiMender);
 		}
 	}
 }
@@ -701,7 +726,7 @@ void CCityBehaviour::PassBroken(size uiBroken)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassBreaking(void)
+void CBrokenThings::NextMinute(void)
 {
 	size	ui;
 

@@ -148,7 +148,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiShelves.Init();
 	mauiLostProperty.Init();
 	masBoards.Init();
-	masBroken.Init();
+	mcBroken.Init(this);
 	masAirErrands.Init();
 	mauiRoomOf.Init();
 	masStolenCars.Init();
@@ -235,7 +235,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
-	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
+	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CArrayTemplate<SAirErrand>, masAirErrands);
 	U_Unknown(CArrayTemplate<uint16>, mauiRoomOf);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
@@ -277,7 +277,7 @@ void CCityBehaviour::Free(void)
 	mauiBrought.Kill();
 	mauiRoomOf.Kill();
 	masAirErrands.Kill();
-	masBroken.Kill();
+	mcBroken.Kill();
 	masStolenCars.Kill();
 	masProtected.Kill();
 	masFamilies.Kill();
@@ -340,7 +340,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcCodes.Write(pcFile));
 	ReturnOnFalse(mcOwners.Write(pcFile));
 	ReturnOnFalse(mcMoney.Write(pcFile));
-	ReturnOnFalse(masBroken.Write(pcFile));
+	ReturnOnFalse(mcBroken.Write(pcFile));
 	ReturnOnFalse(masStolenCars.Write(pcFile));
 	ReturnOnFalse(masFamilies.Write(pcFile));
 	ReturnOnFalse(masProtected.Write(pcFile));
@@ -377,7 +377,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcCodes.Read(pcFile));
 	ReturnOnFalse(mcOwners.Read(pcFile));
 	ReturnOnFalse(mcMoney.Read(pcFile));
-	ReturnOnFalse(masBroken.Read(pcFile));
+	ReturnOnFalse(mcBroken.Read(pcFile));
 	ReturnOnFalse(masStolenCars.Read(pcFile));
 	ReturnOnFalse(masFamilies.Read(pcFile));
 	ReturnOnFalse(masProtected.Read(pcFile));
@@ -507,6 +507,7 @@ CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
+CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
@@ -889,7 +890,7 @@ void CCityBehaviour::NextMinute(void)
 		}
 	}
 	PassThings();
-	PassBreaking();
+	mcBroken.NextMinute();
 	FindOpen();
 	PassFoodOrders();
 	MakeAppointments();
@@ -2210,7 +2211,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		}
 		return true;
 	case PAT_Broken:
-		return FindByBroken(uiWho, psAt);
+		return mcBroken.FindByBroken(uiWho, psAt);
 	case CPA_Airing:
 		return FindByAir(uiWho, psAt);
 	case PAT_JoyRide:

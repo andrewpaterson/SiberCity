@@ -85,7 +85,7 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 	uint16				uiRoom;
 
 	psKind = GetWorkAtHand(uiWho);
-	if ((psKind != NULL) && IsWorkBroken(uiWho))
+	if ((psKind != NULL) && mcBroken.IsWorkBroken(uiWho))
 	{
 		return true;
 	}

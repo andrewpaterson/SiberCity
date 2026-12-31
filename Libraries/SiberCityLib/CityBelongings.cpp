@@ -101,7 +101,7 @@ void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
 	uiDwelling = mpHouseholds->Get(uiHousehold)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
 	{
-		mcThings.Show(uiDwelling, GetThings(uiHousehold), GetBrokenIn(uiHousehold));
+		mcThings.Show(uiDwelling, GetThings(uiHousehold), mcBroken.GetBrokenIn(uiHousehold));
 	}
 }
 
@@ -120,13 +120,13 @@ void CCityBehaviour::ShowThings(void)
 	for (ui = 0; ui < mpHouseholds->NumDwellings(); ui++)
 	{
 		uiHousehold = mpHouseholds->GetDwelling(ui)->uiHousehold;
-		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetThings(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? GetBrokenIn(uiHousehold) : (uint64)0);
+		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetThings(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? mcBroken.GetBrokenIn(uiHousehold) : (uint64)0);
 	}
-	for (uiBroken = 0; uiBroken < masBroken.NumElements(); uiBroken++)
+	for (uiBroken = 0; uiBroken < mcBroken.NumBroken(); uiBroken++)
 	{
-		if (masBroken.Get(uiBroken)->uiItem == ITEM_NONE)
+		if (mcBroken.GetBroken(uiBroken)->uiItem == ITEM_NONE)
 		{
-			mcThings.ShowMachine((size)masBroken.Get(uiBroken)->uiMachine, true);
+			mcThings.ShowMachine((size)mcBroken.GetBroken(uiBroken)->uiMachine, true);
 		}
 	}
 	ShowSmashed();
@@ -139,6 +139,8 @@ void CCityBehaviour::ShowThings(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
+bool CCityBehaviour::IsBroken(uint32 uiItem) { return mcBroken.IsBroken(uiItem); }
+bool CCityBehaviour::Mend(uint16 uiWho) { return mcBroken.Mend(uiWho); }
 COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
 CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
 CBusCrews* CCityBehaviour::GetCrews(void) { return &mcCrews; }

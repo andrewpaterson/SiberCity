@@ -588,8 +588,8 @@ void CPeopleShown::FaceThem(uint16 uiWho, uint8* puiFacing)
 	int32			iSide;
 
 	uiThem = mpcPeople->GetSteps()->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : mpcPeople->GetThem(uiWho);
-	psBroken = (mpcPeople->GetTaskOf(uiWho) == PTA_Mend) ? mpcPeople->FindToMend(uiWho) : NULL;
-	psThing = (psBroken != NULL) ? mpcPeople->FindBrokenThing(psBroken) : NULL;
+	psBroken = (mpcPeople->GetTaskOf(uiWho) == PTA_Mend) ? mpcPeople->GetBrokenThings()->FindToMend(uiWho) : NULL;
+	psThing = (psBroken != NULL) ? mpcPeople->GetBrokenThings()->FindBrokenThing(psBroken) : NULL;
 	if (psThing != NULL)
 	{
 		sFine = GetPlaceFine(mpcPeople->GetPlace(uiWho));

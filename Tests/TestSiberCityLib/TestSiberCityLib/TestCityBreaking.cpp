@@ -58,7 +58,7 @@ static uint16 FindWithTelevision(CCityBehaviour* pcPeople, bool bOwn, uint32* pu
 			for (uiThing = 0; uiThing < pcPeople->GetHomeThings()->NumThings(uiDwelling); uiThing++)
 			{
 				if ((pcPeople->GetItems()->GetState(*puiItem) == VA_Television) && (pcPeople->GetHomeThings()->GetThing(uiDwelling, uiThing)->uiThing == VA_Television) && !pcPeople->IsBroken(*puiItem) &&
-					((pcPeople->GetPayerOfMending(&sBroken).uiKind == OW_Household) == bOwn))
+					((pcPeople->GetBrokenThings()->GetPayerOfMending(&sBroken).uiKind == OW_Household) == bOwn))
 				{
 					return ui;
 				}
@@ -153,20 +153,20 @@ static void TestBrokenTelevision(CCitySimulation* pcSimulation)
 	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) != 0);
 	AssertFalse(pcPeople->IsBroken(uiItem));
 
-	AssertTrue(pcPeople->BreakItem(uiHousehold, uiItem));
-	AssertFalse(pcPeople->BreakItem(uiHousehold, uiItem));
+	AssertTrue(pcPeople->GetBrokenThings()->BreakItem(uiHousehold, uiItem));
+	AssertFalse(pcPeople->GetBrokenThings()->BreakItem(uiHousehold, uiItem));
 	AssertTrue(pcPeople->IsBroken(uiItem));
 	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) == 0);
-	psBroken = pcPeople->FindBrokenItem(uiItem);
-	psThing = pcPeople->FindBrokenThing(psBroken);
+	psBroken = pcPeople->GetBrokenThings()->FindBrokenItem(uiItem);
+	psThing = pcPeople->GetBrokenThings()->FindBrokenThing(psBroken);
 	AssertInt(PROP_BROKEN, psThing->psProp->uiState);
-	AssertTrue(pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp) == psBroken);
+	AssertTrue(pcPeople->GetBrokenThings()->FindBrokenAt(psThing->sCell, psThing->psProp) == psBroken);
 	AssertInt(pcPeople->GetDay(), psBroken->uiAsk);
-	AssertInt(43, pcPeople->GetMendingPrice(psBroken));
+	AssertInt(43, pcPeople->GetBrokenThings()->GetMendingPrice(psBroken));
 	TestBrokenCards(pcPeople, psThing, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
 
 	pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney = -10000;	//More than anybody is paid at once.
-	AssertInt(BW_Money, pcPeople->GetBrokenWait(psBroken));
+	AssertInt(BW_Money, pcPeople->GetBrokenThings()->GetBrokenWait(psBroken));
 	psBroken->uiSince = (uint16)(pcPeople->GetDay() - 30);
 	TickMinutes(pcSimulation, 2);
 	AssertFalse(pcPeople->IsBroken(uiItem));
@@ -192,15 +192,15 @@ static void TestLandlord(CCitySimulation* pcSimulation)
 
 	pcPeople = pcSimulation->GetBehaviour();
 	uiHousehold = FindWithTelevision(pcPeople, false, &uiItem);
-	AssertTrue(pcPeople->BreakItem(uiHousehold, uiItem));
-	psBroken = pcPeople->FindBrokenItem(uiItem);
-	psThing = pcPeople->FindBrokenThing(psBroken);
+	AssertTrue(pcPeople->GetBrokenThings()->BreakItem(uiHousehold, uiItem));
+	psBroken = pcPeople->GetBrokenThings()->FindBrokenItem(uiItem);
+	psThing = pcPeople->GetBrokenThings()->FindBrokenThing(psBroken);
 	uiAsk = (uint16)(psBroken->uiAsk - pcPeople->GetDay());
 	AssertTrue((uiAsk == 0) || (uiAsk == 2) || (uiAsk == 9));
 	psBroken->uiAsk = (uint16)(pcPeople->GetDay() + 1);
-	AssertInt(BW_Landlord, pcPeople->GetBrokenWait(psBroken));
+	AssertInt(BW_Landlord, pcPeople->GetBrokenThings()->GetBrokenWait(psBroken));
 	TickMinutes(pcSimulation, 10);
-	psBroken = pcPeople->FindBrokenItem(uiItem);
+	psBroken = pcPeople->GetBrokenThings()->FindBrokenItem(uiItem);
 	AssertInt(BEHAVIOUR_NONE, psBroken->uiMender);
 
 	psBroken->uiAsk = pcPeople->GetDay();
@@ -225,7 +225,7 @@ static uint16 FindWaiting(CCityBehaviour* pcPeople)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->IsWorkBroken(uiWho))
+		if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->GetBrokenThings()->IsWorkBroken(uiWho))
 		{
 			return uiWho;
 		}
@@ -291,17 +291,17 @@ static void TestBrokenMachine(CCitySimulation* pcSimulation)
 		psThing = pcPeople->GetHomeThings()->GetMachine(ui);
 		if ((psThing->psProp->uiState & PROP_BROKEN) == 0)
 		{
-			pcPeople->BreakMachine(ui);
+			pcPeople->GetBrokenThings()->BreakMachine(ui);
 			uiWaiting = FindWaiting(pcPeople);
 		}
 	}
 	AssertTrue(uiWaiting != BEHAVIOUR_NONE);
 	AssertTrue(pcPeople->IsWithoutCustomers(uiWaiting));
 	psThing = pcPeople->GetHomeThings()->GetMachine((ui > 0) ? ui - 1 : 0);
-	psBroken = pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp);
+	psBroken = pcPeople->GetBrokenThings()->FindBrokenAt(psThing->sCell, psThing->psProp);
 	AssertTrue(psBroken->uiItem == ITEM_NONE);
 	AssertInt(PROP_BROKEN, psThing->psProp->uiState);
-	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && (pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp) != NULL); iMinutes++)
+	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && (pcPeople->GetBrokenThings()->FindBrokenAt(psThing->sCell, psThing->psProp) != NULL); iMinutes++)
 	{
 		TickMinutes(pcSimulation, 1);
 	}
@@ -326,19 +326,19 @@ static void TestBreakingDays(CCitySimulation* pcSimulation)
 	int32			iAtIt;
 
 	pcPeople = pcSimulation->GetBehaviour();
-	uiWas = pcPeople->NumBroken();
+	uiWas = pcPeople->GetBrokenThings()->NumBroken();
 	iBroke = 0;
 	iMended = 0;
 	iAtIt = 0;
 	for (iMinutes = 0; (iMinutes < BREAKING_DAYS * MINUTES_IN_DAY) || ((iMinutes < 3 * BREAKING_DAYS * MINUTES_IN_DAY) && ((iBroke < 5) || (iMended < 5) || (iAtIt < 60))); iMinutes++)
 	{
 		TickMinutes(pcSimulation, 1);
-		iBroke += Greater((int32)pcPeople->NumBroken() - (int32)uiWas, 0);
-		iMended += Greater((int32)uiWas - (int32)pcPeople->NumBroken(), 0);
-		uiWas = pcPeople->NumBroken();
+		iBroke += Greater((int32)pcPeople->GetBrokenThings()->NumBroken() - (int32)uiWas, 0);
+		iMended += Greater((int32)uiWas - (int32)pcPeople->GetBrokenThings()->NumBroken(), 0);
+		uiWas = pcPeople->GetBrokenThings()->NumBroken();
 		for (ui = 0; ui < uiWas; ui++)
 		{
-			uiMender = pcPeople->GetBroken(ui)->uiMender;
+			uiMender = pcPeople->GetBrokenThings()->GetBroken(ui)->uiMender;
 			iAtIt += ((uiMender != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiMender) == PTA_Mend) && !pcPeople->IsGoing(uiMender)) ? 1 : 0;
 		}
 	}

@@ -278,7 +278,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
 	FindOuting(uiWho, psWant);
-	FindMending(uiWho, psWant);
+	mcBroken.FindMending(uiWho, psWant);
 	FindAiring(uiWho, psWant);
 }
 

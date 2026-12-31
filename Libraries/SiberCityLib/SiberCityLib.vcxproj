@@ -409,6 +409,7 @@
     <ClInclude Include="HangingThings.h" />
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
+    <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />
     <ClInclude Include="CityFires.h" />
