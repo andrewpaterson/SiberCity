@@ -423,6 +423,7 @@ void CPaintedEveryone::MakePersonsTurned(EPaintedPerson ePerson, int32 iFace)
 	cCutter.CutTurned(&asCut[1], SwapTurnedArms(&mcPaintings, ePerson, iWay, FP_SittingForward, FP_SittingInLap, cSitting), FP_SittingForward);
 	cParts.MakeFrame(psDest->Get(FP_SittingForward), &asCut[1], FP_SittingForward, 0, false);
 	MakeTurnedUp(psDest, ePerson, iWay);
+	MendMohawk(&psDest->Get(FP_Standing)->ac[CP_Head], ePerson, iWay);
 }
 
 
@@ -1126,11 +1127,59 @@ void CPaintedEveryone::MendPoses(void)
 //
 //////////////////////////////////////////////////////////////////////////
 //
+// A hand that hangs from nothing: its arm was cut out with the legs that were there before.
+//
+//////////////////////////////////////////////////////////////////////////
+static void RemoveLooseHands(CGamePixels* pcTop)
+{
+	CListOf<CPointSet>	cPieces;
+	bool				bHand;
+	size				ui;
+
+	cPieces = SortedPieces(pcTop->GetPoints());
+	for (ui = 0; ui + 1 < cPieces.Num(); ui++)
+	{
+		bHand = true;
+		for (const SPoint& s : cPieces[ui])
+		{
+			bHand = bHand && (pcTop->Get(s)->uiWhose == PW_Skin);
+		}
+		if (bHand)
+		{
+			pcTop->RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cPieces[ui].Has(s.At()); });
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever works on their feet does it on the legs that they stand on.  Theirs were cut from older paintings, with their feet well apart and turned out.
+//
+//////////////////////////////////////////////////////////////////////////
+static void StandToWork(SGamePerson* psPerson)
+{
+	int32	i;
+
+	for (i = FP_Standing + 1; i < FP_Max; i++)
+	{
+		if (gasPosePairs[i].eLegs == LP_Standing)
+		{
+			LendPose(psPerson, (EFigurePose)i, FP_Standing, true);
+			RemoveLooseHands(&psPerson->Get((EFigurePose)i)->ac[CP_Top]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPaintedEveryone::MakePersonsUp(EPaintedPerson ePerson, int32 iSide)
 {
 	MakeTurnedUp(&maasGame[ePerson][iSide], ePerson, iSide);
+	StandToWork(&maasGame[ePerson][iSide]);
 }
 
 

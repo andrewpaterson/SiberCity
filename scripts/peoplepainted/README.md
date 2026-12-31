@@ -32,7 +32,7 @@ Each starts with `PaintCity people`.
 | `turning <people...>` | Each of them sitting all twelve ways that a vehicle points, as a passenger and as a driver, as the game draws them: `made/turning.png`. Then all of them in a bus and in a car, with its top off and on, the first of them driving: `made/turning in <vehicle>.png` |
 | `falling <people...>` | Each of them going down when they're hit, a row to each: standing, the four pictures of the fall and lying on their back, each of the four ways: `made/falling.png` |
 | `firing <people...>` | Each of them with each gun that flashes, all twelve ways, before it does and as it does, with the flash worked out from the gun: `made/firing 0.png` and `1` |
-| `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything. All of the enforcer's are listed whatever's done, as his lights are red here and blue there |
+| `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything. All of the enforcer's and the guards' are listed whatever's done, as their lights are red here and blue there |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
 | `skins` | Everybody in several skins, and lying, and how far the game's parts are from what was cut out |
@@ -202,8 +202,8 @@ of theirs. `people weapons` draws `Pictures/People/Weapons.png`: each weapon fro
 and `Flashes.png`: what's seen at its muzzle as it's fired.
 `people armed <people...>` draws them with every weapon as the game does.
 
-The enforcer has no face to be seen and is one painting, whoever's inside. Their lights are red here and the
-police's blue in the game: `PaintingSheets.cpp` turns them as it writes the sheets. PixelLab gave them another helmet in every picture, so
+The enforcer has no face to be seen and is one painting, whoever's inside. Their lights are red here, as the guards'
+are, and the police's blue in the game: `PaintingSheets.cpp` turns them as it writes the sheets. PixelLab gave them another helmet in every picture, so
 their own was put back on from the guide.
 
 ## Where it's done

@@ -767,6 +767,7 @@ void CHeadMender::Mend(void)
 		}
 	}
 	MendHats();
+	MendBacks();
 	BareNeck(GetHead(PN_Executive, true));
 	OpenSuit();
 	RaiseWorkersHead(false);

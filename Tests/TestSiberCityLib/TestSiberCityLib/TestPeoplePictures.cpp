@@ -1189,6 +1189,214 @@ void TestTurnedPaintings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many pixels of a part, from its joint's row iFrom to iTo and iLeft to iRight of it, are uiTag's.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountPainted(CPersonPaintings* pcPaintings, SPersonPart* psPart, uint8 uiTag, int32 iLeft, int32 iRight, int32 iFrom, int32 iTo)
+{
+	SPaintedPixel*	psPixel;
+	int32			iCount;
+	int32			x;
+	int32			y;
+
+	iCount = 0;
+	for (y = 0; y < psPart->uiHeight; y++)
+	{
+		for (x = 0; x < psPart->uiWidth; x++)
+		{
+			psPixel = &pcPaintings->GetPixels(psPart)[y * psPart->uiWidth + x];
+			if ((psPixel->sColour != COLOUR_CLEAR) && (psPixel->uiTag == uiTag) && (x + psPart->iLeft >= iLeft) && (x + psPart->iLeft <= iRight) && (y + psPart->iTop >= iFrom) && (y + psPart->iTop <= iTo))
+			{
+				iCount++;
+			}
+		}
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lights of everybody in police armour are blue, a private guard's too, whichever way they face.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPoliceLights(CPersonPaintings* pcPaintings)
+{
+	static const char*	aszPolice[] = {"enforcer", "guard", "guardwoman"};
+	SPaintedPixel*		psPixel;
+	SPersonPart*		psPart;
+	uint8				uiPainting;
+	uint8				uiFace;
+	uint8				uiFrame;
+	int32				iPart;
+	int32				iRed;
+	int32				iBlue;
+	int32				i;
+
+	for (const char* szPolice : aszPolice)
+	{
+		uiPainting = FindPaintingNamed(szPolice);
+		iRed = 0;
+		iBlue = 0;
+		for (iPart = 0; iPart < PP_Max; iPart++)
+		{
+			for (uiFrame = 0; uiFrame < gasPaintingCells[iPart].uiFrames; uiFrame++)
+			{
+				for (uiFace = 0; uiFace < PERSON_FACES + TURNED_FACES; uiFace++)
+				{
+					if ((uiFace >= PERSON_FACES) && !pcPaintings->HasTurned(uiPainting, (EPaintingPart)iPart, uiFace - PERSON_FACES, uiFrame))
+					{
+						continue;
+					}
+					psPart = (uiFace < PERSON_FACES) ? pcPaintings->Get(uiPainting, (EPaintingPart)iPart, uiFace, uiFrame) : pcPaintings->GetTurned(uiPainting, (EPaintingPart)iPart, uiFace - PERSON_FACES, uiFrame);
+					for (i = 0; i < psPart->uiWidth * psPart->uiHeight; i++)
+					{
+						psPixel = &pcPaintings->GetPixels(psPart)[i];
+						if ((psPixel->sColour != COLOUR_CLEAR) && (psPixel->uiTag == PT_Max))
+						{
+							iRed += ((Get8BitRedColour(psPixel->sColour) > 150) && (Get8BitGreenColour(psPixel->sColour) < 90) && (Get8BitBlueColour(psPixel->sColour) < 90)) ? 1 : 0;
+							iBlue += ((Get8BitBlueColour(psPixel->sColour) > 150) && (2 * Get8BitRedColour(psPixel->sColour) < Get8BitBlueColour(psPixel->sColour))) ? 1 : 0;
+						}
+					}
+				}
+			}
+		}
+		AssertInt(0, iRed);
+		AssertTrue(iBlue > 1000);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A mohawk goes down to the nape of whoever has one, a head's over its neck, and a hard hat's brim is level behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHeadsFromBehind(CPersonPaintings* pcPaintings)
+{
+	static const char*	aszMohawks[] = {"punk", "homeman", "meshman", "towelman", "prisonman", "gangman"};
+	static const char*	aszGangs[] = {"gangman", "gangman2"};
+	SPersonPart*		psHead;
+	uint8				uiPainting;
+	uint8				uiTurned;
+	int32				iRow;
+	int32				iHair;
+	int32				x;
+	int32				iLeft;
+	int32				iRight;
+
+	for (const char* szMohawk : aszMohawks)
+	{
+		uiPainting = FindPaintingNamed(szMohawk);
+		for (iRow = -2; iRow <= 2; iRow++)
+		{
+			iHair = CountPainted(pcPaintings, pcPaintings->Get(uiPainting, PP_Head, 1, 0), PT_Hair, -12, 12, iRow, iRow);
+			AssertTrue((iHair >= 3) && (iHair <= 5));
+			for (uiTurned = PERSON_FACES; uiTurned < TURNED_FACES; uiTurned++)
+			{
+				if (pcPaintings->HasTurned(uiPainting, PP_Head, uiTurned, 0))
+				{
+					AssertTrue(CountPainted(pcPaintings, pcPaintings->GetTurned(uiPainting, PP_Head, uiTurned, 0), PT_Hair, -12, 12, iRow, iRow) >= 2);
+				}
+			}
+		}
+	}
+
+	//As wide to one side of the neck as to the other, or nearly.
+	for (const char* szGang : aszGangs)
+	{
+		psHead = pcPaintings->Get(FindPaintingNamed(szGang), PP_Head, 1, 0);
+		iLeft = 12;
+		iRight = -12;
+		for (x = -12; x <= 12; x++)
+		{
+			if (CountPainted(pcPaintings, psHead, PT_Skin, x, x, -2, -2) + CountPainted(pcPaintings, psHead, PT_Hair, x, x, -2, -2) > 0)
+			{
+				iLeft = Lesser(iLeft, x);
+				iRight = Greater(iRight, x);
+			}
+		}
+		AssertTrue((iLeft >= -4) && (iLeft <= -2));
+		AssertTrue((iRight >= 1) && (iRight <= 4));
+	}
+
+	//The lowest row of the hat's the widest of it.
+	psHead = pcPaintings->Get(FindPaintingNamed("worker"), PP_Head, 1, 0);
+	AssertInt(13, CountPainted(pcPaintings, psHead, PT_Max, -12, 12, 0, 0));
+	AssertInt(0, CountPainted(pcPaintings, psHead, PT_Max, -12, -7, -10, 10));
+	AssertInt(0, CountPainted(pcPaintings, psHead, PT_Max, -12, 12, 1, 2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever works on their feet has the legs that they stand on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStandingToWork(CPersonPaintings* pcPaintings)
+{
+	SPersonPart*	psStanding;
+	SPersonPart*	psWorking;
+	uint8			uiPainting;
+	uint8			uiFace;
+	uint8			uiFrame;
+	int32			iPose;
+	int32			iPixels;
+	int32			iOther;
+	int32			i;
+
+	iOther = 0;
+	for (uiPainting = 0; uiPainting < PERSON_PAINTINGS; uiPainting++)
+	{
+		for (uiFace = 0; uiFace < PERSON_FACES; uiFace++)
+		{
+			psStanding = pcPaintings->Get(uiPainting, PP_Legs, uiFace, gasPaintingPoses[PO_Standing].uiLegs);
+			iPixels = psStanding->uiWidth * psStanding->uiHeight;
+			if (iPixels == 0)
+			{
+				continue;		//Only a head was painted.
+			}
+			for (iPose = PO_StandingHolding; iPose <= PO_StandingLifting; iPose++)
+			{
+				if ((iPose >= PO_StoopingWipingNear) && (iPose <= PO_StoopingWipingIn))
+				{
+					continue;
+				}
+				uiFrame = gasPaintingPoses[iPose].uiLegs;
+				psWorking = pcPaintings->Get(uiPainting, PP_Legs, uiFace, uiFrame);
+				iOther += ((psWorking->uiWidth != psStanding->uiWidth) || (psWorking->uiHeight != psStanding->uiHeight)) ? 1 : 0;
+				for (i = 0; (i < iPixels) && (i < psWorking->uiWidth * psWorking->uiHeight); i++)
+				{
+					iOther += (pcPaintings->GetPixels(psWorking)[i].sColour != pcPaintings->GetPixels(psStanding)[i].sColour) ? 1 : 0;
+				}
+				iOther += (gaaasPaintingJoints[uiPainting][uiFace][uiFrame].sHips.iY != gaaasPaintingJoints[uiPainting][uiFace][gasPaintingPoses[PO_Standing].uiLegs].sHips.iY) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The city's own paintings.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaintingsMended(void)
+{
+	CPersonPaintings	cPaintings;
+
+	cPaintings.Init(TEST_PICTURES);
+	AssertString("", cPaintings.GetProblems());
+	TestPoliceLights(&cPaintings);
+	TestHeadsFromBehind(&cPaintings);
+	TestStandingToWork(&cPaintings);
+	cPaintings.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Feet that are on the ground go further back in one picture of a run than in one of a walk.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1228,6 +1436,7 @@ void TestPeoplePictures(void)
 	TestPersonPaintings();
 	TestTurnedPaintings();
 	TestEveryonePainted();
+	TestPaintingsMended();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

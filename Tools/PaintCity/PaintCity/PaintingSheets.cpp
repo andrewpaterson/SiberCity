@@ -125,6 +125,17 @@ static SPaint GetPoliceBlue(const SPaint& sPaint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Everybody in police armour, private guards too, as they wear the same.  A guard's face may be seen, and isn't one of their lights.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasPoliceLights(EPaintedPerson ePerson, const SGamePaint& sPaint)
+{
+	return (ePerson == PN_Enforcer) || (((ePerson == PN_Guard) || (ePerson == PN_Guardwoman)) && (sPaint.uiWhose == PW_Own));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An armband, or some of the mark on their back.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -187,7 +198,7 @@ static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPar
 			printf("%s's %s goes past the edge at %d, %d\n", GetPaintingName(psPainting), psCell->szName, (int)s.x, (int)s.y);
 			continue;
 		}
-		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, (psPainting->ePerson == PN_Enforcer) ? GetPoliceBlue(s.t.sPaint) : s.t.sPaint);
+		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, HasPoliceLights(psPainting->ePerson, s.t) ? GetPoliceBlue(s.t.sPaint) : s.t.sPaint);
 		iGang = (bGang && (s.t.uiWhose == PW_Own)) ? GetGangPercent(s.t.sPaint) : 0;
 		if (iGang > 0)
 		{

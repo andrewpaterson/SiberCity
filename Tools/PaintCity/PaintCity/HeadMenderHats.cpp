@@ -21,11 +21,17 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "HeadMender.h"
 #include "PersonFace.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define HAT_TONES		3
 #define NECK_TOP		2		//From the head's joint, before it's raised.
 #define NECK_LOW		7
+#define MOHAWK_FROM		-3		//From the head's joint, down
+#define MOHAWK_TO		3		//to the nape,
+#define MOHAWK_NAPE		2		//which is in the shade from here.
+#define MOHAWK_DARK		60		//Percent of how light it is along its middle that its sides are.
+#define ON_NECK_WHOLE	1		//The lowest row that's of the head and not of the neck.
 
 
 //How what's on a head lies on it.
@@ -44,6 +50,17 @@ struct SHairedHead
 };
 
 
+//Where the hair down the back of a shaved head is, from the head's joint.
+struct SMohawk
+{
+	int32	iWay;			//Of gasTurnedWays.
+	bool	bGang;			//The gang man's is narrower.
+	int32	iLeft;
+	int32	iRight;
+};
+
+
+static const SMohawk		gasMohawks[] = {{1, false, -1, 2}, {4, false, 0, 2}, {5, false, -2, 1}, {1, true, -2, 0}, {4, true, 0, 2}, {5, true, -2, 1}};
 static const SPaint			gsTidyEye = {20, 14, 20};
 static const SPaint			gsHairUnderHat = {44, 28, 20};
 static const SPaint			gsWorkersNeck = {108, 72, 48};
@@ -297,13 +314,17 @@ static CGamePixels PutHatOn(const CGamePixels& cHead, const CPixels& cHat, int32
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From behind, where there's no lamp.
+// From behind, where there's no lamp and no peak: it only dips over somebody's eyes, and the brim behind is level.
 //
 //////////////////////////////////////////////////////////////////////////
 static CPixels TurnHat(const CPixels& cFront)
 {
 	CPixels	cBack;
 	SPaint	sPaint;
+	int32	iBrim;
+	int32	iLeft;
+	int32	iRight;
+	int32	x;
 
 	for (const SPixelOf<SPaint>& s : cFront)
 	{
@@ -313,6 +334,19 @@ static CPixels TurnHat(const CPixels& cFront)
 			sPaint = gasHat[!cFront.Has(s.x + 1, s.y) ? 0 : (!cFront.Has(s.x + 2, s.y) ? 1 : 2)];
 		}
 		cBack.Set(-s.x, s.y, sPaint);
+	}
+	iBrim = cBack.GetLow();
+	iLeft = 0;
+	iRight = 0;
+	for (const SPixelOf<SPaint>& s : cBack)
+	{
+		iLeft = (s.y == iBrim - 1) ? Lesser(iLeft, s.x) : iLeft;
+		iRight = (s.y == iBrim - 1) ? Greater(iRight, s.x) : iRight;
+	}
+	cBack.RemoveIf([&](const SPixelOf<SPaint>& s) { return s.y >= iBrim; });
+	for (x = iLeft; x <= iRight; x++)
+	{
+		cBack.Set(x, iBrim, gasHat[((x == iLeft) || (x >= iRight - 2)) ? 0 : 1]);
 	}
 	return cBack;
 }
@@ -409,6 +443,96 @@ void CHeadMender::MendHats(void)
 	*pcHead = PutHatOn(*pcHead, MakeSmallHat(cFront, 1), -1);
 	pcHead = GetHead(PN_Boilerwoman, true);
 	*pcHead = PutHatOn(*pcHead, MakeSmallHat(cBack, -1), -1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has a mohawk was painted with it only on the crown, so that from behind they'd as much skin as from the side.  It goes on down to their
+// nape, in the shades that it has on top.
+//
+//////////////////////////////////////////////////////////////////////////
+void MendMohawk(CGamePixels* pcHead, EPaintedPerson ePerson, int32 iWay)
+{
+	const SMohawk*		psMohawk;
+	const SGamePaint*	psWas;
+	SPaint				sLight;
+	SPaint				sPaint;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	psMohawk = NULL;
+	for (i = 0; i < (int32)(sizeof(gasMohawks) / sizeof(SMohawk)); i++)
+	{
+		if ((gasMohawks[i].iWay == iWay) && (gasMohawks[i].bGang == (ePerson == PN_Gangman)))
+		{
+			psMohawk = &gasMohawks[i];
+		}
+	}
+	if ((psMohawk == NULL) || !IsGarment(gasPaintedPeople[ePerson].szHead, "mohawk"))
+	{
+		return;
+	}
+	sLight = {0, 0, 0};
+	for (const SPixelOf<SGamePaint>& s : *pcHead)
+	{
+		if ((s.t.uiWhose == PW_Hair) && (SumOf(s.t.sPaint) > SumOf(sLight)))
+		{
+			sLight = s.t.sPaint;
+		}
+	}
+	for (y = MOHAWK_FROM; y <= MOHAWK_TO; y++)
+	{
+		for (x = psMohawk->iLeft; x <= psMohawk->iRight; x++)
+		{
+			psWas = pcHead->Get(x, y);
+			if (psWas == NULL)
+			{
+				continue;
+			}
+			sPaint = sLight;
+			if ((x == psMohawk->iLeft) || (x == psMohawk->iRight) || (y >= MOHAWK_NAPE))
+			{
+				sPaint = Rgb(sLight.r * MOHAWK_DARK / 100, sLight.g * MOHAWK_DARK / 100, sLight.b * MOHAWK_DARK / 100);
+			}
+			pcHead->Set(x, y, {sPaint, PW_Hair, psWas->iNear});
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The gangs' men had theirs two pixels to the left of the neck that's under it.  What's between is a neck that leans.
+//
+//////////////////////////////////////////////////////////////////////////
+static CGamePixels PutOnNeck(const CGamePixels& cHead)
+{
+	CGamePixels	cMoved;
+
+	for (const SPixelOf<SGamePaint>& s : cHead)
+	{
+		cMoved.Set(s.x + ((s.y <= ON_NECK_WHOLE) ? 2 : ((s.y == ON_NECK_WHOLE + 1) ? 1 : 0)), s.y, s.t);
+	}
+	return cMoved;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CHeadMender::MendBacks(void)
+{
+	int32	i;
+
+	*GetHead(PN_Gangman, true) = PutOnNeck(*GetHead(PN_Gangman, true));
+	*GetHead(PN_Gangman2, true) = PutOnNeck(*GetHead(PN_Gangman2, true));
+	for (i = PN_None + 1; i < PN_Max; i++)
+	{
+		MendMohawk(GetHead((EPaintedPerson)i, true), (EPaintedPerson)i, 1);
+	}
 }
 
 

@@ -61,9 +61,13 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 
 ## Stage 3: people's pictures, one remake of the sheets
 - 62 Hard hat from behind **[sure]**: the back hat is the front hat mirrored, so its brim dips the wrong way. Draw a level back brim in `TurnHat`.
+  Built 2026-12-31: `TurnHat` gives a hat turned round a level brim, a pixel in from the front one's widest, for the worker and the boiler woman. TestPeoplePictures asks that the lowest row is the brim.
 - 32 Police blue **[sure]**: `GetPoliceBlue` reaches only the enforcer; guard and guardwoman keep red lights. Extend it; the police car's red roof lamp to blue. Private guards in the same armour turn blue too; the map stays magenta (the user's answer).
+  Built 2026-12-31: both guards' lights are turned blue as the enforcer's are, whichever way they face, the woman's visor with them. Both of a police car's roof lamps are blue and still flash by turns. An ambulance keeps its red one.
 - 52 Backs of heads **[guess]**: five shaved men show mostly skin from behind, like a side view; two gangmen's heads sit off their necks. Mend in HeadMender. Your answer: mend both. Then a sheet of every back view in ~/tmp to check for others.
+  Built 2026-12-31: `MendMohawk` takes a mohawk down to the nape, for all five and for the gang man, facing the ways between as well. Both gang men's heads are over their necks. Everybody from behind is in ~/tmp/sibercity-faults/people/52-everybody-from-behind-after.png, and I saw no other bad one.
 - 68 Legs 45 degrees out at work **[guess]**: the work frames use older legs than the mended standing frame. Lend the standing legs to standing work poses; repaint the worst seated ones. Your answer: it is the standing workers; the seated legs stay.
+  Built 2026-12-31: everybody has the legs that they stand on in every pose that's on their feet (`StandToWork`), so a worker's feet don't move as they begin and end. A hand that hung by a gang man's hip from no arm is gone. The seated legs are as they were.
 - 26 Eating, seated **[new]**: one still picture now. A movement of plate forward, reach, hand to mouth, from poses that exist; the plate stays on the table between mouthfuls.
 - 5 Children playing **[new]**: one still crouch now. A play movement from four existing poses, shown for both play tasks.
 

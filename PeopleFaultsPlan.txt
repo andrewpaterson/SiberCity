@@ -242,7 +242,8 @@ New faults it found that aren't in the sections below:
   - The pilot's goggles were up on his brow and made him look like a fly. They're over his eyes, and half as tall.
   - The boiler woman had the worker's head, a man's, in his big hat, with the chin on her collar. She has her own face,
     a smaller hat and an open collar.
-  - The worker's own hat sits a row lower, and is the same hat from behind.
+  - The worker's own hat sits a row lower, and is the same hat from behind. (Since 2026-12-31 it's level there:
+    mirrored, it dipped over his nape as it does over his eyes.)
   - Necks and chests in the dressing gowns and t-shirts had stopped being marked as skin, and stayed one brown whoever
     wore them. They take the wearer's colour again.
 - The viewer has a key, P, for somebody at random, of the type if one's chosen. It has a type for nothing on, which is
