@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CARD_NEEDS			6	//All of ECreatureNeed that somebody sees to.  Safety's only a reason.
 #define CARD_HABITS			4	//Those that aren't of a day.
-#define CARD_TRAITS			(CSC_Num + PSC_Num + 1 + CARD_HABITS)
+#define CARD_TRAITS			(CSC_Num + PSC_Num + 1 + CARD_HABITS + PHB_Num)
 #define CARD_NAMED			2	//Of those that something's shared with.
 #define CARD_NO_HOURS		-1
 
@@ -102,6 +102,7 @@ protected:
 	void	FindSorrow(CCityBehaviour* pcPeople);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);
 	void	FindJob(CCityBehaviour* pcPeople);
+	void	FindHobbies(CCityBehaviour* pcPeople);
 	void	FindPaidBy(CCityBehaviour* pcPeople);
 	void	FindHome(CCityBehaviour* pcPeople);
 	void	FindPartner(CCityBehaviour* pcPeople);

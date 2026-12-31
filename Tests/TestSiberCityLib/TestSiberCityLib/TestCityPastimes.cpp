@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/OutdoorSpots.h"
 #include "SiberCityLib/WorkMovements.h"
 #include "SiberCityLib/WorkTables.h"
+#include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/Playthings.h"
 #include "SiberCityLib/Props.h"
 #include "TestLib/Assert.h"
@@ -353,6 +354,105 @@ static void TestGardening(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A person's card says what their hobbies are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckHobbiesOnCards(CCityBehaviour* pcPeople)
+{
+	CPersonCard	cCard;
+	uint16		uiWho;
+	int32		iShown;
+	int32		i;
+	int32		j;
+
+	for (uiWho = 0; uiWho < 40; uiWho++)
+	{
+		cCard.Init();
+		cCard.Make(pcPeople, uiWho);
+		for (i = 0; i < PHB_Num; i++)
+		{
+			iShown = 0;
+			for (j = 0; j < cCard.iTraits; j++)
+			{
+				iShown += (cCard.apszTraits[j] == GetHobbyName((EPersonHobby)i)) ? 1 : 0;
+			}
+			AssertInt(pcPeople->GetHobbies()->Has(uiWho, (EPersonHobby)i) ? 1 : 0, iShown);
+		}
+		cCard.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody but a baby has a hobby or two that suit their age, every hobby's somebody's, and whoever has one does more of it than the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHobbies(CCity* pcCity)
+{
+	static const EPersonHobby	aeHobbies[] = {PHB_Reading, PHB_Music, PHB_Arcade};
+	static const uint16			auiTasks[] = {PTA_Read, PTA_Music, PTA_PlayMachine};
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CPersonHobbies*				pcHobbies;
+	int32						aiHave[PHB_Num];
+	int32						aaiMinutes[3][2];		//By those who haven't it as a hobby, and who have.
+	int32						iMinute;
+	int32						iHas;
+	int32						iWrong;
+	int32						iTwo;
+	uint16						uiWho;
+	size						ui;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcHobbies = pcPeople->GetHobbies();
+	memset(aiHave, 0, sizeof(aiHave));
+	memset(aaiMinutes, 0, sizeof(aaiMinutes));
+	iWrong = 0;
+	iTwo = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		iHas = 0;
+		for (ui = 0; ui < PHB_Num; ui++)
+		{
+			iHas += pcHobbies->Has(uiWho, (EPersonHobby)ui) ? 1 : 0;
+			aiHave[ui] += pcHobbies->Has(uiWho, (EPersonHobby)ui) ? 1 : 0;
+		}
+		iTwo += (iHas == 2) ? 1 : 0;
+		iWrong += (pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) ? ((iHas == 0) ? 0 : 1) : (((iHas == 1) || (iHas == 2)) ? 0 : 1);
+		iWrong += (pcHobbies->Has(uiWho, PHB_Cards) == ((pcPeople->GetPerson(uiWho)->uiHabits & HABIT_GAMBLES) != 0)) ? 0 : 1;
+		iWrong += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcHobbies->Has(uiWho, PHB_Chess) || pcHobbies->Has(uiWho, PHB_Gardening) || pcHobbies->Has(uiWho, PHB_Jogging))) ? 1 : 0;
+	}
+	CheckHobbiesOnCards(pcPeople);
+	AssertInt(0, iWrong);
+	AssertTrue((iTwo > pcPeople->NumWhos() / 4) && (iTwo < pcPeople->NumWhos() * 3 / 4));
+	for (ui = 0; ui < PHB_Num; ui++)
+	{
+		gcLogger.Info2(GetHobbyName((EPersonHobby)ui), ": ", IntToString(aiHave[ui]), " of ", IntToString(pcPeople->NumWhos()), NULL);
+		AssertTrue(aiHave[ui] > pcPeople->NumWhos() / 40);
+	}
+	for (iMinute = 0; iMinute < PASTIMES_MINUTES; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			for (ui = 0; ui < 3; ui++)
+			{
+				aaiMinutes[ui][pcHobbies->Has(uiWho, aeHobbies[ui]) ? 1 : 0] += (pcPeople->GetTaskOf(uiWho) == auiTasks[ui]) ? 1 : 0;
+			}
+		}
+	}
+	for (ui = 0; ui < 3; ui++)
+	{
+		gcLogger.Info2(GetHobbyName(aeHobbies[ui]), ": ", IntToString(aaiMinutes[ui][1]), " minutes by those whose hobby it is, and ", IntToString(aaiMinutes[ui][0]), " by the rest", NULL);
+		AssertTrue((int64)aaiMinutes[ui][1] * (pcPeople->NumWhos() - aiHave[aeHobbies[ui]]) > (int64)aaiMinutes[ui][0] * aiHave[aeHobbies[ui]] * 3 / 2);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -369,6 +469,7 @@ void TestCityPastimes(void)
 	TestChess(&cCity);
 	TestPlaying(&cCity);
 	TestGardening(&cCity);
+	TestHobbies(&cCity);
 	cCity.Kill();
 
 	ObjectsKill(false);

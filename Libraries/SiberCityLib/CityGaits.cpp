@@ -38,7 +38,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JOG_UNTIL_LATE		(20 * 60)
 #define JOG_MINDED			40			//Minutes from when they first would until they wouldn't any more, which is less than a jog takes.
 #define JOG_FREE			100			//The same until they're due anywhere.
-#define JOGGERS_OF			2			//One in so many of the lively and the driven.
 #define JOG_NEAR			12			//Game cells that where they go round by is at least from home and from where they turned,
 #define JOG_FAR				20			//at most each way from home,
 #define JOG_WAY				45			//and at most on foot.
@@ -94,14 +93,7 @@ uint16 CCityGaits::GetBreathMost(uint16 uiWho)
 // Some of the lively and the driven.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityGaits::IsJogger(uint16 uiWho)
-{
-	SCreature*	psCreature;
-
-	psCreature = mpcPeople->GetCreature(uiWho);
-	return ((psCreature->uiAge == CAG_Teen) || (psCreature->uiAge == CAG_Grown)) && (HashMix32(mpcPeople->GetSeed() * 449 + uiWho) % JOGGERS_OF == 0) &&
-		((GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) || (GetScaleSide(mpcPeople->GetPerson(uiWho)->uiScales, PSC_Driven) == SS_First));
-}
+bool CCityGaits::IsJogger(uint16 uiWho) { return (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Old) && mpcPeople->GetHobbies()->Has(uiWho, PHB_Jogging); }
 
 
 //////////////////////////////////////////////////////////////////////////

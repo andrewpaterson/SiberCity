@@ -369,6 +369,7 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	FindDoing(pcPeople);
 	FindMood(pcPeople);
 	FindTraits(psCreature, pcPeople->GetPerson(uiWho));
+	FindHobbies(pcPeople);
 	FindHurt(pcPeople);
 	bHome = pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE;
 	if (!bHome)
@@ -664,6 +665,25 @@ void CPersonCard::FindTraits(SCreature* psCreature, SPerson* psPerson)
 		if ((psPerson->uiHabits & (HABIT_SMOKES << i)) != 0)
 		{
 			apszTraits[iTraits++] = aszHabits[i];
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindHobbies(CCityBehaviour* pcPeople)
+{
+	int32	i;
+
+	for (i = 0; i < PHB_Num; i++)
+	{
+		if (pcPeople->GetHobbies()->Has(uiWho, (EPersonHobby)i))
+		{
+			apszTraits[iTraits++] = GetHobbyName((EPersonHobby)i);
 		}
 	}
 }

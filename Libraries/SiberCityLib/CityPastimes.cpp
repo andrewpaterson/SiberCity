@@ -34,8 +34,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CHESS_ASKS		5		//Minutes between one time that somebody who waits at a table asks for a game and the next.
 #define CHESS_WAITS		1		//The step of PTA_PlayChess that they wait at.
 #define CHESS_STRENGTH	12		//As a bench.
-#define GARDEN_ONE_IN	6		//Of those who are grown.
-#define CHESS_ONE_IN	4		//Of those who aren't children.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -51,17 +49,11 @@ void CCityPastimes::Init(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same ones for good.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityPastimes::PlaysChess(uint16 uiWho)
-{
-	return (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Teen) && (HashMix32(mpcPeople->GetSeed() * 617 + uiWho) % CHESS_ONE_IN == 0);
-}
-bool CCityPastimes::Gardens(uint16 uiWho)
-{
-	return (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && (HashMix32(mpcPeople->GetSeed() * 577 + uiWho) % GARDEN_ONE_IN == 0);
-}
+bool CCityPastimes::PlaysChess(uint16 uiWho) { return mpcPeople->GetHobbies()->Has(uiWho, PHB_Chess); }
+bool CCityPastimes::Gardens(uint16 uiWho) { return mpcPeople->GetHobbies()->Has(uiWho, PHB_Gardening); }
 
 
 //////////////////////////////////////////////////////////////////////////
