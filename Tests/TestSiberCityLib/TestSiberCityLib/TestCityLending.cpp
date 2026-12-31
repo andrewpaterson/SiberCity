@@ -62,9 +62,9 @@ static void TestLentThing(CCityBehaviour* pcPeople)
 	AssertTrue(pcPeople->GetItems()->PutIn(uiItem, pcPeople->GetHouseholdOf(uiWho)->uiThings));
 	pcPeople->GetItems()->SetOwner(uiItem, uiOwner);
 	AssertInt(THD_Anothers, pcPeople->GetHeldHow(uiItem));
-	pcPeople->AddLent(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() + 1), LEN_Lent);
+	pcPeople->GetLending()->Add(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() + 1), LEN_Lent);
 	AssertInt(THD_Lent, pcPeople->GetHeldHow(uiItem));
-	psLent = pcPeople->FindLent(uiItem);
+	psLent = pcPeople->GetLending()->Find(uiItem);
 	AssertInt(uiWho, psLent->uiFrom);
 
 	cCard.Init();
@@ -78,11 +78,11 @@ static void TestLentThing(CCityBehaviour* pcPeople)
 
 	uiScales = pcPeople->GetPerson(uiWho)->uiScales;
 	pcPeople->GetPerson(uiWho)->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_First);
-	AssertFalse(pcPeople->WouldGiveBack(psLent));
+	AssertFalse(pcPeople->GetLending()->WouldGiveBack(psLent));
 	psLent->uiDay = pcPeople->GetDay();
-	AssertTrue(pcPeople->WouldGiveBack(psLent));
+	AssertTrue(pcPeople->GetLending()->WouldGiveBack(psLent));
 	pcPeople->GetPerson(uiWho)->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_Second);
-	AssertFalse(pcPeople->WouldGiveBack(psLent));
+	AssertFalse(pcPeople->GetLending()->WouldGiveBack(psLent));
 	pcPeople->GetPerson(uiWho)->uiScales = uiScales;
 }
 
@@ -117,9 +117,9 @@ static void TestKeptThing(CCitySimulation* pcSimulation)
 	iFeeling = pcPeople->GetTies()->GetFeeling(uiOwner, uiWho);
 	AssertTrue(pcPeople->GetItems()->PutIn(uiItem, pcPeople->GetHouseholdOf(uiWho)->uiThings));
 	pcPeople->GetPerson(uiWho)->uiScales = SetScaleSide(pcPeople->GetPerson(uiWho)->uiScales, PSC_Honest, SS_Second);
-	pcPeople->AddLent(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() - LENDING_LATE), LEN_Lent);
+	pcPeople->GetLending()->Add(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() - LENDING_LATE), LEN_Lent);
 	TickMinutes(pcSimulation, 4 * 60);		//Past noon.
-	AssertNull(pcPeople->FindLent(uiItem));
+	AssertNull(pcPeople->GetLending()->Find(uiItem));
 	AssertInt(THD_Anothers, pcPeople->GetHeldHow(uiItem));
 	AssertInt(uiOwner, pcPeople->GetItems()->GetOwner(uiItem));
 	AssertTrue(pcPeople->GetTies()->GetFeeling(uiOwner, uiWho) <= iFeeling - 20);
@@ -173,14 +173,14 @@ static void MakeDue(CCityBehaviour* pcPeople, CArrayTemplate<uint32>* pauiItems)
 	SPerson*	psPerson;
 	size		ui;
 
-	for (ui = 0; ui < pcPeople->NumLent(); ui++)
+	for (ui = 0; ui < pcPeople->GetLending()->Num(); ui++)
 	{
-		if ((pcPeople->GetLent(ui)->uiKind == LEN_Lent) && (pauiItems->Find(&pcPeople->GetLent(ui)->uiItem) == ARRAY_ELEMENT_NOT_FOUND))
+		if ((pcPeople->GetLending()->Get(ui)->uiKind == LEN_Lent) && (pauiItems->Find(&pcPeople->GetLending()->Get(ui)->uiItem) == ARRAY_ELEMENT_NOT_FOUND))
 		{
-			pcPeople->GetLent(ui)->uiDay = pcPeople->GetDay();
-			psPerson = pcPeople->GetPerson(pcPeople->GetLent(ui)->uiFrom);
+			pcPeople->GetLending()->Get(ui)->uiDay = pcPeople->GetDay();
+			psPerson = pcPeople->GetPerson(pcPeople->GetLending()->Get(ui)->uiFrom);
 			psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_First);		//Some never give anything back.
-			pauiItems->Add(&pcPeople->GetLent(ui)->uiItem);
+			pauiItems->Add(&pcPeople->GetLending()->Get(ui)->uiItem);
 		}
 	}
 }
@@ -243,9 +243,9 @@ static void TestLendingDays(CCitySimulation* pcSimulation)
 			MakeDue(pcPeople, &auiDue);
 		}
 		memset(aiNow, 0, sizeof(aiNow));
-		for (ui = 0; ui < pcPeople->NumLent(); ui++)
+		for (ui = 0; ui < pcPeople->GetLending()->Num(); ui++)
 		{
-			psLent = pcPeople->GetLent(ui);
+			psLent = pcPeople->GetLending()->Get(ui);
 			aiNow[psLent->uiKind]++;
 			iWrong += (pcPeople->GetItems()->IsItem(psLent->uiItem) && (psLent->uiKind != LEN_Given) && (pcPeople->GetItems()->GetOwner(psLent->uiItem) == psLent->uiFrom)) ? 1 : 0;
 		}
@@ -264,7 +264,7 @@ static void TestLendingDays(CCitySimulation* pcSimulation)
 	iBack = 0;
 	for (ui = 0; ui < auiDue.NumElements(); ui++)
 	{
-		iBack += ((pcPeople->FindLent(*auiDue.Get(ui)) == NULL) && pcPeople->GetItems()->IsItem(*auiDue.Get(ui)) && (pcPeople->GetHeldHow(*auiDue.Get(ui)) == THD_Owned)) ? 1 : 0;
+		iBack += ((pcPeople->GetLending()->Find(*auiDue.Get(ui)) == NULL) && pcPeople->GetItems()->IsItem(*auiDue.Get(ui)) && (pcPeople->GetHeldHow(*auiDue.Get(ui)) == THD_Owned)) ? 1 : 0;
 	}
 	gcLogger.Info2("At most ", IntToString(aiMost[LEN_Gift]), " presents to give, ", IntToString(aiMost[LEN_Given]), " given, ", IntToString(aiMost[LEN_Lent]), " things lent and ", IntToString(iCars), " cars; ", IntToString(aiTasks[1]), " went to give something and ",
 		IntToString(aiTasks[2]), " to borrow something.  Of ", IntToString((int)auiDue.NumElements()), " that were due ", IntToString(iBack), " came back", NULL);

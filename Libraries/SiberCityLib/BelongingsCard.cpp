@@ -471,9 +471,9 @@ static uint64 GetPresentsFor(CCityBehaviour* pcPeople, uint16 uiWho)
 	size		ui;
 
 	uiPresents = 0;
-	for (ui = 0; ui < pcPeople->NumLent(); ui++)
+	for (ui = 0; ui < pcPeople->GetLending()->Num(); ui++)
 	{
-		psLent = pcPeople->GetLent(ui);
+		psLent = pcPeople->GetLending()->Get(ui);
 		if ((psLent->uiKind == LEN_Gift) && pcPeople->GetItems()->IsItem(psLent->uiItem) && (pcPeople->GetItems()->GetOwner(psLent->uiItem) == uiWho))
 		{
 			uiPresents |= (uint64)1 << pcPeople->GetItems()->GetState(psLent->uiItem);
@@ -574,9 +574,9 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			szText.Kill();
 		}
 	}
-	for (ui = 0; ui < pcPeople->NumLent(); ui++)
+	for (ui = 0; ui < pcPeople->GetLending()->Num(); ui++)
 	{
-		psLent = pcPeople->GetLent(ui);
+		psLent = pcPeople->GetLending()->Get(ui);
 		bToSay = (psLent->uiKind == LEN_Gift) ? (psLent->uiFrom == uiWho) : ((psLent->uiKind == LEN_Lent) && ((psLent->uiFrom == uiWho) || (pcItems->GetOwner(psLent->uiItem) == uiWho)));
 		if (!bToSay || !pcItems->IsItem(psLent->uiItem) || ((psLent->uiKind == LEN_Lent) && (pcPeople->GetHeldHow(psLent->uiItem) != THD_Lent)))
 		{

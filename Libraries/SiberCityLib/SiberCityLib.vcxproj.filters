@@ -771,13 +771,13 @@
     <ClCompile Include="CityCrimes.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
-    <ClCompile Include="CityPickPockets.cpp">
-      <Filter>Source\Behaviour\Crime</Filter>
-    </ClCompile>
     <ClCompile Include="CityHomeRobberies.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityLaw.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPickPockets.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityPrison.cpp">
