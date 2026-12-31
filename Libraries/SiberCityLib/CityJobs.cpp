@@ -110,7 +110,7 @@ bool CCityJobs::FindBankJob(SJob* psDest)
 	{
 		return false;
 	}
-	uiBank = mpcPeople->FindShopNear(mpcPeople->GetPerson(uiLeader)->uiHousehold, SV_Bank);
+	uiBank = mpcPeople->GetShops()->FindNear(mpcPeople->GetPerson(uiLeader)->uiHousehold, SV_Bank);
 	if ((uiBank == BEHAVIOUR_NONE) || (mpcPeople->GetArea(uiBank)->uiHome == CITY_NONE))
 	{
 		return false;
@@ -190,7 +190,7 @@ bool CCityJobs::FindJobCrew(SJob* psJob)
 	bool					bFound;
 
 	sDoor = mpcPeople->GetBurglaries()->GetOutsideOf(psJob->uiWhat);
-	if (!mpcPeople->IsOpen(psJob->uiWhat, SV_Bank))
+	if (!mpcPeople->GetShops()->IsOpen(psJob->uiWhat, SV_Bank))
 	{
 		return false;
 	}
@@ -212,7 +212,7 @@ bool CCityJobs::FindJobCrew(SJob* psJob)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityJobs::IsOn(SJob* psJob) { return (psJob->uiKind == CRM_BankRobbery) ? mpcPeople->IsOpen(psJob->uiWhat, SV_Bank) : CPersonJobs::IsOn(psJob); }
+bool CCityJobs::IsOn(SJob* psJob) { return (psJob->uiKind == CRM_BankRobbery) ? mpcPeople->GetShops()->IsOpen(psJob->uiWhat, SV_Bank) : CPersonJobs::IsOn(psJob); }
 
 
 //////////////////////////////////////////////////////////////////////////

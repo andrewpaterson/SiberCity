@@ -410,7 +410,7 @@ bool CCityRoomAir::WouldRun(uint32 uiFan)
 			return (mpcPeople->GetMinuteOfDay() >= SHOP_FAN_FROM + uiOwn % SHOP_FAN_APART) && (mpcPeople->GetMinuteOfDay() < SHOP_FAN_TO + (uiOwn >> 8) % SHOP_FAN_APART);
 		}
 		uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiX, mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiY)));
-		return ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)) ? mpcPeople->IsAnythingOpen(uiArea) : mpcPeople->GetRoomsNow()->IsLit(psFan->uiRoom);
+		return ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)) ? mpcPeople->GetShops()->IsAnythingOpen(uiArea) : mpcPeople->GetRoomsNow()->IsLit(psFan->uiRoom);
 	default:
 		return false;
 	}

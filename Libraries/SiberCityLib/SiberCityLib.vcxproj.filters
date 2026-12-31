@@ -717,7 +717,7 @@
     <ClCompile Include="CityMeals.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
-    <ClCompile Include="CityShopping.cpp">
+    <ClCompile Include="CityShops.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
     <ClCompile Include="CityAdvertising.cpp">
@@ -1503,6 +1503,9 @@
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
     <ClInclude Include="CityFoodOrders.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="CityShops.h">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
     <ClInclude Include="CityMoney.h">

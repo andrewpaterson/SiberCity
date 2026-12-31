@@ -65,10 +65,10 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		mcMoney.PayRent(this, GetOwnerOfArea(mpHouseholds->Get(uiHousehold)->uiDwelling), -iMoney);
 		return;
 	case MW_Lender:
-		uiArea = FindShopNear(uiHousehold, SV_Cards);
+		uiArea = mcShops.FindNear(uiHousehold, SV_Cards);
 		break;
 	case MW_Bank:
-		MoveLoan(FindShopNear(uiHousehold, SV_Bank), -iMoney);
+		MoveLoan(mcShops.FindNear(uiHousehold, SV_Bank), -iMoney);
 		return;
 	case MW_Employer:
 		uiTask = GetWork()->GetOf(uiWho)->uiTask;
@@ -111,43 +111,6 @@ uint16 CCityBehaviour::GetPaidArea(uint16 uiWho)
 	uiOffer = mcSteps.Get(uiWho)->sWant.uiOffer;
 	uiArea = (uiOffer != ITEM_NONE) ? mpOffers->Get(uiOffer)->uiArea : msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
 	return ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea != HA_Dwelling) && (GetArea(uiArea)->uiArea != HA_Outdoors)) ? uiArea : (uint16)BEHAVIOUR_NONE;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The nearest to where they live, which is where they'd have gone: a moneylender for SV_Cards.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindShopNear(uint16 uiHousehold, uint8 uiService)
-{
-	SInt32Vec2	sHome;
-	uint16		uiNearest;
-	uint16		ui;
-	int32		iFar;
-	int32		iNearest;
-
-	if ((uiHousehold == BEHAVIOUR_NONE) || (mpHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE))
-	{
-		return BEHAVIOUR_NONE;
-	}
-	sHome = GetDwellingCell(mpHouseholds->Get(uiHousehold)->uiDwelling);
-	uiNearest = BEHAVIOUR_NONE;
-	iNearest = INT32_MAX;
-	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
-	{
-		if ((GetArea(ui)->uiArea != HA_Shop) || ((GetArea(ui)->uiServices & ((uint32)1 << uiService)) == 0))
-		{
-			continue;
-		}
-		iFar = GetCellsApart(sHome, GetAreaCell(ui));
-		if (iFar < iNearest)
-		{
-			uiNearest = ui;
-			iNearest = iFar;
-		}
-	}
-	return uiNearest;
 }
 
 
@@ -198,7 +161,7 @@ bool CCityBehaviour::IsLoanToBeHad(uint16 uiHousehold, int32 iMoney)
 	SOwner	sOwner;
 	uint16	uiBank;
 
-	uiBank = FindShopNear(uiHousehold, SV_Bank);
+	uiBank = mcShops.FindNear(uiHousehold, SV_Bank);
 	if (uiBank == BEHAVIOUR_NONE)
 	{
 		return false;

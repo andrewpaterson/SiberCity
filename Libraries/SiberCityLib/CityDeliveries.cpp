@@ -205,7 +205,7 @@ bool CCityBehaviour::IsStopFor(SPost* psPost, uint16 uiArea)
 	case HK_Depot:
 		return (psArea->uiArea == HA_Firm) && (psArea->uiKind == HK_Factory);
 	default:
-		return (psArea->uiArea == HA_Shop) && !msParts.pcHomes->IsStall(uiArea) && IsAnythingOpen(uiArea);
+		return (psArea->uiArea == HA_Shop) && !msParts.pcHomes->IsStall(uiArea) && mcShops.IsAnythingOpen(uiArea);
 	}
 }
 
@@ -523,7 +523,7 @@ void CCityBehaviour::Deliver(uint16 uiWho)
 
 	CPersonWorld::Deliver(uiWho);
 	mcFoodOrders.BringFood(uiWho);
-	uiShop = GetShopAt(GetPlace(uiWho));
+	uiShop = mcShops.GetAt(GetPlace(uiWho));
 	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetBelongings()->FindShelfOf(uiShop) : ITEM_NONE;
 	if (uiShelf != ITEM_NONE)
 	{

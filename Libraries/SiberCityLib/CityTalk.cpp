@@ -464,7 +464,7 @@ void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
 	sTheirs = GetPlace(uiThem);
 	uiArea = msParts.pcHomes->GetAreaAt(sTheirs);
 	uiOffer = (GetTaskOf(uiThem) == PTA_EatAtStall) ? mcSteps.Get(uiThem)->sWant.uiOffer : ITEM_NONE;
-	uiOffer = (uiOffer != ITEM_NONE) ? FindOfferIn(uiWho, mpOffers->Get(uiOffer)->uiArea, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;		//Its stools are in front of it.
+	uiOffer = (uiOffer != ITEM_NONE) ? mcShops.FindOfferIn(uiWho, mpOffers->Get(uiOffer)->uiArea, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;		//Its stools are in front of it.
 	if ((uiOffer != ITEM_NONE) && ((mpOffers->Get(uiOffer)->uiHeldBy == BEHAVIOUR_NONE) || IsMinutePast(muiNow, mpOffers->Get(uiOffer)->uiHeldUntil)))		//They don't queue for one.
 	{
 		psAt->sPlace = mpOffers->Get(uiOffer)->sPlace;

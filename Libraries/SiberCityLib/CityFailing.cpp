@@ -96,7 +96,7 @@ void CCityBehaviour::PayShopLoan(uint16 uiArea)
 		iPart = Lesser(psBook->iLoan, (int32)psBook->uiLoanWeek);
 		psBook->iLoan -= iPart;
 		psBook->iTill -= iPart;
-		MoveLoan(FindShopNear(GetPerson(GetOwnerOfArea(uiArea).uiWhich)->uiHousehold, SV_Bank), iPart);
+		MoveLoan(mcShops.FindNear(GetPerson(GetOwnerOfArea(uiArea).uiWhich)->uiHousehold, SV_Bank), iPart);
 	}
 }
 
@@ -265,7 +265,7 @@ void CCityBehaviour::TakeOver(uint16 uiWho, uint16 uiArea)
 	psBook = mcMoney.GetPlace(uiArea);
 	uiHousehold = GetPerson(uiWho)->uiHousehold;
 	uiPost = FindPostOfOwner(uiArea);
-	uiBank = FindShopNear(uiHousehold, SV_Bank);
+	uiBank = mcShops.FindNear(uiHousehold, SV_Bank);
 	iPrice = GetPlacePrice(uiArea);
 	iPaid = Lesser(iPrice, mpHouseholds->Get(uiHousehold)->iMoney - TAKER_RENTS * mpHouseholds->GetWeeksCost(uiHousehold));
 	iOld = Lesser(psBook->iLoan, iPrice / PRICE_FOR_BANK);

@@ -50,6 +50,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STAND_BY_FAR				4		//and whoever only stands by them.
 #define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
 #define ORNAMENTS_AT		(4 * 60)	//When a family's people bring their boss what they've stolen.
+#define NOT_AT_IT		2		//Steps before someone's at what they came for.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -167,10 +168,9 @@ void CCityBehaviour::InitUnsaved(void)
 	mcRoomAir.Init(this);
 	mauiArrived.Init();
 	mauiMay.Init();
-	mauiOpen.Init();
-	mauiOpenStill.Init();
 	mcFoodOrders.Init(this);
 	masBoards.Init();
+	mcShops.Init(this);
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
 	mcFamilies.Init(this);
@@ -237,10 +237,9 @@ void CCityBehaviour::Class(void)
 	U_Int32(miRideMost);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
-	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
-	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
+	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
 	U_Unknown(CCityFamilies, mcFamilies);
@@ -281,14 +280,13 @@ void CCityBehaviour::Free(void)
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
 	mcBroken.Kill();
+	mcShops.Kill();
 	mcStolenCars.Kill();
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
 	masBoards.Kill();
 	mcFoodOrders.Kill();
-	mauiOpenStill.Kill();
-	mauiOpen.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
 	masHolders.Kill();
@@ -383,7 +381,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	FindBoards();
 	ForgetBrought();
 	GetBelongings()->Show();
-	FindOpen();
+	mcShops.FindOpen();
 	mcVisitors.GoOn();
 	StartWalks();
 	mcRoomsNow.Count(muiTicks - BLINDS_DOWN);
@@ -403,12 +401,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcLayers.Make(msParts.pcCity);
 	mcRoomsNow.Make(msParts.pcCity->GetRooms()->NumRooms());
 	mcRoomAir.Make();
-	mauiOpen.ReInit();
-	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
-	mauiOpen.Zero();
-	mauiOpenStill.ReInit();
-	mauiOpenStill.AddNum(msParts.pcHomes->NumAreas());
-	mauiOpenStill.Zero();
+	mcShops.Make();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
 	mcOutsiders.Make(msParts.pcCity->GetGrid());
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
@@ -494,6 +487,7 @@ CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
+CCityShops* CCityBehaviour::GetShops(void) { return &mcShops; }
 CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
@@ -891,7 +885,7 @@ void CCityBehaviour::NextMinute(void)
 	}
 	GetBelongings()->Pass();
 	mcBroken.NextMinute();
-	FindOpen();
+	mcShops.FindOpen();
 	mcFoodOrders.NextMinute();
 	MakeAppointments();
 }
@@ -1966,7 +1960,7 @@ void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 	}
 	if (psWant->uiTask == PTA_Laundry)
 	{
-		uiShop = GetShopAt(GetPlace(uiWho));
+		uiShop = mcShops.GetAt(GetPlace(uiWho));
 		if (uiShop != BEHAVIOUR_NONE)
 		{
 			FindSeatIn(uiWho, uiShop, &uiNearest, psAt);
@@ -2121,7 +2115,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Washer:
 		if ((msParts.pcHomes->FindSpot(uiHome, PAT_Washer) == HOME_SPOTS_NONE) && ((psArea->uiShared == BEHAVIOUR_NONE) || (msParts.pcHomes->FindSpot(psArea->uiShared, PAT_Washer) == HOME_SPOTS_NONE)))
 		{
-			return FindInShop(uiWho, uiAt, psAt);
+			return mcShops.FindIn(uiWho, uiAt, psAt);
 		}
 		UseSpot(uiWho, psArea->uiShared, PAT_Washer, psAt);
 		UseSpot(uiWho, uiHome, PAT_Washer, psAt);
@@ -2130,7 +2124,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Shop:
 	case PAT_Till:
 	case PAT_Locker:
-		return FindInShop(uiWho, uiAt, psAt);
+		return mcShops.FindIn(uiWho, uiAt, psAt);
 	case PAT_Outside:
 		psAt->sPlace = GetOutside(uiWho);
 		if (mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
@@ -2188,9 +2182,9 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 		psArea = GetArea(uiWork);
 		if (psArea->uiArea == HA_Shop)
 		{
-			LookAtTask(pcChooser, uiWork, PTA_Toilet);
-			LookAtShared(uiWho, pcChooser);
-			LookAtTask(pcChooser, uiWork, PTA_EatOut);
+			mcShops.LookAtTask(pcChooser, uiWork, PTA_Toilet);
+			mcShops.LookAtShared(uiWho, pcChooser);
+			mcShops.LookAtTask(pcChooser, uiWork, PTA_EatOut);
 			if (msParts.pcHomes->IsStall(uiWork))
 			{
 				LookByStall(uiWho, uiWork, pcChooser);
@@ -2200,7 +2194,7 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 		{
 			pcChooser->LookIn(uiWork);
 		}
-		bFed = (psArea->uiArea == HA_Shop) && (IsOpen(uiWork, SV_Eating) || IsOpen(uiWork, SV_Stall));
+		bFed = (psArea->uiArea == HA_Shop) && (mcShops.IsOpen(uiWork, SV_Eating) || mcShops.IsOpen(uiWork, SV_Stall));
 		if ((psArea->uiStaff != BEHAVIOUR_NONE) && (psArea->uiStaff != uiWork))
 		{
 			pcChooser->LookIn(psArea->uiStaff);
@@ -2226,7 +2220,7 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 	{
 		pcChooser->LookIn(psArea->uiShared);
 	}
-	LookAroundTown(uiWho, pcChooser);
+	mcShops.LookAroundTown(uiWho, pcChooser);
 }
 
 
@@ -2382,7 +2376,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	{
 		return msParts.pcHomes->FindSpotAt(uiWork, sPlace);
 	}
-	uiShop = GetShopAt(sPlace);
+	uiShop = mcShops.GetAt(sPlace);
 	if (uiShop != BEHAVIOUR_NONE)
 	{
 		return msParts.pcHomes->FindSpotAt(uiShop, sPlace);
@@ -2608,4 +2602,120 @@ SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityBehaviour::GetWhereabouts(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) ? GetWalkCell(mcWalkers.Get(uiWho)->sPlace) : GetPlaceCell(GetPlace(uiWho)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing at a shop that's shut, and whoever works there does nothing at it but eat.  Whoever has sent for something waits in for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
+{
+	SOffer*	psOffer;
+	uint8	uiService;
+
+	if (!CPersonWorld::MayTake(uiWho, uiOffer))
+	{
+		return false;
+	}
+	psOffer = mpOffers->Get(uiOffer);
+	if (mcFoodOrders.IsWaitingIn(uiWho) && (GetArea(psOffer->uiArea)->uiLot != GetHomeArea(uiWho)->uiLot))
+	{
+		return false;
+	}
+	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !GetBelongings()->HasForFun(psOffer, uiOffer))
+	{
+		return false;
+	}
+	uiService = GetServiceOf(psOffer->uiTask);
+	if ((uiService == SV_None) || (GetArea(psOffer->uiArea)->uiArea != HA_Shop))
+	{
+		return true;
+	}
+	if (((uiService == SV_Bank) || (uiService == SV_Cars)) && (mcSteps.Get(uiWho)->sWant.uiOffer != uiOffer) && !mcShops.IsOpenStill(psOffer->uiArea, uiService))
+	{
+		return false;		//It'd be shut by the time that they were there.
+	}
+	return mcShops.IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (uiService == SV_Stall) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody takes money where there's nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
+{
+	SOffer*	psOffer;
+
+	if (HasLostRound(uiWho))
+	{
+		return false;
+	}
+	if (((psStep->uiAct == PAC_Pay) || (psStep->uiAct == PAC_Bank) || (psStep->uiAct == PAC_SellCar) || (psStep->uiAct == PAC_BuyCar)) && (uiOffer != ITEM_NONE))
+	{
+		psOffer = mpOffers->Get(uiOffer);
+		if ((GetArea(psOffer->uiArea)->uiArea == HA_Shop) && (GetServiceOf(psOffer->uiTask) != SV_None) && !mcShops.IsOpen(psOffer->uiArea, GetServiceOf(psOffer->uiTask)))
+		{
+			return false;
+		}
+	}
+	if ((psStep->uiAct == PAC_BuyThing) && (mcVisitors.Find(uiWho) != NULL))
+	{
+		return BuyPresent(uiWho, mcVisitors.Find(uiWho));
+	}
+	return (psStep->uiAct == CAC_Air) ? mcRoomAir.SeeToAir(uiWho) : CPersonWorld::DoAct(uiWho, psStep, uiOffer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who's at the same in the same shop, by chance.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
+{
+	SDoing*	psDoing;
+	SDoing*	psOther;
+	uint16	uiShop;
+	uint16	uiOther;
+	uint16	uiFound;
+	int16	iSeen;
+
+	psDoing = mcSteps.Get(uiWho);
+	if (psDoing->sWant.uiOffer == ITEM_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
+	uiOther = GetAppointment(uiWho)->uiWith;
+	if ((uiOther != BEHAVIOUR_NONE) && HasMet(uiWho, uiOther) && HasMet(uiOther, uiWho))
+	{
+		return uiOther;
+	}
+	uiShop = mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
+	uiFound = BEHAVIOUR_NONE;
+	iSeen = 0;
+	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
+	{
+		psOther = mcSteps.Get(uiOther);
+		if ((uiOther == uiWho) || (psOther->sWant.uiTask != psDoing->sWant.uiTask) || (psOther->sWant.uiOffer == ITEM_NONE) || (psOther->uiStep < NOT_AT_IT) || (mpOffers->Get(psOther->sWant.uiOffer)->uiArea != uiShop))
+		{
+			continue;
+		}
+		iSeen++;
+		uiFound = (Random(1, iSeen) == 1) ? uiOther : uiFound;
+	}
+	return uiFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the people's world asks of the city, that one of its topics has the answer to.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return mcShops.GetWashPrice(uiWho); }
+uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask) { return mcShops.FindOffer(uiWho, uiTask); }
+
 

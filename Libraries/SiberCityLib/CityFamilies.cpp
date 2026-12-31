@@ -424,7 +424,7 @@ bool CCityFamilies::FindAtFront(uint16 uiWho, SPlace* psDest)
 	uint32		ui;
 
 	psFamily = FindFamilyOf(uiWho);
-	if ((psFamily == NULL) || (mpcPeople->GetWork()->Num() == 0) || !mpcPeople->IsAnythingOpen(psFamily->uiFront))
+	if ((psFamily == NULL) || (mpcPeople->GetWork()->Num() == 0) || !mpcPeople->GetShops()->IsAnythingOpen(psFamily->uiFront))
 	{
 		return false;
 	}

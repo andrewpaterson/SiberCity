@@ -438,11 +438,11 @@ bool CCityBehaviour::FindFarMeal(uint16 uiWho, uint16 uiVehicle, SWant* psWant)
 		uiShop = (uint16)((uiShop + 1) % uiShops);
 		uiArea = (uint16)(uiShop + msParts.pcHomes->NumDwellings());
 		bStall = (uiArea >= msParts.pcHomes->GetFirstStall()) && (uiArea < msParts.pcHomes->GetOutdoors());
-		if (!IsOpen(uiArea, (uint8)(bStall ? SV_Stall : SV_Eating)) || !IsOutingTo(uiWho, uiVehicle, msParts.pcHomes->GetShopDoor(uiArea)))
+		if (!mcShops.IsOpen(uiArea, (uint8)(bStall ? SV_Stall : SV_Eating)) || !IsOutingTo(uiWho, uiVehicle, msParts.pcHomes->GetShopDoor(uiArea)))
 		{
 			continue;
 		}
-		uiOffer = FindOfferIn(uiWho, uiArea, (uint8)(bStall ? SV_Stall : SV_Eating), (uint16)(bStall ? BEHAVIOUR_NONE : PTA_EatOut));
+		uiOffer = mcShops.FindOfferIn(uiWho, uiArea, (uint8)(bStall ? SV_Stall : SV_Eating), (uint16)(bStall ? BEHAVIOUR_NONE : PTA_EatOut));
 		if ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= 2 * (int32)GetPrice(uiOffer) + OUTING_KEEPS))
 		{
 			psWant->Init((uint16)(bStall ? PTA_EatAtStall : PTA_EatOut), OUTING_STRENGTH, uiOffer, BL_Need, CN_Hunger, BEHAVIOUR_NONE);

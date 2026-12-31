@@ -142,7 +142,7 @@ int32 CCityProtection::GetProtectionDue(uint16 uiShop)
 {
 	SProtected*	psShop;
 
-	if (!mpcPeople->IsAnythingOpen(uiShop) || mpcPeople->IsShutDown(uiShop) || (mpcPeople->GetOwnerOfArea(uiShop).uiKind == OW_City) || mpcPeople->GetFamilies()->IsFront(uiShop))
+	if (!mpcPeople->GetShops()->IsAnythingOpen(uiShop) || mpcPeople->IsShutDown(uiShop) || (mpcPeople->GetOwnerOfArea(uiShop).uiKind == OW_City) || mpcPeople->GetFamilies()->IsFront(uiShop))
 	{
 		return -1;
 	}

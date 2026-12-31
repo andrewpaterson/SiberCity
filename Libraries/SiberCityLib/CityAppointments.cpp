@@ -529,7 +529,7 @@ uint32 CCityBehaviour::FindAppointmentOffer(uint16 uiWho)
 	{
 		return mcSteps.Get(uiWho)->sWant.uiOffer;
 	}
-	uiOffer = FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
+	uiOffer = mcShops.FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
 	return ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= (int32)GetPrice(uiOffer))) ? uiOffer : ITEM_NONE;
 }
 

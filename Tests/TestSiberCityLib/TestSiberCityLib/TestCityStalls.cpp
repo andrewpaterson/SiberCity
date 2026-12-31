@@ -155,7 +155,7 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 			if ((uiOffer != ITEM_NONE) && (uiOffer != *auiWent.Get(uiWho)))
 			{
 				iSetOff++;
-				iShut += pcPeople->IsOpen(pcPeople->GetOffers()->Get(uiOffer)->uiArea, SV_Stall) ? 0 : 1;
+				iShut += pcPeople->GetShops()->IsOpen(pcPeople->GetOffers()->Get(uiOffer)->uiArea, SV_Stall) ? 0 : 1;
 			}
 			*auiWent.Get(uiWho) = uiOffer;
 			if ((uiOffer != ITEM_NONE) && (psDoing->uiStep >= 3))

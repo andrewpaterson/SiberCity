@@ -208,6 +208,7 @@
     <ClCompile Include="CityFoundingWork.cpp" />
     <ClCompile Include="CityHomeRobberies.cpp" />
     <ClCompile Include="CityNurseries.cpp" />
+    <ClCompile Include="CityShops.cpp" />
     <ClCompile Include="FanDrawer.cpp" />
     <ClCompile Include="AreaFans.cpp" />
     <ClCompile Include="WindowClimbs.cpp" />
@@ -286,7 +287,6 @@
     <ClCompile Include="PrisonPlanner.cpp" />
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
-    <ClCompile Include="CityShopping.cpp" />
     <ClCompile Include="CityWork.cpp" />
     <ClCompile Include="GangNames.cpp" />
     <ClCompile Include="SubjectCard.cpp" />
@@ -458,6 +458,7 @@
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />
     <ClInclude Include="CityRoomAir.h" />
+    <ClInclude Include="CityShops.h" />
     <ClInclude Include="FanDrawer.h" />
     <ClInclude Include="AreaFans.h" />
     <ClInclude Include="WindowClimbs.h" />

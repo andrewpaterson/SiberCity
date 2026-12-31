@@ -253,7 +253,7 @@ static void TestCityGoesOut(CCity* pcCity)
 		}
 		for (uiArea = 0; uiArea < pcHomes->NumAreas(); uiArea++)
 		{
-			if (((pcHomes->GetArea(uiArea)->uiServices & (1 << SV_Bar)) != 0) && pcPeople->IsOpen(uiArea, SV_Bar))
+			if (((pcHomes->GetArea(uiArea)->uiServices & (1 << SV_Bar)) != 0) && pcPeople->GetShops()->IsOpen(uiArea, SV_Bar))
 			{
 				iBarsEarly += (iMinute < 2 * 60) ? 1 : 0;
 				iBarsLate += (iMinute >= 7 * 60) ? 1 : 0;

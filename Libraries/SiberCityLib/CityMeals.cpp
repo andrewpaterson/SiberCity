@@ -60,15 +60,15 @@ void CCityBehaviour::LookForMeal(uint16 uiWho, CChooser* pcChooser)
 	uint16	uiLeast;
 	int32	i;
 
-	uiLot = GetKnownLot(uiWho);
+	uiLot = mcShops.GetKnownLot(uiWho);
 	uiNearest = ITEM_NONE;
 	uiLeast = UINT16_MAX;
 	for (i = 0; i < SHOPS_NEAR; i++)
 	{
-		uiShop = GetOpenShop(uiLot, SV_Eating, i);
+		uiShop = mcShops.GetOpen(uiLot, SV_Eating, i);
 		if (uiShop != BEHAVIOUR_NONE)
 		{
-			LookAtMeal(uiWho, pcChooser, FindOfferIn(uiWho, uiShop, SV_Eating, BEHAVIOUR_NONE), &uiNearest, &uiLeast);
+			LookAtMeal(uiWho, pcChooser, mcShops.FindOfferIn(uiWho, uiShop, SV_Eating, BEHAVIOUR_NONE), &uiNearest, &uiLeast);
 		}
 	}
 	LookAtMeal(uiWho, pcChooser, FindStall(uiWho, STALL_FAR), &uiNearest, &uiLeast);
@@ -128,13 +128,13 @@ uint32 CCityBehaviour::FindStall(uint16 uiWho, int32 iFarMost)
 	iNearest = iFarMost + 1;
 	for (uiStall = msParts.pcHomes->GetFirstStall(); uiStall < msParts.pcHomes->GetOutdoors(); uiStall++)
 	{
-		if (!IsOpen(uiStall, SV_Stall))
+		if (!mcShops.IsOpen(uiStall, SV_Stall))
 		{
 			continue;
 		}
 		sCell = msParts.pcHomes->GetShopDoor(uiStall);
 		iFar = abs(sCell.x - sFrom.x) + abs(sCell.y - sFrom.y);
-		uiOffer = (iFar < iNearest) ? FindOfferIn(uiWho, uiStall, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;
+		uiOffer = (iFar < iNearest) ? mcShops.FindOfferIn(uiWho, uiStall, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;
 		if (uiOffer != ITEM_NONE)
 		{
 			iNearest = iFar;
@@ -181,7 +181,7 @@ void CCityBehaviour::LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChoos
 {
 	uint16	uiToilet;
 
-	LookAtTask(pcChooser, uiStall, PTA_EatAtPost);
+	mcShops.LookAtTask(pcChooser, uiStall, PTA_EatAtPost);
 	if (GetUrgency(uiWho, CN_Toilet) == 0)
 	{
 		return;
@@ -189,17 +189,17 @@ void CCityBehaviour::LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChoos
 	uiToilet = msParts.pcHomes->GetArea(uiStall)->uiToilet;
 	if (uiToilet != BEHAVIOUR_NONE)
 	{
-		LookAtTask(pcChooser, uiToilet, PTA_Toilet);
+		mcShops.LookAtTask(pcChooser, uiToilet, PTA_Toilet);
 		return;
 	}
 	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
 	{
 		return;
 	}
-	LookAtTask(pcChooser, GetCreature(uiWho)->uiHome, PTA_Toilet);
+	mcShops.LookAtTask(pcChooser, GetCreature(uiWho)->uiHome, PTA_Toilet);
 	if (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE)
 	{
-		LookAtTask(pcChooser, GetHomeArea(uiWho)->uiShared, PTA_Toilet);
+		mcShops.LookAtTask(pcChooser, GetHomeArea(uiWho)->uiShared, PTA_Toilet);
 	}
 }
 

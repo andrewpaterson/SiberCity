@@ -290,7 +290,7 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 	for (uiFound = *puiOffer; uiFound < pcPeople->GetOffers()->NumOffers(); uiFound++)		//Those that these two can't take, others may.
 	{
 		psOffer = pcPeople->GetOffers()->Get(uiFound);
-		if ((psOffer->uiTask != uiTask) || !pcPeople->IsOpen(psOffer->uiArea, uiService) || !pcPeople->MayTake(uiWho, uiFound))
+		if ((psOffer->uiTask != uiTask) || !pcPeople->GetShops()->IsOpen(psOffer->uiArea, uiService) || !pcPeople->MayTake(uiWho, uiFound))
 		{
 			continue;
 		}

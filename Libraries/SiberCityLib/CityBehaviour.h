@@ -51,6 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityProtection.h"
 #include "CityRegulars.h"
 #include "CityRoomAir.h"
+#include "CityShops.h"
 #include "CityShots.h"
 #include "CityTroubles.h"
 #include "CityVisitors.h"
@@ -342,10 +343,9 @@ protected:
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
 	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
-	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
-	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CCityFoodOrders					mcFoodOrders;
 	CArrayTemplate<SBoard>			masBoards;
+	CCityShops					mcShops;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
 	CCityFamilies					mcFamilies;
@@ -442,8 +442,6 @@ public:
 	bool				CanSeekOut(uint16 uiWho, uint16 uiOther) override;
 	void				FindWant(uint16 uiWho, SWant* psWant) override;
 	uint16				GetWashPrice(uint16 uiWho) override;
-	bool				IsOpen(uint16 uiShop, uint8 uiService);
-	bool				IsAnythingOpen(uint16 uiShop);
 	bool				IsChildComing(uint16 uiVehicle, uint16 uiDriver);
 	bool				HasChildToBring(uint16 uiWho);
 	bool				IsTakingOut(uint16 uiWho);
@@ -497,6 +495,7 @@ public:
 	COwnedVehicles*		GetVehicles(void);
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
+	CCityShops*			GetShops(void);
 	CBrokenThings*		GetBrokenThings(void);
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
@@ -617,7 +616,6 @@ public:
 	bool				GoesFirst(uint16 uiWho);
 	void				TellPaths(void);
 	bool				TurnTo(uint16 uiVehicle, uint16 uiWho);
-	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
 	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsShortOfThings(uint16 uiArea);
 	void				ShutPlace(uint16 uiArea);
@@ -625,6 +623,11 @@ public:
 	void				SellCorporation(uint16 uiCorporation);
 	bool				LikesOwnSex(uint16 uiWho);
 	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
+	bool				IsDueSoon(uint16 uiWho);
+	uint16				GetWorkArea(uint16 uiWho);
+	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
+	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
+	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -677,8 +680,6 @@ protected:
 	int32				GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar);
 	int32				GetFarForThem(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);
-	bool				IsDueSoon(uint16 uiWho);
-	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
@@ -692,7 +693,6 @@ protected:
 	void				FindByVehicle(uint16 uiWho, SStepAt* psAt);
 	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
-	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
 	void				FindStanders(void);
 
 	int32				FindKeep(uint16 uiWho);
@@ -809,7 +809,6 @@ protected:
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	bool				BuyPresent(uint16 uiWho, SCityVisitor* psVisitor);
-	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
@@ -823,7 +822,6 @@ protected:
 	bool				FindYard(uint16 uiWho, SStepAt* psAt);
 	uint16				FindPlayingOut(uint16 uiWho);
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
-	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
 	void				LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
 	uint32				FindStall(uint16 uiWho, int32 iFarMost);
 	void				FindSnack(uint16 uiWho, SWant* psWant);
@@ -861,19 +859,6 @@ protected:
 	void				WaitForCompany(uint16 uiWho, uint16 uiOther);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
-	void				FindOpen(void);
-	uint16				GetKnownLot(uint16 uiWho);
-	uint16				FindLotNear(SInt32Vec2 sCell);
-	uint32				FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask);
-	void				LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiService);
-	void				LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask);
-	void				LookAtShared(uint16 uiWho, CChooser* pcChooser);
-	void				LookAroundTown(uint16 uiWho, CChooser* pcChooser);
-	uint16				GetOpenShop(uint16 uiLot, uint8 uiService, int32 iWhich);
-	uint16				GetShopAt(SPlace sPlace);
-	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
-	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
-	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);

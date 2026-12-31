@@ -133,7 +133,7 @@ static void TestNightClinics(CCity* pcCity)
 				continue;
 			}
 			iDue += pcPeople->GetWork()->IsDue(psPost->uiWho, 0) ? 1 : 0;
-			iOpen += (pcPeople->GetWork()->IsDue(psPost->uiWho, 0) && pcPeople->IsOpen(psPost->uiWorkplace, SV_Clinic)) ? 1 : 0;
+			iOpen += (pcPeople->GetWork()->IsDue(psPost->uiWho, 0) && pcPeople->GetShops()->IsOpen(psPost->uiWorkplace, SV_Clinic)) ? 1 : 0;
 		}
 	}
 	iDown = 0;

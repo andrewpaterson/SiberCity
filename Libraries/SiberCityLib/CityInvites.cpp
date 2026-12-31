@@ -365,7 +365,7 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 	uiOffer = (!mcSteps.IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask)) ? mcSteps.Get(uiWho)->sWant.uiOffer : ITEM_NONE;
 	if ((uiOffer == ITEM_NONE) && (psInvite->uiShop != BEHAVIOUR_NONE))
 	{
-		uiOffer = FindOfferIn(uiWho, psInvite->uiShop, GetServiceOf(psInvite->uiTask), psInvite->uiTask);
+		uiOffer = mcShops.FindOfferIn(uiWho, psInvite->uiShop, GetServiceOf(psInvite->uiTask), psInvite->uiTask);
 		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer) || (GetHouseholdOf(uiWho)->iMoney < (int32)GetPrice(uiOffer)))
 		{
 			return false;
