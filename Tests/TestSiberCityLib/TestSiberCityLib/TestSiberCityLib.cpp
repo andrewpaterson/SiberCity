@@ -58,6 +58,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestAreaSteps) \
 	SUITE(TestAreaChanges) \
 	SUITE(TestAreaDrawer) \
+	SUITE(TestAreaEnlarger) \
 	SUITE(TestWindows) \
 	SUITE(TestWindowsOpen) \
 	SUITE(TestWindowClimbs) \

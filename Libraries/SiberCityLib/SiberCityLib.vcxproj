@@ -24,6 +24,7 @@
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
     <ClCompile Include="AreaDrawer.cpp" />
+    <ClCompile Include="AreaEnlarger.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="AreaSteps.cpp" />
@@ -292,6 +293,7 @@
     <ClInclude Include="AreaDepths.h" />
     <ClInclude Include="AreaDoors.h" />
     <ClInclude Include="AreaDrawer.h" />
+    <ClInclude Include="AreaEnlarger.h" />
     <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="AreaSteps.h" />
