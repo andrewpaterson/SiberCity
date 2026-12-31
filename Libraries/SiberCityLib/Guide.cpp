@@ -330,10 +330,10 @@ static int32 GetHitDepth(const SGuideHit* psHit) { return (psHit->iX + psHit->iY
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsRailing(uint16 uiKind) { return (uiKind == FK_Railing) || (uiKind == FK_LandingRailing) || (uiKind == FK_WoodenLandingRailing); }
+static bool IsRailing(uint16 uiKind) { return (uiKind == FK_Railing) || (uiKind == FK_LandingRailing); }
 static bool IsFence(uint16 uiKind)
 {
-	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || IsRailing(uiKind) || IsBanister(uiKind) || (uiKind == FK_CellBars) || (uiKind == FK_LiftGlass);
+	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || IsRailing(uiKind) || (uiKind == FK_Banister) || (uiKind == FK_CellBars) || (uiKind == FK_LiftGlass);
 }
 
 
@@ -429,7 +429,7 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 	{
 		return FP_Hole;
 	}
-	if (IsBanister(psHit->uiKind))
+	if (psHit->uiKind == FK_Banister)
 	{
 		return GetBanisterPixel(psPattern, psHit);
 	}
@@ -451,7 +451,7 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 		//Clear, but for its frame and what glints in it.
 		return ((iAcross == 0) || (iAcross == CELL_HALF_WIDTH - 1) || (iUp < LIFT_GLASS_BEAM)) ? FP_Rail : (((iAcross + iUp) % LIFT_GLASS_GLINT == 0) ? FP_Wire : FP_Hole);
 	}
-	if (((psHit->uiKind == FK_LandingRailing) || (psHit->uiKind == FK_WoodenLandingRailing)) && (psHit->z < PROP_FOOT + LANDING_RAIL_Z))
+	if ((psHit->uiKind == FK_LandingRailing) && (psHit->z < PROP_FOOT + LANDING_RAIL_Z))
 	{
 		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;	//The flight over it may leave it only its posts.
 	}

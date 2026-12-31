@@ -132,7 +132,6 @@ static const SStairPaint	gasStairPaints[] =
 {
 	{"concrete",	"worn concrete",	{.92, .8, 0},	.8,	{.8, .75, 0}},
 	{"steel",		"steel",			{.86, .75, 0},	1,	{.9, .75, 0}},
-	{"wooden",		"wooden",			{.84, .58, 0},	.6,	{.95, .75, 0}},
 };
 
 

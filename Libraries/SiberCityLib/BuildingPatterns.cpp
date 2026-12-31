@@ -49,7 +49,6 @@ static const SStairStyle	gasStairStyles[SK_Max] =
 {
 	{FK_ConcreteTread,	FK_ConcreteStair,	FK_Banister,		FK_LandingRailing},
 	{FK_SteelTread,		FK_SteelStair,		FK_Banister,		FK_LandingRailing},
-	{FK_WoodenTread,	FK_WoodenStair,		FK_WoodenBanister,	FK_WoodenLandingRailing},
 };
 
 

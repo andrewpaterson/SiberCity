@@ -45,7 +45,7 @@ static bool IsRail(CCityGrid* pcGrid, int32 x, int32 y, int32 z)
 	uint16	uiKind;
 
 	uiKind = pcGrid->GetKind(x, y, z);
-	return IsBanister(uiKind) || (uiKind == FK_LandingRailing) || (uiKind == FK_WoodenLandingRailing) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0);
+	return (uiKind == FK_Banister) || (uiKind == FK_LandingRailing) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0);
 }
 
 
@@ -250,6 +250,54 @@ static void TestStairsArrived(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A flight's of steel in a shop, a stack or a works, and of concrete in a home, a hotel or an office.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStairKinds(CCity* pcCity)
+{
+	SRoomCore*	psCore;
+	ELotUse		eUse;
+	size		ui;
+	int32		iFloor;
+	int32		iSteel;
+	int32		iConcrete;
+	int32		iWrong;
+	int32		z;
+	uint16		uiKind;
+	uint16		uiTread;
+
+	iSteel = 0;
+	iConcrete = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pcCity->GetRooms()->NumCores(); ui++)
+	{
+		psCore = pcCity->GetRooms()->GetCore(ui);
+		eUse = pcCity->GetLayout()->GetLotAt(psCore->sStair.x, psCore->sStair.y)->eUse;
+		if ((psCore->iStoreys < 2) || ((eUse != LU_Shops) && (eUse != LU_Stack) && (eUse != LU_Factory) && (eUse != LU_Apartments) && (eUse != LU_Hotel) && (eUse != LU_Offices)))
+		{
+			continue;
+		}
+		uiTread = ((eUse == LU_Shops) || (eUse == LU_Stack) || (eUse == LU_Factory)) ? FK_SteelTread : FK_ConcreteTread;
+		iFloor = pcCity->GetGrid()->GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, 0) + PROP_FOOT;
+		for (z = iFloor; z < iFloor + PATTERN_SIZE; z++)
+		{
+			uiKind = pcCity->GetGrid()->GetKind(psCore->sStair.x * PATTERN_SIZE + PATTERN_SIZE / 2, psCore->sStair.y * PATTERN_SIZE + PATTERN_SIZE / 2, z);
+			if (IsIndoorTread(uiKind))
+			{
+				iSteel += (uiKind == FK_SteelTread) ? 1 : 0;
+				iConcrete += (uiKind == FK_ConcreteTread) ? 1 : 0;
+				iWrong += (uiKind != uiTread) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iSteel > 10);
+	AssertTrue(iConcrete > 10);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -262,6 +310,7 @@ void TestStairs(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 1, 256, 256);
+	TestStairKinds(&cCity);
 	TestStairsRailed(&cCity);
 	TestStairsClimbed(&cCity);
 	TestStairsArrived(&cCity);

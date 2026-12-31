@@ -127,7 +127,6 @@ enum EStairKind
 {
 	SK_Concrete,
 	SK_Steel,
-	SK_Wooden,
 
 	SK_Max,
 };

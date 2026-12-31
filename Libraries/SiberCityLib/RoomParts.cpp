@@ -198,7 +198,7 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
 				if (((ePart == RP_Far) && (bInside || !bFar)) ||
-					((ePart == RP_Landing) && !IsBanister(uiKind) && ((z != 0) || !IsIndoorTread(uiKind))) ||
+					((ePart == RP_Landing) && (uiKind != FK_Banister) && ((z != 0) || !IsIndoorTread(uiKind))) ||
 					((ePart == RP_Flight) && (bInside || !bFar) && !IsIndoorStair(uiKind)) ||
 					(((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
 					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar && !bSteps))))

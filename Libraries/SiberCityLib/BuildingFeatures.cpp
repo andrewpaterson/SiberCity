@@ -644,8 +644,8 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Wood where people live, steel where things are made and kept, and concrete
-// elsewhere.
+// Steel where things are made, kept and sold and in the slum's stacks, and
+// concrete where people live and work.
 //
 //////////////////////////////////////////////////////////////////////////
 EStairKind CBuildingFeatures::GetStairKind(int32 x, int32 y)
@@ -657,13 +657,9 @@ EStairKind CBuildingFeatures::GetStairKind(int32 x, int32 y)
 	case LU_PowerStation:
 	case LU_DataHall:
 	case LU_Prison:
-		return SK_Steel;
 	case LU_Shops:
-	case LU_Hotel:
 	case LU_Stack:
-		return SK_Wooden;
-	case LU_Apartments:
-		return mpcPlan->GetUnit(x, y)->bLift ? SK_Concrete : SK_Wooden;
+		return SK_Steel;
 	default:
 		return SK_Concrete;
 	}
