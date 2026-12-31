@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonDescription.h"
 #include "PersonReport.h"
 #include "ShopTables.h"
+#include "CityUnits.h"
 
 
 #define REPORT_HABITS	4		//Those that aren't of a day.

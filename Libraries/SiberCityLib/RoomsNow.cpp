@@ -216,7 +216,7 @@ bool CRoomsNow::IsLit(uint16 uiRoom)
 		return true;
 
 	default:
-		return *mauiUp.Get(uiRoom) != 0;
+		return NumUp(uiRoom) != 0;
 	}
 }
 

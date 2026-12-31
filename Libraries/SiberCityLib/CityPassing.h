@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
 #include "FootPaths.h"
+#include "CityUnits.h"
 
 
 #define PASS_BODY			168					//How far apart the middles of two are who hardly touch,

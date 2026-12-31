@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/WindowOpening.h"
 
 
 #define CLIMB_TOWN			256

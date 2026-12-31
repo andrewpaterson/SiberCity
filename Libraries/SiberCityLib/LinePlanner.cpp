@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "LinePlanner.h"
+#include "CityNumbers.h"
 
 
 #define ARCH_LENGTH			8		//About this, and a bay under the motorway.

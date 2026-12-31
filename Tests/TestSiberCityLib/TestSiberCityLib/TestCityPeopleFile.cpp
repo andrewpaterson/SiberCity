@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/WindowOpening.h"
 
 
 #define TEST_PEOPLE_FOLDER	"Output" _FS_ "PeopleFile"

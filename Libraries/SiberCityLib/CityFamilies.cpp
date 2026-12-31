@@ -28,11 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityFamilies.h"
-#include "CityGangs.h"
-#include "CityMaker.h"
 #include "PersonDescription.h"
-#include "ShopTables.h"
-#include "WorkTables.h"
 
 
 #define FUNDS_LEAST			5			//Days of what its people are paid, below which the front pays a gang, up to FUNDS_MOST.  What it has over that goes to the front.

@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "CityWalkers.h"
+#include "CityUnits.h"
 
 
 #define ROAD_OUT		104		//How far from the kerb they walk, between it and what drives by.

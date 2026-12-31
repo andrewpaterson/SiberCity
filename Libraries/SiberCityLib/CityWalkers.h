@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityThreads.h"
 #include "CityTraffic.h"
 #include "WayRooms.h"
+#include "CityUnits.h"
 
 
 #define PACE_SLOWEST	17					//WALK_UNITS a tick: 20 is 1.4 m in a second.

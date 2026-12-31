@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityRooms.h"
 #include "CityWalkers.h"
+#include "CityUnits.h"
 
 
 #define KNOCK_FAR	(4 * WALK_UNITS)	//How near they come to where somebody else's rooms begin.

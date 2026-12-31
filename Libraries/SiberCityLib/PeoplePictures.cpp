@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "PeoplePictures.h"
+#include "CityUnits.h"
 
 
 #define OUTLINE_MOST		600				//Pixels of one.

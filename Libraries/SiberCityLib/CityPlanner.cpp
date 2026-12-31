@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SlumDivider.h"
 #include "PrisonPlanner.h"
 #include "SlumPlanner.h"
+#include "CityNumbers.h"
 
 
 #define PLANNER_CLEAR_CELLS		10	//Two roads meeting another from opposite sides, not in line, are this far apart if they can be.

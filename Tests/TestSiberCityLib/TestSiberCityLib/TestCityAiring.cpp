@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/WindowOpening.h"
 
 
 #define AIRING_TOWN			192

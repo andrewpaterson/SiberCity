@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "Headlights.h"
 #include "PersonPreview.h"
+#include "CityUnits.h"
 
 
 #define HEADLIGHT_HIGH		2.5f	//Fine cells over the road that lamps are,

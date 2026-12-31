@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonClothes.h"
 #include "ServiceHours.h"
 #include "ShopTables.h"
+#include "CityUnits.h"
 
 
 #define STANDERS_TICKS			8		//Between looks for those who stand about.
@@ -572,7 +573,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			{
 				continue;
 			}
-			while ((uiWho != BEHAVIOUR_NONE) && ((*mauiBeds.Get(uiWho) != HOME_SPOTS_NONE) || (GetCreature(uiWho)->uiAge == CAG_Baby) || ((uiPass == 0) && !HasPartnerHere(uiWho))))
+			while ((uiWho != BEHAVIOUR_NONE) && ((GetBed(uiWho) != HOME_SPOTS_NONE) || (GetCreature(uiWho)->uiAge == CAG_Baby) || ((uiPass == 0) && !HasPartnerHere(uiWho))))
 			{
 				uiWho = mpHouseholds->GetNext(uiWho);
 				uiMember++;
@@ -607,7 +608,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 				uiSpare = ui;
 			}
 		}
-		if ((uiAge == CAG_Baby) && (*mauiBeds.Get(uiWho) == HOME_SPOTS_NONE) && (uiSpare != HOME_SPOTS_NONE))
+		if ((uiAge == CAG_Baby) && (GetBed(uiWho) == HOME_SPOTS_NONE) && (uiSpare != HOME_SPOTS_NONE))
 		{
 			*mauiBeds.Get(uiWho) = uiSpare;
 			mpOffers->Get(GetSpot(uiSpare)->uiOffer)->uiRole = uiMember;

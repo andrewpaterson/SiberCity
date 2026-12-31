@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaMovers.h"
 #include "FineKind.h"
 #include "PanePainter.h"
+#include "CityUnits.h"
 
 
 #define MARK_FINE_WIDE	(CELL_HALF_WIDTH / PATTERN_SIZE)	//Pixels that a fine cell of a wall is.

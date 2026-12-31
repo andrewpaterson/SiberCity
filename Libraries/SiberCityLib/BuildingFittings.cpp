@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LotPlans.h"
 #include "PropBoxes.h"
 #include "TableRows.h"
+#include "CityUnits.h"
 
 
 #define HEAD_ROOM			10	//Fine cells over the ground's bottom that anything hung is: a person and the ground.

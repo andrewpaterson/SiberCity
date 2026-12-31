@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "CityUnits.h"
 
 
 #define KEEP_STRAYS_OF			8		//One in as many of those who'd keep to the left doesn't.

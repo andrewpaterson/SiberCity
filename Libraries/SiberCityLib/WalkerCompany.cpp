@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BaseLib/IntegerHelper.h"
 #include "CityWalkers.h"
+#include "CityUnits.h"
 
 
 #define BESIDE_FAR			88					//Between the middles of two who walk side by side.

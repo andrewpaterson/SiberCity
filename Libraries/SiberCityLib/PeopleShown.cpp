@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandingHabits.h"
 #include "CityBehaviour.h"
 #include "PeopleShown.h"
+#include "CityUnits.h"
 
 
 #define BLOOD_BESIDE		(WALK_UNITS)		//From the middle of whoever lies there, or none of it would be seen.

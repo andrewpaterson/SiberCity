@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityNumbers.h"
 #include "AreaDoors.h"
 #include "OwnedVehicles.h"
+#include "CityUnits.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -468,8 +469,8 @@ void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
 	SInt32Vec2		sAt;
 	SAreaDoor*		psDoor;
 	SAreaDoor*		psBest;
-	size			uiVehicle;
 	size			ui;
+	uint16			uiVehicle;
 	uint16			uiWho;
 	int32			iShift;
 	int32			iFar;

@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "ParkingPlaces.h"
 #include "Props.h"
+#include "CityUnits.h"
 
 
 //////////////////////////////////////////////////////////////////////////

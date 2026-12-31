@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMaker.h"
 #include "CityPlaces.h"
 #include "CityRoomAir.h"
+#include "WindowOpening.h"
 
 
 #define AIR_EACH			10		//Minutes from one look at a room to the next.
@@ -53,7 +54,6 @@ static const STaskKind	gsCityAir = { "seeing to a window or a fan", TASK_STEPS(g
 //////////////////////////////////////////////////////////////////////////
 const STaskKind* CCityBehaviour::GetTask(uint16 uiTask) { return (uiTask == CTK_Air) ? &gsCityAir : CPersonWorld::GetTask(uiTask); }
 size CCityRoomAir::NumErrands(void) const { return masErrands.NumElements(); }
-SAirErrand* CCityRoomAir::GetErrand(size uiErrand) { return masErrands.Get(uiErrand); }
 
 
 //////////////////////////////////////////////////////////////////////////

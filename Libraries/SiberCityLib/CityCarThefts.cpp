@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityCarThefts.h"
 #include "CityMaker.h"
 #include "CityPlaces.h"
+#include "CityUnits.h"
 
 
 #define CAR_CHANCE			96			//How much of which it is is chance, where 255 is how safe a street can be.

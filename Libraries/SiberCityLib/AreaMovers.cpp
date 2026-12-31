@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFires.h"
 #include "WeldSparks.h"
 #include "VehicleColours.h"
+#include "CityUnits.h"
 
 
 #define MOVER_PAST		48		//Pixels past the area's edges that what moves is found in, for when it's moved before the next tick.

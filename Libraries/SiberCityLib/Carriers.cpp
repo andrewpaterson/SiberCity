@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleNames.h"
 #include "TableRows.h"
 #include "Carriers.h"
+#include "CityUnits.h"
 
 
 #define FLOOR_HIGH		(WALK_UNITS / 2)

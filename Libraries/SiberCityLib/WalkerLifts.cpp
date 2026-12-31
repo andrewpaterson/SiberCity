@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityWalkers.h"
 #include "TableRows.h"
+#include "CityUnits.h"
 
 
 #define STEP_OUT_MOST		240					//Ticks that they'd stay in a lift for others to get out of the way.

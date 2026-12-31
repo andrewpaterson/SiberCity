@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __MOVER_ORDER_H__
 #define __MOVER_ORDER_H__
 #include "FootPaths.h"
-#include "Guide.h"
 
 
 #define MOVER_FORWARD_ONE	256		//As long as a box's forward is.

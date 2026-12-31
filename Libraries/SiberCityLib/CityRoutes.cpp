@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BuildingCrossings.h"
 #include "CityRoutes.h"
+#include "CityUnits.h"
 
 
 #define ROUTE_WORTH		40		//Fine cells shorter that a way has to be reckoned for it to be looked at.

@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PANE_PICTURES_H__
 #define __PANE_PICTURES_H__
 #include "BlindPainter.h"
-#include "ColourPicture.h"
 #include "PanePainter.h"
 #include "PictureStore.h"
 #include "WindowGlass.h"

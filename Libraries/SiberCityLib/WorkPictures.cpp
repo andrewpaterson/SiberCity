@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Props.h"
 #include "TableRows.h"
 #include "WorkPictures.h"
+#include "CityUnits.h"
 
 
 #define FINE(F)				((int32)((F) * WALK_UNITS))

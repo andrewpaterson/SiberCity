@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaMovers.h"
 #include "CityPlaces.h"
 #include "CityView.h"
+#include "CityUnits.h"
 
 
 #define CITY_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.

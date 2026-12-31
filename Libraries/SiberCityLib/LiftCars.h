@@ -21,8 +21,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __LIFT_CARS_H__
 #define __LIFT_CARS_H__
 #include "BaseLib/ArrayTemplate.h"
-#include "BaseLib/Int32Vec3.h"
 #include "CityRooms.h"
+#include "CityUnits.h"
 
 
 #define LIFT_CAR_HOLDS		9		//As many as there are gasLiftPlaces.

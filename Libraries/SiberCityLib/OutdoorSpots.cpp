@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "TableRows.h"
 #include "OutdoorSpots.h"
+#include "CityUnits.h"
 
 
 #define THING_REACH		3		//Fine cells before it that someone can use it from.

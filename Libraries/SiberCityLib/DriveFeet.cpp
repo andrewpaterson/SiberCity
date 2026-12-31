@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "DriveWays.h"
 #include "ParkingPlaces.h"
+#include "CityUnits.h"
 
 
 #define FOOT_TURNS_APART	TRAFFIC_CELL				//How far it is from one turn to the next, and from a vehicle's middle to the nearest.

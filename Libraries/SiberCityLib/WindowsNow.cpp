@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ObjectReader.h"
 #include "StandardLib/ObjectWriter.h"
 #include "WindowsNow.h"
+#include "WindowOpening.h"
 
 
 #define SAVED_OPEN		0x01

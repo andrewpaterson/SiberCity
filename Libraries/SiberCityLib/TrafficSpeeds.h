@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __TRAFFIC_SPEEDS_H__
 #include "BaseLib/HashOf.h"
 #include "CityTraffic.h"
+#include "CityUnits.h"
 
 
 #define TRAFFIC_GAP				378		//Between two that are standing still: 1.3 m, for somebody to walk between them,

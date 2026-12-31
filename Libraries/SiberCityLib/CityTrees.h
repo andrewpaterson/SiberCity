@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_TREES_H__
 #define __CITY_TREES_H__
 #include "ProceduralLib/PlantPlaces.h"
-#include "CityNumbers.h"
 #include "CityFormat.h"
 
 

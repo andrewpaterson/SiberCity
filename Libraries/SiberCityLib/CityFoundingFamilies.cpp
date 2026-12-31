@@ -26,7 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityFamilies.h"
 #include "CityFounding.h"
-#include "CityMaker.h"
 #include "CityPlaces.h"
 #include "ShopTables.h"
 #include "WorkTables.h"

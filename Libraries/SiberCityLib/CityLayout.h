@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Chars.h"
 #include "SupportLib/Int32Rect.h"
 #include "CityFormat.h"
-#include "CityNumbers.h"
 #include "CitySides.h"
 
 

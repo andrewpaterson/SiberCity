@@ -33,7 +33,6 @@ class CPrisonFittings
 protected:
 	CCityLayout*		mpcLayout;
 	CBuildingBuilder*	mpcBuildings;
-	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
 	int32				miWallIn;		//Game cells from the edge of the lot to its wall.
 

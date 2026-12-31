@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageAccessorCreator.h"
 #include "CityArea.h"
 #include "PersonPreview.h"
+#include "CityUnits.h"
 
 
 #define PREVIEW_LIGHT			40		//How much of the light under someone is white where they stand, of 255.

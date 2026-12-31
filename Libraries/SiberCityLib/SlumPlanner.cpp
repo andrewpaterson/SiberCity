@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "SlumPlanner.h"
+#include "CityNumbers.h"
 
 
 #define SLUM_GROUND			200			//Of 10,000: how much of the city's the slums' is.

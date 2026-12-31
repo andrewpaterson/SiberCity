@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_RAILWAY_H__
 #define __CITY_RAILWAY_H__
 #include "CityTraffic.h"
+#include "CityUnits.h"
 
 
 #define TRAIN_CAR		4				//Parts, each two game cells long.

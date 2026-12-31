@@ -41,7 +41,6 @@ void CPrisonFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
-	mpcGrid = pcGrid;
 	mcPlacer.Init(pcGrid);
 	miWallIn = WALL_IN_LEAST;
 }
@@ -55,7 +54,6 @@ void CPrisonFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 void CPrisonFittings::Kill(void)
 {
 	mcPlacer.Kill();
-	mpcGrid = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }

@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityDrives.h"
 #include "CityWalkers.h"
 #include "MoverOrder.h"
+#include "CityUnits.h"
 
 
 #define WALKERS_EACH			64		//How many a thread sees to at a time.

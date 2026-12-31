@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_DOORS_H__
 #include "CityArea.h"
 #include "CitySimulation.h"
+#include "CityUnits.h"
 
 
 #define DOOR_SLIDE_TICKS	10		//Until one that's shut is wide open.

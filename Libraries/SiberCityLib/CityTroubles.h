@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
+#include "CityUnits.h"
 
 
 #define TROUBLE_SEEN_FAR	(5 * TRAFFIC_CELL)	//As far off as this people notice.

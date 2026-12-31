@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "SlumDivider.h"
+#include "CityNumbers.h"
 
 
 #define SLUM_ALLEY			2

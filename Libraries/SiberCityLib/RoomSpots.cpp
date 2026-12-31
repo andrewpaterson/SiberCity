@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "TableRows.h"
 #include "RoomSpots.h"
+#include "CityUnits.h"
 
 
 #define QUARTER			(WALK_UNITS / 4)

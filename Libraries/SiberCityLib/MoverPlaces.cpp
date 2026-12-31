@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "FootPaths.h"
 #include "MoverPlaces.h"
+#include "CityUnits.h"
 
 
 #define MOVER_SORT_SHIFT	24

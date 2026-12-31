@@ -19,13 +19,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
-#include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityChance.h"
 #include "CityNumbers.h"
 #include "FootPaths.h"
 #include "StandingHabits.h"
+#include "CityUnits.h"
 
 
 #define HABIT_BEGINS		40		//Ticks into a round that the first one begins at the earliest,

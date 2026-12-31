@@ -23,7 +23,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Int32Vec3.h"
 #include "ProceduralLib/BehaviourWorld.h"
-#include "CityFormat.h"
 
 
 class CCityRooms;

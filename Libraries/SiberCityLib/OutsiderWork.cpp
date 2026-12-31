@@ -19,7 +19,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
-#include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/BehaviourTimetable.h"
 #include "CityGrid.h"
@@ -29,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Props.h"
 #include "TableRows.h"
 #include "OutsiderWork.h"
+#include "CityUnits.h"
 
 
 #define CRADLE_STOP_TICKS	160		//At each storey, for its windows,

@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileReader.h"
 #include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
-#include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "CityRegulars.h"
 

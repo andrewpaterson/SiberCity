@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"
+#include "CityUnits.h"
 
 
 #define ROB_FAR				8		//Game cells.

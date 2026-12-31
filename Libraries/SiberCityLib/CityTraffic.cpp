@@ -25,9 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 #include "VehicleColours.h"
 #include "CityChance.h"
-#include "TableRows.h"
 #include "CityTraffic.h"
 #include "TrafficSpeeds.h"
+#include "CityUnits.h"
 
 
 #define TRAFFIC_MAIN_SPEED		160		//A tick, of 20 a second: 11 m a second, and 8, and 3.5 round a corner.

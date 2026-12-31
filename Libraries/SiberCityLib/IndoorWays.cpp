@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "LotWays.h"
 #include "IndoorWays.h"
+#include "CityUnits.h"
 
 
 #define AVOIDED_FAR		4		//Fine cells, each way, that a way round something keeps clear of it.

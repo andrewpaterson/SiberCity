@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPassing.h"
 #include "TableRows.h"
 #include "CityTraffic.h"
+#include "CityUnits.h"
 
 
 #define PASS_BUCKET_WIDE	3072	//WALK_UNITS: as far as two who walk towards each other see.

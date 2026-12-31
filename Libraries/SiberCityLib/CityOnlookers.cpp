@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "CityUnits.h"
 
 
 #define WATCH_NEAR			(TRAFFIC_CELL * 5 / 4)	//Nobody stops to look nearer than this,

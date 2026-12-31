@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "ShopTables.h"
 #include "PersonClothes.h"
-#include "StandingHabits.h"
 
 
 #define TALKERS_EACH			256		//How many a thread sees to at a time.

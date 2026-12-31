@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "CityFights.h"
 #include "CityPassing.h"
+#include "CityUnits.h"
 
 
 #define FIGHT_ANGLES		16			//As many ways as the two can stand to each other.

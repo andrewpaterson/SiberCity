@@ -22,7 +22,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_DRIVES_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Int32Vec2.h"
-#include "CityFormat.h"
 #include "VehicleDoors.h"
 
 

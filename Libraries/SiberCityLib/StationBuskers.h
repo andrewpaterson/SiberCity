@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __STATION_BUSKERS_H__
 #define __STATION_BUSKERS_H__
 #include "BaseLib/ArrayTemplate.h"
-#include "BaseLib/Define.h"
 #include "ProceduralLib/BehaviourPlace.h"
 
 

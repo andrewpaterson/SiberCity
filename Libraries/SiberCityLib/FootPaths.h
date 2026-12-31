@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 #include "CityLayout.h"
 #include "CityThreads.h"
-#include "CityUnits.h"
 
 
 #define FOOT_FAR_NONE	0xffff

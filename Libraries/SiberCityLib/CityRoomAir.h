@@ -91,7 +91,6 @@ public:
 	bool			IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
 
 	size			NumErrands(void) const;
-	SAirErrand*		GetErrand(size uiErrand);
 	SAirErrand*		FindErrand(uint16 uiWho);
 	SInt32Vec2		GetAirCell(SAirErrand* psErrand);
 	int32			GetAirSide(SAirErrand* psErrand);

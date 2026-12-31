@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BuildingCrossings.h"
 #include "WayRooms.h"
+#include "CityUnits.h"
 
 
 #define STRAIGHT_FAR	24	//Game cells: the longest line that a way along the streets is straightened to.

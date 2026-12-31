@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityShots.h"
 #include "CitySimulation.h"
 #include "FineKind.h"
+#include "CityUnits.h"
 
 
 #define SHOT_FAR			16		//Cells: no gun reaches further.

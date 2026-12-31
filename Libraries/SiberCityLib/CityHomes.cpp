@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "OutdoorSpots.h"
 #include "ShopTables.h"
+#include "CityUnits.h"
 
 
 #define TERMINAL_FAR	14		//Fine cells between the middle of a terminal and that of the chair it's used from, the two ways together.

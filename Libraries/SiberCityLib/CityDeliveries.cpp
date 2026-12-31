@@ -205,7 +205,7 @@ bool CCityBehaviour::IsStopFor(SPost* psPost, uint16 uiArea)
 	case HK_Depot:
 		return (psArea->uiArea == HA_Firm) && (psArea->uiKind == HK_Factory);
 	default:
-		return (psArea->uiArea == HA_Shop) && !msParts.pcHomes->IsStall(uiArea) && (*mauiOpen.Get(uiArea) != 0);
+		return (psArea->uiArea == HA_Shop) && !msParts.pcHomes->IsStall(uiArea) && IsAnythingOpen(uiArea);
 	}
 }
 

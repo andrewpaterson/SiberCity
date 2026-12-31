@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySights.h"
 #include "IndoorWays.h"
 #include "TableRows.h"
+#include "CityUnits.h"
 
 
 #define SIGHT_BLOCK			16		//Game cells: how far those in the street may be from each other to be together.

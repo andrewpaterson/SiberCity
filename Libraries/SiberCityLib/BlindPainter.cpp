@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BlindPainter.h"
+#include "WindowGlass.h"
 
 
 #define SLAT_HEIGHT			3

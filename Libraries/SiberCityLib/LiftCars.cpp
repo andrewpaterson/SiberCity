@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "FootPaths.h"
 #include "TableRows.h"
+#include "CityUnits.h"
 
 
 #define LIFT_CAR_STOREYS	5					//One more car for each so many that it goes to.

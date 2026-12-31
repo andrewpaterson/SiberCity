@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ServiceParking.h"
 #include "TableRows.h"
 #include "StreetFittings.h"
+#include "CityUnits.h"
 
 
 #define PAVEMENT_EVERY		5		//Game cells from one place that may have something to the next.

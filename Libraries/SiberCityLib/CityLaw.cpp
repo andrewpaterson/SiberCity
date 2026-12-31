@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityMaker.h"
 #include "CityPlaces.h"
-#include "CityRooms.h"
 
 
 #define FOUND_OUT_ONE_IN	6		//Of the times that an officer looks away.

@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityNumbers.h"
 #include "CitySmoke.h"
 #include "PropPictures.h"
+#include "WindowOpening.h"
 
 
 #define ROOM_SMOKE_CEILING	(2 * PATTERN_SIZE - 2)	//Fine cells over a room's floor that smoke stays under,

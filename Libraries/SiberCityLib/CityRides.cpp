@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundMaker.h"
 #include "LineBuilder.h"
 #include "LinePlanner.h"
+#include "CityUnits.h"
 
 
 #define RIDE_BUS_CELL_TICKS	10		//How long a bus takes for each game cell, with its stops and the lights.

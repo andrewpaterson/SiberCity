@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_REGULARS_H__
 #define __CITY_REGULARS_H__
 #include "BaseLib/ArrayTemplate.h"
-#include "BaseLib/Define.h"
 
 
 class CFileReader;

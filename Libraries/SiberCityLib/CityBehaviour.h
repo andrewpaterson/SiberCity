@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
-#include "CityGangs.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
@@ -260,7 +259,7 @@ enum ECityTask
 
 enum ECityAct
 {
-	CAC_Air = PAC_Own,		//CCityBehaviour::SeeToAir.
+	CAC_Air = PAC_Own,		//CCityRoomAir::SeeToAir.
 };
 
 

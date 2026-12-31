@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BLIND_PAINTER_H__
 #define __BLIND_PAINTER_H__
 #include "ColourPicture.h"
-#include "WindowGlass.h"
 
 
 #define BLIND_CLOTHS	5

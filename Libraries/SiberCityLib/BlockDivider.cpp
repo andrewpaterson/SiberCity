@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "TableRows.h"
 #include "BlockDivider.h"
+#include "CityNumbers.h"
 
 
 #define DIVIDER_LOT_DEPTH		12	//The least depth of a lot that's built on,

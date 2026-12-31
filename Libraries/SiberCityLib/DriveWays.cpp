@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "DriveWays.h"
 #include "ParkingPlaces.h"
 #include "StreetBuilder.h"
+#include "CityUnits.h"
 
 
 #define DRIVE_ENDS			(4 * TRAFFIC_CELL)	//Of a lane: nothing comes onto it or leaves it within that of a junction.

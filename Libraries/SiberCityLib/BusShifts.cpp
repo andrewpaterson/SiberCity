@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "CityWalkers.h"
 #include "HomeTables.h"
+#include "CityUnits.h"
 
 
 #define DRIVER_PEOPLE		28		//No more drivers than one for so many people, however far apart that leaves the buses.

@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "AreaMovers.h"
 #include "CityNumbers.h"
 #include "WindArrows.h"
+#include "CityUnits.h"
 
 
 #define ARROW_SEED			1

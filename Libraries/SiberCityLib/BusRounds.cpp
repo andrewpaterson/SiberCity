@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMaker.h"
 #include "CityTraffic.h"
 #include "BusRounds.h"
+#include "CityUnits.h"
 
 
 #define BUS_KERB_FAR	(4 * TRAFFIC_CELL)	//The furthest that a stop can be from the middle of the lane beside it.

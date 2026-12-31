@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityTraffic.h"
 #include "MoverOrder.h"
+#include "CityUnits.h"
 
 
 #define BOX_GAP_NONE		(-0x40000000)	//Nothing's between them that way.

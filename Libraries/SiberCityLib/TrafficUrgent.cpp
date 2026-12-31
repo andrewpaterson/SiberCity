@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityTraffic.h"
+#include "CityUnits.h"
 
 
 #define MAKE_WAY_FAR		(12 * TRAFFIC_CELL)		//How far behind it something has its lights on when it makes way for that.

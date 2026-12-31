@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityMoney.h"
 #include "BaseLib/HashOf.h"
-#include "BaseLib/IntegerHelper.h"
 
 
 #define FARE_BUS		2

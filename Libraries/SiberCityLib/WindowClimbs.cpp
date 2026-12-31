@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 #include "WindowClimbs.h"
 #include "WindowOpening.h"
+#include "CityUnits.h"
 
 
 #define CLIMB_SILL			5		//Fine cells over the floor that a sill is,

@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "BusLines.h"
+#include "CityNumbers.h"
 
 
 #define BUS_MAIN_COST		20		//What a game cell of an arterial counts as, and of a street.

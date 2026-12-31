@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/Props.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/WindowOpening.h"
 
 
 #define SMOKY_TOWN		192

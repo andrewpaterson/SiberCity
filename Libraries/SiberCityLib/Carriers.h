@@ -23,7 +23,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Chars.h"
 #include "BaseLib/Int32Vec3.h"
-#include "PeopleTables.h"
 #include "PersonWear.h"
 
 

@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
 #include "CityFormat.h"
+#include "CityUnits.h"
 
 
 class CCityMaker;

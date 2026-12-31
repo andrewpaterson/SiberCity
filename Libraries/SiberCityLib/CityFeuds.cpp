@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFounding.h"
 #include "CityLayout.h"
 #include "CityMaker.h"
+#include "CityGangs.h"
 
 
 #define FACE_CELLS			3		//Game cells between two who face each other.

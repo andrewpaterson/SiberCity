@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityWalkers.h"
+#include "CityUnits.h"
 
 
 #define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,

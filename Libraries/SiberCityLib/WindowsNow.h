@@ -22,7 +22,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __WINDOWS_NOW_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "CityWindows.h"
-#include "WindowOpening.h"
 
 
 class CObjectReader;

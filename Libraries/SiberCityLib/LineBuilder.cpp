@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundMaker.h"
 #include "StreetBuilder.h"
 #include "FootPaths.h"
+#include "CityUnits.h"
 
 
 #define PIER_EVERY			10		//Game cells along the motorway.

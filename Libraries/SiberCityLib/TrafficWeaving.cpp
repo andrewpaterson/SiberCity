@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 #include "CityTraffic.h"
 #include "TrafficSpeeds.h"
+#include "CityUnits.h"
 
 
 #define WEAVE_ASIDE			374						//How far to the right of its lane's middle one goes past: two that meet over the middle of the road have room.

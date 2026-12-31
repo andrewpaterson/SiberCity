@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "FootPaths.h"
 #include "ParkingPlaces.h"
+#include "CityUnits.h"
 
 
 #define TROUBLE_AROUND			2		//Game cells on every side of trouble that are kept off.

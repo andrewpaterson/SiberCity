@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMaker.h"
 #include "CityPlaces.h"
 #include "CityRoomAir.h"
+#include "WindowOpening.h"
 
 
 #define WINDOW_BLOWS		0.6f	//Game cells of air that go through one that's open in a minute.

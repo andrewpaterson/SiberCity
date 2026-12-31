@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/Logger.h"
 #include "RoadGraph.h"
+#include "CityNumbers.h"
 
 
 //////////////////////////////////////////////////////////////////////////

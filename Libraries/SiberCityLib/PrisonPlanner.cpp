@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "PrisonPlanner.h"
+#include "CityNumbers.h"
 
 
 #define PRISON_CITY_LEAST	(384 * 384)	//Game cells of a city that has one.
