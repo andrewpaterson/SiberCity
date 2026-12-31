@@ -85,7 +85,6 @@ enum ESwayHold
 	SWH_Plate,		//By its top, and it swings a little along its wall, all in one piece.
 	SWH_Ball,		//By its top, on a wire, and it swings any way.
 	SWH_Plant,		//By its foot, and it bends any way: a small plant in one picture.
-	SWH_Bush,		//The same, but it's stiffer and its leaves shake.
 	SWH_PlantPart,	//The upper part of the plant before it, or one of its sides.  It has no picture of its own.
 };
 

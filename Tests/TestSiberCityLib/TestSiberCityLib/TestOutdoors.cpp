@@ -28,6 +28,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define VEHICLE_TOP		14	//Fine cells over a road that something may drive under.
+#define HEDGE_KINDS		6
+#define SHRUB_KINDS		4
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -382,6 +384,106 @@ static void TestPlantsHaveGround(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Counts a plant if it's one of a row of kinds that begins at uiFirst and has a prop for each health, and adds its kind to those that its lot has.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountPlant(uint16 uiProp, uint16 uiFirst, int32 iKinds, int32* piLotKinds, int32* piCounts)
+{
+	if ((uiProp >= uiFirst) && (uiProp < uiFirst + iKinds * PH_Max))
+	{
+		*piLotKinds |= 1 << ((uiProp - uiFirst) / PH_Max);
+		piCounts[uiProp - uiFirst]++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountKinds(int32 iLotKinds)
+{
+	int32	iKinds;
+
+	for (iKinds = 0; iLotKinds != 0; iLotKinds &= iLotKinds - 1)
+	{
+		iKinds++;
+	}
+	return iKinds;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The city has every kind of hedge and shrub, each lush somewhere.  A lot's hedge is one kind all round it, and a lot has 2 kinds of shrubs at the most.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHedgesAndShrubs(CCity* pcCity)
+{
+	CArrayTemplate<int32>	aiHedges;		//The kinds that each lot has, a bit for each.
+	CArrayTemplate<int32>	aiShrubs;
+	CArrayLayoutLot*		pasLots;
+	SLayoutLot*				psLot;
+	SCityProp*				psProp;
+	size					uiProps;
+	size					ui;
+	int32					aiHedgeCounts[HEDGE_KINDS * PH_Max];
+	int32					aiShrubCounts[SHRUB_KINDS * PH_Max];
+	int32					iMixed;
+	int32					x;
+	int32					y;
+	int32					i;
+
+	pasLots = pcCity->GetLayout()->GetLots();
+	aiHedges.Init();
+	aiHedges.Resize(pasLots->NumElements());
+	aiHedges.Zero();
+	aiShrubs.Init();
+	aiShrubs.Resize(pasLots->NumElements());
+	aiShrubs.Zero();
+	memset(aiHedgeCounts, 0, sizeof(aiHedgeCounts));
+	memset(aiShrubCounts, 0, sizeof(aiShrubCounts));
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			psLot = pcCity->GetLayout()->GetLotAt(x, y);
+			if (psLot != NULL)
+			{
+				ui = (size)(psLot - pasLots->GetData());
+				for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					CountPlant(psProp->uiProp, PR_BoxHedgeLush, HEDGE_KINDS, aiHedges.Get(ui), aiHedgeCounts);
+					if (psProp->uiProp != PR_PlumbagoShrubThin)		//A thicket has one, whatever its lot's kinds are.
+					{
+						CountPlant(psProp->uiProp, PR_PlumbagoShrubLush, SHRUB_KINDS, aiShrubs.Get(ui), aiShrubCounts);
+					}
+				}
+			}
+		}
+	}
+
+	iMixed = 0;
+	for (ui = 0; ui < pasLots->NumElements(); ui++)
+	{
+		iMixed += ((CountKinds(*aiHedges.Get(ui)) > 1) || (CountKinds(*aiShrubs.Get(ui)) > 2)) ? 1 : 0;
+	}
+	AssertInt(0, iMixed);
+	for (i = 0; i < HEDGE_KINDS; i++)
+	{
+		AssertTrue(aiHedgeCounts[i * PH_Max + PH_Lush] > 0);
+	}
+	for (i = 0; i < SHRUB_KINDS; i++)
+	{
+		AssertTrue(aiShrubCounts[i * PH_Max + PH_Lush] > 0);
+	}
+	aiShrubs.Kill();
+	aiHedges.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A bank up from paving to paving is concrete.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -470,6 +572,7 @@ void TestOutdoors(void)
 	TestTreesHaveGrass(&cCity);
 	TestSunkenParks(&cCity);
 	TestPlantsHaveGround(&cCity);
+	TestHedgesAndShrubs(&cCity);
 	TestPavedBanks(&cCity);
 	cCity.Kill();
 

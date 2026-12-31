@@ -48,7 +48,7 @@ static const SSightKind		gasSightKinds[] =
 {
 	{PTA_Fight,			"a fight",						"someone going to pick a fight",		130,	1000,	0},
 	{PTA_Arrest,		"an arrest",					"the police after someone",				140,	900,	0},
-	{PTA_Steal,			"a theft",						"someone out to steal",					100,	800,	0},
+	{PTA_PickPocket,	"a theft",						"someone out to steal",					100,	800,	0},
 	{PTA_BeHeld,		"someone being taken in",		"someone being taken in",				120,	0,		0},
 	{PTA_LieHurt,		"someone badly hurt",			"someone badly hurt",					120,	950,	0},
 	{PTA_Dance,			"dancing",						NULL,									0,		20,		10},
@@ -93,7 +93,7 @@ static ECitySight GetSightOf(uint16 uiTask)
 {
 	int32	i;
 
-	uiTask = (uint16)(IsCrimeTask(uiTask) ? (uint16)PTA_Steal : uiTask);
+	uiTask = (uint16)(IsCrimeTask(uiTask) ? (uint16)PTA_PickPocket : uiTask);
 	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : ((uiTask == PTA_EatAtStall) ? (uint16)PTA_EatOut : uiTask);
 	for (i = 0; (i < SG_Max) && ((uiTask == BEHAVIOUR_NONE) || (gasSightKinds[i].uiTask != uiTask)); i++)
 	{

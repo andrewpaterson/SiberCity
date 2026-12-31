@@ -165,7 +165,7 @@ static const SPropGroup	gasGroundGroups[] =
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
 		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0,		0},
-		{{PR_ShrubThin, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
+		{{PR_PlumbagoShrubThin, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
 	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8,		0},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},

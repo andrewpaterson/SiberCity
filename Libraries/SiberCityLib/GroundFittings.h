@@ -82,6 +82,8 @@ protected:
 	bool		IsByLine(int32 x, int32 y);
 	void		PutOpenThing(int32 x, int32 y);
 	uint16		GetTree(int32 x, int32 y);
+	uint16		GetShrub(int32 x, int32 y);
+	uint16		GetHedge(int32 x, int32 y);
 	void		PutEdge(int32 x, int32 y, ECitySide eSide);
 	void		PutDropRail(int32 x, int32 y, ECitySide eSide);
 	bool		HasOnlyRailings(int32 x, int32 y);

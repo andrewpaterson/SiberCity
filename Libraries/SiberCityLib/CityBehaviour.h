@@ -122,6 +122,19 @@ struct SCityJam
 };
 
 
+//Where pockets are picked.
+enum EPickPlace
+{
+	PK_Platform,
+	PK_Station,		//By the foot of a platform's stairs.
+	PK_Market,
+	PK_Stop,		//A bus's.
+	PK_Pavement,
+	PK_Aboard,
+	PK_Num,
+};
+
+
 //What somebody on their way does about trouble that they've seen.
 enum EOnlook
 {
@@ -448,7 +461,6 @@ public:
 	uint16				GetWashPrice(uint16 uiWho) override;
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	bool				IsAnythingOpen(uint16 uiShop);
-	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
 	bool				FindJob(SJob* psDest) override;
 	uint8				OpenForJob(SJob* psJob) override;
@@ -514,6 +526,10 @@ public:
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
+	void				SlipAway(uint16 uiWho, uint16 uiFrom) override;
+	bool				IsInTown(uint16 uiWho) override;
+	EPickPlace			GetPickPlace(uint16 uiWho);
+	bool				HasChildAlong(uint16 uiWho);
 	bool				MayJoinGang(uint16 uiWho, uint8 uiGang) override;
 	uint16				GetSlumOf(uint16 uiWho);
 	bool				OwnsPlace(uint16 uiWho);
@@ -717,6 +733,16 @@ protected:
 	bool				StartTurn(uint16 uiWho) override;
 	int32				CountAbout(uint16 uiWho, int32 iFar);
 	bool				FindMugging(SCrime* psDest);
+	bool				FindPickPocket(SCrime* psDest);
+	bool				FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pauiProne, SCrime* psDest);
+	bool				IsByStation(SInt32Vec2 sCell);
+	bool				IsBusyAbout(uint16 uiWho, EPickPlace ePlace);
+	int32				GetEasyToRob(uint16 uiWho);
+	int32				GetStaysFor(uint16 uiWho, EPickPlace ePlace);
+	bool				WouldRob(uint16 uiBy, uint16 uiWho);
+	bool				IsBesideThere(uint16 uiWho, uint16 uiOther);
+	uint16				FindPickerBeside(uint16 uiWho);
+	uint16				FindWitnessBeside(uint16 uiWho, uint16 uiAgainst);
 	bool				IsShopToSteal(uint16 uiShop, SPlace* psDest);
 	bool				FindShopTheft(SCrime* psDest);
 	bool				FindBurglary(SCrime* psDest);
@@ -740,7 +766,7 @@ protected:
 	size				FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace sPlace);
 	bool				FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	uint32				FindPrisonSpotAt(uint16 uiWho, SPlace sPlace);
-	uint16				FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiProne);
+	uint16				FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint16>* pauiProne);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
@@ -899,7 +925,6 @@ protected:
 	void				TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind);
 	void				NoticeTrouble(uint16 uiWho);
 	uint8				ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble);
-	bool				HasChildAlong(uint16 uiWho);
 	bool				HasTimeToStand(uint16 uiWho);
 	void				PassOnlooker(uint16 uiWho);
 	void				WatchTrouble(uint16 uiWho, SCityTrouble* psTrouble);

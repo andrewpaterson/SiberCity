@@ -35,6 +35,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
 #define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
 #define ROOT_BLACK		15.0
+#define HEDGE_MIDDLE	80		//The row of a hedge's file that its game cell's middle is on, on the ground.  It's in the middle across.  As MIDDLE in hedges.py.
 #define DUSK_LIGHT		84.0	//What's lighter than this is only DUSK_SHARE as much lighter: it's never bright day in the city.
 #define DUSK_SHARE		.5
 
@@ -409,6 +410,38 @@ static int32 LayPixels(CModelView* pcDest, CModelView* pcModel, SSheetPlan* asPl
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It has no foot of its own, as it goes on past its ends.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsHedge(CModel* pcModel) { return strstr(pcModel->mszName.Text(), " hedge ") != NULL; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where its model stands, or in the middle of its planter.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutOnFoot(SPlantTurn* psTurn, SDrawnModel* psDrawn)
+{
+	CModelView*	pcModel;
+	int32		iFoot;
+
+	pcModel = &psDrawn->acViews[psTurn->iTurn];
+	if (IsInPlanter(psDrawn->pcModel))
+	{
+		iFoot = GetLowest(pcModel, false) - GetPlantRows(psDrawn->pcModel);
+	}
+	else
+	{
+		iFoot = GetLowest(pcModel, psDrawn->pcModel->NumParts() > 1);
+	}
+	psTurn->iLeft = -psTurn->iFootX;
+	psTurn->iTop = iFoot - psTurn->iFootY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet, SPlantTurn* psTurn, CPlantLayers* pcLayers)
@@ -416,18 +449,16 @@ static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet,
 	CModelView*	pcModel;
 	CModelView	cView;
 	bool		bTree;
-	int32		iFoot;
 	int32		iOutside;
 
 	pcModel = &psDrawn->acViews[psTurn->iTurn];
-	bTree = (psDrawn->pcModel->NumParts() > 1) || IsInPlanter(psDrawn->pcModel);
-	psTurn->iLeft = -psTurn->iFootX;
-	iFoot = GetLowest(pcModel, bTree);
-	if (IsInPlanter(psDrawn->pcModel))
+	psTurn->iLeft = -psTurn->iWidth / 2;
+	psTurn->iTop = CELL_HALF_HEIGHT - HEDGE_MIDDLE;
+	if (!IsHedge(psDrawn->pcModel))
 	{
-		iFoot = GetLowest(pcModel, false) - GetPlantRows(psDrawn->pcModel);
+		PutOnFoot(psTurn, psDrawn);
 	}
-	psTurn->iTop = iFoot - psTurn->iFootY;
+	bTree = (psDrawn->pcModel->NumParts() > 1) || IsInPlanter(psDrawn->pcModel);
 	StartView(&cView, pcModel, psTurn, pcSheet->GetHeight(), bTree);
 	if (pcLayers != NULL)
 	{
@@ -467,10 +498,13 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet, CPlantLayers* pcLaye
 		sTurn.iWidth = pcSheet->GetWidth() / MODEL_TURNS;
 		sTurn.iFrom = i * sTurn.iWidth;
 		FindFoot(&sTurn, pcSheet);
-		if (!sTurn.bEmpty)
+		if (!sTurn.bEmpty && !IsHedge(psDrawn->pcModel))
 		{
 			ClearUnderRoots(&sTurn, pcSheet);
 			FindFoot(&sTurn, pcSheet);
+		}
+		if (!sTurn.bEmpty)
+		{
 			iOutside += LayTurn(psDrawn, asPlans, pcSheet, &sTurn, pcLayers);
 		}
 	}

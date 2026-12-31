@@ -771,6 +771,9 @@
     <ClCompile Include="CityCrimes.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
+    <ClCompile Include="CityPickPockets.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
     <ClCompile Include="CityHomeRobberies.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
@@ -931,9 +934,6 @@
       <Filter>Source\Area\Sways</Filter>
     </ClCompile>
     <ClCompile Include="PlantHalves.cpp">
-      <Filter>Source\Area\Sways</Filter>
-    </ClCompile>
-    <ClCompile Include="PlantPot.cpp">
       <Filter>Source\Area\Sways</Filter>
     </ClCompile>
     <ClCompile Include="SmallPlants.cpp">
@@ -1608,9 +1608,6 @@
       <Filter>Source\Area\Sways</Filter>
     </ClInclude>
     <ClInclude Include="PlantHalves.h">
-      <Filter>Source\Area\Sways</Filter>
-    </ClInclude>
-    <ClInclude Include="PlantPot.h">
       <Filter>Source\Area\Sways</Filter>
     </ClInclude>
     <ClInclude Include="SmallPlants.h">

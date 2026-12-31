@@ -27,8 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
-#define ROB_FAR				8		//Game cells.
-#define SEE_FAR				10
+#define SEE_FAR				10		//Game cells.
 #define BESIDE_FAR			3		//Fine cells: how far apart two stand who are together.
 #define FIGHT_BEGINS_FAR	3		//Game cells that one runs up to the other from.
 
@@ -59,36 +58,7 @@ bool CCityBehaviour::IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Anybody who could be robbed (MayBeRobbed), isn't one of their own and isn't a friend.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindVictim(uint16 uiWho)
-{
-	uint16	uiFound;
-	uint16	uiOther;
-	int16	iSeen;
-
-	uiFound = BEHAVIOUR_NONE;
-	iSeen = 0;
-	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
-	{
-		if ((uiOther == uiWho) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !IsWithin(uiWho, uiOther, ROB_FAR))
-		{
-			continue;
-		}
-		if (MayBeRobbed(uiOther) && (mpTies->GetFeeling(uiWho, uiOther) < TIE_LIKED))
-		{
-			iSeen++;
-			uiFound = (Random(1, iSeen) == 1) ? uiOther : uiFound;
-		}
-	}
-	return uiFound;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whoever's nearest of those who aren't young and are awake.
+// Whoever's nearest of those who aren't young and are awake, or one of those who are up on a platform or aboard with them.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::FindWitness(uint16 uiWho, uint16 uiAgainst)
@@ -98,6 +68,10 @@ uint16 CCityBehaviour::FindWitness(uint16 uiWho, uint16 uiAgainst)
 	int32	iNearest;
 	int32	iFar;
 
+	if (mcWalkers.IsRiding(uiWho) || mcWalkers.IsAtPlatform(uiWho))
+	{
+		return FindWitnessBeside(uiWho, uiAgainst);
+	}
 	uiFound = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)

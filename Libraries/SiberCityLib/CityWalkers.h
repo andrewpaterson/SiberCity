@@ -209,6 +209,8 @@ public:
 	bool			IsRiding(uint16 uiWho);
 	bool			Doze(uint16 uiWho);
 	void			Wake(uint16 uiWho);
+	void			GetOffNext(uint16 uiWho);
+	bool			IsWaitingUp(uint16 uiWho);
 	void			SetNoRides(uint16 uiWho, bool bNoRides);
 	CArrayTemplate<SRideTaken>*	GetTaken(void);
 	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);

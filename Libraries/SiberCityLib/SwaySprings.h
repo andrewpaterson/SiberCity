@@ -101,7 +101,7 @@ public:
 protected:
 	void			MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 iMiddle);
 	void			MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer);
-	void			MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer, bool bBush);
+	void			MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer);
 	void			SetTrunk(float32 fMass, float32 fSwings, float32 fPull);
 	float32			GetOwn(void);
 	void			Begin(CSwayWind* pcWind);

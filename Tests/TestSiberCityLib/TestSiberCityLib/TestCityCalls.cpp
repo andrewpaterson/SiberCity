@@ -899,6 +899,8 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 	}
 	psCase = pcPeople->GetCase(0);		//Somebody else's until now.
 	psCase->uiWho = uiWanted;
+	psCase->uiKind = CK_Fight;			//The first theft's only a fine.
+	psCase->uiUnseen = 0;
 	psCase->uiOfficer = uiOfficer;
 	psCase->uiState = CS_Sent;
 	psCase->uiUntil = (uint16)(pcPeople->GetNow() + 10 * 60);

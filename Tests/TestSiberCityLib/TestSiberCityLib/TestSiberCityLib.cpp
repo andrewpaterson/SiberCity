@@ -167,6 +167,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityWeapons) \
 	SUITE(TestCityEnforcers) \
 	SUITE(TestCityCrimes) \
+	SUITE(TestCityPickPockets) \
 	SUITE(TestCityGrief) \
 	SUITE(TestCityClinics) \
 	SUITE(TestCityTogether) \

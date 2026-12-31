@@ -35,9 +35,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_MEAN		40		//Moments, a quarter of a second apart.
 #define SWAYS_LAYERS	TEST_PICTURES _FS_ SWAY_FOLDER
 #define SWAYS_TREES		24
+#define SWAYS_SHRUBS	4
 #define SWAYS_HEALTHS	5
+#define SWAYS_LAYERED	((SWAYS_TREES + SWAYS_SHRUBS) * SWAYS_HEALTHS + 1)		//The last is a planter's shrub, which has only one.
 #define SWAYS_HANGING	13
-#define SWAYS_PLANTS	8
+#define SWAYS_PLANTS	3
 #define SWAYS_CITY		160
 #define SWAYS_AREA_WIDE	400
 #define SWAYS_AREA_HIGH	300
@@ -191,6 +193,8 @@ static void TestSwayNames(void)
 	AssertLayersName("birch", "birch lush");
 	AssertLayersName("birch 2", "birch dying 2");
 	AssertLayersName("street hook thorn", "street hook thorn dead");
+	AssertLayersName("num num shrub", "num num shrub dying");
+	AssertLayersName("planter shrub", "planter shrub");
 	AssertLayersName("lamp", "lamp");
 }
 
@@ -525,7 +529,7 @@ static void TestSwayPictures(void)
 
 	aszNames.Init();
 	cFileUtil.FindFilesWithExtension(SWAYS_LAYERS, "txt", &aszNames);
-	AssertInt(SWAYS_TREES * SWAYS_HEALTHS, (int32)aszNames.NumElements());
+	AssertInt(SWAYS_LAYERED, (int32)aszNames.NumElements());
 	for (ui = 0; ui < aszNames.NumElements(); ui++)
 	{
 		szFile.Init(aszNames.GetText(ui));
@@ -661,7 +665,7 @@ static void TestAreaSways(void)
 	KeepColours(pArea->GetImage(), &auiStanding);
 
 	cSways.Init(cCity.GetGrid(), &cStore, TEST_PICTURES);
-	AssertInt(SWAYS_TREES * SWAYS_HEALTHS + SWAYS_HANGING + SWAYS_PLANTS, (int32)cSways.NumKinds());
+	AssertInt(SWAYS_LAYERED + SWAYS_HANGING + SWAYS_PLANTS, (int32)cSways.NumKinds());
 	cSways.Find(pArea, NULL);
 	uiSways = cSways.NumSways();
 	AssertTrue(uiSways >= 2);
