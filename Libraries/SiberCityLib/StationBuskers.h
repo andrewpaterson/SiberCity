@@ -54,6 +54,7 @@ public:
 	size			FindFree(uint16 uiWho, SInt32Vec2 sCell);
 	bool			Take(uint16 uiWho, size uiPitch);
 	bool			CanGive(uint16 uiWho);
+	bool			IsHeardAt(SInt32Vec2 sCell);
 
 	size			NumPitches(void) const;
 	SBuskersPitch*	GetPitch(size uiPitch);

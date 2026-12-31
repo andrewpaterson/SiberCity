@@ -29,7 +29,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
-#define TROUBLE_THEFTS		40
+#define TROUBLE_THEFTS		20
+#define ROB_FAR				8			//Game cells.
 #define TROUBLE_WAIT		(12 * 60)	//Minutes.
 #define TROUBLE_FIND		120			//The same, until there are enough people about.
 #define SIGHTS_MOST			500
@@ -55,13 +56,29 @@ static SInt32Vec2 FindStation(CCityMaker* pcMaker)
 }
 
 
-/** Somebody near the police station robs whom the city finds for them, and whoever sees it is near and is neither of them.  Returns how many
-    tried. **/
+/** Somebody near the one that's given whose pocket they could pick, or BEHAVIOUR_NONE. **/
+static uint16 FindPocketNear(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SInt32Vec2	sCell;
+	uint16		uiOther;
+
+	sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+	for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
+	{
+		if ((uiOther != uiWho) && (pcPeople->GetPerson(uiOther)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold) && (GetCellsApart(sCell, GetPlaceCell(pcPeople->GetPlace(uiOther))) <= ROB_FAR) && pcPeople->MayBeRobbed(uiOther))
+		{
+			return uiOther;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+/** Some near the police station have picked a pocket twice, as it's only a fine the first time, and whoever saw it is neither of the two.
+    Returns how many of them somebody means to tell of. **/
 static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 {
-	SWant		sWant;
 	SInt32Vec2	sCell;
-	SInt32Vec2	sOther;
 	uint16		uiWho;
 	uint16		uiFrom;
 	uint16		uiWitness;
@@ -81,21 +98,14 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 		{
 			continue;
 		}
-		uiFrom = pcPeople->FindVictim(uiWho);
+		uiFrom = FindPocketNear(pcPeople, uiWho);
 		if (uiFrom == BEHAVIOUR_NONE)
 		{
 			continue;
 		}
 		uiWitness = pcPeople->FindWitness(uiWho, uiFrom);
 		iWrong += ((uiWitness == uiWho) || (uiWitness == uiFrom)) ? 1 : 0;
-		iWrong += ((uiFrom == uiWho) || (pcPeople->GetPerson(uiFrom)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || pcPeople->IsHome(uiFrom)) ? 1 : 0;
-		sOther = GetPlaceCell(pcPeople->GetPlace(uiFrom));
-		iWrong += ((abs(sCell.x - sOther.x) > 8) || (abs(sCell.y - sOther.y) > 8)) ? 1 : 0;
-		sWant.Init(PTA_Steal, 200, ITEM_NONE, BL_Reaction, PDU_Chance, uiFrom);
-		if (pcPeople->GetSteps()->BreakIn(pcPeople, uiWho, &sWant) && pcPeople->GetSteps()->Begin(pcPeople, uiWho, &sWant))
-		{
-			iThefts++;
-		}
+		iThefts += (pcPeople->AddReport(uiWho, uiFrom, CK_Theft, uiFrom) && pcPeople->AddReport(uiWho, uiFrom, CK_Theft, uiFrom)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	return iThefts;
@@ -279,7 +289,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		szText.Init();
 		DescribePerson(&szText, pcPeople, uiHeld);
 		AssertTrue(szText.Contains("held by the police"));
-		AssertTrue(szText.Contains(", for robbing ") || szText.Contains(", for hitting "));
+		AssertTrue(szText.Contains(", for picking the pocket of ") || szText.Contains(", for hitting "));
 		szText.Kill();
 	}
 	abThere.Kill();

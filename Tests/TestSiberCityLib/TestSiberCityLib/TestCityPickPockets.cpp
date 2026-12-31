@@ -1,0 +1,314 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/CityRides.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestCityHelpers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_PICK_TOWN		256
+#define TEST_PICK_PEOPLE	3000
+#define TEST_PICK_THREADS	4
+#define TEST_PICK_TRIES		300		//Minutes in which somebody's found for one of them.
+#define TEST_PICK_WAIT		60		//Minutes until it's over.
+#define TEST_PICK_SEEN		12		//Game cells around that are watched.
+#define TEST_PICKS			24
+#define TEST_PICK_ANOTHER	10		//Minutes from one until the next is looked for.
+#define TEST_PICK_FAR		2		//Game cells between the two when it's done, and what both may have walked since.
+#define TEST_SLIPS			12
+#define TEST_SLIP_TRIES		240		//Minutes in which so many are found aboard or on a platform.
+#define TEST_SLIP_MOST		30		//Minutes until they're off, however far apart the stops are.
+
+
+//Somebody who was seen at it.
+struct STestSlip
+{
+	uint16	uiWho;
+	int32	iMinutes;	//Since then.
+	bool	bPlatform;
+	bool	bOff;
+};
+
+
+//What came of pockets that were picked.
+struct STestPicks
+{
+	int32	iBegun;
+	int32	iThere;		//By somebody who was beside them already,
+	int32	iTaken;		//and those that lost something.
+	int32	iNoticed;	//At once.
+	int32	iWeapons;	//Taken.
+	int32	iWrong;		//Whoever oughtn't to be robbed, or to rob, or the two too far apart for it.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where somebody is, walking or not.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 GetCellOf(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CCityWalkers*	pcWalkers;
+
+	pcWalkers = pcPeople->GetWalkers();
+	return GetPlaceCell(pcWalkers->IsWalking(uiWho) ? pcWalkers->GetPlace(uiWho) : pcPeople->GetPlace(uiWho));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many weapons somebody owns that aren't with their own household's things.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWeaponsStolen(CCityBehaviour* pcPeople)
+{
+	SThingTerms		sTerms;
+	size			ui;
+	int32			iWeapons;
+
+	iWeapons = 0;
+	for (ui = 0; ui < pcPeople->NumStolen(); ui++)
+	{
+		iWeapons += (pcPeople->GetThingTerms(pcPeople->GetItems()->GetState(pcPeople->GetStolen(ui)->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
+	}
+	return iWeapons;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One, from when the city finds the two of them until it's over.  The two who are beside each other already are left at that, as it's for
+// CPersonWorld to do.  False if there's nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STestPicks* psSeen)
+{
+	CCityBehaviour*	pcPeople;
+	SCrime			sCrime;
+	int32			iMinute;
+	int32			iWeapons;
+	bool			bRobbed;
+
+	pcPeople = pSimulation->GetBehaviour();
+	sCrime.Init(CRM_PickPocket);
+	for (iMinute = 0; (iMinute < TEST_PICK_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+	}
+	if (sCrime.uiWho == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	psSeen->iBegun++;
+	psSeen->iWrong += (pcPeople->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown) && !pcPeople->HasChildAlong(sCrime.uiAgainst)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += (pcPeople->GetPerson(sCrime.uiWho)->uiHousehold != pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold) ? 0 : 1;
+	if (sCrime.uiState == CRS_At)
+	{
+		psSeen->iThere++;
+		psSeen->iWrong += (pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiWho)) && pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiAgainst))) ? 0 : 1;
+		return true;
+	}
+	psSeen->iWrong += (pcPeople->GetPickPlace(sCrime.uiAgainst) < PK_Aboard) ? 0 : 1;
+	iWeapons = CountWeaponsStolen(pcPeople);
+	pcPeople->BeginCrime(&sCrime);
+	bRobbed = false;
+	for (iMinute = 0; (iMinute < TEST_PICK_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	{
+		pcPeople->SetShown(bWatched ? GetCellOf(pcPeople, sCrime.uiAgainst) : SInt32Vec2(0, 0), bWatched ? TEST_PICK_SEEN : 0);
+		TickMinutes(&pSimulation, 1);
+		if (!bRobbed && pcPeople->IsRobbedLately(sCrime.uiAgainst))
+		{
+			bRobbed = true;
+			psSeen->iNoticed += pcPeople->FeelsUnsafe(sCrime.uiAgainst) ? 1 : 0;
+			psSeen->iWrong += (GetCellsApart(GetCellOf(pcPeople, sCrime.uiWho), GetCellOf(pcPeople, sCrime.uiAgainst)) <= 2 * TEST_PICK_FAR) ? 0 : 1;
+		}
+	}
+	psSeen->iTaken += bRobbed ? 1 : 0;
+	psSeen->iWeapons += CountWeaponsStolen(pcPeople) - iWeapons;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most of those that are begun come off, whether or not anybody's watching.  It's where there are others about, and nobody with a child along
+// is robbed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPickPockets(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	STestPicks				sSeen;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60, (size)TEST_PICK_PEOPLE, (size)0, TEST_PICK_THREADS);
+	memset(&sSeen, 0, sizeof(STestPicks));
+	for (i = 0; i < TEST_PICKS; i++)
+	{
+		AssertTrue(PassPickPocket(pSimulation, (i & 1) != 0, &sSeen));
+		TickMinutes(&pSimulation, TEST_PICK_ANOTHER);
+	}
+	gcLogger.Info2("Of ", IntToString(sSeen.iBegun), " pickpockets ", IntToString(sSeen.iThere), " were there already and ", IntToString(sSeen.iTaken), " others had something, ", IntToString(sSeen.iNoticed), " of them noticed", NULL);
+	AssertInt(0, sSeen.iWrong);
+	AssertInt(0, sSeen.iWeapons);
+	AssertTrue(sSeen.iTaken * 2 > sSeen.iBegun - sSeen.iThere);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody by themselves who's waiting on a platform or riding and hasn't slipped away yet, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindRider(CCityBehaviour* pcPeople, bool bPlatform, CArrayTemplate<STestSlip>* pasSlips)
+{
+	CCityWalkers*	pcWalkers;
+	uint16			uiWho;
+	size			ui;
+	size			uiSlip;
+	bool			bSlipped;
+
+	pcWalkers = pcPeople->GetWalkers();
+	for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
+	{
+		uiWho = pcWalkers->GetWalking(ui);
+		bSlipped = false;
+		for (uiSlip = 0; uiSlip < pasSlips->NumElements(); uiSlip++)
+		{
+			bSlipped = bSlipped || (pasSlips->Get(uiSlip)->uiWho == uiWho);
+		}
+		if (!bSlipped && (bPlatform ? pcWalkers->IsWaitingUp(uiWho) : pcWalkers->IsRiding(uiWho)) && !pcWalkers->IsBeside(uiWho) && !pcPeople->HasChildAlong(uiWho))
+		{
+			return uiWho;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's seen at it aboard is off at the next stop, or down from a platform, and rides no further.  Whoever saw them was there with them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSlippingAway(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CCityWalkers*				pcWalkers;
+	CArrayTemplate<STestSlip>	asSlips;
+	STestSlip					sSlip;
+	STestSlip*					psSlip;
+	uint16						uiSaw;
+	size						ui;
+	int32						iMinute;
+	int32						iLeft;
+	int32						iPlatforms;
+	int32						iSeen;
+	int32						iWrong;
+	int32						iRodeOn;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	asSlips.Init();
+	iPlatforms = 0;
+	iLeft = 0;
+	iSeen = 0;
+	iWrong = 0;
+	iRodeOn = 0;
+	for (iMinute = 0; (iMinute < TEST_SLIP_TRIES) && ((asSlips.NumElements() < TEST_SLIPS) || (iLeft > 0)); iMinute++)
+	{
+		sSlip.bPlatform = iPlatforms < TEST_SLIPS / 2;
+		sSlip.uiWho = (asSlips.NumElements() < TEST_SLIPS) ? FindRider(pcPeople, sSlip.bPlatform, &asSlips) : (uint16)BEHAVIOUR_NONE;
+		if (sSlip.uiWho != BEHAVIOUR_NONE)
+		{
+			sSlip.iMinutes = 0;
+			sSlip.bOff = false;
+			asSlips.Add(&sSlip);
+			iPlatforms += sSlip.bPlatform ? 1 : 0;
+			uiSaw = pcPeople->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
+			iSeen += (uiSaw != BEHAVIOUR_NONE) ? 1 : 0;
+			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
+			pcPeople->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);
+		}
+		TickMinutes(&pSimulation, 1);
+		iLeft = 0;
+		for (ui = 0; ui < asSlips.NumElements(); ui++)
+		{
+			psSlip = asSlips.Get(ui);
+			if (psSlip->bOff)
+			{
+				continue;
+			}
+			psSlip->iMinutes++;
+			psSlip->bOff = !pcWalkers->IsWalking(psSlip->uiWho) || !pcWalkers->IsOnRide(pcWalkers->Get(psSlip->uiWho)) || (psSlip->iMinutes >= TEST_SLIP_MOST);
+			iRodeOn += ((psSlip->iMinutes >= TEST_SLIP_MOST) || (psSlip->bPlatform && pcWalkers->IsRiding(psSlip->uiWho))) ? 1 : 0;
+			iLeft += psSlip->bOff ? 0 : 1;
+		}
+	}
+	gcLogger.Info2(IntToString((int32)asSlips.NumElements()), " slipped away, ", IntToString(iPlatforms), " of them from a platform, somebody was there with ", IntToString(iSeen), " and ", IntToString(iRodeOn), " rode on", NULL);
+	AssertInt(0, iWrong);
+	AssertInt(0, iRodeOn);
+	AssertInt(TEST_SLIPS, (int32)asSlips.NumElements());
+	AssertInt(TEST_SLIPS / 2, iPlatforms);
+	AssertTrue(iSeen > 0);
+	asSlips.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPickPockets(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	cMaker.Init();
+	cMaker.Make(17, TEST_PICK_TOWN, TEST_PICK_TOWN);
+	TestPickPockets(&cMaker);
+	cMaker.Kill();
+
+	cMaker.Init();
+	cMaker.Make(1);		//Nothing goes on rails in a small one.
+	TestSlippingAway(&cMaker);
+	cMaker.Kill();
+
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+	TestStatistics();
+}

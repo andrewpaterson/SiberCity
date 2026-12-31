@@ -235,7 +235,7 @@ const char* GetTaskActName(uint8 uiAct)
 	case PAC_ServeDrink:	return "being served";
 	case PAC_TakeUp:		return "picking them up";
 	case PAC_SetDown:		return "setting them down";
-	case PAC_Steal:			return "stealing";
+	case PAC_PickPocket:	return "picking a pocket";
 	case PAC_Hit:			return "hitting";
 	case PAC_Tell:			return "telling";
 	case PAC_Catch:			return "catching them";

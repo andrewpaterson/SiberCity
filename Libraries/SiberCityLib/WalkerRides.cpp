@@ -348,6 +348,55 @@ void CCityWalkers::Wake(uint16 uiWho) { Get(uiWho)->bDozes = false; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They leave what they ride in at the next stop, or the platform that they wait on at once, and walk the rest of the way.  It may be about to
+// leave the stop that it stands at, so that isn't the next one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::GetOffNext(uint16 uiWho)
+{
+	CCityRides*		pcRides;
+	SCityWalker*	psWalker;
+	uint16			uiCall;
+
+	pcRides = mpcRoutes->GetRides();
+	psWalker = Get(uiWho);
+	psWalker->bNoRides = true;
+	if (IsRiding(uiWho))
+	{
+		uiCall = (uint16)(pcRides->GetCallNow(psWalker->uiRide) + (pcRides->IsStanding(psWalker->uiRide) ? 1 : 0));
+		WakePastStop(psWalker, psWalker->bDozes ? uiCall : (uint16)Lesser(uiCall, psWalker->GetLeg()->uiCallTo));
+	}
+	else if (IsWaitingUp(uiWho))
+	{
+		WalkInstead(psWalker);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They've got to where they wait on a platform.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsWaitingUp(uint16 uiWho)
+{
+	CCityRides*		pcRides;
+	SCityWalker*	psWalker;
+	SRouteLeg*		psLeg;
+
+	psWalker = Get(uiWho);
+	if (!IsAtStop(uiWho) || !IsOnPlatform(psWalker) || psWalker->bLeaves)
+	{
+		return false;
+	}
+	pcRides = mpcRoutes->GetRides();
+	psLeg = psWalker->GetLeg();
+	return psWalker->uiStep == pcRides->NumTurns(pcRides->FindStop(psLeg->uiLine, psLeg->uiCall)) - 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They get off at the next stop, which is uiCall, and find their way from there.
 //
 //////////////////////////////////////////////////////////////////////////

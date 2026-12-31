@@ -1,5 +1,5 @@
-Status: built 2026-12-30 - all thirteen parts are built and measured. Pickpockets were added 2026-12-31 and aren't built
-Next: pickpockets, planned and all their questions answered 2026-12-31, on your word to build them (under "Still to come")
+Status: built 2026-12-30 - all thirteen parts are built and measured, and pickpockets too since 2026-12-31
+Next: nothing; the numbers of pickpockets are yours to change (under "Still to come")
 Waiting on the user: nothing here; EconomyPlan.txt has its own
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -578,42 +578,42 @@ Still to come, when you want it
 ===============================
 The city's economy, which has a plan of its own (EconomyPlan.txt), is built since 2026-12-30.
 
-Pickpockets, moved here from step 13 of TransportPlan.txt on your word of 2026-12-31. Planned and not built. They're one
-more of the crimes that need no gang (part 10).
+Pickpockets, moved here from step 13 of TransportPlan.txt on your word of 2026-12-31, and built that day. They're one more
+of the crimes that need no gang (part 10).
 
 What you've decided (2026-12-31, my recommendation for all of them):
-- They take the place of the theft that's there since 2026-12-26 (CPersonWorld::FindTheft and Steal), so there's one kind
-  of theft from people in the street, by a number a day.
+- They take the place of the theft that was there since 2026-12-26 (CPersonWorld::FindTheft and Steal), so there's one
+  kind of theft from people in the street, by a number a day.
 - About 25 are tried a day in a big city, and fewer in a small one by its size. One in five is noticed on the spot.
 - No weapon is ever taken.
 - The first time it's a fine, as for shoplifting.
 - A gang gets its share of the cash, as it does of a mugging: 40 of 100.
 
-How it'd be, for you to change:
-- Where: mostly platforms, stations, market halls and busy pavements. On buses only now and then, as they've one or two
-  aboard at rush hour and hold 14.
+How it is, for you to change:
+- Where: a kind of place is drawn first, and then the easiest there to rob. Of 100, 40 are for platforms, 25 for by the
+  foot of a platform's stairs, 20 for market halls, 8 for busy pavements, 6 for bus stops and 1 for on a bus or a train.
+  If there's nobody at one, another's drawn.
+- Platforms hardly ever come to anything, though they're drawn first. I counted 1 to 3 people up on them at a time in two
+  big cities, and never a thief with somebody to rob in eight hours of it. So it's station entrances, market halls, busy
+  pavements and bus stops instead, and about one in 20 is on a bus or a train.
 - Who: whoever part 10 would pick for a crime. Nobody robs a child, or anybody with one along. Visitors, those who doze on
-  a ride and those who stop for a busker are the likeliest to be robbed.
-- What's taken: some of the cash that somebody carries, or one small thing that they'd have on them. Nobody's hurt or
-  threatened.
-- A pickpocket who isn't seen walks on as if nothing had happened. One who is runs, and it goes on as after any other
-  theft.
-- Mostly it isn't noticed until later. They feel unsafe and report it from then on, and not before.
+  a ride and those near a busker are the likeliest to be robbed.
+- What's taken: 15 to 60 of the cash that somebody carries, or in about three of ten one small thing that they'd have on
+  them. Nobody's hurt or threatened. A thing goes straight in with the thief's own, so it isn't seen in their hand.
+- On foot they walk up with their hands in their pockets, reach, and walk home. Whoever's beside somebody on a platform or
+  a ride does it there and then, and goes on with their way. That isn't drawn.
+- One who's noticed runs, and it goes on as after any other theft. Aboard they get off at the next stop, and from a
+  platform they come down, and walk from there.
+- Of 100 who don't notice, somebody else sees it for 6. Otherwise there's no case, and where it was is no less safe.
+- They find out 20 minutes to four hours later, though not in their sleep. They feel unsafe from then on, and tell the
+  police unless they're crooked or have left the city. The police find who it was in 5 of 100 of those.
 
-What has to change for it, from reading the code on 2026-12-31:
-- AddCase has the nearest one who's awake within 10 game cells tell of a theft that its victim didn't notice. In a crowd
-  that's nearly always somebody, so being seen by others needs a small chance of its own.
-- Noticing later is only there for burglaries (PassBurgled), and whoever saw something lets it be after 60 minutes. The
-  same has to be there for what's gone from a pocket.
-- A case always has the name of who did it. One that nobody saw should seldom lead to anybody.
-- Whoever's on a ride or a platform is out of reach of part 10's crimes, and nobody's caught there. Whoever's seen aboard
-  gets off at the next stop, and is run after from there.
-- TakeSmall takes any small thing of theirs that's with their household's, pistols and knives too.
-- A theft makes where it was less safe at once. One that nobody's noticed shouldn't, or stations soon look dangerous.
-- A visitor may have gone home before they notice.
-- The card and G need words for it. The pose of somebody reaching is there already.
-- Tests: no child is robbed, nor anybody with one along, no weapon is taken, all the money adds up, and as many are tried
-  in a day as there should be.
+What came of it, in two big cities on 2026-12-31:
+- The draw gives 34 a day among 13,600 people, which is 25 for 10,000. I had 282 tried, one a minute,
+  to see how they go: 255 of them came off.
+- In a small town 20 of 24 did. Without your asking I changed one more thing: visitors never take to crime here, but the
+  code let them, and could pick those who had gone home, who never set out for it. No crime picks a visitor now.
+- Saved cities from before it can't be read (CITY_FILE_VERSION 68).
 
 Far off, by your earlier choice, and in IndoorsPeopleAndBehaviourPlan.txt:
 - Weather and how people take to rain (D10), power, water and data lines that fail (D11), rivers (E3), and the boards

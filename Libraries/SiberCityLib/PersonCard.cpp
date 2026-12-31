@@ -99,7 +99,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_TakeBaby,		"Taking ~ to the nursery",			NULL},
 	{PTA_FetchBaby,		"Fetching ~ from the nursery",		NULL},
 	{PTA_Patrol,		"On patrol",						NULL},
-	{PTA_Steal,			"Taking what isn't theirs",			"On the way to take what isn't theirs"},
+	{PTA_PickPocket,	"Picking the pocket of ~",			"Out to pick the pocket of ~"},
 	{PTA_Fight,			"Fighting ~",						"Going for ~"},
 	{PTA_FightBack,		"Fighting back against ~",			NULL},
 	{PTA_TellPolice,	"Telling the police",				"On the way to tell the police"},
@@ -483,9 +483,9 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 			bWith = (pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointment(uiWho)->uiWith == psWant->sReason.uiWho);
 			szAbout = bWith ? "With ~" : "For ~";
 		}
-		else if ((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_TellPolice))
+		else if (psWant->uiTask == PTA_TellPolice)
 		{
-			szAbout = (psWant->uiTask == PTA_Steal) ? "From ~" : "About ~";
+			szAbout = "About ~";
 		}
 		else if (psWant->uiTask == PTA_BeHeld)
 		{
@@ -514,7 +514,7 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 //////////////////////////////////////////////////////////////////////////
 void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 {
-	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay", "letting a family's people go for money", "robbing somebody at home", "robbing a bank" };
+	static const char*	aszCrimes[CK_Num] = { "picking pockets", "hitting somebody", "robbery", "shoplifting", "burglary", "car theft", "badly hurting somebody", "a killing", "having a gun out", "shooting a robber", "making a shop pay", "letting a family's people go for money", "robbing somebody at home", "robbing a bank" };
 	SPrisoner*			psPrisoner;
 	size				uiStart;
 	int32				iDays;

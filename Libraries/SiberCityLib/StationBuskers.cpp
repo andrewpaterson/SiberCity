@@ -239,6 +239,28 @@ bool CStationBuskers::IsSinging(SBuskersPitch* psPitch)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody's singing near there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStationBuskers::IsHeardAt(SInt32Vec2 sCell)
+{
+	SBuskersPitch*	psPitch;
+	size			ui;
+
+	for (ui = 0; ui < masPitches.NumElements(); ui++)
+	{
+		psPitch = masPitches.Get(ui);
+		if ((psPitch->uiWho != BEHAVIOUR_NONE) && (GetCellsApart(sCell, GetPlaceCell(psPitch->sPlace)) <= HEARD_FAR) && IsSinging(psPitch))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some of those who go by in this minute give something.
 //
 //////////////////////////////////////////////////////////////////////////

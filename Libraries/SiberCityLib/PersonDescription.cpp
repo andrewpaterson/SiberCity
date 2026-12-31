@@ -74,7 +74,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 //////////////////////////////////////////////////////////////////////////
 void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
-	static const char* const	aszFor[CK_Num] = { ", for robbing ", ", for hitting ", ", for robbing ", ", for stealing from the shop of ", ", for breaking into the home of ", ", for stealing the car of ", ", for badly hurting ", ", for killing ", ", for having a gun out at ", ", for shooting a robber, ", ", for making a shop pay, and what they did to ", ", for letting people go for money, and ", ", for robbing the home of ", ", for robbing a bank, and " };
+	static const char* const	aszFor[CK_Num] = { ", for picking the pocket of ", ", for hitting ", ", for robbing ", ", for stealing from the shop of ", ", for breaking into the home of ", ", for stealing the car of ", ", for badly hurting ", ", for killing ", ", for having a gun out at ", ", for shooting a robber, ", ", for making a shop pay, and what they did to ", ", for letting people go for money, and ", ", for robbing the home of ", ", for robbing a bank, and " };
 	SCase*						psCase;
 	uint8						ui;
 
@@ -371,7 +371,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
 		{
 			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
-			if (((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_Mug) || (psWant->uiTask == PTA_VisitPrison)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+			if (((psWant->uiTask == PTA_PickPocket) || (psWant->uiTask == PTA_Mug) || (psWant->uiTask == PTA_VisitPrison)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 			{
 				pszDest->Append(": ");
 				AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
