@@ -254,6 +254,7 @@ void CCityWindow::AddArea(void)
 	mpAreaDraw = OTMalloc<CAreaCanvasDraw>(mpTheme->GetColour(TC_Panel));
 	mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
 	mpAreaCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
+	mpAreaCanvas->SetDrawnInWindow(true);
 	mpAreaCanvas->SetCanGetFocus(true);
 	mpAreaCanvas->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::AreaPressed);
 	mpAreaCanvas->AddInputAction(CIC_StartDragScroll, this, &CCityWindow::AreaGrabbed);
@@ -789,6 +790,7 @@ void CCityWindow::MakeCity(void)
 	int32	i;
 
 	mpArea = NULL;
+	mpAreaDraw->SetThreads(NULL);
 	mbMapDrawn = false;
 	mpSimulation = NULL;
 	KillCity();
@@ -872,6 +874,7 @@ void CCityWindow::ChooseArea(void)
 		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
 	}
 	mpAreaDraw->SetTimes(iTimes);
+	mpAreaDraw->SetThreads(mpSimulation->GetThreads());
 	mpArea->Choose(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround());
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	if (mcView.GetLevels() != mpLevelsDraw->GetShown())
