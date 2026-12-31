@@ -1,6 +1,6 @@
-Status: in progress 2027-01-01. Steps 1 to 22 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings, the grass on the ground and the banks',
-two more trees for Gauteng, and every tree younger and in three sizes
-Next: three small faults: the dying barberry's few leaves, the dying privet and hibiscus hedges that repeat, and the yellow specks on the largest willow's trunk
+Status: finished 2027-01-01. Steps 1 to 22 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings, the grass on the ground and the banks',
+two more trees for Gauteng, and every tree younger and in three sizes. The last three small faults are fixed too
+Next: nothing
 Waiting on the user: nothing
 
 SiberCity: trees in layers that blow in the wind
@@ -156,6 +156,13 @@ Two more trees (planned 2026-12-31, BUILT 2027-01-01)
    - Which tree grows where was picked by a chance from 0 to 99. That's fewer than the 116 now counted on streets, so the last of the kinds, the karee with them, would never have been picked.
      The chance is 100 times finer now (CH_PlaceTree and CH_PlaceStreetTree), so a city in Gauteng has its trees in other places than before. No other city is changed.
    - ~/tmp/tree-builder/Two has pictures of them.
+
+The last three small faults, fixed 1 January 2027:
+   - A dying barberry shrub had hardly a leaf, and a dying privet or hibiscus hedge had the same hole in every piece. Leaves go a clump at a time, and a clump was as large as a
+     shrub. Those three kinds have a smaller one now, in TreeBuilder's TreeKinds.cpp. Their thin stages are a little different too. No other kind is changed.
+   - The largest willow had yellow specks on its trunk, which were single pixels of leaf. FindSpots, in PaintCity's TreePainter.cpp, paints up to 6 of them together as the wood beside
+     them. It's for every tree, and changed at most 148 pixels of any other tree's sheet.
+   - ~/tmp/tree-builder/Faults has the hedges and the barberry, before and after.
 
 Younger trees in three sizes (planned and BUILT 2026-12-31)
 

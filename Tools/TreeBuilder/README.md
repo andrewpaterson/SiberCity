@@ -193,8 +193,9 @@ Each fills its own room in the picture, so they aren't drawn to one scale unless
 
 ## Stages and Size
 
-A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.  A plant
-loses them one at a time, and keeps its stems.  The city's seventeen have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
+A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.  A clump
+is about as large as a shrub, so the barberry, the privet and the hibiscus have a smaller one of their own in `TreeKinds.cpp`.  A plant
+loses its leaves one at a time, and keeps its stems.  The city's seventeen have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
 straw.
 
 A tree is made to fit its kind's room, so a younger one isn't drawn smaller, and a daisy's as large as an oak.

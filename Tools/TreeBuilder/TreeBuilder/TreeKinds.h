@@ -45,6 +45,7 @@ struct STreeKind
 	float32				fHigh;		//In fine cells, and how far out it goes from its middle, as PaintCity's gasTreeKinds has them.
 	float32				fWide;
 	const STreeColours*	psColours;	//NULL for its species's.
+	float32				fClump;		//How big a clump of its leaves is that goes together, in joints.  0 for a tree's, which is as large as a shrub.
 
 	int32	GetSetting(int32 iTree, int32 iPlant) const;	//Which of the two is its generator's.
 };

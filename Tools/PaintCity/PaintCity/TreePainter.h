@@ -99,6 +99,7 @@ protected:
 
 	bool	DropDots(int32 iTurn);
 	void	DropCrumbs(int32 iTurn, int32 iTone, int32 iMost);
+	void	FindSpots(CPixels* pcSpots, int32 iTurn);
 	void	AddDetail(int32 iTurn);
 	void	PaintShaped(int32 iTurn, const CPixels& cLeaves);
 	void	MarkLeaves(CPixels* pcPixels, const CTreeSeen& cSeen);

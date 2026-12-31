@@ -81,7 +81,6 @@ void CGrownTree::Free(void) { maiParts.Kill(); }
 const STreeKind* CGrownTree::GetKind(void) const { return mpsKind; }
 Ptr<CMeshGenerator> CGrownTree::GetTree(void) { return mpTree; }
 CStems* CGrownTree::GetStems(void) { return mpWoody.IsNull() ? NULL : mpWoody->GetStems(); }
-float32 CGrownTree::GetClump(void) { return mpWoody.IsNull() ? 0.0f : (float32)mpWoody->GetParameterValue(MTS_Joint) * TREE_CLUMP; }
 Ptr<CMesh> CGrownTree::GetMesh(void) { return mpMesh; }
 int32 CGrownTree::GetSeed(void) const { return (int32)msSettings.afValues[mpsKind->GetSetting(MTS_Seed, MPS_Seed)]; }
 bool CGrownTree::IsCoarse(void) const { return mbCoarse; }
@@ -90,6 +89,20 @@ bool CGrownTree::IsGrownFrom(const STreeKind* psKind, const STreeSettings* psSet
 int32 CGrownTree::GetPart(int32 iFace) { return maiParts.GetValue(iFace); }
 float32 CGrownTree::GetHigh(void) const { return mfHigh; }
 float32 CGrownTree::GetWide(void) const { return mfWide; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CGrownTree::GetClump(void)
+{
+	if (mpWoody.IsNull())
+	{
+		return 0.0f;
+	}
+	return (float32)mpWoody->GetParameterValue(MTS_Joint) * ((mpsKind->fClump != 0.0f) ? mpsKind->fClump : TREE_CLUMP);
+}
 
 
 //////////////////////////////////////////////////////////////////////////

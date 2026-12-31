@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TIDY_TIMES			3
 #define DARK_CRUMB			6
 #define WOOD_CRUMB			4
+#define LEAF_SPOT			6
 #define SPECK_TIMES			10		//Each takes what's now by the leaves that were found the last time.
 #define SETTLE_TIMES		2
 #define LEAST_PATCH			4		//Pixels of one tone.
@@ -1226,6 +1227,71 @@ void CTreePainter::DropCrumbs(int32 iTurn, int32 iTone, int32 iMost)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The other way round: a few pixels of leaf that are on a trunk or a branch, by themselves.  Each is to be painted as the wood next to it, once the detail's on, as that would
+// be another wherever there's one leaf fewer.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreePainter::FindSpots(CPixels* pcSpots, int32 iTurn)
+{
+	CTreeSeen			cSeen;
+	CMarks				cMarks;
+	SPoint				sNear;
+	const STreeSeen*	psNear;
+	const STreeSeen*	psWood;
+	int32				iAll;
+	int32				iWood;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	Look(&cSeen, iTurn);
+	cMarks.Init(msSize.x, msSize.y, false, false);
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			cMarks.Set(x, y, cSeen.Get(x, y).iTone >= 0);
+		}
+	}
+	for (const CPoints& cPatch : FindPatches(cMarks))
+	{
+		if (cPatch.Num() > LEAF_SPOT)
+		{
+			continue;
+		}
+		iAll = 0;
+		iWood = 0;
+		psWood = NULL;
+		for (const SPoint& s : cPatch)
+		{
+			for (i = 0; i < SIDES; i++)
+			{
+				sNear = s + gasAround[i];
+				psNear = &cSeen.Get(sNear.x, sNear.y);
+				if (psNear->iTone < 0)
+				{
+					iAll++;
+				}
+				if (psNear->iTone == TREE_TONE_WOOD)
+				{
+					iWood++;
+					psWood = psNear;
+				}
+			}
+		}
+		if ((psWood != NULL) && (iWood * 4 >= iAll * 3))
+		{
+			for (const SPoint& s : cPatch)
+			{
+				pcSpots->Set(s.x, s.y, mpcSheet->GetPaint(psWood->sSheet.x, psWood->sSheet.y));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Small leaves that are little enough lighter or darker than what they're on that the tones still show as they are, and then the shape of the whole.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1236,8 +1302,10 @@ void CTreePainter::AddDetail(int32 iTurn)
 	CPixels		cMarks;
 	CPixels		cLeaves;
 	CPixels		cLines;
+	CPixels		cSpots;
 
 	Look(&cSeen, iTurn);
+	FindSpots(&cSpots, iTurn);
 	mcRandom.Init((uint32)(5 + iTurn));
 	MarkLeaves(&cMarks, cSeen);
 	MarkRims(&cMarks, cSeen);
@@ -1245,6 +1313,10 @@ void CTreePainter::AddDetail(int32 iTurn)
 	cShaper.Shape(&cLeaves, &cLines, cSeen, cMarks, mcDrawn, mpsPaint, miHealth, iTurn);
 	PaintShaped(iTurn, cLeaves);
 	for (const SPixelOf<SPaint>& s : cLines)
+	{
+		mpcSheet->SetPaint(cSeen.Get(s.x, s.y).sSheet.x, cSeen.Get(s.x, s.y).sSheet.y, s.t);
+	}
+	for (const SPixelOf<SPaint>& s : cSpots)
 	{
 		mpcSheet->SetPaint(cSeen.Get(s.x, s.y).sSheet.x, cSeen.Get(s.x, s.y).sSheet.y, s.t);
 	}
