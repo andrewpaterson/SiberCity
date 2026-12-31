@@ -1,6 +1,6 @@
-Status: all four steps are built. Moving nearer to work (step 5) is built on the branch economy, not all checked and not on main
-Next: the checks of step 5 that are listed there, then main and master merged into economy
-Waiting on the user: whether step 5 goes on main and master, once it's checked
+Status: all five steps are built and measured; the fifth, moving nearer to work, is on the branch economy; not run on Windows yet
+Next: nothing
+Waiting on the user: whether step 5 goes on main and master
 
 SiberCity Economy Plan
 ======================
@@ -151,15 +151,22 @@ The user said yes to it on 2026-12-31: "Yes, people can move as their needs dict
 - Whoever lives alone goes there with a bag in the two days after. A family goes all at once if nobody in it works.
 - Mended on the way: a household could move to a home that was promised to somebody else, and whoever lived alone and
   owed rent by the day they were to move lost both the home and the post.
-- What it does, after two weeks: in city 6 people without work went from about 700 to 630 of 1,570, 62 had moved for work
-  and all of them still had it. In city 8 it's 221 of 1,209, and 13 had moved.
-- One in ten isn't reached in either, and moving can't do it. City 6 has some 80 empty posts and openings at a time for
-  630 people. In city 8 the corporations have nothing left to take anybody on with once the books are closed.
-- Checked: TestProceduralLib passes, and so did the first 55 of the 146 suites. Four weeks of cities 5 to 8 with the code before
-  the last mends: no household wrong and the money adds up. At work in week four 426, 409, 266 and 386, where it was 424, 367, 268
-  and 384.
-- Still to do: the other suites, TestCityDeciding, Threads, Drives and Hiring in Debug, ten weeks of cities 5 to 8, the big
-  city, and Windows. SiberCityLib's duplicated code was shared on main meanwhile, so the merge needs care.
+- People without work at first and after four weeks, and how many moved for a post and still had it:
+  - City 5: 51 and 49 of 1,074. 8 moved, and all of them had it.
+  - City 6: 683 and 618 of 1,568. 76 moved, and 75 had it.
+  - City 7: 62 and 56 of 783. 8 moved, and all of them had it.
+  - City 8: 241 and 221 of 1,207. 16 moved, and 14 had it.
+- One in ten isn't reached in cities 6 and 8, and moving can't do it. City 6 has some 80 empty posts and openings at a time
+  for 618 people. In city 8 the corporations have nothing left to take anybody on with once the books are closed.
+- Ten weeks: no household wrong, the money adds up and no city is in debt. In week ten 419, 427, 272 and 384 were at work in
+  cities 5 to 8 and 63, 82, 87 and 77 hungry. The cities had 713,000, 358,000, 758,000 and 233,000. City 6 takes in more
+  than it pays out from week eight on. City 8 still loses 6,000 a week.
+- The big city: 883 without work and 799 of 7,997 a week later. The tick at midnight in which people are taken on
+  takes 86 ms there, and the slowest of that week, which has nothing to do with it, 142.
+- The big city after four weeks: 3,022 at work and 489 hungry, where it was 2,947 and 544 with the code of the day before.
+  No household wrong, the money adds up, and the city takes in more than it pays out.
+- Checked with main and master of 2026-12-31 merged in: all 146 suites in Release, TestCityDeciding, Threads, Drives, Hiring,
+  Meals and Owners in Debug, and TestProceduralLib, on Linux in 64 bit. Not on Windows.
 
 Seen on the way
 ---------------
