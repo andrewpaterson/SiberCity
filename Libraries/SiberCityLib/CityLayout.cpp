@@ -899,3 +899,11 @@ int32 GetLotsApart(const SLayoutLot* psFirst, const SLayoutLot* psSecond)
 	return abs(psFirst->cRect.GetLeft() - psSecond->cRect.GetLeft()) + abs(psFirst->cRect.GetTop() - psSecond->cRect.GetTop());
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether shops and offices are most of what a district has.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsCommerce(ECityDistrict eDistrict) { return (eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce); }
+

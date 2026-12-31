@@ -471,41 +471,71 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
 {
-	const SGroupItem*	psItem;
-	SInt32Vec2			sFirst;
-	SInt32Vec2			sCell;
-	SInt32Vec2			sSize;
-	uint8				uiTurn;
-	bool				bPut;
-	int32				iStoreys;
-	int32				aiTops[PROP_GROUP_ITEMS];
-	int32				iHeight;
-	int32				iFoot;
-	int32				i;
-	int32				j;
+	SGroupGround	sGround;
+	SInt32Vec2		sFirst;
+	SInt32Vec2		sSize;
 
 	GetItemPlace(psGroup, 0, x, y, iWay, &sFirst, &sSize);
 	if (!mpcLayout->IsInside(sFirst.x, sFirst.y))
 	{
 		return false;
 	}
-	iStoreys = mpcBuildings->GetStoreys(sFirst.x, sFirst.y);
-	if (!IsOpenRoof(sFirst.x, sFirst.y, iStoreys))
+	sGround.iStoreys = mpcBuildings->GetStoreys(sFirst.x, sFirst.y);
+	sGround.uiLot = 0;
+	if (!IsOpenRoof(sFirst.x, sFirst.y, sGround.iStoreys))
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetStoreyHeight(sFirst.x, sFirst.y, iStoreys) + PROP_FOOT;
+	sGround.iHeight = mpcGrid->GetStoreyHeight(sFirst.x, sFirst.y, sGround.iStoreys);
+	return PutItems(psGroup, x, y, iWay, &sGround);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of a group's things may be on a game cell.  What's on another of the group is where that already is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsOpenFor(const SGroupItem* psItem, int32 x, int32 y, const SGroupGround* psGround)
+{
+	if (psGround->iStoreys > 0)
+	{
+		return IsOpenRoof(x, y, psGround->iStoreys);
+	}
+	return ((psItem->uiOn > 0) || IsOpenGround(x, y, psGround->uiLot)) && !(IsRooted(psItem->uiProp) && IsHardGround(mpcGrid->GetGroundKind(x, y))) && (mpcGrid->GetGroundHeight(x, y) == psGround->iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of a group's things that there's room for, some of them on others.  False if there isn't for its first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::PutItems(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay, const SGroupGround* psGround)
+{
+	const SGroupItem*	psItem;
+	SInt32Vec2			sCell;
+	SInt32Vec2			sSize;
+	uint8				uiTurn;
+	bool				bPut;
+	int32				aiTops[PROP_GROUP_ITEMS];
+	int32				iDesign;
+	int32				iFoot;
+	int32				i;
+	int32				j;
+
+	iDesign = ((psGround->iStoreys > 0) ? CH_RoofGroup : CH_GroundGroup) + CHANCE_DESIGN;
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
 		uiTurn = GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
-		iFoot = (psItem->uiOn == 0) ? iHeight : aiTops[psItem->uiOn - 1];
+		iFoot = (psItem->uiOn == 0) ? psGround->iHeight + PROP_FOOT : aiTops[psItem->uiOn - 1];
 		bPut = (iFoot != GROUP_NOT_PUT);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
-			bPut = bPut && IsOpenRoof(sCell.x + j % sSize.x, sCell.y + j / sSize.x, iStoreys);
+			bPut = bPut && IsOpenFor(psItem, sCell.x + j % sSize.x, sCell.y + j / sSize.x, psGround);
 		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_RoofGroup + CHANCE_DESIGN)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, iDesign)), uiTurn);
 		aiTops[i] = bPut ? iFoot + mpcGrid->GetPropTable()->Get(psItem->uiProp)->iHeight : GROUP_NOT_PUT;
 		if ((i == 0) && !bPut)
 		{
@@ -746,16 +776,10 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
 {
-	const SGroupItem*	psItem;
+	SGroupGround		sGround;
 	SInt32Vec2			sFirst;
 	SInt32Vec2			sCell;
 	SInt32Vec2			sSize;
-	size				uiLot;
-	uint8				uiTurn;
-	bool				bPut;
-	int32				aiTops[PROP_GROUP_ITEMS];
-	int32				iHeight;
-	int32				iFoot;
 	int32				i;
 	int32				j;
 
@@ -764,37 +788,20 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32
 	{
 		return false;
 	}
-	uiLot = mpcLayout->GetCell(sFirst.x, sFirst.y)->uiLot;
-	iHeight = mpcGrid->GetGroundHeight(sFirst.x, sFirst.y);
+	sGround.iStoreys = 0;
+	sGround.uiLot = mpcLayout->GetCell(sFirst.x, sFirst.y)->uiLot;
+	sGround.iHeight = mpcGrid->GetGroundHeight(sFirst.x, sFirst.y);
 	for (i = 0; psGroup->bWhole && (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
-			if (!IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot) || (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) != iHeight))
+			if (!IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, sGround.uiLot) || (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) != sGround.iHeight))
 			{
 				return false;
 			}
 		}
 	}
-	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
-	{
-		psItem = &psGroup->asItems[i];
-		uiTurn = GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
-		iFoot = (psItem->uiOn == 0) ? iHeight + PROP_FOOT : aiTops[psItem->uiOn - 1];
-		bPut = (iFoot != GROUP_NOT_PUT);
-		for (j = 0; j < sSize.x * sSize.y; j++)
-		{
-			//What's on another of the group is where that already is.
-			bPut = bPut && ((psItem->uiOn > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && !(IsRooted(psItem->uiProp) && IsHardGround(mpcGrid->GetGroundKind(sCell.x + j % sSize.x, sCell.y + j / sSize.x))) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
-		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_GroundGroup + CHANCE_DESIGN)), uiTurn);
-		aiTops[i] = bPut ? iFoot + mpcGrid->GetPropTable()->Get(psItem->uiProp)->iHeight : GROUP_NOT_PUT;
-		if ((i == 0) && !bPut)
-		{
-			return false;
-		}
-	}
-	return true;
+	return PutItems(psGroup, x, y, iWay, &sGround);
 }
 

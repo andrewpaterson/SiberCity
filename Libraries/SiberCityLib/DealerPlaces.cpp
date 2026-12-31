@@ -75,6 +75,28 @@ static bool AreLotsBeside(SLayoutLot* psLot, SLayoutLot* psOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What any showroom's lot is worth more for: that shops are to be there already, or nothing is, and that its front's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetShopWorth(const SLayoutLot* psLot) { return ((psLot->eUse == LU_Shops) ? 80 : ((psLot->eUse == LU_Vacant) ? 40 : 0)) + (IsSeenSide(psLot->eFront) ? 80 : 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeShowroom(SLayoutLot* psLot, EDealer eDealer)
+{
+	psLot->eUse = LU_Shops;
+	psLot->eKind = BK_Showroom;
+	psLot->iStoreys = 2;
+	psLot->eDealer = eDealer;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How good a lot is for one, with the car park beside it: a shop's that's seen from the front and has its cars on the same street.  A cheap
 // one isn't among the best shops.
 //
@@ -86,10 +108,9 @@ static int32 GetDealerWorth(CCityLayout* pcLayout, SLayoutLot* psLot, SLayoutLot
 
 	eDistrict = pcLayout->GetDistrictOf(psLot);
 	iWorth = Lesser(psPark->cRect.GetWidth() * psPark->cRect.GetHeight(), DEALER_PARK_MOST) / 4;
-	iWorth += (psLot->eUse == LU_Shops) ? 80 : ((psLot->eUse == LU_Vacant) ? 40 : 0);
-	iWorth += IsSeenSide(psLot->eFront) ? 80 : 0;
+	iWorth += GetShopWorth(psLot);
 	iWorth += (psLot->eFront == psPark->eFront) ? 60 : 0;
-	iWorth += (((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce)) == (eDealer == DL_Smart)) ? 60 : 0;
+	iWorth += (IsCommerce(eDistrict) == (eDealer == DL_Smart)) ? 60 : 0;
 	return iWorth;
 }
 
@@ -160,10 +181,7 @@ static void PlaceCarDealer(CCityLayout* pcLayout, EDealer eDealer)
 	}
 	if (psBest != NULL)
 	{
-		psBest->eUse = LU_Shops;
-		psBest->eKind = BK_Showroom;
-		psBest->iStoreys = 2;
-		psBest->eDealer = eDealer;
+		MakeShowroom(psBest, eDealer);
 		psBestPark->eDealer = eDealer;
 	}
 }
@@ -243,9 +261,8 @@ static int32 GetScooterShopWorth(CCityLayout* pcLayout, SLayoutLot* psLot, int32
 	eDistrict = pcLayout->GetDistrictOf(psLot);
 	iWorth = 1 + Lesser(iRoom, SCOOTER_SHOP_PLACES) * 60;
 	iWorth += (psLot->eFrontRoad == CG_Arterial) ? 200 : 0;
-	iWorth += (psLot->eUse == LU_Shops) ? 80 : ((psLot->eUse == LU_Vacant) ? 40 : 0);
-	iWorth += IsSeenSide(psLot->eFront) ? 80 : 0;
-	iWorth += ((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce)) ? 0 : 40;		//Where those live who'd go by scooter.
+	iWorth += GetShopWorth(psLot);
+	iWorth += IsCommerce(eDistrict) ? 0 : 40;		//Where those live who'd go by scooter.
 	return iWorth;
 }
 
@@ -284,10 +301,7 @@ void PlaceScooterShops(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CGround
 		}
 		if (psBest != NULL)
 		{
-			psBest->eUse = LU_Shops;
-			psBest->eKind = BK_Showroom;
-			psBest->iStoreys = 2;
-			psBest->eDealer = DL_Scooters;
+			MakeShowroom(psBest, DL_Scooters);
 		}
 	}
 	pcLayout->SetDistricts();		//How many storeys each has.

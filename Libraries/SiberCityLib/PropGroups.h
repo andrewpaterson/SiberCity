@@ -76,6 +76,15 @@ static_assert((int32)GP_Max <= (int32)LU_Max, "A group's weights are by ELotUse 
 #define GROUP_WAYS			4
 
 
+//What a group's put on: a roof, or a lot's ground.
+struct SGroupGround
+{
+	int32	iStoreys;	//Under the roof.  0 for the ground.
+	size	uiLot;		//The only one that it may be on, on the ground.
+	int32	iHeight;	//The top of it.
+};
+
+
 //Puts groups of things on a city's roofs and on its open ground, so that machines, tanks and aerials stand together with bare
 //roof between, and a yard has what belongs in it.
 class CPropGroups
@@ -98,6 +107,8 @@ protected:
 	int32			PickWay(int32 x, int32 y, int32 iChance);
 	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);
 	bool			PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay);
+	bool			IsOpenFor(const SGroupItem* psItem, int32 x, int32 y, const SGroupGround* psGround);
+	bool			PutItems(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay, const SGroupGround* psGround);
 	void			FitGround(SLayoutLot* psLot);
 	void			FitSquare(SLayoutLot* psLot);
 	bool			PutOnSquare(const SPropGroup* psGroup, SLayoutLot* psLot, int32 iChance);

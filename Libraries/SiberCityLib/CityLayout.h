@@ -260,6 +260,7 @@ extern const char* const	gaszDistrictNames[];
 extern const char* const	gaszLotUseNames[];
 
 
+bool	IsCommerce(ECityDistrict eDistrict);
 int32	GetLotsApart(const SLayoutLot* psFirst, const SLayoutLot* psSecond);
 
 

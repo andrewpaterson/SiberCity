@@ -916,7 +916,7 @@ void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFea
 
 	iAlong = (!IsAlongX(eKerb) ? x : y) + eKerb * 5;
 	eDistrict = GetDistrictBehind(x, y, eKerb);
-	uiWhere = ((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce)) ? KP_Busy : KP_Quiet;
+	uiWhere = IsCommerce(eDistrict) ? KP_Busy : KP_Quiet;
 	psLot = GetLotBehind(x, y, GetOppositeSide(eKerb));
 	uiWhere = ((psLot != NULL) && (psLot->eDealer == DL_Scooters)) ? KP_ForSale : uiWhere;
 

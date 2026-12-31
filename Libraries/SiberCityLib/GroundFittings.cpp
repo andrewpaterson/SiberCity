@@ -392,7 +392,7 @@ EBankFace CGroundFittings::GetBankFace(int32 x, int32 y)
 	{
 		return BF_Concrete;
 	}
-	if ((psLot->eUse != LU_Park) && (psLot->eUse != LU_Vacant) && ((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce) || (eDistrict == CD_Industry)))
+	if ((psLot->eUse != LU_Park) && (psLot->eUse != LU_Vacant) && (IsCommerce(eDistrict) || (eDistrict == CD_Industry)))
 	{
 		return BF_Concrete;
 	}
