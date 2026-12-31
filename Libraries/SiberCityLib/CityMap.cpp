@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
+#include "CardText.h"
 #include "GangNames.h"
 #include "CityMap.h"
 #include "ColourPicture.h"
@@ -506,5 +507,99 @@ Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 i
 	}
 	pImage->Changed();
 	return pImage;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The name that's nearest to how much of a layer there is, as its key has them.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* GetLayerAmountName(int32 iAmount)
+{
+	size	uiNearest;
+	size	ui;
+
+	uiNearest = 0;
+	for (ui = 1; ui < NUM_ROWS(gasLayerKeys); ui++)
+	{
+		if (abs(gasLayerKeys[ui].iAmount - iAmount) < abs(gasLayerKeys[uiNearest].iAmount - iAmount))
+		{
+			uiNearest = ui;
+		}
+	}
+	return gasLayerKeys[uiNearest].szName;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A line or a station is what's seen from above, whatever's under it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendMapPlace(CChars* pszDest, CCityLayout* pcLayout, SInt32Vec2 sCell)
+{
+	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
+	ELineKind		eLine;
+
+	eLine = GetMapLine(pcLayout, sCell.x, sCell.y);
+	psCell = pcLayout->GetCell(sCell.x, sCell.y);
+	psLot = pcLayout->GetLotAt(sCell.x, sCell.y);
+	if (IsInStation(pcLayout, sCell.x, sCell.y))
+	{
+		AppendCapital(pszDest, "train station");
+	}
+	else if (eLine != LK_None)
+	{
+		AppendCapital(pszDest, gasLineKinds[eLine].szName);
+	}
+	else if (psCell->uiGround != CG_Lot)
+	{
+		AppendCapital(pszDest, ((psCell->uiMarks & LAYOUT_CROSSING) != 0) ? "crossing" : gaszKeyNames[psCell->uiGround]);
+	}
+	else if (psLot == NULL)
+	{
+		AppendCapital(pszDest, gaszLotUseNames[LU_Vacant]);
+	}
+	else
+	{
+		AppendCapital(pszDest, gaszLotUseNames[psLot->eUse]);
+		if (psLot->iStoreys > 0)
+		{
+			pszDest->Append(", ")->Append(psLot->iStoreys)->Append((psLot->iStoreys == 1) ? " storey" : " storeys");
+		}
+		if (psLot->uiDistrict != CITY_NONE)
+		{
+			pszDest->Append("\n");
+			AppendCapital(pszDest, gaszDistrictNames[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendCityMapTip(CChars* pszDest, CCityLayout* pcLayout, SInt32Vec2 sCell, ECityMapColours eColours, CCityLayers* pcLayers)
+{
+	uint8	uiGang;
+
+	if (pcLayout->GetCell(sCell.x, sCell.y) == NULL)
+	{
+		return;
+	}
+	AppendMapPlace(pszDest, pcLayout, sCell);
+	if (eColours == CMC_Gangs)
+	{
+		uiGang = pcLayers->GetGang(sCell);
+		pszDest->Append((uiGang < GANG_NAMES) ? "\nStreets of the " : "\nNobody's streets")->Append((uiGang < GANG_NAMES) ? gasGangNames[uiGang].szName : "");
+	}
+	else if (IsLayerMap(eColours))
+	{
+		pszDest->Append("\n")->Append(gaszMapColourNames[eColours])->Append(": ");
+		pszDest->Append(GetLayerAmountName(pcLayers->Get(gasLayerColours[eColours - CMC_Traffic].uiLayer, sCell)));
+	}
 }
 

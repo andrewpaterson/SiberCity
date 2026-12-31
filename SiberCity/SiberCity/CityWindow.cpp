@@ -31,6 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/TrueTypeFontFactory.h"
 #include "WindowLib/ClearCanvasDraw.h"
 #include "WindowLib/JewelTheme.h"
+#include "WindowLib/ToolTips.h"
 #include "AreaCanvasDraw.h"
 #include "CityWindow.h"
 #include "CityWindowTick.h"
@@ -112,6 +113,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mpTheme = CJewelTheme::CreateDarkTheme(mpWindow, pFontColours);
 		pBackground->SetColour(mpTheme->GetColour(TC_Panel));
 
+		mpWindow->SetToolTips(OTMalloc<CToolTips>(mpWindow, mpTheme));
 		AddComponents(pFontColours, pFontFamily);
 		StartCity();
 		if (msOptions.iWho >= 0)
@@ -311,6 +313,7 @@ bool CCityWindow::Run(void)
 	if (mbInputs)
 	{
 		mpWindow->SetComponentInput(NULL);
+		mpWindow->SetToolTips(NULL);
 	}
 	return mbValid;
 }

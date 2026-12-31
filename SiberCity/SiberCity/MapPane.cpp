@@ -40,6 +40,8 @@ void CMapPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, CCityView* p
 	CGridContainer::Init(pWindow);
 	mpcView = pcView;
 	mpcChoice = pcChoice;
+	mpcCity = NULL;
+	mpcLayers = NULL;
 	msPressed.Init(0, 0);
 	msDown.Init(0, 0);
 	mbDragged = false;
@@ -70,6 +72,8 @@ void CMapPane::Class(void)
 	M_Pointer(mpLevelsDraw);
 	U_Pointer(mpcView);
 	U_Pointer(mpcChoice);
+	U_Pointer(mpcCity);
+	U_Pointer(mpcLayers);
 	U_Data(SInt32Vec2, msPressed);
 	U_Data(SInt32Vec2, msDown);
 	U_Bool(mbDragged);
@@ -128,6 +132,8 @@ void CMapPane::AddLevels(Ptr<CWindowTheme> pTheme)
 void CMapPane::Forget(void)
 {
 	mbDrawn = false;
+	mpcCity = NULL;
+	mpcLayers = NULL;
 	mpMapDraw->Forget();
 }
 void CMapPane::SetColours(ECityMapColours eColours)
@@ -137,6 +143,29 @@ void CMapPane::SetColours(ECityMapColours eColours)
 }
 ECityMapColours CMapPane::GetColours(void) { return meColours; }
 bool CMapPane::IsDrawn(void) { return mbDrawn; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's under the pointer, a pixel of the map to a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CMapPane::GetToolTip(CChars* pszDest)
+{
+	SInt32Vec2	sPointer;
+	SInt32Vec2	sCell;
+
+	if ((mpcCity == NULL) || mpWindow->GetFocus().IsNull() || !mpWindow->GetFocus()->IsMouseOver(&mpMap))
+	{
+		return CGridContainer::GetToolTip(pszDest);
+	}
+	sPointer = mpWindow->GetFocus()->GetPointer();
+	sCell = mpMapDraw->GetScroll();
+	sCell.x += sPointer.x - mpMap->GetPosition().x;
+	sCell.y += sPointer.y - mpMap->GetPosition().y;
+	AppendCityMapTip(pszDest, mpcCity->GetLayout(), sCell, meColours, mpcLayers);
+	return !pszDest->Empty();
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -151,6 +180,8 @@ void CMapPane::Show(CCity* pcCity, CCityLayers* pcLayers)
 
 	muiChanges = GetCityMapChanges(meColours, pcLayers);
 	mbDrawn = true;
+	mpcCity = pcCity;
+	mpcLayers = pcLayers;
 	pImage = DrawCityMap(pcCity->GetLayout(), meColours, 1, LT_Transient, pcLayers);
 	mpMapDraw->SetCel(OTMalloc<CImageCel>(CImageColourConverter::ConvertColour(LT_Transient, pImage, mpWindow->GetColourOrder())));
 	mpMap->Invalidate();

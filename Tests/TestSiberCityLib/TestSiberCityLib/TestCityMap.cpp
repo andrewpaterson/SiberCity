@@ -23,6 +23,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/PNGReader.h"
 #include "SupportLib/PNGWriter.h"
+#include "SiberCityLib/CardText.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "TestLib/Assert.h"
@@ -279,6 +281,101 @@ void TestCityMapSheet(void)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertMapTip(const char* szExpected, CCity* pcCity, CCityLayers* pcLayers, SInt32Vec2 sCell, ECityMapColours eColours)
+{
+	CChars	szTip;
+
+	szTip.Init();
+	AppendCityMapTip(&szTip, pcCity->GetLayout(), sCell, eColours, pcLayers);
+	AssertString(szExpected, szTip.Text());
+	szTip.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A lot says what it is, how high and in what, a street what it is, and a layer how much of it there is.  Everywhere in the city
+// says something.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMapTips(void)
+{
+	CCity			cCity;
+	CCityLayers		cLayers;
+	CCityLayout*	pcLayout;
+	CChars			szTip;
+	SLayoutLot*		psLot;
+	SInt32Vec2		sCell;
+	int32			iLots;
+	int32			iSilent;
+	bool			bStreet;
+	bool			bPavement;
+	bool			bLot;
+
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	cLayers.Init();
+	cLayers.Make(&cCity);
+	pcLayout = cCity.GetLayout();
+	iLots = 0;
+	iSilent = 0;
+	bStreet = false;
+	bPavement = false;
+	for (sCell.y = 0; sCell.y < pcLayout->GetDepth(); sCell.y++)
+	{
+		for (sCell.x = 0; sCell.x < pcLayout->GetWidth(); sCell.x++)
+		{
+			szTip.Init();
+			AppendCityMapTip(&szTip, pcLayout, sCell, CMC_District, &cLayers);
+			iSilent += szTip.Empty() ? 1 : 0;
+			bStreet = bStreet || szTip.Equals("Street");
+			bPavement = bPavement || szTip.Equals("Pavement");
+			bLot = szTip.StartsWith("Apartments, ");
+			szTip.Kill();
+			psLot = pcLayout->GetLotAt(sCell.x, sCell.y);
+			if (!bLot || (psLot->uiDistrict == CITY_NONE))
+			{
+				continue;
+			}
+			iLots++;
+			if (iLots == 1)
+			{
+				szTip.Init("Apartments, ");
+				szTip.Append(psLot->iStoreys)->Append((psLot->iStoreys == 1) ? " storey\n" : " storeys\n");
+				AppendCapital(&szTip, gaszDistrictNames[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind]);
+				AssertMapTip(szTip.Text(), &cCity, &cLayers, sCell, CMC_District);
+				AssertMapTip(szTip.Text(), &cCity, &cLayers, sCell, CMC_Use);
+
+				cLayers.SetGang(sCell, 0);
+				szTip.Append("\nStreets of the Copper Dogs");
+				AssertMapTip(szTip.Text(), &cCity, &cLayers, sCell, CMC_Gangs);
+				szTip.Kill();
+			}
+		}
+	}
+	AssertInt(0, iSilent);
+	AssertTrue(iLots > 0);
+	AssertTrue(bStreet);
+	AssertTrue(bPavement);
+	AssertMapTip("", &cCity, &cLayers, SInt32Vec2(-1, 5), CMC_District);
+	AssertMapTip("", &cCity, &cLayers, SInt32Vec2(5, pcLayout->GetDepth()), CMC_Traffic);
+
+	//Nothing's happened in it yet.
+	sCell.Init(0, pcLayout->GetRoads()->Get(0)->cRect.GetTop() + gasRoadKinds[CG_Arterial].iPavement);
+	szTip.Init();
+	AppendCityMapTip(&szTip, pcLayout, sCell, CMC_Crime, &cLayers);
+	AssertTrue(szTip.EndsWith("\nCrime: none"));
+	szTip.Kill();
+	cLayers.Kill();
+	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //////////////////////////////////////////////////////////////////////////
 void TestCityMap(void)
 {
@@ -293,6 +390,7 @@ void TestCityMap(void)
 	TestCityMapPictures();
 	TestCityMapKeys();
 	TestCityMapLandmarks();
+	TestCityMapTips();
 	TestCityMapSheet();
 
 	ImageChannelDescriptorKill();

@@ -37,7 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //The city's map with a gauge of its levels beside it.  A press on the map takes the view there, and nobody's followed any longer, and dragging takes it
-//along.  The gauge is pressed or dragged to show more or fewer levels, as the mouse's wheel does over either.
+//along.  The pointer resting on it says what's there.  The gauge is pressed or dragged to show more or fewer levels, as the mouse's wheel does over either.
 class CMapPane : public CGridContainer
 {
 CONSTRUCTABLE(CMapPane);
@@ -49,6 +49,8 @@ protected:
 	Ptr<CLevelsCanvasDraw>	mpLevelsDraw;
 	CCityView*				mpcView;		//These two are the window's, that has this.
 	CCityChoice*			mpcChoice;
+	CCity*					mpcCity;		//What the map's of, or NULL while there's none.
+	CCityLayers*			mpcLayers;
 	SInt32Vec2				msPressed;		//Where the map was scrolled to when a drag began there, as it may go along while it's dragged over.
 	SInt32Vec2				msDown;			//Where in the canvas the press was,
 	bool					mbDragged;		//and whether the pointer's gone from there.
@@ -69,6 +71,7 @@ public:
 
 	ECityMapColours	GetColours(void);
 	bool			IsDrawn(void);
+	bool			GetToolTip(CChars* pszDest) override;
 
 	void			MapPressed(int x, int y);
 	void			MapDragged(int x, int y);
