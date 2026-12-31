@@ -184,6 +184,7 @@
     <ClCompile Include="TestStreetAir.cpp" />
     <ClCompile Include="TestCityAir.cpp" />
     <ClCompile Include="TestWindArrows.cpp" />
+    <ClCompile Include="TestCellLines.cpp" />
     <ClCompile Include="TestCitySmoke.cpp" />
     <ClCompile Include="TestLiveFlames.cpp" />
     <ClCompile Include="TestCandleFlames.cpp" />

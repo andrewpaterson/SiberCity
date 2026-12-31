@@ -1086,6 +1086,9 @@
     <ClCompile Include="WindArrows.cpp">
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClCompile>
+    <ClCompile Include="CellLines.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
     <ClCompile Include="CityChoice.cpp">
       <Filter>Source\View</Filter>
     </ClCompile>
@@ -2016,6 +2019,9 @@
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClInclude>
     <ClInclude Include="WindArrows.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="CellLines.h">
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClInclude>
     <ClInclude Include="CityChoice.h">

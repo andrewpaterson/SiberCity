@@ -39,6 +39,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"M: map's colours.\n" \
 	"N: new city.\n" \
 	"W: the wind.  Orange is stirred by traffic.\n" \
+	"C: the cells.  Green can be stood at, red is\n" \
+	"solid, yellow's a door, grey has no room.\n" \
 	"Space: stop time.   + and -: its speed.\n" \
 	"H: show or hide this."
 
@@ -50,7 +52,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_PANES_BELONGINGS_WIDTH	480
 #define CITY_PANES_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
 #define CITY_PANES_KEYS_WIDTH			340
-#define CITY_PANES_KEYS_HEIGHT			500
+#define CITY_PANES_KEYS_HEIGHT			536
 #define CITY_PANES_DEATHS_WIDTH		300
 
 

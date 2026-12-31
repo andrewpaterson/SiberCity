@@ -394,7 +394,7 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	do
 	{
 		cScene.FindMovers(pArea, &pSimulation, iMilliseconds);
-		cScene.Draw(pArea, &pSimulation, iMilliseconds, 1.0f, false);
+		cScene.Draw(pArea, &pSimulation, iMilliseconds, 1.0f, false, false);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)

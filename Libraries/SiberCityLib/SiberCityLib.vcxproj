@@ -188,6 +188,7 @@
     <ClCompile Include="CityAir.cpp" />
     <ClCompile Include="StreetAir.cpp" />
     <ClCompile Include="WindArrows.cpp" />
+    <ClCompile Include="CellLines.cpp" />
     <ClCompile Include="CityFires.cpp" />
     <ClCompile Include="CitySmoke.cpp" />
     <ClCompile Include="CityWind.cpp" />
@@ -488,6 +489,7 @@
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />
+    <ClInclude Include="CellLines.h" />
     <ClInclude Include="CityFires.h" />
     <ClInclude Include="CitySmoke.h" />
     <ClInclude Include="CityWind.h" />

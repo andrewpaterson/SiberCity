@@ -47,6 +47,7 @@ void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pc
 	mcSmokeSources.AddRooms(pcPeople);
 	mcSmoke.Init(&mcSmokeSources);
 	mbArrows = false;
+	mbLines = false;
 }
 
 
@@ -57,6 +58,11 @@ void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pc
 //////////////////////////////////////////////////////////////////////////
 void CAreaScene::Kill(void)
 {
+	if (mbLines)
+	{
+		mcLines.Kill();
+		mbLines = false;
+	}
 	if (mbArrows)
 	{
 		mcArrows.Kill();
@@ -88,6 +94,10 @@ void CAreaScene::Find(Ptr<CCityArea> pArea, CCity* pcCity, CCityThreads* pcThrea
 	mcFans.Find(pArea, pcCity->GetFans());
 	mcSways.Find(pArea, pcThreads);
 	mcPanes.Find(pArea, pcThreads);
+	if (mbLines)
+	{
+		mcLines.Forget();
+	}
 }
 
 
@@ -113,9 +123,10 @@ void CAreaScene::FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation,
 // What moves has been found, and is so much of the way (fPart) to where it was.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind)
+void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind, bool bCells)
 {
 	CCityBehaviour*	pcPeople;
+	CAreaOver*		pcOver;
 	int32			iStep;
 
 	iStep = (int32)(iMilliseconds / SCENE_STEP);
@@ -130,18 +141,28 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 	mcMarks.Find(pArea, pcSimulation, &mcMovers);
 	mcPanes.Choose(pcSimulation, iStep, &mcMarks, &mcMarks);
 	mcSmoke.Find(&pArea, &mcAir, iMilliseconds, &mcPanes, mcMovers.GetProps()->GetFlames());
-	if (!bWind)
+	pcOver = &mcSmoke;
+	if (bCells)
 	{
-		pArea->Draw(&mcSmoke);
-		return;
+		if (!mbLines)
+		{
+			mcLines.Init(mpcGrid, pcSimulation->GetWays());
+			mbLines = true;
+		}
+		mcLines.Find(&pArea, pcOver);
+		pcOver = &mcLines;
 	}
-	if (!mbArrows)
+	if (bWind)
 	{
-		mcArrows.Init(mpcGrid, &mcAir);
-		mbArrows = true;
+		if (!mbArrows)
+		{
+			mcArrows.Init(mpcGrid, &mcAir);
+			mbArrows = true;
+		}
+		mcArrows.Find(&pArea, iMilliseconds, pcOver);
+		pcOver = &mcArrows;
 	}
-	mcArrows.Find(&pArea, iMilliseconds, &mcSmoke);
-	pArea->Draw(&mcArrows);
+	pArea->Draw(pcOver);
 }
 
 

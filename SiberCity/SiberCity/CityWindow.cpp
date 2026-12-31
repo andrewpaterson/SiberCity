@@ -75,6 +75,7 @@ void CCityWindow::Init(void)
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
 	mbWind = false;
+	mbCells = false;
 	mbBoard = false;
 	mbValid = false;
 	mbInputs = false;
@@ -212,6 +213,7 @@ void CCityWindow::AddKeys(void)
 	pCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
 	pCorners->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
 	pCorners->AddInputAction(IAF_KeyDown, "W", this, &CCityWindow::WindKey);
+	pCorners->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::CellsKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
 	pCorners->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
@@ -251,6 +253,7 @@ void CCityWindow::Class(void)
 	U_Data(SInt32Vec2, msPressedMiddle);
 	U_Data(SInt32Vec2, msPressedOffset);
 	U_Bool(mbWind);
+	U_Bool(mbCells);
 	U_Bool(mbBoard);
 	U_Bool(mbMade);
 	U_Enum(meStart);
@@ -466,7 +469,7 @@ void CCityWindow::DrawArea(bool bFind)
 	{
 		FindMovers();
 	}
-	mcScene.Draw(mpArea, &mpSimulation, mcClock.GetAnimated(), mcClock.GetPart(), mbWind);
+	mcScene.Draw(mpArea, &mpSimulation, mcClock.GetAnimated(), mcClock.GetPart(), mbWind, mbCells);
 	mcClock.SetDrawn();
 	mpAreaCanvas->Invalidate();
 }
@@ -1235,6 +1238,17 @@ void CCityWindow::BeginNowKey(SComponentInputEvent* psEvent) { miToPass = (meSta
 void CCityWindow::WindKey(SComponentInputEvent* psEvent)
 {
 	mbWind = !mbWind;
+	DrawArea(true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::CellsKey(SComponentInputEvent* psEvent)
+{
+	mbCells = !mbCells;
 	DrawArea(true);
 }
 
