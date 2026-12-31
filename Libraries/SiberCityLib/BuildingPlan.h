@@ -153,4 +153,3 @@ protected:
 
 
 #endif // __BUILDING_PLAN_H__
-

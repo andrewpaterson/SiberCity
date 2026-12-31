@@ -22,7 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/CitySmoke.h"
+#include "SiberCityLib/SmokeSources.h"
 #include "TestCityHelpers.h"
 #include "SiberCityLib/WindowOpening.h"
 
@@ -196,7 +196,7 @@ static void TestStreetFansOn(CCitySimulation* pcSimulation)
 static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CCityBehaviour*	pcPeople;
-	CCitySmoke		cSmoke;
+	CSmokeSources	cSources;
 	SSmokeSource*	psSource;
 	SCityFan*		psFan;
 	uint32			uiFan;
@@ -220,12 +220,12 @@ static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 	}
 	AssertTrue(pcPeople->GetFans()->IsOn(uiFan));
 
-	cSmoke.Init(pcCity->GetGrid());
-	cSmoke.AddRooms(pcPeople);
+	cSources.Init(pcCity->GetGrid());
+	cSources.AddRooms(pcPeople);
 	iVents = 0;
-	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	for (ui = 0; ui < cSources.NumSources(); ui++)
 	{
-		psSource = cSmoke.GetSource(ui);
+		psSource = cSources.GetSource(ui);
 		if ((psSource->uiExit == RE_Fan) && (psSource->uiWhich == uiFan))
 		{
 			iVents++;
@@ -235,7 +235,7 @@ static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 		}
 	}
 	AssertInt(1, iVents);
-	cSmoke.Kill();
+	cSources.Kill();
 
 	for (i = 0; i < 2; i++)
 	{

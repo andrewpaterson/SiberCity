@@ -2,20 +2,20 @@
 
 Copyright (c) 2026 Andrew Paterson
 
-This file is part of The Codaphela Project: Codaphela SiberCity
+This file is part of The Codaphela Project: Codaphela SiberCityLib
 
-Codaphela SiberCity is free software: you can redistribute it and/or modify
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
 it under the terms of the GNU Lesser General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
-Codaphela SiberCity is distributed in the hope that it will be useful,
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU Lesser General Public License for more details.
 
 You should have received a copy of the GNU Lesser General Public License
-along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
@@ -23,27 +23,22 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityFires.h"
 #include "CityNumbers.h"
-#include "CitySmoke.h"
+#include "CityWind.h"
 #include "PropPictures.h"
 #include "WindowOpening.h"
+#include "SmokeSources.h"
 
 
-#define ROOM_SMOKE_CEILING	(2 * PATTERN_SIZE - 2)	//Fine cells over a room's floor that smoke stays under,
-#define ROOM_FAN_MIDDLE		PATTERN_SIZE			//and that the middle of a fan in a wall is.
+#define SMOKE_ROOFS_ONE_IN	3		//How many of the vents on roofs steam.
+
+#define ROOM_FAN_MIDDLE		PATTERN_SIZE			//Fine cells over a room's floor that the middle of a fan in a wall is.
 #define ROOM_FAN_RADIUS		1.8f					//Fine cells from there that its hole goes.
 #define ROOM_VENT_RADIUS	1.6f					//The same for the top of a vent on a roof.
 #define ROOM_OPENING_EDGE	0.85f					//How much of the way to the edge of an opening the middle of a puff may be.
 #define ROOM_EXIT_IN		0.3f					//Metres from a wall that it goes out through, and
 #define ROOM_EXIT_OUT		0.25f					//from the other side of it that it's first seen in the street.
-#define ROOM_EXIT_NEAR		0.35f					//Metres from there that it's as good as out.
-#define ROOM_WINDOW_DRAWS	0.55f					//Metres a second that it goes to an open window by,
-#define ROOM_FAN_DRAWS		1.2f					//and to a fan that's on.
-#define ROOM_DRAWS_FROM		0.9f					//Seconds until it goes as fast as that.
-#define ROOM_SPREADS		0.18f					//Metres a second that it spreads below a ceiling by.
-#define ROOM_SMOKE_ASKS		100						//Milliseconds until a puff asks again.
 #define ROOM_AIRS_FROM		0.04f					//How smoky a room is from where that's seen in the street, and
 #define ROOM_AIRS_FULL		0.6f					//where there's as much of it as there can be.
-#define ROOM_BLOCK			16						//Game cells along each side of a block.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -87,10 +82,165 @@ SFloat32Vec3 SSmokeSpread::GetAt(uint32 uiOwn) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The street's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSmokeSources::Init(CCityGrid* pcGrid, bool bBlack)
+{
+	int32	x;
+	int32	y;
+
+	mpcGrid = pcGrid;
+	mpcPeople = NULL;
+	mbBlack = bBlack;
+	masSources.Init();
+	mauiFirst.Init();
+	msBlocks.Init(0, 0);
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			FindSources(x, y);
+		}
+	}
+	muiStreet = masSources.NumElements();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CSmokeSources::Kill(void)
+{
+	mauiFirst.Kill();
+	masSources.Kill();
+	mpcPeople = NULL;
+	mpcGrid = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The street's vents, some of the roofs', and the uppermost piece of each chimney.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSmokeSources::FindSources(int32 x, int32 y)
+{
+	SSmokeSource		sSource;
+	SCityProp*			psProps;
+	const SPropShape*	psShape;
+	SInt32Vec3			sPlace;
+	SInt32Vec3			sTop;
+	size				uiProps;
+	size				ui;
+	size				uiOver;
+	ESmokeKind			eKind;
+	bool				bUnder;
+
+	uiProps = mpcGrid->GetProps(x, y, &psProps);
+	for (ui = 0; ui < uiProps; ui++)
+	{
+		sSource.uiOwn = GetOwnNumber((uint16)x, (uint16)y, psProps[ui].uiLevel);
+		eKind = FindKind(x, y, &psProps[ui], sSource.uiOwn);
+		if (eKind == SO_Max)
+		{
+			continue;
+		}
+		psShape = mpcGrid->GetPropTable()->Get(psProps[ui].uiProp);
+		sPlace = mpcGrid->GetPropPlace(x, y, &psProps[ui]);
+		sTop = GetTop(psShape, GetPropTurn(&psProps[ui]));
+		bUnder = false;
+		for (uiOver = 0; (eKind == SO_White) && (uiOver < uiProps); uiOver++)
+		{
+			bUnder |= (psProps[uiOver].uiProp == PR_Chimney) && (mpcGrid->GetPropPlace(x, y, &psProps[uiOver]).z >= sPlace.z + psShape->iHeight);
+		}
+		if (!bUnder)
+		{
+			sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
+			sSource.sPlace.z += GetSmokeKind((uint8)eKind)->fOver;
+			sSource.sSpread.Init();
+			sSource.uiX = (uint16)x;
+			sSource.uiY = (uint16)y;
+			sSource.uiLevel = psProps[ui].uiLevel;
+			sSource.uiKind = (uint8)eKind;
+			sSource.uiPad = 0;
+			sSource.uiFire = GetFireNumber(mpcGrid, x, y, &psProps[ui]);
+			sSource.uiRoom = CITY_NONE;
+			sSource.uiExit = RE_None;
+			sSource.uiWhich = 0;
+			sSource.uiNext = SMOKE_SOURCE_NONE;
+			SetSourceApart(&sSource);
+			masSources.Add(&sSource);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SO_Max if nothing comes out of it.
+//
+//////////////////////////////////////////////////////////////////////////
+ESmokeKind CSmokeSources::FindKind(int32 x, int32 y, const SCityProp* psProp, uint32 uiOwn)
+{
+	switch (psProp->uiProp)
+	{
+	case PR_SteamVent:
+		return SO_Steam;
+
+	case PR_RoofVent:
+		return (uiOwn % SMOKE_ROOFS_ONE_IN == 0) ? SO_Steam : SO_Max;
+
+	case PR_Chimney:
+		return SO_White;
+
+	case PR_OilDrum:
+		switch (GetFire(mpcGrid, x, y, psProp))
+		{
+		case CF_Wood:
+			return SO_Wood;
+
+		case CF_Oil:
+			return mbBlack ? SO_Oil : SO_Wood;
+
+		default:
+			return SO_Max;
+		}
+
+	default:
+		return SO_Max;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's its own of how it steams or smokes.  Each part of that goes its own way, so that a small one may be tall, and a large one
+// thin.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSmokeSources::SetSourceApart(SSmokeSource* psSource)
+{
+	const SSmokeKind*	psKind;
+	float32				fLarge;
+
+	psKind = GetSmokeKind(psSource->uiKind);
+	fLarge = GetSmokePart(psSource->uiOwn, 1);
+	fLarge = fLarge * fLarge * fLarge;
+	psSource->fSize = psKind->fSmallest + (psKind->fLargest - psKind->fSmallest) * fLarge;
+	psSource->fRises = 1.0f + psKind->fUneven * (0.6f * GetSmokePart(psSource->uiOwn, 2) - 0.45f + 0.3f * fLarge);
+	psSource->fThick = 1.0f + psKind->fUneven * (0.7f * GetSmokePart(psSource->uiOwn, 3) - 0.35f);
+	psSource->fLasts = 1.0f - psKind->fUneven * 0.6f * (1.0f - fLarge) * GetSmokePart(psSource->uiOwn, 4);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether any of a kind of thing is lit is the behaviour's to know, as is which windows are open and which fans on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddRooms(CCityBehaviour* pcPeople)
+void CSmokeSources::AddRooms(CCityBehaviour* pcPeople)
 {
 	SCityWindow*	psWindow;
 	SCityFan*		psFan;
@@ -99,7 +249,8 @@ void CCitySmoke::AddRooms(CCityBehaviour* pcPeople)
 	uint32			ui;
 
 	mpcPeople = pcPeople;
-	mauiFirst.Resize((size)((mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK) * ((mpcGrid->GetDepth() + ROOM_BLOCK - 1) / ROOM_BLOCK));
+	msBlocks.Init((mpcGrid->GetWidth() + SMOKE_BLOCK - 1) / SMOKE_BLOCK, (mpcGrid->GetDepth() + SMOKE_BLOCK - 1) / SMOKE_BLOCK);
+	mauiFirst.Resize((size)msBlocks.x * msBlocks.y);
 	for (ui = 0; ui < mauiFirst.NumElements(); ui++)
 	{
 		*mauiFirst.Get(ui) = SMOKE_SOURCE_NONE;
@@ -138,7 +289,7 @@ void CCitySmoke::AddRooms(CCityBehaviour* pcPeople)
 // Only what's seen to smoke.  A furnace has a flue, and a welder's sparks have their own (WeldSparks.h).
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddRoomSource(uint32 uiHeat)
+void CSmokeSources::AddRoomSource(uint32 uiHeat)
 {
 	SSmokeSource	sSource;
 	SHeatSource*	psHeat;
@@ -186,7 +337,7 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 // Where a room's smoke is first seen in the street.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread)
+void CSmokeSources::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread)
 {
 	AddExitAt(eExit, uiWhich, uiRoom, SInt32Vec2(x, y), mpcGrid->GetStoreyLevel(x, y, iStorey),
 		MixNumber(GetOwnNumber((uint16)x, (uint16)y, (uint16)(iStorey * CS_Max + uiSide)) + eExit), sPlace, psSpread);
@@ -198,7 +349,7 @@ void CCitySmoke::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, 
 // The top of the vent on the roof that a galley's extractor blows out by.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddRoomVent(uint32 uiFan)
+void CSmokeSources::AddRoomVent(uint32 uiFan)
 {
 	SCityFan*		psFan;
 	SCityProp*		psProp;
@@ -231,7 +382,7 @@ void CCitySmoke::AddRoomVent(uint32 uiFan)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread)
+void CSmokeSources::AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt32Vec2 sCell, int32 iLevel, uint32 uiOwn, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread)
 {
 	SSmokeSource	sSource;
 
@@ -253,18 +404,15 @@ void CCitySmoke::AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt3
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One that there's nothing of yet.  There's one for each window that opens, which is far too many to look through in every frame.
+// There's one for each window that opens, which is far too many to look through in every frame.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddInBlock(SSmokeSource* psSource)
+void CSmokeSources::AddInBlock(SSmokeSource* psSource)
 {
 	uint32*	puiFirst;
 
-	psSource->fNow = 0.0f;
-	psSource->iOff = INT64_MIN;
-	psSource->iOn = -1;
 	SetSourceApart(psSource);
-	puiFirst = mauiFirst.Get((size)(psSource->uiY / ROOM_BLOCK) * ((mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK) + psSource->uiX / ROOM_BLOCK);
+	puiFirst = mauiFirst.Get((size)(psSource->uiY / SMOKE_BLOCK) * msBlocks.x + psSource->uiX / SMOKE_BLOCK);
 	psSource->uiNext = *puiFirst;
 	*puiFirst = (uint32)masSources.NumElements();
 	masSources.Add(psSource);
@@ -273,41 +421,23 @@ void CCitySmoke::AddInBlock(SSmokeSource* psSource)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The plumes of those near enough to be seen that smoke, or did until so lately that some of it's left.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds)
-{
-	SSmokeSource*	psSource;
-	SInt32Vec2		sMiddle;
-	uint32			ui;
-	int32			iWidth;
-	int32			iDepth;
-	int32			x;
-	int32			y;
+CCityGrid* CSmokeSources::GetGrid(void) { return mpcGrid; }
+CCityRooms* CSmokeSources::GetRooms(void) { return mpcPeople->GetParts()->pcCity->GetRooms(); }
+size CSmokeSources::NumSources(void) const { return masSources.NumElements(); }
+size CSmokeSources::NumInStreet(void) const { return muiStreet; }
+SSmokeSource* CSmokeSources::GetSource(size uiSource) { return masSources.Get(uiSource); }
 
-	sMiddle = pcArea->GetMiddle();
-	iWidth = (mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK;
-	iDepth = (mpcGrid->GetDepth() + ROOM_BLOCK - 1) / ROOM_BLOCK;
-	for (y = Greater(sMiddle.y - iReach, 0) / ROOM_BLOCK; y <= Lesser((sMiddle.y + iReach) / ROOM_BLOCK, iDepth - 1); y++)
-	{
-		for (x = Greater(sMiddle.x - iReach, 0) / ROOM_BLOCK; x <= Lesser((sMiddle.x + iReach) / ROOM_BLOCK, iWidth - 1); x++)
-		{
-			for (ui = *mauiFirst.Get((size)y * iWidth + x); ui != SMOKE_SOURCE_NONE; ui = psSource->uiNext)
-			{
-				psSource = masSources.Get(ui);
-				if (IsShown(pcArea, psSource, iReach))
-				{
-					SetNow(psSource, iMilliseconds);
-					if ((psSource->iOn >= 0) && (iMilliseconds - psSource->iOn <= GetSmokeKind(psSource->uiKind)->iLife))
-					{
-						WantPlume(ui)->bWanted = true;
-					}
-				}
-			}
-		}
-	}
-}
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The blocks of the city that there are for the rooms' sources each way, none if there are no such sources, and the first of those in one.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CSmokeSources::GetBlocks(void) { return msBlocks; }
+uint32 CSmokeSources::GetFirstIn(int32 iBlockX, int32 iBlockY) { return *mauiFirst.Get((size)iBlockY * msBlocks.x + iBlockX); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -315,7 +445,7 @@ void CCitySmoke::WantRooms(CCityArea* pcArea, int32 iReach, int64 iMilliseconds)
 // The middle of the part of a window that's open, so many metres outside the wall that it's in, or inside it if that's under 0, and how far it goes from there.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec3 CCitySmoke::GetWindowPlace(SCityWindow* psWindow, float32 fOut, SSmokeSpread* psSpread)
+SFloat32Vec3 CSmokeSources::GetWindowPlace(SCityWindow* psWindow, float32 fOut, SSmokeSpread* psSpread)
 {
 	const SGlassBox*	psOpen;
 	float32				fWide;
@@ -337,7 +467,7 @@ SFloat32Vec3 CCitySmoke::GetWindowPlace(SCityWindow* psWindow, float32 fOut, SSm
 // The same for a fan in a wall.  An extractor has no side, and smoke only goes to the middle of it.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec3 CCitySmoke::GetFanPlace(SCityFan* psFan, float32 fOut, SSmokeSpread* psSpread)
+SFloat32Vec3 CSmokeSources::GetFanPlace(SCityFan* psFan, float32 fOut, SSmokeSpread* psSpread)
 {
 	bool	bAlongY;
 
@@ -359,7 +489,7 @@ SFloat32Vec3 CCitySmoke::GetFanPlace(SCityFan* psFan, float32 fOut, SSmokeSpread
 // the cell if there's no side.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec3 CCitySmoke::GetWallPlace(int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fAlong, float32 fUp, float32 fOut)
+SFloat32Vec3 CSmokeSources::GetWallPlace(int32 x, int32 y, int32 iStorey, uint8 uiSide, float32 fAlong, float32 fUp, float32 fOut)
 {
 	SFloat32Vec2	sIn;		//From the game cell's corner.
 
@@ -377,10 +507,10 @@ SFloat32Vec3 CCitySmoke::GetWallPlace(int32 x, int32 y, int32 iStorey, uint8 uiS
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How much smoke there is of something in a room, or of the room itself in the street, from 0 to 1.
+// How much smoke there is at this moment of something in a room, or of the room itself in the street, from 0 to 1.
 //
 //////////////////////////////////////////////////////////////////////////
-float32 CCitySmoke::GetNow(SSmokeSource* psSource)
+float32 CSmokeSources::GetNow(SSmokeSource* psSource)
 {
 	SCityFan*	psFan;
 	SInt32Vec2	sCell;
@@ -409,34 +539,10 @@ float32 CCitySmoke::GetNow(SSmokeSource* psSource)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's seen to begin smoking has no smoke from before that, and what stops still has what had left it.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCitySmoke::SetNow(SSmokeSource* psSource, int64 iNow)
-{
-	psSource->fNow = GetNow(psSource);
-	if ((psSource->iOff > iNow) || (psSource->iOn > iNow))
-	{
-		psSource->iOff = INT64_MIN;
-		psSource->iOn = -1;
-	}
-	if (psSource->fNow > 0.0f)
-	{
-		psSource->iOn = iNow;
-	}
-	else
-	{
-		psSource->iOff = iNow;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The nearest way out of a room that there is now, but a fan before any window, and just inside it or in the middle of an extractor.  RE_None if everything's shut.
 //
 //////////////////////////////////////////////////////////////////////////
-ERoomExit CCitySmoke::FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit, SSmokeSpread* psSpread)
+ERoomExit CSmokeSources::FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* psExit, SSmokeSpread* psSpread)
 {
 	CCityWindows*	pcWindows;
 	CCityFans*		pcFans;
@@ -493,73 +599,3 @@ ERoomExit CCitySmoke::FindExit(uint16 uiRoom, SFloat32Vec3 sFrom, SFloat32Vec3* 
 	}
 	return eExit;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// AskAir, for what's in a room.  It never goes through a wall.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AskRoom(SSmokePuff* psPuff, SSmokeSource* psSource)
-{
-	const SSmokeKind*	psKind;
-	CCityRooms*			pcRooms;
-	SFloat32Vec3		sExit;
-	SFloat32Vec3		sPart;		//Of the opening, that it goes to.
-	SSmokeSpread		sSpread;
-	ERoomExit			eExit;
-	float32				fAge;
-	float32				fTurn;
-	float32				fFar;
-	float32				fDraws;
-	float32				fSeconds;
-	float32				fCeiling;
-	int32				iStorey;
-	int32				x;
-	int32				y;
-
-	psKind = GetSmokeKind(psSource->uiKind);
-	fAge = psPuff->iAge * 0.001f;
-	fSeconds = ROOM_SMOKE_ASKS * 0.001f;
-	psPuff->iAsks = psPuff->iAge + ROOM_SMOKE_ASKS;
-	fTurn = (psPuff->uiOwn & 0xff) * (2.0f * 3.14159f / 256.0f) + fAge * 1.3f;
-	psPuff->sSpeed.x = fminf(fAge, 1.0f) * ROOM_SPREADS * sinf(fTurn);
-	psPuff->sSpeed.y = fminf(fAge, 1.0f) * ROOM_SPREADS * cosf(fTurn);
-	psPuff->sSpeed.z = (psKind->fDrifts + (psKind->fRises - psKind->fDrifts) * expf(-fAge)) * psSource->fRises;
-
-	eExit = FindExit(psSource->uiRoom, psPuff->sPlace, &sExit, &sSpread);
-	if (eExit != RE_None)
-	{
-		sPart = sSpread.GetAt(psPuff->uiOwn);
-		sExit.x += sPart.x - psPuff->sPlace.x;
-		sExit.y += sPart.y - psPuff->sPlace.y;
-		sExit.z += sPart.z - psPuff->sPlace.z;
-		fFar = sqrtf(sExit.x * sExit.x + sExit.y * sExit.y + sExit.z * sExit.z);
-		if (fFar < ROOM_EXIT_NEAR)
-		{
-			psPuff->fThick = 0.0f;
-			psPuff->sSpeed.Init(0.0f, 0.0f, 0.0f);
-			return;
-		}
-		fDraws = fminf(fAge / ROOM_DRAWS_FROM, 1.0f);
-		psPuff->sSpeed.z *= 1.0f - fDraws * 0.6f;
-		fDraws *= ((eExit == RE_Fan) ? ROOM_FAN_DRAWS : ROOM_WINDOW_DRAWS) / fFar;
-		psPuff->sSpeed.x += sExit.x * fDraws;
-		psPuff->sSpeed.y += sExit.y * fDraws;
-		psPuff->sSpeed.z += sExit.z * fDraws;
-	}
-
-	pcRooms = mpcPeople->GetParts()->pcCity->GetRooms();
-	iStorey = pcRooms->GetRoom(psSource->uiRoom)->uiStorey;
-	fCeiling = (mpcGrid->GetStoreyHeight(psSource->uiX, psSource->uiY, iStorey) + ROOM_SMOKE_CEILING) * FINE_CELL_METRES;
-	psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, (fCeiling - psPuff->sPlace.z) / fSeconds);
-
-	x = (int32)floorf((psPuff->sPlace.x + psPuff->sSpeed.x * fSeconds) / CELL_METRES);
-	y = (int32)floorf((psPuff->sPlace.y + psPuff->sSpeed.y * fSeconds) / CELL_METRES);
-	if ((pcRooms->GetCell(x, y, iStorey) == NULL) || (pcRooms->GetCell(x, y, iStorey)->uiRoom != psSource->uiRoom))
-	{
-		psPuff->sSpeed.x = 0.0f;
-		psPuff->sSpeed.y = 0.0f;
-	}
-}
-

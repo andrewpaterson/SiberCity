@@ -41,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // The source of that kind that has the most of them round it.
 //
 //////////////////////////////////////////////////////////////////////////
-static SSmokeSource* FindSmoky(CCitySmoke* pcSmoke, uint8 uiKind)
+static SSmokeSource* FindSmoky(CSmokeSources* pcSources, uint8 uiKind)
 {
 	SSmokeSource*	psSource;
 	SSmokeSource*	psOther;
@@ -53,13 +53,13 @@ static SSmokeSource* FindSmoky(CCitySmoke* pcSmoke, uint8 uiKind)
 
 	iMost = 0;
 	psMost = NULL;
-	for (ui = 0; ui < pcSmoke->NumSources(); ui++)
+	for (ui = 0; ui < pcSources->NumSources(); ui++)
 	{
-		psSource = pcSmoke->GetSource(ui);
+		psSource = pcSources->GetSource(ui);
 		iNear = 0;
-		for (uj = 0; (psSource->uiKind == uiKind) && (uj < pcSmoke->NumSources()); uj++)
+		for (uj = 0; (psSource->uiKind == uiKind) && (uj < pcSources->NumSources()); uj++)
 		{
-			psOther = pcSmoke->GetSource(uj);
+			psOther = pcSources->GetSource(uj);
 			iNear += ((psOther->uiKind == uiKind) && (abs(psOther->uiX - psSource->uiX) + abs(psOther->uiY - psSource->uiY) < 10)) ? 1 : 0;
 		}
 		if (iNear > iMost)
@@ -146,20 +146,20 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 	for (i = 0; i < TEST_SMOKE_TICKS; i++)
 	{
 		asWere.ReInit();
-		for (ui = 0; ui < pcSmoke->NumPlumes(); ui++)
+		for (ui = 0; ui < pcSmoke->GetPlumes()->NumPlumes(); ui++)
 		{
-			asWere.Add(pcSmoke->GetPlume(ui));
+			asWere.Add(pcSmoke->GetPlumes()->GetPlume(ui));
 		}
 		pcSimulation->Tick();
 		pcAir->MoveTo(i * TEST_SMOKE_TICK, pcArea->GetMiddle(), pcSimulation->GetTraffic());
 		pcSmoke->Find(pcArea, pcAir, i * TEST_SMOKE_TICK, NULL);
 		sWind = GetOpenWind(0.0f, 0.0f, i * TEST_SMOKE_TICK);
-		AssertTrue((i == 0) || (asWere.NumElements() == pcSmoke->NumPlumes()));
-		for (ui = 0; ui < pcSmoke->NumPlumes(); ui++)
+		AssertTrue((i == 0) || (asWere.NumElements() == pcSmoke->GetPlumes()->NumPlumes()));
+		for (ui = 0; ui < pcSmoke->GetPlumes()->NumPlumes(); ui++)
 		{
-			psPlume = pcSmoke->GetPlume(ui);
-			psSource = pcSmoke->GetSource(psPlume->uiSource);
-			for (iOlder = 0; (psPuff = pcSmoke->GetPuff(psPlume, iOlder)) != NULL; iOlder++)
+			psPlume = pcSmoke->GetPlumes()->GetPlume(ui);
+			psSource = pcSmoke->GetPlumes()->GetSourceOf(psPlume);
+			for (iOlder = 0; (psPuff = pcSmoke->GetPlumes()->GetPuff(psPlume, iOlder)) != NULL; iOlder++)
 			{
 				iPuffs++;
 				iDown += (psPuff->sPlace.z < psSource->sPlace.z) ? 1 : 0;
@@ -173,14 +173,14 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 				{
 					psWas = asWere.Get(ui);
 					iLater = (int32)(psPlume->iNewest - psWas->iNewest);
-					psBefore = (iOlder >= iLater) ? pcSmoke->GetPuff(psWas, iOlder - iLater) : NULL;
+					psBefore = (iOlder >= iLater) ? pcSmoke->GetPlumes()->GetPuff(psWas, iOlder - iLater) : NULL;
 					fMost = (psBefore != NULL) ? fmaxf(fMost, GetSmokeFar(psBefore->sPlace, psPuff->sPlace)) : fMost;
 				}
 			}
 		}
 	}
 	asWere.Kill();
-	gcLogger.Info2(IntToString((int32)pcSmoke->NumPlumes()), " plumes: of ", IntToString(iPuffs), " puffs ", IntToString(iInside), " were in buildings, and of ", IntToString(iOld), " old ones ", IntToString(iAlong), " went with the wind; the furthest in a tick was ", IntToString((int32)(fMost * 1000.0f)), " mm", NULL);
+	gcLogger.Info2(IntToString((int32)pcSmoke->GetPlumes()->NumPlumes()), " plumes: of ", IntToString(iPuffs), " puffs ", IntToString(iInside), " were in buildings, and of ", IntToString(iOld), " old ones ", IntToString(iAlong), " went with the wind; the furthest in a tick was ", IntToString((int32)(fMost * 1000.0f)), " mm", NULL);
 	AssertTrue(iPuffs > TEST_SMOKE_TICKS * 50);
 	AssertInt(0, iDown);
 	AssertTrue(iInside * 1000 < iPuffs);		//One may clip a corner.
@@ -195,7 +195,7 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 // Smoke that has just come to be seen is about where it would be if it had been seen all along.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckSmokeFromNothing(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea, CCityGrid* pcGrid)
+static void CheckSmokeFromNothing(CSmokeSources* pcSources, CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea)
 {
 	CCitySmoke		cNew;
 	SSmokePuff*		psKept;
@@ -206,18 +206,18 @@ static void CheckSmokeFromNothing(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityAre
 	int32			iUnlike;
 	int32			iOlder;
 
-	cNew.Init(pcGrid, true);
+	cNew.Init(pcSources);
 	cNew.Find(pcArea, pcAir, TEST_SMOKE_LAST, NULL);
-	AssertInt((int32)pcSmoke->NumPlumes(), (int32)cNew.NumPlumes());
+	AssertInt((int32)pcSmoke->GetPlumes()->NumPlumes(), (int32)cNew.GetPlumes()->NumPlumes());
 	fFar = 0.0f;
 	iPuffs = 0;
 	iUnlike = 0;
-	for (ui = 0; ui < cNew.NumPlumes(); ui++)
+	for (ui = 0; ui < cNew.GetPlumes()->NumPlumes(); ui++)
 	{
-		iUnlike += (pcSmoke->GetPlume(ui)->uiSource != cNew.GetPlume(ui)->uiSource) ? 1 : 0;
-		for (iOlder = 0; (psNew = cNew.GetPuff(cNew.GetPlume(ui), iOlder)) != NULL; iOlder++)
+		iUnlike += (pcSmoke->GetPlumes()->GetPlume(ui)->uiSource != cNew.GetPlumes()->GetPlume(ui)->uiSource) ? 1 : 0;
+		for (iOlder = 0; (psNew = cNew.GetPlumes()->GetPuff(cNew.GetPlumes()->GetPlume(ui), iOlder)) != NULL; iOlder++)
 		{
-			psKept = pcSmoke->GetPuff(pcSmoke->GetPlume(ui), iOlder);
+			psKept = pcSmoke->GetPlumes()->GetPuff(pcSmoke->GetPlumes()->GetPlume(ui), iOlder);
 			iUnlike += ((psKept->uiOwn != psNew->uiOwn) || (psKept->iAge != psNew->iAge)) ? 1 : 0;
 			fFar += GetSmokeFar(psKept->sPlace, psNew->sPlace);
 			iPuffs++;
@@ -292,9 +292,9 @@ static void CheckSmokeCut(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcAre
 		pcArea->Show(sMiddle, (iAll == 1) ? CITY_AREA_ALL_LEVELS : 1);
 		pcSmoke->Find(pcArea, pcAir, TEST_SMOKE_LAST, NULL);
 		iShown = 0;
-		for (ui = 0; ui < pcSmoke->NumPlumes(); ui++)
+		for (ui = 0; ui < pcSmoke->GetPlumes()->NumPlumes(); ui++)
 		{
-			psSource = pcSmoke->GetSource(pcSmoke->GetPlume(ui)->uiSource);
+			psSource = pcSmoke->GetPlumes()->GetSourceOf(pcSmoke->GetPlumes()->GetPlume(ui));
 			iShown += ((psSource->uiKind == SO_White) && (psSource->uiX == sMiddle.x) && (psSource->uiY == sMiddle.y)) ? 1 : 0;
 		}
 		AssertInt(iAll, iShown);
@@ -315,6 +315,7 @@ void TestCitySmokeOverArea(void)
 	Ptr<CCityArea>			pOne;
 	Ptr<CCityArea>			pMany;
 	CCityAir				cAir;
+	CSmokeSources			cSources;
 	CCitySmoke				cSmoke;
 	SSmokeSource*			psSource;
 	SInt32Vec2				sMiddle;
@@ -332,20 +333,22 @@ void TestCitySmokeOverArea(void)
 	for (iKind = 0; iKind < SO_Wisp; iKind++)		//All that are out of doors.
 	{
 		cAir.Init(cCity.GetGrid());
-		cSmoke.Init(cCity.GetGrid(), true);
-		psSource = FindSmoky(&cSmoke, (uint8)iKind);
+		cSources.Init(cCity.GetGrid(), true);
+		cSmoke.Init(&cSources);
+		psSource = FindSmoky(&cSources, (uint8)iKind);
 		sMiddle.Init(psSource->uiX, psSource->uiY);
 		sOffset.Init(0, -((int32)(psSource->sPlace.z / FINE_CELL_METRES) - cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y)) * FINE_HEIGHT);
 		pOne->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
 		pMany->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
 		CheckSmokeMoves(&cSmoke, &cAir, &pOne, &pSimulation, cCity.GetGrid());
-		CheckSmokeFromNothing(&cSmoke, &cAir, &pOne, cCity.GetGrid());
+		CheckSmokeFromNothing(&cSources, &cSmoke, &cAir, &pOne);
 		CheckSmokeDrawn(&cSmoke, &cAir, &pOne, &pMany);
 		if (iKind == SO_White)
 		{
 			CheckSmokeCut(&cSmoke, &cAir, &pOne, sMiddle);
 		}
 		cSmoke.Kill();
+		cSources.Kill();
 		cAir.Kill();
 	}
 	gcObjects.EnableValidation();
@@ -367,7 +370,7 @@ void TestCitySmokeOverArea(void)
 void TestCitySmokeVaries(void)
 {
 	CCity			cCity;
-	CCitySmoke		cSmoke;
+	CSmokeSources	cSources;
 	SSmokeSource*	psSource;
 	size			ui;
 	float32			fSmallest;
@@ -378,15 +381,15 @@ void TestCitySmokeVaries(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
-	cSmoke.Init(cCity.GetGrid());
+	cSources.Init(cCity.GetGrid());
 	fSmallest = 10.0f;
 	fLargest = 0.0f;
 	iSteam = 0;
 	iSmall = 0;
 	iUnlike = 0;
-	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	for (ui = 0; ui < cSources.NumSources(); ui++)
 	{
-		psSource = cSmoke.GetSource(ui);
+		psSource = cSources.GetSource(ui);
 		if (psSource->uiKind == SO_Steam)
 		{
 			iSteam++;
@@ -404,7 +407,7 @@ void TestCitySmokeVaries(void)
 	AssertTrue(iSmall < iSteam);
 	AssertTrue(fLargest > 3.0f * fSmallest);
 	AssertInt(0, iUnlike);
-	cSmoke.Kill();
+	cSources.Kill();
 	cCity.Kill();
 }
 
@@ -417,8 +420,8 @@ void TestCitySmokeVaries(void)
 void TestCitySmokeOfFires(void)
 {
 	CCity			cCity;
-	CCitySmoke		cSmoke;
-	CCitySmoke		cGrey;
+	CSmokeSources	cSources;
+	CSmokeSources	cGrey;
 	SCityProp*		psProps;
 	SCityProp*		psNear;
 	SSmokeSource*	psSource;
@@ -437,7 +440,7 @@ void TestCitySmokeOfFires(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 1, 2 * TEST_SMOKE_CELLS, 2 * TEST_SMOKE_CELLS, 40);
-	cSmoke.Init(cCity.GetGrid(), true);
+	cSources.Init(cCity.GetGrid(), true);
 	cGrey.Init(cCity.GetGrid());
 	iByShack = 0;
 	for (y = 0; y < 2 * TEST_SMOKE_CELLS; y++)
@@ -456,9 +459,9 @@ void TestCitySmokeOfFires(void)
 				aiFires[(eFire == CF_Wood) ? SO_Wood : SO_Oil]++;
 				sPlace = cCity.GetGrid()->GetPropPlace(x, y, &psProps[ui]);
 				iFound = 0;
-				for (uj = 0; uj < cSmoke.NumSources(); uj++)
+				for (uj = 0; uj < cSources.NumSources(); uj++)
 				{
-					psSource = cSmoke.GetSource(uj);
+					psSource = cSources.GetSource(uj);
 					iFound += ((psSource->uiX == x) && (psSource->uiY == y) && (psSource->uiLevel == psProps[ui].uiLevel) && (psSource->uiKind == ((eFire == CF_Wood) ? SO_Wood : SO_Oil)) &&
 						(psSource->sPlace.z > sPlace.z * FINE_CELL_METRES + 0.3f) && (psSource->sPlace.z < sPlace.z * FINE_CELL_METRES + 2.5f)) ? 1 : 0;
 				}
@@ -476,12 +479,12 @@ void TestCitySmokeOfFires(void)
 			}
 		}
 	}
-	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	for (ui = 0; ui < cSources.NumSources(); ui++)
 	{
-		aiSources[cSmoke.GetSource(ui)->uiKind]++;
-		for (uj = 0; (cSmoke.GetSource(ui)->uiKind == SO_Wood) && (uj < ui); uj++)
+		aiSources[cSources.GetSource(ui)->uiKind]++;
+		for (uj = 0; (cSources.GetSource(ui)->uiKind == SO_Wood) && (uj < ui); uj++)
 		{
-			AssertFalse((cSmoke.GetSource(uj)->uiKind == SO_Wood) && (cSmoke.GetSource(uj)->uiFire == cSmoke.GetSource(ui)->uiFire));		//Each finds its own flame.
+			AssertFalse((cSources.GetSource(uj)->uiKind == SO_Wood) && (cSources.GetSource(uj)->uiFire == cSources.GetSource(ui)->uiFire));		//Each finds its own flame.
 		}
 	}
 	gcLogger.Info2(IntToString(aiFires[SO_Wood]), " fires of wood, ", IntToString(iByShack), " of them seen by a shelter, and ", IntToString(aiFires[SO_Oil]), " of oil", NULL);
@@ -490,7 +493,7 @@ void TestCitySmokeOfFires(void)
 	AssertTrue(aiFires[SO_Wood] > aiFires[SO_Oil]);
 	AssertTrue(aiFires[SO_Oil] > 5);
 	AssertTrue(iByShack > 0);
-	AssertInt((int32)cSmoke.NumSources(), (int32)cGrey.NumSources());
+	AssertInt((int32)cSources.NumSources(), (int32)cGrey.NumSources());
 	iFound = 0;
 	for (ui = 0; ui < cGrey.NumSources(); ui++)
 	{
@@ -499,7 +502,7 @@ void TestCitySmokeOfFires(void)
 	}
 	AssertInt(aiFires[SO_Wood] + aiFires[SO_Oil], iFound);
 	cGrey.Kill();
-	cSmoke.Kill();
+	cSources.Kill();
 	cCity.Kill();
 }
 
@@ -549,6 +552,7 @@ void TestCitySmokeFromFlame(void)
 	Ptr<CCityArea>			pMany;
 	CAreaMovers				cMovers;
 	CCityAir				cAir;
+	CSmokeSources			cSources;
 	CCitySmoke				cSmoke;
 	CCitySmoke				cPuffs;
 	SSmokeSource*			psSource;
@@ -575,9 +579,10 @@ void TestCitySmokeFromFlame(void)
 	for (iKind = SO_Wood; iKind <= SO_Oil; iKind++)
 	{
 		cAir.Init(cCity.GetGrid());
-		cSmoke.Init(cCity.GetGrid(), true);
-		cPuffs.Init(cCity.GetGrid(), true);
-		psSource = FindSmoky(&cSmoke, (uint8)iKind);
+		cSources.Init(cCity.GetGrid(), true);
+		cSmoke.Init(&cSources);
+		cPuffs.Init(&cSources);
+		psSource = FindSmoky(&cSources, (uint8)iKind);
 		pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
 		pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
 		iAllOver = 0;
@@ -621,6 +626,7 @@ void TestCitySmokeFromFlame(void)
 		AssertTrue(iAllOver * 3 < iPuffsOver);
 		cPuffs.Kill();
 		cSmoke.Kill();
+		cSources.Kill();
 		cAir.Kill();
 	}
 	gcObjects.EnableValidation();

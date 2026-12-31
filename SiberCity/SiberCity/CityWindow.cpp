@@ -411,6 +411,7 @@ void CCityWindow::Class(void)
 	U_Unknown(CAreaPanes, mcPanes);
 	U_Data(CCitySights, mcSights);
 	U_Unknown(CCityAir, mcAir);
+	U_Unknown(CSmokeSources, mcSmokeSources);
 	U_Unknown(CCitySmoke, mcSmoke);
 	U_Unknown(CWindArrows, mcArrows);
 	M_Pointer(mpWindow);
@@ -768,6 +769,7 @@ void CCityWindow::KillCity(void)
 	if (mbMade)
 	{
 		mcSmoke.Kill();
+		mcSmokeSources.Kill();
 		mcAir.Kill();
 		mcPanes.Kill();
 		mcMarks.Kill();
@@ -811,8 +813,9 @@ void CCityWindow::StartCity(void)
 	mcMarks.Init(mcCity.GetGrid(), CITY_WINDOW_PICTURES);
 	mcPanes.Init(&mcStore, mcCity.GetRooms());
 	mcAir.Init(mcCity.GetGrid());
-	mcSmoke.Init(mcCity.GetGrid());
-	mcSmoke.AddRooms(mpSimulation->GetBehaviour());
+	mcSmokeSources.Init(mcCity.GetGrid());
+	mcSmokeSources.AddRooms(mpSimulation->GetBehaviour());
+	mcSmoke.Init(&mcSmokeSources);
 	mbMade = true;
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);

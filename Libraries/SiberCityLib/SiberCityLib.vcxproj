@@ -196,7 +196,6 @@
     <ClCompile Include="WindArrows.cpp" />
     <ClCompile Include="CityFires.cpp" />
     <ClCompile Include="CitySmoke.cpp" />
-    <ClCompile Include="RoomSmoke.cpp" />
     <ClCompile Include="CityWind.cpp" />
     <ClCompile Include="RoomAir.cpp" />
     <ClCompile Include="CityRoomAir.cpp" />
@@ -288,6 +287,10 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="SmokePainter.cpp" />
+    <ClCompile Include="SmokePlumes.cpp" />
+    <ClCompile Include="SmokeSources.cpp" />
+    <ClCompile Include="SmokeKinds.cpp" />
     <ClCompile Include="SlipRoads.cpp" />
     <ClCompile Include="LineDivider.cpp" />
     <ClCompile Include="WalkerRoadside.cpp" />
@@ -483,6 +486,10 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="SmokePainter.h" />
+    <ClInclude Include="SmokePlumes.h" />
+    <ClInclude Include="SmokeSources.h" />
+    <ClInclude Include="SmokeKinds.h" />
     <ClInclude Include="SlipRoads.h" />
     <ClInclude Include="LineDivider.h" />
     <ClInclude Include="GivenLifts.h" />

@@ -951,7 +951,16 @@
     <ClCompile Include="CitySmoke.cpp">
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClCompile>
-    <ClCompile Include="RoomSmoke.cpp">
+    <ClCompile Include="SmokeKinds.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
+    <ClCompile Include="SmokePainter.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
+    <ClCompile Include="SmokePlumes.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
+    <ClCompile Include="SmokeSources.cpp">
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClCompile>
     <ClCompile Include="WindArrows.cpp">
@@ -1614,6 +1623,18 @@
       <Filter>Source\Area\Sways</Filter>
     </ClInclude>
     <ClInclude Include="CitySmoke.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="SmokeKinds.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="SmokePainter.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="SmokePlumes.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="SmokeSources.h">
       <Filter>Source\Area\Smoke and Wind</Filter>
     </ClInclude>
     <ClInclude Include="WindArrows.h">

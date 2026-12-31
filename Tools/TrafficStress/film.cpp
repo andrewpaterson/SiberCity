@@ -53,7 +53,7 @@ int main(int n, char** v) { int seed = atoi(v[1]), minute = atoi(v[2]), T = atoi
  if (n > 7) { from = atoi(v[6]); len = atoi(v[7]); at.Init(atoi(v[8]), atoi(v[9])); best = 1; } printf("city %d %s: best %d from tick %d for %d at %d,%d\n", seed, what, best, from, len, at.x, at.y); fflush(stdout);
  if (best == 0 || n < 6) _exit(0);
  Ptr<CCitySimulation> s = OPMalloc<CCitySimulation>(&m, minute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, 3); ORoot()->Add(s);
- CAreaSways w; w.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CAreaChanges c; c.Init(m.GetGrid(), &t, m.GetRooms()); CAreaDoors d; d.Init(&t); CAreaMovers mv; mv.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CCityAir air; air.Init(m.GetGrid(), false); CCitySmoke sm; sm.Init(m.GetGrid());
+ CAreaSways w; w.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CAreaChanges c; c.Init(m.GetGrid(), &t, m.GetRooms()); CAreaDoors d; d.Init(&t); CAreaMovers mv; mv.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CCityAir air; air.Init(m.GetGrid(), false); CSmokeSources ss; ss.Init(m.GetGrid()); CCitySmoke sm; sm.Init(&ss);
  for (int i = 0; i < from - 30; i++) s->Tick();
  Ptr<CCityArea> a = OTMalloc<CCityArea>(m.GetGrid(), &t, W, H, s->GetThreads()); ORoot()->Add(a); a->Choose(at, 41, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND); c.Find(a); d.Find(a); w.Find(a, s->GetThreads());
  long long now = 0; int F = Lesser((len + 70) / 2, 170);

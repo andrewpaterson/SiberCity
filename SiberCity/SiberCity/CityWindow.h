@@ -124,6 +124,7 @@ protected:
 	CAreaPanes						mcPanes;
 	CCitySights					mcSights;
 	CCityAir					mcAir;
+	CSmokeSources				mcSmokeSources;
 	CCitySmoke					mcSmoke;
 	CWindArrows					mcArrows;
 	Ptr<CWindow>				mpWindow;

@@ -388,6 +388,7 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	CAreaMarks				cMarks;
 	CAreaPanes				cPanes;
 	CCityAir				cAir;
+	CSmokeSources			cSmokeSources;
 	CCitySmoke				cSmoke;
 	Ptr<CCityArea>			pArea;
 	char					szFileName[1024];
@@ -404,7 +405,8 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	cMarks.Init(pcCity->GetGrid(), psOptions->szPictures);
 	cPanes.Init(pcStore, pcCity->GetRooms());
 	cAir.Init(pcCity->GetGrid(), false);
-	cSmoke.Init(pcCity->GetGrid());
+	cSmokeSources.Init(pcCity->GetGrid());
+	cSmoke.Init(&cSmokeSources);
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = true;
 	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
@@ -438,6 +440,7 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
 	pArea = NULL;
 	cSmoke.Kill();
+	cSmokeSources.Kill();
 	cAir.Kill();
 	cPanes.Kill();
 	cMarks.Kill();
