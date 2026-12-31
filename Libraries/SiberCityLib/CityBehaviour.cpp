@@ -173,6 +173,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcMeals.Init(this);
 	mcOnCall.Init(this);
 	mcOutdoors.Init(this);
+	mcPastimes.Init(this);
 	mcCars.Init(this);
 	mcWayTimes.Init(this);
 	mcSpots.Init(this);
@@ -502,6 +503,7 @@ CCityChildren* CCityBehaviour::GetChildren(void) { return &mcChildren; }
 CCityMeals* CCityBehaviour::GetMeals(void) { return &mcMeals; }
 CCityOnCall* CCityBehaviour::GetOnCall(void) { return &mcOnCall; }
 CCityOutdoors* CCityBehaviour::GetOutdoors(void) { return &mcOutdoors; }
+CCityPastimes* CCityBehaviour::GetPastimes(void) { return &mcPastimes; }
 CCityCars* CCityBehaviour::GetCars(void) { return &mcCars; }
 CCityWayTimes* CCityBehaviour::GetWayTimes(void) { return &mcWayTimes; }
 CCitySpots* CCityBehaviour::GetSpots(void) { return &mcSpots; }
@@ -1760,6 +1762,10 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 	{
 		return uiOther;
 	}
+	if (psDoing->sWant.uiTask == PTA_PlayChess)
+	{
+		return mcPastimes.IsOpponentHere(uiWho) ? mcPastimes.GetOpponent(uiWho) : (uint16)BEHAVIOUR_NONE;
+	}
 	uiShop = mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiFound = BEHAVIOUR_NONE;
 	iSeen = 0;
@@ -2168,6 +2174,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	if (IsFareTask(GetTaskOf(uiWho)) && (mcGivenLifts.IsCalledFor(uiWho) || (psStep->uiState == 1)))
 	{
 		return (psStep->uiState == 0) || mcGivenLifts.IsFareHere(uiWho);
+	}
+	if (GetTaskOf(uiWho) == PTA_PlayChess)
+	{
+		return (psStep->uiState == 1) ? mcPastimes.IsOpponentHere(uiWho) : mcPastimes.IsChessOver(uiWho);
 	}
 	if (mcChildren.IsAlongTask(GetTaskOf(uiWho)))
 	{

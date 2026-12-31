@@ -288,6 +288,9 @@
     <ClCompile Include="TestCityOnCall.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityPastimes.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityOutdoors.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

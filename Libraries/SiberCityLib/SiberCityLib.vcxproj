@@ -109,6 +109,7 @@
     <ClCompile Include="CityFoodOrders.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
+    <ClCompile Include="CityPastimes.cpp" />
     <ClCompile Include="CityOnCall.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
     <ClCompile Include="CityCars.cpp" />
@@ -512,6 +513,7 @@
     <ClInclude Include="CityMoods.h" />
     <ClInclude Include="CityOnlookers.h" />
     <ClInclude Include="CityOutdoors.h" />
+    <ClInclude Include="CityPastimes.h" />
     <ClInclude Include="CityOnCall.h" />
     <ClInclude Include="CityOwning.h" />
     <ClInclude Include="CityPrison.h" />

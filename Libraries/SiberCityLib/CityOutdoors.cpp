@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OUT_ONE_IN_DARK		6
 #define OUT_STRENGTH		12			//More than sitting about at home, but nothing's left for it.
 #define BENCH_FREE			60			//Minutes until they're due anywhere,
+#define CHESS_FREE			90			//or for a game of chess,
 #define STROLL_FREE			150			//which a stroll wants more of.
 #define BENCH_FAR			18			//Game cells on foot from their door.
 #define BENCH_TRIES			3			//How many of the nearest they think of.
@@ -69,7 +70,7 @@ void CCityOutdoors::Init(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone at home with nothing to do goes and sits on a bench nearby or for a stroll or a jog, dressed to go out, and a child goes out to play.  The
+// Someone at home with nothing to do goes and sits on a bench nearby, plays chess or goes for a stroll or a jog, dressed to go out, and a child goes out to play.  The
 // timid don't once it's dark, and nobody does who's ill or is due somewhere soon.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -101,6 +102,11 @@ void CCityOutdoors::FindWant(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	bDark = mpcPeople->IsDark();
+	if (!bDark && mpcPeople->GetPastimes()->PlaysChess(uiWho) && !mpcPeople->GetWork()->IsDue(uiWho, CHESS_FREE) && mpcPeople->GetPastimes()->FindChess(uiWho, !IsMindedToGoOut(uiWho, OUT_ONE_IN), psWant))
+	{
+		mpcPeople->DressFirst(uiWho, psWant);
+		return;
+	}
 	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || mpcPeople->GetWork()->IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
 	{
 		return;

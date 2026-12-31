@@ -56,6 +56,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityOnlookers.h"
 #include "CityOnCall.h"
 #include "CityOutdoors.h"
+#include "CityPastimes.h"
 #include "CityOwners.h"
 #include "CityOwning.h"
 #include "CityParts.h"
@@ -210,6 +211,7 @@ protected:
 	CCityMeals						mcMeals;
 	CCityOnCall						mcOnCall;
 	CCityOutdoors					mcOutdoors;
+	CCityPastimes					mcPastimes;
 	CCityCars						mcCars;
 	CCityWayTimes					mcWayTimes;
 	CCitySpots						mcSpots;
@@ -281,6 +283,7 @@ public:
 	CCityMeals*			GetMeals(void);
 	CCityOnCall*		GetOnCall(void);
 	CCityOutdoors*		GetOutdoors(void);
+	CCityPastimes*		GetPastimes(void);
 	CCityCars*			GetCars(void);
 	CCityWayTimes*		GetWayTimes(void);
 	CCitySpots*			GetSpots(void);

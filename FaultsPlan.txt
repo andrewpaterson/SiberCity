@@ -127,6 +127,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
   Built 2027-01-01: medics, enforcers, and those who drive a taxi, an ambulance, deliveries or rubbish and wait to be sent for, stroll within four cells of their post, look about and sit down on a bench or a seat near by, and can be sent for all the while. In a town of 1,500 they stood for 54 in 100 minutes, sat for 31 and strolled for 15, and none was ever more than ten cells away.
 - 6 Playgrounds: swings, slide, climber and hoop get outdoor spots; children try them before any yard.
 - 44 Chess tables: the prop has two benches but no spots; add facing seats.
+  Built 2027-01-01: a chess table has two seats that face each other over the board, or none where one can't be got to. One in four of those over twelve plays: they ask a friend who does, go to a table near home where somebody waits for a game, or sit down at a free one and wait for up to 25 minutes. Those who play come to know each other. In a town of 2,500 there were 294 minutes of play in a day and 290 of waiting.
 - 33 Tending gardens: a garden task at beds, planters, hedges and roofs with the tending movement, as a hobby and a park keeper's post. I ask the trees' session before touching the plants.
 - 45 Hobbies: one or two per person from who they are, a CPersonTopic class; chess with a partner first. The set (the user's answer): chess, cards, gardening, arcade games, reading, jogging, music.
 

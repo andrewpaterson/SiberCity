@@ -34,18 +34,20 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SOutdoorKind	gasOutdoorKinds[] =
 {
-//	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Faces	Table
-	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		true,	false},
-	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		false,	false},
-	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		false,	false},
-	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		false,	false},
-	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		false,	false},
-	{{PR_PhoneBooth,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		false,	false},
-	{{PR_EmergencyPhone,	SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		false,	false},
-	{{PR_WeightsBench,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	1,	0,		0,	0,		0},		false,	false},
-	{{PR_HoldingBench,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	2,	6,		6,	0,		0},		false,	false},
-	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		true,	true},
-	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		false,	true},		//And across from them.
+//	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Back	Table
+	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		2,		false},
+	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		0,		false},
+	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_PhoneBooth,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_EmergencyPhone,	SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		0,		false},
+	{{PR_WeightsBench,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	1,	0,		0,	0,		0},		0,		false},
+	{{PR_HoldingBench,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	2,	6,		6,	0,		0},		0,		false},
+	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		2,		true},
+	{{PR_PicnicTable,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		1,	0,		0},		0,		true},		//And across from them.
+	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		1,		true},		//Two seats, or none (Find).
+	{{PR_ChessTable,		SU_Sit,		PTA_PlayChess,			CN_Fun,		60,		AT_Here,	1,		0,		4,	0,		0},		3,		true},
 };
 
 
@@ -98,6 +100,7 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 	SCityProp*	psProp;
 	SInt32Vec3	sCorner;
 	uint16		uiProp;
+	size		uiBefore;
 	size		uiProps;
 	size		ui;
 	int32		x;
@@ -111,12 +114,17 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 			{
 				uiProp = GetPlainProp(psProp->uiProp);
 				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
+				uiBefore = pasDest->NumElements();
 				for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 				{
 					if ((gasOutdoorKinds[ui].sKind.uiProp == uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 					{
 						AddThing(pasDest, &gasOutdoorKinds[ui], GetPropTurn(psProp), sCorner);
 					}
+				}
+				if ((uiProp == PR_ChessTable) && (pasDest->NumElements() == uiBefore + 1))
+				{
+					pasDest->RemoveTail();		//Nobody plays alone.
 				}
 				if (uiProp == PR_TicketBooth)
 				{
@@ -374,9 +382,9 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 
 	psKind = &psOutdoor->sKind;
 	sSize = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asSizes[uiTurn];
-	eBack = psOutdoor->bFacesTurn ? GetOppositeSide((ECitySide)uiTurn) : (ECitySide)uiTurn;
+	eBack = (ECitySide)((uiTurn + psOutdoor->uiBack) & (CS_Max - 1));
 	eAway = psOutdoor->bTable ? eBack : GetOppositeSide(eBack);
-	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
+	iDeep = !IsAlongX(eBack) ? sSize.y : sSize.x;
 	InitSpot(&sSpot, CITY_NONE, psKind->uiProp, psKind->eUse);
 	SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
 	sSpot.uiAt = psKind->uiAt;
@@ -390,7 +398,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 		sNear = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psOutdoor->bTable ? -2 : iDeep * 4 + 2, 0);
 		if (FindStand(GetWalkFine(sNear), eAway, &sStand, psKind->uiAt == PAT_PrisonYard))
 		{
-			sSpot.uiPlace = (uint8)((psOutdoor->bTable && !psOutdoor->bFacesTurn) ? i + psKind->uiPlaces : i);
+			sSpot.uiPlace = (uint8)((psOutdoor->bTable && ((psOutdoor->uiBack == 0) || (psOutdoor->uiBack == 3))) ? i + psKind->uiPlaces : i);
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
 			if ((psKind->eUse == SU_Sit) || (psKind->eUse == SU_In))
 			{

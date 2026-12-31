@@ -66,6 +66,7 @@ void SInvite::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsDoneAtHome(uint16 uiTask) { return (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television); }
+static bool IsWithoutShop(uint16 uiTask) { return (uiTask == PTA_Stroll) || (uiTask == PTA_PlayChess); }		//Out of doors.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -101,6 +102,7 @@ void CCityInvites::AskAlong(uint16 uiWho)
 	uint16			uiShop;
 	uint16			uiGoing;
 	uint16			uiOther;
+	uint16			uiMost;
 	uint8			ui;
 	bool			bAtHome;
 
@@ -115,11 +117,16 @@ void CCityInvites::AskAlong(uint16 uiWho)
 	{
 		return;
 	}
-	if (!bAtHome && (uiTask != PTA_Stroll) && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (mpcPeople->GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
+	uiMost = (uint16)((uiTask == PTA_PlayChess) ? 1 : ASK_MOST);
+	if ((uiTask == PTA_PlayChess) && (mpcPeople->GetPastimes()->GetOpponent(uiWho) != BEHAVIOUR_NONE))
 	{
 		return;
 	}
-	uiShop = (bAtHome || (uiTask == PTA_Stroll)) ? (uint16)BEHAVIOUR_NONE : mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->uiArea;
+	if (!bAtHome && !IsWithoutShop(uiTask) && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (mpcPeople->GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
+	{
+		return;
+	}
+	uiShop = (bAtHome || IsWithoutShop(uiTask)) ? (uint16)BEHAVIOUR_NONE : mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiGoing = 0;
 	uiOther = mpcPeople->GetCouples()->GetPartner(uiWho);
 	if ((uiOther != BEHAVIOUR_NONE) && !bAtHome)
@@ -127,11 +134,11 @@ void CCityInvites::AskAlong(uint16 uiWho)
 		uiGoing = (uint16)(Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0);
 	}
 	psHousehold = mpcPeople->GetHouseholdOf(uiWho);
-	for (uiOther = psHousehold->uiFirst; (uiOther != BEHAVIOUR_NONE) && (bAtHome || (uiGoing < ASK_MOST)); uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
+	for (uiOther = psHousehold->uiFirst; (uiOther != BEHAVIOUR_NONE) && (bAtHome || (uiGoing < uiMost)); uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
 		uiGoing = (uint16)(uiGoing + (Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0));
 	}
-	for (ui = 0; (ui < TIES_EACH) && !bAtHome && (uiGoing < ASK_MOST); ui++)
+	for (ui = 0; (ui < TIES_EACH) && !bAtHome && (uiGoing < uiMost); ui++)
 	{
 		uiOther = mpcPeople->GetLiked(uiWho, ui, TIE_LIKED);
 		if ((uiOther != BEHAVIOUR_NONE) && (mpcPeople->GetPerson(uiOther)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold))
@@ -155,7 +162,7 @@ bool CCityInvites::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiSho
 
 	psOther = mpcPeople->GetCreature(uiOther);
 	bAtHome = IsDoneAtHome(uiTask);
-	if ((uiOther == uiWho) || (psOther->uiAge == CAG_Baby) || (mpcPeople->GetTies()->GetFeeling(uiOther, uiWho) < 0) || !IsFreeToAsk(uiOther) || !IsTaskForAge(uiTask, psOther->uiAge))
+	if ((uiOther == uiWho) || (psOther->uiAge == CAG_Baby) || (mpcPeople->GetTies()->GetFeeling(uiOther, uiWho) < 0) || !IsFreeToAsk(uiOther) || !IsTaskForAge(uiTask, psOther->uiAge) || ((uiTask == PTA_PlayChess) && !mpcPeople->GetPastimes()->PlaysChess(uiOther)))
 	{
 		return false;
 	}
@@ -304,6 +311,14 @@ bool CCityInvites::FindWant(uint16 uiWho, SWant* psWant)
 	{
 		uiOffer = mpcPeople->GetShops()->FindOfferIn(uiWho, psInvite->uiShop, GetServiceOf(psInvite->uiTask), psInvite->uiTask);
 		if ((uiOffer == ITEM_NONE) || !mpcPeople->MayTake(uiWho, uiOffer) || (mpcPeople->GetHouseholdOf(uiWho)->iMoney < (int32)mpcPeople->GetPrice(uiOffer)))
+		{
+			return false;
+		}
+	}
+	else if ((uiOffer == ITEM_NONE) && (psInvite->uiTask == PTA_PlayChess))
+	{
+		uiOffer = mpcPeople->GetPastimes()->GetAcross(psInvite->uiBy);
+		if ((uiOffer == ITEM_NONE) || !mpcPeople->GetOffers()->CanTake(uiOffer, uiWho, mpcPeople->GetNow()) || !mpcPeople->MayTake(uiWho, uiOffer))
 		{
 			return false;
 		}

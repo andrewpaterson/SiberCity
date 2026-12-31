@@ -158,6 +158,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityRoadside) \
 	SUITE(TestCityMeals) \
 	SUITE(TestCityOnCall) \
+	SUITE(TestCityPastimes) \
 	SUITE(TestCityOutdoors) \
 	SUITE(TestCityRunning) \
 	SUITE(TestCityInvites) \
