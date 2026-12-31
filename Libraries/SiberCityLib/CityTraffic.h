@@ -28,54 +28,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFormat.h"
 #include "DriveWays.h"
 #include "FootPaths.h"
+#include "VehicleKinds.h"
 
 
 class CCityMaker;
 
 
-#define TRAFFIC_CELL				(PATTERN_SIZE * WALK_UNITS)		//A game cell, in the units everything here is in.
 #define TRAFFIC_STREET_SPEED	112
 #define TRAFFIC_VEHICLES_MOST		1000
 #define TRAFFIC_TRIPS_MOST			320		//Vehicles that can be on their way from one place to park to another at once.
 #define TRAFFIC_LANES				2		//Each way, at most.
 #define TRAFFIC_CROSSING_VEHICLES	8		//In a junction at once, at most.
-#define VEHICLE_HEADINGS			12		//Ways a vehicle may point, clockwise from north, 30 degrees apart.
-#define VEHICLE_HEADINGS_A_SIDE		(VEHICLE_HEADINGS / CS_Max)
-
-
-//Those that also stand parked are first, in the order their props are.
-enum EVehicleKind
-{
-	VK_Car,
-	VK_Saloon,
-	VK_Van,
-	VK_Truck,
-	VK_Police,
-	VK_Bus,
-	VK_Ambulance,
-	VK_RubbishTruck,
-	VK_ArmouredVan,		//The enforcers'.
-	VK_Scooter,
-	VK_TrainFront,		//Lengths of a train's cars, that aren't on the roads: the first has the driver's cab.
-	VK_TrainMiddle,
-	VK_TrainEnd,		//Of a car, with another behind it,
-	VK_TrainStart,		//and of one with another before it.
-	VK_TrainBack,
-
-	VK_Max,
-};
-
-
-struct SVehicleKind
-{
-	const char*	szName;
-	int32		iLength;		//The room it takes on the road.
-	int32		iPace;			//Of 100: how fast it goes, against the road's usual.
-	int32		iPick;			//Of 100 vehicles.
-	int32		iLong;			//Fine cells.
-	int32		iWide;
-	int32		iHigh;
-};
 
 
 //Whether a bus takes people.
@@ -478,7 +441,6 @@ uint8	GetNearestHeading(int32 x, int32 y);
 int32	GetSquareRoot(int32 iSquare);
 
 
-extern const SVehicleKind	gasVehicleKinds[];
 
 
 #endif // __CITY_TRAFFIC_H__

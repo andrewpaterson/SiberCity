@@ -104,27 +104,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_LANE				(TRAFFIC_CELL * 9 / 16)		//From the middle of a street to a lane's, which leaves room to park by the kerb.
 
 
-const SVehicleKind	gasVehicleKinds[] =
-{
-	{"car",				2 * TRAFFIC_CELL,	95,		24,	16, 8, 6},
-	{"wedge saloon",	2 * TRAFFIC_CELL,	108,	34,	16, 8, 5},
-	{"van",				2 * TRAFFIC_CELL,	94,		20,	16, 8, 8},
-	{"truck",			2 * TRAFFIC_CELL,	82,		15,	16, 8, 9},
-	{"police car",		2 * TRAFFIC_CELL,	108,	4,	16, 8, 7},
-	{"bus",				3 * TRAFFIC_CELL,	84,		0,	24, 8, 12},
-	{"ambulance",		2 * TRAFFIC_CELL,	106,	1,	16, 8, 11},
-	{"rubbish truck",	2 * TRAFFIC_CELL,	72,		2,	16, 8, 10},
-	{"armoured van",	2 * TRAFFIC_CELL,	96,		0,	16, 8, 10},
-	{"scooter",			TRAFFIC_CELL,		100,	0,	8, 3, 9},		//As high as whoever's on it.
-	{"train front",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
-	{"train middle",	2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
-	{"train end",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
-	{"train start",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
-	{"train back",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
-};
-static_assert(NUM_ROWS(gasVehicleKinds) == VK_Max, "A row for each kind of vehicle.");
-
-
 //What a junction's lights are at, in the order that they go round.
 enum ELightPhase
 {

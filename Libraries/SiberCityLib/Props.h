@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __PROPS_H__
 #include "BaseLib/Int32Vec3.h"
 #include "FinePattern.h"
-#include "VehicleColours.h"
+#include "VehicleKinds.h"
 
 
 #define PROP_LEVELS		PROP_CLASS_BLOCKS

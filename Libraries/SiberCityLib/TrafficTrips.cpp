@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "ParkingPlaces.h"
 #include "TrafficSpeeds.h"
+#include "VehicleColours.h"
 
 
 #define TRIP_TURNS_WIDE			(TRAFFIC_CELL * 3 / 4)	//Past the middle of its way off the road that it needs, to turn in.

@@ -534,6 +534,9 @@
     <ClCompile Include="VehicleDoors.cpp">
       <Filter>Source\Traffic\Vehicles</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleKinds.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
     <ClCompile Include="BusCrews.cpp">
       <Filter>Source\Transport</Filter>
     </ClCompile>
@@ -968,6 +971,9 @@
     <ClInclude Include="CitySides.h">
       <Filter>Source\General</Filter>
     </ClInclude>
+    <ClInclude Include="CityUnits.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
     <ClInclude Include="ProgramOptions.h">
       <Filter>Source\General</Filter>
     </ClInclude>
@@ -1299,6 +1305,9 @@
       <Filter>Source\Traffic\Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="VehicleDoors.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleKinds.h">
       <Filter>Source\Traffic\Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="BusCrews.h">

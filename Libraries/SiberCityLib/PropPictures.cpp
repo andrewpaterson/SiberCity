@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 #include "PropPictures.h"
 #include "VehiclePictures.h"
+#include "VehicleColours.h"
 
 
 #define PROP_PARTS			2

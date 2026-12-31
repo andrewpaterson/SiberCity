@@ -21,9 +21,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __VEHICLE_COLOURS_H__
 #define __VEHICLE_COLOURS_H__
 #include "ColourPicture.h"
+#include "VehicleKinds.h"
 
 
-#define VEHICLE_COLOURS		4		//How many each kind that also stands parked has: the one it's painted in is the first.
 #define TAXI_COLOUR			3		//A car's last.
 #define TAXI_SIGN_PLACE		2		//Fine cells in front of the middle of its tail.
 #define TAXI_ROOF			38		//Pixels over the road.

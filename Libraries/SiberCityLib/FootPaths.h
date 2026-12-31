@@ -24,10 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 #include "CityLayout.h"
 #include "CityThreads.h"
+#include "CityUnits.h"
 
 
-#define WALK_UNITS		64		//In a fine cell, each way.
-#define PERSON_HEIGHT	8		//Fine cells.
 #define FOOT_FAR_NONE	0xffff
 #define FOOT_MEASURES	64		//Places that how far it is from is kept for.
 #define FOOT_WITHINS	8192	//Answers to whether somewhere's near enough that are kept.

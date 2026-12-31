@@ -30,6 +30,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/VehicleColours.h"
 
 
 #define TEST_PASSING_TICKS		1500		//Longer than it takes to go by the motorway's whole length.

@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityNumbers.h"
 #include "Facades.h"
 #include "VehiclePictures.h"
+#include "VehicleColours.h"
 
 
 #define VEHICLE_NEAREST		(3 * PATTERN_SIZE)	//Fine cells, more than any part of a vehicle is from its middle.

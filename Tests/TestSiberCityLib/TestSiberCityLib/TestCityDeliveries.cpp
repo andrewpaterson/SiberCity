@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
 #include "TestLib/Assert.h"
+#include "SiberCityLib/VehicleColours.h"
 
 
 #define TEST_ROUNDS_PEOPLE	4000
