@@ -27,6 +27,7 @@ Log.txt
 
 # What MakeCity writes to paint pictures from; the finished ones and the concept art are kept.
 /Pictures/*
+!/Pictures/Blades/
 !/Pictures/Concept/
 !/Pictures/Finished/
 !/Pictures/Facades/

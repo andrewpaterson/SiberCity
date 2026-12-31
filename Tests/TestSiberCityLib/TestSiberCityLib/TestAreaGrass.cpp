@@ -36,6 +36,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define GRASS_ALONE_AT		40		//from here right and down.
 #define GRASS_UNDER			0x11223344
 #define GRASS_LATER			20000
+#define GRASS_BANKS			40		//32 plain ones, and four each with steps and with a path.
+#define BANK_LEAST_BLADES	10		//On any bank with grass, seen from anywhere.
+#define BANK_LEAST_OVER		10		//Pixels of them over its top.
 
 
 //Some grass by itself, over nothing.
@@ -256,6 +259,108 @@ static void TestGrassEdge(CCityGrid* pcGrid, CPictureStore* pcStore)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every bank with grass on it has blades, each with its foot on the bank, and nothing else that's a prop has any.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPropBlades(CPictureStore* pcStore)
+{
+	CPropBlades*	pcBlades;
+	CPropPictures*	pcProps;
+	SPropPicture*	psPicture;
+	SGroundBlade*	psBlade;
+	size			ui;
+	int32			iBanks;
+	int32			iBare;
+	int32			iWrong;
+	int32			i;
+
+	pcBlades = pcStore->GetPropBlades();
+	pcProps = pcStore->GetPropPictures();
+	iBanks = 0;
+	for (ui = 0; ui < pcProps->NumThings(); ui++)
+	{
+		iBanks += IsGrassBank(pcProps->GetThing(ui)->uiProp) ? 1 : 0;
+	}
+	iBare = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pcProps->NumPictures(); ui++)
+	{
+		psPicture = pcProps->Get(ui);
+		if (!IsGrassBank(psPicture->uiProp))
+		{
+			iWrong += (pcBlades->NumBlades(ui) != 0) ? 1 : 0;
+			continue;
+		}
+		iBare += (pcBlades->NumBlades(ui) < BANK_LEAST_BLADES) ? 1 : 0;
+		iWrong += pcStore->HasBlades(pcStore->NumPatternPictures() + ui) ? 0 : 1;
+		for (i = 0; i < pcBlades->NumBlades(ui); i++)
+		{
+			psBlade = pcBlades->GetBlades(ui) + i;
+			iWrong += ((psBlade->uiPixels == 0) || (psBlade->uiUp >= BLADE_LONGEST) || (psPicture->cColours.Get(psBlade->iX, psBlade->iY) == COLOUR_CLEAR)) ? 1 : 0;
+		}
+	}
+	AssertInt(GRASS_BANKS, iBanks);
+	AssertInt(0, iBare);
+	AssertInt(0, iWrong);
+	AssertFalse(IsGrassBank(PR_BankConcrete2));
+	AssertTrue(IsBank(PR_BankConcrete2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Blades go up over the top of a bank where that isn't grass behind it, whichever way the bank faces, and none is drawn where something's nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBankCrest(CCityGrid* pcGrid, CPictureStore* pcStore, uint16 uiProp, uint8 uiTurn)
+{
+	CAreaGrass		cGrass;
+	CAreaDepths		cDepths;
+	CAreaGlow		cGlow;
+	CAreaDrawer		cDrawer;
+	CGrassAlone*	pcAlone;
+	CColourPicture*	pcColours;
+	SInt32Vec2		sCell;
+	size			uiPicture;
+	int32			iOver;
+	int32			x;
+	int32			y;
+
+	AssertTrue(FindGrassEdge(pcGrid, &sCell));
+	uiPicture = pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(uiProp, uiTurn);
+	cDepths.Init(pcStore, 16, 16);
+	cGlow.Init(pcStore, pcGrid->GetPropTable(), 16, 16);
+	cDrawer.Init(pcStore, &cDepths, &cGlow, NULL, false);
+	cDrawer.Add(uiPicture, uiPicture, SInt32Vec2(0, 0), 0, 0);
+	cGrass.Init(pcGrid, pcStore);
+	cGrass.Add(uiPicture, 0, sCell, &cDrawer);
+	AssertSize(1, cGrass.NumCells());
+	AssertTrue((int32)cGrass.NumBlades() > pcStore->GetPropBlades()->NumBlades(uiPicture - pcStore->NumPatternPictures()));
+
+	pcAlone = (CGrassAlone*)malloc(sizeof(CGrassAlone));
+	pcAlone->Draw(&cGrass, 0, -1);
+	pcColours = pcStore->GetColours(uiPicture);
+	iOver = 0;
+	for (x = 0; x < pcColours->GetWidth(); x++)
+	{
+		for (y = 0; (y < pcColours->GetHeight()) && (pcColours->Get(x, y) == COLOUR_CLEAR); y++)
+		{
+			iOver += (pcAlone->mauiColours[(GRASS_ALONE_AT + y) * GRASS_ALONE_WIDE + GRASS_ALONE_AT + x] != GRASS_UNDER) ? 1 : 0;
+		}
+	}
+	AssertTrue(iOver > BANK_LEAST_OVER);
+	pcAlone->Draw(&cGrass, 0, 100 * DEPTH_UNITS);
+	AssertInt(0, pcAlone->NumDrawn(0, GRASS_ALONE_HIGH));
+	free(pcAlone);
+	cGrass.Kill();
+	cDrawer.Kill();
+	cGlow.Kill();
+	cDepths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Blades stand until there's wind, lean the way it goes and never farther than they can, and it comes to the same on several threads.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -329,11 +434,18 @@ void TestGrassInCity(void)
 {
 	CCity			cCity;
 	CPictureStore	cStore;
+	uint8			uiTurn;
 
 	cCity.Init();
 	MakeCity(&cCity, 1, GRASS_CITY, GRASS_CITY, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	TestPropBlades(&cStore);
 	TestGrassEdge(cCity.GetGrid(), &cStore);
+	for (uiTurn = 0; uiTurn < 4; uiTurn++)
+	{
+		TestBankCrest(cCity.GetGrid(), &cStore, PR_BankGrass8, uiTurn);
+		TestBankCrest(cCity.GetGrid(), &cStore, PR_BankNookDry6, uiTurn);
+	}
 	TestGrassLeans(cCity.GetGrid(), &cStore);
 	cStore.Kill();
 	cCity.Kill();

@@ -84,7 +84,7 @@ struct SGrassWind
 };
 
 
-//The grass on an area's ground.  Each blade is drawn from its foot over what's farther, whatever that is: the grass behind it, a pavement or a wall, and what's
+//The grass on an area's ground and on its banks.  Each blade is drawn from its foot over what's farther, whatever that is: the grass behind it, a pavement or a wall, and what's
 //nearer is drawn over it.  The ground under it has no blades of its own.  They stand up until somebody says that there's wind (Lean).
 //
 //Where the grass ends at the back there's a row of blades along its edge, more than grow elsewhere, so that the ground behind it isn't cut off by a straight line.
@@ -129,8 +129,14 @@ protected:
 	int32			GetEdges(SInt32Vec2 sCell);
 	SGrassPicture*	GetPicture(size uiPicture, int32 iEdges, bool bBlueFirst);
 	void			MakePicture(SGrassPicture* psDest, size uiPicture, int32 iEdges, bool bBlueFirst);
+	void			MakeBankPicture(SGrassPicture* psDest, size uiPicture, int32 iEdges, bool bBlueFirst);
 	void			AddBlade(SGrassPicture* psDest, size uiPicture, const SFinePattern* psTurned, const SGroundBlade* psFrom, bool bBlueFirst);
+	void			AddBankBlade(SGrassPicture* psDest, size uiPicture, CDepthPicture* pcDepths, const SGroundBlade* psFrom, bool bBlueFirst);
+	void			AddPixels(SGrassPicture* psDest, CBlades* pcBlades, const SGroundBlade* psFrom, SGrassBlade* psBlade, bool bBlueFirst);
 	bool			IsAtEdge(const SGroundBlade* psBlade, size uiPart, int32 iEdges);
+	bool			FindCrest(SGroundBlade* psBlade, size uiPicture, CDepthPicture* pcDepths, int32 iEdges);
+	bool			IsGrassAt(int32 x, int32 y, int32 iHeight);
+	int32			GetBankEdges(SInt32Vec2 sCell, size uiPicture);
 	SInt32Vec3		GetWindPlace(SInt32Vec2 sWind);
 	void			Roll(int64 iMilliseconds);
 	float32			GetGust(float32 fX, float32 fY);

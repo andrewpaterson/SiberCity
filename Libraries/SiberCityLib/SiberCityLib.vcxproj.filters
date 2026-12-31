@@ -243,6 +243,12 @@
     <ClCompile Include="GroundBlades.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="PropBlades.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="Blades.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="GroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
@@ -1245,6 +1251,12 @@
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="GroundBlades.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="PropBlades.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="Blades.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="GroundMaker.h">

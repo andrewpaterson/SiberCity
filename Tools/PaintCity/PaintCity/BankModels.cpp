@@ -26,9 +26,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Models.h"
 
 
-#define BANK_STRIPS		24
-#define BANK_STRIP		(8.0 / BANK_STRIPS)
 #define BANK_SKIN		.55		//How far over a bank's top its fine cells go.
+#define BANK_SURFACES	2		//The most that its top is: a corner's and a nook's fold.
+#define BANK_NEAR		.001	//How far apart two heights are that are the same.
+#define BANK_SIDES		4
+#define BANK_SIDE_LIGHT	.9		//Of its top's.
 
 
 //Banks against the foot of a drop.  They're in pieces of a game cell, each as high at its back as its name says in fine cells.
@@ -75,17 +77,19 @@ struct SBank
 };
 
 
-//A bank's fine cells, with nothing to see.
-class CBankFill : public CSolid
+//A bank, with no bottom.
+class CBankSolid : public CSolid
 {
 protected:
 	SBank	msBank;
 
 public:
-			CBankFill(const SBank& sBank, uint16 uiKind);
+			CBankSolid(const SBank& sBank, int32 iFace, uint16 uiKind);
 
 protected:
 	int32	Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const override;
+	void	AddTopHits(SSolidHit* asHits, int32* piHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const;
+	void	AddSideHits(SSolidHit* asHits, int32* piHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const;
 	bool	IsInside(const SFloat64Vec3& p) const override;
 	void	GetBounds(SFloat64Vec3* psLow, SFloat64Vec3* psHigh) const override;
 };
@@ -117,7 +121,8 @@ float64 SBank::Get(float64 x, float64 y) const
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CBankFill::CBankFill(const SBank& sBank, uint16 uiKind) : CSolid(Rgb(0, 0, 0), uiKind)
+static SPaint GetBankFace(int32 iFace, const SPoint& p);
+CBankSolid::CBankSolid(const SBank& sBank, int32 iFace, uint16 uiKind) : CSolid(CPaint([=](const SPoint& p, const SPoint& n) { return (n.z > 0) ? GetBankFace(iFace, p) : Times(GetBankFace(iFace, p), BANK_SIDE_LIGHT); }), uiKind)
 {
 	msBank = sBank;
 }
@@ -125,11 +130,71 @@ CBankFill::CBankFill(const SBank& sBank, uint16 uiKind) : CSolid(Rgb(0, 0, 0), u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One surface goes down along y and the other along x.  Each is only the bank's top where that's as high as it is.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBankFill::Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const
+void CBankSolid::AddTopHits(SSolidHit* asHits, int32* piHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const
 {
-	return 0;
+	SFloat64Vec3	p;
+	SFloat64Vec3	n;
+	float64			fLength;
+	float64			k;
+	float64			t;
+	int32			i;
+
+	for (i = 0; i < ((msBank.iShape == BS_Corner) || (msBank.iShape == BS_Nook) ? BANK_SURFACES : 1); i++)
+	{
+		n.Init((i == 1) ? msBank.iHigh / 8.0 : 0, ((i == 0) && (msBank.iShape != BS_Fill)) ? msBank.iHigh / 8.0 : 0, 1);
+		k = n.x * d.x + n.y * d.y + n.z * d.z;
+		if (k == 0)
+		{
+			continue;
+		}
+		t = (msBank.iHigh - n.x * o.x - n.y * o.y - n.z * o.z) / k;
+		p.Init(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t);
+		if ((p.x >= 0) && (p.x <= 8) && (p.y >= 0) && (p.y <= 8) && (fabs(p.z - msBank.Get(p.x, p.y)) < BANK_NEAR) && (*piHits < SOLID_HITS))
+		{
+			fLength = sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+			asHits[*piHits].t = t;
+			asHits[*piHits].n.Init(n.x / fLength, n.y / fLength, n.z / fLength);
+			(*piHits)++;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to where its top is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBankSolid::AddSideHits(SSolidHit* asHits, int32* piHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const
+{
+	SFloat64Vec3	p;
+	float64			t;
+	float64			fAt;
+	float64			fAlong;
+	int32			i;
+	bool			bX;
+
+	for (i = 0; i < BANK_SIDES; i++)
+	{
+		bX = i < 2;
+		fAt = (i % 2 == 0) ? 0 : 8;
+		if ((bX ? d.x : d.y) == 0)
+		{
+			continue;
+		}
+		t = bX ? ((fAt - o.x) / d.x) : ((fAt - o.y) / d.y);
+		p.Init(bX ? fAt : (o.x + d.x * t), bX ? (o.y + d.y * t) : fAt, o.z + d.z * t);
+		fAlong = bX ? p.y : p.x;
+		if ((fAlong >= 0) && (fAlong <= 8) && (p.z >= 0) && (p.z <= msBank.Get(p.x, p.y)) && (*piHits < SOLID_HITS))
+		{
+			asHits[*piHits].t = t;
+			asHits[*piHits].n.Init(bX ? ((fAt == 0) ? -1 : 1) : 0, bX ? 0 : ((fAt == 0) ? -1 : 1), 0);
+			(*piHits)++;
+		}
+	}
 }
 
 
@@ -137,7 +202,22 @@ int32 CBankFill::Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Ve
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBankFill::IsInside(const SFloat64Vec3& p) const
+int32 CBankSolid::Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const
+{
+	int32	iHits;
+
+	iHits = 0;
+	AddTopHits(asHits, &iHits, o, d);
+	AddSideHits(asHits, &iHits, o, d);
+	return iHits;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBankSolid::IsInside(const SFloat64Vec3& p) const
 {
 	return (p.z <= msBank.Get(p.x, p.y) + BANK_SKIN) && (0 <= p.x) && (p.x <= 8) && (0 <= p.y) && (p.y <= 8);
 }
@@ -147,7 +227,7 @@ bool CBankFill::IsInside(const SFloat64Vec3& p) const
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CBankFill::GetBounds(SFloat64Vec3* psLow, SFloat64Vec3* psHigh) const
+void CBankSolid::GetBounds(SFloat64Vec3* psLow, SFloat64Vec3* psHigh) const
 {
 	psLow->Init(0, 0, 0);
 	psHigh->Init(8, 8, msBank.iHigh);
@@ -232,127 +312,6 @@ static SPaint GetBankFace(int32 iFace, const SPoint& p)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As light as the slope is, whichever side of a strip of it is seen.
-//
-//////////////////////////////////////////////////////////////////////////
-static CPaint SlopePaint(int32 iFace, const SBank& sBank, float64 x, float64 y)
-{
-	const float64	e = .05;
-	float64			dx;
-	float64			dy;
-	float64			fLength;
-	float64			fLight;
-
-	dx = (sBank.Get(x + e, y) - sBank.Get(x - e, y)) / (2 * e);
-	dy = (sBank.Get(x, y + e) - sBank.Get(x, y - e)) / (2 * e);
-	fLength = sqrt(dx * dx + dy * dy + 1);
-	fLight = GetBrightness(SPoint(-dx / fLength, -dy / fLength, 1 / fLength));
-	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(GetBankFace(iFace, p), fLight / PyGreater(.1, GetBrightness(n))); });
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The top, in strips too fine to be seen as such.
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddBankTop(CSolids* pcParts, int32 iFace, const SBank& sBank)
-{
-	const float64	q = BANK_STRIP;
-	float64			x;
-	float64			y;
-	float64			h;
-	int32			i;
-	int32			j;
-
-	for (i = 0; i < BANK_STRIPS; i++)
-	{
-		for (j = 0; j < BANK_STRIPS; j++)
-		{
-			x = i * q;
-			y = j * q;
-			h = sBank.Get(x + q / 2, y + q / 2);
-			if (h > .05)
-			{
-				pcParts->Box(x, y, PyGreater(0, h - .75), x + q, y + q, h, SlopePaint(iFace, sBank, x + q / 2, y + q / 2));
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Down each side, where the bank isn't at the ground.
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddBankSides(CSolids* pcParts, int32 iFace, const SBank& sBank)
-{
-	const CPaint	cSide([=](const SPoint& p, const SPoint& n) { return Times(GetBankFace(iFace, p), .9); });
-	const float64	q = BANK_STRIP;
-	float64			a;
-	float64			afHigh[4];
-	int32			i;
-
-	for (i = 0; i < BANK_STRIPS; i++)
-	{
-		a = i * q;
-		afHigh[0] = sBank.Get(8, a + q / 2);
-		afHigh[1] = sBank.Get(a + q / 2, 8);
-		afHigh[2] = sBank.Get(0, a + q / 2);
-		afHigh[3] = sBank.Get(a + q / 2, 0);
-		if (afHigh[0] > .4)
-		{
-			pcParts->Box(7.9, a, 0, 8, a + q, afHigh[0] - .1, cSide);
-		}
-		if (afHigh[1] > .4)
-		{
-			pcParts->Box(a, 7.9, 0, a + q, 8, afHigh[1] - .1, cSide);
-		}
-		if (afHigh[2] > .4)
-		{
-			pcParts->Box(0, a, 0, .1, a + q, afHigh[2] - .1, cSide);
-		}
-		if (afHigh[3] > .4)
-		{
-			pcParts->Box(a, 0, 0, a + q, .1, afHigh[3] - .1, cSide);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddTufts(CSolids* pcParts, int32 iFace, const SBank& sBank)
-{
-	CPythonRandom	cRandom;
-	CChars			szSeed;
-	SPoint			a;
-	SPoint			b;
-	int32			i;
-
-	szSeed.Init(gaszBankFaces[iFace]);
-	szSeed.Append(sBank.iHigh);
-	cRandom.Init(szSeed.Text());
-	szSeed.Kill();
-	for (i = 0; i < 12; i++)
-	{
-		a.x = cRandom.Uniform(.5, 7.5);
-		a.y = cRandom.Uniform(.5, 7.5);
-		a.z = sBank.Get(a.x, a.y);
-		b.x = a.x + cRandom.Uniform(-.3, .3);
-		b.y = a.y;
-		b.z = a.z + cRandom.Uniform(.4, 1);
-		pcParts->ThinWire(a, b, Times((iFace == BF_Grass) ? gsBankGrass : gsBankDry, cRandom.Uniform(.9, 1.5)));
-	}
-	cRandom.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 static void AddLumps(CSolids* pcParts, const SBank& sBank)
@@ -383,13 +342,7 @@ static void AddLumps(CSolids* pcParts, const SBank& sBank)
 //////////////////////////////////////////////////////////////////////////
 static void AddBank(CSolids* pcParts, int32 iFace, const SBank& sBank)
 {
-	pcParts->Add(new(malloc(sizeof(CBankFill))) CBankFill(sBank, gauiBankKinds[iFace]));
-	AddBankTop(pcParts, iFace, sBank);
-	AddBankSides(pcParts, iFace, sBank);
-	if ((sBank.iShape != BS_Fill) && ((iFace == BF_Grass) || (iFace == BF_Dry)))
-	{
-		AddTufts(pcParts, iFace, sBank);
-	}
+	pcParts->Add(new(malloc(sizeof(CBankSolid))) CBankSolid(sBank, iFace, gauiBankKinds[iFace]));
 	if (iFace == BF_Rubble)
 	{
 		AddLumps(pcParts, sBank);

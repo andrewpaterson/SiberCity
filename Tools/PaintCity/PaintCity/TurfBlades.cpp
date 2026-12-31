@@ -27,17 +27,20 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BLADE_CONTRAST		.2		//The least that a blade's lighter or darker than the ground, as the logarithm of how many times.
 #define BLADE_DARKEST		2		//Added to both, or the darkest colours would all be blades.
 #define FLOWER_STALK		5		//Pixels from a flower that's on no blade to its foot.
-#define BLADE_PLACES		(BLADES_WIDTH * BLADES_HEIGHT)
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTurfBlades::Init(int32 iLong)
+void CTurfBlades::Init(int32 iLong, int32 iWidth, int32 iHeight)
 {
 	miLong = iLong;
-	masPlaces = (SBladePlace*)malloc(BLADE_PLACES * sizeof(SBladePlace));
+	miWidth = iWidth;
+	miHeight = iHeight;
+	miAcross = iWidth + 2 * BLADES_BESIDE;
+	miDown = iHeight + BLADES_ABOVE;
+	masPlaces = (SBladePlace*)malloc((size)miAcross * miDown * sizeof(SBladePlace));
 }
 
 
@@ -46,8 +49,14 @@ void CTurfBlades::Init(int32 iLong)
 //
 //////////////////////////////////////////////////////////////////////////
 void CTurfBlades::Kill(void) { free(masPlaces); }
-SBladePlace* CTurfBlades::Get(int32 x, int32 y) { return &masPlaces[(y + BLADES_ABOVE) * BLADES_WIDTH + x + BLADES_BESIDE]; }
-bool CTurfBlades::IsOnSlab(int32 x, int32 y) { return fabs(x + .5 - SLAB_WIDE / 2) / 2 + fabs(y + .5 - SLAB_HIGH / 2) <= SLAB_HIGH / 2; }
+SBladePlace* CTurfBlades::Get(int32 x, int32 y) { return &masPlaces[(y + BLADES_ABOVE) * miAcross + x + BLADES_BESIDE]; }
+bool CTurfBlades::IsGrowing(SBladePlace* psPlace)
+{
+	SBladePlace*	psFoot;
+
+	psFoot = (psPlace->iFootY == BLADE_NOWHERE) ? NULL : Get(psPlace->iFootX, psPlace->iFootY);
+	return (psFoot != NULL) && psFoot->bOn && psFoot->bGreen;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -81,12 +90,12 @@ void CTurfBlades::FindJoined(CArrayInt* paiJoined, int32 iFirst, bool* pabSeen)
 	for (ui = 0; ui < paiJoined->NumElements(); ui++)
 	{
 		iPlace = paiJoined->GetValue(ui);
-		for (y = iPlace / BLADES_WIDTH - 1; y <= iPlace / BLADES_WIDTH + 1; y++)
+		for (y = iPlace / miAcross - 1; y <= iPlace / miAcross + 1; y++)
 		{
-			for (x = iPlace % BLADES_WIDTH - 1; x <= iPlace % BLADES_WIDTH + 1; x++)
+			for (x = iPlace % miAcross - 1; x <= iPlace % miAcross + 1; x++)
 			{
-				iNear = y * BLADES_WIDTH + x;
-				if ((x >= 0) && (y >= 0) && (x < BLADES_WIDTH) && (y < BLADES_HEIGHT) && !pabSeen[iNear] && IsBlade(x - BLADES_BESIDE, y - BLADES_ABOVE))
+				iNear = y * miAcross + x;
+				if ((x >= 0) && (y >= 0) && (x < miAcross) && (y < miDown) && !pabSeen[iNear] && IsBlade(x - BLADES_BESIDE, y - BLADES_ABOVE))
 				{
 					pabSeen[iNear] = true;
 					paiJoined->Add(iNear);
@@ -104,9 +113,9 @@ void CTurfBlades::FindJoined(CArrayInt* paiJoined, int32 iFirst, bool* pabSeen)
 //////////////////////////////////////////////////////////////////////////
 void CTurfBlades::SetFeet(CArrayInt* paiJoined)
 {
-	int32	aiLowest[BLADES_HEIGHT];	//Of each blade from the lowest up, and
-	int32	aiSum[BLADES_HEIGHT];		//the sum of how far across those in that row are, and
-	int32	aiNum[BLADES_HEIGHT];		//how many they are.
+	int32*	aiLowest;		//Of each blade from the lowest up, and
+	int32*	aiSum;			//the sum of how far across those in that row are, and
+	int32*	aiNum;			//how many they are.
 	int32	iBottom;
 	int32	iBlade;
 	int32	iPass;
@@ -114,20 +123,20 @@ void CTurfBlades::SetFeet(CArrayInt* paiJoined)
 	int32	y;
 	size	ui;
 
-	memset(aiLowest, 0, sizeof(aiLowest));
-	memset(aiSum, 0, sizeof(aiSum));
-	memset(aiNum, 0, sizeof(aiNum));
+	aiLowest = (int32*)calloc((size)3 * miDown, sizeof(int32));
+	aiSum = aiLowest + miDown;
+	aiNum = aiSum + miDown;
 	iBottom = 0;
 	for (ui = 0; ui < paiJoined->NumElements(); ui++)
 	{
-		iBottom = Greater(iBottom, paiJoined->GetValue(ui) / BLADES_WIDTH);
+		iBottom = Greater(iBottom, paiJoined->GetValue(ui) / miAcross);
 	}
 	for (iPass = 0; iPass < 3; iPass++)
 	{
 		for (ui = 0; ui < paiJoined->NumElements(); ui++)
 		{
-			x = paiJoined->GetValue(ui) % BLADES_WIDTH;
-			y = paiJoined->GetValue(ui) / BLADES_WIDTH;
+			x = paiJoined->GetValue(ui) % miAcross;
+			y = paiJoined->GetValue(ui) / miAcross;
 			iBlade = (iBottom - y) / miLong;
 			if (iPass == 0)
 			{
@@ -140,34 +149,35 @@ void CTurfBlades::SetFeet(CArrayInt* paiJoined)
 			}
 			else
 			{
-				masPlaces[y * BLADES_WIDTH + x].iFootX = aiSum[iBlade] / aiNum[iBlade] - BLADES_BESIDE;
-				masPlaces[y * BLADES_WIDTH + x].iFootY = aiLowest[iBlade] - BLADES_ABOVE;
+				masPlaces[y * miAcross + x].iFootX = aiSum[iBlade] / aiNum[iBlade] - BLADES_BESIDE;
+				masPlaces[y * miAcross + x].iFootY = aiLowest[iBlade] - BLADES_ABOVE;
 			}
 		}
 	}
+	free(aiLowest);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A blade that's not the slab's is still one, as there's no blade in the ground under it.
+// A blade that's not the picture's own is still one, as there's no blade in the ground under it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTurfBlades::Find(void)
 {
 	CArrayInt	aiJoined;
-	bool		abSeen[BLADE_PLACES];
+	bool*		abSeen;
 	int32		i;
 
-	memset(abSeen, 0, sizeof(abSeen));
-	for (i = 0; i < BLADE_PLACES; i++)
+	abSeen = (bool*)calloc((size)miAcross * miDown, sizeof(bool));
+	for (i = 0; i < miAcross * miDown; i++)
 	{
 		masPlaces[i].iFootX = BLADE_NOWHERE;
 		masPlaces[i].iFootY = BLADE_NOWHERE;
 	}
-	for (i = 0; i < BLADE_PLACES; i++)
+	for (i = 0; i < miAcross * miDown; i++)
 	{
-		if (!abSeen[i] && IsBlade(i % BLADES_WIDTH - BLADES_BESIDE, i / BLADES_WIDTH - BLADES_ABOVE))
+		if (!abSeen[i] && IsBlade(i % miAcross - BLADES_BESIDE, i / miAcross - BLADES_ABOVE))
 		{
 			aiJoined.Init();
 			FindJoined(&aiJoined, i, abSeen);
@@ -175,6 +185,7 @@ void CTurfBlades::Find(void)
 			aiJoined.Kill();
 		}
 	}
+	free(abSeen);
 }
 
 
@@ -190,7 +201,7 @@ void CTurfBlades::AddFlower(int32 x, int32 y, const SPaint& sPaint)
 	if ((psPlace->iFootY == BLADE_NOWHERE) || (psPlace->iFootY == y))
 	{
 		psPlace->iFootX = x;
-		psPlace->iFootY = Lesser(y + FLOWER_STALK, SLAB_HIGH - 1);
+		psPlace->iFootY = Lesser(y + FLOWER_STALK, miHeight - 1);
 	}
 	psPlace->sPainted = sPaint;
 }
@@ -212,29 +223,51 @@ SPaint CTurfBlades::GetGround(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The part of the picture that's sSize from sFrom.  What's round that goes past the edges of what these are of where that's cut close.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTurfBlades::Draw(CSheet* pcSheet, int32 iLeft, SInt32Vec2 sFrom, SInt32Vec2 sSize)
+{
+	SBladePlace*	psPlace;
+	int32			iDown;
+	int32			xPlace;
+	int32			yPlace;
+	int32			x;
+	int32			y;
+
+	iDown = sSize.y + BLADES_ABOVE;
+	for (y = 0; y < iDown; y++)
+	{
+		for (x = 0; x < sSize.x + 2 * BLADES_BESIDE; x++)
+		{
+			xPlace = sFrom.x + x - BLADES_BESIDE;
+			yPlace = sFrom.y + y - BLADES_ABOVE;
+			if ((xPlace < -BLADES_BESIDE) || (xPlace >= miWidth + BLADES_BESIDE) || (yPlace < -BLADES_ABOVE) || (yPlace >= miHeight))
+			{
+				continue;
+			}
+			psPlace = Get(xPlace, yPlace);
+			if (IsGrowing(psPlace) && (abs(psPlace->iFootX - xPlace) < BLADE_FOOT_MIDDLE))
+			{
+				pcSheet->SetPaint(iLeft + x, y, psPlace->sPainted);
+				pcSheet->SetPaint(iLeft + x, y + iDown, Rgb(BLADE_FOOT_MIDDLE + psPlace->iFootX - xPlace, psPlace->iFootY - yPlace, miLong));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CTurfBlades::Save(const char* szFileName)
 {
-	CSheet			cSheet;
-	SBladePlace*	psPlace;
-	bool			bResult;
-	int32			x;
-	int32			y;
+	CSheet	cSheet;
+	bool	bResult;
 
-	cSheet.Init(BLADES_WIDTH, 2 * BLADES_HEIGHT);
-	for (y = -BLADES_ABOVE; y < SLAB_HIGH; y++)
-	{
-		for (x = -BLADES_BESIDE; x < SLAB_WIDE + BLADES_BESIDE; x++)
-		{
-			psPlace = Get(x, y);
-			if ((psPlace->iFootY != BLADE_NOWHERE) && IsOnSlab(psPlace->iFootX, psPlace->iFootY) && Get(psPlace->iFootX, psPlace->iFootY)->bGreen && (abs(psPlace->iFootX - x) < BLADE_FOOT_MIDDLE))
-			{
-				cSheet.SetPaint(x + BLADES_BESIDE, y + BLADES_ABOVE, psPlace->sPainted);
-				cSheet.SetPaint(x + BLADES_BESIDE, y + BLADES_ABOVE + BLADES_HEIGHT, Rgb(BLADE_FOOT_MIDDLE + psPlace->iFootX - x, psPlace->iFootY - y, miLong));
-			}
-		}
-	}
+	cSheet.Init(miAcross, 2 * miDown);
+	Draw(&cSheet, 0, SInt32Vec2(0, 0), SInt32Vec2(miWidth, miHeight));
 	bResult = cSheet.SaveChanged(szFileName);
 	cSheet.Kill();
 	return bResult;

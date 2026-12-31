@@ -1324,6 +1324,8 @@ bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 EScreenKind	GetScreenKind(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
+bool	IsBank(uint16 uiProp);
+bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.
 bool	IsLargeTree(uint16 uiProp);		//A part of one that isn't for a pavement, in any size and health.
 bool	IsHung(uint16 uiProp);
 bool	IsWeed(uint16 uiProp);

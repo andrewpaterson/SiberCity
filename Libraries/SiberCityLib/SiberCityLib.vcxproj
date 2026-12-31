@@ -254,7 +254,9 @@
     <ClCompile Include="CityTrees.cpp" />
     <ClCompile Include="CityWayTimes.cpp" />
     <ClCompile Include="GroundFittings.cpp" />
+    <ClCompile Include="Blades.cpp" />
     <ClCompile Include="GroundBlades.cpp" />
+    <ClCompile Include="PropBlades.cpp" />
     <ClCompile Include="OpenGround.cpp" />
     <ClCompile Include="PropGroups.cpp" />
     <ClCompile Include="PropPictures.cpp" />
@@ -621,7 +623,9 @@
     <ClInclude Include="GivenLifts.h" />
     <ClInclude Include="RoomsNow.h" />
     <ClInclude Include="GroundFittings.h" />
+    <ClInclude Include="Blades.h" />
     <ClInclude Include="GroundBlades.h" />
+    <ClInclude Include="PropBlades.h" />
     <ClInclude Include="OpenGround.h" />
     <ClInclude Include="PropGroups.h" />
     <ClInclude Include="PropPictures.h" />

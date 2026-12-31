@@ -1,7 +1,7 @@
-Status: in progress 2026-12-31. Steps 1 to 19 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings and the grass on the ground. So is 22,
-every tree younger and in three sizes. 20, the banks' grass, and 21, two more trees, are planned
-Next: step 20, once the user says so
-Waiting on the user: a go-ahead for steps 20 and 21
+Status: in progress 2026-12-31. Steps 1 to 20 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings, the grass on the ground and the banks'. So is 22,
+every tree younger and in three sizes. 21, two more trees, is being built
+Next: step 21, then three small faults: the dying barberry's few leaves, the dying privet and hibiscus hedges that repeat, and the yellow specks on the largest willow's trunk
+Waiting on the user: nothing
 
 SiberCity: trees in layers that blow in the wind
 ================================================
@@ -135,9 +135,17 @@ them. What's below has one picture and stands still. With no wind each must be a
    - The wind is asked for every 3 game cells, and a blade has some of the four places round it, so there's no seam. Small gusts of 4 and 2 metres roll along with the wind.
    - Leaning 8,425 blades takes 0.3 ms on one thread at 1920 by 1080, and drawing them no more than what two runs differ by.
    - TestAreaGrass tests it. The game's own films are in ~/tmp/tree-builder/Grass too.
-20. The banks, green and dry: straight ones, corners, nooks and what fills them. They're props with pictures of their own, so they need the same map of
-   what's grass. Steps and paths stay still. Then everything that sways is timed together, beside the trees' 0.7 ms of a
-   frame.
+20. The banks, green and dry: straight ones, corners, nooks and what fills them, and the grass beside steps and paths. BUILT 31 December 2026.
+   - A bank's picture is its ground without blades, and those are in a sheet of the same name in Pictures/Blades. "PaintCity props finish" makes both, and CPropBlades reads them.
+     CBlades is what it and CGroundBlades share.
+   - A blade is as near as the bank is at its foot, which also says where in the game cell it is, so it feels the same wind as the grass round it.
+   - Lighter blades stand along a bank's top where what's behind isn't grass of about the same height. They do where a bank goes up towards whoever's looking too. Steps, rails and paths stay still.
+   - PaintCity's banks were made of thin boxes, which showed as stripes on the sides that face away. They're one solid with a true slope now (CBankSolid), and so are those of rubble and concrete.
+     Their tufts are gone, as they'd have stood still. What fills behind a bank of grass is the same from every side without them, so it has one picture and not four.
+   - TestAreaGrass tests them. There are films of two in ~/tmp/tree-builder/Grass.
+   - Everything that sways together, on an area of 856 by 480 in six places: 24 to 64 plants take 4 to 10 ms of processor time a frame, shared by the game's threads, and 1,900 to 6,100
+     blades of grass 0.1 to 0.4 ms. The trees' 0.7 ms was with 8 threads, so that's about 0.5 to 1.3 ms of a frame, and the grass is a small part of it. The PC was busy with other work,
+     so it's likely less.
 
 Two more trees (planned 2026-12-31)
 
@@ -197,4 +205,3 @@ Decided
 Not done
 --------
 - Repainting the grasses, as step 11 did the trees. The bushes were in step 22.
-- Moving the banks' grass: step 20.

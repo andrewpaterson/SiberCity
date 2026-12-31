@@ -14,6 +14,9 @@ part of a pattern's picture: it's drawn over the level it stands on.
 `Layers` holds the trees again, each cut into its trunk and groups of its branches, for the wind to move. `<tree>.txt` says where each goes and how near
 it is (`SwayLayers.h`). `PaintCity props finish` writes both with the tree's sheet in `Props`.
 
+`Blades` has the grass on the banks, for the wind to lean, on a sheet of the same name as the bank's in `Props`, whose own picture is
+the ground without it. `Blades.h` says what's on one. `PaintCity props finish` writes both.
+
 `People` holds the parts people are put together from, 48 pixels high in all: `Legs` (below the knees), `Middle`, `Top`
 (with the arms), `Pack` and `Head`, a sheet for each style. `PaintCity people finish` makes them, with `PeopleTables.h`, which
 says how big a frame is and where its joint is. A column is a frame. The rows are a man, a woman and a child, each from

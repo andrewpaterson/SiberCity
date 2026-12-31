@@ -280,7 +280,7 @@ bool CCityArea::IsNearImage(uint16 uiProp, size uiPicture, SInt32Vec2 sPlace)
 
 	sSize = mpcStore->GetSize(uiPicture);
 	iBeside = AREA_SWAY + (IsLargeTree(uiProp) ? AREA_CROWN_WIDE : 0);
-	iBelow = AREA_SWAY + (IsLargeTree(uiProp) ? AREA_CROWN_HIGH : 0);
+	iBelow = Greater(AREA_SWAY + (IsLargeTree(uiProp) ? AREA_CROWN_HIGH : 0), mpcStore->HasBlades(uiPicture) ? BLADES_PAST : 0);
 	return (sPlace.y < GetHeight() + iBelow) && (sPlace.y + sSize.y > -AREA_SWAY) && (sPlace.x < GetWidth() + iBeside) && (sPlace.x + sSize.x > -iBeside);
 }
 
@@ -720,6 +720,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 	{
 		mcDrawer.Add(uiPicture, uiPicture, sPlace, iDepth, masShown.NumElements());
 		AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		mcGrass.Add(uiPicture, masShown.NumElements() - 1, SInt32Vec2(x, y), &mcDrawer);
 	}
 	else
 	{
@@ -734,6 +735,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 		if (iLevel == psProp->uiLevel)
 		{
 			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+			mcGrass.Add(uiPicture, uiShown, SInt32Vec2(x, y), &mcDrawer);
 		}
 	}
 	return true;

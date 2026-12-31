@@ -218,6 +218,7 @@ static void DrawTurf(CSheet* pcSheet, CTurfBlades* pcBlades, const SGrassSlab* p
 		{
 			FindGrassPlace(&sPlace, psSlab, acFields, x, y);
 			psBlade = pcBlades->Get(x, y);
+			psBlade->bOn = fabs(x + .5 - SLAB_WIDE / 2) / 2 + fabs(y + .5 - SLAB_HIGH / 2) <= SLAB_HIGH / 2;
 			psBlade->bGreen = sPlace.bGreen;
 			psBlade->sPlain = Lit(psSlab->sColour, sPlace.fLight);
 			psBlade->sPainted = pcTurf->Lay(psBlade->sPlain, x, y);
@@ -307,7 +308,7 @@ bool DrawGrass(int iArguments, char** aszArguments)
 		}
 		cRandom.Init(gasGrass[ui].uiSeed);
 		cSheet.Init(SLAB_WIDE, SLAB_HIGH);
-		cBlades.Init(gasGrass[ui].iLong);
+		cBlades.Init(gasGrass[ui].iLong, SLAB_WIDE, SLAB_HIGH);
 		DrawTurf(&cSheet, &cBlades, &gasGrass[ui], &cTurf, &cEarth);
 		for (i = 0; i < gasGrass[ui].iFlowers; i++)
 		{

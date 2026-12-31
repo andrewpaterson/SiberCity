@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
+#include "SiberCityLib/PropBlades.h"
 #include "PixelWork.h"
 #include "PlantPictures.h"
 #include "PropSheets.h"
@@ -516,7 +517,7 @@ static bool IsGuideSized(const char* szFile, SSheetPlan* psPlan)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FinishPart(SDrawnModel* psDrawn, int32 iPart, CArrayChars* paszGuides, CArrayChars* paszFinished)
+static bool FinishPart(SDrawnModel* psDrawn, int32 iPart, CSheet* pcBlades, CArrayChars* paszGuides, CArrayChars* paszFinished)
 {
 	SSheetPlan	sPlan;
 	CSheet		cSheet;
@@ -545,6 +546,13 @@ static bool FinishPart(SDrawnModel* psDrawn, int32 iPart, CArrayChars* paszGuide
 	szPath.Append(&szFile);
 	bResult = IsGuideSized(szFile.Text(), &sPlan) && cSheet.SaveChanged(szPath.Text());
 	szPath.Kill();
+	if (pcBlades->GetWidth() != 0)
+	{
+		szPath.Init(PICTURES_FOLDER PROP_BLADES_FOLDER "/");
+		szPath.Append(&szFile);
+		bResult = pcBlades->SaveChanged(szPath.Text()) && bResult;
+		szPath.Kill();
+	}
 	cSheet.Kill();
 	szFile.Kill();
 	szPart.Kill();
@@ -556,7 +564,7 @@ static bool FinishPart(SDrawnModel* psDrawn, int32 iPart, CArrayChars* paszGuide
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
+void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings, CSheet* pcBlades)
 {
 	int32	i;
 
@@ -564,7 +572,7 @@ void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
 	{
 		return;
 	}
-	LayPropTurf(psDrawn);
+	LayPropTurf(psDrawn, pcBlades);
 	for (i = 0; i < MODEL_TURNS; i++)
 	{
 		PaintView(&psDrawn->acViews[i], psDrawn->pcModel->mszName.Text(), i, pcPaintings);
@@ -580,6 +588,7 @@ void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
 bool FinishProps(CDrawnModels* pcDrawn, CPropPaintings* pcPaintings)
 {
 	SDrawnModel*	psDrawn;
+	CSheet			cBlades;
 	CArrayChars		aszGuides;
 	CArrayChars		aszFinished;
 	bool			bResult;
@@ -592,11 +601,13 @@ bool FinishProps(CDrawnModels* pcDrawn, CPropPaintings* pcPaintings)
 	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
 	{
 		psDrawn = pcDrawn->Get(ui);
-		PaintProp(psDrawn, pcPaintings);
+		cBlades.Init();
+		PaintProp(psDrawn, pcPaintings, &cBlades);
 		for (i = 0; i < psDrawn->pcModel->NumParts(); i++)
 		{
-			bResult = FinishPart(psDrawn, i, &aszGuides, &aszFinished) && bResult;
+			bResult = FinishPart(psDrawn, i, &cBlades, &aszGuides, &aszFinished) && bResult;
 		}
+		cBlades.Kill();
 	}
 	aszFinished.Kill();
 	aszGuides.Kill();

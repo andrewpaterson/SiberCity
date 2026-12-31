@@ -40,6 +40,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GRASS_GUST			1.9f		//and how much more in the middle of one.
 #define EDGE_LEAST_UP		3			//Rows over its foot that a blade has at least, to be one of those along an edge.
 #define EDGE_ROWS			3			//Pixels that their feet are along.
+#define CREST_GROUND		2			//Pixels down from the top of a bank to its grass, past its outline.
+#define CREST_LEVEL			2			//Fine cells: ground that's less than so much higher or lower than a bank's top goes on from it.
 #define LEAN_PARTS			256
 #define BEND_PARTS			256
 #define GRASS_SHARED		8			//Game cells that a thread takes at a time.
@@ -146,16 +148,13 @@ SBladeLean* CAreaGrass::GetLean(size uiBlade) { return masLeans.Get(uiBlade); }
 //////////////////////////////////////////////////////////////////////////
 void CAreaGrass::AddBlade(SGrassPicture* psDest, size uiPicture, const SFinePattern* psTurned, const SGroundBlade* psFrom, bool bBlueFirst)
 {
-	const SBladePixel*	psPixels;
-	SGrassBlade			sBlade;
-	SBladePixel			sPixel;
-	SFacadeLook			sLook;
-	int32				iAcross;
-	int32				iDown;
-	int32				x;
-	int32				y;
-	int32				z;
-	int32				i;
+	SGrassBlade	sBlade;
+	SFacadeLook	sLook;
+	int32		iAcross;
+	int32		iDown;
+	int32		x;
+	int32		y;
+	int32		z;
 
 	iAcross = 2 * psFrom->iX + 1 - GROUND_WIDTH;		//As CGroundBlades has it.
 	iDown = 2 * (2 * psFrom->iY + 1);
@@ -174,12 +173,53 @@ void CAreaGrass::AddBlade(SGrassPicture* psDest, size uiPicture, const SFinePatt
 	sBlade.iDepth = (2 * psFrom->iY + 1) * PATTERN_SIZE * DEPTH_UNITS / GROUND_HEIGHT + 1;
 	sBlade.fX = fminf(fmaxf((float32)(iDown + iAcross) / (2 * GROUND_WIDTH), 0.0f), 1.0f);
 	sBlade.fY = fminf(fmaxf((float32)(iDown - iAcross) / (2 * GROUND_WIDTH), 0.0f), 1.0f);
-	sBlade.uiPixels = psFrom->uiPixels;
-	sBlade.uiUp = psFrom->uiUp;
-	sBlade.uiLong = psFrom->uiLong;
-	sBlade.uiFirst = (uint32)psDest->asPixels.NumElements();
-	psDest->asBlades.Add(&sBlade);
-	psPixels = mpcStore->GetBlades()->GetPixels(psFrom);
+	AddPixels(psDest, mpcStore->GetBlades(), psFrom, &sBlade, bBlueFirst);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its foot is as near as what the bank's picture shows there, which with how far across that is says where on the bank it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGrass::AddBankBlade(SGrassPicture* psDest, size uiPicture, CDepthPicture* pcDepths, const SGroundBlade* psFrom, bool bBlueFirst)
+{
+	SGrassBlade	sBlade;
+	float32		fAcross;	//x less y in fine cells, and
+	float32		fDown;		//x and y.
+
+	sBlade.iDepth = pcDepths->Get(psFrom->iX, psFrom->iY);
+	if (sBlade.iDepth == 0)
+	{
+		return;
+	}
+	fAcross = (float32)(psFrom->iX + mpcStore->GetProp(uiPicture)->sCorner.x) * PATTERN_SIZE / CELL_HALF_WIDTH;
+	fDown = (float32)(sBlade.iDepth - 1) / DEPTH_UNITS;
+	sBlade.iX = psFrom->iX;
+	sBlade.iY = psFrom->iY;
+	sBlade.fX = fminf(fmaxf((fDown + fAcross) / (2 * PATTERN_SIZE), 0.0f), 1.0f);
+	sBlade.fY = fminf(fmaxf((fDown - fAcross) / (2 * PATTERN_SIZE), 0.0f), 1.0f);
+	AddPixels(psDest, mpcStore->GetPropBlades(), psFrom, &sBlade, bBlueFirst);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// psBlade has its place already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGrass::AddPixels(SGrassPicture* psDest, CBlades* pcBlades, const SGroundBlade* psFrom, SGrassBlade* psBlade, bool bBlueFirst)
+{
+	const SBladePixel*	psPixels;
+	SBladePixel			sPixel;
+	int32				i;
+
+	psBlade->uiPixels = psFrom->uiPixels;
+	psBlade->uiUp = psFrom->uiUp;
+	psBlade->uiLong = psFrom->uiLong;
+	psBlade->uiFirst = (uint32)psDest->asPixels.NumElements();
+	psDest->asBlades.Add(psBlade);
+	psPixels = pcBlades->GetPixels(psFrom);
 	for (i = 0; i < psFrom->uiPixels; i++)
 	{
 		sPixel = psPixels[i];
@@ -191,27 +231,38 @@ void CAreaGrass::AddBlade(SGrassPicture* psDest, size uiPicture, const SFinePatt
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Than what's under it, all of it together.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLighter(CBlades* pcBlades, const SGroundBlade* psBlade, ARGB32 sGround)
+{
+	const SBladePixel*	psPixels;
+	int32				iLight;
+	int32				i;
+
+	psPixels = pcBlades->GetPixels(psBlade);
+	iLight = 0;
+	for (i = 0; i < psBlade->uiPixels; i++)
+	{
+		iLight += GetLightness(psPixels[i].sColour);
+	}
+	return iLight > GetLightness(sGround) * psBlade->uiPixels;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether there's another like it along the edge that it's in front of.  A blade that's darker than the ground is only the shade between others, and isn't seen over
 // anything else.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaGrass::IsAtEdge(const SGroundBlade* psBlade, size uiPart, int32 iEdges)
 {
-	const SBladePixel*	psPixels;
-	int32				iLight;
-	int32				i;
-
 	if (((iEdges & ((psBlade->iX < GROUND_WIDTH / 2) ? GRASS_EDGE_WEST : GRASS_EDGE_NORTH)) == 0) || (psBlade->uiUp < EDGE_LEAST_UP))
 	{
 		return false;
 	}
-	psPixels = mpcStore->GetBlades()->GetPixels(psBlade);
-	iLight = 0;
-	for (i = 0; i < psBlade->uiPixels; i++)
-	{
-		iLight += GetLightness(psPixels[i].sColour);
-	}
-	return iLight > GetLightness(mpcStore->GetSlabPart(uiPart)[psBlade->iY * GROUND_WIDTH + psBlade->iX]) * psBlade->uiPixels;
+	return IsLighter(mpcStore->GetBlades(), psBlade, mpcStore->GetSlabPart(uiPart)[psBlade->iY * GROUND_WIDTH + psBlade->iX]);
 }
 
 
@@ -249,6 +300,68 @@ void CAreaGrass::MakePicture(SGrassPicture* psDest, size uiPicture, int32 iEdges
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Moves it up to the top of the bank as it's seen, if there's to be another like it there.  That's where the bank ends at the back, or if it goes up towards whoever's looking
+// it's the front, with nothing of the bank behind it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaGrass::FindCrest(SGroundBlade* psBlade, size uiPicture, CDepthPicture* pcDepths, int32 iEdges)
+{
+	CColourPicture*	pcColours;
+	int32			y;
+
+	if (psBlade->uiUp < EDGE_LEAST_UP)
+	{
+		return false;
+	}
+	pcColours = mpcStore->GetColours(uiPicture);
+	for (y = 0; (y < psBlade->iY) && (pcColours->Get(psBlade->iX, y) == COLOUR_CLEAR); y++)
+	{
+	}
+	y = Lesser(y + CREST_GROUND, pcColours->GetHeight() - 1);
+	if ((pcDepths->Get(psBlade->iX, y) < (PATTERN_SIZE + 1) * DEPTH_UNITS) && ((iEdges & ((psBlade->iX < pcColours->GetWidth() / 2) ? GRASS_EDGE_WEST : GRASS_EDGE_NORTH)) == 0))
+	{
+		return false;
+	}
+	psBlade->iY = (int16)y;
+	return (pcColours->Get(psBlade->iX, y) != COLOUR_CLEAR) && IsLighter(mpcStore->GetPropBlades(), psBlade, pcColours->Get(psBlade->iX, y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The farthest first here too: along its top, and then down it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaGrass::MakeBankPicture(SGrassPicture* psDest, size uiPicture, int32 iEdges, bool bBlueFirst)
+{
+	CPropBlades*	pcBlades;
+	CDepthPicture	cDepths;
+	SGroundBlade	sBlade;
+	size			uiList;
+	int32			i;
+
+	cDepths.Init();
+	mpcStore->DrawDepths(&cDepths, uiPicture);
+	pcBlades = mpcStore->GetPropBlades();
+	uiList = uiPicture - mpcStore->NumPatternPictures();
+	for (i = 0; i < pcBlades->NumBlades(uiList); i++)
+	{
+		sBlade = pcBlades->GetBlades(uiList)[i];
+		if (FindCrest(&sBlade, uiPicture, &cDepths, iEdges))
+		{
+			AddBankBlade(psDest, uiPicture, &cDepths, &sBlade, bBlueFirst);
+		}
+	}
+	for (i = 0; i < pcBlades->NumBlades(uiList); i++)
+	{
+		AddBankBlade(psDest, uiPicture, &cDepths, pcBlades->GetBlades(uiList) + i, bBlueFirst);
+	}
+	cDepths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those of its two sides to the back that the same grass doesn't go on past.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -261,6 +374,40 @@ int32 CAreaGrass::GetEdges(SInt32Vec2 sCell)
 	iEdges = (!mpcGrid->IsInside(sCell.x, sCell.y - 1) || (mpcGrid->GetGroundKind(sCell.x, sCell.y - 1) != uiKind)) ? GRASS_EDGE_NORTH : 0;
 	iEdges |= (!mpcGrid->IsInside(sCell.x - 1, sCell.y) || (mpcGrid->GetGroundKind(sCell.x - 1, sCell.y) != uiKind)) ? GRASS_EDGE_WEST : 0;
 	return iEdges;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of any kind, about that high, or a bank of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaGrass::IsGrassAt(int32 x, int32 y, int32 iHeight)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	uint16		uiKind;
+
+	if (!mpcGrid->IsInside(x, y))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsBank(psProp->uiProp))
+		{
+			return IsGrassBank(psProp->uiProp);
+		}
+	}
+	uiKind = mpcGrid->GetGroundKind(x, y);
+	return ((uiKind == FK_Grass) || (uiKind == FK_PatchyGrass) || (uiKind == FK_DryGrass)) && (abs(mpcGrid->GetGroundHeight(x, y) - iHeight) < CREST_LEVEL);
+}
+int32 CAreaGrass::GetBankEdges(SInt32Vec2 sCell, size uiPicture)
+{
+	int32	iHeight;
+
+	iHeight = mpcGrid->GetGroundHeight(sCell.x, sCell.y) + mpcGrid->GetPropTable()->Get(mpcStore->GetProp(uiPicture)->uiProp)->iHeight;
+	return (IsGrassAt(sCell.x, sCell.y - 1, iHeight) ? 0 : GRASS_EDGE_NORTH) | (IsGrassAt(sCell.x - 1, sCell.y, iHeight) ? 0 : GRASS_EDGE_WEST);
 }
 
 
@@ -284,7 +431,14 @@ SGrassPicture* CAreaGrass::GetPicture(size uiPicture, int32 iEdges, bool bBlueFi
 		psPicture = (SGrassPicture*)malloc(sizeof(SGrassPicture));
 		psPicture->asBlades.Init();
 		psPicture->asPixels.Init();
-		MakePicture(psPicture, uiPicture, iEdges, bBlueFirst);
+		if (mpcStore->IsProp(uiPicture))
+		{
+			MakeBankPicture(psPicture, uiPicture, iEdges, bBlueFirst);
+		}
+		else
+		{
+			MakePicture(psPicture, uiPicture, iEdges, bBlueFirst);
+		}
 		mapsPictures.SetPtr(uiIndex, psPicture);
 	}
 	return psPicture;
@@ -307,7 +461,7 @@ void CAreaGrass::Add(size uiPicture, size uiShown, SInt32Vec2 sCell, CAreaDrawer
 	{
 		return;
 	}
-	sGrass.psPicture = GetPicture(uiPicture, GetEdges(sCell), pcDrawer->IsBlueFirst());
+	sGrass.psPicture = GetPicture(uiPicture, mpcStore->IsProp(uiPicture) ? GetBankEdges(sCell, uiPicture) : GetEdges(sCell), pcDrawer->IsBlueFirst());
 	sGrass.sCell = sCell;
 	sGrass.uiFirst = masLeans.NumElements();
 	sUpright.iAcross = 0;

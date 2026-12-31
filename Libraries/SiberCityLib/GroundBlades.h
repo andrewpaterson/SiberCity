@@ -20,62 +20,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __GROUND_BLADES_H__
 #define __GROUND_BLADES_H__
+#include "Blades.h"
 #include "GroundSlabs.h"
 
 
 #define BLADES_NAME			" blades"	//After its slab's, a sheet's file is called this.
-#define BLADES_BESIDE		12			//How far past a slab's picture its blades can go, to each side
-#define BLADES_ABOVE		22			//and up, in pixels.
 #define BLADES_WIDTH		(SLAB_WIDTH + 2 * BLADES_BESIDE)
 #define BLADES_HEIGHT		(SLAB_HEIGHT + BLADES_ABOVE)
-#define BLADE_FOOT_MIDDLE	128			//The red of a pixel that's right over its foot.
-#define BLADE_LONGEST		24			//The most rows that one can have.
 
 
-//One pixel of a blade of grass, from its foot.
-struct SBladePixel
-{
-	int8		iAcross;
-	uint8		uiUp;
-	ARGB32		sColour;
-};
-
-
-//A blade of grass.
-struct SGroundBlade
-{
-	int16		iX;				//Where its foot is, from the upper left of its game cell's ground.
-	int16		iY;
-	uint16		uiPixels;
-	uint8		uiUp;			//How far up the highest of them is.
-	uint8		uiLong;			//The rows that the longest of its kind have, which bend the most.
-	uint32		uiFirst;		//The first of its pixels.
-};
-
-
-//The blades that grow on the slabs of grass, apart from the ground that they're over, so that the wind can lean them and so that they go over whatever's behind them.
+//The blades that grow on the slabs of grass.  "PaintCity grounds grass" makes their sheets.  A slab with no sheet has no blades but those that are painted on it.
 //
-//A slab's are a sheet with two pictures of it, one over the other, with room beside it and above it for those that go past its edges. The upper has
-//the blades' colours. In the lower each of the same pixels says where its blade's foot is: its red how far right, from BLADE_FOOT_MIDDLE, and its green how far down. Its
-//blue is how many rows the longest blades there have. "PaintCity grounds grass" makes them. A slab with no sheet has no blades but those that are painted on it.
-class CGroundBlades
+//There's a list for each of CGroundSlabs' parts, with its blades' feet from the upper left of its game cell's ground.
+class CGroundBlades : public CBlades
 {
-protected:
-	CArrayTemplate<SGroundBlade>	masBlades;		//A part's after another's, the farthest first.
-	CArrayTemplate<SBladePixel>		masPixels;
-	CArrayTemplate<uint32>			mauiFirst;		//The first of each of CGroundSlabs' parts, and one more past the last.
-
 public:
-	void				Init(const char* szDirectory);
-	void				Kill(void);
-
-	int32				NumBlades(size uiPart);
-	SGroundBlade*		GetBlades(size uiPart);
-	const SBladePixel*	GetPixels(const SGroundBlade* psBlade);
+	void	Init(const char* szDirectory);
 
 protected:
-	void				AddSlab(CColourPicture* pcSheet, bool bMirrored);
-	void				AddPart(CArrayTemplate<SGroundBlade>* pasSlab, int32 iPart);
+	void	AddSlab(CColourPicture* pcSheet, bool bMirrored);
+	void	AddPart(CArrayTemplate<SGroundBlade>* pasSlab, int32 iPart);
 };
 
 

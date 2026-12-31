@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundSlabs.h"
 #include "Guide.h"
 #include "PictureList.h"
+#include "PropBlades.h"
 #include "PropPictures.h"
 #include "RoomParts.h"
 #include "PicturePainting.h"
@@ -76,6 +77,7 @@ protected:
 	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CGroundSlabs						mcSlabs;
 	CGroundBlades						mcBlades;
+	CPropBlades							mcPropBlades;
 	CArrayTemplate<SMadePicture>		masMade;
 	CHashMapTemplate<uint64, uint32>	mcMadeIndices;	//By GetMadeKey.
 	CArrayTemplate<uint8>				mauiParts;		//Of each of the list's, a bit for each ERoomPart it has.
@@ -134,6 +136,7 @@ public:
 	CPictureList*		GetList(void);
 	CFacades*			GetFacades(void);
 	CGroundBlades*		GetBlades(void);
+	CPropBlades*		GetPropBlades(void);
 	const ARGB32*		GetSlabPart(size uiPart);
 	const char*			GetDirectory(void);
 	CPicturePainting*	GetPainting(void);

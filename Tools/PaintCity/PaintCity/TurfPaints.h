@@ -56,7 +56,8 @@ protected:
 };
 
 
-bool	LayPropTurf(SDrawnModel* psDrawn);		//On a bank of grass, in all its views.  Does nothing to anything else.
+//On a bank of grass, in all its views. Does nothing to anything else. With pcBlades, which is empty, only the ground is laid, and the blades go on that as CPropBlades reads them.
+bool	LayPropTurf(SDrawnModel* psDrawn, CSheet* pcBlades);
 
 
 #endif // __TURF_PAINTS_H__

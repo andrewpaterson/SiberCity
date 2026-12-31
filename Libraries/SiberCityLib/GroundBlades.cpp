@@ -37,9 +37,7 @@ void CGroundBlades::Init(const char* szDirectory)
 	size			ui;
 	int32			i;
 
-	masBlades.Init();
-	masPixels.Init();
-	mauiFirst.Init();
+	CBlades::Init();
 	for (ui = 0; (szDirectory != NULL) && (ui < NumGroundSlabs()); ui++)
 	{
 		szName.Init(gasGroundSlabs[ui].szName);
@@ -62,19 +60,6 @@ void CGroundBlades::Init(const char* szDirectory)
 		szFileName.Kill();
 		szName.Kill();
 	}
-	*mauiFirst.Add() = (uint32)masBlades.NumElements();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CGroundBlades::Kill(void)
-{
-	mauiFirst.Kill();
-	masPixels.Kill();
-	masBlades.Kill();
 }
 
 
@@ -98,74 +83,16 @@ static int32 GetSlabCell(int32 x, int32 y, bool bAlongX)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pixels are found by their feet: first how many each foot has, and then what they are.  A blade's place is on the slab until its part's added.
+// A blade's place is on the slab until its part's added.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundBlades::AddSlab(CColourPicture* pcSheet, bool bMirrored)
 {
-	CArrayTemplate<SGroundBlade>	asSlab;		//One for every pixel of the slab, most of them with nothing in them.
-	SGroundBlade*					psBlade;
-	SBladePixel*					psPixel;
-	uint32							uiRed;		//Of what says where the foot is.
-	uint32							uiGreen;
-	uint32							uiBlue;
-	uint32							uiAlpha;
-	size							uiPixels;
-	int32							iPass;
-	int32							iAcross;
-	int32							iUp;
-	int32							iX;
-	int32							iY;
-	int32							x;
-	int32							y;
+	CArrayTemplate<SGroundBlade>	asSlab;
 	int32							i;
 
 	asSlab.Init();
-	asSlab.AddNum(SLAB_WIDTH * SLAB_HEIGHT);
-	memset(asSlab.GetData(), 0, asSlab.NumElements() * sizeof(SGroundBlade));
-	for (iPass = 0; iPass < 2; iPass++)
-	{
-		for (y = 0; y < BLADES_HEIGHT; y++)
-		{
-			for (x = 0; x < BLADES_WIDTH; x++)
-			{
-				if ((pcSheet->Get(x, y) == COLOUR_CLEAR) || (pcSheet->Get(x, y + BLADES_HEIGHT) == COLOUR_CLEAR))
-				{
-					continue;
-				}
-				Get32BitColour(&uiRed, &uiGreen, &uiBlue, &uiAlpha, pcSheet->Get(x, y + BLADES_HEIGHT));
-				iAcross = BLADE_FOOT_MIDDLE - (int32)uiRed;
-				iUp = Lesser((int32)uiGreen, BLADE_LONGEST - 1);
-				iX = Lesser(Greater(x - BLADES_BESIDE - iAcross, 0), SLAB_WIDTH - 1);
-				iY = Lesser(Greater(y - BLADES_ABOVE + iUp, 0), SLAB_HEIGHT - 1);
-				iX = bMirrored ? (SLAB_WIDTH - 1 - iX) : iX;
-				psBlade = asSlab.Get((size)iY * SLAB_WIDTH + iX);
-				if (iPass == 1)
-				{
-					psPixel = masPixels.Get((size)psBlade->uiFirst + psBlade->uiPixels);
-					psPixel->iAcross = (int8)(bMirrored ? -iAcross : iAcross);
-					psPixel->uiUp = (uint8)iUp;
-					psPixel->sColour = pcSheet->Get(x, y) | COLOUR_OPAQUE;
-				}
-				psBlade->iX = (int16)iX;
-				psBlade->iY = (int16)iY;
-				psBlade->uiPixels++;
-				psBlade->uiUp = (uint8)Greater((int32)psBlade->uiUp, iUp);
-				psBlade->uiLong = (uint8)Lesser(Greater((int32)uiBlue, 1), BLADE_LONGEST);
-			}
-		}
-		if (iPass == 0)
-		{
-			uiPixels = masPixels.NumElements();
-			for (i = 0; i < SLAB_WIDTH * SLAB_HEIGHT; i++)
-			{
-				asSlab.Get(i)->uiFirst = (uint32)uiPixels;
-				uiPixels += asSlab.Get(i)->uiPixels;
-				asSlab.Get(i)->uiPixels = 0;
-			}
-			masPixels.Resize(uiPixels);
-		}
-	}
+	ReadBlades(&asSlab, pcSheet, 0, SInt32Vec2(SLAB_WIDTH, SLAB_HEIGHT), bMirrored);
 	for (i = 0; i < SLAB_PARTS; i++)
 	{
 		AddPart(&asSlab, i);
@@ -183,13 +110,16 @@ void CGroundBlades::AddPart(CArrayTemplate<SGroundBlade>* pasSlab, int32 iPart)
 {
 	SGroundBlade*	psBlade;
 	SGroundBlade	sAdded;
+	SBladeList		sList;
 	int32			x;
 	int32			y;
 	int32			i;
 
 	for (i = 0; i < ((pasSlab == NULL) ? SLAB_PARTS : 1); i++)
 	{
-		*mauiFirst.Add() = (uint32)masBlades.NumElements();
+		sList.uiFirst = (uint32)masBlades.NumElements();
+		sList.uiBlades = 0;
+		masLists.Add(&sList);
 	}
 	x = iPart % SLAB_CELLS;
 	y = iPart / SLAB_CELLS;
@@ -202,17 +132,8 @@ void CGroundBlades::AddPart(CArrayTemplate<SGroundBlade>* pasSlab, int32 iPart)
 			sAdded.iX = (int16)(sAdded.iX - (SLAB_CELLS - 1 + x - y) * GROUND_WIDTH / 2);
 			sAdded.iY = (int16)(sAdded.iY - (x + y) * GROUND_HEIGHT / 2);
 			masBlades.Add(&sAdded);
+			masLists.Get(masLists.NumElements() - 1)->uiBlades++;
 		}
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A part's blades, the farthest first, and one blade's pixels.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CGroundBlades::NumBlades(size uiPart) { return (uiPart + 1 < mauiFirst.NumElements()) ? (int32)(*mauiFirst.Get(uiPart + 1) - *mauiFirst.Get(uiPart)) : 0; }
-SGroundBlade* CGroundBlades::GetBlades(size uiPart) { return masBlades.Get(*mauiFirst.Get(uiPart)); }
-const SBladePixel* CGroundBlades::GetPixels(const SGroundBlade* psBlade) { return masPixels.Get(psBlade->uiFirst); }
 
