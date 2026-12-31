@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomsNow.h"
 
 
+#define SERVED_TICKS	40		//Since somebody last stood at a counter.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -35,6 +38,7 @@ void CRoomsNow::Init(CCityBehaviour* pcPeople)
 	mauiUp.Init();
 	mauiPrivate.Init();
 	mauiWorking.Init();
+	mauiCustomers.Init();
 	masBlinds.Init();
 	mauiRoomOf.Init();
 }
@@ -49,6 +53,7 @@ void CRoomsNow::Kill(void)
 {
 	mauiRoomOf.Kill();
 	masBlinds.Kill();
+	mauiCustomers.Kill();
 	mauiWorking.Kill();
 	mauiPrivate.Kill();
 	mauiUp.Kill();
@@ -74,6 +79,9 @@ void CRoomsNow::Make(size uiRooms)
 	mauiWorking.ReInit();
 	mauiWorking.AddNum(uiRooms);
 	mauiWorking.Zero();
+	mauiCustomers.ReInit();
+	mauiCustomers.AddNum(uiRooms);
+	mauiCustomers.Zero();
 	masBlinds.ReInit();
 	for (ui = 0; ui < uiRooms; ui++)
 	{
@@ -211,4 +219,44 @@ bool CRoomsNow::IsLit(uint16 uiRoom)
 		return *mauiUp.Get(uiRoom) != 0;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// That there's a customer in a room, for whoever stands behind the counter.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomsNow::PassCustomers(void)
+{
+	const STaskStep*	psStep;
+	SDoing*				psDoing;
+	uint16				uiWho;
+	uint16				uiRoom;
+
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		psDoing = mpcPeople->GetSteps()->Get(uiWho);
+		if (mpcPeople->GetSteps()->IsFree(uiWho) || (psDoing->sWant.uiOffer == ITEM_NONE))
+		{
+			continue;
+		}
+		psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
+		if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psStep->uiAct != TA_Go))
+		{
+			uiRoom = mpcPeople->GetRoomAt(mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->sPlace);
+			if (uiRoom != CITY_NONE)
+			{
+				*mauiCustomers.Get(uiRoom) = mpcPeople->GetTicks();
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's at a counter in it, or was a moment ago.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomsNow::HasCustomers(uint16 uiRoom) { return mpcPeople->GetTicks() < *mauiCustomers.Get(uiRoom) + SERVED_TICKS; }
 

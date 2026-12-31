@@ -70,7 +70,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 
 	psCreature = GetCreature(uiWho);
 	bIdle = IsTaskAtRest(psWant->uiTask) || ((psWant->uiTask == PTA_DressForHome) && (psCreature->uiAge != CAG_Child));
-	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho) || IsWaitingIn(uiWho))
+	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho) || mcFoodOrders.IsWaitingIn(uiWho))
 	{
 		return;
 	}

@@ -395,7 +395,7 @@ uint16 CCityBehaviour::FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes)
 		ui = mpHouseholds->GetDwelling(uiArea)->uiHousehold;
 		for (uiThem = (ui != BEHAVIOUR_NONE) ? mpHouseholds->Get(ui)->uiFirst : (uint16)BEHAVIOUR_NONE; uiThem != BEHAVIOUR_NONE; uiThem = mpHouseholds->GetNext(uiThem))
 		{
-			if ((GetCreature(uiThem)->uiAge >= CAG_Teen) && !IsAsleep(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, true, uiMinutes) && MayOrder(uiThem, uiShop))))
+			if ((GetCreature(uiThem)->uiAge >= CAG_Teen) && !IsAsleep(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, true, uiMinutes) && mcFoodOrders.MayOrder(uiThem, uiShop))))
 			{
 				return uiThem;
 			}
@@ -405,7 +405,7 @@ uint16 CCityBehaviour::FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes)
 	for (ui = 0; ui < NumPosts(); ui++)
 	{
 		uiThem = GetPost(ui)->uiWho;
-		if ((GetPost(ui)->uiWorkplace == uiArea) && (uiThem != BEHAVIOUR_NONE) && (uiThem != uiWho) && IsWorking(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, false, uiMinutes) && MayOrder(uiThem, uiShop))))
+		if ((GetPost(ui)->uiWorkplace == uiArea) && (uiThem != BEHAVIOUR_NONE) && (uiThem != uiWho) && IsWorking(uiThem) && (msParts.pcHomes->GetAreaAt(GetPlace(uiThem)) == uiArea) && ((uiMinutes == 0) || (!IsGoing(uiThem) && WillStay(uiThem, false, uiMinutes) && mcFoodOrders.MayOrder(uiThem, uiShop))))
 		{
 			return uiThem;
 		}
@@ -430,7 +430,7 @@ uint16 CCityBehaviour::FindCourierStop(uint16 uiWho)
 	int32		iTries;
 	int32		iFar;
 
-	uiThem = TakeFoodOrder(uiWho);
+	uiThem = mcFoodOrders.TakeOrder(uiWho);
 	if (uiThem != BEHAVIOUR_NONE)
 	{
 		return uiThem;
@@ -450,7 +450,7 @@ uint16 CCityBehaviour::FindCourierStop(uint16 uiWho)
 		uiThem = ((iFar >= COURIER_NEAR) && (iFar <= COURIER_FAR)) ? FindInArea(uiWho, uiArea, COURIER_COMES) : (uint16)BEHAVIOUR_NONE;
 		if ((uiThem != BEHAVIOUR_NONE) && (mcDrives.GetMinutesTo(GetWorkVehicle(uiWho), msParts.pcWays->GetStreetCell(GetPlace(uiThem)), COURIER_WALK) <= COURIER_RIDE))
 		{
-			AddFoodOrder(uiThem, GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace, uiWho, uiArea < msParts.pcHomes->NumDwellings());
+			mcFoodOrders.AddOrder(uiThem, GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace, uiWho, uiArea < msParts.pcHomes->NumDwellings());
 			return uiThem;
 		}
 	}
@@ -482,14 +482,14 @@ bool CCityBehaviour::FindStop(uint16 uiWho, SStepAt* psAt)
 	}
 	uiHome = GetArea(psPost->uiWorkplace)->uiKind;
 	bOut = IsAwayFromPost(uiWho);
-	if (IsCourier(uiWho) && (!bOut || (FindFoodWith(uiWho) != NULL)))
+	if (IsCourier(uiWho) && (!bOut || (mcFoodOrders.FindFoodWith(uiWho) != NULL)))
 	{
 		uiThem = (bOut || IsDue(uiWho, COURIER_MINUTES)) ? FindCourierStop(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if (uiThem == BEHAVIOUR_NONE)
 		{
 			return false;
 		}
-		psAt->sPlace = (mcStanding.FindFree(uiWho, GetFoodPlace(uiThem), &sBeside, COURIER_BESIDE) && mcStanding.Take(uiWho, sBeside)) ? sBeside : GetFoodPlace(uiThem);
+		psAt->sPlace = (mcStanding.FindFree(uiWho, mcFoodOrders.GetFoodPlace(uiThem), &sBeside, COURIER_BESIDE) && mcStanding.Take(uiWho, sBeside)) ? sBeside : mcFoodOrders.GetFoodPlace(uiThem);
 		return true;
 	}
 	uiStop = (bOut && (psPost->uiTask == PTA_Collect) && IsDue(uiWho, BINS_MINUTES)) ? FindBinsNear(uiWho, psPost) : (uint16)BEHAVIOUR_NONE;
@@ -522,7 +522,7 @@ void CCityBehaviour::Deliver(uint16 uiWho)
 	uint16	uiShop;
 
 	CPersonWorld::Deliver(uiWho);
-	BringFood(uiWho);
+	mcFoodOrders.BringFood(uiWho);
 	uiShop = GetShopAt(GetPlace(uiWho));
 	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetShelf(uiShop) : ITEM_NONE;
 	if (uiShelf != ITEM_NONE)

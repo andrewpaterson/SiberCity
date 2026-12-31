@@ -169,7 +169,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 	}
 	if (bAtHome)
 	{
-		if (!IsHome(uiWho) || !IsHome(uiOther) || ((uiTask == PTA_EatAtHome) && IsWaitingIn(uiOther)) || (psOther->auiLevels[(uiTask == PTA_EatAtHome) ? CN_Hunger : CN_Fun] > ((uiTask == PTA_EatAtHome) ? MEAL_LEVEL : TELEVISION_LEVEL)))
+		if (!IsHome(uiWho) || !IsHome(uiOther) || ((uiTask == PTA_EatAtHome) && mcFoodOrders.IsWaitingIn(uiOther)) || (psOther->auiLevels[(uiTask == PTA_EatAtHome) ? CN_Hunger : CN_Fun] > ((uiTask == PTA_EatAtHome) ? MEAL_LEVEL : TELEVISION_LEVEL)))
 		{
 			return false;
 		}
@@ -274,7 +274,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindBusking(uiWho, psWant);
 	FindGangWant(uiWho, psWant);
 	FindSnack(uiWho, psWant);
-	FindSentMeal(uiWho, psWant);
+	mcFoodOrders.FindSentMeal(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
 	FindOuting(uiWho, psWant);
@@ -295,7 +295,7 @@ void CCityBehaviour::SettleBefore(uint16 uiWho)
 		GetInvite(uiWho)->Init();
 	}
 	SettleAppointment(uiWho);
-	SendForFood(uiWho);
+	mcFoodOrders.SendForFood(uiWho);
 }
 
 

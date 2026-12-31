@@ -31,39 +31,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WAITED_LONG			3			//Thirds of their patience: with 2 of them gone they're nearly out of it.
 #define SMOKE_LASTS			700			//Until it counts as the smoke they'd have had.
-#define SERVED_TICKS		40			//Since somebody last stood at a counter.
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// That there's a customer in a room, for whoever stands behind the counter.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassCustomers(void)
-{
-	const STaskStep*	psStep;
-	SDoing*				psDoing;
-	uint16				uiWho;
-	uint16				uiRoom;
-
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
-	{
-		psDoing = mpSteps->Get(uiWho);
-		if (mpSteps->IsFree(uiWho) || (psDoing->sWant.uiOffer == ITEM_NONE))
-		{
-			continue;
-		}
-		psStep = mpSteps->GetStep(this, uiWho);
-		if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psStep->uiAct != TA_Go))
-		{
-			uiRoom = GetRoomAt(mpOffers->Get(psDoing->sWant.uiOffer)->sPlace);
-			if (uiRoom != CITY_NONE)
-			{
-				*mauiCustomers.Get(uiRoom) = muiTicks;
-			}
-		}
-	}
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -94,7 +61,7 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 		return false;
 	}
 	uiRoom = GetRoomAt(GetPlace(uiWho));
-	return (uiRoom != CITY_NONE) && (muiTicks >= *mauiCustomers.Get(uiRoom) + SERVED_TICKS);
+	return (uiRoom != CITY_NONE) && !mcRoomsNow.HasCustomers(uiRoom);
 }
 
 

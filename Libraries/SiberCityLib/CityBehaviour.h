@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBreaking.h"
 #include "CityFamilies.h"
 #include "CityFights.h"
+#include "CityFoodOrders.h"
 #include "CityHomes.h"
 #include "CityGangs.h"
 #include "CityLayers.h"
@@ -61,10 +62,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JAM_MINUTES		12		//That a way that was blocked has to have been clear for until they go back that way.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
-#define COURIER_COMES	150		//Minutes until a courier has brought what somebody sent for, or about,
-#define COURIER_MINUTES	160		//and how long before they stop work they still set out.
-#define COURIER_RIDE	90		//Minutes from where the scooter stands to the door, on a clear road, at most.
-#define COURIER_WALK	40		//Game cells from where they park to the door, at most.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
@@ -157,18 +154,6 @@ struct STalk
 	bool	bStreet;	//They stopped on their way for it.
 
 	void	Init(void);
-};
-
-
-//What somebody has sent for to eat, or what a courier takes to them without being asked.
-struct SFoodOrder
-{
-	uint32	uiSince;	//The minute of all that they sent for it, or that it came.
-	uint16	uiWho;
-	uint16	uiShop;		//The area that it's from.
-	uint16	uiCourier;	//Who has it with them, or BEHAVIOUR_NONE while it waits to be taken.
-	bool	bHome;		//Rather than at work.
-	bool	bBrought;	//It's there, and paid for.
 };
 
 
@@ -357,7 +342,6 @@ protected:
 	CCityLayers						mcLayers;
 	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
-	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
 	CArrayTemplate<uint32>			mauiGiven;		//The number that gave them their given name and their look, the same.  A newcomer has one that nobody's had.
@@ -372,7 +356,7 @@ protected:
 	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
-	CArrayTemplate<SFoodOrder>		masFoodOrders;	//Those who've waited the longest first.
+	CCityFoodOrders					mcFoodOrders;
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
@@ -611,6 +595,7 @@ public:
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
 	CCityFamilies*		GetFamilies(void);
+	CCityFoodOrders*	GetFoodOrders(void);
 	CCityProtection*	GetProtection(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
@@ -638,25 +623,6 @@ public:
 	bool				WillStay(uint16 uiWho, bool bHome, uint16 uiMinutes);
 	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
 	uint16				FindCourierStop(uint16 uiWho);
-	bool				IsWaitingIn(uint16 uiWho);
-	size				NumFoodOrders(void) const;
-	SFoodOrder*			GetFoodOrder(size ui);
-	SFoodOrder*			FindFoodOrder(uint16 uiWho);
-	SFoodOrder*			FindFoodWith(uint16 uiCourier);
-	SFoodOrder*			FindFoodHere(uint16 uiCourier);
-	bool				IsInSameArea(uint16 uiWho, uint16 uiOther);
-	uint16				GetFoodPrice(uint16 uiShop);
-	SPlace				GetFoodPlace(uint16 uiWho);
-	bool				MayOrder(uint16 uiWho, uint16 uiShop);
-	void				SendForFood(uint16 uiWho);
-	uint16				FindFoodShop(uint16 uiWho);
-	bool				IsCourierIn(uint16 uiVehicle);
-	int32				CountWaitingFor(uint16 uiShop);
-	void				AddFoodOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier, bool bHome);
-	uint16				TakeFoodOrder(uint16 uiCourier);
-	void				BringFood(uint16 uiCourier);
-	void				FindSentMeal(uint16 uiWho, SWant* psWant);
-	void				PassFoodOrders(void);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsChasing(uint16 uiWho);
@@ -765,6 +731,8 @@ public:
 	bool				IsPrivate(uint16 uiWho);
 	uint32				GetMinuteOfAll(void);
 	bool				IsOutOfReach(uint16 uiWho);
+	SInt32Vec2			GetAreaCell(uint16 uiArea);
+	bool				IsFreeToAsk(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -907,7 +875,6 @@ protected:
 	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	void				ForgetBrought(void);
-	SInt32Vec2			GetAreaCell(uint16 uiArea);
 	bool				IsStopFor(SPost* psPost, uint16 uiArea);
 	bool				IsShortOfThings(uint16 uiArea);
 	uint16				FindStopFor(uint16 uiWho, SPost* psPost);
@@ -989,7 +956,6 @@ protected:
 	void				AskAlong(uint16 uiWho);
 	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
 	bool				Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
-	bool				IsFreeToAsk(uint16 uiWho);
 	void				PassChildren(void);
 	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
 	bool				MayBring(uint16 uiVehicle, uint16 uiChild);
@@ -1124,7 +1090,6 @@ protected:
 	void				EndTalk(uint16 uiWho);
 	bool				IsEitherWith(uint16 uiWho, uint16 uiOther);
 	uint16				FindCompany(uint16 uiWho);
-	void				PassCustomers(void);
 	void				PassSmokes(void);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);

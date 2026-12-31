@@ -705,7 +705,7 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	{
 		return IsDoneOut(GetThem(uiWho));
 	}
-	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (CountWaitingFor(GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace) > 0))
+	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace) > 0))
 	{
 		return true;
 	}

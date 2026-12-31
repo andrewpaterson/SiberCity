@@ -207,7 +207,7 @@ static void LookAtWaiting(CCityBehaviour* pcPeople, STestRounds* psSeen)
 	pcOffers = pcPeople->GetOffers();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (!pcPeople->IsWaitingIn(uiWho))
+		if (!pcPeople->GetFoodOrders()->IsWaitingIn(uiWho))
 		{
 			continue;
 		}

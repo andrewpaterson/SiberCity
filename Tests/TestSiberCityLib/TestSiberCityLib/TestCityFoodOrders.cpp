@@ -60,10 +60,10 @@ static void LookAtOrders(CCityBehaviour* pcPeople, STestFood* psSeen)
 	uint16		uiIdle;
 
 	uiIdle = BEHAVIOUR_NONE;
-	for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+	for (ui = 0; ui < pcPeople->GetFoodOrders()->NumOrders(); ui++)
 	{
-		psOrder = pcPeople->GetFoodOrder(ui);
-		psSeen->iTwice += (pcPeople->FindFoodOrder(psOrder->uiWho) != psOrder) ? 1 : 0;
+		psOrder = pcPeople->GetFoodOrders()->GetOrder(ui);
+		psSeen->iTwice += (pcPeople->GetFoodOrders()->FindOrder(psOrder->uiWho) != psOrder) ? 1 : 0;
 		psSeen->iYoung += (pcPeople->GetCreature(psOrder->uiWho)->uiAge < CAG_Teen) ? 1 : 0;
 		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (pcPeople->GetTaskOf(psOrder->uiCourier) != PTA_Deliver))
 		{
@@ -110,9 +110,9 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 	for (iTick = 0; iTick < TEST_FOOD_DAYS * MINUTES_IN_DAY * TICKS_IN_MINUTE; iTick++)
 	{
 		asBefore.ReInit();
-		for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+		for (ui = 0; ui < pcPeople->GetFoodOrders()->NumOrders(); ui++)
 		{
-			psNow = pcPeople->GetFoodOrder(ui);
+			psNow = pcPeople->GetFoodOrders()->GetOrder(ui);
 			asBefore.Add(psNow);
 			*auiHunger.Get(psNow->uiWho) = pcPeople->GetCreature(psNow->uiWho)->auiLevels[CN_Hunger];
 			if (psNow->uiCourier != BEHAVIOUR_NONE)
@@ -122,9 +122,9 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 			}
 		}
 		pcSimulation->Tick();
-		for (ui = 0; ui < pcPeople->NumFoodOrders(); ui++)
+		for (ui = 0; ui < pcPeople->GetFoodOrders()->NumOrders(); ui++)
 		{
-			uiWho = pcPeople->GetFoodOrder(ui)->uiWho;
+			uiWho = pcPeople->GetFoodOrders()->GetOrder(ui)->uiWho;
 			psWas = NULL;
 			for (uiWas = 0; (uiWas < asBefore.NumElements()) && (psWas == NULL); uiWas++)
 			{
@@ -132,10 +132,10 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 			}
 			if (psWas == NULL)
 			{
-				sSeen.iSentFor += (pcPeople->GetFoodOrder(ui)->uiCourier == BEHAVIOUR_NONE) ? 1 : 0;
-				sSeen.iPoor += (pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->iMoney < pcPeople->GetFoodPrice(pcPeople->GetFoodOrder(ui)->uiShop) + COURIER_FEE) ? 1 : 0;
+				sSeen.iSentFor += (pcPeople->GetFoodOrders()->GetOrder(ui)->uiCourier == BEHAVIOUR_NONE) ? 1 : 0;
+				sSeen.iPoor += (pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->iMoney < pcPeople->GetFoodOrders()->GetFoodPrice(pcPeople->GetFoodOrders()->GetOrder(ui)->uiShop) + COURIER_FEE) ? 1 : 0;
 			}
-			else if (!psWas->bBrought && pcPeople->GetFoodOrder(ui)->bBrought)
+			else if (!psWas->bBrought && pcPeople->GetFoodOrders()->GetOrder(ui)->bBrought)
 			{
 				uiHousehold = pcPeople->GetPerson(psWas->uiCourier)->uiHousehold;
 				sSeen.iBrought++;
@@ -145,7 +145,7 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 		for (ui = 0; ui < asBefore.NumElements(); ui++)
 		{
 			psWas = asBefore.Get(ui);
-			if (psWas->bBrought && (pcPeople->FindFoodOrder(psWas->uiWho) == NULL))
+			if (psWas->bBrought && (pcPeople->GetFoodOrders()->FindOrder(psWas->uiWho) == NULL))
 			{
 				bFilled = pcPeople->GetCreature(psWas->uiWho)->auiLevels[CN_Hunger] > *auiHunger.Get(psWas->uiWho);
 				sSeen.iEaten += bFilled ? 1 : 0;

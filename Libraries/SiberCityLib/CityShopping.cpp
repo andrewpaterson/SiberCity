@@ -115,7 +115,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	psOffer = mpOffers->Get(uiOffer);
-	if (IsWaitingIn(uiWho) && (GetArea(psOffer->uiArea)->uiLot != GetHomeArea(uiWho)->uiLot))
+	if (mcFoodOrders.IsWaitingIn(uiWho) && (GetArea(psOffer->uiArea)->uiLot != GetHomeArea(uiWho)->uiLot))
 	{
 		return false;
 	}

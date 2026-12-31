@@ -1427,6 +1427,9 @@
     <ClInclude Include="WindowsNow.h">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
+    <ClInclude Include="CityFoodOrders.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
     <ClInclude Include="CityMoney.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClInclude>

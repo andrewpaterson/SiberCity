@@ -133,12 +133,11 @@ void CCityBehaviour::InitUnsaved(void)
 	mcLayers.Init();
 	mcRoomsNow.Init(this);
 	mcRoomAir.Init(this);
-	mauiCustomers.Init();
 	mauiArrived.Init();
 	mauiMay.Init();
 	mauiOpen.Init();
 	mauiOpenStill.Init();
-	masFoodOrders.Init();
+	mcFoodOrders.Init(this);
 	mauiShelves.Init();
 	mauiLostProperty.Init();
 	masBoards.Init();
@@ -203,7 +202,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CRoomsNow, mcRoomsNow);
 	U_Unknown(CCityRoomAir, mcRoomAir);
-	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
 	U_Unknown(CArrayTemplate<uint32>, mauiGiven);
@@ -217,7 +215,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
-	U_Unknown(CArrayTemplate<SFoodOrder>, masFoodOrders);
+	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
@@ -270,7 +268,7 @@ void CCityBehaviour::Free(void)
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
-	masFoodOrders.Kill();
+	mcFoodOrders.Kill();
 	mauiOpenStill.Kill();
 	mauiOpen.Kill();
 	mauiArrived.Kill();
@@ -282,7 +280,6 @@ void CCityBehaviour::Free(void)
 	mauiGiven.Kill();
 	mauiNamed.Kill();
 	masLooks.Kill();
-	mauiCustomers.Kill();
 	mcRoomAir.Kill();
 	mcRoomsNow.Kill();
 	mcLayers.Kill();
@@ -327,7 +324,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
-	ReturnOnFalse(masFoodOrders.Write(pcFile));
+	ReturnOnFalse(mcFoodOrders.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -361,7 +358,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
-	ReturnOnFalse(masFoodOrders.Read(pcFile));
+	ReturnOnFalse(mcFoodOrders.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -403,9 +400,6 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcLayers.Make(msParts.pcCity);
 	mcRoomsNow.Make(msParts.pcCity->mcRooms.NumRooms());
 	mcRoomAir.Make();
-	mauiCustomers.ReInit();
-	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
-	mauiCustomers.Zero();
 	mauiOpen.ReInit();
 	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
 	mauiOpen.Zero();
@@ -464,6 +458,7 @@ CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
+CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
@@ -849,7 +844,7 @@ void CCityBehaviour::NextMinute(void)
 	PassThings();
 	mcBroken.NextMinute();
 	FindOpen();
-	PassFoodOrders();
+	mcFoodOrders.NextMinute();
 	MakeAppointments();
 }
 

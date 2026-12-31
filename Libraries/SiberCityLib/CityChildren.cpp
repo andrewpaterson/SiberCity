@@ -344,7 +344,7 @@ void CCityBehaviour::SatAlong(uint16 uiWho)
 	uiThem = GetThem(uiWho);
 	uiOffer = ((uiThem != BEHAVIOUR_NONE) && IsMealOut(GetTaskOf(uiThem))) ? mpSteps->Get(uiThem)->sWant.uiOffer : ITEM_NONE;
 	uiShop = (uiOffer != ITEM_NONE) ? mpOffers->Get(uiOffer)->uiArea : (uint16)BEHAVIOUR_NONE;
-	if ((uiShop != BEHAVIOUR_NONE) && PayFor(uiWho, GetFoodPrice(uiShop), MW_Shops))
+	if ((uiShop != BEHAVIOUR_NONE) && PayFor(uiWho, mcFoodOrders.GetFoodPrice(uiShop), MW_Shops))
 	{
 		Meet(uiWho, CN_Hunger, ALONG_FILLS);
 	}
@@ -410,7 +410,7 @@ void CCityBehaviour::FindOuting(uint16 uiWho, SWant* psWant)
 	bool	bMeal;
 
 	bMeal = psWant->uiTask == PTA_EatAtHome;
-	if ((!bMeal && !IsPastime(psWant->uiTask)) || (GetCreature(uiWho)->uiUnwell != 0) || (muiMinute < OUTING_FROM) || (muiMinute >= OUTING_UNTIL) || IsNight(uiWho) || IsWaitingIn(uiWho) || IsDue(uiWho, OUTING_FREE) || IsDue(uiWho, OUTING_FREE / 2) ||
+	if ((!bMeal && !IsPastime(psWant->uiTask)) || (GetCreature(uiWho)->uiUnwell != 0) || (muiMinute < OUTING_FROM) || (muiMinute >= OUTING_UNTIL) || IsNight(uiWho) || mcFoodOrders.IsWaitingIn(uiWho) || IsDue(uiWho, OUTING_FREE) || IsDue(uiWho, OUTING_FREE / 2) ||
 		!IsMindedToGoOut(uiWho, OUTING_ONE_IN))
 	{
 		return;

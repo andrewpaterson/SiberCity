@@ -45,6 +45,7 @@ protected:
 	CArrayTemplate<uint8>		mauiUp;			//How many are awake in each,
 	CArrayTemplate<uint8>		mauiPrivate;	//how many wouldn't be seen in it,
 	CArrayTemplate<uint8>		mauiWorking;	//and how many are at work.
+	CArrayTemplate<uint32>		mauiCustomers;	//The tick that somebody was last at a counter in each.
 	CArrayTemplate<SRoomBlinds>	masBlinds;
 	CArrayTemplate<uint16>		mauiRoomOf;		//By person, the room that they were up in, or CITY_NONE.
 
@@ -54,11 +55,13 @@ public:
 	void	Make(size uiRooms);
 
 	void	Count(uint32 uiMoved);
+	void	PassCustomers(void);
 	size	NumRooms(void) const;
 	uint8	NumUp(size uiRoom);
 	bool	IsWorkedIn(size uiRoom);
 	uint16	GetRoomOf(uint16 uiWho);
 	bool	IsLit(uint16 uiRoom);
+	bool	HasCustomers(uint16 uiRoom);
 	int32	GetBlinds(uint16 uiRoom);
 
 protected:

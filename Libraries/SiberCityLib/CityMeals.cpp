@@ -270,7 +270,7 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSupper(uint16 uiWho, SWant* psWant)
 {
-	if ((psWant->uiTask == PTA_GoToBed) && (GetCreature(uiWho)->uiAge != CAG_Baby) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= SUPPER_LEVEL) && !IsWaitingIn(uiWho) && !IsAsleep(uiWho) && IsHome(uiWho))
+	if ((psWant->uiTask == PTA_GoToBed) && (GetCreature(uiWho)->uiAge != CAG_Baby) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= SUPPER_LEVEL) && !mcFoodOrders.IsWaitingIn(uiWho) && !IsAsleep(uiWho) && IsHome(uiWho))
 	{
 		EatFirst(uiWho, psWant);
 	}
@@ -416,4 +416,24 @@ bool CCityBehaviour::IsAtStall(uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsHoldingOn(uint16 uiWho) { return IsAtStall(uiWho) || IsFareTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_DriveBus) || IsStationTask(GetTaskOf(uiWho)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody's bothered by being hungry while they wait for what they've sent for.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetUrgency(uint16 uiWho, uint8 uiNeed) { return ((uiNeed == CN_Hunger) && mcFoodOrders.HasSentFromHome(uiWho)) ? (uint8)0 : CPersonWorld::GetUrgency(uiWho, uiNeed); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::EatSent(uint16 uiWho)
+{
+	CPersonWorld::EatSent(uiWho);
+	mcFoodOrders.HasEaten(uiWho);
+}
 

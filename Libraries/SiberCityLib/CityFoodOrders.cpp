@@ -24,8 +24,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // or at work, whom a courier with nothing else to bring goes to.  They pay when it comes: the shop its price, and the courier something on top.
 //
 //////////////////////////////////////////////////////////////////////////
+#include "BaseLib/FileReader.h"
+#include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityFoodOrders.h"
+#include "CityPlaces.h"
+#include "IndoorWays.h"
 #include "HomeTables.h"
 #include "ShopTables.h"
 
@@ -48,8 +53,31 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumFoodOrders(void) const { return masFoodOrders.NumElements(); }
-SFoodOrder* CCityBehaviour::GetFoodOrder(size ui) { return masFoodOrders.Get(ui); }
+void CCityFoodOrders::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	masOrders.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFoodOrders::Kill(void) { masOrders.Kill(); }
+bool CCityFoodOrders::Write(CFileWriter* pcFile) { return masOrders.Write(pcFile); }
+bool CCityFoodOrders::Read(CFileReader* pcFile) { return masOrders.Read(pcFile); }
+void CCityFoodOrders::Remove(SFoodOrder* psOrder) { masOrders.RemoveAt((size)(psOrder - masOrders.Get(0))); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityFoodOrders::NumOrders(void) const { return masOrders.NumElements(); }
+SFoodOrder* CCityFoodOrders::GetOrder(size ui) { return masOrders.Get(ui); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -57,15 +85,15 @@ SFoodOrder* CCityBehaviour::GetFoodOrder(size ui) { return masFoodOrders.Get(ui)
 // Whoever has sent for something, or NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-SFoodOrder* CCityBehaviour::FindFoodOrder(uint16 uiWho)
+SFoodOrder* CCityFoodOrders::FindOrder(uint16 uiWho)
 {
 	size	ui;
 
-	for (ui = 0; ui < masFoodOrders.NumElements(); ui++)
+	for (ui = 0; ui < masOrders.NumElements(); ui++)
 	{
-		if (masFoodOrders.Get(ui)->uiWho == uiWho)
+		if (masOrders.Get(ui)->uiWho == uiWho)
 		{
-			return masFoodOrders.Get(ui);
+			return masOrders.Get(ui);
 		}
 	}
 	return NULL;
@@ -77,15 +105,15 @@ SFoodOrder* CCityBehaviour::FindFoodOrder(uint16 uiWho)
 // What a courier has with them for somebody, or NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-SFoodOrder* CCityBehaviour::FindFoodWith(uint16 uiCourier)
+SFoodOrder* CCityFoodOrders::FindFoodWith(uint16 uiCourier)
 {
 	size	ui;
 
-	for (ui = 0; ui < masFoodOrders.NumElements(); ui++)
+	for (ui = 0; ui < masOrders.NumElements(); ui++)
 	{
-		if ((masFoodOrders.Get(ui)->uiCourier == uiCourier) && !masFoodOrders.Get(ui)->bBrought)
+		if ((masOrders.Get(ui)->uiCourier == uiCourier) && !masOrders.Get(ui)->bBrought)
 		{
-			return masFoodOrders.Get(ui);
+			return masOrders.Get(ui);
 		}
 	}
 	return NULL;
@@ -97,11 +125,11 @@ SFoodOrder* CCityBehaviour::FindFoodWith(uint16 uiCourier)
 // Whether somebody's in until a courier has come.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWaitingIn(uint16 uiWho)
+bool CCityFoodOrders::IsWaitingIn(uint16 uiWho)
 {
 	SFoodOrder*	psOrder;
 
-	psOrder = FindFoodOrder(uiWho);
+	psOrder = FindOrder(uiWho);
 	return (psOrder != NULL) && !psOrder->bBrought && psOrder->bHome;
 }
 
@@ -111,12 +139,12 @@ bool CCityBehaviour::IsWaitingIn(uint16 uiWho)
 // Whoever has sent for something isn't bothered by being hungry until it has come and they've eaten it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetUrgency(uint16 uiWho, uint8 uiNeed) 
+bool CCityFoodOrders::HasSentFromHome(uint16 uiWho)
 {
 	SFoodOrder*	psOrder;
 
-	psOrder = (uiNeed == CN_Hunger) ? FindFoodOrder(uiWho) : NULL;
-	return ((psOrder != NULL) && psOrder->bHome) ? (uint8)0 : CPersonWorld::GetUrgency(uiWho, uiNeed);
+	psOrder = FindOrder(uiWho);
+	return (psOrder != NULL) && psOrder->bHome;
 }
 
 
@@ -125,7 +153,7 @@ uint8 CCityBehaviour::GetUrgency(uint16 uiWho, uint8 uiNeed)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetFoodPrice(uint16 uiShop) { return GetServicePrice(((GetArea(uiShop)->uiServices & (1u << SV_Eating)) != 0) ? (uint16)PTA_EatOut : (uint16)PTA_EatAtStall, uiShop); }
+uint16 CCityFoodOrders::GetFoodPrice(uint16 uiShop) { return GetServicePrice(((mpcPeople->GetArea(uiShop)->uiServices & (1u << SV_Eating)) != 0) ? (uint16)PTA_EatOut : (uint16)PTA_EatAtStall, uiShop); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -133,10 +161,10 @@ uint16 CCityBehaviour::GetFoodPrice(uint16 uiShop) { return GetServicePrice(((Ge
 // Whether they'd eat what a shop sends, and have the money for it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayOrder(uint16 uiWho, uint16 uiShop)
+bool CCityFoodOrders::MayOrder(uint16 uiWho, uint16 uiShop)
 {
-	return (GetCreature(uiWho)->auiLevels[CN_Hunger] <= ORDER_PEEKISH) && (GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (FindFoodOrder(uiWho) == NULL) &&
-		(GetHouseholdOf(uiWho)->iMoney >= GetFoodPrice(uiShop) + COURIER_FEE + ORDER_KEEPS);
+	return (mpcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] <= ORDER_PEEKISH) && (mpcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (FindOrder(uiWho) == NULL) &&
+		(mpcPeople->GetHouseholdOf(uiWho)->iMoney >= GetFoodPrice(uiShop) + COURIER_FEE + ORDER_KEEPS);
 }
 
 
@@ -145,19 +173,19 @@ bool CCityBehaviour::MayOrder(uint16 uiWho, uint16 uiShop)
 // By whoever's hungry at home and will be in for long enough.  They'd do it once in an hour at most.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SendForFood(uint16 uiWho)
+void CCityFoodOrders::SendForFood(uint16 uiWho)
 {
 	uint16	uiShop;
 
-	if ((GetCreature(uiWho)->uiAge < CAG_Teen) || (HashMix32(muiSeed * 263 + uiWho * 7919u + GetMinuteOfAll() / 60) % 100 >= ORDER_CHANCE) || (GetUrgency(uiWho, CN_Hunger) == 0) || !IsFreeToAsk(uiWho) || !IsHome(uiWho) || (mcVisitors.Find(uiWho) != NULL) ||
-		(msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) != GetCreature(uiWho)->uiHome) || !WillStay(uiWho, true, COURIER_COMES))
+	if ((mpcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || (HashMix32(mpcPeople->GetSeed() * 263 + uiWho * 7919u + mpcPeople->GetMinuteOfAll() / 60) % 100 >= ORDER_CHANCE) || (mpcPeople->GetUrgency(uiWho, CN_Hunger) == 0) || !mpcPeople->IsFreeToAsk(uiWho) || !mpcPeople->IsHome(uiWho) || (mpcPeople->GetVisitors()->Find(uiWho) != NULL) ||
+		(mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho)) != mpcPeople->GetCreature(uiWho)->uiHome) || !mpcPeople->WillStay(uiWho, true, COURIER_COMES))
 	{
 		return;
 	}
 	uiShop = FindFoodShop(uiWho);
 	if (uiShop != BEHAVIOUR_NONE)
 	{
-		AddFoodOrder(uiWho, uiShop, BEHAVIOUR_NONE, true);
+		AddOrder(uiWho, uiShop, BEHAVIOUR_NONE, true);
 	}
 }
 
@@ -168,7 +196,7 @@ void CCityBehaviour::SendForFood(uint16 uiWho)
 // if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindFoodShop(uint16 uiWho)
+uint16 CCityFoodOrders::FindFoodShop(uint16 uiWho)
 {
 	SOwnedVehicle*	psVehicle;
 	SInt32Vec2		sFrom;
@@ -178,26 +206,26 @@ uint16 CCityBehaviour::FindFoodShop(uint16 uiWho)
 	int32			iMinutes;
 	int32			iBest;
 
-	if (mcDrives.GetWays() == NULL)
+	if (mpcPeople->GetDrives()->GetWays() == NULL)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiWho));
+	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho));
 	uiBest = BEHAVIOUR_NONE;
 	iBest = COURIER_RIDE + 1;
-	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
-		psVehicle = mcVehicles.Get(ui);
+		psVehicle = mpcPeople->GetVehicles()->Get(ui);
 		if ((psVehicle->uiKind != VK_Scooter) || (psVehicle->uiOwnerKind != VO_Work) || !IsCourierIn(ui))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sFrom, GetAreaCell(psVehicle->uiOwner));
+		iFar = GetCellsApart(sFrom, mpcPeople->GetAreaCell(psVehicle->uiOwner));
 		if ((iFar < ORDER_NEAR) || (iFar > ORDER_FAR) || (CountWaitingFor(psVehicle->uiOwner) >= ORDERS_A_ROUND) || !MayOrder(uiWho, psVehicle->uiOwner))
 		{
 			continue;
 		}
-		iMinutes = mcDrives.GetMinutesTo(ui, sFrom, COURIER_WALK);
+		iMinutes = mpcPeople->GetDrives()->GetMinutesTo(ui, sFrom, COURIER_WALK);
 		if (iMinutes < iBest)
 		{
 			iBest = iMinutes;
@@ -213,7 +241,7 @@ uint16 CCityBehaviour::FindFoodShop(uint16 uiWho)
 // Whether one of those who ride it is in at work, and for long enough yet to bring something.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCourierIn(uint16 uiVehicle)
+bool CCityFoodOrders::IsCourierIn(uint16 uiVehicle)
 {
 	uint16	uiPost;
 	uint16	uiCourier;
@@ -221,9 +249,9 @@ bool CCityBehaviour::IsCourierIn(uint16 uiVehicle)
 
 	for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 	{
-		uiPost = mcVehicles.Get(uiVehicle)->auiPosts[iShift];
-		uiCourier = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
-		if ((uiCourier != BEHAVIOUR_NONE) && (GetTaskOf(uiCourier) == PTA_Deliver) && IsDue(uiCourier, COURIER_MINUTES) && !IsAwayFromPost(uiCourier) && (FindFoodWith(uiCourier) == NULL))
+		uiPost = mpcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[iShift];
+		uiCourier = (uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		if ((uiCourier != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiCourier) == PTA_Deliver) && mpcPeople->IsDue(uiCourier, COURIER_MINUTES) && !mpcPeople->IsAwayFromPost(uiCourier) && (FindFoodWith(uiCourier) == NULL))
 		{
 			return true;
 		}
@@ -237,16 +265,16 @@ bool CCityBehaviour::IsCourierIn(uint16 uiVehicle)
 // What a shop hasn't sent anybody with yet.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::CountWaitingFor(uint16 uiShop)
+int32 CCityFoodOrders::CountWaitingFor(uint16 uiShop)
 {
 	SFoodOrder*	psOrder;
 	size		ui;
 	int32		iWaiting;
 
 	iWaiting = 0;
-	for (ui = 0; ui < masFoodOrders.NumElements(); ui++)
+	for (ui = 0; ui < masOrders.NumElements(); ui++)
 	{
-		psOrder = masFoodOrders.Get(ui);
+		psOrder = masOrders.Get(ui);
 		iWaiting += (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE)) ? 1 : 0;
 	}
 	return iWaiting;
@@ -258,7 +286,7 @@ int32 CCityBehaviour::CountWaitingFor(uint16 uiShop)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddFoodOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier, bool bHome)
+void CCityFoodOrders::AddOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier, bool bHome)
 {
 	SFoodOrder	sOrder;
 
@@ -266,9 +294,9 @@ void CCityBehaviour::AddFoodOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier,
 	sOrder.uiWho = uiWho;
 	sOrder.uiShop = uiShop;
 	sOrder.uiCourier = uiCourier;
-	sOrder.uiSince = GetMinuteOfAll();
+	sOrder.uiSince = mpcPeople->GetMinuteOfAll();
 	sOrder.bHome = bHome;
-	masFoodOrders.Add(&sOrder);
+	masOrders.Add(&sOrder);
 }
 
 
@@ -278,17 +306,17 @@ void CCityBehaviour::AddFoodOrder(uint16 uiWho, uint16 uiShop, uint16 uiCourier,
 // from their shop, but not for anybody who can't be driven to now.  BEHAVIOUR_NONE if there's nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::TakeFoodOrder(uint16 uiCourier)
+uint16 CCityFoodOrders::TakeOrder(uint16 uiCourier)
 {
 	SFoodOrder*	psOrder;
 	uint16		uiShop;
 	size		ui;
 
-	uiShop = GetPost(GetPerson(uiCourier)->uiPost)->uiWorkplace;
-	for (ui = 0; (ui < masFoodOrders.NumElements()) && !IsAwayFromPost(uiCourier); ui++)
+	uiShop = mpcPeople->GetPost(mpcPeople->GetPerson(uiCourier)->uiPost)->uiWorkplace;
+	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->IsAwayFromPost(uiCourier); ui++)
 	{
-		psOrder = masFoodOrders.Get(ui);
-		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mcDrives.GetMinutesTo(GetWorkVehicle(uiCourier), msParts.pcWays->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
+		psOrder = masOrders.Get(ui);
+		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetWorkVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
 		{
 			psOrder->uiCourier = uiCourier;
 		}
@@ -303,12 +331,12 @@ uint16 CCityBehaviour::TakeFoodOrder(uint16 uiCourier)
 // Where it's brought: home if they sent for it there, though they may have stepped out.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::GetFoodPlace(uint16 uiWho)
+SPlace CCityFoodOrders::GetFoodPlace(uint16 uiWho)
 {
 	SFoodOrder*	psOrder;
 
-	psOrder = FindFoodOrder(uiWho);
-	return ((psOrder != NULL) && psOrder->bHome && !IsHome(uiWho)) ? GetCreature(uiWho)->sHome : GetPlace(uiWho);
+	psOrder = FindOrder(uiWho);
+	return ((psOrder != NULL) && psOrder->bHome && !mpcPeople->IsHome(uiWho)) ? mpcPeople->GetCreature(uiWho)->sHome : mpcPeople->GetPlace(uiWho);
 }
 
 
@@ -318,14 +346,14 @@ SPlace CCityBehaviour::GetFoodPlace(uint16 uiWho)
 // they've nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-SFoodOrder* CCityBehaviour::FindFoodHere(uint16 uiCourier)
+SFoodOrder* CCityFoodOrders::FindFoodHere(uint16 uiCourier)
 {
 	SFoodOrder*	psOrder;
 	size		ui;
 
-	for (ui = 0; ui < masFoodOrders.NumElements(); ui++)
+	for (ui = 0; ui < masOrders.NumElements(); ui++)
 	{
-		psOrder = masFoodOrders.Get(ui);
+		psOrder = masOrders.Get(ui);
 		if ((psOrder->uiCourier == uiCourier) && !psOrder->bBrought && IsInSameArea(psOrder->uiWho, uiCourier))
 		{
 			return psOrder;
@@ -335,7 +363,7 @@ SFoodOrder* CCityBehaviour::FindFoodHere(uint16 uiCourier)
 }
 
 
-bool CCityBehaviour::IsInSameArea(uint16 uiWho, uint16 uiOther) { return msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == msParts.pcHomes->GetAreaAt(GetPlace(uiOther)); }
+bool CCityFoodOrders::IsInSameArea(uint16 uiWho, uint16 uiOther) { return mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho)) == mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiOther)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -343,34 +371,34 @@ bool CCityBehaviour::IsInSameArea(uint16 uiWho, uint16 uiOther) { return msParts
 // It's paid for if whoever sent for it is still there and up.  Those at home sit down to it, and those at work have it there and then.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::BringFood(uint16 uiCourier)
+void CCityFoodOrders::BringFood(uint16 uiCourier)
 {
 	SFoodOrder*	psOrder;
 	uint16		uiWho;
 	uint16		uiPrice;
 
 	psOrder = FindFoodHere(uiCourier);
-	if ((psOrder == NULL) || !IsAwayFromPost(uiCourier))
+	if ((psOrder == NULL) || !mpcPeople->IsAwayFromPost(uiCourier))
 	{
 		return;
 	}
 	uiWho = psOrder->uiWho;
 	uiPrice = GetFoodPrice(psOrder->uiShop);
-	if ((GetCreature(uiWho)->uiLife != CLF_Well) || IsAsleep(uiWho) || !IsInSameArea(uiWho, uiCourier) || !PayFor(uiWho, (uint16)(uiPrice + COURIER_FEE), MW_Person))
+	if ((mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || mpcPeople->IsAsleep(uiWho) || !IsInSameArea(uiWho, uiCourier) || !mpcPeople->PayFor(uiWho, (uint16)(uiPrice + COURIER_FEE), MW_Person))
 	{
-		masFoodOrders.RemoveAt((size)(psOrder - masFoodOrders.Get(0)));
+		Remove(psOrder);
 		return;
 	}
-	mcMoney.PayPlace(this, psOrder->uiShop, uiPrice);
-	EarnCash(uiCourier, COURIER_FEE, MW_Person);
+	mpcPeople->GetMoney()->PayPlace(mpcPeople, psOrder->uiShop, uiPrice);
+	mpcPeople->EarnCash(uiCourier, COURIER_FEE, MW_Person);
 	if (!psOrder->bHome)
 	{
-		Meet(uiWho, CN_Hunger, SENT_FILLS);
-		masFoodOrders.RemoveAt((size)(psOrder - masFoodOrders.Get(0)));
+		mpcPeople->Meet(uiWho, CN_Hunger, SENT_FILLS);
+		Remove(psOrder);
 		return;
 	}
 	psOrder->bBrought = true;
-	psOrder->uiSince = GetMinuteOfAll();
+	psOrder->uiSince = mpcPeople->GetMinuteOfAll();
 }
 
 
@@ -379,13 +407,13 @@ void CCityBehaviour::BringFood(uint16 uiCourier)
 // What has come is eaten, before it's cold.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindSentMeal(uint16 uiWho, SWant* psWant)
+void CCityFoodOrders::FindSentMeal(uint16 uiWho, SWant* psWant)
 {
 	SFoodOrder*	psOrder;
 	SWant		sWant;
 
-	psOrder = FindFoodOrder(uiWho);
-	if ((psOrder != NULL) && psOrder->bBrought && IsHome(uiWho) && !IsAsleep(uiWho) && (psWant->sReason.uiLevel != BL_Reaction))
+	psOrder = FindOrder(uiWho);
+	if ((psOrder != NULL) && psOrder->bBrought && mpcPeople->IsHome(uiWho) && !mpcPeople->IsAsleep(uiWho) && (psWant->sReason.uiLevel != BL_Reaction))
 	{
 		sWant.Init(PTA_EatSent, SENT_STRENGTH, ITEM_NONE, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
 		KeepStronger(psWant, &sWant);
@@ -398,15 +426,14 @@ void CCityBehaviour::FindSentMeal(uint16 uiWho, SWant* psWant)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::EatSent(uint16 uiWho)
+void CCityFoodOrders::HasEaten(uint16 uiWho)
 {
 	SFoodOrder*	psOrder;
 
-	CPersonWorld::EatSent(uiWho);
-	psOrder = FindFoodOrder(uiWho);
+	psOrder = FindOrder(uiWho);
 	if (psOrder != NULL)
 	{
-		masFoodOrders.RemoveAt((size)(psOrder - masFoodOrders.Get(0)));
+		Remove(psOrder);
 	}
 }
 
@@ -416,25 +443,25 @@ void CCityBehaviour::EatSent(uint16 uiWho)
 // Those who've given up waiting, let it get cold or gone out are done with it, and somebody else brings what a courier who's stopped work had with them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassFoodOrders(void)
+void CCityFoodOrders::NextMinute(void)
 {
 	SFoodOrder*	psOrder;
 	uint32		uiMinutes;
 	size		ui;
 	bool		bOver;
 
-	for (ui = masFoodOrders.NumElements(); ui > 0; ui--)
+	for (ui = masOrders.NumElements(); ui > 0; ui--)
 	{
-		psOrder = masFoodOrders.Get(ui - 1);
-		uiMinutes = GetMinuteOfAll() - psOrder->uiSince;
-		bOver = (GetCreature(psOrder->uiWho)->uiLife != CLF_Well) || (uiMinutes > (uint32)(psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
-		bOver = bOver || (psOrder->bHome && !psOrder->bBrought && (psOrder->uiCourier == BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(GetPlace(psOrder->uiWho)), GetPlaceCell(GetCreature(psOrder->uiWho)->sHome)) > ORDER_ABOUT));
+		psOrder = masOrders.Get(ui - 1);
+		uiMinutes = mpcPeople->GetMinuteOfAll() - psOrder->uiSince;
+		bOver = (mpcPeople->GetCreature(psOrder->uiWho)->uiLife != CLF_Well) || (uiMinutes > (uint32)(psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
+		bOver = bOver || (psOrder->bHome && !psOrder->bBrought && (psOrder->uiCourier == BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(psOrder->uiWho)), GetPlaceCell(mpcPeople->GetCreature(psOrder->uiWho)->sHome)) > ORDER_ABOUT));
 		if (bOver)
 		{
-			masFoodOrders.RemoveAt(ui - 1);
+			masOrders.RemoveAt(ui - 1);
 			continue;
 		}
-		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (GetTaskOf(psOrder->uiCourier) != PTA_Deliver))
+		if ((psOrder->uiCourier != BEHAVIOUR_NONE) && !psOrder->bBrought && (mpcPeople->GetTaskOf(psOrder->uiCourier) != PTA_Deliver))
 		{
 			psOrder->uiCourier = BEHAVIOUR_NONE;
 		}
