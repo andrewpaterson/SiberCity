@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "PythonMath.h"
 #include "ModelPaints.h"
 #include "Clump.h"

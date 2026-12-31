@@ -19,7 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "AreaMarks.h"
-#include "AreaChanges.h"
+#include "CityNumbers.h"
 #include "AreaMovers.h"
 #include "FineKind.h"
 #include "PanePainter.h"

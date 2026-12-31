@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonView.h"
 #include "PaintingSheets.h"
 #include "PaintedFigure.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 static const SPaint	gsViewGround = {16, 24, 28};

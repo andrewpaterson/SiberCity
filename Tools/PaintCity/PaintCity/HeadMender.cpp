@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PartMender.h"
 #include "PersonFace.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define FACE_ROWS		6

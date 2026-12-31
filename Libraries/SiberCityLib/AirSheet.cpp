@@ -21,7 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <string.h>
 #include "AirSheet.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 
 
 #define AIR_HURRY	1.6f	//How far past what each round finds the pressure's taken: it settles in far fewer.

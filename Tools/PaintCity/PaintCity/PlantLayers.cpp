@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "BaseLib/FileUtil.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "PlantLayers.h"
 #include "PlantPictures.h"
 #include "TextFiles.h"

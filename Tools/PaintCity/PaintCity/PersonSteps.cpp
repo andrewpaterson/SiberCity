@@ -19,7 +19,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "PeopleSheets.h"
 #include "PersonSteps.h"
 

@@ -22,7 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "CityAir.h"
 #include "CitySimulation.h"
-#include "ColourPicture.h"
+#include "CityNumbers.h"
 
 
 #define AIR_STEPS_AT_ONCE	4		//Of the street's.  If it's further behind than that the rest are left out.

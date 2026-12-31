@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "TableRows.h"
 #include "BuildingPatterns.h"
+#include "CitySides.h"
 
 
 #define WINDOW_SILL_Z		6		//Of a storey's lower level, and

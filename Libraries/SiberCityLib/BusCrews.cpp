@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "BusCrews.h"
 #include "CityBehaviour.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "CityRides.h"
 #include "CityTraffic.h"
 

@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "LimbPaints.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define SURE_ON_LIMB	(2.6 * .6)		//Pixels from where it's looked for.

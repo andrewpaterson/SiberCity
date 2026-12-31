@@ -25,7 +25,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/MeshEditor.h"
 #include "ProceduralLib/Leaf.h"
 #include "ProceduralLib/MeshPlant.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "GrownTree.h"
 
 

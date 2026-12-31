@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/PointerFunctions.h"
-#include "AreaChanges.h"
+#include "CityNumbers.h"
 #include "LiveFlames.h"
 
 

@@ -22,7 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "AreaChanges.h"
 #include "CityFires.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "CitySmoke.h"
 #include "PropPictures.h"
 

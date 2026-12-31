@@ -59,6 +59,7 @@
     <ClCompile Include="CityArea.cpp" />
     <ClCompile Include="CityBehaviour.cpp" />
     <ClCompile Include="CityChance.cpp" />
+    <ClCompile Include="CityNumbers.cpp" />
     <ClCompile Include="CityFile.cpp" />
     <ClCompile Include="CityFileChecker.cpp" />
     <ClCompile Include="CityFileSections.cpp" />
@@ -324,6 +325,7 @@
     <ClInclude Include="CityArea.h" />
     <ClInclude Include="CityBehaviour.h" />
     <ClInclude Include="CityChance.h" />
+    <ClInclude Include="CityNumbers.h" />
     <ClInclude Include="CityFile.h" />
     <ClInclude Include="CityFileChecker.h" />
     <ClInclude Include="CityFileSections.h" />

@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityChance.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "FootPaths.h"
 #include "StandingHabits.h"
 

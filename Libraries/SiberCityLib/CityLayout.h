@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Chars.h"
 #include "SupportLib/Int32Rect.h"
 #include "CityFormat.h"
+#include "CityNumbers.h"
 #include "CitySides.h"
 
 
@@ -244,8 +245,6 @@ int32		GetLotLength(const SLayoutLot* psLot);
 int32		GetLotDepth(const SLayoutLot* psLot);
 void		GetPlaceInLot(const SLayoutLot* psLot, int32 x, int32 y, int32* piAlong, int32* piBack);
 SInt32Vec2	GetLotPlace(const SLayoutLot* psLot, int32 iAlong, int32 iBack);
-int32		Lesser(int32 i1, int32 i2);
-int32		Greater(int32 i1, int32 i2);
 bool		IsCarriageway(ECityGround eGround);
 bool		IsLineUse(ELotUse eUse);
 bool		IsGoodsUse(ELotUse eUse);

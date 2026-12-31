@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonCutout.h"
 #include "PersonFace.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define LEAST_BIT	5

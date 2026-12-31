@@ -150,6 +150,9 @@
     <ClCompile Include="CityChance.cpp">
       <Filter>Source\General</Filter>
     </ClCompile>
+    <ClCompile Include="CityNumbers.cpp">
+      <Filter>Source\General</Filter>
+    </ClCompile>
     <ClCompile Include="CitySides.cpp">
       <Filter>Source\General</Filter>
     </ClCompile>
@@ -957,6 +960,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CityChance.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
+    <ClInclude Include="CityNumbers.h">
       <Filter>Source\General</Filter>
     </ClInclude>
     <ClInclude Include="CitySides.h">

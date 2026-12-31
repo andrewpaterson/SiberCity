@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/Atomic.h"
 #include "BaseLib/SpinLock.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "Facades.h"
 #include "Guide.h"
 #include "RoomParts.h"

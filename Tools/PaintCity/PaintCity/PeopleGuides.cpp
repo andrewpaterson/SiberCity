@@ -26,7 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonView.h"
 #include "PythonMath.h"
 #include "Sheet.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define PAGE_SIZE		128

@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __PIXEL_PICTURE_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "SupportLib/Int32Rect.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 
 
 //A picture whose pixels are of any kind of number, one value of it, CLEAR, being a pixel with nothing in it.

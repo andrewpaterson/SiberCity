@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonModel.h"
 #include "PaintedGarments.h"
 #include "PeopleSheets.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define NUM_WAISTS		4

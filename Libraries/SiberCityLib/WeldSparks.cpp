@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "BaseLib/IntegerHelper.h"
-#include "AreaChanges.h"
+#include "CityNumbers.h"
 #include "WeldSparks.h"
 
 

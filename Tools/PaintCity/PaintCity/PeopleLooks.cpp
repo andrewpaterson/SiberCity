@@ -24,7 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintingSheets.h"
 #include "PeopleSheets.h"
 #include "PersonGuides.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define CUTOUTS_ACROSS	((FP_Max + 1) / 2)

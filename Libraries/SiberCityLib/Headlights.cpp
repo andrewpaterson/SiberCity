@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "CityTraffic.h"
 #include "Headlights.h"
 #include "PersonPreview.h"

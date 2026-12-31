@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/PointerFunctions.h"
-#include "AreaChanges.h"
+#include "CityNumbers.h"
 #include "CandleFlames.h"
 #include "CitySides.h"
 

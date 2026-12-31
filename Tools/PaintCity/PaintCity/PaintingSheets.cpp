@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintingSheets.h"
 #include "PersonFace.h"
 #include "PersonGuides.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define SHEET_WIDE		(64 * PERSON_FRAMES)		//Half of it: the widest part's.

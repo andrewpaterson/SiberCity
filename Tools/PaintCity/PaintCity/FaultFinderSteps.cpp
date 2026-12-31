@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "HeadMender.h"
 #include "PersonFace.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define ALWAYS_THERE	.8			//How much of what comes and goes on the figure too is let off.

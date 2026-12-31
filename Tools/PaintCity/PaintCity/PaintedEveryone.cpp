@@ -26,7 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TurnedCutout.h"
 #include "PersonLegs.h"
 #include "PersonRuns.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 

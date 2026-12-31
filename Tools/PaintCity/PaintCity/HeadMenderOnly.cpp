@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "HeadMender.h"
 #include "PersonFace.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define DARK_HAIR		60			//The sum of what's less than this is a painted line, and not a shade of the hair.

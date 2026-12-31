@@ -24,7 +24,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/NativeThread.h"
 #include "BaseLib/Noise.h"
 #include "BaseLib/Numbers.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "TreeTracer.h"
 
 

@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityGrid.h"
+#include "CitySides.h"
 
 
 #define IN_FRONT_UNITS		60		//A fine cell, for GetInFront's steps along the line of sight.

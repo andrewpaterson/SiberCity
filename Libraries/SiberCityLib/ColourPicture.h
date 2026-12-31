@@ -32,8 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COLOUR_BLACK	COLOUR_OPAQUE
 #define COLOUR_WHITE	0xffffffff
 
-#define ONCE_ROUND		6.2831853f	//In radians.
-
 
 //A picture in full colour, as pictures are painted and kept.
 class CColourPicture : public CPixelPicture<ARGB32, COLOUR_CLEAR>

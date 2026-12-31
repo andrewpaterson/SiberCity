@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/Atomic.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "CityThreads.h"
 
 

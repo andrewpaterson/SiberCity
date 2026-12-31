@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "FlameField.h"
 
 

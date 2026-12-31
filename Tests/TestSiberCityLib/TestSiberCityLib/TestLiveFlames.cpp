@@ -19,7 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
-#include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityAir.h"
 #include "SiberCityLib/CityFires.h"

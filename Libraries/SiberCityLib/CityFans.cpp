@@ -617,7 +617,7 @@ int32 CFansNow::GetSwing(uint32 uiFan, uint32 uiTick, int32 iSwings)
 {
 	float32	fAt;
 
-	fAt = sinf((float32)GetGone(uiFan, uiTick) * 6.2831853f / (float32)(FAN_ROUND * FAN_SWEEP));
+	fAt = sinf((float32)GetGone(uiFan, uiTick) * ONCE_ROUND / (float32)(FAN_ROUND * FAN_SWEEP));
 	return Lesser((int32)((fAt + 1.0f) * 0.5f * (float32)iSwings), iSwings - 1);
 }
 

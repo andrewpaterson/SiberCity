@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "LimbFigure.h"
 #include "PythonMath.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define LOW_UPPER	11			//From behind, an arm that swung ahead went straight out, as they're looked at along it.  It hangs lower: how far each half of it goes.

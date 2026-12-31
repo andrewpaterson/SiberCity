@@ -20,9 +20,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "CityWind.h"
-#include "ColourPicture.h"
+#include "CitySides.h"
 
 
 #define WIND_OVER			35.0f	//How soon a street has its wind back from over the roofs, in metres.

@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "PropBoxes.h"
 #include "PropPlacer.h"
+#include "CitySides.h"
 
 
 //////////////////////////////////////////////////////////////////////////

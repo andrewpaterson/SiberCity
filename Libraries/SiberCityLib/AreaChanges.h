@@ -72,7 +72,6 @@ protected:
 };
 
 
-uint32	MixNumber(uint32 uiNumber);
 uint32	GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 int32	GetWindowFrame(uint32 uiOwn, int32 iTick);
 int32	GetShopFrame(uint32 uiOwn, int32 iTick);

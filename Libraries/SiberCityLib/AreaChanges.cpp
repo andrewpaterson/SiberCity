@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/Numbers.h"
 #include "AreaChanges.h"
+#include "CityNumbers.h"
 #include "Props.h"
 #include "WeldSparks.h"
 
@@ -64,22 +65,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TUBES_FLICKERING	3
 #define TUBES_FAILING		4
 #define TUBES_BUZZING		5
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A number that has nothing to do with it to look at, but is always the
-// same one.
-//
-//////////////////////////////////////////////////////////////////////////
-uint32 MixNumber(uint32 uiNumber)
-{
-	uiNumber ^= uiNumber >> 16;
-	uiNumber *= 0x7feb352d;
-	uiNumber ^= uiNumber >> 15;
-	uiNumber *= 0x846ca68b;
-	return uiNumber ^ (uiNumber >> 16);
-}
 
 
 //////////////////////////////////////////////////////////////////////////

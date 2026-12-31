@@ -19,7 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/AdvertPainter.h"
-#include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/BlindPainter.h"
 #include "SiberCityLib/PanePainter.h"

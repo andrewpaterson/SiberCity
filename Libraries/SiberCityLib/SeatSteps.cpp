@@ -19,8 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "SeatSteps.h"
+#include "CityFormat.h"
 
 
 //////////////////////////////////////////////////////////////////////////

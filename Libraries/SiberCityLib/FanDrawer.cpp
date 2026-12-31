@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "CityFormat.h"
+#include "CityNumbers.h"
 #include "FanDrawer.h"
 #include "Props.h"
 
@@ -35,7 +36,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define INSIDE_RING			1.75f	//that its ring starts at,
 #define INSIDE_HUB			0.45f	//and its hub ends at.
 #define INSIDE_LEAN			0.55f	//How far round a blade's tip is from its root, in radians for each fine cell.
-#define FAN_ROUND_ONCE		6.2831853f
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -178,8 +178,8 @@ void DrawFan(SPropPicture* psProp, CDepthPicture* pcFromDepths, SFanDisc* psDisc
 	fSwing = ((float32)iSwing / (float32)(FAN_SWINGS / 2) - 1.0f) * FAN_SWING_MOST;
 	fAcross = cosf(fSwing) - sinf(fSwing);
 	fDown = (cosf(fSwing) + sinf(fSwing)) * psDisc->fSlope;
-	fCos = cosf((float32)iSpin * FAN_ROUND_ONCE / FAN_SPINS);
-	fSin = sinf((float32)iSpin * FAN_ROUND_ONCE / FAN_SPINS);
+	fCos = cosf((float32)iSpin * ONCE_ROUND / FAN_SPINS);
+	fSin = sinf((float32)iSpin * ONCE_ROUND / FAN_SPINS);
 	for (y = 0; y < pcColours->GetHeight(); y++)
 	{
 		for (x = 0; x < pcColours->GetWidth(); x++)
@@ -273,7 +273,7 @@ void DrawFanInside(CColourPicture* pcDest, ECitySide eSide, bool bUpper, float32
 			{
 				continue;
 			}
-			fRound = (atan2f(fUp, fAlong) + fFar * INSIDE_LEAN) / FAN_ROUND_ONCE + (float32)iSpin / FAN_SPINS + 1.0f;
+			fRound = (atan2f(fUp, fAlong) + fFar * INSIDE_LEAN) / ONCE_ROUND + (float32)iSpin / FAN_SPINS + 1.0f;
 			fRound = fRound * INSIDE_BLADES - floorf(fRound * INSIDE_BLADES);
 			sColour = GetColour(0x0b1114);
 			sColour = ((fFar < INSIDE_RING) && (fRound < 0.55f)) ? GetColour((fRound < 0.2f) ? 0x54706c : 0x36504f) : sColour;

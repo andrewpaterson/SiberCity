@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleSheets.h"
 #include "PythonMath.h"
 #include "TextFiles.h"
-#include "SiberCityLib/CityLayout.h"
+#include "SiberCityLib/CityNumbers.h"
 
 
 #define FAULT_ACROSS	11			//Pictures in a row.

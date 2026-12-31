@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/BehaviourTimetable.h"
 #include "CityGrid.h"
-#include "CityLayout.h"
+#include "CityNumbers.h"
 #include "FootPaths.h"
 #include "PropOrder.h"
 #include "Props.h"
