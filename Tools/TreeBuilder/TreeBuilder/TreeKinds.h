@@ -23,15 +23,6 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PlantSpecies.h"
 
 
-//Which of ProceduralLib's generators makes a kind.
-enum ETreeKindGenerator
-{
-	TKG_Tree,		//CMeshTree, and its species is one of TreeSpecies's.
-	TKG_Plant,		//CMeshPlant, for a palm, a grass and the like, and it's one of PlantKinds's.
-	TKG_Max,
-};
-
-
 //What colour a kind's leaves and petals are, and when it's dying.
 struct STreeColours
 {
@@ -48,7 +39,7 @@ struct STreeKind
 {
 	const char*			szName;
 	const char*			szSpecies;
-	ETreeKindGenerator	eGenerator;
+	EPlantGenerator		eGenerator;	//PGN_Tree, or PGN_Plant for a palm, a grass and the like.
 	int32				iAge;		//0 for a plant that isn't grown.
 	int32				iSeed;		//One that's a good example of it.
 	float32				fHigh;		//In fine cells, and how far out it goes from its middle, as PaintCity's gasTreeKinds has them.

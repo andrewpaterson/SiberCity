@@ -22,8 +22,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "ProceduralLib/MeshPlant.h"
 #include "ProceduralLib/MeshTree.h"
-#include "ProceduralLib/PlantKinds.h"
-#include "ProceduralLib/TreeSpecies.h"
+#include "ProceduralLib/PlantSpecies.h"
 #include "TreeBarks.h"
 #include "TreeKinds.h"
 
@@ -58,83 +57,83 @@ static const STreeColours	gasCityColours[CITY_TREE_KINDS] =
 //scale.
 static const STreeKind		gasTreeKinds[] =
 {
-	{"plane",			"Plane",				TKG_Tree,	30, 2, 20.5f, 7.4f, &gasCityColours[0]},
-	{"poplar",			"Poplar",				TKG_Tree,	16, 1, 21.5f, 3.4f, &gasCityColours[1]},
-	{"willow",			"Willow",				TKG_Tree,	22, 2, 17.5f, 7.4f, &gasCityColours[2]},
-	{"pine",				"Pine",					TKG_Tree,	30, 1, 21.8f, 5.4f, &gasCityColours[3]},
-	{"birch",			"Birch",				TKG_Tree,	22, 1, 20.5f, 5.4f, &gasCityColours[4]},
-	{"oak",				"Oak",					TKG_Tree,	28, 1, 17.0f, 7.6f, &gasCityColours[5]},
-	{"ginkgo",			"Ginkgo",				TKG_Tree,	24, 2, 20.0f, 5.4f, &gasCityColours[6]},
-	{"cherry",			"Cherry",				TKG_Tree,	22, 2, 15.5f, 7.2f, &gasCityColours[7]},
-	{"jacaranda",		"Jacaranda",			TKG_Tree,	22, 1, 16.5f, 7.6f, &gasCityColours[8]},
-	{"white-stinkwood",	"White stinkwood",		TKG_Tree,	16, 8, 15.0f, 7.6f, &gasCityColours[9]},
-	{"hook-thorn",		"Common hook-thorn",	TKG_Tree,	22, 8, 11.5f, 7.6f, &gasCityColours[10]},
-	{"canary-pine",		"Canary Island pine",	TKG_Tree,	26, 1, 21.8f, 4.4f, &gasCityColours[11]},
-	{"sweet-viburnum",	"Sweet viburnum",		TKG_Tree,	10, 7, 8.0f, 6.4f, &gasCityColours[12]},
-	{"lilly-pilly",		"Magenta lilly pilly",	TKG_Tree,	12, 2, 12.0f, 5.6f, &gasCityColours[13]},
-	{"bay",				"Bay laurel",			TKG_Tree,	11, 1, 10.5f, 5.8f, &gasCityColours[14]},
-	{"fir",				"Fir",					TKG_Tree,	23, 1, 21.8f, 7.0f, NULL},
-	{"box",				"Box",					TKG_Tree,	10, 2, 8.0f, 7.4f, NULL},
-	{"baobab",			"Baobab",				TKG_Tree,	18, 3, 21.0f, 7.6f, NULL},
-	{"sequoia",			"Giant sequoia",		TKG_Tree,	32, 6, 21.8f, 7.6f, NULL},
-	{"japanese-maple",	"Japanese maple",		TKG_Tree,	20, 1, 14.0f, 7.6f, NULL},
-	{"sugar-maple",		"Sugar maple",			TKG_Tree,	22, 1, 21.0f, 7.6f, NULL},
-	{"umbrella-thorn",	"Umbrella thorn",		TKG_Tree,	23, 3, 16.0f, 7.6f, NULL},
-	{"dragon-tree",		"Dragon's blood tree",	TKG_Tree,	21, 3, 17.0f, 7.6f, NULL},
-	{"cypress",			"Italian cypress",		TKG_Tree,	26, 1, 21.8f, 7.6f, NULL},
-	{"stone-pine",		"Stone pine",			TKG_Tree,	23, 4, 20.0f, 7.6f, NULL},
-	{"spruce",			"Norway spruce",		TKG_Tree,	12, 2, 21.8f, 7.6f, NULL},
-	{"beech",			"European beech",		TKG_Tree,	24, 1, 21.0f, 7.6f, NULL},
-	{"horse-chestnut",	"Horse chestnut",		TKG_Tree,	22, 1, 21.0f, 7.6f, NULL},
-	{"olive",			"Olive",				TKG_Tree,	22, 1, 14.0f, 7.6f, NULL},
-	{"flame-tree",		"Flame tree",			TKG_Tree,	12, 1, 15.0f, 7.6f, NULL},
-	{"monkey-puzzle",	"Monkey puzzle",		TKG_Tree,	11, 4, 21.8f, 7.6f, NULL},
-	{"red-gum",			"River red gum",		TKG_Tree,	24, 1, 21.0f, 7.6f, NULL},
-	{"magnolia",			"Saucer magnolia",		TKG_Tree,	18, 2, 15.0f, 7.6f, NULL},
-	{"cedar",			"Cedar of Lebanon",		TKG_Tree,	22, 1, 21.0f, 7.6f, NULL},
-	{"aspen",			"Quaking aspen",		TKG_Tree,	31, 1, 21.8f, 7.6f, NULL},
-	{"joshua-tree",		"Joshua tree",			TKG_Tree,	19, 6, 16.0f, 7.6f, NULL},
-	{"quiver-tree",		"Quiver tree",			TKG_Tree,	22, 1, 17.0f, 7.6f, NULL},
-	{"coconut-palm",		"Coconut palm",			TKG_Plant,	0, 1, 21.0f, 7.6f, NULL},
-	{"date-palm",		"Date palm",			TKG_Plant,	0, 1, 20.0f, 7.6f, NULL},
-	{"rhododendron",		"Rhododendron",			TKG_Tree,	10, 1, 10.0f, 7.6f, NULL},
-	{"bougainvillea",	"Bougainvillea",		TKG_Tree,	10, 1, 11.0f, 7.6f, NULL},
-	{"lilac",			"Lilac",				TKG_Tree,	10, 1, 14.0f, 7.6f, NULL},
-	{"gorse",			"Gorse",				TKG_Tree,	9, 1, 9.0f, 7.6f, NULL},
-	{"hibiscus",			"Hibiscus",				TKG_Tree,	9, 1, 12.0f, 7.6f, NULL},
-	{"lavender",			"Lavender",				TKG_Plant,	0, 1, 11.0f, 7.4f, NULL},
-	{"hydrangea",		"Hydrangea",			TKG_Plant,	0, 4, 11.0f, 7.4f, NULL},
-	{"rose",				"Rose",					TKG_Plant,	0, 2, 13.0f, 7.0f, NULL},
-	{"protea",			"King protea",			TKG_Plant,	0, 1, 13.0f, 7.2f, NULL},
-	{"pampas-grass",		"Pampas grass",			TKG_Plant,	0, 5, 17.0f, 7.4f, NULL},
-	{"bamboo",			"Moso bamboo",			TKG_Plant,	0, 2, 21.8f, 7.4f, NULL},
-	{"wheat",			"Wheat",				TKG_Plant,	0, 1, 15.0f, 6.6f, NULL},
-	{"fountain-grass",	"Fountain grass",		TKG_Plant,	0, 1, 11.0f, 7.4f, NULL},
-	{"papyrus",			"Papyrus",				TKG_Plant,	0, 1, 17.0f, 7.4f, NULL},
-	{"reed",				"Reeds",				TKG_Plant,	0, 1, 19.0f, 7.2f, NULL},
-	{"blue-fescue",		"Blue fescue",			TKG_Plant,	0, 1, 8.0f, 7.0f, NULL},
-	{"maize",			"Maize",				TKG_Plant,	0, 1, 20.0f, 7.0f, NULL},
-	{"red-grass",		"Red grass",			TKG_Plant,	0, 1, 15.0f, 7.4f, NULL},
-	{"spinifex",			"Spinifex",				TKG_Plant,	0, 1, 10.0f, 7.6f, NULL},
-	{"feather-grass",	"Feather grass",		TKG_Plant,	0, 1, 14.0f, 7.4f, NULL},
-	{"bluegrass",		"Kentucky bluegrass",	TKG_Plant,	0, 1, 6.0f, 7.6f, NULL},
-	{"bermuda-grass",	"Bermuda grass",		TKG_Plant,	0, 1, 9.0f, 7.6f, NULL},
-	{"st-augustine",		"St Augustine grass",	TKG_Plant,	0, 1, 7.0f, 7.6f, NULL},
-	{"chinese-hackberry",	"Chinese hackberry",	TKG_Tree,	22, 1, 18.0f, 7.6f, NULL},
-	{"karee",			"Karee",				TKG_Tree,	22, 1, 15.0f, 7.6f, NULL},
-	{"wild-olive",		"Wild olive",			TKG_Tree,	22, 1, 15.0f, 7.6f, NULL},
-	{"ankle-thorn",		"Ankle thorn",			TKG_Tree,	22, 1, 19.0f, 7.6f, NULL},
-	{"red-ironbark",		"Red ironbark",			TKG_Tree,	26, 1, 21.8f, 7.6f, NULL},
-	{"pink-flame-tree",	"Pink flame tree",		TKG_Tree,	24, 1, 21.5f, 7.0f, NULL},
-	{"river-bushwillow",	"River bushwillow",		TKG_Tree,	22, 1, 18.0f, 7.6f, NULL},
-	{"river-oak",		"River oak",			TKG_Tree,	24, 1, 21.8f, 7.0f, NULL},
-	{"sweet-thorn",		"Sweet thorn",			TKG_Tree,	22, 1, 15.0f, 7.6f, NULL},
-	{"pin-oak",			"Pin oak",				TKG_Tree,	24, 1, 21.0f, 7.4f, NULL},
-	{"fever-tree",		"Fever tree",			TKG_Tree,	22, 3, 20.0f, 7.6f, NULL},
-	{"privet",			"Glossy privet",		TKG_Tree,	16, 1, 16.0f, 7.6f, NULL},
-	{"barberry",			"Japanese barberry",	TKG_Tree,	10, 2, 7.5f, 7.4f, NULL},
-	{"num-num",			"Num-num",				TKG_Tree,	10, 2, 9.0f, 7.4f, NULL},
-	{"plumbago",			"Cape plumbago",		TKG_Tree,	9, 5, 10.0f, 7.6f, NULL},
+	{"plane",			"Plane",				PGN_Tree,	30, 2, 20.5f, 7.4f, &gasCityColours[0]},
+	{"poplar",			"Poplar",				PGN_Tree,	16, 1, 21.5f, 3.4f, &gasCityColours[1]},
+	{"willow",			"Willow",				PGN_Tree,	22, 2, 17.5f, 7.4f, &gasCityColours[2]},
+	{"pine",				"Pine",					PGN_Tree,	30, 1, 21.8f, 5.4f, &gasCityColours[3]},
+	{"birch",			"Birch",				PGN_Tree,	22, 1, 20.5f, 5.4f, &gasCityColours[4]},
+	{"oak",				"Oak",					PGN_Tree,	28, 1, 17.0f, 7.6f, &gasCityColours[5]},
+	{"ginkgo",			"Ginkgo",				PGN_Tree,	24, 2, 20.0f, 5.4f, &gasCityColours[6]},
+	{"cherry",			"Cherry",				PGN_Tree,	22, 2, 15.5f, 7.2f, &gasCityColours[7]},
+	{"jacaranda",		"Jacaranda",			PGN_Tree,	22, 1, 16.5f, 7.6f, &gasCityColours[8]},
+	{"white-stinkwood",	"White stinkwood",		PGN_Tree,	16, 8, 15.0f, 7.6f, &gasCityColours[9]},
+	{"hook-thorn",		"Common hook-thorn",	PGN_Tree,	22, 8, 11.5f, 7.6f, &gasCityColours[10]},
+	{"canary-pine",		"Canary Island pine",	PGN_Tree,	26, 1, 21.8f, 4.4f, &gasCityColours[11]},
+	{"sweet-viburnum",	"Sweet viburnum",		PGN_Tree,	10, 7, 8.0f, 6.4f, &gasCityColours[12]},
+	{"lilly-pilly",		"Magenta lilly pilly",	PGN_Tree,	12, 2, 12.0f, 5.6f, &gasCityColours[13]},
+	{"bay",				"Bay laurel",			PGN_Tree,	11, 1, 10.5f, 5.8f, &gasCityColours[14]},
+	{"fir",				"Fir",					PGN_Tree,	23, 1, 21.8f, 7.0f, NULL},
+	{"box",				"Box",					PGN_Tree,	10, 2, 8.0f, 7.4f, NULL},
+	{"baobab",			"Baobab",				PGN_Tree,	18, 3, 21.0f, 7.6f, NULL},
+	{"sequoia",			"Giant sequoia",		PGN_Tree,	32, 6, 21.8f, 7.6f, NULL},
+	{"japanese-maple",	"Japanese maple",		PGN_Tree,	20, 1, 14.0f, 7.6f, NULL},
+	{"sugar-maple",		"Sugar maple",			PGN_Tree,	22, 1, 21.0f, 7.6f, NULL},
+	{"umbrella-thorn",	"Umbrella thorn",		PGN_Tree,	23, 3, 16.0f, 7.6f, NULL},
+	{"dragon-tree",		"Dragon's blood tree",	PGN_Tree,	21, 3, 17.0f, 7.6f, NULL},
+	{"cypress",			"Italian cypress",		PGN_Tree,	26, 1, 21.8f, 7.6f, NULL},
+	{"stone-pine",		"Stone pine",			PGN_Tree,	23, 4, 20.0f, 7.6f, NULL},
+	{"spruce",			"Norway spruce",		PGN_Tree,	12, 2, 21.8f, 7.6f, NULL},
+	{"beech",			"European beech",		PGN_Tree,	24, 1, 21.0f, 7.6f, NULL},
+	{"horse-chestnut",	"Horse chestnut",		PGN_Tree,	22, 1, 21.0f, 7.6f, NULL},
+	{"olive",			"Olive",				PGN_Tree,	22, 1, 14.0f, 7.6f, NULL},
+	{"flame-tree",		"Flame tree",			PGN_Tree,	12, 1, 15.0f, 7.6f, NULL},
+	{"monkey-puzzle",	"Monkey puzzle",		PGN_Tree,	11, 4, 21.8f, 7.6f, NULL},
+	{"red-gum",			"River red gum",		PGN_Tree,	24, 1, 21.0f, 7.6f, NULL},
+	{"magnolia",			"Saucer magnolia",		PGN_Tree,	18, 2, 15.0f, 7.6f, NULL},
+	{"cedar",			"Cedar of Lebanon",		PGN_Tree,	22, 1, 21.0f, 7.6f, NULL},
+	{"aspen",			"Quaking aspen",		PGN_Tree,	31, 1, 21.8f, 7.6f, NULL},
+	{"joshua-tree",		"Joshua tree",			PGN_Tree,	19, 6, 16.0f, 7.6f, NULL},
+	{"quiver-tree",		"Quiver tree",			PGN_Tree,	22, 1, 17.0f, 7.6f, NULL},
+	{"coconut-palm",		"Coconut palm",			PGN_Plant,	0, 1, 21.0f, 7.6f, NULL},
+	{"date-palm",		"Date palm",			PGN_Plant,	0, 1, 20.0f, 7.6f, NULL},
+	{"rhododendron",		"Rhododendron",			PGN_Tree,	10, 1, 10.0f, 7.6f, NULL},
+	{"bougainvillea",	"Bougainvillea",		PGN_Tree,	10, 1, 11.0f, 7.6f, NULL},
+	{"lilac",			"Lilac",				PGN_Tree,	10, 1, 14.0f, 7.6f, NULL},
+	{"gorse",			"Gorse",				PGN_Tree,	9, 1, 9.0f, 7.6f, NULL},
+	{"hibiscus",			"Hibiscus",				PGN_Tree,	9, 1, 12.0f, 7.6f, NULL},
+	{"lavender",			"Lavender",				PGN_Plant,	0, 1, 11.0f, 7.4f, NULL},
+	{"hydrangea",		"Hydrangea",			PGN_Plant,	0, 4, 11.0f, 7.4f, NULL},
+	{"rose",				"Rose",					PGN_Plant,	0, 2, 13.0f, 7.0f, NULL},
+	{"protea",			"King protea",			PGN_Plant,	0, 1, 13.0f, 7.2f, NULL},
+	{"pampas-grass",		"Pampas grass",			PGN_Plant,	0, 5, 17.0f, 7.4f, NULL},
+	{"bamboo",			"Moso bamboo",			PGN_Plant,	0, 2, 21.8f, 7.4f, NULL},
+	{"wheat",			"Wheat",				PGN_Plant,	0, 1, 15.0f, 6.6f, NULL},
+	{"fountain-grass",	"Fountain grass",		PGN_Plant,	0, 1, 11.0f, 7.4f, NULL},
+	{"papyrus",			"Papyrus",				PGN_Plant,	0, 1, 17.0f, 7.4f, NULL},
+	{"reed",				"Reeds",				PGN_Plant,	0, 1, 19.0f, 7.2f, NULL},
+	{"blue-fescue",		"Blue fescue",			PGN_Plant,	0, 1, 8.0f, 7.0f, NULL},
+	{"maize",			"Maize",				PGN_Plant,	0, 1, 20.0f, 7.0f, NULL},
+	{"red-grass",		"Red grass",			PGN_Plant,	0, 1, 15.0f, 7.4f, NULL},
+	{"spinifex",			"Spinifex",				PGN_Plant,	0, 1, 10.0f, 7.6f, NULL},
+	{"feather-grass",	"Feather grass",		PGN_Plant,	0, 1, 14.0f, 7.4f, NULL},
+	{"bluegrass",		"Kentucky bluegrass",	PGN_Plant,	0, 1, 6.0f, 7.6f, NULL},
+	{"bermuda-grass",	"Bermuda grass",		PGN_Plant,	0, 1, 9.0f, 7.6f, NULL},
+	{"st-augustine",		"St Augustine grass",	PGN_Plant,	0, 1, 7.0f, 7.6f, NULL},
+	{"chinese-hackberry",	"Chinese hackberry",	PGN_Tree,	22, 1, 18.0f, 7.6f, NULL},
+	{"karee",			"Karee",				PGN_Tree,	22, 1, 15.0f, 7.6f, NULL},
+	{"wild-olive",		"Wild olive",			PGN_Tree,	22, 1, 15.0f, 7.6f, NULL},
+	{"ankle-thorn",		"Ankle thorn",			PGN_Tree,	22, 1, 19.0f, 7.6f, NULL},
+	{"red-ironbark",		"Red ironbark",			PGN_Tree,	26, 1, 21.8f, 7.6f, NULL},
+	{"pink-flame-tree",	"Pink flame tree",		PGN_Tree,	24, 1, 21.5f, 7.0f, NULL},
+	{"river-bushwillow",	"River bushwillow",		PGN_Tree,	22, 1, 18.0f, 7.6f, NULL},
+	{"river-oak",		"River oak",			PGN_Tree,	24, 1, 21.8f, 7.0f, NULL},
+	{"sweet-thorn",		"Sweet thorn",			PGN_Tree,	22, 1, 15.0f, 7.6f, NULL},
+	{"pin-oak",			"Pin oak",				PGN_Tree,	24, 1, 21.0f, 7.4f, NULL},
+	{"fever-tree",		"Fever tree",			PGN_Tree,	22, 3, 20.0f, 7.6f, NULL},
+	{"privet",			"Glossy privet",		PGN_Tree,	16, 1, 16.0f, 7.6f, NULL},
+	{"barberry",			"Japanese barberry",	PGN_Tree,	10, 2, 7.5f, 7.4f, NULL},
+	{"num-num",			"Num-num",				PGN_Tree,	10, 2, 9.0f, 7.4f, NULL},
+	{"plumbago",			"Cape plumbago",		PGN_Tree,	9, 5, 10.0f, 7.6f, NULL},
 };
 
 
@@ -149,9 +148,6 @@ static const STreeStage		gasTreeStages[] =
 
 
 static const SSolidShade	gsStraw = {146, 112, 60};
-
-
-static const SPlantSpecies* GetPlant(ETreeKindGenerator eGenerator, int32 iPlant) { return (eGenerator == TKG_Tree) ? GetTreeSpecies(iPlant) : GetPlantKind(iPlant); }
 
 
 int32 NumTreeKinds(void) { return (int32)(sizeof(gasTreeKinds) / sizeof(STreeKind)); }
@@ -199,23 +195,9 @@ int32 FindTreeStage(const char* szName)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-int32 GetTreeKindSpecies(const STreeKind* psKind)
-{
-	int32	i;
-
-	for (i = 0; StringCompare(GetPlant(psKind->eGenerator, i)->szName, psKind->szSpecies) != 0; i++)
-	{
-	}
-	return i;
-}
-
-
-const SPlantSpecies* GetTreeKindPlant(const STreeKind* psKind) { return GetPlant(psKind->eGenerator, GetTreeKindSpecies(psKind)); }
-int32 STreeKind::GetSetting(int32 iTree, int32 iPlant) const { return (eGenerator == TKG_Tree) ? iTree : iPlant; }
+int32 GetTreeKindSpecies(const STreeKind* psKind) { return FindPlantSpecies(psKind->eGenerator, psKind->szSpecies); }
+const SPlantSpecies* GetTreeKindPlant(const STreeKind* psKind) { return GetPlantSpecies(psKind->eGenerator, GetTreeKindSpecies(psKind)); }
+int32 STreeKind::GetSetting(int32 iTree, int32 iPlant) const { return (eGenerator == PGN_Tree) ? iTree : iPlant; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -224,7 +206,7 @@ int32 STreeKind::GetSetting(int32 iTree, int32 iPlant) const { return (eGenerato
 //////////////////////////////////////////////////////////////////////////
 Ptr<CMeshGenerator> MakeTreeKindGenerator(const STreeKind* psKind)
 {
-	if (psKind->eGenerator == TKG_Tree)
+	if (psKind->eGenerator == PGN_Tree)
 	{
 		return OTMalloc<CMeshTree>();
 	}

@@ -53,7 +53,7 @@ protected:
 	Ptr<CForm>						mpGrowth;	//Its settings, which another generator has others of.
 	CArray<CLabel>					mapHabitat;	//TREE_PANEL_HABITAT of them.
 	Ptr<CMeshGenerator>				mpTree;		//What the settings are kept in.  It's never grown.
-	ETreeKindGenerator				meGenerator;	//Which it is.
+	EPlantGenerator					meGenerator;	//Which it is.
 	Ptr<CModifierParameterRows>		mpRows;
 	CComponentEvent<CTreePanel>		mcChanged;
 

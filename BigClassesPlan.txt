@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's 21, 22 and the part of 19 that changes no picture.  Not pushed.  The work is on the
+Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's 20, 21, 22 and the part of 19 that changes no picture.  Not pushed.  The work is on the
 branch bigclasses, in both repositories
-Next: step 20, one base for the tree, the climber and the plant.
+Next: step 23, the species' tables.
 Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
 
 # ProceduralLib and the big classes
@@ -129,8 +129,10 @@ classes have theirs as parts.
     - `CMeshPlant::AddStalks` makes a stalk for every flower, where `AddFlowers` drops some at the face limit.  The hydrangea is the one to look at.
     - `CMeshGrown::Grow` keeps its last growth when the settings are the same, though the surroundings are new.  (TreeBuilder makes a new generator each time.)
     - Spinifex and feather grass ask for leaf widths of 0.014 and 0.012, under the least of 0.02, to which a preset is kept: 0.02 is what's drawn.
-20. One base for the tree, the climber and the plant: slots, sheets, presets and the order of making.  One block of leaf settings as the flowers have.  The
-    species of all three in one registry with a find by name, which TreeBuilder's `GetTreeKindSpecies` and `CCityTrees` each do for themselves now.
+20. Built 2026-12-31: `CMeshGreenery` is one base for the tree, the climber and the plant, with their slots, sheets, presets and the order of making.  How many
+    faces the leaves may have is in their block of settings, as the flowers' is.  `NumPlantSpecies`, `GetPlantSpecies` and `FindPlantSpecies` have the species
+    of all three, and TreeBuilder uses them.  `CCityTrees` finds its own table's rows by their Latin names, which is another thing, and stays.  All 200 sums of
+    what the generators make are the same as before, and so are thirteen of TreeBuilder's pictures.
 21. One struct for a cell of the isosurface (corners, distances, case, crossings), which marching cubes, dual contouring and the octree each work out now.
 22. Small things shared: BaseLib's `Deg2Rad` for six private macros; one way to hand on the flag that stops a generator; the numbers that say what a random
     draw is for in one enum, where two are both 1200 now.

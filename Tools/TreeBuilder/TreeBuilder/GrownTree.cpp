@@ -176,7 +176,7 @@ void CGrownTree::Grow(int32* piStop)
 	Ptr<CMeshEditor>	pEditor;
 
 	mpWoody = NULL;
-	if (mpsKind->eGenerator == TKG_Tree)
+	if (mpsKind->eGenerator == PGN_Tree)
 	{
 		mpWoody = OTMalloc<CMeshTree>();
 		mpTree = mpWoody;

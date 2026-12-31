@@ -40,7 +40,7 @@ void STreeSettings::Init(const STreeKind* psKind)
 
 	pTree = MakeTreeKindGenerator(psKind);
 	pTree->UsePreset(GetTreeKindSpecies(psKind));
-	if (psKind->eGenerator == TKG_Tree)
+	if (psKind->eGenerator == PGN_Tree)
 	{
 		pTree->SetParameterValue(MTS_Age, psKind->iAge);
 	}

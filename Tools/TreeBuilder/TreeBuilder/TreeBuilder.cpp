@@ -33,6 +33,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/Guide.h"
 #include "SiberCityLib/ProgramOptions.h"
+#include "SiberCityLib/TableRows.h"
 #include "TreeLayers.h"
 #include "TreePicture.h"
 #include "TreeWindow.h"
@@ -56,6 +57,9 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #define TREE_BUILDER_NONE	-1
 #define TREE_BUILDER_WEIGHT	1000	//All of a tree's layers together, in its layers' file.
 #define TREE_BUILDER_LINE	160
+
+
+static const EPlantGenerator	gaeGenerators[] = {PGN_Tree, PGN_Plant};	//Those that kinds are made by.
 
 
 enum ETreeBuilderOption
@@ -194,8 +198,9 @@ static void PrintSettings(CMeshGenerator* pcTree)
 //////////////////////////////////////////////////////////////////////////
 static void PrintHelp(const STreeKind* psKind)
 {
-	int32	iGenerator;
-	int32	i;
+	EPlantGenerator	eGenerator;
+	size			uiGenerator;
+	int32			i;
 
 	PrintUsage("TreeBuilder", gasOptions, TBO_Max);
 	printf("\nA kind is one of these, and all is the city's own, the first %d:\n", NumCityTreeKinds());
@@ -203,14 +208,15 @@ static void PrintHelp(const STreeKind* psKind)
 	{
 		printf("  %-16s %s\n", GetTreeKind(i)->szName, GetTreeKindPlant(GetTreeKind(i))->szLatin);
 	}
-	for (iGenerator = 0; iGenerator < TKG_Max; iGenerator++)
+	for (uiGenerator = 0; uiGenerator < NUM_ROWS(gaeGenerators); uiGenerator++)
 	{
-		if ((psKind == NULL) || (psKind->eGenerator == iGenerator))
+		eGenerator = gaeGenerators[uiGenerator];
+		if ((psKind == NULL) || (psKind->eGenerator == eGenerator))
 		{
-			for (i = 0; GetTreeKind(i)->eGenerator != iGenerator; i++)
+			for (i = 0; GetTreeKind(i)->eGenerator != eGenerator; i++)
 			{
 			}
-			printf((iGenerator == TKG_Tree) ? "\nA tree or a bush that's grown has these settings:\n" : "\nA palm, a grass or another plant that isn't grown has these settings:\n");
+			printf((eGenerator == PGN_Tree) ? "\nA tree or a bush that's grown has these settings:\n" : "\nA palm, a grass or another plant that isn't grown has these settings:\n");
 			PrintSettings(&MakeTreeKindGenerator(GetTreeKind(i)));
 		}
 	}
