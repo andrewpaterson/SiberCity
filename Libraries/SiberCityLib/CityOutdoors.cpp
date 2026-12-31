@@ -217,7 +217,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	bool		bFound;
 	bool		bJogs;
 
-	psInvite = GetInvite(uiWho);
+	psInvite = mcInvites.Get(uiWho);
 	mcWalkers.SetJogs(uiWho, false);
 	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (GetTaskOf(psInvite->uiBy) == PTA_Stroll))
 	{

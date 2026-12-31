@@ -96,7 +96,7 @@ void TestCityWorking(void)
 			}
 			aiSeen[psKind->uiMovement]++;
 			iWorking++;
-			iWrong += ((sMoment.eThing != TH_None) && (pcPeople->GetTalk(uiWho)->uiWith != BEHAVIOUR_NONE)) ? 1 : 0;
+			iWrong += ((sMoment.eThing != TH_None) && (pcPeople->GetTalks()->Get(uiWho)->uiWith != BEHAVIOUR_NONE)) ? 1 : 0;
 			iWrong += (IsWorkSitting((EWorkMovement)psKind->uiMovement) && !sShown.bOn) ? 1 : 0;
 		}
 	}

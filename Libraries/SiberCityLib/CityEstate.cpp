@@ -48,17 +48,17 @@ void CCityEstate::ForgetPlans(uint16 uiWho)
 {
 	uint16	uiOther;
 
-	mpcPeople->GetAppointment(uiWho)->Init();
-	mpcPeople->GetInvite(uiWho)->Init();
+	mpcPeople->GetAppointments()->Get(uiWho)->Init();
+	mpcPeople->GetInvites()->Get(uiWho)->Init();
 	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if (mpcPeople->GetAppointment(uiOther)->uiWith == uiWho)
+		if (mpcPeople->GetAppointments()->Get(uiOther)->uiWith == uiWho)
 		{
-			mpcPeople->GetAppointment(uiOther)->Init();
+			mpcPeople->GetAppointments()->Get(uiOther)->Init();
 		}
-		if ((mpcPeople->GetInvite(uiOther)->uiTask != BEHAVIOUR_NONE) && (mpcPeople->GetInvite(uiOther)->uiBy == uiWho))
+		if ((mpcPeople->GetInvites()->Get(uiOther)->uiTask != BEHAVIOUR_NONE) && (mpcPeople->GetInvites()->Get(uiOther)->uiBy == uiWho))
 		{
-			mpcPeople->GetInvite(uiOther)->Init();
+			mpcPeople->GetInvites()->Get(uiOther)->Init();
 		}
 	}
 }

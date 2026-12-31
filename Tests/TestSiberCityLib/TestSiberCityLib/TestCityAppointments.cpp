@@ -58,9 +58,9 @@ static bool IsAppointmentRight(CCityBehaviour* pcPeople, uint16 uiWho)
 	uint16			uiOther;
 	int32			iAt;
 
-	psAppointment = pcPeople->GetAppointment(uiWho);
+	psAppointment = pcPeople->GetAppointments()->Get(uiWho);
 	uiOther = psAppointment->uiWith;
-	psOther = pcPeople->GetAppointment(uiOther);
+	psOther = pcPeople->GetAppointments()->Get(uiOther);
 	iAt = pcPeople->GetMinuteOfDay() + (int16)(psAppointment->uiAt - pcPeople->GetNow());
 	return (psOther->uiWith == uiWho) && (psOther->uiAt == psAppointment->uiAt) && (psOther->sCell.x == psAppointment->sCell.x) && (psOther->sCell.y == psAppointment->sCell.y) && (iAt >= APPOINTMENTS_FIRST) && (iAt <= APPOINTMENTS_LAST) &&
 		(pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(uiOther)->uiHousehold) &&
@@ -78,7 +78,7 @@ static void SeeAppointment(CCityBehaviour* pcPeople, uint16 uiWho, SAppointment*
 	SAppointment*	psAppointment;
 	SAppointment*	psOther;
 
-	psAppointment = pcPeople->GetAppointment(uiWho);
+	psAppointment = pcPeople->GetAppointments()->Get(uiWho);
 	if ((psAppointment->uiWith != BEHAVIOUR_NONE) && (psBefore->uiWith == BEHAVIOUR_NONE))
 	{
 		psSeen->iMade++;
@@ -87,9 +87,9 @@ static void SeeAppointment(CCityBehaviour* pcPeople, uint16 uiWho, SAppointment*
 	psSeen->iMet += (psAppointment->bMet && !psBefore->bMet) ? 1 : 0;
 	psSeen->iTogether += (psAppointment->bCounted && !psBefore->bCounted) ? 1 : 0;
 	psSeen->iIn += (psAppointment->bIn && !psBefore->bIn) ? 1 : 0;
-	if (psAppointment->bMet && pcPeople->HasMet(uiWho, psAppointment->uiWith))
+	if (psAppointment->bMet && pcPeople->GetAppointments()->HasMet(uiWho, psAppointment->uiWith))
 	{
-		psOther = pcPeople->GetAppointment(psAppointment->uiWith);
+		psOther = pcPeople->GetAppointments()->Get(psAppointment->uiWith);
 		psSeen->iApart += (psAppointment->bIn && psOther->bIn && (psOther->uiShop != psAppointment->uiShop)) ? 1 : 0;
 		psSeen->iLate += pcPeople->GetWork()->IsDue(uiWho, 0) ? 1 : 0;
 	}

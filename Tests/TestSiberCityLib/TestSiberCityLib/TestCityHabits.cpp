@@ -149,7 +149,7 @@ static bool IsWaiting(CCityBehaviour* pcPeople, uint16 uiWho, SPersonShown* psSh
 	SPlace	sPlace;
 	uint16	uiTask;
 
-	if (pcPeople->IsTalking(uiWho))
+	if (pcPeople->GetTalks()->IsTalking(uiWho))
 	{
 		return false;
 	}

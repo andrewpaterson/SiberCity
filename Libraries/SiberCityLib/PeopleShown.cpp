@@ -629,7 +629,7 @@ bool CPeopleShown::ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
 	STalk*	psTalk;
 	uint8	uiLegs;
 
-	psTalk = mpcPeople->GetTalk(uiWho);
+	psTalk = mpcPeople->GetTalks()->Get(uiWho);
 	if (psTalk->uiWith == BEHAVIOUR_NONE)
 	{
 		return false;
@@ -875,7 +875,7 @@ bool CPeopleShown::ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown*
 	{
 		return false;
 	}
-	if ((mpcPeople->GetTalk(uiWho)->uiWith != BEHAVIOUR_NONE) || (mpcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) || mpcPeople->IsWithoutCustomers(uiWho))
+	if ((mpcPeople->GetTalks()->Get(uiWho)->uiWith != BEHAVIOUR_NONE) || (mpcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) || mpcPeople->IsWithoutCustomers(uiWho))
 	{
 		return false;
 	}

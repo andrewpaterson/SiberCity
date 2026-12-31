@@ -277,7 +277,7 @@ bool CGivenLifts::IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom,
 
 	iFar = GetCellsApart(sFrom, sTo);
 	if ((iFar < LIFT_TAXI_NEAR) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (mpcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || (psWant->sReason.uiWho != BEHAVIOUR_NONE) ||
-		(mpcPeople->GetVehicles()->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold) != BEHAVIOUR_NONE) || (mpcPeople->GetRounds()->GetVehicle(uiWho) != BEHAVIOUR_NONE) || (mpcPeople->GetAppointment(uiWho)->uiWith != BEHAVIOUR_NONE) ||
+		(mpcPeople->GetVehicles()->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold) != BEHAVIOUR_NONE) || (mpcPeople->GetRounds()->GetVehicle(uiWho) != BEHAVIOUR_NONE) || (mpcPeople->GetAppointments()->Get(uiWho)->uiWith != BEHAVIOUR_NONE) ||
 		(HashMix32(mpcPeople->GetSeed() * 251 + uiWho * 31 + mpcPeople->GetDay()) % 100 >= LIFT_TAXI_CHANCE) || (mpcPeople->GetHouseholdOf(uiWho)->iMoney < (LIFT_FARE_LEAST + iFar / LIFT_FARE_CELLS) * LIFT_FARES_SAVED))
 	{
 		return false;

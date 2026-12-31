@@ -177,7 +177,7 @@ void CCityFoodOrders::SendForFood(uint16 uiWho)
 {
 	uint16	uiShop;
 
-	if ((mpcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || (HashMix32(mpcPeople->GetSeed() * 263 + uiWho * 7919u + mpcPeople->GetMinuteOfAll() / 60) % 100 >= ORDER_CHANCE) || (mpcPeople->GetUrgency(uiWho, CN_Hunger) == 0) || !mpcPeople->IsFreeToAsk(uiWho) || !mpcPeople->IsHome(uiWho) || (mpcPeople->GetVisitors()->Find(uiWho) != NULL) ||
+	if ((mpcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || (HashMix32(mpcPeople->GetSeed() * 263 + uiWho * 7919u + mpcPeople->GetMinuteOfAll() / 60) % 100 >= ORDER_CHANCE) || (mpcPeople->GetUrgency(uiWho, CN_Hunger) == 0) || !mpcPeople->GetInvites()->IsFreeToAsk(uiWho) || !mpcPeople->IsHome(uiWho) || (mpcPeople->GetVisitors()->Find(uiWho) != NULL) ||
 		(mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho)) != mpcPeople->GetCreature(uiWho)->uiHome) || !mpcPeople->GetRounds()->WillStay(uiWho, true, COURIER_COMES))
 	{
 		return;

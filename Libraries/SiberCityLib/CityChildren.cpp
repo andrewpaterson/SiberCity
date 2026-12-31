@@ -45,6 +45,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OUTING_HUNGRY	150		//They eat out if they're no fuller than this,
 #define OUTING_KEEPS	40		//and have this left when they've paid for two.
 #define OUTING_TRIES	80		//Any places that they think of, for a park.
+#define CHILD_STRENGTH		30		//Of playing with a child of theirs or putting it to bed.
+#define BED_YOUNGER			9		//Years.
+#define BED_LATE			12		//Minutes after which a child's asleep already.
+#define CHILD_PLAY_ONE_IN	3		//Of the times that they've nothing to do.
+#define PLAY_STRENGTH		12		//Of a child playing rather than sitting about.
+#define CHILD_SITS_ONE_IN	3		//Of the times that a child would play.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -94,7 +100,7 @@ void CCityBehaviour::PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChi
 	{
 		if ((mcDrives.GetState(uiVehicle) == DR_Driving) && IsBroughtBy(uiDriver, uiChild) && !IsDoneOut(uiDriver) && !mcWalkers.IsAboard(uiChild) && !mcWalkers.IsCrossing(uiChild))
 		{
-			GetInvite(uiChild)->Init();
+			mcInvites.Get(uiChild)->Init();
 			Decide(uiChild);
 			Follow(uiChild);
 		}
@@ -104,7 +110,7 @@ void CCityBehaviour::PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChi
 	{
 		return;
 	}
-	if (!IsBroughtBy(uiDriver, uiChild) && ((IsSettingOut(uiDriver) && !IsAnyBroughtBy(uiDriver)) || (IsFetched(uiDriver, uiChild) && !IsSameWay(uiChild, uiDriver))))
+	if (!IsBroughtBy(uiDriver, uiChild) && ((IsSettingOut(uiDriver) && !IsAnyBroughtBy(uiDriver)) || (IsFetched(uiDriver, uiChild) && !mcTogether.IsSameWay(uiChild, uiDriver))))
 	{
 		BringChild(uiDriver, uiChild);
 		return;
@@ -113,12 +119,12 @@ void CCityBehaviour::PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChi
 	{
 		return;
 	}
-	if (IsBroughtBy(uiDriver, uiChild) && IsDoneOut(uiDriver) && !IsSameWay(uiChild, uiDriver) && !mcWalkers.IsCrossing(uiChild))
+	if (IsBroughtBy(uiDriver, uiChild) && IsDoneOut(uiDriver) && !mcTogether.IsSameWay(uiChild, uiDriver) && !mcWalkers.IsCrossing(uiChild))
 	{
 		mcSteps.Get(uiChild)->sPlace = GetCreature(uiChild)->sHome;		//It never got to the shop.
 		TurnTo(uiVehicle, uiChild);
 	}
-	else if (IsSameWay(uiChild, uiDriver))
+	else if (mcTogether.IsSameWay(uiChild, uiDriver))
 	{
 		TurnTo(uiVehicle, uiChild);
 	}
@@ -215,10 +221,10 @@ bool CCityBehaviour::IsChildSettingOut(uint16 uiDriver, uint16 uiChild)
 		return true;
 	}
 	return ((GetTaskOf(uiDriver) == PTA_Escort) && (GetThem(uiDriver) == uiChild) && (GetTaskOf(uiChild) == PTA_Study) && !GetWork()->IsAtPost(uiChild)) ||
-		(IsFetched(uiDriver, uiChild) && mcWalkers.IsWalking(uiChild) && IsSameWay(uiChild, uiDriver));
+		(IsFetched(uiDriver, uiChild) && mcWalkers.IsWalking(uiChild) && mcTogether.IsSameWay(uiChild, uiDriver));
 }
 bool CCityBehaviour::IsFetched(uint16 uiWho, uint16 uiChild) { return (GetTaskOf(uiWho) == PTA_Fetch) && (GetThem(uiWho) == uiChild) && IsDoneOut(uiWho) && !GetWork()->IsAtPost(uiChild); }
-bool CCityBehaviour::IsBroughtBy(uint16 uiWho, uint16 uiChild) { return IsAlongTask(GetInvite(uiChild)->uiTask) && (GetInvite(uiChild)->uiBy == uiWho); }
+bool CCityBehaviour::IsBroughtBy(uint16 uiWho, uint16 uiChild) { return IsAlongTask(mcInvites.Get(uiChild)->uiTask) && (mcInvites.Get(uiChild)->uiBy == uiWho); }
 bool CCityBehaviour::IsAnyBroughtBy(uint16 uiWho)
 {
 	uint16	uiChild;
@@ -278,7 +284,7 @@ bool CCityBehaviour::HasChildToBring(uint16 uiWho)
 	for (uiChild = GetHouseholdOf(uiWho)->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
 		if ((GetCreature(uiChild)->uiAge == CAG_Child) && (IsBroughtBy(uiWho, uiChild) || (IsSettingOut(uiWho) && IsHome(uiChild) && !IsAsleep(uiChild)) ||
-			(mcWalkers.IsWalking(uiChild) && mcWalkers.IsWalking(uiWho) && (GetCellsApart(GetPlaceCell(GetPlace(uiChild)), GetPlaceCell(GetPlace(uiWho))) <= CHILD_NEAR) && IsSameWay(uiChild, uiWho))))
+			(mcWalkers.IsWalking(uiChild) && mcWalkers.IsWalking(uiWho) && (GetCellsApart(GetPlaceCell(GetPlace(uiChild)), GetPlaceCell(GetPlace(uiWho))) <= CHILD_NEAR) && mcTogether.IsSameWay(uiChild, uiWho))))
 		{
 			return true;
 		}
@@ -294,14 +300,14 @@ bool CCityBehaviour::HasChildToBring(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::MayComeAlong(uint16 uiChild)
 {
-	return (GetCreature(uiChild)->uiAge == CAG_Child) && IsHome(uiChild) && IsFreeToAsk(uiChild) && !IsDueSoon(uiChild) && !IsNight(uiChild) && (GetCreature(uiChild)->auiLevels[CN_Tiredness] >= ALONG_RESTED);
+	return (GetCreature(uiChild)->uiAge == CAG_Child) && IsHome(uiChild) && mcInvites.IsFreeToAsk(uiChild) && !IsDueSoon(uiChild) && !IsNight(uiChild) && (GetCreature(uiChild)->auiLevels[CN_Tiredness] >= ALONG_RESTED);
 }
 bool CCityBehaviour::BringChild(uint16 uiWho, uint16 uiChild)
 {
 	bool	bSits;
 
 	bSits = IsMealOut(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_Visit);
-	return (IsFetched(uiWho, uiChild) || MayComeAlong(uiChild)) && Invite(uiWho, uiChild, (uint16)(bSits ? PTA_SitAlong : PTA_GoAlong), BEHAVIOUR_NONE);
+	return (IsFetched(uiWho, uiChild) || MayComeAlong(uiChild)) && mcInvites.Add(uiWho, uiChild, (uint16)(bSits ? PTA_SitAlong : PTA_GoAlong), BEHAVIOUR_NONE);
 }
 
 
@@ -517,3 +523,103 @@ bool CCityBehaviour::TurnTo(uint16 uiVehicle, uint16 uiWho)
 	return true;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A parent with nothing to do plays with a child of theirs who's playing, or puts one to bed who's just gone.  A child plays, with a
+// brother or sister who does already if there's one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
+{
+	SHousehold*	psHousehold;
+	SDoing*		psDoing;
+	uint16		uiChild;
+	uint16		uiTask;
+	bool		bChild;
+
+	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || !IsTaskAtRest(psWant->uiTask))
+	{
+		return;
+	}
+	bChild = GetCreature(uiWho)->uiAge == CAG_Child;
+	if (bChild && (Random(1, CHILD_SITS_ONE_IN) == 1))
+	{
+		return;
+	}
+	psHousehold = GetHouseholdOf(uiWho);
+	for (uiChild = psHousehold->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
+	{
+		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mcSteps.IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || mcWaiting.IsPastJam(uiWho, GetPlace(uiChild)))
+		{
+			continue;
+		}
+		psDoing = mcSteps.Get(uiChild);
+		uiTask = BEHAVIOUR_NONE;
+		if ((psDoing->sWant.uiTask == PTA_PlayOnFloor) && (bChild || (Random(1, CHILD_PLAY_ONE_IN) == 1)))
+		{
+			uiTask = PTA_PlayWith;
+		}
+		else if (!bChild && (psDoing->sWant.uiTask == PTA_GoToBed) && IsAsleep(uiChild) && (GetYears(uiChild) < BED_YOUNGER) && ((uint16)(muiNow - psDoing->uiBegan) <= BED_LATE))
+		{
+			uiTask = PTA_SeeToBed;
+		}
+		if (uiTask != BEHAVIOUR_NONE)
+		{
+			psWant->Init(uiTask, bChild ? PLAY_STRENGTH : CHILD_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, uiChild);
+			return;
+		}
+	}
+	if (bChild)
+	{
+		FindPlay(uiWho, psWant);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the floor at home, if there's somewhere that nobody has.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindPlay(uint16 uiWho, SWant* psWant)
+{
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint16		uiHome;
+
+	uiHome = GetCreature(uiWho)->uiHome;
+	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor, uiSpot))
+	{
+		psSpot = GetSpot(uiSpot);
+		if (mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
+		{
+			psWant->Init(PTA_PlayOnFloor, PLAY_STRENGTH, psSpot->uiOffer, BL_Task, 0, BEHAVIOUR_NONE);
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether another of the household plays with a child or puts it to bed already.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsSeenTo(uint16 uiWho, uint16 uiChild)
+{
+	SHousehold*	psHousehold;
+	SDoing*		psDoing;
+	uint16		uiOther;
+
+	psHousehold = GetHouseholdOf(uiChild);
+	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	{
+		psDoing = mcSteps.Get(uiOther);
+		if ((uiOther != uiWho) && ((psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && (psDoing->sWant.sReason.uiWho == uiChild))
+		{
+			return true;
+		}
+	}
+	return false;
+}

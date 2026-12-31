@@ -479,7 +479,7 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 		szAbout = NULL;
 		if (psWant->sReason.uiLevel == BL_Tie)
 		{
-			bWith = (pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointment(uiWho)->uiWith == psWant->sReason.uiWho);
+			bWith = (pcPeople->GetInvites()->Get(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointments()->Get(uiWho)->uiWith == psWant->sReason.uiWho);
 			szAbout = bWith ? "With ~" : "For ~";
 		}
 		else if (psWant->uiTask == PTA_TellPolice)

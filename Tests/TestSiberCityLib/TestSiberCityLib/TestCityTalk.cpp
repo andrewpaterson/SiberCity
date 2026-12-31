@@ -91,13 +91,13 @@ static void TestTalking(CCity* pcCity)
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			psTalk = pcPeople->GetTalk(uiWho);
-			bTalks = pcPeople->IsTalking(uiWho);
+			psTalk = pcPeople->GetTalks()->Get(uiWho);
+			bTalks = pcPeople->GetTalks()->IsTalking(uiWho);
 			uiBefore = *auiWas.Get(uiWho);
 			*auiWas.Get(uiWho) = (uint8)(!bTalks ? 0 : (psTalk->bStreet ? 1 : 2));
 			if ((uiBefore == 1) && (*auiWas.Get(uiWho) != 1))
 			{
-				iStuck += (pcWalkers->IsStill(uiWho) && (pcPeople->GetOnlooker(uiWho)->uiDoes == OL_Nothing)) ? 1 : 0;
+				iStuck += (pcWalkers->IsStill(uiWho) && (pcPeople->GetOnlookers()->Get(uiWho)->uiDoes == OL_Nothing)) ? 1 : 0;
 				iOver++;
 				iWentOn += pcWalkers->IsWalking(uiWho) ? 1 : 0;
 			}
@@ -106,7 +106,7 @@ static void TestTalking(CCity* pcCity)
 				continue;
 			}
 			uiOther = psTalk->uiWith;
-			iAlone += ((pcPeople->GetTalk(uiOther)->uiWith == uiWho) && (uiOther != uiWho)) ? 0 : 1;
+			iAlone += ((pcPeople->GetTalks()->Get(uiOther)->uiWith == uiWho) && (uiOther != uiWho)) ? 0 : 1;
 			iWrong += (pcPeople->IsAsleep(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby)) ? 1 : 0;
 			iLong += (psTalk->uiUntil - psTalk->uiFrom > TALKS_LONGEST) ? 1 : 0;
 			if (!psTalk->bStreet)

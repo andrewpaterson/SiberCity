@@ -173,7 +173,7 @@ static void AppendOnlook(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho
 	static const char*	aszTroubles[CTR_Num] = { "an argument", "a chase", "an arrest", "a fight", "a robbery" };
 	SOnlooker*			psLook;
 
-	psLook = pcPeople->GetOnlooker(uiWho);
+	psLook = pcPeople->GetOnlookers()->Get(uiWho);
 	if (!pcPeople->GetWalkers()->IsWalking(uiWho) || (psLook->uiDoes == OL_Nothing) || ((psLook->uiDoes != OL_GoesRound) && !pcPeople->GetWalkers()->IsStill(uiWho)))
 	{
 		return;
@@ -261,10 +261,10 @@ void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CA
 	{
 		pszDest->Append(", waiting for the machine to be mended");
 	}
-	if (pcPeople->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalk(uiWho)->uiWith))
+	if (pcPeople->GetTalks()->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalks()->Get(uiWho)->uiWith))
 	{
 		pszDest->Append(", talking to ");
-		AppendPersonName(pszDest, pcPeople, pcPeople->GetTalk(uiWho)->uiWith, pasLinks);
+		AppendPersonName(pszDest, pcPeople, pcPeople->GetTalks()->Get(uiWho)->uiWith, pasLinks);
 	}
 }
 

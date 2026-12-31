@@ -203,7 +203,7 @@ uint8 CCityGaits::FindHaste(uint16 uiWho)
 	uiLeft = (uint16)(((psWalker->uiLeg == WK_Street) && (psWalker->asWay.NumElements() > psWalker->uiStep)) ? (psWalker->asWay.NumElements() - psWalker->uiStep) * WALK_CELL_TICKS / TICKS_IN_MINUTE : 0);
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_MeetUp)
 	{
-		psAppointment = mpcPeople->GetAppointment(uiWho);
+		psAppointment = mpcPeople->GetAppointments()->Get(uiWho);
 		bLate = (psAppointment->uiWith != BEHAVIOUR_NONE) && !psAppointment->bMet && ((int16)(mpcPeople->GetNow() + uiLeft - psAppointment->uiAt) > 0);
 	}
 	else

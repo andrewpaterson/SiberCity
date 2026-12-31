@@ -120,7 +120,6 @@
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
-    <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />
     <ClCompile Include="CityGangs.cpp" />
     <ClCompile Include="CityThreads.cpp" />
@@ -208,6 +207,7 @@
     <ClCompile Include="CityNurseries.cpp" />
     <ClCompile Include="CityRounds.cpp" />
     <ClCompile Include="CityShops.cpp" />
+    <ClCompile Include="CityTalks.cpp" />
     <ClCompile Include="FanDrawer.cpp" />
     <ClCompile Include="AreaFans.cpp" />
     <ClCompile Include="WindowClimbs.cpp" />
@@ -431,6 +431,7 @@
     <ClInclude Include="SmallPlants.h" />
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
+    <ClInclude Include="CityAppointments.h" />
     <ClInclude Include="CityBelongings.h" />
     <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="CityBurglaries.h" />
@@ -454,14 +455,18 @@
     <ClInclude Include="CityGangs.h" />
     <ClInclude Include="CityGrief.h" />
     <ClInclude Include="CityHurt.h" />
+    <ClInclude Include="CityInvites.h" />
     <ClInclude Include="CityJobs.h" />
     <ClInclude Include="CityLosing.h" />
     <ClInclude Include="CityMoods.h" />
+    <ClInclude Include="CityOnlookers.h" />
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />
     <ClInclude Include="CityRoomAir.h" />
     <ClInclude Include="CityRounds.h" />
     <ClInclude Include="CityShops.h" />
+    <ClInclude Include="CityTalks.h" />
+    <ClInclude Include="CityTogether.h" />
     <ClInclude Include="FanDrawer.h" />
     <ClInclude Include="AreaFans.h" />
     <ClInclude Include="WindowClimbs.h" />

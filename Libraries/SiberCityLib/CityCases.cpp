@@ -54,7 +54,7 @@ void CCityCases::Init(CPersonWorld* pcWorld)
 void CCityCases::TroubleAt(SPlace sPlace, uint8 uiKind)
 {
 	mpcPeople->GetLayers()->AddCrime(GetPlaceCell(sPlace), ((uiKind == CK_Theft) || (uiKind == CK_ShopTheft) || (uiKind == CK_Burglary) || (uiKind == CK_CarTheft)) ? CRIME_THEFT : CRIME_FIGHT);
-	mpcPeople->TellPaths();
+	mpcPeople->GetOnlookers()->TellPaths();
 }
 
 

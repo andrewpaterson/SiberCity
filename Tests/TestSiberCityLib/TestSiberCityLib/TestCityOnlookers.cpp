@@ -220,8 +220,8 @@ static void TestStopping(CCity* pcCity)
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			psLook = pcPeople->GetOnlooker(uiWho);
-			bStill = pcWalkers->IsStill(uiWho) && !pcPeople->IsTalking(uiWho);
+			psLook = pcPeople->GetOnlookers()->Get(uiWho);
+			bStill = pcWalkers->IsStill(uiWho) && !pcPeople->GetTalks()->IsTalking(uiWho);
 			iRound += ((psLook->uiDoes == OL_GoesRound) && (*auiOver.Get(uiWho) == 0)) ? 1 : 0;
 			psTrouble = pcPeople->GetTroubles()->GetByNumber(psLook->uiNumber);
 			*auiOver.Get(uiWho) = (bStill && (psTrouble == NULL)) ? *auiOver.Get(uiWho) + 1 : ((psLook->uiDoes == OL_GoesRound) ? 1 : 0);
@@ -247,7 +247,7 @@ static void TestStopping(CCity* pcCity)
 			iWatching = 0;
 			for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 			{
-				psLook = pcPeople->GetOnlooker(uiWho);
+				psLook = pcPeople->GetOnlookers()->Get(uiWho);
 				iWatching += ((psLook->uiNumber == pcPeople->GetTroubles()->Get(ui)->uiNumber) && (psLook->uiDoes == OL_Watches) && pcWalkers->IsStill(uiWho)) ? 1 : 0;
 			}
 			iMost = Greater(iMost, iWatching);

@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityAppointments.h"
 #include "ShopTables.h"
 #include "WorkTables.h"
 
@@ -83,7 +84,18 @@ void SAppointment::Init(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SAppointment* CCityBehaviour::GetAppointment(uint16 uiWho) { return &GetPersonNow(uiWho)->sAppointment; }
+void CCityAppointments::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SAppointment* CCityAppointments::Get(uint16 uiWho) { return &mpcPeople->GetPersonNow(uiWho)->sAppointment; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -91,12 +103,12 @@ SAppointment* CCityBehaviour::GetAppointment(uint16 uiWho) { return &GetPersonNo
 // Whether somebody's met whom they were to and is still with them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::HasMet(uint16 uiWho, uint16 uiOther)
+bool CCityAppointments::HasMet(uint16 uiWho, uint16 uiOther)
 {
 	SAppointment*	psAppointment;
 
-	psAppointment = GetAppointment(uiWho);
-	return psAppointment->bMet && (psAppointment->uiWith == uiOther) && ((GetTaskOf(uiWho) == PTA_MeetUp) || ((psAppointment->uiTask != BEHAVIOUR_NONE) && (GetTaskOf(uiWho) == psAppointment->uiTask)));
+	psAppointment = Get(uiWho);
+	return psAppointment->bMet && (psAppointment->uiWith == uiOther) && ((mpcPeople->GetTaskOf(uiWho) == PTA_MeetUp) || ((psAppointment->uiTask != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiWho) == psAppointment->uiTask)));
 }
 
 
@@ -105,7 +117,7 @@ bool CCityBehaviour::HasMet(uint16 uiWho, uint16 uiOther)
 // They're where they were to meet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWaitingToMeet(uint16 uiWho) { return (GetTaskOf(uiWho) == PTA_MeetUp) && (mcSteps.Get(uiWho)->uiStep == 1); }
+bool CCityAppointments::IsWaiting(uint16 uiWho) { return (mpcPeople->GetTaskOf(uiWho) == PTA_MeetUp) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep == 1); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -113,19 +125,19 @@ bool CCityBehaviour::IsWaitingToMeet(uint16 uiWho) { return (GetTaskOf(uiWho) ==
 // Every so many of them each minute, so that it isn't all worked out at once.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::MakeAppointments(void)
+void CCityAppointments::Pass(void)
 {
 	uint32	uiWho;
 
-	if ((muiMinute < MEET_SETTLED_FROM) || (muiMinute >= MEET_SETTLED_FROM + MEET_SETTLED_FOR))
+	if ((mpcPeople->GetMinuteOfDay() < MEET_SETTLED_FROM) || (mpcPeople->GetMinuteOfDay() >= MEET_SETTLED_FROM + MEET_SETTLED_FOR))
 	{
 		return;
 	}
-	for (uiWho = muiMinute - MEET_SETTLED_FROM; uiWho < NumWhos(); uiWho += MEET_SETTLED_FOR)
+	for (uiWho = mpcPeople->GetMinuteOfDay() - MEET_SETTLED_FROM; uiWho < mpcPeople->NumWhos(); uiWho += MEET_SETTLED_FOR)
 	{
-		if (HashMix32(muiSeed * 131 + uiWho * 3u + muiDay * 7919u) % MEET_ONE_IN == 0)
+		if (HashMix32(mpcPeople->GetSeed() * 131 + uiWho * 3u + mpcPeople->GetDay() * 7919u) % MEET_ONE_IN == 0)
 		{
-			MakeAppointment((uint16)uiWho);
+			Arrange((uint16)uiWho);
 		}
 	}
 }
@@ -136,9 +148,9 @@ void CCityBehaviour::MakeAppointments(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayMeet(uint16 uiWho)
+bool CCityAppointments::MayMeet(uint16 uiWho)
 {
-	return (GetCreature(uiWho)->uiAge == CAG_Grown) && GetWork()->IsJob(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !GetCases()->IsLockedUp(uiWho) && (GetAppointment(uiWho)->uiWith == BEHAVIOUR_NONE);
+	return (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && mpcPeople->GetWork()->IsJob(uiWho) && (mpcPeople->GetCreature(uiWho)->uiUnwell == 0) && !mpcPeople->GetCases()->IsLockedUp(uiWho) && (Get(uiWho)->uiWith == BEHAVIOUR_NONE);
 }
 
 
@@ -148,19 +160,19 @@ bool CCityBehaviour::MayMeet(uint16 uiWho)
 // with any friend.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::MakeAppointment(uint16 uiWho)
+void CCityAppointments::Arrange(uint16 uiWho)
 {
 	uint8	uiFirst;
 	uint8	ui;
 
-	if (!MayMeet(uiWho) || SettleToMeet(uiWho, GetCouples()->GetPartner(uiWho)) || SettleToMeet(uiWho, FindNearestToPair(uiWho)))
+	if (!MayMeet(uiWho) || SettleToMeet(uiWho, mpcPeople->GetCouples()->GetPartner(uiWho)) || SettleToMeet(uiWho, FindNearestToPair(uiWho)))
 	{
 		return;
 	}
-	uiFirst = (uint8)Random(0, TIES_EACH - 1);
+	uiFirst = (uint8)mpcPeople->Random(0, TIES_EACH - 1);
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
-		if (SettleToMeet(uiWho, GetLiked(uiWho, (uint8)((uiFirst + ui) % TIES_EACH), TIE_LIKED)))
+		if (SettleToMeet(uiWho, mpcPeople->GetLiked(uiWho, (uint8)((uiFirst + ui) % TIES_EACH), TIE_LIKED)))
 		{
 			return;
 		}
@@ -173,7 +185,7 @@ void CCityBehaviour::MakeAppointment(uint16 uiWho)
 // Of those that they like and could be a couple with, who might meet them today.  BEHAVIOUR_NONE if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindNearestToPair(uint16 uiWho)
+uint16 CCityAppointments::FindNearestToPair(uint16 uiWho)
 {
 	SInt32Vec2	sHome;
 	uint16		uiOther;
@@ -182,17 +194,17 @@ uint16 CCityBehaviour::FindNearestToPair(uint16 uiWho)
 	int32		iFar;
 	int32		iBest;
 
-	sHome = GetHomeCell(uiWho);
+	sHome = mpcPeople->GetHomeCell(uiWho);
 	uiBest = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
-		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
-		if ((uiOther == BEHAVIOUR_NONE) || !MayMeet(uiOther) || !GetCouples()->MayBe(uiWho, uiOther))
+		uiOther = mpcPeople->GetLiked(uiWho, ui, TIE_LIKED);
+		if ((uiOther == BEHAVIOUR_NONE) || !MayMeet(uiOther) || !mpcPeople->GetCouples()->MayBe(uiWho, uiOther))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sHome, GetHomeCell(uiOther));
+		iFar = GetCellsApart(sHome, mpcPeople->GetHomeCell(uiOther));
 		if (iFar < iBest)
 		{
 			iBest = iFar;
@@ -208,17 +220,17 @@ uint16 CCityBehaviour::FindNearestToPair(uint16 uiWho)
 // For whatever comes to mind, or if there's nowhere near for it or it's shut when they're free, to talk out of doors.  False if they can't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::SettleToMeet(uint16 uiWho, uint16 uiOther)
+bool CCityAppointments::SettleToMeet(uint16 uiWho, uint16 uiOther)
 {
 	SAppointment	sAppointment;
 	bool			bFound;
 
-	if ((uiOther == BEHAVIOUR_NONE) || (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) || !MayMeet(uiOther))
+	if ((uiOther == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) || !MayMeet(uiOther))
 	{
 		return false;
 	}
 	sAppointment.Init();
-	sAppointment.uiTask = gauiMeetFor[Random(0, (int32)(sizeof(gauiMeetFor) / sizeof(gauiMeetFor[0])) - 1)];
+	sAppointment.uiTask = gauiMeetFor[mpcPeople->Random(0, (int32)(sizeof(gauiMeetFor) / sizeof(gauiMeetFor[0])) - 1)];
 	bFound = FindMeetingPlace(uiWho, uiOther, &sAppointment) && FindMeetingTime(uiWho, uiOther, &sAppointment);
 	if (!bFound && (sAppointment.uiTask != BEHAVIOUR_NONE))
 	{
@@ -228,9 +240,9 @@ bool CCityBehaviour::SettleToMeet(uint16 uiWho, uint16 uiOther)
 	if (bFound)
 	{
 		sAppointment.uiWith = uiOther;
-		*GetAppointment(uiWho) = sAppointment;
+		*Get(uiWho) = sAppointment;
 		sAppointment.uiWith = uiWho;
-		*GetAppointment(uiOther) = sAppointment;
+		*Get(uiOther) = sAppointment;
 	}
 	return bFound;
 }
@@ -242,7 +254,7 @@ bool CCityBehaviour::SettleToMeet(uint16 uiWho, uint16 uiOther)
 // on a crossing.  False if it's too far for either.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment* psDest)
+bool CCityAppointments::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment* psDest)
 {
 	SInt32Vec2	sOne;
 	SInt32Vec2	sOther;
@@ -251,22 +263,22 @@ bool CCityBehaviour::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment
 	int32		i;
 	bool		bFound;
 
-	sOne = GetHomeCell(uiWho);
-	sOther = GetHomeCell(uiOther);
+	sOne = mpcPeople->GetHomeCell(uiWho);
+	sOther = mpcPeople->GetHomeCell(uiOther);
 	bFound = false;
 	if (psDest->uiTask != BEHAVIOUR_NONE)
 	{
 		psDest->uiShop = FindShopBetween(uiWho, uiOther, GetServiceOf(psDest->uiTask));
 		bFound = psDest->uiShop != BEHAVIOUR_NONE;
-		psDest->sCell = bFound ? msParts.pcHomes->GetShopDoor(psDest->uiShop) : psDest->sCell;
+		psDest->sCell = bFound ? mpcPeople->GetParts()->pcHomes->GetShopDoor(psDest->uiShop) : psDest->sCell;
 	}
 	else
 	{
 		sMiddle.Init((sOne.x + sOther.x) / 2, (sOne.y + sOther.y) / 2);
-		for (i = 0; (i < MEET_TRIES) && (!bFound || !msParts.pcPaths->IsYard(psDest->sCell.x, psDest->sCell.y)); i++)
+		for (i = 0; (i < MEET_TRIES) && (!bFound || !mpcPeople->GetParts()->pcPaths->IsYard(psDest->sCell.x, psDest->sCell.y)); i++)
 		{
-			sCell = GetAnyNear(sMiddle, MEET_NEAR);
-			if (mcStanding.CanStand(GetStreetPlace(sCell)) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
+			sCell = mpcPeople->GetAnyNear(sMiddle, MEET_NEAR);
+			if (mpcPeople->GetStanding()->CanStand(GetStreetPlace(sCell)) && (!bFound || mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y)))
 			{
 				psDest->sCell = sCell;
 				bFound = true;
@@ -282,12 +294,12 @@ bool CCityBehaviour::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment
 // Whether it's near enough to somebody's home, and there's nothing in between that's a long way round.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsNearToMeet(uint16 uiWho, SInt32Vec2 sCell)
+bool CCityAppointments::IsNearToMeet(uint16 uiWho, SInt32Vec2 sCell)
 {
 	SInt32Vec2	sHome;
 
-	sHome = GetHomeCell(uiWho);
-	return (GetDistance(uiWho, GetCreature(uiWho)->sHome, MakeCellPlace(sCell)) <= MEET_FAR) && msParts.pcPaths->IsWithin(sHome, sCell, GetCellsApart(sHome, sCell) * 2 + MEET_ROUND);
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	return (mpcPeople->GetDistance(uiWho, mpcPeople->GetCreature(uiWho)->sHome, MakeCellPlace(sCell)) <= MEET_FAR) && mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sCell, GetCellsApart(sHome, sCell) * 2 + MEET_ROUND);
 }
 
 
@@ -297,7 +309,7 @@ bool CCityBehaviour::IsNearToMeet(uint16 uiWho, SInt32Vec2 sCell)
 // can walk to.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindShopBetween(uint16 uiWho, uint16 uiOther, uint8 uiService)
+uint16 CCityAppointments::FindShopBetween(uint16 uiWho, uint16 uiOther, uint8 uiService)
 {
 	SInt32Vec2	sDoor;
 	uint16		uiShop;
@@ -307,12 +319,12 @@ uint16 CCityBehaviour::FindShopBetween(uint16 uiWho, uint16 uiOther, uint8 uiSer
 	iLast = -1;
 	for (i = 0; i < MEET_SHOPS; i++)
 	{
-		uiShop = FindNextShopBetween(GetHomeCell(uiWho), GetHomeCell(uiOther), uiService, &iLast);
+		uiShop = FindNextShopBetween(mpcPeople->GetHomeCell(uiWho), mpcPeople->GetHomeCell(uiOther), uiService, &iLast);
 		if (uiShop == BEHAVIOUR_NONE)
 		{
 			break;
 		}
-		sDoor = msParts.pcHomes->GetShopDoor(uiShop);
+		sDoor = mpcPeople->GetParts()->pcHomes->GetShopDoor(uiShop);
 		if (IsNearToMeet(uiWho, sDoor) && IsNearToMeet(uiOther, sDoor))
 		{
 			return uiShop;
@@ -327,7 +339,7 @@ uint16 CCityBehaviour::FindShopBetween(uint16 uiWho, uint16 uiOther, uint8 uiSer
 // The nearest that's further than the last was, and how far it is.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindNextShopBetween(SInt32Vec2 sOne, SInt32Vec2 sOther, uint8 uiService, int32* piLast)
+uint16 CCityAppointments::FindNextShopBetween(SInt32Vec2 sOne, SInt32Vec2 sOther, uint8 uiService, int32* piLast)
 {
 	SHomeArea*	psShop;
 	SInt32Vec2	sDoor;
@@ -338,15 +350,15 @@ uint16 CCityBehaviour::FindNextShopBetween(SInt32Vec2 sOne, SInt32Vec2 sOther, u
 
 	uiBest = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
-	for (uiShop = msParts.pcHomes->NumDwellings(); uiShop < msParts.pcHomes->NumAreas(); uiShop++)
+	for (uiShop = mpcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < mpcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
-		psShop = GetArea(uiShop);
+		psShop = mpcPeople->GetArea(uiShop);
 		if ((psShop->uiArea != HA_Shop) || ((psShop->uiServices & ((uint32)1 << uiService)) == 0))
 		{
 			continue;
 		}
-		sDoor = msParts.pcHomes->GetShopDoor((uint16)uiShop);
-		iFar = Greater(GetCellsApart(sDoor, sOne), GetCellsApart(sDoor, sOther)) + (int32)(HashMix32((uint32)uiShop + muiDay * 7919u) & 7);
+		sDoor = mpcPeople->GetParts()->pcHomes->GetShopDoor((uint16)uiShop);
+		iFar = Greater(GetCellsApart(sDoor, sOne), GetCellsApart(sDoor, sOther)) + (int32)(HashMix32((uint32)uiShop + mpcPeople->GetDay() * 7919u) & 7);
 		if ((iFar > *piLast) && (iFar < iBest))
 		{
 			iBest = iFar;
@@ -363,7 +375,7 @@ uint16 CCityBehaviour::FindNextShopBetween(SInt32Vec2 sOne, SInt32Vec2 sOther, u
 // Any hour of the day that suits both, and that the shop's to be open at.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindMeetingTime(uint16 uiWho, uint16 uiOther, SAppointment* psDest)
+bool CCityAppointments::FindMeetingTime(uint16 uiWho, uint16 uiOther, SAppointment* psDest)
 {
 	SMeetWays	sWho;
 	SMeetWays	sOther;
@@ -375,13 +387,13 @@ bool CCityBehaviour::FindMeetingTime(uint16 uiWho, uint16 uiOther, SAppointment*
 	sPlace = MakeCellPlace(psDest->sCell);
 	FindMeetWays(uiWho, sPlace, &sWho);
 	FindMeetWays(uiOther, sPlace, &sOther);
-	iFirst = Random(0, MEET_LAST - MEET_FIRST);
+	iFirst = mpcPeople->Random(0, MEET_LAST - MEET_FIRST);
 	for (i = 0; i <= MEET_LAST - MEET_FIRST; i++)
 	{
 		uiMinute = (uint16)((MEET_FIRST + (iFirst + i) % (MEET_LAST - MEET_FIRST + 1)) * 60);
 		if (IsFreeToMeet(uiWho, &sWho, uiMinute) && IsFreeToMeet(uiOther, &sOther, uiMinute) && ((psDest->uiShop == BEHAVIOUR_NONE) || IsToBeOpen(psDest->uiShop, GetServiceOf(psDest->uiTask), uiMinute)))
 		{
-			psDest->uiAt = (uint16)(muiNow + uiMinute - muiMinute);
+			psDest->uiAt = (uint16)(mpcPeople->GetNow() + uiMinute - mpcPeople->GetMinuteOfDay());
 			return true;
 		}
 	}
@@ -394,16 +406,16 @@ bool CCityBehaviour::FindMeetingTime(uint16 uiWho, uint16 uiOther, SAppointment*
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest)
+void CCityAppointments::FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest)
 {
 	SPlace	sHome;
 	SPlace	sPost;
 
-	sHome = GetCreature(uiWho)->sHome;
-	sPost = GetWork()->GetOf(uiWho)->sPlace;
-	psDest->uiFromHome = GetDistance(uiWho, sHome, sPlace);
-	psDest->uiFromPost = GetDistance(uiWho, sPost, sPlace);
-	psDest->uiToPost = GetDistance(uiWho, sHome, sPost);
+	sHome = mpcPeople->GetCreature(uiWho)->sHome;
+	sPost = mpcPeople->GetWork()->GetOf(uiWho)->sPlace;
+	psDest->uiFromHome = mpcPeople->GetDistance(uiWho, sHome, sPlace);
+	psDest->uiFromPost = mpcPeople->GetDistance(uiWho, sPost, sPlace);
+	psDest->uiToPost = mpcPeople->GetDistance(uiWho, sHome, sPost);
 }
 
 
@@ -412,7 +424,7 @@ void CCityBehaviour::FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest
 // Whether somebody could be there at a minute of today and stay, without being late for work or short of sleep for it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 uiMinute)
+bool CCityAppointments::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 uiMinute)
 {
 	uint16	uiWay;
 	uint16	uiEnd;
@@ -421,7 +433,7 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 
 	for (ui = 0; ui < uiMinute; ui += MEET_LOOKS)
 	{
-		if (!GetWork()->IsDueAt(uiWho, muiDay, ui))
+		if (!mpcPeople->GetWork()->IsDueAt(uiWho, mpcPeople->GetDay(), ui))
 		{
 			continue;
 		}
@@ -438,7 +450,7 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 	uiEnd = uiMinute + MEET_LASTS;
 	for (ui = uiMinute; ui < uiMinute + MINUTES_IN_DAY; ui += MEET_LOOKS)
 	{
-		if (GetWork()->IsDueAt(uiWho, (uint16)(muiDay + ui / MINUTES_IN_DAY), (uint16)(ui % MINUTES_IN_DAY)))
+		if (mpcPeople->GetWork()->IsDueAt(uiWho, (uint16)(mpcPeople->GetDay() + ui / MINUTES_IN_DAY), (uint16)(ui % MINUTES_IN_DAY)))
 		{
 			uiNeeds = (uint16)((ui < MINUTES_IN_DAY) ? psWays->uiFromPost + MEET_SPARE : psWays->uiFromHome + psWays->uiToPost + MEET_SLEEP);
 			return ui >= uiEnd + uiNeeds;
@@ -453,7 +465,7 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 // Whether somebody who keeps it open is due there then.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute)
+bool CCityAppointments::IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute)
 {
 	const SWorkKind*	psKind;
 	SPost*				psPost;
@@ -463,15 +475,15 @@ bool CCityBehaviour::IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute)
 	{
 		return true;
 	}
-	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
+	for (uiPost = 0; uiPost < mpcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = GetWork()->Get(uiPost);
+		psPost = mpcPeople->GetWork()->Get(uiPost);
 		if ((psPost->uiWorkplace != uiShop) || (psPost->uiWho == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
-		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && (psKind->uiOpens == uiService) && GetWork()->IsDueAt(psPost->uiWho, muiDay, uiMinute) && GetWork()->IsDueAt(psPost->uiWho, muiDay, uiMinute + MEET_LOOKS))
+		psKind = mpcPeople->GetWorkOf(uiPost);
+		if ((psKind != NULL) && (psKind->uiOpens == uiService) && mpcPeople->GetWork()->IsDueAt(psPost->uiWho, mpcPeople->GetDay(), uiMinute) && mpcPeople->GetWork()->IsDueAt(psPost->uiWho, mpcPeople->GetDay(), uiMinute + MEET_LOOKS))
 		{
 			return true;
 		}
@@ -485,19 +497,27 @@ bool CCityBehaviour::IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute)
 // To be there in good time to meet somebody, less than 0 if they're late and INT32_MAX if they aren't to meet anybody.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetMinutesToSetOut(uint16 uiWho)
+int32 CCityAppointments::GetMinutesToSetOut(uint16 uiWho)
 {
 	SAppointment*	psAppointment;
 	int32			iLeft;
 
-	psAppointment = GetAppointment(uiWho);
-	iLeft = (int16)(psAppointment->uiAt - muiNow);
+	psAppointment = Get(uiWho);
+	iLeft = (int16)(psAppointment->uiAt - mpcPeople->GetNow());
 	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || psAppointment->bMet || (iLeft > MEET_FAR * 3))
 	{
 		return INT32_MAX;
 	}
-	return iLeft - MEET_SOONER - GetDistance(uiWho, GetPlace(uiWho), MakeCellPlace(psAppointment->sCell)) * 5 / 4;
+	return iLeft - MEET_SOONER - mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), MakeCellPlace(psAppointment->sCell)) * 5 / 4;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've slept as well as they need to for it, and have only as long left as it takes to get ready.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityAppointments::IsTimeToGetUp(uint16 uiWho) { return (mpcPeople->GetCreature(uiWho)->auiLevels[CN_Tiredness] >= MEET_RESTED) && (GetMinutesToSetOut(uiWho) < MEET_READY); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -505,12 +525,12 @@ int32 CCityBehaviour::GetMinutesToSetOut(uint16 uiWho)
 // Whether what they'd begin can wait, and would keep them from meeting somebody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer)
+bool CCityAppointments::IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer)
 {
 	uint8	uiNeed;
 
-	uiNeed = mpOffers->Get(uiOffer)->uiNeed;
-	return ((uiNeed == CN_Fun) || (uiNeed == CN_Company) || (uiNeed == CN_Dirt)) && (mcSteps.Get(uiWho)->sWant.uiOffer != uiOffer) && (GetMinutesToSetOut(uiWho) < MEET_READY);
+	uiNeed = mpcPeople->GetOffers()->Get(uiOffer)->uiNeed;
+	return ((uiNeed == CN_Fun) || (uiNeed == CN_Company) || (uiNeed == CN_Dirt)) && (mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer != uiOffer) && (GetMinutesToSetOut(uiWho) < MEET_READY);
 }
 
 
@@ -519,18 +539,18 @@ bool CCityBehaviour::IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer)
 // Where they are, or could be, at what the two of them were to do together, or ITEM_NONE if there's no room for them or it's shut.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindAppointmentOffer(uint16 uiWho)
+uint32 CCityAppointments::FindOffer(uint16 uiWho)
 {
 	SAppointment*	psAppointment;
 	uint32			uiOffer;
 
-	psAppointment = GetAppointment(uiWho);
-	if (GetTaskOf(uiWho) == psAppointment->uiTask)
+	psAppointment = Get(uiWho);
+	if (mpcPeople->GetTaskOf(uiWho) == psAppointment->uiTask)
 	{
-		return mcSteps.Get(uiWho)->sWant.uiOffer;
+		return mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer;
 	}
-	uiOffer = mcShops.FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
-	return ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= (int32)GetPrice(uiOffer))) ? uiOffer : ITEM_NONE;
+	uiOffer = mpcPeople->GetShops()->FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
+	return ((uiOffer != ITEM_NONE) && mpcPeople->MayTake(uiWho, uiOffer) && (mpcPeople->GetHouseholdOf(uiWho)->iMoney >= (int32)mpcPeople->GetPrice(uiOffer))) ? uiOffer : ITEM_NONE;
 }
 
 
@@ -540,24 +560,24 @@ uint32 CCityBehaviour::FindAppointmentOffer(uint16 uiWho)
 // aren't in yet.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SettleAppointment(uint16 uiWho)
+void CCityAppointments::Settle(uint16 uiWho)
 {
 	SAppointment*	psAppointment;
 	SAppointment*	psOther;
 
-	psAppointment = GetAppointment(uiWho);
-	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || !psAppointment->bMet || (psAppointment->uiTask == BEHAVIOUR_NONE) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0))
+	psAppointment = Get(uiWho);
+	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || !psAppointment->bMet || (psAppointment->uiTask == BEHAVIOUR_NONE) || mpcPeople->IsAsleep(uiWho) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0))
 	{
 		return;
 	}
-	if (psAppointment->bIn && (GetTaskOf(uiWho) != psAppointment->uiTask))
+	if (psAppointment->bIn && (mpcPeople->GetTaskOf(uiWho) != psAppointment->uiTask))
 	{
 		psAppointment->Init();
 	}
-	else if (FindAppointmentOffer(uiWho) == ITEM_NONE)
+	else if (FindOffer(uiWho) == ITEM_NONE)
 	{
 		psAppointment->uiTask = BEHAVIOUR_NONE;
-		psOther = GetAppointment(psAppointment->uiWith);
+		psOther = Get(psAppointment->uiWith);
 		if ((psOther->uiWith == uiWho) && !psOther->bIn)
 		{
 			psOther->uiTask = BEHAVIOUR_NONE;
@@ -571,20 +591,20 @@ void CCityBehaviour::SettleAppointment(uint16 uiWho)
 // They set out in time to be there, and once both are they go in, if they were to and there's room for them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindAppointment(uint16 uiWho, SWant* psWant)
+void CCityAppointments::FindWant(uint16 uiWho, SWant* psWant)
 {
 	SAppointment*	psAppointment;
 	SWant			sWant;
 	uint32			uiOffer;
 	int32			iLeft;
 
-	psAppointment = GetAppointment(uiWho);
-	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || (psWant->sReason.uiLevel == BL_Reaction) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0))
+	psAppointment = Get(uiWho);
+	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || (psWant->sReason.uiLevel == BL_Reaction) || mpcPeople->IsAsleep(uiWho) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0))
 	{
 		return;
 	}
 	sWant.Init(PTA_MeetUp, MEET_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, psAppointment->uiWith);
-	if (!psAppointment->bMet && (GetTaskOf(uiWho) != PTA_MeetUp))
+	if (!psAppointment->bMet && (mpcPeople->GetTaskOf(uiWho) != PTA_MeetUp))
 	{
 		iLeft = GetMinutesToSetOut(uiWho);
 		if ((iLeft > 0) || (iLeft + MEET_LATE < 0))
@@ -594,14 +614,14 @@ void CCityBehaviour::FindAppointment(uint16 uiWho, SWant* psWant)
 	}
 	else if (psAppointment->bMet && (psAppointment->uiTask != BEHAVIOUR_NONE))
 	{
-		uiOffer = FindAppointmentOffer(uiWho);
+		uiOffer = FindOffer(uiWho);
 		if (uiOffer != ITEM_NONE)
 		{
 			sWant.Init(psAppointment->uiTask, MEET_STRENGTH, uiOffer, BL_Tie, CN_Company, psAppointment->uiWith);
 		}
 	}
 	KeepStronger(psWant, &sWant);
-	DressFirst(uiWho, psWant);
+	mpcPeople->DressFirst(uiWho, psWant);
 }
 
 
@@ -610,18 +630,18 @@ void CCityBehaviour::FindAppointment(uint16 uiWho, SWant* psWant)
 // By whoever they're to meet, if they're there already.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindMeeting(uint16 uiWho, SStepAt* psAt)
+bool CCityAppointments::FindMeeting(uint16 uiWho, SStepAt* psAt)
 {
 	SAppointment*	psAppointment;
 	SPlace			sPlace;
 
-	psAppointment = GetAppointment(uiWho);
+	psAppointment = Get(uiWho);
 	if (psAppointment->uiWith == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
-	psAt->sPlace = IsWaitingToMeet(psAppointment->uiWith) ? GetPlace(psAppointment->uiWith) : MakeCellPlace(psAppointment->sCell);
-	if (mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+	psAt->sPlace = IsWaiting(psAppointment->uiWith) ? mpcPeople->GetPlace(psAppointment->uiWith) : MakeCellPlace(psAppointment->sCell);
+	if (mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 	{
 		psAt->sPlace = sPlace;
 	}
@@ -634,42 +654,42 @@ bool CCityBehaviour::FindMeeting(uint16 uiWho, SStepAt* psAt)
 // Once a minute.  Being together for a while does them good, and whoever isn't met in good time isn't waited for any more.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassAppointment(uint16 uiWho)
+void CCityAppointments::PassOf(uint16 uiWho)
 {
 	SAppointment*	psAppointment;
 	SAppointment*	psOther;
 	uint16			uiOther;
 	uint16			uiMinutes;
 
-	psAppointment = GetAppointment(uiWho);
+	psAppointment = Get(uiWho);
 	uiOther = psAppointment->uiWith;
 	if (uiOther == BEHAVIOUR_NONE)
 	{
 		return;
 	}
-	psOther = GetAppointment(uiOther);
+	psOther = Get(uiOther);
 	if (!psAppointment->bMet)
 	{
-		if ((psOther->uiWith != uiWho) || IsMinutePast(muiNow, (uint16)(psAppointment->uiAt + MEET_LATE)))
+		if ((psOther->uiWith != uiWho) || IsMinutePast(mpcPeople->GetNow(), (uint16)(psAppointment->uiAt + MEET_LATE)))
 		{
 			psAppointment->Init();
 		}
-		else if (IsWaitingToMeet(uiWho) && IsWaitingToMeet(uiOther))
+		else if (IsWaiting(uiWho) && IsWaiting(uiOther))
 		{
 			psAppointment->bMet = true;
-			psAppointment->uiMet = muiNow;
+			psAppointment->uiMet = mpcPeople->GetNow();
 			psOther->bMet = true;
-			psOther->uiMet = muiNow;
+			psOther->uiMet = mpcPeople->GetNow();
 		}
 		return;
 	}
-	psAppointment->bIn = psAppointment->bIn || (GetTaskOf(uiWho) == psAppointment->uiTask);
-	uiMinutes = (uint16)(muiNow - psAppointment->uiMet);
+	psAppointment->bIn = psAppointment->bIn || (mpcPeople->GetTaskOf(uiWho) == psAppointment->uiTask);
+	uiMinutes = (uint16)(mpcPeople->GetNow() - psAppointment->uiMet);
 	if (!psAppointment->bCounted && (uiMinutes >= MEET_COUNTS) && HasMet(uiWho, uiOther) && HasMet(uiOther, uiWho))
 	{
 		psAppointment->bCounted = true;
 		psOther->bCounted = true;
-		SpendTime(uiWho, uiOther);
+		mpcPeople->SpendTime(uiWho, uiOther);
 	}
 	if ((uiMinutes >= MEET_OVER) || ((psAppointment->uiTask == BEHAVIOUR_NONE) && (uiMinutes >= MEET_TALKS)))
 	{
@@ -677,41 +697,3 @@ void CCityBehaviour::PassAppointment(uint16 uiWho)
 	}
 }
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
-// Whoever drives people waits for them, and a courier only until somebody has sent for something.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
-{
-	SAppointment*	psAppointment;
-
-	if ((GetTaskOf(uiWho) == PTA_GoToBed) && (GetCreature(uiWho)->auiLevels[CN_Tiredness] >= MEET_RESTED) && (GetMinutesToSetOut(uiWho) < MEET_READY))
-	{
-		return true;
-	}
-	if (IsAwaitingAmbulanceTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_BeCarried))
-	{
-		return mcGivenLifts.FindLiftOf(uiWho) == NULL;
-	}
-	if (IsFareTask(GetTaskOf(uiWho)) && (mcGivenLifts.IsCalledFor(uiWho) || (psStep->uiState == 1)))
-	{
-		return (psStep->uiState == 0) || mcGivenLifts.IsFareHere(uiWho);
-	}
-	if (IsAlongTask(GetTaskOf(uiWho)))
-	{
-		return IsDoneOut(GetThem(uiWho));
-	}
-	if ((GetTaskOf(uiWho) == PTA_Deliver) && mcRounds.IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetWork()->GetOf(uiWho)->uiWorkplace) > 0))
-	{
-		return true;
-	}
-	if (GetTaskOf(uiWho) != PTA_MeetUp)
-	{
-		return CPersonWorld::IsEnough(uiWho, psStep, uiOffer);
-	}
-	psAppointment = GetAppointment(uiWho);
-	return (psAppointment->uiWith == BEHAVIOUR_NONE) || (psAppointment->bMet && (psAppointment->uiTask != BEHAVIOUR_NONE));
-}

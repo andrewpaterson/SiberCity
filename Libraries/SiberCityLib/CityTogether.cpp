@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "CityTogether.h"
 #include "CityUnits.h"
 
 
@@ -37,10 +38,59 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They walk with nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+void SCompany::Init(void)
+{
+	sGoal.Init(0, 0);
+	uiLed = 0;
+	uiWaits = 0;
+	uiWaited = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTogether::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	mauiMay.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTogether::Kill(void)
+{
+	mauiMay.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's room for all of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTogether::Make(void)
+{
+	mauiMay.ReInit();
+	mauiMay.AddNum(mpcPeople->NumWhos());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether two are on their way to the same place: the same building, or as good as the same spot out of doors.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsSameWay(uint16 uiWho, uint16 uiOther)
+bool CCityTogether::IsSameWay(uint16 uiWho, uint16 uiOther)
 {
 	SPlace		sOne;
 	SPlace		sOther;
@@ -48,16 +98,16 @@ bool CCityBehaviour::IsSameWay(uint16 uiWho, uint16 uiOther)
 	SInt32Vec2	sNear;
 	bool		bIn;
 
-	sOne = mcWalkers.Get(uiWho)->sGoal;
-	sOther = mcWalkers.Get(uiOther)->sGoal;
-	bIn = GetRoomAt(sOne) != CITY_NONE;
-	if (bIn != (GetRoomAt(sOther) != CITY_NONE))
+	sOne = mpcPeople->GetWalkers()->Get(uiWho)->sGoal;
+	sOther = mpcPeople->GetWalkers()->Get(uiOther)->sGoal;
+	bIn = mpcPeople->GetRoomAt(sOne) != CITY_NONE;
+	if (bIn != (mpcPeople->GetRoomAt(sOther) != CITY_NONE))
 	{
 		return false;
 	}
 	sCell = GetPlaceCell(sOne);
 	sNear = GetPlaceCell(sOther);
-	return bIn ? msParts.pcWays->IsSamePart(sOne, sOther) : (GetCellsApart(sCell, sNear) <= TOGETHER_GOALS);
+	return bIn ? mpcPeople->GetParts()->pcWays->IsSamePart(sOne, sOther) : (GetCellsApart(sCell, sNear) <= TOGETHER_GOALS);
 }
 
 
@@ -67,14 +117,14 @@ bool CCityBehaviour::IsSameWay(uint16 uiWho, uint16 uiOther)
 // and they aren't late, in a chase or a fight, or at odds with anybody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFreeToJoin(uint16 uiWho)
+bool CCityTogether::IsFreeToJoin(uint16 uiWho)
 {
 	SCityWalker*	psWalker;
 	uint16			uiTask;
 
-	psWalker = mcWalkers.Get(uiWho);
-	uiTask = GetTaskOf(uiWho);
-	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !mcGaits.IsHurried(uiWho) && IsGoing(uiWho) && (GetCompany(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
+	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+	uiTask = mpcPeople->GetTaskOf(uiWho);
+	return mpcPeople->GetWalkers()->IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !mpcPeople->GetGaits()->IsHurried(uiWho) && mpcPeople->IsGoing(uiWho) && (Get(uiWho)->uiLed != mpcPeople->GetTicks()) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
 }
 
 
@@ -83,18 +133,18 @@ bool CCityBehaviour::IsFreeToJoin(uint16 uiWho)
 // Has the nearer of two be whom they'd go with, if they would and they're near enough.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest)
+void CCityTogether::Consider(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest)
 {
 	SCityWalker*	psWalker;
 	SCityWalker*	psOther;
 	int32			iFar;
 
-	if ((uiOther == uiWho) || !mcWalkers.IsWalking(uiOther) || !IsFreeToJoin(uiOther) || !IsSameWay(uiWho, uiOther))
+	if ((uiOther == uiWho) || !mpcPeople->GetWalkers()->IsWalking(uiOther) || !IsFreeToJoin(uiOther) || !IsSameWay(uiWho, uiOther))
 	{
 		return;
 	}
-	psWalker = mcWalkers.Get(uiWho);
-	psOther = mcWalkers.Get(uiOther);
+	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+	psOther = mpcPeople->GetWalkers()->Get(uiOther);
 	iFar = GetWalkFar(psWalker->sPlace, psOther->sPlace);
 	if ((psWalker->iStorey == psOther->iStorey) && (iFar < *piNearest))
 	{
@@ -109,7 +159,7 @@ void CCityBehaviour::ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNe
 // Whoever's nearest of those they live with, or like, who's going to the same place.  BEHAVIOUR_NONE if nobody is.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCompany(uint16 uiWho)
+uint16 CCityTogether::Find(uint16 uiWho)
 {
 	SHousehold*	psHousehold;
 	uint16		uiNearest;
@@ -119,17 +169,17 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = TOGETHER_NEAR;
-	psHousehold = HasHome(uiWho) ? GetHouseholdOf(uiWho) : NULL;		//Whoever's leaving has none.
-	for (uiOther = (psHousehold != NULL) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	psHousehold = mpcPeople->HasHome(uiWho) ? mpcPeople->GetHouseholdOf(uiWho) : NULL;		//Whoever's leaving has none.
+	for (uiOther = (psHousehold != NULL) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
-		ConsiderCompany(uiWho, uiOther, &uiNearest, &iNearest);
+		Consider(uiWho, uiOther, &uiNearest, &iNearest);
 	}
 	for (ui = 0; (ui < TIES_EACH) && (uiNearest == BEHAVIOUR_NONE); ui++)
 	{
-		uiOther = GetLiked(uiWho, ui, 0);
+		uiOther = mpcPeople->GetLiked(uiWho, ui, 0);
 		if (uiOther != BEHAVIOUR_NONE)
 		{
-			ConsiderCompany(uiWho, uiOther, &uiNearest, &iNearest);
+			Consider(uiWho, uiOther, &uiNearest, &iNearest);
 		}
 	}
 	return uiNearest;
@@ -141,12 +191,12 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 // The first of two leads the way and the other's at their side: whoever's grown, of a grown-up and a child.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsLeader(uint16 uiWho, uint16 uiOther)
+bool CCityTogether::IsLeader(uint16 uiWho, uint16 uiOther)
 {
 	bool	bGrown;
 
-	bGrown = GetCreature(uiWho)->uiAge >= CAG_Grown;
-	return (bGrown != (GetCreature(uiOther)->uiAge >= CAG_Grown)) ? bGrown : (uiWho < uiOther);
+	bGrown = mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown;
+	return (bGrown != (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Grown)) ? bGrown : (uiWho < uiOther);
 }
 
 
@@ -155,30 +205,30 @@ bool CCityBehaviour::IsLeader(uint16 uiWho, uint16 uiOther)
 // The one who's ahead goes slowly until the other's caught up, but not for long, and not where they'd be in the way.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
+void CCityTogether::WaitFor(uint16 uiWho, uint16 uiOther)
 {
 	SCompany*	psOne;
 	SCompany*	psOther;
 
-	psOne = GetCompany(uiWho);
-	psOther = GetCompany(uiOther);
-	if ((mcWalkers.Get(uiWho)->uiLeg != WK_Street) || (mcWalkers.Get(uiOther)->uiLeg != WK_Street) || mcWalkers.IsCrossing(uiWho) || mcWalkers.IsCrossing(uiOther) ||
+	psOne = Get(uiWho);
+	psOther = Get(uiOther);
+	if ((mpcPeople->GetWalkers()->Get(uiWho)->uiLeg != WK_Street) || (mpcPeople->GetWalkers()->Get(uiOther)->uiLeg != WK_Street) || mpcPeople->GetWalkers()->IsCrossing(uiWho) || mpcPeople->GetWalkers()->IsCrossing(uiOther) ||
 		(psOne->uiWaited >= TOGETHER_WAIT) || (psOther->uiWaited >= TOGETHER_WAIT))
 	{
 		return;
 	}
-	mcWalkers.WaitForOther(uiWho, uiOther);
+	mpcPeople->GetWalkers()->WaitForOther(uiWho, uiOther);
 	psOne->uiWaited += TOGETHER_TICKS;
 	psOther->uiWaited += TOGETHER_TICKS;
-	psOne->uiWaits = muiTicks;
-	psOther->uiWaits = muiTicks;
+	psOne->uiWaits = mpcPeople->GetTicks();
+	psOther->uiWaits = mpcPeople->GetTicks();
 }
 
 
 //Those who are walking, as they're shared out.
 struct SShareWalking
 {
-	CCityBehaviour*			pcPeople;
+	CCityTogether*			pcTogether;
 	CArrayTemplate<uint16>*	pauiWalking;
 };
 
@@ -187,7 +237,7 @@ struct SShareWalking
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayJoin(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) && (GetCompany(uiWho)->uiWaits != muiTicks) && IsFreeToJoin(uiWho); }
+bool CCityTogether::MayJoin(uint16 uiWho) { return mpcPeople->GetWalkers()->IsWalking(uiWho) && (Get(uiWho)->uiWaits != mpcPeople->GetTicks()) && IsFreeToJoin(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -195,19 +245,19 @@ bool CCityBehaviour::MayJoin(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) &
 // Whether there's anybody for them to walk with, as things are.  It only reads.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd)
+void CCityTogether::ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd)
 {
 	SShareWalking*	psWalking;
-	CCityBehaviour*	pcPeople;
+	CCityTogether*	pcTogether;
 	uint16			uiWho;
 	size			ui;
 
 	psWalking = (SShareWalking*)pvWalking;
-	pcPeople = psWalking->pcPeople;
+	pcTogether = psWalking->pcTogether;
 	for (ui = uiFrom; ui < uiEnd; ui++)
 	{
 		uiWho = *psWalking->pauiWalking->Get(ui);
-		*pcPeople->mauiMay.Get(uiWho) = (pcPeople->MayJoin(uiWho) && (pcPeople->FindCompany(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
+		*pcTogether->mauiMay.Get(uiWho) = (pcTogether->MayJoin(uiWho) && (pcTogether->Find(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
 	}
 }
 
@@ -218,7 +268,7 @@ void CCityBehaviour::ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd)
 // indoors, where there's less room, or if one of them thinks better of it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassTogether(void)
+void CCityTogether::Pass(void)
 {
 	CArrayTemplate<uint16>	auiWalking;
 	SShareWalking			sWalking;
@@ -228,59 +278,61 @@ void CCityBehaviour::PassTogether(void)
 	size					ui;
 
 	auiWalking.Init();		//Their own order changes as some of them go to each other's sides or leave them.
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
-		uiWho = mcWalkers.GetWalking(ui);
+		uiWho = mpcPeople->GetWalkers()->GetWalking(ui);
 		auiWalking.Add(&uiWho);
 	}
 	for (ui = 0; ui < auiWalking.NumElements(); ui++)
 	{
 		uiWho = *auiWalking.Get(ui);
-		psCompany = GetCompany(uiWho);
-		if (!psCompany->sGoal.Is(mcWalkers.Get(uiWho)->sGoal))
+		psCompany = Get(uiWho);
+		if (!psCompany->sGoal.Is(mpcPeople->GetWalkers()->Get(uiWho)->sGoal))
 		{
-			psCompany->sGoal = mcWalkers.Get(uiWho)->sGoal;
+			psCompany->sGoal = mpcPeople->GetWalkers()->Get(uiWho)->sGoal;
 			psCompany->uiWaited = 0;
 		}
-		if (mcWalkers.IsBeside(uiWho))
+		if (mpcPeople->GetWalkers()->IsBeside(uiWho))
 		{
-			uiOther = mcWalkers.Get(uiWho)->uiBeside;
-			if (!IsArrestTask(GetTaskOf(uiWho)) && (!mcWalkers.IsWalking(uiOther) || mcWalkers.Get(uiWho)->bRunning || mcWalkers.Get(uiOther)->bRunning || (mcWalkers.Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
+			uiOther = mpcPeople->GetWalkers()->Get(uiWho)->uiBeside;
+			if (!IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && (!mpcPeople->GetWalkers()->IsWalking(uiOther) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->GetWalkers()->Get(uiOther)->bRunning || (mpcPeople->GetWalkers()->Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
 			{
-				mcWalkers.LeaveSide(uiWho);
+				mpcPeople->GetWalkers()->LeaveSide(uiWho);
 				continue;
 			}
-			GetCompany(uiOther)->uiLed = muiTicks;
+			Get(uiOther)->uiLed = mpcPeople->GetTicks();
 		}
 	}
-	sWalking.pcPeople = this;
+	sWalking.pcTogether = this;
 	sWalking.pauiWalking = &auiWalking;
-	ShareAmong(msParts.pcThreads, ShareMayJoin, &sWalking, auiWalking.NumElements(), JOINERS_EACH);
+	ShareAmong(mpcPeople->GetParts()->pcThreads, ShareMayJoin, &sWalking, auiWalking.NumElements(), JOINERS_EACH);
 	for (ui = 0; ui < auiWalking.NumElements(); ui++)
 	{
 		uiWho = *auiWalking.Get(ui);
-		psCompany = GetCompany(uiWho);
-		uiOther = ((*mauiMay.Get(uiWho) != 0) && MayJoin(uiWho)) ? FindCompany(uiWho) : (uint16)BEHAVIOUR_NONE;
+		psCompany = Get(uiWho);
+		uiOther = ((*mauiMay.Get(uiWho) != 0) && MayJoin(uiWho)) ? Find(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if (uiOther != BEHAVIOUR_NONE)
 		{
-			if (IsLeader(uiWho, uiOther) ? mcWalkers.WalkBeside(uiOther, uiWho) : mcWalkers.WalkBeside(uiWho, uiOther))
+			if (IsLeader(uiWho, uiOther) ? mpcPeople->GetWalkers()->WalkBeside(uiOther, uiWho) : mpcPeople->GetWalkers()->WalkBeside(uiWho, uiOther))
 			{
-				GetCompany(uiWho)->uiLed = muiTicks;
-				GetCompany(uiOther)->uiLed = muiTicks;
-				GetCompany(uiWho)->uiWaits = 0;
-				GetCompany(uiOther)->uiWaits = 0;
+				Get(uiWho)->uiLed = mpcPeople->GetTicks();
+				Get(uiOther)->uiLed = mpcPeople->GetTicks();
+				Get(uiWho)->uiWaits = 0;
+				Get(uiOther)->uiWaits = 0;
 				continue;
 			}
-			WaitForCompany(uiWho, uiOther);
+			WaitFor(uiWho, uiOther);
 		}
-		if ((psCompany->uiWaits != 0) && (psCompany->uiWaits != muiTicks))
+		if ((psCompany->uiWaits != 0) && (psCompany->uiWaits != mpcPeople->GetTicks()))
 		{
 			psCompany->uiWaits = 0;
-			if (psCompany->uiLed != muiTicks)
+			if (psCompany->uiLed != mpcPeople->GetTicks())
 			{
-				mcWalkers.SetPaceMost(uiWho, 0);
+				mpcPeople->GetWalkers()->SetPaceMost(uiWho, 0);
 			}
 		}
 	}
 	auiWalking.Kill();
 }
+SCompany* CCityTogether::Get(uint16 uiWho) { return &mpcPeople->GetPersonNow(uiWho)->sCompany; }
+

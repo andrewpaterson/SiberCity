@@ -353,7 +353,7 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 	bool		bSame;
 
 	psDrive = GetDrive(uiVehicle);
-	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
+	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->GetTogether()->IsSameWay(uiWho, psDrive->auiRiders[0]);
 	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;

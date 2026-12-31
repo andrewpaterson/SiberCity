@@ -304,9 +304,9 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 		pcPeople->SetPlace(uiWho, psOffer->sPlace);
 		pcPeople->SetPlace(uiChild, psOffer->sPlace);
 		pcPeople->GetSteps()->Begin(uiWho, &sWant);
-		pcPeople->GetInvite(uiChild)->uiBy = uiWho;
-		pcPeople->GetInvite(uiChild)->uiTask = PTA_SitAlong;
-		pcPeople->GetInvite(uiChild)->bBegun = true;
+		pcPeople->GetInvites()->Get(uiChild)->uiBy = uiWho;
+		pcPeople->GetInvites()->Get(uiChild)->uiTask = PTA_SitAlong;
+		pcPeople->GetInvites()->Get(uiChild)->bBegun = true;
 		sWant.Init(PTA_SitAlong, 200, ITEM_NONE, BL_Tie, CN_Company, uiWho);
 		pcPeople->GetSteps()->Begin(uiChild, &sWant);
 		*puiOffer = uiFound + 1;

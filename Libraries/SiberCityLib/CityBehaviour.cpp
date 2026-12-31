@@ -52,6 +52,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ORNAMENTS_AT		(4 * 60)	//When a family's people bring their boss what they've stolen.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
 #define WAITING_TICKS			20		//Between looks at who's behind others: a second.
+#define SOUGHT_SPARE		45		//Minutes until they're due somewhere, or nobody goes to be with them.
+#define ALONE_YOUNGER		9						//Years: a child who's younger keeps off by themselves.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -166,7 +168,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mcRoomsNow.Init(this);
 	mcRoomAir.Init(this);
 	mauiArrived.Init();
-	mauiMay.Init();
 	mcFoodOrders.Init(this);
 	mcShops.Init(this);
 	mcRounds.Init(this);
@@ -174,6 +175,11 @@ void CCityBehaviour::InitUnsaved(void)
 	mcWaiting.Init(this);
 	mcGaits.Init(this);
 	mcMoods.Init(this);
+	mcTalks.Init(this);
+	mcTogether.Init(this);
+	mcOnlookers.Init(this);
+	mcInvites.Init(this);
+	mcAppointments.Init(this);
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
 	mcFamilies.Init(this);
@@ -191,20 +197,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mcCodes.Init();
 	mcOwners.Init();
 	mcMoney.Init();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// They walk with nobody.
-//
-//////////////////////////////////////////////////////////////////////////
-void SCompany::Init(void)
-{
-	sGoal.Init(0, 0);
-	uiLed = 0;
-	uiWaits = 0;
-	uiWaited = 0;
 }
 
 
@@ -235,7 +227,6 @@ void CCityBehaviour::Class(void)
 	U_Bool(mbFromHome);
 	U_Int32(miRideMost);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
-	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CCityRounds, mcRounds);
@@ -243,6 +234,11 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityWaiting, mcWaiting);
 	U_Unknown(CCityGaits, mcGaits);
 	U_Unknown(CCityMoods, mcMoods);
+	U_Unknown(CCityTalks, mcTalks);
+	U_Unknown(CCityTogether, mcTogether);
+	U_Unknown(CCityOnlookers, mcOnlookers);
+	U_Unknown(CCityInvites, mcInvites);
+	U_Unknown(CCityAppointments, mcAppointments);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
 	U_Unknown(CCityFamilies, mcFamilies);
@@ -279,6 +275,8 @@ void CCityBehaviour::Free(void)
 	mcVehicles.Kill();
 	mcThings.Kill();
 	mcBroken.Kill();
+	mcTogether.Kill();
+	mcTalks.Kill();
 	mcMoods.Kill();
 	mcBusinesses.Kill();
 	mcRounds.Kill();
@@ -289,7 +287,6 @@ void CCityBehaviour::Free(void)
 	mcShots.Kill();
 	mcFoodOrders.Kill();
 	mauiArrived.Kill();
-	mauiMay.Kill();
 	masHolders.Kill();
 	masRecords.Kill();
 	mcRoomAir.Kill();
@@ -419,13 +416,13 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
-	mauiMay.ReInit();
-	mauiMay.AddNum(NumWhos());
-	TellPaths();
+	mcTogether.Make();
+	mcOnlookers.TellPaths();
 	mcMoods.Make();
+	mcTalks.Make();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		masNow.Get(uiWho)->Init();
+		GetPersonNow(uiWho)->Init();
 	}
 }
 
@@ -491,6 +488,11 @@ CCityBusinesses* CCityBehaviour::GetBusinesses(void) { return &mcBusinesses; }
 CCityWaiting* CCityBehaviour::GetWaiting(void) { return &mcWaiting; }
 CCityGaits* CCityBehaviour::GetGaits(void) { return &mcGaits; }
 CCityMoods* CCityBehaviour::GetMoods(void) { return &mcMoods; }
+CCityTalks* CCityBehaviour::GetTalks(void) { return &mcTalks; }
+CCityTogether* CCityBehaviour::GetTogether(void) { return &mcTogether; }
+CCityOnlookers* CCityBehaviour::GetOnlookers(void) { return &mcOnlookers; }
+CCityInvites* CCityBehaviour::GetInvites(void) { return &mcInvites; }
+CCityAppointments* CCityBehaviour::GetAppointments(void) { return &mcAppointments; }
 CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
@@ -501,7 +503,6 @@ CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return &masRecords.Get(uiWho)->sWear; }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return masRecords.Get(uiWho)->uiBed; }
-SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &GetPersonNow(uiWho)->sCompany; }
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
@@ -881,14 +882,14 @@ void CCityBehaviour::NextMinute(void)
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();
-			TellPaths();
+			mcOnlookers.TellPaths();
 		}
 	}
 	GetBelongings()->Pass();
 	mcBroken.NextMinute();
 	mcShops.FindOpen();
 	mcFoodOrders.NextMinute();
-	MakeAppointments();
+	mcAppointments.Pass();
 }
 
 
@@ -1091,8 +1092,8 @@ void CCityBehaviour::EndTurn(uint16 uiWho)
 	CPersonWorld::EndTurn(uiWho);
 	Follow(uiWho);
 	TellCode(uiWho);
-	AskAlong(uiWho);
-	PassAppointment(uiWho);
+	mcInvites.AskAlong(uiWho);
+	mcAppointments.PassOf(uiWho);
 }
 
 
@@ -1255,7 +1256,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		mcWalkers.StandAt(uiWho, sFeet, 0);		//Not from the middle of the game cell.
 	}
 	mcWalkers.SetKeep(uiWho, mcGaits.FindKeep(uiWho));
-	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
+	mcWalkers.SetShuns(uiWho, mcOnlookers.FindShuns(uiWho));
 	mcWalkers.SetGoods(uiWho, GetItems()->GetFirstCarried(uiWho) != ITEM_NONE);
 	mcWalkers.SetNoRides(uiWho, !CanPayToRide(uiWho));
 	bKeptOff = mcGaits.IsKeptOffRoad(uiWho);
@@ -1784,7 +1785,7 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
 	{
 		psSpot = GetSpot(uiSpot);
-		uiFar = (uint16)(msParts.pcWays->GetFar(GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
+		uiFar = (uint16)(msParts.pcWays->GetFar(mcInvites.GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
 		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && !mcWaiting.IsPastJam(uiWho, psSpot->sPlace))
 		{
 			*puiNearest = uiFar;
@@ -2030,7 +2031,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		FindSeat(uiWho, psAt);
 		return true;
 	case PAT_SeatByThem:
-		FindSeatByThem(uiWho, psAt);
+		mcTalks.FindSeatByThem(uiWho, psAt);
 		return true;
 	case PAT_Round:
 		FindRound(uiWho, psAt);
@@ -2062,7 +2063,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Yard:
 		return FindYard(uiWho, psAt);
 	case PAT_Meeting:
-		return FindMeeting(uiWho, psAt);
+		return mcAppointments.FindMeeting(uiWho, psAt);
 	case PAT_Police:
 		return GetLosing()->FindAtPolice(uiWho, psAt);
 	case PAT_PrisonSeat:
@@ -2529,9 +2530,9 @@ void CCityBehaviour::Stopped(uint16 uiWho)
 		mcWalkers.Stop(uiWho);
 	}
 	mcStanding.Leave(uiWho);
-	if (IsTalking(uiWho))
+	if (mcTalks.IsTalking(uiWho))
 	{
-		EndTalk(uiWho);
+		mcTalks.End(uiWho);
 	}
 	psLift = mcGivenLifts.FindLiftOf(uiWho);
 	if (psLift != NULL)
@@ -2624,7 +2625,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return false;
 	}
-	if (mcWaiting.IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !GetBelongings()->HasForFun(psOffer, uiOffer))
+	if (mcWaiting.IsPastJam(uiWho, psOffer->sPlace) || mcAppointments.IsKeptFromMeeting(uiWho, uiOffer) || !GetBelongings()->HasForFun(psOffer, uiOffer))
 	{
 		return false;
 	}
@@ -2689,8 +2690,8 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	uiOther = GetAppointment(uiWho)->uiWith;
-	if ((uiOther != BEHAVIOUR_NONE) && HasMet(uiWho, uiOther) && HasMet(uiOther, uiWho))
+	uiOther = mcAppointments.Get(uiWho)->uiWith;
+	if ((uiOther != BEHAVIOUR_NONE) && mcAppointments.HasMet(uiWho, uiOther) && mcAppointments.HasMet(uiOther, uiWho))
 	{
 		return uiOther;
 	}
@@ -2845,15 +2846,15 @@ void CCityBehaviour::PassStreet(void)
 	PassHeld();
 	if (muiTicks % TOGETHER_TICKS == 0)
 	{
-		PassTogether();
+		mcTogether.Pass();
 	}
 	if (muiTicks % ONLOOK_TICKS == 0)
 	{
-		PassOnlookers();
+		mcOnlookers.Pass();
 	}
 	if (muiTicks % TALK_TICKS == 0)
 	{
-		PassTalks();
+		mcTalks.Pass();
 	}
 	if (muiTicks % DOORS_TICKS == 0)
 	{
@@ -2895,4 +2896,216 @@ void CCityBehaviour::PassHeld(void)
 			mcWalkers.WaitForOther(psCase->uiOfficer, psCase->uiWho);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've come to be with that one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsWith(uint16 uiWho, uint16 uiOther)
+{
+	return (IsVisitTask(GetTaskOf(uiWho)) && (GetThem(uiWho) == uiOther)) || mcAppointments.HasMet(uiWho, uiOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsVisitTask(uint16 uiTask) { return (uiTask == CTA_SeekOut) || (uiTask == PTA_KeepCompany) || (uiTask == PTA_Visit) || (uiTask == PTA_BringMeal); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not somebody who's at work, on their way, in the bathroom or in bed: they wait until there's somebody with time for them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::CanSeekOut(uint16 uiWho, uint16 uiOther)
+{
+	bool	bStays;
+
+	if (mcVisitors.IsOut(uiOther) || !CPersonWorld::CanSeekOut(uiWho, uiOther) || mcWaiting.IsPastJam(uiWho, GetPlace(uiOther)) || mcWalkers.IsWalking(uiOther) || GetWork()->IsDue(uiOther, 0) || GetWork()->IsDue(uiOther, SOUGHT_SPARE))
+	{
+		return false;
+	}
+	bStays = IsHome(uiOther) || (!mcSteps.IsFree(uiOther) && IsTaskSocial(GetTaskOf(uiOther)));
+	return bStays && (mcTalks.IsAtEase(uiOther) || (!mcWalkers.IsShown(GetPlace(uiOther)) && (mcSteps.IsFree(uiOther) || (mcSteps.Get(uiOther)->sWant.sReason.uiLevel == BL_Task))));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CCityTroubles* CCityBehaviour::GetTroubles(void) { return &mcTroubles; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CCityFights* CCityBehaviour::GetFightsSeen(void) { return &mcFights; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they are in WALK_UNITS, on the way or not.  How high up that is isn't known for whoever's not on their way.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityBehaviour::GetFeet(uint16 uiWho)
+{
+	SCityFighter*	psFighter;
+	SInt32Vec2		sFine;
+
+	psFighter = mcFights.FindFighter(uiWho);
+	if (psFighter != NULL)
+	{
+		sFine.Init(psFighter->sFeet.x / WALK_UNITS, psFighter->sFeet.y / WALK_UNITS);
+		return SInt32Vec3(psFighter->sFeet.x, psFighter->sFeet.y, msParts.pcWays->GetFloorHeight(sFine, mcFights.FindOf(uiWho)->iStorey));
+	}
+	if (mcWalkers.IsSeen(uiWho))
+	{
+		return mcWalkers.Get(uiWho)->sPlace;
+	}
+	sFine = GetPlaceFine(GetPlace(uiWho));
+	return GetFineMiddle(sFine, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're a young child, carry a baby or have a child beside them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::HasChildAlong(uint16 uiWho)
+{
+	uint16	uiOther;
+	size	ui;
+
+	if ((GetTended(uiWho) != BEHAVIOUR_NONE) || (GetYears(uiWho) < ALONE_YOUNGER))
+	{
+		return true;
+	}
+	for (ui = 0; ui < mcWalkers.NumAtSides(); ui++)
+	{
+		uiOther = mcWalkers.GetAtSide(ui);
+		if (mcWalkers.IsBeside(uiOther) && (mcWalkers.Get(uiOther)->uiBeside == uiWho) && (GetCreature(uiOther)->uiAge == CAG_Child))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whom one of somebody's ties is to, if they like them and are liked back at least so much.  BEHAVIOUR_NONE if not.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast)
+{
+	SCreatureTie*	psTie;
+
+	psTie = mpTies->Get(uiWho, uiTie);
+	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && IsWell(psTie->uiWho) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they've been asked along for comes among what they'd do, until they've done it or whoever asked isn't at it any more.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
+{
+	SInvite*	psInvite;
+	SWant		sWant;
+
+	if (mcVisitors.Find(uiWho) != NULL)
+	{
+		FindVisitorWant(uiWho, mcVisitors.Find(uiWho), psWant);
+		return;
+	}
+	CPersonWorld::FindWant(uiWho, psWant);
+	psInvite = mcInvites.Get(uiWho);
+	if ((psInvite->uiTask != BEHAVIOUR_NONE) && (psWant->sReason.uiLevel != BL_Reaction) && mcInvites.FindWant(uiWho, &sWant))
+	{
+		KeepStronger(psWant, &sWant);
+		DressFirst(uiWho, psWant);
+	}
+	mcAppointments.FindWant(uiWho, psWant);
+	FindSupper(uiWho, psWant);
+	FindBreakfast(uiWho, psWant);
+	FindToiletFirst(uiWho, psWant);
+	FindOutdoors(uiWho, psWant);
+	FindBusking(uiWho, psWant);
+	GetGangs()->FindWant(uiWho, psWant);
+	FindSnack(uiWho, psWant);
+	mcFoodOrders.FindSentMeal(uiWho, psWant);
+	FindFamily(uiWho, psWant);
+	mcInvites.FindVisit(uiWho, psWant);
+	FindOuting(uiWho, psWant);
+	mcBroken.FindMending(uiWho, psWant);
+	mcRoomAir.FindWant(uiWho, psWant);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::SettleBefore(uint16 uiWho)
+{
+	if ((mcInvites.Get(uiWho)->uiTask != BEHAVIOUR_NONE) && mcInvites.IsOver(uiWho))
+	{
+		mcInvites.Get(uiWho)->Init();
+	}
+	mcAppointments.Settle(uiWho);
+	mcFoodOrders.SendForFood(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
+// Whoever drives people waits for them, and a courier only until somebody has sent for something.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
+{
+	SAppointment*	psAppointment;
+
+	if ((GetTaskOf(uiWho) == PTA_GoToBed) && mcAppointments.IsTimeToGetUp(uiWho))
+	{
+		return true;
+	}
+	if (IsAwaitingAmbulanceTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_BeCarried))
+	{
+		return mcGivenLifts.FindLiftOf(uiWho) == NULL;
+	}
+	if (IsFareTask(GetTaskOf(uiWho)) && (mcGivenLifts.IsCalledFor(uiWho) || (psStep->uiState == 1)))
+	{
+		return (psStep->uiState == 0) || mcGivenLifts.IsFareHere(uiWho);
+	}
+	if (IsAlongTask(GetTaskOf(uiWho)))
+	{
+		return IsDoneOut(GetThem(uiWho));
+	}
+	if ((GetTaskOf(uiWho) == PTA_Deliver) && mcRounds.IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetWork()->GetOf(uiWho)->uiWorkplace) > 0))
+	{
+		return true;
+	}
+	if (GetTaskOf(uiWho) != PTA_MeetUp)
+	{
+		return CPersonWorld::IsEnough(uiWho, psStep, uiOffer);
+	}
+	psAppointment = mcAppointments.Get(uiWho);
+	return (psAppointment->uiWith == BEHAVIOUR_NONE) || (psAppointment->bMet && (psAppointment->uiTask != BEHAVIOUR_NONE));
 }

@@ -106,7 +106,7 @@ static void TestAlong(CCity* pcCity)
 			{
 				continue;
 			}
-			psInvite = pcPeople->GetInvite(uiWho);
+			psInvite = pcPeople->GetInvites()->Get(uiWho);
 			if (bNew && (psInvite->uiTask == uiTask) && (psDoing->sWant.sReason.uiLevel == BL_Tie))
 			{
 				iAlong++;
