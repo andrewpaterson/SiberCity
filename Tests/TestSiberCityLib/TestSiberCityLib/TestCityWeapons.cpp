@@ -126,7 +126,7 @@ static void TestArmsForSale(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			iSold += (pcPeople->GetWeapons()->GetKind(uiItem) != WE_None) ? 1 : 0;
 			if (IsSmuggled(pcPeople->GetItems()->GetState(uiItem)))
 			{
-				AssertTrue(pcPeople->IsFence(uiShop));
+				AssertTrue(pcPeople->GetCrimes()->IsFence(uiShop));
 				iSmuggled++;
 			}
 		}
@@ -159,7 +159,7 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 		{
 			continue;
 		}
-		pcPeople->AddRobbed(uiWho, CRM_Mugging);
+		pcPeople->GetCrimes()->AddRobbed(uiWho, CRM_Mugging);
 		if (pcPeople->GetWeaponWanted(uiWho) != VALUABLE_NONE)
 		{
 			AssertTrue(pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown);

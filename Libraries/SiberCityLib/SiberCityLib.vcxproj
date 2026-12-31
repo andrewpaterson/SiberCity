@@ -145,7 +145,7 @@
     <ClCompile Include="CityFamilies.cpp" />
     <ClCompile Include="CityFeuds.cpp" />
     <ClCompile Include="CityLaw.cpp" />
-    <ClCompile Include="CityBankJobs.cpp" />
+    <ClCompile Include="CityJobs.cpp" />
     <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="WalkerDrives.cpp" />
@@ -430,8 +430,10 @@
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
     <ClInclude Include="CityBreaking.h" />
+    <ClInclude Include="CityBurglaries.h" />
     <ClInclude Include="CityCarThefts.h" />
     <ClInclude Include="CityCases.h" />
+    <ClInclude Include="CityCrimes.h" />
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />
@@ -446,6 +448,7 @@
     <ClInclude Include="CityGangs.h" />
     <ClInclude Include="CityGrief.h" />
     <ClInclude Include="CityHurt.h" />
+    <ClInclude Include="CityJobs.h" />
     <ClInclude Include="CityLosing.h" />
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />

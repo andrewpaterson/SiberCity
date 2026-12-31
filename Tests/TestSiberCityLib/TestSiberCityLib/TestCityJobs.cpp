@@ -89,7 +89,7 @@ static bool PassHomeRobbery(Ptr<CCitySimulation> pSimulation, SJob* psJob, int32
 	for (iMinute = 0; (iMinute < 240) && (uiState != JS_Away); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		psNow = pcPeople->FindJobOf(uiLeads);
+		psNow = pcPeople->GetJobs()->FindOf(uiLeads);
 		if (psNow == NULL)
 		{
 			return false;		//They thought better of it, or somebody stopped them.
@@ -103,7 +103,7 @@ static bool PassHomeRobbery(Ptr<CCitySimulation> pSimulation, SJob* psJob, int32
 	*piHeld += iHeld;
 	for (uiWho = pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = pcPeople->GetHouseholds()->GetNext(uiWho))
 	{
-		AssertInt(pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown, pcPeople->SleepsBadly(uiWho));
+		AssertInt(pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown, pcPeople->GetJobs()->SleepsBadly(uiWho));
 	}
 	return true;
 }
@@ -132,15 +132,15 @@ static void TestHomeRobberies(Ptr<CCitySimulation> pSimulation)
 	for (i = 0; (i < JOB_TEST_TRIES) && (iBegun < JOB_TEST_JOBS); i++)
 	{
 		sJob.Init(CRM_HomeRobbery);
-		if ((i % 10 == 0) && pcPeople->FindHomeRobbery(&sJob))
+		if ((i % 10 == 0) && pcPeople->GetJobs()->FindHomeRobbery(&sJob))
 		{
 			AssertCrew(pcPeople, &sJob);
-			AssertTrue(pcPeople->GetHeldHome(&sJob) != BEHAVIOUR_NONE);
-			pcPeople->BeginJob(&sJob);
+			AssertTrue(pcPeople->GetJobs()->GetHeldHome(&sJob) != BEHAVIOUR_NONE);
+			pcPeople->GetJobs()->Begin(&sJob);
 			for (ui = 0; ui < JOB_HANDS; ui++)
 			{
 				uiWho = sJob.asHands[ui].uiWho;
-				AssertTrue((uiWho == BEHAVIOUR_NONE) || (pcPeople->FindJobOf(uiWho) == pcPeople->GetCrewJob(pcPeople->NumCrewJobs() - 1)));
+				AssertTrue((uiWho == BEHAVIOUR_NONE) || (pcPeople->GetJobs()->FindOf(uiWho) == pcPeople->GetJobs()->Get(pcPeople->GetJobs()->Num() - 1)));
 			}
 			iBegun++;
 			iDone += PassHomeRobbery(pSimulation, &sJob, &iHeld) ? 1 : 0;
@@ -180,7 +180,7 @@ static void TestGetaways(CCityBehaviour* pcPeople)
 	iFound = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 7)
 	{
-		uiCar = pcPeople->FindJobCar(uiWho, pcPeople->GetPlace(uiWho));
+		uiCar = pcPeople->GetJobs()->FindJobCar(uiWho, pcPeople->GetPlace(uiWho));
 		iFound += (uiCar != BEHAVIOUR_NONE) ? 1 : 0;
 		AssertTrue((uiCar == BEHAVIOUR_NONE) || (pcPeople->GetDrives()->GetSeats(uiCar) > JOB_CAR_HOLDS));
 	}
@@ -222,16 +222,16 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 	{
 		sJob.Init(CRM_BankRobbery);
 		psJob = NULL;
-		for (ui = 0; ui < pcPeople->NumCrewJobs(); ui++)
+		for (ui = 0; ui < pcPeople->GetJobs()->Num(); ui++)
 		{
-			psJob = (pcPeople->GetCrewJob(ui)->uiKind == CRM_BankRobbery) ? pcPeople->GetCrewJob(ui) : psJob;
+			psJob = (pcPeople->GetJobs()->Get(ui)->uiKind == CRM_BankRobbery) ? pcPeople->GetJobs()->Get(ui) : psJob;
 		}
-		if ((psJob == NULL) && (iMinute % 10 == 0) && pcPeople->FindBankJob(&sJob))
+		if ((psJob == NULL) && (iMinute % 10 == 0) && pcPeople->GetJobs()->FindBankJob(&sJob))
 		{
 			AssertInt(JS_Watched, sJob.uiState);
 			AssertInt(1, sJob.NumHands());
 			AssertInt(GK_Owned, pcPeople->GetGangs()->Get(sJob.uiGang)->uiKind);
-			pcPeople->BeginJob(&sJob);
+			pcPeople->GetJobs()->Begin(&sJob);
 		}
 		if ((psJob != NULL) && (psJob->uiState == JS_Gathers))
 		{
@@ -252,9 +252,9 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 		}
 		TickMinutes(&pSimulation, 1);
 		iHeld += CountHeld(pcPeople);
-		for (ui = 0; ui < pcPeople->NumCrewJobs(); ui++)
+		for (ui = 0; ui < pcPeople->GetJobs()->Num(); ui++)
 		{
-			psJob = pcPeople->GetCrewJob(ui);
+			psJob = pcPeople->GetJobs()->Get(ui);
 			if ((psJob->uiKind == CRM_BankRobbery) && (psJob->uiState == JS_Away) && (iGone == 0))
 			{
 				iGone = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts - iCosts;

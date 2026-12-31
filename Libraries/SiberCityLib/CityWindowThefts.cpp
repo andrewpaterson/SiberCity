@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // The first that's open and can be got in at from the street, or CITY_WINDOW_NONE.  psDest may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
+uint32 CCityBurglaries::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 {
 	SWindowClimb	sClimb;
 	SCityHome*		psUnit;
@@ -51,19 +51,19 @@ uint32 CCityBehaviour::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 	{
 		return CITY_WINDOW_NONE;
 	}
-	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
-	pcWindows = GetWindows()->GetWindows();
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
+	pcWindows = mpcPeople->GetWindows()->GetWindows();
 	uiFound = CITY_WINDOW_NONE;
 	sClimb.Init();
 	for (uiRoom = psUnit->uiFirstRoom; (uiFound == CITY_WINDOW_NONE) && (uiRoom < psUnit->uiFirstRoom + psUnit->uiRooms); uiRoom++)
 	{
-		if ((GetWindows()->NumOpenIn(uiRoom) == 0) || (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != uiUnit))
+		if ((mpcPeople->GetWindows()->NumOpenIn(uiRoom) == 0) || (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != uiUnit))
 		{
 			continue;
 		}
 		for (uiWindow = pcWindows->GetFirst(uiRoom); (uiFound == CITY_WINDOW_NONE) && (uiWindow < pcWindows->GetFirst(uiRoom) + pcWindows->NumIn(uiRoom)); uiWindow++)
 		{
-			if (GetWindows()->IsOpen(uiWindow) && !GetWindows()->IsBarred(uiWindow) && FindWindowClimb(msParts.pcCity, msParts.pcWays, msParts.pcPaths, pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
+			if (mpcPeople->GetWindows()->IsOpen(uiWindow) && !mpcPeople->GetWindows()->IsBarred(uiWindow) && FindWindowClimb(mpcPeople->GetParts()->pcCity, mpcPeople->GetParts()->pcWays, mpcPeople->GetParts()->pcPaths, pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
 			{
 				uiFound = uiWindow;
 			}
@@ -79,18 +79,18 @@ uint32 CCityBehaviour::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 // Whether they're about to go in at one, from out of doors.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindClimbOf(uint16 uiWho, SPlace sFrom, SPlace sTo, SWindowClimb* psDest)
+bool CCityBurglaries::FindClimbOf(uint16 uiWho, SPlace sFrom, SPlace sTo, SWindowClimb* psDest)
 {
 	SCrime*	psCrime;
 	uint16	uiUnit;
 
-	psCrime = FindCrimeBy(uiWho);
-	if ((psCrime == NULL) || (psCrime->uiKind != CRM_Burglary) || (psCrime->uiWho != uiWho) || (psCrime->uiState != CRS_At) || (GetPlaceStorey(sFrom) != 0) || (GetRoomAt(sFrom) != CITY_NONE))
+	psCrime = mpcPeople->GetCrimes()->FindBy(uiWho);
+	if ((psCrime == NULL) || (psCrime->uiKind != CRM_Burglary) || (psCrime->uiWho != uiWho) || (psCrime->uiState != CRS_At) || (GetPlaceStorey(sFrom) != 0) || (mpcPeople->GetRoomAt(sFrom) != CITY_NONE))
 	{
 		return false;
 	}
-	uiUnit = GetArea(psCrime->uiWhat)->uiHome;
-	return (uiUnit != CITY_NONE) && (GetUnitAt(sTo) == uiUnit) && (FindWindowInto(uiUnit, psDest) != CITY_WINDOW_NONE);
+	uiUnit = mpcPeople->GetArea(psCrime->uiWhat)->uiHome;
+	return (uiUnit != CITY_NONE) && (mpcPeople->GetUnitAt(sTo) == uiUnit) && (FindWindowInto(uiUnit, psDest) != CITY_WINDOW_NONE);
 }
 
 
@@ -99,7 +99,7 @@ bool CCityBehaviour::FindClimbOf(uint16 uiWho, SPlace sFrom, SPlace sTo, SWindow
 // Under the window that they mean to get in at, or by the door if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::GetOutsideFor(SCrime* psCrime)
+SPlace CCityBurglaries::GetOutsideFor(SCrime* psCrime)
 {
 	SWindowClimb	sClimb;
 	SPlace			sPlace;
@@ -108,7 +108,7 @@ SPlace CCityBehaviour::GetOutsideFor(SCrime* psCrime)
 	if (psCrime->uiKind == CRM_Burglary)
 	{
 		sClimb.Init();
-		sPlace = (FindWindowInto(GetArea(psCrime->uiWhat)->uiHome, &sClimb) != CITY_WINDOW_NONE) ? MakeCellPlace(sClimb.sStreet) : sPlace;
+		sPlace = (FindWindowInto(mpcPeople->GetArea(psCrime->uiWhat)->uiHome, &sClimb) != CITY_WINDOW_NONE) ? MakeCellPlace(sClimb.sStreet) : sPlace;
 		sClimb.Kill();
 	}
 	return sPlace;
@@ -120,24 +120,24 @@ SPlace CCityBehaviour::GetOutsideFor(SCrime* psCrime)
 // What was open when they came home to it is how it was done.  They shut it, and mostly have bars put on if they can pay for them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::MakeWindowsSafe(uint16 uiWhat)
+void CCityBurglaries::MakeWindowsSafe(uint16 uiWhat)
 {
 	uint32	uiWindow;
 	uint16	uiHousehold;
 	uint16	uiUnit;
 	bool	bBars;
 
-	uiUnit = GetArea(uiWhat)->uiHome;
+	uiUnit = mpcPeople->GetArea(uiWhat)->uiHome;
 	uiWindow = FindWindowInto(uiUnit, NULL);
 	if (uiWindow == CITY_WINDOW_NONE)
 	{
 		return;
 	}
 	bBars = true;
-	if (uiWhat < msParts.pcHomes->NumDwellings())
+	if (uiWhat < mpcPeople->GetParts()->pcHomes->NumDwellings())
 	{
-		uiHousehold = mpHouseholds->GetDwelling(uiWhat)->uiHousehold;
-		bBars = (uiHousehold != BEHAVIOUR_NONE) && (HashMix32(((uint32)muiDay << 16) + uiHousehold) % 100 < BARS_CHANCE) && (mpHouseholds->Get(uiHousehold)->iMoney >= BARS_PRICE + BARS_KEEPS) && PayFor(mpHouseholds->Get(uiHousehold)->uiFirst, BARS_PRICE);
+		uiHousehold = mpcPeople->GetHouseholds()->GetDwelling(uiWhat)->uiHousehold;
+		bBars = (uiHousehold != BEHAVIOUR_NONE) && (HashMix32(((uint32)mpcPeople->GetDay() << 16) + uiHousehold) % 100 < BARS_CHANCE) && (mpcPeople->GetHouseholds()->Get(uiHousehold)->iMoney >= BARS_PRICE + BARS_KEEPS) && mpcPeople->PayFor(mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst, BARS_PRICE);
 	}
 	if (bBars)
 	{
@@ -145,7 +145,7 @@ void CCityBehaviour::MakeWindowsSafe(uint16 uiWhat)
 	}
 	for (; uiWindow != CITY_WINDOW_NONE; uiWindow = FindWindowInto(uiUnit, NULL))
 	{
-		mcRoomAir.OpenWindow(uiWindow, false);
+		mpcPeople->GetRoomAir()->OpenWindow(uiWindow, false);
 	}
 }
 
@@ -155,7 +155,7 @@ void CCityBehaviour::MakeWindowsSafe(uint16 uiWhat)
 // All of its that can be got at from outside.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::BarWindows(uint16 uiUnit)
+void CCityBurglaries::BarWindows(uint16 uiUnit)
 {
 	SCityHome*		psUnit;
 	CCityWindows*	pcWindows;
@@ -163,15 +163,15 @@ void CCityBehaviour::BarWindows(uint16 uiUnit)
 	uint32			uiEnd;
 	uint16			uiLast;
 
-	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
-	pcWindows = GetWindows()->GetWindows();
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
+	pcWindows = mpcPeople->GetWindows()->GetWindows();
 	uiLast = (uint16)(psUnit->uiFirstRoom + psUnit->uiRooms - 1);
 	uiEnd = pcWindows->GetFirst(uiLast) + pcWindows->NumIn(uiLast);
 	for (uiWindow = pcWindows->GetFirst(psUnit->uiFirstRoom); uiWindow < uiEnd; uiWindow++)
 	{
-		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (msParts.pcCity->GetRooms()->GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
+		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
 		{
-			GetWindows()->Bar(uiWindow);
+			mpcPeople->GetWindows()->Bar(uiWindow);
 		}
 	}
 }

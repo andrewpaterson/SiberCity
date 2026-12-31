@@ -40,23 +40,23 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Whether somebody's there who minds it, there's something to take and nobody's at it already.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsShopToSteal(uint16 uiShop, SPlace* psDest)
+bool CCityCrimes::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 {
 	SHomeArea*	psArea;
 	uint32		uiSpot;
 
-	psArea = GetArea(uiShop);
-	if ((psArea->uiArea != HA_Shop) || msParts.pcHomes->IsStall(uiShop))
+	psArea = mpcPeople->GetArea(uiShop);
+	if ((psArea->uiArea != HA_Shop) || mpcPeople->GetParts()->pcHomes->IsStall(uiShop))
 	{
 		return false;
 	}
-	if ((*mauiShelves.Get(uiShop) != ITEM_NONE) && IsOpen(uiShop, SV_Goods))
+	if ((mpcPeople->GetShelf(uiShop) != ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Goods))
 	{
-		uiSpot = msParts.pcHomes->FindTaskSpot(uiShop, PTA_BuyThing);
+		uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiShop, PTA_BuyThing);
 	}
-	else if ((*mauiShelves.Get(uiShop) == ITEM_NONE) && IsOpen(uiShop, SV_Food))
+	else if ((mpcPeople->GetShelf(uiShop) == ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Food))
 	{
-		uiSpot = msParts.pcHomes->FindSpot(uiShop, PAT_Goods);
+		uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiShop, PAT_Goods);
 	}
 	else
 	{
@@ -66,11 +66,11 @@ bool CCityBehaviour::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 	{
 		return false;
 	}
-	if (IsCrimeAt(CRM_ShopTheft, uiShop))
+	if (IsAt(CRM_ShopTheft, uiShop))
 	{
 		return false;
 	}
-	*psDest = GetSpot(uiSpot)->sPlace;
+	*psDest = mpcPeople->GetSpot(uiSpot)->sPlace;
 	return true;
 }
 
@@ -80,7 +80,7 @@ bool CCityBehaviour::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 // Any shop that's open, by chance, that somebody who'd steal from it isn't far from.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindShopTheft(SCrime* psDest)
+bool CCityCrimes::FindShopTheft(SCrime* psDest)
 {
 	CArrayTemplate<uint16>	auiProne;
 	SPlace					sPlace;
@@ -94,9 +94,9 @@ bool CCityBehaviour::FindShopTheft(SCrime* psDest)
 	auiProne.Init();
 	FindProne(&auiProne);
 	uiBest = 0;
-	for (uiShop = (uint16)msParts.pcHomes->NumDwellings(); uiShop < msParts.pcHomes->NumAreas(); uiShop++)
+	for (uiShop = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < mpcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
-		uiScore = (HashMix32(GetMinuteOfAll() * 65599u + uiShop) >> 1) + 1;
+		uiScore = (HashMix32(mpcPeople->GetMinuteOfAll() * 65599u + uiShop) >> 1) + 1;
 		if ((uiScore <= uiBest) || !IsShopToSteal(uiShop, &sPlace))
 		{
 			continue;
@@ -104,7 +104,7 @@ bool CCityBehaviour::FindShopTheft(SCrime* psDest)
 		uiBy = FindShopThief(sPlace, &auiProne);
 		sShop.Init(CRM_ShopTheft);
 		sShop.uiWhat = uiShop;
-		if ((uiBy != BEHAVIOUR_NONE) && (FindKeeper(&sShop, &bGuard) != BEHAVIOUR_NONE))	//They may have gone out since it was open.
+		if ((uiBy != BEHAVIOUR_NONE) && (mpcPeople->FindKeeper(&sShop, &bGuard) != BEHAVIOUR_NONE))	//They may have gone out since it was open.
 		{
 			uiBest = uiScore;
 			psDest->uiWho = uiBy;
@@ -122,12 +122,12 @@ bool CCityBehaviour::FindShopTheft(SCrime* psDest)
 // A pawn shop buys what was stolen unless it's an honest person's, who'd ask, or a corporation's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFence(uint16 uiShop)
+bool CCityCrimes::IsFence(uint16 uiShop)
 {
 	SOwner	sOwner;
 
-	sOwner = GetOwnerOfArea(uiShop);
-	return (sOwner.uiKind == OW_Person) && (GetScaleSide(GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) != SS_First);
+	sOwner = mpcPeople->GetOwnerOfArea(uiShop);
+	return (sOwner.uiKind == OW_Person) && (GetScaleSide(mpcPeople->GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) != SS_First);
 }
 
 
@@ -136,7 +136,7 @@ bool CCityBehaviour::IsFence(uint16 uiShop)
 // The likeliest of those who aren't too far from there.  BEHAVIOUR_NONE if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne)
+uint16 CCityCrimes::FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne)
 {
 	uint16	uiBy;
 	uint16	uiBest;
@@ -150,9 +150,9 @@ uint16 CCityBehaviour::FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiP
 	for (ui = 0; ui < pauiProne->NumElements(); ui++)
 	{
 		uiBy = *pauiProne->Get(ui);
-		iFar = GetCellsApart(GetPlaceCell(sShop), mcWalkers.IsWalking(uiBy) ? GetWalkCell(mcWalkers.Get(uiBy)->sPlace) : GetPlaceCell(GetPlace(uiBy)));
-		iScore = (int32)GetProneness(uiBy) * THIEF_PRONE - iFar - (IsHome(uiBy) ? THIEF_GOES_OUT : 0);
-		if ((iFar <= THIEF_COMES) && (iScore > iBest) && (GetDistance(uiBy, GetPlace(uiBy), sShop) <= THIEF_WALKS_MOST))
+		iFar = GetCellsApart(GetPlaceCell(sShop), mpcPeople->GetWalkers()->IsWalking(uiBy) ? GetWalkCell(mpcPeople->GetWalkers()->Get(uiBy)->sPlace) : GetPlaceCell(mpcPeople->GetPlace(uiBy)));
+		iScore = (int32)GetProneness(uiBy) * THIEF_PRONE - iFar - (mpcPeople->IsHome(uiBy) ? THIEF_GOES_OUT : 0);
+		if ((iFar <= THIEF_COMES) && (iScore > iBest) && (mpcPeople->GetDistance(uiBy, mpcPeople->GetPlace(uiBy), sShop) <= THIEF_WALKS_MOST))
 		{
 			iBest = iScore;
 			uiBest = uiBy;

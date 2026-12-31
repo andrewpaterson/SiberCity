@@ -153,10 +153,10 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 		for (iMinute = 0; (iMinute < CLIMB_TRIES) && (uiWindow == CITY_WINDOW_NONE); iMinute++)
 		{
 			sCrime.Init(CRM_Burglary);
-			if (pcPeople->FindCrime(&sCrime) && (sCrime.uiAgainst != BEHAVIOUR_NONE))
+			if (pcPeople->GetCrimes()->Find(&sCrime) && (sCrime.uiAgainst != BEHAVIOUR_NONE))
 			{
 				uiUnit = pSimulation->GetHomes()->GetArea(sCrime.uiWhat)->uiHome;
-				uiWindow = pcPeople->FindWindowInto(uiUnit, NULL);
+				uiWindow = pcPeople->GetBurglaries()->FindWindowInto(uiUnit, NULL);
 			}
 			if (uiWindow == CITY_WINDOW_NONE)
 			{
@@ -168,11 +168,11 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 			break;
 		}
 
-		pcPeople->BeginCrime(&sCrime);
+		pcPeople->GetCrimes()->Begin(&sCrime);
 		iClimbed = 0;
 		iJumps = 0;
 		iStoppable = 0;
-		for (iTick = 0; (iTick < CLIMB_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL) && !bIn; iTick++)
+		for (iTick = 0; (iTick < CLIMB_WAIT * TICKS_IN_MINUTE) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL) && !bIn; iTick++)
 		{
 			if (iTick % TICKS_IN_MINUTE == 0)
 			{
@@ -187,7 +187,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 				iStoppable += pcWalkers->IsBetween(sCrime.uiWho) ? 0 : 1;
 				iJumps += (Greater(Greater(abs(sNow.x - sWas.x), abs(sNow.y - sWas.y)), abs(sNow.z - sWas.z)) > WALK_UNITS) ? 1 : 0;
 			}
-			psCrime = pcPeople->FindCrimeBy(sCrime.uiWho);
+			psCrime = pcPeople->GetCrimes()->FindBy(sCrime.uiWho);
 			bIn = (psCrime != NULL) && (psCrime->uiState == CRS_At) && (pcPeople->GetUnitAt(pcPeople->GetPlace(sCrime.uiWho)) == uiUnit);
 		}
 	}
@@ -201,7 +201,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 		TickMinutes(&pSimulation, 1);
 	}
 	AssertBool(false, pcPeople->GetWindows()->IsOpen(uiWindow));
-	AssertInt(CITY_WINDOW_NONE, pcPeople->FindWindowInto(uiUnit, NULL));
+	AssertInt(CITY_WINDOW_NONE, pcPeople->GetBurglaries()->FindWindowInto(uiUnit, NULL));
 	pSimulation = NULL;
 }
 

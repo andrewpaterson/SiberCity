@@ -796,7 +796,7 @@ bool CCityDrives::IsWaiting(uint16 uiVehicle)
 	uint8		ui;
 
 	psDrive = GetDrive(uiVehicle);
-	if (mpcPeople->IsCrewComing(psDrive->uiDriver) || mpcPeople->IsChildComing(uiVehicle, psDrive->uiDriver))
+	if (mpcPeople->GetJobs()->IsCrewComing(psDrive->uiDriver) || mpcPeople->IsChildComing(uiVehicle, psDrive->uiDriver))
 	{
 		return true;
 	}

@@ -174,16 +174,16 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 	{
 		sOwner = GetOwnerOfArea(uiShop);
 		iStolen = 0;
-		for (ui = 0; (ui < NumStolen()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
+		for (ui = 0; (ui < GetStealing()->Num()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
 		{
-			iStolen += (GetStolen(ui)->uiShop == uiShop) ? 1 : 0;
+			iStolen += (GetStealing()->Get(ui)->uiShop == uiShop) ? 1 : 0;
 		}
 		if (iStolen >= ARMED_ROBBED)
 		{
 			return (uint8)((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? VA_Shotgun : VA_Pistol);
 		}
 	}
-	if (FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
+	if (GetCrimes()->FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
 	{
 		return (uint8)((GetBelongings()->GetToSpend(GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
 	}
@@ -245,7 +245,7 @@ void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
 	int32				iTry;
 
 	uiSold = GetSoldAt(uiShop);
-	uiSold |= (((uiSold & SOLD_PAWN) != 0) && IsFence(uiShop)) ? SOLD_CROOKED : 0;
+	uiSold |= (((uiSold & SOLD_PAWN) != 0) && GetCrimes()->IsFence(uiShop)) ? SOLD_CROOKED : 0;
 	uiShelf = GetShelf(uiShop);
 	iWanting = WEAPONS_ON_SHELF;
 	for (uiItem = mpItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = mpItems->GetNext(uiItem))

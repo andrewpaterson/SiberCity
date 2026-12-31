@@ -157,7 +157,7 @@ uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 	{
 		return (uint8)(NEED_MET - uiFear);
 	}
-	uiFear = (uint8)(uiFear + ((IsDark() && FeelsUnsafe(uiWho)) ? ROBBED_FEAR : 0));
+	uiFear = (uint8)(uiFear + ((IsDark() && GetCrimes()->FeelsUnsafe(uiWho)) ? ROBBED_FEAR : 0));
 	psWalker = mcWalkers.Get(uiWho);
 	return LowerNeed(mcLayers.GetSafety(GetWalkCell(psWalker->sPlace), IsDark()), uiFear);
 }

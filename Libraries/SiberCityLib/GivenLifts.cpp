@@ -215,7 +215,7 @@ uint16 CGivenLifts::GetLiftVehicle(uint16 uiWho)
 	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_Job)
 	{
-		return mpcPeople->GetJobCarOf(uiWho, false);
+		return mpcPeople->GetJobs()->GetCarOf(uiWho, false);
 	}
 	psLift = FindLiftOf(uiWho);
 	return ((psLift != NULL) && psLift->bGoing) ? psLift->uiVehicle : (uint16)BEHAVIOUR_NONE;

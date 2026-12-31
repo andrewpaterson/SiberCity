@@ -46,7 +46,7 @@ static const uint8	gauiPickPlaces[PK_Num] = { 40, 25, 20, 6, 8, 1 };
 // The kinds of place are gone through one at a time, the likelier mostly first, until there are two at one of them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindPickPocket(SCrime* psDest)
+bool CCityCrimes::FindPickPocket(SCrime* psDest)
 {
 	CArrayTemplate<uint16>	auiProne;
 	uint8					auiLeft[PK_Num];
@@ -67,7 +67,7 @@ bool CCityBehaviour::FindPickPocket(SCrime* psDest)
 	bFound = false;
 	while ((iLeft > 0) && !bFound)
 	{
-		iDrawn = Random(1, (int16)iLeft);
+		iDrawn = mpcPeople->Random(1, (int16)iLeft);
 		for (iPlace = 0; iDrawn > auiLeft[iPlace]; iPlace++)
 		{
 			iDrawn -= auiLeft[iPlace];
@@ -87,7 +87,7 @@ bool CCityBehaviour::FindPickPocket(SCrime* psDest)
 // who's beside them already, as nobody could come up to them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pauiProne, SCrime* psDest)
+bool CCityCrimes::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pauiProne, SCrime* psDest)
 {
 	uint16	uiWho;
 	uint16	uiBy;
@@ -97,13 +97,13 @@ bool CCityBehaviour::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pau
 
 	bBeside = (ePlace == PK_Platform) || (ePlace == PK_Aboard);
 	iBest = INT32_MIN;
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((GetPickPlace(uiWho) != ePlace) || !MayBeRobbed(uiWho) || GetWork()->IsWorking(uiWho) || !IsInTown(uiWho) || IsAimedAt(uiWho))
+		if ((GetPickPlace(uiWho) != ePlace) || !MayBeRobbed(uiWho) || mpcPeople->GetWork()->IsWorking(uiWho) || !IsInTown(uiWho) || IsAimedAt(uiWho))
 		{
 			continue;
 		}
-		iScore = (int32)(HashMix32(GetMinuteOfAll() * 65599u + uiWho) % PICK_CHANCE) + GetEasyToRob(uiWho);
+		iScore = (int32)(HashMix32(mpcPeople->GetMinuteOfAll() * 65599u + uiWho) % PICK_CHANCE) + GetEasyToRob(uiWho);
 		if ((iScore <= iBest) || !IsBusyAbout(uiWho, ePlace))
 		{
 			continue;
@@ -123,8 +123,8 @@ bool CCityBehaviour::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pau
 	if (bBeside)
 	{
 		psDest->uiState = CRS_At;
-		SetPlace(psDest->uiWho, mcWalkers.GetPlace(psDest->uiWho));		//It isn't kept up while they're there, and it's where it's said to have happened.
-		SetPlace(psDest->uiAgainst, mcWalkers.GetPlace(psDest->uiAgainst));
+		mpcPeople->SetPlace(psDest->uiWho, mpcPeople->GetWalkers()->GetPlace(psDest->uiWho));		//It isn't kept up while they're there, and it's where it's said to have happened.
+		mpcPeople->SetPlace(psDest->uiAgainst, mpcPeople->GetWalkers()->GetPlace(psDest->uiAgainst));
 	}
 	return true;
 }
@@ -135,28 +135,28 @@ bool CCityBehaviour::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pau
 // PK_Num if nobody would look for a pocket there.
 //
 //////////////////////////////////////////////////////////////////////////
-EPickPlace CCityBehaviour::GetPickPlace(uint16 uiWho)
+EPickPlace CCityCrimes::GetPickPlace(uint16 uiWho)
 {
 	SCityWalker*	psWalker;
 	SPlace			sPlace;
 	uint16			uiRoom;
 
-	if (mcWalkers.IsWalking(uiWho))
+	if (mpcPeople->GetWalkers()->IsWalking(uiWho))
 	{
-		psWalker = mcWalkers.Get(uiWho);
-		if (mcWalkers.IsRiding(uiWho))
+		psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+		if (mpcPeople->GetWalkers()->IsRiding(uiWho))
 		{
 			return PK_Aboard;
 		}
-		if (mcWalkers.IsAtPlatform(uiWho))
+		if (mpcPeople->GetWalkers()->IsAtPlatform(uiWho))
 		{
-			return mcWalkers.IsWaitingUp(uiWho) ? PK_Platform : PK_Num;
+			return mpcPeople->GetWalkers()->IsWaitingUp(uiWho) ? PK_Platform : PK_Num;
 		}
-		if (mcWalkers.IsAtStop(uiWho))
+		if (mpcPeople->GetWalkers()->IsAtStop(uiWho))
 		{
 			return PK_Stop;
 		}
-		if (!mcWalkers.IsOnFoot(psWalker))
+		if (!mpcPeople->GetWalkers()->IsOnFoot(psWalker))
 		{
 			return PK_Num;
 		}
@@ -165,13 +165,13 @@ EPickPlace CCityBehaviour::GetPickPlace(uint16 uiWho)
 			return IsByStation(GetWalkCell(psWalker->sPlace)) ? PK_Station : PK_Pavement;
 		}
 	}
-	sPlace = GetPlace(uiWho);
+	sPlace = mpcPeople->GetPlace(uiWho);
 	if (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE)
 	{
 		return PK_Num;
 	}
-	uiRoom = GetRoomAt(sPlace);
-	return ((uiRoom != CITY_NONE) && (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiKind == RK_Market)) ? PK_Market : PK_Num;
+	uiRoom = mpcPeople->GetRoomAt(sPlace);
+	return ((uiRoom != CITY_NONE) && (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiKind == RK_Market)) ? PK_Market : PK_Num;
 }
 
 
@@ -179,14 +179,14 @@ EPickPlace CCityBehaviour::GetPickPlace(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsByStation(SInt32Vec2 sCell)
+bool CCityCrimes::IsByStation(SInt32Vec2 sCell)
 {
 	CCityRides*	pcRides;
 	SRideStop*	psStop;
 	size		ui;
 	uint8		uiFoot;
 
-	pcRides = msParts.pcRoutes->GetRides();
+	pcRides = mpcPeople->GetParts()->pcRoutes->GetRides();
 	for (ui = 0; (pcRides != NULL) && (ui < pcRides->NumStops()); ui++)
 	{
 		psStop = pcRides->GetStop(ui);
@@ -207,7 +207,7 @@ bool CCityBehaviour::IsByStation(SInt32Vec2 sCell)
 // A pocket's picked in a crowd.  On a platform or aboard, whoever does it is all that it takes.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsBusyAbout(uint16 uiWho, EPickPlace ePlace)
+bool CCityCrimes::IsBusyAbout(uint16 uiWho, EPickPlace ePlace)
 {
 	if ((ePlace == PK_Station) || (ePlace == PK_Stop))
 	{
@@ -222,12 +222,12 @@ bool CCityBehaviour::IsBusyAbout(uint16 uiWho, EPickPlace ePlace)
 // Visitors, whoever's asleep on the way and whoever's by somebody who sings.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetEasyToRob(uint16 uiWho)
+int32 CCityCrimes::GetEasyToRob(uint16 uiWho)
 {
 	bool	bDozes;
 
-	bDozes = mcWalkers.IsRiding(uiWho) && mcWalkers.Get(uiWho)->bDozes;
-	return ((mcVisitors.Find(uiWho) != NULL) ? PICK_EASY : 0) + (bDozes ? PICK_EASY : 0) + (mcBuskers.IsHeardAt(GetWhereabouts(uiWho)) ? PICK_EASY : 0);
+	bDozes = mpcPeople->GetWalkers()->IsRiding(uiWho) && mpcPeople->GetWalkers()->Get(uiWho)->bDozes;
+	return ((mpcPeople->GetVisitors()->Find(uiWho) != NULL) ? PICK_EASY : 0) + (bDozes ? PICK_EASY : 0) + (mpcPeople->GetBuskers()->IsHeardAt(mpcPeople->GetWhereabouts(uiWho)) ? PICK_EASY : 0);
 }
 
 
@@ -237,7 +237,7 @@ int32 CCityBehaviour::GetEasyToRob(uint16 uiWho)
 // as long as people mostly stay.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetStaysFor(uint16 uiWho, EPickPlace ePlace)
+int32 CCityCrimes::GetStaysFor(uint16 uiWho, EPickPlace ePlace)
 {
 	SCityWalker*	psWalker;
 
@@ -245,7 +245,7 @@ int32 CCityBehaviour::GetStaysFor(uint16 uiWho, EPickPlace ePlace)
 	{
 		return (ePlace == PK_Market) ? PICK_STAYS : PICK_WAITS;
 	}
-	psWalker = mcWalkers.Get(uiWho);
+	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
 	return GetCellsApart(GetWalkCell(psWalker->sPlace), GetPlaceCell(psWalker->GetLeg()->sTo)) * WALK_CELL_TICKS / TICKS_IN_MINUTE;
 }
 
@@ -255,9 +255,9 @@ int32 CCityBehaviour::GetStaysFor(uint16 uiWho, EPickPlace ePlace)
 // Not one of their own, or somebody whom they like.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::WouldRob(uint16 uiBy, uint16 uiWho)
+bool CCityCrimes::WouldRob(uint16 uiBy, uint16 uiWho)
 {
-	return (uiBy != uiWho) && (GetPerson(uiBy)->uiHousehold != GetPerson(uiWho)->uiHousehold) && (mpTies->GetFeeling(uiBy, uiWho) < TIE_LIKED);
+	return (uiBy != uiWho) && (mpcPeople->GetPerson(uiBy)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold) && (mpcPeople->GetTies()->GetFeeling(uiBy, uiWho) < TIE_LIKED);
 }
 
 
@@ -266,18 +266,18 @@ bool CCityBehaviour::WouldRob(uint16 uiBy, uint16 uiWho)
 // In the same bus or train, or near each other on the same platform.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsBesideThere(uint16 uiWho, uint16 uiOther)
+bool CCityCrimes::IsBesideThere(uint16 uiWho, uint16 uiOther)
 {
 	SCityWalker*	psWalker;
 	SCityWalker*	psOther;
 
-	psWalker = mcWalkers.Get(uiWho);
-	psOther = mcWalkers.Get(uiOther);
-	if (mcWalkers.IsRiding(uiWho))
+	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+	psOther = mpcPeople->GetWalkers()->Get(uiOther);
+	if (mpcPeople->GetWalkers()->IsRiding(uiWho))
 	{
-		return mcWalkers.IsRiding(uiOther) && (psOther->uiRide == psWalker->uiRide) && (!msParts.pcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine) || (psOther->GetLeg()->uiCall == psWalker->GetLeg()->uiCall));
+		return mpcPeople->GetWalkers()->IsRiding(uiOther) && (psOther->uiRide == psWalker->uiRide) && (!mpcPeople->GetParts()->pcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine) || (psOther->GetLeg()->uiCall == psWalker->GetLeg()->uiCall));
 	}
-	return mcWalkers.IsWaitingUp(uiWho) && mcWalkers.IsWaitingUp(uiOther) && (psOther->iStorey == psWalker->iStorey) && (GetCellsApart(GetWalkCell(psOther->sPlace), GetWalkCell(psWalker->sPlace)) <= PICK_BESIDE_FAR);
+	return mpcPeople->GetWalkers()->IsWaitingUp(uiWho) && mpcPeople->GetWalkers()->IsWaitingUp(uiOther) && (psOther->iStorey == psWalker->iStorey) && (GetCellsApart(GetWalkCell(psOther->sPlace), GetWalkCell(psWalker->sPlace)) <= PICK_BESIDE_FAR);
 }
 
 
@@ -286,17 +286,17 @@ bool CCityBehaviour::IsBesideThere(uint16 uiWho, uint16 uiOther)
 // The likeliest of those who are there with them, awake and with nobody at their side.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindPickerBeside(uint16 uiWho)
+uint16 CCityCrimes::FindPickerBeside(uint16 uiWho)
 {
 	uint16	uiBy;
 	uint16	uiBest;
 	size	ui;
 
 	uiBest = BEHAVIOUR_NONE;
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
-		uiBy = mcWalkers.GetWalking(ui);
-		if (IsBesideThere(uiWho, uiBy) && !mcWalkers.Get(uiBy)->bDozes && !mcWalkers.IsBeside(uiBy) && (mcVisitors.Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !HasChildAlong(uiBy))
+		uiBy = mpcPeople->GetWalkers()->GetWalking(ui);
+		if (IsBesideThere(uiWho, uiBy) && !mpcPeople->GetWalkers()->Get(uiBy)->bDozes && !mpcPeople->GetWalkers()->IsBeside(uiBy) && (mpcPeople->GetVisitors()->Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !mpcPeople->HasChildAlong(uiBy))
 		{
 			uiBest = uiBy;
 		}
@@ -310,15 +310,15 @@ uint16 CCityBehaviour::FindPickerBeside(uint16 uiWho)
 // Somebody else who's there with them, awake and not a child.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindWitnessBeside(uint16 uiWho, uint16 uiAgainst)
+uint16 CCityCrimes::FindWitnessBeside(uint16 uiWho, uint16 uiAgainst)
 {
 	uint16	uiOther;
 	size	ui;
 
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
-		uiOther = mcWalkers.GetWalking(ui);
-		if ((uiOther != uiWho) && (uiOther != uiAgainst) && (GetCreature(uiOther)->uiAge >= CAG_Teen) && (GetCreature(uiOther)->uiLife == CLF_Well) && !mcWalkers.Get(uiOther)->bDozes && IsBesideThere(uiWho, uiOther))
+		uiOther = mpcPeople->GetWalkers()->GetWalking(ui);
+		if ((uiOther != uiWho) && (uiOther != uiAgainst) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Teen) && (mpcPeople->GetCreature(uiOther)->uiLife == CLF_Well) && !mpcPeople->GetWalkers()->Get(uiOther)->bDozes && IsBesideThere(uiWho, uiOther))
 		{
 			return uiOther;
 		}
@@ -332,11 +332,11 @@ uint16 CCityBehaviour::FindWitnessBeside(uint16 uiWho, uint16 uiAgainst)
 // Off at the next stop, or down from the platform, and on foot from there.  That's where the police run after them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SlipAway(uint16 uiWho, uint16) { mcWalkers.GetOffNext(uiWho); }
+void CCityCrimes::SlipAway(uint16 uiWho, uint16) { mpcPeople->GetWalkers()->GetOffNext(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsInTown(uint16 uiWho) { return !mcVisitors.IsOut(uiWho); }
+bool CCityCrimes::IsInTown(uint16 uiWho) { return !mpcPeople->GetVisitors()->IsOut(uiWho); }

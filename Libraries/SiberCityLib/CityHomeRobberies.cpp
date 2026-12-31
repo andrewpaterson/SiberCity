@@ -48,7 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindJob(SJob* psDest) { return (psDest->uiKind == CRM_HomeRobbery) ? FindHomeRobbery(psDest) : FindBankJob(psDest); }
+bool CCityJobs::Find(SJob* psDest) { return (psDest->uiKind == CRM_HomeRobbery) ? FindHomeRobbery(psDest) : FindBankJob(psDest); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -56,7 +56,7 @@ bool CCityBehaviour::FindJob(SJob* psDest) { return (psDest->uiKind == CRM_HomeR
 // Whoever of a gang would and could be there soon, the best armed of the nearest first.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iComes, int32 iWalks, CArrayTemplate<uint16>* pauiDest)
+void CCityJobs::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iComes, int32 iWalks, CArrayTemplate<uint16>* pauiDest)
 {
 	SInt32Vec2	sTo;
 	uint16		uiWho;
@@ -67,25 +67,25 @@ void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iCome
 	bool		bIn;
 	size		ui;
 
-	sTo = msParts.pcWays->GetStreetCell(sBy);
+	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(sBy);
 	do
 	{
 		uiBest = BEHAVIOUR_NONE;
 		iBest = INT32_MIN;
-		for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+		for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 		{
-			if ((GetGangs()->GetOf(uiWho) != uiGang) || (GetProneness(uiWho) == 0) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
+			if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (mpcPeople->GetCrimes()->GetProneness(uiWho) == 0) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
 			{
 				continue;
 			}
-			iFar = GetCellsApart(GetWhereabouts(uiWho), sTo);
-			iScore = (int32)GetWeapons()->Get(uiWho) * CREW_ARMED - iFar;
+			iFar = GetCellsApart(mpcPeople->GetWhereabouts(uiWho), sTo);
+			iScore = (int32)mpcPeople->GetWeapons()->Get(uiWho) * CREW_ARMED - iFar;
 			bIn = false;
 			for (ui = 0; ui < pauiDest->NumElements(); ui++)
 			{
 				bIn = bIn || (*pauiDest->Get(ui) == uiWho);
 			}
-			if (!bIn && (iFar <= iComes) && (iScore > iBest) && (GetDistance(uiWho, GetPlace(uiWho), sBy) <= iWalks))
+			if (!bIn && (iFar <= iComes) && (iScore > iBest) && (mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), sBy) <= iWalks))
 			{
 				iBest = iScore;
 				uiBest = uiWho;
@@ -106,7 +106,7 @@ void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iCome
 // grieving, where many sleep in one room, and any of their own.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy)
+int32 CCityJobs::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy)
 {
 	SThingTerms	sTerms;
 	SProtected*	psProtected;
@@ -119,43 +119,43 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	bool		bIn;
 	size		ui;
 
-	uiHousehold = mpHouseholds->GetDwelling(uiDwelling)->uiHousehold;
-	if ((GetArea(uiDwelling)->uiHome == CITY_NONE) || (uiHousehold == BEHAVIOUR_NONE) || IsSleepersKind(GetArea(uiDwelling)->uiKind))
+	uiHousehold = mpcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
+	if ((mpcPeople->GetArea(uiDwelling)->uiHome == CITY_NONE) || (uiHousehold == BEHAVIOUR_NONE) || IsSleepersKind(mpcPeople->GetArea(uiDwelling)->uiKind))
 	{
 		return INT32_MIN;
 	}
-	for (ui = 0; ui < NumCrewJobs(); ui++)
+	for (ui = 0; ui < Num(); ui++)
 	{
-		if ((GetCrewJob(ui)->uiKind == CRM_HomeRobbery) && (GetCrewJob(ui)->uiWhat == uiDwelling))
+		if ((Get(ui)->uiKind == CRM_HomeRobbery) && (Get(ui)->uiWhat == uiDwelling))
 		{
 			return INT32_MIN;
 		}
 	}
-	psHousehold = mpHouseholds->Get(uiHousehold);
+	psHousehold = mpcPeople->GetHouseholds()->Get(uiHousehold);
 	bIn = false;
-	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 	{
-		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetGrief()->GetSadness(uiWho) != 0) || (GetGangs()->GetOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
+		if (mpcPeople->GetCrimes()->IsRobbedLately(uiWho) || mpcPeople->GetCrimes()->IsAimedAt(uiWho) || (mpcPeople->GetGrief()->GetSadness(uiWho) != 0) || (mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || (mpcPeople->GetFamilies()->FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(mpcPeople->GetPerson(uiWho)->uiDress))
 		{
 			return INT32_MIN;
 		}
-		bIn = bIn || ((GetCreature(uiWho)->uiAge >= CAG_Grown) && IsHome(uiWho));
+		bIn = bIn || ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->IsHome(uiWho));
 	}
 	iDearest = 0;
-	for (uiItem = (psHousehold->uiThings != ITEM_NONE) ? mpItems->GetFirstHeld(psHousehold->uiThings) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = mpItems->GetNext(uiItem))
+	for (uiItem = (psHousehold->uiThings != ITEM_NONE) ? mpcPeople->GetItems()->GetFirstHeld(psHousehold->uiThings) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = mpcPeople->GetItems()->GetNext(uiItem))
 	{
-		if (GetThingTerms(mpItems->GetState(uiItem), &sTerms) && (sTerms.uiSize <= TZ_Armful))
+		if (mpcPeople->GetThingTerms(mpcPeople->GetItems()->GetState(uiItem), &sTerms) && (sTerms.uiSize <= TZ_Armful))
 		{
-			iDearest = Greater(iDearest, (int32)GetBelongings()->GetWorth(uiItem));
+			iDearest = Greater(iDearest, (int32)mpcPeople->GetBelongings()->GetWorth(uiItem));
 		}
 	}
 	iWorth = Lesser(psHousehold->iMoney / ROB_CASH, ROB_CASH_MOST);
 	*puiWhy = (uint8)((iDearest / ROB_THING > iWorth) ? JW_Ornament : JW_Cash);
 	iWorth += iDearest / ROB_THING;
-	for (ui = 0; ui < mcProtection.NumShops(); ui++)
+	for (ui = 0; ui < mpcPeople->GetProtection()->NumShops(); ui++)
 	{
-		psProtected = mcProtection.GetShop(ui);
-		if ((psProtected->uiRefused >= UNPAID_TIMES) && (GetGangs()->GetAt(msParts.pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
+		psProtected = mpcPeople->GetProtection()->GetShop(ui);
+		if ((psProtected->uiRefused >= UNPAID_TIMES) && (mpcPeople->GetGangs()->GetAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(mpcPeople->GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
 		{
 			iWorth += ROB_UNPAID;
 			*puiWhy = JW_Unpaid;
@@ -170,7 +170,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 // The home that's worth the most to one of the gangs, from as far as its people come, and two to four of them for it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
+bool CCityJobs::FindHomeRobbery(SJob* psDest)
 {
 	CArrayTemplate<uint16>	auiCrew;
 	SPlace					sDoor;
@@ -182,18 +182,18 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 	int32					iBest;
 	int32					i;
 
-	if (GetGangs()->Num() == 0)
+	if (mpcPeople->GetGangs()->Num() == 0)
 	{
 		return false;
 	}
-	uiChance = HashMix32(GetMinuteOfAll() * 8191u + 5);
-	uiGang = (uint8)(uiChance % GetGangs()->Num());
-	if (!GetFeuds()->IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind == GK_Family))
+	uiChance = HashMix32(mpcPeople->GetMinuteOfAll() * 8191u + 5);
+	uiGang = (uint8)(uiChance % mpcPeople->GetGangs()->Num());
+	if (!mpcPeople->GetFeuds()->IsGangLeft(uiGang) || (mpcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Family))
 	{
 		return false;
 	}
 	iBest = INT32_MIN;
-	for (uiDwelling = 0; uiDwelling < msParts.pcHomes->NumDwellings(); uiDwelling++)
+	for (uiDwelling = 0; uiDwelling < mpcPeople->GetParts()->pcHomes->NumDwellings(); uiDwelling++)
 	{
 		iScore = GetWorthRobbing(uiDwelling, uiGang, &uiWhy);
 		if (iScore == INT32_MIN)
@@ -205,7 +205,7 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 		{
 			continue;
 		}
-		sDoor = GetOutsideOf(uiDwelling);
+		sDoor = mpcPeople->GetBurglaries()->GetOutsideOf(uiDwelling);
 		auiCrew.Init();
 		FindCrew(uiGang, sDoor, CREW_LEAST + (int32)((uiChance >> 8) % (CREW_MOST_HOME - CREW_LEAST + 1)), CREW_COMES, CREW_WALKS_MOST, &auiCrew);
 		if (auiCrew.NumElements() >= CREW_LEAST)
@@ -215,8 +215,8 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 			psDest->uiGang = uiGang;
 			psDest->uiWhat = uiDwelling;
 			psDest->uiWhy = uiWhy;
-			psDest->uiAgainst = mpHouseholds->Get(mpHouseholds->GetDwelling(uiDwelling)->uiHousehold)->uiFirst;
-			psDest->sPlace = FindWhereKept(uiDwelling);
+			psDest->uiAgainst = mpcPeople->GetHouseholds()->Get(mpcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold)->uiFirst;
+			psDest->sPlace = mpcPeople->GetBurglaries()->FindWhereKept(uiDwelling);
 			for (i = 0; i < (int32)auiCrew.NumElements(); i++)
 			{
 				psDest->Add(*auiCrew.Get(i), (uint8)((i == 0) ? JP_Leads : ((i == CREW_MOST_HOME - 1) ? JP_LooksOut : JP_Covers)));
@@ -233,7 +233,7 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 // They force the door unless it's open, and a neighbour may hear it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::OpenForJob(SJob* psJob)
+uint8 CCityJobs::OpenFor(SJob* psJob)
 {
 	SCrime	sCrime;
 	uint16	uiHears;
@@ -248,13 +248,13 @@ uint8 CCityBehaviour::OpenForJob(SJob* psJob)
 	sCrime.uiWith = psJob->GetHand(JP_Covers);
 	sCrime.uiWhat = psJob->uiWhat;
 	sCrime.uiAgainst = psJob->uiAgainst;
-	uiHow = FindWayIn(&sCrime);
+	uiHow = mpcPeople->GetBurglaries()->FindWayIn(&sCrime);
 	if ((uiHow == WI_None) || (uiHow == WI_Forced))
 	{
-		uiHears = FindWhoHears(&sCrime);
+		uiHears = mpcPeople->GetBurglaries()->FindWhoHears(&sCrime);
 		if (uiHears != BEHAVIOUR_NONE)
 		{
-			GetCases()->AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_HomeRobbery, uiHears);
+			mpcPeople->GetCases()->AddReport(sCrime.uiWho, sCrime.uiAgainst, CK_HomeRobbery, uiHears);
 		}
 	}
 	return uiHow;
@@ -266,12 +266,12 @@ uint8 CCityBehaviour::OpenForJob(SJob* psJob)
 // Each somewhere of their own by the door, and then inside.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindForJob(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
+bool CCityJobs::FindForJob(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 {
 	SJob*	psJob;
 	SPlace	sPlace;
 
-	psJob = FindJobOf(uiWho);
+	psJob = FindOf(uiWho);
 	if (psJob == NULL)
 	{
 		return false;
@@ -280,8 +280,8 @@ bool CCityBehaviour::FindForJob(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		return FindForGetaway(uiWho, uiAt, psAt);
 	}
-	psAt->sPlace = (uiAt == PAT_ByJob) ? GetOutsideOf(psJob->uiWhat) : psJob->sPlace;
-	if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+	psAt->sPlace = (uiAt == PAT_ByJob) ? mpcPeople->GetBurglaries()->GetOutsideOf(psJob->uiWhat) : psJob->sPlace;
+	if (!mpcPeople->GetStanding()->Take(uiWho, psAt->sPlace) && mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 	{
 		psAt->sPlace = sPlace;
 	}

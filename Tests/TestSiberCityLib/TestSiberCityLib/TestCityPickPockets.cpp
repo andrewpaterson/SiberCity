@@ -95,9 +95,9 @@ static int32 CountWeaponsStolen(CCityBehaviour* pcPeople, uint16 uiBy)
 	int32			iWeapons;
 
 	iWeapons = 0;
-	for (ui = 0; ui < pcPeople->NumStolen(); ui++)
+	for (ui = 0; ui < pcPeople->GetStealing()->Num(); ui++)
 	{
-		psStolen = pcPeople->GetStolen(ui);
+		psStolen = pcPeople->GetStealing()->Get(ui);
 		iWeapons += ((psStolen->uiBy == uiBy) && pcPeople->GetThingTerms(pcPeople->GetItems()->GetState(psStolen->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
 	}
 	return iWeapons;
@@ -121,7 +121,7 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 
 	pcPeople = pSimulation->GetBehaviour();
 	sCrime.Init(CRM_PickPocket);
-	for (iMinute = 0; (iMinute < TEST_PICK_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_PICK_TRIES) && !pcPeople->GetCrimes()->Find(&sCrime); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -130,8 +130,8 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 		return false;
 	}
 	psSeen->iBegun++;
-	psSeen->iWrong += (pcPeople->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown) && !pcPeople->HasChildAlong(sCrime.uiAgainst)) ? 0 : 1;
-	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += (pcPeople->GetCrimes()->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown) && !pcPeople->HasChildAlong(sCrime.uiAgainst)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	psSeen->iWrong += (pcPeople->GetPerson(sCrime.uiWho)->uiHousehold != pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold) ? 0 : 1;
 	if (sCrime.uiState == CRS_At)
 	{
@@ -139,18 +139,18 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 		psSeen->iWrong += (pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiWho)) && pcPeople->GetWalkers()->IsOnRide(pcPeople->GetWalkers()->Get(sCrime.uiAgainst))) ? 0 : 1;
 		return true;
 	}
-	psSeen->iWrong += (pcPeople->GetPickPlace(sCrime.uiAgainst) < PK_Aboard) ? 0 : 1;
+	psSeen->iWrong += (pcPeople->GetCrimes()->GetPickPlace(sCrime.uiAgainst) < PK_Aboard) ? 0 : 1;
 	iWeapons = CountWeaponsStolen(pcPeople, sCrime.uiWho);
-	pcPeople->BeginCrime(&sCrime);
+	pcPeople->GetCrimes()->Begin(&sCrime);
 	bRobbed = false;
-	for (iTick = 0; (iTick < TEST_PICK_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iTick++)
+	for (iTick = 0; (iTick < TEST_PICK_WAIT * TICKS_IN_MINUTE) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL); iTick++)
 	{
 		pcPeople->SetShown(bWatched ? GetCellOf(pcPeople, sCrime.uiAgainst) : SInt32Vec2(0, 0), bWatched ? TEST_PICK_SEEN : 0);
 		pSimulation->Tick();
-		if (!bRobbed && pcPeople->IsRobbedLately(sCrime.uiAgainst))
+		if (!bRobbed && pcPeople->GetCrimes()->IsRobbedLately(sCrime.uiAgainst))
 		{
 			bRobbed = true;
-			psSeen->iNoticed += pcPeople->FeelsUnsafe(sCrime.uiAgainst) ? 1 : 0;
+			psSeen->iNoticed += pcPeople->GetCrimes()->FeelsUnsafe(sCrime.uiAgainst) ? 1 : 0;
 			psSeen->iFar += (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(sCrime.uiWho)), GetPlaceCell(pcPeople->GetPlace(sCrime.uiAgainst))) <= TEST_PICK_FAR) ? 0 : 1;
 		}
 	}
@@ -263,7 +263,7 @@ static void TestSlippingAway(CCity* pcCity)
 			uiSaw = pcPeople->GetCases()->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
 			iSeen += (uiSaw != BEHAVIOUR_NONE) ? 1 : 0;
 			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
-			pcPeople->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);
+			pcPeople->GetCrimes()->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);
 		}
 		TickMinutes(&pSimulation, 1);
 		iLeft = 0;

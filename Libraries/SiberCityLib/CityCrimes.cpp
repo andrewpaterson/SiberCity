@@ -39,7 +39,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindCrime(SCrime* psDest)
+void CCityCrimes::Init(CPersonWorld* pcWorld)
+{
+	CPersonCrimes::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityCrimes::Find(SCrime* psDest)
 {
 	switch (psDest->uiKind)
 	{
@@ -50,9 +62,9 @@ bool CCityBehaviour::FindCrime(SCrime* psDest)
 	case CRM_ShopTheft:
 		return FindShopTheft(psDest);
 	case CRM_Burglary:
-		return FindBurglary(psDest);
+		return mpcPeople->GetBurglaries()->Find(psDest);
 	case CRM_CarTheft:
-		return mcStolenCars.FindCarTheft(psDest);
+		return mpcPeople->GetStolenCars()->FindCarTheft(psDest);
 	default:
 		return false;
 	}
@@ -64,7 +76,7 @@ bool CCityBehaviour::FindCrime(SCrime* psDest)
 // Nobody with a child or a baby is either.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayBeRobbed(uint16 uiWho) { return CPersonWorld::MayBeRobbed(uiWho) && !HasChildAlong(uiWho); }
+bool CCityCrimes::MayBeRobbed(uint16 uiWho) { return CPersonCrimes::MayBeRobbed(uiWho) && !mpcPeople->HasChildAlong(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -72,19 +84,19 @@ bool CCityBehaviour::MayBeRobbed(uint16 uiWho) { return CPersonWorld::MayBeRobbe
 // How many others are out as near to them as that.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::CountAbout(uint16 uiWho, int32 iFar)
+int32 CCityCrimes::CountAbout(uint16 uiWho, int32 iFar)
 {
 	SInt32Vec2	sCell;
 	uint16		uiOther;
 	size		ui;
 	int32		iAbout;
 
-	sCell = GetWalkCell(mcWalkers.Get(uiWho)->sPlace);
+	sCell = GetWalkCell(mpcPeople->GetWalkers()->Get(uiWho)->sPlace);
 	iAbout = 0;
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
-		uiOther = mcWalkers.GetWalking(ui);
-		iAbout += ((uiOther != uiWho) && IsInStreet(uiOther) && (GetCellsApart(sCell, GetWalkCell(mcWalkers.Get(uiOther)->sPlace)) <= iFar)) ? 1 : 0;
+		uiOther = mpcPeople->GetWalkers()->GetWalking(ui);
+		iAbout += ((uiOther != uiWho) && mpcPeople->IsInStreet(uiOther) && (GetCellsApart(sCell, GetWalkCell(mpcPeople->GetWalkers()->Get(uiOther)->sPlace)) <= iFar)) ? 1 : 0;
 	}
 	return iAbout;
 }
@@ -95,7 +107,7 @@ int32 CCityBehaviour::CountAbout(uint16 uiWho, int32 iFar)
 // Somebody who's by themselves in a street that doesn't feel safe, and one of those near who'd rob them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindMugging(SCrime* psDest)
+bool CCityCrimes::FindMugging(SCrime* psDest)
 {
 	CArrayTemplate<uint16>	auiProne;
 	uint16					uiWho;
@@ -107,19 +119,19 @@ bool CCityBehaviour::FindMugging(SCrime* psDest)
 	auiProne.Init();
 	FindProne(&auiProne);
 	iBest = INT32_MIN;
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
-		uiWho = mcWalkers.GetWalking(ui);
-		if (!IsInStreet(uiWho) || !mcWalkers.IsOnFoot(mcWalkers.Get(uiWho)) || !MayBeRobbed(uiWho) || IsAimedAt(uiWho))
+		uiWho = mpcPeople->GetWalkers()->GetWalking(ui);
+		if (!mpcPeople->IsInStreet(uiWho) || !mpcPeople->GetWalkers()->IsOnFoot(mpcPeople->GetWalkers()->Get(uiWho)) || !MayBeRobbed(uiWho) || IsAimedAt(uiWho))
 		{
 			continue;
 		}
-		iScore = (int32)(HashMix32(GetMinuteOfAll() * 65599u + uiWho) % MUG_CHANCE) - mcLayers.GetSafety(GetWalkCell(mcWalkers.Get(uiWho)->sPlace), IsDark());
+		iScore = (int32)(HashMix32(mpcPeople->GetMinuteOfAll() * 65599u + uiWho) % MUG_CHANCE) - mpcPeople->GetLayers()->GetSafety(GetWalkCell(mpcPeople->GetWalkers()->Get(uiWho)->sPlace), mpcPeople->IsDark());
 		if ((iScore <= iBest) || (CountAbout(uiWho, MUG_ALONE_FAR) > MUG_ABOUT_MOST))
 		{
 			continue;
 		}
-		uiBy = FindMugger(uiWho, (int16)(mpSteps->Get(uiWho)->uiEnds - muiNow), &auiProne);
+		uiBy = FindMugger(uiWho, (int16)(mpcPeople->GetSteps()->Get(uiWho)->uiEnds - mpcPeople->GetNow()), &auiProne);
 		if (uiBy != BEHAVIOUR_NONE)
 		{
 			iBest = iScore;
@@ -137,13 +149,13 @@ bool CCityBehaviour::FindMugging(SCrime* psDest)
 // Everybody who'd do something of the kind now.  No visitor does, here or gone home.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindProne(CArrayTemplate<uint16>* pauiDest)
+void CCityCrimes::FindProne(CArrayTemplate<uint16>* pauiDest)
 {
 	uint16	uiWho;
 
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((GetProneness(uiWho) != 0) && (mcVisitors.Find(uiWho) == NULL) && !IsOutOfReach(uiWho) && !IsShutIn(uiWho))
+		if ((GetProneness(uiWho) != 0) && (mpcPeople->GetVisitors()->Find(uiWho) == NULL) && !mpcPeople->IsOutOfReach(uiWho) && !mpcPeople->IsShutIn(uiWho))
 		{
 			pauiDest->Add(&uiWho);
 		}
@@ -157,7 +169,7 @@ void CCityBehaviour::FindProne(CArrayTemplate<uint16>* pauiDest)
 // already.  BEHAVIOUR_NONE if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint16>* pauiProne)
+uint16 CCityCrimes::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint16>* pauiProne)
 {
 	SInt32Vec2	sCell;
 	uint16		uiBy;
@@ -168,7 +180,7 @@ uint16 CCityBehaviour::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint
 	int32		iScore;
 	int32		iBest;
 
-	sCell = GetWhereabouts(uiWho);
+	sCell = mpcPeople->GetWhereabouts(uiWho);
 	uiBest = BEHAVIOUR_NONE;
 	iBest = INT32_MIN;
 	for (ui = 0; ui < pauiProne->NumElements(); ui++)
@@ -178,14 +190,14 @@ uint16 CCityBehaviour::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sCell, GetWhereabouts(uiBy));
-		iMinutes = (iFar * WALK_CELL_TICKS + TICKS_IN_MINUTE - 1) / TICKS_IN_MINUTE + (IsHome(uiBy) ? MUG_GOES_OUT : 0);
+		iFar = GetCellsApart(sCell, mpcPeople->GetWhereabouts(uiBy));
+		iMinutes = (iFar * WALK_CELL_TICKS + TICKS_IN_MINUTE - 1) / TICKS_IN_MINUTE + (mpcPeople->IsHome(uiBy) ? MUG_GOES_OUT : 0);
 		if ((iFar > MUG_COMES) || (iMinutes >= iLeft))
 		{
 			continue;
 		}
 		iScore = (int32)GetProneness(uiBy) * MUG_PRONE - iMinutes;
-		if ((iScore > iBest) && ((int32)GetDistance(uiBy, GetPlace(uiBy), GetPlace(uiWho)) < iLeft))		//By the streets it may be a long way round.
+		if ((iScore > iBest) && ((int32)mpcPeople->GetDistance(uiBy, mpcPeople->GetPlace(uiBy), mpcPeople->GetPlace(uiWho)) < iLeft))		//By the streets it may be a long way round.
 		{
 			iBest = iScore;
 			uiBest = uiBy;
@@ -200,13 +212,13 @@ uint16 CCityBehaviour::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint
 // Whether somebody's at one of that kind there already, or on their way to it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCrimeAt(uint8 uiKind, uint16 uiWhat)
+bool CCityCrimes::IsAt(uint8 uiKind, uint16 uiWhat)
 {
 	size	ui;
 
-	for (ui = 0; ui < NumCrimes(); ui++)
+	for (ui = 0; ui < Num(); ui++)
 	{
-		if ((GetCrime(ui)->uiKind == uiKind) && (GetCrime(ui)->uiWhat == uiWhat))
+		if ((Get(ui)->uiKind == uiKind) && (Get(ui)->uiWhat == uiWhat))
 		{
 			return true;
 		}
@@ -220,4 +232,4 @@ bool CCityBehaviour::IsCrimeAt(uint8 uiKind, uint16 uiWhat)
 // Gangs that aren't free are paid for out of their family's front, and pay for what they ask of shops.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::AskProtection(SCrime* psCrime) { return mcProtection.AskProtection(psCrime); }
+bool CCityCrimes::AskProtection(SCrime* psCrime) { return mpcPeople->GetProtection()->AskProtection(psCrime); }

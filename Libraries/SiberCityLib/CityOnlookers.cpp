@@ -475,12 +475,12 @@ uint8 CCityBehaviour::FindShuns(uint16 uiWho)
 	bool	bDark;
 	bool	bTimid;
 
-	if (mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho) || ((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) && !FeelsUnsafe(uiWho)))
+	if (mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho) || ((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) && !GetCrimes()->FeelsUnsafe(uiWho)))
 	{
 		return 0;
 	}
 	bDark = IsDark();
-	bTimid = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second) || (GetCreature(uiWho)->uiAge == CAG_Child) || FeelsUnsafe(uiWho);
+	bTimid = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second) || (GetCreature(uiWho)->uiAge == CAG_Child) || GetCrimes()->FeelsUnsafe(uiWho);
 	if (bDark)
 	{
 		return (uint8)(bTimid ? SHUNS_TIMID_DARK : SHUNS_DARK);

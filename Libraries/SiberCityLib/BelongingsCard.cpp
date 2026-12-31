@@ -557,7 +557,7 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			cLost.AddPhrase(szText.Text(), pcPeople, pcItems->GetOwner(uiItem));
 			szText.Kill();
 		}
-		psStolen = pcPeople->FindStolen(uiItem);
+		psStolen = pcPeople->GetStealing()->Find(uiItem);
 		if (psStolen != NULL)
 		{
 			szText.Init("Has ");

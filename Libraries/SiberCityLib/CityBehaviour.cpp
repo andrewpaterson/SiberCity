@@ -134,6 +134,9 @@ void CCityBehaviour::NewTopics(void)
 	mpcLosing = NewMalloc<CCityLosing>();
 	mpcWork = NewMalloc<CCityWork>();
 	mpcCases = NewMalloc<CCityCases>();
+	mpcCrimes = NewMalloc<CCityCrimes>();
+	mpcBurglaries = NewMalloc<CCityBurglaries>();
+	mpcJobs = NewMalloc<CCityJobs>();
 	CPersonWorld::NewTopics();
 }
 
@@ -465,6 +468,9 @@ CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
 CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mpcLosing; }
 CCityWork* CCityBehaviour::GetWork(void) { return (CCityWork*)mpcWork; }
 CCityCases* CCityBehaviour::GetCases(void) { return (CCityCases*)mpcCases; }
+CCityCrimes* CCityBehaviour::GetCrimes(void) { return (CCityCrimes*)mpcCrimes; }
+CCityBurglaries* CCityBehaviour::GetBurglaries(void) { return (CCityBurglaries*)mpcBurglaries; }
+CCityJobs* CCityBehaviour::GetJobs(void) { return (CCityJobs*)mpcJobs; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -1219,7 +1225,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		mpSteps->Get(uiWho)->sPlace = sTo;		//They're in the queue already.
 	}
 	psStep = mpSteps->GetStep(this, uiWho);
-	mcWalkers.SetRunning(uiWho, (psStep != NULL) && (((psStep->uiPose & CREATURE_LEGS) == CPO_Running) || IsRunAfter(uiWho)));
+	mcWalkers.SetRunning(uiWho, (psStep != NULL) && (((psStep->uiPose & CREATURE_LEGS) == CPO_Running) || GetStealing()->IsRunAfter(uiWho)));
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.Get(uiWho)->sGoal.Is(sTo))
@@ -1255,7 +1261,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		mcWalkers.SetVia(uiWho, sVia);
 	}
 	sClimb.Init();
-	if (bGoing && FindClimbOf(uiWho, sFrom, sTo, &sClimb))
+	if (bGoing && GetBurglaries()->FindClimbOf(uiWho, sFrom, sTo, &sClimb))
 	{
 		mcWalkers.SetClimb(uiWho, &sClimb);
 	}
@@ -2059,14 +2065,14 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_ByJob:
 	case PAT_InJob:
 	case PAT_JobCar:
-		return FindForJob(uiWho, uiAt, psAt);
+		return GetJobs()->FindForJob(uiWho, uiAt, psAt);
 	case PAT_GetAway:
-		return FindForGetaway(uiWho, uiAt, psAt);
+		return GetJobs()->FindForGetaway(uiWho, uiAt, psAt);
 	case PAT_Back:
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
-		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideFor(FindCrimeBy(uiWho)) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetBurglaries()->GetOutsideFor(GetCrimes()->FindBy(uiWho)) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
 		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;

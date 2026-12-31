@@ -162,7 +162,7 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return eOwn;
 	}
-	if (HasBrokenIn(uiWho, uiUnit))
+	if (GetBurglaries()->HasBrokenIn(uiWho, uiUnit))
 	{
 		return KD_BrokeIn;
 	}

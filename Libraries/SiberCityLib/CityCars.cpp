@@ -564,7 +564,7 @@ void CCityBehaviour::Tow(uint16 uiVehicle, uint16 uiTo)
 // What's to do with stolen cars, CStolenCars has.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::StartCar(SCrime* psCrime) { return mcStolenCars.StartCar(psCrime); }
+uint8 CCityCrimes::StartCar(SCrime* psCrime) { return mpcPeople->GetStolenCars()->StartCar(psCrime); }
 bool CCityBehaviour::IsCarToFetch(uint16 uiHousehold) { return mcStolenCars.IsCarToFetch(uiHousehold); }
 bool CCityBehaviour::TakeCarBack(uint16 uiWho) { return mcStolenCars.TakeCarBack(uiWho); }
 

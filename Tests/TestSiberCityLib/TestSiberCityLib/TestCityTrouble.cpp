@@ -64,7 +64,7 @@ static uint16 FindPocketNear(CCityBehaviour* pcPeople, uint16 uiWho)
 	sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
 	for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther != uiWho) && (pcPeople->GetPerson(uiOther)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold) && (GetCellsApart(sCell, GetPlaceCell(pcPeople->GetPlace(uiOther))) <= ROB_FAR) && pcPeople->MayBeRobbed(uiOther))
+		if ((uiOther != uiWho) && (pcPeople->GetPerson(uiOther)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold) && (GetCellsApart(sCell, GetPlaceCell(pcPeople->GetPlace(uiOther))) <= ROB_FAR) && pcPeople->GetCrimes()->MayBeRobbed(uiOther))
 		{
 			return uiOther;
 		}

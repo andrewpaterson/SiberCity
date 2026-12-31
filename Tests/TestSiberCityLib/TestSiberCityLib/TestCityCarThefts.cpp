@@ -61,7 +61,7 @@ struct STestCars
 // Whether whoever stole it is still at that.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsStealing(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeople->FindCrimeBy(uiWho) != NULL) && (pcPeople->FindCrimeBy(uiWho)->uiKind == CRM_CarTheft); }
+static bool IsStealing(CCityBehaviour* pcPeople, uint16 uiWho) { return (pcPeople->GetCrimes()->FindBy(uiWho) != NULL) && (pcPeople->GetCrimes()->FindBy(uiWho)->uiKind == CRM_CarTheft); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -85,7 +85,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 	pcPeople = pSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
 	sCrime.Init(CRM_CarTheft);
-	for (iMinute = 0; (iMinute < TEST_CARS_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_CARS_TRIES) && !pcPeople->GetCrimes()->Find(&sCrime); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -94,7 +94,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 		return false;
 	}
 	psVehicle = pcVehicles->Get(sCrime.uiWhat);
-	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	if (psVehicle->uiOwnerKind == VO_Household)
 	{
 		psSeen->iWrong += ((psVehicle->uiOwner != pcPeople->GetPerson(sCrime.uiWho)->uiHousehold) && !pcVehicles->IsTaxi(psVehicle)) ? 0 : 1;
@@ -104,7 +104,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 		psSeen->iWrong += (pcPeople->IsVanToSteal(sCrime.uiWhat) && (pcPeople->GetFamilies()->FindFamilyOf(sCrime.uiWho) != NULL)) ? 0 : 1;
 	}
 	sFrom.Init(pcVehicles->GetPlace(psVehicle->uiPlace)->uiX, pcVehicles->GetPlace(psVehicle->uiPlace)->uiY);
-	pcPeople->BeginCrime(&sCrime);
+	pcPeople->GetCrimes()->Begin(&sCrime);
 	psSeen->iBegun++;
 	bTold = false;
 	bChased = false;

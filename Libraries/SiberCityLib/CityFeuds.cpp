@@ -247,7 +247,7 @@ uint16 CCityFeuds::FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot)
 	iBest = INT32_MIN;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->IsFreeForCrime(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->GetCrimes()->IsFree(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
 		{
 			continue;
 		}
@@ -276,7 +276,7 @@ bool CCityFeuds::FindRevenge(SOwed* psOwed, SCrime* psDest)
 	for (i = -1; i < (int32)mpcPeople->NumWhos(); i++)
 	{
 		uiOn = (i < 0) ? psOwed->uiBy : (uint16)i;
-		if ((mpcPeople->GetGangs()->GetOf(uiOn) != psOwed->uiOf) || mpcPeople->IsAimedAt(uiOn) || !mpcPeople->MayBeRobbed(uiOn) || !mpcPeople->GetWeapons()->MayBeAttacked(uiOn) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOn)) != CITY_NONE) || mpcPeople->IsOutOfReach(uiOn))
+		if ((mpcPeople->GetGangs()->GetOf(uiOn) != psOwed->uiOf) || mpcPeople->GetCrimes()->IsAimedAt(uiOn) || !mpcPeople->GetCrimes()->MayBeRobbed(uiOn) || !mpcPeople->GetWeapons()->MayBeAttacked(uiOn) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOn)) != CITY_NONE) || mpcPeople->IsOutOfReach(uiOn))
 		{
 			continue;
 		}

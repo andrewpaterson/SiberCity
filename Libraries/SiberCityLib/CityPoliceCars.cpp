@@ -226,7 +226,7 @@ uint16 CCityCases::FindFetcher(SPlace sPlace)
 	{
 		uiWho = mpcPeople->GetWork()->Get(uiPost)->uiWho;
 		uiVehicle = mpcPeople->GetVehicles()->GetOfPost(uiPost);
-		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || !mpcPeople->GetWork()->IsWorking(uiWho) || mpcPeople->IsBusyWithLaw(uiWho) || IsSent(uiWho))
+		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || !mpcPeople->GetWork()->IsWorking(uiWho) || mpcPeople->GetCrimes()->IsBusyWithLaw(uiWho) || IsSent(uiWho))
 		{
 			continue;
 		}

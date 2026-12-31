@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 //
 // Robbing a bank: which one a family's gang would, who goes, the car they get away in, the bell and what they get.
+// What a gang goes to somebody's home for is in CityHomeRobberies.cpp.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
@@ -44,10 +45,22 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityJobs::Init(CPersonWorld* pcWorld)
+{
+	CPersonJobs::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the money is: in the vault, or behind the counter if there's no standing in that.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::FindInVault(uint16 uiBank)
+SPlace CCityJobs::FindInVault(uint16 uiBank)
 {
 	SCityHome*	psHome;
 	SCityRoom*	psRoom;
@@ -55,20 +68,20 @@ SPlace CCityBehaviour::FindInVault(uint16 uiBank)
 	size		ui;
 	int32		i;
 
-	psHome = msParts.pcCity->GetRooms()->GetHome(GetArea(uiBank)->uiHome);
+	psHome = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(mpcPeople->GetArea(uiBank)->uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		psRoom = msParts.pcCity->GetRooms()->GetRoom(ui);
+		psRoom = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(ui);
 		for (i = 0; (i < (int32)psRoom->uiWidth * psRoom->uiDepth) && (psRoom->uiKind == RK_Vault); i++)
 		{
 			sPlace = MakeCellPlace(SInt32Vec2(psRoom->uiX + i % psRoom->uiWidth, psRoom->uiY + i / psRoom->uiWidth), psRoom->uiStorey);
-			if ((GetRoomAt(sPlace) == ui) && mcStanding.CanStand(sPlace))
+			if ((mpcPeople->GetRoomAt(sPlace) == ui) && mpcPeople->GetStanding()->CanStand(sPlace))
 			{
 				return sPlace;
 			}
 		}
 	}
-	return GetSpot(GetArea(uiBank)->uiFirstSpot)->sPlace;
+	return mpcPeople->GetSpot(mpcPeople->GetArea(uiBank)->uiFirstSpot)->sPlace;
 }
 
 
@@ -77,7 +90,7 @@ SPlace CCityBehaviour::FindInVault(uint16 uiBank)
 // A family's gang picks a bank that nobody else is after, and one of them goes to look at it for some days.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindBankJob(SJob* psDest)
+bool CCityJobs::FindBankJob(SJob* psDest)
 {
 	CArrayTemplate<uint16>	auiCrew;
 	uint32					uiChance;
@@ -86,36 +99,36 @@ bool CCityBehaviour::FindBankJob(SJob* psDest)
 	uint8					uiGang;
 	size					ui;
 
-	if (GetGangs()->Num() == 0)
+	if (mpcPeople->GetGangs()->Num() == 0)
 	{
 		return false;
 	}
-	uiChance = HashMix32(GetMinuteOfAll() * 6151u + 11);
-	uiGang = (uint8)(uiChance % GetGangs()->Num());
-	uiLeader = GetGangs()->Get(uiGang)->uiLeader;
-	if (!GetFeuds()->IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind != GK_Owned) || (uiLeader == BEHAVIOUR_NONE) || (GetPerson(uiLeader)->uiHousehold == BEHAVIOUR_NONE))
+	uiChance = HashMix32(mpcPeople->GetMinuteOfAll() * 6151u + 11);
+	uiGang = (uint8)(uiChance % mpcPeople->GetGangs()->Num());
+	uiLeader = mpcPeople->GetGangs()->Get(uiGang)->uiLeader;
+	if (!mpcPeople->GetFeuds()->IsGangLeft(uiGang) || (mpcPeople->GetGangs()->Get(uiGang)->uiKind != GK_Owned) || (uiLeader == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiLeader)->uiHousehold == BEHAVIOUR_NONE))
 	{
 		return false;
 	}
-	uiBank = FindShopNear(GetPerson(uiLeader)->uiHousehold, SV_Bank);
-	if ((uiBank == BEHAVIOUR_NONE) || (GetArea(uiBank)->uiHome == CITY_NONE))
+	uiBank = mpcPeople->FindShopNear(mpcPeople->GetPerson(uiLeader)->uiHousehold, SV_Bank);
+	if ((uiBank == BEHAVIOUR_NONE) || (mpcPeople->GetArea(uiBank)->uiHome == CITY_NONE))
 	{
 		return false;
 	}
-	for (ui = 0; ui < NumCrewJobs(); ui++)
+	for (ui = 0; ui < Num(); ui++)
 	{
-		if ((GetCrewJob(ui)->uiKind == CRM_BankRobbery) && ((GetCrewJob(ui)->uiWhat == uiBank) || (GetCrewJob(ui)->uiGang == uiGang)))
+		if ((Get(ui)->uiKind == CRM_BankRobbery) && ((Get(ui)->uiWhat == uiBank) || (Get(ui)->uiGang == uiGang)))
 		{
 			return false;
 		}
 	}
 	auiCrew.Init();
-	FindCrew(uiGang, GetOutsideOf(uiBank), 1, BANK_COMES, BANK_WALKS_MOST, &auiCrew);
+	FindCrew(uiGang, mpcPeople->GetBurglaries()->GetOutsideOf(uiBank), 1, BANK_COMES, BANK_WALKS_MOST, &auiCrew);
 	psDest->Init(CRM_BankRobbery);
 	psDest->uiState = JS_Watched;
 	psDest->uiGang = uiGang;
 	psDest->uiWhat = uiBank;
-	psDest->uiDay = (uint16)(muiDay + BANK_WATCHED_LEAST + (uiChance >> 8) % (BANK_WATCHED_MOST - BANK_WATCHED_LEAST + 1));
+	psDest->uiDay = (uint16)(mpcPeople->GetDay() + BANK_WATCHED_LEAST + (uiChance >> 8) % (BANK_WATCHED_MOST - BANK_WATCHED_LEAST + 1));
 	psDest->sPlace = FindInVault(uiBank);
 	if (auiCrew.NumElements() > 0)
 	{
@@ -131,7 +144,7 @@ bool CCityBehaviour::FindBankJob(SJob* psDest)
 // Somebody's that's parked near whoever is to drive, can be brought to the bank and has room for those who get away in it, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
+uint16 CCityJobs::FindJobCar(uint16 uiDriver, SPlace sBy)
 {
 	uint16	uiTo;
 	uint16	uiVehicle;
@@ -141,19 +154,19 @@ uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
 
 	uiFound = BEHAVIOUR_NONE;
 	iNearest = BANK_CAR_FAR + 1;
-	for (uiVehicle = 0; (uiVehicle < mcVehicles.NumVehicles()) && (mcDrives.GetWays() != NULL); uiVehicle++)
+	for (uiVehicle = 0; (uiVehicle < mpcPeople->GetVehicles()->NumVehicles()) && (mpcPeople->GetDrives()->GetWays() != NULL); uiVehicle++)
 	{
-		if (!mcStolenCars.IsCarToSteal(uiVehicle) || (mcDrives.GetSeats(uiVehicle) <= JOB_CAR_HOLDS))
+		if (!mpcPeople->GetStolenCars()->IsCarToSteal(uiVehicle) || (mpcPeople->GetDrives()->GetSeats(uiVehicle) <= JOB_CAR_HOLDS))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell, GetPlaceCell(GetPlace(uiDriver)));
+		iFar = GetCellsApart(mpcPeople->GetDrives()->GetWays()->GetFoot(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace)->sCell, GetPlaceCell(mpcPeople->GetPlace(uiDriver)));
 		if (iFar >= iNearest)
 		{
 			continue;
 		}
-		uiTo = mcVehicles.FindPlaceFor(uiVehicle, GetPlaceCell(sBy), BANK_CAR_WAITS, false);
-		if ((uiTo != BEHAVIOUR_NONE) && (mcDrives.GetWays()->GetTicks(mcVehicles.Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX))
+		uiTo = mpcPeople->GetVehicles()->FindPlaceFor(uiVehicle, GetPlaceCell(sBy), BANK_CAR_WAITS, false);
+		if ((uiTo != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetWays()->GetTicks(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace, uiTo) != INT32_MAX))
 		{
 			iNearest = iFar;
 			uiFound = uiVehicle;
@@ -168,7 +181,7 @@ uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
 // The best armed goes in first, and three get away in the car with whoever drives it.  Those over that go home by themselves.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindJobCrew(SJob* psJob)
+bool CCityJobs::FindJobCrew(SJob* psJob)
 {
 	static const uint8		auiParts[BANK_CREW_MOST] = { JP_Leads, JP_Covers, JP_Covers, JP_Drives, JP_LooksOut, JP_Covers };
 	CArrayTemplate<uint16>	auiCrew;
@@ -176,14 +189,14 @@ bool CCityBehaviour::FindJobCrew(SJob* psJob)
 	int32					i;
 	bool					bFound;
 
-	sDoor = GetOutsideOf(psJob->uiWhat);
-	if (!IsOpen(psJob->uiWhat, SV_Bank))
+	sDoor = mpcPeople->GetBurglaries()->GetOutsideOf(psJob->uiWhat);
+	if (!mpcPeople->IsOpen(psJob->uiWhat, SV_Bank))
 	{
 		return false;
 	}
 	auiCrew.Init();
-	FindCrew(psJob->uiGang, sDoor, BANK_CREW_LEAST + Random(0, BANK_CREW_MOST - BANK_CREW_LEAST), BANK_COMES, BANK_WALKS_MOST, &auiCrew);
-	bFound = (auiCrew.NumElements() >= BANK_CREW_LEAST) && (GetWeapons()->Get(*auiCrew.Get(0)) >= WE_Pistol);
+	FindCrew(psJob->uiGang, sDoor, BANK_CREW_LEAST + mpcPeople->Random(0, BANK_CREW_MOST - BANK_CREW_LEAST), BANK_COMES, BANK_WALKS_MOST, &auiCrew);
+	bFound = (auiCrew.NumElements() >= BANK_CREW_LEAST) && (mpcPeople->GetWeapons()->Get(*auiCrew.Get(0)) >= WE_Pistol);
 	for (i = 0; (i < (int32)auiCrew.NumElements()) && bFound; i++)
 	{
 		psJob->Add(*auiCrew.Get(i), auiParts[i]);
@@ -199,7 +212,7 @@ bool CCityBehaviour::FindJobCrew(SJob* psJob)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsJobOn(SJob* psJob) { return (psJob->uiKind == CRM_BankRobbery) ? IsOpen(psJob->uiWhat, SV_Bank) : CPersonWorld::IsJobOn(psJob); }
+bool CCityJobs::IsOn(SJob* psJob) { return (psJob->uiKind == CRM_BankRobbery) ? mpcPeople->IsOpen(psJob->uiWhat, SV_Bank) : CPersonJobs::IsOn(psJob); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -207,13 +220,13 @@ bool CCityBehaviour::IsJobOn(SJob* psJob) { return (psJob->uiKind == CRM_BankRob
 // Whoever drives has got it open, and brings it to the bank.  They get away on foot if it won't go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::StartJobCar(uint16 uiWho)
+bool CCityJobs::StartCar(uint16 uiWho)
 {
 	SJob*	psJob;
 	SCrime	sCrime;
 	uint16	uiTo;
 
-	psJob = FindJobOf(uiWho);
+	psJob = FindOf(uiWho);
 	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE))
 	{
 		return psJob != NULL;
@@ -221,8 +234,8 @@ bool CCityBehaviour::StartJobCar(uint16 uiWho)
 	sCrime.Init(CRM_CarTheft);
 	sCrime.uiWho = uiWho;
 	sCrime.uiWhat = psJob->uiCar;
-	uiTo = mcVehicles.FindPlaceFor(psJob->uiCar, GetPlaceCell(GetOutsideOf(psJob->uiWhat)), BANK_CAR_WAITS, false);
-	if ((uiTo == BEHAVIOUR_NONE) || (mcStolenCars.StartCarTo(&sCrime, uiTo) == WI_None))		//It would go to a workshop if it weren't given a place.
+	uiTo = mpcPeople->GetVehicles()->FindPlaceFor(psJob->uiCar, GetPlaceCell(mpcPeople->GetBurglaries()->GetOutsideOf(psJob->uiWhat)), BANK_CAR_WAITS, false);
+	if ((uiTo == BEHAVIOUR_NONE) || (mpcPeople->GetStolenCars()->StartCarTo(&sCrime, uiTo) == WI_None))		//It would go to a workshop if it weren't given a place.
 	{
 		psJob->uiCar = BEHAVIOUR_NONE;
 	}
@@ -235,13 +248,13 @@ bool CCityBehaviour::StartJobCar(uint16 uiWho)
 // The car that whoever drives has, or that the rest get into once it's done.  BEHAVIOUR_NONE for anybody else.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetJobCarOf(uint16 uiWho, bool bDrives)
+uint16 CCityJobs::GetCarOf(uint16 uiWho, bool bDrives)
 {
 	SJob*		psJob;
 	SJobHand*	psHand;
 
-	psJob = FindJobOf(uiWho);
-	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE) || (mcStolenCars.FindCar(psJob->uiCar) == NULL))
+	psJob = FindOf(uiWho);
+	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE) || (mpcPeople->GetStolenCars()->FindCar(psJob->uiCar) == NULL))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -250,7 +263,7 @@ uint16 CCityBehaviour::GetJobCarOf(uint16 uiWho, bool bDrives)
 	{
 		return (psHand->uiPart == JP_Drives) ? psJob->uiCar : (uint16)BEHAVIOUR_NONE;
 	}
-	return ((psJob->uiState == JS_Away) && (psHand < &psJob->asHands[JOB_CAR_HOLDS]) && (mpSteps->Get(uiWho)->uiStep == JOB_STEP_BY_CAR + 1) && (mcDrives.GetState(psJob->uiCar) != DR_None)) ? psJob->uiCar : (uint16)BEHAVIOUR_NONE;
+	return ((psJob->uiState == JS_Away) && (psHand < &psJob->asHands[JOB_CAR_HOLDS]) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep == JOB_STEP_BY_CAR + 1) && (mpcPeople->GetDrives()->GetState(psJob->uiCar) != DR_None)) ? psJob->uiCar : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -259,7 +272,7 @@ uint16 CCityBehaviour::GetJobCarOf(uint16 uiWho, bool bDrives)
 // Whoever drives is at the wheel, or about to be.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCarForJob(SJob* psJob) { return (mcDrives.GetState(psJob->uiCar) == DR_Taken) || (mcDrives.GetState(psJob->uiCar) == DR_Driving); }
+bool CCityJobs::IsCarFor(SJob* psJob) { return (mpcPeople->GetDrives()->GetState(psJob->uiCar) == DR_Taken) || (mpcPeople->GetDrives()->GetState(psJob->uiCar) == DR_Driving); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -267,17 +280,17 @@ bool CCityBehaviour::IsCarForJob(SJob* psJob) { return (mcDrives.GetState(psJob-
 // Whether somebody who's to get into a car with them hasn't set out for it yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCrewComing(uint16 uiDriver)
+bool CCityJobs::IsCrewComing(uint16 uiDriver)
 {
 	SJob*	psJob;
 	uint16	uiWho;
 	size	ui;
 
-	psJob = (GetTaskOf(uiDriver) == PTA_JobDrive) ? FindJobOf(uiDriver) : NULL;
+	psJob = (mpcPeople->GetTaskOf(uiDriver) == PTA_JobDrive) ? FindOf(uiDriver) : NULL;
 	for (ui = 0; (psJob != NULL) && (ui < JOB_CAR_HOLDS); ui++)
 	{
 		uiWho = psJob->asHands[ui].uiWho;
-		if ((uiWho != BEHAVIOUR_NONE) && (GetTaskOf(uiWho) == PTA_Job) && (mpSteps->Get(uiWho)->uiStep == JOB_STEP_BY_CAR))
+		if ((uiWho != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep == JOB_STEP_BY_CAR))
 		{
 			return true;
 		}
@@ -291,7 +304,7 @@ bool CCityBehaviour::IsCrewComing(uint16 uiDriver)
 // By the car, then where it's driven, or home for whoever isn't in one.  Without one whoever drives only waits by the bank.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
+bool CCityJobs::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 {
 	SJob*		psJob;
 	SStolenCar*	psCar;
@@ -299,27 +312,27 @@ bool CCityBehaviour::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	uint16		uiPlace;
 	bool		bCar;
 
-	psJob = FindJobOf(uiWho);
+	psJob = FindOf(uiWho);
 	psHand = (psJob != NULL) ? psJob->Find(uiWho) : NULL;
-	bCar = (psHand != NULL) && (psJob->uiCar != BEHAVIOUR_NONE) && (mcDrives.GetWays() != NULL) && ((psHand->uiPart == JP_Drives) || (psHand < &psJob->asHands[JOB_CAR_HOLDS]));
-	psCar = bCar ? mcStolenCars.FindCar(psJob->uiCar) : NULL;
+	bCar = (psHand != NULL) && (psJob->uiCar != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetWays() != NULL) && ((psHand->uiPart == JP_Drives) || (psHand < &psJob->asHands[JOB_CAR_HOLDS]));
+	psCar = bCar ? mpcPeople->GetStolenCars()->FindCar(psJob->uiCar) : NULL;
 	bCar = bCar && ((psJob->uiState != JS_Away) || ((psCar != NULL) && (psJob->GetHand(JP_Drives) != BEHAVIOUR_NONE)));
 	if ((uiAt == PAT_JobCar) && !bCar)
 	{
-		psAt->sPlace = GetPlace(uiWho);
+		psAt->sPlace = mpcPeople->GetPlace(uiWho);
 		return true;
 	}
 	if ((uiAt == PAT_GetAway) && (psJob != NULL) && (psJob->uiState != JS_Away) && (psCar == NULL))
 	{
-		psAt->sPlace = GetOutsideOf(psJob->uiWhat);
+		psAt->sPlace = mpcPeople->GetBurglaries()->GetOutsideOf(psJob->uiWhat);
 		return true;
 	}
 	if ((uiAt == PAT_GetAway) && !bCar)
 	{
-		return FindAt(uiWho, CAT_Home, NULL, psAt);
+		return mpcPeople->FindAt(uiWho, CAT_Home, NULL, psAt);
 	}
-	uiPlace = (uiAt == PAT_JobCar) ? mcVehicles.Get(psJob->uiCar)->uiPlace : psCar->uiTo;
-	psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(uiPlace)->sCell);
+	uiPlace = (uiAt == PAT_JobCar) ? mpcPeople->GetVehicles()->Get(psJob->uiCar)->uiPlace : psCar->uiTo;
+	psAt->sPlace = GetStreetPlace(mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell);
 	return true;
 }
 
@@ -329,7 +342,7 @@ bool CCityBehaviour::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 // Somebody behind the counter presses the bell, and the police know of it at once.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::JobGoesIn(SJob* psJob)
+void CCityJobs::GoesIn(SJob* psJob)
 {
 	size	ui;
 
@@ -337,7 +350,7 @@ void CCityBehaviour::JobGoesIn(SJob* psJob)
 	{
 		if (psJob->asHands[ui].uiWho != BEHAVIOUR_NONE)
 		{
-			GetCases()->AddTold(psJob->asHands[ui].uiWho, BEHAVIOUR_NONE, CK_BankRobbery);
+			mpcPeople->GetCases()->AddTold(psJob->asHands[ui].uiWho, BEHAVIOUR_NONE, CK_BankRobbery);
 		}
 	}
 }
@@ -348,13 +361,13 @@ void CCityBehaviour::JobGoesIn(SJob* psJob)
 // The car's driven somewhere else in the city from there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::JobIsAway(SJob* psJob)
+void CCityJobs::IsAway(SJob* psJob)
 {
 	SStolenCar*	psCar;
 	uint16		uiTo;
 
-	psCar = (psJob->uiCar != BEHAVIOUR_NONE) ? mcStolenCars.FindCar(psJob->uiCar) : NULL;
-	uiTo = (psCar != NULL) ? mcStolenCars.FindJoyRide(psJob->uiCar) : (uint16)BEHAVIOUR_NONE;
+	psCar = (psJob->uiCar != BEHAVIOUR_NONE) ? mpcPeople->GetStolenCars()->FindCar(psJob->uiCar) : NULL;
+	uiTo = (psCar != NULL) ? mpcPeople->GetStolenCars()->FindJoyRide(psJob->uiCar) : (uint16)BEHAVIOUR_NONE;
 	if (uiTo != BEHAVIOUR_NONE)
 	{
 		psCar->uiTo = uiTo;
@@ -367,24 +380,24 @@ void CCityBehaviour::JobIsAway(SJob* psJob)
 // Everybody grown who's in the bank.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindHeldUp(SJob* psJob, CArrayTemplate<uint16>* pauiDest)
+void CCityJobs::FindHeldUp(SJob* psJob, CArrayTemplate<uint16>* pauiDest)
 {
 	uint16	uiWho;
 	uint16	uiRoom;
 
 	if (psJob->uiKind != CRM_BankRobbery)
 	{
-		CPersonWorld::FindHeldUp(psJob, pauiDest);
+		CPersonJobs::FindHeldUp(psJob, pauiDest);
 		return;
 	}
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if (mcWalkers.IsWalking(uiWho) || !MayBeHeldUp(uiWho) || GetWeapons()->IsOnDuty(uiWho))
+		if (mpcPeople->GetWalkers()->IsWalking(uiWho) || !MayBeHeldUp(uiWho) || mpcPeople->GetWeapons()->IsOnDuty(uiWho))
 		{
 			continue;
 		}
-		uiRoom = GetRoomAt(GetPlace(uiWho));
-		if ((uiRoom != CITY_NONE) && (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome == GetArea(psJob->uiWhat)->uiHome))
+		uiRoom = mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho));
+		if ((uiRoom != CITY_NONE) && (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome == mpcPeople->GetArea(psJob->uiWhat)->uiHome))
 		{
 			pauiDest->Add(&uiWho);
 		}
@@ -397,17 +410,17 @@ void CCityBehaviour::FindHeldUp(SJob* psJob, CArrayTemplate<uint16>* pauiDest)
 // What's in the vault is whoever's the bank is, and nobody's savings.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TakeForJob(SJob* psJob)
+void CCityJobs::TakeFor(SJob* psJob)
 {
 	int32	iMoney;
 
 	if (psJob->uiKind != CRM_BankRobbery)
 	{
-		CPersonWorld::TakeForJob(psJob);
+		CPersonJobs::TakeFor(psJob);
 		return;
 	}
-	iMoney = Random(BANK_LOOT_LEAST, BANK_LOOT_MOST);
-	mcMoney.PayPlace(this, psJob->uiWhat, -iMoney);
-	ShareJob(psJob, iMoney);
-	GetCases()->TroubleAt(psJob->sPlace, CK_BankRobbery);
+	iMoney = mpcPeople->Random(BANK_LOOT_LEAST, BANK_LOOT_MOST);
+	mpcPeople->GetMoney()->PayPlace(mpcPeople, psJob->uiWhat, -iMoney);
+	Share(psJob, iMoney);
+	mpcPeople->GetCases()->TroubleAt(psJob->sPlace, CK_BankRobbery);
 }

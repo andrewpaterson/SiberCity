@@ -61,7 +61,7 @@ static SStolenCar* StealOne(CCityBehaviour* pcPeople, uint16 uiWho, bool bVan)
 		sCrime.uiWhat = uiVehicle;
 		sCrime.uiAgainst = pcPeople->GetWhoseCar(uiVehicle);
 		iTries++;
-		if (pcPeople->StartCar(&sCrime) != WI_None)
+		if (pcPeople->GetCrimes()->StartCar(&sCrime) != WI_None)
 		{
 			return pcPeople->GetStolenCars()->FindCar(uiVehicle);
 		}
@@ -169,11 +169,11 @@ static void TestOrnaments(CCityBehaviour* pcPeople)
 	}
 	AssertTrue(uiItem < pcItems->GetItemsEnd());
 	AssertTrue(pcItems->PutIn(uiItem, uiThings));
-	pcPeople->AddStolen(uiItem, uiWho, pcItems->GetOwner(uiItem), BEHAVIOUR_NONE);
+	pcPeople->GetStealing()->Add(uiItem, uiWho, pcItems->GetOwner(uiItem), BEHAVIOUR_NONE);
 	pcPeople->BringOrnaments();
 	AssertInt((int)pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiBoss)->uiHousehold)->uiThings, (int)pcItems->GetWhose(uiItem));
 	AssertInt(uiBoss, pcItems->GetOwner(uiItem));
-	AssertNull(pcPeople->FindStolen(uiItem));
+	AssertNull(pcPeople->GetStealing()->Find(uiItem));
 }
 
 

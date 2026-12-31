@@ -111,8 +111,8 @@ static bool PassOneRevenge(Ptr<CCitySimulation> pSimulation, uint8 uiGang)
 	AssertInt(sOwed.uiOf, pcPeople->GetGangs()->GetOf(sCrime.uiAgainst));
 	AssertTrue((sCrime.uiWith == BEHAVIOUR_NONE) || ((sCrime.uiWith != sCrime.uiWho) && (pcPeople->GetGangs()->GetOf(sCrime.uiWith) == sOwed.uiGang)));
 	sCrime.uiWhat = 0;
-	pcPeople->BeginCrime(&sCrime);
-	for (iMinute = 0; (iMinute < 2 * FEUD_TEST_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	pcPeople->GetCrimes()->Begin(&sCrime);
+	for (iMinute = 0; (iMinute < 2 * FEUD_TEST_WAIT) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}

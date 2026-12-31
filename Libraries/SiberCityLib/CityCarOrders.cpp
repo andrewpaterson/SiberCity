@@ -167,12 +167,12 @@ void CCityBehaviour::BringOrnaments(void)
 	uint16			uiBy;
 	size			ui;
 
-	for (ui = NumStolen(); ui > 0; ui--)
+	for (ui = GetStealing()->Num(); ui > 0; ui--)
 	{
-		psStolen = GetStolen(ui - 1);
+		psStolen = GetStealing()->Get(ui - 1);
 		uiItem = psStolen->uiItem;
 		uiBy = psStolen->uiBy;
-		if ((uiBy == BEHAVIOUR_NONE) || !mpItems->IsItem(uiItem) || !IsOrnament(mpItems->GetState(uiItem)) || !IsAtHomeOf(uiItem, uiBy))
+		if ((uiBy == BEHAVIOUR_NONE) || !mpItems->IsItem(uiItem) || !IsOrnament(mpItems->GetState(uiItem)) || !GetStealing()->IsAtHomeOf(uiItem, uiBy))
 		{
 			continue;
 		}
@@ -184,7 +184,7 @@ void CCityBehaviour::BringOrnaments(void)
 			continue;
 		}
 		mpItems->SetOwner(uiItem, uiBoss);
-		masStolen.RemoveAt(ui - 1);
+		GetStealing()->Drop(uiItem);
 		uiPaid = (uint16)(GetBelongings()->GetWorth(uiItem) / BROUGHT_PART);
 		EarnCash(uiBy, uiPaid, MW_Person);
 		GetGangs()->Get(psFamily->uiGang)->iMoney -= uiPaid;

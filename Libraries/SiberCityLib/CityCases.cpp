@@ -72,7 +72,7 @@ uint16 CCityCases::FindWitness(uint16 uiWho, uint16 uiAgainst)
 
 	if (mpcPeople->GetWalkers()->IsRiding(uiWho) || mpcPeople->GetWalkers()->IsAtPlatform(uiWho))
 	{
-		return mpcPeople->FindWitnessBeside(uiWho, uiAgainst);
+		return mpcPeople->GetCrimes()->FindWitnessBeside(uiWho, uiAgainst);
 	}
 	uiFound = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;

@@ -171,7 +171,7 @@ uint16 CCityProtection::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 	iBest = ASKED_COMES + 1;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->IsFreeForCrime(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->GetCrimes()->IsFree(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
 		{
 			continue;
 		}
@@ -263,14 +263,14 @@ void CCityProtection::NextMinute(void)
 			continue;
 		}
 		bOut = false;
-		for (ui = 0; ui < mpcPeople->NumCrimes(); ui++)
+		for (ui = 0; ui < mpcPeople->GetCrimes()->Num(); ui++)
 		{
-			bOut = bOut || ((mpcPeople->GetCrime(ui)->uiKind == CRM_Protection) && (mpcPeople->GetGangs()->GetOf(mpcPeople->GetCrime(ui)->uiWho) == uiGang));
+			bOut = bOut || ((mpcPeople->GetCrimes()->Get(ui)->uiKind == CRM_Protection) && (mpcPeople->GetGangs()->GetOf(mpcPeople->GetCrimes()->Get(ui)->uiWho) == uiGang));
 		}
 		sCrime.Init(CRM_Protection);
 		if (!bOut && FindProtection(uiGang, &sCrime))
 		{
-			mpcPeople->BeginCrime(&sCrime);
+			mpcPeople->GetCrimes()->Begin(&sCrime);
 		}
 	}
 }

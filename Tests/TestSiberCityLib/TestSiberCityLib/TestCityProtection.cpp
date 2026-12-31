@@ -131,7 +131,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	AssertTrue(pcPeople->GetProtection()->WontPayGang(uiShop));
 	iGang = pcPeople->GetGangs()->Get(0)->iMoney;
 
-	AssertTrue(pcPeople->AskProtection(&sCrime));
+	AssertTrue(pcPeople->GetCrimes()->AskProtection(&sCrime));
 	psShop = pcPeople->GetProtection()->FindProtected(uiShop);
 	AssertInt(1, psShop->uiRefused);
 	AssertFalse(pcPeople->GetProtection()->IsSmashedLately(psShop));
@@ -139,7 +139,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	AssertInt(1000, pcPeople->GetMoney()->GetPlace(uiShop)->iTill);
 	AssertInt(0, CountShopCases(pcPeople));
 
-	AssertTrue(pcPeople->AskProtection(&sCrime));
+	AssertTrue(pcPeople->GetCrimes()->AskProtection(&sCrime));
 	AssertTrue(pcPeople->GetProtection()->IsSmashedLately(psShop));
 	CheckSmashed(pcPeople, uiShop, true);
 	psShop->uiSmashed = (uint16)(psShop->uiSmashed - 7);
@@ -153,7 +153,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	AssertInt(iGang, pcPeople->GetGangs()->Get(0)->iMoney);
 
 	psShop->uiPays = 0;
-	AssertTrue(pcPeople->AskProtection(&sCrime));
+	AssertTrue(pcPeople->GetCrimes()->AskProtection(&sCrime));
 	AssertFalse(pcPeople->GetProtection()->WontPayGang(uiShop));
 	AssertInt(0, psShop->uiPaid);
 
@@ -161,7 +161,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	iAll = CountMoney(pcPeople);
 	sCrime.uiWho = pcPeople->GetGangs()->Get(0)->uiLeader;
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_Second);
-	if (pcPeople->AskProtection(&sCrime))		//The keeper may have run.
+	if (pcPeople->GetCrimes()->AskProtection(&sCrime))		//The keeper may have run.
 	{
 		AssertInt(1, psShop->uiPaid);
 		AssertTrue(pcPeople->GetGangs()->Get(0)->iMoney > iGang);
@@ -195,9 +195,9 @@ static void TestRounds(CCity* pcCity)
 	for (iMinute = 0; iMinute < 9 * 60; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		for (ui = 0; ui < pcPeople->NumCrimes(); ui++)
+		for (ui = 0; ui < pcPeople->GetCrimes()->Num(); ui++)
 		{
-			psCrime = pcPeople->GetCrime(ui);
+			psCrime = pcPeople->GetCrimes()->Get(ui);
 			if (psCrime->uiKind == CRM_Protection)
 			{
 				iWrong += (pcPeople->GetGangs()->GetOf(psCrime->uiWho) == pcPeople->GetGangs()->GetAt(pcPeople->GetParts()->pcHomes->GetShopDoor(psCrime->uiWhat))) ? 0 : 1;

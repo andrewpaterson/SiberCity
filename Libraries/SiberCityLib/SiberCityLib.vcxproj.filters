@@ -759,9 +759,6 @@
     <ClCompile Include="GivenLifts.cpp">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClCompile>
-    <ClCompile Include="CityBankJobs.cpp">
-      <Filter>Source\Behaviour\Crime</Filter>
-    </ClCompile>
     <ClCompile Include="CityBurglaries.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
@@ -778,6 +775,9 @@
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityHomeRobberies.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityJobs.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityLaw.cpp">
@@ -1505,10 +1505,19 @@
     <ClInclude Include="GivenLifts.h">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClInclude>
+    <ClInclude Include="CityBurglaries.h">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
     <ClInclude Include="CityCarThefts.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityCases.h">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
+    <ClInclude Include="CityCrimes.h">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
+    <ClInclude Include="CityJobs.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityPrison.h">

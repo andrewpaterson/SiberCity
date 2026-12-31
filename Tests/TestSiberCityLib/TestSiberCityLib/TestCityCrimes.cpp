@@ -113,7 +113,7 @@ static bool PassMugging(Ptr<CCitySimulation> pSimulation, bool bWatched, STestMu
 
 	pcPeople = pSimulation->GetBehaviour();
 	sCrime.Init(CRM_Mugging);
-	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->GetCrimes()->Find(&sCrime); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -121,14 +121,14 @@ static bool PassMugging(Ptr<CCitySimulation> pSimulation, bool bWatched, STestMu
 	{
 		return false;
 	}
-	psSeen->iWrong += (pcPeople->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown)) ? 0 : 1;
-	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += (pcPeople->GetCrimes()->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	psSeen->iWrong += (pcPeople->GetPerson(sCrime.uiWho)->uiHousehold != pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold) ? 0 : 1;
-	pcPeople->BeginCrime(&sCrime);
+	pcPeople->GetCrimes()->Begin(&sCrime);
 	psSeen->iBegun++;
 	bStood = false;
 	sBefore = GetCellOf(pcPeople, sCrime.uiAgainst);
-	for (iMinute = 0; (iMinute < TEST_MUG_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_MUG_WAIT) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL); iMinute++)
 	{
 		pcPeople->SetShown(bWatched ? sBefore : SInt32Vec2(0, 0), bWatched ? TEST_MUG_SEEN : 0);
 		TickMinutes(&pSimulation, 1);
@@ -142,7 +142,7 @@ static bool PassMugging(Ptr<CCitySimulation> pSimulation, bool bWatched, STestMu
 		bStood = bStands;
 		sBefore = sNow;
 	}
-	psSeen->iRobbed += pcPeople->IsRobbedLately(sCrime.uiAgainst) ? 1 : 0;
+	psSeen->iRobbed += pcPeople->GetCrimes()->IsRobbedLately(sCrime.uiAgainst) ? 1 : 0;
 	return true;
 }
 
@@ -183,9 +183,9 @@ static uint32 FindTakenFrom(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiSho
 	SStolenThing*	psStolen;
 	size			ui;
 
-	for (ui = 0; ui < pcPeople->NumStolen(); ui++)
+	for (ui = 0; ui < pcPeople->GetStealing()->Num(); ui++)
 	{
-		psStolen = pcPeople->GetStolen(ui);
+		psStolen = pcPeople->GetStealing()->Get(ui);
 		if ((psStolen->uiBy == uiWho) && (psStolen->uiShop == uiShop))
 		{
 			return psStolen->uiItem;
@@ -212,7 +212,7 @@ static bool PassShopTheft(Ptr<CCitySimulation> pSimulation, bool bWatched, STest
 
 	pcPeople = pSimulation->GetBehaviour();
 	sCrime.Init(CRM_ShopTheft);
-	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->GetCrimes()->Find(&sCrime); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -220,17 +220,17 @@ static bool PassShopTheft(Ptr<CCitySimulation> pSimulation, bool bWatched, STest
 	{
 		return false;
 	}
-	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	psSeen->iWrong += (pcPeople->FindKeeper(&sCrime, &bGuard) != BEHAVIOUR_NONE) ? 0 : 1;
-	pcPeople->BeginCrime(&sCrime);
+	pcPeople->GetCrimes()->Begin(&sCrime);
 	psSeen->iBegun++;
 	bTook = false;
 	bChased = false;
-	for (iMinute = 0; (iMinute < TEST_THEFT_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_THEFT_WAIT) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL); iMinute++)
 	{
 		pcPeople->SetShown(bWatched ? GetCellOf(pcPeople, sCrime.uiWho) : SInt32Vec2(0, 0), bWatched ? TEST_MUG_SEEN : 0);
 		TickMinutes(&pSimulation, 1);
-		bChased = bChased || pcPeople->IsRunAfter(sCrime.uiWho);
+		bChased = bChased || pcPeople->GetStealing()->IsRunAfter(sCrime.uiWho);
 		bTook = bTook || bChased || (FindTakenFrom(pcPeople, sCrime.uiWho, sCrime.uiWhat) != ITEM_NONE) || (pcPeople->GetItems()->FindCarried(sCrime.uiWho, PIT_Bag) != ITEM_NONE);
 	}
 	psSeen->iTaken += bTook ? 1 : 0;
@@ -286,9 +286,9 @@ static int32 CountStolenBy(CCityBehaviour* pcPeople, uint16 uiWho)
 	int32	iStolen;
 
 	iStolen = 0;
-	for (ui = 0; ui < pcPeople->NumStolen(); ui++)
+	for (ui = 0; ui < pcPeople->GetStealing()->Num(); ui++)
 	{
-		iStolen += (pcPeople->GetStolen(ui)->uiBy == uiWho) ? 1 : 0;
+		iStolen += (pcPeople->GetStealing()->Get(ui)->uiBy == uiWho) ? 1 : 0;
 	}
 	return iStolen;
 }
@@ -312,7 +312,7 @@ static bool PassBurglary(Ptr<CCitySimulation> pSimulation, bool bWatched, STestB
 
 	pcPeople = pSimulation->GetBehaviour();
 	sCrime.Init(CRM_Burglary);
-	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->FindCrime(&sCrime); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_MUG_TRIES) && !pcPeople->GetCrimes()->Find(&sCrime); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
 	}
@@ -321,26 +321,26 @@ static bool PassBurglary(Ptr<CCitySimulation> pSimulation, bool bWatched, STestB
 		return false;
 	}
 	uiUnit = pSimulation->GetHomes()->GetArea(sCrime.uiWhat)->uiHome;
-	psSeen->iWrong += ((pcPeople->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
+	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	psSeen->iWrong += ((sCrime.uiWith != sCrime.uiWho) && (sCrime.uiAgainst != sCrime.uiWho)) ? 0 : 1;
-	psSeen->iWrong += ((sCrime.uiAgainst == BEHAVIOUR_NONE) || pcPeople->IsEverybodyOut(pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold)) ? 0 : 1;
+	psSeen->iWrong += ((sCrime.uiAgainst == BEHAVIOUR_NONE) || pcPeople->GetBurglaries()->IsEverybodyOut(pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold)) ? 0 : 1;
 	iBefore = CountStolenBy(pcPeople, sCrime.uiWho);
-	pcPeople->BeginCrime(&sCrime);
+	pcPeople->GetCrimes()->Begin(&sCrime);
 	psSeen->iBegun++;
 	psSeen->iWith += (sCrime.uiWith != BEHAVIOUR_NONE) ? 1 : 0;
 	bIn = false;
 	bLooked = false;
-	for (iMinute = 0; (iMinute < TEST_BURGLE_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	for (iMinute = 0; (iMinute < TEST_BURGLE_WAIT) && (pcPeople->GetCrimes()->FindBy(sCrime.uiWho) != NULL); iMinute++)
 	{
 		pcPeople->SetShown(bWatched ? GetCellOf(pcPeople, sCrime.uiWho) : SInt32Vec2(0, 0), bWatched ? TEST_MUG_SEEN : 0);
 		TickMinutes(&pSimulation, 1);
-		psCrime = pcPeople->FindCrimeBy(sCrime.uiWho);
+		psCrime = pcPeople->GetCrimes()->FindBy(sCrime.uiWho);
 		if ((psCrime == NULL) || (psCrime->uiState != CRS_At))
 		{
 			continue;
 		}
 		bIn = true;
-		bLooked = bLooked || pcPeople->IsLookingOut(psCrime);
+		bLooked = bLooked || pcPeople->GetBurglaries()->IsLookingOut(psCrime);
 		psSeen->iWrong += pcPeople->KnowsCode(sCrime.uiWho, uiUnit) ? 0 : 1;
 		psSeen->iKnocked += (pcPeople->GetWalkers()->IsWalking(sCrime.uiWho) && (pcPeople->GetWalkers()->Get(sCrime.uiWho)->uiKnocked > 0)) ? 1 : 0;
 	}
@@ -373,9 +373,9 @@ static void TestBurglaries(CCity* pcCity)
 	}
 	TickMinutes(&pSimulation, 8 * 60);
 	iFound = 0;
-	for (ui = 0; ui < pcPeople->NumRobbed(); ui++)
+	for (ui = 0; ui < pcPeople->GetCrimes()->NumRobbed(); ui++)
 	{
-		iFound += ((pcPeople->GetRobbed(ui)->uiKind == CRM_Burglary) && (pcPeople->GetRobbed(ui)->uiHow == WI_None)) ? 1 : 0;
+		iFound += ((pcPeople->GetCrimes()->GetRobbed(ui)->uiKind == CRM_Burglary) && (pcPeople->GetCrimes()->GetRobbed(ui)->uiHow == WI_None)) ? 1 : 0;
 	}
 	gcLogger.Info2("Of ", IntToString(sSeen.iBegun), " burglaries ", IntToString(sSeen.iIn), " got in and ", IntToString(sSeen.iTaken), " took something, ", IntToString(sSeen.iLooked), " of ", IntToString(sSeen.iWith), " had the look-out there, and ", IntToString(iFound), " people know they were burgled", NULL);
 	AssertInt(TEST_BURGLARIES, sSeen.iBegun);

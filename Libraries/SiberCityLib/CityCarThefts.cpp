@@ -112,9 +112,9 @@ uint16 CStolenCars::GetCarTakenBy(uint16 uiWho)
 
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_JobDrive)
 	{
-		return mpcPeople->GetJobCarOf(uiWho, true);
+		return mpcPeople->GetJobs()->GetCarOf(uiWho, true);
 	}
-	psCrime = (mpcPeople->GetTaskOf(uiWho) == PTA_StealCar) ? mpcPeople->FindCrimeBy(uiWho) : NULL;
+	psCrime = (mpcPeople->GetTaskOf(uiWho) == PTA_StealCar) ? mpcPeople->GetCrimes()->FindBy(uiWho) : NULL;
 	return ((psCrime != NULL) && (psCrime->uiKind == CRM_CarTheft) && (psCrime->uiState == CRS_At) && (FindCar(psCrime->uiWhat) != NULL)) ? psCrime->uiWhat : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -134,12 +134,12 @@ bool CStolenCars::IsCarToSteal(uint16 uiVehicle)
 	{
 		return false;
 	}
-	if (mpcPeople->IsCrimeAt(CRM_CarTheft, uiVehicle))
+	if (mpcPeople->GetCrimes()->IsAt(CRM_CarTheft, uiVehicle))
 	{
 		return false;
 	}
 	uiFirst = mpcPeople->GetWhoseCar(uiVehicle);
-	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->IsRobbedLately(uiFirst) && (mpcPeople->GetGrief()->GetSadness(uiFirst) == 0);
+	return (uiFirst != BEHAVIOUR_NONE) && !mpcPeople->GetCrimes()->IsRobbedLately(uiFirst) && (mpcPeople->GetGrief()->GetSadness(uiFirst) == 0);
 }
 
 
@@ -166,7 +166,7 @@ bool CStolenCars::FindCarTheft(SCrime* psDest)
 	}
 	bDark = mpcPeople->IsDark();
 	auiProne.Init();
-	mpcPeople->FindProne(&auiProne);
+	mpcPeople->GetCrimes()->FindProne(&auiProne);
 	iBest = INT32_MIN;
 	for (uiVehicle = 0; uiVehicle < mpcPeople->GetVehicles()->NumVehicles(); uiVehicle++)
 	{
@@ -181,7 +181,7 @@ bool CStolenCars::FindCarTheft(SCrime* psDest)
 			continue;
 		}
 		sPlace = GetStreetPlace(sCell);
-		uiBy = mpcPeople->FindShopThief(sPlace, &auiProne);
+		uiBy = mpcPeople->GetCrimes()->FindShopThief(sPlace, &auiProne);
 		bVan = mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwnerKind == VO_Work;
 		if ((uiBy != BEHAVIOUR_NONE) && (bVan ? (mpcPeople->FindWorkshopPlace(uiBy, uiVehicle) != BEHAVIOUR_NONE) : (mpcPeople->GetPerson(uiBy)->uiHousehold != mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwner)))
 		{
@@ -314,7 +314,7 @@ void CStolenCars::NextMinute(void)
 			}
 			psCar->uiState = SC_Missed;
 			psCar->uiSince = mpcPeople->GetNow();
-			mpcPeople->AddRobbed(uiFirst, CRM_CarTheft);
+			mpcPeople->GetCrimes()->AddRobbed(uiFirst, CRM_CarTheft);
 		}
 		else if ((psCar->uiState == SC_Missed) && (psCar->uiGang != GANG_NONE) && !bCaught)
 		{
@@ -482,7 +482,7 @@ void CStolenCars::Tick(void)
 		{
 			uiWho = mpcPeople->GetWalkers()->GetWalking(uiWalking);
 			sFeet.Init(mpcPeople->GetWalkers()->Get(uiWho)->sPlace.x, mpcPeople->GetWalkers()->Get(uiWho)->sPlace.y);
-			if ((Greater(abs(sFeet.x - psVehicle->sPlace.x), abs(sFeet.y - psVehicle->sPlace.y)) <= RUN_OVER_NEAR) && (uiWho != psCar->uiBy) && mpcPeople->IsInStreet(uiWho) && mpcPeople->MayBeRobbed(uiWho) && mpcPeople->GetHurt()->CanGoDown(uiWho) && mpcPeople->GetHurt()->GoDown(uiWho, HB_Vehicle))
+			if ((Greater(abs(sFeet.x - psVehicle->sPlace.x), abs(sFeet.y - psVehicle->sPlace.y)) <= RUN_OVER_NEAR) && (uiWho != psCar->uiBy) && mpcPeople->IsInStreet(uiWho) && mpcPeople->GetCrimes()->MayBeRobbed(uiWho) && mpcPeople->GetHurt()->CanGoDown(uiWho) && mpcPeople->GetHurt()->GoDown(uiWho, HB_Vehicle))
 			{
 				break;
 			}

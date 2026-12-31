@@ -51,7 +51,7 @@ uint16 CCityBehaviour::FindDetective(SPlace sTo)
 	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
 		psPost = GetWork()->Get(uiPost);
-		if ((psPost->uiWho == BEHAVIOUR_NONE) || !GetWork()->IsWorking(psPost->uiWho) || !(IsDetective(psPost) || (psPost->uiDress == PDR_Police)) || IsBusyWithLaw(psPost->uiWho) || (GetTaskOf(psPost->uiWho) == PTA_AskRound))
+		if ((psPost->uiWho == BEHAVIOUR_NONE) || !GetWork()->IsWorking(psPost->uiWho) || !(IsDetective(psPost) || (psPost->uiDress == PDR_Police)) || GetCrimes()->IsBusyWithLaw(psPost->uiWho) || (GetTaskOf(psPost->uiWho) == PTA_AskRound))
 		{
 			continue;
 		}
