@@ -1396,7 +1396,7 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 	int32				iStep;
 
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
-	if (!IsWallAt(x, y, eSide) || (GetThingSize(uiProp, (uint8)eSide).x * GetThingSize(uiProp, (uint8)eSide).y > 1))
+	if (!IsWallAt(x, y, eSide) || (IsHungUp(uiProp) && IsBarsAt(x, y, eSide)) || (GetThingSize(uiProp, (uint8)eSide).x * GetThingSize(uiProp, (uint8)eSide).y > 1))
 	{
 		return;
 	}
@@ -1539,7 +1539,7 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	sSize = psShape->asSizes[uiTurn];
 	bNear = IsSeenSide(uiTurn);
 	bTall = psShape->iHeight + psShape->iHomeHeight - PROP_FOOT > TALL_THING;
-	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - (bNear ? (bTall ? 70 : 25) : 0);
+	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - (bNear ? (IsHungUp(uiProp) ? 140 : (bTall ? 70 : 25)) : 0);	//What hangs on a near wall is seen from behind, with no wall there when it's cut away.
 
 	iWorth += (CountEnds(sCorner, sSize, uiTurn) > 0) ? (((eHow == FU_Corner) || (eHow == FU_Line)) ? 80 : 20) : 0;
 	if (masThings.IsEmpty() || ((eHow != FU_Beside) && (eHow != FU_Opposite)))
@@ -1974,6 +1974,28 @@ bool CRoomFurnisher::IsWallAt(int32 x, int32 y, ECitySide eSide)
 	sStep = GetSideStep(eSide);
 	return IsStripFilled(x, y, eSide) || (!mcFloor.IsInRoom(x + sStep.x, y + sStep.y) && (mpcRooms->GetWall(x, y, mcFloor.GetRoom()->uiStorey, eSide) == ROOM_WALL_WHOLE));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the wall there is a cell's bars, on whichever side of it they are: nothing can hang on them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsBarsAt(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+
+	sStep = GetSideStep(eSide);
+	return (mcFloor.GetSideKind(x, y, eSide) == FK_CellBars) || (mcFloor.GetSideKind(x + sStep.x, y + sStep.y, GetOppositeSide(eSide)) == FK_CellBars);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Off the floor, so that only the wall holds it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsHungUp(uint16 uiProp) { return mpcGrid->GetPropTable()->Get(uiProp)->iHomeHeight > PROP_FOOT; }
 
 
 //////////////////////////////////////////////////////////////////////////

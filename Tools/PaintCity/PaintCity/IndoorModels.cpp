@@ -2124,6 +2124,7 @@ static void MakeTallyMarks(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On a plate that's screwed to the wall, under a hood.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeCellLamp(CModels* pcModels)
@@ -2143,9 +2144,9 @@ static void MakeCellLamp(CModels* pcModels)
 		szName.Append(szKind);
 		pcModel = pcModels->Add(szName.Text());
 		szName.Kill();
-		pcModel->Box(0, 0, 9, 1.8, .7, 10.6, gsInk, FK_StreetLamp);
-		pcModel->Ball(SPoint(.9, .8, 9.8), .5, sColour, FK_StreetLamp)->Keep();
-		pcModel->Wire(SPoint(.9, .3, 10.6), SPoint(.9, .3, 13), gsSteel, FK_Air, 2);
+		pcModel->Box(0, 0, 8.6, 1.8, .25, 11, gsSteel, FK_StreetLamp);
+		pcModel->Box(.2, .25, 10.3, 1.6, .95, 10.7, gsInk, FK_StreetLamp);
+		pcModel->Ball(SPoint(.9, .6, 9.7), .5, sColour, FK_StreetLamp)->Keep();
 	}
 }
 

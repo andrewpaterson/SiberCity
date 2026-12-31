@@ -142,6 +142,8 @@ protected:
 	bool			IsSideReached(SFurnished* psThing, int32 iSide, bool bAllAlong = false);
 
 	bool			IsWallAt(int32 x, int32 y, ECitySide eSide);
+	bool			IsBarsAt(int32 x, int32 y, ECitySide eSide);
+	bool			IsHungUp(uint16 uiProp);
 	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);
 	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap, int32 iAlong = 0);
 };

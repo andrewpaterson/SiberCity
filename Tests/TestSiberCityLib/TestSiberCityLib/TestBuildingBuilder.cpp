@@ -1220,6 +1220,56 @@ void TestBuildingLooks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A cell's lamp and the marks its prisoner makes are on a wall, not the bars, and mostly on one that isn't cut away.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCellsWalls(CCity* pcCity)
+{
+	const SPropShape*	psShape;
+	SCityProp*			psProp;
+	SInt32Vec3			sPlace;
+	SInt32Vec2			sStep;
+	size				uiProps;
+	uint16				uiBehind;
+	int32				iHung;
+	int32				iLoose;
+	int32				iNear;
+	int32				x;
+	int32				y;
+
+	iHung = 0;
+	iLoose = 0;
+	iNear = 0;
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp != PR_CellLampGreen) && (psProp->uiProp != PR_TallyMarks))
+				{
+					continue;
+				}
+				iHung++;
+				psShape = pcCity->GetGrid()->GetPropTable()->Get(psProp->uiProp);
+				sPlace = pcCity->GetGrid()->GetPropPlace(x, y, psProp);
+				sStep = GetSideStep((ECitySide)GetPropTurn(psProp));
+				sPlace.x += (sStep.x > 0) ? psShape->asSizes[GetPropTurn(psProp)].x : Lesser(sStep.x, 0);
+				sPlace.y += (sStep.y > 0) ? psShape->asSizes[GetPropTurn(psProp)].y : Lesser(sStep.y, 0);
+				uiBehind = pcCity->GetGrid()->GetPatternKind(sPlace.x, sPlace.y, sPlace.z);
+				iLoose += (!IsFineKindSolid(uiBehind) || (uiBehind == FK_CellBars)) ? 1 : 0;
+				iNear += IsSeenSide((ECitySide)GetPropTurn(psProp)) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iHung > 40);
+	AssertInt(0, iLoose);
+	AssertTrue(iNear * 4 < iHung);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every cell of a police station has bars on a side.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1260,6 +1310,7 @@ void TestCellsHaveBars(void)
 	}
 	AssertTrue(iCells >= 8);
 	AssertInt(iCells, iBarred);
+	TestCellsWalls(&cCity);
 	cCity.Kill();
 }
 

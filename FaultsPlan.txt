@@ -67,6 +67,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 36 Street lights repainted, by PixelLab (the user's answer): all three designs, four turns each, with the lamp's glass apart so it can be lit at night. Design 1 has no model and its four turns don't match. Until the paintings come, 34 turns design 2 in its model so the fault is gone meanwhile.
 - 35 Street lights shed light **[sure]**: `CAreaGlow::GetSign` takes only neon and screens. Add lamps, shining all round, reach about 30. Measure: neon alone costs 12 to 42 ms of a redraw. Lit in dark hours only (the user's answer).
 - 38 Prison cell lamps on walls **[likely]**: the model hangs by a wire and cell bars count as a wall. Refuse bars, prefer the far walls, a back plate in place of the wire.
+  Built 2026-12-31: a lamp has a plate on the wall and a hood, no wire up. What hangs on a wall (a lamp, a prisoner's marks, a clock) never takes a cell's bars for one, and takes a south or east wall only when no other is free, as those are cut away. TestCellsWalls.
 - 47 Cornice corners **[sure]**: no corner piece; inside corners lose a whole length. Add outside and inside corners as galleries have; ledges and pipe runs too.
 - 53 Ducting unbroken **[sure]**: each cell is hung alone and refusals leave holes. Hang a wall's longest clear stretch whole or not at all, with end and corner pieces.
 - 54 Roof catwalks **[new]**: a deck with open ends. End pieces with steps, and a group that joins the roof hut to the tank platform or plant.
