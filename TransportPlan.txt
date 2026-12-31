@@ -2,7 +2,7 @@ Status: finished 2026-12-31, by the user's word. Parts A, B and C, steps 1 to 14
   answers are built, with scooters that weave through traffic last. All 148 suites pass on Linux. On Windows those of the
   traffic have passed with the weaving. The rest haven't run there since the first set of answers of 2026-12-30
 Next: nothing. What's still to be painted is on PixelLabList.txt
-Waiting on the user: nothing. Pickpockets (step 13) and scooters that weave by the kerb on streets (step 14) aren't built
+Waiting on the user: nothing. Scooters that weave by the kerb on streets (step 14) aren't built
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -247,7 +247,7 @@ B. Buses and trains as a service
     - The busiest street takes 4.2 ms to draw and the docks 1.2, against 4.3 and 1.1 for the city as it was after step 7,
       timed at the same moment on a busy computer.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
-    dodgers. Pickpockets aren't built. Part 10 of that plan is built without them.
+    dodgers.
     - Built 2026-12-29 (CityRegulars.cpp, StationBuskers.cpp, CityFares.cpp). Whoever's very tired may fall asleep on a bus
       or a train. Most wake in time. About 2 riders in 100 don't, get off at the next stop and find their way from there.
     - Two who'd take to each other, one pair in six, know each other after riding together on three days within a few of
