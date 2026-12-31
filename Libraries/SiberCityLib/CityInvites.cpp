@@ -174,7 +174,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 			return false;
 		}
 	}
-	else if (IsDueSoon(uiOther) || (!IsHome(uiOther) && !IsDressForOut(GetPerson(uiOther)->uiDress)) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
+	else if (IsDueSoon(uiOther) || (!IsHome(uiOther) && !IsDressForOut(GetPerson(uiOther)->uiDress)) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (GetYears(uiOther) < ALONG_AGE) ||
 		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll)) || (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
 		((int32)(HashMix32(muiSeed * 95 + uiOther * 3u + muiNow / 60 * 7919u) % 100) >= GetTalkative(uiOther) + ((GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) ? 15 : 0)))
 	{
@@ -444,7 +444,7 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 		{
 			uiTask = PTA_PlayWith;
 		}
-		else if (!bChild && (psDoing->sWant.uiTask == PTA_GoToBed) && IsAsleep(uiChild) && (GetCreature(uiChild)->uiBorn < BED_YOUNGER * 365) && ((uint16)(muiNow - psDoing->uiBegan) <= BED_LATE))
+		else if (!bChild && (psDoing->sWant.uiTask == PTA_GoToBed) && IsAsleep(uiChild) && (GetYears(uiChild) < BED_YOUNGER) && ((uint16)(muiNow - psDoing->uiBegan) <= BED_LATE))
 		{
 			uiTask = PTA_SeeToBed;
 		}

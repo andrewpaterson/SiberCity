@@ -160,7 +160,7 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 			psPlanned = pcPlan->GetPerson(uiWho);
 			psCreature = mpcPeople->GetCreature(uiWho);
 			psCreature->uiAge = psPlanned->uiAge;
-			psCreature->uiBorn = (uint16)(psPlanned->uiYears * 365 + mpcPeople->Random(0, 364));
+			psCreature->uiBorn = (uint16)(psPlanned->uiYears * DAYS_IN_YEAR + mpcPeople->Random(0, DAYS_IN_YEAR - 1));
 			mpcPeople->MakePersonality(uiWho, ((uiMember > 0) && !psHousehold->bFlatmates) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE);
 			mpcPeople->MakeNature(uiWho);
 			mpcPeople->GetPerson(uiWho)->uiColour = (uint8)mpcPeople->Random(0, PERSON_LIGHTS - 1);

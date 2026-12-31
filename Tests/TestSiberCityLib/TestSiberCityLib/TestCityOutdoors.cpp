@@ -35,7 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define OUTDOORS_LIGHT		(6 * 60)
 #define OUTDOORS_PLAY_FROM	(9 * 60)
 #define OUTDOORS_PLAY_UNTIL	(18 * 60 + 31)
-#define OUTDOORS_PLAY_AGE	(6 * 365)
+#define OUTDOORS_PLAY_AGE	6
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -223,7 +223,7 @@ static void TestOut(CCity* pcCity)
 				iPlaying += bDoes ? 1 : 0;
 				iPlayWrong += (bDoes && !pSimulation->GetPaths()->IsYard(sCell.x, sCell.y)) ? 1 : 0;
 				iPlayWrong += (bNew && ((uiMinute < OUTDOORS_PLAY_FROM) || (uiMinute > OUTDOORS_PLAY_UNTIL))) ? 1 : 0;
-				iPlayWrong += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetCreature(uiWho)->uiBorn >= OUTDOORS_PLAY_AGE)) ? 0 : 1;
+				iPlayWrong += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetYears(uiWho) >= OUTDOORS_PLAY_AGE)) ? 0 : 1;
 			}
 		}
 	}

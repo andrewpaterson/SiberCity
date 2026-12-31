@@ -274,7 +274,7 @@ bool CCityBehaviour::HasChildAlong(uint16 uiWho)
 	uint16	uiOther;
 	size	ui;
 
-	if ((GetTended(uiWho) != BEHAVIOUR_NONE) || (GetCreature(uiWho)->uiBorn < ALONE_YOUNGER * 365))
+	if ((GetTended(uiWho) != BEHAVIOUR_NONE) || (GetYears(uiWho) < ALONE_YOUNGER))
 	{
 		return true;
 	}

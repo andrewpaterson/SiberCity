@@ -361,7 +361,7 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	uiWho = uiWhose;
 	psCreature = pcPeople->GetCreature(uiWho);
 	memcpy(auiNeeds, psCreature->auiLevels, sizeof(auiNeeds));
-	iAge = psCreature->uiBorn / 365;
+	iAge = pcPeople->GetYears(uiWho);
 	FindDoing(pcPeople);
 	FindMood(pcPeople);
 	FindTraits(psCreature, pcPeople->GetPerson(uiWho));

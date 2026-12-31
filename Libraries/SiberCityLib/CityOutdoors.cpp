@@ -76,7 +76,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 	}
 	if (psCreature->uiAge == CAG_Child)
 	{
-		if ((psCreature->uiBorn >= PLAY_AGE * 365) && (muiMinute >= PLAY_FROM) && (muiMinute < PLAY_UNTIL) && !GetWork()->IsDue(uiWho, PLAY_FREE) && (Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
+		if ((GetYears(uiWho) >= PLAY_AGE) && (muiMinute >= PLAY_FROM) && (muiMinute < PLAY_UNTIL) && !GetWork()->IsDue(uiWho, PLAY_FREE) && (Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
 		{
 			psWant->Init(PTA_PlayOutside, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		}

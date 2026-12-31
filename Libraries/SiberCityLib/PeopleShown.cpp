@@ -511,7 +511,7 @@ bool CPeopleShown::IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom)
 	SCityWalker*	psWith;
 	uint16			uiWith;
 
-	if (!mpcWalkers->IsBeside(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || (mpcPeople->GetCreature(uiWho)->uiBorn >= HELD_YOUNGER * 365))
+	if (!mpcWalkers->IsBeside(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Child) || (mpcPeople->GetYears(uiWho) >= HELD_YOUNGER))
 	{
 		return false;
 	}

@@ -30,7 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define INVITES_PEOPLE		2000
 #define INVITES_MINUTES		240
-#define INVITES_YOUNGEST	(5 * 365)	//Days old, of whoever's taken out.
+#define INVITES_YOUNGEST	5				//Years old, of whoever's taken out.
 #define INVITES_VISIT_FROM	(10 * 60)
 #define INVITES_VISIT_UNTIL	(21 * 60)
 
@@ -114,7 +114,7 @@ static void TestAlong(CCity* pcCity)
 				if (psInvite->uiShop != BEHAVIOUR_NONE)
 				{
 					iElsewhere += (pcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->uiArea == psInvite->uiShop) ? 0 : 1;
-					iYoung += (pcPeople->GetCreature(uiWho)->uiBorn < INVITES_YOUNGEST) ? 1 : 0;
+					iYoung += (pcPeople->GetYears(uiWho) < INVITES_YOUNGEST) ? 1 : 0;
 				}
 			}
 			if (uiTask == PTA_Visit)
