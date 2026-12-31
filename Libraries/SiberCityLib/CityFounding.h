@@ -103,7 +103,6 @@ protected:
 	void		AddGrudges(void);
 	void		AddFamilies(void);
 	bool		FindFront(SFamily* psFamily, uint16* puiBoss);
-	bool		IsFront(uint16 uiArea);
 	uint16		FindWorkshop(void);
 	void		AddSlumStreets(uint8 uiGang);
 	bool		FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest);

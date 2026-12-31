@@ -591,6 +591,9 @@
     <ClCompile Include="CityFounding.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
+    <ClCompile Include="CityFoundingFamilies.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
     <ClCompile Include="CityPosts.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
@@ -1433,7 +1436,13 @@
     <ClInclude Include="CityShots.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
+    <ClInclude Include="CityFamilies.h">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClInclude>
     <ClInclude Include="CityGangs.h">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClInclude>
+    <ClInclude Include="CityProtection.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
     <ClInclude Include="AreaChanges.h">

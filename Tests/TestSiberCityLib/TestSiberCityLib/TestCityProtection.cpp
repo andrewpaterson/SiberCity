@@ -67,13 +67,13 @@ static void CheckSmashed(CCityBehaviour* pcPeople, uint16 uiShop, bool bSmashed)
 	int32			iWrong;
 	int32			iRooms;
 
-	AssertTrue(pcPeople->IsShopSmashed(uiShop) == bSmashed);
+	AssertTrue(pcPeople->GetProtection()->IsShopSmashed(uiShop) == bSmashed);
 	pcThings = pcPeople->GetHomeThings();
 	pcRooms = &pcPeople->GetParts()->pcCity->mcRooms;
 	iWrong = 0;
 	for (ui = 0; ui < pcThings->NumCounters(); ui++)
 	{
-		iWrong += (((pcThings->GetCounter(ui)->psProp->uiState & PROP_BROKEN) != 0) != pcPeople->IsShopSmashed(pcThings->GetCounterArea(ui))) ? 1 : 0;
+		iWrong += (((pcThings->GetCounter(ui)->psProp->uiState & PROP_BROKEN) != 0) != pcPeople->GetProtection()->IsShopSmashed(pcThings->GetCounterArea(ui))) ? 1 : 0;
 	}
 	AssertTrue(pcThings->NumCounters() > 0);
 	iRooms = 0;
@@ -83,7 +83,7 @@ static void CheckSmashed(CCityBehaviour* pcPeople, uint16 uiShop, bool bSmashed)
 		if ((uiHome != CITY_NONE) && (pcPeople->GetParts()->pcHomes->GetAreaOf(uiHome) == uiShop))
 		{
 			iRooms++;
-			iWrong += (pcPeople->IsRoomSmashed(uiRoom) != bSmashed) ? 1 : 0;
+			iWrong += (pcPeople->GetProtection()->IsRoomSmashed(uiRoom) != bSmashed) ? 1 : 0;
 		}
 	}
 	AssertTrue(iRooms > 0);
@@ -118,30 +118,30 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	psOwner->uiScales = SetScaleSide(psOwner->uiScales, CSC_Bold, SS_First);
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_First);
 	pcPeople->GetMoney()->GetPlace(uiShop)->iTill = 1000;
-	psShop = pcPeople->FindProtected(uiShop);
+	psShop = pcPeople->GetProtection()->FindProtected(uiShop);
 	if (psShop != NULL)
 	{
 		psShop->Init(uiShop);
 	}
-	AssertTrue(pcPeople->WontPayGang(uiShop));
+	AssertTrue(pcPeople->GetProtection()->WontPayGang(uiShop));
 	iGang = pcPeople->GetGang(0)->iMoney;
 
 	AssertTrue(pcPeople->AskProtection(&sCrime));
-	psShop = pcPeople->FindProtected(uiShop);
+	psShop = pcPeople->GetProtection()->FindProtected(uiShop);
 	AssertInt(1, psShop->uiRefused);
-	AssertFalse(pcPeople->IsSmashedLately(psShop));
+	AssertFalse(pcPeople->GetProtection()->IsSmashedLately(psShop));
 	CheckSmashed(pcPeople, uiShop, false);
 	AssertInt(1000, pcPeople->GetMoney()->GetPlace(uiShop)->iTill);
 	AssertInt(0, CountShopCases(pcPeople));
 
 	AssertTrue(pcPeople->AskProtection(&sCrime));
-	AssertTrue(pcPeople->IsSmashedLately(psShop));
+	AssertTrue(pcPeople->GetProtection()->IsSmashedLately(psShop));
 	CheckSmashed(pcPeople, uiShop, true);
 	psShop->uiSmashed = (uint16)(psShop->uiSmashed - 7);
-	pcPeople->ShowSmashed();
+	pcPeople->GetProtection()->ShowSmashed();
 	CheckSmashed(pcPeople, uiShop, false);		//It's been put right.
 	psShop->uiSmashed = (uint16)(psShop->uiSmashed + 7);
-	pcPeople->ShowSmashed();
+	pcPeople->GetProtection()->ShowSmashed();
 	CheckSmashed(pcPeople, uiShop, true);
 	AssertTrue(pcPeople->GetMoney()->GetPlace(uiShop)->iTill < 1000);
 	AssertInt(1, CountShopCases(pcPeople));
@@ -149,7 +149,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 
 	psShop->uiPays = 0;
 	AssertTrue(pcPeople->AskProtection(&sCrime));
-	AssertFalse(pcPeople->WontPayGang(uiShop));
+	AssertFalse(pcPeople->GetProtection()->WontPayGang(uiShop));
 	AssertInt(0, psShop->uiPaid);
 
 	pcPeople->GetMoney()->GetPlace(uiShop)->iTill = 500;
@@ -205,7 +205,7 @@ static void TestRounds(CCityMaker* pcMaker)
 	iPaid = 0;
 	for (uiShop = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < pcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
-		psShop = pcPeople->FindProtected(uiShop);
+		psShop = pcPeople->GetProtection()->FindProtected(uiShop);
 		iShops += (psShop != NULL) ? 1 : 0;
 		iPaid += (psShop != NULL) ? psShop->uiPaid : 0;
 	}

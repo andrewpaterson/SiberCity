@@ -49,7 +49,7 @@ uint16 CCityBehaviour::FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle)
 	SFamily*	psFamily;
 	uint16		uiTo;
 
-	psFamily = (GetGangOf(uiWho) != GANG_NONE) ? FindFamilyOf(uiWho) : NULL;
+	psFamily = (GetGangOf(uiWho) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiWho) : NULL;
 	if ((psFamily == NULL) || (psFamily->uiWorkshop == BEHAVIOUR_NONE))
 	{
 		return BEHAVIOUR_NONE;
@@ -177,7 +177,7 @@ void CCityBehaviour::BringOrnaments(void)
 		{
 			continue;
 		}
-		psFamily = (GetGangOf(uiBy) != GANG_NONE) ? FindFamilyOf(uiBy) : NULL;
+		psFamily = (GetGangOf(uiBy) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiBy) : NULL;
 		uiBoss = (psFamily != NULL) ? GetGang(psFamily->uiGang)->uiLeader : (uint16)BEHAVIOUR_NONE;
 		uiHousehold = (uiBoss != BEHAVIOUR_NONE) ? GetPerson(uiBoss)->uiHousehold : (uint16)BEHAVIOUR_NONE;
 		if ((uiHousehold == BEHAVIOUR_NONE) || (uiHousehold == GetPerson(uiBy)->uiHousehold) || (mpHouseholds->Get(uiHousehold)->uiThings == ITEM_NONE) || !mpItems->PutIn(uiItem, mpHouseholds->Get(uiHousehold)->uiThings))

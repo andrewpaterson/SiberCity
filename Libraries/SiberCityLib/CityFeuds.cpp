@@ -393,7 +393,7 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 	}
 	if (psGang->uiPays != 0)
 	{
-		psFamily = GetFamily((size)psGang->uiPays - 1);
+		psFamily = mcFamilies.GetFamily((size)psGang->uiPays - 1);
 		iPaid = psGang->iMoney / TRIBUTE_PART;
 		psGang->iMoney -= iPaid;
 		GetGang(psFamily->uiGang)->iMoney += iPaid;
@@ -402,7 +402,7 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 			psGang->uiPays = 0;
 			for (uiOther = 0; uiOther < NumGangs(); uiOther++)
 			{
-				if ((GetGang(uiOther)->uiKind == GK_Owned) && (FindFamilyOfGang(uiOther) == psFamily))
+				if ((GetGang(uiOther)->uiKind == GK_Owned) && (mcFamilies.FindFamilyOfGang(uiOther) == psFamily))
 				{
 					AddHeat(uiGang, uiOther, TRIBUTE_HEAT);
 				}
@@ -414,7 +414,7 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 	{
 		return;
 	}
-	psFamily = FindFamilyOfGang(uiWorst);
+	psFamily = mcFamilies.FindFamilyOfGang(uiWorst);
 	iChance = Random(0, 99);
 	if ((iChance >= FATE_PAYS + FATE_BOUGHT) || (psFamily == NULL))
 	{
@@ -439,14 +439,6 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 		}
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which family a gang's of, or NULL for a free one.
-//
-//////////////////////////////////////////////////////////////////////////
-SFamily* CCityBehaviour::FindFamilyOfGang(uint8 uiGang) { return ((GetGang(uiGang)->uiKind != GK_Free) && (GetGang(uiGang)->uiFrom < masFamilies.NumElements())) ? masFamilies.Get(GetGang(uiGang)->uiFrom) : NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////

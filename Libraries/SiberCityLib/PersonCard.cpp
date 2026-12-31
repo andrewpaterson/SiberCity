@@ -675,11 +675,11 @@ void CPersonCard::FindPaidBy(CCityBehaviour* pcPeople)
 {
 	SFamily*	psFamily;
 
-	psFamily = (pcPeople->GetGangOf(uiWho) == GANG_NONE) ? pcPeople->FindFamilyOf(uiWho) : NULL;
+	psFamily = (pcPeople->GetGangOf(uiWho) == GANG_NONE) ? pcPeople->GetFamilies()->FindFamilyOf(uiWho) : NULL;
 	if (psFamily != NULL)
 	{
-		cJob.Add(pcPeople->IsBoughtOfficer(uiWho) ? "\nPaid to look away by the " : "\nPaid to say nothing of who they mend by the ");
-		pcPeople->AppendFamilyName(&cJob.szText, psFamily);
+		cJob.Add(pcPeople->GetFamilies()->IsBoughtOfficer(uiWho) ? "\nPaid to look away by the " : "\nPaid to say nothing of who they mend by the ");
+		pcPeople->GetFamilies()->AppendFamilyName(&cJob.szText, psFamily);
 	}
 }
 
@@ -707,7 +707,7 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	{
 		if (pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiKind == GK_Family)
 		{
-			cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Runs the " : ((pcPeople->GetBookkeeper(pcPeople->FindFamilyOf(uiWho)) == uiWho) ? "Keeps the books of the " : "A lieutenant of the "));
+			cJob.Add(pcPeople->IsGangLeader(uiWho) ? "Runs the " : ((pcPeople->GetFamilies()->GetBookkeeper(pcPeople->GetFamilies()->FindFamilyOf(uiWho)) == uiWho) ? "Keeps the books of the " : "A lieutenant of the "));
 		}
 		else
 		{

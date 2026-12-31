@@ -120,16 +120,16 @@ void CThingCard::AddProtection(CCityBehaviour* pcPeople, uint16 uiArea)
 	CChars		szText;
 	uint8		uiGang;
 
-	psShop = (uiArea != BEHAVIOUR_NONE) ? pcPeople->FindProtected(uiArea) : NULL;
+	psShop = (uiArea != BEHAVIOUR_NONE) ? pcPeople->GetProtection()->FindProtected(uiArea) : NULL;
 	uiGang = (psShop != NULL) ? pcPeople->GetGangAt(pcPeople->GetParts()->pcHomes->GetShopDoor(uiArea)) : (uint8)GANG_NONE;
 	if (uiGang == GANG_NONE)
 	{
 		return;
 	}
-	szText.Init(pcPeople->WontPayGang(uiArea) ? "\nWon't pay the " : "\nPays the ");
+	szText.Init(pcPeople->GetProtection()->WontPayGang(uiArea) ? "\nWon't pay the " : "\nPays the ");
 	pcPeople->AppendGangName(&szText, uiGang);
 	szText.Append(" to be left alone");
-	szText.Append(pcPeople->IsSmashedLately(psShop) ? ", and had things broken this week" : "");
+	szText.Append(pcPeople->GetProtection()->IsSmashedLately(psShop) ? ", and had things broken this week" : "");
 	cOwner.Add(szText.Text());
 	szText.Kill();
 }

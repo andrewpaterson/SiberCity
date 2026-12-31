@@ -129,7 +129,7 @@ void CCityBehaviour::ShowThings(void)
 			mcThings.ShowMachine((size)mcBroken.GetBroken(uiBroken)->uiMachine, true);
 		}
 	}
-	ShowSmashed();
+	mcProtection.ShowSmashed();
 }
 
 

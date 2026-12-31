@@ -105,7 +105,7 @@ bool CCityBehaviour::IsLawKept(SPlace sPlace, uint8 uiKind)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::LooksAway(uint16 uiOfficer, uint16 uiWho)
 {
-	if (!IsBoughtOfficer(uiOfficer) || (FindFamilyOf(uiWho) != FindFamilyOf(uiOfficer)))
+	if (!mcFamilies.IsBoughtOfficer(uiOfficer) || (mcFamilies.FindFamilyOf(uiWho) != mcFamilies.FindFamilyOf(uiOfficer)))
 	{
 		return false;
 	}

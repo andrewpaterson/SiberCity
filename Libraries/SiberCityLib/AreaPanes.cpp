@@ -262,7 +262,7 @@ void CAreaPanes::ChoosePicture(SAreaPane* psPane, const SGlazing* psGlazing, CCi
 		}
 		eLight = (EPaneLight)(PL_Lit + GetShopFrame(psPane->uiOwn, iTick));
 	}
-	if ((psGlazing->eGlazing == GZ_Shop) && (mpcMarks != NULL) && (mpcMarks->GetSmashed() != NULL) && (psPane->uiRoom != CITY_NONE) && pcSimulation->GetBehaviour()->IsRoomSmashed(psPane->uiRoom))
+	if ((psGlazing->eGlazing == GZ_Shop) && (mpcMarks != NULL) && (mpcMarks->GetSmashed() != NULL) && (psPane->uiRoom != CITY_NONE) && pcSimulation->GetBehaviour()->GetProtection()->IsRoomSmashed(psPane->uiRoom))
 	{
 		psPane->apasPictures[eSide] = mpcMarks->GetSmashed();
 		return;

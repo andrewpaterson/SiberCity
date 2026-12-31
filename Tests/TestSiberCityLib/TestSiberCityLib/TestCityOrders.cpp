@@ -157,7 +157,7 @@ static void TestOrnaments(CCityBehaviour* pcPeople)
 
 	pcItems = pcPeople->GetItems();
 	uiWho = FindMember(pcPeople, GK_Owned);
-	uiBoss = pcPeople->GetGang(pcPeople->GetFamily(0)->uiGang)->uiLeader;
+	uiBoss = pcPeople->GetGang(pcPeople->GetFamilies()->GetFamily(0)->uiGang)->uiLeader;
 	uiThings = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->uiThings;
 	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)
 	{

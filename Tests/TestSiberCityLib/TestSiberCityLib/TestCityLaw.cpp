@@ -24,7 +24,7 @@ static uint16 FindAnybody(CCityBehaviour* pcPeople, bool bInSlum, uint16 uiAfter
 
 	for (uiWho = (uint16)(uiAfter + 1); uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->IsBoughtOfficer(uiWho))
+		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->GetFamilies()->IsBoughtOfficer(uiWho))
 		{
 			continue;
 		}
@@ -175,11 +175,11 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 	uint16		uiMember;
 	int32		i;
 
-	psFamily = pcPeople->GetFamily(0);
+	psFamily = pcPeople->GetFamilies()->GetFamily(0);
 	uiOfficer = psFamily->auiOfficers[0];
 	uiMember = pcPeople->GetGang(psFamily->uiGang)->uiLeader;
 	AssertTrue(uiOfficer != BEHAVIOUR_NONE);
-	AssertTrue(pcPeople->IsBoughtOfficer(uiOfficer));
+	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(uiOfficer));
 	AssertFalse(pcPeople->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
 	AssertFalse(pcPeople->LooksAway(uiOfficer, pcPeople->GetGang(1)->uiLeader));
 	AssertTrue(pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL);

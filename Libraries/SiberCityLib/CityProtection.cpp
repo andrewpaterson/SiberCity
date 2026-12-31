@@ -24,8 +24,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // broken in the end, and then its keeper's hit.  It pays after that.
 //
 //////////////////////////////////////////////////////////////////////////
+#include "BaseLib/FileReader.h"
+#include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityMaker.h"
+#include "CityPlaces.h"
+#include "CityProtection.h"
 
 
 #define ASKED_FROM			(11 * 60)
@@ -62,18 +67,49 @@ void SProtected::Init(uint16 uiSetShop)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityProtection::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	masShops.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityProtection::Kill(void) { masShops.Kill(); }
+bool CCityProtection::Write(CFileWriter* pcFile) { return masShops.Write(pcFile); }
+bool CCityProtection::Read(CFileReader* pcFile) { return masShops.Read(pcFile); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityProtection::NumShops(void) const { return masShops.NumElements(); }
+SProtected* CCityProtection::GetShop(size ui) { return masShops.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a gang's had to do with a shop, or NULL if it's never been asked.
 //
 //////////////////////////////////////////////////////////////////////////
-SProtected* CCityBehaviour::FindProtected(uint16 uiShop)
+SProtected* CCityProtection::FindProtected(uint16 uiShop)
 {
 	size	ui;
 
-	for (ui = 0; ui < masProtected.NumElements(); ui++)
+	for (ui = 0; ui < masShops.NumElements(); ui++)
 	{
-		if (masProtected.Get(ui)->uiShop == uiShop)
+		if (masShops.Get(ui)->uiShop == uiShop)
 		{
-			return masProtected.Get(ui);
+			return masShops.Get(ui);
 		}
 	}
 	return NULL;
@@ -85,14 +121,14 @@ SProtected* CCityBehaviour::FindProtected(uint16 uiShop)
 // Only somebody who's honest and has some nerve ever won't pay.  A corporation counts it among its costs.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::WontPayGang(uint16 uiShop)
+bool CCityProtection::WontPayGang(uint16 uiShop)
 {
 	SProtected*	psShop;
 	SOwner		sOwner;
 
 	psShop = FindProtected(uiShop);
-	sOwner = GetOwnerOfArea(uiShop);
-	return (sOwner.uiKind == OW_Person) && ((psShop == NULL) || (psShop->uiPays == 0)) && (GetScaleSide(GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) == SS_First) && HasNerve(sOwner.uiWhich);
+	sOwner = mpcPeople->GetOwnerOfArea(uiShop);
+	return (sOwner.uiKind == OW_Person) && ((psShop == NULL) || (psShop->uiPays == 0)) && (GetScaleSide(mpcPeople->GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) == SS_First) && mpcPeople->HasNerve(sOwner.uiWhich);
 }
 
 
@@ -102,28 +138,20 @@ bool CCityBehaviour::WontPayGang(uint16 uiShop)
 // Nobody asks the city, or a family at its front.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetProtectionDue(uint16 uiShop)
+int32 CCityProtection::GetProtectionDue(uint16 uiShop)
 {
 	SProtected*	psShop;
-	size		ui;
 
-	if ((*mauiOpen.Get(uiShop) == 0) || IsShutDown(uiShop) || (GetOwnerOfArea(uiShop).uiKind == OW_City))
+	if (!mpcPeople->IsAnythingOpen(uiShop) || mpcPeople->IsShutDown(uiShop) || (mpcPeople->GetOwnerOfArea(uiShop).uiKind == OW_City) || mpcPeople->GetFamilies()->IsFront(uiShop))
 	{
 		return -1;
-	}
-	for (ui = 0; ui < masFamilies.NumElements(); ui++)
-	{
-		if (masFamilies.Get(ui)->uiFront == uiShop)
-		{
-			return -1;
-		}
 	}
 	psShop = FindProtected(uiShop);
 	if (psShop == NULL)
 	{
-		return (int32)muiDay - (int32)(HashMix32(muiSeed * 419 + uiShop) % DAYS_IN_WEEK);
+		return (int32)mpcPeople->GetDay() - (int32)(HashMix32(mpcPeople->GetSeed() * 419 + uiShop) % DAYS_IN_WEEK);
 	}
-	return (int32)(uint16)(muiDay - psShop->uiAsked) - DAYS_IN_WEEK;
+	return (int32)(uint16)(mpcPeople->GetDay() - psShop->uiAsked) - DAYS_IN_WEEK;
 }
 
 
@@ -132,7 +160,7 @@ int32 CCityBehaviour::GetProtectionDue(uint16 uiShop)
 // Whichever of a gang could soonest be there and has nothing else to do.  BEHAVIOUR_NONE if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
+uint16 CCityProtection::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 {
 	uint16	uiWho;
 	uint16	uiBest;
@@ -141,14 +169,14 @@ uint16 CCityBehaviour::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 
 	uiBest = BEHAVIOUR_NONE;
 	iBest = ASKED_COMES + 1;
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((GetGangOf(uiWho) != uiGang) || (uiWho == uiNot) || !IsFreeForCrime(uiWho) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
+		if ((mpcPeople->GetGangOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->IsFreeForCrime(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(GetPlaceCell(sTo), mcWalkers.IsWalking(uiWho) ? GetWalkCell(mcWalkers.Get(uiWho)->sPlace) : GetPlaceCell(GetPlace(uiWho)));
-		if ((iFar < iBest) && (GetDistance(uiWho, GetPlace(uiWho), sTo) <= ASKED_WALKS_MOST))
+		iFar = GetCellsApart(GetPlaceCell(sTo), mpcPeople->GetWalkers()->IsWalking(uiWho) ? GetWalkCell(mpcPeople->GetWalkers()->Get(uiWho)->sPlace) : GetPlaceCell(mpcPeople->GetPlace(uiWho)));
+		if ((iFar < iBest) && (mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), sTo) <= ASKED_WALKS_MOST))
 		{
 			iBest = iFar;
 			uiBest = uiWho;
@@ -164,7 +192,7 @@ uint16 CCityBehaviour::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 // nobody to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindProtection(uint8 uiGang, SCrime* psDest)
+bool CCityProtection::FindProtection(uint8 uiGang, SCrime* psDest)
 {
 	SPlace	sPlace;
 	uint16	uiShop;
@@ -175,9 +203,9 @@ bool CCityBehaviour::FindProtection(uint8 uiGang, SCrime* psDest)
 	bool	bGuard;
 
 	iBest = -1;
-	for (uiShop = (uint16)msParts.pcHomes->NumDwellings(); uiShop < msParts.pcHomes->NumAreas(); uiShop++)
+	for (uiShop = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < mpcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
-		if ((GetArea(uiShop)->uiArea != HA_Shop) || (GetGangAt(msParts.pcHomes->GetShopDoor(uiShop)) != uiGang))
+		if ((mpcPeople->GetArea(uiShop)->uiArea != HA_Shop) || (mpcPeople->GetGangAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(uiShop)) != uiGang))
 		{
 			continue;
 		}
@@ -187,8 +215,8 @@ bool CCityBehaviour::FindProtection(uint8 uiGang, SCrime* psDest)
 			continue;
 		}
 		psDest->uiWhat = uiShop;
-		uiKeeper = FindKeeper(psDest, &bGuard);
-		uiWho = ((uiKeeper != BEHAVIOUR_NONE) && mcStanding.FindFree(uiKeeper, GetPlace(uiKeeper), &sPlace)) ? FindFromGang(uiGang, sPlace, BEHAVIOUR_NONE) : (uint16)BEHAVIOUR_NONE;
+		uiKeeper = mpcPeople->FindKeeper(psDest, &bGuard);
+		uiWho = ((uiKeeper != BEHAVIOUR_NONE) && mpcPeople->GetStanding()->FindFree(uiKeeper, mpcPeople->GetPlace(uiKeeper), &sPlace)) ? FindFromGang(uiGang, sPlace, BEHAVIOUR_NONE) : (uint16)BEHAVIOUR_NONE;
 		if (uiWho != BEHAVIOUR_NONE)
 		{
 			iBest = iDue;
@@ -213,36 +241,36 @@ bool CCityBehaviour::FindProtection(uint8 uiGang, SCrime* psDest)
 // Once a minute.  A gang has only two of its own out for it at once, so that they go from one shop to the next.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassProtection(void)
+void CCityProtection::NextMinute(void)
 {
 	SCrime	sCrime;
 	size	ui;
 	uint8	uiGang;
 	bool	bOut;
 
-	if (muiMinute == 0)
+	if (mpcPeople->GetMinuteOfDay() == 0)
 	{
 		ShowSmashed();		//Those that were a week ago have been put right.
 	}
-	if ((muiMinute < ASKED_FROM) || (muiMinute >= ASKED_TO))
+	if ((mpcPeople->GetMinuteOfDay() < ASKED_FROM) || (mpcPeople->GetMinuteOfDay() >= ASKED_TO))
 	{
 		return;
 	}
-	for (uiGang = 0; uiGang < NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
 	{
-		if ((GetGang(uiGang)->uiKind == GK_Family) || ((muiMinute + uiGang) % ASKED_EACH != 0))
+		if ((mpcPeople->GetGang(uiGang)->uiKind == GK_Family) || ((mpcPeople->GetMinuteOfDay() + uiGang) % ASKED_EACH != 0))
 		{
 			continue;
 		}
 		bOut = false;
-		for (ui = 0; ui < NumCrimes(); ui++)
+		for (ui = 0; ui < mpcPeople->NumCrimes(); ui++)
 		{
-			bOut = bOut || ((GetCrime(ui)->uiKind == CRM_Protection) && (GetGangOf(GetCrime(ui)->uiWho) == uiGang));
+			bOut = bOut || ((mpcPeople->GetCrime(ui)->uiKind == CRM_Protection) && (mpcPeople->GetGangOf(mpcPeople->GetCrime(ui)->uiWho) == uiGang));
 		}
 		sCrime.Init(CRM_Protection);
 		if (!bOut && FindProtection(uiGang, &sCrime))
 		{
-			BeginCrime(&sCrime);
+			mpcPeople->BeginCrime(&sCrime);
 		}
 	}
 }
@@ -253,7 +281,7 @@ void CCityBehaviour::PassProtection(void)
 // Whoever serves pays them out of what there is, or won't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::AskProtection(SCrime* psCrime)
+bool CCityProtection::AskProtection(SCrime* psCrime)
 {
 	SProtected*	psShop;
 	SProtected	sNew;
@@ -263,9 +291,9 @@ bool CCityBehaviour::AskProtection(SCrime* psCrime)
 	bool		bGuard;
 
 	psCrime->uiState = CRS_Away;
-	uiKeeper = FindKeeper(psCrime, &bGuard);
-	psBook = mcMoney.GetPlace(psCrime->uiWhat);
-	if ((uiKeeper == BEHAVIOUR_NONE) || (psBook == NULL) || (GetGangOf(psCrime->uiWho) == GANG_NONE))
+	uiKeeper = mpcPeople->FindKeeper(psCrime, &bGuard);
+	psBook = mpcPeople->GetMoney()->GetPlace(psCrime->uiWhat);
+	if ((uiKeeper == BEHAVIOUR_NONE) || (psBook == NULL) || (mpcPeople->GetGangOf(psCrime->uiWho) == GANG_NONE))
 	{
 		return false;
 	}
@@ -273,21 +301,21 @@ bool CCityBehaviour::AskProtection(SCrime* psCrime)
 	if (psShop == NULL)
 	{
 		sNew.Init(psCrime->uiWhat);
-		masProtected.Add(&sNew);
-		psShop = masProtected.Tail();
+		masShops.Add(&sNew);
+		psShop = masShops.Tail();
 	}
-	psShop->uiAsked = muiDay;
+	psShop->uiAsked = mpcPeople->GetDay();
 	if (WontPayGang(psCrime->uiWhat))
 	{
 		PunishShop(psCrime, psShop, uiKeeper);
 		return true;
 	}
 	iMoney = Lesser(Greater(psBook->iTakings / 100 * PROTECTION_PART, PROTECTION_LEAST), PROTECTION_MOST);
-	iMoney = (GetOwnerOfArea(psCrime->uiWhat).uiKind == OW_Person) ? Greater(Lesser(iMoney, psBook->iTill), 0) : iMoney;
+	iMoney = (mpcPeople->GetOwnerOfArea(psCrime->uiWhat).uiKind == OW_Person) ? Greater(Lesser(iMoney, psBook->iTill), 0) : iMoney;
 	if (iMoney > 0)
 	{
-		mcMoney.PayPlace(this, psCrime->uiWhat, -iMoney);
-		GetGang(GetGangOf(psCrime->uiWho))->iMoney += iMoney;
+		mpcPeople->GetMoney()->PayPlace(mpcPeople, psCrime->uiWhat, -iMoney);
+		mpcPeople->GetGang(mpcPeople->GetGangOf(psCrime->uiWho))->iMoney += iMoney;
 		psShop->uiPaid++;
 	}
 	return true;
@@ -299,7 +327,7 @@ bool CCityBehaviour::AskProtection(SCrime* psCrime)
 // The keeper tells the police of it, unless they're frightened.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKeeper)
+void CCityProtection::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKeeper)
 {
 	uint16	uiWho;
 
@@ -311,17 +339,17 @@ void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKe
 	}
 	if (psShop->uiRefused < HIT_TIMES)
 	{
-		psShop->uiSmashed = muiDay;
+		psShop->uiSmashed = mpcPeople->GetDay();
 		ShowSmashed();
-		psShop->uiPays = (uint8)((Random(0, 99) < GIVES_IN) ? 1 : 0);
-		mcMoney.PayPlace(this, psShop->uiShop, -SMASHED);
-		mcMoney.PayAway(SMASHED);
-		AddCase(uiWho, uiKeeper, CK_Protection, true);
+		psShop->uiPays = (uint8)((mpcPeople->Random(0, 99) < GIVES_IN) ? 1 : 0);
+		mpcPeople->GetMoney()->PayPlace(mpcPeople, psShop->uiShop, -SMASHED);
+		mpcPeople->GetMoney()->PayAway(SMASHED);
+		mpcPeople->AddCase(uiWho, uiKeeper, CK_Protection, true);
 		return;
 	}
 	psShop->uiPays = 1;
-	AddCase(uiWho, uiKeeper, CK_Protection, true);
-	StartFight(uiWho, uiKeeper);
+	mpcPeople->AddCase(uiWho, uiKeeper, CK_Protection, true);
+	mpcPeople->StartFight(uiWho, uiKeeper);
 }
 
 
@@ -330,7 +358,7 @@ void CCityBehaviour::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKe
 // Whether something was broken there not long ago because they wouldn't pay.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsSmashedLately(SProtected* psShop) { return (psShop->uiRefused >= SMASHED_TIMES) && ((uint16)(muiDay - psShop->uiSmashed) < SMASHED_DAYS); }
+bool CCityProtection::IsSmashedLately(SProtected* psShop) { return (psShop->uiRefused >= SMASHED_TIMES) && ((uint16)(mpcPeople->GetDay() - psShop->uiSmashed) < SMASHED_DAYS); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -338,11 +366,11 @@ bool CCityBehaviour::IsSmashedLately(SProtected* psShop) { return (psShop->uiRef
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsShopSmashed(uint16 uiShop)
+bool CCityProtection::IsShopSmashed(uint16 uiShop)
 {
 	SProtected*	psShop;
 
-	psShop = (masProtected.NumElements() > 0) ? FindProtected(uiShop) : NULL;
+	psShop = (masShops.NumElements() > 0) ? FindProtected(uiShop) : NULL;
 	return (psShop != NULL) && IsSmashedLately(psShop);
 }
 
@@ -352,13 +380,13 @@ bool CCityBehaviour::IsShopSmashed(uint16 uiShop)
 // Whether it's one of a shop's that is.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsRoomSmashed(uint16 uiRoom)
+bool CCityProtection::IsRoomSmashed(uint16 uiRoom)
 {
 	uint16	uiHome;
 	uint16	uiShop;
 
-	uiHome = (masProtected.NumElements() > 0) ? msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
-	uiShop = (uiHome != CITY_NONE) ? msParts.pcHomes->GetAreaOf(uiHome) : (uint16)BEHAVIOUR_NONE;
+	uiHome = (masShops.NumElements() > 0) ? mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
+	uiShop = (uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcHomes->GetAreaOf(uiHome) : (uint16)BEHAVIOUR_NONE;
 	return (uiShop != BEHAVIOUR_NONE) && IsShopSmashed(uiShop);
 }
 
@@ -368,13 +396,13 @@ bool CCityBehaviour::IsRoomSmashed(uint16 uiRoom)
 // Their counters look it until they've been put right.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShowSmashed(void)
+void CCityProtection::ShowSmashed(void)
 {
 	size	ui;
 
-	for (ui = 0; ui < mcThings.NumCounters(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHomeThings()->NumCounters(); ui++)
 	{
-		mcThings.ShowCounter(ui, IsShopSmashed(mcThings.GetCounterArea(ui)));
+		mpcPeople->GetHomeThings()->ShowCounter(ui, IsShopSmashed(mpcPeople->GetHomeThings()->GetCounterArea(ui)));
 	}
 }
 

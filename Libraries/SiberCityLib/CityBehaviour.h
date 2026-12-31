@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
 #include "CityBreaking.h"
+#include "CityFamilies.h"
 #include "CityFights.h"
 #include "CityHomes.h"
 #include "CityGangs.h"
@@ -38,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMoney.h"
 #include "CityOwners.h"
 #include "CityParts.h"
+#include "CityProtection.h"
 #include "CityRoomAir.h"
 #include "CityShots.h"
 #include "DoorCodes.h"
@@ -376,8 +378,8 @@ protected:
 	CArrayTemplate<SBoard>			masBoards;
 	CBrokenThings					mcBroken;
 	CArrayTemplate<SStolenCar>		masStolenCars;
-	CArrayTemplate<SFamily>			masFamilies;
-	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
+	CCityFamilies					mcFamilies;
+	CCityProtection					mcProtection;
 	CCityShots						mcShots;
 	CArrayTemplate<SFall>			masFalls;			//Of whoever's down.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
@@ -514,6 +516,7 @@ public:
 	void				BringOrnaments(void);
 	void				Tow(uint16 uiVehicle, uint16 uiTo);
 	void				JobIsAway(SJob* psJob) override;
+	void				FundGang(uint8 uiGang) override;
 	bool				AskProtection(SCrime* psCrime) override;
 	bool				IsFaceToFace(uint16 uiWho, uint16 uiOther) override;
 	void				Glare(uint16 uiWho, uint16 uiAt) override;
@@ -536,28 +539,13 @@ public:
 	bool				MayJoinGang(uint16 uiWho, uint8 uiGang) override;
 	uint16				GetSlumOf(uint16 uiWho);
 	bool				OwnsPlace(uint16 uiWho);
-	size				NumFamilies(void) const;
-	SFamily*			GetFamily(size uiFamily);
-	SFamily*			FindFamilyOf(uint16 uiWho);
-	bool				IsBoughtOfficer(uint16 uiWho);
-	uint16				GetBookkeeper(SFamily* psFamily);
-	void				AppendFamilyName(CChars* pszDest, SFamily* psFamily);
-	int32				GetGangCost(uint8 uiGang);
 	bool				IsGangLeft(uint8 uiGang);
 	int32				CountGangsOf(uint8 uiKind, uint16 uiFrom);
-	SFamily*			FindFamilyOfGang(uint8 uiGang);
 	int32				GetStreetsApart(uint8 uiGang, uint8 uiOther, SInt32Vec2* psNearest);
 	void				DriveOut(uint8 uiGang, uint8 uiBy);
 	void				RaiseGang(uint16 uiSlum);
 	uint16				FindSlumForGang(void);
-	SProtected*			FindProtected(uint16 uiShop);
-	bool				WontPayGang(uint16 uiShop);
-	bool				IsSmashedLately(SProtected* psShop);
-	bool				IsShopSmashed(uint16 uiShop);
-	bool				IsRoomSmashed(uint16 uiRoom);
-	void				ShowSmashed(void);
-	void				FundGang(uint8 uiGang);
-	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang);
+	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang) override;
 	uint8				GetBeatenOf(void) override;
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
@@ -622,6 +610,8 @@ public:
 	CBrokenThings*		GetBrokenThings(void);
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
+	CCityFamilies*		GetFamilies(void);
+	CCityProtection*	GetProtection(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
@@ -773,6 +763,8 @@ public:
 	size				NumAsleep(void);
 	SHomeArea*			GetArea(size uiArea);
 	bool				IsPrivate(uint16 uiWho);
+	uint32				GetMinuteOfAll(void);
+	bool				IsOutOfReach(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -826,7 +818,6 @@ protected:
 	void				LeavePlace(uint16 uiArea, uint16 uiHeir);
 	bool				LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir);
 	void				EmptyHolder(uint32 uiHolder);
-	bool				IsOutOfReach(uint16 uiWho);
 	uint32				FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom);
 	bool				IsMedicsPost(uint16 uiPost) override;
 	bool				IsAnyHurtWaiting(void);
@@ -916,7 +907,6 @@ protected:
 	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	void				ForgetBrought(void);
-	uint32				GetMinuteOfAll(void);
 	SInt32Vec2			GetAreaCell(uint16 uiArea);
 	bool				IsStopFor(SPost* psPost, uint16 uiArea);
 	bool				IsShortOfThings(uint16 uiArea);
@@ -1056,19 +1046,6 @@ protected:
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
 	void				FindGangWant(uint16 uiWho, SWant* psWant);
 	bool				FindCorner(uint16 uiWho, SPlace* psDest);
-	bool				FindAtFront(uint16 uiWho, SPlace* psDest);
-	bool				IsFrontTime(uint16 uiWho);
-	void				HealGang(uint8 uiGang);
-	void				PayHelpers(SFamily* psFamily);
-	void				PayHelper(SFamily* psFamily, uint16 uiWho);
-	bool				IsHelperFor(uint16 uiWho, bool bOfficer);
-	uint16				FindHelper(bool bOfficer);
-	uint16				FindNextBoss(uint16 uiWho);
-	void				BringArms(uint8 uiGang);
-	int32				GetProtectionDue(uint16 uiShop);
-	uint16				FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot);
-	bool				FindProtection(uint8 uiGang, SCrime* psDest);
-	void				PassProtection(void);
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
 	uint16				FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot);
@@ -1076,7 +1053,6 @@ protected:
 	void				PoachFor(uint8 uiGang);
 	bool				IsColourUsed(uint8 uiColour);
 	void				PassFates(void);
-	void				PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiKeeper);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);

@@ -151,18 +151,18 @@ static void CheckFamily(CCityBehaviour* pcPeople, SFamily* psFamily)
 	AssertInt(OW_Corporation, sOwner.uiKind);
 	AssertInt(uiBoss, pcPeople->GetOwners()->GetCorporation(sOwner.uiWhich)->uiOwner);
 	AssertTrue((pcPeople->GetParts()->pcHomes->GetArea(psFamily->uiFront)->uiServices & (((uint32)1 << SV_Club) | ((uint32)1 << SV_Baths))) != 0);
-	AssertTrue(pcPeople->FindFamilyOf(uiBoss) == psFamily);
-	AssertTrue(pcPeople->FindFamilyOf(pcPeople->GetGang(0)->uiLeader) == psFamily);
-	AssertTrue(pcPeople->FindFamilyOf(pcPeople->GetGang(1)->uiLeader) == NULL);
+	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(uiBoss) == psFamily);
+	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGang(0)->uiLeader) == psFamily);
+	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGang(1)->uiLeader) == NULL);
 	AssertTrue(pcPeople->CountGang(psFamily->uiGang) >= 3);
-	AssertTrue(pcPeople->GetBookkeeper(psFamily) != uiBoss);
+	AssertTrue(pcPeople->GetFamilies()->GetBookkeeper(psFamily) != uiBoss);
 	AssertTrue(psFamily->uiDoctor != BEHAVIOUR_NONE);
 	AssertTrue(psFamily->uiWorkshop != BEHAVIOUR_NONE);
-	AssertTrue(pcPeople->IsBoughtOfficer(psFamily->auiOfficers[0]));
-	AssertFalse(pcPeople->IsBoughtOfficer(psFamily->uiDoctor));
+	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(psFamily->auiOfficers[0]));
+	AssertFalse(pcPeople->GetFamilies()->IsBoughtOfficer(psFamily->uiDoctor));
 	AssertInt(PDR_Police, pcPeople->GetPost(pcPeople->GetPerson(psFamily->auiOfficers[0])->uiPost)->uiDress);
 	szName.Init();
-	pcPeople->AppendFamilyName(&szName, psFamily);
+	pcPeople->GetFamilies()->AppendFamilyName(&szName, psFamily);
 	gcLogger.Info2("The ", szName.Text(), " has ", IntToString(pcPeople->CountGang(psFamily->uiGang)), " people and ", IntToString(pcPeople->GetGang(psFamily->uiGang)->iMoney), "; its workshop is ", IntToString(psFamily->uiWorkshop), NULL);
 	szName.Kill();
 }
@@ -209,9 +209,9 @@ static void TestSmallCity(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, GANGS_TEST_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	AssertInt(3, (int)pcPeople->NumGangs());
-	AssertInt(1, (int)pcPeople->NumFamilies());
+	AssertInt(1, (int)pcPeople->GetFamilies()->NumFamilies());
 	AssertInt(GK_Family, pcPeople->GetGang(2)->uiKind);
-	CheckFamily(pcPeople, pcPeople->GetFamily(0));
+	CheckFamily(pcPeople, pcPeople->GetFamilies()->GetFamily(0));
 	AssertInt(GK_Owned, pcPeople->GetGang(0)->uiKind);
 	AssertInt(GK_Free, pcPeople->GetGang(1)->uiKind);
 	AssertInt(0, CountWrong(pcPeople));
@@ -235,17 +235,17 @@ static void TestSmallCity(CCityMaker* pcMaker)
 	{
 		pSimulation->Tick();
 		iWrong += (iTick % (30 * TICKS_IN_MINUTE) == 0) ? CountWrongAbout(pcPeople, &iAbout, &iDressed, &iTogether) : 0;
-		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
+		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamilies()->GetFamily(0)) : 0;
 	}
 	gcLogger.Info2("About with their gang, by the half hour: ", IntToString(iAbout), ", in its colours ", IntToString(iDressed), ", with somebody by them ", IntToString(iTogether), ", wrong ", IntToString(iWrong), NULL);
 	for (; (iTick < GANGS_TEST_FRONT * MINUTES_IN_DAY * TICKS_IN_MINUTE) && (iAtFront == 0); iTick++)
 	{
 		pSimulation->Tick();
-		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamily(0)) : 0;
+		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamilies()->GetFamily(0)) : 0;
 	}
 	gcLogger.Info2("The family's people were at their front ", IntToString(iAtFront), " times, by each five minutes", NULL);
 	AssertTrue(iAtFront > 0);		//From none to 289 in two days of eight towns.
-	CheckFamily(pcPeople, pcPeople->GetFamily(0));
+	CheckFamily(pcPeople, pcPeople->GetFamilies()->GetFamily(0));
 	AssertTrue(iWrong * 20 <= iAbout);		//A few stand just off their streets in some towns.
 	AssertTrue(iAbout > 100);
 	AssertTrue(iDressed * 4 > iAbout * 3);

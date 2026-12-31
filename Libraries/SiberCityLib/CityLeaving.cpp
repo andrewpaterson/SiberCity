@@ -131,7 +131,7 @@ bool CCityBehaviour::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16
 {
 	uint16	uiBoss;
 
-	uiBoss = FindNextBoss(uiWho);
+	uiBoss = mcFamilies.FindNextBoss(uiWho);
 	uiHeir = (uiBoss != BEHAVIOUR_NONE) ? uiBoss : uiHeir;
 	if (uiHeir == BEHAVIOUR_NONE)
 	{

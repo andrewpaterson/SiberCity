@@ -135,7 +135,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	bIn = false;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0) || (GetGangOf(uiWho) != GANG_NONE) || (FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
+		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0) || (GetGangOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
 		{
 			return INT32_MIN;
 		}
@@ -152,9 +152,9 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	iWorth = Lesser(psHousehold->iMoney / ROB_CASH, ROB_CASH_MOST);
 	*puiWhy = (uint8)((iDearest / ROB_THING > iWorth) ? JW_Ornament : JW_Cash);
 	iWorth += iDearest / ROB_THING;
-	for (ui = 0; ui < masProtected.NumElements(); ui++)
+	for (ui = 0; ui < mcProtection.NumShops(); ui++)
 	{
-		psProtected = masProtected.Get(ui);
+		psProtected = mcProtection.GetShop(ui);
 		if ((psProtected->uiRefused >= UNPAID_TIMES) && (GetGangAt(msParts.pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
 		{
 			iWorth += ROB_UNPAID;

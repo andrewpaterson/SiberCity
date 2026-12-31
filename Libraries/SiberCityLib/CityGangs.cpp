@@ -98,6 +98,15 @@ uint16 CCityBehaviour::GetSlumOf(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Gangs that aren't free are paid for out of their family's front, and pay for what they ask of shops.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FundGang(uint8 uiGang) { mcFamilies.FundGang(uiGang); }
+bool CCityBehaviour::AskProtection(SCrime* psCrime) { return mcProtection.AskProtection(psCrime); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A free gang's are all from its own slum, one that's owned has people who live in good flats, and a family's have the best homes.  Nobody with
 // a child at home is in a gang, and nobody who has a business is in either.
 //
@@ -153,7 +162,7 @@ int32 CCityBehaviour::GetFarFromGang(uint16 uiWho, uint8 uiGang)
 	sHome = GetHomeCell(uiWho);
 	if (psGang->uiKind == GK_Family)
 	{
-		return GetCellsApart(sHome, msParts.pcHomes->GetShopDoor(GetFamily(psGang->uiFrom)->uiFront));
+		return GetCellsApart(sHome, msParts.pcHomes->GetShopDoor(mcFamilies.GetFamily(psGang->uiFrom)->uiFront));
 	}
 	asSquares.Init();
 	mcLayers.FindSquaresOf(psGang->uiColour, &asSquares);
@@ -199,7 +208,7 @@ void CCityBehaviour::AppendGangName(CChars* pszDest, uint8 uiGang)
 {
 	if (GetGang(uiGang)->uiKind == GK_Family)
 	{
-		AppendFamilyName(pszDest, GetFamily(GetGang(uiGang)->uiFrom));
+		mcFamilies.AppendFamilyName(pszDest, mcFamilies.GetFamily(GetGang(uiGang)->uiFrom));
 		return;
 	}
 	pszDest->Append(gasGangNames[GetGang(uiGang)->uiColour].szName);
@@ -246,7 +255,7 @@ bool CCityBehaviour::IsOutWithGang(uint16 uiWho)
 	}
 	if (GetGang(GetGangOf(uiWho))->uiKind == GK_Family)
 	{
-		return IsFrontTime(uiWho);
+		return mcFamilies.IsFrontTime(uiWho);
 	}
 	uiMinute = GetMinuteOfAll() + MINUTES_IN_DAY - OUT_FROM;	//So that a night is all of one day.
 	uiChance = HashMix32(muiSeed * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u);
@@ -300,7 +309,7 @@ bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
 	}
 	if (GetGang(uiGang)->uiKind == GK_Family)
 	{
-		return FindAtFront(uiWho, psDest);
+		return mcFamilies.FindAtFront(uiWho, psDest);
 	}
 	asSquares.Init();
 	mcLayers.FindSquaresOf(GetGang(uiGang)->uiColour, &asSquares);
@@ -579,3 +588,4 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 	}
 	asSquares.Kill();
 }
+
