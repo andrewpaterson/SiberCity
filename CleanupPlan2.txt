@@ -78,4 +78,7 @@ Each is a step or more of its own, and none changes a city.
 5. One CSubjectCard for things, vehicles and outsiders, and the reports write from the cards (13-2.1, 13-2.2).  The reports' words
    change, and the tests that read them.  The cards get no shared base.
 6. SPersonRecord in one array, for masLooks, mauiNamed, mauiGiven, mauiBeds and mauiLonger (10, SPersonRecord).  It changes how a
-   running city is written; the window doesn't save one yet.
+   running city is written, which is fine.
+
+Existing saved cities needn't be readable (the user, 2026-12-31): a step may change the layout or the order of what's written, with
+nothing kept to read the old one.
