@@ -101,7 +101,7 @@ void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
 	uiDwelling = mpHouseholds->Get(uiHousehold)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
 	{
-		mcThings.Show(uiDwelling, GetThings(uiHousehold), mcBroken.GetBrokenIn(uiHousehold));
+		mcThings.Show(uiDwelling, GetBelongings()->Get(uiHousehold), mcBroken.GetBrokenIn(uiHousehold));
 	}
 }
 
@@ -120,7 +120,7 @@ void CCityBehaviour::ShowThings(void)
 	for (ui = 0; ui < mpHouseholds->NumDwellings(); ui++)
 	{
 		uiHousehold = mpHouseholds->GetDwelling(ui)->uiHousehold;
-		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetThings(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? mcBroken.GetBrokenIn(uiHousehold) : (uint64)0);
+		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetBelongings()->Get(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? mcBroken.GetBrokenIn(uiHousehold) : (uint64)0);
 	}
 	for (uiBroken = 0; uiBroken < mcBroken.NumBroken(); uiBroken++)
 	{

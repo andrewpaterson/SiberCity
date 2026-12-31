@@ -294,7 +294,7 @@ static int32 CheckBelongingsCard(CCityBehaviour* pcPeople, CBelongingsCard* pcCa
 		uiThings |= (uint64)1 << *pcCard->auiThings.Get(ui);
 		iWrong += ((ui > 0) && (GetValuable(*pcCard->auiThings.Get(ui - 1))->uiWorth < GetValuable(*pcCard->auiThings.Get(ui))->uiWorth)) ? 1 : 0;
 	}
-	iWrong += (uiThings != pcPeople->GetThingsOf(pcPeople->GetPerson(pcCard->uiWho)->uiHousehold, ITEM_NO_OWNER)) ? 1 : 0;
+	iWrong += (uiThings != pcPeople->GetBelongings()->GetOf(pcPeople->GetPerson(pcCard->uiWho)->uiHousehold, ITEM_NO_OWNER)) ? 1 : 0;
 	for (ui = 0; ui < pcCard->auiOwn.NumElements(); ui++)
 	{
 		iWrong += GetValuable(*pcCard->auiOwn.Get(ui))->bOwn ? 0 : 1;

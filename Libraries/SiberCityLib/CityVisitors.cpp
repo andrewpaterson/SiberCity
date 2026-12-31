@@ -302,7 +302,7 @@ uint8 CCityVisitors::ChoosePresent(SCityVisitor* psVisitor)
 
 	psVisitor->uiPresents -= (psVisitor->uiPresents > 0) ? 1 : 0;
 	psVisitor->uiShopsAt = (uint8)(mpcPeople->muiMinute / SHOP_QUARTER + mpcPeople->Random(SHOP_SOONEST, SHOP_LATEST));
-	uiHas = mpcPeople->GetThings(mpcPeople->GetPerson(psVisitor->uiWho)->uiHousehold);
+	uiHas = mpcPeople->GetBelongings()->Get(mpcPeople->GetPerson(psVisitor->uiWho)->uiHousehold);
 	iMost = GetToSpend(psVisitor->uiWho);
 	uiChosen = VALUABLE_NONE;
 	iSeen = 0;

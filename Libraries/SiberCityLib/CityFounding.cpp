@@ -518,7 +518,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 		uiThing = mpcPeople->GetWeaponKept(uiWho);
 		if (uiThing != VALUABLE_NONE)
 		{
-			mpcPeople->AddThing(uiHousehold, uiThing, uiWho);
+			mpcPeople->GetBelongings()->Add(uiHousehold, uiThing, uiWho);
 		}
 	}
 	for (uiThing = 0; uiThing < VA_Pipe; uiThing++)
@@ -530,7 +530,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 			{
 				if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->IsThingFor(uiWho, uiThing) && (mpcPeople->Random(0, 99) < SMALL_THING_OWNED))
 				{
-					mpcPeople->AddThing(uiHousehold, uiThing, uiWho);
+					mpcPeople->GetBelongings()->Add(uiHousehold, uiThing, uiWho);
 				}
 			}
 			continue;
@@ -545,7 +545,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 		}
 		if (mpcPeople->Random(0, 99) < uiChance)
 		{
-			mpcPeople->AddThing(uiHousehold, uiThing);
+			mpcPeople->GetBelongings()->Add(uiHousehold, uiThing);
 		}
 	}
 }

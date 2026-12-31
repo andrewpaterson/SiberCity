@@ -185,7 +185,7 @@ void CCityBehaviour::BringOrnaments(void)
 		}
 		mpItems->SetOwner(uiItem, uiBoss);
 		masStolen.RemoveAt(ui - 1);
-		uiPaid = (uint16)(GetWorth(uiItem) / BROUGHT_PART);
+		uiPaid = (uint16)(GetBelongings()->GetWorth(uiItem) / BROUGHT_PART);
 		EarnCash(uiBy, uiPaid, MW_Person);
 		GetGangs()->Get(psFamily->uiGang)->iMoney -= uiPaid;
 		ThingsChanged(uiHousehold);

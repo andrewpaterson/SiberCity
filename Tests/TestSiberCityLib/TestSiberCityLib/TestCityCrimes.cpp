@@ -239,7 +239,7 @@ static bool PassShopTheft(Ptr<CCitySimulation> pSimulation, bool bWatched, STest
 	if (uiItem != ITEM_NONE)
 	{
 		psSeen->iKept++;
-		AssertInt(THD_Stolen, pcPeople->GetHeldHow(uiItem));
+		AssertInt(THD_Stolen, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	}
 	return true;
 }

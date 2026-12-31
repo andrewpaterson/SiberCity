@@ -498,8 +498,8 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 
 	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	AddSharedWith(&cShared, pcPeople, uiWho);
-	AddThings(&auiOwn, pcPeople->GetThingsOf(uiHousehold, uiWho) & ~GetPresentsFor(pcPeople, uiWho));
-	AddThings(&auiThings, pcPeople->GetThingsOf(uiHousehold, ITEM_NO_OWNER));
+	AddThings(&auiOwn, pcPeople->GetBelongings()->GetOf(uiHousehold, uiWho) & ~GetPresentsFor(pcPeople, uiWho));
+	AddThings(&auiThings, pcPeople->GetBelongings()->GetOf(uiHousehold, ITEM_NO_OWNER));
 	uiPledged = 0;
 	for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiPledged); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
 	{
@@ -542,13 +542,13 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			continue;
 		}
 		szText.Init(GetValuable(pcItems->GetState(uiItem))->szName);
-		szText.Append((pcPeople->GetHeldHow(uiItem) == THD_HandedIn) ? " is at the police station" : " is lost");
+		szText.Append((pcPeople->GetBelongings()->GetHeldHow(uiItem) == THD_HandedIn) ? " is at the police station" : " is lost");
 		cLost.AddSentence(szText.Text());
 		szText.Kill();
 	}
 	for (uiItem = pcItems->GetFirstHeld(pcPeople->GetHouseholdOf(uiWho)->uiThings); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
 	{
-		if (pcPeople->GetHeldHow(uiItem) == THD_Anothers)
+		if (pcPeople->GetBelongings()->GetHeldHow(uiItem) == THD_Anothers)
 		{
 			szText.Init("Has ");
 			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's ~'s");
@@ -578,7 +578,7 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 	{
 		psLent = pcPeople->GetLending()->Get(ui);
 		bToSay = (psLent->uiKind == LEN_Gift) ? (psLent->uiFrom == uiWho) : ((psLent->uiKind == LEN_Lent) && ((psLent->uiFrom == uiWho) || (pcItems->GetOwner(psLent->uiItem) == uiWho)));
-		if (!bToSay || !pcItems->IsItem(psLent->uiItem) || ((psLent->uiKind == LEN_Lent) && (pcPeople->GetHeldHow(psLent->uiItem) != THD_Lent)))
+		if (!bToSay || !pcItems->IsItem(psLent->uiItem) || ((psLent->uiKind == LEN_Lent) && (pcPeople->GetBelongings()->GetHeldHow(psLent->uiItem) != THD_Lent)))
 		{
 			continue;
 		}

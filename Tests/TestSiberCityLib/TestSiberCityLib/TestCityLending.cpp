@@ -58,12 +58,12 @@ static void TestLentThing(CCityBehaviour* pcPeople)
 	for (uiWho = 0; pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold; uiWho++)
 	{
 	}
-	AssertInt(THD_Owned, pcPeople->GetHeldHow(uiItem));
+	AssertInt(THD_Owned, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	AssertTrue(pcPeople->GetItems()->PutIn(uiItem, pcPeople->GetHouseholdOf(uiWho)->uiThings));
 	pcPeople->GetItems()->SetOwner(uiItem, uiOwner);
-	AssertInt(THD_Anothers, pcPeople->GetHeldHow(uiItem));
+	AssertInt(THD_Anothers, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	pcPeople->GetLending()->Add(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() + 1), LEN_Lent);
-	AssertInt(THD_Lent, pcPeople->GetHeldHow(uiItem));
+	AssertInt(THD_Lent, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	psLent = pcPeople->GetLending()->Find(uiItem);
 	AssertInt(uiWho, psLent->uiFrom);
 
@@ -120,7 +120,7 @@ static void TestKeptThing(CCitySimulation* pcSimulation)
 	pcPeople->GetLending()->Add(uiItem, uiWho, uiOwner, (uint16)(pcPeople->GetDay() - LENDING_LATE), LEN_Lent);
 	TickMinutes(pcSimulation, 4 * 60);		//Past noon.
 	AssertNull(pcPeople->GetLending()->Find(uiItem));
-	AssertInt(THD_Anothers, pcPeople->GetHeldHow(uiItem));
+	AssertInt(THD_Anothers, pcPeople->GetBelongings()->GetHeldHow(uiItem));
 	AssertInt(uiOwner, pcPeople->GetItems()->GetOwner(uiItem));
 	AssertTrue(pcPeople->GetTies()->GetFeeling(uiOwner, uiWho) <= iFeeling - 20);
 }
@@ -264,7 +264,7 @@ static void TestLendingDays(CCitySimulation* pcSimulation)
 	iBack = 0;
 	for (ui = 0; ui < auiDue.NumElements(); ui++)
 	{
-		iBack += ((pcPeople->GetLending()->Find(*auiDue.Get(ui)) == NULL) && pcPeople->GetItems()->IsItem(*auiDue.Get(ui)) && (pcPeople->GetHeldHow(*auiDue.Get(ui)) == THD_Owned)) ? 1 : 0;
+		iBack += ((pcPeople->GetLending()->Find(*auiDue.Get(ui)) == NULL) && pcPeople->GetItems()->IsItem(*auiDue.Get(ui)) && (pcPeople->GetBelongings()->GetHeldHow(*auiDue.Get(ui)) == THD_Owned)) ? 1 : 0;
 	}
 	gcLogger.Info2("At most ", IntToString(aiMost[LEN_Gift]), " presents to give, ", IntToString(aiMost[LEN_Given]), " given, ", IntToString(aiMost[LEN_Lent]), " things lent and ", IntToString(iCars), " cars; ", IntToString(aiTasks[1]), " went to give something and ",
 		IntToString(aiTasks[2]), " to borrow something.  Of ", IntToString((int)auiDue.NumElements()), " that were due ", IntToString(iBack), " came back", NULL);

@@ -185,7 +185,7 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 	}
 	if (FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
 	{
-		return (uint8)((GetToSpend(GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
+		return (uint8)((GetBelongings()->GetToSpend(GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
 	}
 	return VALUABLE_NONE;
 }

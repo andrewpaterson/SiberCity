@@ -290,7 +290,7 @@ uint16 CBrokenThings::GetWorkOfMachine(size uiMachine)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CBrokenThings::GetMendingPrice(SBrokenThing* psBroken) { return (uint16)((psBroken->uiItem != ITEM_NONE) ? mpcPeople->GetWorth(psBroken->uiItem) / TELEVISION_MENDED : MACHINE_MENDED); }
+uint16 CBrokenThings::GetMendingPrice(SBrokenThing* psBroken) { return (uint16)((psBroken->uiItem != ITEM_NONE) ? mpcPeople->GetBelongings()->GetWorth(psBroken->uiItem) / TELEVISION_MENDED : MACHINE_MENDED); }
 
 
 //////////////////////////////////////////////////////////////////////////

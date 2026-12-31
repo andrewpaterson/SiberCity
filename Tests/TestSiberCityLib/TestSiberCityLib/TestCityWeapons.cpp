@@ -303,7 +303,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		{
 			break;
 		}
-		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
+		AssertTrue(pcPeople->GetBelongings()->Add(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
 		uiBefore = pcPeople->GetHurt()->Num();
 		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) == NULL);
 		pcPeople->Shoot(uiWho, uiAt);

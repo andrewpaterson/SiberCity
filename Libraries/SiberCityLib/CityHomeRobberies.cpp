@@ -146,7 +146,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	{
 		if (GetThingTerms(mpItems->GetState(uiItem), &sTerms) && (sTerms.uiSize <= TZ_Armful))
 		{
-			iDearest = Greater(iDearest, (int32)GetWorth(uiItem));
+			iDearest = Greater(iDearest, (int32)GetBelongings()->GetWorth(uiItem));
 		}
 	}
 	iWorth = Lesser(psHousehold->iMoney / ROB_CASH, ROB_CASH_MOST);

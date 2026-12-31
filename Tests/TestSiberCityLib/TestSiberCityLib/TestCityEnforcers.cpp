@@ -307,7 +307,7 @@ static void TestStandsInStreets(CCitySimulation* pcSimulation)
 			uiWho = FindGunman(pcPeople, (uint16)(i * 131));
 		}
 		AssertTrue(uiWho != BEHAVIOUR_NONE);
-		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
+		AssertTrue(pcPeople->GetBelongings()->Add(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
 		pcPeople->AddReport(uiWho, FindTeller(pcPeople, uiWho), CK_Killing, FindTeller(pcPeople, uiWho));
 		psCase = FindOpenCase(pcPeople, uiWho);
 		AssertTrue(psCase != NULL);

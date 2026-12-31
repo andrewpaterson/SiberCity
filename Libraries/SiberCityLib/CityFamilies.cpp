@@ -391,7 +391,7 @@ void CCityFamilies::BringArms(uint8 uiGang)
 		{
 			psGang->iMoney -= iPrice;
 			mpcPeople->GetMoney()->PayAway(iPrice);
-			mpcPeople->AddThing(mpcPeople->GetPerson(uiWho)->uiHousehold, uiThing, uiWho);
+			mpcPeople->GetBelongings()->Add(mpcPeople->GetPerson(uiWho)->uiHousehold, uiThing, uiWho);
 		}
 	}
 }

@@ -171,7 +171,7 @@ static void TestBrokenTelevision(CCitySimulation* pcSimulation)
 	psBroken->uiSince = (uint16)(pcPeople->GetDay() - 30);
 	TickMinutes(pcSimulation, 2);
 	AssertFalse(pcPeople->IsBroken(uiItem));
-	AssertTrue((pcPeople->GetThings(uiHousehold) & uiBit) == 0);
+	AssertTrue((pcPeople->GetBelongings()->Get(uiHousehold) & uiBit) == 0);
 	AssertInt(PROP_GONE, psThing->psProp->uiState);
 }
 

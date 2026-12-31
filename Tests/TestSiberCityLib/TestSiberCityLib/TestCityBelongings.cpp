@@ -138,7 +138,7 @@ static void CheckShown(CCityBehaviour* pcPeople)
 	for (uiDwelling = 0; uiDwelling < pcPeople->GetHouseholds()->NumDwellings(); uiDwelling++)
 	{
 		uiHousehold = pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
-		uiHas = (uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetThings(uiHousehold) : (uint64)0;
+		uiHas = (uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetBelongings()->Get(uiHousehold) : (uint64)0;
 		for (ui = 0; ui < pcPeople->GetHomeThings()->NumThings(uiDwelling); ui++)
 		{
 			psThing = pcPeople->GetHomeThings()->GetThing(uiDwelling, ui);
@@ -219,7 +219,7 @@ static void TestThingGone(CCityBehaviour* pcPeople)
 	AssertInt(PROP_GONE, psThing->psProp->uiState);
 	AssertTrue(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
 
-	AssertTrue(pcPeople->AddThing(uiHousehold, VA_Television));
+	AssertTrue(pcPeople->GetBelongings()->Add(uiHousehold, VA_Television));
 	AssertInt(0, psThing->psProp->uiState);
 	sElsewhere.Init(psThing->sCell.x + 40, psThing->sCell.y);
 	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(sElsewhere, 20));
@@ -365,7 +365,7 @@ static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
 			MakeRich(pcPeople, ui);
 			auiRich[iRich++] = ui;
 		}
-		else if ((iPoor < BELONGINGS_EACH) && (ui % 2 != 0) && (pcPeople->GetThings(ui) != 0))
+		else if ((iPoor < BELONGINGS_EACH) && (ui % 2 != 0) && (pcPeople->GetBelongings()->Get(ui) != 0))
 		{
 			psHousehold->iMoney = BELONGINGS_POOR;
 			pcPeople->GetHouseholds()->FitCash(ui);
@@ -383,7 +383,7 @@ static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
 	iPawned = 0;
 	for (ui = 0; ui < BELONGINGS_EACH; ui++)
 	{
-		iBought += (pcPeople->GetThings(auiRich[ui]) != 0) ? 1 : 0;
+		iBought += (pcPeople->GetBelongings()->Get(auiRich[ui]) != 0) ? 1 : 0;
 		iPawned += (pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(auiPoor[ui])->uiPledged) != ITEM_NONE) ? 1 : 0;
 	}
 	iAfter = CountOnShelves(pcPeople, pcSimulation->GetHomes(), &iShelves);
