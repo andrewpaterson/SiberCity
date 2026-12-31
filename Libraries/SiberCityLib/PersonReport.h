@@ -20,25 +20,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PERSON_REPORT_H__
 #define __PERSON_REPORT_H__
-#include "CityBehaviour.h"
+#include "CardText.h"
 
 
-#define REPORT_NAMED	4		//Of those someone lives with.
-#define REPORT_THINGS	7		//Of what they own.
-
-
-//Who someone is, for whoever watches the city: what they're like, whom they live with and where, their money and their
-//work.  What they're doing and why is DescribePerson's.  With pasLinks, which of the text is whom, where they
-//live and where they work is added to it.
-void	AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson);
-void	AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
-void	AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho);
-void	AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwnedVehicle* psVehicle, CArrayTemplate<SReportLink>* pasLinks = NULL);
-void	AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
-void	AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
-void	AppendMinuteOfDay(CChars* pszDest, int32 iMinute);
-SPlace	GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink);
+//All that somebody's cards say of them, a fact or a few to a line, for wherever there's no pane to lay it out.
+void	AppendPersonReport(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 
 
 #endif // __PERSON_REPORT_H__
-

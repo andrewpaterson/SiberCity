@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "CitySimulation.h"
-#include "PersonReport.h"
+#include "CardText.h"
 
 
 //////////////////////////////////////////////////////////////////////////

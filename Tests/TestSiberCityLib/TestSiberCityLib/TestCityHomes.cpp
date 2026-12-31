@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/PersonClothes.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
@@ -302,40 +303,53 @@ static void CheckAtHome(CCityBehaviour* pcPeople, CCityHomes* pcHomes, CIndoorWa
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckTraits(SCreature* psCreature, SPerson* psPerson, const char* szExpected)
+{
+	CPersonCard	cCard;
+	CChars		szTraits;
+	int32		i;
+
+	cCard.Init();
+	cCard.FindTraits(psCreature, psPerson);
+	szTraits.Init();
+	for (i = 0; i < cCard.iTraits; i++)
+	{
+		szTraits.Append((i == 0) ? "" : ", ")->Append(cCard.apszTraits[i]);
+	}
+	AssertString(szExpected, szTraits.Text());
+	szTraits.Kill();
+	cCard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What someone is said to be like.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPersonMarks(void)
+static void TestPersonTraits(void)
 {
 	SCreature	sCreature;
 	SPerson		sPerson;
-	CChars		szText;
 
 	sCreature.Init();
 	sPerson.Init();
-	szText.Init();
-	AppendPersonMarks(&szText, &sCreature, &sPerson);
-	AssertString("", szText.Text());
+	CheckTraits(&sCreature, &sPerson, "");
 
 	sCreature.uiScales = SetScaleSide(0, CSC_Bold, SS_First);
-	AppendPersonMarks(&szText, &sCreature, &sPerson);
-	AssertString("bold", szText.Text());
-	szText.Kill();
+	CheckTraits(&sCreature, &sPerson, "Bold");
 
 	sPerson.uiScales = SetScaleSide(0, PSC_Tidy, SS_First);
 	sCreature.iHours = NIGHT_OWL;
-	szText.Init();
-	AppendPersonMarks(&szText, &sCreature, &sPerson);
-	AssertString("bold, tidy and a night owl", szText.Text());
-	szText.Kill();
+	CheckTraits(&sCreature, &sPerson, "Bold, Tidy, Night owl");
 
 	sCreature.uiScales = SetScaleSide(sCreature.uiScales, CSC_Bold, SS_Second);
 	sCreature.iHours = -NIGHT_OWL / 2;
 	sPerson.uiHabits = HABIT_SMOKES | HABIT_GAMBLES;
-	szText.Init();
-	AppendPersonMarks(&szText, &sCreature, &sPerson);
-	AssertString("timid, tidy, up early, smokes and gambles", szText.Text());
-	szText.Kill();
+	CheckTraits(&sCreature, &sPerson, "Timid, Tidy, Up early, Smokes, Gambles");
 }
 
 
@@ -357,100 +371,70 @@ static void TestPersonName(CCityBehaviour* pcPeople, uint16 uiWho, const char* s
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Who a report of anybody at home there names as having been told the code of its door.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountToldNamed(CCityBehaviour* pcPeople, uint16 uiDwelling)
+static bool IsLinked(CCardText* pcText, uint16 uiWho)
 {
-	CDoorCodes*	pcCodes;
-	size		ui;
-	int32		iTold;
+	size	ui;
 
-	if (uiDwelling == BEHAVIOUR_NONE)
+	for (ui = 0; ui < pcText->asLinks.NumElements(); ui++)
 	{
-		return 0;
+		if ((pcText->asLinks.Get(ui)->uiLink == RL_Person) && (pcText->asLinks.Get(ui)->uiWho == uiWho))
+		{
+			return true;
+		}
 	}
-	pcCodes = pcPeople->GetCodes();
-	iTold = 0;
-	for (ui = 0; ui < pcCodes->NumTold(); ui++)
-	{
-		iTold += (pcCodes->GetTold(ui)->uiUnit == pcPeople->GetParts()->pcHomes->GetArea(uiDwelling)->uiHome) ? 1 : 0;
-	}
-	return Lesser(iTold, REPORT_NAMED);
+	return false;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they go out with somebody who lives somewhere else, whom their report names as well.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsCoupleNamed(CCityBehaviour* pcPeople, uint16 uiWho)
-{
-	uint16	uiPartner;
-
-	if (pcPeople->FindMove(uiWho) != NULL)
-	{
-		return pcPeople->FindMove(uiWho)->uiWith != BEHAVIOUR_NONE;
-	}
-	uiPartner = pcPeople->GetPartner(uiWho);
-	return (uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Each link's text is a name, and is of whoever or whatever it names: the first is whoever the report's of, and the text is
-// the same without them.  Everyone who lives with them and is named is linked, as is whoever's been told the code of their door,
-// and their home and work are where they are.
+// The first is whoever the report's of, and none begins before the one that it follows has ended.  A person's is their name, and leads
+// to where they are.  Everyone who lives with them is linked, as is whoever's been told the code of their door, and their home and work are
+// where they are.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 {
-	CArrayTemplate<SReportLink>	asLinks;
-	SReportLink*				psLink;
-	SHousehold*					psHousehold;
-	CChars						szText;
-	CChars						szPlain;
-	CChars						szName;
-	uint16						uiWho;
-	size						ui;
-	int32						aiLinks[RL_Max];
-	int32						iWrong;
-	int32						iNamed;
+	CCardText		cText;
+	SReportLink*	psLink;
+	SHousehold*		psHousehold;
+	CDoorCodes*		pcCodes;
+	CChars			szName;
+	uint16			uiWho;
+	uint16			uiOther;
+	size			uiEnd;
+	size			ui;
+	int32			aiLinks[RL_Max];
+	int32			iWrong;
 
+	pcCodes = pcPeople->GetCodes();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 7)
 	{
-		szText.Init();
-		szPlain.Init();
-		asLinks.Init();
-		DescribePerson(&szPlain, pcPeople, uiWho);
-		szPlain.Append("\n");
-		AppendPersonReport(&szPlain, pcPeople, uiWho);
-		DescribePerson(&szText, pcPeople, uiWho, &asLinks);
-		AssertInt(uiWho, asLinks.Get(0)->uiWho);
-		iNamed = -(int32)asLinks.NumElements();
-		szText.Append("\n");
-		AppendPersonReport(&szText, pcPeople, uiWho, &asLinks);
-		AssertString(szPlain.Text(), szText.Text());
+		cText.Init();
+		AppendPersonReport(&cText, pcPeople, uiWho);
+		AssertInt(uiWho, cText.asLinks.Get(0)->uiWho);
+		AssertInt(0, cText.asLinks.Get(0)->uiStart);
 
 		memset(aiLinks, 0, sizeof(aiLinks));
 		iWrong = 0;
+		uiEnd = 0;
 		psHousehold = pcPeople->GetHouseholdOf(uiWho);
-		for (ui = 0; ui < asLinks.NumElements(); ui++)
+		for (ui = 0; ui < cText.asLinks.NumElements(); ui++)
 		{
-			psLink = asLinks.Get(ui);
+			psLink = cText.asLinks.Get(ui);
 			aiLinks[psLink->uiLink]++;
-			szName.Init();
-			szName.Append(szText.Text() + psLink->uiStart, (size)psLink->uiLength);
-			iWrong += ((ui > 0) && (psLink->uiStart < asLinks.Get(ui - 1)->uiStart + asLinks.Get(ui - 1)->uiLength)) ? 1 : 0;
+			iWrong += ((psLink->uiStart < uiEnd) || (psLink->uiLength == 0)) ? 1 : 0;
+			uiEnd = (size)psLink->uiStart + psLink->uiLength;
 			if (psLink->uiLink == RL_Person)
 			{
-				szPlain.Kill();
-				szPlain.Init();
-				AppendPersonName(&szPlain, pcPeople, psLink->uiWho);
-				iWrong += szPlain.Equals(szName.Text()) ? 0 : 1;
+				szName.Init();
+				AppendPersonName(&szName, pcPeople, psLink->uiWho);
+				iWrong += ((szName.Length() == psLink->uiLength) && (strncmp(cText.szText.Text() + psLink->uiStart, szName.Text(), szName.Length()) == 0)) ? 0 : 1;
 				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPlace(psLink->uiWho)) ? 0 : 1;
+				szName.Kill();
 			}
 			else if (psLink->uiLink == RL_Home)
 			{
@@ -459,18 +443,21 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 			else
 			{
 				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace) ? 0 : 1;
-				iWrong += szName.Contains(" at ") ? 0 : 1;
 			}
-			szName.Kill();
 		}
-		iNamed += aiLinks[RL_Person];
+		iWrong += (uiEnd > cText.szText.Length()) ? 1 : 0;
+		for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
+		{
+			iWrong += IsLinked(&cText, uiOther) ? 0 : 1;
+		}
+		for (ui = 0; (psHousehold->uiDwelling != BEHAVIOUR_NONE) && (ui < pcCodes->NumTold()); ui++)
+		{
+			iWrong += ((pcCodes->GetTold(ui)->uiUnit == pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiHome) && !IsLinked(&cText, pcCodes->GetTold(ui)->uiWho)) ? 1 : 0;
+		}
 		AssertInt(0, iWrong);
-		AssertInt((psHousehold->uiDwelling != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Home]);
-		AssertInt((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Post]);
-		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED) + CountToldNamed(pcPeople, psHousehold->uiDwelling) + (IsCoupleNamed(pcPeople, uiWho) ? 1 : 0), iNamed);
-		asLinks.Kill();
-		szPlain.Kill();
-		szText.Kill();
+		AssertBool(psHousehold->uiDwelling != BEHAVIOUR_NONE, aiLinks[RL_Home] > 0);
+		AssertTrue((aiLinks[RL_Post] > 0) == ((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetGangOf(uiWho) == GANG_NONE)));
+		cText.Kill();
 	}
 }
 
@@ -584,7 +571,7 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
-	CChars					szText;
+	CCardText				cText;
 	uint16					uiPost;
 	uint16					uiWho;
 	int32					i;
@@ -618,18 +605,14 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 	AssertInt(iTried, iShown + iHeld);
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 50)
 	{
-		szText.Init();
-		DescribePerson(&szText, pcPeople, uiWho);
-		AssertTrue(szText.Length() > 12);
-		szText.Kill();
-		szText.Init();
-		AppendPersonReport(&szText, pcPeople, uiWho);
-		AssertInt(2, (int32)szText.Occurrences('\n'));
-		AssertTrue((strstr(szText.Text(), "lives in the ") != NULL) || (strstr(szText.Text(), "has no home") != NULL));
-		AssertTrue(strstr(szText.Text(), " in money") != NULL);
+		cText.Init();
+		AppendPersonReport(&cText, pcPeople, uiWho);
+		AssertTrue(cText.szText.Occurrences('\n') >= 3);
+		AssertTrue(cText.szText.Contains("\nLives outside the city") || cText.szText.Contains(GetHomePhrase(pcPeople->GetHomeArea(uiWho)->uiKind)));
+		AssertTrue(cText.szText.Contains(" in money, "));
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-		AssertTrue((uiPost == BEHAVIOUR_NONE) || (strstr(szText.Text(), "the street at") == NULL) || (pcPeople->GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || pSimulation->GetHomes()->IsStall(pcPeople->GetPost(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
-		szText.Kill();
+		AssertTrue((uiPost == BEHAVIOUR_NONE) || !cText.szText.Contains(" in the street\n") || (pcPeople->GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || pSimulation->GetHomes()->IsStall(pcPeople->GetPost(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
+		cText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
 	TestPersonName(pcPeople, 0, "Gus Ekholm");
@@ -987,7 +970,7 @@ void TestCityHomes(void)
 	TestCityHomesSpots(&sCity.cHomes, &sCity.cWays);
 	TestCityHomesOffers(&sCity.cHomes);
 	TestPeoplePlan(&sCity.cHomes);
-	TestPersonMarks();
+	TestPersonTraits();
 	TestCityBehaviourAtHome(&sCity.cCity);
 	TestWalksPickedUp(&sCity.cCity);
 

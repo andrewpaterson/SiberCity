@@ -21,9 +21,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/PersonReport.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -181,7 +181,7 @@ static void TestDoorsKnown(CCity* pcCity)
 	CCityBehaviour*			pcPeople;
 	CDoorCodes*				pcCodes;
 	SHomeArea*				psArea;
-	CChars					szReport;
+	CBelongingsCard			cCard;
 	uint16					uiWho;
 	uint16					uiFriend;
 	uint16					uiUnit;
@@ -233,11 +233,12 @@ static void TestDoorsKnown(CCity* pcCity)
 	uiCode = pcCodes->GetCode(uiUnit);
 	pcCodes->Tell(uiFriend, uiUnit);
 	AssertTrue(pcPeople->KnowsCode(uiFriend, uiUnit));
-	szReport.Init();
-	AppendPersonHome(&szReport, pcPeople, uiWho);
-	AssertTrue(szReport.Contains("; the code of their door is "));
-	AssertTrue(szReport.Contains(", which they've told "));
-	szReport.Kill();
+	cCard.Init();
+	cCard.Make(pcPeople, uiWho);
+	AssertInt(uiUnit, cCard.asDoors.Get(0)->uiUnit);
+	AssertInt(uiCode, cCard.asDoors.Get(0)->uiCode);
+	AssertTrue(cCard.cTold.szText.StartsWith("Their own code's been told to "));
+	cCard.Kill();
 	pcPeople->Settle(pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertTrue(pcCodes->GetCode(uiUnit) != uiCode);
 	AssertTrue(pcPeople->KnowsCode(uiWho, uiUnit));

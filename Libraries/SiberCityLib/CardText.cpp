@@ -69,6 +69,41 @@ void CCardText::Add(const char* szMore) { szText.Append(szMore); }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of another's after what there is, with its links.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCardText::AddText(CCardText* pcMore)
+{
+	SReportLink	sLink;
+	size		ui;
+
+	for (ui = 0; ui < pcMore->asLinks.NumElements(); ui++)
+	{
+		sLink = *pcMore->asLinks.Get(ui);
+		sLink.uiStart += (uint32)szText.Length();
+		asLinks.Add(&sLink);
+	}
+	szText.Append(pcMore->szText);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same on a line of its own, or nothing if it's empty.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCardText::AddLine(CCardText* pcLine)
+{
+	if (!pcLine->Empty())
+	{
+		Add(Empty() ? "" : "\n");
+		AddText(pcLine);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -252,4 +287,15 @@ void AppendMade(CChars* pszDest, int32 iRands)
 	pszDest->Append((iRands < 0) ? "lost " : "made ");
 	AppendRands(pszDest, (iRands < 0) ? -iRands : iRands);
 	pszDest->Append(" last week");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An hour of the day, as 08:30.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendMinuteOfDay(CChars* pszDest, int32 iMinute)
+{
+	pszDest->Append((iMinute < 10 * 60) ? "0" : "")->Append(iMinute / 60)->Append((iMinute % 60 < 10) ? ":0" : ":")->Append(iMinute % 60);
 }

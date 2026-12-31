@@ -23,7 +23,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityMaker.h"
-#include "SiberCityLib/VehicleCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "TestCityHelpers.h"
 
 
@@ -134,7 +134,7 @@ static void TestKeptThing(CCitySimulation* pcSimulation)
 static void TestLentCar(CCityBehaviour* pcPeople)
 {
 	COwnedVehicles*	pcVehicles;
-	CVehicleCard	cCard;
+	CSubjectCard	cCard;
 	uint16			uiVehicle;
 	uint16			uiOwner;
 	uint16			uiOther;
@@ -154,7 +154,7 @@ static void TestLentCar(CCityBehaviour* pcPeople)
 	AssertTrue(pcVehicles->GetOf(uiOwner) != uiVehicle);
 	AssertInt(uiOwner, pcVehicles->Get(uiVehicle)->uiOwner);
 	cCard.Init();
-	cCard.Make(pcPeople, uiVehicle);
+	cCard.MakeVehicle(pcPeople, uiVehicle);
 	AssertTrue(cCard.cOwner.szText.Contains("is lent to "));
 	cCard.Kill();
 	pcVehicles->Lend(uiVehicle, BEHAVIOUR_NONE, 0);

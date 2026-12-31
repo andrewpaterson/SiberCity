@@ -93,38 +93,6 @@ void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Such as "angry with Mira Okafor, who's in the way".  False if nobody's bothered them.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool AppendMood(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
-{
-	SCityMood*	psMood;
-
-	psMood = pcPeople->GetMood(uiWho);
-	if ((psMood->uiMood == CMO_None) || (psMood->uiUntil <= pcPeople->GetTicks()))
-	{
-		return false;
-	}
-	if (psMood->uiMood == CMO_FedUp)
-	{
-		pszDest->Append(pcPeople->GetJam(uiWho)->bOnStair ? "fed up waiting on the stairs" : "fed up waiting behind others");
-		pszDest->Append(pcPeople->GetJam(uiWho)->bAvoided ? "" : ", and going round");
-		if (!pcPeople->GetSteps()->IsFree(uiWho))
-		{
-			pszDest->Append(": now ")->Append(pcPeople->GetTask(pcPeople->GetTaskOf(uiWho))->szName);
-			pszDest->Append((pcPeople->IsGoing(uiWho) && (pcPeople->GetTaskOf(uiWho) != CTA_GoHome)) ? " (on the way there)" : "");
-		}
-		return true;
-	}
-	pszDest->Append((psMood->uiMood == CMO_Pushed) ? "annoyed with " : ((psMood->uiMood == CMO_Angry) ? "angry with " : "intimidated by "));
-	AppendPersonName(pszDest, pcPeople, psMood->uiAbout, pasLinks);
-	pszDest->Append((psMood->uiMood == CMO_Pushed) ? ", who pushed past them" : ", who's in the way");
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Such as ", driving", for whoever goes by car.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -318,78 +286,4 @@ bool IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho)
 		}
 	}
 	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Such as "Mira Okafor, 34: watching television, bored".
-//
-//////////////////////////////////////////////////////////////////////////
-void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
-{
-	static const char*	aszNeeds[CN_Num] = { "hungry", "tired", "needing the toilet", "wanting a wash", "lonely", "bored", "frightened" };
-	SWant*				psWant;
-	SDoing*				psDoing;
-
-	AppendPersonName(pszDest, pcPeople, uiWho, pasLinks);
-	pszDest->Append(", ")->Append((int)(pcPeople->GetCreature(uiWho)->uiBorn / 365))->Append(": ");
-	if (AppendMood(pszDest, pcPeople, uiWho, pasLinks))
-	{
-		return;
-	}
-	if (pcPeople->GetSteps()->IsFree(uiWho))
-	{
-		pszDest->Append((pcPeople->GetCreature(uiWho)->uiAge != CAG_Baby) ? "doing nothing" : (pcPeople->IsAsleep(uiWho) ? "asleep" : "awake"));
-		return;
-	}
-	psDoing = pcPeople->GetSteps()->Get(uiWho);
-	psWant = &psDoing->sWant;
-	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
-	{
-		pszDest->Append("taking ");
-		AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
-		pszDest->Append(IsBoundForPrison(pcPeople, psWant->sReason.uiWho) ? " to prison" : " to the cells");
-		AppendWhatFor(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
-		return;
-	}
-	pszDest->Append(pcPeople->GetTask(psWant->uiTask)->szName);
-	pszDest->Append((pcPeople->IsGoing(uiWho) && pcPeople->GetWalkers()->IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
-	AppendMeanwhile(pszDest, pcPeople, uiWho, pasLinks);
-	switch (psWant->sReason.uiLevel)
-	{
-	case BL_Reaction:
-		pszDest->Append((psWant->uiTask == CTA_Leave) ? ", avoiding " : ((psWant->uiTask == PTA_BeHeld) ? ", taken in by " : ((psWant->sReason.uiWho != BEHAVIOUR_NONE) ? ": " : "")));
-		break;
-	case BL_Need:
-		if (psWant->sReason.uiWhat < CN_Num)
-		{
-			pszDest->Append(", ")->Append(aszNeeds[psWant->sReason.uiWhat]);
-		}
-		return;
-	case BL_Duty:
-		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
-		{
-			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
-			if (((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_Mug) || (psWant->uiTask == PTA_VisitPrison)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
-			{
-				pszDest->Append(": ");
-				AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
-			}
-		}
-		return;
-	case BL_Tie:
-		pszDest->Append(((psWant->uiTask == PTA_SeeToBed) || pcPeople->IsVisitTask(psWant->uiTask)) ? ": " : (((pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointment(uiWho)->uiWith == psWant->sReason.uiWho) || (psWant->uiTask == PTA_PlayWith)) ? ", with " : ", for "));
-		break;
-	default:
-		return;
-	}
-	if (psWant->sReason.uiWho != BEHAVIOUR_NONE)
-	{
-		AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
-	}
-	if ((psWant->uiTask == PTA_BeHeld) || IsArrestTask(psWant->uiTask))
-	{
-		AppendWhatFor(pszDest, pcPeople, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, pasLinks);
-	}
 }

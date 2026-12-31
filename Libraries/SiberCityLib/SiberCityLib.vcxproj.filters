@@ -987,6 +987,9 @@
     <ClCompile Include="CardText.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="ChosenThing.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
     <ClCompile Include="DeathsCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
@@ -1002,10 +1005,7 @@
     <ClCompile Include="ReportLink.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
-    <ClCompile Include="ThingCard.cpp">
-      <Filter>Source\Cards</Filter>
-    </ClCompile>
-    <ClCompile Include="VehicleCard.cpp">
+    <ClCompile Include="SubjectCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1661,6 +1661,9 @@
     <ClInclude Include="CardText.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
+    <ClInclude Include="ChosenThing.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
     <ClInclude Include="DeathsCard.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
@@ -1676,10 +1679,7 @@
     <ClInclude Include="ReportLink.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
-    <ClInclude Include="ThingCard.h">
-      <Filter>Source\Cards</Filter>
-    </ClInclude>
-    <ClInclude Include="VehicleCard.h">
+    <ClInclude Include="SubjectCard.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
   </ItemGroup>

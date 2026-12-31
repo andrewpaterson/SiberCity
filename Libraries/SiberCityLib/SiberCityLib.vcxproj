@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="ChosenThing.cpp" />
     <ClCompile Include="BuildingPlan.cpp" />
     <ClCompile Include="City.cpp" />
     <ClCompile Include="BuildingFittingsFans.cpp" />
@@ -147,8 +148,6 @@
     <ClCompile Include="CityBankJobs.cpp" />
     <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
-    <ClCompile Include="ThingCard.cpp" />
-    <ClCompile Include="VehicleCard.cpp" />
     <ClCompile Include="WalkerDrives.cpp" />
     <ClCompile Include="CityCrimes.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
@@ -287,6 +286,7 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="SubjectCard.cpp" />
     <ClCompile Include="SmokePainter.cpp" />
     <ClCompile Include="SmokePlumes.cpp" />
     <ClCompile Include="SmokeSources.cpp" />
@@ -309,6 +309,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
+    <ClInclude Include="ChosenThing.h" />
     <ClInclude Include="BuildingPlan.h" />
     <ClInclude Include="City.h" />
     <ClInclude Include="AirSheet.h" />
@@ -420,8 +421,6 @@
     <ClInclude Include="CityUnits.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
-    <ClInclude Include="ThingCard.h" />
-    <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
     <ClInclude Include="HangingThings.h" />
     <ClInclude Include="PlantHalves.h" />
@@ -486,6 +485,7 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="SubjectCard.h" />
     <ClInclude Include="SmokePainter.h" />
     <ClInclude Include="SmokePlumes.h" />
     <ClInclude Include="SmokeSources.h" />

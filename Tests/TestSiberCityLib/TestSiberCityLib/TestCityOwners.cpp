@@ -25,7 +25,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/Props.h"
-#include "SiberCityLib/ThingCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "SiberCityLib/Valuables.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -363,7 +363,7 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 	SAreaPicture*	psShown;
 	SCityProp*		psProp;
 	SChosenThing	sThing;
-	CThingCard		cCard;
+	CSubjectCard	cCard;
 	SInt32Vec2		sSize;
 	size			uiProps;
 	size			ui;
@@ -401,9 +401,9 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 			sSize.Init(x, y);
 			if (FindThingAt(&pArea, pcPeople, sSize, &sThing))
 			{
-				cCard.Make(pcPeople, &sThing);
+				cCard.MakeThing(pcPeople, &sThing);
 				iRooms += sThing.bRoom ? 1 : 0;
-				iWrong += ((cCard.szName.Length() < 3) || !cCard.cOwner.szText.StartsWith("Belongs to ") || (cCard.cWhere.Empty() != sThing.bRoom)) ? 1 : 0;
+				iWrong += ((cCard.szName.Length() < 3) || !cCard.cOwner.szText.StartsWith("Belongs to ") || (cCard.cDoing.Empty() != sThing.bRoom)) ? 1 : 0;
 			}
 		}
 	}
@@ -420,13 +420,13 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 			{
 				sThing.sCell.Init(x, y);
 				sThing.sProp = *psProp;
-				cCard.Make(pcPeople, &sThing);
+				cCard.MakeThing(pcPeople, &sThing);
 				iWrong += (cCard.cOwner.szText.Length() <= strlen("Belongs to ")) ? 1 : 0;
 				for (ui = 0; ui <= WU_Staff; ui++)
 				{
-					aiUses[ui] += (strcmp(cCard.szUse, GetUsePhrase((EWhoMayUse)ui)) == 0) ? 1 : 0;
+					aiUses[ui] += (cCard.cOwner.szText.Contains(GetUsePhrase((EWhoMayUse)ui))) ? 1 : 0;
 				}
-				if (strcmp(cCard.cWhere.szText.Text(), "On the roof") == 0)
+				if (strcmp(cCard.cDoing.szText.Text(), "On the roof") == 0)
 				{
 					iWrong += (pcPeople->GetRoomAt(pcPeople->GetPlaceOfProp(sThing.sCell, psProp)) != CITY_NONE) ? 1 : 0;
 				}

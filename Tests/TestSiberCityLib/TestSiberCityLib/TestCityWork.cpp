@@ -21,7 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/PersonCard.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -317,7 +317,8 @@ static void TestCityAtWork(CCity* pcCity)
 	CCityHomes*				pcHomes;
 	SRoomSpot*				psSpot;
 	SPersonShown			sShown;
-	CChars					szText;
+	CPersonCard				cCard;
+	CChars					szName;
 	uint32					uiOffice;
 	uint16					uiPost;
 	uint16					uiWho;
@@ -336,6 +337,7 @@ static void TestCityAtWork(CCity* pcCity)
 	iDue = 0;
 	iThere = 0;
 	iSitting = 0;
+	cCard.Init();
 	iOnChair = 0;
 	iJobless = 0;
 	uiOffice = ITEM_NONE;
@@ -363,12 +365,14 @@ static void TestCityAtWork(CCity* pcCity)
 		{
 			iSitting++;
 			iOnChair += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 1 : 0;
-			szText.Init();
-			AppendPersonReport(&szText, pcPeople, uiWho);
-			AssertTrue(strstr(szText.Text(), pcPeople->GetWorkOf(uiPost)->szName) != NULL);
-			szText.Kill();
+			szName.Init();
+			AppendWithoutArticle(&szName, pcPeople->GetWorkOf(uiPost)->szName);
+			cCard.Make(pcPeople, uiWho);
+			AssertTrue(cCard.cJob.szText.StartsWith(szName.Text()) || (pcPeople->GetGangOf(uiWho) != GANG_NONE));
+			szName.Kill();
 		}
 	}
+	cCard.Kill();
 	AssertTrue(iDue > 60);
 	AssertTrue(iThere * 10 > iDue * 7);
 	AssertTrue(iSitting * 10 > iDue * 3);

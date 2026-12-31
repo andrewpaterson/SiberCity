@@ -20,7 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/Valuables.h"
-#include "SiberCityLib/VehicleCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/Window.h"

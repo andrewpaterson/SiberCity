@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __REPORT_LINK_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Chars.h"
+#include "ProceduralLib/BehaviourPlace.h"
 
 
 enum EReportLink
@@ -46,8 +47,11 @@ struct SReportLink
 };
 
 
+class CCityBehaviour;
+
+
 void	AddReportLink(CArrayTemplate<SReportLink>* pasLinks, CChars* pszReport, size uiStart, EReportLink eLink, uint16 uiWho);
+SPlace	GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink);
 
 
 #endif // __REPORT_LINK_H__
-

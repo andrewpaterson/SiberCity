@@ -62,7 +62,7 @@ struct SCardMoney
 
 
 //Who somebody is and what they're doing, each fact by itself, for a pane to lay out.  Make reads it from the city, and changes
-//nothing there.  What there's no fact for is empty.  DescribePerson and AppendPersonReport say much the same in lines of text.
+//nothing there.  What there's no fact for is empty.
 class CPersonCard
 {
 public:
@@ -90,6 +90,8 @@ public:
 	void	Kill(void);
 
 	void	Make(CCityBehaviour* pcPeople, uint16 uiWho);
+	void	FindTraits(SCreature* psCreature, SPerson* psPerson);	//Which is all that there is of somebody who isn't in a city.
+	void	AddPost(CCardText* pcDest);		//Their job, with its hours and its wage on lines under it.
 
 protected:
 	void	FindDoing(CCityBehaviour* pcPeople);
@@ -98,7 +100,6 @@ protected:
 	void	FindMood(CCityBehaviour* pcPeople);
 	void	AddSentenceServed(CCityBehaviour* pcPeople);
 	void	FindSorrow(CCityBehaviour* pcPeople);
-	void	FindTraits(SCreature* psCreature, SPerson* psPerson);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);
 	void	FindJob(CCityBehaviour* pcPeople);
 	void	FindPaidBy(CCityBehaviour* pcPeople);
@@ -115,4 +116,3 @@ void		AddSharedWith(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 
 
 #endif // __PERSON_CARD_H__
-

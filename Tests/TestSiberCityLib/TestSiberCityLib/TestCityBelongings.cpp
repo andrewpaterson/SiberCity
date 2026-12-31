@@ -22,9 +22,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/ParkingPlaces.h"
-#include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "TestCityHelpers.h"
 
 
@@ -190,19 +191,21 @@ static uint16 FindWithTelevision(CCityBehaviour* pcPeople, SHomeThing** ppsThing
 //////////////////////////////////////////////////////////////////////////
 static void TestThingGone(CCityBehaviour* pcPeople)
 {
-	CChars		szText;
+	CBelongingsCard	cCard;
 	SHomeThing*	psThing;
 	SInt32Vec2	sElsewhere;
 	uint32		uiItem;
 	uint16		uiHousehold;
+	uint8		uiThing;
 
 	psThing = NULL;
 	uiHousehold = FindWithTelevision(pcPeople, &psThing);
 	AssertTrue(uiHousehold != BEHAVIOUR_NONE);
-	szText.Init();
-	AppendPersonThings(&szText, pcPeople, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
-	AssertTrue(strstr(szText.Text(), "a television") != NULL);
-	szText.Kill();
+	uiThing = VA_Television;
+	cCard.Init();
+	cCard.Make(pcPeople, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
+	AssertTrue(cCard.auiThings.Contains(&uiThing));
+	cCard.Kill();
 
 	pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1);
 	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
@@ -407,7 +410,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	SOwnedVehicle*			psVehicle;
 	SParkingPlace*			psPlace;
 	SDwelling*				psDwelling;
-	CChars					szText;
+	CSubjectCard			cCard;
 	size					ui;
 	int32					aiOwners[VO_Dealer + 1];
 	int32					iWrong;
@@ -455,10 +458,10 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		{
 			iWrong += (psVehicle->uiKind < VEHICLE_KINDS) ? 1 : 0;
 		}
-		szText.Init();
-		AppendVehicleReport(&szText, pcPeople, psVehicle);
-		iWrong += (szText.Length() < 24) ? 1 : 0;
-		szText.Kill();
+		cCard.Init();
+		cCard.MakeVehicle(pcPeople, (uint16)(psVehicle - pcVehicles->Get(0)));
+		iWrong += (cCard.cDoing.Empty() || !cCard.cOwner.szText.StartsWith("Belongs to ")) ? 1 : 0;
+		cCard.Kill();
 	}
 	iHomes = 0;
 	iWithHome = 0;

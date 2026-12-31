@@ -28,7 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
-#include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -318,7 +318,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 	CArrayTemplate<uint16>	auiHeld;
 	COwnedVehicles*			pcVehicles;
 	SCityDrive*				psDrive;
-	CChars					szText;
+	CSubjectCard			cCard;
 	SInt32Vec2				sFoot;
 	uint16					uiVehicle;
 	uint16					uiWho;
@@ -361,10 +361,10 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 				psSeen->iBehind += (psDrive->uiRiders > 1) ? 1 : 0;
 				psSeen->iYoungBehind += ((psDrive->uiRiders > 1) && (pcPeople->GetCreature(psDrive->auiRiders[1])->uiAge < CAG_Teen)) ? 1 : 0;
 			}
-			szText.Init();
-			AppendVehicleReport(&szText, pcPeople, pcVehicles->Get(uiVehicle));
-			psSeen->iReported += (szText.Contains("driven by ") || szText.Contains("on its way to be parked")) ? 1 : 0;
-			szText.Kill();
+			cCard.Init();
+			cCard.MakeVehicle(pcPeople, uiVehicle);
+			psSeen->iReported += (cCard.cDoing.szText.StartsWith("Driven by ") || cCard.cDoing.szText.Equals("On its way to be parked")) ? 1 : 0;
+			cCard.Kill();
 		}
 		iDriven += (psDrive->uiState == DR_Driving) ? 1 : 0;
 	}

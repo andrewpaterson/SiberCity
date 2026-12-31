@@ -24,7 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/HomeTables.h"
 #include "SiberCityLib/Props.h"
-#include "SiberCityLib/ThingCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "TestCityHelpers.h"
 
 
@@ -112,7 +112,7 @@ static void TestBrokenProps(CCity* pcCity)
 static void TestBrokenCards(CCityBehaviour* pcPeople, SHomeThing* psThing, uint16 uiWho)
 {
 	CBelongingsCard	cBelongings;
-	CThingCard		cCard;
+	CSubjectCard	cCard;
 	SChosenThing	sChosen;
 
 	sChosen.Init();
@@ -120,9 +120,9 @@ static void TestBrokenCards(CCityBehaviour* pcPeople, SHomeThing* psThing, uint1
 	sChosen.sCell = psThing->sCell;
 	sChosen.sProp = *psThing->psProp;
 	cCard.Init();
-	cCard.Make(pcPeople, &sChosen);
+	cCard.MakeThing(pcPeople, &sChosen);
 	AssertTrue(cCard.szName.Contains("Broken television"));
-	AssertTrue(cCard.cWhere.szText.Contains("It broke today, and "));
+	AssertTrue(cCard.cDoing.szText.Contains("It broke today, and "));
 	cCard.Kill();
 	cBelongings.Init();
 	cBelongings.Make(pcPeople, uiWho);

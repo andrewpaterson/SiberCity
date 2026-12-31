@@ -37,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
-#include "SiberCityLib/ThingCard.h"
+#include "SiberCityLib/ChosenThing.h"
 #include "SiberCityLib/WindArrows.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
@@ -282,4 +282,3 @@ protected:
 
 
 #endif // __CITY_WINDOW_H__
-

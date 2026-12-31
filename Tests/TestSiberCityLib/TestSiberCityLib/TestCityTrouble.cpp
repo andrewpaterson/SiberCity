@@ -22,8 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/PersonDescription.h"
-#include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/PersonCard.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -180,7 +179,7 @@ static void TestCityThefts(CCity* pcCity)
 	CCityBehaviour*			pcPeople;
 	CCityHomes*				pcHomes;
 	SPersonShown			sShown;
-	CChars					szText;
+	CPersonCard				cCard;
 	SInt32Vec2				sStation;
 	SPlace					sPlace;
 	SPlace					sCell;
@@ -276,11 +275,11 @@ static void TestCityThefts(CCity* pcCity)
 		AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiHeld, &sShown));
 		AssertInt(PO_Lying, sShown.ePose);
 		AssertInt(pcHomes->GetSpot(uiSpot)->sBody.x, sShown.sPlace.x);
-		szText.Init();
-		DescribePerson(&szText, pcPeople, uiHeld);
-		AssertTrue(szText.Contains("held by the police"));
-		AssertTrue(szText.Contains(", for robbing ") || szText.Contains(", for hitting "));
-		szText.Kill();
+		cCard.Init();
+		cCard.Make(pcPeople, uiHeld);
+		AssertString("Held by the police", cCard.cDoing.szText.Text());
+		AssertTrue(cCard.cReason.szText.Contains("For robbing ") || cCard.cReason.szText.Contains("For hitting "));
+		cCard.Kill();
 	}
 	abThere.Kill();
 	auiWalked.Kill();

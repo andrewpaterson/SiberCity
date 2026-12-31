@@ -28,7 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PersonCard.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
-#include "SiberCityLib/VehicleCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "TestCityHelpers.h"
 
 
@@ -414,7 +414,7 @@ static void TestMoneyAndVehicles(CCity* pcCity)
 	CCityBehaviour*			pcPeople;
 	CPersonCard				cCard;
 	CBelongingsCard			cBelongings;
-	CVehicleCard			cVehicle;
+	CSubjectCard			cVehicle;
 	SHousehold*				psHousehold;
 	SParkingPlace*			psPlace;
 	SReportLink				sLink;
@@ -442,7 +442,7 @@ static void TestMoneyAndVehicles(CCity* pcCity)
 	iWrong = 0;
 	for (uiVehicle = 0; uiVehicle < pcPeople->GetVehicles()->NumVehicles(); uiVehicle++)
 	{
-		cVehicle.Make(pcPeople, uiVehicle);
+		cVehicle.MakeVehicle(pcPeople, uiVehicle);
 		iWrong += CheckText(pcPeople, &cVehicle.cDoing) + CheckText(pcPeople, &cVehicle.cOwner);
 		iWrong += ((cVehicle.szName.Length() < 3) || !cVehicle.cOwner.szText.StartsWith("Belongs to ")) ? 1 : 0;
 		if (pcPeople->GetVehicles()->Get(uiVehicle)->uiOwnerKind == VO_Household)

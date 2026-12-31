@@ -25,7 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonDescription.h"
-#include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/PersonCard.h"
 #include "TestLib/Assert.h"
 
 
@@ -197,13 +197,13 @@ static int32 CountWrong(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 static bool IsSaidToMove(CCityBehaviour* pcPeople, uint16 uiWho)
 {
-	CChars	szReport;
-	bool	bSaid;
+	CPersonCard	cCard;
+	bool		bSaid;
 
-	szReport.Init();
-	AppendPersonHome(&szReport, pcPeople, uiWho);
-	bSaid = szReport.Contains("; moving in with ") || szReport.Contains("; moving out");
-	szReport.Kill();
+	cCard.Init();
+	cCard.Make(pcPeople, uiWho);
+	bSaid = cCard.cPartner.szText.StartsWith("Moving in with ") || cCard.cPartner.szText.Equals("Moving out");
+	cCard.Kill();
 	return bSaid;
 }
 

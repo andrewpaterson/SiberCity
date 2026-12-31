@@ -39,6 +39,8 @@ public:
 	void		Set(const char* szSet);
 	bool		Empty(void) const;
 	void		Add(const char* szMore);
+	void		AddText(CCardText* pcMore);
+	void		AddLine(CCardText* pcLine);
 	void		AddLink(const char* szName, EReportLink eLink, uint16 uiWho);
 	void		AddName(CCityBehaviour* pcPeople, uint16 uiWho);
 	void		AddPhrase(const char* szPhrase, CCityBehaviour* pcPeople, uint16 uiWho);
@@ -53,7 +55,7 @@ void	AppendCapital(CChars* pszDest, const char* szText);
 void	AppendWithoutArticle(CChars* pszDest, const char* szText);
 void	AppendRands(CChars* pszDest, int32 iRands);
 void	AppendMade(CChars* pszDest, int32 iRands);
+void	AppendMinuteOfDay(CChars* pszDest, int32 iMinute);
 
 
 #endif // __CARD_TEXT_H__
-

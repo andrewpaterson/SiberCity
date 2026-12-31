@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 #include "PersonCard.h"
 #include "PersonDescription.h"
-#include "PersonReport.h"
 #include "ShopTables.h"
 #include "TableRows.h"
 
@@ -738,6 +737,30 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	iFrom = psPost->sHours.uiFrom;
 	iTo = psPost->sHours.uiTo;
 	iWage = psPost->uiWage;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::AddPost(CCardText* pcDest)
+{
+	pcDest->AddText(&cJob);
+	if (iFrom != CARD_NO_HOURS)
+	{
+		pcDest->Add("\n");
+		AppendMinuteOfDay(&pcDest->szText, iFrom);
+		pcDest->Add(" to ");
+		AppendMinuteOfDay(&pcDest->szText, iTo);
+	}
+	if (iWage > 0)
+	{
+		pcDest->Add("\n");
+		AppendRands(&pcDest->szText, iWage);
+		pcDest->Add(" a day");
+	}
 }
 
 

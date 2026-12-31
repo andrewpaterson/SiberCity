@@ -26,7 +26,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/LevelGauge.h"
 #include "SiberCityLib/PersonDescription.h"
-#include "SiberCityLib/PersonReport.h"
 #include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
@@ -1453,9 +1452,7 @@ void CCityWindow::ShowPerson(void)
 {
 	CCityBehaviour*	pcPeople;
 	CPersonCard		cPerson;
-	CVehicleCard	cVehicle;
-	COutsiderCard	cOutsider;
-	CThingCard		cThing;
+	CSubjectCard	cSubject;
 	CChars			szName;
 
 	pcPeople = mpSimulation->GetBehaviour();
@@ -1471,29 +1468,24 @@ void CCityWindow::ShowPerson(void)
 		mpPerson->ShowPerson(&cPerson, pcPeople, muiChosen == muiFollowed, mbBelongings);
 		cPerson.Kill();
 	}
-	else if (muiVehicle != BEHAVIOUR_NONE)
+	else if (IsAnyChosen())
 	{
-		cVehicle.Init();
-		cVehicle.Make(pcPeople, muiVehicle);
-		mpPersonPane->SetTitle(cVehicle.szName.Text());
-		mpPerson->ShowVehicle(&cVehicle);
-		cVehicle.Kill();
-	}
-	else if (muiDriver != BEHAVIOUR_NONE)
-	{
-		cOutsider.Init();
-		cOutsider.Make(pcPeople, muiDriver);
-		mpPersonPane->SetTitle(cOutsider.szName.Text());
-		mpPerson->ShowOutsider(&cOutsider);
-		cOutsider.Kill();
-	}
-	else if (msThing.bAny)
-	{
-		cThing.Init();
-		cThing.Make(pcPeople, &msThing);
-		mpPersonPane->SetTitle(cThing.szName.Text());
-		mpPerson->ShowThing(&cThing);
-		cThing.Kill();
+		cSubject.Init();
+		if (muiVehicle != BEHAVIOUR_NONE)
+		{
+			cSubject.MakeVehicle(pcPeople, muiVehicle);
+		}
+		else if (muiDriver != BEHAVIOUR_NONE)
+		{
+			cSubject.MakeOutsider(pcPeople, muiDriver);
+		}
+		else
+		{
+			cSubject.MakeThing(pcPeople, &msThing);
+		}
+		mpPersonPane->SetTitle(cSubject.szName.Text());
+		mpPerson->ShowSubject(&cSubject);
+		cSubject.Kill();
 	}
 	ShowBelongings();
 	if (mpWindow->GetFocus()->GetFocussedComponent().IsNull())

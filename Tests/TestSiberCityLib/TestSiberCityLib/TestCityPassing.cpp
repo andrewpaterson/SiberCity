@@ -28,7 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "SiberCityLib/MoverOrder.h"
-#include "SiberCityLib/PersonDescription.h"
+#include "SiberCityLib/PersonCard.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -525,7 +525,7 @@ static void TestCityMeetings(CCity* pcCity)
 	CArrayTemplate<uint16>	auiBlocked;		//Ticks that each has been.
 	SBlocked*				psBlocked;
 	SCityJam*				psJam;
-	CChars					szText;
+	CPersonCard				cCard;
 	size					ui;
 	uint8					uiLevel;		//EBehaviourLevel.
 	uint16					uiWho;
@@ -558,10 +558,10 @@ static void TestCityMeetings(CCity* pcCity)
 			iBlocked++;
 			iRunning = (pcWalkers->Get(psBlocked->uiWho)->bRunning != pcWalkers->Get(psBlocked->uiOther)->bRunning) ? 1 : 0;
 			iCalm += ((iRunning == 0) && ((pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;
-			szText.Init();
-			DescribePerson(&szText, pcPeople, psBlocked->uiWho);
-			iTold += (szText.Contains("angry with ") || szText.Contains("intimidated by ")) ? 1 : 0;
-			szText.Kill();
+			cCard.Init();
+			cCard.Make(pcPeople, psBlocked->uiWho);
+			iTold += (cCard.cMood.szText.StartsWith("Angry with ") || cCard.cMood.szText.StartsWith("Intimidated by ")) ? 1 : 0;
+			cCard.Kill();
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{

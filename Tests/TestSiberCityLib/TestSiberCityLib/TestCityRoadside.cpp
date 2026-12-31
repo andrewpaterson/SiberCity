@@ -27,7 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/City.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
-#include "SiberCityLib/PersonDescription.h"
+#include "SiberCityLib/PersonCard.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -496,7 +496,7 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	CCityBehaviour*			pcPeople;
 	CCityWalkers*			pcWalkers;
 	SCityWalker*			psWalker;
-	CChars					szText;
+	CPersonCard				cCard;
 	uint16					uiWho;
 	int32					iTick;
 	int32					iOut;
@@ -541,10 +541,10 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 			iWrong += (((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) && IsWellInRoad(pcPeople->GetParts()->pcPaths, psWalker->sPlace)) ? 1 : 0;
 			if (pcWalkers->GetRoadside(uiWho) == RO_Out)
 			{
-				szText.Init();
-				DescribePerson(&szText, pcPeople, uiWho, NULL);
-				iUntold += (szText.Contains("walking in the road") || (pcPeople->GetMood(uiWho)->uiMood != CMO_None)) ? 0 : 1;
-				szText.Kill();
+				cCard.Init();
+				cCard.Make(pcPeople, uiWho);
+				iUntold += cCard.cReason.szText.Contains("alking in the road, as the pavement's full") ? 0 : 1;
+				cCard.Kill();
 			}
 		}
 	}

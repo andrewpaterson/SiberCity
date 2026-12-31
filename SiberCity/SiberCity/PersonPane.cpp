@@ -22,7 +22,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageColourConverter.h"
 #include "SiberCityLib/PersonDescription.h"
-#include "SiberCityLib/PersonReport.h"
 #include "WindowLib/Label.h"
 #include "WindowLib/TagLabel.h"
 #include "WindowLib/Window.h"
@@ -363,7 +362,7 @@ void CPersonPane::ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPersonPane::ShowVehicle(CVehicleCard* pcCard)
+void CPersonPane::ShowSubject(CSubjectCard* pcCard)
 {
 	if (IsPressed())
 	{
@@ -371,45 +370,6 @@ void CPersonPane::ShowVehicle(CVehicleCard* pcCard)
 	}
 	ShowPart(mpVehiclePart);
 	mpVehicleDoing->Show(&pcCard->cDoing);
-	mpVehicleOwner->Show(&pcCard->cOwner);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In the vehicle's part, as there's as much to say.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPersonPane::ShowOutsider(COutsiderCard* pcCard)
-{
-	if (IsPressed())
-	{
-		return;
-	}
-	ShowPart(mpVehiclePart);
-	mpVehicleDoing->Show(&pcCard->cDoing);
-	mpVehicleOwner->Show(&pcCard->cHome);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In the vehicle's part too.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPersonPane::ShowThing(CThingCard* pcCard)
-{
-	if (IsPressed())
-	{
-		return;
-	}
-	ShowPart(mpVehiclePart);
-	mpVehicleDoing->Show(&pcCard->cWhere);
-	if (pcCard->szUse[0] != 0)
-	{
-		pcCard->cOwner.Add("\n");
-		pcCard->cOwner.Add(pcCard->szUse);
-	}
 	mpVehicleOwner->Show(&pcCard->cOwner);
 }
 
@@ -459,20 +419,10 @@ void CPersonPane::ShowAbout(CPersonCard* pcCard)
 
 	ShowTraits(pcCard);
 
-	if (pcCard->iFrom != CARD_NO_HOURS)
-	{
-		pcCard->cJob.Add("\n");
-		AppendMinuteOfDay(&pcCard->cJob.szText, pcCard->iFrom);
-		pcCard->cJob.Add(" to ");
-		AppendMinuteOfDay(&pcCard->cJob.szText, pcCard->iTo);
-	}
-	if (pcCard->iWage > 0)
-	{
-		pcCard->cJob.Add("\n");
-		AppendRands(&pcCard->cJob.szText, pcCard->iWage);
-		pcCard->cJob.Add(" a day");
-	}
-	mpJob->Show(&pcCard->cJob);
+	cText.Init();
+	pcCard->AddPost(&cText);
+	mpJob->Show(&cText);
+	cText.Kill();
 }
 
 

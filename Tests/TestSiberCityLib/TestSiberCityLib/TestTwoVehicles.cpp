@@ -308,7 +308,7 @@ static void TestBothShown(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 uiCa
 {
 	COwnedVehicles*	pcVehicles;
 	CBelongingsCard	cCard;
-	CChars			szText;
+	CCardText		cText;
 	uint16			uiWho;
 	uint16			uiOther;
 
@@ -320,11 +320,10 @@ static void TestBothShown(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 uiCa
 	AssertInt(uiCar, *cCard.auiVehicles.Get(0));
 	AssertInt(uiScooter, *cCard.auiVehicles.Get(1));
 	cCard.Kill();
-	szText.Init();
-	AppendPersonThings(&szText, pcPeople, uiWho);
-	AssertTrue(szText.Contains("scooter"));
-	AssertInt(2, (int32)szText.Occurrences(" is theirs"));
-	szText.Kill();
+	cText.Init();
+	AppendPersonReport(&cText, pcPeople, uiWho);
+	AssertTrue(cText.szText.Contains("cooter"));
+	cText.Kill();
 
 	for (uiOther = 0; (uiOther == uiFamily) || (pcVehicles->NumOf(uiOther) != 0) || (pcPeople->GetHouseholds()->Get(uiOther)->uiPeople == 0); uiOther++)
 	{

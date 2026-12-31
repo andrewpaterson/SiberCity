@@ -28,7 +28,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/TableRows.h"
-#include "SiberCityLib/VehicleCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "SiberCityLib/VehiclePictures.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -846,7 +846,7 @@ static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint1
 	CAreaMovers				cMovers;
 	CArrayTemplate<uint32>	auiBefore;
 	CArrayTemplate<uint32>	auiUnmarked;
-	COutsiderCard			cCard;
+	CSubjectCard			cCard;
 	Ptr<CCityArea>			pArea;
 	SCityVehicle*			psBus;
 	SInt32Vec2				sMiddle;
@@ -916,11 +916,11 @@ static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint1
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 
 	cCard.Init();
-	cCard.Make(pcSimulation->GetBehaviour(), uiBus);
+	cCard.MakeOutsider(pcSimulation->GetBehaviour(), uiBus);
 	AssertFalse(cCard.szName.Empty());
 	AssertString("Drives this bus", cCard.cDoing.szText.Text());
-	AssertString("Lives outside the city", cCard.cHome.szText.Text());
-	cCard.Make(pcSimulation->GetBehaviour(), (uint16)pcSimulation->GetTraffic()->NumVehicles());
+	AssertString("Lives outside the city", cCard.cOwner.szText.Text());
+	cCard.MakeOutsider(pcSimulation->GetBehaviour(), (uint16)pcSimulation->GetTraffic()->NumVehicles());
 	AssertString("Drives this train", cCard.cDoing.szText.Text());
 	cCard.Kill();
 

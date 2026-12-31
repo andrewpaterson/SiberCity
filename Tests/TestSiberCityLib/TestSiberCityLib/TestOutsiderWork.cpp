@@ -24,7 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/OutsiderWork.h"
-#include "SiberCityLib/VehicleCard.h"
+#include "SiberCityLib/SubjectCard.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -238,7 +238,7 @@ static void TestWorkDrawn(CCity* pcCity)
 	CWorkPictures			cPictures;
 	CArrayTemplate<uint32>	auiBefore;
 	CArrayTemplate<uint32>	auiUnmarked;
-	COutsiderCard			cCard;
+	CSubjectCard			cCard;
 	Ptr<CCityArea>			pArea;
 	COutsiderWork*			pcWork;
 	SOutsiderWork*			psWork;
@@ -288,11 +288,11 @@ static void TestWorkDrawn(CCity* pcCity)
 		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 
-		cCard.Make(pDay->GetBehaviour(), uiDriver);
+		cCard.MakeOutsider(pDay->GetBehaviour(), uiDriver);
 		AssertFalse(cCard.szName.Empty());
 		AssertString(aszDoing[uiKind], cCard.cDoing.szText.Text());
-		AssertString("Lives outside the city", cCard.cHome.szText.Text());
-		cCard.Make(pNight->GetBehaviour(), uiDriver);
+		AssertString("Lives outside the city", cCard.cOwner.szText.Text());
+		cCard.MakeOutsider(pNight->GetBehaviour(), uiDriver);
 		AssertString("Has gone home", cCard.cDoing.szText.Text());
 		auiUnmarked.Kill();
 		auiBefore.Kill();
