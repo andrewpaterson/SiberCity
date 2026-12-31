@@ -34,6 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define HANGING_THICK		0.5f	//From a plate's middle to the side of it that's seen, in fine cells.
 #define HANGING_ROUND		1.45f	//How big a ball looks on the screen, of a fine cell's half width for each that it's across.
 #define HANGING_BRIGHT		180		//How red a ball is at the least.
+#define HANGING_BEFORE		4.4f	//How much nearer than a part something is that's in front of it, along x and y, in fine cells.
 #define HANGING_FILL		16		//Pixels to a side that what's behind is looked for.
 
 
@@ -71,6 +72,20 @@ static const SHangingPart gasHangingParts[] =
 	{PR_AwningRound,			SWH_Sheet,	0.0f,	8.0f,	0.05f,	1.9f,	0.6f,	0.0f,	3.85f,	false},
 	{PR_AwningRags,				SWH_Sheet,	0.0f,	8.0f,	0.0f,	2.0f,	0.5f,	0.0f,	3.9f,	false},
 	{PR_AwningRags,				SWH_Cloth,	0.0f,	8.0f,	3.9f,	0.5f,	-0.3f,	0.0f,	0.0f,	false},
+	{PR_FoodStall,				SWH_Sheet,	0.2f,	8.0f,	0.6f,	10.6f,	8.4f,	0.0f,	6.8f,	false},
+	{PR_FoodStall,				SWH_Cloth,	0.2f,	8.0f,	7.4f,	8.4f,	7.5f,	0.0f,	0.0f,	false},
+	{PR_FoodStall + 1,			SWH_Sheet,	0.0f,	7.8f,	0.6f,	10.6f,	8.4f,	0.0f,	6.8f,	false},
+	{PR_FoodStall + 1,			SWH_Cloth,	0.0f,	7.8f,	7.4f,	8.4f,	7.5f,	0.0f,	0.0f,	false},
+	{PR_FoodStall2,				SWH_Sheet,	1.8f,	8.0f,	4.8f,	8.8f,	8.2f,	0.0f,	3.0f,	false},
+	{PR_FoodStall2 + 1,			SWH_Sheet,	0.0f,	2.8f,	4.8f,	8.8f,	8.2f,	0.0f,	3.0f,	false},
+	{PR_FishStall,				SWH_Sheet,	0.2f,	8.0f,	0.6f,	11.0f,	9.0f,	0.0f,	6.6f,	false},
+	{PR_FishStall,				SWH_Cloth,	0.2f,	8.0f,	7.25f,	9.0f,	7.6f,	0.0f,	0.0f,	false},
+	{PR_FishStall + 1,			SWH_Sheet,	0.0f,	7.8f,	0.6f,	11.0f,	9.0f,	0.0f,	6.6f,	false},
+	{PR_FishStall + 1,			SWH_Cloth,	0.0f,	7.8f,	7.25f,	9.0f,	7.6f,	0.0f,	0.0f,	false},
+	{PR_MarketTable,			SWH_Sheet,	0.1f,	7.9f,	0.8f,	10.6f,	8.6f,	0.0f,	6.4f,	false},
+	{PR_MarketTable,			SWH_Cloth,	0.1f,	7.9f,	7.25f,	8.6f,	7.7f,	0.0f,	0.0f,	false},
+	{PR_MarketElectronicsStall,	SWH_Sheet,	0.1f,	7.9f,	0.8f,	10.6f,	8.6f,	0.0f,	6.4f,	false},
+	{PR_MarketElectronicsStall,	SWH_Cloth,	0.1f,	7.9f,	7.25f,	8.6f,	7.7f,	0.0f,	0.0f,	false},
 	{PR_BladeSign,				SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 1,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 2,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
@@ -339,7 +354,7 @@ int32 CHangingCutter::FindPart(int32 x, int32 y)
 		{
 			iLeast = ((fOutside <= 0.0f) || ((fOutside <= HANGING_BESIDE) && IsDark(mpcPicture->Get(x, y)))) ? (int32)ui : iLeast;
 		}
-		else if ((psPart->eHold != SWH_Still) && (sPlace.y <= fTop + HANGING_LINE) && (sPlace.y >= psPart->fBottom - HANGING_BELOW) && (fOutside <= fLeast) &&
+		else if ((psPart->eHold != SWH_Still) && !IsBefore(psPart, sPlace, x, y) && (sPlace.y <= fTop + HANGING_LINE) && (sPlace.y >= psPart->fBottom - HANGING_BELOW) && (fOutside <= fLeast) &&
 			(((fOutside <= 0.0f) && (sPlace.y >= psPart->fBottom)) || (!psPart->bPlain && IsDark(mpcPicture->Get(x, y)))))
 		{
 			iLeast = (int32)ui;
@@ -347,6 +362,28 @@ int32 CHangingCutter::FindPart(int32 x, int32 y)
 		}
 	}
 	return iLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what's seen there is well in front of the part, as a sign on the back of a stall is of its awning.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHangingCutter::IsBefore(const SHangingPart* psPart, SFloat32Vec2 sPlace, int32 x, int32 y)
+{
+	float32	fY;
+	float32	fNear;
+	float32	fSeen;
+
+	if (mpcDepths->Get(x, y) == 0)
+	{
+		return false;
+	}
+	fY = psPart->fY + ((psPart->eHold == SWH_Sheet) ? psPart->fOut * (psPart->fTop - sPlace.y) / (psPart->fTop - psPart->fBottom) : 0.0f);
+	fNear = (muiTurn == 0) ? sPlace.x + fY : ((muiTurn == 1) ? PATTERN_SIZE - fY + sPlace.x : ((muiTurn == 2) ? PATTERN_SIZE * 2 - sPlace.x - fY : fY + PATTERN_SIZE - sPlace.x));
+	fSeen = (float32)(mpcDepths->Get(x, y) - 1) / DEPTH_UNITS + (float32)(msHome.x + msHome.y);
+	return fSeen > fNear + HANGING_BEFORE;
 }
 
 

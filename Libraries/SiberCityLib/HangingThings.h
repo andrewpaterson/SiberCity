@@ -70,6 +70,7 @@ protected:
 	float32			GetTop(size uiPart, float32 fAlong);
 	float32			GetLineMiddle(float32 fAlong);
 	int32			FindPart(int32 x, int32 y);
+	bool			IsBefore(const SHangingPart* psPart, SFloat32Vec2 sPlace, int32 x, int32 y);
 	bool			IsPole(int32 x, int32 y);
 	bool			IsBall(const SHangingPart* psPart, int32 x, int32 y);
 	bool			IsSheet(int32 iPart);

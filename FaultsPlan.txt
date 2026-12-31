@@ -93,6 +93,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 61 Market tables get awnings **[new]**: front poles and a striped cloth; the hall's indoor tables stay bare as a prop of their own.
   Built 2026-12-31: tables out in the open have a pole at each corner and a striped cloth, red for goods and blue for electronics. The table of electronics in the market hall is a prop of its own and stays bare. What PixelLab painted on them still shows, and the cloths are drawn until it paints them.
 - 43 Stall awnings in wind **[new]**: sheet and cloth rows for both food stalls, the fish stall and the new market awnings, plus a depth check so signs in front aren't cut as cloth.
+  Built 2026-12-31: the awnings of both food stalls, the fish stall and the market tables lift and drop, and their front edges flap. What's well in front of a part isn't cut as it, so a food trailer's sign stays still in front of its awning.
 - 23 Umbrellas in wind **[new]**: the only umbrella is the tea cart's. A new canopy hold that tilts about the pole top. New café and market umbrella props use it too (the user's answer).
 - 24 Wire aerials in wind **[new]**: whip aerials first, each wire its own layer on a still base, then comb and home aerials with guys still.
 - 46 Arcade screens, 8 games **[new]**: the cabinet's screen never changes. Draw 8 small games in code as televisions' programmes are; two cabinets in a cell must differ; frame limit 20 goes to about 64. I pick 8 original games; an idle machine shows its demo (the user's answer).

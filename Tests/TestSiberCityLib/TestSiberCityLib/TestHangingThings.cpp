@@ -211,6 +211,45 @@ static void TestHangingAtRest(CHangingFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// From behind, a food trailer's sign is in front of its awning, and it doesn't move with it.  From both sides the awning's there to be moved.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSignBeforeAwning(CHangingFixture* pcFixture)
+{
+	SSwayLayer*	psLayer;
+	SInt32Vec2	sSign;
+	SInt32Vec2	sAt;
+	SInt32Vec2	sTurned;
+	uint8		uiTurn;
+	int32		i;
+	int32		iMoves;
+
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		AssertTrue(pcFixture->Cut(PR_FoodStall2, uiTurn));
+		sTurned = (uiTurn == 0) ? SInt32Vec2(5, 1) : ((uiTurn == 1) ? SInt32Vec2(7, 5) : ((uiTurn == 2) ? SInt32Vec2(3, 7) : SInt32Vec2(1, 3)));
+		sSign = GetFineScreenPlace(SInt32Vec3(sTurned.x, sTurned.y, 10));
+		sSign -= GetFineScreenPlace(SInt32Vec3(pcFixture->msHome.x, pcFixture->msHome.y, 0));
+		sSign -= pcFixture->mpsPicture->sCorner;
+		iMoves = 0;
+		for (i = 0; i < pcFixture->mcView.NumLayers(); i++)
+		{
+			psLayer = pcFixture->mcView.Get(i);
+			sAt.Init(sSign.x - psLayer->sCard.x, sSign.y - psLayer->sCard.y);
+			if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < psLayer->sSize.x) && (sAt.y < psLayer->sSize.y))
+			{
+				AssertTrue((*psLayer->masPixels.Get((size)sAt.y * psLayer->sSize.x + sAt.x) != COLOUR_CLEAR) == (psLayer->eHold == SWH_Still));
+			}
+			iMoves += (psLayer->eHold == SWH_Sheet) ? 1 : 0;
+		}
+		AssertInt(1, iMoves);
+		pcFixture->Drop();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The tables of a market out in the open have awnings, and those in a hall have none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -533,6 +572,7 @@ void TestHangingThings(void)
 	cFixture.Init(HANGS_CITY);
 	TestHangingParts();
 	TestHangingAtRest(&cFixture);
+	TestSignBeforeAwning(&cFixture);
 	TestMarketTables(&cFixture.mcCity);
 	TestHangingBehind(&cFixture);
 	TestHangingWinds(&cFixture);
