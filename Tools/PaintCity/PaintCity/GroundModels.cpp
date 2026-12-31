@@ -45,9 +45,9 @@ struct SHedgeModel
 
 static const SHedgeModel	gasHedges[] =
 {
-	{"box",			5,	5},
+	{"box",			6,	5},
 	{"barberry",	6,	5},
-	{"privet",		5,	6},
+	{"privet",		7,	6},
 	{"plumbago",	7,	6},
 	{"num num",		7,	5},
 	{"hibiscus",	7,	6},

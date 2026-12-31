@@ -162,8 +162,8 @@ A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 fo
 
 The shrubs are the plumbago, the num-num, the barberry, the hibiscus and a box clipped round, which stands in the planters on pavements. The planter is a
 prop of its own. A shrub has a trunk and 3 groups of branches, and leaves down to the ground. One that comes out as a plain blob needs a younger plant
-with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen. Its hedge is of 5 year old plants for the same
-reason, and the other shrubs and the large bushes are 4 to 6 years old. A plant whose branches all start in the middle of a ball hardly moves in the wind,
+with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen. For the same
+reason the other shrubs and the large bushes are 4 to 6 years old, and the hedges' plants 5 to 9. A plant whose branches all start in the middle of a ball hardly moves in the wind,
 and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The street ginkgo and cherry are for planters too, so they're drawn without any ground.
 
 ## Hedges
