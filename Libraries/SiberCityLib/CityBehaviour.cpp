@@ -126,20 +126,20 @@ void SPersonNow::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::NewTopics(void)
 {
-	mpcHurt = NewMalloc<CCityHurt>();
-	mpcPrison = NewMalloc<CCityPrison>();
-	mpcGangs = NewMalloc<CCityGangs>();
-	mpcFeuds = NewMalloc<CCityFeuds>();
-	mpcGrief = NewMalloc<CCityGrief>();
-	mpcLosing = NewMalloc<CCityLosing>();
-	mpcWork = NewMalloc<CCityWork>();
-	mpcCases = NewMalloc<CCityCases>();
-	mpcCrimes = NewMalloc<CCityCrimes>();
-	mpcBurglaries = NewMalloc<CCityBurglaries>();
-	mpcJobs = NewMalloc<CCityJobs>();
-	mpcWeapons = NewMalloc<CCityWeapons>();
-	mpcBelongings = NewMalloc<CCityBelongings>();
-	mpcEstate = NewMalloc<CCityEstate>();
+	NewTopic<CCityHurt>(PTO_Hurt);
+	NewTopic<CCityPrison>(PTO_Prison);
+	NewTopic<CCityGangs>(PTO_Gangs);
+	NewTopic<CCityFeuds>(PTO_Feuds);
+	NewTopic<CCityGrief>(PTO_Grief);
+	NewTopic<CCityLosing>(PTO_Losing);
+	NewTopic<CCityWork>(PTO_Work);
+	NewTopic<CCityCases>(PTO_Cases);
+	NewTopic<CCityCrimes>(PTO_Crimes);
+	NewTopic<CCityBurglaries>(PTO_Burglaries);
+	NewTopic<CCityJobs>(PTO_Jobs);
+	NewTopic<CCityWeapons>(PTO_Weapons);
+	NewTopic<CCityBelongings>(PTO_Belongings);
+	NewTopic<CCityEstate>(PTO_Estate);
 	CPersonWorld::NewTopics();
 }
 
@@ -460,19 +460,19 @@ uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->uiNamed; }
-CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
-CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
-CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
-CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
-CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
-CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mpcLosing; }
-CCityWork* CCityBehaviour::GetWork(void) { return (CCityWork*)mpcWork; }
-CCityCases* CCityBehaviour::GetCases(void) { return (CCityCases*)mpcCases; }
-CCityCrimes* CCityBehaviour::GetCrimes(void) { return (CCityCrimes*)mpcCrimes; }
-CCityBurglaries* CCityBehaviour::GetBurglaries(void) { return (CCityBurglaries*)mpcBurglaries; }
-CCityJobs* CCityBehaviour::GetJobs(void) { return (CCityJobs*)mpcJobs; }
-CCityWeapons* CCityBehaviour::GetWeapons(void) { return (CCityWeapons*)mpcWeapons; }
-CCityBelongings* CCityBehaviour::GetBelongings(void) { return (CCityBelongings*)mpcBelongings; }
+CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mapcTopics[PTO_Hurt]; }
+CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mapcTopics[PTO_Prison]; }
+CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mapcTopics[PTO_Gangs]; }
+CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mapcTopics[PTO_Feuds]; }
+CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mapcTopics[PTO_Grief]; }
+CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mapcTopics[PTO_Losing]; }
+CCityWork* CCityBehaviour::GetWork(void) { return (CCityWork*)mapcTopics[PTO_Work]; }
+CCityCases* CCityBehaviour::GetCases(void) { return (CCityCases*)mapcTopics[PTO_Cases]; }
+CCityCrimes* CCityBehaviour::GetCrimes(void) { return (CCityCrimes*)mapcTopics[PTO_Crimes]; }
+CCityBurglaries* CCityBehaviour::GetBurglaries(void) { return (CCityBurglaries*)mapcTopics[PTO_Burglaries]; }
+CCityJobs* CCityBehaviour::GetJobs(void) { return (CCityJobs*)mapcTopics[PTO_Jobs]; }
+CCityWeapons* CCityBehaviour::GetWeapons(void) { return (CCityWeapons*)mapcTopics[PTO_Weapons]; }
+CCityBelongings* CCityBehaviour::GetBelongings(void) { return (CCityBelongings*)mapcTopics[PTO_Belongings]; }
 CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
 COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
 CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
@@ -483,7 +483,7 @@ CCityRegulars* CCityBehaviour::GetRegulars(void) { return &mcRegulars; }
 CStationBuskers* CCityBehaviour::GetBuskers(void) { return &mcBuskers; }
 SPersonRecord* CCityBehaviour::GetRecord(uint16 uiWho) { return masRecords.Get(uiWho); }
 SPersonNow* CCityBehaviour::GetPersonNow(uint16 uiWho) { return masNow.Get(uiWho); }
-CCityEstate* CCityBehaviour::GetEstate(void) { return (CCityEstate*)mpcEstate; }
+CCityEstate* CCityBehaviour::GetEstate(void) { return (CCityEstate*)mapcTopics[PTO_Estate]; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
