@@ -621,18 +621,33 @@ bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, and they ask the lights for their turn.  It's only for the tick, as MustWait may be asked from any of the city's threads.
+// The same, and they ask the lights for their turn and face the way they're to cross.  It's only for the tick, as MustWait may be asked
+// from any of the city's threads.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerRoadside::WaitAtKerb(SCityWalker* psWalker)
 {
+	SInt32Vec3	sLine;
+	SInt32Vec3	sOver;
+
 	if (!MustWait(psWalker))
 	{
 		return false;
 	}
 	mpcWalkers->GetTraffic()->GetLights()->AskToWalk(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	sLine = psWalker->GetLine();
+	sOver = mpcWalkers->GetWayRooms()->GetStreetSpot(psWalker, psWalker->uiStep + 1);
+	mpcWalkers->FaceTo(psWalker, SInt32Vec3(psWalker->sPlace.x + sOver.x - sLine.x, psWalker->sPlace.y + sOver.y - sLine.y, 0));
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've come to the kerb and stand there until they may cross.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsAtKerb(SCityWalker* psWalker) { return mpcWalkers->IsOnFoot(psWalker) && (GetWalkFar(psWalker->sNext, psWalker->GetLine()) == 0) && MustWait(psWalker); }
 
 
 //////////////////////////////////////////////////////////////////////////

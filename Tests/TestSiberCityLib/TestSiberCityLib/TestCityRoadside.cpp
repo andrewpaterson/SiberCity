@@ -487,6 +487,26 @@ static bool IsWellInRoad(CFootPaths* pcPaths, SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody who stands at the kerb looks over the road, and would look along it to where the vehicles come from.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DoesFaceRoad(CCityWalkers* pcWalkers, uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	SInt32Vec2		sSide;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sTo;
+
+	psWalker = pcWalkers->Get(uiWho);
+	sFrom = *psWalker->asWay.Get(psWalker->uiStep);
+	sTo = *psWalker->asWay.Get(psWalker->uiStep + 1);
+	sSide = GetSideStep((ECitySide)psWalker->uiFacing);
+	return ((sTo.x - sFrom.x) * sSide.x + (sTo.y - sFrom.y) * sSide.y > 0) && (pcWalkers->GetMeetings()->FindLook(uiWho) == (uint8)GetSideAfter(psWalker->uiFacing));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Eight minutes of a big city: how many walked in the road by choice.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -505,6 +525,8 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	int32					iUntold;
 	int32					iKerbs;
 	int32					iWrongKerbs;
+	int32					iWaits;
+	int32					iTurnedAway;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 100000);
 	pcPeople = pSimulation->GetBehaviour();
@@ -515,6 +537,8 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	iUntold = 0;
 	iKerbs = 0;
 	iWrongKerbs = 0;
+	iWaits = 0;
+	iTurnedAway = 0;
 	for (iTick = 0; iTick < PEAK_WARM * TICKS_IN_MINUTE; iTick++)
 	{
 		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
@@ -531,6 +555,11 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 			{
 				iKerbs += (pcWalkers->GetRoadside()->GetKerb(psWalker) != WB_None) ? 1 : 0;
 				iWrongKerbs += (pcWalkers->GetRoadside()->GetKerb(psWalker) != FindKerbAhead(&pSimulation, psWalker)) ? 1 : 0;
+				if (pcWalkers->GetRoadside()->IsAtKerb(psWalker) && (psWalker->sPassing.uiState == PS_None) && (psWalker->uiStood > 1))
+				{
+					iWaits++;
+					iTurnedAway += DoesFaceRoad(pcWalkers, uiWho) ? 0 : 1;
+				}
 			}
 			if (!pcWalkers->GetRoadside()->IsInRoad(uiWho))
 			{
@@ -548,11 +577,13 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb", NULL);
+	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb, and ", IntToString(iWaits), " that they wait at one, ", IntToString(iTurnedAway), " of them turned away", NULL);
 	AssertInt(0, iUnder);
 	AssertInt(0, iWrong);
 	AssertInt(0, iUntold);
 	AssertInt(0, iWrongKerbs);
+	AssertInt(0, iTurnedAway);
+	AssertTrue(iWaits > 100);
 	AssertTrue(iKerbs > 500);
 	pSimulation = NULL;
 	return iOut;

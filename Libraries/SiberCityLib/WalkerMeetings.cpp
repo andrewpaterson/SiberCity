@@ -617,7 +617,7 @@ bool CWalkerMeetings::IsHeldUp(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The side that what they wait for comes from, or CS_Max if they don't wait for anything.
+// The side that what they wait for comes from, or that vehicles do for whoever waits to cross a road.  CS_Max if they don't wait for anything.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CWalkerMeetings::FindLook(uint16 uiWho)
@@ -627,7 +627,7 @@ uint8 CWalkerMeetings::FindLook(uint16 uiWho)
 	SInt32Vec3		sLift;
 
 	psWalker = mpcWalkers->Get(uiWho);
-	if (mpcWalkers->GetRiding()->IsAtStop(uiWho))
+	if (mpcWalkers->GetRiding()->IsAtStop(uiWho) || mpcWalkers->GetRoadside()->IsAtKerb(psWalker))
 	{
 		return (uint8)GetSideAfter(psWalker->uiFacing);		//They look at the road, and what drives there keeps left.
 	}
