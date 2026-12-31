@@ -143,11 +143,15 @@ static bool IsCut(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What another's painted as: the poles at the ends of a street are its others.
+// What another's painted as: the poles at the ends of a street are its others, and a table of electronics is the same one under its awning.
 //
 //////////////////////////////////////////////////////////////////////////
 static const char* GetPaintedAs(const char* szName)
 {
+	if (strcmp(szName, "market electronics stall") == 0)
+	{
+		return "market electronics";
+	}
 	return ((strcmp(szName, "wire pole first") == 0) || (strcmp(szName, "wire pole last") == 0)) ? "wire pole" : szName;
 }
 
@@ -458,7 +462,7 @@ void PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintin
 			if (IsPaintable(psPixel))
 			{
 				sPaint = pcView->IsEdge(x, y) ? GetOutline(sPaint) : sPaint;
-				if ((psPainting != NULL) && IsPainted(psPainting, x, y))
+				if ((psPainting != NULL) && !psPixel->bUnpainted && IsPainted(psPainting, x, y))
 				{
 					sPaint = psPainting->bAgain ? PaintAgain(pcView, psPainting, x, y, sPaint, fWeight) : PaintFirst(GetPainted(psPainting, x, y), psPixel->sColour, fWeight, pcView->IsEdge(x, y));
 				}

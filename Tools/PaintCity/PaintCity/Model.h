@@ -37,6 +37,7 @@ struct SViewPixel
 {
 	bool			bSeen;
 	bool			bKeep;		//Lit, and never painted over.
+	bool			bUnpainted;	//Nothing's painted over it, but it has an outline.
 	bool			bWire;
 	bool			bStays;		//Of a weed on the ground or of a planter, that a painted plant stands among or in.
 	bool			bTurned;	//It's of what turns.

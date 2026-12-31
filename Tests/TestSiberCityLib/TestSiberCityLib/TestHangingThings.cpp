@@ -211,6 +211,44 @@ static void TestHangingAtRest(CHangingFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The tables of a market out in the open have awnings, and those in a hall have none.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMarketTables(CCity* pcCity)
+{
+	SCityProp*	psProps;
+	size		uiProps;
+	size		ui;
+	int32		iOutside;
+	int32		x;
+	int32		y;
+	bool		bRoom;
+
+	AssertTrue(pcCity->GetGrid()->GetPropTable()->Get(PR_MarketElectronicsStall)->iHeight > pcCity->GetGrid()->GetPropTable()->Get(PR_MarketElectronics)->iHeight);
+	iOutside = 0;
+	for (y = 0; y < HANGS_CITY; y++)
+	{
+		for (x = 0; x < HANGS_CITY; x++)
+		{
+			uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				bRoom = pcCity->GetRooms()->GetRoomAt(x, y, psProps[ui].uiLevel / LEVELS_IN_STOREY) != CITY_NONE;
+				AssertTrue((psProps[ui].uiProp != PR_MarketElectronics) || bRoom);
+				if ((psProps[ui].uiProp == PR_MarketTable) || (psProps[ui].uiProp == PR_MarketElectronicsStall))
+				{
+					AssertFalse(bRoom);
+					iOutside++;
+				}
+			}
+		}
+	}
+	AssertTrue(iOutside > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // There's nothing behind the washing on an open line but its poles.  A balcony goes on behind its.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -495,6 +533,7 @@ void TestHangingThings(void)
 	cFixture.Init(HANGS_CITY);
 	TestHangingParts();
 	TestHangingAtRest(&cFixture);
+	TestMarketTables(&cFixture.mcCity);
 	TestHangingBehind(&cFixture);
 	TestHangingWinds(&cFixture);
 	TestHangingSides(&cFixture);

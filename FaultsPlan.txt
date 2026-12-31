@@ -91,6 +91,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 55 Saloon C pillar **[likely]**: the painting's rear window is broken, and the one long side pane lets the window cutter take the pillar as glass. Mend the picture, split the pane at the pillars.
   Built 2026-12-31: the broken window is mended in the three pictures that had it, from the same window on the car's other side, and each side has a pane in front of the pillar and one behind it, so the pillars stay. PixelLab's new painting of the whole car is still on its list.
 - 61 Market tables get awnings **[new]**: front poles and a striped cloth; the hall's indoor tables stay bare as a prop of their own.
+  Built 2026-12-31: tables out in the open have a pole at each corner and a striped cloth, red for goods and blue for electronics. The table of electronics in the market hall is a prop of its own and stays bare. What PixelLab painted on them still shows, and the cloths are drawn until it paints them.
 - 43 Stall awnings in wind **[new]**: sheet and cloth rows for both food stalls, the fish stall and the new market awnings, plus a depth check so signs in front aren't cut as cloth.
 - 23 Umbrellas in wind **[new]**: the only umbrella is the tea cart's. A new canopy hold that tilts about the pole top. New café and market umbrella props use it too (the user's answer).
 - 24 Wire aerials in wind **[new]**: whip aerials first, each wire its own layer on a still base, then comb and home aerials with guys still.

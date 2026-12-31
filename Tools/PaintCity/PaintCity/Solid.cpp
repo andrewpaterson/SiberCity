@@ -89,6 +89,7 @@ CSolid::CSolid(const CPaint& cPaint, uint16 uiKind) : mcPaint(cPaint)
 {
 	muiKind = uiKind;
 	mbKeep = false;
+	mbUnpainted = false;
 	mbSoft = false;
 	mbTurned = false;
 	mfTurnX = 0;
@@ -134,6 +135,17 @@ CSolid* CSolid::Turn(float64 fDegrees, float64 x, float64 y)
 CSolid* CSolid::Keep(bool bKeepIt)
 {
 	mbKeep = bKeepIt;
+	return this;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CSolid* CSolid::LeaveUnpainted(void)
+{
+	mbUnpainted = true;
 	return this;
 }
 

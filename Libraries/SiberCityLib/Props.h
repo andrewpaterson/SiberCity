@@ -146,6 +146,7 @@ enum EProp
 	PR_WeldingBench,
 	PR_MarketTable,
 	PR_MarketElectronics,
+	PR_MarketElectronicsStall,
 	PR_ScrapClimber,
 	PR_BasketballHoop = PR_ScrapClimber + 4,
 	PR_WashingLine,

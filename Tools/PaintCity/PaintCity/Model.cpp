@@ -72,6 +72,7 @@ void CModelView::Init(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
 		psPixel = masPixels.Get(ui);
 		psPixel->bSeen = false;
 		psPixel->bKeep = false;
+		psPixel->bUnpainted = false;
 		psPixel->bWire = false;
 		psPixel->bStays = false;
 		psPixel->bTurned = false;
@@ -861,6 +862,7 @@ void CModel::SetPixel(SViewPixel* psPixel, const SPaint& sColour, const SFloat64
 	y = PyLesser(miDeep * MODEL_CELLS - .01, PyGreater(0.0, p.y - n.y * .04));
 	psPixel->bSeen = true;
 	psPixel->bKeep = pcSolid->mbKeep;
+	psPixel->bUnpainted = pcSolid->mbUnpainted;
 	psPixel->bWire = pcSolid->IsWire();
 	psPixel->bStays = (pcSolid->muiKind == FK_Weed) || (pcSolid->muiKind == FK_PlanterBox);
 	psPixel->bTurned = pcSolid->mbTurned;

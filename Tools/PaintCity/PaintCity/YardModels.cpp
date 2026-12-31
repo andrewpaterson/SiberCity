@@ -1225,14 +1225,34 @@ static void MakeWeldingBench(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A striped cloth from two poles behind a table to two in front of it, with its front edge hanging down.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeStreetName(CModels* pcModels)
+static void AddMarketAwning(CModel* pcModel, const SPaint& sStripe, const SPaint& sBetween)
 {
-	const struct {const char* szName; SPaints sColours; SPaint sColour;}	asRows[] =
+	const CTexture	cStripes([=](float64 u, float64 v) { return (PyMod(u, 2.2) < 1.1) ? sStripe : sBetween; });
+
+	AddPole(pcModel, .6, 1.2, 9, 10.2, .2, gsSteel)->LeaveUnpainted();
+	AddPole(pcModel, 7.4, 1.2, 9, 10.2, .2, gsSteel)->LeaveUnpainted();
+	AddPole(pcModel, .6, 6.8, 0, 8.6, .2, gsSteel, FK_Pole)->LeaveUnpainted();
+	AddPole(pcModel, 7.4, 6.8, 0, 8.6, .2, gsSteel, FK_Pole)->LeaveUnpainted();
+	pcModel->Picture(SPoint(.1, 7.2, 8.6), SPoint(7.9, 7.2, 8.6), SPoint(.1, .8, 10.6), cStripes, FK_PatchedSheet)->LeaveUnpainted();
+	pcModel->Picture(SPoint(.1, 7.25, 7.7), SPoint(7.9, 7.25, 7.7), SPoint(.1, 7.25, 8.6), cStripes)->LeaveUnpainted();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those out in the open have an awning.  A market hall's has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMarketTables(CModels* pcModels)
+{
+	const struct {const char* szName; const char* szGoods; SPaints sColours; SPaint sColour; bool bAwning; SPaint sStripe; SPaint sBetween;}	asRows[] =
 	{
-		{"market table", SPaints(Rgb(150, 86, 60), Rgb(176, 142, 80), Rgb(104, 122, 78), Rgb(134, 74, 70)), Rgb(118, 92, 70)},
-		{"market electronics", SPaints(Rgb(84, 108, 112), Rgb(146, 144, 124), Rgb(60, 72, 76), Rgb(110, 120, 108)), Rgb(62, 80, 88)},
+		{"market table", "market table", SPaints(Rgb(150, 86, 60), Rgb(176, 142, 80), Rgb(104, 122, 78), Rgb(134, 74, 70)), Rgb(118, 92, 70), true, Rgb(136, 72, 56), Rgb(168, 154, 124)},
+		{"market electronics", "market electronics", SPaints(Rgb(84, 108, 112), Rgb(146, 144, 124), Rgb(60, 72, 76), Rgb(110, 120, 108)), Rgb(62, 80, 88), false, gsSteel, gsSteel},
+		{"market electronics stall", "market electronics", SPaints(Rgb(84, 108, 112), Rgb(146, 144, 124), Rgb(60, 72, 76), Rgb(110, 120, 108)), Rgb(62, 80, 88), true, Rgb(58, 92, 100), Rgb(146, 148, 132)},
 	};
 	const float64 afX[] = {.6, 7.4};
 	CModel*			pcModel;
@@ -1246,11 +1266,11 @@ static void MakeStreetName(CModels* pcModels)
 	SPaint			sRandom;
 	float64			x;
 
-	for (k = 0; k < 2; k++)
+	for (k = 0; k < 3; k++)
 	{
 		szName = asRows[k].szName;
 		sColour = asRows[k].sColour;
-		cRandom.Init(szName);
+		cRandom.Init(asRows[k].szGoods);
 		pcModel = pcModels->Add(szName);
 		pcModel->Box(.4, 1.4, 2.6, 7.6, 5.6, 3.2, Rgb(104, 90, 68), FK_Counter);
 		pcModel->Box(.5, 1.5, .8, 7.5, 5.5, 2.6, [=](const SPoint& p, const SPoint& n) { return (PyMod(p.x + p.y, 1.6) < .5) ? Times(sColour, .8) : sColour; }, FK_Counter);
@@ -1271,6 +1291,10 @@ static void MakeStreetName(CModels* pcModels)
 		pcModel->Wire(SPoint(.6, 1.2, 9), SPoint(7.4, 1.2, 9), gsSteel, FK_Pole);
 		pcModel->Wire(SPoint(4, 1.2, 9), SPoint(4, 3, 8.2), gsBlack);
 		pcModel->Ball(SPoint(4, 3, 7.8), .75, Rgb(255, 222, 146), FK_StreetLamp)->Keep();
+		if (asRows[k].bAwning)
+		{
+			AddMarketAwning(pcModel, asRows[k].sStripe, asRows[k].sBetween);
+		}
 	}
 	cRandom.Kill();
 }
@@ -1631,7 +1655,7 @@ static void MakeStreet(CModels* pcModels)
 	MakeTyreStack(pcModels);
 	MakeEngineHoist(pcModels);
 	MakeWeldingBench(pcModels);
-	MakeStreetName(pcModels);
+	MakeMarketTables(pcModels);
 	MakeScrapClimber(pcModels);
 	MakeBasketballHoop(pcModels);
 	MakeWashingLine(pcModels);
