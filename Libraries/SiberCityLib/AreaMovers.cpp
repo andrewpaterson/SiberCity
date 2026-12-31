@@ -477,7 +477,7 @@ int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson)
 	{
 		return COT_DEPTH;
 	}
-	return (psPerson->bOn && IsSmallChair(psPerson->uiOn) && ((psPerson->uiFacing == CS_North) || (psPerson->uiFacing == CS_West))) ? -CHAIR_BACK_DEPTH : 0;
+	return (psPerson->bOn && IsSmallChair(psPerson->uiOn) && !IsSeenSide(psPerson->uiFacing)) ? -CHAIR_BACK_DEPTH : 0;
 }
 
 

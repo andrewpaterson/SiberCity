@@ -227,7 +227,7 @@ void CSlumDivider::DivideRow(int32 iFrom, int32 iTo, int32 iFront, int32 iBack)
 		iWide = ((iTo - iFrom > SLUM_LOT_MOST) || (iTo - iFrom - iWide >= SLUM_GAP)) ? iWide : iTo - iFrom;
 		AddLot(iFrom, iFrom + iWide, iFront, iBack, LU_Stack);
 		iFrom += iWide;
-		if ((iTo - iFrom >= SLUM_GAP + SLUM_LOT_LEAST) && (mpcRandom->Next(0, 99) < SLUM_GAPS))
+		if ((iTo - iFrom >= SLUM_GAP + SLUM_LOT_LEAST) && IsLikely(mpcRandom, SLUM_GAPS))
 		{
 			AddLot(iFrom, iFrom + SLUM_GAP, iFront, iBack, LU_Yard);
 			iFrom += SLUM_GAP;

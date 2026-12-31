@@ -1312,7 +1312,7 @@ ELotUse CCityPlanner::PickUse(SLayoutLot* psLot)
 	int32			iUse;
 	bool			bFront;
 
-	psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
+	psBlock = mpcLayout->GetBlockOf(psLot);
 	bFront = (psLot->cRect.GetRight() == psBlock->cRect.GetRight()) || (psLot->cRect.GetBottom() == psBlock->cRect.GetBottom());
 	for (iUse = 0; iUse < LU_Max; iUse++)
 	{
@@ -1353,7 +1353,7 @@ void CCityPlanner::MoveToStreets(void)
 		for (uiOther = 0; uiOther < pasLots->NumElements(); uiOther++)
 		{
 			psOther = pasLots->Get(uiOther);
-			iFar = abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop());
+			iFar = GetLotsApart(psOther, psLot);
 			if ((psOther->eUse == LU_Vacant) && (psOther->eFrontRoad <= CG_Street) && (iFar < iBest))
 			{
 				psBest = psOther;
@@ -1406,7 +1406,7 @@ void CCityPlanner::ShowStations(void)
 		for (uiOther = 0; uiOther < pasLots->NumElements(); uiOther++)
 		{
 			psOther = pasLots->Get(uiOther);
-			iFar = abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop());
+			iFar = GetLotsApart(psOther, psLot);
 			if ((iFar < iBest) && ((psOther == psLot) || ((psOther->eUse < LU_Yard) && (psOther->eUse != LU_Shops) && (gasLotUseKinds[psOther->eUse].iAtLeast == 0))) && mpcLayout->FindFront(&psOther->cRect, SEEN_SIDES, &eSide, &eRoad) && (eRoad <= CG_Street))
 			{
 				psBest = psOther;
@@ -1505,7 +1505,7 @@ void CCityPlanner::SetStoreys(SLayoutLot* psLot)
 		return;
 	}
 
-	psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
+	psBlock = mpcLayout->GetBlockOf(psLot);
 	iIn = (psLot->cRect.GetLeft() + psLot->cRect.GetRight() - 2 * psBlock->cRect.GetLeft()) * 25 / psBlock->cRect.GetWidth();
 	iIn += (psLot->cRect.GetTop() + psLot->cRect.GetBottom() - 2 * psBlock->cRect.GetTop()) * 25 / psBlock->cRect.GetHeight();
 	iBack = 100 - (GetDepthPercent(&psLot->cRect) * 60 + iIn * 40) / 100;
@@ -1550,12 +1550,12 @@ void CCityPlanner::RaiseTall(void)
 			psLot = pasLots->Get(ui);
 			iBack = psLot->cRect.GetLeft() + psLot->cRect.GetTop();
 			bFits = (psLot->eUse == LU_Offices) || (psLot->eUse == LU_Hotel) || (psLot->eUse == LU_Apartments);
-			bFits = bFits && (Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) >= PLANNER_TALL_LEAST);
+			bFits = bFits && (GetShortSide(&psLot->cRect) >= PLANNER_TALL_LEAST);
 			bFits = bFits && (GetDepthPercent(&psLot->cRect) < PLANNER_TALL_DEPTH) && ((uiBest == pasLots->NumElements()) || (iBack < iBest));
 			for (uj = 0; bFits && (uj < auiTall.NumElements()); uj++)
 			{
 				psTall = pasLots->Get(*auiTall.Get(uj));
-				bFits = Absolute(psTall->cRect.GetLeft() - psLot->cRect.GetLeft()) + Absolute(psTall->cRect.GetTop() - psLot->cRect.GetTop()) >= PLANNER_TALL_APART;
+				bFits = GetLotsApart(psTall, psLot) >= PLANNER_TALL_APART;
 			}
 			if (bFits)
 			{

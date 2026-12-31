@@ -485,8 +485,8 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 			{
 				continue;
 			}
-			iLength = Greater(pcRect->GetWidth(), pcRect->GetHeight());
-			iAlong = (pcRect->GetWidth() >= pcRect->GetHeight()) ? sCell.x - pcRect->GetLeft() : sCell.y - pcRect->GetTop();
+			iLength = GetLongSide(pcRect);
+			iAlong = IsLongAlongX(pcRect) ? sCell.x - pcRect->GetLeft() : sCell.y - pcRect->GetTop();
 			iAlong = Lesser(Greater(iAlong, 0), iLength - 1) * iShares / iLength;
 			if (iAlong == iShare)
 			{

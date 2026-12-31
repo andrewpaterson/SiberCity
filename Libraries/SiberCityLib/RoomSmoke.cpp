@@ -187,7 +187,7 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::AddRoomExit(ERoomExit eExit, uint32 uiWhich, int32 x, int32 y, int32 iStorey, uint16 uiRoom, uint8 uiSide, SFloat32Vec3 sPlace, const SSmokeSpread* psSpread)
 {
-	AddExitAt(eExit, uiWhich, uiRoom, SInt32Vec2(x, y), mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY,
+	AddExitAt(eExit, uiWhich, uiRoom, SInt32Vec2(x, y), mpcGrid->GetStoreyLevel(x, y, iStorey),
 		MixNumber(GetOwnNumber((uint16)x, (uint16)y, (uint16)(iStorey * CS_Max + uiSide)) + eExit), sPlace, psSpread);
 }
 
@@ -370,7 +370,7 @@ SFloat32Vec3 CCitySmoke::GetWallPlace(int32 x, int32 y, int32 iStorey, uint8 uiS
 	case CS_West:	sIn.Init(-fOut, fAlong * CELL_METRES);							break;
 	default:		sIn.Init(0.5f * CELL_METRES, 0.5f * CELL_METRES);				break;
 	}
-	return SFloat32Vec3(x * CELL_METRES + sIn.x, y * CELL_METRES + sIn.y, (mpcGrid->GetBase(x, y) + (mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY) * PATTERN_SIZE + fUp) * FINE_CELL_METRES);
+	return SFloat32Vec3(x * CELL_METRES + sIn.x, y * CELL_METRES + sIn.y, (mpcGrid->GetStoreyHeight(x, y, iStorey) + fUp) * FINE_CELL_METRES);
 }
 
 
@@ -550,7 +550,7 @@ void CCitySmoke::AskRoom(SSmokePuff* psPuff, SSmokeSource* psSource)
 
 	pcRooms = &mpcPeople->GetParts()->pcCity->mcRooms;
 	iStorey = pcRooms->GetRoom(psSource->uiRoom)->uiStorey;
-	fCeiling = (mpcGrid->GetBase(psSource->uiX, psSource->uiY) + (mpcGrid->GetGroundLevel(psSource->uiX, psSource->uiY) + iStorey * LEVELS_IN_STOREY) * PATTERN_SIZE + ROOM_SMOKE_CEILING) * FINE_CELL_METRES;
+	fCeiling = (mpcGrid->GetStoreyHeight(psSource->uiX, psSource->uiY, iStorey) + ROOM_SMOKE_CEILING) * FINE_CELL_METRES;
 	psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, (fCeiling - psPuff->sPlace.z) / fSeconds);
 
 	x = (int32)floorf((psPuff->sPlace.x + psPuff->sSpeed.x * fSeconds) / CELL_METRES);

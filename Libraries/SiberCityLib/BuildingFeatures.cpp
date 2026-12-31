@@ -282,7 +282,6 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 // A passage on the ground's storey is part of the lobby.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsCell(uint8 uiKind) { return (uiKind == RK_Cell) || (uiKind == RK_PrisonCell); }
 static bool IsWatchedFrom(uint8 uiKind) { return (uiKind == RK_Lobby) || (uiKind == RK_Corridor) || (uiKind == RK_ChargeRoom); }
 
 
@@ -307,7 +306,7 @@ uint8 CBuildingFeatures::GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psC
 		sBeside = GetBeside(x, y, (ECitySide)iSide);
 		psBeside = ((psCell->uiWalls & (1 << iSide)) != 0) ? mpcRooms->GetCell(sBeside.x, sBeside.y, iStorey) : NULL;
 		uiThere = ((psBeside != NULL) && (psBeside->uiRoom != CITY_NONE)) ? mpcRooms->GetRoom(psBeside->uiRoom)->uiKind : (uint8)RK_None;
-		if ((IsCell(uiHere) && IsWatchedFrom(uiThere)) || (IsCell(uiThere) && IsWatchedFrom(uiHere)))
+		if ((IsCellKind(uiHere) && IsWatchedFrom(uiThere)) || (IsCellKind(uiThere) && IsWatchedFrom(uiHere)))
 		{
 			uiBars |= (uint8)(1 << iSide);
 		}

@@ -244,7 +244,7 @@ void CPropPictures::AddProp(uint16 uiProp)
 	psShape = mpcProps->Get(uiProp);
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
-		if (IsHung(uiProp) && ((uiTurn == CS_East) || (uiTurn == CS_South)))
+		if (IsHung(uiProp) && IsSeenSide(uiTurn))
 		{
 			maauiPictures[uiProp][uiTurn] = maauiPictures[uiProp][CS_North];	//The wall would be in front of it.
 			continue;

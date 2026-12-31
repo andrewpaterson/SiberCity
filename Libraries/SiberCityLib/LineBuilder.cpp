@@ -163,7 +163,7 @@ bool IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y)
 	{
 		return false;
 	}
-	psLine = pcLayout->GetLines()->Get(pcLayout->GetBlocks()->Get(psLot->uiBlock)->uiLine);
+	psLine = pcLayout->GetLines()->Get(pcLayout->GetBlockOf(psLot)->uiLine);
 	iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - gasLineKinds[LK_Motorway].iMargin;
 	iAlong = GetAlong(&psLine->cRect, psLine->bAlongX, x, y);
 	iWidth = GetDeckWidth(LK_Motorway);

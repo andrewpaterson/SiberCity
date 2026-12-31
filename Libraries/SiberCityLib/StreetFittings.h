@@ -98,7 +98,6 @@ protected:
 	bool			IsFree(int32 x, int32 y);
 	bool			IsBeforeStairs(int32 x, int32 y);
 	bool			IsEmpty(int32 x, int32 y);
-	bool			IsFaceSeen(ECitySide eBack);
 	bool			IsPlainWall(int32 x, int32 y, ECitySide eSide);
 };
 

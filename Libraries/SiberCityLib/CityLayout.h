@@ -211,6 +211,7 @@ public:
 	SLayoutLot*				GetLotAt(int32 x, int32 y);				//NULL outside the city and on a road.
 	SLayoutRoad*			GetRoadAt(int32 x, int32 y);			//NULL outside it and on a lot.
 	ECityDistrict			GetDistrictAt(int32 x, int32 y, ECityDistrict eNone);
+	SLayoutBlock*			GetBlockOf(const SLayoutLot* psLot);
 	ECityDistrict			GetDistrictOf(const SLayoutLot* psLot);	//Its block's.
 
 	CArrayLayoutRoad*		GetRoads(void);
@@ -257,6 +258,9 @@ extern const SRoadKind		gasRoadKinds[];
 extern const SLineKind		gasLineKinds[];
 extern const char* const	gaszDistrictNames[];
 extern const char* const	gaszLotUseNames[];
+
+
+int32	GetLotsApart(const SLayoutLot* psFirst, const SLayoutLot* psSecond);
 
 
 #endif // __CITY_LAYOUT_H__

@@ -40,7 +40,7 @@ static int32 GetPrisonWorth(const SLayoutBlock* psBlock)
 	int32	iWorth;
 	int32	iAcross;
 
-	iAcross = Lesser(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight());
+	iAcross = GetShortSide(&psBlock->cRect);
 	if ((psBlock->eLine != LK_None) || psBlock->bDocks || (iAcross < PRISON_SHORTEST) || (iAcross > PRISON_LONGEST))
 	{
 		return 0;
@@ -80,7 +80,7 @@ uint16 PlanPrison(CCityLayout* pcLayout, CRandom* pcRandom)
 	{
 		psBlock = pcLayout->GetBlocks()->Get(ui);
 		iWorth = GetPrisonWorth(psBlock) * pcRandom->Next(85, 115);
-		if ((iWorth > iMost) && (Greater(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight()) >= PRISON_SHORTEST + PRISON_CUT + PRISON_REST_LEAST))
+		if ((iWorth > iMost) && (GetLongSide(&psBlock->cRect) >= PRISON_SHORTEST + PRISON_CUT + PRISON_REST_LEAST))
 		{
 			uiBest = ui;
 			iMost = iWorth;
@@ -91,8 +91,8 @@ uint16 PlanPrison(CCityLayout* pcLayout, CRandom* pcRandom)
 		return CITY_NONE;
 	}
 	psBlock = pcLayout->GetBlocks()->Get(uiBest);
-	iLength = Greater(PRISON_GROUND / Lesser(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight()), PRISON_SHORTEST);
-	iLength = Lesser(iLength, Greater(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight()) - PRISON_CUT - PRISON_REST_LEAST);
+	iLength = Greater(PRISON_GROUND / GetShortSide(&psBlock->cRect), PRISON_SHORTEST);
+	iLength = Lesser(iLength, GetLongSide(&psBlock->cRect) - PRISON_CUT - PRISON_REST_LEAST);
 	return (uint16)pcLayout->CutBlock(uiBest, iLength, pcRandom->Next(0, 1) == 1, PRISON_CUT);
 }
 

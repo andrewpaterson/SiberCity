@@ -102,6 +102,15 @@ bool CPropPlacer::PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On the ground of its game cell, or so far over it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::CanPutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn) { return CanPut(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, uiProp, uiTurn); }
+bool CPropPlacer::PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int32 iUp) { return PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + iUp, uiProp, uiTurn); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The height that a thing's part is put at: its lowest fine cell's, on
 // something whose top is at iStandsOn.
 //

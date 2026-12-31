@@ -82,7 +82,7 @@ void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
 	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
 	{
 		uiBeds = (size)pcHomes->GetArea(ui)->uiBeds + pcHomes->GetArea(ui)->uiCots;
-		if ((mcRandom.Next(0, 9999) < iLived) && (masPeople.NumElements() + uiBeds <= uiMost) && (!IsStudioForTwo(pcHomes->GetArea(ui)) || !IsLikely(STUDIOS_EMPTY)))
+		if ((mcRandom.Next(0, 9999) < iLived) && (masPeople.NumElements() + uiBeds <= uiMost) && (!IsStudioForTwo(pcHomes->GetArea(ui)) || !IsLikely(&mcRandom, STUDIOS_EMPTY)))
 		{
 			AddHousehold((uint16)ui);
 		}
@@ -107,8 +107,8 @@ void CPeoplePlan::AddVisitors(void)
 		memset(&sHousehold, 0, sizeof(SPlannedHousehold));
 		sHousehold.uiDwelling = BEHAVIOUR_NONE;
 		sHousehold.uiFirst = (uint16)NumPeople();
-		bWoman = IsLikely(50);	//One at a time, as which of a line's calls is made first isn't settled.
-		AddPerson(&sHousehold, (uint8)(IsLikely(VISITORS_OLD) ? CAG_Old : CAG_Grown), bWoman);
+		bWoman = IsLikely(&mcRandom, 50);	//One at a time, as which of a line's calls is made first isn't settled.
+		AddPerson(&sHousehold, (uint8)(IsLikely(&mcRandom, VISITORS_OLD) ? CAG_Old : CAG_Grown), bWoman);
 		masHouseholds.Add(&sHousehold);
 	}
 }
@@ -123,7 +123,6 @@ size CPeoplePlan::NumPeople(void) const { return masPeople.NumElements(); }
 size CPeoplePlan::NumHouseholds(void) const { return masHouseholds.NumElements(); }
 SPlannedPerson* CPeoplePlan::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
 SPlannedHousehold* CPeoplePlan::GetHousehold(size uiHousehold) { return masHouseholds.Get(uiHousehold); }
-bool CPeoplePlan::IsLikely(int32 iPercent) { return mcRandom.Next(0, 99) < iPercent; }
 bool CPeoplePlan::IsStudioForTwo(SHomeArea* psArea) { return (psArea->uiKind == HK_Studio) && (psArea->uiBeds == 2) && (psArea->uiCots == 0); }
 
 
@@ -175,19 +174,19 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 	sHousehold.bFlatmates = false;
 	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney);
 	sHousehold.iMoney += mcRandom.Next(0, 60);
-	if (((psArea->uiBeds == 1) && (psArea->uiCots == 0)) || (IsStudioForTwo(psArea) && IsLikely(STUDIOS_LET_TO_ONE)))
+	if (((psArea->uiBeds == 1) && (psArea->uiCots == 0)) || (IsStudioForTwo(psArea) && IsLikely(&mcRandom, STUDIOS_LET_TO_ONE)))
 	{
-		bWomanToo = IsLikely(50);	//One at a time, as which of a line's calls is made first isn't settled.
-		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(14)) ? CAG_Old : CAG_Grown), bWomanToo);
+		bWomanToo = IsLikely(&mcRandom, 50);	//One at a time, as which of a line's calls is made first isn't settled.
+		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(&mcRandom, 14)) ? CAG_Old : CAG_Grown), bWomanToo);
 	}
-	else if ((psArea->uiKind == HK_SharedFlat) || ((psArea->uiKind == HK_Shack) && IsLikely(35)))
+	else if ((psArea->uiKind == HK_SharedFlat) || ((psArea->uiKind == HK_Shack) && IsLikely(&mcRandom, 35)))
 	{
 		sHousehold.bFlatmates = true;
 		for (i = 0; i < psArea->uiBeds; i++)
 		{
-			if ((i == 0) || IsLikely(93))
+			if ((i == 0) || IsLikely(&mcRandom, 93))
 			{
-				AddPerson(&sHousehold, CAG_Grown, IsLikely(50));
+				AddPerson(&sHousehold, CAG_Grown, IsLikely(&mcRandom, 50));
 			}
 		}
 	}
@@ -211,8 +210,8 @@ void CPeoplePlan::AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea)
 	bool	bWomanToo;
 
 	iBeds = psArea->uiBeds;
-	bWoman = IsLikely(50);
-	if ((iBeds == 2) && (psArea->uiCots == 0) && IsLikely(22))
+	bWoman = IsLikely(&mcRandom, 50);
+	if ((iBeds == 2) && (psArea->uiCots == 0) && IsLikely(&mcRandom, 22))
 	{
 		AddPerson(psHousehold, CAG_Old, bWoman);
 		AddPerson(psHousehold, CAG_Old, !bWoman);
@@ -221,27 +220,27 @@ void CPeoplePlan::AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea)
 	}
 	AddPerson(psHousehold, CAG_Grown, bWoman);
 	iBeds--;
-	if ((iBeds > 0) && IsLikely(76))
+	if ((iBeds > 0) && IsLikely(&mcRandom, 76))
 	{
-		AddPerson(psHousehold, CAG_Grown, IsLikely(8) ? bWoman : !bWoman);
+		AddPerson(psHousehold, CAG_Grown, IsLikely(&mcRandom, 8) ? bWoman : !bWoman);
 		psHousehold->bPartners = true;
 		iBeds--;
 	}
-	if ((iBeds > 1) && IsLikely(25))
+	if ((iBeds > 1) && IsLikely(&mcRandom, 25))
 	{
-		AddPerson(psHousehold, CAG_Old, IsLikely(60));
+		AddPerson(psHousehold, CAG_Old, IsLikely(&mcRandom, 60));
 		iBeds--;
 	}
 	for (; iBeds > 0; iBeds--)
 	{
-		if (IsLikely(90))
+		if (IsLikely(&mcRandom, 90))
 		{
-			bWomanToo = IsLikely(50);
-			AddPerson(psHousehold, (uint8)(IsLikely(62) ? CAG_Child : CAG_Teen), bWomanToo);
+			bWomanToo = IsLikely(&mcRandom, 50);
+			AddPerson(psHousehold, (uint8)(IsLikely(&mcRandom, 62) ? CAG_Child : CAG_Teen), bWomanToo);
 		}
 	}
-	if ((psArea->uiCots > 0) && IsLikely(85))
+	if ((psArea->uiCots > 0) && IsLikely(&mcRandom, 85))
 	{
-		AddPerson(psHousehold, CAG_Baby, IsLikely(50));
+		AddPerson(psHousehold, CAG_Baby, IsLikely(&mcRandom, 50));
 	}
 }

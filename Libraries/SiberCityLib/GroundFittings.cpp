@@ -119,7 +119,7 @@ uint16 GetStreetTree(uint16 uiProp, EPlantHealth eHealth)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::Put(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
 {
-	return (uiProp != PR_Max) && mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, uiProp, uiTurn);
+	return (uiProp != PR_Max) && mcPlacer.PutOnGround(x, y, uiProp, uiTurn);
 }
 
 
@@ -334,7 +334,7 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	iChance = GetChance(x, y, CH_BankThing);
 	iRise = psBank->uiRise / 2 - 1;
 	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + psBank->uiShape) * BANK_HEIGHTS + iRise);
-	if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && ((psBank->uiSide == CS_North) || (psBank->uiSide == CS_West)))
+	if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && !IsSeenSide(psBank->uiSide))
 	{
 		uiProp = (uint16)(((eFace == BF_Grass) ? PR_BankSteps2 : PR_BankStepsConcrete2) + iRise * BANK_WAYS);
 	}
@@ -780,7 +780,7 @@ bool CGroundFittings::PutDitch(int32 x, int32 y, SLayoutLot* psLot)
 	{
 		return false;
 	}
-	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	bAlongX = IsLongAlongX(&psLot->cRect);
 	iAcross = GetAcross(&psLot->cRect, bAlongX, x, y);
 	iWide = GetBreadth(&psLot->cRect, bAlongX);
 	return (iAcross == iWide / 2) && !mpcBuildings->IsBeforeDoor(x, y) && Put(x, y, PR_Ditch, bAlongX ? CS_North : CS_East);

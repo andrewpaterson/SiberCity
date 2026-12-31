@@ -559,3 +559,11 @@ void CCityRooms::Report(CChars* pszDest)
 	pszDest->Append("\n");
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's locked in there, by an ERoomKind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsCellKind(uint8 uiRoomKind) { return (uiRoomKind == RK_Cell) || (uiRoomKind == RK_PrisonCell); }
+

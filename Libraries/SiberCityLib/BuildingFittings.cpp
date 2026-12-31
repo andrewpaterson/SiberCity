@@ -1186,7 +1186,7 @@ void CBuildingFittings::HangTallSign(void)
 	{
 		return;
 	}
-	eSide = ((mpsLot->eFront == CS_East) || (mpsLot->eFront == CS_South)) ? mpsLot->eFront : ((GetLotChance(CH_TallSignSide) < 50) ? CS_East : CS_South);
+	eSide = IsSeenSide(mpsLot->eFront) ? mpsLot->eFront : ((GetLotChance(CH_TallSignSide) < 50) ? CS_East : CS_South);
 	for (y = mpsLot->cRect.GetBottom() - 1; y >= mpsLot->cRect.GetTop(); y--)
 	{
 		for (x = mpsLot->cRect.GetRight() - 1; x >= mpsLot->cRect.GetLeft(); x--)

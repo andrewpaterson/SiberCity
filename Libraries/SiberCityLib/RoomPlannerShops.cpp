@@ -364,7 +364,7 @@ void CRoomPlanner::CutShops(void)
 				iShared++;
 				continue;
 			}
-			iWide = (mcRandom.Next(0, 99) < SHOP_WIDE_CHANCE) ? mcRandom.Next(7, 11) : mcRandom.Next(SHOP_NARROWEST, 5);
+			iWide = IsLikely(&mcRandom, SHOP_WIDE_CHANCE) ? mcRandom.Next(7, 11) : mcRandom.Next(SHOP_NARROWEST, 5);
 			iWide = FitWidth(&sStrip, iFrom, iWide, SHOP_NARROWEST);
 			CutShop(&sStrip, iFrom, iWide);
 		}

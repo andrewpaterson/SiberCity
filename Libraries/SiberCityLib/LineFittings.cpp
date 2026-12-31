@@ -86,7 +86,7 @@ void CLineFittings::FitAll(void)
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
 		psLot = mpcLayout->GetLots()->Get(ui);
-		psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
+		psBlock = mpcLayout->GetBlockOf(psLot);
 		if (psLot->eUse == LU_Canal)
 		{
 			PutLockGate(psLot);
@@ -141,7 +141,7 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 	int32		iHolds;
 	int32		iPick;
 
-	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	bAlongX = IsLongAlongX(&psLot->cRect);
 	iLength = GetLength(&psLot->cRect, bAlongX);
 	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	iEvery = bDocks ? DOCK_BARGE_EVERY : BARGE_EVERY;
@@ -191,7 +191,7 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 
 	iPieces = iHolds + 2;
 	bAlongX = IsAlongX(eBow);
-	bFirstIsStern = (eBow == CS_East) || (eBow == CS_South);
+	bFirstIsStern = IsSeenSide(eBow);
 	uiTurn = (uint8)GetSideBefore(eBow);
 	for (y = 0; y < (bAlongX ? 1 : iPieces) * BARGE_PIECE; y++)
 	{
@@ -212,7 +212,7 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 		{
 			uiProp = ((i == 0) == bFirstIsStern) ? PR_BargeStern : PR_BargeBow;
 		}
-		mcPlacer.PutThing(sPiece.x, sPiece.y, mpcGrid->GetGroundHeight(sPiece.x, sPiece.y) + PROP_FOOT, uiProp, uiTurn);
+		mcPlacer.PutOnGround(sPiece.x, sPiece.y, uiProp, uiTurn);
 	}
 	return true;
 }
@@ -241,7 +241,7 @@ void CLineFittings::PutLockGate(SLayoutLot* psLot)
 	int32		iWidth;
 	int32		iAcross;
 
-	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	bAlongX = IsLongAlongX(&psLot->cRect);
 	iLength = GetLength(&psLot->cRect, bAlongX);
 	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_LockGate) >= 18) || (iLength < 12) || (iWidth & 1))
@@ -251,7 +251,7 @@ void CLineFittings::PutLockGate(SLayoutLot* psLot)
 	for (iAcross = 0; iAcross < iWidth; iAcross += 2)
 	{
 		sCell = GetCellAlong(&psLot->cRect, bAlongX, iLength / 2, iAcross);
-		mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_LockGate, (uint8)GetSideOn(bAlongX, true));
+		mcPlacer.PutOnGround(sCell.x, sCell.y, PR_LockGate, (uint8)GetSideOn(bAlongX, true));
 	}
 }
 
@@ -271,7 +271,7 @@ void CLineFittings::PutBoats(SLayoutLot* psLot)
 	int32		iSide;
 	int32		iPick;
 
-	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	bAlongX = IsLongAlongX(&psLot->cRect);
 	iLength = GetLength(&psLot->cRect, bAlongX);
 	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	for (iSide = 0; iSide < 2; iSide++)
@@ -284,12 +284,12 @@ void CLineFittings::PutBoats(SLayoutLot* psLot)
 			{
 				if (IsOpenWater(sCell.x, sCell.y) && IsOpenWater(sCell.x + (bAlongX ? 1 : 0), sCell.y + (bAlongX ? 0 : 1)))
 				{
-					mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_RowingBoat, (uint8)((bAlongX ? CS_East : CS_North) + ((iPick & 1) ? 2 : 0)));
+					mcPlacer.PutOnGround(sCell.x, sCell.y, PR_RowingBoat, (uint8)((bAlongX ? CS_East : CS_North) + ((iPick & 1) ? 2 : 0)));
 				}
 			}
 			else if ((iPick < 72) && IsOpenWater(sCell.x, sCell.y))
 			{
-				mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_FloatingRubbish, CS_North);
+				mcPlacer.PutOnGround(sCell.x, sCell.y, PR_FloatingRubbish, CS_North);
 			}
 		}
 	}
@@ -340,7 +340,7 @@ void CLineFittings::PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks)
 	iPick = GetChance(x, y, CH_QuayThing);
 	if ((iPick < 60) && !mpcGrid->HasProps(x, y))
 	{
-		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, (uint16)((iPick < 22) ? PR_LifeRing : ((bDocks && (iPick < 42)) ? PR_QuayLadder : PR_MooringPost)), (uint8)eSide);
+		mcPlacer.PutOnGround(x, y, (uint16)((iPick < 22) ? PR_LifeRing : ((bDocks && (iPick < 42)) ? PR_QuayLadder : PR_MooringPost)), (uint8)eSide);
 	}
 }
 

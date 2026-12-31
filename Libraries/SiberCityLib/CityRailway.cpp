@@ -153,7 +153,7 @@ size CCityRailway::NumTrains(void) const { return masTrains.NumElements(); }
 SCityTrain* CCityRailway::GetTrain(size uiTrain) { return masTrains.Get(uiTrain); }
 size CCityRailway::NumStations(void) const { return masStops[0].NumElements(); }
 uint16 CCityRailway::GetStation(int32 iWay, size uiStation) { return masStops[iWay].Get(uiStation)->uiStation; }
-int32 CCityRailway::GetWay(SCityTrain* psTrain) { return ((psTrain->uiSide == CS_East) || (psTrain->uiSide == CS_South)) ? 0 : 1; }
+int32 CCityRailway::GetWay(SCityTrain* psTrain) { return IsSeenSide(psTrain->uiSide) ? 0 : 1; }
 
 
 //////////////////////////////////////////////////////////////////////////

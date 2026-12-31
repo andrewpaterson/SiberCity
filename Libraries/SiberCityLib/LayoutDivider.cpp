@@ -68,7 +68,7 @@ void CLayoutDivider::StartLongways(uint16 uiBlock)
 	SLayoutBlock*	psBlock;
 
 	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	Start(uiBlock, psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight());
+	Start(uiBlock, IsLongAlongX(&psBlock->cRect));
 }
 
 

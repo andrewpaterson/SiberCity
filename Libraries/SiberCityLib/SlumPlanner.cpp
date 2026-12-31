@@ -90,7 +90,7 @@ static int32 GetWorth(CCityLayout* pcLayout, const SSlumPlace* psPlace)
 	int32			iApart;
 
 	psBlock = pcLayout->GetBlocks()->Get(psPlace->uiBlock);
-	bAlongX = psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight();
+	bAlongX = IsLongAlongX(&psBlock->cRect);
 	iFrom = psPlace->bFar ? GetEnd(&psBlock->cRect, bAlongX) - psPlace->iLength : GetStart(&psBlock->cRect, bAlongX);
 	InitAlong(&cRect, bAlongX, iFrom, iFrom + psPlace->iLength, GetStart(&psBlock->cRect, !bAlongX), GetEnd(&psBlock->cRect, !bAlongX));
 
@@ -137,9 +137,9 @@ static bool FindSlumPlace(CCityLayout* pcLayout, CRandom* pcRandom, int32 iCells
 		{
 			continue;
 		}
-		iLength = Greater(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight());
+		iLength = GetLongSide(&psBlock->cRect);
 		sPlace.uiBlock = ui;
-		sPlace.iLength = Greater(iCells / Lesser(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight()), SLUM_SHORTEST);
+		sPlace.iLength = Greater(iCells / GetShortSide(&psBlock->cRect), SLUM_SHORTEST);
 		if (sPlace.iLength + SLUM_CUT + SLUM_REST_LEAST > iLength)
 		{
 			if (iLength * 100 > sPlace.iLength * SLUM_WHOLE_MOST)

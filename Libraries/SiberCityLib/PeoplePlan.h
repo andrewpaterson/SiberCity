@@ -69,7 +69,6 @@ protected:
 	void				AddHousehold(uint16 uiDwelling);
 	void				AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea);
 	void				AddPerson(SPlannedHousehold* psHousehold, uint8 uiAge, bool bWoman);
-	bool				IsLikely(int32 iPercent);
 	bool				IsStudioForTwo(SHomeArea* psArea);
 };
 

@@ -1651,7 +1651,7 @@ void CRoomPlanner::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeK
 	default:
 		asRooms[iRooms++] = {RK_Studio, 0, iWide, 0, PLAN_SIDE};
 		asRooms[iRooms++] = {RK_Bathroom, 0, (iDeep >= 4) ? 1 : 2, 0, (iDeep >= 4) ? 2 : 1};
-		iBeds = (eKind == HK_Caretaker) ? 2 : ((mcRandom.Next(0, 99) < STUDIOS_FOR_TWO) ? 2 : 1);
+		iBeds = (eKind == HK_Caretaker) ? 2 : (IsLikely(&mcRandom, STUDIOS_FOR_TWO) ? 2 : 1);
 		break;
 	}
 
@@ -1943,7 +1943,7 @@ void CRoomPlanner::NameHouseRooms(void)
 
 	if ((miHouseStorey == 0) && (uiRooms > 0))
 	{
-		masRooms.Get(auiOrder[0])->uiKind = (uint8)(((uiRooms == 1) || ((miHouseStoreys == 1) && (uiRooms == 2))) ? RK_Studio : ((mcRandom.Next(0, 99) < 25) ? RK_OpenPlan : RK_Living));
+		masRooms.Get(auiOrder[0])->uiKind = (uint8)(((uiRooms == 1) || ((miHouseStoreys == 1) && (uiRooms == 2))) ? RK_Studio : (IsLikely(&mcRandom, 25) ? RK_OpenPlan : RK_Living));
 		if (masRooms.Get(auiOrder[0])->uiKind == RK_Living)
 		{
 			masRooms.Get(auiOrder[1])->uiKind = RK_Kitchen;

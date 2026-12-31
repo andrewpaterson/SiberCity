@@ -110,15 +110,15 @@ void CBlockDivider::DivideByAlley(int32 iLength, int32 iDepth, bool bLowRoad, bo
 	iWidth = mpcRandom->Next(2, 3);
 	iFirst = (iDepth - iWidth) / 2 + mpcRandom->Next(-2, 2);
 	iSecond = iFirst;
-	if ((iLength >= DIVIDER_BEND_LENGTH) && IsLikely(60))
+	if ((iLength >= DIVIDER_BEND_LENGTH) && IsLikely(mpcRandom, 60))
 	{
-		if (!mpcLayout->GetBlocks()->Get(muiBlock)->bEdge && IsLikely(40))
+		if (!mpcLayout->GetBlocks()->Get(muiBlock)->bEdge && IsLikely(mpcRandom, 40))
 		{
 			DivideRoundCourt(iLength, iDepth, iFirst, iWidth);
 			return;
 		}
 		iMove = mpcRandom->Next(DIVIDER_BEND_LEAST, DIVIDER_BEND_MOST);
-		iSecond = IsLikely(50) ? iFirst + iMove : iFirst - iMove;
+		iSecond = IsLikely(mpcRandom, 50) ? iFirst + iMove : iFirst - iMove;
 		iSecond = Lesser(Greater(iSecond, DIVIDER_LOT_DEPTH), iDepth - DIVIDER_LOT_DEPTH - iWidth);
 	}
 	if (Absolute(iSecond - iFirst) <= iWidth)
@@ -215,7 +215,7 @@ void CBlockDivider::DivideStrip(int32 iFrom, int32 iTo, int32 iOuter, int32 iInn
 	iPlace = iFrom;
 	for (iLots = iFirst; iLots > 0; iLots--)
 	{
-		if ((iLots < iFirst) && IsLikely(sStrip.bFront ? psKind->iGaps * 3 / 2 : psKind->iGaps))
+		if ((iLots < iFirst) && IsLikely(mpcRandom, sStrip.bFront ? psKind->iGaps * 3 / 2 : psKind->iGaps))
 		{
 			iGap = AddGap(&sStrip, iPlace, iLength - iLots * psKind->sLengths.iMin);
 			iPlace += iGap;
@@ -241,7 +241,7 @@ int32 CBlockDivider::AddGap(SBlockStrip* psStrip, int32 iPlace, int32 iMost)
 	int32				iGap;
 
 	psKind = &gasBlockKinds[mpcLayout->GetBlocks()->Get(muiBlock)->eDistrict];
-	if ((iMost >= DIVIDER_ARCADE_WIDTH) && psStrip->bOuterRoad && psStrip->bInnerRoad && IsLikely(psKind->iArcades))
+	if ((iMost >= DIVIDER_ARCADE_WIDTH) && psStrip->bOuterRoad && psStrip->bInnerRoad && IsLikely(mpcRandom, psKind->iArcades))
 	{
 		AddAlley(false, iPlace, iPlace + DIVIDER_ARCADE_WIDTH, psStrip->iOuter, psStrip->iInner, true);
 		return DIVIDER_ARCADE_WIDTH;
@@ -274,7 +274,7 @@ void CBlockDivider::AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo)
 	iFront = psStrip->bOuterRoad ? psStrip->iOuter : psStrip->iInner;
 	iIn = ((psStrip->iInner > psStrip->iOuter) == psStrip->bOuterRoad) ? 1 : -1;
 	iDepth = Absolute(psStrip->iInner - psStrip->iOuter);
-	if ((iDepth < DIVIDER_LOT_DEPTH + DIVIDER_YARD_MIN) || ((iDepth <= DIVIDER_LOT_DEEPEST) && !IsLikely(35)))
+	if ((iDepth < DIVIDER_LOT_DEPTH + DIVIDER_YARD_MIN) || ((iDepth <= DIVIDER_LOT_DEEPEST) && !IsLikely(mpcRandom, 35)))
 	{
 		AddLot(iFrom, iTo, iFront, iFront + iIn * iDepth, LU_Vacant);
 		return;
@@ -282,7 +282,7 @@ void CBlockDivider::AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo)
 
 	iYard = mpcRandom->Next(DIVIDER_YARD_MIN, DIVIDER_YARD_MAX);
 	iSecond = iDepth - DIVIDER_LOT_DEPTH - iYard;
-	if (psStrip->bOuterRoad && psStrip->bInnerRoad && (iSecond >= DIVIDER_LOT_DEPTH) && (iTo - iFrom >= DIVIDER_LOT_DEPTH + DIVIDER_PASSAGE_WIDTH) && IsLikely(65))
+	if (psStrip->bOuterRoad && psStrip->bInnerRoad && (iSecond >= DIVIDER_LOT_DEPTH) && (iTo - iFrom >= DIVIDER_LOT_DEPTH + DIVIDER_PASSAGE_WIDTH) && IsLikely(mpcRandom, 65))
 	{
 		//Two rows, the yard between them reached past the end of the second.
 		iSecond = mpcRandom->Next(DIVIDER_LOT_DEPTH, iSecond);
@@ -298,15 +298,5 @@ void CBlockDivider::AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo)
 	iLot = Lesser(iDepth - iYard, DIVIDER_LOT_DEEPEST);
 	AddLot(iFrom, iTo, iFront, iFront + iIn * iLot, LU_Vacant);
 	AddLot(iFrom, iTo, iFront + iIn * iLot, iFront + iIn * iDepth, LU_Yard);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CBlockDivider::IsLikely(int32 iPercent)
-{
-	return mpcRandom->Next(0, 99) < iPercent;
 }
 

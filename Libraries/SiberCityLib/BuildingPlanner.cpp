@@ -404,7 +404,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	mpsBuilding = mpasBuildings->Get(uiLot);
 	memset(mpsBuilding, 0, sizeof(SLotBuilding));
 	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
-	if ((mpsLot->eUse == LU_Vacant) && (mpsLot->iStoreys == 0) && (Lesser(mpsLot->cRect.GetWidth(), mpsLot->cRect.GetHeight()) >= gasBuildingKinds[BK_Shanty].iDepthLeast) &&
+	if ((mpsLot->eUse == LU_Vacant) && (mpsLot->iStoreys == 0) && (GetShortSide(&mpsLot->cRect) >= gasBuildingKinds[BK_Shanty].iDepthLeast) &&
 		(GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Shacks) < SHANTY_CHANCE))
 	{
 		mpsLot->eKind = BK_Shanty;
@@ -982,7 +982,7 @@ void CBuildingPlanner::PlaceGlassLift(void)
 	pcRect = &mpsBuilding->acTiers[mpsBuilding->iTiers - 1];
 	psUnit->bGlass = true;
 	psUnit->sGlass.Init(pcRect->GetRight() - 1, pcRect->GetBottom() - 1);
-	psUnit->eGlassSide = (pcRect->GetWidth() >= pcRect->GetHeight()) ? CS_West : CS_North;
+	psUnit->eGlassSide = IsLongAlongX(pcRect) ? CS_West : CS_North;
 }
 
 
@@ -1080,7 +1080,7 @@ void CBuildingPlanner::PlanShanty(void)
 		for (iAlong = 0; iAlong + 2 <= miLength; iAlong += iWide + 1)
 		{
 			iWide = mcRandom.Next(2, 3);
-			if (mcRandom.Next(0, 99) < 85)
+			if (IsLikely(&mcRandom, 85))
 			{
 				uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
 				iDeep = mcRandom.Next(2, SHANTY_PITCH - 1);
@@ -1197,7 +1197,7 @@ void CBuildingPlanner::PlanCapsules(void)
 			iWide = (iAlong + POD_SIZE == miLength - 1) ? POD_SIZE + 1 : POD_SIZE;
 			bEdge = (iAlong == 0) || (iBack == 0) || (iAlong + iWide >= miLength) || (iBack + iDeep >= miDepth);
 			iHigh = Greater(iStoreys - mcRandom.Next(0, 2), 2);
-			iLow = (bEdge && (mcRandom.Next(0, 99) < 35)) ? 1 : 0;
+			iLow = (bEdge && IsLikely(&mcRandom, 35)) ? 1 : 0;
 			if ((iBack == 0) && (miLength / 2 >= iAlong - 1) && (miLength / 2 <= iAlong + iWide))
 			{
 				iLow = 0;	//The door is there.
@@ -1481,12 +1481,12 @@ void CBuildingPlanner::PlanStack(void)
 	AddWholeUnit();
 	Set(0, 0, miLength, miDepth, 0, iStoreys, BS_Container);
 	iLower = Greater(iStoreys - mcRandom.Next(1, 2), 1);
-	if ((miLength > UNIT_CORE + 1) && (mcRandom.Next(0, 99) < STACK_STEPPED))
+	if ((miLength > UNIT_CORE + 1) && IsLikely(&mcRandom, STACK_STEPPED))
 	{
 		Set((mcRandom.Next(0, 1) == 0) ? 0 : miLength - 1, 0, 1, miDepth, 0, iLower, BS_Container);
 	}
 	iLower = Greater(iStoreys - mcRandom.Next(1, 2), 1);
-	if ((miDepth > UNIT_CORE + 1) && (mcRandom.Next(0, 99) < STACK_STEPPED_BACK))
+	if ((miDepth > UNIT_CORE + 1) && IsLikely(&mcRandom, STACK_STEPPED_BACK))
 	{
 		Set(0, miDepth - 1, miLength, 1, 0, iLower, BS_Container);
 	}

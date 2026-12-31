@@ -36,6 +36,8 @@ public:
 	bool	CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, int32 iShift = 0);
 	bool	Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, int32 iShift = 0);
 	bool	PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uint8 uiTurn);
+	bool	CanPutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
+	bool	PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int32 iUp = 0);
 	int32	GetRise(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 
 protected:

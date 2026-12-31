@@ -162,6 +162,9 @@ protected:
 
 
 extern const SRoomKind		gasRoomKinds[RK_Max];
+
+
+bool	IsCellKind(uint8 uiRoomKind);
 extern const char* const	gaszHomeNames[HK_Max];
 
 

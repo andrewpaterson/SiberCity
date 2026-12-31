@@ -56,7 +56,7 @@ static const SPersonJoint	gsFeet = {0, 0, 0};		//What they stand on, or the plac
 //////////////////////////////////////////////////////////////////////////
 static uint8 GetFace(uint8 uiFacing)
 {
-	return ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
+	return IsSeenSide(uiFacing) ? 0 : 1;
 }
 
 

@@ -720,7 +720,7 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 		{
 			uiProp = (iPut == 0) ? PR_DoubleBed : PR_BunkBed;
 		}
-		else if ((uiHome == HK_HotelRoom) || ((uiHome == HK_Studio) && (mcRandom.Next(0, 99) < 25)))
+		else if ((uiHome == HK_HotelRoom) || ((uiHome == HK_Studio) && IsLikely(&mcRandom, 25)))
 		{
 			uiProp = PR_DoubleBed;
 		}
@@ -1021,7 +1021,7 @@ void CRoomFurnisher::AddShownCar(int32 x, int32 y, bool bAlongX)
 	uint8				uiKind;
 	int32				i;
 
-	uiKind = (mcRandom.Next(0, 99) < 50) ? (uint8)VK_Saloon : (uint8)VK_Car;
+	uiKind = IsLikely(&mcRandom, 50) ? (uint8)VK_Saloon : (uint8)VK_Car;
 	uiNose = GetVehicleProp(uiKind, PickVehicleColour(uiKind, mcRandom.Next(0, SHOWN_COLOURS - 1)));
 	for (i = 1; i <= 2; i++)
 	{
@@ -1336,7 +1336,7 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 	int32		y;
 
 	masPlaces.ReInit();
-	miLineStep = GetLineStep(uiProp, mpcGrid->GetPropTable()->Get(uiProp)->asSizes[CS_North].x) * ((mcRandom.Next(0, 99) < LINE_GAP_CHANCE) ? 2 : 1);
+	miLineStep = GetLineStep(uiProp, mpcGrid->GetPropTable()->Get(uiProp)->asSizes[CS_North].x) * (IsLikely(&mcRandom, LINE_GAP_CHANCE) ? 2 : 1);
 	if (eHow == FU_Before)
 	{
 		for (iTurn = 0; iTurn < CS_Max; iTurn++)

@@ -71,7 +71,6 @@ protected:
 	int32	AddGap(SBlockStrip* psStrip, int32 iPlace, int32 iMost);
 	void	AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo);
 
-	bool	IsLikely(int32 iPercent);
 };
 
 

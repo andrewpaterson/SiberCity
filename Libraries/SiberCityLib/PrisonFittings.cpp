@@ -111,7 +111,7 @@ int32 CPrisonFittings::PickWallIn(SLayoutLot* psLot)
 			for (i = 0; i < iLength; i++)
 			{
 				sCell = GetRimCell(psLot, (ECitySide)iSide, i);
-				iGaps += mcPlacer.CanPut(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_PrisonWall, (uint8)iSide) ? 0 : 1;
+				iGaps += mcPlacer.CanPutOnGround(sCell.x, sCell.y, PR_PrisonWall, (uint8)iSide) ? 0 : 1;
 			}
 		}
 		if (iGaps < iFewest)
@@ -165,7 +165,7 @@ SInt32Vec2 CPrisonFittings::GetRimCell(SLayoutLot* psLot, ECitySide eSide, int32
 //////////////////////////////////////////////////////////////////////////
 bool CPrisonFittings::Put(SInt32Vec2 sCell, int32 iUp, uint16 uiProp, uint8 uiTurn)
 {
-	return mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT + iUp, uiProp, uiTurn);
+	return mcPlacer.PutOnGround(sCell.x, sCell.y, uiProp, uiTurn, iUp);
 }
 
 

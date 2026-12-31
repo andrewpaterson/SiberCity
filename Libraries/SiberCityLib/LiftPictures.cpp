@@ -48,7 +48,7 @@ void CLiftPictures::Init(CPictureStore* pcStore)
 		{
 			maasPictures[iSide][i].cColours.Init();
 			maasPictures[iSide][i].cDepths.Init();
-			if ((iSide == CS_North) || (iSide == CS_West))
+			if (!IsSeenSide(iSide))
 			{
 				Make(pcStore, (ECitySide)iSide, (ELiftPicture)i);
 			}

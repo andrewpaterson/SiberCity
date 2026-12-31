@@ -611,7 +611,7 @@ void CPropGroups::FitSquare(SLayoutLot* psLot)
 	int32	iPairs;
 	int32	i;
 
-	iAcross = Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight());
+	iAcross = GetShortSide(&psLot->cRect);
 	if (iAcross < COURT_LEAST)
 	{
 		return;

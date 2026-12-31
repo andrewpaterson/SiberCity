@@ -332,7 +332,7 @@ bool CBuildingFittings::IsBarred(const SCityWindow* psWindow, uint8 uiRoomKind)
 {
 	int32	iBars;
 
-	if ((uiRoomKind == RK_Cell) || (uiRoomKind == RK_PrisonCell))
+	if (IsCellKind(uiRoomKind))
 	{
 		return true;
 	}
@@ -369,7 +369,7 @@ bool CBuildingFittings::IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetBase(x, y) + (mpcGrid->GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY) * PATTERN_SIZE;
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey);
 	for (uiProps = mpcGrid->GetProps(sBeside.x, sBeside.y, &psProp); uiProps > 0; uiProps--)
 	{
 		if ((psProp->uiProp == PR_FireEscape) && (GetPropTurn(psProp) == GetOppositeSide(eSide)) && (abs(mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp).z - iHeight) < STOREY_HEIGHT / 2))
@@ -410,7 +410,7 @@ void CBuildingFittings::AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiR
 	sWindow.uiGlazing = (uint8)sGlazing.eGlazing;
 	sWindow.uiPad = 0;
 	FindOpening(&sOpening, &sGlazing, GetSidePanes(GetPanesNumber(sWindow.uiX, sWindow.uiY, (uint16)(sPlace.z * LEVELS_IN_STOREY)), eSide));
-	sWindow.uiOpens = (uint8)(((uiRoomKind == RK_Cell) || (uiRoomKind == RK_PrisonCell)) ? WN_Shut : sOpening.eOpens);
+	sWindow.uiOpens = (uint8)(IsCellKind(uiRoomKind) ? WN_Shut : sOpening.eOpens);
 	if (sWindow.uiOpens == WN_Shut)
 	{
 		sOpening.Init();
@@ -622,7 +622,7 @@ bool CBuildingFittings::IsFanHidden(int32 x, int32 y, ECitySide eSide, int32 iSt
 		{
 			for (iOut = 0; iOut < FAN_CLEAR; iOut++)
 			{
-				iIn = ((eSide == CS_North) || (eSide == CS_West)) ? PATTERN_SIZE - 1 - iOut : iOut;
+				iIn = !IsSeenSide(eSide) ? PATTERN_SIZE - 1 - iOut : iOut;
 				sFine.Init(IsAlongX(eSide) ? iIn : iAlong, IsAlongX(eSide) ? iAlong : iIn);
 				if (mpcGrid->GetKind(sBeside.x * PATTERN_SIZE + sFine.x, sBeside.y * PATTERN_SIZE + sFine.y, z) != FK_Air)
 				{

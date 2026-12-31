@@ -339,6 +339,6 @@ void CServiceParking::Park(SInt32Vec2 sNose, uint16 uiNose, ECitySide eSide)
 bool CServiceParking::IsClear(int32 x, int32 y, size uiLot, uint16 uiProp, uint8 uiTurn)
 {
 	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcBuildings->IsBuilt(x, y, 0) && !mpcGrid->HasProps(x, y) &&
-		!mpcBuildings->IsWay(x, y) && !mpcBuildings->IsBeforeDoor(x, y) && mcPlacer.CanPut(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, uiProp, uiTurn);
+		!mpcBuildings->IsWay(x, y) && !mpcBuildings->IsBeforeDoor(x, y) && mcPlacer.CanPutOnGround(x, y, uiProp, uiTurn);
 }
 

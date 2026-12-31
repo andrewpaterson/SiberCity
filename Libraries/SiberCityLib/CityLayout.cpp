@@ -328,10 +328,8 @@ ECityDistrict CCityLayout::GetDistrictAt(int32 x, int32 y, ECityDistrict eNone)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-ECityDistrict CCityLayout::GetDistrictOf(const SLayoutLot* psLot)
-{
-	return masBlocks.Get(psLot->uiBlock)->eDistrict;
-}
+SLayoutBlock* CCityLayout::GetBlockOf(const SLayoutLot* psLot) { return masBlocks.Get(psLot->uiBlock); }
+ECityDistrict CCityLayout::GetDistrictOf(const SLayoutLot* psLot) { return GetBlockOf(psLot)->eDistrict; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -591,7 +589,7 @@ size CCityLayout::CutBlock(size uiBlock, int32 iLength, bool bFar, int32 iAlley)
 	int32			iCut;
 
 	cBlock = masBlocks.Get(uiBlock)->cRect;
-	bAlongX = cBlock.GetWidth() >= cBlock.GetHeight();
+	bAlongX = IsLongAlongX(&cBlock);
 	iFrom = GetStart(&cBlock, bAlongX);
 	iTo = GetEnd(&cBlock, bAlongX);
 	iSide1 = GetStart(&cBlock, !bAlongX);
@@ -889,4 +887,15 @@ void GetPlaceInLot(const SLayoutLot* psLot, int32 x, int32 y, int32* piAlong, in
 
 
 SInt32Vec2 GetLotPlace(const SLayoutLot* psLot, int32 iAlong, int32 iBack) { return GetCellInFrom(&psLot->cRect, psLot->eFront, iAlong, iBack); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In game cells, from the north west corner of one to that of the other, along x and then along y.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLotsApart(const SLayoutLot* psFirst, const SLayoutLot* psSecond)
+{
+	return abs(psFirst->cRect.GetLeft() - psSecond->cRect.GetLeft()) + abs(psFirst->cRect.GetTop() - psSecond->cRect.GetTop());
+}
 

@@ -139,7 +139,7 @@ SSignLight* CAreaGlow::GetSign(size uiPicture)
 		}
 		else if ((psProp != NULL) && (GetScreenKind(psProp->uiProp) != SN_None))
 		{
-			if ((psProp->uiTurn == CS_East) || (psProp->uiTurn == CS_South))
+			if (IsSeenSide(psProp->uiTurn))
 			{
 				psSign->uiFront = mpcStore->NumPatternPictures() + mpcStore->GetPropPictures()->Find(psProp->uiProp, (uint8)((psProp->uiTurn + PATTERN_TURNS / 2) % PATTERN_TURNS));
 			}

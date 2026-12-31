@@ -49,7 +49,7 @@ static bool IsLotForDealer(CCityLayout* pcLayout, SLayoutLot* psLot)
 		return false;
 	}
 	return (psLot->eFrontRoad <= CG_Street) && (psLot->eDealer == DL_None) && (psLot->iStoreys <= DEALER_STOREYS) && (pcLayout->GetDistrictOf(psLot) != CD_Industry) && (pcLayout->GetDistrictOf(psLot) != CD_Slum) &&
-		(Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) >= DEALER_NARROWEST);
+		(GetShortSide(&psLot->cRect) >= DEALER_NARROWEST);
 }
 
 
@@ -107,7 +107,7 @@ static bool IsDealerNear(CCityLayout* pcLayout, SLayoutLot* psLot, bool bScooter
 	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
 	{
 		psOther = pcLayout->GetLots()->Get(ui);
-		if ((psOther->eDealer != DL_None) && ((psOther->eDealer == DL_Scooters) == bScooters) && (abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop()) < DEALERS_APART))
+		if ((psOther->eDealer != DL_None) && ((psOther->eDealer == DL_Scooters) == bScooters) && (GetLotsApart(psOther, psLot) < DEALERS_APART))
 		{
 			return true;
 		}

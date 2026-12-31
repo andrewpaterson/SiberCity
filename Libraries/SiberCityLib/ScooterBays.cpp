@@ -221,7 +221,7 @@ bool CStreetFittings::IsByBay(int32 x, int32 y, ECitySide eKerb)
 	SInt32Vec2	sAlong;
 	int32		i;
 
-	sAlong = GetSideStep(!IsAlongX(eKerb) ? CS_East : CS_South);
+	sAlong = GetSideAlong(eKerb);
 	for (i = 1; (i < BAY_APART) && !IsInBay(x - i * sAlong.x, y - i * sAlong.y); i++)
 	{
 	}
@@ -244,7 +244,7 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 	SInt32Vec2		sBack;
 	int32			i;
 
-	sAlong = GetSideStep(!IsAlongX(eKerb) ? CS_East : CS_South);
+	sAlong = GetSideAlong(eKerb);
 	for (i = -1; i <= iRoom; i++)
 	{
 		sCell.Init(x + i * sAlong.x, y + i * sAlong.y);
@@ -301,14 +301,14 @@ void CStreetFittings::PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRo
 	SInt32Vec2		sAlong;
 	int32			i;
 
-	sAlong = GetSideStep(!IsAlongX(eKerb) ? CS_East : CS_South);
+	sAlong = GetSideAlong(eKerb);
 	for (i = 0; i < iRoom; i++)
 	{
 		sPlace.uiX = (uint16)(x + i * sAlong.x);
 		sPlace.uiY = (uint16)(y + i * sAlong.y);
 		sPlace.uiLevel = mpcGrid->GetGroundLevel(sPlace.uiX, sPlace.uiY);
 		sPlace.uiFacing = GetSideBefore(eKerb);
-		sPlace.iAside = (int8)(((eKerb == CS_South) || (eKerb == CS_East)) ? PATTERN_SIZE / 2 - SCOOTER_BAY_DEEP / 2 : SCOOTER_BAY_DEEP / 2 - PATTERN_SIZE / 2);
+		sPlace.iAside = (int8)(IsSeenSide(eKerb) ? PATTERN_SIZE / 2 - SCOOTER_BAY_DEEP / 2 : SCOOTER_BAY_DEEP / 2 - PATTERN_SIZE / 2);
 		sPlace.uiKeptFor = uiKeptFor;
 		pasBays->Add(&sPlace);
 		*mauiBays.Get(mpcLayout->GetCellIndex(sPlace.uiX, sPlace.uiY)) = 1;

@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/StdRandom.h"
 #include "CityNumbers.h"
 
 
@@ -65,4 +66,12 @@ uint32 MixNumber(uint32 uiNumber)
 	uiNumber *= 0x846ca68b;
 	return uiNumber ^ (uiNumber >> 16);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So many times in a hundred.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLikely(CRandom* pcRandom, int32 iPercent) { return pcRandom->Next(0, 99) < iPercent; }
 

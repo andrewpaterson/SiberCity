@@ -430,7 +430,7 @@ EParkPlan COpenGround::PickParkPlan(size uiLot)
 	int32		iAir;
 
 	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
-	iShort = Lesser(pcRect->GetWidth(), pcRect->GetHeight());
+	iShort = GetShortSide(pcRect);
 	iChance = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_ParkPlan);
 	iAir = GetAir(pcRect->GetLeft() + pcRect->GetWidth() / 2, pcRect->GetTop() + pcRect->GetHeight() / 2);
 	if ((iChance < 26) && (iShort >= POND_LEAST))
@@ -608,7 +608,7 @@ void COpenGround::SinkPark(size uiLot)
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	iOwn = mpcGround->GetLotHeight(uiLot);
-	if ((Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) < SUNKEN_LEAST) || (iOwn - SUNKEN_STEPS * SUNKEN_STEP < GROUND_LOWEST))
+	if ((GetShortSide(&psLot->cRect) < SUNKEN_LEAST) || (iOwn - SUNKEN_STEPS * SUNKEN_STEP < GROUND_LOWEST))
 	{
 		return;
 	}

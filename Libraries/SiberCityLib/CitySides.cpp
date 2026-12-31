@@ -151,7 +151,7 @@ int32 GetInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 x, int32 y)
 	int32	iAcross;
 
 	iAcross = GetAlong(pcRect, IsAlongX(eSide), x, y);
-	return ((eSide == CS_North) || (eSide == CS_West)) ? iAcross : GetLength(pcRect, IsAlongX(eSide)) - 1 - iAcross;
+	return !IsSeenSide(eSide) ? iAcross : GetLength(pcRect, IsAlongX(eSide)) - 1 - iAcross;
 }
 
 
@@ -159,7 +159,7 @@ SInt32Vec2 GetCellInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 iAlong
 {
 	int32	iAcross;
 
-	iAcross = ((eSide == CS_North) || (eSide == CS_West)) ? iIn : GetLength(pcRect, IsAlongX(eSide)) - 1 - iIn;
+	iAcross = !IsSeenSide(eSide) ? iIn : GetLength(pcRect, IsAlongX(eSide)) - 1 - iIn;
 	return GetCellAlong(pcRect, !IsAlongX(eSide), iAlong, iAcross);
 }
 
@@ -178,3 +178,14 @@ void InitAlong(CInt32Rect* pcDest, bool bAlongX, int32 iFrom, int32 iTo, int32 i
 	sTo = GetPlaceAlong(bAlongX, iTo, iAcross2);
 	pcDest->Init(sFrom.x, sFrom.y, sTo.x, sTo.y);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which way something's longer, along x if it's the same both ways, and how long it is that way and the other.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLongAlongX(const CInt32Rect* pcRect) { return pcRect->GetWidth() >= pcRect->GetHeight(); }
+int32 GetLongSide(const CInt32Rect* pcRect) { return GetLength(pcRect, IsLongAlongX(pcRect)); }
+int32 GetShortSide(const CInt32Rect* pcRect) { return GetBreadth(pcRect, IsLongAlongX(pcRect)); }
+
