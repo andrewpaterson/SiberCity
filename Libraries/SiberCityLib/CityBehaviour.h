@@ -153,7 +153,6 @@ enum ECityAct
 //somewhere else after as long as it would take.
 class CCityBehaviour : public CPersonWorld
 {
-friend class CCityFounding;
 friend class CCityDrives;
 friend class CBusCrews;
 friend class CCityVisitors;
@@ -230,6 +229,7 @@ public:
 	void				NextMinute(void) override;
 	uint32				GetTicks(void);
 	bool				IsRunningUp(void);
+	void				SetRunningUp(bool bRunningUp);
 	uint32				GetTicksInMinute(void);
 	uint32				GetMinuteOfAll(void);
 
@@ -360,10 +360,12 @@ public:
 	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	SPersonRecord*		GetRecord(uint16 uiWho);
+	SPersonRecord*		AddRecord(void);
 	SPersonNow*			GetPersonNow(uint16 uiWho);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
+	void				AddHolders(SHomeHolders* psHolders);
 	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
 	uint16				GetLotOfPost(uint16 uiPost);
 	uint16				GetLotOfJob(uint16 uiWho);
@@ -423,6 +425,9 @@ public:
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	void				Follow(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
+	bool				IsDueAbout(uint16 uiWho);
+	void				StartWalks(void);
+	void				SetRents(void);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -436,14 +441,11 @@ protected:
 	static void			ShareWants(void* pvWants, size uiFrom, size uiEnd);
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
-	void				SetRents(void);
 	void				CountPassing(void);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
 	void				ShareBeds(uint16 uiHousehold);
-	void				StartWalks(void);
 	bool				HasPartnerHere(uint16 uiWho);
-	bool				IsDueAbout(uint16 uiWho);
 	void				FindStanders(void);
 	void				PassStreet(void);
 	void				PassHeld(void);

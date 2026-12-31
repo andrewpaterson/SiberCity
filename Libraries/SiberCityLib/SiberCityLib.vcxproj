@@ -197,9 +197,6 @@
     <ClCompile Include="CityCases.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
-    <ClCompile Include="CityFoundingFamilies.cpp" />
-    <ClCompile Include="CityFoundingGangs.cpp" />
-    <ClCompile Include="CityFoundingWork.cpp" />
     <ClCompile Include="CityGaits.cpp" />
     <ClCompile Include="CityHomeRobberies.cpp" />
     <ClCompile Include="CityMoods.cpp" />
@@ -287,6 +284,10 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="FoundingServices.cpp" />
+    <ClCompile Include="FoundingWork.cpp" />
+    <ClCompile Include="FoundingGangs.cpp" />
+    <ClCompile Include="FoundingPeople.cpp" />
     <ClCompile Include="FirmCutter.cpp" />
     <ClCompile Include="ShopCutter.cpp" />
     <ClCompile Include="HomeCutter.cpp" />
@@ -531,6 +532,10 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="FoundingServices.h" />
+    <ClInclude Include="FoundingWork.h" />
+    <ClInclude Include="FoundingGangs.h" />
+    <ClInclude Include="FoundingPeople.h" />
     <ClInclude Include="FirmCutter.h" />
     <ClInclude Include="ShopCutter.h" />
     <ClInclude Include="HomeCutter.h" />

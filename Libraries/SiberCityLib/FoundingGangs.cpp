@@ -18,17 +18,14 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-//////////////////////////////////////////////////////////////////////////
-//
-// The gangs that a new city has: how many there are, whose they are, which streets each has, who's in them and what's between them.
-//
-//////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityFounding.h"
+#include "FoundingGangs.h"
 #include "GangNames.h"
-#include "CityLayout.h"
-#include "City.h"
+#include "CityFamilies.h"
+#include "CityPlaces.h"
+#include "ShopTables.h"
+#include "WorkTables.h"
 
 
 #define GANGS_PEOPLE_LEAST	500		//There are none in a city with fewer.
@@ -44,6 +41,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREETS_BESIDE		4		//Game cells around a slum that its gangs have too.
 #define GRUDGE_FAR			6		//Squares between two gangs' streets for them to know each other from the start,
 #define GRUDGE_MOST			45		//and how much there may be between them then.
+#define FAMILY_PEOPLE	5	//With the boss: some lieutenants and a bookkeeper.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFoundingGangs::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -52,7 +61,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // which family they're of, and the free ones which slum.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddGangs(void)
+void CFoundingGangs::AddGangs(void)
 {
 	CArrayTemplate<uint16>	auiSlums;
 	uint16					ui;
@@ -61,9 +70,9 @@ void CCityFounding::AddGangs(void)
 	int32					i;
 
 	auiSlums.Init();
-	for (ui = 0; ui < msParts.pcCity->GetLayout()->GetBlocks()->NumElements(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcCity->GetLayout()->GetBlocks()->NumElements(); ui++)
 	{
-		if (msParts.pcCity->GetLayout()->GetBlocks()->Get(ui)->eDistrict == CD_Slum)
+		if (mpcPeople->GetParts()->pcCity->GetLayout()->GetBlocks()->Get(ui)->eDistrict == CD_Slum)
 		{
 			auiSlums.Add(&ui);
 		}
@@ -90,7 +99,7 @@ void CCityFounding::AddGangs(void)
 // With as many in it as it'd have, if there are.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
+void CFoundingGangs::AddGang(uint8 uiKind, uint16 uiFrom)
 {
 	int32	iMost;
 
@@ -105,7 +114,7 @@ void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
 // They live near its streets, which it has already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::FillGangs(void)
+void CFoundingGangs::FillGangs(void)
 {
 	SGang*	psGang;
 	uint16	uiWho;
@@ -133,7 +142,7 @@ void CCityFounding::FillGangs(void)
 // shops, not too near each other.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddStreets(void)
+void CFoundingGangs::AddStreets(void)
 {
 	CArrayTemplate<SInt32Vec2>	asMiddles;
 	SInt32Vec2					sMiddle;
@@ -164,7 +173,7 @@ void CCityFounding::AddStreets(void)
 // Those from one slum share it out along its longer side.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddSlumStreets(uint8 uiGang)
+void CFoundingGangs::AddSlumStreets(uint8 uiGang)
 {
 	CInt32Rect*	pcRect;
 	SInt32Vec2	sCell;
@@ -176,7 +185,7 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 	int32		iLength;
 
 	psGang = mpcPeople->GetGangs()->Get(uiGang);
-	pcRect = &msParts.pcCity->GetLayout()->GetBlocks()->Get(psGang->uiFrom)->cRect;
+	pcRect = &mpcPeople->GetParts()->pcCity->GetLayout()->GetBlocks()->Get(psGang->uiFrom)->cRect;
 	iShare = 0;
 	iShares = 0;
 	for (uiOther = 0; uiOther < mpcPeople->GetGangs()->Num(); uiOther++)
@@ -187,9 +196,9 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 			iShares++;
 		}
 	}
-	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < mpcPeople->GetParts()->pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
 	{
-		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < mpcPeople->GetParts()->pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
 		{
 			if ((sCell.x < pcRect->GetLeft() - STREETS_BESIDE) || (sCell.x >= pcRect->GetRight() + STREETS_BESIDE) || (sCell.y < pcRect->GetTop() - STREETS_BESIDE) || (sCell.y >= pcRect->GetBottom() + STREETS_BESIDE))
 			{
@@ -212,7 +221,7 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 // The square with the most shops in and around it that's nobody's, far enough from the middles of the others'.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest)
+bool CFoundingGangs::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt32Vec2* psDest)
 {
 	CArrayTemplate<SInt32Vec2>	asShops;
 	SInt32Vec2					sCell;
@@ -221,18 +230,18 @@ bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt
 	int32						iMost;
 
 	asShops.Init();
-	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
-		if (msParts.pcHomes->GetArea(ui)->uiKind == HK_Shop)
+		if (mpcPeople->GetParts()->pcHomes->GetArea(ui)->uiKind == HK_Shop)
 		{
-			sCell = msParts.pcHomes->GetShopDoor((uint16)ui);
+			sCell = mpcPeople->GetParts()->pcHomes->GetShopDoor((uint16)ui);
 			asShops.Add(&sCell);
 		}
 	}
 	iMost = 0;
-	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < mpcPeople->GetParts()->pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
 	{
-		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < mpcPeople->GetParts()->pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
 		{
 			iShops = (mpcPeople->GetLayers()->GetGang(sCell) == GANG_NONE) ? 0 : -1;
 			for (ui = 0; (ui < pasMiddles->NumElements()) && (iShops == 0); ui++)
@@ -260,7 +269,7 @@ bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt
 // The squares nearest to one that are nobody's, each beside one that they have already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSquares)
+void CFoundingGangs::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSquares)
 {
 	CArrayTemplate<SInt32Vec2>	asSquares;
 	SInt32Vec2					sCell;
@@ -284,7 +293,7 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 			{
 				sCell.x = asSquares.Get(ui)->x + LAYER_CELLS / 2 + ((iSide == 0) ? LAYER_CELLS : ((iSide == 1) ? -LAYER_CELLS : 0));
 				sCell.y = asSquares.Get(ui)->y + LAYER_CELLS / 2 + ((iSide == 2) ? LAYER_CELLS : ((iSide == 3) ? -LAYER_CELLS : 0));
-				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->GetLayout()->GetWidth()) || (sCell.y >= msParts.pcCity->GetLayout()->GetDepth()) || (mpcPeople->GetLayers()->GetGang(sCell) != GANG_NONE))
+				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= mpcPeople->GetParts()->pcCity->GetLayout()->GetWidth()) || (sCell.y >= mpcPeople->GetParts()->pcCity->GetLayout()->GetDepth()) || (mpcPeople->GetLayers()->GetGang(sCell) != GANG_NONE))
 				{
 					continue;
 				}
@@ -309,7 +318,7 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 // Gangs that have streets near each other know each other already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddGrudges(void)
+void CFoundingGangs::AddGrudges(void)
 {
 	SInt32Vec2	sNearest;
 	uint8		uiGang;
@@ -325,5 +334,145 @@ void CCityFounding::AddGrudges(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for each that has a gang.  Once there are corporations, and before any of them has a book.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFoundingGangs::AddFamilies(void)
+{
+	SFamily		sFamily;
+	SFamily*	psFamily;
+	SGang*		psGang;
+	uint16		uiBoss;
+	uint16		uiRecruit;
+	uint16		uiFamilies;
+	uint8		uiGang;
+	int32		i;
+
+	uiFamilies = 0;
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
+	{
+		psGang = mpcPeople->GetGangs()->Get(uiGang);
+		uiFamilies = ((psGang->uiKind == GK_Owned) && (psGang->uiFrom >= uiFamilies)) ? (uint16)(psGang->uiFrom + 1) : uiFamilies;
+	}
+	for (; uiFamilies > 0; uiFamilies--)
+	{
+		memset(&sFamily, 0xff, sizeof(SFamily));
+		if (!FindFront(&sFamily, &uiBoss))
+		{
+			break;
+		}
+		sFamily.uiNamed = mpcPeople->GetNamed(uiBoss);
+		sFamily.uiWorkshop = FindWorkshop();
+		sFamily.uiGang = mpcPeople->GetGangs()->Add(GK_Family, GANG_NONE, FAMILY_PEOPLE, (uint16)mpcPeople->GetFamilies()->NumFamilies());
+		psFamily = mpcPeople->GetFamilies()->AddFamily(&sFamily);
+		mpcPeople->GetGangs()->PutIn(uiBoss, sFamily.uiGang);
+		mpcPeople->GetGangs()->Get(sFamily.uiGang)->uiLeader = uiBoss;
+		for (i = 1; i < FAMILY_PEOPLE; i++)
+		{
+			uiRecruit = mpcPeople->GetGangs()->FindRecruit(sFamily.uiGang);
+			if (uiRecruit != BEHAVIOUR_NONE)
+			{
+				mpcPeople->GetGangs()->Join(uiRecruit, sFamily.uiGang);
+			}
+		}
+		mpcPeople->GetGangs()->Get(sFamily.uiGang)->iMoney = mpcPeople->GetFamilies()->GetGangCost(sFamily.uiGang) * FUNDS_MOST;
+		mpcPeople->GetFamilies()->PayHelpers(psFamily);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A club or a bathhouse, and whoever has a corporation, isn't a boss yet and lives the nearest to it, whose it is from now on.  Not whoever has
+// the greatest one, unless that's all there is.  False if there's no more of either.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFoundingGangs::FindFront(SFamily* psFamily, uint16* puiBoss)
+{
+	SHomeArea*	psArea;
+	uint16		uiArea;
+	uint16		uiCorporation;
+	uint16		uiOwner;
+	size		uiNum;
+	int32		iFar;
+	int32		iBest;
+
+	*puiBoss = BEHAVIOUR_NONE;
+	iBest = INT32_MAX;
+	uiNum = mpcPeople->GetOwners()->NumCorporations();
+	for (uiCorporation = (uint16)((uiNum > 1) ? 1 : 0); uiCorporation < uiNum; uiCorporation++)
+	{
+		uiOwner = mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiOwner;
+		if ((mpcPeople->GetGangs()->GetOf(uiOwner) != GANG_NONE) || (mpcPeople->GetCreature(uiOwner)->uiAge != CAG_Grown) || !mpcPeople->HasHome(uiOwner))
+		{
+			continue;
+		}
+		for (uiArea = 0; uiArea < mpcPeople->GetParts()->pcHomes->NumAreas(); uiArea++)
+		{
+			psArea = mpcPeople->GetParts()->pcHomes->GetArea(uiArea);
+			if ((psArea->uiArea != HA_Shop) || ((psArea->uiServices & (((uint32)1 << SV_Club) | ((uint32)1 << SV_Baths))) == 0) || mpcPeople->GetFamilies()->IsFront(uiArea))
+			{
+				continue;
+			}
+			iFar = GetCellsApart(mpcPeople->GetHomeCell(uiOwner), mpcPeople->GetParts()->pcHomes->GetShopDoor(uiArea));
+			if (iFar < iBest)
+			{
+				iBest = iFar;
+				psFamily->uiFront = uiArea;
+				*puiBoss = uiOwner;
+			}
+		}
+	}
+	if (*puiBoss == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	mpcPeople->GetOwners()->SetOfArea(psFamily->uiFront, MakeOwner(OW_Corporation, mpcPeople->GetOwners()->FindCorporationOf(*puiBoss)));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere that isn't another family's: with a mechanic if there is one, or else a workshop, or a depot.  BEHAVIOUR_NONE without any.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CFoundingGangs::FindWorkshop(void)
+{
+	const SWorkKind*	psKind;
+	uint16				uiPost;
+	uint16				uiArea;
+	uint16				uiFound;
+	size				ui;
+	int32				iGood;
+	int32				iBest;
+
+	uiFound = BEHAVIOUR_NONE;
+	iBest = 0;
+	for (uiPost = 0; uiPost < mpcPeople->GetWork()->Num(); uiPost++)
+	{
+		psKind = mpcPeople->GetWorkOf(uiPost);
+		uiArea = mpcPeople->GetWork()->Get(uiPost)->uiWorkplace;
+		if ((psKind == NULL) || (uiArea == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		iGood = (psKind->uiRoom == RK_Garage) ? 3 : ((psKind->uiRoom == RK_Workshop) ? 2 : ((mpcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiKind == HK_Depot) ? 1 : 0));
+		for (ui = 0; ui < mpcPeople->GetFamilies()->NumFamilies(); ui++)
+		{
+			iGood = (mpcPeople->GetFamilies()->GetFamily(ui)->uiWorkshop == uiArea) ? 0 : iGood;
+		}
+		if (iGood > iBest)
+		{
+			iBest = iGood;
+			uiFound = uiArea;
+		}
+	}
+	return uiFound;
 }
 

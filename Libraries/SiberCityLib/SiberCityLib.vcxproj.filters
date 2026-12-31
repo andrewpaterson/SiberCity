@@ -630,13 +630,16 @@
     <ClCompile Include="CityFounding.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
-    <ClCompile Include="CityFoundingFamilies.cpp">
+    <ClCompile Include="FoundingGangs.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
-    <ClCompile Include="CityFoundingGangs.cpp">
+    <ClCompile Include="FoundingPeople.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
-    <ClCompile Include="CityFoundingWork.cpp">
+    <ClCompile Include="FoundingServices.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="FoundingWork.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
     <ClCompile Include="PeoplePlan.cpp">
@@ -1521,6 +1524,18 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityFounding.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="FoundingGangs.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="FoundingPeople.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="FoundingServices.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="FoundingWork.h">
       <Filter>Source\Simulation\Founding</Filter>
     </ClInclude>
     <ClInclude Include="PeoplePlan.h">

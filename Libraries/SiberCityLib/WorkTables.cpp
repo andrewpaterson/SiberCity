@@ -140,7 +140,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Police,	PR_Max,	"an enforcer",	1,	PTA_StandReady,	PDR_Enforcer,	WS_Always,	190,	280,	0,	SV_None,	WV_None},	//After the constable, who's found first.
 	{RK_None,	HK_Hospital,	PR_Max,	"an ambulance driver",	0,	PTA_DriveAmbulance,	PDR_Medical,	WS_Always,	90,	150,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a taxi driver",	0,	PTA_DriveTaxi,	PDR_Street,	WS_Late,	30,	60,	0,	SV_None,	WV_None},	//Before what's paid for each drive.
-	//At a train station, in hours of their own (CCityFounding::AddStationStaff).
+	//At a train station, in hours of their own (CFoundingServices::AddStationStaff).
 	{RK_None,	HK_None,	PR_Max,	"a ticket seller",	0,	PTA_SellTickets,	PDR_Work,	WS_Early,	50,	85,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a platform attendant",	0,	PTA_MindPlatform,	PDR_Work,	WS_Early,	55,	90,	0,	SV_None,	WV_None},
 	//On a scooter, from somewhere that sells food.

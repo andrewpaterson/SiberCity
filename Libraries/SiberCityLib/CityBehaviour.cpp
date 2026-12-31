@@ -70,7 +70,9 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mbRunningUp = false;
 	SetParts(psParts);
 	msParts.pcHomes->AddOffers(&mpOffers);
-	cFounding.Make(this, pcPlan, uiMinute);
+	cFounding.Init(this);
+	cFounding.Make(pcPlan, uiMinute);
+	cFounding.Kill();
 	PostInit();
 }
 
@@ -469,6 +471,7 @@ CCityVisitors* CCityBehaviour::GetVisitors(void) { return &mcVisitors; }
 CCityRegulars* CCityBehaviour::GetRegulars(void) { return &mcRegulars; }
 CStationBuskers* CCityBehaviour::GetBuskers(void) { return &mcBuskers; }
 SPersonRecord* CCityBehaviour::GetRecord(uint16 uiWho) { return masRecords.Get(uiWho); }
+SPersonRecord* CCityBehaviour::AddRecord(void) { return masRecords.Add(); }
 SPersonNow* CCityBehaviour::GetPersonNow(uint16 uiWho) { return masNow.Get(uiWho); }
 CCityEstate* CCityBehaviour::GetEstate(void) { return (CCityEstate*)mapcTopics[PTO_Estate]; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
@@ -512,8 +515,10 @@ SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return &masRecords.Get(uiWh
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return masRecords.Get(uiWho)->uiBed; }
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
+void CCityBehaviour::SetRunningUp(bool bRunningUp) { mbRunningUp = bRunningUp; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
+void CCityBehaviour::AddHolders(SHomeHolders* psHolders) { masHolders.Add(psHolders); }
 //////////////////////////////////////////////////////////////////////////
 //
 // What's asked of the city's parts, and of what people are at, from everywhere here.  The task of somebody who's free is BEHAVIOUR_NONE.
