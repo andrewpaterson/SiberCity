@@ -1,13 +1,20 @@
 Status: paused 2026-12-31 on the branch bigclasses, in both repositories; not merged into main since it was brought in (9d8fb1a0)
+Next: step 5a, the catch-up: the suites on Couples, Belongings and Weapons, the programs' builds, and main brought in.
+Waiting on the user: the word to go on; whether the simple questions stay virtual on the world (The shape); whether Homes, Outings and Newcomers become topics (step 5e).
 
 ## Where it stands
 - Done: step 1; step 2 but for CCityFounding's getters; the other agreed changes but for CCityTraffic (step 9); step 3; step 4.
-- Step 5: Belongings and Weapons are done.  Next are Work, Trouble, Stealing and Burglary, Crime (with PickPockets) and Jobs, then Estate.
+- Step 5: Belongings and Weapons are done.  Next are the catch-up (5a) and the faults (5b), then Work, Trouble, Crime (with PickPockets) and Jobs, Stealing and
+  Burglary, the topics' base (5d), and Estate.
+- CPersonWorld has 408 methods now and CCityBehaviour 652.  Six of the thirteen topics have a city class: Hurt, Gangs, Feuds, Grief, Losing and Prison.
 - Simple questions that the city answers its own way stay virtual on the world.  A city has a class for a topic only if it does a good deal about it.
 - Checked: all 151 suites pass on everything up to Losing, 150 of them with the same logs as before it.  The other is TestCityHabits, which failed once pickpockets
   came in, as it took a crowd that looks at a caught thief for fidgeting, and is mended.  ProceduralLib's tests pass after every topic.
 - Still to check before a merge: the suites on Couples, Belongings and Weapons; that all the programs build; and seeds 1, 2 and 7 against a MakeCity from main.
-- To mend: BaseLib's ReturnOnFalse(p) doesn't put p in brackets, so ReturnOnFalse(a && b) goes on when a fails.  CPersonWorld::Load and the topics' Read use it so.
+- To mend: BaseLib's ReturnOnFalse(p) doesn't put p in brackets, so ReturnOnFalse(a && b) goes on when a fails.  CPersonWorld's Save and Load use it so.  The
+  brackets are a commit of their own on CommonLibraries' master.
+- Speed is measured for Hurt only (0.06% more instructions, callgrind on TestCityCards).  Measure again, and size too, once step 5 is done.
+- The commit hook found nothing on the changed lines of CommonLibraries' topic commits.  SiberCity's runs aren't read yet.
 
 # Splitting CPersonWorld, CCityBehaviour and the other big classes
 
@@ -16,35 +23,62 @@ Status: paused 2026-12-31 on the branch bigclasses, in both repositories; not me
 
 ## The shape
 - A topic class (say `CPersonHurt`) owns its arrays, its Init/Kill and its Save/Load, and points at the world for people, homes and the clock.
-- 119 of CPersonWorld's methods are virtual, and CCityBehaviour overrides nearly all. Each moves to its topic, so `CCityHurt : CPersonHurt` overrides only what's about being hurt.
-- The world makes its topics through one overridable method, so the city and `CPersonTestWorld` can each supply their own.
+- 119 of CPersonWorld's methods were virtual, and CCityBehaviour overrode nearly all.  A virtual moves to its topic where the city does a good deal about that
+  topic, so `CCityHurt : CPersonHurt` overrides only what's about being hurt.  A simple question that the city answers its own way stays virtual on the world.
+- So built, 98 virtuals are still on the world after thirteen topics, and CCityBehaviour has lost 51 methods of 703 where CPersonWorld lost 255 of 663.  Step 5
+  alone won't make CCityBehaviour small: step 7 must, or the questions move to topics after all.  Not confirmed: which.
+- A world that wants its own class for a topic makes it before `CPersonWorld::MakeTopics`, which makes the plain one for each topic not yet made.  The city and
+  `CPersonTestWorld` each supply theirs so.
 - Callers ask the topic (`GetHurt()->IsHurt(uiWho)`). No forwarders are left behind on the big classes.
 
 ## Steps
 1. Finish the merge, then check the reviews' faults and mend the real ones, so that no split buries one.
-2. Do the agreed `SPersonRecord`, and give `CCityFounding` getters in place of reaching into 25 members.
+2. Do the agreed `SPersonRecord`.  (`CCityFounding`'s getters, in place of reaching into 25 members, are done with step 11, which divides that class.)
 3. **Trial:** Hurt, in both classes. Measure speed and size, and report it.
 4. CPersonWorld's topics, those with fewest ties first: Lending, Inquiries, Fights, Gangs and Feuds, Grief, Losing, Couples, Prison.
-5. Then the tangled ones: Belongings, Work, Weapons, Trouble, Stealing and Burglary, Crime and Jobs. Estate goes last, as it reaches into 16 files.
+5. Then the tangled ones: Belongings, Work, Weapons, Trouble, Crime and Jobs, Stealing and Burglary. Estate goes last, as it reaches into 16 files.
+   Belongings and Weapons are done.  What's left, in order:
+   a. **Catch up.** Run the suites on Couples, Belongings and Weapons against `run-topics1`.  Build Game, MakeCity, WatchPeople, PaintCity, TreeBuilder and
+      TrafficStress.  Bring main in (it has planters and hedges, which change cities), and make new references from that: the suites' logs and seeds 1, 2 and 7.
+   b. **Mend the faults** that the review of ProceduralLib found (2026-12-31), so that no split buries one.  Each changes what people do, so each is a commit of
+      its own with new references after it:
+      - `CPersonFeuds::OweFor` makes a killing to avenge of every open wound when its victim dies, whatever they die of.
+      - A couple parts after eight low days, not seven: `uiLow > PART_DAYS` in PersonCouples.cpp.
+      - `HoldUp`: a mugger who uses the weapon and misses is never reported (no `AddCase` in that branch).
+      - A fine's amount is in the sentences' table and again as `FINE` and `FINE_DEFENCE`; only the second is paid.
+      - `RobHome`'s cash goes to nobody when the job has no gang, as `ShareJob` returns early.
+      - `IsSeenPicking` takes it that the police know once a bystander saw, though `AddReport` may refuse the witness.
+      - `AddCase` resents every case that isn't a fight as "stole", a shown gun too; `PDU_Chance` still says "there for the taking" of fights.
+      - `Buy` pays for meals the larder has no room for.
+      Not traced to a real run, so looked at first: two officers sent for one person (`Catch`), and a household asked for of somebody who has none.
+   c. Work (`masPosts`).  Trouble (`masCases`), with StandOffs, which works on the cases.  Crime with PickPockets (`masCrimes`, `masRobbed`, `masRecords`,
+      `masStolen` and the marks) and Jobs (`masJobs`).  Then Stealing and Burglary, which use Crime's arrays and so come after it.
+   d. **A base for the topics**, before Estate: each topic says what it forgets of somebody who's gone, and the world asks every topic from one list, in the
+      order `LeaveAll` has now, so that no draw moves.  It takes the place of three lists that don't agree: `LeaveAll`, `GoForGood` and `BeSomebodyNew`.
+   e. Estate (`masDead`), with Newcomers, as both are about who comes and goes.  Homes (24 methods) and Outings (15) are proposed as topics of their own.
+      Not confirmed: these three.  With them the world keeps the clock, turns, choosing, money and meals, about 130 methods.
 6. The city's half of a topic moves in the same step as the library's half, so neither is left half done.
 7. CCityBehaviour's own topics: shops now, deliveries, businesses, then the street (talk, company, onlookers, moods, waiting), then invites and appointments.
-8. `CCityWalkers` (233 methods): rides, lifts, drives, meetings, company and the roadside, around a core that moves people along their ways.
-9. `CCityTraffic` (171): its seven jobs, as agreed, the network first.
+8. `CCityWalkers` (236 methods): rides, lifts, drives, meetings, company and the roadside, around a core that moves people along their ways.
+9. `CCityTraffic` (171): its seven jobs, as agreed, the network first.  It's the one agreed change that wasn't done between steps 2 and 3.
 10. `CRoomPlanner` (95): one storey's plan becomes an object, with homes, shops and works each cutting their own.
-11. `CCityFounding` (86): people, work, services and gangs. `CBuildingFittings` (78): its three jobs.
+11. `CCityFounding` (86): people, work, services and gangs. `CBuildingFittings` (76): its three jobs.
 12. `CCityWindow` (85 methods, 72 members): the panes, what's chosen, the map, and time and snapshots.
 13. `CCityRides` (57, four jobs), `CIndoorWays` (38, three lifetimes) and `CDriveWays` (46, results mixed with scratch).
 14. Look at `CAreaMovers`, `CPictureStore`, `COwnedVehicles` and `CFootPaths`, and split only if they hold separate jobs. Size alone isn't a reason.
-The other agreed changes (`CCity`, `CBuildingPlan`, lines and smoke, cards) stay separate, and go between steps 2 and 3.
+The other agreed changes (`CCity`, `CBuildingPlan`, lines and smoke, cards) stayed separate, and went between steps 2 and 3.
 
 ## Checks and risks
-- Each step is its own commit on a branch. All 149 suites must log the same as before, and cities from seeds 1, 2 and 7 must match byte for byte.
+- Each step is its own commit on a branch. All 151 suites must log the same as before, and cities from seeds 1, 2 and 7 must match byte for byte.
+- "Before" is a named reference, made from the same sources but for the step: `run-topics1` up to the catch-up, a new one after main is brought in, and a new
+  one after each fault of 5b.  Main's own logs prove nothing, as the branch has faults mended that main hasn't.
 - The order of random draws and of each minute's work must not move, or every city changes. That's the main risk.
 - Steps 3 to 6 change ProceduralLib too, so its tests run at each step, and both repositories merge together.
-- Merge after every step or two, since other sessions work on `main`. Pickpockets adds to the crime topics, so settle which goes first.
+- Merge after every step or two, since other sessions work on `main`.  This wasn't kept: the branch is 25 commits ahead of main and 2 behind (2026-12-31).
+- A fault found in ProceduralLib's people files is mended on this branch, not on master: the branch changes 45 of that library's files.
 - Shared libraries' big classes (`CObjects`, `CWindow`, `CTextArea` and so on) are left out.
 
 ## Decided 2026-12-31
 - The ruling in `CleanupPlan.txt` is reopened: the street parts and the walkers' jobs become classes. A walkers' job that proves too tangled is left, and named.
-- Pickpockets goes first. The crime topics of step 5 are split once it's merged; everything else goes ahead meanwhile.
+- Pickpockets goes first. The crime topics of step 5 are split once it's merged; everything else goes ahead meanwhile.  (It's merged, and in the branch.)
 - Go right through, without stopping at the trial. Stop only if something fails or a choice is the user's.
