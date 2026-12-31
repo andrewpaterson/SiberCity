@@ -77,8 +77,8 @@ What grows isn't painted over its model: over leaves PixelLab only tints them. I
 "low top-down", with no ground), then sickened (`edit`) and turned (`rotate`), and `plants/<prop>.png` has its four turns side by
 side. `props finish` lays that in place of the model's own picture (`PlantPictures`), with its foot where the model's is. It can
 only be drawn where the model has cells, so a model must be as wide and as high as its picture: `props finish` says how many pixels
-there was no room for. `plants/turf ....png` are sheets of grass, dry grass, earth and leaves. Only their light and dark is taken
-(`TurfPaints`), for the slabs of grass, the banks and the hedges, whose colours are their own. "Isometric" gives a small plant a
+there was no room for. `plants/turf ....png` are sheets of grass, dry grass and earth. Only their light and dark is taken
+(`TurfPaints`), for the slabs of grass and the banks, whose colours are their own. "Isometric" gives a small plant a
 tile of earth to stand on, and roots appear when they're spoken of.
 
 For a tree, a bush or a grass, look at a drawing from TreeBuilder first: see [below](#references-from-treebuilder).
@@ -104,7 +104,7 @@ A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroup
 
 ## Trees in Layers
 
-The city's trees are drawn by `Tools/TreeBuilder` and not painted. Each is a trunk and up to 12 groups of branches, every one of them whole, so that
+The city's trees and shrubs are drawn by `Tools/TreeBuilder` and not painted. Each is a trunk and up to 12 groups of branches, every one of them whole, so that
 the wind can move each by itself. `trees.py` draws them, gives them the game's size and colours, and packs them:
 
 ```
@@ -146,7 +146,7 @@ that are light above and dark below, with a black line where a dark one hangs ov
 The cherries have a line under every clump (`bEveryLine`), and `fClump` is how far across a clump is. It fills the holes between leaves that are a pixel wide. What's wood in a
 drawing where the dead tree has none is taken for a leaf. `gasTreePaints` in `TreePaints.cpp` has each tree's colours, bark and leaves. If the
 colours of a tree in `trees.py` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
-table stays as TreeBuilder drew it, as the viburnum, the lilly pilly and the laurel do, and so does every dead one.
+table stays as TreeBuilder drew it, as the viburnum, the lilly pilly, the laurel and the shrubs do, and so does every dead one.
 
 PixelLab isn't needed for that. To have it paint a tree all the same, take the tree out of `gasTreePaints`, take a turn's square out and put the painted one back:
 
@@ -158,7 +158,31 @@ python3 scripts/propmodels/treesheets.py in "birch lush" 1 painted.png
 `in` takes only the colours. Each layer keeps its shape, so that it still fits the others. It puts the tree together again in `plants` too, so that only
 `props finish` is left. `trees.py` would write over what's painted, so don't run it for that tree again.
 
-A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree.
+A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
+
+The shrubs are the plumbago, the num-num, the barberry and the hibiscus, and a box clipped round in a planter, which has only one stage. A shrub has a
+trunk and 3 groups of branches, and leaves down to the ground.
+
+## Hedges
+
+A hedge is a row of props a game cell long. `hedges.py` cuts one out of the middle of a row of nine plants that TreeBuilder draws:
+
+```
+python3 scripts/propmodels/hedges.py <TreeBuilder> <work folder> all
+```
+
+It takes the hedges' names instead of `all`. Its table, `HEDGES`, has the options of each: the box, the barberry and the privet are clipped, round on top,
+and the plumbago, the num-num and the hibiscus grow as they like. Their colours are those in `trees.py`.
+
+- The row is made as large as it has to be for its plants to be a whole number to a game cell.
+- The cut goes up the hedge's side and back over its top, wherever the leaves there are most like those a cell further on. Both ends of a piece are the same
+  cut, so any number of them go together without a seam or a hole.
+- The row's own end is behind that, for where the hedge stops. Otherwise the next piece hides it.
+- The leaves are lighter at the top by the ground beside them, and not by their row in the picture, as the row goes down across it.
+
+`plants/<hedge> hedge <stage>.png` has the four turns, each 88 by 120 with the middle of the hedge's game cell on row 80. PaintCity puts it there
+(`HEDGE_MIDDLE`), as a hedge has no foot. Its model (`gasHedges` in `GroundModels.cpp`) is only a block, as wide and as high as the picture needs.
+Copy nothing: run `props finish` with its name. A hedge doesn't move in the wind yet.
 
 ## References from TreeBuilder
 

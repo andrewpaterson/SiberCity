@@ -42,6 +42,11 @@ static const uint16	gauiTrees[TREE_KINDS] =
 };
 
 
+//The best of each one's healths, which go on from it.
+static const uint16	gauiShrubs[] = {PR_PlumbagoShrubLush, PR_NumNumShrubLush, PR_BarberryShrubLush, PR_HibiscusShrubLush};
+static const uint16	gauiHedges[] = {PR_BoxHedgeLush, PR_BarberryHedgeLush, PR_PrivetHedgeLush, PR_PlumbagoHedgeLush, PR_NumNumHedgeLush, PR_HibiscusHedgeLush};
+
+
 //A thing that lies about, and how often: in a hundred places of a kind that could have one, or 0.
 struct SLyingThing
 {
@@ -500,11 +505,35 @@ uint16 CGroundFittings::GetTree(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two kinds to a lot at the most, and a hedge is one kind all round it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CGroundFittings::GetShrub(int32 x, int32 y)
+{
+	CInt32Rect*	pcRect;
+	int32		iKind;
+
+	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
+	iKind = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_LotShrub + (GetChance(x, y, CH_Shrub) & 1));
+	return (uint16)(gauiShrubs[iKind % (int32)(sizeof(gauiShrubs) / sizeof(uint16))] + mpcOpen->GetHealth(x, y));
+}
+
+
+uint16 CGroundFittings::GetHedge(int32 x, int32 y)
+{
+	CInt32Rect*	pcRect;
+
+	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
+	return (uint16)(gauiHedges[GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_Hedge) % (int32)(sizeof(gauiHedges) / sizeof(uint16))] + mpcOpen->GetHealth(x, y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutOpenThing(int32 x, int32 y)
 {
-	static const uint16	auiShrubs[PH_Max] = {PR_ShrubFlowers, PR_ShrubWell, PR_ShrubThin, PR_ShrubDying, PR_ShrubDying};
 	static const uint16	auiSaplings[PH_Max] = {PR_SaplingWell, PR_SaplingWell, PR_SaplingThin, PR_SaplingDead, PR_TreeStump};
 	static const uint16	auiStreet[] = {PR_StreetPlaneLush, PR_StreetGinkgoLush, PR_StreetCherryLush};
 	SOpenCell*			psCell;
@@ -524,7 +553,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
 	case OT_StreetTree:	Put(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
-	case OT_Shrub:		Put(x, y, auiShrubs[eHealth], CS_North);											break;
+	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	Put(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_FlowerBedPink + iPick % 3) : (uint16)PR_DeadFlowerBed, (uint8)(psCell->uiSide & 1));	break;
 	case OT_Fountain:	Put(x, y, (eHealth <= PH_Well) ? PR_Fountain : PR_DryFountain, CS_North);			break;
@@ -724,13 +753,12 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 uint16 CGroundFittings::GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y)
 {
-	static const uint16	auiHedges[PH_Max] = {PR_HedgeWell, PR_HedgeWell, PR_HedgeThin, PR_HedgeDying, PR_HedgeDying};
-	int32				iChance;
+	int32	iChance;
 
 	iChance = GetChance(x, y, CH_EdgePiece);
 	switch (eEdge)
 	{
-	case OE_Hedge:		return auiHedges[mpcOpen->GetHealth(x, y)];
+	case OE_Hedge:		return GetHedge(x, y);
 	case OE_Railing:	return PR_ParkRailing;
 	case OE_LowWall:	return (iChance < 90) ? PR_LowWall : PR_BrokenWall;
 	case OE_GuardRail:	return PR_GuardRail;

@@ -73,6 +73,7 @@ const STreeKind	gasTreeKinds[] =
 };
 
 
+static const char* const	gaszShrubs[] = {"plumbago shrub", "num num shrub", "barberry shrub", "hibiscus shrub"};
 const char* const	gaszTreeStages[] = {"lush", "well", "thin", "dying", "dead"};
 
 
@@ -826,28 +827,10 @@ static void AddSapling(CSolids* pcParts, int32 iStage)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its picture's TreeBuilder's.  There's a fine cell low and one high near each corner, for that to go as far as.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddFlowers(CSolids* pcParts, CPythonRandom* pcRandom, const SPoint& c, float64 w, const SPaint& sBloom)
-{
-	SPoint	q;
-	int32	i;
-
-	for (i = 0; i < 3; i++)
-	{
-		q.x = c.x + pcRandom->Uniform(-.8, .8);
-		q.y = c.y + pcRandom->Uniform(-.5, 1);
-		q.z = c.z + w * .8;
-		pcParts->Ball(q, .24, sBloom);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddShrub(CSolids* pcParts, int32 iStage, int32 iSeed = 1, const SPaint& sBloom = Open())
+static void AddShrub(CSolids* pcParts, int32 iStage, int32 iSeed)
 {
 	const float64	afSick[] = {0, 0, .35, .9, 1};
 	const int32		aiClumps[] = {12, 11, 8, 5, 0};
@@ -868,10 +851,6 @@ static void AddShrub(CSolids* pcParts, int32 iStage, int32 iSeed = 1, const SPai
 		w = cRandom.Uniform(.9, 1.5);
 		c = SPoint(4 + cos(a) * q, 4 + sin(a) * q, w * .8 + cRandom.Uniform(0, 1.8));
 		AddClump(pcParts, c, w, Times(sLeaf, cRandom.Uniform(.8, 1.2)), .04 + .06 * iStage, iSeed + i, SPoint(4, 4, .5));
-		if (!sBloom.bOpen && (iStage < TS_Thin))
-		{
-			AddFlowers(pcParts, &cRandom, c, w, sBloom);
-		}
 	}
 	for (i = 0; i < 4 + 3 * iStage; i++)
 	{
@@ -883,6 +862,13 @@ static void AddShrub(CSolids* pcParts, int32 iStage, int32 iSeed = 1, const SPai
 	if (iStage >= TS_Dying)
 	{
 		pcParts->Cylinder(2, 4, 4, .5, 0, .6, Rgb(74, 68, 60), FK_TreeTrunk);
+	}
+	for (i = 0; i < 4; i++)
+	{
+		c.x = (i % 2 == 0) ? 1 : 6;
+		c.y = (i / 2 == 0) ? 1 : 6;
+		pcParts->Room(c.x, c.y, 1, c.x + 1, c.y + 1, 2, FK_Leaves);
+		pcParts->Room(c.x, c.y, 5, c.x + 1, c.y + 1, 6, FK_Leaves);
 	}
 	cRandom.Kill();
 }
@@ -1001,10 +987,12 @@ void AddTreeModels(CModels* pcModels)
 	{
 		AddSapling(AddNamed(pcModels, "sapling", aiSaplings[i], 1, 1), aiSaplings[i]);
 	}
-	for (i = TS_Well; i <= TS_Dying; i++)
+	for (iSeed = 0; iSeed < (int32)(sizeof(gaszShrubs) / sizeof(gaszShrubs[0])); iSeed++)
 	{
-		AddShrub(AddNamed(pcModels, "shrub", i, 1, 1), i);
+		for (i = 0; i < TS_NumStages; i++)
+		{
+			AddShrub(AddNamed(pcModels, gaszShrubs[iSeed], i, 1, 1), i, iSeed + 1);
+		}
 	}
-	AddShrub(pcModels->Add("shrub flowers"), TS_Well, 3, Rgb(214, 150, 184));
 }
 

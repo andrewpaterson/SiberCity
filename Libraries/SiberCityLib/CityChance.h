@@ -126,6 +126,9 @@ enum EChance
 	CH_OpenThing					= 1810,
 	CH_YardWall						= 1811,
 	CH_EdgePiece					= 1812,
+	CH_Hedge						= 1813,
+	CH_Shrub						= 1814,
+	CH_LotShrub						= 1815,	//And which of the lot's 2.
 	CH_LyingThing					= 1820,
 	CH_WashingLine					= 1821,
 	CH_LyingThingTurn				= 1822,

@@ -31,11 +31,10 @@ enum ETurf
 	TF_Tufted,
 	TF_Dry,
 	TF_Earth,
-	TF_Leaves,
 };
 
 
-//Grass, bare earth or a hedge's leaves that PixelLab painted a sheet of, in PLANTS_FOLDER.  Only its blades and stones are taken from it: how light and
+//Grass or bare earth that PixelLab painted a sheet of, in PLANTS_FOLDER.  Only its blades and stones are taken from it: how light and
 //what colour the ground is comes from what they're laid on, so that one slab meets another.
 class CTurf
 {
@@ -57,7 +56,7 @@ protected:
 };
 
 
-bool	LayPropTurf(SDrawnModel* psDrawn);		//On a bank of grass or a hedge, in all its views.  Does nothing to anything else.
+bool	LayPropTurf(SDrawnModel* psDrawn);		//On a bank of grass, in all its views.  Does nothing to anything else.
 
 
 #endif // __TURF_PAINTS_H__
