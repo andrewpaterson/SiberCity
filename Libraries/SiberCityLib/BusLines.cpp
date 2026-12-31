@@ -629,8 +629,8 @@ void CBusLines::Finish(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether nothing else may be put there: where people get on and off and wait, and the road beside it as far back as a bus
-// is long.
+// Whether nothing else may be put there: where people get on and off and wait, and the road beside it that a bus comes to
+// the kerb in, stands in and goes out of again.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBusLines::IsAtStop(SInt32Vec2 sCell)
@@ -649,7 +649,7 @@ bool CBusLines::IsAtStop(SInt32Vec2 sCell)
 		sKerb = GetSideStep(GetSideAfter(psStop->uiSide));
 		iBack = (psStop->uiX - sCell.x) * sStep.x + (psStop->uiY - sCell.y) * sStep.y;
 		iOut = (sCell.x - psStop->uiX) * sKerb.x + (sCell.y - psStop->uiY) * sKerb.y;
-		if (((iOut == 0) || (iOut == 1)) && (iBack >= -STOP_AHEAD) && (iBack <= ((iOut == 0) ? 0 : STOP_BUS_LONG)))
+		if (((iOut == 0) && (iBack >= -STOP_AHEAD) && (iBack <= 0)) || ((iOut == 1) && (iBack >= -STOP_BUS_AHEAD) && (iBack <= STOP_BUS_LONG)))
 		{
 			return true;
 		}

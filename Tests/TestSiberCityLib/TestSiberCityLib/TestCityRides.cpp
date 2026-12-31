@@ -38,6 +38,9 @@
 #define TEST_LATE_TICKS		30000
 #define TEST_CROWD			400		//Who ride from stop to stop all the while,
 #define TEST_CROWD_TICKS	10000
+#define TEST_TO_KERB		768			//How far before a stop a bus begins to go in to it.
+#define TEST_KERB_TICKS		3000
+#define TEST_KERB_JUMP		90			//Nor does it go in or out farther than this in a tick.
 
 
 struct STestRides
@@ -406,6 +409,87 @@ static void TestCarriedAway(STestRides* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bus that takes people stands right by the kerb, and goes in to it and out again where nothing's parked: beside what is it's in the middle
+// of its lane.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAtKerb(STestRides* psCity)
+{
+	CArrayTemplate<int32>	aiAside;
+	STrafficLane*			psLane;
+	SCityVehicle*			psBus;
+	CCityTraffic*			pcTraffic;
+	CBusRounds*				pcRounds;
+	SBusCall*				psCall;
+	SDriveEnd*				psEnd;
+	size					ui;
+	uint16					uiLine;
+	uint16					uiCall;
+	int32					iTicks;
+	int32					iStood;
+	int32					iOut;
+	int32					iJumped;
+	int32					iTouching;
+	int32					iByParked;
+	int32					iFar;
+	int32					iKerb;
+
+	pcTraffic = &psCity->cTraffic;
+	pcRounds = pcTraffic->GetBuses()->GetRounds();
+	iFar = (gasVehicleKinds[VK_Bus].iLength + gasVehicleKinds[VK_Car].iLength) / 2 + TEST_TO_KERB;
+	iByParked = 0;
+	for (uiLine = 0; uiLine < pcRounds->NumLines(); uiLine++)
+	{
+		for (uiCall = 0; uiCall < pcRounds->NumCalls(uiLine); uiCall++)
+		{
+			psCall = pcRounds->GetCall(uiLine, uiCall);
+			for (ui = 0; ui < pcTraffic->GetTrips()->GetDriveWays()->NumEnds(); ui++)
+			{
+				psEnd = pcTraffic->GetTrips()->GetDriveWays()->GetEnd(ui);
+				iByParked += (psEnd->bKerb && !psEnd->bInRoad && (psEnd->uiLane == psCall->uiLane) && (abs(psEnd->iAlong - psCall->iAlong) < iFar)) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iByParked);
+
+	InitFilled(&aiAside, pcTraffic->NumVehicles(), 0);
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		*aiAside.Get(ui) = pcTraffic->GetVehicle(ui)->iAside;
+	}
+	iStood = 0;
+	iOut = 0;
+	iJumped = 0;
+	iTouching = 0;
+	for (iTicks = 0; iTicks < TEST_KERB_TICKS; iTicks++)
+	{
+		pcTraffic->Tick();
+		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+		{
+			psBus = pcTraffic->GetVehicle(ui);
+			if (!pcTraffic->IsBus(psBus) || (psBus->uiLane == CITY_NONE))
+			{
+				continue;
+			}
+			psLane = pcTraffic->GetNetwork()->GetLane(psBus->uiLane);
+			iKerb = pcTraffic->GetUrgent()->GetAsideToMakeWay(psLane);
+			iStood += (psBus->iStands > 0) ? 1 : 0;
+			iOut += ((psBus->iStands > 0) && (psBus->iAside < iKerb - WALK_UNITS / 4)) ? 1 : 0;
+			iJumped += (abs(psBus->iAside - *aiAside.Get(ui)) > TEST_KERB_JUMP) ? 1 : 0;
+			*aiAside.Get(ui) = psBus->iAside;
+		}
+		iTouching += ((iTicks & 3) == 0) ? CountTouching(pcTraffic) : 0;
+	}
+	AssertTrue(iStood > 1000);
+	AssertInt(0, iOut);
+	AssertInt(0, iJumped);
+	AssertInt(0, iTouching);
+	aiAside.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Many ride from stop to stop and on again, so that there are people to get off wherever others wait: nobody gets on until
 // they've all got off.
 //
@@ -675,6 +759,7 @@ void TestCityRides(void)
 	TestRiding(&sCity);
 	TestMissedTheLast(&sCity);
 	TestCarriedAway(&sCity);
+	TestAtKerb(&sCity);
 	TestLettingOff(&sCity);
 	TestTrains(&sCity);
 	TestOnFoot(&sCity);

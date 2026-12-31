@@ -53,8 +53,9 @@ struct SBusWay
 
 
 #define BUS_LINES_MOST		8		//In a square kilometre.
-#define STOP_AHEAD			1		//Game cells that are a stop's in front of where people get on,
-#define STOP_BUS_LONG		3		//and beside the kerb behind it, where a bus stands.
+#define STOP_AHEAD			1		//Game cells that are a stop's in front of where people get on.
+#define STOP_BUS_LONG		4		//And beside the kerb behind it, where a bus comes in and stands,
+#define STOP_BUS_AHEAD		2		//and before it, where that goes out again.
 
 
 //The city's bus lines: each from one way out of the city to another, there and back, by the larger roads where it can.  Those

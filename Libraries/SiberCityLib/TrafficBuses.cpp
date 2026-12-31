@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUS_JUST_LEFT			250
 #define BUS_HELD_MOST			240		//The longest it stands while people get on.
 #define BUS_HELD				8		//How long it waits for the next to.
+#define BUS_TO_KERB				(TRAFFIC_CELL * 3 / 2)	//How far before a stop it begins to go to the kerb.
 #define BUS_OUT_ENDS			6		//Game cells of a lane's ends that none's brought out within, so that whoever has leave to come into it has room.
 
 
@@ -372,6 +373,29 @@ void CTrafficBuses::Hold(uint16 uiBus)
 		psBus->iStands = Greater(psBus->iStands, BUS_HELD);
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far to its lane's left it's to be as it comes to a stop: a little at first, and right at the kerb when it's there.  0 until then.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CTrafficBuses::GetAsideToCall(SCityVehicle* psBus, SBusCall* psCall)
+{
+	int32	iLeft;
+
+	iLeft = Greater(psCall->iAlong - psBus->iAlong, 0);
+	return (iLeft < BUS_TO_KERB) ? mpcTraffic->GetUrgent()->GetAsideToMakeWay(mpcNetwork->GetLane(psBus->uiLane)) * (BUS_TO_KERB - iLeft) / BUS_TO_KERB : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No farther to the side than it goes along, as with anything else that moves over.  If it made way it's known to until it has gone on again,
+// as whoever that was for may still be beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficBuses::ComeToKerb(SCityVehicle* psBus, int32 iAside) { psBus->iAside = Lesser(Greater(psBus->iAside, iAside), psBus->iAside + psBus->iSpeed * 2 / 3); }
 
 
 //////////////////////////////////////////////////////////////////////////

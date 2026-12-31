@@ -70,7 +70,7 @@ struct SCityVehicle
 	int32		iSpeed;			//A tick.
 	int32		iWaited;		//How many ticks it has stood at a junction whose light it has.
 	int32		iPace;
-	int32		iAside;			//How far to its lane's left it still is, while it moves over to it from another.
+	int32		iAside;			//How far to its lane's left it is: while it moves over to it from another, makes way or stands at a stop.
 	SInt32Vec3	sPlace;			//Its middle, on the road's surface.
 	uint16		uiLine;			//The bus line it's on, one way along it.  CITY_NONE if it goes where it likes.
 	uint16		uiCall;			//The stop it comes to next or stands at, in the line's order, or as many as there are.

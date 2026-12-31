@@ -765,11 +765,15 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 	}
 	for (i = 0; i < psJunction->iVehicles; i++)
 	{
-		//One that's leaving is only in the way of who goes the same way.  The turn onto or off a slip road is so tight that
-		//nobody follows one that's making it.
+		//One that's leaving is only in the way of who goes the same way, or of a bus that turns if it's held up there.  The turn onto
+		//or off a slip road is so tight that nobody follows one that's making it.
 		psOther = GetVehicle(psJunction->auiVehicles[i]);
 		if (psOther->uiLeaving == psLane->uiTo)
 		{
+			if (IsBus(psVehicle) && IsTurning(psVehicle) && (psOther->iSpeed < TRAFFIC_TURN_SPEED))
+			{
+				return false;
+			}
 			continue;
 		}
 		if (mcNetwork.IsInTheWay(psVehicle->uiLane, psVehicle->uiNext, psOther->uiLane, psOther->uiNext) ||
@@ -1069,6 +1073,7 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	int32				iSpeed;
 	int32				iSideways;
 	int32				iWayMade;
+	int32				iToKerb;
 	bool				bTurns;
 	SBusCall*			psCall;
 
@@ -1135,10 +1140,15 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	psVehicle->bSlows = iSpeed < psVehicle->iSpeed;
 	psVehicle->iSpeed = iSpeed;
 	psVehicle->iAlong += iSpeed;
+	iToKerb = (psCall != NULL) ? mcBuses.GetAsideToCall(psVehicle, psCall) : 0;
 	if (psVehicle->uiWeaves == PW_Back)
 	{
 		mcWeaving.GetBackInLine(psVehicle);
 		mcUrgent.GetBy(psVehicle);
+	}
+	else if ((iToKerb > 0) && (iWayMade == 0))
+	{
+		mcBuses.ComeToKerb(psVehicle, iToKerb);
 	}
 	else if ((iWayMade != 0) || psVehicle->bMakesWay)
 	{

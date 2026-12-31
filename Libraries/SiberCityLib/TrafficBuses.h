@@ -68,6 +68,8 @@ public:
 	int32		GetLineLength(uint16 uiLine);
 	uint16		FindAt(uint16 uiLine, uint16 uiCall);
 	void		Hold(uint16 uiBus);
+	int32		GetAsideToCall(SCityVehicle* psBus, SBusCall* psCall);
+	void		ComeToKerb(SCityVehicle* psBus, int32 iAside);
 	void		ArriveAtStop(SCityVehicle* psBus);
 	void		StandAtStop(SCityVehicle* psBus);
 
