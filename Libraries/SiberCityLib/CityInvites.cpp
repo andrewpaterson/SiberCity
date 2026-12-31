@@ -259,7 +259,7 @@ bool CCityInvites::IsOver(uint16 uiWho)
 		return true;
 	}
 	uiTask = mpcPeople->GetTaskOf(psInvite->uiBy);
-	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (!mpcPeople->IsTaskWithChild(uiTask) || !mpcPeople->IsAlongTask(psInvite->uiTask));
+	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (!mpcPeople->GetChildren()->IsTaskWithChild(uiTask) || !mpcPeople->GetChildren()->IsAlongTask(psInvite->uiTask));
 }
 
 
@@ -293,10 +293,10 @@ bool CCityInvites::FindWant(uint16 uiWho, SWant* psWant)
 	uint8		uiNeed;
 
 	psInvite = Get(uiWho);
-	if (mpcPeople->IsAlongTask(psInvite->uiTask))
+	if (mpcPeople->GetChildren()->IsAlongTask(psInvite->uiTask))
 	{
 		psWant->Init(psInvite->uiTask, (uint8)(mpcPeople->IsHome(uiWho) ? ALONG_STRENGTH : ALONG_HOLDS_OUT), ITEM_NONE, BL_Tie, CN_Company, psInvite->uiBy);
-		return psInvite->bBegun || !mpcPeople->IsDoneOut(psInvite->uiBy);
+		return psInvite->bBegun || !mpcPeople->GetChildren()->IsDoneOut(psInvite->uiBy);
 	}
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));
 	uiOffer = (!mpcPeople->GetSteps()->IsFree(uiWho) && (mpcPeople->GetTaskOf(uiWho) == psInvite->uiTask)) ? mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer : ITEM_NONE;

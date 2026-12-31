@@ -119,8 +119,8 @@ static int32 CountShut(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea)
 	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
 	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
 	{
-		uiUnit = pcPeople->GetUnitAt(pcPeople->GetParts()->pcHomes->GetSpot(uiSpot)->sPlace);
-		iShut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
+		uiUnit = pcPeople->GetDoors()->GetUnitAt(pcPeople->GetParts()->pcHomes->GetSpot(uiSpot)->sPlace);
+		iShut += ((uiUnit != CITY_NONE) && !pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
 	}
 	return iShut;
 }
@@ -203,17 +203,17 @@ static void TestDoorsKnown(CCity* pcCity)
 	{
 		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 		iHomes += pcCodes->HasLock(psArea->uiHome) ? 1 : 0;
-		iShutOut += pcPeople->KnowsCode(uiWho, psArea->uiHome) ? 0 : 1;
+		iShutOut += pcPeople->GetDoors()->KnowsCode(uiWho, psArea->uiHome) ? 0 : 1;
 		if (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 		{
-			uiUnit = pcPeople->GetUnitAt(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
-			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
+			uiUnit = pcPeople->GetDoors()->GetUnitAt(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
 		}
 		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature((uint16)((uiWho + 500) % pcPeople->NumWhos()))->uiHome)->uiHome;
-		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome) && !pcPeople->IsLetInAnywhere(uiWho))		//As the police and medics are.
+		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome) && !pcPeople->GetDoors()->IsLetInAnywhere(uiWho))		//As the police and medics are.
 		{
 			iStrangers++;
-			iKnown += pcPeople->KnowsCode(uiWho, uiUnit) ? 1 : 0;
+			iKnown += pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit) ? 1 : 0;
 		}
 		if ((psArea->uiKind == HK_FamilyFlat) && (uiFriend == BEHAVIOUR_NONE))
 		{
@@ -227,12 +227,12 @@ static void TestDoorsKnown(CCity* pcCity)
 
 	uiWho = uiFriend;
 	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome;
-	for (uiFriend = 0; pcPeople->KnowsCode(uiFriend, uiUnit); uiFriend++)
+	for (uiFriend = 0; pcPeople->GetDoors()->KnowsCode(uiFriend, uiUnit); uiFriend++)
 	{
 	}
 	uiCode = pcCodes->GetCode(uiUnit);
 	pcCodes->Tell(uiFriend, uiUnit);
-	AssertTrue(pcPeople->KnowsCode(uiFriend, uiUnit));
+	AssertTrue(pcPeople->GetDoors()->KnowsCode(uiFriend, uiUnit));
 	cCard.Init();
 	cCard.Make(pcPeople, uiWho);
 	AssertInt(uiUnit, cCard.asDoors.Get(0)->uiUnit);
@@ -241,8 +241,8 @@ static void TestDoorsKnown(CCity* pcCity)
 	cCard.Kill();
 	pcPeople->Settle(pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertTrue(pcCodes->GetCode(uiUnit) != uiCode);
-	AssertTrue(pcPeople->KnowsCode(uiWho, uiUnit));
-	AssertFalse(pcPeople->KnowsCode(uiFriend, uiUnit));
+	AssertTrue(pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit));
+	AssertFalse(pcPeople->GetDoors()->KnowsCode(uiFriend, uiUnit));
 	pSimulation = NULL;
 }
 
@@ -310,7 +310,7 @@ static int32 TestDoorsKnocked(CCity* pcCity, int32 iFrom, int32* piGoneAway)
 				*auiAt.Get(uiWho) = CITY_NONE;
 				continue;
 			}
-			bIn = pcPeople->GetUnitAt(pcWalkers->GetPlace(uiWho)) == psWalker->uiKnocks;
+			bIn = pcPeople->GetDoors()->GetUnitAt(pcWalkers->GetPlace(uiWho)) == psWalker->uiKnocks;
 			iBroken += (bIn && (*auiAt.Get(uiWho) == psWalker->uiKnocks) && (*auiOutside.Get(uiWho) != 0)) ? 1 : 0;
 			*auiAt.Get(uiWho) = psWalker->uiKnocks;
 			*auiOutside.Get(uiWho) = (uint8)(bIn ? 0 : 1);

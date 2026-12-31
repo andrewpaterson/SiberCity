@@ -97,7 +97,7 @@ void CCityBehaviour::LearnWays(uint16 uiHousehold)
 		}
 		else
 		{
-			MeasureWay(uiWho);
+			mcWayTimes.MeasureToWork(uiWho);
 		}
 	}
 	FitNursery(uiHousehold);

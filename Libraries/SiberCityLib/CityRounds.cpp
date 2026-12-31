@@ -521,7 +521,7 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 	uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiStop, (uint8)((psPost->uiTask == PTA_Collect) ? PAT_Bins : PAT_Goods));
 	uiSpot = (uiSpot != HOME_SPOTS_NONE) ? uiSpot : mpcPeople->GetParts()->pcHomes->FindSpot(uiStop, PAT_Round);
 	uiSpot = (uiSpot != HOME_SPOTS_NONE) ? uiSpot : mpcPeople->GetArea(uiStop)->uiFirstSpot;
-	psAt->sPlace = mpcPeople->GetSpot(mpcPeople->FindFreeSpot(uiWho, uiStop, mpcPeople->GetSpot(uiSpot)->uiAt, uiSpot))->sPlace;
+	psAt->sPlace = mpcPeople->GetSpot(mpcPeople->GetSpots()->FindFree(uiWho, uiStop, mpcPeople->GetSpot(uiSpot)->uiAt, uiSpot))->sPlace;
 	return true;
 }
 
@@ -608,7 +608,7 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 	int32			iBest;
 	int32			i;
 
-	mpcPeople->FindBeat(uiWho, psAt);
+	mpcPeople->GetSpots()->FindBeat(uiWho, psAt);
 	if ((mpcPeople->GetDrives()->GetWays() == NULL) || !mpcPeople->GetWork()->IsDue(uiWho, FAR_BEAT_MINUTES))
 	{
 		return;

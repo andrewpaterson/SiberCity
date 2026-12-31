@@ -147,7 +147,7 @@ static void CheckFamily(CCityBehaviour* pcPeople, SFamily* psFamily)
 	uint16	uiBoss;
 
 	uiBoss = pcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
-	sOwner = pcPeople->GetOwnerOfArea(psFamily->uiFront);
+	sOwner = pcPeople->GetOwning()->GetOfArea(psFamily->uiFront);
 	AssertTrue(pcPeople->GetGangs()->IsLeader(uiBoss));
 	AssertInt(OW_Corporation, sOwner.uiKind);
 	AssertInt(uiBoss, pcPeople->GetOwners()->GetCorporation(sOwner.uiWhich)->uiOwner);

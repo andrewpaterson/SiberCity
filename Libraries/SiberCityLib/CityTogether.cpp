@@ -29,11 +29,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
-#define JOINERS_EACH			64		//How many a thread sees to at a time.
-#define TOGETHER_GOALS		4						//Game cells between where two are going who may go there together.
-#define TOGETHER_NEAR		(6 * TRAFFIC_CELL)		//How far from each other they are at most for one to wait for the other,
-#define TOGETHER_WAIT		200						//and for how many ticks of a trip.
-#define TOGETHER_CLEAR		5						//Game cells out from the door that they came by, so that nobody behind them is held up in it.
+#define JOINERS_EACH	64					//How many a thread sees to at a time.
+#define TOGETHER_GOALS	4					//Game cells between where two are going who may go there together.
+#define TOGETHER_NEAR	(6 * TRAFFIC_CELL)	//How far from each other they are at most for one to wait for the other,
+#define TOGETHER_WAIT	200					//and for how many ticks of a trip.
+#define TOGETHER_CLEAR	5					//Game cells out from the door that they came by, so that nobody behind them is held up in it.
 
 
 //////////////////////////////////////////////////////////////////////////

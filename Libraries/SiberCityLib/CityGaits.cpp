@@ -43,13 +43,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define JOG_FAR				20			//at most each way from home,
 #define JOG_WAY				45			//and at most on foot.
 #define JOG_TRIES			24
-#define KEEP_STRAYS_OF			8		//One in as many of those who'd keep to the left doesn't.
-#define CUTS_FROM_RUNNING		4		//How many game cells nearer it has to be until somebody crosses a road where there's no crossing: whoever runs,
-#define CUTS_FROM_HURRIED		6		//the late,
-#define CUTS_FROM_BOLD			8		//and the bold.
-#define ROAD_FROM_BOLD			3		//How many there have to be in front of somebody until they'd sooner walk in the road: the bold,
-#define ROAD_FROM_EVEN			5		//most,
-#define ROAD_FROM_TIMID			8		//and the timid.
+#define KEEP_STRAYS_OF		8			//One in as many of those who'd keep to the left doesn't.
+#define CUTS_FROM_RUNNING	4			//How many game cells nearer it has to be until somebody crosses a road where there's no crossing: whoever runs,
+#define CUTS_FROM_HURRIED	6			//the late,
+#define CUTS_FROM_BOLD		8			//and the bold.
+#define ROAD_FROM_BOLD		3			//How many there have to be in front of somebody until they'd sooner walk in the road: the bold,
+#define ROAD_FROM_EVEN		5			//most,
+#define ROAD_FROM_TIMID		8			//and the timid.
 
 
 static const uint8	gauiBreathSeconds[CAG_Num] = {0, 15, 30, 20, 5};		//That they can run for, by ECreatureAge.
@@ -146,7 +146,7 @@ bool CCityGaits::FindJogHome(uint16 uiWho, SPlace* psVia)
 	sTurn = GetPlaceCell(mpcPeople->GetPlace(uiWho));
 	for (i = 0; i < JOG_TRIES; i++)
 	{
-		sCell = mpcPeople->GetAnyNear(sHome, JOG_FAR);
+		sCell = mpcPeople->GetOutdoors()->GetAnyNear(sHome, JOG_FAR);
 		if ((GetCellsApart(sCell, sHome) >= JOG_NEAR) && (GetCellsApart(sCell, sTurn) >= JOG_NEAR) && mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sCell, JOG_WAY))
 		{
 			*psVia = GetStreetPlace(sCell);
@@ -210,7 +210,7 @@ uint8 CCityGaits::FindHaste(uint16 uiWho)
 	{
 		bLate = IsLateForPost(uiWho, uiLeft);
 	}
-	return (uint8)((bLate && !mpcPeople->HasChildAlong(uiWho)) ? HA_Late : HA_None);
+	return (uint8)((bLate && !mpcPeople->GetChildren()->HasAlong(uiWho)) ? HA_Late : HA_None);
 }
 
 
@@ -275,7 +275,7 @@ bool CCityGaits::IsKeptOffRoad(uint16 uiWho)
 
 	uiAge = mpcPeople->GetCreature(uiWho)->uiAge;
 	uiTask = mpcPeople->GetTaskOf(uiWho);
-	return (uiAge <= CAG_Child) || (uiAge == CAG_Old) || (uiTask == PTA_BeHeld) || (IsArrestTask(uiTask) && !mpcPeople->GetWalkers()->Get(uiWho)->bRunning) || mpcPeople->HasChildAlong(uiWho);
+	return (uiAge <= CAG_Child) || (uiAge == CAG_Old) || (uiTask == PTA_BeHeld) || (IsArrestTask(uiTask) && !mpcPeople->GetWalkers()->Get(uiWho)->bRunning) || mpcPeople->GetChildren()->HasAlong(uiWho);
 }
 
 

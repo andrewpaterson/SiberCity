@@ -277,7 +277,7 @@ bool CCityAppointments::FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointm
 		sMiddle.Init((sOne.x + sOther.x) / 2, (sOne.y + sOther.y) / 2);
 		for (i = 0; (i < MEET_TRIES) && (!bFound || !mpcPeople->GetParts()->pcPaths->IsYard(psDest->sCell.x, psDest->sCell.y)); i++)
 		{
-			sCell = mpcPeople->GetAnyNear(sMiddle, MEET_NEAR);
+			sCell = mpcPeople->GetOutdoors()->GetAnyNear(sMiddle, MEET_NEAR);
 			if (mpcPeople->GetStanding()->CanStand(GetStreetPlace(sCell)) && (!bFound || mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y)))
 			{
 				psDest->sCell = sCell;

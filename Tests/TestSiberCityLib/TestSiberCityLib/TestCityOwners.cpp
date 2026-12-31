@@ -63,7 +63,7 @@ static void TestOwnersCorporations(CCityBehaviour* pcPeople)
 	{
 		if ((pcPeople->GetWork()->Get(ui)->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(ui)->uiWho != BEHAVIOUR_NONE))
 		{
-			sOwner = pcPeople->GetOwnerOfArea(pcPeople->GetWork()->Get(ui)->uiWorkplace);
+			sOwner = pcPeople->GetOwning()->GetOfArea(pcPeople->GetWork()->Get(ui)->uiWorkplace);
 			(*auiPlaces.Get((sOwner.uiKind == OW_Corporation) ? sOwner.uiWhich : 0)) += (uint16)((sOwner.uiKind == OW_Corporation) ? 1 : 0);
 		}
 	}
@@ -113,7 +113,7 @@ static void TestOwnersPlaces(STestCity* psCity, CCityBehaviour* pcPeople)
 	for (ui = 0; ui < psCity->cHomes.NumAreas(); ui++)
 	{
 		psArea = psCity->cHomes.GetArea(ui);
-		sOwner = pcPeople->GetOwnerOfArea(ui);
+		sOwner = pcPeople->GetOwning()->GetOfArea(ui);
 		aiKinds[sOwner.uiKind]++;
 		if (psArea->uiArea == HA_Dwelling)
 		{
@@ -132,7 +132,7 @@ static void TestOwnersPlaces(STestCity* psCity, CCityBehaviour* pcPeople)
 		{
 			iWrong += (sOwner.uiKind == OW_City) ? 0 : 1;
 		}
-		else if ((sOwner.uiKind == OW_Person) && (psArea->uiArea == HA_Shop) && !IsSameOwner(sOwner, (psArea->uiLot != CITY_NONE) ? pcPeople->GetOwnerOfLot(psArea->uiLot) : MakeOwner(OW_City)))
+		else if ((sOwner.uiKind == OW_Person) && (psArea->uiArea == HA_Shop) && !IsSameOwner(sOwner, (psArea->uiLot != CITY_NONE) ? pcPeople->GetOwning()->GetOfLot(psArea->uiLot) : MakeOwner(OW_City)))
 		{
 			uiPost = pcPeople->GetPerson(sOwner.uiWhich)->uiPost;
 			iWrong += ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == ui)) ? 0 : 1;
@@ -179,7 +179,7 @@ static void TestOwnersProps(STestCity* psCity, CCityBehaviour* pcPeople)
 		{
 			for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				sOwner = pcPeople->GetOwnerOfProp(sCell, psProp);
+				sOwner = pcPeople->GetOwning()->GetOfProp(sCell, psProp);
 				aiKinds[sOwner.uiKind]++;
 				if ((sOwner.uiKind == OW_Nobody) && !IsNobodys(GetPlainProp(psProp->uiProp)))
 				{
@@ -221,9 +221,9 @@ static void TestOwnersVehicles(CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
 		psVehicle = pcPeople->GetVehicles()->Get(ui);
-		sOwner = pcPeople->GetOwnerOfVehicle((uint16)ui);
+		sOwner = pcPeople->GetOwning()->GetOfVehicle((uint16)ui);
 		iWrong += ((sOwner.uiKind == OW_Nobody) || ((psVehicle->uiOwnerKind == VO_Household) && !IsSameOwner(sOwner, MakeOwner(OW_Household, psVehicle->uiOwner)))) ? 1 : 0;
-		iWrong += ((psVehicle->uiOwnerKind == VO_Work) && !IsSameOwner(sOwner, pcPeople->GetOwnerOfArea(psVehicle->uiOwner))) ? 1 : 0;
+		iWrong += ((psVehicle->uiOwnerKind == VO_Work) && !IsSameOwner(sOwner, pcPeople->GetOwning()->GetOfArea(psVehicle->uiOwner))) ? 1 : 0;
 		iWork += (psVehicle->uiOwnerKind == VO_Work) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
@@ -268,7 +268,7 @@ static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16
 	{
 		return true;		//Whoever's at a shop uses the building's.
 	}
-	switch (pcPeople->GetWhoMayUse(uiArea, IsWorkTask(uiTask)))
+	switch (pcPeople->GetOwning()->GetWhoMayUse(uiArea, IsWorkTask(uiTask)))
 	{
 	case WU_Home:		return (pcPeople->GetHouseholdOf(uiWho)->uiDwelling == uiArea) || IsGuest(pcPeople, uiWho, uiArea);
 	case WU_Building:	return (pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiLot == psArea->uiLot) || ((psWork != NULL) && (psWork->uiLot == psArea->uiLot));
@@ -428,7 +428,7 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 				}
 				if (strcmp(cCard.cDoing.szText.Text(), "On the roof") == 0)
 				{
-					iWrong += (pcPeople->GetRoomAt(pcPeople->GetPlaceOfProp(sThing.sCell, psProp)) != CITY_NONE) ? 1 : 0;
+					iWrong += (pcPeople->GetRoomAt(pcPeople->GetOwning()->GetPlaceOfProp(sThing.sCell, psProp)) != CITY_NONE) ? 1 : 0;
 				}
 			}
 		}
@@ -490,7 +490,7 @@ static void TestPlacesOwned(CCityBehaviour* pcPeople)
 	}
 	for (uiArea = 0; uiArea < pcPeople->GetParts()->pcHomes->GetOutdoors(); uiArea++)
 	{
-		sOwner = pcPeople->GetOwnerOfArea(uiArea);
+		sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
 		if ((sOwner.uiKind == OW_Person) && (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea >= HA_Firm) && (pcPeople->GetPerson(sOwner.uiWhich)->uiPost != BEHAVIOUR_NONE) &&
 			(pcPeople->GetWork()->Get(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace == uiArea))
 		{

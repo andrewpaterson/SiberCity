@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonClothes.h"
 
 
-#define TALKERS_EACH			256		//How many a thread sees to at a time.
+#define TALKERS_EACH		256		//How many a thread sees to at a time.
 #define TALK_MEET			160		//WALK_UNITS between two on their way who stop for each other,
 #define TALK_MEET_LEAST		60		//if they aren't as good as past already.
 #define TALK_APART			240		//They've had to make way for others, and are too far from each other to go on.
@@ -300,7 +300,7 @@ bool CCityTalks::IsAtEase(uint16 uiWho)
 		return true;
 	}
 	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
-	if ((psStep == NULL) || ((psStep->uiAct != TA_Do) && (psStep->uiAct != TA_Wait) && !mpcPeople->IsQueuing(uiWho)))
+	if ((psStep == NULL) || ((psStep->uiAct != TA_Do) && (psStep->uiAct != TA_Wait) && !mpcPeople->GetSpots()->IsQueuing(uiWho)))
 	{
 		return false;
 	}

@@ -102,7 +102,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 			continue;
 		}
 		uiDoor = msParts.pcWays->GetDoorOf(psPost->sPlace);
-		iFar = (uiDoor != CITY_NONE) ? GetFarFromHome(uiBaby, msParts.pcWays->GetDoor(uiDoor)->sOutside) : INT32_MAX;
+		iFar = (uiDoor != CITY_NONE) ? mcWayTimes.GetFarFromHome(uiBaby, msParts.pcWays->GetDoor(uiDoor)->sOutside) : INT32_MAX;
 		if (iFar < iBest)
 		{
 			iBest = iFar;

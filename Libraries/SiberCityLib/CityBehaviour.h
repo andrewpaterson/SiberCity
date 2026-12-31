@@ -29,9 +29,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBreaking.h"
 #include "CityBurglaries.h"
 #include "CityBusinesses.h"
+#include "CityCars.h"
 #include "CityCarThefts.h"
 #include "CityCases.h"
+#include "CityChildren.h"
 #include "CityCrimes.h"
+#include "CityDoors.h"
 #include "CityDrives.h"
 #include "CityEstate.h"
 #include "CityFamilies.h"
@@ -47,10 +50,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityJobs.h"
 #include "CityLayers.h"
 #include "CityLosing.h"
+#include "CityMeals.h"
 #include "CityMoney.h"
 #include "CityMoods.h"
 #include "CityOnlookers.h"
+#include "CityOutdoors.h"
 #include "CityOwners.h"
+#include "CityOwning.h"
 #include "CityParts.h"
 #include "CityPeopleFormat.h"
 #include "CityPrison.h"
@@ -60,12 +66,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRounds.h"
 #include "CityShops.h"
 #include "CityShots.h"
+#include "CitySpots.h"
 #include "CityTalks.h"
 #include "CityTogether.h"
 #include "CityTroubles.h"
 #include "CityVisitors.h"
 #include "CityWaiting.h"
 #include "CityWalkers.h"
+#include "CityWayTimes.h"
 #include "CityWeapons.h"
 #include "CityWork.h"
 #include "DoorCodes.h"
@@ -92,25 +100,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
 #define WAY_AS_RECKONED	16		//Of how long a way takes, that it takes what's reckoned.
-
-
-//Why somebody can open a door, whichever's the first that's so.
-enum EKnownDoor
-{
-	KD_Not,
-	KD_NoLock,		//As anybody can.
-	KD_Lives,
-	KD_Works,		//Or goes to school there.
-	KD_GoesThrough,	//To get to where they live or work.
-	KD_Told,
-	KD_Toilet,		//They serve at a stall, and use the one there.
-	KD_Sleeps,		//In another room of a building of pods or bunks, which has the one code.
-	KD_Caretaker,
-	KD_LetIn,		//The police and medics are, by caretakers.
-	KD_Partner,		//Who lives there.
-	KD_MovesIn,		//They're about to.
-	KD_BrokeIn,		//They've got it open without.
-};
 
 
 //What somebody is whatever they do.  None of it changes but their bed and how long their way takes, until somebody else has their number.
@@ -173,6 +162,14 @@ CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
 	SCityParts						msParts;
+	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
+	uint32							muiTicks;
+	uint32							muiMinuteAt;	//The tick that this minute began at.
+	CArrayTemplate<SPersonRecord>	masRecords;		//By who they are.
+	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
+	CArrayTemplate<uint16>			mauiArrived;
+	Ptr<CBehaviourStepper>			mpStepper;
+	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
 	COutsiderWork					mcOutsiders;
@@ -191,54 +188,52 @@ protected:
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
 	CCityMoney						mcMoney;
-	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
-	uint32						muiTicks;
-	uint32						muiMinuteAt;	//The tick that this minute began at.
 	CCityLayers						mcLayers;
 	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
-	CArrayTemplate<SPersonRecord>	masRecords;		//By who they are.
-	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
-	CArrayTemplate<uint16>			mauiArrived;
-	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
-													//looked for, and so never when it's saved.
-	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CCityFoodOrders					mcFoodOrders;
-	CCityShops					mcShops;
-	CCityRounds					mcRounds;
-	CCityBusinesses				mcBusinesses;
-	CCityWaiting				mcWaiting;
-	CCityGaits					mcGaits;
-	CCityMoods					mcMoods;
-	CCityTalks					mcTalks;
-	CCityTogether				mcTogether;
-	CCityOnlookers				mcOnlookers;
-	CCityInvites				mcInvites;
-	CCityAppointments			mcAppointments;
+	CCityShops						mcShops;
+	CCityRounds						mcRounds;
+	CCityBusinesses					mcBusinesses;
+	CCityWaiting					mcWaiting;
+	CCityGaits						mcGaits;
+	CCityMoods						mcMoods;
+	CCityTalks						mcTalks;
+	CCityTogether					mcTogether;
+	CCityOnlookers					mcOnlookers;
+	CCityInvites					mcInvites;
+	CCityAppointments				mcAppointments;
+	CCityDoors						mcDoors;
+	CCityOwning						mcOwning;
+	CCityChildren					mcChildren;
+	CCityMeals						mcMeals;
+	CCityOutdoors					mcOutdoors;
+	CCityCars						mcCars;
+	CCityWayTimes					mcWayTimes;
+	CCitySpots						mcSpots;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
 	CCityFamilies					mcFamilies;
 	CCityProtection					mcProtection;
 	CCityShots						mcShots;
-	Ptr<CBehaviourStepper>			mpStepper;
-	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
 public:
 	void				Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16 uiMinute);
 	void				Class(void) override;
 	void				Free(void) override;
-
 	bool				Save(CObjectWriter* pcFile) override;
 	bool				Load(CObjectReader* pcFile) override;
 	void				GoOn(const SCityParts* psParts);
 	const SCityParts*	GetParts(void);
-	uint16				GetNamed(uint16 uiWho);	//Whose number gave them their family name.
-
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
-	bool				IsHeld(uint16 uiBaby);
-	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
-	SInt32Vec2			GetWhereabouts(uint16 uiWho);
+	void				NextMinute(void) override;
+	uint32				GetTicks(void);
+	bool				IsRunningUp(void);
+	uint32				GetTicksInMinute(void);
+	uint32				GetMinuteOfAll(void);
+
+	//Its topics.
 	CCityHurt*			GetHurt(void);
 	CCityPrison*		GetPrison(void);
 	CCityGangs*			GetGangs(void);
@@ -260,98 +255,11 @@ public:
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
 	CCityFights*		GetFightsSeen(void);
-	SPersonRecord*		GetRecord(uint16 uiWho);
-	SPersonNow*			GetPersonNow(uint16 uiWho);
 	CWindowsNow*		GetWindows(void);
 	CFansNow*			GetFans(void);
 	CRoomAir*			GetAir(void);
 	CRoomHeats*			GetHeats(void);
-	SPersonWear*		GetLook(uint16 uiWho);
-	uint32				GetBed(uint16 uiWho);
-	SHomeHolders*		GetHolders(uint16 uiDwelling);
-	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
-	uint16				GetLotOfPost(uint16 uiPost);
-	uint16				GetLotOfJob(uint16 uiWho);
-	const SWorkKind*	GetWorkOf(uint16 uiPost);
-	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
-
-	void				NextMinute(void) override;
-	const STaskKind*	GetTask(uint16 uiTask) override;
-	uint8				GetDecider(void) override;
-	void				TakeSeenTurn(uint16 uiWho) override;
-	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
-	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
-	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
-	bool				IsHome(uint16 uiWho) override;
-	uint8				GetPlaceSafety(uint16 uiWho) override;
-	uint8				GetDaysWell(uint16 uiWho) override;
-	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
-	uint16				GetPrice(uint32 uiOffer) override;
-	bool				IsServed(uint16 uiWho) override;
-	uint32				FindBedToRest(uint16 uiWho) override;
-	bool				IsShutIn(uint16 uiWho);
-	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
-	void				Settle(uint16 uiHousehold) override;
-	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
-	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
-	bool				IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
-	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;
-	uint16				FindCompanion(uint16 uiWho) override;
-	bool				CanSeekOut(uint16 uiWho, uint16 uiOther) override;
-	void				FindWant(uint16 uiWho, SWant* psWant) override;
-	uint16				GetWashPrice(uint16 uiWho) override;
-	bool				IsChildComing(uint16 uiVehicle, uint16 uiDriver);
-	bool				HasChildToBring(uint16 uiWho);
-	bool				IsTakingOut(uint16 uiWho);
-	static bool			IsTaskWithChild(uint16 uiTask);
-	static bool			IsAlongTask(uint16 uiTask);
-	uint16				FindDetective(SPlace sTo) override;
-	bool				IsDetective(SPost* psPost);
-	bool				MayFight(uint16 uiWho) override;
-	bool				MayPair(uint16 uiWho, uint16 uiOther) override;
-	bool				IsLetByBed(uint16 uiDwelling) override;
-	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
-	void				LearnWays(uint16 uiHousehold) override;
-	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
-	uint16				GetWhoseCar(uint16 uiVehicle);
-	bool				IsVanToSteal(uint16 uiVehicle);
-	void				EmptyVan(SStolenCar* psCar);
-	bool				SellPainted(SStolenCar* psCar);
-	void				BringOrnaments(void);
-	void				Tow(uint16 uiVehicle, uint16 uiTo);
-	bool				IsCarToFetch(uint16 uiHousehold) override;
-	bool				TakeCarBack(uint16 uiWho) override;
-	bool				HasChildAlong(uint16 uiWho);
-	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
-	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
-	void				ShutOut(uint16 uiWho, uint16 uiHousehold) override;
-	void				Deliver(uint16 uiWho) override;
-	void				EatSent(uint16 uiWho) override;
-	void				SatAlong(uint16 uiWho) override;
-	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
-	bool				Collect(uint16 uiWho) override;
-	bool				TakeFare(uint16 uiWho) override;
-	void				PutDownFare(uint16 uiWho) override;
-	uint16				GetFare(uint16 uiWho, bool bTrain);
-	bool				CanPayToRide(uint16 uiWho);
-	uint16				GetCarCost(uint16 uiHousehold) override;
-	bool				IsCarToSell(uint16 uiHousehold) override;
-	bool				IsTimeToBuyCar(uint16 uiHousehold) override;
-	bool				SellCar(uint16 uiWho) override;
-	bool				BuyCar(uint16 uiWho) override;
-	uint16				GetDealerFor(uint16 uiWho);
-	int32				GetCarBudget(uint16 uiHousehold);
-	bool				IsFarToWork(uint16 uiHousehold);
-	int32				NumFarToGo(uint16 uiHousehold, uint8 uiYoungest);
-	uint16				GetCarToSell(uint16 uiHousehold);
-	bool				IsToDealer(uint16 uiWho, SInt32Vec2 sTo);
-	uint16				FindCarAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost);
-	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
-	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
-	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
-	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
 	COwnedVehicles*		GetVehicles(void);
-	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
 	CCityShops*			GetShops(void);
 	CCityRounds*		GetRounds(void);
@@ -364,6 +272,14 @@ public:
 	CCityOnlookers*		GetOnlookers(void);
 	CCityInvites*		GetInvites(void);
 	CCityAppointments*	GetAppointments(void);
+	CCityDoors*			GetDoors(void);
+	CCityOwning*		GetOwning(void);
+	CCityChildren*		GetChildren(void);
+	CCityMeals*			GetMeals(void);
+	CCityOutdoors*		GetOutdoors(void);
+	CCityCars*			GetCars(void);
+	CCityWayTimes*		GetWayTimes(void);
+	CCitySpots*			GetSpots(void);
 	CBrokenThings*		GetBrokenThings(void);
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
@@ -378,126 +294,144 @@ public:
 	CCityVisitors*		GetVisitors(void);
 	CCityRegulars*		GetRegulars(void);
 	CStationBuskers*	GetBuskers(void);
-	bool				CanSing(uint16 uiWho);
-	bool				WouldTakeTo(uint16 uiWho, uint16 uiOther);
-	void				RideTogether(uint16 uiWho, uint16 uiOther);
-	bool				IsDodger(uint16 uiWho);
-	SHomeArea*			GetHomeArea(uint16 uiWho);
-	SPlace				GetSafePlace(uint16 uiWho) override;
-	bool				IsHurryingTo(uint16 uiWho);
-	void				Stopped(uint16 uiWho) override;
-	bool				IsOnGround(uint16 uiWho);
-	SPlace				FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside);
 	CDoorCodes*			GetCodes(void);
-	uint16				GetUnitAt(SPlace sPlace);
-	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
-	EKnownDoor			GetKnownDoor(uint16 uiWho, uint16 uiUnit);
-	bool				IsLetInAnywhere(uint16 uiWho);
-	void				FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDest);
-	bool				IsAnyoneUp(uint16 uiUnit);
-	bool				IsLeftOpen(uint16 uiUnit);
-	bool				IsLocked(uint16 uiUnit);
 	CHomeThings*		GetHomeThings(void);
 	CCityOwners*		GetOwners(void);
 	CCityMoney*			GetMoney(void);
-	SOwner				GetOwnerOfArea(uint16 uiArea);
-	SOwner				GetOwnerOfLot(uint16 uiLot);
-	SOwner				GetOwnerOfRoom(uint16 uiRoom);
-	SOwner				GetOwnerAt(SPlace sPlace);
-	SOwner				GetOwnerOfVehicle(uint16 uiVehicle);
-	SOwner				GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp);
-	SPlace				GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp);
-	EWhoMayUse			GetWhoMayUse(uint16 uiArea, bool bWork);
 
-	uint32				GetTicks(void);
-	bool				IsRunningUp(void);
-	uint32				GetTicksInMinute(void);
+	//What the people's world asks of the city.
+	const STaskKind*	GetTask(uint16 uiTask) override;
+	uint8				GetDecider(void) override;
+	void				TakeSeenTurn(uint16 uiWho) override;
+	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
+	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
+	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
+	bool				IsHome(uint16 uiWho) override;
+	uint8				GetPlaceSafety(uint16 uiWho) override;
+	uint8				GetDaysWell(uint16 uiWho) override;
+	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
+	uint16				GetPrice(uint32 uiOffer) override;
+	bool				IsServed(uint16 uiWho) override;
+	uint32				FindBedToRest(uint16 uiWho) override;
+	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
+	void				Settle(uint16 uiHousehold) override;
+	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
+	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
+	bool				IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
+	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;
+	uint16				FindCompanion(uint16 uiWho) override;
+	bool				CanSeekOut(uint16 uiWho, uint16 uiOther) override;
+	void				FindWant(uint16 uiWho, SWant* psWant) override;
+	uint16				GetWashPrice(uint16 uiWho) override;
+	uint16				FindDetective(SPlace sTo) override;
+	bool				MayFight(uint16 uiWho) override;
+	bool				MayPair(uint16 uiWho, uint16 uiOther) override;
+	bool				IsLetByBed(uint16 uiDwelling) override;
+	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
+	void				LearnWays(uint16 uiHousehold) override;
+	bool				IsCarToFetch(uint16 uiHousehold) override;
+	bool				TakeCarBack(uint16 uiWho) override;
+	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
+	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
+	void				ShutOut(uint16 uiWho, uint16 uiHousehold) override;
+	void				Deliver(uint16 uiWho) override;
+	void				EatSent(uint16 uiWho) override;
+	void				SatAlong(uint16 uiWho) override;
+	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
+	bool				Collect(uint16 uiWho) override;
+	bool				TakeFare(uint16 uiWho) override;
+	void				PutDownFare(uint16 uiWho) override;
+	uint16				GetCarCost(uint16 uiHousehold) override;
+	bool				IsCarToSell(uint16 uiHousehold) override;
+	bool				IsTimeToBuyCar(uint16 uiHousehold) override;
+	bool				SellCar(uint16 uiWho) override;
+	bool				BuyCar(uint16 uiWho) override;
+	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
+	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
+	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
+	SPlace				GetSafePlace(uint16 uiWho) override;
+	void				Stopped(uint16 uiWho) override;
+	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
+	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
+
+	uint16				GetNamed(uint16 uiWho);	//Whose number gave them their family name.
+	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
+	SInt32Vec2			GetWhereabouts(uint16 uiWho);
+	SPersonRecord*		GetRecord(uint16 uiWho);
+	SPersonNow*			GetPersonNow(uint16 uiWho);
+	SPersonWear*		GetLook(uint16 uiWho);
+	uint32				GetBed(uint16 uiWho);
+	SHomeHolders*		GetHolders(uint16 uiDwelling);
+	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
+	uint16				GetLotOfPost(uint16 uiPost);
+	uint16				GetLotOfJob(uint16 uiWho);
+	const SWorkKind*	GetWorkOf(uint16 uiPost);
+	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
+	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
+	uint16				GetWhoseCar(uint16 uiVehicle);
+	uint16				GetFare(uint16 uiWho, bool bTrain);
+	SHomeArea*			GetHomeArea(uint16 uiWho);
 	uint16				GetTaskOf(uint16 uiWho);
-	uint32				FindSpotOf(uint16 uiWho);
-	uint32				FindStreetMachine(uint16 uiWho);
 	SInt32Vec3			GetFeet(uint16 uiWho);
 	uint16				GetMinutesAt(uint16 uiWho);
 	uint16				GetRoomAt(SPlace sPlace);
 	SRoomSpot*			GetSpot(uint32 uiSpot);
 	uint16				GetTended(uint16 uiWho);
-	bool				IsOnGuard(uint16 uiWho);
-	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
-	bool				IsWithoutCustomers(uint16 uiWho);
-	bool				IsGoing(uint16 uiWho);
-	bool				IsQueuing(uint16 uiWho);
-	bool				IsVisitTask(uint16 uiTask);
-	bool				IsWith(uint16 uiWho, uint16 uiOther);
-
-	bool				IsNightMedics(uint16 uiPost);
-
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
 	SHomeArea*			GetArea(size uiArea);
-	bool				IsPrivate(uint16 uiWho);
-	uint32				GetMinuteOfAll(void);
-	bool				IsOutOfReach(uint16 uiWho);
 	SInt32Vec2			GetAreaCell(uint16 uiArea);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
-	bool				IsDark(void);
-	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
-	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
-	bool				TurnHome(uint16 uiWho);
-	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
-	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
-	bool				MustKnock(uint16 uiUnit);
-	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
-	int32				GetFarToDoor(SPlace sPlace);
-	uint16				GetMeasuredWay(uint16 uiWho, SPlace sPlace, int32 iFarThere);
-	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
 	SCityLot*			GetLot(size uiLot);
-	void				FitNursery(uint16 uiHousehold);
-	void				MeasureWay(uint16 uiWho);
-	void				SetFromHome(uint16 uiWho);
-	void				EndFromHome(void);
-	void				SetRideMost(const STimetableEntry* psHours);
-	void				EndRideMost(void);
-	bool				HasFoodAtHome(uint16 uiWho);
-	bool				GoesFirst(uint16 uiWho);
-	bool				TurnTo(uint16 uiVehicle, uint16 uiWho);
-	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
-	bool				LikesOwnSex(uint16 uiWho);
-	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
-	bool				IsDueSoon(uint16 uiWho);
 	uint16				GetWorkArea(uint16 uiWho);
-	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
-	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
-	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
-	void				FindBeat(uint16 uiWho, SStepAt* psAt);
-	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
+	uint16				GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast);
+	bool				FindPitch(uint16 uiWho, SPlace* psDest);
+	void				FindPhone(uint16 uiWho, SStepAt* psAt);
+	bool				IsHeld(uint16 uiBaby);
+	bool				IsShutIn(uint16 uiWho);
+	bool				IsDetective(SPost* psPost);
+	bool				IsVanToSteal(uint16 uiVehicle);
+	void				EmptyVan(SStolenCar* psCar);
+	bool				SellPainted(SStolenCar* psCar);
+	void				BringOrnaments(void);
+	bool				CanPayToRide(uint16 uiWho);
+	bool				IsInStreet(uint16 uiWho);
+	bool				CanSing(uint16 uiWho);
+	bool				WouldTakeTo(uint16 uiWho, uint16 uiOther);
+	void				RideTogether(uint16 uiWho, uint16 uiOther);
+	bool				IsDodger(uint16 uiWho);
+	bool				IsHurryingTo(uint16 uiWho);
+	bool				IsOnGround(uint16 uiWho);
+	bool				IsOnGuard(uint16 uiWho);
+	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
+	bool				IsWithoutCustomers(uint16 uiWho);
+	bool				IsGoing(uint16 uiWho);
+	bool				IsVisitTask(uint16 uiTask);
+	bool				IsWith(uint16 uiWho, uint16 uiOther);
+	bool				IsNightMedics(uint16 uiPost);
+	bool				IsPrivate(uint16 uiWho);
+	bool				IsOutOfReach(uint16 uiWho);
+	bool				IsDark(void);
+	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
+	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
+	void				FitNursery(uint16 uiHousehold);
+	bool				LikesOwnSex(uint16 uiWho);
+	bool				IsDueSoon(uint16 uiWho);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	void				Follow(uint16 uiWho);
-	SPlace				GetOutside(uint16 uiWho);
-	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
-	uint16				GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast);
 	bool				IsOnBeat(uint16 uiWho);
-	bool				IsDoneOut(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
-	void				ClearRoads(void);
-	bool				IsCrewOut(uint16 uiVehicle);
-	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
-	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
-	SOwner				FindOwnerOfStall(SInt32Vec2 sCell);
-	uint16				GetPaidArea(uint16 uiWho);
-	SOwner				GetSellerOfHome(uint16 uiHome);
-	uint16				FindCarToBorrow(uint16 uiHousehold);
-	bool				IsCarToSpare(uint16 uiVehicle);
-	uint16				GetCostOf(uint16 uiVehicle);
-	void				LendCars(void);
-	void				StockShops(void);
-	void				PassLentCar(uint16 uiVehicle);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
-	static void			ShareWants(void* pvWants, size uiFrom, size uiEnd);
 	void				NewTopics(void) override;
+	void				PutOff(uint16 uiWho, SWant* psWant) override;
+
+	uint16				GetPaidArea(uint16 uiWho);
+	static void			ShareWants(void* pvWants, size uiFrom, size uiEnd);
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
 	void				SetRents(void);
@@ -506,100 +440,26 @@ protected:
 	uint16				FindCot(uint16 uiBaby);
 	void				ShareBeds(uint16 uiHousehold);
 	void				StartWalks(void);
-
-	SPlace				FindStanding(uint16 uiWho);
-	SPlace				FindInQueue(uint16 uiWho);
-	void				LearnWay(uint16 uiWho);
 	bool				HasPartnerHere(uint16 uiWho);
-	void				FindSeat(uint16 uiWho, SStepAt* psAt);
-	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
-	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
-	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide);
-	int32				GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	int32				GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, int32 iRide);
-	int32				GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide);
-	int32				GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar);
-	int32				GetFarForThem(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);
-	void				FindRound(uint16 uiWho, SStepAt* psAt);
-	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
-	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void				FindStanders(void);
-
 	void				PassStreet(void);
-	void				PutOff(uint16 uiWho, SWant* psWant) override;
-	uint16				GetUnitOfWork(uint16 uiWho);
-	uint16				GetToiletAtWork(uint16 uiWho);
-	uint16				GetUnitOfToilet(uint16 uiWho);
-	uint16				GetOtherOfCouple(uint16 uiWho);
-	EKnownDoor			GetOwnDoor(uint16 uiWho, uint16 uiUnit);
-	void				AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDest);
-	bool				IsArranged(uint16 uiWho, uint16 uiUnit);
-	void				ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo);
-	uint16				FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo);
-	void				PassDoors(void);
-	bool				IsAnswered(uint16 uiWho, uint16 uiUnit);
-	void				GiveUpDoor(uint16 uiWho);
-	void				TellCode(uint16 uiWho);
-	void				TellFriends(void);
 	void				PassHeld(void);
 	void				PassFightsSeen(void);
 	void				WatchFight(SFight* psFight);
-	void				PassChildren(void);
-	bool				MayBring(uint16 uiVehicle, uint16 uiChild);
-	static bool			IsTaskOut(uint16 uiTask);
-	static bool			IsMealOut(uint16 uiTask);
-	bool				IsSettingOut(uint16 uiWho);
-	bool				IsChildSettingOut(uint16 uiDriver, uint16 uiChild);
-	bool				IsBroughtBy(uint16 uiWho, uint16 uiChild);
-	bool				IsAnyBroughtBy(uint16 uiWho);
-	void				PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChild);
-	bool				MayComeAlong(uint16 uiChild);
-	bool				BringChild(uint16 uiWho, uint16 uiChild);
-	uint16				FindOutingVehicle(uint16 uiWho);
-	static bool			IsPastime(uint16 uiTask);
-	void				FindOuting(uint16 uiWho, SWant* psWant);
-	bool				IsOutingTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
-	bool				FindFarMeal(uint16 uiWho, uint16 uiVehicle, SWant* psWant);
-	bool				FindFarFriend(uint16 uiWho, uint16 uiVehicle, SWant* psWant);
-	bool				FindFarPark(uint16 uiWho, SStepAt* psAt);
-	bool				IsFetched(uint16 uiWho, uint16 uiChild);
-	void				FindFamily(uint16 uiWho, SWant* psWant);
-	void				FindPlay(uint16 uiWho, SWant* psWant);
-	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
-	void				FindOutdoors(uint16 uiWho, SWant* psWant);
-	bool				FindBench(uint16 uiWho, SWant* psWant);
 	void				PassRide(uint16 uiWho);
 	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
 	void				FindBusking(uint16 uiWho, SWant* psWant);
-	bool				FindPitch(uint16 uiWho, SPlace* psDest);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	bool				BuyPresent(uint16 uiWho, SCityVisitor* psVisitor);
-	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
-	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
-	bool				FindYard(uint16 uiWho, SStepAt* psAt);
-	uint16				FindPlayingOut(uint16 uiWho);
-	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
-	void				LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
-	uint32				FindStall(uint16 uiWho, int32 iFarMost);
-	void				FindSnack(uint16 uiWho, SWant* psWant);
-	void				LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser);
-	void				FindSupper(uint16 uiWho, SWant* psWant);
-	void				FindBreakfast(uint16 uiWho, SWant* psWant);
-	void				EatFirst(uint16 uiWho, SWant* psWant);
-	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
-	bool				IsAtStall(uint16 uiWho);
-	bool				IsHoldingOn(uint16 uiWho) override;
 	void				PayFares(void);
 	bool				PayFare(uint16 uiWho, uint16 uiFare);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
-	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);
 	uint32				FindCallBox(SInt32Vec2 sFrom);
-	void				FindPhone(uint16 uiWho, SStepAt* psAt);
 };
 
 

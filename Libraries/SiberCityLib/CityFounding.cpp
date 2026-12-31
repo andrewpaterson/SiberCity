@@ -403,7 +403,7 @@ void CCityFounding::AddBelongings(void)
 	mpcPeople->GetRounds()->ForgetBrought();
 	mpcPeople->GetBelongings()->Show();
 	mpcPeople->GetCodes()->Make(msParts.pcCity->GetRooms(), mpcPeople->GetSeed());
-	mpcPeople->TellFriends();
+	mpcPeople->GetDoors()->TellFriends();
 	AddVehicles();
 }
 
@@ -449,8 +449,8 @@ void CCityFounding::AddVehicles(void)
 		{
 			psCommute->sWork = sWork;
 			psCommute->iFar = iFar;
-			iRide = mpcPeople->GetRideTicks(psCommute->sHome, sWork);
-			psCommute->iTicks = mpcPeople->GetFarOrRide(uiWho, iFar * PATTERN_SIZE, (iRide <= iMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) * WALK_CELL_TICKS / PATTERN_SIZE;
+			iRide = mpcPeople->GetWayTimes()->GetRideTicks(psCommute->sHome, sWork);
+			psCommute->iTicks = mpcPeople->GetWayTimes()->GetFarOrRide(uiWho, iFar * PATTERN_SIZE, (iRide <= iMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) * WALK_CELL_TICKS / PATTERN_SIZE;
 		}
 	}
 	mpcPeople->GetVehicles()->MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->GetSeed());
@@ -816,7 +816,7 @@ void CCityFounding::FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWo
 	for (ui = 0; ui < pasWork->NumElements(); ui++)
 	{
 		psLot = mpcPeople->GetLot(pasWork->Get(ui)->uiLot);
-		*maiRides.Get(ui) = mpcPeople->GetRideTicks(sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		*maiRides.Get(ui) = mpcPeople->GetWayTimes()->GetRideTicks(sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 	}
 }
 
@@ -842,9 +842,9 @@ bool CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 	int32				iAmiss;
 	int32				iBest;
 
-	sDoor = mpcPeople->GetOutside(uiWho);
+	sDoor = mpcPeople->GetSpots()->GetOutside(uiWho);
 	uiWage = (uint16)mpcPeople->Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
-	mpcPeople->SetFromHome(uiWho);
+	mpcPeople->GetWayTimes()->SetFromHome(uiWho);
 	sHome = mpcPeople->GetHomeCell(uiWho);
 	FindRides(sHome, pasWork);
 	uiBest = 0;
@@ -857,8 +857,8 @@ bool CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 			continue;
 		}
 		psLot = mpcPeople->GetLot(psWork->uiLot);
-		mpcPeople->miRideMost = GetRideMostIn(psWork);
-		iFar = mpcPeople->GetFarFromHome(uiWho, sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *maiRides.Get(ui)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
+		mpcPeople->GetWayTimes()->SetRideMost(GetRideMostIn(psWork));
+		iFar = mpcPeople->GetWayTimes()->GetFarFromHome(uiWho, sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *maiRides.Get(ui)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
 		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
 		{
 			continue;
@@ -876,7 +876,7 @@ bool CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 			uiBest = ui;
 		}
 	}
-	mpcPeople->EndFromHome();
+	mpcPeople->GetWayTimes()->EndFromHome();
 	if (iBest == INT32_MAX)
 	{
 		return false;
@@ -921,7 +921,7 @@ void CCityFounding::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasScho
 			continue;	//Every desk's somebody's.
 		}
 		psLot = mpcPeople->GetLot(psSchool->uiLot);
-		iFar = mpcPeople->GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		iFar = mpcPeople->GetWayTimes()->GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		if (iFar < iBest)
 		{
 			iBest = iFar;
@@ -983,8 +983,8 @@ size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, SInt32Vec
 	for (ui = 0; ui < pasFree->NumElements(); ui++)
 	{
 		psFree = pasFree->Get(ui);
-		iRide = mpcPeople->GetRideTicks(sDoor, psFree->sHome);
-		iFar = mpcPeople->GetFarOrRide(psFree->uiWho, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE, (iRide <= iRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) / PATTERN_SIZE;
+		iRide = mpcPeople->GetWayTimes()->GetRideTicks(sDoor, psFree->sHome);
+		iFar = mpcPeople->GetWayTimes()->GetFarOrRide(psFree->uiWho, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE, (iRide <= iRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) / PATTERN_SIZE;
 		if (iFar < iBest)
 		{
 			iBest = iFar;
@@ -2111,7 +2111,7 @@ void CCityFounding::MeasureEveryWay(void)
 	for (ui = 0; ui < auiWho.NumElements(); ui++)
 	{
 		msParts.pcPaths->Measure(&asHomes, ui);
-		mpcPeople->MeasureWay(*auiWho.Get(ui));
+		mpcPeople->GetWayTimes()->MeasureToWork(*auiWho.Get(ui));
 	}
 	asHomes.Kill();
 	auiWho.Kill();

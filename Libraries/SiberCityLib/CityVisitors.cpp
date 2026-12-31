@@ -393,7 +393,7 @@ void CCityVisitors::Begin(void)
 		sCell = sFoot;
 		for (i = 0; i < VISITOR_TRIES; i++)
 		{
-			sCell = mpcPeople->GetAnyNear(sFoot, VISITORS_ABOUT);
+			sCell = mpcPeople->GetOutdoors()->GetAnyNear(sFoot, VISITORS_ABOUT);
 			if (mpcPeople->GetStanding()->CanStand(GetStreetPlace(sCell)) && mpcPeople->GetParts()->pcPaths->IsWithin(sFoot, sCell, 2 * VISITORS_ABOUT))
 			{
 				break;
@@ -582,7 +582,7 @@ void CCityBehaviour::FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWan
 	{
 		WantOffer(uiWho, PTA_BuyThing, PRESENT_STRENGTH, BL_Duty, PDU_Thing, psWant);
 	}
-	if ((psWant->uiTask == CTA_Linger) && ((Random(1, VISITORS_SIT) != 1) || !FindBench(uiWho, psWant)))
+	if ((psWant->uiTask == CTA_Linger) && ((Random(1, VISITORS_SIT) != 1) || !mcOutdoors.FindBench(uiWho, psWant)))
 	{
 		psWant->Init(PTA_Stroll, LOOK_ABOUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 	}

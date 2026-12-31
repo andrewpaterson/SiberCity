@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityDoors.h"
 #include "City.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
@@ -38,15 +39,26 @@ CDoorCodes* CCityBehaviour::GetCodes(void) { return &mcCodes; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDoors::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whose home, firm or shop a place is in, or CITY_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetUnitAt(SPlace sPlace)
+uint16 CCityDoors::GetUnitAt(SPlace sPlace)
 {
 	uint16	uiRoom;
 
-	uiRoom = (GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE) ? GetRoomAt(sPlace) : (uint16)CITY_NONE;
-	return (uiRoom != CITY_NONE) ? msParts.pcWays->GetHomeOf(uiRoom) : (uint16)CITY_NONE;
+	uiRoom = (GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE) ? mpcPeople->GetRoomAt(sPlace) : (uint16)CITY_NONE;
+	return (uiRoom != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetHomeOf(uiRoom) : (uint16)CITY_NONE;
 }
 
 
@@ -55,12 +67,12 @@ uint16 CCityBehaviour::GetUnitAt(SPlace sPlace)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetUnitOfWork(uint16 uiWho)
+uint16 CCityDoors::GetUnitOfWork(uint16 uiWho)
 {
 	uint32	uiSpot;
 
-	uiSpot = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetWork()->GetSpotOf(GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
-	return (uiSpot != HOME_SPOTS_NONE) ? GetUnitAt(GetSpot(uiSpot)->sPlace) : (uint16)CITY_NONE;
+	uiSpot = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetWork()->GetSpotOf(mpcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+	return (uiSpot != HOME_SPOTS_NONE) ? GetUnitAt(mpcPeople->GetSpot(uiSpot)->sPlace) : (uint16)CITY_NONE;
 }
 
 
@@ -69,12 +81,12 @@ uint16 CCityBehaviour::GetUnitOfWork(uint16 uiWho)
 // How it's theirs, if they live or work there or it's what they go through to get to where they do, or KD_Not.
 //
 //////////////////////////////////////////////////////////////////////////
-EKnownDoor CCityBehaviour::GetOwnDoor(uint16 uiWho, uint16 uiUnit)
+EKnownDoor CCityDoors::GetOwnDoor(uint16 uiWho, uint16 uiUnit)
 {
 	uint16	uiHome;
 	uint16	uiWork;
 
-	uiHome = GetHomeArea(uiWho)->uiHome;
+	uiHome = mpcPeople->GetHomeArea(uiWho)->uiHome;
 	uiWork = GetUnitOfWork(uiWho);
 	if (uiHome == uiUnit)
 	{
@@ -84,7 +96,7 @@ EKnownDoor CCityBehaviour::GetOwnDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return KD_Works;
 	}
-	return ((mcCodes.GetOuter(uiHome) == uiUnit) || (mcCodes.GetOuter(uiWork) == uiUnit)) ? KD_GoesThrough : KD_Not;
+	return ((mpcPeople->GetCodes()->GetOuter(uiHome) == uiUnit) || (mpcPeople->GetCodes()->GetOuter(uiWork) == uiUnit)) ? KD_GoesThrough : KD_Not;
 }
 
 
@@ -93,12 +105,12 @@ EKnownDoor CCityBehaviour::GetOwnDoor(uint16 uiWho, uint16 uiUnit)
 // The area with the toilet that whoever serves at a stall uses, or BEHAVIOUR_NONE for anybody else.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetToiletAtWork(uint16 uiWho)
+uint16 CCityDoors::GetToiletAtWork(uint16 uiWho)
 {
 	uint16	uiWork;
 
-	uiWork = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetWork()->GetOf(uiWho)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
-	return (uiWork != POST_NO_WORKPLACE) ? GetArea(uiWork)->uiToilet : (uint16)BEHAVIOUR_NONE;
+	uiWork = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
+	return (uiWork != POST_NO_WORKPLACE) ? mpcPeople->GetArea(uiWork)->uiToilet : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -107,12 +119,12 @@ uint16 CCityBehaviour::GetToiletAtWork(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetUnitOfToilet(uint16 uiWho)
+uint16 CCityDoors::GetUnitOfToilet(uint16 uiWho)
 {
 	uint16	uiToilet;
 
 	uiToilet = GetToiletAtWork(uiWho);
-	return (uiToilet != BEHAVIOUR_NONE) ? GetArea(uiToilet)->uiHome : (uint16)CITY_NONE;
+	return (uiToilet != BEHAVIOUR_NONE) ? mpcPeople->GetArea(uiToilet)->uiHome : (uint16)CITY_NONE;
 }
 
 
@@ -121,7 +133,7 @@ uint16 CCityBehaviour::GetUnitOfToilet(uint16 uiWho)
 // Whether it's where whoever serves at a stall uses the toilet, or is in the same building as that if many sleep there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsArranged(uint16 uiWho, uint16 uiUnit)
+bool CCityDoors::IsArranged(uint16 uiWho, uint16 uiUnit)
 {
 	SHomeArea*	psToilet;
 	SCityHome*	psUnit;
@@ -132,8 +144,8 @@ bool CCityBehaviour::IsArranged(uint16 uiWho, uint16 uiUnit)
 	{
 		return false;
 	}
-	psToilet = GetArea(uiToilet);
-	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
+	psToilet = mpcPeople->GetArea(uiToilet);
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
 	return (psToilet->uiHome == uiUnit) || (IsSleepersKind(psUnit->uiKind) && (psToilet->uiLot == psUnit->uiLot));
 }
 
@@ -145,7 +157,7 @@ bool CCityBehaviour::IsArranged(uint16 uiWho, uint16 uiUnit)
 // and medics in.
 //
 //////////////////////////////////////////////////////////////////////////
-EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
+EKnownDoor CCityDoors::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 {
 	SCityHome*	psUnit;
 	SHomeArea*	psArea;
@@ -153,7 +165,7 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	uint16		uiOther;
 	uint16		uiTo;
 
-	if (!mcCodes.HasLock(uiUnit))
+	if (!mpcPeople->GetCodes()->HasLock(uiUnit))
 	{
 		return KD_NoLock;
 	}
@@ -162,11 +174,11 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return eOwn;
 	}
-	if (GetBurglaries()->HasBrokenIn(uiWho, uiUnit))
+	if (mpcPeople->GetBurglaries()->HasBrokenIn(uiWho, uiUnit))
 	{
 		return KD_BrokeIn;
 	}
-	if (mcCodes.IsTold(uiWho, uiUnit))
+	if (mpcPeople->GetCodes()->IsTold(uiWho, uiUnit))
 	{
 		return KD_Told;
 	}
@@ -174,8 +186,8 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return KD_Toilet;
 	}
-	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
-	psArea = GetHomeArea(uiWho);
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
+	psArea = mpcPeople->GetHomeArea(uiWho);
 	if (IsSleepersKind(psUnit->uiKind) && IsSleepersKind(psArea->uiKind) && (psUnit->uiLot == psArea->uiLot))
 	{
 		return KD_Sleeps;
@@ -189,16 +201,14 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 		return KD_LetIn;
 	}
 	uiOther = GetOtherOfCouple(uiWho);
-	if ((uiOther != BEHAVIOUR_NONE) && (GetHomeArea(uiOther)->uiHome == uiUnit))
+	if ((uiOther != BEHAVIOUR_NONE) && (mpcPeople->GetHomeArea(uiOther)->uiHome == uiUnit))
 	{
 		return KD_Partner;
 	}
-	uiTo = GetCouples()->GetMoveTo(uiWho);
-	return ((uiTo != BEHAVIOUR_NONE) && (GetArea(uiTo)->uiHome == uiUnit)) ? KD_MovesIn : KD_Not;
+	uiTo = mpcPeople->GetCouples()->GetMoveTo(uiWho);
+	return ((uiTo != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiTo)->uiHome == uiUnit)) ? KD_MovesIn : KD_Not;
 }
-
-
-bool CCityBehaviour::KnowsCode(uint16 uiWho, uint16 uiUnit) { return GetKnownDoor(uiWho, uiUnit) != KD_Not; }
+bool CCityDoors::KnowsCode(uint16 uiWho, uint16 uiUnit) { return GetKnownDoor(uiWho, uiUnit) != KD_Not; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -206,11 +216,11 @@ bool CCityBehaviour::KnowsCode(uint16 uiWho, uint16 uiUnit) { return GetKnownDoo
 // BEHAVIOUR_NONE for whoever isn't one of two.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetOtherOfCouple(uint16 uiWho)
+uint16 CCityDoors::GetOtherOfCouple(uint16 uiWho)
 {
 	SCouple*	psCouple;
 
-	psCouple = GetCouples()->Find(uiWho);
+	psCouple = mpcPeople->GetCouples()->Find(uiWho);
 	if (psCouple == NULL)
 	{
 		return BEHAVIOUR_NONE;
@@ -224,11 +234,11 @@ uint16 CCityBehaviour::GetOtherOfCouple(uint16 uiWho)
 // The police and medics, by what they wear at work.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsLetInAnywhere(uint16 uiWho)
+bool CCityDoors::IsLetInAnywhere(uint16 uiWho)
 {
 	uint8	uiDress;
 
-	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetWork()->GetOf(uiWho)->uiDress : (uint8)PDR_Street;
+	uiDress = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetWork()->GetOf(uiWho)->uiDress : (uint8)PDR_Street;
 	return IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic);
 }
 
@@ -239,7 +249,7 @@ bool CCityBehaviour::IsLetInAnywhere(uint16 uiWho)
 // caretaker, the police and medics can open, nor the others of a building that many sleep in, as those have the one code.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDest)
+void CCityDoors::FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDest)
 {
 	uint16	uiOther;
 	uint16	uiTo;
@@ -248,16 +258,16 @@ void CCityBehaviour::FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDe
 
 	uiWork = GetUnitOfWork(uiWho);
 	uiOther = GetOtherOfCouple(uiWho);
-	uiTo = GetCouples()->GetMoveTo(uiWho);
-	AddKnownDoor(GetHomeArea(uiWho)->uiHome, pauiDest);
-	AddKnownDoor(mcCodes.GetOuter(GetHomeArea(uiWho)->uiHome), pauiDest);
+	uiTo = mpcPeople->GetCouples()->GetMoveTo(uiWho);
+	AddKnownDoor(mpcPeople->GetHomeArea(uiWho)->uiHome, pauiDest);
+	AddKnownDoor(mpcPeople->GetCodes()->GetOuter(mpcPeople->GetHomeArea(uiWho)->uiHome), pauiDest);
 	AddKnownDoor(uiWork, pauiDest);
-	AddKnownDoor(mcCodes.GetOuter(uiWork), pauiDest);
-	AddKnownDoor((uiOther != BEHAVIOUR_NONE) ? GetHomeArea(uiOther)->uiHome : (uint16)CITY_NONE, pauiDest);
-	AddKnownDoor((uiTo != BEHAVIOUR_NONE) ? GetArea(uiTo)->uiHome : (uint16)CITY_NONE, pauiDest);
-	for (ui = 0; ui < mcCodes.NumTold(); ui++)
+	AddKnownDoor(mpcPeople->GetCodes()->GetOuter(uiWork), pauiDest);
+	AddKnownDoor((uiOther != BEHAVIOUR_NONE) ? mpcPeople->GetHomeArea(uiOther)->uiHome : (uint16)CITY_NONE, pauiDest);
+	AddKnownDoor((uiTo != BEHAVIOUR_NONE) ? mpcPeople->GetArea(uiTo)->uiHome : (uint16)CITY_NONE, pauiDest);
+	for (ui = 0; ui < mpcPeople->GetCodes()->NumTold(); ui++)
 	{
-		AddKnownDoor((mcCodes.GetTold(ui)->uiWho == uiWho) ? mcCodes.GetTold(ui)->uiUnit : (uint16)CITY_NONE, pauiDest);
+		AddKnownDoor((mpcPeople->GetCodes()->GetTold(ui)->uiWho == uiWho) ? mpcPeople->GetCodes()->GetTold(ui)->uiUnit : (uint16)CITY_NONE, pauiDest);
 	}
 	AddKnownDoor(GetUnitOfToilet(uiWho), pauiDest);
 }
@@ -268,9 +278,9 @@ void CCityBehaviour::FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDe
 // Nothing for CITY_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDest)
+void CCityDoors::AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDest)
 {
-	if ((uiUnit != CITY_NONE) && mcCodes.HasLock(uiUnit))
+	if ((uiUnit != CITY_NONE) && mpcPeople->GetCodes()->HasLock(uiUnit))
 	{
 		pauiDest->AddIfUnique(&uiUnit);
 	}
@@ -282,15 +292,15 @@ void CCityBehaviour::AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDes
 // Somebody in it who isn't asleep, as it was at the minute.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsAnyoneUp(uint16 uiUnit)
+bool CCityDoors::IsAnyoneUp(uint16 uiUnit)
 {
 	SCityHome*	psUnit;
 	size		ui;
 
-	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
 	for (ui = psUnit->uiFirstRoom; ui < (size)psUnit->uiFirstRoom + psUnit->uiRooms; ui++)
 	{
-		if ((mcRoomsNow.NumUp(ui) != 0) && (msParts.pcWays->GetHomeOf((uint16)ui) == uiUnit))
+		if ((mpcPeople->GetRoomsNow()->NumUp(ui) != 0) && (mpcPeople->GetParts()->pcWays->GetHomeOf((uint16)ui) == uiUnit))
 		{
 			return true;
 		}
@@ -304,9 +314,9 @@ bool CCityBehaviour::IsAnyoneUp(uint16 uiUnit)
 // Whether whoever went out of a home last forgot to lock it today.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsLeftOpen(uint16 uiUnit)
+bool CCityDoors::IsLeftOpen(uint16 uiUnit)
 {
-	return (msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) && (HashMix32(muiSeed + uiUnit + (uint32)muiDay * 65536) % 100 < LEFT_OPEN);
+	return (mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) && (HashMix32(mpcPeople->GetSeed() + uiUnit + (uint32)mpcPeople->GetDay() * 65536) % 100 < LEFT_OPEN);
 }
 
 
@@ -315,13 +325,13 @@ bool CCityBehaviour::IsLeftOpen(uint16 uiUnit)
 // A home always is, but for when it's forgotten.  A firm or a shop is once nobody's there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsLocked(uint16 uiUnit)
+bool CCityDoors::IsLocked(uint16 uiUnit)
 {
-	if (!mcCodes.HasLock(uiUnit))
+	if (!mpcPeople->GetCodes()->HasLock(uiUnit))
 	{
 		return false;
 	}
-	return (msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) ? !IsLeftOpen(uiUnit) : !IsAnyoneUp(uiUnit);
+	return (mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) ? !IsLeftOpen(uiUnit) : !IsAnyoneUp(uiUnit);
 }
 
 
@@ -330,9 +340,9 @@ bool CCityBehaviour::IsLocked(uint16 uiUnit)
 // Whether somebody who doesn't know its code knocks: at any home, locked or not.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MustKnock(uint16 uiUnit)
+bool CCityDoors::MustKnock(uint16 uiUnit)
 {
-	return mcCodes.HasLock(uiUnit) && ((msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) || IsLocked(uiUnit));
+	return mpcPeople->GetCodes()->HasLock(uiUnit) && ((mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) || IsLocked(uiUnit));
 }
 
 
@@ -341,15 +351,15 @@ bool CCityBehaviour::MustKnock(uint16 uiUnit)
 // As they set off.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo)
+void CCityDoors::ComeTo(uint16 uiWho, SPlace sFrom, SPlace sTo)
 {
 	uint16	uiUnit;
 
 	uiUnit = GetUnitAt(sTo);
 	if ((uiUnit != CITY_NONE) && (uiUnit != GetUnitAt(sFrom)) && !KnowsCode(uiWho, uiUnit))
 	{
-		mcWalkers.SetStranger(uiWho, true);
-		mcWalkers.SetKnocks(uiWho, FindKnock(uiWho, sFrom, sTo));
+		mpcPeople->GetWalkers()->SetStranger(uiWho, true);
+		mpcPeople->GetWalkers()->SetKnocks(uiWho, FindKnock(uiWho, sFrom, sTo));
 	}
 }
 
@@ -359,7 +369,7 @@ void CCityBehaviour::ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo)
 // Where a stranger has to be let in as things are now, or CITY_NONE: where they're going, or what that's got to through.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo)
+uint16 CCityDoors::FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo)
 {
 	uint16	uiUnit;
 	uint16	uiOuter;
@@ -367,7 +377,7 @@ uint16 CCityBehaviour::FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo)
 
 	uiUnit = GetUnitAt(sTo);
 	uiHere = GetUnitAt(sFrom);
-	uiOuter = mcCodes.GetOuter(uiUnit);
+	uiOuter = mpcPeople->GetCodes()->GetOuter(uiUnit);
 	if (uiUnit == uiHere)
 	{
 		return CITY_NONE;
@@ -385,39 +395,39 @@ uint16 CCityBehaviour::FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo)
 // Strangers at doors are let in, or go away after a while.  A shop may have opened or shut since they set off.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassDoors(void)
+void CCityDoors::Pass(void)
 {
 	SCityWalker*	psWalker;
 	uint16			uiWho;
 	size			ui;
 
-	for (ui = mcWalkers.NumWalking(); ui > 0; ui--)
+	for (ui = mpcPeople->GetWalkers()->NumWalking(); ui > 0; ui--)
 	{
-		uiWho = mcWalkers.GetWalking(ui - 1);
-		psWalker = mcWalkers.Get(uiWho);
-		if (!psWalker->bStranger || !mcWalkers.IsSeen(uiWho))
+		uiWho = mpcPeople->GetWalkers()->GetWalking(ui - 1);
+		psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+		if (!psWalker->bStranger || !mpcPeople->GetWalkers()->IsSeen(uiWho))
 		{
 			continue;
 		}
 		if (psWalker->uiKnocked == 0)
 		{
-			if ((muiTicks / DOORS_TICKS + uiWho) % LOOK_AGAIN == 0)
+			if ((mpcPeople->GetTicks() / DOORS_TICKS + uiWho) % LOOK_AGAIN == 0)
 			{
-				mcWalkers.SetKnocks(uiWho, FindKnock(uiWho, mcWalkers.GetPlace(uiWho), psWalker->sGoal));
+				mpcPeople->GetWalkers()->SetKnocks(uiWho, FindKnock(uiWho, mpcPeople->GetWalkers()->GetPlace(uiWho), psWalker->sGoal));
 			}
 		}
 		else if (!MustKnock(psWalker->uiKnocks))
 		{
-			mcWalkers.SetKnocks(uiWho, CITY_NONE);
+			mpcPeople->GetWalkers()->SetKnocks(uiWho, CITY_NONE);
 		}
 		else if ((psWalker->uiKnocked >= ANSWER_TICKS) && IsAnswered(uiWho, psWalker->uiKnocks))
 		{
-			mcWalkers.SetKnocks(uiWho, CITY_NONE);
-			mcWalkers.SetStranger(uiWho, false);
+			mpcPeople->GetWalkers()->SetKnocks(uiWho, CITY_NONE);
+			mpcPeople->GetWalkers()->SetStranger(uiWho, false);
 		}
 		else if (psWalker->uiKnocked >= KNOCK_TICKS)
 		{
-			GiveUpDoor(uiWho);
+			GiveUp(uiWho);
 		}
 	}
 }
@@ -428,12 +438,12 @@ void CCityBehaviour::PassDoors(void)
 // By whoever's in, there or where they're going.  Whoever has to be there for their work is never kept out.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsAnswered(uint16 uiWho, uint16 uiUnit)
+bool CCityDoors::IsAnswered(uint16 uiWho, uint16 uiUnit)
 {
 	uint16	uiTo;
 
-	uiTo = GetUnitAt(mcWalkers.Get(uiWho)->sGoal);
-	return IsAnyoneUp(uiUnit) || ((uiTo != CITY_NONE) && IsAnyoneUp(uiTo)) || (mcSteps.Get(uiWho)->sWant.sReason.uiLevel == BL_Duty);
+	uiTo = GetUnitAt(mpcPeople->GetWalkers()->Get(uiWho)->sGoal);
+	return IsAnyoneUp(uiUnit) || ((uiTo != CITY_NONE) && IsAnyoneUp(uiTo)) || (mpcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty);
 }
 
 
@@ -442,30 +452,30 @@ bool CCityBehaviour::IsAnswered(uint16 uiWho, uint16 uiUnit)
 // Nobody's in, so they find something else to do or go home, and don't come back for a while.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::GiveUpDoor(uint16 uiWho)
+void CCityDoors::GiveUp(uint16 uiWho)
 {
 	SCityJam*	psJam;
 	SCityJam	sBefore;
 
-	psJam = mcWaiting.GetJam(uiWho);
+	psJam = mpcPeople->GetWaiting()->GetJam(uiWho);
 	sBefore = *psJam;
 	psJam->bOnStair = false;
-	psJam->sTurned = mcWalkers.GetPlace(uiWho);
-	psJam->sGoal = mcWalkers.Get(uiWho)->sGoal;
+	psJam->sTurned = mpcPeople->GetWalkers()->GetPlace(uiWho);
+	psJam->sGoal = mpcPeople->GetWalkers()->Get(uiWho)->sGoal;
 	psJam->sBlocked = psJam->sGoal;
 	psJam->bAvoided = true;
 	psJam->bDoor = true;
-	psJam->uiUntil = (uint16)(muiNow + JAM_MINUTES);
-	mcStanding.Leave(uiWho);
-	SetPlace(uiWho, psJam->sTurned);
-	if (!Reconsider(uiWho) && !TurnHome(uiWho))
+	psJam->uiUntil = (uint16)(mpcPeople->GetNow() + JAM_MINUTES);
+	mpcPeople->GetStanding()->Leave(uiWho);
+	mpcPeople->SetPlace(uiWho, psJam->sTurned);
+	if (!mpcPeople->Reconsider(uiWho) && !TurnHome(uiWho))
 	{
 		*psJam = sBefore;		//They've to finish something first, so they knock again.
-		mcWalkers.SetKnocks(uiWho, mcWalkers.Get(uiWho)->uiKnocks);
+		mpcPeople->GetWalkers()->SetKnocks(uiWho, mpcPeople->GetWalkers()->Get(uiWho)->uiKnocks);
 		return;
 	}
-	mcMoods.Set(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
-	Follow(uiWho);
+	mpcPeople->GetMoods()->Set(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
+	mpcPeople->Follow(uiWho);
 }
 
 
@@ -474,14 +484,14 @@ void CCityBehaviour::GiveUpDoor(uint16 uiWho)
 // False if they can't leave what they're at yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::TurnHome(uint16 uiWho)
+bool CCityDoors::TurnHome(uint16 uiWho)
 {
 	SWant	sWant;
 	SWant	sStrong;
 
 	sStrong.Init(CTA_GoHome, 255, ITEM_NONE, BL_Reaction, 0, BEHAVIOUR_NONE);		//However badly they want to get in.
 	sWant.Init(CTA_GoHome, HOME_STRENGTH, ITEM_NONE, BL_Task, 0, BEHAVIOUR_NONE);
-	return mcSteps.BreakIn(uiWho, &sStrong) && Begin(uiWho, &sWant);
+	return mpcPeople->GetSteps()->BreakIn(uiWho, &sStrong) && mpcPeople->Begin(uiWho, &sWant);
 }
 
 
@@ -490,26 +500,26 @@ bool CCityBehaviour::TurnHome(uint16 uiWho)
 // Whoever's visited a close friend at home knows how to get in from then on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TellCode(uint16 uiWho)
+void CCityDoors::TellCode(uint16 uiWho)
 {
 	SCreatureTie*	psTie;
 	uint16			uiThem;
 	uint16			uiUnit;
 
-	if ((GetTaskOf(uiWho) != CTA_SeekOut) && (GetTaskOf(uiWho) != PTA_Visit))
+	if ((mpcPeople->GetTaskOf(uiWho) != CTA_SeekOut) && (mpcPeople->GetTaskOf(uiWho) != PTA_Visit))
 	{
 		return;
 	}
-	uiThem = GetThem(uiWho);
-	uiUnit = (uiThem != BEHAVIOUR_NONE) ? GetHomeArea(uiThem)->uiHome : (uint16)CITY_NONE;
-	if ((uiUnit == CITY_NONE) || (GetUnitAt(GetPlace(uiWho)) != uiUnit) || (GetUnitAt(GetPlace(uiThem)) != uiUnit))
+	uiThem = mpcPeople->GetThem(uiWho);
+	uiUnit = (uiThem != BEHAVIOUR_NONE) ? mpcPeople->GetHomeArea(uiThem)->uiHome : (uint16)CITY_NONE;
+	if ((uiUnit == CITY_NONE) || (GetUnitAt(mpcPeople->GetPlace(uiWho)) != uiUnit) || (GetUnitAt(mpcPeople->GetPlace(uiThem)) != uiUnit))
 	{
 		return;
 	}
-	psTie = mpTies->Find(uiThem, uiWho);
-	if ((psTie != NULL) && (psTie->iFeeling >= TOLD_FEELING) && HasHome(psTie->uiWho) && !KnowsCode(uiWho, uiUnit))
+	psTie = mpcPeople->GetTies()->Find(uiThem, uiWho);
+	if ((psTie != NULL) && (psTie->iFeeling >= TOLD_FEELING) && mpcPeople->HasHome(psTie->uiWho) && !KnowsCode(uiWho, uiUnit))
 	{
-		mcCodes.Tell(uiWho, uiUnit);
+		mpcPeople->GetCodes()->Tell(uiWho, uiUnit);
 	}
 }
 
@@ -519,20 +529,20 @@ void CCityBehaviour::TellCode(uint16 uiWho)
 // In a new city the closest friends have been told already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TellFriends(void)
+void CCityDoors::TellFriends(void)
 {
 	SCreatureTie*	psTie;
 	uint16			uiWho;
 	uint8			uiTie;
 
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		for (uiTie = 0; (uiTie < TIES_EACH) && HasHome(uiWho); uiTie++)
+		for (uiTie = 0; (uiTie < TIES_EACH) && mpcPeople->HasHome(uiWho); uiTie++)
 		{
-			psTie = mpTies->Get(uiWho, uiTie);
-			if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TOLD_FEELING) && HasHome(psTie->uiWho) && !KnowsCode(psTie->uiWho, GetHomeArea(uiWho)->uiHome))
+			psTie = mpcPeople->GetTies()->Get(uiWho, uiTie);
+			if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TOLD_FEELING) && mpcPeople->HasHome(psTie->uiWho) && !KnowsCode(psTie->uiWho, mpcPeople->GetHomeArea(uiWho)->uiHome))
 			{
-				mcCodes.Tell(psTie->uiWho, GetHomeArea(uiWho)->uiHome);
+				mpcPeople->GetCodes()->Tell(psTie->uiWho, mpcPeople->GetHomeArea(uiWho)->uiHome);
 			}
 		}
 	}
@@ -545,28 +555,29 @@ void CCityBehaviour::TellFriends(void)
 // they don't mind, and in a building of pods there's one code for them all.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShutOut(uint16 uiWho, uint16 uiHousehold)
+void CCityDoors::ShutOut(uint16 uiWho, uint16 uiHousehold)
 {
 	SCreatureTie*	psTie;
 	SHomeArea*		psArea;
 	uint16			uiOther;
 
-	if ((mpHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (GetPerson(uiWho)->uiHousehold == uiHousehold))
+	if ((mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiWho)->uiHousehold == uiHousehold))
 	{
 		return;
 	}
-	psArea = GetArea(mpHouseholds->Get(uiHousehold)->uiDwelling);
+	psArea = mpcPeople->GetArea(mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling);
 	if (IsSleepersKind(psArea->uiKind))
 	{
 		return;
 	}
-	for (uiOther = mpHouseholds->Get(uiHousehold)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	for (uiOther = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
-		psTie = mpTies->Find(uiOther, uiWho);
+		psTie = mpcPeople->GetTies()->Find(uiOther, uiWho);
 		if ((psTie != NULL) && (psTie->uiKind == PTI_Parted))
 		{
-			mcCodes.Change(psArea->uiHome);
+			mpcPeople->GetCodes()->Change(psArea->uiHome);
 			return;
 		}
 	}
 }
+

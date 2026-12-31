@@ -49,7 +49,7 @@ static uint16 FindSmallShop(CCityBehaviour* pcPeople)
 	{
 		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) &&
-			!pcHomes->IsStall(psPost->uiWorkplace) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person))
+			!pcHomes->IsStall(psPost->uiWorkplace) && (pcPeople->GetOwning()->GetOfArea(psPost->uiWorkplace).uiKind == OW_Person))
 		{
 			return psPost->uiWorkplace;
 		}
@@ -121,7 +121,7 @@ static uint16 TestShopFails(CCityBehaviour* pcPeople)
 	uiArea = FindSmallShop(pcPeople);
 	AssertTrue(uiArea != BEHAVIOUR_NONE);
 	psBook = pcPeople->GetMoney()->GetPlace(uiArea);
-	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
+	uiOwner = pcPeople->GetOwning()->GetOfArea(uiArea).uiWhich;
 	psBook->iTill = -TEST_FAILING_OWED;
 	pcPeople->GetBusinesses()->Pass();
 	AssertInt(1, psBook->uiShort);
@@ -142,7 +142,7 @@ static uint16 TestShopFails(CCityBehaviour* pcPeople)
 	AssertTrue(pcPeople->GetBusinesses()->IsShut(uiArea));
 	AssertInt(0, (int)CountStaff(pcPeople, uiArea));
 	AssertInt(BEHAVIOUR_NONE, pcPeople->GetPerson(uiOwner)->uiPost);
-	AssertFalse(IsSameOwner(pcPeople->GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiOwner)));
+	AssertFalse(IsSameOwner(pcPeople->GetOwning()->GetOfArea(uiArea), MakeOwner(OW_Person, uiOwner)));
 	AssertInt(0, psBook->iTill);
 	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
@@ -189,7 +189,7 @@ static void TestShopTaken(CCityBehaviour* pcPeople, uint16 uiArea)
 	AssertTrue(pcPeople->GetBusinesses()->FindTaker(uiArea));
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	AssertFalse(pcPeople->GetBusinesses()->IsShut(uiArea));
-	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
 	AssertInt(OW_Person, sOwner.uiKind);
 	AssertInt(uiArea, pcPeople->GetWork()->Get(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace);
 	AssertInt(1, (int)CountStaff(pcPeople, uiArea));
@@ -236,7 +236,7 @@ static void TestCorporationFails(CCityBehaviour* pcPeople)
 	uiFailed = 0;
 	uiWho = pcOwners->GetCorporation(uiFailed)->uiOwner;
 	uiArea = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings();
-	while (!IsSameOwner(pcPeople->GetOwnerOfArea(uiArea), MakeOwner(OW_Corporation, uiFailed)) || (CountStaff(pcPeople, uiArea) == 0))
+	while (!IsSameOwner(pcPeople->GetOwning()->GetOfArea(uiArea), MakeOwner(OW_Corporation, uiFailed)) || (CountStaff(pcPeople, uiArea) == 0))
 	{
 		uiArea++;
 	}
@@ -252,7 +252,7 @@ static void TestCorporationFails(CCityBehaviour* pcPeople)
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	AssertInt(1, pcOwners->GetCorporation(uiFailed)->uiFailed);
 	AssertInt(0, pcMoney->GetCorporation(uiFailed)->iMoney);
-	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
 	AssertInt(OW_Corporation, sOwner.uiKind);
 	AssertTrue(sOwner.uiWhich != uiFailed);
 	AssertInt((int)uiStaff, (int)CountStaff(pcPeople, uiArea));

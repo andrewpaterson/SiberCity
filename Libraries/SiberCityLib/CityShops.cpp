@@ -343,7 +343,7 @@ void CCityShops::LookAtShared(uint16 uiWho, CChooser* pcChooser)
 
 	if (mpcPeople->GetUrgency(uiWho, CN_Toilet) != 0)
 	{
-		uiSpot = mpcPeople->FindOutdoorSpot(uiWho, PTA_Toilet, GetPlaceCell(mpcPeople->GetPlace(uiWho)), -1, SHARED_FAR);
+		uiSpot = mpcPeople->GetOutdoors()->FindSpot(uiWho, PTA_Toilet, GetPlaceCell(mpcPeople->GetPlace(uiWho)), -1, SHARED_FAR);
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
 			pcChooser->LookAt(mpcPeople->GetSpot(uiSpot)->uiOffer);
@@ -351,7 +351,7 @@ void CCityShops::LookAtShared(uint16 uiWho, CChooser* pcChooser)
 	}
 	if ((mpcPeople->GetUrgency(uiWho, CN_Dirt) != 0) && mpcPeople->IsHome(uiWho) && (mpcPeople->GetParts()->pcHomes->FindTaskSpot(mpcPeople->GetCreature(uiWho)->uiHome, PTA_WashDressed) == HOME_SPOTS_NONE))
 	{
-		uiSpot = mpcPeople->FindOutdoorSpot(uiWho, PTA_WashDressed, GetPlaceCell(mpcPeople->GetPlace(uiWho)), -1, SHARED_FAR);
+		uiSpot = mpcPeople->GetOutdoors()->FindSpot(uiWho, PTA_WashDressed, GetPlaceCell(mpcPeople->GetPlace(uiWho)), -1, SHARED_FAR);
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
 			pcChooser->LookAt(mpcPeople->GetSpot(uiSpot)->uiOffer);
@@ -386,7 +386,7 @@ void CCityShops::LookAroundTown(uint16 uiWho, CChooser* pcChooser)
 	}
 	if (mpcPeople->GetUrgency(uiWho, CN_Hunger) != 0)
 	{
-		mpcPeople->LookForMeal(uiWho, pcChooser);
+		mpcPeople->GetMeals()->LookFor(uiWho, pcChooser);
 	}
 	if ((mpcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || mpcPeople->IsDueSoon(uiWho))
 	{
@@ -441,7 +441,7 @@ uint32 CCityShops::FindOffer(uint16 uiWho, uint16 uiTask)
 			continue;
 		}
 		uiOffer = FindOfferIn(uiWho, uiShop, uiService, GetTaskOffered(uiTask));
-		if ((uiOffer == ITEM_NONE) || !mpcPeople->MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !mpcPeople->IsCarDealtWith(uiWho, uiTask, uiShop)) || ((uiTask == PTA_SellStolen) && !mpcPeople->GetCrimes()->IsFence(uiShop)))
+		if ((uiOffer == ITEM_NONE) || !mpcPeople->MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !mpcPeople->GetCars()->IsDealtWith(uiWho, uiTask, uiShop)) || ((uiTask == PTA_SellStolen) && !mpcPeople->GetCrimes()->IsFence(uiShop)))
 		{
 			continue;
 		}
@@ -519,7 +519,7 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	uiSpot = mpcPeople->GetParts()->pcHomes->PickSpot(uiShop, uiAt, HashMix32(uiWho * LOCKERS_BY + (uint32)mpcPeople->GetDay()));
 	if ((uiAt == PAT_Till) || (uiAt == PAT_Goods))
 	{
-		uiSpot = mpcPeople->FindFreeSpot(uiWho, uiShop, uiAt, uiSpot);
+		uiSpot = mpcPeople->GetSpots()->FindFree(uiWho, uiShop, uiAt, uiSpot);
 	}
 	if (uiSpot != HOME_SPOTS_NONE)
 	{

@@ -168,7 +168,7 @@ bool CCityCases::SeatHeld(SCase* psCase)
 	mpcPeople->GetWalkers()->SetPaceMost(psCase->uiOfficer, 0);
 	if (mpcPeople->GetTicks() % HELD_LOOKS == 0)
 	{
-		mpcPeople->TurnTo(uiVehicle, uiWho);
+		mpcPeople->GetChildren()->TurnTo(uiVehicle, uiWho);
 	}
 	return true;
 }

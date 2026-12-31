@@ -215,7 +215,7 @@ bool CCityPrison::FindPlace(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		uiFirst = FindNearestSpot(&auiSpots, mpcPeople->GetPlace(psPrisoner->uiVisitor));
 	}
-	for (ui = 0; (ui < uiSpots) && mpcPeople->IsAnothers(uiWho, mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace); ui++)
+	for (ui = 0; (ui < uiSpots) && mpcPeople->GetSpots()->IsAnothers(uiWho, mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace); ui++)
 	{
 	}
 	psAt->sPlace = mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace;

@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "CityMoney.h"
 #include "CityPlaces.h"
+#include "HomeTables.h"
 
 
 #define WAY_LONGER_ONE_IN	6		//The way to work is taken to be longer by one part in so many,
@@ -88,7 +89,7 @@ void CCityWork::Give(uint16 uiWho, uint16 uiPost)
 	}
 	if (uiPost != BEHAVIOUR_NONE)
 	{
-		mpcPeople->MeasureWay(uiWho);
+		mpcPeople->GetWayTimes()->MeasureToWork(uiWho);
 		mpcPeople->TakeOverStall(uiWho, Get(uiPost)->uiWorkplace);
 	}
 }
@@ -104,7 +105,7 @@ bool CCityWork::Keeps(uint16 uiWho)
 	uint16	uiArea;
 
 	uiArea = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetOf(uiWho)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
-	return (uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL) && IsSameOwner(mpcPeople->GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiWho));
+	return (uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL) && IsSameOwner(mpcPeople->GetOwning()->GetOfArea(uiArea), MakeOwner(OW_Person, uiWho));
 }
 
 
@@ -137,7 +138,7 @@ bool CCityWork::MayTake(uint16 uiWho, uint16 uiPost)
 	uiArea = Get(uiPost)->uiWorkplace;
 	if ((mpcPeople->GetMoney()->NumPlaces() != 0) && (uiArea != POST_NO_WORKPLACE) && (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL))
 	{
-		sOwner = mpcPeople->GetOwnerOfArea(uiArea);
+		sOwner = mpcPeople->GetOwning()->GetOfArea(uiArea);
 		if (mpcPeople->GetBusinesses()->IsShut(uiArea) || ((sOwner.uiKind == OW_City) && (mpcPeople->GetMoney()->GetCity()->iMoney < mpcPeople->GetMoney()->GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mpcPeople->GetMoney()->GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mpcPeople->GetMoney()->GetPlace(uiArea)->iTill < 0))
 		{
 			return false;
@@ -213,9 +214,9 @@ uint16 CCityWork::GetWayToWork(uint16 uiWho, uint16 uiPost)
 {
 	uint16	uiWay;
 
-	mpcPeople->SetRideMost(&Get(uiPost)->sHours);
+	mpcPeople->GetWayTimes()->SetRideMost(&Get(uiPost)->sHours);
 	uiWay = CPersonWork::GetWayToWork(uiWho, uiPost);
-	mpcPeople->EndRideMost();
+	mpcPeople->GetWayTimes()->EndRideMost();
 	return uiWay;
 }
 
@@ -229,9 +230,9 @@ uint16 CCityWork::Find(uint16 uiWho)
 {
 	uint16	uiPost;
 
-	mpcPeople->SetFromHome(uiWho);
+	mpcPeople->GetWayTimes()->SetFromHome(uiWho);
 	uiPost = CPersonWork::Find(uiWho);
-	mpcPeople->EndFromHome();
+	mpcPeople->GetWayTimes()->EndFromHome();
 	return uiPost;
 }
 
@@ -272,3 +273,31 @@ uint16 CCityWork::AddAt(SPlace sPlace, const STimetableEntry* psHours, uint16 ui
 	mauiPostSpots.Add(&uiSpot);
 	return uiPost;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They get up sooner for what they have to do first.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityWork::GetToBeReady(uint16 uiWho) { return (uint16)(CPersonWork::GetToBeReady(uiWho) + mpcPeople->GetMeals()->GetMinutesFirst(uiWho)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they take to work with them.  Whoever has no kitchen bought it from a machine on the way.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityWork::GetLunchPrice(uint16 uiWho)
+{
+	uint16	uiHome;
+
+	uiHome = mpcPeople->GetCreature(uiWho)->uiHome;
+	if ((uiHome == BEHAVIOUR_NONE) || (mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiHome, PTA_EatAtHome) == HOME_SPOTS_NONE))
+	{
+		return PRICE_OF_MACHINE;
+	}
+	return CPersonWork::GetLunchPrice(uiWho);
+}
+
+

@@ -245,11 +245,11 @@ static void TestShutOut(CCityBehaviour* pcPeople)
 	AssertTrue(pcPeople->GetTies()->Add(uiWho, uiOther, PTI_Parted, -100, CTR_Parting, pcPeople->GetDay()));
 	pcPeople->ShutOut(uiWho, pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertInt(uiCode, pcPeople->GetCodes()->GetCode(uiUnit));		//They live there themself.
-	AssertTrue(pcPeople->KnowsCode(uiOther, uiUnit));
+	AssertTrue(pcPeople->GetDoors()->KnowsCode(uiOther, uiUnit));
 	pcPeople->ShutOut(uiOther, pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertTrue(pcPeople->GetCodes()->GetCode(uiUnit) != uiCode);
 	AssertFalse(pcPeople->GetCodes()->IsTold(uiOther, uiUnit));
-	AssertTrue(pcPeople->KnowsCode(uiWho, uiUnit));
+	AssertTrue(pcPeople->GetDoors()->KnowsCode(uiWho, uiUnit));
 }
 
 

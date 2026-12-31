@@ -25,7 +25,7 @@ static uint16 FindOwnedShop(CCityBehaviour* pcPeople, SCrime* psCrime)
 	for (uiShop = (uint16)pcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < pcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
 		psCrime->uiWhat = uiShop;
-		if ((pcPeople->GetParts()->pcHomes->GetArea(uiShop)->uiArea == HA_Shop) && (pcPeople->GetOwnerOfArea(uiShop).uiKind == OW_Person) && !pcPeople->GetBusinesses()->IsShut(uiShop) && (pcPeople->FindKeeper(psCrime, &bGuard) != BEHAVIOUR_NONE))
+		if ((pcPeople->GetParts()->pcHomes->GetArea(uiShop)->uiArea == HA_Shop) && (pcPeople->GetOwning()->GetOfArea(uiShop).uiKind == OW_Person) && !pcPeople->GetBusinesses()->IsShut(uiShop) && (pcPeople->FindKeeper(psCrime, &bGuard) != BEHAVIOUR_NONE))
 		{
 			return uiShop;
 		}
@@ -115,7 +115,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	AssertTrue(uiShop != BEHAVIOUR_NONE);
 	sCrime.uiWhat = uiShop;
 	sCrime.uiWho = pcPeople->GetGangs()->Get(0)->uiLeader;
-	uiOwner = pcPeople->GetOwnerOfArea(uiShop).uiWhich;
+	uiOwner = pcPeople->GetOwning()->GetOfArea(uiShop).uiWhich;
 	psOwner = pcPeople->GetCreature(uiOwner);
 	psPerson = pcPeople->GetPerson(uiOwner);
 	psOwner->uiScales = SetScaleSide(psOwner->uiScales, CSC_Bold, SS_First);

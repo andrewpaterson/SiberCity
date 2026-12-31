@@ -129,7 +129,7 @@ int32 CCityBurglaries::GetWorthBurgling(uint16 uiArea)
 	}
 	iWorth = (uiArea < mpcPeople->GetParts()->pcHomes->NumDwellings()) ? (int32)mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiRung * BURGLE_RUNG : 0;
 	iWorth += HasOwnDoor(uiUnit) ? BURGLE_OWN_DOOR : 0;
-	iWorth += mpcPeople->GetCodes()->HasLock(uiUnit) ? (mpcPeople->IsLeftOpen(uiUnit) ? BURGLE_OPEN : 0) : BURGLE_POOR;
+	iWorth += mpcPeople->GetCodes()->HasLock(uiUnit) ? (mpcPeople->GetDoors()->IsLeftOpen(uiUnit) ? BURGLE_OPEN : 0) : BURGLE_POOR;
 	iWorth += (FindWindowInto(uiUnit, NULL) != CITY_WINDOW_NONE) ? BURGLE_WINDOW : 0;
 	return iWorth + (mpcPeople->GetCodes()->IsStrong(uiUnit) ? BURGLE_STRONG : 0);
 }
@@ -219,7 +219,7 @@ bool CCityBurglaries::IsShopToBurgle(uint16 uiShop)
 	size		ui;
 
 	psArea = mpcPeople->GetArea(uiShop);
-	if ((psArea->uiArea != HA_Shop) || (psArea->uiHome == CITY_NONE) || (mpcPeople->GetBelongings()->FindShelfOf(uiShop) == ITEM_NONE) || (mpcPeople->CountHeld(mpcPeople->GetBelongings()->FindShelfOf(uiShop), PIT_Valuable) == 0) || !mpcPeople->IsLocked(psArea->uiHome))
+	if ((psArea->uiArea != HA_Shop) || (psArea->uiHome == CITY_NONE) || (mpcPeople->GetBelongings()->FindShelfOf(uiShop) == ITEM_NONE) || (mpcPeople->CountHeld(mpcPeople->GetBelongings()->FindShelfOf(uiShop), PIT_Valuable) == 0) || !mpcPeople->GetDoors()->IsLocked(psArea->uiHome))
 	{
 		return false;
 	}
@@ -319,11 +319,11 @@ uint8 CCityBurglaries::FindWayIn(SCrime* psCrime)
 	{
 		return WI_Open;		//They don't need the door.
 	}
-	if (mpcPeople->KnowsCode(psCrime->uiWho, uiUnit) && mpcPeople->GetCodes()->HasLock(uiUnit))
+	if (mpcPeople->GetDoors()->KnowsCode(psCrime->uiWho, uiUnit) && mpcPeople->GetCodes()->HasLock(uiUnit))
 	{
 		return WI_Code;
 	}
-	if (!mpcPeople->IsLocked(uiUnit))
+	if (!mpcPeople->GetDoors()->IsLocked(uiUnit))
 	{
 		return WI_Open;
 	}

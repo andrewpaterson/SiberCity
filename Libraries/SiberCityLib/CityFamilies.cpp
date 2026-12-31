@@ -351,7 +351,7 @@ uint16 CCityFamilies::FindNextBoss(uint16 uiWho)
 	for (ui = 0; ui < masFamilies.NumElements(); ui++)
 	{
 		psFamily = masFamilies.Get(ui);
-		if ((uiCorporation == CORPORATION_NONE) || !IsSameOwner(mpcPeople->GetOwnerOfArea(psFamily->uiFront), MakeOwner(OW_Corporation, uiCorporation)))
+		if ((uiCorporation == CORPORATION_NONE) || !IsSameOwner(mpcPeople->GetOwning()->GetOfArea(psFamily->uiFront), MakeOwner(OW_Corporation, uiCorporation)))
 		{
 			continue;
 		}

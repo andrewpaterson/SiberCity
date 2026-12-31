@@ -233,7 +233,7 @@ uint8 CCityOnlookers::Choose(uint16 uiWho, SCityTrouble* psTrouble)
 		return OL_Nothing;
 	}
 	eBold = GetScaleSide(mpcPeople->GetCreature(uiWho)->uiScales, CSC_Bold);
-	if (mpcPeople->HasChildAlong(uiWho) || (eBold == SS_Second) || ((psTrouble->uiKind == CTR_Robbery) && (eBold != SS_First)))
+	if (mpcPeople->GetChildren()->HasAlong(uiWho) || (eBold == SS_Second) || ((psTrouble->uiKind == CTR_Robbery) && (eBold != SS_First)))
 	{
 		return OL_KeepsOff;
 	}

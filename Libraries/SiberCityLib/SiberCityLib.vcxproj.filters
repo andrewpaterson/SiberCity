@@ -624,6 +624,9 @@
     <ClCompile Include="CityRegulars.cpp">
       <Filter>Source\Behaviour</Filter>
     </ClCompile>
+    <ClCompile Include="CitySpots.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
     <ClCompile Include="CityVisitors.cpp">
       <Filter>Source\Behaviour</Filter>
     </ClCompile>
@@ -838,6 +841,9 @@
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
     <ClCompile Include="CityOutdoors.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWayTimes.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
     <ClCompile Include="AreaChanges.cpp">
@@ -1445,6 +1451,9 @@
     <ClInclude Include="CityRegulars.h">
       <Filter>Source\Behaviour</Filter>
     </ClInclude>
+    <ClInclude Include="CitySpots.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
     <ClInclude Include="CityVisitors.h">
       <Filter>Source\Behaviour</Filter>
     </ClInclude>
@@ -1487,6 +1496,9 @@
     <ClInclude Include="CityBreaking.h">
       <Filter>Source\Behaviour\Homes and Things</Filter>
     </ClInclude>
+    <ClInclude Include="CityDoors.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
     <ClInclude Include="CityLosing.h">
       <Filter>Source\Behaviour\Homes and Things</Filter>
     </ClInclude>
@@ -1523,6 +1535,9 @@
     <ClInclude Include="CityFoodOrders.h">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
+    <ClInclude Include="CityMeals.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
     <ClInclude Include="CityRounds.h">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
@@ -1535,8 +1550,14 @@
     <ClInclude Include="CityOwners.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClInclude>
+    <ClInclude Include="CityOwning.h">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
     <ClInclude Include="CityWork.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="CityCars.h">
+      <Filter>Source\Behaviour\Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="GivenLifts.h">
       <Filter>Source\Behaviour\Vehicles</Filter>
@@ -1583,6 +1604,9 @@
     <ClInclude Include="CityAppointments.h">
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
+    <ClInclude Include="CityChildren.h">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
     <ClInclude Include="CityEstate.h">
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
@@ -1593,6 +1617,12 @@
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
     <ClInclude Include="CityInvites.h">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
+    <ClInclude Include="CityOutdoors.h">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWayTimes.h">
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
     <ClInclude Include="AreaChanges.h">

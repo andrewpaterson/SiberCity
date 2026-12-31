@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
-#define BESIDE_FAR			3		//Fine cells: how far apart two stand who are together.
 #define FIGHT_BEGINS_FAR	3		//Game cells that one runs up to the other from.
 
 
@@ -73,7 +72,7 @@ bool CCityBehaviour::MayFight(uint16 uiWho)
 	{
 		return false;
 	}
-	return !HasChildAlong(uiWho);
+	return !mcChildren.HasAlong(uiWho);
 }
 
 
@@ -169,70 +168,3 @@ void CCityBehaviour::PassFightsSeen(void)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// Next to whom their task's about and not on top of them, where that can be seen and there's room.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
-{
-	uint16	uiThem;
-
-	uiThem = GetThem(uiWho);
-	if (uiThem == BEHAVIOUR_NONE)
-	{
-		return false;
-	}
-	psAt->sPlace = GetPlace(uiThem);
-	if (IsAlongTask(GetTaskOf(uiWho)) && mcWalkers.IsWalking(uiThem))
-	{
-		psAt->sPlace = mcWalkers.Get(uiThem)->sGoal;
-	}
-	if (IsArrestTask(GetTaskOf(uiWho)) && mcStolenCars.IsDrivingAway(uiThem) && (mcDrives.GetWays() != NULL))
-	{
-		psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(mcStolenCars.FindCar(mcStolenCars.GetCarTakenBy(uiThem))->uiTo)->sCell);		//They'll have to stop there.
-	}
-	if (mcWalkers.IsShown(psAt->sPlace) && (GetPlaceStorey(psAt->sPlace) != CITY_PLACE_INSIDE))
-	{
-		FindNextTo(uiWho, psAt->sPlace, GetGrief()->GetBesideFar(uiWho, BESIDE_FAR), &psAt->sPlace);
-	}
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A place iBeside fine cells straight to one side of another in the same room, or in the same street: a free one if there is any.  False if
-// there's no room on any side.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest)
-{
-	SInt32Vec2	sFine;
-	SInt32Vec2	sStep;
-	SInt32Vec2	sBeside;
-	SPlace		sPlace;
-	int32		i;
-
-	sFine = GetPlaceFine(sThem);
-	for (i = 0; i < CS_Max * 2; i++)
-	{
-		sStep = GetSideStep((ECitySide)((uiWho + i) & (CS_Max - 1)));
-		sBeside.Init(sFine.x + sStep.x * iBeside, sFine.y + sStep.y * iBeside);
-		if ((sBeside.x < 0) || (sBeside.y < 0))
-		{
-			continue;
-		}
-		sPlace = MakeCityPlace(sBeside, GetPlaceStorey(sThem));
-		if ((i < CS_Max) && !mcStanding.IsFreeOfOthers(uiWho, sPlace))
-		{
-			continue;		//Only if there's nowhere else.
-		}
-		if ((GetRoomAt(sPlace) == GetRoomAt(sThem)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
-		{
-			*psDest = sPlace;
-			return true;
-		}
-	}
-	return false;
-}

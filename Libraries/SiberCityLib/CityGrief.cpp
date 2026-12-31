@@ -48,7 +48,7 @@ SPlace CCityGrief::GetSpotOf(const SDead* psDead)
 {
 	uint16	uiUnit;
 
-	uiUnit = mpcPeople->GetUnitAt(psDead->sPlace);
+	uiUnit = mpcPeople->GetDoors()->GetUnitAt(psDead->sPlace);
 	if ((GetPlaceStorey(psDead->sPlace) != CITY_PLACE_INSIDE) && ((uiUnit == CITY_NONE) || IsOpenKind(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind)))
 	{
 		return psDead->sPlace;
@@ -100,7 +100,7 @@ bool CCityGrief::FindRest(uint16, const SDead* psDead, SPlace* psDest)
 	{
 		return false;
 	}
-	*psDest = mpcPeople->GetPlaceOfProp(psNearest->sCell, psNearest->psProp);
+	*psDest = mpcPeople->GetOwning()->GetPlaceOfProp(psNearest->sCell, psNearest->psProp);
 	return true;
 }
 
@@ -114,8 +114,8 @@ bool CCityGrief::MayComeTo(uint16 uiWho, uint16 uiThem)
 {
 	uint16	uiUnit;
 
-	uiUnit = mpcPeople->GetUnitAt(mpcPeople->GetPlace(uiThem));
-	return (uiUnit == CITY_NONE) || mpcPeople->KnowsCode(uiWho, uiUnit) || !mpcPeople->MustKnock(uiUnit);
+	uiUnit = mpcPeople->GetDoors()->GetUnitAt(mpcPeople->GetPlace(uiThem));
+	return (uiUnit == CITY_NONE) || mpcPeople->GetDoors()->KnowsCode(uiWho, uiUnit) || !mpcPeople->GetDoors()->MustKnock(uiUnit);
 }
 
 
@@ -154,7 +154,7 @@ bool CCityGrief::FindGrievingPlace(uint16 uiWho, SPlace* psDest)
 	uiTask = mpcPeople->GetTaskOf(uiWho);
 	if (uiTask == PTA_Mourn)
 	{
-		*psDest = mpcPeople->FindBeside(uiWho, mpcPeople->GetPlace(mpcPeople->GetThem(uiWho)), MOURNING_FAR);
+		*psDest = mpcPeople->GetSpots()->FindBeside(uiWho, mpcPeople->GetPlace(mpcPeople->GetThem(uiWho)), MOURNING_FAR);
 		return true;
 	}
 	if ((uiTask != PTA_Hold) && (uiTask != PTA_BeComforted))
@@ -170,7 +170,7 @@ bool CCityGrief::FindGrievingPlace(uint16 uiWho, SPlace* psDest)
 		bNextTo = (sMine.x == sTheirs.x) ? (abs(sMine.y - sTheirs.y) == HOLDING_FAR) : ((sMine.y == sTheirs.y) && (abs(sMine.x - sTheirs.x) == HOLDING_FAR));
 		if (!bNextTo && (GetPlaceStorey(sThem) != CITY_PLACE_INSIDE))
 		{
-			mpcPeople->FindNextTo(uiWho, sThem, HOLDING_FAR, psDest);
+			mpcPeople->GetSpots()->FindNextTo(uiWho, sThem, HOLDING_FAR, psDest);
 		}
 	}
 	mpcPeople->GetStanding()->Take(uiWho, *psDest);

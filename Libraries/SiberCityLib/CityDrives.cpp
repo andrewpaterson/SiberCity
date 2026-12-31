@@ -28,26 +28,26 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ParkingPlaces.h"
 
 
-#define DRIVE_NEAR			40		//Game cells.  Nobody drives less far, but to take it home.
-#define DRIVE_THERE			20		//From where it stands, that it's there already.
-#define DRIVE_JOIN_FAR		80		//From whoever would come along to where it stands.
-#define DRIVE_PARK_FAR		40		//From where they're going, that it's parked,
-#define DRIVE_PARK_WORK		70		//by whoever drives for a living,
-#define DRIVE_PARK_HELD		160		//and by an officer who brings somebody in, as they'd walk all the way otherwise.
-#define DRIVE_WALKS			15		//How far that is, usually.
-#define DRIVE_TICKS_ANY		1300	//As a trip usually takes, however far it is,
-#define DRIVE_TICKS_CELL	6		//and for each game cell.
-#define DRIVE_HOME_SPARE	1500	//Ticks later that they'll be home, to have it by them there.
-#define DRIVE_HOME_NEARER	40		//Game cells, for that.
-#define DRIVE_BASE			15		//From where it belongs, that they're going there.
-#define DRIVE_OWN_PLACE		30		//And whoever has brought somebody there leaves it in its own place, if that's no farther than this.
-#define DRIVE_HELP_FAR		36		//From whoever's ill, that an ambulance is parked at most.
-#define DRIVE_HELD_LONGER	150		//Out of 100 of how long whoever's held would walk, that they're still driven in.
-#define DRIVE_WITH_CHILD		200		//Out of 100 of how long it takes any other way, that it counts as with a small child.
+#define DRIVE_NEAR			40			//Game cells.  Nobody drives less far, but to take it home.
+#define DRIVE_THERE			20			//From where it stands, that it's there already.
+#define DRIVE_JOIN_FAR		80			//From whoever would come along to where it stands.
+#define DRIVE_PARK_FAR		40			//From where they're going, that it's parked,
+#define DRIVE_PARK_WORK		70			//by whoever drives for a living,
+#define DRIVE_PARK_HELD		160			//and by an officer who brings somebody in, as they'd walk all the way otherwise.
+#define DRIVE_WALKS			15			//How far that is, usually.
+#define DRIVE_TICKS_ANY		1300		//As a trip usually takes, however far it is,
+#define DRIVE_TICKS_CELL	6			//and for each game cell.
+#define DRIVE_HOME_SPARE	1500		//Ticks later that they'll be home, to have it by them there.
+#define DRIVE_HOME_NEARER	40			//Game cells, for that.
+#define DRIVE_BASE			15			//From where it belongs, that they're going there.
+#define DRIVE_OWN_PLACE		30			//And whoever has brought somebody there leaves it in its own place, if that's no farther than this.
+#define DRIVE_HELP_FAR		36			//From whoever's ill, that an ambulance is parked at most.
+#define DRIVE_HELD_LONGER	150			//Out of 100 of how long whoever's held would walk, that they're still driven in.
+#define DRIVE_WITH_CHILD	200			//Out of 100 of how long it takes any other way, that it counts as with a small child.
 #define DRIVE_FOR_WORK		(1 << 24)	//Ticks: longer than any drive.
-#define DRIVE_WAIT_MOST		400		//Ticks for those who are coming along,
-#define DRIVE_WAIT_CHILD	900		//for a small child, who may have to get dressed first,
-#define DRIVE_GIVE_UP		1200	//and for there to be room on the roads.
+#define DRIVE_WAIT_MOST		400			//Ticks for those who are coming along,
+#define DRIVE_WAIT_CHILD	900			//for a small child, who may have to get dressed first,
+#define DRIVE_GIVE_UP		1200		//and for there to be room on the roads.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -157,7 +157,7 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	if (((uiTask == PTA_SellCar) && ((uiVehicle != mpcPeople->GetCarToSell(uiHousehold)) || !mpcPeople->IsToDealer(uiWho, sTo))) || ((uiTask == PTA_BuyCar) && (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) == BEHAVIOUR_NONE)) || ((uiTask == PTA_FetchCar) && mpcPeople->IsCarToFetch(uiHousehold)))
+	if (((uiTask == PTA_SellCar) && ((uiVehicle != mpcPeople->GetCars()->GetToSell(uiHousehold)) || !mpcPeople->GetCars()->IsToDealer(uiWho, sTo))) || ((uiTask == PTA_BuyCar) && (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) == BEHAVIOUR_NONE)) || ((uiTask == PTA_FetchCar) && mpcPeople->IsCarToFetch(uiHousehold)))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -244,7 +244,7 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 	{
 		return iOtherwise * (mpcPeople->IsHurryingTo(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
 	}
-	iOtherwise = mpcPeople->HasChildToBring(uiWho) ? iOtherwise * DRIVE_WITH_CHILD / 100 : iOtherwise;
+	iOtherwise = mpcPeople->GetChildren()->HasToBring(uiWho) ? iOtherwise * DRIVE_WITH_CHILD / 100 : iOtherwise;
 	return iOtherwise + (IsForWork(uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare);
 }
 
@@ -408,7 +408,7 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 	int32	i;
 
 	uiSecond = GetTheirs(uiWho, HOUSEHOLD_VEHICLES - 1, sTo);
-	iFirst = ((uiSecond != BEHAVIOUR_NONE) && (mpcVehicles->Get(uiSecond)->uiKind == VK_Scooter) && mpcPeople->IsTakingOut(uiWho)) ? HOUSEHOLD_VEHICLES - 1 : 0;	//Out with a child they'd sooner go on the scooter.
+	iFirst = ((uiSecond != BEHAVIOUR_NONE) && (mpcVehicles->Get(uiSecond)->uiKind == VK_Scooter) && mpcPeople->GetChildren()->IsTakingOut(uiWho)) ? HOUSEHOLD_VEHICLES - 1 : 0;	//Out with a child they'd sooner go on the scooter.
 	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (mpcTraffic != NULL); i++)
 	{
 		psDest->uiVehicle = GetTheirs(uiWho, (iFirst + i) % HOUSEHOLD_VEHICLES, sTo);
@@ -481,7 +481,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
-		uiDealer = mpcPeople->GetDealerFor(uiWho);
+		uiDealer = mpcPeople->GetCars()->GetDealerFor(uiWho);
 		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
 	}
 	if (mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, uiWho))
@@ -796,7 +796,7 @@ bool CCityDrives::IsWaiting(uint16 uiVehicle)
 	uint8		ui;
 
 	psDrive = GetDrive(uiVehicle);
-	if (mpcPeople->GetJobs()->IsCrewComing(psDrive->uiDriver) || mpcPeople->IsChildComing(uiVehicle, psDrive->uiDriver))
+	if (mpcPeople->GetJobs()->IsCrewComing(psDrive->uiDriver) || mpcPeople->GetChildren()->IsComing(uiVehicle, psDrive->uiDriver))
 	{
 		return true;
 	}

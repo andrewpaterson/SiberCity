@@ -126,7 +126,7 @@ bool CCityCrimes::IsFence(uint16 uiShop)
 {
 	SOwner	sOwner;
 
-	sOwner = mpcPeople->GetOwnerOfArea(uiShop);
+	sOwner = mpcPeople->GetOwning()->GetOfArea(uiShop);
 	return (sOwner.uiKind == OW_Person) && (GetScaleSide(mpcPeople->GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) != SS_First);
 }
 

@@ -62,7 +62,7 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		mcMoney.PayPool(MP_Works, -iMoney);
 		return;
 	case MW_Landlord:
-		mcMoney.PayRent(this, GetOwnerOfArea(mpHouseholds->Get(uiHousehold)->uiDwelling), -iMoney);
+		mcMoney.PayRent(this, mcOwning.GetOfArea(mpHouseholds->Get(uiHousehold)->uiDwelling), -iMoney);
 		return;
 	case MW_Lender:
 		uiArea = mcShops.FindNear(uiHousehold, SV_Cards);
@@ -89,7 +89,7 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 	}
 	else if (eWith == MW_Here)
 	{
-		mcMoney.PayOwner(this, GetOwnerAt(GetPlace(uiWho)), -iMoney);
+		mcMoney.PayOwner(this, mcOwning.GetAt(GetPlace(uiWho)), -iMoney);
 	}
 	else
 	{
@@ -121,7 +121,7 @@ uint16 CCityBehaviour::GetPaidArea(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TakeOverStall(uint16 uiWho, uint16 uiArea)
 {
-	if ((mcMoney.NumPlaces() != 0) && (uiArea != BEHAVIOUR_NONE) && (mcMoney.GetPlace(uiArea) != NULL) && msParts.pcHomes->IsStall(uiArea) && (GetOwnerOfArea(uiArea).uiKind != OW_Person))
+	if ((mcMoney.NumPlaces() != 0) && (uiArea != BEHAVIOUR_NONE) && (mcMoney.GetPlace(uiArea) != NULL) && msParts.pcHomes->IsStall(uiArea) && (mcOwning.GetOfArea(uiArea).uiKind != OW_Person))
 	{
 		mcOwners.SetOfArea(uiArea, MakeOwner(OW_Person, uiWho));
 	}
@@ -147,7 +147,7 @@ void CCityBehaviour::MoveLoan(uint16 uiBank, int32 iMoney)
 	{
 		mcMoney.PayPlace(this, uiBank, iInterest);
 	}
-	mcMoney.MoveSavings(this, GetOwnerOfArea(uiBank), iMoney - iInterest);
+	mcMoney.MoveSavings(this, mcOwning.GetOfArea(uiBank), iMoney - iInterest);
 }
 
 
@@ -166,7 +166,7 @@ bool CCityBehaviour::IsLoanToBeHad(uint16 uiHousehold, int32 iMoney)
 	{
 		return false;
 	}
-	sOwner = GetOwnerOfArea(uiBank);
+	sOwner = mcOwning.GetOfArea(uiBank);
 	return (sOwner.uiKind == OW_Corporation) && (mcMoney.GetCorporation(sOwner.uiWhich)->iMoney - iMoney > mcMoney.GetCorporation(sOwner.uiWhich)->iLastCosts);
 }
 
@@ -176,4 +176,4 @@ bool CCityBehaviour::IsLoanToBeHad(uint16 uiHousehold, int32 iMoney)
 // Those who sell homes buy them as well.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HomeTraded(uint16 uiDwelling, int32 iMoney) { mcMoney.MoveSavings(this, GetSellerOfHome(GetArea(uiDwelling)->uiHome), iMoney); }
+void CCityBehaviour::HomeTraded(uint16 uiDwelling, int32 iMoney) { mcMoney.MoveSavings(this, mcOwning.GetSellerOfHome(GetArea(uiDwelling)->uiHome), iMoney); }

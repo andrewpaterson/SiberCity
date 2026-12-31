@@ -184,7 +184,7 @@ uint8 CCityWeapons::GetWanted(uint16 uiWho)
 	uiShop = (psPost != NULL) ? mpcPeople->GetParts()->pcHomes->GetAreaAt(psPost->sPlace) : (uint16)BEHAVIOUR_NONE;
 	if ((uiShop != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiShop)->uiArea == HA_Shop))
 	{
-		sOwner = mpcPeople->GetOwnerOfArea(uiShop);
+		sOwner = mpcPeople->GetOwning()->GetOfArea(uiShop);
 		iStolen = 0;
 		for (ui = 0; (ui < mpcPeople->GetStealing()->Num()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
 		{
@@ -348,7 +348,7 @@ bool CCityWeapons::MayTakeFright(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWeapons::IsWithChild(uint16 uiWho) { return mpcPeople->HasChildAlong(uiWho); }
+bool CCityWeapons::IsWithChild(uint16 uiWho) { return mpcPeople->GetChildren()->HasAlong(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -383,7 +383,7 @@ bool CCityWeapons::IsWithChild(uint16 uiVehicle, uint16 uiDriver)
 {
 	uint16	uiChild;
 
-	if (!mpcPeople->IsChildrensDriver(uiVehicle, uiDriver))
+	if (!mpcPeople->GetChildren()->IsChildrensDriver(uiVehicle, uiDriver))
 	{
 		return false;
 	}
@@ -394,5 +394,5 @@ bool CCityWeapons::IsWithChild(uint16 uiVehicle, uint16 uiDriver)
 			return true;
 		}
 	}
-	return mpcPeople->IsChildComing(uiVehicle, uiDriver);
+	return mpcPeople->GetChildren()->IsComing(uiVehicle, uiDriver);
 }

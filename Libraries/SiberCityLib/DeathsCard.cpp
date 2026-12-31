@@ -112,7 +112,7 @@ const char* CDeathsCard::FindPlace(CCityBehaviour* pcPeople, SPlace sPlace)
 	uint16		uiUnit;
 	uint16		uiLot;
 
-	uiUnit = pcPeople->GetUnitAt(sPlace);
+	uiUnit = pcPeople->GetDoors()->GetUnitAt(sPlace);
 	if (uiUnit != CITY_NONE)
 	{
 		szPhrase = GetUnitPhrase(pcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind);

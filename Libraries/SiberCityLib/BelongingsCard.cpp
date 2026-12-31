@@ -268,7 +268,7 @@ void CBelongingsCard::FindDoors(CCityBehaviour* pcPeople)
 
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	bSchool = (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWage == 0);
-	if (pcPeople->IsLetInAnywhere(uiWho))
+	if (pcPeople->GetDoors()->IsLetInAnywhere(uiWho))
 	{
 		szEveryDoor = "Can open every door in the city";
 	}
@@ -277,11 +277,11 @@ void CBelongingsCard::FindDoors(CCityBehaviour* pcPeople)
 		szEveryDoor = "Can open every door in their building";
 	}
 	auiUnits.Init();
-	pcPeople->FindKnownDoors(uiWho, &auiUnits);
+	pcPeople->GetDoors()->FindKnownDoors(uiWho, &auiUnits);
 	for (ui = 0; ui < auiUnits.NumElements(); ui++)
 	{
 		sDoor.uiUnit = *auiUnits.Get(ui);
-		sDoor.eKnown = pcPeople->GetKnownDoor(uiWho, sDoor.uiUnit);
+		sDoor.eKnown = pcPeople->GetDoors()->GetKnownDoor(uiWho, sDoor.uiUnit);
 		sDoor.uiCode = pcPeople->GetCodes()->GetCode(sDoor.uiUnit);
 		sDoor.szPlace = GetUnitPhrase(pcPeople->GetParts()->pcCity->GetRooms()->GetHome(sDoor.uiUnit)->uiKind);
 		sDoor.szHow = GetHowPhrase(sDoor.eKnown, bSchool);
@@ -325,7 +325,7 @@ void CBelongingsCard::FindTold(CCityBehaviour* pcPeople)
 			iTold++;
 		}
 	}
-	if (!pcPeople->IsLocked(uiUnit) && !pcPeople->IsAnyoneUp(uiUnit))
+	if (!pcPeople->GetDoors()->IsLocked(uiUnit) && !pcPeople->GetDoors()->IsAnyoneUp(uiUnit))
 	{
 		cTold.AddSentence("Their own door's been left unlocked");
 	}
@@ -381,7 +381,7 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 		iPlaces = 0;
 		for (ui = (uint16)pcPeople->GetHouseholds()->NumDwellings(); ui < pcPeople->GetParts()->pcHomes->GetOutdoors(); ui++)
 		{
-			iPlaces += (pcPeople->GetParts()->pcHomes->GetArea(ui)->uiArea >= HA_Firm) && IsSameOwner(pcPeople->GetOwnerOfArea(ui), MakeOwner(OW_Corporation, uiCorporation)) ? 1 : 0;
+			iPlaces += (pcPeople->GetParts()->pcHomes->GetArea(ui)->uiArea >= HA_Firm) && IsSameOwner(pcPeople->GetOwning()->GetOfArea(ui), MakeOwner(OW_Corporation, uiCorporation)) ? 1 : 0;
 		}
 		szText.Init();
 		pcPeople->GetOwners()->AppendName(&szText, pcPeople, uiCorporation);
@@ -398,7 +398,7 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 	}
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
-	if ((uiPlace != BEHAVIOUR_NONE) && IsSameOwner(pcPeople->GetOwnerOfArea(uiPlace), MakeOwner(OW_Person, uiWho)))
+	if ((uiPlace != BEHAVIOUR_NONE) && IsSameOwner(pcPeople->GetOwning()->GetOfArea(uiPlace), MakeOwner(OW_Person, uiWho)))
 	{
 		cPlaces.Add(cPlaces.Empty() ? "" : "\n");
 		cPlaces.AddLink((pcPeople->GetParts()->pcHomes->GetArea(uiPlace)->uiHome == CITY_NONE) ? "The stall where they work" : "The place where they work", RL_Post, uiWho);
@@ -413,7 +413,7 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 	uiDwelling = pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
 	{
-		sHome = pcPeople->GetOwnerOfArea(uiDwelling);
+		sHome = pcPeople->GetOwning()->GetOfArea(uiDwelling);
 		if ((sHome.uiKind == OW_Household) && (sHome.uiWhich == pcPeople->GetPerson(uiWho)->uiHousehold))
 		{
 			cPlaces.Add(cPlaces.Empty() ? "" : "\n");

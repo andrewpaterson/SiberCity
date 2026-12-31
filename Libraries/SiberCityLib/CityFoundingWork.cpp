@@ -123,7 +123,7 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 		{
 			uiFar = (uint16)Lesser((int32)msParts.pcPaths->GetMeasured(*asWork.Get(uiTo)), SWAP_FAR_MOST);
 			psDest->auiFar.Add(&uiFar);
-			iRide = mpcPeople->GetRideTicks(*asHomes.Get(ui), *asWork.Get(uiTo));
+			iRide = mpcPeople->GetWayTimes()->GetRideTicks(*asHomes.Get(ui), *asWork.Get(uiTo));
 			uiFar = (uint16)((iRide != INT32_MAX) ? Lesser(iRide / WALK_CELL_TICKS, SWAP_FAR_MOST) : SWAP_FAR_MOST);
 			psDest->auiRide.Add(&uiFar);
 		}
@@ -380,7 +380,7 @@ size CCityFounding::FindNearestSeeker(CArrayTemplate<SJobless>* pasSeekers, SInt
 	for (ui = 0; ui < pasSeekers->NumElements(); ui++)
 	{
 		psSeeker = pasSeekers->Get(ui);
-		iRide = (iRideMost > 0) ? mpcPeople->GetRideTicks(psSeeker->sHome, sWork) : INT32_MAX;
+		iRide = (iRideMost > 0) ? mpcPeople->GetWayTimes()->GetRideTicks(psSeeker->sHome, sWork) : INT32_MAX;
 		iFar = Lesser((int32)msParts.pcPaths->GetMeasured(psSeeker->sHome), WAY_TO_POST_MOST + 1);
 		iFar = (iRide <= iRideMost * TICKS_IN_MINUTE) ? Lesser(iFar, iRide / WALK_CELL_TICKS) : iFar;
 		if (iFar < iBest)

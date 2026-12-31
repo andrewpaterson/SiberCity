@@ -155,7 +155,7 @@ int32 CCityJobs::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy)
 	for (ui = 0; ui < mpcPeople->GetProtection()->NumShops(); ui++)
 	{
 		psProtected = mpcPeople->GetProtection()->GetShop(ui);
-		if ((psProtected->uiRefused >= UNPAID_TIMES) && (mpcPeople->GetGangs()->GetAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(mpcPeople->GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
+		if ((psProtected->uiRefused >= UNPAID_TIMES) && (mpcPeople->GetGangs()->GetAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(mpcPeople->GetOwning()->GetOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
 		{
 			iWorth += ROB_UNPAID;
 			*puiWhy = JW_Unpaid;

@@ -242,8 +242,8 @@ static int32 CheckDoors(CCityBehaviour* pcPeople, CBelongingsCard* pcCard)
 		{
 			iTimes += (pcCard->asDoors.Get(ui)->uiUnit == uiUnit) ? 1 : 0;
 		}
-		eKnown = pcPeople->GetKnownDoor(pcCard->uiWho, uiUnit);
-		iWrong += (pcPeople->KnowsCode(pcCard->uiWho, uiUnit) != (eKnown != KD_Not)) ? 1 : 0;
+		eKnown = pcPeople->GetDoors()->GetKnownDoor(pcCard->uiWho, uiUnit);
+		iWrong += (pcPeople->GetDoors()->KnowsCode(pcCard->uiWho, uiUnit) != (eKnown != KD_Not)) ? 1 : 0;
 		bListed = (eKnown == KD_Lives) || (eKnown == KD_Works) || (eKnown == KD_GoesThrough) || (eKnown == KD_Told) || (eKnown == KD_Partner) || (eKnown == KD_MovesIn);
 		iWrong += (bListed && (iTimes != 1)) ? 1 : 0;
 		iWrong += ((iTimes > 1) || ((iTimes == 1) && ((eKnown == KD_Not) || (eKnown == KD_NoLock)))) ? 1 : 0;

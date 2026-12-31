@@ -86,7 +86,7 @@ void CCityBusinesses::Pass(void)
 			}
 			continue;
 		}
-		if (mpcPeople->GetOwnerOfArea(ui).uiKind != OW_Person)
+		if (mpcPeople->GetOwning()->GetOfArea(ui).uiKind != OW_Person)
 		{
 			psBook->uiShort = 0;
 			continue;
@@ -126,7 +126,7 @@ void CCityBusinesses::PayShopLoan(uint16 uiArea)
 		iPart = Lesser(psBook->iLoan, (int32)psBook->uiLoanWeek);
 		psBook->iLoan -= iPart;
 		psBook->iTill -= iPart;
-		mpcPeople->MoveLoan(mpcPeople->GetShops()->FindNear(mpcPeople->GetPerson(mpcPeople->GetOwnerOfArea(uiArea).uiWhich)->uiHousehold, SV_Bank), iPart);
+		mpcPeople->MoveLoan(mpcPeople->GetShops()->FindNear(mpcPeople->GetPerson(mpcPeople->GetOwning()->GetOfArea(uiArea).uiWhich)->uiHousehold, SV_Bank), iPart);
 	}
 }
 
@@ -375,7 +375,7 @@ void CCityBusinesses::FindBoards(void)
 				{
 					sBoard.sCell.Init(x, y);
 					sBoard.uiPrice = uiPrice;
-					sBoard.uiLot = mpcPeople->FindLotOfProp(sBoard.sCell, psProp->uiProp);
+					sBoard.uiLot = mpcPeople->GetOwning()->FindLotOfProp(sBoard.sCell, psProp->uiProp);
 					masBoards.Add(&sBoard);
 				}
 			}
@@ -442,7 +442,7 @@ void CCityBusinesses::PassAdvertising(void)
 			continue;
 		}
 		sFrom = MakeOwner(OW_Corporation, uiCorporation);
-		sTo = (psBoard->uiLot != CITY_NONE) ? mpcPeople->GetOwnerOfLot(psBoard->uiLot) : MakeOwner(OW_City);
+		sTo = (psBoard->uiLot != CITY_NONE) ? mpcPeople->GetOwning()->GetOfLot(psBoard->uiLot) : MakeOwner(OW_City);
 		if (!IsSameOwner(sFrom, sTo))
 		{
 			mpcPeople->GetMoney()->PayOwner(mpcPeople, sFrom, -(int32)psBoard->uiPrice);

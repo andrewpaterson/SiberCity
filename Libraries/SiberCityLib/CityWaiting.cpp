@@ -29,17 +29,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ShopTables.h"
 
 
-#define WAITED_LONG			3			//Thirds of their patience: with 2 of them gone they're nearly out of it.
-#define SMOKE_LASTS			700			//Until it counts as the smoke they'd have had.
-#define PATIENCE_AHEAD			2		//How many times as long somebody waits who has others behind them.
-#define PATIENCE_LEAST			3		//Seconds that the hot-tempered wait,
-#define PATIENCE_LIVELY			5		//that the lively and those in a hurry do,
-#define PATIENCE_MOST_HAVE		9
-#define PATIENCE_CALM			40
-#define PATIENCE_DUTY			3		//How many times as long they do for a duty.
-#define IN_THE_WAY				50		//Ticks that somebody's held up for.
-#define JAM_NEAR				(3 * TRAFFIC_CELL)
-#define JAM_CLEAR_UNDER			3		//which it is with fewer than this held up so near it.
+#define WAITED_LONG			3	//Thirds of their patience: with 2 of them gone they're nearly out of it.
+#define SMOKE_LASTS			700	//Until it counts as the smoke they'd have had.
+#define PATIENCE_AHEAD		2	//How many times as long somebody waits who has others behind them.
+#define PATIENCE_LEAST		3	//Seconds that the hot-tempered wait,
+#define PATIENCE_LIVELY		5	//that the lively and those in a hurry do,
+#define PATIENCE_MOST_HAVE	9
+#define PATIENCE_CALM		40
+#define PATIENCE_DUTY		3	//How many times as long they do for a duty.
+#define IN_THE_WAY			50	//Ticks that somebody's held up for.
+#define JAM_NEAR			(3 * TRAFFIC_CELL)
+#define JAM_CLEAR_UNDER		3	//which it is with fewer than this held up so near it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -344,7 +344,7 @@ bool CCityWaiting::IsPastJam(uint16 uiWho, SPlace sPlace)
 	}
 	if (psJam->bDoor)
 	{
-		return (mpcPeople->GetUnitAt(sPlace) != CITY_NONE) && (mpcPeople->GetUnitAt(sPlace) == mpcPeople->GetUnitAt(psJam->sGoal));
+		return (mpcPeople->GetDoors()->GetUnitAt(sPlace) != CITY_NONE) && (mpcPeople->GetDoors()->GetUnitAt(sPlace) == mpcPeople->GetDoors()->GetUnitAt(psJam->sGoal));
 	}
 	if (pcWays->GetLotOf(psJam->sTurned) != CITY_NONE)
 	{
@@ -401,7 +401,7 @@ SPlace CCityWaiting::GetTaskPlace(uint16 uiWho, uint16 uiTask)
 
 	if (uiTask == PTA_Smoke)
 	{
-		return mpcPeople->GetStanding()->FindFree(uiWho, mpcPeople->GetOutside(uiWho), &sPlace) ? sPlace : mpcPeople->GetOutside(uiWho);
+		return mpcPeople->GetStanding()->FindFree(uiWho, mpcPeople->GetSpots()->GetOutside(uiWho), &sPlace) ? sPlace : mpcPeople->GetSpots()->GetOutside(uiWho);
 	}
 	if ((uiTask == PTA_KeepStreets) && mpcPeople->GetGangs()->FindCorner(uiWho, &sPlace))
 	{

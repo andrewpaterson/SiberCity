@@ -325,7 +325,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 		}
 		psFall = mpcPeople->GetHurt()->FindFall(psHurt->uiWho);
 		sProp.uiFacing = (psFall != NULL) ? (uint8)GetOppositeSide((ECitySide)psFall->uiFacing) : sProp.uiFacing;
-		uiSpot = mpcPeople->FindSpotOf(psHurt->uiWho);
+		uiSpot = mpcPeople->GetSpots()->FindOf(psHurt->uiWho);
 		psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
 		if ((psSpot != NULL) && (psSpot->uiUse == SU_Lie))
 		{
@@ -421,7 +421,7 @@ bool CPeopleShown::IsInTank(uint16 uiWho, SRoomSpot** ppsSpot)
 	{
 		return false;
 	}
-	uiSpot = mpcPeople->FindSpotOf(uiWho);
+	uiSpot = mpcPeople->GetSpots()->FindOf(uiWho);
 	if ((uiSpot == HOME_SPOTS_NONE) || (mpcPeople->GetSpot(uiSpot)->uiProp != PR_HealingTank))
 	{
 		return false;
@@ -463,7 +463,7 @@ bool CPeopleShown::IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose)
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
 	uiTask = mpcPeople->GetTaskOf(uiWho);
 	bStill = ((psStep->uiAct == TA_Go) || (psStep->uiAct == TA_Find)) && ((uiTask == PTA_SitAbout) || (uiTask == CTA_Linger));
-	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || bStill || mpcPeople->IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || mpcPeople->IsWithoutCustomers(uiWho));
+	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || bStill || mpcPeople->GetSpots()->IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || mpcPeople->IsWithoutCustomers(uiWho));
 }
 
 
@@ -681,7 +681,7 @@ void CPeopleShown::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* 
 	sIdler.bChild = mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child;
 	sIdler.bStraight = (psDest->eCarried != TH_None) || mpcPeople->IsOnGuard(uiWho);
 	sIdler.bLate = mpcPeople->GetGaits()->IsHurried(uiWho);
-	sIdler.bBuying = !mpcWalkers->IsWalking(uiWho) && mpcPeople->IsQueuing(uiWho) && (mpcPeople->GetTaskOf(uiWho) == PTA_Shop);
+	sIdler.bBuying = !mpcWalkers->IsWalking(uiWho) && mpcPeople->GetSpots()->IsQueuing(uiWho) && (mpcPeople->GetTaskOf(uiWho) == PTA_Shop);
 	sIdler.bFedUp = mpcPeople->GetWaiting()->IsNearlyFedUp(uiWho);
 	if (!FindStandingHabit(&sIdler, &sHabit))
 	{
@@ -954,7 +954,7 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 	}
 	sFine = GetPlaceFine(mpcPeople->GetPlace(uiWho));
 	psDest->sPlace = GetFineMiddle(sFine, mpcPeople->GetParts()->pcWays->GetFloorHeight(sFine, psDest->iStorey));
-	uiSpot = mpcPeople->IsQueuing(uiWho) ? mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer) : HOME_SPOTS_NONE;
+	uiSpot = mpcPeople->GetSpots()->IsQueuing(uiWho) ? mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer) : HOME_SPOTS_NONE;
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : psSpot;
 	bAtSpot = (psSpot != NULL) && (psSpot->uiUse != SU_Floor);
 	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
@@ -1227,7 +1227,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
 
-	uiSpot = (psDest->bBaby && !mpcPeople->GetWork()->IsAtPost(uiWho)) ? mpcPeople->GetBed(uiWho) : mpcPeople->FindSpotOf(uiWho);
+	uiSpot = (psDest->bBaby && !mpcPeople->GetWork()->IsAtPost(uiWho)) ? mpcPeople->GetBed(uiWho) : mpcPeople->GetSpots()->FindOf(uiWho);
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
 	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
 	{

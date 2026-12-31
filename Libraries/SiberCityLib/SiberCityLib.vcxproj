@@ -207,6 +207,7 @@
     <ClCompile Include="CityNurseries.cpp" />
     <ClCompile Include="CityRounds.cpp" />
     <ClCompile Include="CityShops.cpp" />
+    <ClCompile Include="CitySpots.cpp" />
     <ClCompile Include="CityTalks.cpp" />
     <ClCompile Include="FanDrawer.cpp" />
     <ClCompile Include="AreaFans.cpp" />
@@ -250,6 +251,7 @@
     <ClCompile Include="CandleFlames.cpp" />
     <ClCompile Include="PropBoxes.cpp" />
     <ClCompile Include="CityTrees.cpp" />
+    <ClCompile Include="CityWayTimes.cpp" />
     <ClCompile Include="GroundFittings.cpp" />
     <ClCompile Include="OpenGround.cpp" />
     <ClCompile Include="PropGroups.cpp" />
@@ -437,8 +439,11 @@
     <ClInclude Include="CityBurglaries.h" />
     <ClInclude Include="CityBusinesses.h" />
     <ClInclude Include="CityCarThefts.h" />
+    <ClInclude Include="CityCars.h" />
     <ClInclude Include="CityCases.h" />
+    <ClInclude Include="CityChildren.h" />
     <ClInclude Include="CityCrimes.h" />
+    <ClInclude Include="CityDoors.h" />
     <ClInclude Include="CityEstate.h" />
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
@@ -458,13 +463,17 @@
     <ClInclude Include="CityInvites.h" />
     <ClInclude Include="CityJobs.h" />
     <ClInclude Include="CityLosing.h" />
+    <ClInclude Include="CityMeals.h" />
     <ClInclude Include="CityMoods.h" />
     <ClInclude Include="CityOnlookers.h" />
+    <ClInclude Include="CityOutdoors.h" />
+    <ClInclude Include="CityOwning.h" />
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />
     <ClInclude Include="CityRoomAir.h" />
     <ClInclude Include="CityRounds.h" />
     <ClInclude Include="CityShops.h" />
+    <ClInclude Include="CitySpots.h" />
     <ClInclude Include="CityTalks.h" />
     <ClInclude Include="CityTogether.h" />
     <ClInclude Include="FanDrawer.h" />
@@ -511,6 +520,7 @@
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
     <ClInclude Include="CityWaiting.h" />
+    <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
     <ClInclude Include="GangNames.h" />

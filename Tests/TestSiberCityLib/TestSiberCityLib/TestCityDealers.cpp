@@ -267,8 +267,8 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 		}
 	}
 	AssertTrue(uiHousehold < pcPeople->GetHouseholds()->NumHouseholds());
-	AssertInt(BEHAVIOUR_NONE, pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, 0));
-	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->FindCarAt(sBefore.uiOwner, uiHousehold, iScooter))->uiKind);
+	AssertInt(BEHAVIOUR_NONE, pcPeople->GetCars()->FindAt(sBefore.uiOwner, uiHousehold, 0));
+	AssertInt(VK_Scooter, pcVehicles->Get(pcPeople->GetCars()->FindAt(sBefore.uiOwner, uiHousehold, iScooter))->uiKind);
 
 	AssertInt(0, pcPeople->GetCarCost(uiHousehold));
 	pcVehicles->SetOwner(ui, VO_Household, uiHousehold);
@@ -419,10 +419,10 @@ static void TestCarsSold(CCity* pcCity)
 				auiPoor.Add(&ui);
 			}
 		}
-		else if ((pcVehicles->GetOf(ui) == BEHAVIOUR_NONE) && pcPeople->IsFarToWork(ui) && IsDealerInReach(pcPeople, psHousehold->uiFirst) && (auiRich.NumElements() < TEST_DEALERS_RICH))
+		else if ((pcVehicles->GetOf(ui) == BEHAVIOUR_NONE) && pcPeople->GetCars()->IsFarToWork(ui) && IsDealerInReach(pcPeople, psHousehold->uiFirst) && (auiRich.NumElements() < TEST_DEALERS_RICH))
 		{
 			bScooter = (auiModest.NumElements() < auiRich.NumElements()) && (pcVehicles->FindPlaceOfKind(VK_Scooter, GetPlaceCell(pcPeople->GetCreature(psHousehold->uiFirst)->sHome), TEST_PARK_HOME) != BEHAVIOUR_NONE);
-			psHousehold->iMoney = bScooter ? psHousehold->iMoney + TEST_SCOOTER_GIVEN - pcPeople->GetCarBudget(ui) : psHousehold->iMoney + TEST_DEALERS_GIVEN;
+			psHousehold->iMoney = bScooter ? psHousehold->iMoney + TEST_SCOOTER_GIVEN - pcPeople->GetCars()->GetBudget(ui) : psHousehold->iMoney + TEST_DEALERS_GIVEN;
 			psHousehold->uiDebt = 0;
 			psHousehold->uiWeeksOwed = 0;
 			AssertTrue(pcPeople->IsTimeToBuyCar(ui));

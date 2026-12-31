@@ -282,7 +282,7 @@ bool CGivenLifts::IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom,
 	{
 		return false;
 	}
-	iOtherwise = mpcPeople->GetFarByAny(uiWho, sFrom, sTo, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
+	iOtherwise = mpcPeople->GetWayTimes()->GetFarByAny(uiWho, sFrom, sTo, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
 	return 2 * LIFT_TICKS_ANY + iFar * LIFT_TICKS_CELL < iOtherwise + LIFT_COMFORT;
 }
 
@@ -826,7 +826,7 @@ bool CGivenLifts::PassLift(SLift* psLift)
 	{
 		if (mpcPeople->IsWell(psLift->uiWho) && !GoWithoutLift(psLift))
 		{
-			mpcPeople->TurnHome(psLift->uiWho);
+			mpcPeople->GetDoors()->TurnHome(psLift->uiWho);
 		}
 		return false;		//Another's sent to whoever's hurt.
 	}
@@ -837,7 +837,7 @@ bool CGivenLifts::PassLift(SLift* psLift)
 		{
 			return true;
 		}
-		mpcPeople->TurnHome(psLift->uiWho);
+		mpcPeople->GetDoors()->TurnHome(psLift->uiWho);
 		return false;
 	}
 	return true;

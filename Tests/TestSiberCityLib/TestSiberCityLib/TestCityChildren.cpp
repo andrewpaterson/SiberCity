@@ -253,7 +253,7 @@ static void TestDayOfRides(CCitySimulation* pcSimulation)
 	iAlone = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iAlone += (CCityBehaviour::IsAlongTask(pcPeople->GetTaskOf(uiWho)) && !CCityBehaviour::IsTaskWithChild(pcPeople->GetTaskOf(pcPeople->GetThem(uiWho))) && !pcPeople->GetWalkers()->IsWalking(uiWho) && !pcPeople->IsHome(uiWho)) ? 1 : 0;
+		iAlone += (CCityChildren::IsAlongTask(pcPeople->GetTaskOf(uiWho)) && !CCityChildren::IsTaskWithChild(pcPeople->GetTaskOf(pcPeople->GetThem(uiWho))) && !pcPeople->GetWalkers()->IsWalking(uiWho) && !pcPeople->IsHome(uiWho)) ? 1 : 0;
 	}
 	gcLogger.Info2("Small children were driven to school ", IntToString(sRides.iToSchool), " times and home from it ", IntToString(sRides.iFromSchool), ", to a shop ", IntToString(sRides.iToShop), " and home from it ", IntToString(sRides.iFromShop), ", out for fun ", IntToString(sRides.iOut), ", and somewhere else ",
 		IntToString(sRides.iElse), "; ", IntToString(sRides.iOnScooter), " of those on a scooter; ", IntToString(iAlone), " left behind", NULL);

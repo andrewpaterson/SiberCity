@@ -151,7 +151,7 @@ static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 	{
 		pszDest->Append(", in the lift");
 	}
-	else if (!pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->IsQueuing(uiWho))
+	else if (!pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->GetSpots()->IsQueuing(uiWho))
 	{
 		szFor = ", waiting their turn";
 	}

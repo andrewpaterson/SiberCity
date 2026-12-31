@@ -90,7 +90,7 @@ void CSubjectCard::MakeVehicle(CCityBehaviour* pcPeople, uint16 uiVehicle)
 	{
 	case VO_Household:
 		cOwner.Add("Belongs to ");
-		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
+		cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetOfVehicle(uiVehicle));
 		if (pcPeople->GetVehicles()->IsLent(psVehicle))
 		{
 			cOwner.Add(", and is lent to ");
@@ -99,7 +99,7 @@ void CSubjectCard::MakeVehicle(CCityBehaviour* pcPeople, uint16 uiVehicle)
 		break;
 	case VO_Work:
 		cOwner.Add("Belongs to ");
-		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
+		cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetOfVehicle(uiVehicle));
 		uiHome = pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind;
 		cOwner.Add((uiHome == HK_None) ? ", for a stall" : ", for one of the ");
 		cOwner.Add((uiHome == HK_None) ? "" : gaszHomeNames[uiHome]);
@@ -179,7 +179,7 @@ void CSubjectCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 	pcRooms = pcPeople->GetParts()->pcCity->GetRooms();
 	AppendCapital(&szName, gasRoomKinds[pcRooms->GetRoom(pcPeople->GetRoomAt(sPlace))->uiKind].szName);
 	cOwner.Add("Belongs to ");
-	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerAt(sPlace));
+	cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetAt(sPlace));
 	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace);
 	AddMade(pcPeople, uiArea);
 	AddProtection(pcPeople, uiArea);
@@ -202,7 +202,7 @@ void CSubjectCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SC
 
 	uiProp = GetPlainProp(psProp->uiProp);
 	psBroken = pcPeople->GetBrokenThings()->FindBrokenAt(sCell, psProp);
-	sPlace = pcPeople->GetPlaceOfProp(sCell, psProp);
+	sPlace = pcPeople->GetOwning()->GetPlaceOfProp(sCell, psProp);
 	uiRoom = pcPeople->GetRoomAt(sPlace);
 	AppendPropName(&szName, pcPeople->GetParts()->pcCity->GetGrid()->GetPropTable()->Get((psBroken != NULL) ? GetBrokenProp(uiProp) : uiProp)->szName);
 	if (uiRoom != CITY_NONE)
@@ -223,7 +223,7 @@ void CSubjectCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SC
 		AddBroken(pcPeople, psBroken);
 	}
 	cOwner.Add("Belongs to ");
-	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfProp(sCell, psProp));
+	cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetOfProp(sCell, psProp));
 	uiShown = (pcPeople->GetBusinesses()->GetBoardPrice(uiProp) != 0) ? pcPeople->GetBusinesses()->GetAdvertiser(sCell) : (uint16)CORPORATION_NONE;
 	if (uiShown != CORPORATION_NONE)
 	{
@@ -253,7 +253,7 @@ void CSubjectCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 		return;
 	}
 	szText.Init();
-	if (pcPeople->GetOwnerOfArea(uiArea).uiKind == OW_City)
+	if (pcPeople->GetOwning()->GetOfArea(uiArea).uiKind == OW_City)
 	{
 		szText.Append("\nThe city took in ");
 		AppendRands(&szText, pcMoney->GetCity()->iLastTakings);
@@ -345,7 +345,7 @@ void CSubjectCard::AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken)
 void CSubjectCard::AddUse(CCityBehaviour* pcPeople, uint16 uiArea, bool bWorkedAt)
 {
 	cOwner.Add("\n");
-	cOwner.Add(GetUsePhrase(pcPeople->GetWhoMayUse(uiArea, bWorkedAt)));
+	cOwner.Add(GetUsePhrase(pcPeople->GetOwning()->GetWhoMayUse(uiArea, bWorkedAt)));
 }
 
 

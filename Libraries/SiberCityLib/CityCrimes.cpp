@@ -76,7 +76,7 @@ bool CCityCrimes::Find(SCrime* psDest)
 // Nobody with a child or a baby is either.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityCrimes::MayBeRobbed(uint16 uiWho) { return CPersonCrimes::MayBeRobbed(uiWho) && !mpcPeople->HasChildAlong(uiWho); }
+bool CCityCrimes::MayBeRobbed(uint16 uiWho) { return CPersonCrimes::MayBeRobbed(uiWho) && !mpcPeople->GetChildren()->HasAlong(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -233,3 +233,13 @@ bool CCityCrimes::IsAt(uint8 uiKind, uint16 uiWhat)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityCrimes::AskProtection(SCrime* psCrime) { return mpcPeople->GetProtection()->AskProtection(psCrime); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityCrimes::StartCar(SCrime* psCrime) { return mpcPeople->GetStolenCars()->StartCar(psCrime); }
+
+

@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
+#include "CityOutdoors.h"
 
 
 #define OUT_FROM			(8 * 60)	//For the sake of it: nobody does earlier
@@ -57,51 +58,62 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityOutdoors::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Someone at home with nothing to do goes and sits on a bench nearby or for a stroll or a jog, dressed to go out, and a child goes out to play.  The
 // timid don't once it's dark, and nobody does who's ill or is due somewhere soon.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
+void CCityOutdoors::FindWant(uint16 uiWho, SWant* psWant)
 {
 	SCreature*	psCreature;
 	SStepAt		sAt;
 	bool		bIdle;
 	bool		bDark;
 
-	psCreature = GetCreature(uiWho);
+	psCreature = mpcPeople->GetCreature(uiWho);
 	bIdle = IsTaskAtRest(psWant->uiTask) || ((psWant->uiTask == PTA_DressForHome) && (psCreature->uiAge != CAG_Child));
-	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !mcGaits.IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho) || mcFoodOrders.IsWaitingIn(uiWho))
+	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((mpcPeople->GetMinuteOfDay() < OUT_FROM) && !mpcPeople->GetGaits()->IsMindedToJog(uiWho)) || (mpcPeople->GetMinuteOfDay() >= OUT_UNTIL) || mpcPeople->IsNight(uiWho) || !mpcPeople->IsHome(uiWho) || mpcPeople->GetFoodOrders()->IsWaitingIn(uiWho))
 	{
 		return;
 	}
 	if (psCreature->uiAge == CAG_Child)
 	{
-		if ((GetYears(uiWho) >= PLAY_AGE) && (muiMinute >= PLAY_FROM) && (muiMinute < PLAY_UNTIL) && !GetWork()->IsDue(uiWho, PLAY_FREE) && (Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
+		if ((mpcPeople->GetYears(uiWho) >= PLAY_AGE) && (mpcPeople->GetMinuteOfDay() >= PLAY_FROM) && (mpcPeople->GetMinuteOfDay() < PLAY_UNTIL) && !mpcPeople->GetWork()->IsDue(uiWho, PLAY_FREE) && (mpcPeople->Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
 		{
 			psWant->Init(PTA_PlayOutside, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		}
 		return;
 	}
-	if (mcGaits.IsMindedToJog(uiWho))
+	if (mpcPeople->GetGaits()->IsMindedToJog(uiWho))
 	{
 		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
-		DressFirst(uiWho, psWant);
+		mpcPeople->DressFirst(uiWho, psWant);
 		return;
 	}
-	bDark = IsDark();
-	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || GetWork()->IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
+	bDark = mpcPeople->IsDark();
+	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || mpcPeople->GetWork()->IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
 	{
 		return;
 	}
-	if ((Random(1, 4) <= ((psCreature->uiAge == CAG_Old) ? BENCHES_OF : 4 - BENCHES_OF)) && FindBench(uiWho, psWant))
+	if ((mpcPeople->Random(1, 4) <= ((psCreature->uiAge == CAG_Old) ? BENCHES_OF : 4 - BENCHES_OF)) && FindBench(uiWho, psWant))
 	{
-		DressFirst(uiWho, psWant);
+		mpcPeople->DressFirst(uiWho, psWant);
 		return;
 	}
-	if (!GetWork()->IsDue(uiWho, STROLL_FREE))
+	if (!mpcPeople->GetWork()->IsDue(uiWho, STROLL_FREE))
 	{
 		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
-		DressFirst(uiWho, psWant);
+		mpcPeople->DressFirst(uiWho, psWant);
 	}
 }
 
@@ -111,12 +123,12 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 // Once in so many of the times that they might be, and for all of that time, or they'd dress for it and then think better of it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn)
+bool CCityOutdoors::IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn)
 {
 	uint32	uiHash;
 
-	uiHash = HashMix32(muiSeed * 359 + uiWho);
-	return (HashMix32(uiHash + muiNow / OUT_MINDED) % uiOneIn == 0) || (IsDressForOut(GetPerson(uiWho)->uiDress) && (muiNow >= OUT_TO_DRESS) && (HashMix32(uiHash + (muiNow - OUT_TO_DRESS) / OUT_MINDED) % uiOneIn == 0));
+	uiHash = HashMix32(mpcPeople->GetSeed() * 359 + uiWho);
+	return (HashMix32(uiHash + mpcPeople->GetNow() / OUT_MINDED) % uiOneIn == 0) || (IsDressForOut(mpcPeople->GetPerson(uiWho)->uiDress) && (mpcPeople->GetNow() >= OUT_TO_DRESS) && (HashMix32(uiHash + (mpcPeople->GetNow() - OUT_TO_DRESS) / OUT_MINDED) % uiOneIn == 0));
 }
 
 
@@ -125,7 +137,7 @@ bool CCityBehaviour::IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn)
 // The nearest to their door that nobody has and that isn't a long way round.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
+bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant)
 {
 	SRoomSpot*	psSpot;
 	SInt32Vec2	sHome;
@@ -133,17 +145,17 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 	int32		iPast;
 	int32		i;
 
-	sHome = GetHomeCell(uiWho);
+	sHome = mpcPeople->GetHomeCell(uiWho);
 	iPast = -1;
 	for (i = 0; i < BENCH_TRIES; i++)
 	{
-		uiSpot = FindOutdoorSpot(uiWho, PTA_SitOutside, sHome, iPast, BENCH_FAR);
+		uiSpot = FindSpot(uiWho, PTA_SitOutside, sHome, iPast, BENCH_FAR);
 		if (uiSpot == HOME_SPOTS_NONE)
 		{
 			return false;
 		}
-		psSpot = GetSpot(uiSpot);
-		if (msParts.pcPaths->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
+		psSpot = mpcPeople->GetSpot(uiSpot);
+		if (mpcPeople->GetParts()->pcPaths->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
 		{
 			psWant->Init(PTA_SitOutside, OUT_STRENGTH, psSpot->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 			return true;
@@ -160,7 +172,7 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 // taken.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost)
+uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost)
 {
 	SRoomSpot*	psSpot;
 	uint32		uiSpot;
@@ -169,14 +181,14 @@ uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 s
 	int32		iNearest;
 	int32		iFar;
 
-	uiArea = msParts.pcHomes->GetOutdoors();
+	uiArea = mpcPeople->GetParts()->pcHomes->GetOutdoors();
 	uiNearest = HOME_SPOTS_NONE;
 	iNearest = iMost + 1;
-	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
 	{
-		psSpot = GetSpot(uiSpot);
+		psSpot = mpcPeople->GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
+		if ((iFar > iPast) && (iFar < iNearest) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;
@@ -191,12 +203,12 @@ uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 s
 // Any game cell that's no further from another than that each way, in the city or not.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CCityBehaviour::GetAnyNear(SInt32Vec2 sCell, int32 iFar)
+SInt32Vec2 CCityOutdoors::GetAnyNear(SInt32Vec2 sCell, int32 iFar)
 {
 	SInt32Vec2	sNear;
 
-	sNear.y = sCell.y + Random(-iFar, iFar);		//One at a time, as which of a line's calls is made first isn't settled.
-	sNear.x = sCell.x + Random(-iFar, iFar);
+	sNear.y = sCell.y + mpcPeople->Random(-iFar, iFar);		//One at a time, as which of a line's calls is made first isn't settled.
+	sNear.x = sCell.x + mpcPeople->Random(-iFar, iFar);
 	return sNear;
 }
 
@@ -207,7 +219,7 @@ SInt32Vec2 CCityBehaviour::GetAnyNear(SInt32Vec2 sCell, int32 iFar)
 // a long way round.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
+bool CCityOutdoors::FindStroll(uint16 uiWho, SStepAt* psAt)
 {
 	SInvite*	psInvite;
 	SInt32Vec2	sHome;
@@ -217,33 +229,33 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	bool		bFound;
 	bool		bJogs;
 
-	psInvite = mcInvites.Get(uiWho);
-	mcWalkers.SetJogs(uiWho, false);
-	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (GetTaskOf(psInvite->uiBy) == PTA_Stroll))
+	psInvite = mpcPeople->GetInvites()->Get(uiWho);
+	mpcPeople->GetWalkers()->SetJogs(uiWho, false);
+	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(psInvite->uiBy) == PTA_Stroll))
 	{
-		return FindOutdoorPlace(uiWho, GetPlaceCell(mcSteps.Get(psInvite->uiBy)->sPlace), psAt);
+		return FindPlace(uiWho, GetPlaceCell(mpcPeople->GetSteps()->Get(psInvite->uiBy)->sPlace), psAt);
 	}
-	bJogs = mcGaits.IsMindedToJog(uiWho);
-	if (!bJogs && FindFarPark(uiWho, psAt))
+	bJogs = mpcPeople->GetGaits()->IsMindedToJog(uiWho);
+	if (!bJogs && mpcPeople->GetChildren()->FindFarPark(uiWho, psAt))
 	{
 		return true;
 	}
-	sHome = GetHomeCell(uiWho);
+	sHome = mpcPeople->GetHomeCell(uiWho);
 	bFound = false;
-	for (i = 0; (i < PLACE_TRIES) && (!bFound || !msParts.pcPaths->IsYard(sBest.x, sBest.y)); i++)
+	for (i = 0; (i < PLACE_TRIES) && (!bFound || !mpcPeople->GetParts()->pcPaths->IsYard(sBest.x, sBest.y)); i++)
 	{
 		sCell = GetAnyNear(sHome, STROLL_FAR);
-		if ((GetCellsApart(sCell, sHome) >= STROLL_NEAR) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
+		if ((GetCellsApart(sCell, sHome) >= STROLL_NEAR) && mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y)))
 		{
 			sBest = sCell;
 			bFound = true;
 		}
 	}
-	if (!bFound || !msParts.pcPaths->IsWithin(sHome, sBest, STROLL_WAY) || !FindOutdoorPlace(uiWho, sBest, psAt))
+	if (!bFound || !mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sBest, STROLL_WAY) || !FindPlace(uiWho, sBest, psAt))
 	{
 		return false;
 	}
-	mcWalkers.SetJogs(uiWho, bJogs);
+	mpcPeople->GetWalkers()->SetJogs(uiWho, bJogs);
 	return true;
 }
 
@@ -254,7 +266,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 // there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindYard(uint16 uiWho, SStepAt* psAt)
+bool CCityOutdoors::FindYard(uint16 uiWho, SStepAt* psAt)
 {
 	SInt32Vec2	sHome;
 	SInt32Vec2	sBy;
@@ -264,21 +276,21 @@ bool CCityBehaviour::FindYard(uint16 uiWho, SStepAt* psAt)
 	int32		iFar;
 	int32		i;
 
-	sHome = GetHomeCell(uiWho);
-	sBy = GetPlaceCell(GetPlace(uiWho));
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	sBy = GetPlaceCell(mpcPeople->GetPlace(uiWho));
 	sFrom = sBy;
 	iFar = PLAY_ABOUT;
-	if (!msParts.pcPaths->IsYard(sBy.x, sBy.y) || (GetRoomAt(GetPlace(uiWho)) != CITY_NONE))
+	if (!mpcPeople->GetParts()->pcPaths->IsYard(sBy.x, sBy.y) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho)) != CITY_NONE))
 	{
 		uiOther = FindPlayingOut(uiWho);
-		sBy = (uiOther != BEHAVIOUR_NONE) ? GetPlaceCell(GetPlace(uiOther)) : sHome;
+		sBy = (uiOther != BEHAVIOUR_NONE) ? GetPlaceCell(mpcPeople->GetPlace(uiOther)) : sHome;
 		sFrom = sHome;
 		iFar = (uiOther != BEHAVIOUR_NONE) ? PLAY_ABOUT : PLAY_FAR;
 	}
 	for (i = 0; i < PLACE_TRIES; i++)
 	{
 		sCell = GetAnyNear(sBy, iFar);
-		if (msParts.pcPaths->IsYard(sCell.x, sCell.y) && msParts.pcPaths->IsWithin(sFrom, sCell, PLAY_WAY) && FindOutdoorPlace(uiWho, sCell, psAt))
+		if (mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, sCell, PLAY_WAY) && FindPlace(uiWho, sCell, psAt))
 		{
 			return true;
 		}
@@ -292,7 +304,7 @@ bool CCityBehaviour::FindYard(uint16 uiWho, SStepAt* psAt)
 // The nearest to their door of the children who play outside and aren't on their way there, BEHAVIOUR_NONE if there's none that's near.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
+uint16 CCityOutdoors::FindPlayingOut(uint16 uiWho)
 {
 	SInt32Vec2	sHome;
 	SInt32Vec2	sCell;
@@ -301,16 +313,16 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 	int32		iNearest;
 	int32		iFar;
 
-	sHome = GetHomeCell(uiWho);
+	sHome = mpcPeople->GetHomeCell(uiWho);
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = PLAY_FAR + 1;
-	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
+	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (GetTaskOf(uiOther) != PTA_PlayOutside) || (mcSteps.Get(uiOther)->uiStep == 0))
+		if ((uiOther == uiWho) || (mpcPeople->GetTaskOf(uiOther) != PTA_PlayOutside) || (mpcPeople->GetSteps()->Get(uiOther)->uiStep == 0))
 		{
 			continue;
 		}
-		sCell = GetPlaceCell(GetPlace(uiOther));
+		sCell = GetPlaceCell(mpcPeople->GetPlace(uiOther));
 		iFar = GetCellsApart(sCell, sHome);
 		if (iFar < iNearest)
 		{
@@ -327,7 +339,7 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 // Somewhere in a game cell that nobody else has, and that isn't the other side of a jam they've turned back from.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt)
+bool CCityOutdoors::FindPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt)
 {
 	SInt32Vec2	sFine;
 	SPlace		sPlace;
@@ -335,10 +347,10 @@ bool CCityBehaviour::FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* p
 
 	for (i = 0; i < CELL_TRIES; i++)
 	{
-		sFine.y = sCell.y * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);		//One at a time, as in GetAnyNear.
-		sFine.x = sCell.x * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);
+		sFine.y = sCell.y * PATTERN_SIZE + mpcPeople->Random(0, PATTERN_SIZE - 1);		//One at a time, as in GetAnyNear.
+		sFine.x = sCell.x * PATTERN_SIZE + mpcPeople->Random(0, PATTERN_SIZE - 1);
 		sPlace = MakeCityPlace(sFine, 0);
-		if (mcStanding.IsFreeOfOthers(uiWho, sPlace) && mcStanding.IsOutOfTheWay(sPlace, CITY_NONE) && !mcWaiting.IsPastJam(uiWho, sPlace))
+		if (mpcPeople->GetStanding()->IsFreeOfOthers(uiWho, sPlace) && mpcPeople->GetStanding()->IsOutOfTheWay(sPlace, CITY_NONE) && !mpcPeople->GetWaiting()->IsPastJam(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
 			return true;

@@ -97,7 +97,7 @@ static void TestMachinesPastJams(CCity* pcCity)
 	iWrong = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiOffer = pcPeople->FindStreetMachine(uiWho);
+		uiOffer = pcPeople->GetMeals()->FindStreetMachine(uiWho);
 		if (uiOffer != ITEM_NONE)
 		{
 			iFound++;
@@ -107,9 +107,9 @@ static void TestMachinesPastJams(CCity* pcCity)
 			psJam->sBlocked = psJam->sTurned;
 			psJam->sGoal = pcPeople->GetOffers()->Get(uiOffer)->sPlace;
 			psJam->bAvoided = true;
-			iWrong += (pcPeople->FindStreetMachine(uiWho) == uiOffer) ? 1 : 0;
+			iWrong += (pcPeople->GetMeals()->FindStreetMachine(uiWho) == uiOffer) ? 1 : 0;
 			*psJam = sBefore;
-			iWrong += (pcPeople->FindStreetMachine(uiWho) == uiOffer) ? 0 : 1;
+			iWrong += (pcPeople->GetMeals()->FindStreetMachine(uiWho) == uiOffer) ? 0 : 1;
 		}
 	}
 	AssertTrue(iFound > 0);

@@ -151,7 +151,7 @@ int32 CCityWork::GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32
 	int32		iSpare;
 
 	psBook = mpcPeople->GetMoney()->GetPlace(uiArea);
-	sOwner = mpcPeople->GetOwnerOfArea(uiArea);
+	sOwner = mpcPeople->GetOwning()->GetOfArea(uiArea);
 	if ((psBook == NULL) || (psBook->uiShut != 0) || (psBook->iLoan > 0) || mpcPeople->GetParts()->pcHomes->IsStall(uiArea))
 	{
 		return 0;
@@ -290,9 +290,9 @@ uint16 CCityWork::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTempl
 		return BEHAVIOUR_NONE;
 	}
 	MakeOpeningHours(&sHours, psOpening);
-	mpcPeople->SetRideMost(&sHours);
+	mpcPeople->GetWayTimes()->SetRideMost(&sHours);
 	uiFar = mpcPeople->GetDistance(uiWho, mpcPeople->GetCreature(uiWho)->sHome, mpcPeople->GetSpot(psOpening->uiSpot)->sPlace);
-	mpcPeople->EndRideMost();
+	mpcPeople->GetWayTimes()->EndRideMost();
 	return (uiFar <= HIRED_FAR) ? uiFar : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -308,7 +308,7 @@ bool CCityWork::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<i
 	SOwner				sOwner;
 
 	psKind = GetWorkKind(psOpening->uiKind);
-	sOwner = mpcPeople->GetOwnerOfArea(psOpening->uiArea);
+	sOwner = mpcPeople->GetOwning()->GetOfArea(psOpening->uiArea);
 	return ((mpcPeople->GetWeapons()->Get(uiWho) == WE_None) || !IsUnarmed(psKind->uiDress)) &&
 		((sOwner.uiKind != OW_Corporation) || (*paiCorporations->Get(sOwner.uiWhich) >= (int32)psKind->uiWageMost * WORK_DAYS));
 }
@@ -350,9 +350,9 @@ bool CCityWork::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations,
 	}
 	if (uiNearest != BEHAVIOUR_NONE)
 	{
-		mpcPeople->SetFromHome(uiWho);		//It can be much further than it's reckoned to be.
+		mpcPeople->GetWayTimes()->SetFromHome(uiWho);		//It can be much further than it's reckoned to be.
 		uiNearest = GetWayToOpening(uiWho, pasOpenings->Get(uiBest), paiCorporations);
-		mpcPeople->EndFromHome();
+		mpcPeople->GetWayTimes()->EndFromHome();
 	}
 	if (uiNearest == BEHAVIOUR_NONE)
 	{
@@ -377,7 +377,7 @@ void CCityWork::TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32
 	uint16				uiPost;
 
 	psKind = GetWorkKind(psOpening->uiKind);
-	sOwner = mpcPeople->GetOwnerOfArea(psOpening->uiArea);
+	sOwner = mpcPeople->GetOwning()->GetOfArea(psOpening->uiArea);
 	if (sOwner.uiKind == OW_Corporation)
 	{
 		*paiCorporations->Get(sOwner.uiWhich) -= (int32)psKind->uiWageMost * WORK_DAYS;

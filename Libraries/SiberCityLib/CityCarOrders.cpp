@@ -140,7 +140,7 @@ bool CCityBehaviour::SellPainted(SStolenCar* psCar)
 			continue;
 		}
 		psVehicle->uiColour = PickVehicleColour(psVehicle->uiKind, (int32)(HashMix32(psCar->uiVehicle * 7919u + muiDay) % PAINTS));
-		Tow(psCar->uiVehicle, uiPlace);
+		mcCars.Tow(psCar->uiVehicle, uiPlace);
 		mcVehicles.SetOwner(psCar->uiVehicle, VO_Dealer, uiDealer);
 		iPrice = mcVehicles.GetAsked(psVehicle->uiKind, uiPlace) >> 1;
 		mcMoney.PayPlace(this, uiDealer, -iPrice);

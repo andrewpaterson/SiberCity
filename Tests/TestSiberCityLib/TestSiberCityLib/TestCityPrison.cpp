@@ -400,7 +400,7 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCity* pcCity, SLayout
 			sCell = GetPlaceCell(pcPeople->GetPlace(puiWhos[i]));
 			psSeen->iOutside += (pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y) != psPrison) ? 1 : 0;
 			uiTask = pcPeople->GetTaskOf(puiWhos[i]);
-			uiSpot = pcPeople->IsGoing(puiWhos[i]) ? HOME_SPOTS_NONE : pcPeople->FindSpotOf(puiWhos[i]);
+			uiSpot = pcPeople->IsGoing(puiWhos[i]) ? HOME_SPOTS_NONE : pcPeople->GetSpots()->FindOf(puiWhos[i]);
 			psSpot = (uiSpot != HOME_SPOTS_NONE) ? pcPeople->GetSpot(uiSpot) : NULL;
 			psSeen->iMinutes++;
 			psSeen->iGoing += pcPeople->IsGoing(puiWhos[i]) ? 1 : 0;

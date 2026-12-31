@@ -90,7 +90,7 @@ bool CCityBurglaries::FindClimbOf(uint16 uiWho, SPlace sFrom, SPlace sTo, SWindo
 		return false;
 	}
 	uiUnit = mpcPeople->GetArea(psCrime->uiWhat)->uiHome;
-	return (uiUnit != CITY_NONE) && (mpcPeople->GetUnitAt(sTo) == uiUnit) && (FindWindowInto(uiUnit, psDest) != CITY_WINDOW_NONE);
+	return (uiUnit != CITY_NONE) && (mpcPeople->GetDoors()->GetUnitAt(sTo) == uiUnit) && (FindWindowInto(uiUnit, psDest) != CITY_WINDOW_NONE);
 }
 
 

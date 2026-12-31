@@ -139,7 +139,7 @@ void CCityMoney::Make(CCityBehaviour* pcPeople)
 			continue;
 		}
 		iWages = (int32)psPost->uiWage * WORK_DAYS;
-		sOwner = pcPeople->GetOwnerOfArea(psPost->uiWorkplace);
+		sOwner = pcPeople->GetOwning()->GetOfArea(psPost->uiWorkplace);
 		if (sOwner.uiKind == OW_City)
 		{
 			msCity.iMoney += iWages * CITY_WEEKS_FIRST;
@@ -167,7 +167,7 @@ void CCityMoney::PayPlace(CCityBehaviour* pcPeople, uint16 uiArea, int32 iMoney)
 	SOwner		sOwner;
 
 	psBook = GetPlace(uiArea);
-	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
 	if (psBook == NULL)
 	{
 		PayOwner(pcPeople, sOwner, iMoney);
@@ -406,7 +406,7 @@ EMoneyPool CCityMoney::FindKind(CCityBehaviour* pcPeople, uint16 uiArea)
 	SHomeArea*	psArea;
 
 	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
-	if (((psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop)) || (pcPeople->GetOwnerOfArea(uiArea).uiKind == OW_City) || (GetPlace(uiArea)->uiShut != 0))
+	if (((psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop)) || (pcPeople->GetOwning()->GetOfArea(uiArea).uiKind == OW_City) || (GetPlace(uiArea)->uiShut != 0))
 	{
 		return MP_Num;
 	}
@@ -719,7 +719,7 @@ void CCityMoney::ShareProfit(CCityBehaviour* pcPeople, uint16 uiArea)
 	int32		iOver;
 
 	psBook = GetPlace(uiArea);
-	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	sOwner = pcPeople->GetOwning()->GetOfArea(uiArea);
 	if ((sOwner.uiKind != OW_Person) && (sOwner.uiKind != OW_Household))
 	{
 		PayOwner(pcPeople, sOwner, psBook->iTill);

@@ -281,7 +281,7 @@ uint16 CBrokenThings::GetWorkOfMachine(size uiMachine)
 	SHomeThing*	psThing;
 
 	psThing = mpcPeople->GetHomeThings()->GetMachine(uiMachine);
-	return mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp));
+	return mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetOwning()->GetPlaceOfProp(psThing->sCell, psThing->psProp));
 }
 
 
@@ -305,10 +305,10 @@ SOwner CBrokenThings::GetPayerOfMending(SBrokenThing* psBroken)
 
 	if (psBroken->uiItem == ITEM_NONE)
 	{
-		return mpcPeople->GetOwnerOfArea(GetWorkOfMachine((size)psBroken->uiMachine));
+		return mpcPeople->GetOwning()->GetOfArea(GetWorkOfMachine((size)psBroken->uiMachine));
 	}
 	uiDwelling = mpcPeople->GetHouseholds()->Get(psBroken->uiHousehold)->uiDwelling;
-	sOwner = (uiDwelling != BEHAVIOUR_NONE) ? mpcPeople->GetOwnerOfArea(uiDwelling) : MakeOwner(OW_Nobody);
+	sOwner = (uiDwelling != BEHAVIOUR_NONE) ? mpcPeople->GetOwning()->GetOfArea(uiDwelling) : MakeOwner(OW_Nobody);
 	return (sOwner.uiKind == OW_Nobody) ? MakeOwner(OW_Household, psBroken->uiHousehold) : sOwner;
 }
 
@@ -576,7 +576,7 @@ bool CBrokenThings::FindByBroken(uint16 uiWho, SStepAt* psAt)
 	psThing = FindBrokenThing(psBroken);
 	if (psThing != NULL)
 	{
-		sPlace = mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp);
+		sPlace = mpcPeople->GetOwning()->GetPlaceOfProp(psThing->sCell, psThing->psProp);
 		if (mpcPeople->GetStanding()->FindFree(uiWho, sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
@@ -620,7 +620,7 @@ bool CBrokenThings::IsWorkBroken(uint16 uiWho)
 		psThing = (masBroken.Get(ui)->uiItem == ITEM_NONE) ? mpcPeople->GetHomeThings()->GetMachine((size)masBroken.Get(ui)->uiMachine) : NULL;
 		psSpot = mpcPeople->GetSpot(uiSpot);
 		if ((psThing != NULL) && (psThing->psProp->uiProp == psSpot->uiProp) && (GetCellsApart(psThing->sCell, GetPlaceCell(psSpot->sPlace)) <= 1) &&
-			(GetPlaceStorey(mpcPeople->GetPlaceOfProp(psThing->sCell, psThing->psProp)) == GetPlaceStorey(psSpot->sPlace)))
+			(GetPlaceStorey(mpcPeople->GetOwning()->GetPlaceOfProp(psThing->sCell, psThing->psProp)) == GetPlaceStorey(psSpot->sPlace)))
 		{
 			return true;
 		}

@@ -361,7 +361,7 @@ void CStolenCars::TowHome(uint16 uiVehicle, uint16 uiWho)
 	}
 	if ((uiTo != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None))
 	{
-		mpcPeople->Tow(uiVehicle, uiTo);
+		mpcPeople->GetCars()->Tow(uiVehicle, uiTo);
 	}
 }
 

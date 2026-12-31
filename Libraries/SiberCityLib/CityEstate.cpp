@@ -201,7 +201,7 @@ void CCityEstate::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
 			mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_Dealer, uiDealer);
-			mpcPeople->Tow(uiVehicle, uiPlace);
+			mpcPeople->GetCars()->Tow(uiVehicle, uiPlace);
 			return;
 		}
 	}

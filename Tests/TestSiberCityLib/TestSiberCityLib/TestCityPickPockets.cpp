@@ -130,7 +130,7 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 		return false;
 	}
 	psSeen->iBegun++;
-	psSeen->iWrong += (pcPeople->GetCrimes()->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown) && !pcPeople->HasChildAlong(sCrime.uiAgainst)) ? 0 : 1;
+	psSeen->iWrong += (pcPeople->GetCrimes()->MayBeRobbed(sCrime.uiAgainst) && (pcPeople->GetCreature(sCrime.uiAgainst)->uiAge >= CAG_Grown) && !pcPeople->GetChildren()->HasAlong(sCrime.uiAgainst)) ? 0 : 1;
 	psSeen->iWrong += ((pcPeople->GetCrimes()->GetProneness(sCrime.uiWho) > 0) && (pcPeople->GetCreature(sCrime.uiWho)->uiAge == CAG_Grown)) ? 0 : 1;
 	psSeen->iWrong += (pcPeople->GetPerson(sCrime.uiWho)->uiHousehold != pcPeople->GetPerson(sCrime.uiAgainst)->uiHousehold) ? 0 : 1;
 	if (sCrime.uiState == CRS_At)
@@ -210,7 +210,7 @@ static uint16 FindRider(CCityBehaviour* pcPeople, bool bPlatform, CArrayTemplate
 		{
 			bSlipped = bSlipped || (pasSlips->Get(uiSlip)->uiWho == uiWho);
 		}
-		if (!bSlipped && (bPlatform ? pcWalkers->IsWaitingUp(uiWho) : pcWalkers->IsRiding(uiWho)) && !pcWalkers->IsBeside(uiWho) && !pcPeople->HasChildAlong(uiWho))
+		if (!bSlipped && (bPlatform ? pcWalkers->IsWaitingUp(uiWho) : pcWalkers->IsRiding(uiWho)) && !pcWalkers->IsBeside(uiWho) && !pcPeople->GetChildren()->HasAlong(uiWho))
 		{
 			return uiWho;
 		}

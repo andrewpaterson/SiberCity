@@ -296,7 +296,7 @@ uint16 CCityCrimes::FindPickerBeside(uint16 uiWho)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiBy = mpcPeople->GetWalkers()->GetWalking(ui);
-		if (IsBesideThere(uiWho, uiBy) && !mpcPeople->GetWalkers()->Get(uiBy)->bDozes && !mpcPeople->GetWalkers()->IsBeside(uiBy) && (mpcPeople->GetVisitors()->Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !mpcPeople->HasChildAlong(uiBy))
+		if (IsBesideThere(uiWho, uiBy) && !mpcPeople->GetWalkers()->Get(uiBy)->bDozes && !mpcPeople->GetWalkers()->IsBeside(uiBy) && (mpcPeople->GetVisitors()->Find(uiBy) == NULL) && WouldRob(uiBy, uiWho) && (GetProneness(uiBy) > ((uiBest != BEHAVIOUR_NONE) ? GetProneness(uiBest) : 0)) && !mpcPeople->GetChildren()->HasAlong(uiBy))
 		{
 			uiBest = uiBy;
 		}

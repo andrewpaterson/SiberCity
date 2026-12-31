@@ -341,7 +341,7 @@ static bool PassBurglary(Ptr<CCitySimulation> pSimulation, bool bWatched, STestB
 		}
 		bIn = true;
 		bLooked = bLooked || pcPeople->GetBurglaries()->IsLookingOut(psCrime);
-		psSeen->iWrong += pcPeople->KnowsCode(sCrime.uiWho, uiUnit) ? 0 : 1;
+		psSeen->iWrong += pcPeople->GetDoors()->KnowsCode(sCrime.uiWho, uiUnit) ? 0 : 1;
 		psSeen->iKnocked += (pcPeople->GetWalkers()->IsWalking(sCrime.uiWho) && (pcPeople->GetWalkers()->Get(sCrime.uiWho)->uiKnocked > 0)) ? 1 : 0;
 	}
 	psSeen->iIn += bIn ? 1 : 0;

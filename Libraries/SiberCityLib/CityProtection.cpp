@@ -127,7 +127,7 @@ bool CCityProtection::WontPayGang(uint16 uiShop)
 	SOwner		sOwner;
 
 	psShop = FindProtected(uiShop);
-	sOwner = mpcPeople->GetOwnerOfArea(uiShop);
+	sOwner = mpcPeople->GetOwning()->GetOfArea(uiShop);
 	return (sOwner.uiKind == OW_Person) && ((psShop == NULL) || (psShop->uiPays == 0)) && (GetScaleSide(mpcPeople->GetPerson(sOwner.uiWhich)->uiScales, PSC_Honest) == SS_First) && mpcPeople->HasNerve(sOwner.uiWhich);
 }
 
@@ -142,7 +142,7 @@ int32 CCityProtection::GetProtectionDue(uint16 uiShop)
 {
 	SProtected*	psShop;
 
-	if (!mpcPeople->GetShops()->IsAnythingOpen(uiShop) || mpcPeople->GetBusinesses()->IsShut(uiShop) || (mpcPeople->GetOwnerOfArea(uiShop).uiKind == OW_City) || mpcPeople->GetFamilies()->IsFront(uiShop))
+	if (!mpcPeople->GetShops()->IsAnythingOpen(uiShop) || mpcPeople->GetBusinesses()->IsShut(uiShop) || (mpcPeople->GetOwning()->GetOfArea(uiShop).uiKind == OW_City) || mpcPeople->GetFamilies()->IsFront(uiShop))
 	{
 		return -1;
 	}
@@ -311,7 +311,7 @@ bool CCityProtection::AskProtection(SCrime* psCrime)
 		return true;
 	}
 	iMoney = Lesser(Greater(GetPercent(psBook->iTakings, PROTECTION_PART), PROTECTION_LEAST), PROTECTION_MOST);
-	iMoney = (mpcPeople->GetOwnerOfArea(psCrime->uiWhat).uiKind == OW_Person) ? Greater(Lesser(iMoney, psBook->iTill), 0) : iMoney;
+	iMoney = (mpcPeople->GetOwning()->GetOfArea(psCrime->uiWhat).uiKind == OW_Person) ? Greater(Lesser(iMoney, psBook->iTill), 0) : iMoney;
 	if (iMoney > 0)
 	{
 		mpcPeople->GetMoney()->PayPlace(mpcPeople, psCrime->uiWhat, -iMoney);

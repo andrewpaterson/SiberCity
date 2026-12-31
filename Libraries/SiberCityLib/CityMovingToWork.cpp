@@ -255,7 +255,7 @@ size CCityWork::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, 
 
 	uiPeople = bAll ? mpcPeople->GetHouseholdOf(uiWho)->uiPeople : (uint8)1;
 	bFree = mpcPeople->GetHomes()->GetDwellingOf(uiWho)->uiRung == 0;
-	iFarThere = mpcPeople->GetFarToDoor(sWork);
+	iFarThere = mpcPeople->GetWayTimes()->GetFarToDoor(sWork);
 	uiBest = pauiHomes->NumElements();
 	uiLeast = MOVED_FAR + 1;
 	for (ui = 0; ui < pauiHomes->NumElements(); ui++)
@@ -265,7 +265,7 @@ size CCityWork::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, 
 		{
 			continue;
 		}
-		uiFar = mpcPeople->GetMeasuredWay(uiWho, sHome, iFarThere);
+		uiFar = mpcPeople->GetWayTimes()->GetMeasured(uiWho, sHome, iFarThere);
 		if (uiFar < uiLeast)
 		{
 			uiBest = ui;

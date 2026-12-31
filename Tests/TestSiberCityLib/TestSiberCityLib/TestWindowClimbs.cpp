@@ -127,7 +127,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 	abUp.Zero();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiUnit = pcPeople->GetUnitAt(pcPeople->GetPlace(uiWho));
+		uiUnit = pcPeople->GetDoors()->GetUnitAt(pcPeople->GetPlace(uiWho));
 		if (uiUnit != CITY_NONE)
 		{
 			*abUp.Get(uiUnit) = true;
@@ -188,7 +188,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 				iJumps += (Greater(Greater(abs(sNow.x - sWas.x), abs(sNow.y - sWas.y)), abs(sNow.z - sWas.z)) > WALK_UNITS) ? 1 : 0;
 			}
 			psCrime = pcPeople->GetCrimes()->FindBy(sCrime.uiWho);
-			bIn = (psCrime != NULL) && (psCrime->uiState == CRS_At) && (pcPeople->GetUnitAt(pcPeople->GetPlace(sCrime.uiWho)) == uiUnit);
+			bIn = (psCrime != NULL) && (psCrime->uiState == CRS_At) && (pcPeople->GetDoors()->GetUnitAt(pcPeople->GetPlace(sCrime.uiWho)) == uiUnit);
 		}
 	}
 	AssertTrue(bIn);

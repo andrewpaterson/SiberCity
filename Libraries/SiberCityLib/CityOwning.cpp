@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "CityOwning.h"
 #include "City.h"
 #include "CityPlaces.h"
 #include "Props.h"
@@ -31,8 +32,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CCityOwners* CCityBehaviour::GetOwners(void) { return &mcOwners; }
-SOwner CCityBehaviour::GetOwnerOfLot(uint16 uiLot) { return FindResident(mcOwners.GetOfLot(uiLot), CITY_NONE); }
+void CCityOwning::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+}
+SOwner CCityOwning::GetOfLot(uint16 uiLot) { return FindResident(mpcPeople->GetOwners()->GetOfLot(uiLot), CITY_NONE); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -41,7 +45,7 @@ SOwner CCityBehaviour::GetOwnerOfLot(uint16 uiLot) { return FindResident(mcOwner
 // squat that is isn't anybody's.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::FindResident(SOwner sOwner, uint16 uiHome)
+SOwner CCityOwning::FindResident(SOwner sOwner, uint16 uiHome)
 {
 	SCityHome*	psHome;
 	uint16		uiArea;
@@ -52,9 +56,9 @@ SOwner CCityBehaviour::FindResident(SOwner sOwner, uint16 uiHome)
 		return sOwner;
 	}
 	uiHome = (sOwner.uiKind == OW_Home) ? sOwner.uiWhich : uiHome;
-	psHome = msParts.pcCity->GetRooms()->GetHome(uiHome);
-	uiArea = msParts.pcHomes->GetAreaOf(uiHome);
-	uiHousehold = (uiArea != BEHAVIOUR_NONE) ? mpHouseholds->GetDwelling(uiArea)->uiHousehold : (uint16)BEHAVIOUR_NONE;
+	psHome = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiHome);
+	uiArea = mpcPeople->GetParts()->pcHomes->GetAreaOf(uiHome);
+	uiHousehold = (uiArea != BEHAVIOUR_NONE) ? mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiHousehold : (uint16)BEHAVIOUR_NONE;
 	if (uiHousehold != BEHAVIOUR_NONE)
 	{
 		return MakeOwner(OW_Household, uiHousehold);
@@ -68,7 +72,7 @@ SOwner CCityBehaviour::FindResident(SOwner sOwner, uint16 uiHome)
 // The corporation that has it when nobody lives there, if it's of a kind that's sold.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetSellerOfHome(uint16 uiHome) { return (mcOwners.NumCorporations() == 0) ? MakeOwner(OW_Nobody) : MakeOwner(OW_Corporation, mcOwners.PickCorporation(HashMix32(muiSeed + uiHome))); }
+SOwner CCityOwning::GetSellerOfHome(uint16 uiHome) { return (mpcPeople->GetOwners()->NumCorporations() == 0) ? MakeOwner(OW_Nobody) : MakeOwner(OW_Corporation, mpcPeople->GetOwners()->PickCorporation(HashMix32(mpcPeople->GetSeed() + uiHome))); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,16 +81,16 @@ SOwner CCityBehaviour::GetSellerOfHome(uint16 uiHome) { return (mcOwners.NumCorp
 // that say to look elsewhere.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetOwnerOfArea(uint16 uiArea)
+SOwner CCityOwning::GetOfArea(uint16 uiArea)
 {
 	SOwner	sOwner;
 
-	sOwner = mcOwners.GetOfArea(uiArea);
-	if ((sOwner.uiKind == OW_Resident) && (mpHouseholds->GetDwelling(uiArea)->uiHousehold != BEHAVIOUR_NONE))
+	sOwner = mpcPeople->GetOwners()->GetOfArea(uiArea);
+	if ((sOwner.uiKind == OW_Resident) && (mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiHousehold != BEHAVIOUR_NONE))
 	{
-		return MakeOwner(OW_Household, mpHouseholds->GetDwelling(uiArea)->uiHousehold);
+		return MakeOwner(OW_Household, mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiHousehold);
 	}
-	return FindResident(sOwner, GetArea(uiArea)->uiHome);
+	return FindResident(sOwner, mpcPeople->GetArea(uiArea)->uiHome);
 }
 
 
@@ -95,12 +99,12 @@ SOwner CCityBehaviour::GetOwnerOfArea(uint16 uiArea)
 // A squat's, which several have a place in, is nobody's of them more than the others'.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetOwnerOfRoom(uint16 uiRoom)
+SOwner CCityOwning::GetOfRoom(uint16 uiRoom)
 {
 	SCityRoom*	psRoom;
 
-	psRoom = msParts.pcCity->GetRooms()->GetRoom(uiRoom);
-	return (psRoom->uiHome != CITY_NONE) ? FindResident(mcOwners.GetOfHome(psRoom->uiHome), psRoom->uiHome) : GetOwnerOfLot(psRoom->uiLot);
+	psRoom = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom);
+	return (psRoom->uiHome != CITY_NONE) ? FindResident(mpcPeople->GetOwners()->GetOfHome(psRoom->uiHome), psRoom->uiHome) : GetOfLot(psRoom->uiLot);
 }
 
 
@@ -109,20 +113,20 @@ SOwner CCityBehaviour::GetOwnerOfRoom(uint16 uiRoom)
 // The room's there, or the land's.  A road, a pavement and what's over them are the city's.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetOwnerAt(SPlace sPlace)
+SOwner CCityOwning::GetAt(SPlace sPlace)
 {
 	SInt32Vec2	sCell;
 	uint16		uiRoom;
 	uint16		uiLot;
 
-	uiRoom = GetRoomAt(sPlace);
+	uiRoom = mpcPeople->GetRoomAt(sPlace);
 	if (uiRoom != CITY_NONE)
 	{
-		return GetOwnerOfRoom(uiRoom);
+		return GetOfRoom(uiRoom);
 	}
 	sCell = GetPlaceCell(sPlace);
-	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
-	return (uiLot != CITY_NONE) ? GetOwnerOfLot(uiLot) : MakeOwner(OW_City);
+	uiLot = mpcPeople->GetParts()->pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
+	return (uiLot != CITY_NONE) ? GetOfLot(uiLot) : MakeOwner(OW_City);
 }
 
 
@@ -131,16 +135,16 @@ SOwner CCityBehaviour::GetOwnerAt(SPlace sPlace)
 // A firm's or a dealer's is whose that place of work is.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetOwnerOfVehicle(uint16 uiVehicle)
+SOwner CCityOwning::GetOfVehicle(uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
 
-	psVehicle = mcVehicles.Get(uiVehicle);
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
 	if (psVehicle->uiOwnerKind == VO_Household)
 	{
 		return MakeOwner(OW_Household, psVehicle->uiOwner);
 	}
-	return (((psVehicle->uiOwnerKind == VO_Work) || (psVehicle->uiOwnerKind == VO_Dealer)) && (psVehicle->uiOwner != BEHAVIOUR_NONE)) ? GetOwnerOfArea(psVehicle->uiOwner) : MakeOwner(OW_City);
+	return (((psVehicle->uiOwnerKind == VO_Work) || (psVehicle->uiOwnerKind == VO_Dealer)) && (psVehicle->uiOwner != BEHAVIOUR_NONE)) ? GetOfArea(psVehicle->uiOwner) : MakeOwner(OW_City);
 }
 
 
@@ -149,16 +153,16 @@ SOwner CCityBehaviour::GetOwnerOfVehicle(uint16 uiVehicle)
 // The lot that a thing's on, or that has the wall that it hangs on.  CITY_NONE for the street's.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp)
+uint16 CCityOwning::FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp)
 {
 	static const SInt32Vec2	asSides[] = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}};
 	uint16					uiLot;
 	size					ui;
 
-	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
+	uiLot = mpcPeople->GetParts()->pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
 	for (ui = 0; (uiLot == CITY_NONE) && (IsHung(uiProp) || IsSign(uiProp)) && (ui < 4); ui++)
 	{
-		uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x + asSides[ui].x, sCell.y + asSides[ui].y);
+		uiLot = mpcPeople->GetParts()->pcCity->GetRooms()->GetLotAt(sCell.x + asSides[ui].x, sCell.y + asSides[ui].y);
 	}
 	return uiLot;
 }
@@ -169,7 +173,7 @@ uint16 CCityBehaviour::FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp)
 // Whoever has the shop whose door is nearest to it, of those in that building.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot)
+SOwner CCityOwning::FindOfSign(SInt32Vec2 sCell, uint16 uiLot)
 {
 	SLotRooms*	psRooms;
 	uint16		uiArea;
@@ -178,24 +182,24 @@ SOwner CCityBehaviour::FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot)
 	int32		iFar;
 	int32		iNearest;
 
-	psRooms = msParts.pcCity->GetRooms()->GetLot(uiLot);
+	psRooms = mpcPeople->GetParts()->pcCity->GetRooms()->GetLot(uiLot);
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
 	for (ui = psRooms->uiFirstHome; ui < psRooms->uiFirstHome + psRooms->uiHomes; ui++)
 	{
-		uiArea = msParts.pcHomes->GetAreaOf(ui);
-		if ((uiArea == BEHAVIOUR_NONE) || (GetArea(uiArea)->uiArea != HA_Shop))
+		uiArea = mpcPeople->GetParts()->pcHomes->GetAreaOf(ui);
+		if ((uiArea == BEHAVIOUR_NONE) || (mpcPeople->GetArea(uiArea)->uiArea != HA_Shop))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sCell, msParts.pcHomes->GetShopDoor(uiArea));
+		iFar = GetCellsApart(sCell, mpcPeople->GetParts()->pcHomes->GetShopDoor(uiArea));
 		if (iFar < iNearest)
 		{
 			uiNearest = uiArea;
 			iNearest = iFar;
 		}
 	}
-	return (uiNearest != BEHAVIOUR_NONE) ? GetOwnerOfArea(uiNearest) : GetOwnerOfLot(uiLot);
+	return (uiNearest != BEHAVIOUR_NONE) ? GetOfArea(uiNearest) : GetOfLot(uiLot);
 }
 
 
@@ -204,7 +208,7 @@ SOwner CCityBehaviour::FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot)
 // Whoever has the stall nearest to it that's sold from.  It's that one, or one of theirs that they aren't at.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::FindOwnerOfStall(SInt32Vec2 sCell)
+SOwner CCityOwning::FindOfStall(SInt32Vec2 sCell)
 {
 	uint16	uiNearest;
 	uint16	ui;
@@ -213,20 +217,20 @@ SOwner CCityBehaviour::FindOwnerOfStall(SInt32Vec2 sCell)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
-	for (ui = msParts.pcHomes->GetFirstStall(); ui < msParts.pcHomes->GetOutdoors(); ui++)
+	for (ui = mpcPeople->GetParts()->pcHomes->GetFirstStall(); ui < mpcPeople->GetParts()->pcHomes->GetOutdoors(); ui++)
 	{
-		if ((GetArea(ui)->uiSpots == 0) || (mcOwners.GetOfArea(ui).uiKind != OW_Person))
+		if ((mpcPeople->GetArea(ui)->uiSpots == 0) || (mpcPeople->GetOwners()->GetOfArea(ui).uiKind != OW_Person))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sCell, GetPlaceCell(GetSpot(GetArea(ui)->uiFirstSpot)->sPlace));
+		iFar = GetCellsApart(sCell, GetPlaceCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace));
 		if (iFar < iNearest)
 		{
 			uiNearest = ui;
 			iNearest = iFar;
 		}
 	}
-	return (uiNearest != BEHAVIOUR_NONE) ? GetOwnerOfArea(uiNearest) : GetOwnerAt(MakeCellPlace(sCell, 0));
+	return (uiNearest != BEHAVIOUR_NONE) ? GetOfArea(uiNearest) : GetAt(MakeCellPlace(sCell, 0));
 }
 
 
@@ -235,7 +239,7 @@ SOwner CCityBehaviour::FindOwnerOfStall(SInt32Vec2 sCell)
 // Whose something that stands in the city is.  What people keep in a home is its household's, though the home may not be.
 //
 //////////////////////////////////////////////////////////////////////////
-SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
+SOwner CCityOwning::GetOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiProp;
@@ -250,15 +254,15 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	}
 	if (IsVehicle(uiProp))
 	{
-		psVehicle = mcVehicles.FindAt(sCell);
+		psVehicle = mpcPeople->GetVehicles()->FindAt(sCell);
 		if (psVehicle != NULL)
 		{
-			return GetOwnerOfVehicle((uint16)(psVehicle - mcVehicles.Get(0)));
+			return GetOfVehicle((uint16)(psVehicle - mpcPeople->GetVehicles()->Get(0)));
 		}
 	}
-	if (IsStall(uiProp) && (GetRoomAt(GetPlaceOfProp(sCell, psProp)) == CITY_NONE))
+	if (IsStall(uiProp) && (mpcPeople->GetRoomAt(GetPlaceOfProp(sCell, psProp)) == CITY_NONE))
 	{
-		return FindOwnerOfStall(sCell);
+		return FindOfStall(sCell);
 	}
 	uiLot = FindLotOfProp(sCell, uiProp);
 	if (uiLot == CITY_NONE)
@@ -267,19 +271,19 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	}
 	if (IsSign(uiProp))
 	{
-		return FindOwnerOfSign(sCell, uiLot);
+		return FindOfSign(sCell, uiLot);
 	}
-	uiRoom = GetRoomAt(GetPlaceOfProp(sCell, psProp));
+	uiRoom = mpcPeople->GetRoomAt(GetPlaceOfProp(sCell, psProp));
 	if (uiRoom == CITY_NONE)
 	{
-		return GetOwnerOfLot(uiLot);
+		return GetOfLot(uiLot);
 	}
-	uiArea = (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != CITY_NONE) ? msParts.pcHomes->GetAreaOf(msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome) : (uint16)BEHAVIOUR_NONE;
-	if ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Dwelling) && !IsSleepersKind(GetArea(uiArea)->uiKind) && (FindValuableOf(uiProp) != VALUABLE_NONE) && (mpHouseholds->GetDwelling(uiArea)->uiHousehold != BEHAVIOUR_NONE))
+	uiArea = (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcHomes->GetAreaOf(mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome) : (uint16)BEHAVIOUR_NONE;
+	if ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Dwelling) && !IsSleepersKind(mpcPeople->GetArea(uiArea)->uiKind) && (FindValuableOf(uiProp) != VALUABLE_NONE) && (mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiHousehold != BEHAVIOUR_NONE))
 	{
-		return MakeOwner(OW_Household, mpHouseholds->GetDwelling(uiArea)->uiHousehold);
+		return MakeOwner(OW_Household, mpcPeople->GetHouseholds()->GetDwelling(uiArea)->uiHousehold);
 	}
-	return GetOwnerOfRoom(uiRoom);
+	return GetOfRoom(uiRoom);
 }
 
 
@@ -288,16 +292,16 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 // In the storey that it stands in, or the one over the highest for what's on a roof.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
+SPlace CCityOwning::GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 {
 	uint16	uiLot;
 	int32	iStoreys;
 	int32	iStorey;
 
-	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
-	iStoreys = (uiLot != CITY_NONE) ? msParts.pcCity->GetRecords()->GetLot(uiLot)->uiStoreys : 0;
+	uiLot = mpcPeople->GetParts()->pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
+	iStoreys = (uiLot != CITY_NONE) ? mpcPeople->GetParts()->pcCity->GetRecords()->GetLot(uiLot)->uiStoreys : 0;
 	iStorey = 0;
-	while ((iStorey < iStoreys) && (msParts.pcCity->GetGrid()->GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
+	while ((iStorey < iStoreys) && (mpcPeople->GetParts()->pcCity->GetGrid()->GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
 	{
 		iStorey++;
 	}
@@ -310,13 +314,13 @@ SPlace CCityBehaviour::GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 // bWork: of what's worked at, such as a counter, which in a shop isn't what's for whoever comes in.  BEHAVIOUR_NONE is out of doors.
 //
 //////////////////////////////////////////////////////////////////////////
-EWhoMayUse CCityBehaviour::GetWhoMayUse(uint16 uiArea, bool bWork)
+EWhoMayUse CCityOwning::GetWhoMayUse(uint16 uiArea, bool bWork)
 {
 	if (uiArea == BEHAVIOUR_NONE)
 	{
 		return WU_Anybody;
 	}
-	switch (GetArea(uiArea)->uiArea)
+	switch (mpcPeople->GetArea(uiArea)->uiArea)
 	{
 	case HA_Dwelling:	return WU_Home;
 	case HA_Shared:		return WU_Building;
@@ -326,3 +330,4 @@ EWhoMayUse CCityBehaviour::GetWhoMayUse(uint16 uiArea, bool bWork)
 	default:			return WU_Anybody;
 	}
 }
+
