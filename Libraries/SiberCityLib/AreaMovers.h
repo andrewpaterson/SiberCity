@@ -69,6 +69,7 @@ struct SAreaMover
 	size			uiFirst;	//and which of masParts is the first.
 
 	void	Init(void);
+	void	Init(CColourPicture* pcColours, CDepthPicture* pcNear, SInt32Vec2 sUpperLeft, SInt32Vec3 sAt);
 };
 
 

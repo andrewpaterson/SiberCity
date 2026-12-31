@@ -1466,7 +1466,7 @@ void CCityFounding::AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiT
 	uiPost = AddPostAt((uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot)->sPlace : GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
 	mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
 	mpcPeople->GetPost(uiPost)->uiTask = (uint8)uiTask;
-	uiBest = FindNearestTo(pasFree, sFoot);
+	uiBest = FindNearestTo(pasFree, sFoot, WAY_TO_POST_MOST);
 	if (uiBest < pasFree->NumElements())
 	{
 		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
@@ -1510,10 +1510,11 @@ uint32 CCityFounding::FindBoothBy(SInt32Vec2 sFoot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever lives nearest to somewhere and can walk there at any hour, or as many as there are if nobody does.
+// Whoever lives nearest to somewhere, fewer than iMost game cells from it, or as many as there are if nobody does.  Those within WAY_TO_POST_MOST can
+// walk there at any hour.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityFounding::FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sCell)
+size CCityFounding::FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 sCell, int32 iMost)
 {
 	size	uiBest;
 	size	ui;
@@ -1521,7 +1522,7 @@ size CCityFounding::FindNearestTo(CArrayTemplate<SJobless>* pasFree, SInt32Vec2 
 	int32	iBest;
 
 	uiBest = pasFree->NumElements();
-	iBest = WAY_TO_POST_MOST;
+	iBest = iMost;
 	for (ui = 0; ui < pasFree->NumElements(); ui++)
 	{
 		iFar = GetCellsApart(pasFree->Get(ui)->sHome, sCell);
@@ -1555,7 +1556,7 @@ size CCityFounding::FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts*
 	for (uiChange = 0; (uiBest == pasFree->NumElements()) && (uiChange < asChanges.NumElements()); uiChange++)
 	{
 		sBegins = msParts.pcWays->GetStreetCell(asChanges.Get(uiChange)->sPlace);
-		uiBest = FindNearestTo(pasFree, sBegins);
+		uiBest = FindNearestTo(pasFree, sBegins, WAY_TO_POST_MOST);
 		if (uiBest < pasFree->NumElements())
 		{
 			pcShifts->SetChange(uiShift, asChanges.Get(uiChange));
@@ -1723,24 +1724,9 @@ void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::GiveToNearest(uint16 uiPost, CArrayTemplate<SJobless>* pasFree)
 {
-	SInt32Vec2	sPost;
-	size		uiBest;
-	size		ui;
-	int32		iNearest;
-	int32		iFar;
+	size	uiBest;
 
-	sPost = GetPlaceCell(mpcPeople->GetPost(uiPost)->sPlace);
-	uiBest = pasFree->NumElements();
-	iNearest = MEDIC_FROM_HOME;
-	for (ui = 0; ui < pasFree->NumElements(); ui++)
-	{
-		iFar = GetCellsApart(pasFree->Get(ui)->sHome, sPost);
-		if (iFar < iNearest)
-		{
-			iNearest = iFar;
-			uiBest = ui;
-		}
-	}
+	uiBest = FindNearestTo(pasFree, GetPlaceCell(mpcPeople->GetPost(uiPost)->sPlace), MEDIC_FROM_HOME);
 	if (uiBest < pasFree->NumElements())
 	{
 		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);

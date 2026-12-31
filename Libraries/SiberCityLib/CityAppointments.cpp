@@ -420,7 +420,6 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 	uint16	uiNeeds;
 	uint16	ui;
 
-	uiWay = psWays->uiFromHome;
 	for (ui = 0; ui < uiMinute; ui += MEET_LOOKS)
 	{
 		if (!IsDueAt(uiWho, muiDay, ui))

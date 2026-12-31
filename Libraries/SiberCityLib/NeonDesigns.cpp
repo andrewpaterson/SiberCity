@@ -136,6 +136,7 @@ float64 STubes::GetDistance(float64 u, float64 v) const
 // The strokes of one of nine letters that nobody can read, each on 2 by 2.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: each letter is its own strokes, and only the numbers say what it looks like.
 static void GetGlyph(STubes* psGlyph, int32 iGlyph)
 {
 	psGlyph->Init();
@@ -327,6 +328,7 @@ static void MakeWords(STubes* psFirst, STubes* psSecond)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: MakeBanner's words in a frame are another sign, and only the numbers say what it looks like.
 static void MakeMoreWords(STubes* psFirst, STubes* psSecond)
 {
 	psFirst->AddGlyphs(.5, 1.1, 2.2, 0, .85, 3, 6, 2);

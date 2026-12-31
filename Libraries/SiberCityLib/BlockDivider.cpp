@@ -55,25 +55,19 @@ static_assert(NUM_ROWS(gasBlockKinds) == CD_Max, "A row for each district.");
 //////////////////////////////////////////////////////////////////////////
 void CBlockDivider::Divide(uint16 uiBlock, int32 iAlleyDepth)
 {
-	SLayoutBlock*	psBlock;
-	int32			iLength;
-	int32			iDepth;
-	bool			bLowRoad;
-	bool			bHighRoad;
+	int32	iLength;
+	int32	iDepth;
 
-	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	Start(uiBlock, psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight());
+	StartLongways(uiBlock);
 	iLength = GetLength(&mcBlock, mbAlongX);
 	iDepth = GetBreadth(&mcBlock, mbAlongX);
-	bLowRoad = GetStart(&mcBlock, !mbAlongX) > 0;
-	bHighRoad = GetEnd(&mcBlock, !mbAlongX) < (mbAlongX ? mpcLayout->GetDepth() : mpcLayout->GetWidth());
-	if ((iDepth < iAlleyDepth) && !psBlock->bEdge)
+	if ((iDepth < iAlleyDepth) && !mpcLayout->GetBlocks()->Get(uiBlock)->bEdge)
 	{
 		DivideTwoRows(iLength, iDepth);
 	}
 	else
 	{
-		DivideByAlley(iLength, iDepth, bLowRoad, bHighRoad);
+		DivideByAlley(iLength, iDepth, HasLowRoad(), HasHighRoad());
 	}
 }
 

@@ -1,6 +1,6 @@
-Status: steps 1 to 26 and 28 to 32 built by 2026-12-30: the drawing, what moves, and windows, heat and fans
-Next: step 27, where you look at a squat, a galley, a boiler room and the street outside
-Waiting on you: a look at what's in ~/tmp/sibercity-heat
+Status: finished 2026-12-31. All 32 steps are done: the drawing, what moves, and windows, heat and fans
+Next: nothing. Drawing hasn't been timed since step 27
+Waiting on you: nothing
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -477,6 +477,7 @@ Part 3, fans and people:
 26. Galleys without a wall fan get one (44 of 66). Squats open a window instead.
     BUILT 2026-12-30: 64 of the city's 78 galleys have one. Two have only glass for walls, and 12 have no outside wall.
 27. You look at it: a squat, a galley, a machine room, and the street outside.
+    DONE 2026-12-31: "It looks fine".
 
 From your answers of 2026-12-30:
 28. Fans in the walls of works run while anybody works in the room, and stop when they leave.

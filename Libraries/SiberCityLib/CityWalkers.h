@@ -245,6 +245,7 @@ protected:
 	bool			IsLineOnStair(SCityWalker* psWalker);
 	bool			CanSetOffFrom(SPlace sPlace);
 	bool			FindOffStair(SCityWalker* psWalker, SPlace* psDest);
+	bool			FindOffStairFrom(SCityWalker* psWalker, int32 iFrom, int32 iWay, SPlace* psDest);
 	SPlace			GetLinePlace(SCityWalker* psWalker);
 	bool			IsCellShown(SInt32Vec2 sCell);
 	bool			IsGoingOn(SCityWalker* psWalker);
