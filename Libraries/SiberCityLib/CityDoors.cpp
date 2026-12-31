@@ -537,3 +537,36 @@ void CCityBehaviour::TellFriends(void)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's parted from somebody who lives there can't get in any more: they change the code of their door.  Of anybody else who moves out
+// they don't mind, and in a building of pods there's one code for them all.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ShutOut(uint16 uiWho, uint16 uiHousehold)
+{
+	SCreatureTie*	psTie;
+	SHomeArea*		psArea;
+	uint16			uiOther;
+
+	if ((mpHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (GetPerson(uiWho)->uiHousehold == uiHousehold))
+	{
+		return;
+	}
+	psArea = GetArea(mpHouseholds->Get(uiHousehold)->uiDwelling);
+	if (IsSleepersKind(psArea->uiKind))
+	{
+		return;
+	}
+	for (uiOther = mpHouseholds->Get(uiHousehold)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	{
+		psTie = mpTies->Find(uiOther, uiWho);
+		if ((psTie != NULL) && (psTie->uiKind == PTI_Parted))
+		{
+			mcCodes.Change(psArea->uiHome);
+			return;
+		}
+	}
+}

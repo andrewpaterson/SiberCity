@@ -1454,6 +1454,9 @@
     <ClInclude Include="CityBreaking.h">
       <Filter>Source\Behaviour\Homes and Things</Filter>
     </ClInclude>
+    <ClInclude Include="CityLosing.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
     <ClInclude Include="DoorCodes.h">
       <Filter>Source\Behaviour\Homes and Things</Filter>
     </ClInclude>

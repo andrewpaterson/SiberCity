@@ -138,6 +138,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcGangs = NewMalloc<CCityGangs>();
 	mpcFeuds = NewMalloc<CCityFeuds>();
 	mpcGrief = NewMalloc<CCityGrief>();
+	mpcLosing = NewMalloc<CCityLosing>();
 	CPersonWorld::NewTopics();
 }
 
@@ -169,7 +170,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpenStill.Init();
 	mcFoodOrders.Init(this);
 	mauiShelves.Init();
-	mauiLostProperty.Init();
 	masBoards.Init();
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
@@ -242,7 +242,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
-	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
@@ -289,7 +288,6 @@ void CCityBehaviour::Free(void)
 	mcFamilies.Kill();
 	mcShots.Kill();
 	masBoards.Kill();
-	mauiLostProperty.Kill();
 	mauiShelves.Kill();
 	mcFoodOrders.Kill();
 	mauiOpenStill.Kill();
@@ -487,6 +485,7 @@ CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
 CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
 CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
 CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
+CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mpcLosing; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -2194,7 +2193,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Meeting:
 		return FindMeeting(uiWho, psAt);
 	case PAT_Police:
-		return FindAtPolice(uiWho, psAt);
+		return GetLosing()->FindAtPolice(uiWho, psAt);
 	case PAT_PrisonSeat:
 	case PAT_PrisonYard:
 	case PAT_Booth:

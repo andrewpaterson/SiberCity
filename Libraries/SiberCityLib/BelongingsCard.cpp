@@ -534,9 +534,9 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 	size		ui;
 
 	pcItems = pcPeople->GetItems();
-	for (ui = 0; ui < pcPeople->NumLost(); ui++)
+	for (ui = 0; ui < pcPeople->GetLosing()->Num(); ui++)
 	{
-		uiItem = pcPeople->GetLost(ui)->uiItem;
+		uiItem = pcPeople->GetLosing()->Get(ui)->uiItem;
 		if (!pcItems->IsItem(uiItem) || (pcItems->GetOwner(uiItem) != uiWho))
 		{
 			continue;

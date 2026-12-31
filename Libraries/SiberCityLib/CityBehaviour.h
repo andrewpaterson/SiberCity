@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityLosing.h"
 #include "CityGrief.h"
 #include "CityFeuds.h"
 #include "CityGangs.h"
@@ -370,7 +371,6 @@ protected:
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CCityFoodOrders					mcFoodOrders;
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
-	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
@@ -408,6 +408,7 @@ public:
 	CCityGangs*			GetGangs(void);
 	CCityFeuds*			GetFeuds(void);
 	CCityGrief*			GetGrief(void);
+	CCityLosing*		GetLosing(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -549,9 +550,6 @@ public:
 	void				MakeSafe(uint16 uiWhat, uint16 uiHow) override;
 	uint16				GetComing(uint16 uiOfficer, SPlace sTo) override;
 	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
-	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
-	uint16				FindPasser(uint32 uiItem) override;
-	uint32				FindLostProperty(uint16 uiWho) override;
 	void				ShutOut(uint16 uiWho, uint16 uiHousehold) override;
 	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
 	bool				IsThingFor(uint16 uiWho, uint8 uiThing) override;
@@ -1047,12 +1045,9 @@ protected:
 	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
-	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
-	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);
 	uint32				FindCallBox(SInt32Vec2 sFrom);
 	void				FindPhone(uint16 uiWho, SStepAt* psAt);
-	void				AddLostProperty(void);
 };
 
 

@@ -55,15 +55,15 @@ static void TestThingLost(CCityBehaviour* pcPeople)
 	{
 		if (pcPeople->IsHome(uiWho))
 		{
-			iHome += pcPeople->LoseThing(uiWho) ? 1 : 0;
+			iHome += pcPeople->GetLosing()->Lose(uiWho) ? 1 : 0;
 			continue;
 		}
-		if (!pcPeople->LoseThing(uiWho))
+		if (!pcPeople->GetLosing()->Lose(uiWho))
 		{
 			continue;
 		}
 		iLost++;
-		psLost = pcPeople->GetLost(pcPeople->NumLost() - 1);
+		psLost = pcPeople->GetLosing()->Get(pcPeople->GetLosing()->Num() - 1);
 		sPlace = pcPeople->GetItems()->GetPlace(psLost->uiItem);
 		AssertInt(uiWho, pcPeople->GetItems()->GetOwner(psLost->uiItem));
 		AssertInt(THD_Lost, pcPeople->GetHeldHow(psLost->uiItem));
@@ -96,7 +96,7 @@ static void TestWhoHandsIn(CCityBehaviour* pcPeople)
 	uint16		uiWho;
 	uint8		uiScales;
 
-	uiItem = pcPeople->GetLost(0)->uiItem;
+	uiItem = pcPeople->GetLosing()->Get(0)->uiItem;
 	uiOwner = pcPeople->GetItems()->GetOwner(uiItem);
 	for (uiWho = 0; pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold; uiWho++)
 	{
@@ -104,15 +104,15 @@ static void TestWhoHandsIn(CCityBehaviour* pcPeople)
 	psPerson = pcPeople->GetPerson(uiWho);
 	uiScales = psPerson->uiScales;
 	psPerson->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_First);
-	AssertTrue(pcPeople->WouldHandIn(uiWho, uiItem));
+	AssertTrue(pcPeople->GetLosing()->WouldHandIn(uiWho, uiItem));
 	pcPeople->GetItems()->SetOwner(uiItem, ITEM_NO_OWNER);
 	AssertInt(THD_Nobodys, pcPeople->GetHeldHow(uiItem));
-	AssertFalse(pcPeople->WouldHandIn(uiWho, uiItem));
+	AssertFalse(pcPeople->GetLosing()->WouldHandIn(uiWho, uiItem));
 	pcPeople->GetItems()->SetOwner(uiItem, uiOwner);
 	psPerson->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_Second);
-	AssertFalse(pcPeople->WouldHandIn(uiWho, uiItem));
+	AssertFalse(pcPeople->GetLosing()->WouldHandIn(uiWho, uiItem));
 	psPerson->uiScales = uiScales;
-	AssertFalse(pcPeople->WouldHandIn(uiOwner, uiItem));
+	AssertFalse(pcPeople->GetLosing()->WouldHandIn(uiOwner, uiItem));
 }
 
 
@@ -191,9 +191,9 @@ static void TestThingsFound(CCitySimulation* pcSimulation)
 	for (iMinute = 0; iMinute < LOSING_DAYS * MINUTES_IN_DAY; iMinute += 10)
 	{
 		TickMinutes(pcSimulation, 10);
-		for (ui = 0; ui < pcPeople->NumLost(); ui++)
+		for (ui = 0; ui < pcPeople->GetLosing()->Num(); ui++)
 		{
-			psLost = pcPeople->GetLost(ui);
+			psLost = pcPeople->GetLosing()->Get(ui);
 			aiSeen[pcPeople->GetItems()->IsItem(psLost->uiItem) ? pcPeople->GetHeldHow(psLost->uiItem) : THD_Owned]++;
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -211,7 +211,7 @@ static void TestThingsFound(CCitySimulation* pcSimulation)
 	AssertTrue(aiSeen[THD_Nobodys] > 0);
 	AssertTrue(iFetches > 0);
 	AssertTrue(iKept > 0);
-	AssertTrue(pcPeople->NumLost() < LOSING_THINGS);
+	AssertTrue(pcPeople->GetLosing()->Num() < LOSING_THINGS);
 }
 
 

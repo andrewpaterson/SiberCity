@@ -443,6 +443,7 @@
     <ClInclude Include="CityGangs.h" />
     <ClInclude Include="CityGrief.h" />
     <ClInclude Include="CityHurt.h" />
+    <ClInclude Include="CityLosing.h" />
     <ClInclude Include="CityPrison.h" />
     <ClInclude Include="CityProtection.h" />
     <ClInclude Include="CityRoomAir.h" />
