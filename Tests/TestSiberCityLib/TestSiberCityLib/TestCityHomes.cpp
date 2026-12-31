@@ -564,6 +564,56 @@ static void TestWalksPickedUp(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Most homes have a bin, and whoever puts something in it stands in front of it, and not before the fridge.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestHomeBins(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityHomes*				pcHomes;
+	SStepAt					sAt;
+	uint32					uiSpot;
+	uint16					uiWho;
+	int32					iHome;
+	int32					iBins;
+	int32					iElsewhere;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 2000, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	pcHomes = pSimulation->GetHomes();
+	iHome = 0;
+	iBins = 0;
+	iElsewhere = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((pcPeople->GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE) || pcPeople->GetRounds()->HasLost(uiWho))
+		{
+			continue;
+		}
+		iHome++;
+		uiSpot = pcHomes->FindSpot(pcPeople->GetCreature(uiWho)->uiHome, PAT_Bin);
+		if (uiSpot != HOME_SPOTS_NONE)
+		{
+			iBins++;
+			sAt.sPlace = pcPeople->GetPlace(uiWho);
+			pcPeople->GetSpots()->FindAt(uiWho, PAT_Bin, NULL, &sAt);
+			while ((uiSpot != HOME_SPOTS_NONE) && !pcHomes->GetSpot(uiSpot)->sPlace.Is(sAt.sPlace))
+			{
+				uiSpot = pcHomes->FindSpot(pcPeople->GetCreature(uiWho)->uiHome, PAT_Bin, uiSpot);
+			}
+			iElsewhere += (uiSpot != HOME_SPOTS_NONE) ? 0 : 1;
+		}
+	}
+	gcLogger.Info2("Of ", IntToString(iHome), " who live somewhere ", IntToString(iBins), " have a bin of their own", NULL);
+	AssertTrue(iBins * 2 > iHome);
+	AssertInt(0, iElsewhere);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's at home is seen there, there's something to say of each of them, and at night they're in bed.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -976,6 +1026,7 @@ void TestCityHomes(void)
 	TestPeoplePlan(&sCity.cHomes);
 	TestPersonTraits();
 	TestCityBehaviourAtHome(&sCity.cCity);
+	TestHomeBins(&sCity.cCity);
 	TestWalksPickedUp(&sCity.cCity);
 
 	KillTestCity(&sCity);

@@ -499,8 +499,12 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 		UseSpot(uiWho, psArea->uiShared, PAT_Cooker, psAt);
 		UseSpot(uiWho, uiHome, PAT_Cooker, psAt);
 		return true;
-	case PAT_Larder:
 	case PAT_Bin:
+		UseSpot(uiWho, uiHome, PAT_Cooker, psAt);		//For whoever has none.
+		UseSpot(uiWho, psArea->uiShared, PAT_Bin, psAt);
+		UseSpot(uiWho, uiHome, PAT_Bin, psAt);
+		return true;
+	case PAT_Larder:
 		UseSpot(uiWho, uiHome, PAT_Cooker, psAt);
 		if ((uiHome != BEHAVIOUR_NONE) && (mpcPeople->GetHolders(uiHome)->uiLarder != ITEM_NONE))		//Visitors have none.
 		{
