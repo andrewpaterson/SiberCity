@@ -44,7 +44,7 @@ static const STaskStep gasCityAir[] =
 	{ CAC_Air,	AT_Here,	PERSON_POSE(CPO_Standing, PAR_Reaching),	PIT_None,	0,	TIDY_NONE,	TS_LAST,	1 },
 };
 
-static const STaskKind	gsCityAir = { "seeing to a window or a fan", TASK_STEPS(gasCityAir) };
+static const STaskKind	gsCityAir = { "seeing to a window or a fan", TASK_STEPS(gasCityAir), FOR_ALL, 0 };
 
 
 //////////////////////////////////////////////////////////////////////////
