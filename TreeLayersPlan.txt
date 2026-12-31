@@ -191,3 +191,7 @@ Not done
 --------
 - Repainting the grasses, as step 11 did the trees. The bushes were in step 22.
 - Moving the grass: steps 18 to 20.
+- Three faults of ProceduralLib's plants, found when it was cleaned up (BigClassesPlan.txt has them too). Each changes pictures, so they wait until then:
+  - The hydrangea can have bare stalks: AddStalks makes one for every flower, but AddFlowers leaves some flowers out at the limit of faces.
+  - CMeshGrown's Grow keeps its last growth when only the surroundings are new. TreeBuilder isn't touched by it, as it makes a new generator each time.
+  - Spinifex's leaves should be 0.014 wide and feather grass's 0.012, but 0.02 is the least allowed, so that's what is drawn.
