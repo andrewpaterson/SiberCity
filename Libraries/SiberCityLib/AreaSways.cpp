@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SWAY_FELT_AT	0.6f	//How high up it something feels the wind, of how high it is.
+#define HEDGE_FELT_AT	3		//The same for a hedge, in fine cells.
 #define SWAY_STIRRED_AT	8		//How far from its middle it feels what goes by, in fine cells.
 
 
@@ -97,7 +98,14 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 	}
 	for (ui = 0; ui < NumSmallPlants(); ui++)
 	{
-		AddKind(GetSmallPlant(ui)->uiProp, false, SWF_Plant, ui, 1);
+		AddKind(GetSmallPlant(ui)->uiProp, GetSmallPlant(ui)->bBare, SWF_Plant, ui, 1);
+	}
+	for (ui = 0; ui < PR_Max; ui++)
+	{
+		if (IsHedge((uint16)ui) || IsFlowerBed((uint16)ui))
+		{
+			AddKind((uint16)ui, false, IsHedge((uint16)ui) ? SWF_Hedge : SWF_Bed, 0, 1);
+		}
 	}
 }
 
@@ -226,21 +234,33 @@ SInt32Vec2 CAreaSways::GetPart(uint16 uiProp, uint8 uiTurn)
 //////////////////////////////////////////////////////////////////////////
 void CAreaSways::CutOwn(SSwayKind* psKind, uint8 uiTurn)
 {
-	CHangingCutter	cHanging;
-	CPlantCutter	cPlant;
-	CDepthPicture	cDepths;
-	CPropPictures*	pcPictures;
-	SInt32Vec2		sHome;
-	size			uiPicture;
+	CHangingCutter		cHanging;
+	CPlantCutter		cPlant;
+	CFlowerBedCutter	cBed;
+	CHedgeCutter		cHedge;
+	const SPropShape*	psShape;
+	CDepthPicture		cDepths;
+	CPropPictures*		pcPictures;
+	SInt32Vec2			sHome;
+	size				uiPicture;
 
 	pcPictures = mpcStore->GetPropPictures();
 	uiPicture = pcPictures->Find(psKind->uiProp, uiTurn);
 	cDepths.Init();
 	pcPictures->DrawDepths(&cDepths, uiPicture);
-	sHome = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asHomes[uiTurn];
+	psShape = mpcGrid->GetPropTable()->Get(psKind->uiProp);
+	sHome = psShape->asHomes[uiTurn];
 	if (psKind->eFrom == SWF_Hanging)
 	{
 		cHanging.Cut(&psKind->acViews[uiTurn], pcPictures->Get(uiPicture), &cDepths, sHome);
+	}
+	else if (psKind->eFrom == SWF_Hedge)
+	{
+		cHedge.Cut(&psKind->acViews[uiTurn], psShape, uiTurn, IsDeadHedge(psKind->uiProp), pcPictures->Get(uiPicture), &cDepths);
+	}
+	else if (psKind->eFrom == SWF_Bed)
+	{
+		cBed.Cut(&psKind->acViews[uiTurn], psShape, uiTurn, pcPictures->Get(uiPicture), &cDepths);
 	}
 	else
 	{
@@ -564,6 +584,31 @@ int32 CAreaSways::GetFeltHeight(SInt32Vec3 sCell, int32 iHigh)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a piece of a hedge feels the wind at one of its ends, which is a corner of its game cell.  It's in the first of the four cells round there with no
+// building, so it's the same for every piece that has an end there.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CAreaSways::GetHedgeEnd(SInt32Vec3 sCell, SInt32Vec2 sEnd)
+{
+	SInt32Vec2	sCorner;
+	SInt32Vec2	sOpen;
+	int32		i;
+
+	sCorner.Init(sCell.x + sEnd.x / PATTERN_SIZE, sCell.y + sEnd.y / PATTERN_SIZE);
+	for (i = 0; i < 4; i++)
+	{
+		sOpen.Init(sCorner.x - i % 2, sCorner.y - i / 2);
+		if (mpcGrid->IsInside(sOpen.x, sOpen.y) && (mpcGrid->GetLevels(sOpen.x, sOpen.y) <= mpcGrid->GetGroundLevel(sOpen.x, sOpen.y) + 1))
+		{
+			return SInt32Vec3(sCorner.x * PATTERN_SIZE - i % 2, sCorner.y * PATTERN_SIZE - i / 2, mpcGrid->GetGroundHeight(sOpen.x, sOpen.y) + HEDGE_FELT_AT);
+		}
+	}
+	return SInt32Vec3(sCell.x * PATTERN_SIZE, sCell.y * PATTERN_SIZE, GetFeltHeight(sCell, HEDGE_FELT_AT));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where it goes on the area, and its springs if it's new.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -576,6 +621,8 @@ void CAreaSways::Place(CCityArea* pcArea, SAreaSway* psSway)
 	SInt32Vec2		sAt;		//The last prop's corner from the thing's, in fine cells.
 	SInt32Vec2		sBack;
 	SInt32Vec3		sFoot;
+	SInt32Vec2		sFirst;		//A hedge's ends.
+	SInt32Vec2		sSecond;
 
 	psShown = pcArea->GetShown(psSway->auiShown[psSway->iShown - 1]);
 	psProp = mpcStore->GetProp(psShown->uiPicture);
@@ -586,15 +633,24 @@ void CAreaSways::Place(CCityArea* pcArea, SAreaSway* psSway)
 	sBack = GetFineScreenPlace(SInt32Vec3(sAt.x, sAt.y, 0));
 	psSway->sFrom.Init(pcView->GetCorner().x - psProp->sCorner.x - sBack.x - SWAY_BESIDE, pcView->GetCorner().y - psProp->sCorner.y - sBack.y - SWAY_ABOVE);
 	psSway->iNear = -(sAt.x + sAt.y) * DEPTH_UNITS - SWAY_BEHIND;
-	if (!psSway->bBegun)
+	if (psSway->bBegun)
+	{
+		return;
+	}
+	if (psSway->psKind->eFrom == SWF_Hedge)
+	{
+		GetHedgeEnds(mpcGrid->GetPropTable()->Get(psProp->uiProp), psSway->uiTurn, &sFirst, &sSecond);
+		psSway->cSprings.Init(pcView, GetHedgeEnd(psSway->sCell, sFirst), GetHedgeEnd(psSway->sCell, sSecond));
+	}
+	else
 	{
 		sFoot.Init(psSway->sCell.x * PATTERN_SIZE + pcView->GetFootDepth() / (DEPTH_UNITS * 2), psSway->sCell.y * PATTERN_SIZE + pcView->GetFootDepth() / (DEPTH_UNITS * 2),
 			GetFeltHeight(psSway->sCell, (int32)(pcView->GetHigh() * SWAY_FELT_AT)));
 		psSway->cSprings.Init(pcView, sFoot, psSway->psKind->bBare);
-		psSway->cPicture.Init();
-		psSway->cRuns.Init();
-		psSway->bBegun = true;
 	}
+	psSway->cPicture.Init();
+	psSway->cRuns.Init();
+	psSway->bBegun = true;
 }
 
 
@@ -639,11 +695,17 @@ SFloat32Vec2 CAreaSways::GetStir(SInt32Vec3 sPlace)
 void CAreaSways::DrawSway(size uiSway)
 {
 	CAirSwayWind	cWind;
+	SFloat32Vec2	asStirs[SWAY_FELT];
 	SAreaSway*		psSway;
+	int32			i;
 
 	psSway = mapsSways.GetPtr(uiSway);
+	for (i = 0; i < psSway->cSprings.NumPlaces(); i++)
+	{
+		asStirs[i] = GetStir(psSway->cSprings.GetPlace(i));
+	}
 	cWind.mpcAir = mpcAir;
-	psSway->cSprings.MoveTo(&cWind, miMilliseconds, GetStir(psSway->cSprings.GetPlace()));
+	psSway->cSprings.MoveTo(&cWind, miMilliseconds, asStirs);
 	psSway->cPicture.Draw(&psSway->psKind->acViews[psSway->uiTurn], &psSway->cSprings);
 	psSway->cPicture.Make(&psSway->cRuns, mbBlueFirst);
 }

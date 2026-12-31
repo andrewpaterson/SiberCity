@@ -458,6 +458,7 @@ void CSwayView::CutQuads(SSwayLayer* psLayer)
 			psCorner->fPartWeight = 0.0f;
 			psCorner->fHigh = sPlace.z;
 			psCorner->fAcross = 0.0f;
+			psCorner->fShake = 0.0f;
 			psCorner->fLean = (psPlace->iLayer != SWAY_STILL) ? GetSwayLean(sPlace.z, mfHigh) : 0.0f;
 		}
 	}

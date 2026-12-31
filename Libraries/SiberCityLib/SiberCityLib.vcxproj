@@ -296,9 +296,12 @@
     <ClCompile Include="SmokeKinds.cpp" />
     <ClCompile Include="SlipRoads.cpp" />
     <ClCompile Include="LineDivider.cpp" />
+    <ClCompile Include="FlowerBeds.cpp" />
+    <ClCompile Include="HedgePieces.cpp" />
     <ClCompile Include="WalkerRoadside.cpp" />
     <ClCompile Include="RoomsNow.cpp" />
     <ClCompile Include="PictureReader.cpp" />
+    <ClCompile Include="PlantCard.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
     <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
@@ -531,6 +534,8 @@
     <ClInclude Include="ServiceParking.h" />
     <ClInclude Include="DealerPlaces.h" />
     <ClInclude Include="DeathsCard.h" />
+    <ClInclude Include="FlowerBeds.h" />
+    <ClInclude Include="HedgePieces.h" />
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />
     <ClInclude Include="TableRows.h" />
@@ -538,6 +543,7 @@
     <ClInclude Include="LiftPictures.h" />
     <ClInclude Include="WorkPictures.h" />
     <ClInclude Include="OutsiderWork.h" />
+    <ClInclude Include="PlantCard.h" />
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehicleKinds.h" />
     <ClInclude Include="VehiclePictures.h" />

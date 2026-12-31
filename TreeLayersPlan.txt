@@ -98,9 +98,20 @@ them. What's below has one picture and stands still. With no wind each must be a
    - A sapling bends from its foot and its stake stays still. The dead one moves less.
    - In a flower bed the flowers nod, and the kerb and the earth stay still.
    - A hedge's foot stays still and its leaves shake. Pieces next to each other mustn't come apart, so where two meet they move by the same amount.
-   THE HEDGES' PICTURES ARE BUILT 2026-12-31, and nothing of this step moves yet. TreeBuilder draws a row of nine plants and scripts/propmodels/hedges.py
+   THE HEDGES' PICTURES were built first. TreeBuilder draws a row of nine plants and scripts/propmodels/hedges.py
    cuts a piece a game cell long out of it. Six kinds in 5 stages: box, barberry and privet clipped and round on top, and plumbago, num-num and
    hibiscus not clipped. A lot has one kind all round it.
+   BUILT 2026-12-31. The film is 36 in ~/tmp/sibercity-animation. HedgePieces.cpp and FlowerBeds.cpp cut the hedges and the beds out of their own pictures,
+   and SmallPlants.cpp the saplings, all of them with PlantCard.cpp.
+   - A sapling is tied to its stake, so it bends from the stake's top and not from its foot. Below that a gap would open at the tie.
+   - A flower bed is two layers. What the flowers hide of its kerb is taken from the opposite side, and of its earth from what's seen of it. A dead bed has
+     no flowers and is still.
+   - A piece of a hedge has a spring at each of its ends, which are corners of its game cell, and feels the wind there. The next piece has the same spring
+     at the same place. What's between them goes by some of both, and its leaves shake by themselves only there. The test has pieces less than half a
+     pixel apart where they meet, in any health and turn. A dead piece goes less far in its middle, and as far at its ends.
+   - A low plant's spring ran away to infinity in a strong gust, as each step threw it back harder than the last. The weeds' could too. It can't now.
+   - A piece takes 45 microseconds of one thread.
+   - Hedges have a few dark lines under their clumps of leaves, as trees have (the user, the same day). hedges.py finds where light leaves hang over dark ones.
 18. Grass, a trial: one lawn in a film, both ways, and nothing in the game. The user chooses before step 19.
    a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
    b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be

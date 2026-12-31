@@ -399,6 +399,9 @@
     <ClCompile Include="TestHangingThings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestHedgePieces.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestSmallPlants.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

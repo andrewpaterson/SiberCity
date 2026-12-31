@@ -30,6 +30,12 @@ EDGE = .4                       # fine cells between a hedge and the edge that i
 BAND = 6                        # how far from straight the cut goes, in pixels
 JUMP = 40                       # what it costs a cut to go a pixel aside from one row to the next, as where a hedge stops would be ragged
 LIP = 2                         # how many rows further out than its cell a row's end is, to go as far as the cut does
+UNDER_WIDE, UNDER_HIGH = 18, 9  # how far apart the dark lines under clumps are, at the least, in pixels
+UNDER_LONG = 5                  # how far one goes to each side of its middle, at the most
+UNDER_LEAST = .55               # how much of the hedge's most a clump stands out from what's under it, to have one
+UNDER_ENDS = .4                 # where a line stops, of how much its clump stands out in the middle
+UNDER_CLEAR = 3                 # leaves there have to be over and under a line, in pixels
+UNDER_SHADE = (.25, -.45, -.25) # how much lighter the leaves over a line are, and those under it in the first row and the next, of all there is from dark to light
 CLEAR = 700                     # how unlike what's painted something clear is, where the most that two colours can be is 765
 
 
@@ -105,6 +111,56 @@ def colour(tree, stage, places, shade):
     return coloured
 
 
+def undersides(places):
+    """The dark lines under a few of its clumps of leaves, as trees have: wherever light leaves hang over dark ones the most.  Each goes along the clump's
+    lower edge to both sides, for as long as it stands out there, and up at its ends."""
+    light = {at: value for at, (value, kind) in places.items() if kind == LEAF}
+
+    def soft(x, y):
+        near = [light[at] for at in ((x + i, y + j) for i in range(-2, 3) for j in (-1, 0, 1)) if at in light]
+        return sum(near) / len(near) if len(near) > 9 else None
+
+    drop = {}
+    for x, y in light:
+        if all((x, y + i) in light for i in range(-UNDER_CLEAR, UNDER_CLEAR + 1)):
+            over, under = soft(x, y - 2), soft(x, y + 1)
+            if over is not None and under is not None:
+                drop[x, y] = over - under
+    if not drop:
+        return set()
+    most = sorted(drop.values())[-1 - len(drop) // 200]
+    lines, middles = set(), []
+    for at in sorted(drop, key=lambda at: (-drop[at], at)):
+        if drop[at] < most * UNDER_LEAST:
+            break
+        if any(abs(at[0] - x) < UNDER_WIDE and abs(at[1] - y) < UNDER_HIGH for x, y in middles):
+            continue
+        line = {at}
+        for way in (-1, 1):
+            x, y = at
+            for i in range(UNDER_LONG):
+                ways = [(drop[x + way, y + j] - j * most * (.15 if i > 1 else 0), y + j) for j in (0, -1, 1) if (x + way, y + j) in drop]
+                if not ways or drop[x + way, max(ways)[1]] < drop[at] * UNDER_ENDS:
+                    break
+                x, y = x + way, max(ways)[1]
+                line.add((x, y))
+        if len(line) >= 5:
+            lines |= line
+            middles.append(at)
+    return lines
+
+
+def hang_over(places, lines, shade):
+    """What's over a dark line is lighter, and what's under it in shadow."""
+    low, high = shade[0].get(LEAF, (0, 0))
+    shaded = dict(places)
+    for x, y in lines:
+        for down, more in zip((-1, 1, 2), UNDER_SHADE):
+            if shaded.get((x, y + down), (0, WOOD))[1] == LEAF and (x, y + down) not in lines:
+                shaded[x, y + down] = places[x, y + down][0] + (high - low) * more, LEAF
+    return shaded
+
+
 def difference(one, other):
     if one is None or other is None:
         return 0 if one is other else CLEAR
@@ -160,7 +216,10 @@ def make_stage(job):
     sheet = Image.new("RGBA", (WIDE * TURNS, HIGH))
     outside = 0
     for turn, row in enumerate(rows):
-        row = colour(tree, stage, turn_over(row) if turn % 2 else row, shade)
+        row = turn_over(row) if turn % 2 else row
+        dark = undersides(row)
+        row = colour(tree, stage, hang_over(row, dark, shade), shade)
+        row.update((at, INK) for at in dark)
         lowest, highest = max(y - x / 2 for x, y in row), min(y - x / 2 for x, y in row)
         half = lowest / DOWN / 2
         high = -(highest + half * 2 * DOWN) / UP

@@ -9,6 +9,8 @@ Must be redrawn
 - The inside of a fan in a wall (the user's decision, 2026-12-30; AnimationPlan.txt, step 22). It's seen in a far wall when a
   building's cut open. FanDrawer draws it in code until then. Only its outside is painted. The blades have to come apart
   from the frame, as they turn. Seen from two sides, the north and the west: 1 picture, as the other is it in a mirror.
+- The flower beds, pink and amber, in their first turn. Black lines run over the flowers and the kerb, which the other turns don't have. It's seen in parks.
+  2 pictures.
 
 Only if the user wants it
 -------------------------

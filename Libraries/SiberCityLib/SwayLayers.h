@@ -85,7 +85,10 @@ enum ESwayHold
 	SWH_Plate,		//By its top, and it swings a little along its wall, all in one piece.
 	SWH_Ball,		//By its top, on a wire, and it swings any way.
 	SWH_Plant,		//By its foot, and it bends any way: a small plant in one picture.
-	SWH_PlantPart,	//The upper part of the plant before it, or one of its sides.  It has no picture of its own.
+	SWH_Sapling,	//The same, but it's wood and stiffer.
+	SWH_Flowers,	//A bed of them, which nod each by itself.
+	SWH_Hedge,		//All along its foot, and each end goes with the piece that it meets there.
+	SWH_PlantPart,	//The upper part of the plant before it, or the other end of a hedge.  It has no picture of its own.
 };
 
 
@@ -98,6 +101,7 @@ struct SSwayCorner
 	float32			fLean;			//The same of the trunk's, which bends more the higher it is.
 	float32			fHigh;			//Over the tree's foot, in fine cells.
 	float32			fAcross;		//How far along what holds it, in fine cells, for what's held by a whole side.
+	float32			fShake;			//How much of its leaves' own small movements is seen there, for a hedge.
 };
 
 

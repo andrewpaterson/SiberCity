@@ -23,7 +23,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashMapPrimitiveTemplate.h"
 #include "CityAir.h"
 #include "CityArea.h"
+#include "FlowerBeds.h"
 #include "HangingThings.h"
+#include "HedgePieces.h"
 #include "SmallPlants.h"
 #include "SwayPicture.h"
 
@@ -46,11 +48,13 @@ enum ESwayFrom
 {
 	SWF_Files,		//PaintCity's: a tree's.
 	SWF_Hanging,	//They're cut out of its own pictures by CHangingCutter,
-	SWF_Plant,		//or by CPlantCutter.
+	SWF_Plant,		//by CPlantCutter,
+	SWF_Bed,		//by CFlowerBedCutter,
+	SWF_Hedge,		//or by CHedgeCutter.
 };
 
 
-//Something that the wind moves, in all its turns: a tree in one of its healths, a prop with something that hangs, or a small plant.
+//Something that the wind moves, in all its turns: a tree in one of its healths, a prop with something that hangs, a small plant, a bed of flowers or a piece of a hedge.
 struct SSwayKind
 {
 	uint16			uiProp;		//Its first.
@@ -127,6 +131,7 @@ protected:
 	void			ReadKind(SSwayKind* psKind);
 	void			SetDepths(SSwayKind* psKind, uint8 uiTurn);
 	SFloat32Vec2	GetStir(SInt32Vec3 sPlace);
+	SInt32Vec3		GetHedgeEnd(SInt32Vec3 sCell, SInt32Vec2 sEnd);
 	int32			GetFeltHeight(SInt32Vec3 sCell, int32 iHigh);
 };
 

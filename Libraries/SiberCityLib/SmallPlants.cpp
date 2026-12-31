@@ -24,13 +24,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PLANT_BEND		1.5f	//More than 1, so that it bends more the higher it is.
+#define STAKE_BLUER		8		//A stake's painted blue, and has this much more of it than of red.
+#define STAKE_FOOT		4		//One goes down to these last rows.
 
 
 static const SSmallPlant gasSmallPlants[] =
 {
-	{PR_Weeds,		false,	false},
-	{PR_TallWeeds,	false,	true},
-	{PR_Reeds,		true,	false},
+	//					Hold			Scatter	Halves	Bare
+	{PR_Weeds,			SWH_Plant,		false,	false,	false},
+	{PR_TallWeeds,		SWH_Plant,		false,	true,	false},
+	{PR_Reeds,			SWH_Plant,		true,	false,	false},
+	{PR_SaplingWell,	SWH_Sapling,	false,	false,	false},
+	{PR_SaplingThin,	SWH_Sapling,	false,	false,	false},
+	{PR_SaplingDead,	SWH_Sapling,	false,	false,	true},
 };
 
 
@@ -49,98 +55,135 @@ const SSmallPlant* GetSmallPlant(size uiPlant) { return &gasSmallPlants[uiPlant]
 //////////////////////////////////////////////////////////////////////////
 void CPlantCutter::Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPicture* psPicture, CDepthPicture* pcDepths, SInt32Vec2 sHome)
 {
-	SInt32Vec2	sSize;
-
-	mpcPicture = &psPicture->cColours;
-	mpcDepths = pcDepths;
+	meHold = psPlant->eHold;
 	mbScattered = psPlant->bScattered;
 	mbHalves = psPlant->bHalves;
-	miNearer = (sHome.x + sHome.y) * DEPTH_UNITS;
-	msCorner = GetFineScreenPlace(SInt32Vec3(sHome.x, sHome.y, 0));
-	msCorner += psPicture->sCorner;
-	msMiddle = GetFineScreenPlace(SInt32Vec3(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0));
-	if (!FindSides())
+	if (!Begin(psPicture, pcDepths, sHome))
 	{
 		pcDest->Init(SInt32Vec2(0, 0), SFloat32Vec2(0.0f, 0.0f), 1.0f);
 		return;
 	}
-	sSize.Init(miRight - miLeft, miFoot - miTop);
-	msCorner += SInt32Vec2(miLeft, miTop);
-	msMiddle -= msCorner;
-	mbLong = sSize.y > PLANT_LONG;
-
-	pcDest->Init(sSize, SFloat32Vec2((float32)msMiddle.x, (float32)msMiddle.y), (float32)sSize.y / FINE_HEIGHT);
-	if (!mbHalves)
+	mbLong = GetSize().y > PLANT_LONG;
+	miStakeTop = miFoot;
+	mabStake.Init();
+	if (meHold == SWH_Sapling)
 	{
-		AddLayers(pcDest, false);
-		return;
+		FindStake();
 	}
-	mcHalves.Init(mpcPicture, miLeft, miTop, miRight, miFoot);
-	AddLayers(pcDest, false);
-	AddLayers(pcDest, true);
-	mcHalves.Kill();
+
+	pcDest->Init(GetSize(), SFloat32Vec2((float32)msMiddle.x, (float32)msMiddle.y), (float32)GetSize().y / FINE_HEIGHT);
+	if (mbHalves)
+	{
+		mcHalves.Init(mpcPicture, miLeft, miTop, miRight, miFoot);
+		AddLayers(pcDest, PLP_Plant);
+		AddLayers(pcDest, PLP_Right);
+		mcHalves.Kill();
+	}
+	else
+	{
+		AddLayers(pcDest, PLP_Plant);
+	}
+	if (miStakeTop < miFoot)
+	{
+		AddCard(pcDest, SWH_Still, PLP_Stake);
+	}
+	mabStake.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether something's painted there of the half that's being cut out, or of the plant if it isn't in halves.
+// Whether something's painted there of the part that's being cut out.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPlantCutter::IsIn(int32 x, int32 y, bool bRight) { return (mpcPicture->Get(x, y) != COLOUR_CLEAR) && (!mbHalves || (mcHalves.IsRight(x, y) == bRight)); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The whole plant, or a half of it, on a card that's no larger than it has to be, and its other part if it has one.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPlantCutter::AddLayers(CSwayView* pcDest, bool bRight)
+bool CPlantCutter::IsIn(int32 x, int32 y, int32 iPart)
 {
-	SSwayLayer*	psLayer;
-	SInt32Vec2	sCard;		//Its left and top, from the plant's.
-	SInt32Vec2	sEnd;
-	float32		fHigh;		//In fine cells.
-	float32		fMiddle;
-	int32		iDepth;
-	int32		x;
-	int32		y;
-
-	sCard.Init(miRight - miLeft, miFoot - miTop);
-	sEnd.Init(0, 0);
-	for (y = 0; y < miFoot - miTop; y++)
+	if ((mpcPicture->Get(x, y) == COLOUR_CLEAR) || (IsStake(x, y) != (iPart == PLP_Stake)))
 	{
-		for (x = 0; x < miRight - miLeft; x++)
+		return false;
+	}
+	return !mbHalves || (mcHalves.IsRight(x, y) == (iPart == PLP_Right));
+}
+bool CPlantCutter::IsStake(int32 x, int32 y)
+{
+	return !mabStake.IsEmpty() && (x >= 0) && (y >= 0) && (x < mpcPicture->GetWidth()) && (y < mpcPicture->GetHeight()) && *mabStake.Get((size)y * mpcPicture->GetWidth() + x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's what's blue and joined to what's blue at the foot, with the tie, and any speck that's between two pixels of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantCutter::FindStake(void)
+{
+	CArrayTemplate<int32>	aiJoined;
+	ARGB32					sColour;
+	int32					iWidth;
+	int32					iAt;
+	int32					x;
+	int32					y;
+	int32					i;
+	size					ui;
+
+	iWidth = mpcPicture->GetWidth();
+	mabStake.Resize((size)iWidth * mpcPicture->GetHeight());
+	memset(mabStake.GetData(), 0, mabStake.NumElements() * sizeof(bool));
+	aiJoined.Init();
+	for (iAt = (miFoot - STAKE_FOOT) * iWidth; iAt < miFoot * iWidth; iAt++)
+	{
+		aiJoined.Add(&iAt);
+	}
+	for (ui = 0; ui < aiJoined.NumElements(); ui++)
+	{
+		x = *aiJoined.Get(ui) % iWidth;
+		y = *aiJoined.Get(ui) / iWidth;
+		sColour = mpcPicture->Get(x, y);
+		if ((sColour == COLOUR_CLEAR) || IsStake(x, y) || ((int32)Get8BitBlueColour(sColour) - (int32)Get8BitRedColour(sColour) <= STAKE_BLUER))
 		{
-			if (IsIn(miLeft + x, miTop + y, bRight))
+			continue;
+		}
+		*mabStake.Get((size)y * iWidth + x) = true;
+		miStakeTop = Lesser(miStakeTop, y);
+		for (i = 0; i < 9; i++)
+		{
+			iAt = (Greater(0, y + i / 3 - 1)) * iWidth + Lesser(iWidth - 1, Greater(0, x + i % 3 - 1));
+			aiJoined.Add(&iAt);
+		}
+	}
+	for (y = miStakeTop; y < miFoot; y++)
+	{
+		for (x = miLeft; x < miRight; x++)
+		{
+			if ((mpcPicture->Get(x, y) != COLOUR_CLEAR) && IsStake(x - 1, y) && IsStake(x + 1, y))
 			{
-				sCard.Init(Lesser(sCard.x, x), Lesser(sCard.y, y));
-				sEnd.Init(Greater(sEnd.x, x + 1), Greater(sEnd.y, y + 1));
+				*mabStake.Get((size)y * iWidth + x) = true;
 			}
 		}
 	}
-	if (sEnd.x == 0)
+	aiJoined.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The whole plant, or a half of it, and its other part if it has one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantCutter::AddLayers(CSwayView* pcDest, EPlantPart ePart)
+{
+	SSwayLayer*	psLayer;
+	float32		fHigh;		//In fine cells.
+	float32		fMiddle;
+
+	psLayer = AddCard(pcDest, meHold, ePart);
+	if (psLayer == NULL)
 	{
 		return;
 	}
-
-	psLayer = pcDest->Add(SWH_Plant, sCard, SInt32Vec2(sEnd.x - sCard.x, sEnd.y - sCard.y), msCorner);
-	for (y = sCard.y; y < sEnd.y; y++)
-	{
-		for (x = sCard.x; x < sEnd.x; x++)
-		{
-			iDepth = 0;
-			if (IsIn(miLeft + x, miTop + y, bRight))
-			{
-				iDepth = mpcDepths->Get(miLeft + x, miTop + y) - 1 + miNearer;
-				*psLayer->masPixels.Get((size)(y - sCard.y) * psLayer->sSize.x + x - sCard.x) = mpcPicture->Get(miLeft + x, miTop + y);
-			}
-			psLayer->maiDepths.Add(&iDepth);
-		}
-	}
 	SetCorners(psLayer);
 	fHigh = pcDest->GetHigh();
-	fMiddle = mbHalves ? ((float32)(sCard.x + sEnd.x) / 2.0f - (float32)msMiddle.x) * PATTERN_SIZE / CELL_HALF_WIDTH / 2.0f : 0.0f;
+	fMiddle = mbHalves ? ((float32)psLayer->sCard.x + (float32)psLayer->sSize.x / 2.0f - (float32)msMiddle.x) * PATTERN_SIZE / CELL_HALF_WIDTH / 2.0f : 0.0f;
 	psLayer->sMiddle.Init(fMiddle, -fMiddle, mbLong ? fHigh / 2.0f : fHigh);
 	if (mbLong)
 	{
@@ -153,39 +196,8 @@ void CPlantCutter::AddLayers(CSwayView* pcDest, bool bRight)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// False if there's nothing on the picture.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CPlantCutter::FindSides(void)
-{
-	int32	x;
-	int32	y;
-
-	miTop = mpcPicture->GetHeight();
-	miFoot = 0;
-	miLeft = mpcPicture->GetWidth();
-	miRight = 0;
-	for (y = 0; y < mpcPicture->GetHeight(); y++)
-	{
-		for (x = 0; x < mpcPicture->GetWidth(); x++)
-		{
-			if (mpcPicture->Get(x, y) != COLOUR_CLEAR)
-			{
-				miTop = Lesser(miTop, y);
-				miFoot = Greater(miFoot, y + 1);
-				miLeft = Lesser(miLeft, x);
-				miRight = Greater(miRight, x + 1);
-			}
-		}
-	}
-	return miFoot > 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The row that it bends from.  Stalks at the sides of a game cell come up farther up the screen than those in its middle, so it's the row that they do in on
-// average.  It's one row for all of them, as stalks a pixel wide would break up if those next to each other bent from different ones.
+// average.  It's one row for all of them, as stalks a pixel wide would break up if those next to each other bent from different ones.  A sapling is held by its stake.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CPlantCutter::FindBend(void)
@@ -197,7 +209,7 @@ int32 CPlantCutter::FindBend(void)
 
 	if (!mbScattered)
 	{
-		return miFoot;
+		return miStakeTop;
 	}
 	iColumns = 0;
 	iFeet = 0;
