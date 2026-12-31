@@ -1,6 +1,7 @@
-Status: in progress 2026-12-31. Steps 1 to 15 are built: the trees, and weeds and reeds. Steps 16 to 20, the other small plants and grass, and 21, two more trees, are planned
-Next: step 16, the small shrubs, once the user has seen the films of the weeds and reeds
-Waiting on the user: a look at films 24, 26 and 27 in ~/tmp/sibercity-animation, and a go-ahead for step 16. Later, which way the grass moves, after step 18's film
+Status: in progress 2026-12-31. Steps 1 to 16 are built: the trees, weeds, reeds and small shrubs. Steps 17 to 20, the other small plants and grass, and 21, two more trees, are planned
+Next: step 17, saplings, flower beds and hedges, once the user has seen the films of the shrubs
+Waiting on the user: a look at films 28 to 31 in ~/tmp/sibercity-animation, whether the shrubs keep their own pictures, and a go-ahead for step 17
+and for step 21. Later, which way the grass moves, after step 18's film
 
 SiberCity: trees in layers that blow in the wind
 ================================================
@@ -71,8 +72,7 @@ them. What's below has one picture and stands still. With no wind each must be a
      and dying shrubs are 35 or 36, and the one in flower is 30 and stays whole. The 32 is a guess, and step 16's film shows whether it's right.
    - The picture isn't cut. Each part has a spring, and what's between two parts moves by some of both, so no holes open.
    - It's a new ESwayHold. A trunk won't do, as it only leans when its branches pull it, and a weed has none.
-   - The card is cut out of the prop's own picture when it's first seen, as washing is, so there are no new pictures. A planter and its earth stay still: that
-     part is built with step 16, which has the first.
+   - The card is cut out of the prop's own picture when it's first seen, as washing is, so there are no new pictures. A planter and its earth stay still.
    - The springs are quicker than a tree's, with a ripple so that its blades don't all go together.
    - It's made for hundreds on a screen, where CAreaSways was made for some 20 trees. FindSway looks through all of them for each one that's shown, so
      they're found by their place instead. Asking for the air takes next to nothing beside the drawing, so that's as it was.
@@ -88,6 +88,9 @@ them. What's below has one picture and stands still. With no wind each must be a
    - They're tried with their own pictures first, in one part or two as in step 14, with their leaves shaking. A film is shown to the user.
    - If that looks like a cut-out that rocks, TreeBuilder draws them in about 4 layers, as it did the viburnum. Those are new pictures, to one scale with
      the rest, and take the place of the painted ones.
+   BUILT 2026-12-31 with their own pictures. The films are 28 to 31 in ~/tmp/sibercity-animation, and the user hasn't said yet whether that's good enough.
+   - A bush (SWH_Bush) is stiffer than a weed and hardly leans. Its leaves shake, and those 8 pixels from each other don't go together.
+   - CPlantPot tells the planter's shrub from its box by their colours. What the shrub hides of the box is made up from what's seen of its edges and earth.
 17. Saplings, flower beds and hedges. A film is shown to the user.
    - A sapling bends from its foot and its stake stays still. The dead one moves less.
    - In a flower bed the flowers nod, and the kerb and the earth stay still.

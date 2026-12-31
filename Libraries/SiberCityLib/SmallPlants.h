@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropPictures.h"
 #include "SwayLayers.h"
 #include "PlantHalves.h"
+#include "PlantPot.h"
 
 
 #define PLANT_LONG		46		//Pixels: as high as a person.  What's longer has a lower and an upper part.
@@ -37,6 +38,8 @@ struct SSmallPlant
 	bool	bBush;			//It's as wide as it's high, and not blades or stalks.
 	bool	bScattered;		//It's stalks that come up all over its game cell, and not out of one place.
 	bool	bHalves;		//It's cut down its middle, between its stems, and each half bends by itself.
+	bool	bPot;			//It's in a box of earth, which stays still.
+	bool	bBare;			//It has no leaves for the wind to catch, so it goes half as far.
 };
 
 
@@ -51,14 +54,19 @@ protected:
 	CColourPicture*	mpcPicture;		//Not held.
 	CDepthPicture*	mpcDepths;
 	CPlantHalves	mcHalves;
+	CPlantPot		mcPot;
 	bool			mbScattered;
 	bool			mbHalves;
+	bool			mbPot;
+	bool			mbBush;
 	bool			mbLong;
 	bool			mbWide;
 	int32			miNearer;		//How much nearer than its picture says it is, for where it is in its game cell.
-	SInt32Vec2		msCorner;		//What's painted of the picture's, from the game cell's, on the screen.
+	SInt32Vec2		msFrom;			//What's painted of the picture begins here, and
+	SInt32Vec2		msSize;			//is this large: the plant, and its box if it's in one.
+	SInt32Vec2		msCorner;		//Where that is from the game cell's corner, on the screen.
 	SInt32Vec2		msMiddle;		//The game cell's middle, from there.
-	int32			miTop;			//The rows that it goes from and
+	int32			miTop;			//The rows that the plant goes from and
 	int32			miFoot;			//to, which is the one under it.
 	int32			miLeft;
 	int32			miRight;
@@ -67,8 +75,10 @@ public:
 	void	Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPicture* psPicture, CDepthPicture* pcDepths, SInt32Vec2 sHome);
 
 protected:
+	bool	IsPlant(int32 x, int32 y);
 	bool	FindSides(void);
 	bool	IsIn(int32 x, int32 y, bool bRight);
+	void	AddPot(CSwayView* pcDest);
 	void	AddLayers(CSwayView* pcDest, bool bRight);
 	int32	FindBend(void);
 	void	SetCorners(SSwayLayer* psLayer);

@@ -97,7 +97,7 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 	}
 	for (ui = 0; ui < NumSmallPlants(); ui++)
 	{
-		AddKind(GetSmallPlant(ui)->uiProp, false, SWF_Plant, ui, 1);
+		AddKind(GetSmallPlant(ui)->uiProp, GetSmallPlant(ui)->bBare, SWF_Plant, ui, 1);
 	}
 }
 

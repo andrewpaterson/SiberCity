@@ -555,6 +555,9 @@
     <ClCompile Include="PlantHalves.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="PlantPot.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SmallPlants.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1203,6 +1206,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PlantHalves.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantPot.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SmallPlants.h">

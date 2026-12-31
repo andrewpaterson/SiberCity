@@ -36,7 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_TREES		24
 #define SWAYS_HEALTHS	5
 #define SWAYS_HANGING	13
-#define SWAYS_PLANTS	3
+#define SWAYS_PLANTS	8
 #define SWAYS_CITY		160
 #define SWAYS_AREA_WIDE	400
 #define SWAYS_AREA_HIGH	300

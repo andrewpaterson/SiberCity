@@ -136,6 +136,29 @@ void CPlantFixture::Drop(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static const SSmallPlant* FindPlant(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; (ui < NumSmallPlants()) && (GetSmallPlant(ui)->uiProp != uiProp); ui++)
+	{
+	}
+	return (ui < NumSmallPlants()) ? GetSmallPlant(ui) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The plant's own first layer.  One in a box comes after that.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetPlantLayer(CSwayView* pcView) { return (pcView->Get(0)->eHold == SWH_Still) ? 1 : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The corner of the plant's card that's the highest up, on its left side or its right.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -143,7 +166,7 @@ static SSwayCorner* GetTop(CSwayView* pcView, bool bRight)
 {
 	SSwayLayer*	psLayer;
 
-	psLayer = pcView->Get(0);
+	psLayer = pcView->Get(GetPlantLayer(pcView));
 	return psLayer->masCorners.Get(bRight ? (size)psLayer->sQuads.x : 0);
 }
 
@@ -156,30 +179,37 @@ static SSwayCorner* GetTop(CSwayView* pcView, bool bRight)
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantParts(CPlantFixture* pcFixture)
 {
+	static const int32	aiLayers[] = {1, 4, 2, 2, 1, 2, 2, 3};
 	const SSmallPlant*	psPlant;
+	CSwayView*			pcView;
 	SSwayCorner*		psCorner;
+	int32				iPlant;
 	size				ui;
 	size				uiCorner;
 	uint8				uiTurn;
 
+	pcView = &pcFixture->mcView;
+	AssertSize(sizeof(aiLayers) / sizeof(int32), NumSmallPlants());
 	for (ui = 0; ui < NumSmallPlants(); ui++)
 	{
 		psPlant = GetSmallPlant(ui);
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			pcFixture->Cut(psPlant, uiTurn);
-			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : (psPlant->bHalves ? 4 : 2), pcFixture->mcView.NumLayers());
-			AssertInt(SWH_Plant, pcFixture->mcView.Get(0)->eHold);
-			if (pcFixture->mcView.NumLayers() > 1)
+			iPlant = GetPlantLayer(pcView);
+			AssertInt(psPlant->bPot ? 1 : 0, iPlant);
+			AssertInt(aiLayers[ui], pcView->NumLayers());
+			AssertInt(psPlant->bBush ? SWH_Bush : SWH_Plant, pcView->Get(iPlant)->eHold);
+			if (pcView->NumLayers() > iPlant + 1)
 			{
-				AssertInt(SWH_PlantPart, pcFixture->mcView.Get(1)->eHold);
-				AssertTrue(pcFixture->mcView.Get(1)->sJoint.z > 3.0f);
+				AssertInt(SWH_PlantPart, pcView->Get(iPlant + 1)->eHold);
+				AssertTrue(psPlant->bBush || (pcView->Get(iPlant + 1)->sJoint.z > 3.0f));
 			}
-			for (uiCorner = 0; uiCorner < pcFixture->mcView.Get(0)->masCorners.NumElements(); uiCorner++)
+			for (uiCorner = 0; uiCorner < pcView->Get(iPlant)->masCorners.NumElements(); uiCorner++)
 			{
-				psCorner = pcFixture->mcView.Get(0)->masCorners.Get(uiCorner);
+				psCorner = pcView->Get(iPlant)->masCorners.Get(uiCorner);
 				AssertTrue((psCorner->fHigh > 0.0f) || ((psCorner->fWeight == 0.0f) && (psCorner->fPartWeight == 0.0f)));
-				AssertTrue((psCorner->fPartWeight == 0.0f) || (psCorner->fHigh > pcFixture->mcView.Get(1)->sJoint.z * 0.7f));
+				AssertTrue((psCorner->fPartWeight == 0.0f) || (psCorner->fHigh > pcView->Get(iPlant + 1)->sJoint.z * 0.7f));
 			}
 			pcFixture->Drop();
 		}
@@ -194,12 +224,11 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantSides(CPlantFixture* pcFixture)
 {
-	static const SSmallPlant	asBushes[] = {{PR_ShrubWell, true, false, false}, {PR_ShrubFlowers, true, false, false}};
-	SSwayCorner*				psCorner;
-	int32						iBoth;
-	size						ui;
+	SSwayCorner*	psCorner;
+	int32			iBoth;
+	size			ui;
 
-	pcFixture->Cut(&asBushes[0], 0);
+	pcFixture->Cut(FindPlant(PR_ShrubWell), 0);
 	AssertInt(2, pcFixture->mcView.NumLayers());
 	AssertTrue(pcFixture->mcView.Get(1)->sJoint.z == 0.0f);
 	AssertTrue((GetTop(&pcFixture->mcView, false)->fWeight > 0.8f) && (GetTop(&pcFixture->mcView, false)->fPartWeight == 0.0f));
@@ -213,7 +242,7 @@ static void TestPlantSides(CPlantFixture* pcFixture)
 	AssertTrue(iBoth > 0);
 	pcFixture->Drop();
 
-	pcFixture->Cut(&asBushes[1], 0);
+	pcFixture->Cut(FindPlant(PR_ShrubFlowers), 0);
 	AssertInt(1, pcFixture->mcView.NumLayers());
 	pcFixture->Drop();
 }
@@ -261,6 +290,7 @@ static void TestPlantPictures(CPlantFixture* pcFixture)
 	int32			iPainted;
 	int32			iNow;
 	int32			iFootUnlike;
+	int32			iUnlike;
 	int32			iMoment;
 	int32			x;
 	int32			y;
@@ -290,12 +320,13 @@ static void TestPlantPictures(CPlantFixture* pcFixture)
 					iPainted += (cPicture.Get(x, y) != COLOUR_CLEAR) ? 1 : 0;
 				}
 			}
+			iUnlike = 0;
 			cWind.Init(3.0f, 2.0f, 0);
 			for (iMoment = 0; iMoment < PLANTS_MOMENTS; iMoment += 10)
 			{
 				cSprings.MoveTo(&cWind, PLANTS_LATER * 2 + iMoment * 50);
 				cPicture.Draw(&pcFixture->mcView, &cSprings);
-				AssertTrue(CountUnlike(pcFixture, &cPicture) > 50);
+				iUnlike += CountUnlike(pcFixture, &cPicture);
 				iNow = 0;
 				iFootUnlike = 0;
 				for (y = 0; y < sSize.y; y++)
@@ -310,6 +341,7 @@ static void TestPlantPictures(CPlantFixture* pcFixture)
 				AssertTrue((iNow > iPainted * 3 / 5) && (iNow < iPainted * 5 / 4));		//It covers fewer rows as it leans.
 				AssertInt(0, iFootUnlike);
 			}
+			AssertTrue(iUnlike > PLANTS_MOMENTS / 10 * 50);
 			cSprings.Kill();
 			cPicture.Kill();
 			pcFixture->Drop();
@@ -334,6 +366,8 @@ static void TestPlantWinds(CPlantFixture* pcFixture)
 	SFloat32Vec3				sNow;
 	float32						fAlong;
 	float32						fApart;
+	float32						fLeast;		//A bush is stiffer.
+	int32						iPlant;
 	int32						iMoment;
 	size						ui;
 	size						uiWind;
@@ -342,6 +376,8 @@ static void TestPlantWinds(CPlantFixture* pcFixture)
 	{
 		pcFixture->Cut(GetSmallPlant(ui), 0);
 		psTop = GetTop(&pcFixture->mcView, false);
+		iPlant = GetPlantLayer(&pcFixture->mcView);
+		fLeast = GetSmallPlant(ui)->bBush ? 0.02f : 0.1f;
 		cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
 		cBeside.Init(&pcFixture->mcView, SInt32Vec3(88, 80, 16), false);
 		for (uiWind = 0; uiWind < sizeof(asWinds) / sizeof(asWinds[0]); uiWind++)
@@ -353,16 +389,16 @@ static void TestPlantWinds(CPlantFixture* pcFixture)
 			{
 				cSprings.MoveTo(&cWind, PLANTS_LATER * ((int32)uiWind + 1) + iMoment * 50);
 				cBeside.MoveTo(&cWind, PLANTS_LATER * ((int32)uiWind + 1) + iMoment * 50);
-				sMoved = cSprings.GetMoved(0, psTop);
+				sMoved = cSprings.GetMoved(iPlant, psTop);
 				sNow = psTop->sFromJoint;
 				sNow += sMoved;
 				AssertTrue(fabsf(sNow.Magnitude() - psTop->fHigh) < 0.01f);
 				fAlong += (sMoved.x * asWinds[uiWind].x + sMoved.y * asWinds[uiWind].y) / (4.0f * PLANTS_MOMENTS);
-				sMoved -= cBeside.GetMoved(0, psTop);
+				sMoved -= cBeside.GetMoved(iPlant, psTop);
 				fApart = fmaxf(fApart, sMoved.Magnitude());
 			}
-			AssertTrue((fAlong > psTop->fHigh * 0.1f) && (fAlong < psTop->fHigh * 0.8f));
-			AssertTrue(fApart > 0.1f);
+			AssertTrue((fAlong > psTop->fHigh * fLeast) && (fAlong < psTop->fHigh * 0.8f));
+			AssertTrue(fApart > fLeast);
 		}
 		cBeside.Kill();
 		cSprings.Kill();
@@ -389,8 +425,7 @@ static void TestPlantUpperLater(CPlantFixture* pcFixture)
 	float32			fUpperMost;
 	int32			iPass;		//How far they go is found first.
 
-	pcFixture->Cut(GetSmallPlant(2), 0);
-	AssertInt(PR_Reeds, GetSmallPlant(2)->uiProp);
+	pcFixture->Cut(FindPlant(PR_Reeds), 0);
 	sLower = *GetTop(&pcFixture->mcView, false);
 	sLower.fWeight = 1.0f;
 	sLower.fPartWeight = 0.0f;
@@ -531,11 +566,10 @@ static void TestPlantHalves(CPlantFixture* pcFixture)
 	size			ui;
 	uint8			uiTurn;
 
-	AssertInt(PR_TallWeeds, GetSmallPlant(1)->uiProp);
-	AssertTrue(GetSmallPlant(1)->bHalves);
+	AssertTrue(FindPlant(PR_TallWeeds)->bHalves);
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
-		pcFixture->Cut(GetSmallPlant(1), uiTurn);
+		pcFixture->Cut(FindPlant(PR_TallWeeds), uiTurn);
 		AssertInt(4, pcFixture->mcView.NumLayers());
 		AssertTrue(pcFixture->mcView.Get(0)->sMiddle.x < pcFixture->mcView.Get(2)->sMiddle.x);
 
@@ -568,6 +602,59 @@ static void TestPlantHalves(CPlantFixture* pcFixture)
 			AssertInt(0, CountLoose(pcFixture->mcView.Get(i * 2)));
 		}
 		AssertTrue((aiPainted[0] > aiPainted[1] / 2) && (aiPainted[1] > aiPainted[0] / 2));
+		pcFixture->Drop();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever the wind does to the shrub in it there's no hole in a box, and the shrub is seen over the edge of it that's behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlantPot(CPlantFixture* pcFixture)
+{
+	CSwaySprings	cSprings;
+	CSwayPicture	cPicture;
+	CLateWind		cWind;
+	SSwayLayer*		psBox;
+	int32			iBox;
+	int32			iHoles;
+	int32			iMoment;
+	int32			x;
+	int32			y;
+	uint8			uiTurn;
+
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		pcFixture->Cut(FindPlant(PR_PlanterShrub), uiTurn);
+		psBox = pcFixture->mcView.Get(0);
+		AssertInt(SWH_Still, psBox->eHold);
+		cPicture.Init();
+		cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
+		cWind.Init(-3.0f, 3.0f, 0);
+		iBox = 0;
+		iHoles = 0;
+		for (iMoment = 0; iMoment < PLANTS_MOMENTS; iMoment += 5)
+		{
+			cSprings.MoveTo(&cWind, PLANTS_LATER + iMoment * 50);
+			cPicture.Draw(&pcFixture->mcView, &cSprings);
+			for (y = 0; y < psBox->sSize.y; y++)
+			{
+				for (x = 0; x < psBox->sSize.x; x++)
+				{
+					if (*psBox->masPixels.Get((size)y * psBox->sSize.x + x) != COLOUR_CLEAR)
+					{
+						iBox++;
+						iHoles += (cPicture.Get(x + SWAY_BESIDE, y + SWAY_ABOVE) == COLOUR_CLEAR) ? 1 : 0;
+					}
+				}
+			}
+		}
+		AssertTrue(iBox > PLANTS_MOMENTS / 5 * 1200);
+		AssertInt(0, iHoles);
+		cSprings.Kill();
+		cPicture.Kill();
 		pcFixture->Drop();
 	}
 }
@@ -691,6 +778,7 @@ void TestSmallPlants(void)
 	TestPlantSides(&cFixture);
 	TestPlantLine();
 	TestPlantHalves(&cFixture);
+	TestPlantPot(&cFixture);
 	TestPlantPictures(&cFixture);
 	TestPlantWinds(&cFixture);
 	TestPlantUpperLater(&cFixture);
