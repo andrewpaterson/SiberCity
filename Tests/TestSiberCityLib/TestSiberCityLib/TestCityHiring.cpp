@@ -102,8 +102,8 @@ static void CheckMoved(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPos
 	iFarthest = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		bAlone = pcPeople->FindMove(uiWho) != NULL;
-		uiHome = bAlone ? pcPeople->GetMoveTo(uiWho) : pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
+		bAlone = pcPeople->GetCouples()->FindMove(uiWho) != NULL;
+		uiHome = bAlone ? pcPeople->GetCouples()->GetMoveTo(uiWho) : pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
 		if (uiHome == *pauiHomes->Get(uiWho))
 		{
 			continue;
@@ -208,7 +208,7 @@ static void TestFilledFromAfar(CCityBehaviour* pcPeople)
 	{
 		uiHeld = pcPeople->GetPerson(ui)->uiPost;
 		auiPosts.Add(&uiHeld);
-		uiHeld = (pcPeople->FindMove(ui) != NULL) ? pcPeople->GetMoveTo(ui) : pcPeople->GetHouseholdOf(ui)->uiDwelling;
+		uiHeld = (pcPeople->GetCouples()->FindMove(ui) != NULL) ? pcPeople->GetCouples()->GetMoveTo(ui) : pcPeople->GetHouseholdOf(ui)->uiDwelling;
 		auiHomes.Add(&uiHeld);
 	}
 	iFilled = 0;

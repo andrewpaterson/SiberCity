@@ -164,7 +164,7 @@ static void LookAtGone(CCityBehaviour* pcPeople, STestHurts* psSeen)
 			psSeen->iWrongHomes += (pcPeople->HasHome(uiWho) || (pcPeople->GetVisitors()->Find(uiWho) != NULL)) ? 0 : 1;
 			continue;
 		}
-		psSeen->iWrongGone += (pcPeople->HasHome(uiWho) || (psPerson->uiPost != BEHAVIOUR_NONE) || (pcPeople->GetPartner(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
+		psSeen->iWrongGone += (pcPeople->HasHome(uiWho) || (psPerson->uiPost != BEHAVIOUR_NONE) || (pcPeople->GetCouples()->GetPartner(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
 		if (pcPeople->IsGone(uiWho))
 		{
 			psSeen->iWrongGone += (pcPeople->GetWalkers()->IsWalking(uiWho) || !pcPeople->GetSteps()->IsFree(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) != CITY_PLACE_INSIDE)) ? 1 : 0;

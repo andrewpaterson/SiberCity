@@ -55,7 +55,7 @@ static bool IsAlone(CCityBehaviour* pcPeople, uint16 uiWho, bool bForTwo)
 	SHousehold*	psHousehold;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
-	if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (psHousehold->uiPeople != 1) || (psHousehold->uiWeeksOwed != 0) || (pcPeople->GetPartner(uiWho) != BEHAVIOUR_NONE) || (pcPeople->FindMove(uiWho) != NULL) || pcPeople->IsLetByBed(psHousehold->uiDwelling))
+	if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (psHousehold->uiPeople != 1) || (psHousehold->uiWeeksOwed != 0) || (pcPeople->GetCouples()->GetPartner(uiWho) != BEHAVIOUR_NONE) || (pcPeople->GetCouples()->FindMove(uiWho) != NULL) || pcPeople->IsLetByBed(psHousehold->uiDwelling))
 	{
 		return false;
 	}
@@ -92,9 +92,9 @@ static void BeginCouples(CCityBehaviour* pcPeople, CArrayTemplate<SFollowed>* pa
 	uint16		uiGuest;
 	size		ui;
 
-	for (ui = 0; (ui < pcPeople->NumCouples()) && (pasFollowed->NumElements() < COUPLES_MADE); ui++)
+	for (ui = 0; (ui < pcPeople->GetCouples()->Num()) && (pasFollowed->NumElements() < COUPLES_MADE); ui++)
 	{
-		psCouple = pcPeople->GetCouple(ui);
+		psCouple = pcPeople->GetCouples()->Get(ui);
 		if (pcPeople->GetHouseholdOf(psCouple->uiWho)->uiWeeksOwed != 0)
 		{
 			continue;
@@ -122,8 +122,8 @@ static void BeginCouples(CCityBehaviour* pcPeople, CArrayTemplate<SFollowed>* pa
 		}
 		pcPeople->GetTies()->Add(uiHost, uiGuest, CTI_Partner, 95, CTR_TimeTogether, 0);
 		pcPeople->GetTies()->Add(uiGuest, uiHost, CTI_Partner, 95, CTR_TimeTogether, 0);
-		pcPeople->AddCouple(uiHost, uiGuest, CU_GoingOut);
-		pcPeople->FindCouple(uiHost)->uiSince = (uint16)(pcPeople->GetDay() - COUPLES_WEEK);
+		pcPeople->GetCouples()->Add(uiHost, uiGuest, CU_GoingOut);
+		pcPeople->GetCouples()->Find(uiHost)->uiSince = (uint16)(pcPeople->GetDay() - COUPLES_WEEK);
 		sFollowed.uiWho = uiHost;
 		sFollowed.uiOther = uiGuest;
 		sFollowed.bParts = false;

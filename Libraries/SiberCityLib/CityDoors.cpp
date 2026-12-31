@@ -193,7 +193,7 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return KD_Partner;
 	}
-	uiTo = GetMoveTo(uiWho);
+	uiTo = GetCouples()->GetMoveTo(uiWho);
 	return ((uiTo != BEHAVIOUR_NONE) && (GetArea(uiTo)->uiHome == uiUnit)) ? KD_MovesIn : KD_Not;
 }
 
@@ -210,7 +210,7 @@ uint16 CCityBehaviour::GetOtherOfCouple(uint16 uiWho)
 {
 	SCouple*	psCouple;
 
-	psCouple = FindCouple(uiWho);
+	psCouple = GetCouples()->Find(uiWho);
 	if (psCouple == NULL)
 	{
 		return BEHAVIOUR_NONE;
@@ -248,7 +248,7 @@ void CCityBehaviour::FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDe
 
 	uiWork = GetUnitOfWork(uiWho);
 	uiOther = GetOtherOfCouple(uiWho);
-	uiTo = GetMoveTo(uiWho);
+	uiTo = GetCouples()->GetMoveTo(uiWho);
 	AddKnownDoor(GetHomeArea(uiWho)->uiHome, pauiDest);
 	AddKnownDoor(mcCodes.GetOuter(GetHomeArea(uiWho)->uiHome), pauiDest);
 	AddKnownDoor(uiWork, pauiDest);

@@ -153,7 +153,7 @@ void CCityBehaviour::MakeAppointment(uint16 uiWho)
 	uint8	uiFirst;
 	uint8	ui;
 
-	if (!MayMeet(uiWho) || SettleToMeet(uiWho, GetPartner(uiWho)) || SettleToMeet(uiWho, FindNearestToPair(uiWho)))
+	if (!MayMeet(uiWho) || SettleToMeet(uiWho, GetCouples()->GetPartner(uiWho)) || SettleToMeet(uiWho, FindNearestToPair(uiWho)))
 	{
 		return;
 	}
@@ -188,7 +188,7 @@ uint16 CCityBehaviour::FindNearestToPair(uint16 uiWho)
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
 		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
-		if ((uiOther == BEHAVIOUR_NONE) || !MayMeet(uiOther) || !MayBeCouple(uiWho, uiOther))
+		if ((uiOther == BEHAVIOUR_NONE) || !MayMeet(uiOther) || !GetCouples()->MayBe(uiWho, uiOther))
 		{
 			continue;
 		}

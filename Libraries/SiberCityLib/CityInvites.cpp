@@ -129,7 +129,7 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	}
 	uiShop = (bAtHome || (uiTask == PTA_Stroll)) ? (uint16)BEHAVIOUR_NONE : mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiGoing = 0;
-	uiOther = GetPartner(uiWho);
+	uiOther = GetCouples()->GetPartner(uiWho);
 	if ((uiOther != BEHAVIOUR_NONE) && !bAtHome)
 	{
 		uiGoing = (uint16)(Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0);

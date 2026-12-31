@@ -291,7 +291,7 @@ void CCityFounding::AddTies(CPeoplePlan* pcPlan)
 		psHousehold = pcPlan->GetHousehold(ui);
 		if (psHousehold->bPartners)
 		{
-			mpcPeople->AddCouple(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1), CU_Together);
+			mpcPeople->GetCouples()->Add(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1), CU_Together);
 		}
 		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
 		{

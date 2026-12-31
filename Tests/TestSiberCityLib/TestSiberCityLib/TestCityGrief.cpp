@@ -75,7 +75,7 @@ static uint16 DieNext(CCityBehaviour* pcPeople, uint16* puiNext)
 	for (; *puiNext < pcPeople->NumWhos(); (*puiNext)++)
 	{
 		uiWho = *puiNext;
-		if ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (pcPeople->GetPartner(uiWho) != BEHAVIOUR_NONE) && pcPeople->HasHome(uiWho) &&
+		if ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (pcPeople->GetCouples()->GetPartner(uiWho) != BEHAVIOUR_NONE) && pcPeople->HasHome(uiWho) &&
 			(pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->uiPeople > 2) && pcPeople->GetHurt()->GoDown(uiWho, HB_Illness))
 		{
 			pcPeople->GetHurt()->Find(uiWho)->uiUntil = pcPeople->GetNow();

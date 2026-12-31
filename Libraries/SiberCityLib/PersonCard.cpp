@@ -807,22 +807,22 @@ void CPersonCard::FindPartner(CCityBehaviour* pcPeople)
 	SMove*		psMove;
 	uint16		uiPartner;
 
-	psMove = pcPeople->FindMove(uiWho);
-	uiPartner = pcPeople->GetPartner(uiWho);
+	psMove = pcPeople->GetCouples()->FindMove(uiWho);
+	uiPartner = pcPeople->GetCouples()->GetPartner(uiWho);
 	if (psMove != NULL)
 	{
 		cPartner.AddPhrase((psMove->uiWith != BEHAVIOUR_NONE) ? "Moving in with ~" : "Moving out", pcPeople, psMove->uiWith);
 	}
 	else if ((uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold))
 	{
-		psCouple = pcPeople->FindCouple(uiWho);
-		if (pcPeople->FindMove(uiPartner) != NULL)
+		psCouple = pcPeople->GetCouples()->Find(uiWho);
+		if (pcPeople->GetCouples()->FindMove(uiPartner) != NULL)
 		{
 			cPartner.AddPhrase("~ is moving in with them", pcPeople, uiPartner);
 		}
 		else
 		{
-			cPartner.AddPhrase(((psCouple != NULL) && pcPeople->IsLookingForHome(psCouple)) ? "Looking for a place with ~" : "Going out with ~", pcPeople, uiPartner);
+			cPartner.AddPhrase(((psCouple != NULL) && pcPeople->GetCouples()->IsLookingForHome(psCouple)) ? "Looking for a place with ~" : "Going out with ~", pcPeople, uiPartner);
 		}
 	}
 }

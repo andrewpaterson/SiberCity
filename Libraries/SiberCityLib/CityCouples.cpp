@@ -55,7 +55,7 @@ bool CCityBehaviour::HasPartnerHere(uint16 uiWho)
 {
 	uint16	uiPartner;
 
-	uiPartner = GetPartner(uiWho);
+	uiPartner = GetCouples()->GetPartner(uiWho);
 	return (uiPartner != BEHAVIOUR_NONE) && (GetPerson(uiPartner)->uiHousehold == GetPerson(uiWho)->uiHousehold);
 }
 

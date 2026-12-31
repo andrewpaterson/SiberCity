@@ -168,7 +168,7 @@ bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pa
 		uiDwelling = *pauiHomes->Get(uiHome);
 		if (!bAll)
 		{
-			AddMove(uiWho, BEHAVIOUR_NONE, uiDwelling);
+			GetCouples()->AddMove(uiWho, BEHAVIOUR_NONE, uiDwelling);
 		}
 		else if (!MoveTo(GetPerson(uiWho)->uiHousehold, uiDwelling))
 		{
@@ -203,21 +203,21 @@ bool CCityBehaviour::MayMoveForWork(uint16 uiWho, bool* pbAll)
 	uint16		uiPartner;
 
 	psHousehold = GetHouseholdOf(uiWho);
-	uiPartner = GetPartner(uiWho);
+	uiPartner = GetCouples()->GetPartner(uiWho);
 	*pbAll = !IsLetByBed(psHousehold->uiDwelling) && ((psHousehold->uiPeople > 1) || (psHousehold->uiWeeksOwed != 0));
 	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 	{
-		if (FindMove(uiOther) != NULL)
+		if (GetCouples()->FindMove(uiOther) != NULL)
 		{
 			return false;
 		}
 		*pbAll = *pbAll && !IsJob(uiOther) && !IsBusyAtHome(uiOther);
 	}
-	if (IsPromised(psHousehold->uiDwelling) || IsWorkTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_EatLunch))
+	if (GetCouples()->IsPromised(psHousehold->uiDwelling) || IsWorkTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_EatLunch))
 	{
 		return false;
 	}
-	return *pbAll || ((psHousehold->uiWeeksOwed == 0) && ((uiPartner == BEHAVIOUR_NONE) || (GetPerson(uiPartner)->uiHousehold != GetPerson(uiWho)->uiHousehold)) && (CountMovers(uiWho) == 1));
+	return *pbAll || ((psHousehold->uiWeeksOwed == 0) && ((uiPartner == BEHAVIOUR_NONE) || (GetPerson(uiPartner)->uiHousehold != GetPerson(uiWho)->uiHousehold)) && (GetCouples()->CountMovers(uiWho) == 1));
 }
 
 
