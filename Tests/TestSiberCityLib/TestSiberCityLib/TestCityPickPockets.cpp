@@ -39,7 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_PICK_SEEN		12		//Game cells around that are watched.
 #define TEST_PICKS			24
 #define TEST_PICK_ANOTHER	10		//Minutes from one until the next is looked for.
-#define TEST_PICK_FAR		2		//Game cells between the two when it's done, and what both may have walked since.
+#define TEST_PICK_FAR		5		//Game cells that anybody walks in the minutes that are near enough (TIE_NEARBY).
 #define TEST_SLIPS			12
 #define TEST_SLIP_TRIES		240		//Minutes in which so many are found aboard or on a platform.
 #define TEST_SLIP_MOST		30		//Minutes until they're off, however far apart the stops are.
@@ -63,7 +63,8 @@ struct STestPicks
 	int32	iTaken;		//and those that lost something.
 	int32	iNoticed;	//At once.
 	int32	iWeapons;	//Taken.
-	int32	iWrong;		//Whoever oughtn't to be robbed, or to rob, or the two too far apart for it.
+	int32	iWrong;		//Whoever oughtn't to be robbed, or to rob,
+	int32	iFar;		//or the two too far apart for it, by where the city has them.
 };
 
 
@@ -83,11 +84,12 @@ static SInt32Vec2 GetCellOf(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many weapons somebody owns that aren't with their own household's things.
+// How many weapons somebody has stolen.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountWeaponsStolen(CCityBehaviour* pcPeople)
+static int32 CountWeaponsStolen(CCityBehaviour* pcPeople, uint16 uiBy)
 {
+	SStolenThing*	psStolen;
 	SThingTerms		sTerms;
 	size			ui;
 	int32			iWeapons;
@@ -95,7 +97,8 @@ static int32 CountWeaponsStolen(CCityBehaviour* pcPeople)
 	iWeapons = 0;
 	for (ui = 0; ui < pcPeople->NumStolen(); ui++)
 	{
-		iWeapons += (pcPeople->GetThingTerms(pcPeople->GetItems()->GetState(pcPeople->GetStolen(ui)->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
+		psStolen = pcPeople->GetStolen(ui);
+		iWeapons += ((psStolen->uiBy == uiBy) && pcPeople->GetThingTerms(pcPeople->GetItems()->GetState(psStolen->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
 	}
 	return iWeapons;
 }
@@ -112,6 +115,7 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 	CCityBehaviour*	pcPeople;
 	SCrime			sCrime;
 	int32			iMinute;
+	int32			iTick;
 	int32			iWeapons;
 	bool			bRobbed;
 
@@ -136,22 +140,22 @@ static bool PassPickPocket(Ptr<CCitySimulation> pSimulation, bool bWatched, STes
 		return true;
 	}
 	psSeen->iWrong += (pcPeople->GetPickPlace(sCrime.uiAgainst) < PK_Aboard) ? 0 : 1;
-	iWeapons = CountWeaponsStolen(pcPeople);
+	iWeapons = CountWeaponsStolen(pcPeople, sCrime.uiWho);
 	pcPeople->BeginCrime(&sCrime);
 	bRobbed = false;
-	for (iMinute = 0; (iMinute < TEST_PICK_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
+	for (iTick = 0; (iTick < TEST_PICK_WAIT * TICKS_IN_MINUTE) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iTick++)
 	{
 		pcPeople->SetShown(bWatched ? GetCellOf(pcPeople, sCrime.uiAgainst) : SInt32Vec2(0, 0), bWatched ? TEST_PICK_SEEN : 0);
-		TickMinutes(&pSimulation, 1);
+		pSimulation->Tick();
 		if (!bRobbed && pcPeople->IsRobbedLately(sCrime.uiAgainst))
 		{
 			bRobbed = true;
 			psSeen->iNoticed += pcPeople->FeelsUnsafe(sCrime.uiAgainst) ? 1 : 0;
-			psSeen->iWrong += (GetCellsApart(GetCellOf(pcPeople, sCrime.uiWho), GetCellOf(pcPeople, sCrime.uiAgainst)) <= 2 * TEST_PICK_FAR) ? 0 : 1;
+			psSeen->iFar += (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(sCrime.uiWho)), GetPlaceCell(pcPeople->GetPlace(sCrime.uiAgainst))) <= TEST_PICK_FAR) ? 0 : 1;
 		}
 	}
 	psSeen->iTaken += bRobbed ? 1 : 0;
-	psSeen->iWeapons += CountWeaponsStolen(pcPeople) - iWeapons;
+	psSeen->iWeapons += CountWeaponsStolen(pcPeople, sCrime.uiWho) - iWeapons;
 	return true;
 }
 
@@ -177,6 +181,7 @@ static void TestPickPockets(CCity* pcCity)
 	}
 	gcLogger.Info2("Of ", IntToString(sSeen.iBegun), " pickpockets ", IntToString(sSeen.iThere), " were there already and ", IntToString(sSeen.iTaken), " others had something, ", IntToString(sSeen.iNoticed), " of them noticed", NULL);
 	AssertInt(0, sSeen.iWrong);
+	AssertInt(0, sSeen.iFar);
 	AssertInt(0, sSeen.iWeapons);
 	AssertTrue(sSeen.iTaken * 2 > sSeen.iBegun - sSeen.iThere);
 	pSimulation = NULL;
