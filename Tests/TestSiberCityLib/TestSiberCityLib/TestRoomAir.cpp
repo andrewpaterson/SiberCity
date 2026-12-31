@@ -666,8 +666,8 @@ static void TestInCity(CCityMaker* pcMaker)
 	AssertInt(0, iWrong);
 	AssertTrue(iManned > 20);
 	AssertTrue(iSpots * 10 > iManned * 8);
-	AssertFalse(pcPeople->IsHeatOn(0, 0, PR_WokRange, 0));		//There's none, so nobody's at it.
-	AssertTrue(pcPeople->IsHeatOn(0, 0, PR_OilDrum, 0));
+	AssertFalse(pcPeople->GetRoomAir()->IsHeatOn(0, 0, PR_WokRange, 0));		//There's none, so nobody's at it.
+	AssertTrue(pcPeople->GetRoomAir()->IsHeatOn(0, 0, PR_OilDrum, 0));
 
 	iLit = 0;
 	iByLight = 0;
@@ -701,7 +701,7 @@ static void TestInCity(CCityMaker* pcMaker)
 	ui = pcPeople->GetAir()->GetFirst(pcMaker->mcWindows.Get(uiWindow)->uiRoom);
 	for (i = 0; i < 2; i++)
 	{
-		pcPeople->OpenWindow(uiWindow, i == 1);
+		pcPeople->GetRoomAir()->OpenWindow(uiWindow, i == 1);
 		AssertBool(i == 1, pcPeople->GetWindows()->IsOpen(uiWindow));
 		pcPeople->GetAir()->SetDegrees(ui, 60.0f);
 		TickMinutes(&pSimulation, 10);

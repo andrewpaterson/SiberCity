@@ -414,14 +414,14 @@ static uint32 CountLitRooms(CCityMaker* pcCity, int32 iMinute)
 		{
 			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
 			psCell = pcCity->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
-			iWrong += ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && !pcPeople->IsRoomLit(psCell->uiRoom)) ? 1 : 0;
+			iWrong += ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && !pcPeople->GetRoomsNow()->IsLit(psCell->uiRoom)) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iWrong);
 	uiLit = 0;
 	for (ui = 0; ui < pcCity->mcRooms.NumRooms(); ui++)
 	{
-		uiLit += ((pcCity->mcRooms.GetRoom(ui)->uiKind >= RK_Hall) && (pcCity->mcRooms.GetRoom(ui)->uiKind <= RK_SharedKitchen) && pcPeople->IsRoomLit((uint16)ui)) ? 1 : 0;
+		uiLit += ((pcCity->mcRooms.GetRoom(ui)->uiKind >= RK_Hall) && (pcCity->mcRooms.GetRoom(ui)->uiKind <= RK_SharedKitchen) && pcPeople->GetRoomsNow()->IsLit((uint16)ui)) ? 1 : 0;
 	}
 	return uiLit;
 }

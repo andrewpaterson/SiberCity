@@ -233,7 +233,7 @@ static void CheckOverTime(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CCitySi
 			if ((psPicture->eChange == PC_Programme) || (psPicture->eChange == PC_Screen))
 			{
 				bOff = psChange->iFrame == ((psPicture->eChange == PC_Programme) ? 1 : 1 + SCREEN_FRAMES);
-				iWrong += (bOff == ((psChange->uiRoom == CITY_NONE) || pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom))) ? 1 : 0;
+				iWrong += (bOff == ((psChange->uiRoom == CITY_NONE) || pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom))) ? 1 : 0;
 			}
 		}
 	}

@@ -208,11 +208,11 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 	psWindow = pcPeople->GetWindows()->GetWindows()->Get(uiWindow);
 	for (i = 0; i < (int32)pcPeople->GetWindows()->GetWindows()->NumIn(psSource->uiRoom); i++)
 	{
-		pcPeople->OpenWindow(pcPeople->GetWindows()->GetWindows()->GetFirst(psSource->uiRoom) + i, false);
+		pcPeople->GetRoomAir()->OpenWindow(pcPeople->GetWindows()->GetWindows()->GetFirst(psSource->uiRoom) + i, false);
 	}
 	for (i = 0; i < (int32)pcPeople->GetFans()->GetFans()->NumIn(psSource->uiRoom); i++)
 	{
-		pcPeople->SwitchFan(pcPeople->GetFans()->GetFans()->GetIn(psSource->uiRoom, i), false);
+		pcPeople->GetRoomAir()->SwitchFan(pcPeople->GetFans()->GetFans()->GetIn(psSource->uiRoom, i), false);
 	}
 	pcArea->Choose(SInt32Vec2(psSource->uiX, psSource->uiY), CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 
@@ -250,7 +250,7 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 	pcPeople->GetAir()->SetSmoke(uiCell, 1.0f);
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, 1);
 	AssertNull(FindPlume(&cSmoke, uiExit));
-	pcPeople->OpenWindow(uiWindow, true);
+	pcPeople->GetRoomAir()->OpenWindow(uiWindow, true);
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, SMOKY_STEPS);
 	AssertNotNull(FindPlume(&cSmoke, uiExit));
 	fOpen = GetPuffsFar(&cSmoke, uiSource, psWindow);
@@ -267,7 +267,7 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 	AssertTrue((i > 0) && (i < iMost));
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, SMOKY_STEPS);
 	AssertNull(FindPlume(&cSmoke, uiSource));
-	pcPeople->OpenWindow(uiWindow, false);
+	pcPeople->GetRoomAir()->OpenWindow(uiWindow, false);
 	cSmoke.Kill();
 	cAir.Kill();
 }

@@ -97,6 +97,7 @@ bool CCityBehaviour::IsOpen(uint16 uiShop, uint8 uiService)
 {
 	return (IsUnattended(uiService) && !IsShutDown(uiShop)) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
 }
+bool CCityBehaviour::IsAnythingOpen(uint16 uiShop) { return *mauiOpen.Get(uiShop) != 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -160,7 +161,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 	{
 		return BuyPresent(uiWho, mcVisitors.Find(uiWho));
 	}
-	return (psStep->uiAct == CAC_Air) ? SeeToAir(uiWho) : CPersonWorld::DoAct(uiWho, psStep, uiOffer);
+	return (psStep->uiAct == CAC_Air) ? mcRoomAir.SeeToAir(uiWho) : CPersonWorld::DoAct(uiWho, psStep, uiOffer);
 }
 
 

@@ -1170,7 +1170,7 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 			AddCandles(pArea, psShown, psProp, uiOwn, iTick, IsFlameIndoors(psProp->uiProp) ? SFloat32Vec2(0.0f, 0.0f) : GetWindAt(psShown, 0, pcAir, iMilliseconds));
 			continue;
 		}
-		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn) || !pcSimulation->GetBehaviour()->IsHeatOn(psShown->uiX, psShown->uiY, psProp->uiProp, psShown->uiLevel))
+		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn) || !pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatOn(psShown->uiX, psShown->uiY, psProp->uiProp, psShown->uiLevel))
 		{
 			continue;
 		}

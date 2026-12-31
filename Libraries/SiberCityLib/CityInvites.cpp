@@ -279,7 +279,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindVisit(uiWho, psWant);
 	FindOuting(uiWho, psWant);
 	mcBroken.FindMending(uiWho, psWant);
-	FindAiring(uiWho, psWant);
+	mcRoomAir.FindWant(uiWho, psWant);
 }
 
 

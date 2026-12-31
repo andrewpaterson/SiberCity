@@ -681,6 +681,9 @@
     <ClCompile Include="RoomHeats.cpp">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClCompile>
+    <ClCompile Include="RoomsNow.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
     <ClCompile Include="WindowsNow.cpp">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClCompile>
@@ -1406,10 +1409,16 @@
     <ClInclude Include="CityFans.h">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
+    <ClInclude Include="CityRoomAir.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
     <ClInclude Include="RoomAir.h">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
     <ClInclude Include="RoomHeats.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomsNow.h">
       <Filter>Source\Behaviour\Rooms' Air</Filter>
     </ClInclude>
     <ClInclude Include="WindowsNow.h">

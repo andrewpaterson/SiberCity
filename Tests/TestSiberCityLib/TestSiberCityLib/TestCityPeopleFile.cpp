@@ -337,7 +337,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	}
 	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
 	pPeople->GetWindows()->Bar(uiOpens + 1);
-	pPeople->SwitchFan(5, true);
+	pPeople->GetRoomAir()->SwitchFan(5, true);
 	pPeople->GetAir()->SetDegrees(7, 31.5f);
 	pPeople->GetAir()->SetSmoke(7, 0.25f);
 	cBefore.Init();

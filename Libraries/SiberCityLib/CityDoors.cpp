@@ -290,7 +290,7 @@ bool CCityBehaviour::IsAnyoneUp(uint16 uiUnit)
 	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
 	for (ui = psUnit->uiFirstRoom; ui < (size)psUnit->uiFirstRoom + psUnit->uiRooms; ui++)
 	{
-		if ((*mauiUp.Get(ui) != 0) && (msParts.pcWays->GetHomeOf((uint16)ui) == uiUnit))
+		if ((mcRoomsNow.NumUp(ui) != 0) && (msParts.pcWays->GetHomeOf((uint16)ui) == uiUnit))
 		{
 			return true;
 		}

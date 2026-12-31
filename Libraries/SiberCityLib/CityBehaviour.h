@@ -38,6 +38,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMoney.h"
 #include "CityOwners.h"
 #include "CityParts.h"
+#include "CityRoomAir.h"
 #include "CityShots.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
@@ -50,9 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 #include "PersonWear.h"
 #include "ReportLink.h"
-#include "RoomAir.h"
-#include "RoomHeats.h"
-#include "WindowsNow.h"
+#include "RoomsNow.h"
 #include "WindowClimbs.h"
 
 
@@ -64,7 +63,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURIER_MINUTES	160		//and how long before they stop work they still set out.
 #define COURIER_RIDE	90		//Minutes from where the scooter stands to the door, on a clear road, at most.
 #define COURIER_WALK	40		//Game cells from where they park to the door, at most.
-#define BLINDS_DOWN		16		//How far down a blind goes, and the ticks that it takes.
 #define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
@@ -230,14 +228,6 @@ enum EKnownDoor
 };
 
 
-//A room's windows'.
-struct SRoomBlinds
-{
-	bool	bDown;		//They are, or on their way.
-	uint32	uiMoved;	//The tick that they began to at.
-};
-
-
 //What's known of somebody only for as long as the city's open: none of it is saved.
 struct SPersonNow
 {
@@ -303,30 +293,6 @@ enum ECityAct
 };
 
 
-//How the air in a room is to whoever's there.
-enum EAirNeed
-{
-	AN_None,
-	AN_Hot,
-	AN_Smoky,
-	AN_Good,		//Nothing that's open or on is needed any more.
-};
-
-
-//Somebody who's on their way to a window or a fan.
-struct SAirErrand
-{
-	uint16	uiWho;
-	uint16	uiRoom;
-	uint32	uiWhich;		//Of the city's fans, or of its windows.
-	uint32	uiSince;		//The minute that they were sent, or that they couldn't get to it.
-	bool	bFan;
-	bool	bOn;			//Or open.
-	bool	bFailed;		//They couldn't.
-	uint8	uiPad;
-};
-
-
 //Somewhere that a firm or a shop could take somebody on, by its owner's money and by what there is to work at there.
 struct SOpening
 {
@@ -387,14 +353,8 @@ protected:
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
-	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute, and
-	CArrayTemplate<uint8>			mauiPrivate;	//how many wouldn't be seen in it,
-	CArrayTemplate<uint8>			mauiWorking;	//and how many are at work.
-	CArrayTemplate<SRoomBlinds>		masBlinds;		//Each room's windows'.
-	CWindowsNow						mcWindows;		//Which of those are open.
-	CFansNow						mcFans;
-	CRoomAir						mcAir;			//How hot and smoky each room is,
-	CRoomHeats						mcHeats;		//and by what.
+	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
+	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
@@ -415,8 +375,6 @@ protected:
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
 	CBrokenThings					mcBroken;
-	CArrayTemplate<SAirErrand>		masAirErrands;
-	CArrayTemplate<uint16>			mauiRoomOf;		//By person, the room that they were up in at the last minute, or CITY_NONE.
 	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<SFamily>			masFamilies;
 	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
@@ -458,16 +416,10 @@ public:
 	SInvite*			GetInvite(uint16 uiWho);
 	SAppointment*		GetAppointment(uint16 uiWho);
 	bool				HasMet(uint16 uiWho, uint16 uiOther);
-	bool				IsRoomLit(uint16 uiRoom);
-	int32				GetBlinds(uint16 uiRoom);
 	CWindowsNow*		GetWindows(void);
 	CFansNow*			GetFans(void);
 	CRoomAir*			GetAir(void);
 	CRoomHeats*			GetHeats(void);
-	void				OpenWindow(uint32 uiWindow, bool bOpen);
-	void				SwitchFan(uint32 uiFan, bool bOn);
-	bool				IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
-	bool				IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
 	uint32				FindWindowInto(uint16 uiUnit, SWindowClimb* psDest);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
@@ -511,6 +463,7 @@ public:
 	void				FindWant(uint16 uiWho, SWant* psWant) override;
 	uint16				GetWashPrice(uint16 uiWho) override;
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
+	bool				IsAnythingOpen(uint16 uiShop);
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
 	bool				FindJob(SJob* psDest) override;
@@ -667,6 +620,8 @@ public:
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
 	CBrokenThings*		GetBrokenThings(void);
+	CRoomsNow*			GetRoomsNow(void);
+	CCityRoomAir*		GetRoomAir(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
@@ -812,16 +767,12 @@ public:
 	int32				GetPlacePrice(uint16 uiArea);
 	bool				FindTaker(uint16 uiArea);
 
-	size				NumAirErrands(void) const;
-	SAirErrand*			GetAirErrand(size uiErrand);
-	SAirErrand*			FindAirErrand(uint16 uiWho);
-	SInt32Vec2			GetAirCell(SAirErrand* psErrand);
-	int32				GetAirSide(SAirErrand* psErrand);
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
 	SHomeArea*			GetArea(size uiArea);
+	bool				IsPrivate(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -928,30 +879,8 @@ protected:
 	void				FillShelf(uint32 uiShelf, uint8 uiSold);
 	void				PassThings(void);
 	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
-	SAirErrand*			FindAirErrandIn(uint16 uiRoom);
-	EAirNeed			GetAirNeed(uint16 uiRoom);
-	bool				FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeast, SAirErrand* psErrand);
-	bool				MaySeeToAir(uint16 uiWho);
-	void				SendToAir(void);
-	void				PassAirErrands(void);
-	bool				FindLeftOn(uint16 uiWho, SAirErrand* psErrand);
-	void				FindAiring(uint16 uiWho, SWant* psWant);
-	bool				FindByAir(uint16 uiWho, SStepAt* psAt);
-	bool				SeeToAir(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
-	bool				IsPrivate(uint16 uiWho);
-	void				CountInRooms(uint32 uiMoved);
-	void				MakeAir(void);
-	void				SettleAir(void);
-	void				PassAir(void);
-	void				HeatRooms(int32 iPart);
-	void				AddWindowAir(uint32 uiWindow, bool bOpen);
-	void				AddFanAir(uint32 uiFan, bool bOn);
-	void				SwitchFans(int32 iPart);
-	bool				WouldRun(uint32 uiFan);
-	bool				IsCoolerWanted(SCityFan* psFan, bool bOn);
-	void				MoveBlinds(uint32 uiMoved);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
 	void				FitNursery(uint16 uiHousehold);

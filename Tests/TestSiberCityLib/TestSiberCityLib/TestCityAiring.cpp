@@ -121,7 +121,7 @@ static void TestRoomsAired(CCityMaker* pcMaker, CCitySimulation* pcSimulation, f
 			SetAir(pcPeople, *auiRooms.Get(ui), fDegrees, fSmoke);
 		}
 		TickMinutes(pcSimulation, 1);
-		iSent += (int32)pcPeople->NumAirErrands();
+		iSent += (int32)pcPeople->GetRoomAir()->NumErrands();
 	}
 	iUsed = 0;
 	for (ui = 0; ui < auiRooms.NumElements(); ui++)
@@ -237,7 +237,7 @@ static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 
 	for (i = 0; i < 2; i++)
 	{
-		pcPeople->SwitchFan(uiFan, i == 1);
+		pcPeople->GetRoomAir()->SwitchFan(uiFan, i == 1);
 		SetAir(pcPeople, psFan->uiRoom, 30.0f, 0.8f);
 		TickMinutes(pcSimulation, 2);
 		afSmoke[i] = pcPeople->GetAir()->GetRoomSmoke(psFan->uiRoom);

@@ -24,8 +24,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
+#include "StandardLib/ObjectReader.h"
+#include "StandardLib/ObjectWriter.h"
 #include "CityBehaviour.h"
 #include "CityMaker.h"
+#include "CityPlaces.h"
+#include "CityRoomAir.h"
 
 
 #define WINDOW_BLOWS		0.6f	//Game cells of air that go through one that's open in a minute.
@@ -49,23 +53,95 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoomAir::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	mcWindows.Init();
+	mcFans.Init();
+	mcAir.Init();
+	mcHeats.Init();
+	masErrands.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoomAir::Kill(void)
+{
+	masErrands.Kill();
+	mcHeats.Kill();
+	mcAir.Kill();
+	mcFans.Kill();
+	mcWindows.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What heats the rooms is found again each time.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRoomAir::Write(CObjectWriter* pcFile)
+{
+	ReturnOnFalse(mcWindows.Write(pcFile));
+	ReturnOnFalse(mcFans.Write(pcFile));
+	ReturnOnFalse(mcAir.Write(pcFile));
+	return masErrands.Write(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRoomAir::Read(CObjectReader* pcFile)
+{
+	ReturnOnFalse(mcWindows.Read(pcFile));
+	ReturnOnFalse(mcFans.Read(pcFile));
+	ReturnOnFalse(mcAir.Read(pcFile));
+	return masErrands.Read(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CWindowsNow* CCityRoomAir::GetWindows(void) { return &mcWindows; }
+CFansNow* CCityRoomAir::GetFans(void) { return &mcFans; }
+CRoomAir* CCityRoomAir::GetAir(void) { return &mcAir; }
+CRoomHeats* CCityRoomAir::GetHeats(void) { return &mcHeats; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // As it was saved, or as it is outside.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::MakeAir(void)
+void CCityRoomAir::Make(void)
 {
 	SStreetDoor*	psDoor;
 	SPlace			sInside;
 	uint16			uiRoom;
 	uint32			ui;
 
-	mcAir.Make(&msParts.pcCity->mcRooms);
-	mcHeats.Make(&msParts.pcCity->mcGrid, &msParts.pcCity->mcRooms, msParts.pcHomes, &mcAir);
-	for (ui = 0; ui < msParts.pcWays->NumDoors(); ui++)
+	mcWindows.Make(&mpcPeople->GetParts()->pcCity->mcWindows, mpcPeople->GetParts()->pcCity->mcRooms.NumRooms(), mpcPeople->GetTicks());
+	mcFans.Make(&mpcPeople->GetParts()->pcCity->mcFans, mpcPeople->GetTicks());
+	mcAir.Make(&mpcPeople->GetParts()->pcCity->mcRooms);
+	mcHeats.Make(&mpcPeople->GetParts()->pcCity->mcGrid, &mpcPeople->GetParts()->pcCity->mcRooms, mpcPeople->GetParts()->pcHomes, &mcAir);
+	for (ui = 0; ui < mpcPeople->GetParts()->pcWays->NumDoors(); ui++)
 	{
-		psDoor = msParts.pcWays->GetDoor(ui);
+		psDoor = mpcPeople->GetParts()->pcWays->GetDoor(ui);
 		sInside = MakeCityPlace(psDoor->sInside, 0);
-		uiRoom = GetRoomAt(sInside);
+		uiRoom = mpcPeople->GetRoomAt(sInside);
 		if (uiRoom != CITY_NONE)
 		{
 			mcAir.OpenDoor(mcAir.Find(uiRoom, GetPlaceCell(sInside).x, GetPlaceCell(sInside).y));
@@ -93,7 +169,7 @@ void CCityBehaviour::MakeAir(void)
 // As if everything had been going on as it is now for a while.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SettleAir(void)
+void CCityRoomAir::Settle(void)
 {
 	int32	i;
 	int32	iPart;
@@ -105,7 +181,7 @@ void CCityBehaviour::SettleAir(void)
 			HeatRooms(iPart);
 			mcAir.Tick();
 		}
-		CountInRooms(muiTicks - BLINDS_DOWN);
+		mpcPeople->GetRoomsNow()->Count(mpcPeople->GetTicks() - BLINDS_DOWN);
 	}
 	for (iPart = 0; iPart < AIR_PARTS; iPart++)
 	{
@@ -119,11 +195,11 @@ void CCityBehaviour::SettleAir(void)
 // A part of it at each tick, so that no tick is any longer than another.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassAir(void)
+void CCityRoomAir::Tick(void)
 {
 	int32	iPart;
 
-	iPart = (int32)(muiTicks % AIR_PARTS);
+	iPart = (int32)(mpcPeople->GetTicks() % AIR_PARTS);
 	HeatRooms(iPart);
 	SwitchFans(iPart);
 	mcAir.Tick();
@@ -135,7 +211,7 @@ void CCityBehaviour::PassAir(void)
 // What's lit while somebody's at it, by whether anybody is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HeatRooms(int32 iPart)
+void CCityRoomAir::HeatRooms(int32 iPart)
 {
 	SHeatSource*	psSource;
 	uint16			uiWho;
@@ -150,8 +226,8 @@ void CCityBehaviour::HeatRooms(int32 iPart)
 		psSource = mcHeats.Get(ui);
 		if (psSource->psKind->bManned)
 		{
-			uiWho = (psSource->uiSpot != HOME_SPOTS_NONE) ? mcStanding.GetWho(GetSpot(psSource->uiSpot)->sPlace) : (uint16)STANDING_NOBODY;
-			psSource->bOn = (uiWho != STANDING_NOBODY) && !IsGoing(uiWho) && !IsAsleep(uiWho) && GetPlace(uiWho).Is(GetSpot(psSource->uiSpot)->sPlace);
+			uiWho = (psSource->uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetStanding()->GetWho(mpcPeople->GetSpot(psSource->uiSpot)->sPlace) : (uint16)STANDING_NOBODY;
+			psSource->bOn = (uiWho != STANDING_NOBODY) && !mpcPeople->IsGoing(uiWho) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->GetPlace(uiWho).Is(mpcPeople->GetSpot(psSource->uiSpot)->sPlace);
 		}
 	}
 	mcHeats.Pass(&mcAir, uiFrom, uiEnd);
@@ -163,7 +239,7 @@ void CCityBehaviour::HeatRooms(int32 iPart)
 // Whether a stove, a wok, a welding bench or a fire that stands there is lit.  What only burns while somebody's at it never does out of doors, where nobody is.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
+bool CCityRoomAir::IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
 {
 	uint32	uiSource;
 
@@ -181,7 +257,7 @@ bool CCityBehaviour::IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLe
 // Whether one of those is lit in the same room within HEAT_NEAR game cells: what's seen of a welder over the screen beside their bench.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
+bool CCityRoomAir::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
 {
 	SRoomCell*	psCell;
 	uint16		uiRoom;
@@ -189,7 +265,7 @@ bool CCityBehaviour::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 ui
 	int32		x;
 	int32		y;
 
-	psCell = msParts.pcCity->mcRooms.GetCell(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
+	psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
 	uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
 	for (y = Greater(uiY - HEAT_NEAR, 0); (y <= uiY + HEAT_NEAR) && (uiRoom != CITY_NONE); y++)
 	{
@@ -210,7 +286,7 @@ bool CCityBehaviour::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 ui
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddWindowAir(uint32 uiWindow, bool bOpen)
+void CCityRoomAir::AddWindowAir(uint32 uiWindow, bool bOpen)
 {
 	SCityWindow*	psWindow;
 	float32			fBlows;
@@ -219,11 +295,11 @@ void CCityBehaviour::AddWindowAir(uint32 uiWindow, bool bOpen)
 	fBlows = (psWindow->uiOpens == WN_Tilts) ? WINDOW_TILT_BLOWS : WINDOW_BLOWS;
 	mcAir.Open(mcAir.Find(psWindow->uiRoom, psWindow->uiX, psWindow->uiY), bOpen ? fBlows : -fBlows);
 }
-void CCityBehaviour::OpenWindow(uint32 uiWindow, bool bOpen)
+void CCityRoomAir::OpenWindow(uint32 uiWindow, bool bOpen)
 {
 	if (mcWindows.IsOpen(uiWindow) != bOpen)
 	{
-		mcWindows.Open(uiWindow, bOpen, muiTicks);
+		mcWindows.Open(uiWindow, bOpen, mpcPeople->GetTicks());
 		AddWindowAir(uiWindow, bOpen);
 	}
 }
@@ -234,7 +310,7 @@ void CCityBehaviour::OpenWindow(uint32 uiWindow, bool bOpen)
 // One in a wall or with a duct blows out, one that stands on the floor stirs the air towards wherever it can go, and a cooler cools whatever's under it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
+void CCityRoomAir::AddFanAir(uint32 uiFan, bool bOn)
 {
 	SCityFan*	psFan;
 	SRoomCell*	psCell;
@@ -250,7 +326,7 @@ void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
 		return;
 	}
 	fSign = bOn ? 1.0f : -1.0f;
-	iStorey = msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	iStorey = mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
 	if ((psFan->uiKind == FN_Wall) || (psFan->uiKind == FN_Standing) || (psFan->uiKind == FN_Duct))
 	{
 		uiCell = mcAir.Find(psFan->uiRoom, psFan->uiX, psFan->uiY);
@@ -266,7 +342,7 @@ void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
 	}
 	for (i = 0; (i < ((psFan->uiKind == FN_Cooler) ? COOLER_STOREYS : 1)) && (iStorey - i >= 0); i++)
 	{
-		psCell = msParts.pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
+		psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
 		if ((psCell == NULL) || (psCell->uiRoom == CITY_NONE))
 		{
 			continue;
@@ -278,11 +354,11 @@ void CCityBehaviour::AddFanAir(uint32 uiFan, bool bOn)
 		}
 	}
 }
-void CCityBehaviour::SwitchFan(uint32 uiFan, bool bOn)
+void CCityRoomAir::SwitchFan(uint32 uiFan, bool bOn)
 {
 	if (mcFans.IsOn(uiFan) != bOn)
 	{
-		mcFans.Switch(uiFan, bOn, muiTicks);
+		mcFans.Switch(uiFan, bOn, mpcPeople->GetTicks());
 		AddFanAir(uiFan, bOn);
 	}
 }
@@ -293,7 +369,7 @@ void CCityBehaviour::SwitchFan(uint32 uiFan, bool bOn)
 // Those that nobody has to, once a minute.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SwitchFans(int32 iPart)
+void CCityRoomAir::SwitchFans(int32 iPart)
 {
 	size	uiFans;
 	uint32	ui;
@@ -307,35 +383,35 @@ void CCityBehaviour::SwitchFans(int32 iPart)
 		}
 	}
 }
-bool CCityBehaviour::WouldRun(uint32 uiFan)
+bool CCityRoomAir::WouldRun(uint32 uiFan)
 {
 	SCityFan*	psFan;
 	uint32		uiOwn;
 	uint16		uiArea;
 
 	psFan = mcFans.GetFans()->Get(uiFan);
-	if (((psFan->uiSwitch == FS_Hot) || (psFan->uiSwitch == FS_InUse)) && (muiTicks - mcFans.GetMoved(uiFan) < RUNS_LEAST * TICKS_IN_MINUTE) && (mcFans.GetMoved(uiFan) != 0))
+	if (((psFan->uiSwitch == FS_Hot) || (psFan->uiSwitch == FS_InUse)) && (mpcPeople->GetTicks() - mcFans.GetMoved(uiFan) < RUNS_LEAST * TICKS_IN_MINUTE) && (mcFans.GetMoved(uiFan) != 0))
 	{
 		return mcFans.IsOn(uiFan);
 	}
 	switch (psFan->uiSwitch)
 	{
 	case FS_Light:
-		return IsRoomLit(psFan->uiRoom);
+		return mpcPeople->GetRoomsNow()->IsLit(psFan->uiRoom);
 	case FS_Hot:
 		return mcAir.GetRoomDegrees(psFan->uiRoom) >= (mcFans.IsOn(uiFan) ? HOT_OFF : HOT_ON);
 	case FS_InUse:
 		return IsCoolerWanted(psFan, mcFans.IsOn(uiFan));
 	case FS_Work:
-		return *mauiWorking.Get(psFan->uiRoom) != 0;
+		return mpcPeople->GetRoomsNow()->IsWorkedIn(psFan->uiRoom);
 	case FS_Shop:
 		if (psFan->uiRoom == CITY_NONE)		//It's a shop that nobody's in, so it keeps hours of its own.
 		{
 			uiOwn = HashMix32(uiFan * 7919 + 1);
-			return (muiMinute >= SHOP_FAN_FROM + uiOwn % SHOP_FAN_APART) && (muiMinute < SHOP_FAN_TO + (uiOwn >> 8) % SHOP_FAN_APART);
+			return (mpcPeople->GetMinuteOfDay() >= SHOP_FAN_FROM + uiOwn % SHOP_FAN_APART) && (mpcPeople->GetMinuteOfDay() < SHOP_FAN_TO + (uiOwn >> 8) % SHOP_FAN_APART);
 		}
-		uiArea = msParts.pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiX, msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiY)));
-		return ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Shop)) ? (*mauiOpen.Get(uiArea) != 0) : IsRoomLit(psFan->uiRoom);
+		uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiX, mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiY)));
+		return ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)) ? mpcPeople->IsAnythingOpen(uiArea) : mpcPeople->GetRoomsNow()->IsLit(psFan->uiRoom);
 	default:
 		return false;
 	}
@@ -347,17 +423,17 @@ bool CCityBehaviour::WouldRun(uint32 uiFan)
 // Whether anybody's up in one of the rooms that it cools, and it's hot there.  Once it's on it goes on until that's cooler than it is outside.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCoolerWanted(SCityFan* psFan, bool bOn)
+bool CCityRoomAir::IsCoolerWanted(SCityFan* psFan, bool bOn)
 {
 	SRoomCell*	psCell;
 	int32		iStorey;
 	int32		i;
 
-	iStorey = msParts.pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	iStorey = mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
 	for (i = 0; (i < COOLER_STOREYS) && (iStorey - i >= 0); i++)
 	{
-		psCell = msParts.pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
-		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (*mauiUp.Get(psCell->uiRoom) != 0) && (mcAir.GetRoomDegrees(psCell->uiRoom) >= (bOn ? COOLED_OFF : COOLED_ON)))
+		psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
+		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (mpcPeople->GetRoomsNow()->NumUp(psCell->uiRoom) != 0) && (mcAir.GetRoomDegrees(psCell->uiRoom) >= (bOn ? COOLED_OFF : COOLED_ON)))
 		{
 			return true;
 		}

@@ -252,10 +252,10 @@ static void TestWallFanTurns(CCityMaker* pcMaker, CPictureStore* pcStore, CCityS
 			continue;		//Its building's isn't painted.
 		}
 		iTried++;
-		pcSimulation->GetBehaviour()->SwitchFan(ui, false);
+		pcSimulation->GetBehaviour()->GetRoomAir()->SwitchFan(ui, false);
 		TickMinutes(pcSimulation, 6);
 		AssertInt(1, CountFrames(&cChanges, pArea, pcSimulation, PC_Fan, sCell));
-		pcSimulation->GetBehaviour()->SwitchFan(ui, true);
+		pcSimulation->GetBehaviour()->GetRoomAir()->SwitchFan(ui, true);
 		TickMinutes(pcSimulation, 4);
 		AssertTrue(CountFrames(&cChanges, pArea, pcSimulation, PC_Fan, sCell) > FANS_TICKS / 3);
 	}
@@ -290,7 +290,7 @@ static void TestStandingFanShown(CCityMaker* pcMaker, CPictureStore* pcStore, CC
 	pArea->Choose(SInt32Vec2(psFan->uiX, psFan->uiY), (iStorey + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	cFans.Find(pArea, &pcMaker->mcFans);
 	AssertTrue(cFans.NumFans() > 0);
-	pcSimulation->GetBehaviour()->SwitchFan(uiFan, true);
+	pcSimulation->GetBehaviour()->GetRoomAir()->SwitchFan(uiFan, true);
 	pcWas = NULL;
 	iPictures = 0;
 	for (i = 0; i < FANS_TICKS; i++)

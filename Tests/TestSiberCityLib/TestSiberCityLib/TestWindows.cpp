@@ -677,7 +677,7 @@ static void TestBlindsMove(void)
 	iDown = 0;
 	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
 	{
-		iBlinds = pcPeople->GetBlinds(uiRoom);
+		iBlinds = pcPeople->GetRoomsNow()->GetBlinds(uiRoom);
 		iWrong += (iBlinds != (HasPrivate(pcPeople, &cMaker, uiRoom) ? BLINDS_DOWN : 0)) ? 1 : 0;
 		iDown += (iBlinds != 0) ? 1 : 0;
 		*aiWas.Get(uiRoom) = iBlinds;
@@ -692,7 +692,7 @@ static void TestBlindsMove(void)
 		pSimulation->Tick();
 		for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
 		{
-			iBlinds = pcPeople->GetBlinds(uiRoom);
+			iBlinds = pcPeople->GetRoomsNow()->GetBlinds(uiRoom);
 			iMoving += (iBlinds != *aiWas.Get(uiRoom)) ? 1 : 0;
 			iJumps += (abs(iBlinds - *aiWas.Get(uiRoom)) > 1) ? 1 : 0;
 			*aiWas.Get(uiRoom) = iBlinds;
@@ -800,10 +800,10 @@ void TestWindowsDrawn(void)
 					{
 						continue;
 					}
-					bLit = pSimulation->GetBehaviour()->IsRoomLit(psPane->uiRoom);
+					bLit = pSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psPane->uiRoom);
 					iLit += bLit ? 1 : 0;
 					iDark += bLit ? 0 : 1;
-					iWrong += ((psPane->auiBlinds[iSide] != 0) != (pSimulation->GetBehaviour()->GetBlinds(psPane->uiRoom) != 0)) ? 1 : 0;
+					iWrong += ((psPane->auiBlinds[iSide] != 0) != (pSimulation->GetBehaviour()->GetRoomsNow()->GetBlinds(psPane->uiRoom) != 0)) ? 1 : 0;
 					iWrong += (memcmp(psPane->apasPictures[iSide], cPictures.Get(psGlazing, IsFarSide((ECitySide)iSide) ? PL_Inside : (bLit ? PL_Lit : PL_Dark), psPane->uiPanes + (uint32)iSide * 2), sizeof(ARGB32) * GLASS_WIDTH * GLASS_HEIGHT) != 0) ? 1 : 0;
 				}
 			}

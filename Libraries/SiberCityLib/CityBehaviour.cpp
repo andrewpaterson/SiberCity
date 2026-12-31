@@ -131,14 +131,8 @@ void CCityBehaviour::InitUnsaved(void)
 	masQuarrels.Init();
 	masPushed.Init();
 	mcLayers.Init();
-	mauiUp.Init();
-	mauiPrivate.Init();
-	mauiWorking.Init();
-	masBlinds.Init();
-	mcWindows.Init();
-	mcFans.Init();
-	mcAir.Init();
-	mcHeats.Init();
+	mcRoomsNow.Init(this);
+	mcRoomAir.Init(this);
 	mauiCustomers.Init();
 	mauiArrived.Init();
 	mauiMay.Init();
@@ -149,8 +143,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiLostProperty.Init();
 	masBoards.Init();
 	mcBroken.Init(this);
-	masAirErrands.Init();
-	mauiRoomOf.Init();
 	masStolenCars.Init();
 	masFamilies.Init();
 	masProtected.Init();
@@ -209,14 +201,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masPushed);
 	U_Unknown(CCityLayers, mcLayers);
-	U_Unknown(CArrayTemplate<uint8>, mauiUp);
-	U_Unknown(CArrayTemplate<uint8>, mauiPrivate);
-	U_Unknown(CArrayTemplate<uint8>, mauiWorking);
-	U_Unknown(CArrayTemplate<SRoomBlinds>, masBlinds);
-	U_Unknown(CWindowsNow, mcWindows);
-	U_Unknown(CFansNow, mcFans);
-	U_Unknown(CRoomAir, mcAir);
-	U_Unknown(CRoomHeats, mcHeats);
+	U_Unknown(CRoomsNow, mcRoomsNow);
+	U_Unknown(CCityRoomAir, mcRoomAir);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
@@ -236,8 +222,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CBrokenThings, mcBroken);
-	U_Unknown(CArrayTemplate<SAirErrand>, masAirErrands);
-	U_Unknown(CArrayTemplate<uint16>, mauiRoomOf);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
 	U_Unknown(CCityShots, mcShots);
 	U_Unknown(CArrayTemplate<SFall>, masFalls);
@@ -275,8 +259,6 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
-	mauiRoomOf.Kill();
-	masAirErrands.Kill();
 	mcBroken.Kill();
 	masStolenCars.Kill();
 	masProtected.Kill();
@@ -299,14 +281,8 @@ void CCityBehaviour::Free(void)
 	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
-	mcHeats.Kill();
-	mcAir.Kill();
-	mcFans.Kill();
-	mcWindows.Kill();
-	masBlinds.Kill();
-	mauiWorking.Kill();
-	mauiPrivate.Kill();
-	mauiUp.Kill();
+	mcRoomAir.Kill();
+	mcRoomsNow.Kill();
 	mcLayers.Kill();
 	masPushed.Kill();
 	masQuarrels.Kill();
@@ -345,10 +321,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masFamilies.Write(pcFile));
 	ReturnOnFalse(masProtected.Write(pcFile));
 	ReturnOnFalse(mcShots.Write(pcFile));
-	ReturnOnFalse(mcWindows.Write(pcFile));
-	ReturnOnFalse(mcFans.Write(pcFile));
-	ReturnOnFalse(mcAir.Write(pcFile));
-	ReturnOnFalse(masAirErrands.Write(pcFile));
+	ReturnOnFalse(mcRoomAir.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -382,10 +355,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masFamilies.Read(pcFile));
 	ReturnOnFalse(masProtected.Read(pcFile));
 	ReturnOnFalse(mcShots.Read(pcFile));
-	ReturnOnFalse(mcWindows.Read(pcFile));
-	ReturnOnFalse(mcFans.Read(pcFile));
-	ReturnOnFalse(mcAir.Read(pcFile));
-	ReturnOnFalse(masAirErrands.Read(pcFile));
+	ReturnOnFalse(mcRoomAir.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -414,7 +384,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	FindOpen();
 	mcVisitors.GoOn();
 	StartWalks();
-	CountInRooms(muiTicks - BLINDS_DOWN);
+	mcRoomsNow.Count(muiTicks - BLINDS_DOWN);
 }
 
 
@@ -425,31 +395,12 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
-	SRoomBlinds*	psBlinds;
-	uint16			uiRoom;
-	uint16			uiWho;
+	uint16	uiWho;
 
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
-	mauiUp.ReInit();
-	mauiUp.AddNum(msParts.pcCity->mcRooms.NumRooms());
-	mauiUp.Zero();
-	mauiPrivate.ReInit();
-	mauiPrivate.AddNum(msParts.pcCity->mcRooms.NumRooms());
-	mauiPrivate.Zero();
-	mauiWorking.ReInit();
-	mauiWorking.AddNum(msParts.pcCity->mcRooms.NumRooms());
-	mauiWorking.Zero();
-	masBlinds.ReInit();
-	for (uiRoom = 0; uiRoom < msParts.pcCity->mcRooms.NumRooms(); uiRoom++)
-	{
-		psBlinds = masBlinds.Add();
-		psBlinds->bDown = false;
-		psBlinds->uiMoved = muiTicks - BLINDS_DOWN;
-	}
-	mcWindows.Make(&msParts.pcCity->mcWindows, msParts.pcCity->mcRooms.NumRooms(), muiTicks);
-	mcFans.Make(&msParts.pcCity->mcFans, muiTicks);
-	MakeAir();
+	mcRoomsNow.Make(msParts.pcCity->mcRooms.NumRooms());
+	mcRoomAir.Make();
 	mauiCustomers.ReInit();
 	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiCustomers.Zero();
@@ -498,16 +449,18 @@ const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return *mauiNamed.Get(uiWho); }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
-CWindowsNow* CCityBehaviour::GetWindows(void) { return &mcWindows; }
-CFansNow* CCityBehaviour::GetFans(void) { return &mcFans; }
-CRoomAir* CCityBehaviour::GetAir(void) { return &mcAir; }
-CRoomHeats* CCityBehaviour::GetHeats(void) { return &mcHeats; }
+CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
+CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
+CRoomAir* CCityBehaviour::GetAir(void) { return mcRoomAir.GetAir(); }
+CRoomHeats* CCityBehaviour::GetHeats(void) { return mcRoomAir.GetHeats(); }
 CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
 CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
+CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
+CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
@@ -880,8 +833,8 @@ void CCityBehaviour::NextMinute(void)
 	if (!mbRunningUp)
 	{
 		CountPassing();
-		CountInRooms(muiTicks);
-		PassAirErrands();
+		mcRoomsNow.Count(muiTicks);
+		mcRoomAir.NextMinute();
 		PassHaste();
 		if (muiMinute % 60 == 0)
 		{
@@ -934,7 +887,7 @@ void CCityBehaviour::Tick(void)
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PassGetaways();
-	PassAir();
+	mcRoomAir.Tick();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -2213,7 +2166,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Broken:
 		return mcBroken.FindByBroken(uiWho, psAt);
 	case CPA_Airing:
-		return FindByAir(uiWho, psAt);
+		return mcRoomAir.FindByAir(uiWho, psAt);
 	case PAT_JoyRide:
 	case PAT_OwnCar:
 		return FindStolenAt(uiWho, uiAt, psAt);

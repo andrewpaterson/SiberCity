@@ -421,12 +421,12 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	case PC_Window:
 		if (psChange->uiRoom != CITY_NONE)
 		{
-			return pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) ? 0 : 1;
+			return pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom) ? 0 : 1;
 		}
 		return GetWindowFrame(uiOwn, iTick);
 
 	case PC_Shop:
-		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom))
+		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom))
 		{
 			return psPicture->iFrames - 1;
 		}
@@ -439,14 +439,14 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return GetNeonFrame(uiOwn, iTick, psPicture->bTube);
 
 	case PC_Screen:
-		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom))
+		if ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom))
 		{
 			return 1 + SCREEN_FRAMES;
 		}
 		return 1 + (iTick / SCREEN_TICKS + GetLate(uiOwn)) % SCREEN_FRAMES;
 
 	case PC_Programme:
-		return ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom)) ? 1 : 2 + GetScene(uiOwn, iTick);
+		return ((psChange->uiRoom != CITY_NONE) && !pcSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom)) ? 1 : 2 + GetScene(uiOwn, iTick);
 
 	case PC_Show:
 		//Both its halves are alike.
@@ -458,11 +458,11 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Ember:
 		//A cooker's rings are only on while somebody's at it.
-		return pcSimulation->GetBehaviour()->IsHeatOn(psChange->uiX, psChange->uiY, psChange->uiProp, psChange->uiLevel) ? GetEmberFrame(uiOwn, iTick) : EMBER_OUT;
+		return pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatOn(psChange->uiX, psChange->uiY, psChange->uiProp, psChange->uiLevel) ? GetEmberFrame(uiOwn, iTick) : EMBER_OUT;
 
 	case PC_Weld:
 		//The screen shows what's done at a bench by it.
-		bLit = (psChange->uiProp == PR_WeldingScreen) ? pcSimulation->GetBehaviour()->IsHeatNear(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel) : pcSimulation->GetBehaviour()->IsHeatOn(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel);
+		bLit = (psChange->uiProp == PR_WeldingScreen) ? pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatNear(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel) : pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatOn(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel);
 		return bLit ? GetWeldArc(uiOwn, iTick) : WA_Out;
 
 	case PC_Beacon:

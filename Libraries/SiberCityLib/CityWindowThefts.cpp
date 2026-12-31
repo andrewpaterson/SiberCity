@@ -52,18 +52,18 @@ uint32 CCityBehaviour::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 		return CITY_WINDOW_NONE;
 	}
 	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
-	pcWindows = mcWindows.GetWindows();
+	pcWindows = GetWindows()->GetWindows();
 	uiFound = CITY_WINDOW_NONE;
 	sClimb.Init();
 	for (uiRoom = psUnit->uiFirstRoom; (uiFound == CITY_WINDOW_NONE) && (uiRoom < psUnit->uiFirstRoom + psUnit->uiRooms); uiRoom++)
 	{
-		if ((mcWindows.NumOpenIn(uiRoom) == 0) || (msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome != uiUnit))
+		if ((GetWindows()->NumOpenIn(uiRoom) == 0) || (msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome != uiUnit))
 		{
 			continue;
 		}
 		for (uiWindow = pcWindows->GetFirst(uiRoom); (uiFound == CITY_WINDOW_NONE) && (uiWindow < pcWindows->GetFirst(uiRoom) + pcWindows->NumIn(uiRoom)); uiWindow++)
 		{
-			if (mcWindows.IsOpen(uiWindow) && !mcWindows.IsBarred(uiWindow) && FindWindowClimb(msParts.pcCity, msParts.pcWays, msParts.pcPaths, pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
+			if (GetWindows()->IsOpen(uiWindow) && !GetWindows()->IsBarred(uiWindow) && FindWindowClimb(msParts.pcCity, msParts.pcWays, msParts.pcPaths, pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
 			{
 				uiFound = uiWindow;
 			}
@@ -145,7 +145,7 @@ void CCityBehaviour::MakeWindowsSafe(uint16 uiWhat)
 	}
 	for (; uiWindow != CITY_WINDOW_NONE; uiWindow = FindWindowInto(uiUnit, NULL))
 	{
-		OpenWindow(uiWindow, false);
+		mcRoomAir.OpenWindow(uiWindow, false);
 	}
 }
 
@@ -164,14 +164,14 @@ void CCityBehaviour::BarWindows(uint16 uiUnit)
 	uint16			uiLast;
 
 	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
-	pcWindows = mcWindows.GetWindows();
+	pcWindows = GetWindows()->GetWindows();
 	uiLast = (uint16)(psUnit->uiFirstRoom + psUnit->uiRooms - 1);
 	uiEnd = pcWindows->GetFirst(uiLast) + pcWindows->NumIn(uiLast);
 	for (uiWindow = pcWindows->GetFirst(psUnit->uiFirstRoom); uiWindow < uiEnd; uiWindow++)
 	{
 		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (msParts.pcCity->mcRooms.GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
 		{
-			mcWindows.Bar(uiWindow);
+			GetWindows()->Bar(uiWindow);
 		}
 	}
 }
