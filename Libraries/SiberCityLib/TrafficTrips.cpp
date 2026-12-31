@@ -936,7 +936,11 @@ void CCityTraffic::GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 		{
 			RemoveVehicle(psVehicle);
 		}
-		HoldPeople(&psTrip->sWay, false);
+		if (psTrip->bOver)
+		{
+			HoldPeople(&psTrip->sWay, false);
+			psTrip->bOver = false;
+		}
 		MarkWay(&psTrip->sWay, psTrip->iCleared, psTrip->sWay.iLength, false);
 		psTrip->bMarked = false;
 		StopThere(psVehicle, psTrip);
