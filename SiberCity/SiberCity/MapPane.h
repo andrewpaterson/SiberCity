@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define MAP_PANE_LEVELS_WIDTH	16
+#define MAP_PANE_DRAG_FROM		3		//Pixels that the pointer's to go before a press on the map is a drag, as a hand isn't quite still.
 
 
 //The city's map with a gauge of its levels beside it.  A press on the map takes the view there, and nobody's followed any longer, and dragging takes it
@@ -49,6 +50,8 @@ protected:
 	CCityView*				mpcView;		//These two are the window's, that has this.
 	CCityChoice*			mpcChoice;
 	SInt32Vec2				msPressed;		//Where the map was scrolled to when a drag began there, as it may go along while it's dragged over.
+	SInt32Vec2				msDown;			//Where in the canvas the press was,
+	bool					mbDragged;		//and whether the pointer's gone from there.
 	ECityMapColours			meColours;
 	bool					mbDrawn;		//It's of this city and in these colours,
 	uint32					muiChanges;		//and what GetCityMapChanges gave when it was drawn.
@@ -78,6 +81,7 @@ public:
 protected:
 	void			AddMap(Ptr<CWindowTheme> pTheme);
 	void			AddLevels(Ptr<CWindowTheme> pTheme);
+	void			GoTo(int32 x, int32 y);
 	void			StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 };
 

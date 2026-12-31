@@ -24,9 +24,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Draws as much of the city's map as its canvas has room for, a game cell a pixel, with a white line round what the area
-//shows of the ground, which is a rectangle on its corner.  What's marked is in the middle, but by the map's edges
-//(GetMapScroll).  While the map's held (SetHeld), as it is while the pointer's dragged over it, it only goes along as far
-//as it has to for the mark to be seen, so that it doesn't run away from under the pointer.
+//shows of the ground, which is a rectangle on its corner.  What's marked is in the middle to begin with, but by the map's
+//edges, and the map stays as it is until the mark's out of sight (StayMapScroll).  While the map's held (SetHeld), as it is
+//while the pointer's dragged over it and past its edges, it only goes along as far as it has to for the mark to be seen.
 //
 //The mark isn't on the map's picture, so where the map doesn't go along only where the mark was and is are drawn again.
 class CMapCanvasDraw : public CImageCanvasDraw
@@ -38,6 +38,7 @@ protected:
 	SInt32Vec2	msReach;	//and how far it goes from there (GetAreaReach).
 	SInt32Vec2	msScroll;	//The game cell at the canvas's upper left.
 	bool		mbHeld;
+	bool		mbNew;		//Its mark hasn't been in the middle yet.
 
 public:
 	void	Init(ARGB32 sBackground);
@@ -47,7 +48,8 @@ public:
 	bool	CanDrawPart(Ptr<CCanvas> pCanvas) override;
 
 	void		SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach);
-	void		SetHeld(Ptr<CCanvas> pCanvas, bool bHeld);
+	void		SetHeld(bool bHeld);
+	void		Forget(void);		//The next mark's in the middle, as the map's of somewhere else.
 	SInt32Vec2	GetScroll(void) const;
 
 protected:

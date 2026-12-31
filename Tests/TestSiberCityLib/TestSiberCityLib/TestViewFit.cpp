@@ -95,6 +95,27 @@ void TestViewFitKeepScroll(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The mark goes about in what's shown with the map as it is, and only once it's out of sight is it in the middle.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestViewFitStayScroll(void)
+{
+	AssertInt(192, StayMapScroll(192, 288, 576, 192));
+	AssertInt(192, StayMapScroll(192, 192, 576, 192));
+	AssertInt(192, StayMapScroll(192, 383, 576, 192));
+	AssertInt(288, StayMapScroll(192, 384, 576, 192));
+	AssertInt(95, StayMapScroll(192, 191, 576, 192));
+	AssertInt(0, StayMapScroll(192, 20, 576, 192));
+	AssertInt(384, StayMapScroll(192, 560, 576, 192));
+	AssertInt(-12, StayMapScroll(5, 400, 576, 600));
+
+	//There may be less of the map to show from there than there's room for now.
+	AssertInt(276, StayMapScroll(384, 400, 576, 300));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A game cell's picture is 80 pixels wide and its ground 40 high.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -118,6 +139,7 @@ void TestViewFit(void)
 	TestViewFitArea();
 	TestViewFitScroll();
 	TestViewFitKeepScroll();
+	TestViewFitStayScroll();
 	TestViewFitReach();
 
 	TestStatistics();

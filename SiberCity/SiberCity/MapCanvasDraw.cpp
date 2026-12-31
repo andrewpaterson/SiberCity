@@ -41,6 +41,7 @@ void CMapCanvasDraw::Init(ARGB32 sBackground)
 	msReach.Init(0, 0);
 	msScroll.Init(0, 0);
 	mbHeld = false;
+	mbNew = true;
 
 	PostInit();
 }
@@ -58,6 +59,7 @@ void CMapCanvasDraw::Class(void)
 	U_Data(SInt32Vec2, msReach);
 	U_Data(SInt32Vec2, msScroll);
 	U_Bool(mbHeld);
+	U_Bool(mbNew);
 }
 
 
@@ -87,6 +89,7 @@ bool CMapCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	{
 		return true;
 	}
+	mbNew = mbNew && (msMark.x == -1);		//Until it's drawn the canvas may not have its size.
 	if (!pCanvas->DrawCel(-msScroll.x, -msScroll.y, mpCel))
 	{
 		return false;
@@ -159,13 +162,17 @@ bool CMapCanvasDraw::Scroll(Ptr<CCanvas> pCanvas)
 	}
 	sMap = GetDesiredSize();
 	sSpace = pCanvas->GetActualSize();
-	if (mbHeld)
+	if (mbNew)
+	{
+		sScroll.Init(GetMapScroll(msMark.x, sMap.x, sSpace.x), GetMapScroll(msMark.y, sMap.y, sSpace.y));
+	}
+	else if (mbHeld)
 	{
 		sScroll.Init(KeepMapScroll(msScroll.x, msMark.x, sMap.x, sSpace.x), KeepMapScroll(msScroll.y, msMark.y, sMap.y, sSpace.y));
 	}
 	else
 	{
-		sScroll.Init(GetMapScroll(msMark.x, sMap.x, sSpace.x), GetMapScroll(msMark.y, sMap.y, sSpace.y));
+		sScroll.Init(StayMapScroll(msScroll.x, msMark.x, sMap.x, sSpace.x), StayMapScroll(msScroll.y, msMark.y, sMap.y, sSpace.y));
 	}
 	bMoved = (sScroll.x != msScroll.x) || (sScroll.y != msScroll.y);
 	msScroll = sScroll;
@@ -214,15 +221,13 @@ void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Once it's let go the mark's in the middle again.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::SetHeld(Ptr<CCanvas> pCanvas, bool bHeld)
+void CMapCanvasDraw::SetHeld(bool bHeld) { mbHeld = bHeld; }
+void CMapCanvasDraw::Forget(void)
 {
-	mbHeld = bHeld;
-	if (Scroll(pCanvas))
-	{
-		pCanvas->Invalidate();
-	}
+	msMark.Init(-1, -1);
+	mbNew = true;
 }
 

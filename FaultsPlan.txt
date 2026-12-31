@@ -23,6 +23,8 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 30 Selecting a person shows their level **[sure]**: `CCityWindow::AreaPressed` only calls `mcChoice.ChooseAt`. Call `mcView.ShowStoreyOf` as links and following do. Extend TestCityView.
   Built 2026-12-31: whoever's pressed has their storey looked down into and the view stays where it is.  In the street there are as many levels as before.
 - 37 Minimap jumps when clicked **[sure]**: on release (`SetHeld(false)`, MapPane.cpp:259) the map recentres on the mark, by up to 96 px. Keep the map still unless the mark nears its edge; ignore drags under 3 px. Update TestViewFit.
+  Built 2026-12-31: the map stays as it is while the mark's in sight, and has it in the middle again once it isn't, or for a new city (StayMapScroll).  A drag past the
+  map's edges still takes it along a cell at a time.  Whoever's followed no longer moves the map with each step.
 - 63 Minimap tooltip **[new]**: WindowLib has `CToolTips`, SiberCity never sets it. Set it, subclass the map's canvas, show lot use, storeys, district, road or line kind. No street names exist.
 - 21 Clock **[new]**: the time is only small text in the city pane. A large label as that pane's first row. Large and digital, 08:05 with the day under it (the user's answer).
 - 56 Stairs not wooden **[sure]**: `GetStairKind` gives wood to shops, hotels, stacks and flats without lifts. Steel for shops and stacks, concrete for hotels and flats; both are painted.

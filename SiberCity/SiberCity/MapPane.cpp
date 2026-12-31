@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include "SiberCityLib/LevelGauge.h"
 #include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
@@ -40,6 +41,8 @@ void CMapPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, CCityView* p
 	mpcView = pcView;
 	mpcChoice = pcChoice;
 	msPressed.Init(0, 0);
+	msDown.Init(0, 0);
+	mbDragged = false;
 	meColours = eColours;
 	mbDrawn = false;
 	muiChanges = 0;
@@ -68,6 +71,8 @@ void CMapPane::Class(void)
 	U_Pointer(mpcView);
 	U_Pointer(mpcChoice);
 	U_Data(SInt32Vec2, msPressed);
+	U_Data(SInt32Vec2, msDown);
+	U_Bool(mbDragged);
 	U_Enum(meColours);
 	U_Bool(mbDrawn);
 	U_UInt32(muiChanges);
@@ -120,7 +125,11 @@ void CMapPane::AddLevels(Ptr<CWindowTheme> pTheme)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapPane::Forget(void) { mbDrawn = false; }
+void CMapPane::Forget(void)
+{
+	mbDrawn = false;
+	mpMapDraw->Forget();
+}
 void CMapPane::SetColours(ECityMapColours eColours)
 {
 	meColours = eColours;
@@ -190,24 +199,35 @@ void CMapPane::MapPressed(int x, int y)
 {
 	mpcChoice->Follow(BEHAVIOUR_NONE);
 	StartDrag(mpMap, x, y);
-	mpMapDraw->SetHeld(mpMap, true);
+	mpMapDraw->SetHeld(true);
 	msPressed = mpMapDraw->GetScroll();
-	MapDragged(x, y);
+	msDown.Init(x, y);
+	mbDragged = false;
+	GoTo(x, y);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Past the canvas's edges too, to what of the map isn't shown.
+// Once the pointer's gone far enough from where it was pressed to have been meant to, and past the canvas's edges too.
 //
 //////////////////////////////////////////////////////////////////////////
 void CMapPane::MapDragged(int x, int y)
 {
-	if (mbDragging)
+	mbDragged = mbDragged || (abs(x - msDown.x) >= MAP_PANE_DRAG_FROM) || (abs(y - msDown.y) >= MAP_PANE_DRAG_FROM);
+	if (mbDragging && mbDragged)
 	{
-		mpcView->MoveTo(SInt32Vec2(msPressed.x + x, msPressed.y + y), SInt32Vec2(0, 0));
+		GoTo(x, y);
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To what was at a pixel of the canvas when the press was made.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapPane::GoTo(int32 x, int32 y) { mpcView->MoveTo(SInt32Vec2(msPressed.x + x, msPressed.y + y), SInt32Vec2(0, 0)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -256,7 +276,7 @@ void CMapPane::LetGo(int x, int y)
 void CMapPane::DragStopped(int x, int y)
 {
 	mbDragging = false;
-	mpMapDraw->SetHeld(mpMap, false);
+	mpMapDraw->SetHeld(false);
 }
 
 
