@@ -110,7 +110,7 @@ static EOverGlass GetOverGlass(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 static bool IsAtFoot(uint16 uiProp)
 {
-	return ((uiProp >= PR_NeonDoorwayPink) && (uiProp < PR_NeonUprightPink)) || (uiProp == PR_ButtressFoot) || (uiProp == PR_WidePipeFoot) || (uiProp == PR_ShopRecess);
+	return ((uiProp >= PR_NeonDoorwayPink) && (uiProp < PR_NeonUprightPink)) || (uiProp == PR_ButtressFoot) || (uiProp == PR_WidePipeFoot) || (uiProp == PR_ShopRecess) || (uiProp == PR_FireEscapeFoot);
 }
 
 

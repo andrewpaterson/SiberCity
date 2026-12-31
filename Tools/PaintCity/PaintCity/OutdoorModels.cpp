@@ -416,20 +416,6 @@ static void AddOnRoofsBed(CSolids* pcParts, CPythonRandom* pcRandom, float64 y)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint PaintGrate(const SPoint& p, const SPoint& n)
-{
-	if (n.z > .5)
-	{
-		return ((PyMod(p.x, 1) < .3) || (PyMod(p.y, 1) < .2)) ? Rgb(62, 76, 78) : Rgb(108, 122, 118);
-	}
-	return Rgb(74, 90, 92);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static SPaint PaintDish(const SPoint& p, const SPoint& n)
 {
 	return (PyMod(atan2(p.z - 12, p.x - 8), .785) < .1) ? Rgb(92, 106, 106) : Rgb(150, 162, 154);

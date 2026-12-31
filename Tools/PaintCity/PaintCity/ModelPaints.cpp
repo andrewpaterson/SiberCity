@@ -331,3 +331,18 @@ CPaint MetalPaint(const SPaint& sColour)
 {
 	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(sColour, (n.z > .55) ? 1.3 : ((n.z < -.2) ? .6 : 1 + .2 * n.y - .15 * n.x)); });
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint PaintGrate(const SPoint& p, const SPoint& n)
+{
+	if (n.z > .5)
+	{
+		return ((PyMod(p.x, 1) < .3) || (PyMod(p.y, 1) < .2)) ? Rgb(62, 76, 78) : Rgb(108, 122, 118);
+	}
+	return Rgb(74, 90, 92);
+}
+

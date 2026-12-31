@@ -117,6 +117,7 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 {
 	SSolidWall*	psSolid;
 	size		ui;
+	int32		iSide;
 
 	if (!mcFeatures.Get(x, y, iLevel, psDest))
 	{
@@ -131,8 +132,16 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 		psSolid = masSolid.Get(ui);
 		if ((psSolid->x == x) && (psSolid->y == y) && (psSolid->iStorey == iLevel / LEVELS_IN_STOREY))
 		{
-			psDest->uiBlank = (uint8)(psDest->uiBlank | (psSolid->iSides & psDest->uiWalls));
-			psDest->uiFront = (uint8)(psSolid->bFan ? (uint8)WF_Fan : psDest->uiFront);
+			psDest->uiBlank = (uint8)(psDest->uiBlank | ((psSolid->uiChange == WC_Solid) ? (psSolid->iSides & psDest->uiWalls) : 0));
+			psDest->uiFront = (uint8)((psSolid->uiChange == WC_Fan) ? (uint8)WF_Fan : psDest->uiFront);
+			for (iSide = 0; (iSide < CS_Max) && (psSolid->uiChange == WC_Door); iSide++)
+			{
+				if ((psSolid->iSides & (1 << iSide)) != 0)
+				{
+					psDest->uiOpening = WO_Door;
+					psDest->uiSide = (uint8)iSide;
+				}
+			}
 		}
 	}
 	return true;
@@ -197,9 +206,10 @@ bool CBuildingBuilder::CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iSt
 // Only if it could be.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey) { ChangeWall(x, y, iStorey, 1 << eSide, false); }
-void CBuildingBuilder::PutFan(int32 x, int32 y, int32 iStorey) { ChangeWall(x, y, iStorey, 0, true); }
-void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, bool bFan)
+void CBuildingBuilder::MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey) { ChangeWall(x, y, iStorey, 1 << eSide, WC_Solid); }
+void CBuildingBuilder::PutFan(int32 x, int32 y, int32 iStorey) { ChangeWall(x, y, iStorey, 0, WC_Fan); }
+void CBuildingBuilder::PutDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey) { ChangeWall(x, y, iStorey, 1 << eSide, WC_Door); }
+void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, EWallChange eChange)
 {
 	SBuildingFeatures	sFeatures;
 	SSolidWall			sSolid;
@@ -209,7 +219,7 @@ void CBuildingBuilder::ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides,
 	sSolid.y = y;
 	sSolid.iStorey = iStorey;
 	sSolid.iSides = iSides;
-	sSolid.bFan = bFan;
+	sSolid.uiChange = (uint8)eChange;
 	masSolid.Add(&sSolid);
 	*mabSolid.Get((size)y * mpcLayout->GetWidth() + x) = true;
 	for (i = 0; i < LEVELS_IN_STOREY; i++)

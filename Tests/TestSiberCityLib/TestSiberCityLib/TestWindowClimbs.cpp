@@ -62,7 +62,7 @@ static void TestClimbLines(CCity* pcCity, CCitySimulation* pcSimulation)
 	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
 	{
 		psWindow = pcCity->GetWindows()->Get(ui);
-		if (!FindWindowClimb(pcCity, pcSimulation->GetWays(), pcSimulation->GetPaths(), psWindow, &sClimb))
+		if (!FindWindowClimb(pcCity, pcSimulation->GetWays(), pcSimulation->GetPaths(), pcSimulation->GetBehaviour()->GetWalkers()->GetRoutes()->GetEscapes(), psWindow, &sClimb))
 		{
 			continue;
 		}
@@ -78,8 +78,8 @@ static void TestClimbLines(CCity* pcCity, CCitySimulation* pcSimulation)
 		{
 			psBefore = sClimb.asLine.Get(uiAt - 1);
 			psPlace = sClimb.asLine.Get(uiAt);
-			iWrong += (psPlace->z < psBefore->z) ? 1 : 0;
-			iWrong += (Greater(abs(psPlace->x - psBefore->x), abs(psPlace->y - psBefore->y)) > PATTERN_SIZE * WALK_UNITS) ? 1 : 0;
+			iWrong += (psPlace->z < psBefore->z - 2 * WALK_UNITS) ? 1 : 0;		//The ground of a yard may have a step.
+			iWrong += ((abs(psPlace->z - psBefore->z) > 2 * WALK_UNITS) && (Greater(abs(psPlace->x - psBefore->x), abs(psPlace->y - psBefore->y)) > PATTERN_SIZE * WALK_UNITS)) ? 1 : 0;
 		}
 	}
 	sClimb.Kill();

@@ -800,7 +800,7 @@ int32 CWalkerMeetings::GetStoreyShown(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Another way through a building to where they're going, past whoever's in the way or by the lift if that's on the stairs.
+// Another way through a building to where they're going, past whoever's in the way or by the lift if that's on the stairs, or else out by a fire escape.
 // False if there's none, or it's much longer.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -823,9 +823,13 @@ bool CWalkerMeetings::GoRound(uint16 uiWho, uint16 uiBy)
 	psLeg = psWalker->GetLeg();
 	sFrom = mpcWalkers->GetPlace(uiWho);
 	bStair = IsOnStair(uiBy);
-	if (!mpcWalkers->GetWays()->GetFloors()->CanStand(sFrom) || !mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, mpcWalkers->GetPlace(uiBy), bStair, psWalker->bGoods))
+	if (!mpcWalkers->GetWays()->GetFloors()->CanStand(sFrom))
 	{
 		return false;
+	}
+	if (!mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, mpcWalkers->GetPlace(uiBy), bStair, psWalker->bGoods))
+	{
+		return bStair && mpcWalkers->LeaveByEscape(psWalker, sFrom);
 	}
 	sAt = GetPlaceFine(sFrom);
 	iFar = 0;

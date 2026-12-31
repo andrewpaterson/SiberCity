@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootMeasures.h"
 
 
+#define WALK_STEP_HEIGHT	2	//Fine cells that are stepped up or down.
 #define WAY_COSTS		25	//What a step may add to a way's length, from nothing to 24 of these:
 #define WAY_SIDE		5	//how long a step to a side is,
 #define WAY_CORNER		7	//one to a corner, near enough,

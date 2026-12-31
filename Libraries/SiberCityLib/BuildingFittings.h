@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "NeonDesigns.h"
 #include "PropPlacer.h"
 #include "WindowGlass.h"
+#include "RoomFloor.h"
 #include "WallHanger.h"
 #include "WallFittings.h"
 #include "WallRuns.h"
@@ -67,6 +68,8 @@ protected:
 	CWallFittings		mcWalls;
 	CWallRuns			mcRuns;
 	CFanFittings		mcFans;
+	CCityRooms*			mpcRooms;
+	CRoomFloor			mcFloor;		//A room that a fire escape might have a door to.
 
 public:
 	void					Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid, CCityRooms* pcRooms);
@@ -82,6 +85,8 @@ public:
 	int32					GetNeonChance(int32 iMost);
 	uint16					GetNeon(const SWallCell* psWall, ENeon eNeon, int32 iWhat);
 	uint16					GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
+
+	bool					IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 
 	CCityLayout*			GetLayout(void);
 	CBuildingBuilder*		GetBuildings(void);
@@ -99,6 +104,10 @@ protected:
 	bool	HangCradle(ECitySide eSide);
 	void	HangGalleries(void);
 	void	HangFireEscape(ECitySide eSide);
+	int32	GetEscapeWorth(int32 x, int32 y, ECitySide eSide);
+	bool	HasRoomForFlight(int32 x, int32 y, ECitySide eSide);
+	bool	CanHaveEscapeDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void	PutFireEscape(int32 x, int32 y, ECitySide eSide);
 	void	HangTallSign(void);
 	void	HangLawStar(void);
 	void	HangDealerSigns(void);
@@ -118,7 +127,6 @@ protected:
 
 	void	AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiRoomKind, SInt32Vec3 sPlace, ECitySide eSide);
 	void	BarWindows(CCityRooms* pcRooms, CCityWindows* pcWindows);
-	bool	IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	int32	GetBarsChance(const SCityWindow* psWindow, uint8 uiRoomKind);
 };
 

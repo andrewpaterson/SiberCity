@@ -81,6 +81,7 @@ CPaint	PanelPaint(const SPaint& sBase, float64 fStep = 4, const SPaint& sSeam = 
 CPaint	MetalPaint(const SPaint& sColour);
 CPaint	MeshPaint(const SPaint& sWire, const SPaint& sBack);
 
+SPaint	PaintGrate(const SPoint& p, const SPoint& n);	//A floor of steel bars.
 CSolid*	AddPole(CSolids* pcParts, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius = .35, const CPaint& cPaint = gsSteel, uint16 uiKind = FK_Pole);
 CSolid*	AddLamp(CSolids* pcParts, float64 x, float64 y, float64 z, float64 fRadius = .6, const SPaint& sColour = gsRed, uint16 uiKind = FK_WarningBeacon);
 void	AddLattice(CSolids* pcParts, float64 x, float64 y, float64 fWideBelow, float64 fWideAbove, float64 fFrom, float64 fTo, float64 fStep);

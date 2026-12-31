@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/CityNumbers.h"
+#include "SiberCityLib/TableRows.h"
 #include "PythonMath.h"
 #include "ModelPaints.h"
 #include "ModelParts.h"
@@ -29,6 +30,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define FOOT_HIGH	14		//From the pavement to the storey over the ground's, where the rest of a buttress or a pipe starts.
 #define RUN_PIPES	3
+#define ESCAPE_STEPS	6		//In a flight of a fire escape,
+#define ESCAPE_TREADS	12		//Two are seen for each of those.
+#define ESCAPE_STOREY	16		//and how far up it goes.
+#define ESCAPE_CELLS	16		//Boxes of them in a storey of one, at the most.
 
 
 const SPaint	gsOff = {74, 88, 92, false};
@@ -435,26 +440,152 @@ static void MakeShopRecess(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Under the outer edge of a fire escape's lowest platform, which is over its top, and in the same steel.
+// How far up a fire escape's flight so many of its steps go: the platform at its head is one step more.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetEscapeStep(int32 iSteps) { return (iSteps * ESCAPE_STOREY + ESCAPE_STEPS / 2) / (ESCAPE_STEPS + 1); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up along the wall in the hole in the platforms, its foot so high.  Its cells are added to asCells: returns how many there are then.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 AddEscapeFlight(CModel* pcModel, SModelBox* asCells, int32 iCells, int32 iFoot)
+{
+	const float64	afY[] = {2.2, 3.8};
+	int32			i;
+	int32			iTop;
+	float64			z;
+
+	for (i = 0; i < ESCAPE_STEPS; i++)
+	{
+		iTop = iFoot + GetEscapeStep(i + 1);
+		asCells[iCells] = {i + 1, 2, Greater(iFoot + GetEscapeStep(i), 0), i + 2, 4, iTop, FK_FireEscapeStep};
+		iCells++;
+	}
+	for (i = 0; i < ESCAPE_TREADS; i++)
+	{
+		z = iFoot + 14.0 * (i + 1) / ESCAPE_TREADS;
+		pcModel->Box(1 + i * .5, 2.2, z - .4, 1.7 + i * .5, 3.8, z, PaintGrate, FK_FireEscapeStep);
+	}
+	for (i = 0; i < 2; i++)
+	{
+		pcModel->Wire(SPoint(.9, afY[i], Greater(iFoot, 0) + .3), SPoint(7.2, afY[i], iFoot + 14.6), Rgb(88, 110, 106), FK_FireEscapeStep, 2);
+		pcModel->Wire(SPoint(1.2, afY[i], iFoot + 5.4), SPoint(5, afY[i], iFoot + 14), Rgb(126, 152, 144), FK_Railing);
+		AddPole(pcModel, 1.3, afY[i], Greater(iFoot, 0), iFoot + 5.5, .15, Rgb(112, 138, 132), FK_Railing);
+		AddPole(pcModel, 4.2, afY[i], iFoot + 7, iFoot + 12.2, .15, Rgb(112, 138, 132), FK_Railing);
+	}
+	return iCells;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A storey of one: along the wall past the doors, and outside that a hole for the flight from below, with the flight on up in it unless it's the
+// highest.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFireEscape(CModels* pcModels, bool bTop)
+{
+	static const SModelBox	asPlatform[] =
+	{
+		{0,	0,	0,	8,	2,	1,	FK_CatwalkGrating},
+		{0,	2,	0,	1,	5,	1,	FK_CatwalkGrating},
+		{7,	2,	0,	8,	5,	1,	FK_CatwalkGrating},
+		{1,	4,	0,	7,	5,	1,	FK_CatwalkGrating},
+		{0,	4,	1,	1,	5,	5,	FK_Railing},
+		{7,	4,	1,	8,	5,	5,	FK_Railing},
+		{0,	4,	4,	8,	5,	5,	FK_Railing},
+	};
+	static const SModelBox	asGuard[] =
+	{
+		{1,	2,	0,	2,	3,	5,	FK_Railing},
+		{6,	2,	0,	7,	3,	5,	FK_Railing},
+		{1,	2,	4,	7,	3,	5,	FK_Railing},
+	};
+	static SModelBox		aasCells[2][ESCAPE_CELLS];
+	const float64			afX[] = {.3, 7.7};
+	CModel*					pcModel;
+	int32					iCells;
+	int32					i;
+
+	pcModel = pcModels->Add(bTop ? "fire escape top" : "fire escape", 1, 1, 2);
+	for (iCells = 0; iCells < (int32)NUM_ROWS(asPlatform); iCells++)
+	{
+		aasCells[bTop][iCells] = asPlatform[iCells];
+		if (asPlatform[iCells].uiKind == FK_CatwalkGrating)
+		{
+			pcModel->Box(asPlatform[iCells].x0, asPlatform[iCells].y0, .4, asPlatform[iCells].x1, asPlatform[iCells].y1, 1, PaintGrate, FK_CatwalkGrating);
+		}
+	}
+	if (bTop)
+	{
+		for (i = 0; i < (int32)NUM_ROWS(asGuard); i++)
+		{
+			aasCells[bTop][iCells] = asGuard[i];
+			iCells++;
+		}
+		pcModel->Wire(SPoint(1.3, 2.3, 4.9), SPoint(6.7, 2.3, 4.9), Rgb(126, 152, 144), FK_Railing);
+		AddPole(pcModel, 1.3, 2.3, 1, 4.9, .18, Rgb(112, 138, 132), FK_Railing);
+		AddPole(pcModel, 6.7, 2.3, 1, 4.9, .18, Rgb(112, 138, 132), FK_Railing);
+	}
+	else
+	{
+		iCells = AddEscapeFlight(pcModel, aasCells[bTop], iCells, 1);
+	}
+	for (i = 0; i < 2; i++)
+	{
+		pcModel->Wire(SPoint(afX[i], .2, 4.9), SPoint(afX[i], 4.7, 4.9), Rgb(126, 152, 144), FK_Railing);
+		pcModel->Wire(SPoint(afX[i], .2, 3), SPoint(afX[i], 4.7, 3), Rgb(88, 110, 106), FK_Railing);
+		pcModel->Wire(SPoint(.3, 4.7, 3 + i * 1.9), SPoint(7.7, 4.7, 3 + i * 1.9), (i == 0) ? Rgb(88, 110, 106) : Rgb(126, 152, 144), FK_Railing);
+		AddPole(pcModel, afX[i], 4.7, 1, 5, .2, Rgb(112, 138, 132), FK_Railing);
+	}
+	pcModel->TakeCells(aasCells[bTop], iCells);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the ground, which is as high as the floor inside, to the lowest platform, with a post under the corner of that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFireEscapeFoot(CModels* pcModels)
+{
+	static SModelBox	asCells[ESCAPE_CELLS];
+	CModel*				pcModel;
+	int32				iCells;
+
+	pcModel = pcModels->Add("fire escape foot", 1, 1, 2);
+	iCells = AddEscapeFlight(pcModel, asCells, 0, -1);
+	asCells[iCells] = {7, 4, 0, 8, 5, ESCAPE_STOREY - 2, FK_Railing};
+	pcModel->Box(7.3, 4.3, 0, 7.8, 4.8, ESCAPE_STOREY - 2, Rgb(112, 138, 132), FK_Railing);
+	pcModel->TakeCells(asCells, iCells + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up through the hole in a fire escape's lowest platform, which is over its top, and in the same steel.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeDropLadder(CModels* pcModels)
 {
-	const float64	afX[] = {2.3, 5.3};
+	const float64	afX[] = {3.3, 6.3};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
 
 	pcModel = pcModels->Add("drop ladder", 1, 1, 2);
-	pcModel->Room(2, 4, 0, 6, 5, 6, FK_LadderRung);
+	pcModel->Room(3, 2, 0, 7, 3, 6, FK_LadderRung);
 	for (i = 0; i < 2; i++)
 	{
 		x = afX[i];
-		pcModel->Box(x, 4.3, 0, x + .4, 4.7, 6, Rgb(112, 138, 132), FK_LadderRung);
+		pcModel->Box(x, 2.3, 0, x + .4, 2.7, 6, Rgb(112, 138, 132), FK_LadderRung);
 	}
 	for (i = 0; i < 6; i++)
 	{
-		pcModel->Box(2.7, 4.35, i + .35, 5.3, 4.65, i + .7, Rgb(88, 110, 106), FK_LadderRung);
+		pcModel->Box(3.7, 2.35, i + .35, 6.3, 2.65, i + .7, Rgb(88, 110, 106), FK_LadderRung);
 	}
 }
 
@@ -478,6 +609,9 @@ static void MakeAllWalls(CModels* pcModels)
 	MakePipeRunCorners(pcModels);
 	MakeDuctCorners(pcModels);
 	MakeShopRecess(pcModels);
+	MakeFireEscape(pcModels, false);
+	MakeFireEscape(pcModels, true);
+	MakeFireEscapeFoot(pcModels);
 	MakeDropLadder(pcModels);
 }
 

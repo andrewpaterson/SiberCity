@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingFittings.h"
 #include "CityChance.h"
 #include "LotPlans.h"
+#include "IndoorWays.h"
 #include "PropBoxes.h"
 
 
@@ -65,6 +66,8 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 	mcWalls.Init(this);
 	mcRuns.Init(this);
 	mcFans.Init(this);
+	mpcRooms = pcRooms;
+	mcFloor.Init(pcGrid, pcRooms);
 }
 
 
@@ -74,6 +77,8 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::Kill(void)
 {
+	mcFloor.Kill();
+	mpcRooms = NULL;
 	mcRuns.Kill();
 	mcHanger.Kill();
 	mpsBuilding = NULL;
@@ -361,15 +366,20 @@ void CBuildingFittings::HangGalleries(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One down the side walls of what's higher than a storey, from its top to the one over the ground: at a place along the wall
-// that's the same for every storey.  There's none if something's in its way there.  The lowest has a ladder under it that ends
-// over the heads of those who walk by, if there's room for one.
+// One down the side walls of what's higher than a storey, from its top to the ground, at a place along the wall that's the same for every storey.
+// Of the places there's room for it, it's where it has a flight to the ground, and then where most storeys have a door to it.  Where they're as good as
+// each other it's by chance.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::HangFireEscape(ECitySide eSide)
 {
 	CArrayTemplate<SInt32Vec2>	asPlaces;
 	SInt32Vec2					sPlace;
+	SInt32Vec2					sBest;
+	size						uiFirst;
+	size						ui;
+	int32						iWorth;
+	int32						iBest;
 	int32						x;
 	int32						y;
 
@@ -390,15 +400,135 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 			}
 		}
 	}
-	if (!asPlaces.IsEmpty())
+	iBest = 0;
+	uiFirst = asPlaces.NumElements() * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100;
+	for (ui = 0; ui < asPlaces.NumElements(); ui++)
 	{
-		sPlace = *asPlaces.Get(asPlaces.NumElements() * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100);
-		if (mcHanger.HangStoreys(sPlace.x, sPlace.y, eSide, PR_Max, PR_FireEscape))
+		sPlace = *asPlaces.Get((uiFirst + ui) % asPlaces.NumElements());
+		iWorth = GetEscapeWorth(sPlace.x, sPlace.y, eSide);
+		if (iWorth > iBest)
 		{
-			mcHanger.Hang(sPlace.x, sPlace.y, eSide, 0, STOREY_HEIGHT - mpcGrid->GetPropTable()->Get(PR_DropLadder)->iHeight, PR_DropLadder);
+			iBest = iWorth;
+			sBest = sPlace;
 		}
 	}
+	if (iBest > 0)
+	{
+		PutFireEscape(sBest.x, sBest.y, eSide);
+	}
 	asPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// 0 if there isn't room for one.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::GetEscapeWorth(int32 x, int32 y, ECitySide eSide)
+{
+	int32	iStoreys;
+	int32	iStorey;
+	int32	iWorth;
+
+	iStoreys = mpcPlan->GetStoreys(x, y);
+	for (iStorey = 1; iStorey < iStoreys; iStorey++)
+	{
+		if (!mcHanger.CanHang(x, y, eSide, iStorey, 0, (iStorey == iStoreys - 1) ? PR_FireEscapeTop : PR_FireEscape))
+		{
+			return 0;
+		}
+	}
+	iWorth = 1 + (HasRoomForFlight(x, y, eSide) ? CITY_LEVELS_MAX : 0);
+	for (iStorey = 1; iStorey < iStoreys; iStorey++)
+	{
+		iWorth += CanHaveEscapeDoor(x, y, eSide, iStorey) ? 1 : 0;
+	}
+	return iWorth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one can come down to the ground: that's a yard or an alley as high as the floor inside, and people can still get by it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HasRoomForFlight(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sFoot;
+	SInt32Vec2	sBeyond;
+	SInt32Vec2	sBefore;
+
+	sFoot = GetBeside(x, y, eSide);
+	sBeyond = GetBeside(sFoot.x, sFoot.y, eSide);
+	sBefore = GetBeside(sFoot.x, sFoot.y, (ECitySide)((eSide + 1) & 3));		//Its first step is at that side.
+	if (!mpcLayout->IsInside(sBeyond.x, sBeyond.y) || !mpcLayout->IsInside(sBefore.x, sBefore.y) || mpcPlan->IsBuilt(sBefore.x, sBefore.y, 0) || ((mpcLayout->GetGround(sFoot.x, sFoot.y) != CG_Alley) && (mpcLayout->GetGround(sFoot.x, sFoot.y) != CG_Lot)) || mpcPlan->IsBuilt(sBeyond.x, sBeyond.y, 0))
+	{
+		return false;
+	}
+	return (mpcGrid->GetGroundHeight(sFoot.x, sFoot.y) == mpcGrid->GetStoreyHeight(x, y, 0)) && mpcBuildings->CanMakeSolid(x, y, eSide, 0) && mcHanger.CanHang(x, y, eSide, 0, PROP_FOOT, PR_FireEscapeFoot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there might be a door out to one in place of a window: into a room that isn't a cell, where nothing's in the way of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::CanHaveEscapeDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	uint16	uiRoom;
+	uint8	uiKind;
+
+	uiRoom = mpcRooms->GetRoomAt(x, y, iStorey);
+	if ((uiRoom == CITY_NONE) || !mpcBuildings->CanMakeSolid(x, y, eSide, iStorey))
+	{
+		return false;
+	}
+	uiKind = mpcRooms->GetRoom(uiRoom)->uiKind;
+	if (IsCellKind(uiKind) || (uiKind == RK_Vault) || (uiKind == RK_Evidence) || (uiKind == RK_Bathroom) || (uiKind == RK_Toilets) || (uiKind == RK_Washroom))
+	{
+		return false;
+	}
+	mcFloor.Load(uiRoom);
+	if (mcFloor.NumDoors() == 0)
+	{
+		return false;
+	}
+	mcFloor.Reach(mcFloor.GetDoor(0));
+	return mcFloor.IsReached(GetBesideWall(SInt32Vec2(x, y), eSide, -2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where there's no room for a flight to the ground its lowest platform has a ladder under it that ends over the heads of those who walk by, if there's room for that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::PutFireEscape(int32 x, int32 y, ECitySide eSide)
+{
+	int32	iStoreys;
+	int32	iStorey;
+	bool	bFlight;
+
+	bFlight = HasRoomForFlight(x, y, eSide);
+	iStoreys = mpcPlan->GetStoreys(x, y);
+	for (iStorey = 1; iStorey < iStoreys; iStorey++)
+	{
+		if (CanHaveEscapeDoor(x, y, eSide, iStorey))
+		{
+			mpcBuildings->PutDoor(x, y, eSide, iStorey);
+		}
+		mcHanger.Hang(x, y, eSide, iStorey, 0, (iStorey == iStoreys - 1) ? PR_FireEscapeTop : PR_FireEscape);
+	}
+	if (bFlight)
+	{
+		mcHanger.Hang(x, y, eSide, 0, PROP_FOOT, PR_FireEscapeFoot);
+	}
+	else
+	{
+		mcHanger.Hang(x, y, eSide, 0, STOREY_HEIGHT - mpcGrid->GetPropTable()->Get(PR_DropLadder)->iHeight, PR_DropLadder);
+	}
 }
 
 

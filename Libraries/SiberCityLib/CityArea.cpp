@@ -421,7 +421,8 @@ bool CCityArea::IsLadderCut(int32 x, int32 y, const SCityProp* psProp)
 //
 // Whether something hangs on the outside of a wall that's been cut off low
 // and so isn't shown, or is over all of the wall that is.  A balcony still
-// is, as it's below that.  A drop ladder goes with the platform over it.
+// is, as it's below that.  A drop ladder goes with the platform over it, and so does a fire
+// escape's lowest flight.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
@@ -429,7 +430,7 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	SInt32Vec2	sWall;
 	int32		iUp;
 
-	if (psProp->uiProp == PR_DropLadder)
+	if ((psProp->uiProp == PR_DropLadder) || (psProp->uiProp == PR_FireEscapeFoot))
 	{
 		return IsLadderCut(x, y, psProp);
 	}

@@ -86,7 +86,6 @@ enum EProp
 	PR_BalconyCooler,
 	PR_Gallery,			//One in each game cell along a wall.
 	PR_GalleryCorner,
-	PR_FireEscape,		//A storey of it, that another goes on.
 	PR_WallCooler,
 	PR_AwningStriped,
 	PR_AwningCanvas,
@@ -564,6 +563,9 @@ enum EProp
 	PR_WallDuctOutside,
 	PR_WallDuctEnd,
 	PR_ShopRecess,
+	PR_FireEscape,
+	PR_FireEscapeTop,
+	PR_FireEscapeFoot,
 	PR_DropLadder,
 	PR_ScrapBalcony,
 	PR_ScrapBalconyWashing,

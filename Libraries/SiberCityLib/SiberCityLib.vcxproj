@@ -313,6 +313,7 @@
     <ClCompile Include="FoundingVehicles.cpp" />
     <ClCompile Include="DriveRoutes.cpp" />
     <ClCompile Include="DriveGround.cpp" />
+    <ClCompile Include="FireEscapes.cpp" />
     <ClCompile Include="IndoorFloors.cpp" />
     <ClCompile Include="IndoorDoors.cpp" />
     <ClCompile Include="RideVehicles.cpp" />
@@ -597,6 +598,7 @@
     <ClInclude Include="DriveFeet.h" />
     <ClInclude Include="DriveRoutes.h" />
     <ClInclude Include="DriveGround.h" />
+    <ClInclude Include="FireEscapes.h" />
     <ClInclude Include="IndoorFloors.h" />
     <ClInclude Include="IndoorDoors.h" />
     <ClInclude Include="RideVehicles.h" />

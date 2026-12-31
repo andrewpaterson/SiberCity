@@ -37,7 +37,7 @@ enum EWalkLeg
 	WK_Indoors,
 	WK_Street,
 	WK_Over,		//On a walkway or a bridge between two buildings.
-	WK_Climbing,	//In at a window from the street.
+	WK_Climbing,	//In at a window from the street, or down a fire escape.
 	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
 	WK_GettingOn,
 	WK_Riding,		//on it, out of sight,

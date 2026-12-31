@@ -71,7 +71,6 @@ static const char*	gaszPropNames[] =
 	"balcony cooler",
 	"gallery",
 	"gallery corner",
-	"fire escape",
 	"wall cooler",
 	"awning striped",
 	"awning canvas",
@@ -599,15 +598,6 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 3, 3, 4, 8, 4, 5, FK_Railing);
 		FillPattern(psCells, 3, 3, 4, 4, 8, 5, FK_Railing);
 		break;
-	case PR_FireEscape:
-		FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_CatwalkGrating);
-		for (i = 0; i < 7; i++)
-		{
-			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2, 3, 3 + i * 2, FK_FireEscapeStep);
-		}
-		FillBoth(psCells, 0, 4, 1, 1, 5, FIRE_ESCAPE_RAIL, FK_Railing);
-		FillPattern(psCells, 0, 4, FIRE_ESCAPE_RAIL - 1, 8, 5, FIRE_ESCAPE_RAIL, FK_Railing);
-		break;
 	case PR_WallCooler:
 		FillPattern(psCells, 2, 0, 0, 6, 2, 4, FK_MachineRoomAirConditioner);
 		FillPattern(psCells, 3, 1, 1, 5, 2, 3, FK_VentGrille);
@@ -734,7 +724,7 @@ bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Cabl
 // coolers stand out from it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Balcony) || (uiProp >= PR_WallCooler)) && (uiProp != PR_ScrapBalcony) && (uiProp != PR_ScrapBalconyWashing); }
+bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Balcony) || (uiProp >= PR_WallCooler)) && (uiProp != PR_ScrapBalcony) && (uiProp != PR_ScrapBalconyWashing) && (uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop); }
 bool IsSteps(uint16 uiProp) { return (uiProp >= PR_StepsTwo) && (uiProp <= PR_StepsEight); }
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }

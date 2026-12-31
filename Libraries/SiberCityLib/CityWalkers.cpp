@@ -521,7 +521,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsThere(SCityWalker* psWalker) { return psWalker->uiRoute >= psWalker->asRoute.NumElements(); }
 bool CCityWalkers::IsOnFoot(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_Indoors) || (psWalker->uiLeg == WK_Street) || (psWalker->uiLeg == WK_Over)) && (psWalker->iHidden == 0); }
-bool CCityWalkers::IsGoingOn(SCityWalker* psWalker) { return (psWalker->uiRoute > 0) ? IsOnFoot(psWalker) : psWalker->bGoingOn; }
+bool CCityWalkers::IsGoingOn(SCityWalker* psWalker) { return (psWalker->uiRoute > 0) ? (IsOnFoot(psWalker) || (psWalker->uiLeg == WK_Climbing)) : psWalker->bGoingOn; }
 uint16 CCityWalkers::GetWho(SCityWalker* psWalker) { return (uint16)(psWalker - masWalkers.Get(0)); }
 
 
@@ -548,7 +548,7 @@ void CCityWalkers::Begin(uint16 uiWho)
 		StartLeg(psWalker, 0);
 		return;
 	}
-	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bNoRides, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
+	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bNoRides, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS, !psWalker->bGoods);
 	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho) || mpcDrives->HasGetaway(uiWho)))
 	{
 		mcDriving.DriveInstead(psWalker);
@@ -589,6 +589,9 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		return;
 	case RL_Climb:
 		StartClimb(psWalker);
+		return;
+	case RL_Escape:
+		StartEscape(psWalker);
 		return;
 	case RL_Ride:
 		mcRiding.Start(psWalker);
@@ -891,6 +894,24 @@ void CCityWalkers::TakeRound(SCityWalker* psWalker, SPlace sFrom, CArrayTemplate
 	psWalker->sLift.uiState = LR_None;
 	psWalker->sLift.uiTicks = 0;
 	TakeIndoorStep(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever can't get on by the stairs goes out by a fire escape, if there's one for them.  Nobody takes goods down one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::LeaveByEscape(SCityWalker* psWalker, SPlace sFrom)
+{
+	if (psWalker->bGoods || !mpcRoutes->LeaveByEscape(&psWalker->asRoute, psWalker->uiRoute, sFrom))
+	{
+		return false;
+	}
+	psWalker->sPassing.EndMeeting();
+	psWalker->sPassing.uiHeldBy = PASS_NONE;
+	StartLeg(psWalker, psWalker->uiRoute);
+	return true;
 }
 
 

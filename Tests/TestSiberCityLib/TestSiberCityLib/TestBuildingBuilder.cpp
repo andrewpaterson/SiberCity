@@ -860,8 +860,8 @@ static void CheckRuns(CCity* pcCity)
 //////////////////////////////////////////////////////////////////////////
 //
 // What goes up a wall is there for every storey of it with none left out, and stands right on its foot if it has one.  A fire escape
-// has a ladder right under its lowest storey wherever that's far enough over the ground for one to clear people's heads, and
-// there are no others.  Returns how many there are.
+// has a flight to the ground right under its lowest storey, or a ladder wherever that's far enough over the ground for one to clear people's
+// heads, and there are no others.  Returns how many there are.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CheckWholeWalls(CCity* pcCity)
@@ -876,6 +876,7 @@ static int32 CheckWholeWalls(CCity* pcCity)
 	int32		aiLadders[CS_Max];		//Their tops, or 0.
 	int32		iEscapes;
 	int32		iLadders;
+	int32		iFlights;
 	int32		iFound;
 	bool		bRoom;
 	int32		iGaps;
@@ -888,6 +889,7 @@ static int32 CheckWholeWalls(CCity* pcCity)
 	iGaps = 0;
 	iEscapes = 0;
 	iLadders = 0;
+	iFlights = 0;
 	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
 		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
@@ -903,15 +905,16 @@ static int32 CheckWholeWalls(CCity* pcCity)
 				{
 					aiFeet[i] = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(uiProp)->iHeight;
 				}
-				if (uiProp == PR_DropLadder)
+				if ((uiProp == PR_DropLadder) || (uiProp == PR_FireEscapeFoot))
 				{
+					iFlights += (uiProp == PR_FireEscapeFoot) ? 1 : 0;
 					aiLadders[i] = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(uiProp)->iHeight;
 				}
-				if ((uiProp != PR_FireEscape) && (uiProp != PR_WallButtress) && (uiProp != PR_WidePipe) && (uiProp != PR_WarmPipe))
+				if ((uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop) && (uiProp != PR_WallButtress) && (uiProp != PR_WidePipe) && (uiProp != PR_WarmPipe))
 				{
 					continue;
 				}
-				i += (uiProp == PR_FireEscape) ? 0 : CS_Max;
+				i += ((uiProp == PR_FireEscape) || (uiProp == PR_FireEscapeTop)) ? 0 : CS_Max;
 				iUp = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z;
 				aiLowest[i] = (aiPieces[i] == 0) ? iUp : Lesser(aiLowest[i], iUp);
 				aiHighest[i] = (aiPieces[i] == 0) ? iUp : Greater(aiHighest[i], iUp);
@@ -936,7 +939,8 @@ static int32 CheckWholeWalls(CCity* pcCity)
 		}
 	}
 	AssertInt(0, iGaps);
-	gcLogger.Info2(IntToString(iLadders), " of ", IntToString(iEscapes), " fire escapes have a ladder", NULL);
+	gcLogger.Info2(IntToString(iLadders), " of ", IntToString(iEscapes), " fire escapes have a ladder or a flight to the ground, and ", IntToString(iFlights), " of those a flight", NULL);
+	AssertTrue(iFlights > 10);
 	AssertTrue(iLadders > 100);
 	AssertTrue(iLadders < iEscapes);
 	return iFound;
@@ -1044,9 +1048,17 @@ void CheckCityProps(CCity* pcCity, int32* aiProps)
 							iLit += ((psProp->uiProp >= PR_Posters) && (psProp->uiProp <= PR_GraffitiTwo) && ((uiBehind == FK_LitGlassPane) || (uiBehind == FK_BlindLitGlassPane))) ? 1 : 0;
 						}
 					}
+					if (psProp->uiProp == PR_FireEscapeFoot)
+					{
+						iBehind = 0;
+						for (i = 0; i < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y; i++)
+						{
+							iBehind += (pcGrid->GetPropKind(sPlace.x + i % psShape->asSizes[uiTurn].x, sPlace.y + i / psShape->asSizes[uiTurn].x, sPlace.z + psShape->iHeight) == FK_CatwalkGrating) ? 1 : 0;		//Its head's at that.
+						}
+					}
 					if (psProp->uiProp == PR_DropLadder)
 					{
-						iBehind = (pcGrid->GetPropKind(sPlace.x, sPlace.y, sPlace.z + psShape->iHeight) == FK_CatwalkGrating) ? 1 : 0;
+						iBehind = (pcGrid->GetPropKind(sPlace.x + sBack.x, sPlace.y + sBack.y, sPlace.z + psShape->iHeight) == FK_CatwalkGrating) ? 1 : 0;		//It's in the hole in that.
 						iLow += (sPlace.z < pcGrid->GetGroundHeight(x, y) + 10) ? 1 : 0;
 					}
 					if ((psProp->uiProp == PR_WallLedgeOutside) || (psProp->uiProp == PR_WallCorniceOutside) || (psProp->uiProp == PR_PipeRunOutside) || (psProp->uiProp == PR_WallDuctOutside))
@@ -1054,7 +1066,7 @@ void CheckCityProps(CCity* pcCity, int32* aiProps)
 						iBehind = (pcGrid->GetPatternKind(sPlace.x - 1, sPlace.y - 1, sPlace.z) != FK_Air) ? 1 : 0;	//Only the wall's corner is.
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
-					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + (IsBoxed(psProp->uiProp) ? PROP_FOOT : 10))) ? 1 : 0;
+					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + ((IsBoxed(psProp->uiProp) || (psProp->uiProp == PR_FireEscapeFoot)) ? PROP_FOOT : 10))) ? 1 : 0;
 				}
 				else if (IsSign(psProp->uiProp))
 				{

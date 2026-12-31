@@ -27,14 +27,22 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class COpenGround;
 
 
-//A wall that has none of its windows, as something large is on it.
+//What's done to a wall once it's built.
+enum EWallChange
+{
+	WC_Solid,		//It has none of its windows, as something large is on it.
+	WC_Fan,			//It has a fan in place of its window, and is as it was otherwise.
+	WC_Door,		//Or a door, out to a fire escape.
+};
+
+
 struct SSolidWall
 {
 	int32	x;
 	int32	y;
 	int32	iStorey;
-	int32	iSides;		//A bit for each ECitySide,
-	bool	bFan;		//or it has a fan in place of its window, and is as it was otherwise.
+	int32	iSides;		//A bit for each ECitySide.  None for a fan.
+	uint8	uiChange;	//EWallChange.
 };
 
 
@@ -69,7 +77,8 @@ public:
 	bool			CanMakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void			MakeSolid(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void			PutFan(int32 x, int32 y, int32 iStorey);
-	void			ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, bool bFan);
+	void			PutDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void			ChangeWall(int32 x, int32 y, int32 iStorey, int32 iSides, EWallChange eChange);
 
 protected:
 	void			BuildColumn(int32 x, int32 y);

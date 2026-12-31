@@ -698,9 +698,11 @@ static void TestAreaDropLadders(void)
 	SInt32Vec2		sWall;
 	size			uiProps;
 	int32			iFound;
+	int32			iLevel;
 	int32			iLevels;
 	int32			x;
 	int32			y;
+	bool			bLevel;
 
 	cCity.Init();
 	MakeCity(&cCity, 3, 256, 192);
@@ -709,6 +711,7 @@ static void TestAreaDropLadders(void)
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 320, 240);
 	iFound = 0;
+	iLevel = 0;
 	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
 		for (x = 0; (x < pcGrid->GetWidth()) && (iFound < 4); x++)
@@ -723,10 +726,15 @@ static void TestAreaDropLadders(void)
 
 			iFound++;
 			sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
+			bLevel = pcGrid->GetGroundHeight(x, y) == pcGrid->GetGroundHeight(sWall.x, sWall.y);		//On a slope it's by the ground under it.
+			iLevel += bLevel ? 1 : 0;
 			for (iLevels = 1; iLevels <= LEVELS_IN_STOREY * 2; iLevels++)
 			{
 				pArea->Show(sWall, iLevels);
-				AssertBool(iLevels <= LEVELS_IN_STOREY, pArea->IsPropCut(x, y, psProps));
+				if (bLevel)
+				{
+					AssertBool(iLevels <= LEVELS_IN_STOREY, pArea->IsPropCut(x, y, psProps));
+				}
 				DrawExpectedArea(pcGrid, &cStore, pArea, &cExpected);
 				AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 				cExpected.Kill();
@@ -734,6 +742,7 @@ static void TestAreaDropLadders(void)
 		}
 	}
 	AssertInt(4, iFound);
+	AssertTrue(iLevel > 0);
 
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();

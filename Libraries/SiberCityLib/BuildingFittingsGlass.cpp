@@ -78,7 +78,7 @@ bool CBuildingFittings::IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 
 	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey);
 	for (uiProps = mpcGrid->GetProps(sBeside.x, sBeside.y, &psProp); uiProps > 0; uiProps--)
 	{
-		if ((psProp->uiProp == PR_FireEscape) && (GetPropTurn(psProp) == GetOppositeSide(eSide)) && (abs(mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp).z - iHeight) < STOREY_HEIGHT / 2))
+		if (((psProp->uiProp == PR_FireEscape) || (psProp->uiProp == PR_FireEscapeTop)) && (GetPropTurn(psProp) == GetOppositeSide(eSide)) && (abs(mpcGrid->GetPropPlace(sBeside.x, sBeside.y, psProp).z - iHeight) < STOREY_HEIGHT / 2))
 		{
 			return true;
 		}

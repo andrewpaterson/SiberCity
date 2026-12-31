@@ -27,12 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CLIMB_SILL			5		//Fine cells over the floor that a sill is,
 #define CLIMB_INSIDE		10		//and how far into the room there may be nowhere to stand.
 #define CLIMB_BEFORE		1.6f	//How far from the wall somebody stands before it.
-#define LADDER_OUT			5.6f	//Outside a drop ladder,
-#define ESCAPE_OUT			3.5f	//past a fire escape's flight on its platform,
-#define FLIGHT_OUT			2.0f	//and on its flight.
-#define FLIGHT_FOOT			0.7f	//From the left of it, as it's seen from the street: where a flight starts,
-#define FLIGHT_HEAD			7.6f	//where it ends,
-#define FLIGHT_BY_SILL		2.8f	//and where it's as high as a sill.
+#define ESCAPE_BY_WALL		1.0f	//The same, on a fire escape's platform.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -51,23 +46,14 @@ void SWindowClimb::Kill(void) { asLine.Kill(); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A place before a wall: so many fine cells along it from the left as it's seen from the street, and so many out from it, which are less than 0 inside.
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void AddPlace(SWindowClimb* psDest, SCityWindow* psWindow, float32 fAlong, float32 fOut, int32 iHigh)
 {
 	SInt32Vec3	sPlace;
-	float32		x;
-	float32		y;
 
-	switch (psWindow->uiSide)
-	{
-	case CS_North:	x = PATTERN_SIZE - fAlong;	y = -fOut;						break;
-	case CS_South:	x = fAlong;					y = PATTERN_SIZE + fOut;		break;
-	case CS_West:	x = -fOut;					y = fAlong;						break;
-	default:		x = PATTERN_SIZE + fOut;	y = PATTERN_SIZE - fAlong;		break;
-	}
-	sPlace.Init((int32)(((float32)(psWindow->uiX * PATTERN_SIZE) + x) * WALK_UNITS), (int32)(((float32)(psWindow->uiY * PATTERN_SIZE) + y) * WALK_UNITS), iHigh);
+	sPlace = GetPlaceByWall(SInt32Vec2(psWindow->uiX, psWindow->uiY), (ECitySide)psWindow->uiSide, fAlong, fOut, iHigh);
 	psDest->asLine.Add(&sPlace);
 }
 
@@ -107,42 +93,14 @@ static bool FindInside(CIndoorWays* pcWays, SCityWindow* psWindow, SPlace* psDes
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Up the ladder, round by the platforms and up each flight, and part of the way up the one before the window.
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddFireEscape(SWindowClimb* psDest, SCityWindow* psWindow, int32 iFoot, int32 iFloor)
-{
-	int32	iStorey;
-	int32	iHigh;
-
-	iHigh = iFloor - psWindow->uiStorey * STOREY_HEIGHT * WALK_UNITS;
-	AddPlace(psDest, psWindow, PATTERN_SIZE / 2, LADDER_OUT, iFoot);
-	AddPlace(psDest, psWindow, PATTERN_SIZE / 2, LADDER_OUT, iHigh + STOREY_HEIGHT * WALK_UNITS);
-	AddPlace(psDest, psWindow, PATTERN_SIZE / 2, ESCAPE_OUT, iHigh + STOREY_HEIGHT * WALK_UNITS);
-	for (iStorey = 1; iStorey <= psWindow->uiStorey; iStorey++)
-	{
-		iHigh += STOREY_HEIGHT * WALK_UNITS;
-		AddPlace(psDest, psWindow, FLIGHT_FOOT, ESCAPE_OUT, iHigh);
-		AddPlace(psDest, psWindow, FLIGHT_FOOT, FLIGHT_OUT, iHigh);
-		if (iStorey < psWindow->uiStorey)
-		{
-			AddPlace(psDest, psWindow, FLIGHT_HEAD, FLIGHT_OUT, iHigh + STOREY_HEIGHT * WALK_UNITS);
-			AddPlace(psDest, psWindow, FLIGHT_HEAD, ESCAPE_OUT, iHigh + STOREY_HEIGHT * WALK_UNITS);
-		}
-	}
-	AddPlace(psDest, psWindow, FLIGHT_BY_SILL, FLIGHT_OUT, iFloor + CLIMB_SILL * WALK_UNITS);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whether somebody could get in at a window of the ground floor, or at one by a fire escape, if it were open: it opens far enough, has no bars, and the street
 // can be walked along under it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SCityWindow* psWindow, SWindowClimb* psDest)
+bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, CFireEscapes* pcEscapes, SCityWindow* psWindow, SWindowClimb* psDest)
 {
 	SInt32Vec2	sFine;
+	uint16		uiEscape;
 	int32		iFoot;
 	int32		iFloor;
 	int32		iSill;
@@ -151,7 +109,8 @@ bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SC
 	{
 		return false;
 	}
-	psDest->sStreet = GetBeside(psWindow->uiX, psWindow->uiY, (ECitySide)psWindow->uiSide);
+	uiEscape = ((psWindow->uiFlags & WINDOW_LOW) != 0) ? (uint16)CITY_NONE : pcEscapes->Find(SInt32Vec2(psWindow->uiX, psWindow->uiY), (ECitySide)psWindow->uiSide);
+	psDest->sStreet = (uiEscape != CITY_NONE) ? pcEscapes->Get(uiEscape)->sStreet : GetBeside(psWindow->uiX, psWindow->uiY, (ECitySide)psWindow->uiSide);
 	if (!pcPaths->IsWalkable(psDest->sStreet.x, psDest->sStreet.y) || pcPaths->GetRoom()->IsRoad(psDest->sStreet.x, psDest->sStreet.y) || !FindInside(pcWays, psWindow, &psDest->sInside))
 	{
 		return false;
@@ -170,7 +129,12 @@ bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SC
 	}
 	else
 	{
-		AddFireEscape(psDest, psWindow, iFoot, iFloor);
+		if (uiEscape != CITY_NONE)
+		{
+			pcEscapes->AddWayIn(&psDest->asLine, uiEscape);
+		}
+		AddWayUpEscape(&psDest->asLine, SInt32Vec2(psWindow->uiX, psWindow->uiY), (ECitySide)psWindow->uiSide, iFoot, iFloor - (psWindow->uiStorey - 1) * STOREY_HEIGHT * WALK_UNITS, psWindow->uiStorey, uiEscape == CITY_NONE);
+		AddPlace(psDest, psWindow, PATTERN_SIZE / 2, ESCAPE_BY_WALL, psDest->asLine.Tail()->z);
 	}
 	AddPlace(psDest, psWindow, PATTERN_SIZE / 2, -1.0f, iSill);
 	psDest->asLine.Add();

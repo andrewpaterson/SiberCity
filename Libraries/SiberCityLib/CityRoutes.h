@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_ROUTES_H__
 #define __CITY_ROUTES_H__
 #include "CityRides.h"
+#include "FireEscapes.h"
 #include "IndoorWays.h"
 
 
@@ -30,6 +31,7 @@ enum ERouteLeg
 	RL_Indoors,		//From one place in a building, or on its lot, to another.
 	RL_Over,		//A walkway or a bridge.
 	RL_Climb,		//In at a window from the street.
+	RL_Escape,		//Out by a door upstairs and down a fire escape.
 	RL_Street,
 	RL_Ride,		//By bus or train.
 	RL_Drive,		//In somebody's own vehicle.
@@ -40,7 +42,7 @@ struct SRouteLeg
 {
 	uint8		uiKind;		//ERouteLeg.
 	bool		bBack;		//Over a crossing from its second end to its first.
-	uint16		uiCrossing;	//Of CCityRoutes'.  CITY_NONE if it isn't over one.
+	uint16		uiCrossing;	//Of CCityRoutes'.  CITY_NONE if it isn't over one.  Of its fire escapes if it's down one of those.
 	uint16		uiLine;		//What's ridden, and from which of its calls to which.  Or the COwnedVehicles' number of what's driven, and from which place to
 							//park to which.  CITY_NONE if it's neither.
 	uint16		uiCall;
@@ -65,6 +67,7 @@ struct SRouteEnd
 	uint16		uiDoor;			//CITY_NONE for someone who's on a street already.
 	uint16		uiCrossing;		//CITY_NONE if none's gone over.
 	bool		bBack;
+	uint16		uiEscape;		//The fire escape that it's by, and not by a door, or CITY_NONE.
 	SInt32Vec2	sStreet;		//The game cell outside.
 	int32		iFar;			//From the street to where they are, in fine cells.
 };
@@ -86,6 +89,7 @@ protected:
 	CCityRides*						mpcRides;	//NULL if nobody rides.
 	CArrayTemplate<SRouteCrossing>	masCrossings;
 	CArrayTemplate<SInt32Vec2>		masWay;
+	CFireEscapes					mcEscapes;
 
 public:
 	void			Init(void);
@@ -93,16 +97,18 @@ public:
 
 	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRides* pcRides = NULL);
 
-	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot = false, int32 iCellTicks = WALK_CELL_TICKS);
+	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot = false, int32 iCellTicks = WALK_CELL_TICKS, bool bEscapes = false);
 	void			AddClimb(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
 	void			InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut);
+	bool			LeaveByEscape(CArrayTemplate<SRouteLeg>* pasLegs, size uiLeg, SPlace sFrom);
 	CCityRides*		GetRides(void);
+	CFireEscapes*	GetEscapes(void);
 	size			NumCrossings(void) const;
 	SRouteCrossing*	GetCrossing(size uiCrossing);
 	SInt32Vec3		GetSpotOver(size uiCrossing, int32 iAcross);
 
 protected:
-	int32			FindEnds(SRouteEnd* pasEnds, SPlace sPlace);
+	int32			FindEnds(SRouteEnd* pasEnds, SPlace sPlace, bool bEscapes);
 	bool			FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool* pbBack);
 	SPlace			GetInside(uint16 uiDoor);
 	SPlace			AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiCrossing, bool bBack);
@@ -111,6 +117,7 @@ protected:
 	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
 	void			AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, bool bOnFoot, int32 iCellTicks);
 	void			AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing, bool bBack);
+	void			AddEscape(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiEscape);
 };
 
 

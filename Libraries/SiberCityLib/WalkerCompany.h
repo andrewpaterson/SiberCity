@@ -51,6 +51,7 @@ protected:
 	SInt32Vec2	GetAside(SCityWalker* psWith);
 	SInt32Vec2	GetBeside(SCityWalker* psWith);
 	void		KeepBeside(uint16 uiWho);
+	void		KeepBehind(uint16 uiWho);
 };
 
 

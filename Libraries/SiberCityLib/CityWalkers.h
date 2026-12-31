@@ -110,6 +110,7 @@ public:
 	void				SetVia(uint16 uiWho, SPlace sVia);
 	void				SetClimb(uint16 uiWho, SWindowClimb* psClimb);
 	bool				IsClimbing(uint16 uiWho);
+	SInt32Vec3			GetClimbBehind(uint16 uiWho, int32 iFar);
 	bool				Advance(uint16 uiWho, int32 iTicks);
 	void				Tick(CArrayTemplate<uint16>* pauiArrived);
 
@@ -163,6 +164,7 @@ public:
 	void				FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	void				TakeStep(SCityWalker* psWalker);
 	void				TakeRound(SCityWalker* psWalker, SPlace sFrom, CArrayTemplate<SIndoorStep>* pasRound);
+	bool				LeaveByEscape(SCityWalker* psWalker, SPlace sFrom);
 	bool				IsAnyShown(void);
 	bool				IsHeldAtDoor(SCityWalker* psWalker);
 	bool				KnockAtDoor(SCityWalker* psWalker);
@@ -183,6 +185,8 @@ protected:
 	void			PlanRound(SCityWalker* psWalker);
 	void			PlanClimb(SCityWalker* psWalker);
 	void			StartClimb(SCityWalker* psWalker);
+	void			StartEscape(SCityWalker* psWalker);
+	void			StartClimbing(SCityWalker* psWalker, bool bShown);
 	void			Climb(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);

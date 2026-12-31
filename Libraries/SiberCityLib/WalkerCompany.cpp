@@ -182,6 +182,12 @@ void CWalkerCompany::KeepBeside(uint16 uiWho)
 		return;
 	}
 
+	if (mpcWalkers->IsClimbing(psWalker->uiBeside))
+	{
+		KeepBehind(uiWho);
+		return;
+	}
+
 	sTo = GetBeside(psWith);
 	iPace = psWalker->uiPace;
 	iFar = GetLongerWay(sTo, GetFlat(psWalker->sPlace));
@@ -204,6 +210,38 @@ void CWalkerCompany::KeepBeside(uint16 uiWho)
 	{
 		psWalker->sPassing.sAside.Init(sTo.x - psWith->GetLine().x, sTo.y - psWith->GetLine().y);
 	}
+	mpcWalkers->GetPassing()->Move(uiWho, psWalker->sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's no room for two side by side on a fire escape: they go down it one after the other.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerCompany::KeepBehind(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	SInt32Vec3		sTo;
+	SInt32Vec3		sBy;
+	int32			iPace;
+	int32			iFar;
+
+	psWalker = mpcWalkers->Get(uiWho);
+	sTo = mpcWalkers->GetClimbBehind(psWalker->uiBeside, BESIDE_FAR);
+	sBy.Init(sTo.x - psWalker->sPlace.x, sTo.y - psWalker->sPlace.y, sTo.z - psWalker->sPlace.z);
+	iPace = psWalker->uiPace;
+	iFar = Greater(Greater(abs(sBy.x), abs(sBy.y)), abs(sBy.z));
+	if (iFar > iPace)
+	{
+		sTo.Init(psWalker->sPlace.x + sBy.x * iPace / iFar, psWalker->sPlace.y + sBy.y * iPace / iFar, psWalker->sPlace.z + sBy.z * iPace / iFar);
+	}
+	psWalker->uiWalked += (uint32)Lesser(iFar, iPace);
+	psWalker->uiStood = (iFar > 0) ? 0 : psWalker->uiStood;
+	psWalker->uiFacing = mpcWalkers->Get(psWalker->uiBeside)->uiFacing;
+	psWalker->uiHeading = mpcWalkers->Get(psWalker->uiBeside)->uiHeading;
+	psWalker->sPlace = sTo;
+	psWalker->sPassing.sAside.Init(0, 0);
 	mpcWalkers->GetPassing()->Move(uiWho, psWalker->sPlace);
 }
 

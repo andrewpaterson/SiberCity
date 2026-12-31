@@ -63,7 +63,7 @@ uint32 CCityBurglaries::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 		}
 		for (uiWindow = pcWindows->GetFirst(uiRoom); (uiFound == CITY_WINDOW_NONE) && (uiWindow < pcWindows->GetFirst(uiRoom) + pcWindows->NumIn(uiRoom)); uiWindow++)
 		{
-			if (mpcPeople->GetWindows()->IsOpen(uiWindow) && !mpcPeople->GetWindows()->IsBarred(uiWindow) && FindWindowClimb(mpcPeople->GetParts()->pcCity, mpcPeople->GetParts()->pcWays, mpcPeople->GetParts()->pcPaths, pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
+			if (mpcPeople->GetWindows()->IsOpen(uiWindow) && !mpcPeople->GetWindows()->IsBarred(uiWindow) && FindWindowClimb(mpcPeople->GetParts()->pcCity, mpcPeople->GetParts()->pcWays, mpcPeople->GetParts()->pcPaths, mpcPeople->GetWalkers()->GetRoutes()->GetEscapes(), pcWindows->Get(uiWindow), (psDest != NULL) ? psDest : &sClimb))
 			{
 				uiFound = uiWindow;
 			}

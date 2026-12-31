@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TROUBLE_AROUND		2				//Game cells on every side of trouble that are kept off.
-#define WALK_STEP_HEIGHT	2				//Fine cells.
 #define WAY_SIDES			(2 * CS_Max)	//Those of a game cell and then its corners, each between the side of the same number and the next.
 
 

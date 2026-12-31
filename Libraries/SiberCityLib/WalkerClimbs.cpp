@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CLIMB_PACE		9		//WALK_UNITS a tick, up a ladder or over a sill.
+#define CLIMB_AT_DOOR	2		//The step after which whoever goes down a fire escape is out of the storey that they came from.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -70,15 +71,31 @@ static int32 GetClimbFar(SInt32Vec3 sFrom, SInt32Vec3 sTo) { return Greater(Grea
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From where they've walked to, or from its foot if they weren't seen until now.
+// Up to a window, or down a fire escape from a door.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::StartClimb(SCityWalker* psWalker)
+void CCityWalkers::StartClimb(SCityWalker* psWalker) { StartClimbing(psWalker, IsShown(psWalker->sVia)); }
+void CCityWalkers::StartEscape(SCityWalker* psWalker)
+{
+	SRouteLeg*	psLeg;
+
+	psLeg = psWalker->GetLeg();
+	mpcRoutes->GetEscapes()->GetWayDown(&psWalker->asClimb, psLeg->uiCrossing, GetPlaceStorey(psLeg->sFrom));
+	StartClimbing(psWalker, IsShown(psLeg->sFrom) || IsShown(psLeg->sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where they've walked to, or from its beginning if they weren't seen until now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StartClimbing(SCityWalker* psWalker, bool bShown)
 {
 	size	ui;
 	int32	iFar;
 
-	if (!IsShown(psWalker->sVia))
+	if (!bShown)
 	{
 		iFar = 0;
 		for (ui = 1; ui < psWalker->asClimb.NumElements(); ui++)
@@ -90,7 +107,7 @@ void CCityWalkers::StartClimb(SCityWalker* psWalker)
 	}
 	Put(psWalker, IsGoingOn(psWalker) ? psWalker->sPlace : *psWalker->asClimb.Get(0));
 	psWalker->uiLeg = WK_Climbing;
-	psWalker->iStorey = 0;
+	psWalker->iStorey = (int16)GetPlaceStorey(psWalker->GetLeg()->sFrom);
 	psWalker->iHidden = 0;
 	psWalker->sNext = *psWalker->asClimb.Get(0);
 	Face(psWalker);
@@ -128,6 +145,7 @@ void CCityWalkers::Climb(SCityWalker* psWalker)
 			NextLeg(psWalker);
 			return;
 		}
+		psWalker->iStorey = (psWalker->uiStep > CLIMB_AT_DOOR) ? (int16)0 : psWalker->iStorey;
 		psWalker->sNext = *psWalker->asClimb.Get(psWalker->uiStep);
 		if ((psWalker->sNext.x != psWalker->sPlace.x) || (psWalker->sNext.y != psWalker->sPlace.y))
 		{
@@ -147,4 +165,34 @@ void CCityWalkers::Climb(SCityWalker* psWalker)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsClimbing(uint16 uiWho) { return Get(uiWho)->uiLeg == WK_Climbing; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where somebody was so far back on their climb, or its beginning.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityWalkers::GetClimbBehind(uint16 uiWho, int32 iFar)
+{
+	SCityWalker*	psWalker;
+	SInt32Vec3		sAt;
+	SInt32Vec3		sBack;
+	size			ui;
+	int32			iStep;
+
+	psWalker = Get(uiWho);
+	sAt = psWalker->sPlace;
+	for (ui = psWalker->uiStep; ui > 0; ui--)
+	{
+		sBack = *psWalker->asClimb.Get(ui - 1);
+		iStep = GetClimbFar(sAt, sBack);
+		if (iStep > iFar)
+		{
+			return SInt32Vec3(sAt.x + (sBack.x - sAt.x) * iFar / iStep, sAt.y + (sBack.y - sAt.y) * iFar / iStep, sAt.z + (sBack.z - sAt.z) * iFar / iStep);
+		}
+		iFar -= iStep;
+		sAt = sBack;
+	}
+	return sAt;
+}
 

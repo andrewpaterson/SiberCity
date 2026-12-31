@@ -82,7 +82,7 @@ void CWallFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 {
 	SWallCell	sWall;
 
-	if (!FindWall(x, y, eSide, iStorey, &sWall))
+	if (!FindWall(x, y, eSide, iStorey, &sWall) || mpcFittings->IsByFireEscape(x, y, eSide, iStorey))		//Somebody walks by there.
 	{
 		return;
 	}
