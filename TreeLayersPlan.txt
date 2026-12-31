@@ -95,6 +95,7 @@ them. What's below has one picture and stands still. With no wind each must be a
      a trunk and 3 groups of branches. They sway as the trees do, so the code for bushes and for the planter's pot is gone.
    - A lot has 2 kinds at the most. How well each does goes by the air, as a tree does.
    - A planter is a prop of its own, and the box is put in it (the user: "They should be separate things in game too"). So are the street ginkgo and the street cherry.
+   - So is the square of earth that the other four pavement trees stand in, since 31 December 2026 (the user). It's called a tree pit, and one can be empty.
    - Shrubs and hedges have dry grass round them where there'd be earth, as trees do, since earth is shown as broken concrete in places.
    - Commit 721338d5 has the code that's gone. Its bush (SWH_Bush) shakes its leaves while it hardly leans, which is what step 17 wants for hedges.
 17. Saplings, flower beds and hedges. A film is shown to the user.

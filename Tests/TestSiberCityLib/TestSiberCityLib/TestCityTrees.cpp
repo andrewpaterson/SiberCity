@@ -311,46 +311,41 @@ static void TestCityTreesSizes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many fine cells up what a pavement's tree stands in goes.
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 GetPlanterHeight(uint16 uiProp)
-{
-	SFinePattern	asLevels[PROP_LEVELS];
-	int32			iHeight;
-
-	MakePropCells(uiProp, asLevels);
-	iHeight = 0;
-	while (GetLevelsKind(asLevels, 1, 1, PROP_FOOT + iHeight) == FK_PlanterBox)
-	{
-		iHeight++;
-	}
-	return iHeight;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Only a ginkgo and a cherry are for planters, which are things of their own.  The others' roots would break
-// one, so they're in the ground.
+// Only a ginkgo and a cherry are for planters.  The others' roots would break one, so they're in a square of earth, whose
+// middle has room for a trunk.  Both are things of their own, and no tree has fine cells of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesPlanters(void)
 {
-	int32	i;
+	SFinePattern	asPit[PROP_LEVELS];
+	SFinePattern	asLevels[PROP_LEVELS];
+	uint16			uiProp;
+	uint16			uiKind;
+	int32			iInPit;
+	int32			i;
+	int32			x;
+	int32			y;
 
-	AssertInt(2, GetPlanterHeight(PR_Planter));
-	for (i = 0; i <= PR_StreetJacarandaDead - PR_StreetJacarandaLush; i++)
+	MakePropCells(PR_TreePit, asPit);
+	AssertInt(FK_PlanterBox, GetLevelsKind(asPit, 1, 1, PROP_FOOT));
+	AssertInt(FK_Air, GetLevelsKind(asPit, 1, 1, PROP_FOOT + 1));
+	AssertInt(PR_Max, GetPlantHolder(PR_PlaneLush));
+	AssertInt(PR_Max, GetPlantHolder(PR_TreePit));
+	AssertInt(PR_Planter, GetPlantHolder(PR_BoxShrubLush));
+	for (uiProp = PR_StreetPlaneLush; uiProp <= PR_StreetHookThornDead; uiProp++)
 	{
-		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetGinkgoLush + i)));
-		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
-		AssertTrue(IsForPlanter((uint16)(PR_StreetGinkgoLush + i)));
-		AssertTrue(IsForPlanter((uint16)(PR_StreetCherryLush + i)));
-		AssertFalse(IsForPlanter((uint16)(PR_StreetPlaneLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetStinkwoodLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetHookThornLush + i)));
+		AssertInt(((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) ? PR_Planter : PR_TreePit, GetPlantHolder(uiProp));
+		MakePropCells(uiProp, asLevels);
+		iInPit = 0;
+		for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+		{
+			x = i % PATTERN_SIZE;
+			y = i / PATTERN_SIZE;
+			uiKind = GetLevelsKind(asLevels, x, y, PROP_FOOT);
+			AssertTrue(uiKind != FK_PlanterBox);
+			iInPit += ((uiKind != FK_Air) && (GetLevelsKind(asPit, x, y, PROP_FOOT) != FK_Air)) ? 1 : 0;
+		}
+		AssertInt(0, iInPit);
 	}
 }
 

@@ -171,6 +171,8 @@ prop of its own. A shrub has a trunk and 3 groups of branches, and leaves down t
 with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen. For the same
 reason the other shrubs and the large bushes are 4 to 6 years old, and the hedges' plants 5 to 9. A plant whose branches all start in the middle of a ball hardly moves in the wind,
 and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The street ginkgo and cherry are for planters too, so they're drawn without any ground.
+The other pavement trees' roots would break a planter, so they stand in a square of earth, `tree pit`, which is a prop of its own too. It has no fine
+cells in its middle, where a trunk goes, and `GetPlantHolder` says which plant is for which.
 
 ## Hedges
 

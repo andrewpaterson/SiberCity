@@ -897,6 +897,7 @@ enum EProp
 	PR_StreetHookThornDead,
 	PR_Planter,
 	PR_PlanterEmpty,
+	PR_TreePit,
 	PR_FlowerBedPink,
 	PR_FlowerBedAmber,
 	PR_FlowerBedViolet,
@@ -1328,7 +1329,7 @@ bool	IsWeed(uint16 uiProp);
 bool	IsHedge(uint16 uiProp);
 bool	IsDeadHedge(uint16 uiProp);
 bool	IsFlowerBed(uint16 uiProp);		//One with flowers in it.
-bool	IsForPlanter(uint16 uiProp);		//A ginkgo or a cherry of the pavements, whose roots don't break one, or a box.
+uint16	GetPlantHolder(uint16 uiProp);	//What a plant of the pavements stands in, which is a prop of its own, or PR_Max for anything else.
 bool	IsRooted(uint16 uiProp);			//Weeds, a shrub, a hedge or a sapling, which need ground that they can grow out of, or a planter.
 bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.

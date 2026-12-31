@@ -555,6 +555,7 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 	SInt32Vec2		sSize;
 	SInt32Vec2		sBack;
 	SInt32Vec2		sDeep;
+	uint16			uiHolder;
 	int32			iDeep;
 	int32			iX;
 	int32			iY;
@@ -563,9 +564,10 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 	sBack = GetSideStep(eBack);
 	sDeep = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[eBack];
 	iDeep = (sBack.x != 0) ? sDeep.x : sDeep.y;
-	if (IsForPlanter(uiProp))
+	uiHolder = GetPlantHolder(uiProp);
+	if (uiHolder != PR_Max)
 	{
-		sDeep = mpcGrid->GetPropTable()->Get(PR_Planter)->asSizes[eBack];
+		sDeep = mpcGrid->GetPropTable()->Get(uiHolder)->asSizes[eBack];
 		iDeep = Greater(iDeep, (sBack.x != 0) ? sDeep.x : sDeep.y);
 	}
 	for (iY = y; iY < y + sSize.y; iY++)
