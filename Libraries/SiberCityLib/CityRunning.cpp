@@ -107,7 +107,7 @@ bool CCityBehaviour::IsMindedToJog(uint16 uiWho)
 	}
 	uiHash = HashMix32(HashMix32(muiSeed * 457 + uiWho) + muiDay * 2 + (bLate ? 1 : 0));
 	iFrom += (int32)(uiHash % (uint32)iTimes);
-	return (muiMinute >= iFrom) && (muiMinute < iFrom + JOG_MINDED) && IsHome(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !IsDue(uiWho, JOG_FREE);
+	return (muiMinute >= iFrom) && (muiMinute < iFrom + JOG_MINDED) && IsHome(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !GetWork()->IsDue(uiWho, JOG_FREE);
 }
 
 
@@ -148,11 +148,11 @@ bool CCityBehaviour::IsLateForPost(uint16 uiWho, uint16 uiLeft)
 	SPerson*	psPerson;
 
 	psPerson = GetPerson(uiWho);
-	if ((psPerson->uiPost == BEHAVIOUR_NONE) || !mcWalkers.Get(uiWho)->sGoal.Is(GetPost(psPerson->uiPost)->sPlace) || !IsDue(uiWho, uiLeft))
+	if ((psPerson->uiPost == BEHAVIOUR_NONE) || !mcWalkers.Get(uiWho)->sGoal.Is(GetWork()->Get(psPerson->uiPost)->sPlace) || !GetWork()->IsDue(uiWho, uiLeft))
 	{
 		return false;
 	}
-	return !IsDue(uiWho, 0) || !IsJob(uiWho) || ((int32)(uint16)(muiNow - psPerson->uiAtPost) > (int32)GetShiftMinute(uiWho) + EARLY_MOST);
+	return !GetWork()->IsDue(uiWho, 0) || !GetWork()->IsJob(uiWho) || ((int32)(uint16)(muiNow - psPerson->uiAtPost) > (int32)GetWork()->GetShiftMinute(uiWho) + EARLY_MOST);
 }
 
 

@@ -54,7 +54,7 @@ static uint16 FindNearestTo(CCityBehaviour* pcPeople, SPlace sPlace)
 	iNearest = INT32_MAX;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->IsDue(uiWho, 0) || !pcPeople->GetHurt()->CanGoDown(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->GetWork()->IsDue(uiWho, 0) || !pcPeople->GetHurt()->CanGoDown(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
 		{
 			continue;
 		}
@@ -101,17 +101,17 @@ static void TestNightClinics(CCity* pcCity)
 	auiPosts.Init();
 	iWrong = 0;
 	iTogether = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
 		if (!pcPeople->IsNightMedics(uiPost))
 		{
 			continue;
 		}
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcHomes->GetAreaAt(psPost->sPlace) == psPost->uiWorkplace) && (pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop)) ? 0 : 1;
 		for (ui = 0; ui < auiPosts.NumElements(); ui++)
 		{
-			iTogether += ((pcPeople->GetPost(*auiPosts.Get(ui))->uiWorkplace == psPost->uiWorkplace) && ((pcPeople->GetPost(*auiPosts.Get(ui))->sHours.uiDays & psPost->sHours.uiDays) == 0)) ? 1 : 0;
+			iTogether += ((pcPeople->GetWork()->Get(*auiPosts.Get(ui))->uiWorkplace == psPost->uiWorkplace) && ((pcPeople->GetWork()->Get(*auiPosts.Get(ui))->sHours.uiDays & psPost->sHours.uiDays) == 0)) ? 1 : 0;
 		}
 		auiPosts.Add(&uiPost);
 	}
@@ -127,21 +127,21 @@ static void TestNightClinics(CCity* pcCity)
 		TickMinutes(&pSimulation, TEST_CLINICS_LOOKS);
 		for (ui = 0; ui < auiPosts.NumElements(); ui++)
 		{
-			psPost = pcPeople->GetPost(*auiPosts.Get(ui));
+			psPost = pcPeople->GetWork()->Get(*auiPosts.Get(ui));
 			if (psPost->uiWho == BEHAVIOUR_NONE)		//It's been given up since.
 			{
 				continue;
 			}
-			iDue += pcPeople->IsDue(psPost->uiWho, 0) ? 1 : 0;
-			iOpen += (pcPeople->IsDue(psPost->uiWho, 0) && pcPeople->IsOpen(psPost->uiWorkplace, SV_Clinic)) ? 1 : 0;
+			iDue += pcPeople->GetWork()->IsDue(psPost->uiWho, 0) ? 1 : 0;
+			iOpen += (pcPeople->GetWork()->IsDue(psPost->uiWho, 0) && pcPeople->IsOpen(psPost->uiWorkplace, SV_Clinic)) ? 1 : 0;
 		}
 	}
 	iDown = 0;
 	iHelped = 0;
 	for (ui = 0; ui < auiPosts.NumElements(); ui++)
 	{
-		psPost = pcPeople->GetPost(*auiPosts.Get(ui));
-		if ((psPost->uiWho == BEHAVIOUR_NONE) || !pcPeople->IsDue(psPost->uiWho, 0))
+		psPost = pcPeople->GetWork()->Get(*auiPosts.Get(ui));
+		if ((psPost->uiWho == BEHAVIOUR_NONE) || !pcPeople->GetWork()->IsDue(psPost->uiWho, 0))
 		{
 			continue;
 		}

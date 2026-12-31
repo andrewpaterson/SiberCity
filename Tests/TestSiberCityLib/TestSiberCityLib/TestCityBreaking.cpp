@@ -226,7 +226,7 @@ static uint16 FindWaiting(CCityBehaviour* pcPeople)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->GetBrokenThings()->IsWorkBroken(uiWho))
+		if (pcPeople->GetWork()->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->GetBrokenThings()->IsWorkBroken(uiWho))
 		{
 			return uiWho;
 		}
@@ -250,7 +250,7 @@ static bool IsAnyoneAtMachine(CCityBehaviour* pcPeople)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiSpot = (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work)) ? pcPeople->GetPostSpot(pcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+		uiSpot = (pcPeople->GetWork()->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work)) ? pcPeople->GetWork()->GetSpotOf(pcPeople->GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
 		for (ui = 0; (uiSpot != HOME_SPOTS_NONE) && (ui < pcPeople->GetHomeThings()->NumMachines()); ui++)
 		{
 			psThing = pcPeople->GetHomeThings()->GetMachine(ui);

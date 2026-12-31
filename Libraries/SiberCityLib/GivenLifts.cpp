@@ -296,7 +296,7 @@ bool CGivenLifts::IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask
 {
 	SParkingPlace*	psPlace;
 
-	if ((uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != uiTask) || mpcPeople->IsGoing(uiDriver) || !mpcPeople->IsAtPost(uiDriver) || (mpcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !mpcPeople->IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
+	if ((uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != uiTask) || mpcPeople->IsGoing(uiDriver) || !mpcPeople->GetWork()->IsAtPost(uiDriver) || (mpcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !mpcPeople->GetWork()->IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
 	{
 		return false;
 	}
@@ -326,15 +326,15 @@ uint16 CGivenLifts::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 		for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 		{
 			uiPost = psVehicle->auiPosts[iShift];
-			if ((uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetPost(uiPost)->uiTask != uiTask))
+			if ((uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiTask != uiTask))
 			{
 				continue;
 			}
-			iAway = GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace));
-			if ((iAway < iFar) && IsFreeForFare(mpcPeople->GetPost(uiPost)->uiWho, ui, uiTask))
+			iAway = GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace));
+			if ((iAway < iFar) && IsFreeForFare(mpcPeople->GetWork()->Get(uiPost)->uiWho, ui, uiTask))
 			{
 				iFar = iAway;
-				uiBest = mpcPeople->GetPost(uiPost)->uiWho;
+				uiBest = mpcPeople->GetWork()->Get(uiPost)->uiWho;
 			}
 		}
 	}
@@ -720,7 +720,7 @@ bool CGivenLifts::FindFareTo(uint16 uiWho, SStepAt* psAt)
 	psLift = FindLiftFor(uiWho);
 	if ((mpcPeople->GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet || mpcPeople->IsDead(psLift->uiWho)))
 	{
-		psAt->sPlace = mpcPeople->GetPostOf(uiWho)->sPlace;
+		psAt->sPlace = mpcPeople->GetWork()->GetOf(uiWho)->sPlace;
 		return true;
 	}
 	if ((psLift == NULL) || !psLift->bMet || !FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
@@ -809,7 +809,7 @@ bool CGivenLifts::PassLift(SLift* psLift)
 		}
 		if (mpcPeople->GetDrives()->IsRider(psLift->uiVehicle, psLift->uiWho) && (mpcPeople->GetTaskOf(psLift->uiDriver) == PTA_DriveTaxi) && FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
 		{
-			sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(psLift->uiDriver)->uiPost)->sPlace);
+			sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(mpcPeople->GetPerson(psLift->uiDriver)->uiPost)->sPlace);
 			uiFare = (uint16)(LIFT_FARE_LEAST + GetCellsApart(sFrom, sTo) / LIFT_FARE_CELLS);
 			if (mpcPeople->PayFor(psLift->uiWho, uiFare))
 			{

@@ -566,7 +566,7 @@ static bool IsWorkedIn(CCityBehaviour* pcPeople, uint16 uiRoom)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->IsWorking(uiWho) && (pcPeople->GetRoomAt(pcPeople->GetPlace(uiWho)) == uiRoom))
+		if (pcPeople->GetWork()->IsWorking(uiWho) && (pcPeople->GetRoomAt(pcPeople->GetPlace(uiWho)) == uiRoom))
 		{
 			return true;
 		}

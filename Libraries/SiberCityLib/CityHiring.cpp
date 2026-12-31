@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WEEKS_IN_HAND		2		//Weeks of what they pay out that whoever takes people on keeps back, and that a new post is reckoned to cost.
 #define HIRED_AT_ONE		2		//In a week, at one firm or shop.
 #define HIRED_CELLS			140		//Game cells from their home to it,
-#define HIRED_FAR			180		//and minutes, as for any other post (CPersonWorld::FindPost).
+#define HIRED_FAR			180		//and minutes, as for any other post (CPersonWork::Find).
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -40,7 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // it is.  It says how many new posts there are.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::PassHiring(void)
+uint16 CCityWork::PassHiring(void)
 {
 	CArrayTemplate<uint16>		auiJobless;
 	CArrayTemplate<uint16>		auiFar;				//Those of them who live near none of it.
@@ -59,10 +59,10 @@ uint16 CCityBehaviour::PassHiring(void)
 	aiCorporations.Init();
 	uiHired = 0;
 	uiWorkers = FindJobless(&auiJobless);
-	iMost = Lesser((int32)auiJobless.NumElements() - (int32)(uiWorkers / JOBLESS_ONE_IN), (int32)NumPosts() / HIRED_ONE_IN + 1);
+	iMost = Lesser((int32)auiJobless.NumElements() - (int32)(uiWorkers / JOBLESS_ONE_IN), (int32)Num() / HIRED_ONE_IN + 1);
 	if (iMost > 0)
 	{
-		for (ui = 0; ui < mcMoney.NumCorporations(); ui++)
+		for (ui = 0; ui < mpcPeople->GetMoney()->NumCorporations(); ui++)
 		{
 			iSpare = GetCorporationsSpare((uint16)ui);
 			aiCorporations.Add(&iSpare);
@@ -71,7 +71,7 @@ uint16 CCityBehaviour::PassHiring(void)
 	}
 	while (((int32)uiHired < iMost) && !auiJobless.IsEmpty() && !asOpenings.IsEmpty())
 	{
-		ui = HashMix32(muiSeed + muiDay + (uint32)auiJobless.NumElements()) % auiJobless.NumElements();
+		ui = HashMix32(mpcPeople->GetSeed() + mpcPeople->GetDay() + (uint32)auiJobless.NumElements()) % auiJobless.NumElements();
 		uiWho = *auiJobless.Get(ui);
 		auiJobless.RemoveAt(ui);
 		if (TakeOnNear(uiWho, &aiCorporations, &asOpenings))
@@ -101,20 +101,20 @@ uint16 CCityBehaviour::PassHiring(void)
 // Everybody who could work and has none.  It says how many could, whether or not they do.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::FindJobless(CArrayTemplate<uint16>* pauiDest)
+size CCityWork::FindJobless(CArrayTemplate<uint16>* pauiDest)
 {
 	size	uiWorkers;
 	uint16	uiWho;
 
 	uiWorkers = 0;
-	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if (IsGone(uiWho) || (GetCreature(uiWho)->uiAge != CAG_Grown) || (GetCreature(uiWho)->uiLife != CLF_Well) || !HasHome(uiWho) || (GetGangs()->GetOf(uiWho) != GANG_NONE) || GetPrison()->IsIn(uiWho) || IsNeededAtHome(uiWho))
+		if (mpcPeople->IsGone(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || mpcPeople->GetPrison()->IsIn(uiWho) || IsNeededAtHome(uiWho))
 		{
 			continue;
 		}
 		uiWorkers++;
-		if ((GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiUnwell == 0))
+		if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetCreature(uiWho)->uiUnwell == 0))
 		{
 			pauiDest->Add(&uiWho);
 		}
@@ -128,11 +128,11 @@ size CCityBehaviour::FindJobless(CArrayTemplate<uint16>* pauiDest)
 // What a corporation could pay more a week and still have some in hand.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetCorporationsSpare(uint16 uiCorporation)
+int32 CCityWork::GetCorporationsSpare(uint16 uiCorporation)
 {
 	SCorporationBook*	psBook;
 
-	psBook = mcMoney.GetCorporation(uiCorporation);
+	psBook = mpcPeople->GetMoney()->GetCorporation(uiCorporation);
 	return (psBook->iMoney - psBook->iLastCosts * WEEKS_IN_HAND) / WEEKS_IN_HAND;
 }
 
@@ -144,15 +144,15 @@ int32 CCityBehaviour::GetCorporationsSpare(uint16 uiCorporation)
 // own to look after.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32>* paiCorporations)
+int32 CCityWork::GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32>* paiCorporations)
 {
 	SPlaceBook*	psBook;
 	SOwner		sOwner;
 	int32		iSpare;
 
-	psBook = mcMoney.GetPlace(uiArea);
-	sOwner = GetOwnerOfArea(uiArea);
-	if ((psBook == NULL) || (psBook->uiShut != 0) || (psBook->iLoan > 0) || msParts.pcHomes->IsStall(uiArea))
+	psBook = mpcPeople->GetMoney()->GetPlace(uiArea);
+	sOwner = mpcPeople->GetOwnerOfArea(uiArea);
+	if ((psBook == NULL) || (psBook->uiShut != 0) || (psBook->iLoan > 0) || mpcPeople->GetParts()->pcHomes->IsStall(uiArea))
 	{
 		return 0;
 	}
@@ -168,7 +168,7 @@ int32 CCityBehaviour::GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<
 	{
 		return 0;
 	}
-	return (GetArea(uiArea)->uiArea == HA_Shop) ? Lesser(iSpare, psBook->iLast) : iSpare;
+	return (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop) ? Lesser(iSpare, psBook->iLast) : iSpare;
 }
 
 
@@ -178,7 +178,7 @@ int32 CCityBehaviour::GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<
 // somebody already and that have the money.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindOpenings(CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest)
+void CCityWork::FindOpenings(CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest)
 {
 	CArrayTemplate<uint8>	auiPosts;		//By spot,
 	CArrayTemplate<uint8>	abEmpty;		//by area,
@@ -189,18 +189,18 @@ void CCityBehaviour::FindOpenings(CArrayTemplate<int32>* paiCorporations, CArray
 	uint16					uiArea;
 
 	auiPosts.Init();
-	auiPosts.AddNum(msParts.pcHomes->NumSpots());
+	auiPosts.AddNum(mpcPeople->GetParts()->pcHomes->NumSpots());
 	auiPosts.Zero();
 	abEmpty.Init();
-	abEmpty.AddNum(msParts.pcHomes->NumAreas());
+	abEmpty.AddNum(mpcPeople->GetParts()->pcHomes->NumAreas());
 	abEmpty.Zero();
 	aiWages.Init();
-	aiWages.AddNum(msParts.pcHomes->NumAreas());
+	aiWages.AddNum(mpcPeople->GetParts()->pcHomes->NumAreas());
 	aiWages.Zero();
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
-		uiSpot = GetPostSpot(uiPost);
+		psPost = Get(uiPost);
+		uiSpot = GetSpotOf(uiPost);
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
 			(*auiPosts.Get((size)uiSpot))++;
@@ -218,9 +218,9 @@ void CCityBehaviour::FindOpenings(CArrayTemplate<int32>* paiCorporations, CArray
 			*aiWages.Get(psPost->uiWorkplace) += (int32)psPost->uiWage * WORK_DAYS;
 		}
 	}
-	for (uiArea = (uint16)msParts.pcHomes->NumDwellings(); uiArea < msParts.pcHomes->NumAreas(); uiArea++)
+	for (uiArea = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); uiArea < mpcPeople->GetParts()->pcHomes->NumAreas(); uiArea++)
 	{
-		if (((GetArea(uiArea)->uiArea == HA_Firm) || (GetArea(uiArea)->uiArea == HA_Shop)) && (*abEmpty.Get(uiArea) == 0))
+		if (((mpcPeople->GetArea(uiArea)->uiArea == HA_Firm) || (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)) && (*abEmpty.Get(uiArea) == 0))
 		{
 			FindOpeningsIn(uiArea, *aiWages.Get(uiArea), &auiPosts, paiCorporations, pasDest);
 		}
@@ -237,7 +237,7 @@ void CCityBehaviour::FindOpenings(CArrayTemplate<int32>* paiCorporations, CArray
 // Whoever's in charge comes up from below, and officers and warders are the city's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<uint8>* pauiPosts, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest)
+void CCityWork::FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<uint8>* pauiPosts, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest)
 {
 	const SWorkKind*	psKind;
 	SHomeArea*			psArea;
@@ -247,14 +247,14 @@ void CCityBehaviour::FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<
 	int32				iPay;
 	int32				iLeft;
 
-	psArea = GetArea(uiArea);
+	psArea = mpcPeople->GetArea(uiArea);
 	iSpare = GetToHireWith(uiArea, iWages, paiCorporations);
 	iLeft = HIRED_AT_ONE;
 	sOpening.uiArea = uiArea;
-	sOpening.sDoor.Init(GetLot(psArea->uiLot)->uiDoorX, GetLot(psArea->uiLot)->uiDoorY);
+	sOpening.sDoor.Init(mpcPeople->GetLot(psArea->uiLot)->uiDoorX, mpcPeople->GetLot(psArea->uiLot)->uiDoorY);
 	for (uiSpot = psArea->uiFirstSpot; (iLeft > 0) && (iSpare > 0) && (uiSpot < psArea->uiFirstSpot + psArea->uiSpots); uiSpot++)
 	{
-		sOpening.uiKind = msParts.pcHomes->GetWorkKindOf(uiSpot);
+		sOpening.uiKind = mpcPeople->GetParts()->pcHomes->GetWorkKindOf(uiSpot);
 		if (sOpening.uiKind == WORK_KIND_NONE)
 		{
 			continue;
@@ -280,19 +280,19 @@ void CCityBehaviour::FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<
 // it's too far, or if the corporation that has it has taken on as many as it can pay.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
+uint16 CCityWork::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
 {
 	STimetableEntry	sHours;
 	uint16			uiFar;
 
-	if ((GetCellsApart(GetHomeCell(uiWho), psOpening->sDoor) > HIRED_CELLS) || !IsOpeningFor(uiWho, psOpening, paiCorporations))
+	if ((GetCellsApart(mpcPeople->GetHomeCell(uiWho), psOpening->sDoor) > HIRED_CELLS) || !IsOpeningFor(uiWho, psOpening, paiCorporations))
 	{
 		return BEHAVIOUR_NONE;
 	}
 	MakeOpeningHours(&sHours, psOpening);
-	miRideMost = GetRideMost(&sHours);
-	uiFar = GetDistance(uiWho, GetCreature(uiWho)->sHome, GetSpot(psOpening->uiSpot)->sPlace);
-	miRideMost = mbFromHome ? miRideMost : -1;
+	mpcPeople->SetRideMost(&sHours);
+	uiFar = mpcPeople->GetDistance(uiWho, mpcPeople->GetCreature(uiWho)->sHome, mpcPeople->GetSpot(psOpening->uiSpot)->sPlace);
+	mpcPeople->EndRideMost();
 	return (uiFar <= HIRED_FAR) ? uiFar : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -302,14 +302,14 @@ uint16 CCityBehaviour::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArray
 // Whether they could work there and the corporation that has it hasn't taken on as many as it can pay, wherever they live.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
+bool CCityWork::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
 {
 	const SWorkKind*	psKind;
 	SOwner				sOwner;
 
 	psKind = GetWorkKind(psOpening->uiKind);
-	sOwner = GetOwnerOfArea(psOpening->uiArea);
-	return ((GetWeapons()->Get(uiWho) == WE_None) || !IsPostUnarmed(psKind->uiDress)) &&
+	sOwner = mpcPeople->GetOwnerOfArea(psOpening->uiArea);
+	return ((mpcPeople->GetWeapons()->Get(uiWho) == WE_None) || !IsUnarmed(psKind->uiDress)) &&
 		((sOwner.uiKind != OW_Corporation) || (*paiCorporations->Get(sOwner.uiWhich) >= (int32)psKind->uiWageMost * WORK_DAYS));
 }
 
@@ -319,9 +319,9 @@ bool CCityBehaviour::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTempl
 // Always the same for one shift at one place.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpening)
+void CCityWork::MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpening)
 {
-	MakeWorkHours(psDest, GetWorkKind(psOpening->uiKind)->uiShifts, psOpening->uiShift, HashMix32(muiSeed * 149 + psOpening->uiSpot * 2 + psOpening->uiShift));
+	MakeWorkHours(psDest, GetWorkKind(psOpening->uiKind)->uiShifts, psOpening->uiShift, HashMix32(mpcPeople->GetSeed() * 149 + psOpening->uiSpot * 2 + psOpening->uiShift));
 }
 
 
@@ -330,7 +330,7 @@ void CCityBehaviour::MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpeni
 // At the nearest of them, which isn't one any more.  False if there's none for them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings)
+bool CCityWork::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings)
 {
 	uint16	uiFar;
 	uint16	uiNearest;
@@ -350,9 +350,9 @@ bool CCityBehaviour::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporat
 	}
 	if (uiNearest != BEHAVIOUR_NONE)
 	{
-		SetFromHome(uiWho);		//It can be much further than it's reckoned to be.
+		mpcPeople->SetFromHome(uiWho);		//It can be much further than it's reckoned to be.
 		uiNearest = GetWayToOpening(uiWho, pasOpenings->Get(uiBest), paiCorporations);
-		EndFromHome();
+		mpcPeople->EndFromHome();
 	}
 	if (uiNearest == BEHAVIOUR_NONE)
 	{
@@ -369,7 +369,7 @@ bool CCityBehaviour::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporat
 // At a new post there, which is theirs.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
+void CCityWork::TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
 {
 	const SWorkKind*	psKind;
 	STimetableEntry		sHours;
@@ -377,15 +377,14 @@ void CCityBehaviour::TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<
 	uint16				uiPost;
 
 	psKind = GetWorkKind(psOpening->uiKind);
-	sOwner = GetOwnerOfArea(psOpening->uiArea);
+	sOwner = mpcPeople->GetOwnerOfArea(psOpening->uiArea);
 	if (sOwner.uiKind == OW_Corporation)
 	{
 		*paiCorporations->Get(sOwner.uiWhich) -= (int32)psKind->uiWageMost * WORK_DAYS;
 	}
 	MakeOpeningHours(&sHours, psOpening);
-	uiPost = AddPost(GetSpot(psOpening->uiSpot)->sPlace, &sHours, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank);
-	mauiPostSpots.Add(&psOpening->uiSpot);
-	GetPost(uiPost)->uiWorkplace = psOpening->uiArea;
-	GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-	GivePost(uiWho, uiPost);
+	uiPost = AddAt(mpcPeople->GetSpot(psOpening->uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, psOpening->uiSpot);
+	Get(uiPost)->uiWorkplace = psOpening->uiArea;
+	Get(uiPost)->uiTask = (uint8)psKind->uiTask;
+	Give(uiWho, uiPost);
 }

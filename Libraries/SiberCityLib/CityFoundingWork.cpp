@@ -55,7 +55,7 @@ void CCityFounding::ShareOutWork(void)
 	auiWorkers.Init();
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if (mpcPeople->IsJob(uiWho))
+		if (mpcPeople->GetWork()->IsJob(uiWho))
 		{
 			auiWorkers.Add(&uiWho);
 		}
@@ -112,8 +112,8 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	{
 		uiWho = *pauiWorkers->Get(ui);
 		*psDest->auiHome.Get(uiWho) = AddCellOnce(&asHomes, mpcPeople->GetHomeCell(uiWho));
-		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, msParts.pcWays->GetStreetCell(mpcPeople->GetPostOf(uiWho)->sPlace));
-		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetPostOf(uiWho)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
+		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, msParts.pcWays->GetStreetCell(mpcPeople->GetWork()->GetOf(uiWho)->sPlace));
+		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetWork()->GetOf(uiWho)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
 	}
 	psDest->uiAcross = asWork.NumElements();
 	for (ui = 0; ui < asHomes.NumElements(); ui++)
@@ -171,7 +171,7 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 	int32	iSaves;
 	int32	iMost;
 
-	psPost = mpcPeople->GetPostOf(uiWho);
+	psPost = mpcPeople->GetWork()->GetOf(uiWho);
 	iWage = psPost->uiWage;
 	uiBest = BEHAVIOUR_NONE;
 	iMost = SWAP_SAVES - 1;
@@ -183,10 +183,10 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 		{
 			continue;
 		}
-		psOthers = mpcPeople->GetPostOf(uiOther);
+		psOthers = mpcPeople->GetWork()->GetOf(uiOther);
 		iOthersWage = psOthers->uiWage;
 		if ((IsDressOfLaw(psPost->uiDress) == IsDressOfLaw(psOthers->uiDress)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10) &&
-			mpcPeople->MayTakePost(uiWho, mpcPeople->GetPerson(uiOther)->uiPost) && mpcPeople->MayTakePost(uiOther, mpcPeople->GetPerson(uiWho)->uiPost))
+			mpcPeople->GetWork()->MayTake(uiWho, mpcPeople->GetPerson(uiOther)->uiPost) && mpcPeople->GetWork()->MayTake(uiOther, mpcPeople->GetPerson(uiWho)->uiPost))
 		{
 			iMost = iSaves;
 			uiBest = uiOther;
@@ -270,9 +270,9 @@ void CCityFounding::SwapPosts(uint16 uiWho, uint16 uiOther)
 
 	uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
 	uiOthers = mpcPeople->GetPerson(uiOther)->uiPost;
-	mpcPeople->CPersonWorld::GivePost(uiOther, BEHAVIOUR_NONE);
-	mpcPeople->CPersonWorld::GivePost(uiWho, uiOthers);
-	mpcPeople->CPersonWorld::GivePost(uiOther, uiPost);
+	mpcPeople->GetWork()->CPersonWork::Give(uiOther, BEHAVIOUR_NONE);
+	mpcPeople->GetWork()->CPersonWork::Give(uiWho, uiOthers);
+	mpcPeople->GetWork()->CPersonWork::Give(uiOther, uiPost);
 }
 
 
@@ -291,8 +291,8 @@ void CCityFounding::AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates)
 	for (ui = 0; ui < pasWorkmates->NumElements(); ui++)
 	{
 		psWorkmates = pasWorkmates->Get(ui);
-		uiWho = mpcPeople->GetPost(psWorkmates->uiPost)->uiWho;
-		uiOther = mpcPeople->GetPost(psWorkmates->uiBefore)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(psWorkmates->uiPost)->uiWho;
+		uiOther = mpcPeople->GetWork()->Get(psWorkmates->uiBefore)->uiWho;
 		AddTie(uiWho, uiOther, PTI_Workmate, -20, 45, CTR_TimeTogether);
 		AddTie(uiOther, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
 	}
@@ -356,7 +356,7 @@ bool CCityFounding::FillPlace(SCityWork* psWork, CArrayTemplate<SJobless>* pasSe
 	psKind = GetWorkKind(psWork->uiKind);
 	uiWho = pasSeekers->Get(uiSeeker)->uiWho;
 	pasSeekers->RemoveAt(uiSeeker);
-	mpcPeople->GivePost(uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+	mpcPeople->GetWork()->Give(uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
 	return true;
 }
 
@@ -416,15 +416,15 @@ bool CCityFounding::FillByAnother(SCityWork* psWork, CArrayTemplate<SJobless>* p
 	{
 		uiWho = *auiAsked.Get(ui);
 		uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
-		sWork = msParts.pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace);
+		sWork = msParts.pcWays->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace);
 		msParts.pcPaths->Measure(sWork);
-		uiSeeker = FindNearestSeeker(pasSeekers, sWork, GetRideMost(&mpcPeople->GetPost(uiPost)->sHours));
+		uiSeeker = FindNearestSeeker(pasSeekers, sWork, GetRideMost(&mpcPeople->GetWork()->Get(uiPost)->sHours));
 		if (uiSeeker < pasSeekers->NumElements())
 		{
 			uiOther = pasSeekers->Get(uiSeeker)->uiWho;
 			pasSeekers->RemoveAt(uiSeeker);
-			mpcPeople->GivePost(uiWho, AddPostIn(psWork, mpcPeople->GetPost(uiPost)->uiWage));
-			mpcPeople->GivePost(uiOther, uiPost);
+			mpcPeople->GetWork()->Give(uiWho, AddPostIn(psWork, mpcPeople->GetWork()->Get(uiPost)->uiWage));
+			mpcPeople->GetWork()->Give(uiOther, uiPost);
 			bFilled = true;
 		}
 	}
@@ -453,12 +453,12 @@ void CCityFounding::FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTem
 	aiFar.Init();
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if (!mpcPeople->IsJob(uiWho))
+		if (!mpcPeople->GetWork()->IsJob(uiWho))
 		{
 			continue;
 		}
 		iFar = (int32)msParts.pcPaths->GetMeasured(mpcPeople->GetHomeCell(uiWho));
-		psPost = mpcPeople->GetPostOf(uiWho);
+		psPost = mpcPeople->GetWork()->GetOf(uiWho);
 		iWage = Lesser(Greater((int32)psPost->uiWage, (int32)psKind->uiWageLeast), (int32)psKind->uiWageMost);
 		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||
 			(abs(iWage - psPost->uiWage) * 10 > Greater(iWage, (int32)psPost->uiWage) * SWAP_WAGES_OF_10))

@@ -222,11 +222,11 @@ uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
 	uiFound = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
 	sTo = msParts.pcWays->GetStreetCell(sPlace);
-	for (uiPost = 0; (uiPost < NumPosts()) && (mcDrives.GetWays() != NULL); uiPost++)
+	for (uiPost = 0; (uiPost < GetWork()->Num()) && (mcDrives.GetWays() != NULL); uiPost++)
 	{
-		uiWho = GetPost(uiPost)->uiWho;
+		uiWho = GetWork()->Get(uiPost)->uiWho;
 		uiVehicle = mcVehicles.GetOfPost(uiPost);
-		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiDress != PDR_Police) || !IsWorking(uiWho) || IsBusyWithLaw(uiWho) || IsSent(uiWho))
+		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (GetWork()->Get(uiPost)->uiDress != PDR_Police) || !GetWork()->IsWorking(uiWho) || IsBusyWithLaw(uiWho) || IsSent(uiWho))
 		{
 			continue;
 		}

@@ -584,7 +584,7 @@ bool CCityBehaviour::CanSeekOut(uint16 uiWho, uint16 uiOther)
 {
 	bool	bStays;
 
-	if (mcVisitors.IsOut(uiOther) || !CPersonWorld::CanSeekOut(uiWho, uiOther) || IsPastJam(uiWho, GetPlace(uiOther)) || mcWalkers.IsWalking(uiOther) || IsDue(uiOther, 0) || IsDue(uiOther, SOUGHT_SPARE))
+	if (mcVisitors.IsOut(uiOther) || !CPersonWorld::CanSeekOut(uiWho, uiOther) || IsPastJam(uiWho, GetPlace(uiOther)) || mcWalkers.IsWalking(uiOther) || GetWork()->IsDue(uiOther, 0) || GetWork()->IsDue(uiOther, SOUGHT_SPARE))
 	{
 		return false;
 	}

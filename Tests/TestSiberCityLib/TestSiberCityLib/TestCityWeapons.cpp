@@ -72,7 +72,7 @@ static void CountArms(CCityBehaviour* pcPeople, STestArms* psArms)
 		{
 			continue;
 		}
-		uiDress = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
+		uiDress = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
 		psArms->iWrong += ((pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && (uiDress != PDR_Medical) && (uiDress != PDR_StreetMedic) && !IsDressOfLaw(uiDress)) ? 0 : 1;
 		psArms->iSmuggled += IsSmuggled(pcPeople->GetItems()->GetState(uiItem)) ? 1 : 0;
 	}

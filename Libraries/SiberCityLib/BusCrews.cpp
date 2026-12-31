@@ -133,7 +133,7 @@ void CBusCrews::Start(void)
 	msParts.pcTraffic->StoreBuses();
 	for (ui = 0; ui < masDuties.NumElements(); ui++)
 	{
-		uiWho = mpcPeople->GetPost(masDuties.Get(ui)->uiPost)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(masDuties.Get(ui)->uiPost)->uiWho;
 		if ((uiWho != BEHAVIOUR_NONE) && IsWaiting(uiWho))
 		{
 			StartUnderWay(masDuties.Get(ui), uiWho);
@@ -193,7 +193,7 @@ void CBusCrews::Tick(void)
 	}
 	for (ui = 0; ui < masDuties.NumElements(); ui++)
 	{
-		uiWho = mpcPeople->GetPost(masDuties.Get(ui)->uiPost)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(masDuties.Get(ui)->uiPost)->uiWho;
 		if ((uiWho != BEHAVIOUR_NONE) && IsWaiting(uiWho))
 		{
 			SeeToDriver(masDuties.Get(ui), uiWho);
@@ -537,6 +537,6 @@ bool CBusCrews::IsOnShift(uint16 uiWho, uint16 uiMinutes)
 	uint16	uiPost;
 
 	uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
-	return (uiPost != BEHAVIOUR_NONE) && (mpcPeople->GetPost(uiPost)->uiTask == PTA_DriveBus) && mpcPeople->IsDue(uiWho, uiMinutes);
+	return (uiPost != BEHAVIOUR_NONE) && (mpcPeople->GetWork()->Get(uiPost)->uiTask == PTA_DriveBus) && mpcPeople->GetWork()->IsDue(uiWho, uiMinutes);
 }
 

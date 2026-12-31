@@ -253,7 +253,7 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 	{
 		return OL_KeepsOff;
 	}
-	bOnDuty = (uiLevel == BL_Duty) && (psTrouble->uiKind == CTR_Brawl) && !IsHurried(uiWho) && !IsWorking(uiWho);
+	bOnDuty = (uiLevel == BL_Duty) && (psTrouble->uiKind == CTR_Brawl) && !IsHurried(uiWho) && !GetWork()->IsWorking(uiWho);
 	if (!bOnDuty && !HasTimeToStand(uiWho))
 	{
 		return OL_Nothing;
@@ -300,7 +300,7 @@ bool CCityBehaviour::HasTimeToStand(uint16 uiWho)
 	SWant*	psWant;
 
 	psWant = &mpSteps->Get(uiWho)->sWant;
-	return (psWant->sReason.uiLevel != BL_Duty) && (psWant->uiTask != PTA_Toilet) && !IsHurried(uiWho) && !IsDue(uiWho, WATCH_SPARE);
+	return (psWant->sReason.uiLevel != BL_Duty) && (psWant->uiTask != PTA_Toilet) && !IsHurried(uiWho) && !GetWork()->IsDue(uiWho, WATCH_SPARE);
 }
 
 

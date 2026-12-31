@@ -747,6 +747,9 @@
     <ClCompile Include="CityPaying.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
+    <ClCompile Include="CityWork.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
     <ClCompile Include="CityCars.cpp">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClCompile>
@@ -1491,6 +1494,9 @@
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClInclude>
     <ClInclude Include="CityOwners.h">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWork.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClInclude>
     <ClInclude Include="GivenLifts.h">

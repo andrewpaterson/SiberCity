@@ -80,9 +80,9 @@ static void TestStationPosts(CCityBehaviour* pcPeople)
 	aiPosts[0] = 0;
 	aiPosts[1] = 0;
 	uiAlways = 0;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if (!IsStationTask(psPost->uiTask))
 		{
 			continue;
@@ -97,7 +97,7 @@ static void TestStationPosts(CCityBehaviour* pcPeople)
 		AssertInt(9 * 60 + 30, psPost->sHours.uiTo - psPost->sHours.uiFrom);
 		AssertTrue(psPost->uiWage > 0);
 		uiAlways |= psPost->sHours.uiDays;
-		uiSpot = pcPeople->GetPostSpot(ui);
+		uiSpot = pcPeople->GetWork()->GetSpotOf(ui);
 		AssertTrue((psPost->uiTask == PTA_SellTickets) == (uiSpot != HOME_SPOTS_NONE));		//Every platform of this city has a booth.
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
@@ -145,18 +145,18 @@ static STestStaff CountStaff(CCityBehaviour* pcPeople)
 
 	memset(&sStaff, 0, sizeof(STestStaff));
 	pcWalkers = pcPeople->GetWalkers();
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if (!IsStationTask(psPost->uiTask) || (psPost->uiWho == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
-		sStaff.iDue += pcPeople->IsDue(psPost->uiWho, 0) ? 1 : 0;
+		sStaff.iDue += pcPeople->GetWork()->IsDue(psPost->uiWho, 0) ? 1 : 0;
 		sStaff.iSell += ((psPost->uiTask == PTA_SellTickets) && (pcPeople->GetTaskOf(psPost->uiWho) == PTA_SellTickets) && !pcPeople->IsGoing(psPost->uiWho)) ? 1 : 0;
 		if ((psPost->uiTask == PTA_SellTickets) && (pcPeople->GetTaskOf(psPost->uiWho) == PTA_SellTickets) && !pcPeople->IsGoing(psPost->uiWho) && pcPeople->GetPeopleShown()->GetShown(psPost->uiWho, &sShown))
 		{
-			psSpot = pcPeople->GetSpot(pcPeople->GetPostSpot(ui));
+			psSpot = pcPeople->GetSpot(pcPeople->GetWork()->GetSpotOf(ui));
 			sStaff.iInBooth += (sShown.bOn && (sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 1 : 0;
 		}
 	}

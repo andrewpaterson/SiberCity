@@ -138,7 +138,7 @@ void CCityBehaviour::MakeAppointments(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::MayMeet(uint16 uiWho)
 {
-	return (GetCreature(uiWho)->uiAge == CAG_Grown) && IsJob(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !IsLockedUp(uiWho) && (GetAppointment(uiWho)->uiWith == BEHAVIOUR_NONE);
+	return (GetCreature(uiWho)->uiAge == CAG_Grown) && GetWork()->IsJob(uiWho) && (GetCreature(uiWho)->uiUnwell == 0) && !IsLockedUp(uiWho) && (GetAppointment(uiWho)->uiWith == BEHAVIOUR_NONE);
 }
 
 
@@ -400,7 +400,7 @@ void CCityBehaviour::FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest
 	SPlace	sPost;
 
 	sHome = GetCreature(uiWho)->sHome;
-	sPost = GetPostOf(uiWho)->sPlace;
+	sPost = GetWork()->GetOf(uiWho)->sPlace;
 	psDest->uiFromHome = GetDistance(uiWho, sHome, sPlace);
 	psDest->uiFromPost = GetDistance(uiWho, sPost, sPlace);
 	psDest->uiToPost = GetDistance(uiWho, sHome, sPost);
@@ -421,7 +421,7 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 
 	for (ui = 0; ui < uiMinute; ui += MEET_LOOKS)
 	{
-		if (!IsDueAt(uiWho, muiDay, ui))
+		if (!GetWork()->IsDueAt(uiWho, muiDay, ui))
 		{
 			continue;
 		}
@@ -438,7 +438,7 @@ bool CCityBehaviour::IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 
 	uiEnd = uiMinute + MEET_LASTS;
 	for (ui = uiMinute; ui < uiMinute + MINUTES_IN_DAY; ui += MEET_LOOKS)
 	{
-		if (IsDueAt(uiWho, (uint16)(muiDay + ui / MINUTES_IN_DAY), (uint16)(ui % MINUTES_IN_DAY)))
+		if (GetWork()->IsDueAt(uiWho, (uint16)(muiDay + ui / MINUTES_IN_DAY), (uint16)(ui % MINUTES_IN_DAY)))
 		{
 			uiNeeds = (uint16)((ui < MINUTES_IN_DAY) ? psWays->uiFromPost + MEET_SPARE : psWays->uiFromHome + psWays->uiToPost + MEET_SLEEP);
 			return ui >= uiEnd + uiNeeds;
@@ -463,15 +463,15 @@ bool CCityBehaviour::IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute)
 	{
 		return true;
 	}
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
+		psPost = GetWork()->Get(uiPost);
 		if ((psPost->uiWorkplace != uiShop) || (psPost->uiWho == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
 		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && (psKind->uiOpens == uiService) && IsDueAt(psPost->uiWho, muiDay, uiMinute) && IsDueAt(psPost->uiWho, muiDay, uiMinute + MEET_LOOKS))
+		if ((psKind != NULL) && (psKind->uiOpens == uiService) && GetWork()->IsDueAt(psPost->uiWho, muiDay, uiMinute) && GetWork()->IsDueAt(psPost->uiWho, muiDay, uiMinute + MEET_LOOKS))
 		{
 			return true;
 		}
@@ -704,7 +704,7 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	{
 		return IsDoneOut(GetThem(uiWho));
 	}
-	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetPostOf(uiWho)->uiWorkplace) > 0))
+	if ((GetTaskOf(uiWho) == PTA_Deliver) && IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetWork()->GetOf(uiWho)->uiWorkplace) > 0))
 	{
 		return true;
 	}

@@ -48,7 +48,7 @@ struct SToWork
 //////////////////////////////////////////////////////////////////////////
 static uint16 GetWayToWork(CCityBehaviour* pcPeople, uint16 uiWho)
 {
-	return pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+	return pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
 }
 
 
@@ -62,7 +62,7 @@ static bool HasJob(CCityBehaviour* pcPeople, uint16 uiWho)
 	uint16	uiPost;
 
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-	return (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage != 0);
+	return (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWage != 0);
 }
 
 
@@ -101,9 +101,9 @@ static void TestPostsShared(CCityBehaviour* pcPeople, CArrayTemplate<SToWork>* p
 	int32	iWorkers;
 
 	iWrong = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		uiWho = pcPeople->GetPost(uiPost)->uiWho;
+		uiWho = pcPeople->GetWork()->Get(uiPost)->uiWho;
 		iWrong += ((uiWho == BEHAVIOUR_NONE) || (pcPeople->GetPerson(uiWho)->uiPost == uiPost)) ? 0 : 1;
 	}
 	iFar = 0;
@@ -111,7 +111,7 @@ static void TestPostsShared(CCityBehaviour* pcPeople, CArrayTemplate<SToWork>* p
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-		iWrong += ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetPost(uiPost)->uiWho == uiWho)) ? 0 : 1;
+		iWrong += ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetWork()->Get(uiPost)->uiWho == uiWho)) ? 0 : 1;
 		if (HasJob(pcPeople, uiWho))
 		{
 			sToWork.uiWho = uiWho;

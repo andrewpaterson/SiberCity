@@ -120,7 +120,6 @@ protected:
 	bool		IsGoneInto(size uiLot);
 	void		FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);
 	void		FindSchools(CArrayTemplate<SCitySchool>* pasSchools);
-	uint16		AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot);
 	uint16		AddPostIn(SCityWork* psWork, uint16 uiWage);
 	bool		IsShortOfStaff(SCityWork* psWork);
 	bool		IsPoliceWork(SCityWork* psWork);

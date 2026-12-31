@@ -181,7 +181,7 @@ SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 	{
 		return mpcPeople->GetHomeCell(uiWho);
 	}
-	return mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace);
+	return mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace);
 }
 
 

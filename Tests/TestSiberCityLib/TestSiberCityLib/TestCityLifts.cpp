@@ -89,14 +89,14 @@ static void TestTaxis(CCityBehaviour* pcPeople)
 		uiPost = psVehicle->auiPosts[0];
 		if (!pcVehicles->IsTaxi(psVehicle))
 		{
-			iWrong += ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiTask == PTA_DriveTaxi)) ? 1 : 0;
+			iWrong += ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiTask == PTA_DriveTaxi)) ? 1 : 0;
 			continue;
 		}
 		iTaxis++;
 		iWrong += ((psVehicle->uiOwnerKind == VO_Household) && (uiPost != BEHAVIOUR_NONE)) ? 0 : 1;
 		if (uiPost != BEHAVIOUR_NONE)
 		{
-			psPost = pcPeople->GetPost(uiPost);
+			psPost = pcPeople->GetWork()->Get(uiPost);
 			iWrong += (psPost->uiTask == PTA_DriveTaxi) ? 0 : 1;
 			iIdle += (psPost->uiWho == BEHAVIOUR_NONE) ? 1 : 0;
 			iWrong += ((psPost->uiWho == BEHAVIOUR_NONE) || (pcPeople->GetPerson(psPost->uiWho)->uiHousehold == psVehicle->uiOwner)) ? 0 : 1;
@@ -130,7 +130,7 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)
 	{
 		psLift = pcPeople->GetGivenLifts()->GetLift(ui);
-		psSeen->iWrong += ((psLift->uiWho != psLift->uiDriver) && IsFareTask(pcPeople->GetPost(pcPeople->GetPerson(psLift->uiDriver)->uiPost)->uiTask)) ? 0 : 1;
+		psSeen->iWrong += ((psLift->uiWho != psLift->uiDriver) && IsFareTask(pcPeople->GetWork()->Get(pcPeople->GetPerson(psLift->uiDriver)->uiPost)->uiTask)) ? 0 : 1;
 		psSeen->iWrong += (!psLift->bGoing || psLift->bMet) ? 0 : 1;
 		if (psLift->bWard)
 		{

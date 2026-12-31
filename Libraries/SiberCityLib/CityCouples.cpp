@@ -91,9 +91,9 @@ void CCityBehaviour::LearnWays(uint16 uiHousehold)
 		{
 			continue;
 		}
-		if ((GetCreature(uiWho)->uiAge == CAG_Baby) && !IsAtPost(uiWho))
+		if ((GetCreature(uiWho)->uiAge == CAG_Baby) && !GetWork()->IsAtPost(uiWho))
 		{
-			GivePost(uiWho, BEHAVIOUR_NONE);
+			GetWork()->Give(uiWho, BEHAVIOUR_NONE);
 		}
 		else
 		{

@@ -64,7 +64,7 @@ void CCityBehaviour::HasLeft(uint16 uiWho, uint16 uiHeir)
 
 	ForgetPlans(uiWho);
 	mcCodes.Forget(uiWho);
-	LosePost(uiWho);		//So that whoever has their shop can stand behind its counter.
+	GetWork()->Lose(uiWho);		//So that whoever has their shop can stand behind its counter.
 	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
 	{
 		if (IsSameOwner(mcOwners.GetOfArea(ui), MakeOwner(OW_Person, uiWho)))
@@ -116,7 +116,7 @@ void CCityBehaviour::LeavePlace(uint16 uiArea, uint16 uiHeir)
 	}
 	if (uiPost != BEHAVIOUR_NONE)
 	{
-		GivePost(uiHeir, uiPost);
+		GetWork()->Give(uiHeir, uiPost);
 	}
 }
 

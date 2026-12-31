@@ -37,9 +37,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLACE_LISTS				4096	//That what's left lying is shared out among.
 #define WAY_ROUND(FAR)			((FAR) * 5 / 4)	//Straight there, and the ways round and waiting to cross.
 #define WAY_ROUND_INDOORS(FAR)	((FAR) * 5 / 4)	//The ways round there, and the others who are about.
-#define WAY_LONGER_ONE_IN		6				//The way to work is taken to be longer by one part in so many,
-#define WAY_SPARE				10				//and so many minutes,
-#define WAY_ALLOWED_MOST		240				//but nobody allows more than this for it.
 #define FAR_MOST				60000
 #define WAY_WAITING(FAR)		((FAR) * 9 / 8)	//The way itself, and waiting to cross.
 #define WAY_LONGEST				64
@@ -51,10 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define AT_WORK_FAR				20		//Minutes from their post that someone's still at work.
 #define AID_FAR					2		//Fine cells from somebody who lies there that whoever sees to them is,
 #define STAND_BY_FAR				4		//and whoever only stands by them.
-#define WORK_OFFICE_FAR			200		//Minutes that they'd go to be found a post.
 #define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
-#define WORK_OFFICE_OPENS		(8 * 60 + 30)
-#define WORK_OFFICE_SHUTS		(16 * 60)
 #define ORNAMENTS_AT		(4 * 60)	//When a family's people bring their boss what they've stolen.
 
 
@@ -82,7 +76,6 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	InitUnsaved();
 	masRecords.Init();
 	masHolders.Init();
-	mauiPostSpots.Init();
 	mbFromHome = false;
 	miRideMost = -1;
 	mbRunningUp = false;
@@ -139,6 +132,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcFeuds = NewMalloc<CCityFeuds>();
 	mpcGrief = NewMalloc<CCityGrief>();
 	mpcLosing = NewMalloc<CCityLosing>();
+	mpcWork = NewMalloc<CCityWork>();
 	CPersonWorld::NewTopics();
 }
 
@@ -233,7 +227,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityRoomAir, mcRoomAir);
 	U_Unknown(CArrayTemplate<SPersonRecord>, masRecords);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
-	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
 	U_Bool(mbFromHome);
 	U_Int32(miRideMost);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
@@ -294,7 +287,6 @@ void CCityBehaviour::Free(void)
 	mauiOpen.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
-	mauiPostSpots.Kill();
 	masHolders.Kill();
 	masRecords.Kill();
 	mcRoomAir.Kill();
@@ -323,7 +315,6 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(CPersonWorld::Save(pcFile));
 	ReturnOnFalse(masRecords.Write(pcFile));
 	ReturnOnFalse(masHolders.Write(pcFile));
-	ReturnOnFalse(mauiPostSpots.Write(pcFile));
 	ReturnOnFalse(mcVehicles.Write(pcFile));
 	ReturnOnFalse(mcCodes.Write(pcFile));
 	ReturnOnFalse(mcOwners.Write(pcFile));
@@ -353,7 +344,6 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masRecords.Read(pcFile));
 	ReturnOnFalse(masHolders.Read(pcFile));
-	ReturnOnFalse(mauiPostSpots.Read(pcFile));
 	ReturnOnFalse(mcVehicles.Read(pcFile));
 	ReturnOnFalse(mcCodes.Read(pcFile));
 	ReturnOnFalse(mcOwners.Read(pcFile));
@@ -447,20 +437,6 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whose work somebody does, or NULL if they've none.
-//
-//////////////////////////////////////////////////////////////////////////
-SPost* CCityBehaviour::GetPostOf(uint16 uiWho)
-{
-	uint16	uiPost;
-
-	uiPost = GetPerson(uiWho)->uiPost;
-	return (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost) : NULL;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whoever's work it is to drive it in one of its VEHICLE_SHIFTS, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -469,7 +445,7 @@ uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
 	uint16	uiPost;
 
 	uiPost = mcVehicles.Get(uiVehicle)->auiPosts[iShift];
-	return (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+	return (uiPost != BEHAVIOUR_NONE) ? GetWork()->Get(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -486,6 +462,7 @@ CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
 CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
 CCityGrief* CCityBehaviour::GetGrief(void) { return (CCityGrief*)mpcGrief; }
 CCityLosing* CCityBehaviour::GetLosing(void) { return (CCityLosing*)mpcLosing; }
+CCityWork* CCityBehaviour::GetWork(void) { return (CCityWork*)mpcWork; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -513,9 +490,6 @@ uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
-uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // What's asked of the city's parts, and of what people are at, from everywhere here.  The task of somebody who's free is BEHAVIOUR_NONE.
@@ -713,16 +687,16 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 {
 	uint32	uiSpot;
 
-	uiSpot = GetPostSpot(uiPost);
-	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom == CITY_NONE) && (GetPost(uiPost)->uiWorkplace != POST_NO_WORKPLACE))
+	uiSpot = GetWork()->GetSpotOf(uiPost);
+	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom == CITY_NONE) && (GetWork()->Get(uiPost)->uiWorkplace != POST_NO_WORKPLACE))
 	{
-		return GetArea(GetPost(uiPost)->uiWorkplace)->uiLot;
+		return GetArea(GetWork()->Get(uiPost)->uiWorkplace)->uiLot;
 	}
 	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom != CITY_NONE))
 	{
 		return msParts.pcCity->GetRooms()->GetRoom(GetSpot(uiSpot)->uiRoom)->uiLot;
 	}
-	return FindLotInside(msParts.pcCity->GetRecords()->GetLots(), GetPost(uiPost)->sPlace);
+	return FindLotInside(msParts.pcCity->GetRecords()->GetLots(), GetWork()->Get(uiPost)->sPlace);
 }
 
 
@@ -731,7 +705,7 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 // CITY_NONE for whoever has none, and for a school.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetLotOfJob(uint16 uiWho) { return IsJob(uiWho) ? GetLotOfPost(GetPerson(uiWho)->uiPost) : (uint16)CITY_NONE; }
+uint16 CCityBehaviour::GetLotOfJob(uint16 uiWho) { return GetWork()->IsJob(uiWho) ? GetLotOfPost(GetPerson(uiWho)->uiPost) : (uint16)CITY_NONE; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -744,24 +718,24 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 	uint32	uiSpot;
 	uint8	uiKind;
 
-	if (GetPost(uiPost)->uiTask == PTA_DriveBus)
+	if (GetWork()->Get(uiPost)->uiTask == PTA_DriveBus)
 	{
 		return GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
 	}
-	if (IsStationTask(GetPost(uiPost)->uiTask))
+	if (IsStationTask(GetWork()->Get(uiPost)->uiTask))
 	{
-		return GetWorkKind(FindWorkKindOf(GetPost(uiPost)->uiTask));
+		return GetWorkKind(FindWorkKindOf(GetWork()->Get(uiPost)->uiTask));
 	}
-	if (IsDriverTask(GetPost(uiPost)->uiTask))
+	if (IsDriverTask(GetWork()->Get(uiPost)->uiTask))
 	{
-		uiKind = (GetPost(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetPost(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
+		uiKind = (GetWork()->Get(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetWork()->Get(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
 		return GetWorkKind(FindDriverKind(uiKind, mcVehicles.Get(mcVehicles.GetOfPost(uiPost))->uiKind));
 	}
-	if (GetPost(uiPost)->uiTask == PTA_StandReady)
+	if (GetWork()->Get(uiPost)->uiTask == PTA_StandReady)
 	{
-		return GetWorkKind((GetPost(uiPost)->uiDress == PDR_Enforcer) ? FindWorkKindIn(PDR_Enforcer) : FindWorkKind(RK_None, HK_None, PR_MedicBag));
+		return GetWorkKind((GetWork()->Get(uiPost)->uiDress == PDR_Enforcer) ? FindWorkKindIn(PDR_Enforcer) : FindWorkKind(RK_None, HK_None, PR_MedicBag));
 	}
-	uiSpot = GetPostSpot(uiPost);
+	uiSpot = GetWork()->GetSpotOf(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
 	return (uiKind != WORK_KIND_NONE) ? GetWorkKind(uiKind) : NULL;
 }
@@ -874,13 +848,13 @@ void CCityBehaviour::NextMinute(void)
 	mcShots.NextMinute();
 	mcProtection.NextMinute();
 	GetFeuds()->PassFates();
-	PassEmptyPosts();
+	GetWork()->PassEmpty();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();
 		mcMoney.PassWeek(this);
 		PassBusinesses();
-		PassHiring();
+		GetWork()->PassHiring();
 	}
 	if (!mbRunningUp)
 	{
@@ -987,26 +961,6 @@ void CCityBehaviour::FindStanders(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They find out how long the way there is, against what would be reckoned.  A stall in the street that nobody has is theirs from now on.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
-{
-	CPersonWorld::GivePost(uiWho, uiPost);
-	if (GetCreature(uiWho)->uiAge >= CAG_Grown)
-	{
-		FitNursery(GetPerson(uiWho)->uiHousehold);
-	}
-	if (uiPost != BEHAVIOUR_NONE)
-	{
-		MeasureWay(uiWho);
-		TakeOverStall(uiWho, GetPost(uiPost)->uiWorkplace);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // How long the way to their post is, against what would be reckoned.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1018,47 +972,15 @@ void CCityBehaviour::MeasureWay(uint16 uiWho)
 	int32	iMeasured;
 
 	sHome = GetCreature(uiWho)->sHome;
-	sPost = GetPostOf(uiWho)->sPlace;
+	sPost = GetWork()->GetOf(uiWho)->sPlace;
 	masRecords.Get(uiWho)->uiLonger = WAY_AS_RECKONED;
-	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
+	SetRideMost(&GetWork()->GetOf(uiWho)->sHours);
 	iReckoned = GetDistance(uiWho, sHome, sPost);
 	SetFromHome(uiWho);
-	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
+	SetRideMost(&GetWork()->GetOf(uiWho)->sHours);
 	iMeasured = GetDistance(uiWho, sHome, sPost);
 	EndFromHome();
 	masRecords.Get(uiWho)->uiLonger = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// They've to get home from it too, before the last bus or train.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetWayToWork(uint16 uiWho, uint16 uiPost)
-{
-	uint16	uiWay;
-
-	miRideMost = GetRideMost(&GetPost(uiPost)->sHours);
-	uiWay = CPersonWorld::GetWayToWork(uiWho, uiPost);
-	miRideMost = mbFromHome ? miRideMost : -1;
-	return uiWay;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// By how far each really is from their home, on foot.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindPost(uint16 uiWho)
-{
-	uint16	uiPost;
-
-	SetFromHome(uiWho);
-	uiPost = CPersonWorld::FindPost(uiWho);
-	EndFromHome();
-	return uiPost;
 }
 
 
@@ -1078,7 +1000,7 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 
 	psDoing = mpSteps->Get(uiWho);
 	uiPost = GetPerson(uiWho)->uiPost;
-	if ((uiPost == BEHAVIOUR_NONE) || !psDoing->sPlace.Is(GetPost(uiPost)->sPlace))
+	if ((uiPost == BEHAVIOUR_NONE) || !psDoing->sPlace.Is(GetWork()->Get(uiPost)->sPlace))
 	{
 		return;
 	}
@@ -1453,7 +1375,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		return sPlace;
 	}
 	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
-	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !IsAtPost(uiWho);
+	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !GetWork()->IsAtPost(uiWho);
 	bMine = mcStanding.GetMine(uiWho, &sMine);
 	if ((psStep != NULL) && ((psDoing->sWant.uiTask == PTA_GiveAid) || (psDoing->sWant.uiTask == PTA_StandBy)))
 	{
@@ -1472,7 +1394,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		bMine = mcStanding.Take(uiWho, sMine);
 	}
 	bCompany = (psStep != NULL) && (IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
-	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !IsLockedUp(uiWho);
+	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!GetWork()->IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !IsLockedUp(uiWho);
 	iApart = 1;
 	if (bIdle || bCompany || (bAnywhere && (psStep->uiAt == AT_Found) && (psDoing->uiFound == ITEM_NONE)))
 	{
@@ -1537,7 +1459,7 @@ int32 CCityBehaviour::GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, i
 	}
 	if ((GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (GetCellsApart(sFrom, GetHomeCell(uiWho)) == 0))
 	{
-		psPost = GetPostOf(uiWho);
+		psPost = GetWork()->GetOf(uiWho);
 		iUntil = (psPost->sHours.uiFrom - muiMinute + MINUTES_IN_DAY) % MINUTES_IN_DAY;
 		if (psPost->sPlace.Is(sGoal) && (iUntil * TICKS_IN_MINUTE >= iRide) && (iUntil <= MINUTES_IN_DAY - (psPost->sHours.uiTo - psPost->sHours.uiFrom + MINUTES_IN_DAY) % MINUTES_IN_DAY))
 		{
@@ -1579,7 +1501,7 @@ int32 CCityBehaviour::GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Until EndFromHome every way that's asked for is taken to begin there, by day unless miRideMost says that they've less time for a ride.
+// Until EndFromHome every way that's asked for is taken to begin there, by day unless SetRideMost says that they've less time for a ride.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetFromHome(uint16 uiWho)
@@ -1593,6 +1515,8 @@ void CCityBehaviour::EndFromHome(void)
 	mbFromHome = false;
 	miRideMost = -1;
 }
+void CCityBehaviour::SetRideMost(const STimetableEntry* psHours) { miRideMost = GetRideMost(psHours); }
+void CCityBehaviour::EndRideMost(void) { miRideMost = mbFromHome ? miRideMost : -1; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1612,22 +1536,6 @@ int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 
 	iRide = (iRide <= miRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX;
 	return GetFarByCar(uiWho, sHome, sTo, GetFarOrRide(uiWho, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE, iRide)) / PATTERN_SIZE;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The way to work takes longer than it's reckoned to, with the stairs, the lifts, the crossings and whoever's in the way, and
-// they've been there often enough to know.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetWayToPost(uint16 uiWho)
-{
-	uint16	uiTravel;
-
-	uiTravel = CPersonWorld::GetWayToPost(uiWho);
-	return (uint16)Lesser(uiTravel + uiTravel / WAY_LONGER_ONE_IN + WAY_SPARE, WAY_ALLOWED_MOST);
-}
-
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1665,7 +1573,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
 			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
-			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
+			if ((uiPost != BEHAVIOUR_NONE) && GetWork()->Get(uiPost)->sPlace.Is(sTo))
 			{
 				iFar = iFar * masRecords.Get(uiWho)->uiLonger / WAY_AS_RECKONED;
 			}
@@ -1719,7 +1627,7 @@ void CCityBehaviour::MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLong
 	uint16	ui;
 	int32	iFarThere;
 
-	sPost = GetPostOf(uiWho)->sPlace;
+	sPost = GetWork()->GetOf(uiWho)->sPlace;
 	iFarThere = GetFarToDoor(sPost);
 	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(sPost));
 	for (ui = 0; ui < pauiLongest->NumElements(); ui++)
@@ -1876,8 +1784,8 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 // Whether they're due at work or at school now or are early for it, and whether they are at some time that an outing would run on into.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsDueAbout(uint16 uiWho) { return IsDue(uiWho, 0) || IsDue(uiWho, EARLY_MOST); }
-bool CCityBehaviour::IsDueSoon(uint16 uiWho) { return IsDue(uiWho, OUTING_MINUTES) || IsDue(uiWho, OUTING_MINUTES / 2); }
+bool CCityBehaviour::IsDueAbout(uint16 uiWho) { return GetWork()->IsDue(uiWho, 0) || GetWork()->IsDue(uiWho, EARLY_MOST); }
+bool CCityBehaviour::IsDueSoon(uint16 uiWho) { return GetWork()->IsDue(uiWho, OUTING_MINUTES) || GetWork()->IsDue(uiWho, OUTING_MINUTES / 2); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1893,7 +1801,7 @@ uint16 CCityBehaviour::GetWorkArea(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	psPost = GetPostOf(uiWho);
+	psPost = GetWork()->GetOf(uiWho);
 	if ((psPost->uiWorkplace == POST_NO_WORKPLACE) || (GetDistance(uiWho, GetPlace(uiWho), psPost->sPlace) > AT_WORK_FAR))
 	{
 		return BEHAVIOUR_NONE;
@@ -2012,59 +1920,6 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 			return;
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The nearest counter where work's to be had, if it's open when they'd be there.
-//
-//////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
-{
-	SRoomSpot*	psSpot;
-	uint32		uiBest;
-	uint16		uiFar;
-	uint16		uiNearest;
-	size		ui;
-
-	if ((muiDay % DAYS_IN_WEEK >= 5) || (muiMinute >= WORK_OFFICE_SHUTS))
-	{
-		return ITEM_NONE;
-	}
-	uiBest = ITEM_NONE;
-	uiNearest = WORK_OFFICE_FAR + 1;
-	for (ui = 0; ui < msParts.pcHomes->NumOffices(); ui++)
-	{
-		psSpot = GetSpot(msParts.pcHomes->GetOffice(ui));
-		uiFar = GetDistance(uiWho, GetPlace(uiWho), psSpot->sPlace);
-		if (uiFar < uiNearest)
-		{
-			uiNearest = uiFar;
-			uiBest = psSpot->uiOffer;
-		}
-	}
-	return ((muiMinute + uiNearest >= WORK_OFFICE_OPENS) && (muiMinute + uiNearest < WORK_OFFICE_SHUTS)) ? uiBest : ITEM_NONE;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWorkOfficeNear(uint16 uiWho)
-{
-	size	ui;
-
-	for (ui = 0; ui < msParts.pcHomes->NumOffices(); ui++)
-	{
-		if (GetDistance(uiWho, GetCreature(uiWho)->sHome, msParts.pcHomes->GetSpot(msParts.pcHomes->GetOffice(ui))->sPlace) <= WORK_OFFICE_FAR)
-		{
-			return true;
-		}
-	}
-	return false;
 }
 
 
@@ -2437,7 +2292,7 @@ bool CCityBehaviour::IsServed(uint16 uiWho)
 	{
 		return true;
 	}
-	return IsAtPost(uiWho) && ((GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || (GetCreature(uiWho)->uiAge == CAG_Baby));
+	return GetWork()->IsAtPost(uiWho) && ((GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || (GetCreature(uiWho)->uiAge == CAG_Baby));
 }
 
 
@@ -2491,7 +2346,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 			return uiSpot;
 		}
 	}
-	uiSpot = IsAtPost(uiWho) ? GetPostSpot(GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+	uiSpot = GetWork()->IsAtPost(uiWho) ? GetWork()->GetSpotOf(GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return uiSpot;
@@ -2598,7 +2453,7 @@ size CCityBehaviour::NumAtPosts(void)
 	uiNum = 0;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		uiNum += IsAtPost(uiWho) ? 1 : 0;
+		uiNum += GetWork()->IsAtPost(uiWho) ? 1 : 0;
 	}
 	return uiNum;
 }
@@ -2679,7 +2534,7 @@ bool CCityBehaviour::IsNightMedics(uint16 uiPost)
 {
 	const SWorkKind*	psKind;
 
-	if ((GetPost(uiPost)->sHours.uiFrom != NIGHT_FROM) || (GetPost(uiPost)->uiTask != PTA_Work))
+	if ((GetWork()->Get(uiPost)->sHours.uiFrom != NIGHT_FROM) || (GetWork()->Get(uiPost)->uiTask != PTA_Work))
 	{
 		return false;
 	}

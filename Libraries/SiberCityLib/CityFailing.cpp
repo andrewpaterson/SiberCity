@@ -113,12 +113,12 @@ void CCityBehaviour::ShutPlace(uint16 uiArea)
 	SPost*		psPost;
 	uint16		ui;
 
-	for (ui = 0; ui < NumPosts(); ui++)
+	for (ui = 0; ui < GetWork()->Num(); ui++)
 	{
-		psPost = GetPost(ui);
+		psPost = GetWork()->Get(ui);
 		if ((psPost->uiWorkplace == uiArea) && (psPost->uiWho != BEHAVIOUR_NONE))
 		{
-			GivePost(psPost->uiWho, BEHAVIOUR_NONE);
+			GetWork()->Give(psPost->uiWho, BEHAVIOUR_NONE);
 		}
 	}
 	psBook = mcMoney.GetPlace(uiArea);
@@ -144,9 +144,9 @@ int32 CCityBehaviour::GetPlacePrice(uint16 uiArea)
 	int32	iWages;
 
 	iWages = 0;
-	for (ui = 0; ui < NumPosts(); ui++)
+	for (ui = 0; ui < GetWork()->Num(); ui++)
 	{
-		iWages += ((GetPost(ui)->uiWorkplace == uiArea) && !IsNightMedics(ui)) ? (int32)GetPost(ui)->uiWage * WORK_DAYS : 0;
+		iWages += ((GetWork()->Get(ui)->uiWorkplace == uiArea) && !IsNightMedics(ui)) ? (int32)GetWork()->Get(ui)->uiWage * WORK_DAYS : 0;
 	}
 	return Greater(iWages * PRICE_WEEKS, PRICE_LEAST);
 }
@@ -168,9 +168,9 @@ uint16 CCityBehaviour::FindPostOfOwner(uint16 uiArea)
 
 	uiBest = BEHAVIOUR_NONE;
 	iMost = 0;
-	for (ui = 0; ui < NumPosts(); ui++)
+	for (ui = 0; ui < GetWork()->Num(); ui++)
 	{
-		psPost = GetPost(ui);
+		psPost = GetWork()->Get(ui);
 		if ((psPost->uiWorkplace != uiArea) || (psPost->uiWage == 0) || (psPost->uiWho != BEHAVIOUR_NONE) || IsNightMedics(ui))
 		{
 			continue;
@@ -227,7 +227,7 @@ bool CCityBehaviour::FindTaker(uint16 uiArea)
 		iSpare = psHousehold->iMoney - TAKER_RENTS * mpHouseholds->GetWeeksCost(psPerson->uiHousehold);
 		iFar = GetCellsApart(GetDwellingCell(psHousehold->uiDwelling), GetAreaCell(uiArea));
 		iScore = iFar + ((GetScaleSide(psPerson->uiScales, PSC_Driven) != SS_First) ? TAKER_FAR : 0) + ((psPerson->uiPost != BEHAVIOUR_NONE) ? TAKER_FAR : 0);
-		if ((iSpare * 100 < iPrice * HOME_DEPOSIT) || (iFar > TAKER_FAR) || (iScore >= iBest) || KeepsPost(uiWho) || (mcOwners.FindCorporationOf(uiWho) != CORPORATION_NONE))
+		if ((iSpare * 100 < iPrice * HOME_DEPOSIT) || (iFar > TAKER_FAR) || (iScore >= iBest) || GetWork()->Keeps(uiWho) || (mcOwners.FindCorporationOf(uiWho) != CORPORATION_NONE))
 		{
 			continue;
 		}
@@ -286,8 +286,8 @@ void CCityBehaviour::TakeOver(uint16 uiWho, uint16 uiArea)
 	psBook->uiShut = 0;
 	psBook->uiShort = 0;
 	mcOwners.SetOfArea(uiArea, MakeOwner(OW_Person, uiWho));
-	LosePost(uiWho);
-	GivePost(uiWho, uiPost);
+	GetWork()->Lose(uiWho);
+	GetWork()->Give(uiWho, uiPost);
 }
 
 

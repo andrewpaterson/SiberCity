@@ -110,7 +110,7 @@ static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		uiWrong += (*auiFound.Get(uiWho) != 1) ? 1 : 0;
-		uiWorking += ((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWage > 0) && (pcPeople->GetLotOfPost(pcPeople->GetPerson(uiWho)->uiPost) != CITY_NONE)) ? 1 : 0;	//Not whoever waits in the street.
+		uiWorking += ((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiWage > 0) && (pcPeople->GetLotOfPost(pcPeople->GetPerson(uiWho)->uiPost) != CITY_NONE)) ? 1 : 0;	//Not whoever waits in the street.
 	}
 	AssertInt(0, uiWrong);
 	AssertInt(uiWorking, uiWorkers);

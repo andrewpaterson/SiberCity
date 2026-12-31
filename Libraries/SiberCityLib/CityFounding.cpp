@@ -373,7 +373,7 @@ void CCityFounding::AddBelongings(void)
 		{
 			psPerson->uiWardrobe = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
 			psPerson->uiWorn = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
-			uiDress = (psPerson->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(psPerson->uiPost)->uiDress : (uint8)PDR_Street;
+			uiDress = (psPerson->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetWork()->Get(psPerson->uiPost)->uiDress : (uint8)PDR_Street;
 			FillWardrobe(mpcPeople->GetItems(), psPerson->uiWardrobe, mpcPeople->GetLook(uiWho), uiWho, GetAgeOfWear(mpcPeople->GetCreature(uiWho)->uiAge), uiDress);
 		}
 	}
@@ -442,9 +442,9 @@ void CCityFounding::AddVehicles(void)
 		{
 			continue;
 		}
-		sWork = GetPlaceCell(mpcPeople->GetPost(psPerson->uiPost)->sPlace);
+		sWork = GetPlaceCell(mpcPeople->GetWork()->Get(psPerson->uiPost)->sPlace);
 		iFar = GetCellsApart(mpcPeople->GetHomeCell(uiWho), sWork);
-		iMost = GetRideMost(&mpcPeople->GetPost(psPerson->uiPost)->sHours);
+		iMost = GetRideMost(&mpcPeople->GetWork()->Get(psPerson->uiPost)->sHours);
 		if (iFar > psCommute->iFar)
 		{
 			psCommute->sWork = sWork;
@@ -683,21 +683,6 @@ void CCityFounding::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Of the city's own, with where it's worked at.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityFounding::AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot)
-{
-	uint16	uiPost;
-
-	uiPost = mpcPeople->AddPost(sPlace, psHours, uiWage, uiDress, uiRank);
-	mpcPeople->mauiPostSpots.Add(&uiSpot);
-	return uiPost;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The next there is at a place of work, at uiWage or as near it as that work pays.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -730,7 +715,7 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 		sHours.uiStrength = 0;
 		sHours.uiChance = TIMETABLE_CERTAIN;
 		sHours.uiVary = 5;
-		return AddPostAt(GetInsideOf(psLot), &sHours, uiWage, uiDress, 0, HOME_SPOTS_NONE);
+		return mpcPeople->GetWork()->AddAt(GetInsideOf(psLot), &sHours, uiWage, uiDress, 0, HOME_SPOTS_NONE);
 	}
 
 	psKind = GetWorkKind(psWork->uiKind);
@@ -747,9 +732,9 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 149 + psWork->uiSpot * 2 + psWork->uiShift));
 	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
 	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
-	uiPost = AddPostAt(mpcPeople->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
-	mpcPeople->GetPost(uiPost)->uiWorkplace = psWork->uiArea;
-	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+	uiPost = mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
+	mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = psWork->uiArea;
+	mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 	return uiPost;
 }
 
@@ -899,7 +884,7 @@ bool CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 	psWork = pasWork->Get(uiBest);
 	sWorkmates.uiPost = AddPostIn(psWork, uiWage);
 	sWorkmates.uiBefore = psWork->uiLast;
-	mpcPeople->GivePost(uiWho, sWorkmates.uiPost);
+	mpcPeople->GetWork()->Give(uiWho, sWorkmates.uiPost);
 	if (sWorkmates.uiBefore != BEHAVIOUR_NONE)
 	{
 		pasWorkmates->Add(&sWorkmates);
@@ -949,13 +934,13 @@ void CCityFounding::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasScho
 	}
 	psHours = (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) ? &gsChildSchool : &gsTeenSchool;
 	sPlace = (psBest->uiDesk != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(psBest->uiDesk)->sPlace : GetInsideOf(mpcPeople->GetLot(psBest->uiLot));
-	uiPost = AddPostAt(sPlace, psHours, 0, PDR_Office, 0, psBest->uiDesk);
+	uiPost = mpcPeople->GetWork()->AddAt(sPlace, psHours, 0, PDR_Office, 0, psBest->uiDesk);
 	if (psBest->uiArea != BEHAVIOUR_NONE)
 	{
-		mpcPeople->GetPost(uiPost)->uiWorkplace = psBest->uiArea;
+		mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = psBest->uiArea;
 		psBest->uiDesk = msParts.pcHomes->FindSpot(psBest->uiArea, CPA_SchoolDesk, psBest->uiDesk);
 	}
-	mpcPeople->GivePost(uiWho, uiPost);
+	mpcPeople->GetWork()->Give(uiWho, uiPost);
 }
 
 
@@ -1036,7 +1021,7 @@ void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFre
 			return;
 		}
 		psKind = GetWorkKind(psWork->uiKind);
-		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+		mpcPeople->GetWork()->Give(pasFree->Get(uiBest)->uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
 		pasFree->RemoveAt(uiBest);
 	}
 }
@@ -1103,9 +1088,9 @@ bool CCityFounding::IsPostAt(uint16 uiArea, uint32 uiSpot)
 {
 	uint16	uiPost;
 
-	for (uiPost = 0; uiPost < mpcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < mpcPeople->GetWork()->Num(); uiPost++)
 	{
-		if ((mpcPeople->GetPost(uiPost)->uiWorkplace == uiArea) && (mpcPeople->GetPostSpot(uiPost) == uiSpot))
+		if ((mpcPeople->GetWork()->Get(uiPost)->uiWorkplace == uiArea) && (mpcPeople->GetWork()->GetSpotOf(uiPost) == uiSpot))
 		{
 			return true;
 		}
@@ -1167,9 +1152,9 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle, int32 iShift)
 		return BEHAVIOUR_NONE;
 	}
 	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 167 + uiVehicle));
-	uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
-	mpcPeople->GetPost(uiPost)->uiWorkplace = psVehicle->uiOwner;
-	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+	uiPost = mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
+	mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = psVehicle->uiOwner;
+	mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 	mpcPeople->GetVehicles()->SetPost(uiVehicle, iShift, uiPost);
 	return uiPost;
 }
@@ -1200,9 +1185,9 @@ void CCityFounding::AddArmoured(void)
 		auiOfficers.Add(&uiNone);
 	}
 	iOfficers = 0;
-	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = mpcPeople->GetPost(ui);
+		psPost = mpcPeople->GetWork()->Get(ui);
 		if ((psPost->uiDress == PDR_Police) && (psPost->uiWorkplace != BEHAVIOUR_NONE))
 		{
 			(*auiOfficers.Get(psPost->uiWorkplace))++;
@@ -1316,20 +1301,20 @@ void CCityFounding::AddDriversOf(CArrayTemplate<SJobless>* pasFree, uint16 uiVeh
 		{
 			continue;
 		}
-		iMost = GetRideMost(&mpcPeople->GetPost(uiPost)->sHours);
+		iMost = GetRideMost(&mpcPeople->GetWork()->Get(uiPost)->sHours);
 		for (uiBest = FindNearestFree(pasFree, sDoor, iMost); uiBest < pasFree->NumElements(); uiBest = FindNearestFree(pasFree, sDoor, iMost))
 		{
 			uiWho = pasFree->Get(uiBest)->uiWho;
 			pasFree->RemoveAt(uiBest);
-			if (mpcPeople->MayTakePost(uiWho, uiPost))
+			if (mpcPeople->GetWork()->MayTake(uiWho, uiPost))
 			{
-				mpcPeople->GivePost(uiWho, uiPost);
+				mpcPeople->GetWork()->Give(uiWho, uiPost);
 				break;
 			}
 		}
-		if ((mpcPeople->GetPost(uiPost)->uiWho == BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_ArmouredVan))
+		if ((mpcPeople->GetWork()->Get(uiPost)->uiWho == BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_ArmouredVan))
 		{
-			mpcPeople->FillPost(uiPost);
+			mpcPeople->GetWork()->Fill(uiPost);
 		}
 	}
 }
@@ -1363,13 +1348,13 @@ void CCityFounding::AddBusDrivers(void)
 	{
 		psShift = cShifts.Get(ui);
 		uiBest = FindBusDriver(&asFree, &cShifts, ui);
-		uiPost = AddPostAt(psShift->sChange.sPlace, &psShift->sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
-		mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
-		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		uiPost = mpcPeople->GetWork()->AddAt(psShift->sChange.sPlace, &psShift->sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+		mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
+		mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 		mpcPeople->GetCrews()->AddDuty(uiPost, psShift->sChange.uiLine, psShift->sChange.uiCall);
 		if (uiBest < asFree.NumElements())
 		{
-			mpcPeople->GivePost(asFree.Get(uiBest)->uiWho, uiPost);
+			mpcPeople->GetWork()->Give(asFree.Get(uiBest)->uiWho, uiPost);
 			asFree.RemoveAt(uiBest);
 		}
 	}
@@ -1454,13 +1439,13 @@ void CCityFounding::AddStationPost(CArrayTemplate<SJobless>* pasFree, uint16 uiT
 	sHours.uiTo = (uint16)(sHours.uiFrom + STATION_SHIFT);
 	sHours.uiDays = (uint8)(DAYS_ALL & ~((1 << (iDayOff % DAYS_IN_WEEK)) | (1 << ((iDayOff + 1) % DAYS_IN_WEEK))));
 	sHours.uiChance = TIMETABLE_CERTAIN;
-	uiPost = AddPostAt((uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot)->sPlace : GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
-	mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
-	mpcPeople->GetPost(uiPost)->uiTask = (uint8)uiTask;
+	uiPost = mpcPeople->GetWork()->AddAt((uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot)->sPlace : GetStreetPlace(sFoot), &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
+	mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
+	mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)uiTask;
 	uiBest = FindNearestTo(pasFree, sFoot, WAY_TO_POST_MOST);
 	if (uiBest < pasFree->NumElements())
 	{
-		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
+		mpcPeople->GetWork()->Give(pasFree->Get(uiBest)->uiWho, uiPost);
 		pasFree->RemoveAt(uiBest);
 	}
 }
@@ -1700,9 +1685,9 @@ void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree
 	psKind = GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
 	for (iShift = 0; iShift < NumWorkShifts(psKind->uiShifts); iShift++)
 	{
-		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 269 + (uint32)mpcPeople->NumPosts()));
-		uiPost = AddPostAt(sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
-		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 269 + (uint32)mpcPeople->GetWork()->Num()));
+		uiPost = mpcPeople->GetWork()->AddAt(sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+		mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 		GiveToNearest(uiPost, pasFree);
 	}
 }
@@ -1717,10 +1702,10 @@ void CCityFounding::GiveToNearest(uint16 uiPost, CArrayTemplate<SJobless>* pasFr
 {
 	size	uiBest;
 
-	uiBest = FindNearestTo(pasFree, GetPlaceCell(mpcPeople->GetPost(uiPost)->sPlace), MEDIC_FROM_HOME);
+	uiBest = FindNearestTo(pasFree, GetPlaceCell(mpcPeople->GetWork()->Get(uiPost)->sPlace), MEDIC_FROM_HOME);
 	if (uiBest < pasFree->NumElements())
 	{
-		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, uiPost);
+		mpcPeople->GetWork()->Give(pasFree->Get(uiBest)->uiWho, uiPost);
 		pasFree->RemoveAt(uiBest);
 	}
 }
@@ -1828,9 +1813,9 @@ void CCityFounding::AddNightMedics(uint16 uiClinic, CArrayTemplate<SJobless>* pa
 	for (iShift = 0; iShift < NumWorkShifts(WS_Night); iShift++)
 	{
 		MakeWorkHours(&sHours, WS_Night, iShift, 0);
-		uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
-		mpcPeople->GetPost(uiPost)->uiWorkplace = uiClinic;
-		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		uiPost = mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
+		mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = uiClinic;
+		mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 		GiveToNearest(uiPost, pasFree);
 	}
 }
@@ -1910,10 +1895,10 @@ void CCityFounding::AddTaxis(void)
 			sRank = GetStreetPlace(sCell);
 			asRanks.Add(&sCell);
 			MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->GetSeed() * 241 + uiVehicle));
-			uiPost = AddPostAt(sRank, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
-			mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+			uiPost = mpcPeople->GetWork()->AddAt(sRank, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+			mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
 			mpcPeople->GetVehicles()->SetPost(uiVehicle, 0, uiPost);
-			mpcPeople->GivePost(asFree.Get(uiAt)->uiWho, uiPost);
+			mpcPeople->GetWork()->Give(asFree.Get(uiAt)->uiWho, uiPost);
 			uiWanted--;
 		}
 		asFree.RemoveAt(uiAt);
@@ -1949,10 +1934,10 @@ void CCityFounding::AddVacancies(CArrayTemplate<SCityWork>* pasWork)
 		psKind = GetWorkKind(psWork->uiKind);
 		while (psWork->uiPlaces > 0)
 		{
-			mpcPeople->FillPost(AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)((psKind->uiWageLeast + psKind->uiWageMost) / 2))));
+			mpcPeople->GetWork()->Fill(AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)((psKind->uiWageLeast + psKind->uiWageMost) / 2))));
 		}
 	}
-	iWanted = (int32)mpcPeople->NumPosts() / POSTS_TO_VACANCY;
+	iWanted = (int32)mpcPeople->GetWork()->Num() / POSTS_TO_VACANCY;
 	for (ui = 0; ui < pasWork->NumElements(); ui++)
 	{
 		psWork = pasWork->Get(ui);
@@ -1993,7 +1978,7 @@ void CCityFounding::AddCots(void)
 		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot);
 		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot, uiSpot))
 		{
-			AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, 0, PDR_Home, 0, uiSpot);
+			mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, 0, PDR_Home, 0, uiSpot);
 		}
 	}
 }
@@ -2156,8 +2141,8 @@ void CCityFounding::PutWhereTheyAre(uint16 uiWho)
 	psCreature->auiLevels[CN_Safety] = NEED_MET;
 	if (mpcPeople->IsDueAbout(uiWho))
 	{
-		mpcPeople->SetPlace(uiWho, mpcPeople->GetPostOf(uiWho)->sPlace);
-		mpcPeople->DressFor(uiWho, mpcPeople->GetPostOf(uiWho)->uiDress);
+		mpcPeople->SetPlace(uiWho, mpcPeople->GetWork()->GetOf(uiWho)->sPlace);
+		mpcPeople->DressFor(uiWho, mpcPeople->GetWork()->GetOf(uiWho)->uiDress);
 	}
 	else
 	{

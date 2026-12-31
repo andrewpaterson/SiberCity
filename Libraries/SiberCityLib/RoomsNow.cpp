@@ -144,7 +144,7 @@ void CRoomsNow::Count(uint32 uiMoved)
 			puiCount = mauiUp.Get(psCell->uiRoom);
 			*puiCount = (uint8)Lesser(*puiCount + (bUp ? 1 : 0), 255);
 			puiCount = mauiWorking.Get(psCell->uiRoom);
-			*puiCount = (uint8)Lesser(*puiCount + ((bUp && mpcPeople->IsWorking(uiWho)) ? 1 : 0), 255);
+			*puiCount = (uint8)Lesser(*puiCount + ((bUp && mpcPeople->GetWork()->IsWorking(uiWho)) ? 1 : 0), 255);
 			puiCount = mauiPrivate.Get(psCell->uiRoom);
 			*puiCount = (uint8)Lesser(*puiCount + (bPrivate ? 1 : 0), 255);
 		}

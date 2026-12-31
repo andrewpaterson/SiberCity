@@ -153,9 +153,9 @@ static uint16 FindBusyWorks(CCityBehaviour* pcPeople, CIndoorWays* pcWays, CArra
 
 	uiNone = 0;
 	auiHands.Init();
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost((uint16)ui);
+		psPost = pcPeople->GetWork()->Get((uint16)ui);
 		uiLot = pcWays->GetLotOf(psPost->sPlace);
 		if ((psPost->uiTask != PTA_Haul) || (psPost->uiWho == BEHAVIOUR_NONE) || (pcWays->GetCoreOf(psPost->sPlace) == CITY_NONE) || (uiLot == CITY_NONE) || (pauiBefore->Find(&uiLot) != ARRAY_ELEMENT_NOT_FOUND))
 		{

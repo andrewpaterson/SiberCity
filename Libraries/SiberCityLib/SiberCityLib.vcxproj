@@ -286,6 +286,7 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="CityWork.cpp" />
     <ClCompile Include="GangNames.cpp" />
     <ClCompile Include="SubjectCard.cpp" />
     <ClCompile Include="SmokePainter.cpp" />
@@ -490,6 +491,7 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="CityWork.h" />
     <ClInclude Include="GangNames.h" />
     <ClInclude Include="SubjectCard.h" />
     <ClInclude Include="SmokePainter.h" />

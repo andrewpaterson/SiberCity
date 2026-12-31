@@ -79,7 +79,7 @@ int32 CCityBehaviour::NumFarToGo(uint16 uiHousehold, uint8 uiYoungest)
 	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
 		uiPost = GetPerson(uiWho)->uiPost;
-		iFar += ((uiPost != BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiAge >= uiYoungest) && (GetCellsApart(GetHomeCell(uiWho), GetPlaceCell(GetPost(uiPost)->sPlace)) >= CAR_FAR_TO_WORK)) ? 1 : 0;
+		iFar += ((uiPost != BEHAVIOUR_NONE) && (GetCreature(uiWho)->uiAge >= uiYoungest) && (GetCellsApart(GetHomeCell(uiWho), GetPlaceCell(GetWork()->Get(uiPost)->sPlace)) >= CAR_FAR_TO_WORK)) ? 1 : 0;
 	}
 	return iFar;
 }

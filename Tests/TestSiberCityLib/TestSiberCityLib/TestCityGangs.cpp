@@ -161,7 +161,7 @@ static void CheckFamily(CCityBehaviour* pcPeople, SFamily* psFamily)
 	AssertTrue(psFamily->uiWorkshop != BEHAVIOUR_NONE);
 	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(psFamily->auiOfficers[0]));
 	AssertFalse(pcPeople->GetFamilies()->IsBoughtOfficer(psFamily->uiDoctor));
-	AssertInt(PDR_Police, pcPeople->GetPost(pcPeople->GetPerson(psFamily->auiOfficers[0])->uiPost)->uiDress);
+	AssertInt(PDR_Police, pcPeople->GetWork()->Get(pcPeople->GetPerson(psFamily->auiOfficers[0])->uiPost)->uiDress);
 	szName.Init();
 	pcPeople->GetFamilies()->AppendFamilyName(&szName, psFamily);
 	gcLogger.Info2("The ", szName.Text(), " has ", IntToString(pcPeople->GetGangs()->Count(psFamily->uiGang)), " people and ", IntToString(pcPeople->GetGangs()->Get(psFamily->uiGang)->iMoney), "; its workshop is ", IntToString(psFamily->uiWorkshop), NULL);

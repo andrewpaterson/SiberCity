@@ -71,13 +71,13 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		MoveLoan(FindShopNear(uiHousehold, SV_Bank), -iMoney);
 		return;
 	case MW_Employer:
-		uiTask = GetPostOf(uiWho)->uiTask;
+		uiTask = GetWork()->GetOf(uiWho)->uiTask;
 		if (GetHurt()->IsMedicsPost(GetPerson(uiWho)->uiPost) || (uiTask == PTA_DriveBus) || IsStationTask(uiTask))
 		{
 			mcMoney.PayCity(-iMoney);
 			return;
 		}
-		uiArea = GetPostOf(uiWho)->uiWorkplace;
+		uiArea = GetWork()->GetOf(uiWho)->uiWorkplace;
 		break;
 	default:
 		uiArea = GetPaidArea(uiWho);
@@ -148,56 +148,6 @@ uint16 CCityBehaviour::FindShopNear(uint16 uiHousehold, uint8 uiService)
 		}
 	}
 	return uiNearest;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Nobody takes anyone on who hasn't the money for it: the city has fewer police when it's poor.  When it's founded nobody's money is
-// known yet.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayTakePost(uint16 uiWho, uint16 uiPost)
-{
-	uint16	uiArea;
-	SOwner	sOwner;
-
-	uiArea = GetPost(uiPost)->uiWorkplace;
-	if ((mcMoney.NumPlaces() != 0) && (uiArea != POST_NO_WORKPLACE) && (mcMoney.GetPlace(uiArea) != NULL))
-	{
-		sOwner = GetOwnerOfArea(uiArea);
-		if (IsShutDown(uiArea) || ((sOwner.uiKind == OW_City) && (mcMoney.GetCity()->iMoney < mcMoney.GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mcMoney.GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mcMoney.GetPlace(uiArea)->iTill < 0))
-		{
-			return false;
-		}
-	}
-	if ((GetWeapons()->Get(uiWho) != WE_None) && IsPostUnarmed(GetPost(uiPost)->uiDress))
-	{
-		return false;
-	}
-	return CPersonWorld::MayTakePost(uiWho, uiPost);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Neither the law nor a hospital takes on anybody who has a weapon of their own.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsPostUnarmed(uint8 uiDress) { return (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || IsDressOfLaw(uiDress); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whoever's place it is works there for as long as it's theirs.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::KeepsPost(uint16 uiWho)
-{
-	uint16	uiArea;
-
-	uiArea = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPostOf(uiWho)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
-	return (uiArea != BEHAVIOUR_NONE) && (mcMoney.GetPlace(uiArea) != NULL) && IsSameOwner(GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiWho));
 }
 
 

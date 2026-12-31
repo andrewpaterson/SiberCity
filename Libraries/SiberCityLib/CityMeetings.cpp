@@ -105,7 +105,7 @@ void SCityJam::Init(void)
 // Late, or running for some other reason.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHurried(uint16 uiWho) { return mcWalkers.Get(uiWho)->bRunning || (IsDue(uiWho, 0) && !IsAtPost(uiWho)); }
+bool CCityBehaviour::IsHurried(uint16 uiWho) { return mcWalkers.Get(uiWho)->bRunning || (GetWork()->IsDue(uiWho, 0) && !GetWork()->IsAtPost(uiWho)); }
 
 
 //////////////////////////////////////////////////////////////////////////

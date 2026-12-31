@@ -214,10 +214,10 @@ bool CCityBehaviour::IsChildSettingOut(uint16 uiDriver, uint16 uiChild)
 	{
 		return true;
 	}
-	return ((GetTaskOf(uiDriver) == PTA_Escort) && (GetThem(uiDriver) == uiChild) && (GetTaskOf(uiChild) == PTA_Study) && !IsAtPost(uiChild)) ||
+	return ((GetTaskOf(uiDriver) == PTA_Escort) && (GetThem(uiDriver) == uiChild) && (GetTaskOf(uiChild) == PTA_Study) && !GetWork()->IsAtPost(uiChild)) ||
 		(IsFetched(uiDriver, uiChild) && mcWalkers.IsWalking(uiChild) && IsSameWay(uiChild, uiDriver));
 }
-bool CCityBehaviour::IsFetched(uint16 uiWho, uint16 uiChild) { return (GetTaskOf(uiWho) == PTA_Fetch) && (GetThem(uiWho) == uiChild) && IsDoneOut(uiWho) && !IsAtPost(uiChild); }
+bool CCityBehaviour::IsFetched(uint16 uiWho, uint16 uiChild) { return (GetTaskOf(uiWho) == PTA_Fetch) && (GetThem(uiWho) == uiChild) && IsDoneOut(uiWho) && !GetWork()->IsAtPost(uiChild); }
 bool CCityBehaviour::IsBroughtBy(uint16 uiWho, uint16 uiChild) { return IsAlongTask(GetInvite(uiChild)->uiTask) && (GetInvite(uiChild)->uiBy == uiWho); }
 bool CCityBehaviour::IsAnyBroughtBy(uint16 uiWho)
 {
@@ -410,7 +410,7 @@ void CCityBehaviour::FindOuting(uint16 uiWho, SWant* psWant)
 	bool	bMeal;
 
 	bMeal = psWant->uiTask == PTA_EatAtHome;
-	if ((!bMeal && !IsPastime(psWant->uiTask)) || (GetCreature(uiWho)->uiUnwell != 0) || (muiMinute < OUTING_FROM) || (muiMinute >= OUTING_UNTIL) || IsNight(uiWho) || mcFoodOrders.IsWaitingIn(uiWho) || IsDue(uiWho, OUTING_FREE) || IsDue(uiWho, OUTING_FREE / 2) ||
+	if ((!bMeal && !IsPastime(psWant->uiTask)) || (GetCreature(uiWho)->uiUnwell != 0) || (muiMinute < OUTING_FROM) || (muiMinute >= OUTING_UNTIL) || IsNight(uiWho) || mcFoodOrders.IsWaitingIn(uiWho) || GetWork()->IsDue(uiWho, OUTING_FREE) || GetWork()->IsDue(uiWho, OUTING_FREE / 2) ||
 		!IsMindedToGoOut(uiWho, OUTING_ONE_IN))
 	{
 		return;
@@ -490,7 +490,7 @@ bool CCityBehaviour::FindFarFriend(uint16 uiWho, uint16 uiVehicle, SWant* psWant
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
 		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
-		if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold) && IsHome(uiOther) && !IsAsleep(uiOther) && !IsDue(uiOther, OUTING_FREE) && IsOutingTo(uiWho, uiVehicle, GetHomeCell(uiOther)))
+		if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold) && IsHome(uiOther) && !IsAsleep(uiOther) && !GetWork()->IsDue(uiOther, OUTING_FREE) && IsOutingTo(uiWho, uiVehicle, GetHomeCell(uiOther)))
 		{
 			psWant->Init(PTA_Visit, OUTING_STRENGTH, ITEM_NONE, BL_Need, CN_Company, uiOther);
 			return true;

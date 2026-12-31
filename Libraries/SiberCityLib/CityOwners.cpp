@@ -227,16 +227,16 @@ void CCityOwners::CountPosts(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* p
 	pauiPosts->Zero();
 	pauiBest->AddNum(mpcHomes->NumAreas());
 	memset(pauiBest->GetData(), 0xff, pauiBest->NumElements() * sizeof(uint16));
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		if ((psPost->uiWorkplace == BEHAVIOUR_NONE) || (psPost->uiWage == 0) || pcPeople->IsNightMedics(uiPost))
 		{
 			continue;
 		}
 		(*pauiPosts->Get(psPost->uiWorkplace))++;
 		puiBest = pauiBest->Get(psPost->uiWorkplace);
-		if ((psPost->uiWho != BEHAVIOUR_NONE) && ((*puiBest == BEHAVIOUR_NONE) || (psPost->uiWage > pcPeople->GetPost(*puiBest)->uiWage)))
+		if ((psPost->uiWho != BEHAVIOUR_NONE) && ((*puiBest == BEHAVIOUR_NONE) || (psPost->uiWage > pcPeople->GetWork()->Get(*puiBest)->uiWage)))
 		{
 			*puiBest = uiPost;
 		}
@@ -290,7 +290,7 @@ void CCityOwners::AddPlaces(CCityBehaviour* pcPeople, CArrayTemplate<SBigPlace>*
 		}
 		else
 		{
-			*psOwner = MakeOwner(OW_Person, pcPeople->GetPost(*auiBest.Get(ui))->uiWho);
+			*psOwner = MakeOwner(OW_Person, pcPeople->GetWork()->Get(*auiBest.Get(ui))->uiWho);
 		}
 	}
 	auiBest.Kill();

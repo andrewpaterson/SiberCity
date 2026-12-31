@@ -88,7 +88,7 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 	iWrong = 0;
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iThefts < TROUBLE_THEFTS); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsHome(uiWho) || pcPeople->IsAsleep(uiWho) || pcPeople->IsWorking(uiWho))
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsHome(uiWho) || pcPeople->IsAsleep(uiWho) || pcPeople->GetWork()->IsWorking(uiWho))
 		{
 			continue;
 		}

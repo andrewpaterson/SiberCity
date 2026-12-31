@@ -37,7 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // What they work as while they're at it, NULL if they aren't or it's somewhere that isn't gone into.
 //
 //////////////////////////////////////////////////////////////////////////
-const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL; }
+const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return GetWork()->IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////

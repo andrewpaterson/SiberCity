@@ -152,7 +152,7 @@ static int32 CountBuses(CCitySimulation* pcSimulation, int32* piWrong)
 		*piWrong += (pcPeople->GetWalkers()->GetWheel(uiDriver) == ui) ? 0 : 1;
 		*piWrong += pcPeople->GetWalkers()->IsAboard(uiDriver) ? 0 : 1;
 		*piWrong += (pcCrews->FindDutyOf(uiDriver) != NULL) ? 0 : 1;
-		*piWrong += (!pcPeople->IsDue(uiDriver, 0) || (psBus->uiService == SV_Running)) ? 0 : 1;
+		*piWrong += (!pcPeople->GetWork()->IsDue(uiDriver, 0) || (psBus->uiService == SV_Running)) ? 0 : 1;
 	}
 	return iOut;
 }
@@ -203,10 +203,10 @@ static void TestChangeOver(CCity* pcCity)
 	for (ui = 0; ui < pcCrews->NumDuties(); ui++)
 	{
 		uiPost = pcCrews->GetDuty(ui)->uiPost;
-		iWrong += (pcPeople->GetPost(uiPost)->uiTask == PTA_DriveBus) ? 0 : 1;
-		iWrong += (pcPeople->GetPost(uiPost)->uiWage > 0) ? 0 : 1;
+		iWrong += (pcPeople->GetWork()->Get(uiPost)->uiTask == PTA_DriveBus) ? 0 : 1;
+		iWrong += (pcPeople->GetWork()->Get(uiPost)->uiWage > 0) ? 0 : 1;
 		iWrong += (pcPeople->GetWorkOf(uiPost) == GetWorkKind(FindDriverKind(HK_Depot, VK_Bus))) ? 0 : 1;
-		iHired += (pcPeople->GetPost(uiPost)->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
+		iHired += (pcPeople->GetWork()->Get(uiPost)->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
 	}
 	AssertTrue(iHired * 10 > (int32)pcCrews->NumDuties() * 7);
 	iOut = CountBuses(&pSimulation, &iWrong);
@@ -329,7 +329,7 @@ static void TestDriversPaid(CCity* pcCity)
 	uiWho = BEHAVIOUR_NONE;
 	for (ui = 0; (uiWho == BEHAVIOUR_NONE) && (ui < pcPeople->GetCrews()->NumDuties()); ui++)
 	{
-		uiWho = pcPeople->GetPost(pcPeople->GetCrews()->GetDuty(ui)->uiPost)->uiWho;
+		uiWho = pcPeople->GetWork()->Get(pcPeople->GetCrews()->GetDuty(ui)->uiPost)->uiWho;
 	}
 	AssertTrue(uiWho != BEHAVIOUR_NONE);
 	iBefore = pcPeople->GetMoney()->GetCity()->iMoney;

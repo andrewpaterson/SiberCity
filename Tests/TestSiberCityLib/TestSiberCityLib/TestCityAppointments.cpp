@@ -91,7 +91,7 @@ static void SeeAppointment(CCityBehaviour* pcPeople, uint16 uiWho, SAppointment*
 	{
 		psOther = pcPeople->GetAppointment(psAppointment->uiWith);
 		psSeen->iApart += (psAppointment->bIn && psOther->bIn && (psOther->uiShop != psAppointment->uiShop)) ? 1 : 0;
-		psSeen->iLate += pcPeople->IsDue(uiWho, 0) ? 1 : 0;
+		psSeen->iLate += pcPeople->GetWork()->IsDue(uiWho, 0) ? 1 : 0;
 	}
 	*psBefore = *psAppointment;
 }

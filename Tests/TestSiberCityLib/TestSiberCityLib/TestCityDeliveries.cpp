@@ -111,7 +111,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 			continue;		//TestCityLifts has those.
 		}
 		iDrivers++;
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		psKind = pcPeople->GetWorkOf(uiPost);
 		iHired += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
 		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && (IsDriverTask(psPost->uiTask) || (psPost->uiDress == PDR_Enforcer))) ? 0 : 1;
@@ -131,7 +131,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		{
 			if (pcVehicles->Get(uiOther)->auiPosts[0] != BEHAVIOUR_NONE)
 			{
-				iWrong += (pcPeople->GetPostSpot(pcVehicles->Get(uiOther)->auiPosts[0]) == pcPeople->GetPostSpot(uiPost)) ? 1 : 0;
+				iWrong += (pcPeople->GetWork()->GetSpotOf(pcVehicles->Get(uiOther)->auiPosts[0]) == pcPeople->GetWork()->GetSpotOf(uiPost)) ? 1 : 0;
 			}
 		}
 	}
@@ -162,7 +162,7 @@ static void LookAtStop(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSe
 	psPlace = pcVehicles->GetPlace(pcVehicles->Get(pcVehicles->GetOfPost(uiPost))->uiPlace);
 	sAt = pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWho));
 	psSeen->iStops++;
-	psSeen->iAtWork += pcPeople->GetPlace(uiWho).Is(pcPeople->GetPost(uiPost)->sPlace) ? 1 : 0;
+	psSeen->iAtWork += pcPeople->GetPlace(uiWho).Is(pcPeople->GetWork()->Get(uiPost)->sPlace) ? 1 : 0;
 	psSeen->iWithout += (GetCellsApart(sAt, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > TEST_ROUNDS_AWAY) ? 1 : 0;
 	uiShelf = pcPeople->FindShelf(pcPeople->GetPlace(uiWho));
 	if (uiShelf != ITEM_NONE)
@@ -184,7 +184,7 @@ static void LookAtCourier(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* p
 	uint16	uiArea;
 
 	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetPlace(uiWho));
-	if (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace)) < 15)
+	if (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace)) < 15)
 	{
 		return;
 	}
@@ -288,7 +288,7 @@ static int32 CountAway(CCityBehaviour* pcPeople, int32* piAll)
 		{
 			(*piAll)++;
 			psPlace = pcVehicles->GetPlace(psVehicle->uiPlace);
-			iAway += (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetPost(psVehicle->auiPosts[0])->sPlace)) > TEST_ROUNDS_AWAY) ? 1 : 0;
+			iAway += (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetWork()->Get(psVehicle->auiPosts[0])->sPlace)) > TEST_ROUNDS_AWAY) ? 1 : 0;
 		}
 	}
 	return iAway;
@@ -327,7 +327,7 @@ static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int
 	uint16				uiWho;
 	uint8				uiStep;
 
-	uiWho = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? pcPeople->GetPost(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
+	uiWho = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
 	if (uiWho == BEHAVIOUR_NONE)
 	{
 		return;
@@ -378,15 +378,15 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 		{
 			continue;
 		}
-		uiWho = pcPeople->GetPost(pcVehicles->Get(ui)->auiPosts[0])->uiWho;
-		if ((uiWho == BEHAVIOUR_NONE) || !pcPeople->IsDue(uiWho, TEST_LEFT_DUE))
+		uiWho = pcPeople->GetWork()->Get(pcVehicles->Get(ui)->auiPosts[0])->uiWho;
+		if ((uiWho == BEHAVIOUR_NONE) || !pcPeople->GetWork()->IsDue(uiWho, TEST_LEFT_DUE))
 		{
 			continue;
 		}
 		for (uiPlace = 0; uiPlace < pcVehicles->NumPlaces(); uiPlace++)
 		{
 			psPlace = pcVehicles->GetPlace(uiPlace);
-			iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetPost(pcVehicles->Get(ui)->auiPosts[0])->sPlace));
+			iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetWork()->Get(pcVehicles->Get(ui)->auiPosts[0])->sPlace));
 			if ((iFar >= TEST_LEFT_NEAR) && (iFar <= TEST_LEFT_FAR) && (psPlace->uiKeptFor == PARKING_FOR_ANY) && (pcVehicles->GetParked(uiPlace) == BEHAVIOUR_NONE) &&
 				(pcPeople->GetDrives()->GetWays()->GetTicks(uiPlace, pcVehicles->Get(ui)->uiPlace) != INT32_MAX))
 			{
@@ -544,7 +544,7 @@ static void TestLostOnRound(CCity* pcCity)
 		{
 			if (pcPeople->IsOnRound(uiWho) && (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && pcPeople->IsAwayFromPost(uiWho))
 			{
-				pcWorld->GivePost(uiWho, BEHAVIOUR_NONE);
+				pcWorld->GetWork()->Give(uiWho, BEHAVIOUR_NONE);
 				auiLost.Add(&uiWho);
 				break;
 			}

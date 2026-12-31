@@ -209,17 +209,17 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	iHad = 0;
 	iTwice = 0;
 	iWrong = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		psKind = pcPeople->GetWorkOf(uiPost);
-		if ((psKind == NULL) || (pcPeople->GetPostSpot(uiPost) == HOME_SPOTS_NONE))
+		if ((psKind == NULL) || (pcPeople->GetWork()->GetSpotOf(uiPost) == HOME_SPOTS_NONE))
 		{
 			continue;		//Or in the street, by a telephone.
 		}
 		iOffices++;
 		iHad += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
-		uiSpot = pcPeople->GetPostSpot(uiPost);
+		uiSpot = pcPeople->GetWork()->GetSpotOf(uiPost);
 		psSpot = pcHomes->GetSpot(uiSpot);
 		iWrong += ((psPost->uiWage >= psKind->uiWageLeast) && (psPost->uiWage <= psKind->uiWageMost) && (psPost->uiRank == psKind->uiRank) && (psPost->uiTask == psKind->uiTask)) ? 0 : 1;
 		iWrong += (psPost->sPlace.Is(psSpot->sPlace) && (pcHomes->GetArea(psPost->uiWorkplace)->uiLot == pcPeople->GetLotOfPost(uiPost))) ? 0 : 1;
@@ -264,7 +264,7 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	{
 		uiAge = pcPeople->GetCreature(uiWho)->uiAge;
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-		uiSpot = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPostSpot(uiPost) : HOME_SPOTS_NONE;
+		uiSpot = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->GetSpotOf(uiPost) : HOME_SPOTS_NONE;
 		if (uiSpot == HOME_SPOTS_NONE)
 		{
 			continue;
@@ -275,26 +275,26 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			if ((psKind->uiDress == PDR_Police) || (psKind->uiDress == PDR_Medical))
 			{
 				iUniforms++;
-				iWrong += (pcPeople->GetPost(uiPost)->uiDress == psKind->uiDress) ? 0 : 1;
+				iWrong += (pcPeople->GetWork()->Get(uiPost)->uiDress == psKind->uiDress) ? 0 : 1;
 				iWrong += ((pcPeople->GetPerson(uiWho)->uiDress != PDR_Police) || (pcPeople->GetLook(uiWho)->auiStyles[PS_Top] == WT_Armour)) ? 0 : 1;
 			}
 			continue;
 		}
 		iWrong += (*auiTaken.Get((size)uiSpot) == 0) ? 0 : 1;
 		*auiTaken.Get((size)uiSpot) = 1;
-		iWrong += ((pcPeople->GetPost(uiPost)->uiWage == 0) && (pcPeople->GetWorkOf(uiPost) == NULL)) ? 0 : 1;
+		iWrong += ((pcPeople->GetWork()->Get(uiPost)->uiWage == 0) && (pcPeople->GetWorkOf(uiPost) == NULL)) ? 0 : 1;
 		iWrong += (pcHomes->GetSpot(uiSpot)->uiAt == ((uiAge == CAG_Baby) ? CPA_NurseryCot : CPA_SchoolDesk)) ? 0 : 1;
 		if (uiAge != CAG_Baby)
 		{
 			iDesks++;
-			iWrong += (pcHomes->GetArea(pcPeople->GetPost(uiPost)->uiWorkplace)->uiKind == HK_School) ? 0 : 1;
+			iWrong += (pcHomes->GetArea(pcPeople->GetWork()->Get(uiPost)->uiWorkplace)->uiKind == HK_School) ? 0 : 1;
 			continue;
 		}
 		psHousehold = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold);
 		for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
 			uiPost = pcPeople->GetPerson(uiOther)->uiPost;
-			iWrong += ((pcPeople->GetCreature(uiOther)->uiAge < CAG_Grown) || ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage != 0))) ? 0 : 1;
+			iWrong += ((pcPeople->GetCreature(uiOther)->uiAge < CAG_Grown) || ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWage != 0))) ? 0 : 1;
 		}
 	}
 	auiTaken.Kill();
@@ -347,20 +347,20 @@ static void TestCityAtWork(CCity* pcCity)
 		if ((uiPost == BEHAVIOUR_NONE) && (pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown))
 		{
 			iJobless++;
-			uiOffice = (uiOffice == ITEM_NONE) ? pcPeople->FindWorkOffice(uiWho) : uiOffice;
+			uiOffice = (uiOffice == ITEM_NONE) ? pcPeople->GetWork()->FindOffice(uiWho) : uiOffice;
 		}
-		if ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetWorkOf(uiPost) == NULL) || !pcPeople->IsDue(uiWho, 0))
+		if ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetWorkOf(uiPost) == NULL) || !pcPeople->GetWork()->IsDue(uiWho, 0))
 		{
 			continue;
 		}
 		iDue++;
-		iThere += pSimulation->GetWays()->IsSameLot(pcPeople->GetPlace(uiWho), pcPeople->GetPost(uiPost)->sPlace) ? 1 : 0;
-		if (pcPeople->GetPostSpot(uiPost) == HOME_SPOTS_NONE)
+		iThere += pSimulation->GetWays()->IsSameLot(pcPeople->GetPlace(uiWho), pcPeople->GetWork()->Get(uiPost)->sPlace) ? 1 : 0;
+		if (pcPeople->GetWork()->GetSpotOf(uiPost) == HOME_SPOTS_NONE)
 		{
 			continue;		//In the street.
 		}
-		psSpot = pcHomes->GetSpot(pcPeople->GetPostSpot(uiPost));
-		if (pcPeople->IsAtPost(uiWho) && (psSpot->uiUse == SU_Sit) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) &&
+		psSpot = pcHomes->GetSpot(pcPeople->GetWork()->GetSpotOf(uiPost));
+		if (pcPeople->GetWork()->IsAtPost(uiWho) && (psSpot->uiUse == SU_Sit) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) &&
 			((sShown.ePose == PO_SittingForward) || (sShown.ePose == PO_SittingTypingRight) || (sShown.ePose == PO_SittingTypingLeft)))
 		{
 			iSitting++;

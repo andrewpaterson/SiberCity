@@ -71,7 +71,7 @@ SPlace GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink)
 	}
 	if ((psLink->uiLink == RL_Post) && (uiPost != BEHAVIOUR_NONE))
 	{
-		return pcPeople->GetPost(uiPost)->sPlace;
+		return pcPeople->GetWork()->Get(uiPost)->sPlace;
 	}
 	return pcPeople->GetPlace(psLink->uiWho);
 }

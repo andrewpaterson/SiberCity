@@ -273,7 +273,7 @@ void CBelongingsCard::FindDoors(CCityBehaviour* pcPeople)
 	bool					bSchool;
 
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-	bSchool = (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage == 0);
+	bSchool = (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWage == 0);
 	if (pcPeople->IsLetInAnywhere(uiWho))
 	{
 		szEveryDoor = "Can open every door in the city";
@@ -403,7 +403,7 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 		}
 	}
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
+	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
 	if ((uiPlace != BEHAVIOUR_NONE) && IsSameOwner(pcPeople->GetOwnerOfArea(uiPlace), MakeOwner(OW_Person, uiWho)))
 	{
 		cPlaces.Add(cPlaces.Empty() ? "" : "\n");

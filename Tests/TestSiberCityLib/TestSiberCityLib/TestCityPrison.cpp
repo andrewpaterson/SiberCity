@@ -303,13 +303,13 @@ static void TestPrisonStaff(CCity* pcCity, size uiPrison)
 	iWarders = 0;
 	iOthers = 0;
 	iLive = 0;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		sCell = GetPlaceCell(pcPeople->GetPost(ui)->sPlace);
+		sCell = GetPlaceCell(pcPeople->GetWork()->Get(ui)->sPlace);
 		if (pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y) == psPrison)
 		{
-			iWarders += (pcPeople->GetPost(ui)->uiDress == PDR_Warder) ? 1 : 0;
-			iOthers += (pcPeople->GetPost(ui)->uiDress != PDR_Warder) ? 1 : 0;
+			iWarders += (pcPeople->GetWork()->Get(ui)->uiDress == PDR_Warder) ? 1 : 0;
+			iOthers += (pcPeople->GetWork()->Get(ui)->uiDress != PDR_Warder) ? 1 : 0;
 		}
 	}
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)

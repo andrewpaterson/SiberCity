@@ -99,7 +99,7 @@ bool CCityBehaviour::FindPocketAt(EPickPlace ePlace, CArrayTemplate<uint16>* pau
 	iBest = INT32_MIN;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if ((GetPickPlace(uiWho) != ePlace) || !MayBeRobbed(uiWho) || IsWorking(uiWho) || !IsInTown(uiWho) || IsAimedAt(uiWho))
+		if ((GetPickPlace(uiWho) != ePlace) || !MayBeRobbed(uiWho) || GetWork()->IsWorking(uiWho) || !IsInTown(uiWho) || IsAimedAt(uiWho))
 		{
 			continue;
 		}

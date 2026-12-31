@@ -34,11 +34,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Each post that has stood empty looks further off for somebody once a week, at a minute of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassEmptyPosts(void)
+void CCityWork::PassEmpty(void)
 {
 	uint32	uiPost;
 
-	for (uiPost = (uint32)(muiDay % DAYS_IN_WEEK) * MINUTES_IN_DAY + muiMinute; uiPost < NumPosts(); uiPost += DAYS_IN_WEEK * MINUTES_IN_DAY)
+	for (uiPost = (uint32)(mpcPeople->GetDay() % DAYS_IN_WEEK) * MINUTES_IN_DAY + mpcPeople->GetMinuteOfDay(); uiPost < Num(); uiPost += DAYS_IN_WEEK * MINUTES_IN_DAY)
 	{
 		FillFromAfar((uint16)uiPost);
 	}
@@ -51,7 +51,7 @@ void CCityBehaviour::PassEmptyPosts(void)
 // if nobody can.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FillFromAfar(uint16 uiPost)
+bool CCityWork::FillFromAfar(uint16 uiPost)
 {
 	CArrayTemplate<uint16>	auiJobless;
 	CArrayTemplate<uint16>	auiHomes;
@@ -59,7 +59,7 @@ bool CCityBehaviour::FillFromAfar(uint16 uiPost)
 	SPost*					psPost;
 	bool					bFilled;
 
-	psPost = GetPost(uiPost);
+	psPost = Get(uiPost);
 	if ((psPost->uiWho != BEHAVIOUR_NONE) || (psPost->uiWage == 0) || (psPost->uiRank != 0))
 	{
 		return false;
@@ -82,7 +82,7 @@ bool CCityBehaviour::FillFromAfar(uint16 uiPost)
 // Those without work who live too far from any of the openings go to live near some, until iMost of them are filled.  It says how many were.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings, int32 iMost)
+uint16 CCityWork::PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings, int32 iMost)
 {
 	CArrayTemplate<uint16>	auiHomes;
 	SPlaceToWork			sWork;
@@ -95,7 +95,7 @@ uint16 CCityBehaviour::PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CAr
 	uiHired = 0;
 	while (((int32)uiHired < iMost) && !pasOpenings->IsEmpty())
 	{
-		ui = HashMix32(muiSeed * 3 + muiDay + (uint32)pasOpenings->NumElements()) % pasOpenings->NumElements();
+		ui = HashMix32(mpcPeople->GetSeed() * 3 + mpcPeople->GetDay() + (uint32)pasOpenings->NumElements()) % pasOpenings->NumElements();
 		sWork.sOpening = *pasOpenings->Get(ui);
 		pasOpenings->RemoveAt(ui);
 		uiHired = (uint16)(uiHired + (MoveToWork(&sWork, pauiJobless, &auiHomes, paiCorporations) ? 1 : 0));
@@ -110,13 +110,13 @@ uint16 CCityBehaviour::PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CAr
 // Those that nobody lives in and that aren't let by the bed, whatever they cost.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindHomesToLet(CArrayTemplate<uint16>* pauiDest)
+void CCityWork::FindHomesToLet(CArrayTemplate<uint16>* pauiDest)
 {
 	uint16	ui;
 
-	for (ui = 0; ui < mpHouseholds->NumDwellings(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumDwellings(); ui++)
 	{
-		if (IsHomeToLet(ui, 1, INT32_MAX) && !IsLetByBed(ui))
+		if (mpcPeople->IsHomeToLet(ui, 1, INT32_MAX) && !mpcPeople->IsLetByBed(ui))
 		{
 			pauiDest->Add(&ui);
 		}
@@ -130,7 +130,7 @@ void CCityBehaviour::FindHomesToLet(CArrayTemplate<uint16>* pauiDest)
 // those do who can't pay their rent, or they go with a bag in the days after.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<uint16>* pauiHomes, CArrayTemplate<int32>* paiCorporations)
+bool CCityWork::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<uint16>* pauiHomes, CArrayTemplate<int32>* paiCorporations)
 {
 	SPlace	sWork;
 	uint32	uiChance;
@@ -148,15 +148,15 @@ bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pa
 		return false;
 	}
 	bPost = psWork->uiPost != BEHAVIOUR_NONE;
-	sWork = bPost ? GetPost(psWork->uiPost)->sPlace : GetSpot(psWork->sOpening.uiSpot)->sPlace;
-	iWages = (int32)(bPost ? GetPost(psWork->uiPost)->uiWage : GetWorkKind(psWork->sOpening.uiKind)->uiWageLeast) * WORK_DAYS;
-	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(sWork));
-	uiChance = HashMix32(muiSeed * 7 + sWork.uiHigh * 65599u + sWork.uiLow + muiDay * 31u);
+	sWork = bPost ? Get(psWork->uiPost)->sPlace : mpcPeople->GetSpot(psWork->sOpening.uiSpot)->sPlace;
+	iWages = (int32)(bPost ? Get(psWork->uiPost)->uiWage : GetWorkKind(psWork->sOpening.uiKind)->uiWageLeast) * WORK_DAYS;
+	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetStreetCell(sWork));
+	uiChance = HashMix32(mpcPeople->GetSeed() * 7 + sWork.uiHigh * 65599u + sWork.uiLow + mpcPeople->GetDay() * 31u);
 	for (i = 0; i < Lesser(MOVED_TRIES, (int32)pauiJobless->NumElements()); i++)
 	{
 		uiAt = (uiChance + (uint32)i) % pauiJobless->NumElements();
 		uiWho = *pauiJobless->Get(uiAt);
-		if (!MayMoveForWork(uiWho, &bAll) || (bPost ? !MayTakePost(uiWho, psWork->uiPost) : !IsOpeningFor(uiWho, &psWork->sOpening, paiCorporations)))
+		if (!MayMoveForWork(uiWho, &bAll) || (bPost ? !MayTake(uiWho, psWork->uiPost) : !IsOpeningFor(uiWho, &psWork->sOpening, paiCorporations)))
 		{
 			continue;
 		}
@@ -168,9 +168,9 @@ bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pa
 		uiDwelling = *pauiHomes->Get(uiHome);
 		if (!bAll)
 		{
-			GetCouples()->AddMove(uiWho, BEHAVIOUR_NONE, uiDwelling);
+			mpcPeople->GetCouples()->AddMove(uiWho, BEHAVIOUR_NONE, uiDwelling);
 		}
-		else if (!MoveTo(GetPerson(uiWho)->uiHousehold, uiDwelling))
+		else if (!mpcPeople->MoveTo(mpcPeople->GetPerson(uiWho)->uiHousehold, uiDwelling))
 		{
 			continue;
 		}
@@ -178,7 +178,7 @@ bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pa
 		pauiJobless->RemoveAt(uiAt);
 		if (bPost)
 		{
-			GivePost(uiWho, psWork->uiPost);
+			Give(uiWho, psWork->uiPost);
 		}
 		else
 		{
@@ -196,28 +196,28 @@ bool CCityBehaviour::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pa
 // household at once, if nobody in it works.  Nobody goes in the middle of something at home or at the work that they've just lost.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayMoveForWork(uint16 uiWho, bool* pbAll)
+bool CCityWork::MayMoveForWork(uint16 uiWho, bool* pbAll)
 {
 	SHousehold*	psHousehold;
 	uint16		uiOther;
 	uint16		uiPartner;
 
-	psHousehold = GetHouseholdOf(uiWho);
-	uiPartner = GetCouples()->GetPartner(uiWho);
-	*pbAll = !IsLetByBed(psHousehold->uiDwelling) && ((psHousehold->uiPeople > 1) || (psHousehold->uiWeeksOwed != 0));
-	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	psHousehold = mpcPeople->GetHouseholdOf(uiWho);
+	uiPartner = mpcPeople->GetCouples()->GetPartner(uiWho);
+	*pbAll = !mpcPeople->IsLetByBed(psHousehold->uiDwelling) && ((psHousehold->uiPeople > 1) || (psHousehold->uiWeeksOwed != 0));
+	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
-		if (GetCouples()->FindMove(uiOther) != NULL)
+		if (mpcPeople->GetCouples()->FindMove(uiOther) != NULL)
 		{
 			return false;
 		}
 		*pbAll = *pbAll && !IsJob(uiOther) && !IsBusyAtHome(uiOther);
 	}
-	if (GetCouples()->IsPromised(psHousehold->uiDwelling) || IsWorkTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_EatLunch))
+	if (mpcPeople->GetCouples()->IsPromised(psHousehold->uiDwelling) || IsWorkTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_EatLunch))
 	{
 		return false;
 	}
-	return *pbAll || ((psHousehold->uiWeeksOwed == 0) && ((uiPartner == BEHAVIOUR_NONE) || (GetPerson(uiPartner)->uiHousehold != GetPerson(uiWho)->uiHousehold)) && (GetCouples()->CountMovers(uiWho) == 1));
+	return *pbAll || ((psHousehold->uiWeeksOwed == 0) && ((uiPartner == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiPartner)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold)) && (mpcPeople->GetCouples()->CountMovers(uiWho) == 1));
 }
 
 
@@ -226,12 +226,12 @@ bool CCityBehaviour::MayMoveForWork(uint16 uiWho, bool* pbAll)
 // With anything in the building that they live in, but for their bed.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsBusyAtHome(uint16 uiWho)
+bool CCityWork::IsBusyAtHome(uint16 uiWho)
 {
 	uint32	uiOffer;
 
-	uiOffer = mpSteps->Get(uiWho)->sWant.uiOffer;
-	return !IsAsleep(uiWho) && !mpSteps->IsFree(uiWho) && (uiOffer != ITEM_NONE) && (GetArea(mpOffers->Get(uiOffer)->uiArea)->uiLot == GetArea(GetHouseholdOf(uiWho)->uiDwelling)->uiLot);
+	uiOffer = mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer;
+	return !mpcPeople->IsAsleep(uiWho) && !mpcPeople->GetSteps()->IsFree(uiWho) && (uiOffer != ITEM_NONE) && (mpcPeople->GetArea(mpcPeople->GetOffers()->Get(uiOffer)->uiArea)->uiLot == mpcPeople->GetArea(mpcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiLot);
 }
 
 
@@ -241,7 +241,7 @@ bool CCityBehaviour::IsBusyAtHome(uint16 uiWho)
 // week pays.  As many as there are if there's none.  Nobody goes to a free one who isn't in one now.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, CArrayTemplate<uint16>* pauiHomes)
+size CCityWork::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, CArrayTemplate<uint16>* pauiHomes)
 {
 	SDwelling*	psDwelling;
 	SPlace		sHome;
@@ -253,19 +253,19 @@ size CCityBehaviour::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWa
 	int32		iFarThere;
 	bool		bFree;
 
-	uiPeople = bAll ? GetHouseholdOf(uiWho)->uiPeople : (uint8)1;
-	bFree = GetDwellingOf(uiWho)->uiRung == 0;
-	iFarThere = GetFarToDoor(sWork);
+	uiPeople = bAll ? mpcPeople->GetHouseholdOf(uiWho)->uiPeople : (uint8)1;
+	bFree = mpcPeople->GetDwellingOf(uiWho)->uiRung == 0;
+	iFarThere = mpcPeople->GetFarToDoor(sWork);
 	uiBest = pauiHomes->NumElements();
 	uiLeast = MOVED_FAR + 1;
 	for (ui = 0; ui < pauiHomes->NumElements(); ui++)
 	{
-		psDwelling = mpHouseholds->GetDwelling(*pauiHomes->Get(ui));
-		if ((!bFree && (psDwelling->uiRung == 0)) || (psDwelling->uiBeds < uiPeople) || ((int32)psDwelling->uiRent > iWages * RENT_OF_WAGES / 100) || !FindDwellingPlace(*pauiHomes->Get(ui), &sHome))
+		psDwelling = mpcPeople->GetHouseholds()->GetDwelling(*pauiHomes->Get(ui));
+		if ((!bFree && (psDwelling->uiRung == 0)) || (psDwelling->uiBeds < uiPeople) || ((int32)psDwelling->uiRent > iWages * RENT_OF_WAGES / 100) || !mpcPeople->FindDwellingPlace(*pauiHomes->Get(ui), &sHome))
 		{
 			continue;
 		}
-		uiFar = GetMeasuredWay(uiWho, sHome, iFarThere);
+		uiFar = mpcPeople->GetMeasuredWay(uiWho, sHome, iFarThere);
 		if (uiFar < uiLeast)
 		{
 			uiBest = ui;

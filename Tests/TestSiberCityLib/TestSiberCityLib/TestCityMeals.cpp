@@ -169,11 +169,11 @@ static void TestFed(CCity* pcCity)
 			*aiStarved.Get(uiWho) += (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] == 0) ? 1 : 0;
 			psDoing = pcSteps->Get(uiWho);
 			iLunches += (psDoing->sWant.uiTask == PTA_EatLunch) ? 1 : 0;
-			uiPostTask = (psDoing->sWant.uiTask == PTA_EatLunch) ? pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiTask : (uint16)PTA_Patrol;
+			uiPostTask = (psDoing->sWant.uiTask == PTA_EatLunch) ? pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiTask : (uint16)PTA_Patrol;
 			if ((uiPostTask != PTA_Patrol) && (uiPostTask != PTA_StandReady))
 			{
 				sFrom = GetPlaceCell(pcPeople->GetPlace(uiWho));
-				sPost = GetPlaceCell(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+				sPost = GetPlaceCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
 				iAway += ((abs(sFrom.x - sPost.x) > MEALS_WORK_FAR) || (abs(sFrom.y - sPost.y) > MEALS_WORK_FAR)) ? 1 : 0;
 			}
 			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
@@ -192,7 +192,7 @@ static void TestFed(CCity* pcCity)
 	{
 		bKitchen = (pcPeople->GetCreature(uiWho)->uiHome != BEHAVIOUR_NONE) && (pSimulation->GetHomes()->FindTaskSpot(pcPeople->GetCreature(uiWho)->uiHome, PTA_EatAtHome) != HOME_SPOTS_NONE);
 		iBought += bKitchen ? 0 : 1;
-		iWrong += ((pcPeople->GetLunchPrice(uiWho) > PRICE_OF_MEAL) != bKitchen) ? 0 : 1;
+		iWrong += ((pcPeople->GetWork()->GetLunchPrice(uiWho) > PRICE_OF_MEAL) != bKitchen) ? 0 : 1;
 		iUnfed += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) && (*aiStarved.Get(uiWho) > MEALS_STARVED)) ? 1 : 0;
 	}
 	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long.  ", IntToString(iLunches), " minutes of lunch at work, ", IntToString(iAway), " of them far from it; ", IntToString(iBought), " have no kitchen", NULL);

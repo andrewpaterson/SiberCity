@@ -733,11 +733,11 @@ static uint16 FindOfficerWithCar(CCityBehaviour* pcPeople)
 	uint16			uiWho;
 
 	pcVehicles = pcPeople->GetVehicles();
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
 		uiVehicle = pcVehicles->GetOfPost(uiPost);
-		uiWho = pcPeople->GetPost(uiPost)->uiWho;
-		if ((pcPeople->GetPost(uiPost)->uiDress != PDR_Police) || (uiVehicle == BEHAVIOUR_NONE) || (uiWho == BEHAVIOUR_NONE) || !pcPeople->IsOnRound(uiWho) || (pcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || pcPeople->GetWalkers()->IsWalking(uiWho))
+		uiWho = pcPeople->GetWork()->Get(uiPost)->uiWho;
+		if ((pcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || (uiVehicle == BEHAVIOUR_NONE) || (uiWho == BEHAVIOUR_NONE) || !pcPeople->IsOnRound(uiWho) || (pcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || pcPeople->GetWalkers()->IsWalking(uiWho))
 		{
 			continue;
 		}

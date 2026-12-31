@@ -63,12 +63,12 @@ void CStationStaff::Make(CCityBehaviour* pcPeople, CCityRides* pcRides)
 	mpcPeople = pcPeople;
 	mpcRides = pcRides;
 	masDuties.ReInit();
-	for (ui = 0; (mpcRides != NULL) && (ui < mpcPeople->NumPosts()); ui++)
+	for (ui = 0; (mpcRides != NULL) && (ui < mpcPeople->GetWork()->Num()); ui++)
 	{
-		if (mpcPeople->GetPost(ui)->uiTask == PTA_MindPlatform)
+		if (mpcPeople->GetWork()->Get(ui)->uiTask == PTA_MindPlatform)
 		{
 			sDuty.uiPost = ui;
-			sDuty.uiStop = FindPlatform(GetPlaceCell(mpcPeople->GetPost(ui)->sPlace));
+			sDuty.uiStop = FindPlatform(GetPlaceCell(mpcPeople->GetWork()->Get(ui)->sPlace));
 			sDuty.uiUp = BEHAVIOUR_NONE;
 			if (sDuty.uiStop != CITY_NONE)
 			{
@@ -123,19 +123,19 @@ void CStationStaff::Tick(void)
 	for (ui = 0; ui < masDuties.NumElements(); ui++)
 	{
 		psDuty = masDuties.Get(ui);
-		uiWho = mpcPeople->GetPost(psDuty->uiPost)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(psDuty->uiPost)->uiWho;
 		if ((psDuty->uiUp != BEHAVIOUR_NONE) && !mpcPeople->GetWalkers()->IsOnDuty(psDuty->uiUp))
 		{
 			psDuty->uiUp = BEHAVIOUR_NONE;		//Something else has become of them.
 		}
-		if ((psDuty->uiUp != BEHAVIOUR_NONE) && ((psDuty->uiUp != uiWho) || !mpcPeople->IsDue(uiWho, 0)))
+		if ((psDuty->uiUp != BEHAVIOUR_NONE) && ((psDuty->uiUp != uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, 0)))
 		{
 			mpcPeople->GetWalkers()->ComeDown(psDuty->uiUp);
 			psDuty->uiUp = BEHAVIOUR_NONE;
 		}
 		else if ((psDuty->uiUp == BEHAVIOUR_NONE) && (uiWho != BEHAVIOUR_NONE) && IsReady(uiWho))
 		{
-			mpcPeople->GetWalkers()->GoUp(uiWho, psDuty->uiStop, mpcPeople->GetPost(psDuty->uiPost)->sPlace);
+			mpcPeople->GetWalkers()->GoUp(uiWho, psDuty->uiStop, mpcPeople->GetWork()->Get(psDuty->uiPost)->sPlace);
 			psDuty->uiUp = uiWho;
 		}
 	}
@@ -171,7 +171,7 @@ bool CStationStaff::IsReady(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
-	if ((mpcPeople->GetTaskOf(uiWho) != PTA_MindPlatform) || mpcPeople->IsGoing(uiWho) || mpcPeople->GetWalkers()->IsWalking(uiWho) || !mpcPeople->IsDue(uiWho, 0) || !mpcPeople->IsDue(uiWho, STAFF_LEAST))
+	if ((mpcPeople->GetTaskOf(uiWho) != PTA_MindPlatform) || mpcPeople->IsGoing(uiWho) || mpcPeople->GetWalkers()->IsWalking(uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, 0) || !mpcPeople->GetWork()->IsDue(uiWho, STAFF_LEAST))
 	{
 		return false;
 	}

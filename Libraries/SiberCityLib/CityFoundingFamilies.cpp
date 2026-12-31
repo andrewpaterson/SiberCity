@@ -151,10 +151,10 @@ uint16 CCityFounding::FindWorkshop(void)
 
 	uiFound = BEHAVIOUR_NONE;
 	iBest = 0;
-	for (uiPost = 0; uiPost < mpcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < mpcPeople->GetWork()->Num(); uiPost++)
 	{
 		psKind = mpcPeople->GetWorkOf(uiPost);
-		uiArea = mpcPeople->GetPost(uiPost)->uiWorkplace;
+		uiArea = mpcPeople->GetWork()->Get(uiPost)->uiWorkplace;
 		if ((psKind == NULL) || (uiArea == BEHAVIOUR_NONE))
 		{
 			continue;

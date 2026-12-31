@@ -131,9 +131,9 @@ void CCityMoney::Make(CCityBehaviour* pcPeople)
 	masCorporations.Zero();
 	memset(&msCity, 0, sizeof(SCityPurse));
 	msCity.uiTax = TAX_FIRST;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWho == BEHAVIOUR_NONE) || (psPost->uiWorkplace == BEHAVIOUR_NONE) || (GetPlace(psPost->uiWorkplace) == NULL))
 		{
 			continue;

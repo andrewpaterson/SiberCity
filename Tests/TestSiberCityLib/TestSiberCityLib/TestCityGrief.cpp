@@ -147,7 +147,7 @@ static bool HadTimeToDress(CCityBehaviour* pcPeople, uint16 uiWho)
 	sHome = pcPeople->GetCreature(uiWho)->sHome;
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	iWay = pcPeople->GetDistance(uiWho, sHome, pcPeople->GetPlace(uiWho));
-	iWay += (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetDistance(uiWho, pcPeople->GetPost(uiPost)->sPlace, sHome) : 0;
+	iWay += (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetDistance(uiWho, pcPeople->GetWork()->Get(uiPost)->sPlace, sHome) : 0;
 	return iWay <= TEST_GRIEF_WAY;
 }
 
@@ -189,7 +189,7 @@ static void LookAtGrief(CCityBehaviour* pcPeople, STestGrief* psSeen, CArrayInt*
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		paiHome->SetValue(uiWho, pcPeople->GetGrief()->StaysHome(uiWho) ? paiHome->GetValue(uiWho) + 1 : 0);
-		psSeen->iWorked += ((paiHome->GetValue(uiWho) > TEST_GRIEF_LEAVE) && pcPeople->IsWorking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_Deliver)) ? 1 : 0;		//Whoever's out with a van brings it back first.
+		psSeen->iWorked += ((paiHome->GetValue(uiWho) > TEST_GRIEF_LEAVE) && pcPeople->GetWork()->IsWorking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_Deliver)) ? 1 : 0;		//Whoever's out with a van brings it back first.
 		uiTask = pcPeople->GetTaskOf(uiWho);
 		if (uiTask == PTA_BeComforted)
 		{

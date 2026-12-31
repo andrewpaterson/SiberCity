@@ -176,10 +176,10 @@ uint16 CCityBehaviour::FindKeeper(SCrime* psCrime, bool* pbGuard)
 
 	uiFound = BEHAVIOUR_NONE;
 	*pbGuard = false;
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
-		if ((psPost->uiWorkplace != psCrime->uiWhat) || (psPost->uiWho == BEHAVIOUR_NONE) || !IsDue(psPost->uiWho, 0) || !IsAtShop(psPost->uiWho, psCrime->uiWhat))
+		psPost = GetWork()->Get(uiPost);
+		if ((psPost->uiWorkplace != psCrime->uiWhat) || (psPost->uiWho == BEHAVIOUR_NONE) || !GetWork()->IsDue(psPost->uiWho, 0) || !IsAtShop(psPost->uiWho, psCrime->uiWhat))
 		{
 			continue;
 		}

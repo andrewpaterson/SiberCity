@@ -48,10 +48,10 @@ uint16 CCityBehaviour::FindDetective(SPlace sTo)
 
 	uiFound = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
-		if ((psPost->uiWho == BEHAVIOUR_NONE) || !IsWorking(psPost->uiWho) || !(IsDetective(psPost) || (psPost->uiDress == PDR_Police)) || IsBusyWithLaw(psPost->uiWho) || (GetTaskOf(psPost->uiWho) == PTA_AskRound))
+		psPost = GetWork()->Get(uiPost);
+		if ((psPost->uiWho == BEHAVIOUR_NONE) || !GetWork()->IsWorking(psPost->uiWho) || !(IsDetective(psPost) || (psPost->uiDress == PDR_Police)) || IsBusyWithLaw(psPost->uiWho) || (GetTaskOf(psPost->uiWho) == PTA_AskRound))
 		{
 			continue;
 		}

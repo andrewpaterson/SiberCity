@@ -59,12 +59,12 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 		{
 			continue;
 		}
-		psPost = IsJob(uiWho) ? GetPostOf(uiWho) : NULL;
+		psPost = GetWork()->IsJob(uiWho) ? GetWork()->GetOf(uiWho) : NULL;
 		if ((psPost == NULL) || (psPost->sHours.uiTo <= psPost->sHours.uiFrom))
 		{
 			return false;
 		}
-		iFar = GetWayToWork(uiWho, GetPerson(uiWho)->uiPost) + NURSERY_SOONER;
+		iFar = GetWork()->GetWayToWork(uiWho, GetPerson(uiWho)->uiPost) + NURSERY_SOONER;
 		iFrom = Greater(iFrom, (int32)psPost->sHours.uiFrom - Lesser(iFar, NURSERY_AWAY_MOST));
 		iTo = Lesser(iTo, (int32)psPost->sHours.uiTo + NURSERY_LATER);
 		psDest->uiDays &= psPost->sHours.uiDays;
@@ -93,10 +93,10 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 	uiBest = BEHAVIOUR_NONE;
 	iBest = WAY_TO_POST_MOST + 1;
 	msParts.pcPaths->Measure(GetHomeCell(uiBaby));
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
-		uiSpot = GetPostSpot(uiPost);
+		psPost = GetWork()->Get(uiPost);
+		uiSpot = GetWork()->GetSpotOf(uiPost);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) || (psPost->uiWage != 0) || (uiSpot == HOME_SPOTS_NONE) || (GetSpot(uiSpot)->uiAt != CPA_NurseryCot))
 		{
 			continue;
@@ -136,16 +136,16 @@ void CCityBehaviour::FitNursery(uint16 uiHousehold)
 		bAlone = GetHoursAlone(uiHousehold, &sHours);
 		if (bAlone && (GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
 		{
-			GivePost(uiWho, FindCot(uiWho));
+			GetWork()->Give(uiWho, FindCot(uiWho));
 		}
-		else if (!bAlone && !IsAtPost(uiWho) && (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE))
+		else if (!bAlone && !GetWork()->IsAtPost(uiWho) && (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE))
 		{
-			GivePost(uiWho, BEHAVIOUR_NONE);
+			GetWork()->Give(uiWho, BEHAVIOUR_NONE);
 		}
 		if (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 		{
 			sHours.uiDays = (uint8)(bAlone ? sHours.uiDays : 0);
-			GetPostOf(uiWho)->sHours = sHours;
+			GetWork()->GetOf(uiWho)->sHours = sHours;
 		}
 	}
 }

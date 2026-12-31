@@ -720,7 +720,7 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 		cJob.Add((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) ? "No work" : ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Old) ? "Doesn't work" : ""));
 		return;
 	}
-	psPost = pcPeople->GetPost(uiPost);
+	psPost = pcPeople->GetWork()->Get(uiPost);
 	psKind = pcPeople->GetWorkOf(uiPost);
 	uiLot = pcPeople->GetLotOfPost(uiPost);
 	bStreet = (uiLot == CITY_NONE) || ((psKind != NULL) && (psKind->uiOpens == SV_Stall));

@@ -550,7 +550,7 @@ void TestSimulationDay(void)
 		}
 		for (uiWho = 0; (iTick % TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
 		{
-			*auiDone.Get(uiWho) |= pcPeople->IsAtPost(uiWho) ? 1 : 0;
+			*auiDone.Get(uiWho) |= pcPeople->GetWork()->IsAtPost(uiWho) ? 1 : 0;
 			*auiDone.Get(uiWho) |= pcPeople->IsAsleep(uiWho) ? 2 : 0;
 			*auiDone.Get(uiWho) |= (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] > 150) ? 4 : 0;
 		}

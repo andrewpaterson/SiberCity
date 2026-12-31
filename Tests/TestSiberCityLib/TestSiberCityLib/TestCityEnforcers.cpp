@@ -112,9 +112,9 @@ static void TestWhoIsAnEnforcer(CCityBehaviour* pcPeople)
 	iEnforcers = 0;
 	iFilled = 0;
 	iVans = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		iOfficers += (psPost->uiDress == PDR_Police) ? 1 : 0;
 		if (psPost->uiDress != PDR_Enforcer)
 		{

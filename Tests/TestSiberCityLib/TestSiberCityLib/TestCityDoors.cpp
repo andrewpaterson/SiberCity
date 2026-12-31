@@ -153,7 +153,7 @@ static void TestDoorsShared(CCity* pcCity)
 		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
 		iSharing += (psArea->uiShared != BEHAVIOUR_NONE) ? 1 : 0;
 		iShut += CountShut(pcPeople, uiWho, psArea->uiShared);
-		uiWork = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
+		uiWork = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
 		if (uiWork != POST_NO_WORKPLACE)
 		{
 			psArea = pcPeople->GetParts()->pcHomes->GetArea(uiWork);
@@ -206,7 +206,7 @@ static void TestDoorsKnown(CCity* pcCity)
 		iShutOut += pcPeople->KnowsCode(uiWho, psArea->uiHome) ? 0 : 1;
 		if (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 		{
-			uiUnit = pcPeople->GetUnitAt(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+			uiUnit = pcPeople->GetUnitAt(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
 			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
 		}
 		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature((uint16)((uiWho + 500) % pcPeople->NumWhos()))->uiHome)->uiHome;

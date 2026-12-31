@@ -190,7 +190,7 @@ bool CCityRoomAir::MaySeeToAir(uint16 uiWho)
 
 	uiTask = mpcPeople->GetTaskOf(uiWho);
 	return (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Teen) && (mpcPeople->GetCreature(uiWho)->uiUnwell == 0) && !mpcPeople->IsAsleep(uiWho) && !mpcPeople->IsPrivate(uiWho) && !mpcPeople->IsGoing(uiWho) &&
-		(uiTask != PTA_EatAtHome) && (uiTask != PTA_JoinMeal) && (FindErrand(uiWho) == NULL) && (mpcPeople->IsHome(uiWho) || (mpcPeople->IsWorking(uiWho) && mpcPeople->IsAtPost(uiWho)));
+		(uiTask != PTA_EatAtHome) && (uiTask != PTA_JoinMeal) && (FindErrand(uiWho) == NULL) && (mpcPeople->IsHome(uiWho) || (mpcPeople->GetWork()->IsWorking(uiWho) && mpcPeople->GetWork()->IsAtPost(uiWho)));
 }
 
 

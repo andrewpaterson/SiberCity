@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityWork.h"
 #include "CityLosing.h"
 #include "CityGrief.h"
 #include "CityFeuds.h"
@@ -297,25 +298,6 @@ enum ECityAct
 };
 
 
-//Somewhere that a firm or a shop could take somebody on, by its owner's money and by what there is to work at there.
-struct SOpening
-{
-	uint16		uiArea;
-	uint8		uiKind;		//Of work.
-	uint8		uiShift;
-	uint32		uiSpot;
-	SInt32Vec2	sDoor;		//Its lot's, in game cells.
-};
-
-
-//A post that nobody has, or a desk or a machine that nobody has worked at, for whoever would move home for it.
-struct SPlaceToWork
-{
-	SOpening	sOpening;
-	uint16		uiPost;		//BEHAVIOUR_NONE for an opening.
-};
-
-
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -361,7 +343,6 @@ protected:
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
 	CArrayTemplate<SPersonRecord>	masRecords;		//By who they are.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
-	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
 	CArrayTemplate<uint16>			mauiArrived;
 	CArrayTemplate<uint8>			mauiMay;		//By who they are: whether there may be something for them, which several threads look for at a time.
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
@@ -398,7 +379,6 @@ public:
 	bool				IsHeld(uint16 uiBaby);
 	SCityMood*			GetMood(uint16 uiWho);
 	SCityJam*			GetJam(uint16 uiWho);
-	SPost*				GetPostOf(uint16 uiWho);
 	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
 	bool				IsCrimeAt(uint8 uiKind, uint16 uiWhat);
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
@@ -409,6 +389,7 @@ public:
 	CCityFeuds*			GetFeuds(void);
 	CCityGrief*			GetGrief(void);
 	CCityLosing*		GetLosing(void);
+	CCityWork*			GetWork(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -433,7 +414,6 @@ public:
 	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
 	uint16				GetLotOfPost(uint16 uiPost);
 	uint16				GetLotOfJob(uint16 uiWho);
-	uint32				GetPostSpot(uint16 uiPost);
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
 	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
 
@@ -442,8 +422,6 @@ public:
 	uint8				GetDecider(void) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
-	uint16				GetWayToPost(uint16 uiWho) override;
-	uint16				GetWayToWork(uint16 uiWho, uint16 uiPost) override;
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
@@ -452,14 +430,11 @@ public:
 	void				TroubleAt(SPlace sPlace, uint8 uiKind) override;
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
 	uint16				GetPrice(uint32 uiOffer) override;
-	uint16				GetLunchPrice(uint16 uiWho) override;
 	bool				IsServed(uint16 uiWho) override;
 	uint32				FindBedToRest(uint16 uiWho) override;
 	bool				IsShutIn(uint16 uiWho);
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
 	void				Settle(uint16 uiHousehold) override;
-	uint32				FindWorkOffice(uint16 uiWho) override;
-	bool				IsWorkOfficeNear(uint16 uiWho) override;
 	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
 	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
 	bool				IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
@@ -583,9 +558,6 @@ public:
 	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
 	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
 	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
-	bool				MayTakePost(uint16 uiWho, uint16 uiPost) override;
-	static bool			IsPostUnarmed(uint8 uiDress);
-	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
@@ -683,10 +655,6 @@ public:
 	uint16				GetAdvertiser(SInt32Vec2 sCell);
 	void				PassAdvertising(void);
 	void				PassBusinesses(void);
-	uint16				PassHiring(void);
-	bool				FillFromAfar(uint16 uiPost);
-	int32				GetCorporationsSpare(uint16 uiCorporation);
-	int32				GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32>* paiCorporations);
 	bool				IsShutDown(uint16 uiArea);
 	bool				IsNightMedics(uint16 uiPost);
 	int32				GetPlacePrice(uint16 uiArea);
@@ -714,6 +682,18 @@ public:
 	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
 	bool				MustKnock(uint16 uiUnit);
 	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
+	int32				GetFarToDoor(SPlace sPlace);
+	uint16				GetMeasuredWay(uint16 uiWho, SPlace sPlace, int32 iFarThere);
+	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
+	SCityLot*			GetLot(size uiLot);
+	void				FitNursery(uint16 uiHousehold);
+	void				MeasureWay(uint16 uiWho);
+	void				SetFromHome(uint16 uiWho);
+	void				EndFromHome(void);
+	void				SetRideMost(const STimetableEntry* psHours);
+	void				EndRideMost(void);
+	bool				HasFoodAtHome(uint16 uiWho);
+	bool				GoesFirst(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -768,29 +748,11 @@ protected:
 	void				StockShops(void);
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
-	size				FindJobless(CArrayTemplate<uint16>* pauiDest);
-	void				FindOpenings(CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest);
-	void				FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<uint8>* pauiPosts, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest);
-	uint16				GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
-	void				MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpening);
-	bool				IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
-	bool				TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings);
-	void				TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
-	uint16				PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings, int32 iMost);
-	bool				MayMoveForWork(uint16 uiWho, bool* pbAll);
-	bool				IsBusyAtHome(uint16 uiWho);
-	void				PassEmptyPosts(void);
-	void				FindHomesToLet(CArrayTemplate<uint16>* pauiDest);
-	bool				MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<uint16>* pauiHomes, CArrayTemplate<int32>* paiCorporations);
-	size				FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, CArrayTemplate<uint16>* pauiHomes);
-	int32				GetFarToDoor(SPlace sPlace);
-	uint16				GetMeasuredWay(uint16 uiWho, SPlace sPlace, int32 iFarThere);
 	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
 	void				ShutPlace(uint16 uiArea);
 	uint16				FindPostOfOwner(uint16 uiArea);
 	void				TakeOver(uint16 uiWho, uint16 uiArea);
 	void				SellCorporation(uint16 uiCorporation);
-	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
@@ -800,7 +762,6 @@ protected:
 	void				NewTopics(void) override;
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
-	SCityLot*			GetLot(size uiLot);
 	void				SetRents(void);
 	void				ShowThings(void);
 	void				FindShelves(void);
@@ -813,7 +774,6 @@ protected:
 	void				CountPassing(void);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
-	void				FitNursery(uint16 uiHousehold);
 	void				ShareBeds(uint16 uiHousehold);
 	void				StartWalks(void);
 
@@ -821,15 +781,10 @@ protected:
 	SPlace				FindStanding(uint16 uiWho);
 	SPlace				FindInQueue(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
-	void				MeasureWay(uint16 uiWho);
 	bool				LikesOwnSex(uint16 uiWho);
 	bool				HasPartnerHere(uint16 uiWho);
-	void				GivePost(uint16 uiWho, uint16 uiPost) override;
-	uint16				FindPost(uint16 uiWho) override;
 	void				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
-	void				SetFromHome(uint16 uiWho);
-	void				EndFromHome(void);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide);
 	int32				GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
@@ -994,12 +949,9 @@ protected:
 	uint32				FindStall(uint16 uiWho, int32 iFarMost);
 	void				FindSnack(uint16 uiWho, SWant* psWant);
 	void				LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser);
-	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
 	void				FindBreakfast(uint16 uiWho, SWant* psWant);
 	void				EatFirst(uint16 uiWho, SWant* psWant);
-	uint16				GetToBeReady(uint16 uiWho) override;
-	bool				GoesFirst(uint16 uiWho);
 	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
 	bool				IsAtStall(uint16 uiWho);
 	bool				IsHoldingOn(uint16 uiWho) override;

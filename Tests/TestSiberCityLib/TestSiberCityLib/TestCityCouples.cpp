@@ -75,7 +75,7 @@ static bool LivesNear(CCityBehaviour* pcPeople, uint16 uiHost, uint16 uiGuest)
 
 	sHome = pcPeople->GetCreature(uiHost)->sHome;
 	uiPost = pcPeople->GetPerson(uiGuest)->uiPost;
-	return (pcPeople->GetDistance(uiGuest, pcPeople->GetCreature(uiGuest)->sHome, sHome) <= COUPLES_NEAR) && ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetDistance(uiGuest, sHome, pcPeople->GetPost(uiPost)->sPlace) <= COUPLES_NEAR));
+	return (pcPeople->GetDistance(uiGuest, pcPeople->GetCreature(uiGuest)->sHome, sHome) <= COUPLES_NEAR) && ((uiPost == BEHAVIOUR_NONE) || (pcPeople->GetDistance(uiGuest, sHome, pcPeople->GetWork()->Get(uiPost)->sPlace) <= COUPLES_NEAR));
 }
 
 

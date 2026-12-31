@@ -174,9 +174,9 @@ static void CheckKeepers(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	bool					bPosts;
 
 	InitFilled(&abKept, pcHomes->NumAreas(), (uint8)0);
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetWorkOf(uiPost) != NULL))
 		{
 			*abKept.Get(psPost->uiWorkplace) = 1;
@@ -332,7 +332,7 @@ static void TestCashInBanks(CCity* pcCity)
 	pcHouseholds = pcPeople->GetHouseholds();
 	iTellers = 0;
 	iGuards = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
 		psKind = pcPeople->GetWorkOf(uiPost);
 		if ((psKind != NULL) && (psKind->uiRoom == RK_Bank))

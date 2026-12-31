@@ -59,11 +59,11 @@ static void TestOwnersCorporations(CCityBehaviour* pcPeople)
 	auiPlaces.Init();
 	auiPlaces.AddNum(pcOwners->NumCorporations());
 	auiPlaces.Zero();
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		if ((pcPeople->GetPost(ui)->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetPost(ui)->uiWho != BEHAVIOUR_NONE))
+		if ((pcPeople->GetWork()->Get(ui)->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(ui)->uiWho != BEHAVIOUR_NONE))
 		{
-			sOwner = pcPeople->GetOwnerOfArea(pcPeople->GetPost(ui)->uiWorkplace);
+			sOwner = pcPeople->GetOwnerOfArea(pcPeople->GetWork()->Get(ui)->uiWorkplace);
 			(*auiPlaces.Get((sOwner.uiKind == OW_Corporation) ? sOwner.uiWhich : 0)) += (uint16)((sOwner.uiKind == OW_Corporation) ? 1 : 0);
 		}
 	}
@@ -135,7 +135,7 @@ static void TestOwnersPlaces(STestCity* psCity, CCityBehaviour* pcPeople)
 		else if ((sOwner.uiKind == OW_Person) && (psArea->uiArea == HA_Shop) && !IsSameOwner(sOwner, (psArea->uiLot != CITY_NONE) ? pcPeople->GetOwnerOfLot(psArea->uiLot) : MakeOwner(OW_City)))
 		{
 			uiPost = pcPeople->GetPerson(sOwner.uiWhich)->uiPost;
-			iWrong += ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWorkplace == ui)) ? 0 : 1;
+			iWrong += ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == ui)) ? 0 : 1;
 			iShops++;
 		}
 	}
@@ -322,7 +322,7 @@ static void TestWhoUses(Ptr<CCitySimulation> pSimulation)
 			uiOffer = psDoing->sWant.uiOffer;
 			if (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 			{
-				*auiWork.Get(uiWho) = pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace;
+				*auiWork.Get(uiWho) = pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace;
 			}
 			else if (uiOffer != *auiOffers.Get(uiWho))
 			{
@@ -492,7 +492,7 @@ static void TestPlacesOwned(CCityBehaviour* pcPeople)
 	{
 		sOwner = pcPeople->GetOwnerOfArea(uiArea);
 		if ((sOwner.uiKind == OW_Person) && (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea >= HA_Firm) && (pcPeople->GetPerson(sOwner.uiWhich)->uiPost != BEHAVIOUR_NONE) &&
-			(pcPeople->GetPost(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace == uiArea))
+			(pcPeople->GetWork()->Get(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace == uiArea))
 		{
 			cCard.Make(pcPeople, sOwner.uiWhich);
 			iWrong += (strstr(cCard.cPlaces.szText.Text(), "where they work") == NULL) ? 1 : 0;

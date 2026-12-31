@@ -81,7 +81,7 @@ static void TestStallPlaces(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 //////////////////////////////////////////////////////////////////////////
 static bool IsWellWithin(CCityBehaviour* pcPeople, SPost* psPost)
 {
-	return pcPeople->IsDue(psPost->uiWho, 0) && pcPeople->IsDue(psPost->uiWho, STALLS_SETTLED) && pcPeople->IsDue(psPost->uiWho, (uint16)(STALLS_DAY - STALLS_SETTLED));
+	return pcPeople->GetWork()->IsDue(psPost->uiWho, 0) && pcPeople->GetWork()->IsDue(psPost->uiWho, STALLS_SETTLED) && pcPeople->GetWork()->IsDue(psPost->uiWho, (uint16)(STALLS_DAY - STALLS_SETTLED));
 }
 
 
@@ -125,9 +125,9 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 	}
 	iPosts = 0;
 	iFilled = 0;
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		if ((psPost->uiWorkplace != POST_NO_WORKPLACE) && pcHomes->IsStall(psPost->uiWorkplace))
 		{
 			iPosts++;
@@ -165,9 +165,9 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 				iNight += ((iHour >= 3) && (iHour < 10)) ? 1 : 0;
 			}
 		}
-		for (uiPost = 0; (iMinute % STALLS_EVERY == 0) && (uiPost < pcPeople->NumPosts()); uiPost++)
+		for (uiPost = 0; (iMinute % STALLS_EVERY == 0) && (uiPost < pcPeople->GetWork()->Num()); uiPost++)
 		{
-			psPost = pcPeople->GetPost(uiPost);
+			psPost = pcPeople->GetWork()->Get(uiPost);
 			uiArea = psPost->uiWorkplace;
 			if ((uiArea != POST_NO_WORKPLACE) && (psPost->uiWho != BEHAVIOUR_NONE) && pcHomes->IsStall(uiArea) && !pcPeople->IsCourier(psPost->uiWho) && IsWellWithin(pcPeople, psPost))
 			{

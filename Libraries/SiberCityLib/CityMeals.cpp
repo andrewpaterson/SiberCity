@@ -297,16 +297,16 @@ void CCityBehaviour::FindBreakfast(uint16 uiWho, SWant* psWant)
 // They get up sooner to have it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetToBeReady(uint16 uiWho)
+uint16 CCityWork::GetToBeReady(uint16 uiWho)
 {
 	uint16	uiReady;
 
-	uiReady = CPersonWorld::GetToBeReady(uiWho);
-	if (IsHome(uiWho) && (GetCreature(uiWho)->auiLevels[CN_Hunger] <= BREAKFAST_LEVEL) && HasFoodAtHome(uiWho))
+	uiReady = CPersonWork::GetToBeReady(uiWho);
+	if (mpcPeople->IsHome(uiWho) && (mpcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] <= BREAKFAST_LEVEL) && mpcPeople->HasFoodAtHome(uiWho))
 	{
 		uiReady = (uint16)(uiReady + BREAKFAST_MINUTES);
 	}
-	return (uint16)(uiReady + (GoesFirst(uiWho) ? TOILET_MINUTES : 0));
+	return (uint16)(uiReady + (mpcPeople->GoesFirst(uiWho) ? TOILET_MINUTES : 0));
 }
 
 
@@ -315,16 +315,16 @@ uint16 CCityBehaviour::GetToBeReady(uint16 uiWho)
 // What they take to work with them.  Whoever has no kitchen bought it from a machine on the way.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetLunchPrice(uint16 uiWho)
+uint16 CCityWork::GetLunchPrice(uint16 uiWho)
 {
 	uint16	uiHome;
 
-	uiHome = GetCreature(uiWho)->uiHome;
-	if ((uiHome == BEHAVIOUR_NONE) || (msParts.pcHomes->FindTaskSpot(uiHome, PTA_EatAtHome) == HOME_SPOTS_NONE))
+	uiHome = mpcPeople->GetCreature(uiWho)->uiHome;
+	if ((uiHome == BEHAVIOUR_NONE) || (mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiHome, PTA_EatAtHome) == HOME_SPOTS_NONE))
 	{
 		return PRICE_OF_MACHINE;
 	}
-	return CPersonWorld::GetLunchPrice(uiWho);
+	return CPersonWork::GetLunchPrice(uiWho);
 }
 
 
@@ -338,11 +338,11 @@ bool CCityBehaviour::GoesFirst(uint16 uiWho)
 	uint16	uiPost;
 
 	uiPost = GetPerson(uiWho)->uiPost;
-	if ((uiPost == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || (GetCreature(uiWho)->auiLevels[CN_Toilet] >= TOILET_LEVEL) || !IsHome(uiWho))
+	if ((uiPost == BEHAVIOUR_NONE) || (GetWork()->Get(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || (GetCreature(uiWho)->auiLevels[CN_Toilet] >= TOILET_LEVEL) || !IsHome(uiWho))
 	{
 		return false;
 	}
-	return msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) || (CPersonWorld::GetWayToPost(uiWho) >= TOILET_FAR);
+	return msParts.pcHomes->IsStall(GetWork()->Get(uiPost)->uiWorkplace) || (GetWork()->CPersonWork::GetWayToPost(uiWho) >= TOILET_FAR);
 }
 
 
@@ -406,7 +406,7 @@ bool CCityBehaviour::IsAtStall(uint16 uiWho)
 	uint16	uiPost;
 
 	uiPost = GetPerson(uiWho)->uiPost;
-	return (uiPost != BEHAVIOUR_NONE) && (GetPost(uiPost)->uiWorkplace != POST_NO_WORKPLACE) && msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) && IsAtPost(uiWho);
+	return (uiPost != BEHAVIOUR_NONE) && (GetWork()->Get(uiPost)->uiWorkplace != POST_NO_WORKPLACE) && msParts.pcHomes->IsStall(GetWork()->Get(uiPost)->uiWorkplace) && GetWork()->IsAtPost(uiWho);
 }
 
 

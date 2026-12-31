@@ -240,11 +240,11 @@ void CCityPeopleRecords::MakePosts(void)
 	uint16		uiLot;
 	uint16		ui;
 
-	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWork()->Num(); ui++)
 	{
 		psPost = masPosts.Add();
 		memset(psPost, 0, sizeof(SCityPost));
-		psPost->sPost = *mpcPeople->GetPost(ui);
+		psPost->sPost = *mpcPeople->GetWork()->Get(ui);
 
 		uiLot = mpcPeople->GetLotOfPost(ui);
 		if ((psPost->sPost.uiWho != BEHAVIOUR_NONE) && (psPost->sPost.uiWage > 0) && (uiLot != CITY_NONE))

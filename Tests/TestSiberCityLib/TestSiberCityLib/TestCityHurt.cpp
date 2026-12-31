@@ -170,9 +170,9 @@ static void LookAtGone(CCityBehaviour* pcPeople, STestHurts* psSeen)
 			psSeen->iWrongGone += (pcPeople->GetWalkers()->IsWalking(uiWho) || !pcPeople->GetSteps()->IsFree(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) != CITY_PLACE_INSIDE)) ? 1 : 0;
 		}
 	}
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		uiWho = pcPeople->GetPost(ui)->uiWho;
+		uiWho = pcPeople->GetWork()->Get(ui)->uiWho;
 		psSeen->iWrongPosts += ((uiWho != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiWho)->uiPost != ui)) ? 1 : 0;
 	}
 }
@@ -280,9 +280,9 @@ static void TestMedics(CCityBehaviour* pcPeople)
 
 	iPosts = 0;
 	iEmpty = 0;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if (psPost->uiTask == PTA_StandReady)
 		{
 			iPosts++;

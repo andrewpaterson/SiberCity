@@ -442,7 +442,7 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 			}
 			else
 			{
-				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace) ? 0 : 1;
+				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace) ? 0 : 1;
 			}
 		}
 		iWrong += (uiEnd > cText.szText.Length()) ? 1 : 0;
@@ -611,7 +611,7 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 		AssertTrue(cText.szText.Contains("\nLives outside the city") || cText.szText.Contains(GetHomePhrase(pcPeople->GetHomeArea(uiWho)->uiKind)));
 		AssertTrue(cText.szText.Contains(" in money, "));
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-		AssertTrue((uiPost == BEHAVIOUR_NONE) || !cText.szText.Contains(" in the street\n") || (pcPeople->GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || pSimulation->GetHomes()->IsStall(pcPeople->GetPost(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
+		AssertTrue((uiPost == BEHAVIOUR_NONE) || !cText.szText.Contains(" in the street\n") || (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || pSimulation->GetHomes()->IsStall(pcPeople->GetWork()->Get(uiPost)->uiWorkplace) || (pcPeople->GetLotOfPost(uiPost) == CITY_NONE));
 		cText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());

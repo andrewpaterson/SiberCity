@@ -76,7 +76,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 	}
 	if (psCreature->uiAge == CAG_Child)
 	{
-		if ((psCreature->uiBorn >= PLAY_AGE * 365) && (muiMinute >= PLAY_FROM) && (muiMinute < PLAY_UNTIL) && !IsDue(uiWho, PLAY_FREE) && (Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
+		if ((psCreature->uiBorn >= PLAY_AGE * 365) && (muiMinute >= PLAY_FROM) && (muiMinute < PLAY_UNTIL) && !GetWork()->IsDue(uiWho, PLAY_FREE) && (Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
 		{
 			psWant->Init(PTA_PlayOutside, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		}
@@ -89,7 +89,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	bDark = IsDark();
-	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
+	if ((bDark && (GetScaleSide(psCreature->uiScales, CSC_Bold) == SS_Second)) || GetWork()->IsDue(uiWho, BENCH_FREE) || !IsMindedToGoOut(uiWho, bDark ? OUT_ONE_IN_DARK : OUT_ONE_IN))
 	{
 		return;
 	}
@@ -98,7 +98,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 		DressFirst(uiWho, psWant);
 		return;
 	}
-	if (!IsDue(uiWho, STROLL_FREE))
+	if (!GetWork()->IsDue(uiWho, STROLL_FREE))
 	{
 		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		DressFirst(uiWho, psWant);

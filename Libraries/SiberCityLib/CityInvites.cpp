@@ -217,7 +217,7 @@ bool CCityBehaviour::Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsFreeToAsk(uint16 uiWho)
 {
-	if ((GetCreature(uiWho)->uiLife != CLF_Well) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
+	if ((GetCreature(uiWho)->uiLife != CLF_Well) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || GetWork()->IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
 	{
 		return false;
 	}
@@ -401,7 +401,7 @@ void CCityBehaviour::FindVisit(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	uiOther = psWant->sReason.uiWho;
-	if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold) && IsHome(uiOther) && !IsDue(uiWho, VISIT_FREE) && !IsDue(uiOther, VISIT_FREE))
+	if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold) && IsHome(uiOther) && !GetWork()->IsDue(uiWho, VISIT_FREE) && !GetWork()->IsDue(uiOther, VISIT_FREE))
 	{
 		psWant->uiTask = PTA_Visit;
 	}

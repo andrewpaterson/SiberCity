@@ -49,9 +49,9 @@ void CCityBehaviour::FindOpen(void)
 
 	mauiOpen.Zero();
 	mauiOpenStill.Zero();
-	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		psPost = GetPost(uiPost);
+		psPost = GetWork()->Get(uiPost);
 		if ((psPost->uiWho == BEHAVIOUR_NONE) || (psPost->uiWorkplace == POST_NO_WORKPLACE) || (GetArea(psPost->uiWorkplace)->uiArea != HA_Shop))
 		{
 			continue;
@@ -61,11 +61,11 @@ void CCityBehaviour::FindOpen(void)
 		{
 			continue;
 		}
-		if (IsDue(psPost->uiWho, (uint16)((psKind->uiOpens == SV_Cars) ? OPEN_STILL_CARS : OPEN_STILL)))
+		if (GetWork()->IsDue(psPost->uiWho, (uint16)((psKind->uiOpens == SV_Cars) ? OPEN_STILL_CARS : OPEN_STILL)))
 		{
 			*mauiOpenStill.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;		//By whoever's there then.
 		}
-		if (IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
+		if (GetWork()->IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
 			*mauiOpen.Get(psPost->uiWorkplace) |= ((uint32)1 << psKind->uiOpens) | ((psKind->uiOpens == SV_Pawn) ? (uint32)1 << SV_Goods : 0);	//What's pawned there is sold there.
 		}

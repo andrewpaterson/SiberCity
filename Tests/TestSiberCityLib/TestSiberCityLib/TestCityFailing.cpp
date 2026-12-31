@@ -45,9 +45,9 @@ static uint16 FindSmallShop(CCityBehaviour* pcPeople)
 	uint16		ui;
 
 	pcHomes = pcPeople->GetParts()->pcHomes;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) &&
 			!pcHomes->IsStall(psPost->uiWorkplace) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person))
 		{
@@ -69,9 +69,9 @@ static size CountStaff(CCityBehaviour* pcPeople, uint16 uiArea)
 	size	uiStaff;
 
 	uiStaff = 0;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		uiStaff += ((pcPeople->GetPost(ui)->uiWorkplace == uiArea) && (pcPeople->GetPost(ui)->uiWho != BEHAVIOUR_NONE)) ? 1 : 0;
+		uiStaff += ((pcPeople->GetWork()->Get(ui)->uiWorkplace == uiArea) && (pcPeople->GetWork()->Get(ui)->uiWho != BEHAVIOUR_NONE)) ? 1 : 0;
 	}
 	return uiStaff;
 }
@@ -144,11 +144,11 @@ static uint16 TestShopFails(CCityBehaviour* pcPeople)
 	AssertInt(BEHAVIOUR_NONE, pcPeople->GetPerson(uiOwner)->uiPost);
 	AssertFalse(IsSameOwner(pcPeople->GetOwnerOfArea(uiArea), MakeOwner(OW_Person, uiOwner)));
 	AssertInt(0, psBook->iTill);
-	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
-		if (pcPeople->GetPost(uiPost)->uiWorkplace == uiArea)
+		if (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == uiArea)
 		{
-			AssertFalse(pcPeople->MayTakePost(uiOwner, uiPost));
+			AssertFalse(pcPeople->GetWork()->MayTake(uiOwner, uiPost));
 		}
 	}
 	return uiArea;
@@ -191,7 +191,7 @@ static void TestShopTaken(CCityBehaviour* pcPeople, uint16 uiArea)
 	AssertFalse(pcPeople->IsShutDown(uiArea));
 	sOwner = pcPeople->GetOwnerOfArea(uiArea);
 	AssertInt(OW_Person, sOwner.uiKind);
-	AssertInt(uiArea, pcPeople->GetPost(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace);
+	AssertInt(uiArea, pcPeople->GetWork()->Get(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace);
 	AssertInt(1, (int)CountStaff(pcPeople, uiArea));
 	AssertTrue(psBook->iTill > 0);
 	AssertTrue(psBook->iLoan > pcPeople->GetPlacePrice(uiArea) / 3);

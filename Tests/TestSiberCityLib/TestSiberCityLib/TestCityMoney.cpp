@@ -43,9 +43,9 @@ static uint16 FindPlaceOf(CCityBehaviour* pcPeople, EOwner eOwner)
 	SPost*	psPost;
 	uint16	ui;
 
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == eOwner))
 		{
 			return psPost->uiWorkplace;
@@ -126,10 +126,10 @@ static void TestMoneyHiring(CCityBehaviour* pcPeople)
 
 	iMay = 0;
 	iMayPoor = 0;
-	uiWho = pcPeople->GetPost(0)->uiWho;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	uiWho = pcPeople->GetWork()->Get(0)->uiWho;
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWorkplace == BEHAVIOUR_NONE) || (psPost->uiWage == 0) || (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind != OW_City))
 		{
 			continue;
@@ -140,9 +140,9 @@ static void TestMoneyHiring(CCityBehaviour* pcPeople)
 			continue;
 		}
 		iMoney = pcPeople->GetMoney()->GetCity()->iMoney;
-		iMay += pcPeople->MayTakePost(uiWho, ui) ? 1 : 0;
+		iMay += pcPeople->GetWork()->MayTake(uiWho, ui) ? 1 : 0;
 		pcPeople->GetMoney()->GetCity()->iMoney = -1;
-		iMayPoor += pcPeople->MayTakePost(uiWho, ui) ? 1 : 0;
+		iMayPoor += pcPeople->GetWork()->MayTake(uiWho, ui) ? 1 : 0;
 		pcPeople->GetMoney()->GetCity()->iMoney = iMoney;
 	}
 	AssertTrue(iMay > 10);
@@ -151,10 +151,10 @@ static void TestMoneyHiring(CCityBehaviour* pcPeople)
 	iKeep = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->KeepsPost(uiWho))
+		if (pcPeople->GetWork()->Keeps(uiWho))
 		{
 			iKeep++;
-			AssertTrue(IsSameOwner(pcPeople->GetOwnerOfArea(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace), MakeOwner(OW_Person, uiWho)));
+			AssertTrue(IsSameOwner(pcPeople->GetOwnerOfArea(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace), MakeOwner(OW_Person, uiWho)));
 		}
 	}
 	AssertTrue(iKeep > 20);
@@ -208,9 +208,9 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 
 	pcMoney = pcPeople->GetMoney();
 	uiArea = BEHAVIOUR_NONE;
-	for (ui = 0; (ui < pcPeople->NumPosts()) && (uiArea == BEHAVIOUR_NONE); ui++)
+	for (ui = 0; (ui < pcPeople->GetWork()->Num()) && (uiArea == BEHAVIOUR_NONE); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person) &&
 			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) && (CountPlacesOf(pcPeople, pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich) == 1) &&
 			(GetLivedOn(pcPeople, pcPeople->GetPerson(pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich)->uiHousehold) >= TEST_MONEY_OWNERS * 2))		//So there's no tax on what they have out of it.

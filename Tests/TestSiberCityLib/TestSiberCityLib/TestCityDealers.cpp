@@ -213,10 +213,10 @@ static void TestStock(CCityBehaviour* pcPeople)
 			continue;
 		}
 		bStaffed = false;
-		for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+		for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 		{
 			psKind = pcPeople->GetWorkOf(uiPost);
-			bStaffed = bStaffed || ((psKind != NULL) && (psKind->uiOpens == SV_Cars) && (pcPeople->GetPost(uiPost)->uiWorkplace == uiDealer) && (pcPeople->GetPost(uiPost)->uiWho != BEHAVIOUR_NONE));
+			bStaffed = bStaffed || ((psKind != NULL) && (psKind->uiOpens == SV_Cars) && (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == uiDealer) && (pcPeople->GetWork()->Get(uiPost)->uiWho != BEHAVIOUR_NONE));
 		}
 		iWrong += bStaffed ? 0 : 1;
 		iWrong += (pcVehicles->GetAsked(VK_Saloon, pcVehicles->GetSale(ui)->uiPlace) > pcVehicles->GetAsked(VK_Car, pcVehicles->GetSale(ui)->uiPlace)) ? 0 : 1;

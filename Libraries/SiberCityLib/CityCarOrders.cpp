@@ -77,7 +77,7 @@ uint16 CCityBehaviour::GetWhoseCar(uint16 uiVehicle)
 	uiWho = BEHAVIOUR_NONE;
 	for (i = 0; (i < VEHICLE_SHIFTS) && (psVehicle->uiOwnerKind == VO_Work) && (uiWho == BEHAVIOUR_NONE); i++)
 	{
-		uiWho = (psVehicle->auiPosts[i] != BEHAVIOUR_NONE) ? GetPost(psVehicle->auiPosts[i])->uiWho : (uint16)BEHAVIOUR_NONE;
+		uiWho = (psVehicle->auiPosts[i] != BEHAVIOUR_NONE) ? GetWork()->Get(psVehicle->auiPosts[i])->uiWho : (uint16)BEHAVIOUR_NONE;
 	}
 	return uiWho;
 }

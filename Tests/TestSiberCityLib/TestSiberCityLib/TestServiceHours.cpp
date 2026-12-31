@@ -193,7 +193,7 @@ static void TestNightWork(void)
 			continue;
 		}
 		iInWork++;
-		psPost = pcPeople->GetPost(uiPost);
+		psPost = pcPeople->GetWork()->Get(uiPost);
 		if (GetRideMost(&psPost->sHours) == 0)
 		{
 			iByNight++;

@@ -49,7 +49,7 @@ static int32 CountPostsAt(CCityBehaviour* pcPeople, uint16 uiArea, uint16 uiPost
 	iPosts = 0;
 	for (ui = 0; ui < uiPosts; ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
 		iPosts += ((psPost->uiWorkplace == uiArea) && (psPost->uiWage != 0) && ((psPost->uiWho == BEHAVIOUR_NONE) == bEmpty)) ? 1 : 0;
 	}
 	return iPosts;
@@ -73,7 +73,7 @@ static bool HasNewPost(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPos
 		if ((pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (*pauiPosts->Get(uiOther) == BEHAVIOUR_NONE))
 		{
 			psParts = pcPeople->GetParts();
-			psParts->pcPaths->Measure(psParts->pcWays->GetStreetCell(pcPeople->GetPost(pcPeople->GetPerson(uiOther)->uiPost)->sPlace));
+			psParts->pcPaths->Measure(psParts->pcWays->GetStreetCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiOther)->uiPost)->sPlace));
 			*piFar = psParts->pcPaths->GetMeasured(psParts->pcWays->GetStreetCell(sHome)) * PATTERN_SIZE * WALK_UNITS / (PACE_FASTEST * TICKS_IN_MINUTE);
 			return true;
 		}
@@ -138,7 +138,7 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 	uint32					uiSpot;
 	int32					iFarthest;
 
-	uiPosts = (uint16)pcPeople->NumPosts();
+	uiPosts = (uint16)pcPeople->GetWork()->Num();
 	auiBefore.Init();
 	auiHomes.Init();
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
@@ -154,31 +154,31 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 		aiMoney.Add(&pcPeople->GetMoney()->GetCorporation(ui)->iMoney);
 		pcPeople->GetMoney()->GetCorporation(ui)->iMoney = 0;
 	}
-	AssertInt(0, pcPeople->PassHiring());
-	AssertInt(uiPosts, (int)pcPeople->NumPosts());
+	AssertInt(0, pcPeople->GetWork()->PassHiring());
+	AssertInt(uiPosts, (int)pcPeople->GetWork()->Num());
 	for (ui = 0; ui < pcPeople->GetMoney()->NumCorporations(); ui++)
 	{
 		pcPeople->GetMoney()->GetCorporation(ui)->iMoney = *aiMoney.Get(ui);
 	}
 	aiMoney.Kill();
 
-	uiHired = pcPeople->PassHiring();
+	uiHired = pcPeople->GetWork()->PassHiring();
 	gcLogger.Info2(IntToString((int)uiHired), " were taken on in a week, where there were ", IntToString((int)uiPosts), " posts", NULL);
 	iFarthest = 0;
 	AssertTrue(uiHired > 5);
-	AssertInt(uiPosts + uiHired, (int)pcPeople->NumPosts());
-	for (ui = uiPosts; ui < pcPeople->NumPosts(); ui++)
+	AssertInt(uiPosts + uiHired, (int)pcPeople->GetWork()->Num());
+	for (ui = uiPosts; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = pcPeople->GetPost(ui);
-		uiSpot = pcPeople->GetPostSpot(ui);
+		psPost = pcPeople->GetWork()->Get(ui);
+		uiSpot = pcPeople->GetWork()->GetSpotOf(ui);
 		AssertTrue(psPost->uiWho != BEHAVIOUR_NONE);
 		AssertInt(ui, pcPeople->GetPerson(psPost->uiWho)->uiPost);
 		AssertInt(BEHAVIOUR_NONE, *auiBefore.Get(psPost->uiWho));
 		AssertInt(CAG_Grown, pcPeople->GetCreature(psPost->uiWho)->uiAge);
 		AssertInt(0, CountPostsAt(pcPeople, psPost->uiWorkplace, uiPosts, true));
-		AssertTrue(CountPostsAt(pcPeople, psPost->uiWorkplace, (uint16)pcPeople->NumPosts(), false) - CountPostsAt(pcPeople, psPost->uiWorkplace, uiPosts, false) <= HIRING_AT_ONE);
+		AssertTrue(CountPostsAt(pcPeople, psPost->uiWorkplace, (uint16)pcPeople->GetWork()->Num(), false) - CountPostsAt(pcPeople, psPost->uiWorkplace, uiPosts, false) <= HIRING_AT_ONE);
 		AssertTrue(psPost->sPlace.Is(pcPeople->GetSpot(uiSpot)->sPlace));
-		iFarthest = Greater(iFarthest, (int32)pcPeople->GetWayToWork(psPost->uiWho, ui));
+		iFarthest = Greater(iFarthest, (int32)pcPeople->GetWork()->GetWayToWork(psPost->uiWho, ui));
 	}
 	gcLogger.Info2("The farthest has ", IntToString(iFarthest), " minutes to go", NULL);
 	AssertTrue(iFarthest <= HIRING_FAR);
@@ -212,14 +212,14 @@ static void TestFilledFromAfar(CCityBehaviour* pcPeople)
 		auiHomes.Add(&uiHeld);
 	}
 	iFilled = 0;
-	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < pcPeople->GetWork()->Num(); ui++)
 	{
-		bEmpty = pcPeople->GetPost(ui)->uiWho == BEHAVIOUR_NONE;
-		if (pcPeople->FillFromAfar(ui))
+		bEmpty = pcPeople->GetWork()->Get(ui)->uiWho == BEHAVIOUR_NONE;
+		if (pcPeople->GetWork()->FillFromAfar(ui))
 		{
 			AssertTrue(bEmpty);
-			AssertTrue(pcPeople->GetPost(ui)->uiWho != BEHAVIOUR_NONE);
-			AssertInt(BEHAVIOUR_NONE, *auiPosts.Get(pcPeople->GetPost(ui)->uiWho));
+			AssertTrue(pcPeople->GetWork()->Get(ui)->uiWho != BEHAVIOUR_NONE);
+			AssertInt(BEHAVIOUR_NONE, *auiPosts.Get(pcPeople->GetWork()->Get(ui)->uiWho));
 			iFilled++;
 		}
 	}
@@ -250,18 +250,18 @@ static void TestHiredByShop(CCityBehaviour* pcPeople)
 	psBook->iTill = 5000;
 	psBook->iLast = 4000;
 	psBook->iLoan = 0;
-	AssertInt(1500, pcPeople->GetToHireWith(uiShop, 1000, &aiCorporations));
+	AssertInt(1500, pcPeople->GetWork()->GetToHireWith(uiShop, 1000, &aiCorporations));
 	psBook->iLast = 400;
-	AssertInt(400, pcPeople->GetToHireWith(uiShop, 1000, &aiCorporations));
+	AssertInt(400, pcPeople->GetWork()->GetToHireWith(uiShop, 1000, &aiCorporations));
 	psBook->iLast = -10;
-	AssertTrue(pcPeople->GetToHireWith(uiShop, 1000, &aiCorporations) <= 0);
+	AssertTrue(pcPeople->GetWork()->GetToHireWith(uiShop, 1000, &aiCorporations) <= 0);
 	psBook->iLast = 4000;
-	AssertTrue(pcPeople->GetToHireWith(uiShop, 2500, &aiCorporations) <= 0);
+	AssertTrue(pcPeople->GetWork()->GetToHireWith(uiShop, 2500, &aiCorporations) <= 0);
 	psBook->iLoan = 1;
-	AssertInt(0, pcPeople->GetToHireWith(uiShop, 1000, &aiCorporations));
+	AssertInt(0, pcPeople->GetWork()->GetToHireWith(uiShop, 1000, &aiCorporations));
 	psBook->iLoan = 0;
 	psBook->uiShut = 1;
-	AssertInt(0, pcPeople->GetToHireWith(uiShop, 1000, &aiCorporations));
+	AssertInt(0, pcPeople->GetWork()->GetToHireWith(uiShop, 1000, &aiCorporations));
 	psBook->uiShut = 0;
 	aiCorporations.Kill();
 }
@@ -280,9 +280,9 @@ static void TestHiredEnough(void)
 
 	InitTestCity(&sCity, 5, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)HIRING_PEOPLE);
-	uiPosts = pSimulation->GetBehaviour()->NumPosts();
-	AssertInt(0, pSimulation->GetBehaviour()->PassHiring());
-	AssertInt((int)uiPosts, (int)pSimulation->GetBehaviour()->NumPosts());
+	uiPosts = pSimulation->GetBehaviour()->GetWork()->Num();
+	AssertInt(0, pSimulation->GetBehaviour()->GetWork()->PassHiring());
+	AssertInt((int)uiPosts, (int)pSimulation->GetBehaviour()->GetWork()->Num());
 	pSimulation = NULL;
 	KillTestCity(&sCity);
 }

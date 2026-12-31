@@ -357,7 +357,7 @@ bool CBrokenThings::PayMending(SBrokenThing* psBroken, uint16 uiWho)
 	}
 	else if ((uiPost != BEHAVIOUR_NONE) && IsRepairer(mpcPeople->GetWorkOf(uiPost)))
 	{
-		mpcPeople->GetMoney()->PayPlace(mpcPeople, mpcPeople->GetPost(uiPost)->uiWorkplace, uiPrice);
+		mpcPeople->GetMoney()->PayPlace(mpcPeople, mpcPeople->GetWork()->Get(uiPost)->uiWorkplace, uiPrice);
 	}
 	else
 	{
@@ -511,15 +511,15 @@ uint16 CBrokenThings::FindRepairer(SInt32Vec2 sCell)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = MEND_FAR + 1;
-	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
+	for (ui = 0; ui < mpcPeople->GetWork()->Num(); ui++)
 	{
-		uiWho = mpcPeople->GetPost(ui)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(ui)->uiWho;
 		if ((uiWho == BEHAVIOUR_NONE) || !IsRepairer(mpcPeople->GetWorkOf(ui)))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sCell, GetPlaceCell(mpcPeople->GetPost(ui)->sPlace));
-		if ((iFar < iNearest) && MayBeSentToMend(uiWho) && mpcPeople->IsWorking(uiWho) && mpcPeople->IsAtPost(uiWho) && mpcPeople->IsDue(uiWho, (uint16)(iFar * WALK_CELL_TICKS / TICKS_IN_MINUTE + MEND_LASTS)))
+		iFar = GetCellsApart(sCell, GetPlaceCell(mpcPeople->GetWork()->Get(ui)->sPlace));
+		if ((iFar < iNearest) && MayBeSentToMend(uiWho) && mpcPeople->GetWork()->IsWorking(uiWho) && mpcPeople->GetWork()->IsAtPost(uiWho) && mpcPeople->GetWork()->IsDue(uiWho, (uint16)(iFar * WALK_CELL_TICKS / TICKS_IN_MINUTE + MEND_LASTS)))
 		{
 			uiNearest = uiWho;
 			iNearest = iFar;
@@ -614,7 +614,7 @@ bool CBrokenThings::IsWorkBroken(uint16 uiWho)
 	uint32		uiSpot;
 	size		ui;
 
-	uiSpot = mpcPeople->GetPostSpot(mpcPeople->GetPerson(uiWho)->uiPost);
+	uiSpot = mpcPeople->GetWork()->GetSpotOf(mpcPeople->GetPerson(uiWho)->uiPost);
 	for (ui = 0; (uiSpot != HOME_SPOTS_NONE) && (ui < masBroken.NumElements()); ui++)
 	{
 		psThing = (masBroken.Get(ui)->uiItem == ITEM_NONE) ? mpcPeople->GetHomeThings()->GetMachine((size)masBroken.Get(ui)->uiMachine) : NULL;

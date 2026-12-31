@@ -477,7 +477,7 @@ bool CPeopleShown::IsLeaner(uint16 uiWho)
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	if ((psCreature->uiAge == CAG_Child) || (psCreature->uiAge == CAG_Baby) || mpcPeople->IsAtPost(uiWho))
+	if ((psCreature->uiAge == CAG_Child) || (psCreature->uiAge == CAG_Baby) || mpcPeople->GetWork()->IsAtPost(uiWho))
 	{
 		return false;
 	}
@@ -1227,7 +1227,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
 
-	uiSpot = (psDest->bBaby && !mpcPeople->IsAtPost(uiWho)) ? mpcPeople->GetBed(uiWho) : mpcPeople->FindSpotOf(uiWho);
+	uiSpot = (psDest->bBaby && !mpcPeople->GetWork()->IsAtPost(uiWho)) ? mpcPeople->GetBed(uiWho) : mpcPeople->FindSpotOf(uiWho);
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
 	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
 	{

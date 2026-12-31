@@ -231,7 +231,7 @@ static void TestStopping(CCity* pcCity)
 				iWatched += (psLook->uiDoes == OL_Watches) ? 1 : 0;
 				iKeptOff += (psLook->uiDoes == OL_KeepsOff) ? 1 : 0;
 				iTimid += ((psLook->uiDoes == OL_Watches) && (GetScaleSide(pcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second)) ? 1 : 0;
-				iBusy += (pcPeople->IsWorking(uiWho) || ((pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) && (psTrouble != NULL) && (psTrouble->uiKind != CTR_Brawl))) ? 1 : 0;
+				iBusy += (pcPeople->GetWork()->IsWorking(uiWho) || ((pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) && (psTrouble != NULL) && (psTrouble->uiKind != CTR_Brawl))) ? 1 : 0;
 				iNear += ((psTrouble != NULL) && (GetPassFar(psTrouble->sMiddle, pcWalkers->Get(uiWho)->sPlace) < ONLOOKERS_NEAREST)) ? 1 : 0;
 				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
 			}

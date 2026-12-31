@@ -297,7 +297,7 @@ bool CCityFamilies::IsHelperFor(uint16 uiWho, bool bOfficer)
 	{
 		return false;
 	}
-	uiDress = mpcPeople->GetPostOf(uiWho)->uiDress;
+	uiDress = mpcPeople->GetWork()->GetOf(uiWho)->uiDress;
 	return (GetScaleSide(mpcPeople->GetPerson(uiWho)->uiScales, PSC_Honest) != SS_First) && (bOfficer ? (uiDress == PDR_Police) : ((uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic)));
 }
 
@@ -317,9 +317,9 @@ uint16 CCityFamilies::FindHelper(bool bOfficer)
 
 	uiFound = BEHAVIOUR_NONE;
 	uiBest = 0;
-	for (uiPost = 0; uiPost < mpcPeople->NumPosts(); uiPost++)
+	for (uiPost = 0; uiPost < mpcPeople->GetWork()->Num(); uiPost++)
 	{
-		uiWho = mpcPeople->GetPost(uiPost)->uiWho;
+		uiWho = mpcPeople->GetWork()->Get(uiPost)->uiWho;
 		if (!IsHelperFor(uiWho, bOfficer) || (FindFamilyOf(uiWho) != NULL))
 		{
 			continue;
@@ -424,14 +424,14 @@ bool CCityFamilies::FindAtFront(uint16 uiWho, SPlace* psDest)
 	uint32		ui;
 
 	psFamily = FindFamilyOf(uiWho);
-	if ((psFamily == NULL) || (mpcPeople->NumPosts() == 0) || !mpcPeople->IsAnythingOpen(psFamily->uiFront))
+	if ((psFamily == NULL) || (mpcPeople->GetWork()->Num() == 0) || !mpcPeople->IsAnythingOpen(psFamily->uiFront))
 	{
 		return false;
 	}
-	uiFirst = HashMix32(uiWho * 31u + mpcPeople->GetDay()) % (uint32)mpcPeople->NumPosts();
-	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
+	uiFirst = HashMix32(uiWho * 31u + mpcPeople->GetDay()) % (uint32)mpcPeople->GetWork()->Num();
+	for (ui = 0; ui < mpcPeople->GetWork()->Num(); ui++)
 	{
-		psPost = mpcPeople->GetPost((uint16)((uiFirst + ui) % mpcPeople->NumPosts()));
+		psPost = mpcPeople->GetWork()->Get((uint16)((uiFirst + ui) % mpcPeople->GetWork()->Num()));
 		if ((psPost->uiWorkplace == psFamily->uiFront) && (psPost->uiWho != BEHAVIOUR_NONE))
 		{
 			return mpcPeople->GetStanding()->FindFree(uiWho, psPost->sPlace, psDest);

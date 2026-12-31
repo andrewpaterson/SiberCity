@@ -343,7 +343,7 @@ void CCityHurt::Fetch(SHurt* psHurt)
 	{
 		return;
 	}
-	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(bDead ? mpcPeople->GetPost(mpcPeople->GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpcPeople->GetOffers()->Get(uiOffer)->sPlace);
+	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(bDead ? mpcPeople->GetWork()->Get(mpcPeople->GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpcPeople->GetOffers()->Get(uiOffer)->sPlace);
 	if (!mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
 	{
 		return;
