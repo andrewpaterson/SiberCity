@@ -267,13 +267,7 @@ static void CheckSmokeDrawn(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcO
 	{
 		piDepths[ui] = 2 * TEST_SMOKE_CELLS * PATTERN_SIZE * DEPTH_UNITS;
 	}
-	sRows.puiColours = (uint32*)pcOne->GetImage()->GetData();
-	sRows.piDepths = piDepths;
-	sRows.piMoved = NULL;
-	sRows.iWidth = pcOne->GetWidth();
-	sRows.iTop = 0;
-	sRows.iEnd = pcOne->GetHeight();
-	sRows.bBlueFirst = false;
+	InitTestRows(&sRows, pcOne, (uint32*)pcOne->GetImage()->GetData(), piDepths);
 	pcSmoke->DrawRows(&sRows, pcOne->GetGlow());
 	AssertInt(0, CountChangedColours(pcOne->GetImage(), &auiPlain));
 	auiPlain.Kill();

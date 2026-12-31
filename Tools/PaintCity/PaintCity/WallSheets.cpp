@@ -145,13 +145,6 @@ static bool DrawFirstInput(CSheet* pcDest, CSheet* pcBefore)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsSamePaint(const SPaint& a, const SPaint& b) { return (a.r == b.r) && (a.g == b.g) && (a.b == b.b); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The pieces in their guide's colours on the style's own painted plain wall.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -190,7 +183,7 @@ static bool DrawMoreInput(CSheet* pcDest, CSheet* pcBefore, const char* szStyle)
 			for (x = 0; x < WALL_CELL_WIDE; x++)
 			{
 				sPiece = cMoreGuide.GetPaint(xCell + x, yCell + y);
-				pcDest->SetPaint(xCell + x, yCell + y, IsSamePaint(sPiece, cGuide.GetPaint(xWall + x, yWall + y)) ? pcBefore->GetPaint(xWall + x, yWall + y) : sPiece);
+				pcDest->SetPaint(xCell + x, yCell + y, IsSame(sPiece, cGuide.GetPaint(xWall + x, yWall + y)) ? pcBefore->GetPaint(xWall + x, yWall + y) : sPiece);
 			}
 		}
 	}
@@ -329,25 +322,6 @@ static bool IsPainted(const char* szStyle, const char* szMore, int32 iTake)
 	bResult = cFileUtil.Exists(szFile.Text());
 	szFile.Kill();
 	return bResult;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsAsked(const char* szStyle, int iStyles, char** aszStyles)
-{
-	int	i;
-
-	for (i = 0; i < iStyles; i++)
-	{
-		if (strcmp(szStyle, aszStyles[i]) == 0)
-		{
-			return true;
-		}
-	}
-	return iStyles == 0;
 }
 
 

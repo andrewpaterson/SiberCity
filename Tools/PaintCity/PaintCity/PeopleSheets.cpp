@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/NativeThread.h"
 #include "SiberCityLib/CityLayout.h"
 #include "ThreadLib/WorkerThreadJobs.h"
+#include "Commands.h"
 #include "PeoplePaint.h"
 #include "PeopleSheets.h"
 #include "PythonMath.h"
@@ -377,25 +378,6 @@ static void RunPeopleJob(void* pvJob)
 		PutOnSheet(psPicture, &cPicture);
 		cPicture.Kill();
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsAsked(const char* szName, int iArguments, char** aszArguments)
-{
-	int	i;
-
-	for (i = 0; i < iArguments; i++)
-	{
-		if (strcmp(szName, aszArguments[i]) == 0)
-		{
-			return true;
-		}
-	}
-	return iArguments == 0;
 }
 
 

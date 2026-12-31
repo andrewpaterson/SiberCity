@@ -142,15 +142,7 @@ static void MakeBrokenStampingPress(CModels* pcModels)
 
 	pcModel = pcModels->Add("broken stamping press");
 	pcModel->TakeCellsOf(pcModels->Get("stamping press"));
-	pcModel->Box(0, 0, 0, 6, 5, 1.6, StripedPaint(), FK_WorksPanel);
-	pcModel->Box(0, 0, 1.6, 1.4, 4.6, 9, gsRig, FK_WorksPanel);
-	pcModel->Box(4.6, 0, 1.6, 6, 4.6, 9, gsRig, FK_WorksPanel);
-	pcModel->Box(1.4, 0, 1.6, 4.6, .6, 9, gsShopsGun, FK_WorksPanel);
-	pcModel->Box(0, 0, 9, 6, 4.8, 11.4, ShopsRibbedPaint(gsRig), FK_WorksPanel);
-	pcModel->Box(1.4, .8, 1.6, 4.6, 4.2, 2.8, gsBrushed, FK_WorksPanel);
-	pcModel->Box(1.5, .8, 3, 4.5, 4.2, 4.6, gsShopsChrome, FK_WorksPanel);		//The ram has come down and stays there.
-	pcModel->Cylinder(2, 2.2, 2.5, .4, 4.6, 9, gsShopsChrome);
-	pcModel->Cylinder(2, 3.8, 2.5, .4, 4.6, 9, gsShopsChrome);
+	AddStampingPress(pcModel, 3);												//The ram has come down and stays there.
 	AddOpenPanel(pcModel, 1, 5, 4.8, 9.3, 11.1);
 	pcModel->Box(4.7, 4.6, 1.7, 5.9, 4.8, 4.6, ShopsRibbedPaint(gsRig, .6));	//The panel, that leans on the leg.
 	pcModel->Box(.3, 4.6, 5.6, 1.1, 4.68, 6.8, gsAmber)->Keep();				//A notice that says so.

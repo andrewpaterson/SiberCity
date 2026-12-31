@@ -51,7 +51,6 @@ extern const SPoint	gasRightFirst[NEIGHBOURS];		//Right, left, below and above.
 extern const SPoint	gasLeftFirst[NEIGHBOURS];		//Left, right, below and above.
 
 
-bool		IsSame(const SPaint& a, const SPaint& b);
 int32		Off(const SPaint& a, const SPaint& b);						//How different two colours are: the sum of how far each of red, green and blue is.
 int32		Far(const SPaint& a, const SPaint& b);						//The same, and MOST_FAR at most.
 int32		Far(const SPaint* psA, const SPaint* psB);					//MOST_FAR if either's NULL.
@@ -63,6 +62,8 @@ int32		LeastOf(const SPaint& sPaint);
 int32		Spread(const SPaint& sPaint);								//How far apart those are.
 int32		SumOf(const SPaint& sPaint);
 int32		Lum(const SPaint& sPaint);									//How light it is, times 10.
+float64		GetHueApart(const SPaint& a, const SPaint& b);				//How far apart their hues are, however light each is.
+float64		GetClearHueApart(const SPaint& a, const SPaint& b);			//The same, but less for dark colours, whose hues hardly show.
 bool		IsLit(const SPaint& sPaint);								//A lamp's.
 SPaint		Darken(const SPaint& sPaint, float64 f);					//Whole numbers, not to the nearest.
 

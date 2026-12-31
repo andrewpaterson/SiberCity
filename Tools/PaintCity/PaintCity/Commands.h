@@ -38,6 +38,7 @@ struct SCommand
 
 
 bool	RunCommand(const SCommand* asCommands, int iCommands, const char* szGroup, int iArguments, char** aszArguments);	//Says what there is if it's none of them.
+bool	IsAsked(const char* szName, int iArguments, char** aszArguments);		//Whether it's one of them, or there are none, which asks for everything.
 
 
 #endif // __COMMANDS_H__

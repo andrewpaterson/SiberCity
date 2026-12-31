@@ -55,7 +55,6 @@ struct SWallWork
 //What "PaintCity walls" does: Pictures/Facades, from what PixelLab painted in WALL_SHEETS_FOLDER.
 bool	RunWallCommand(int iArguments, char** aszArguments);
 
-bool	IsSamePaint(const SPaint& a, const SPaint& b);
 void	FindWallCell(int32* px, int32* py, int32 iCell);				//Its upper left on a sheet.
 bool	LoadWallSheet(CSheet* pcDest, const char* szFolder, const char* szName, const char* szEnding);	//One of those in WALL_SHEETS_FOLDER.
 

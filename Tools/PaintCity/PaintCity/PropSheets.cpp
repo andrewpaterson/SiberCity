@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
+#include "PixelWork.h"
 #include "PlantPictures.h"
 #include "PropSheets.h"
 #include "TurfPaints.h"
@@ -306,13 +307,6 @@ static void PlaceTurns(SSheetPlan* psPlan)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 GetFarness(const SPaint& a, const SPaint& b) { return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // How much of a part looks different in two turns that its cells are the same in, from 0 to 1.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -338,7 +332,7 @@ static float64 GetDifference(SDrawnModel* psDrawn, int32 iPart, const SSheetTurn
 			bSeen = (psPixel != NULL) && psPixel->bSeen && (psPixel->uiPart == iPart);
 			bBeside = (psBeside != NULL) && psBeside->bSeen && (psBeside->uiPart == iPart);
 			iAll += (bSeen || bBeside) ? 1 : 0;
-			iDifferent += ((bSeen != bBeside) || (bSeen && (GetFarness(psPixel->sColour, psBeside->sColour) > SIDE_FAR))) ? 1 : 0;
+			iDifferent += ((bSeen != bBeside) || (bSeen && (Off(psPixel->sColour, psBeside->sColour) > SIDE_FAR))) ? 1 : 0;
 		}
 	}
 	return (iAll > 0) ? (float64)iDifferent / iAll : 0;

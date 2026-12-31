@@ -385,21 +385,6 @@ static float64 ScoreOutline(const CPixels& cGuide, const CPixels& cPainted)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static float64 HueOff(const SPaint& a, const SPaint& b)
-{
-	int32	iA;
-	int32	iB;
-
-	iA = SumOf(a) + 30;
-	iB = SumOf(b) + 30;
-	return fabs((float64)a.r / iA - (float64)b.r / iB) + fabs((float64)a.g / iA - (float64)b.g / iB) + fabs((float64)a.b / iA - (float64)b.b / iB);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 SBestCell ScoreCell(const CPixels& cGuide, const CPixels& cPainted)
 {
 	SBestCell		sCell;
@@ -428,7 +413,7 @@ SBestCell ScoreCell(const CPixels& cGuide, const CPixels& cPainted)
 		}
 		else if ((psPainted != NULL) && (MostOf(s.t) > 30))
 		{
-			sCell.fHue += PyLesser(1, HueOff(s.t, *psPainted) * 3);
+			sCell.fHue += PyLesser(1, GetClearHueApart(s.t, *psPainted) * 3);
 			iClothes++;
 		}
 	}

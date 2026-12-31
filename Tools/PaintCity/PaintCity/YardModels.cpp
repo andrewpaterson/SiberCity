@@ -376,15 +376,19 @@ static SPaint PaintExch(const SPoint& p, const SPoint& n)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Wire netting on posts so far apart, under a rail that's fTop up.
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint DrawLink(float64 u, float64 v)
+static CTexture LinkTexture(const SPaint& sPost, const SPaint& sWire, float64 fTop, float64 fApart, float64 fPost)
 {
-	if ((v > 7.6) || (v < .25) || (PyMod(u, 5.2) < .3))
+	return CTexture([=](float64 u, float64 v)
 	{
-		return Rgb(112, 130, 124);
-	}
-	return ((PyMod(u + v, 1) < .2) || (PyMod(u - v, 1) < .2)) ? Rgb(70, 88, 88) : Open();
+		if ((v > fTop) || (v < .25) || (PyMod(u, fApart) < fPost))
+		{
+			return sPost;
+		}
+		return ((PyMod(u + v, 1) < .2) || (PyMod(u - v, 1) < .2)) ? sWire : Open();
+	});
 }
 
 
@@ -524,20 +528,6 @@ static void AddLeaf(CSolids* pcParts, float64 x, float64 y, float64 z, float64 r
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint DrawFencesLink(float64 u, float64 v)
-{
-	if ((v > 7.7) || (v < .25) || (PyMod(u, 3.96) < .28))
-	{
-		return Rgb(118, 136, 128);
-	}
-	return ((PyMod(u + v, 1) < .2) || (PyMod(u - v, 1) < .2)) ? Rgb(82, 100, 98) : Open();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void AddBarb(CSolids* pcParts, const SNumbers& sA, const SNumbers& sB)
 {
 	const float64	afZ[] = {8.6, 9.3};
@@ -558,7 +548,7 @@ static void AddBarb(CSolids* pcParts, const SNumbers& sA, const SNumbers& sB)
 //////////////////////////////////////////////////////////////////////////
 static void AddSide(CSolids* pcParts, const SNumbers& sA, const SNumbers& sB)
 {
-	pcParts->Picture(SPoint(sA.af[0], sA.af[1], 0), SPoint(sB.af[0], sB.af[1], 0), SPoint(sA.af[0], sA.af[1], 8), DrawFencesLink, FK_SubstationFence);
+	pcParts->Picture(SPoint(sA.af[0], sA.af[1], 0), SPoint(sB.af[0], sB.af[1], 0), SPoint(sA.af[0], sA.af[1], 8), LinkTexture(Rgb(118, 136, 128), Rgb(82, 100, 98), 7.7, 3.96, .28), FK_SubstationFence);
 	AddBarb(pcParts, sA, sB);
 }
 
@@ -1589,6 +1579,7 @@ static void MakeExchangeCabinet(CModels* pcModels)
 static void MakeSubstation(CModels* pcModels)
 {
 	const float64	afX[] = {4, 5.5, 7};
+	const CTexture	cLink(LinkTexture(Rgb(112, 130, 124), Rgb(70, 88, 88), 7.6, 5.2, .3));
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
@@ -1603,10 +1594,10 @@ static void MakeSubstation(CModels* pcModels)
 		pcModel->Cylinder(2, x, 6, .4, 7, 9.6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .8) < .5) ? Rgb(106, 117, 122) : Rgb(64, 70, 74); }, FK_Insulator);
 		pcModel->Wire(SPoint(x, 6, 9.6), SPoint(11.4, 6, 5.8 + (x - 4) * .2), gsBlack);
 	}
-	pcModel->Picture(SPoint(.4, 15.4, .6), SPoint(15.6, 15.4, .6), SPoint(.4, 15.4, 8.6), DrawLink, FK_SubstationFence);
-	pcModel->Picture(SPoint(15.4, .6, .6), SPoint(15.4, 15.4, .6), SPoint(15.4, .6, 8.6), DrawLink, FK_SubstationFence);
-	pcModel->Picture(SPoint(.6, .6, .6), SPoint(15.4, .6, .6), SPoint(.6, .6, 8.6), DrawLink, FK_SubstationFence);
-	pcModel->Picture(SPoint(.6, .6, .6), SPoint(.6, 15.4, .6), SPoint(.6, .6, 8.6), DrawLink, FK_SubstationFence);
+	pcModel->Picture(SPoint(.4, 15.4, .6), SPoint(15.6, 15.4, .6), SPoint(.4, 15.4, 8.6), cLink, FK_SubstationFence);
+	pcModel->Picture(SPoint(15.4, .6, .6), SPoint(15.4, 15.4, .6), SPoint(15.4, .6, 8.6), cLink, FK_SubstationFence);
+	pcModel->Picture(SPoint(.6, .6, .6), SPoint(15.4, .6, .6), SPoint(.6, .6, 8.6), cLink, FK_SubstationFence);
+	pcModel->Picture(SPoint(.6, .6, .6), SPoint(.6, 15.4, .6), SPoint(.6, .6, 8.6), cLink, FK_SubstationFence);
 	pcModel->Box(6.8, 15.45, 4, 9.2, 15.6, 6, [](const SPoint& p, const SPoint& n) { return (fabs(p.x - 8) + fabs(p.z - 5) < .6) ? Rgb(32, 34, 36) : Rgb(226, 172, 72); });
 	pcModel->Wire(SPoint(10, 9, .8), SPoint(8, 9, 3), gsBlack, FK_Air, 2);
 }

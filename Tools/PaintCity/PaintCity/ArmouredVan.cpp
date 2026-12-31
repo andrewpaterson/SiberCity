@@ -494,31 +494,6 @@ void CArmouredVan::Look(CArrayTemplate<SVanSeen>* pasSeen, int32 iBox, int32 iMi
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsInFace(const SFloat64Vec3* asSeen, int32 iPoints, float64 x, float64 y)
-{
-	const SFloat64Vec3*	psA;
-	const SFloat64Vec3*	psB;
-	int32				i;
-	bool				bIn;
-
-	bIn = false;
-	for (i = 0; i < iPoints; i++)
-	{
-		psA = &asSeen[i];
-		psB = &asSeen[(i + 1) % iPoints];
-		if (((psA->y > y) != (psB->y > y)) && (x < (psB->x - psA->x) * (y - psA->y) / (psB->y - psA->y) + psA->x))
-		{
-			bIn = !bIn;
-		}
-	}
-	return bIn;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Every pixel whose middle's in it, if nothing nearer is.  Where that is on it goes by three of its corners, the widest apart.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -568,7 +543,7 @@ void CArmouredVan::LookAtFace(CArrayTemplate<SVanSeen>* pasSeen, int32 iBox, int
 	{
 		for (x = 0; x < iBox; x++)
 		{
-			if (!IsInFace(asSeen, psFace->iPoints, x + .5, y + .5))
+			if (!IsInOutline(asSeen, psFace->iPoints, x + .5, y + .5))
 			{
 				continue;
 			}

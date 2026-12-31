@@ -40,6 +40,7 @@ SPaint	Open(void);
 SPaint	Times(const SPaint& sPaint, float64 f);						//Lighter or darker.
 SPaint	Else(const SPaint& sPaint, const SPaint& sElse);			//The second where the first is open.
 SPaint	Blend(const SPaint& sFrom, const SPaint& sTo, float64 f);	//f of the way from one to the other.
+bool	IsSame(const SPaint& a, const SPaint& b);					//In colour, whether they're open or not.
 
 
 //How a solid's painted by place: p is where on it, and n is the way it faces there.

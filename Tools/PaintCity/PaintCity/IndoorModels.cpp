@@ -56,6 +56,27 @@ static CTexture ScopeTexture(float64 w, float64 h, const SPaint& sColour, const 
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AddCastors(CSolids* pcParts, float64 x0, float64 y0, float64 x1, float64 y1)
+{
+	const float64	afX[] = {x0, x1};
+	const float64	afY[] = {y0, y1};
+	int32			i;
+	int32			j;
+
+	for (i = 0; i < 2; i++)
+	{
+		for (j = 0; j < 2; j++)
+		{
+			pcParts->Cylinder(2, afX[i], afY[j], .35, 0, .5, gsBlack);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
 static void AddFace(CSolids* pcParts, float64 x0, float64 z0, float64 w, float64 h, float64 y, const CTexture& cPaint, bool bKeep = true)
 {
 	pcParts->Picture(SPoint(x0, y, z0), SPoint(x0 + w, y, z0), SPoint(x0, y, z0 + h), [=](float64 u, float64 v) { return cPaint.Get(u, v); })->Keep(bKeep);
@@ -1267,24 +1288,29 @@ static void MakeChildren(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On both arms of a sofa that's x1 wide and d deep.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddSteelEnds(CSolids* pcParts, float64 x1, float64 d, float64 w)
+{
+	pcParts->Box(0, .3, 0, w, d, 3.3, gsPale, FK_BoothSeat);
+	pcParts->Box(x1 - w, .3, 0, x1, d, 3.3, gsPale, FK_BoothSeat);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sofas on 7 by 4: a black vinyl one with steel ends, and one in a patched green cord.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeSofa2(CModels* pcModels)
 {
-	const float64	afX[] = {-.0, 6.75};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
+	CModel*	pcModel;
 
 	pcModel = pcModels->Add("sofa 2");
 	pcModel->TakeCellsOf(pcModels->Get("sofa"));
 	AddSofa(pcModel, 7, 3.4, Rgb(58, 66, 74), 3, 3.8, .5);
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		pcModel->Box(x, .3, 0, x + .25, 3.4, 3.3, gsPale, FK_BoothSeat);
-	}
+	AddSteelEnds(pcModel, 7, 3.4, .25);
 	pcModel->Box(4.6, 1.3, 2.2, 5.9, 2, 3.2, Rgb(190, 102, 64));
 }
 
@@ -1326,19 +1352,12 @@ static void MakeArmchair2(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeArmchair3(CModels* pcModels)
 {
-	const float64	afX[] = {0, 3.5};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
+	CModel*	pcModel;
 
 	pcModel = pcModels->Add("armchair 3");
 	pcModel->TakeCellsOf(pcModels->Get("armchair"));
 	AddSofa(pcModel, 3.8, 3.6, Rgb(72, 104, 110), 1, 4.2, .6);
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		pcModel->Box(x, .3, 0, x + .3, 3.6, 3.3, gsPale, FK_BoothSeat);
-	}
+	AddSteelEnds(pcModel, 3.8, 3.6, .3);
 	pcModel->Box(0, 0, 3.6, 3.8, .6, 4.4, Rgb(72, 104, 110), FK_BoothSeat);
 }
 

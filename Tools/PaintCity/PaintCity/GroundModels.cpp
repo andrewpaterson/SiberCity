@@ -493,36 +493,15 @@ static void MakeDitch(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeLitGrating(CModels* pcModels)
+static void MakeGrating(CModels* pcModels, const char* szName, const SPaint& sBar, const SPaint& sLight)
 {
 	const float64	afY[] = {1.8, 5.9};
 	CModel*			pcModel;
 	int32			i;
 	float64			y;
 
-	pcModel = pcModels->Add("lit grating");
-	pcModel->Box(1, 2, 0, 7, 6, .36, [](const SPoint& p, const SPoint& n) { return ((PyMod(p.x, .8) < .36) || (fabs(p.y - 4) < .16)) ? Rgb(34, 44, 46) : Rgb(244, 176, 96); }, FK_FluorescentTube)->Keep();
-	for (i = 0; i < 2; i++)
-	{
-		y = afY[i];
-		pcModel->Box(1, y, 0, 7, y + .3, .45, Rgb(112, 126, 120));
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeCyanGrating(CModels* pcModels)
-{
-	const float64	afY[] = {1.8, 5.9};
-	CModel*			pcModel;
-	int32			i;
-	float64			y;
-
-	pcModel = pcModels->Add("cyan grating");
-	pcModel->Box(1, 2, 0, 7, 6, .36, [](const SPoint& p, const SPoint& n) { return ((PyMod(p.x, .8) < .36) || (fabs(p.y - 4) < .16)) ? Rgb(30, 42, 46) : Rgb(104, 214, 218); }, FK_FluorescentTube)->Keep();
+	pcModel = pcModels->Add(szName);
+	pcModel->Box(1, 2, 0, 7, 6, .36, [=](const SPoint& p, const SPoint& n) { return ((PyMod(p.x, .8) < .36) || (fabs(p.y - 4) < .16)) ? sBar : sLight; }, FK_FluorescentTube)->Keep();
 	for (i = 0; i < 2; i++)
 	{
 		y = afY[i];
@@ -542,8 +521,8 @@ static void MakeLying(CModels* pcModels)
 	MakeBrokenGlass(pcModels);
 	MakeBrokenPaving(pcModels);
 	MakeDitch(pcModels);
-	MakeLitGrating(pcModels);
-	MakeCyanGrating(pcModels);
+	MakeGrating(pcModels, "lit grating", Rgb(34, 44, 46), Rgb(244, 176, 96));
+	MakeGrating(pcModels, "cyan grating", Rgb(30, 42, 46), Rgb(104, 214, 218));
 }
 
 

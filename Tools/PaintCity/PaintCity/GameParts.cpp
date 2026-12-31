@@ -1118,22 +1118,6 @@ void CGameParts::BrightenHands(SCutPart* psTop) const
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// How far apart the hues of two colours are.
-//
-//////////////////////////////////////////////////////////////////////////
-static float64 GetHueApart(const SPaint& a, const SPaint& b)
-{
-	int32	iA;
-	int32	iB;
-
-	iA = Greater(1, SumOf(a));
-	iB = Greater(1, SumOf(b));
-	return fabs((float64)a.r / iA - (float64)b.r / iB) + fabs((float64)a.g / iA - (float64)b.g / iB) + fabs((float64)a.b / iA - (float64)b.b / iB);
-}
-
-
 //A pixel of the model's head.
 struct SHeadPaint
 {

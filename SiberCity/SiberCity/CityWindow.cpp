@@ -173,6 +173,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)szInputDirectory);
+		//noinspection DuplicatedCode: each app makes its own input, with the devices it takes.
 		mpInput->AddNativeInput(pcNativeInput);
 		mpInputSource = OTMalloc<CWindowInputSource>(mpInput);
 		mcComponentInput.Init(&mpInputSource, &mpWindow);

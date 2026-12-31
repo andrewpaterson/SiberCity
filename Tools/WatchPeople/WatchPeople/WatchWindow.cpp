@@ -272,6 +272,7 @@ bool CWatchWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pc
 
 		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)WATCH_INPUT_DIRECTORY);
+		//noinspection DuplicatedCode: each app makes its own input, with the devices it takes.
 		mpInput->AddNativeInput(pcNativeInput);
 		mpInputSource = OTMalloc<CWindowInputSource>(mpInput);
 		mcComponentInput.Init(&mpInputSource, &mpWindow);
@@ -861,6 +862,7 @@ void KillWatchWindowGlobals(void)
 // and input.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: SiberCity's window's: each app is rooted while it runs, and they share no base.
 bool RunWatchWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, int argc, char* argv[])
 {
 	Ptr<CWatchWindow>	pWindow;

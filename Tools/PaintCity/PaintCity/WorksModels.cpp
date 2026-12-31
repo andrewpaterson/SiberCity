@@ -154,26 +154,30 @@ static void MakeDrillPress(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void AddStampingPress(CSolids* pcParts, float64 zRam)
+{
+	pcParts->Box(0, 0, 0, 6, 5, 1.6, StripedPaint(), FK_WorksPanel);
+	pcParts->Box(0, 0, 1.6, 1.4, 4.6, 9, gsRig, FK_WorksPanel);
+	pcParts->Box(4.6, 0, 1.6, 6, 4.6, 9, gsRig, FK_WorksPanel);
+	pcParts->Box(1.4, 0, 1.6, 4.6, .6, 9, gsShopsGun, FK_WorksPanel);
+	pcParts->Box(0, 0, 9, 6, 4.8, 11.4, ShopsRibbedPaint(gsRig), FK_WorksPanel);
+	pcParts->Box(1.4, .8, 1.6, 4.6, 4.2, 2.8, gsBrushed, FK_WorksPanel);
+	pcParts->Box(1.5, .8, zRam, 4.5, 4.2, zRam + 1.6, gsShopsChrome, FK_WorksPanel);
+	pcParts->Cylinder(2, 2.2, 2.5, .4, zRam + 1.6, 9, gsShopsChrome);
+	pcParts->Cylinder(2, 3.8, 2.5, .4, zRam + 1.6, 9, gsShopsChrome);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static void MakeStampingPress(CModels* pcModels)
 {
-	const float64	afX[] = {2.2, 3.8};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
+	CModel*	pcModel;
 
 	pcModel = pcModels->Add("stamping press");
-	pcModel->Box(0, 0, 0, 6, 5, 1.6, StripedPaint(), FK_WorksPanel);
-	pcModel->Box(0, 0, 1.6, 1.4, 4.6, 9, gsRig, FK_WorksPanel);
-	pcModel->Box(4.6, 0, 1.6, 6, 4.6, 9, gsRig, FK_WorksPanel);
-	pcModel->Box(1.4, 0, 1.6, 4.6, .6, 9, gsShopsGun, FK_WorksPanel);
-	pcModel->Box(0, 0, 9, 6, 4.8, 11.4, ShopsRibbedPaint(gsRig), FK_WorksPanel);
-	pcModel->Box(1.4, .8, 1.6, 4.6, 4.2, 2.8, gsBrushed, FK_WorksPanel);
-	pcModel->Box(1.5, .8, 5.4, 4.5, 4.2, 7, gsShopsChrome, FK_WorksPanel);
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		pcModel->Cylinder(2, x, 2.5, .4, 7, 9, gsShopsChrome);
-	}
+	AddStampingPress(pcModel, 5.4);
 	pcModel->Box(1.9, 1.4, 2.8, 4.1, 3.6, 3, gsHot)->Keep();
 	pcModel->Box(1, 4.8, 9.6, 5, 4.86, 10.8, LampsPaint(gsShopsGun, 1.2, 9.8, .55, .5, .7, 3))->Keep();
 	pcModel->Box(5, 4.6, 3, 5.7, 4.66, 4.4, [](const SPoint& p, const SPoint& n) { return (p.z > 3.8) ? gsRed : gsGreen; })->Keep();
@@ -1238,24 +1242,11 @@ static void MakeBodyScanner(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeLinenTrolley(CModels* pcModels)
 {
-	const float64	afX[] = {.5, 4.5};
-	const float64	afY[] = {.5, 2.5};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
-	int32			j;
-	float64			y;
+	CModel*	pcModel;
+	int32	i;
 
 	pcModel = pcModels->Add("linen trolley");
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = afY[j];
-			pcModel->Cylinder(2, x, y, .35, 0, .5, gsBlack);
-		}
-	}
+	AddCastors(pcModel, .5, .5, 4.5, 2.5);
 	pcModel->Box(0, 0, .5, 5, 3, .9, gsShopsChrome, FK_Shelf);
 	pcModel->Box(.2, .2, .9, 4.8, 2.8, 4, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x + p.z, 1.2) < .14) ? Times(gsRig, .8) : gsRig; }, FK_CardboardBox);
 	pcModel->Box(0, 0, 4, 5, 3, 4.2, gsShopsChrome, FK_Shelf);

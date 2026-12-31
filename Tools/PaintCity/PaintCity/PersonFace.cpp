@@ -77,22 +77,6 @@ const SFaceEyes* FindEyes(EPaintedPerson ePerson)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// How far apart the hues of two colours are.
-//
-//////////////////////////////////////////////////////////////////////////
-static float64 GetHueApart(const SPaint& a, const SPaint& b)
-{
-	float64	fA;
-	float64	fB;
-
-	fA = SumOf(a);
-	fB = SumOf(b);
-	return fabs(a.r / fA - b.r / fB) + fabs(a.g / fA - b.g / fB) + fabs(a.b / fA - b.b / fB);
-}
-
-
 struct SWeighedPaint
 {
 	SPaint	sPaint;

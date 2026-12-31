@@ -58,6 +58,32 @@ static void AddWheel(CSolids* pcParts, float64 x, float64 y, float64 r, float64 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Four, at both of these places along each axle.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddWheels(CSolids* pcParts, float64 x0, float64 y0, float64 x1, float64 y1, float64 r, float64 w)
+{
+	AddWheel(pcParts, x0, y0, r, w);
+	AddWheel(pcParts, x0, y1, r, w);
+	AddWheel(pcParts, x1, y0, r, w);
+	AddWheel(pcParts, x1, y1, r, w);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One at x0 and one at x1, from y0 and z0 up to y1 and z1.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddLeaningLegs(CSolids* pcParts, float64 x0, float64 x1, float64 y0, float64 z0, float64 y1, float64 z1, int32 iWide)
+{
+	pcParts->Wire(SPoint(x0, y0, z0), SPoint(x0, y1, z1), gsSteel, FK_SteelGirder, iWide);
+	pcParts->Wire(SPoint(x1, y0, z0), SPoint(x1, y1, z1), gsSteel, FK_SteelGirder, iWide);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Its axle's along x.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -838,26 +864,13 @@ static void MakeDesigns(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeDeliveryCart(CModels* pcModels)
 {
-	const float64	afX[] = {1.8, 6};
-	const int32		aiY[] = {2, 5};
 	const float64	afY[] = {2.2, 4.8};
 	CModel*			pcModel;
 	int32			i;
-	float64			x;
-	int32			j;
-	int32			y;
-	float64			y2;
+	float64			y;
 
 	pcModel = pcModels->Add("delivery cart");
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = aiY[j];
-			AddWheel(pcModel, x, y, .7, .5);
-		}
-	}
+	AddWheels(pcModel, 1.8, 2, 6, 5, .7, .5);
 	pcModel->Box(1, 1.6, 1.4, 6.6, 5.4, 1.9, gsSteel, FK_SteelGirder);
 	pcModel->Box(1.2, 1.8, 1.9, 4, 5, 4.4, Rgb(118, 104, 78), FK_CardboardBox);
 	pcModel->Box(4.1, 1.9, 1.9, 6.3, 4.4, 3.6, Rgb(74, 98, 104), FK_CardboardBox);
@@ -865,8 +878,8 @@ static void MakeDeliveryCart(CModels* pcModels)
 	pcModel->Box(2.4, 1.75, 1.9, 2.8, 5.05, 4.45, gsHazard);
 	for (i = 0; i < 2; i++)
 	{
-		y2 = afY[i];
-		pcModel->Wire(SPoint(6.6, y2, 1.6), SPoint(7.5, y2, 5), gsPale, FK_SteelGirder, 2);
+		y = afY[i];
+		pcModel->Wire(SPoint(6.6, y, 1.6), SPoint(7.5, y, 5), gsPale, FK_SteelGirder, 2);
 	}
 	pcModel->Wire(SPoint(7.5, 2.2, 5), SPoint(7.5, 4.8, 5), gsPale, FK_SteelGirder, 2);
 }
@@ -1767,12 +1780,9 @@ static void MakeStatue(CModels* pcModels)
 static void MakePicnicTable(CModels* pcModels)
 {
 	const float64	afY[] = {.6, 6.2};
-	const float64	afX[] = {1.4, 6.6};
-	const float64	afX2[] = {1.4, 6.6};
 	CModel*			pcModel;
 	int32			i;
 	float64			y;
-	float64			x;
 
 	pcModel = pcModels->Add("picnic table", 1, 1, 2);
 	pcModel->Box(.6, 2.6, 3, 7.4, 5.4, 3.5, [](const SPoint& p, const SPoint& n) { return (PyMod(p.y, .9) < .15) ? Rgb(60, 72, 74) : Rgb(110, 122, 116); }, FK_Bench);
@@ -1781,16 +1791,8 @@ static void MakePicnicTable(CModels* pcModels)
 		y = afY[i];
 		pcModel->Box(.6, y, 1.7, 7.4, y + 1.2, 2.2, Rgb(92, 104, 100), FK_Bench);
 	}
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		pcModel->Wire(SPoint(x, .9, 0), SPoint(x, 4.6, 3), gsSteel, FK_SteelGirder, 2);
-	}
-	for (i = 0; i < 2; i++)
-	{
-		x = afX2[i];
-		pcModel->Wire(SPoint(x, 7.1, 0), SPoint(x, 3.4, 3), gsSteel, FK_SteelGirder, 2);
-	}
+	AddLeaningLegs(pcModel, 1.4, 6.6, .9, 0, 4.6, 3, 2);
+	AddLeaningLegs(pcModel, 1.4, 6.6, 7.1, 0, 3.4, 3, 2);
 	pcModel->Cylinder(2, 3, 4, .4, 3.5, 4.5, gsRed2);
 	pcModel->Box(4.6, 3.4, 3.5, 5.8, 4.4, 3.8, gsBone);
 }
@@ -2643,27 +2645,17 @@ static void MakeRelayCabinet(CModels* pcModels)
 static void MakeBufferStop(CModels* pcModels)
 {
 	const float64	afX[] = {1.8, 6.2};
-	const float64	afX2[] = {1.8, 6.2};
-	const float64	afX3[] = {1.8, 6.2};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
 
 	pcModel = pcModels->Add("buffer stop");
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		pcModel->Wire(SPoint(x, 1, .2), SPoint(x, 5, 4.6), gsSteel, FK_SteelGirder, 3);
-	}
-	for (i = 0; i < 2; i++)
-	{
-		x = afX2[i];
-		pcModel->Wire(SPoint(x, 7.4, .2), SPoint(x, 5, 4.6), gsSteel, FK_SteelGirder, 3);
-	}
+	AddLeaningLegs(pcModel, 1.8, 6.2, 1, .2, 5, 4.6, 3);
+	AddLeaningLegs(pcModel, 1.8, 6.2, 7.4, .2, 5, 4.6, 3);
 	pcModel->Box(.4, 5, 3.8, 7.6, 6, 5.4, [](const SPoint& p, const SPoint& n) { return ((2.4 < p.x) && (p.x < 5.6)) ? Rgb(206, 64, 52) : Rgb(212, 204, 176); }, FK_ConcreteBarrier);
 	for (i = 0; i < 2; i++)
 	{
-		x = afX3[i];
+		x = afX[i];
 		pcModel->Cylinder(1, x, 4.6, .7, 6, 6.6, gsInk, FK_SteelGirder);
 	}
 	pcModel->Box(1.5, .4, 0, 2.1, 7.8, .5, gsOutdoorsChrome, FK_TramRail);
@@ -3087,8 +3079,6 @@ static void MakeShoppingTrolley(CModels* pcModels)
 {
 	const float64	afX[] = {1.8, 5.6};
 	const float64	afY[] = {2.2, 4.6};
-	const float64	afX2[] = {1.8, 5.6};
-	const float64	afY2[] = {2.2, 4.6};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
@@ -3096,15 +3086,7 @@ static void MakeShoppingTrolley(CModels* pcModels)
 	float64			y;
 
 	pcModel = pcModels->Add("shopping trolley");
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = afY[j];
-			AddWheel(pcModel, x, y, .4, .4);
-		}
-	}
+	AddWheels(pcModel, 1.8, 2.2, 5.6, 4.6, .4, .4);
 	pcModel->Picture(SPoint(1.6, 4.9, 2), SPoint(6.4, 4.9, 2), SPoint(1.2, 5.1, 4.4), [](float64 u, float64 v) { return ((PyMod(u, .7) < .22) || (PyMod(v, .7) < .22)) ? gsOutdoorsChrome : Open(); }, FK_BikeRack);
 	pcModel->Picture(SPoint(6.4, 4.9, 2), SPoint(6.4, 2, 2), SPoint(6.8, 5.1, 4.4), [](float64 u, float64 v) { return ((PyMod(u, .7) < .22) || (PyMod(v, .7) < .22)) ? gsOutdoorsChrome : Open(); }, FK_BikeRack);
 	pcModel->Picture(SPoint(1.6, 2, 2), SPoint(6.4, 2, 2), SPoint(1.2, 1.8, 4.4), [](float64 u, float64 v) { return ((PyMod(u, .7) < .22) || (PyMod(v, .7) < .22)) ? gsOutdoorsChrome : Rgb(44, 52, 54); }, FK_BikeRack);
@@ -3114,10 +3096,10 @@ static void MakeShoppingTrolley(CModels* pcModels)
 	AddBagin(pcModel, 4.8, 3.3, Rgb(112, 92, 66));
 	for (i = 0; i < 2; i++)
 	{
-		x = afX2[i];
+		x = afX[i];
 		for (j = 0; j < 2; j++)
 		{
-			y = afY2[j];
+			y = afY[j];
 			pcModel->Wire(SPoint(x, y, .6), SPoint(x, y, 1.8), gsOutdoorsChrome);
 		}
 	}

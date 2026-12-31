@@ -58,6 +58,7 @@ static const SCommand	gasCommands[] =
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: each tool starts the libraries that it uses, and ends them the other way round.
 int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;

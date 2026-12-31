@@ -223,7 +223,7 @@ static void DrawSlumWall(CSheet* pcDest, const SSlumWall* psWall, CSheet* pcGuid
 		{
 			for (x = 0; x < WALL_CELL_WIDE; x++)
 			{
-				if (IsSamePaint(pcGuide->GetPaint(xCell + x, yCell + y), pcGuide->GetPaint(xPlain + x, yPlain + y)))
+				if (IsSame(pcGuide->GetPaint(xCell + x, yCell + y), pcGuide->GetPaint(xPlain + x, yPlain + y)))
 				{
 					pcDest->SetPaint(xCell + x, yCell + y, PaintSlumWall(psWall, x, y));
 				}
