@@ -28,10 +28,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define FOOT_ROWS		6		//The lowest of a plant's rows, whose middle is where it stands.
 #define FARTHEST_PART	90		//Pixels from one of a plant's to the nearest of its model's, whose game cell it's in.
-#define PLANTER_ROWS	26		//From the lowest of a planter's to where its plant stands, in its middle.
-#define PIT_ROWS		15		//The same for a tree in the ground.
-#define SHRUB_ROWS		16		//The same for a shrub, whose leaves reach nearer the front than a trunk does.
-#define HIDDEN_STEPS	20		//Two pixels across and one down each: more than half of the widest plant there is in a planter.
+#define PIT_ROWS		15		//From the lowest of the edge round a tree in the ground to where it stands, in its middle.
+#define HIDDEN_STEPS	20		//Two pixels across and one down each: more than half of the widest tree there is in the ground.
 #define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
 #define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
 #define ROOT_BLACK		15.0
@@ -116,21 +114,6 @@ static void ClearUnderRoots(SPlantTurn* psTurn, CSheet* pcSheet)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those of streets, with the ones in the ground.  Their planters are painted over as other things are, before the plant's laid.
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsInPlanter(CModel* pcModel)
-{
-	const char*	szName;
-
-	szName = pcModel->mszName.Text();
-	return (strncmp(szName, "street ginkgo ", 14) == 0) || (strncmp(szName, "street cherry ", 14) == 0) ||
-		IsInTreePit(pcModel) || (strcmp(szName, "planter shrub") == 0);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Those of streets whose roots would break a planter.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -152,26 +135,11 @@ bool IsInTreePit(CModel* pcModel)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From the lowest of what a plant's in to where it stands.
+// What the model's tree hides of the ground it's in, as a painted trunk can be thinner: each is as the nearest that's seen along the
+// ground's edge.  Those past its edges have none.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetPlantRows(CModel* pcModel)
-{
-	if (IsInTreePit(pcModel))
-	{
-		return PIT_ROWS;
-	}
-	return (strcmp(pcModel->mszName.Text(), "planter shrub") == 0) ? SHRUB_ROWS : PLANTER_ROWS;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What the model's plant hides of its planter, as a painted trunk can be thinner: each is as the nearest that's seen along the
-// planter's edge.  Those past its edges have none.
-//
-//////////////////////////////////////////////////////////////////////////
-static void FillPlanter(CModelView* pcView)
+static void FillPit(CModelView* pcView)
 {
 	SViewPixel*	psPixel;
 	SViewPixel*	psFrom;
@@ -203,10 +171,10 @@ static void FillPlanter(CModelView* pcView)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A planter's the same from every side, and its first turn is the one that was painted.
+// It's the same from every side.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CopyPlanter(SDrawnModel* psDrawn)
+static void CopyPit(SDrawnModel* psDrawn)
 {
 	CModelView*	pcFirst;
 	SViewPixel*	psFrom;
@@ -216,7 +184,7 @@ static void CopyPlanter(SDrawnModel* psDrawn)
 	int32		y;
 
 	pcFirst = &psDrawn->acViews[0];
-	FillPlanter(pcFirst);
+	FillPit(pcFirst);
 	for (iTurn = 1; iTurn < MODEL_TURNS; iTurn++)
 	{
 		for (y = pcFirst->GetTop(); y < pcFirst->GetBottom(); y++)
@@ -418,7 +386,7 @@ static bool IsHedge(CModel* pcModel) { return strstr(pcModel->mszName.Text(), " 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where its model stands, or in the middle of its planter.
+// Where its model stands, or in the middle of the ground it's in.
 //
 //////////////////////////////////////////////////////////////////////////
 static void PutOnFoot(SPlantTurn* psTurn, SDrawnModel* psDrawn)
@@ -427,9 +395,9 @@ static void PutOnFoot(SPlantTurn* psTurn, SDrawnModel* psDrawn)
 	int32		iFoot;
 
 	pcModel = &psDrawn->acViews[psTurn->iTurn];
-	if (IsInPlanter(psDrawn->pcModel))
+	if (IsInTreePit(psDrawn->pcModel))
 	{
-		iFoot = GetLowest(pcModel, false) - GetPlantRows(psDrawn->pcModel);
+		iFoot = GetLowest(pcModel, false) - PIT_ROWS;
 	}
 	else
 	{
@@ -458,7 +426,7 @@ static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet,
 	{
 		PutOnFoot(psTurn, psDrawn);
 	}
-	bTree = (psDrawn->pcModel->NumParts() > 1) || IsInPlanter(psDrawn->pcModel);
+	bTree = (psDrawn->pcModel->NumParts() > 1) || IsInTreePit(psDrawn->pcModel);
 	StartView(&cView, pcModel, psTurn, pcSheet->GetHeight(), bTree);
 	if (pcLayers != NULL)
 	{
@@ -487,9 +455,9 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet, CPlantLayers* pcLaye
 	{
 		PlanPropSheet(&asPlans[i], psDrawn, i);
 	}
-	if (IsInPlanter(psDrawn->pcModel))
+	if (IsInTreePit(psDrawn->pcModel))
 	{
-		CopyPlanter(psDrawn);
+		CopyPit(psDrawn);
 	}
 	iOutside = 0;
 	for (i = 0; i < MODEL_TURNS; i++)

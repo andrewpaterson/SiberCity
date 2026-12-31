@@ -110,12 +110,12 @@ void CGroundFittings::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The small ones of the pavements.
+// The small ones of the pavements, and the shrub in a planter.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 GetStreetTree(uint16 uiProp, EPlantHealth eHealth)
 {
-	return (uint16)(uiProp + (IsStreetTree(uiProp) ? eHealth : 0));
+	return (uint16)(uiProp + ((IsStreetTree(uiProp) || (uiProp == PR_BoxShrubLush)) ? eHealth : 0));
 }
 
 
@@ -554,7 +554,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	switch (psCell->uiThing)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
-	case OT_StreetTree:	Put(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
+	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	Put(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_FlowerBedPink + iPick % 3) : (uint16)PR_DeadFlowerBed, (uint8)(psCell->uiSide & 1));	break;
@@ -706,7 +706,7 @@ bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
 //////////////////////////////////////////////////////////////////////////
 //
 // Along a lot's own edge, but for where a path or a way in goes through it.
-// At the top of a drop there's a rail even in a yard.
+// At the top of a drop there's a rail even in a yard, and where a hedge would have paving to grow out of.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
@@ -743,6 +743,14 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || ((uiNext != CITY_NONE) && (uiNext < uiLot) && (mpcOpen->GetEdge(uiNext) != OE_None))))
 	{
 		return;
+	}
+	if ((eEdge == OE_Hedge) && IsHardGround(mpcGrid->GetGroundKind(x, y)))
+	{
+		if (!bDrop)
+		{
+			return;
+		}
+		eEdge = OE_Railing;
 	}
 	Put(x, y, GetEdgeProp(eEdge, x, y), (uint8)eSide);
 }

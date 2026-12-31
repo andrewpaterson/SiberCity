@@ -120,8 +120,8 @@ Colours are changed without that.
 - `plants/layers/<tree>.txt` has a line for each layer of a turn, in the order they're drawn in, the farthest first. A layer is in the same place on
   the sheet in all five stages.
 - `<work folder>/whole/<tree> <stage>.png` is the tree put together, with its four turns side by side. Copy it to `plants`, and run `props finish`
-  with its name: `Pictures/Props` gets the tree standing still, and `Pictures/Layers` its layers as the game has them, dimmed, with its planter or
-  the grass at its foot as layer 24.
+  with its name: `Pictures/Props` gets the tree standing still, and `Pictures/Layers` its layers as the game has them, dimmed, with the ground
+  or the grass at its foot, if it has any, as layer 24.
 
 | Column | Is |
 |---|---|
@@ -160,8 +160,11 @@ python3 scripts/propmodels/treesheets.py in "birch lush" 1 painted.png
 
 A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
 
-The shrubs are the plumbago, the num-num, the barberry and the hibiscus, and a box clipped round in a planter, which has only one stage. A shrub has a
-trunk and 3 groups of branches, and leaves down to the ground.
+The shrubs are the plumbago, the num-num, the barberry, the hibiscus and a box clipped round, which stands in the planters on pavements. The planter is a
+prop of its own. A shrub has a trunk and 3 groups of branches, and leaves down to the ground. One that comes out as a plain blob needs a younger plant
+with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen. For the same
+reason the other shrubs and the large bushes are 4 to 6 years old, and the hedges' plants 5 to 9. A plant whose branches all start in the middle of a ball hardly moves in the wind,
+and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The street ginkgo and cherry are for planters too, so they're drawn without any ground.
 
 ## Hedges
 

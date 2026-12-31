@@ -88,9 +88,11 @@ them. What's below has one picture and stands still. With no wind each must be a
    - If that looks like a cut-out that rocks, TreeBuilder draws them in about 4 layers, as it did the viburnum. Those are new pictures, to one scale with
      the rest, and take the place of the painted ones.
    BUILT 2026-12-31 with their own pictures (films 28 to 31 in ~/tmp/sibercity-animation), and then the user had them drawn again with TreeBuilder.
-   - REDRAWN 2026-12-31: a plumbago, a num-num, a barberry and a hibiscus in 5 stages, and a box clipped round for the planter. trees.py draws them, in
+   - REDRAWN 2026-12-31: a plumbago, a num-num, a barberry, a hibiscus and a box clipped round, in 5 stages. trees.py draws them, in
      a trunk and 3 groups of branches. They sway as the trees do, so the code for bushes and for the planter's pot is gone.
    - A lot has 2 kinds at the most. How well each does goes by the air, as a tree does.
+   - A planter is a prop of its own, and the box is put in it (the user: "They should be separate things in game too"). So are the street ginkgo and the street cherry.
+   - Shrubs and hedges have dry grass round them where there'd be earth, as trees do, since earth is shown as broken concrete in places.
    - Commit 721338d5 has the code that's gone. Its bush (SWH_Bush) shakes its leaves while it hardly leans, which is what step 17 wants for hedges.
 17. Saplings, flower beds and hedges. A film is shown to the user.
    - A sapling bends from its foot and its stake stays still. The dead one moves less.

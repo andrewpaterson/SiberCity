@@ -740,7 +740,9 @@ bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_
 bool IsOwnVehicle(uint16 uiProp) { return (uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign); }
 bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_CablesAcross); }
 bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
-bool IsRooted(uint16 uiProp) { return (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds) || ((uiProp >= PR_SaplingWell) && (uiProp <= PR_HibiscusShrubDead)); }
+bool IsForPlanter(uint16 uiProp) { return ((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) || ((uiProp >= PR_BoxShrubLush) && (uiProp <= PR_BoxShrubDead)); }
+bool IsWeed(uint16 uiProp) { return (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds); }
+bool IsRooted(uint16 uiProp) { return IsWeed(uiProp) || ((uiProp >= PR_SaplingWell) && (uiProp <= PR_BoxShrubDead)) || ((uiProp >= PR_BoxHedgeLush) && (uiProp <= PR_HibiscusHedgeDead)); }
 bool IsNobodys(uint16 uiProp) { return ((uiProp >= PR_Puddle) && (uiProp <= PR_BrokenGlass)) || (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds) || ((uiProp >= PR_BloodPatch) && (uiProp <= PR_BloodSpots)) || (uiProp == PR_SealingFoam) || (uiProp == PR_Flowers) || (uiProp == PR_GroundCandles); }
 bool IsStall(uint16 uiProp) { return (uiProp == PR_FoodStall) || (uiProp == PR_FoodStall + 1) || (uiProp == PR_NoodleBar) || (uiProp == PR_NoodleBar + 1) || (uiProp == PR_Newsstand) || (uiProp == PR_MarketTable) || (uiProp == PR_MarketElectronics) || ((uiProp >= PR_FishStall) && (uiProp < PR_StepsTwo)); }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }

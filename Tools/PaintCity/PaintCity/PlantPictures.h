@@ -30,7 +30,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 SPaint	GetDusk(const SPaint& sPaint);		//How light it is in the city.
-bool	IsInPlanter(CModel* pcModel);
 bool	IsInTreePit(CModel* pcModel);
 bool	LayPlant(SDrawnModel* psDrawn);		//Its picture instead of its model in its views.  False if it's not in PLANTS_FOLDER.  A tree's layers are written too.
 

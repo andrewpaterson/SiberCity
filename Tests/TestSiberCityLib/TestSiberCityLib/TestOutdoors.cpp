@@ -336,7 +336,9 @@ void TestSunkenParks(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Weeds, shrubs and saplings have ground to grow out of: where it's paved, only weeds do, and the paving's broken under them.
+// Weeds, shrubs, hedges and saplings have ground to grow out of.  Where it's paved, only weeds do, and the paving's broken under them.  Bare earth is shown
+// as broken concrete in places, so there too it's only weeds.  A planter has
+// a tree or a shrub that stands on its earth, and what's for a planter is in one.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantsHaveGround(CCity* pcCity)
@@ -345,28 +347,51 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	size		uiProps;
 	uint16		uiProp;
 	int32		iPlants;
+	uint16		uiGround;
 	int32		iBroken;
+	int32		iPlanters;
+	int32		iOnEarth;
 	int32		iWrong;
+	int32		iTop;			//Of a planter there, or 0.
 	int32		x;
 	int32		y;
 	bool		bBroken;
 
 	iPlants = 0;
 	iBroken = 0;
+	iPlanters = 0;
+	iOnEarth = 0;
 	iWrong = 0;
 	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
 		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
 			bBroken = false;
+			iTop = 0;
+			uiGround = pcCity->GetGrid()->GetGroundKind(x, y);
 			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				uiProp = GetPlainProp(psProp->uiProp);
 				bBroken = bBroken || (uiProp == PR_BrokenPaving);
-				if (IsRooted(uiProp))
+				if (uiProp == PR_Planter)
+				{
+					iPlanters++;
+					iWrong++;		//Until it has its shrub.
+					iTop = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(PR_Planter)->iHeight;
+				}
+				else if (iTop != 0)
+				{
+					iWrong -= (IsForPlanter(uiProp) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
+				}
+				else if (IsForPlanter(uiProp))
+				{
+					iWrong++;
+				}
+				else if (IsRooted(uiProp))
 				{
 					iPlants++;
-					if (IsHardGround(pcCity->GetGrid()->GetGroundKind(x, y)))
+					iOnEarth += ((uiGround == FK_Earth) && !IsWeed(uiProp)) ? 1 : 0;
+					if (IsHardGround(uiGround))
 					{
 						iBroken += bBroken ? 1 : 0;
 						iWrong += (bBroken && (uiProp == PR_Weeds)) ? 0 : 1;
@@ -377,6 +402,8 @@ static void TestPlantsHaveGround(CCity* pcCity)
 		}
 	}
 	AssertInt(0, iWrong);
+	AssertInt(0, iOnEarth);
+	AssertTrue(iPlanters > 20);
 	AssertTrue(iPlants > 1000);
 	AssertTrue(iBroken > 40);
 }

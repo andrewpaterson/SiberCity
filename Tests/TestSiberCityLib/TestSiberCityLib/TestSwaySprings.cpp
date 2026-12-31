@@ -35,9 +35,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_MEAN		40		//Moments, a quarter of a second apart.
 #define SWAYS_LAYERS	TEST_PICTURES _FS_ SWAY_FOLDER
 #define SWAYS_TREES		24
-#define SWAYS_SHRUBS	4
+#define SWAYS_SHRUBS	5
 #define SWAYS_HEALTHS	5
-#define SWAYS_LAYERED	((SWAYS_TREES + SWAYS_SHRUBS) * SWAYS_HEALTHS + 1)		//The last is a planter's shrub, which has only one.
+#define SWAYS_LAYERED	((SWAYS_TREES + SWAYS_SHRUBS) * SWAYS_HEALTHS)
 #define SWAYS_HANGING	13
 #define SWAYS_PLANTS	3
 #define SWAYS_CITY		160
@@ -194,7 +194,7 @@ static void TestSwayNames(void)
 	AssertLayersName("birch 2", "birch dying 2");
 	AssertLayersName("street hook thorn", "street hook thorn dead");
 	AssertLayersName("num num shrub", "num num shrub dying");
-	AssertLayersName("planter shrub", "planter shrub");
+	AssertLayersName("box shrub", "box shrub dead");
 	AssertLayersName("lamp", "lamp");
 }
 

@@ -75,7 +75,7 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2,		0}},	//Each as it does there.
 	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0,		0}},
 	{PR_StreetCherryLush,	FB_Kerb,		{8,		10,		6,		12,		0,			0,		0}},
-	{PR_PlanterShrub,		FB_Either,	{12,	8,		6,		8,		0,			0,		0}},
+	{PR_BoxShrubLush,		FB_Either,	{12,	8,		6,		8,		0,			0,		0}},
 	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6,		0}},
 	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4,		6}},
 	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6,		0}},
@@ -563,6 +563,11 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 	sBack = GetSideStep(eBack);
 	sDeep = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[eBack];
 	iDeep = (sBack.x != 0) ? sDeep.x : sDeep.y;
+	if (IsForPlanter(uiProp))
+	{
+		sDeep = mpcGrid->GetPropTable()->Get(PR_Planter)->asSizes[eBack];
+		iDeep = Greater(iDeep, (sBack.x != 0) ? sDeep.x : sDeep.y);
+	}
 	for (iY = y; iY < y + sSize.y; iY++)
 	{
 		for (iX = x; iX < x + sSize.x; iX++)
@@ -582,7 +587,7 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 			}
 		}
 	}
-	return mcPlacer.PutOnGround(x, y, uiProp, (uint8)eBack);
+	return mcPlacer.PutPlanted(x, y, uiProp, (uint8)eBack);
 }
 
 
