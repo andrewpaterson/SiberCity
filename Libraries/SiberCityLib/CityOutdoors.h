@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec2.h"
 
 
+#define KEEPER_ROUND	7		//Game cells from their post that whoever keeps a park sees to what grows.
+
+
 class CCityBehaviour;
 struct SRoomSpot;
 struct SStepAt;
@@ -47,11 +50,14 @@ public:
 	bool		FindStroll(uint16 uiWho, SStepAt* psAt);
 	bool		FindPlayOn(uint16 uiWho, SWant* psWant);
 	void		FindNextPlaything(uint16 uiWho, SStepAt* psAt);
+	void		FindNextPlant(uint16 uiWho, SStepAt* psAt);
 	bool		FindYard(uint16 uiWho, SStepAt* psAt);
 	bool		FindPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 
 protected:
-	bool		MayPlayOn(uint16 uiWho, SRoomSpot* psSpot);
+	bool		FindNear(uint16 uiWho, uint16 uiTask, SWant* psWant);
+	void		FindNextSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sMiddle, int32 iFar, SStepAt* psAt);
+	bool		MayUse(uint16 uiWho, SRoomSpot* psSpot);
 	uint16		FindPlayingOut(uint16 uiWho);
 };
 

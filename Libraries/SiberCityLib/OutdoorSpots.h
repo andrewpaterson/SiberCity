@@ -78,6 +78,7 @@ public:
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
+	void	AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, uint8 uiTurn, SInt32Vec3 sCorner);
 	void	AddPlaything(CArrayTemplate<SRoomSpot>* pasDest, const SPlaything* psPlaything, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddBooth(CArrayTemplate<SRoomSpot>* pasDest, uint8 uiTurn, SInt32Vec3 sHome);
 	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);
@@ -87,6 +88,7 @@ protected:
 
 
 bool	IsUsedOutdoors(uint16 uiProp);
+bool	IsTended(uint16 uiProp);
 
 
 #endif // __OUTDOOR_SPOTS_H__

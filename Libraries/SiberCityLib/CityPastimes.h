@@ -37,6 +37,7 @@ public:
 	void	Init(CCityBehaviour* pcPeople);
 
 	bool	PlaysChess(uint16 uiWho);
+	bool	Gardens(uint16 uiWho);
 	bool	FindChess(uint16 uiWho, bool bWaited, SWant* psWant);
 	void	Pass(void);
 	uint32	GetAcross(uint16 uiWho);

@@ -728,6 +728,7 @@ void CFoundingWork::AddPosts(CPeoplePlan* pcPlan)
 	ShareOutWork();
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
+	mpcFounding->GetServices()->AddParkKeepers();
 	mpcFounding->GetServices()->AddCots();
 	mpcFounding->GetServices()->AddTaxis();
 	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumHouseholds(); ui++)

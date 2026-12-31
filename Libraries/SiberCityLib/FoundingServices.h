@@ -31,7 +31,7 @@ class CPeoplePlan;
 struct SJobless;
 
 
-//Those who drive and look after a city as it begins, by day and by night: drivers of vans, buses and taxis, the police, the staff of stations, and
+//Those who drive and look after a city as it begins, by day and by night: drivers of vans, buses and taxis, the police, the staff of stations, park keepers, and
 //ambulances and clinics.
 class CFoundingServices
 {
@@ -47,6 +47,7 @@ public:
 	void		AddStationStaff(void);
 	void		AddMedics(CPeoplePlan* pcPlan);
 	void		AddTaxis(void);
+	void		AddParkKeepers(void);
 	void		AddCots(void);
 
 protected:
@@ -66,6 +67,7 @@ protected:
 	void		AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree);
 	void		GiveToNearest(uint16 uiPost, CArrayTemplate<SJobless>* pasFree);
 	void		AddNightClinics(CArrayTemplate<SJobless>* pasFree);
+	int32		CountPlantsBy(SInt32Vec2 sCell);
 	uint32		FindMedicsChair(uint16 uiClinic);
 	uint16		FindClinicNear(SInt32Vec2 sMiddle);
 	void		AddNightMedics(uint16 uiClinic, CArrayTemplate<SJobless>* pasFree);

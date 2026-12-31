@@ -755,7 +755,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 	{
 		return GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
 	}
-	if (IsStationTask(GetWork()->Get(uiPost)->uiTask))
+	if (IsStationTask(GetWork()->Get(uiPost)->uiTask) || (GetWork()->Get(uiPost)->uiTask == PTA_KeepPark))
 	{
 		return GetWorkKind(FindWorkKindOf(GetWork()->Get(uiPost)->uiTask));
 	}
@@ -1879,6 +1879,10 @@ EWorkMovement CCityBehaviour::GetMovementAtWork(uint16 uiWho)
 	const SWorkKind*	psKind;
 
 	psStep = mcSteps.GetStep(uiWho);
+	if ((psStep != NULL) && (psStep->uiAct == TA_Do) && ((GetTaskOf(uiWho) == PTA_Garden) || (GetTaskOf(uiWho) == PTA_KeepPark)))
+	{
+		return ((psStep->uiPose & CREATURE_LEGS) == CPO_Crouching) ? WV_Tending : WV_None;
+	}
 	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || ((GetTaskOf(uiWho) != PTA_Work) && (GetTaskOf(uiWho) != PTA_WorkAtDesk)))
 	{
 		return WV_None;

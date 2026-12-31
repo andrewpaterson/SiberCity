@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
+#include "CityOutdoors.h"
 #include "CityFounding.h"
 #include "FoundingServices.h"
 #include "CityRoutes.h"
@@ -33,6 +34,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MEDICS_APART		64	//Game cells between the telephones that a medic waits by,
 #define MEDIC_FROM_HOME		200	//and at most from where they live.
 #define CLINIC_FROM_SLUM	240	//From a slum's middle to a clinic that's open at night for those who live there, at most.
+#define KEEPERS_APART		20	//Game cells from one park keeper's post to the next.
+#define KEEPER_PLANTS		8	//How many that they can see to there have to be round it.
+#define KEEPER_FROM_HOME	120	//Game cells, at most.
 #define TAXI_KEPT_FAR		40	//Game cells from its driver's home.
 #define RANK_FAR			20	//Game cells from a bar.
 #define RANK_BESIDE			2		//As far as this from where one stands there's room for the next.
@@ -831,6 +835,79 @@ SInt32Vec2 CFoundingServices::FindRankSpot(SInt32Vec2 sFoot, CArrayTemplate<SInt
 		}
 	}
 	return sFoot;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFoundingServices::CountPlantsBy(SInt32Vec2 sCell)
+{
+	CCityHomes*	pcHomes;
+	uint32		uiSpot;
+	int32		iPlants;
+
+	pcHomes = mpcPeople->GetParts()->pcHomes;
+	iPlants = 0;
+	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
+	{
+		iPlants += (GetCellsApart(GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), sCell) <= KEEPER_ROUND) ? 1 : 0;
+	}
+	return iPlants;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody without work who lives near enough sees to the flowers of each park, and of anywhere else that has as many.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFoundingServices::AddParkKeepers(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	CArrayTemplate<SInt32Vec2>	asPlaces;
+	CCityHomes*					pcHomes;
+	const SWorkKind*			psKind;
+	STimetableEntry				sHours;
+	SInt32Vec2					sCell;
+	uint32						uiSpot;
+	uint16						uiPost;
+	size						uiBest;
+	size						ui;
+	bool						bNear;
+
+	pcHomes = mpcPeople->GetParts()->pcHomes;
+	if (pcHomes->GetOutdoors() == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	psKind = GetWorkKind(FindWorkKindOf(PTA_KeepPark));
+	asPlaces.Init();
+	asFree.Init();
+	FindSteadyJobless(&asFree);
+	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
+	{
+		sCell = GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace);
+		bNear = false;
+		for (ui = 0; ui < asPlaces.NumElements(); ui++)
+		{
+			bNear = bNear || (GetCellsApart(*asPlaces.Get(ui), sCell) < KEEPERS_APART);
+		}
+		uiBest = bNear ? asFree.NumElements() : FindNearestTo(&asFree, sCell, KEEPER_FROM_HOME);
+		if ((uiBest == asFree.NumElements()) || (CountPlantsBy(sCell) < KEEPER_PLANTS))
+		{
+			continue;
+		}
+		asPlaces.Add(&sCell);
+		MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->GetSeed() * 277 + uiSpot));
+		uiPost = mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+		mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
+		mpcPeople->GetWork()->Give(asFree.Get(uiBest)->uiWho, uiPost);
+		asFree.RemoveAt(uiBest);
+	}
+	asFree.Kill();
+	asPlaces.Kill();
 }
 
 

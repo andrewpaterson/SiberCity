@@ -221,7 +221,7 @@ static void TestFed(CCity* pcCity)
 			psDoing = pcSteps->Get(uiWho);
 			iLunches += (psDoing->sWant.uiTask == PTA_EatLunch) ? 1 : 0;
 			uiPostTask = (psDoing->sWant.uiTask == PTA_EatLunch) ? pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiTask : (uint16)PTA_Patrol;
-			if ((uiPostTask != PTA_Patrol) && (uiPostTask != PTA_StandReady))
+			if ((uiPostTask != PTA_Patrol) && (uiPostTask != PTA_StandReady) && (uiPostTask != PTA_KeepPark))
 			{
 				sFrom = GetPlaceCell(pcPeople->GetPlace(uiWho));
 				sPost = GetPlaceCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);

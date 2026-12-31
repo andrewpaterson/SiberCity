@@ -40,7 +40,7 @@ enum EWorkMovement
 	WV_Writing,			//On a board they hold.
 	WV_Wiping,
 	WV_Stacking,		//A parcel up onto a shelf, and then the next.
-	WV_Tending,			//Bent over somebody who's lying or sitting.
+	WV_Tending,			//Bent over somebody who's lying or sitting, or over what grows.
 
 	WV_Max,
 };

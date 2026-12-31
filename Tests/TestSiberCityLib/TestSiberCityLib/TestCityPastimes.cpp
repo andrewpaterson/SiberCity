@@ -24,6 +24,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityOutdoors.h"
+#include "SiberCityLib/OutdoorSpots.h"
+#include "SiberCityLib/WorkMovements.h"
+#include "SiberCityLib/WorkTables.h"
 #include "SiberCityLib/Playthings.h"
 #include "SiberCityLib/Props.h"
 #include "TestLib/Assert.h"
@@ -278,6 +282,77 @@ static void TestPlaying(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// People see to what grows near their homes by daylight, bent over it, and park keepers to what's round their posts.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGardening(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityHomes*				pcHomes;
+	SPost*					psPost;
+	uint32					uiSpot;
+	uint16					uiWho;
+	uint16					uiTask;
+	int32					iMinute;
+	int32					iPlants;
+	int32					iKeepers;
+	int32					iGardened;
+	int32					iKept;
+	int32					iWrong;
+	int32					iFar;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcHomes = pSimulation->GetHomes();
+	iPlants = 0;
+	for (uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindTaskSpot(pcHomes->GetOutdoors(), PTA_Garden, uiSpot))
+	{
+		iPlants++;
+	}
+	iKeepers = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psPost = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetWork()->GetOf(uiWho) : NULL;
+		if ((psPost != NULL) && (psPost->uiTask == PTA_KeepPark))
+		{
+			iKeepers++;
+			AssertString("a park keeper", pcPeople->GetWorkOf(pcPeople->GetPerson(uiWho)->uiPost)->szName);
+		}
+	}
+	iGardened = 0;
+	iKept = 0;
+	iWrong = 0;
+	iFar = 0;
+	for (iMinute = 0; iMinute < PASTIMES_MINUTES; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			uiTask = pcPeople->GetTaskOf(uiWho);
+			if (((uiTask != PTA_Garden) && (uiTask != PTA_KeepPark)) || (pcPeople->GetMovementAtWork(uiWho) != WV_Tending))
+			{
+				continue;
+			}
+			uiSpot = pcPeople->GetSpots()->FindOf(uiWho);
+			iGardened += (uiTask == PTA_Garden) ? 1 : 0;
+			iKept += (uiTask == PTA_KeepPark) ? 1 : 0;
+			iWrong += ((uiSpot == HOME_SPOTS_NONE) || !IsTended(pcPeople->GetSpot(uiSpot)->uiProp)) ? 1 : 0;
+			iFar += ((uiTask == PTA_KeepPark) && (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetWork()->GetOf(uiWho)->sPlace)) > KEEPER_ROUND + 1)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iPlants), " plants to see to, ", IntToString(iGardened), " minutes gardened, and ", IntToString(iKept), " by ", IntToString(iKeepers), " park keepers, ", IntToString(iWrong), " of them all with nothing to see to", NULL);
+	AssertTrue(iPlants > 50);
+	AssertTrue(iKeepers > 0);
+	AssertTrue(iGardened > 100);
+	AssertTrue(iKept > iKeepers * 60);
+	AssertTrue(iWrong * 20 <= iGardened + iKept);
+	AssertInt(0, iFar);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -293,6 +368,7 @@ void TestCityPastimes(void)
 	TestPlayMoments();
 	TestChess(&cCity);
 	TestPlaying(&cCity);
+	TestGardening(&cCity);
 	cCity.Kill();
 
 	ObjectsKill(false);

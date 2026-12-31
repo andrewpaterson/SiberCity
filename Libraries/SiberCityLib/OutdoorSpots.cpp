@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define THING_REACH		3		//Fine cells before it that someone can use it from.
 #define PLAY_AMOUNT		60		//Of the boredom of whoever plays on something.
+#define TEND_AMOUNT		45		//Of the boredom of whoever sees to a plant.
 #define SUBWAY_NEAR		10		//Game cells each way.
 #define QUARTERS		4		//In a fine cell.
 #define CELL_QUARTERS	(PATTERN_SIZE * QUARTERS)
@@ -127,6 +128,10 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 				if ((uiProp == PR_ChessTable) && (pasDest->NumElements() == uiBefore + 1))
 				{
 					pasDest->RemoveTail();		//Nobody plays alone.
+				}
+				if (IsTended(uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+				{
+					AddPlant(pasDest, uiProp, GetPropTurn(psProp), sCorner);
 				}
 				if ((FindPlaything(uiProp) != NULL) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 				{
@@ -230,6 +235,39 @@ static SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32
 	default:		sAt.Init(iOut, CELL_QUARTERS - iAlong);						break;
 	}
 	return SInt32Vec3(sHome.x * WALK_UNITS + sAt.x * WALK_UNITS / QUARTERS, sHome.y * WALK_UNITS + sAt.y * WALK_UNITS / QUARTERS, sHome.z * WALK_UNITS + iHigh * WALK_UNITS / QUARTERS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever sees to it stands: on the first side of it that there's room by, from its front.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::AddPlant(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiProp, uint8 uiTurn, SInt32Vec3 sCorner)
+{
+	SRoomSpot	sSpot;
+	SInt32Vec2	sStand;
+	SInt32Vec2	sSize;
+	ECitySide	eBack;		//The side of it that's away from them.
+	uint8		ui;
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	for (ui = 0; ui < CS_Max; ui++)
+	{
+		eBack = (ECitySide)((uiTurn + ui) & (CS_Max - 1));
+		if (FindStand(GetWalkFine(GetOnThing(sCorner, sSize, (uint8)eBack, 0, (!IsAlongX(eBack) ? sSize.y : sSize.x) * 4 + 2, 0)), GetOppositeSide(eBack), &sStand))
+		{
+			InitSpot(&sSpot, CITY_NONE, uiProp, SU_Stand);
+			SetSpotNeed(&sSpot, PTA_Garden, CN_Fun, TEND_AMOUNT);
+			sSpot.sPlace = MakeCityPlace(sStand, 0);
+			sSpot.sBody = GetFineMiddle(sStand, mpcPaths->GetRoom()->GetSurface(sStand.x, sStand.y));
+			sSpot.uiAt = AT_Here;
+			sSpot.uiFacing = (uint8)eBack;
+			sSpot.uiBodyFacing = (uint8)GetOppositeSide(eBack);
+			pasDest->Add(&sSpot);
+			return;
+		}
+	}
 }
 
 
@@ -473,6 +511,14 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 	}
 	return false;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What grows that somebody can see to from the ground beside it: not a tree, and not a hedge that's dead.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsTended(uint16 uiProp) { return (uiProp == PR_FlowerBed) || (uiProp == PR_Planter) || (IsHedge(uiProp) && !IsDeadHedge(uiProp)); }
 
 
 //////////////////////////////////////////////////////////////////////////

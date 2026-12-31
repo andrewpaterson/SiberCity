@@ -72,7 +72,7 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		return;
 	case MW_Employer:
 		uiTask = GetWork()->GetOf(uiWho)->uiTask;
-		if (GetHurt()->IsMedicsPost(GetPerson(uiWho)->uiPost) || (uiTask == PTA_DriveBus) || IsStationTask(uiTask))
+		if (GetHurt()->IsMedicsPost(GetPerson(uiWho)->uiPost) || (uiTask == PTA_DriveBus) || (uiTask == PTA_KeepPark) || IsStationTask(uiTask))
 		{
 			mcMoney.PayCity(-iMoney);
 			return;

@@ -114,6 +114,8 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_SitOutside,	"Sitting on a bench",				"On the way to sit on a bench"},
 	{PTA_Stroll,		"Out for a walk",					NULL},
 	{PTA_PlayChess,		"Playing chess",					"On the way to a game of chess"},
+	{PTA_Garden,		"Gardening",						"On the way to do some gardening"},
+	{PTA_KeepPark,		"Seeing to the park",				"On the way to the park"},
 	{PTA_PlayOn,		"Playing in a playground",			"On the way to a playground"},
 	{PTA_PlayOutside,	"Playing outside",					"On the way to play outside"},
 	{PTA_Part,			"Breaking up ~'s fight",			"On the way to break up ~'s fight"},
@@ -735,7 +737,7 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	{
 		cJob.Add((psPost->uiWage == 0) ? "Goes to the " : (bStreet ? "Works in the " : "Works at the "));
 	}
-	cJob.AddLink(bStreet ? "street" : gaszWorkplaces[pcPeople->GetParts()->pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse], RL_Post, uiWho);
+	cJob.AddLink((psPost->uiTask == PTA_KeepPark) ? "park" : bStreet ? "street" : gaszWorkplaces[pcPeople->GetParts()->pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse], RL_Post, uiWho);
 	iFrom = psPost->sHours.uiFrom;
 	iTo = psPost->sHours.uiTo;
 	iWage = psPost->uiWage;
