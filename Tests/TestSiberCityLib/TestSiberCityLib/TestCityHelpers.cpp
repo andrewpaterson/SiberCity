@@ -132,6 +132,23 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of an area's rows, over colours and depths of its size.
+//
+//////////////////////////////////////////////////////////////////////////
+void InitTestRows(SAreaRows* psRows, CCityArea* pcArea, uint32* puiColours, int32* piDepths)
+{
+	psRows->puiColours = puiColours;
+	psRows->piDepths = piDepths;
+	psRows->piMoved = NULL;
+	psRows->iWidth = pcArea->GetWidth();
+	psRows->iTop = 0;
+	psRows->iEnd = pcArea->GetHeight();
+	psRows->bBlueFirst = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same area made by drawing the store's pictures one on another,
 // every column of the city in turn.
 //

@@ -153,6 +153,7 @@ bool CTreeWindow::MakeInput(CNativeInput* pcNativeInput)
 	szDirectory.Append(TREE_WINDOW_INPUT);
 	bResult = mpInput->Read(szDirectory.Text());
 	szDirectory.Kill();
+	//noinspection DuplicatedCode: each app makes its own input, with the devices it takes.
 	mpInput->AddNativeInput(pcNativeInput);
 	mpInputSource = OTMalloc<CWindowInputSource>(mpInput);
 	mcComponentInput.Init(&mpInputSource, &mpWindow);
@@ -509,6 +510,7 @@ void CTreeWindow::SavePicture(void)
 // The root holds the window while it runs on the host's window factory and input.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: SiberCity's window's: each app is rooted while it runs, and they share no base.
 bool RunTreeWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, STreeDrawing* psDrawing)
 {
 	Ptr<CTreeWindow>	pWindow;

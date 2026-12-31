@@ -137,13 +137,7 @@ static void CheckArrowsHidden(CWindArrows* pcArrows, CCityArea* pcArea)
 			*auiColours.Get(ui) = 0;
 			*aiDepths.Get(ui) = (iNear == 1) ? 2 * TEST_ARROWS_CELLS * TRAFFIC_CELL : -1;
 		}
-		sRows.puiColours = auiColours.GetData();
-		sRows.piDepths = aiDepths.GetData();
-		sRows.piMoved = NULL;
-		sRows.iWidth = pcArea->GetWidth();
-		sRows.iTop = 0;
-		sRows.iEnd = pcArea->GetHeight();
-		sRows.bBlueFirst = false;
+		InitTestRows(&sRows, pcArea, auiColours.GetData(), aiDepths.GetData());
 		pcArrows->DrawRows(&sRows, pcArea->GetGlow());
 		iDrawn = 0;
 		for (ui = 0; ui < auiColours.NumElements(); ui++)

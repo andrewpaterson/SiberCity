@@ -73,6 +73,7 @@ void	InitTestGround(STestGround* psGround);
 void	KillTestGround(STestGround* psGround);
 void	FillTestGround(CCityGrid* pcGrid);
 
+void	InitTestRows(SAreaRows* psRows, CCityArea* pcArea, uint32* puiColours, int32* piDepths);
 void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CColourPicture* pcDest);
 int32	CountDifferentPixels(Ptr<CCityArea> pArea, CColourPicture* pcExpected);
 void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
