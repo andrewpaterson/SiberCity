@@ -330,7 +330,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		AssertTrue((pcPeople->FindShotBy(uiWho) != NULL) || !pcPeople->GetPeopleShown()->IsFlashing(uiWho));
 		for (uiHurt = 0; uiHurt < pcPeople->NumShotsFired(); uiHurt++)
 		{
-			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShotFired(uiHurt)->uiTick <= TICKS_IN_MINUTE);
+			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShotFired(uiHurt)->uiTick <= SIMULATION_TICKS_IN_SECOND);
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(iShots), " who shot at somebody in the street ", IntToString(iShot), " were hit in all, ", IntToString(iFrightened), " ran or got down, and there were ", IntToString(iMarks), " marks of it", NULL);

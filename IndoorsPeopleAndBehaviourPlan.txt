@@ -389,13 +389,18 @@ What the code is like now:
   all new files there.
 - `CCitySimulation` holds `SCityPerson`, with a home, a place of work, two times and a way, in four states. It's the
   PC's and only reads the city.
-- The clock is there: 20 ticks a second, and a minute of the city is 20 ticks, so a day takes 24 minutes to watch.
+- The clock is there: 20 ticks a second, and a minute of the city is 30 ticks, so a day takes 36 minutes to watch (it was
+  20 ticks and 24 minutes until 2026-12-31).
 - `CFootPaths` finds ways over pavements, alleys and crossings only: one level, with no doors, stairs or rooms.
 - `CAreaMovers` draws each person as one of 30 whole pictures.
 
 The clock (you, 2026-12-25): a minute of the city stays a second. Acts in view are played at walking speed and take the
 city's time that they take, as walking does now, so a meal of 20 minutes is seen for 20 seconds. Journeys are long in
 the city's time, which is why buses and the railway matter.
+
+The clock (you, 2026-12-31): a minute of the city is a second and a half, 30 ticks. What takes up to 35 minutes, like eating
+or being served, is as long to watch as it was, so a meal of 20 minutes is over in 13 or 14 by the clock. How often people
+need the toilet keeps to what's watched too, but not the babies'. Sleep, work and hunger keep to the clock.
 
 Where the files go (you, 2026-12-25): in ProceduralLib, in filters under Source by what they are, as
 `Source\Behaviour\Creature\` and under it one for each thing, with the classes named to match. As I read it:

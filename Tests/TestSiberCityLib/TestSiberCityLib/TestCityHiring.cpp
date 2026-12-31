@@ -31,7 +31,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define HIRING_PEOPLE		2000
 #define HIRING_AT_ONE		2		//In a week, at one place,
-#define HIRING_FAR_MOVED	150		//They look for a home within 120 along the streets, and this is only reckoned.
+#define HIRING_FAR_MOVED	120		//Along the streets from a home they move to, for whoever walks fastest.
 #define HIRING_FAR			190		//and no more minutes from home than this.  It's 180, but for what's lost when it's kept as a part of what it was reckoned to be.
 
 
@@ -63,15 +63,18 @@ static int32 CountPostsAt(CCityBehaviour* pcPeople, uint16 uiArea, uint16 uiPost
 //////////////////////////////////////////////////////////////////////////
 static bool HasNewPost(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPosts, uint16 uiWho, bool bAlone, uint16 uiHome, int32* piFar)
 {
-	SPlace	sHome;
-	uint16	uiOther;
+	const SCityParts*	psParts;
+	SPlace				sHome;
+	uint16				uiOther;
 
 	pcPeople->FindDwellingPlace(uiHome, &sHome);
 	for (uiOther = bAlone ? uiWho : pcPeople->GetHouseholdOf(uiWho)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = bAlone ? (uint16)BEHAVIOUR_NONE : pcPeople->GetHouseholds()->GetNext(uiOther))
 	{
 		if ((pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (*pauiPosts->Get(uiOther) == BEHAVIOUR_NONE))
 		{
-			*piFar = pcPeople->GetDistance(uiOther, sHome, pcPeople->GetPost(pcPeople->GetPerson(uiOther)->uiPost)->sPlace);
+			psParts = pcPeople->GetParts();
+			psParts->pcPaths->Measure(psParts->pcWays->GetStreetCell(pcPeople->GetPost(pcPeople->GetPerson(uiOther)->uiPost)->sPlace));
+			*piFar = psParts->pcPaths->GetMeasured(psParts->pcWays->GetStreetCell(sHome)) * PATTERN_SIZE * WALK_UNITS / (PACE_FASTEST * TICKS_IN_MINUTE);
 			return true;
 		}
 	}

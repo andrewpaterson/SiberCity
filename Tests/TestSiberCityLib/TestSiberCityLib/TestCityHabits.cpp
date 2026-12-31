@@ -94,7 +94,7 @@ static void TestHabitsOfOne(uint16 uiWho, bool bChild, bool bStraight, bool bFed
 		{
 			aiTimes[sHabit.uiHabit]++;
 			AssertInt(0, sHabit.iInto);
-			AssertTrue((sHabit.iTicks >= 2 * TICKS_IN_MINUTE) && (sHabit.iTicks <= 6 * TICKS_IN_MINUTE));
+			AssertTrue((sHabit.iTicks >= 2 * SIMULATION_TICKS_IN_SECOND) && (sHabit.iTicks <= 6 * SIMULATION_TICKS_IN_SECOND));
 		}
 		if ((sHabit.uiHabit != uiWas) && (sHabit.uiHabit == SH_Look))
 		{

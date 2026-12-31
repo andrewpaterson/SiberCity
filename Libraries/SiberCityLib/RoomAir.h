@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __ROOM_AIR_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Int32Vec3.h"
+#include "ProceduralLib/BehaviourWorld.h"
 #include "CityFormat.h"
 
 
@@ -35,7 +36,7 @@ class CObjectWriter;
 #define AIR_NONE			UINT32_MAX
 #define PERSON_HEAT			0.12f		//What somebody gives off in a minute, in degrees of a game cell's air.
 #define AIR_OUTSIDE_DEGREES	24.0f		//Always.
-#define AIR_PARTS			20			//Ticks in which all of it is worked out once: a minute of the city's.
+#define AIR_PARTS			TICKS_IN_MINUTE	//In which all of it is worked out once.
 
 
 //Some of a room: what of it is in one of those squares.

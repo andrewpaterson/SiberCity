@@ -35,7 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUS_FROM_LEAST		10		//Game cells before their stop that one from the depot comes onto the line,
 #define BUS_FROM_MOST		120
 #define BUS_FROM_STEP		2
-#define BUS_CELLS_MINUTE	2		//That a bus goes in a minute, with its stops.
+#define BUS_CELLS_MINUTE	3		//That a bus goes in a minute, with its stops.
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -129,12 +129,12 @@ static void TestRunning(CCityMaker* pcMaker)
 			LookAtRunner(pcPeople, uiWho, &sRunning, auiRun.Get(uiWho), auiSeen.Get(uiWho));
 		}
 	}
-	gcLogger.Info2("Somebody late ran for ", IntToString(sRunning.iLate / TICKS_IN_MINUTE), " seconds and somebody jogging for ", IntToString(sRunning.iJogging / TICKS_IN_MINUTE), ", on ", IntToString(sRunning.iJogs), " jogs.  The longest was ", IntToString(sRunning.iLongest / TICKS_IN_MINUTE), ", and ", IntToString(sRunning.iRested), " ran again after a rest", NULL);
+	gcLogger.Info2("Somebody late ran for ", IntToString(sRunning.iLate / SIMULATION_TICKS_IN_SECOND), " seconds and somebody jogging for ", IntToString(sRunning.iJogging / SIMULATION_TICKS_IN_SECOND), ", on ", IntToString(sRunning.iJogs), " jogs.  The longest was ", IntToString(sRunning.iLongest / SIMULATION_TICKS_IN_SECOND), ", and ", IntToString(sRunning.iRested), " ran again after a rest", NULL);
 	AssertTrue(sRunning.iLate > 1000);
 	AssertTrue(sRunning.iJogging > 100);
 	AssertTrue(sRunning.iJogs > 5);
 	AssertTrue(sRunning.iRested > 20);
-	AssertTrue(sRunning.iLongest <= RUNNING_MOST * TICKS_IN_MINUTE);
+	AssertTrue(sRunning.iLongest <= RUNNING_MOST * SIMULATION_TICKS_IN_SECOND);
 	AssertInt(0, sRunning.iIndoors);
 	AssertInt(0, sRunning.iPuffed);
 	AssertInt(0, sRunning.iTooMuch);

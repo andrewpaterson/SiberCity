@@ -35,9 +35,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHTS_MOST			9					//for as many as FIGHTS_PEOPLE.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
 #define FIGHTS_STARTED		2					//and between those that are begun in its streets.
-#define FIGHT_TICKS_LEAST	(8 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it, up to four seconds late but for the odd one,
-#define FIGHT_TICKS_MOST	(15 * 20)
-#define FIGHT_ROAD_LONGEST	(5 * 20)			//and as anybody's in the road for in one.
+#define FIGHT_TICKS_LEAST	(8 * SIMULATION_TICKS_IN_SECOND)			//As long as a fight's watched for, which begins once they've both stopped for it, up to four seconds late but for the odd one,
+#define FIGHT_TICKS_MOST	(15 * SIMULATION_TICKS_IN_SECOND)
+#define FIGHT_ROAD_LONGEST	(5 * SIMULATION_TICKS_IN_SECOND)			//and as anybody's in the road for in one.
 #define FIGHT_NEAREST		(WALK_UNITS / 2)	//Two who fight aren't in each other.
 #define FIGHT_FURTHEST		(TRAFFIC_CELL)		//They're no further apart than this once they've come together.
 #define FIGHT_JUMP			48					//As far as either gets in a tick.
@@ -116,8 +116,8 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 		{
 			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->IsFighting(uiWho))
 			{
-				*piShort += ((*auiBegan.Get(uiWho) < 10) && (*auiArmed.Get(uiWho) == 0)) ? 1 : 0;
-				*piLong += (*auiBegan.Get(uiWho) > 15) ? 1 : 0;
+				*piShort += ((*auiBegan.Get(uiWho) < FIGHT_LEAST - 1) && (*auiArmed.Get(uiWho) == 0)) ? 1 : 0;
+				*piLong += (*auiBegan.Get(uiWho) > FIGHT_MOST) ? 1 : 0;
 				*auiBegan.Get(uiWho) = 0;
 			}
 		}
@@ -131,7 +131,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There are 3 to 7 a day for each 2,000 people, and some more in a city's first days, of 10 to 15 minutes each.  Hardly any go on
+// There are 3 to 7 a day for each 2,000 people, and some more in a city's first days, of 7 to 10 minutes each.  Hardly any go on
 // when somebody's got away, and only one with a weapon is over sooner.  One city may have four times as many as another, so it's four together.
 //
 //////////////////////////////////////////////////////////////////////////

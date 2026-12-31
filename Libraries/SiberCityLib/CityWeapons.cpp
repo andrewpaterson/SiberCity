@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
+#include "CitySimulation.h"
 #include "TableRows.h"
 #include "Valuables.h"
 
@@ -460,7 +461,7 @@ void CCityBehaviour::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PassShotsFired(void)
 {
-	while ((masShotsFired.NumElements() > 0) && (muiTicks - masShotsFired.Get(0)->uiTick > TICKS_IN_MINUTE))
+	while ((masShotsFired.NumElements() > 0) && (muiTicks - masShotsFired.Get(0)->uiTick > SIMULATION_TICKS_IN_SECOND))
 	{
 		masShotsFired.RemoveAt(0);
 	}

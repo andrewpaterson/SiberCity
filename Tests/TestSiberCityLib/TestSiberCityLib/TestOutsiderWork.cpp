@@ -112,9 +112,9 @@ static void TestCradleRounds(COutsiderWork* pcWork)
 		}
 		iWas = 0;
 		iMost = 0;
-		for (iTick = 6 * 60 * 20; iTick < 18 * 60 * 20; iTick++)
+		for (iTick = 6 * 60 * TICKS_IN_MINUTE; iTick < 18 * 60 * TICKS_IN_MINUTE; iTick++)
 		{
-			iDown = pcWork->GetDown(ui, iDay, iTick / 20, iTick % 20, &bMoving);
+			iDown = pcWork->GetDown(ui, iDay, iTick / TICKS_IN_MINUTE, iTick % TICKS_IN_MINUTE, &bMoving);
 			iWrong += (abs(iDown - iWas) <= 2 * PATTERN_SIZE * WALK_UNITS / 40) ? 0 : 1;
 			iWrong += (bMoving || (iDown % (2 * PATTERN_SIZE * WALK_UNITS) == 0)) ? 0 : 1;
 			iMost = (iDown > iMost) ? iDown : iMost;

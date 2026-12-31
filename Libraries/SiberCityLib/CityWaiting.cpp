@@ -120,7 +120,6 @@ bool CCityBehaviour::IsOnGuard(uint16 uiWho)
 bool CCityBehaviour::IsNearlyFedUp(uint16 uiWho)
 {
 	const STaskStep*	psStep;
-	uint16				uiGone;
 
 	if (mcWalkers.IsWalking(uiWho))
 	{
@@ -131,8 +130,7 @@ bool CCityBehaviour::IsNearlyFedUp(uint16 uiWho)
 	{
 		return false;
 	}
-	uiGone = GetMinutesAt(uiWho);
-	return (uint32)uiGone * WAITED_LONG >= (uint32)psStep->uiMinutes * (WAITED_LONG - 1);
+	return (int32)GetMinutesAt(uiWho) * TICKS_IN_MINUTE * WAITED_LONG >= GetStepTicks(psStep) * (WAITED_LONG - 1);
 }
 
 

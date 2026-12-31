@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
+#include "CitySimulation.h"
 
 
 #define BREATH_TIRED		160			//Of a need's 255: whoever's as tired or as hungry has less.
@@ -61,7 +62,7 @@ uint16 CCityBehaviour::GetBreathMost(uint16 uiWho)
 	{
 		return 0;
 	}
-	iMost = gauiBreathSeconds[psCreature->uiAge] * TICKS_IN_MINUTE * BREATH_RUN;
+	iMost = gauiBreathSeconds[psCreature->uiAge] * SIMULATION_TICKS_IN_SECOND * BREATH_RUN;
 	iMost = (GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) ? iMost * 5 / 4 : iMost;
 	iMost = (psCreature->auiLevels[CN_Tiredness] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
 	iMost = (psCreature->auiLevels[CN_Hunger] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;

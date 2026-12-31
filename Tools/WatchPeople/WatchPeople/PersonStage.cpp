@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STAGE_RESTS			((size)-1)
 #define STAGE_REST_TICKS	20		//Between one time through a task and the next.
 #define STAGE_GO_FAR		(3 * PATTERN_SIZE * WALK_UNITS)	//That's as far as anywhere is, or twice it at a run.
-#define STAGE_LEAST_TICKS	20		//A minute of the city's, which is the least that can be seen of a step.
+#define STAGE_LEAST_TICKS	STEP_BRIEF_TICKS	//The least that can be seen of a step.
 #define STAGE_MOST_TICKS	100		//And all that's shown of one that takes hours.
 #define STAGE_STOOD			2000	//Ticks that whoever waits has stood for already.
 #define STAGE_HABIT_ROUND	120		//Ticks from one time that a habit is shown to the next,
@@ -312,7 +312,7 @@ void CPersonStage::BeginStep(void)
 		PlaceSeat(muiStep + 1, miTicks * iPace);
 		return;
 	}
-	miTicks = Greater(STAGE_LEAST_TICKS, Lesser(psStep->uiMinutes * TICKS_IN_MINUTE, STAGE_MOST_TICKS));
+	miTicks = Greater(STAGE_LEAST_TICKS, Lesser(GetStepTicks(psStep), STAGE_MOST_TICKS));
 	if (!mbSeat)
 	{
 		PlaceSeat(muiStep, 0);
@@ -648,6 +648,7 @@ void CPersonStage::ShowSmoke(uint8* puiPose)
 void CPersonStage::AppendStep(CChars* pszDest)
 {
 	const STaskStep*	psStep;
+	int32				iMinutes;
 
 	if (msAct.uiKind != AK_Task)
 	{
@@ -660,9 +661,10 @@ void CPersonStage::AppendStep(CChars* pszDest)
 		return;
 	}
 	pszDest->Append("step ")->Append((int32)muiStep + 1)->Append(": ")->Append(GetTaskActName(psStep->uiAct));
-	if (psStep->uiMinutes != 0)
+	iMinutes = (GetStepTicks(psStep) + TICKS_IN_MINUTE - 1) / TICKS_IN_MINUTE;
+	if (iMinutes != 0)
 	{
-		pszDest->Append(", ")->Append((int32)psStep->uiMinutes)->Append((psStep->uiMinutes == 1) ? " minute in the city" : " minutes in the city");
+		pszDest->Append(", ")->Append(iMinutes)->Append((iMinutes == 1) ? " minute in the city" : " minutes in the city");
 	}
 }
 

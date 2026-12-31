@@ -623,7 +623,7 @@ void TestSimulationSame(void)
 	AssertTrue(pcFirst->NumOut() > 10);
 	AssertTrue(pcFirst->NumAtPosts() > 10);
 
-	for (i = 0; i < 1500; i++)
+	for (i = 0; i < 75 * TICKS_IN_MINUTE; i++)
 	{
 		apSimulations[0]->Tick();
 		apSimulations[1]->Tick();
