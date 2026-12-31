@@ -603,7 +603,7 @@ void CPeoplePictures::LightFrom(SPersonPicture* psDest, SInt32Vec2 sArc, int32 i
 			iLight = 100 - ((x - sArc.x) * (x - sArc.x) + (y - sArc.y) * (y - sArc.y)) * 100 / (iFar * iFar);
 			if ((sColour != COLOUR_CLEAR) && (sColour != PERSON_OUTLINE_COLOUR) && (iLight > 0))
 			{
-				psDest->cColours.Set(x, y, MixColour(GetColour(ARC_COLOUR) & 0x00ffffff | ((uint32)(iLight * ARC_MOST / 100) << 24), ScaleColour(sColour, 100 + iLight / 2, 100)));
+				psDest->cColours.Set(x, y, MixColour((GetColour(ARC_COLOUR) & 0x00ffffff) | ((uint32)(iLight * ARC_MOST / 100) << 24), ScaleColour(sColour, 100 + iLight / 2, 100)));
 			}
 		}
 	}

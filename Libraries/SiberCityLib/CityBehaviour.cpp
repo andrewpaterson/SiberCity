@@ -154,8 +154,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masStolenCars.Init();
 	masFamilies.Init();
 	masProtected.Init();
-	masShotMarks.Init();
-	masShotsFired.Init();
+	mcShots.Init(this);
 	masFalls.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
@@ -240,8 +239,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SAirErrand>, masAirErrands);
 	U_Unknown(CArrayTemplate<uint16>, mauiRoomOf);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
-	U_Unknown(CArrayTemplate<SShotMark>, masShotMarks);
-	U_Unknown(CArrayTemplate<SShotFired>, masShotsFired);
+	U_Unknown(CCityShots, mcShots);
 	U_Unknown(CArrayTemplate<SFall>, masFalls);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
@@ -284,8 +282,7 @@ void CCityBehaviour::Free(void)
 	masProtected.Kill();
 	masFamilies.Kill();
 	masFalls.Kill();
-	masShotsFired.Kill();
-	masShotMarks.Kill();
+	mcShots.Kill();
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
@@ -347,7 +344,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masStolenCars.Write(pcFile));
 	ReturnOnFalse(masFamilies.Write(pcFile));
 	ReturnOnFalse(masProtected.Write(pcFile));
-	ReturnOnFalse(masShotMarks.Write(pcFile));
+	ReturnOnFalse(mcShots.Write(pcFile));
 	ReturnOnFalse(mcWindows.Write(pcFile));
 	ReturnOnFalse(mcFans.Write(pcFile));
 	ReturnOnFalse(mcAir.Write(pcFile));
@@ -384,7 +381,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masStolenCars.Read(pcFile));
 	ReturnOnFalse(masFamilies.Read(pcFile));
 	ReturnOnFalse(masProtected.Read(pcFile));
-	ReturnOnFalse(masShotMarks.Read(pcFile));
+	ReturnOnFalse(mcShots.Read(pcFile));
 	ReturnOnFalse(mcWindows.Read(pcFile));
 	ReturnOnFalse(mcFans.Read(pcFile));
 	ReturnOnFalse(mcAir.Read(pcFile));
@@ -509,6 +506,7 @@ CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
+CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
@@ -867,7 +865,7 @@ void CCityBehaviour::NextMinute(void)
 	LendCars();
 	StockShops();
 	PassStolenCars();
-	PassShotMarks();
+	mcShots.NextMinute();
 	PassProtection();
 	PassFates();
 	PassEmptyPosts();
@@ -924,7 +922,7 @@ void CCityBehaviour::Tick(void)
 	}
 	muiTicks++;
 	mcStanding.SetTick(muiTicks);
-	PassShotsFired();
+	mcShots.Tick();
 	PassFightsSeen();
 	PassLifts();
 	PassChildren();

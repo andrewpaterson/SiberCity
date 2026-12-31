@@ -1092,7 +1092,7 @@ bool CPeopleShown::IsFlashing(uint16 uiWho)
 	SShotFired*	psShot;
 	uint32		uiSince;
 
-	psShot = mpcPeople->FindShotBy(uiWho);
+	psShot = mpcPeople->GetShots()->FindBy(uiWho);
 	if (psShot == NULL)
 	{
 		return false;

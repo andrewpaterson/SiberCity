@@ -32,13 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define BEATEN_BADLY		35		//Of 100 who come off worse in a fight.
-#define SHOT_FAR			16		//Cells: no gun reaches further.
-#define SHOT_BY_THEM		3		//Fine cells from each of them that aren't looked at.
-#define CHEST_HIGH			6		//The same, over their feet.
-#define SHOT_PAST			96		//The same: how much further a shot goes that hits nobody.
-#define SHOTS_SPREAD		3		//The same: how far from each other those of an automatic hit.
-#define SHOT_MARK_DAYS		5		//Until they're mended.
-#define SHOT_MARKS_MOST		400		//In all of the city: the oldest are mended sooner if there'd be more.
 #define ARMED_OF			1000	//What SArmedTerms' chances are out of.
 #define ARMED_RICH			3		//The rung of the ladder of homes from which somebody's rich.
 #define ARMED_ROBBED		2		//Things stolen from a shop, for whoever minds their own to want a gun.
@@ -283,218 +276,19 @@ uint8 CCityBehaviour::GetBeatenOf(void) { return BEATEN_BADLY; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Cells in a straight line.  More than any gun reaches if they aren't both on the same storey, or out of doors.
+// What they're shot with, and what it leaves.  Nobody sees what happens before the city is shown.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetShotFar(uint16 uiWho, uint16 uiAt) { return IsWithin(uiWho, uiAt, SHOT_FAR) ? GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPlace(uiAt))) : INT32_MAX; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Where somebody's chest is, in fine cells.  It goes by their place, which is the same whether anybody watches or not.
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec3 CCityBehaviour::GetChest(uint16 uiWho)
-{
-	SInt32Vec2	sFine;
-
-	sFine = GetPlaceFine(GetPlace(uiWho));
-	return SInt32Vec3(sFine.x, sFine.y, msParts.pcWays->GetFloorHeight(sFine, GetPlaceStorey(GetPlace(uiWho))) / WALK_UNITS + CHEST_HIGH);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The first solid fine cell on the way from one to the other, from so many cells along it to so many, which may be past it.  False if
-// there's none.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int32 iMost, SInt32Vec3* psHit)
-{
-	SInt32Vec3	sAt;
-	int32		iSteps;
-	int32		i;
-
-	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
-	if (iSteps == 0)
-	{
-		return false;
-	}
-	for (i = iFirst; i <= iMost; i++)
-	{
-		sAt.Init(sFrom.x + (sTo.x - sFrom.x) * i / iSteps, sFrom.y + (sTo.y - sFrom.y) * i / iSteps, sFrom.z + (sTo.z - sFrom.z) * i / iSteps);
-		if (msParts.pcCity->mcGrid.HasSolid(sAt.x, sAt.y, sAt.z, 1))
-		{
-			*psHit = sAt;
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether nothing solid's between them.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsShotClear(uint16 uiWho, uint16 uiAt)
-{
-	SInt32Vec3	sFrom;
-	SInt32Vec3	sTo;
-	SInt32Vec3	sHit;
-
-	sFrom = GetChest(uiWho);
-	sTo = GetChest(uiAt);
-	return !FollowShot(sFrom, sTo, SHOT_BY_THEM, Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) - SHOT_BY_THEM, &sHit);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// On whatever solid's between them, or behind whoever it was meant for.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots)
-{
-	SInt32Vec3	sFrom;
-	SInt32Vec3	sTo;
-	SInt32Vec3	sHit;
-	SShotMark	sMark;
-	uint32		uiSpread;
-	uint16		uiKind;
-	uint8		ui;
-
-	sFrom = GetChest(uiWho);
-	for (ui = 0; ui < uiShots; ui++)
-	{
-		uiSpread = HashMix32(muiSeed + (uint32)muiNow * 31 + uiWho * 977 + ui);
-		sTo = GetChest(uiAt);
-		sTo.x += (ui > 0) ? (int32)(uiSpread % (SHOTS_SPREAD * 2 + 1)) - SHOTS_SPREAD : 0;
-		sTo.y += (ui > 0) ? (int32)(uiSpread / 64 % (SHOTS_SPREAD * 2 + 1)) - SHOTS_SPREAD : 0;
-		if (!FollowShot(sFrom, sTo, SHOT_BY_THEM, Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) + SHOT_PAST, &sHit))
-		{
-			continue;
-		}
-		uiKind = msParts.pcCity->mcGrid.GetPatternKind(sHit.x, sHit.y, sHit.z);
-		sMark.iFineX = sHit.x;
-		sMark.iFineY = sHit.y;
-		sMark.iFineZ = sHit.z;
-		sMark.uiDay = muiDay;
-		sMark.uiGlass = (uint8)((GetFineKind(uiKind)->eClass == FC_Glass) ? 1 : 0);
-		if (abs(sTo.x - sFrom.x) >= abs(sTo.y - sFrom.y))
-		{
-			sMark.uiSide = (uint8)((sTo.x > sFrom.x) ? CS_West : CS_East);
-		}
-		else
-		{
-			sMark.uiSide = (uint8)((sTo.y > sFrom.y) ? CS_North : CS_South);
-		}
-		AddShotMark(&sMark);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The oldest is mended if there'd be too many.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddShotMark(SShotMark* psMark)
-{
-	if (masShotMarks.NumElements() >= SHOT_MARKS_MOST)
-	{
-		masShotMarks.RemoveAt(0);
-	}
-	masShotMarks.Add(psMark);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumShotMarks(void) const { return masShotMarks.NumElements(); }
-SShotMark* CCityBehaviour::GetShotMark(size ui) { return masShotMarks.Get(ui); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whoever owns the wall has it mended.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassShotMarks(void)
-{
-	while ((masShotMarks.NumElements() > 0) && ((uint16)(muiDay - masShotMarks.Get(0)->uiDay) >= SHOT_MARK_DAYS))
-	{
-		masShotMarks.RemoveAt(0);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// It's remembered for as long as there's something of it to see.
-//
-//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetShotFar(uint16 uiWho, uint16 uiAt) { return mcShots.GetFar(uiWho, uiAt); }
+bool CCityBehaviour::IsShotClear(uint16 uiWho, uint16 uiAt) { return mcShots.IsClear(uiWho, uiAt); }
+void CCityBehaviour::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) { mcShots.LeaveMarks(uiWho, uiAt, uiShots); }
 void CCityBehaviour::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
 {
-	SShotFired	sShot;
-
-	if (mbRunningUp)
+	if (!mbRunningUp)
 	{
-		return;
-	}
-	sShot.uiTick = muiTicks;
-	sShot.uiWho = uiWho;
-	sShot.uiAt = uiAt;
-	sShot.uiWeapon = uiWeapon;
-	masShotsFired.Add(&sShot);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassShotsFired(void)
-{
-	while ((masShotsFired.NumElements() > 0) && (muiTicks - masShotsFired.Get(0)->uiTick > SIMULATION_TICKS_IN_SECOND))
-	{
-		masShotsFired.RemoveAt(0);
+		mcShots.Fired(uiWho, uiAt, uiWeapon);
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The last by them, or NULL if they haven't fired in this last minute.
-//
-//////////////////////////////////////////////////////////////////////////
-SShotFired* CCityBehaviour::FindShotBy(uint16 uiWho)
-{
-	size	ui;
-
-	for (ui = masShotsFired.NumElements(); ui > 0; ui--)
-	{
-		if (masShotsFired.Get(ui - 1)->uiWho == uiWho)
-		{
-			return masShotsFired.Get(ui - 1);
-		}
-	}
-	return NULL;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumShotsFired(void) const { return masShotsFired.NumElements(); }
-SShotFired* CCityBehaviour::GetShotFired(size ui) { return masShotsFired.Get(ui); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -506,7 +300,7 @@ uint8 CCityBehaviour::GetInHand(uint16 uiWho)
 {
 	SShotFired*	psShot;
 
-	psShot = FindShotBy(uiWho);
+	psShot = mcShots.FindBy(uiWho);
 	return ((psShot != NULL) && (GetCreature(uiWho)->uiLife == CLF_Well)) ? psShot->uiWeapon : CPersonWorld::GetInHand(uiWho);
 }
 

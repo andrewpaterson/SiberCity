@@ -304,12 +304,12 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		}
 		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
 		uiBefore = pcPeople->NumHurts();
-		AssertTrue(pcPeople->FindShotBy(uiWho) == NULL);
+		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) == NULL);
 		pcPeople->Shoot(uiWho, uiAt);
-		AssertTrue(pcPeople->FindShotBy(uiWho) != NULL);
-		AssertInt(uiAt, pcPeople->FindShotBy(uiWho)->uiAt);
-		AssertInt(WE_Automatic, pcPeople->FindShotBy(uiWho)->uiWeapon);
-		AssertInt(0, (int32)(pcPeople->GetTicks() - pcPeople->FindShotBy(uiWho)->uiTick));
+		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) != NULL);
+		AssertInt(uiAt, pcPeople->GetShots()->FindBy(uiWho)->uiAt);
+		AssertInt(WE_Automatic, pcPeople->GetShots()->FindBy(uiWho)->uiWeapon);
+		AssertInt(0, (int32)(pcPeople->GetTicks() - pcPeople->GetShots()->FindBy(uiWho)->uiTick));
 		AssertInt(WE_Automatic, pcPeople->GetInHand(uiWho));
 		AssertTrue(pcPeople->GetPeopleShown()->IsFlashing(uiWho));
 		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
@@ -325,12 +325,12 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 				iShot++;
 			}
 		}
-		iMarks = Greater(iMarks, (int32)pcPeople->NumShotMarks());
+		iMarks = Greater(iMarks, (int32)pcPeople->GetShots()->NumMarks());
 		TickMinutes(&pSimulation, 20);
-		AssertTrue((pcPeople->FindShotBy(uiWho) != NULL) || !pcPeople->GetPeopleShown()->IsFlashing(uiWho));
-		for (uiHurt = 0; uiHurt < pcPeople->NumShotsFired(); uiHurt++)
+		AssertTrue((pcPeople->GetShots()->FindBy(uiWho) != NULL) || !pcPeople->GetPeopleShown()->IsFlashing(uiWho));
+		for (uiHurt = 0; uiHurt < pcPeople->GetShots()->NumFired(); uiHurt++)
 		{
-			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShotFired(uiHurt)->uiTick <= SIMULATION_TICKS_IN_SECOND);
+			AssertTrue(pcPeople->GetTicks() - pcPeople->GetShots()->GetFired(uiHurt)->uiTick <= SIMULATION_TICKS_IN_SECOND);
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(iShots), " who shot at somebody in the street ", IntToString(iShot), " were hit in all, ", IntToString(iFrightened), " ran or got down, and there were ", IntToString(iMarks), " marks of it", NULL);
@@ -340,11 +340,11 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 	AssertTrue(iFrightened > iShots * 3);
 	AssertTrue(iMarks > iShots);
 	TickMinutes(&pSimulation, (TEST_MARK_DAYS + 1) * MINUTES_IN_DAY);
-	for (uiHurt = 0; uiHurt < pcPeople->NumShotMarks(); uiHurt++)
+	for (uiHurt = 0; uiHurt < pcPeople->GetShots()->NumMarks(); uiHurt++)
 	{
-		AssertTrue((uint16)(pcPeople->GetDay() - pcPeople->GetShotMark(uiHurt)->uiDay) < TEST_MARK_DAYS);
+		AssertTrue((uint16)(pcPeople->GetDay() - pcPeople->GetShots()->GetMark(uiHurt)->uiDay) < TEST_MARK_DAYS);
 	}
-	AssertTrue((int32)pcPeople->NumShotMarks() < iMarks / 2);
+	AssertTrue((int32)pcPeople->GetShots()->NumMarks() < iMarks / 2);
 }
 
 

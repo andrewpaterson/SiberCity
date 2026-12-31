@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMoney.h"
 #include "CityOwners.h"
 #include "CityParts.h"
+#include "CityShots.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
 #include "CityDrives.h"
@@ -440,9 +441,8 @@ protected:
 	CArrayTemplate<SStolenCar>		masStolenCars;
 	CArrayTemplate<SFamily>			masFamilies;
 	CArrayTemplate<SProtected>		masProtected;	//Every shop that a gang's been to.
-	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
-	CArrayTemplate<SShotFired>		masShotsFired;		//The same, of the last minute.  They aren't saved.
-	CArrayTemplate<SFall>			masFalls;			//The same, of whoever's down.
+	CCityShots						mcShots;
+	CArrayTemplate<SFall>			masFalls;			//Of whoever's down.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -596,10 +596,6 @@ public:
 	uint8				GetWeaponWanted(uint16 uiWho);
 	bool				IsWeaponFor(uint16 uiWho, uint8 uiThing);
 	void				AddWeapons(void);
-	SInt32Vec3			GetChest(uint16 uiWho);
-	bool				FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int32 iMost, SInt32Vec3* psHit);
-	void				PassShotMarks(void);
-	void				PassShotsFired(void);
 	void				AddFall(uint16 uiWho);
 	void				PassFalls(void);
 	void				AddWeaponsTo(uint16 uiShop);
@@ -690,12 +686,7 @@ public:
 	size				NumStolenCars(void) const;
 	SStolenCar*			GetStolenCar(size ui);
 	bool				IsInStreet(uint16 uiWho);
-	void				AddShotMark(SShotMark* psMark);
-	size				NumShotMarks(void) const;
-	SShotMark*			GetShotMark(size ui);
-	size				NumShotsFired(void) const;
-	SShotFired*			GetShotFired(size ui);
-	SShotFired*			FindShotBy(uint16 uiWho);
+	CCityShots*			GetShots(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);

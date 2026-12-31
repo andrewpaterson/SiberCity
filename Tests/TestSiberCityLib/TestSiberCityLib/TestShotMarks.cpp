@@ -62,7 +62,7 @@ static void ShootWalls(CCityMaker* pcMaker, CCityBehaviour* pcPeople, bool bGlas
 			continue;
 		}
 		sMark.uiGlass = bGlass ? 1 : 0;
-		pcPeople->AddShotMark(&sMark);
+		pcPeople->GetShots()->AddMark(&sMark);
 		iShots++;
 	}
 	AssertInt(MARKS_ON_WALLS, iShots);
@@ -160,9 +160,9 @@ static void CheckMarksDrawn(CCityMaker* pcMaker, bool bGlass)
 	AssertTrue(iFound > 40);
 	AssertTrue(iMarked > iFound * 10);
 
-	for (ui = 0; ui < pSimulation->GetBehaviour()->NumShotMarks(); ui++)
+	for (ui = 0; ui < pSimulation->GetBehaviour()->GetShots()->NumMarks(); ui++)
 	{
-		pSimulation->GetBehaviour()->GetShotMark(ui)->uiSide = (uint8)GetOppositeSide((ECitySide)pSimulation->GetBehaviour()->GetShotMark(ui)->uiSide);
+		pSimulation->GetBehaviour()->GetShots()->GetMark(ui)->uiSide = (uint8)GetOppositeSide((ECitySide)pSimulation->GetBehaviour()->GetShots()->GetMark(ui)->uiSide);
 	}
 	cMarks.Find(pArea, &pSimulation, NULL);
 	AssertSize(0, cMarks.NumMarks());

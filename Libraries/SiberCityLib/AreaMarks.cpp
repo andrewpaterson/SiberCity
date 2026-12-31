@@ -270,9 +270,9 @@ void CAreaMarks::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CArea
 	}
 	sMiddle = pArea->GetMiddle();
 	iFar = pArea->GetReach() * PATTERN_SIZE;
-	for (ui = 0; ui < pcSimulation->GetBehaviour()->NumShotMarks(); ui++)
+	for (ui = 0; ui < pcSimulation->GetBehaviour()->GetShots()->NumMarks(); ui++)
 	{
-		psShot = pcSimulation->GetBehaviour()->GetShotMark(ui);
+		psShot = pcSimulation->GetBehaviour()->GetShots()->GetMark(ui);
 		if ((abs(psShot->iFineX - sMiddle.x * PATTERN_SIZE) > iFar) || (abs(psShot->iFineY - sMiddle.y * PATTERN_SIZE) > iFar))
 		{
 			continue;

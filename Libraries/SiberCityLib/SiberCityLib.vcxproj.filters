@@ -756,6 +756,9 @@
     <ClCompile Include="CityShopThefts.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
+    <ClCompile Include="CityShots.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
     <ClCompile Include="CityWeapons.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
@@ -1414,6 +1417,9 @@
     </ClInclude>
     <ClInclude Include="CityOwners.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="CityShots.h">
+      <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityGangs.h">
       <Filter>Source\Behaviour\Gangs</Filter>
