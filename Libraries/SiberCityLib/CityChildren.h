@@ -51,6 +51,8 @@ public:
 	bool		TurnTo(uint16 uiVehicle, uint16 uiWho);
 	void		FindFamily(uint16 uiWho, SWant* psWant);
 	bool		HasAlong(uint16 uiWho);
+	bool		IsChildIn(uint16 uiHousehold);
+	uint8		FindToy(uint16 uiWho);
 
 protected:
 	void		PassOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChild);

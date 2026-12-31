@@ -721,6 +721,7 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 		UseSpot(uiWho, uiHome, PAT_Washer, psAt);
 		return true;
 	case PAT_Goods:
+	case PAT_Trolley:
 	case PAT_Shop:
 	case PAT_Till:
 	case PAT_Locker:

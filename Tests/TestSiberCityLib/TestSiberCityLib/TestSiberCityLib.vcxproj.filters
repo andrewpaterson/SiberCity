@@ -156,6 +156,9 @@
     <ClCompile Include="TestCityShops.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityStores.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityView.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

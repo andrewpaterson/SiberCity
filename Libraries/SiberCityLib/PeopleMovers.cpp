@@ -285,6 +285,10 @@ void CPeopleMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, in
 			{
 				AddProp(pArea, &sProp, MakeMover(MVS_Bag, uiWho));
 			}
+			if (pcPeople->GetPeopleShown()->FindTrolley(uiWho, &sPerson, &sProp))
+			{
+				AddProp(pArea, &sProp, MakeMover(MVS_Trolley, uiWho));
+			}
 		}
 	}
 	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)

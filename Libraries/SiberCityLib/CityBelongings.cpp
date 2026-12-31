@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHELF_IN_PAWNSHOP	10		//How many it has when it's been filled up.
 #define SHELF_IN_REPAIRS	14
 #define SHELF_IN_MARKET		24
+#define SHELF_IN_TOYSHOP	20
 #define SHELF_TRIES			6		//For each that's wanting.
 #define SHELF_DEAR			1000	//Of what's worth more than this,
 #define SHELF_DEAR_1_IN		8		//few are to be had.
@@ -96,6 +97,10 @@ bool CCityBelongings::IsFor(uint16 uiWho, uint8 uiThing)
 	if (psValuable->uiWeapon != WE_None)
 	{
 		return mpcPeople->HasHome(uiWho) && mpcPeople->GetWeapons()->IsFor(uiWho, uiThing);
+	}
+	if (IsToy(uiThing) && (!mpcPeople->HasHome(uiWho) || !mpcPeople->GetChildren()->IsChildIn(mpcPeople->GetPerson(uiWho)->uiHousehold)))
+	{
+		return false;
 	}
 	return mpcPeople->HasHome(uiWho) && (mpcPeople->GetHouseholds()->GetDwelling(mpcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : mpcPeople->GetPerson(uiWho)->uiHousehold);
 }
@@ -190,6 +195,44 @@ uint8 CCityBelongings::GetSoldAt(uint16 uiShop)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a shop's of a kind that sells something they'd have, or that whoever they want a present for would.  Whoever only visits the city
+// looks in any.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBelongings::MayHaveFor(uint16 uiWho, uint16 uiShop)
+{
+	uint64	uiHas;
+	uint16	uiHousehold;
+	uint16	uiFor;
+	uint8	uiSold;
+	uint8	uiThing;
+	int32	iMost;
+
+	uiHousehold = mpcPeople->GetPerson(uiWho)->uiHousehold;
+	if ((uiHousehold == BEHAVIOUR_NONE) || !mpcPeople->HasHome(uiWho))
+	{
+		return true;
+	}
+	uiSold = GetSoldAt(uiShop);
+	uiSold |= (((uiSold & SOLD_PAWN) != 0) && mpcPeople->GetCrimes()->IsFence(uiShop)) ? SOLD_CROOKED : 0;
+	uiFor = mpcPeople->GetLending()->FindGiftFor(uiWho);
+	iMost = GetToSpend(uiHousehold, uiFor != BEHAVIOUR_NONE);
+	uiFor = (uiFor != BEHAVIOUR_NONE) ? uiFor : uiWho;
+	uiHousehold = mpcPeople->GetPerson(uiFor)->uiHousehold;
+	uiHas = GetOf(uiHousehold, ITEM_NO_OWNER) | GetOf(uiHousehold, uiFor);
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		if (((GetValuable(uiThing)->uiSold & uiSold) != 0) && IsWanted(uiFor, uiThing, uiHas, iMost))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each shop's, by where they are, and each police station's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -277,10 +320,11 @@ void CCityBelongings::FillShelf(uint32 uiShelf, uint8 uiSold)
 	int32				iTries;
 
 	iWanting = ((uiSold & SOLD_MARKET) != 0) ? SHELF_IN_MARKET : (((uiSold & SOLD_REPAIR) != 0) ? SHELF_IN_REPAIRS : SHELF_IN_PAWNSHOP);
+	iWanting = ((uiSold & SOLD_TOYS) != 0) ? SHELF_IN_TOYSHOP : iWanting;
 	iWanting -= mpcPeople->CountHeld(uiShelf, PIT_Valuable);
 	for (iTries = iWanting * SHELF_TRIES; (iTries > 0) && (iWanting > 0); iTries--)
 	{
-		uiThing = (uint8)mpcPeople->Random(0, VA_PaperFan - 1);
+		uiThing = (uint8)(((uiSold & SOLD_TOYS) != 0) ? mpcPeople->Random(VA_Ball, VA_Bonsai - 1) : mpcPeople->Random(0, VA_PaperFan - 1));
 		psValuable = GetValuable(uiThing);
 		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWorth <= SHELF_DEAR) || (mpcPeople->Random(1, SHELF_DEAR_1_IN) == 1)))
 		{

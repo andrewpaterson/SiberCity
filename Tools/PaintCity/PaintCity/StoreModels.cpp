@@ -293,7 +293,7 @@ static void MakeToyTable(CModels* pcModels)
 	int32			i;
 
 	pcModel = pcModels->Add("toy table");
-	AddLegs(pcModel, .8, .8, 7.2, 7.2, 1.9, gsToyRed);
+	AddLegs(pcModel, .6, .6, 7.4, 7.4, 1.9, gsToyRed, FK_Desk, .9);
 	pcModel->Box(.4, .4, 1.9, 7.6, 7.6, 2.3, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Rgb(76, 116, 84) : gsToyRed; }, FK_Desk);
 	pcModel->Ring(SPoint(4, 4, 2.4), 2.9, gsTin, FK_Air, 24, false, 1);
 	pcModel->Ring(SPoint(4, 4, 2.4), 2.4, gsTin, FK_Air, 24, false, 1);

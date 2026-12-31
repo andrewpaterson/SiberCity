@@ -53,6 +53,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAY_STRENGTH		12				//Of a child playing rather than sitting about.
 #define CHILD_SITS_ONE_IN	3				//Of the times that a child would play.
 #define ALONE_YOUNGER		9				//Years: a child who's younger keeps off by themselves.
+#define TOYS_BY				577u			//Mixes a household with the day, for which toy it is.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -201,7 +202,7 @@ bool CCityChildren::IsSettingOut(uint16 uiWho)
 	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_Shop)
 	{
-		return psStep->uiAt == PAT_Goods;
+		return mpcPeople->GetSteps()->Get(uiWho)->uiStep == 0;
 	}
 	return IsTaskOut(mpcPeople->GetTaskOf(uiWho)) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep == 0) && !mpcPeople->GetWalkers()->Get(uiWho)->bJogs;
 }
@@ -660,5 +661,67 @@ bool CCityChildren::HasAlong(uint16 uiWho)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether any of a household plays with toys.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityChildren::IsChildIn(uint16 uiHousehold)
+{
+	uint16	uiWho;
+
+	for (uiWho = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
+	{
+		if (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a child who's playing on the floor has in its hands, an EValuable: another toy each day, and never one that a brother or a sister has.
+// VALUABLE_NONE if they aren't playing or there's none for them.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityChildren::FindToy(uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	uint64				uiHas;
+	uint16				uiHousehold;
+	uint16				uiOther;
+	uint8				auiToys[VA_Bonsai - VA_Ball];
+	uint8				uiThing;
+	int32				iToys;
+	int32				iBefore;
+
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
+	uiHousehold = mpcPeople->GetPerson(uiWho)->uiHousehold;
+	if ((mpcPeople->GetTaskOf(uiWho) != PTA_PlayOnFloor) || (psStep == NULL) || (psStep->uiAct != TA_Do) || (uiHousehold == BEHAVIOUR_NONE))
+	{
+		return VALUABLE_NONE;
+	}
+	uiHas = mpcPeople->GetBelongings()->Get(uiHousehold);
+	iToys = 0;
+	for (uiThing = VA_Ball; uiThing < VA_Bonsai; uiThing++)
+	{
+		if ((uiHas & ((uint64)1 << uiThing)) != 0)
+		{
+			auiToys[iToys] = uiThing;
+			iToys++;
+		}
+	}
+	iBefore = 0;
+	for (uiOther = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst; (uiOther != uiWho) && (uiOther != BEHAVIOUR_NONE); uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
+	{
+		iBefore += (mpcPeople->GetCreature(uiOther)->uiAge == CAG_Child) ? 1 : 0;
+	}
+	return (iBefore < iToys) ? auiToys[(HashMix32(uiHousehold * TOYS_BY + (uint32)mpcPeople->GetDay()) + iBefore) % iToys] : (uint8)VALUABLE_NONE;
 }
 

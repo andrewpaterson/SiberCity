@@ -318,7 +318,7 @@ bool CCityOwners::IsBig(uint16 uiArea, int32 iPosts)
 		return true;
 	}
 	uiRoom = mpcCity->GetRooms()->GetRoom(mpcCity->GetRooms()->GetHome(psArea->uiHome)->uiFirstRoom)->uiKind;
-	return (iPosts >= BIG_SHOP_POSTS) || (uiRoom == RK_Bank) || (uiRoom == RK_Market) || (uiRoom == RK_Showroom);
+	return (iPosts >= BIG_SHOP_POSTS) || (uiRoom == RK_Bank) || (uiRoom == RK_Market) || (uiRoom == RK_Supermarket) || (uiRoom == RK_Showroom);
 }
 
 

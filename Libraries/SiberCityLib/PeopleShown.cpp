@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BAG_BESIDE			(3 * WALK_UNITS)	//From a medic's feet.
 #define STRETCHER_BEFORE	(6 * WALK_UNITS)	//Its middle, from whoever pushes it.
 #define STRETCHER_HIGH		(6 * WALK_UNITS)	//What's lain on, over the floor.
+#define TROLLEY_BEFORE		(5 * WALK_UNITS)	//The same of a shop's trolley, and how far it is to one side of them while they take something from a shelf.
 #define HELD_APART			32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
 #define STOOD_UNKNOWN		2000	//Ticks, for whoever has nothing to do and has stood for who knows how long.
 #define LEAN_AFTER			80		//Ticks before anybody leans on a wall,
@@ -1069,10 +1070,10 @@ bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they've a stretcher before them, and it isn't in what it came in.
+// Whether they've a stretcher before them, and it isn't in what it came in, or a shop's trolley.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->GetGivenLifts()->HasStretcher(uiWho) && !mpcWalkers->GetDriving()->IsStowed(uiWho); }
+bool CPeopleShown::IsPushing(uint16 uiWho) { return (mpcPeople->GetGivenLifts()->HasStretcher(uiWho) && !mpcWalkers->GetDriving()->IsStowed(uiWho)) || (mpcPeople->GetShops()->GetTrolley(uiWho) != PR_Max); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1085,7 +1086,7 @@ bool CPeopleShown::FindStretcher(uint16 uiPusher, SPropShown* psDest)
 	SPersonShown	sPusher;
 	SInt32Vec2		sStep;
 
-	if (!IsPushing(uiPusher) || !FindShown(uiPusher, &sPusher) || sPusher.bRaised)
+	if (!mpcPeople->GetGivenLifts()->HasStretcher(uiPusher) || mpcWalkers->GetDriving()->IsStowed(uiPusher) || !FindShown(uiPusher, &sPusher) || sPusher.bRaised)
 	{
 		return false;
 	}
@@ -1096,6 +1097,42 @@ bool CPeopleShown::FindStretcher(uint16 uiPusher, SPropShown* psDest)
 	psDest->iStorey = sPusher.iStorey;
 	psDest->uiFacing = sPusher.uiFacing;
 	psDest->uiProp = PR_Stretcher;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The shop's trolley that somebody has with them: before them as they walk, and by their side while they stand at a shelf or pay.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindTrolley(uint16 uiWho, SPersonShown* psPerson, SPropShown* psDest)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sFine;
+	uint16		uiTrolley;
+	uint8		uiSide;
+
+	uiTrolley = mpcPeople->GetShops()->GetTrolley(uiWho);
+	if ((uiTrolley == PR_Max) || psPerson->bRaised)
+	{
+		return false;
+	}
+	uiSide = psPerson->uiFacing;
+	if (!mpcWalkers->IsSeen(uiWho))
+	{
+		uiSide = (uint8)((uiSide + 1) % CS_Max);
+		sStep = GetSideStep((ECitySide)uiSide);
+		sFine.Init((psPerson->sPlace.x + sStep.x * TROLLEY_BEFORE) / WALK_UNITS, (psPerson->sPlace.y + sStep.y * TROLLEY_BEFORE) / WALK_UNITS);
+		uiSide = mpcPeople->GetStanding()->CanStand(MakeCityPlace(sFine, psPerson->iStorey)) ? uiSide : (uint8)GetOppositeSide((ECitySide)uiSide);
+	}
+	sStep = GetSideStep((ECitySide)uiSide);
+	psDest->sPlace = psPerson->sPlace;
+	psDest->sPlace.x += sStep.x * TROLLEY_BEFORE;
+	psDest->sPlace.y += sStep.y * TROLLEY_BEFORE;
+	psDest->iStorey = psPerson->iStorey;
+	psDest->uiFacing = uiSide;
+	psDest->uiProp = uiTrolley;
 	return true;
 }
 
@@ -1220,6 +1257,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	uint32				uiSpot;
 	uint32				uiItem;
 	uint8				uiPose;
+	uint8				uiToy;
 	uint8				uiLegs;
 	bool				bOn;
 
@@ -1246,8 +1284,11 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	if ((uiItem != ITEM_NONE) && !mpcWalkers->GetDriving()->IsStowed(uiWho))
 	{
 		psDest->eCarried = GetThingOf(mpcPeople->GetItems()->GetKind(uiItem), mpcPeople->GetItems()->GetState(uiItem));
-		psDest->eCarried = ((psDest->eCarried == TH_Crate) && mpcPeople->GetRounds()->IsCourier(uiWho)) ? TH_Bag : psDest->eCarried;		//There's no room for a crate on a scooter.
+		psDest->eCarried = ((psDest->eCarried == TH_Crate) && mpcPeople->GetRounds()->IsCourier(uiWho)) ? TH_FoodBox : psDest->eCarried;		//There's no room for a crate on a scooter.
 	}
+	psDest->eCarried = (mpcPeople->GetShops()->GetTrolley(uiWho) != PR_Max) ? TH_None : psDest->eCarried;		//It's in there.
+	uiToy = mpcPeople->GetChildren()->FindToy(uiWho);
+	psDest->eCarried = (uiToy != VALUABLE_NONE) ? (EPersonThing)(TH_ToyBall + uiToy - VA_Ball) : psDest->eCarried;
 	if (mpcPeople->GetTended(uiWho) != BEHAVIOUR_NONE)
 	{
 		psDest->eCarried = TH_BabyHeld;

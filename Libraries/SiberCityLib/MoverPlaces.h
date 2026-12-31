@@ -36,6 +36,7 @@ enum EMoverSort
 	MVS_Vehicle,		//As SCarried numbers them, with a train's parts each for itself.
 	MVS_Lift,			//A glass one.
 	MVS_Cradle,			//That windows are cleaned from.
+	MVS_Trolley,		//By who shops with it.
 };
 
 

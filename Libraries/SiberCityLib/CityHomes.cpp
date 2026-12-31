@@ -410,7 +410,7 @@ bool CCityHomes::SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs)
 	{
 		psSpot->uiAt = CPA_NurseryCot;
 	}
-	return (psSpot->uiAt != PAT_Goods) || (uiRoom == RK_CornerShop) || (uiRoom == RK_Market);
+	return (psSpot->uiAt != PAT_Goods) || (uiRoom == RK_CornerShop) || (uiRoom == RK_Supermarket) || (uiRoom == RK_Market);
 }
 
 

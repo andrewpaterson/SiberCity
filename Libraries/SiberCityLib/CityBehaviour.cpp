@@ -40,6 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ORNAMENTS_AT	(4 * 60)	//When a family's people bring their boss what they've stolen.
 #define NOT_AT_IT		2			//Steps before someone's at what they came for.
 #define WAITING_TICKS	20			//Between looks at who's behind others: a second.
+#define PLAYED_WITH_TOY	130			//Fun: how much more there's in it than in playing with nothing.
 #define SOUGHT_SPARE	45			//Minutes until they're due somewhere, or nobody goes to be with them.
 
 
@@ -1392,6 +1393,14 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 	}
 	mcShops.LookAroundTown(uiWho, pcChooser);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A child has more fun on the floor with a toy.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetAmount(uint16 uiWho, SOffer* psOffer) { return (uint8)(((psOffer->uiTask == PTA_PlayOnFloor) && (mcChildren.FindToy(uiWho) != VALUABLE_NONE)) ? PLAYED_WITH_TOY : psOffer->uiAmount); }
 
 
 //////////////////////////////////////////////////////////////////////////

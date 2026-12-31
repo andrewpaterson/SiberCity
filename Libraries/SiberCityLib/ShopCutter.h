@@ -41,7 +41,7 @@ struct SShopKind
 };
 
 
-#define SHOP_KINDS		15
+#define SHOP_KINDS		17
 
 
 //Cuts shops from a storey.  One in a row has its customers in front and its back room behind, and a larger building's are along a passage from the

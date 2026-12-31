@@ -44,6 +44,11 @@ static const SValuable	gasValuables[] =
 	{"a sewing machine",	160,	TZ_Armful,	1,	25,	SOLD_PAWN | SOLD_MARKET,	WE_None,	false,	{PR_SewingMachine}},
 	{"a fish tank",	200,	TZ_ForTwo,	2,	30,	0,	WE_None,	false,	{PR_FishTank}},
 	{"a safe",	500,	TZ_ForTwo,	3,	30,	0,	WE_None,	false,	{PR_Safe}},
+	{"a rubber ball",	6,	TZ_Pocket,	0,	80,	SOLD_TOYS | SOLD_MARKET,	WE_None,	false,	{0}},
+	{"a doll",	16,	TZ_Pocket,	0,	60,	SOLD_TOYS,	WE_None,	false,	{0}},
+	{"a clockwork robot",	24,	TZ_Pocket,	0,	65,	SOLD_TOYS,	WE_None,	false,	{0}},
+	{"a tin car",	12,	TZ_Pocket,	0,	65,	SOLD_TOYS | SOLD_MARKET,	WE_None,	false,	{0}},
+	{"a hand-held game",	55,	TZ_Pocket,	1,	40,	SOLD_TOYS,	WE_None,	false,	{0}},
 	{"a glowing bonsai",	2600,	TZ_Vanload,	3,	25,	0,	WE_None,	false,	{PR_GlowingBonsai}},
 	{"a column of jellyfish",	5200,	TZ_Vanload,	3,	30,	0,	WE_None,	false,	{PR_JellyfishColumn}},
 	{"a case of orchids",	3000,	TZ_Vanload,	3,	25,	0,	WE_None,	false,	{PR_OrchidCase}},
@@ -93,6 +98,7 @@ static_assert(VA_Num <= VALUABLES_MOST, "An item's state has room for them, and 
 //
 //////////////////////////////////////////////////////////////////////////
 const SValuable* GetValuable(uint8 uiThing) { return (uiThing < VA_Num) ? &gasValuables[uiThing] : NULL; }
+bool IsToy(uint8 uiThing) { return (uiThing >= VA_Ball) && (uiThing < VA_Bonsai); }
 bool IsOrnament(uint8 uiThing) { return (uiThing >= VA_Bonsai) && (uiThing < VA_PaperFan); }
 bool IsKeepsake(uint8 uiThing) { return (uiThing >= VA_PaperFan) && (uiThing < VA_Pipe); }
 bool IsSmuggled(uint8 uiThing) { return (uiThing >= VA_SmuggledPistol) && (uiThing < VA_Num); }
@@ -142,6 +148,7 @@ uint8 GetSoldIn(uint8 uiRoom)
 	case RK_PawnShop:	return SOLD_PAWN;
 	case RK_RepairShop:	return SOLD_REPAIR;
 	case RK_Market:		return SOLD_MARKET;
+	case RK_ToyShop:	return SOLD_TOYS;
 	default:			return 0;
 	}
 }

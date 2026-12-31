@@ -101,6 +101,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestIndoorWays) \
 	SUITE(TestCityHomes) \
 	SUITE(TestCityShops) \
+	SUITE(TestCityStores) \
 	SUITE(TestCityWork) \
 	SUITE(TestCityTrouble) \
 	SUITE(TestCityFights) \

@@ -30,7 +30,7 @@ Must be redrawn
   About 3 props, each from four sides: about 12 pictures.
 - The supermarket and the toy shop (the user's decision, 2026-12-31): a neon sign for each, and for the supermarket
   shelves of food, a cold cabinet, a till with keys, a segment display and a belt, and a bay of trolleys; for the toy shop
-  shelves and a display of toys. About 10 props, each from four sides: about 40 pictures.
+  shelves and a display of toys. About 10 props, each from four sides: about 40 pictures. Models stand in for all but the signs.
 - The shopping trolley as it's pushed (the user's decision, 2026-12-31): empty, part full and full, without the rubbish
   that the one in the street has. Seen from four sides: 12 pictures.
 - What people hold (the user's decision, 2026-12-31): a ball, a doll and a tin robot that's wound up for children, and a

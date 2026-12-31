@@ -114,6 +114,7 @@ public:
 	CCarried*	GetCarried(void);
 
 	bool		FindStretcher(uint16 uiPusher, SPropShown* psDest);
+	bool		FindTrolley(uint16 uiWho, SPersonShown* psPerson, SPropShown* psDest);
 
 	bool		IsLeaner(uint16 uiWho);
 	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);

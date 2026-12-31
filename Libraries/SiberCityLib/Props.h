@@ -1307,6 +1307,16 @@ enum EProp
 	PR_GroundCandles,
 	PR_LawStar,
 	PR_SmashedTillCounter,
+	PR_BeltTill,
+	PR_TrolleyBay,
+	PR_FoodShelves,
+	PR_VegetableStand,
+	PR_FreezerChest,
+	PR_ToyShelves,
+	PR_ToyTable,
+	PR_PushedTrolley,
+	PR_PushedTrolleyPartFull,
+	PR_PushedTrolleyFull,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

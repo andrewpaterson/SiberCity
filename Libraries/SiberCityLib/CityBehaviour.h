@@ -320,6 +320,7 @@ public:
 	uint8				GetDaysWell(uint16 uiWho) override;
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
 	uint16				GetPrice(uint32 uiOffer) override;
+	uint8				GetAmount(uint16 uiWho, SOffer* psOffer) override;
 	bool				IsServed(uint16 uiWho) override;
 	uint32				FindBedToRest(uint16 uiWho) override;
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;

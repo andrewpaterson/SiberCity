@@ -62,7 +62,7 @@ static void TestValuableTable(void)
 	{
 		psValuable = GetValuable(uiThing);
 		bWeapon = psValuable->uiWeapon != WE_None;
-		AssertTrue(psValuable->uiWorth >= (bWeapon ? 4 : (IsKeepsake(uiThing) ? 12 : 40)));
+		AssertTrue(psValuable->uiWorth >= (bWeapon ? 4 : (IsToy(uiThing) ? 6 : (IsKeepsake(uiThing) ? 12 : 40))));
 		AssertTrue((psValuable->uiLiked > 0) != (IsKeepsake(uiThing) || bWeapon));		//Those are for visitors, or for a reason,
 		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and keepsakes aren't on a shelf.
 		AssertTrue(psValuable->uiLiked <= 100);
@@ -80,7 +80,7 @@ static void TestValuableTable(void)
 	}
 	AssertInt(20, iOrnaments);
 	AssertInt(8, iKeepsakes);
-	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET | SOLD_CROOKED, uiSold);
+	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET | SOLD_CROOKED | SOLD_TOYS, uiSold);
 	AssertTrue(GetValuable(VA_Num) == NULL);
 	AssertInt(VALUABLE_NONE, FindValuableOf(0));
 	AssertInt(VALUABLE_NONE, FindValuableOf(PR_Sofa));
@@ -118,7 +118,8 @@ static int32 CountGone(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everything in a home is seen if whoever lives there has it, and not if they don't.  Both happen.
+// Everything in a home is seen if whoever lives there has it, and not if they don't.  Both happen.  What stood in one that somebody has moved
+// out of is only gone by the next morning.
 //
 //////////////////////////////////////////////////////////////////////////
 static void CheckShown(CCityBehaviour* pcPeople)
@@ -146,7 +147,7 @@ static void CheckShown(CCityBehaviour* pcPeople)
 			bThere = (psThing->psProp->uiState & PROP_GONE) == 0;
 			iThere += bThere ? 1 : 0;
 			iGone += bThere ? 0 : 1;
-			iWrong += (bThere != ((uiHas & ((uint64)1 << psThing->uiThing)) != 0)) ? 1 : 0;
+			iWrong += ((uiHousehold != BEHAVIOUR_NONE) && (bThere != ((uiHas & ((uint64)1 << psThing->uiThing)) != 0))) ? 1 : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iThere), " things are seen in people's homes and ", IntToString(iGone), " places are empty", NULL);

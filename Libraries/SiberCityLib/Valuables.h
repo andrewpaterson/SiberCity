@@ -42,6 +42,11 @@ enum EValuable
 	VA_SewingMachine,
 	VA_FishTank,
 	VA_Safe,
+	VA_Ball,			//The first toy.  They're for homes with a child.
+	VA_Doll,
+	VA_ClockworkRobot,
+	VA_ToyCar,
+	VA_HandheldGame,	//A row of lights to chase, and a beep.
 	VA_Bonsai,			//The first ornament.  They're for the rich.
 	VA_Jellyfish,
 	VA_Orchids,
@@ -89,7 +94,8 @@ enum EValuable
 #define SOLD_PAWN			0x01	//Where a thing's sold: at a pawn shop, what others had before,
 #define SOLD_REPAIR			0x02	//at a repairer's,
 #define SOLD_MARKET			0x04	//in a market hall,
-#define SOLD_CROOKED		0x08	//and at a pawn shop that buys what was stolen.
+#define SOLD_CROOKED		0x08	//at a pawn shop that buys what was stolen,
+#define SOLD_TOYS			0x10	//and in a toy shop.
 
 
 struct SValuable
@@ -108,6 +114,7 @@ struct SValuable
 
 const SValuable*	GetValuable(uint8 uiThing);
 uint8				FindValuableOf(uint16 uiProp);
+bool				IsToy(uint8 uiThing);
 bool				IsOrnament(uint8 uiThing);
 bool				IsKeepsake(uint8 uiThing);
 bool				IsSmuggled(uint8 uiThing);

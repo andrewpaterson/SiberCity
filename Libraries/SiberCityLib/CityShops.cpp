@@ -30,7 +30,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ShopTables.h"
 
 
-#define LOCKERS_BY		61		//So that nobody has the same locker each time.
+#define LOCKERS_BY		61		//So that nobody has the same locker each time,
+#define GOODS_BY		37u		//nor goes back to one shelf.
+#define TROLLEY_TAKEN	2		//The steps of shopping for food (gasPersonShop) from which they have a trolley,
+#define TROLLEY_PART_FULL	4	//it's part full,
+#define TROLLEY_FULL	8		//it's full, and
+#define TROLLEY_BACK	12		//they haven't it any more.
 #define OPEN_STILL		150		//Minutes, that a bank has to be open for if anybody's to set out for it,
 #define OPEN_STILL_CARS	330		//and a car dealer.
 #define SHARED_FAR		30		//Game cells that anybody goes to a toilet or a tap in the street.
@@ -441,7 +446,8 @@ uint32 CCityShops::FindOffer(uint16 uiWho, uint16 uiTask)
 			continue;
 		}
 		uiOffer = FindOfferIn(uiWho, uiShop, uiService, GetTaskOffered(uiTask));
-		if ((uiOffer == ITEM_NONE) || !mpcPeople->MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !mpcPeople->GetCars()->IsDealtWith(uiWho, uiTask, uiShop)) || ((uiTask == PTA_SellStolen) && !mpcPeople->GetCrimes()->IsFence(uiShop)))
+		if ((uiOffer == ITEM_NONE) || !mpcPeople->MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !mpcPeople->GetCars()->IsDealtWith(uiWho, uiTask, uiShop)) || ((uiTask == PTA_SellStolen) && !mpcPeople->GetCrimes()->IsFence(uiShop)) ||
+			((uiTask == PTA_BuyThing) && !mpcPeople->GetBelongings()->MayHaveFor(uiWho, uiShop)))
 		{
 			continue;
 		}
@@ -515,8 +521,17 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		return uiAt == PAT_Washer;
 	}
+	if ((uiAt == PAT_Trolley) && (mpcPeople->GetParts()->pcHomes->FindSpot(uiShop, PAT_Trolley) == HOME_SPOTS_NONE))
+	{
+		if (mpcPeople->GetItems()->FindCarried(uiWho, PIT_Bag) != ITEM_NONE)
+		{
+			psAt->sPlace = mpcPeople->GetPlace(uiWho);		//It's packed where it was paid for.
+			return true;
+		}
+		uiAt = PAT_Goods;
+	}
 	uiAt = (uiAt == PAT_Shop) ? (uint8)PAT_Till : uiAt;
-	uiSpot = mpcPeople->GetParts()->pcHomes->PickSpot(uiShop, uiAt, HashMix32(uiWho * LOCKERS_BY + (uint32)mpcPeople->GetDay()));
+	uiSpot = mpcPeople->GetParts()->pcHomes->PickSpot(uiShop, uiAt, HashMix32(uiWho * LOCKERS_BY + (uint32)mpcPeople->GetDay() + ((uiAt == PAT_Goods) ? mpcPeople->GetSteps()->Get(uiWho)->uiStep * GOODS_BY : 0)));
 	if ((uiAt == PAT_Till) || (uiAt == PAT_Goods))
 	{
 		uiSpot = mpcPeople->GetSpots()->FindFree(uiWho, uiShop, uiAt, uiSpot);
@@ -526,6 +541,35 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 		psAt->sPlace = mpcPeople->GetSpot(uiSpot)->sPlace;
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The trolley that somebody shops with, as full as they've filled it, or PR_Max: only a supermarket has them.  It's taken from where they
+// stand and brought back there.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityShops::GetTrolley(uint16 uiWho)
+{
+	uint16	uiShop;
+	uint8	uiStep;
+
+	if (mpcPeople->GetTaskOf(uiWho) != PTA_Shop)
+	{
+		return PR_Max;
+	}
+	uiStep = mpcPeople->GetSteps()->Get(uiWho)->uiStep;
+	if ((uiStep < TROLLEY_TAKEN) || (uiStep >= TROLLEY_BACK))
+	{
+		return PR_Max;
+	}
+	uiShop = FindFor(uiWho, SV_Food);
+	if ((uiShop == BEHAVIOUR_NONE) || (mpcPeople->GetParts()->pcHomes->FindSpot(uiShop, PAT_Trolley) == HOME_SPOTS_NONE))
+	{
+		return PR_Max;
+	}
+	return (uint16)((uiStep < TROLLEY_PART_FULL) ? PR_PushedTrolley : ((uiStep < TROLLEY_FULL) ? PR_PushedTrolleyPartFull : PR_PushedTrolleyFull));
 }
 
 

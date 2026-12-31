@@ -537,7 +537,7 @@ void TestSimulationDay(void)
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	AssertTrue((pcPeople->NumWhos() > TEST_CITY_PEOPLE * 7 / 10) && (pcPeople->NumWhos() <= TEST_CITY_PEOPLE));
-	AssertTrue(pcPeople->NumAsleep() > (size)pcPeople->NumWhos() / 2);
+	AssertTrue(pcPeople->NumAsleep() > (size)pcPeople->NumWhos() * 4 / 10);		//About half are up yet at midnight, and a third an hour later.
 
 	asBefore.Init();
 	asBefore.AddNum(pcPeople->NumWhos());

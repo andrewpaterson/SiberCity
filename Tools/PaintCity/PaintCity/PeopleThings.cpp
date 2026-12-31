@@ -608,6 +608,124 @@ static void MakeBall(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A courier's: stiff board with a lid, its handle folded up, and a noodle bar's stripe round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFoodBox(CFigure* pcFigure)
+{
+	float64	x;
+	float64	z;
+	int32	i;
+	int32	j;
+
+	for (i = 0; i <= 6; i++)
+	{
+		z = -.12 + i * .10;
+		for (j = 0; j <= 7; j++)
+		{
+			x = -.16 + j * .10;
+			pcFigure->Limb(Vec(x, -.42, z), Vec(x, .42, z), .06, .06, (i == 6) ? BT_Trim : ((i == 3) ? BT_Light : BT_Cloth));
+		}
+	}
+	pcFigure->Limb(Vec(.18, -.24, .50), Vec(.18, -.14, .74), .06, .06, BT_Dark);
+	pcFigure->Limb(Vec(.18, .24, .50), Vec(.18, .14, .74), .06, .06, BT_Dark);
+	pcFigure->Limb(Vec(.18, -.14, .74), Vec(.18, .14, .74), .06, .06, BT_Dark);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeToyBall(CFigure* pcFigure)
+{
+	int32	i;
+
+	pcFigure->Ball(Vec(.20, 0, .10), .36, BT_Cloth);
+	for (i = 0; i < 12; i++)
+	{
+		pcFigure->Ball(Vec(.20 + cos(i * .5236) * .30, sin(i * .5236) * .30, .10 + cos(i * .5236) * .12), .12, BT_Trim);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeToyDoll(CFigure* pcFigure)
+{
+	pcFigure->Limb(Vec(.20, 0, -.10), Vec(.20, 0, .34), .30, .14, BT_Cloth);
+	pcFigure->Limb(Vec(.20, -.32, .30), Vec(.20, .32, .30), .08, .08, BT_Skin);
+	pcFigure->Ball(Vec(.20, 0, .60), .22, BT_Skin);
+	pcFigure->Ball(Vec(.12, 0, .70), .22, BT_Hair);
+	pcFigure->Limb(Vec(.22, -.10, -.36), Vec(.22, -.10, -.10), .08, .08, BT_Trim);
+	pcFigure->Limb(Vec(.22, .10, -.36), Vec(.22, .10, -.10), .08, .08, BT_Trim);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of tin, with a light in its chest and a key in its back.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeToyRobot(CFigure* pcFigure)
+{
+	const SSlab	asBody[] = {{Vec(.20, 0, .0), .18, .26}, {Vec(.20, 0, .38), .18, .26}};
+	const SSlab	asHead[] = {{Vec(.20, 0, .48), .14, .17}, {Vec(.20, 0, .76), .14, .17}};
+
+	pcFigure->Slabs(asBody, 2, BT_Cloth);
+	pcFigure->Slabs(asHead, 2, BT_Metal);
+	pcFigure->Ball(Vec(.36, 0, .24), .09, BT_Light);
+	pcFigure->Limb(Vec(.20, -.36, .34), Vec(.30, -.36, .02), .08, .08, BT_Metal);
+	pcFigure->Limb(Vec(.20, .36, .34), Vec(.30, .36, .02), .08, .08, BT_Metal);
+	pcFigure->Limb(Vec(.20, -.14, -.30), Vec(.20, -.14, .0), .10, .10, BT_Dark);
+	pcFigure->Limb(Vec(.20, .14, -.30), Vec(.20, .14, .0), .10, .10, BT_Dark);
+	pcFigure->Limb(Vec(-.06, -.10, .24), Vec(-.06, .10, .24), .07, .07, BT_Trim);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeToyCar(CFigure* pcFigure)
+{
+	int32	i;
+
+	pcFigure->Limb(Vec(.20, -.40, .08), Vec(.20, .40, .08), .18, .18, BT_Cloth);
+	pcFigure->Limb(Vec(.20, -.14, .26), Vec(.20, .18, .26), .14, .14, BT_Light);
+	for (i = -1; i <= 1; i += 2)
+	{
+		pcFigure->Ball(Vec(.36, i * .28, -.06), .10, BT_Dark);
+		pcFigure->Ball(Vec(.04, i * .28, -.06), .10, BT_Dark);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thick case for two thumbs, with a small window of lights to chase.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHandheldGame(CFigure* pcFigure)
+{
+	int32	i;
+
+	for (i = 0; i <= 4; i++)
+	{
+		pcFigure->Limb(Vec(.08 + i * .08, -.32, .06 + i * .05), Vec(.08 + i * .08, .32, .06 + i * .05), .08, .08, BT_Cloth);
+	}
+	pcFigure->Limb(Vec(.20, -.12, .24), Vec(.20, .12, .24), .08, .08, BT_Dark);
+	pcFigure->Ball(Vec(.20, -.04, .30), .05, BT_Light);
+	pcFigure->Ball(Vec(.20, .08, .30), .05, BT_Light);
+	pcFigure->Ball(Vec(.20, -.26, .22), .06, BT_Trim);
+	pcFigure->Ball(Vec(.20, .26, .22), .06, BT_Trim);
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -639,6 +757,12 @@ static const SThingModel	gasThings[] =
 	{"mask down", MakeMaskDown, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
 	{"mask up", MakeMaskUp, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
 	{"ball", MakeBall, {{}, {}, {}, {}, {214, 108, 44}, {120, 58, 34}}},
+	{"food box", MakeFoodBox, {{}, {}, {}, {208, 188, 146}, {186, 62, 48}, {52, 46, 42}, {}, {230, 118, 58}}},
+	{"toy ball", MakeToyBall, {{}, {}, {}, {200, 64, 56}, {226, 206, 150}}},
+	{"toy doll", MakeToyDoll, {{}, {214, 160, 124}, {112, 66, 40}, {176, 84, 132}, {60, 64, 72}}},
+	{"toy robot", MakeToyRobot, {{}, {}, {}, {66, 122, 172}, {216, 178, 72}, {60, 66, 74}, {164, 174, 178}, {255, 190, 70}}},
+	{"toy car", MakeToyCar, {{}, {}, {}, {206, 150, 52}, {}, {34, 36, 40}, {}, {150, 196, 204}}},
+	{"handheld game", MakeHandheldGame, {{}, {}, {}, {176, 58, 50}, {222, 206, 160}, {30, 32, 36}, {}, {255, 96, 60}}},
 };
 
 

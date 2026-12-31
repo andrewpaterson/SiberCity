@@ -67,6 +67,8 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_Bar,	HK_None,	PR_BarCounter,	"a barkeeper",	0,	PTA_Work,	PDR_Work,	WS_Late,	55,	95,	2,	SV_Bar,	WV_ServingDrinks},
 	{RK_CardRoom,	HK_None,	PR_SteelChair,	"a moneylender",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Late,	180,	600,	1,	SV_Cards,	WV_None},
 	{RK_CornerShop,	HK_None,	PR_TillCounter,	"a shopkeeper",	0,	PTA_Work,	PDR_Work,	WS_Counter,	50,	110,	1,	SV_Food,	WV_Serving},
+	{RK_Supermarket,	HK_None,	PR_BeltTill,	"a cashier",	0,	PTA_Work,	PDR_Work,	WS_Counter,	45,	85,	1,	SV_Food,	WV_Serving},
+	{RK_ToyShop,	HK_None,	PR_TillCounter,	"a toy seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	45,	100,	1,	SV_Goods,	WV_Serving},
 	{RK_PawnShop,	HK_None,	PR_BarredCounter,	"a pawnbroker",	0,	PTA_Work,	PDR_Office,	WS_ShopDay,	90,	260,	1,	SV_Pawn,	WV_Serving},
 	{RK_Bank,	HK_None,	PR_BankCounter,	"a bank teller",	0,	PTA_Work,	PDR_Office,	WS_Counter,	85,	150,	0,	SV_Bank,	WV_Serving},
 	{RK_Bank,	HK_None,	PR_SteelChair,	"a bank guard",	0,	PTA_Rounds,	PDR_Work,	WS_Counter,	75,	120,	1,	SV_None,	WV_None},

@@ -45,6 +45,7 @@ public:
 	bool	IsBroken(uint32 uiItem) override;
 	bool	Mend(uint16 uiWho) override;
 	uint8	GetSoldAt(uint16 uiShop);
+	bool	MayHaveFor(uint16 uiWho, uint16 uiShop);
 	void	Show(void);
 	void	FindShelves(void);
 	void	AddShelves(void);
