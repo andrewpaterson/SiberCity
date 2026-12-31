@@ -113,7 +113,7 @@ bool CCityCases::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
 	{
 		return mpcPeople->GetPrison()->FindBunk(uiWho, psDest);
 	}
-	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)));
+	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)));
 	iNearest = INT32_MAX;
 	for (ui = mpcPeople->GetParts()->pcHomes->NumDwellings(); ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
@@ -126,7 +126,7 @@ bool CCityCases::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
 			{
 				bTaken = bTaken || ((Get(uiCase)->uiState == CS_Caught) && Get(uiCase)->sPlace.Is(sPlace));
 			}
-			iFar = mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetParts()->pcWays->GetStreetCell(sPlace));
+			iFar = mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPlace));
 			if (!bTaken && (iFar < iNearest))
 			{
 				iNearest = iFar;

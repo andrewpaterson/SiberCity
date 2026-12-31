@@ -134,8 +134,8 @@ uint32 CCityMeals::FindStall(uint16 uiWho, int32 iFarMost)
 	int32		iNearest;
 	int32		iFar;
 
-	uiDoor = mpcPeople->GetParts()->pcWays->GetDoorOf(mpcPeople->GetPlace(uiWho));
-	sFrom = (uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(mpcPeople->GetPlace(uiWho));
+	uiDoor = mpcPeople->GetParts()->pcWays->GetDoors()->GetDoorOf(mpcPeople->GetPlace(uiWho));
+	sFrom = (uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoors()->Get(uiDoor)->sOutside : GetPlaceCell(mpcPeople->GetPlace(uiWho));
 	uiNearest = ITEM_NONE;
 	iNearest = iFarMost + 1;
 	for (uiStall = mpcPeople->GetParts()->pcHomes->GetFirstStall(); uiStall < mpcPeople->GetParts()->pcHomes->GetOutdoors(); uiStall++)
@@ -236,7 +236,7 @@ uint32 CCityMeals::FindStreetMachine(uint16 uiWho)
 	{
 		return psSpot->uiOffer;
 	}
-	return mpcPeople->GetParts()->pcPaths->IsWithin(mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)), GetPlaceCell(psSpot->sPlace), MACHINE_FAR) ? psSpot->uiOffer : ITEM_NONE;
+	return mpcPeople->GetParts()->pcPaths->IsWithin(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)), GetPlaceCell(psSpot->sPlace), MACHINE_FAR) ? psSpot->uiOffer : ITEM_NONE;
 }
 
 

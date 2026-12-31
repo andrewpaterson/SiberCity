@@ -210,7 +210,7 @@ uint16 CCityFoodOrders::FindFoodShop(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho));
+	sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho));
 	uiBest = BEHAVIOUR_NONE;
 	iBest = COURIER_RIDE + 1;
 	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
@@ -314,7 +314,7 @@ uint16 CCityFoodOrders::TakeOrder(uint16 uiCourier)
 	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->GetRounds()->IsAway(uiCourier); ui++)
 	{
 		psOrder = masOrders.Get(ui);
-		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetRounds()->GetVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
+		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetRounds()->GetVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
 		{
 			psOrder->uiCourier = uiCourier;
 		}

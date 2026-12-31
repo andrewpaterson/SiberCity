@@ -260,7 +260,7 @@ bool CGivenLifts::FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec2* 
 	{
 		return false;
 	}
-	*psDest = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetOffers()->Get(psWant->uiOffer)->sPlace);
+	*psDest = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetOffers()->Get(psWant->uiOffer)->sPlace);
 	return true;
 }
 
@@ -330,7 +330,7 @@ uint16 CGivenLifts::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 			{
 				continue;
 			}
-			iAway = GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace));
+			iAway = GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace));
 			if ((iAway < iFar) && IsFreeForFare(mpcPeople->GetWork()->Get(uiPost)->uiWho, ui, uiTask))
 			{
 				iFar = iAway;
@@ -393,7 +393,7 @@ void CGivenLifts::CallLift(uint16 uiWho, SWant* psWant)
 	{
 		return;
 	}
-	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho));
+	sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho));
 	if (bWard ? (GetCellsApart(sFrom, sTo) < LIFT_WARD_FAR) : !IsForTaxi(uiWho, psWant, sFrom, sTo))
 	{
 		return;
@@ -809,7 +809,7 @@ bool CGivenLifts::PassLift(SLift* psLift)
 		}
 		if (mpcPeople->GetDrives()->IsRider(psLift->uiVehicle, psLift->uiWho) && (mpcPeople->GetTaskOf(psLift->uiDriver) == PTA_DriveTaxi) && FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
 		{
-			sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(mpcPeople->GetPerson(psLift->uiDriver)->uiPost)->sPlace);
+			sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetWork()->Get(mpcPeople->GetPerson(psLift->uiDriver)->uiPost)->sPlace);
 			uiFare = (uint16)(LIFT_FARE_LEAST + GetCellsApart(sFrom, sTo) / LIFT_FARE_CELLS);
 			if (mpcPeople->PayFor(psLift->uiWho, uiFare))
 			{

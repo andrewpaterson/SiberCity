@@ -122,7 +122,7 @@ void CCityHomes::Make(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths)
 	{
 		uiFound = (uint32)masFound.NumElements();
 		mauiFound.Add(&uiFound);
-		if (pcWays->GetRoomWay(ui)->uiDoor != CITY_NONE)
+		if (pcWays->GetDoors()->GetRoomWay(ui)->uiDoor != CITY_NONE)
 		{
 			cSpots.Find(&masFound, (uint16)ui);
 		}
@@ -235,7 +235,7 @@ bool CCityHomes::IsReached(SCityHome* psHome)
 
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		if ((mpcWays->GetRoomWay(ui)->uiDoor == CITY_NONE) && (mpcCity->GetRooms()->GetRoom(ui)->uiKind != RK_Core))
+		if ((mpcWays->GetDoors()->GetRoomWay(ui)->uiDoor == CITY_NONE) && (mpcCity->GetRooms()->GetRoom(ui)->uiKind != RK_Core))
 		{
 			return false;
 		}
@@ -702,7 +702,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 	{
 		psFirm = mpcCity->GetRooms()->GetHome(uiFirm);
 		bShop = IsOpenKind(psFirm->uiKind);
-		if (!IsFirmKind(psFirm->uiKind) && (!bShop || (mpcWays->GetRoomWay(psFirm->uiFirstRoom)->uiDoor == CITY_NONE)))
+		if (!IsFirmKind(psFirm->uiKind) && (!bShop || (mpcWays->GetDoors()->GetRoomWay(psFirm->uiFirstRoom)->uiDoor == CITY_NONE)))
 		{
 			continue;
 		}
@@ -743,7 +743,7 @@ void CCityHomes::AddCorner(uint16 uiHome)
 
 	psHome = mpcCity->GetRooms()->GetHome(uiHome);
 	psRoom = mpcCity->GetRooms()->GetRoom(psHome->uiFirstRoom);
-	psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor);
+	psDoor = mpcWays->GetDoors()->Get(mpcWays->GetDoors()->GetRoomWay(psHome->uiFirstRoom)->uiDoor);
 	if (((psRoom->uiKind != RK_CornerShop) && (psRoom->uiKind != RK_NoodleBar)) || (mpcWays->GetRoomAt(MakeCityPlace(psDoor->sInside, 0)) != psHome->uiFirstRoom))
 	{
 		return;
@@ -959,7 +959,7 @@ SInt32Vec2 CCityHomes::GetShopDoor(uint16 uiShop)
 	{
 		return GetPlaceCell(masSpots.Get((size)psShop->uiFirstSpot)->sPlace);
 	}
-	return mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->GetRooms()->GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
+	return mpcWays->GetDoors()->Get(mpcWays->GetDoors()->GetRoomWay(mpcCity->GetRooms()->GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
 }
 
 

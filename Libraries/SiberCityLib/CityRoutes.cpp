@@ -87,7 +87,7 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 			eSide = (iEnd == 0) ? (ECitySide)sCrossing.sCrossing.uiSide : GetOppositeSide((ECitySide)sCrossing.sCrossing.uiSide);
 			sCrossing.asPlaces[iEnd] = MakeCityPlace(GetBesideWall(sCrossing.sCrossing.asEnds[iEnd], eSide, -2), sCrossing.sCrossing.uiStorey);
 			sCrossing.auiLots[iEnd] = pcWays->GetLotOf(sCrossing.asPlaces[iEnd]);
-			bOpen = bOpen && (sCrossing.auiLots[iEnd] != CITY_NONE) && (pcWays->GetDoorOf(sCrossing.asPlaces[iEnd]) != CITY_NONE) && pcWays->CanStand(sCrossing.asPlaces[iEnd]);
+			bOpen = bOpen && (sCrossing.auiLots[iEnd] != CITY_NONE) && (pcWays->GetDoors()->GetDoorOf(sCrossing.asPlaces[iEnd]) != CITY_NONE) && pcWays->GetFloors()->CanStand(sCrossing.asPlaces[iEnd]);
 		}
 		if (bOpen)
 		{
@@ -262,7 +262,7 @@ int32 CCityRoutes::GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom)
 // Where someone is who has just come in by a door.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityRoutes::GetInside(uint16 uiDoor) { return MakeCityPlace(mpcWays->GetDoor(uiDoor)->sInside, 0); }
+SPlace CCityRoutes::GetInside(uint16 uiDoor) { return MakeCityPlace(mpcWays->GetDoors()->Get(uiDoor)->sInside, 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -280,7 +280,7 @@ int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace)
 	int32			iFrom;
 	int32			iEnds;
 
-	pasEnds[0].uiDoor = mpcWays->GetDoorOf(sPlace);
+	pasEnds[0].uiDoor = mpcWays->GetDoors()->GetDoorOf(sPlace);
 	pasEnds[0].uiCrossing = CITY_NONE;
 	pasEnds[0].bBack = false;
 	pasEnds[0].sStreet = GetPlaceCell(sPlace);
@@ -289,7 +289,7 @@ int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace)
 	{
 		return 1;
 	}
-	pasEnds[0].sStreet = mpcWays->GetDoor(pasEnds[0].uiDoor)->sOutside;
+	pasEnds[0].sStreet = mpcWays->GetDoors()->Get(pasEnds[0].uiDoor)->sOutside;
 	pasEnds[0].iFar = mpcWays->GetFar(sPlace, GetInside(pasEnds[0].uiDoor));
 	iEnds = 1;
 	uiLot = mpcWays->GetLotOf(sPlace);
@@ -301,10 +301,10 @@ int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace)
 			if (psCrossing->auiLots[iFrom] == uiLot)
 			{
 				psEnd = &pasEnds[iEnds];
-				psEnd->uiDoor = mpcWays->GetDoorOf(psCrossing->asPlaces[1 - iFrom]);
+				psEnd->uiDoor = mpcWays->GetDoors()->GetDoorOf(psCrossing->asPlaces[1 - iFrom]);
 				psEnd->uiCrossing = (uint16)ui;
 				psEnd->bBack = iFrom == 1;
-				psEnd->sStreet = mpcWays->GetDoor(psEnd->uiDoor)->sOutside;
+				psEnd->sStreet = mpcWays->GetDoors()->Get(psEnd->uiDoor)->sOutside;
 				psEnd->iFar = GetFarOver((uint16)ui, psEnd->bBack, sPlace) + mpcWays->GetFar(psCrossing->asPlaces[1 - iFrom], GetInside(psEnd->uiDoor));
 				iEnds++;
 			}

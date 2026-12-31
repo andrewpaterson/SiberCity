@@ -81,12 +81,12 @@ uint16 CCityCases::GetComing(uint16 uiOfficer, SPlace sTo)
 		return uiWalk;
 	}
 	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
-	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
+	sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
 	if (GetCellsApart(sFrom, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > COMES_FROM_CAR)
 	{
 		return uiWalk;
 	}
-	iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(sTo));
+	iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sTo));
 	if (iTicks == INT32_MAX)
 	{
 		return uiWalk;
@@ -110,8 +110,8 @@ uint16 CCityBehaviour::GetRunThere(uint16 uiWho, SPlace sTo)
 	int32			iTicks;
 	int32			iDriven;
 
-	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiWho));
-	sStreet = msParts.pcWays->GetStreetCell(sTo);
+	sFrom = msParts.pcWays->GetDoors()->GetStreetCell(GetPlace(uiWho));
+	sStreet = msParts.pcWays->GetDoors()->GetStreetCell(sTo);
 	msParts.pcPaths->Measure(sStreet);
 	iTicks = (int32)msParts.pcPaths->GetMeasured(sFrom) * WALK_CELL_TICKS / RUN_FASTER;
 	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiWho)->uiPost);
@@ -189,8 +189,8 @@ bool CCityCases::CanBringThere(uint16 uiOfficer, SPlace sTo)
 	{
 		return false;
 	}
-	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
-	if (GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(sTo)) <= BROUGHT_ON_FOOT)
+	sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiOfficer));
+	if (GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sTo)) <= BROUGHT_ON_FOOT)
 	{
 		return true;
 	}
@@ -221,7 +221,7 @@ uint16 CCityCases::FindFetcher(SPlace sPlace)
 
 	uiFound = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
-	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(sPlace);
+	sTo = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPlace);
 	for (uiPost = 0; (uiPost < mpcPeople->GetWork()->Num()) && (mpcPeople->GetDrives()->GetWays() != NULL); uiPost++)
 	{
 		uiWho = mpcPeople->GetWork()->GetAtWork(uiPost);
@@ -230,7 +230,7 @@ uint16 CCityCases::FindFetcher(SPlace sPlace)
 		{
 			continue;
 		}
-		iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)), sTo);
+		iTicks = mpcPeople->GetDrives()->ReckonCall(uiVehicle, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)), sTo);
 		if (iTicks < iBest)
 		{
 			iBest = iTicks;

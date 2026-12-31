@@ -67,7 +67,7 @@ void CCityJobs::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iComes, in
 	bool		bIn;
 	size		ui;
 
-	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(sBy);
+	sTo = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sBy);
 	do
 	{
 		uiBest = BEHAVIOUR_NONE;

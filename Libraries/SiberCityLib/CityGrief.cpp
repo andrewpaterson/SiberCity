@@ -53,7 +53,7 @@ SPlace CCityGrief::GetSpotOf(const SDead* psDead)
 	{
 		return psDead->sPlace;
 	}
-	return GetStreetPlace(mpcPeople->GetParts()->pcWays->GetStreetCell(psDead->sPlace));
+	return GetStreetPlace(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(psDead->sPlace));
 }
 
 
@@ -83,7 +83,7 @@ bool CCityGrief::FindRest(uint16, const SDead* psDead, SPlace* psDest)
 	int32		iNearest;
 	int32		iFar;
 
-	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(psDead->sPlace);
+	sFrom = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(psDead->sPlace);
 	psNearest = NULL;
 	iNearest = INT32_MAX;
 	for (ui = 0; ui < mpcPeople->GetHomeThings()->NumWalls(); ui++)

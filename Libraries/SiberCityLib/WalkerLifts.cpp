@@ -214,7 +214,7 @@ bool CWalkerLifts::TakeRoomOut(SCityWalker* psWalker)
 	for (ui = 0; ui < NUM_ROWS(asAsides); ui++)
 	{
 		sPlace.Init(psWalker->sNext.x + asAsides[ui].x, psWalker->sNext.y + asAsides[ui].y, psWalker->sNext.z);
-		if (mpcWalkers->GetPassing()->IsRoomAt(sPlace) && ((ui == 0) || mpcWalkers->GetWays()->CanStand(MakeCityPlace(GetWalkFine(sPlace), psWalker->iStorey))))
+		if (mpcWalkers->GetPassing()->IsRoomAt(sPlace) && ((ui == 0) || mpcWalkers->GetWays()->GetFloors()->CanStand(MakeCityPlace(GetWalkFine(sPlace), psWalker->iStorey))))
 		{
 			psWalker->sPlace = sPlace;
 			psWalker->sPassing.sAside = asAsides[ui];
@@ -378,7 +378,7 @@ bool CWalkerLifts::GoByStair(SCityWalker* psWalker, SIndoorStep* psLift)
 		return false;
 	}
 	sFrom = mpcWalkers->GetPlace(mpcWalkers->GetWho(psWalker));
-	if (!mpcWalkers->GetWays()->CanStand(sFrom) || !mpcWalkers->GetWays()->FindWayByStair(&masByStair, sFrom, psWalker->GetLeg()->sTo))
+	if (!mpcWalkers->GetWays()->GetFloors()->CanStand(sFrom) || !mpcWalkers->GetWays()->FindWayByStair(&masByStair, sFrom, psWalker->GetLeg()->sTo))
 	{
 		return false;
 	}

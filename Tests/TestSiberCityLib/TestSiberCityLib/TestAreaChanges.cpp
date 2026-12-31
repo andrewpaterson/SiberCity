@@ -395,7 +395,7 @@ void TestAreaDoors(bool bLift)
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 960, 640);
 	sMiddle.Init(cCity.GetGrid()->GetWidth() / 2, cCity.GetGrid()->GetDepth() / 2);
-	for (ui = 0; bLift && (ui < pSimulation->GetWays()->NumCores()); ui++)
+	for (ui = 0; bLift && (ui < pSimulation->GetWays()->GetDoors()->NumCores()); ui++)
 	{
 		psCore = pSimulation->GetWays()->GetCore(ui);
 		if (psCore->bLift && (psCore->eLiftSide == CS_East) && (psCore->sLift.x > 40) && (psCore->sLift.x < 88) && (psCore->sLift.y > 40) && (psCore->sLift.y < 88))

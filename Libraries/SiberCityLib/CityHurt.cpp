@@ -260,7 +260,7 @@ uint32 CCityHurt::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom)
 			{
 				uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, auiTasks[i], uiSpot);
 			}
-			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || mpcPeople->GetGivenLifts()->FindLiftStop(uiVehicle, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetSpot(uiSpot)->sPlace), &sStop, true)))
+			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || mpcPeople->GetGivenLifts()->FindLiftStop(uiVehicle, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(uiSpot)->sPlace), &sStop, true)))
 			{
 				uiBest = mpcPeople->GetSpot(uiSpot)->uiOffer;
 				iNearest = iFar;
@@ -331,7 +331,7 @@ void CCityHurt::Fetch(SHurt* psHurt)
 		return;
 	}
 	bDead = psHurt->uiState == HS_Dead;
-	sLift.sMeet = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(psHurt->uiWho));
+	sLift.sMeet = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(psHurt->uiWho));
 	sLift.uiDriver = mpcPeople->GetGivenLifts()->FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
 	if (sLift.uiDriver == BEHAVIOUR_NONE)
 	{
@@ -343,7 +343,7 @@ void CCityHurt::Fetch(SHurt* psHurt)
 	{
 		return;
 	}
-	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(bDead ? mpcPeople->GetWork()->Get(mpcPeople->GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpcPeople->GetOffers()->Get(uiOffer)->sPlace);
+	sTo = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(bDead ? mpcPeople->GetWork()->Get(mpcPeople->GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpcPeople->GetOffers()->Get(uiOffer)->sPlace);
 	if (!mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
 	{
 		return;
@@ -413,7 +413,7 @@ void CCityHurt::PutDown(uint16 uiWho, const SWant* psWant)
 	mpcPeople->GetSteps()->Drop(uiWho);
 	if (!mpcPeople->GetOffers()->CanTake(sWant.uiOffer, uiWho, mpcPeople->GetNow()))
 	{
-		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)));
+		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)));
 	}
 	if (sWant.uiOffer != ITEM_NONE)
 	{

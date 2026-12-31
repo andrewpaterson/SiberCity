@@ -73,7 +73,7 @@ static void TestClimbLines(CCity* pcCity, CCitySimulation* pcSimulation)
 		psPlace = sClimb.asLine.Get(0);
 		iWrong += ((GetWalkCell(*psPlace).x != sClimb.sStreet.x) || (GetWalkCell(*psPlace).y != sClimb.sStreet.y)) ? 1 : 0;
 		psPlace = sClimb.asLine.Tail();
-		iWrong += (pcSimulation->GetWays()->CanStand(sClimb.sInside) && (pcSimulation->GetWays()->GetRoomAt(sClimb.sInside) == psWindow->uiRoom) && MakeCityPlace(GetWalkFine(*psPlace), psWindow->uiStorey).Is(sClimb.sInside)) ? 0 : 1;
+		iWrong += (pcSimulation->GetWays()->GetFloors()->CanStand(sClimb.sInside) && (pcSimulation->GetWays()->GetRoomAt(sClimb.sInside) == psWindow->uiRoom) && MakeCityPlace(GetWalkFine(*psPlace), psWindow->uiStorey).Is(sClimb.sInside)) ? 0 : 1;
 		for (uiAt = 1; uiAt < sClimb.asLine.NumElements() - 1; uiAt++)
 		{
 			psBefore = sClimb.asLine.Get(uiAt - 1);

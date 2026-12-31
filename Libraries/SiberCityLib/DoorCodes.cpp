@@ -143,8 +143,8 @@ void CDoorCodes::FindOuter(CCityRooms* pcRooms, CIndoorWays* pcWays)
 	mauiOuter.ReInit();
 	for (ui = 0; ui < pcRooms->NumHomes(); ui++)
 	{
-		uiDoor = pcWays->GetRoomWay(pcRooms->GetHome(ui)->uiFirstRoom)->uiDoor;
-		uiRoom = (uiDoor != CITY_NONE) ? pcWays->GetRoomAt(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0)) : (uint16)CITY_NONE;
+		uiDoor = pcWays->GetDoors()->GetRoomWay(pcRooms->GetHome(ui)->uiFirstRoom)->uiDoor;
+		uiRoom = (uiDoor != CITY_NONE) ? pcWays->GetRoomAt(MakeCityPlace(pcWays->GetDoors()->Get(uiDoor)->sInside, 0)) : (uint16)CITY_NONE;
 		uiOuter = (uiRoom != CITY_NONE) ? pcRooms->GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
 		uiOuter = (uiOuter == ui) ? (uint16)CITY_NONE : uiOuter;
 		mauiOuter.Add(&uiOuter);

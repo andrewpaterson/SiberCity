@@ -138,9 +138,9 @@ void CCityRoomAir::Make(void)
 	mcFans.Make(mpcPeople->GetParts()->pcCity->GetFans(), mpcPeople->GetTicks());
 	mcAir.Make(mpcPeople->GetParts()->pcCity->GetRooms());
 	mcHeats.Make(mpcPeople->GetParts()->pcCity->GetGrid(), mpcPeople->GetParts()->pcCity->GetRooms(), mpcPeople->GetParts()->pcHomes, &mcAir);
-	for (ui = 0; ui < mpcPeople->GetParts()->pcWays->NumDoors(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcWays->GetDoors()->NumDoors(); ui++)
 	{
-		psDoor = mpcPeople->GetParts()->pcWays->GetDoor(ui);
+		psDoor = mpcPeople->GetParts()->pcWays->GetDoors()->Get(ui);
 		sInside = MakeCityPlace(psDoor->sInside, 0);
 		uiRoom = mpcPeople->GetRoomAt(sInside);
 		if (uiRoom != CITY_NONE)

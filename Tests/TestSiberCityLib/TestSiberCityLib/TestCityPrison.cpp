@@ -177,7 +177,7 @@ static bool FindFloor(STestCity* psCity, SCityRoom* psRoom, SPlace* psDest)
 		for (sStand.x = psRoom->uiX * PATTERN_SIZE; sStand.x < (psRoom->uiX + psRoom->uiWidth) * PATTERN_SIZE; sStand.x++)
 		{
 			*psDest = MakeCityPlace(sStand, psRoom->uiStorey);
-			if (psCity->cWays.CanStand(*psDest))
+			if (psCity->cWays.GetFloors()->CanStand(*psDest))
 			{
 				return true;
 			}

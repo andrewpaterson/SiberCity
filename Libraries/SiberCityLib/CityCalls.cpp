@@ -132,7 +132,7 @@ void CCityBehaviour::FindPhone(uint16 uiWho, SStepAt* psAt)
 	}
 	else if (!HasPhone(uiWho, uiArea, psAt) && !HasPhone(uiWho, (uint16)((uiArea != BEHAVIOUR_NONE) ? GetArea(uiArea)->uiShared : BEHAVIOUR_NONE), psAt))
 	{
-		uiSpot = FindCallBox(msParts.pcWays->GetStreetCell(psAt->sPlace));
+		uiSpot = FindCallBox(msParts.pcWays->GetDoors()->GetStreetCell(psAt->sPlace));
 		psAt->sPlace = (uiSpot != HOME_SPOTS_NONE) ? GetSpot(uiSpot)->sPlace : psAt->sPlace;
 	}
 	if (!psAt->sPlace.Is(GetPlace(uiWho)) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))

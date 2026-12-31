@@ -250,8 +250,8 @@ uint16 CCityWayTimes::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	}
 	else
 	{
-		sOne = pcWays->GetStreetCell(sFrom);
-		sOther = pcWays->GetStreetCell(sTo);
+		sOne = pcWays->GetDoors()->GetStreetCell(sFrom);
+		sOther = pcWays->GetDoors()->GetStreetCell(sTo);
 		iFar = WAY_ROUND_INDOORS(GetFarToDoor(sFrom) + GetFarToDoor(sTo));
 		if (mbFromHome)
 		{
@@ -281,8 +281,8 @@ int32 CCityWayTimes::GetFarToDoor(SPlace sPlace)
 {
 	uint16	uiDoor;
 
-	uiDoor = mpcPeople->GetParts()->pcWays->GetDoorOf(sPlace);
-	return (uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetFar(sPlace, MakeCityPlace(mpcPeople->GetParts()->pcWays->GetDoor(uiDoor)->sInside, 0)) : 0;
+	uiDoor = mpcPeople->GetParts()->pcWays->GetDoors()->GetDoorOf(sPlace);
+	return (uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetFar(sPlace, MakeCityPlace(mpcPeople->GetParts()->pcWays->GetDoors()->Get(uiDoor)->sInside, 0)) : 0;
 }
 
 
@@ -296,7 +296,7 @@ uint16 CCityWayTimes::GetMeasured(uint16 uiWho, SPlace sPlace, int32 iFarThere)
 {
 	int32	iFar;
 
-	iFar = WAY_ROUND_INDOORS(GetFarToDoor(sPlace) + iFarThere) + WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetParts()->pcWays->GetStreetCell(sPlace)) * PATTERN_SIZE);
+	iFar = WAY_ROUND_INDOORS(GetFarToDoor(sPlace) + iFarThere) + WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPlace)) * PATTERN_SIZE);
 	iFar = iFar * WALK_UNITS / (mpcPeople->GetWalkers()->Get(uiWho)->uiPace * TICKS_IN_MINUTE);
 	return (uint16)Greater(Lesser(iFar, FAR_MOST), 1);
 }
@@ -317,7 +317,7 @@ void CCityWayTimes::MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLonge
 
 	sPost = mpcPeople->GetWork()->GetOf(uiWho)->sPlace;
 	iFarThere = GetFarToDoor(sPost);
-	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetStreetCell(sPost));
+	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPost));
 	for (ui = 0; ui < pauiLongest->NumElements(); ui++)
 	{
 		if ((*pauiLongest->Get(ui) != BEHAVIOUR_NONE) && mpcPeople->FindDwellingPlace(ui, &sPlace))

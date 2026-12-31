@@ -356,7 +356,7 @@ bool CCityTalks::IsBesideToTalk(uint16 uiWho, uint16 uiOther)
 	sPlace = mpcPeople->GetPlace(uiWho);
 	sTheirs = mpcPeople->GetPlace(uiOther);
 	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sTheirs)) && (GetPassFar(mpcPeople->GetFeet(uiWho), mpcPeople->GetFeet(uiOther)) <= (IsEitherWith(uiWho, uiOther) ? TALK_WITH : TALK_BESIDE)) && (mpcPeople->GetRoomAt(sPlace) == mpcPeople->GetRoomAt(sTheirs)) &&
-		(mpcPeople->GetParts()->pcWays->GetDoorOf(sPlace) == mpcPeople->GetParts()->pcWays->GetDoorOf(sTheirs));
+		(mpcPeople->GetParts()->pcWays->GetDoors()->GetDoorOf(sPlace) == mpcPeople->GetParts()->pcWays->GetDoors()->GetDoorOf(sTheirs));
 }
 
 

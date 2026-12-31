@@ -170,7 +170,7 @@ bool CCityChildren::MayBring(uint16 uiVehicle, uint16 uiChild)
 		return false;
 	}
 	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
-	return GetCellsApart(mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiChild)), SInt32Vec2(psPlace->uiX, psPlace->uiY)) <= CHILD_NEAR;
+	return GetCellsApart(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiChild)), SInt32Vec2(psPlace->uiX, psPlace->uiY)) <= CHILD_NEAR;
 }
 
 

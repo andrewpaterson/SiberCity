@@ -167,7 +167,7 @@ static void TestIndoorWaysHomes(void)
 	InitTestCity(&sCity, 2, 192, 160);
 	cFloor.Init(sCity.cCity.GetGrid(), sCity.cCity.GetRooms());
 	asWay.Init();
-	AssertTrue(sCity.cWays.NumNoWay() * 500 < sCity.cCity.GetRooms()->NumRooms());	//Shacks, on a roof that can't be walked over.
+	AssertTrue(sCity.cWays.GetDoors()->NumNoWay() * 500 < sCity.cCity.GetRooms()->NumRooms());	//Shacks, on a roof that can't be walked over.
 
 	iNone = 0;
 	iBack = 0;
@@ -180,16 +180,16 @@ static void TestIndoorWaysHomes(void)
 	iNotShop = 0;
 	for (uiRoom = 0; uiRoom < sCity.cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
-		if ((sCity.cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cCity, &cFloor, uiRoom, &sRoom))
+		if ((sCity.cWays.GetDoors()->GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cCity, &cFloor, uiRoom, &sRoom))
 		{
 			continue;
 		}
 		iWays++;
-		psDoor = sCity.cWays.GetDoor(sCity.cWays.GetRoomWay(uiRoom)->uiDoor);
+		psDoor = sCity.cWays.GetDoors()->Get(sCity.cWays.GetDoors()->GetRoomWay(uiRoom)->uiDoor);
 		AssertTrue(sCity.cPaths.IsWalkable(psDoor->sOutside.x, psDoor->sOutside.y));
 		sDoor = MakeCityPlace(psDoor->sInside, 0);
-		iStreet += IsAt(sCity.cWays.GetStreetCell(sRoom), psDoor->sOutside) ? 0 : 1;
-		iStreet += IsAt(sCity.cWays.GetStreetCell(MakeCellPlace(psDoor->sOutside)), psDoor->sOutside) ? 0 : 1;
+		iStreet += IsAt(sCity.cWays.GetDoors()->GetStreetCell(sRoom), psDoor->sOutside) ? 0 : 1;
+		iStreet += IsAt(sCity.cWays.GetDoors()->GetStreetCell(MakeCellPlace(psDoor->sOutside)), psDoor->sOutside) ? 0 : 1;
 		if (!sCity.cWays.FindWay(&asWay, sDoor, sRoom))
 		{
 			iNone++;
@@ -274,7 +274,7 @@ static void TestIndoorWaysGround(void)
 			sFine.Init(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2);
 			sPlace = MakeCityPlace(sFine, 0);
 			uiRoom = sCity.cWays.GetRoomAt(sPlace);
-			uiDoor = sCity.cWays.GetDoorOf(sPlace);
+			uiDoor = sCity.cWays.GetDoors()->GetDoorOf(sPlace);
 			if (uiRoom != CITY_NONE)
 			{
 				if (sCity.cCity.GetRooms()->GetRoom(uiRoom)->uiKind == RK_Core)
@@ -284,7 +284,7 @@ static void TestIndoorWaysGround(void)
 				}
 				continue;
 			}
-			if (sCity.cPaths.IsWalkable(sCell.x, sCell.y) || !sCity.cWays.CanStand(sPlace))
+			if (sCity.cPaths.IsWalkable(sCell.x, sCell.y) || !sCity.cWays.GetFloors()->CanStand(sPlace))
 			{
 				continue;
 			}
@@ -294,9 +294,9 @@ static void TestIndoorWaysGround(void)
 				continue;
 			}
 			iDoors++;
-			psDoor = sCity.cWays.GetDoor(uiDoor);
+			psDoor = sCity.cWays.GetDoors()->Get(uiDoor);
 			sDoor = MakeCityPlace(psDoor->sInside, 0);
-			iWrong += (sCity.cWays.IsSameLot(sPlace, sDoor) && IsAt(sCity.cWays.GetStreetCell(sPlace), psDoor->sOutside)) ? 0 : 1;
+			iWrong += (sCity.cWays.IsSameLot(sPlace, sDoor) && IsAt(sCity.cWays.GetDoors()->GetStreetCell(sPlace), psDoor->sOutside)) ? 0 : 1;
 			iWrong += (sCity.cWays.FindWay(&asWay, sDoor, sPlace) && sCity.cWays.FindWay(&asWay, sPlace, sDoor)) ? 0 : 1;
 		}
 	}
@@ -347,7 +347,7 @@ static void TestIndoorWaysKept(void)
 			for (i = 0; i < pcRect->GetWidth() * pcRect->GetHeight() * PATTERN_SIZE; i++)
 			{
 				sFine.Init(pcRect->GetLeft() * PATTERN_SIZE + i * 5 % (pcRect->GetWidth() * PATTERN_SIZE), pcRect->GetTop() * PATTERN_SIZE + i * 3 % (pcRect->GetHeight() * PATTERN_SIZE));
-				iWrong += (sCity.cWays.CanStand(MakeCityPlace(sFine, psRoom->uiStorey)) != cFloor.CanStand(sFine)) ? 1 : 0;
+				iWrong += (sCity.cWays.GetFloors()->CanStand(MakeCityPlace(sFine, psRoom->uiStorey)) != cFloor.CanStand(sFine)) ? 1 : 0;
 				iStand += cFloor.CanStand(sFine) ? 1 : 0;
 			}
 		}
@@ -358,7 +358,7 @@ static void TestIndoorWaysKept(void)
 			pcRect = sCity.cCity.GetRooms()->GetRect(uiLot);
 			for (i = 1; i < CITY_PLACE_INSIDE; i++)
 			{
-				iAbove += sCity.cWays.CanStand(MakeCityPlace(SInt32Vec2(pcRect->GetLeft() * PATTERN_SIZE + 4, pcRect->GetTop() * PATTERN_SIZE + 4), i)) ? 0 : 1;
+				iAbove += sCity.cWays.GetFloors()->CanStand(MakeCityPlace(SInt32Vec2(pcRect->GetLeft() * PATTERN_SIZE + 4, pcRect->GetTop() * PATTERN_SIZE + 4), i)) ? 0 : 1;
 			}
 		}
 	}
@@ -385,20 +385,20 @@ static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms,
 	int32			iUnlike;
 
 	iUnlike = 0;
-	for (ui = 0; ui < pcOne->NumDoors(); ui++)
+	for (ui = 0; ui < pcOne->GetDoors()->NumDoors(); ui++)
 	{
-		psOne = pcOne->GetDoor(ui);
-		psOther = pcOther->GetDoor(ui);
+		psOne = pcOne->GetDoors()->Get(ui);
+		psOther = pcOther->GetDoors()->Get(ui);
 		iUnlike += (IsAt(psOne->sInside, psOther->sInside) && IsAt(psOne->sOutside, psOther->sOutside) && (psOne->uiPart == psOther->uiPart)) ? 0 : 1;
 	}
 	for (ui = 0; ui < uiRooms; ui++)
 	{
-		iUnlike += ((pcOne->GetRoomWay(ui)->uiDoor == pcOther->GetRoomWay(ui)->uiDoor) && (pcOne->GetRoomWay(ui)->uiCore == pcOther->GetRoomWay(ui)->uiCore)) ? 0 : 1;
+		iUnlike += ((pcOne->GetDoors()->GetRoomWay(ui)->uiDoor == pcOther->GetDoors()->GetRoomWay(ui)->uiDoor) && (pcOne->GetDoors()->GetRoomWay(ui)->uiCore == pcOther->GetDoors()->GetRoomWay(ui)->uiCore)) ? 0 : 1;
 	}
 	for (ui = 0; ui < (size)iWidth * iDepth; ui++)
 	{
 		sGround = MakeCellPlace(SInt32Vec2((int32)ui % iWidth, (int32)ui / iWidth));
-		iUnlike += (pcOne->GetDoorOf(sGround) == pcOther->GetDoorOf(sGround)) ? 0 : 1;
+		iUnlike += (pcOne->GetDoors()->GetDoorOf(sGround) == pcOther->GetDoors()->GetDoorOf(sGround)) ? 0 : 1;
 	}
 	return iUnlike;
 }
@@ -424,16 +424,16 @@ static void TestIndoorWaysThreads(void)
 	InitTestPaths(&cPaths, &cCity);
 	cAlone.Init();
 	cAlone.Make(cCity.GetGrid(), cCity.GetRooms(), &cPaths);
-	AssertTrue(cAlone.NumDoors() > 50);
+	AssertTrue(cAlone.GetDoors()->NumDoors() > 50);
 	cShared.Init();
 	for (ui = 0; ui < NUM_ROWS(aiThreads); ui++)
 	{
 		cThreads.Init(aiThreads[ui]);
 		cShared.Make(cCity.GetGrid(), cCity.GetRooms(), &cPaths, &cThreads);
 		cThreads.Kill();
-		AssertSize(cAlone.NumDoors(), cShared.NumDoors());
-		AssertSize(cAlone.NumCores(), cShared.NumCores());
-		AssertSize(cAlone.NumNoWay(), cShared.NumNoWay());
+		AssertSize(cAlone.GetDoors()->NumDoors(), cShared.GetDoors()->NumDoors());
+		AssertSize(cAlone.GetDoors()->NumCores(), cShared.GetDoors()->NumCores());
+		AssertSize(cAlone.GetDoors()->NumNoWay(), cShared.GetDoors()->NumNoWay());
 		AssertInt(0, CountUnlike(&cAlone, &cShared, cCity.GetRooms()->NumRooms(), 192, 160));
 	}
 	cShared.Kill();

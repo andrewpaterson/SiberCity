@@ -101,8 +101,8 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 		{
 			continue;
 		}
-		uiDoor = msParts.pcWays->GetDoorOf(psPost->sPlace);
-		iFar = (uiDoor != CITY_NONE) ? mcWayTimes.GetFarFromHome(uiBaby, msParts.pcWays->GetDoor(uiDoor)->sOutside) : INT32_MAX;
+		uiDoor = msParts.pcWays->GetDoors()->GetDoorOf(psPost->sPlace);
+		iFar = (uiDoor != CITY_NONE) ? mcWayTimes.GetFarFromHome(uiBaby, msParts.pcWays->GetDoors()->Get(uiDoor)->sOutside) : INT32_MAX;
 		if (iFar < iBest)
 		{
 			iBest = iFar;

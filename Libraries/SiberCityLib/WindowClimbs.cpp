@@ -94,7 +94,7 @@ static bool FindInside(CIndoorWays* pcWays, SCityWindow* psWindow, SPlace* psDes
 		{
 			iFar = (x - sBy.x) * (x - sBy.x) + (y - sBy.y) * (y - sBy.y);
 			sPlace = MakeCityPlace(SInt32Vec2(x, y), psWindow->uiStorey);
-			if ((iFar < iBest) && (pcWays->GetRoomAt(sPlace) == psWindow->uiRoom) && pcWays->CanStand(sPlace))
+			if ((iFar < iBest) && (pcWays->GetRoomAt(sPlace) == psWindow->uiRoom) && pcWays->GetFloors()->CanStand(sPlace))
 			{
 				iBest = iFar;
 				*psDest = sPlace;

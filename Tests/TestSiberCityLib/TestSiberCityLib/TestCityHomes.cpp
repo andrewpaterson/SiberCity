@@ -667,7 +667,7 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 
 	for (uiDoor = 0; uiDoor < 40; uiDoor += 8)
 	{
-		sFrom = pcWays->GetDoor(uiDoor)->sOutside;
+		sFrom = pcWays->GetDoors()->Get(uiDoor)->sOutside;
 		AssertTrue(pcPaths->IsWalkable(sFrom.x, sFrom.y));
 		pcPaths->Measure(sFrom);
 		AssertInt(0, pcPaths->GetMeasured(sFrom));

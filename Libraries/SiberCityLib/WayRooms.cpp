@@ -253,7 +253,7 @@ int32 CWayRooms::GetBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 
 		bRoom = (iStorey == 0) && mpcPaths->CanStand(sFine);
 		if (!bRoom && (psWalker->uiLeg == WK_Indoors))
 		{
-			bRoom = mpcWays->CanStand(MakeCityPlace(sFine, iStorey));
+			bRoom = mpcWays->GetFloors()->CanStand(MakeCityPlace(sFine, iStorey));
 		}
 		if (!bRoom)
 		{

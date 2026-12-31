@@ -148,7 +148,7 @@ bool CCityBurglaries::HasOwnDoor(uint16 uiUnit)
 	size		ui;
 
 	psHome = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
-	uiDoor = mpcPeople->GetParts()->pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
+	uiDoor = mpcPeople->GetParts()->pcWays->GetDoors()->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
 	if (uiDoor == CITY_NONE)
 	{
 		return false;
@@ -161,7 +161,7 @@ bool CCityBurglaries::HasOwnDoor(uint16 uiUnit)
 		{
 			break;
 		}
-		if (mpcPeople->GetParts()->pcWays->GetRoomWay(psOther->uiFirstRoom)->uiDoor == uiDoor)
+		if (mpcPeople->GetParts()->pcWays->GetDoors()->GetRoomWay(psOther->uiFirstRoom)->uiDoor == uiDoor)
 		{
 			return false;
 		}
@@ -173,7 +173,7 @@ bool CCityBurglaries::HasOwnDoor(uint16 uiUnit)
 		{
 			break;
 		}
-		if (mpcPeople->GetParts()->pcWays->GetRoomWay(psOther->uiFirstRoom)->uiDoor == uiDoor)
+		if (mpcPeople->GetParts()->pcWays->GetDoors()->GetRoomWay(psOther->uiFirstRoom)->uiDoor == uiDoor)
 		{
 			return false;
 		}
@@ -246,10 +246,10 @@ SPlace CCityBurglaries::GetOutsideOf(uint16 uiArea)
 	uint16		uiDoor;
 
 	uiUnit = mpcPeople->GetArea(uiArea)->uiHome;
-	uiDoor = (uiUnit != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetRoomWay(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
+	uiDoor = (uiUnit != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoors()->GetRoomWay(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
 	if (uiDoor != CITY_NONE)
 	{
-		return MakeCellPlace(mpcPeople->GetParts()->pcWays->GetDoor(uiDoor)->sOutside);
+		return MakeCellPlace(mpcPeople->GetParts()->pcWays->GetDoors()->Get(uiDoor)->sOutside);
 	}
 	psLot = mpcPeople->GetLot(mpcPeople->GetArea(uiArea)->uiLot);
 	return MakeCellPlace(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));

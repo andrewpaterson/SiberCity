@@ -106,7 +106,7 @@ static size TestShafts(CCity* pcCity)
 	iUndivided = 0;
 	iWrong = 0;
 	iHung = 0;
-	for (uiCore = 0; uiCore < pcWays->NumCores(); uiCore++)
+	for (uiCore = 0; uiCore < pcWays->GetDoors()->NumCores(); uiCore++)
 	{
 		psCore = pcWays->GetCore(uiCore);
 		if (!psCore->bGlass)

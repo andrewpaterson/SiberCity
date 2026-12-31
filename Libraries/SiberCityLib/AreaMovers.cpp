@@ -913,7 +913,7 @@ void CAreaMovers::FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimula
 	size			ui;
 
 	pcWays = pcSimulation->GetWays();
-	for (ui = 0; ui < pcWays->NumCores(); ui++)
+	for (ui = 0; ui < pcWays->GetDoors()->NumCores(); ui++)
 	{
 		psCore = pcWays->GetCore(ui);
 		sCorner.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, 0);

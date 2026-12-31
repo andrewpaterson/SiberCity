@@ -160,7 +160,7 @@ static void LookAtStop(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSe
 	pcVehicles = pcPeople->GetVehicles();
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	psPlace = pcVehicles->GetPlace(pcVehicles->Get(pcVehicles->GetOfPost(uiPost))->uiPlace);
-	sAt = pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWho));
+	sAt = pcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(pcPeople->GetPlace(uiWho));
 	psSeen->iStops++;
 	psSeen->iAtWork += pcPeople->GetPlace(uiWho).Is(pcPeople->GetWork()->Get(uiPost)->sPlace) ? 1 : 0;
 	psSeen->iWithout += (GetCellsApart(sAt, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > TEST_ROUNDS_AWAY) ? 1 : 0;

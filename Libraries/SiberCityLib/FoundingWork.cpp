@@ -820,7 +820,7 @@ void CFoundingWork::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	{
 		uiWho = *pauiWorkers->Get(ui);
 		*psDest->auiHome.Get(uiWho) = AddCellOnce(&asHomes, mpcPeople->GetHomeCell(uiWho));
-		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->GetOf(uiWho)->sPlace));
+		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetWork()->GetOf(uiWho)->sPlace));
 		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetWork()->GetOf(uiWho)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
 	}
 	psDest->uiAcross = asWork.NumElements();
@@ -1061,7 +1061,7 @@ bool CFoundingWork::FillByAnother(SCityWork* psWork, CArrayTemplate<SJobless>* p
 	{
 		uiWho = *auiAsked.Get(ui);
 		uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
-		sWork = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace);
+		sWork = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace);
 		mpcPeople->GetParts()->pcPaths->Measure(sWork);
 		uiSeeker = FindNearestSeeker(pasSeekers, sWork, GetRideMost(&mpcPeople->GetWork()->Get(uiPost)->sHours));
 		if (uiSeeker < pasSeekers->NumElements())

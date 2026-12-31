@@ -486,6 +486,12 @@
     <ClCompile Include="FootPaths.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
+    <ClCompile Include="IndoorDoors.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="IndoorFloors.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
     <ClCompile Include="IndoorWays.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
@@ -1419,6 +1425,12 @@
       <Filter>Source\On Foot</Filter>
     </ClInclude>
     <ClInclude Include="FootPaths.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="IndoorDoors.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="IndoorFloors.h">
       <Filter>Source\On Foot</Filter>
     </ClInclude>
     <ClInclude Include="IndoorWays.h">

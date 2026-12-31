@@ -91,7 +91,7 @@ void CCityTroubles::Tell(uint16 uiWho, uint16 uiOther, uint8 uiKind, SPlace sPla
 	psTrouble->sPlace = sPlace;
 	psTrouble->sMiddle = sMiddle;
 	psTrouble->uiSeen = uiTick;
-	if (!psTrouble->bMarked && (uiKind != CTR_Chase) && (GetPlaceStorey(sPlace) == 0) && (mpcWays->GetDoorOf(sPlace) == CITY_NONE))
+	if (!psTrouble->bMarked && (uiKind != CTR_Chase) && (GetPlaceStorey(sPlace) == 0) && (mpcWays->GetDoors()->GetDoorOf(sPlace) == CITY_NONE))
 	{
 		psTrouble->bMarked = true;
 		psTrouble->sMarked = GetPlaceCell(sPlace);
@@ -192,10 +192,10 @@ bool CCityTroubles::IsInSight(SCityTrouble* psTrouble, SPlace sPlace, SInt32Vec3
 	{
 		return false;
 	}
-	if ((mpcWays->GetDoorOf(sPlace) != mpcWays->GetDoorOf(psTrouble->sPlace)) || (mpcWays->GetRoomAt(sPlace) != mpcWays->GetRoomAt(psTrouble->sPlace)))
+	if ((mpcWays->GetDoors()->GetDoorOf(sPlace) != mpcWays->GetDoors()->GetDoorOf(psTrouble->sPlace)) || (mpcWays->GetRoomAt(sPlace) != mpcWays->GetRoomAt(psTrouble->sPlace)))
 	{
 		return false;
 	}
-	return (mpcWays->GetDoorOf(sPlace) != CITY_NONE) || mpcPaths->IsInSight(GetPlaceCell(sPlace), GetPlaceCell(psTrouble->sPlace));
+	return (mpcWays->GetDoors()->GetDoorOf(sPlace) != CITY_NONE) || mpcPaths->IsInSight(GetPlaceCell(sPlace), GetPlaceCell(psTrouble->sPlace));
 }
 

@@ -135,10 +135,10 @@ static void LookAtBays(CCity* pcCity, STestBays* psSeen)
 	cWays.Make(pcCity->GetGrid(), pcCity->GetRooms(), &cPaths);
 	asWay.Init();
 	InitFilled(&auiDoors, (size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth(), (uint8)0);
-	for (ui = 0; ui < cWays.NumDoors(); ui++)
+	for (ui = 0; ui < cWays.GetDoors()->NumDoors(); ui++)
 	{
 		//Whoever goes into a yard has all of its open side to do it by.
-		psDoor = cWays.GetDoor(ui);
+		psDoor = cWays.GetDoors()->Get(ui);
 		psCell = pcCity->GetRooms()->GetCell(psDoor->sInside.x / PATTERN_SIZE, psDoor->sInside.y / PATTERN_SIZE, 0);
 		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE))
 		{

@@ -213,9 +213,9 @@ bool CStandingPlaces::CanStand(SPlace sPlace)
 
 	if (mpcWays->GetRoomAt(sPlace) != CITY_NONE)
 	{
-		return mpcWays->CanStand(sPlace);
+		return mpcWays->GetFloors()->CanStand(sPlace);
 	}
-	if (mpcWays->GetDoorOf(sPlace) != CITY_NONE)
+	if (mpcWays->GetDoors()->GetDoorOf(sPlace) != CITY_NONE)
 	{
 		return (GetPlaceStorey(sPlace) == 0) && mpcPaths->CanStandInPrison(GetPlaceFine(sPlace));
 	}
@@ -297,7 +297,7 @@ bool CStandingPlaces::IsOutOfTheWay(SPlace sPlace, uint16 uiRoom)
 		sStep = GetSideStep((ECitySide)iSide);
 		sBeside = MakeCityPlace(SInt32Vec2(sFine.x + sStep.x * STAND_FROM_ROOM, sFine.y + sStep.y * STAND_FROM_ROOM), GetPlaceStorey(sPlace));
 		uiBeside = mpcWays->GetRoomAt(sBeside);
-		if ((uiBeside != uiRoom) && mpcWays->CanStand(sBeside))
+		if ((uiBeside != uiRoom) && mpcWays->GetFloors()->CanStand(sBeside))
 		{
 			return false;
 		}

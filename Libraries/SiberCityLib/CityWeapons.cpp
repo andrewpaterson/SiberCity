@@ -370,7 +370,7 @@ SPlace CCityWeapons::GetBackFrom(uint16 uiWho, uint16 uiFrom)
 	{
 		return mpcPeople->GetPlace(uiWho);
 	}
-	return MakeCellPlace(mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiFrom)));
+	return MakeCellPlace(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiFrom)));
 }
 
 

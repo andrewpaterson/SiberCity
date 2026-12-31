@@ -781,7 +781,7 @@ bool CCitySpots::FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* p
 		{
 			continue;		//Only if there's nowhere else.
 		}
-		if ((mpcPeople->GetRoomAt(sPlace) == mpcPeople->GetRoomAt(sThem)) && (mpcPeople->GetParts()->pcWays->CanStand(sPlace) || mpcPeople->GetParts()->pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
+		if ((mpcPeople->GetRoomAt(sPlace) == mpcPeople->GetRoomAt(sThem)) && (mpcPeople->GetParts()->pcWays->GetFloors()->CanStand(sPlace) || mpcPeople->GetParts()->pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
 		{
 			*psDest = sPlace;
 			return true;

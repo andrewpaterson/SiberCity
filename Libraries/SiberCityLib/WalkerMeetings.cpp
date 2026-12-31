@@ -713,7 +713,7 @@ bool CWalkerMeetings::GoRound(uint16 uiWho, uint16 uiBy)
 	psLeg = psWalker->GetLeg();
 	sFrom = mpcWalkers->GetPlace(uiWho);
 	bStair = IsOnStair(uiBy);
-	if (!mpcWalkers->GetWays()->CanStand(sFrom) || !mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, mpcWalkers->GetPlace(uiBy), bStair, psWalker->bGoods))
+	if (!mpcWalkers->GetWays()->GetFloors()->CanStand(sFrom) || !mpcWalkers->GetWays()->FindWayRound(&masRound, sFrom, psLeg->sTo, mpcWalkers->GetPlace(uiBy), bStair, psWalker->bGoods))
 	{
 		return false;
 	}

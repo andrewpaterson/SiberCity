@@ -428,7 +428,7 @@ static void TestPassingAtDoors(STestPassing* psCity)
 	for (uiRoom = 0; (uiRoom < psCity->cCity.GetRooms()->NumRooms()) && (iBuildings < 6); uiRoom += 7)
 	{
 		psRoom = psCity->cCity.GetRooms()->GetRoom(uiRoom);
-		uiDoor = psCity->cWays.GetRoomWay(uiRoom)->uiDoor;
+		uiDoor = psCity->cWays.GetDoors()->GetRoomWay(uiRoom)->uiDoor;
 		if ((uiDoor == CITY_NONE) || (psRoom->uiStorey > 2))
 		{
 			continue;
@@ -438,9 +438,9 @@ static void TestPassingAtDoors(STestPassing* psCity)
 		{
 			sFine.Init(psRoom->uiX * PATTERN_SIZE + (ui % 8) * 2, psRoom->uiY * PATTERN_SIZE + (ui / 8) * 2);
 			sRoom = MakeCityPlace(sFine, psRoom->uiStorey);
-			bFound = (psCity->cWays.GetRoomAt(sRoom) == uiRoom) && psCity->cWays.CanStand(sRoom);
+			bFound = (psCity->cWays.GetRoomAt(sRoom) == uiRoom) && psCity->cWays.GetFloors()->CanStand(sRoom);
 		}
-		sIn = MakeCityPlace(psCity->cWays.GetDoor(uiDoor)->sInside, 0);
+		sIn = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor)->sInside, 0);
 		if (!bFound || !psCity->cWays.IsSameLot(sIn, sRoom) || (psCity->cWays.GetFar(sIn, sRoom) < 30))
 		{
 			continue;
@@ -482,11 +482,11 @@ static void TestPassingWayRound(STestPassing* psCity)
 	asRound.Init();
 	iRound = 0;
 	iWrong = 0;
-	for (uiDoor = 1; uiDoor < psCity->cWays.NumDoors(); uiDoor++)
+	for (uiDoor = 1; uiDoor < psCity->cWays.GetDoors()->NumDoors(); uiDoor++)
 	{
-		psDoor = psCity->cWays.GetDoor(uiDoor);
+		psDoor = psCity->cWays.GetDoors()->Get(uiDoor);
 		sFrom = MakeCityPlace(psDoor->sInside, 0);
-		sTo = MakeCityPlace(psCity->cWays.GetDoor(uiDoor - 1)->sInside, 0);
+		sTo = MakeCityPlace(psCity->cWays.GetDoors()->Get(uiDoor - 1)->sInside, 0);
 		if (!psCity->cWays.IsSameLot(sFrom, sTo) || !psCity->cWays.FindWay(&asWay, sFrom, sTo) || (asWay.NumElements() < 2))
 		{
 			continue;

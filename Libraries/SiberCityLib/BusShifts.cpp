@@ -138,7 +138,7 @@ void CBusShifts::FindDepots(void)
 		if ((psArea->uiKind == HK_Depot) && (psArea->uiSpots != 0))
 		{
 			sDepot.sPlace = msParts.pcHomes->GetSpot(psArea->uiFirstSpot)->sPlace;
-			sDepot.sCell = msParts.pcWays->GetStreetCell(sDepot.sPlace);
+			sDepot.sCell = msParts.pcWays->GetDoors()->GetStreetCell(sDepot.sPlace);
 			masDepots.Add(&sDepot);
 		}
 	}

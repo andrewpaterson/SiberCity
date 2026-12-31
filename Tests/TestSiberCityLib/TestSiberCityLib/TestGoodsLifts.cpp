@@ -61,7 +61,7 @@ static int32 TestGoodsCores(CCity* pcCity, CIndoorWays* pcWays)
 
 	iGoods = 0;
 	iWrong = 0;
-	for (uiCore = 0; uiCore < pcWays->NumCores(); uiCore++)
+	for (uiCore = 0; uiCore < pcWays->GetDoors()->NumCores(); uiCore++)
 	{
 		psCore = pcWays->GetCore(uiCore);
 		uiLot = pcCity->GetRooms()->GetLotAt(psCore->sStair.x, psCore->sStair.y);
@@ -110,7 +110,7 @@ static void TestGoodsWays(CIndoorWays* pcWays)
 	iWays = 0;
 	iWithout = 0;
 	iWith = 0;
-	for (uiCore = 0; uiCore < pcWays->NumCores(); uiCore++)
+	for (uiCore = 0; uiCore < pcWays->GetDoors()->NumCores(); uiCore++)
 	{
 		psCore = pcWays->GetCore(uiCore);
 		sFrom = MakeCityPlace(GetBesideWall(psCore->sLift, psCore->eLiftSide, 2), 1);

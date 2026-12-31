@@ -1367,7 +1367,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	if (mcCompany.IsBeside(uiWho) && IsWalking(psWalker->uiBeside))
 	{
 		sPlace = GetLinePlace(psWalker);
-		if (!psWalker->bUnseen && (GetPassFar(psWalker->GetLine(), Get(psWalker->uiBeside)->GetLine()) > BESIDE_CATCH) && (mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) || mpcWays->CanStand(sPlace)))
+		if (!psWalker->bUnseen && (GetPassFar(psWalker->GetLine(), Get(psWalker->uiBeside)->GetLine()) > BESIDE_CATCH) && (mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) || mpcWays->GetFloors()->CanStand(sPlace)))
 		{
 			return sPlace;		//They haven't caught up yet.
 		}
@@ -1558,7 +1558,7 @@ bool CCityWalkers::CanSetOffFrom(SPlace sPlace)
 	SInt32Vec2	sCell;
 
 	sCell = GetPlaceCell(sPlace);
-	return (mpcWays->GetDoorOf(sPlace) != CITY_NONE) || ((GetPlaceStorey(sPlace) == 0) && mpcPaths->IsWalkable(sCell.x, sCell.y));
+	return (mpcWays->GetDoors()->GetDoorOf(sPlace) != CITY_NONE) || ((GetPlaceStorey(sPlace) == 0) && mpcPaths->IsWalkable(sCell.x, sCell.y));
 }
 
 

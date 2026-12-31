@@ -373,7 +373,7 @@ bool CCityEstate::FindOutside(uint16 uiDwelling, SPlace* psDest)
 	uint16	uiDoor;
 
 	uiHome = mpcPeople->GetArea(uiDwelling)->uiHome;
-	uiDoor = (uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetRoomWay(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
-	*psDest = GetStreetPlace((uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoor(uiDoor)->sOutside : mpcPeople->GetDwellingCell(uiDwelling));
+	uiDoor = (uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoors()->GetRoomWay(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
+	*psDest = GetStreetPlace((uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoors()->Get(uiDoor)->sOutside : mpcPeople->GetDwellingCell(uiDwelling));
 	return true;
 }

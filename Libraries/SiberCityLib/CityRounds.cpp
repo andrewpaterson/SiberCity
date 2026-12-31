@@ -281,7 +281,7 @@ uint16 CCityRounds::FindStopFor(uint16 uiWho, SPost* psPost)
 			return BEHAVIOUR_NONE;
 		}
 		*pauiSent->Get(uiBest) = mpcPeople->GetMinuteOfAll();
-		if (mpcPeople->GetDrives()->CanBeDrivenTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(uiBest)->uiFirstSpot)->sPlace), (psPost->uiTask == PTA_Collect) ? BINS_WALK : STOP_WALK))
+		if (mpcPeople->GetDrives()->CanBeDrivenTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(uiBest)->uiFirstSpot)->sPlace), (psPost->uiTask == PTA_Collect) ? BINS_WALK : STOP_WALK))
 		{
 			return uiBest;
 		}
@@ -310,7 +310,7 @@ uint16 CCityRounds::FindBinsNear(uint16 uiWho, SPost* psPost)
 	{
 		iFar = (mpcPeople->GetArea(ui)->uiSpots != 0) ? GetCellsApart(sFrom, mpcPeople->GetAreaCell(ui)) : INT32_MAX;
 		if ((iFar < iBest) && (mpcPeople->GetMinuteOfAll() - *mauiEmptied.Get(ui) > BINS_FULL) && IsStopFor(psPost, ui) &&
-			mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace), BINS_NEAR))
+			mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace), BINS_NEAR))
 		{
 			iBest = iFar;
 			uiBest = ui;
@@ -463,7 +463,7 @@ uint16 CCityRounds::FindCourierStop(uint16 uiWho)
 		}
 		iFar = GetCellsApart(sFrom, mpcPeople->GetAreaCell(uiArea));
 		uiThem = ((iFar >= COURIER_NEAR) && (iFar <= COURIER_FAR)) ? FindInArea(uiWho, uiArea, COURIER_COMES) : (uint16)BEHAVIOUR_NONE;
-		if ((uiThem != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiThem)), COURIER_WALK) <= COURIER_RIDE))
+		if ((uiThem != BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(GetVehicle(uiWho), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiThem)), COURIER_WALK) <= COURIER_RIDE))
 		{
 			mpcPeople->GetFoodOrders()->AddOrder(uiThem, mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace, uiWho, uiArea < mpcPeople->GetParts()->pcHomes->NumDwellings());
 			return uiThem;

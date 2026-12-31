@@ -65,7 +65,7 @@ bool CCityBehaviour::IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar)
 	}
 	sOne = GetPlaceCell(sPlace);
 	sOther = GetPlaceCell(sTheirs);
-	return (abs(sOne.x - sOther.x) <= iFar) && (abs(sOne.y - sOther.y) <= iFar) && (msParts.pcWays->GetDoorOf(sPlace) == msParts.pcWays->GetDoorOf(sTheirs));
+	return (abs(sOne.x - sOther.x) <= iFar) && (abs(sOne.y - sOther.y) <= iFar) && (msParts.pcWays->GetDoors()->GetDoorOf(sPlace) == msParts.pcWays->GetDoors()->GetDoorOf(sTheirs));
 }
 
 

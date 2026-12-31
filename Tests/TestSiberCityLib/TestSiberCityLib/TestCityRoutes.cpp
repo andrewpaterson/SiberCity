@@ -189,12 +189,12 @@ static void TestRoutesBetween(STestCity* psCity)
 	for (ui = 0; ui < psCity->cRoutes.NumCrossings(); ui++)
 	{
 		psCrossing = psCity->cRoutes.GetCrossing(ui);
-		for (uiDoor = ui % 7; uiDoor < psCity->cWays.NumDoors(); uiDoor += 7)
+		for (uiDoor = ui % 7; uiDoor < psCity->cWays.GetDoors()->NumDoors(); uiDoor += 7)
 		{
-			psDoor = psCity->cWays.GetDoor(uiDoor);
+			psDoor = psCity->cWays.GetDoors()->Get(uiDoor);
 			sFrom = (uiDoor % 2 == 0) ? psCrossing->asPlaces[0] : MakeCityPlace(psDoor->sInside, 0);
 			sTo = (uiDoor % 2 == 0) ? MakeCityPlace(psDoor->sInside, 0) : psCrossing->asPlaces[1];
-			if ((psCity->cWays.GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoorOf(sTo) == CITY_NONE) || psCity->cWays.IsSameLot(sFrom, sTo))
+			if ((psCity->cWays.GetDoors()->GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoors()->GetDoorOf(sTo) == CITY_NONE) || psCity->cWays.IsSameLot(sFrom, sTo))
 			{
 				continue;
 			}
@@ -212,7 +212,7 @@ static void TestRoutesBetween(STestCity* psCity)
 
 			//The least that's walked indoors to go by a crossing is its own length.
 			if ((asRoute.NumElements() > 3) && (iStreet >= 0) &&
-				psCity->cPaths.FindWay(&asWay, psCity->cWays.GetDoor(psCity->cWays.GetDoorOf(sFrom))->sOutside, psCity->cWays.GetDoor(psCity->cWays.GetDoorOf(sTo))->sOutside))
+				psCity->cPaths.FindWay(&asWay, psCity->cWays.GetDoors()->Get(psCity->cWays.GetDoors()->GetDoorOf(sFrom))->sOutside, psCity->cWays.GetDoors()->Get(psCity->cWays.GetDoors()->GetDoorOf(sTo))->sOutside))
 			{
 				iLonger += (iStreet >= (int32)asWay.NumElements() + 60) ? 1 : 0;
 			}
@@ -275,7 +275,7 @@ static void TestRoutesInOneLot(STestCity* psCity)
 			sFrom = MakeCityPlace(sStand, psFrom->uiStorey);
 			sStand.Init(psTo->uiX * PATTERN_SIZE + psTo->uiWidth * PATTERN_SIZE / 2, psTo->uiY * PATTERN_SIZE + psTo->uiDepth * PATTERN_SIZE / 2);
 			sTo = MakeCityPlace(sStand, psTo->uiStorey);
-			if ((uiFrom == uiTo) || (psCity->cWays.GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoorOf(sTo) == CITY_NONE) || !psCity->cWays.CanStand(sFrom) || !psCity->cWays.CanStand(sTo))
+			if ((uiFrom == uiTo) || (psCity->cWays.GetDoors()->GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoors()->GetDoorOf(sTo) == CITY_NONE) || !psCity->cWays.GetFloors()->CanStand(sFrom) || !psCity->cWays.GetFloors()->CanStand(sTo))
 			{
 				continue;
 			}

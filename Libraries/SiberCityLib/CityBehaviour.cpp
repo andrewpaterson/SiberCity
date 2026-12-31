@@ -699,11 +699,11 @@ SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
 
 	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
 	{
-		return msParts.pcWays->GetStreetCell(GetPlace(uiWho));
+		return msParts.pcWays->GetDoors()->GetStreetCell(GetPlace(uiWho));
 	}
 	psHome = msParts.pcCity->GetRooms()->GetHome(GetHomeArea(uiWho)->uiHome);
-	uiDoor = msParts.pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
-	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(GetCreature(uiWho)->uiHome);
+	uiDoor = msParts.pcWays->GetDoors()->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
+	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoors()->Get(uiDoor)->sOutside : GetDwellingCell(GetCreature(uiWho)->uiHome);
 }
 
 

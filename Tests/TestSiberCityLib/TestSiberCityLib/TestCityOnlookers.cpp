@@ -233,7 +233,7 @@ static void TestStopping(CCity* pcCity)
 				iTimid += ((psLook->uiDoes == OL_Watches) && (GetScaleSide(pcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second)) ? 1 : 0;
 				iBusy += (pcPeople->GetWork()->IsWorking(uiWho) || ((pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) && (psTrouble != NULL) && (psTrouble->uiKind != CTR_Brawl))) ? 1 : 0;
 				iNear += ((psTrouble != NULL) && (GetPassFar(psTrouble->sMiddle, pcWalkers->Get(uiWho)->sPlace) < ONLOOKERS_NEAREST)) ? 1 : 0;
-				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->GetNetwork()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
+				iInWay += ((pSimulation->GetWays()->GetDoors()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->GetNetwork()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
 			}
 			*auiStood.Get(uiWho) = (uint8)((*auiStood.Get(uiWho) & 6) | (bStill ? 1 : 0) | ((bStill && (iTick < (ONLOOKERS_MINUTES - ONLOOKERS_REST) * TICKS_IN_MINUTE)) ? 2 : 0));
 			if (bStill)

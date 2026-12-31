@@ -510,7 +510,7 @@ size CFoundingServices::FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShi
 	uiBest = pasFree->NumElements();
 	for (uiChange = 0; (uiBest == pasFree->NumElements()) && (uiChange < asChanges.NumElements()); uiChange++)
 	{
-		sBegins = mpcPeople->GetParts()->pcWays->GetStreetCell(asChanges.Get(uiChange)->sPlace);
+		sBegins = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(asChanges.Get(uiChange)->sPlace);
 		uiBest = FindNearestTo(pasFree, sBegins, WAY_TO_POST_MOST);
 		if (uiBest < pasFree->NumElements())
 		{

@@ -67,7 +67,7 @@ struct STestDrives
 // Where in the streets somebody is, or comes out to.
 //
 //////////////////////////////////////////////////////////////////////////
-static SInt32Vec2 GetTestStreet(CCityBehaviour* pcPeople, uint16 uiWho) { return pcPeople->GetParts()->pcWays->GetStreetCell(pcPeople->GetPlace(uiWho)); }
+static SInt32Vec2 GetTestStreet(CCityBehaviour* pcPeople, uint16 uiWho) { return pcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(pcPeople->GetPlace(uiWho)); }
 
 
 //////////////////////////////////////////////////////////////////////////
