@@ -423,6 +423,9 @@
     <ClCompile Include="TestPropGroups.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityNumbers.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="TestProps.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>

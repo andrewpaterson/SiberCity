@@ -31,6 +31,28 @@ int32 Greater(int32 i1, int32 i2) { return (i1 > i2) ? i1 : i2; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// So many of a hundred of it, for as much as there may be of it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPercent(int32 iOf, int32 iPercent) { return iOf / 100 * iPercent + iOf % 100 * iPercent / 100; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest to so many of iParts of the way from one to the other, whichever's the greater.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPartWay(int32 iFrom, int32 iTo, int32 iPart, int32 iParts)
+{
+	int32	iFar;
+
+	iFar = (iTo - iFrom) * iPart * 2;
+	return iFrom + (iFar + ((iFar < 0) ? -iParts : iParts)) / (iParts * 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A number that has nothing to do with it to look at, but is always the
 // same one.
 //

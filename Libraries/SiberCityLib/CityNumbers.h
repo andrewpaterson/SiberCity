@@ -31,6 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 int32	Lesser(int32 i1, int32 i2);
 int32	Greater(int32 i1, int32 i2);
+int32	GetPercent(int32 iOf, int32 iPercent);
+int32	GetPartWay(int32 iFrom, int32 iTo, int32 iPart, int32 iParts);
 uint32	MixNumber(uint32 uiNumber);
 
 

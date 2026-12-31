@@ -198,6 +198,7 @@
     <ClCompile Include="TestProgramOptions.cpp" />
     <ClCompile Include="TestPropPictures.cpp" />
     <ClCompile Include="TestPropGroups.cpp" />
+    <ClCompile Include="TestCityNumbers.cpp" />
     <ClCompile Include="TestProps.cpp" />
     <ClCompile Include="TestRoomFurnisher.cpp" />
     <ClCompile Include="TestRoomParts.cpp" />

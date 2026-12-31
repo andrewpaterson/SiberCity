@@ -1090,7 +1090,7 @@ bool CRoomFloor::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
 	for (i = 1; i < iSteps; i++)
 	{
-		sPlace.Init(sFrom.x + ((sTo.x - sFrom.x) * i * 2 + iSteps) / (iSteps * 2), sFrom.y + ((sTo.y - sFrom.y) * i * 2 + iSteps) / (iSteps * 2));
+		sPlace.Init(GetPartWay(sFrom.x, sTo.x, i, iSteps), GetPartWay(sFrom.y, sTo.y, i, iSteps));
 		if (!CanStand(sPlace) || IsAvoided(sPlace))
 		{
 			return false;

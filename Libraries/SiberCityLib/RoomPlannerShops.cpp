@@ -350,15 +350,18 @@ void CRoomPlanner::CutShops(void)
 	SPlanStrip	sStrip;
 	int32		iFrom;
 	int32		iWide;
+	int32		iShared;	//Of the toilets and the bins.
 
+	iShared = 0;
 	while (FindNextStrip(&sStrip, SHOP_STRIP_LEAST))
 	{
 		for (iFrom = 0; (iFrom < sStrip.iLength) && !LeaveNarrow(&sStrip, iFrom); iFrom += iWide)
 		{
-			if ((masRooms.NumElements() < 2) && (sStrip.iLength - iFrom >= 2 + SHOP_NARROWEST) && !sStrip.bCore)
+			if ((iShared < 2) && (sStrip.iLength - iFrom >= 2 + SHOP_NARROWEST) && !sStrip.bCore)
 			{
 				iWide = 2;
-				FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(masRooms.IsEmpty() ? RK_Toilets : ((miStorey == 0) ? RK_Bins : RK_Store), CITY_NONE));
+				FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom((iShared == 0) ? RK_Toilets : ((miStorey == 0) ? RK_Bins : RK_Store), CITY_NONE));
+				iShared++;
 				continue;
 			}
 			iWide = (mcRandom.Next(0, 99) < SHOP_WIDE_CHANCE) ? mcRandom.Next(7, 11) : mcRandom.Next(SHOP_NARROWEST, 5);

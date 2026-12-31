@@ -45,6 +45,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestPictureReader) \
 	SUITE(TestPeoplePictures) \
 	SUITE(TestProps) \
+	SUITE(TestCityNumbers) \
 	SUITE(TestVehicleColours) \
 	SUITE(TestStreetBuilder) \
 	SUITE(TestStreetFittings) \

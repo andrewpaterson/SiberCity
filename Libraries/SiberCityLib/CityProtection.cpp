@@ -310,7 +310,7 @@ bool CCityProtection::AskProtection(SCrime* psCrime)
 		PunishShop(psCrime, psShop, uiKeeper);
 		return true;
 	}
-	iMoney = Lesser(Greater(psBook->iTakings / 100 * PROTECTION_PART, PROTECTION_LEAST), PROTECTION_MOST);
+	iMoney = Lesser(Greater(GetPercent(psBook->iTakings, PROTECTION_PART), PROTECTION_LEAST), PROTECTION_MOST);
 	iMoney = (mpcPeople->GetOwnerOfArea(psCrime->uiWhat).uiKind == OW_Person) ? Greater(Lesser(iMoney, psBook->iTill), 0) : iMoney;
 	if (iMoney > 0)
 	{

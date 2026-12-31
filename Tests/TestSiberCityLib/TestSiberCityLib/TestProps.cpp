@@ -285,6 +285,28 @@ void TestPropOrder(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The second game cell of something in several designs is found as its first is.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestDesignsCells(void)
+{
+	AssertInt(PR_Sofa, GetPropDesign(PR_Sofa, 0));
+	AssertInt(PR_Sofa3, GetPropDesign(PR_Sofa, 2));
+	AssertInt(PR_Sofa, GetPropDesign(PR_Sofa, 3));
+	AssertInt(PR_Sofa, GetPlainProp(PR_Sofa3));
+	AssertInt(PR_BigPlant, GetPropDesign(PR_BigPlant, 1));
+	AssertInt(PR_BigPlant, GetPlainProp(PR_BigPlant));
+
+	AssertInt(PR_FoodStall2, GetPropDesign(PR_FoodStall, 1));
+	AssertInt(PR_FoodStall, GetPlainProp(PR_FoodStall2));
+	AssertInt(PR_FoodStall + 1, GetPlainProp(PR_FoodStall2 + 1));
+	AssertInt(PR_BusShelter + 1, GetPlainProp(PR_BusShelter2 + 1));
+	AssertInt(PR_VendingMachine, GetPlainProp(PR_VendingMachine2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestProps(void)
@@ -295,6 +317,7 @@ void TestProps(void)
 	TestPropLists();
 	TestPropPlaces();
 	TestPropOrder();
+	TestDesignsCells();
 
 	TestStatistics();
 }

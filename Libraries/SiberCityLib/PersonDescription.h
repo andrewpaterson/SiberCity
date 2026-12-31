@@ -29,6 +29,7 @@ void	AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 void	AppendDeadName(CChars* pszDest, CCityBehaviour* pcPeople, const SDead* psDead);
 void	DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+bool	IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho);
 void	AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 
 

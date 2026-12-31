@@ -78,7 +78,7 @@ void TestPropDesigns(void)
 			AssertInt(GetPlainProp(uiProp), GetPlainProp(GetPropDesign(GetPlainProp(uiProp), iPick)));
 		}
 	}
-	AssertInt(36, iDesigns);
+	AssertInt(38, iDesigns);		//The second game cells of a shelter and a stall with them.
 	for (iPick = 0; iPick < 7; iPick++)
 	{
 		//A television looks the same once it breaks.

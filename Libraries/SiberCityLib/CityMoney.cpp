@@ -427,7 +427,7 @@ int32 CCityMoney::PayPart(CCityBehaviour* pcPeople, uint16 uiArea, int32 iOf, in
 {
 	int32	iMoney;
 
-	iMoney = iOf / 100 * iPart + iOf % 100 * iPart / 100;
+	iMoney = GetPercent(iOf, iPart);
 	if (iMoney > 0)
 	{
 		PayPlace(pcPeople, uiArea, -iMoney);
@@ -453,7 +453,7 @@ void CCityMoney::PayTax(CCityBehaviour* pcPeople, uint16 uiArea, int32 iTakings)
 {
 	int32	iTax;
 
-	iTax = iTakings / 100 * msCity.uiTax;
+	iTax = GetPercent(iTakings, msCity.uiTax);
 	if (iTax > 0)
 	{
 		PayPlace(pcPeople, uiArea, -iTax);
@@ -564,7 +564,6 @@ void CCityMoney::SettleLandlords(void)
 {
 	SCorporationBook*	psBook;
 	size				ui;
-	int32				iPart;
 	int32				iTax;
 	int32				iRepairs;
 	int32				iOffices;
@@ -572,10 +571,9 @@ void CCityMoney::SettleLandlords(void)
 	for (ui = 0; ui < masCorporations.NumElements(); ui++)
 	{
 		psBook = masCorporations.Get(ui);
-		iPart = psBook->iRents / 100;
-		iTax = iPart * msCity.uiTax;
-		iRepairs = iPart * RENTS_REPAIRS;
-		iOffices = iPart * RENTS_OFFICES;
+		iTax = GetPercent(psBook->iRents, msCity.uiTax);
+		iRepairs = GetPercent(psBook->iRents, RENTS_REPAIRS);
+		iOffices = GetPercent(psBook->iRents, RENTS_OFFICES);
 		psBook->iMoney -= iTax + iRepairs + iOffices;
 		psBook->iCosts += iTax + iRepairs + iOffices;
 		PayCity(iTax);
@@ -592,12 +590,14 @@ void CCityMoney::SettleLandlords(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityMoney::SettleCity(CCityBehaviour* pcPeople)
 {
-	int32	iPart;
+	int32	iRepairs;
+	int32	iOffices;
 
-	iPart = msCity.iCosts / 100;
-	PayCity(-iPart * (CITYS_REPAIRS + CITYS_OFFICES));
-	PayPool(MP_Works, iPart * CITYS_REPAIRS);
-	PayPool(MP_Offices, iPart * CITYS_OFFICES);
+	iRepairs = GetPercent(msCity.iCosts, CITYS_REPAIRS);
+	iOffices = GetPercent(msCity.iCosts, CITYS_OFFICES);
+	PayCity(-(iRepairs + iOffices));
+	PayPool(MP_Works, iRepairs);
+	PayPool(MP_Offices, iOffices);
 	PayTrains(pcPeople);
 }
 
@@ -777,7 +777,7 @@ void CCityMoney::ShareCorporations(CCityBehaviour* pcPeople)
 		psBook->iLast = psBook->iTakings - psBook->iCosts;
 		psBook->iLastCosts = psBook->iCosts;
 		iOver = psBook->iMoney - psBook->iCosts * WEEKS_KEPT;
-		if (iOver > 0)
+		if ((iOver > 0) && (pcPeople->GetOwners()->GetCorporation(ui)->uiOwner != BEHAVIOUR_NONE))
 		{
 			psBook->iMoney -= ShareWithOwner(pcPeople, pcPeople->GetPerson(pcPeople->GetOwners()->GetCorporation(ui)->uiOwner)->uiHousehold, iOver / PROFIT_PART);
 		}

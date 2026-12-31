@@ -816,31 +816,32 @@ struct SPropDesigns
 	uint16	uiProp;
 	uint16	uiFirst;
 	int32	iMore;
+	int32	iCells;		//Game cells that one is along, each with a prop of its own that follows the last's.
 };
 
 
 static const SPropDesigns	gasDesigns[] =
 {
-	{PR_Sofa,			PR_Sofa2,			2},
-	{PR_Armchair,		PR_Armchair2,		2},
-	{PR_SingleBed,		PR_SingleBed2,		3},
-	{PR_KitchenTable,	PR_KitchenTable2,	2},
-	{PR_KitchenChair,	PR_KitchenChair2,	2},
-	{PR_Wardrobe,		PR_Wardrobe2,		2},
-	{PR_StudyDesk,		PR_StudyDesk2,		2},
-	{PR_Fridge,			PR_Fridge2,			2},
-	{PR_Television,		PR_Television2,		2},
-	{PR_BrokenTelevision,	PR_BrokenTelevision2,	2},	//In the same order, so that a television looks the same once it breaks.
-	{PR_LampPost,		PR_LampPost2,		2},
-	{PR_Bin,			PR_Bin2,			2},
-	{PR_StreetBench,	PR_StreetBench2,	2},
-	{PR_BusShelter,		PR_BusShelter2,		1},
-	{PR_FoodStall,		PR_FoodStall2,		1},
-	{PR_VendingMachine,	PR_VendingMachine2,	2},
-	{PR_Skip,			PR_Skip2,			1},
-	{PR_BagPile,		PR_BagPile2,		1},
-	{PR_RoadSign,		PR_RoadSign2,		2},
-	{PR_NeonTotem,		PR_NeonTotem2,		1},
+	{PR_Sofa,			PR_Sofa2,			2,	1},
+	{PR_Armchair,		PR_Armchair2,		2,	1},
+	{PR_SingleBed,		PR_SingleBed2,		3,	1},
+	{PR_KitchenTable,	PR_KitchenTable2,	2,	1},
+	{PR_KitchenChair,	PR_KitchenChair2,	2,	1},
+	{PR_Wardrobe,		PR_Wardrobe2,		2,	1},
+	{PR_StudyDesk,		PR_StudyDesk2,		2,	1},
+	{PR_Fridge,			PR_Fridge2,			2,	1},
+	{PR_Television,		PR_Television2,		2,	1},
+	{PR_BrokenTelevision,	PR_BrokenTelevision2,	2,	1},	//In the same order, so that a television looks the same once it breaks.
+	{PR_LampPost,		PR_LampPost2,		2,	1},
+	{PR_Bin,			PR_Bin2,			2,	1},
+	{PR_StreetBench,	PR_StreetBench2,	2,	1},
+	{PR_BusShelter,		PR_BusShelter2,		1,	2},
+	{PR_FoodStall,		PR_FoodStall2,		1,	2},
+	{PR_VendingMachine,	PR_VendingMachine2,	2,	1},
+	{PR_Skip,			PR_Skip2,			1,	1},
+	{PR_BagPile,		PR_BagPile2,		1,	1},
+	{PR_RoadSign,		PR_RoadSign2,		2,	1},
+	{PR_NeonTotem,		PR_NeonTotem2,		1,	1},
 };
 
 
@@ -853,7 +854,7 @@ uint16 GetPropDesign(uint16 uiProp, int32 iPick)
 		if (gasDesigns[ui].uiProp == uiProp)
 		{
 			iPick %= gasDesigns[ui].iMore + 1;
-			return (iPick == 0) ? uiProp : (uint16)(gasDesigns[ui].uiFirst + iPick - 1);
+			return (iPick == 0) ? uiProp : (uint16)(gasDesigns[ui].uiFirst + (iPick - 1) * gasDesigns[ui].iCells);
 		}
 	}
 	return uiProp;
@@ -862,7 +863,7 @@ uint16 GetPropDesign(uint16 uiProp, int32 iPick)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one that a design is of.
+// The one that a design is of, or the same game cell of it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 GetPlainProp(uint16 uiProp)
@@ -871,9 +872,9 @@ uint16 GetPlainProp(uint16 uiProp)
 
 	for (ui = 0; ui < NUM_ROWS(gasDesigns); ui++)
 	{
-		if ((uiProp >= gasDesigns[ui].uiFirst) && (uiProp < gasDesigns[ui].uiFirst + gasDesigns[ui].iMore))
+		if ((uiProp >= gasDesigns[ui].uiFirst) && (uiProp < gasDesigns[ui].uiFirst + gasDesigns[ui].iMore * gasDesigns[ui].iCells))
 		{
-			return gasDesigns[ui].uiProp;
+			return (uint16)(gasDesigns[ui].uiProp + (uiProp - gasDesigns[ui].uiFirst) % gasDesigns[ui].iCells);
 		}
 	}
 	return uiProp;

@@ -306,7 +306,7 @@ void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CA
 // Whether whoever's been caught goes to the prison and not to a cell for some hours.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho)
+bool IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho)
 {
 	uint8	ui;
 
