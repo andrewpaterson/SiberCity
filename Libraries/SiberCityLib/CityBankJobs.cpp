@@ -211,6 +211,7 @@ bool CCityBehaviour::StartJobCar(uint16 uiWho)
 {
 	SJob*	psJob;
 	SCrime	sCrime;
+	uint16	uiTo;
 
 	psJob = FindJobOf(uiWho);
 	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE))
@@ -220,7 +221,8 @@ bool CCityBehaviour::StartJobCar(uint16 uiWho)
 	sCrime.Init(CRM_CarTheft);
 	sCrime.uiWho = uiWho;
 	sCrime.uiWhat = psJob->uiCar;
-	if (StartCarTo(&sCrime, mcVehicles.FindPlaceFor(psJob->uiCar, GetPlaceCell(GetOutsideOf(psJob->uiWhat)), BANK_CAR_WAITS, false)) == WI_None)
+	uiTo = mcVehicles.FindPlaceFor(psJob->uiCar, GetPlaceCell(GetOutsideOf(psJob->uiWhat)), BANK_CAR_WAITS, false);
+	if ((uiTo == BEHAVIOUR_NONE) || (StartCarTo(&sCrime, uiTo) == WI_None))		//It would go to a workshop if it weren't given a place.
 	{
 		psJob->uiCar = BEHAVIOUR_NONE;
 	}
