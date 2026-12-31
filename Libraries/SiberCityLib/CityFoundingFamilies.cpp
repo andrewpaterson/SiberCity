@@ -65,8 +65,8 @@ void CCityFounding::AddFamilies(void)
 		}
 		sFamily.uiNamed = mpcPeople->GetNamed(uiBoss);
 		sFamily.uiWorkshop = FindWorkshop();
-		sFamily.uiGang = mpcPeople->AddGang(GK_Family, GANG_NONE, FAMILY_PEOPLE, (uint16)mpcPeople->mcFamilies.NumFamilies());
-		psFamily = mpcPeople->mcFamilies.AddFamily(&sFamily);
+		sFamily.uiGang = mpcPeople->AddGang(GK_Family, GANG_NONE, FAMILY_PEOPLE, (uint16)mpcPeople->GetFamilies()->NumFamilies());
+		psFamily = mpcPeople->GetFamilies()->AddFamily(&sFamily);
 		mpcPeople->PutInGang(uiBoss, sFamily.uiGang);
 		mpcPeople->GetGang(sFamily.uiGang)->uiLeader = uiBoss;
 		for (i = 1; i < FAMILY_PEOPLE; i++)
@@ -77,8 +77,8 @@ void CCityFounding::AddFamilies(void)
 				mpcPeople->JoinGang(uiRecruit, sFamily.uiGang);
 			}
 		}
-		mpcPeople->GetGang(sFamily.uiGang)->iMoney = mpcPeople->mcFamilies.GetGangCost(sFamily.uiGang) * FUNDS_MOST;
-		mpcPeople->mcFamilies.PayHelpers(psFamily);
+		mpcPeople->GetGang(sFamily.uiGang)->iMoney = mpcPeople->GetFamilies()->GetGangCost(sFamily.uiGang) * FUNDS_MOST;
+		mpcPeople->GetFamilies()->PayHelpers(psFamily);
 	}
 }
 
@@ -101,10 +101,10 @@ bool CCityFounding::FindFront(SFamily* psFamily, uint16* puiBoss)
 
 	*puiBoss = BEHAVIOUR_NONE;
 	iBest = INT32_MAX;
-	uiNum = mpcPeople->mcOwners.NumCorporations();
+	uiNum = mpcPeople->GetOwners()->NumCorporations();
 	for (uiCorporation = (uint16)((uiNum > 1) ? 1 : 0); uiCorporation < uiNum; uiCorporation++)
 	{
-		uiOwner = mpcPeople->mcOwners.GetCorporation(uiCorporation)->uiOwner;
+		uiOwner = mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiOwner;
 		if ((mpcPeople->GetGangOf(uiOwner) != GANG_NONE) || (mpcPeople->GetCreature(uiOwner)->uiAge != CAG_Grown) || !mpcPeople->HasHome(uiOwner))
 		{
 			continue;
@@ -112,7 +112,7 @@ bool CCityFounding::FindFront(SFamily* psFamily, uint16* puiBoss)
 		for (uiArea = 0; uiArea < msParts.pcHomes->NumAreas(); uiArea++)
 		{
 			psArea = msParts.pcHomes->GetArea(uiArea);
-			if ((psArea->uiArea != HA_Shop) || ((psArea->uiServices & (((uint32)1 << SV_Club) | ((uint32)1 << SV_Baths))) == 0) || mpcPeople->mcFamilies.IsFront(uiArea))
+			if ((psArea->uiArea != HA_Shop) || ((psArea->uiServices & (((uint32)1 << SV_Club) | ((uint32)1 << SV_Baths))) == 0) || mpcPeople->GetFamilies()->IsFront(uiArea))
 			{
 				continue;
 			}
@@ -129,7 +129,7 @@ bool CCityFounding::FindFront(SFamily* psFamily, uint16* puiBoss)
 	{
 		return false;
 	}
-	mpcPeople->mcOwners.SetOfArea(psFamily->uiFront, MakeOwner(OW_Corporation, mpcPeople->mcOwners.FindCorporationOf(*puiBoss)));
+	mpcPeople->GetOwners()->SetOfArea(psFamily->uiFront, MakeOwner(OW_Corporation, mpcPeople->GetOwners()->FindCorporationOf(*puiBoss)));
 	return true;
 }
 
@@ -160,9 +160,9 @@ uint16 CCityFounding::FindWorkshop(void)
 			continue;
 		}
 		iGood = (psKind->uiRoom == RK_Garage) ? 3 : ((psKind->uiRoom == RK_Workshop) ? 2 : ((msParts.pcHomes->GetArea(uiArea)->uiKind == HK_Depot) ? 1 : 0));
-		for (ui = 0; ui < mpcPeople->mcFamilies.NumFamilies(); ui++)
+		for (ui = 0; ui < mpcPeople->GetFamilies()->NumFamilies(); ui++)
 		{
-			iGood = (mpcPeople->mcFamilies.GetFamily(ui)->uiWorkshop == uiArea) ? 0 : iGood;
+			iGood = (mpcPeople->GetFamilies()->GetFamily(ui)->uiWorkshop == uiArea) ? 0 : iGood;
 		}
 		if (iGood > iBest)
 		{

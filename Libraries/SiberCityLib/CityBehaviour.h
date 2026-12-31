@@ -216,6 +216,21 @@ enum EKnownDoor
 };
 
 
+//What somebody is whatever they do.  None of it changes but their bed and how long their way takes, until somebody else has their number.
+struct SPersonRecord
+{
+	uint32		uiGiven;	//The number that gave them their given name and their look.  A newcomer has one that nobody's had.
+	uint32		uiBed;		//The spot they sleep at.
+	uint16		uiNamed;	//Whose number gave them their family name.  They keep it wherever they live.
+	uint8		uiLonger;	//How long their way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
+	SPersonWear	sWear;
+
+	void	Init(uint32 uiNewGiven, uint16 uiNewNamed, const SPersonWear* psWear);
+};
+
+DATA_OF_FIXED_WIDTH(SPersonRecord, 28);
+
+
 //What's known of somebody only for as long as the city's open: none of it is saved.
 struct SPersonNow
 {
@@ -325,13 +340,9 @@ protected:
 	CCityLayers						mcLayers;
 	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
-	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
-	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
-	CArrayTemplate<uint32>			mauiGiven;		//The number that gave them their given name and their look, the same.  A newcomer has one that nobody's had.
-	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
+	CArrayTemplate<SPersonRecord>	masRecords;		//By who they are.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
-	CArrayTemplate<uint8>			mauiLonger;		//How long each's way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
 	CArrayTemplate<uint16>			mauiArrived;
 	CArrayTemplate<uint8>			mauiMay;		//By who they are: whether there may be something for them, which several threads look for at a time.
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's

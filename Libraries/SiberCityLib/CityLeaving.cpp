@@ -247,7 +247,7 @@ void CCityBehaviour::HasGone(uint16 uiWho)
 {
 	EmptyHolder(GetPerson(uiWho)->uiWardrobe);
 	EmptyHolder(GetPerson(uiWho)->uiWorn);
-	*mauiBeds.Get(uiWho) = HOME_SPOTS_NONE;
+	masRecords.Get(uiWho)->uiBed = HOME_SPOTS_NONE;
 	masNow.Get(uiWho)->Init();
 	SetPlace(uiWho, MakeCellPlace(GetPlaceCell(GetPlace(uiWho)), CITY_PLACE_INSIDE));
 }
@@ -286,7 +286,7 @@ void CCityBehaviour::NameDead(uint16 uiWho, SDead* psDead)
 // The number that their given name and their look come from.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::GetGiven(uint16 uiWho) { return *mauiGiven.Get(uiWho); }
+uint32 CCityBehaviour::GetGiven(uint16 uiWho) { return masRecords.Get(uiWho)->uiGiven; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -301,13 +301,13 @@ void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
 	SPersonWear	sWear;
 	SPlace		sNowhere;
 	EPersonAge	eAge;
+	uint32		uiGiven;
 	uint32		uiChance;
 	bool		bWoman;
 
 	psPerson = GetPerson(uiWho);
-	*mauiGiven.Get(uiWho) += (uint32)NumWhos();
-	uiChance = HashMix32(muiSeed * 7919 + GetGiven(uiWho));
-	*mauiNamed.Get(uiWho) = (uiWho == uiFirst) ? (uint16)(HashMix32(uiChance) % NAMES_A_CITY) : GetNamed(uiFirst);
+	uiGiven = GetGiven(uiWho) + (uint32)NumWhos();
+	uiChance = HashMix32(muiSeed * 7919 + uiGiven);
 	eAge = GetAgeOfWear(GetCreature(uiWho)->uiAge);
 	bWoman = (uiChance & 0x100) != 0;
 	if ((uiWho != uiFirst) && (GetCreature(uiWho)->uiAge >= CAG_Grown) && !LikesOwnSex(uiWho))
@@ -317,8 +317,7 @@ void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
 	psPerson->uiColour = (uint8)(uiChance / 7 % PERSON_LIGHTS);
 	MakePersonWear(&sWear, uiChance, eAge, bWoman);
 	sWear.uiLight = psPerson->uiColour;
-	*masLooks.Get(uiWho) = sWear;
-	*mauiBeds.Get(uiWho) = HOME_SPOTS_NONE;
+	masRecords.Get(uiWho)->Init(uiGiven, (uiWho == uiFirst) ? (uint16)(HashMix32(uiChance) % NAMES_A_CITY) : GetNamed(uiFirst), &sWear);
 	if (GetCreature(uiWho)->uiAge == CAG_Baby)
 	{
 		return;

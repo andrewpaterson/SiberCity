@@ -94,9 +94,9 @@ void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
 {
 	int32	iMost;
 
-	iMost = GANG_LEAST + (int32)(HashMix32(mpcPeople->muiSeed * 211 + (uint32)mpcPeople->NumGangs()) % (GANG_MOST + 1 - GANG_LEAST));
+	iMost = GANG_LEAST + (int32)(HashMix32(mpcPeople->GetSeed() * 211 + (uint32)mpcPeople->NumGangs()) % (GANG_MOST + 1 - GANG_LEAST));
 	iMost = Lesser(iMost, Greater(mpcPeople->NumWhos() / GANG_PEOPLE_TO_ONE, GANG_LEAST));
-	mpcPeople->AddGang(uiKind, (uint8)((mpcPeople->muiSeed + mpcPeople->NumGangs()) % GANG_NAMES), (uint8)iMost, uiFrom);
+	mpcPeople->AddGang(uiKind, (uint8)((mpcPeople->GetSeed() + mpcPeople->NumGangs()) % GANG_NAMES), (uint8)iMost, uiFrom);
 }
 
 
@@ -200,7 +200,7 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 			iAlong = Lesser(Greater(iAlong, 0), iLength - 1) * iShares / iLength;
 			if (iAlong == iShare)
 			{
-				mpcPeople->mcLayers.SetGang(sCell, psGang->uiColour);
+				mpcPeople->GetLayers()->SetGang(sCell, psGang->uiColour);
 			}
 		}
 	}
@@ -234,7 +234,7 @@ bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt
 	{
 		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
 		{
-			iShops = (mpcPeople->mcLayers.GetGang(sCell) == GANG_NONE) ? 0 : -1;
+			iShops = (mpcPeople->GetLayers()->GetGang(sCell) == GANG_NONE) ? 0 : -1;
 			for (ui = 0; (ui < pasMiddles->NumElements()) && (iShops == 0); ui++)
 			{
 				iShops = (GetCellsApart(sCell, *pasMiddles->Get(ui)) >= STREETS_APART * LAYER_CELLS) ? 0 : -1;
@@ -271,20 +271,20 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 	int32						iSide;
 
 	uiColour = mpcPeople->GetGang(uiGang)->uiColour;
-	mpcPeople->mcLayers.SetGang(sMiddle, uiColour);
+	mpcPeople->GetLayers()->SetGang(sMiddle, uiColour);
 	asSquares.Init();
 	for (iBest = 0; (iBest != INT32_MAX) && (iSquares > 1); iSquares--)
 	{
 		iBest = INT32_MAX;
 		asSquares.ReInit();
-		mpcPeople->mcLayers.FindSquaresOf(uiColour, &asSquares);
+		mpcPeople->GetLayers()->FindSquaresOf(uiColour, &asSquares);
 		for (ui = 0; ui < asSquares.NumElements(); ui++)
 		{
 			for (iSide = 0; iSide < 4; iSide++)
 			{
 				sCell.x = asSquares.Get(ui)->x + LAYER_CELLS / 2 + ((iSide == 0) ? LAYER_CELLS : ((iSide == 1) ? -LAYER_CELLS : 0));
 				sCell.y = asSquares.Get(ui)->y + LAYER_CELLS / 2 + ((iSide == 2) ? LAYER_CELLS : ((iSide == 3) ? -LAYER_CELLS : 0));
-				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->mcLayout.GetWidth()) || (sCell.y >= msParts.pcCity->mcLayout.GetDepth()) || (mpcPeople->mcLayers.GetGang(sCell) != GANG_NONE))
+				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->mcLayout.GetWidth()) || (sCell.y >= msParts.pcCity->mcLayout.GetDepth()) || (mpcPeople->GetLayers()->GetGang(sCell) != GANG_NONE))
 				{
 					continue;
 				}
@@ -297,7 +297,7 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 		}
 		if (iBest != INT32_MAX)
 		{
-			mpcPeople->mcLayers.SetGang(sBest, uiColour);
+			mpcPeople->GetLayers()->SetGang(sBest, uiColour);
 		}
 	}
 	asSquares.Kill();
@@ -321,7 +321,7 @@ void CCityFounding::AddGrudges(void)
 		{
 			if (mpcPeople->IsRivals(uiGang, uiOther) && (mpcPeople->GetStreetsApart(uiGang, uiOther, &sNearest) <= GRUDGE_FAR))
 			{
-				mpcPeople->AddHeat(uiGang, uiOther, (uint8)(HashMix32(mpcPeople->muiSeed * 433 + uiGang * 64u + uiOther) % GRUDGE_MOST + 1));
+				mpcPeople->AddHeat(uiGang, uiOther, (uint8)(HashMix32(mpcPeople->GetSeed() * 433 + uiGang * 64u + uiOther) % GRUDGE_MOST + 1));
 			}
 		}
 	}

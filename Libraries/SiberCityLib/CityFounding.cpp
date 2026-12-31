@@ -103,9 +103,9 @@ void CCityFounding::AddDwellings(void)
 	uint32				uiOffer;
 	uint16				ui;
 
-	for (uiOffer = 0; uiOffer < mpcPeople->mpOffers->NumOffers(); uiOffer++)
+	for (uiOffer = 0; uiOffer < mpcPeople->GetOffers()->NumOffers(); uiOffer++)
 	{
-		psOffer = mpcPeople->mpOffers->Get(uiOffer);
+		psOffer = mpcPeople->GetOffers()->Get(uiOffer);
 		if ((psOffer->uiTask == PTA_GoToBed) || (psOffer->uiTask == PTA_PlayOnFloor))
 		{
 			psOffer->uiRole = HOME_NOBODYS;		//Until there's somebody to sleep there, or a child to play.
@@ -115,7 +115,7 @@ void CCityFounding::AddDwellings(void)
 	{
 		psArea = mpcPeople->GetArea(ui);
 		psTerms = &gasHomeTerms[psArea->uiKind];
-		psDwelling = mpcPeople->mpHouseholds->GetDwelling(ui);
+		psDwelling = mpcPeople->GetHouseholds()->GetDwelling(ui);
 		psDwelling->uiRung = psTerms->uiRung;
 		psDwelling->uiBeds = (uint8)(psArea->uiBeds + psArea->uiCots);
 		sHolders.uiLarder = ITEM_NONE;
@@ -124,9 +124,9 @@ void CCityFounding::AddDwellings(void)
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
 			psSpot = mpcPeople->GetSpot(uiSpot);
-			sHolders.uiLarder = mpcPeople->mpItems->AddHolder(psSpot->sPlace, HOLDER_LARDER, LARDER_ROOM);
-			sHolders.uiBin = mpcPeople->mpItems->AddHolder(psSpot->sPlace, HOLDER_BIN, BIN_FULL + 3);
-			psOffer = mpcPeople->mpOffers->Get(psSpot->uiOffer);
+			sHolders.uiLarder = mpcPeople->GetItems()->AddHolder(psSpot->sPlace, HOLDER_LARDER, LARDER_ROOM);
+			sHolders.uiBin = mpcPeople->GetItems()->AddHolder(psSpot->sPlace, HOLDER_BIN, BIN_FULL + 3);
+			psOffer = mpcPeople->GetOffers()->Get(psSpot->uiOffer);
 			psOffer->uiHolder = sHolders.uiLarder;
 			psOffer->uiItemKind = PIT_Food;
 		}
@@ -147,14 +147,10 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 	SPlannedPerson*		psPlanned;
 	SCreature*			psCreature;
 	SPersonWear			sWear;
-	uint32				uiNone;
-	uint32				uiGiven;
 	uint16				uiWho;
-	uint16				uiNamed;
 	size				ui;
 	uint8				uiMember;
 
-	uiNone = HOME_SPOTS_NONE;
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
@@ -168,19 +164,14 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 			mpcPeople->MakePersonality(uiWho, ((uiMember > 0) && !psHousehold->bFlatmates) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE);
 			mpcPeople->MakeNature(uiWho);
 			mpcPeople->GetPerson(uiWho)->uiColour = (uint8)mpcPeople->Random(0, PERSON_LIGHTS - 1);
-			MakePersonWear(&sWear, HashMix32(mpcPeople->muiSeed * 7919 + uiWho), GetAgeOfWear(psPlanned->uiAge), psPlanned->bWoman);
+			MakePersonWear(&sWear, HashMix32(mpcPeople->GetSeed() * 7919 + uiWho), GetAgeOfWear(psPlanned->uiAge), psPlanned->bWoman);
 			sWear.uiLight = mpcPeople->GetPerson(uiWho)->uiColour;
-			mpcPeople->masLooks.Add(&sWear);
-			uiNamed = psHousehold->bFlatmates ? uiWho : psHousehold->uiFirst;
-			mpcPeople->mauiNamed.Add(&uiNamed);
-			uiGiven = uiWho;
-			mpcPeople->mauiGiven.Add(&uiGiven);
-			mpcPeople->mauiBeds.Add(&uiNone);
+			mpcPeople->masRecords.Add()->Init(uiWho, psHousehold->bFlatmates ? uiWho : psHousehold->uiFirst, &sWear);
 		}
 		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
 		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
 		{
-			mpcPeople->mcVisitors.Add(psHousehold->uiFirst);
+			mpcPeople->GetVisitors()->Add(psHousehold->uiFirst);
 		}
 	}
 }
@@ -199,10 +190,10 @@ void CCityFounding::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLe
 	{
 		return;
 	}
-	psTie = mpcPeople->mpTies->Find(uiWho, uiOther);
+	psTie = mpcPeople->GetTies()->Find(uiWho, uiOther);
 	if ((psTie == NULL) || ((uiKind < CTI_Own) && (psTie->uiKind >= CTI_Own)))
 	{
-		mpcPeople->mpTies->Add(uiWho, uiOther, uiKind, (int8)mpcPeople->Random(iLeast, iMost), uiReason, mpcPeople->muiDay);
+		mpcPeople->GetTies()->Add(uiWho, uiOther, uiKind, (int8)mpcPeople->Random(iLeast, iMost), uiReason, mpcPeople->muiDay);
 	}
 }
 
@@ -380,15 +371,15 @@ void CCityFounding::AddBelongings(void)
 		psPerson = mpcPeople->GetPerson(uiWho);
 		if (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Baby)
 		{
-			psPerson->uiWardrobe = mpcPeople->mpItems->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
-			psPerson->uiWorn = mpcPeople->mpItems->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
+			psPerson->uiWardrobe = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
+			psPerson->uiWorn = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
 			uiDress = (psPerson->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(psPerson->uiPost)->uiDress : (uint8)PDR_Street;
-			FillWardrobe(&mpcPeople->mpItems, psPerson->uiWardrobe, mpcPeople->GetLook(uiWho), uiWho, GetAgeOfWear(mpcPeople->GetCreature(uiWho)->uiAge), uiDress);
+			FillWardrobe(mpcPeople->GetItems(), psPerson->uiWardrobe, mpcPeople->GetLook(uiWho), uiWho, GetAgeOfWear(mpcPeople->GetCreature(uiWho)->uiAge), uiDress);
 		}
 	}
-	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumHouseholds(); ui++)
 	{
-		psHousehold = mpcPeople->mpHouseholds->Get(ui);
+		psHousehold = mpcPeople->GetHouseholds()->Get(ui);
 		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
 		{
 			continue;
@@ -398,11 +389,11 @@ void CCityFounding::AddBelongings(void)
 		{
 			for (iItems = (int16)Lesser(mpcPeople->Random(psHousehold->uiPeople, (int16)(psHousehold->uiPeople * 6)), LARDER_ROOM); iItems > 0; iItems--)
 			{
-				mpcPeople->mpItems->AddHeld(PIT_Food, FOOD_RAW, psHousehold->uiLarder);
+				mpcPeople->GetItems()->AddHeld(PIT_Food, FOOD_RAW, psHousehold->uiLarder);
 			}
 			for (iItems = mpcPeople->Random(0, BIN_FULL - 1); iItems > 0; iItems--)
 			{
-				mpcPeople->mpItems->AddHeld(PIT_Rubbish, 0, psHousehold->uiBin);
+				mpcPeople->GetItems()->AddHeld(PIT_Rubbish, 0, psHousehold->uiBin);
 			}
 		}
 		AddThings(ui);
@@ -411,7 +402,7 @@ void CCityFounding::AddBelongings(void)
 	mpcPeople->FillShelves();
 	mpcPeople->ForgetBrought();
 	mpcPeople->ShowThings();
-	mpcPeople->mcCodes.Make(&msParts.pcCity->mcRooms, mpcPeople->muiSeed);
+	mpcPeople->GetCodes()->Make(&msParts.pcCity->mcRooms, mpcPeople->GetSeed());
 	mpcPeople->TellFriends();
 	AddVehicles();
 }
@@ -462,13 +453,13 @@ void CCityFounding::AddVehicles(void)
 			psCommute->iTicks = mpcPeople->GetFarOrRide(uiWho, iFar * PATTERN_SIZE, (iRide <= iMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) * WALK_CELL_TICKS / PATTERN_SIZE;
 		}
 	}
-	mpcPeople->mcVehicles.MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
+	mpcPeople->GetVehicles()->MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->GetSeed());
 	asCommutes.Kill();
 	MakeLoans();
-	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
+	mpcPeople->GetOwners()->Make(mpcPeople, mpcPeople->GetSeed());
 	AddFamilies();
 	mpcPeople->AddWeapons();		//Which shops sell smuggled ones goes by whose they are.
-	mpcPeople->mcMoney.Make(mpcPeople);
+	mpcPeople->GetMoney()->Make(mpcPeople);
 	mpcPeople->FindBoards();
 }
 
@@ -488,7 +479,7 @@ void CCityFounding::MakeLoans(void)
 	pcHouseholds = mpcPeople->GetHouseholds();
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
 	{
-		uiHash = HashMix32(mpcPeople->muiSeed + ui);
+		uiHash = HashMix32(mpcPeople->GetSeed() + ui);
 		iPrice = (pcHouseholds->Get(ui)->uiDwelling != BEHAVIOUR_NONE) ? pcHouseholds->GetDwelling(pcHouseholds->Get(ui)->uiDwelling)->iPrice : 0;
 		if ((iPrice > 0) && (uiHash % 100 < HOMES_ON_LOAN))
 		{
@@ -515,14 +506,14 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 	uint8				uiThing;
 	uint8				uiChance;
 
-	uiDwelling = mpcPeople->mpHouseholds->Get(uiHousehold)->uiDwelling;
-	uiFirst = mpcPeople->mpHouseholds->Get(uiHousehold)->uiFirst;
+	uiDwelling = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling;
+	uiFirst = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst;
 	uiThere = 0;
 	for (ui = 0; ui < mpcPeople->mcThings.NumThings(uiDwelling); ui++)
 	{
 		uiThere |= (uint64)1 << mpcPeople->mcThings.GetThing(uiDwelling, ui)->uiThing;
 	}
-	for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->mpHouseholds->GetNext(uiWho))
+	for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 	{
 		uiThing = mpcPeople->GetWeaponKept(uiWho);
 		if (uiThing != VALUABLE_NONE)
@@ -535,7 +526,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 		psValuable = GetValuable(uiThing);
 		if (psValuable->bOwn)
 		{
-			for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->mpHouseholds->GetNext(uiWho))
+			for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 			{
 				if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->IsThingFor(uiWho, uiThing) && (mpcPeople->Random(0, 99) < SMALL_THING_OWNED))
 				{
@@ -753,7 +744,7 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 		}
 	}
 	iShift = (psKind->uiShifts == WS_Stall) ? (mpcPeople->GetArea(psWork->uiArea)->bLate ? 1 : 0) : psWork->uiShift;
-	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
+	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 149 + psWork->uiSpot * 2 + psWork->uiShift));
 	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
 	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
 	uiPost = AddPostAt(mpcPeople->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
@@ -1167,7 +1158,7 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle, int32 iShift)
 	uint32				uiSpot;
 	uint16				uiPost;
 
-	psVehicle = mpcPeople->mcVehicles.Get(uiVehicle);
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
 	psArea = mpcPeople->GetArea(psVehicle->uiOwner);
 	psKind = GetWorkKind(FindDriverKind(psArea->uiKind, psVehicle->uiKind));
 	uiSpot = (iShift < NumWorkShifts(psKind->uiShifts)) ? FindDriversSpot(psVehicle->uiOwner) : HOME_SPOTS_NONE;
@@ -1175,11 +1166,11 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle, int32 iShift)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 167 + uiVehicle));
+	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 167 + uiVehicle));
 	uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
 	mpcPeople->GetPost(uiPost)->uiWorkplace = psVehicle->uiOwner;
 	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-	mpcPeople->mcVehicles.SetPost(uiVehicle, iShift, uiPost);
+	mpcPeople->GetVehicles()->SetPost(uiVehicle, iShift, uiPost);
 	return uiPost;
 }
 
@@ -1218,16 +1209,16 @@ void CCityFounding::AddArmoured(void)
 			iOfficers++;
 		}
 	}
-	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
-		psVehicle = mpcPeople->mcVehicles.Get(ui);
+		psVehicle = mpcPeople->GetVehicles()->Get(ui);
 		iOfficers += ((psVehicle->uiKind == VK_Police) && (psVehicle->uiOwner != BEHAVIOUR_NONE)) ? VEHICLE_SHIFTS : 0;
 	}
 	iVans = Greater((iOfficers + OFFICERS_A_VAN / 2) / OFFICERS_A_VAN, 1);
 	for (uiStation = FindLargestStation(&auiOfficers); (iVans > 0) && (uiStation != BEHAVIOUR_NONE); uiStation = FindLargestStation(&auiOfficers))
 	{
 		puiLeft = auiOfficers.Get(uiStation);
-		if (mpcPeople->mcVehicles.MakeArmoured(msParts.pcHomes, uiStation))
+		if (mpcPeople->GetVehicles()->MakeArmoured(msParts.pcHomes, uiStation))
 		{
 			iVans--;
 			*puiLeft = (uint16)Greater(*puiLeft - OFFICERS_A_VAN, 0);		//Whichever has the most left has the next.
@@ -1282,18 +1273,18 @@ void CCityFounding::AddDrivers(void)
 
 	asFree.Init();
 	FindJobless(&asFree);
-	mpcPeople->mcVehicles.MakeWork(msParts.pcHomes, mpcPeople->muiSeed);
+	mpcPeople->GetVehicles()->MakeWork(msParts.pcHomes, mpcPeople->GetSeed());
 	AddArmoured();
-	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
-		if (mpcPeople->mcVehicles.Get(ui)->uiKind == VK_ArmouredVan)
+		if (mpcPeople->GetVehicles()->Get(ui)->uiKind == VK_ArmouredVan)
 		{
 			AddDriversOf(&asFree, ui);		//Before there's nobody left without work.
 		}
 	}
-	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
-		psVehicle = mpcPeople->mcVehicles.Get(ui);
+		psVehicle = mpcPeople->GetVehicles()->Get(ui);
 		if ((psVehicle->uiKind != VK_ArmouredVan) && (psVehicle->uiOwnerKind != VO_Household) && (psVehicle->uiOwner != BEHAVIOUR_NONE))
 		{
 			AddDriversOf(&asFree, ui);
@@ -1317,7 +1308,7 @@ void CCityFounding::AddDriversOf(CArrayTemplate<SJobless>* pasFree, uint16 uiVeh
 	int32		iShift;
 	int32		iMost;
 
-	sDoor = GetDoorOf(mpcPeople->GetArea(mpcPeople->mcVehicles.Get(uiVehicle)->uiOwner)->uiLot);
+	sDoor = GetDoorOf(mpcPeople->GetArea(mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwner)->uiLot);
 	for (iShift = 0; iShift < NumWorkShifts(WS_Always); iShift++)
 	{
 		uiPost = AddDriver(uiVehicle, iShift);
@@ -1336,7 +1327,7 @@ void CCityFounding::AddDriversOf(CArrayTemplate<SJobless>* pasFree, uint16 uiVeh
 				break;
 			}
 		}
-		if ((mpcPeople->GetPost(uiPost)->uiWho == BEHAVIOUR_NONE) && (mpcPeople->mcVehicles.Get(uiVehicle)->uiKind == VK_ArmouredVan))
+		if ((mpcPeople->GetPost(uiPost)->uiWho == BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_ArmouredVan))
 		{
 			mpcPeople->FillPost(uiPost);
 		}
@@ -1375,7 +1366,7 @@ void CCityFounding::AddBusDrivers(void)
 		uiPost = AddPostAt(psShift->sChange.sPlace, &psShift->sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
 		mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
 		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-		mpcPeople->mcCrews.AddDuty(uiPost, psShift->sChange.uiLine, psShift->sChange.uiCall);
+		mpcPeople->GetCrews()->AddDuty(uiPost, psShift->sChange.uiLine, psShift->sChange.uiCall);
 		if (uiBest < asFree.NumElements())
 		{
 			mpcPeople->GivePost(asFree.Get(uiBest)->uiWho, uiPost);
@@ -1585,7 +1576,7 @@ bool CCityFounding::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate
 	int32			iAway;
 	int32			iBest;
 
-	pcVehicles = &mpcPeople->mcVehicles;
+	pcVehicles = mpcPeople->GetVehicles();
 	pcWays = msParts.pcTraffic->GetDriveWays();
 	iBest = -1;
 	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
@@ -1709,7 +1700,7 @@ void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree
 	psKind = GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
 	for (iShift = 0; iShift < NumWorkShifts(psKind->uiShifts); iShift++)
 	{
-		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 269 + (uint32)mpcPeople->NumPosts()));
+		MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 269 + (uint32)mpcPeople->NumPosts()));
 		uiPost = AddPostAt(sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
 		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
 		GiveToNearest(uiPost, pasFree);
@@ -1909,19 +1900,19 @@ void CCityFounding::AddTaxis(void)
 	FindJobless(&asFree);
 	for (uiWanted = mpcPeople->NumWhos() / PEOPLE_TO_A_TAXI; (uiWanted > 0) && (asFree.NumElements() > 0); )
 	{
-		uiAt = HashMix32(mpcPeople->muiSeed * 233 + (uint32)asFree.NumElements()) % asFree.NumElements();
+		uiAt = HashMix32(mpcPeople->GetSeed() * 233 + (uint32)asFree.NumElements()) % asFree.NumElements();
 		uiHousehold = mpcPeople->GetPerson(asFree.Get(uiAt)->uiWho)->uiHousehold;
-		uiKept = ((uiHousehold != BEHAVIOUR_NONE) && (mpcPeople->mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE)) ? mpcPeople->mcVehicles.FindPlace(asFree.Get(uiAt)->sHome, TAXI_KEPT_FAR) : (uint16)BEHAVIOUR_NONE;
+		uiKept = ((uiHousehold != BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->GetOf(uiHousehold) == BEHAVIOUR_NONE)) ? mpcPeople->GetVehicles()->FindPlace(asFree.Get(uiAt)->sHome, TAXI_KEPT_FAR) : (uint16)BEHAVIOUR_NONE;
 		if ((uiKept != BEHAVIOUR_NONE) && FindTaxiRank(uiKept, asFree.Get(uiAt)->sHome, &asRanks, &sRank))
 		{
-			uiVehicle = mpcPeople->mcVehicles.AddTaxi(uiKept, uiHousehold);
+			uiVehicle = mpcPeople->GetVehicles()->AddTaxi(uiKept, uiHousehold);
 			sCell = FindRankSpot(GetPlaceCell(sRank), &asRanks);
 			sRank = GetStreetPlace(sCell);
 			asRanks.Add(&sCell);
-			MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->muiSeed * 241 + uiVehicle));
+			MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->GetSeed() * 241 + uiVehicle));
 			uiPost = AddPostAt(sRank, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
 			mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-			mpcPeople->mcVehicles.SetPost(uiVehicle, 0, uiPost);
+			mpcPeople->GetVehicles()->SetPost(uiVehicle, 0, uiPost);
 			mpcPeople->GivePost(asFree.Get(uiAt)->uiWho, uiPost);
 			uiWanted--;
 		}
@@ -1967,7 +1958,7 @@ void CCityFounding::AddVacancies(CArrayTemplate<SCityWork>* pasWork)
 		psWork = pasWork->Get(ui);
 		for (; psWork->uiPlaces > 0; iLeft--)
 		{
-			if ((int32)(HashMix32(mpcPeople->muiSeed * 151 + (uint32)iLeft) % (uint32)iLeft) >= iWanted)
+			if ((int32)(HashMix32(mpcPeople->GetSeed() * 151 + (uint32)iLeft) % (uint32)iLeft) >= iWanted)
 			{
 				psWork->uiPlaces--;
 				continue;
@@ -2027,16 +2018,10 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	uint8						uiAge;
 	uint8						uiKind;
 	uint8						uiMember;
-	uint8						uiLonger;
 	size						ui;
 	bool						bYoung;
 	bool						bBaby;
 
-	uiLonger = WAY_AS_RECKONED;
-	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
-	{
-		mpcPeople->mauiLonger.Add(&uiLonger);
-	}
 	maiRides.Init();
 	asWork.Init();
 	FindWorkplaces(&asWork);
@@ -2101,7 +2086,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
 	AddCots();
 	AddTaxis();
-	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumHouseholds(); ui++)
 	{
 		mpcPeople->FitNursery((uint16)ui);
 	}
@@ -2229,8 +2214,8 @@ void CCityFounding::Begin(uint16 uiMinute)
 	mpcPeople->mbRunningUp = true;
 	PassTime(RUN_UP_MINUTES);
 	mpcPeople->mbRunningUp = false;
-	mpcPeople->mcVisitors.Begin();
+	mpcPeople->GetVisitors()->Begin();
 	mpcPeople->StartWalks();
-	mpcPeople->mcRoomsNow.Count(mpcPeople->muiTicks - BLINDS_DOWN);
-	mpcPeople->mcRoomAir.Settle();
+	mpcPeople->GetRoomsNow()->Count(mpcPeople->GetTicks() - BLINDS_DOWN);
+	mpcPeople->GetRoomAir()->Settle();
 }

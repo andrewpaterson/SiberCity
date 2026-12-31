@@ -80,13 +80,9 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	CPersonWorld::Init(uiPeople, psParts->pcCity->muiSeed, (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
 	InitUnsaved();
-	masLooks.Init();
-	mauiNamed.Init();
-	mauiGiven.Init();
-	mauiBeds.Init();
+	masRecords.Init();
 	masHolders.Init();
 	mauiPostSpots.Init();
-	mauiLonger.Init();
 	mbFromHome = false;
 	miRideMost = -1;
 	mbRunningUp = false;
@@ -94,6 +90,22 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	msParts.pcHomes->AddOffers(&mpOffers);
 	cFounding.Make(this, pcPlan, uiMinute);
 	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SPersonRecord::Init(uint32 uiNewGiven, uint16 uiNewNamed, const SPersonWear* psWear)
+{
+	memset(this, 0, sizeof(SPersonRecord));		//What's between them is saved too.
+	uiGiven = uiNewGiven;
+	uiBed = HOME_SPOTS_NONE;
+	uiNamed = uiNewNamed;
+	uiLonger = WAY_AS_RECKONED;
+	sWear = *psWear;
 }
 
 
@@ -204,13 +216,9 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CRoomsNow, mcRoomsNow);
 	U_Unknown(CCityRoomAir, mcRoomAir);
-	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
-	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
-	U_Unknown(CArrayTemplate<uint32>, mauiGiven);
-	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
+	U_Unknown(CArrayTemplate<SPersonRecord>, masRecords);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
 	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
-	U_Unknown(CArrayTemplate<uint8>, mauiLonger);
 	U_Bool(mbFromHome);
 	U_Int32(miRideMost);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
@@ -275,13 +283,9 @@ void CCityBehaviour::Free(void)
 	mauiOpen.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
-	mauiLonger.Kill();
 	mauiPostSpots.Kill();
 	masHolders.Kill();
-	mauiBeds.Kill();
-	mauiGiven.Kill();
-	mauiNamed.Kill();
-	masLooks.Kill();
+	masRecords.Kill();
 	mcRoomAir.Kill();
 	mcRoomsNow.Kill();
 	mcLayers.Kill();
@@ -306,13 +310,9 @@ void CCityBehaviour::Free(void)
 bool CCityBehaviour::Save(CObjectWriter* pcFile)
 {
 	ReturnOnFalse(CPersonWorld::Save(pcFile));
-	ReturnOnFalse(masLooks.Write(pcFile));
-	ReturnOnFalse(mauiNamed.Write(pcFile));
-	ReturnOnFalse(mauiGiven.Write(pcFile));
-	ReturnOnFalse(mauiBeds.Write(pcFile));
+	ReturnOnFalse(masRecords.Write(pcFile));
 	ReturnOnFalse(masHolders.Write(pcFile));
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
-	ReturnOnFalse(mauiLonger.Write(pcFile));
 	ReturnOnFalse(mcVehicles.Write(pcFile));
 	ReturnOnFalse(mcCodes.Write(pcFile));
 	ReturnOnFalse(mcOwners.Write(pcFile));
@@ -340,13 +340,9 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
 	InitUnsaved();
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
-	ReturnOnFalse(masLooks.Read(pcFile));
-	ReturnOnFalse(mauiNamed.Read(pcFile));
-	ReturnOnFalse(mauiGiven.Read(pcFile));
-	ReturnOnFalse(mauiBeds.Read(pcFile));
+	ReturnOnFalse(masRecords.Read(pcFile));
 	ReturnOnFalse(masHolders.Read(pcFile));
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
-	ReturnOnFalse(mauiLonger.Read(pcFile));
 	ReturnOnFalse(mcVehicles.Read(pcFile));
 	ReturnOnFalse(mcCodes.Read(pcFile));
 	ReturnOnFalse(mcOwners.Read(pcFile));
@@ -473,7 +469,7 @@ uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
-uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return *mauiNamed.Get(uiWho); }
+uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->uiNamed; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -492,8 +488,8 @@ CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
-SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
-uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
+SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return &masRecords.Get(uiWho)->sWear; }
+uint32 CCityBehaviour::GetBed(uint16 uiWho) { return masRecords.Get(uiWho)->uiBed; }
 SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
 SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
 SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
@@ -550,7 +546,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 	psArea = GetArea(psHousehold->uiDwelling);
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		*mauiBeds.Get(uiWho) = HOME_SPOTS_NONE;
+		masRecords.Get(uiWho)->uiBed = HOME_SPOTS_NONE;
 	}
 	for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 	{
@@ -582,7 +578,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			{
 				break;
 			}
-			*mauiBeds.Get(uiWho) = ui;
+			masRecords.Get(uiWho)->uiBed = ui;
 			mpOffers->Get(psSpot->uiOffer)->uiRole = (uint8)(uiMember + 1);
 		}
 	}
@@ -597,7 +593,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			psSpot = GetSpot(ui);
 			if ((uiAge == CAG_Baby) && (psSpot->uiProp == PR_Cot))
 			{
-				*mauiBeds.Get(uiWho) = ui;
+				masRecords.Get(uiWho)->uiBed = ui;
 			}
 			else if ((uiAge == CAG_Child) && (psSpot->uiTask == PTA_PlayOnFloor))
 			{
@@ -610,7 +606,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 		}
 		if ((uiAge == CAG_Baby) && (GetBed(uiWho) == HOME_SPOTS_NONE) && (uiSpare != HOME_SPOTS_NONE))
 		{
-			*mauiBeds.Get(uiWho) = uiSpare;
+			masRecords.Get(uiWho)->uiBed = uiSpare;
 			mpOffers->Get(GetSpot(uiSpare)->uiOffer)->uiRole = uiMember;
 		}
 	}
@@ -1006,14 +1002,14 @@ void CCityBehaviour::MeasureWay(uint16 uiWho)
 
 	sHome = GetCreature(uiWho)->sHome;
 	sPost = GetPostOf(uiWho)->sPlace;
-	*mauiLonger.Get(uiWho) = WAY_AS_RECKONED;
+	masRecords.Get(uiWho)->uiLonger = WAY_AS_RECKONED;
 	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
 	iReckoned = GetDistance(uiWho, sHome, sPost);
 	SetFromHome(uiWho);
 	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
 	iMeasured = GetDistance(uiWho, sHome, sPost);
 	EndFromHome();
-	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
+	masRecords.Get(uiWho)->uiLonger = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
 }
 
 
@@ -1069,7 +1065,7 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 	{
 		return;
 	}
-	puiLonger = mauiLonger.Get(uiWho);
+	puiLonger = &masRecords.Get(uiWho)->uiLonger;
 	iReckoned = (int32)(uint16)(psDoing->uiEnds - psDoing->uiBegan);
 	iTook = (int32)(uint16)(muiNow - psDoing->uiBegan);
 	if (iReckoned < WAY_LEARNT_FROM)
@@ -1654,7 +1650,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
-				iFar = iFar * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
+				iFar = iFar * masRecords.Get(uiWho)->uiLonger / WAY_AS_RECKONED;
 			}
 		}
 	}
