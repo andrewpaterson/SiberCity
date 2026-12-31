@@ -54,6 +54,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
 #define WORK_OFFICE_OPENS		(8 * 60 + 30)
 #define WORK_OFFICE_SHUTS		(16 * 60)
+#define ORNAMENTS_AT		(4 * 60)	//When a family's people bring their boss what they've stolen.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -142,7 +143,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiLostProperty.Init();
 	masBoards.Init();
 	mcBroken.Init(this);
-	masStolenCars.Init();
+	mcStolenCars.Init(this);
 	mcFamilies.Init(this);
 	mcProtection.Init(this);
 	mcShots.Init(this);
@@ -220,7 +221,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CBrokenThings, mcBroken);
-	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
+	U_Unknown(CStolenCars, mcStolenCars);
 	U_Unknown(CCityFamilies, mcFamilies);
 	U_Unknown(CCityProtection, mcProtection);
 	U_Unknown(CCityShots, mcShots);
@@ -260,7 +261,7 @@ void CCityBehaviour::Free(void)
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
 	mcBroken.Kill();
-	masStolenCars.Kill();
+	mcStolenCars.Kill();
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	masFalls.Kill();
@@ -316,7 +317,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcOwners.Write(pcFile));
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(mcBroken.Write(pcFile));
-	ReturnOnFalse(masStolenCars.Write(pcFile));
+	ReturnOnFalse(mcStolenCars.Write(pcFile));
 	ReturnOnFalse(mcFamilies.Write(pcFile));
 	ReturnOnFalse(mcProtection.Write(pcFile));
 	ReturnOnFalse(mcShots.Write(pcFile));
@@ -350,7 +351,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcOwners.Read(pcFile));
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(mcBroken.Read(pcFile));
-	ReturnOnFalse(masStolenCars.Read(pcFile));
+	ReturnOnFalse(mcStolenCars.Read(pcFile));
 	ReturnOnFalse(mcFamilies.Read(pcFile));
 	ReturnOnFalse(mcProtection.Read(pcFile));
 	ReturnOnFalse(mcShots.Read(pcFile));
@@ -459,6 +460,7 @@ CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
+CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
@@ -817,7 +819,15 @@ void CCityBehaviour::NextMinute(void)
 	CPersonWorld::NextMinute();
 	LendCars();
 	StockShops();
-	PassStolenCars();
+	if (muiMinute == ORNAMENTS_AT)
+	{
+		BringOrnaments();
+	}
+	if (muiMinute % 60 == 0)
+	{
+		ClearRoads();
+	}
+	mcStolenCars.NextMinute();
 	mcShots.NextMinute();
 	mcProtection.NextMinute();
 	PassFates();
@@ -885,7 +895,7 @@ void CCityBehaviour::Tick(void)
 	mcVisitors.Tick();
 	mcBuskers.Tick();
 	mcWalkers.Tick(&mauiArrived);
-	PassGetaways();
+	mcStolenCars.Tick();
 	mcRoomAir.Tick();
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
@@ -2168,7 +2178,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return mcRoomAir.FindByAir(uiWho, psAt);
 	case PAT_JoyRide:
 	case PAT_OwnCar:
-		return FindStolenAt(uiWho, uiAt, psAt);
+		return mcStolenCars.FindStolenAt(uiWho, uiAt, psAt);
 	case PAT_Phone:
 		FindPhone(uiWho, psAt);
 		return true;

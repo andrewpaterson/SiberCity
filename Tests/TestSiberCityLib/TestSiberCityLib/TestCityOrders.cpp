@@ -51,7 +51,7 @@ static SStolenCar* StealOne(CCityBehaviour* pcPeople, uint16 uiWho, bool bVan)
 	iTries = 0;
 	for (uiVehicle = 0; (uiVehicle < pcPeople->GetVehicles()->NumVehicles()) && (iTries < ORDER_TEST_TRIES); uiVehicle++)
 	{
-		if (!pcPeople->IsCarToSteal(uiVehicle) || (pcPeople->IsVanToSteal(uiVehicle) != bVan))
+		if (!pcPeople->GetStolenCars()->IsCarToSteal(uiVehicle) || (pcPeople->IsVanToSteal(uiVehicle) != bVan))
 		{
 			continue;
 		}
@@ -62,7 +62,7 @@ static SStolenCar* StealOne(CCityBehaviour* pcPeople, uint16 uiWho, bool bVan)
 		iTries++;
 		if (pcPeople->StartCar(&sCrime) != WI_None)
 		{
-			return pcPeople->FindStolenCar(uiVehicle);
+			return pcPeople->GetStolenCars()->FindCar(uiVehicle);
 		}
 	}
 	return NULL;
@@ -83,13 +83,13 @@ static int32 PassStolen(Ptr<CCitySimulation> pSimulation, uint16 uiVehicle, uint
 
 	pcPeople = pSimulation->GetBehaviour();
 	iMost = 0;
-	for (iMinute = 0; (iMinute < ORDER_TEST_DAYS * 24 * 60) && (pcPeople->FindStolenCar(uiVehicle) != NULL); iMinute++)
+	for (iMinute = 0; (iMinute < ORDER_TEST_DAYS * 24 * 60) && (pcPeople->GetStolenCars()->FindCar(uiVehicle) != NULL); iMinute++)
 	{
 		iBefore = pcPeople->GetGang(uiGang)->iMoney;
 		TickMinutes(&pSimulation, 1);
 		iMost = Greater(iMost, pcPeople->GetGang(uiGang)->iMoney - iBefore);
 	}
-	AssertTrue(pcPeople->FindStolenCar(uiVehicle) == NULL);
+	AssertTrue(pcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL);
 	return iMost;
 }
 

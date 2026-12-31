@@ -294,9 +294,9 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 	{
 		psAt->sPlace = mcWalkers.Get(uiThem)->sGoal;
 	}
-	if (IsArrestTask(GetTaskOf(uiWho)) && IsDrivingAway(uiThem) && (mcDrives.GetWays() != NULL))
+	if (IsArrestTask(GetTaskOf(uiWho)) && mcStolenCars.IsDrivingAway(uiThem) && (mcDrives.GetWays() != NULL))
 	{
-		psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(FindStolenCar(GetCarTakenBy(uiThem))->uiTo)->sCell);		//They'll have to stop there.
+		psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(mcStolenCars.FindCar(mcStolenCars.GetCarTakenBy(uiThem))->uiTo)->sCell);		//They'll have to stop there.
 	}
 	if (mcWalkers.IsShown(psAt->sPlace) && (GetPlaceStorey(psAt->sPlace) != CITY_PLACE_INSIDE))
 	{

@@ -239,3 +239,12 @@ uint16 CCityBehaviour::FindFetcher(SPlace sPlace)
 	}
 	return uiFound;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not in a car on the road, nor on a bus or a train between stops.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::MayBeCaught(uint16 uiWho) { return !mcWalkers.IsWalking(uiWho) || (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho)); }
+

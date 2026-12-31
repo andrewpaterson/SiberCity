@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
 #include "CityBreaking.h"
+#include "CityCarThefts.h"
 #include "CityFamilies.h"
 #include "CityFights.h"
 #include "CityFoodOrders.h"
@@ -361,7 +362,7 @@ protected:
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
 	CBrokenThings					mcBroken;
-	CArrayTemplate<SStolenCar>		masStolenCars;
+	CStolenCars						mcStolenCars;
 	CCityFamilies					mcFamilies;
 	CCityProtection					mcProtection;
 	CCityShots						mcShots;
@@ -490,10 +491,8 @@ public:
 	uint8				NumBooths(void) override;
 	bool				FindCrime(SCrime* psDest) override;
 	uint8				StartCar(SCrime* psCrime) override;
-	uint8				StartCarTo(SCrime* psCrime, uint16 uiTo);
 	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
 	uint16				GetWhoseCar(uint16 uiVehicle);
-	bool				IsCarToSteal(uint16 uiVehicle);
 	bool				IsVanToSteal(uint16 uiVehicle);
 	void				EmptyVan(SStolenCar* psCar);
 	bool				SellPainted(SStolenCar* psCar);
@@ -587,8 +586,6 @@ public:
 	static bool			IsPostUnarmed(uint8 uiDress);
 	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
-	size				NumStolenCars(void) const;
-	SStolenCar*			GetStolenCar(size ui);
 	bool				IsInStreet(uint16 uiWho);
 	CCityShots*			GetShots(void);
 	CBrokenThings*		GetBrokenThings(void);
@@ -596,12 +593,10 @@ public:
 	CCityRoomAir*		GetRoomAir(void);
 	CCityFamilies*		GetFamilies(void);
 	CCityFoodOrders*	GetFoodOrders(void);
+	CStolenCars*		GetStolenCars(void);
 	CCityProtection*	GetProtection(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
-	SStolenCar*			FindStolenCar(uint16 uiVehicle);
-	uint16				GetCarTakenBy(uint16 uiWho);
-	bool				IsDrivingAway(uint16 uiWho);
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
 	CStationStaff*		GetStaff(void);
@@ -733,25 +728,20 @@ public:
 	bool				IsOutOfReach(uint16 uiWho);
 	SInt32Vec2			GetAreaCell(uint16 uiArea);
 	bool				IsFreeToAsk(uint16 uiWho);
+	void				FindProne(CArrayTemplate<uint16>* pauiDest);
+	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
+	SInt32Vec2			GetHomeCell(uint16 uiWho);
+	bool				IsDark(void);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
 	int32				CountAbout(uint16 uiWho, int32 iFar);
 	bool				FindMugging(SCrime* psDest);
-	void				FindProne(CArrayTemplate<uint16>* pauiDest);
 	bool				IsShopToSteal(uint16 uiShop, SPlace* psDest);
 	bool				FindShopTheft(SCrime* psDest);
-	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
 	bool				FindBurglary(SCrime* psDest);
-	bool				FindCarTheft(SCrime* psDest);
-	uint16				FindJoyRide(uint16 uiVehicle);
-	void				PassStolenCars(void);
-	void				TowHome(uint16 uiVehicle, uint16 uiWho);
 	void				ClearRoads(void);
 	bool				IsCrewOut(uint16 uiVehicle);
-	SStolenCar*			FindFoundCar(uint16 uiHousehold);
-	bool				FindStolenAt(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
-	void				PassGetaways(void);
 	int32				GetWorthBurgling(uint16 uiArea);
 	bool				HasOwnDoor(uint16 uiUnit);
 	bool				IsHomeToBurgle(uint16 uiDwelling);
@@ -843,7 +833,6 @@ protected:
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
 	void				FitNursery(uint16 uiHousehold);
-	SInt32Vec2			GetHomeCell(uint16 uiWho);
 	void				ShareBeds(uint16 uiHousehold);
 	void				StartWalks(void);
 
@@ -948,7 +937,6 @@ protected:
 	void				EndOnlook(uint16 uiWho);
 	uint8				FindShuns(uint16 uiWho);
 	void				TellPaths(void);
-	bool				IsDark(void);
 	void				PassTalks(void);
 	bool				MayTalk(uint16 uiWho);
 	static void			ShareMayTalk(void* pvPeople, size uiFrom, size uiEnd);

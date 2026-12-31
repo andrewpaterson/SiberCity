@@ -127,7 +127,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 {
 	uint16	uiVehicle;
 
-	uiVehicle = mpcPeople->GetCarTakenBy(uiWho);
+	uiVehicle = mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetLiftVehicle(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->IsSent(uiWho))
@@ -161,7 +161,7 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->FindStolenCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -171,13 +171,13 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 // street door of where its driver works, or of their home, as for whoever has stolen it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle); }
+bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_FetchCar) || (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle); }
 SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 {
 	uint16	uiPost;
 
 	uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
-	if ((mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household) || (uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle))
+	if ((mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household) || (uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle))
 	{
 		return mpcPeople->GetHomeCell(uiWho);
 	}
@@ -221,7 +221,7 @@ bool CCityDrives::MayRide(uint16 uiWho, uint16 uiVehicle) { return (mpcVehicles-
 // Whether they're of a crew that has a car to get away in.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::HasGetaway(uint16 uiWho) { return (mpcPeople->GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)); }
+bool CCityDrives::HasGetaway(uint16 uiWho) { return (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -473,9 +473,9 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	uint16	uiStolenTo;
 	int32	iFar;
 
-	if (mpcPeople->GetCarTakenBy(uiWho) == uiVehicle)
+	if (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle)
 	{
-		uiStolenTo = mpcPeople->FindStolenCar(uiVehicle)->uiTo;
+		uiStolenTo = mpcPeople->GetStolenCars()->FindCar(uiVehicle)->uiTo;
 		return mpcVehicles->IsFree(uiStolenTo) ? uiStolenTo : mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_WORK, false);
 	}
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
@@ -864,7 +864,7 @@ void CCityDrives::Tick(void)
 		{
 			SetOff(uiVehicle);
 		}
-		if ((psDrive->uiState == DR_Driving) && (psDrive->uiRiders > 0) && mpcPeople->IsDrivingAway(psDrive->auiRiders[0]))
+		if ((psDrive->uiState == DR_Driving) && (psDrive->uiRiders > 0) && mpcPeople->GetStolenCars()->IsDrivingAway(psDrive->auiRiders[0]))
 		{
 			mpcTraffic->DriveAway(psDrive->uiTraffic);
 		}

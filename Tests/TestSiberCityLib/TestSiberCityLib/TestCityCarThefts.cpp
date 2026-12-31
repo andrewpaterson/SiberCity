@@ -111,7 +111,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 	for (iMinute = 0; (iMinute < TEST_CARS_WAIT) && IsStealing(pcPeople, sCrime.uiWho); iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		if (pcPeople->FindStolenCar(sCrime.uiWhat) == NULL)
+		if (pcPeople->GetStolenCars()->FindCar(sCrime.uiWhat) == NULL)
 		{
 			continue;
 		}
@@ -127,12 +127,12 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 		}
 		psSeen->iWrong += (pcPeople->GetDrives()->GetDriver(sCrime.uiWhat) == sCrime.uiWho) ? 0 : 1;
 		psSeen->iWrong += (pcPeople->FindCaseOf(sCrime.uiWho, CS_Caught) == NULL) ? 0 : 1;		//Not while it goes.
-		bChased = bChased || pcPeople->IsDrivingAway(sCrime.uiWho);
+		bChased = bChased || pcPeople->GetStolenCars()->IsDrivingAway(sCrime.uiWho);
 		bFled = bFled || pSimulation->GetTraffic()->GetVehicle(uiTraffic)->bFlees;
 	}
 	psSeen->iChased += bChased ? 1 : 0;
 	psSeen->iFled += bFled ? 1 : 0;
-	if (pcPeople->FindStolenCar(sCrime.uiWhat) == NULL)
+	if (pcPeople->GetStolenCars()->FindCar(sCrime.uiWhat) == NULL)
 	{
 		return true;
 	}
@@ -177,7 +177,7 @@ static void TestCarThefts(CCityMaker* pcMaker)
 		TickMinutes(&pSimulation, 1);
 		for (iCar = 0; iCar < sSeen.iTaken; iCar++)
 		{
-			if ((sSeen.auiTaken[iCar] != BEHAVIOUR_NONE) && (pcPeople->FindStolenCar(sSeen.auiTaken[iCar]) == NULL))
+			if ((sSeen.auiTaken[iCar] != BEHAVIOUR_NONE) && (pcPeople->GetStolenCars()->FindCar(sSeen.auiTaken[iCar]) == NULL))
 			{
 				sSeen.auiTaken[iCar] = BEHAVIOUR_NONE;
 				iAway--;

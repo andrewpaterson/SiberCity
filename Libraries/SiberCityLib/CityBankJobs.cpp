@@ -143,7 +143,7 @@ uint16 CCityBehaviour::FindJobCar(uint16 uiDriver, SPlace sBy)
 	iNearest = BANK_CAR_FAR + 1;
 	for (uiVehicle = 0; (uiVehicle < mcVehicles.NumVehicles()) && (mcDrives.GetWays() != NULL); uiVehicle++)
 	{
-		if (!IsCarToSteal(uiVehicle) || (mcDrives.GetSeats(uiVehicle) <= JOB_CAR_HOLDS))
+		if (!mcStolenCars.IsCarToSteal(uiVehicle) || (mcDrives.GetSeats(uiVehicle) <= JOB_CAR_HOLDS))
 		{
 			continue;
 		}
@@ -222,7 +222,7 @@ bool CCityBehaviour::StartJobCar(uint16 uiWho)
 	sCrime.uiWho = uiWho;
 	sCrime.uiWhat = psJob->uiCar;
 	uiTo = mcVehicles.FindPlaceFor(psJob->uiCar, GetPlaceCell(GetOutsideOf(psJob->uiWhat)), BANK_CAR_WAITS, false);
-	if ((uiTo == BEHAVIOUR_NONE) || (StartCarTo(&sCrime, uiTo) == WI_None))		//It would go to a workshop if it weren't given a place.
+	if ((uiTo == BEHAVIOUR_NONE) || (mcStolenCars.StartCarTo(&sCrime, uiTo) == WI_None))		//It would go to a workshop if it weren't given a place.
 	{
 		psJob->uiCar = BEHAVIOUR_NONE;
 	}
@@ -241,7 +241,7 @@ uint16 CCityBehaviour::GetJobCarOf(uint16 uiWho, bool bDrives)
 	SJobHand*	psHand;
 
 	psJob = FindJobOf(uiWho);
-	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE) || (FindStolenCar(psJob->uiCar) == NULL))
+	if ((psJob == NULL) || (psJob->uiCar == BEHAVIOUR_NONE) || (mcStolenCars.FindCar(psJob->uiCar) == NULL))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -302,7 +302,7 @@ bool CCityBehaviour::FindForGetaway(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	psJob = FindJobOf(uiWho);
 	psHand = (psJob != NULL) ? psJob->Find(uiWho) : NULL;
 	bCar = (psHand != NULL) && (psJob->uiCar != BEHAVIOUR_NONE) && (mcDrives.GetWays() != NULL) && ((psHand->uiPart == JP_Drives) || (psHand < &psJob->asHands[JOB_CAR_HOLDS]));
-	psCar = bCar ? FindStolenCar(psJob->uiCar) : NULL;
+	psCar = bCar ? mcStolenCars.FindCar(psJob->uiCar) : NULL;
 	bCar = bCar && ((psJob->uiState != JS_Away) || ((psCar != NULL) && (psJob->GetHand(JP_Drives) != BEHAVIOUR_NONE)));
 	if ((uiAt == PAT_JobCar) && !bCar)
 	{
@@ -353,8 +353,8 @@ void CCityBehaviour::JobIsAway(SJob* psJob)
 	SStolenCar*	psCar;
 	uint16		uiTo;
 
-	psCar = (psJob->uiCar != BEHAVIOUR_NONE) ? FindStolenCar(psJob->uiCar) : NULL;
-	uiTo = (psCar != NULL) ? FindJoyRide(psJob->uiCar) : (uint16)BEHAVIOUR_NONE;
+	psCar = (psJob->uiCar != BEHAVIOUR_NONE) ? mcStolenCars.FindCar(psJob->uiCar) : NULL;
+	uiTo = (psCar != NULL) ? mcStolenCars.FindJoyRide(psJob->uiCar) : (uint16)BEHAVIOUR_NONE;
 	if (uiTo != BEHAVIOUR_NONE)
 	{
 		psCar->uiTo = uiTo;

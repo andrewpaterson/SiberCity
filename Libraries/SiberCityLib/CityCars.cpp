@@ -104,7 +104,7 @@ uint16 CCityBehaviour::GetCarToSell(uint16 uiHousehold)
 	for (i = 0; i < HOUSEHOLD_VEHICLES; i++)
 	{
 		uiVehicle = mcVehicles.GetOneOf(uiHousehold, i);
-		if ((uiVehicle == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.Get(uiVehicle)) || mcVehicles.IsLent(mcVehicles.Get(uiVehicle)) || (FindStolenCar(uiVehicle) != NULL))
+		if ((uiVehicle == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.Get(uiVehicle)) || mcVehicles.IsLent(mcVehicles.Get(uiVehicle)) || (mcStolenCars.FindCar(uiVehicle) != NULL))
 		{
 			continue;
 		}
@@ -354,7 +354,7 @@ bool CCityBehaviour::IsCarToSpare(uint16 uiVehicle)
 	SOwnedVehicle*	psVehicle;
 
 	psVehicle = mcVehicles.Get(uiVehicle);
-	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && (FindStolenCar(uiVehicle) == NULL) && (NumFarToGo(psVehicle->uiOwner, CAG_Teen) < mcVehicles.NumOf(psVehicle->uiOwner));
+	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && (mcStolenCars.FindCar(uiVehicle) == NULL) && (NumFarToGo(psVehicle->uiOwner, CAG_Teen) < mcVehicles.NumOf(psVehicle->uiOwner));
 }
 
 
@@ -493,3 +493,80 @@ void CCityBehaviour::PassLentCar(uint16 uiVehicle)
 	}
 	mcVehicles.Lend(uiVehicle, BEHAVIOUR_NONE, 0);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a crew left standing in the road goes back to its own place within the hour, unless they're out on a call or somebody would see it go.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ClearRoads(void)
+{
+	SOwnedVehicle*	psVehicle;
+	SParkingPlace*	psPlace;
+	uint16			ui;
+
+	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	{
+		psVehicle = mcVehicles.Get(ui);
+		psPlace = mcVehicles.GetPlace(psVehicle->uiPlace);
+		if ((psPlace->uiKeptFor != PARKING_IN_ROAD) || (psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (mcVehicles.GetParked(psVehicle->uiOwnPlace) != BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		if ((mcDrives.GetState(ui) == DR_None) && !IsCrewOut(ui) && !IsForHurt(ui) && !mcWalkers.IsShown(MakeCellPlace(SInt32Vec2(psPlace->uiX, psPlace->uiY))))
+		{
+			Tow(ui, psVehicle->uiOwnPlace);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anybody whose work it is to drive it is on a call.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCrewOut(uint16 uiVehicle)
+{
+	uint16	uiPost;
+	uint16	uiWho;
+	int32	i;
+
+	for (i = 0; i < VEHICLE_SHIFTS; i++)
+	{
+		uiPost = mcVehicles.Get(uiVehicle)->auiPosts[i];
+		uiWho = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		if ((uiWho != BEHAVIOUR_NONE) && IsSent(uiWho))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::Tow(uint16 uiVehicle, uint16 uiTo)
+{
+	if (msParts.pcTraffic != NULL)
+	{
+		msParts.pcTraffic->TakeAway(mcVehicles.Get(uiVehicle)->uiPlace);
+	}
+	mcVehicles.MoveTo(uiVehicle, uiTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's to do with stolen cars, CStolenCars has.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::StartCar(SCrime* psCrime) { return mcStolenCars.StartCar(psCrime); }
+bool CCityBehaviour::IsCarToFetch(uint16 uiHousehold) { return mcStolenCars.IsCarToFetch(uiHousehold); }
+bool CCityBehaviour::TakeCarBack(uint16 uiWho) { return mcStolenCars.TakeCarBack(uiWho); }
+

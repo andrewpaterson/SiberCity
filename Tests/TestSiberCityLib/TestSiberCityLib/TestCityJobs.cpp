@@ -174,7 +174,7 @@ static void TestGetaways(CCityBehaviour* pcPeople)
 	iScooters = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
-		iScooters += ((pcVehicles->Get(ui)->uiKind == VK_Scooter) && pcPeople->IsCarToSteal(ui)) ? 1 : 0;
+		iScooters += ((pcVehicles->Get(ui)->uiKind == VK_Scooter) && pcPeople->GetStolenCars()->IsCarToSteal(ui)) ? 1 : 0;
 	}
 	iFound = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 7)
