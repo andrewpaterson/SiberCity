@@ -71,7 +71,7 @@ void SCityWindowOptions::Init(void)
 	sMiddle.Init(CITY_CELLS_IN_KILOMETRE / 2, CITY_CELLS_IN_KILOMETRE / 2);
 	iLevels = 1;		//The ground floor, looked down into.
 	iStartMinute = SIMULATION_START_MINUTE;
-	iPassMinutes = 0;
+	iPassMinutes = -1;
 	iThreads = Lesser(NumHardwareThreads(), CITY_WINDOW_THREADS);
 	iWho = -1;
 	sPress.Init(-1, -1);
@@ -86,6 +86,21 @@ void SCityWindowOptions::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 void SCityWindowOptions::Kill(void) { szSnapshot.Kill(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the end of a day everybody's as far on in it as they'd be if they had always lived there.  A picture's wanted at once.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 SCityWindowOptions::GetPassMinutes(void)
+{
+	if (iPassMinutes >= 0)
+	{
+		return iPassMinutes;
+	}
+	return szSnapshot.Empty() ? MINUTES_IN_DAY : 0;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

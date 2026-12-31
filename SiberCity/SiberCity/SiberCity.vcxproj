@@ -172,6 +172,7 @@
     <ClCompile Include="MapKeyPane.cpp" />
     <ClCompile Include="MapPane.cpp" />
     <ClCompile Include="PersonPane.cpp" />
+    <ClCompile Include="StartingPane.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaCanvasDraw.h" />
@@ -189,6 +190,7 @@
     <ClInclude Include="MapPane.h" />
     <ClInclude Include="PersonPane.h" />
     <ClInclude Include="SiberCityProgram.h" />
+    <ClInclude Include="StartingPane.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

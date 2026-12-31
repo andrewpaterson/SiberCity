@@ -45,6 +45,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPanes.h"
 #include "CityWindowOptions.h"
 #include "MapPane.h"
+#include "StartingPane.h"
 
 
 
@@ -53,6 +54,18 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
 #define CITY_WINDOW_BOARD_HEIGHT	240
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
+
+
+//What's done next of a city that's being started, one of them in each tick of the window's so that it's drawn in between.
+enum ECityStart
+{
+	CTS_None,		//There's a city, and its time goes on.
+	CTS_Clear,
+	CTS_City,
+	CTS_People,
+	CTS_Pass,		//Over many ticks: its first day, before it's seen.
+	CTS_Pictures,
+};
 
 
 //A city in a window: one area of it fills the window, drawn once when it's chosen, with the people who are walking there
@@ -87,6 +100,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
 //
+//A new city takes a while: it's made, people move into it and a day of it goes by, so that everybody's where they'd be.  The window has only a bar of how
+//far that is until then (CStartingPane), and Escape has the city begin without the rest of its day.
+//
 //It doesn't open without understanding its arguments (SCityWindowOptions).  The finished pictures are read from Pictures in the
 //repository.
 class CCityWindow : public CObject
@@ -104,6 +120,7 @@ protected:
 	CCitySights					mcSights;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CWindowTheme>			mpTheme;
+	Ptr<CStartingPane>			mpStarting;
 	Ptr<CCityPanes>				mpPanes;
 	Ptr<CMapPane>				mpMap;
 	Ptr<CCanvas>				mpAreaCanvas;
@@ -119,6 +136,9 @@ protected:
 	bool						mbWind;			//The air's shown as arrows.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
 	bool						mbMade;			//There's a city, and what draws it.
+	ECityStart					meStart;
+	int32						miPassed;		//Ticks of its first day that have gone by, of
+	int32						miToPass;		//so many.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -160,6 +180,7 @@ public:
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
 	void	NewCityKey(SComponentInputEvent* psEvent);
+	void	BeginNowKey(SComponentInputEvent* psEvent);
 	void	WindKey(SComponentInputEvent* psEvent);
 	void	StopKey(SComponentInputEvent* psEvent);
 	void	FasterKey(SComponentInputEvent* psEvent);
@@ -172,6 +193,12 @@ protected:
 	void	GetFit(SInt32Vec2* psArea, int32* piTimes);
 	bool	IsAreaFitting(void);
 	void	StartCity(void);
+	void	GoOnStarting(void);
+	void	ClearCity(void);
+	void	PassFirstDay(void);
+	void	GetPictures(void);
+	void	ShowStarting(void);
+	void	SetContainer(Ptr<CContainer> pContainer);
 	void	KillCity(void);
 	void	ShowArea(void);
 	void	Simulate(int64 iMilliseconds);

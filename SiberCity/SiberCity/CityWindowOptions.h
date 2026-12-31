@@ -26,7 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What the program's told on its command line: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with;
-//--time, "hour:minute", when to begin; --pass, minutes that go by from then before anything's seen; --threads, how many work at
+//--time, "hour:minute", when to begin; --pass, minutes that go by from then before anything's seen, a day if it isn't said, or none before a snapshot; --threads, how many work at
 //the city's time, which goes the same way whatever it is; --who, someone's number, to follow; --map, the number of the map's colours (ECityMapColours);
 //--press, "x,y", the pixel of the area that's pressed just before a snapshot;
 //--snapshot <file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the reference
@@ -37,7 +37,7 @@ struct SCityWindowOptions
 	SInt32Vec2		sMiddle;
 	int32			iLevels;
 	int32			iStartMinute;	//Of the day.
-	int32			iPassMinutes;
+	int32			iPassMinutes;	//Or -1 if it wasn't said (GetPassMinutes).
 	int32			iThreads;
 	int32			iWho;			//Or -1.
 	SInt32Vec2		sPress;			//Or -1, -1.
@@ -47,6 +47,8 @@ struct SCityWindowOptions
 
 	void	Init(void);
 	void	Kill(void);
+
+	int32	GetPassMinutes(void);
 };
 
 

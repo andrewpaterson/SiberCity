@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/Timer.h"
 #include "SiberCityLib/CardText.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
@@ -45,6 +46,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_FONT_SIZE			13.0f
 #define CITY_WINDOW_BOLD				600.0f	//The weight of it.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
+#define CITY_WINDOW_PASS_MILLISECONDS	50		//How much of its first day goes by between one time that the bar's drawn and the next.
+#define CITY_WINDOW_CITY_TICKS			1000	//Of the city's, that take about as long as making it does,
+#define CITY_WINDOW_PEOPLE_TICKS		4000	//moving in,
+#define CITY_WINDOW_PICTURE_TICKS		4500	//and getting its pictures out.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -58,6 +63,9 @@ void CCityWindow::Init(void)
 
 	mcCity.Init();
 	mbMade = false;
+	meStart = CTS_None;
+	miPassed = 0;
+	miToPass = 0;
 	msOptions.Init();
 	mcChoice.Init(mcScene.GetMovers());
 	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
@@ -89,7 +97,6 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 	Ptr<CClearCanvasDraw>	pBackground;
 	Ptr<CFontFamily>		pFontFamily;	//The same font in other sizes, and bold.
 	Ptr<CFontColours>		pFontColours;
-	uint16					uiWho;
 
 	if (!ReadCityWindowOptions(argc, argv, &msOptions))
 	{
@@ -116,13 +123,6 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mpWindow->SetToolTips(OTMalloc<CToolTips>(mpWindow, mpTheme));
 		AddComponents(pFontColours, pFontFamily);
 		StartCity();
-		if (msOptions.iWho >= 0)
-		{
-			uiWho = (uint16)Lesser(msOptions.iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1);
-			mcChoice.Choose(uiWho);
-			mcChoice.Follow(uiWho);
-			ShowChoice();
-		}
 
 		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)szInputDirectory);
@@ -137,7 +137,6 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 		mpWindow->SetMinimumWindowSize(CITY_WINDOW_LEAST, CITY_WINDOW_LEAST);
 		mpWindow->SetWindowSize(CITY_WINDOW_WIDTH, CITY_WINDOW_HEIGHT);
-		mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 	}
 	return mbValid;
 }
@@ -163,7 +162,9 @@ void CCityWindow::AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily>
 	mpPanes->GetDeaths()->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
 	mpPanes->GetDeathsPane()->GetClosedEvent()->Add(this, &CCityWindow::DeathsClosed);
 	AddKeys();  //Whichever of them has the focus.
-	mpWindow->SetContainer(mpPanes->GetCorners());
+	mpStarting = OTMalloc<CStartingPane>(mpWindow, mpTheme, pFontColours, pFontFamily);
+	mpStarting->AddInputAction(IAF_KeyDown, "Escape", this, &CCityWindow::BeginNowKey);
+	SetContainer(mpStarting);
 	mpPanes->ShowMapColours(mpMap->GetColours());
 }
 
@@ -236,6 +237,7 @@ void CCityWindow::Class(void)
 	U_Data(CCitySights, mcSights);
 	M_Pointer(mpWindow);
 	M_Pointer(mpTheme);
+	M_Pointer(mpStarting);
 	M_Pointer(mpPanes);
 	M_Pointer(mpMap);
 	M_Pointer(mpAreaCanvas);
@@ -251,6 +253,9 @@ void CCityWindow::Class(void)
 	U_Bool(mbWind);
 	U_Bool(mbBoard);
 	U_Bool(mbMade);
+	U_Enum(meStart);
+	U_Int32(miPassed);
+	U_Int32(miToPass);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
@@ -327,6 +332,12 @@ bool CCityWindow::Run(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
+	if (meStart != CTS_None)
+	{
+		GoOnStarting();
+		pWindow->RequestTick(0);
+		return;
+	}
 	if (mcView.IsMoved() || !IsAreaFitting())
 	{
 		ShowArea();
@@ -472,6 +483,7 @@ void CCityWindow::KillCity(void)
 	{
 		mcScene.Kill();
 		mcStore.Kill();
+		mbMade = false;
 	}
 }
 
@@ -484,28 +496,173 @@ void CCityWindow::KillCity(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::StartCity(void)
 {
-	int32	i;
+	meStart = CTS_Clear;
+	mpWindow->RequestTick(0);
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next part of starting a city.  What comes after it is what's shown, as that takes most of the time until it's drawn again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoOnStarting(void)
+{
+	switch (meStart)
+	{
+	case CTS_Clear:
+		ClearCity();
+		meStart = CTS_City;
+		break;
+
+	case CTS_City:
+		MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
+		meStart = CTS_People;
+		break;
+
+	case CTS_People:
+		mpSimulation = OPMalloc<CCitySimulation>(&mcCity, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
+		meStart = CTS_Pass;
+		break;
+
+	case CTS_Pass:
+		PassFirstDay();
+		break;
+
+	default:
+		GetPictures();
+		meStart = CTS_None;
+		break;
+	}
+	if (meStart != CTS_None)
+	{
+		ShowStarting();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's no city, and nothing's left of the one there was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ClearCity(void)
+{
 	mpArea = NULL;
 	mpAreaDraw->SetThreads(NULL);
 	mpMap->Forget();
 	mpSimulation = NULL;
 	KillCity();
-	MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
-	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), CITY_WINDOW_PICTURES);
-	mpSimulation = OPMalloc<CCitySimulation>(&mcCity, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
-	for (i = 0; i < msOptions.iPassMinutes * TICKS_IN_MINUTE; i++)
+	miPassed = 0;
+	miToPass = msOptions.GetPassMinutes() * TICKS_IN_MINUTE;
+	mpStarting->SetCity(msOptions.uiSeed);
+	SetContainer(mpStarting);
+	mpWindow->GetFocus()->SetFocus(mpStarting);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A little of it at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::PassFirstDay(void)
+{
+	int64	iUntil;
+
+	iUntil = GetDebugTickCount() + CITY_WINDOW_PASS_MILLISECONDS;
+	while ((miPassed < miToPass) && (GetDebugTickCount() < iUntil))
 	{
 		mpSimulation->Tick();
+		miPassed++;
 	}
+	if (miPassed >= miToPass)
+	{
+		meStart = CTS_Pictures;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the city's drawn with.  It's seen from then on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GetPictures(void)
+{
+	uint16	uiWho;
+
+	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), CITY_WINDOW_PICTURES);
 	mcScene.Init(&mcCity, mpSimulation->GetBehaviour(), &mcStore, CITY_WINDOW_PICTURES);
 	mbMade = true;
 	mcSights.Forget();
-	mcChoice.Choose(BEHAVIOUR_NONE);
-	mcChoice.Follow(BEHAVIOUR_NONE);
+	uiWho = BEHAVIOUR_NONE;
+	if (msOptions.iWho >= 0)
+	{
+		uiWho = (uint16)Lesser(msOptions.iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1);
+		msOptions.iWho = -1;		//They're the first city's.
+	}
+	mcChoice.Choose(uiWho);
+	mcChoice.Follow(uiWho);
 	mcView.ShowStorey(-1);
 	mcView.ComeBack();
-	ShowArea();
+	mcView.SetMoved();
+	SetContainer(mpPanes->GetCorners());
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowStarting(void)
+{
+	CChars	szDoing;
+	int64	iDone;
+
+	szDoing.Init();
+	iDone = 0;
+	switch (meStart)
+	{
+	case CTS_City:
+		szDoing.Append("Building the streets and what's in them");
+		break;
+
+	case CTS_People:
+		szDoing.Append("People are moving in");
+		iDone = CITY_WINDOW_CITY_TICKS;
+		break;
+
+	case CTS_Pass:
+		szDoing.Append("Its first day goes by: ");
+		AppendMinuteOfDay(&szDoing, mpSimulation->GetMinute());
+		iDone = CITY_WINDOW_CITY_TICKS + CITY_WINDOW_PEOPLE_TICKS + miPassed;
+		break;
+
+	default:
+		szDoing.Append("Getting its pictures out");
+		iDone = CITY_WINDOW_CITY_TICKS + CITY_WINDOW_PEOPLE_TICKS + miToPass;
+		break;
+	}
+	mpStarting->Show(szDoing.Text(), (meStart == CTS_Pass) ? "Escape: begin now, without the rest of it" : "", iDone, CITY_WINDOW_CITY_TICKS + CITY_WINDOW_PEOPLE_TICKS + miToPass + CITY_WINDOW_PICTURE_TICKS);
+	szDoing.Kill();
+	mpWindow->PaintNow();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The panes or what's shown until there's a city.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SetContainer(Ptr<CContainer> pContainer)
+{
+	if (mpWindow->GetCanvas()->GetContainer() != pContainer)
+	{
+		mpWindow->GetCanvas()->ClearContainer();
+		mpWindow->SetContainer(pContainer);
+	}
 }
 
 
@@ -1067,6 +1224,7 @@ void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
 	msOptions.uiSeed++;
 	StartCity();
 }
+void CCityWindow::BeginNowKey(SComponentInputEvent* psEvent) { miToPass = (meStart == CTS_Pass) ? Lesser(miToPass, miPassed) : miToPass; }
 
 
 //////////////////////////////////////////////////////////////////////////
