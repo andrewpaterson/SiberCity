@@ -45,6 +45,7 @@ public:
 	void	FindBreakfast(uint16 uiWho, SWant* psWant);
 	uint16	GetMinutesFirst(uint16 uiWho);
 	void	FindToiletFirst(uint16 uiWho, SWant* psWant);
+	bool	IsHoldingOn(uint16 uiWho);
 
 protected:
 	void	LookAt(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
@@ -53,7 +54,6 @@ protected:
 	bool	GoesFirst(uint16 uiWho);
 	void	EatFirst(uint16 uiWho, SWant* psWant);
 	bool	IsAtStall(uint16 uiWho);
-	bool	IsHoldingOn(uint16 uiWho);
 };
 
 

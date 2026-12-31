@@ -307,6 +307,7 @@ public:
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
+	bool				IsHoldingOn(uint16 uiWho) override;
 	bool				IsNearby(uint16 uiWho, uint16 uiOther) override;
 	uint8				GetPlaceSafety(uint16 uiWho) override;
 	uint8				GetDaysWell(uint16 uiWho) override;

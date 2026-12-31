@@ -1774,6 +1774,7 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return mcShops.GetWashPrice(uiWho); }
 uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask) { return mcShops.FindOffer(uiWho, uiTask); }
 bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant) { return mcWaiting.IsPutOff(uiWho, psWant); }
+bool CCityBehaviour::IsHoldingOn(uint16 uiWho) { return mcMeals.IsHoldingOn(uiWho); }
 void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant) { mcWaiting.PutOff(uiWho, psWant); }
 void CCityBehaviour::ShutOut(uint16 uiWho, uint16 uiHousehold) { mcDoors.ShutOut(uiWho, uiHousehold); }
 void CCityBehaviour::SatAlong(uint16 uiWho) { CPersonWorld::SatAlong(uiWho); mcChildren.SatAlong(uiWho); }

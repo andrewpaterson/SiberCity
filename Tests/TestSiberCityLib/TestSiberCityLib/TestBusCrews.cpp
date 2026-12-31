@@ -186,10 +186,12 @@ static void TestChangeOver(CCity* pcCity)
 	CCityBehaviour*			pcPeople;
 	CBusCrews*				pcCrews;
 	uint16					uiPost;
+	uint16					uiDriver;
 	int32					iMinute;
 	int32					iWrong;
 	int32					iHired;
 	int32					iTakenOver;
+	int32					iDriving;
 	int32					iOut;
 	int32					iOutAfter;
 	size					ui;
@@ -228,6 +230,18 @@ static void TestChangeOver(CCity* pcCity)
 	auiBefore.Kill();
 	AssertInt(0, iWrong);
 	AssertTrue(iTakenOver > 0);
+	iDriving = 0;
+	for (ui = 0; ui < pcCrews->NumCrews(); ui++)
+	{
+		uiDriver = pcCrews->GetCrew(ui)->uiDriver;
+		if ((uiDriver != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiDriver) == PTA_DriveBus))
+		{
+			iDriving++;
+			iWrong += pcPeople->IsHoldingOn(uiDriver) ? 0 : 1;		//There's no toilet on a bus.
+		}
+	}
+	AssertTrue(iDriving > 0);
+	AssertInt(0, iWrong);
 	iOutAfter = CountBuses(&pSimulation, &iWrong);
 	AssertTrue(iOutAfter > 0);
 	AssertTrue(iOutAfter < iOut);
