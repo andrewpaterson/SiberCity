@@ -220,6 +220,38 @@ bool CAreaMovers::IsBehind(SAreaMover* psMover, SAreaMover* psOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether anything that goes with one is behind anything that goes with the other: whoever's on a scooter is seen over the top of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaMovers::IsAnyBehind(SAreaMover* psMover, SAreaMover* psOther)
+{
+	SAreaMover*	psPart;
+	SAreaMover*	psOtherPart;
+	size		uiParts;
+	size		uiOthers;
+	size		uiPart;
+	size		uiOther;
+
+	uiParts = (psMover->uiParts == 0) ? 1 : psMover->uiParts;
+	uiOthers = (psOther->uiParts == 0) ? 1 : psOther->uiParts;
+	for (uiPart = 0; uiPart < uiParts; uiPart++)
+	{
+		psPart = (psMover->uiParts == 0) ? psMover : masParts.Get(psMover->uiFirst + uiPart);
+		for (uiOther = 0; uiOther < uiOthers; uiOther++)
+		{
+			psOtherPart = (psOther->uiParts == 0) ? psOther : masParts.Get(psOther->uiFirst + uiOther);
+			if (IsBehind(psPart, psOtherPart))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One of them is drawn next, after all that are behind it and
 // haven't been.  If several are each behind the next all the way round,
 // there's no right order, and whichever was come to first is on top.
@@ -235,7 +267,7 @@ void CAreaMovers::PutInOrder(size uiMoved, float32 fPart)
 	*mauiPut.Get(uiMoved) = 1;
 	for (ui = 0; ui < masMoved.NumElements(); ui++)
 	{
-		if ((*mauiPut.Get(ui) == 0) && IsBehind(masMoved.Get(ui), masMoved.Get(uiMoved)))
+		if ((*mauiPut.Get(ui) == 0) && IsAnyBehind(masMoved.Get(ui), masMoved.Get(uiMoved)))
 		{
 			PutInOrder(ui, fPart);
 		}

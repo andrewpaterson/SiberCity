@@ -111,6 +111,7 @@ protected:
 	void		Shift(SAreaMover* psMover, SInt32Vec3 sBy, SInt32Vec2 sShift);
 
 	bool		IsBehind(SAreaMover* psMover, SAreaMover* psOther);
+	bool		IsAnyBehind(SAreaMover* psMover, SAreaMover* psOther);
 	void		PutInOrder(size uiMoved, float32 fPart);
 
 	void		LightRoads(Ptr<CCityArea> pArea, float32 fPart);
