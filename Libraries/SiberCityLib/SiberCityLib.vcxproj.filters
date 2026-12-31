@@ -4,51 +4,801 @@
     <Filter Include="Source">
       <UniqueIdentifier>{d8b9d8e1-65fd-519e-9199-314444470546}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Layout">
-      <UniqueIdentifier>{9fb19f1c-7d98-5305-a428-537afbd239dc}</UniqueIdentifier>
+    <Filter Include="Source\General">
+      <UniqueIdentifier>{b73e5ab1-86e9-5fdc-97c9-203a60607d23}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Cells">
       <UniqueIdentifier>{2ff3bb72-6820-5771-b8fb-132fbc27668e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Grid">
-      <UniqueIdentifier>{dddfa510-ba58-5981-8fa6-d29a3fdf93dc}</UniqueIdentifier>
+    <Filter Include="Source\City">
+      <UniqueIdentifier>{537c752d-d5df-5a39-8896-a4790e05660c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Building">
-      <UniqueIdentifier>{e5673040-c1b6-5a91-96ed-ad217aaf76ac}</UniqueIdentifier>
+    <Filter Include="Source\File">
+      <UniqueIdentifier>{83886f98-c8eb-5978-92de-22f1bf1a613b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Pictures">
-      <UniqueIdentifier>{47fee727-748e-51d5-9e4f-9d720c361272}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Area">
-      <UniqueIdentifier>{30032b60-0494-5d59-bb52-7b9b34a213e6}</UniqueIdentifier>
+    <Filter Include="Source\Layout">
+      <UniqueIdentifier>{9fb19f1c-7d98-5305-a428-537afbd239dc}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\Ground">
       <UniqueIdentifier>{e886ba59-b808-5a83-b595-56142eca5f23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Streets and Lines">
+      <UniqueIdentifier>{0e76e1e3-44fb-5540-9de7-c00d8cee76f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Streets and Lines\Parking">
+      <UniqueIdentifier>{b4447dbd-56fc-55f6-88e4-25863bcedc18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Buildings">
+      <UniqueIdentifier>{38336273-031f-5413-88c1-409e3d088110}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Buildings\Plan">
+      <UniqueIdentifier>{c27e02ec-d15e-51bd-bc8a-dede75a464ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Buildings\Build">
+      <UniqueIdentifier>{70fe7623-8346-50f8-b703-ad107df336ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Buildings\Fittings">
+      <UniqueIdentifier>{a1fdb32b-3198-5c65-a8fd-f6bce1c5da1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Buildings\Windows">
+      <UniqueIdentifier>{6a2f5bbc-2970-5796-9290-b74a17f3906f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Rooms">
+      <UniqueIdentifier>{a6967abf-f336-59d1-97cc-4f41f2fc2e5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Rooms\Spots">
+      <UniqueIdentifier>{0032ed56-44de-5a0c-b2b7-76d6503b3e36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Props">
       <UniqueIdentifier>{bdf5f69a-164e-40ef-b9b4-4c3d7cb4734f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Simulation">
-      <UniqueIdentifier>{027a3781-ef10-5453-94c5-25f770414957}</UniqueIdentifier>
+    <Filter Include="Source\Pictures">
+      <UniqueIdentifier>{47fee727-748e-51d5-9e4f-9d720c361272}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source\People">
       <UniqueIdentifier>{5467d3c8-9f98-4be9-9aa9-ad2b054ec133}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\Indoors">
-      <UniqueIdentifier>{ca6150e1-2cf8-4197-859b-c9bafc797325}</UniqueIdentifier>
+    <Filter Include="Source\People\Look">
+      <UniqueIdentifier>{38becd87-95bc-528f-a4e3-0c4a03eb1b38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\People\Movements">
+      <UniqueIdentifier>{0eb8a195-2faa-5dd9-910a-a8ee44e46478}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Air">
+      <UniqueIdentifier>{5d1537db-7ce8-5d43-b9e1-7d81e15980c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\On Foot">
+      <UniqueIdentifier>{e4428d53-80f3-5f31-96af-2f97a34a59c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Walkers">
+      <UniqueIdentifier>{0fd47cf7-a005-5707-9908-765935d51344}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Traffic">
+      <UniqueIdentifier>{cb2acf8b-8f6e-57b7-9e98-829aca084970}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Traffic\Vehicles">
+      <UniqueIdentifier>{a22c1fee-b2b7-5628-9e0e-646f9ca3dfe9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Transport">
+      <UniqueIdentifier>{55eb0c9b-e6b5-5407-b80a-3beda1f9d2a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Simulation">
+      <UniqueIdentifier>{027a3781-ef10-5453-94c5-25f770414957}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Simulation\Founding">
+      <UniqueIdentifier>{6ba0befd-6b2f-5276-a56c-909bd53f9a64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour">
+      <UniqueIdentifier>{060f13f5-68c6-5ede-be11-9a5727eb878a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Street">
+      <UniqueIdentifier>{752b9b16-064d-5dab-9c8d-985dfb2d1cfa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Homes and Things">
+      <UniqueIdentifier>{91eb6b73-a30f-5e13-bb13-2a59b0cbef47}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Rooms' Air">
+      <UniqueIdentifier>{d22228d4-f83a-5c89-90e1-6d6a79a499a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Food and Shops">
+      <UniqueIdentifier>{ffaf90f3-2f65-55ad-b2e1-20568be4385f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Work and Money">
+      <UniqueIdentifier>{2f6e0ab0-6824-50bd-bff6-486dfd0c5daa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Vehicles">
+      <UniqueIdentifier>{55b1ac41-78d5-52de-a4f9-c5c90f472c22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Crime">
+      <UniqueIdentifier>{9c82591b-e7c4-563f-a108-e2ec631d2a4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Gangs">
+      <UniqueIdentifier>{aac3aae4-c9eb-51e7-b576-c020e5dd3e15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Behaviour\Life">
+      <UniqueIdentifier>{5fb948a2-d31e-5bf8-9187-56f955386e5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area">
+      <UniqueIdentifier>{30032b60-0494-5d59-bb52-7b9b34a213e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Doors and Fans">
+      <UniqueIdentifier>{a0884645-4528-5a9d-a7a5-8950d21d4651}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Panes">
+      <UniqueIdentifier>{c80c52b7-8b52-5372-b617-d6462d3bd638}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Movers">
+      <UniqueIdentifier>{9c4654f0-8862-5ead-9136-94577bb6d27f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Flames">
+      <UniqueIdentifier>{4556be2c-da9b-53c7-a9fa-002c0fdcafda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Sways">
+      <UniqueIdentifier>{aee65cb1-6306-5bfa-8cba-01e91b45c2ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Area\Smoke and Wind">
+      <UniqueIdentifier>{f6bf0b15-24af-5a26-84dc-d639ed3f8802}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\View">
+      <UniqueIdentifier>{73b54789-64d0-5c27-b841-94187b46f4bf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Cards">
+      <UniqueIdentifier>{b6478312-a78d-5898-9c69-38abb63342b4}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="CityChance.cpp">
+      <Filter>Source\General</Filter>
+    </ClCompile>
+    <ClCompile Include="CitySides.cpp">
+      <Filter>Source\General</Filter>
+    </ClCompile>
+    <ClCompile Include="ProgramOptions.cpp">
+      <Filter>Source\General</Filter>
+    </ClCompile>
+    <ClCompile Include="CliffPatterns.cpp">
+      <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="FineKind.cpp">
+      <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="FinePattern.cpp">
+      <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFormat.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
+    <ClCompile Include="CityGrid.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMaker.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRecords.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
+    <ClCompile Include="CityReport.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFile.cpp">
+      <Filter>Source\File</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFileChecker.cpp">
+      <Filter>Source\File</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFileSections.cpp">
+      <Filter>Source\File</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFileWriter.cpp">
+      <Filter>Source\File</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPeopleRecords.cpp">
+      <Filter>Source\File</Filter>
+    </ClCompile>
+    <ClCompile Include="BlockDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLayout.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="DealerPlaces.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="LayoutDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="LinePlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="PrisonPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="SlumDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="SlumPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTrees.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="GroundFittings.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="GroundMaker.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenGround.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="LineBuilder.cpp">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClCompile>
+    <ClCompile Include="LineFittings.cpp">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClCompile>
+    <ClCompile Include="RoadGraph.cpp">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClCompile>
+    <ClCompile Include="StreetBuilder.cpp">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClCompile>
+    <ClCompile Include="StreetFittings.cpp">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClCompile>
+    <ClCompile Include="ParkingPlaces.cpp">
+      <Filter>Source\Streets and Lines\Parking</Filter>
+    </ClCompile>
+    <ClCompile Include="ScooterBays.cpp">
+      <Filter>Source\Streets and Lines\Parking</Filter>
+    </ClCompile>
+    <ClCompile Include="ServiceParking.cpp">
+      <Filter>Source\Streets and Lines\Parking</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingCrossings.cpp">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingDoors.cpp">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingPlanner.cpp">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClCompile>
+    <ClCompile Include="LotPlans.cpp">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingBuilder.cpp">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFeatures.cpp">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingLooks.cpp">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingPatterns.cpp">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFittings.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFittingsGlass.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFittingsSlum.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="PrisonFittings.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWindows.cpp">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowClimbs.cpp">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowGlass.cpp">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowOpening.cpp">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRooms.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomFloor.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomFurnisher.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomFurnishings.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomPlanner.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomPlannerShops.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomPlannerWorks.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="OutdoorSpots.cpp">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomSpots.cpp">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClCompile>
+    <ClCompile Include="StandingPlaces.cpp">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClCompile>
+    <ClCompile Include="PropBoxes.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropGroups.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropOrder.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropPlacer.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="Props.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="ChangingPictures.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="ColourPicture.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="Facades.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="GroundSlabs.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="Guide.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="NeonDesigns.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureList.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureReader.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureScreen.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureStore.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PropPictures.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomParts.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="RunPicture.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintingTables.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleNames.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleTables.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonClothes.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonPaintings.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonParts.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonThings.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonWear.cpp">
+      <Filter>Source\People\Look</Filter>
+    </ClCompile>
+    <ClCompile Include="SeatSteps.cpp">
+      <Filter>Source\People\Movements</Filter>
+    </ClCompile>
+    <ClCompile Include="StandingHabits.cpp">
+      <Filter>Source\People\Movements</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkMovements.cpp">
+      <Filter>Source\People\Movements</Filter>
+    </ClCompile>
+    <ClCompile Include="AirSheet.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityAir.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFires.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWind.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
+    <ClCompile Include="StreetAir.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPlaces.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoutes.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="FootPaths.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="IndoorWays.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="LotWays.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPassing.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoadside.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWalkers.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="DoorTurns.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="LiftCars.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerBreath.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerClimbs.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerCompany.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerDoors.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerDrives.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerKerbs.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerLifts.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerMeetings.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerRides.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WayRooms.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTraffic.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="DriveFeet.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="DriveWays.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficTrips.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficUrgent.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficWeaving.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="Carriers.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="CityDrives.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="OwnedVehicles.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="VehicleColours.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="VehicleDoors.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="BusCrews.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="BusLines.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="BusRounds.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="BusShifts.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFares.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRailway.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRides.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="ServiceHours.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="StationStaff.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="CityHomes.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLayers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CitySimulation.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTally.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityThreads.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="HomeTables.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="ShopTables.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkTables.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFounding.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPosts.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="PeoplePlan.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="CityBehaviour.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRegulars.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="CityVisitors.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="OutsiderWork.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleShown.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="StationBuskers.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFights.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMeetings.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOnlookers.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRunning.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTalk.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTogether.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTrouble.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityTroubles.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWaiting.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityBelongings.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="CityBreaking.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="CityDoors.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLiving.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLosing.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="DoorCodes.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="HomeThings.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="Valuables.cpp">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClCompile>
+    <ClCompile Include="CityAiring.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFans.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoomAir.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomAir.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomHeats.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="WindowsNow.cpp">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClCompile>
+    <ClCompile Include="CityDeliveries.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFoodOrders.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMeals.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
+    <ClCompile Include="CityShopping.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFailing.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityHiring.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMoney.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMovingToWork.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOwners.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOwning.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPaying.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CitySchools.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCars.cpp">
+      <Filter>Source\Behaviour\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLifts.cpp">
+      <Filter>Source\Behaviour\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPoliceCars.cpp">
+      <Filter>Source\Behaviour\Vehicles</Filter>
+    </ClCompile>
+    <ClCompile Include="CityBankJobs.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityBurglaries.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCarThefts.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCrimes.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityJobs.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLaw.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOrders.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPrison.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityShopThefts.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWeapons.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityWindowThefts.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFamilies.cpp">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFeuds.cpp">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClCompile>
+    <ClCompile Include="CityGangs.cpp">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClCompile>
+    <ClCompile Include="CityProtection.cpp">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClCompile>
+    <ClCompile Include="CityAppointments.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCalls.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityChildren.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCouples.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityGrief.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityHurt.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityInvites.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLeaving.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOutdoors.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
     <ClCompile Include="AreaChanges.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="AirSheet.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
     <ClCompile Include="AreaDepths.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="AreaDoors.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="AreaDrawer.cpp">
@@ -60,804 +810,603 @@
     <ClCompile Include="AreaGlow.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="AreaMovers.cpp">
+    <ClCompile Include="AreaMarks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="AreaSteps.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="MoverOrder.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="MoverPlaces.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="BelongingsCard.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="BlockDivider.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="SlumDivider.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="PrisonPlanner.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="PrisonFittings.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="SlumPlanner.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingBuilder.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingCrossings.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingDoors.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingFeatures.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingFittings.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingFittingsGlass.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingFittingsSlum.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingLooks.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingPatterns.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BuildingPlanner.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="BusLines.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="BusRounds.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="Carriers.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="ServiceHours.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="BusCrews.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="StationStaff.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="StationBuskers.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityBurglaries.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityWindowThefts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityCarThefts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPrison.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityVisitors.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityWeapons.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRegulars.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="BusShifts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CardText.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="ChangingPictures.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
     <ClCompile Include="CityArea.cpp">
       <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityBehaviour.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityChance.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFile.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFileChecker.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFileSections.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFileWriter.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFormat.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFounding.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityGrid.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityHomes.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLayers.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityGrief.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityHurt.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLeaving.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityCalls.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPoliceCars.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLifts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFares.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLayout.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLiving.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLosing.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMeals.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMeetings.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMaker.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMap.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPeopleRecords.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPlaces.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPlanner.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRailway.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRecords.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityReport.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRides.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRooms.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRoadside.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRoutes.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySchools.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityShopThefts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySides.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySights.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySimulation.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTally.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTogether.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityAppointments.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFoodOrders.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityChildren.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityInvites.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOutdoors.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRunning.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTalk.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFights.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityGangs.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityThreads.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTroubles.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityCars.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityBelongings.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityDeliveries.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityCouples.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityDoors.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="HomeThings.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="LotWays.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="OwnedVehicles.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonCard.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="Valuables.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPosts.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOnlookers.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOrders.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityView.cpp">
-      <Filter>Source\Grid</Filter>
-    </ClCompile>
-    <ClCompile Include="CityWaiting.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTraffic.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="TrafficTrips.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="TrafficUrgent.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="TrafficWeaving.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="DriveWays.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="DriveFeet.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="VehicleDoors.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityDrives.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityBreaking.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFailing.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityHiring.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMovingToWork.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFamilies.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFeuds.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLaw.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityJobs.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityBankJobs.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityProtection.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="ThingCard.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="VehicleCard.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="WalkerDrives.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityCrimes.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTrouble.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPassing.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CityWalkers.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="CliffPatterns.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="DoorCodes.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="CityMoney.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="CityPaying.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOwning.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOwners.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="ColourPicture.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="Facades.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="FineKind.cpp">
-      <Filter>Source\Cells</Filter>
-    </ClCompile>
-    <ClCompile Include="FinePattern.cpp">
-      <Filter>Source\Cells</Filter>
-    </ClCompile>
-    <ClCompile Include="FootPaths.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="GroundMaker.cpp">
-      <Filter>Source\Ground</Filter>
-    </ClCompile>
-    <ClCompile Include="GroundSlabs.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="Guide.cpp">
-      <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="Headlights.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="HomeTables.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="IndoorWays.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="DoorTurns.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="LiftCars.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="LayoutDivider.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="LotPlans.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="PeopleShown.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonDescription.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="ProgramOptions.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="PropOrder.cpp">
-      <Filter>Source\Props</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomFurnishings.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="SeatSteps.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="StandingHabits.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="WorkMovements.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="StandingPlaces.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="LevelGauge.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="ViewFit.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="HangingThings.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="SwayLayers.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityAir.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="StreetAir.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="WindArrows.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFires.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySmoke.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomSmoke.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityWind.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomAir.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRoomAir.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityAiring.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomHeats.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CityFans.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="FanDrawer.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="AreaDoors.cpp">
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClCompile>
     <ClCompile Include="AreaFans.cpp">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClCompile>
-    <ClCompile Include="WindowClimbs.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="SwaySprings.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="LineBuilder.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="LineFittings.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="LinePlanner.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="PeopleNames.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PeoplePictures.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="PeoplePlan.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="PaintingTables.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PeopleTables.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonClothes.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PictureReader.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonPaintings.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonParts.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonReport.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonThings.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonPreview.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PersonWear.cpp">
-      <Filter>Source\People</Filter>
-    </ClCompile>
-    <ClCompile Include="PictureList.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="PictureScreen.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="PictureStore.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="FlameField.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="LiveFlames.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="AreaSways.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="AreaPanes.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="AreaMarks.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="PanePictures.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="NeonDesigns.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="PanePainter.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="BlindPainter.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="FanDrawer.cpp">
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClCompile>
     <ClCompile Include="AdvertPainter.cpp">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Panes</Filter>
     </ClCompile>
-    <ClCompile Include="WindowGlass.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="AreaPanes.cpp">
+      <Filter>Source\Area\Panes</Filter>
     </ClCompile>
-    <ClCompile Include="WindowsNow.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="BlindPainter.cpp">
+      <Filter>Source\Area\Panes</Filter>
     </ClCompile>
-    <ClCompile Include="CityWindows.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="PanePainter.cpp">
+      <Filter>Source\Area\Panes</Filter>
+    </ClCompile>
+    <ClCompile Include="PanePictures.cpp">
+      <Filter>Source\Area\Panes</Filter>
     </ClCompile>
     <ClCompile Include="SashDrawer.cpp">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Panes</Filter>
     </ClCompile>
-    <ClCompile Include="WindowOpening.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="SwayPicture.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="WeldSparks.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="CandleFlames.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="PropBoxes.cpp">
-      <Filter>Source\Props</Filter>
-    </ClCompile>
-    <ClCompile Include="CityTrees.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="GroundFittings.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="OpenGround.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="PropGroups.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="PropPictures.cpp">
-      <Filter>Source\Props</Filter>
-    </ClCompile>
-    <ClCompile Include="PropPlacer.cpp">
-      <Filter>Source\Props</Filter>
-    </ClCompile>
-    <ClCompile Include="Props.cpp">
-      <Filter>Source\Props</Filter>
-    </ClCompile>
-    <ClCompile Include="ReportLink.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="RoadGraph.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomFloor.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomFurnisher.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomParts.cpp">
-      <Filter>Source\Pictures</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomPlanner.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomPlannerShops.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomPlannerWorks.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="OutdoorSpots.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="RoomSpots.cpp">
-      <Filter>Source\Indoors</Filter>
-    </ClCompile>
-    <ClCompile Include="RunPicture.cpp">
-      <Filter>Source\Area</Filter>
-    </ClCompile>
-    <ClCompile Include="ParkingPlaces.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="ServiceParking.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="DealerPlaces.cpp">
-      <Filter>Source\Layout</Filter>
-    </ClCompile>
-    <ClCompile Include="DeathsCard.cpp">
-      <Filter>Source\Simulation</Filter>
-    </ClCompile>
-    <ClCompile Include="StreetBuilder.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="StreetFittings.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="ScooterBays.cpp">
-      <Filter>Source\Building</Filter>
-    </ClCompile>
-    <ClCompile Include="TurningPictures.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="AreaMovers.cpp">
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
     <ClCompile Include="LiftPictures.cpp">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
-    <ClCompile Include="WorkPictures.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="MoverOrder.cpp">
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
-    <ClCompile Include="OutsiderWork.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="MoverPlaces.cpp">
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
-    <ClCompile Include="VehicleColours.cpp">
-      <Filter>Source\Area</Filter>
+    <ClCompile Include="PeoplePictures.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonPreview.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
+    <ClCompile Include="TurningPictures.cpp">
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
     <ClCompile Include="VehiclePictures.cpp">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
-    <ClCompile Include="ShopTables.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="WorkPictures.cpp">
+      <Filter>Source\Area\Movers</Filter>
     </ClCompile>
-    <ClCompile Include="CityShopping.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="CandleFlames.cpp">
+      <Filter>Source\Area\Flames</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerCompany.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="FlameField.cpp">
+      <Filter>Source\Area\Flames</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerDoors.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="LiveFlames.cpp">
+      <Filter>Source\Area\Flames</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerKerbs.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="WeldSparks.cpp">
+      <Filter>Source\Area\Flames</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerBreath.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="AreaSways.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerClimbs.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="HangingThings.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerLifts.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="SwayLayers.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerMeetings.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="SwayPicture.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
-    <ClCompile Include="WalkerRides.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="SwaySprings.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
-    <ClCompile Include="WayRooms.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="CitySmoke.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
     </ClCompile>
-    <ClCompile Include="WorkTables.cpp">
-      <Filter>Source\Simulation</Filter>
+    <ClCompile Include="RoomSmoke.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
+    <ClCompile Include="WindArrows.cpp">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMap.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
+    <ClCompile Include="CitySights.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
+    <ClCompile Include="CityView.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
+    <ClCompile Include="LevelGauge.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
+    <ClCompile Include="ViewFit.cpp">
+      <Filter>Source\View</Filter>
+    </ClCompile>
+    <ClCompile Include="BelongingsCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="CardText.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="DeathsCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonDescription.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonReport.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="ReportLink.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="ThingCard.cpp">
+      <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="VehicleCard.cpp">
+      <Filter>Source\Cards</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CityChance.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
+    <ClInclude Include="CitySides.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
+    <ClInclude Include="ProgramOptions.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
+    <ClInclude Include="TableRows.h">
+      <Filter>Source\General</Filter>
+    </ClInclude>
+    <ClInclude Include="CliffPatterns.h">
+      <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="FineKind.h">
+      <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="FinePattern.h">
+      <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFormat.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityGrid.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMaker.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityParts.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRecords.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityReport.h">
+      <Filter>Source\City</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFile.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFileChecker.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFileSections.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFileWriter.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPeopleFormat.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPeopleRecords.h">
+      <Filter>Source\File</Filter>
+    </ClInclude>
+    <ClInclude Include="BlockDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityLayout.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="DealerPlaces.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="LayoutDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="LinePlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="PrisonPlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="SlumDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="SlumPlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTrees.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundFittings.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundMaker.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenGround.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="LineBuilder.h">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClInclude>
+    <ClInclude Include="LineFittings.h">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClInclude>
+    <ClInclude Include="RoadGraph.h">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClInclude>
+    <ClInclude Include="StreetBuilder.h">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClInclude>
+    <ClInclude Include="StreetFittings.h">
+      <Filter>Source\Streets and Lines</Filter>
+    </ClInclude>
+    <ClInclude Include="ParkingPlaces.h">
+      <Filter>Source\Streets and Lines\Parking</Filter>
+    </ClInclude>
+    <ClInclude Include="ServiceParking.h">
+      <Filter>Source\Streets and Lines\Parking</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingCrossings.h">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingPlanner.h">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClInclude>
+    <ClInclude Include="LotPlans.h">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingBuilder.h">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingFeatures.h">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingLooks.h">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingPatterns.h">
+      <Filter>Source\Buildings\Build</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingFittings.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
+    <ClInclude Include="PrisonFittings.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWindows.h">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowClimbs.h">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowGlass.h">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowOpening.h">
+      <Filter>Source\Buildings\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRooms.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFloor.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFurnisher.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFurnishings.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomPlanner.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="OutdoorSpots.h">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomSpots.h">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClInclude>
+    <ClInclude Include="StandingPlaces.h">
+      <Filter>Source\Rooms\Spots</Filter>
+    </ClInclude>
+    <ClInclude Include="PropBoxes.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropGroups.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropOrder.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropPlacer.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="Props.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="ChangingPictures.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="ColourPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Facades.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundSlabs.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Guide.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="NeonDesigns.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureList.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureReader.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureScreen.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureStore.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PixelPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PropPictures.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomParts.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="RunPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintingTables.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleNames.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleTables.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonClothes.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonPaintings.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonParts.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonThings.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonWear.h">
+      <Filter>Source\People\Look</Filter>
+    </ClInclude>
+    <ClInclude Include="SeatSteps.h">
+      <Filter>Source\People\Movements</Filter>
+    </ClInclude>
+    <ClInclude Include="StandingHabits.h">
+      <Filter>Source\People\Movements</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkMovements.h">
+      <Filter>Source\People\Movements</Filter>
+    </ClInclude>
+    <ClInclude Include="AirSheet.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityAir.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFires.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWind.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="StreetAir.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPlaces.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRoutes.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="FootPaths.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="IndoorWays.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="LotWays.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPassing.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWalkers.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="DoorTurns.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="LiftCars.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="WayRooms.h">
+      <Filter>Source\Walkers</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTraffic.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="DriveWays.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficSpeeds.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="Carriers.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="CityDrives.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="OwnedVehicles.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleColours.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleDoors.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
+    <ClInclude Include="BusCrews.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="BusLines.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="BusRounds.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="BusShifts.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRailway.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRides.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="ServiceHours.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="StationStaff.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="CityHomes.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityLayers.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CitySimulation.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTally.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityThreads.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="HomeTables.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="ShopTables.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkTables.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFounding.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="PeoplePlan.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="CityBehaviour.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRegulars.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="CityVisitors.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="OutsiderWork.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleShown.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="StationBuskers.h">
+      <Filter>Source\Behaviour</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFights.h">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTroubles.h">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClInclude>
+    <ClInclude Include="DoorCodes.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
+    <ClInclude Include="HomeThings.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
+    <ClInclude Include="Valuables.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFans.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomAir.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomHeats.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowsNow.h">
+      <Filter>Source\Behaviour\Rooms' Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMoney.h">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="CityOwners.h">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="CityGangs.h">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClInclude>
     <ClInclude Include="AreaChanges.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="AirSheet.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
     <ClInclude Include="AreaDepths.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="AreaDoors.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaDrawer.h">
@@ -869,587 +1418,146 @@
     <ClInclude Include="AreaGlow.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="AreaMovers.h">
+    <ClInclude Include="AreaMarks.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaSteps.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="MoverOrder.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="MoverPlaces.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="BelongingsCard.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="BlockDivider.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="SlumDivider.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="PrisonPlanner.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="PrisonFittings.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="SlumPlanner.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingBuilder.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingCrossings.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingFeatures.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingFittings.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingLooks.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingPatterns.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BuildingPlanner.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="BusLines.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="BusRounds.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="Carriers.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="ServiceHours.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="BusCrews.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="StationStaff.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="StationBuskers.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityVisitors.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRegulars.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="BusShifts.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityParts.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CardText.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="ChangingPictures.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
     <ClInclude Include="CityArea.h">
       <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CityBehaviour.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityChance.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFile.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFileChecker.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFileSections.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFileWriter.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFormat.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFounding.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityGrid.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityGangs.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityHomes.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityLayers.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityLayout.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="CityMaker.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="CityMap.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="CityPeopleFormat.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityPeopleRecords.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityPlaces.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityPlanner.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRailway.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRecords.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityReport.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRides.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRooms.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="CityRoutes.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CitySides.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="CitySights.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CitySimulation.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityTally.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityTraffic.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="TrafficSpeeds.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="DriveWays.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="VehicleDoors.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityDrives.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityPassing.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CityView.h">
-      <Filter>Source\Grid</Filter>
-    </ClInclude>
-    <ClInclude Include="CityWalkers.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="CliffPatterns.h">
-      <Filter>Source\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="DoorCodes.h">
-      <Filter>Source\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="CityMoney.h">
-      <Filter>Source\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="CityOwners.h">
-      <Filter>Source\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="ColourPicture.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="Facades.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="FineKind.h">
-      <Filter>Source\Cells</Filter>
-    </ClInclude>
-    <ClInclude Include="FinePattern.h">
-      <Filter>Source\Cells</Filter>
-    </ClInclude>
-    <ClInclude Include="FootPaths.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="GroundMaker.h">
-      <Filter>Source\Ground</Filter>
-    </ClInclude>
-    <ClInclude Include="GroundSlabs.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="Guide.h">
-      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="Headlights.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="HomeTables.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="HomeThings.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="LotWays.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="OwnedVehicles.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonCard.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="Valuables.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="IndoorWays.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="DoorTurns.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="LiftCars.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="LayoutDivider.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="LotPlans.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="PeopleShown.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonDescription.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="ProgramOptions.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="PropOrder.h">
-      <Filter>Source\Props</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomFurnishings.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="SeatSteps.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="StandingHabits.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="WorkMovements.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFights.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityThreads.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="CityTroubles.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="StandingPlaces.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="LevelGauge.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="ThingCard.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="VehicleCard.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="ViewFit.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="HangingThings.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="SwayLayers.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CityAir.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="StreetAir.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="WindArrows.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFires.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CitySmoke.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CityWind.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomAir.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomHeats.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CityFans.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="FanDrawer.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="AreaDoors.h">
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClInclude>
     <ClInclude Include="AreaFans.h">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClInclude>
-    <ClInclude Include="WindowClimbs.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="SwaySprings.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="LineBuilder.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="LineFittings.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="LinePlanner.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="PeopleNames.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PeoplePictures.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="PeoplePlan.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="PaintingTables.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PeopleTables.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonClothes.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonPaintings.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonParts.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonReport.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonThings.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonPreview.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PersonWear.h">
-      <Filter>Source\People</Filter>
-    </ClInclude>
-    <ClInclude Include="PictureList.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="PictureScreen.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="PictureStore.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="PictureReader.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="PixelPicture.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="FlameField.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="LiveFlames.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="AreaSways.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="AreaPanes.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="AreaMarks.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="PanePictures.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="NeonDesigns.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="PanePainter.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="BlindPainter.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="FanDrawer.h">
+      <Filter>Source\Area\Doors and Fans</Filter>
     </ClInclude>
     <ClInclude Include="AdvertPainter.h">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Panes</Filter>
     </ClInclude>
-    <ClInclude Include="WindowGlass.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="AreaPanes.h">
+      <Filter>Source\Area\Panes</Filter>
     </ClInclude>
-    <ClInclude Include="WindowsNow.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="BlindPainter.h">
+      <Filter>Source\Area\Panes</Filter>
     </ClInclude>
-    <ClInclude Include="CityWindows.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="PanePainter.h">
+      <Filter>Source\Area\Panes</Filter>
+    </ClInclude>
+    <ClInclude Include="PanePictures.h">
+      <Filter>Source\Area\Panes</Filter>
     </ClInclude>
     <ClInclude Include="SashDrawer.h">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Panes</Filter>
     </ClInclude>
-    <ClInclude Include="WindowOpening.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="SwayPicture.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="WeldSparks.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="CandleFlames.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="PropBoxes.h">
-      <Filter>Source\Props</Filter>
-    </ClInclude>
-    <ClInclude Include="CityTrees.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="GroundFittings.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="OpenGround.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="PropGroups.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="PropPictures.h">
-      <Filter>Source\Props</Filter>
-    </ClInclude>
-    <ClInclude Include="PropPlacer.h">
-      <Filter>Source\Props</Filter>
-    </ClInclude>
-    <ClInclude Include="Props.h">
-      <Filter>Source\Props</Filter>
-    </ClInclude>
-    <ClInclude Include="ReportLink.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="RoadGraph.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomFloor.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomFurnisher.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomParts.h">
-      <Filter>Source\Pictures</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomPlanner.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="OutdoorSpots.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="RoomSpots.h">
-      <Filter>Source\Indoors</Filter>
-    </ClInclude>
-    <ClInclude Include="RunPicture.h">
-      <Filter>Source\Area</Filter>
-    </ClInclude>
-    <ClInclude Include="ParkingPlaces.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="ServiceParking.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="DealerPlaces.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="DeathsCard.h">
-      <Filter>Source\Simulation</Filter>
-    </ClInclude>
-    <ClInclude Include="StreetBuilder.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="StreetFittings.h">
-      <Filter>Source\Building</Filter>
-    </ClInclude>
-    <ClInclude Include="TableRows.h">
-      <Filter>Source\Layout</Filter>
-    </ClInclude>
-    <ClInclude Include="TurningPictures.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="AreaMovers.h">
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="LiftPictures.h">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
-    <ClInclude Include="WorkPictures.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="MoverOrder.h">
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
-    <ClInclude Include="OutsiderWork.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="MoverPlaces.h">
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
-    <ClInclude Include="VehicleColours.h">
-      <Filter>Source\Area</Filter>
+    <ClInclude Include="PeoplePictures.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonPreview.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="TurningPictures.h">
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="VehiclePictures.h">
-      <Filter>Source\Area</Filter>
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
-    <ClInclude Include="ShopTables.h">
-      <Filter>Source\Simulation</Filter>
+    <ClInclude Include="WorkPictures.h">
+      <Filter>Source\Area\Movers</Filter>
     </ClInclude>
-    <ClInclude Include="WayRooms.h">
-      <Filter>Source\Simulation</Filter>
+    <ClInclude Include="CandleFlames.h">
+      <Filter>Source\Area\Flames</Filter>
     </ClInclude>
-    <ClInclude Include="WorkTables.h">
-      <Filter>Source\Simulation</Filter>
+    <ClInclude Include="FlameField.h">
+      <Filter>Source\Area\Flames</Filter>
+    </ClInclude>
+    <ClInclude Include="LiveFlames.h">
+      <Filter>Source\Area\Flames</Filter>
+    </ClInclude>
+    <ClInclude Include="WeldSparks.h">
+      <Filter>Source\Area\Flames</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaSways.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="HangingThings.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="SwayLayers.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="SwayPicture.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="SwaySprings.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="CitySmoke.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="WindArrows.h">
+      <Filter>Source\Area\Smoke and Wind</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMap.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="CitySights.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="CityView.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="LevelGauge.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewFit.h">
+      <Filter>Source\View</Filter>
+    </ClInclude>
+    <ClInclude Include="BelongingsCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="CardText.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="DeathsCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonDescription.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonReport.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="ReportLink.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="ThingCard.h">
+      <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleCard.h">
+      <Filter>Source\Cards</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
