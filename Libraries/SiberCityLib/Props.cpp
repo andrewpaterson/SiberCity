@@ -744,7 +744,7 @@ bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
 bool IsWeed(uint16 uiProp) { return (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds); }
 bool IsHedge(uint16 uiProp) { return (uiProp >= PR_BoxHedgeLush) && (uiProp <= PR_HibiscusHedgeDead); }
 bool IsDeadHedge(uint16 uiProp) { return IsHedge(uiProp) && ((uiProp - PR_BoxHedgeLush) % (PR_BarberryHedgeLush - PR_BoxHedgeLush) == PR_BoxHedgeDead - PR_BoxHedgeLush); }
-bool IsFlowerBed(uint16 uiProp) { return (uiProp >= PR_FlowerBedPink) && (uiProp <= PR_FlowerBedViolet); }
+bool IsBedFlowers(uint16 uiProp) { return (uiProp >= PR_BedFlowersPink) && (uiProp <= PR_BedFlowersViolet); }
 bool IsRooted(uint16 uiProp) { return IsWeed(uiProp) || ((uiProp >= PR_SaplingWell) && (uiProp <= PR_BoxShrubDead)) || IsHedge(uiProp); }
 bool IsNobodys(uint16 uiProp) { return ((uiProp >= PR_Puddle) && (uiProp <= PR_BrokenGlass)) || (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds) || ((uiProp >= PR_BloodPatch) && (uiProp <= PR_BloodSpots)) || (uiProp == PR_SealingFoam) || (uiProp == PR_Flowers) || (uiProp == PR_GroundCandles); }
 bool IsStall(uint16 uiProp) { return (uiProp == PR_FoodStall) || (uiProp == PR_FoodStall + 1) || (uiProp == PR_NoodleBar) || (uiProp == PR_NoodleBar + 1) || (uiProp == PR_Newsstand) || (uiProp == PR_MarketTable) || (uiProp == PR_MarketElectronics) || ((uiProp >= PR_FishStall) && (uiProp < PR_StepsTwo)); }
@@ -877,6 +877,10 @@ uint16 GetPlantHolder(uint16 uiProp)
 	if (((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) || ((uiProp >= PR_BoxShrubLush) && (uiProp <= PR_BoxShrubDead)))
 	{
 		return PR_Planter;
+	}
+	if ((uiProp >= PR_BedFlowersPink) && (uiProp <= PR_BedFlowersDead))
+	{
+		return PR_FlowerBed;
 	}
 	return ((uiProp >= PR_StreetPlaneLush) && (uiProp <= PR_StreetHookThornDead)) ? PR_TreePit : PR_Max;
 }

@@ -102,7 +102,7 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 	}
 	for (ui = 0; ui < PR_Max; ui++)
 	{
-		if (IsHedge((uint16)ui) || IsFlowerBed((uint16)ui))
+		if (IsHedge((uint16)ui) || IsBedFlowers((uint16)ui))
 		{
 			AddKind((uint16)ui, false, IsHedge((uint16)ui) ? SWF_Hedge : SWF_Bed, 0, 1);
 		}
@@ -236,7 +236,7 @@ void CAreaSways::CutOwn(SSwayKind* psKind, uint8 uiTurn)
 {
 	CHangingCutter		cHanging;
 	CPlantCutter		cPlant;
-	CFlowerBedCutter	cBed;
+	CBedFlowerCutter	cBed;
 	CHedgeCutter		cHedge;
 	const SPropShape*	psShape;
 	CDepthPicture		cDepths;
@@ -260,7 +260,7 @@ void CAreaSways::CutOwn(SSwayKind* psKind, uint8 uiTurn)
 	}
 	else if (psKind->eFrom == SWF_Bed)
 	{
-		cBed.Cut(&psKind->acViews[uiTurn], psShape, uiTurn, pcPictures->Get(uiPicture), &cDepths);
+		cBed.Cut(&psKind->acViews[uiTurn], pcPictures->Get(uiPicture), &cDepths, sHome);
 	}
 	else
 	{

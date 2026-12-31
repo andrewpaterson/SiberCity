@@ -108,8 +108,8 @@ them. What's below has one picture and stands still. With no wind each must be a
    BUILT 2026-12-31. The film is 36 in ~/tmp/sibercity-animation. HedgePieces.cpp and FlowerBeds.cpp cut the hedges and the beds out of their own pictures,
    and SmallPlants.cpp the saplings, all of them with PlantCard.cpp.
    - A sapling is tied to its stake, so it bends from the stake's top and not from its foot. Below that a gap would open at the tie.
-   - A flower bed is two layers. What the flowers hide of its kerb is taken from the opposite side, and of its earth from what's seen of it. A dead bed has
-     no flowers and is still.
+   - A flower bed was two layers, cut out of one picture. Since later that day the bed, its kerb and its earth, is a prop of its own, and the flowers are another that's put
+     on it (the user). So is what's left of dead ones, which stands still. The flowers are PaintCity's model, without the painting that had black lines over it.
    - A piece of a hedge has a spring at each of its ends, which are corners of its game cell, and feels the wind there. The next piece has the same spring
      at the same place. What's between them goes by some of both, and its leaves shake by themselves only there. The test has pieces less than half a
      pixel apart where they meet, in any health and turn. A dead piece goes less far in its middle, and as far at its ends.

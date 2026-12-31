@@ -353,7 +353,8 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	int32		iOnEarth;
 	int32		iWrong;
 	int32		iPits;
-	uint16		uiHolder;		//A planter or a square of earth there, or PR_Max.
+	int32		iBeds;
+	uint16		uiHolder;		//A planter, a square of earth or a flower bed there, or PR_Max.
 	int32		iTop;			//Where what's in it stands.
 	int32		x;
 	int32		y;
@@ -363,6 +364,7 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	iBroken = 0;
 	iPlanters = 0;
 	iPits = 0;
+	iBeds = 0;
 	iOnEarth = 0;
 	iWrong = 0;
 	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
@@ -377,13 +379,14 @@ static void TestPlantsHaveGround(CCity* pcCity)
 			{
 				uiProp = GetPlainProp(psProp->uiProp);
 				bBroken = bBroken || (uiProp == PR_BrokenPaving);
-				if ((uiProp == PR_Planter) || (uiProp == PR_TreePit))
+				if ((uiProp == PR_Planter) || (uiProp == PR_TreePit) || (uiProp == PR_FlowerBed))
 				{
 					iPlanters += (uiProp == PR_Planter) ? 1 : 0;
 					iPits += (uiProp == PR_TreePit) ? 1 : 0;
+					iBeds += (uiProp == PR_FlowerBed) ? 1 : 0;
 					iWrong++;		//Until it has its plant, which is drawn after it.
 					uiHolder = uiProp;
-					iTop = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + ((uiProp == PR_Planter) ? pcCity->GetGrid()->GetPropTable()->Get(PR_Planter)->iHeight : 0);
+					iTop = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + ((uiProp != PR_TreePit) ? pcCity->GetGrid()->GetPropTable()->Get(uiProp)->iHeight : 0);
 				}
 				else if (uiHolder != PR_Max)
 				{
@@ -411,6 +414,7 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	AssertInt(0, iOnEarth);
 	AssertTrue(iPlanters > 20);
 	AssertTrue(iPits > 5);
+	AssertTrue(iBeds > 5);
 	AssertTrue(iPlants > 1000);
 	AssertTrue(iBroken > 40);
 }

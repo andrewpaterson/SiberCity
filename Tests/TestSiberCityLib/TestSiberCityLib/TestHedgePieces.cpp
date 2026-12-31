@@ -102,7 +102,7 @@ void CHedgeFixture::Kill(void)
 void CHedgeFixture::Cut(uint16 uiProp, uint8 uiTurn, bool bDead)
 {
 	CHedgeCutter		cHedge;
-	CFlowerBedCutter	cBed;
+	CBedFlowerCutter	cBed;
 	SInt32Vec2			sHome;
 	size				uiPicture;
 
@@ -117,7 +117,7 @@ void CHedgeFixture::Cut(uint16 uiProp, uint8 uiTurn, bool bDead)
 	}
 	else
 	{
-		cBed.Cut(&mcView, mpsShape, uiTurn, mpsPicture, &mcDepths);
+		cBed.Cut(&mcView, mpsPicture, &mcDepths, mpsShape->asHomes[uiTurn]);
 	}
 	sHome = mpsShape->asHomes[uiTurn];
 	msFrom = GetFineScreenPlace(SInt32Vec3(sHome.x, sHome.y, 0));
@@ -175,10 +175,10 @@ static void TestHedgePictures(CHedgeFixture* pcFixture)
 	cPicture.Init();
 	for (uiProp = 0; uiProp < PR_Max; uiProp++)
 	{
-		for (uiTurn = 0; (IsHedge(uiProp) || IsFlowerBed(uiProp)) && (uiTurn < PATTERN_TURNS); uiTurn++)
+		for (uiTurn = 0; (IsHedge(uiProp) || IsBedFlowers(uiProp)) && (uiTurn < PATTERN_TURNS); uiTurn++)
 		{
 			pcFixture->Cut(uiProp, uiTurn, IsDeadHedge(uiProp));
-			AssertInt(2, pcFixture->mcView.NumLayers());
+			AssertInt(IsHedge(uiProp) ? 2 : 1, pcFixture->mcView.NumLayers());
 			cPicture.Draw(&pcFixture->mcView, NULL);
 			AssertInt(0, pcFixture->CountUnlike(&cPicture));
 			cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), SInt32Vec3(88, 80, 16));
@@ -418,66 +418,56 @@ static void TestHedgeDead(CHedgeFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kerb's outside doesn't move while the flowers nod, and nothing opens in the bed.
+// The flowers nod, and stay in their earth: hardly any of what's lowest in the picture moves.  They have none of the bed in their
+// picture, and the bed has none of them in its fine cells.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFlowerBeds(CHedgeFixture* pcFixture)
+static void TestBedFlowers(CHedgeFixture* pcFixture)
 {
 	CSwaySprings	cSprings;
 	CSwayPicture	cPicture;
 	CUnevenWind		cWind;
-	CColourPicture*	pcColours;
-	int32			iKerb;
-	int32			iMoved;
-	int32			iHoles;
+	SSwayCorner*	psCorner;
+	float32			fFoot;		//The farthest that a corner which has no weight moves,
+	float32			fTop;		//and that any does.
 	int32			iNods;		//The most pixels that aren't as they are with no wind.
-	int32			iFoot;		//The lowest row of a column.
 	int32			iMoment;
-	int32			x;
-	int32			y;
+	size			ui;
 	uint16			uiProp;
 	uint8			uiTurn;
 
 	cPicture.Init();
 	cWind.mfStrength = 3.0f;
-	for (uiProp = PR_FlowerBedPink; uiProp <= PR_FlowerBedViolet; uiProp++)
+	AssertFalse(IsBedFlowers(PR_FlowerBed));
+	AssertFalse(IsBedFlowers(PR_BedFlowersDead));
+	AssertInt(PR_FlowerBed, GetPlantHolder(PR_BedFlowersDead));
+	for (uiProp = PR_BedFlowersPink; uiProp <= PR_BedFlowersViolet; uiProp++)
 	{
+		AssertTrue(IsBedFlowers(uiProp));
+		AssertInt(PR_FlowerBed, GetPlantHolder(uiProp));
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			pcFixture->Cut(uiProp, uiTurn);
-			AssertInt(SWH_Still, pcFixture->mcView.Get(0)->eHold);
-			AssertInt(SWH_Flowers, pcFixture->mcView.Get(1)->eHold);
+			AssertInt(SWH_Flowers, pcFixture->mcView.Get(0)->eHold);
 			cSprings.Init(&pcFixture->mcView, SInt32Vec3(400, 400, 16), false);
-			pcColours = &pcFixture->mpsPicture->cColours;
-			iKerb = 0;
-			iMoved = 0;
-			iHoles = 0;
 			iNods = 0;
+			fFoot = 0.0f;
+			fTop = 0.0f;
 			for (iMoment = 0; iMoment < HEDGES_MOMENTS; iMoment += 6)
 			{
 				cSprings.MoveTo(&cWind, HEDGES_LATER + iMoment * 50);
 				cPicture.Draw(&pcFixture->mcView, &cSprings);
 				iNods = Greater(iNods, pcFixture->CountUnlike(&cPicture));
-				for (x = 0; x < pcColours->GetWidth(); x++)
+				for (ui = 0; ui < pcFixture->mcView.Get(0)->masCorners.NumElements(); ui++)
 				{
-					for (iFoot = pcColours->GetHeight() - 1; (iFoot > 0) && (pcColours->Get(x, iFoot) == COLOUR_CLEAR); iFoot--)
-					{
-					}
-					for (y = iFoot; (iFoot > 0) && (y > iFoot - 6); y--)
-					{
-						iKerb++;
-						iMoved += (cPicture.Get(x - pcFixture->msFrom.x, y - pcFixture->msFrom.y) != pcColours->Get(x, y)) ? 1 : 0;
-					}
-					for (y = iFoot; (iFoot > 0) && (y > iFoot - 12); y--)
-					{
-						iHoles += ((cPicture.Get(x - pcFixture->msFrom.x, y - pcFixture->msFrom.y) == COLOUR_CLEAR) && (pcColours->Get(x, y) != COLOUR_CLEAR)) ? 1 : 0;
-					}
+					psCorner = pcFixture->mcView.Get(0)->masCorners.Get(ui);
+					fTop = fmaxf(fTop, (float32)cSprings.GetMoved(0, psCorner).Magnitude());
+					fFoot = (psCorner->fWeight < 0.05f) ? fmaxf(fFoot, (float32)cSprings.GetMoved(0, psCorner).Magnitude()) : fFoot;
 				}
 			}
-			AssertTrue(iKerb > 1000);
 			AssertTrue(iNods > 200);
-			AssertInt(0, iMoved);
-			AssertInt(0, iHoles);
+			AssertTrue(fFoot * CELL_HALF_WIDTH / PATTERN_SIZE < 0.5f);		//Of a pixel.
+			AssertTrue(fTop > fFoot * 4.0f);
 			cSprings.Kill();
 			pcFixture->Drop();
 		}
@@ -549,10 +539,10 @@ static void TestHedgeStorms(CHedgeFixture* pcFixture)
 	uint16			uiProp;
 
 	cWind.mfStrength = 30.0f;
-	for (uiProp = PR_FlowerBedPink; uiProp <= PR_BoxHedgeLush; uiProp += (uiProp == PR_FlowerBedViolet) ? PR_BoxHedgeLush - PR_FlowerBedViolet : 1)
+	for (uiProp = PR_BedFlowersPink; uiProp <= PR_BoxHedgeLush; uiProp += (uiProp == PR_BedFlowersViolet) ? PR_BoxHedgeLush - PR_BedFlowersViolet : 1)
 	{
 		pcFixture->Cut(uiProp, 0);
-		psLayer = pcFixture->mcView.Get(IsHedge(uiProp) ? 0 : 1);
+		psLayer = pcFixture->mcView.Get(0);
 		psTop = psLayer->masCorners.Get(0);
 		for (ui = 0; ui < psLayer->masCorners.NumElements(); ui++)
 		{
@@ -564,7 +554,7 @@ static void TestHedgeStorms(CHedgeFixture* pcFixture)
 		for (iMoment = 0; iMoment < 400; iMoment++)
 		{
 			cSprings.MoveTo(&cWind, HEDGES_LATER + iMoment * SWAY_STEP);
-			sMoved = cSprings.GetMoved(IsHedge(uiProp) ? 0 : 1, psTop);
+			sMoved = cSprings.GetMoved(0, psTop);
 			AssertTrue(sMoved.Magnitude() < psTop->sFromJoint.z);
 			sBefore -= sMoved;
 			fJump = (iMoment > 0) ? fmaxf(fJump, sBefore.Magnitude()) : fJump;
@@ -651,7 +641,7 @@ void TestHedgePieces(void)
 	TestHedgePictures(&cFixture);
 	TestHedgesMeet(&cFixture);
 	TestHedgeDead(&cFixture);
-	TestFlowerBeds(&cFixture);
+	TestBedFlowers(&cFixture);
 	TestHedgeStorms(&cFixture);
 	TestHedgeEnds(&cFixture);
 	cFixture.Kill();

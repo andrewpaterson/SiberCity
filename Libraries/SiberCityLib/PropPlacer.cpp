@@ -111,7 +111,7 @@ bool CPropPlacer::PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int
 
 //////////////////////////////////////////////////////////////////////////
 //
-// False if there isn't room for both the plant and what it stands in.  A planter's earth is at its top.  A square of earth
+// False if there isn't room for both the plant and what it stands in.  A planter's or a flower bed's earth is at its top.  A square of earth
 // is level with the ground, and has no fine cells in its middle, where the trunk is.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -125,7 +125,7 @@ bool CPropPlacer::PutPlanted(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
 	{
 		return PutOnGround(x, y, uiProp, uiTurn);
 	}
-	iTop = mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + ((uiHolder == PR_Planter) ? mpcGrid->GetPropTable()->Get(uiHolder)->iHeight : 0);
+	iTop = mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + ((uiHolder != PR_TreePit) ? mpcGrid->GetPropTable()->Get(uiHolder)->iHeight : 0);
 	return CanPut(x, y, GetPartHeight(uiProp, iTop), uiProp, uiTurn) && PutOnGround(x, y, uiHolder, uiTurn) && PutThing(x, y, iTop, uiProp, uiTurn);
 }
 

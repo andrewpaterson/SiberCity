@@ -202,9 +202,10 @@ static void MakeStreetTrees(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On a flower bed's earth, which is a thing of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeFlowerBed(CModels* pcModels, const char* szName, const char* szSeed, const SPaints& sBlooms)
+static void MakeBedFlowers(CModels* pcModels, const char* szName, const char* szSeed, const SPaints& sBlooms)
 {
 	CPythonRandom	cRandom;
 	CModel*			pcModel;
@@ -214,15 +215,14 @@ static void MakeFlowerBed(CModels* pcModels, const char* szName, const char* szS
 	int32			i;
 
 	pcModel = pcModels->Add(szName);
-	AddBase(pcModel);
 	cRandom.Init(szSeed);
 	for (i = 0; i < 30; i++)
 	{
 		x = 1.2 + i % 6 * 1.1 + cRandom.Uniform(-.3, .3);
 		y = 2 + i / 6 * .95 + cRandom.Uniform(-.2, .2);
 		h = cRandom.Uniform(.6, 1.3);
-		AddClump(pcModel, SPoint(x, y, 1.1), .55, Rgb(64, 108, 74), .1, i, SPoint(4, 4, 0));
-		pcModel->Ball(SPoint(x + .1, y, .95 + h), .32, Choice(&cRandom, sBlooms));
+		AddClump(pcModel, SPoint(x, y, .15), .55, Rgb(64, 108, 74), .1, i, SPoint(4, 4, 0));
+		pcModel->Ball(SPoint(x + .1, y, h), .32, Choice(&cRandom, sBlooms));
 	}
 	cRandom.Kill();
 }
@@ -232,19 +232,7 @@ static void MakeFlowerBed(CModels* pcModels, const char* szName, const char* szS
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeFlowerBeds(CModels* pcModels)
-{
-	MakeFlowerBed(pcModels, "flower bed pink", "pink", SPaints(Rgb(222, 116, 160), Rgb(238, 176, 196)));
-	MakeFlowerBed(pcModels, "flower bed amber", "amber", SPaints(Rgb(236, 164, 62), Rgb(236, 208, 110)));
-	MakeFlowerBed(pcModels, "flower bed violet", "violet", SPaints(Rgb(142, 112, 206), Rgb(196, 170, 232)));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeDeadFlowerBed(CModels* pcModels)
+static void MakeDeadBedFlowers(CModels* pcModels)
 {
 	CModel*			pcModel;
 	CPythonRandom	cRandom;
@@ -256,8 +244,7 @@ static void MakeDeadFlowerBed(CModels* pcModels)
 	float64			fRandom3;
 
 	cRandom.Init(8);
-	pcModel = pcModels->Add("dead flower bed");
-	AddBase(pcModel);
+	pcModel = pcModels->Add("bed flowers dead");
 	for (i = 0; i < 20; i++)
 	{
 		x = cRandom.Uniform(1.2, 6.8);
@@ -265,9 +252,10 @@ static void MakeDeadFlowerBed(CModels* pcModels)
 		fRandom = cRandom.Uniform(-.5, .5);
 		fRandom2 = cRandom.Uniform(1.4, 2.4);
 		fRandom3 = cRandom.Uniform(.7, 1.1);
-		pcModel->ThinWire(SPoint(x, y, .9), SPoint(x + fRandom, y, fRandom2), Times(Rgb(116, 98, 66), fRandom3));
+		pcModel->ThinWire(SPoint(x, y, 0), SPoint(x + fRandom, y, fRandom2 - .9), Times(Rgb(116, 98, 66), fRandom3));
 	}
-	pcModel->Box(4.4, 3.4, .9, 5.1, 3.9, 1.4, Rgb(186, 196, 188));
+	pcModel->Box(4.4, 3.4, 0, 5.1, 3.9, .5, Rgb(186, 196, 188));
+	pcModel->Room(1, 2, 0, 7, 6, 1, FK_Leaves);
 	cRandom.Kill();
 }
 
@@ -278,8 +266,11 @@ static void MakeDeadFlowerBed(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeBeds(CModels* pcModels)
 {
-	MakeFlowerBeds(pcModels);
-	MakeDeadFlowerBed(pcModels);
+	AddBase(pcModels->Add("flower bed"));		//What grows in it is a thing of its own.
+	MakeBedFlowers(pcModels, "bed flowers pink", "pink", SPaints(Rgb(222, 116, 160), Rgb(238, 176, 196)));
+	MakeBedFlowers(pcModels, "bed flowers amber", "amber", SPaints(Rgb(236, 164, 62), Rgb(236, 208, 110)));
+	MakeBedFlowers(pcModels, "bed flowers violet", "violet", SPaints(Rgb(142, 112, 206), Rgb(196, 170, 232)));
+	MakeDeadBedFlowers(pcModels);
 }
 
 

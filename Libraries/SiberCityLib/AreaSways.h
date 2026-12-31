@@ -49,7 +49,7 @@ enum ESwayFrom
 	SWF_Files,		//PaintCity's: a tree's.
 	SWF_Hanging,	//They're cut out of its own pictures by CHangingCutter,
 	SWF_Plant,		//by CPlantCutter,
-	SWF_Bed,		//by CFlowerBedCutter,
+	SWF_Bed,		//by CBedFlowerCutter,
 	SWF_Hedge,		//or by CHedgeCutter.
 };
 

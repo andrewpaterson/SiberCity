@@ -173,6 +173,7 @@ reason the other shrubs and the large bushes are 4 to 6 years old, and the hedge
 and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The street ginkgo and cherry are for planters too, so they're drawn without any ground.
 The other pavement trees' roots would break a planter, so they stand in a square of earth, `tree pit`, which is a prop of its own too. It has no fine
 cells in its middle, where a trunk goes, and `GetPlantHolder` says which plant is for which.
+A `flower bed` is only its kerb and its earth, and `bed flowers pink` and the like are put on it in the same way.
 
 ## Hedges
 

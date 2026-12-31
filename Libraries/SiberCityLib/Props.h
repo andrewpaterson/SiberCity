@@ -898,10 +898,11 @@ enum EProp
 	PR_Planter,
 	PR_PlanterEmpty,
 	PR_TreePit,
-	PR_FlowerBedPink,
-	PR_FlowerBedAmber,
-	PR_FlowerBedViolet,
-	PR_DeadFlowerBed,
+	PR_FlowerBed,
+	PR_BedFlowersPink,
+	PR_BedFlowersAmber,
+	PR_BedFlowersViolet,
+	PR_BedFlowersDead,
 	PR_Fountain,
 	PR_DryFountain = PR_Fountain + 4,
 	PR_ParkLamp = PR_DryFountain + 4,
@@ -1328,8 +1329,8 @@ bool	IsHung(uint16 uiProp);
 bool	IsWeed(uint16 uiProp);
 bool	IsHedge(uint16 uiProp);
 bool	IsDeadHedge(uint16 uiProp);
-bool	IsFlowerBed(uint16 uiProp);		//One with flowers in it.
-uint16	GetPlantHolder(uint16 uiProp);	//What a plant of the pavements stands in, which is a prop of its own, or PR_Max for anything else.
+bool	IsBedFlowers(uint16 uiProp);		//Those of a flower bed that aren't dead.
+uint16	GetPlantHolder(uint16 uiProp);	//What a plant stands in, which is a prop of its own, or PR_Max for one that's in the ground.
 bool	IsRooted(uint16 uiProp);			//Weeds, a shrub, a hedge or a sapling, which need ground that they can grow out of, or a planter.
 bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.

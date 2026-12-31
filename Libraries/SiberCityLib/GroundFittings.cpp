@@ -556,7 +556,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
-	case OT_FlowerBed:	Put(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_FlowerBedPink + iPick % 3) : (uint16)PR_DeadFlowerBed, (uint8)(psCell->uiSide & 1));	break;
+	case OT_FlowerBed:	mcPlacer.PutPlanted(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_BedFlowersPink + iPick % 3) : (uint16)PR_BedFlowersDead, (uint8)(psCell->uiSide & 1));	break;
 	case OT_Fountain:	Put(x, y, (eHealth <= PH_Well) ? PR_Fountain : PR_DryFountain, CS_North);			break;
 	case OT_Lamp:		Put(x, y, (eHealth <= PH_Dying) ? PR_ParkLamp : PR_DeadParkLamp, CS_North);			break;
 	case OT_Bin:		Put(x, y, PR_ParkBin, CS_North);													break;

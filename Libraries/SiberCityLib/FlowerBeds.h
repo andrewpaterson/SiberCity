@@ -21,39 +21,18 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __FLOWER_BEDS_H__
 #define __FLOWER_BEDS_H__
 #include "PlantCard.h"
-#include "Props.h"
 
 
-//Which layer something that's painted is in.
-enum EBedPart
+//Makes a layer of the flowers in a bed, which nod the more the higher up they are.  The bed is a thing of its own.
+class CBedFlowerCutter : public CPlantCard
 {
-	BDP_Bed,		//The kerb and the earth.
-	BDP_Flowers,
-};
-
-
-//Makes two layers of a flower bed: its kerb and its earth, which are still, and its flowers, which nod the more the higher up they are.
-//
-//They're told apart by where they are and their colours.  What the flowers hide of the kerb is as it is on the opposite side, which nothing hides, and what they
-//hide of the earth is any of what's seen of it.
-class CFlowerBedCutter : public CPlantCard
-{
-protected:
-	SFloat32Vec2			msHalf;			//How far the kerb's outside is from the bed's middle, in fine cells.
-	CArrayTemplate<ARGB32>	masEarth;
-
 public:
-	void	Cut(CSwayView* pcDest, const SPropShape* psShape, uint8 uiTurn, SPropPicture* psPicture, CDepthPicture* pcDepths);
+	void	Cut(CSwayView* pcDest, SPropPicture* psPicture, CDepthPicture* pcDepths, SInt32Vec2 sHome);
 
 protected:
-	SFloat32Vec2	GetOnTop(int32 x, int32 y);
-	SInt32Vec2		GetSeen(SFloat32Vec2 sOnTop);
-	bool			IsOnTop(SFloat32Vec2 sOnTop, float32 fInside);
-	bool			IsIn(int32 x, int32 y, int32 iPart) override;
-	ARGB32			GetPart(int32 x, int32 y, int32 iPart, int32* piDepth) override;
-	void			FindEarth(void);
-	float32			GetHigh(int32 x, int32 y);
-	void			SetCorners(SSwayLayer* psLayer);
+	bool	IsIn(int32 x, int32 y, int32 iPart) override;
+	float32	GetHigh(int32 x, int32 y);
+	void	SetCorners(SSwayLayer* psLayer);
 };
 
 
