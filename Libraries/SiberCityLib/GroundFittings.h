@@ -56,6 +56,7 @@ class CGroundFittings
 protected:
 	CCityLayout*		mpcLayout;
 	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	COpenGround*		mpcOpen;
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;

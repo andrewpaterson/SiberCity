@@ -100,15 +100,13 @@ static void MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of these outlive it.  The cells are the layout's, row by row, with
-// nothing built on them yet, and there's a building for each of its lots.
+// Both outlive it.  The plan has nothing built on any of its cells yet, and a building for each of the layout's lots.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayLotBuilding* pasBuildings)
+void CBuildingPlanner::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan)
 {
 	mpcLayout = pcLayout;
-	mpasCells = pasCells;
-	mpasBuildings = pasBuildings;
+	mpcPlan = pcPlan;
 	mpsLot = NULL;
 	mpsBuilding = NULL;
 	miLength = 0;
@@ -127,8 +125,7 @@ void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* p
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::Kill(void)
 {
-	mpasBuildings = NULL;
-	mpasCells = NULL;
+	mpcPlan = NULL;
 	mpcLayout = NULL;
 }
 
@@ -152,7 +149,7 @@ void CBuildingPlanner::PlanAll(CGroundMaker* pcGround)
 	aiStoreys.Init();
 	aiFloors.Init();
 	auiGaps.Init();
-	for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < mpcPlan->NumBuildings(); uiLot++)
 	{
 		aiStoreys.Add(&mpcLayout->GetLots()->Get(uiLot)->iStoreys);
 		for (iSide = 0; iSide < CS_Max; iSide++)
@@ -167,13 +164,13 @@ void CBuildingPlanner::PlanAll(CGroundMaker* pcGround)
 	for (iTry = 0; bGaps && (iTry < GAP_TRIES); iTry++)
 	{
 		bGaps = false;
-		for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+		for (uiLot = 0; uiLot < mpcPlan->NumBuildings(); uiLot++)
 		{
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
 				maiGaps[iSide] = *auiGaps.Get(uiLot * CS_Max + iSide);
 			}
-			if ((mpasBuildings->Get(uiLot)->iUnits > 0) && FindGaps(uiLot, pcGround))
+			if ((mpcPlan->GetBuilding(uiLot)->iUnits > 0) && FindGaps(uiLot, pcGround))
 			{
 				bGaps = true;
 				PlanHigher(uiLot, *aiStoreys.Get(uiLot), *aiFloors.Get(uiLot));
@@ -205,9 +202,9 @@ void CBuildingPlanner::DropWalledIn(void)
 	size			uiLot;
 	int32			iSide;
 
-	for (uiLot = 0; uiLot < mpasBuildings->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < mpcPlan->NumBuildings(); uiLot++)
 	{
-		psBuilding = mpasBuildings->Get(uiLot);
+		psBuilding = mpcPlan->GetBuilding(uiLot);
 		psUnit = &psBuilding->asUnits[0];
 		for (iSide = CS_East; (iSide <= CS_South) && (psBuilding->iUnits > 0) && psUnit->bGlass; iSide++)
 		{
@@ -403,7 +400,7 @@ void CBuildingPlanner::Plan(size uiLot)
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	mpsLot = psLot;
-	mpsBuilding = mpasBuildings->Get(uiLot);
+	mpsBuilding = mpcPlan->GetBuilding(uiLot);
 	memset(mpsBuilding, 0, sizeof(SLotBuilding));
 	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
 	if ((mpsLot->eUse == LU_Vacant) && (mpsLot->iStoreys == 0) && (GetShortSide(&mpsLot->cRect) >= gasBuildingKinds[BK_Shanty].iDepthLeast) &&
@@ -534,7 +531,7 @@ bool CBuildingPlanner::CanBe(EBuildingKind eKind)
 // planned again.
 //
 //////////////////////////////////////////////////////////////////////////
-size CBuildingPlanner::NumPlanned(size uiLot) { return mbPlanned ? mpasBuildings->NumElements() : uiLot + 1; }
+size CBuildingPlanner::NumPlanned(size uiLot) { return mbPlanned ? mpcPlan->NumBuildings() : uiLot + 1; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -552,7 +549,7 @@ bool CBuildingPlanner::HasNeighbourLike(size uiLot, EBuildingKind eKind)
 	for (ui = 0; ui < NumPlanned(uiLot); ui++)
 	{
 		psOther = mpcLayout->GetLots()->Get(ui);
-		if ((ui != uiLot) && (mpasBuildings->Get(ui)->iUnits > 0) && (mpasBuildings->Get(ui)->eKind == eKind) && IsLotNear(psOther))
+		if ((ui != uiLot) && (mpcPlan->GetBuilding(ui)->iUnits > 0) && (mpcPlan->GetBuilding(ui)->eKind == eKind) && IsLotNear(psOther))
 		{
 			sPlace.Init((psOther->cRect.GetLeft() + psOther->cRect.GetRight()) / 2, (psOther->cRect.GetTop() + psOther->cRect.GetBottom()) / 2);
 			if ((eKind != BK_Block) || (GetCell(sPlace.x, sPlace.y)->uiStyle == muiStyle))
@@ -625,7 +622,7 @@ bool CBuildingPlanner::IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, bool bC
 
 	for (ui = 0; ui < NumPlanned(uiLot); ui++)
 	{
-		psBuilding = mpasBuildings->Get(ui);
+		psBuilding = mpcPlan->GetBuilding(ui);
 		if (IsLotNear(mpcLayout->GetLots()->Get(ui)))
 		{
 			for (i = 0; i < ((ui == uiLot) ? iUnit : psBuilding->iUnits); i++)
@@ -738,7 +735,7 @@ void CBuildingPlanner::Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, 
 // Of anywhere in the city.
 //
 //////////////////////////////////////////////////////////////////////////
-SBuiltCell* CBuildingPlanner::GetCell(int32 x, int32 y) { return mpasCells->Get(mpcLayout->GetCellIndex(x, y)); }
+SBuiltCell* CBuildingPlanner::GetCell(int32 x, int32 y) { return mpcPlan->GetCell(x, y); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -801,21 +798,6 @@ void CBuildingPlanner::PlaceCores(void)
 		}
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A flight goes up to the north or the west, so its head is that one.
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetStairCorner(const SBuildingUnit* psUnit)
-{
-	SInt32Vec2	sUp;
-
-	sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
-	return SInt32Vec2(psUnit->sStair.x + Lesser(sUp.x, 0), psUnit->sStair.y + Lesser(sUp.y, 0));
-}
-bool IsStairAlongX(const SBuildingUnit* psUnit) { return (psUnit->eStairSide == CS_West) || (psUnit->eStairSide == CS_East); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1480,7 +1462,7 @@ void CBuildingPlanner::PlanSmall(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // All of its lot, with a storey or two missing along an edge here and there.
-// Its walls are by the storey (CBuildingBuilder::GetStyle).
+// Its walls are by the storey (CBuildingPlan::GetStyle).
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::PlanStack(void)

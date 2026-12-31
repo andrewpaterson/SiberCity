@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BuildingCrossings.h"
 #include "BuildingFittings.h"
+#include "BuildingPlanner.h"
 #include "CityLayers.h"
 #include "CityPlanner.h"
 #include "DealerPlaces.h"
@@ -52,6 +53,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops)
 {
 	CStreetBuilder		cStreets;
+	CBuildingPlan		cPlan;
 	CBuildingBuilder	cBuildings;
 	CGroundMaker		cGround;
 	CBuildingFittings	cFittings;
@@ -82,8 +84,10 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 		PlaceScooterShops(pcCity->GetLayout(), &cStreets, &cGround);
 	}
 	cStreets.Build();
-	cBuildings.Init(pcCity->GetLayout(), pcCity->GetGrid(), &cGround, pcCity->GetRooms());
-	psMade->uiRoomsCutOff = cBuildings.NumRoomsCutOff();
+	cPlan.Init(pcCity->GetLayout(), pcCity->GetGrid(), &cGround, pcCity->GetRooms());
+	cPlan.Plan();
+	psMade->uiRoomsCutOff = cPlan.NumRoomsCutOff();
+	cBuildings.Init(&cPlan, pcCity->GetLayout(), pcCity->GetGrid());
 	cLayers.Init();
 	cLayers.Make(pcCity);
 	cOpen.Init(pcCity->GetLayout(), &cBuildings, &cGround, &cLayers);
@@ -112,7 +116,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cStreetFittings.PutStops();
 	pcCity->GetBuses()->Finish();
 	cStreets.Park(pcCity->GetBuses());
-	cParking.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid(), pcCity->GetRooms());
+	cParking.Init(pcCity->GetLayout(), &cPlan, pcCity->GetGrid(), pcCity->GetRooms());
 	psMade->uiServiceVehicles = cParking.ParkAll();
 	cParking.Kill();
 	cStreets.OpenKerbs();
@@ -120,7 +124,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cLineFittings.FitAll();
 	cLineFittings.Kill();
 	cBuildings.HangSigns();
-	cPrisons.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid());
+	cPrisons.Init(pcCity->GetLayout(), &cPlan, pcCity->GetGrid());
 	cPrisons.FitAll();
 	cPrisons.Kill();
 	cFittings.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid(), pcCity->GetRooms());
@@ -145,9 +149,10 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cStreetFittings.Kill();
 	cTrees.Kill();
 
-	pcCity->GetRecords()->Make(pcCity->GetLayout(), &cBuildings, &cGround, pcCity->GetRoads());
+	pcCity->GetRecords()->Make(pcCity->GetLayout(), &cPlan, &cGround, pcCity->GetRoads());
 	cGround.Kill();
 	cBuildings.Kill();
+	cPlan.Kill();
 	cOpen.Kill();		//The buildings had it.
 	cLayers.Kill();
 	cStreets.Kill();

@@ -131,6 +131,7 @@ void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBu
 	mpcLayout = pcLayout;
 	mpcStreets = pcStreets;
 	mpcBuildings = pcBuildings;
+	mpcPlan = pcBuildings->GetPlan();
 	mpcBuses = pcBuses;
 	mpcGrid = pcGrid;
 	mpcTrees = pcTrees;
@@ -152,6 +153,7 @@ void CStreetFittings::Kill(void)
 	mpcTrees = NULL;
 	mpcGrid = NULL;
 	mpcBuses = NULL;
+	mpcPlan = NULL;
 	mpcBuildings = NULL;
 	mpcStreets = NULL;
 	mpcLayout = NULL;
@@ -353,9 +355,9 @@ bool CStreetFittings::IsByDoor(int32 x, int32 y)
 		{
 			continue;
 		}
-		if (!mpcBuildings->IsBuilt(sBeside.x, sBeside.y, 0))
+		if (!mpcPlan->IsBuilt(sBeside.x, sBeside.y, 0))
 		{
-			if (mpcBuildings->IsWay(sBeside.x, sBeside.y))
+			if (mpcPlan->IsWay(sBeside.x, sBeside.y))
 			{
 				return true;
 			}
@@ -652,9 +654,9 @@ bool CStreetFittings::IsPlainWall(int32 x, int32 y, ECitySide eSide)
 {
 	SBuildingFeatures	sFeatures;
 
-	if (!mpcBuildings->IsBuilt(x, y, 0))
+	if (!mpcPlan->IsBuilt(x, y, 0))
 	{
-		return !mpcBuildings->IsWay(x, y);
+		return !mpcPlan->IsWay(x, y);
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
 	return (sFeatures.uiOpening == WO_Window) || (sFeatures.uiSide != eSide);

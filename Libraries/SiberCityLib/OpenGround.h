@@ -111,6 +111,7 @@ class COpenGround
 protected:
 	CCityLayout*				mpcLayout;
 	CBuildingBuilder*			mpcBuildings;
+	CBuildingPlan*				mpcPlan;
 	CGroundMaker*				mpcGround;		//NULL if it's all level.
 	CCityLayers*				mpcLayers;
 	CArrayTemplate<SOpenCell>	masCells;

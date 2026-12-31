@@ -20,7 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __SERVICE_PARKING_H__
 #define __SERVICE_PARKING_H__
-#include "BuildingBuilder.h"
+#include "BuildingPlan.h"
 #include "PropPlacer.h"
 
 
@@ -31,13 +31,13 @@ class CServiceParking
 {
 protected:
 	CCityLayout*		mpcLayout;
-	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	CCityGrid*			mpcGrid;
 	CCityRooms*			mpcRooms;
 	CPropPlacer			mcPlacer;
 
 public:
-	void	Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid, CCityRooms* pcRooms);
+	void	Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityGrid* pcGrid, CCityRooms* pcRooms);
 	void	Kill(void);
 
 	size	ParkAll(void);

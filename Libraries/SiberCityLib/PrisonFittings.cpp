@@ -37,10 +37,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // All of these outlive it.  The buildings have been built and the ground has its heights.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPrisonFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid)
+void CPrisonFittings::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityGrid* pcGrid)
 {
 	mpcLayout = pcLayout;
-	mpcBuildings = pcBuildings;
+	mpcPlan = pcPlan;
 	mcPlacer.Init(pcGrid);
 	miWallIn = WALL_IN_LEAST;
 }
@@ -54,7 +54,7 @@ void CPrisonFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 void CPrisonFittings::Kill(void)
 {
 	mcPlacer.Kill();
-	mpcBuildings = NULL;
+	mpcPlan = NULL;
 	mpcLayout = NULL;
 }
 
@@ -208,7 +208,7 @@ int32 CPrisonFittings::FindGate(SLayoutLot* psLot)
 	for (i = TOWER_CELLS; i < iLength - TOWER_CELLS - 1; i++)
 	{
 		sCell = GetRimCell(psLot, psLot->eFront, i);
-		if (mpcBuildings->IsWay(sCell.x, sCell.y))
+		if (mpcPlan->IsWay(sCell.x, sCell.y))
 		{
 			return i;
 		}
@@ -290,7 +290,7 @@ void CPrisonFittings::FitYard(SLayoutLot* psLot)
 		for (iAlong = iIn; iAlong < GetLotLength(psLot) - iIn; iAlong += YARD_EVERY)
 		{
 			sCell = GetLotPlace(psLot, iAlong, iBack);
-			if (!mpcBuildings->IsBuilt(sCell.x, sCell.y, 0) && !mpcBuildings->IsBeforeDoor(sCell.x, sCell.y) && Put(sCell, 0, auiThings[i % (int32)NUM_ROWS(auiThings)], (uint8)psLot->eFront))
+			if (!mpcPlan->IsBuilt(sCell.x, sCell.y, 0) && !mpcPlan->IsBeforeDoor(sCell.x, sCell.y) && Put(sCell, 0, auiThings[i % (int32)NUM_ROWS(auiThings)], (uint8)psLot->eFront))
 			{
 				i++;
 			}

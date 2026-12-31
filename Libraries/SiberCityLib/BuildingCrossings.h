@@ -20,11 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __BUILDING_CROSSINGS_H__
 #define __BUILDING_CROSSINGS_H__
-#include "BuildingPlanner.h"
-#include "CityGrid.h"
 #include "BuildingBuilder.h"
-#include "CityRooms.h"
-#include "GroundMaker.h"
 
 
 //Where people get from one building to the one over the road by a walkway or a bridge.  The places are picked once the
@@ -34,14 +30,13 @@ class CBuildingCrossings
 {
 protected:
 	CCityLayout*					mpcLayout;
-	CArrayTemplate<SBuiltCell>*		mpasCells;
-	CArrayTemplate<SLotBuilding>*	mpasBuildings;
+	CBuildingPlan*					mpcPlan;
 	CGroundMaker*					mpcGround;		//NULL where it's all flat.
 	CCityGrid*						mpcGrid;		//Only the streets are in it so far.
 	CArrayTemplate<SRoomCrossing>	masPicked;
 
 public:
-	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround, CCityGrid* pcGrid);
+	void			Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CCityGrid* pcGrid);
 	void			Kill(void);
 
 	void			Pick(void);

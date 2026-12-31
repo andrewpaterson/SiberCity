@@ -83,6 +83,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
+	mpcPlan = pcBuildings->GetPlan();
 	mpcGrid = pcGrid;
 	mcPlacer.Init(pcGrid);
 	mpsLot = NULL;
@@ -104,6 +105,7 @@ void CBuildingFittings::Kill(void)
 	mpsLot = NULL;
 	mcPlacer.Kill();
 	mpcGrid = NULL;
+	mpcPlan = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }
@@ -125,7 +127,7 @@ void CBuildingFittings::HangAll(void)
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
 		mpsLot = mpcLayout->GetLots()->Get(ui);
-		mpsBuilding = mpcBuildings->GetBuilding(ui);
+		mpsBuilding = mpcPlan->GetBuilding(ui);
 		if (mpsBuilding->iUnits == 0)
 		{
 			continue;
@@ -151,7 +153,7 @@ void CBuildingFittings::HangAll(void)
 			{
 				ShapeWall(x, y, CS_South);
 				ShapeWall(x, y, CS_East);
-				for (iStorey = 0; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+				for (iStorey = 0; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 				{
 					FitWall(x, y, CS_South, iStorey);
 					FitWall(x, y, CS_East, iStorey);
@@ -187,7 +189,7 @@ bool CBuildingFittings::IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 	SInt32Vec2	sBeside;
 
 	sBeside = GetBeside(x, y, eSide);
-	return mpcBuildings->IsBuilt(x, y, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y) && !mpcBuildings->IsBuilt(sBeside.x, sBeside.y, iStorey);
+	return mpcPlan->IsBuilt(x, y, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y) && !mpcPlan->IsBuilt(sBeside.x, sBeside.y, iStorey);
 }
 
 
@@ -200,7 +202,7 @@ bool CBuildingFittings::IsWallAbove(int32 x, int32 y, ECitySide eSide)
 {
 	int32	iStorey;
 
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 	{
 		if (!IsWall(x, y, eSide, iStorey))
 		{
@@ -331,7 +333,7 @@ bool CBuildingFittings::IsByGlassLift(int32 x, int32 y)
 {
 	SBuildingUnit*	psUnit;
 
-	psUnit = mpcBuildings->GetUnit(x, y);
+	psUnit = mpcPlan->GetUnit(x, y);
 	return psUnit->bGlass && (abs(x - psUnit->sGlass.x) + abs(y - psUnit->sGlass.y) <= 1);
 }
 
@@ -350,11 +352,11 @@ bool CBuildingFittings::IsBeforeGlassLift(SInt32Vec2 sCell)
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
-		if (mpcBuildings->GetStoreys(sBeside.x, sBeside.y) == 0)
+		if (mpcPlan->GetStoreys(sBeside.x, sBeside.y) == 0)
 		{
 			continue;
 		}
-		psUnit = mpcBuildings->GetUnit(sBeside.x, sBeside.y);
+		psUnit = mpcPlan->GetUnit(sBeside.x, sBeside.y);
 		if (psUnit->bGlass && (psUnit->sGlass.x == sBeside.x) && (psUnit->sGlass.y == sBeside.y))
 		{
 			return true;
@@ -384,7 +386,7 @@ bool CBuildingFittings::IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iSt
 	int32		z;
 
 	sBeside = GetBeside(x, y, eSide);
-	for (z = mpcGrid->GetStoreyHeight(x, y, iStorey); z < mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y)); z++)
+	for (z = mpcGrid->GetStoreyHeight(x, y, iStorey); z < mpcGrid->GetStoreyHeight(x, y, mpcPlan->GetStoreys(x, y)); z++)
 	{
 		for (iFine = 0; iFine < PATTERN_SIZE * PATTERN_SIZE; iFine++)
 		{
@@ -417,7 +419,7 @@ bool CBuildingFittings::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	{
 		return false;
 	}
-	if ((uiProp != PR_LawStar) && mpcBuildings->IsForStar(x, y, iStorey))
+	if ((uiProp != PR_LawStar) && mpcPlan->IsForStar(x, y, iStorey))
 	{
 		return false;
 	}
@@ -431,7 +433,7 @@ bool CBuildingFittings::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	}
 
 	iTop = iStorey * STOREY_HEIGHT + iUp + mpcGrid->GetPropTable()->Get(uiProp)->iHeight;
-	if (iTop > mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT)
+	if (iTop > mpcPlan->GetStoreys(x, y) * STOREY_HEIGHT)
 	{
 		return false;
 	}
@@ -540,7 +542,7 @@ bool CBuildingFittings::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 ui
 	{
 		return false;
 	}
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 	{
 		if (!CanHang(x, y, eSide, iStorey, 0, uiProp))
 		{
@@ -552,7 +554,7 @@ bool CBuildingFittings::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 ui
 	{
 		Hang(x, y, eSide, 0, PROP_FOOT, uiFoot);
 	}
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 	{
 		Hang(x, y, eSide, iStorey, 0, uiProp);
 	}
@@ -667,7 +669,7 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore)
 {
-	if (((psWall->sFeatures.uiOpening != WO_Window) && (psWall->sFeatures.uiOpening != WO_Blank) && (psWall->sFeatures.uiSide == psWall->eSide)) || mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y) || ((psWall->eBeside == CG_Lot) && mpcBuildings->IsWay(psWall->sBeside.x, psWall->sBeside.y)) ||
+	if (((psWall->sFeatures.uiOpening != WO_Window) && (psWall->sFeatures.uiOpening != WO_Blank) && (psWall->sFeatures.uiSide == psWall->eSide)) || mpcPlan->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y) || ((psWall->eBeside == CG_Lot) && mpcPlan->IsWay(psWall->sBeside.x, psWall->sBeside.y)) ||
 		(mpcGrid->GetGroundHeight(psWall->x, psWall->y) != mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y)) || !IsDarkAt(psWall->x, psWall->y, 0) || !IsDarkAbove(psWall->x, psWall->y) || !IsWallAbove(psWall->x, psWall->y, psWall->eSide))
 	{
 		return;
@@ -690,7 +692,7 @@ void CBuildingFittings::EdgeWall(const SWallCell* psWall)
 	{
 		return;
 	}
-	if ((psWall->iStorey == mpcBuildings->GetStoreys(psWall->x, psWall->y) - 1) && (GetLotChance(CH_TopEdge) < 46))
+	if ((psWall->iStorey == mpcPlan->GetStoreys(psWall->x, psWall->y) - 1) && (GetLotChance(CH_TopEdge) < 46))
 	{
 		Hang(psWall, CORNICE_UP, PR_WallCornice);
 	}
@@ -728,7 +730,7 @@ void CBuildingFittings::LightWall(const SWallCell* psWall)
 	{
 		Hang(psWall, TUBE_UP, GetNeon(psWall, NE_Tube, CH_FootTubeColour));
 	}
-	if ((psWall->iStorey > 0) && (psWall->iStorey == mpcBuildings->GetStoreys(psWall->x, psWall->y) - 1) && (GetLotChance(CH_TopTube) < GetNeonChance(36)))
+	if ((psWall->iStorey > 0) && (psWall->iStorey == mpcPlan->GetStoreys(psWall->x, psWall->y) - 1) && (GetLotChance(CH_TopTube) < GetNeonChance(36)))
 	{
 		Hang(psWall, TUBE_UP, GetNeon(psWall, NE_Tube, CH_TopTubeColour));
 	}
@@ -771,7 +773,7 @@ void CBuildingFittings::WetUnder(const SWallCell* psWall)
 	int32		iChance;
 
 	iChance = GetChance(psWall->x, psWall->y, CH_WetWall);
-	if ((psWall->iStorey == 1) && (iChance < 60) && !mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
+	if ((psWall->iStorey == 1) && (iChance < 60) && !mpcPlan->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
 	{
 		mcPlacer.Put(psWall->sBeside.x, psWall->sBeside.y, mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y) + PROP_FOOT, (uint16)((iChance < 25) ? PR_LongPuddle : ((iChance < 45) ? PR_Puddle : PR_OilyPuddle)), (uint8)(iChance & 3));
 	}
@@ -879,7 +881,7 @@ bool CBuildingFittings::IsDarkAbove(int32 x, int32 y)
 {
 	int32	iStorey;
 
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 	{
 		if (!IsDarkAt(x, y, iStorey))
 		{
@@ -946,7 +948,7 @@ bool CBuildingFittings::HangCradle(ECitySide eSide)
 	{
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			iStoreys = mpcBuildings->GetStoreys(x, y);
+			iStoreys = mpcPlan->GetStoreys(x, y);
 			if ((iStoreys >= CRADLE_STOREYS) && IsWall(x, y, eSide, iStoreys - 1) && IsWall(x, y, eSide, iStoreys - 2) &&
 				IsClearWall(x, y, eSide, Greater(1, iStoreys - 2 - CRADLE_CLEAR)))
 			{
@@ -995,8 +997,8 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 	}
 
 	//Some are set back behind a frame that stands out over the pavement.
-	iUnit = mpcBuildings->GetUnitNumber(psWall->x, psWall->y);
-	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
+	iUnit = mpcPlan->GetUnitNumber(psWall->x, psWall->y);
+	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcPlan->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
 	{
 		Hang(psWall, PROP_FOOT, PR_ShopRecess);
 	}
@@ -1008,7 +1010,7 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 
 	//The end is where the next cell along isn't the same shop's.
 	sNext = GetBeside(psWall->x, psWall->y, GetAlongSeen(psWall->eSide));
-	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(psWall->x, psWall->y))) && IsWall(psWall->x, psWall->y, psWall->eSide, 1) && (GetLotChance(CH_BladeSign + iUnit) < 70))
+	if ((!mpcPlan->IsBuilt(sNext.x, sNext.y, 0) || (mpcPlan->GetUnit(sNext.x, sNext.y) != mpcPlan->GetUnit(psWall->x, psWall->y))) && IsWall(psWall->x, psWall->y, psWall->eSide, 1) && (GetLotChance(CH_BladeSign + iUnit) < 70))
 	{
 		if (GetLotChance(CH_NeonBlade + iUnit) < 60)
 		{
@@ -1114,9 +1116,9 @@ void CBuildingFittings::HangGalleries(void)
 				{
 					continue;
 				}
-				for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+				for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 				{
-					if (IsWall(x, y, eSide, iStorey) && ((iPass > 0) || (mpcBuildings->IsBuilt(sBeside.x - 1, sBeside.y, iStorey) && (mpcLayout->GetCell(sBeside.x - 1, sBeside.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))))
+					if (IsWall(x, y, eSide, iStorey) && ((iPass > 0) || (mpcPlan->IsBuilt(sBeside.x - 1, sBeside.y, iStorey) && (mpcLayout->GetCell(sBeside.x - 1, sBeside.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))))
 					{
 						Hang(x, y, eSide, iStorey, 0, (iPass == 0) ? PR_GalleryCorner : PR_Gallery);
 					}
@@ -1151,7 +1153,7 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 	{
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			if ((mpcBuildings->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide))
+			if ((mpcPlan->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide))
 			{
 				sPlace.Init(x, y);
 				asPlaces.Add(&sPlace);
@@ -1193,7 +1195,7 @@ void CBuildingFittings::HangTallSign(void)
 		for (x = mpsLot->cRect.GetRight() - 1; x >= mpsLot->cRect.GetLeft(); x--)
 		{
 			sNext = GetBeside(x, y, GetAlongSeen(eSide));
-			if (IsWall(x, y, eSide, 1) && IsWall(x, y, eSide, 2) && !mpcBuildings->IsBuilt(sNext.x, sNext.y, 1) &&
+			if (IsWall(x, y, eSide, 1) && IsWall(x, y, eSide, 2) && !mpcPlan->IsBuilt(sNext.x, sNext.y, 1) &&
 				Hang(x, y, eSide, 1, 4, (GetLotChance(CH_TallSignNeon) < 65) ? GetNeon(x, y, eSide, (ENeon)(NE_BladeLong + GetLotChance(CH_TallSignKind) % NEON_LONG), CH_TallSignColour) : (uint16)(PR_TallSign + GetLotChance(CH_TallSignKind) % PROP_TALL_SIGNS)))
 			{
 				return;
@@ -1214,7 +1216,7 @@ void CBuildingFittings::HangLawStar(void)
 
 	if ((mpsLot->eUse == LU_Police) && IsSeenSide(mpsLot->eFront))
 	{
-		sPlace = mpcBuildings->GetWallPlace(mpsLot, mpsBuilding->asUnits[0].iDoorAlong);
+		sPlace = mpcPlan->GetWallPlace(mpsLot, mpsBuilding->asUnits[0].iDoorAlong);
 		Hang(sPlace.x, sPlace.y, mpsLot->eFront, 1, LAW_STAR_UP, PR_LawStar);
 	}
 }
@@ -1308,7 +1310,7 @@ void CBuildingFittings::HangScreen(void)
 			{
 				//The half to the left, seen from outside, is this one's to the south and the next one's to the east.
 				sNext = GetBeside(x, y, GetAlongSeen(eSide));
-				iStorey = Lesser(mpcBuildings->GetStoreys(x, y), mpcBuildings->GetStoreys(sNext.x, sNext.y)) - 2;
+				iStorey = Lesser(mpcPlan->GetStoreys(x, y), mpcPlan->GetStoreys(sNext.x, sNext.y)) - 2;
 				if ((iStorey > 0) && IsWall(x, y, eSide, iStorey) && IsWall(sNext.x, sNext.y, eSide, iStorey) && IsWall(x, y, eSide, iStorey + 1) && IsWall(sNext.x, sNext.y, eSide, iStorey + 1) &&
 					(mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))
 				{
@@ -1355,10 +1357,10 @@ void CBuildingFittings::PutWorks(void)
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
 			iChance = GetChance(x, y, CH_WorksThing);
-			if ((mpcBuildings->GetStoreys(x, y) > 0) && (iChimneys > 0) && (iChance < 8))
+			if ((mpcPlan->GetStoreys(x, y) > 0) && (iChimneys > 0) && (iChance < 8))
 			{
-				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
-				iHeight = mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y)) + 2;
+				mpcBuildings->GetFeatures(x, y, mpcPlan->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
+				iHeight = mpcGrid->GetStoreyHeight(x, y, mpcPlan->GetStoreys(x, y)) + 2;
 				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && mcPlacer.CanPut(x, y, iHeight, PR_Chimney, CS_North) && mcPlacer.CanPut(x, y, iHeight + iHalf, PR_Chimney, CS_North))
 				{
 					mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North);
@@ -1366,7 +1368,7 @@ void CBuildingFittings::PutWorks(void)
 					iChimneys--;
 				}
 			}
-			else if ((mpcBuildings->GetStoreys(x, y) == 0) && (iTanks > 0) && (iChance < 12) && !mpcBuildings->IsWay(x, y))
+			else if ((mpcPlan->GetStoreys(x, y) == 0) && (iTanks > 0) && (iChance < 12) && !mpcPlan->IsWay(x, y))
 			{
 				iTanks -= mcPlacer.Put(x, y, mpcGrid->GetGroundHeight(x, y) + 2, PR_Tank, CS_North) ? 1 : 0;
 			}
@@ -1435,7 +1437,7 @@ bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 			uiCell = ((iAcross == 0) && (uiFirst != PR_Max)) ? uiFirst : uiProp;
 			if ((iAcross < 0) || (iAcross == iWidth))
 			{
-				if (!mpcBuildings->IsBuilt(sPlace.x, sPlace.y, iStorey))
+				if (!mpcPlan->IsBuilt(sPlace.x, sPlace.y, iStorey))
 				{
 					return false;
 				}

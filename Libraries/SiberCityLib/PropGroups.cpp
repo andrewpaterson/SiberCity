@@ -249,6 +249,7 @@ void CPropGroups::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCi
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
+	mpcPlan = pcBuildings->GetPlan();
 	mpcGrid = pcGrid;
 	mcPlacer.Init(pcGrid);
 }
@@ -262,6 +263,7 @@ void CPropGroups::Kill(void)
 {
 	mcPlacer.Kill();
 	mpcGrid = NULL;
+	mpcPlan = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }
@@ -384,7 +386,7 @@ void CPropGroups::FitRoofs(void)
 
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
-		if (mpcBuildings->GetBuilding(ui)->iUnits > 0)
+		if (mpcPlan->GetBuilding(ui)->iUnits > 0)
 		{
 			FitRoof(mpcLayout->GetLots()->Get(ui));
 		}
@@ -454,7 +456,7 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 {
 	SBuildingFeatures	sFeatures;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (iStoreys == 0) || (mpcBuildings->GetStoreys(x, y) != iStoreys))
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (iStoreys == 0) || (mpcPlan->GetStoreys(x, y) != iStoreys))
 	{
 		return false;
 	}
@@ -480,7 +482,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 	{
 		return false;
 	}
-	sGround.iStoreys = mpcBuildings->GetStoreys(sFirst.x, sFirst.y);
+	sGround.iStoreys = mpcPlan->GetStoreys(sFirst.x, sFirst.y);
 	sGround.uiLot = 0;
 	if (!IsOpenRoof(sFirst.x, sFirst.y, sGround.iStoreys))
 	{
@@ -744,7 +746,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 	SInt32Vec2			sStep;
 	int32				iSide;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcBuildings->IsBuilt(x, y, 0) || mpcBuildings->IsWay(x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcPlan->IsBuilt(x, y, 0) || mpcPlan->IsWay(x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}
@@ -756,7 +758,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if (mpcLayout->IsInside(x + sStep.x, y + sStep.y) && mpcBuildings->IsBuilt(x + sStep.x, y + sStep.y, 0))
+		if (mpcLayout->IsInside(x + sStep.x, y + sStep.y) && mpcPlan->IsBuilt(x + sStep.x, y + sStep.y, 0))
 		{
 			mpcBuildings->GetFeatures(x + sStep.x, y + sStep.y, 0, &sFeatures);
 			if ((IsDoorOpening(sFeatures.uiOpening) || (sFeatures.uiOpening == WO_Shutter)) && (sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)))

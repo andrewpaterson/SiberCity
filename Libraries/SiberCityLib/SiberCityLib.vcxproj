@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="BuildingPlan.cpp" />
     <ClCompile Include="City.cpp" />
     <ClCompile Include="BuildingFittingsFans.cpp" />
     <ClCompile Include="CityAdvertising.cpp" />
@@ -303,6 +304,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
+    <ClInclude Include="BuildingPlan.h" />
     <ClInclude Include="City.h" />
     <ClInclude Include="AirSheet.h" />
     <ClInclude Include="AreaDepths.h" />

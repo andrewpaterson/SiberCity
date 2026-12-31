@@ -20,9 +20,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __ROOM_PLANNER_H__
 #define __ROOM_PLANNER_H__
-#include "BuildingCrossings.h"
 #include "BaseLib/StdRandom.h"
-#include "BuildingPlanner.h"
+#include "BuildingCrossings.h"
+#include "BuildingPlan.h"
 #include "CityRooms.h"
 
 
@@ -174,7 +174,7 @@ class CRoomPlanner
 {
 protected:
 	CCityLayout*				mpcLayout;
-	CArrayTemplate<SBuiltCell>*	mpasCells;
+	CBuildingPlan*				mpcPlan;
 	CCityRooms*					mpcRooms;
 	CBuildingCrossings*			mpcCrossings;	//NULL if nothing goes over the roads.
 	CRandom						mcRandom;		//Each lot's is by its place.
@@ -205,10 +205,10 @@ protected:
 	int32						miCommons;		//of what's to sit in.
 
 public:
-	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings);
+	void			Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings);
 	void			Kill(void);
 
-	void			Plan(size uiLot, SLotBuilding* psBuilding);
+	void			Plan(size uiLot);
 	size			NumCutOff(void) const;
 
 protected:

@@ -18,12 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BuildingBuilder.h"
-#include "PropPlacer.h"
-#include "TableRows.h"
+#include "BuildingPlan.h"
 
 
-#define DOOR_HIGHEST	9		//Fine cells a door may be above the ground outside with steps up to it.
 #define DOOR_STEPS		1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF	2000
 #define DOOR_NO_STAR	4000	//More than any steps are, of a police station's with no wall over it for the law's star.
@@ -35,7 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // high for one of its front doors the lot is raised.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::PlaceDoors(size uiLot)
+void CBuildingPlan::PlaceDoors(size uiLot)
 {
 	SLotBuilding*	psBuilding;
 	SLayoutLot*		psLot;
@@ -73,7 +70,7 @@ void CBuildingBuilder::PlaceDoors(size uiLot)
 // the nearest place to that in the unit's own wall that's easier to get to.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
+int32 CBuildingPlan::FindUnitDoor(size uiLot, int32 iUnit)
 {
 	SLayoutLot*	psLot;
 	SInt32Vec2	sPlace;
@@ -110,7 +107,7 @@ int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
 // Whether the storey over the ground's is as flat, there and to each side.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingBuilder::HasWallOver(int32 x, int32 y, ECitySide eSide)
+bool CBuildingPlan::HasWallOver(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sAlong;
 	SInt32Vec2	sBeside;
@@ -135,7 +132,7 @@ bool CBuildingBuilder::HasWallOver(int32 x, int32 y, ECitySide eSide)
 // ground, or one outside the lot if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CBuildingBuilder::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
+SInt32Vec2 CBuildingPlan::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sPlace;
@@ -156,30 +153,28 @@ SInt32Vec2 CBuildingBuilder::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
 // its middle of the easiest to get to, on an alley or a yard.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
+int32 CBuildingPlan::FindBackDoor(size uiLot, ECitySide eSide)
 {
-	SBuildingFeatures	sFeatures;
-	SLayoutLot*			psLot;
-	SLayoutLot*			psNext;
-	SInt32Vec2			sPlace;
-	SInt32Vec2			sBeside;
-	int32				iFrom;
-	int32				iLength;
-	int32				iAlong;
-	int32				iBest;
-	int32				iBestCost;
-	int32				iCost;
+	SLayoutLot*		psLot;
+	SLayoutLot*		psNext;
+	SInt32Vec2		sPlace;
+	SInt32Vec2		sBeside;
+	int32			iFrom;
+	int32			iLength;
+	int32			iAlong;
+	int32			iBest;
+	int32			iBestCost;
+	int32			iCost;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	iFrom = GetStart(&psLot->cRect, !IsAlongX(eSide));
 	iLength = GetLength(&psLot->cRect, !IsAlongX(eSide));
 	iBest = -1;
 	iBestCost = DOOR_CUT_OFF;
-	memset(&sFeatures, 0, sizeof(SBuildingFeatures));		//GetCore looks at what's there already.
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
 		sPlace = GetCellInFrom(&psLot->cRect, eSide, iAlong, 0);
-		if (!IsBuilt(sPlace.x, sPlace.y, 0) || mcFeatures.GetCore(sPlace.x, sPlace.y, 0, &sFeatures))
+		if (!IsBuilt(sPlace.x, sPlace.y, 0) || IsCore(sPlace.x, sPlace.y))
 		{
 			continue;
 		}
@@ -205,7 +200,7 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 // a step of it, DOOR_STEPS if there's room for steps, or DOOR_CUT_OFF.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingBuilder::GetDoorCost(int32 x, int32 y, ECitySide eSide)
+int32 CBuildingPlan::GetDoorCost(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sOutside;
 	int32		iDrop;
@@ -226,7 +221,7 @@ int32 CBuildingBuilder::GetDoorCost(int32 x, int32 y, ECitySide eSide)
 // out from that side of a game cell.  0 at the city's edge.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingBuilder::GetDrop(int32 x, int32 y, ECitySide eSide)
+int32 CBuildingPlan::GetDrop(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sOutside;
 
@@ -244,7 +239,7 @@ int32 CBuildingBuilder::GetDrop(int32 x, int32 y, ECitySide eSide)
 // The first game cell that way that isn't the lot's.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CBuildingBuilder::GetOutside(int32 x, int32 y, ECitySide eSide)
+SInt32Vec2 CBuildingPlan::GetOutside(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sOutside;
@@ -266,7 +261,7 @@ SInt32Vec2 CBuildingBuilder::GetOutside(int32 x, int32 y, ECitySide eSide)
 // Whether another lot's back door opens on to it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingBuilder::IsBeforeDoor(int32 x, int32 y)
+bool CBuildingPlan::IsBeforeDoor(int32 x, int32 y)
 {
 	SInt32Vec2	sBeside;
 	int32		iSide;
@@ -289,50 +284,4 @@ bool CBuildingBuilder::IsBeforeDoor(int32 x, int32 y)
 // cell is along it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingBuilder::HasBackDoor(int32 x, int32 y, ECitySide eSide) { return GetBuildingAt(x, y)->aiBackDoors[eSide] == (IsAlongX(eSide) ? y : x); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Before every door that's too high to step up to, down to the ground
-// outside its lot.  Once the ground is made.  Returns how many doors are
-// still cut off, as there wasn't room for them.
-//
-//////////////////////////////////////////////////////////////////////////
-size CBuildingBuilder::PutSteps(void)
-{
-	static const uint16	auiSteps[] = {PR_StepsTwo, PR_StepsFour, PR_StepsSix, PR_StepsEight};
-	static_assert(NUM_ROWS(auiSteps) == DOOR_HIGHEST / DOOR_STEP_HEIGHT, "Steps for each height that a door may have them.");
-	SBuildingFeatures	sFeatures;
-	CPropPlacer			cPlacer;
-	SInt32Vec2			sOutside;
-	size				uiCutOff;
-	int32				iDrop;
-	int32				x;
-	int32				y;
-
-	cPlacer.Init(mpcGrid);
-	uiCutOff = 0;
-	for (y = 0; y < mpcLayout->GetDepth(); y++)
-	{
-		for (x = 0; x < mpcLayout->GetWidth(); x++)
-		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || !IsDoorOpening(sFeatures.uiOpening) || (GetBuildingAt(x, y)->eKind == BK_Shanty))
-			{
-				continue;
-			}
-			iDrop = GetDrop(x, y, (ECitySide)sFeatures.uiSide);
-			if (Absolute(iDrop) > DOOR_STEP_HEIGHT)
-			{
-				sOutside = GetOutside(x, y, (ECitySide)sFeatures.uiSide);
-				if ((iDrop < 0) || (iDrop > DOOR_HIGHEST) ||
-					!cPlacer.Put(sOutside.x, sOutside.y, mpcGrid->GetGroundHeight(sOutside.x, sOutside.y) + PROP_FOOT, auiSteps[iDrop / DOOR_STEP_HEIGHT - 1], (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide)))
-				{
-					uiCutOff++;
-				}
-			}
-		}
-	}
-	cPlacer.Kill();
-	return uiCutOff;
-}
+bool CBuildingPlan::HasBackDoor(int32 x, int32 y, ECitySide eSide) { return GetBuildingAt(x, y)->aiBackDoors[eSide] == (IsAlongX(eSide) ? y : x); }

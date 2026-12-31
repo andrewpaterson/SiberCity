@@ -54,6 +54,7 @@ protected:
 	CCityLayout*		mpcLayout;
 	CStreetBuilder*		mpcStreets;
 	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	CBusLines*			mpcBuses;
 	CCityGrid*			mpcGrid;
 	CCityTrees*			mpcTrees;

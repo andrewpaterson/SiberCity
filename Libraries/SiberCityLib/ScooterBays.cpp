@@ -281,12 +281,12 @@ bool CStreetFittings::IsScooterWindow(int32 x, int32 y)
 	int32		iBack;
 
 	psLot = mpcLayout->GetLotAt(x, y);
-	if ((psLot->eDealer != DL_Scooters) || !mpcBuildings->IsBuilt(x, y, 0))
+	if ((psLot->eDealer != DL_Scooters) || !mpcPlan->IsBuilt(x, y, 0))
 	{
 		return false;
 	}
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	return iAlong != mpcBuildings->GetUnit(x, y)->iDoorAlong;
+	return iAlong != mpcPlan->GetUnit(x, y)->iDoorAlong;
 }
 
 

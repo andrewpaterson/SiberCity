@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 struct SRoomWalk
 {
 	CCityLayout*				pcLayout;
-	CBuildingBuilder*			pcBuilder;
+	CBuildingPlan*				pcPlan;
 	CCityRooms*					pcRooms;
 	size						uiLot;
 	CInt32Rect*					pcRect;
@@ -85,7 +85,7 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 	bool			bThere;
 	bool			bRoof;
 
-	bHere = psWalk->pcBuilder->IsBuilt(sPlace.x, sPlace.y, sPlace.z);
+	bHere = psWalk->pcPlan->IsBuilt(sPlace.x, sPlace.y, sPlace.z);
 	psHere = psWalk->pcRooms->GetCell(sPlace.x, sPlace.y, sPlace.z);
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -96,10 +96,10 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 		{
 			continue;
 		}
-		bThere = psWalk->pcBuilder->IsBuilt(x, y, sPlace.z);
-		bRoof = !bThere && ((sPlace.z == 0) || (psWalk->pcBuilder->GetStoreys(x, y) == sPlace.z));
+		bThere = psWalk->pcPlan->IsBuilt(x, y, sPlace.z);
+		bRoof = !bThere && ((sPlace.z == 0) || (psWalk->pcPlan->GetStoreys(x, y) == sPlace.z));
 		psThere = psWalk->pcRooms->GetCell(x, y, sPlace.z);
-		if ((bHere && bThere && (psWalk->pcBuilder->GetUnit(sPlace.x, sPlace.y) == psWalk->pcBuilder->GetUnit(x, y)) && psWalk->pcRooms->CanPass(sPlace.x, sPlace.y, sPlace.z, (ECitySide)iSide)) ||
+		if ((bHere && bThere && (psWalk->pcPlan->GetUnit(sPlace.x, sPlace.y) == psWalk->pcPlan->GetUnit(x, y)) && psWalk->pcRooms->CanPass(sPlace.x, sPlace.y, sPlace.z, (ECitySide)iSide)) ||
 			(bHere && bRoof && ((psHere->uiRoofDoors & (1 << iSide)) != 0)) ||
 			(!bHere && bThere && ((psThere->uiRoofDoors & (1 << GetOppositeSide((ECitySide)iSide))) != 0)) ||
 			(!bHere && bRoof))
@@ -108,7 +108,7 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 		}
 	}
 
-	psUnit = psWalk->pcBuilder->GetUnit(sPlace.x, sPlace.y);
+	psUnit = psWalk->pcPlan->GetUnit(sPlace.x, sPlace.y);
 	if (bHere && psUnit->bCore)
 	{
 		sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
@@ -131,7 +131,7 @@ static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
 // counted.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, CCityRooms* pcRooms, size uiLot)
+static int32 CountUnreached(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms* pcRooms, size uiLot)
 {
 	SRoomWalk	sWalk;
 	SLayoutLot*	psLot;
@@ -149,7 +149,7 @@ static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, 
 
 	psLot = pcLayout->GetLots()->Get(uiLot);
 	sWalk.pcLayout = pcLayout;
-	sWalk.pcBuilder = pcBuilder;
+	sWalk.pcPlan = pcPlan;
 	sWalk.pcRooms = pcRooms;
 	sWalk.uiLot = uiLot;
 	sWalk.pcRect = &psLot->cRect;
@@ -159,21 +159,21 @@ static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, 
 	sWalk.asNext.Init();
 
 	sStep = GetSideStep(GetOppositeSide(psLot->eFront));
-	for (iUnit = 0; iUnit < pcBuilder->GetBuilding(uiLot)->iUnits; iUnit++)
+	for (iUnit = 0; iUnit < pcPlan->GetBuilding(uiLot)->iUnits; iUnit++)
 	{
-		sDoor.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + pcBuilder->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
-		sDoor.y = (sStep.y == 0) ? psLot->cRect.GetTop() + pcBuilder->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
-		while ((pcBuilder->GetBuilding(uiLot)->eKind != BK_Shanty) && !pcBuilder->IsBuilt(sDoor.x, sDoor.y, 0))
+		sDoor.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + pcPlan->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
+		sDoor.y = (sStep.y == 0) ? psLot->cRect.GetTop() + pcPlan->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
+		while ((pcPlan->GetBuilding(uiLot)->eKind != BK_Shanty) && !pcPlan->IsBuilt(sDoor.x, sDoor.y, 0))
 		{
 			sDoor.Init(sDoor.x + sStep.x, sDoor.y + sStep.y);
 		}
 		WalkTo(&sWalk, sDoor.x, sDoor.y, 0);
 	}
-	for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && (pcBuilder->GetBuilding(uiLot)->eKind == BK_Shanty); y++)
+	for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && (pcPlan->GetBuilding(uiLot)->eKind == BK_Shanty); y++)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
-			if (!pcBuilder->IsBuilt(x, y, 0) && !pcBuilder->IsBuilt(x - sStep.x, y - sStep.y, 0) && (pcLayout->GetCell(x - sStep.x, y - sStep.y)->uiLot != uiLot))
+			if (!pcPlan->IsBuilt(x, y, 0) && !pcPlan->IsBuilt(x - sStep.x, y - sStep.y, 0) && (pcLayout->GetCell(x - sStep.x, y - sStep.y)->uiLot != uiLot))
 			{
 				WalkTo(&sWalk, x, y, 0);
 			}
@@ -236,7 +236,7 @@ static int32 CountRooms(CCityRooms* pcRooms, size uiLot, ERoomKind eKind)
 static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 {
 	STestGround			sGround;
-	CBuildingBuilder	cBuilder;
+	CBuildingPlan		cPlan;
 	CCityRooms			cRooms;
 	SCityHome*			psHome;
 	int32				aiHomes[HK_Max];
@@ -258,8 +258,9 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	InitTestGround(&sGround);
 	sGround.cStreets.Build();
 	cRooms.Init(&sGround.cLayout);
-	cBuilder.Init(&sGround.cLayout, &sGround.cGrid, NULL, &cRooms);
-	AssertSize(0, cBuilder.NumRoomsCutOff());
+	cPlan.Init(&sGround.cLayout, &sGround.cGrid, NULL, &cRooms);
+	cPlan.Plan();
+	AssertSize(0, cPlan.NumRoomsCutOff());
 
 	iUnreached = 0;
 	iTwice = 0;
@@ -267,8 +268,8 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	{
 		if (cRooms.GetLot(ui)->uiFirstCell != UINT32_MAX)
 		{
-			iUnreached += CountUnreached(&sGround.cLayout, &cBuilder, &cRooms, ui);
-			iUnits = cBuilder.GetBuilding(ui)->iUnits;
+			iUnreached += CountUnreached(&sGround.cLayout, &cPlan, &cRooms, ui);
+			iUnits = cPlan.GetBuilding(ui)->iUnits;
 			iTwice += ((CountRooms(&cRooms, ui, RK_Bins) > iUnits) || (CountRooms(&cRooms, ui, RK_Boiler) > iUnits)) ? 1 : 0;	//One of each to a stair.
 		}
 	}
@@ -345,7 +346,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	}
 	AssertInt(0, iTiny);
 
-	cBuilder.Kill();
+	cPlan.Kill();
 	cRooms.Kill();
 	KillTestGround(&sGround);
 }

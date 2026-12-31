@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRooms.h"
 
 
-class CBuildingBuilder;
+class CBuildingPlan;
 class COpenGround;
 
 
@@ -46,23 +46,22 @@ struct SWallLayout
 
 
 //What each cell of a building, or of the open ground, is made from: its walls, its openings, its roof, and what's in it.  It's
-//worked out from what CBuildingBuilder has planned, and nothing is changed by asking.
+//worked out from what CBuildingPlan has, and nothing is changed by asking.
 class CBuildingFeatures
 {
 protected:
-	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	CCityLayout*		mpcLayout;
 	CCityRooms*			mpcRooms;		//NULL if no storey is to be divided.
 	COpenGround*		mpcOpen;		//NULL until what isn't built on is planned.
 
 public:
-	void		Init(CBuildingBuilder* pcBuildings, CCityLayout* pcLayout, CCityRooms* pcRooms);
+	void		Init(CBuildingPlan* pcPlan, CCityLayout* pcLayout, CCityRooms* pcRooms);
 	void		SetOpenGround(COpenGround* pcOpen);
 
 	bool		Get(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 	bool		GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	EStairKind	GetStairKind(int32 x, int32 y);
-	bool		IsNearCore(int32 x, int32 y);
 
 protected:
 	void		GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);

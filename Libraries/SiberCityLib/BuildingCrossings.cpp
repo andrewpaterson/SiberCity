@@ -41,11 +41,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // All of them outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingCrossings::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround, CCityGrid* pcGrid)
+void CBuildingCrossings::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CCityGrid* pcGrid)
 {
 	mpcLayout = pcLayout;
-	mpasCells = pasCells;
-	mpasBuildings = pasBuildings;
+	mpcPlan = pcPlan;
 	mpcGround = pcGround;
 	mpcGrid = pcGrid;
 	masPicked.Init();
@@ -61,8 +60,7 @@ void CBuildingCrossings::Kill(void)
 	masPicked.Kill();
 	mpcGrid = NULL;
 	mpcGround = NULL;
-	mpasBuildings = NULL;
-	mpasCells = NULL;
+	mpcPlan = NULL;
 	mpcLayout = NULL;
 }
 
@@ -231,8 +229,8 @@ bool CBuildingCrossings::IsEnd(SInt32Vec2 sCell, int32 iStorey)
 	{
 		return false;
 	}
-	psBuilding = mpasBuildings->Get(uiLot);
-	psCell = mpasCells->Get(mpcLayout->GetCellIndex(sCell.x, sCell.y));
+	psBuilding = mpcPlan->GetBuilding(uiLot);
+	psCell = mpcPlan->GetCell(sCell.x, sCell.y);
 	return (psCell->uiLow <= iStorey) && (psCell->uiStoreys > iStorey) && (psBuilding->iUnits > 0) && psBuilding->asUnits[psCell->uiUnit].bCore &&
 		(psBuilding->eKind != BK_HouseRow) && (psBuilding->eKind != BK_ShopRow) && (psBuilding->eKind != BK_Small) && (psBuilding->eKind != BK_Shanty);
 }
@@ -465,7 +463,7 @@ static bool PutBridgeCell(CCityGrid* pcGrid, CBuildingBuilder* pcBuildings, cons
 		sFeatures.uiFloor = IL_Tread;
 		MakeBuildingPattern(&sFeatures, &sPattern);
 		sMade = pcGrid->GetPatterns()->Add(&sPattern);
-		sMade.uiLook = pcBuildings->GetUnit(psCrossing->asEnds[0].x, psCrossing->asEnds[0].y)->uiLook;
+		sMade.uiLook = pcBuildings->GetPlan()->GetUnit(psCrossing->asEnds[0].x, psCrossing->asEnds[0].y)->uiLook;
 		pcGrid->SetPattern(sCell.x, sCell.y, iFirst + i, sMade);
 	}
 	return true;

@@ -58,6 +58,7 @@ void COpenGround::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGr
 
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
+	mpcPlan = pcBuildings->GetPlan();
 	mpcGround = pcGround;
 	mpcLayers = pcLayers;
 	masCells.Init();
@@ -84,6 +85,7 @@ void COpenGround::Kill(void)
 	masCells.Kill();
 	mpcLayers = NULL;
 	mpcGround = NULL;
+	mpcPlan = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }
@@ -165,7 +167,7 @@ bool COpenGround::IsOpen(int32 x, int32 y)
 	SLayoutLot*	psLot;
 
 	psLot = mpcLayout->GetLotAt(x, y);
-	return (psLot != NULL) && !IsLineUse(psLot->eUse) && (mpcBuildings->GetStoreys(x, y) == 0);
+	return (psLot != NULL) && !IsLineUse(psLot->eUse) && (mpcPlan->GetStoreys(x, y) == 0);
 }
 
 
@@ -268,7 +270,7 @@ bool COpenGround::CanBank(int32 x, int32 y)
 	uint16				uiLot;
 	int32				iSide;
 
-	if (!IsOpen(x, y) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y))
+	if (!IsOpen(x, y) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y))
 	{
 		return false;
 	}
@@ -282,7 +284,7 @@ bool COpenGround::CanBank(int32 x, int32 y)
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if (mpcBuildings->GetStoreys(x + sStep.x, y + sStep.y) > 0)
+		if (mpcPlan->GetStoreys(x + sStep.x, y + sStep.y) > 0)
 		{
 			return false;
 		}
@@ -334,7 +336,7 @@ void COpenGround::PlanBank(int32 x, int32 y)
 		{
 			sNext.Init(sNext.x + sStep.x, sNext.y + sStep.y);
 		}
-		if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcBuildings->GetStoreys(sNext.x, sNext.y) > 0))
+		if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcPlan->GetStoreys(sNext.x, sNext.y) > 0))
 		{
 			continue;
 		}
@@ -372,7 +374,7 @@ bool COpenGround::IsFree(int32 x, int32 y)
 {
 	SOpenCell*	psCell;
 
-	if (!IsOpen(x, y) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y))
+	if (!IsOpen(x, y) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y))
 	{
 		return false;
 	}
@@ -568,7 +570,7 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 
 	case PP_Square:
 		psCell->uiYard = YK_Path;
-		if (((iX + PARK_HALF) % 3 == 0) && ((iY + PARK_HALF) % 3 == 0) && !mpcBuildings->IsBeforeDoor(x, y))
+		if (((iX + PARK_HALF) % 3 == 0) && ((iY + PARK_HALF) % 3 == 0) && !mpcPlan->IsBeforeDoor(x, y))
 		{
 			psCell->uiThing = OT_StreetTree;
 			return;

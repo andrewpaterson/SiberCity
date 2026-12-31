@@ -320,7 +320,7 @@ bool CBuildingFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec
 				{
 					continue;
 				}
-				if ((mpcBuildings->GetStoreys(x, y) > psRoom->uiStorey) && PutVentAt(x, y, bFlat))
+				if ((mpcPlan->GetStoreys(x, y) > psRoom->uiStorey) && PutVentAt(x, y, bFlat))
 				{
 					return true;
 				}
@@ -345,7 +345,7 @@ bool CBuildingFittings::PutVentAt(int32 x, int32 y, bool bFlat)
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y));
+	iHeight = mpcGrid->GetStoreyHeight(x, y, mpcPlan->GetStoreys(x, y));
 	if (!bFlat)
 	{
 		for (iUp = STOREY_HEIGHT; (iUp >= 0) && mcPlacer.CanPut(x, y, iHeight + iUp + mpcGrid->GetPropTable()->Get(PR_RoofVent)->iHomeHeight, PR_RoofVent, CS_North); iUp--)
@@ -369,7 +369,7 @@ bool CBuildingFittings::IsClearRoof(int32 x, int32 y, bool bFlat)
 	size				uiProps;
 	int32				iLevel;
 
-	iLevel = mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY;
+	iLevel = mpcPlan->GetStoreys(x, y) * LEVELS_IN_STOREY;
 	if (!mpcBuildings->GetFeatures(x, y, iLevel, &sFeatures) || (sFeatures.uiPart != BP_Roof))
 	{
 		return false;

@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PRISON_FITTINGS_H__
 #define __PRISON_FITTINGS_H__
-#include "BuildingBuilder.h"
+#include "BuildingPlan.h"
 #include "CityGrid.h"
 #include "CityLayout.h"
 #include "PropPlacer.h"
@@ -32,12 +32,12 @@ class CPrisonFittings
 {
 protected:
 	CCityLayout*		mpcLayout;
-	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	CPropPlacer			mcPlacer;
 	int32				miWallIn;		//Game cells from the edge of the lot to its wall.
 
 public:
-	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
+	void		Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityGrid* pcGrid);
 	void		Kill(void);
 
 	void		FitAll(void);

@@ -114,10 +114,10 @@ bool IsBeforeServiceVehicle(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 x, i
 // All of these outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CServiceParking::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid, CCityRooms* pcRooms)
+void CServiceParking::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityGrid* pcGrid, CCityRooms* pcRooms)
 {
 	mpcLayout = pcLayout;
-	mpcBuildings = pcBuildings;
+	mpcPlan = pcPlan;
 	mpcGrid = pcGrid;
 	mpcRooms = pcRooms;
 	mcPlacer.Init(pcGrid);
@@ -134,7 +134,7 @@ void CServiceParking::Kill(void)
 	mcPlacer.Kill();
 	mpcRooms = NULL;
 	mpcGrid = NULL;
-	mpcBuildings = NULL;
+	mpcPlan = NULL;
 	mpcLayout = NULL;
 }
 
@@ -338,7 +338,7 @@ void CServiceParking::Park(SInt32Vec2 sNose, uint16 uiNose, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 bool CServiceParking::IsClear(int32 x, int32 y, size uiLot, uint16 uiProp, uint8 uiTurn)
 {
-	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcBuildings->IsBuilt(x, y, 0) && !mpcGrid->HasProps(x, y) &&
-		!mpcBuildings->IsWay(x, y) && !mpcBuildings->IsBeforeDoor(x, y) && mcPlacer.CanPutOnGround(x, y, uiProp, uiTurn);
+	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcPlan->IsBuilt(x, y, 0) && !mpcGrid->HasProps(x, y) &&
+		!mpcPlan->IsWay(x, y) && !mpcPlan->IsBeforeDoor(x, y) && mcPlacer.CanPutOnGround(x, y, uiProp, uiTurn);
 }
 

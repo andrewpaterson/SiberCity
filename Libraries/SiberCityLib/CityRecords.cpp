@@ -90,14 +90,14 @@ void CCityRecords::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads)
+void CCityRecords::Make(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CRoadGraph* pcRoads)
 {
 	size	ui;
 
 	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
 	{
 		masLots.Add();
-		MakeLot(ui, pcLayout, pcBuildings, pcGround, pcRoads);
+		MakeLot(ui, pcLayout, pcPlan, pcGround, pcRoads);
 	}
 	MakeRegionLots(pcLayout);
 	MakeLines(pcLayout);
@@ -107,7 +107,7 @@ void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CG
 	muiLayerBytes = (size)GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES;
 	mauiLayers.AddNum(CITY_LAYERS * muiLayerBytes);
 	memset(mauiLayers.GetData(), 0, mauiLayers.NumElements());
-	MakePeopleLayers(pcLayout, pcBuildings);
+	MakePeopleLayers(pcLayout, pcPlan);
 	MakeServices();
 }
 
@@ -198,7 +198,7 @@ static int32 CountJobs(int32 iUse, int32 iCells) { return (gaiCellsEachJob[iUse]
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads)
+void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CRoadGraph* pcRoads)
 {
 	SLayoutLot*	psLot;
 	SCityLot*	psDest;
@@ -233,10 +233,10 @@ void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* 
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
-			iFloor += pcBuildings->GetFloors(x, y);
+			iFloor += pcPlan->GetFloors(x, y);
 		}
 	}
-	psDest->uiHomes = (uint16)pcBuildings->GetRooms()->CountPeople(uiLot);
+	psDest->uiHomes = (uint16)pcPlan->GetRooms()->CountPeople(uiLot);
 	psDest->uiJobs = (uint16)CountJobs(psLot->eUse, iFloor);
 }
 
@@ -283,7 +283,7 @@ void CCityRecords::MakeRegionLots(CCityLayout* pcLayout)
 // is taken.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings)
+void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingPlan* pcPlan)
 {
 	CCityRooms*	pcRooms;
 	SCityRoom*	psRoom;
@@ -307,7 +307,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 					uiLot = pcLayout->GetCell(x, y)->uiLot;
 					if (uiLot != CITY_NONE)
 					{
-						iJobs += CountJobs(pcLayout->GetLots()->Get(uiLot)->eUse, pcBuildings->GetFloors(x, y) * 256);
+						iJobs += CountJobs(pcLayout->GetLots()->Get(uiLot)->eUse, pcPlan->GetFloors(x, y) * 256);
 					}
 				}
 			}
@@ -316,7 +316,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	}
 
 	//A home's are all where its first room is.
-	pcRooms = pcBuildings->GetRooms();
+	pcRooms = pcPlan->GetRooms();
 	for (uiHome = 0; uiHome < pcRooms->NumHomes(); uiHome++)
 	{
 		psRoom = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom);

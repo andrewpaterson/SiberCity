@@ -183,13 +183,13 @@ static_assert(NUM_ROWS(gasFirmStoreys) == SP_Max - SP_OfficeGround, "Each plan f
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of these outlive it.  The cells are the city's, row by row.
+// All of these outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings)
+void CRoomPlanner::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings)
 {
 	mpcLayout = pcLayout;
-	mpasCells = pasCells;
+	mpcPlan = pcPlan;
 	mpcRooms = pcRooms;
 	mpcCrossings = pcCrossings;
 	masRooms.Init();
@@ -223,7 +223,7 @@ void CRoomPlanner::Kill(void)
 	masRooms.Kill();
 	mpcCrossings = NULL;
 	mpcRooms = NULL;
-	mpasCells = NULL;
+	mpcPlan = NULL;
 	mpcLayout = NULL;
 }
 
@@ -241,14 +241,14 @@ size CRoomPlanner::NumCutOff(void) const { return muiCutOff; }
 // Every storey of a building, but for what's hardly one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
+void CRoomPlanner::Plan(size uiLot)
 {
 	int32	iUnit;
 
 	muiLot = uiLot;
 	mpsLot = mpcLayout->GetLots()->Get(uiLot);
-	mpsBuilding = psBuilding;
-	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (psBuilding->eKind != BK_Stack) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
+	mpsBuilding = mpcPlan->GetBuilding(uiLot);
+	if ((mpsBuilding->iUnits == 0) || ((mpsBuilding->eKind != BK_Shanty) && (mpsBuilding->eKind != BK_Stack) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
 		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && (mpsLot->eUse != LU_Shops) && !IsWorks()))
 	{
 		return;
@@ -256,7 +256,7 @@ void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
 	meDistrict = mpcLayout->GetDistrictOf(mpsLot);
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10003 + mpsLot->cRect.GetTop() * 977 + 11));
 	mpcRooms->AddLot(uiLot);
-	for (iUnit = 0; iUnit < psBuilding->iUnits; iUnit++)
+	for (iUnit = 0; iUnit < mpsBuilding->iUnits; iUnit++)
 	{
 		PlanUnit(iUnit);
 	}
@@ -705,7 +705,7 @@ SBuiltCell* CRoomPlanner::GetBuilt(int32 x, int32 y)
 	{
 		return NULL;
 	}
-	return mpasCells->Get(mpcLayout->GetCellIndex(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop()));
+	return mpcPlan->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop());
 }
 
 

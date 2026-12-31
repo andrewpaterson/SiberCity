@@ -77,6 +77,7 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
+	mpcPlan = pcBuildings->GetPlan();
 	mpcOpen = pcOpen;
 	mpcGrid = pcGrid;
 	mpcTrees = pcTrees;
@@ -96,6 +97,7 @@ void CGroundFittings::Kill(void)
 	mpcTrees = NULL;
 	mpcGrid = NULL;
 	mpcOpen = NULL;
+	mpcPlan = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }
@@ -229,7 +231,7 @@ void CGroundFittings::PaveBanks(SInt32Vec2 sFrom)
 //////////////////////////////////////////////////////////////////////////
 int32 CGroundFittings::GetRise(int32 x, int32 y, int32 iX, int32 iY)
 {
-	if (!mpcLayout->IsInside(iX, iY) || (mpcBuildings->GetStoreys(iX, iY) > 0))
+	if (!mpcLayout->IsInside(iX, iY) || (mpcPlan->GetStoreys(iX, iY) > 0))
 	{
 		return 0;
 	}
@@ -474,7 +476,7 @@ void CGroundFittings::PutDealerYards(void)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::IsYardFree(SInt32Vec2 sCell)
 {
-	return IsBare(sCell.x, sCell.y) && !mpcBuildings->IsBuilt(sCell.x, sCell.y, 0) && !mpcBuildings->IsWay(sCell.x, sCell.y) && !mpcBuildings->IsBeforeDoor(sCell.x, sCell.y);
+	return IsBare(sCell.x, sCell.y) && !mpcPlan->IsBuilt(sCell.x, sCell.y, 0) && !mpcPlan->IsWay(sCell.x, sCell.y) && !mpcPlan->IsBeforeDoor(sCell.x, sCell.y);
 }
 
 
@@ -579,12 +581,12 @@ void CGroundFittings::PutDropRail(int32 x, int32 y, ECitySide eSide)
 	sNext = GetSideStep(eSide);
 	sNext.Init(x + sNext.x, y + sNext.y);
 	if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == NULL) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == mpcLayout->GetLotAt(x, y)) ||
-		IsLineUse(mpcLayout->GetLotAt(sNext.x, sNext.y)->eUse) || (mpcBuildings->GetStoreys(x, y) > 0) || (mpcBuildings->GetStoreys(sNext.x, sNext.y) > 0) ||
+		IsLineUse(mpcLayout->GetLotAt(sNext.x, sNext.y)->eUse) || (mpcPlan->GetStoreys(x, y) > 0) || (mpcPlan->GetStoreys(sNext.x, sNext.y) > 0) ||
 		(mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(sNext.x, sNext.y) < GROUND_DROP))
 	{
 		return;
 	}
-	if ((mpcLayout->GetGround(x, y) != CG_Pavement) && ((mpcLayout->GetGround(x, y) != CG_Lot) || IsLineUse(mpcLayout->GetLotAt(x, y)->eUse) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y)))
+	if ((mpcLayout->GetGround(x, y) != CG_Pavement) && ((mpcLayout->GetGround(x, y) != CG_Lot) || IsLineUse(mpcLayout->GetLotAt(x, y)->eUse) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y)))
 	{
 		return;
 	}
@@ -691,12 +693,12 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	uiLot = mpcLayout->GetCell(x, y)->uiLot;
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	sStep = GetSideStep(eSide);
-	if (!mpcLayout->IsInside(x + sStep.x, y + sStep.y) || (mpcBuildings->GetStoreys(x + sStep.x, y + sStep.y) > 0) || (mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot == uiLot))
+	if (!mpcLayout->IsInside(x + sStep.x, y + sStep.y) || (mpcPlan->GetStoreys(x + sStep.x, y + sStep.y) > 0) || (mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot == uiLot))
 	{
 		return;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y) || mpcGrid->HasProps(x, y))
+	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y) || mpcGrid->HasProps(x, y))
 	{
 		return;
 	}
@@ -755,7 +757,7 @@ void CGroundFittings::PutLying(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (IsBare(x, y) && (mpcBuildings->GetStoreys(x, y) == 0))
+			if (IsBare(x, y) && (mpcPlan->GetStoreys(x, y) == 0))
 			{
 				PutLyingThing(x, y);
 			}
@@ -783,7 +785,7 @@ bool CGroundFittings::PutDitch(int32 x, int32 y, SLayoutLot* psLot)
 	bAlongX = IsLongAlongX(&psLot->cRect);
 	iAcross = GetAcross(&psLot->cRect, bAlongX, x, y);
 	iWide = GetBreadth(&psLot->cRect, bAlongX);
-	return (iAcross == iWide / 2) && !mpcBuildings->IsBeforeDoor(x, y) && Put(x, y, PR_Ditch, bAlongX ? CS_North : CS_East);
+	return (iAcross == iWide / 2) && !mpcPlan->IsBeforeDoor(x, y) && Put(x, y, PR_Ditch, bAlongX ? CS_North : CS_East);
 }
 
 

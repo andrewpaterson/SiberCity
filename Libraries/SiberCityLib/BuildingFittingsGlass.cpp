@@ -118,7 +118,7 @@ void CBuildingFittings::GetGlass(int32 x, int32 y, ECitySide eSide, int32 iLevel
 	SBuildingFeatures	sFeatures;
 
 	psDest->Init();
-	if ((iLevel < 0) || (iLevel >= mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY) || !mpcBuildings->GetFeatures(x, y, iLevel, &sFeatures) || (sFeatures.uiPart == BP_Lift) ||
+	if ((iLevel < 0) || (iLevel >= mpcPlan->GetStoreys(x, y) * LEVELS_IN_STOREY) || !mpcBuildings->GetFeatures(x, y, iLevel, &sFeatures) || (sFeatures.uiPart == BP_Lift) ||
 		((sFeatures.uiWalls & (1 << eSide)) == 0) || ((sFeatures.uiBlank & (1 << eSide)) != 0))
 	{
 		return;
@@ -301,7 +301,7 @@ bool CBuildingFittings::FindPlace(int32 x, int32 y, ECitySide eSide, int32 iStor
 		return FindClearPlace(x, y, eSide, iStorey, iUp, uiProp, psDest);
 	}
 	psDest->bSolid = true;
-	return ((eOver == OG_Hides) || (gasBuildingStyles[mpcBuildings->GetStyle(x, y, iStorey)].eWindow != WS_Curtain)) && CanBuildUp(x, y, eSide, iStorey, iUp, uiProp);
+	return ((eOver == OG_Hides) || (gasBuildingStyles[mpcPlan->GetStyle(x, y, iStorey)].eWindow != WS_Curtain)) && CanBuildUp(x, y, eSide, iStorey, iUp, uiProp);
 }
 
 
@@ -438,12 +438,12 @@ void CBuildingFittings::FindWindows(CCityRooms* pcRooms, CCityWindows* pcDest)
 			continue;
 		}
 		mpsLot = mpcLayout->GetLots()->Get(ui);
-		mpsBuilding = mpcBuildings->GetBuilding(ui);
+		mpsBuilding = mpcPlan->GetBuilding(ui);
 		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 		{
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 			{
-				for (iStorey = 0; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+				for (iStorey = 0; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 				{
 					psCell = pcRooms->GetCell(x, y, iStorey);
 					for (iSide = 0; (iSide < CS_Max) && (psCell != NULL) && (psCell->uiRoom != CITY_NONE); iSide++)

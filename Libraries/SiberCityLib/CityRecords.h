@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_RECORDS_H__
 #define __CITY_RECORDS_H__
-#include "BuildingBuilder.h"
+#include "BuildingPlan.h"
 #include "CityFormat.h"
 #include "GroundMaker.h"
 #include "RoadGraph.h"
@@ -45,7 +45,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads);
+	void		Make(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CRoadGraph* pcRoads);
 
 	size		NumLots(void) const;
 	SCityLot*	GetLot(size uiLot);
@@ -64,10 +64,10 @@ public:
 protected:
 	size		FindLayerByte(uint8 uiLayer, int32 x, int32 y);
 	void		MakeServices(void);
-	void		MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads);
+	void		MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGroundMaker* pcGround, CRoadGraph* pcRoads);
 	void		MakeRegionLots(CCityLayout* pcLayout);
 	void		MakeLines(CCityLayout* pcLayout);
-	void		MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings);
+	void		MakePeopleLayers(CCityLayout* pcLayout, CBuildingPlan* pcPlan);
 };
 
 

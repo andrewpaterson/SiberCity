@@ -73,6 +73,7 @@ class CBuildingFittings
 protected:
 	CCityLayout*		mpcLayout;
 	CBuildingBuilder*	mpcBuildings;
+	CBuildingPlan*		mpcPlan;
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
 

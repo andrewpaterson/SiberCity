@@ -166,7 +166,7 @@ void CCityFans::AddInWalls(CCityRooms* pcRooms, CBuildingBuilder* pcBuildings, i
 	int32				i;
 	uint16				uiRoom;
 
-	for (iStorey = 0; iStorey < pcBuildings->GetStoreys(x, y); iStorey++)
+	for (iStorey = 0; iStorey < pcBuildings->GetPlan()->GetStoreys(x, y); iStorey++)
 	{
 		if (!pcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiFront != WF_Fan))
 		{

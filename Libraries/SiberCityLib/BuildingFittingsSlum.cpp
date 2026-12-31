@@ -78,7 +78,7 @@ void CBuildingFittings::FitStack(void)
 	{
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			for (iStorey = 0; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+			for (iStorey = 0; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
 			{
 				FitStackWall(x, y, CS_South, iStorey);
 				FitStackWall(x, y, CS_East, iStorey);
@@ -118,7 +118,7 @@ void CBuildingFittings::HangStackSign(void)
 	int32		x;
 	int32		y;
 
-	if (mpcBuildings->GetRooms() == NULL)
+	if (mpcPlan->GetRooms() == NULL)
 	{
 		return;
 	}
@@ -129,7 +129,7 @@ void CBuildingFittings::HangStackSign(void)
 		{
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 			{
-				uiProp = GetStackSign(mpcBuildings->GetRooms()->GetKind(x, y, 0));
+				uiProp = GetStackSign(mpcPlan->GetRooms()->GetKind(x, y, 0));
 				if ((uiProp != PR_Max) && IsWall(x, y, eSide, 0) && Hang(x, y, eSide, 0, STACK_SIGN_UP, uiProp))
 				{
 					return;
@@ -167,7 +167,7 @@ void CBuildingFittings::HangStackLadder(void)
 		iAt = (iFirst + i) % iCells;
 		x = mpsLot->cRect.GetLeft() + iAt % mpsLot->cRect.GetWidth();
 		y = mpsLot->cRect.GetTop() + iAt / mpsLot->cRect.GetWidth();
-		if ((mpcBuildings->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide) && HangStoreys(x, y, eSide, PR_Max, PR_WallLadder))
+		if ((mpcPlan->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide) && HangStoreys(x, y, eSide, PR_Max, PR_WallLadder))
 		{
 			return;
 		}
@@ -191,7 +191,7 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 	{
 		return;
 	}
-	if ((iStorey == mpcBuildings->GetStoreys(x, y) - 1) && (GetChance(x, y, CH_StackEaves + eSide) < STACK_EAVES))
+	if ((iStorey == mpcPlan->GetStoreys(x, y) - 1) && (GetChance(x, y, CH_StackEaves + eSide) < STACK_EAVES))
 	{
 		Hang(&sWall, STACK_EAVES_UP, PR_RaggedEaves);
 	}
