@@ -102,12 +102,12 @@ static void TestFrightened(CCityBehaviour* pcPeople)
 		if (pcPeople->GetCases()->AddReport(uiWho, BEHAVIOUR_NONE, CK_Fight, uiTells))
 		{
 			iOfAnybody++;
-			pcPeople->GetCases()->Drop(pcPeople->GetCases()->FindOf(uiWho, CS_Seen));
+			pcPeople->GetCases()->Remove(pcPeople->GetCases()->FindOf(uiWho, CS_Seen));
 		}
 		if (pcPeople->GetCases()->AddReport(uiMember, BEHAVIOUR_NONE, CK_Fight, uiTells))
 		{
 			iOfGang++;
-			pcPeople->GetCases()->Drop(pcPeople->GetCases()->FindOf(uiMember, CS_Seen));
+			pcPeople->GetCases()->Remove(pcPeople->GetCases()->FindOf(uiMember, CS_Seen));
 		}
 	}
 	gcLogger.Info2("Of ", IntToString(i), " who saw something ", IntToString(iOfAnybody), " told of somebody and ", IntToString(iOfGang), " of one of a gang", NULL);

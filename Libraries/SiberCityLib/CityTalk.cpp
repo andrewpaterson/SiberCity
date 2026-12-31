@@ -432,10 +432,7 @@ void CCityBehaviour::StayFor(uint16 uiWho, uint16 uiGuest)
 		return;
 	}
 	sWant.Init(PTA_KeepCompany, COMPANY_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, uiGuest);
-	if (mcSteps.BreakIn(uiWho, &sWant))
-	{
-		mcSteps.Begin(uiWho, &sWant);
-	}
+	BeginNow(uiWho, &sWant);
 }
 
 

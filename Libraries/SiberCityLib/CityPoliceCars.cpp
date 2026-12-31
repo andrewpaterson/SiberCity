@@ -224,9 +224,9 @@ uint16 CCityCases::FindFetcher(SPlace sPlace)
 	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(sPlace);
 	for (uiPost = 0; (uiPost < mpcPeople->GetWork()->Num()) && (mpcPeople->GetDrives()->GetWays() != NULL); uiPost++)
 	{
-		uiWho = mpcPeople->GetWork()->Get(uiPost)->uiWho;
+		uiWho = mpcPeople->GetWork()->GetAtWork(uiPost);
 		uiVehicle = mpcPeople->GetVehicles()->GetOfPost(uiPost);
-		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || !mpcPeople->GetWork()->IsWorking(uiWho) || mpcPeople->GetCrimes()->IsBusyWithLaw(uiWho) || IsSent(uiWho))
+		if ((uiWho == BEHAVIOUR_NONE) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetWork()->Get(uiPost)->uiDress != PDR_Police) || mpcPeople->GetCrimes()->IsBusyWithLaw(uiWho) || IsSent(uiWho))
 		{
 			continue;
 		}

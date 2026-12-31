@@ -197,7 +197,7 @@ uint16 CCityCrimes::FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint16>
 			continue;
 		}
 		iScore = (int32)GetProneness(uiBy) * MUG_PRONE - iMinutes;
-		if ((iScore > iBest) && ((int32)mpcPeople->GetDistance(uiBy, mpcPeople->GetPlace(uiBy), mpcPeople->GetPlace(uiWho)) < iLeft))		//By the streets it may be a long way round.
+		if ((iScore > iBest) && ((int32)mpcPeople->GetDistanceTo(uiBy, uiWho) < iLeft))		//By the streets it may be a long way round.
 		{
 			iBest = iScore;
 			uiBest = uiBy;

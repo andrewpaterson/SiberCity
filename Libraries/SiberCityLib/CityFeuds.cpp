@@ -253,7 +253,7 @@ uint16 CCityFeuds::FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot)
 		}
 		iFar = GetCellsApart(mpcPeople->GetWhereabouts(uiWho), mpcPeople->GetWhereabouts(uiOn));
 		iScore = (int32)mpcPeople->GetWeapons()->Get(uiWho) * REVENGE_ARMED - iFar;
-		if ((iFar <= REVENGE_COMES) && (iScore > iBest) && (mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), mpcPeople->GetPlace(uiOn)) <= REVENGE_WALKS_MOST))
+		if ((iFar <= REVENGE_COMES) && (iScore > iBest) && (mpcPeople->GetDistanceTo(uiWho, uiOn) <= REVENGE_WALKS_MOST))
 		{
 			iBest = iScore;
 			uiBest = uiWho;

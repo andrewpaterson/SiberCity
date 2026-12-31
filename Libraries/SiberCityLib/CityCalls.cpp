@@ -65,8 +65,8 @@ uint16 CCityBehaviour::FindOfficerNear(uint16 uiWho)
 	iNearest = INT32_MAX;
 	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
-		uiOfficer = GetWork()->Get(uiPost)->uiWho;
-		if ((GetWork()->Get(uiPost)->uiDress != PDR_Police) || (uiOfficer == BEHAVIOUR_NONE) || (uiOfficer == uiWho) || !GetWork()->IsWorking(uiOfficer) || !IsWithin(uiWho, uiOfficer, CALL_OFFICER_FAR))
+		uiOfficer = GetWork()->GetAtWork(uiPost);
+		if ((GetWork()->Get(uiPost)->uiDress != PDR_Police) || (uiOfficer == BEHAVIOUR_NONE) || (uiOfficer == uiWho) || !IsWithin(uiWho, uiOfficer, CALL_OFFICER_FAR))
 		{
 			continue;
 		}
