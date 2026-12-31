@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<DockLayout Version="1" NextGroup="11">
-  <MainWindow X="0" Y="23" Width="0" Height="0">
+<DockLayout Version="1" NextGroup="12">
+  <MainWindow X="0" Y="51" Width="800" Height="600">
     <Split Direction="Vertical">
       <Split Direction="Horizontal" Size="912">
         <Group ID="1" Kind="Tool" Size="328" Selected="SolutionExplorer">
@@ -8,10 +8,8 @@
           <Pane ID="Commit"/>
         </Group>
         <DocumentWell Size="2228">
-          <Group ID="10" Kind="Document" Selected="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h">
-            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\PersonParts.h"/>
-            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.cpp"/>
-            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h"/>
+          <Group ID="11" Kind="Document" Selected="Document:/home/andrew/Codaphela/SiberCity/Libraries/SiberCityLib/Guide.h">
+            <Pane ID="Document:/home/andrew/Codaphela/SiberCity/Libraries/SiberCityLib/Guide.h"/>
           </Group>
         </DocumentWell>
         <Group ID="8" Kind="Tool" Size="520" Selected="Threads">
@@ -72,9 +70,7 @@
     <Pane ID="Watch4" State="Docked"/>
     <Pane ID="Profiler" State="Docked" RestoreGroup="2" RestoreIndex="1" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
     <Pane ID="Claude" State="Docked" RestoreGroup="2" RestoreIndex="8" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
-    <Pane ID="Git" State="Docked"/>
-    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\PersonParts.h" State="Docked"/>
-    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.cpp" State="Docked"/>
-    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h" State="Docked"/>
+    <Pane ID="Git" State="Docked" FloatX="372" FloatY="667" FloatWidth="1500" FloatHeight="350"/>
+    <Pane ID="Document:/home/andrew/Codaphela/SiberCity/Libraries/SiberCityLib/Guide.h" State="Docked"/>
   </Panes>
 </DockLayout>
