@@ -25,7 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityHomes.h"
 #include "CityPlaces.h"
+#include "CityRoomAir.h"
 #include "CityRooms.h"
+#include "CityWeather.h"
 #include "OutdoorSpots.h"
 #include "Props.h"
 #include "SubjectCard.h"
@@ -174,10 +176,18 @@ void CSubjectCard::MakeThing(CCityBehaviour* pcPeople, const SChosenThing* psThi
 void CSubjectCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 {
 	CCityRooms*	pcRooms;
+	CChars		szAir;
+	uint16		uiRoom;
 	uint16		uiArea;
 
 	pcRooms = pcPeople->GetParts()->pcCity->GetRooms();
-	AppendCapital(&szName, gasRoomKinds[pcRooms->GetRoom(pcPeople->GetRoomAt(sPlace))->uiKind].szName);
+	uiRoom = pcPeople->GetRoomAt(sPlace);
+	AppendCapital(&szName, gasRoomKinds[pcRooms->GetRoom(uiRoom)->uiKind].szName);
+	szAir.Init();
+	AppendDegrees(&szAir, pcPeople->GetAir()->GetRoomDegrees(uiRoom));
+	szAir.Append((pcPeople->GetAir()->GetRoomSmoke(uiRoom) > AIR_TOO_SMOKY) ? ", smoky" : "");
+	cDoing.Add(szAir.Text());
+	szAir.Kill();
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetAt(sPlace));
 	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace);

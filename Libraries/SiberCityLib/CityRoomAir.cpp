@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "City.h"
 #include "CityPlaces.h"
 #include "CityRoomAir.h"
+#include "CityWeather.h"
 #include "WindowOpening.h"
 
 
@@ -175,8 +176,11 @@ void CCityRoomAir::Settle(void)
 	int32	i;
 	int32	iPart;
 
+	mcAir.SetOutside(GetOutdoorDegrees(mpcPeople->GetMinuteOfDay() + MINUTES_IN_DAY - SETTLES));
+	mcAir.SetAllDegrees(mcAir.GetOutside());
 	for (i = 0; i < SETTLES; i++)
 	{
+		mcAir.SetOutside(GetOutdoorDegrees(mpcPeople->GetMinuteOfDay() + MINUTES_IN_DAY - SETTLES + i + 1));
 		for (iPart = 0; iPart < AIR_PARTS; iPart++)
 		{
 			HeatRooms(iPart);
@@ -203,7 +207,10 @@ void CCityRoomAir::Tick(void)
 	iPart = (int32)(mpcPeople->GetTicks() % AIR_PARTS);
 	HeatRooms(iPart);
 	SwitchFans(iPart);
-	mcAir.Tick();
+	if (mcAir.Tick())
+	{
+		mcAir.SetOutside(GetOutdoorDegrees(mpcPeople->GetMinuteOfDay()));
+	}
 }
 
 
@@ -476,7 +483,7 @@ bool CCityRoomAir::WouldRun(uint32 uiFan)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether anybody's up in one of the rooms that it cools, and it's hot there.  Once it's on it goes on until that's cooler than it is outside.
+// Whether anybody's up in one of the rooms that it cools, and it's hot there.  Once it's on it goes on until it's cool.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityRoomAir::IsCoolerWanted(SCityFan* psFan, bool bOn)

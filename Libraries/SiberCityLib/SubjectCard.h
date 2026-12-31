@@ -31,7 +31,7 @@ class CSubjectCard
 {
 public:
 	CChars		szName;		//Such as "Taxi" or "Office desk".
-	CCardText	cDoing;		//Such as "Parked" or who drives it, or for a thing where it is.  A room has none.
+	CCardText	cDoing;		//Such as "Parked" or who drives it, for a thing where it is, or for a room how warm it is there.
 	CCardText	cOwner;		//With what else there is to say of whose it is, and who may use it.
 
 	void	Init(void);

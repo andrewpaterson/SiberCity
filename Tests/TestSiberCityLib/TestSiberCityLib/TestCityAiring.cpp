@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/WindowOpening.h"
 
 
+#define AIRING_COOL			20.0f	//Degrees.
 #define AIRING_TOWN			192
 #define AIRING_PEOPLE		1500
 #define AIRING_MINUTES		45		//More than somebody takes to do anything about a room.
@@ -137,7 +138,7 @@ static void TestRoomsAired(CCity* pcCity, CCitySimulation* pcSimulation, float32
 	{
 		for (ui = 0; ui < auiRooms.NumElements(); ui++)
 		{
-			SetAir(pcPeople, *auiRooms.Get(ui), AIR_OUTSIDE_DEGREES, 0.0f);
+			SetAir(pcPeople, *auiRooms.Get(ui), AIRING_COOL, 0.0f);
 		}
 		TickMinutes(pcSimulation, 1);
 	}
@@ -148,6 +149,42 @@ static void TestRoomsAired(CCity* pcCity, CCitySimulation* pcSimulation, float32
 	}
 	AssertTrue(iLeft < iUsed);
 	auiRooms.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody opens a window against the heat while it's hotter outside.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNoneOpened(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	uint32			ui;
+	int32			iMinute;
+	int32			iOpen;
+	int32			iBefore;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	iBefore = 0;
+	iOpen = 0;
+	for (iMinute = 0; iMinute <= 2 * AIRING_MINUTES; iMinute++)
+	{
+		iOpen = 0;
+		for (ui = 0; ui < pcPeople->GetWindows()->GetWindows()->NumWindows(); ui++)
+		{
+			iOpen += pcPeople->GetWindows()->IsOpen(ui) ? 1 : 0;
+		}
+		iBefore = (iMinute == 0) ? iOpen : iBefore;
+		pcPeople->GetAir()->SetAllDegrees(pcPeople->GetAir()->GetOutside() - 0.3f);
+		for (ui = 0; ui < pcPeople->GetAir()->NumCells(); ui++)
+		{
+			pcPeople->GetAir()->SetSmoke(ui, 0.0f);
+		}
+		TickMinutes(pcSimulation, 1);
+	}
+	AssertTrue(pcPeople->GetAir()->GetOutside() > 27.5f);
+	AssertTrue(iOpen <= iBefore);
 }
 
 
@@ -272,7 +309,10 @@ void TestCityAiring(void)
 	pSimulation = NULL;
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60 + 30, (size)AIRING_PEOPLE);
 	TickMinutes(&pSimulation, 31);
-	TestRoomsAired(&cCity, &pSimulation, 25.0f, 0.6f);
+	TestRoomsAired(&cCity, &pSimulation, 24.0f, 0.6f);
+	pSimulation = NULL;
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 14 * 60 + 30, (size)AIRING_PEOPLE);
+	TestNoneOpened(&pSimulation);
 	gcObjects.EnableValidation();
 	pSimulation = NULL;
 	cCity.Kill();

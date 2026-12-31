@@ -286,6 +286,50 @@ static void TestWhatCools(CRoomAir* pcAir)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As it gets warmer outside the rooms are as they were, and then come after it, none of them past it.  What a cooler gets a room to is the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestOutsideWarms(CRoomAir* pcAir)
+{
+	uint32	uiCell;
+	size	ui;
+	int32	iWrong;
+	float32	afCooled[2];
+	int32	i;
+
+	pcAir->SetAllDegrees(AIR_OUTSIDE_DEGREES);
+	pcAir->SetOutside(AIR_OUTSIDE_DEGREES + 8.0f);
+	AssertFloat(AIR_OUTSIDE_DEGREES + 8.0f, pcAir->GetOutside(), 4);
+	uiCell = FindShutIn(pcAir);
+	AssertFloat(AIR_OUTSIDE_DEGREES, pcAir->GetDegrees(uiCell), 4);
+	PassMinutes(pcAir, 60);
+	iWrong = 0;
+	for (ui = 0; ui < pcAir->NumCells(); ui++)
+	{
+		iWrong += ((pcAir->GetDegrees((uint32)ui) < AIR_OUTSIDE_DEGREES - 0.01f) || (pcAir->GetDegrees((uint32)ui) > pcAir->GetOutside() + 0.01f)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(pcAir->GetDegrees(uiCell) > AIR_OUTSIDE_DEGREES + 0.5f);
+	AssertTrue(pcAir->GetDegrees(uiCell) < pcAir->GetOutside() - 0.5f);
+	PassMinutes(pcAir, 1000);
+	AssertTrue(pcAir->GetDegrees(uiCell) > pcAir->GetOutside() - 0.1f);
+
+	pcAir->AddCool(uiCell, 1000.0f);
+	for (i = 0; i < 2; i++)
+	{
+		pcAir->SetOutside(AIR_OUTSIDE_DEGREES + 8.0f * i);
+		PassMinutes(pcAir, 60);
+		afCooled[i] = pcAir->GetDegrees(uiCell);
+	}
+	AssertTrue(fabsf(afCooled[1] - afCooled[0]) < 0.2f);
+	pcAir->AddCool(uiCell, -1000.0f);
+	pcAir->SetOutside(AIR_OUTSIDE_DEGREES);
+	pcAir->SetAllDegrees(AIR_OUTSIDE_DEGREES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // More goes up a stair than comes down it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -662,7 +706,7 @@ static void TestInCity(CCity* pcCity)
 		}
 		iWrong += psSource->bOn ? 0 : 1;
 		uiRoom = pcPeople->GetAir()->GetCell(psSource->uiCell)->uiRoom;
-		iWrong += ((psSource->uiProp == PR_Boiler) && (pcPeople->GetAir()->GetRoomDegrees(uiRoom) < AIR_OUTSIDE_DEGREES + 1.0f)) ? 1 : 0;
+		iWrong += ((psSource->uiProp == PR_Boiler) && (pcPeople->GetAir()->GetRoomDegrees(uiRoom) < pcPeople->GetAir()->GetOutside() + 1.0f)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iManned > 20);
@@ -734,6 +778,7 @@ void TestRoomAir(void)
 	TestStairs(&cCity, &cAir);
 	TestHeatPasses(&cAir);
 	TestWhatCools(&cAir);
+	TestOutsideWarms(&cAir);
 	cAir.Kill();
 	AssertInt(0, TestFansFound(&cCity));
 	TestFansInWorks(&cCity);

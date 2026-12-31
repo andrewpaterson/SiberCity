@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CardText.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/CityWeather.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
@@ -783,13 +784,19 @@ void CCityWindow::ShowStatus(void)
 
 	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init();
+	AppendWeather(&szStatus, mpSimulation->GetMinute(), mcClock.GetAnimated());
+	szStatus.Append("\n");
 	sMiddle = mcView.GetMiddle();
 	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
 	psCell = mcCity.GetLayout()->GetCell(sMiddle.x, sMiddle.y);
 	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
 	{
 		psLot = mcCity.GetLayout()->GetLots()->Get(psCell->uiLot);
-		szStatus.Append(gaszLotUseNames[psLot->eUse])->Append(", ")->Append(psLot->iStoreys)->Append(" storeys");
+		szStatus.Append(gaszLotUseNames[psLot->eUse]);
+		if (psLot->iStoreys > 0)
+		{
+			szStatus.Append(", ")->Append(psLot->iStoreys)->Append((psLot->iStoreys == 1) ? " storey" : " storeys");
+		}
 	}
 	else
 	{

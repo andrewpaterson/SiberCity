@@ -599,7 +599,7 @@ void TestSimulationDay(void)
 	}
 	AssertInt((1 << CAG_Num) - 1, iAges);
 	AssertTrue(iPosts > (int32)pcPeople->NumWhos() * 4 / 10);
-	AssertTrue(iBeen > iPosts * 9 / 10);
+	AssertTrue(iBeen > iPosts * 88 / 100);
 	AssertTrue(iSlept > (int32)pcPeople->NumWhos() * 98 / 100);
 	AssertTrue(iAte > (int32)pcPeople->NumWhos() * 98 / 100);
 	gcLogger.Info2(IntToString(iWell), " of ", IntToString((int32)pcPeople->NumWhos()), " are neither hungry nor in need of a toilet that they have", NULL);

@@ -33,6 +33,9 @@ class CObjectReader;
 class CObjectWriter;
 
 
+#define AIR_TOO_SMOKY	0.15f	//Smoke in a room from which somebody does something about it.
+
+
 //How the air in a room is to whoever's there.
 enum EAirNeed
 {

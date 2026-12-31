@@ -305,6 +305,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	CCityPeopleRecords	cAfter;
 	size				uiOut;
 	size				uiVisitors;
+	float32				fOutside;
 	uint32				uiHungry;
 	uint16				uiWho;
 	bool				bRefused;
@@ -339,6 +340,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	pPeople->GetWindows()->Open(uiOpens, true, pPeople->GetTicks());
 	pPeople->GetWindows()->Bar(uiOpens + 1);
 	pPeople->GetRoomAir()->SwitchFan(5, true);
+	fOutside = pPeople->GetAir()->GetOutside();
 	pPeople->GetAir()->SetDegrees(7, 31.5f);
 	pPeople->GetAir()->SetSmoke(7, 0.25f);
 	cBefore.Init();
@@ -368,6 +370,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(pPeople->GetFans()->IsOn(5));
 	AssertInt(GetFanFastest(5, pPeople->GetFans()->GetFans()->Get(5)->uiKind), pPeople->GetFans()->GetSpeed(5, pPeople->GetTicks()));
 	AssertFloat(31.5f, pPeople->GetAir()->GetDegrees(7), 4);
+	AssertFloat(fOutside, pPeople->GetAir()->GetOutside(), 5);
 	AssertFloat(0.25f, pPeople->GetAir()->GetSmoke(7), 4);
 	AssertSize(uiVisitors, pPeople->GetVisitors()->NumVisitors());
 	AssertInt(VS_Away, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);

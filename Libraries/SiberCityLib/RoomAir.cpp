@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define HEAT_OUTSIDE		0.02f		//and of a wall that has the street or the roof on its other side.
 #define AIR_DRAUGHT			0.006f		//Round the edges of what's shut, for each game cell of those.
 #define SMOKE_SETTLES		0.01f		//Of 1 in a minute.
-#define COOLED_DEGREES		-4.0f		//What a cooler would get a room to.
+#define COOLED_DEGREES		20.0f		//What a cooler would get a room to.
 #define AIR_SMALLEST		0.0005f
 
 
@@ -67,6 +67,7 @@ void CRoomAir::Init(void)
 	mafSmokes.Init();
 	mafCools.Init();
 	mafSaved.Init();
+	mfOutside = AIR_OUTSIDE_DEGREES;
 	miPart = 0;
 }
 
@@ -153,11 +154,11 @@ bool CRoomAir::Write(CObjectWriter* pcFile)
 		*mafSaved.Add() = masNow.Get(ui)->fHot;
 		*mafSaved.Add() = masNow.Get(ui)->fSmoke;
 	}
-	bResult = mafSaved.Write(pcFile);
+	bResult = mafSaved.Write(pcFile) && pcFile->WriteFloat(mfOutside);
 	mafSaved.ReInit();
 	return bResult;
 }
-bool CRoomAir::Read(CObjectReader* pcFile) { return mafSaved.Read(pcFile); }
+bool CRoomAir::Read(CObjectReader* pcFile) { return mafSaved.Read(pcFile) && pcFile->ReadFloat(&mfOutside); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -378,9 +379,9 @@ SAirCell* CRoomAir::GetCell(size uiCell) { return masCells.Get(uiCell); }
 SAirWay* CRoomAir::GetWay(size uiWay) { return masWays.Get(uiWay); }
 uint32 CRoomAir::GetFirst(uint16 uiRoom) { return *mauiFirst.Get(uiRoom); }
 uint32 CRoomAir::NumIn(uint16 uiRoom) { return *mauiFirst.Get((size)uiRoom + 1) - *mauiFirst.Get(uiRoom); }
-float32 CRoomAir::GetDegrees(uint32 uiCell) { return AIR_OUTSIDE_DEGREES + masNow.Get(uiCell)->fHot; }
+float32 CRoomAir::GetDegrees(uint32 uiCell) { return mfOutside + masNow.Get(uiCell)->fHot; }
 float32 CRoomAir::GetSmoke(uint32 uiCell) { return masNow.Get(uiCell)->fSmoke; }
-void CRoomAir::SetDegrees(uint32 uiCell, float32 fDegrees) { masNow.Get(uiCell)->fHot = fDegrees - AIR_OUTSIDE_DEGREES; }
+void CRoomAir::SetDegrees(uint32 uiCell, float32 fDegrees) { masNow.Get(uiCell)->fHot = fDegrees - mfOutside; }
 void CRoomAir::SetSmoke(uint32 uiCell, float32 fSmoke) { masNow.Get(uiCell)->fSmoke = fSmoke; }
 void CRoomAir::AddHeat(uint32 uiCell, float32 fDegrees) { *mafHeats.Get(uiCell) += fDegrees; }
 void CRoomAir::AddSmoke(uint32 uiCell, float32 fSmoke) { *mafSmokes.Get(uiCell) += fSmoke; }
@@ -388,6 +389,40 @@ void CRoomAir::AddCool(uint32 uiCell, float32 fCool) { *mafCools.Get(uiCell) = f
 void CRoomAir::Open(uint32 uiCell, float32 fMore) { masNow.Get(uiCell)->fOpen = fmaxf(0.0f, masNow.Get(uiCell)->fOpen + fMore); }
 void CRoomAir::Blow(uint32 uiCell, float32 fMore) { masNow.Get(uiCell)->fBlown = fmaxf(0.0f, masNow.Get(uiCell)->fBlown + fMore); }
 void CRoomAir::OpenDoor(uint32 uiCell) { masCells.Get(uiCell)->fDraught += AIR_STREET_DOOR; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rooms are as hot as they were, and so by as much less over it as it's got warmer.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomAir::SetOutside(float32 fDegrees)
+{
+	size	ui;
+
+	for (ui = 0; ui < masNow.NumElements(); ui++)
+	{
+		masNow.Get(ui)->fHot += mfOutside - fDegrees;
+	}
+	mfOutside = fDegrees;
+}
+float32 CRoomAir::GetOutside(void) { return mfOutside; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every room's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomAir::SetAllDegrees(float32 fDegrees)
+{
+	uint32	ui;
+
+	for (ui = 0; ui < masNow.NumElements(); ui++)
+	{
+		SetDegrees(ui, fDegrees);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -430,7 +465,7 @@ float32 CRoomAir::GetRoomDegrees(uint16 uiRoom)
 		fSum += masNow.Get(ui)->fHot * masCells.Get(ui)->uiCells;
 		fCells += masCells.Get(ui)->uiCells;
 	}
-	return AIR_OUTSIDE_DEGREES + ((fCells > 0.0f) ? fSum / fCells : 0.0f);
+	return mfOutside + ((fCells > 0.0f) ? fSum / fCells : 0.0f);
 }
 float32 CRoomAir::GetRoomSmoke(uint16 uiRoom)
 {
@@ -479,7 +514,7 @@ void CRoomAir::Work(size uiFrom, size uiEnd)
 		psCell = masCells.Get(ui);
 		psNow = &pasNow[ui];
 		fCools = *mafCools.Get(ui);
-		fHot = psNow->fHot * psCell->uiCells + *mafHeats.Get(ui) + fCools * COOLED_DEGREES;
+		fHot = psNow->fHot * psCell->uiCells + *mafHeats.Get(ui) + fCools * (COOLED_DEGREES - mfOutside);
 		fSmoke = psNow->fSmoke * psCell->uiCells + *mafSmokes.Get(ui);
 		*mafHeats.Get(ui) = 0.0f;
 		*mafSmokes.Get(ui) = 0.0f;
@@ -492,7 +527,7 @@ void CRoomAir::Work(size uiFrom, size uiEnd)
 			psTo = &pasNow[psWay->uiTo];
 			fBlown = 1.0f + psNow->fBlown + psTo->fBlown;
 			fHot += psTo->fHot * (psWay->fIn * fBlown + psWay->fLeaks);
-			fHotOf += psWay->fOut * fBlown + psWay->fLeaks;
+			fHotOf += psWay->fIn * fBlown + psWay->fLeaks;		//As much as comes in, so that up a stair is never hotter or colder than what's round it.
 			fSmoke += psTo->fSmoke * psWay->fIn * fBlown;
 			fSmokeOf += psWay->fOut * fBlown;
 		}

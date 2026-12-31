@@ -403,7 +403,7 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 			{
 				cCard.MakeThing(pcPeople, &sThing);
 				iRooms += sThing.bRoom ? 1 : 0;
-				iWrong += ((cCard.szName.Length() < 3) || !cCard.cOwner.szText.StartsWith("Belongs to ") || (cCard.cDoing.Empty() != sThing.bRoom)) ? 1 : 0;
+				iWrong += ((cCard.szName.Length() < 3) || !cCard.cOwner.szText.StartsWith("Belongs to ") || cCard.cDoing.Empty() || (cCard.cDoing.szText.Contains(" degrees") != sThing.bRoom)) ? 1 : 0;
 			}
 		}
 	}

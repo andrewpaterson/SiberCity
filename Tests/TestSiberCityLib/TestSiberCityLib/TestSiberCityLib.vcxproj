@@ -183,6 +183,7 @@
     <ClCompile Include="TestViewFit.cpp" />
     <ClCompile Include="TestAirSheet.cpp" />
     <ClCompile Include="TestCityWind.cpp" />
+    <ClCompile Include="TestCityWeather.cpp" />
     <ClCompile Include="TestStreetAir.cpp" />
     <ClCompile Include="TestCityAir.cpp" />
     <ClCompile Include="TestWindArrows.cpp" />

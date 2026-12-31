@@ -34,7 +34,7 @@ class CObjectWriter;
 #define AIR_SQUARE			4			//Game cells a side, as the wind's are.
 #define AIR_NONE			UINT32_MAX
 #define PERSON_HEAT			0.12f		//What somebody gives off in a minute, in degrees of a game cell's air.
-#define AIR_OUTSIDE_DEGREES	24.0f		//Always.
+#define AIR_OUTSIDE_DEGREES	24.0f		//Until SetOutside says what it is.
 #define AIR_PARTS			TICKS_IN_MINUTE	//In which all of it is worked out once.
 
 
@@ -77,6 +77,9 @@ struct SAirWay
 //Every room is cut into the wind's squares, and a small one is a single cell.  Air goes between them where people can walk, and more of it goes out by a
 //window that's open.  Heat goes a little through walls and floors as well.  All of the city is worked out once a minute of its own, an AIR_PARTS-th at each
 //tick, from how all of it was the minute before.  So it's the same whoever looks.
+//
+//How hot a room is is kept as so much more than it is outside.  As it gets warmer or cooler outside the rooms stay as they were, and then follow as their heat
+//goes through the walls.
 class CRoomAir
 {
 protected:
@@ -89,7 +92,8 @@ protected:
 	CArrayTemplate<float32>		mafHeats;		//What's been put in since the last minute, in degrees of a game cell,
 	CArrayTemplate<float32>		mafSmokes;
 	CArrayTemplate<float32>		mafCools;		//and how much of it goes by coolers, of what it's over COOLED_DEGREES.
-	CArrayTemplate<float32>		mafSaved;		//Both, only between Read and Make.
+	CArrayTemplate<float32>		mafSaved;		//How hot and how smoky each was, only between Read and Make.
+	float32						mfOutside;		//Degrees.
 	int32						miPart;
 
 public:
@@ -113,6 +117,9 @@ public:
 	float32		GetSmoke(uint32 uiCell);
 	float32		GetRoomDegrees(uint16 uiRoom);
 	float32		GetRoomSmoke(uint16 uiRoom);
+	float32		GetOutside(void);
+	void		SetOutside(float32 fDegrees);			//Only between one minute's working out and the next's.
+	void		SetAllDegrees(float32 fDegrees);
 	void		SetDegrees(uint32 uiCell, float32 fDegrees);
 	void		SetSmoke(uint32 uiCell, float32 fSmoke);
 

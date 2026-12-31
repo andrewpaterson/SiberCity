@@ -27,10 +27,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define AIR_EACH			10		//Minutes from one look at a room to the next.
-#define AIR_TOO_HOT			28.0f	//Degrees from which somebody does something about it, and
-#define AIR_COOL			25.5f	//under which nobody needs that any more.
-#define AIR_TOO_SMOKY		0.15f	//The same for smoke.
-#define AIR_CLEAR			0.05f
+#define AIR_TOO_HOT			27.0f	//Degrees from which somebody does something about it, and
+#define AIR_COOL			24.5f	//under which nobody needs that any more.
+#define AIR_CLEAR			0.05f	//The same for smoke, from AIR_TOO_SMOKY.
 #define AIR_BLOWN			2.0f	//How much cooler it feels in a room with a fan on.
 #define AIR_LEAST			30		//Minutes that a window stays open or a fan on for, or what's been shut stays so.
 #define AIR_FAILED			60		//Minutes until somebody who couldn't get to it tries again.
@@ -132,7 +131,8 @@ EAirNeed CCityRoomAir::GetAirNeed(uint16 uiRoom)
 //////////////////////////////////////////////////////////////////////////
 //
 // What's to be opened or switched on in a room, or with bOn false what's to be shut or switched off.  A fan in a wall or a duct is best.  Against heat one that
-// stands there is next, as it's nearer than a window, but it does nothing about smoke.  False if there's nothing, or if it's only just been seen to.
+// stands there is next, as it's nearer than a window, but it does nothing about smoke, and a window does nothing about heat
+// when it's as hot outside.  False if there's nothing, or if it's only just been seen to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityRoomAir::FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeast, SAirErrand* psErrand)
@@ -163,6 +163,10 @@ bool CCityRoomAir::FindToAir(uint16 uiRoom, bool bOn, bool bSmoky, uint32 uiLeas
 				return true;
 			}
 		}
+	}
+	if (bOn && !bSmoky && (mcAir.GetOutside() >= mcAir.GetRoomDegrees(uiRoom)))
+	{
+		return false;
 	}
 	pcWindows = mcWindows.GetWindows();
 	uiWindow = pcWindows->GetFirst(uiRoom);

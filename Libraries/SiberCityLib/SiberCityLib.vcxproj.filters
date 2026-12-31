@@ -489,6 +489,9 @@
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Air</Filter>
     </ClCompile>
+    <ClCompile Include="CityWeather.cpp">
+      <Filter>Source\Air</Filter>
+    </ClCompile>
     <ClCompile Include="StreetAir.cpp">
       <Filter>Source\Air</Filter>
     </ClCompile>
@@ -1491,6 +1494,9 @@
       <Filter>Source\Air</Filter>
     </ClInclude>
     <ClInclude Include="CityWind.h">
+      <Filter>Source\Air</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWeather.h">
       <Filter>Source\Air</Filter>
     </ClInclude>
     <ClInclude Include="StreetAir.h">
