@@ -182,6 +182,33 @@ void TestChangingProps(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether another that changes is seen at a pixel too: just as near, as a tube beside a sign may be where the one ends and the other starts.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAnotherSeen(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, size uiChange, SInt32Vec2 sAt)
+{
+	SAreaPicture*	psShown;
+	CDepthPicture*	pcDepths;
+	SInt32Vec2		sOwn;
+	size			ui;
+
+	for (ui = 0; ui < pcChanges->NumChanges(); ui++)
+	{
+		psShown = pArea->GetShown(pcChanges->GetChange(ui)->uiShown);
+		pcDepths = pArea->GetDepths()->GetPicture(psShown->uiPicture);
+		sOwn.Init(sAt.x - psShown->sPlace.x, sAt.y - psShown->sPlace.y);
+		if ((ui != uiChange) && (sOwn.x >= 0) && (sOwn.y >= 0) && (sOwn.x < pcDepths->GetWidth()) && (sOwn.y < pcDepths->GetHeight()) &&
+			pArea->GetDepths()->IsSeen(psShown->uiPicture, psShown->sPlace.x, psShown->sPlace.y, psShown->iDepth, sOwn.x, sOwn.y))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many of the pixels that change and are seen aren't the colour of the frame that's shown, in a room's near walls too.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -213,7 +240,7 @@ static int32 CountWrongFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea)
 			{
 				sColour = *psPicture->asColours.Get((size)psChange->iFrame * psPicture->asPixels.NumElements() + uiPixel);
 				pArea->GetGlow()->Light(sAt.x, sAt.y, &sColour);
-				iWrong += (*auiColours.Get((size)sAt.y * pArea->GetWidth() + sAt.x) != (sColour & 0xffffff)) ? 1 : 0;		//KeepColours leaves their alphas out.
+				iWrong += ((*auiColours.Get((size)sAt.y * pArea->GetWidth() + sAt.x) != (sColour & 0xffffff)) && !IsAnotherSeen(pcChanges, pArea, ui, sAt)) ? 1 : 0;		//KeepColours leaves their alphas out.
 			}
 		}
 	}
@@ -446,7 +473,7 @@ void TestAreaDoors(bool bLift)
 		{
 			bOpen = bOpen || (cDoors.GetDoor(ui)->iOpen > 0);
 		}
-		if (iTick % 50 == 0)
+		if ((iTick % 50 == 0) || (bOpen && (iMostChanged <= 100)))
 		{
 			pArea->Draw();
 			iMostChanged = Greater(iMostChanged, CountChangedColours(pArea->GetImage(), &auiBefore));
@@ -566,7 +593,7 @@ static void TestAreaChangesLight(CCity* pcCity)
 				for (ui = 0; ui < pcGlow->NumLights(); ui++)
 				{
 					psPicture = cPictures.Get(pcGlow->GetLight(ui)->uiPicture);
-					if (psPicture->eChange == PC_Neon)
+					if ((psPicture != NULL) && (psPicture->eChange == PC_Neon))		//A lamp doesn't change.
 					{
 						pcGlow->SetFrame(ui, iFrame % (NEON_LETTERS + 1), psPicture);
 						iNeon += (iFrame == 1) ? 1 : 0;

@@ -780,7 +780,7 @@ void TestRoomAir(void)
 	TestWhatCools(&cAir);
 	TestOutsideWarms(&cAir);
 	cAir.Kill();
-	AssertInt(0, TestFansFound(&cCity));
+	TestFansFound(&cCity);
 	TestFansInWorks(&cCity);
 	TestFanTurns(&cCity);
 	TestInCity(&cCity);

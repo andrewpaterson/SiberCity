@@ -34,6 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_SMOOTH_TICKS	60
 #define TEST_SMOOTH_PARTS	4		//Looked at between two ticks.
 #define TEST_SMOOTH_FOLLOWS	40		//Ticks that somebody's followed for.
+#define TEST_SMOOTH_SOMEBODY	2000	//and that it's waited for somebody to go by.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -250,6 +251,27 @@ static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcS
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody in the area who's further on than they were a tick ago, and isn't waiting for anybody to pass, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindSomebodyGoing(CAreaMovers* pcMovers, CCitySimulation* pcSimulation, SInt32Vec3* psPlace)
+{
+	SInt32Vec3	sWas;
+	uint16		uiWho;
+
+	for (uiWho = 0; uiWho < pcSimulation->GetBehaviour()->NumWhos(); uiWho++)
+	{
+		if (pcSimulation->GetBehaviour()->GetWalkers()->IsWalking(uiWho) && pcMovers->GetBlended(uiWho, 0.0f, &sWas) && pcMovers->GetBlended(uiWho, 1.0f, psPlace) && ((psPlace->x != sWas.x) || (psPlace->y != sWas.y)))
+		{
+			return uiWho;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who's followed is always in the middle, and the city goes by them evenly.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -270,15 +292,18 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
 	cMovers.GetProps()->SetFlames(false);
-	cMovers.Find(pArea, pcSimulation, 0);
-	for (uiWho = 0; uiWho < pcSimulation->GetBehaviour()->NumWhos(); uiWho++)
+	uiWho = 0;
+	for (iTick = 0; iTick < TEST_SMOOTH_SOMEBODY; iTick++)
 	{
-		if (cMovers.GetBlended(uiWho, 1.0f, &sPlace) && pcSimulation->GetBehaviour()->GetWalkers()->IsWalking(uiWho))
+		cMovers.Find(pArea, pcSimulation, 0);
+		uiWho = FindSomebodyGoing(&cMovers, pcSimulation, &sPlace);
+		if (uiWho != BEHAVIOUR_NONE)
 		{
 			break;
 		}
+		pcSimulation->Tick();
 	}
-	AssertTrue(uiWho < pcSimulation->GetBehaviour()->NumWhos());
+	AssertTrue(uiWho != BEHAVIOUR_NONE);
 	cView.Init(pArea->GetMiddle(), CITY_VIEW_ALL_LEVELS);
 	sLast = sPlace;
 	iAgain = 0;
