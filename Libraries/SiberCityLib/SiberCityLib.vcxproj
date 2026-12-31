@@ -288,6 +288,8 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="SlipRoads.cpp" />
+    <ClCompile Include="LineDivider.cpp" />
     <ClCompile Include="WalkerRoadside.cpp" />
     <ClCompile Include="RoomsNow.cpp" />
     <ClCompile Include="PictureReader.cpp" />
@@ -481,6 +483,8 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="SlipRoads.h" />
+    <ClInclude Include="LineDivider.h" />
     <ClInclude Include="GivenLifts.h" />
     <ClInclude Include="RoomsNow.h" />
     <ClInclude Include="GroundFittings.h" />

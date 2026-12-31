@@ -28,6 +28,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/LinePlanner.h"
+#include "SiberCityLib/SlipRoads.h"
 #include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"

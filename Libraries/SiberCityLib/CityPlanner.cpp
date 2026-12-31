@@ -25,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "CityPlanner.h"
 #include "DealerPlaces.h"
+#include "LineDivider.h"
+#include "SlipRoads.h"
 #include "SlumDivider.h"
 #include "PrisonPlanner.h"
 #include "SlumPlanner.h"
@@ -159,7 +161,7 @@ void CCityPlanner::Init(CCityLayout* pcLayout, uint32 uiSeed, SCityLimits* psLim
 	macSuperblocks.Init();
 	masAcross.Init();
 	masDown.Init();
-	mcLines.Init(pcLayout, &mcRandom);
+	mcLines.Init(pcLayout);
 }
 
 
@@ -927,17 +929,19 @@ bool CCityPlanner::RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind)
 void CCityPlanner::PlanBlocks(void)
 {
 	CBlockDivider	cDivider;
+	CLineDivider	cLines;
 	CSlumDivider	cSlums;
 	size			ui;
 	uint16			uiLot;
 
 	cDivider.Init(mpcLayout, &mcRandom);
+	cLines.Init(mpcLayout, &mcRandom);
 	cSlums.Init(mpcLayout, &mcSlumRandom);
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
 		if (mpcLayout->GetBlocks()->Get(ui)->eLine != LK_None)
 		{
-			mcLines.Divide((uint16)ui);
+			cLines.Divide((uint16)ui);
 		}
 	}
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
@@ -957,6 +961,7 @@ void CCityPlanner::PlanBlocks(void)
 		}
 	}
 	cSlums.Kill();
+	cLines.Kill();
 	cDivider.Kill();
 }
 

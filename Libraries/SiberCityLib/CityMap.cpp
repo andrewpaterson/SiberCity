@@ -23,7 +23,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMap.h"
 #include "ColourPicture.h"
 #include "TableRows.h"
-#include "LinePlanner.h"
 
 
 struct SMapColour

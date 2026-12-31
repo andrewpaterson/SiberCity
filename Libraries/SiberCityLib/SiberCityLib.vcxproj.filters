@@ -216,10 +216,16 @@
     <ClCompile Include="LayoutDivider.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="LineDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="LinePlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="PrisonPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="SlipRoads.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="SlumDivider.cpp">
@@ -1076,10 +1082,16 @@
     <ClInclude Include="LayoutDivider.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="LineDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
     <ClInclude Include="LinePlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="PrisonPlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="SlipRoads.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="SlumDivider.h">

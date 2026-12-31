@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "LineBuilder.h"
 #include "LinePlanner.h"
+#include "SlipRoads.h"
 #include "GroundMaker.h"
 #include "StreetBuilder.h"
 #include "FootPaths.h"

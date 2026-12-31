@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "City.h"
 #include "GroundMaker.h"
-#include "LinePlanner.h"
+#include "SlipRoads.h"
 #include "VehicleColours.h"
 #include "CityChance.h"
 #include "CityTraffic.h"
