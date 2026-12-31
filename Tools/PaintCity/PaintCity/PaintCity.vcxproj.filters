@@ -312,6 +312,9 @@
     <ClCompile Include="TurfPaints.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="TurfBlades.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PropPainter.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -642,6 +645,9 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="TurfPaints.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="TurfBlades.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropPaintings.h">

@@ -204,6 +204,7 @@
     <ClCompile Include="TreePaints.cpp" />
     <ClCompile Include="TreeShaper.cpp" />
     <ClCompile Include="TurfPaints.cpp" />
+    <ClCompile Include="TurfBlades.cpp" />
     <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
@@ -310,6 +311,7 @@
     <ClInclude Include="TreePaints.h" />
     <ClInclude Include="TreeShaper.h" />
     <ClInclude Include="TurfPaints.h" />
+    <ClInclude Include="TurfBlades.h" />
     <ClInclude Include="ArmouredVan.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />

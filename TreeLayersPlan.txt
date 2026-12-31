@@ -1,7 +1,7 @@
-Status: in progress 2026-12-31. Steps 1 to 17 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds and saplings. So is 22, every tree
-younger and in three sizes. 18 to 20, grass, and 21, two more trees, are planned
-Next: step 18, once the user says so
-Waiting on the user: a go-ahead for steps 18 to 21
+Status: in progress 2026-12-31. Steps 1 to 19 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings and the grass on the ground. So is 22,
+every tree younger and in three sizes. 20, the banks' grass, and 21, two more trees, are planned
+Next: the two plant faults under Not done, and then step 20, once the user says so
+Waiting on the user: a go-ahead for steps 20 and 21
 
 SiberCity: trees in layers that blow in the wind
 ================================================
@@ -120,15 +120,21 @@ them. What's below has one picture and stands still. With no wind each must be a
    a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
    b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be
       used in layers, as it only makes layers for what it grows.
-   THE FILMS ARE MADE, 31 December 2026, and the user hasn't chosen yet. They're in ~/tmp/tree-builder/Grass, of a green lawn and of a dry one with bare earth, each
+   DONE, 31 December 2026: the user chose b, leaning blades. The films came first. They're in ~/tmp/tree-builder/Grass, of a green lawn and of a dry one with bare earth, each
    both ways, and as it is now beside both. Nothing is in the game. The program that made them, over frames of the city, is in there too.
    - The game's own gusts are some 75 metres long, so a whole lawn goes up and down with one. Bands a few metres long are added, that roll along with the wind.
    - Blades are found in a slab as what's lighter or darker than its plain colour. Each leans from its own foot, in 6 steps, and what's under it is that colour.
    - Many lawns are in yards with hardly any wind, 1.8 metres a second for the middle one, so their grass will hardly move.
-19. The grass on the ground: all six slabs, which are grass, flowered, patchy, worn patchy, dry and worn dry.
-   - A ground's picture is made once and kept with its slab in it, so moving grass goes over it in each frame, only where grass is what's seen.
-   - Bare earth in a patchy slab stays still. PaintCity's DrawTurf knows which pixels those are, and has to write it down.
-   - The wind is asked for by clump or coarser, and not by pixel. Slabs next to each other have to move as one lawn, with no seam.
+19. The grass on the ground: all six slabs, which are grass, flowered, patchy, worn patchy, dry and worn dry. BUILT 31 December 2026.
+   - A slab's picture is the ground without its blades. They're in a sheet beside it, "grass slab blades.png", where each pixel also says where its blade's foot is.
+     "PaintCity grounds grass" makes both (TurfBlades), and CGroundBlades reads them. A blade is a slab's if its foot is on the slab, on grass and not on bare earth.
+   - CAreaGrass draws the blades from their feet, right after the ground that they grow on. The areas' pictures are drawn from the back, so a blade goes over whatever is behind it, and
+     what's nearer goes over the blade. It's as near as its foot, so it can go over somebody's shoe.
+   - "Grass blades need to extend (visually) over the pavement behind them" (the user). Where the same grass doesn't go on at the back there's a row more of blades along the edge, taken from the
+     slab's own lighter ones, or too few stood there to hide the straight line.
+   - The wind is asked for every 3 game cells, and a blade has some of the four places round it, so there's no seam. Small gusts of 4 and 2 metres roll along with the wind.
+   - Leaning 8,425 blades takes 0.3 ms on one thread at 1920 by 1080, and drawing them no more than what two runs differ by.
+   - TestAreaGrass tests it. The game's own films are in ~/tmp/tree-builder/Grass too.
 20. The banks, green and dry: straight ones, corners, nooks and what fills them. They're props with pictures of their own, so they need the same map of
    what's grass. Steps and paths stay still. Then everything that sways is timed together, beside the trees' 0.7 ms of a
    frame.
@@ -183,15 +189,14 @@ Decided
   included (the user, 2026-12-31).
 - They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).
 
-To decide
----------
-- Which way the grass moves, a or b, after step 18's film.
-
 Not done
 --------
 - Repainting the grasses, as step 11 did the trees. The bushes were in step 22.
-- Moving the grass: steps 18 to 20.
+- Moving the banks' grass: step 20.
 - Three faults of ProceduralLib's plants, found when it was cleaned up (BigClassesPlan.txt has them too). Each changes pictures, so they wait until then:
   - The hydrangea can have bare stalks: AddStalks makes one for every flower, but AddFlowers leaves some flowers out at the limit of faces.
+    The user, 31 December 2026: a flower that's left out takes its stalk with it. To build after the grass.
   - CMeshGrown's Grow keeps its last growth when only the surroundings are new. TreeBuilder isn't touched by it, as it makes a new generator each time.
-  - Spinifex's leaves should be 0.014 wide and feather grass's 0.012, but 0.02 is the least allowed, so that's what is drawn.
+    The user, 31 December 2026: new surroundings make it grow again. To build after the grass.
+  - Spinifex's leaves and feather grass's stay 0.02 wide, the least allowed, though the real ones are 0.014 and 0.012 (the user, 31 December 2026). Their comments in
+    PlantKinds.cpp are to say that it's on purpose.

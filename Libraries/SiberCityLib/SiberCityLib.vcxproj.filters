@@ -240,6 +240,9 @@
     <ClCompile Include="GroundFittings.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="GroundBlades.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="GroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
@@ -933,6 +936,9 @@
     <ClCompile Include="AreaGlow.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaGrass.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaMarks.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1233,6 +1239,9 @@
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="GroundFittings.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundBlades.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="GroundMaker.h">
@@ -1857,6 +1866,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaGlow.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaGrass.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaMarks.h">

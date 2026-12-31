@@ -39,6 +39,14 @@ struct SAreaItem
 };
 
 
+//What grows on what's shown on an area, and is drawn right after its picture.  Threads draw it, and only read it.
+class CAreaGrowing
+{
+public:
+	virtual void	DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth, size uiGrowing) = 0;	//The picture's place and depth.
+};
+
+
 //How one of the things shown on an area looks now.
 struct SAreaLook
 {
@@ -47,6 +55,8 @@ struct SAreaLook
 	SInt32Vec2		sInstead;	//where that is from its picture's place,
 	int32			iInstead;	//and how much nearer the corner of its depths is.
 	bool			bNearer;	//It's only drawn where it isn't behind what's there, as it's more than one game cell's.
+	CAreaGrowing*	pcGrowing;	//What grows on it, or NULL,
+	size			uiGrowing;	//and which of that's.
 };
 
 

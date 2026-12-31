@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Grounds.h"
 #include "PythonMath.h"
 #include "Sheet.h"
+#include "TurfBlades.h"
 #include "TurfPaints.h"
 
 
@@ -50,17 +51,18 @@ struct SGrassSlab
 	float64		fBare;		//How much of it is earth.
 	ETurf		eTurf;
 	int32		iFlowers;	//Kinds of them.
+	int32		iLong;		//The rows of its longest blades.
 };
 
 
 static const SGrassSlab	gasGrass[] =
 {
-	{"grass",				1,	{36, 66, 50, false},	0,		TF_Short,	0},
-	{"flowered grass",		2,	{37, 68, 50, false},	0,		TF_Tufted,	2},
-	{"patchy grass",		3,	{46, 64, 46, false},	.42,	TF_Short,	0},
-	{"worn patchy grass",	4,	{48, 62, 45, false},	.52,	TF_Tufted,	0},
-	{"dry grass",			5,	{68, 66, 44, false},	.36,	TF_Dry,		0},
-	{"worn dry grass",		6,	{66, 62, 44, false},	.5,		TF_Dry,		0},
+	{"grass",				1,	{36, 66, 50, false},	0,		TF_Short,	0,	13},
+	{"flowered grass",		2,	{37, 68, 50, false},	0,		TF_Tufted,	2,	22},
+	{"patchy grass",		3,	{46, 64, 46, false},	.42,	TF_Short,	0,	13},
+	{"worn patchy grass",	4,	{48, 62, 45, false},	.52,	TF_Tufted,	0,	22},
+	{"dry grass",			5,	{68, 66, 44, false},	.36,	TF_Dry,		0,	18},
+	{"worn dry grass",		6,	{66, 62, 44, false},	.5,		TF_Dry,		0,	18},
 };
 
 
@@ -100,10 +102,12 @@ public:
 };
 
 
-//Whether what's at a pixel of a slab is grass, and how near its edge that is: 0 to 1.
+//Whether what's at a pixel of a slab is grass, how light it is, and how far in from the slab's edge: 0 to 1.
 struct SGrassPlace
 {
 	float64	fIn;
+	float64	fLight;
+	float64	fEarth;		//Less where it's barer.
 	bool	bGreen;
 };
 
@@ -169,20 +173,38 @@ static SPaint Lit(const SPaint& sPaint, float64 f)
 //////////////////////////////////////////////////////////////////////////
 //
 // What's different from place to place fades out towards the slab's edges, but for the blades, so any can be laid beside
-// any other, mirrored or not. Its corners have what's laid next to it: the same as its own nearest.
+// any other, mirrored or not.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawTurf(CSheet* pcSheet, const SGrassSlab* psSlab, const CTurf* pcTurf, const CTurf* pcEarth)
+static void FindGrassPlace(SGrassPlace* psDest, const SGrassSlab* psSlab, const CNoiseField* acFields, int32 x, int32 y)
+{
+	float64	fAcross;
+	float64	fDown;
+	float64	u;
+	float64	v;
+
+	fAcross = (x + .5 - SLAB_WIDE / 2) / 40;
+	fDown = (y + .5) / 20;
+	u = PyLesser(2.999, PyGreater(0, (fAcross + fDown) / 2));
+	v = PyLesser(2.999, PyGreater(0, (fDown - fAcross) / 2));
+	psDest->fIn = PyLesser(1, PyLesser(PyLesser(u, v), PyLesser(3 - u, 3 - v)) / .45);
+	psDest->fLight = .9 + (.24 * (acFields[1].Get(u, v) - .5) + .3 * (acFields[0].Get(u, v) - .5)) * psDest->fIn;
+	psDest->fEarth = acFields[0].Get(v, u) * .7 + acFields[1].Get(v, u) * .3 + .12 * (acFields[2].Get(u, v) - .5);
+	psDest->bGreen = !((psDest->fIn > .25) && (psDest->fEarth < psSlab->fBare * psDest->fIn));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ground without its blades, which are found in pcBlades. Its corners have what's laid next to it: the same as its own nearest.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawTurf(CSheet* pcSheet, CTurfBlades* pcBlades, const SGrassSlab* psSlab, const CTurf* pcTurf, const CTurf* pcEarth)
 {
 	CNoiseField*	acFields;		//Big, small and fine.
+	SBladePlace*	psBlade;
 	SGrassPlace		sPlace;
 	SPaint			sPaint;
-	float64			fAcross;
-	float64			fDown;
-	float64			fLight;
-	float64			fEarth;
-	float64			u;
-	float64			v;
 	int32			x;
 	int32			y;
 
@@ -190,24 +212,26 @@ static void DrawTurf(CSheet* pcSheet, const SGrassSlab* psSlab, const CTurf* pcT
 	acFields[0].Init(psSlab->uiSeed, .9);
 	acFields[1].Init(psSlab->uiSeed + 1, .3);
 	acFields[2].Init(psSlab->uiSeed + 2, .1);
+	for (y = -BLADES_ABOVE; y < SLAB_HIGH; y++)
+	{
+		for (x = -BLADES_BESIDE; x < SLAB_WIDE + BLADES_BESIDE; x++)
+		{
+			FindGrassPlace(&sPlace, psSlab, acFields, x, y);
+			psBlade = pcBlades->Get(x, y);
+			psBlade->bGreen = sPlace.bGreen;
+			psBlade->sPlain = Lit(psSlab->sColour, sPlace.fLight);
+			psBlade->sPainted = pcTurf->Lay(psBlade->sPlain, x, y);
+		}
+	}
+	pcBlades->Find();
 	for (y = 0; y < SLAB_HIGH; y++)
 	{
 		for (x = 0; x < SLAB_WIDE; x++)
 		{
-			fAcross = (x + .5 - SLAB_WIDE / 2) / 40;
-			fDown = (y + .5) / 20;
-			u = PyLesser(2.999, PyGreater(0, (fAcross + fDown) / 2));
-			v = PyLesser(2.999, PyGreater(0, (fDown - fAcross) / 2));
-			sPlace.fIn = PyLesser(1, PyLesser(PyLesser(u, v), PyLesser(3 - u, 3 - v)) / .45);
-			fLight = .9 + (.24 * (acFields[1].Get(u, v) - .5) + .3 * (acFields[0].Get(u, v) - .5)) * sPlace.fIn;
-			fEarth = acFields[0].Get(v, u) * .7 + acFields[1].Get(v, u) * .3 + .12 * (acFields[2].Get(u, v) - .5);
-			sPlace.bGreen = !((sPlace.fIn > .25) && (fEarth < psSlab->fBare * sPlace.fIn));
+			FindGrassPlace(&sPlace, psSlab, acFields, x, y);
 			sPaint = psSlab->sColour;
-			if (!sPlace.bGreen)
-			{
-				sPaint = (fEarth < psSlab->fBare * sPlace.fIn - .05) ? gsEarth : Rgb((sPaint.r + gsEarth.r) / 2, (sPaint.g + gsEarth.g) / 2, (sPaint.b + gsEarth.b) / 2);
-			}
-			pcSheet->SetPaint(x, y, (sPlace.bGreen ? pcTurf : pcEarth)->Lay(Lit(sPaint, fLight), x, y));
+			sPaint = (sPlace.fEarth < psSlab->fBare * sPlace.fIn - .05) ? gsEarth : Rgb((sPaint.r + gsEarth.r) / 2, (sPaint.g + gsEarth.g) / 2, (sPaint.b + gsEarth.b) / 2);
+			pcSheet->SetPaint(x, y, sPlace.bGreen ? pcBlades->GetGround(x, y) : pcEarth->Lay(Lit(sPaint, sPlace.fLight), x, y));
 		}
 	}
 	free(acFields);
@@ -218,7 +242,7 @@ static void DrawTurf(CSheet* pcSheet, const SGrassSlab* psSlab, const CTurf* pcT
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawFlowers(CSheet* pcSheet, const SPaint& sPaint, CPythonRandom* pcRandom)
+static void AddFlowers(CTurfBlades* pcBlades, const SPaint& sPaint, CPythonRandom* pcRandom)
 {
 	int32	i;
 	int32	x;
@@ -230,7 +254,7 @@ static void DrawFlowers(CSheet* pcSheet, const SPaint& sPaint, CPythonRandom* pc
 		y = pcRandom->Range(12, SLAB_HIGH - 12);
 		if (abs(x - SLAB_WIDE / 2) / 40.0 + abs(y - SLAB_HIGH / 2) / 20.0 < 2.6)
 		{
-			pcSheet->SetPaint(x, y, sPaint);
+			pcBlades->AddFlower(x, y, sPaint);
 		}
 	}
 }
@@ -240,13 +264,17 @@ static void DrawFlowers(CSheet* pcSheet, const SPaint& sPaint, CPythonRandom* pc
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static void GetSlabFileName(CChars* pszDest, const char* szName, const char* szEnd)
+{
+	pszDest->Init(PICTURES_FOLDER "Grounds/");
+	pszDest->Append(szName)->Append(szEnd);
+}
 static bool SaveSlab(CSheet* pcSheet, const char* szName)
 {
 	CChars	szFile;
 	bool	bResult;
 
-	szFile.Init(PICTURES_FOLDER "Grounds/");
-	szFile.Append(szName)->Append(" slab.png");
+	GetSlabFileName(&szFile, szName, " slab.png");
 	bResult = pcSheet->SaveChanged(szFile.Text());
 	szFile.Kill();
 	return bResult;
@@ -262,7 +290,9 @@ bool DrawGrass(int iArguments, char** aszArguments)
 	CPythonRandom	cRandom;
 	CTurf			cTurf;
 	CTurf			cEarth;
+	CTurfBlades		cBlades;
 	CSheet			cSheet;
+	CChars			szFile;
 	bool			bResult;
 	size			ui;
 	int32			i;
@@ -277,12 +307,16 @@ bool DrawGrass(int iArguments, char** aszArguments)
 		}
 		cRandom.Init(gasGrass[ui].uiSeed);
 		cSheet.Init(SLAB_WIDE, SLAB_HIGH);
-		DrawTurf(&cSheet, &gasGrass[ui], &cTurf, &cEarth);
+		cBlades.Init(gasGrass[ui].iLong);
+		DrawTurf(&cSheet, &cBlades, &gasGrass[ui], &cTurf, &cEarth);
 		for (i = 0; i < gasGrass[ui].iFlowers; i++)
 		{
-			DrawFlowers(&cSheet, gasFlowers[i], &cRandom);
+			AddFlowers(&cBlades, gasFlowers[i], &cRandom);
 		}
-		bResult = SaveSlab(&cSheet, gasGrass[ui].szName) && bResult;
+		GetSlabFileName(&szFile, gasGrass[ui].szName, " slab" BLADES_NAME ".png");
+		bResult = SaveSlab(&cSheet, gasGrass[ui].szName) && cBlades.Save(szFile.Text());
+		szFile.Kill();
+		cBlades.Kill();
 		cSheet.Kill();
 		cRandom.Kill();
 		cTurf.Kill();

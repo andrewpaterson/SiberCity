@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Pointer.h"
 #include "SupportLib/ColourFormat.h"
 #include "AreaDrawer.h"
+#include "AreaGrass.h"
 #include "AreaSteps.h"
 #include "PictureStore.h"
 
@@ -66,7 +67,8 @@ protected:
 	Ptr<CImage>			mpImage;
 	CAreaDepths			mcDepths;		//Not an object, nor is
 	CAreaGlow			mcGlow;			//the signs' light, nor
-	CAreaDrawer			mcDrawer;		//what draws both of them and the image.
+	CAreaDrawer			mcDrawer;		//what draws both of them and the image,
+	CAreaGrass			mcGrass;		//nor the grass on its ground.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
@@ -99,6 +101,7 @@ public:
 	CAreaDrawer*	GetDrawer(void);
 	CAreaDepths*	GetDepths(void);
 	CAreaGlow*		GetGlow(void);
+	CAreaGrass*		GetGrass(void);
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);

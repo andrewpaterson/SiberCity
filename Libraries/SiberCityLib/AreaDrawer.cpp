@@ -325,6 +325,8 @@ void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDept
 	sLook.sInstead.Init(0, 0);
 	sLook.iInstead = 0;
 	sLook.bNearer = false;
+	sLook.pcGrowing = NULL;
+	sLook.uiGrowing = 0;
 	while (masLooks.NumElements() <= uiShown)
 	{
 		masLooks.Add(&sLook);
@@ -475,6 +477,10 @@ void CAreaDrawer::DrawBand(int32 iBand)
 		else
 		{
 			psItem->pcPicture->DrawRows(&sRows, psItem->sPlace, psItem->iDepth, psLook->uiLook);
+		}
+		if (psLook->pcGrowing != NULL)
+		{
+			psLook->pcGrowing->DrawRows(&sRows, psItem->sPlace, psItem->iDepth, psLook->uiGrowing);
 		}
 	}
 	mpcGlow->MakeRows(mpcDepths, sRows.iTop, sRows.iEnd);

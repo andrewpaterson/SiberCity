@@ -60,6 +60,9 @@
     <ClCompile Include="TestAreaDrawer.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestAreaGrass.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestAreaEnlarger.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

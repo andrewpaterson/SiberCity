@@ -31,6 +31,7 @@
     <ClCompile Include="AreaDrawer.cpp" />
     <ClCompile Include="AreaEnlarger.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
+    <ClCompile Include="AreaGrass.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="AreaSteps.cpp" />
     <ClCompile Include="BelongingsCard.cpp" />
@@ -252,6 +253,7 @@
     <ClCompile Include="CityTrees.cpp" />
     <ClCompile Include="CityWayTimes.cpp" />
     <ClCompile Include="GroundFittings.cpp" />
+    <ClCompile Include="GroundBlades.cpp" />
     <ClCompile Include="OpenGround.cpp" />
     <ClCompile Include="PropGroups.cpp" />
     <ClCompile Include="PropPictures.cpp" />
@@ -360,6 +362,7 @@
     <ClInclude Include="AreaDrawer.h" />
     <ClInclude Include="AreaEnlarger.h" />
     <ClInclude Include="AreaGlow.h" />
+    <ClInclude Include="AreaGrass.h" />
     <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="AreaSteps.h" />
     <ClInclude Include="BelongingsCard.h" />
@@ -616,6 +619,7 @@
     <ClInclude Include="GivenLifts.h" />
     <ClInclude Include="RoomsNow.h" />
     <ClInclude Include="GroundFittings.h" />
+    <ClInclude Include="GroundBlades.h" />
     <ClInclude Include="OpenGround.h" />
     <ClInclude Include="PropGroups.h" />
     <ClInclude Include="PropPictures.h" />

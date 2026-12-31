@@ -125,6 +125,7 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 	mcFans.Choose(pArea, pcPeople->GetFans(), pcPeople->GetTicks());
 	mcAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pcSimulation->GetTraffic());
 	mcSways.Choose(pArea, &mcAir, iMilliseconds, pcSimulation->GetThreads());
+	pArea->GetGrass()->Lean(&mcAir, iMilliseconds, pcSimulation->GetThreads());
 	mcMovers.Blend(pArea, fPart);
 	mcMarks.Find(pArea, pcSimulation, &mcMovers);
 	mcPanes.Choose(pcSimulation, iStep, &mcMarks, &mcMarks);

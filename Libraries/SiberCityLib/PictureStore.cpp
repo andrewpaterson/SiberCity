@@ -46,6 +46,7 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	masPictures.AddNum(pcList->NumPictures());
 	mcFacades.Init(szDirectory);
 	mcSlabs.Init(GetDirectory());
+	mcBlades.Init((mcSlabs.NumParts() != 0) ? GetDirectory() : NULL);
 	masMade.Init();
 	mcMadeIndices.Init();
 	mauiParts.Init();
@@ -312,6 +313,7 @@ bool CPictureStore::IsProp(size uiPicture) { return (uiPicture >= NumPatternPict
 SPropPicture* CPictureStore::GetProp(size uiPicture) { return IsProp(uiPicture) ? mcProps.Get(uiPicture - NumPatternPictures()) : NULL; }	//NULL for one that isn't a prop's.
 bool CPictureStore::HasSlab(size uiPicture) { return (uiPicture >= GetFirstMade()) && (GetMade(uiPicture)->uiSlab != 0); }
 bool CPictureStore::HasLitSlab(size uiPicture) { return HasSlab(uiPicture) && IsLitGlass(*mauiSlabKinds.Get(GetListed(uiPicture))); }
+bool CPictureStore::HasBlades(size uiPicture) { return HasSlab(uiPicture) && !IsPart(uiPicture) && (mcBlades.NumBlades(GetMade(uiPicture)->uiSlab - 1) != 0); }
 bool CPictureStore::IsPart(size uiPicture) { return (uiPicture >= GetFirstMade()) && (GetMade(uiPicture)->uiPart != RP_Max); }
 size CPictureStore::GetListed(size uiPicture) { return (uiPicture >= GetFirstMade()) ? GetMade(uiPicture)->uiPicture : uiPicture; }
 uint8 CPictureStore::GetLook(size uiPicture) { return (uiPicture >= GetFirstMade()) ? GetMade(uiPicture)->uiLook : LOOK_NONE; }
@@ -335,6 +337,7 @@ void CPictureStore::Kill(void)
 	mauiParts.Kill();
 	mcMadeIndices.Kill();
 	masMade.Kill();
+	mcBlades.Kill();
 	mcSlabs.Kill();
 	mcFacades.Kill();
 	mszProblems.Kill();
@@ -806,6 +809,8 @@ void CPictureStore::DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, i
 CCityGrid* CPictureStore::GetGrid(void) { return mpcGrid; }
 CPictureList* CPictureStore::GetList(void) { return mpcList; }
 CFacades* CPictureStore::GetFacades(void) { return &mcFacades; }
+CGroundBlades* CPictureStore::GetBlades(void) { return &mcBlades; }
+const ARGB32* CPictureStore::GetSlabPart(size uiPart) { return mcSlabs.Get(uiPart); }
 CPicturePainting* CPictureStore::GetPainting(void) { return &mcPainting; }
 CPictureWalls* CPictureStore::GetWalls(void) { return &mcWalls; }
 

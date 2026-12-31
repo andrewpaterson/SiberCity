@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __PICTURE_STORE_H__
 #include "Facades.h"
 #include "ColourPicture.h"
+#include "GroundBlades.h"
 #include "GroundSlabs.h"
 #include "Guide.h"
 #include "PictureList.h"
@@ -74,6 +75,7 @@ protected:
 	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has and then as masMade.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CGroundSlabs						mcSlabs;
+	CGroundBlades						mcBlades;
 	CArrayTemplate<SMadePicture>		masMade;
 	CHashMapTemplate<uint64, uint32>	mcMadeIndices;	//By GetMadeKey.
 	CArrayTemplate<uint8>				mauiParts;		//Of each of the list's, a bit for each ERoomPart it has.
@@ -114,6 +116,7 @@ public:
 	bool				HasYellowLine(size uiPicture);
 	bool				HasSlab(size uiPicture);
 	bool				HasLitSlab(size uiPicture);
+	bool				HasBlades(size uiPicture);
 
 	bool				FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	bool				FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
@@ -130,6 +133,8 @@ public:
 	CCityGrid*			GetGrid(void);
 	CPictureList*		GetList(void);
 	CFacades*			GetFacades(void);
+	CGroundBlades*		GetBlades(void);
+	const ARGB32*		GetSlabPart(size uiPart);
 	const char*			GetDirectory(void);
 	CPicturePainting*	GetPainting(void);
 	CPictureWalls*		GetWalls(void);

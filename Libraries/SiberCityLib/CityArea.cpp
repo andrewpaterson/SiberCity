@@ -50,6 +50,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mcGlow.Init(pcStore, mpcGrid->GetPropTable(), iWidth, iHeight);
 	mcSteps.Init();
 	mcDrawer.Init(pcStore, &mcDepths, &mcGlow, pcThreads, eOrder == CCO_BGR);
+	mcGrass.Init(pcGrid, pcStore);
 	masShown.Init();
 	mpImage = MakeColourImage(LT_Transient, iWidth, iHeight, eOrder == CCO_BGR);
 	mpImage->Black();
@@ -75,6 +76,7 @@ void CCityArea::Class(void)
 	U_Unknown(CAreaGlow, mcGlow);
 	U_Unknown(CAreaSteps, mcSteps);
 	U_Unknown(CAreaDrawer, mcDrawer);
+	U_Unknown(CAreaGrass, mcGrass);
 	U_Unknown(CArrayTemplate<SAreaPicture>, masShown);
 }
 
@@ -86,6 +88,7 @@ void CCityArea::Class(void)
 void CCityArea::Free(void)
 {
 	masShown.Kill();
+	mcGrass.Kill();
 	mcSteps.Kill();
 	mcDrawer.Kill();
 	mcGlow.Kill();
@@ -152,6 +155,7 @@ size CCityArea::NumDrawn(void) { return mcDrawer.NumItems(); }
 CAreaDrawer* CCityArea::GetDrawer(void) { return &mcDrawer; }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
 CAreaGlow* CCityArea::GetGlow(void) { return &mcGlow; }
+CAreaGrass* CCityArea::GetGrass(void) { return &mcGrass; }
 size CCityArea::NumShown(void) const { return masShown.NumElements(); }
 SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); }
 
@@ -244,12 +248,14 @@ void CCityArea::AddPicture(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int3
 	{
 		mcDrawer.Add(uiPicture, uiWhole, sPlace, iDepth, masShown.NumElements());
 		AddShown(uiPicture, uiWhole, sPlace, iDepth, sCell);
+		mcGrass.Add(uiPicture, masShown.NumElements() - 1, SInt32Vec2(sCell.x, sCell.y), &mcDrawer);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Or some of the grass on it can be.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
@@ -257,7 +263,7 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 	SInt32Vec2	sSize;
 
 	sSize = mpcStore->GetSize(uiPicture);
-	return (sPlace.y < GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < GetWidth()) && (sPlace.x + sSize.x > 0);
+	return (sPlace.y < GetHeight() + (mpcStore->HasBlades(uiPicture) ? BLADES_PAST : 0)) && (sPlace.y + sSize.y > 0) && (sPlace.x < GetWidth()) && (sPlace.x + sSize.x > 0);
 }
 
 
@@ -884,6 +890,7 @@ void CCityArea::Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, in
 	mcGlow.Clear();
 	masShown.ReInit();
 	mcDrawer.Clear();
+	mcGrass.Clear();
 	for (y = Greater(0, sMiddle.y - (iUp + iAcross) / 2); y <= Lesser(mpcGrid->GetDepth() - 1, sMiddle.y + (iDown + iAcross) / 2); y++)
 	{
 		for (x = Greater(0, sMiddle.x + (y - sMiddle.y) - iAcross); x <= Lesser(mpcGrid->GetWidth() - 1, sMiddle.x + (y - sMiddle.y) + iAcross); x++)
@@ -892,6 +899,7 @@ void CCityArea::Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, in
 		}
 	}
 	mcDrawer.MakeWanted();
+	mcGrass.FindWinds();
 }
 
 
