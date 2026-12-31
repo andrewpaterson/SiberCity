@@ -392,7 +392,7 @@ void CCityBehaviour::TakeOver(uint16 uiWho, uint16 uiArea)
 	if (iPaid < iPrice)
 	{
 		MoveLoan(uiBank, iPaid - iPrice);
-		psBook->iLoan = (iPrice - iPaid) / 100 * (100 + HOME_INTEREST);
+		psBook->iLoan = (iPrice - iPaid) * (100 + HOME_INTEREST) / 100;
 		psBook->uiLoanWeek = (uint16)(psBook->iLoan / HOME_LOAN_WEEKS + 1);
 	}
 	psBook->uiShut = 0;
