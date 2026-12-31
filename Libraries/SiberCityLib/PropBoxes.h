@@ -41,6 +41,7 @@ struct SBoxedThing
 	int32			iDeep;
 	const char*		szName;
 	bool			bSided = false;		//It has a picture for each turn, though its cells are the same in some: its front isn't its back.
+	uint16			uiShape = PR_Max;	//The thing whose boxes it has too, or PR_Max for its own.
 };
 
 

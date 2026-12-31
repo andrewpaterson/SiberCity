@@ -21,6 +21,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
+#include "GrownPlants.h"
 #include "PlantLayers.h"
 #include "PlantPictures.h"
 #include "TextFiles.h"
@@ -43,7 +44,7 @@ static void PutEdge(CSheet* pcWhole, CSheet* pcSheet, SSwayPlace* psPlace)
 	int32	i;
 
 	iWide = pcWhole->GetWidth() / SWAY_TURNS;
-	iFrom = psPlace->iTurn * SWAY_SHEET + psPlace->sSheet.x;
+	iFrom = psPlace->iTurn * (pcSheet->GetWidth() / SWAY_TURNS) + psPlace->sSheet.x;
 	for (y = 0; y < psPlace->sSize.y; y++)
 	{
 		for (x = 0; x < psPlace->sSize.x; x++)
@@ -78,7 +79,7 @@ static void PutLayer(CSheet* pcWhole, CSheet* pcSheet, SSwayPlace* psPlace)
 	int32	y;
 
 	iTo = psPlace->iTurn * (pcWhole->GetWidth() / SWAY_TURNS) + psPlace->sPlace.x;
-	iFrom = psPlace->iTurn * SWAY_SHEET + psPlace->sSheet.x;
+	iFrom = psPlace->iTurn * (pcSheet->GetWidth() / SWAY_TURNS) + psPlace->sSheet.x;
 	for (y = 0; y < psPlace->sSize.y; y++)
 	{
 		for (x = 0; x < psPlace->sSize.x; x++)
@@ -185,6 +186,7 @@ void CPlantLayers::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 bool CPlantLayers::Repaint(const char* szName, const char* szTree)
 {
+	const SGrownTree*	psTree;
 	const STreePaint*	psPaint;
 	int32				iHealth;
 	CTreePainter		cPainter;
@@ -192,7 +194,8 @@ bool CPlantLayers::Repaint(const char* szName, const char* szTree)
 	CChars				szFile;
 	bool				bResult;
 
-	psPaint = GetTreePaint(szTree);
+	psTree = FindGrownTree(szTree);
+	psPaint = (psTree != NULL) ? GetTreePaint(psTree->szName) : NULL;
 	iHealth = GetTreeHealth(szName);
 	if ((psPaint == NULL) || (iHealth < 0))
 	{
@@ -246,7 +249,7 @@ void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround
 		sPlace = *mcPainted.Get(iTurn, i);
 		sPlace.sCorner = sCorner;
 		mcPlaces.Add(&sPlace);
-		iLeft = iTurn * SWAY_SHEET + sPlace.sSheet.x;
+		iLeft = iTurn * (mcSheet.GetWidth() / SWAY_TURNS) + sPlace.sSheet.x;
 		for (y = sPlace.sSheet.y; y < sPlace.sSheet.y + sPlace.sSize.y; y++)
 		{
 			for (x = iLeft; x < iLeft + sPlace.sSize.x; x++)
@@ -267,12 +270,13 @@ void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's behind all the others, and as low on the turn's part of the sheet as there's room, and then as far left.
+// It's behind all the others, and as low on the turn's part of the sheet as there's room, and then as far left.  The sheet's made wider if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround)
 {
 	SSwayPlace	sPlace;
+	int32			iSheetWide;
 	int32			iLeft;
 	int32			iTop;
 	int32			iRight;
@@ -284,6 +288,7 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 	{
 		return;
 	}
+	iSheetWide = mcSheet.GetWidth() / SWAY_TURNS;
 	sPlace.iTurn = iTurn;
 	sPlace.iLayer = SWAY_STILL;
 	sPlace.iDepth = mcPainted.Get(iTurn, 0)->iDepth;
@@ -299,11 +304,17 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 	while (!HasRoom(&sPlace) && (sPlace.sSheet.y > 0))
 	{
 		sPlace.sSheet.x++;
-		if (sPlace.sSheet.x + sPlace.sSize.x > SWAY_SHEET)
+		if (sPlace.sSheet.x + sPlace.sSize.x > iSheetWide)
 		{
 			sPlace.sSheet.x = 0;
 			sPlace.sSheet.y--;
 		}
+	}
+	if (!HasRoom(&sPlace) && (iSheetWide < SWAY_SHEET_WIDEST))
+	{
+		sPlace.sSheet.Init(iSheetWide, 0);
+		WidenSheet();
+		iSheetWide += SWAY_SHEET;
 	}
 	mbAll = HasRoom(&sPlace) && mbAll;
 	mcPlaces.Add(&sPlace);
@@ -313,10 +324,46 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 		{
 			if (pcGround->IsSeen(x, y))
 			{
-				mcSheet.SetPaint(iTurn * SWAY_SHEET + sPlace.sSheet.x + x - iLeft, sPlace.sSheet.y + y - iTop, pcGround->Get(x, y)->sColour);
+				mcSheet.SetPaint(iTurn * iSheetWide + sPlace.sSheet.x + x - iLeft, sPlace.sSheet.y + y - iTop, pcGround->Get(x, y)->sColour);
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By SWAY_SHEET for each turn, at its right.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantLayers::WidenSheet(void)
+{
+	CSheet	cNarrow;
+	int32	iNarrow;
+	int32	iWide;
+	int32	x;
+	int32	y;
+
+	iNarrow = mcSheet.GetWidth() / SWAY_TURNS;
+	iWide = iNarrow + SWAY_SHEET;
+	cNarrow.Init(iNarrow * SWAY_TURNS, SWAY_SHEET);
+	for (y = 0; y < SWAY_SHEET; y++)
+	{
+		for (x = 0; x < iNarrow * SWAY_TURNS; x++)
+		{
+			cNarrow.Set(x, y, mcSheet.Get(x, y));
+		}
+	}
+	mcSheet.Kill();
+	mcSheet.Init(iWide * SWAY_TURNS, SWAY_SHEET);
+	for (y = 0; y < SWAY_SHEET; y++)
+	{
+		for (x = 0; x < iNarrow * SWAY_TURNS; x++)
+		{
+			mcSheet.Set(x / iNarrow * iWide + x % iNarrow, y, cNarrow.Get(x, y));
+		}
+	}
+	cNarrow.Kill();
 }
 
 

@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31. Steps 1 to 17 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds and saplings. 22, every tree younger and
-in three sizes, is being built. 18 to 20, grass, and 21, two more trees, are planned
-Next: step 22
+Status: in progress 2026-12-31. Steps 1 to 17 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds and saplings. So is 22, every tree
+younger and in three sizes. 18 to 20, grass, and 21, two more trees, are planned
+Next: step 18, once the user says so
 Waiting on the user: a go-ahead for steps 18 to 21
 
 SiberCity: trees in layers that blow in the wind
@@ -134,6 +134,24 @@ Two more trees (planned 2026-12-31)
      steps 11 and 12. ProceduralLib has both species, and they go in CityTrees' list for the place. They sway from the start.
    - Whether either is a pavement tree too goes by the same count of Johannesburg's trees that the others came from.
 
+Younger trees in three sizes (planned and BUILT 2026-12-31)
+
+22. Every tree is drawn again, younger and with larger leaves, so that leaves can be seen, and every large one in three sizes. The user saw an oak and a stinkwood first, small, and then asked for
+   "another two variants, a larger and and even larger one" and for "every tree like that (with variants)".
+   - The smallest are as high as the trees were. The others are 1.3 and 1.6 times that, from the same seed but older, so that their leaves are as large on the screen.
+   - Clumps keep some of TreeBuilder's own leaves inside them (fDrawnLeaves), where they had only the painter's small marks.
+   - PaintCity paints the viburnum, the lilly pilly and the laurel too, which were as TreeBuilder drew them until now.
+   - Flowers are larger where leaves are, or the leaves hide them. The jacaranda has flowers of 1.35 and the cherry of 1.2, and the cherry grows from another seed.
+   - All three sizes stand on the same 2 by 2 game cells and are as likely as each other. A tree of 204 by 230 pixels goes over what's round it.
+   - A pavement has no room for a larger tree, so the six on pavements are younger but have one size.
+   - A largest tree's layers don't fit on 256 by 256 a turn, so a sheet can be 512 or more wide a turn (GetSheetWide).
+   - An area looks for a large tree farther past its edges than for other things, as its crown would come in late otherwise.
+   - A long branch would swing up to 45 pixels, so a tip goes only so far (SWAY_FARTHEST in SwaySprings.cpp), which no tree of the smallest size reaches. There
+     are 40 pixels beside a tree for what swings (SWAY_BESIDE), where there were 32.
+   - Withered leaves of a thin tree that are in its trunk's layer aren't painted as bark any more, which large leaves showed.
+   - Layers come to 55 million pixels. If a player saw every kind in every health they'd take about 220 MB, as a kind's are kept once it's been seen.
+   - Pictures/Props has less than the whole of a larger tree, as its shape is the smallest one's. Only the layers are drawn, so that isn't seen.
+
 Decided
 -------
 - The shrubs are drawn again with TreeBuilder (the user, 2026-12-31).
@@ -144,7 +162,7 @@ Decided
 - The first oak keeps the leaves low on its trunk, as they're a layer of their own that moves while the trunk stands still (the user, 2026-12-29).
 - The pine is a Scots pine, with bare stems and a wide top, and not a cone as the painted one was (the user, 2026-12-29).
 - The second birch has one trunk, from another seed than the first, and not two from one root as the painted one had (the user, 2026-12-29).
-- Leaves are near their real length. The viburnum's were 69 cm long (the user saw it), as ProceduralLib's bushes have few joints for their height.
+- Leaves were near their real length until step 22, and are three or four times that now, so that they're seen. The viburnum's were 69 cm long (the user saw it), as ProceduralLib's bushes have few joints for their height.
 - The new trees go into the game in step 6 and stand still until step 8.
 - On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
 - The layers are drawn from the back to the front, in the order of their depths, each bent as its spring has it.
@@ -164,5 +182,5 @@ To decide
 
 Not done
 --------
-- Repainting the bushes, which are the viburnum, the lilly pilly and the laurel, and the grasses, as step 11 did the trees. The bushes move already.
-- Moving the small plants and grass: steps 14 to 20.
+- Repainting the grasses, as step 11 did the trees. The bushes were in step 22.
+- Moving the grass: steps 18 to 20.

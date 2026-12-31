@@ -74,7 +74,7 @@ bool CSwayPlaces::IsRight(SSwayPlace* psPlace)
 {
 	return (psPlace->iTurn >= 0) && (psPlace->iTurn < SWAY_TURNS) && (psPlace->iLayer >= 0) && (psPlace->iLayer <= SWAY_STILL) &&
 		(psPlace->sSheet.x >= 0) && (psPlace->sSheet.y >= 0) && (psPlace->sSize.x > 0) && (psPlace->sSize.y > 0) &&
-		(psPlace->sSheet.x + psPlace->sSize.x <= SWAY_SHEET) && (psPlace->sSheet.y + psPlace->sSize.y <= SWAY_SHEET);
+		(psPlace->sSheet.x + psPlace->sSize.x <= SWAY_SHEET_WIDEST) && (psPlace->sSheet.y + psPlace->sSize.y <= SWAY_SHEET);
 }
 
 
@@ -149,6 +149,24 @@ void CSwayPlaces::Write(CChars* pszDest)
 			psPlace->sSize.x, psPlace->sSize.y, psPlace->sPlace.x, psPlace->sPlace.y, psPlace->sCorner.x, psPlace->sCorner.y);
 		pszDest->Append(szLine);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CSwayPlaces::GetSheetWide(void)
+{
+	int32	iRight;
+	size	ui;
+
+	iRight = 1;
+	for (ui = 0; ui < masPlaces.NumElements(); ui++)
+	{
+		iRight = Greater(iRight, masPlaces.Get(ui)->sSheet.x + masPlaces.Get(ui)->sSize.x);
+	}
+	return (iRight + SWAY_SHEET - 1) / SWAY_SHEET * SWAY_SHEET;
 }
 
 
@@ -375,6 +393,7 @@ void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
 	SSwayPlace*	psPlace;
 	ARGB32		sPixel;
 	ARGB32		sEdge;
+	int32		iFrom;
 	size		uiAt;
 	bool		bNext;
 	int32		x;
@@ -387,11 +406,12 @@ void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
 	psLayer->masPixels.Init();
 	psLayer->masPixels.Resize((size)psLayer->sSize.x * psLayer->sSize.y);
 	memset(psLayer->masPixels.GetData(), 0, psLayer->masPixels.NumElements() * sizeof(ARGB32));
+	iFrom = psPlace->iTurn * (pcSheet->GetWidth() / SWAY_TURNS) + psPlace->sSheet.x;
 	for (y = 0; y < psPlace->sSize.y; y++)
 	{
 		for (x = 0; x < psPlace->sSize.x; x++)
 		{
-			sPixel = pcSheet->Get(psPlace->iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
+			sPixel = pcSheet->Get(iFrom + x, psPlace->sSheet.y + y);
 			*psLayer->masPixels.Get((size)(y + 1) * psLayer->sSize.x + x + 1) = sPixel;
 		}
 	}

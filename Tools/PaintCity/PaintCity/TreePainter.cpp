@@ -64,6 +64,7 @@ void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CSwayPlaces* pcPlaces,
 	int32	i;
 
 	mpcSheet = pcSheet;
+	miSheetWide = pcSheet->GetWidth() / SWAY_TURNS;
 	mpcDead = pcDead;
 	mpcPlaces = pcPlaces;
 	mpsPaint = psPaint;
@@ -79,6 +80,7 @@ void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CSwayPlaces* pcPlaces,
 	FindLight(true);
 	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
+		ReadDrawn(iTurn);
 		for (i = 0; i < mpcPlaces->NumLayers(iTurn); i++)
 		{
 			PaintLayer(iTurn, i);
@@ -233,13 +235,41 @@ void CTreePainter::Look(CTreeSeen* pcDest, int32 iTurn)
 		{
 			for (x = 0; x < psPlace->sSize.x; x++)
 			{
-				sSeen.sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
+				sSeen.sSheet.Init(iTurn * miSheetWide + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
 				if (mpcSheet->IsClear(sSeen.sSheet.x, sSeen.sSheet.y))
 				{
 					continue;
 				}
 				ReadTone(&sSeen);
 				pcDest->Set(psPlace->sPlace.x + x, psPlace->sPlace.y + y, sSeen);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before any of the turn is painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreePainter::ReadDrawn(int32 iTurn)
+{
+	CTreeSeen			cSeen;
+	const STreeSeen*	psSeen;
+	int32				x;
+	int32				y;
+
+	Look(&cSeen, iTurn);
+	mcDrawn.Init(msSize.x, msSize.y, 0, 0);
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			psSeen = &cSeen.Get(x, y);
+			if (psSeen->iTone != TREE_TONE_CLEAR)
+			{
+				mcDrawn.Set(x, y, GetLuminance(mpcSheet->GetPaint(psSeen->sSheet.x, psSeen->sSheet.y)));
 			}
 		}
 	}
@@ -377,7 +407,7 @@ bool CTreePainter::FillFrom(int32 iTurn, int32 iLayer, int32 x, int32 y, const S
 	{
 		return false;
 	}
-	iLeft = iTurn * SWAY_SHEET + psPlace->sSheet.x;
+	iLeft = iTurn * miSheetWide + psPlace->sSheet.x;
 	y += psPlace->sSheet.y;
 	if (mpcSheet->IsClear(iLeft + x + sFrom.x, y + sFrom.y) || IsDrawnWood(iLeft + x + sFrom.x, y + sFrom.y))
 	{
@@ -444,7 +474,7 @@ void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, SSwayPlace* 
 	int32	y;
 	bool	bWood;
 
-	psLayer->sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x, psPlace->sSheet.y);
+	psLayer->sSheet.Init(iTurn * miSheetWide + psPlace->sSheet.x, psPlace->sSheet.y);
 	psLayer->bTrunk = psPlace->iLayer == SWAY_TRUNK;
 	psLayer->cLeaf.Init(psPlace->sSize.x, psPlace->sSize.y, false, false);
 	psLayer->cFlower = psLayer->cLeaf;
@@ -493,7 +523,7 @@ bool CTreePainter::DropSpecks(STreeLayerPaint* psLayer)
 		for (x = 0; x < psLayer->cWood.GetWidth(); x++)
 		{
 			if (psLayer->cWood.Get(x, y) && !psLayer->cTwig.Get(x, y) && ((CountAround(psLayer->cWood, x, y) < 2) || (CountAround(psLayer->cLeaf, x, y) >= 5) ||
-				(!psLayer->bTrunk && ((CountAround(psLayer->cLeaf, x, y) >= 3) || (IsWide(psLayer->cWood, x, y) && (CountAround(psLayer->cTwig, x, y) == 0))))))
+				(!psLayer->bTrunk && (CountAround(psLayer->cLeaf, x, y) >= 3)) || (IsWide(psLayer->cWood, x, y) && (CountAround(psLayer->cTwig, x, y) == 0))))
 			{
 				cSpecks.Add({x, y});
 			}
@@ -1211,7 +1241,7 @@ void CTreePainter::AddDetail(int32 iTurn)
 	MarkLeaves(&cMarks, cSeen);
 	MarkRims(&cMarks, cSeen);
 	mcRandom.Kill();
-	cShaper.Shape(&cLeaves, &cLines, cSeen, cMarks, mpsPaint, miHealth, iTurn);
+	cShaper.Shape(&cLeaves, &cLines, cSeen, cMarks, mcDrawn, mpsPaint, miHealth, iTurn);
 	PaintShaped(iTurn, cLeaves);
 	for (const SPixelOf<SPaint>& s : cLines)
 	{
@@ -1241,7 +1271,7 @@ void CTreePainter::PaintShaped(int32 iTurn, const CPixels& cLeaves)
 		{
 			for (x = 0; x < psPlace->sSize.x; x++)
 			{
-				sSeen.sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
+				sSeen.sSheet.Init(iTurn * miSheetWide + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
 				psPaint = cLeaves.Get(psPlace->sPlace.x + x, psPlace->sPlace.y + y);
 				if (mpcSheet->IsClear(sSeen.sSheet.x, sSeen.sSheet.y) || (psPaint == NULL))
 				{

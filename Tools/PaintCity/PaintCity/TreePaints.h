@@ -81,6 +81,7 @@ struct STreePaint
 	int32				iLongest;
 	float64				fClump;						//How far across a clump of its leaves is, in pixels.
 	bool				bEveryLine;					//Whether there's a line under every clump, and not only where a dark one's over a light one.
+	float64				fDrawnLeaves;				//How much of the drawing's own leaves shows inside a clump, from 0.
 	const STreeLeaves*	apsLeaves[TREE_HEALTHS];	//Lush, well, thin and dying.
 	const STreeFlowers*	apsFlowers[TREE_HEALTHS];	//NULL without any.
 };

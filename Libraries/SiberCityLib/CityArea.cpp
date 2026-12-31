@@ -25,7 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LiveFlames.h"
 
 
-#define AREA_SWAY	16		//How far from the image something may be that leans onto it, in pixels.
+#define AREA_SWAY			16		//How far from the image something may be that leans onto it, in pixels.
+#define AREA_CROWN_WIDE		60		//How much farther the crown of the largest tree goes in the wind than its props' pictures, to each side
+#define AREA_CROWN_HIGH		96		//and up.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -264,12 +266,16 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 // Whether it is, or could lean onto it in the wind.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityArea::IsNearImage(size uiPicture, SInt32Vec2 sPlace)
+bool CCityArea::IsNearImage(uint16 uiProp, size uiPicture, SInt32Vec2 sPlace)
 {
 	SInt32Vec2	sSize;
+	int32		iBeside;
+	int32		iBelow;
 
 	sSize = mpcStore->GetSize(uiPicture);
-	return (sPlace.y < GetHeight() + AREA_SWAY) && (sPlace.y + sSize.y > -AREA_SWAY) && (sPlace.x < GetWidth() + AREA_SWAY) && (sPlace.x + sSize.x > -AREA_SWAY);
+	iBeside = AREA_SWAY + (IsLargeTree(uiProp) ? AREA_CROWN_WIDE : 0);
+	iBelow = AREA_SWAY + (IsLargeTree(uiProp) ? AREA_CROWN_HIGH : 0);
+	return (sPlace.y < GetHeight() + iBelow) && (sPlace.y + sSize.y > -AREA_SWAY) && (sPlace.x < GetWidth() + iBeside) && (sPlace.x + sSize.x > -iBeside);
 }
 
 
@@ -700,7 +706,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}
-	else if (!IsNearImage(uiPicture, sPlace))
+	else if (!IsNearImage(psProp->uiProp, uiPicture, sPlace))
 	{
 		return true;
 	}
@@ -870,9 +876,9 @@ void CCityArea::Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, in
 	}
 
 	//How far x - y, and x + y to the back and to the front, can be from the middle's, in game cells.
-	iAcross = (GetWidth() / 2 + abs(sOffset.x)) / CELL_HALF_WIDTH + 2;
+	iAcross = (GetWidth() / 2 + abs(sOffset.x) + AREA_CROWN_WIDE) / CELL_HALF_WIDTH + 2;
 	iUp = (GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
-	iDown = (GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iMost + LEVELS_IN_STOREY / 2 + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iDown = (GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iMost + LEVELS_IN_STOREY / 2 + PROP_LEVELS) * LEVEL_HEIGHT + AREA_CROWN_HIGH) / CELL_HALF_HEIGHT + 3;
 
 	sCity = GetPlace(0, 0, 0);
 	mcGlow.Clear();

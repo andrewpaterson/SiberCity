@@ -52,6 +52,7 @@ public:
 protected:
 	bool	Repaint(const char* szName, const char* szTree);
 	void	LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround);
+	void	WidenSheet(void);
 	bool	HasRoom(SSwayPlace* psPlace);
 };
 

@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "ProceduralLib/TreeSpecies.h"
 #include "CityTrees.h"
+#include "OpenGround.h"
 #include "Props.h"
 
 
@@ -32,28 +33,29 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SCityTree
 {
 	const char*	szLatin;
-	uint16		auiProps[2];  //The same one twice if it has only one.
+	uint16		uiProp;  //The first of its pictures, at its best.  The others' go on from its healths.
+	int32		iPictures;  //The smallest first, and then the larger ones of the same trees.
 	uint16		uiStreet;  //PR_Max for one with no small picture, for a pavement.
 };
 
 
 static const SCityTree	gasCityTrees[CITY_PICTURED_TREES] =
 {
-	{"Platanus x hispanica",	{PR_PlaneLush, PR_PlaneLush2},		PR_StreetPlaneLush},
-	{"Populus nigra",			{PR_PoplarLush, PR_PoplarLush},		PR_Max},
-	{"Salix babylonica",		{PR_WillowLush, PR_WillowLush},		PR_Max},
-	{"Pinus sylvestris",		{PR_PineLush, PR_PineLush},			PR_Max},
-	{"Betula pendula",			{PR_BirchLush, PR_BirchLush2},		PR_Max},
-	{"Quercus robur",			{PR_OakLush, PR_OakLush2},			PR_Max},
-	{"Ginkgo biloba",			{PR_GinkgoLush, PR_GinkgoLush},		PR_StreetGinkgoLush},
-	{"Prunus serrulata",		{PR_CherryLush, PR_CherryLush},		PR_StreetCherryLush},
-	{"Jacaranda mimosifolia",	{PR_JacarandaLush, PR_JacarandaLush},	PR_StreetJacarandaLush},
-	{"Celtis africana",			{PR_StinkwoodLush, PR_StinkwoodLush},	PR_StreetStinkwoodLush},
-	{"Senegalia caffra",		{PR_HookThornLush, PR_HookThornLush},	PR_StreetHookThornLush},
-	{"Pinus canariensis",		{PR_CanaryPineLush, PR_CanaryPineLush},	PR_Max},
-	{"Viburnum odoratissimum",	{PR_ViburnumLush, PR_ViburnumLush},	PR_Max},
-	{"Syzygium paniculatum",	{PR_LillyPillyLush, PR_LillyPillyLush},	PR_Max},
-	{"Laurus nobilis",			{PR_LaurelLush, PR_LaurelLush},		PR_Max},
+	{"Platanus x hispanica",	PR_PlaneLush,		6,	PR_StreetPlaneLush},
+	{"Populus nigra",			PR_PoplarLush,		3,	PR_Max},
+	{"Salix babylonica",		PR_WillowLush,		3,	PR_Max},
+	{"Pinus sylvestris",		PR_PineLush,		3,	PR_Max},
+	{"Betula pendula",			PR_BirchLush,		6,	PR_Max},
+	{"Quercus robur",			PR_OakLush,			6,	PR_Max},
+	{"Ginkgo biloba",			PR_GinkgoLush,		3,	PR_StreetGinkgoLush},
+	{"Prunus serrulata",		PR_CherryLush,		3,	PR_StreetCherryLush},
+	{"Jacaranda mimosifolia",	PR_JacarandaLush,	3,	PR_StreetJacarandaLush},
+	{"Celtis africana",			PR_StinkwoodLush,	3,	PR_StreetStinkwoodLush},
+	{"Senegalia caffra",		PR_HookThornLush,	3,	PR_StreetHookThornLush},
+	{"Pinus canariensis",		PR_CanaryPineLush,	3,	PR_Max},
+	{"Viburnum odoratissimum",	PR_ViburnumLush,	3,	PR_Max},
+	{"Syzygium paniculatum",	PR_LillyPillyLush,	3,	PR_Max},
+	{"Laurus nobilis",			PR_LaurelLush,		3,	PR_Max},
 };
 
 
@@ -160,9 +162,19 @@ bool CCityTrees::HasPlace(void) { return (maiNumTrees[PGR_Street] > 0) && (maiNu
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static uint16 GetPicture(const SCityTree* psTree, uint32 uiWhich)
+{
+	return (uint16)(psTree->uiProp + (uiWhich % psTree->iPictures) * PH_Max * TREE_PROPS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 uint16 CCityTrees::Pick(EPlantGround eGround, uint32 uiChance, uint32 uiWhich)
 {
-	return FindCityTree(PickPlaceTree(maasTrees[eGround], maiNumTrees[eGround], uiChance))->auiProps[uiWhich % 2];
+	return GetPicture(FindCityTree(PickPlaceTree(maasTrees[eGround], maiNumTrees[eGround], uiChance)), uiWhich);
 }
 
 
@@ -175,6 +187,25 @@ uint16 CCityTrees::PickStreet(uint16 uiProp, uint32 uiChance)
 	if (HasPlace() && IsStreetTree(uiProp))
 	{
 		return FindCityTree(PickPlaceTree(maasTrees[PGR_Street], maiNumTrees[PGR_Street], uiChance))->uiStreet;
+	}
+	return uiProp;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetTreePicture(uint16 uiProp, uint32 uiWhich)
+{
+	int32	i;
+
+	for (i = 0; i < CITY_PICTURED_TREES; i++)
+	{
+		if (gasCityTrees[i].uiProp == uiProp)
+		{
+			return GetPicture(&gasCityTrees[i], uiWhich);
+		}
 	}
 	return uiProp;
 }

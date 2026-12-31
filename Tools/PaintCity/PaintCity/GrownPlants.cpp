@@ -18,9 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include <string.h>
 #include "SiberCityLib/CityNumbers.h"
 #include "GrownPlants.h"
+#include "PythonMath.h"
 
 
 static const SPlantRamp	gsSage = {5, {0x2a3322, 0x424e2e, 0x5e6a3c, 0x7c8650, 0xa0a36c}};
@@ -40,7 +42,7 @@ static const SPlantRamp	gsStinkWood = {6, {0x2b2627, 0x494142, 0x6d6462, 0x948a8
 static const SPlantRamp	gsWillowWood = {6, {0x16161e, 0x2a2a34, 0x42404a, 0x5c5860, 0x7a7478, 0x98928e}};
 static const SPlantRamp	gsBirchLush = {7, {0x0b2a12, 0x15431a, 0x26631d, 0x47861f, 0x78ab35, 0xa9cc4e, 0xd8e87a}};
 static const SPlantRamp	gsBirchWell = {7, {0x16301a, 0x284a20, 0x446726, 0x66852f, 0x90a644, 0xb9c45f, 0xdcdc88}};
-static const SPlantRamp	gsOakLush = {6, {0x08190e, 0x0f2a16, 0x183f1d, 0x285825, 0x41712f, 0x638a40}};
+static const SPlantRamp	gsOakLush = {6, {0x0e2819, 0x183f1e, 0x28602a, 0x407c2f, 0x5d983c, 0x80ae50}};
 static const SPlantRamp	gsOakWell = {6, {0x121f12, 0x203318, 0x344620, 0x4d5c29, 0x6b7338, 0x8a8b4e}};
 static const SPlantRamp	gsOak2Lush = {6, {0x081a18, 0x0f2b26, 0x183e34, 0x285444, 0x416e58, 0x668a70}};
 static const SPlantRamp	gsOak2Well = {6, {0x111f1b, 0x1d332b, 0x2f4638, 0x465a47, 0x627158, 0x828a6c}};
@@ -98,9 +100,14 @@ static const SPlantRamp	gsHibiscusWell = {6, {0x1c301c, 0x2c4826, 0x446434, 0x60
 static const SPlantRamp	gsHibiscusFlowersLush = {6, {0x5c0c14, 0x8c1420, 0xb8202c, 0xdc3a3c, 0xf0665c, 0xf8a08c}};
 static const SPlantRamp	gsCanaryDead = {6, {0x241813, 0x3e2a22, 0x5e4336, 0x7d5e4b, 0x9c7c64, 0xb89c82}};
 
-static const SPlantSize	gsLarge = {128, 144, 140, 13};
-static const SPlantSize	gsStreet = {60, 88, 82, 7};
-static const SPlantSize	gsShrub = {60, 60, 54, 4};
+static const SPlantSize	gsLarge = {128, 144, 140, 13, 1};
+static const SPlantSize	gsLarger = {166, 187, 182, 13, 1.3};
+static const SPlantSize	gsLargest = {204, 230, 224, 13, 1.6};
+static const SPlantSize	gsStreet = {60, 88, 82, 7, 1};
+static const SPlantSize	gsShrub = {60, 60, 54, 4, 1};
+
+
+#define NUM_GROWN_TREES	(sizeof(gasGrownTrees) / sizeof(gasGrownTrees[0]))
 
 
 static const char* const	gaszStages[PLANT_STAGES] = {"lush", "well", "thin", "dying", "dead"};
@@ -167,67 +174,67 @@ static bool IsCrimson(int32 r, int32 g, int32 b)
 
 
 //They're young trees, to one scale with the city's people, who are 46 pixels high and 1.75 metres: 26 pixels to a metre.  A grown plane would be 790.  The larger
-//kinds have been made a little larger and the smaller ones a little smaller, each by a random amount.  Leaves are up to about twice as long as real ones, so that they
-//show, and a tree's as old as it has to be for them to fill its crown.
+//kinds have been made a little larger and the smaller ones a little smaller, each by a random amount.  Leaves are three or four times as long as real ones, so that
+//each shows, and a tree's as old as it has to be for them to fill its crown.  The large ones come in three sizes, but not those on pavements, which have no room.
 static const SGrownTree	gasGrownTrees[] =
 {
-	{"birch", "--kind birch --seed 2 --age 12 --thickness 2.3 --leaf-size 0.98", &gsLarge, 124, false, 6, 5, .3,
+	{"birch", "--kind birch --seed 2 --thickness 2.07 --leaf-size 1.62", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 124, false, 6, 5, .3,
 		{{&gsBirchLush, &gsBirchWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsSilver, &gsDead, NULL, NULL, PY_Dying, true}},
-	{"birch 2", "--kind birch --seed 5 --age 12 --thickness 2.3 --leaf-size 1.17", &gsLarge, 108, false, 6, 5, .3,
+	{"birch 2", "--kind birch --seed 5 --thickness 2.07 --leaf-size 1.93", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 108, false, 6, 5, .3,
 		{{&gsBirchLush, &gsBirchWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsSilver, &gsDead, NULL, NULL, PY_Dying, true}},
-	{"jacaranda", "--kind jacaranda --seed 2 --age 10 --branch-angle 40 --thickness 1.9 --leaf-size 1.40", &gsLarge, 104, false, 6, 5, .3,
+	{"jacaranda", "--kind jacaranda --seed 2 --branch-angle 40 --thickness 1.71 --leaf-size 2 --flower-size 1.35", {&gsLarge, &gsLarger, &gsLargest}, {6, 7, 9}, 104, false, 6, 5, .3,
 		{{&gsJacarandaLush, &gsJacarandaLush, &gsJacarandaThin, &gsStraw}, {&gsJacarandaFlowersLush, &gsJacarandaFlowersLush, &gsJacarandaFlowersThin, &gsStraw}, &gsJacarandaWood, &gsJacarandaWood, IsViolet, NULL, PY_Dying, false}},
-	{"stinkwood", "--kind white-stinkwood --seed 1 --age 11 --thickness 1.7 --leaf-size 1.11", &gsLarge, 101, false, 6, 5, .3,
+	{"stinkwood", "--kind white-stinkwood --seed 1 --thickness 1.5 --leaf-size 2", {&gsLarge, &gsLarger, &gsLargest}, {5, 7, 9}, 101, false, 6, 5, .3,
 		{{&gsStinkwoodLush, &gsStinkwoodWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsStinkWood, &gsStinkWood, NULL, NULL, PY_Dying, false}},
-	{"hook thorn", "--kind hook-thorn --seed 2 --age 11 --thickness 1.6 --leaf-size 1.42", &gsLarge, 73, false, 6, 5, .3,
+	{"hook thorn", "--kind hook-thorn --seed 2 --thickness 1.44 --leaf-size 2.34", {&gsLarge, &gsLarger, &gsLargest}, {6, 7, 9}, 73, false, 6, 5, .3,
 		{{&gsHookThornLush, &gsHookThornWell, &gsHookThornThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
-	{"canary pine", "--kind canary-pine --seed 2 --age 12 --thickness 1.6 --leaf-size 3.03", &gsLarge, 140, false, 6, 5, .3,
+	{"canary pine", "--kind canary-pine --seed 2 --thickness 1.44 --leaf-size 3.8", {&gsLarge, &gsLarger, &gsLargest}, {8, 10, 12}, 140, false, 6, 5, .3,
 		{{&gsCanaryLush, &gsCanaryWell, &gsCanaryThin, &gsCanaryDying}, {NULL, NULL, NULL, NULL}, &gsCanaryWood, &gsCanaryDead, NULL, NULL, PY_Dying, false}},
-	{"viburnum", "--kind sweet-viburnum --seed 3 --age 5 --thickness 1.5 --leaf-size 1.9", &gsLarge, 49, true, 6, 5, .3,
+	{"viburnum", "--kind sweet-viburnum --seed 3 --thickness 1.35 --leaf-size 2.3", {&gsLarge, &gsLarger, &gsLargest}, {4, 5, 6}, 49, true, 6, 5, .3,
 		{{&gsViburnumLush, &gsViburnumWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
-	{"lilly pilly", "--kind lilly-pilly --seed 2 --age 4 --thickness 1.5 --leaves 5 --leaf-years 4 --leaf-size 2", &gsLarge, 78, true, 6, 5, .3,
+	{"lilly pilly", "--kind lilly-pilly --seed 2 --thickness 1.35 --leaves 5 --leaf-years 4 --leaf-size 2.4", {&gsLarge, &gsLarger, &gsLargest}, {4, 5, 6}, 78, true, 6, 5, .3,
 		{{&gsLillyPillyLush, &gsLillyPillyWell, &gsHookThornThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
-	{"laurel", "--kind bay --seed 3 --age 5 --thickness 1.5 --leaf-years 4 --leaf-size 2", &gsLarge, 72, true, 6, 5, .3,
+	{"laurel", "--kind bay --seed 3 --thickness 1.35 --leaf-years 4 --leaf-size 2.4", {&gsLarge, &gsLarger, &gsLargest}, {4, 5, 6}, 72, true, 6, 5, .3,
 		{{&gsLaurelLush, &gsLaurelWell, &gsLaurelThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
-	{"oak", "--kind oak --seed 7 --age 14 --thickness 1.6 --leaf-size 1.40", &gsLarge, 126, false, 6, 5, .3,
+	{"oak", "--kind oak --seed 15 --thickness 1.5 --leaf-size 2.2", {&gsLarge, &gsLarger, &gsLargest}, {7, 9, 11}, 126, false, 6, 5, .3,
 		{{&gsOakLush, &gsOakWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsOakWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"oak 2", "--kind oak --seed 21 --age 12 --thickness 1.6 --leaf-size 1.33", &gsLarge, 111, false, 6, 5, .3,
+	{"oak 2", "--kind oak --seed 21 --thickness 1.44 --leaf-size 2.19", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 111, false, 6, 5, .3,
 		{{&gsOak2Lush, &gsOak2Well, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsOakWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"plane", "--kind plane --seed 1 --age 12 --thickness 1.6 --leaf-size 1.92", &gsLarge, 131, false, 6, 5, .3,
+	{"plane", "--kind plane --seed 1 --thickness 1.44 --leaf-size 3.17", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 131, false, 6, 5, .3,
 		{{&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsPlaneWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"plane 2", "--kind plane --seed 22 --age 14 --thickness 1.6 --leaf-size 2.29", &gsLarge, 131, false, 6, 5, .3,
+	{"plane 2", "--kind plane --seed 22 --thickness 1.44 --leaf-size 3.78", {&gsLarge, &gsLarger, &gsLargest}, {7, 9, 11}, 131, false, 6, 5, .3,
 		{{&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsPlaneWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"cherry", "--kind cherry --seed 5 --age 10 --thickness 1.8 --leaf-size 0.98 --flower-size .75", &gsLarge, 81, false, 6, 5, .3,
+	{"cherry", "--kind cherry --seed 8 --thickness 1.62 --leaf-size 1.4 --blossom 7 --flower-size 1.2", {&gsLarge, &gsLarger, &gsLargest}, {6, 7, 9}, 81, false, 6, 5, .3,
 		{{&gsCherryLush, &gsCherryWell, &gsSage, &gsStraw}, {&gsCherryFlowersLush, &gsCherryFlowersWell, &gsCherryFlowersThin, &gsStraw}, &gsCherryWood, &gsDead, IsPink, NULL, PY_Dying, false}},
-	{"willow", "--kind willow --seed 18 --age 5 --branch-angle 60 --rise 0 --growth 1.8 --shedding 0.3 --thickness 3 --leaves 8 --leaf-years 1 --leaf-size 4 --leaf-angle 85 --leaf-droop 2.4 --leaf-width 0.32 --leaflets 20", &gsLarge, 109, false, 60, 5, .3,
+	{"willow", "--kind willow --seed 18 --branch-angle 60 --rise 0 --growth 1.8 --shedding 0.3 --thickness 2.7 --leaves 8 --leaf-years 1 --leaf-size 4.8 --leaf-angle 85 --leaf-droop 2.4 --leaf-width 0.32 --leaflets 20", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 109, false, 60, 5, .3,
 		{{&gsWillowLush, &gsWillowWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsWillowWood, &gsDead, NULL, NULL, PY_Thin, false}},
-	{"ginkgo", "--kind ginkgo --seed 2 --age 10 --thickness 1.8 --leaf-size 1.04", &gsLarge, 128, false, 6, 5, .3,
+	{"ginkgo", "--kind ginkgo --seed 2 --thickness 1.62 --leaf-size 1.72", {&gsLarge, &gsLarger, &gsLargest}, {5, 6, 8}, 128, false, 6, 5, .3,
 		{{&gsGinkgoLush, &gsGinkgoWell, &gsGinkgoThin, &gsRust}, {NULL, NULL, NULL, NULL}, &gsGrey, &gsDead, NULL, NULL, PY_Always, false}},
-	{"poplar", "--kind poplar --seed 3 --age 9 --thickness 1.8 --leaf-size 1.25", &gsLarge, 140, false, 6, 5, .3,
+	{"poplar", "--kind poplar --seed 3 --thickness 1.62 --leaf-size 2.06", {&gsLarge, &gsLarger, &gsLargest}, {4, 6, 7}, 140, false, 6, 5, .3,
 		{{&gsPoplarLush, &gsPoplarWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsGrey, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"pine", "--kind pine --seed 21 --age 12 --thickness 1.3 --leaf-size 1.18", &gsLarge, 128, false, 6, 5, .3,
+	{"pine", "--kind pine --seed 21 --thickness 1.17 --leaf-size 1.95", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 128, false, 6, 5, .3,
 		{{&gsPineLush, &gsPineWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsPineWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"street cherry", "--kind cherry --seed 4 --age 8 --branch-angle 40 --thickness 2.2 --leaf-size 0.93 --flower-size .8", &gsStreet, 59, false, 6, 5, .3,
+	{"street cherry", "--kind cherry --seed 4 --branch-angle 40 --thickness 1.98 --leaf-size 1.4 --blossom 7 --flower-size 1.1", {&gsStreet}, {6}, 59, false, 6, 5, .3,
 		{{&gsCherryLush, &gsCherryWell, &gsSage, &gsStraw}, {&gsCherryFlowersLush, &gsCherryFlowersWell, &gsCherryFlowersThin, &gsStraw}, &gsCherryWood, &gsDead, IsPink, NULL, PY_Dying, false}},
-	{"street ginkgo", "--kind ginkgo --seed 7 --age 9 --thickness 2.2 --leaf-size 1.37", &gsStreet, 80, false, 6, 5, .3,
+	{"street ginkgo", "--kind ginkgo --seed 7 --thickness 1.98 --leaf-size 2.26", {&gsStreet}, {6}, 80, false, 6, 5, .3,
 		{{&gsGinkgoLush, &gsGinkgoWell, &gsGinkgoThin, &gsRust}, {NULL, NULL, NULL, NULL}, &gsGrey, &gsDead, NULL, NULL, PY_Always, false}},
-	{"street hook thorn", "--kind hook-thorn --seed 12 --age 9 --thickness 2 --leaf-size 1.75", &gsStreet, 47, false, 6, 5, .3,
+	{"street hook thorn", "--kind hook-thorn --seed 12 --thickness 1.8 --leaf-size 2.89", {&gsStreet}, {5}, 47, false, 6, 5, .3,
 		{{&gsHookThornLush, &gsHookThornWell, &gsHookThornThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
-	{"street jacaranda", "--kind jacaranda --seed 11 --age 8 --branch-angle 35 --thickness 2.2 --leaf-size 1.58", &gsStreet, 69, false, 6, 5, .3,
+	{"street jacaranda", "--kind jacaranda --seed 11 --branch-angle 35 --thickness 1.98 --leaf-size 2.2 --flower-size 1.4", {&gsStreet}, {5}, 69, false, 6, 5, .3,
 		{{&gsJacarandaLush, &gsJacarandaLush, &gsJacarandaThin, &gsStraw}, {&gsJacarandaFlowersLush, &gsJacarandaFlowersLush, &gsJacarandaFlowersThin, &gsStraw}, &gsJacarandaWood, &gsJacarandaWood, IsViolet, NULL, PY_Dying, false}},
-	{"street plane", "--kind plane --seed 7 --age 9 --branch-angle 30 --thickness 1.9 --leaf-size 1.94", &gsStreet, 78, false, 6, 5, .3,
+	{"street plane", "--kind plane --seed 7 --branch-angle 30 --thickness 1.71 --leaf-size 3.2", {&gsStreet}, {6}, 78, false, 6, 5, .3,
 		{{&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsPlaneWood, &gsDead, NULL, NULL, PY_Dying, false}},
-	{"street stinkwood", "--kind white-stinkwood --seed 11 --age 8 --thickness 2.2 --leaf-size 1.38", &gsStreet, 60, false, 6, 5, .3,
+	{"street stinkwood", "--kind white-stinkwood --seed 11 --thickness 1.98 --leaf-size 2.28", {&gsStreet}, {5}, 60, false, 6, 5, .3,
 		{{&gsStinkwoodLush, &gsStinkwoodWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsStinkWood, &gsStinkWood, NULL, NULL, PY_Dying, false}},
-	{"plumbago shrub", "--kind plumbago --seed 5 --age 4 --thickness 1 --leaf-size 2 --flower-size 0.8", &gsShrub, 36, true, 6, 0, .12,
+	{"plumbago shrub", "--kind plumbago --seed 5 --thickness 1 --leaf-size 2 --flower-size 0.8", {&gsShrub}, {4}, 36, true, 6, 0, .12,
 		{{&gsPlumbagoLush, &gsPlumbagoWell, &gsSage, &gsStraw}, {&gsPlumbagoFlowersLush, &gsPlumbagoFlowersLush, &gsPlumbagoFlowersLush, NULL}, &gsBrown, &gsBrown, IsBlue, NULL, PY_Dying, false}},
-	{"num num shrub", "--kind num-num --seed 8 --age 5 --thickness 1 --leaves 4 --leaf-years 3 --leaf-size 2.4 --flower-size 1.8", &gsShrub, 32, true, 6, 0, .12,
+	{"num num shrub", "--kind num-num --seed 8 --thickness 1 --leaves 4 --leaf-years 3 --leaf-size 2.4 --flower-size 1.8", {&gsShrub}, {5}, 32, true, 6, 0, .12,
 		{{&gsNumNumLush, &gsNumNumWell, &gsSage, &gsStraw}, {&gsNumNumFlowersLush, &gsNumNumFlowersLush, &gsNumNumFlowersLush, NULL}, &gsBrown, &gsBrown, IsWhite, NULL, PY_Dying, false}},
-	{"barberry shrub", "--kind barberry --seed 8 --age 3 --thickness 1 --buds 4 --leaves 5 --leaf-years 2 --leaf-size 2", &gsShrub, 28, true, 6, 0, .12,
+	{"barberry shrub", "--kind barberry --seed 8 --thickness 1 --buds 4 --leaves 5 --leaf-years 2 --leaf-size 2", {&gsShrub}, {3}, 28, true, 6, 0, .12,
 		{{&gsBarberryLush, &gsBarberryWell, &gsBarberryThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, IsCrimson, PY_Dying, false}},
-	{"hibiscus shrub", "--kind hibiscus --seed 1 --age 5 --thickness 1 --leaf-size 1.7 --flower-size 0.8", &gsShrub, 40, true, 6, 0, .12,
+	{"hibiscus shrub", "--kind hibiscus --seed 1 --thickness 1 --leaf-size 1.7 --flower-size 0.8", {&gsShrub}, {5}, 40, true, 6, 0, .12,
 		{{&gsHibiscusLush, &gsHibiscusWell, &gsSage, &gsStraw}, {&gsHibiscusFlowersLush, &gsHibiscusFlowersLush, &gsHibiscusFlowersLush, NULL}, &gsBrown, &gsBrown, IsRed, NULL, PY_Dying, false}},
-	{"box shrub", "--kind box --seed 3 --age 6 --thickness 1 --clip-height 5 --clip-width 5.8 --clip-round 1 --leaves 5 --leaf-years 4 --leaf-size 1.8", &gsShrub, 30, true, 6, 0, .12,
+	{"box shrub", "--kind box --seed 3 --thickness 1 --clip-height 5 --clip-width 5.8 --clip-round 1 --leaves 5 --leaf-years 4 --leaf-size 1.8", {&gsShrub}, {6}, 30, true, 6, 0, .12,
 		{{&gsBoxLush, &gsBoxWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
 };
 
@@ -254,9 +261,14 @@ static const SGrownHedge	gasGrownHedges[] =
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int32 NumGrownTrees(void)
+static int32 NumTreeSizes(const SGrownTree* psTree)
 {
-	return (int32)(sizeof(gasGrownTrees) / sizeof(gasGrownTrees[0]));
+	int32	iSizes;
+
+	for (iSizes = 0; (iSizes < TREE_SIZES) && (psTree->apsSizes[iSizes] != NULL); iSizes++)
+	{
+	}
+	return iSizes;
 }
 
 
@@ -264,9 +276,93 @@ int32 NumGrownTrees(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-const SGrownTree* GetGrownTree(int32 iTree)
+int32 NumSizedTrees(void)
 {
-	return &gasGrownTrees[iTree];
+	int32	iTrees;
+	size	ui;
+
+	iTrees = 0;
+	for (ui = 0; ui < NUM_GROWN_TREES; ui++)
+	{
+		iTrees += NumTreeSizes(&gasGrownTrees[ui]);
+	}
+	return iTrees;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const char* FindTreeNumber(const char* szName)
+{
+	const char*	szEnd;
+	const char*	szNumber;
+
+	szEnd = szName + strlen(szName);
+	for (szNumber = szEnd; (szNumber > szName) && (szNumber[-1] >= '0') && (szNumber[-1] <= '9'); szNumber--)
+	{
+	}
+	return ((szNumber < szEnd) && (szNumber > szName) && (szNumber[-1] == ' ')) ? szNumber - 1 : szEnd;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSameKind(const char* szOne, const char* szOther)
+{
+	size	uiLength;
+
+	uiLength = FindTreeNumber(szOne) - szOne;
+	return (uiLength == (size)(FindTreeNumber(szOther) - szOther)) && (strncmp(szOne, szOther, uiLength) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void NameTree(CChars* pszDest, const SGrownTree* psTree, int32 iSize)
+{
+	const char*	szNumber;
+	int32		iNumber;
+	size		ui;
+
+	szNumber = FindTreeNumber(psTree->szName);
+	iNumber = (szNumber[0] == 0) ? 1 : atoi(szNumber);
+	for (ui = 0; ui < NUM_GROWN_TREES; ui++)
+	{
+		iNumber += IsSameKind(gasGrownTrees[ui].szName, psTree->szName) ? iSize : 0;
+	}
+	pszDest->Init(psTree->szName, 0, (size)(szNumber - psTree->szName));
+	if (iNumber > 1)
+	{
+		pszDest->Append(" ")->Append(iNumber);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void GetSizedTree(SSizedTree* psDest, int32 iTree)
+{
+	const SGrownTree*	psTree;
+
+	psTree = gasGrownTrees;
+	while (iTree >= NumTreeSizes(psTree))
+	{
+		iTree -= NumTreeSizes(psTree);
+		psTree++;
+	}
+	NameTree(&psDest->szName, psTree, iTree);
+	psDest->psTree = psTree;
+	psDest->psSize = psTree->apsSizes[iTree];
+	psDest->iAge = psTree->aiAges[iTree];
+	psDest->iHigh = PyRound(psTree->iHigh * psDest->psSize->fTimes);
 }
 
 
@@ -276,16 +372,18 @@ const SGrownTree* GetGrownTree(int32 iTree)
 //////////////////////////////////////////////////////////////////////////
 const SGrownTree* FindGrownTree(const char* szName)
 {
-	int32	i;
+	const SGrownTree*	psTree;
+	SSizedTree			sTree;
+	int32				i;
 
-	for (i = 0; i < NumGrownTrees(); i++)
+	psTree = NULL;
+	for (i = 0; i < NumSizedTrees(); i++)
 	{
-		if (strcmp(gasGrownTrees[i].szName, szName) == 0)
-		{
-			return &gasGrownTrees[i];
-		}
+		GetSizedTree(&sTree, i);
+		psTree = sTree.szName.Equals(szName) ? sTree.psTree : psTree;
+		sTree.szName.Kill();
 	}
-	return NULL;
+	return psTree;
 }
 
 

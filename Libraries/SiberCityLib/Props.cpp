@@ -722,6 +722,7 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
 bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
 

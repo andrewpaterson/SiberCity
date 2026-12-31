@@ -352,7 +352,7 @@ void CAreaSways::ReadKind(SSwayKind* psKind)
 	bRead = cText.Read(szFile.Text()) && psKind->cPlaces.Read(cText.Text());
 	szFile.RemoveFromEnd(4);
 	szFile.Append(".png");
-	bRead = bRead && psKind->cSheet.LoadSized(szFile.Text(), SWAY_SHEET * SWAY_TURNS, SWAY_SHEET);
+	bRead = bRead && psKind->cSheet.LoadSized(szFile.Text(), psKind->cPlaces.GetSheetWide() * SWAY_TURNS, SWAY_SHEET);
 	if (!bRead)
 	{
 		psKind->cPlaces.Kill();

@@ -259,7 +259,8 @@ void TestPropsDrawn(void)
 	int32			i;
 
 	cPatterns.Init();
-	cGrid.Init(192, 64, &cPatterns);
+	AssertTrue(PR_Max * PATTERN_TURNS <= 14 * 800);		//As many as there's room for on the ground.
+	cGrid.Init(320, 64, &cPatterns);
 	FillTestGround(&cGrid);
 	cList.Init();
 	cList.Gather(&cGrid);

@@ -32,13 +32,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LINE_REACH			5		//How many game cells from a line banks are concrete.
 #define TREE_KINDS			11
 #define DEALER_PRICES		3		//Game cells from one price to the next in a car dealer's yard.
-#define TREE_PROPS			4		//One for each of its game cells.
 
 
-//Each has its healths after it, the best first.
+//Each kind's first picture, at its best.  Those that there are two of are as likely again.
 static const uint16	gauiTrees[TREE_KINDS] =
 {
-	PR_PlaneLush, PR_PlaneLush2, PR_PoplarLush, PR_WillowLush, PR_PineLush, PR_BirchLush, PR_BirchLush2, PR_OakLush, PR_OakLush2, PR_GinkgoLush, PR_CherryLush,
+	PR_PlaneLush, PR_PlaneLush, PR_PoplarLush, PR_WillowLush, PR_PineLush, PR_BirchLush, PR_BirchLush, PR_OakLush, PR_OakLush, PR_GinkgoLush, PR_CherryLush,
 };
 
 
@@ -500,7 +499,7 @@ uint16 CGroundFittings::GetTree(int32 x, int32 y)
 	psLot = mpcLayout->GetLotAt(x, y);
 	iChance = GetChance(x, y, CH_Tree);
 	iKind = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_LotTree + iChance % 3);
-	uiTree = mpcTrees->HasPlace() ? mpcTrees->Pick(GetTreeGround(psLot->eUse), (uint32)iKind, (uint32)iChance / 3) : gauiTrees[iKind % TREE_KINDS];
+	uiTree = mpcTrees->HasPlace() ? mpcTrees->Pick(GetTreeGround(psLot->eUse), (uint32)iKind, (uint32)iChance / 3) : GetTreePicture(gauiTrees[iKind % TREE_KINDS], (uint32)iChance / 3);
 	return (uint16)(uiTree + TREE_PROPS * mpcOpen->GetHealth(x, y));
 }
 

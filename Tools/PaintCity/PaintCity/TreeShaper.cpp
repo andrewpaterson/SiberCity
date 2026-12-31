@@ -38,6 +38,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define LEAST_CLUMP_HIGH	6		//Pixels: a scrap of leaves isn't both light and dark.
 #define SETTLE_CLUMPS		2
 
+#define DRAWN_ROUND			2.5		//How far round a leaf in the drawing it's compared with, in pixels.
+#define LEAF_LIGHT			.5
 #define TOP_SHARE			.12		//How much lighter the top of the tree is than its bottom.
 #define LINE_BLUR			1.1
 #define LINE_TONE			14		//How different two tones are, for LINE_LEAST.
@@ -54,12 +56,13 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTreeShaper::Shape(CPixels* pcLeaves, CPixels* pcLines, const CTreeSeen& cSeen, const CPixels& cMarks, const STreePaint* psPaint, int32 iHealth, int32 iTurn)
+void CTreeShaper::Shape(CPixels* pcLeaves, CPixels* pcLines, const CTreeSeen& cSeen, const CPixels& cMarks, const CLights& cDrawn, const STreePaint* psPaint, int32 iHealth, int32 iTurn)
 {
 	mpsPaint = psPaint;
 	miHealth = iHealth;
 	mpcSeen = &cSeen;
 	mpcMarks = &cMarks;
+	mpcDrawn = &cDrawn;
 	miWidth = cSeen.GetWidth();
 	miHeight = cSeen.GetHeight();
 	mcRandom.Init((uint32)(3 + iTurn));
@@ -401,7 +404,36 @@ void CTreeShaper::LightClumps(void)
 		f = (1 - CLUMP_SHARE) * cDrawn.Get(s.x, s.y) + CLUMP_SHARE * (1.08 - mcDown.Get(s.x, s.y));
 		cLights.Set(s.x, s.y, f + TOP_SHARE * (.5 - (s.y - fTop) / fHigh));
 	}
+	AddDrawnLeaves(&cLights);
 	SetTones(cLights, afShares);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By how much lighter or darker each is than those round it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeShaper::AddDrawnLeaves(CLights* pcLights)
+{
+	CLights	cRound;
+	float64	fMean;
+
+	if (mpsPaint->fDrawnLeaves <= 0)
+	{
+		return;
+	}
+	cRound = Blur(*mpcDrawn, mcLeaf, DRAWN_ROUND);
+	fMean = 0;
+	for (const SPoint& s : mcLeaves)
+	{
+		fMean += fabs(mpcDrawn->Get(s.x, s.y) - cRound.Get(s.x, s.y));
+	}
+	fMean = PyGreater(1, fMean / (float64)mcLeaves.Num());
+	for (const SPoint& s : mcLeaves)
+	{
+		pcLights->Set(s.x, s.y, pcLights->Get(s.x, s.y) + mpsPaint->fDrawnLeaves * LEAF_LIGHT * (mpcDrawn->Get(s.x, s.y) - cRound.Get(s.x, s.y)) / fMean);
+	}
 }
 
 

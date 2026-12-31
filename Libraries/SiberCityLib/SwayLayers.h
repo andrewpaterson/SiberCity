@@ -28,7 +28,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAY_LEAST_REACH	1.7f		//From a layer's joint to its middle, in fine cells: a nearer one would swing too wildly.
 #define SWAY_TURNS		4
 #define SWAY_LAYERS		24		//In a turn.
-#define SWAY_SHEET		256		//Each turn's, both ways.
+#define SWAY_SHEET		256		//Each turn's, both ways,
+#define SWAY_SHEET_WIDEST	1024	//or as many times that across, up to this, as a larger tree needs.
 #define SWAY_TRUNK		0		//Its number,
 #define SWAY_STILL		SWAY_LAYERS		//and that of what never moves: a planter, or the grass at a tree's foot.
 #define SWAY_EDGE		GetColour(0x0c1010)
@@ -67,6 +68,7 @@ public:
 	void		Write(CChars* pszDest);
 	void		Add(SSwayPlace* psPlace);
 	int32		NumLayers(int32 iTurn);
+	int32		GetSheetWide(void);					//Each turn's part of its sheet: as many times SWAY_SHEET as has all of them.
 	SSwayPlace*	Get(int32 iTurn, int32 iLayer);		//By its order.
 
 protected:
