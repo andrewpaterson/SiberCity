@@ -1,0 +1,138 @@
+Status: paused 2026-12-31 — parts A to E are built on the branch bigclasses, in both repositories, which isn't merged into main since it was brought in (9d8fb1a0); part F on master
+Next: step 1, the suites on Couples, Belongings and Weapons.
+Waiting on the user: the word to go on.
+
+# ProceduralLib and the big classes
+
+This is one plan made of two (2026-12-31): the plan to split CPersonWorld, CCityBehaviour and the other big classes, and what a review of all of ProceduralLib found.
+Its order: close the unmerged distance, mend faults before anything moves them, finish the split under way, tidy what the split leaves, then the city's own
+classes.  Part F, ProceduralLib outside the people, waits on nothing and can be built beside the rest.
+
+**At the start:** CPersonWorld had 663 methods in 27 files and CCityBehaviour 703 in 50.  Files and data followed topics, but every topic was a method of one object.
+**Now:** CPersonWorld has 408 and CCityBehaviour 652.  Thirteen topics are classes; six of them have a city class (Hurt, Gangs, Feuds, Grief, Losing, Prison).
+**Aim:** one class for each topic, owning its own data.  The two big classes keep only the clock, turns, choosing what to do, and the topics themselves.
+
+## The shape
+- A topic class (say `CPersonHurt`) owns its arrays, its Init/Kill and its Write/Read, and points at the world for people, homes and the clock.
+- A topic gets a city class when the city has about 9 or more methods on it, as `CCityHurt` (21), `CCityFeuds` (17) and `CCityGangs` (11) have.  Its virtuals
+  move to the topic with it, so `CCityHurt : CPersonHurt` overrides only what's about being hurt.  A question that the city answers in a method or two
+  (`MayPair`, `MayFight`, `ShutOut`, `MoneyMoved`) stays virtual on the world.
+- 98 virtuals are on the world now, every one overridden by CCityBehaviour.  By that rule about 30 stay.
+- A world that wants its own class for a topic makes it before `CPersonWorld::MakeTopics`, which makes the plain one for each topic not yet made.
+- Callers ask the topic (`GetHurt()->IsHurt(uiWho)`).  No forwarders are left behind on the big classes.
+- A topic needn't own an array: Homes and StandOffs are topics for having one subject and one set of callers.
+
+## Done (the old plan's steps 1 to 4 and part of 5)
+- The merge of cleanup2, and the earlier reviews' faults mended.  `SPersonRecord`.  `CCity`, `CBuildingPlan`, the lines and smoke, and the cards.
+- The trial: Hurt in both classes.  It cost 0.06% more instructions (callgrind on TestCityCards); size wasn't measured, nor any later topic.
+- Lending, Inquiries, Fights, Gangs and Feuds, Grief, Losing, Couples, Prison, Belongings and Weapons.
+- Checked: all 151 suites pass on everything up to Losing, 150 of them with the same logs as before it.  The other is TestCityHabits, which failed once pickpockets
+  came in, as it took a crowd that looks at a caught thief for fidgeting, and is mended.  ProceduralLib's tests pass after every topic.
+- The commit hook found nothing on the changed lines of CommonLibraries' topic commits.  SiberCity's runs aren't read yet.
+
+## A. Catch up (the branch; nothing new is built)
+1. Run the suites on Couples, Belongings and Weapons against `run-topics1`, 6 to 8 at a time:
+   `B=$PWD/build/Tests-weapons JOBS=8 tools/suites.sh topics2; tools/same.sh topics2 topics1` from ~/CodaphelaCleanup.
+2. Build Game, MakeCity, WatchPeople, PaintCity, TreeBuilder and TrafficStress, which aren't built since main came in.  Read SiberCity's hook runs.
+3. Bring main in (it has planters and hedges, which change cities), then make new references from that: the suites' logs and seeds 1, 2 and 7.
+4. Put `p` in brackets in BaseLib's `ReturnOnFalse(p)`, a commit of its own on CommonLibraries' master.  `ReturnOnFalse(a && b)` goes on when `a` fails;
+   CPersonWorld's Save and Load use it so.
+
+## B. Faults that change what people do (the branch; each a commit of its own, with new references after it)
+5. Creatures and steps:
+   - `SCreature::Init` sets `uiTended` to minute 0, which `IsMinutePast` reads as still to come for half of every 65,536 minutes, so a new baby isn't tended.
+     `PersonNewcomers.cpp` works round it; the mend is in `Init`, and the work-round goes.
+   - `CStepQueue::Aim` sets a step's end in whole minutes, leaves `uiEndTick` stale and doesn't make the hold longer, where `StartStep` does all three.
+   - A step with `TS_FREES` leaves its offer without asking whether there is one, where `Finish` asks.
+   - `CChooser` charges a wait for everybody in a queue, even to somebody who's already in it.
+6. People:
+   - `CPersonFeuds::OweFor` makes a killing to avenge of every open wound when its victim dies, whatever they die of.
+   - A couple parts after eight low days, not seven: `uiLow > PART_DAYS` in PersonCouples.cpp.
+   - `HoldUp`: a mugger who uses the weapon and misses is never reported (no `AddCase` in that branch).
+   - A fine's amount is in the sentences' table and again as `FINE` and `FINE_DEFENCE`; only the second is paid.
+   - `RobHome`'s cash goes to nobody when the job has no gang, as `ShareJob` returns early.
+   - `IsSeenPicking` takes it that the police know once a bystander saw, though `AddReport` may refuse the witness.
+   - `AddCase` resents every case that isn't a fight as "stole", a shown gun too; `PDU_Chance` still says "there for the taking" of fights.
+   - `Buy` pays for meals the larder has no room for.
+7. Not traced to a real run, so looked at first and then mended or dropped: two officers sent for one person (`Catch` takes the first sent case); a household
+   asked for of somebody who has none (`Borrow`, `Repay`, `GetMoveTo`); somebody in two queues (`COfferTable::Take` checks its own queue only).
+
+## C. Finish CPersonWorld (the branch)
+8. Work (`masPosts`).  Trouble (`masCases`).  StandOffs, a topic of its own that asks Trouble for its cases.  Crime with PickPockets (`masCrimes`, `masRobbed`,
+   `masRecords`, `masStolen`, `mauiCrimesDue` and the marks, which aren't saved: `MarkCrimes` after Load) and Jobs (`masJobs`).  Then Stealing and Burglary, which
+   use Crime's arrays.  Jobs, crime, trouble and leaving get city classes, as the city has 14, about 50, 22 and 14 methods on them.  Once these are done, the
+   city halves of Weapons (16 methods) and Belongings (23) are done over as `CCityWeapons` and `CCityBelongings`, and their hooks leave the world.
+9. A base for the topics: each says what it forgets of somebody who's gone, and the world asks every topic from one list, in the order `LeaveAll` has now, so
+   that no draw moves.  It takes the place of three lists that don't agree: `LeaveAll`, `GoForGood` and `BeSomebodyNew`.
+10. Estate (`masDead`) with Newcomers, one topic about who goes and who comes, with a city class from CityLeaving.  Homes as a topic.  Outings stays on the
+    world, as it's choosing what to do (`FindOffer`, `WantOffer`, `WantThing`).  The world then keeps about 145 methods.
+11. Measure speed and size against main.  Merge both repositories, and from here on merge after every step or two.
+
+## D. Tidy what the split leaves (after the merge; the library and the city together)
+12. Walks: one way to visit a household's people and one for somebody's ties (37 and 19 loops written out in the library, 29 and 10 in the city).
+13. The step queue is told its world once, not on each of 16 methods.  Named tests of the life state in place of three spellings.  A header for time:
+    `IsDayPast` beside `IsMinutePast`, and a minute with its tick, which `StartStep`, `Aim` and the ticks left all use.
+14. A task's attributes (outdoors, by an officer, least age) as columns of the task table, in place of 21 switch functions.  One length of a year, where ages
+    use 365 days and birthdays 336.  One top of the ladder of homes, where there are `LADDER_RUNGS` 8 and `LADDER_TOP` 4.
+15. One path each for what's written four times: the nearest person at a post, following somebody, starting a reaction, and telling the police of something
+    (five ways into the cases now, with the checks copied unevenly).  `CItemStore` and `COfferTable` share one numbered list.
+
+## E. The city's big classes (unchanged from the old plan's steps 7 to 14)
+16. CCityBehaviour's own topics: shops now, deliveries, businesses, then the street (talk, company, onlookers, moods, waiting), then invites and appointments.
+17. `CCityWalkers` (236 methods): rides, lifts, drives, meetings, company and the roadside, around a core that moves people along their ways.
+    `CCityTraffic` (171): its seven jobs, as agreed, the network first.
+    `CRoomPlanner` (95): one storey's plan becomes an object, with homes, shops and works each cutting their own.
+    `CCityFounding` (86): people, work, services and gangs, with getters in place of reaching into 25 members.  `CBuildingFittings` (76): its three jobs.
+    `CCityWindow` (85 methods, 72 members): the panes, what's chosen, the map, and time and snapshots.
+    `CCityRides` (57, four jobs), `CIndoorWays` (38, three lifetimes) and `CDriveWays` (46, results mixed with scratch).
+18. Look at `CAreaMovers`, `CPictureStore`, `COwnedVehicles` and `CFootPaths`, and split only if they hold separate jobs.  Size alone isn't a reason.
+
+## F. ProceduralLib outside the people (CommonLibraries' master; waits on nothing in A to E)
+19. Faults that change no picture:
+    - `CMeshGrown::GetWoodSettings` fills an array of `MESH_GROWN_SETTINGS` (32) with no bound, and no table's length is checked against its enum.
+    - `mpSurroundings` and `mpSolid` point at transient objects through `M_Pointer`, where `M_TransientPointer` is for that; `mbGrown` and `mbCoarse` are saved.
+    - `CSolidStems` looks its stems up without `FromOwn`, which `CSolidCavity` uses for the same job.
+    - `IsosurfaceJoinPieces` loops until nothing changes, though nothing it compares changes: say which was meant, then drop the loop or add the sums.
+    After the tree and hedge work on main is finished and committed, as these change what's drawn:
+    - `CMeshPlant::AddStalks` makes a stalk for every flower, where `AddFlowers` drops some at the face limit.  The hydrangea is the one to look at.
+    - `CMeshGrown::Grow` keeps its last growth when the settings are the same, though the surroundings are new.  (TreeBuilder makes a new generator each time.)
+    - Spinifex and feather grass ask for leaf widths of 0.014 and 0.012, under the least of 0.02, to which a preset is kept: 0.02 is what's drawn.
+20. One base for the tree, the climber and the plant: slots, sheets, presets and the order of making.  One block of leaf settings as the flowers have.  The
+    species of all three in one registry with a find by name, which TreeBuilder's `GetTreeKindSpecies` and `CCityTrees` each do for themselves now.
+21. One struct for a cell of the isosurface (corners, distances, case, crossings), which marching cubes, dual contouring and the octree each work out now.
+22. Small things shared: BaseLib's `Deg2Rad` for six private macros; one way to hand on the flag that stops a generator; the numbers that say what a random
+    draw is for in one enum, where two are both 1200 now.
+23. The species' tables: bark forms with names (30 forms among 57 trees' barks), a flower's centre only where it has one, and a test that every value is in
+    its setting's range and isn't its default.
+24. Pages and comments that say other than the code, about a dozen, put right as each area is touched (growth.md's "half as much again" for 1.6, wood.md's
+    two slots for four, behaviour.md's times of a fight).
+
+## G. Last, and not agreed
+25. Behaviour, Creature and Person files as a library of their own: 26,700 of ProceduralLib's 49,000 lines, which include nothing of the rest and which only
+    SiberCity uses.  Only once everything above is merged, as 249 of SiberCity's files include them.
+
+## Left out
+- Names by type for "none": `BEHAVIOUR_NONE` is written 1,175 times in the city.
+- One helper for chance that changes the arithmetic: every city would change.  Names for the salts are fine; other numbers aren't.
+- Shared libraries' big classes (`CObjects`, `CWindow`, `CTextArea` and so on).
+
+## Checks and risks
+- Each step is its own commit.  All 151 suites must log the same as before, and cities from seeds 1, 2 and 7 must match byte for byte.
+- "Before" is a named reference, made from the same sources but for the step: `run-topics1` up to step 3, a new one after main is brought in, and a new one
+  after each fault of part B.  Main's own logs prove nothing, as the branch has faults mended that main hasn't.
+- The order of random draws and of each minute's work must not move, or every city changes.  That's the main risk.
+- Parts B to D change ProceduralLib too, so its tests run at each step, and both repositories merge together.
+- A fault in ProceduralLib's people files is mended on the branch, not on master: the branch changes 45 of that library's files.
+- Merge after every step or two, since other sessions work on main.  This wasn't kept: the branch is 25 commits ahead of main and 2 behind (2026-12-31).
+- While suites run, don't merge or change SiberCity/Pictures: the run folders link to the worktree's Pictures and Libraries.
+- The tools (`~/CodaphelaCleanup/tools`): look with `t_X.py --look` first; `step.sh` builds even if the script failed; `topic.py` moves every overload of a
+  name; a city method that hides the world's of the same name with other arguments reports a CLASH, and one such changed behaviour with no build error.
+
+## Decided
+- 2026-12-31: the ruling in `CleanupPlan.txt` is reopened: the street parts and the walkers' jobs become classes.  A walkers' job that proves too tangled is
+  left, and named.
+- 2026-12-31: go right through, without stopping at the trial.  Stop only if something fails or a choice is the user's.  (Paused since, after Weapons.)
+- 2026-12-31: a topic gets a city class by size, about 9 methods or more; ones and twos stay virtual on the world.
+- 2026-12-31: Homes and StandOffs are topics, Newcomers goes with Estate, Outings stays on the world.
+- 2026-12-31: the plant faults that change what's drawn wait for the tree work.
+- 2026-12-31: this is the one plan, here, on main as well as on the branch.
