@@ -736,7 +736,7 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What goes up a wall is there for every storey of it with none left out, and over its foot if it has one.  A fire escape
+// What goes up a wall is there for every storey of it with none left out, and stands right on its foot if it has one.  A fire escape
 // has a ladder right under its lowest storey wherever that's far enough over the ground for one to clear people's heads, and
 // there are no others.  Returns how many there are.
 //
@@ -749,7 +749,7 @@ static int32 CheckWholeWalls(CCity* pcCity)
 	int32		aiPieces[CS_Max * 2];	//Fire escapes' and then what's over a foot, by the side their wall is on.
 	int32		aiLowest[CS_Max * 2];
 	int32		aiHighest[CS_Max * 2];
-	int32		aiFeet[CS_Max];
+	int32		aiFeet[CS_Max];			//Their tops, or 0.
 	int32		aiLadders[CS_Max];		//Their tops, or 0.
 	int32		iEscapes;
 	int32		iLadders;
@@ -778,7 +778,7 @@ static int32 CheckWholeWalls(CCity* pcCity)
 				i = psProp->uiPlace >> PROP_TURN_SHIFT;
 				if ((uiProp == PR_ButtressFoot) || (uiProp == PR_WidePipeFoot))
 				{
-					aiFeet[i]++;
+					aiFeet[i] = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(uiProp)->iHeight;
 				}
 				if (uiProp == PR_DropLadder)
 				{
@@ -801,7 +801,7 @@ static int32 CheckWholeWalls(CCity* pcCity)
 					iFound++;
 					iGaps += (aiHighest[i] - aiLowest[i] == (aiPieces[i] - 1) * LEVELS_IN_STOREY * PATTERN_SIZE) ? 0 : 1;
 				}
-				iGaps += ((i >= CS_Max) && (aiPieces[i] > 0) && (aiFeet[i - CS_Max] == 0)) ? 1 : 0;	//What has one storey is only its foot.
+				iGaps += ((i >= CS_Max) && (aiPieces[i] > 0) && (aiFeet[i - CS_Max] != aiLowest[i])) ? 1 : 0;	//What has one storey is only its foot.
 				if (i < CS_Max)
 				{
 					bRoom = (aiPieces[i] > 0) && (aiLowest[i] - pcCity->GetGrid()->GetPropTable()->Get(PR_DropLadder)->iHeight >= pcCity->GetGrid()->GetGroundHeight(x, y) + 10);

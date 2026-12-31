@@ -381,12 +381,14 @@ bool CWallHanger::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One for every storey over the ground's, with uiFoot at the bottom if it isn't PR_Max.  All of them, or none and false.
+// One for every storey over the ground's, with uiFoot at the bottom if it isn't PR_Max.  All of them, or none and false: a foot is as high as
+// what's left of the ground's storey over the pavement, so that it's never in the way of what's over it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWallHanger::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp)
 {
 	int32	iStorey;
+	bool	bHung;
 
 	if ((uiFoot != PR_Max) && !CanHang(x, y, eSide, 0, PROP_FOOT, uiFoot))
 	{
@@ -400,15 +402,12 @@ bool CWallHanger::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, 
 		}
 	}
 
-	if (uiFoot != PR_Max)
+	bHung = (uiFoot == PR_Max) || Hang(x, y, eSide, 0, PROP_FOOT, uiFoot);
+	for (iStorey = 1; bHung && (iStorey < mpcPlan->GetStoreys(x, y)); iStorey++)
 	{
-		Hang(x, y, eSide, 0, PROP_FOOT, uiFoot);
+		bHung = Hang(x, y, eSide, iStorey, 0, uiProp);
 	}
-	for (iStorey = 1; iStorey < mpcPlan->GetStoreys(x, y); iStorey++)
-	{
-		Hang(x, y, eSide, iStorey, 0, uiProp);
-	}
-	return true;
+	return bHung;
 }
 
 

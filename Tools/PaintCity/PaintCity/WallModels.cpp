@@ -27,6 +27,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Models.h"
 
 
+#define FOOT_HIGH	14		//From the pavement to the storey over the ground's, where the rest of a buttress or a pipe starts.
+
+
 const SPaint	gsOff = {74, 88, 92, false};
 
 
@@ -180,8 +183,8 @@ static void MakeButtressFoot(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("buttress foot", 1, 1, 2);
-	pcModel->Box(2.4, 0, 0, 5.6, 1.9, 16, PlatePaint(Rgb(82, 98, 96)), FK_ConcreteColumn);
-	pcModel->Box(3.3, 1.8, 0, 4.7, 2.3, 16, PlatePaint(Rgb(104, 120, 114), 4), FK_SteelGirder);
+	pcModel->Box(2.4, 0, 0, 5.6, 1.9, FOOT_HIGH, PlatePaint(Rgb(82, 98, 96)), FK_ConcreteColumn);
+	pcModel->Box(3.3, 1.8, 0, 4.7, 2.3, FOOT_HIGH, PlatePaint(Rgb(104, 120, 114), 4), FK_SteelGirder);
 	pcModel->Box(1.4, 0, 0, 6.6, 2.9, 2.6, [](const SPoint& p, const SPoint& n)
 	{
 		if (n.z > .5)
@@ -233,7 +236,7 @@ static void MakeWidePipeFoot(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("wide pipe foot", 1, 1, 2);
-	pcModel->Cylinder(2, 4, 1.5, 1.35, 0, 16, BandPaint(Rgb(86, 108, 104)), FK_Conduit);
+	pcModel->Cylinder(2, 4, 1.5, 1.35, 0, FOOT_HIGH, BandPaint(Rgb(86, 108, 104)), FK_Conduit);
 	pcModel->Cylinder(2, 4, 1.5, 1.9, 0, 1, Rgb(104, 118, 112), FK_Conduit);
 	pcModel->Cylinder(2, 4, 1.5, 1.6, 8, 8.7, Rgb(118, 136, 128), FK_Conduit);
 	pcModel->Cylinder(1, 4, 5, 1.0, 2.6, 3.2, Rgb(206, 92, 62));
