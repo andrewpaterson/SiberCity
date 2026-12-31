@@ -564,6 +564,24 @@ void CCityPlanner::FindCornerStreets(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Turns them all if the canal's first leg goes along y, so that it goes along x.  Whether it did.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool TurnCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond)
+{
+	if (pcFirst->GetHeight() <= pcFirst->GetWidth())
+	{
+		return false;
+	}
+	TurnRect(pcRect);
+	TurnRect(pcFirst);
+	TurnRect(pcSecond);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The one along x and then the one along y, or the other way round if the canal's turned.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -575,16 +593,10 @@ void CCityPlanner::GetCornerStreets(CInt32Rect* pcRect, CInt32Rect* pcFirst, CIn
 	bool		bTurned;
 	int32		iStreet;
 
-	bTurned = pcFirst->GetHeight() > pcFirst->GetWidth();
 	cRect = *pcRect;
 	cFirst = *pcFirst;
 	cSecond = *pcSecond;
-	if (bTurned)
-	{
-		TurnRect(&cRect);
-		TurnRect(&cFirst);
-		TurnRect(&cSecond);
-	}
+	bTurned = TurnCorner(&cRect, &cFirst, &cSecond);
 	iStreet = gasRoadKinds[CG_Street].iWidth;
 	pacStreets[0].Init(cRect.GetLeft(), cFirst.GetTop() - iStreet, cRect.GetRight(), cFirst.GetTop());
 	pacStreets[1].Init(cSecond.GetRight(), cRect.GetTop(), cSecond.GetRight() + iStreet, cRect.GetBottom());
@@ -614,16 +626,10 @@ void CCityPlanner::SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32
 	int32		iStreet;
 	int32		i;
 
-	bTurned = pcFirst->GetHeight() > pcFirst->GetWidth();
 	cRect = *pcRect;
 	cFirst = *pcFirst;
 	cSecond = *pcSecond;
-	if (bTurned)
-	{
-		TurnRect(&cRect);
-		TurnRect(&cFirst);
-		TurnRect(&cSecond);
-	}
+	bTurned = TurnCorner(&cRect, &cFirst, &cSecond);
 
 	iStreet = gasRoadKinds[CG_Street].iWidth;
 	GetCornerStreets(pcRect, pcFirst, pcSecond, acStreets);

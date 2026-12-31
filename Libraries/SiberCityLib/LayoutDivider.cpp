@@ -60,6 +60,29 @@ void CLayoutDivider::Start(uint16 uiBlock, bool bAlongX)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Along whichever way the block's longer.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLayoutDivider::StartLongways(uint16 uiBlock)
+{
+	SLayoutBlock*	psBlock;
+
+	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
+	Start(uiBlock, psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a road along each of the block's long sides: there is but where that's the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLayoutDivider::HasLowRoad(void) { return GetStart(&mcBlock, !mbAlongX) > 0; }
+bool CLayoutDivider::HasHighRoad(void) { return GetEnd(&mcBlock, !mbAlongX) < (mbAlongX ? mpcLayout->GetDepth() : mpcLayout->GetWidth()); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A place in the block, from along it and across it to the city's cells.
 // The two edges across may be either way round.
 //
