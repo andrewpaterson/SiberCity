@@ -603,6 +603,15 @@
     <ClCompile Include="CityRides.cpp">
       <Filter>Source\Transport</Filter>
     </ClCompile>
+    <ClCompile Include="RideStops.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="RideVehicles.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="RideWays.cpp">
+      <Filter>Source\Transport</Filter>
+    </ClCompile>
     <ClCompile Include="ServiceHours.cpp">
       <Filter>Source\Transport</Filter>
     </ClCompile>
@@ -1515,6 +1524,15 @@
       <Filter>Source\Transport</Filter>
     </ClInclude>
     <ClInclude Include="CityRides.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="RideStops.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="RideVehicles.h">
+      <Filter>Source\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="RideWays.h">
       <Filter>Source\Transport</Filter>
     </ClInclude>
     <ClInclude Include="ServiceHours.h">

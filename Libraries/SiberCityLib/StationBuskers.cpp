@@ -72,9 +72,9 @@ void CStationBuskers::Make(CCityBehaviour* pcPeople, CCityRides* pcRides)
 
 	mpcPeople = pcPeople;
 	masPitches.ReInit();
-	for (ui = 0; (pcRides != NULL) && (ui < pcRides->NumStops()); ui++)
+	for (ui = 0; (pcRides != NULL) && (ui < pcRides->GetStops()->NumStops()); ui++)
 	{
-		psStop = pcRides->GetStop(ui);
+		psStop = pcRides->GetStops()->Get(ui);
 		if ((psStop->uiPlatform != 0) && (psStop->uiFeet > 0) && FindPlace(psStop->asFeet[0], &sPitch.sPlace))
 		{
 			sPitch.uiWho = BEHAVIOUR_NONE;

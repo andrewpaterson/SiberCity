@@ -384,9 +384,9 @@ void CFoundingServices::AddStationStaff(void)
 	}
 	asFree.Init();
 	FindSteadyJobless(&asFree);
-	for (ui = 0; ui < pcRides->NumStops(); ui++)
+	for (ui = 0; ui < pcRides->GetStops()->NumStops(); ui++)
 	{
-		psStop = pcRides->GetStop(ui);
+		psStop = pcRides->GetStops()->Get(ui);
 		for (iShift = 0; (psStop->uiPlatform != 0) && (psStop->uiFeet > 0) && (iShift < STATION_SHIFTS); iShift++)
 		{
 			iDayOff = psStop->uiStation + (psStop->uiPlatform - 1) * STATION_DAYS_APART;

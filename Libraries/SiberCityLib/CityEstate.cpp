@@ -353,7 +353,7 @@ bool CCityEstate::FindStation(uint16 uiWho, SPlace* psDest)
 {
 	SInt32Vec2	sFoot;
 
-	if ((mpcPeople->GetParts()->pcRoutes == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides() == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot) == CITY_NONE))
+	if ((mpcPeople->GetParts()->pcRoutes == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides() == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides()->GetStops()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot) == CITY_NONE))
 	{
 		return false;
 	}

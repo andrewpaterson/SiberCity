@@ -71,9 +71,9 @@ static void TestStationPosts(CCityBehaviour* pcPeople)
 
 	pcRides = pcPeople->GetParts()->pcRoutes->GetRides();
 	iPlatforms = 0;
-	for (uiStop = 0; uiStop < pcRides->NumStops(); uiStop++)
+	for (uiStop = 0; uiStop < pcRides->GetStops()->NumStops(); uiStop++)
 	{
-		iPlatforms += ((pcRides->GetStop(uiStop)->uiPlatform != 0) && (pcRides->GetStop(uiStop)->uiFeet > 0)) ? 1 : 0;
+		iPlatforms += ((pcRides->GetStops()->Get(uiStop)->uiPlatform != 0) && (pcRides->GetStops()->Get(uiStop)->uiFeet > 0)) ? 1 : 0;
 	}
 	AssertTrue(iPlatforms > 0);
 	auiBooths.Init();
@@ -168,7 +168,7 @@ static STestStaff CountStaff(CCityBehaviour* pcPeople)
 			continue;
 		}
 		sPlace = pcWalkers->Get(psDuty->uiUp)->sPlace;
-		psStop = pcPeople->GetParts()->pcRoutes->GetRides()->GetStop(psDuty->uiStop);
+		psStop = pcPeople->GetParts()->pcRoutes->GetRides()->GetStops()->Get(psDuty->uiStop);
 		sStaff.iUp++;
 		sStaff.iWrong += ((sPlace.z > 8 * WALK_UNITS) && (abs(sPlace.x / TRAFFIC_CELL - psStop->asFeet[0].x) + abs(sPlace.y / TRAFFIC_CELL - psStop->asFeet[0].y) < 40)) ? 0 : 1;
 		sStaff.iWrong += pcWalkers->GetRiding()->IsAtStop(psDuty->uiUp) ? 1 : 0;		//They don't wait for a train.

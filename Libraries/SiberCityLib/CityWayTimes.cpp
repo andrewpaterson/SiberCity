@@ -125,7 +125,7 @@ int32 CCityWayTimes::GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	{
 		return INT32_MAX;
 	}
-	return mpcPeople->GetParts()->pcRoutes->GetRides()->GetTicks(sFrom, sTo);
+	return mpcPeople->GetParts()->pcRoutes->GetRides()->GetWays()->GetTicks(sFrom, sTo);
 }
 
 

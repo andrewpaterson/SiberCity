@@ -182,7 +182,7 @@ static void TallyWaiting(CCity* pcCity, CCityBehaviour* pcPeople)
 		}
 		psLeg = psWalker->asRoute.Get(psWalker->uiRoute);
 		uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
-		psStop = pcRides->GetStop(uiStop);
+		psStop = pcRides->GetStops()->Get(uiStop);
 		if (psStop->uiPlatform == 0)
 		{
 			pcCity->GetBuses()->GetStop(uiStop)->uiWaiting++;

@@ -335,7 +335,7 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || mcDriving.IsAtVehicle(psWalker) || mcRiding.IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || mcDriving.IsAtVehicle(psWalker) || mcRiding.IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->GetVehicles()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -478,7 +478,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 	}
 	if ((psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding))
 	{
-		mpcRoutes->GetRides()->GetOff(psWalker->uiRide, psWalker->uiParty);
+		mpcRoutes->GetRides()->GetVehicles()->GetOff(psWalker->uiRide, psWalker->uiParty);
 	}
 	mcDriving.Leave(psWalker);
 	if (IsOnFoot(psWalker) || (mcCompany.IsBeside(uiWho) && !psWalker->bUnseen))
@@ -1401,7 +1401,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	}
 	if (psWalker->uiLeg == WK_Riding)
 	{
-		return GetStreetPlace(mpcRoutes->GetRides()->GetLastStop(psWalker->GetLeg()->uiLine, psWalker->uiRide, psWalker->GetLeg()->uiCall));
+		return GetStreetPlace(mpcRoutes->GetRides()->GetVehicles()->GetLastStop(psWalker->GetLeg()->uiLine, psWalker->uiRide, psWalker->GetLeg()->uiCall));
 	}
 	if ((psWalker->uiLeg == WK_FromVehicle) || ((psWalker->uiLeg == WK_Driving) && mpcDrives->IsUnderWay(psWalker->GetLeg()->uiLine)))
 	{

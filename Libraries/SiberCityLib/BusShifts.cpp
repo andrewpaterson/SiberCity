@@ -228,7 +228,7 @@ void CBusShifts::FindChanges(size uiShift, CArrayTemplate<SBusChange>* pasDest)
 	{
 		for (iCall = LINE_ENDS; iCall < (int32)pcRounds->NumCalls(uiWay) - LINE_ENDS; iCall++)
 		{
-			sStop = msParts.pcRoutes->GetRides()->GetStop(pcRounds->GetCall(uiWay, (uint16)iCall)->uiStop)->asFeet[0];
+			sStop = msParts.pcRoutes->GetRides()->GetStops()->Get(pcRounds->GetCall(uiWay, (uint16)iCall)->uiStop)->asFeet[0];
 			sChange.sPlace = GetStreetPlace(sStop);
 			sChange.uiLine = uiWay;
 			sChange.uiCall = (uint16)iCall;

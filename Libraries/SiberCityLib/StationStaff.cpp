@@ -90,9 +90,9 @@ uint16 CStationStaff::FindPlatform(SInt32Vec2 sFoot)
 	size		ui;
 	int32		i;
 
-	for (ui = 0; ui < mpcRides->NumStops(); ui++)
+	for (ui = 0; ui < mpcRides->GetStops()->NumStops(); ui++)
 	{
-		psStop = mpcRides->GetStop(ui);
+		psStop = mpcRides->GetStops()->Get(ui);
 		for (i = 0; (psStop->uiPlatform != 0) && (i < psStop->uiFeet); i++)
 		{
 			if ((psStop->asFeet[i].x == sFoot.x) && (psStop->asFeet[i].y == sFoot.y))

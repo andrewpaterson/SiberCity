@@ -140,7 +140,7 @@ static int32 CountBuses(CCitySimulation* pcSimulation, int32* piWrong)
 		if (psBus->uiService == SV_In)
 		{
 			*piWrong += (uiDriver == BEHAVIOUR_NONE) ? 0 : 1;
-			*piWrong += (pcSimulation->GetRides()->NumAboard((uint16)ui) == 0) ? 0 : 1;
+			*piWrong += (pcSimulation->GetRides()->GetVehicles()->NumAboard((uint16)ui) == 0) ? 0 : 1;
 			continue;
 		}
 		iOut++;

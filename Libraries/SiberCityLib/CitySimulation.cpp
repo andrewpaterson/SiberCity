@@ -72,7 +72,7 @@ void CCitySimulation::Init(CCity* pcCity, int32 iMinute, size uiPeopleMost, size
 	sParts.pcThreads = &mcThreads;
 	cPlan.Init();
 	cPlan.Make(&mcHomes, pcCity->GetSeed(), uiPeopleMost);
-	if (mcRides.FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE)
+	if (mcRides.GetStops()->FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE)
 	{
 		cPlan.AddVisitors();
 	}

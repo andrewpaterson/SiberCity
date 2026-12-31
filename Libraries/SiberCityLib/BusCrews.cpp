@@ -238,7 +238,7 @@ void CBusCrews::PassBus(uint16 uiBus)
 	{
 		return;
 	}
-	if ((psBus->uiService == SV_LastRun) && (psBus->iStands == 0) && (msParts.pcRoutes->GetRides()->NumAboard(uiBus) == 0))
+	if ((psBus->uiService == SV_LastRun) && (psBus->iStands == 0) && (msParts.pcRoutes->GetRides()->GetVehicles()->NumAboard(uiBus) == 0))
 	{
 		psBus->uiService = SV_Empty;
 	}
@@ -505,7 +505,7 @@ SPlace CBusCrews::GetStopPlace(uint16 uiLine, uint16 uiCall)
 	CCityRides*	pcRides;
 
 	pcRides = msParts.pcRoutes->GetRides();
-	return GetStreetPlace(pcRides->GetStop(pcRides->FindStop(uiLine, uiCall))->asFeet[0]);
+	return GetStreetPlace(pcRides->GetStops()->Get(pcRides->FindStop(uiLine, uiCall))->asFeet[0]);
 }
 
 

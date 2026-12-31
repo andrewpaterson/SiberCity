@@ -194,16 +194,16 @@ uint16 CCityVisitors::FindPlatform(SCityVisitor* psVisitor)
 	size		uiNum;
 
 	uiNum = 0;
-	for (ui = 0; (mpcRides != NULL) && (ui < mpcRides->NumStops()); ui++)
+	for (ui = 0; (mpcRides != NULL) && (ui < mpcRides->GetStops()->NumStops()); ui++)
 	{
-		psStop = mpcRides->GetStop(ui);
+		psStop = mpcRides->GetStops()->Get(ui);
 		uiNum += ((psStop->uiPlatform != 0) && (psStop->uiFeet > 0)) ? 1 : 0;
 	}
 	uiSkip = (uiNum > 0) ? HashMix32(mpcPeople->GetSeed() * 349 + psVisitor->uiWho) % (uint32)uiNum : 0;
 	uiFound = CITY_NONE;
 	for (ui = 0; (uiNum > 0) && (uiFound == CITY_NONE); ui++)
 	{
-		psStop = mpcRides->GetStop(ui);
+		psStop = mpcRides->GetStops()->Get(ui);
 		if ((psStop->uiPlatform != 0) && (psStop->uiFeet > 0))
 		{
 			uiFound = (uiSkip == 0) ? (uint16)ui : (uint16)CITY_NONE;
@@ -221,7 +221,7 @@ uint16 CCityVisitors::FindPlatform(SCityVisitor* psVisitor)
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityVisitors::GetAway(uint16 uiPlatform)
 {
-	return MakeCellPlace((uiPlatform != CITY_NONE) ? mpcRides->GetStop(uiPlatform)->asFeet[0] : SInt32Vec2(0, 0), CITY_PLACE_INSIDE);
+	return MakeCellPlace((uiPlatform != CITY_NONE) ? mpcRides->GetStops()->Get(uiPlatform)->asFeet[0] : SInt32Vec2(0, 0), CITY_PLACE_INSIDE);
 }
 
 
@@ -389,7 +389,7 @@ void CCityVisitors::Begin(void)
 		{
 			continue;
 		}
-		sFoot = mpcRides->GetStop(uiPlatform)->asFeet[0];
+		sFoot = mpcRides->GetStops()->Get(uiPlatform)->asFeet[0];
 		sCell = sFoot;
 		for (i = 0; i < VISITOR_TRIES; i++)
 		{
@@ -448,7 +448,7 @@ void CCityVisitors::Tick(void)
 		return;
 	}
 	bLooks = mpcPeople->GetTicks() % VISITOR_TICKS == 0;
-	bComesIn = (mpcRides->FindComingIn(mpcRides->GetFirstTrainLine()) != CITY_NONE) || (mpcRides->FindComingIn((uint16)(mpcRides->GetFirstTrainLine() + 1)) != CITY_NONE);
+	bComesIn = (mpcRides->GetVehicles()->FindComingIn(mpcRides->GetFirstTrainLine()) != CITY_NONE) || (mpcRides->GetVehicles()->FindComingIn((uint16)(mpcRides->GetFirstTrainLine() + 1)) != CITY_NONE);
 	for (ui = 0; (bLooks || bComesIn) && (ui < masVisitors.NumElements()); ui++)
 	{
 		psVisitor = masVisitors.Get(ui);
@@ -493,7 +493,7 @@ void CCityVisitors::ComeIn(SCityVisitor* psVisitor)
 		return;
 	}
 	uiPlatform = FindPlatform(psVisitor);
-	uiTrain = (uiPlatform != CITY_NONE) ? mpcRides->FindComingIn(mpcRides->GetPlatformLine(uiPlatform)) : (uint16)CITY_NONE;
+	uiTrain = (uiPlatform != CITY_NONE) ? mpcRides->GetVehicles()->FindComingIn(mpcRides->GetPlatformLine(uiPlatform)) : (uint16)CITY_NONE;
 	if ((uiTrain != CITY_NONE) && mpcPeople->GetWalkers()->GetRiding()->ComeIn(psVisitor->uiWho, uiPlatform, uiTrain))
 	{
 		Arrive(psVisitor);
@@ -535,7 +535,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 	{
 		return;
 	}
-	uiPlatform = mpcRides->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot);
+	uiPlatform = mpcRides->GetStops()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot);
 	uiLine = mpcRides->GetPlatformLine(uiPlatform);
 	if (!mpcRides->IsOver(uiLine, mpcRides->FindCall(uiLine, uiPlatform), mpcRides->FindCall(uiLine, uiPlatform)))
 	{

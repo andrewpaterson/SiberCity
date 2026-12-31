@@ -77,7 +77,7 @@ void CWalkerDriving::DriveInstead(SCityWalker* psWalker)
 	}
 	sFrom = GetPlaceCell(psWalker->asRoute.Get(uiFirst)->sFrom);
 	sTo = GetPlaceCell(psWalker->asRoute.Get(uiEnd - 1)->sTo);
-	iTicks = bRides ? mpcWalkers->GetRoutes()->GetRides()->GetTicksNow(mpcWalkers->GetRoutes()->GetRides()->GetTicks(sFrom, sTo)) : GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS;
+	iTicks = bRides ? mpcWalkers->GetRoutes()->GetRides()->GetTicksNow(mpcWalkers->GetRoutes()->GetRides()->GetWays()->GetTicks(sFrom, sTo)) : GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS;
 	if (mpcWalkers->GetDrives()->Choose(mpcWalkers->GetWho(psWalker), sFrom, sTo, Lesser(iTicks, GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS * 2), &sChosen))
 	{
 		psWalker->asRoute.RemoveRange(uiFirst, uiEnd);

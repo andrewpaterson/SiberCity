@@ -101,7 +101,7 @@ static void TestLines(STestRides* psCity)
 		iWrong += pcLines->IsAtStop(SInt32Vec2(psStop->uiX, psStop->uiY)) ? 0 : 1;
 	}
 	AssertInt(0, iWrong);
-	AssertSize(pcLines->NumStops() + psCity->cRailway.NumStations() * 2, psCity->cRides.NumStops());
+	AssertSize(pcLines->NumStops() + psCity->cRailway.NumStations() * 2, psCity->cRides.GetStops()->NumStops());
 }
 
 
@@ -126,11 +126,11 @@ static void TestWays(STestRides* psCity)
 	iWrong = 0;
 	iRides = 0;
 	iChanges = 0;
-	for (uiFrom = 0; uiFrom < pcRides->NumStops(); uiFrom++)
+	for (uiFrom = 0; uiFrom < pcRides->GetStops()->NumStops(); uiFrom++)
 	{
-		for (uiTo = 0; uiTo < pcRides->NumStops(); uiTo++)
+		for (uiTo = 0; uiTo < pcRides->GetStops()->NumStops(); uiTo++)
 		{
-			psWay = pcRides->GetWay(uiFrom, uiTo);
+			psWay = pcRides->GetWays()->Get(uiFrom, uiTo);
 			if (psWay->uiTicks == RIDE_FAR_NONE)
 			{
 				continue;
@@ -138,14 +138,14 @@ static void TestWays(STestRides* psCity)
 			uiAt = (uint16)uiFrom;
 			for (iHops = 0; (uiAt != uiTo) && (iHops < 20); iHops++)
 			{
-				psWay = pcRides->GetWay(uiAt, uiTo);
+				psWay = pcRides->GetWays()->Get(uiAt, uiTo);
 				if (psWay->uiLine != RIDE_ON_FOOT)
 				{
 					iRides++;
 					iWrong += (pcRides->FindCall(psWay->uiLine, uiAt) < pcRides->FindCall(psWay->uiLine, psWay->uiNext)) ? 0 : 1;
 					iWrong += (pcRides->FindCall(psWay->uiLine, psWay->uiNext) < pcRides->NumCalls(psWay->uiLine)) ? 0 : 1;
 				}
-				iWrong += (pcRides->GetWay(psWay->uiNext, uiTo)->uiTicks < psWay->uiTicks) ? 0 : 1;
+				iWrong += (pcRides->GetWays()->Get(psWay->uiNext, uiTo)->uiTicks < psWay->uiTicks) ? 0 : 1;
 				uiAt = psWay->uiNext;
 			}
 			iWrong += (uiAt == uiTo) ? 0 : 1;
@@ -171,7 +171,7 @@ static int32 CountAboard(STestRides* psCity)
 	iAboard = 0;
 	for (ui = 0; ui < psCity->cTraffic.NumVehicles() + psCity->cRailway.NumTrains(); ui++)
 	{
-		iAboard += psCity->cRides.NumAboard((uint16)ui);
+		iAboard += psCity->cRides.GetVehicles()->NumAboard((uint16)ui);
 	}
 	return iAboard;
 }
@@ -190,7 +190,7 @@ static void StartRiders(STestRides* psCity, CCityWalkers* pcWalkers, int32 iTick
 	uiStops = psCity->cCity.GetBuses()->NumStops();
 	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
 	{
-		pcWalkers->Start(uiWho, GetStreetPlace(psCity->cRides.GetStop(uiWho % uiStops)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStop((uiWho + uiStops / 2) % uiStops)->asFeet[0]));
+		pcWalkers->Start(uiWho, GetStreetPlace(psCity->cRides.GetStops()->Get(uiWho % uiStops)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStops()->Get((uiWho + uiStops / 2) % uiStops)->asFeet[0]));
 		pcWalkers->Advance(uiWho, iTicks);
 	}
 }
@@ -338,8 +338,8 @@ static void TestMissedTheLast(STestRides* psCity)
 	AssertInt(0, CountAboard(psCity));
 
 	//Nor does anybody set out for one.
-	sFrom = psCity->cRides.GetStop(0)->asFeet[0];
-	sTo = psCity->cRides.GetStop(psCity->cRides.GetWay(0, (uint16)(psCity->cCity.GetBuses()->NumStops() / 2))->uiNext)->asFeet[0];
+	sFrom = psCity->cRides.GetStops()->Get(0)->asFeet[0];
+	sTo = psCity->cRides.GetStops()->Get(psCity->cRides.GetWays()->Get(0, (uint16)(psCity->cCity.GetBuses()->NumStops() / 2))->uiNext)->asFeet[0];
 	asRoute.Init();
 	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
 	AssertTrue(asRoute.NumElements() > 0);
@@ -383,19 +383,19 @@ static void TestCarriedAway(STestRides* psCity)
 		iBuses++;
 		sKept = *psBus;
 		uiCalls = psCity->cRides.NumCalls(sKept.uiLine);
-		sLast = psCity->cRides.GetStop(psCity->cRides.FindStop(sKept.uiLine, (uint16)(uiCalls - 1)))->asFeet[0];
+		sLast = psCity->cRides.GetStops()->Get(psCity->cRides.FindStop(sKept.uiLine, (uint16)(uiCalls - 1)))->asFeet[0];
 		psBus->uiCall = uiCalls;
 		psBus->iStands = 0;
-		sPlace = psCity->cRides.GetLastStop(sKept.uiLine, (uint16)ui, 0);
+		sPlace = psCity->cRides.GetVehicles()->GetLastStop(sKept.uiLine, (uint16)ui, 0);
 		AssertInt(sLast.x, sPlace.x);
 		AssertInt(sLast.y, sPlace.y);
 		psBus->iStands = 1;		//Until it comes back.
-		sPlace = psCity->cRides.GetLastStop(sKept.uiLine, (uint16)ui, 0);
+		sPlace = psCity->cRides.GetVehicles()->GetLastStop(sKept.uiLine, (uint16)ui, 0);
 		AssertInt(sLast.x, sPlace.x);
 		AssertInt(sLast.y, sPlace.y);
 		psBus->uiLine ^= 1;
 		psBus->uiCall = 0;
-		sPlace = psCity->cRides.GetLastStop(sKept.uiLine, (uint16)ui, 0);
+		sPlace = psCity->cRides.GetVehicles()->GetLastStop(sKept.uiLine, (uint16)ui, 0);
 		AssertInt(sLast.x, sPlace.x);
 		AssertInt(sLast.y, sPlace.y);
 		*psBus = sKept;
@@ -449,13 +449,13 @@ static void TestLettingOff(STestRides* psCity)
 		{
 			uiWho = *auiArrived.Get(ui);
 			uiOther = (uint16)((uiWho + iTicks) % uiStops);
-			cWalkers.Start(uiWho, GetStreetPlace(psCity->cRides.GetStop(uiOther)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStop((uiOther + uiStops / 2) % uiStops)->asFeet[0]));
+			cWalkers.Start(uiWho, GetStreetPlace(psCity->cRides.GetStops()->Get(uiOther)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStops()->Get((uiOther + uiStops / 2) % uiStops)->asFeet[0]));
 		}
 		psCity->cTraffic.Tick();
 		cWalkers.Tick(&auiArrived);
 		for (ui = 0; ui < psCity->cTraffic.NumVehicles(); ui++)
 		{
-			iCrowded += (psCity->cRides.NumAboard((uint16)ui) > GetCarrierHolds(VK_Bus)) ? 1 : 0;
+			iCrowded += (psCity->cRides.GetVehicles()->NumAboard((uint16)ui) > GetCarrierHolds(VK_Bus)) ? 1 : 0;
 		}
 		for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
 		{
@@ -553,14 +553,14 @@ static void TestTrains(STestRides* psCity)
 
 	uiStations = psCity->cRailway.NumStations();
 	AssertTrue(uiStations >= 2);
-	uiFirst = psCity->cRides.NumStops() - uiStations * 2;
+	uiFirst = psCity->cRides.GetStops()->NumStops() - uiStations * 2;
 	cWalkers.Init();
 	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, TEST_RIDERS, 1);
 	auiArrived.Init();
 	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
 	{
-		psFrom = psCity->cRides.GetStop(uiFirst + ((uiWho / 2) % uiStations) * 2 + (uiWho & 1));
-		psTo = psCity->cRides.GetStop(uiFirst + ((uiWho / 2 + 1 + uiWho / 8 % (uiStations - 1)) % uiStations) * 2);
+		psFrom = psCity->cRides.GetStops()->Get(uiFirst + ((uiWho / 2) % uiStations) * 2 + (uiWho & 1));
+		psTo = psCity->cRides.GetStops()->Get(uiFirst + ((uiWho / 2 + 1 + uiWho / 8 % (uiStations - 1)) % uiStations) * 2);
 		AssertTrue((psFrom->uiFeet > 0) && (psTo->uiFeet > 0));
 		cWalkers.Start(uiWho, GetStreetPlace(psFrom->asFeet[uiWho / 4 % psFrom->uiFeet]), GetStreetPlace(psTo->asFeet[0]));
 		auiLegs[uiWho] = WK_None;
@@ -623,16 +623,16 @@ static void TestOnFoot(STestRides* psCity)
 	size						ui;
 
 	cRides.Init();
-	sFrom = psCity->cRides.GetStop(0)->asFeet[0];
-	sTo = psCity->cRides.GetStop(psCity->cCity.GetBuses()->NumStops() / 2)->asFeet[0];
-	AssertInt(INT32_MAX, cRides.GetTicks(sFrom, sTo));
-	AssertInt(INT32_MAX, cRides.FindStops(sFrom, sTo, &uiFrom, &uiTo));
-	AssertInt(INT32_MAX, psCity->cRides.GetTicks(SInt32Vec2(-1, 4), sTo));
+	sFrom = psCity->cRides.GetStops()->Get(0)->asFeet[0];
+	sTo = psCity->cRides.GetStops()->Get(psCity->cCity.GetBuses()->NumStops() / 2)->asFeet[0];
+	AssertInt(INT32_MAX, cRides.GetWays()->GetTicks(sFrom, sTo));
+	AssertInt(INT32_MAX, cRides.GetWays()->FindStops(sFrom, sTo, &uiFrom, &uiTo));
+	AssertInt(INT32_MAX, psCity->cRides.GetWays()->GetTicks(SInt32Vec2(-1, 4), sTo));
 	cRides.Kill();
 
 	//Nor does anybody wait for a bus to go round the corner.
 	asRoute.Init();
-	sTo = GetWalkCell(psCity->cRides.GetTurn(0, sFrom, 0, 3, SInt32Vec2(3, 3)));
+	sTo = GetWalkCell(psCity->cRides.GetStops()->GetTurn(0, sFrom, 0, 3, SInt32Vec2(3, 3)));
 	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
 	AssertTrue(asRoute.NumElements() > 0);
 	for (ui = 0; ui < asRoute.NumElements(); ui++)

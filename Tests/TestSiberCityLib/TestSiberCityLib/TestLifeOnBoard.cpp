@@ -144,7 +144,7 @@ static void TestDozers(CCitySimulation* pcSimulation)
 		for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (asSleepers.NumElements() < TEST_SLEEPERS); uiWho++)
 		{
 			psWalker = pcWalkers->Get(uiWho);
-			if (pcWalkers->GetRiding()->IsRiding(uiWho) && !psWalker->bDozes && (pcRides->GetCallNow(psWalker->uiRide) == psWalker->GetLeg()->uiCallTo) && pcWalkers->GetRiding()->Doze(uiWho))
+			if (pcWalkers->GetRiding()->IsRiding(uiWho) && !psWalker->bDozes && (pcRides->GetVehicles()->GetCallNow(psWalker->uiRide) == psWalker->GetLeg()->uiCallTo) && pcWalkers->GetRiding()->Doze(uiWho))
 			{
 				sSleeper.uiWho = uiWho;
 				sSleeper.uiCallTo = psWalker->GetLeg()->uiCallTo;

@@ -187,9 +187,9 @@ bool CCityCrimes::IsByStation(SInt32Vec2 sCell)
 	uint8		uiFoot;
 
 	pcRides = mpcPeople->GetParts()->pcRoutes->GetRides();
-	for (ui = 0; (pcRides != NULL) && (ui < pcRides->NumStops()); ui++)
+	for (ui = 0; (pcRides != NULL) && (ui < pcRides->GetStops()->NumStops()); ui++)
 	{
-		psStop = pcRides->GetStop(ui);
+		psStop = pcRides->GetStops()->Get(ui);
 		for (uiFoot = 0; (psStop->uiPlatform != 0) && (uiFoot < psStop->uiFeet); uiFoot++)
 		{
 			if (GetCellsApart(sCell, psStop->asFeet[uiFoot]) <= PICK_STATION_FAR)

@@ -135,7 +135,7 @@ void CWalkerRiding::TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot)
 	CCityRides*	pcRides;
 
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
-	psWalker->sNext = pcRides->GetTurn(pcRides->FindStop(psWalker->GetLeg()->uiLine, uiCall), GetPlaceCell(sFoot), psWalker->uiStep, mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+	psWalker->sNext = pcRides->GetStops()->GetTurn(pcRides->FindStop(psWalker->GetLeg()->uiLine, uiCall), GetPlaceCell(sFoot), psWalker->uiStep, mpcWalkers->GetWho(psWalker), psWalker->sKeep);
 	mpcWalkers->Face(psWalker);
 }
 
@@ -158,8 +158,8 @@ void CWalkerRiding::Ride(SCityWalker* psWalker)
 		WaitFor(psWalker);
 		return;
 	case WK_GettingOn:
-		pcRides->Hold(psWalker->uiRide);
-		if ((mpcWalkers->Step(psWalker, mpcWalkers->GetPace(psWalker)) >= 0) || (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide))
+		pcRides->GetVehicles()->Hold(psWalker->uiRide);
+		if ((mpcWalkers->Step(psWalker, mpcWalkers->GetPace(psWalker)) >= 0) || (pcRides->GetVehicles()->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide))
 		{
 			psWalker->uiLeg = WK_Riding;
 		}
@@ -167,13 +167,13 @@ void CWalkerRiding::Ride(SCityWalker* psWalker)
 	case WK_Riding:
 		if (psWalker->bDozes)
 		{
-			if (pcRides->GetCallNow(psWalker->uiRide) > psLeg->uiCallTo)
+			if (pcRides->GetVehicles()->GetCallNow(psWalker->uiRide) > psLeg->uiCallTo)
 			{
-				WakePastStop(psWalker, pcRides->GetCallNow(psWalker->uiRide));
+				WakePastStop(psWalker, pcRides->GetVehicles()->GetCallNow(psWalker->uiRide));
 			}
 			return;
 		}
-		if (!psWalker->bDrives && !psWalker->bLeaves && (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
+		if (!psWalker->bDrives && !psWalker->bLeaves && (pcRides->GetVehicles()->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
 		{
 			mpcWalkers->GetTurns()->LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), mpcWalkers->GetTick(), RIDE_CLEAR_TICKS);
 			if ((mpcWalkers->GetTick() + mpcWalkers->GetWho(psWalker)) % RIDE_OFF_TICKS == 0)
@@ -249,19 +249,19 @@ void CWalkerRiding::WaitFor(SCityWalker* psWalker)
 		return;
 	}
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
-	iTurns = pcRides->NumTurns(uiStop);
-	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;
+	iTurns = pcRides->GetStops()->NumTurns(uiStop);
+	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->GetVehicles()->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;
 	if (uiRide != CITY_NONE)
 	{
 		mpcWalkers->GetTurns()->Open(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick(), RIDE_CLEAR_TICKS);
 	}
-	if ((uiRide != CITY_NONE) && !mpcWalkers->GetTurns()->IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick()) && pcRides->GetOn(uiRide, CountParty(psWalker)))
+	if ((uiRide != CITY_NONE) && !mpcWalkers->GetTurns()->IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), mpcWalkers->GetTick()) && pcRides->GetVehicles()->GetOn(uiRide, CountParty(psWalker)))
 	{
 		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
 		AddTaken(psWalker);
-		psWalker->sNext = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+		psWalker->sNext = pcRides->GetStops()->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), mpcWalkers->GetWho(psWalker), psWalker->sKeep);
 		mpcWalkers->Face(psWalker);
 	}
 	else
@@ -289,9 +289,9 @@ bool CWalkerRiding::ClimbToStop(SCityWalker* psWalker)
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
 	psLeg = psWalker->GetLeg();
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
-	if (psWalker->uiStep == pcRides->NumTurns(uiStop) - 1)
+	if (psWalker->uiStep == pcRides->GetStops()->NumTurns(uiStop) - 1)
 	{
-		mpcWalkers->SetSide(psWalker, pcRides->GetStop(uiStop)->uiFacing);
+		mpcWalkers->SetSide(psWalker, pcRides->GetStops()->Get(uiStop)->uiFacing);
 		return true;
 	}
 	psWalker->uiStep++;
@@ -403,7 +403,7 @@ void CWalkerRiding::GetOffNext(uint16 uiWho)
 	psWalker->bNoRides = true;
 	if (IsRiding(uiWho))
 	{
-		uiCall = (uint16)(pcRides->GetCallNow(psWalker->uiRide) + (pcRides->IsStanding(psWalker->uiRide) ? 1 : 0));
+		uiCall = (uint16)(pcRides->GetVehicles()->GetCallNow(psWalker->uiRide) + (pcRides->GetVehicles()->IsStanding(psWalker->uiRide) ? 1 : 0));
 		WakePastStop(psWalker, psWalker->bDozes ? uiCall : (uint16)Lesser(uiCall, psWalker->GetLeg()->uiCallTo));
 	}
 	else if (IsWaitingUp(uiWho))
@@ -431,7 +431,7 @@ bool CWalkerRiding::IsWaitingUp(uint16 uiWho)
 	}
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
 	psLeg = psWalker->GetLeg();
-	return psWalker->uiStep == pcRides->NumTurns(pcRides->FindStop(psLeg->uiLine, psLeg->uiCall)) - 1;
+	return psWalker->uiStep == pcRides->GetStops()->NumTurns(pcRides->FindStop(psLeg->uiLine, psLeg->uiCall)) - 1;
 }
 
 
@@ -450,7 +450,7 @@ void CWalkerRiding::WakePastStop(SCityWalker* psWalker, uint16 uiCall)
 	psLeg = psWalker->GetLeg();
 	psWalker->bDozes = false;
 	psLeg->uiCallTo = uiCall;
-	psLeg->sTo = GetStreetPlace(pcRides->GetStop(pcRides->FindStop(psLeg->uiLine, uiCall))->asFeet[0]);
+	psLeg->sTo = GetStreetPlace(pcRides->GetStops()->Get(pcRides->FindStop(psLeg->uiLine, uiCall))->asFeet[0]);
 	asRest.Init();
 	mpcWalkers->GetRoutes()->Plan(&asRest, psLeg->sTo, psWalker->sGoal, psWalker->bNoRides);
 	psWalker->asRoute.RemoveRange(psWalker->uiRoute + 1, psWalker->asRoute.NumElements());
@@ -484,11 +484,11 @@ bool CWalkerRiding::ComeIn(uint16 uiWho, uint16 uiPlatform, uint16 uiTrain)
 {
 	SCityWalker*	psWalker;
 
-	if (!mpcWalkers->GetRoutes()->GetRides()->GetOn(uiTrain, 1))
+	if (!mpcWalkers->GetRoutes()->GetRides()->GetVehicles()->GetOn(uiTrain, 1))
 	{
 		return false;
 	}
-	psWalker = StartAtPlatform(uiWho, uiPlatform, GetStreetPlace(mpcWalkers->GetRoutes()->GetRides()->GetStop(uiPlatform)->asFeet[0]));
+	psWalker = StartAtPlatform(uiWho, uiPlatform, GetStreetPlace(mpcWalkers->GetRoutes()->GetRides()->GetStops()->Get(uiPlatform)->asFeet[0]));
 	psWalker->uiLeg = WK_Riding;
 	psWalker->uiRide = uiTrain;
 	psWalker->uiParty = 1;
@@ -510,7 +510,7 @@ void CWalkerRiding::LeaveCity(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
 	psWalker->bLeaves = true;
 	TakeTurn(psWalker, psWalker->GetLeg()->uiCall, sFoot);
 }
-bool CWalkerRiding::HasLeftCity(uint16 uiWho) { return mpcWalkers->IsWalking(uiWho) && mpcWalkers->Get(uiWho)->bLeaves && (mpcWalkers->Get(uiWho)->uiLeg == WK_Riding) && mpcWalkers->GetRoutes()->GetRides()->IsOutOfCity(mpcWalkers->Get(uiWho)->uiRide); }
+bool CWalkerRiding::HasLeftCity(uint16 uiWho) { return mpcWalkers->IsWalking(uiWho) && mpcWalkers->Get(uiWho)->bLeaves && (mpcWalkers->Get(uiWho)->uiLeg == WK_Riding) && mpcWalkers->GetRoutes()->GetRides()->GetVehicles()->IsOutOfCity(mpcWalkers->Get(uiWho)->uiRide); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -539,16 +539,16 @@ void CWalkerRiding::Leave(SCityWalker* psWalker)
 
 	pcRides = mpcWalkers->GetRoutes()->GetRides();
 	psLeg = psWalker->GetLeg();
-	pcRides->GetOff(psWalker->uiRide, psWalker->uiParty);
+	pcRides->GetVehicles()->GetOff(psWalker->uiRide, psWalker->uiParty);
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo);
-	if (pcRides->NumTurns(uiStop) == 1)
+	if (pcRides->GetStops()->NumTurns(uiStop) == 1)
 	{
 		mpcWalkers->NextLeg(psWalker);
 		return;
 	}
 	psWalker->uiLeg = WK_GettingOff;
-	psWalker->uiStep = (uint16)pcRides->NumTurns(uiStop);
-	psWalker->sPlace = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sTo), mpcWalkers->GetWho(psWalker), psWalker->sKeep);
+	psWalker->uiStep = (uint16)pcRides->GetStops()->NumTurns(uiStop);
+	psWalker->sPlace = pcRides->GetStops()->GetDoors(uiStop, GetPlaceCell(psLeg->sTo), mpcWalkers->GetWho(psWalker), psWalker->sKeep);
 	psWalker->sNext = psWalker->sPlace;
 	GoDown(psWalker);
 }
@@ -595,8 +595,8 @@ int32 CWalkerRiding::Skip(SCityWalker* psWalker, int32 iTicks)
 		mpcWalkers->NextLeg(psWalker);
 		return iRide;
 	}
-	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo, CountParty(psWalker));
-	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetOn(psWalker->uiRide, CountParty(psWalker)))
+	psWalker->uiRide = pcRides->GetVehicles()->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo, CountParty(psWalker));
+	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetVehicles()->GetOn(psWalker->uiRide, CountParty(psWalker)))
 	{
 		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiLeg = WK_Riding;

@@ -148,7 +148,7 @@ int16 CWalkerRoadside::FindRoad(SCityWalker* psWalker, size uiRoom)
 
 	psRoom = psWalker->asRoom.Get(uiRoom);
 	sCell = GetWalkCell(psRoom->sPlace);
-	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (mpcWalkers->GetWayRooms()->IsInTraffic(sCell) || ((mpcWalkers->GetRoutes()->GetRides() != NULL) && mpcWalkers->GetRoutes()->GetRides()->IsByBusStop(sCell))))
+	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (mpcWalkers->GetWayRooms()->IsInTraffic(sCell) || ((mpcWalkers->GetRoutes()->GetRides() != NULL) && mpcWalkers->GetRoutes()->GetRides()->GetStops()->IsByBusStop(sCell))))
 	{
 		psRoom->iRoad = 0;
 	}

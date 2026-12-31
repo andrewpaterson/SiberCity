@@ -286,6 +286,9 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="RideVehicles.cpp" />
+    <ClCompile Include="RideWays.cpp" />
+    <ClCompile Include="RideStops.cpp" />
     <ClCompile Include="FanFittings.cpp" />
     <ClCompile Include="WallFittings.cpp" />
     <ClCompile Include="WallHanger.cpp" />
@@ -540,6 +543,9 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="RideVehicles.h" />
+    <ClInclude Include="RideWays.h" />
+    <ClInclude Include="RideStops.h" />
     <ClInclude Include="FanFittings.h" />
     <ClInclude Include="WallFittings.h" />
     <ClInclude Include="WallHanger.h" />

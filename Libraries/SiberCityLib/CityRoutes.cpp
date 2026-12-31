@@ -190,7 +190,7 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 	iTicks = INT32_MAX;
 	if ((mpcRides != NULL) && !bOnFoot && (GetCellsApart(sFrom, sTo) >= ROUTE_RIDE_FAR))
 	{
-		iTicks = mpcRides->GetTicksNow(mpcRides->FindStops(sFrom, sTo, &uiStop, &uiStopTo));
+		iTicks = mpcRides->GetTicksNow(mpcRides->GetWays()->FindStops(sFrom, sTo, &uiStop, &uiStopTo));
 	}
 	if ((iTicks == INT32_MAX) || (uiStop == uiStopTo) || (mpcPaths->FindWay(&masWay, sFrom, sTo) && (iTicks + ROUTE_RIDE_WORTH >= (int32)masWay.NumElements() * iCellTicks)))
 	{
@@ -201,13 +201,13 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 	sAt = sFrom;
 	while (uiStop != uiStopTo)
 	{
-		psWay = mpcRides->GetWay(uiStop, uiStopTo);
+		psWay = mpcRides->GetWays()->Get(uiStop, uiStopTo);
 		if (psWay->uiLine != RIDE_ON_FOOT)
 		{
-			sNext = mpcRides->GetFoot(uiStop);
+			sNext = mpcRides->GetStops()->GetFoot(uiStop);
 			AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sNext));
 			sAt = sNext;
-			sNext = mpcRides->GetFoot(psWay->uiNext);
+			sNext = mpcRides->GetStops()->GetFoot(psWay->uiNext);
 			AddLeg(pasDest, RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
 			pasDest->Tail()->uiLine = psWay->uiLine;
 			pasDest->Tail()->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);
