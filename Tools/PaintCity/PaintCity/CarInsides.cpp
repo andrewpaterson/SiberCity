@@ -105,7 +105,8 @@ static const SCarPane	gasCarPanes[] =
 static const SCarPane	gasSaloonPanes[] =
 {
 	{CP_Front,	{2.41,	2.41},	{1,	1},	{3.56,	1.68},	{2.59,	5.43}},
-	{CP_Side,	{-5.6,	2.94},	{-6.07,	.45},	{3.6,	2.71},	{2.85,	4.5}},
+	{CP_Side,	{-1.45,	2.94},	{-1.45,	.45},	{3.6,	2.71},	{2.85,	4.5}},
+	{CP_Side,	{-5.75,	-1.7},	{-4.4,	-1.7},	{3.6,	2.71},	{2.85,	4.5}},		//Its back edge leans forward with the pillar behind it, whose slats are as dark as the glass.
 };
 
 

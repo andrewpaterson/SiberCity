@@ -38,6 +38,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CAR_GLASS		15		//Pixels: the least of it that's seen, from the side it has the least at.  A truck has none at its back.
 #define TEST_CAR_PARKED		10		//Parked ones that are looked at: some are behind a building.
 #define TEST_CAR_HEAD		25		//Of a driver, with their shoulders,
+#define TEST_GLASS_APART	7		//Percent.
 #define TEST_CAR_SIDES		8		//in most of the ways that it points.
 
 
@@ -72,6 +73,33 @@ static int32 CountSeen(CPeoplePictures* pcPeople, SVehiclePicture* psInside, con
 		}
 	}
 	return iSeen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The saloon has as much glass on its left as on its right, as each way it points is another's in a mirror.  It hasn't if a window's painted
+// broken, or if the dark slats behind its back pillar are taken for one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSaloonGlass(CCity* pcCity)
+{
+	CPictureStore		cStore;
+	CVehiclePictures	cPictures;
+	uint8				uiHeading;
+	int32				iGlass;
+	int32				iOther;
+
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CAR_PICTURES);
+	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+	{
+		iGlass = (int32)cPictures.GetInside(VK_Saloon, uiHeading)->cColours.NumDrawn();
+		iOther = (int32)cPictures.GetInside(VK_Saloon, (uint8)((VEHICLE_HEADINGS + 9 - uiHeading) % VEHICLE_HEADINGS))->cColours.NumDrawn();
+		AssertTrue(abs(iGlass - iOther) * 100 <= iOther * TEST_GLASS_APART);
+	}
+	cPictures.Kill();
+	cStore.Kill();
 }
 
 
@@ -361,6 +389,7 @@ void TestCarInsides(void)
 	cCity.Init();
 	MakeCity(&cCity, 5, 256, 256);
 	TestCarWindows(&cCity);
+	TestSaloonGlass(&cCity);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
 	TestParkedNumbers(&pSimulation);
 	TestDriverSeen(&cCity, &pSimulation);
