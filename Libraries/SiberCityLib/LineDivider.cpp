@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BAY_LENGTH			20
 #define FOOTBRIDGE_WIDTH	2
 #define FOOTBRIDGE_LEAST	50		//A length of canal as long as this has one half way.
+#define DOCK_NECK			3		//How far past the road the canal goes before the basin.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -57,7 +58,8 @@ void CLineDivider::Divide(uint16 uiBlock)
 //
 // Paved quays on both sides, and a footbridge where the next road is far.
 // At the corner the outer quay goes round it and the water is wider, with
-// what joins it to the next leg.
+// what joins it to the next leg.  It's no wider by the road that it comes in
+// under than it is on the other side of that, so there's paving beside it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
@@ -66,6 +68,7 @@ void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
 	CInt32Rect		cRect;
 	int32			iBridge;
 	int32			iWater;
+	int32			iNeck;
 	int32			x;
 	int32			y;
 
@@ -75,8 +78,11 @@ void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
 	{
 		AddAlley(false, iLength - QUAY_WIDTH, iLength, QUAY_WIDTH, iDepth, true);
 		iBridge = iLength - gasLineKinds[LK_Canal].iWidth + QUAY_WIDTH;
-		AddAlley(true, 0, iBridge, iWater, iDepth, true);
-		AddLot(0, iLength - QUAY_WIDTH, QUAY_WIDTH, iWater, LU_Canal);
+		iNeck = gasLineKinds[LK_Canal].iWidth - QUAY_WIDTH;
+		AddAlley(true, 0, DOCK_NECK, iNeck, iDepth, true);
+		AddAlley(true, DOCK_NECK, iBridge, iWater, iDepth, true);
+		AddLot(0, DOCK_NECK, QUAY_WIDTH, iNeck, LU_Canal);
+		AddLot(DOCK_NECK, iLength - QUAY_WIDTH, QUAY_WIDTH, iWater, LU_Canal);
 		AddLot(iBridge, iLength - QUAY_WIDTH, iWater, iDepth, LU_Canal);
 		return;
 	}

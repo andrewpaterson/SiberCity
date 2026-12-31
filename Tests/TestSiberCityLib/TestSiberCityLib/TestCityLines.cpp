@@ -27,6 +27,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/FootPaths.h"
+#include "SiberCityLib/LineBuilder.h"
 #include "SiberCityLib/LinePlanner.h"
 #include "SiberCityLib/SlipRoads.h"
 #include "SiberCityLib/TableRows.h"
@@ -106,6 +107,58 @@ void TestLinesPlanned(void)
 		}
 		AssertInt(8, iSlips);
 		AssertTrue(iDocks > 0);
+		cLayout.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The canal's as wide on one side of what crosses it as it is under it and on the other: all the water beside a bridge goes on under it, and all
+// that's under it comes out.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCanalUnderBridges(void)
+{
+	CCityLayout		cLayout;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sBeside;
+	uint32			uiSeed;
+	int32			iCrossings;		//Places where it goes under something,
+	int32			iWider;			//where it only stops at the road,
+	int32			iNarrower;		//and where what's under it doesn't come out.
+	int32			iSide;
+	int32			x;
+	int32			y;
+	bool			bWater;
+	bool			bUnder;
+
+	for (uiSeed = 0; uiSeed < TEST_LINES_SEEDS; uiSeed++)
+	{
+		PlanTestCity(&cLayout, uiSeed);
+		iCrossings = 0;
+		iWider = 0;
+		iNarrower = 0;
+		for (y = 1; y < cLayout.GetDepth() - 1; y++)
+		{
+			for (x = 1; x < cLayout.GetWidth() - 1; x++)
+			{
+				for (iSide = 0; iSide < CS_Max; iSide++)
+				{
+					sStep = GetSideStep((ECitySide)iSide);
+					sBeside.Init(x + sStep.x, y + sStep.y);
+					bWater = IsCanalWater(&cLayout, sBeside.x, sBeside.y);
+					bUnder = (cLayout.GetCell(x, y)->uiMarks & LAYOUT_WATER) != 0;
+					iCrossings += (bUnder && bWater) ? 1 : 0;
+					iWider += (!bUnder && bWater && (cLayout.GetGround(x, y) <= CG_Street)) ? 1 : 0;
+					iWider += (!bUnder && bWater && (cLayout.GetGround(x, y) == CG_Pavement)) ? 1 : 0;
+					iNarrower += (bUnder && !bWater && (cLayout.GetGround(x, y) != CG_Alley) && (cLayout.GetGround(sBeside.x, sBeside.y) == CG_Alley)) ? 1 : 0;
+				}
+			}
+		}
+		AssertTrue(iCrossings > 0);
+		AssertInt(0, iWider);
+		AssertInt(0, iNarrower);
 		cLayout.Kill();
 	}
 }
@@ -792,6 +845,7 @@ void TestCityLines(void)
 	ImageChannelDescriptorInit();
 
 	TestLinesPlanned();
+	TestCanalUnderBridges();
 
 	cCity.Init();
 	MakeCity(&cCity, 1);
