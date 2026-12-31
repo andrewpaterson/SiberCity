@@ -187,7 +187,7 @@ static int32 CountPlacesOf(CCityBehaviour* pcPeople, uint16 uiWho)
 // How much a household has before any of it's plenty.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetLivedOn(CCityBehaviour* pcPeople, uint16 uiHousehold) { return pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney - pcPeople->GetPlenty(uiHousehold); }
+static int32 GetLivedOn(CCityBehaviour* pcPeople, uint16 uiHousehold) { return pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney - pcPeople->GetHomes()->GetPlenty(uiHousehold); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -378,19 +378,19 @@ static void TestMoneyPlenty(CCityBehaviour* pcPeople)
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Thrifty, SS_First);
 	if (pcPeople->GetHouseholds()->FindOnLadder(uiHousehold, true) != BEHAVIOUR_NONE)
 	{
-		AssertTrue(pcPeople->IsSavingForHome(uiHousehold));
-		pcPeople->LiveWell(uiHousehold);
+		AssertTrue(pcPeople->GetHomes()->IsSavingFor(uiHousehold));
+		pcPeople->GetHomes()->LiveWell(uiHousehold);
 		AssertInt(TEST_MONEY_SPENT, psHousehold->iMoney);
 	}
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Thrifty, SS_Second);
-	AssertFalse(pcPeople->IsSavingForHome(uiHousehold));
+	AssertFalse(pcPeople->GetHomes()->IsSavingFor(uiHousehold));
 	psHousehold->iMoney = 0;
 	iPool = pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops];
-	pcPeople->LiveWell(uiHousehold);
+	pcPeople->GetHomes()->LiveWell(uiHousehold);
 	AssertInt(0, psHousehold->iMoney);
 	psHousehold->iMoney = TEST_MONEY_SPENT;
 	iAll = CountMoney(pcPeople);
-	pcPeople->LiveWell(uiHousehold);
+	pcPeople->GetHomes()->LiveWell(uiHousehold);
 	AssertTrue((psHousehold->iMoney < TEST_MONEY_SPENT) && (psHousehold->iMoney > TEST_MONEY_SPENT / 2));
 	AssertInt(iPool + TEST_MONEY_SPENT - psHousehold->iMoney, pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops]);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
@@ -448,12 +448,12 @@ static void TestMoneyHomes(CCityBehaviour* pcPeople)
 	iPrice = pcHouseholds->GetDwelling(uiHome)->iPrice;
 	AssertInt(OW_Corporation, pcPeople->GetOwnerOfArea(uiHome).uiKind);
 	psHousehold->iMoney = pcHouseholds->GetDeposit(uiHome) / 2;
-	AssertFalse(pcPeople->BuyHome(uiHousehold, uiHome));
+	AssertFalse(pcPeople->GetHomes()->Buy(uiHousehold, uiHome));
 	AssertInt(pcHouseholds->GetDeposit(uiHome) / 2, psHousehold->iMoney);
 
 	psHousehold->iMoney = pcHouseholds->GetDeposit(uiHome) + (int32)pcHouseholds->GetDwelling(uiHome)->uiRent * 4;
 	iAll = CountMoney(pcPeople);
-	AssertTrue(pcPeople->BuyHome(uiHousehold, uiHome));
+	AssertTrue(pcPeople->GetHomes()->Buy(uiHousehold, uiHome));
 	pcHouseholds->Move(uiHousehold, uiHome);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	AssertTrue((psHousehold->iMoney >= 0) && (psHousehold->iMoney < iPrice / 4));
@@ -477,7 +477,7 @@ static void TestMoneyHomes(CCityBehaviour* pcPeople)
 	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
 	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
 	AssertFalse(pcHouseholds->PayLoan(uiHousehold));
-	pcPeople->SellHome(uiHousehold);
+	pcPeople->GetHomes()->Sell(uiHousehold);
 	AssertInt(iPrice - iLoan, psHousehold->iMoney);
 	AssertInt(0, psHousehold->iLoan);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));

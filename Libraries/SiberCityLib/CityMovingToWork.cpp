@@ -116,7 +116,7 @@ void CCityWork::FindHomesToLet(CArrayTemplate<uint16>* pauiDest)
 
 	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumDwellings(); ui++)
 	{
-		if (mpcPeople->IsHomeToLet(ui, 1, INT32_MAX) && !mpcPeople->IsLetByBed(ui))
+		if (mpcPeople->GetHomes()->IsToLet(ui, 1, INT32_MAX) && !mpcPeople->IsLetByBed(ui))
 		{
 			pauiDest->Add(&ui);
 		}
@@ -170,7 +170,7 @@ bool CCityWork::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJob
 		{
 			mpcPeople->GetCouples()->AddMove(uiWho, BEHAVIOUR_NONE, uiDwelling);
 		}
-		else if (!mpcPeople->MoveTo(mpcPeople->GetPerson(uiWho)->uiHousehold, uiDwelling))
+		else if (!mpcPeople->GetHomes()->MoveTo(mpcPeople->GetPerson(uiWho)->uiHousehold, uiDwelling))
 		{
 			continue;
 		}
@@ -254,7 +254,7 @@ size CCityWork::FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, 
 	bool		bFree;
 
 	uiPeople = bAll ? mpcPeople->GetHouseholdOf(uiWho)->uiPeople : (uint8)1;
-	bFree = mpcPeople->GetDwellingOf(uiWho)->uiRung == 0;
+	bFree = mpcPeople->GetHomes()->GetDwellingOf(uiWho)->uiRung == 0;
 	iFarThere = mpcPeople->GetFarToDoor(sWork);
 	uiBest = pauiHomes->NumElements();
 	uiLeast = MOVED_FAR + 1;

@@ -624,6 +624,7 @@ public:
 	uint16				FindPostOfOwner(uint16 uiArea);
 	void				SellCorporation(uint16 uiCorporation);
 	bool				LikesOwnSex(uint16 uiWho);
+	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -643,7 +644,6 @@ protected:
 	void				StockShops(void);
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
-	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
 	void				TakeOver(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;

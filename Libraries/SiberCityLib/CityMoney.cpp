@@ -742,7 +742,7 @@ void CCityMoney::ShareProfit(CCityBehaviour* pcPeople, uint16 uiArea)
 //////////////////////////////////////////////////////////////////////////
 //
 // What an owner has out of a business in a week.  They pay tax on it as the business does on what it takes, but only on what's more than
-// they need to live on (CPersonWorld::GetPlenty).  It says how much came out of the business.
+// they need to live on (CPersonHomes::GetPlenty).  It says how much came out of the business.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityMoney::ShareWithOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int32 iMoney)
@@ -753,7 +753,7 @@ int32 CCityMoney::ShareWithOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, i
 	iMoved = MoveToOwner(pcPeople, uiHousehold, iMoney);
 	if (iMoved > 0)
 	{
-		iTax = (int32)((int64)Greater(Lesser(iMoved, pcPeople->GetPlenty(uiHousehold)), 0) * msCity.uiTax / 100);
+		iTax = (int32)((int64)Greater(Lesser(iMoved, pcPeople->GetHomes()->GetPlenty(uiHousehold)), 0) * msCity.uiTax / 100);
 		PayCity(-MoveToOwner(pcPeople, uiHousehold, -iTax));
 	}
 	return iMoved;
