@@ -161,6 +161,7 @@ void AddEveryModel(CModels* pcModels)
 	AddFarewellModels(pcModels);
 	AddLawSign(pcModels);
 	AddSmashedModels(pcModels);
+	AddStoreModels(pcModels);
 	AddBacks(pcModels);
 }
 

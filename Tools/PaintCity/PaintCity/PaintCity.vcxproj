@@ -89,6 +89,7 @@
     <ClCompile Include="DealerModels.cpp" />
     <ClCompile Include="LawStar.cpp" />
     <ClCompile Include="SlumModels.cpp" />
+    <ClCompile Include="StoreModels.cpp" />
     <ClCompile Include="AmbulanceModels.cpp" />
     <ClCompile Include="FarewellModels.cpp" />
     <ClCompile Include="HealingModels.cpp" />

@@ -66,7 +66,7 @@ void AddShopsCounter(CSolids* pcParts, int32 x1, float64 y0, float64 y1, float64
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddPacks(CSolids* pcParts, float64 x0, float64 y0, float64 z, float64 x1, float64 y1, int32 iSeed, const SNumbers& sH = SNumbers(.8, 1.5), float64 w = .8)
+void AddPacks(CSolids* pcParts, float64 x0, float64 y0, float64 z, float64 x1, float64 y1, int32 iSeed, const SNumbers& sH, float64 w)
 {
 	CPythonRandom	cRandom;
 	float64			x;
@@ -121,7 +121,7 @@ static void AddRack(CSolids* pcParts, int32 x1, float64 d, float64 h, int32 iNum
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddTill(CSolids* pcParts, float64 x, float64 y, float64 z, const SPaint& sGlow = gsGreenglow)
+void AddTill(CSolids* pcParts, float64 x, float64 y, float64 z, const SPaint& sGlow)
 {
 	int32	i;
 	int32	j;

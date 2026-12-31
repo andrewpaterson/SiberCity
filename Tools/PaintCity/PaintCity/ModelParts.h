@@ -86,6 +86,8 @@ void AddPapers(CSolids* pcParts, float64 x, float64 y, float64 z, int32 iSeed = 
 //In shops, bars and launderettes.
 CPaint ShopsRibbedPaint(const SPaint& sColour, float64 fEvery = 1.2);
 void AddShopsCounter(CSolids* pcParts, int32 x1, float64 y0, float64 y1, float64 h, const SPaint& sColour, const SPaint& sGlow, const SPaint& sTop = gsShopsChrome);
+void AddPacks(CSolids* pcParts, float64 x0, float64 y0, float64 z, float64 x1, float64 y1, int32 iSeed, const SNumbers& sH = SNumbers(.8, 1.5), float64 w = .8);
+void AddTill(CSolids* pcParts, float64 x, float64 y, float64 z, const SPaint& sGlow = gsGreenglow);
 
 //In factories and workshops.
 CPaint StripedPaint(const SPaint& sA = gsWorksHazard, const SPaint& sB = gsDark, float64 fEvery = 1.6);
