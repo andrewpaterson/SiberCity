@@ -96,9 +96,9 @@ static void TestBenches(CCity* pcCity)
 			continue;
 		}
 		iOfferless += ((psSpot->uiOffer != ITEM_NONE) && (pcHomes->GetSpotOfOffer(psSpot->uiOffer) == uiSpot)) ? 0 : 1;
-		if (psSpot->bAtTable)
+		if (psSpot->bAtTable || (psSpot->uiTask == PTA_PlayOn))
 		{
-			continue;	//TestPicnicTables.
+			continue;	//TestPicnicTables, and TestCityPastimes.
 		}
 		if (psSpot->uiTask == PTA_EatFromMachine)
 		{

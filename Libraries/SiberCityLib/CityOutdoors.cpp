@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
 #include "CityOutdoors.h"
+#include "Props.h"
 
 
 #define OUT_FROM			(8 * 60)	//For the sake of it: nobody does earlier
@@ -55,6 +56,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAY_ABOUT			3			//The same from where they are, once they're there.
 #define PLAY_WAY			20			//The most that either is on foot.
 #define PLAY_OUT_ONE_IN		2
+#define PLAYTHING_FAR		16			//Game cells from their door to something to play on,
+#define PLAYTHING_WAY		28			//and on foot.
+#define PLAYTHING_FULL		6			//How much nearer, of those, one where others play already might as well be.
+#define PLAYTHING_NEXT		5			//From one to another, once they're there.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -70,7 +75,8 @@ void CCityOutdoors::Init(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone at home with nothing to do goes and sits on a bench nearby, plays chess or goes for a stroll or a jog, dressed to go out, and a child goes out to play.  The
+// Someone at home with nothing to do goes and sits on a bench nearby, plays chess or goes for a stroll or a jog, dressed to go out, and a child goes out to play, in a
+// playground if there's one.  The
 // timid don't once it's dark, and nobody does who's ill or is due somewhere soon.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -89,7 +95,7 @@ void CCityOutdoors::FindWant(uint16 uiWho, SWant* psWant)
 	}
 	if (psCreature->uiAge == CAG_Child)
 	{
-		if ((mpcPeople->GetYears(uiWho) >= PLAY_AGE) && (mpcPeople->GetMinuteOfDay() >= PLAY_FROM) && (mpcPeople->GetMinuteOfDay() < PLAY_UNTIL) && !mpcPeople->GetWork()->IsDue(uiWho, PLAY_FREE) && (mpcPeople->Random(1, PLAY_OUT_ONE_IN) == 1) && FindYard(uiWho, &sAt))
+		if ((mpcPeople->GetYears(uiWho) >= PLAY_AGE) && (mpcPeople->GetMinuteOfDay() >= PLAY_FROM) && (mpcPeople->GetMinuteOfDay() < PLAY_UNTIL) && !mpcPeople->GetWork()->IsDue(uiWho, PLAY_FREE) && (mpcPeople->Random(1, PLAY_OUT_ONE_IN) == 1) && !FindPlayOn(uiWho, psWant) && FindYard(uiWho, &sAt))
 		{
 			psWant->Init(PTA_PlayOutside, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		}
@@ -102,6 +108,11 @@ void CCityOutdoors::FindWant(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	bDark = mpcPeople->IsDark();
+	if ((psCreature->uiAge == CAG_Teen) && !bDark && !mpcPeople->GetWork()->IsDue(uiWho, BENCH_FREE) && IsMindedToGoOut(uiWho, OUT_ONE_IN) && FindPlayOn(uiWho, psWant))
+	{
+		mpcPeople->DressFirst(uiWho, psWant);
+		return;
+	}
 	if (!bDark && mpcPeople->GetPastimes()->PlaysChess(uiWho) && !mpcPeople->GetWork()->IsDue(uiWho, CHESS_FREE) && mpcPeople->GetPastimes()->FindChess(uiWho, !IsMindedToGoOut(uiWho, OUT_ONE_IN), psWant))
 	{
 		mpcPeople->DressFirst(uiWho, psWant);
@@ -169,6 +180,103 @@ bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant)
 		iPast = GetCellsApart(sHome, GetPlaceCell(psSpot->sPlace));
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something in a playground near their door that nobody's on: only a hoop, for a teen.  They'd sooner go where others play.  False if there's
+// none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityOutdoors::FindPlayOn(uint16 uiWho, SWant* psWant)
+{
+	SRoomSpot*	psSpot;
+	SInt32Vec2	sHome;
+	uint32		uiSpot;
+	uint32		uiBest;
+	uint16		uiArea;
+	uint16		uiOther;
+	int32		iBest;
+	int32		iFar;
+
+	uiArea = mpcPeople->GetParts()->pcHomes->GetOutdoors();
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	uiOther = FindPlayingOut(uiWho);
+	uiBest = HOME_SPOTS_NONE;
+	iBest = PLAYTHING_FAR + 1;
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, PTA_PlayOn); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, PTA_PlayOn, uiSpot))
+	{
+		psSpot = mpcPeople->GetSpot(uiSpot);
+		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sHome);
+		if ((iFar > PLAYTHING_FAR) || !MayPlayOn(uiWho, psSpot))
+		{
+			continue;
+		}
+		iFar -= ((uiOther != BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(psSpot->sPlace), GetPlaceCell(mpcPeople->GetPlace(uiOther))) <= PLAYTHING_NEXT)) ? PLAYTHING_FULL : 0;
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = uiSpot;
+		}
+	}
+	if ((uiBest == HOME_SPOTS_NONE) || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, GetPlaceCell(mpcPeople->GetSpot(uiBest)->sPlace), PLAYTHING_WAY))
+	{
+		return false;
+	}
+	psWant->Init(PTA_PlayOn, (uint8)Greater(psWant->uiStrength, OUT_STRENGTH), mpcPeople->GetSpot(uiBest)->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityOutdoors::MayPlayOn(uint16 uiWho, SRoomSpot* psSpot)
+{
+	return ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) || (psSpot->uiProp == PR_BasketballHoop)) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something else to play on by where they are, any of those that nobody's on, or the same again if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityOutdoors::FindNextPlaything(uint16 uiWho, SStepAt* psAt)
+{
+	SRoomSpot*	psSpot;
+	SInt32Vec2	sCell;
+	uint32		uiSpot;
+	uint32		uiNow;
+	uint16		uiArea;
+	int32		iSeen;
+
+	uiArea = mpcPeople->GetParts()->pcHomes->GetOutdoors();
+	sCell = GetPlaceCell(mpcPeople->GetPlace(uiWho));
+	uiNow = mpcPeople->GetSpots()->FindOf(uiWho);
+	if (uiNow != HOME_SPOTS_NONE)
+	{
+		psAt->sPlace = mpcPeople->GetSpot(uiNow)->sPlace;
+		psAt->uiOffer = mpcPeople->GetSpot(uiNow)->uiOffer;
+	}
+	iSeen = 0;
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, PTA_PlayOn); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, PTA_PlayOn, uiSpot))
+	{
+		psSpot = mpcPeople->GetSpot(uiSpot);
+		if ((uiSpot == uiNow) || (GetCellsApart(GetPlaceCell(psSpot->sPlace), sCell) > PLAYTHING_NEXT) || !MayPlayOn(uiWho, psSpot))
+		{
+			continue;
+		}
+		iSeen++;
+		if (mpcPeople->Random(1, iSeen) == 1)
+		{
+			psAt->sPlace = psSpot->sPlace;
+			psAt->uiOffer = psSpot->uiOffer;
+		}
+	}
 }
 
 
@@ -324,7 +432,7 @@ uint16 CCityOutdoors::FindPlayingOut(uint16 uiWho)
 	iNearest = PLAY_FAR + 1;
 	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (mpcPeople->GetTaskOf(uiOther) != PTA_PlayOutside) || (mpcPeople->GetSteps()->Get(uiOther)->uiStep == 0))
+		if ((uiOther == uiWho) || ((mpcPeople->GetTaskOf(uiOther) != PTA_PlayOutside) && (mpcPeople->GetTaskOf(uiOther) != PTA_PlayOn)) || (mpcPeople->GetSteps()->Get(uiOther)->uiStep == 0))
 		{
 			continue;
 		}

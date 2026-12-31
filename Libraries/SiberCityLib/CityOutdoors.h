@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
+struct SRoomSpot;
 struct SStepAt;
 struct SWant;
 
@@ -44,10 +45,13 @@ public:
 	uint32		FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost, bool bTable = false);
 	SInt32Vec2	GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool		FindStroll(uint16 uiWho, SStepAt* psAt);
+	bool		FindPlayOn(uint16 uiWho, SWant* psWant);
+	void		FindNextPlaything(uint16 uiWho, SStepAt* psAt);
 	bool		FindYard(uint16 uiWho, SStepAt* psAt);
 	bool		FindPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 
 protected:
+	bool		MayPlayOn(uint16 uiWho, SRoomSpot* psSpot);
 	uint16		FindPlayingOut(uint16 uiWho);
 };
 

@@ -243,6 +243,7 @@ void CPeopleMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, in
 	SPersonShown	sPerson;
 	SPropShown		sProp;
 	SAreaMover		sRider;
+	SItemShown		sItem;
 	SItemShown*		psItem;
 	SPersonPicture*	psPicture;
 	uint16			uiWho;
@@ -275,6 +276,10 @@ void CPeopleMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, in
 			if (sPerson.bFires)
 			{
 				AddFlash(pArea, psPicture, sPerson.eCarried, sPerson.sPlace, iNearer);
+			}
+			if (pcPeople->GetPeopleShown()->FindBall(uiWho, &sItem))
+			{
+				AddPerson(pArea, mcPeoplePictures.DrawThing(sItem.eThing, CS_East), sItem.sPlace, 0, BEHAVIOUR_NONE);
 			}
 			if (pcPeople->GetPeopleShown()->FindBag(uiWho, &sPerson, &sProp))
 			{

@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/Playthings.h"
 #include "SiberCityLib/Props.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -86,6 +87,10 @@ static void TestChess(CCity* pcCity)
 	int32					iMinute;
 	int32					iPlayed;
 	int32					iWaited;
+	CArrayTemplate<uint8>	auiSteps;	//Of a game that they were at a minute ago, by person.
+	uint8					uiBefore;
+	int32					iGames;
+	int32					iGivenUp;
 	int32					iMixed;
 	int32					iStrangers;
 	int32					iWrong;
@@ -93,6 +98,9 @@ static void TestChess(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	TestChessTables(pcPeople);
+	InitFilled(&auiSteps, pcPeople->NumWhos(), (uint8)0);
+	iGames = 0;
+	iGivenUp = 0;
 	iPlayed = 0;
 	iWaited = 0;
 	iMixed = 0;
@@ -103,11 +111,15 @@ static void TestChess(CCity* pcCity)
 		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			if ((pcPeople->GetTaskOf(uiWho) != PTA_PlayChess) || (pcPeople->GetSteps()->Get(uiWho)->uiStep == 0))
+			uiBefore = *auiSteps.Get(uiWho);
+			*auiSteps.Get(uiWho) = (uint8)((pcPeople->GetTaskOf(uiWho) == PTA_PlayChess) ? pcPeople->GetSteps()->Get(uiWho)->uiStep : 0);
+			iGames += ((uiBefore < 3) && (*auiSteps.Get(uiWho) >= 3)) ? 1 : 0;
+			iGivenUp += ((uiBefore > 0) && (uiBefore < 3) && (*auiSteps.Get(uiWho) == 0)) ? 1 : 0;
+			if (*auiSteps.Get(uiWho) == 0)
 			{
 				continue;
 			}
-			if (pcPeople->GetSteps()->Get(uiWho)->uiStep == 1)
+			if (pcPeople->GetSteps()->Get(uiWho)->uiStep < 3)
 			{
 				iWaited++;
 				continue;
@@ -115,19 +127,152 @@ static void TestChess(CCity* pcCity)
 			uiOther = pcPeople->GetPastimes()->GetOpponent(uiWho);
 			iWrong += ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetPastimes()->GetOpponent(uiOther) == uiWho)) ? 0 : 1;
 			iPlayed++;
-			if ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetSteps()->Get(uiWho)->uiStep == 5))
+			if ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetSteps()->Get(uiWho)->uiStep == 6))
 			{
 				iMixed++;
 				iStrangers += (pcPeople->GetTies()->Find(uiWho, uiOther) == NULL) ? 1 : 0;
 			}
 		}
 	}
+	auiSteps.Kill();
+	gcLogger.Info2(IntToString(iGames), " began a game of chess, and ", IntToString(iGivenUp), " gave up waiting", NULL);
 	gcLogger.Info2(IntToString(iPlayed), " minutes played at chess, ", IntToString(iWaited), " waited for somebody, ", IntToString(iStrangers), " of ", IntToString(iMixed), " after they'd met still strangers", NULL);
 	AssertTrue(iPlayed > 60);
 	AssertTrue(iPlayed > iWaited);
 	AssertTrue(iWrong * 20 <= iPlayed);		//One goes before the other for a minute.
 	AssertTrue(iMixed > 0);
 	AssertTrue(iStrangers * 3 < iMixed);		//Some know as many as they can already, and like them more.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's on something in a playground goes round it without a jump, but from where they sit down or get up, stays by it, and is where they were
+// after one round.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlayMoments(void)
+{
+	const uint16	auiProps[] = {PR_Swings, PR_Slide, PR_ScrapClimber, PR_BasketballHoop};
+	SPlayMoment		sBefore;
+	SPlayMoment		sMoment;
+	uint32			uiTick;
+	size			ui;
+	uint8			uiPlace;
+	int32			iJumps;
+	int32			iFar;
+	int32			iHighest;
+
+	for (ui = 0; ui < sizeof(auiProps) / sizeof(uint16); ui++)
+	{
+		iJumps = 0;
+		iFar = 0;
+		iHighest = 0;
+		for (uiPlace = 0; uiPlace < PLAYTHING_PLACES; uiPlace++)
+		{
+			sBefore = GetPlayMoment(auiProps[ui], uiPlace, GetPlayRound(auiProps[ui]) - 1);
+			for (uiTick = 0; uiTick < GetPlayRound(auiProps[ui]); uiTick++)
+			{
+				sMoment = GetPlayMoment(auiProps[ui], uiPlace, uiTick);
+				iJumps += ((abs(sMoment.sFrom.x - sBefore.sFrom.x) + abs(sMoment.sFrom.y - sBefore.sFrom.y) > WALK_UNITS * 3 / 2) || (abs(sMoment.sFrom.z - sBefore.sFrom.z) > WALK_UNITS * 5 / 2)) ? 1 : 0;
+				iJumps += (abs(sMoment.sBall.x - sBefore.sBall.x) + abs(sMoment.sBall.y - sBefore.sBall.y) + abs(sMoment.sBall.z - sBefore.sBall.z) > WALK_UNITS * 3) ? 1 : 0;
+				iFar += (abs(sMoment.sFrom.x) + abs(sMoment.sFrom.y) > PATTERN_SIZE * 5 * WALK_UNITS / 2) ? 1 : 0;
+				iHighest = Greater(iHighest, sMoment.sFrom.z);
+				sBefore = sMoment;
+			}
+		}
+		AssertInt(0, iJumps);
+		AssertInt(0, iFar);
+		AssertBool((auiProps[ui] == PR_Slide) || (auiProps[ui] == PR_ScrapClimber), iHighest > 5 * WALK_UNITS);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each place at something is over it, or before a hoop, and is got on to from somewhere to stand.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlaygrounds(CCityBehaviour* pcPeople)
+{
+	SRoomSpot*	psSpot;
+	SCityProp*	psProp;
+	SInt32Vec2	sCell;
+	uint32		uiSpot;
+	size		uiProps;
+	uint16		uiOutdoors;
+	uint16		uiPlain;
+	int32		iPlaces;
+	int32		iOff;
+	bool		bOn;
+
+	uiOutdoors = pcPeople->GetParts()->pcHomes->GetOutdoors();
+	iPlaces = 0;
+	iOff = 0;
+	for (uiSpot = pcPeople->GetParts()->pcHomes->FindTaskSpot(uiOutdoors, PTA_PlayOn); uiSpot != HOME_SPOTS_NONE; uiSpot = pcPeople->GetParts()->pcHomes->FindTaskSpot(uiOutdoors, PTA_PlayOn, uiSpot))
+	{
+		psSpot = pcPeople->GetSpot(uiSpot);
+		iPlaces++;
+		if (psSpot->uiUse == SU_Stand)
+		{
+			continue;
+		}
+		sCell.Init(psSpot->sBody.x / (PATTERN_SIZE * WALK_UNITS), psSpot->sBody.y / (PATTERN_SIZE * WALK_UNITS));
+		bOn = false;
+		for (uiProps = pcPeople->GetParts()->pcCity->GetGrid()->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+		{
+			uiPlain = GetPlainProp(psProp->uiProp);
+			bOn = bOn || ((uiPlain >= psSpot->uiProp) && (uiPlain < psSpot->uiProp + 4));
+		}
+		iOff += bOn ? 0 : 1;
+	}
+	gcLogger.Info2(IntToString(iPlaces), " places in playgrounds", NULL);
+	AssertTrue(iPlaces > 10);
+	AssertInt(0, iOff);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Children go to playgrounds in the day, and teens only to a hoop.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlaying(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	uint32					uiSpot;
+	uint16					uiWho;
+	int32					iMinute;
+	int32					iPlayed;
+	int32					iTeens;
+	int32					iWrong;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60), (size)PASTIMES_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	TestPlaygrounds(pcPeople);
+	iPlayed = 0;
+	iTeens = 0;
+	iWrong = 0;
+	for (iMinute = 0; iMinute < PASTIMES_MINUTES; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if ((pcPeople->GetTaskOf(uiWho) != PTA_PlayOn) || (pcPeople->GetSteps()->GetStep(uiWho) == NULL) || (pcPeople->GetSteps()->GetStep(uiWho)->uiAct != TA_Do))
+			{
+				continue;
+			}
+			uiSpot = pcPeople->GetSpots()->FindOf(uiWho);
+			iPlayed++;
+			iTeens += (pcPeople->GetCreature(uiWho)->uiAge == CAG_Teen) ? 1 : 0;
+			iWrong += ((uiSpot == HOME_SPOTS_NONE) || (FindPlaything(pcPeople->GetSpot(uiSpot)->uiProp) == NULL) || (pcPeople->GetCreature(uiWho)->uiAge > CAG_Teen)) ? 1 : 0;
+			iWrong += ((uiSpot != HOME_SPOTS_NONE) && (pcPeople->GetCreature(uiWho)->uiAge == CAG_Teen) && (pcPeople->GetSpot(uiSpot)->uiProp != PR_BasketballHoop)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iPlayed), " minutes played in playgrounds, ", IntToString(iTeens), " of them by teens", NULL);
+	AssertTrue(iPlayed > 200);
+	AssertInt(0, iWrong);
 }
 
 
@@ -145,7 +290,9 @@ void TestCityPastimes(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 7, 160);
+	TestPlayMoments();
 	TestChess(&cCity);
+	TestPlaying(&cCity);
 	cCity.Kill();
 
 	ObjectsKill(false);

@@ -22,10 +22,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "TableRows.h"
 #include "OutdoorSpots.h"
+#include "Playthings.h"
 #include "CityUnits.h"
 
 
 #define THING_REACH		3		//Fine cells before it that someone can use it from.
+#define PLAY_AMOUNT		60		//Of the boredom of whoever plays on something.
 #define SUBWAY_NEAR		10		//Game cells each way.
 #define QUARTERS		4		//In a fine cell.
 #define CELL_QUARTERS	(PATTERN_SIZE * QUARTERS)
@@ -126,6 +128,10 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 				{
 					pasDest->RemoveTail();		//Nobody plays alone.
 				}
+				if ((FindPlaything(uiProp) != NULL) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+				{
+					AddPlaything(pasDest, FindPlaything(uiProp), GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
+				}
 				if (uiProp == PR_TicketBooth)
 				{
 					AddBooth(pasDest, GetPropTurn(psProp), SInt32Vec3(x * PATTERN_SIZE, y * PATTERN_SIZE, sCorner.z));
@@ -224,6 +230,38 @@ static SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32
 	default:		sAt.Init(iOut, CELL_QUARTERS - iAlong);						break;
 	}
 	return SInt32Vec3(sHome.x * WALK_UNITS + sAt.x * WALK_UNITS / QUARTERS, sHome.y * WALK_UNITS + sAt.y * WALK_UNITS / QUARTERS, sHome.z * WALK_UNITS + iHigh * WALK_UNITS / QUARTERS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of its places that can be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::AddPlaything(CArrayTemplate<SRoomSpot>* pasDest, const SPlaything* psPlaything, uint8 uiTurn, SInt32Vec3 sHome)
+{
+	const SPlayPlace*	psPlace;
+	SRoomSpot			sSpot;
+	SInt32Vec2			sStand;
+	uint8				ui;
+
+	for (ui = 0; ui < PLAYTHING_PLACES; ui++)
+	{
+		psPlace = &psPlaything->asPlaces[ui];
+		if ((psPlace->uiUse == SU_Floor) || !FindStand(GetWalkFine(GetAtStall(sHome, uiTurn, psPlace->iNearAlong, psPlace->iNearOut, 0)), (ECitySide)((uiTurn + psPlace->uiNearSide) & (CS_Max - 1)), &sStand))
+		{
+			continue;
+		}
+		InitSpot(&sSpot, CITY_NONE, psPlaything->uiProp, (ESpotUse)psPlace->uiUse);
+		SetSpotNeed(&sSpot, PTA_PlayOn, CN_Fun, PLAY_AMOUNT);
+		sSpot.sPlace = MakeCityPlace(sStand, 0);
+		sSpot.sBody = GetAtStall(sHome, uiTurn, psPlace->iAlong, psPlace->iOut, psPlace->iHigh);
+		sSpot.uiAt = AT_Here;
+		sSpot.uiBodyFacing = (uint8)((uiTurn + psPlace->uiFaces) & (CS_Max - 1));
+		sSpot.uiFacing = sSpot.uiBodyFacing;
+		sSpot.uiPlace = ui;
+		pasDest->Add(&sSpot);
+	}
 }
 
 
@@ -439,7 +477,7 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's something to sit on or to buy from in the street.
+// Whether it's something to sit on, to buy from or to play on in the street.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsUsedOutdoors(uint16 uiProp)
@@ -460,5 +498,5 @@ bool IsUsedOutdoors(uint16 uiProp)
 			return true;
 		}
 	}
-	return false;
+	return FindPlaything(uiProp) != NULL;
 }

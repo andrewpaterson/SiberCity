@@ -477,6 +477,9 @@
     <ClCompile Include="WorkMovements.cpp">
       <Filter>Source\People\Movements</Filter>
     </ClCompile>
+    <ClCompile Include="Playthings.cpp">
+      <Filter>Source\People\Movements</Filter>
+    </ClCompile>
     <ClCompile Include="AirSheet.cpp">
       <Filter>Source\Air</Filter>
     </ClCompile>
@@ -1482,6 +1485,9 @@
       <Filter>Source\People\Movements</Filter>
     </ClInclude>
     <ClInclude Include="WorkMovements.h">
+      <Filter>Source\People\Movements</Filter>
+    </ClInclude>
+    <ClInclude Include="Playthings.h">
       <Filter>Source\People\Movements</Filter>
     </ClInclude>
     <ClInclude Include="AirSheet.h">

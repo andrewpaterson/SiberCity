@@ -625,6 +625,9 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 	case PAT_Beat:
 		FindBeat(uiWho, psAt);
 		return true;
+	case PAT_Plaything:
+		mpcPeople->GetOutdoors()->FindNextPlaything(uiWho, psAt);
+		return true;
 	case PAT_NearPost:
 		mpcPeople->GetOnCall()->FindNear(uiWho, psAt);
 		return true;

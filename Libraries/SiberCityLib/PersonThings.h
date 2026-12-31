@@ -54,6 +54,7 @@ enum EPersonThing
 	TH_TorchReady,		//With the mask down, and not lit yet.
 	TH_MaskDown,		//Worn, from the middle of the head.
 	TH_MaskUp,
+	TH_Ball,
 
 	TH_Pistol,			//What people are armed with, on a sheet of its own as it's seen from more sides.
 	TH_Shotgun,

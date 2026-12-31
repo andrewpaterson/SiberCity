@@ -595,6 +595,19 @@ static void MakeCarriedMedicBag(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A basketball.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBall(CFigure* pcFigure)
+{
+	pcFigure->Ball(Vec(0, 0, .30), .32, BT_Trim);
+	pcFigure->Ball(Vec(.20, -.16, .30), .10, BT_Dark);
+	pcFigure->Ball(Vec(-.18, .20, .38), .10, BT_Dark);
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -625,6 +638,7 @@ static const SThingModel	gasThings[] =
 	{"torch ready", MakeTorch, {{}, {}, {}, {178, 88, 40}, {}, {40, 46, 54}, {150, 162, 172}}},
 	{"mask down", MakeMaskDown, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
 	{"mask up", MakeMaskUp, {{}, {}, {}, {112, 70, 44}, {}, {70, 78, 88}, {116, 128, 138}, {70, 190, 130}}},
+	{"ball", MakeBall, {{}, {}, {}, {}, {214, 108, 44}, {120, 58, 34}}},
 };
 
 

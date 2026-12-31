@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandingHabits.h"
 #include "CityBehaviour.h"
 #include "PeopleShown.h"
+#include "Playthings.h"
 #include "CityUnits.h"
 
 
@@ -878,6 +879,73 @@ bool CPeopleShown::ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What they're on in a playground, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SRoomSpot* CPeopleShown::FindPlayedOn(uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	uint32				uiSpot;
+
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || (mpcPeople->GetTaskOf(uiWho) != PTA_PlayOn) || mpcWalkers->IsSeen(uiWho))
+	{
+		return NULL;
+	}
+	uiSpot = mpcPeople->GetSpots()->FindOf(uiWho);
+	return ((uiSpot != HOME_SPOTS_NONE) && (FindPlaything(mpcPeople->GetSpot(uiSpot)->uiProp) != NULL)) ? mpcPeople->GetSpot(uiSpot) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They swing, climb and slide, or throw a ball.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::ShowPlay(uint16 uiWho, SPersonShown* psDest)
+{
+	SRoomSpot*	psSpot;
+	SPlayMoment	sMoment;
+
+	psSpot = FindPlayedOn(uiWho);
+	if (psSpot == NULL)
+	{
+		return;
+	}
+	sMoment = GetPlayMoment(psSpot->uiProp, psSpot->uiPlace, mpcPeople->GetTicks());
+	psDest->sPlace = GetPlayPlace(psSpot->sBody, psSpot->uiBodyFacing, sMoment.sFrom);
+	psDest->uiFacing = (uint8)((psSpot->uiBodyFacing + sMoment.uiTurn) & (CS_Max - 1));
+	psDest->ePose = sMoment.ePose;
+	psDest->uiWalked = sMoment.uiWalked;
+	psDest->uiSmoke = SK_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ball that they play with, wherever it is just now.  False if they've none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::FindBall(uint16 uiWho, SItemShown* psDest)
+{
+	SRoomSpot*	psSpot;
+	SPlayMoment	sMoment;
+
+	psSpot = FindPlayedOn(uiWho);
+	if (psSpot == NULL)
+	{
+		return false;
+	}
+	sMoment = GetPlayMoment(psSpot->uiProp, psSpot->uiPlace, mpcPeople->GetTicks());
+	psDest->sPlace = GetPlayPlace(psSpot->sBody, psSpot->uiBodyFacing, sMoment.sBall);
+	psDest->eThing = TH_Ball;
+	psDest->iStorey = 0;
+	return sMoment.bBall;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody on a seat or a bed, or in what they use.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1231,9 +1299,11 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	{
 		ShowOnSpot(uiWho, psSpot, uiPose, psDest);
 		ShowWork(uiWho, psStep, psDest);
+		ShowPlay(uiWho, psDest);
 		return true;
 	}
 	ShowOnFloor(uiWho, psStep, psSpot, uiPose, psDest);
+	ShowPlay(uiWho, psDest);
 	return true;
 }
 

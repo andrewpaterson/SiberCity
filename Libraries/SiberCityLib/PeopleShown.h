@@ -107,6 +107,7 @@ public:
 	size		NumFallen(void);
 	SPropShown*	GetFallen(size ui);
 	bool		FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown* psDest);
+	bool		FindBall(uint16 uiWho, SItemShown* psDest);
 	bool		IsInTank(uint16 uiWho, SRoomSpot** ppsSpot);
 
 	void		FindCarried(void);
@@ -141,6 +142,8 @@ protected:
 	void		ShowSquare(uint16 uiWho, SPersonShown* psDest);
 	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
 	bool		ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest);
+	SRoomSpot*	FindPlayedOn(uint16 uiWho);
+	void		ShowPlay(uint16 uiWho, SPersonShown* psDest);
 	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 	bool		ShowFallen(uint16 uiWho, SPersonShown* psDest);
 	void		ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
