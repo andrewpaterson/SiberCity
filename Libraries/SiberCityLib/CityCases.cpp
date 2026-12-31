@@ -78,7 +78,7 @@ uint16 CCityCases::FindWitness(uint16 uiWho, uint16 uiAgainst)
 	iNearest = INT32_MAX;
 	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (uiOther == uiAgainst) || (mpcPeople->GetCreature(uiOther)->uiAge < CAG_Teen) || (mpcPeople->GetCreature(uiOther)->uiLife != CLF_Well) || !mpcPeople->IsWithin(uiWho, uiOther, SEE_FAR) || mpcPeople->IsAsleep(uiOther))
+		if ((uiOther == uiWho) || (uiOther == uiAgainst) || (mpcPeople->GetCreature(uiOther)->uiAge < CAG_Teen) || !mpcPeople->IsWell(uiOther) || !mpcPeople->IsWithin(uiWho, uiOther, SEE_FAR) || mpcPeople->IsAsleep(uiOther))
 		{
 			continue;
 		}

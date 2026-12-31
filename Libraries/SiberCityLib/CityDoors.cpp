@@ -433,7 +433,7 @@ bool CCityBehaviour::IsAnswered(uint16 uiWho, uint16 uiUnit)
 	uint16	uiTo;
 
 	uiTo = GetUnitAt(mcWalkers.Get(uiWho)->sGoal);
-	return IsAnyoneUp(uiUnit) || ((uiTo != CITY_NONE) && IsAnyoneUp(uiTo)) || (mpSteps->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty);
+	return IsAnyoneUp(uiUnit) || ((uiTo != CITY_NONE) && IsAnyoneUp(uiTo)) || (mcSteps.Get(uiWho)->sWant.sReason.uiLevel == BL_Duty);
 }
 
 
@@ -481,7 +481,7 @@ bool CCityBehaviour::TurnHome(uint16 uiWho)
 
 	sStrong.Init(CTA_GoHome, 255, ITEM_NONE, BL_Reaction, 0, BEHAVIOUR_NONE);		//However badly they want to get in.
 	sWant.Init(CTA_GoHome, HOME_STRENGTH, ITEM_NONE, BL_Task, 0, BEHAVIOUR_NONE);
-	return mpSteps->BreakIn(this, uiWho, &sStrong) && Begin(uiWho, &sWant);
+	return mcSteps.BreakIn(uiWho, &sStrong) && Begin(uiWho, &sWant);
 }
 
 

@@ -314,7 +314,7 @@ void CSubjectCard::AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken)
 	CChars	szText;
 	int32	iDays;
 
-	iDays = (int32)(uint16)(pcPeople->GetDay() - psBroken->uiSince);
+	iDays = (int32)pcPeople->GetDaysSince(psBroken->uiSince);
 	szText.Init("\nIt broke ");
 	AppendDaysAgo(&szText, iDays);
 	switch (pcPeople->GetBrokenThings()->GetBrokenWait(psBroken))

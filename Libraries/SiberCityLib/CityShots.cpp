@@ -224,7 +224,7 @@ SShotMark* CCityShots::GetMark(size ui) { return masMarks.Get(ui); }
 //////////////////////////////////////////////////////////////////////////
 void CCityShots::NextMinute(void)
 {
-	while ((masMarks.NumElements() > 0) && ((uint16)(mpcPeople->GetDay() - masMarks.Get(0)->uiDay) >= SHOT_MARK_DAYS))
+	while ((masMarks.NumElements() > 0) && (mpcPeople->GetDaysSince(masMarks.Get(0)->uiDay) >= SHOT_MARK_DAYS))
 	{
 		masMarks.RemoveAt(0);
 	}

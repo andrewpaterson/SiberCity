@@ -459,7 +459,7 @@ uint16 CGivenLifts::FindCaller(uint16 uiWho)
 	for (uiOther = 0; mpcPeople->IsHome(uiWho) && (uiOther < mpcPeople->NumWhos()); uiOther++)
 	{
 		if ((uiOther != uiWho) && (mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Child) && (mpcPeople->GetCreature(uiOther)->uiUnwell == 0) && mpcPeople->IsHome(uiOther) &&
-			!mpcPeople->IsAsleep(uiOther) && !mpcPeople->GetWalkers()->IsWalking(uiOther) && mpcPeople->GetSteps()->BreakIn(mpcPeople, uiOther, &sCall) && mpcPeople->Begin(uiOther, &sCall))
+			!mpcPeople->IsAsleep(uiOther) && !mpcPeople->GetWalkers()->IsWalking(uiOther) && mpcPeople->GetSteps()->BreakIn(uiOther, &sCall) && mpcPeople->Begin(uiOther, &sCall))
 		{
 			return uiOther;
 		}
@@ -612,7 +612,7 @@ bool CGivenLifts::LiftUp(SLift* psLift)
 {
 	SWant	sCarried;
 
-	if (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	if (!mpcPeople->IsWell(psLift->uiWho))
 	{
 		return IsAwaitingLift(psLift->uiWho) && mpcPeople->GetHurt()->PickUp(psLift->uiWho, psLift->uiDriver);
 	}
@@ -621,7 +621,7 @@ bool CGivenLifts::LiftUp(SLift* psLift)
 		return false;
 	}
 	sCarried.Init(PTA_BeCarried, LIFT_CARRIED, ITEM_NONE, BL_Reaction, PDU_Unwell, psLift->uiDriver);
-	return mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sCarried) && mpcPeople->Begin(psLift->uiWho, &sCarried);
+	return mpcPeople->GetSteps()->BreakIn(psLift->uiWho, &sCarried) && mpcPeople->Begin(psLift->uiWho, &sCarried);
 }
 
 
@@ -639,15 +639,15 @@ void CGivenLifts::LayDown(SLift* psLift, SPlace sPlace)
 		return;
 	}
 	mpcPeople->SetPlace(psLift->uiWho, sPlace);
-	if (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	if (!mpcPeople->IsWell(psLift->uiWho))
 	{
-		mpcPeople->GetSteps()->Drop(mpcPeople, psLift->uiWho);		//They lie there until somebody else comes.
+		mpcPeople->GetSteps()->Drop(psLift->uiWho);		//They lie there until somebody else comes.
 		return;
 	}
 	sStrong = psLift->sWant;
 	sStrong.uiStrength = 255;
 	sStrong.sReason.uiLevel = BL_Reaction;
-	if (mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sStrong) && mpcPeople->GetOffers()->CanTake(psLift->sWant.uiOffer, psLift->uiWho, mpcPeople->GetNow()))
+	if (mpcPeople->GetSteps()->BreakIn(psLift->uiWho, &sStrong) && mpcPeople->GetOffers()->CanTake(psLift->sWant.uiOffer, psLift->uiWho, mpcPeople->GetNow()))
 	{
 		mpcPeople->Begin(psLift->uiWho, &psLift->sWant);
 	}
@@ -675,7 +675,7 @@ void CGivenLifts::PutDownFare(uint16 uiWho)
 	{
 		return;
 	}
-	if (mpcPeople->GetCreature(sLift.uiWho)->uiLife != CLF_Well)
+	if (!mpcPeople->IsWell(sLift.uiWho))
 	{
 		mpcPeople->GetHurt()->PutDown(sLift.uiWho, &sLift.sWant);
 		return;
@@ -765,7 +765,7 @@ bool CGivenLifts::GoWithoutLift(SLift* psLift)
 	{
 		return false;
 	}
-	return mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sStrong) && mpcPeople->Begin(psLift->uiWho, &psLift->sWant);
+	return mpcPeople->GetSteps()->BreakIn(psLift->uiWho, &sStrong) && mpcPeople->Begin(psLift->uiWho, &psLift->sWant);
 }
 
 
@@ -824,7 +824,7 @@ bool CGivenLifts::PassLift(SLift* psLift)
 	}
 	if (((psLift->uiCaller == BEHAVIOUR_NONE) && !IsFareTask(mpcPeople->GetTaskOf(psLift->uiDriver))) || (mpcPeople->GetMinuteOfAll() - psLift->uiSince > LIFT_WAIT_MOST))
 	{
-		if ((mpcPeople->GetCreature(psLift->uiWho)->uiLife == CLF_Well) && !GoWithoutLift(psLift))
+		if (mpcPeople->IsWell(psLift->uiWho) && !GoWithoutLift(psLift))
 		{
 			mpcPeople->TurnHome(psLift->uiWho);
 		}

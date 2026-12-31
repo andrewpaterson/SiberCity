@@ -458,7 +458,7 @@ void CCityFeuds::PoachFor(uint8 uiGang)
 	uiBest = BEHAVIOUR_NONE;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) && (mpcPeople->GetGangs()->Get(mpcPeople->GetGangs()->GetOf(uiWho))->uiKind == GK_Free) && !mpcPeople->GetGangs()->IsLeader(uiWho) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well) && !mpcPeople->GetPrison()->IsIn(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (mpcPeople->GetGangs()->GetStanding(uiWho) > mpcPeople->GetGangs()->GetStanding(uiBest))))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) && (mpcPeople->GetGangs()->Get(mpcPeople->GetGangs()->GetOf(uiWho))->uiKind == GK_Free) && !mpcPeople->GetGangs()->IsLeader(uiWho) && mpcPeople->IsWell(uiWho) && !mpcPeople->GetPrison()->IsIn(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (mpcPeople->GetGangs()->GetStanding(uiWho) > mpcPeople->GetGangs()->GetStanding(uiBest))))
 		{
 			uiBest = uiWho;
 		}

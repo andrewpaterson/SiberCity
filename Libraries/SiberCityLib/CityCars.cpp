@@ -265,7 +265,7 @@ uint16 CCityBehaviour::GetDealerFor(uint16 uiWho)
 {
 	SWant*	psWant;
 
-	psWant = &mpSteps->Get(uiWho)->sWant;
+	psWant = &mcSteps.Get(uiWho)->sWant;
 	return (IsCarTask(psWant->uiTask) && (psWant->uiOffer != ITEM_NONE)) ? mpOffers->Get(psWant->uiOffer)->uiArea : (uint16)BEHAVIOUR_NONE;
 }
 

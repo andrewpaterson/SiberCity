@@ -109,7 +109,7 @@ size CCityWork::FindJobless(CArrayTemplate<uint16>* pauiDest)
 	uiWorkers = 0;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if (mpcPeople->IsGone(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || mpcPeople->GetPrison()->IsIn(uiWho) || IsNeededAtHome(uiWho))
+		if (mpcPeople->IsGone(uiWho) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || !mpcPeople->IsWell(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || mpcPeople->GetPrison()->IsIn(uiWho) || IsNeededAtHome(uiWho))
 		{
 			continue;
 		}

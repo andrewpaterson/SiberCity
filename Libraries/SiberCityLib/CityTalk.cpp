@@ -176,7 +176,7 @@ bool CCityBehaviour::CanStopToTalk(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = mcWalkers.Get(uiWho);
-	return (GetCreature(uiWho)->uiLife == CLF_Well) && mcWalkers.IsWalking(uiWho) && mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mcWalkers.IsShown(mcWalkers.GetPlace(uiWho)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !psWalker->bStill && !mcWalkers.IsInRoad(uiWho) && !IsTalking(uiWho) &&
+	return IsWell(uiWho) && mcWalkers.IsWalking(uiWho) && mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg != WK_Over) && mcWalkers.IsShown(mcWalkers.GetPlace(uiWho)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !psWalker->bStill && !mcWalkers.IsInRoad(uiWho) && !IsTalking(uiWho) &&
 		(muiTicks >= GetTalk(uiWho)->uiNext) && IsGoing(uiWho) && (GetOnlooker(uiWho)->uiDoes == OL_Nothing) && HasTimeToStand(uiWho);
 }
 
@@ -256,15 +256,15 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
-	if ((GetCreature(uiWho)->uiLife != CLF_Well) || mcWalkers.IsWalking(uiWho) || (GetCreature(uiWho)->uiAge == CAG_Baby) || IsAsleep(uiWho) || !mcWalkers.IsShown(GetPlace(uiWho)) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE))
+	if (!IsWell(uiWho) || mcWalkers.IsWalking(uiWho) || (GetCreature(uiWho)->uiAge == CAG_Baby) || IsAsleep(uiWho) || !mcWalkers.IsShown(GetPlace(uiWho)) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE))
 	{
 		return false;
 	}
-	if (mpSteps->IsFree(uiWho))
+	if (mcSteps.IsFree(uiWho))
 	{
 		return true;
 	}
-	psStep = mpSteps->GetStep(this, uiWho);
+	psStep = mcSteps.GetStep(uiWho);
 	if ((psStep == NULL) || ((psStep->uiAct != TA_Do) && (psStep->uiAct != TA_Wait) && !IsQueuing(uiWho)))
 	{
 		return false;
@@ -427,14 +427,14 @@ void CCityBehaviour::StayFor(uint16 uiWho, uint16 uiGuest)
 {
 	SWant	sWant;
 
-	if (!mpSteps->IsFree(uiWho) && !IsTaskIdle(GetTaskOf(uiWho)))
+	if (!mcSteps.IsFree(uiWho) && !IsTaskIdle(GetTaskOf(uiWho)))
 	{
 		return;
 	}
 	sWant.Init(PTA_KeepCompany, COMPANY_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, uiGuest);
-	if (mpSteps->BreakIn(this, uiWho, &sWant))
+	if (mcSteps.BreakIn(uiWho, &sWant))
 	{
-		mpSteps->Begin(this, uiWho, &sWant);
+		mcSteps.Begin(uiWho, &sWant);
 	}
 }
 
@@ -459,14 +459,14 @@ void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
 
 	psAt->sPlace = GetPlace(uiWho);
 	uiThem = GetThem(uiWho);
-	psStep = (uiThem != BEHAVIOUR_NONE) ? mpSteps->GetStep(this, uiThem) : NULL;
+	psStep = (uiThem != BEHAVIOUR_NONE) ? mcSteps.GetStep(uiThem) : NULL;
 	if ((psStep == NULL) || (((psStep->uiPose & CREATURE_LEGS) != CPO_Sitting) && (GetTaskOf(uiWho) != PTA_SitAlong)))
 	{
 		return;
 	}
 	sTheirs = GetPlace(uiThem);
 	uiArea = msParts.pcHomes->GetAreaAt(sTheirs);
-	uiOffer = (GetTaskOf(uiThem) == PTA_EatAtStall) ? mpSteps->Get(uiThem)->sWant.uiOffer : ITEM_NONE;
+	uiOffer = (GetTaskOf(uiThem) == PTA_EatAtStall) ? mcSteps.Get(uiThem)->sWant.uiOffer : ITEM_NONE;
 	uiOffer = (uiOffer != ITEM_NONE) ? FindOfferIn(uiWho, mpOffers->Get(uiOffer)->uiArea, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;		//Its stools are in front of it.
 	if ((uiOffer != ITEM_NONE) && ((mpOffers->Get(uiOffer)->uiHeldBy == BEHAVIOUR_NONE) || IsMinutePast(muiNow, mpOffers->Get(uiOffer)->uiHeldUntil)))		//They don't queue for one.
 	{
@@ -588,7 +588,7 @@ bool CCityBehaviour::CanSeekOut(uint16 uiWho, uint16 uiOther)
 	{
 		return false;
 	}
-	bStays = IsHome(uiOther) || (!mpSteps->IsFree(uiOther) && IsTaskSocial(GetTaskOf(uiOther)));
-	return bStays && (IsAtEase(uiOther) || (!mcWalkers.IsShown(GetPlace(uiOther)) && (mpSteps->IsFree(uiOther) || (mpSteps->Get(uiOther)->sWant.sReason.uiLevel == BL_Task))));
+	bStays = IsHome(uiOther) || (!mcSteps.IsFree(uiOther) && IsTaskSocial(GetTaskOf(uiOther)));
+	return bStays && (IsAtEase(uiOther) || (!mcWalkers.IsShown(GetPlace(uiOther)) && (mcSteps.IsFree(uiOther) || (mcSteps.Get(uiOther)->sWant.sReason.uiLevel == BL_Task))));
 }
 

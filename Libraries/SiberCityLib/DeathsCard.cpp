@@ -69,7 +69,7 @@ void CDeathsCard::Make(CCityBehaviour* pcPeople)
 		{
 			sDeath.uiDead = (uint16)(ui - 1);
 			sDeath.uiYears = psDead->uiYears;
-			sDeath.iDays = (uint16)(pcPeople->GetDay() - psDead->uiDay);
+			sDeath.iDays = pcPeople->GetDaysSince(psDead->uiDay);
 			sDeath.szBy = GetHurtBy(psDead->uiBy);
 			sDeath.szPlace = FindPlace(pcPeople, psDead->sPlace);
 			asDeaths.Add(&sDeath);

@@ -382,7 +382,7 @@ void CCityFoodOrders::BringFood(uint16 uiCourier)
 	}
 	uiWho = psOrder->uiWho;
 	uiPrice = GetFoodPrice(psOrder->uiShop);
-	if ((mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || mpcPeople->IsAsleep(uiWho) || !IsInSameArea(uiWho, uiCourier) || !mpcPeople->PayFor(uiWho, (uint16)(uiPrice + COURIER_FEE), MW_Person))
+	if (!mpcPeople->IsWell(uiWho) || mpcPeople->IsAsleep(uiWho) || !IsInSameArea(uiWho, uiCourier) || !mpcPeople->PayFor(uiWho, (uint16)(uiPrice + COURIER_FEE), MW_Person))
 	{
 		Remove(psOrder);
 		return;
@@ -452,7 +452,7 @@ void CCityFoodOrders::NextMinute(void)
 	{
 		psOrder = masOrders.Get(ui - 1);
 		uiMinutes = mpcPeople->GetMinuteOfAll() - psOrder->uiSince;
-		bOver = (mpcPeople->GetCreature(psOrder->uiWho)->uiLife != CLF_Well) || (uiMinutes > (uint32)(psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
+		bOver = !mpcPeople->IsWell(psOrder->uiWho) || (uiMinutes > (uint32)(psOrder->bBrought ? ORDER_WARM : ((psOrder->uiCourier != BEHAVIOUR_NONE) ? ORDER_LONGEST : ORDER_LASTS)));
 		bOver = bOver || (psOrder->bHome && !psOrder->bBrought && (psOrder->uiCourier == BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(psOrder->uiWho)), GetPlaceCell(mpcPeople->GetCreature(psOrder->uiWho)->sHome)) > ORDER_ABOUT));
 		if (bOver)
 		{

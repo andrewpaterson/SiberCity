@@ -251,7 +251,7 @@ void CCityGangs::FindWant(uint16 uiWho, SWant* psWant)
 {
 	SWant	sWant;
 
-	if ((GetOf(uiWho) == GANG_NONE) || (mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0) || (psWant->sReason.uiLevel == BL_Reaction) || mpcPeople->GetGrief()->StaysHome(uiWho) || !IsOut(uiWho))
+	if ((GetOf(uiWho) == GANG_NONE) || !mpcPeople->IsWell(uiWho) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0) || (psWant->sReason.uiLevel == BL_Reaction) || mpcPeople->GetGrief()->StaysHome(uiWho) || !IsOut(uiWho))
 	{
 		return;
 	}

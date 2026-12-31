@@ -341,7 +341,7 @@ static void TestHurts(CCity* pcCity)
 		LookAtHurts(pcPeople, &auiSeen, &auiDown, &sSeen);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			if (((*auiSeen.Get(uiWho) & TEST_HURT_HEALING) != 0) && (pcPeople->GetCreature(uiWho)->uiLife == CLF_Well))
+			if (((*auiSeen.Get(uiWho) & TEST_HURT_HEALING) != 0) && pcPeople->IsWell(uiWho))
 			{
 				*auiSeen.Get(uiWho) |= TEST_HURT_WELL;
 			}

@@ -176,7 +176,7 @@ static void TestFed(CCity* pcCity)
 				sPost = GetPlaceCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
 				iAway += ((abs(sFrom.x - sPost.x) > MEALS_WORK_FAR) || (abs(sFrom.y - sPost.y) > MEALS_WORK_FAR)) ? 1 : 0;
 			}
-			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
+			psStep = pcSteps->GetStep(uiWho);
 			if ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psDoing->sWant.uiTask == PTA_EatFromMachine) && (psDoing->sWant.uiOffer != ITEM_NONE))
 			{
 				uiSpot = pSimulation->GetHomes()->GetSpotOfOffer(psDoing->sWant.uiOffer);

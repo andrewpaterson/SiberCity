@@ -73,7 +73,7 @@ void CCityBehaviour::PassChildren(void)
 		}
 		for (uiChild = GetHouseholdOf(uiDriver)->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 		{
-			if ((GetCreature(uiChild)->uiAge == CAG_Child) && (GetCreature(uiChild)->uiLife == CLF_Well) && !mcDrives.IsRider(uiVehicle, uiChild))
+			if ((GetCreature(uiChild)->uiAge == CAG_Child) && IsWell(uiChild) && !mcDrives.IsRider(uiVehicle, uiChild))
 			{
 				PassChildOf(uiVehicle, uiDriver, uiChild);
 			}
@@ -115,7 +115,7 @@ void CCityBehaviour::PassChildOf(uint16 uiVehicle, uint16 uiDriver, uint16 uiChi
 	}
 	if (IsBroughtBy(uiDriver, uiChild) && IsDoneOut(uiDriver) && !IsSameWay(uiChild, uiDriver) && !mcWalkers.IsCrossing(uiChild))
 	{
-		mpSteps->Get(uiChild)->sPlace = GetCreature(uiChild)->sHome;		//It never got to the shop.
+		mcSteps.Get(uiChild)->sPlace = GetCreature(uiChild)->sHome;		//It never got to the shop.
 		TurnTo(uiVehicle, uiChild);
 	}
 	else if (IsSameWay(uiChild, uiDriver))
@@ -146,7 +146,7 @@ bool CCityBehaviour::MayBring(uint16 uiVehicle, uint16 uiChild)
 {
 	SParkingPlace*	psPlace;
 
-	if ((GetCreature(uiChild)->uiAge != CAG_Child) || (GetCreature(uiChild)->uiLife != CLF_Well) || mcDrives.IsRider(uiVehicle, uiChild) || !mcDrives.HasRoom(uiVehicle) || mcWalkers.IsAboard(uiChild))
+	if ((GetCreature(uiChild)->uiAge != CAG_Child) || !IsWell(uiChild) || mcDrives.IsRider(uiVehicle, uiChild) || !mcDrives.HasRoom(uiVehicle) || mcWalkers.IsAboard(uiChild))
 	{
 		return false;
 	}
@@ -175,7 +175,7 @@ bool CCityBehaviour::IsSettingOut(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
-	psStep = mpSteps->GetStep(this, uiWho);
+	psStep = mcSteps.GetStep(uiWho);
 	if ((psStep == NULL) || (psStep->uiAct != TA_Go))
 	{
 		return false;
@@ -184,7 +184,7 @@ bool CCityBehaviour::IsSettingOut(uint16 uiWho)
 	{
 		return psStep->uiAt == PAT_Goods;
 	}
-	return IsTaskOut(GetTaskOf(uiWho)) && (mpSteps->Get(uiWho)->uiStep == 0) && !mcWalkers.Get(uiWho)->bJogs;
+	return IsTaskOut(GetTaskOf(uiWho)) && (mcSteps.Get(uiWho)->uiStep == 0) && !mcWalkers.Get(uiWho)->bJogs;
 }
 
 
@@ -198,7 +198,7 @@ bool CCityBehaviour::IsDoneOut(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 
-	psStep = mpSteps->GetStep(this, uiWho);
+	psStep = mcSteps.GetStep(uiWho);
 	return !IsTaskWithChild(GetTaskOf(uiWho)) || (psStep == NULL) || (psStep->uiAt == PAT_Larder) || (psStep->uiAt == CAT_Home) || (psStep->uiAct == PAC_Unpack) || (psStep->uiAct == PAC_Drop);
 }
 
@@ -318,7 +318,7 @@ void CCityBehaviour::SatAlong(uint16 uiWho)
 
 	CPersonWorld::SatAlong(uiWho);
 	uiThem = GetThem(uiWho);
-	uiOffer = ((uiThem != BEHAVIOUR_NONE) && IsMealOut(GetTaskOf(uiThem))) ? mpSteps->Get(uiThem)->sWant.uiOffer : ITEM_NONE;
+	uiOffer = ((uiThem != BEHAVIOUR_NONE) && IsMealOut(GetTaskOf(uiThem))) ? mcSteps.Get(uiThem)->sWant.uiOffer : ITEM_NONE;
 	uiShop = (uiOffer != ITEM_NONE) ? mpOffers->Get(uiOffer)->uiArea : (uint16)BEHAVIOUR_NONE;
 	if ((uiShop != BEHAVIOUR_NONE) && PayFor(uiWho, mcFoodOrders.GetFoodPrice(uiShop), MW_Shops))
 	{

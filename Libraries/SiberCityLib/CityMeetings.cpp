@@ -240,7 +240,7 @@ void CCityBehaviour::PassHeld(void)
 	for (ui = 0; ui < GetCases()->Num(); ui++)
 	{
 		psCase = GetCases()->Get(ui);
-		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mpSteps->Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
+		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mcSteps.Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
 			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !GetCases()->SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
 			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
 		{
@@ -480,8 +480,8 @@ uint16 CCityBehaviour::GetPatience(uint16 uiWho)
 	uint16	uiPatience;
 	uint8	uiLevel;
 
-	uiLevel = mpSteps->Get(uiWho)->sWant.sReason.uiLevel;
-	if (mpSteps->IsFree(uiWho) || (uiLevel == BL_Reaction))
+	uiLevel = mcSteps.Get(uiWho)->sWant.sReason.uiLevel;
+	if (mcSteps.IsFree(uiWho) || (uiLevel == BL_Reaction))
 	{
 		return UINT16_MAX / PATIENCE_AHEAD;
 	}
@@ -575,7 +575,7 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 		SetMood(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
 		return;
 	}
-	if (mpSteps->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty)
+	if (mcSteps.Get(uiWho)->sWant.sReason.uiLevel == BL_Duty)
 	{
 		*psJam = sBefore;		//They wait, and what they gave up on before that is as it was.
 		return;

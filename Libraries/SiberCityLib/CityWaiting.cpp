@@ -91,7 +91,7 @@ bool CCityBehaviour::IsNearlyFedUp(uint16 uiWho)
 	{
 		return (uint32)GetMood(uiWho)->uiWaited * WAITED_LONG >= (uint32)GetPatience(uiWho) * (WAITED_LONG - 1);
 	}
-	psStep = mpSteps->GetStep(this, uiWho);
+	psStep = mcSteps.GetStep(uiWho);
 	if ((psStep == NULL) || (psStep->uiAct != TA_Wait))
 	{
 		return false;
@@ -107,7 +107,7 @@ bool CCityBehaviour::IsNearlyFedUp(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetMinutesAt(uint16 uiWho)
 {
-	return (uint16)(muiNow - mpSteps->Get(uiWho)->uiBegan);
+	return (uint16)(muiNow - mcSteps.Get(uiWho)->uiBegan);
 }
 
 

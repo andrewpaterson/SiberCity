@@ -230,7 +230,7 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 	for (uiMinute = 0; uiMinute < TEST_FORCE_MOST; uiMinute++)
 	{
 		psCase = FindOpenCase(pcPeople, uiWho);
-		if ((psCase == NULL) || (pcPeople->GetCreature(uiWho)->uiLife != CLF_Well))
+		if ((psCase == NULL) || !pcPeople->IsWell(uiWho))
 		{
 			break;
 		}
@@ -249,14 +249,14 @@ static void WatchGunman(CCitySimulation* pcSimulation, uint16 uiWho, STestStands
 			psStands->iRan += (pcPeople->GetWalkers()->IsWalking(uiEnforcer) && pcPeople->GetWalkers()->Get(uiEnforcer)->bRunning) ? 1 : 0;
 		}
 	}
-	bStopped = (pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCases()->FindOf(uiWho, CS_Caught) != NULL);
+	bStopped = !pcPeople->IsWell(uiWho) || (pcPeople->GetCases()->FindOf(uiWho, CS_Caught) != NULL);
 	psStands->iHeldOut += bHeldOut ? 1 : 0;
 	psStands->iCalled += (uiEnforcer != BEHAVIOUR_NONE) ? 1 : 0;
 	psStands->iDriven += bDriven ? 1 : 0;
 	psStands->iMet += bMet ? 1 : 0;
 	psStands->iStopped += (bMet && (bStopped || bGaveUp)) ? 1 : 0;
 	psStands->iAway += bStopped ? 0 : 1;
-	psStands->iHurt += ((uiEnforcer != BEHAVIOUR_NONE) && (pcPeople->GetCreature(uiEnforcer)->uiLife != CLF_Well)) ? 1 : 0;
+	psStands->iHurt += ((uiEnforcer != BEHAVIOUR_NONE) && !pcPeople->IsWell(uiEnforcer)) ? 1 : 0;
 }
 
 

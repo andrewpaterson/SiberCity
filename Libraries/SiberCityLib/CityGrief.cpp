@@ -195,6 +195,6 @@ bool CCityGrief::HasFlowers(const SDead* psDead)
 {
 	uint16	uiDays;
 
-	uiDays = (uint16)(mpcPeople->GetDay() - psDead->uiDay);
+	uiDays = mpcPeople->GetDaysSince(psDead->uiDay);
 	return (psDead->uiFlowers != DEAD_NO_FLOWERS) && (uiDays >= psDead->uiFlowers) && (uiDays <= psDead->uiFlowers + FLOWERS_LAST);
 }

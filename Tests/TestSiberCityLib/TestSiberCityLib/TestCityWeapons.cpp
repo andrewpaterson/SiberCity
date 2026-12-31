@@ -343,7 +343,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 	TickMinutes(&pSimulation, (TEST_MARK_DAYS + 1) * MINUTES_IN_DAY);
 	for (uiHurt = 0; uiHurt < pcPeople->GetShots()->NumMarks(); uiHurt++)
 	{
-		AssertTrue((uint16)(pcPeople->GetDay() - pcPeople->GetShots()->GetMark(uiHurt)->uiDay) < TEST_MARK_DAYS);
+		AssertTrue(pcPeople->GetDaysSince(pcPeople->GetShots()->GetMark(uiHurt)->uiDay) < TEST_MARK_DAYS);
 	}
 	AssertTrue((int32)pcPeople->GetShots()->NumMarks() < iMarks / 2);
 }

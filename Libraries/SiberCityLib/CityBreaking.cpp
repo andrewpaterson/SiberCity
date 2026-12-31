@@ -453,7 +453,7 @@ EBrokenWait CBrokenThings::GetBrokenWait(SBrokenThing* psBroken)
 	{
 		return BW_Mender;
 	}
-	if ((int16)(mpcPeople->GetDay() - psBroken->uiAsk) < 0)
+	if (!IsDayPast(mpcPeople->GetDay(), psBroken->uiAsk))
 	{
 		return BW_Landlord;
 	}
@@ -691,19 +691,19 @@ void CBrokenThings::PassBroken(size uiBroken)
 		uiTask = mpcPeople->GetTaskOf(psBroken->uiMender);
 		psBroken->uiMender = ((uiTask == PTA_Mend) || IsDressTask(uiTask)) ? psBroken->uiMender : (uint16)BEHAVIOUR_NONE;
 	}
-	if ((psBroken->uiMender != BEHAVIOUR_NONE) || ((int16)(mpcPeople->GetDay() - psBroken->uiAsk) < 0))
+	if ((psBroken->uiMender != BEHAVIOUR_NONE) || !IsDayPast(mpcPeople->GetDay(), psBroken->uiAsk))
 	{
 		return;
 	}
 	if (!CanPayMending(psBroken))
 	{
-		if ((uint16)(mpcPeople->GetDay() - psBroken->uiSince) >= THROWN_OUT_DAYS)
+		if (mpcPeople->GetDaysSince(psBroken->uiSince) >= THROWN_OUT_DAYS)
 		{
 			mpcPeople->GetItems()->Remove(psBroken->uiItem);
 			EndBroken(uiBroken);
 		}
 	}
-	else if (((uint16)(mpcPeople->GetDay() - psBroken->uiAsk) >= NOBODY_DAYS) && (mpcPeople->GetMinuteOfDay() == OUTSIDE_MINUTE))
+	else if ((mpcPeople->GetDaysSince(psBroken->uiAsk) >= NOBODY_DAYS) && (mpcPeople->GetMinuteOfDay() == OUTSIDE_MINUTE))
 	{
 		if (PayMending(psBroken, BEHAVIOUR_NONE))
 		{

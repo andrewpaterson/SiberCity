@@ -233,7 +233,7 @@ void CCityFamilies::HealGang(uint8 uiGang)
 
 	for (uiWho = 0; (masFamilies.Get(mpcPeople->GetGangs()->Get(uiGang)->uiFrom)->uiDoctor != BEHAVIOUR_NONE) && (uiWho < mpcPeople->NumWhos()); uiWho++)
 	{
-		if ((mpcPeople->GetGangs()->GetOf(uiWho) == uiGang) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well) && (mpcPeople->GetCreature(uiWho)->uiUnwell > 1))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) == uiGang) && mpcPeople->IsWell(uiWho) && (mpcPeople->GetCreature(uiWho)->uiUnwell > 1))
 		{
 			mpcPeople->GetCreature(uiWho)->uiUnwell--;
 		}
@@ -293,7 +293,7 @@ bool CCityFamilies::IsHelperFor(uint16 uiWho, bool bOfficer)
 {
 	uint8	uiDress;
 
-	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Dead) || mpcPeople->GetPrison()->IsIn(uiWho))
+	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || mpcPeople->IsDead(uiWho) || mpcPeople->GetPrison()->IsIn(uiWho))
 	{
 		return false;
 	}

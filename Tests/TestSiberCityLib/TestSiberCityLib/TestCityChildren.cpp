@@ -156,7 +156,7 @@ static void LookAtRide(CCityBehaviour* pcPeople, uint16 uiVehicle, SCityDrive* p
 	uiDriver = psDrive->auiRiders[0];
 	uiTask = pcPeople->GetTaskOf(uiDriver);
 	bScooter = pcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_Scooter;
-	bHome = (pcPeople->GetSteps()->GetStep(pcPeople, uiDriver) != NULL) && (pcPeople->GetSteps()->GetStep(pcPeople, uiDriver)->uiAt == PAT_Larder);
+	bHome = (pcPeople->GetSteps()->GetStep(uiDriver) != NULL) && (pcPeople->GetSteps()->GetStep(uiDriver)->uiAt == PAT_Larder);
 	psRides->iOnScooter += bScooter ? 1 : 0;
 	psRides->iWrong += ((pcPeople->GetCreature(uiDriver)->uiAge < CAG_Grown) || (bScooter && (psDrive->uiRiders > 2))) ? 1 : 0;
 	if (uiTask == PTA_Escort)
@@ -297,18 +297,18 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 		pcPeople->GetHouseholdOf(uiWho)->iMoney += TEST_CHILDREN_MONEY;
 		pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] = TEST_CHILDREN_HUNGRY;
 		sWant.Init(uiTask, 200, uiFound, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
-		if (!pcPeople->GetSteps()->BreakIn(pcPeople, uiWho, &sWant) || !pcPeople->GetSteps()->BreakIn(pcPeople, uiChild, &sWant))
+		if (!pcPeople->GetSteps()->BreakIn(uiWho, &sWant) || !pcPeople->GetSteps()->BreakIn(uiChild, &sWant))
 		{
 			return false;
 		}
 		pcPeople->SetPlace(uiWho, psOffer->sPlace);
 		pcPeople->SetPlace(uiChild, psOffer->sPlace);
-		pcPeople->GetSteps()->Begin(pcPeople, uiWho, &sWant);
+		pcPeople->GetSteps()->Begin(uiWho, &sWant);
 		pcPeople->GetInvite(uiChild)->uiBy = uiWho;
 		pcPeople->GetInvite(uiChild)->uiTask = PTA_SitAlong;
 		pcPeople->GetInvite(uiChild)->bBegun = true;
 		sWant.Init(PTA_SitAlong, 200, ITEM_NONE, BL_Tie, CN_Company, uiWho);
-		pcPeople->GetSteps()->Begin(pcPeople, uiChild, &sWant);
+		pcPeople->GetSteps()->Begin(uiChild, &sWant);
 		*puiOffer = uiFound + 1;
 		return true;
 	}
@@ -338,7 +338,7 @@ static void TestMealsOut(CCitySimulation* pcSimulation, uint16 uiTask)
 	iBegun = 0;
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iBegun < TEST_CHILDREN_MEALS); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && (pcPeople->GetCreature(uiWho)->uiLife == CLF_Well))
+		if ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE) && pcPeople->IsWell(uiWho))
 		{
 			iBegun += BeginMeal(pcPeople, uiWho, uiTask, &uiOffer) ? 1 : 0;
 		}

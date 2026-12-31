@@ -122,7 +122,7 @@ void CCityEstate::LeavePlace(uint16 uiArea, uint16 uiHeir)
 	}
 	mpcPeople->GetOwners()->SetOfArea(uiArea, MakeOwner(OW_Person, uiHeir));
 	uiPost = BEHAVIOUR_NONE;
-	if ((mpcPeople->GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiHeir) == GANG_NONE) && (mpcPeople->GetCreature(uiHeir)->uiAge == CAG_Grown) && (mpcPeople->GetCreature(uiHeir)->uiLife == CLF_Well))
+	if ((mpcPeople->GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiHeir) == GANG_NONE) && (mpcPeople->GetCreature(uiHeir)->uiAge == CAG_Grown) && mpcPeople->IsWell(uiHeir))
 	{
 		uiPost = mpcPeople->FindPostOfOwner(uiArea);
 	}

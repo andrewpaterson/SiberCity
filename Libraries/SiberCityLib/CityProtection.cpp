@@ -151,7 +151,7 @@ int32 CCityProtection::GetProtectionDue(uint16 uiShop)
 	{
 		return (int32)mpcPeople->GetDay() - (int32)(HashMix32(mpcPeople->GetSeed() * 419 + uiShop) % DAYS_IN_WEEK);
 	}
-	return (int32)(uint16)(mpcPeople->GetDay() - psShop->uiAsked) - DAYS_IN_WEEK;
+	return (int32)mpcPeople->GetDaysSince(psShop->uiAsked) - DAYS_IN_WEEK;
 }
 
 
@@ -358,7 +358,7 @@ void CCityProtection::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiK
 // Whether something was broken there not long ago because they wouldn't pay.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityProtection::IsSmashedLately(SProtected* psShop) { return (psShop->uiRefused >= SMASHED_TIMES) && ((uint16)(mpcPeople->GetDay() - psShop->uiSmashed) < SMASHED_DAYS); }
+bool CCityProtection::IsSmashedLately(SProtected* psShop) { return (psShop->uiRefused >= SMASHED_TIMES) && (mpcPeople->GetDaysSince(psShop->uiSmashed) < SMASHED_DAYS); }
 
 
 //////////////////////////////////////////////////////////////////////////

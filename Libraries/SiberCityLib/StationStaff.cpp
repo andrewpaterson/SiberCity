@@ -175,7 +175,7 @@ bool CStationStaff::IsReady(uint16 uiWho)
 	{
 		return false;
 	}
-	psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
 	return (psStep != NULL) && (psStep->uiAct == TA_Do);
 }
 

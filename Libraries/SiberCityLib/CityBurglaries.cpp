@@ -365,7 +365,7 @@ uint16 CCityBurglaries::FindWhoHears(SCrime* psCrime)
 			continue;
 		}
 		bLately = bLately || mpcPeople->GetCrimes()->IsRobbedLately(uiWho);
-		if ((iFar < iNearest) && (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Teen) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->IsHome(uiWho))
+		if ((iFar < iNearest) && (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Teen) && mpcPeople->IsWell(uiWho) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->IsHome(uiWho))
 		{
 			iNearest = iFar;
 			uiFound = uiWho;

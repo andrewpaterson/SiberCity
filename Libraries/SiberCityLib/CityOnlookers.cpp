@@ -126,7 +126,7 @@ void CCityBehaviour::FindTroubles(void)
 	}
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		psDoing = mpSteps->IsFree(uiWho) ? NULL : mpSteps->Get(uiWho);
+		psDoing = mcSteps.IsFree(uiWho) ? NULL : mcSteps.Get(uiWho);
 		uiThem = ((psDoing != NULL) && ((psDoing->sWant.uiTask == PTA_Fight) || (psDoing->sWant.uiTask == PTA_RunAfter) || IsArrestTask(psDoing->sWant.uiTask))) ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if ((psDoing != NULL) && (psDoing->sWant.uiTask == PTA_HandOver) && (psDoing->uiStep == 0))
 		{
@@ -243,7 +243,7 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 	int32		iChance;
 	bool		bOnDuty;
 
-	uiLevel = mpSteps->IsFree(uiWho) ? (uint8)BL_Reaction : mpSteps->Get(uiWho)->sWant.sReason.uiLevel;
+	uiLevel = mcSteps.IsFree(uiWho) ? (uint8)BL_Reaction : mcSteps.Get(uiWho)->sWant.sReason.uiLevel;
 	if ((uiLevel == BL_Reaction) || mcWalkers.IsBeside(uiWho) || mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho))
 	{
 		return OL_Nothing;
@@ -299,7 +299,7 @@ bool CCityBehaviour::HasTimeToStand(uint16 uiWho)
 {
 	SWant*	psWant;
 
-	psWant = &mpSteps->Get(uiWho)->sWant;
+	psWant = &mcSteps.Get(uiWho)->sWant;
 	return (psWant->sReason.uiLevel != BL_Duty) && (psWant->uiTask != PTA_Toilet) && !IsHurried(uiWho) && !GetWork()->IsDue(uiWho, WATCH_SPARE);
 }
 

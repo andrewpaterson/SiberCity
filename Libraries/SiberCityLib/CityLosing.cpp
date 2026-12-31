@@ -103,7 +103,7 @@ uint16 CCityLosing::FindPasser(uint32 uiItem)
 	iNearest = SEEN_FAR + 1;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || !FindWhereAbout(uiWho, &sAt) || (GetPlaceStorey(sAt) != GetPlaceStorey(sPlace)))
+		if (!mpcPeople->IsWell(uiWho) || !FindWhereAbout(uiWho, &sAt) || (GetPlaceStorey(sAt) != GetPlaceStorey(sPlace)))
 		{
 			continue;
 		}

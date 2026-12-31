@@ -240,7 +240,7 @@ void CRoomsNow::PassCustomers(void)
 		{
 			continue;
 		}
-		psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
+		psStep = mpcPeople->GetSteps()->GetStep(uiWho);
 		if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psStep->uiAct != TA_Go))
 		{
 			uiRoom = mpcPeople->GetRoomAt(mpcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->sPlace);

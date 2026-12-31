@@ -25,7 +25,7 @@ static uint16 FindAnybody(CCityBehaviour* pcPeople, bool bInSlum, uint16 uiAfter
 
 	for (uiWho = (uint16)(uiAfter + 1); uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->GetFamilies()->IsBoughtOfficer(uiWho))
+		if (!pcPeople->IsWell(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->GetFamilies()->IsBoughtOfficer(uiWho))
 		{
 			continue;
 		}

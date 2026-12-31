@@ -530,7 +530,7 @@ void CCityVisitors::TakeTrain(SCityVisitor* psVisitor)
 	{
 		return;
 	}
-	psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
 	if ((psStep == NULL) || (psStep->uiAct != TA_Do))
 	{
 		return;

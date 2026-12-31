@@ -108,7 +108,7 @@ uint16 CCityBehaviour::GetPaidArea(uint16 uiWho)
 	uint32	uiOffer;
 	uint16	uiArea;
 
-	uiOffer = mpSteps->Get(uiWho)->sWant.uiOffer;
+	uiOffer = mcSteps.Get(uiWho)->sWant.uiOffer;
 	uiArea = (uiOffer != ITEM_NONE) ? mpOffers->Get(uiOffer)->uiArea : msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
 	return ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea != HA_Dwelling) && (GetArea(uiArea)->uiArea != HA_Outdoors)) ? uiArea : (uint16)BEHAVIOUR_NONE;
 }

@@ -355,7 +355,6 @@ static void TestPeopleSaved(SCityParts* psParts)
 	gcObjects.AddConstructor<CItemStore>();
 	gcObjects.AddConstructor<COfferTable>();
 	gcObjects.AddConstructor<CTieTable>();
-	gcObjects.AddConstructor<CStepQueue>();
 	gcObjects.AddConstructor<CBehaviourStepper>();
 	bRefused = true;
 	pPeople = CPointer(ReadNamedObjectFile(TEST_SAVED_FILE, TEST_SAVED_NAME, &bRefused));

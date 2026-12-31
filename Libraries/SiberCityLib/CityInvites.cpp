@@ -83,7 +83,7 @@ uint16 CCityBehaviour::GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast)
 	SCreatureTie*	psTie;
 
 	psTie = mpTies->Get(uiWho, uiTie);
-	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && (GetCreature(psTie->uiWho)->uiLife == CLF_Well) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
+	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && IsWell(psTie->uiWho) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -112,8 +112,8 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	uint8			ui;
 	bool			bAtHome;
 
-	psDoing = mpSteps->Get(uiWho);
-	if (mpSteps->IsFree(uiWho) || (psDoing->uiBegan != muiNow) || (psDoing->uiStep != ((psDoing->sWant.uiTask == PTA_EatAtHome) ? STEP_COOKS : 0)) || (psDoing->sWant.sReason.uiLevel != BL_Need))
+	psDoing = mcSteps.Get(uiWho);
+	if (mcSteps.IsFree(uiWho) || (psDoing->uiBegan != muiNow) || (psDoing->uiStep != ((psDoing->sWant.uiTask == PTA_EatAtHome) ? STEP_COOKS : 0)) || (psDoing->sWant.sReason.uiLevel != BL_Need))
 	{
 		return;
 	}
@@ -201,7 +201,7 @@ bool CCityBehaviour::Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 
 	psInvite->bBegun = false;
 	Decide(uiOther);
 	Follow(uiOther);
-	if (!mpSteps->IsFree(uiOther) && (mpSteps->Get(uiOther)->sWant.sReason.uiLevel == BL_Tie) && (mpSteps->Get(uiOther)->sWant.sReason.uiWho == uiWho))
+	if (!mcSteps.IsFree(uiOther) && (mcSteps.Get(uiOther)->sWant.sReason.uiLevel == BL_Tie) && (mcSteps.Get(uiOther)->sWant.sReason.uiWho == uiWho))
 	{
 		return true;
 	}
@@ -217,11 +217,11 @@ bool CCityBehaviour::Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsFreeToAsk(uint16 uiWho)
 {
-	if ((GetCreature(uiWho)->uiLife != CLF_Well) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || GetWork()->IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
+	if (!IsWell(uiWho) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0) || IsNight(uiWho) || GetWork()->IsDue(uiWho, 0) || (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) || IsTalking(uiWho) || mcWalkers.IsAboard(uiWho) || (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || IsShutIn(uiWho))
 	{
 		return false;
 	}
-	if (mpSteps->IsFree(uiWho))
+	if (mcSteps.IsFree(uiWho))
 	{
 		return true;
 	}
@@ -311,13 +311,13 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 	bool		bAtIt;
 
 	psInvite = GetInvite(uiWho);
-	bAtIt = !mpSteps->IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask);
+	bAtIt = !mcSteps.IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask);
 	if (bAtIt)
 	{
 		psInvite->bBegun = true;
 		return false;
 	}
-	if (psInvite->bBegun || IsMinutePast(muiNow, psInvite->uiUntil) || mpSteps->IsFree(psInvite->uiBy))
+	if (psInvite->bBegun || IsMinutePast(muiNow, psInvite->uiUntil) || mcSteps.IsFree(psInvite->uiBy))
 	{
 		return true;
 	}
@@ -362,7 +362,7 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 		return psInvite->bBegun || !IsDoneOut(psInvite->uiBy);
 	}
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));
-	uiOffer = (!mpSteps->IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask)) ? mpSteps->Get(uiWho)->sWant.uiOffer : ITEM_NONE;
+	uiOffer = (!mcSteps.IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask)) ? mcSteps.Get(uiWho)->sWant.uiOffer : ITEM_NONE;
 	if ((uiOffer == ITEM_NONE) && (psInvite->uiShop != BEHAVIOUR_NONE))
 	{
 		uiOffer = FindOfferIn(uiWho, psInvite->uiShop, GetServiceOf(psInvite->uiTask), psInvite->uiTask);
@@ -434,11 +434,11 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	psHousehold = GetHouseholdOf(uiWho);
 	for (uiChild = psHousehold->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
-		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mpSteps->IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || IsPastJam(uiWho, GetPlace(uiChild)))
+		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mcSteps.IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || IsPastJam(uiWho, GetPlace(uiChild)))
 		{
 			continue;
 		}
-		psDoing = mpSteps->Get(uiChild);
+		psDoing = mcSteps.Get(uiChild);
 		uiTask = BEHAVIOUR_NONE;
 		if ((psDoing->sWant.uiTask == PTA_PlayOnFloor) && (bChild || (Random(1, CHILD_PLAY_ONE_IN) == 1)))
 		{
@@ -499,7 +499,7 @@ bool CCityBehaviour::IsSeenTo(uint16 uiWho, uint16 uiChild)
 	psHousehold = GetHouseholdOf(uiChild);
 	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 	{
-		psDoing = mpSteps->Get(uiOther);
+		psDoing = mcSteps.Get(uiOther);
 		if ((uiOther != uiWho) && ((psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && (psDoing->sWant.sReason.uiWho == uiChild))
 		{
 			return true;

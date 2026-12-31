@@ -128,7 +128,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return true;
 	}
-	if (((uiService == SV_Bank) || (uiService == SV_Cars)) && (mpSteps->Get(uiWho)->sWant.uiOffer != uiOffer) && ((*mauiOpenStill.Get(psOffer->uiArea) & ((uint32)1 << uiService)) == 0))
+	if (((uiService == SV_Bank) || (uiService == SV_Cars)) && (mcSteps.Get(uiWho)->sWant.uiOffer != uiOffer) && ((*mauiOpenStill.Get(psOffer->uiArea) & ((uint32)1 << uiService)) == 0))
 	{
 		return false;		//It'd be shut by the time that they were there.
 	}
@@ -240,7 +240,7 @@ uint32 CCityBehaviour::FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService,
 	{
 		return ITEM_NONE;
 	}
-	uiUnderWay = mpSteps->Get(uiWho)->sWant.uiOffer;
+	uiUnderWay = mcSteps.Get(uiWho)->sWant.uiOffer;
 	uiFound = ITEM_NONE;
 	uiQueued = BEHAVIOUR_NONE;
 	uiSpot = psArea->uiFirstSpot + HashMix32(uiWho + (uint32)muiDay * 7919) % psArea->uiSpots;
@@ -521,7 +521,7 @@ bool CCityBehaviour::FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	uint32	uiOffer;
 	uint16	uiShop;
 
-	uiOffer = mpSteps->Get(uiWho)->sWant.uiOffer;
+	uiOffer = mcSteps.Get(uiWho)->sWant.uiOffer;
 	switch (uiAt)
 	{
 	case PAT_Washer:
@@ -567,7 +567,7 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 	uint16	uiFound;
 	int16	iSeen;
 
-	psDoing = mpSteps->Get(uiWho);
+	psDoing = mcSteps.Get(uiWho);
 	if (psDoing->sWant.uiOffer == ITEM_NONE)
 	{
 		return BEHAVIOUR_NONE;
@@ -582,7 +582,7 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 	iSeen = 0;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		psOther = mpSteps->Get(uiOther);
+		psOther = mcSteps.Get(uiOther);
 		if ((uiOther == uiWho) || (psOther->sWant.uiTask != psDoing->sWant.uiTask) || (psOther->sWant.uiOffer == ITEM_NONE) || (psOther->uiStep < NOT_AT_IT) || (mpOffers->Get(psOther->sWant.uiOffer)->uiArea != uiShop))
 		{
 			continue;

@@ -357,7 +357,7 @@ void CPeopleShown::FindFallen(void)
 	for (ui = mpcPeople->GetEstate()->NumDead(); ui > 0; ui--)
 	{
 		psDead = mpcPeople->GetEstate()->GetDead(ui - 1);
-		if ((uint16)(mpcPeople->GetDay() - psDead->uiDay) > 1)
+		if (mpcPeople->GetDaysSince(psDead->uiDay) > 1)
 		{
 			break;		//Those before went before that.
 		}
@@ -1194,7 +1194,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	{
 		psDest->eCarried = TH_BabyHeld;
 	}
-	psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
+	psStep = mpcPeople->GetSteps()->GetStep(uiWho);
 	uiPose = (psStep != NULL) ? psStep->uiPose : (uint8)PERSON_POSE(CPO_Standing, PAR_Down);
 	psWalker = mpcWalkers->Get(uiWho);
 	if (ShowFighter(uiWho, psDest))

@@ -198,7 +198,7 @@ static void TestOut(CCity* pcCity)
 			{
 				iTimid++;
 			}
-			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
+			psStep = pcSteps->GetStep(uiWho);
 			bDoes = (psStep != NULL) && (psStep->uiAct == TA_Do) && !pcPeople->GetWalkers()->IsWalking(uiWho);
 			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
 			iUndressed += ((uiTask != PTA_PlayOutside) && !IsDressForOut(pcPeople->GetPerson(uiWho)->uiDress)) ? 1 : 0;

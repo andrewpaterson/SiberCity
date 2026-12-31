@@ -313,7 +313,7 @@ uint8 CCityWeapons::GetInHand(uint16 uiWho)
 	SShotFired*	psShot;
 
 	psShot = mpcPeople->GetShots()->FindBy(uiWho);
-	return ((psShot != NULL) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well)) ? psShot->uiWeapon : CPersonWeapons::GetInHand(uiWho);
+	return ((psShot != NULL) && mpcPeople->IsWell(uiWho)) ? psShot->uiWeapon : CPersonWeapons::GetInHand(uiWho);
 }
 
 

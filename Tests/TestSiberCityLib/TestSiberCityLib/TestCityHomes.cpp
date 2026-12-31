@@ -485,7 +485,7 @@ static int32 CountUnseenWalks(CCityBehaviour* pcPeople, CIndoorWays* pcWays, CAr
 	{
 		psWalker = pcPeople->GetWalkers()->Get(uiWho);
 		psDoing = pcPeople->GetSteps()->Get(uiWho);
-		psStep = pcPeople->GetSteps()->GetStep(pcPeople, uiWho);
+		psStep = pcPeople->GetSteps()->GetStep(uiWho);
 		if (psWalker->uiLeg == WK_Hidden)
 		{
 			psLeg = psWalker->asRoute.Get(psWalker->uiRoute);

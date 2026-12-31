@@ -141,7 +141,7 @@ uint32 CCityBehaviour::FindStall(uint16 uiWho, int32 iFarMost)
 			uiNearest = uiOffer;
 		}
 	}
-	if ((uiNearest == ITEM_NONE) || (uiNearest == mpSteps->Get(uiWho)->sWant.uiOffer))
+	if ((uiNearest == ITEM_NONE) || (uiNearest == mcSteps.Get(uiWho)->sWant.uiOffer))
 	{
 		return uiNearest;
 	}
@@ -220,7 +220,7 @@ uint32 CCityBehaviour::FindStreetMachine(uint16 uiWho)
 		return ITEM_NONE;
 	}
 	psSpot = GetSpot(uiSpot);
-	if (psSpot->uiOffer == mpSteps->Get(uiWho)->sWant.uiOffer)
+	if (psSpot->uiOffer == mcSteps.Get(uiWho)->sWant.uiOffer)
 	{
 		return psSpot->uiOffer;
 	}

@@ -318,7 +318,7 @@ uint16 CCityCrimes::FindWitnessBeside(uint16 uiWho, uint16 uiAgainst)
 	for (ui = 0; ui < mpcPeople->GetWalkers()->NumWalking(); ui++)
 	{
 		uiOther = mpcPeople->GetWalkers()->GetWalking(ui);
-		if ((uiOther != uiWho) && (uiOther != uiAgainst) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Teen) && (mpcPeople->GetCreature(uiOther)->uiLife == CLF_Well) && !mpcPeople->GetWalkers()->Get(uiOther)->bDozes && IsBesideThere(uiWho, uiOther))
+		if ((uiOther != uiWho) && (uiOther != uiAgainst) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Teen) && mpcPeople->IsWell(uiOther) && !mpcPeople->GetWalkers()->Get(uiOther)->bDozes && IsBesideThere(uiWho, uiOther))
 		{
 			return uiOther;
 		}

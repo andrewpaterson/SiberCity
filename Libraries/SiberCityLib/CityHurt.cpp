@@ -376,7 +376,7 @@ bool CCityHurt::IsForHurt(uint16 uiVehicle)
 	SLift*	psLift;
 
 	psLift = mpcPeople->GetGivenLifts()->FindLiftIn(uiVehicle);
-	return (psLift != NULL) && (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well);
+	return (psLift != NULL) && !mpcPeople->IsWell(psLift->uiWho);
 }
 
 
@@ -389,7 +389,7 @@ bool CCityHurt::PickUp(uint16 uiWho, uint16 uiDriver)
 {
 	SWant	sWant;
 
-	mpcPeople->GetSteps()->Drop(mpcPeople, uiWho);
+	mpcPeople->GetSteps()->Drop(uiWho);
 	sWant.Init(PTA_BeCarried, HURT_STRENGTH, ITEM_NONE, BL_Reaction, (uint8)(mpcPeople->IsDead(uiWho) ? PDU_Dead : PDU_Hurt), uiDriver);
 	return mpcPeople->Begin(uiWho, &sWant);
 }
@@ -410,7 +410,7 @@ void CCityHurt::PutDown(uint16 uiWho, const SWant* psWant)
 		return;
 	}
 	sWant = *psWant;
-	mpcPeople->GetSteps()->Drop(mpcPeople, uiWho);
+	mpcPeople->GetSteps()->Drop(uiWho);
 	if (!mpcPeople->GetOffers()->CanTake(sWant.uiOffer, uiWho, mpcPeople->GetNow()))
 	{
 		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)));

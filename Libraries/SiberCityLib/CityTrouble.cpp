@@ -90,7 +90,7 @@ void CCityBehaviour::WatchFight(SFight* psFight)
 	uint16		auiWhos[2];
 	int32		i;
 
-	if ((mcFights.FindOf(psFight->uiWho) != NULL) || IsGoing(psFight->uiWho) || (mpSteps->Get(psFight->uiOther)->sWant.uiTask != PTA_FightBack))
+	if ((mcFights.FindOf(psFight->uiWho) != NULL) || IsGoing(psFight->uiWho) || (mcSteps.Get(psFight->uiOther)->sWant.uiTask != PTA_FightBack))
 	{
 		return;
 	}
@@ -114,7 +114,7 @@ void CCityBehaviour::WatchFight(SFight* psFight)
 	{
 		mcWalkers.Stop(auiWhos[i]);
 		mcStanding.Leave(auiWhos[i]);
-		mpSteps->SetSeen(auiWhos[i], true);
+		mcSteps.SetSeen(auiWhos[i], true);
 	}
 	mcFights.Add(psFight->uiWho, psFight->uiOther, psFight->uiBegan, asPlaces[0], sFeet, sOther);
 }

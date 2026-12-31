@@ -221,7 +221,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	mcWalkers.SetJogs(uiWho, false);
 	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (GetTaskOf(psInvite->uiBy) == PTA_Stroll))
 	{
-		return FindOutdoorPlace(uiWho, GetPlaceCell(mpSteps->Get(psInvite->uiBy)->sPlace), psAt);
+		return FindOutdoorPlace(uiWho, GetPlaceCell(mcSteps.Get(psInvite->uiBy)->sPlace), psAt);
 	}
 	bJogs = IsMindedToJog(uiWho);
 	if (!bJogs && FindFarPark(uiWho, psAt))
@@ -306,7 +306,7 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 	iNearest = PLAY_FAR + 1;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || (GetTaskOf(uiOther) != PTA_PlayOutside) || (mpSteps->Get(uiOther)->uiStep == 0))
+		if ((uiOther == uiWho) || (GetTaskOf(uiOther) != PTA_PlayOutside) || (mcSteps.Get(uiOther)->uiStep == 0))
 		{
 			continue;
 		}

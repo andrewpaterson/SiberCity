@@ -105,7 +105,7 @@ bool CCityBehaviour::HasMet(uint16 uiWho, uint16 uiOther)
 // They're where they were to meet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWaitingToMeet(uint16 uiWho) { return (GetTaskOf(uiWho) == PTA_MeetUp) && (mpSteps->Get(uiWho)->uiStep == 1); }
+bool CCityBehaviour::IsWaitingToMeet(uint16 uiWho) { return (GetTaskOf(uiWho) == PTA_MeetUp) && (mcSteps.Get(uiWho)->uiStep == 1); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -510,7 +510,7 @@ bool CCityBehaviour::IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer)
 	uint8	uiNeed;
 
 	uiNeed = mpOffers->Get(uiOffer)->uiNeed;
-	return ((uiNeed == CN_Fun) || (uiNeed == CN_Company) || (uiNeed == CN_Dirt)) && (mpSteps->Get(uiWho)->sWant.uiOffer != uiOffer) && (GetMinutesToSetOut(uiWho) < MEET_READY);
+	return ((uiNeed == CN_Fun) || (uiNeed == CN_Company) || (uiNeed == CN_Dirt)) && (mcSteps.Get(uiWho)->sWant.uiOffer != uiOffer) && (GetMinutesToSetOut(uiWho) < MEET_READY);
 }
 
 
@@ -527,7 +527,7 @@ uint32 CCityBehaviour::FindAppointmentOffer(uint16 uiWho)
 	psAppointment = GetAppointment(uiWho);
 	if (GetTaskOf(uiWho) == psAppointment->uiTask)
 	{
-		return mpSteps->Get(uiWho)->sWant.uiOffer;
+		return mcSteps.Get(uiWho)->sWant.uiOffer;
 	}
 	uiOffer = FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
 	return ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= (int32)GetPrice(uiOffer))) ? uiOffer : ITEM_NONE;

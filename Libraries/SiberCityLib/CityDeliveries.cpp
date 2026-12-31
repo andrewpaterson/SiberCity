@@ -93,7 +93,7 @@ bool CCityBehaviour::IsOnRound(uint16 uiWho)
 {
 	SDoing*	psDoing;
 
-	psDoing = mpSteps->Get(uiWho);
+	psDoing = mcSteps.Get(uiWho);
 	return IsDriverTask(psDoing->sWant.uiTask) && (psDoing->uiStep > 1);
 }
 
@@ -159,7 +159,7 @@ bool CCityBehaviour::IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell)
 	{
 		return false;
 	}
-	psStep = mpSteps->GetStep(this, uiWho);
+	psStep = mcSteps.GetStep(uiWho);
 	if ((psStep == NULL) || ((psStep->uiFlags & TS_LAST) != 0))
 	{
 		return false;
