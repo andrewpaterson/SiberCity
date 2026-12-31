@@ -41,7 +41,7 @@ public:
 	void		FindWant(uint16 uiWho, SWant* psWant);
 	bool		IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
 	bool		FindBench(uint16 uiWho, SWant* psWant);
-	uint32		FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
+	uint32		FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost, bool bTable = false);
 	SInt32Vec2	GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool		FindStroll(uint16 uiWho, SStepAt* psAt);
 	bool		FindYard(uint16 uiWho, SStepAt* psAt);

@@ -52,10 +52,12 @@ public:
 
 protected:
 	void	UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
-	void	FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
+	void	FindSeatIn(uint16 uiWho, uint16 uiArea, int32 iNoTable, int32* piNearest, SStepAt* psAt);
 	void	FindRound(uint16 uiWho, SStepAt* psAt);
 	bool	FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void	FindSeat(uint16 uiWho, SStepAt* psAt);
+	void	FindTable(uint16 uiWho, SStepAt* psAt);
+	bool	FindTableOutside(uint16 uiWho, SStepAt* psAt);
 	bool	FindBesideThem(uint16 uiWho, SStepAt* psAt);
 };
 

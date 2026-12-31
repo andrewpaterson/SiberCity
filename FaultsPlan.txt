@@ -122,6 +122,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 
 ## Stage 8: what people do
 - 27 Eaters prefer tables: mark seats with a table in front; meals add distance to the rest. Picnic tables get spots.
+  Built 2026-12-31: a seat knows whether it has a table before it, and a meal is taken to one in the same place however far that is. Picnic tables have two seats on each side. A meal from a machine or a stall with no stool, and a lunch brought to work, goes to a table near by, or to a bench or a seat that's nearer still; with neither they stand. Of a day's meals at home and out in a town of 2,200, nobody ate away from a table where one was free but for those that came free since, and those who stood fell from 2,000 minutes to 560. Two who sit at one table no longer keep each other off their seats.
 - 25 Waiting service staff: `PTA_StandReady` gains steps to stroll near, look about and sit, still on call.
 - 6 Playgrounds: swings, slide, climber and hoop get outdoor spots; children try them before any yard.
 - 44 Chess tables: the prop has two benches but no spots; add facing seats.

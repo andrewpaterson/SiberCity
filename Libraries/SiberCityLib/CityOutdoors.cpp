@@ -169,10 +169,10 @@ bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 //
 // The nearest to sFrom of the city's outdoor spots for a task, further than iPast game cells and no further than iMost, that can be
-// taken.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from.
+// taken, and that has a table if bTable is true.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost)
+uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost, bool bTable)
 {
 	SRoomSpot*	psSpot;
 	uint32		uiSpot;
@@ -188,7 +188,7 @@ uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, in
 	{
 		psSpot = mpcPeople->GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
+		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;

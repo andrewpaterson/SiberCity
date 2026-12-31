@@ -30,6 +30,7 @@ struct SOutdoorKind
 {
 	SSpotKind	sKind;
 	bool		bFacesTurn;		//Its front's the way that it's turned, or else its back is.
+	bool		bTable;			//It's sat at with that over it, and got on to from behind.
 };
 
 

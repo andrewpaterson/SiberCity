@@ -34,6 +34,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ROUND_NEAR				40		//Fine cells from their desk that those who work at one go to see to something.
 #define BEAT_FAR				28		//Game cells from their station, each way, that constables go.
 #define BEAT_TRIES				24
+#define SEAT_NO_TABLE		400		//Fine cells further that somebody goes for a table to eat at, in the place that they've their meal from,
+#define TABLE_FAR			48		//and with a meal from a machine or from home at work, how far to one,
+#define SEAT_FAR			16		//and to a seat with none.
+#define TABLE_FAR_OUT		10		//Game cells, the same in the street,
+#define BENCH_FAR_OUT		4
 #define BESIDE_FAR			3		//Fine cells: how far apart two stand who are together.
 
 
@@ -124,6 +129,7 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 	SInt32Vec2			sStep;
 	SPlace				sPlace;
 	SPlace				sMine;
+	uint32				uiSpot;
 	int32				iFar;
 	int32				iApart;
 	uint8				uiSide;
@@ -159,6 +165,13 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 		}
 		mpcPeople->GetStanding()->Take(uiWho, sPlace);
 		return sPlace;
+	}
+	uiSpot = ((psStep != NULL) && (psStep->uiAt == AT_Found)) ? mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(psDoing->uiFound) : HOME_SPOTS_NONE;
+	if ((uiSpot != HOME_SPOTS_NONE) && (mpcPeople->GetSpot(uiSpot)->uiUse == SU_Sit))
+	{
+		//Two seats at a table may be got on to from the one place.
+		mpcPeople->GetStanding()->Take(uiWho, mpcPeople->GetSpot(uiSpot)->sPlace);
+		return mpcPeople->GetSpot(uiSpot)->sPlace;
 	}
 	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !mpcPeople->GetWork()->IsAtPost(uiWho);
@@ -285,23 +298,23 @@ void CCitySpots::UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An area's nearest that's free, if it's nearer than *puiNearest.  None that's past a way that they gave up on.
+// An area's nearest that's free, if it's nearer than *piNearest.  One with no table before it is as good as iNoTable further off.  None that's past a way that they gave up on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySpots::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt)
+void CCitySpots::FindSeatIn(uint16 uiWho, uint16 uiArea, int32 iNoTable, int32* piNearest, SStepAt* psAt)
 {
 	SRoomSpot*	psSpot;
 	uint32		uiSpot;
-	uint16		uiFar;
+	int32		iFar;
 
 	uiSpot = (uiArea != BEHAVIOUR_NONE) ? mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE;
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
 	{
 		psSpot = mpcPeople->GetSpot(uiSpot);
-		uiFar = (uint16)(mpcPeople->GetParts()->pcWays->GetFar(mpcPeople->GetInvites()->GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + mpcPeople->GetNow() / 90) & 7) * 3));
-		if ((uiFar < *puiNearest) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && !mpcPeople->GetWaiting()->IsPastJam(uiWho, psSpot->sPlace))
+		iFar = mpcPeople->GetParts()->pcWays->GetFar(mpcPeople->GetInvites()->GetSeatSide(uiWho), psSpot->sPlace) + (int32)((HashMix32(uiWho * 7 + uiSpot + mpcPeople->GetNow() / 90) & 7) * 3) + (psSpot->bAtTable ? 0 : iNoTable);
+		if ((iFar < *piNearest) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && !mpcPeople->GetWaiting()->IsPastJam(uiWho, psSpot->sPlace))
 		{
-			*puiNearest = uiFar;
+			*piNearest = iFar;
 			psAt->sPlace = psSpot->sPlace;
 			psAt->uiOffer = psSpot->uiOffer;
 		}
@@ -424,22 +437,32 @@ void CCitySpots::FindBeat(uint16 uiWho, SStepAt* psAt)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's a meal that's carried to a seat.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsMealFetched(uint16 uiTask) { return (uiTask == PTA_EatAtHome) || (uiTask == PTA_JoinMeal) || (uiTask == PTA_EatOut); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One that nobody has, and nobody will before they've done with it: where they eat or drink out or wait for their washing,
-// or at work, or at home.  Someone who finds none stands.
+// or at work, or at home.  A meal's taken to one at a table if there is one.  Someone who finds none stands.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCitySpots::FindSeat(uint16 uiWho, SStepAt* psAt)
 {
 	SWant*	psWant;
-	uint16	uiNearest;
 	uint16	uiShop;
 	uint16	uiWork;
+	int32	iNearest;
+	int32	iNoTable;
 
-	uiNearest = BEHAVIOUR_NONE;
+	iNearest = INT32_MAX;
 	psWant = &mpcPeople->GetSteps()->Get(uiWho)->sWant;
+	iNoTable = IsMealFetched(psWant->uiTask) ? SEAT_NO_TABLE : 0;
 	if (((psWant->uiTask == PTA_EatOut) || (psWant->uiTask == PTA_Drink)) && (psWant->uiOffer != ITEM_NONE))
 	{
-		FindSeatIn(uiWho, mpcPeople->GetOffers()->Get(psWant->uiOffer)->uiArea, &uiNearest, psAt);
+		FindSeatIn(uiWho, mpcPeople->GetOffers()->Get(psWant->uiOffer)->uiArea, iNoTable, &iNearest, psAt);
 		return;
 	}
 	if (psWant->uiTask == PTA_Laundry)
@@ -447,25 +470,99 @@ void CCitySpots::FindSeat(uint16 uiWho, SStepAt* psAt)
 		uiShop = mpcPeople->GetShops()->GetAt(mpcPeople->GetPlace(uiWho));
 		if (uiShop != BEHAVIOUR_NONE)
 		{
-			FindSeatIn(uiWho, uiShop, &uiNearest, psAt);
+			FindSeatIn(uiWho, uiShop, iNoTable, &iNearest, psAt);
 			return;
 		}
 	}
 	uiWork = mpcPeople->GetWorkArea(uiWho);
 	if (uiWork != BEHAVIOUR_NONE)
 	{
-		FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
-		FindSeatIn(uiWho, mpcPeople->GetArea(uiWork)->uiStaff, &uiNearest, psAt);
+		FindSeatIn(uiWho, uiWork, iNoTable, &iNearest, psAt);
+		FindSeatIn(uiWho, mpcPeople->GetArea(uiWork)->uiStaff, iNoTable, &iNearest, psAt);
 		return;
 	}
 	if (mpcPeople->GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
 	{
 		return;
 	}
-	FindSeatIn(uiWho, mpcPeople->GetCreature(uiWho)->uiHome, &uiNearest, psAt);
-	if (uiNearest == BEHAVIOUR_NONE)
+	FindSeatIn(uiWho, mpcPeople->GetCreature(uiWho)->uiHome, iNoTable, &iNearest, psAt);
+	if ((iNearest == INT32_MAX) || ((iNoTable != 0) && (iNearest >= iNoTable)))
 	{
-		FindSeatIn(uiWho, mpcPeople->GetHomeArea(uiWho)->uiShared, &uiNearest, psAt);
+		FindSeatIn(uiWho, mpcPeople->GetHomeArea(uiWho)->uiShared, iNoTable, &iNearest, psAt);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever eats in the street sits at a table near by, or on a bench that's nearer.  False if there's neither.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySpots::FindTableOutside(uint16 uiWho, SStepAt* psAt)
+{
+	SInt32Vec2	sCell;
+	uint32		uiSpot;
+	int32		iFar;
+
+	sCell = GetPlaceCell(mpcPeople->GetPlace(uiWho));
+	iFar = TABLE_FAR_OUT;
+	uiSpot = mpcPeople->GetOutdoors()->FindSpot(uiWho, PTA_SitOutside, sCell, -1, iFar, true);
+	if (uiSpot == HOME_SPOTS_NONE)
+	{
+		iFar = BENCH_FAR_OUT;
+		uiSpot = mpcPeople->GetOutdoors()->FindSpot(uiWho, PTA_SitOutside, sCell, -1, iFar);
+	}
+	if ((uiSpot == HOME_SPOTS_NONE) || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sCell, GetPlaceCell(mpcPeople->GetSpot(uiSpot)->sPlace), iFar * 2))
+	{
+		return false;
+	}
+	psAt->sPlace = mpcPeople->GetSpot(uiSpot)->sPlace;
+	psAt->uiOffer = mpcPeople->GetSpot(uiSpot)->uiOffer;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has something to eat and no seat takes it to a table that's near by, or to a seat that's nearer, and what they had it from is
+// the next one's then.  With neither they stay where they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySpots::FindTable(uint16 uiWho, SStepAt* psAt)
+{
+	SWant*	psWant;
+	uint32	uiSpot;
+	uint16	uiArea;
+	int32	iNearest;
+
+	psWant = &mpcPeople->GetSteps()->Get(uiWho)->sWant;
+	uiSpot = FindOf(uiWho);
+	uiArea = (psWant->uiOffer != ITEM_NONE) ? mpcPeople->GetOffers()->Get(psWant->uiOffer)->uiArea : mpcPeople->GetWorkArea(uiWho);
+	if (((uiSpot != HOME_SPOTS_NONE) && (mpcPeople->GetSpot(uiSpot)->uiUse == SU_Sit)) || (uiArea == BEHAVIOUR_NONE))
+	{
+		return;
+	}
+	if ((uiArea == mpcPeople->GetParts()->pcHomes->GetOutdoors()) || mpcPeople->GetParts()->pcHomes->IsStall(uiArea))
+	{
+		FindTableOutside(uiWho, psAt);
+	}
+	else
+	{
+		iNearest = TABLE_FAR + SEAT_FAR;
+		FindSeatIn(uiWho, uiArea, TABLE_FAR, &iNearest, psAt);
+		if (mpcPeople->GetWorkArea(uiWho) != BEHAVIOUR_NONE)
+		{
+			FindSeatIn(uiWho, mpcPeople->GetArea(mpcPeople->GetWorkArea(uiWho))->uiStaff, TABLE_FAR, &iNearest, psAt);
+		}
+		else
+		{
+			iNearest = ((psAt->uiOffer == ITEM_NONE) && mpcPeople->IsHome(uiWho)) ? SEAT_NO_TABLE : iNearest;		//From a machine that their building has.
+			FindSeatIn(uiWho, mpcPeople->GetCreature(uiWho)->uiHome, TABLE_FAR, &iNearest, psAt);
+		}
+	}
+	if ((psAt->uiOffer != ITEM_NONE) && (psWant->uiOffer != ITEM_NONE))
+	{
+		mpcPeople->GetOffers()->Leave(psWant->uiOffer, uiWho, mpcPeople->GetNow());
 	}
 }
 
@@ -515,6 +612,9 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 		return FindBesideThem(uiWho, psAt);
 	case PAT_Seat:
 		FindSeat(uiWho, psAt);
+		return true;
+	case PAT_Table:
+		FindTable(uiWho, psAt);
 		return true;
 	case PAT_SeatByThem:
 		mpcPeople->GetTalks()->FindSeatByThem(uiWho, psAt);

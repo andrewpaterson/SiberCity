@@ -120,8 +120,56 @@ static void TestMachinesPastJams(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they're eating at uiSeat, SEAT_... below, of a meal that they carried to it, or SEAT_NotEating.  Somebody at a table has a seat drawn up
+// to it.  Whoever hasn't one could have if a seat at a table where they eat is free.
+//
+//////////////////////////////////////////////////////////////////////////
+enum ETestSeat
+{
+	SEAT_NotEating,
+	SEAT_AtTable,
+	SEAT_Without,
+	SEAT_Free,		//And there's one that they might have had.
+};
+
+
+static ETestSeat GetSeatOf(CCitySimulation* pcSimulation, uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	CCityBehaviour*		pcPeople;
+	SDoing*				psDoing;
+	uint32				uiSpot;
+	uint16				uiArea;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	psStep = pcPeople->GetSteps()->GetStep(uiWho);
+	psDoing = pcPeople->GetSteps()->Get(uiWho);
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || (psStep->uiAt != AT_Found) || ((psStep->uiPose & CREATURE_LEGS) != CPO_Sitting) || (pcPeople->GetWorkArea(uiWho) != BEHAVIOUR_NONE) || (psDoing->sWant.uiOffer == ITEM_NONE) ||
+		((psDoing->sWant.uiTask != PTA_EatAtHome) && (psDoing->sWant.uiTask != PTA_JoinMeal) && (psDoing->sWant.uiTask != PTA_EatOut)))
+	{
+		return SEAT_NotEating;
+	}
+	uiSpot = pcPeople->GetSpots()->FindOf(uiWho);
+	if ((uiSpot != HOME_SPOTS_NONE) && pcSimulation->GetHomes()->GetSpot(uiSpot)->bAtTable)
+	{
+		return SEAT_AtTable;
+	}
+	uiArea = (psDoing->sWant.uiTask == PTA_EatOut) ? pcPeople->GetOffers()->Get(psDoing->sWant.uiOffer)->uiArea : pcPeople->GetCreature(uiWho)->uiHome;
+	for (uiSpot = pcSimulation->GetHomes()->FindSpot(uiArea, PAT_Seat); uiSpot != HOME_SPOTS_NONE; uiSpot = pcSimulation->GetHomes()->FindSpot(uiArea, PAT_Seat, uiSpot))
+	{
+		if (pcSimulation->GetHomes()->GetSpot(uiSpot)->bAtTable && pcPeople->GetOffers()->CanTake(pcSimulation->GetHomes()->GetSpot(uiSpot)->uiOffer, uiWho, pcPeople->GetNow()))
+		{
+			return SEAT_Free;
+		}
+	}
+	return SEAT_Without;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // On the second day, when nobody has what they set out with any more, few are hungry.  Some have eaten from a machine in the street, and
-// hardly a baby's gone without.  Those with nowhere to eat near their work eat there what they brought, which cost more without a kitchen.
+// hardly a baby's gone without.  A meal's eaten at a table where there's one free, but for those whom it's come free for since.  Those with nowhere to eat near their work eat there what they brought, which cost more without a kitchen.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestFed(CCity* pcCity)
@@ -145,6 +193,7 @@ static void TestFed(CCity* pcCity)
 	int32					iAway;		//and those of them that were far from their post, but for whoever's on their beat or was sent for.
 	int32					iBought;	//People with no kitchen.
 	int32					iWrong;
+	int32					aiSeats[SEAT_Free + 1];		//Minutes.
 	bool					bKitchen;
 	SInt32Vec2				sFrom;
 	SInt32Vec2				sPost;
@@ -160,6 +209,7 @@ static void TestFed(CCity* pcCity)
 	iHungry = 0;
 	iLunches = 0;
 	iAway = 0;
+	memset(aiSeats, 0, sizeof(aiSeats));
 	for (iMinute = 0; iMinute < MEALS_MINUTES; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
@@ -167,6 +217,7 @@ static void TestFed(CCity* pcCity)
 		{
 			iHungry += ((iMinute >= MEALS_DAY) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] < MEALS_HUNGRY)) ? 1 : 0;
 			*aiStarved.Get(uiWho) += (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] == 0) ? 1 : 0;
+			aiSeats[GetSeatOf(&pSimulation, uiWho)]++;
 			psDoing = pcSteps->Get(uiWho);
 			iLunches += (psDoing->sWant.uiTask == PTA_EatLunch) ? 1 : 0;
 			uiPostTask = (psDoing->sWant.uiTask == PTA_EatLunch) ? pcPeople->GetWork()->Get(pcPeople->GetPerson(uiWho)->uiPost)->uiTask : (uint16)PTA_Patrol;
@@ -196,6 +247,9 @@ static void TestFed(CCity* pcCity)
 		iUnfed += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) && (*aiStarved.Get(uiWho) > MEALS_STARVED)) ? 1 : 0;
 	}
 	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long.  ", IntToString(iLunches), " minutes of lunch at work, ", IntToString(iAway), " of them far from it; ", IntToString(iBought), " have no kitchen", NULL);
+	gcLogger.Info2("Meals: ", IntToString(aiSeats[SEAT_AtTable]), " minutes at a table, ", IntToString(aiSeats[SEAT_Without]), " where there's none to be had and ", IntToString(aiSeats[SEAT_Free]), " with one free", NULL);
+	AssertTrue(aiSeats[SEAT_AtTable] > 2 * aiSeats[SEAT_Without]);
+	AssertTrue(aiSeats[SEAT_Free] * 30 < aiSeats[SEAT_AtTable]);
 	AssertTrue(iHungry < 120);
 	AssertTrue(iStreet > 50);
 	AssertTrue(iUnfed <= 4);		//Of 25: those whose only parent works, with no free cot near.  It varies by one or two.

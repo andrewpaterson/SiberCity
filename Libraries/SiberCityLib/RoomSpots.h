@@ -84,6 +84,7 @@ struct SRoomSpot
 	uint8		uiBodyFacing;	//and when they're on it.  Someone who lies has their feet that way.
 	uint8		uiPlace;		//Which of its thing's places.
 	uint8		uiRole;			//Whose it is, as SOffer has it.
+	bool		bAtTable;		//A seat that has a table before it, or a counter that's sat at.
 };
 
 
@@ -91,6 +92,7 @@ struct SRoomSpot
 
 
 bool HoldsGoods(uint16 uiProp);
+bool IsEatenAt(uint16 uiProp);
 
 
 //What can be done in a room, and where: worked out from what stands in it.
@@ -112,6 +114,7 @@ public:
 protected:
 	bool		ReachRoom(void);
 	void		AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner);
+	bool		IsTableBefore(SCityProp* psProp, SInt32Vec3 sCorner);
 	bool		IsStepClear(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, SInt32Vec2 sStand);
 	void		FindStepOff(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, SInt32Vec2* psStand);
 	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);

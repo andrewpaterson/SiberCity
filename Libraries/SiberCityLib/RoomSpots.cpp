@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
 #define STEP_OFF_FAR	9					//The same, from the middle of a seat or a bed to where it's got off to,
 #define STEP_OFF_BACK	4					//and how much further than over its back they'd rather go.
+#define TABLE_REACH		3					//The same, from the front of a seat to a table that's eaten at from it.
 #define DANCE_APART		3					//The same, between those who dance,
 #define DANCE_FAR		9					//and how far from the middle of the floor they do.
 #define DANCE_ACROSS	(DANCE_FAR * 2 / DANCE_APART + 1)
@@ -229,6 +230,37 @@ static const SSpotKind	gasSpotKinds[] =
 bool IsTelevision(uint16 uiProp)
 {
 	return (uiProp == PR_Television) || (uiProp == PR_TelevisionCrate) || (uiProp == PR_BigTelevision) || (uiProp == PR_WallOfScreens);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a meal's eaten at.  One that's too low isn't among them, nor a desk.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsEatenAt(uint16 uiProp)
+{
+	switch (uiProp)
+	{
+	case PR_KitchenTable:
+	case PR_DiningTable:
+	case PR_LongTable:
+	case PR_LongTable + 1:
+	case PR_CrateTable:
+	case PR_BoardTable:
+	case PR_BoardTable + 1:
+	case PR_MeetingTable:
+	case PR_NoodleCounter:
+	case PR_BarCounter:
+	case PR_BoothTable:
+	case PR_CardTable:
+	case PR_FoldingTable:
+	case PR_CanteenTable:
+	case PR_CanteenTable + 1:
+		return true;
+	default:
+		return false;
+	}
 }
 
 
@@ -545,6 +577,47 @@ void CRoomSpots::FindStepOff(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sS
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a seat's drawn up to something that can be eaten at.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomSpots::IsTableBefore(SCityProp* psProp, SInt32Vec3 sCorner)
+{
+	SCityProp*	psOther;
+	SInt32Vec3	sOther;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sOtherSize;
+	SInt32Vec2	sFront;
+	SInt32Vec2	sCell;
+	size		uiProps;
+	uint8		uiTurn;
+	int32		x;
+	int32		y;
+
+	uiTurn = GetPropTurn(psProp);
+	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
+	sFront = GetWalkFine(GetOnThing(sCorner, sSize, uiTurn, 0, (!IsAlongX(uiTurn) ? sSize.y : sSize.x) * 4 + TABLE_REACH * 2, 0));
+	sCell.Init(sFront.x / PATTERN_SIZE, sFront.y / PATTERN_SIZE);
+	for (y = sCell.y - 1; y <= sCell.y + 1; y++)
+	{
+		for (x = sCell.x - 1; x <= sCell.x + 1; x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psOther); uiProps > 0; uiProps--, psOther++)
+			{
+				sOther = mpcGrid->GetPropPlace(x, y, psOther);
+				sOtherSize = mpcGrid->GetPropTable()->Get(psOther->uiProp)->asSizes[GetPropTurn(psOther)];
+				if (IsEatenAt(GetPlainProp(psOther->uiProp)) && (psOther->uiLevel == psProp->uiLevel) && (sFront.x >= sOther.x - 1) && (sFront.x <= sOther.x + sOtherSize.x) && (sFront.y >= sOther.y - 1) && (sFront.y <= sOther.y + sOtherSize.y))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -573,6 +646,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	bBehind = (sSpot.uiUse == SU_Behind) || ((sSpot.uiAt == PAT_PrisonSeat) && (psKind->uiOut < iDeep * 2));
 	sSpot.uiFacing = bBehind ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
 	sSpot.uiBodyFacing = GetFacingOn(sSpot.uiProp, uiTurn, bBehind);
+	sSpot.bAtTable = (sSpot.uiUse == SU_Sit) && IsTableBefore(psProp, sCorner);
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{

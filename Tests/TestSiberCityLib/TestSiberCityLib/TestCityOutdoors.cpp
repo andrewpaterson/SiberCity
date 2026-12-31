@@ -96,6 +96,10 @@ static void TestBenches(CCity* pcCity)
 			continue;
 		}
 		iOfferless += ((psSpot->uiOffer != ITEM_NONE) && (pcHomes->GetSpotOfOffer(psSpot->uiOffer) == uiSpot)) ? 0 : 1;
+		if (psSpot->bAtTable)
+		{
+			continue;	//TestPicnicTables.
+		}
 		if (psSpot->uiTask == PTA_EatFromMachine)
 		{
 			iMachines++;
@@ -125,6 +129,66 @@ static void TestBenches(CCity* pcCity)
 	AssertInt(0, iFar);
 	AssertInt(0, iBehind);
 	AssertInt(0, iOfferless);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picnic table has seats on both its sides.  Whoever's on one looks over the table at the other side, and got on to it from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPicnicTables(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityHomes*				pcHomes;
+	SHomeArea*				psArea;
+	SRoomSpot*				psSpot;
+	SRoomSpot*				psOther;
+	SInt32Vec2				sFine;
+	SInt32Vec2				sStep;
+	uint32					uiSpot;
+	uint32					uiOther;
+	int32					iSeats;
+	int32					iAcross;	//With somebody else's seat over the table from them.
+	int32					iWrong;
+	int32					iX;
+	int32					iY;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 10);
+	pcHomes = pSimulation->GetHomes();
+	psArea = pcHomes->GetArea(pcHomes->GetOutdoors());
+	iSeats = 0;
+	iAcross = 0;
+	iWrong = 0;
+	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	{
+		psSpot = pcHomes->GetSpot(uiSpot);
+		if (psSpot->uiProp != PR_PicnicTable)
+		{
+			iWrong += psSpot->bAtTable ? 1 : 0;
+			continue;
+		}
+		iSeats++;
+		sFine = GetPlaceFine(psSpot->sPlace);
+		sStep = GetSideStep((ECitySide)psSpot->uiBodyFacing);
+		iWrong += ((psSpot->uiTask == PTA_SitOutside) && (psSpot->uiUse == SU_Sit) && psSpot->bAtTable && (psSpot->uiFacing == psSpot->uiBodyFacing)) ? 0 : 1;
+		iWrong += ((sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x) * sStep.x + (sFine.y * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.y) * sStep.y < 0) ? 0 : 1;
+		for (uiOther = psArea->uiFirstSpot; uiOther < psArea->uiFirstSpot + psArea->uiSpots; uiOther++)
+		{
+			psOther = pcHomes->GetSpot(uiOther);
+			iX = psOther->sBody.x - psSpot->sBody.x;
+			iY = psOther->sBody.y - psSpot->sBody.y;
+			if ((psOther->uiProp == PR_PicnicTable) && (psOther->uiBodyFacing == GetOppositeSide((ECitySide)psSpot->uiBodyFacing)) && (abs(iX * sStep.y) + abs(iY * sStep.x) == 0) && (iX * sStep.x + iY * sStep.y > 4 * WALK_UNITS) && (iX * sStep.x + iY * sStep.y < 6 * WALK_UNITS))
+			{
+				iAcross++;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iSeats), " seats at picnic tables, ", IntToString(iAcross), " with another across from them", NULL);
+	AssertTrue(iSeats >= 8);
+	AssertTrue(iAcross * 4 > iSeats * 3);		//A side that's against something has none.
+	AssertInt(0, iWrong);
 	pSimulation = NULL;
 }
 
@@ -259,6 +323,7 @@ void TestCityOutdoors(void)
 	cCity.Init();
 	MakeCity(&cCity, 2, 192, 160);
 	TestBenches(&cCity);
+	TestPicnicTables(&cCity);
 	TestOut(&cCity);
 	cCity.Kill();
 
