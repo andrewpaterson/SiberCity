@@ -202,7 +202,7 @@ static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 //////////////////////////////////////////////////////////////////////////
 static void AppendOnlook(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 {
-	static const char*	aszTroubles[CTR_Num] = { "an argument", "a chase", "an arrest", "a fight" };
+	static const char*	aszTroubles[CTR_Num] = { "an argument", "a chase", "an arrest", "a fight", "a robbery" };
 	SOnlooker*			psLook;
 
 	psLook = pcPeople->GetOnlooker(uiWho);
