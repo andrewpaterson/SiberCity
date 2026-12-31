@@ -49,7 +49,7 @@ static CPaint EarthPaint(const SPaint& sColour, float64 fLeast, float64 fMore, f
 // Riveted plate, with an edge that catches the light and earth in it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddPlanter(CSolids* pcParts, float64 fHigh = 2.2, bool bRust = false)
+static void AddPlanter(CSolids* pcParts, float64 fHigh)
 {
 	const CPaint	cSide([=](const SPoint& p, const SPoint& n)
 	{
@@ -125,7 +125,7 @@ static void AddTreePit(CSolids* pcParts)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A tree of 2 by 2 game cells on one, in a planter or in the ground.
+// A tree of 2 by 2 game cells on one, in the ground.  One that's for a planter stands in that by itself, as it's a thing of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
@@ -142,10 +142,13 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 	pcModel = pcModels->Add(szName.Text());
 	szName.Kill();
 	bPit = IsInTreePit(pcModel);
-	bPit ? AddTreePit(pcModel) : AddPlanter(pcModel);
+	if (bPit)
+	{
+		AddTreePit(pcModel);
+	}
 	cTree.Init();
 	AddTree(&cTree, szKind, iStage);
-	cTree.Shrink(.5, bPit ? .1 : 2, .86);
+	cTree.Shrink(.5, bPit ? .1 : 0, .86);
 	pcModel->AddAll(&cTree);
 	cTree.Kill();
 }
@@ -191,7 +194,7 @@ static void MakeStreetTrees(CModels* pcModels)
 			MakeStreetTree(pcModels, aszKinds[i], iStage);
 		}
 	}
-	AddPlanter(pcModels->Add("planter"), 1.8);		//A shrub is put in it, as a thing of its own.
+	AddPlanter(pcModels->Add("planter"), 1.8);		//What grows in it is a thing of its own.
 	MakePlanterEmpty(pcModels);
 }
 

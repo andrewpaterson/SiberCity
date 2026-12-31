@@ -49,7 +49,7 @@ def look(leaves, flowers=None, is_flower=None, is_leaf=None):
 # The first three are clipped, round on top, and the others grow as they like.
 HEDGES = {
     "box": Hedge("--kind box --clip-height 14 --clip-width 10 --clip-round 1 --age 16", 8, 3, look(trees.BOX)),
-    "barberry": Hedge("--kind barberry --clip-height 13 --clip-width 9 --clip-round 1 --age 14", 6, 4, look(trees.BARBERRY, is_leaf=trees.is_crimson)),
+    "barberry": Hedge("--kind barberry --seed 8 --clip-height 6 --clip-width 4.2 --clip-round 1 --age 5 --buds 4 --leaves 5 --leaf-years 2 --leaf-size 2", 6, 2, look(trees.BARBERRY, is_leaf=trees.is_crimson)),
     "privet": Hedge("--kind privet --clip-height 15 --clip-width 10 --clip-round 1 --age 14 --buds 3 --blossom 0", 7, 3, look(trees.PRIVET)),
     "plumbago": Hedge("--kind plumbago --seed 5 --age 7 --flower-size 0.6", 11, 2, look(trees.PLUMBAGO, trees.PLUMBAGO_FLOWERS, trees.is_blue)),
     "num num": Hedge("--kind num-num --seed 2 --age 8 --flower-size 0.9", 11, 2, look(trees.NUM_NUM, trees.NUM_NUM_FLOWERS, trees.is_white)),

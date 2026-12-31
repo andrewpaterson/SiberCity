@@ -560,11 +560,6 @@ void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
 {
 	int32	i;
 
-	//What was painted of a tree that's now in the ground has a planter.
-	if (IsInPlanter(psDrawn->pcModel) && !IsInTreePit(psDrawn->pcModel))
-	{
-		PaintView(&psDrawn->acViews[0], psDrawn->pcModel->mszName.Text(), 0, pcPaintings);
-	}
 	if (LayPlant(psDrawn))
 	{
 		return;

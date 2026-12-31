@@ -108,12 +108,12 @@ void CGroundFittings::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The small ones of the pavements.
+// The small ones of the pavements, and the shrub in a planter.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 GetStreetTree(uint16 uiProp, EPlantHealth eHealth)
 {
-	return (uint16)(uiProp + (IsStreetTree(uiProp) ? eHealth : 0));
+	return (uint16)(uiProp + ((IsStreetTree(uiProp) || (uiProp == PR_BoxShrubLush)) ? eHealth : 0));
 }
 
 
@@ -552,7 +552,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	switch (psCell->uiThing)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
-	case OT_StreetTree:	Put(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
+	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	Put(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_FlowerBedPink + iPick % 3) : (uint16)PR_DeadFlowerBed, (uint8)(psCell->uiSide & 1));	break;

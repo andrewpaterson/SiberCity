@@ -111,6 +111,24 @@ bool CPropPlacer::PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int
 
 //////////////////////////////////////////////////////////////////////////
 //
+// False if there isn't room for both the planter and what's in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::PutPlanted(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
+{
+	int32	iTop;
+
+	if (!IsForPlanter(uiProp))
+	{
+		return PutOnGround(x, y, uiProp, uiTurn);
+	}
+	iTop = mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + mpcGrid->GetPropTable()->Get(PR_Planter)->iHeight;
+	return CanPut(x, y, GetPartHeight(uiProp, iTop), uiProp, uiTurn) && PutOnGround(x, y, PR_Planter, uiTurn) && PutThing(x, y, iTop, uiProp, uiTurn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The height that a thing's part is put at: its lowest fine cell's, on
 // something whose top is at iStandsOn.
 //

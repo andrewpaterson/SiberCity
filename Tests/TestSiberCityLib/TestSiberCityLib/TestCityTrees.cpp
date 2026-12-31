@@ -292,7 +292,7 @@ static int32 GetPlanterHeight(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Only a ginkgo and a cherry are in planters.  The others' roots would break
+// Only a ginkgo and a cherry are for planters, which are things of their own.  The others' roots would break
 // one, so they're in the ground.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -300,10 +300,14 @@ static void TestCityTreesPlanters(void)
 {
 	int32	i;
 
+	AssertInt(2, GetPlanterHeight(PR_Planter));
 	for (i = 0; i <= PR_StreetJacarandaDead - PR_StreetJacarandaLush; i++)
 	{
-		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetGinkgoLush + i)));
-		AssertInt(3, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
+		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetGinkgoLush + i)));
+		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
+		AssertTrue(IsForPlanter((uint16)(PR_StreetGinkgoLush + i)));
+		AssertTrue(IsForPlanter((uint16)(PR_StreetCherryLush + i)));
+		AssertFalse(IsForPlanter((uint16)(PR_StreetPlaneLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
 		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetStinkwoodLush + i)));

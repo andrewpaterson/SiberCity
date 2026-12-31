@@ -338,7 +338,8 @@ void TestSunkenParks(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // Weeds, shrubs, hedges and saplings have ground to grow out of.  Where it's paved, only weeds do, and the paving's broken under them.  Bare earth is shown
-// as broken concrete in places, so there too it's only weeds.  A planter has a shrub that stands on its earth.
+// as broken concrete in places, so there too it's only weeds.  A planter has
+// a tree or a shrub that stands on its earth, and what's for a planter is in one.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantsHaveGround(CCityMaker* pcMaker)
@@ -381,7 +382,11 @@ static void TestPlantsHaveGround(CCityMaker* pcMaker)
 				}
 				else if (iTop != 0)
 				{
-					iWrong -= ((uiProp >= PR_BoxShrubLush) && (uiProp <= PR_BoxShrubDead) && (pcMaker->mcGrid.GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
+					iWrong -= (IsForPlanter(uiProp) && (pcMaker->mcGrid.GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
+				}
+				else if (IsForPlanter(uiProp))
+				{
+					iWrong++;
 				}
 				else if (IsRooted(uiProp))
 				{
@@ -399,7 +404,7 @@ static void TestPlantsHaveGround(CCityMaker* pcMaker)
 	}
 	AssertInt(0, iWrong);
 	AssertInt(0, iOnEarth);
-	AssertTrue(iPlanters > 0);
+	AssertTrue(iPlanters > 20);
 	AssertTrue(iPlants > 1000);
 	AssertTrue(iBroken > 40);
 }
