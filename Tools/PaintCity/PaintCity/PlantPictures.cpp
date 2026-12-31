@@ -28,8 +28,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define FOOT_ROWS		6		//The lowest of a plant's rows, whose middle is where it stands.
 #define FARTHEST_PART	90		//Pixels from one of a plant's to the nearest of its model's, whose game cell it's in.
-#define PIT_ROWS		15		//From the lowest of the edge round a tree in the ground to where it stands, in its middle.
-#define HIDDEN_STEPS	20		//Two pixels across and one down each: more than half of the widest tree there is in the ground.
 #define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
 #define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
 #define ROOT_BLACK		15.0
@@ -129,76 +127,6 @@ bool IsInTreePit(CModel* pcModel)
 		}
 	}
 	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What the model's tree hides of the ground it's in, as a painted trunk can be thinner: each is as the nearest that's seen along the
-// ground's edge.  Those past its edges have none.
-//
-//////////////////////////////////////////////////////////////////////////
-static void FillPit(CModelView* pcView)
-{
-	SViewPixel*	psPixel;
-	SViewPixel*	psFrom;
-	int32		iMiddle;
-	int32		iWay;
-	int32		x;
-	int32		y;
-	int32		i;
-
-	iMiddle = (pcView->GetLeft() + pcView->GetRight()) / 2;
-	for (y = pcView->GetTop(); y < pcView->GetBottom(); y++)
-	{
-		for (x = pcView->GetLeft(); x < pcView->GetRight(); x++)
-		{
-			psPixel = pcView->Get(x, y);
-			iWay = (x < iMiddle) ? -2 : 2;
-			for (i = 1; (i <= HIDDEN_STEPS) && !(psPixel->bSeen && psPixel->bStays); i++)
-			{
-				psFrom = pcView->Get(x + i * iWay, y + i);
-				if ((psFrom != NULL) && psFrom->bSeen && psFrom->bStays)
-				{
-					*psPixel = *psFrom;
-				}
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// It's the same from every side.
-//
-//////////////////////////////////////////////////////////////////////////
-static void CopyPit(SDrawnModel* psDrawn)
-{
-	CModelView*	pcFirst;
-	SViewPixel*	psFrom;
-	SViewPixel*	psPixel;
-	int32		iTurn;
-	int32		x;
-	int32		y;
-
-	pcFirst = &psDrawn->acViews[0];
-	FillPit(pcFirst);
-	for (iTurn = 1; iTurn < MODEL_TURNS; iTurn++)
-	{
-		for (y = pcFirst->GetTop(); y < pcFirst->GetBottom(); y++)
-		{
-			for (x = pcFirst->GetLeft(); x < pcFirst->GetRight(); x++)
-			{
-				psFrom = pcFirst->Get(x, y);
-				psPixel = psDrawn->acViews[iTurn].Get(x, y);
-				if ((psPixel != NULL) && psFrom->bSeen && psFrom->bStays)
-				{
-					*psPixel = *psFrom;
-				}
-			}
-		}
-	}
 }
 
 
@@ -385,7 +313,7 @@ static bool IsHedge(CModel* pcModel) { return strstr(pcModel->mszName.Text(), " 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where its model stands, or in the middle of the ground it's in.
+// Where its model stands, or in the middle of its game cell if it's in the ground there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void PutOnFoot(SPlantTurn* psTurn, SDrawnModel* psDrawn)
@@ -396,7 +324,7 @@ static void PutOnFoot(SPlantTurn* psTurn, SDrawnModel* psDrawn)
 	pcModel = &psDrawn->acViews[psTurn->iTurn];
 	if (IsInTreePit(psDrawn->pcModel))
 	{
-		iFoot = GetLowest(pcModel, false) - PIT_ROWS;
+		iFoot = CELL_HALF_HEIGHT;
 	}
 	else
 	{
@@ -425,7 +353,7 @@ static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet,
 	{
 		PutOnFoot(psTurn, psDrawn);
 	}
-	bTree = (psDrawn->pcModel->NumParts() > 1) || IsInTreePit(psDrawn->pcModel);
+	bTree = psDrawn->pcModel->NumParts() > 1;
 	StartView(&cView, pcModel, psTurn, pcSheet->GetHeight(), bTree);
 	if (pcLayers != NULL)
 	{
@@ -453,10 +381,6 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet, CPlantLayers* pcLaye
 	for (i = 0; i < psDrawn->pcModel->NumParts(); i++)
 	{
 		PlanPropSheet(&asPlans[i], psDrawn, i);
-	}
-	if (IsInTreePit(psDrawn->pcModel))
-	{
-		CopyPit(psDrawn);
 	}
 	iOutside = 0;
 	for (i = 0; i < MODEL_TURNS; i++)

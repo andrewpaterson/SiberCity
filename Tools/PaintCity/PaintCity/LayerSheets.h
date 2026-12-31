@@ -56,16 +56,17 @@ struct SLayerOrder
 class CLayerSheets
 {
 protected:
-	const SGrownTree*			mpsTree;
+	const SSizedTree*			mpsTree;
 	const char*					mszWork;
 	SPlantCut					msCut;
 	CArrayTemplate<SDrawnLayer>	masDrawn;
 	SLayerStage					masStages[PLANT_STAGES];
 	SLayerOrder					masOrders[DRAWN_TURNS];
 	CSwayPlaces					mcPlaces;
+	int32						miSheetWide;		//Each turn's part of the sheet.
 
 public:
-	void	Init(const SGrownTree* psTree, const char* szWork);
+	void	Init(const SSizedTree* psTree, const char* szWork);
 	void	Kill(void);
 
 	bool	Make(void);			//False if it couldn't be, and it says why.
@@ -78,12 +79,13 @@ protected:
 	int32	NumLayers(void);
 	void	SetOrder(int32 iTurn);
 	bool	PlaceTurn(int32 iTurn);
+	bool	PlaceTurns(void);
 	bool	Save(int32 iStage);
 	void	SayHowNear(void) const;
 };
 
 
-void	AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SGrownTree* psTree, const char* szBuilder, const char* szWork);
+void	AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SSizedTree* psTree, const char* szBuilder, const char* szWork);
 void	GetPlantPropName(CChars* pszDest, const char* szTree, int32 iStage);		//What the city calls a tree in a stage: birch lush 2.  Initialises it.
 
 

@@ -85,15 +85,11 @@ static void MakeStageJob(void* pvJob)
 //////////////////////////////////////////////////////////////////////////
 void GetPlantPropName(CChars* pszDest, const char* szTree, int32 iStage)
 {
-	const char*	szSecond;
+	const char*	szNumber;
 
-	szSecond = strstr(szTree, " 2");
-	pszDest->Init(szTree, 0, (szSecond == NULL) ? strlen(szTree) : (size)(szSecond - szTree));
-	pszDest->Append(" ")->Append(GetPlantStageName(iStage));
-	if (szSecond != NULL)
-	{
-		pszDest->Append(szSecond);
-	}
+	szNumber = FindTreeNumber(szTree);
+	pszDest->Init(szTree, 0, (size)(szNumber - szTree));
+	pszDest->Append(" ")->Append(GetPlantStageName(iStage))->Append(szNumber);
 }
 
 
@@ -113,7 +109,7 @@ static void GetDrawingName(CChars* pszDest, const char* szWork, const char* szTr
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SGrownTree* psTree, const char* szBuilder, const char* szWork)
+void AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SSizedTree* psTree, const char* szBuilder, const char* szWork)
 {
 	SPlantDrawing*	psDrawing;
 	int32			i;
@@ -122,9 +118,9 @@ void AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SGrownTre
 	{
 		psDrawing = pasDrawings->Add();
 		psDrawing->szBuilder = szBuilder;
-		psDrawing->szOptions.Init(psTree->szOptions);
-		psDrawing->szOptions.Append(" --stage ")->Append(GetPlantStageName(i));
-		GetDrawingName(&psDrawing->szTo, szWork, psTree->szName, i);
+		psDrawing->szOptions.Init(psTree->psTree->szOptions);
+		psDrawing->szOptions.Append(" --age ")->Append(psTree->iAge)->Append(" --stage ")->Append(GetPlantStageName(i));
+		GetDrawingName(&psDrawing->szTo, szWork, psTree->szName.Text(), i);
 		psDrawing->iScale = DRAWN_SCALE;
 		psDrawing->iRays = TREE_RAYS;
 		psDrawing->iLayers = psTree->psSize->iLayers;
@@ -136,7 +132,7 @@ void AddTreeDrawings(CArrayTemplate<SPlantDrawing>* pasDrawings, const SGrownTre
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CLayerSheets::Init(const SGrownTree* psTree, const char* szWork)
+void CLayerSheets::Init(const SSizedTree* psTree, const char* szWork)
 {
 	int32	i;
 
@@ -152,6 +148,7 @@ void CLayerSheets::Init(const SGrownTree* psTree, const char* szWork)
 	mszWork = szWork;
 	masDrawn.Init();
 	mcPlaces.Init();
+	miSheetWide = SWAY_SHEET;
 	msCut.sSize = *psTree->psSize;
 	msCut.iTurnWide = TREE_TURN_WIDE;
 	msCut.fFootAcross = TREE_FOOT_X;
@@ -181,7 +178,7 @@ bool CLayerSheets::LoadDrawing(CSheet* pcDest, int32 iStage, int32 iLayer)
 	CChars	szFile;
 	bool	bResult;
 
-	GetDrawingName(&szFile, mszWork, mpsTree->szName, iStage);
+	GetDrawingName(&szFile, mszWork, mpsTree->szName.Text(), iStage);
 	if (iLayer != WHOLE_TREE)
 	{
 		szFile.Append(" layer ")->Append(iLayer);
@@ -213,7 +210,7 @@ bool CLayerSheets::ReadDrawn(void)
 	bool		bResult;
 	int32		i;
 
-	GetDrawingName(&szFile, mszWork, mpsTree->szName, 0);
+	GetDrawingName(&szFile, mszWork, mpsTree->szName.Text(), 0);
 	szFile.Append(" layers.txt");
 	bResult = ReadText(&szText, szFile.Text());
 	if (bResult)
@@ -373,7 +370,7 @@ bool CLayerSheets::Fit(void)
 	{
 		if (!FindDrawn(&cLush, iTurn, &sFrom, &sTo))
 		{
-			printf("%s: there's nothing in one of its turns\n", mpsTree->szName);
+			printf("%s: there's nothing in one of its turns\n", mpsTree->szName.Text());
 			cLush.Kill();
 			return false;
 		}
@@ -382,7 +379,7 @@ bool CLayerSheets::Fit(void)
 	}
 	fHigh = TREE_FOOT_Y - iTop / (float64)DRAWN_SCALE;
 	msCut.fFactor = PyLesser(mpsTree->iHigh / fHigh, (msCut.sSize.iWide / 2.0 - 2) / fFar);
-	if (mpsTree->bBush)
+	if (mpsTree->psTree->bBush)
 	{
 		iWide = PyRound(TREE_TURN_WIDE * msCut.fFactor);
 		iHigh = PyRound(TREE_TURN_HIGH * msCut.fFactor);
@@ -395,7 +392,7 @@ bool CLayerSheets::Fit(void)
 				iBelow = (NumInRow(&cLush, iTurn, iWide, iHigh, y) >= BELOW_LEAST) ? y - iFoot : iBelow;
 			}
 		}
-		msCut.iUp = iBelow + mpsTree->iStem;
+		msCut.iUp = iBelow + mpsTree->psTree->iStem;
 		msCut.fFactor = PyLesser((mpsTree->iHigh - msCut.iUp * .6) / fHigh, msCut.fFactor);
 	}
 	cLush.Kill();
@@ -495,7 +492,7 @@ static void MendTrunk(CPixels* pcTrunk, const CPlantPixels& cWood, int32 iLowest
 // A bush's stem, from under its leaves to the ground, as wide as its dead one is at the foot.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddStem(const SGrownTree* psTree, CPixels* pcTrunk, const CPlantPixels& cWood, int32 iUp)
+static void AddStem(const SSizedTree* psTree, CPixels* pcTrunk, const CPlantPixels& cWood, int32 iUp)
 {
 	const SPlantRamp*	psRamp;
 	int32				iMiddle;
@@ -508,7 +505,7 @@ static void AddStem(const SGrownTree* psTree, CPixels* pcTrunk, const CPlantPixe
 	int32				x;
 	int32				y;
 
-	psRamp = psTree->sLook.psWood;
+	psRamp = psTree->psTree->sLook.psWood;
 	iMiddle = psTree->psSize->iWide / 2;
 	iLevel = psTree->psSize->iFoot - iUp;
 	iLeft = iMiddle + STEM_REACH;
@@ -522,7 +519,7 @@ static void AddStem(const SGrownTree* psTree, CPixels* pcTrunk, const CPlantPixe
 		}
 	}
 	iWide = 3;
-	if ((psTree->iStem != 0) && (iLeft <= iRight))
+	if ((psTree->psTree->iStem != 0) && (iLeft <= iRight))
 	{
 		iWide = Greater(3, Lesser(7, iRight - iLeft + 1));
 	}
@@ -554,7 +551,7 @@ bool CLayerSheets::MakeStage(int32 iStage)
 	int32				iTurn;
 	int32				iLayer;
 
-	psLook = &mpsTree->sLook;
+	psLook = &mpsTree->psTree->sLook;
 	psStage = &masStages[iStage];
 	if (!LoadDrawing(&cSheet, iStage, WHOLE_TREE))
 	{
@@ -562,7 +559,7 @@ bool CLayerSheets::MakeStage(int32 iStage)
 	}
 	for (iTurn = 0; iTurn < DRAWN_TURNS; iTurn++)
 	{
-		acWhole[iTurn] = ShrinkPlant(psLook, mpsTree->fTwigs, iStage, &cSheet, iTurn, msCut);
+		acWhole[iTurn] = ShrinkPlant(psLook, mpsTree->psTree->fTwigs, iStage, &cSheet, iTurn, msCut);
 	}
 	cSheet.Kill();
 	sShades = GetPlantShades(acWhole);
@@ -574,7 +571,7 @@ bool CLayerSheets::MakeStage(int32 iStage)
 		}
 		for (iTurn = 0; iTurn < DRAWN_TURNS; iTurn++)
 		{
-			psStage->acLayers[iTurn].Add(ColourPlant(psLook, iStage, ShrinkPlant(psLook, mpsTree->fTwigs, iStage, &cSheet, iTurn, msCut), sShades, false));
+			psStage->acLayers[iTurn].Add(ColourPlant(psLook, iStage, ShrinkPlant(psLook, mpsTree->psTree->fTwigs, iStage, &cSheet, iTurn, msCut), sShades, false));
 		}
 		cSheet.Kill();
 	}
@@ -585,7 +582,7 @@ bool CLayerSheets::MakeStage(int32 iStage)
 	}
 	for (iTurn = 0; iTurn < DRAWN_TURNS; iTurn++)
 	{
-		for (const SPoint& s : FindLoose(acWhole[iTurn], mpsTree->iLoose))
+		for (const SPoint& s : FindLoose(acWhole[iTurn], mpsTree->psTree->iLoose))
 		{
 			acWhole[iTurn].Remove(s);
 			for (CPixels& cLayer : psStage->acLayers[iTurn])
@@ -593,12 +590,12 @@ bool CLayerSheets::MakeStage(int32 iStage)
 				cLayer.Remove(s);
 			}
 		}
-		cWood = ShrinkPlant(psLook, mpsTree->fTwigs, PLANT_DEAD, &cSheet, iTurn, msCut);
+		cWood = ShrinkPlant(psLook, mpsTree->psTree->fTwigs, PLANT_DEAD, &cSheet, iTurn, msCut);
 		if (!psStage->acLayers[iTurn][0].IsEmpty())
 		{
 			MendTrunk(&psStage->acLayers[iTurn][0], cWood, mpsTree->psSize->iFoot - MEND_ABOVE);
 		}
-		if (mpsTree->bBush)
+		if (mpsTree->psTree->bBush)
 		{
 			AddStem(mpsTree, &psStage->acLayers[iTurn][0], cWood, msCut.iUp);
 		}
@@ -843,7 +840,7 @@ static bool HasBoxRoom(const CListOf<SLayerBox>& cPlaced, const SLayerBox& sBox,
 // As high up and then as far left as it fits, beside or under some that are there already.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool PlaceBox(const CListOf<SLayerBox>& cPlaced, SLayerBox* psBox)
+static bool PlaceBox(const CListOf<SLayerBox>& cPlaced, SLayerBox* psBox, int32 iSheetWide)
 {
 	CListOf<int32>	cAcross;
 	CListOf<int32>	cDown;
@@ -861,7 +858,7 @@ static bool PlaceBox(const CListOf<SLayerBox>& cPlaced, SLayerBox* psBox)
 	{
 		for (int32 x : cAcross)
 		{
-			if ((x + psBox->Wide() <= SWAY_SHEET) && (y + psBox->High() <= SWAY_SHEET) && (!bPlaced || (y < psBox->sSheet.y) || ((y == psBox->sSheet.y) && (x < psBox->sSheet.x))) &&
+			if ((x + psBox->Wide() <= iSheetWide) && (y + psBox->High() <= SWAY_SHEET) && (!bPlaced || (y < psBox->sSheet.y) || ((y == psBox->sSheet.y) && (x < psBox->sSheet.x))) &&
 				HasBoxRoom(cPlaced, *psBox, x, y))
 			{
 				psBox->sSheet = {x, y};
@@ -886,7 +883,7 @@ static float32 GetTenths(float64 f)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The tallest are placed first.  A layer has the same box in every stage, for what holds it in all of them.  False if there's no room, and it says so.
+// The tallest are placed first.  A layer has the same box in every stage, for what holds it in all of them.  False if there's no room.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CLayerSheets::PlaceTurn(int32 iTurn)
@@ -920,9 +917,8 @@ bool CLayerSheets::PlaceTurn(int32 iTurn)
 	cBoxes.Sort([](const SLayerBox& s1, const SLayerBox& s2) { return s1.High() > s2.High(); });
 	for (SLayerBox& s : cBoxes)
 	{
-		if (!PlaceBox(cPlaced, &s))
+		if (!PlaceBox(cPlaced, &s, miSheetWide))
 		{
-			printf("%s: turn %d's layers don't fit on %d by %d\n", mpsTree->szName, (int)iTurn + 1, SWAY_SHEET, SWAY_SHEET);
 			return false;
 		}
 		cPlaced.Add(s);
@@ -982,7 +978,7 @@ bool CLayerSheets::Save(int32 iStage)
 	int32		iTurn;
 	int32		i;
 
-	cSheet.Init(SWAY_SHEET * SWAY_TURNS, SWAY_SHEET);
+	cSheet.Init(miSheetWide * SWAY_TURNS, SWAY_SHEET);
 	cSheet.Fill(COLOUR_CLEAR);
 	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
@@ -991,14 +987,14 @@ bool CLayerSheets::Save(int32 iStage)
 			psPlace = mcPlaces.Get(iTurn, i);
 			for (const CPixels::SPixel& s : masStages[iStage].acLayers[iTurn][psPlace->iLayer])
 			{
-				cSheet.SetPaint(iTurn * SWAY_SHEET + psPlace->sSheet.x + s.x - psPlace->sPlace.x, psPlace->sSheet.y + s.y - psPlace->sPlace.y, s.t);
+				cSheet.SetPaint(iTurn * miSheetWide + psPlace->sSheet.x + s.x - psPlace->sPlace.x, psPlace->sSheet.y + s.y - psPlace->sPlace.y, s.t);
 			}
 		}
 	}
 	cWhole.Init(msCut.sSize.iWide * SWAY_TURNS, msCut.sSize.iHigh);
 	PutLayersTogether(&cWhole, &cSheet, &mcPlaces);
 
-	GetPlantPropName(&szProp, mpsTree->szName, iStage);
+	GetPlantPropName(&szProp, mpsTree->szName.Text(), iStage);
 	szFile.Init(PLANT_LAYERS_FOLDER);
 	szFile.Append(&szProp)->Append(".png");
 	bResult = cSheet.SaveChanged(szFile.Text());
@@ -1063,7 +1059,34 @@ void CLayerSheets::SayHowNear(void) const
 			fOff = PyGreater(fOff, (float64)iOff / Greater(1, (int32)pcWhole->Num()));
 		}
 	}
-	printf("%s: at most %.1f%% of a view missing and %.1f%% too many, and colours %.0f of 765 off\n", mpsTree->szName, fMissing, fMore, fOff);
+	printf("%s: at most %.1f%% of a view missing and %.1f%% too many, and colours %.0f of 765 off\n", mpsTree->szName.Text(), fMissing, fMore, fOff);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As narrow as they fit on, and as wide as the text will say it is.  It says so if they don't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLayerSheets::PlaceTurns(void)
+{
+	int32	iTurn;
+
+	iTurn = 0;
+	for (miSheetWide = SWAY_SHEET; miSheetWide <= SWAY_SHEET_WIDEST; miSheetWide += SWAY_SHEET)
+	{
+		mcPlaces.Kill();
+		mcPlaces.Init();
+		for (iTurn = 0; (iTurn < DRAWN_TURNS) && PlaceTurn(iTurn); iTurn++)
+		{
+		}
+		if (iTurn == DRAWN_TURNS)
+		{
+			return true;
+		}
+	}
+	printf("%s: turn %d's layers don't fit on %d by %d\n", mpsTree->szName.Text(), (int)iTurn + 1, SWAY_SHEET_WIDEST, SWAY_SHEET);
+	return false;
 }
 
 
@@ -1102,8 +1125,8 @@ bool CLayerSheets::Make(void)
 		{
 			MatchColours(&masStages[i].acLayers[iTurn], masOrders[iTurn].cOrder, masStages[i].acWhole[iTurn]);
 		}
-		bResult = PlaceTurn(iTurn);
 	}
+	bResult = bResult && PlaceTurns();
 	for (i = 0; bResult && (i < PLANT_STAGES); i++)
 	{
 		bResult = Save(i);
@@ -1115,7 +1138,7 @@ bool CLayerSheets::Make(void)
 
 	SayHowNear();
 	szFile.Init(PLANT_LAYERS_FOLDER);
-	szFile.Append(mpsTree->szName)->Append(".txt");
+	szFile.Append(mpsTree->szName.Text())->Append(".txt");
 	szText.Init();
 	mcPlaces.Write(&szText);
 	bResult = WriteChanged(szFile.Text(), &szText);

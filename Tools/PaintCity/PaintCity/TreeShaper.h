@@ -33,6 +33,7 @@ protected:
 	int32				miHealth;
 	const CTreeSeen*	mpcSeen;
 	const CPixels*		mpcMarks;		//Where a leaf's a little lighter or darker than its tone.
+	const CLights*		mpcDrawn;		//How light it is in TreeBuilder's drawing.
 	CPythonRandom		mcRandom;
 	int32				miWidth;
 	int32				miHeight;
@@ -46,7 +47,7 @@ protected:
 	CTones				mcTones;
 
 public:
-	void	Shape(CPixels* pcLeaves, CPixels* pcLines, const CTreeSeen& cSeen, const CPixels& cMarks, const STreePaint* psPaint, int32 iHealth, int32 iTurn);
+	void	Shape(CPixels* pcLeaves, CPixels* pcLines, const CTreeSeen& cSeen, const CPixels& cMarks, const CLights& cDrawn, const STreePaint* psPaint, int32 iHealth, int32 iTurn);
 
 protected:
 	void	ReadLeaves(void);
@@ -60,6 +61,7 @@ protected:
 	void	SettleClumps(void);
 	void	MeasureClumps(void);
 	void	LightClumps(void);
+	void	AddDrawnLeaves(CLights* pcLights);
 	void	SettleTones(void);
 
 

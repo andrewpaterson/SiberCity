@@ -49,11 +49,13 @@ class CTreePainter
 {
 protected:
 	CSheet*				mpcSheet;
+	int32				miSheetWide;	//Each turn's part of it.
 	CSheet*				mpcDead;
 	CSwayPlaces*	mpcPlaces;
 	const STreePaint*	mpsPaint;
 	int32				miHealth;
 	CPythonRandom		mcRandom;
+	CLights				mcDrawn;		//How light what's seen of a turn is in the drawing.
 	SInt32Vec2			msSize;			//Of a turn, as far as its layers reach.
 	float64				mafDark[2];		//How light the darkest and lightest leaves of the drawing are, and then its flowers, but for a few.
 	float64				mafLight[2];
@@ -70,6 +72,7 @@ protected:
 	const STreeLeaves*	GetLeaves(bool bFlower);
 	SPaint	GetTone(bool bFlower, int32 iTone);
 	void	Look(CTreeSeen* pcDest, int32 iTurn);
+	void	ReadDrawn(int32 iTurn);
 	void	ReadTone(STreeSeen* psSeen);
 	void	SetTone(const STreeSeen& sSeen, int32 iTone);
 

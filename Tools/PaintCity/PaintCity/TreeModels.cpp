@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PythonMath.h"
 #include "ModelPaints.h"
 #include "Clump.h"
+#include "GrownPlants.h"
 #include "TreeModels.h"
 
 
@@ -35,7 +36,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 struct STreeKind
 {
 	const char*	szName;
-	int32		iSeeds;			//How many of it there are, each grown from a seed.
+	int32		iSeeds;			//How many of it there are, each grown from a seed and in TREE_SIZES.
 	float64		fBole;			//How high its trunk is before it forks, and how thick.
 	float64		fThick;
 	int32		iForks;			//How many, and how far they lean.
@@ -935,22 +936,58 @@ static void AddCrownRoom(CSolids* pcParts, const STreeKind* psKind, int32 iStage
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static CModel* AddNamed(CModels* pcModels, const char* szName, int32 iStage, int32 iSeed, int32 iWide)
+static void NameStage(CChars* pszDest, const char* szName, int32 iStage, int32 iWhich)
+{
+	pszDest->Init(szName);
+	pszDest->Append(" ")->Append(gaszTreeStages[iStage]);
+	if (iWhich != 1)
+	{
+		pszDest->Append(" ")->Append(iWhich);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static CModel* AddNamed(CModels* pcModels, const char* szName, int32 iStage, int32 iWhich, int32 iWide)
 {
 	CModel*	pcModel;
 	CChars	szFull;
 
-	szFull.Init(szName);
-	szFull.Append(" ");
-	szFull.Append(gaszTreeStages[iStage]);
-	if (iSeed != 1)
-	{
-		szFull.Append(" ");
-		szFull.Append(iSeed);
-	}
+	NameStage(&szFull, szName, iStage, iWhich);
 	pcModel = pcModels->Add(szFull.Text(), iWide, iWide);
 	szFull.Kill();
 	return pcModel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A larger tree has the smallest one's shape, as it stands on as many game cells: its picture goes farther over what's round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddLargeTree(CModels* pcModels, const STreeKind* psKind, int32 iStage, int32 iWhich)
+{
+	CModel*	pcModel;
+	CChars	szSmallest;
+	int32	iSeed;
+
+	iSeed = (iWhich - 1) % psKind->iSeeds + 1;
+	pcModel = AddNamed(pcModels, psKind->szName, iStage, iWhich, 2);
+	AddTree(pcModel, psKind->szName, iStage, iSeed);
+	AddUndergrowth(pcModel, psKind->szName, iStage);
+	if ((iStage >= TS_Thin) || (strcmp(psKind->szName, "willow") == 0))
+	{
+		AddCrownRoom(pcModel, psKind, iStage);
+	}
+	if (iWhich != iSeed)
+	{
+		NameStage(&szSmallest, psKind->szName, iStage, iSeed);
+		pcModel->TakeCellsOf(pcModels->Get(szSmallest.Text()));
+		szSmallest.Kill();
+	}
 }
 
 
@@ -961,24 +998,18 @@ static CModel* AddNamed(CModels* pcModels, const char* szName, int32 iStage, int
 void AddTreeModels(CModels* pcModels)
 {
 	const int32	aiSaplings[] = {TS_Well, TS_Thin, TS_Dead};
-	CModel*		pcModel;
 	size		ui;
+	int32		iWhich;
 	int32		iSeed;
 	int32		i;
 
 	for (ui = 0; ui < sizeof(gasTreeKinds) / sizeof(gasTreeKinds[0]); ui++)
 	{
-		for (iSeed = 1; iSeed <= gasTreeKinds[ui].iSeeds; iSeed++)
+		for (iWhich = 1; iWhich <= gasTreeKinds[ui].iSeeds * TREE_SIZES; iWhich++)
 		{
 			for (i = 0; i < TS_NumStages; i++)
 			{
-				pcModel = AddNamed(pcModels, gasTreeKinds[ui].szName, i, iSeed, 2);
-				AddTree(pcModel, gasTreeKinds[ui].szName, i, iSeed);
-				AddUndergrowth(pcModel, gasTreeKinds[ui].szName, i);
-				if ((i >= TS_Thin) || (strcmp(gasTreeKinds[ui].szName, "willow") == 0))
-				{
-					AddCrownRoom(pcModel, &gasTreeKinds[ui], i);
-				}
+				AddLargeTree(pcModels, &gasTreeKinds[ui], i, iWhich);
 			}
 		}
 	}

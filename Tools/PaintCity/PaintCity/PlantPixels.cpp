@@ -168,7 +168,10 @@ CPlantPixels ShrinkPlant(const SPlantLook* psLook, float64 fTwigs, int32 iStage,
 			eKind = (aiFound[PK_Flower] > aiFound[PK_Leaf]) ? PK_Flower : PK_Leaf;
 			eKind = (aiFound[PK_Wood] > aiFound[eKind]) ? PK_Wood : eKind;
 			fLeast = (eKind == PK_Wood) ? fTwigs : ((iStage == PLANT_DYING) || (iStage == PLANT_DYING - 1)) ? .30 : .36;
-			if ((aiFound[eKind] != 0) && (aiFound[PK_Leaf] + aiFound[PK_Flower] + aiFound[PK_Wood] >= fStep * fStep * fLeast))
+
+			//A small drawing's pixels can be only one of its own, and that's enough.
+			fLeast = PyLesser(fStep * fStep * fLeast, (iEnd - iFirst) * (iEndRow - iFirstRow));
+			if ((aiFound[eKind] != 0) && (aiFound[PK_Leaf] + aiFound[PK_Flower] + aiFound[PK_Wood] >= fLeast))
 			{
 				cPlant.Set(x, y, {asSums[eKind].Get() / aiFound[eKind], eKind});
 			}

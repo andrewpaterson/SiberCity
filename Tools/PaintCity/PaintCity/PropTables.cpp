@@ -28,7 +28,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define MOST_PARTS		6		//GetBoxedName has " one" to " six" for a thing's props, and SPropShape's szName holds so many letters.
-#define MOST_LETTERS	23
+#define MOST_LETTERS	27
 #define PART_LETTERS	6
 
 
@@ -251,13 +251,14 @@ static void CopyPart(SCellBlock* psDest, SDrawnModel* psDrawn, int32 iPart)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its row in gasThings and those of its parts in gasBoxes.
+// Its row in gasThings and those of its parts in gasBoxes, unless it has another's.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool AppendProp(CChars* pszThings, CChars* pszBoxes, int32* piBoxes, SDrawnModel* psDrawn, const char* szProp, CArrayChars* paszKinds)
 {
 	SCellBlock	sBlock;
 	CModel*		pcModel;
+	CChars		szShape;
 	char		szText[256];
 	int32		iBoxes;
 	int32		i;
@@ -267,6 +268,14 @@ static bool AppendProp(CChars* pszThings, CChars* pszBoxes, int32* piBoxes, SDra
 	{
 		printf("%s: its name's too long, or it's on too many game cells\n", pcModel->mszName.Text());
 		return false;
+	}
+	if (pcModel->mpcCellsOf != NULL)
+	{
+		MakeEnumName(&szShape, pcModel->mpcCellsOf->mszName.Text());
+		snprintf(szText, sizeof(szText), "\t{%s,\t%d,\t%d,\t\"%s\",\t%s,\t%s},\n", szProp, (int)pcModel->miWide, (int)pcModel->miDeep, pcModel->mszName.Text(), psDrawn->bSided ? "true" : "false", szShape.Text());
+		pszThings->Append(szText);
+		szShape.Kill();
+		return true;
 	}
 	snprintf(szText, sizeof(szText), "\t{%s,\t%d,\t%d,\t\"%s\"%s},\n", szProp, (int)pcModel->miWide, (int)pcModel->miDeep, pcModel->mszName.Text(), psDrawn->bSided ? ",\ttrue" : "");
 	pszThings->Append(szText);

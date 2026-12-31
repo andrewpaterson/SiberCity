@@ -109,23 +109,29 @@ static SPaint PaintBin(const SPoint& p, const SPoint& n)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Paving left open for a tree whose roots would break a planter: a low
-// stone edge with earth in it.
+// Paving left open for a tree whose roots would break a planter: a low stone edge with earth in it.  The tree is a thing of
+// its own, so there are no fine cells in the middle, where its trunk goes.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddTreePit(CSolids* pcParts)
+static void MakeTreePit(CModels* pcModels)
 {
 	const CPaint	cEdge([](const SPoint& p, const SPoint& n) { return Times(Rgb(122, 126, 122), (n.z > .5) ? 1 : .7); });
 	const CPaint	cSoil(EarthPaint(Rgb(64, 56, 48), .75, .5, 2.4, 2));
+	CModel*			pcModel;
 
-	pcParts->Box(.8, .8, 0, 7.2, 7.2, .2, cEdge, FK_PlanterBox);
-	pcParts->Box(1.3, 1.3, .1, 6.7, 6.7, .25, cSoil, FK_PlanterBox);
+	pcModel = pcModels->Add("tree pit");
+	pcModel->Box(.8, .8, 0, 7.2, 7.2, .2, cEdge);
+	pcModel->Box(1.3, 1.3, .1, 6.7, 6.7, .25, cSoil);
+	pcModel->Room(1, 1, 0, 7, 3, 1, FK_PlanterBox);
+	pcModel->Room(1, 5, 0, 7, 7, 1, FK_PlanterBox);
+	pcModel->Room(1, 3, 0, 3, 5, 1, FK_PlanterBox);
+	pcModel->Room(5, 3, 0, 7, 5, 1, FK_PlanterBox);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A tree of 2 by 2 game cells on one, in the ground.  One that's for a planter stands in that by itself, as it's a thing of its own.
+// A tree of 2 by 2 game cells on one.  What it stands in is a thing of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
@@ -133,7 +139,6 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 	CModel*	pcModel;
 	CSolids	cTree;
 	CChars	szName;
-	bool	bPit;
 
 	szName.Init("street ");
 	szName.Append(szKind);
@@ -141,14 +146,9 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 	szName.Append(GetTreeStageName(iStage));
 	pcModel = pcModels->Add(szName.Text());
 	szName.Kill();
-	bPit = IsInTreePit(pcModel);
-	if (bPit)
-	{
-		AddTreePit(pcModel);
-	}
 	cTree.Init();
 	AddTree(&cTree, szKind, iStage);
-	cTree.Shrink(.5, bPit ? .1 : 0, .86);
+	cTree.Shrink(.5, IsInTreePit(pcModel) ? .1 : 0, .86);
 	pcModel->AddAll(&cTree);
 	cTree.Kill();
 }
@@ -196,6 +196,7 @@ static void MakeStreetTrees(CModels* pcModels)
 	}
 	AddPlanter(pcModels->Add("planter"), 1.8);		//What grows in it is a thing of its own.
 	MakePlanterEmpty(pcModels);
+	MakeTreePit(pcModels);
 }
 
 

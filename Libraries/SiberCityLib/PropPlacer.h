@@ -38,7 +38,7 @@ public:
 	bool	PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uint8 uiTurn);
 	bool	CanPutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 	bool	PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int32 iUp = 0);
-	bool	PutPlanted(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);	//On the ground, in a planter if it's for one.
+	bool	PutPlanted(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);	//On the ground, in the planter or the square of earth that it's for.
 	int32	GetRise(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 
 protected:

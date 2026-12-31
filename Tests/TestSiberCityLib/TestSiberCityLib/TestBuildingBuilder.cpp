@@ -1105,12 +1105,14 @@ void TestPropsOfCity(void)
 	}
 	AssertInt(1, iNone);
 	AssertInt(0, aiProps[PR_CellLampRed]);
+
+	//Most of the rest too.  No city has every kind of large tree in each size and health.
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
 	{
-		iUsed += (aiProps[i] > 0) ? 1 : 0;
+		iUsed += (!IsLargeTree((uint16)i) && (aiProps[i] > 0)) ? 1 : 0;
 	}
-	AssertTrue(iUsed > PR_Max * 3 / 4);
+	AssertTrue(iUsed > (PR_Max - (PR_TreeStump - PR_PlaneLush)) * 3 / 4);
 }
 
 

@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //Whether a prop is a tree of one kind, of any health.  It's 2 by 2 game cells, a part each, or a pavement's of one.
 static bool IsTreeOf(uint16 uiProp, uint16 uiLush, int32 iParts) { return (uiProp >= uiLush) && (uiProp < uiLush + PH_Max * iParts); }
+static bool IsPictureOf(uint16 uiProp, uint16 uiLush, int32 iPictures) { return IsTreeOf(uiProp, uiLush, TREE_PROPS * iPictures) && ((uiProp - uiLush) % (PH_Max * TREE_PROPS) == 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -86,20 +87,28 @@ enum EGautengTree
 };
 
 
-//Each one's large prop, its other large one if it has two, and its pavement's.
-static const uint16	gaauiGautengTrees[GTR_NumTrees][3] =
+//Each one's first large prop, how many pictures there are of it, and its pavement's prop.
+struct SGautengTree
 {
-	{PR_PlaneLush, PR_PlaneLush2, PR_StreetPlaneLush},
-	{PR_OakLush, PR_OakLush2, PR_Max},
-	{PR_GinkgoLush, PR_GinkgoLush, PR_StreetGinkgoLush},
-	{PR_CherryLush, PR_CherryLush, PR_StreetCherryLush},
-	{PR_JacarandaLush, PR_JacarandaLush, PR_StreetJacarandaLush},
-	{PR_StinkwoodLush, PR_StinkwoodLush, PR_StreetStinkwoodLush},
-	{PR_HookThornLush, PR_HookThornLush, PR_StreetHookThornLush},
-	{PR_CanaryPineLush, PR_CanaryPineLush, PR_Max},
-	{PR_ViburnumLush, PR_ViburnumLush, PR_Max},
-	{PR_LillyPillyLush, PR_LillyPillyLush, PR_Max},
-	{PR_LaurelLush, PR_LaurelLush, PR_Max},
+	uint16	uiProp;
+	int32	iPictures;
+	uint16	uiStreet;
+};
+
+
+static const SGautengTree	gasGautengTrees[GTR_NumTrees] =
+{
+	{PR_PlaneLush, 6, PR_StreetPlaneLush},
+	{PR_OakLush, 6, PR_Max},
+	{PR_GinkgoLush, 3, PR_StreetGinkgoLush},
+	{PR_CherryLush, 3, PR_StreetCherryLush},
+	{PR_JacarandaLush, 3, PR_StreetJacarandaLush},
+	{PR_StinkwoodLush, 3, PR_StreetStinkwoodLush},
+	{PR_HookThornLush, 3, PR_StreetHookThornLush},
+	{PR_CanaryPineLush, 3, PR_Max},
+	{PR_ViburnumLush, 3, PR_Max},
+	{PR_LillyPillyLush, 3, PR_Max},
+	{PR_LaurelLush, 3, PR_Max},
 };
 
 
@@ -122,7 +131,7 @@ static void CountGautengTrees(CCityTrees* pcTrees, EPlantGround eGround, int32* 
 		uiTree = (eGround == PGR_Street) ? pcTrees->PickStreet(PR_StreetCherryLush, ui) : pcTrees->Pick(eGround, ui, ui / 7);
 		for (i = 0; i < GTR_NumTrees; i++)
 		{
-			if ((eGround == PGR_Street) ? (uiTree == gaauiGautengTrees[i][2]) : ((uiTree == gaauiGautengTrees[i][0]) || (uiTree == gaauiGautengTrees[i][1])))
+			if ((eGround == PGR_Street) ? (uiTree == gasGautengTrees[i].uiStreet) : IsPictureOf(uiTree, gasGautengTrees[i].uiProp, gasGautengTrees[i].iPictures))
 			{
 				paiTrees[i]++;
 				iKnown++;
@@ -202,17 +211,17 @@ static void TestCityTreesStreet(void)
 
 	for (i = 0; i < GTR_NumTrees; i++)
 	{
-		AssertBool(gaauiGautengTrees[i][2] != PR_Max, IsStreetTree(gaauiGautengTrees[i][2]));
-		AssertFalse(IsStreetTree(gaauiGautengTrees[i][0]));
-		AssertFalse(IsStreetTree((uint16)(gaauiGautengTrees[i][0] + 1)));
+		AssertBool(gasGautengTrees[i].uiStreet != PR_Max, IsStreetTree(gasGautengTrees[i].uiStreet));
+		AssertFalse(IsStreetTree(gasGautengTrees[i].uiProp));
+		AssertFalse(IsStreetTree((uint16)(gasGautengTrees[i].uiProp + 1)));
 	}
 	AssertFalse(IsStreetTree(PR_StreetHookThornWell));
 	AssertFalse(IsStreetTree(PR_Bin));
 }
 
 
-//How many of a city's trees are of a kind.
-static int32 CountTreesOf(CCity* pcCity, uint16 uiLush, int32 iParts = 4)
+//How many of a city's trees are of a kind, in all its sizes.
+static int32 CountTreesOf(CCity* pcCity, uint16 uiLush, int32 iParts = 3 * TREE_PROPS)
 {
 	SCityProp*	psProp;
 	size		uiNum;
@@ -251,9 +260,9 @@ static void TestCityTreesCity(void)
 	MakeCity(&cAnywhere, 3, 192, 160);
 	cGauteng.Init();
 	MakeCity(&cGauteng, 3, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
-	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush) + CountTreesOf(&cAnywhere, PR_BirchLush2) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
-	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush) + CountTreesOf(&cGauteng, PR_BirchLush2) + CountTreesOf(&cGauteng, PR_WillowLush));
-	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush) + CountTreesOf(&cGauteng, PR_OakLush2) > 0);
+	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
+	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cGauteng, PR_WillowLush));
+	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush, 6 * TREE_PROPS) > 0);
 	AssertInt(0, CountTreesOf(&cAnywhere, PR_JacarandaLush) + CountTreesOf(&cAnywhere, PR_StreetJacarandaLush, 1));
 	AssertInt(0, CountTreesOf(&cAnywhere, PR_StinkwoodLush) + CountTreesOf(&cAnywhere, PR_HookThornLush) + CountTreesOf(&cAnywhere, PR_CanaryPineLush) + CountTreesOf(&cAnywhere, PR_ViburnumLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_JacarandaLush) > 0);
@@ -261,6 +270,9 @@ static void TestCityTreesCity(void)
 	AssertTrue(CountTreesOf(&cGauteng, PR_HookThornLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_CanaryPineLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush, TREE_PROPS) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush2, TREE_PROPS) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush3, TREE_PROPS) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_LillyPillyLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_StreetJacarandaLush, 1) > 0);
 	AssertSize(cAnywhere.GetLayout()->GetLots()->NumElements(), cGauteng.GetLayout()->GetLots()->NumElements());
@@ -272,46 +284,68 @@ static void TestCityTreesCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many fine cells up what a pavement's tree stands in goes.
+// The larger ones come after the smallest, and stand on what it does.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetPlanterHeight(uint16 uiProp)
+static void TestCityTreesSizes(void)
 {
-	SFinePattern	asLevels[PROP_LEVELS];
-	int32			iHeight;
+	SFinePattern	asSmallest[PROP_LEVELS];
+	SFinePattern	asLargest[PROP_LEVELS];
+	int32			i;
 
-	MakePropCells(uiProp, asLevels);
-	iHeight = 0;
-	while (GetLevelsKind(asLevels, 1, 1, PROP_FOOT + iHeight) == FK_PlanterBox)
+	AssertInt(PR_JacarandaLush, GetTreePicture(PR_JacarandaLush, 0));
+	AssertInt(PR_JacarandaLush2, GetTreePicture(PR_JacarandaLush, 1));
+	AssertInt(PR_JacarandaLush3, GetTreePicture(PR_JacarandaLush, 2));
+	AssertInt(PR_JacarandaLush, GetTreePicture(PR_JacarandaLush, 3));
+	AssertInt(PR_OakLush2, GetTreePicture(PR_OakLush, 1));
+	AssertInt(PR_OakLush6, GetTreePicture(PR_OakLush, 5));
+	AssertInt(PR_Bin, GetTreePicture(PR_Bin, 1));
+	for (i = 0; i < PH_Max * TREE_PROPS; i++)
 	{
-		iHeight++;
+		MakePropCells((uint16)(PR_OakLush2 + i), asSmallest);
+		MakePropCells((uint16)(PR_OakLush6 + i), asLargest);
+		AssertInt(0, memcmp(asSmallest, asLargest, sizeof(asSmallest)));
 	}
-	return iHeight;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Only a ginkgo and a cherry are for planters, which are things of their own.  The others' roots would break
-// one, so they're in the ground.
+// Only a ginkgo and a cherry are for planters.  The others' roots would break one, so they're in a square of earth, whose
+// middle has room for a trunk.  Both are things of their own, and no tree has fine cells of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesPlanters(void)
 {
-	int32	i;
+	SFinePattern	asPit[PROP_LEVELS];
+	SFinePattern	asLevels[PROP_LEVELS];
+	uint16			uiProp;
+	uint16			uiKind;
+	int32			iInPit;
+	int32			i;
+	int32			x;
+	int32			y;
 
-	AssertInt(2, GetPlanterHeight(PR_Planter));
-	for (i = 0; i <= PR_StreetJacarandaDead - PR_StreetJacarandaLush; i++)
+	MakePropCells(PR_TreePit, asPit);
+	AssertInt(FK_PlanterBox, GetLevelsKind(asPit, 1, 1, PROP_FOOT));
+	AssertInt(FK_Air, GetLevelsKind(asPit, 1, 1, PROP_FOOT + 1));
+	AssertInt(PR_Max, GetPlantHolder(PR_PlaneLush));
+	AssertInt(PR_Max, GetPlantHolder(PR_TreePit));
+	AssertInt(PR_Planter, GetPlantHolder(PR_BoxShrubLush));
+	for (uiProp = PR_StreetPlaneLush; uiProp <= PR_StreetHookThornDead; uiProp++)
 	{
-		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetGinkgoLush + i)));
-		AssertInt(0, GetPlanterHeight((uint16)(PR_StreetCherryLush + i)));
-		AssertTrue(IsForPlanter((uint16)(PR_StreetGinkgoLush + i)));
-		AssertTrue(IsForPlanter((uint16)(PR_StreetCherryLush + i)));
-		AssertFalse(IsForPlanter((uint16)(PR_StreetPlaneLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetPlaneLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetJacarandaLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetStinkwoodLush + i)));
-		AssertInt(1, GetPlanterHeight((uint16)(PR_StreetHookThornLush + i)));
+		AssertInt(((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) ? PR_Planter : PR_TreePit, GetPlantHolder(uiProp));
+		MakePropCells(uiProp, asLevels);
+		iInPit = 0;
+		for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+		{
+			x = i % PATTERN_SIZE;
+			y = i / PATTERN_SIZE;
+			uiKind = GetLevelsKind(asLevels, x, y, PROP_FOOT);
+			AssertTrue(uiKind != FK_PlanterBox);
+			iInPit += ((uiKind != FK_Air) && (GetLevelsKind(asPit, x, y, PROP_FOOT) != FK_Air)) ? 1 : 0;
+		}
+		AssertInt(0, iInPit);
 	}
 }
 
@@ -329,6 +363,7 @@ void TestCityTrees(void)
 	TestCityTreesPlanters();
 	TestCityTreesGauteng();
 	TestCityTreesStreet();
+	TestCityTreesSizes();
 	TestCityTreesCity();
 
 	TestStatistics();

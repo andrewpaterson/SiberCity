@@ -111,11 +111,17 @@ the wind can move each by itself. PaintCity has TreeBuilder draw them, gives the
 PaintCity plants trees <TreeBuilder> <work folder> all
 ```
 
-It's run from the repository's folder, as all of PaintCity is, and takes the trees' names instead of `all`. `gasGrownTrees`, in `GrownPlants.cpp`, has each tree's seed, settings, height and colours. TreeBuilder's own drawings
+It's run from the repository's folder, as all of PaintCity is, and takes the trees' names instead of `all`. `gasGrownTrees`, in `GrownPlants.cpp`, has each tree's seed, settings, ages, height and colours. TreeBuilder's own drawings
 stay in the work folder, which can be anywhere outside the repository. Delete a tree's, or only its `.drawn` files, to have it drawn again after its settings are changed.
 Colours are changed without that.
 
-- `plants/layers/<tree> <stage>.png`, or `birch lush 2.png` for a second one, has the four turns next to each other, each a square of 256 by 256 with its layers on it. PixelLab can take a
+Every large tree comes in three sizes, 1, 1.3 and 1.6 times as high. They're the same tree, from the same seed, but a larger one is older, so that its leaves are as large on the screen as the
+smallest one's and there are more of them. All are young, with leaves three or four times as long as real ones, as smaller ones can't be seen. A tree there's one of has the names `ginkgo`,
+`ginkgo 2` and `ginkgo 3`. The birch, the oak and the plane have two trees, so `birch` and `birch 2` are the smallest, `birch 3` and `birch 4` the next, and `birch 5` and `birch 6` the largest.
+All of a tree's sizes stand on the same 2 by 2 game cells and have the same shape in `PropBoxes.cpp`, and a larger one's crown goes over what's round it. `Pictures/Props` has only as much of
+a larger tree as that shape has room for, and `props finish` says how many pixels it left out. That's no matter, as the game draws a tree from its layers. The trees on pavements have one size.
+
+- `plants/layers/<tree> <stage>.png`, or `birch lush 2.png` for a second one, has the four turns next to each other, each a square of 256 by 256 with its layers on it, or two or three times as wide if they don't fit on that. PixelLab can take a
   square whole. A layer must stay where it is on the sheet, inside its box. It has no dark edge, as the game adds that.
 - `plants/layers/<tree>.txt` has a line for each layer of a turn, in the order they're drawn in, the farthest first. A layer is in the same place on
   the sheet in all five stages.
@@ -143,10 +149,10 @@ The willow's sprays hang by stalks too thin to show, so more of what's loose is 
 run again at any time. `TreePainter.cpp` in PaintCity does it: leaves in four flat tones, light above and dark below, with small ones a little lighter
 or darker on them, twigs where it's shaded, and bark in bars, furrows or flakes. `TreeShaper.cpp` then gathers the leaves, as each side of the tree is seen, into round clumps
 that are light above and dark below, with a black line where a dark one hangs over a light one, and one round the thicker branches among the leaves.
-The cherries have a line under every clump (`bEveryLine`), and `fClump` is how far across a clump is. It fills the holes between leaves that are a pixel wide. What's wood in a
+The cherries have a line under every clump (`bEveryLine`), and `fClump` is how far across a clump is. Inside a clump, TreeBuilder's own leaves show by as much as `fDrawnLeaves` says: 0 is none of them. The shaper fills the holes between leaves that are a pixel wide. What's wood in a
 drawing where the dead tree has none is taken for a leaf. `gasTreePaints` in `TreePaints.cpp` has each tree's colours, bark and leaves. If the
 colours of a tree in `GrownPlants.cpp` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
-table stays as TreeBuilder drew it, as the viburnum, the lilly pilly, the laurel and the shrubs do, and so does every dead one.
+table stays as TreeBuilder drew it, as the shrubs do, and so does every dead one.
 
 PixelLab isn't needed for that. To have it paint a tree all the same, take the tree out of `gasTreePaints`, take a turn's square out and put the painted one back:
 
@@ -158,13 +164,15 @@ PaintCity plants in "birch lush" 1 painted.png
 `in` takes only the colours. Each layer keeps its shape, so that it still fits the others. It puts the tree together again in `plants` too, so that only
 `props finish` is left. `plants trees` would write over what's painted, so don't run it for that tree again.
 
-A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
+A turn is 128 by 144 with the trunk on row 140 for the smallest size, 166 by 187 with it on row 182 for the next and 204 by 230 with it on row 224 for the largest, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
 
 The shrubs are the plumbago, the num-num, the barberry, the hibiscus and a box clipped round, which stands in the planters on pavements. The planter is a
 prop of its own. A shrub has a trunk and 3 groups of branches, and leaves down to the ground. One that comes out as a plain blob needs a younger plant
 with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen. For the same
 reason the other shrubs and the large bushes are 4 to 6 years old, and the hedges' plants 5 to 9. A plant whose branches all start in the middle of a ball hardly moves in the wind,
 and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The street ginkgo and cherry are for planters too, so they're drawn without any ground.
+The other pavement trees' roots would break a planter, so they stand in a square of earth, `tree pit`, which is a prop of its own too. It has no fine
+cells in its middle, where a trunk goes, and `GetPlantHolder` says which plant is for which.
 
 ## Hedges
 

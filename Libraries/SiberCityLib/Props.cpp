@@ -722,6 +722,7 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
 bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
 
@@ -740,7 +741,6 @@ bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_
 bool IsOwnVehicle(uint16 uiProp) { return (uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign); }
 bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_CablesAcross); }
 bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
-bool IsForPlanter(uint16 uiProp) { return ((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) || ((uiProp >= PR_BoxShrubLush) && (uiProp <= PR_BoxShrubDead)); }
 bool IsWeed(uint16 uiProp) { return (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds); }
 bool IsHedge(uint16 uiProp) { return (uiProp >= PR_BoxHedgeLush) && (uiProp <= PR_HibiscusHedgeDead); }
 bool IsDeadHedge(uint16 uiProp) { return IsHedge(uiProp) && ((uiProp - PR_BoxHedgeLush) % (PR_BarberryHedgeLush - PR_BoxHedgeLush) == PR_BoxHedgeDead - PR_BoxHedgeLush); }
@@ -863,6 +863,22 @@ uint16 GetPropDesign(uint16 uiProp, int32 iPick)
 		}
 	}
 	return uiProp;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A ginkgo's or a cherry's roots don't break a planter, and nor do a box's.  The other trees are in the ground, in a square
+// of earth.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetPlantHolder(uint16 uiProp)
+{
+	if (((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) || ((uiProp >= PR_BoxShrubLush) && (uiProp <= PR_BoxShrubDead)))
+	{
+		return PR_Planter;
+	}
+	return ((uiProp >= PR_StreetPlaneLush) && (uiProp <= PR_StreetHookThornDead)) ? PR_TreePit : PR_Max;
 }
 
 

@@ -37,8 +37,20 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static const char* GetTreeName(int32 iTree) { return GetGrownTree(iTree)->szName; }
-static const char* GetHedgeName(int32 iHedge) { return GetGrownHedge(iHedge)->szName; }
+static void GetTreeName(CChars* pszDest, int32 iTree)
+{
+	SSizedTree	sTree;
+
+	GetSizedTree(&sTree, iTree);
+	*pszDest = sTree.szName;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void GetHedgeName(CChars* pszDest, int32 iHedge) { pszDest->Init(GetGrownHedge(iHedge)->szName); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -46,8 +58,9 @@ static const char* GetHedgeName(int32 iHedge) { return GetGrownHedge(iHedge)->sz
 // False if one that's asked for isn't one of them, and it says what they are.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindAsked(CListOf<int32>* pcDest, int32 iNum, const char* (*fGetName)(int32 iPlant), int iArguments, char** aszArguments)
+static bool FindAsked(CListOf<int32>* pcDest, int32 iNum, void (*fGetName)(CChars* pszDest, int32 iPlant), int iArguments, char** aszArguments)
 {
+	CChars	szName;
 	bool	bFound;
 	int		iName;
 	int32	i;
@@ -57,18 +70,22 @@ static bool FindAsked(CListOf<int32>* pcDest, int32 iNum, const char* (*fGetName
 		bFound = false;
 		for (i = 0; i < iNum; i++)
 		{
-			if ((strcmp(aszArguments[iName], ALL_PLANTS) == 0) || (strcmp(aszArguments[iName], fGetName(i)) == 0))
+			fGetName(&szName, i);
+			if ((strcmp(aszArguments[iName], ALL_PLANTS) == 0) || szName.Equals(aszArguments[iName]))
 			{
 				pcDest->Add(i);
 				bFound = true;
 			}
+			szName.Kill();
 		}
 		if (!bFound)
 		{
 			printf("%s isn't one of:", aszArguments[iName]);
 			for (i = 0; i < iNum; i++)
 			{
-				printf("%s %s", (i == 0) ? "" : ",", fGetName(i));
+				fGetName(&szName, i);
+				printf("%s %s", (i == 0) ? "" : ",", szName.Text());
+				szName.Kill();
 			}
 			printf("\n");
 			return false;
@@ -88,18 +105,25 @@ static bool MakeTrees(int iArguments, char** aszArguments)
 	CArrayTemplate<SPlantDrawing>	asDrawings;
 	CListOf<int32>					cAsked;
 	CLayerSheets					cSheets;
+	SSizedTree						sTree;
+	CChars							szWhole;
 	CFileUtil						cFileUtil;
 	bool							bResult;
 
-	if (!FindAsked(&cAsked, NumGrownTrees(), GetTreeName, iArguments - 2, &aszArguments[2]))
+	if (!FindAsked(&cAsked, NumSizedTrees(), GetTreeName, iArguments - 2, &aszArguments[2]))
 	{
 		return false;
 	}
-	cFileUtil.MakeDirs(false, aszArguments[1], "whole", NULL);
+	szWhole.Init(aszArguments[1]);
+	szWhole.Append("/whole");
+	cFileUtil.MakeDirs(false, aszArguments[1], szWhole.Text(), NULL);
+	szWhole.Kill();
 	asDrawings.Init();
 	for (int32 iTree : cAsked)
 	{
-		AddTreeDrawings(&asDrawings, GetGrownTree(iTree), aszArguments[0], aszArguments[1]);
+		GetSizedTree(&sTree, iTree);
+		AddTreeDrawings(&asDrawings, &sTree, aszArguments[0], aszArguments[1]);
+		sTree.szName.Kill();
 	}
 	bResult = DrawPlants(&asDrawings);
 	KillDrawings(&asDrawings);
@@ -109,9 +133,11 @@ static bool MakeTrees(int iArguments, char** aszArguments)
 	}
 	for (int32 iTree : cAsked)
 	{
-		cSheets.Init(GetGrownTree(iTree), aszArguments[1]);
+		GetSizedTree(&sTree, iTree);
+		cSheets.Init(&sTree, aszArguments[1]);
 		bResult = cSheets.Make() && bResult;
 		cSheets.Kill();
+		sTree.szName.Kill();
 	}
 	return bResult;
 }
@@ -156,38 +182,52 @@ static bool MakeHedges(int iArguments, char** aszArguments)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A tree and its stage, as "birch lush 2", and its sheet of layers.  NULL if it isn't one, and it says so.
+// A tree and its stage, as "birch lush 2", and its sheet of layers.  False if it isn't one, and it says so.  The tree's name is to be killed if it is.
 //
 //////////////////////////////////////////////////////////////////////////
-static const SGrownTree* LoadLayers(CSheet* pcDest, const char* szProp, const char* szTurn, int32* piTurn)
+static bool LoadLayers(SSizedTree* psTree, CSheet* pcDest, const char* szProp, const char* szTurn, int32* piTurn)
 {
-	const SGrownTree*	psTree;
-	CChars				szName;
-	CChars				szFile;
-	int32				iStage;
-	int32				i;
+	CChars	szName;
+	CChars	szFile;
+	bool	bFound;
+	int32	iStage;
+	int32	i;
 
 	*piTurn = szTurn[0] - '1';
-	psTree = NULL;
-	for (i = 0; i < NumGrownTrees(); i++)
+	bFound = false;
+	for (i = 0; !bFound && (i < NumSizedTrees()); i++)
 	{
+		GetSizedTree(psTree, i);
 		for (iStage = 0; iStage < PLANT_STAGES; iStage++)
 		{
-			GetPlantPropName(&szName, GetTreeName(i), iStage);
-			psTree = szName.Equals(szProp) ? GetGrownTree(i) : psTree;
+			GetPlantPropName(&szName, psTree->szName.Text(), iStage);
+			bFound = szName.Equals(szProp) || bFound;
 			szName.Kill();
 		}
+		if (!bFound)
+		{
+			psTree->szName.Kill();
+		}
 	}
-	if ((psTree == NULL) || (strlen(szTurn) != 1) || (*piTurn < 0) || (*piTurn >= SWAY_TURNS))
+	if (bFound && ((strlen(szTurn) != 1) || (*piTurn < 0) || (*piTurn >= SWAY_TURNS)))
+	{
+		psTree->szName.Kill();
+		bFound = false;
+	}
+	if (!bFound)
 	{
 		printf("%s %s isn't a tree, its stage and a turn, as \"birch lush 2\" 1\n", szProp, szTurn);
-		return NULL;
+		return false;
 	}
 	szFile.Init(PLANT_LAYERS_FOLDER);
 	szFile.Append(szProp)->Append(".png");
-	psTree = pcDest->LoadWhole(szFile.Text()) ? psTree : NULL;
+	bFound = pcDest->LoadWhole(szFile.Text());
 	szFile.Kill();
-	return psTree;
+	if (!bFound)
+	{
+		psTree->szName.Kill();
+	}
+	return bFound;
 }
 
 
@@ -197,28 +237,32 @@ static const SGrownTree* LoadLayers(CSheet* pcDest, const char* szProp, const ch
 //////////////////////////////////////////////////////////////////////////
 static bool TakeTurnOut(int iArguments, char** aszArguments)
 {
-	CSheet	cSheet;
-	CSheet	cTurn;
-	bool	bResult;
-	int32	iTurn;
-	int32	x;
-	int32	y;
+	SSizedTree	sTree;
+	CSheet		cSheet;
+	CSheet		cTurn;
+	bool		bResult;
+	int32		iWide;
+	int32		iTurn;
+	int32		x;
+	int32		y;
 
-	if (LoadLayers(&cSheet, aszArguments[0], aszArguments[1], &iTurn) == NULL)
+	if (!LoadLayers(&sTree, &cSheet, aszArguments[0], aszArguments[1], &iTurn))
 	{
 		return false;
 	}
-	cTurn.Init(SWAY_SHEET, SWAY_SHEET);
+	iWide = cSheet.GetWidth() / SWAY_TURNS;
+	cTurn.Init(iWide, SWAY_SHEET);
 	for (y = 0; y < SWAY_SHEET; y++)
 	{
-		for (x = 0; x < SWAY_SHEET; x++)
+		for (x = 0; x < iWide; x++)
 		{
-			cTurn.Set(x, y, cSheet.Get(iTurn * SWAY_SHEET + x, y));
+			cTurn.Set(x, y, cSheet.Get(iTurn * iWide + x, y));
 		}
 	}
 	bResult = cTurn.SaveChanged(aszArguments[2]);
 	cTurn.Kill();
 	cSheet.Kill();
+	sTree.szName.Kill();
 	return bResult;
 }
 
@@ -231,15 +275,17 @@ static bool TakeTurnOut(int iArguments, char** aszArguments)
 static int32 PutTurnIn(CSheet* pcSheet, CSheet* pcPainted, int32 iTurn)
 {
 	int32	iMissed;
+	int32	iWide;
 	int32	x;
 	int32	y;
 
 	iMissed = 0;
+	iWide = pcPainted->GetWidth();
 	for (y = 0; y < SWAY_SHEET; y++)
 	{
-		for (x = 0; x < SWAY_SHEET; x++)
+		for (x = 0; x < iWide; x++)
 		{
-			if (!pcSheet->IsClear(iTurn * SWAY_SHEET + x, y))
+			if (!pcSheet->IsClear(iTurn * iWide + x, y))
 			{
 				if (pcPainted->IsClear(x, y))
 				{
@@ -247,7 +293,7 @@ static int32 PutTurnIn(CSheet* pcSheet, CSheet* pcPainted, int32 iTurn)
 				}
 				else
 				{
-					pcSheet->SetPaint(iTurn * SWAY_SHEET + x, y, pcPainted->GetPaint(x, y));
+					pcSheet->SetPaint(iTurn * iWide + x, y, pcPainted->GetPaint(x, y));
 				}
 			}
 		}
@@ -261,7 +307,7 @@ static int32 PutTurnIn(CSheet* pcSheet, CSheet* pcPainted, int32 iTurn)
 // The tree in its four turns, put together from its sheet.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool BuildWhole(const SGrownTree* psTree, CSheet* pcSheet, const char* szProp)
+static bool BuildWhole(const SSizedTree* psTree, CSheet* pcSheet, const char* szProp)
 {
 	CSwayPlaces	cPlaces;
 	CSheet		cWhole;
@@ -270,7 +316,7 @@ static bool BuildWhole(const SGrownTree* psTree, CSheet* pcSheet, const char* sz
 	bool		bResult;
 
 	szFile.Init(PLANT_LAYERS_FOLDER);
-	szFile.Append(psTree->szName)->Append(".txt");
+	szFile.Append(psTree->szName.Text())->Append(".txt");
 	bResult = ReadText(&szText, szFile.Text());
 	szFile.Kill();
 	if (!bResult)
@@ -301,23 +347,24 @@ static bool BuildWhole(const SGrownTree* psTree, CSheet* pcSheet, const char* sz
 //////////////////////////////////////////////////////////////////////////
 static bool PutTurnBack(int iArguments, char** aszArguments)
 {
-	const SGrownTree*	psTree;
-	CSheet				cSheet;
-	CSheet				cPainted;
-	CChars				szFile;
-	bool				bResult;
-	int32				iMissed;
-	int32				iTurn;
+	SSizedTree	sTree;
+	CSheet		cSheet;
+	CSheet		cPainted;
+	CChars		szFile;
+	bool		bResult;
+	int32		iMissed;
+	int32		iWide;
+	int32		iTurn;
 
-	psTree = LoadLayers(&cSheet, aszArguments[0], aszArguments[1], &iTurn);
-	if (psTree == NULL)
+	if (!LoadLayers(&sTree, &cSheet, aszArguments[0], aszArguments[1], &iTurn))
 	{
 		return false;
 	}
+	iWide = cSheet.GetWidth() / SWAY_TURNS;
 	bResult = cPainted.LoadWhole(aszArguments[2]);
-	if (bResult && ((cPainted.GetWidth() != SWAY_SHEET) || (cPainted.GetHeight() != SWAY_SHEET)))
+	if (bResult && ((cPainted.GetWidth() != iWide) || (cPainted.GetHeight() != SWAY_SHEET)))
 	{
-		printf("%s: it's %d by %d, and not %d by %d\n", aszArguments[2], (int)cPainted.GetWidth(), (int)cPainted.GetHeight(), SWAY_SHEET, SWAY_SHEET);
+		printf("%s: it's %d by %d, and not %d by %d\n", aszArguments[2], (int)cPainted.GetWidth(), (int)cPainted.GetHeight(), (int)iWide, SWAY_SHEET);
 		bResult = false;
 	}
 	if (bResult)
@@ -325,12 +372,13 @@ static bool PutTurnBack(int iArguments, char** aszArguments)
 		iMissed = PutTurnIn(&cSheet, &cPainted, iTurn);
 		szFile.Init(PLANT_LAYERS_FOLDER);
 		szFile.Append(aszArguments[0])->Append(".png");
-		bResult = cSheet.SaveChanged(szFile.Text()) && BuildWhole(psTree, &cSheet, aszArguments[0]);
+		bResult = cSheet.SaveChanged(szFile.Text()) && BuildWhole(&sTree, &cSheet, aszArguments[0]);
 		szFile.Kill();
 		printf("%s: turn %d is in, with %d pixels that weren't painted\n", aszArguments[0], (int)iTurn + 1, (int)iMissed);
 	}
 	cPainted.Kill();
 	cSheet.Kill();
+	sTree.szName.Kill();
 	return bResult;
 }
 

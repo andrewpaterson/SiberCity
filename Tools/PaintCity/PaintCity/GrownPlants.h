@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __GROWN_PLANTS_H__
 #define __GROWN_PLANTS_H__
+#include "BaseLib/Chars.h"
 #include "BaseLib/PrimitiveTypes.h"
 
 
@@ -28,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANT_DYING		3
 #define PLANT_DEAD		4
 #define PLANT_STAGES	5
+#define TREE_SIZES		3		//The most that a tree is drawn in.
 
 
 //Dark to light, as 0xrrggbb.
@@ -71,20 +73,33 @@ struct SPlantSize
 	int32	iHigh;
 	int32	iFoot;		//The row that the trunk stands on.
 	int32	iLayers;
+	float64	fTimes;		//How many times as high as the smallest one the tree is.
 };
 
 
 struct SGrownTree
 {
 	const char*			szName;
-	const char*			szOptions;		//TreeBuilder's.
-	const SPlantSize*	psSize;
-	int32				iHigh;			//In pixels.
+	const char*			szOptions;					//TreeBuilder's, but for its age.
+	const SPlantSize*	apsSizes[TREE_SIZES];		//The smallest first.  NULL for no more.
+	int32				aiAges[TREE_SIZES];			//Older in a larger one, so that its leaves are as large.
+	int32				iHigh;			//The smallest's, in pixels.
 	bool				bBush;			//It has leaves to the ground.
 	int32				iLoose;			//A group of pixels this small that touches nothing is left out.  It's more where whole sprays hang by stalks too thin to show.
 	int32				iStem;			//How much of a bush's shows below its leaves.  One with none has a thin one behind them.
 	float64				fTwigs;			//How much of a pixel has to be wood for it to show.
 	SPlantLook			sLook;
+};
+
+
+//One that there's a picture of.  A tree there are two of has "birch" and "birch 2" for the smallest, "birch 3" and "birch 4" for the next, and so on.
+struct SSizedTree
+{
+	CChars				szName;
+	const SGrownTree*	psTree;
+	const SPlantSize*	psSize;
+	int32				iAge;
+	int32				iHigh;
 };
 
 
@@ -97,9 +112,10 @@ struct SGrownHedge
 };
 
 
-int32				NumGrownTrees(void);
-const SGrownTree*	GetGrownTree(int32 iTree);
-const SGrownTree*	FindGrownTree(const char* szName);		//NULL if it isn't one.
+int32				NumSizedTrees(void);
+void				GetSizedTree(SSizedTree* psDest, int32 iTree);	//Its name is to be killed.
+const SGrownTree*	FindGrownTree(const char* szName);				//Of one of its sizes.  NULL if it isn't one.
+const char*			FindTreeNumber(const char* szName);				//The " 2" at the end of birch 2, or the end of one without.
 int32				NumGrownHedges(void);
 const SGrownHedge*	GetGrownHedge(int32 iHedge);
 const SGrownHedge*	FindGrownHedge(const char* szName);

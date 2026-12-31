@@ -352,7 +352,9 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	int32		iPlanters;
 	int32		iOnEarth;
 	int32		iWrong;
-	int32		iTop;			//Of a planter there, or 0.
+	int32		iPits;
+	uint16		uiHolder;		//A planter or a square of earth there, or PR_Max.
+	int32		iTop;			//Where what's in it stands.
 	int32		x;
 	int32		y;
 	bool		bBroken;
@@ -360,6 +362,7 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	iPlants = 0;
 	iBroken = 0;
 	iPlanters = 0;
+	iPits = 0;
 	iOnEarth = 0;
 	iWrong = 0;
 	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
@@ -368,22 +371,25 @@ static void TestPlantsHaveGround(CCity* pcCity)
 		{
 			bBroken = false;
 			iTop = 0;
+			uiHolder = PR_Max;
 			uiGround = pcCity->GetGrid()->GetGroundKind(x, y);
 			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				uiProp = GetPlainProp(psProp->uiProp);
 				bBroken = bBroken || (uiProp == PR_BrokenPaving);
-				if (uiProp == PR_Planter)
+				if ((uiProp == PR_Planter) || (uiProp == PR_TreePit))
 				{
-					iPlanters++;
-					iWrong++;		//Until it has its shrub.
-					iTop = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(PR_Planter)->iHeight;
+					iPlanters += (uiProp == PR_Planter) ? 1 : 0;
+					iPits += (uiProp == PR_TreePit) ? 1 : 0;
+					iWrong++;		//Until it has its plant, which is drawn after it.
+					uiHolder = uiProp;
+					iTop = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + ((uiProp == PR_Planter) ? pcCity->GetGrid()->GetPropTable()->Get(PR_Planter)->iHeight : 0);
 				}
-				else if (iTop != 0)
+				else if (uiHolder != PR_Max)
 				{
-					iWrong -= (IsForPlanter(uiProp) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
+					iWrong -= ((GetPlantHolder(uiProp) == uiHolder) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
 				}
-				else if (IsForPlanter(uiProp))
+				else if (GetPlantHolder(uiProp) != PR_Max)
 				{
 					iWrong++;
 				}
@@ -404,6 +410,7 @@ static void TestPlantsHaveGround(CCity* pcCity)
 	AssertInt(0, iWrong);
 	AssertInt(0, iOnEarth);
 	AssertTrue(iPlanters > 20);
+	AssertTrue(iPits > 5);
 	AssertTrue(iPlants > 1000);
 	AssertTrue(iBroken > 40);
 }

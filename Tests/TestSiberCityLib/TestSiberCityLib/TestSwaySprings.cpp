@@ -34,7 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_SEEN		40		//How different, of 255, any of a pixel's colours has to be.
 #define SWAYS_MEAN		40		//Moments, a quarter of a second apart.
 #define SWAYS_LAYERS	TEST_PICTURES _FS_ SWAY_FOLDER
-#define SWAYS_TREES		24
+#define SWAYS_TREES		60
 #define SWAYS_SHRUBS	5
 #define SWAYS_HEALTHS	5
 #define SWAYS_LAYERED	((SWAYS_TREES + SWAYS_SHRUBS) * SWAYS_HEALTHS)
@@ -43,6 +43,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_CITY		160
 #define SWAYS_AREA_WIDE	400
 #define SWAYS_AREA_HIGH	300
+#define SWAYS_LOW		100		//The height of an area that's the middle of the other one.
 
 
 //The trunk, and a branch to each side of it, in the first turn.
@@ -98,6 +99,7 @@ static void MakeView(CSwayView* pcView)
 			}
 		}
 	}
+	AssertInt(SWAY_SHEET, cPlaces.GetSheetWide());
 	pcView->Init(&cPlaces, &cSheet, 0);
 	cSheet.Kill();
 	cPlaces.Kill();
@@ -163,9 +165,14 @@ static void TestSwayPlaces(void)
 	AssertFalse(cPlaces.Read("turn layer\n"));
 	AssertFalse(cPlaces.Read("turn layer\n1 2 3\n"));
 	AssertFalse(cPlaces.Read("turn layer\n5 0 0 1 1 0 1 1 0 1 0 0 0 4 4 0 0 0 0\n"));
-	AssertFalse(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 250 0 40 4 0 0 0 0\n"));
+	AssertFalse(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 1000 0 40 4 0 0 0 0\n"));
+	AssertFalse(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 0 250 4 40 0 0 0 0\n"));
 	AssertFalse(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 0 0 4 4 0 0 0 0\nthe rest\n"));
 	AssertInt(0, cPlaces.NumLayers(0));
+	AssertTrue(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 250 0 6 4 0 0 0 0\n"));
+	AssertInt(SWAY_SHEET, cPlaces.GetSheetWide());
+	AssertTrue(cPlaces.Read("turn layer\n1 0 0 1 1 0 1 1 0 1 250 0 7 4 0 0 0 0\n"));
+	AssertInt(SWAY_SHEET * 2, cPlaces.GetSheetWide());
 	cPlaces.Kill();
 }
 
@@ -192,10 +199,68 @@ static void TestSwayNames(void)
 {
 	AssertLayersName("birch", "birch lush");
 	AssertLayersName("birch 2", "birch dying 2");
+	AssertLayersName("hook thorn 3", "hook thorn lush 3");
 	AssertLayersName("street hook thorn", "street hook thorn dead");
 	AssertLayersName("num num shrub", "num num shrub dying");
 	AssertLayersName("box shrub", "box shrub dead");
 	AssertLayersName("lamp", "lamp");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A trunk with a root to its right that's a step higher.  It has an edge beside it, and none under either.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSwayRoots(void)
+{
+	const char* const	aszEdges[] =
+	{
+		"  ee    ",
+		" e##e   ",
+		" e##e   ",
+		" e##ee  ",
+		" e####e ",
+		" e####  ",
+		" e##    ",
+		"  ##    ",
+	};
+	CSwayPlaces		cPlaces;
+	CSwayView		cView;
+	CColourPicture	cSheet;
+	SSwayLayer*		psLayer;
+	ARGB32			sPixel;
+	int32			x;
+	int32			y;
+
+	cPlaces.Init();
+	AssertTrue(cPlaces.Read("turn layer\n1 0 0 3.0 27.0 0.0 3.0 10.0 0.0 1 0 0 6 27 10 10 0 0\n"));
+	cSheet.Init(SWAY_SHEET * SWAY_TURNS, SWAY_SHEET);
+	for (y = 0; y < 27; y++)
+	{
+		for (x = 0; x < 6; x++)
+		{
+			if (((x == 1) || (x == 2)) || (((x == 3) || (x == 4)) && ((y == 23) || (y == 24))))
+			{
+				cSheet.Set(x, y, COLOUR_OPAQUE | 1);
+			}
+		}
+	}
+	cView.Init(&cPlaces, &cSheet, 0);
+	psLayer = cView.Get(0);
+	AssertInt(8, psLayer->sSize.x);
+	AssertInt(29, psLayer->sSize.y);
+	for (y = 0; y < 8; y++)
+	{
+		for (x = 0; x < 8; x++)
+		{
+			sPixel = *psLayer->masPixels.Get((size)((y == 0) ? 0 : (y + 20)) * 8 + x);
+			AssertInt(aszEdges[y][x], (sPixel == COLOUR_CLEAR) ? ' ' : IsSwayEdge(sPixel) ? 'e' : '#');
+		}
+	}
+	cView.Kill();
+	cSheet.Kill();
+	cPlaces.Kill();
 }
 
 
@@ -540,7 +605,7 @@ static void TestSwayPictures(void)
 		AssertTrue(cPlaces.Read(cText.Text()));
 		szFile.RemoveFromEnd(4);
 		szFile.Append(".png");
-		AssertTrue(cSheet.LoadSized(szFile.Text(), SWAY_SHEET * SWAY_TURNS, SWAY_SHEET));
+		AssertTrue(cSheet.LoadSized(szFile.Text(), cPlaces.GetSheetWide() * SWAY_TURNS, SWAY_SHEET));
 		AssertTreeLayers(&cPlaces, &cSheet);
 		cSheet.Kill();
 		cPlaces.Kill();
@@ -725,6 +790,67 @@ static void TestAreaSways(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static void DrawStanding(CCity* pcCity, CPictureStore* pcStore, SInt32Vec2 sMiddle, SInt32Vec2 sOffset, int32 iHigh, CArrayTemplate<uint32>* pauiDest)
+{
+	CAreaSways		cSways;
+	Ptr<CCityArea>	pArea;
+
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, SWAYS_AREA_WIDE, iHigh);
+	pArea->Choose(sMiddle, CITY_AREA_ALL_LEVELS, sOffset, CITY_AREA_OWN_GROUND);
+	cSways.Init(pcCity->GetGrid(), pcStore, TEST_PICTURES);
+	cSways.Find(pArea, NULL);
+	cSways.Choose(pArea, NULL, 0, NULL);
+	pArea->Draw();
+	KeepColours(pArea->GetImage(), pauiDest);
+	cSways.Kill();
+	pArea = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tree's crown is on the image as soon as it should be, though its foot is far below: a low image is the same as the middle of a high one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSwaysPastEdge(void)
+{
+	CCity					cCity;
+	CPictureStore			cStore;
+	CArrayTemplate<uint32>	auiHigh;
+	CArrayTemplate<uint32>	auiLow;
+	SInt32Vec2				sMiddle;
+	SInt32Vec2				sOffset;
+	size					uiFrom;
+	size					ui;
+	int32					iUnlike;
+
+	cCity.Init();
+	MakeCity(&cCity, 1, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	sMiddle = FindTrees(cCity.GetGrid());
+	uiFrom = (size)SWAYS_AREA_WIDE * (SWAYS_AREA_HIGH - SWAYS_LOW) / 2;
+	for (sOffset.Init(0, -200); sOffset.y <= 40; sOffset.y += 40)
+	{
+		DrawStanding(&cCity, &cStore, sMiddle, sOffset, SWAYS_AREA_HIGH, &auiHigh);
+		DrawStanding(&cCity, &cStore, sMiddle, sOffset, SWAYS_LOW, &auiLow);
+		iUnlike = 0;
+		for (ui = 0; ui < auiLow.NumElements(); ui++)
+		{
+			iUnlike += (*auiLow.Get(ui) != *auiHigh.Get(uiFrom + ui)) ? 1 : 0;
+		}
+		AssertInt(0, iUnlike);
+		auiLow.Kill();
+		auiHigh.Kill();
+	}
+	cStore.Kill();
+	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void TestSwaySprings(void)
 {
 	BeginTests();
@@ -733,12 +859,14 @@ void TestSwaySprings(void)
 	TestSwayPlaces();
 	TestSwayNames();
 	TestSwayView();
+	TestSwayRoots();
 	TestSwayPicture();
 	TestSwayWinds();
 	TestSwayTime();
 	TestSwayBare();
 	TestSwayPictures();
 	TestAreaSways();
+	TestSwaysPastEdge();
 	ObjectsKill(false);
 
 	TestStatistics();

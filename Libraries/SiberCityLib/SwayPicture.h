@@ -24,7 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SwaySprings.h"
 
 
-#define SWAY_BESIDE		32			//Pixels more than the tree's own picture has, on each side of it,
+#define SWAY_BESIDE		40			//Pixels more than the tree's own picture has, on each side of it,
 #define SWAY_ABOVE		16			//and over and under it.
 #define SWAY_BEHIND		(32 * DEPTH_UNITS)	//How much farther than the prop's corner a branch can be.
 
