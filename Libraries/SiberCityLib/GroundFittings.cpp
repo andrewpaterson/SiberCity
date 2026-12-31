@@ -492,14 +492,18 @@ bool CGroundFittings::IsYardFree(SInt32Vec2 sCell)
 uint16 CGroundFittings::GetTree(int32 x, int32 y)
 {
 	SLayoutLot*	psLot;
+	SInt32Vec2	sLot;
 	int32		iKind;
+	int32		iFiner;
 	int32		iChance;
 	uint16		uiTree;
 
 	psLot = mpcLayout->GetLotAt(x, y);
 	iChance = GetChance(x, y, CH_Tree);
-	iKind = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_LotTree + iChance % 3);
-	uiTree = mpcTrees->HasPlace() ? mpcTrees->Pick(GetTreeGround(psLot->eUse), (uint32)iKind, (uint32)iChance / 3) : GetTreePicture(gauiTrees[iKind % TREE_KINDS], (uint32)iChance / 3);
+	sLot.Init(psLot->cRect.GetLeft(), psLot->cRect.GetTop());
+	iKind = GetChance(sLot.x, sLot.y, CH_LotTree + iChance % 3);
+	iFiner = iKind * 100 + GetChance(sLot.x, sLot.y, CH_PlaceTree + iChance % 3);
+	uiTree = mpcTrees->HasPlace() ? mpcTrees->Pick(GetTreeGround(psLot->eUse), (uint32)iFiner, (uint32)iChance / 3) : GetTreePicture(gauiTrees[iKind % TREE_KINDS], (uint32)iChance / 3);
 	return (uint16)(uiTree + TREE_PROPS * mpcOpen->GetHealth(x, y));
 }
 
@@ -541,6 +545,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	CInt32Rect*			pcRect;
 	EPlantHealth		eHealth;
 	int32				iPick;
+	int32				iFiner;
 
 	psCell = mpcOpen->GetCell(x, y);
 	if ((psCell->uiThing == OT_None) || (psCell->uiThing == OT_TreePart))
@@ -549,11 +554,12 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	}
 	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
 	iPick = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_OpenThing);
+	iFiner = iPick * 100 + GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_PlaceStreetTree);
 	eHealth = mpcOpen->GetHealth(x, y);
 	switch (psCell->uiThing)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
-	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iPick), eHealth), CS_North);	break;
+	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iFiner), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	mcPlacer.PutPlanted(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_BedFlowersPink + iPick % 3) : (uint16)PR_BedFlowersDead, (uint8)(psCell->uiSide & 1));	break;

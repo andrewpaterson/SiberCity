@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_NO_PLACE		-1		//Instead of a place of PlantPlaces.h: every kind of tree there are pictures of is as likely as any other.
-#define CITY_PICTURED_TREES	15
+#define CITY_PICTURED_TREES	17
 #define TREE_PROPS			4		//A large tree's in one of its healths: one for each of its game cells.
 
 
@@ -42,6 +42,7 @@ public:
 	void	Kill(void);
 
 	bool	HasPlace(void);  //False for no place, and for one none of whose trees there's a picture of.
+	//uiChance has to go well past how many trees were counted there, or the last of its kinds are never picked.
 	uint16	Pick(EPlantGround eGround, uint32 uiChance, uint32 uiWhich);  //The best of its healths.  Which is which of its pictures, if it has several.
 	uint16	PickStreet(uint16 uiProp, uint32 uiChance);  //One of the pavements' small trees in place of another.  Any other prop is as it was.
 

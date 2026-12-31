@@ -504,6 +504,7 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	int32					iInland;
 	uint16					uiProp;
 	int32					iDesign;
+	int32					iFiner;
 	bool					bWall;
 	int32					i;
 
@@ -533,7 +534,8 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 			return;
 		}
 		iDesign = GetChance(x, y, CH_PavementDesign);
-		uiProp = GetPropDesign(GetStreetTree(mpcTrees->PickStreet(psFitting->uiProp, (uint32)iDesign), pcOpen->GetHealth(x, y)), iDesign);
+		iFiner = iDesign * 100 + GetChance(x, y, CH_PlaceStreetTree);
+		uiProp = GetPropDesign(GetStreetTree(mpcTrees->PickStreet(psFitting->uiProp, (uint32)iFiner), pcOpen->GetHealth(x, y)), iDesign);
 		bWall = (psFitting->eBack == FB_Wall) || ((psFitting->eBack == FB_Either) && IsSeenSide(eKerb));
 		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), uiProp) : PutOnPavement(x, y, eKerb, uiProp))
 		{

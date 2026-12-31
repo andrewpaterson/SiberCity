@@ -259,6 +259,10 @@ enum EChance
 
 	//Which floors have burglar bars.
 	CH_WindowBars,	//And the storey.
+
+	//Which of a place's trees, finer than one in 100, as more than that are counted there.
+	CH_PlaceTree	= CH_WindowBars + CHANCE_STOREYS,	//And which of the lot's 3.
+	CH_PlaceStreetTree	= CH_PlaceTree + 3,
 };
 
 

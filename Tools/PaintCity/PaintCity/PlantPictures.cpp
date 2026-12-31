@@ -116,7 +116,7 @@ static void ClearUnderRoots(SPlantTurn* psTurn, CSheet* pcSheet)
 //////////////////////////////////////////////////////////////////////////
 bool IsInTreePit(CModel* pcModel)
 {
-	static const char* const	aszInPits[] = {"street plane ", "street jacaranda ", "street stinkwood ", "street hook thorn "};
+	static const char* const	aszInPits[] = {"street plane ", "street jacaranda ", "street stinkwood ", "street hook thorn ", "street hackberry ", "street karee "};
 	size						ui;
 
 	for (ui = 0; ui < sizeof(aszInPits) / sizeof(aszInPits[0]); ui++)

@@ -883,7 +883,7 @@ uint16 GetPlantHolder(uint16 uiProp)
 	{
 		return PR_FlowerBed;
 	}
-	return ((uiProp >= PR_StreetPlaneLush) && (uiProp <= PR_StreetHookThornDead)) ? PR_TreePit : PR_Max;
+	return ((uiProp >= PR_StreetPlaneLush) && (uiProp <= PR_StreetKareeDead)) ? PR_TreePit : PR_Max;
 }
 
 

@@ -56,6 +56,8 @@ static const SCityTree	gasCityTrees[CITY_PICTURED_TREES] =
 	{"Viburnum odoratissimum",	PR_ViburnumLush,	3,	PR_Max},
 	{"Syzygium paniculatum",	PR_LillyPillyLush,	3,	PR_Max},
 	{"Laurus nobilis",			PR_LaurelLush,		3,	PR_Max},
+	{"Celtis sinensis",			PR_HackberryLush,	3,	PR_StreetHackberryLush},
+	{"Searsia lancea",			PR_KareeLush,		3,	PR_StreetKareeLush},
 };
 
 

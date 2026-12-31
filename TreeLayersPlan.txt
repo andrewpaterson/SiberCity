@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31. Steps 1 to 20 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings, the grass on the ground and the banks'. So is 22,
-every tree younger and in three sizes. 21, two more trees, is being built
-Next: step 21, then three small faults: the dying barberry's few leaves, the dying privet and hibiscus hedges that repeat, and the yellow specks on the largest willow's trunk
+Status: in progress 2027-01-01. Steps 1 to 22 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings, the grass on the ground and the banks',
+two more trees for Gauteng, and every tree younger and in three sizes
+Next: three small faults: the dying barberry's few leaves, the dying privet and hibiscus hedges that repeat, and the yellow specks on the largest willow's trunk
 Waiting on the user: nothing
 
 SiberCity: trees in layers that blow in the wind
@@ -147,12 +147,15 @@ them. What's below has one picture and stands still. With no wind each must be a
      blades of grass 0.1 to 0.4 ms. The trees' 0.7 ms was with 8 threads, so that's about 0.5 to 1.3 ms of a frame, and the grass is a small part of it. The PC was busy with other work,
      so it's likely less.
 
-Two more trees (planned 2026-12-31)
+Two more trees (planned 2026-12-31, BUILT 2027-01-01)
 
-21. The Chinese hackberry and the karee, which Johannesburg has and a city in Gauteng (MakeCity's --place) doesn't yet. They came from PixelLabList.txt.
-   - TreeBuilder draws each in layers, in 5 stages and 4 turns, and PaintCity's TreePainter and TreeShaper give it its tones, clumps and outlines, as in
-     steps 11 and 12. ProceduralLib has both species, and they go in CityTrees' list for the place. They sway from the start.
-   - Whether either is a pavement tree too goes by the same count of Johannesburg's trees that the others came from.
+21. The Chinese hackberry and the karee, which Johannesburg has and a city in Gauteng (MakeCity's --place) didn't. They came from PixelLabList.txt. BUILT 1 January 2027.
+   - They're drawn as every tree is since step 22: young, with large leaves, in 5 stages, 4 turns and three sizes, painted and outlined by PaintCity. They sway.
+   - The hackberry is a wide green dome on a grey trunk. The karee is lower, round and olive green, on a dark trunk.
+   - Both are pavement trees too. Johannesburg's streets had 6 hackberries and 11 karees counted, and the stinkwood and the hook thorn are pavement trees with 5 each.
+   - Which tree grows where was picked by a chance from 0 to 99. That's fewer than the 116 now counted on streets, so the last of the kinds, the karee with them, would never have been picked.
+     The chance is 100 times finer now (CH_PlaceTree and CH_PlaceStreetTree), so a city in Gauteng has its trees in other places than before. No other city is changed.
+   - ~/tmp/tree-builder/Two has pictures of them.
 
 Younger trees in three sizes (planned and BUILT 2026-12-31)
 

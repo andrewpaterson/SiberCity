@@ -39,6 +39,7 @@ static const SPlantRamp	gsOakWood = {6, {0x160c09, 0x2a1710, 0x412718, 0x5a3924,
 static const SPlantRamp	gsPineWood = {6, {0x24120c, 0x44241a, 0x673a28, 0x8a5438, 0xac7450, 0xc8966e}};
 static const SPlantRamp	gsPlaneWood = {6, {0x2c2c30, 0x4c4c50, 0x72727a, 0x9a9a9e, 0xbebeba, 0xdedccc}};
 static const SPlantRamp	gsStinkWood = {6, {0x2b2627, 0x494142, 0x6d6462, 0x948a82, 0xb9ae9f, 0xd8cfbd}};
+static const SPlantRamp	gsHackberryWood = {6, {0x262322, 0x423c3a, 0x645c58, 0x88807a, 0xaaa197, 0xc8bfb2}};
 static const SPlantRamp	gsWillowWood = {6, {0x16161e, 0x2a2a34, 0x42404a, 0x5c5860, 0x7a7478, 0x98928e}};
 static const SPlantRamp	gsBirchLush = {7, {0x0b2a12, 0x15431a, 0x26631d, 0x47861f, 0x78ab35, 0xa9cc4e, 0xd8e87a}};
 static const SPlantRamp	gsBirchWell = {7, {0x16301a, 0x284a20, 0x446726, 0x66852f, 0x90a644, 0xb9c45f, 0xdcdc88}};
@@ -82,6 +83,10 @@ static const SPlantRamp	gsLillyPillyWell = {6, {0x222820, 0x373e26, 0x50582f, 0x
 static const SPlantRamp	gsLaurelLush = {6, {0x16271f, 0x243c2b, 0x385539, 0x536f49, 0x76905e, 0xa2b47e}};
 static const SPlantRamp	gsLaurelWell = {6, {0x202c22, 0x34432f, 0x4b5a3c, 0x67744c, 0x879060, 0xabaf80}};
 static const SPlantRamp	gsLaurelThin = {5, {0x2c3226, 0x474c34, 0x646843, 0x838556, 0xa5a271}};
+static const SPlantRamp	gsHackberryLush = {6, {0x0e2c16, 0x173f1e, 0x245726, 0x387032, 0x568c40, 0x84b05a}};
+static const SPlantRamp	gsHackberryWell = {6, {0x1a2e1b, 0x294322, 0x3f5c2c, 0x597639, 0x7a934a, 0xa1b068}};
+static const SPlantRamp	gsKareeLush = {6, {0x182a16, 0x273e1e, 0x3b5629, 0x547036, 0x748e46, 0xa0b264}};
+static const SPlantRamp	gsKareeWell = {6, {0x232d1c, 0x374224, 0x505c30, 0x6c763e, 0x8c9250, 0xb2b26e}};
 static const SPlantRamp	gsBoxLush = {6, {0x0a2012, 0x12301a, 0x1e4a24, 0x306a30, 0x4a8a3c, 0x78ac54}};
 static const SPlantRamp	gsBoxWell = {6, {0x182a1a, 0x283f24, 0x3f5a2c, 0x5d7838, 0x7d9648, 0xa2b064}};
 static const SPlantRamp	gsPrivetLush = {6, {0x0c241c, 0x143828, 0x205638, 0x34764a, 0x549660, 0x84b880}};
@@ -196,6 +201,10 @@ static const SGrownTree	gasGrownTrees[] =
 		{{&gsLillyPillyLush, &gsLillyPillyWell, &gsHookThornThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
 	{"laurel", "--kind bay --seed 3 --thickness 1.35 --leaf-years 4 --leaf-size 2.4", {&gsLarge, &gsLarger, &gsLargest}, {4, 5, 6}, 72, true, 6, 5, .3,
 		{{&gsLaurelLush, &gsLaurelWell, &gsLaurelThin, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"hackberry", "--kind chinese-hackberry --seed 11 --thickness 1.5 --leaf-size 2", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 112, false, 6, 5, .3,
+		{{&gsHackberryLush, &gsHackberryWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsHackberryWood, &gsHackberryWood, NULL, NULL, PY_Thin, false}},
+	{"karee", "--kind karee --seed 4 --branch-angle 52 --rise 0.02 --thickness 1.6 --leaf-size 3.2 --leaf-droop 1.8", {&gsLarge, &gsLarger, &gsLargest}, {7, 9, 11}, 84, false, 6, 5, .3,
+		{{&gsKareeLush, &gsKareeWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Thin, false}},
 	{"oak", "--kind oak --seed 15 --thickness 1.5 --leaf-size 2.2", {&gsLarge, &gsLarger, &gsLargest}, {7, 9, 11}, 126, false, 6, 5, .3,
 		{{&gsOakLush, &gsOakWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsOakWood, &gsDead, NULL, NULL, PY_Dying, false}},
 	{"oak 2", "--kind oak --seed 21 --thickness 1.44 --leaf-size 2.19", {&gsLarge, &gsLarger, &gsLargest}, {6, 8, 10}, 111, false, 6, 5, .3,
@@ -226,6 +235,10 @@ static const SGrownTree	gasGrownTrees[] =
 		{{&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}, &gsPlaneWood, &gsDead, NULL, NULL, PY_Dying, false}},
 	{"street stinkwood", "--kind white-stinkwood --seed 11 --thickness 1.98 --leaf-size 2.28", {&gsStreet}, {5}, 60, false, 6, 5, .3,
 		{{&gsStinkwoodLush, &gsStinkwoodWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsStinkWood, &gsStinkWood, NULL, NULL, PY_Dying, false}},
+	{"street hackberry", "--kind chinese-hackberry --seed 9 --branch-angle 45 --thickness 1.98 --leaf-size 2.2", {&gsStreet}, {6}, 62, false, 6, 5, .3,
+		{{&gsHackberryLush, &gsHackberryWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsHackberryWood, &gsHackberryWood, NULL, NULL, PY_Thin, false}},
+	{"street karee", "--kind karee --seed 20 --trunk 0.55 --branch-angle 36 --rise 0.05 --thickness 2 --leaf-size 3 --leaf-droop 1.6", {&gsStreet}, {6}, 66, false, 6, 5, .3,
+		{{&gsKareeLush, &gsKareeWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Thin, false}},
 	{"plumbago shrub", "--kind plumbago --seed 5 --thickness 1 --leaf-size 2 --flower-size 0.8", {&gsShrub}, {4}, 36, true, 6, 0, .12,
 		{{&gsPlumbagoLush, &gsPlumbagoWell, &gsSage, &gsStraw}, {&gsPlumbagoFlowersLush, &gsPlumbagoFlowersLush, &gsPlumbagoFlowersLush, NULL}, &gsBrown, &gsBrown, IsBlue, NULL, PY_Dying, false}},
 	{"num num shrub", "--kind num-num --seed 8 --thickness 1 --leaves 4 --leaf-years 3 --leaf-size 2.4 --flower-size 1.8", {&gsShrub}, {5}, 32, true, 6, 0, .12,

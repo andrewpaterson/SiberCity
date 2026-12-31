@@ -34,7 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_SEEN		40		//How different, of 255, any of a pixel's colours has to be.
 #define SWAYS_MEAN		40		//Moments, a quarter of a second apart.
 #define SWAYS_LAYERS	TEST_PICTURES _FS_ SWAY_FOLDER
-#define SWAYS_TREES		60
+#define SWAYS_TREES		68
 #define SWAYS_SHRUBS	5
 #define SWAYS_HEALTHS	5
 #define SWAYS_LAYERED	((SWAYS_TREES + SWAYS_SHRUBS) * SWAYS_HEALTHS)

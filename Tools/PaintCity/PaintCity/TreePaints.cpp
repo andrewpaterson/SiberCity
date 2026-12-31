@@ -64,6 +64,10 @@ static const STreeLeaves	gsLillyPillyWell = {{0x282f22, 0x444b2a, 0x696f3a, 0x90
 static const STreeLeaves	gsLaurelLush = {{0x1a2d23, 0x2e4832, 0x506c47, 0x7a9461}, 0x90a671};
 static const STreeLeaves	gsLaurelWell = {{0x263326, 0x404e36, 0x64714a, 0x8b9363}, 0x9da373};
 static const STreeLeaves	gsLaurelThin = {{0x323829, 0x565a3c, 0x7a7f51, 0x9d9a6a}, 0xada97a};
+static const STreeLeaves	gsHackberryLush = {{0x113219, 0x1f4f23, 0x346b30, 0x568c40}, 0x6e9f4e};
+static const STreeLeaves	gsHackberryWell = {{0x1f351d, 0x375328, 0x547136, 0x7a934a}, 0x8fa25a};
+static const STreeLeaves	gsKareeLush = {{0x1d3119, 0x344e25, 0x4f6b33, 0x748e46}, 0x8ba156};
+static const STreeLeaves	gsKareeWell = {{0x2a341f, 0x47532c, 0x66713b, 0x8c9250}, 0xa0a360};
 
 static const STreeFlowers	gsCherryFlowersLush = {{0x5a1c3c, 0x8c305c, 0xb84a7c, 0xd86c9a, 0xec96b8, 0xf8c2d4}, {{0x5f2744, 0xa94171, 0xd26594, 0xec96b8}, 0xefa7b9}};
 static const STreeFlowers	gsCherryFlowersWell = {{0x552440, 0x80385e, 0xa8547c, 0xc8769a, 0xdc9cb6, 0xecc4d0}, {{0x582d47, 0x9a4a72, 0xc26f94, 0xdc9cb6}, 0xe2acb7}};
@@ -78,6 +82,7 @@ static const STreeWood	gsCherryWood = {{0x1c1014, 0x34202a, 0x4e343a, 0x6a4a4c, 
 static const STreeWood	gsWillowWood = {{0x16161e, 0x2a2a34, 0x42404a, 0x5c5860, 0x7a7478, 0x98928e}, {0x2a2a34, 0x42404a, 0x5f5b62, 0x827c7e}, 0x16161e, {54, 78, 104}, TB_Furrows, 1};
 static const STreeWood	gsPineWood = {{0x24120c, 0x44241a, 0x673a28, 0x8a5438, 0xac7450, 0xc8966e}, {0x44241a, 0x673a28, 0x8d573a, 0xb37c58}, 0x24120c, {57, 83, 113}, TB_Patches, 1};
 static const STreeWood	gsStinkWood = {{0x2b2627, 0x494142, 0x6d6462, 0x948a82, 0xb9ae9f, 0xd8cfbd}, {0x494142, 0x6d6462, 0x988e85, 0xc1b6a6}, 0x2b2627, {85, 121, 158}, TB_Plain, 1};
+static const STreeWood	gsHackberryWood = {{0x262322, 0x423c3a, 0x645c58, 0x88807a, 0xaaa197, 0xc8bfb2}, {0x423c3a, 0x645c58, 0x8b837d, 0xb2a89e}, 0x262322, {77, 111, 146}, TB_Plain, 1};
 static const STreeWood	gsCanaryWood = {{0x26140f, 0x45241a, 0x6a3a28, 0x8f5438, 0xb0744e, 0xcc966c}, {0x45241a, 0x6a3a28, 0x92573a, 0xb77c56}, 0x26140f, {58, 85, 114}, TB_Patches, 1};
 static const STreeWood	gsJacarandaWood = {{0x1e1614, 0x362822, 0x503c30, 0x6c5442, 0x8a6e56, 0xa68a70}, {0x362822, 0x503c30, 0x6f5744, 0x91755c}, 0x1e1614, {54, 77, 102}, TB_Furrows, 1};
 static const STreeWood	gsBrown = {{0x1c1416, 0x33262a, 0x4c3a38, 0x69524a, 0x8a6f60, 0xa68c78}, {0x33262a, 0x4c3a38, 0x6c554c, 0x917666}, 0x1c1416, {53, 76, 103}, TB_Furrows, 1};
@@ -95,6 +100,8 @@ static const STreePaint	gasTreePaints[] =
 	{"viburnum", &gsBrown, TL_Pointed, 3, 5, 15.3, false, .30, {&gsViburnumLush, &gsViburnumWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
 	{"lilly pilly", &gsBrown, TL_Pointed, 3, 5, 15.3, false, .30, {&gsLillyPillyLush, &gsLillyPillyWell, &gsHookThornThin, &gsStraw}, {NULL, NULL, NULL, NULL}},
 	{"laurel", &gsBrown, TL_Pointed, 3, 5, 15.3, false, .30, {&gsLaurelLush, &gsLaurelWell, &gsLaurelThin, &gsStraw}, {NULL, NULL, NULL, NULL}},
+	{"hackberry", &gsHackberryWood, TL_Pointed, 3, 5, 18, false, .30, {&gsHackberryLush, &gsHackberryWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
+	{"karee", &gsBrown, TL_Hanging, 2, 5, 15.3, false, .30, {&gsKareeLush, &gsKareeWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
 	{"oak", &gsOakWood, TL_Pointed, 3, 5, 18, false, .30, {&gsOakLush, &gsOakWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}},
 	{"oak 2", &gsOakWood, TL_Pointed, 3, 5, 18, false, .30, {&gsOak2Lush, &gsOak2Well, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}},
 	{"plane", &gsPlaneWood, TL_Pointed, 4, 6, 18, false, .30, {&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}},
@@ -110,6 +117,8 @@ static const STreePaint	gasTreePaints[] =
 	{"street jacaranda", &gsJacarandaWood, TL_Pointed, 2, 4, 13, false, .30, {&gsJacarandaLush, &gsJacarandaLush, &gsJacarandaThin, &gsStraw}, {&gsJacarandaFlowersLush, &gsJacarandaFlowersLush, &gsJacarandaFlowersThin, NULL}},
 	{"street plane", &gsPlaneWood, TL_Pointed, 3, 5, 13, false, .30, {&gsPlaneLush, &gsPlaneWell, &gsSage, &gsRust}, {NULL, NULL, NULL, NULL}},
 	{"street stinkwood", &gsStinkWood, TL_Pointed, 3, 4, 13, false, .30, {&gsStinkwoodLush, &gsStinkwoodWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
+	{"street hackberry", &gsHackberryWood, TL_Pointed, 3, 4, 13, false, .30, {&gsHackberryLush, &gsHackberryWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
+	{"street karee", &gsBrown, TL_Hanging, 2, 4, 13, false, .30, {&gsKareeLush, &gsKareeWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}},
 };
 
 

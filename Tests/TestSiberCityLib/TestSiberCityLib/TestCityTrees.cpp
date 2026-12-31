@@ -82,6 +82,8 @@ enum EGautengTree
 	GTR_Viburnum,
 	GTR_LillyPilly,
 	GTR_Laurel,
+	GTR_Hackberry,
+	GTR_Karee,
 
 	GTR_NumTrees,
 };
@@ -109,6 +111,8 @@ static const SGautengTree	gasGautengTrees[GTR_NumTrees] =
 	{PR_ViburnumLush, 3, PR_Max},
 	{PR_LillyPillyLush, 3, PR_Max},
 	{PR_LaurelLush, 3, PR_Max},
+	{PR_HackberryLush, 3, PR_StreetHackberryLush},
+	{PR_KareeLush, 3, PR_StreetKareeLush},
 };
 
 
@@ -145,11 +149,12 @@ static void CountGautengTrees(CCityTrees* pcTrees, EPlantGround eGround, int32* 
 //////////////////////////////////////////////////////////////////////////
 //
 // Gauteng's trees are those counted there, on the ground they were counted
-// on.  More than half its parks' are Canary Island pines, with some of most
-// others.  Most of its gardens' are viburnums, lilly pillies and laurels, then
-// stinkwoods and jacarandas, with a cherry or a ginkgo seldom.  Its reserves
-// have only the two that grow wild, and about as many of each.  Most of its
-// streets' are jacarandas, then planes, with a few of the wild two.
+// on.  More than half its parks' are Canary Island pines and hackberries,
+// with some of most others.  Most of its gardens' are viburnums, lilly
+// pillies and laurels, then stinkwoods, hackberries and jacarandas, with a
+// cherry or a ginkgo seldom.  Its reserves have the two that grow wild, about
+// as many of each, and a few hackberries and karees.  Most of its streets'
+// are jacarandas, then planes and karees, with a few of three others.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesGauteng(void)
@@ -161,7 +166,10 @@ static void TestCityTreesGauteng(void)
 	AssertTrue(cTrees.HasPlace());
 
 	CountGautengTrees(&cTrees, PGR_Park, aiTrees);
-	AssertTrue(aiTrees[GTR_CanaryPine] > TREES_CHANCES / 2);
+	AssertTrue(aiTrees[GTR_CanaryPine] + aiTrees[GTR_Hackberry] > TREES_CHANCES / 2);
+	AssertTrue(aiTrees[GTR_CanaryPine] > aiTrees[GTR_Hackberry]);
+	AssertTrue(aiTrees[GTR_Hackberry] > aiTrees[GTR_Karee]);
+	AssertTrue(aiTrees[GTR_Karee] > aiTrees[GTR_Oak]);
 	AssertTrue(aiTrees[GTR_Oak] > aiTrees[GTR_HookThorn]);
 	AssertTrue(aiTrees[GTR_Viburnum] > aiTrees[GTR_HookThorn]);
 	AssertTrue(aiTrees[GTR_Stinkwood] > aiTrees[GTR_HookThorn]);
@@ -176,18 +184,25 @@ static void TestCityTreesGauteng(void)
 	AssertTrue(aiTrees[GTR_LillyPilly] > aiTrees[GTR_Stinkwood]);
 	AssertTrue(aiTrees[GTR_Laurel] > aiTrees[GTR_Stinkwood]);
 	AssertTrue(aiTrees[GTR_Stinkwood] > aiTrees[GTR_Jacaranda]);
+	AssertTrue(aiTrees[GTR_Hackberry] > aiTrees[GTR_Jacaranda]);
+	AssertTrue(aiTrees[GTR_Karee] > 0);
 	AssertTrue(aiTrees[GTR_Jacaranda] > aiTrees[GTR_Cherry] * 3);
 	AssertTrue(aiTrees[GTR_Cherry] > 0);
 	AssertTrue(aiTrees[GTR_Ginkgo] > 0);
 	AssertInt(0, aiTrees[GTR_Plane] + aiTrees[GTR_Oak] + aiTrees[GTR_HookThorn] + aiTrees[GTR_CanaryPine]);
 
 	CountGautengTrees(&cTrees, PGR_Reserve, aiTrees);
-	AssertInt(TREES_CHANCES, aiTrees[GTR_Stinkwood] + aiTrees[GTR_HookThorn]);
+	AssertInt(TREES_CHANCES, aiTrees[GTR_Stinkwood] + aiTrees[GTR_HookThorn] + aiTrees[GTR_Hackberry] + aiTrees[GTR_Karee]);
+	AssertTrue(aiTrees[GTR_Hackberry] > 0);
+	AssertTrue(aiTrees[GTR_Karee] > aiTrees[GTR_Hackberry]);
 	AssertTrue(aiTrees[GTR_Stinkwood] > TREES_CHANCES / 3);
 	AssertTrue(aiTrees[GTR_HookThorn] > TREES_CHANCES / 3);
 
 	CountGautengTrees(&cTrees, PGR_Street, aiTrees);
 	AssertTrue(aiTrees[GTR_Jacaranda] > aiTrees[GTR_Plane]);
+	AssertTrue(aiTrees[GTR_Plane] > aiTrees[GTR_Karee]);
+	AssertTrue(aiTrees[GTR_Karee] > aiTrees[GTR_Hackberry]);
+	AssertTrue(aiTrees[GTR_Hackberry] > 0);
 	AssertTrue(aiTrees[GTR_Plane] > aiTrees[GTR_Stinkwood]);
 	AssertTrue(aiTrees[GTR_Plane] > aiTrees[GTR_HookThorn]);
 	AssertTrue(aiTrees[GTR_Stinkwood] > 0);
@@ -257,9 +272,9 @@ static void TestCityTreesCity(void)
 	CCity		cGauteng;
 
 	cAnywhere.Init();
-	MakeCity(&cAnywhere, 3, 192, 160);
+	MakeCity(&cAnywhere, 10, 192, 160);
 	cGauteng.Init();
-	MakeCity(&cGauteng, 3, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
+	MakeCity(&cGauteng, 10, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
 	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
 	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush, 6 * TREE_PROPS) + CountTreesOf(&cGauteng, PR_WillowLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush, 6 * TREE_PROPS) > 0);
@@ -269,6 +284,9 @@ static void TestCityTreesCity(void)
 	AssertTrue(CountTreesOf(&cGauteng, PR_StinkwoodLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_HookThornLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_CanaryPineLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_HackberryLush) > 0);
+	AssertTrue(CountTreesOf(&cGauteng, PR_KareeLush) > 0);
+	AssertInt(0, CountTreesOf(&cAnywhere, PR_HackberryLush) + CountTreesOf(&cAnywhere, PR_KareeLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush, TREE_PROPS) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush2, TREE_PROPS) > 0);
@@ -332,7 +350,7 @@ static void TestCityTreesPlanters(void)
 	AssertInt(PR_Max, GetPlantHolder(PR_PlaneLush));
 	AssertInt(PR_Max, GetPlantHolder(PR_TreePit));
 	AssertInt(PR_Planter, GetPlantHolder(PR_BoxShrubLush));
-	for (uiProp = PR_StreetPlaneLush; uiProp <= PR_StreetHookThornDead; uiProp++)
+	for (uiProp = PR_StreetPlaneLush; uiProp <= PR_StreetKareeDead; uiProp++)
 	{
 		AssertInt(((uiProp >= PR_StreetGinkgoLush) && (uiProp <= PR_StreetCherryDead)) ? PR_Planter : PR_TreePit, GetPlantHolder(uiProp));
 		MakePropCells(uiProp, asLevels);

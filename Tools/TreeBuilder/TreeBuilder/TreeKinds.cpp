@@ -27,7 +27,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "TreeKinds.h"
 
 
-#define CITY_TREE_KINDS		15
+#define CITY_TREE_KINDS		17
 #define TREE_KIND_TURNED	0.7f	//How far a dying species' leaves are turned to straw.
 #define CHERRY_PETAL	{{226, 142, 176}, {188, 92, 132}, 0.2f}, {134, 92, 84}
 
@@ -50,6 +50,8 @@ static const STreeColours	gasCityColours[CITY_TREE_KINDS] =
 	{{{44, 84, 32}, {108, 136, 70}, 0.4f}, {138, 116, 84}, CHERRY_PETAL},
 	{{{58, 88, 38}, {130, 122, 74}, 0.35f}, {138, 116, 84}, CHERRY_PETAL},
 	{{{62, 92, 44}, {122, 140, 82}, 0.3f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{58, 100, 44}, {124, 150, 82}, 0.35f}, {138, 116, 84}, CHERRY_PETAL},
+	{{{82, 108, 50}, {134, 150, 86}, 0.25f}, {138, 116, 84}, CHERRY_PETAL},
 };
 
 
@@ -72,6 +74,8 @@ static const STreeKind		gasTreeKinds[] =
 	{"sweet-viburnum",	"Sweet viburnum",		PGN_Tree,	10, 7, 8.0f, 6.4f, &gasCityColours[12]},
 	{"lilly-pilly",		"Magenta lilly pilly",	PGN_Tree,	12, 2, 12.0f, 5.6f, &gasCityColours[13]},
 	{"bay",				"Bay laurel",			PGN_Tree,	11, 1, 10.5f, 5.8f, &gasCityColours[14]},
+	{"chinese-hackberry",	"Chinese hackberry",	PGN_Tree,	22, 1, 16.5f, 7.6f, &gasCityColours[15]},
+	{"karee",			"Karee",				PGN_Tree,	22, 1, 12.5f, 7.6f, &gasCityColours[16]},
 	{"fir",				"Fir",					PGN_Tree,	23, 1, 21.8f, 7.0f, NULL},
 	{"box",				"Box",					PGN_Tree,	10, 2, 8.0f, 7.4f, NULL},
 	{"baobab",			"Baobab",				PGN_Tree,	18, 3, 21.0f, 7.6f, NULL},
@@ -119,8 +123,6 @@ static const STreeKind		gasTreeKinds[] =
 	{"bluegrass",		"Kentucky bluegrass",	PGN_Plant,	0, 1, 6.0f, 7.6f, NULL},
 	{"bermuda-grass",	"Bermuda grass",		PGN_Plant,	0, 1, 9.0f, 7.6f, NULL},
 	{"st-augustine",		"St Augustine grass",	PGN_Plant,	0, 1, 7.0f, 7.6f, NULL},
-	{"chinese-hackberry",	"Chinese hackberry",	PGN_Tree,	22, 1, 18.0f, 7.6f, NULL},
-	{"karee",			"Karee",				PGN_Tree,	22, 1, 15.0f, 7.6f, NULL},
 	{"wild-olive",		"Wild olive",			PGN_Tree,	22, 1, 15.0f, 7.6f, NULL},
 	{"ankle-thorn",		"Ankle thorn",			PGN_Tree,	22, 1, 19.0f, 7.6f, NULL},
 	{"red-ironbark",		"Red ironbark",			PGN_Tree,	26, 1, 21.8f, 7.6f, NULL},
