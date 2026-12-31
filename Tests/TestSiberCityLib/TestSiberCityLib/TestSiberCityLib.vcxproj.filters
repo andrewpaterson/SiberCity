@@ -285,6 +285,9 @@
     <ClCompile Include="TestCityMeals.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityOnCall.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityOutdoors.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

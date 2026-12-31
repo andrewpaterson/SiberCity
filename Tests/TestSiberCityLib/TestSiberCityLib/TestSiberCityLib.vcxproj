@@ -149,6 +149,7 @@
     <ClCompile Include="TestCityLosing.cpp" />
     <ClCompile Include="TestCityRoadside.cpp" />
     <ClCompile Include="TestCityMeals.cpp" />
+    <ClCompile Include="TestCityOnCall.cpp" />
     <ClCompile Include="TestCityOutdoors.cpp" />
     <ClCompile Include="TestCityRunning.cpp" />
     <ClCompile Include="TestCityAppointments.cpp" />

@@ -924,6 +924,9 @@
     <ClCompile Include="CityOutdoors.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
+    <ClCompile Include="CityOnCall.cpp">
+      <Filter>Source\Behaviour</Filter>
+    </ClCompile>
     <ClCompile Include="CityWayTimes.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
@@ -1864,6 +1867,9 @@
     </ClInclude>
     <ClInclude Include="CityOutdoors.h">
       <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
+    <ClInclude Include="CityOnCall.h">
+      <Filter>Source\Behaviour</Filter>
     </ClInclude>
     <ClInclude Include="CityWayTimes.h">
       <Filter>Source\Behaviour\Life</Filter>

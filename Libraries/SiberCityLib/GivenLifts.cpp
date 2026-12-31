@@ -296,7 +296,7 @@ bool CGivenLifts::IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask
 {
 	SParkingPlace*	psPlace;
 
-	if ((uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != uiTask) || mpcPeople->IsGoing(uiDriver) || !mpcPeople->GetWork()->IsAtPost(uiDriver) || (mpcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !mpcPeople->GetWork()->IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
+	if ((uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != uiTask) || !mpcPeople->GetOnCall()->IsWaiting(uiDriver) || (mpcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !mpcPeople->GetWork()->IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
 	{
 		return false;
 	}
