@@ -369,15 +369,13 @@ uint16 CCityBehaviour::FindCarToBorrow(uint16 uiHousehold)
 	uint16			uiWho;
 	uint16			uiTheirs;
 	uint16			uiVehicle;
-	uint8			uiTie;
 	int32			i;
 
 	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
+		for (psTie = mpTies->GetFirst(uiWho); psTie != NULL; psTie = mpTies->GetNext(uiWho, psTie))
 		{
-			psTie = mpTies->Get(uiWho, uiTie);
-			uiTheirs = (psTie->uiWho != BEHAVIOUR_NONE) ? GetPerson(psTie->uiWho)->uiHousehold : (uint16)BEHAVIOUR_NONE;
+			uiTheirs = GetPerson(psTie->uiWho)->uiHousehold;
 			if ((uiTheirs == BEHAVIOUR_NONE) || (uiTheirs == uiHousehold) || (GetCreature(psTie->uiWho)->uiAge < CAG_Grown) || (mpTies->GetFeeling(psTie->uiWho, uiWho) < CAR_LEND_LIKED))
 			{
 				continue;

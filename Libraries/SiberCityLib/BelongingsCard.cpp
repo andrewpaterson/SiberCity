@@ -145,16 +145,10 @@ void CBelongingsCard::FindPeople(CCityBehaviour* pcPeople)
 {
 	SCreatureTie*	psTie;
 	SKnownPerson	sKnown;
-	uint8			uiTie;
 	size			ui;
 
-	for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
+	for (psTie = pcPeople->GetTies()->GetFirst(uiWho); psTie != NULL; psTie = pcPeople->GetTies()->GetNext(uiWho, psTie))
 	{
-		psTie = pcPeople->GetTies()->Get(uiWho, uiTie);
-		if (psTie->uiWho == BEHAVIOUR_NONE)
-		{
-			continue;
-		}
 		sKnown.uiWho = psTie->uiWho;
 		sKnown.iFeeling = psTie->iFeeling;
 		sKnown.szTie = ((psTie->uiKind == PTI_Friend) && (psTie->iFeeling >= CARD_CLOSE)) ? "Close friend" : GetTiePhrase(psTie->uiKind);
