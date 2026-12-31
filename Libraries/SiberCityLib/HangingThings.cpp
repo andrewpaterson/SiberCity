@@ -294,7 +294,7 @@ float32 CHangingCutter::GetLineMiddle(float32 fAlong)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsDark(ARGB32 sPixel) { return (int32)((sPixel >> 16) & 0xff) + (int32)((sPixel >> 8) & 0xff) + (int32)(sPixel & 0xff) <= HANGING_DARK; }
+static bool IsDark(ARGB32 sPixel) { return GetLightness(sPixel) <= HANGING_DARK; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -361,7 +361,6 @@ bool CHangingCutter::IsPole(int32 x, int32 y)
 	SFloat32Vec2		sFoot;
 	ARGB32				sPixel;
 	ARGB32				sPole;
-	int32				iUnlike;
 	size				ui;
 
 	for (ui = 0; ui < muiParts; ui++)
@@ -374,9 +373,7 @@ bool CHangingCutter::IsPole(int32 x, int32 y)
 			{
 				sPixel = mpcPicture->Get(x, y);
 				sPole = mpcPicture->Get(x, (int32)sFoot.y);
-				iUnlike = abs((int32)((sPixel >> 16) & 0xff) - (int32)((sPole >> 16) & 0xff)) + abs((int32)((sPixel >> 8) & 0xff) - (int32)((sPole >> 8) & 0xff)) +
-					abs((int32)(sPixel & 0xff) - (int32)(sPole & 0xff));
-				if ((sPole != COLOUR_CLEAR) && (iUnlike <= HANGING_POLE_LIKE))
+				if ((sPole != COLOUR_CLEAR) && (GetUnlikeness(sPixel, sPole) <= HANGING_POLE_LIKE))
 				{
 					return true;
 				}

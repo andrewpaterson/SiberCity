@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31. Steps 1 to 15 are built: the trees, and weeds and reeds. Steps 16 to 20, the other small plants and grass, are planned
+Status: in progress 2026-12-31. Steps 1 to 15 are built: the trees, and weeds and reeds. Steps 16 to 20, the other small plants and grass, and 21, two more trees, are planned
 Next: step 16, the small shrubs, once the user has seen the films of the weeds and reeds
-Waiting on the user: a look at films 24 to 26 in ~/tmp/sibercity-animation, and a go-ahead for step 16. Later, which way the grass moves, after step 18's film
+Waiting on the user: a look at films 24, 26 and 27 in ~/tmp/sibercity-animation, and a go-ahead for step 16. Later, which way the grass moves, after step 18's film
 
 SiberCity: trees in layers that blow in the wind
 ================================================
@@ -80,8 +80,10 @@ them. What's below has one picture and stands still. With no wind each must be a
    - A clump of reeds takes 421,000 instructions a frame. It was 750,000 until what's only for a tree's dark edges was left out for the rest.
    - 23 to 53 of them add 0.4 to 0.9 ms to a frame with 8 threads. That's from a PC that was busy with other work, so it's likely less.
 15. Weeds, tall weeds and the reeds in ponds. A film is shown to the user before step 16.
-   BUILT 2026-12-31. The films are 24 to 26 in ~/tmp/sibercity-animation.
+   BUILT 2026-12-31. The films are 24 to 27 in ~/tmp/sibercity-animation, where 27 takes the place of 25.
    - A clump of reeds bends from one row, the average of where its stalks come up. With a row for each stalk, those a pixel wide broke into dashes.
+   - A tall weed is cut in two down its middle, as the user asked: it was too big to move as one. CPlantHalves finds the way down between its stems and
+     leaves, and nothing is cut across in any of its four pictures. Each half has its own lower and upper part, and the right one is slower and goes farther.
 16. The small shrubs: well, thin, dying and in flower, and the one in a planter. The dying one moves less.
    - They're tried with their own pictures first, in one part or two as in step 14, with their leaves shaking. A film is shown to the user.
    - If that looks like a cut-out that rocks, TreeBuilder draws them in about 4 layers, as it did the viburnum. Those are new pictures, to one scale with
@@ -102,6 +104,13 @@ them. What's below has one picture and stands still. With no wind each must be a
    what's grass. Steps and paths stay still. Then everything that sways is timed together, beside the trees' 0.7 ms of a
    frame.
 
+Two more trees (planned 2026-12-31)
+
+21. The Chinese hackberry and the karee, which Johannesburg has and a city in Gauteng (MakeCity's --place) doesn't yet. They came from PixelLabList.txt.
+   - TreeBuilder draws each in layers, in 5 stages and 4 turns, and PaintCity's TreePainter and TreeShaper give it its tones, clumps and outlines, as in
+     steps 11 and 12. ProceduralLib has both species, and they go in CityTrees' list for the place. They sway from the start.
+   - Whether either is a pavement tree too goes by the same count of Johannesburg's trees that the others came from.
+
 Decided
 -------
 - The trees are young ones, not grown ones made small, so that leaves and branches show (the user, 2026-12-29: the first were "going to be to big for
@@ -120,7 +129,8 @@ Decided
 - Long reeds are split into at least two, and so are bushes if they're large (the user, 2026-12-31). Reeds are split along their length and bushes side
   by side, which is how Claude read it.
 - Nothing is counted before it's built (the user, 2026-12-31).
-- A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29).
+- A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29). PixelLab isn't used for trees any more, new ones
+  included (the user, 2026-12-31).
 - They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).
 
 To decide

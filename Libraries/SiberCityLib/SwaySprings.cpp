@@ -53,6 +53,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANT_HIGH			8.0f		//A small plant this high, in fine cells, swings PLANT_SWINGS times a second.  A lower one's quicker.
 #define PLANT_SWINGS		1.1f
 #define PLANT_PART_SWINGS	0.72f		//An upper part's, of the lower one's: it comes after.
+#define PLANT_RIGHT_SWINGS	0.74f		//The right half's or side's, of the left one's, so that they're soon apart after a gust.
+#define PLANT_RIGHT_FAR		1.3f		//It also goes farther.
 #define PLANT_DAMPING		0.2f
 #define PLANT_FAR			0.26f		//How far a wind of 1 holds out a small plant's top, of how high it is.  Half of a long one is stiffer: it goes a quarter as far.
 #define PLANT_PART_FAR		0.8f		//The same for an upper part.
@@ -265,7 +267,7 @@ void CSwaySprings::MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How quick its parts are goes by the whole plant's height.  An upper part is slower than what it's on.
+// How quick its parts are goes by the whole plant's height.  An upper part is slower than what it's on, and a right half than the left one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer)
@@ -273,17 +275,20 @@ void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer)
 	float32	fLong;		//From where this part bends to its end.
 	float32	fSwings;
 	bool	bUpper;
+	bool	bRight;
 
 	bUpper = psLayer->sJoint.z > 0.0f;
+	bRight = psLayer->sMiddle.x > 0.0f;
 	fLong = psLayer->sMiddle.z - psLayer->sJoint.z;
 	psSpring->fTurn = (float32)psLayer->sPlace.iLayer * 2.4f + GetOwn();
-	fSwings = ONCE_ROUND * PLANT_SWINGS * sqrtf(PLANT_HIGH / fmaxf(1.0f, mpcView->GetHigh())) * (bUpper ? PLANT_PART_SWINGS : 1.0f) * (1.0f + 0.12f * sinf(psSpring->fTurn));
+	fSwings = ONCE_ROUND * PLANT_SWINGS * sqrtf(PLANT_HIGH / fmaxf(1.0f, mpcView->GetHigh())) * (bUpper ? PLANT_PART_SWINGS : 1.0f) * (bRight ? PLANT_RIGHT_SWINGS : 1.0f) *
+		(1.0f + 0.12f * sinf(psSpring->fTurn));
 	psSpring->fMass = 1.0f;
 	psSpring->fSpring = fSwings * fSwings;
 	psSpring->fDamping = 2.0f * PLANT_DAMPING * fSwings;
 	psSpring->fRiseSpring = psSpring->fSpring;
 	psSpring->fRiseDamping = psSpring->fDamping;
-	psSpring->fPush = (bUpper ? PLANT_PART_FAR : PLANT_FAR) * fLong * fLong / mpcView->GetHigh() * psSpring->fSpring;
+	psSpring->fPush = (bUpper ? PLANT_PART_FAR : PLANT_FAR) * (bRight ? PLANT_RIGHT_FAR : 1.0f) * fLong * fLong / mpcView->GetHigh() * psSpring->fSpring;
 	psSpring->fKeep = 1.0f;
 	psSpring->fFlutter = PLANT_FLUTTER * mpcView->GetHigh();
 	psSpring->fRipples = PLANT_RIPPLES;

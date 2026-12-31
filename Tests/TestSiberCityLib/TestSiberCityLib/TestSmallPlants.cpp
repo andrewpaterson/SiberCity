@@ -150,7 +150,8 @@ static SSwayCorner* GetTop(CSwayView* pcView, bool bRight)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's longer than a person is high has two springs, one over the other.  What isn't has one.
+// What's longer than a person is high has two springs, one over the other.  What isn't has one.  Each half of one in halves
+// has its own.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantParts(CPlantFixture* pcFixture)
@@ -167,7 +168,7 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			pcFixture->Cut(psPlant, uiTurn);
-			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : 2, pcFixture->mcView.NumLayers());
+			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : (psPlant->bHalves ? 4 : 2), pcFixture->mcView.NumLayers());
 			AssertInt(SWH_Plant, pcFixture->mcView.Get(0)->eHold);
 			if (pcFixture->mcView.NumLayers() > 1)
 			{
@@ -193,7 +194,7 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 //////////////////////////////////////////////////////////////////////////
 static void TestPlantSides(CPlantFixture* pcFixture)
 {
-	static const SSmallPlant	asBushes[] = {{PR_ShrubWell, true, false}, {PR_ShrubFlowers, true, false}};
+	static const SSmallPlant	asBushes[] = {{PR_ShrubWell, true, false, false}, {PR_ShrubFlowers, true, false, false}};
 	SSwayCorner*				psCorner;
 	int32						iBoth;
 	size						ui;
@@ -427,6 +428,153 @@ static void TestPlantUpperLater(CPlantFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of a layer's pixels aren't joined to its lowest rows, through others of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountLoose(SSwayLayer* psLayer)
+{
+	CArrayTemplate<int32>	aiJoined;
+	int32					iPainted;
+	int32					iAt;
+	int32					x;
+	int32					y;
+	int32					i;
+	size					ui;
+
+	iPainted = 0;
+	aiJoined.Init();
+	for (i = 0; i < (int32)psLayer->masPixels.NumElements(); i++)
+	{
+		if (*psLayer->masPixels.Get(i) != COLOUR_CLEAR)
+		{
+			iPainted++;
+			if (i / psLayer->sSize.x >= psLayer->sSize.y - 3)
+			{
+				aiJoined.Add(&i);
+				*psLayer->masPixels.Get(i) = COLOUR_CLEAR;
+			}
+		}
+	}
+	for (ui = 0; ui < aiJoined.NumElements(); ui++)
+	{
+		iAt = *aiJoined.Get(ui);
+		for (i = 0; i < 9; i++)
+		{
+			x = iAt % psLayer->sSize.x + i % 3 - 1;
+			y = iAt / psLayer->sSize.x + i / 3 - 1;
+			if ((x >= 0) && (y >= 0) && (x < psLayer->sSize.x) && (y < psLayer->sSize.y) && (*psLayer->masPixels.Get((size)y * psLayer->sSize.x + x) != COLOUR_CLEAR))
+			{
+				iAt = y * psLayer->sSize.x + x;
+				aiJoined.Add(&iAt);
+				*psLayer->masPixels.Get(iAt) = COLOUR_CLEAR;
+				iAt = *aiJoined.Get(ui);
+			}
+		}
+	}
+	iPainted -= (int32)aiJoined.NumElements();
+	aiJoined.Kill();
+	return iPainted;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The line between two halves goes between stems, however they lean, and doesn't take the top off one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlantLine(void)
+{
+	CColourPicture	cPicture;
+	CPlantHalves	cHalves;
+	int32			iWrong;
+	int32			x;
+	int32			y;
+
+	cPicture.Init(40, 50);
+	for (y = 0; y < 50; y++)
+	{
+		x = 10 + (49 - y) / 4;		//Two stems that lean to the right, 8 apart.
+		cPicture.Set(x, y, GetColour(0x708040));
+		cPicture.Set(x + 1, y, GetColour(0x708040));
+		cPicture.Set(x + 8, y, GetColour(0x708040));
+		cPicture.Set(x + 9, y, GetColour(0x708040));
+	}
+	cHalves.Init(&cPicture, 10, 0, 32, 50);
+	iWrong = 0;
+	for (y = 0; y < 50; y++)
+	{
+		x = 10 + (49 - y) / 4;
+		iWrong += (cHalves.IsRight(x, y) || cHalves.IsRight(x + 1, y) || !cHalves.IsRight(x + 8, y) || !cHalves.IsRight(x + 9, y)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	cHalves.Kill();
+	cPicture.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tall weed's halves are each a good part of it with nothing cut off, and their tops don't move together.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlantHalves(CPlantFixture* pcFixture)
+{
+	CSwaySprings	cSprings;
+	CLateWind		cWind;
+	SSwayCorner		sTop;
+	SFloat32Vec3	sApart;
+	float32			fMost;
+	float32			fAll;
+	int32			aiPainted[2];
+	int32			iMoment;
+	int32			i;
+	size			ui;
+	uint8			uiTurn;
+
+	AssertInt(PR_TallWeeds, GetSmallPlant(1)->uiProp);
+	AssertTrue(GetSmallPlant(1)->bHalves);
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		pcFixture->Cut(GetSmallPlant(1), uiTurn);
+		AssertInt(4, pcFixture->mcView.NumLayers());
+		AssertTrue(pcFixture->mcView.Get(0)->sMiddle.x < pcFixture->mcView.Get(2)->sMiddle.x);
+
+		sTop = *GetTop(&pcFixture->mcView, false);
+		cWind.Init(3.0f, 2.0f, 0);
+		cSprings.Init(&pcFixture->mcView, SInt32Vec3(80 + uiTurn * 8, 80, 16), false);
+		fMost = 0.0f;
+		fAll = 0.0f;
+		for (iMoment = 0; iMoment < PLANTS_MOMENTS; iMoment++)
+		{
+			cSprings.MoveTo(&cWind, PLANTS_LATER + iMoment * 50);
+			sApart = cSprings.GetMoved(0, &sTop);
+			sApart -= cSprings.GetMoved(2, &sTop);
+			fMost = fmaxf(fMost, sApart.Magnitude());
+			fAll += sApart.Magnitude() / PLANTS_MOMENTS;
+		}
+		AssertTrue(fMost > 0.8f);
+		AssertTrue(fAll > 0.3f);
+		cSprings.Kill();
+
+		for (i = 0; i < 2; i++)
+		{
+			AssertInt(SWH_Plant, pcFixture->mcView.Get(i * 2)->eHold);
+			AssertInt(SWH_PlantPart, pcFixture->mcView.Get(i * 2 + 1)->eHold);
+			aiPainted[i] = 0;
+			for (ui = 0; ui < pcFixture->mcView.Get(i * 2)->masPixels.NumElements(); ui++)
+			{
+				aiPainted[i] += (*pcFixture->mcView.Get(i * 2)->masPixels.Get(ui) != COLOUR_CLEAR) ? 1 : 0;
+			}
+			AssertInt(0, CountLoose(pcFixture->mcView.Get(i * 2)));
+		}
+		AssertTrue((aiPainted[0] > aiPainted[1] / 2) && (aiPainted[1] > aiPainted[0] / 2));
+		pcFixture->Drop();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The game cell that the most weeds are round.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -541,6 +689,8 @@ void TestSmallPlants(void)
 	cFixture.Init();
 	TestPlantParts(&cFixture);
 	TestPlantSides(&cFixture);
+	TestPlantLine();
+	TestPlantHalves(&cFixture);
 	TestPlantPictures(&cFixture);
 	TestPlantWinds(&cFixture);
 	TestPlantUpperLater(&cFixture);

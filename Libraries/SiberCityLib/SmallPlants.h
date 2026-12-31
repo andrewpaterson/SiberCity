@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 #include "PropPictures.h"
 #include "SwayLayers.h"
+#include "PlantHalves.h"
 
 
 #define PLANT_LONG		46		//Pixels: as high as a person.  What's longer has a lower and an upper part.
@@ -35,10 +36,12 @@ struct SSmallPlant
 	uint16	uiProp;
 	bool	bBush;			//It's as wide as it's high, and not blades or stalks.
 	bool	bScattered;		//It's stalks that come up all over its game cell, and not out of one place.
+	bool	bHalves;		//It's cut down its middle, between its stems, and each half bends by itself.
 };
 
 
-//Makes a layer of what's painted of a small plant's own picture, whole, and says how much of each of its springs' movement is seen where on it.
+//Makes a layer of what's painted of a small plant's own picture, or one of each half of it, and says how much of each of its springs' movement is seen where
+//on it.
 //
 //One that's long or wide has a second spring, which is a layer with no picture (SWH_PlantPart).  What's between the two moves by some of both, so nothing
 //comes apart.
@@ -46,7 +49,15 @@ class CPlantCutter
 {
 protected:
 	CColourPicture*	mpcPicture;		//Not held.
+	CDepthPicture*	mpcDepths;
+	CPlantHalves	mcHalves;
 	bool			mbScattered;
+	bool			mbHalves;
+	bool			mbLong;
+	bool			mbWide;
+	int32			miNearer;		//How much nearer than its picture says it is, for where it is in its game cell.
+	SInt32Vec2		msCorner;		//What's painted of the picture's, from the game cell's, on the screen.
+	SInt32Vec2		msMiddle;		//The game cell's middle, from there.
 	int32			miTop;			//The rows that it goes from and
 	int32			miFoot;			//to, which is the one under it.
 	int32			miLeft;
@@ -57,8 +68,10 @@ public:
 
 protected:
 	bool	FindSides(void);
+	bool	IsIn(int32 x, int32 y, bool bRight);
+	void	AddLayers(CSwayView* pcDest, bool bRight);
 	int32	FindBend(void);
-	void	SetCorners(SSwayLayer* psLayer, int32 iCornerX, bool bLong, bool bWide);
+	void	SetCorners(SSwayLayer* psLayer);
 };
 
 

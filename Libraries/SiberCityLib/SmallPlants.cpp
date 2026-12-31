@@ -29,9 +29,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SSmallPlant gasSmallPlants[] =
 {
-	{PR_Weeds,		false,	false},
-	{PR_TallWeeds,	false,	false},
-	{PR_Reeds,		false,	true},
+	{PR_Weeds,		false,	false,	false},
+	{PR_TallWeeds,	false,	false,	true},
+	{PR_Reeds,		false,	true,	false},
 };
 
 
@@ -50,53 +50,107 @@ const SSmallPlant* GetSmallPlant(size uiPlant) { return &gasSmallPlants[uiPlant]
 //////////////////////////////////////////////////////////////////////////
 void CPlantCutter::Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPicture* psPicture, CDepthPicture* pcDepths, SInt32Vec2 sHome)
 {
-	SSwayLayer*	psLayer;
 	SInt32Vec2	sSize;
-	SInt32Vec2	sCorner;	//What's painted of the picture's, from the game cell's, on the screen.
-	SInt32Vec2	sMiddle;
-	float32		fHigh;		//In fine cells.
-	float32		fAside;
-	int32		iDepth;
-	int32		x;
-	int32		y;
-	bool		bLong;
-	bool		bWide;
 
 	mpcPicture = &psPicture->cColours;
+	mpcDepths = pcDepths;
 	mbScattered = psPlant->bScattered;
-	sCorner = GetFineScreenPlace(SInt32Vec3(sHome.x, sHome.y, 0));
-	sCorner += psPicture->sCorner;
-	sMiddle = GetFineScreenPlace(SInt32Vec3(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0));
+	mbHalves = psPlant->bHalves;
+	miNearer = (sHome.x + sHome.y) * DEPTH_UNITS;
+	msCorner = GetFineScreenPlace(SInt32Vec3(sHome.x, sHome.y, 0));
+	msCorner += psPicture->sCorner;
+	msMiddle = GetFineScreenPlace(SInt32Vec3(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0));
 	if (!FindSides())
 	{
 		pcDest->Init(SInt32Vec2(0, 0), SFloat32Vec2(0.0f, 0.0f), 1.0f);
 		return;
 	}
 	sSize.Init(miRight - miLeft, miFoot - miTop);
-	sCorner += SInt32Vec2(miLeft, miTop);
-	fHigh = (float32)(miFoot - miTop) / FINE_HEIGHT;
-	bLong = !psPlant->bBush && (miFoot - miTop > PLANT_LONG);
-	bWide = psPlant->bBush && (miRight - miLeft > PLANT_WIDE);
+	msCorner += SInt32Vec2(miLeft, miTop);
+	msMiddle -= msCorner;
+	mbLong = !psPlant->bBush && (sSize.y > PLANT_LONG);
+	mbWide = psPlant->bBush && (sSize.x > PLANT_WIDE);
 
-	pcDest->Init(sSize, SFloat32Vec2((float32)(sMiddle.x - sCorner.x), (float32)(sMiddle.y - sCorner.y)), fHigh);
-	psLayer = pcDest->Add(SWH_Plant, SInt32Vec2(0, 0), sSize, sCorner);
-	for (y = miTop; y < miFoot; y++)
+	pcDest->Init(sSize, SFloat32Vec2((float32)msMiddle.x, (float32)msMiddle.y), (float32)sSize.y / FINE_HEIGHT);
+	if (!mbHalves)
 	{
-		for (x = miLeft; x < miRight; x++)
+		AddLayers(pcDest, false);
+		return;
+	}
+	mcHalves.Init(mpcPicture, miLeft, miTop, miRight, miFoot);
+	AddLayers(pcDest, false);
+	AddLayers(pcDest, true);
+	mcHalves.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something's painted there of the half that's being cut out, or of the plant if it isn't in halves.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPlantCutter::IsIn(int32 x, int32 y, bool bRight) { return (mpcPicture->Get(x, y) != COLOUR_CLEAR) && (!mbHalves || (mcHalves.IsRight(x, y) == bRight)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The whole plant, or a half of it, on a card that's no larger than it has to be, and its other part if it has one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPlantCutter::AddLayers(CSwayView* pcDest, bool bRight)
+{
+	SSwayLayer*	psLayer;
+	SInt32Vec2	sCard;		//Its left and top, from the plant's.
+	SInt32Vec2	sEnd;
+	float32		fHigh;		//In fine cells.
+	float32		fAside;
+	float32		fMiddle;
+	int32		iDepth;
+	int32		x;
+	int32		y;
+
+	sCard.Init(miRight - miLeft, miFoot - miTop);
+	sEnd.Init(0, 0);
+	for (y = 0; y < miFoot - miTop; y++)
+	{
+		for (x = 0; x < miRight - miLeft; x++)
 		{
-			iDepth = (mpcPicture->Get(x, y) != COLOUR_CLEAR) ? pcDepths->Get(x, y) - 1 + (sHome.x + sHome.y) * DEPTH_UNITS : 0;
-			*psLayer->masPixels.Get((size)(y - miTop) * sSize.x + x - miLeft) = mpcPicture->Get(x, y);
+			if (IsIn(miLeft + x, miTop + y, bRight))
+			{
+				sCard.Init(Lesser(sCard.x, x), Lesser(sCard.y, y));
+				sEnd.Init(Greater(sEnd.x, x + 1), Greater(sEnd.y, y + 1));
+			}
+		}
+	}
+	if (sEnd.x == 0)
+	{
+		return;
+	}
+
+	psLayer = pcDest->Add(SWH_Plant, sCard, SInt32Vec2(sEnd.x - sCard.x, sEnd.y - sCard.y), msCorner);
+	for (y = sCard.y; y < sEnd.y; y++)
+	{
+		for (x = sCard.x; x < sEnd.x; x++)
+		{
+			iDepth = 0;
+			if (IsIn(miLeft + x, miTop + y, bRight))
+			{
+				iDepth = mpcDepths->Get(miLeft + x, miTop + y) - 1 + miNearer;
+				*psLayer->masPixels.Get((size)(y - sCard.y) * psLayer->sSize.x + x - sCard.x) = mpcPicture->Get(miLeft + x, miTop + y);
+			}
 			psLayer->maiDepths.Add(&iDepth);
 		}
 	}
-	SetCorners(psLayer, sMiddle.x - sCorner.x, bLong, bWide);
-	fAside = bWide ? (float32)(miRight - miLeft) / 4.0f * PATTERN_SIZE / CELL_HALF_WIDTH / 2.0f : 0.0f;
-	psLayer->sMiddle.Init(-fAside, fAside, bLong ? fHigh / 2.0f : fHigh);
-	if (bLong || bWide)
+	SetCorners(psLayer);
+	fHigh = pcDest->GetHigh();
+	fAside = mbWide ? (float32)(miRight - miLeft) / 4.0f * PATTERN_SIZE / CELL_HALF_WIDTH / 2.0f : 0.0f;
+	fMiddle = mbHalves ? ((float32)(sCard.x + sEnd.x) / 2.0f - (float32)msMiddle.x) * PATTERN_SIZE / CELL_HALF_WIDTH / 2.0f : 0.0f;
+	psLayer->sMiddle.Init(fMiddle - fAside, fAside - fMiddle, mbLong ? fHigh / 2.0f : fHigh);
+	if (mbLong || mbWide)
 	{
-		psLayer = pcDest->Add(SWH_PlantPart, SInt32Vec2(0, 0), SInt32Vec2(0, 0), sCorner);
-		psLayer->sJoint.Init(0.0f, 0.0f, bLong ? fHigh / 2.0f : 0.0f);
-		psLayer->sMiddle.Init(fAside, -fAside, fHigh);
+		psLayer = pcDest->Add(SWH_PlantPart, SInt32Vec2(0, 0), SInt32Vec2(0, 0), msCorner);
+		psLayer->sJoint.Init(0.0f, 0.0f, mbLong ? fHigh / 2.0f : 0.0f);
+		psLayer->sMiddle.Init(fMiddle + fAside, -fAside - fMiddle, fHigh);
 	}
 }
 
@@ -172,40 +226,42 @@ int32 CPlantCutter::FindBend(void)
 // from the lower one's end, and bends from there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPlantCutter::SetCorners(SSwayLayer* psLayer, int32 iCornerX, bool bLong, bool bWide)
+void CPlantCutter::SetCorners(SSwayLayer* psLayer)
 {
 	SSwayCorner*	psCorner;
 	float32			fHigh;		//Of the plant's 1, and
 	float32			fBent;
 	float32			fSide;		//how much it goes with the right side's spring.
 	int32			iBend;
-	int32			iColumn;
+	int32			iColumn;	//From the plant's left and top.
+	int32			iRow;
 	int32			x;
 	int32			y;
 
 	iBend = FindBend();
 	for (x = 0; x <= psLayer->sQuads.x; x++)
 	{
-		iColumn = x * SWAY_QUAD;
+		iColumn = psLayer->sCard.x + x * SWAY_QUAD;
 		fSide = ((float32)iColumn / (float32)(miRight - miLeft) - PLANT_SIDE) / (1.0f - 2.0f * PLANT_SIDE);
 		fSide = fminf(1.0f, fmaxf(0.0f, fSide));
 		for (y = 0; y <= psLayer->sQuads.y; y++)
 		{
 			psCorner = psLayer->masCorners.Get((size)y * (psLayer->sQuads.x + 1) + x);
-			fHigh = fmaxf(0.0f, (float32)(iBend - miTop - y * SWAY_QUAD) / (float32)(iBend - miTop));
+			iRow = psLayer->sCard.y + y * SWAY_QUAD;
+			fHigh = fmaxf(0.0f, (float32)(iBend - miTop - iRow) / (float32)(iBend - miTop));
 			fBent = powf(fHigh, PLANT_BEND);
 			psCorner->fHigh = fHigh * (float32)(iBend - miTop) / FINE_HEIGHT;
-			psCorner->fAcross = (float32)(iColumn - iCornerX) * PATTERN_SIZE / CELL_HALF_WIDTH;
+			psCorner->fAcross = (float32)(iColumn - msMiddle.x) * PATTERN_SIZE / CELL_HALF_WIDTH;
 			psCorner->fLean = 0.0f;
 			psCorner->sFromJoint.Init(0.0f, 0.0f, psCorner->fHigh);
 			psCorner->fWeight = fBent;
 			psCorner->fPartWeight = 0.0f;
-			if (bLong)
+			if (mbLong)
 			{
 				psCorner->fWeight = (fHigh <= 0.5f) ? powf(fHigh * 2.0f, PLANT_BEND) : 1.0f + PLANT_BEND * (fHigh * 2.0f - 1.0f);
 				psCorner->fPartWeight = powf(fmaxf(0.0f, fHigh * 2.0f - 1.0f), PLANT_BEND);
 			}
-			else if (bWide)
+			else if (mbWide)
 			{
 				psCorner->fWeight = fBent * (1.0f - fSide);
 				psCorner->fPartWeight = fBent * fSide;
