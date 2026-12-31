@@ -18,30 +18,25 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#ifndef __CITY_GANGS_H__
-#define __CITY_GANGS_H__
-#include "BaseLib/PrimitiveTypes.h"
+#include "GangNames.h"
 
 
-#define GANG_NAMES		16
-#define GANG_LEAST		15		//People that one has.
-#define GANG_MOST		30
-#define GANGS_FREE_BIG	4		//In a city with two slums.  There's one in others.
-
-
-//What one's called and the colour that it's known by, on the map as well.  A gang keeps its number of these for as long as there is one,
-//and no two have the same.
-struct SGangName
+const SGangName	gasGangNames[GANG_NAMES] =
 {
-	const char*	szName;
-	uint8		uiRed;
-	uint8		uiGreen;
-	uint8		uiBlue;
+	{"Copper Dogs",		220,	124,	60},
+	{"Neon Saints",		255,	64,		200},
+	{"Drain Rats",		128,	148,	84},
+	{"Blue Knives",		64,		120,	255},
+	{"Chrome Lions",	204,	212,	220},
+	{"Last Train",		255,	204,	56},
+	{"Iron Moths",		156,	112,	172},
+	{"Night Shift",		96,		84,		208},
+	{"Rust Crows",		172,	72,		40},
+	{"Glass Vipers",	72,		232,	160},
+	{"Red Lanterns",	255,	52,		48},
+	{"Static Kings",	236,	248,	120},
+	{"Tin Wolves",		108,	168,	192},
+	{"Black Kites",		196,	108,	128},
+	{"Ninth Street",	255,	156,	184},
+	{"Canal Boys",		48,		196,	232},
 };
-
-
-extern const SGangName	gasGangNames[GANG_NAMES];
-
-
-#endif // __CITY_GANGS_H__
-

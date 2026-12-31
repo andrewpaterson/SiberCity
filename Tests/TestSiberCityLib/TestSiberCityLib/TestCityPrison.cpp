@@ -347,22 +347,22 @@ static int32 PutInPrison(CCitySimulation* pcSimulation, uint16* puiWhos)
 		sCase.uiWho = uiWho;
 		sCase.uiKind = CK_Burglary;
 		sCase.uiDays = 5;
-		if (pcPeople->IsGoing(uiWho) || (pcPeople->GetTaskOf(uiWho) == PTA_Toilet) || (pcPeople->GetTaskOf(uiWho) == PTA_EatFromMachine) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !pcPeople->MayGoToPrison(uiWho) || !pcPeople->FindCell(uiWho, &sCase.sPlace, true) ||
+		if (pcPeople->IsGoing(uiWho) || (pcPeople->GetTaskOf(uiWho) == PTA_Toilet) || (pcPeople->GetTaskOf(uiWho) == PTA_EatFromMachine) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !pcPeople->GetPrison()->MayGo(uiWho) || !pcPeople->FindCell(uiWho, &sCase.sPlace, true) ||
 			(pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, sCase.sPlace) > PRISON_NEAR))		//So that those they live with could come.  Whoever's on the toilet or eating would go on with that where they were.
 		{
 			continue;
 		}
 		for (i = 0; i < iIn; i++)
 		{
-			AssertFalse(pcPeople->FindPrisoner(puiWhos[i])->sBunk.Is(sCase.sPlace));
+			AssertFalse(pcPeople->GetPrison()->Find(puiWhos[i])->sBunk.Is(sCase.sPlace));
 		}
 		sFine = GetPlaceFine(sCase.sPlace);
 		pcPeople->GetWalkers()->Stop(uiWho);
 		pcPeople->GetWalkers()->StandAt(uiWho, GetFineMiddle(sFine, pcSimulation->GetWays()->GetFloorHeight(sFine, GetPlaceStorey(sCase.sPlace))), GetPlaceStorey(sCase.sPlace));
 		pcPeople->GetStanding()->Leave(uiWho);
 		pcPeople->SetPlace(uiWho, sCase.sPlace);
-		pcPeople->GoInside(&sCase);
-		pcPeople->FindPrisoner(uiWho)->uiVisited = (uint16)(pcPeople->GetDay() - 5);	//So that somebody may come today.
+		pcPeople->GetPrison()->GoInside(&sCase);
+		pcPeople->GetPrison()->Find(uiWho)->uiVisited = (uint16)(pcPeople->GetDay() - 5);	//So that somebody may come today.
 		puiWhos[iIn] = uiWho;
 		iIn++;
 	}
@@ -411,7 +411,7 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCity* pcCity, SLayout
 			psSeen->iAsleep += ((uiTask == PTA_PrisonSleep) && (psSpot->uiProp == PR_PrisonBunk)) ? 1 : 0;
 			psSeen->iAte += ((uiTask == PTA_PrisonEat) && ((psSpot->uiProp == PR_CanteenTable) || (psSpot->uiProp == PR_CanteenTable + 1))) ? 1 : 0;
 			psSeen->iYard += ((uiTask == PTA_PrisonYard) && ((psSpot->uiProp == PR_WeightsBench) || (psSpot->uiProp == PR_HoldingBench))) ? 1 : 0;
-			uiVisitor = pcPeople->FindPrisoner(puiWhos[i])->uiVisitor;	//Who may have gone a moment before they get up.
+			uiVisitor = pcPeople->GetPrison()->Find(puiWhos[i])->uiVisitor;	//Who may have gone a moment before they get up.
 			psSeen->iTalked += ((uiTask == PTA_PrisonVisited) && (psSpot->uiProp == PR_VisitingBooth) && (psSpot->uiUse == SU_Behind) && (uiVisitor != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiVisitor) == PTA_VisitPrison)) ? 1 : 0;
 		}
 	}

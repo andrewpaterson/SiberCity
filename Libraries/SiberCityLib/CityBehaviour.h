@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityPrison.h"
 #include "CityHurt.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
@@ -400,6 +401,7 @@ public:
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	SCompany*			GetCompany(uint16 uiWho);
 	CCityHurt*			GetHurt(void);
+	CCityPrison*		GetPrison(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -497,7 +499,6 @@ public:
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest, bool bPrison) override;
-	uint8				NumBooths(void) override;
 	bool				FindCrime(SCrime* psDest) override;
 	uint8				StartCar(SCrime* psCrime) override;
 	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
@@ -679,7 +680,6 @@ public:
 	uint32				GetTicksInMinute(void);
 	uint16				GetTaskOf(uint16 uiWho);
 	uint32				FindSpotOf(uint16 uiWho);
-	bool				IsPrisonArea(uint16 uiArea);
 	uint32				FindStreetMachine(uint16 uiWho);
 	SInt32Vec3			GetFeet(uint16 uiWho);
 	uint16				GetMinutesAt(uint16 uiWho);
@@ -728,6 +728,7 @@ public:
 	uint16				GetHeldIn(uint16 uiWho);
 	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	bool				TurnHome(uint16 uiWho);
+	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -760,12 +761,6 @@ protected:
 	SPlace				FindWhereKept(uint16 uiArea);
 	uint16				FindPartner(SCrime* psCrime, CArrayTemplate<uint16>* pauiProne);
 	bool				HasBrokenIn(uint16 uiWho, uint16 uiUnit);
-	void				FindPrisonSpots(uint8 uiAt, CArrayTemplate<uint32>* pauiDest);
-	bool				IsBunkTaken(SPlace sPlace);
-	bool				FindBunk(uint16 uiWho, SPlace* psDest);
-	size				FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace sPlace);
-	bool				FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
-	uint32				FindPrisonSpotAt(uint16 uiWho, SPlace sPlace);
 	uint16				FindMugger(uint16 uiWho, int32 iLeft, CArrayTemplate<uint16>* pauiProne);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
@@ -875,7 +870,6 @@ protected:
 	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
-	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 	void				FindStanders(void);
 
 	int32				FindKeep(uint16 uiWho);

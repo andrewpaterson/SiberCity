@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
-#include "CityGangs.h"
+#include "GangNames.h"
 #include "CityMap.h"
 #include "ColourPicture.h"
 #include "TableRows.h"

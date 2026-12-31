@@ -223,7 +223,7 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
 
 	if (bPrison)
 	{
-		return FindBunk(uiWho, psDest);
+		return GetPrison()->FindBunk(uiWho, psDest);
 	}
 	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
 	iNearest = INT32_MAX;

@@ -27,7 +27,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
-#include "SiberCityLib/CityGangs.h"
+#include "SiberCityLib/GangNames.h"
 
 
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"

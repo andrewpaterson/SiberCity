@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFounding.h"
 #include "CityLayout.h"
 #include "City.h"
-#include "CityGangs.h"
+#include "GangNames.h"
 
 
 #define FACE_CELLS			3		//Game cells between two who face each other.
@@ -454,7 +454,7 @@ void CCityBehaviour::PoachFor(uint8 uiGang)
 	uiBest = BEHAVIOUR_NONE;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if ((GetGangOf(uiWho) != GANG_NONE) && (GetGang(GetGangOf(uiWho))->uiKind == GK_Free) && !IsGangLeader(uiWho) && (GetCreature(uiWho)->uiLife == CLF_Well) && !IsInPrison(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (GetGangStanding(uiWho) > GetGangStanding(uiBest))))
+		if ((GetGangOf(uiWho) != GANG_NONE) && (GetGang(GetGangOf(uiWho))->uiKind == GK_Free) && !IsGangLeader(uiWho) && (GetCreature(uiWho)->uiLife == CLF_Well) && !GetPrison()->IsIn(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (GetGangStanding(uiWho) > GetGangStanding(uiBest))))
 		{
 			uiBest = uiWho;
 		}

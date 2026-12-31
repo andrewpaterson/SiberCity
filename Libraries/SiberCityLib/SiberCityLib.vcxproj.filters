@@ -807,6 +807,9 @@
     <ClCompile Include="CityProtection.cpp">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClCompile>
+    <ClCompile Include="GangNames.cpp">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClCompile>
     <ClCompile Include="CityAppointments.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
@@ -1493,16 +1496,19 @@
     <ClInclude Include="CityCarThefts.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
+    <ClInclude Include="CityPrison.h">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
     <ClInclude Include="CityShots.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityFamilies.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
-    <ClInclude Include="CityGangs.h">
+    <ClInclude Include="CityProtection.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
-    <ClInclude Include="CityProtection.h">
+    <ClInclude Include="GangNames.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
     <ClInclude Include="CityHurt.h">

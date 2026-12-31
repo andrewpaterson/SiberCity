@@ -518,7 +518,7 @@ void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
 	size				uiStart;
 	int32				iDays;
 
-	psPrisoner = pcPeople->FindPrisoner(uiWho);
+	psPrisoner = pcPeople->GetPrison()->Find(uiWho);
 	if (psPrisoner == NULL)
 	{
 		return;

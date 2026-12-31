@@ -293,7 +293,7 @@ bool CCityFamilies::IsHelperFor(uint16 uiWho, bool bOfficer)
 {
 	uint8	uiDress;
 
-	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Dead) || mpcPeople->IsInPrison(uiWho))
+	if ((uiWho == BEHAVIOUR_NONE) || (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Dead) || mpcPeople->GetPrison()->IsIn(uiWho))
 	{
 		return false;
 	}
@@ -381,7 +381,7 @@ void CCityFamilies::BringArms(uint8 uiGang)
 	psGang = mpcPeople->GetGang(uiGang);
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangOf(uiWho) != uiGang) || mpcPeople->IsInPrison(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapon(uiWho) != WE_None))
+		if ((mpcPeople->GetGangOf(uiWho) != uiGang) || mpcPeople->GetPrison()->IsIn(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapon(uiWho) != WE_None))
 		{
 			continue;
 		}

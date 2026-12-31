@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityFounding.h"
-#include "CityGangs.h"
+#include "GangNames.h"
 
 
 #define OUT_FROM			(13 * 60)	//The first minute that anybody goes out with the others,
@@ -38,27 +38,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CORNER_MINUTES		180			//Until those who stand somewhere go somewhere else.
 #define CORNER_PEOPLE		10			//Who stand together, about.
 #define CORNER_TRIES		24
-
-
-const SGangName	gasGangNames[GANG_NAMES] =
-{
-	{"Copper Dogs",		220,	124,	60},
-	{"Neon Saints",		255,	64,		200},
-	{"Drain Rats",		128,	148,	84},
-	{"Blue Knives",		64,		120,	255},
-	{"Chrome Lions",	204,	212,	220},
-	{"Last Train",		255,	204,	56},
-	{"Iron Moths",		156,	112,	172},
-	{"Night Shift",		96,		84,		208},
-	{"Rust Crows",		172,	72,		40},
-	{"Glass Vipers",	72,		232,	160},
-	{"Red Lanterns",	255,	52,		48},
-	{"Static Kings",	236,	248,	120},
-	{"Tin Wolves",		108,	168,	192},
-	{"Black Kites",		196,	108,	128},
-	{"Ninth Street",	255,	156,	184},
-	{"Canal Boys",		48,		196,	232},
-};
 
 
 //////////////////////////////////////////////////////////////////////////

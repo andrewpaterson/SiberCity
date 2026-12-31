@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityFounding.h"
-#include "CityGangs.h"
+#include "GangNames.h"
 #include "CityLayout.h"
 #include "City.h"
 

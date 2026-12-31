@@ -134,6 +134,7 @@ void SPersonNow::Init(void)
 void CCityBehaviour::NewTopics(void)
 {
 	mpcHurt = NewMalloc<CCityHurt>();
+	mpcPrison = NewMalloc<CCityPrison>();
 	CPersonWorld::NewTopics();
 }
 
@@ -479,6 +480,7 @@ uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->uiNamed; }
 CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
+CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -2191,7 +2193,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_PrisonYard:
 	case PAT_Booth:
 	case PAT_BoothInside:
-		return FindInPrison(uiWho, uiAt, psAt);
+		return GetPrison()->FindPlace(uiWho, uiAt, psAt);
 	case PAT_ByJob:
 	case PAT_InJob:
 	case PAT_JobCar:
@@ -2489,7 +2491,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	{
 		return uiSpot;
 	}
-	uiSpot = FindPrisonSpotAt(uiWho, sPlace);
+	uiSpot = GetPrison()->FindSpotAt(uiWho, sPlace);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return uiSpot;

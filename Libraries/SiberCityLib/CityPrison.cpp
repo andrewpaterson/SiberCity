@@ -32,7 +32,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsPrisonArea(uint16 uiArea) { return (uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Firm) && (GetArea(uiArea)->uiKind == HK_Prison); }
+void CCityPrison::Init(CPersonWorld* pcWorld)
+{
+	CPersonPrison::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPrison::IsArea(uint16 uiArea) { return (uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Firm) && (mpcPeople->GetArea(uiArea)->uiKind == HK_Prison); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -40,16 +52,16 @@ bool CCityBehaviour::IsPrisonArea(uint16 uiArea) { return (uiArea != BEHAVIOUR_N
 // Every one of the prison's of a kind, on all of its storeys and in the yard.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindPrisonSpots(uint8 uiAt, CArrayTemplate<uint32>* pauiDest)
+void CCityPrison::FindSpots(uint8 uiAt, CArrayTemplate<uint32>* pauiDest)
 {
 	CCityHomes*	pcHomes;
 	uint32		uiSpot;
 	uint16		ui;
 
-	pcHomes = msParts.pcHomes;
+	pcHomes = mpcPeople->GetParts()->pcHomes;
 	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
 	{
-		if (!IsPrisonArea(ui) && ((uiAt != PAT_PrisonYard) || (ui != pcHomes->GetOutdoors())))
+		if (!IsArea(ui) && ((uiAt != PAT_PrisonYard) || (ui != pcHomes->GetOutdoors())))
 		{
 			continue;
 		}
@@ -66,21 +78,21 @@ void CCityBehaviour::FindPrisonSpots(uint8 uiAt, CArrayTemplate<uint32>* pauiDes
 // Whether it's somebody's who's in there, or who's on the way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsBunkTaken(SPlace sPlace)
+bool CCityPrison::IsBunkTaken(SPlace sPlace)
 {
 	size	ui;
 	uint8	uiCase;
 
-	for (ui = 0; ui < NumPrisoners(); ui++)
+	for (ui = 0; ui < Num(); ui++)
 	{
-		if (GetPrisoner(ui)->sBunk.Is(sPlace))
+		if (Get(ui)->sBunk.Is(sPlace))
 		{
 			return true;
 		}
 	}
-	for (uiCase = 0; uiCase < NumCases(); uiCase++)
+	for (uiCase = 0; uiCase < mpcPeople->NumCases(); uiCase++)
 	{
-		if ((GetCase(uiCase)->uiState == CS_Caught) && GetCase(uiCase)->sPlace.Is(sPlace))
+		if ((mpcPeople->GetCase(uiCase)->uiState == CS_Caught) && mpcPeople->GetCase(uiCase)->sPlace.Is(sPlace))
 		{
 			return true;
 		}
@@ -94,7 +106,7 @@ bool CCityBehaviour::IsBunkTaken(SPlace sPlace)
 // Any of the prison's bunks that nobody has.  False if there's none, or no prison.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindBunk(uint16 uiWho, SPlace* psDest)
+bool CCityPrison::FindBunk(uint16 uiWho, SPlace* psDest)
 {
 	CArrayTemplate<uint32>	auiSpots;
 	SPlace					sPlace;
@@ -103,12 +115,12 @@ bool CCityBehaviour::FindBunk(uint16 uiWho, SPlace* psDest)
 	bool					bFound;
 
 	auiSpots.Init();
-	FindPrisonSpots(CPA_PrisonBunk, &auiSpots);
-	uiFirst = HashMix32(muiSeed + uiWho * 167u + ((uint32)muiNow << 16));
+	FindSpots(CPA_PrisonBunk, &auiSpots);
+	uiFirst = HashMix32(mpcPeople->GetSeed() + uiWho * 167u + ((uint32)mpcPeople->GetNow() << 16));
 	bFound = false;
 	for (ui = 0; (ui < auiSpots.NumElements()) && !bFound; ui++)
 	{
-		sPlace = GetSpot(*auiSpots.Get((uiFirst + ui) % auiSpots.NumElements()))->sPlace;
+		sPlace = mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % auiSpots.NumElements()))->sPlace;
 		if (!IsBunkTaken(sPlace))
 		{
 			*psDest = sPlace;
@@ -125,13 +137,13 @@ bool CCityBehaviour::FindBunk(uint16 uiWho, SPlace* psDest)
 // Those that a visitor can sit at.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::NumBooths(void)
+uint8 CCityPrison::NumBooths(void)
 {
 	CArrayTemplate<uint32>	auiSpots;
 	uint8					uiBooths;
 
 	auiSpots.Init();
-	FindPrisonSpots(PAT_Booth, &auiSpots);
+	FindSpots(PAT_Booth, &auiSpots);
 	uiBooths = (uint8)auiSpots.NumElements();
 	auiSpots.Kill();
 	return uiBooths;
@@ -143,7 +155,7 @@ uint8 CCityBehaviour::NumBooths(void)
 // The one of some spots that's nearest to where somebody is.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace sPlace)
+size CCityPrison::FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace sPlace)
 {
 	size	uiNearest;
 	size	ui;
@@ -154,7 +166,7 @@ size CCityBehaviour::FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace s
 	iLeast = INT32_MAX;
 	for (ui = 0; ui < pauiSpots->NumElements(); ui++)
 	{
-		iFar = msParts.pcWays->GetFar(sPlace, GetSpot(*pauiSpots->Get(ui))->sPlace);
+		iFar = mpcPeople->GetParts()->pcWays->GetFar(sPlace, mpcPeople->GetSpot(*pauiSpots->Get(ui))->sPlace);
 		if (iFar < iLeast)
 		{
 			iLeast = iFar;
@@ -172,7 +184,7 @@ size CCityBehaviour::FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace s
 // time, and if they're all taken it's beside one.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
+bool CCityPrison::FindPlace(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 {
 	CArrayTemplate<uint32>	auiSpots;
 	SPrisoner*				psPrisoner;
@@ -181,34 +193,34 @@ bool CCityBehaviour::FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	size					ui;
 	size					uiSpots;
 
-	psPrisoner = (uiAt == PAT_Booth) ? FindVisited(uiWho) : FindPrisoner(uiWho);
+	psPrisoner = (uiAt == PAT_Booth) ? FindVisited(uiWho) : Find(uiWho);
 	if (psPrisoner == NULL)
 	{
 		return false;
 	}
 	auiSpots.Init();
-	FindPrisonSpots(uiAt, &auiSpots);
+	FindSpots(uiAt, &auiSpots);
 	uiSpots = auiSpots.NumElements();
 	if (uiSpots == 0)
 	{
 		auiSpots.Kill();
 		return false;
 	}
-	uiFirst = HashMix32(muiSeed + uiWho * 173u + ((uint32)muiNow << 16)) % uiSpots;
+	uiFirst = HashMix32(mpcPeople->GetSeed() + uiWho * 173u + ((uint32)mpcPeople->GetNow() << 16)) % uiSpots;
 	if (uiAt == PAT_Booth)
 	{
 		uiFirst = psPrisoner->uiBooth % uiSpots;
 	}
 	else if ((uiAt == PAT_BoothInside) && (psPrisoner->uiVisitor != BEHAVIOUR_NONE))
 	{
-		uiFirst = FindNearestSpot(&auiSpots, GetPlace(psPrisoner->uiVisitor));
+		uiFirst = FindNearestSpot(&auiSpots, mpcPeople->GetPlace(psPrisoner->uiVisitor));
 	}
-	for (ui = 0; (ui < uiSpots) && IsAnothers(uiWho, GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace); ui++)
+	for (ui = 0; (ui < uiSpots) && mpcPeople->IsAnothers(uiWho, mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace); ui++)
 	{
 	}
-	psAt->sPlace = GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace;
+	psAt->sPlace = mpcPeople->GetSpot(*auiSpots.Get((uiFirst + ui) % uiSpots))->sPlace;
 	auiSpots.Kill();
-	if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+	if (!mpcPeople->GetStanding()->Take(uiWho, psAt->sPlace) && mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 	{
 		psAt->sPlace = sPlace;
 	}
@@ -221,18 +233,18 @@ bool CCityBehaviour::FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 // The one that whoever's in the prison, or has come to see somebody there, is at.  HOME_SPOTS_NONE if they're at none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindPrisonSpotAt(uint16 uiWho, SPlace sPlace)
+uint32 CCityPrison::FindSpotAt(uint16 uiWho, SPlace sPlace)
 {
 	uint16	uiArea;
 
-	if (!IsInPrison(uiWho) && (GetTaskOf(uiWho) != PTA_VisitPrison))
+	if (!IsIn(uiWho) && (mpcPeople->GetTaskOf(uiWho) != PTA_VisitPrison))
 	{
 		return HOME_SPOTS_NONE;
 	}
-	uiArea = msParts.pcHomes->GetAreaAt(sPlace);
-	if (IsPrisonArea(uiArea))
+	uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(sPlace);
+	if (IsArea(uiArea))
 	{
-		return msParts.pcHomes->FindSpotAt(uiArea, sPlace);
+		return mpcPeople->GetParts()->pcHomes->FindSpotAt(uiArea, sPlace);
 	}
-	return (GetTaskOf(uiWho) == PTA_PrisonYard) ? msParts.pcHomes->FindSpotAt(msParts.pcHomes->GetOutdoors(), sPlace) : HOME_SPOTS_NONE;
+	return (mpcPeople->GetTaskOf(uiWho) == PTA_PrisonYard) ? mpcPeople->GetParts()->pcHomes->FindSpotAt(mpcPeople->GetParts()->pcHomes->GetOutdoors(), sPlace) : HOME_SPOTS_NONE;
 }
