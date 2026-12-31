@@ -146,6 +146,33 @@ void CCityInvites::AskAlong(uint16 uiWho)
 			uiGoing = (uint16)(uiGoing + (Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0));
 		}
 	}
+	if ((uiTask == PTA_PlayChess) && (uiGoing == 0))
+	{
+		AskAnyPlayer(uiWho);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever plays chess knows who else does near by, and asks one of them who's free if none of their own will come.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityInvites::AskAnyPlayer(uint16 uiWho)
+{
+	uint32	uiFirst;
+	uint32	ui;
+	uint16	uiOther;
+
+	uiFirst = HashMix32(mpcPeople->GetSeed() * 211 + uiWho * 5u + mpcPeople->GetNow());
+	for (ui = 0; ui < mpcPeople->NumWhos(); ui++)
+	{
+		uiOther = (uint16)((uiFirst % mpcPeople->NumWhos() + ui) % mpcPeople->NumWhos());
+		if (mpcPeople->GetPastimes()->PlaysChess(uiOther) && Ask(uiWho, uiOther, PTA_PlayChess, BEHAVIOUR_NONE))
+		{
+			return;
+		}
+	}
 }
 
 

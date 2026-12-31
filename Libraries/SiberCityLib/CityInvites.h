@@ -52,6 +52,7 @@ public:
 	SInvite*	Get(uint16 uiWho);
 	void		AskAlong(uint16 uiWho);
 	bool		Add(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
+	void		AskAnyPlayer(uint16 uiWho);
 	bool		IsFreeToAsk(uint16 uiWho);
 	bool		IsOver(uint16 uiWho);
 	SPlace		GetSeatSide(uint16 uiWho);

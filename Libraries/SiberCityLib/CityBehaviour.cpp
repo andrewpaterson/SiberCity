@@ -906,6 +906,7 @@ void CCityBehaviour::NextMinute(void)
 	mcShops.FindOpen();
 	mcFoodOrders.NextMinute();
 	mcAppointments.Pass();
+	mcPastimes.Pass();
 }
 
 
@@ -2177,6 +2178,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	}
 	if (GetTaskOf(uiWho) == PTA_PlayChess)
 	{
+		if (psStep->uiState == 2)
+		{
+			return mcPastimes.IsOpponentHere(uiWho) || (mcPastimes.GetOpponent(uiWho) == BEHAVIOUR_NONE);
+		}
 		return (psStep->uiState == 1) ? mcPastimes.IsOpponentHere(uiWho) : mcPastimes.IsChessOver(uiWho);
 	}
 	if (mcChildren.IsAlongTask(GetTaskOf(uiWho)))

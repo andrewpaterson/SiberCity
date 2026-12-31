@@ -31,6 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CHESS_FAR		30		//Game cells on foot from their door.
 #define CHESS_WAITED	20		//How much further off, of those, a table is as good as one with nobody at it, if somebody waits there to play.
+#define CHESS_ASKS		5		//Minutes between one time that somebody who waits at a table asks for a game and the next.
+#define CHESS_WAITS		1		//The step of PTA_PlayChess that they wait at.
 #define CHESS_STRENGTH	12		//As a bench.
 #define CHESS_ONE_IN	4		//Of those who aren't children.
 
@@ -135,6 +137,33 @@ bool CCityPastimes::FindChess(uint16 uiWho, bool bWaited, SWant* psWant)
 	}
 	psWant->Init(PTA_PlayChess, CHESS_STRENGTH, mpcPeople->GetSpot(uiBest)->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever waits at a table with nobody on their way to it asks again now and then, among those who live by it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPastimes::Pass(void)
+{
+	uint32	uiSpot;
+	uint16	uiOutdoors;
+	uint16	uiWho;
+
+	uiOutdoors = mpcPeople->GetParts()->pcHomes->GetOutdoors();
+	if ((uiOutdoors == BEHAVIOUR_NONE) || (mpcPeople->GetNow() % CHESS_ASKS != 0) || mpcPeople->IsDark())
+	{
+		return;
+	}
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiOutdoors, PTA_PlayChess); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiOutdoors, PTA_PlayChess, uiSpot))
+	{
+		uiWho = GetPlayerAt(uiSpot);
+		if ((uiWho != BEHAVIOUR_NONE) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep == CHESS_WAITS) && (GetPlayerAt(GetSpotAcross(uiSpot)) == BEHAVIOUR_NONE))
+		{
+			mpcPeople->GetInvites()->AskAnyPlayer(uiWho);
+		}
+	}
 }
 
 
