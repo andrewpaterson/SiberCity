@@ -70,7 +70,7 @@ struct SStreetFeatures
 	uint8	uiGround;		//ECityGround.
 	uint8	uiLine;			//EStreetLine.
 	uint8	uiLineSide;
-	uint8	uiKerbs;		//The sides a kerb is between: a pavement has it, a carriageway a gutter beside it.
+	uint8	uiKerbs;		//The sides a kerb is between: a pavement has it, a carriageway a gutter beside it where it isn't dropped.
 	uint8	uiDropped;		//The kerbs that come down to the road.
 	uint8	uiCrossings;	//The kerbs people cross at.
 	uint8	uiCorners;		//The corners only a corner of the carriageway touches.
@@ -114,6 +114,7 @@ protected:
 	void			GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void			PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest);
 	bool			IsRoadway(int32 x, int32 y);
+	bool			IsDropped(int32 x, int32 y, ECitySide eKerb);
 	bool			IsWayInBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsDrive(int32 x, int32 y);

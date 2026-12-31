@@ -38,6 +38,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 39 Buttresses meet across levels **[sure]**: the foot is 16 high hung at 2; `CWallHanger::HangStoreys` checks every piece before it hangs the foot, so storey 1's piece is then refused and `Hang`'s result ignored. Feet 14 high (wide pipes too), heed the result, make `CheckWholeWalls` test the join.
   Built 2026-12-31: a buttress's foot and a wide pipe's are 14 high, so the storey over the ground's stands right on them, and HangStoreys says when a piece is refused. CheckWholeWalls asks that the lowest piece starts where the foot ends.
 - 48 Black line at the near kerb ramp **[likely]**: the near black gutter strip shows where the kerb is dropped. Leave the gutter out beside dropped kerbs, for service drops too.
+  Built 2026-12-31: a road has no gutter where the kerb beside it is dropped, at crossings, alleys, ways in and before the services' own vehicles. TestGutters asks every kerb of a city.
 - 49 Smoke from the whole chimney mouth **[sure]**: `PR_Chimney`'s source is one point with no spread. Give white smoke a round spread of 2.1 fine cells as room vents have. Wood smoke isn't touched.
   Built 2026-12-31: a puff leaves from anywhere in the mouth and is wider (0.3 m, was 0.22), and as the wind takes each at once, what is still in the mouth is drawn too, or it would still look like one stream.
 - 14a Vans seat 2, not 4 **[sure]**: `CCityDrives::GetSeats` returns `DRIVE_RIDERS` for all but scooters. Use the carrier's own count; check ambulance crews.

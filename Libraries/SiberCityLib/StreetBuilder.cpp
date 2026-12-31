@@ -94,7 +94,7 @@ void MakeCarriageway(SStreetFeatures* psFeatures, SFinePattern* psGround)
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		if ((psFeatures->uiKerbs & (1 << iSide)) != 0)
+		if ((psFeatures->uiKerbs & ~psFeatures->uiDropped & (1 << iSide)) != 0)
 		{
 			FillSide(psGround, (ECitySide)iSide, 0, PATTERN_SIZE, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_Gutter);
 		}
@@ -363,6 +363,21 @@ bool CStreetBuilder::IsRoadway(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the kerb on that side of a game cell of the pavement, with a road past it, comes down to that: where people cross, and where an
+// alley or a way in comes out.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetBuilder::IsDropped(int32 x, int32 y, ECitySide eKerb)
+{
+	SInt32Vec2	sStep;
+
+	sStep = GetSideStep(eKerb);
+	return ((mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiMarks & LAYOUT_CROSSING) != 0) || IsAlleyBehind(x, y, eKerb) || IsWayInBehind(x, y, eKerb);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a vehicle may stand in this cell of a street, by its kerb on that
 // side: not by a crossing, an alley's mouth or a hydrant, not on a slope, and not before a scooter shop, which has those it sells there.
 //
@@ -528,6 +543,7 @@ void CStreetBuilder::GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* p
 		if (mpcLayout->GetGround(x + sStep.x, y + sStep.y) == CG_Pavement)
 		{
 			psDest->uiKerbs |= 1 << iSide;
+			psDest->uiDropped |= IsDropped(x + sStep.x, y + sStep.y, GetOppositeSide((ECitySide)iSide)) ? (1 << iSide) : 0;
 		}
 	}
 
@@ -650,16 +666,8 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 			psDest->uiKerbs |= iMask;
 			iKerbs++;
 			iKerb = iSide;
-			psNext = mpcLayout->GetCell(x + sStep.x, y + sStep.y);
-			if ((psNext->uiMarks & LAYOUT_CROSSING) != 0)
-			{
-				psDest->uiDropped |= iMask;
-				psDest->uiCrossings |= iMask;
-			}
-			else if (IsAlleyBehind(x, y, (ECitySide)iSide) || IsWayInBehind(x, y, (ECitySide)iSide))
-			{
-				psDest->uiDropped |= iMask;
-			}
+			psDest->uiCrossings |= ((mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiMarks & LAYOUT_CROSSING) != 0) ? iMask : 0;
+			psDest->uiDropped |= IsDropped(x, y, (ECitySide)iSide) ? iMask : 0;
 			continue;
 		}
 
@@ -800,6 +808,12 @@ void CStreetBuilder::OpenKerb(SInt32Vec2 sNose, ECitySide eFront)
 			GetFeatures(sCell.x, sCell.y, &sFeatures);
 			sFeatures.uiDrive = 1;
 			sFeatures.uiDropped = (uint8)(sFeatures.uiDropped | (sFeatures.uiKerbs & (1 << eFront)));
+			mpcGrid->SetPattern(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y), GetMade(&sFeatures));
+		}
+		GetFeatures(sCell.x, sCell.y, &sFeatures);
+		if (mpcGrid->GetPattern(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y)).uiPattern == GetMade(&sFeatures).uiPattern)
+		{
+			sFeatures.uiDropped = (uint8)(sFeatures.uiDropped | (1 << GetOppositeSide(eFront)));		//There's no gutter to drive over.
 			mpcGrid->SetPattern(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y), GetMade(&sFeatures));
 		}
 	}

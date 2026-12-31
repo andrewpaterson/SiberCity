@@ -266,6 +266,71 @@ static void TestDroppedKerbs(CCity* pcCity, CCityTraffic* pcTraffic)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The kind of a fine cell at the edge of a game cell's ground, clear of a drain and of what's along the sides next to that one.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetEdgeKind(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eSide, int32 z)
+{
+	STurnedPattern	sPattern;
+	SInt32Vec2		sFine;
+
+	sPattern = pcGrid->GetPattern(sCell.x, sCell.y, pcGrid->GetGroundLevel(sCell.x, sCell.y));
+	GetSidePlace(eSide, PATTERN_SIZE - 2, 0, &sFine.x, &sFine.y);
+	return GetTurnedKind(pcGrid->GetPatterns()->Get(sPattern.uiPattern), sPattern.uiTurn, sFine.x, sFine.y, z);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A road has a gutter along every kerb but those that are dropped, for people or for vehicles.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGutters(CCity* pcCity)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sKerb;
+	int32		iSide;
+	int32		iDropped;
+	int32		iKerbs;
+	int32		iWrong;
+	bool		bGutter;
+
+	iDropped = 0;
+	iKerbs = 0;
+	iWrong = 0;
+	for (sCell.y = 0; sCell.y < pcCity->GetLayout()->GetDepth(); sCell.y++)
+	{
+		for (sCell.x = 0; sCell.x < pcCity->GetLayout()->GetWidth(); sCell.x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (pcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street); iSide++)
+			{
+				sKerb = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+				if (pcCity->GetLayout()->GetGround(sKerb.x, sKerb.y) != CG_Pavement)
+				{
+					continue;
+				}
+				bGutter = GetEdgeKind(pcCity->GetGrid(), sCell, (ECitySide)iSide, ROAD_SURFACE_Z) == FK_Gutter;
+				if (GetEdgeKind(pcCity->GetGrid(), sKerb, GetOppositeSide((ECitySide)iSide), PAVEMENT_SURFACE_Z) == FK_DroppedKerb)
+				{
+					iDropped++;
+					iWrong += bGutter ? 1 : 0;
+				}
+				else if (GetEdgeKind(pcCity->GetGrid(), sKerb, GetOppositeSide((ECitySide)iSide), PAVEMENT_SURFACE_Z) == FK_ConcreteKerb)
+				{
+					iKerbs++;
+					iWrong += bGutter ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertTrue(iDropped > 100);
+	AssertTrue(iKerbs > 1000);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All along the roads an ambulance can stop: by the pavement, on the road's surface, where nothing else stands and others have room to go round
 // it.
 //
@@ -666,6 +731,7 @@ void TestDriveWays(void)
 	cTraffic.Make(&cCity, &cPaths, 1);
 	TestWays(&cCity, &cTraffic, &cPaths);
 	TestDroppedKerbs(&cCity, &cTraffic);
+	TestGutters(&cCity);
 	TestPlacesInRoads(&cCity, &cTraffic, &cPaths);
 	TestRoutes(&cCity, &cTraffic);
 	cTraffic.Kill();
