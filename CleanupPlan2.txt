@@ -1,0 +1,77 @@
+Status: under way since 2026-12-31 on the branch cleanup2, not merged; what's built is first, then what's left and what waits for a decision
+
+SiberCityLib: a second clean-up, of its classes and who owns what
+==================================================================
+
+
+What was read
+-------------
+
+- All of SiberCityLib (177,000 lines) in thirteen parts, for problems, duplication, classes, data and ownership.  The reviews are in
+  `CleanupPlan2Reviews/` (01 layout, 02 grid and file, 03 buildings, 04 rooms and props, 05 pictures, 06 movers, 07 air and looks,
+  08 walking, 09 traffic, 10 the behaviour's core, 11 daily life, 12 crime, 13 money and cards).  Below, "09-1.5" is finding 1.5 of 09.
+- Each finding is from reading.  What's built was looked at again first; what's left was not, so check it before mending it.
+
+
+Built
+-----
+
+- Filters: 47 where there were 12, and files called after what's in them (CityFoundingWork, CityFoundingGangs, CityHomeRobberies,
+  CityCarOrders, CityNurseries, CityAdvertising, WalkerRoadside, BuildingFittingsFans).
+- CCityBehaviour had 854 methods and 64 members, and has 703 and 54.  Each of these is a class of its own that it holds, with its own
+  data, Init, Kill and part of the saved file: CCityShots, CBrokenThings, CCityRoomAir, CRoomsNow, CCityFamilies, CCityProtection,
+  CCityFoodOrders, CStolenCars, CGivenLifts.  The saved file's order is as it was.
+- Small headers that anything may include: CityNumbers, VehicleKinds, CityUnits.
+- What was written many times is a function: GetPostOf, GetCrewOf, IsCrimeAt, GetRoomAt, IsLongAlongX, GetLongSide, GetShortSide,
+  GetLotsApart, GetBlockOf, PutOnGround, IsCellKind, IsLikely, IsCommerce, CPropGroups::PutItems, GetPercent, GetPartWay.
+- Faults mended: the second game cell of a shelter or stall in its other design, straight ways in rooms, an arcade's toilets, a place
+  in a lift kept from the last ride, sums that lost their hundreds, a corporation that nobody has, and about fifteen small ones that
+  change nothing in a city.
+- Whoever runs a family went back at once to a front that nobody had let them in at, six times in an evening.  They leave it for a while.
+- Tests: TestCityNumbers is new.  Four suites had counted on one city's luck: a shop's keeper is made honest and not only its owner, a
+  driver's looked for in a car that isn't behind a building, and FIGHTS_MOST is 12 where it was 9 (91 fights in eight cities before
+  these changes and 94 after).
+
+
+Decided
+-------
+
+- Talk, company, moods, onlookers, invites and appointments stay in CCityBehaviour: SPersonNow is their one owner, and is reset in one
+  place.
+
+
+Left: faults, not looked at again
+---------------------------------
+
+- 01-1.2 AddMissingUses in a city without the use's district.  01-1.3 IsWayOut of a lot on an arterial.  03-1.3 a lot that's planned
+  again only looks at earlier ones.  04-1.4 a home in a stack with no rooms.  04-1.6 PutSeats uses its first place only.
+- 01-1.4, 02-2, 02-3, 04-1.3: numbers cut to 16 bits with nothing to say so.
+- 07-1.1 to 1.5: the wind arrows' air is a tick late, counters of the room air after a load, a sum in floats that drifts, and a puff
+  before the first.
+- 08-1.6, 08-1.7: who's on stairs is only cleared when shown, and who waits may be listed twice.
+- 09-1.4 routes share scratch, so two threads can't look for one.  09-1.5 the driver is whoever's first aboard.  09-1.10 CityLeaving
+  moves a car without taking it away first.
+- 12-1.4 where a fight's watched from.  13-1.3 the report shows presents.
+
+
+Left: duplication
+-----------------
+
+- The walk over a game cell's props (32 times), each game cell of a room (10), a flood fill (about 7), the best person who can get to a
+  place (5), and the prison's and the slums' end of a block (01-3.1).
+- The pattern cache of the buildings and the streets (03-3.9), a car park's bays (03-3.4), CCityFounding's FillPlace and FillShop, and
+  FindNearestSeeker and FindNearestFree.
+- General helpers that are in files of one topic: GetMinuteOfAll, GetAreaCell, GetDwellingCell, IsDark, IsInStreet, IsOutOfReach.
+
+
+Waits for a decision
+--------------------
+
+Each is large, and changes what other work in progress would call.
+
+1. CCity, what a city is, out of CCityMaker, which makes it.  Everything that shows or runs a city is given its maker today.
+2. CBuildingPlan out of CBuildingBuilder: six classes need only the plan (03-2.1).
+3. The network of roads out of CCityTraffic, which also moves what's on them (09-2).
+4. CLinePlanner is two classes (01-2.1), and CCitySmoke does several jobs.
+5. The cards for people, things and places say the same in their own ways (13-3).
+6. One struct for each person in place of five arrays beside each other.  It changes the saved file.
