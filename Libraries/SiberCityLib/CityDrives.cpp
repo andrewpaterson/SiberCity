@@ -698,7 +698,7 @@ void CCityDrives::RemoveRider(SCityDrive* psDrive, uint8 uiRider)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever delivers has something to put in the back of a van or a truck, and whoever drives an ambulance the stretcher in that.
+// Whoever delivers has something to put in the back of a van or a truck, or to take out of it where they've come to, and whoever drives an ambulance the stretcher in that.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityDrives::GetBackUse(uint16 uiVehicle, uint16 uiWho)
@@ -714,7 +714,14 @@ uint8 CCityDrives::GetBackUse(uint16 uiVehicle, uint16 uiWho)
 	{
 		return (uint8)((GetDriver(uiVehicle) != uiWho) ? BU_Patient : (mpcPeople->GetGivenLifts()->HasStretcher(uiWho) ? BU_Goods : BU_None));
 	}
-	return (uint8)(((mpcPeople->GetTaskOf(uiWho) == PTA_Deliver) && (mpcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE)) ? BU_Goods : BU_None);
+	return (uint8)(((mpcPeople->GetTaskOf(uiWho) == PTA_Deliver) && ((mpcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE) || (IsThere(uiVehicle) && mpcPeople->GetRounds()->HasMoreFor(uiWho, uiVehicle)))) ? BU_Goods : BU_None);
+}
+void CCityDrives::TakeFromBack(uint16 uiVehicle, uint16 uiWho)
+{
+	if (HasBackDoors(mpcVehicles->Get(uiVehicle)->uiKind))
+	{
+		mpcPeople->GetRounds()->TakeFromBack(uiWho, uiVehicle);
+	}
 }
 
 

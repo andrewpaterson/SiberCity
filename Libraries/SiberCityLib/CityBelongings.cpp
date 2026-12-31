@@ -164,6 +164,8 @@ void CCityBelongings::Show(void)
 }
 bool CCityBelongings::IsBroken(uint32 uiItem) { return mpcPeople->GetBrokenThings()->IsBroken(uiItem); }
 bool CCityBelongings::Mend(uint16 uiWho) { return mpcPeople->GetBrokenThings()->Mend(uiWho); }
+bool CCityBelongings::MayGetHome(uint16 uiWho, uint8 uiThing, uint8 uiSize) { return mpcPeople->GetSent()->MayGetHome(uiWho, uiThing); }
+bool CCityBelongings::TakeHome(uint16 uiWho, uint32 uiItem) { return mpcPeople->GetSent()->TakeHome(uiWho, uiItem); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -347,6 +349,7 @@ void CCityBelongings::Pass(void)
 	{
 		FillShelves((mpcPeople->GetDrives()->GetWays() != NULL) && mpcPeople->GetVehicles()->HasDrivers());
 		mpcPeople->GetWeapons()->StockShops();
+		mpcPeople->GetSent()->BringAll();
 	}
 	if (mpcPeople->GetMinuteOfDay() == SHOWN_MINUTE)
 	{

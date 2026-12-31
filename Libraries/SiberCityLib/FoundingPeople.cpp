@@ -360,6 +360,7 @@ void CFoundingPeople::AddBelongings(void)
 		AddThings(ui);
 	}
 	mpcPeople->GetBelongings()->AddShelves();
+	mpcPeople->GetSent()->AddHolders();
 	mpcPeople->GetBelongings()->FillShelves();
 	mpcPeople->GetRounds()->ForgetBrought();
 	mpcPeople->GetBelongings()->Show();

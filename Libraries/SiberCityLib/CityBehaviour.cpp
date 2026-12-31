@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "CityFounding.h"
 #include "CityBehaviour.h"
+#include "Loads.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
 #include "ServiceHours.h"
@@ -157,6 +158,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcRoomAir.Init(this);
 	mauiArrived.Init();
 	mcFoodOrders.Init(this);
+	mcSent.Init(this);
 	mcShops.Init(this);
 	mcRounds.Init(this);
 	mcBusinesses.Init(this);
@@ -224,6 +226,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
+	U_Unknown(CSentThings, mcSent);
 	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CCityRounds, mcRounds);
 	U_Unknown(CCityBusinesses, mcBusinesses);
@@ -289,6 +292,7 @@ void CCityBehaviour::Free(void)
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
+	mcSent.Kill();
 	mcFoodOrders.Kill();
 	mauiArrived.Kill();
 	masHolders.Kill();
@@ -378,6 +382,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	psParts->pcHomes->AddOffers(&pOffers);
 	SetParts(psParts);
 	GetBelongings()->FindShelves();
+	mcSent.FindHolders();
 	mcBusinesses.FindBoards();
 	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
@@ -513,6 +518,7 @@ CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
+CSentThings* CCityBehaviour::GetSent(void) { return &mcSent; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
@@ -1860,6 +1866,7 @@ void CCityBehaviour::Deliver(uint16 uiWho)
 
 	CPersonWorld::Deliver(uiWho);
 	mcFoodOrders.BringFood(uiWho);
+	mcRounds.Deliver(uiWho);
 	uiShop = mcShops.GetAt(GetPlace(uiWho));
 	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetBelongings()->FindShelfOf(uiShop) : ITEM_NONE;
 	if (uiShelf != ITEM_NONE)
@@ -1882,6 +1889,34 @@ bool CCityBehaviour::Collect(uint16 uiWho)
 		return true;
 	}
 	return CPersonWorld::Collect(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever they drive has as much in it as it holds, if they've a van or a truck for their work.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::Load(uint16 uiWho) { return mcRounds.Load(uiWho) ? true : CPersonWorld::Load(uiWho); }
+bool CCityBehaviour::IsMore(uint16 uiWho) { return mcRounds.IsMore(uiWho); }
+void CCityBehaviour::Unload(uint16 uiWho)
+{
+	mcRounds.Unload(uiWho);
+	CPersonWorld::Unload(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As much as they can carry from where they've a trolley to take it to the till with.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetShoppingMost(uint16 uiWho)
+{
+	uint16	uiShop;
+
+	uiShop = mcShops.GetAt(GetPlace(uiWho));
+	return ((uiShop != BEHAVIOUR_NONE) && (msParts.pcHomes->FindSpot(uiShop, PAT_Trolley) != HOME_SPOTS_NONE)) ? (uint8)LOAD_HANDS : CPersonWorld::GetShoppingMost(uiWho);
 }
 
 

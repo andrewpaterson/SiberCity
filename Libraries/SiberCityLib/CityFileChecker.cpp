@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFileSections.h"
 #include "FineKind.h"
 #include "CityFileChecker.h"
+#include "Loads.h"
 #include "CityTraffic.h"
 #include "DoorCodes.h"
 #include "OwnedVehicles.h"
@@ -640,7 +641,7 @@ bool CCityFileChecker::AreVehiclesGood(void)
 	psVehicle = mpcFile->GetItems<SOwnedVehicle>(CITY_SECTION_VEHICLES, &uiItems);
 	for (ui = 0; ui < uiItems; ui++)
 	{
-		if ((psVehicle[ui].uiKind >= VK_Max) || !IsNumberOf(psVehicle[ui].uiPlace, CITY_SECTION_PARKING))
+		if ((psVehicle[ui].uiKind >= VK_Max) || (psVehicle[ui].uiCargo > CountFitting(1, GetRoomIn(psVehicle[ui].uiKind))) || !IsNumberOf(psVehicle[ui].uiPlace, CITY_SECTION_PARKING))
 		{
 			return false;
 		}

@@ -54,7 +54,15 @@ public:
 	void	FindByVehicle(uint16 uiWho, SStepAt* psAt);
 	void	FindFarBeat(uint16 uiWho, SStepAt* psAt);
 
+	bool	Load(uint16 uiWho);
+	void	Deliver(uint16 uiWho);
+	void	Unload(uint16 uiWho);
+	bool	IsMore(uint16 uiWho);
+	bool	HasMoreFor(uint16 uiWho, uint16 uiVehicle);
+	void	TakeFromBack(uint16 uiWho, uint16 uiVehicle);
+
 protected:
+	bool	IsFetching(uint16 uiWho);
 	bool	IsStopFor(SPost* psPost, uint16 uiArea);
 	uint16	FindStopFor(uint16 uiWho, SPost* psPost);
 	uint16	FindBinsNear(uint16 uiWho, SPost* psPost);

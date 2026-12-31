@@ -258,6 +258,10 @@ bool CWalkerDriving::TakeOut(SCityWalker* psWalker)
 	psWalker->uiWaited++;
 	mpcWalkers->GetDrives()->GetDoors()->Want(psLeg->uiLine, VD_Back);
 	psWalker->bStowed = psWalker->uiWaited < DRIVE_BACK_TICKS;
+	if (!psWalker->bStowed)
+	{
+		mpcWalkers->GetDrives()->TakeFromBack(psLeg->uiLine, mpcWalkers->GetWho(psWalker));
+	}
 	return true;
 }
 
@@ -356,6 +360,7 @@ int32 CWalkerDriving::Skip(SCityWalker* psWalker, int32 iTicks)
 		return 1;
 	}
 	iDrive = mpcWalkers->GetDrives()->Skip(psWalker->GetLeg()->uiLine);
+	mpcWalkers->GetDrives()->TakeFromBack(psWalker->GetLeg()->uiLine, mpcWalkers->GetWho(psWalker));
 	psWalker->bStowed = false;
 	mpcWalkers->NextLeg(psWalker);
 	return Lesser(iDrive, iTicks);

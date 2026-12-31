@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityRounds.h"
 #include "CityTraffic.h"
+#include "Loads.h"
 
 
 #define STOP_FAR			260		//Game cells to the next stop, at most,
@@ -36,6 +37,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STOP_WANTED			150		//Game cells further that they go to a shop that has as few things left as
 #define STOP_FEW			6		//this.
 #define STOP_MINUTES		170		//That one takes, with the way there.
+#define STOP_CRATES			5		//That a shop takes, at most.  A warehouse takes all there are.
+#define BACK_NEAR			12		//Game cells to the back of what they drive, from beside it.
 #define COURIER_FAR			110		//Game cells to whoever has sent for something to eat, at most,
 #define COURIER_NEAR		25		//and at least: they'd walk to anything nearer,
 #define COURIER_TRIES		600
@@ -476,7 +479,7 @@ uint16 CCityRounds::FindCourierStop(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Where they drive to next for their work.  They don't set out if they wouldn't be back in time, and go back from the first stop if it's got
-// too late for another.  What a shop has sent for is taken to it, and a courier goes back for more once everything they had has been brought.  Bins are emptied from one
+// too late for another.  What somebody bought that's too big to carry is brought to them first.  What a shop has sent for is taken to it, and a courier goes back for more once everything they had has been brought.  Bins are emptied from one
 // building to the next.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -494,6 +497,11 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 	if ((mpcPeople->GetDrives()->GetWays() == NULL) || (GetVehicle(uiWho) == BEHAVIOUR_NONE))
 	{
 		return false;
+	}
+	if (mpcPeople->GetSent()->FindInVan(uiWho) != ITEM_NONE)
+	{
+		psAt->sPlace = mpcPeople->GetCreature(mpcPeople->GetItems()->GetOwner(mpcPeople->GetSent()->FindInVan(uiWho)))->sHome;
+		return true;
 	}
 	uiHome = mpcPeople->GetArea(psPost->uiWorkplace)->uiKind;
 	bOut = IsAway(uiWho);
@@ -651,6 +659,168 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 			iBest = iGood;
 			psAt->sPlace = MakeCellPlace(sCell);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a shop's van that goes to a warehouse with empty crates and comes back with full ones.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsFetching(uint16 uiWho) { return mpcPeople->GetArea(mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace)->uiKind == HK_Shop; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they drive is filled with crates, and with what somebody has bought if there's any at their warehouse: that's what they've with them then,
+// and otherwise one of the crates.  False if there's nothing to fill.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::Load(uint16 uiWho)
+{
+	SOwnedVehicle*	psVehicle;
+	uint32			uiBought;
+	uint16			uiVehicle;
+	int32			iRoom;
+
+	uiVehicle = GetVehicle(uiWho);
+	if ((uiVehicle == BEHAVIOUR_NONE) || IsCourier(uiWho) || (mpcPeople->GetTaskOf(uiWho) != PTA_Deliver))
+	{
+		return false;
+	}
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
+	if (IsFetching(uiWho))
+	{
+		psVehicle->uiCargo = 0;
+		return false;
+	}
+	iRoom = GetRoomIn(psVehicle->uiKind);
+	uiBought = mpcPeople->GetSent()->PutInVan(uiWho, uiVehicle);
+	iRoom -= (uiBought != ITEM_NONE) ? GetBulk(PIT_Valuable, mpcPeople->GetItems()->GetState(uiBought)) : GetBulk(PIT_Crate, 0);
+	psVehicle->uiCargo = (uint8)CountFitting(GetBulk(PIT_Crate, 0), iRoom);
+	return uiBought != ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At a stop: what they've brought is there, with some more of what's in the back.  A shop's van is filled at the warehouse.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRounds::Deliver(uint16 uiWho)
+{
+	SOwnedVehicle*	psVehicle;
+	uint32			uiCrate;
+	uint16			uiVehicle;
+	uint16			uiArea;
+
+	uiVehicle = GetVehicle(uiWho);
+	if ((uiVehicle == BEHAVIOUR_NONE) || IsCourier(uiWho) || !IsAway(uiWho) || mpcPeople->GetSent()->Bring(uiWho))
+	{
+		return;
+	}
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
+	if (IsFetching(uiWho))
+	{
+		psVehicle->uiCargo = (uint8)(CountFitting(GetBulk(PIT_Crate, 0), GetRoomIn(psVehicle->uiKind)) - 1);
+		return;
+	}
+	uiCrate = mpcPeople->GetItems()->FindCarried(uiWho, PIT_Crate);
+	if (uiCrate != ITEM_NONE)
+	{
+		mpcPeople->GetItems()->Remove(uiCrate);
+	}
+	uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho));
+	if ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop))
+	{
+		psVehicle->uiCargo = (uint8)(psVehicle->uiCargo - Lesser((int32)psVehicle->uiCargo, STOP_CRATES - 1));
+		return;
+	}
+	psVehicle->uiCargo = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sack goes in the back of the truck if that's where they are.  At their work nothing's left in it, and what a shop sent for is on its shelves.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRounds::Unload(uint16 uiWho)
+{
+	SOwnedVehicle*	psVehicle;
+	SParkingPlace*	psPlace;
+	uint32			uiShelf;
+	uint16			uiVehicle;
+	uint16			uiShop;
+
+	mpcPeople->GetSent()->Bring(uiWho);
+	uiVehicle = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetVehicle(uiWho) : (uint16)BEHAVIOUR_NONE;
+	if ((uiVehicle == BEHAVIOUR_NONE) || IsCourier(uiWho))
+	{
+		return;
+	}
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
+	if (IsAway(uiWho))
+	{
+		psPlace = mpcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace);
+		psVehicle->uiCargo = (uint8)(psVehicle->uiCargo + (((mpcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE) && (psVehicle->uiCargo < CountFitting(GetBulk(PIT_Sack, 0), GetRoomIn(psVehicle->uiKind))) && (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetPlace(uiWho))) <= BACK_NEAR)) ? 1 : 0));
+		return;
+	}
+	uiShop = mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace;
+	uiShelf = (IsFetching(uiWho) && (psVehicle->uiCargo > 0)) ? mpcPeople->GetBelongings()->FindShelfOf(uiShop) : ITEM_NONE;
+	if (uiShelf != ITEM_NONE)
+	{
+		mpcPeople->GetBelongings()->FillShelf(uiShelf, mpcPeople->GetBelongings()->GetSoldAt(uiShop));
+	}
+	psVehicle->uiCargo = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they go on to another place: a courier for as long as they've something for somebody, and others while there's something in the back, or
+// room in it for rubbish, and time for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsMore(uint16 uiWho)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiVehicle;
+
+	if (IsCourier(uiWho))
+	{
+		return mpcPeople->GetFoodOrders()->FindFoodWith(uiWho) != NULL;
+	}
+	uiVehicle = GetVehicle(uiWho);
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
+	if (mpcPeople->GetTaskOf(uiWho) == PTA_Collect)
+	{
+		return (psVehicle->uiCargo < CountFitting(GetBulk(PIT_Sack, 0), GetRoomIn(psVehicle->uiKind))) && mpcPeople->GetWork()->IsDue(uiWho, BINS_MINUTES);
+	}
+	return !IsFetching(uiWho) && (psVehicle->uiCargo > 0) && mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've something to take out of the back where they've just come to, and that's in their arms once they have.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::HasMoreFor(uint16 uiWho, uint16 uiVehicle)
+{
+	return (mpcPeople->GetTaskOf(uiWho) == PTA_Deliver) && (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->Get(uiVehicle)->uiCargo > 0) && !IsFetching(uiWho) &&
+		(mpcPeople->GetItems()->GetFirstCarried(uiWho) == ITEM_NONE) && !mpcPeople->GetSteps()->Get(uiWho)->sPlace.Is(mpcPeople->GetWork()->GetOf(uiWho)->sPlace);
+}
+void CCityRounds::TakeFromBack(uint16 uiWho, uint16 uiVehicle)
+{
+	if (HasMoreFor(uiWho, uiVehicle) && (mpcPeople->GetItems()->AddCarried(PIT_Crate, 0, uiWho) != ITEM_NONE))
+	{
+		mpcPeople->GetVehicles()->Get(uiVehicle)->uiCargo--;
 	}
 }
 

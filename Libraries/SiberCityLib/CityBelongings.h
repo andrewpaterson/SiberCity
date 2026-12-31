@@ -44,6 +44,8 @@ public:
 	void	Changed(uint16 uiHousehold) override;
 	bool	IsBroken(uint32 uiItem) override;
 	bool	Mend(uint16 uiWho) override;
+	bool	MayGetHome(uint16 uiWho, uint8 uiThing, uint8 uiSize) override;
+	bool	TakeHome(uint16 uiWho, uint32 uiItem) override;
 	uint8	GetSoldAt(uint16 uiShop);
 	bool	MayHaveFor(uint16 uiWho, uint16 uiShop);
 	void	Show(void);

@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOLDER_WARDROBE			3
 #define HOLDER_WORN				4		//What somebody has on.  It has no place of its own.
 #define HOLDER_SHELF			5		//What a shop sells that people keep.
+#define HOLDER_SENT				6		//What waits at a warehouse to be brought to whoever bought it.
 
 
 //The one thing the section of the time has.
@@ -128,9 +129,11 @@ struct SOwnedVehicle
 	uint16			auiPosts[VEHICLE_SHIFTS];	//Whose work it is to drive it, by day and by night.  BEHAVIOUR_NONE for nobody's.
 	uint16			uiOwnPlace;		//That's kept for it while it's out, or BEHAVIOUR_NONE for a household's, which stands wherever there's room.
 	uint16			uiLentTo;		//The household that drives it for now, or BEHAVIOUR_NONE.
+	uint8			uiCargo;		//Crates in the back of a van or a truck, or a rubbish truck's sacks.
+	uint8			auiSpare[15];
 };
 
-DATA_OF_FIXED_WIDTH(SOwnedVehicle, 16);
+DATA_OF_FIXED_WIDTH(SOwnedVehicle, 32);
 
 
 //How it is with a car that somebody's stolen.

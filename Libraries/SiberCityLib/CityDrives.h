@@ -132,6 +132,7 @@ public:
 	int32			GetSeats(uint16 uiVehicle);				//With whoever drives (GetVehicleSeats).
 	bool			HasRoom(uint16 uiVehicle);
 	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
+	void		TakeFromBack(uint16 uiVehicle, uint16 uiWho);
 
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);

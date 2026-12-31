@@ -109,6 +109,7 @@ void CCityBehaviour::EmptyVan(SStolenCar* psCar)
 	iWorth = Random(VAN_LEAST, VAN_MOST);
 	GetGangs()->Get((uint8)psCar->uiGang)->iMoney += iWorth;
 	mcMoney.PayPlace(this, mcVehicles.Get(psCar->uiVehicle)->uiOwner, -iWorth);
+	mcVehicles.Get(psCar->uiVehicle)->uiCargo = 0;
 }
 
 

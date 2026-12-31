@@ -66,7 +66,7 @@ static void TestValuableTable(void)
 		AssertTrue((psValuable->uiLiked > 0) != (IsKeepsake(uiThing) || bWeapon));		//Those are for visitors, or for a reason,
 		AssertTrue(!IsKeepsake(uiThing) || (psValuable->uiSold == 0));		//and keepsakes aren't on a shelf.
 		AssertTrue(psValuable->uiLiked <= 100);
-		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_Armful));	//Nobody walks home with more.
+		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_ForTwo));	//Nobody has a van of their own for more.
 		uiSold |= psValuable->uiSold;
 		iOrnaments += IsOrnament(uiThing) ? 1 : 0;
 		iKeepsakes += IsKeepsake(uiThing) ? 1 : 0;

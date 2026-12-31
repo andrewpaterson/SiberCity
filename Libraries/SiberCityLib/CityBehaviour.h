@@ -41,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFeuds.h"
 #include "CityFights.h"
 #include "CityFoodOrders.h"
+#include "SentThings.h"
 #include "CityGaits.h"
 #include "CityGangs.h"
 #include "CityGrief.h"
@@ -194,6 +195,7 @@ protected:
 	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
 	CCityFoodOrders					mcFoodOrders;
+	CSentThings						mcSent;
 	CCityShops						mcShops;
 	CCityRounds						mcRounds;
 	CCityBusinesses					mcBusinesses;
@@ -292,6 +294,7 @@ public:
 	CCityRoomAir*		GetRoomAir(void);
 	CCityFamilies*		GetFamilies(void);
 	CCityFoodOrders*	GetFoodOrders(void);
+	CSentThings*		GetSent(void);
 	CStolenCars*		GetStolenCars(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
@@ -349,6 +352,10 @@ public:
 	void				SatAlong(uint16 uiWho) override;
 	uint8				GetUrgency(uint16 uiWho, uint8 uiNeed) override;
 	bool				Collect(uint16 uiWho) override;
+	bool				Load(uint16 uiWho) override;
+	void				Unload(uint16 uiWho) override;
+	uint8				GetShoppingMost(uint16 uiWho) override;
+	bool				IsMore(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
 	void				PutDownFare(uint16 uiWho) override;
 	uint16				GetCarCost(uint16 uiHousehold) override;

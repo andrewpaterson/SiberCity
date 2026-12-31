@@ -110,6 +110,7 @@
     <ClCompile Include="TestCityTrouble.cpp" />
     <ClCompile Include="TestCityShops.cpp" />
     <ClCompile Include="TestCityStores.cpp" />
+    <ClCompile Include="TestCityLoads.cpp" />
     <ClCompile Include="TestCityView.cpp" />
     <ClCompile Include="TestMoverOrder.cpp" />
     <ClCompile Include="TestWorkMovements.cpp" />

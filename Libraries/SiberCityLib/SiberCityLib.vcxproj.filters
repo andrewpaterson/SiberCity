@@ -813,6 +813,12 @@
     <ClCompile Include="CityFoodOrders.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
+    <ClCompile Include="SentThings.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
+    <ClCompile Include="Loads.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
     <ClCompile Include="CityMeals.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
@@ -1809,6 +1815,12 @@
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
     <ClInclude Include="CityFoodOrders.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="SentThings.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClInclude>
+    <ClInclude Include="Loads.h">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
     <ClInclude Include="CityMeals.h">

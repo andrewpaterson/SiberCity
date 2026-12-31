@@ -88,6 +88,12 @@ void CSubjectCard::MakeVehicle(CCityBehaviour* pcPeople, uint16 uiVehicle)
 	{
 		cDoing.Add("On its way to be parked");
 	}
+	if (psVehicle->uiCargo > 0)
+	{
+		cDoing.Add(", with ");
+		cDoing.Add(IntToString((int32)psVehicle->uiCargo));
+		cDoing.Add((psVehicle->uiKind == VK_RubbishTruck) ? ((psVehicle->uiCargo > 1) ? " sacks in it" : " sack in it") : ((psVehicle->uiCargo > 1) ? " crates in it" : " crate in it"));
+	}
 	switch (psVehicle->uiOwnerKind)
 	{
 	case VO_Household:

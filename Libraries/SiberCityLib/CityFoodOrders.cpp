@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityFoodOrders.h"
+#include "Loads.h"
 #include "CityPlaces.h"
 #include "IndoorWays.h"
 #include "HomeTables.h"
@@ -309,14 +310,17 @@ uint16 CCityFoodOrders::TakeOrder(uint16 uiCourier)
 	SFoodOrder*	psOrder;
 	uint16		uiShop;
 	size		ui;
+	int32		iMeals;
 
 	uiShop = mpcPeople->GetWork()->GetOf(uiCourier)->uiWorkplace;
-	for (ui = 0; (ui < masOrders.NumElements()) && !mpcPeople->GetRounds()->IsAway(uiCourier); ui++)
+	iMeals = 0;
+	for (ui = 0; (ui < masOrders.NumElements()) && (iMeals < CountFitting(GetBulk(PIT_Food, FOOD_COOKED), LOAD_FOOD_BOX)) && !mpcPeople->GetRounds()->IsAway(uiCourier); ui++)
 	{
 		psOrder = masOrders.Get(ui);
 		if (!psOrder->bBrought && (psOrder->uiShop == uiShop) && (psOrder->uiCourier == BEHAVIOUR_NONE) && (mpcPeople->GetDrives()->GetMinutesTo(mpcPeople->GetRounds()->GetVehicle(uiCourier), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(GetFoodPlace(psOrder->uiWho)), COURIER_WALK) <= COURIER_RIDE))
 		{
 			psOrder->uiCourier = uiCourier;
+			iMeals++;
 		}
 	}
 	psOrder = FindFoodWith(uiCourier);
