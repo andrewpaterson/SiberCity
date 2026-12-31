@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31 — A and B are built, and F's 21, 22 and the part of 19 that changes no picture.  A to E are on the branch bigclasses, in both
-repositories, with main brought in 2026-12-31 (f7e1bdd4); part F is on CommonLibraries' master
-Next: step 8, Work.
+Status: in progress 2026-12-31 — A, B and C's steps 8 to 10 are built, and F's 21, 22 and the part of 19 that changes no picture.  A to E are on the branch
+bigclasses, in both repositories; part F is on CommonLibraries' master
+Next: step 11, the measure and the merge.
 Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
 
 # ProceduralLib and the big classes
@@ -10,7 +10,7 @@ Its order: close the unmerged distance, mend faults before anything moves them, 
 classes.  Part F, ProceduralLib outside the people, waits on nothing and can be built beside the rest.
 
 **At the start:** CPersonWorld had 663 methods in 27 files and CCityBehaviour 703 in 50.  Files and data followed topics, but every topic was a method of one object.
-**Now:** CPersonWorld has 408 and CCityBehaviour 652.  Thirteen topics are classes; six of them have a city class (Hurt, Gangs, Feuds, Grief, Losing, Prison).
+**Now:** CPersonWorld has 136 and CCityBehaviour 509.  Twenty-one topics are classes on one base, CPersonTopic, and fourteen of them have a city class.
 **Aim:** one class for each topic, owning its own data.  The two big classes keep only the clock, turns, choosing what to do, and the topics themselves.
 
 ## The shape
@@ -18,8 +18,8 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 - A topic gets a city class when the city has about 9 or more methods on it, as `CCityHurt` (21), `CCityFeuds` (17) and `CCityGangs` (11) have.  Its virtuals
   move to the topic with it, so `CCityHurt : CPersonHurt` overrides only what's about being hurt.  A question that the city answers in a method or two
   (`MayPair`, `MayFight`, `ShutOut`, `MoneyMoved`) stays virtual on the world.
-- 98 virtuals are on the world now, every one overridden by CCityBehaviour.  By that rule about 30 stay.
-- A world that wants its own class for a topic makes it before `CPersonWorld::MakeTopics`, which makes the plain one for each topic not yet made.
+- A world that wants its own class for a topic makes it in its `NewTopics`, before `CPersonWorld::NewTopics`, which makes the plain one for each not yet made.
+- `EPersonTopic` is the one list of topics, in the order that they forget somebody who's gone.  Making, saving, loading, freeing and forgetting go through it.
 - Callers ask the topic (`GetHurt()->IsHurt(uiWho)`).  No forwarders are left behind on the big classes.
 - A topic needn't own an array: Homes and StandOffs are topics for having one subject and one set of callers.
 
@@ -37,6 +37,11 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 - B (2026-12-31).  Each fault of steps 5 and 6 is a commit with its test.  Of step 7's three, an officer who caught somebody had them for another officer's case
   in 14 arrests of 651, and is mended; nobody without a household was asked for one in 20 suites, but could have been, and is left out now; nobody was ever in two
   queues, and that's dropped.
+- C's steps 8 to 10 (2026-12-31).  Trouble's class is CPersonCases, as the city has a CCityTroubles already.  Step 10 was built before 9, so that the base covered
+  every topic at once.  Homes took the week's rent, loans and moving with it, and has no city class (six methods).  `LeaveAll`, `GoForGood` and `BeSomebodyNew`
+  now go through `CPersonWorld::Forget` and `BeNew`; so a child who's sent away is forgotten by the police, by whoever had a case against them and by their friends'
+  debts, which they weren't.  After step 8 all 151 suites had the same logs as before it and the three cities were the same byte for byte.
+- PaintCity's outfits were indexed beyond a row of their array, and are in one flat array; its pictures are the same.
 - F's steps 21 and 22 and the part of step 19 that changes no picture (2026-12-31), on CommonLibraries' master and merged into the branch.
 
 ## A. Catch up (built)
@@ -66,7 +71,7 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 7. Not traced to a real run, so looked at first and then mended or dropped: two officers sent for one person (`Catch` takes the first sent case); a household
    asked for of somebody who has none (`Borrow`, `Repay`, `GetMoveTo`); somebody in two queues (`COfferTable::Take` checks its own queue only).
 
-## C. Finish CPersonWorld (the branch)
+## C. Finish CPersonWorld (the branch; 8 to 10 built)
 8. Work (`masPosts`).  Trouble (`masCases`).  StandOffs, a topic of its own that asks Trouble for its cases.  Crime with PickPockets (`masCrimes`, `masRobbed`,
    `masRecords`, `masStolen`, `mauiCrimesDue` and the marks, which aren't saved: `MarkCrimes` after Load) and Jobs (`masJobs`).  Then Stealing and Burglary, which
    use Crime's arrays.  Jobs, crime, trouble and leaving get city classes, as the city has 14, about 50, 22 and 14 methods on them.  Once these are done, the
