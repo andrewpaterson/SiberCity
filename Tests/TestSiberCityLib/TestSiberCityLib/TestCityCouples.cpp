@@ -222,6 +222,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 	SDoing*						psDoing;
 	CChars						szName;
 	CChars						aszNames[2 * COUPLES_MADE];
+	uint32						auiGiven[2 * COUPLES_MADE];		//Whoever dies has their number taken by a newcomer, who has another.
 	int32						iWrong;
 	int32						iWalked;
 	int32						iNoBag;
@@ -230,6 +231,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 	int32						iApart;
 	int32						iBedApart;
 	int32						iRenamed;
+	int32						iNew;
 	int32						iMade;
 	int32						iMinute;
 	int32						i;
@@ -245,6 +247,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 		iMade += asFollowed.Get(ui)->bParts ? 0 : 1;
 		aszNames[ui].Init();
 		AppendPersonName(&aszNames[ui], pcPeople, asFollowed.Get(ui)->uiOther);
+		auiGiven[ui] = pcPeople->GetGiven(asFollowed.Get(ui)->uiOther);
 	}
 	AssertInt(COUPLES_MADE, (int32)asFollowed.NumElements() - iMade);
 	AssertTrue(iMade > COUPLES_MADE / 2);
@@ -276,12 +279,14 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 	iApart = 0;
 	iBedApart = 0;
 	iRenamed = 0;
+	iNew = 0;
 	for (ui = 0; ui < asFollowed.NumElements(); ui++)
 	{
 		psFollowed = asFollowed.Get(ui);
 		szName.Init();
 		AppendPersonName(&szName, pcPeople, psFollowed->uiOther);
-		iRenamed += szName.Equals(aszNames[ui].Text()) ? 0 : 1;
+		iRenamed += ((pcPeople->GetGiven(psFollowed->uiOther) != auiGiven[ui]) || szName.Equals(aszNames[ui].Text())) ? 0 : 1;
+		iNew += (pcPeople->GetGiven(psFollowed->uiOther) != auiGiven[ui]) ? 1 : 0;
 		szName.Kill();
 		aszNames[ui].Kill();
 		if (pcPeople->GetPerson(psFollowed->uiWho)->uiHousehold != pcPeople->GetPerson(psFollowed->uiOther)->uiHousehold)
@@ -296,7 +301,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 	}
 	gcLogger.Info2(IntToString(iTogether), " of ", IntToString(iMade), " couples live together and ", IntToString(iApart), " of ", IntToString(COUPLES_MADE), " that parted don't.  They walked there for ",
 		IntToString(iWalked), " minutes, ", IntToString(iNoBag), " of them without a bag", NULL);
-	gcLogger.Info2(IntToString(iWrong), " times something was wrong with a home or a bed, ", IntToString(iBedApart), " couples sleep apart, and ", IntToString(iRenamed), " people have another name", NULL);
+	gcLogger.Info2(IntToString(iWrong), " times something was wrong with a home or a bed, ", IntToString(iBedApart), " couples sleep apart, and ", IntToString(iRenamed), " people have another name; ", IntToString(iNew), " died, and a newcomer has their number", NULL);
 	AssertInt(0, iWrong);
 	AssertInt(0, iNoBag);
 	AssertInt(0, iRenamed);
