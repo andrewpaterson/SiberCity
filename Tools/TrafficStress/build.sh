@@ -14,5 +14,5 @@ P
 [ -n "$F" ] || { echo "build.sh: '$B' doesn't build TestCityHelpers.cpp" >&2; exit 1; }
 L="$B/libSiberCityLib.a $B/libProceduralLib.a $B/libSupportLib.a $B/libStandardLib.a $B/libThreadLib.a $B/libTestLib.a $B/libBaseLib.a"
 mkdir -p "$B/TrafficStress"; [ $# -gt 0 ] || set -- stress day film
-for p in "$@"; do g++ $F -I"$T" -w "$H/$p.cpp" "$T/TestCityHelpers.cpp" -o "$B/TrafficStress/$p" -Wl,--start-group $L -Wl,--end-group -lpthread -lX11 & a+=($!); done
-r=0; for i in "${a[@]}"; do wait $i || r=1; done; exit $r
+# One at a time and on four processors, as each is optimised whole when it's linked.
+r=0; for p in "$@"; do nice -n 15 taskset -c 0-3 g++ $F -flto=4 -I"$T" -w "$H/$p.cpp" "$T/TestCityHelpers.cpp" -o "$B/TrafficStress/$p" -Wl,--start-group $L -Wl,--end-group -lpthread -lX11 || r=1; done; exit $r
