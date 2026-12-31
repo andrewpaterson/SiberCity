@@ -606,6 +606,9 @@
     <ClCompile Include="TrafficNetwork.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
+    <ClCompile Include="TrafficOvertaking.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
     <ClCompile Include="TrafficPeople.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
@@ -1626,6 +1629,9 @@
       <Filter>Source\Traffic</Filter>
     </ClInclude>
     <ClInclude Include="TrafficNetwork.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficOvertaking.h">
       <Filter>Source\Traffic</Filter>
     </ClInclude>
     <ClInclude Include="TrafficPeople.h">

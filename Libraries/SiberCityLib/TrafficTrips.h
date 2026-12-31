@@ -93,7 +93,7 @@ public:
 	bool			IsOnLastLane(SCityVehicle* psVehicle);
 	bool			IsDriven(SInt32Vec2 sCell);
 	bool			IsHeld(SInt32Vec2 sCell);
-	uint16			SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo);
+	uint16			SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver = CITY_NONE);
 	void			TakeAway(uint16 uiPlace);
 	void			DriveAway(uint16 uiVehicle);
 	void			Drive(SCityVehicle* psVehicle);
@@ -102,9 +102,9 @@ public:
 	int32			GetTail(SCityVehicle* psVehicle);
 
 protected:
-	uint16			SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo);
+	uint16			SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver);
 	SCityVehicle*	FindStanding(uint16 uiPlace);
-	void			SetPace(SCityVehicle* psVehicle, uint8 uiColour);
+	void			SetPace(SCityVehicle* psVehicle, uint8 uiColour, uint16 uiDriver);
 	void			ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void			MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept);
 	bool			IsWayFree(SDriveWay* psWay);

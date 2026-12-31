@@ -28,7 +28,7 @@ What's built and what each run wrote goes in the build folder's `TrafficStress`.
 |---|---|
 | `stress SEED TICKS SCOOTERS AMBULANCES [SIZE]` | trips between random places on full streets, with every vehicle held against every other at every tick |
 | `day SEED FROM_HOUR HOURS` | the real game with its people: speeds, how long vehicles stand and whether any touch |
-| `film SEED MINUTE TICKS WHAT OUT` | finds the best place in so many ticks and saves pictures of it, OUT-0000.png and on.  WHAT is `past`, `meet`, `urgent` or `bus`.  Run it from the folder that SiberCity is in, as it reads the pictures |
+| `film SEED MINUTE TICKS WHAT OUT` | finds the best place in so many ticks and saves pictures of it, OUT-0000.png and on.  WHAT is `past`, `meet`, `urgent`, `bus` or `overtake`.  Run it from the folder that SiberCity is in, as it reads the pictures |
 
 To look into something, `stress` prints more with these set: `STUCK` for what's stood long at the end (`both.sh` sets it), `LONGEST` for whatever
 stands very long, `WHO=a,b,from,to` for two vehicles between two ticks, and `JUNC=junction,from,every` for a junction.

@@ -33,6 +33,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WEAVE_WAITS_MOST		160		//Ticks that it waits there for a gap, before it drives round.
 #define TRAFFIC_MAIN_SPEED		160		//A tick, of 20 a second: 11 m a second, and 8, and 3.5 round a corner.
 #define TRAFFIC_TURN_SPEED		52
+#define DRIVER_SLOWEST			85		//Of 100, of what its kind goes at: each driver has a pace of their own, and keeps it.
+#define DRIVER_FASTEST			115
+#define TRAFFIC_MIDDLE_FASTER	118		//Of 100: how fast the lane by the middle is, beside the kerb's.
+#define TRAFFIC_MIDDLE_SPEED	(TRAFFIC_MAIN_SPEED * TRAFFIC_MIDDLE_FASTER / 100)
+#define LANE_WIDE				(2 * TRAFFIC_CELL)
 #define LIGHTS_MAIN				320		//Ticks: green for the larger road, for the other, and for neither after each.
 #define LIGHTS_OTHER			160
 #define LIGHTS_BOTH				(LIGHTS_MAIN + LIGHTS_OTHER)

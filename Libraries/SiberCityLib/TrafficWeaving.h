@@ -70,6 +70,7 @@ public:
 	bool	IsBy(SCityVehicle* psVehicle, int32 iAside);
 	int32	GetRoomTo(SCityVehicle* psVehicle, int32 iAside);
 	bool	IsAny(void);
+	bool	IsNear(SCityVehicle* psVehicle, int32 iFar);
 
 protected:
 	int32	NumIn(uint16 uiLane);

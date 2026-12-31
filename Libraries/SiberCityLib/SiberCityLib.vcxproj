@@ -336,6 +336,7 @@
     <ClCompile Include="StoreyWays.cpp" />
     <ClCompile Include="StoreyPlan.cpp" />
     <ClCompile Include="TrafficBuses.cpp" />
+    <ClCompile Include="TrafficOvertaking.cpp" />
     <ClCompile Include="TrafficPeople.cpp" />
     <ClCompile Include="TrafficLights.cpp" />
     <ClCompile Include="TrafficNetwork.cpp" />
@@ -626,6 +627,7 @@
     <ClInclude Include="TrafficUrgent.h" />
     <ClInclude Include="TrafficTrips.h" />
     <ClInclude Include="TrafficBuses.h" />
+    <ClInclude Include="TrafficOvertaking.h" />
     <ClInclude Include="TrafficPeople.h" />
     <ClInclude Include="TrafficLights.h" />
     <ClInclude Include="TrafficNetwork.h" />

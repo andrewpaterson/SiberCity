@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TrafficBuses.h"
 #include "TrafficTrips.h"
 #include "TrafficUrgent.h"
+#include "TrafficOvertaking.h"
 #include "TrafficWeaving.h"
 
 
@@ -59,6 +60,7 @@ struct SCityVehicle
 	bool		bSlows;			//It went slower the last tick than the one before.
 	bool		bFlees;			//The police are after it, and it goes as they do with their lights on.
 	bool		bOffRoad;		//It's on its trip's way off the road, whether it's in a lane's line too or not.
+	bool		bChangesLane;	//It's in its lane's line, but still on its way over from the other.
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
 	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
 								//city there.
@@ -109,6 +111,7 @@ protected:
 	CTrafficTrips						mcTrips;
 	CTrafficUrgent						mcUrgent;
 	CTrafficWeaving						mcWeaving;
+	CTrafficOvertaking					mcOvertaking;
 
 public:
 	void				Init(void);
@@ -126,6 +129,7 @@ public:
 	CTrafficTrips*		GetTrips(void);
 	CTrafficUrgent*		GetUrgent(void);
 	CTrafficWeaving*	GetWeaving(void);
+	CTrafficOvertaking*	GetOvertaking(void);
 	CCity*				GetCity(void);
 	CFootPaths*			GetPaths(void);
 	CRandom*			GetRandom(void);
@@ -137,6 +141,7 @@ public:
 	SCityVehicle*		NewVehicle(void);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
+	void				PutInLine(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				RemoveVehicle(SCityVehicle* psVehicle);
 
 	bool				IsAbout(const SCityVehicle* psVehicle);

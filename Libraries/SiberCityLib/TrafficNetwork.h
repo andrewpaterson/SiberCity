@@ -58,6 +58,7 @@ struct STrafficLane
 	uint8		uiRoad;			//ETrafficRoad.
 	int32		iLength;
 	SInt32Vec2	sStart;
+	uint16		uiBeside;		//The other lane that goes the same way there, or CITY_NONE.
 	uint16		uiJoins;		//A slip road's: the motorway's lane it's beside, and how far along that its own start is.
 	int32		iJoinsAt;
 	uint16		uiFirst;		//The vehicle furthest along it, and the last to come onto it.  CITY_NONE if there are none.
@@ -133,6 +134,7 @@ protected:
 	uint16				AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot);
 	void				SplitLanes(uint16 uiJunction, bool bAlongX);
 	void				MarkCrossings(size uiJunction);
+	void				FindBeside(void);
 };
 
 

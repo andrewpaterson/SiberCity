@@ -53,7 +53,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SLIP_OFF_BY				(SLIP_TOP - 8)				//of which it's left within the first so many, to be off it before the barrier between them.
 #define SLIP_PICKED				40		//Of 100: how many leave the motorway by a slip road they come to.
 
-#define LANE_WIDE				(2 * TRAFFIC_CELL)
 #define PASSING_AT_NIGHT		20			//Of 100 that pass by on the motorway in the rush hours, how many do at night,
 #define PASSING_BY_DAY			65			//and at any other time of day.
 #define WAY_IN_MOTORWAY			20			//How often what comes into the city comes by the motorway,
@@ -137,6 +136,7 @@ void CCityTraffic::Init(void)
 	mcTrips.Init(this);
 	mcUrgent.Init(this);
 	mcWeaving.Init(this);
+	mcOvertaking.Init(this);
 }
 
 
@@ -146,6 +146,7 @@ void CCityTraffic::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::Kill(void)
 {
+	mcOvertaking.Kill();
 	mcWeaving.Kill();
 	mcTrips.Kill();
 	mcBuses.Kill();
@@ -303,7 +304,7 @@ void CCityTraffic::AddVehicles(size uiMost)
 			psVehicle->uiTrip = CITY_NONE;
 			psVehicle->uiKind = (uint8)iKind;
 			psVehicle->uiColour = PickVehicleColour((uint8)iKind, mcRandom.Next(0, 99));
-			psVehicle->iPace = gasVehicleKinds[iKind].iPace * mcRandom.Next(92, 108) / 100;
+			psVehicle->iPace = gasVehicleKinds[iKind].iPace * mcRandom.Next(DRIVER_SLOWEST, DRIVER_FASTEST) / 100;
 			AddVehicle(psVehicle, (uint16)ui, iAlong);
 			psVehicle->iSpeed = TRAFFIC_TURN_SPEED;
 			SetPlace(psVehicle);
@@ -364,6 +365,18 @@ void CCityTraffic::AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlo
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong)
 {
+	PutInLine(psVehicle, uiLane, iAlong);
+	PickNext(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, without a thought of where it goes from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::PutInLine(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong)
+{
 	STrafficLane*	psLane;
 	uint16			uiVehicle;
 	uint16			uiBehind;
@@ -401,7 +414,6 @@ void CCityTraffic::InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 i
 	{
 		psLane->uiLast = uiVehicle;
 	}
-	PickNext(psVehicle);
 }
 
 
@@ -474,7 +486,7 @@ bool CCityTraffic::CanMoveOver(SCityVehicle* psVehicle, uint16 uiLane, int32 iAl
 			return false;
 		}
 	}
-	return true;
+	return !mcOvertaking.IsAny() || mcOvertaking.IsClearOf(psVehicle, uiLane, iAlong);
 }
 
 
@@ -1091,8 +1103,9 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 		mcBuses.PassCalls(psVehicle);
 	}
 	psCall = mcBuses.GetNextCall(psVehicle);
+	mcOvertaking.ChangeLane(psVehicle);
 	psLane = mcNetwork.GetLane(psVehicle->uiLane);
-	iWayMade = (mcLights.IsAnyUrgent() && (psVehicle->uiWeaves == PW_None)) ? mcUrgent.FindWayMade(psVehicle) : 0;
+	iWayMade = (mcLights.IsAnyUrgent() && (psVehicle->uiWeaves == PW_None) && !psVehicle->bChangesLane) ? mcUrgent.FindWayMade(psVehicle) : 0;
 	iWayMade = ((iWayMade < 0) && mcWeaving.IsBy(psVehicle, iWayMade)) ? psVehicle->iAside : iWayMade;
 	iMost = mcNetwork.GetLaneSpeed(psLane) * psVehicle->iPace / 100;
 	bTurns = IsTurning(psVehicle);
@@ -1133,6 +1146,7 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	iRoom = ((psVehicle->uiWeaves == PW_Back) && !psVehicle->bCrossing) ? Lesser(iRoom, Greater(mcWeaving.GetRoomBeside(psVehicle, psVehicle->iAside), 0)) : iRoom;
 	iRoom = mcPeople.IsAnybodyInRoad() ? Lesser(iRoom, mcPeople.GetRoomTo(psVehicle)) : iRoom;
 	iRoom = mcWeaving.IsAny() ? Greater(Lesser(iRoom, mcWeaving.GetRoomTo(psVehicle, mcTrips.IsGoingToKerb(psVehicle) ? psVehicle->iAside : iWayMade)), 0) : iRoom;
+	iRoom = mcOvertaking.IsAny() ? Lesser(iRoom, mcOvertaking.GetRoomTo(psVehicle)) : iRoom;
 	iMost = Lesser(iMost, GetSpeedFor(0, iRoom));
 	iMost = (iWayMade > 0) ? Lesser(iMost, mcUrgent.GetSpeedMakingWay(psVehicle, iWayMade)) : iMost;
 	iSpeed = Lesser(psVehicle->iSpeed + GetQuicken(psVehicle), iMost);
@@ -1154,6 +1168,10 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	{
 		mcUrgent.MoveAside(psVehicle, iWayMade);
 		mcUrgent.GetBy(psVehicle);
+	}
+	else if (psVehicle->bChangesLane)
+	{
+		mcOvertaking.ComeOver(psVehicle);
 	}
 	else
 	{
@@ -1308,7 +1326,11 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		psVehicle->sPlace.x += sStep.y * psVehicle->iAside;
 		psVehicle->sPlace.y -= sStep.x * psVehicle->iAside;
-		if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street) && !psVehicle->bMakesWay && !IsStraight(psVehicle, psVehicle->uiLane))
+		if (psVehicle->bChangesLane)
+		{
+			psVehicle->uiHeading = (uint8)((psVehicle->uiHeading + mcOvertaking.GetTurned(psVehicle)) % VEHICLE_HEADINGS);
+		}
+		else if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street) && !psVehicle->bMakesWay && !IsStraight(psVehicle, psVehicle->uiLane))
 		{
 			//Its nose is towards the road when it comes out from a kerb, and towards that when it comes to it.
 			psVehicle->uiHeading = (uint8)((psVehicle->uiHeading + (mcTrips.IsOnLastLane(psVehicle) ? VEHICLE_HEADINGS - 1 : 1)) % VEHICLE_HEADINGS);
@@ -1354,6 +1376,7 @@ void CCityTraffic::Tick(void)
 	mcPeople.ForgetWaits();
 	mcLights.NoticeWhoComes();
 	mcWeaving.FindAll();
+	mcOvertaking.FindAll();
 	iMayComeIn = Lesser(NumMayComeIn(), TRAFFIC_COME_IN_MOST);
 	for (ui = 0; ui < NumVehicles(); ui++)
 	{
@@ -1442,6 +1465,7 @@ CTrafficBuses* CCityTraffic::GetBuses(void) { return &mcBuses; }
 CTrafficTrips* CCityTraffic::GetTrips(void) { return &mcTrips; }
 CTrafficUrgent* CCityTraffic::GetUrgent(void) { return &mcUrgent; }
 CTrafficWeaving* CCityTraffic::GetWeaving(void) { return &mcWeaving; }
+CTrafficOvertaking* CCityTraffic::GetOvertaking(void) { return &mcOvertaking; }
 int32 CCityTraffic::GetTick(void) { return miTick; }
 
 

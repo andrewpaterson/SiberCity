@@ -885,7 +885,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	{
 		return;
 	}
-	psDrive->uiTraffic = mpcTraffic->GetTrips()->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->uiDriver) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
+	psDrive->uiTraffic = mpcTraffic->GetTrips()->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->uiDriver) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo, psDrive->uiDriver);
 	if (psDrive->uiTraffic != CITY_NONE)
 	{
 		psDrive->uiState = DR_Driving;

@@ -308,3 +308,25 @@ void CTrafficUrgent::SwapWithAhead(SCityVehicle* psVehicle, SCityVehicle* psOthe
 	psOther->uiAhead = uiVehicle;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one with its lights on is as near something as iFar.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficUrgent::IsNear(SCityVehicle* psVehicle, int32 iFar)
+{
+	SCityVehicle*	psOther;
+	size			ui;
+
+	for (ui = 0; ui < mpcTraffic->GetTrips()->Num(); ui++)
+	{
+		psOther = mpcTraffic->GetTrips()->GetDriven(ui);
+		if (mpcTraffic->IsAbout(psOther) && mpcTraffic->IsUrgent(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < iFar) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < iFar))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+

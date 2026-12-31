@@ -57,7 +57,7 @@ int main(int argc, char** argv)
 			bool a = na<amb; if (!a && ns>=scoot) break;
 			uint16 f=rnd(places), o=rnd(places);
 			if (f==o||taken[f]||taken[o]||IsPlaceInRoad(m,f)||(IsPlaceInRoad(m,o)&&!a)||!w->IsReached(f)||!w->IsReached(o)||w->GetEnd(f)->uiLane==w->GetEnd(o)->uiLane) continue;
-			uint16 v=t->GetTrips()->SetOff(a?VK_Ambulance:VK_Scooter, a?BEACON_RED:0, f,o);
+			uint16 v=t->GetTrips()->SetOff(a?VK_Ambulance:VK_Scooter, a?BEACON_RED:0, f,o, (uint16)rnd(1000));
 			if (v==CITY_NONE) continue;
 			taken[f]=taken[o]=1; from[v]=f; to[v]=o; began[v]=tick; (a?na:ns)++;
 		}
@@ -102,7 +102,7 @@ int main(int argc, char** argv)
 	if (getenv("STUCK")) for (size i=0;i<t->NumVehicles();i++) { SCityVehicle* v=t->GetVehicle(i); if (began[i]>=0&&t->IsUrgent(v)&&v->uiLane!=CITY_NONE&&still[i]>500) { STrafficLane* L=t->GetNetwork()->GetLane(v->uiLane); printf(" URGENT %d lane%d/%d to%d along%d/%d aside%d still%d next%d ahead%d:",(int)i,v->uiLane,L->uiKind,L->uiTo,v->iAlong,L->iLength,v->iAside,still[i],v->uiNext,v->uiAhead);
 		for (size j=0;j<t->NumVehicles();j++) { SCityVehicle* o=t->GetVehicle(j); if (j!=i&&t->IsAbout(o)&&abs(o->sPlace.x-v->sPlace.x)<2600&&abs(o->sPlace.y-v->sPlace.y)<2600) printf(" [%d %s w%d lane%d along%d aside%d mw%d sp%d off%d state%d end%d last%d]",(int)j,gasVehicleKinds[o->uiKind].szName,WV(o),o->uiLane,o->iAlong,o->iAside,o->bMakesWay,o->iSpeed,o->bOffRoad,o->uiTrip==CITY_NONE?-1:t->GetTrips()->Get(j)->uiState,o->uiTrip==CITY_NONE?-1:(int)w->GetEnd(t->GetTrips()->Get(j)->uiTo)->iAlong,o->uiNext==CITY_NONE); } printf("\n"); } }
 	double k=20/292.57*3.6;
-	printf("seed %d touch %ld | scooters: %ld trips, %.0f ticks each, %.1f km/h, stand %.1f%%, weaving %.1f%%, longest stand %d, meet %ld | others %.1f km/h, stand %.1f%%, longest %d | ambulances %ld, %.0f ticks\n",seed,touch,done,done?(double)ttrip/done:0,sc?far*k/sc:0,sc?100.0*stand/sc:0,sc?100.0*weave/sc:0,longestS,meets,others?ofar*k/others:0,others?100.0*ostand/others:0,longest,adone,adone?(double)atrip/adone:0);
+	printf("seed %d touch %ld | scooters: %ld trips, %.0f ticks each, %.1f km/h, stand %.1f%%, weaving %.1f%%, longest stand %d, meet %ld | others %.1f km/h, stand %.1f%%, longest %d | ambulances %ld, %.0f ticks | lane changes %d\n",seed,touch,done,done?(double)ttrip/done:0,sc?far*k/sc:0,sc?100.0*stand/sc:0,sc?100.0*weave/sc:0,longestS,meets,others?ofar*k/others:0,others?100.0*ostand/others:0,longest,adone,adone?(double)atrip/adone:0,t->GetOvertaking()->NumChanges());
 	fflush(stdout);
 	}
 	_exit(0);

@@ -268,6 +268,7 @@ bool CTrafficPeople::IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay,
 	iForward = (sPlace.x * sHeading.x + sPlace.y * sHeading.y) / iLong;
 	iAside = (sPlace.x * sHeading.y - sPlace.y * sHeading.x) / iLong;
 	iAside -= (psVehicle->bMakesWay || (psVehicle->uiWeaves != PW_None)) ? psVehicle->iAside : 0;
+	iAside -= psVehicle->bChangesLane ? Greater(Lesser(iAside, Greater(psVehicle->iAside, 0)), Lesser(psVehicle->iAside, 0)) : 0;		//All that's between the lanes.
 	return (abs(iForward) < gasVehicleKinds[psVehicle->uiKind].iLength / 2 + iBeside) && (abs(iAside) < gasVehicleKinds[psVehicle->uiKind].iWide * WALK_UNITS / 2 + iBeside);
 }
 
@@ -454,7 +455,7 @@ int32 CTrafficPeople::GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* pui
 	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = mpcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bOffRoad || mpcTraffic->GetTrips()->IsStanding(psVehicle) || mpcTraffic->IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sPlace.x) + abs(psVehicle->sPlace.y - sPlace.y) > iMost * TRAFFIC_MAIN_SPEED * 5 / 4 + 4 * TRAFFIC_CELL))
+		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bOffRoad || mpcTraffic->GetTrips()->IsStanding(psVehicle) || mpcTraffic->IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sPlace.x) + abs(psVehicle->sPlace.y - sPlace.y) > iMost * TRAFFIC_MIDDLE_SPEED * 5 / 4 + 4 * TRAFFIC_CELL))
 		{
 			continue;
 		}

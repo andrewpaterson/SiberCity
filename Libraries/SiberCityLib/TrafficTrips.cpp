@@ -192,7 +192,7 @@ bool CTrafficTrips::IsHeld(SInt32Vec2 sCell) { return IsDriven(sCell) && ((*maui
 // vehicle that drives there, or CITY_NONE if there's no way or too many are on their way already.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo)
+uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver)
 {
 	SParkingPlace*	psPlace;
 	SCityVehicle*	psVehicle;
@@ -204,7 +204,7 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 
 	if (IsStandingIn(uiFrom))
 	{
-		return SetOffInRoad(uiColour, uiFrom, uiTo);
+		return SetOffInRoad(uiColour, uiFrom, uiTo, uiDriver);
 	}
 	for (ui = 0; (ui < masTrips.NumElements()) && (masTrips.Get(ui)->uiState != TS_None); ui++)
 	{
@@ -240,11 +240,12 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 	}
 
 	psVehicle->uiKind = uiKind;
-	SetPace(psVehicle, uiColour);
+	SetPace(psVehicle, uiColour, uiDriver);
 	psVehicle->iSpeed = 0;
 	psVehicle->iWaited = 0;
 	psVehicle->iAside = 0;
 	psVehicle->bMakesWay = false;
+	psVehicle->bChangesLane = false;
 	psVehicle->bCrossing = false;
 	psVehicle->bLetIn = false;
 	psVehicle->uiWeaves = PW_None;
@@ -262,7 +263,7 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 // One that stands in the road is to go to another place from there.  It's still in its lane, with the same number.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CTrafficTrips::SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo)
+uint16 CTrafficTrips::SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver)
 {
 	SCityVehicle*	psVehicle;
 	SCityTrip*		psTrip;
@@ -281,7 +282,7 @@ uint16 CTrafficTrips::SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo)
 	psTrip->iWaited = 0;
 	psTrip->iGone = 0;
 	psTrip->uiState = TS_SettingOff;
-	SetPace(psVehicle, uiColour);
+	SetPace(psVehicle, uiColour, uiDriver);
 	return mpcTraffic->GetIndex(psVehicle);
 }
 
@@ -327,15 +328,22 @@ void CTrafficTrips::TakeAway(uint16 uiPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As fast as others of its kind, or faster if it has its lights on.
+// As fast as others of its kind, by whoever drives it: each has a pace that they keep.  Faster if it has its lights on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CTrafficTrips::SetPace(SCityVehicle* psVehicle, uint8 uiColour)
+void CTrafficTrips::SetPace(SCityVehicle* psVehicle, uint8 uiColour, uint16 uiDriver)
 {
 	psVehicle->uiColour = uiColour;
 	psVehicle->bFlees = false;
 	psVehicle->iPace = gasVehicleKinds[psVehicle->uiKind].iPace;
-	psVehicle->iPace = (HasBeacons(psVehicle->uiKind) && (uiColour != BEACON_OUT)) ? psVehicle->iPace * URGENT_PACE / 100 : psVehicle->iPace;
+	if (HasBeacons(psVehicle->uiKind) && (uiColour != BEACON_OUT))
+	{
+		psVehicle->iPace = psVehicle->iPace * URGENT_PACE / 100;
+	}
+	else if (uiDriver != CITY_NONE)
+	{
+		psVehicle->iPace = psVehicle->iPace * (DRIVER_SLOWEST + (int32)(HashMix32(uiDriver) % (DRIVER_FASTEST - DRIVER_SLOWEST + 1))) / 100;
+	}
 }
 
 
@@ -352,7 +360,7 @@ void CTrafficTrips::DriveAway(uint16 uiVehicle)
 	if (!psVehicle->bFlees)
 	{
 		psVehicle->bFlees = true;
-		psVehicle->iPace = psVehicle->iPace * URGENT_PACE / 100;
+		psVehicle->iPace = gasVehicleKinds[psVehicle->uiKind].iPace * URGENT_PACE / 100;
 	}
 }
 

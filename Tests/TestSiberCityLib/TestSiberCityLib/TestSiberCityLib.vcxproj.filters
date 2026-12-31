@@ -114,6 +114,9 @@
     <ClCompile Include="TestCityTraffic.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestTrafficOvertaking.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestTrafficWeaving.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

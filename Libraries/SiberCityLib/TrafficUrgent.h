@@ -47,6 +47,7 @@ public:
 	int32	GetSpeedMakingWay(SCityVehicle* psVehicle, int32 iAside);
 	uint16	GetNextAhead(SCityVehicle* psVehicle);
 	void	GetBy(SCityVehicle* psVehicle);
+	bool	IsNear(SCityVehicle* psVehicle, int32 iFar);
 
 protected:
 	bool	CanMakeWay(SCityVehicle* psVehicle);

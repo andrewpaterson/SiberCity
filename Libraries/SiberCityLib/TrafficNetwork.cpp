@@ -185,6 +185,7 @@ STrafficLane* CTrafficNetwork::AddLane(ECitySide eSide, uint8 uiKind, int32 iLan
 	psLane->uiKind = uiKind;
 	psLane->uiLane = (uint8)iLane;
 	psLane->uiRoad = (uint8)eRoad;
+	psLane->uiBeside = CITY_NONE;
 	psLane->uiJoins = CITY_NONE;
 	psLane->uiFirst = CITY_NONE;
 	psLane->uiLast = CITY_NONE;
@@ -710,7 +711,11 @@ int32 CTrafficNetwork::GetLaneSpeed(STrafficLane* psLane)
 {
 	if (psLane->uiRoad == TR_Motorway)
 	{
-		return TRAFFIC_MOTORWAY_SPEED;
+		return (psLane->uiLane == 0) ? TRAFFIC_MOTORWAY_SPEED : TRAFFIC_MOTORWAY_SPEED * TRAFFIC_MIDDLE_FASTER / 100;
+	}
+	if ((psLane->uiKind == CG_Arterial) && (psLane->uiLane != 0))
+	{
+		return TRAFFIC_MIDDLE_SPEED;
 	}
 	return ((psLane->uiKind == CG_Arterial) || (psLane->uiRoad == TR_SlipUp)) ? TRAFFIC_MAIN_SPEED : TRAFFIC_STREET_SPEED;
 }
@@ -764,6 +769,36 @@ void CTrafficNetwork::Make(CCity* pcCity)
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
 	{
 		MarkCrossings(ui);
+	}
+	FindBeside();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The two lanes that go the same way along each main road, from one junction to the next, and along a motorway.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficNetwork::FindBeside(void)
+{
+	STrafficLane*	psLane;
+	STrafficLane*	psOther;
+	size			ui;
+	size			uiOther;
+
+	for (ui = 0; ui < masLanes.NumElements(); ui++)
+	{
+		psLane = masLanes.Get(ui);
+		for (uiOther = ui + 1; (uiOther < masLanes.NumElements()) && (psLane->uiBeside == CITY_NONE); uiOther++)
+		{
+			psOther = masLanes.Get(uiOther);
+			if ((psOther->uiSide == psLane->uiSide) && (psOther->uiRoad == psLane->uiRoad) && (psOther->uiLane != psLane->uiLane) && (psOther->uiFrom == psLane->uiFrom) && (psOther->uiTo == psLane->uiTo) && (psOther->iLength == psLane->iLength) &&
+				(Absolute(psOther->sStart.x - psLane->sStart.x) + Absolute(psOther->sStart.y - psLane->sStart.y) == LANE_WIDE))
+			{
+				psLane->uiBeside = (uint16)uiOther;
+				psOther->uiBeside = (uint16)ui;
+			}
+		}
 	}
 }
 

@@ -281,6 +281,10 @@ bool CTrafficWeaving::CanWeave(SCityVehicle* psVehicle)
 	{
 		return false;
 	}
+	if (mpcTraffic->GetOvertaking()->IsNear(psVehicle))
+	{
+		return false;
+	}
 
 	//Nobody's beside it, or comes up there.
 	GetExtent(psVehicle, psVehicle, &sOwn);
@@ -517,4 +521,26 @@ int32 CTrafficWeaving::GetRoomTo(SCityVehicle* psVehicle, int32 iAside)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CTrafficWeaving::IsAny(void) { return !mauiWeaving.IsEmpty(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a scooter that's out of its lane's line is as near something as iFar.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficWeaving::IsNear(SCityVehicle* psVehicle, int32 iFar)
+{
+	SCityVehicle*	psOther;
+	size			ui;
+
+	for (ui = 0; ui < mauiWeaving.NumElements(); ui++)
+	{
+		psOther = mpcTraffic->GetVehicle(*mauiWeaving.Get(ui));
+		if ((psOther != psVehicle) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < iFar) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < iFar))
+		{
+			return true;
+		}
+	}
+	return false;
+}
 
