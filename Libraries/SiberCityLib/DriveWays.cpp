@@ -53,6 +53,8 @@ void CDriveWays::Init(void)
 	mpcTraffic = NULL;
 	mpcPaths = NULL;
 	masEnds.Init();
+	mauiFirstOf.Init();
+	mauiNextOf.Init();
 	mcGround.Init(this);
 	mcRoutes.Init(this);
 	mcFeet.Init(this);
@@ -69,6 +71,8 @@ void CDriveWays::Kill(void)
 	mcFeet.Kill();
 	mcRoutes.Kill();
 	mcGround.Kill();
+	mauiNextOf.Kill();
+	mauiFirstOf.Kill();
 	masEnds.Kill();
 	mpcPaths = NULL;
 	mpcTraffic = NULL;
@@ -86,6 +90,7 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
 	SDriveEnd						sEnd;
+	uint16							uiNone;
 	uint16							ui;
 	bool							bFound;
 
@@ -95,6 +100,11 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 	mpcTraffic = pcTraffic;
 	mpcPaths = pcPaths;
 	mcGround.Make();
+	uiNone = CITY_NONE;
+	for (ui = 0; ui < pcTraffic->GetNetwork()->NumLanes(); ui++)
+	{
+		mauiFirstOf.Add(&uiNone);
+	}
 	pasPlaces = pcCity->GetGrid()->GetParking();
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
@@ -105,9 +115,31 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 		{
 			sEnd.uiLane = CITY_NONE;
 		}
-		masEnds.Add(&sEnd);
+		AddEnd(&sEnd);
 	}
 	mcFeet.Make();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next place's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CDriveWays::AddEnd(SDriveEnd* psEnd)
+{
+	uint16	uiPlace;
+	uint16	uiNext;
+
+	uiPlace = (uint16)masEnds.NumElements();
+	masEnds.Add(psEnd);
+	uiNext = CITY_NONE;
+	if ((psEnd->uiLane != CITY_NONE) && !psEnd->bInRoad)
+	{
+		uiNext = *mauiFirstOf.Get(psEnd->uiLane);
+		*mauiFirstOf.Get(psEnd->uiLane) = uiPlace;
+	}
+	mauiNextOf.Add(&uiNext);
 }
 
 
@@ -128,12 +160,12 @@ SDriveEnd* CDriveWays::GetEnd(size uiPlace) { return masEnds.Get(uiPlace); }
 bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
 {
 	SDriveEnd*	psEnd;
-	size		ui;
+	uint16		ui;
 
-	for (ui = 0; ui < masEnds.NumElements(); ui++)
+	for (ui = *mauiFirstOf.Get(uiLane); ui != CITY_NONE; ui = *mauiNextOf.Get(ui))
 	{
 		psEnd = masEnds.Get(ui);
-		if ((psEnd->uiLane == uiLane) && !psEnd->bInRoad && (psEnd->iAlong > iFrom) && (psEnd->iAlong < iTo))
+		if ((psEnd->iAlong > iFrom) && (psEnd->iAlong < iTo))
 		{
 			return false;
 		}

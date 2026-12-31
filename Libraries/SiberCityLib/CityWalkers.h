@@ -81,6 +81,7 @@ protected:
 	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
 	CCityThreads*				mpcThreads;		//May be NULL.
 	CArrayTemplate<SWalkerTold>	masTold;		//Of each of those who are walking, in their order.
+	CArrayTemplate<uint8>		mauiGone;		//By who they are: 1 if they've gone on in this tick with nobody to mind (GoAlone).
 	CArrayTemplate<SInt32Vec2>	masOthersInRoad;	//Those who aren't walking and are there all the same, until the traffic's been told.
 	CArrayTemplate<SInt32Vec2>	masOther;		//Another way along the streets.
 	CWalkerCompany				mcCompany;
@@ -208,6 +209,9 @@ protected:
 	bool			IsInUnit(SInt32Vec2 sWalk, int32 iStorey, uint16 uiUnit);
 	void			TellTraffic(void);
 	void			FindTold(SCityWalker* psWalker, SWalkerTold* psTold);
+	static void		ShareAlone(void* pvWalkers, size uiFrom, size uiEnd);
+	bool			GoAlone(SCityWalker* psWalker);
+	void			EndTick(SCityWalker* psWalker, uint32 uiWalked);
 	static void		ShareTold(void* pvWalkers, size uiFrom, size uiEnd);
 };
 

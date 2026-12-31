@@ -162,9 +162,9 @@ bool CCityTalks::MayTalk(uint16 uiWho)
 	{
 		return true;
 	}
-	if (!mpcPeople->GetWalkers()->IsWalking(uiWho) || !CanStopToTalk(uiWho))
+	if (!mpcPeople->GetWalkers()->IsAnyShown() || !mpcPeople->GetWalkers()->IsWalking(uiWho) || !CanStopToTalk(uiWho))
 	{
-		return false;
+		return false;		//They only stop in the street where it's seen.
 	}
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{

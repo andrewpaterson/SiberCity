@@ -712,6 +712,48 @@ static void TestComesOutBefore(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A stretch of a lane has nowhere to park along it just when none of all the places is there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestKerbsFree(CCityTraffic* pcTraffic)
+{
+	CDriveWays*		pcWays;
+	SDriveEnd*		psEnd;
+	uint16			uiLane;
+	size			ui;
+	int32			iFrom;
+	int32			iFree;
+	int32			iTaken;
+	int32			iWrong;
+	bool			bFree;
+
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
+	iFree = 0;
+	iTaken = 0;
+	iWrong = 0;
+	for (uiLane = 0; uiLane < pcTraffic->GetNetwork()->NumLanes(); uiLane++)
+	{
+		for (iFrom = 0; iFrom < pcTraffic->GetNetwork()->GetLane(uiLane)->iLength; iFrom += TRAFFIC_CELL * 2)
+		{
+			bFree = true;
+			for (ui = 0; ui < pcWays->NumEnds(); ui++)
+			{
+				psEnd = pcWays->GetEnd(ui);
+				bFree = bFree && ((psEnd->uiLane != uiLane) || psEnd->bInRoad || (psEnd->iAlong <= iFrom) || (psEnd->iAlong >= iFrom + TRAFFIC_CELL * 3));
+			}
+			iFree += bFree ? 1 : 0;
+			iTaken += bFree ? 0 : 1;
+			iWrong += (pcWays->IsKerbFree(uiLane, iFrom, iFrom + TRAFFIC_CELL * 3) == bFree) ? 0 : 1;
+		}
+	}
+	AssertTrue(iFree > 0);
+	AssertTrue(iTaken > 0);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -733,6 +775,7 @@ void TestDriveWays(void)
 	TestDroppedKerbs(&cCity, &cTraffic);
 	TestGutters(&cCity);
 	TestPlacesInRoads(&cCity, &cTraffic, &cPaths);
+	TestKerbsFree(&cTraffic);
 	TestRoutes(&cCity, &cTraffic);
 	cTraffic.Kill();
 	cPaths.Kill();

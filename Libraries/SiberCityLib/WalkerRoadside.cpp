@@ -662,7 +662,7 @@ bool CWalkerRoadside::IsBeforeVehicle(SCityWalker* psWalker)
 	SInt32Vec2	sAhead;
 	int32		iFar;
 
-	if ((mpcWalkers->GetTraffic() == NULL) || (psWalker->uiLeg != WK_Street) || IsOffKerb(psWalker))
+	if ((mpcWalkers->GetTraffic() == NULL) || (psWalker->uiLeg != WK_Street))
 	{
 		return false;
 	}
@@ -673,7 +673,8 @@ bool CWalkerRoadside::IsBeforeVehicle(SCityWalker* psWalker)
 		return false;
 	}
 	sAhead.Init(sLine.x + (psWalker->sNext.x - sLine.x) * Lesser(iFar, VEHICLE_NEAR) / iFar, sLine.y + (psWalker->sNext.y - sLine.y) * Lesser(iFar, VEHICLE_NEAR) / iFar);
-	return !mpcWalkers->GetTraffic()->GetTrips()->IsDriven(GetWalkCell(sLine)) && mpcWalkers->GetTraffic()->GetTrips()->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
+	//What's hardly ever so is asked first, as this is for everybody in the street in every tick.
+	return mpcWalkers->GetTraffic()->GetTrips()->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL)) && !mpcWalkers->GetTraffic()->GetTrips()->IsDriven(GetWalkCell(sLine)) && !IsOffKerb(psWalker);
 }
 
 

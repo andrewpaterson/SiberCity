@@ -446,6 +446,51 @@ static void TestWindows(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far a gang's streets are is as far as the nearest of all of its squares.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFarFromGang(CCity* pcCity)
+{
+	CCityLayers					cLayers;
+	CArrayTemplate<SInt32Vec2>	asSquares;
+	SInt32Vec2					sCell;
+	int32						iNearest;
+	int32						iWrong;
+	size						ui;
+
+	cLayers.Init();
+	cLayers.Make(pcCity);
+	AssertInt(INT32_MAX, cLayers.GetFarFrom(3, SInt32Vec2(10, 10)));
+	cLayers.SetGang(SInt32Vec2(16, 40), 3);
+	cLayers.SetGang(SInt32Vec2(200, 160), 3);
+	cLayers.SetGang(SInt32Vec2(200, 168), 3);
+	cLayers.SetGang(SInt32Vec2(64, 64), 4);
+	AssertInt(0, cLayers.GetFarFrom(3, SInt32Vec2(16, 40)));
+	AssertInt(3 + 5, cLayers.GetFarFrom(3, SInt32Vec2(13, 45)));
+	asSquares.Init();
+	cLayers.FindSquaresOf(3, &asSquares);
+	AssertInt(3, (int32)asSquares.NumElements());
+	iWrong = 0;
+	for (sCell.y = 0; sCell.y < 320; sCell.y += 7)
+	{
+		for (sCell.x = 0; sCell.x < 320; sCell.x += 7)
+		{
+			iNearest = INT32_MAX;
+			for (ui = 0; ui < asSquares.NumElements(); ui++)
+			{
+				iNearest = Lesser(iNearest, GetCellsApart(sCell, *asSquares.Get(ui)));
+			}
+			iWrong += (iNearest == cLayers.GetFarFrom(3, sCell)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	asSquares.Kill();
+	cLayers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -463,6 +508,7 @@ void TestCityLayers(void)
 	TestCounting(&cCity);
 	TestCrime(&cCity);
 	TestSafety(&cCity);
+	TestFarFromGang(&cCity);
 	TestLivedIn(&cCity);
 	TestWindows(&cCity);
 	cCity.Kill();

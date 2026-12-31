@@ -94,6 +94,8 @@ protected:
 	CCityTraffic*				mpcTraffic;		//Whose lanes they are.
 	CFootPaths*					mpcPaths;
 	CArrayTemplate<SDriveEnd>	masEnds;		//By place.
+	CArrayTemplate<uint16>		mauiFirstOf;	//By lane: the first of those that IsKerbFree looks at, or CITY_NONE,
+	CArrayTemplate<uint16>		mauiNextOf;		//and by place, the next along the same lane.
 	CDriveGround				mcGround;
 	CDriveRoutes				mcRoutes;
 	CDriveFeet					mcFeet;
@@ -121,6 +123,7 @@ public:
 	CDriveFeet*		GetFeet(void);
 
 protected:
+	void		AddEnd(SDriveEnd* psEnd);
 	bool		FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd);
 	bool		FindInRoad(SParkingPlace* psPlace, SDriveEnd* psEnd);
 	bool		FindWays(uint16 uiPlace, SDriveEnd* psEnd);

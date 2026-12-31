@@ -633,7 +633,7 @@ void TestSimulationSame(void)
 	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	for (i = 0; i < 2; i++)
 	{
-		apSimulations[i] = OPMalloc<CCitySimulation>(&cCity, 8 * 60 + 5, TEST_CITY_PEOPLE);
+		apSimulations[i] = OPMalloc<CCitySimulation>(&cCity, 8 * 60 + 5, TEST_CITY_PEOPLE, TRAFFIC_VEHICLES_MOST, 1 + i * 3);
 	}
 	AssertInt(1, apSimulations[0]->GetDay());
 	AssertInt(8 * 60 + 5, apSimulations[0]->GetMinute());

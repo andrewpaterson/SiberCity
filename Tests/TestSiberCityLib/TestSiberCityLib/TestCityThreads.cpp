@@ -144,16 +144,28 @@ static void TestSharedOnce(int32 iThreads)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where what it says of how high the ground is, and of where there's room, isn't what's found by looking.
+// Where what it says of where the roads are, how high the ground is, and where there's room, isn't what's found by looking.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CTestFootRoom::CountWrong(void)
 {
-	int32	iWrong;
-	int32	x;
-	int32	y;
+	SLayoutCell*	psCell;
+	int32			iWrong;
+	int32			x;
+	int32			y;
+	bool			bRoad;
 
 	iWrong = 0;
+	for (y = -1; y <= mpcPaths->GetSize()->y; y++)
+	{
+		for (x = -1; x <= mpcPaths->GetSize()->x; x++)
+		{
+			psCell = mpcPaths->GetLayout()->GetCell(x, y);
+			bRoad = (psCell != NULL) && ((psCell->uiGround == CG_Street) || (psCell->uiGround == CG_Arterial)) && ((psCell->uiMarks & LAYOUT_CROSSING) == 0);
+			bRoad = bRoad && (((psCell->uiMarks & LAYOUT_ALONG_X) == 0) || ((psCell->uiMarks & LAYOUT_ALONG_Y) == 0));
+			iWrong += (IsRoad(x, y) == bRoad) ? 0 : 1;
+		}
+	}
 	for (y = -1; y <= mpcPaths->GetSize()->y * PATTERN_SIZE; y++)
 	{
 		for (x = -1; x <= mpcPaths->GetSize()->x * PATTERN_SIZE; x++)

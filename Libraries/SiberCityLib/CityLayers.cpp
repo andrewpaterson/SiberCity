@@ -643,6 +643,33 @@ uint8 CCityLayers::GetSafety(SInt32Vec2 sCell, bool bDark)
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityLayers::GetGang(SInt32Vec2 sCell) { return *mauiGangs.Get(GetSquare(sCell)); }
+int32 CCityLayers::GetFarFrom(uint8 uiGang, SInt32Vec2 sCell)
+{
+	uint8*	puiGang;
+	int32	iNearest;
+	int32	iDown;
+	int32	x;
+	int32	y;
+
+	iNearest = INT32_MAX;
+	for (y = 0; y < msSize.y; y++)
+	{
+		iDown = abs((y << LAYER_SHIFT) - sCell.y);
+		if (iDown >= iNearest)
+		{
+			continue;
+		}
+		puiGang = mauiGangs.Get((size)y * msSize.x);
+		for (x = 0; x < msSize.x; x++)
+		{
+			if (puiGang[x] == uiGang)
+			{
+				iNearest = Lesser(iNearest, iDown + abs((x << LAYER_SHIFT) - sCell.x));
+			}
+		}
+	}
+	return iNearest;
+}
 uint32 CCityLayers::GetGangChanges(void) const { return muiGangChanges; }
 void CCityLayers::SetGang(SInt32Vec2 sCell, uint8 uiGang)
 {

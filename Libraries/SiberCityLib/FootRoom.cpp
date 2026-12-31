@@ -92,6 +92,7 @@ static bool HasKind(const SFinePattern* psPattern, uint16 uiKind, int32 z)
 void CFootRoom::Init(CFootPaths* pcPaths)
 {
 	mpcPaths = pcPaths;
+	mauiRoad.Init();
 	mauiKept.Init();
 	mauiStand.Init();
 	mauiBays.Init();
@@ -112,6 +113,7 @@ void CFootRoom::Kill(void)
 	mauiBays.Kill();
 	mauiStand.Kill();
 	mauiKept.Kill();
+	mauiRoad.Kill();
 }
 
 
@@ -120,16 +122,27 @@ void CFootRoom::Kill(void)
 // Where vehicles drive and nobody's meant to walk: not a crossing, nor where two roads meet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootRoom::IsRoad(int32 x, int32 y)
+bool CFootRoom::IsRoad(int32 x, int32 y) { return mpcPaths->GetLayout()->IsInside(x, y) && (*mauiRoad.Get(mpcPaths->GetLayout()->GetCellIndex(x, y)) != 0); }
+void CFootRoom::FindRoads(void)
 {
+	CCityLayout*	pcLayout;
 	SLayoutCell*	psCell;
+	uint8			uiRoad;
+	int32			x;
+	int32			y;
 
-	if (!mpcPaths->GetLayout()->IsInside(x, y))
+	pcLayout = mpcPaths->GetLayout();
+	mauiRoad.ReInit();
+	mauiRoad.Resize((size)pcLayout->GetWidth() * pcLayout->GetDepth());
+	for (y = 0; y < pcLayout->GetDepth(); y++)
 	{
-		return false;
+		for (x = 0; x < pcLayout->GetWidth(); x++)
+		{
+			psCell = pcLayout->GetCell(x, y);
+			uiRoad = (((psCell->uiGround == CG_Street) || (psCell->uiGround == CG_Arterial)) && ((psCell->uiMarks & LAYOUT_CROSSING) == 0) && ((psCell->uiMarks & (LAYOUT_ALONG_X | LAYOUT_ALONG_Y)) != (LAYOUT_ALONG_X | LAYOUT_ALONG_Y))) ? 1 : 0;
+			*mauiRoad.Get(pcLayout->GetCellIndex(x, y)) = uiRoad;
+		}
 	}
-	psCell = mpcPaths->GetLayout()->GetCell(x, y);
-	return ((psCell->uiGround == CG_Street) || (psCell->uiGround == CG_Arterial)) && ((psCell->uiMarks & LAYOUT_CROSSING) == 0) && ((psCell->uiMarks & (LAYOUT_ALONG_X | LAYOUT_ALONG_Y)) != (LAYOUT_ALONG_X | LAYOUT_ALONG_Y));
 }
 
 
@@ -688,6 +701,7 @@ void CFootRoom::Make(void)
 	mauiKept.Zero();
 	mauiStand.AddNum(mauiKept.NumElements());
 	maiHigh.AddNum(mauiKept.NumElements());
+	FindRoads();
 	FindBays();
 }
 

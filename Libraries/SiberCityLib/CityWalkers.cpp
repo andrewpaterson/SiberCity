@@ -171,6 +171,7 @@ void CCityWalkers::Init(void)
 	mcTurns.Init();
 	mpcThreads = NULL;
 	masTold.Init();
+	mauiGone.Init();
 	masOthersInRoad.Init();
 	masOther.Init();
 	mcCompany.Init(this);
@@ -202,6 +203,7 @@ void CCityWalkers::Kill(void)
 	}
 	masOther.Kill();
 	masOthersInRoad.Kill();
+	mauiGone.Kill();
 	masTold.Kill();
 	mcTurns.Kill();
 	mcPassing.Kill();
@@ -233,6 +235,8 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 	{
 		masWalkers.Add()->Init(&cRandom);
 	}
+	mauiGone.AddNum(uiPeople);
+	mauiGone.Zero();
 	cRandom.Kill();
 	mcWayRooms.Make(pcPaths, pcWays, pcRoutes, pcTraffic);
 	mcPassing.Make(uiPeople);
@@ -1324,15 +1328,22 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	{
 		mcMeetings.LookAhead();
 	}
+	if (!IsAnyShown())
+	{
+		ShareAmong(mpcThreads, ShareAlone, this, mauiWalking.NumElements(), WALKERS_EACH);
+	}
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
 		uiWho = *mauiWalking.Get(ui - 1);
+		if (*mauiGone.Get(uiWho) != 0)
+		{
+			*mauiGone.Get(uiWho) = 0;
+			continue;
+		}
 		psWalker = Get(uiWho);
 		uiWalked = psWalker->uiWalked;
 		bThere = (psWalker->uiLeg != WK_Waiting) && AdvanceBy(psWalker, 1, true);
-		psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
-		PassBreath(psWalker);
-		TurnOn(psWalker);
+		EndTick(psWalker, uiWalked);
 		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && mcRoadside.IsAtCut(psWalker))
 		{
 			mcRoadside.GoByCrossing(psWalker);
@@ -1349,6 +1360,80 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 
 	mcLifts.Tick();
 	TellTraffic();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long they've stood, their breath and which way they're drawn facing, after a tick.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::EndTick(SCityWalker* psWalker, uint32 uiWalked)
+{
+	psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
+	PassBreath(psWalker);
+	TurnOn(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where nobody's looking most people only go on along the step they're at, whatever anybody else does, or only stay out of sight.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::ShareAlone(void* pvWalkers, size uiFrom, size uiEnd)
+{
+	CCityWalkers*	pcWalkers;
+	uint16			uiWho;
+	size			ui;
+
+	pcWalkers = (CCityWalkers*)pvWalkers;
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		uiWho = *pcWalkers->mauiWalking.Get(ui);
+		*pcWalkers->mauiGone.Get(uiWho) = pcWalkers->GoAlone(pcWalkers->Get(uiWho)) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of somebody's, as AdvanceBy and WalkAmong would have it, if nobody else and nothing that's shared has a part in it.  It returns false
+// and changes nothing if it isn't as simple as that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::GoAlone(SCityWalker* psWalker)
+{
+	int32	iPace;
+
+	if (((psWalker->uiLeg != WK_Street) && (psWalker->uiLeg != WK_Indoors)) || IsThere(psWalker))
+	{
+		return false;
+	}
+	if (psWalker->iHidden > 0)
+	{
+		if ((psWalker->uiLeg != WK_Indoors) || (psWalker->iHidden == 1) || mcLifts.IsInCar(GetWho(psWalker)))
+		{
+			return false;
+		}
+		psWalker->iHidden--;
+		EndTick(psWalker, psWalker->uiWalked);
+		return true;
+	}
+
+	iPace = GetPace(psWalker);
+	if ((iPace <= 0) || (psWalker->sPassing.sAside.x != 0) || (psWalker->sPassing.sAside.y != 0) || (GetLongerWay(GetFlat(psWalker->sNext), GetFlat(psWalker->sPlace)) <= iPace) || mcRoadside.IsUrgent(psWalker) || mcPassing.IsWalker(GetWho(psWalker)) || mcRoadside.IsBeforeVehicle(psWalker))
+	{
+		return false;
+	}
+	psWalker->sPassing.uiState = PS_None;
+	psWalker->sPassing.uiEase = PASS_EASE_WHOLE;
+	psWalker->sPassing.uiHeld = 0;
+	psWalker->sLift.uiState = LR_None;
+	psWalker->sLift.uiTicks = 0;
+	Step(psWalker, iPace);
+	EndTick(psWalker, psWalker->uiWalked - (uint32)iPace);
+	return true;
 }
 
 

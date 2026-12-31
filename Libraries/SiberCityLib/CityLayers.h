@@ -79,6 +79,7 @@ public:
 	uint8		GetGang(SInt32Vec2 sCell);
 	void		SetGang(SInt32Vec2 sCell, uint8 uiGang);
 	void		FindSquaresOf(uint8 uiGang, CArrayTemplate<SInt32Vec2>* pasDest);
+	int32		GetFarFrom(uint8 uiGang, SInt32Vec2 sCell);	//From the nearest of those squares, in game cells along x and along y.  INT32_MAX if there's none.
 	uint32		GetGangChanges(void) const;
 
 protected:

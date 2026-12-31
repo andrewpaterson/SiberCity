@@ -973,6 +973,10 @@ void CCityBehaviour::FindStanders(void)
 	uint16			uiWho;
 
 	mcWalkers.GetMeetings()->ClearStanders();
+	if (!mcWalkers.IsAnyShown())
+	{
+		return;		//Nobody has to go round any where nobody's looking.
+	}
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (mcWalkers.IsShown(GetPlace(uiWho)) && GetHurt()->IsCovered(uiWho) && (mcGivenLifts.GetCarrierOf(uiWho) == BEHAVIOUR_NONE))

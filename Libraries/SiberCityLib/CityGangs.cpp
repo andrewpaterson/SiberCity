@@ -129,11 +129,9 @@ bool CCityGangs::MayJoin(uint16 uiWho, uint8 uiGang)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityGangs::GetFarFrom(uint16 uiWho, uint8 uiGang)
 {
-	CArrayTemplate<SInt32Vec2>	asSquares;
-	SInt32Vec2					sHome;
-	SGang*						psGang;
-	size						ui;
-	int32						iFar;
+	SInt32Vec2	sHome;
+	SGang*		psGang;
+	int32		iFar;
 
 	psGang = Get(uiGang);
 	sHome = mpcPeople->GetHomeCell(uiWho);
@@ -141,15 +139,8 @@ int32 CCityGangs::GetFarFrom(uint16 uiWho, uint8 uiGang)
 	{
 		return GetCellsApart(sHome, mpcPeople->GetParts()->pcHomes->GetShopDoor(mpcPeople->GetFamilies()->GetFamily(psGang->uiFrom)->uiFront));
 	}
-	asSquares.Init();
-	mpcPeople->GetLayers()->FindSquaresOf(psGang->uiColour, &asSquares);
-	iFar = (asSquares.NumElements() == 0) ? 0 : INT32_MAX;
-	for (ui = 0; ui < asSquares.NumElements(); ui++)
-	{
-		iFar = Lesser(iFar, GetCellsApart(sHome, *asSquares.Get(ui)));
-	}
-	asSquares.Kill();
-	return iFar;
+	iFar = mpcPeople->GetLayers()->GetFarFrom(psGang->uiColour, sHome);
+	return (iFar == INT32_MAX) ? 0 : iFar;
 }
 
 

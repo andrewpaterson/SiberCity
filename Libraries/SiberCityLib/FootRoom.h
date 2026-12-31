@@ -43,6 +43,7 @@ class CFootRoom
 {
 protected:
 	CFootPaths*						mpcPaths;	//Whose it is.  It has this.
+	CArrayTemplate<uint8>			mauiRoad;	//Whether each game cell's a road (IsRoad), as that's asked for everybody who's out in every tick.
 	CArrayTemplate<uint8>			mauiKept;	//Whether what's in the next two is known for each game cell: only for those that people walk and vehicles drive on.
 	CArrayTemplate<uint64>			mauiStand;	//A bit for each fine cell of it that there's room for someone in.
 	CArrayTemplate<uint8>			mauiBays;	//For each game cell, the ECitySide of the kerb that a scooter stands by in it, and CS_Max if none does.
@@ -68,6 +69,7 @@ public:
 	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:
+	void		FindRoads(void);
 	void		FindBays(void);
 	bool		IsInBay(int32 iFineX, int32 iFineY);
 
