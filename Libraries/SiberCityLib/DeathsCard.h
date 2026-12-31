@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //Somebody who's died.
 struct SDeathOnCard
 {
-	uint16		uiDead;		//Their number for CPersonWorld::GetDead, which an RL_Dead link has: somebody else has the one that they had.
+	uint16		uiDead;		//Their number for CPersonEstate::GetDead, which an RL_Dead link has: somebody else has the one that they had.
 	uint8		uiYears;	//How old they were.
 	int32		iDays;		//Since.
 	const char*	szBy;		//Such as "being shot".

@@ -247,7 +247,7 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 		iMade += asFollowed.Get(ui)->bParts ? 0 : 1;
 		aszNames[ui].Init();
 		AppendPersonName(&aszNames[ui], pcPeople, asFollowed.Get(ui)->uiOther);
-		auiGiven[ui] = pcPeople->GetGiven(asFollowed.Get(ui)->uiOther);
+		auiGiven[ui] = pcPeople->GetEstate()->GetGiven(asFollowed.Get(ui)->uiOther);
 	}
 	AssertInt(COUPLES_MADE, (int32)asFollowed.NumElements() - iMade);
 	AssertTrue(iMade > COUPLES_MADE / 2);
@@ -285,8 +285,8 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 		psFollowed = asFollowed.Get(ui);
 		szName.Init();
 		AppendPersonName(&szName, pcPeople, psFollowed->uiOther);
-		iRenamed += ((pcPeople->GetGiven(psFollowed->uiOther) != auiGiven[ui]) || szName.Equals(aszNames[ui].Text())) ? 0 : 1;
-		iNew += (pcPeople->GetGiven(psFollowed->uiOther) != auiGiven[ui]) ? 1 : 0;
+		iRenamed += ((pcPeople->GetEstate()->GetGiven(psFollowed->uiOther) != auiGiven[ui]) || szName.Equals(aszNames[ui].Text())) ? 0 : 1;
+		iNew += (pcPeople->GetEstate()->GetGiven(psFollowed->uiOther) != auiGiven[ui]) ? 1 : 0;
 		szName.Kill();
 		aszNames[ui].Kill();
 		if (pcPeople->GetPerson(psFollowed->uiWho)->uiHousehold != pcPeople->GetPerson(psFollowed->uiOther)->uiHousehold)

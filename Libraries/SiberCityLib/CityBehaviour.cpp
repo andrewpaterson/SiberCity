@@ -139,6 +139,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcJobs = NewMalloc<CCityJobs>();
 	mpcWeapons = NewMalloc<CCityWeapons>();
 	mpcBelongings = NewMalloc<CCityBelongings>();
+	mpcEstate = NewMalloc<CCityEstate>();
 	CPersonWorld::NewTopics();
 }
 
@@ -480,6 +481,9 @@ CStationStaff* CCityBehaviour::GetStaff(void) { return &mcStaff; }
 CCityVisitors* CCityBehaviour::GetVisitors(void) { return &mcVisitors; }
 CCityRegulars* CCityBehaviour::GetRegulars(void) { return &mcRegulars; }
 CStationBuskers* CCityBehaviour::GetBuskers(void) { return &mcBuskers; }
+SPersonRecord* CCityBehaviour::GetRecord(uint16 uiWho) { return masRecords.Get(uiWho); }
+SPersonNow* CCityBehaviour::GetPersonNow(uint16 uiWho) { return masNow.Get(uiWho); }
+CCityEstate* CCityBehaviour::GetEstate(void) { return (CCityEstate*)mpcEstate; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -1688,7 +1692,7 @@ SPlace CCityBehaviour::GetSafePlace(uint16 uiWho)
 {
 	SPlace	sPlace;
 
-	return ((GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE) && FindStation(uiWho, &sPlace)) ? sPlace : CPersonWorld::GetSafePlace(uiWho);
+	return ((GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE) && GetEstate()->FindStation(uiWho, &sPlace)) ? sPlace : CPersonWorld::GetSafePlace(uiWho);
 }
 
 
@@ -2050,7 +2054,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Lift:
 		return mcGivenLifts.FindLiftPlace(uiWho, psAt);
 	case PAT_Station:
-		return FindStation(uiWho, &psAt->sPlace);
+		return GetEstate()->FindStation(uiWho, &psAt->sPlace);
 	case PAT_Spot:
 	case PAT_Rest:
 		return GetGrief()->FindGrieving(uiWho, uiAt, psStep, psAt);

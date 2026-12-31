@@ -76,7 +76,7 @@
     <ClCompile Include="CityLayers.cpp" />
     <ClCompile Include="CityGrief.cpp" />
     <ClCompile Include="CityHurt.cpp" />
-    <ClCompile Include="CityLeaving.cpp" />
+    <ClCompile Include="CityEstate.cpp" />
     <ClCompile Include="CityCalls.cpp" />
     <ClCompile Include="CityPoliceCars.cpp" />
     <ClCompile Include="GivenLifts.cpp" />
@@ -435,6 +435,7 @@
     <ClInclude Include="CityCarThefts.h" />
     <ClInclude Include="CityCases.h" />
     <ClInclude Include="CityCrimes.h" />
+    <ClInclude Include="CityEstate.h" />
     <ClInclude Include="CityFamilies.h" />
     <ClInclude Include="StreetAir.h" />
     <ClInclude Include="WindArrows.h" />

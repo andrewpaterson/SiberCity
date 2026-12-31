@@ -354,9 +354,9 @@ void CPeopleShown::FindFallen(void)
 	{
 		AddFallen(mpcPeople->GetHurt()->Get(ui));
 	}
-	for (ui = mpcPeople->NumDead(); ui > 0; ui--)
+	for (ui = mpcPeople->GetEstate()->NumDead(); ui > 0; ui--)
 	{
-		psDead = mpcPeople->GetDead(ui - 1);
+		psDead = mpcPeople->GetEstate()->GetDead(ui - 1);
 		if ((uint16)(mpcPeople->GetDay() - psDead->uiDay) > 1)
 		{
 			break;		//Those before went before that.
@@ -366,9 +366,9 @@ void CPeopleShown::FindFallen(void)
 			AddBlood(psDead->sPlace, psDead->uiBy);
 		}
 	}
-	for (ui = 0; ui < mpcPeople->NumDead(); ui++)
+	for (ui = 0; ui < mpcPeople->GetEstate()->NumDead(); ui++)
 	{
-		psDead = mpcPeople->GetDead(ui);
+		psDead = mpcPeople->GetEstate()->GetDead(ui);
 		if (mpcPeople->GetGrief()->HasFlowers(psDead) && FindOnGround(mpcPeople->GetGrief()->GetSpotOf(psDead), PR_Flowers, &sFlowers))
 		{
 			masFallen.Add(&sFlowers);

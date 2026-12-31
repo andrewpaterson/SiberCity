@@ -29,24 +29,36 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityEstate::Init(CPersonWorld* pcWorld)
+{
+	CPersonEstate::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What only the city knows about them: whom they were to meet, who asked them along and whom they'd asked.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ForgetPlans(uint16 uiWho)
+void CCityEstate::ForgetPlans(uint16 uiWho)
 {
 	uint16	uiOther;
 
-	GetAppointment(uiWho)->Init();
-	GetInvite(uiWho)->Init();
-	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
+	mpcPeople->GetAppointment(uiWho)->Init();
+	mpcPeople->GetInvite(uiWho)->Init();
+	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if (GetAppointment(uiOther)->uiWith == uiWho)
+		if (mpcPeople->GetAppointment(uiOther)->uiWith == uiWho)
 		{
-			GetAppointment(uiOther)->Init();
+			mpcPeople->GetAppointment(uiOther)->Init();
 		}
-		if ((GetInvite(uiOther)->uiTask != BEHAVIOUR_NONE) && (GetInvite(uiOther)->uiBy == uiWho))
+		if ((mpcPeople->GetInvite(uiOther)->uiTask != BEHAVIOUR_NONE) && (mpcPeople->GetInvite(uiOther)->uiBy == uiWho))
 		{
-			GetInvite(uiOther)->Init();
+			mpcPeople->GetInvite(uiOther)->Init();
 		}
 	}
 }
@@ -58,28 +70,28 @@ void CCityBehaviour::ForgetPlans(uint16 uiWho)
 // it, and a building's the city's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HasLeft(uint16 uiWho, uint16 uiHeir)
+void CCityEstate::HasLeft(uint16 uiWho, uint16 uiHeir)
 {
 	uint16	ui;
 
 	ForgetPlans(uiWho);
-	mcCodes.Forget(uiWho);
-	GetWork()->Lose(uiWho);		//So that whoever has their shop can stand behind its counter.
-	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
+	mpcPeople->GetCodes()->Forget(uiWho);
+	mpcPeople->GetWork()->Lose(uiWho);		//So that whoever has their shop can stand behind its counter.
+	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
-		if (IsSameOwner(mcOwners.GetOfArea(ui), MakeOwner(OW_Person, uiWho)))
+		if (IsSameOwner(mpcPeople->GetOwners()->GetOfArea(ui), MakeOwner(OW_Person, uiWho)))
 		{
 			LeavePlace(ui, uiHeir);
 		}
 	}
-	for (ui = 0; ui < mcOwners.NumLots(); ui++)
+	for (ui = 0; ui < mpcPeople->GetOwners()->NumLots(); ui++)
 	{
-		if (IsSameOwner(mcOwners.GetOfLot(ui), MakeOwner(OW_Person, uiWho)))
+		if (IsSameOwner(mpcPeople->GetOwners()->GetOfLot(ui), MakeOwner(OW_Person, uiWho)))
 		{
-			mcOwners.SetOfLot(ui, (uiHeir != BEHAVIOUR_NONE) ? MakeOwner(OW_Person, uiHeir) : MakeOwner(OW_City));
+			mpcPeople->GetOwners()->SetOfLot(ui, (uiHeir != BEHAVIOUR_NONE) ? MakeOwner(OW_Person, uiHeir) : MakeOwner(OW_City));
 		}
 	}
-	for (ui = mcOwners.FindCorporationOf(uiWho); ui != CORPORATION_NONE; ui = mcOwners.FindCorporationOf(uiWho))
+	for (ui = mpcPeople->GetOwners()->FindCorporationOf(uiWho); ui != CORPORATION_NONE; ui = mpcPeople->GetOwners()->FindCorporationOf(uiWho))
 	{
 		if (!LeaveCorporation(ui, uiWho, uiHeir))
 		{
@@ -94,29 +106,29 @@ void CCityBehaviour::HasLeft(uint16 uiWho, uint16 uiHeir)
 // A home, a firm or a shop.  Whoever has it now works there if they'd no work.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::LeavePlace(uint16 uiArea, uint16 uiHeir)
+void CCityEstate::LeavePlace(uint16 uiArea, uint16 uiHeir)
 {
 	uint16	uiPost;
 
 	if (uiHeir == BEHAVIOUR_NONE)
 	{
-		if (mcMoney.GetPlace(uiArea) != NULL)
+		if (mpcPeople->GetMoney()->GetPlace(uiArea) != NULL)
 		{
-			ShutPlace(uiArea);
+			mpcPeople->ShutPlace(uiArea);
 			return;
 		}
-		mcOwners.SetOfArea(uiArea, MakeOwner(OW_Lot));
+		mpcPeople->GetOwners()->SetOfArea(uiArea, MakeOwner(OW_Lot));
 		return;
 	}
-	mcOwners.SetOfArea(uiArea, MakeOwner(OW_Person, uiHeir));
+	mpcPeople->GetOwners()->SetOfArea(uiArea, MakeOwner(OW_Person, uiHeir));
 	uiPost = BEHAVIOUR_NONE;
-	if ((GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (GetGangs()->GetOf(uiHeir) == GANG_NONE) && (GetCreature(uiHeir)->uiAge == CAG_Grown) && (GetCreature(uiHeir)->uiLife == CLF_Well))
+	if ((mpcPeople->GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiHeir) == GANG_NONE) && (mpcPeople->GetCreature(uiHeir)->uiAge == CAG_Grown) && (mpcPeople->GetCreature(uiHeir)->uiLife == CLF_Well))
 	{
-		uiPost = FindPostOfOwner(uiArea);
+		uiPost = mpcPeople->FindPostOfOwner(uiArea);
 	}
 	if (uiPost != BEHAVIOUR_NONE)
 	{
-		GetWork()->Give(uiHeir, uiPost);
+		mpcPeople->GetWork()->Give(uiHeir, uiPost);
 	}
 }
 
@@ -127,22 +139,22 @@ void CCityBehaviour::LeavePlace(uint16 uiArea, uint16 uiHeir)
 // after them.  False if there's nobody at all.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir)
+bool CCityEstate::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir)
 {
 	uint16	uiBoss;
 
-	uiBoss = mcFamilies.FindNextBoss(uiWho);
+	uiBoss = mpcPeople->GetFamilies()->FindNextBoss(uiWho);
 	uiHeir = (uiBoss != BEHAVIOUR_NONE) ? uiBoss : uiHeir;
 	if (uiHeir == BEHAVIOUR_NONE)
 	{
-		SellCorporation(uiCorporation);
-		if (mcOwners.GetCorporation(uiCorporation)->uiFailed != 0)
+		mpcPeople->SellCorporation(uiCorporation);
+		if (mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiFailed != 0)
 		{
 			return true;
 		}
-		uiHeir = mcOwners.FindNextOwner(this, uiWho);
+		uiHeir = mpcPeople->GetOwners()->FindNextOwner(mpcPeople, uiWho);
 	}
-	mcOwners.GetCorporation(uiCorporation)->uiOwner = uiHeir;
+	mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiOwner = uiHeir;
 	return uiHeir != BEHAVIOUR_NONE;
 }
 
@@ -153,18 +165,18 @@ bool CCityBehaviour::LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16
 // goes back.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HouseholdEmptied(uint16 uiHousehold, uint16 uiInto)
+void CCityEstate::HouseholdEmptied(uint16 uiHousehold, uint16 uiInto)
 {
 	uint16	uiVehicle;
 
-	for (uiVehicle = 0; (uiInto == BEHAVIOUR_NONE) && (uiVehicle < mcVehicles.NumVehicles()); uiVehicle++)
+	for (uiVehicle = 0; (uiInto == BEHAVIOUR_NONE) && (uiVehicle < mpcPeople->GetVehicles()->NumVehicles()); uiVehicle++)
 	{
-		if ((mcVehicles.Get(uiVehicle)->uiOwnerKind == VO_Household) && (mcVehicles.Get(uiVehicle)->uiOwner == uiHousehold))
+		if ((mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwnerKind == VO_Household) && (mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwner == uiHousehold))
 		{
 			SellCarLeft(uiVehicle, uiHousehold);
 		}
 	}
-	mcVehicles.Give(uiHousehold, uiInto);
+	mpcPeople->GetVehicles()->Give(uiHousehold, uiInto);
 }
 
 
@@ -173,7 +185,7 @@ void CCityBehaviour::HouseholdEmptied(uint16 uiHousehold, uint16 uiInto)
 // A taxi's nothing that a dealer has.  With nobody to have it it's left where it is, and is the city's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
+void CCityEstate::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiPlace;
@@ -181,25 +193,25 @@ void CCityBehaviour::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 	uint16			uiNext;
 	size			ui;
 
-	psVehicle = mcVehicles.Get(uiVehicle);
-	for (ui = 0; (ui < mcVehicles.NumSales()) && !mcVehicles.IsTaxi(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None); ui++)
+	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
+	for (ui = 0; (ui < mpcPeople->GetVehicles()->NumSales()) && !mpcPeople->GetVehicles()->IsTaxi(psVehicle) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None); ui++)
 	{
-		uiDealer = mcVehicles.GetSale(ui)->uiDealer;
-		uiPlace = mcVehicles.FindPlaceToSell(uiDealer, psVehicle->uiKind);
+		uiDealer = mpcPeople->GetVehicles()->GetSale(ui)->uiDealer;
+		uiPlace = mpcPeople->GetVehicles()->FindPlaceToSell(uiDealer, psVehicle->uiKind);
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
-			mcVehicles.SetOwner(uiVehicle, VO_Dealer, uiDealer);
-			Tow(uiVehicle, uiPlace);
+			mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_Dealer, uiDealer);
+			mpcPeople->Tow(uiVehicle, uiPlace);
 			return;
 		}
 	}
 	uiNext = FindCarless(uiHousehold);
 	if (uiNext != BEHAVIOUR_NONE)
 	{
-		mcVehicles.SetOwner(uiVehicle, VO_Household, uiNext);
+		mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_Household, uiNext);
 		return;
 	}
-	mcVehicles.SetOwner(uiVehicle, VO_City, BEHAVIOUR_NONE);
+	mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_City, BEHAVIOUR_NONE);
 }
 
 
@@ -208,7 +220,7 @@ void CCityBehaviour::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 // The household nearest another that has no car, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCarless(uint16 uiHousehold)
+uint16 CCityEstate::FindCarless(uint16 uiHousehold)
 {
 	SHousehold*	psHousehold;
 	SInt32Vec2	sFrom;
@@ -217,17 +229,17 @@ uint16 CCityBehaviour::FindCarless(uint16 uiHousehold)
 	int32		iNearest;
 	int32		iFar;
 
-	sFrom = GetDwellingCell(mpHouseholds->Get(uiHousehold)->uiDwelling);
+	sFrom = mpcPeople->GetDwellingCell(mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling);
 	uiBest = BEHAVIOUR_NONE;
 	iNearest = CAR_WANTED_FAR;
-	for (ui = 0; ui < mpHouseholds->NumHouseholds(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumHouseholds(); ui++)
 	{
-		psHousehold = mpHouseholds->Get(ui);
-		if ((ui == uiHousehold) || (psHousehold->uiPeople == 0) || (psHousehold->uiDwelling == BEHAVIOUR_NONE) || (mcVehicles.GetOf(ui) != BEHAVIOUR_NONE))
+		psHousehold = mpcPeople->GetHouseholds()->Get(ui);
+		if ((ui == uiHousehold) || (psHousehold->uiPeople == 0) || (psHousehold->uiDwelling == BEHAVIOUR_NONE) || (mpcPeople->GetVehicles()->GetOf(ui) != BEHAVIOUR_NONE))
 		{
 			continue;
 		}
-		iFar = GetCellsApart(sFrom, GetDwellingCell(psHousehold->uiDwelling));
+		iFar = GetCellsApart(sFrom, mpcPeople->GetDwellingCell(psHousehold->uiDwelling));
 		if (iFar < iNearest)
 		{
 			iNearest = iFar;
@@ -243,13 +255,13 @@ uint16 CCityBehaviour::FindCarless(uint16 uiHousehold)
 // Their clothes go with them, and they're nowhere that anybody could come to.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HasGone(uint16 uiWho)
+void CCityEstate::HasGone(uint16 uiWho)
 {
-	EmptyHolder(GetPerson(uiWho)->uiWardrobe);
-	EmptyHolder(GetPerson(uiWho)->uiWorn);
-	masRecords.Get(uiWho)->uiBed = HOME_SPOTS_NONE;
-	masNow.Get(uiWho)->Init();
-	SetPlace(uiWho, MakeCellPlace(GetPlaceCell(GetPlace(uiWho)), CITY_PLACE_INSIDE));
+	EmptyHolder(mpcPeople->GetPerson(uiWho)->uiWardrobe);
+	EmptyHolder(mpcPeople->GetPerson(uiWho)->uiWorn);
+	mpcPeople->GetRecord(uiWho)->uiBed = HOME_SPOTS_NONE;
+	mpcPeople->GetPersonNow(uiWho)->Init();
+	mpcPeople->SetPlace(uiWho, MakeCellPlace(GetPlaceCell(mpcPeople->GetPlace(uiWho)), CITY_PLACE_INSIDE));
 }
 
 
@@ -258,13 +270,13 @@ void CCityBehaviour::HasGone(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::EmptyHolder(uint32 uiHolder)
+void CCityEstate::EmptyHolder(uint32 uiHolder)
 {
 	uint32	uiItem;
 
-	for (uiItem = (uiHolder != ITEM_NONE) ? mpItems->GetFirstHeld(uiHolder) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = mpItems->GetFirstHeld(uiHolder))
+	for (uiItem = (uiHolder != ITEM_NONE) ? mpcPeople->GetItems()->GetFirstHeld(uiHolder) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = mpcPeople->GetItems()->GetFirstHeld(uiHolder))
 	{
-		mpItems->Remove(uiItem);
+		mpcPeople->GetItems()->Remove(uiItem);
 	}
 }
 
@@ -274,10 +286,10 @@ void CCityBehaviour::EmptyHolder(uint32 uiHolder)
 // What they were called, as somebody else has their number before long.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::NameDead(uint16 uiWho, SDead* psDead)
+void CCityEstate::NameDead(uint16 uiWho, SDead* psDead)
 {
 	psDead->uiGiven = GetGiven(uiWho);
-	psDead->uiFamily = GetNamed(uiWho);
+	psDead->uiFamily = mpcPeople->GetNamed(uiWho);
 }
 
 
@@ -286,7 +298,7 @@ void CCityBehaviour::NameDead(uint16 uiWho, SDead* psDead)
 // The number that their given name and their look come from.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::GetGiven(uint16 uiWho) { return masRecords.Get(uiWho)->uiGiven; }
+uint32 CCityEstate::GetGiven(uint16 uiWho) { return mpcPeople->GetRecord(uiWho)->uiGiven; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -295,7 +307,7 @@ uint32 CCityBehaviour::GetGiven(uint16 uiWho) { return masRecords.Get(uiWho)->ui
 // who are grown one's nearly always a woman and the other a man.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
+void CCityEstate::HasCome(uint16 uiWho, uint16 uiFirst)
 {
 	SPerson*	psPerson;
 	SPersonWear	sWear;
@@ -305,30 +317,30 @@ void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
 	uint32		uiChance;
 	bool		bWoman;
 
-	psPerson = GetPerson(uiWho);
-	uiGiven = GetGiven(uiWho) + (uint32)NumWhos();
-	uiChance = HashMix32(muiSeed * 7919 + uiGiven);
-	eAge = GetAgeOfWear(GetCreature(uiWho)->uiAge);
+	psPerson = mpcPeople->GetPerson(uiWho);
+	uiGiven = GetGiven(uiWho) + (uint32)mpcPeople->NumWhos();
+	uiChance = HashMix32(mpcPeople->GetSeed() * 7919 + uiGiven);
+	eAge = GetAgeOfWear(mpcPeople->GetCreature(uiWho)->uiAge);
 	bWoman = (uiChance & 0x100) != 0;
-	if ((uiWho != uiFirst) && (GetCreature(uiWho)->uiAge >= CAG_Grown) && !LikesOwnSex(uiWho))
+	if ((uiWho != uiFirst) && (mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && !mpcPeople->LikesOwnSex(uiWho))
 	{
-		bWoman = GetLook(uiFirst)->uiBuild != PB_Woman;
+		bWoman = mpcPeople->GetLook(uiFirst)->uiBuild != PB_Woman;
 	}
 	psPerson->uiColour = (uint8)(uiChance / 7 % PERSON_LIGHTS);
 	MakePersonWear(&sWear, uiChance, eAge, bWoman);
 	sWear.uiLight = psPerson->uiColour;
-	masRecords.Get(uiWho)->Init(uiGiven, (uiWho == uiFirst) ? (uint16)(HashMix32(uiChance) % NAMES_A_CITY) : GetNamed(uiFirst), &sWear);
-	if (GetCreature(uiWho)->uiAge == CAG_Baby)
+	mpcPeople->GetRecord(uiWho)->Init(uiGiven, (uiWho == uiFirst) ? (uint16)(HashMix32(uiChance) % NAMES_A_CITY) : mpcPeople->GetNamed(uiFirst), &sWear);
+	if (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby)
 	{
 		return;
 	}
 	if (psPerson->uiWardrobe == ITEM_NONE)
 	{
 		sNowhere.Init(0, 0);
-		psPerson->uiWardrobe = mpItems->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
-		psPerson->uiWorn = mpItems->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
+		psPerson->uiWardrobe = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
+		psPerson->uiWorn = mpcPeople->GetItems()->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
 	}
-	FillWardrobe(&mpItems, psPerson->uiWardrobe, &sWear, GetGiven(uiWho), eAge, PDR_Street);
+	FillWardrobe(mpcPeople->GetItems(), psPerson->uiWardrobe, &sWear, GetGiven(uiWho), eAge, PDR_Street);
 }
 
 
@@ -337,11 +349,11 @@ void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
 // The nearest platform's stairs, where the trains to other cities stop too.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindStation(uint16 uiWho, SPlace* psDest)
+bool CCityEstate::FindStation(uint16 uiWho, SPlace* psDest)
 {
 	SInt32Vec2	sFoot;
 
-	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (msParts.pcRoutes->GetRides()->FindPlatformNear(GetPlaceCell(GetPlace(uiWho)), &sFoot) == CITY_NONE))
+	if ((mpcPeople->GetParts()->pcRoutes == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides() == NULL) || (mpcPeople->GetParts()->pcRoutes->GetRides()->FindPlatformNear(GetPlaceCell(mpcPeople->GetPlace(uiWho)), &sFoot) == CITY_NONE))
 	{
 		return false;
 	}
@@ -355,13 +367,13 @@ bool CCityBehaviour::FindStation(uint16 uiWho, SPlace* psDest)
 // By its door, where whatever nobody has a use for is put out.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindOutside(uint16 uiDwelling, SPlace* psDest)
+bool CCityEstate::FindOutside(uint16 uiDwelling, SPlace* psDest)
 {
 	uint16	uiHome;
 	uint16	uiDoor;
 
-	uiHome = GetArea(uiDwelling)->uiHome;
-	uiDoor = (uiHome != CITY_NONE) ? msParts.pcWays->GetRoomWay(msParts.pcCity->GetRooms()->GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
-	*psDest = GetStreetPlace((uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(uiDwelling));
+	uiHome = mpcPeople->GetArea(uiDwelling)->uiHome;
+	uiDoor = (uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetRoomWay(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
+	*psDest = GetStreetPlace((uiDoor != CITY_NONE) ? mpcPeople->GetParts()->pcWays->GetDoor(uiDoor)->sOutside : mpcPeople->GetDwellingCell(uiDwelling));
 	return true;
 }

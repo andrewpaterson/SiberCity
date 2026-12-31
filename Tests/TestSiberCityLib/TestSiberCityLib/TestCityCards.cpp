@@ -519,7 +519,7 @@ static void TestDeathsCard(CCity* pcCity)
 	{
 		psDeath = cCard.asDeaths.Get(CARDS_DYING - 1 - i);
 		szText.Set("");
-		AppendDeadName(&szText, pcPeople, pcPeople->GetDead(psDeath->uiDead));
+		AppendDeadName(&szText, pcPeople, pcPeople->GetEstate()->GetDead(psDeath->uiDead));
 		AssertString(aszNames[i].Text(), szText.Text());
 		AssertString((i == 0) ? "an illness" : "being shot", psDeath->szBy);
 		AssertInt(0, psDeath->iDays);

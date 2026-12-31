@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityEstate.h"
 #include "CityBelongings.h"
 #include "CityWeapons.h"
 #include "CityJobs.h"
@@ -387,6 +388,7 @@ public:
 	CCityJobs*			GetJobs(void);
 	CCityWeapons*		GetWeapons(void);
 	CCityBelongings*	GetBelongings(void);
+	CCityEstate*		GetEstate(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -398,6 +400,8 @@ public:
 	STalk*				GetTalk(uint16 uiWho);
 	bool				IsTalking(uint16 uiWho);
 	SInvite*			GetInvite(uint16 uiWho);
+	SPersonRecord*		GetRecord(uint16 uiWho);
+	SPersonNow*			GetPersonNow(uint16 uiWho);
 	SAppointment*		GetAppointment(uint16 uiWho);
 	bool				HasMet(uint16 uiWho, uint16 uiOther);
 	CWindowsNow*		GetWindows(void);
@@ -487,7 +491,6 @@ public:
 	bool				IsToDealer(uint16 uiWho, SInt32Vec2 sTo);
 	uint16				FindCarAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost);
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
-	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
 	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
 	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
@@ -528,13 +531,6 @@ public:
 	void				Stopped(uint16 uiWho) override;
 	bool				IsOnGround(uint16 uiWho);
 	SPlace				FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside);
-	void				HasLeft(uint16 uiWho, uint16 uiHeir) override;
-	void				HasGone(uint16 uiWho) override;
-	void				NameDead(uint16 uiWho, SDead* psDead) override;
-	uint32				GetGiven(uint16 uiWho);
-	void				HasCome(uint16 uiWho, uint16 uiFirst) override;
-	bool				FindOutside(uint16 uiDwelling, SPlace* psDest) override;
-	bool				FindStation(uint16 uiWho, SPlace* psDest) override;
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -624,6 +620,10 @@ public:
 	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
 	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsShortOfThings(uint16 uiArea);
+	void				ShutPlace(uint16 uiArea);
+	uint16				FindPostOfOwner(uint16 uiArea);
+	void				SellCorporation(uint16 uiCorporation);
+	bool				LikesOwnSex(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -637,12 +637,6 @@ protected:
 	SOwner				GetSellerOfHome(uint16 uiHome);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	uint16				FindCarToBorrow(uint16 uiHousehold);
-	uint16				FindCarless(uint16 uiHousehold);
-	void				SellCarLeft(uint16 uiVehicle, uint16 uiHousehold);
-	void				ForgetPlans(uint16 uiWho);
-	void				LeavePlace(uint16 uiArea, uint16 uiHeir);
-	bool				LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir);
-	void				EmptyHolder(uint32 uiHolder);
 	bool				IsCarToSpare(uint16 uiVehicle);
 	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
@@ -650,10 +644,7 @@ protected:
 	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
 	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
-	void				ShutPlace(uint16 uiArea);
-	uint16				FindPostOfOwner(uint16 uiArea);
 	void				TakeOver(uint16 uiWho, uint16 uiArea);
-	void				SellCorporation(uint16 uiCorporation);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
@@ -675,7 +666,6 @@ protected:
 	SPlace				FindStanding(uint16 uiWho);
 	SPlace				FindInQueue(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
-	bool				LikesOwnSex(uint16 uiWho);
 	bool				HasPartnerHere(uint16 uiWho);
 	void				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);

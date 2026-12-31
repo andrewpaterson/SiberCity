@@ -121,9 +121,9 @@ static int32 GetFarToWall(CCityBehaviour* pcPeople, uint16 uiWho)
 	int32	iNearest;
 
 	iNearest = INT32_MAX;
-	for (ui = 0; ui < pcPeople->NumDead(); ui++)
+	for (ui = 0; ui < pcPeople->GetEstate()->NumDead(); ui++)
 	{
-		if (pcPeople->GetGrief()->FindRest(uiWho, pcPeople->GetDead(ui), &sWall))
+		if (pcPeople->GetGrief()->FindRest(uiWho, pcPeople->GetEstate()->GetDead(ui), &sWall))
 		{
 			iFar = GetCellsApart(GetPlaceCell(sWall), GetPlaceCell(pcPeople->GetPlace(uiWho)));
 			iNearest = Lesser(iNearest, iFar);
@@ -272,7 +272,7 @@ static void TestGrief(CCity* pcCity)
 		LookAtGrief(pcPeople, &sSeen, &aiHome);
 		iSorrows = Greater(iSorrows, (int32)pcPeople->GetGrief()->Num());
 	}
-	gcLogger.Info2(IntToString(iSorrows), " grieved for ", IntToString((int32)pcPeople->NumDead()), " who died: ", IntToString(sSeen.iMourning), " minutes with them, held for ", IntToString(sSeen.iHeld), ", ",
+	gcLogger.Info2(IntToString(iSorrows), " grieved for ", IntToString((int32)pcPeople->GetEstate()->NumDead()), " who died: ", IntToString(sSeen.iMourning), " minutes with them, held for ", IntToString(sSeen.iHeld), ", ",
 		IntToString(sSeen.iHeldRight), " of those face to face", NULL);
 	gcLogger.Info2("At a farewell for ", IntToString(sSeen.iFarewell), ", ", IntToString(sSeen.iInBlack), " of them in black, ", IntToString(sSeen.iInTimeBlack), " of the ", IntToString(sSeen.iInTime), " who had time to dress, ",
 		IntToString(sSeen.iByWall), " by the wall and ", IntToString(sSeen.iCandles), " with a candle, ",

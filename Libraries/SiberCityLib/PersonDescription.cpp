@@ -62,7 +62,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	size	uiStart;
 
 	uiStart = pszDest->Length();
-	AppendNamed(pszDest, pcPeople, pcPeople->GetGiven(uiWho), pcPeople->GetNamed(uiWho));
+	AppendNamed(pszDest, pcPeople, pcPeople->GetEstate()->GetGiven(uiWho), pcPeople->GetNamed(uiWho));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

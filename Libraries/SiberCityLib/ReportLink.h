@@ -42,7 +42,7 @@ struct SReportLink
 {
 	uint32	uiStart;
 	uint32	uiLength;
-	uint16	uiWho;		//Who it is, or whose home or work, or which vehicle, or which of the dead (CPersonWorld::GetDead).
+	uint16	uiWho;		//Who it is, or whose home or work, or which vehicle, or which of the dead (CPersonEstate::GetDead).
 	uint8	uiLink;		//EReportLink.
 };
 

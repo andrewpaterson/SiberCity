@@ -60,10 +60,10 @@ void CDeathsCard::Make(CCityBehaviour* pcPeople)
 
 	Kill();
 	Init();
-	iDied = (int32)pcPeople->NumDead();
-	for (ui = pcPeople->NumDead(); ui > 0; ui--)
+	iDied = (int32)pcPeople->GetEstate()->NumDead();
+	for (ui = pcPeople->GetEstate()->NumDead(); ui > 0; ui--)
 	{
-		psDead = pcPeople->GetDead(ui - 1);
+		psDead = pcPeople->GetEstate()->GetDead(ui - 1);
 		aiBy[psDead->uiBy]++;
 		if (asDeaths.NumElements() < DEATHS_LISTED)
 		{

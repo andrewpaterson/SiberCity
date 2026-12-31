@@ -87,7 +87,7 @@ void CDeathsPane::Show(CDeathsCard* pcCard, CCityBehaviour* pcPeople)
 		psDeath = pcCard->asDeaths.Get(ui);
 		pcBlock = AddParagraph();
 		szText.Init();
-		AppendDeadName(&szText, pcPeople, pcPeople->GetDead(psDeath->uiDead));
+		AppendDeadName(&szText, pcPeople, pcPeople->GetEstate()->GetDead(psDeath->uiDead));
 		AddLink(pcBlock, szText.Text(), RL_Dead, psDeath->uiDead);
 		szText.Set(", ");
 		szText.Append((int32)psDeath->uiYears);

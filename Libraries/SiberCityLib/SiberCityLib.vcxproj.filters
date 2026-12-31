@@ -828,6 +828,9 @@
     <ClCompile Include="CityCouples.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
+    <ClCompile Include="CityEstate.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
     <ClCompile Include="CityGrief.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
@@ -835,9 +838,6 @@
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
     <ClCompile Include="CityInvites.cpp">
-      <Filter>Source\Behaviour\Life</Filter>
-    </ClCompile>
-    <ClCompile Include="CityLeaving.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
     <ClCompile Include="CityOutdoors.cpp">
@@ -1546,6 +1546,9 @@
     </ClInclude>
     <ClInclude Include="GangNames.h">
       <Filter>Source\Behaviour\Gangs</Filter>
+    </ClInclude>
+    <ClInclude Include="CityEstate.h">
+      <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
     <ClInclude Include="CityGrief.h">
       <Filter>Source\Behaviour\Life</Filter>

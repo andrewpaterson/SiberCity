@@ -1392,7 +1392,7 @@ void CAreaMovers::FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople)
 		}
 		else
 		{
-			uiFull = (uint16)((pcPeople->NumDead() >= LIGHTS_ALL) ? PR_WallAllLit : ((pcPeople->NumDead() >= LIGHTS_HALF) ? PR_WallHalfLit : PR_Max));
+			uiFull = (uint16)((pcPeople->GetEstate()->NumDead() >= LIGHTS_ALL) ? PR_WallAllLit : ((pcPeople->GetEstate()->NumDead() >= LIGHTS_HALF) ? PR_WallHalfLit : PR_Max));
 		}
 		if (uiFull == PR_Max)
 		{

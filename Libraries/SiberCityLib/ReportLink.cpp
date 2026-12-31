@@ -62,7 +62,7 @@ SPlace GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink)
 	}
 	if (psLink->uiLink == RL_Dead)
 	{
-		return pcPeople->GetDead(psLink->uiWho)->sPlace;
+		return pcPeople->GetEstate()->GetDead(psLink->uiWho)->sPlace;
 	}
 	uiPost = pcPeople->GetPerson(psLink->uiWho)->uiPost;
 	if (psLink->uiLink == RL_Home)
