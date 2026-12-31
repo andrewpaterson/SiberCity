@@ -21,6 +21,9 @@
     <ClCompile Include="CardPage.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="CityPanes.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="CityWindow.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -43,6 +46,9 @@
       <Filter>Source\Window</Filter>
     </ClCompile>
     <ClCompile Include="MapKeyPane.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="MapPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
     <ClCompile Include="PersonPane.cpp">
@@ -71,6 +77,9 @@
     <ClInclude Include="CardPage.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
+    <ClInclude Include="CityPanes.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
     <ClInclude Include="CityWindow.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
@@ -93,6 +102,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="MapKeyPane.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="MapPane.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="PersonPane.h">

@@ -1,0 +1,71 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __AREA_SCENE_H__
+#define __AREA_SCENE_H__
+#include "AreaChanges.h"
+#include "AreaDoors.h"
+#include "AreaFans.h"
+#include "AreaMarks.h"
+#include "AreaMovers.h"
+#include "AreaPanes.h"
+#include "AreaSways.h"
+#include "CityAir.h"
+#include "CitySmoke.h"
+#include "SmokeSources.h"
+#include "WindArrows.h"
+
+
+class CPictureStore;
+
+
+//What there is over an area of a city that goes on while it's looked at: people and vehicles, doors, fans, screens and signs, plants in the wind, windows that are lit
+//or have somebody in them, what's left lying about, smoke, and the wind as arrows if it's to be seen.  Find comes whenever the area's chosen anew, and Draw as
+//often as it's drawn, with what moves where it is between two of the city's ticks.
+class CAreaScene
+{
+protected:
+	CAreaMovers		mcMovers;
+	CAreaChanges	mcChanges;
+	CAreaDoors		mcDoors;
+	CAreaFans		mcFans;
+	CAreaSways		mcSways;
+	CAreaMarks		mcMarks;
+	CAreaPanes		mcPanes;
+	CCityAir		mcAir;
+	CSmokeSources	mcSmokeSources;
+	CCitySmoke		mcSmoke;
+	CWindArrows		mcArrows;
+	bool			mbArrows;		//There are some, as the wind's been seen.
+	CCityGrid*		mpcGrid;		//Not held, nor is any of the rest of the city.
+
+public:
+	void	Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pcStore, const char* szPictures, bool bAirThread = true);	//Whether the air has a thread of its own.
+	void	Kill(void);
+
+	void	Find(Ptr<CCityArea> pArea, CCity* pcCity, CCityThreads* pcThreads);
+	void	FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds);
+	void	Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind);
+
+	CAreaMovers*	GetMovers(void);
+};
+
+
+#endif // __AREA_SCENE_H__

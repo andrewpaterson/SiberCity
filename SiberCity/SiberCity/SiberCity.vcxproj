@@ -162,6 +162,7 @@
     <ClCompile Include="AreaCanvasDraw.cpp" />
     <ClCompile Include="BelongingsPane.cpp" />
     <ClCompile Include="CardPage.cpp" />
+    <ClCompile Include="CityPanes.cpp" />
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
     <ClCompile Include="DeathsPane.cpp" />
@@ -169,12 +170,14 @@
     <ClCompile Include="LinkText.cpp" />
     <ClCompile Include="MapCanvasDraw.cpp" />
     <ClCompile Include="MapKeyPane.cpp" />
+    <ClCompile Include="MapPane.cpp" />
     <ClCompile Include="PersonPane.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaCanvasDraw.h" />
     <ClInclude Include="BelongingsPane.h" />
     <ClInclude Include="CardPage.h" />
+    <ClInclude Include="CityPanes.h" />
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowOptions.h" />
     <ClInclude Include="CityWindowTick.h" />
@@ -183,6 +186,7 @@
     <ClInclude Include="LinkText.h" />
     <ClInclude Include="MapCanvasDraw.h" />
     <ClInclude Include="MapKeyPane.h" />
+    <ClInclude Include="MapPane.h" />
     <ClInclude Include="PersonPane.h" />
     <ClInclude Include="SiberCityProgram.h" />
   </ItemGroup>

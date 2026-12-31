@@ -20,8 +20,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityChoice.h"
+#include "SiberCityLib/CityClock.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CityView.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -285,6 +288,124 @@ static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A city goes on by the window's time and its speed, and by one tick at a time if it's steady.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityClock(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityClock				cClock;
+	int32					iFrom;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, TEST_VIEW_PEOPLE);
+	iFrom = pSimulation->GetTicks();
+	cClock.Init();
+	AssertInt(1, cClock.GetSpeed());
+	AssertInt(CITY_CLOCK_TICK, cClock.GetWait(false));
+	AssertTrue(cClock.GetWait(true) < CITY_CLOCK_TICK);
+	AssertFalse(cClock.IsDrawingDue());
+
+	//Half way to the next tick, and then there.
+	AssertFalse(cClock.Pass(&pSimulation, CITY_CLOCK_TICK / 2 + 1));
+	AssertInt(iFrom, pSimulation->GetTicks());
+	AssertTrue((cClock.GetPart() > 0.5f) && (cClock.GetPart() < 0.6f));
+	AssertTrue(cClock.IsDrawingDue());
+	cClock.SetDrawn();
+	AssertFalse(cClock.IsDrawingDue());
+	AssertTrue(cClock.Pass(&pSimulation, CITY_CLOCK_TICK / 2 + 1));
+	AssertInt(iFrom + 1, pSimulation->GetTicks());
+	AssertLong(CITY_CLOCK_TICK / 2 * 2 + 2, cClock.GetAnimated());
+
+	//Twice as fast, what moves is found every other tick.
+	cClock.Init();
+	cClock.ChangeSpeed(1);
+	AssertInt(2, cClock.GetSpeed());
+	AssertFalse(cClock.Pass(&pSimulation, CITY_CLOCK_TICK / 2 + 1));
+	AssertInt(iFrom + 2, pSimulation->GetTicks());
+	AssertTrue(cClock.Pass(&pSimulation, CITY_CLOCK_TICK / 2 + 1));
+	AssertInt(iFrom + 3, pSimulation->GetTicks());
+
+	//No faster or slower than there is.
+	cClock.ChangeSpeed(-100);
+	AssertInt(1, cClock.GetSpeed());
+	cClock.ChangeSpeed(100);
+	iFrom = cClock.GetSpeed();
+	cClock.ChangeSpeed(1);
+	AssertInt(iFrom, cClock.GetSpeed());
+
+	cClock.Init();
+	cClock.SetSteady(true);
+	iFrom = pSimulation->GetTicks();
+	AssertTrue(cClock.Pass(&pSimulation, 10000));
+	AssertInt(iFrom + 1, pSimulation->GetTicks());
+	AssertTrue(cClock.GetPart() == 1.0f);
+
+	AssertFalse(cClock.IsStopped());
+	cClock.StopOrGo();
+	AssertTrue(cClock.IsStopped());
+	cClock.StopOrGo();
+	AssertFalse(cClock.IsStopped());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only one thing's chosen at a time, and whoever's followed can be somebody else.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityChoice(CCity* pcCity, CPictureStore* pcStore)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	CAreaMovers				cMovers;
+	CCityChoice				cChoice;
+	SCitySight				sSight;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, TEST_VIEW_PEOPLE);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
+	pArea->Choose(SInt32Vec2(90, 80), CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+	cMovers.Init(pcCity->GetGrid(), pcStore, NULL);
+	cMovers.Find(pArea, &pSimulation, 0);
+	cChoice.Init(&cMovers);
+	AssertFalse(cChoice.IsAny());
+	AssertFalse(cChoice.IsFollowing());
+
+	cChoice.Choose(3);
+	AssertTrue(cChoice.IsAny());
+	AssertInt(3, cChoice.GetWho());
+	cChoice.Follow(4);
+	AssertInt(3, cChoice.GetWho());
+	AssertInt(4, cChoice.GetFollowed());
+
+	cChoice.ChooseVehicle(0);
+	AssertTrue(cChoice.IsAny());
+	AssertInt(BEHAVIOUR_NONE, cChoice.GetWho());
+	AssertInt(4, cChoice.GetFollowed());
+	cChoice.Choose(BEHAVIOUR_NONE);
+	AssertFalse(cChoice.IsAny());
+
+	//Off the area there's nobody and nothing.
+	cChoice.Choose(3);
+	cChoice.ChooseAt(pArea, pSimulation->GetBehaviour(), SInt32Vec2(-100, -100));
+	AssertInt(BEHAVIOUR_NONE, cChoice.GetWho());
+
+	memset(&sSight, 0, sizeof(sSight));
+	sSight.uiKind = SG_Dancing;
+	AssertFalse(cChoice.IsAtSight());
+	cChoice.SetSight(&sSight);
+	AssertTrue(cChoice.IsAtSight());
+	cChoice.Follow(BEHAVIOUR_NONE);
+	AssertFalse(cChoice.IsAtSight());
+	AssertFalse(cChoice.IsFollowing());
+
+	cChoice.Kill();
+	pArea = NULL;
+	cMovers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityView(void)
@@ -302,6 +423,8 @@ void TestCityView(void)
 	TestCityViewStoreys(cCity.GetGrid());
 	TestCityViewMoves(cCity.GetGrid());
 	TestCityViewPeople(&cCity, &cStore);
+	TestCityClock(&cCity);
+	TestCityChoice(&cCity, &cStore);
 
 	cStore.Kill();
 	cCity.Kill();

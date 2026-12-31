@@ -1,0 +1,100 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_PANES_H__
+#define __CITY_PANES_H__
+#include "SiberCityLib/CityChoice.h"
+#include "SiberCityLib/CityMap.h"
+#include "StandardLib/Object.h"
+#include "StandardLib/Pointer.h"
+#include "SupportLib/FontColours.h"
+#include "SupportLib/FontFamily.h"
+#include "WindowLib/CornerContainer.h"
+#include "WindowLib/CornerPane.h"
+#include "WindowLib/Label.h"
+#include "WindowLib/WindowTheme.h"
+#include "BelongingsPane.h"
+#include "DeathsPane.h"
+#include "MapKeyPane.h"
+#include "PersonPane.h"
+
+
+//The panes over the corners of a city's area: its map, what there is to say of it, whoever's chosen, what they know and own, who's died, and what the map's
+//colours are and what the keys do.  The last four aren't shown to begin with.  Whoever has this says what's in them and is told what's pressed.
+//
+//Along the top all but the keys' are as high as one another, and so are those along the bottom.
+class CCityPanes : public CObject
+{
+CONSTRUCTABLE(CCityPanes);
+DESTRUCTABLE(CCityPanes);
+protected:
+	Ptr<CWindow>			mpWindow;
+	Ptr<CWindowTheme>		mpTheme;
+	Ptr<CFontColours>		mpFontColours;
+	Ptr<CCornerContainer>	mpCorners;		//All of the window: the area with the panes over it.
+	Ptr<CCornerPane>		mpMapPane;
+	Ptr<CCornerPane>		mpCityPane;
+	Ptr<CCornerPane>		mpPersonPane;
+	Ptr<CCornerPane>		mpBelongingsPane;
+	Ptr<CCornerPane>		mpDeathsPane;
+	Ptr<CCornerPane>		mpKeysPane;
+	Ptr<CLabel>				mpStatus;
+	Ptr<CPersonPane>		mpPerson;		//Whoever's chosen,
+	Ptr<CBelongingsPane>	mpBelongings;	//and what they know and own.
+	Ptr<CDeathsPane>		mpDeaths;
+	Ptr<CLabel>				mpMapNote;		//What the brightness of its colours is.
+	Ptr<CMapKeyPane>		mpMapKey;
+	bool					mbBelongings;	//What whoever's chosen knows and owns is shown too.
+
+public:
+	void					Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily, Ptr<CComponent> pArea, Ptr<CComponent> pMap);
+	void					Class(void) override;
+	void					Free(void) override;
+
+	bool					Save(CObjectWriter* pcFile) override;
+	bool					Load(CObjectReader* pcFile) override;
+
+	void					ShowMapColours(ECityMapColours eColours);
+	void					ShowStatus(const char* szTitle, const char* szStatus);
+	void					ShowChoice(CCityChoice* pcChoice, CCityBehaviour* pcPeople);
+	void					ShowDeaths(CCityBehaviour* pcPeople);
+
+	void					ShowOrHideBelongings(void);
+	void					ShowOrHideDeaths(void);
+	void					ShowOrHideKeys(void);
+
+	Ptr<CCornerContainer>	GetCorners(void);
+	Ptr<CCornerPane>		GetPersonPane(void);
+	Ptr<CCornerPane>		GetBelongingsPane(void);
+	Ptr<CCornerPane>		GetDeathsPane(void);
+	Ptr<CPersonPane>		GetPerson(void);
+	Ptr<CBelongingsPane>	GetBelongings(void);
+	Ptr<CDeathsPane>		GetDeaths(void);
+
+protected:
+	Ptr<CCornerPane>		AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
+	Ptr<CLabel>				MakeLabel(EThemeColour eColour, const char* szText);
+	void					AddPeople(Ptr<CFontFamily> pFontFamily);
+	void					AddKeys(void);
+	void					ShowBelongings(uint16 uiWho, CCityBehaviour* pcPeople);
+};
+
+
+#endif // __CITY_PANES_H__

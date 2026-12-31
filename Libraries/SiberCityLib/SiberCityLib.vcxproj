@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="AreaScene.cpp" />
     <ClCompile Include="ChosenThing.cpp" />
     <ClCompile Include="BuildingPlan.cpp" />
     <ClCompile Include="City.cpp" />
@@ -194,6 +195,8 @@
     <ClCompile Include="CityBusinesses.cpp" />
     <ClCompile Include="CityCarOrders.cpp" />
     <ClCompile Include="CityCases.cpp" />
+    <ClCompile Include="CityChoice.cpp" />
+    <ClCompile Include="CityClock.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
     <ClCompile Include="CityGaits.cpp" />
@@ -327,6 +330,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
+    <ClInclude Include="AreaScene.h" />
     <ClInclude Include="ChosenThing.h" />
     <ClInclude Include="BuildingPlan.h" />
     <ClInclude Include="City.h" />
@@ -453,6 +457,8 @@
     <ClInclude Include="CityCars.h" />
     <ClInclude Include="CityCases.h" />
     <ClInclude Include="CityChildren.h" />
+    <ClInclude Include="CityChoice.h" />
+    <ClInclude Include="CityClock.h" />
     <ClInclude Include="CityCrimes.h" />
     <ClInclude Include="CityDoors.h" />
     <ClInclude Include="CityEstate.h" />

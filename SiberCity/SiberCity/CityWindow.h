@@ -22,50 +22,32 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOW_H__
 #include "InputLib/Input.h"
 #include "InputLib/NativeInput.h"
-#include "SiberCityLib/AreaChanges.h"
-#include "SiberCityLib/AreaDoors.h"
-#include "SiberCityLib/AreaFans.h"
-#include "SiberCityLib/AreaSways.h"
-#include "SiberCityLib/AreaMovers.h"
-#include "SiberCityLib/AreaMarks.h"
-#include "SiberCityLib/AreaPanes.h"
-#include "SiberCityLib/CityArea.h"
+#include "SiberCityLib/AreaScene.h"
 #include "SiberCityLib/City.h"
-#include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CityArea.h"
+#include "SiberCityLib/CityChoice.h"
+#include "SiberCityLib/CityClock.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
-#include "SiberCityLib/ChosenThing.h"
-#include "SiberCityLib/WindArrows.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
 #include "SupportLib/FontFamily.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ComponentInput.h"
-#include "WindowLib/CornerContainer.h"
-#include "WindowLib/CornerPane.h"
-#include "WindowLib/GridContainer.h"
-#include "WindowLib/ImageCanvasDraw.h"
-#include "WindowLib/Label.h"
 #include "WindowLib/NativeWindowFactory.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
 #include "AreaCanvasDraw.h"
-#include "BelongingsPane.h"
-#include "DeathsPane.h"
+#include "CityPanes.h"
 #include "CityWindowOptions.h"
-#include "LevelsCanvasDraw.h"
-#include "MapCanvasDraw.h"
-#include "MapKeyPane.h"
-#include "PersonPane.h"
+#include "MapPane.h"
 
 
-#define CITY_WINDOW_MAP_SHOWN		(CITY_CELLS_IN_KILOMETRE / 3)	//Pixels, and game cells, of the map's width until its pane's resized.
-#define CITY_WINDOW_LEVELS_WIDTH	16
+
 #define CITY_WINDOW_LEAST_WIDTH		640		//Of the area that's seen, in its own pixels, where the window has room for it once.
 #define CITY_WINDOW_LEAST_HEIGHT	480
 #define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
@@ -74,11 +56,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //A city in a window: one area of it fills the window, drawn once when it's chosen, with the people who are walking there
-//drawn over it each time they move (CAreaMovers).  Only the parts of it that changed are shown again.  It's shown at the
+//drawn over it each time they move (CAreaScene).  Only the parts of it that changed are shown again.  It's shown at the
 //most whole times its size that leave CITY_WINDOW_LEAST_WIDTH by CITY_WINDOW_LEAST_HEIGHT of it to be seen (GetAreaFit), and
 //is another size whenever the window is.
 //
-//Everything else is in panes over the area's corners (CCornerContainer), which are dragged by their titles to other corners,
+//Everything else is in panes over the area's corners (CCityPanes), which are dragged by their titles to other corners,
 //or beside one another, and resized by their inner sides: the map at the bottom right; what there is to say of the city at
 //the top left; whoever's chosen at the bottom left, while someone is, and what they know and own beside them, once that's
 //opened; and what the map's colours are and what the keys do, at the top right, which H shows and hides.  Along the
@@ -112,74 +94,30 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCity						mcCity;		//This and the store, the movers, the changes, the doors, the marks, the sights, the air, the smoke and the arrows aren't objects.
+	CCity						mcCity;		//This and the next few but the simulation aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
-	CAreaMovers					mcMovers;
-	CAreaChanges					mcChanges;
-	CAreaDoors						mcDoors;
-	CAreaFans						mcFans;
-	CAreaSways						mcSways;
-	CAreaMarks						mcMarks;
-	CAreaPanes						mcPanes;
+	CAreaScene					mcScene;		//What's drawn over the area.
+	CCityChoice					mcChoice;		//Whom the report's of, and who's followed.
+	CCityView					mcView;			//What the area's of.
+	CCityClock					mcClock;
 	CCitySights					mcSights;
-	CCityAir					mcAir;
-	CSmokeSources				mcSmokeSources;
-	CCitySmoke					mcSmoke;
-	CWindArrows					mcArrows;
 	Ptr<CWindow>				mpWindow;
-	Ptr<CFontColours>			mpFontColours;
-	Ptr<CFontFamily>			mpFontFamily;	//The same font in other sizes, and bold.
 	Ptr<CWindowTheme>			mpTheme;
-	Ptr<CCornerContainer>		mpCorners;		//All of the window: the area with the panes over it.
-	Ptr<CCornerPane>			mpMapPane;
-	Ptr<CCornerPane>			mpCityPane;
-	Ptr<CCornerPane>			mpPersonPane;
-	Ptr<CCornerPane>			mpBelongingsPane;
-	Ptr<CCornerPane>			mpDeathsPane;
-	Ptr<CCornerPane>			mpKeysPane;
-	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
-	Ptr<CMapKeyPane>			mpMapKey;
-	Ptr<CCanvas>				mpMap;
-	Ptr<CMapCanvasDraw>			mpMapDraw;
+	Ptr<CCityPanes>				mpPanes;
+	Ptr<CMapPane>				mpMap;
 	Ptr<CCanvas>				mpAreaCanvas;
 	Ptr<CAreaCanvasDraw>		mpAreaDraw;
-	Ptr<CCanvas>				mpLevels;
-	Ptr<CLevelsCanvasDraw>		mpLevelsDraw;
 	Ptr<CCityArea>				mpArea;
-	Ptr<CLabel>					mpStatus;
-	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen,
-	Ptr<CBelongingsPane>		mpBelongings;	//and what they know and own.
-	Ptr<CDeathsPane>			mpDeaths;
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
 	SCityWindowOptions			msOptions;		//As it was told, but its seed is that of the city there is.
-	CCityView					mcView;			//What the area's of.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
-	SInt32Vec2					msPressedScroll;	//The map's when a drag began there.
-	int32						miSpeed;		//Which of gaiCitySpeeds.
-	int32						miDone;			//Of the city's ticks that go by in the window's next, how many have.
-	int32						miBehind;		//Milliseconds the city's time is behind the window's.
-	int64						miAnimated;		//Milliseconds that signs, screens, smoke and beacons have gone on by: the window's time, whatever the city's speed.
-	int64						miDrawn;		//What that was when the area was last drawn.
-	ECityMapColours				meMapColours;
-	bool						mbMapDrawn;		//The map's of this city and in these colours,
-	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
 	bool						mbWind;			//The air's shown as arrows.
-	bool						mbArrows;		//There are some of this city's.
 	bool						mbBoard;		//The area is about the size of the boards' screens.
-	bool						mbStopped;		//The city's time is.
-	bool						mbDragging;		//The map or the levels.
-	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
-	uint16						muiVehicle;		//or which vehicle, or BEHAVIOUR_NONE,
-	uint16						muiDriver;		//or the outsider who drives which, or BEHAVIOUR_NONE.
-	SChosenThing				msThing;		//Or what else.
-	bool						mbBelongings;	//What whoever's chosen knows and owns is shown too.
-	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
-	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
 	bool						mbMade;			//There's a city, and what draws it.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
@@ -198,15 +136,10 @@ public:
 	bool	Run(void);
 	void	Tick(Ptr<CWindow> pWindow, int64 iMilliseconds);
 
-	void	MapPressed(int x, int y);
-	void	MapDragged(int x, int y);
-	void	LevelsPressed(int x, int y);
-	void	LevelsDragged(int x, int y);
 	void	AreaPressed(int x, int y);
 	void	AreaGrabbed(int x, int y);
 	void	AreaDragged(int x, int y);
 	void	AreaLetGo(int x, int y);
-	void	WheelTurned(SComponentInputEvent* psEvent);
 	void	LinkPressed(CComponent* pcFrom, const SReportLink* psLink);
 	void	TabPressed(CTabComponent* pcTab);
 	void	FollowPressed(CButton* pcButton);
@@ -214,8 +147,6 @@ public:
 	void	PersonClosed(CCornerPane* pcPane);
 	void	BelongingsClosed(CCornerPane* pcPane);
 	void	DeathsClosed(CCornerPane* pcPane);
-	void	LetGo(int x, int y);
-	void	DragStopped(int x, int y);
 	void	GoLeftKey(SComponentInputEvent* psEvent);
 	void	GoRightKey(SComponentInputEvent* psEvent);
 	void	GoUpKey(SComponentInputEvent* psEvent);
@@ -235,50 +166,31 @@ public:
 	void	SlowerKey(SComponentInputEvent* psEvent);
 
 protected:
-	void	AddComponents(void);
-	void	AddMap(void);
-	void	AddLevels(void);
+	void	AddComponents(Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily);
 	void	AddArea(void);
-	void	AddPanes(void);
 	void	AddKeys(void);
-	Ptr<CCornerPane>	AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
-	Ptr<CLabel>	MakeLabel(EThemeColour eColour, const char* szText);
 	void	GetFit(SInt32Vec2* psArea, int32* piTimes);
 	bool	IsAreaFitting(void);
 	void	StartCity(void);
 	void	KillCity(void);
 	void	ShowArea(void);
-	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 	void	Simulate(int64 iMilliseconds);
 	void	DrawArea(bool bFind);
 	void	FindMovers(void);
 	void	ChooseArea(void);
 	void	Glide(void);
-	float32	GetTickPart(void);
-	int32	GetTickWait(void);
-	void	Choose(uint16 uiWho);
-	void	ChooseVehicle(SInt32Vec2 sPoint);
-	void	ChooseDriver(uint16 uiVehicle);
-	bool	IsAnyChosen(void);
-	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
 	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	FollowPointed(void);
 	void	FollowOrStop(uint16 uiWho);
 	void	GoToSight(void);
 	uint16	FindPointed(void);
-	void	ShowPerson(void);
-	void	ShowBelongings(void);
-	void	ShowDeaths(void);
-	void	SetSpeed(int32 iSpeed);
-	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
-	void	ShowMap(void);
-	void	ShowMapColours(void);
+	void	ShowChoice(void);
+	void	ChangeSpeed(int32 iBy);
 	void	ShowStatus(void);
 	void	GoAlong(int32 x, int32 y);
 	void	Snapshot(Ptr<CWindow> pWindow);
 };
-
 
 
 #endif // __CITY_WINDOW_H__

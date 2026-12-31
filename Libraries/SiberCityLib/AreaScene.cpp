@@ -1,0 +1,153 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "AreaScene.h"
+#include "City.h"
+#include "CitySimulation.h"
+#include "PictureStore.h"
+
+
+#define SCENE_STEP		(1000 / SIMULATION_TICKS_IN_SECOND)		//Milliseconds that signs and screens change after.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pictures are read from szPictures.  All of it outlives this.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaScene::Init(CCity* pcCity, CCityBehaviour* pcPeople, CPictureStore* pcStore, const char* szPictures, bool bAirThread)
+{
+	mpcGrid = pcCity->GetGrid();
+	mcMovers.Init(mpcGrid, pcStore, szPictures);
+	mcChanges.Init(mpcGrid, pcStore, pcCity->GetRooms());
+	mcDoors.Init(pcStore);
+	mcFans.Init(pcStore);
+	mcSways.Init(mpcGrid, pcStore, szPictures);
+	mcMarks.Init(mpcGrid, szPictures);
+	mcPanes.Init(pcStore, pcCity->GetRooms());
+	mcAir.Init(mpcGrid, bAirThread);
+	mcSmokeSources.Init(mpcGrid);
+	mcSmokeSources.AddRooms(pcPeople);
+	mcSmoke.Init(&mcSmokeSources);
+	mbArrows = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaScene::Kill(void)
+{
+	if (mbArrows)
+	{
+		mcArrows.Kill();
+		mbArrows = false;
+	}
+	mcSmoke.Kill();
+	mcSmokeSources.Kill();
+	mcAir.Kill();
+	mcPanes.Kill();
+	mcMarks.Kill();
+	mcSways.Kill();
+	mcFans.Kill();
+	mcDoors.Kill();
+	mcChanges.Kill();
+	mcMovers.Kill();
+	mpcGrid = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What there is of it in the area.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaScene::Find(Ptr<CCityArea> pArea, CCity* pcCity, CCityThreads* pcThreads)
+{
+	mcChanges.Find(pArea);
+	mcDoors.Find(pArea);
+	mcFans.Find(pArea, pcCity->GetFans());
+	mcSways.Find(pArea, pcThreads);
+	mcPanes.Find(pArea, pcThreads);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What moves is found where it is now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaScene::FindMovers(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds)
+{
+	int32	iStep;
+
+	iStep = (int32)(iMilliseconds / SCENE_STEP);
+	mcChanges.Choose(pArea, pcSimulation, iStep);
+	mcDoors.Choose(pArea, pcSimulation, pcSimulation->GetTicks());
+	mcAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pcSimulation->GetTraffic());
+	mcMovers.Find(pArea, pcSimulation, iStep, &mcAir, iMilliseconds);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What moves has been found, and is so much of the way (fPart) to where it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64 iMilliseconds, float32 fPart, bool bWind)
+{
+	CCityBehaviour*	pcPeople;
+	int32			iStep;
+
+	iStep = (int32)(iMilliseconds / SCENE_STEP);
+	pcPeople = pcSimulation->GetBehaviour();
+	mcChanges.Choose(pArea, pcSimulation, iStep);
+	mcDoors.Choose(pArea, pcSimulation, pcSimulation->GetTicks());
+	mcFans.Choose(pArea, pcPeople->GetFans(), pcPeople->GetTicks());
+	mcAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pcSimulation->GetTraffic());
+	mcSways.Choose(pArea, &mcAir, iMilliseconds, pcSimulation->GetThreads());
+	mcMovers.Blend(pArea, fPart);
+	mcMarks.Find(pArea, pcSimulation, &mcMovers);
+	mcPanes.Choose(pcSimulation, iStep, &mcMarks, &mcMarks);
+	mcSmoke.Find(&pArea, &mcAir, iMilliseconds, &mcPanes, mcMovers.GetFlames());
+	if (!bWind)
+	{
+		pArea->Draw(&mcSmoke);
+		return;
+	}
+	if (!mbArrows)
+	{
+		mcArrows.Init(mpcGrid, &mcAir);
+		mbArrows = true;
+	}
+	mcArrows.Find(&pArea, iMilliseconds, &mcSmoke);
+	pArea->Draw(&mcArrows);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CAreaMovers* CAreaScene::GetMovers(void) { return &mcMovers; }
+
