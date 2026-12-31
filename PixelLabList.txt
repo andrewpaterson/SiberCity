@@ -4,6 +4,10 @@ SiberCity: what's to be redrawn in PixelLab
 What has turned out to need painting again, kept as other work comes across it. RepaintingPlan.txt is finished and only a
 record, so new ones go here. Take one out when it's painted, in the commit that does it.
 
+The setting, for every picture (the user, 2026-12-31): computers can do only what the late 1970s could, and everything else
+is a cyberpunk future. So tills have keys and a drum or a segment display, never a scanner or a flat screen; screens are
+small tubes in one colour; toys are tin, wood or simply electronic; telephones have wires.
+
 Must be redrawn
 ---------------
 - The inside of a fan in a wall (the user's decision, 2026-12-30; AnimationPlan.txt, step 22). It's seen in a far wall when a
@@ -25,14 +29,15 @@ Must be redrawn
   each has to come apart from its poles and table, as it moves in the wind. The table's lamp and goods stay as they are.
   About 3 props, each from four sides: about 12 pictures.
 - The supermarket and the toy shop (the user's decision, 2026-12-31): a neon sign for each, and for the supermarket
-  shelves of food, a cold cabinet, a till with its belt and a bay of trolleys; for the toy shop shelves and a display of
-  toys. About 10 props, each from four sides: about 40 pictures.
+  shelves of food, a cold cabinet, a till with keys, a segment display and a belt, and a bay of trolleys; for the toy shop
+  shelves and a display of toys. About 10 props, each from four sides: about 40 pictures.
 - The shopping trolley as it's pushed (the user's decision, 2026-12-31): empty, part full and full, without the rubbish
   that the one in the street has. Seen from four sides: 12 pictures.
-- What people hold (the user's decision, 2026-12-31): a ball, a doll and a toy robot for children, and a courier's box of
-  food in place of the bag. Each is small, and drawn at the hands: about 4 pictures.
-- The game cabinet's case (the user's decision, 2026-12-31). Its screen has to be left plain and its place known, as the
-  eight games on it are drawn in code. Seen from four sides, the screen in two of them: 4 pictures.
+- What people hold (the user's decision, 2026-12-31): a ball, a doll and a tin robot that's wound up for children, and a
+  courier's box of food in place of the bag. Each is small, and drawn at the hands: about 4 pictures.
+- The game cabinet's case, of the late 1970s, with wood sides and a small tube (the user's decision, 2026-12-31). Its
+  screen has to be left plain and its place known, as the eight games on it are drawn in code. Seen from four sides, the
+  screen in two of them: 4 pictures.
 - The swings and the slide (the user's decision, 2026-12-31). A swing's seat and chains have to come apart from its frame,
   as they move with whoever sits on them. About 4 pictures of each, and 2 of the seat.
 - The bins in the street, in the parks and in rooms (the user's decision, 2026-12-31): each empty and full, as they fill

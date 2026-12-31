@@ -13,6 +13,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - New behaviour takes the shape the cleanup session asked for: people's state as a CPersonTopic class, the city's own (garbage rounds, trolleys, playground spots) as a member class like CCityRounds, tasks as rows of the task tables.
 - The trees' session may still work in Props, PropBoxes, StreetFittings and PaintCity; I ask it before a stage that touches those.
 - Each stage ends with the suites its change can touch, and TrafficStress for traffic. A new random draw changes every city, so reference logs are remade after a stage that adds one. Old saves need no code.
+- The setting (the user, 2026-12-31): the city's computers can do only what the late 1970s could, with everything else advancing into a cyberpunk future. So arcade games are blocks and lines in few colours, tills and toys are mechanical or simply electronic, displays are segments, lamps and text, and telephones have wires.
 - It is all built without stopping (the user, 2026-12-31). Films and sheets go in ~/tmp/sibercity-faults. Nothing is pushed.
 - Painting: what goes to PixelLab is listed under "PixelLab" below and on PixelLabList.txt; PaintCity draws the rest.
 - Size: stages 1 to 3 are days; 4 to 8 are each a week or more of sessions; stage 9's two jobs are the largest.
