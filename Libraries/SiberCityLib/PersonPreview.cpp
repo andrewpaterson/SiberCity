@@ -32,7 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PREVIEW_LYING_UP		14		//or who lies there.
 #define PREVIEW_ASIDE			20		//Either way of that,
 #define PREVIEW_DOWN			8		//and below it.
-#define ON_NEAR					WALK_UNITS	//As far outside a thing as somebody on it can be.
+#define ON_NEAR					(4 * WALK_UNITS)	//As far outside a thing as somebody on it can be, who may be swinging.
 #define ON_LEVELS_UP			8		//Fine cells over the foot of it: the upper of two bunks is this high.
 #define ON_NONE					((size)-1)
 
