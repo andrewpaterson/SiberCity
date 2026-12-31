@@ -857,6 +857,7 @@ void CCityBehaviour::NextMinute(void)
 	PassShotMarks();
 	PassProtection();
 	PassFates();
+	PassEmptyPosts();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();
@@ -1622,7 +1623,6 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	CIndoorWays*	pcWays;
 	SInt32Vec2		sOne;
 	SInt32Vec2		sOther;
-	uint16			uiDoor;
 	uint16			uiPost;
 	int32			iFar;		//In fine cells.
 
@@ -1637,20 +1637,9 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	}
 	else
 	{
-		iFar = 0;
 		sOne = pcWays->GetStreetCell(sFrom);
-		uiDoor = pcWays->GetDoorOf(sFrom);
-		if (uiDoor != CITY_NONE)
-		{
-			iFar += pcWays->GetFar(sFrom, MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0));
-		}
 		sOther = pcWays->GetStreetCell(sTo);
-		uiDoor = pcWays->GetDoorOf(sTo);
-		if (uiDoor != CITY_NONE)
-		{
-			iFar += pcWays->GetFar(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0), sTo);
-		}
-		iFar = WAY_ROUND_INDOORS(iFar);
+		iFar = WAY_ROUND_INDOORS(GetFarToDoor(sFrom) + GetFarToDoor(sTo));
 		if (mbFromHome)
 		{
 			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
@@ -1667,6 +1656,63 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	}
 	iFar = iFar * WALK_UNITS / (mcWalkers.Get(uiWho)->uiPace * TICKS_IN_MINUTE);
 	return (uint16)Greater(Lesser(iFar, FAR_MOST), 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Between somewhere indoors and the door to the street there, in fine cells.  0 outside.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarToDoor(SPlace sPlace)
+{
+	uint16	uiDoor;
+
+	uiDoor = msParts.pcWays->GetDoorOf(sPlace);
+	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetFar(sPlace, MakeCityPlace(msParts.pcWays->GetDoor(uiDoor)->sInside, 0)) : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Minutes on foot along the streets to sPlace, from where the paths were last measured from (CFootPaths::Measure): somewhere at iFarThere fine
+// cells from its door.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetMeasuredWay(uint16 uiWho, SPlace sPlace, int32 iFarThere)
+{
+	int32	iFar;
+
+	iFar = WAY_ROUND_INDOORS(GetFarToDoor(sPlace) + iFarThere) + WAY_WAITING(msParts.pcPaths->GetMeasured(msParts.pcWays->GetStreetCell(sPlace)) * PATTERN_SIZE);
+	iFar = iFar * WALK_UNITS / (mcWalkers.Get(uiWho)->uiPace * TICKS_IN_MINUTE);
+	return (uint16)Greater(Lesser(iFar, FAR_MOST), 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest)
+{
+	SPlace	sPlace;
+	SPlace	sPost;
+	uint16	uiFar;
+	uint16	ui;
+	int32	iFarThere;
+
+	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+	iFarThere = GetFarToDoor(sPost);
+	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(sPost));
+	for (ui = 0; ui < pauiLongest->NumElements(); ui++)
+	{
+		if ((*pauiLongest->Get(ui) != BEHAVIOUR_NONE) && FindDwellingPlace(ui, &sPlace))
+		{
+			uiFar = GetMeasuredWay(uiWho, sPlace, iFarThere);
+			*pauiLongest->Get(ui) = (uiFar > *pauiLongest->Get(ui)) ? uiFar : *pauiLongest->Get(ui);
+		}
+	}
 }
 
 

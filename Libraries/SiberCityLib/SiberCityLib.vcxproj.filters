@@ -405,6 +405,9 @@
     <ClCompile Include="CityHiring.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityMovingToWork.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityFamilies.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

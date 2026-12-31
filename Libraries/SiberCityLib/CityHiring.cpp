@@ -37,21 +37,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 //
 // Those who own a firm or a shop and have money put by take people on at the desks and machines that nobody works at, until few are
-// without work.  It's after the books are closed, so what each of them has is known.  It says how many were taken on.
+// without work.  It's after the books are closed, so what each of them has is known.  Those who live too far from any of it may move to where
+// it is.  It says how many new posts there are.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::PassHiring(void)
 {
 	CArrayTemplate<uint16>		auiJobless;
+	CArrayTemplate<uint16>		auiFar;				//Those of them who live near none of it.
 	CArrayTemplate<SOpening>	asOpenings;
 	CArrayTemplate<int32>		aiCorporations;		//What each can pay more a week.
 	size						uiWorkers;
 	size						ui;
+	uint16						uiWho;
 	uint16						uiHired;
 	int32						iMost;
 	int32						iSpare;
 
 	auiJobless.Init();
+	auiFar.Init();
 	asOpenings.Init();
 	aiCorporations.Init();
 	uiHired = 0;
@@ -69,11 +73,25 @@ uint16 CCityBehaviour::PassHiring(void)
 	while (((int32)uiHired < iMost) && !auiJobless.IsEmpty() && !asOpenings.IsEmpty())
 	{
 		ui = HashMix32(muiSeed + muiDay + (uint32)auiJobless.NumElements()) % auiJobless.NumElements();
-		uiHired = (uint16)(uiHired + (TakeOnNear(*auiJobless.Get(ui), &aiCorporations, &asOpenings) ? 1 : 0));
+		uiWho = *auiJobless.Get(ui);
 		auiJobless.RemoveAt(ui);
+		if (TakeOnNear(uiWho, &aiCorporations, &asOpenings))
+		{
+			uiHired++;
+		}
+		else
+		{
+			auiFar.Add(&uiWho);
+		}
 	}
+	for (ui = 0; ui < auiJobless.NumElements(); ui++)
+	{
+		auiFar.Add(auiJobless.Get(ui));
+	}
+	uiHired = (uint16)(uiHired + PassMovingToWork(&auiFar, &aiCorporations, &asOpenings, iMost - uiHired));
 	aiCorporations.Kill();
 	asOpenings.Kill();
+	auiFar.Kill();
 	auiJobless.Kill();
 	return uiHired;
 }
@@ -265,15 +283,10 @@ void CCityBehaviour::FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
 {
-	const SWorkKind*	psKind;
-	STimetableEntry		sHours;
-	SOwner				sOwner;
-	uint16				uiFar;
+	STimetableEntry	sHours;
+	uint16			uiFar;
 
-	psKind = GetWorkKind(psOpening->uiKind);
-	sOwner = GetOwnerOfArea(psOpening->uiArea);
-	if ((GetCellsApart(GetHomeCell(uiWho), psOpening->sDoor) > HIRED_CELLS) || ((GetWeapon(uiWho) != WE_None) && IsPostUnarmed(psKind->uiDress)) ||
-		((sOwner.uiKind == OW_Corporation) && (*paiCorporations->Get(sOwner.uiWhich) < (int32)psKind->uiWageMost * WORK_DAYS)))
+	if ((GetCellsApart(GetHomeCell(uiWho), psOpening->sDoor) > HIRED_CELLS) || !IsOpeningFor(uiWho, psOpening, paiCorporations))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -282,6 +295,23 @@ uint16 CCityBehaviour::GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArray
 	uiFar = GetDistance(uiWho, GetCreature(uiWho)->sHome, GetSpot(psOpening->uiSpot)->sPlace);
 	miRideMost = mbFromHome ? miRideMost : -1;
 	return (uiFar <= HIRED_FAR) ? uiFar : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they could work there and the corporation that has it hasn't taken on as many as it can pay, wherever they live.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
+{
+	const SWorkKind*	psKind;
+	SOwner				sOwner;
+
+	psKind = GetWorkKind(psOpening->uiKind);
+	sOwner = GetOwnerOfArea(psOpening->uiArea);
+	return ((GetWeapon(uiWho) == WE_None) || !IsPostUnarmed(psKind->uiDress)) &&
+		((sOwner.uiKind != OW_Corporation) || (*paiCorporations->Get(sOwner.uiWhich) >= (int32)psKind->uiWageMost * WORK_DAYS));
 }
 
 
@@ -303,15 +333,10 @@ void CCityBehaviour::MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpeni
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings)
 {
-	const SWorkKind*	psKind;
-	STimetableEntry		sHours;
-	SOpening			sOpening;
-	SOwner				sOwner;
-	uint16				uiPost;
-	uint16				uiFar;
-	uint16				uiNearest;
-	size				uiBest;
-	size				ui;
+	uint16	uiFar;
+	uint16	uiNearest;
+	size	uiBest;
+	size	ui;
 
 	uiBest = 0;
 	uiNearest = BEHAVIOUR_NONE;
@@ -334,19 +359,34 @@ bool CCityBehaviour::TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporat
 	{
 		return false;
 	}
-	sOpening = *pasOpenings->Get(uiBest);
+	TakeOnAt(uiWho, pasOpenings->Get(uiBest), paiCorporations);
 	pasOpenings->RemoveAt(uiBest);
-	psKind = GetWorkKind(sOpening.uiKind);
-	sOwner = GetOwnerOfArea(sOpening.uiArea);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At a new post there, which is theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations)
+{
+	const SWorkKind*	psKind;
+	STimetableEntry		sHours;
+	SOwner				sOwner;
+	uint16				uiPost;
+
+	psKind = GetWorkKind(psOpening->uiKind);
+	sOwner = GetOwnerOfArea(psOpening->uiArea);
 	if (sOwner.uiKind == OW_Corporation)
 	{
 		*paiCorporations->Get(sOwner.uiWhich) -= (int32)psKind->uiWageMost * WORK_DAYS;
 	}
-	MakeOpeningHours(&sHours, &sOpening);
-	uiPost = AddPost(GetSpot(sOpening.uiSpot)->sPlace, &sHours, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank);
-	mauiPostSpots.Add(&sOpening.uiSpot);
-	GetPost(uiPost)->uiWorkplace = sOpening.uiArea;
+	MakeOpeningHours(&sHours, psOpening);
+	uiPost = AddPost(GetSpot(psOpening->uiSpot)->sPlace, &sHours, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank);
+	mauiPostSpots.Add(&psOpening->uiSpot);
+	GetPost(uiPost)->uiWorkplace = psOpening->uiArea;
 	GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
 	GivePost(uiWho, uiPost);
-	return true;
 }
