@@ -15,10 +15,6 @@ Only if the user wants it
 - People walking with their hands in their pockets, from the eight ways between the four sides. As they turn or go at a
   slant they're drawn with their arms down beside them (IsStrolling in PeoplePictures.cpp), which looks nearly the same.
   For the arms alone: 4 pictures for each kind of person, as the other four ways are those in a mirror.
-- More trees for a city in Gauteng (MakeCity's --place). Of the kinds counted there those, the plane, the oak, the
-  ginkgo and the cherry have pictures, so they're all it has. Then the Chinese hackberry and the karee. Each is a
-  large tree in five states of health, and a small one in five more if it's to stand on pavements. TreeBuilder draws
-  references.
 - The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours, and looks right
   through the windows and the open doors. About 12 pictures.
 - The inside of the trains, for the same reason: five lengths, each from the four sides a railway goes. About 20 pictures.
