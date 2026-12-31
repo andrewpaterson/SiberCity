@@ -113,9 +113,9 @@ static void LookAtHurts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 	uint16	uiTask;
 	size	ui;
 
-	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 	{
-		psHurt = pcPeople->GetHurt(ui);
+		psHurt = pcPeople->GetHurt()->Get(ui);
 		if (psHurt->uiState == HS_Gone)
 		{
 			continue;
@@ -135,7 +135,7 @@ static void LookAtHurts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 			psSeen->iMinutes += (int32)(pcPeople->GetTicks() - *pauiDown->Get(psHurt->uiWho)) / TICKS_IN_MINUTE;
 		}
 		psSeen->iHealed += IsFirst(puiSeen, psHurt->uiState == HS_Healing, TEST_HURT_HEALING) ? 1 : 0;
-		psSeen->iCovered += IsFirst(puiSeen, pcPeople->IsCovered(psHurt->uiWho), TEST_HURT_COVERED) ? 1 : 0;
+		psSeen->iCovered += IsFirst(puiSeen, pcPeople->GetHurt()->IsCovered(psHurt->uiWho), TEST_HURT_COVERED) ? 1 : 0;
 		if (IsFirst(puiSeen, psHurt->uiState == HS_Dead, TEST_HURT_DIED))
 		{
 			psSeen->iDied++;
@@ -234,7 +234,7 @@ static uint16 GoDownNext(CCityBehaviour* pcPeople, uint32* puiNext, uint8 uiBy)
 	{
 		uiWho = (uint16)(*puiNext % pcPeople->NumWhos());
 		*puiNext += TEST_HURT_APART;
-		if (((uiBy < HB_Beaten) || (pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown)) && pcPeople->GoDown(uiWho, uiBy))
+		if (((uiBy < HB_Beaten) || (pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown)) && pcPeople->GetHurt()->GoDown(uiWho, uiBy))
 		{
 			return uiWho;
 		}
@@ -433,7 +433,7 @@ static void TestShown(CCity* pcCity)
 	{
 		AssertTrue(GoDownNext(pcPeople, &uiNext, HB_Fall) != BEHAVIOUR_NONE);
 	}
-	pcPeople->GetHurt(0)->uiUntil -= MINUTES_IN_DAY;		//Nobody could be with them in time.
+	pcPeople->GetHurt()->Get(0)->uiUntil -= MINUTES_IN_DAY;		//Nobody could be with them in time.
 	iLying = 0;
 	iBlood = 0;
 	iCovered = 0;
@@ -443,14 +443,14 @@ static void TestShown(CCity* pcCity)
 		pcPeople->SetShown(SInt32Vec2(TEST_HURT_TOWN / 2, TEST_HURT_TOWN / 2), TEST_HURT_TOWN);
 		TickMinutes(&pSimulation, 1);
 		pcPeople->GetPeopleShown()->FindFallen();
-		for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+		for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 		{
-			psHurt = pcPeople->GetHurt(ui);
+			psHurt = pcPeople->GetHurt()->Get(ui);
 			if (((psHurt->uiState > HS_Kept) && (psHurt->uiState != HS_Dead)) || (pcPeople->GetGivenLifts()->GetCarrierOf(psHurt->uiWho) != BEHAVIOUR_NONE))
 			{
 				continue;
 			}
-			if (pcPeople->IsCovered(psHurt->uiWho))
+			if (pcPeople->GetHurt()->IsCovered(psHurt->uiWho))
 			{
 				iCovered++;
 				iWrong += (pcPeople->GetPeopleShown()->FindShown(psHurt->uiWho, &sShown) || !IsBeside(pcPeople, psHurt->uiWho, PR_CoveredBody)) ? 1 : 0;
@@ -507,12 +507,12 @@ static void TestFalls(CCity* pcCity)
 	{
 		uiWho = GoDownNext(pcPeople, &uiNext, HB_Fall);
 		AssertTrue(uiWho != BEHAVIOUR_NONE);
-		if ((pcPeople->FindFall(uiWho) == NULL) || !pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) || sShown.bOn)
+		if ((pcPeople->GetHurt()->FindFall(uiWho) == NULL) || !pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) || sShown.bOn)
 		{
 			continue;		//Nobody saw it, or they were by their bed and are on it.
 		}
 		iFell++;
-		uiFacing = pcPeople->FindFall(uiWho)->uiFacing;
+		uiFacing = pcPeople->GetHurt()->FindFall(uiWho)->uiFacing;
 		for (iTick = 0; iTick < 6 * TEST_HURT_PICTURE; iTick++)
 		{
 			iPose = PO_FallingHit + iTick / TEST_HURT_PICTURE;

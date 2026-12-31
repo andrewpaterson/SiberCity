@@ -492,7 +492,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 			return uiSoonest;
 		}
 	}
-	if (mpcPeople->IsForHurt(uiVehicle) && !IsByOwnPlace(uiVehicle, uiWho, sTo))
+	if (mpcPeople->GetHurt()->IsForHurt(uiVehicle) && !IsByOwnPlace(uiVehicle, uiWho, sTo))
 	{
 		return FindPlaceForHurt(uiVehicle, sTo, DRIVE_FETCHED_WALK);
 	}

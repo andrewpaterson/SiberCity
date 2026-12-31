@@ -150,9 +150,9 @@ static void TestHomeRobberies(Ptr<CCitySimulation> pSimulation)
 	gcLogger.Info2("Homes were robbed ", IntToString(iDone), " times of ", IntToString(iBegun), ", and people held up for ", IntToString(iHeld), " minutes", NULL);
 	AssertTrue(iDone >= JOB_TEST_JOBS / 3);
 	AssertTrue(iHeld > 0);
-	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 	{
-		AssertTrue((pcPeople->GetHurt(ui)->uiBy < HB_Beaten) || (pcPeople->GetCreature(pcPeople->GetHurt(ui)->uiWho)->uiAge >= CAG_Grown));
+		AssertTrue((pcPeople->GetHurt()->Get(ui)->uiBy < HB_Beaten) || (pcPeople->GetCreature(pcPeople->GetHurt()->Get(ui)->uiWho)->uiAge >= CAG_Grown));
 	}
 }
 

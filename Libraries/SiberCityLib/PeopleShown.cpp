@@ -305,7 +305,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 		sProp.sPlace.x += WALK_UNITS;
 		masFallen.Add(&sProp);
 	}
-	if (!mpcPeople->IsCovered(psHurt->uiWho))
+	if (!mpcPeople->GetHurt()->IsCovered(psHurt->uiWho))
 	{
 		return;
 	}
@@ -323,7 +323,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 		{
 			return;
 		}
-		psFall = mpcPeople->FindFall(psHurt->uiWho);
+		psFall = mpcPeople->GetHurt()->FindFall(psHurt->uiWho);
 		sProp.uiFacing = (psFall != NULL) ? (uint8)GetOppositeSide((ECitySide)psFall->uiFacing) : sProp.uiFacing;
 		uiSpot = mpcPeople->FindSpotOf(psHurt->uiWho);
 		psSpot = (uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiSpot) : NULL;
@@ -350,9 +350,9 @@ void CPeopleShown::FindFallen(void)
 	size		ui;
 
 	masFallen.ReInit();
-	for (ui = 0; ui < mpcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHurt()->Num(); ui++)
 	{
-		AddFallen(mpcPeople->GetHurt(ui));
+		AddFallen(mpcPeople->GetHurt()->Get(ui));
 	}
 	for (ui = mpcPeople->NumDead(); ui > 0; ui--)
 	{
@@ -918,12 +918,12 @@ bool CPeopleShown::ShowFallen(uint16 uiWho, SPersonShown* psDest)
 	SFall*	psFall;
 	uint32	uiSince;
 
-	psHurt = psDest->bBaby ? NULL : mpcPeople->FindHurt(uiWho);
+	psHurt = psDest->bBaby ? NULL : mpcPeople->GetHurt()->Find(uiWho);
 	if ((psHurt == NULL) || ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead)))
 	{
 		return false;
 	}
-	psFall = mpcPeople->FindFall(uiWho);
+	psFall = mpcPeople->GetHurt()->FindFall(uiWho);
 	psDest->uiFacing = (psFall != NULL) ? psFall->uiFacing : psDest->uiFacing;
 	if (psHurt->uiState == HS_Kept)
 	{
@@ -1180,7 +1180,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	psDest->bFires = false;
 	psDest->sHeldFrom.Init(0, 0, 0);
 	psDest->eCarried = TH_None;
-	if (mpcPeople->IsGone(uiWho) || mpcPeople->IsCovered(uiWho) || IsInTank(uiWho, &psSpot))
+	if (mpcPeople->IsGone(uiWho) || mpcPeople->GetHurt()->IsCovered(uiWho) || IsInTank(uiWho, &psSpot))
 	{
 		return false;
 	}

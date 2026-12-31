@@ -1336,9 +1336,9 @@ bool CAreaMovers::IsTankFull(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SIn
 	size				ui;
 
 	psShape = mpcGrid->GetPropTable()->Get(PR_HealingTank);
-	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 	{
-		if (!pcPeople->GetPeopleShown()->IsInTank(pcPeople->GetHurt(ui)->uiWho, &psSpot))
+		if (!pcPeople->GetPeopleShown()->IsInTank(pcPeople->GetHurt()->Get(ui)->uiWho, &psSpot))
 		{
 			continue;
 		}

@@ -514,7 +514,7 @@ void CCityBehaviour::ClearRoads(void)
 		{
 			continue;
 		}
-		if ((mcDrives.GetState(ui) == DR_None) && !IsCrewOut(ui) && !IsForHurt(ui) && !mcWalkers.IsShown(MakeCellPlace(SInt32Vec2(psPlace->uiX, psPlace->uiY))))
+		if ((mcDrives.GetState(ui) == DR_None) && !IsCrewOut(ui) && !GetHurt()->IsForHurt(ui) && !mcWalkers.IsShown(MakeCellPlace(SInt32Vec2(psPlace->uiX, psPlace->uiY))))
 		{
 			Tow(ui, psVehicle->uiOwnPlace);
 		}

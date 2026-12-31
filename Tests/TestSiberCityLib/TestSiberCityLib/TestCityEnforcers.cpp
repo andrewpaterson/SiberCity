@@ -272,10 +272,10 @@ static int32 CountWronglyShot(CCityBehaviour* pcPeople)
 	int32	iWrong;
 
 	iWrong = 0;
-	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 	{
-		uiWho = pcPeople->GetHurt(ui)->uiWho;
-		iWrong += ((pcPeople->GetHurt(ui)->uiBy == HB_Shot) && ((pcPeople->GetCreature(uiWho)->uiAge < CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiDress == PDR_Medical) || (pcPeople->GetPerson(uiWho)->uiDress == PDR_StreetMedic))) ? 1 : 0;
+		uiWho = pcPeople->GetHurt()->Get(ui)->uiWho;
+		iWrong += ((pcPeople->GetHurt()->Get(ui)->uiBy == HB_Shot) && ((pcPeople->GetCreature(uiWho)->uiAge < CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiDress == PDR_Medical) || (pcPeople->GetPerson(uiWho)->uiDress == PDR_StreetMedic))) ? 1 : 0;
 	}
 	return iWrong;
 }

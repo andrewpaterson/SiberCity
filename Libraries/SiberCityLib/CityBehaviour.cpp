@@ -128,6 +128,18 @@ void SPersonNow::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::NewTopics(void)
+{
+	mpcHurt = NewMalloc<CCityHurt>();
+	CPersonWorld::NewTopics();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What isn't saved, but for mcLayers, that saves itself.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -160,7 +172,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mcFamilies.Init(this);
 	mcProtection.Init(this);
 	mcShots.Init(this);
-	masFalls.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -234,7 +245,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityFamilies, mcFamilies);
 	U_Unknown(CCityProtection, mcProtection);
 	U_Unknown(CCityShots, mcShots);
-	U_Unknown(CArrayTemplate<SFall>, masFalls);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -273,7 +283,6 @@ void CCityBehaviour::Free(void)
 	mcStolenCars.Kill();
 	mcProtection.Kill();
 	mcFamilies.Kill();
-	masFalls.Kill();
 	mcShots.Kill();
 	masBoards.Kill();
 	mauiLostProperty.Kill();
@@ -468,8 +477,8 @@ uint16 CCityBehaviour::GetCrewOf(uint16 uiVehicle, int32 iShift)
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
-uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->uiNamed; }
+CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -494,6 +503,7 @@ SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sM
 SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
 SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
+bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
@@ -903,7 +913,7 @@ void CCityBehaviour::Tick(void)
 	{
 		muiMinuteAt = muiTicks;
 		mcShown.FindLying();
-		PassFalls();
+		GetHurt()->PassFalls();
 	}
 	if (muiTicks % STANDERS_TICKS == 0)
 	{
@@ -955,7 +965,7 @@ void CCityBehaviour::FindStanders(void)
 	mcWalkers.ClearStanders();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (mcWalkers.IsShown(GetPlace(uiWho)) && IsCovered(uiWho) && (mcGivenLifts.GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
+		if (mcWalkers.IsShown(GetPlace(uiWho)) && GetHurt()->IsCovered(uiWho) && (mcGivenLifts.GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
 		{
 			mcWalkers.AddStander(uiWho, GetFeet(uiWho));
 		}
@@ -2603,4 +2613,107 @@ size CCityBehaviour::NumAsleep(void)
 		uiNum += IsAsleep(uiWho) ? 1 : 0;
 	}
 	return uiNum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're in the middle of something that they can't be stopped at there and then: over a road, in a vehicle, on a platform or a
+// stair, by a lift, or in a pod that they can't get out of.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
+{
+	if (mcWalkers.IsWalking(uiWho))
+	{
+		return mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho) || mcWalkers.IsInVehicle(uiWho) || mcWalkers.IsOnStair(uiWho) || mcWalkers.IsByLift(uiWho) || mcDrives.IsAtWheel(uiWho);
+	}
+	return (GetPlaceStorey(GetPlace(uiWho)) != CITY_PLACE_INSIDE) && IsShutIn(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're where they'd got to on their way, and nobody drives them or talks to them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::Stopped(uint16 uiWho)
+{
+	SLift*	psLift;
+
+	GetHurt()->AddFall(uiWho);
+	if (mcWalkers.IsWalking(uiWho))
+	{
+		if (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho))
+		{
+			SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
+		}
+		mcWalkers.Stop(uiWho);
+	}
+	mcStanding.Leave(uiWho);
+	if (IsTalking(uiWho))
+	{
+		EndTalk(uiWho);
+	}
+	psLift = mcGivenLifts.FindLiftOf(uiWho);
+	if (psLift != NULL)
+	{
+		mcGivenLifts.Remove(psLift);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever has it is in a clinic near the slums at night.  They go out to those who are badly hurt too, as a medic in the streets does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsNightMedics(uint16 uiPost)
+{
+	const SWorkKind*	psKind;
+
+	if ((GetPost(uiPost)->sHours.uiFrom != NIGHT_FROM) || (GetPost(uiPost)->uiTask != PTA_Work))
+	{
+		return false;
+	}
+	psKind = GetWorkOf(uiPost);
+	return (psKind != NULL) && (psKind->uiOpens == SV_Clinic);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they lie where they fell, so that nobody else stands there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOnGround(uint16 uiWho)
+{
+	uint16	uiTask;
+
+	uiTask = GetTaskOf(uiWho);
+	return (uiTask == PTA_LieHurt) || (uiTask == PTA_BeDead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place of their own as near to whoever they see to as they can have, or that one's.  They keep the one they've got if it's far enough away.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	SPlace		sMine;
+
+	sFrom = GetPlaceFine(sThem);
+	if (mcStanding.GetMine(uiWho, &sMine))
+	{
+		sTo = GetPlaceFine(sMine);
+		if (Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) >= iBeside)
+		{
+			return sMine;
+		}
+	}
+	return (mcStanding.FindFree(uiWho, sThem, &sMine, iBeside) && mcStanding.Take(uiWho, sMine)) ? sMine : GetPlace(uiWho);
 }

@@ -54,7 +54,7 @@ static uint16 FindNearestTo(CCityBehaviour* pcPeople, SPlace sPlace)
 	iNearest = INT32_MAX;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->IsDue(uiWho, 0) || !pcPeople->CanGoDown(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsGoing(uiWho) || pcPeople->IsDue(uiWho, 0) || !pcPeople->GetHurt()->CanGoDown(uiWho) || (GetPlaceStorey(pcPeople->GetPlace(uiWho)) == CITY_PLACE_INSIDE))
 		{
 			continue;
 		}
@@ -146,15 +146,15 @@ static void TestNightClinics(CCity* pcCity)
 			continue;
 		}
 		uiWho = FindNearestTo(pcPeople, psPost->sPlace);
-		AssertTrue(pcPeople->GoDown(uiWho, HB_Fall));
+		AssertTrue(pcPeople->GetHurt()->GoDown(uiWho, HB_Fall));
 		iDown++;
 		bHelped = false;
 		for (iMinute = 0; (iMinute < TEST_CLINICS_DOWN) && !bHelped; iMinute++)
 		{
 			TickMinutes(&pSimulation, 1);
-			for (uiAt = 0; uiAt < pcPeople->NumHurts(); uiAt++)
+			for (uiAt = 0; uiAt < pcPeople->GetHurt()->Num(); uiAt++)
 			{
-				bHelped = bHelped || ((pcPeople->GetHurt(uiAt)->uiWho == uiWho) && (pcPeople->GetHurt(uiAt)->uiState == HS_Kept) && (pcPeople->GetHurt(uiAt)->uiHelper == psPost->uiWho));
+				bHelped = bHelped || ((pcPeople->GetHurt()->Get(uiAt)->uiWho == uiWho) && (pcPeople->GetHurt()->Get(uiAt)->uiState == HS_Kept) && (pcPeople->GetHurt()->Get(uiAt)->uiHelper == psPost->uiWho));
 			}
 		}
 		iHelped += bHelped ? 1 : 0;

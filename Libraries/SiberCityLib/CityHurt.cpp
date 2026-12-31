@@ -38,16 +38,42 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHurt::Init(CPersonWorld* pcWorld)
+{
+	CPersonHurt::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+	masFalls.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHurt::Kill(void)
+{
+	masFalls.Kill();
+	mpcPeople = NULL;
+	CPersonHurt::Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Nobody is before anybody's watching.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::GetHurtOneIn(uint16 uiWho)
+uint32 CCityHurt::GetOneIn(uint16 uiWho)
 {
 	SCreature*	psCreature;
 	uint32		uiOneIn;
 
-	psCreature = GetCreature(uiWho);
-	if (mbRunningUp || (psCreature->uiAge == CAG_Baby))
+	psCreature = mpcPeople->GetCreature(uiWho);
+	if (mpcPeople->IsRunningUp() || (psCreature->uiAge == CAG_Baby))
 	{
 		return 0;
 	}
@@ -61,7 +87,7 @@ uint32 CCityBehaviour::GetHurtOneIn(uint16 uiWho)
 // The same.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::GetOldAgeOneIn(uint16) { return mbRunningUp ? 0 : OLD_AGE_ONE_IN; }
+uint32 CCityHurt::GetOldAgeOneIn(uint16) { return mpcPeople->IsRunningUp() ? 0 : OLD_AGE_ONE_IN; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -69,29 +95,13 @@ uint32 CCityBehaviour::GetOldAgeOneIn(uint16) { return mbRunningUp ? 0 : OLD_AGE
 // Somebody walking beside a road may be run into.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetHurtCause(uint16 uiWho)
+uint8 CCityHurt::GetCause(uint16 uiWho)
 {
-	if (IsInStreet(uiWho) && (msParts.pcTraffic != NULL) && (HashMix32(muiSeed * 263 + (uint32)muiDay * 0x10000 + uiWho) % HURT_ROAD_ONE_IN == 0))
+	if (mpcPeople->IsInStreet(uiWho) && (mpcPeople->GetParts()->pcTraffic != NULL) && (HashMix32(mpcPeople->GetSeed() * 263 + (uint32)mpcPeople->GetDay() * 0x10000 + uiWho) % HURT_ROAD_ONE_IN == 0))
 	{
 		return HB_Vehicle;
 	}
-	return CPersonWorld::GetHurtCause(uiWho);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether they're in the middle of something that they can't be stopped at there and then: over a road, in a vehicle, on a platform or a
-// stair, by a lift, or in a pod that they can't get out of.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
-{
-	if (mcWalkers.IsWalking(uiWho))
-	{
-		return mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho) || mcWalkers.IsInVehicle(uiWho) || mcWalkers.IsOnStair(uiWho) || mcWalkers.IsByLift(uiWho) || mcDrives.IsAtWheel(uiWho);
-	}
-	return (GetPlaceStorey(GetPlace(uiWho)) != CITY_PLACE_INSIDE) && IsShutIn(uiWho);
+	return CPersonHurt::GetCause(uiWho);
 }
 
 
@@ -100,8 +110,8 @@ bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
 // Not whoever brings a stretcher either, as somebody else may be on that, nor whoever's only visiting: what they'd leave has nowhere to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::CanGoDown(uint16 uiWho) { return CPersonWorld::CanGoDown(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !mcGivenLifts.HasStretcher(uiWho); }
-bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !mcGivenLifts.HasStretcher(uiWho); }
+bool CCityHurt::CanGoDown(uint16 uiWho) { return CPersonHurt::CanGoDown(uiWho) && mpcPeople->HasHome(uiWho) && !mpcPeople->IsOutOfReach(uiWho) && !mpcPeople->GetGivenLifts()->HasStretcher(uiWho); }
+bool CCityHurt::MayHelp(uint16 uiWho) { return CPersonHurt::MayHelp(uiWho) && mpcPeople->HasHome(uiWho) && !mpcPeople->IsOutOfReach(uiWho) && !mpcPeople->GetGivenLifts()->HasStretcher(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -109,20 +119,20 @@ bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho)
 // Whoever's just gone down falls the way they faced.  Nobody saw it if they weren't on their feet.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddFall(uint16 uiWho)
+void CCityHurt::AddFall(uint16 uiWho)
 {
 	SPersonShown	sShown;
 	SFall			sFall;
 
-	if (mbRunningUp || (GetCreature(uiWho)->uiLife != CLF_Hurt) || (FindFall(uiWho) != NULL))
+	if (mpcPeople->IsRunningUp() || (mpcPeople->GetCreature(uiWho)->uiLife != CLF_Hurt) || (FindFall(uiWho) != NULL))
 	{
 		return;
 	}
-	if (!mcShown.FindShown(uiWho, &sShown) || sShown.bOn)
+	if (!mpcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) || sShown.bOn)
 	{
 		return;
 	}
-	sFall.uiTick = muiTicks;
+	sFall.uiTick = mpcPeople->GetTicks();
 	sFall.uiWho = uiWho;
 	sFall.uiFacing = sShown.uiFacing;
 	masFalls.Add(&sFall);
@@ -134,14 +144,14 @@ void CCityBehaviour::AddFall(uint16 uiWho)
 // Whoever's been taken away, or is up again, didn't fall just now.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassFalls(void)
+void CCityHurt::PassFalls(void)
 {
 	SHurt*	psHurt;
 	size	ui;
 
 	for (ui = masFalls.NumElements(); ui > 0; ui--)
 	{
-		psHurt = FindHurt(masFalls.Get(ui - 1)->uiWho);
+		psHurt = Find(masFalls.Get(ui - 1)->uiWho);
 		if ((psHurt == NULL) || ((psHurt->uiState != HS_Down) && (psHurt->uiState != HS_Kept) && (psHurt->uiState != HS_Dead)))
 		{
 			masFalls.RemoveAt(ui - 1);
@@ -155,7 +165,7 @@ void CCityBehaviour::PassFalls(void)
 // NULL if nobody saw them go down.
 //
 //////////////////////////////////////////////////////////////////////////
-SFall* CCityBehaviour::FindFall(uint16 uiWho)
+SFall* CCityHurt::FindFall(uint16 uiWho)
 {
 	size	ui;
 
@@ -172,41 +182,10 @@ SFall* CCityBehaviour::FindFall(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They're where they'd got to on their way, and nobody drives them or talks to them.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::Stopped(uint16 uiWho)
-{
-	SLift*	psLift;
-
-	AddFall(uiWho);
-	if (mcWalkers.IsWalking(uiWho))
-	{
-		if (!mcWalkers.IsAboard(uiWho) && !mcWalkers.IsInVehicle(uiWho))
-		{
-			SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
-		}
-		mcWalkers.Stop(uiWho);
-	}
-	mcStanding.Leave(uiWho);
-	if (IsTalking(uiWho))
-	{
-		EndTalk(uiWho);
-	}
-	psLift = mcGivenLifts.FindLiftOf(uiWho);
-	if (psLift != NULL)
-	{
-		mcGivenLifts.Remove(psLift);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whoever's at home with them, or else the nearest who's in the same room, or in the street near them.  BEHAVIOUR_NONE if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindOneNear(uint16 uiWho)
+uint16 CCityHurt::FindOneNear(uint16 uiWho)
 {
 	SPlace	sPlace;
 	uint16	uiOther;
@@ -215,21 +194,21 @@ uint16 CCityBehaviour::FindOneNear(uint16 uiWho)
 	int32	iFar;
 	int32	iNearest;
 
-	uiFound = CPersonWorld::FindOneNear(uiWho);
-	sPlace = GetPlace(uiWho);
+	uiFound = CPersonHurt::FindOneNear(uiWho);
+	sPlace = mpcPeople->GetPlace(uiWho);
 	if ((uiFound != BEHAVIOUR_NONE) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 	{
 		return uiFound;
 	}
-	uiRoom = GetRoomAt(sPlace);
+	uiRoom = mpcPeople->GetRoomAt(sPlace);
 	iNearest = INT32_MAX;
-	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
+	for (uiOther = 0; uiOther < mpcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || !IsWithin(uiWho, uiOther, HURT_SEEN_FAR) || (GetRoomAt(GetPlace(uiOther)) != uiRoom) || (mpSteps->Get(uiOther)->sWant.uiStrength == HURT_STRENGTH) || !MayHelp(uiOther))
+		if ((uiOther == uiWho) || !mpcPeople->IsWithin(uiWho, uiOther, HURT_SEEN_FAR) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOther)) != uiRoom) || (mpcPeople->GetSteps()->Get(uiOther)->sWant.uiStrength == HURT_STRENGTH) || !MayHelp(uiOther))
 		{
 			continue;
 		}
-		iFar = msParts.pcWays->GetFar(sPlace, GetPlace(uiOther));
+		iFar = mpcPeople->GetParts()->pcWays->GetFar(sPlace, mpcPeople->GetPlace(uiOther));
 		if (iFar < iNearest)
 		{
 			iNearest = iFar;
@@ -242,28 +221,10 @@ uint16 CCityBehaviour::FindOneNear(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether whoever has it is in a clinic near the slums at night.  They go out to those who are badly hurt too, as a medic in the streets does.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsNightMedics(uint16 uiPost)
-{
-	const SWorkKind*	psKind;
-
-	if ((GetPost(uiPost)->sHours.uiFrom != NIGHT_FROM) || (GetPost(uiPost)->uiTask != PTA_Work))
-	{
-		return false;
-	}
-	psKind = GetWorkOf(uiPost);
-	return (psKind != NULL) && (psKind->uiOpens == SV_Clinic);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsMedicsPost(uint16 uiPost) { return CPersonWorld::IsMedicsPost(uiPost) || IsNightMedics(uiPost); }
+bool CCityHurt::IsMedicsPost(uint16 uiPost) { return CPersonHurt::IsMedicsPost(uiPost) || mpcPeople->IsNightMedics(uiPost); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -272,7 +233,7 @@ bool CCityBehaviour::IsMedicsPost(uint16 uiPost) { return CPersonWorld::IsMedics
 // the vehicle can stop by, or in any if uiVehicle's BEHAVIOUR_NONE.  ITEM_NONE if they're all taken.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom)
+uint32 CCityHurt::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom)
 {
 	static const uint16	auiTasks[2] = { PTA_BeHealed, PTA_LieInWard };
 	uint32				uiSpot;
@@ -287,21 +248,21 @@ uint32 CCityBehaviour::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sF
 	iNearest = INT32_MAX;
 	for (i = 0; (i < 2) && (uiBest == ITEM_NONE); i++)
 	{
-		for (uiArea = (uint16)msParts.pcHomes->NumDwellings(); uiArea < msParts.pcHomes->NumAreas(); uiArea++)
+		for (uiArea = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); uiArea < mpcPeople->GetParts()->pcHomes->NumAreas(); uiArea++)
 		{
-			iFar = (GetArea(uiArea)->uiKind == HK_Hospital) ? GetCellsApart(sFrom, GetAreaCell(uiArea)) : INT32_MAX;
+			iFar = (mpcPeople->GetArea(uiArea)->uiKind == HK_Hospital) ? GetCellsApart(sFrom, mpcPeople->GetAreaCell(uiArea)) : INT32_MAX;
 			if (iFar >= iNearest)
 			{
 				continue;
 			}
-			uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, auiTasks[i]);
-			while ((uiSpot != HOME_SPOTS_NONE) && !mpOffers->CanTake(GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
+			uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, auiTasks[i]);
+			while ((uiSpot != HOME_SPOTS_NONE) && !mpcPeople->GetOffers()->CanTake(mpcPeople->GetSpot(uiSpot)->uiOffer, uiWho, mpcPeople->GetNow()))
 			{
-				uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, auiTasks[i], uiSpot);
+				uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiArea, auiTasks[i], uiSpot);
 			}
-			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || mcGivenLifts.FindLiftStop(uiVehicle, msParts.pcWays->GetStreetCell(GetSpot(uiSpot)->sPlace), &sStop, true)))
+			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || mpcPeople->GetGivenLifts()->FindLiftStop(uiVehicle, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetSpot(uiSpot)->sPlace), &sStop, true)))
 			{
-				uiBest = GetSpot(uiSpot)->uiOffer;
+				uiBest = mpcPeople->GetSpot(uiSpot)->uiOffer;
 				iNearest = iFar;
 			}
 		}
@@ -315,15 +276,15 @@ uint32 CCityBehaviour::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sF
 // Whether anybody who's alive still waits for somebody to drive to them.  They come first.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsAnyHurtWaiting(void)
+bool CCityHurt::IsAnyWaiting(void)
 {
 	SHurt*	psHurt;
 	size	ui;
 
-	for (ui = 0; ui < NumHurts(); ui++)
+	for (ui = 0; ui < Num(); ui++)
 	{
-		psHurt = GetHurt(ui);
-		if ((psHurt->uiState <= HS_Kept) && ((psHurt->uiFlags & HURT_CALLED) != 0) && (mcGivenLifts.FindLiftOf(psHurt->uiWho) == NULL))
+		psHurt = Get(ui);
+		if ((psHurt->uiState <= HS_Kept) && ((psHurt->uiFlags & HURT_CALLED) != 0) && (mpcPeople->GetGivenLifts()->FindLiftOf(psHurt->uiWho) == NULL))
 		{
 			return true;
 		}
@@ -337,9 +298,9 @@ bool CCityBehaviour::IsAnyHurtWaiting(void)
 // Whether somebody who's down is to be fetched now.  Whoever's died is once they've been covered, or nobody's come to do that for long.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsToBeFetched(SHurt* psHurt)
+bool CCityHurt::IsToBeFetched(SHurt* psHurt)
 {
-	if ((mcDrives.GetWays() == NULL) || (mcGivenLifts.FindLiftOf(psHurt->uiWho) != NULL))
+	if ((mpcPeople->GetDrives()->GetWays() == NULL) || (mpcPeople->GetGivenLifts()->FindLiftOf(psHurt->uiWho) != NULL))
 	{
 		return false;
 	}
@@ -347,7 +308,7 @@ bool CCityBehaviour::IsToBeFetched(SHurt* psHurt)
 	{
 		return true;
 	}
-	return (((psHurt->uiFlags & HURT_COVERED) != 0) || ((uint16)(psHurt->uiUntil - muiNow) <= BODY_LEFT - BODY_WAITS)) && !IsAnyHurtWaiting();
+	return (((psHurt->uiFlags & HURT_COVERED) != 0) || ((uint16)(psHurt->uiUntil - mpcPeople->GetNow()) <= BODY_LEFT - BODY_WAITS)) && !IsAnyWaiting();
 }
 
 
@@ -357,7 +318,7 @@ bool CCityBehaviour::IsToBeFetched(SHurt* psHurt)
 // died is taken to where the ambulance belongs.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FetchHurt(SHurt* psHurt)
+void CCityHurt::Fetch(SHurt* psHurt)
 {
 	SLift		sLift;
 	SInt32Vec2	sTo;
@@ -370,29 +331,29 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 		return;
 	}
 	bDead = psHurt->uiState == HS_Dead;
-	sLift.sMeet = msParts.pcWays->GetStreetCell(GetPlace(psHurt->uiWho));
-	sLift.uiDriver = mcGivenLifts.FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
+	sLift.sMeet = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(psHurt->uiWho));
+	sLift.uiDriver = mpcPeople->GetGivenLifts()->FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
 	if (sLift.uiDriver == BEHAVIOUR_NONE)
 	{
 		return;
 	}
-	sLift.uiVehicle = mcVehicles.GetOfPost(GetPerson(sLift.uiDriver)->uiPost);
+	sLift.uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(sLift.uiDriver)->uiPost);
 	uiOffer = bDead ? ITEM_NONE : FindHealing(psHurt->uiWho, sLift.uiVehicle, sLift.sMeet);
 	if (!bDead && (uiOffer == ITEM_NONE))
 	{
 		return;
 	}
-	sTo = msParts.pcWays->GetStreetCell(bDead ? GetPost(GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpOffers->Get(uiOffer)->sPlace);
-	if (!mcGivenLifts.FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !mcGivenLifts.FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
+	sTo = mpcPeople->GetParts()->pcWays->GetStreetCell(bDead ? mpcPeople->GetPost(mpcPeople->GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpcPeople->GetOffers()->Get(uiOffer)->sPlace);
+	if (!mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !mpcPeople->GetGivenLifts()->FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
 	{
 		return;
 	}
 	if (!bDead)
 	{
-		mpOffers->Take(uiOffer, psHurt->uiWho, muiNow, HURT_BED_KEPT);
+		mpcPeople->GetOffers()->Take(uiOffer, psHurt->uiWho, mpcPeople->GetNow(), HURT_BED_KEPT);
 	}
 	sLift.sWant.Init((uint16)(bDead ? PTA_BeDead : PTA_BeHealed), HURT_STRENGTH, uiOffer, BL_Reaction, (uint8)(bDead ? PDU_Dead : PDU_Hurt), BEHAVIOUR_NONE);
-	sLift.uiSince = GetMinuteOfAll();
+	sLift.uiSince = mpcPeople->GetMinuteOfAll();
 	sLift.uiWho = psHurt->uiWho;
 	sLift.uiCaller = BEHAVIOUR_NONE;
 	sLift.bFetched = true;
@@ -400,8 +361,8 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 	sLift.bDriven = false;
 	sLift.bMet = false;
 	sLift.bGoing = false;
-	mpSteps->Get(sLift.uiDriver)->sWant.uiStrength = HURT_STRENGTH;
-	mcGivenLifts.Add(&sLift);
+	mpcPeople->GetSteps()->Get(sLift.uiDriver)->sWant.uiStrength = HURT_STRENGTH;
+	mpcPeople->GetGivenLifts()->Add(&sLift);
 }
 
 
@@ -410,12 +371,12 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 // Whether it's been sent for somebody who's badly hurt or has died.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsForHurt(uint16 uiVehicle)
+bool CCityHurt::IsForHurt(uint16 uiVehicle)
 {
 	SLift*	psLift;
 
-	psLift = mcGivenLifts.FindLiftIn(uiVehicle);
-	return (psLift != NULL) && (GetCreature(psLift->uiWho)->uiLife != CLF_Well);
+	psLift = mpcPeople->GetGivenLifts()->FindLiftIn(uiVehicle);
+	return (psLift != NULL) && (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well);
 }
 
 
@@ -424,13 +385,13 @@ bool CCityBehaviour::IsForHurt(uint16 uiVehicle)
 // Onto the stretcher, off the floor.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::PickUpHurt(uint16 uiWho, uint16 uiDriver)
+bool CCityHurt::PickUp(uint16 uiWho, uint16 uiDriver)
 {
 	SWant	sWant;
 
-	mpSteps->Drop(this, uiWho);
-	sWant.Init(PTA_BeCarried, HURT_STRENGTH, ITEM_NONE, BL_Reaction, (uint8)(IsDead(uiWho) ? PDU_Dead : PDU_Hurt), uiDriver);
-	return Begin(uiWho, &sWant);
+	mpcPeople->GetSteps()->Drop(mpcPeople, uiWho);
+	sWant.Init(PTA_BeCarried, HURT_STRENGTH, ITEM_NONE, BL_Reaction, (uint8)(mpcPeople->IsDead(uiWho) ? PDU_Dead : PDU_Hurt), uiDriver);
+	return mpcPeople->Begin(uiWho, &sWant);
 }
 
 
@@ -439,64 +400,26 @@ bool CCityBehaviour::PickUpHurt(uint16 uiWho, uint16 uiDriver)
 // Off the stretcher at the end of it: into what heals them, or away for good.  With no place left they're put down there, where help's near.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PutDownHurt(uint16 uiWho, const SWant* psWant)
+void CCityHurt::PutDown(uint16 uiWho, const SWant* psWant)
 {
 	SWant	sWant;
 
-	if (IsDead(uiWho))
+	if (mpcPeople->IsDead(uiWho))
 	{
 		TakeAway(uiWho);
 		return;
 	}
 	sWant = *psWant;
-	mpSteps->Drop(this, uiWho);
-	if (!mpOffers->CanTake(sWant.uiOffer, uiWho, muiNow))
+	mpcPeople->GetSteps()->Drop(mpcPeople, uiWho);
+	if (!mpcPeople->GetOffers()->CanTake(sWant.uiOffer, uiWho, mpcPeople->GetNow()))
 	{
-		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
+		sWant.uiOffer = FindHealing(uiWho, BEHAVIOUR_NONE, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho)));
 	}
 	if (sWant.uiOffer != ITEM_NONE)
 	{
-		SetPlace(uiWho, mpOffers->Get(sWant.uiOffer)->sPlace);
-		Begin(uiWho, &sWant);
+		mpcPeople->SetPlace(uiWho, mpcPeople->GetOffers()->Get(sWant.uiOffer)->sPlace);
+		mpcPeople->Begin(uiWho, &sWant);
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether they lie where they fell, so that nobody else stands there.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsOnGround(uint16 uiWho)
-{
-	uint16	uiTask;
-
-	uiTask = GetTaskOf(uiWho);
-	return (uiTask == PTA_LieHurt) || (uiTask == PTA_BeDead);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A place of their own as near to whoever they see to as they can have, or that one's.  They keep the one they've got if it's far enough away.
-//
-//////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
-{
-	SInt32Vec2	sFrom;
-	SInt32Vec2	sTo;
-	SPlace		sMine;
-
-	sFrom = GetPlaceFine(sThem);
-	if (mcStanding.GetMine(uiWho, &sMine))
-	{
-		sTo = GetPlaceFine(sMine);
-		if (Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) >= iBeside)
-		{
-			return sMine;
-		}
-	}
-	return (mcStanding.FindFree(uiWho, sThem, &sMine, iBeside) && mcStanding.Take(uiWho, sMine)) ? sMine : GetPlace(uiWho);
 }
 
 
@@ -505,10 +428,22 @@ SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
 // Whether they've died and somebody has put a sheet over them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCovered(uint16 uiWho)
+bool CCityHurt::IsCovered(uint16 uiWho)
 {
 	SHurt*	psHurt;
 
-	psHurt = IsDead(uiWho) ? FindHurt(uiWho) : NULL;
+	psHurt = mpcPeople->IsDead(uiWho) ? Find(uiWho) : NULL;
 	return (psHurt != NULL) && ((psHurt->uiFlags & HURT_COVERED) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHurt::CallHelp(uint16 uiWho)
+{
+	CPersonHurt::CallHelp(uiWho);
+	mpcPeople->GetGivenLifts()->HasCalled(uiWho);
 }

@@ -614,7 +614,7 @@ bool CGivenLifts::LiftUp(SLift* psLift)
 
 	if (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well)
 	{
-		return IsAwaitingLift(psLift->uiWho) && mpcPeople->PickUpHurt(psLift->uiWho, psLift->uiDriver);
+		return IsAwaitingLift(psLift->uiWho) && mpcPeople->GetHurt()->PickUp(psLift->uiWho, psLift->uiDriver);
 	}
 	if (!IsAwaitingAmbulanceTask(mpcPeople->GetTaskOf(psLift->uiWho)))
 	{
@@ -677,7 +677,7 @@ void CGivenLifts::PutDownFare(uint16 uiWho)
 	}
 	if (mpcPeople->GetCreature(sLift.uiWho)->uiLife != CLF_Well)
 	{
-		mpcPeople->PutDownHurt(sLift.uiWho, &sLift.sWant);
+		mpcPeople->GetHurt()->PutDown(sLift.uiWho, &sLift.sWant);
 		return;
 	}
 	LayDown(&sLift, mpcPeople->GetOffers()->CanTake(sLift.sWant.uiOffer, sLift.uiWho, mpcPeople->GetNow()) ? mpcPeople->GetOffers()->Get(sLift.sWant.uiOffer)->sPlace : mpcPeople->GetPlace(uiWho));

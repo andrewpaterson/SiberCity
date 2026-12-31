@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityHurt.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
@@ -359,7 +360,6 @@ protected:
 	CCityFamilies					mcFamilies;
 	CCityProtection					mcProtection;
 	CCityShots						mcShots;
-	CArrayTemplate<SFall>			masFalls;			//Of whoever's down.  They aren't saved.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -374,7 +374,6 @@ public:
 	bool				Load(CObjectReader* pcFile) override;
 	void				GoOn(const SCityParts* psParts);
 	const SCityParts*	GetParts(void);
-	uint32				GetSeed(void) const;	//The people's own, which is made from the city's.
 	uint16				GetNamed(uint16 uiWho);	//Whose number gave them their family name.
 
 	void				Tick(void);
@@ -387,6 +386,7 @@ public:
 	bool				IsCrimeAt(uint8 uiKind, uint16 uiWhat);
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	SCompany*			GetCompany(uint16 uiWho);
+	CCityHurt*			GetHurt(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -511,8 +511,6 @@ public:
 	uint8				GetWeaponWanted(uint16 uiWho);
 	bool				IsWeaponFor(uint16 uiWho, uint8 uiThing);
 	void				AddWeapons(void);
-	void				AddFall(uint16 uiWho);
-	void				PassFalls(void);
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
@@ -593,7 +591,6 @@ public:
 	CStolenCars*		GetStolenCars(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
-	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
@@ -620,17 +617,7 @@ public:
 	bool				IsChasing(uint16 uiWho);
 	bool				IsSent(uint16 uiWho);
 	bool				IsHurryingTo(uint16 uiWho);
-	bool				IsForHurt(uint16 uiVehicle);
-	void				CallHelp(uint16 uiWho) override;
-	uint32				GetHurtOneIn(uint16 uiWho) override;
-	uint32				GetOldAgeOneIn(uint16 uiWho) override;
-	uint8				GetHurtCause(uint16 uiWho) override;
-	bool				CanGoDown(uint16 uiWho) override;
-	bool				MayHelp(uint16 uiWho) override;
 	void				Stopped(uint16 uiWho) override;
-	uint16				FindOneNear(uint16 uiWho) override;
-	void				FetchHurt(SHurt* psHurt) override;
-	bool				IsCovered(uint16 uiWho);
 	bool				IsOnGround(uint16 uiWho);
 	SPlace				FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside);
 	void				HasLeft(uint16 uiWho, uint16 uiHeir) override;
@@ -672,6 +659,7 @@ public:
 	EWhoMayUse			GetWhoMayUse(uint16 uiArea, bool bWork);
 
 	uint32				GetTicks(void);
+	bool				IsRunningUp(void);
 	uint32				GetTicksInMinute(void);
 	uint16				GetTaskOf(uint16 uiWho);
 	uint32				FindSpotOf(uint16 uiWho);
@@ -707,7 +695,6 @@ public:
 	int32				GetPlacePrice(uint16 uiArea);
 	bool				FindTaker(uint16 uiArea);
 
-
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
@@ -724,8 +711,6 @@ public:
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	uint16				GetHeldIn(uint16 uiWho);
 	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
-	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);
-	void				PutDownHurt(uint16 uiWho, const SWant* psWant);
 	bool				TurnHome(uint16 uiWho);
 
 protected:
@@ -771,10 +756,6 @@ protected:
 	void				LeavePlace(uint16 uiArea, uint16 uiHeir);
 	bool				LeaveCorporation(uint16 uiCorporation, uint16 uiWho, uint16 uiHeir);
 	void				EmptyHolder(uint32 uiHolder);
-	uint32				FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom);
-	bool				IsMedicsPost(uint16 uiPost) override;
-	bool				IsAnyHurtWaiting(void);
-	bool				IsToBeFetched(SHurt* psHurt);
 	bool				IsCarToSpare(uint16 uiVehicle);
 	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
@@ -810,6 +791,7 @@ protected:
 	static void			ShareWants(void* pvWants, size uiFrom, size uiEnd);
 	void				SettleAppointment(uint16 uiWho);
 	uint32				FindAppointmentOffer(uint16 uiWho);
+	void				NewTopics(void) override;
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
 	SCityLot*			GetLot(size uiLot);

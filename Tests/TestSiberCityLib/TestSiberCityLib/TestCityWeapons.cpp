@@ -304,7 +304,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 			break;
 		}
 		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
-		uiBefore = pcPeople->NumHurts();
+		uiBefore = pcPeople->GetHurt()->Num();
 		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) == NULL);
 		pcPeople->Shoot(uiWho, uiAt);
 		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) != NULL);
@@ -317,10 +317,10 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		{
 			iFrightened += ((pcPeople->GetTaskOf(ui) == PTA_GetDown) || (pcPeople->GetTaskOf(ui) == CTA_Leave)) ? 1 : 0;
 		}
-		for (uiHurt = uiBefore; uiHurt < pcPeople->NumHurts(); uiHurt++)
+		for (uiHurt = uiBefore; uiHurt < pcPeople->GetHurt()->Num(); uiHurt++)
 		{
-			ui = pcPeople->GetHurt(uiHurt)->uiWho;
-			if (pcPeople->GetHurt(uiHurt)->uiBy == HB_Shot)
+			ui = pcPeople->GetHurt()->Get(uiHurt)->uiWho;
+			if (pcPeople->GetHurt()->Get(uiHurt)->uiBy == HB_Shot)
 			{
 				iWrong += ((pcPeople->GetCreature(ui)->uiAge < CAG_Grown) || (pcPeople->GetPerson(ui)->uiDress == PDR_Medical) || (pcPeople->GetPerson(ui)->uiDress == PDR_StreetMedic)) ? 1 : 0;
 				iShot++;

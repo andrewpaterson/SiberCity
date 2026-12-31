@@ -496,13 +496,13 @@ static void TestDeathsCard(CCity* pcCity)
 	for (i = 0; i < CARDS_DYING; i++)
 	{
 		uiWho += CARDS_DYING_NEXT;
-		while (!pcPeople->GoDown(uiWho, (uint8)((i == 0) ? HB_Illness : HB_Shot)))
+		while (!pcPeople->GetHurt()->GoDown(uiWho, (uint8)((i == 0) ? HB_Illness : HB_Shot)))
 		{
 			uiWho++;
 		}
 		aszNames[i].Init();
 		AppendPersonName(&aszNames[i], pcPeople, uiWho);
-		pcPeople->FindHurt(uiWho)->uiUntil = pcPeople->GetNow();
+		pcPeople->GetHurt()->Find(uiWho)->uiUntil = pcPeople->GetNow();
 		TickMinutes(&pSimulation, 2);
 		AssertTrue(pcPeople->IsDead(uiWho));
 		asPlaces[i] = pcPeople->GetPlace(uiWho);

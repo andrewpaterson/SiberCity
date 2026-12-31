@@ -156,14 +156,3 @@ bool CCityBehaviour::TakeFare(uint16 uiWho) { return mcGivenLifts.TakeFare(uiWho
 void CCityBehaviour::PutDownFare(uint16 uiWho) { mcGivenLifts.PutDownFare(uiWho); }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::CallHelp(uint16 uiWho)
-{
-	CPersonWorld::CallHelp(uiWho);
-	mcGivenLifts.HasCalled(uiWho);
-}
-

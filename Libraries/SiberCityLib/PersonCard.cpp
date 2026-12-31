@@ -433,7 +433,7 @@ void CPersonCard::FindHurt(CCityBehaviour* pcPeople)
 	SHurt*	psHurt;
 	CChars	szBy;
 
-	psHurt = pcPeople->FindHurt(uiWho);
+	psHurt = pcPeople->GetHurt()->Find(uiWho);
 	if (psHurt == NULL)
 	{
 		return;

@@ -141,11 +141,11 @@ static void TestRevenge(Ptr<CCitySimulation> pSimulation)
 		iBegun += PassOneRevenge(pSimulation, (uint8)(i & 1)) ? 1 : 0;
 		TickMinutes(&pSimulation, 1);
 	}
-	gcLogger.Info2("They went after somebody ", IntToString(iBegun), " times, and ", IntToString((int)pcPeople->NumHurts()), " are hurt now", NULL);
+	gcLogger.Info2("They went after somebody ", IntToString(iBegun), " times, and ", IntToString((int)pcPeople->GetHurt()->Num()), " are hurt now", NULL);
 	AssertTrue(iBegun > 0);
-	for (ui = 0; ui < pcPeople->NumHurts(); ui++)
+	for (ui = 0; ui < pcPeople->GetHurt()->Num(); ui++)
 	{
-		psHurt = pcPeople->GetHurt(ui);
+		psHurt = pcPeople->GetHurt()->Get(ui);
 		AssertTrue((psHurt->uiBy < HB_Beaten) || (pcPeople->GetCreature(psHurt->uiWho)->uiAge >= CAG_Grown));
 	}
 }

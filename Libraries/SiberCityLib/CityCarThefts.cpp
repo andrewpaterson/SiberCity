@@ -482,7 +482,7 @@ void CStolenCars::Tick(void)
 		{
 			uiWho = mpcPeople->GetWalkers()->GetWalking(uiWalking);
 			sFeet.Init(mpcPeople->GetWalkers()->Get(uiWho)->sPlace.x, mpcPeople->GetWalkers()->Get(uiWho)->sPlace.y);
-			if ((Greater(abs(sFeet.x - psVehicle->sPlace.x), abs(sFeet.y - psVehicle->sPlace.y)) <= RUN_OVER_NEAR) && (uiWho != psCar->uiBy) && mpcPeople->IsInStreet(uiWho) && mpcPeople->MayBeRobbed(uiWho) && mpcPeople->CanGoDown(uiWho) && mpcPeople->GoDown(uiWho, HB_Vehicle))
+			if ((Greater(abs(sFeet.x - psVehicle->sPlace.x), abs(sFeet.y - psVehicle->sPlace.y)) <= RUN_OVER_NEAR) && (uiWho != psCar->uiBy) && mpcPeople->IsInStreet(uiWho) && mpcPeople->MayBeRobbed(uiWho) && mpcPeople->GetHurt()->CanGoDown(uiWho) && mpcPeople->GetHurt()->GoDown(uiWho, HB_Vehicle))
 			{
 				break;
 			}
