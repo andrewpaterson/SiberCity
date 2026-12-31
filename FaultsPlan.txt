@@ -29,7 +29,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 63 Minimap tooltip **[new]**: WindowLib has `CToolTips`, SiberCity never sets it. Set it, subclass the map's canvas, show lot use, storeys, district, road or line kind. No street names exist.
   Built 2026-12-31: whatever the pointer rests on has its use and storeys, its district, and what the map's colours say of it (AppendCityMapTip).  There are no names of streets or buildings to give.
 - 21 Clock **[new]**: the time is only small text in the city pane. A large label as that pane's first row. Large and digital, 08:05 with the day under it (the user's answer).
-  Built 2026-12-31: the time's large at the top of the city's pane, and the day, whether it's stopped and its speed are under it.  CCitySimulation::AppendTime is gone.
+  Built 2026-12-31: the time's large at the top of the city's pane, and the day, whether it's stopped and its speed are under it.  CCitySimulation::AppendTime is gone. Since then it's drawn as a fluorescent display of seven segments (ClockCanvasDraw), for the city's 1970s electronics.
 - 56 Stairs not wooden **[sure]**: `GetStairKind` gives wood to shops, hotels, stacks and flats without lifts. Steel for shops and stacks, concrete for hotels and flats; both are painted.
   Built 2026-12-31: steel in shops and stacks, as in works; concrete in hotels and every flat. Nothing used wooden stairs any more, so their kinds and pictures are gone. TestStairs asks each building's flight.
 - 66 Burglar bars by floor **[sure]**: `IsBarred` asks chance per window. Ask once per unit and storey; a burglary's `CWindowsNow::Bar` bars that whole floor too.

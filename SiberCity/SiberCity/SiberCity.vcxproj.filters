@@ -33,6 +33,9 @@
     <ClCompile Include="CityWindowTick.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="ClockCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="DeathsPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -90,6 +93,9 @@
       <Filter>Source\App</Filter>
     </ClInclude>
     <ClInclude Include="CityWindowTick.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="ClockCanvasDraw.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="DeathsPane.h">

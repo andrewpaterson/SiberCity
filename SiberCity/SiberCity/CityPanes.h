@@ -26,11 +26,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
 #include "SupportLib/FontFamily.h"
+#include "WindowLib/Canvas.h"
 #include "WindowLib/CornerContainer.h"
 #include "WindowLib/CornerPane.h"
 #include "WindowLib/Label.h"
 #include "WindowLib/WindowTheme.h"
 #include "BelongingsPane.h"
+#include "ClockCanvasDraw.h"
 #include "DeathsPane.h"
 #include "MapKeyPane.h"
 #include "PersonPane.h"
@@ -55,7 +57,8 @@ protected:
 	Ptr<CCornerPane>		mpBelongingsPane;
 	Ptr<CCornerPane>		mpDeathsPane;
 	Ptr<CCornerPane>		mpKeysPane;
-	Ptr<CLabel>				mpTime;			//Large, to be read at a glance,
+	Ptr<CClockCanvasDraw>	mpClock;		//Large, to be read at a glance,
+	Ptr<CCanvas>			mpTime;			//where it's drawn,
 	Ptr<CLabel>				mpDay;			//with the day under it.
 	Ptr<CLabel>				mpStatus;
 	Ptr<CPersonPane>		mpPerson;		//Whoever's chosen,
@@ -94,7 +97,7 @@ public:
 protected:
 	Ptr<CCornerPane>		AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
 	Ptr<CLabel>				MakeLabel(EThemeColour eColour, const char* szText);
-	void					AddCity(Ptr<CFontFamily> pFontFamily);
+	void					AddCity(void);
 	void					AddPeople(Ptr<CFontFamily> pFontFamily);
 	void					AddKeys(void);
 	void					ShowBelongings(uint16 uiWho, CCityBehaviour* pcPeople);
