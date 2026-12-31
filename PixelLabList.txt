@@ -10,6 +10,33 @@ Must be redrawn
   building's cut open. FanDrawer draws it in code until then. Only its outside is painted. The blades have to come apart
   from the frame, as they turn. Seen from two sides, the north and the west: 1 picture, as the other is it in a mirror.
   2 pictures.
+- The welding bench and its torch (the user's decision, 2026-12-31). The torch has to come apart from the bench, as it's
+  only lit while somebody welds, and the sparks are drawn in code over it. Seen from four sides: about 4 pictures of the
+  bench and 4 of the torch.
+- The street lights, all three designs (the user's decision, 2026-12-31). The first has no model, and its four turns don't
+  match. Each has its hood over the road, not the pavement, and its lamp's glass apart from the post, so that it's lit in
+  the dark hours and out by day. Seen from four sides: about 12 pictures, and 12 of the glass.
+- The wedge saloon's outside (the user's decision, 2026-12-31). Its rear side window is broken stripes of glass and body
+  in the fourth picture of the four-way sheet and in the eight-way sheet's second row, so the pillar behind the back door
+  is partly missing. The pillars have to be whole, and dark enough not to be cut out as glass. 4 and 8 pictures.
+- An ordinary lift's car, and a goods lift's (the user's decision, 2026-12-31). Only the glass lift's car is drawn now. It's
+  seen through its open doors from the south and the east, with room for riders to be drawn in it: about 4 pictures.
+- A market table with an awning, and an umbrella for a café or a market (the user's decision, 2026-12-31). The cloth of
+  each has to come apart from its poles and table, as it moves in the wind. The table's lamp and goods stay as they are.
+  About 3 props, each from four sides: about 12 pictures.
+- The supermarket and the toy shop (the user's decision, 2026-12-31): a neon sign for each, and for the supermarket
+  shelves of food, a cold cabinet, a till with its belt and a bay of trolleys; for the toy shop shelves and a display of
+  toys. About 10 props, each from four sides: about 40 pictures.
+- The shopping trolley as it's pushed (the user's decision, 2026-12-31): empty, part full and full, without the rubbish
+  that the one in the street has. Seen from four sides: 12 pictures.
+- What people hold (the user's decision, 2026-12-31): a ball, a doll and a toy robot for children, and a courier's box of
+  food in place of the bag. Each is small, and drawn at the hands: about 4 pictures.
+- The game cabinet's case (the user's decision, 2026-12-31). Its screen has to be left plain and its place known, as the
+  eight games on it are drawn in code. Seen from four sides, the screen in two of them: 4 pictures.
+- The swings and the slide (the user's decision, 2026-12-31). A swing's seat and chains have to come apart from its frame,
+  as they move with whoever sits on them. About 4 pictures of each, and 2 of the seat.
+- The bins in the street, in the parks and in rooms (the user's decision, 2026-12-31): each empty and full, as they fill
+  and the truck empties them. Three bins from four sides: about 24 pictures.
 
 Only if the user wants it
 -------------------------
@@ -34,5 +61,5 @@ Looked at, and fine as it is
 ----------------------------
 - The outside of the bus. Its windows were cut out of the painted one, and only their frames were drawn in again.
 - The outsides of the cars and the rest. Their windows are cut out as the game loads them, and their glass had streaks and
-  frames painted on that stay.
+  frames painted on that stay. All but the wedge saloon, which is above.
 - The outside of the trains, with their doors shut and open: it's drawn from a model, and always was.
