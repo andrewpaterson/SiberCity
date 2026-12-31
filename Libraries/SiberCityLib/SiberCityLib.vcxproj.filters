@@ -288,6 +288,9 @@
     <ClCompile Include="BuildingFittings.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingFittingsFans.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingFittingsGlass.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
@@ -459,9 +462,6 @@
     <ClCompile Include="CityPassing.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
-    <ClCompile Include="CityRoadside.cpp">
-      <Filter>Source\Walkers</Filter>
-    </ClCompile>
     <ClCompile Include="CityWalkers.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
@@ -496,6 +496,9 @@
       <Filter>Source\Walkers</Filter>
     </ClCompile>
     <ClCompile Include="WalkerRides.cpp">
+      <Filter>Source\Walkers</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerRoadside.cpp">
       <Filter>Source\Walkers</Filter>
     </ClCompile>
     <ClCompile Include="WayRooms.cpp">
@@ -594,7 +597,10 @@
     <ClCompile Include="CityFoundingFamilies.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
-    <ClCompile Include="CityPosts.cpp">
+    <ClCompile Include="CityFoundingGangs.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="CityFoundingWork.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
     <ClCompile Include="PeoplePlan.cpp">
@@ -702,6 +708,9 @@
     <ClCompile Include="CityShopping.cpp">
       <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClCompile>
+    <ClCompile Include="CityAdvertising.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
     <ClCompile Include="CityFailing.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
@@ -714,6 +723,9 @@
     <ClCompile Include="CityMovingToWork.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
+    <ClCompile Include="CityNurseries.cpp">
+      <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClCompile>
     <ClCompile Include="CityOwners.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
@@ -721,9 +733,6 @@
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
     <ClCompile Include="CityPaying.cpp">
-      <Filter>Source\Behaviour\Work and Money</Filter>
-    </ClCompile>
-    <ClCompile Include="CitySchools.cpp">
       <Filter>Source\Behaviour\Work and Money</Filter>
     </ClCompile>
     <ClCompile Include="CityCars.cpp">
@@ -741,19 +750,19 @@
     <ClCompile Include="CityBurglaries.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
+    <ClCompile Include="CityCarOrders.cpp">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClCompile>
     <ClCompile Include="CityCarThefts.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityCrimes.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
-    <ClCompile Include="CityJobs.cpp">
+    <ClCompile Include="CityHomeRobberies.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityLaw.cpp">
-      <Filter>Source\Behaviour\Crime</Filter>
-    </ClCompile>
-    <ClCompile Include="CityOrders.cpp">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClCompile>
     <ClCompile Include="CityPrison.cpp">

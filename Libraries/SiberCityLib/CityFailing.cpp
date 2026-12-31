@@ -18,11 +18,8 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
 #include "CityPlaces.h"
-#include "HomeTables.h"
 #include "Props.h"
 #include "ShopTables.h"
 
@@ -35,115 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TAKEN_ONE_IN		3		//Weeks that somebody comes forward for a shop that's empty.
 #define TAKER_FAR			40		//Game cells from their home to it.
 #define TAKER_RENTS			4		//Weeks of rent that they keep back.
-#define SHOWN_DAYS			28		//That a corporation has a billboard for.
-#define BILLBOARD_PRICE		40		//A week.
-#define BIG_BOARD_PRICE		90
-#define SCREEN_PRICE		160
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Every billboard and big screen in the city, and whose building it is.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindBoards(void)
-{
-	SCityProp*	psProp;
-	SBoard		sBoard;
-	size		uiProps;
-	uint16		uiPrice;
-	int32		x;
-	int32		y;
-
-	masBoards.ReInit();
-	for (y = 0; y < msParts.pcCity->mcGrid.GetDepth(); y++)
-	{
-		for (x = 0; x < msParts.pcCity->mcGrid.GetWidth(); x++)
-		{
-			for (uiProps = msParts.pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
-			{
-				uiPrice = GetBoardPrice(psProp->uiProp);
-				if (uiPrice != 0)
-				{
-					sBoard.sCell.Init(x, y);
-					sBoard.uiPrice = uiPrice;
-					sBoard.uiLot = FindLotOfProp(sBoard.sCell, psProp->uiProp);
-					masBoards.Add(&sBoard);
-				}
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What it costs a week to be shown on one, or 0 for what isn't one.  What's of two halves is counted by its first.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetBoardPrice(uint16 uiProp)
-{
-	if (IsBigScreen(uiProp))
-	{
-		return (uint16)((((uiProp - PR_BigScreen) & 1) == 0) ? SCREEN_PRICE : 0);
-	}
-	return (uint16)((uiProp == PR_Billboard) ? BILLBOARD_PRICE : ((uiProp == PR_BigBillboard) ? BIG_BOARD_PRICE : 0));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which corporation is shown on one there, another every four weeks.  CORPORATION_NONE if whoever would be has no money for it.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetAdvertiser(SInt32Vec2 sCell)
-{
-	uint32	uiChance;
-	uint16	uiCorporation;
-
-	if (mcOwners.NumCorporations() == 0)
-	{
-		return CORPORATION_NONE;
-	}
-	uiChance = HashMix32(((uint32)sCell.y << 16) + (uint32)sCell.x);
-	uiCorporation = mcOwners.PickCorporation(HashMix32(uiChance + (uint32)((muiDay + uiChance % SHOWN_DAYS) / SHOWN_DAYS)));
-	return ((mcMoney.NumCorporations() == 0) || (mcMoney.GetCorporation(uiCorporation)->iMoney > 0)) ? uiCorporation : (uint16)CORPORATION_NONE;
-}
-
-
-size CCityBehaviour::NumBoards(void) const { return masBoards.NumElements(); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// They pay whoever has the building for the week.  On their own it costs them nothing.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassAdvertising(void)
-{
-	SBoard*	psBoard;
-	SOwner	sFrom;
-	SOwner	sTo;
-	uint16	uiCorporation;
-	size	ui;
-
-	for (ui = 0; ui < masBoards.NumElements(); ui++)
-	{
-		psBoard = masBoards.Get(ui);
-		uiCorporation = GetAdvertiser(psBoard->sCell);
-		if (uiCorporation == CORPORATION_NONE)
-		{
-			continue;
-		}
-		sFrom = MakeOwner(OW_Corporation, uiCorporation);
-		sTo = (psBoard->uiLot != CITY_NONE) ? GetOwnerOfLot(psBoard->uiLot) : MakeOwner(OW_City);
-		if (!IsSameOwner(sFrom, sTo))
-		{
-			mcMoney.PayOwner(this, sFrom, -(int32)psBoard->uiPrice);
-			mcMoney.PayOwner(this, sTo, psBoard->uiPrice);
-		}
-	}
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -431,3 +319,4 @@ void CCityBehaviour::SellCorporation(uint16 uiCorporation)
 	mcMoney.GetCorporation(uiCorporation)->iMoney = 0;
 	mcMoney.GetCorporation(uiCorporation)->uiShort = 0;
 }
+

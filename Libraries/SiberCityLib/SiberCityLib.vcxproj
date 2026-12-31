@@ -20,6 +20,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="BuildingFittingsFans.cpp" />
+    <ClCompile Include="CityAdvertising.cpp" />
     <ClCompile Include="AirSheet.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
@@ -91,9 +93,7 @@
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CityRides.cpp" />
     <ClCompile Include="CityRooms.cpp" />
-    <ClCompile Include="CityRoadside.cpp" />
     <ClCompile Include="CityRoutes.cpp" />
-    <ClCompile Include="CitySchools.cpp" />
     <ClCompile Include="CityShopThefts.cpp" />
     <ClCompile Include="CityShots.cpp" />
     <ClCompile Include="CitySides.cpp" />
@@ -119,10 +119,8 @@
     <ClCompile Include="MoverPlaces.cpp" />
     <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="Valuables.cpp" />
-    <ClCompile Include="CityPosts.cpp" />
     <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
-    <ClCompile Include="CityOrders.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />
     <ClCompile Include="CityGangs.cpp" />
@@ -144,7 +142,6 @@
     <ClCompile Include="CityFamilies.cpp" />
     <ClCompile Include="CityFeuds.cpp" />
     <ClCompile Include="CityLaw.cpp" />
-    <ClCompile Include="CityJobs.cpp" />
     <ClCompile Include="CityBankJobs.cpp" />
     <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
@@ -199,9 +196,14 @@
     <ClCompile Include="RoomAir.cpp" />
     <ClCompile Include="CityRoomAir.cpp" />
     <ClCompile Include="CityAiring.cpp" />
+    <ClCompile Include="CityCarOrders.cpp" />
     <ClCompile Include="RoomHeats.cpp" />
     <ClCompile Include="CityFans.cpp" />
     <ClCompile Include="CityFoundingFamilies.cpp" />
+    <ClCompile Include="CityFoundingGangs.cpp" />
+    <ClCompile Include="CityFoundingWork.cpp" />
+    <ClCompile Include="CityHomeRobberies.cpp" />
+    <ClCompile Include="CityNurseries.cpp" />
     <ClCompile Include="FanDrawer.cpp" />
     <ClCompile Include="AreaFans.cpp" />
     <ClCompile Include="WindowClimbs.cpp" />
@@ -281,6 +283,7 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="WalkerRoadside.cpp" />
     <ClCompile Include="RoomsNow.cpp" />
     <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />

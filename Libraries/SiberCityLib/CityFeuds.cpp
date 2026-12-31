@@ -41,8 +41,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREETS_NEW			12		//That a new one has,
 #define PEOPLE_NEW			8		//and who's in it from the start.
 #define TAKEN_ONE_IN		3		//Of the fights that a gang wins, how often it has any of the other's streets for it.
-#define GRUDGE_FAR			6		//Squares between two gangs' streets for them to know each other from the start,
-#define GRUDGE_MOST			45		//and how much there may be between them then.
 #define PROWL_HEAT			20		//That there has to be before a gang stands about on another's streets,
 #define PROWL_ONE_IN		6		//of the times that it stands about,
 #define PROWL_FAR			5		//and how many squares they go for it.
@@ -626,26 +624,3 @@ void CCityBehaviour::PassFates(void)
 	}
 }
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Gangs that have streets near each other know each other already.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddGrudges(void)
-{
-	SInt32Vec2	sNearest;
-	uint8		uiGang;
-	uint8		uiOther;
-
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
-	{
-		for (uiOther = (uint8)(uiGang + 1); uiOther < mpcPeople->NumGangs(); uiOther++)
-		{
-			if (mpcPeople->IsRivals(uiGang, uiOther) && (mpcPeople->GetStreetsApart(uiGang, uiOther, &sNearest) <= GRUDGE_FAR))
-			{
-				mpcPeople->AddHeat(uiGang, uiOther, (uint8)(HashMix32(mpcPeople->muiSeed * 433 + uiGang * 64u + uiOther) % GRUDGE_MOST + 1));
-			}
-		}
-	}
-}
