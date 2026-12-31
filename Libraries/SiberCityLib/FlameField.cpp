@@ -245,7 +245,7 @@ void CFlameField::Burn(void)
 	if (IsOneIn(FLARE_TIME))
 	{
 		fAside = FLAME_BURNING * 0.5f + (GetChance() - 0.5f) * BURNING_HALF * 1.6f;
-		fMore = (GetChance() - 0.4f) * 2.0f * FLARE_MOST;
+		fMore = (GetChance() - 0.4f) * 2.0f * FLARE_MOST * mfStrength;
 	}
 	for (x = 0; x < FLAME_BURNING; x++)
 	{
@@ -325,7 +325,7 @@ void CFlameField::Stir(void)
 	fX = (float32)miFoot + (GetChance() - 0.5f) * BURNING_HALF * 1.8f;
 	fY = 2.0f + GetChance() * 20.0f;
 	fWide = 2.0f + GetChance() * 3.0f;
-	fFast = (GetChance() - 0.5f) * 2.0f * EDDY_MOST;
+	fFast = (GetChance() - 0.5f) * 2.0f * EDDY_MOST * mfStrength;
 	iFar = (int32)(fWide * 2.2f) + 1;
 	for (y = ((int32)fY - iFar > 1) ? (int32)fY - iFar : 1; y <= (int32)fY + iFar; y++)
 	{

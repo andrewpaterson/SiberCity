@@ -547,10 +547,10 @@ static void TestWokFlame(void)
 	iWarm = 0;
 	iOut = 0;
 	bBefore = false;
-	for (i = 0; i < 2400; i++)
+	for (i = 0; i < 12000; i++)
 	{
 		psFlame = cFlames.Get(TEST_FLAME_OWN, i, SFloat32Vec2(0.0f, 0.0f), FL_Wok);
-		bFlaring = GetFlameStrength(FL_Wok, TEST_FLAME_OWN, i) == 1.0f;
+		bFlaring = GetFlameStrength(FL_Wok, TEST_FLAME_OWN, i) > 0.5f;
 		iFlares += (bFlaring && !bBefore) ? 1 : 0;
 		bBefore = bFlaring;
 		iSince = bFlaring ? 0 : iSince + 1;
@@ -579,11 +579,11 @@ static void TestWokFlame(void)
 		}
 	}
 	AssertTrue((iFlares >= 8) && (iFlares <= 11));		//In 10 times as long as there is between them.
-	AssertTrue(iHighest > 16);
-	AssertTrue(iLow > 2000);
+	AssertTrue((iHighest > 11) && (iHighest <= 14));	//A pan's height, and not a fire's.
+	AssertTrue(iLow > 11000);
 	AssertInt(0, iOver);
 	AssertInt(0, iWarm);
-	AssertTrue(iOut < 24);
+	AssertTrue(iOut < 120);
 	AssertFloat(1.0f, GetFlameStrength(FL_Drum, TEST_FLAME_OWN, 77), 3);
 	AssertFloat(1.0f, GetFlameStrength(FL_Mouth, TEST_FLAME_OWN, 77), 3);
 	cFlames.Kill();

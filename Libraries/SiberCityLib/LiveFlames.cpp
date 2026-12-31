@@ -41,8 +41,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MOUTH_MOST			18		//and up to where there's any of it: there are dials over it.
 
 #define WOK_LOW				0.42f	//How strongly it burns under one,
-#define WOK_FLARES			240		//until about so many ticks have gone by,
-#define WOK_FLARE			18		//when it flares up for this many.
+#define WOK_FLARES			1200	//until about so many ticks have gone by,
+#define WOK_FLARING			0.85f	//when it flares up as strongly as this
+#define WOK_FLARE			18		//for this many.
 #define WOK_COOLS			8		//Ticks after that until it's all blue.
 #define WOK_WIDER			1.45f	//It's spread by the wok.
 #define WOK_HALF			9.0f	//Half of how wide one is across its rim, on the screen,
@@ -51,7 +52,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WOK_FOOT_HALF		5.5f
 #define WOK_NEARER			1.2f	//Fine cells.
 #define WOK_LICKS			2		//Rows of it in front of the foot,
-#define WOK_LOW_MOST		8		//and as many as there ever are of it when it's low.
+#define WOK_LOW_MOST		8		//as many as there ever are of it when it's low,
+#define WOK_FLARE_MOST		14		//and when it flares,
+#define WOK_FLARE_ROUND		0.04f	//which is lower to its sides.
 
 
 //Gas under a wok, by the same heats, that never has the hottest until it flares.
@@ -303,7 +306,11 @@ static bool IsFlaring(uint32 uiOwn, int32 iTick, int32 iAgo)
 //////////////////////////////////////////////////////////////////////////
 float32 GetFlameStrength(EFlameKind eKind, uint32 uiOwn, int32 iTick)
 {
-	return ((eKind == FL_Wok) && !IsFlaring(uiOwn, iTick, 0)) ? WOK_LOW : 1.0f;
+	if (eKind != FL_Wok)
+	{
+		return 1.0f;
+	}
+	return IsFlaring(uiOwn, iTick, 0) ? WOK_FLARING : WOK_LOW;
 }
 
 
@@ -412,6 +419,7 @@ void CLiveFlames::DrawUnderWok(SLiveFlame* psFlame)
 	int32			iColour;
 	int32			iField;
 	int32			iUp;
+	int32			iMost;
 	int32			x;
 	int32			y;
 
@@ -424,10 +432,11 @@ void CLiveFlames::DrawUnderWok(SLiveFlame* psFlame)
 		iField = psFlame->cField.GetFoot() + (int32)floorf(fAside / WOK_WIDER);
 		fLow = 1.0f - fAside * fAside / (WOK_FOOT_HALF * WOK_FOOT_HALF);
 		fLow = (fLow > 0.0f) ? sqrtf(fLow) * WOK_FOOT_HALF * WOK_FLAT : 0.0f;		//How far down its foot goes there.
+		iMost = bFlaring ? WOK_FLARE_MOST - (int32)(fAside * fAside * WOK_FLARE_ROUND) : WOK_LOW_MOST;
 		for (y = 0; y < WOK_HEIGHT; y++)
 		{
 			iUp = sFoot.y - y + (int32)fLow;
-			if ((iUp < 0) || (iUp >= (bFlaring ? WOK_HEIGHT : WOK_LOW_MOST)))
+			if ((iUp < 0) || (iUp >= iMost))
 			{
 				continue;
 			}
