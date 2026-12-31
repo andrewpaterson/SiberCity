@@ -38,6 +38,19 @@ float64	PyGreater(float64 f1, float64 f2);
 int32	PyRound(float64 f);					//A half goes to the even number.
 
 
+//Its sum() of numbers that aren't whole: what's lost of each is kept, and added at the end (Python 3.12).
+struct SPySum
+{
+	float64	fSum;
+	float64	fLost;
+
+	void	Init(void);
+
+	void	Add(float64 f);
+	float64	Get(void) const;
+};
+
+
 //The numbers that random.Random gives for a seed, a whole number or text, one for one.
 class CPythonRandom
 {

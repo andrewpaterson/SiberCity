@@ -1,7 +1,7 @@
-Status: in progress 2026-12-31. Steps 1 to 16 are built: the trees, weeds, reeds and small shrubs. Of step 17 the hedges' new pictures are built, and they
-stand still. The rest of 17, 18 to 20, grass, and 21, two more trees, are planned
-Next: the rest of step 17: saplings and flower beds, and hedges that move
-Waiting on the user: a go-ahead for the rest of step 17 and for step 21. Later, which way the grass moves, after step 18's film
+Status: in progress 2026-12-31. Steps 1 to 17 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds and saplings. 22, every tree younger and
+in three sizes, is being built. 18 to 20, grass, and 21, two more trees, are planned
+Next: step 22
+Waiting on the user: a go-ahead for steps 18 to 21
 
 SiberCity: trees in layers that blow in the wind
 ================================================
@@ -13,15 +13,18 @@ until steps 14 to 20 were added on 2026-12-31.
 
 It's 18 large trees (15 kinds, and the second oak, birch and plane) and 6 pavement ones, in 5 stages and 4 turns: 480 views.
 
+The pictures were made by Python scripts until 2026-12-31: trees.py, hedges.py and treesheets.py, in scripts/propmodels. They're PaintCity's
+"plants" commands since then, and all 349 of their pictures and texts came out the same, pixel for pixel.
+
 Steps
 -----
 1. TreeBuilder draws layers (--layers). BUILT 2026-12-29.
-2. The birch, complete: all turns and stages, and the second birch. BUILT 2026-12-29. scripts/propmodels/trees.py turns layers into the game's
+2. The birch, complete: all turns and stages, and the second birch. BUILT 2026-12-29. "PaintCity plants trees" turns layers into the game's
    colours and packs each view's on a square of 256 by 256, which PixelLab can take whole.
 3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel. BUILT
    2026-12-29.
 4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers. BUILT 2026-12-29, with
-   colours near the paintings. TREES in trees.py has every tree's seed, age and height, and changing one is a line there and about a minute.
+   colours near the paintings. GrownPlants.cpp has every tree's seed, age and height, and changing one is a line there and about a minute.
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each. BUILT 2026-12-29. All 24 trees in their
    healths and turns are 1.8 million pixels in layers, where the whole trees are 1.5 million.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
@@ -35,7 +38,7 @@ Steps
    - CSwayWind is the wind: how it blows at a place and a time.
 8. The wind and the drawing. BUILT 2026-12-30 as AnimationPlan.txt's d1 to d4, which say how and what it takes.
 9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
-   BUILT 2026-12-29: treesheets.py takes a view out and puts it back painted, with only its colours changed.
+   BUILT 2026-12-29: "PaintCity plants out" takes a view out and "plants in" puts it back painted, with only its colours changed.
 10. The trial: the lush birch's first turn, painted by PixelLab's "edit". DONE 2026-12-29, in 8 generations, and none of it is in the game yet.
    - From TreeBuilder's own drawing PixelLab only changes the colours, whatever it's told.
    - From shaded balls it paints big leaves over large ones, and keeps small ones as balls.
@@ -88,7 +91,7 @@ them. What's below has one picture and stands still. With no wind each must be a
    - If that looks like a cut-out that rocks, TreeBuilder draws them in about 4 layers, as it did the viburnum. Those are new pictures, to one scale with
      the rest, and take the place of the painted ones.
    BUILT 2026-12-31 with their own pictures (films 28 to 31 in ~/tmp/sibercity-animation), and then the user had them drawn again with TreeBuilder.
-   - REDRAWN 2026-12-31: a plumbago, a num-num, a barberry, a hibiscus and a box clipped round, in 5 stages. trees.py draws them, in
+   - REDRAWN 2026-12-31: a plumbago, a num-num, a barberry, a hibiscus and a box clipped round, in 5 stages. PaintCity draws them, in
      a trunk and 3 groups of branches. They sway as the trees do, so the code for bushes and for the planter's pot is gone.
    - A lot has 2 kinds at the most. How well each does goes by the air, as a tree does.
    - A planter is a prop of its own, and the box is put in it (the user: "They should be separate things in game too"). So are the street ginkgo and the street cherry.
@@ -98,7 +101,7 @@ them. What's below has one picture and stands still. With no wind each must be a
    - A sapling bends from its foot and its stake stays still. The dead one moves less.
    - In a flower bed the flowers nod, and the kerb and the earth stay still.
    - A hedge's foot stays still and its leaves shake. Pieces next to each other mustn't come apart, so where two meet they move by the same amount.
-   THE HEDGES' PICTURES were built first. TreeBuilder draws a row of nine plants and scripts/propmodels/hedges.py
+   THE HEDGES' PICTURES were built first. TreeBuilder draws a row of nine plants and "PaintCity plants hedges"
    cuts a piece a game cell long out of it. Six kinds in 5 stages: box, barberry and privet clipped and round on top, and plumbago, num-num and
    hibiscus not clipped. A lot has one kind all round it.
    BUILT 2026-12-31. The film is 36 in ~/tmp/sibercity-animation. HedgePieces.cpp and FlowerBeds.cpp cut the hedges and the beds out of their own pictures,
@@ -111,7 +114,7 @@ them. What's below has one picture and stands still. With no wind each must be a
      pixel apart where they meet, in any health and turn. A dead piece goes less far in its middle, and as far at its ends.
    - A low plant's spring ran away to infinity in a strong gust, as each step threw it back harder than the last. The weeds' could too. It can't now.
    - A piece takes 45 microseconds of one thread.
-   - Hedges have a few dark lines under their clumps of leaves, as trees have (the user, the same day). hedges.py finds where light leaves hang over dark ones.
+   - Hedges have a few dark lines under their clumps of leaves, as trees have (the user, the same day). LeafShadows.cpp finds where light leaves hang over dark ones.
 18. Grass, a trial: one lawn in a film, both ways, and nothing in the game. The user chooses before step 19.
    a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
    b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be

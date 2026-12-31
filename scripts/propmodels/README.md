@@ -105,14 +105,14 @@ A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroup
 ## Trees in Layers
 
 The city's trees and shrubs are drawn by `Tools/TreeBuilder` and not painted. Each is a trunk and up to 12 groups of branches, every one of them whole, so that
-the wind can move each by itself. `trees.py` draws them, gives them the game's size and colours, and packs them:
+the wind can move each by itself. PaintCity has TreeBuilder draw them, gives them the game's size and colours, and packs them:
 
 ```
-python3 scripts/propmodels/trees.py <TreeBuilder> <work folder> all
+PaintCity plants trees <TreeBuilder> <work folder> all
 ```
 
-It takes the trees' names instead of `all`. Its table, `TREES`, has each tree's seed, settings, height and colours. TreeBuilder's own drawings
-stay in the work folder, which can be anywhere outside the repository. Delete a tree's to have it drawn again after its settings are changed.
+It's run from the repository's folder, as all of PaintCity is, and takes the trees' names instead of `all`. `gasGrownTrees`, in `GrownPlants.cpp`, has each tree's seed, settings, height and colours. TreeBuilder's own drawings
+stay in the work folder, which can be anywhere outside the repository. Delete a tree's, or only its `.drawn` files, to have it drawn again after its settings are changed.
 Colours are changed without that.
 
 - `plants/layers/<tree> <stage>.png`, or `birch lush 2.png` for a second one, has the four turns next to each other, each a square of 256 by 256 with its layers on it. PixelLab can take a
@@ -135,9 +135,9 @@ Colours are changed without that.
 | `left`, `top` | where that box goes in the turn |
 | `corner-x`, `corner-y` | where the turn goes from the prop's corner. `PaintCity props finish` fills it in |
 
-Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `trees.py` gives such a
+Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `LayerSheets.cpp` gives such a
 place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing. It leaves out any few pixels that touch nothing, as they'd hang in the air.
-The willow's sprays hang by stalks too thin to show, so more of what's loose is left out there (`loose` in `TREES`), and the yellow leaves of its thin stage are told from bark as a dying tree's are.
+The willow's sprays hang by stalks too thin to show, so more of what's loose is left out there (`iLoose` in `gasGrownTrees`), and the yellow leaves of its thin stage are told from bark as a dying tree's are.
 
 `props finish` gives the trees the look of the rest of the city before it writes them, and leaves the drawings in `plants` as they are, so it can be
 run again at any time. `TreePainter.cpp` in PaintCity does it: leaves in four flat tones, light above and dark below, with small ones a little lighter
@@ -145,18 +145,18 @@ or darker on them, twigs where it's shaded, and bark in bars, furrows or flakes.
 that are light above and dark below, with a black line where a dark one hangs over a light one, and one round the thicker branches among the leaves.
 The cherries have a line under every clump (`bEveryLine`), and `fClump` is how far across a clump is. It fills the holes between leaves that are a pixel wide. What's wood in a
 drawing where the dead tree has none is taken for a leaf. `gasTreePaints` in `TreePaints.cpp` has each tree's colours, bark and leaves. If the
-colours of a tree in `trees.py` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
+colours of a tree in `GrownPlants.cpp` are changed, `auiDrawn` there has to be too, as that's how wood and flowers are told from leaves. A tree that's not in the
 table stays as TreeBuilder drew it, as the viburnum, the lilly pilly, the laurel and the shrubs do, and so does every dead one.
 
 PixelLab isn't needed for that. To have it paint a tree all the same, take the tree out of `gasTreePaints`, take a turn's square out and put the painted one back:
 
 ```
-python3 scripts/propmodels/treesheets.py out "birch lush" 1 birch.png
-python3 scripts/propmodels/treesheets.py in "birch lush" 1 painted.png
+PaintCity plants out "birch lush" 1 birch.png
+PaintCity plants in "birch lush" 1 painted.png
 ```
 
 `in` takes only the colours. Each layer keeps its shape, so that it still fits the others. It puts the tree together again in `plants` too, so that only
-`props finish` is left. `trees.py` would write over what's painted, so don't run it for that tree again.
+`props finish` is left. `plants trees` would write over what's painted, so don't run it for that tree again.
 
 A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
 
@@ -168,19 +168,19 @@ and TestSwaySprings fails for one that a storm moves by less than 2 pixels. The 
 
 ## Hedges
 
-A hedge is a row of props a game cell long. `hedges.py` cuts one out of the middle of a row of nine plants that TreeBuilder draws:
+A hedge is a row of props a game cell long. `HedgePieces.cpp` cuts one out of the middle of a row of nine plants that TreeBuilder draws:
 
 ```
-python3 scripts/propmodels/hedges.py <TreeBuilder> <work folder> all
+PaintCity plants hedges <TreeBuilder> <work folder> all
 ```
 
-It takes the hedges' names instead of `all`. Its table, `HEDGES`, has the options of each: the box, the barberry and the privet are clipped, round on top,
-and the plumbago, the num-num and the hibiscus grow as they like. Their colours are those in `trees.py`.
+It takes the hedges' names instead of `all`. `gasGrownHedges`, in `GrownPlants.cpp`, has the options of each: the box, the barberry and the privet are clipped, round on top,
+and the plumbago, the num-num and the hibiscus grow as they like. Their colours are in the same file.
 
 - The row is made as large as it has to be for its plants to be a whole number to a game cell.
 - The cut goes up the hedge's side and back over its top, wherever the leaves there are most like those a cell further on. Both ends of a piece are the same
   cut, so any number of them go together without a seam or a hole.
-- A few of its clumps of leaves have a dark line under them, as a tree's have, with the leaves over it lighter and those under it in shadow. `undersides` puts
+- A few of its clumps of leaves have a dark line under them, as a tree's have, with the leaves over it lighter and those under it in shadow. `FindUndersides`, in `LeafShadows.cpp`, puts
   one wherever light leaves hang over dark ones the most, and `UNDER_WIDE` and `UNDER_HIGH` say how far apart they are.
 - The row's own end is behind that, for where the hedge stops. Otherwise the next piece hides it.
 - The leaves are lighter at the top by the ground beside them, and not by their row in the picture, as the row goes down across it.
