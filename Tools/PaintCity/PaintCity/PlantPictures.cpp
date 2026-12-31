@@ -30,7 +30,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FARTHEST_PART	90		//Pixels from one of a plant's to the nearest of its model's, whose game cell it's in.
 #define PLANTER_ROWS	26		//From the lowest of a planter's to where its plant stands, in its middle.
 #define PIT_ROWS		15		//The same for a tree in the ground.
-#define SHRUB_ROWS		16		//The same for a shrub, whose leaves reach nearer the front than a trunk does.
 #define HIDDEN_STEPS	20		//Two pixels across and one down each: more than half of the widest plant there is in a planter.
 #define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
 #define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
@@ -124,8 +123,7 @@ bool IsInPlanter(CModel* pcModel)
 	const char*	szName;
 
 	szName = pcModel->mszName.Text();
-	return (strncmp(szName, "street ginkgo ", 14) == 0) || (strncmp(szName, "street cherry ", 14) == 0) ||
-		IsInTreePit(pcModel) || (strcmp(szName, "planter shrub") == 0);
+	return (strncmp(szName, "street ginkgo ", 14) == 0) || (strncmp(szName, "street cherry ", 14) == 0) || IsInTreePit(pcModel);
 }
 
 
@@ -155,14 +153,7 @@ bool IsInTreePit(CModel* pcModel)
 // From the lowest of what a plant's in to where it stands.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetPlantRows(CModel* pcModel)
-{
-	if (IsInTreePit(pcModel))
-	{
-		return PIT_ROWS;
-	}
-	return (strcmp(pcModel->mszName.Text(), "planter shrub") == 0) ? SHRUB_ROWS : PLANTER_ROWS;
-}
+static int32 GetPlantRows(CModel* pcModel) { return IsInTreePit(pcModel) ? PIT_ROWS : PLANTER_ROWS; }
 
 
 //////////////////////////////////////////////////////////////////////////

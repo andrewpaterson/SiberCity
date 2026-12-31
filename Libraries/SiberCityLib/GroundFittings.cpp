@@ -704,7 +704,7 @@ bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
 //////////////////////////////////////////////////////////////////////////
 //
 // Along a lot's own edge, but for where a path or a way in goes through it.
-// At the top of a drop there's a rail even in a yard.
+// At the top of a drop there's a rail even in a yard, and where a hedge would have paving to grow out of.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
@@ -741,6 +741,14 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || ((uiNext != CITY_NONE) && (uiNext < uiLot) && (mpcOpen->GetEdge(uiNext) != OE_None))))
 	{
 		return;
+	}
+	if ((eEdge == OE_Hedge) && IsHardGround(mpcGrid->GetGroundKind(x, y)))
+	{
+		if (!bDrop)
+		{
+			return;
+		}
+		eEdge = OE_Railing;
 	}
 	Put(x, y, GetEdgeProp(eEdge, x, y), (uint8)eSide);
 }

@@ -75,7 +75,7 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2,		0}},	//Each as it does there.
 	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0,		0}},
 	{PR_StreetCherryLush,	FB_Kerb,		{8,		10,		6,		12,		0,			0,		0}},
-	{PR_PlanterShrub,		FB_Either,	{12,	8,		6,		8,		0,			0,		0}},
+	{PR_Planter,			FB_Either,	{12,	8,		6,		8,		0,			0,		0}},
 	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6,		0}},
 	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4,		6}},
 	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6,		0}},
@@ -496,8 +496,10 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 {
 	const SStreetFitting*	psFitting;
 	SInt32Vec2				sStep;
+	SInt32Vec2				sCell;
 	ECityDistrict			eDistrict;
 	ECitySide				eKerb;
+	ECitySide				eBack;
 	int32					iAlong;
 	int32					iInland;
 	uint16					uiProp;
@@ -533,8 +535,14 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 		iDesign = GetChance(x, y, CH_PavementDesign);
 		uiProp = GetPropDesign(GetStreetTree(mpcTrees->PickStreet(psFitting->uiProp, (uint32)iDesign), pcOpen->GetHealth(x, y)), iDesign);
 		bWall = (psFitting->eBack == FB_Wall) || ((psFitting->eBack == FB_Either) && IsSeenSide(eKerb));
-		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), uiProp) : PutOnPavement(x, y, eKerb, uiProp))
+		eBack = bWall ? GetOppositeSide(eKerb) : eKerb;
+		sCell = bWall ? SInt32Vec2(x + iInland * sStep.x, y + iInland * sStep.y) : SInt32Vec2(x, y);
+		if (PutOnPavement(sCell.x, sCell.y, eBack, uiProp))
 		{
+			if (uiProp == PR_Planter)
+			{
+				mcPlacer.PutOnGround(sCell.x, sCell.y, (uint16)(PR_BoxShrubLush + pcOpen->GetHealth(x, y)), (uint8)eBack, mpcGrid->GetPropTable()->Get(PR_Planter)->iHeight);
+			}
 			return;
 		}
 	}

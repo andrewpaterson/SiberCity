@@ -680,6 +680,11 @@ enum EProp
 	PR_HibiscusShrubThin,
 	PR_HibiscusShrubDying,
 	PR_HibiscusShrubDead,
+	PR_BoxShrubLush,
+	PR_BoxShrubWell,
+	PR_BoxShrubThin,
+	PR_BoxShrubDying,
+	PR_BoxShrubDead,
 	PR_StreetPlaneLush,
 	PR_StreetPlaneWell,
 	PR_StreetPlaneThin,
@@ -710,7 +715,7 @@ enum EProp
 	PR_StreetHookThornThin,
 	PR_StreetHookThornDying,
 	PR_StreetHookThornDead,
-	PR_PlanterShrub,
+	PR_Planter,
 	PR_PlanterEmpty,
 	PR_FlowerBedPink,
 	PR_FlowerBedAmber,
@@ -1138,7 +1143,8 @@ bool	IsNeonTube(uint16 uiProp);
 EScreenKind	GetScreenKind(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
-bool	IsRooted(uint16 uiProp);			//Weeds, a shrub or a sapling, which need ground that they can grow out of.
+bool	IsWeed(uint16 uiProp);
+bool	IsRooted(uint16 uiProp);			//Weeds, a shrub, a hedge or a sapling, which need ground that they can grow out of, or a planter.
 bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.
 bool	IsOnWallFace(uint16 uiProp);

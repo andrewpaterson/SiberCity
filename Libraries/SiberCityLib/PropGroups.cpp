@@ -493,16 +493,24 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether one of a group's things may be on a game cell.  What's on another of the group is where that already is.
+// Whether one of a group's things may be on a game cell.  What's on another of the group is where that already is.  Earth is shown as a broken concrete
+// floor in places, which only weeds come up through.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::IsOpenFor(const SGroupItem* psItem, int32 x, int32 y, const SGroupGround* psGround)
 {
+	uint16	uiGround;
+
 	if (psGround->iStoreys > 0)
 	{
 		return IsOpenRoof(x, y, psGround->iStoreys);
 	}
-	return ((psItem->uiOn > 0) || IsOpenGround(x, y, psGround->uiLot)) && !(IsRooted(psItem->uiProp) && IsHardGround(mpcGrid->GetGroundKind(x, y))) && (mpcGrid->GetGroundHeight(x, y) == psGround->iHeight);
+	uiGround = mpcGrid->GetGroundKind(x, y);
+	if (IsRooted(psItem->uiProp) && (IsHardGround(uiGround) || ((uiGround == FK_Earth) && !IsWeed(psItem->uiProp))))
+	{
+		return false;
+	}
+	return ((psItem->uiOn > 0) || IsOpenGround(x, y, psGround->uiLot)) && (mpcGrid->GetGroundHeight(x, y) == psGround->iHeight);
 }
 
 

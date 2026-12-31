@@ -49,7 +49,7 @@ class Tree:
     is_leaf say which a pixel of the drawing is, where a tree's aren't told as the others' are."""
 
     def __init__(self, options, leaves, wood, flowers=None, size=LARGE, high=None, bush=False, pale=False, dead=None, loose=LOOSE, stem=STEM, twigs=.30, is_flower=None,
-                 is_leaf=None, stages=STAGES):
+                 is_leaf=None):
         self.options = options
         self.leaves = dict(zip(STAGES, leaves))
         self.flowers = dict(zip(STAGES, flowers or ()))
@@ -64,7 +64,6 @@ class Tree:
         self.twigs = twigs
         self.is_flower = is_flower
         self.is_leaf = is_leaf
-        self.stages = stages
 
 
 BIRCH = [ramp("0b2a12 15431a 26631d 47861f 78ab35 a9cc4e d8e87a"), ramp("16301a 284a20 446726 66852f 90a644 b9c45f dcdc88"), SAGE, STRAW]
@@ -93,7 +92,7 @@ PLUMBAGO = [ramp("16301c 244a28 386a34 548a42 78a856 a4c674"), ramp("203420 3450
 PLUMBAGO_FLOWERS = [ramp("3a4a7c 5468a0 7890c4 9cb4dc bcd0ee dce8f8")] * 3
 NUM_NUM = [ramp("0a2418 103820 1a5229 2a6e34 459040 74b25a"), ramp("182c1c 263f26 3a5a30 547640 74924e 9caa66"), SAGE, STRAW]
 NUM_NUM_FLOWERS = [ramp("7c8878 a4ac9c c4cabc dce0d4 eef0e8 fafaf6")] * 3
-BARBERRY = [ramp("260a16 40101f 5e1a2c 80283a a43e4c c4646a"), ramp("2c121a 481e26 643034 824644 a0625a bc8478"), ramp("30201e 4c3430 685044 846c58 a28a70"), STRAW]
+BARBERRY = [ramp("1e0812 3e0e1e 681a2e 962e42 c04a54 e07c74"), ramp("26101a 461a24 6a3034 8c4a46 ae6a5e cc9484"), ramp("30201e 4c3430 685044 846c58 a28a70"), STRAW]
 HIBISCUS = [ramp("0e2a16 174220 25602c 3a8038 5a9e48 8abe60"), ramp("1c301c 2c4826 446434 60803e 809a4e a4b266"), SAGE, STRAW]
 HIBISCUS_FLOWERS = [ramp("5c0c14 8c1420 b8202c dc3a3c f0665c f8a08c")] * 3
 OAK_WOOD = ramp("160c09 2a1710 412718 5a3924 755036 946e50")
@@ -156,11 +155,10 @@ TREES = {
                            stem=0, twigs=.12, is_flower=is_blue),
     "num num shrub": Tree("--kind num-num --seed 2 --age 8 --thickness 1 --leaf-size 1.2 --flower-size 0.9", NUM_NUM, BROWN, NUM_NUM_FLOWERS, SHRUB, 32, bush=True, dead=BROWN,
                           stem=0, twigs=.12, is_flower=is_white),
-    "barberry shrub": Tree("--kind barberry --seed 2 --age 8 --thickness 1 --leaf-size 1.5", BARBERRY, BROWN, None, SHRUB, 28, bush=True, dead=BROWN, stem=0, twigs=.12, is_leaf=is_crimson),
+    "barberry shrub": Tree("--kind barberry --seed 8 --age 3 --thickness 1 --buds 4 --leaves 5 --leaf-years 2 --leaf-size 2", BARBERRY, BROWN, None, SHRUB, 28, bush=True, dead=BROWN, stem=0, twigs=.12, is_leaf=is_crimson),
     "hibiscus shrub": Tree("--kind hibiscus --seed 1 --age 7 --thickness 1 --leaf-size 0.8 --flower-size 0.4", HIBISCUS, BROWN, HIBISCUS_FLOWERS, SHRUB, 40, bush=True, dead=BROWN,
                            stem=0, twigs=.12, is_flower=is_red),
-    "planter shrub": Tree("--kind box --seed 2 --age 14 --thickness 1 --clip-height 14 --clip-width 16 --clip-round 1", BOX, BROWN, None, SHRUB, 30, bush=True, dead=BROWN, stem=0, twigs=.12,
-                          stages=("lush",)),
+    "box shrub": Tree("--kind box --seed 2 --age 14 --thickness 1 --clip-height 14 --clip-width 16 --clip-round 1", BOX, BROWN, None, SHRUB, 30, bush=True, dead=BROWN, stem=0, twigs=.12),
 }
 
 LEAF, FLOWER, WOOD = range(3)
@@ -172,8 +170,6 @@ def drawing(work, name, stage, layer=None):
 
 def prop(name, stage):
     """What the city calls a tree in a stage: birch lush 2."""
-    if len(TREES[name].stages) == 1:
-        return name
     kind, second, _ = name.partition(" 2")
     return f"{kind} {stage}{second}"
 
@@ -465,7 +461,7 @@ def write(work, name, factor, up, stages):
     for layers, drawn in stages:
         for turn in range(4):
             match(layers[turn], orders[turn][0], drawn[turn])
-    sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in tree.stages]
+    sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in STAGES]
     lines = ["turn layer depth joint-x joint-y joint-near middle-x middle-y middle-near weight sheet-x sheet-y wide high left top corner-x corner-y"]
     for turn in range(4):
         boxes = {}
@@ -487,7 +483,7 @@ def write(work, name, factor, up, stages):
             for sheet, (layers, _) in zip(sheets, stages):
                 for (x, y), its in layers[turn][layer].items():
                     sheet.putpixel((turn * SHEET + packed[layer][0] + x - left, packed[layer][1] + y - top), its + (255,))
-    for sheet, stage, (layers, _) in zip(sheets, tree.stages, stages):
+    for sheet, stage, (layers, _) in zip(sheets, STAGES, stages):
         built = Image.new("RGBA", (wide * 4, high))
         for turn in range(4):
             built.paste(together(tree, layers[turn], orders[turn][0]), (turn * wide, 0))
@@ -511,12 +507,12 @@ def main():
     os.makedirs(os.path.join(work, "whole"), exist_ok=True)
     os.makedirs(LAYERS, exist_ok=True)
     with ThreadPoolExecutor(4) as threads:      # each draws with as many threads as there are processors
-        list(threads.map(lambda job: draw(builder, work, *job), [(name, stage) for name in names for stage in dict.fromkeys(TREES[name].stages + ("dead",))]))
+        list(threads.map(lambda job: draw(builder, work, *job), [(name, stage) for name in names for stage in STAGES]))
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as processes:
         fits = {name: fit(TREES[name], work, name) for name in names}
-        made = processes.map(make_stage, [(work, name, stage, *fits[name]) for name in names for stage in TREES[name].stages])
+        made = processes.map(make_stage, [(work, name, stage, *fits[name]) for name in names for stage in STAGES])
         for name in names:
-            missing, more, colours = write(work, name, *fits[name], [next(made) for _ in TREES[name].stages])
+            missing, more, colours = write(work, name, *fits[name], [next(made) for _ in STAGES])
             print(f"{name}: at most {missing:.1f}% of a view missing and {more:.1f}% too many, and colours {colours:.0f} of 765 off", flush=True)
 
 

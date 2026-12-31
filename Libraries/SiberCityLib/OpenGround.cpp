@@ -725,18 +725,50 @@ bool COpenGround::IsEarth(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a tree, a sapling or a shrub grows there, or there may be a hedge along its lot's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::HasRoots(int32 x, int32 y)
+{
+	SInt32Vec2	sStep;
+	uint8		uiThing;
+	uint16		uiLot;
+	int32		iSide;
+
+	uiThing = GetCell(x, y)->uiThing;
+	if ((uiThing == OT_Tree) || (uiThing == OT_TreePart) || (uiThing == OT_Sapling) || (uiThing == OT_Shrub))
+	{
+		return true;
+	}
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	if ((uiLot == CITY_NONE) || (GetEdge(uiLot) != OE_Hedge))
+	{
+		return false;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		if (mpcLayout->IsInside(x + sStep.x, y + sStep.y) && (mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot != uiLot))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Earth is shown as a broken concrete floor in places, which nothing grows out of: so there's dry grass for as far as a slab of it
-// goes, round a tree's own game cells.
+// goes, round what has roots.
 //
 //////////////////////////////////////////////////////////////////////////
 void COpenGround::PlanRoots(int32 x, int32 y)
 {
-	uint8	uiThing;
 	int32	iX;
 	int32	iY;
 
-	uiThing = GetCell(x, y)->uiThing;
-	if (((uiThing != OT_Tree) && (uiThing != OT_TreePart) && (uiThing != OT_Sapling)) || !IsEarth(x, y))
+	if (!IsEarth(x, y) || !HasRoots(x, y))
 	{
 		return;
 	}

@@ -153,31 +153,6 @@ static void MakeStreetTree(CModels* pcModels, const char* szKind, int32 iStage)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakePlanterShrub(CModels* pcModels)
-{
-	CModel*	pcModel;
-	CSolids	cShrub;
-	float64	fOut;
-	int32	i;
-
-	pcModel = pcModels->Add("planter shrub");
-	AddPlanter(pcModel, 1.8);
-	cShrub.Init();
-	for (i = 0; i < 9; i++)
-	{
-		fOut = (i != 0) ? 2.6 : 0;
-		AddClump(&cShrub, SPoint(8 + cos(i * 1.9) * fOut, 8 + sin(i * 1.9) * fOut, 2.2 + i % 3 * .9), 2.6, Rgb(66, 112, 80), .05, i, SPoint(8, 8, 1));
-	}
-	cShrub.Shrink(.62, 1.8, .7);
-	pcModel->AddAll(&cShrub);
-	cShrub.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // With dead stalks and what's been dropped in it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -216,7 +191,7 @@ static void MakeStreetTrees(CModels* pcModels)
 			MakeStreetTree(pcModels, aszKinds[i], iStage);
 		}
 	}
-	MakePlanterShrub(pcModels);
+	AddPlanter(pcModels->Add("planter"), 1.8);		//A shrub is put in it, as a thing of its own.
 	MakePlanterEmpty(pcModels);
 }
 

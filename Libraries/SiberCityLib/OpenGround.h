@@ -141,6 +141,7 @@ protected:
 	void			PlanGarden(size uiLot);
 	void			PlanGrass(int32 x, int32 y);
 	bool			IsEarth(int32 x, int32 y);
+	bool			HasRoots(int32 x, int32 y);
 	void			PlanRoots(int32 x, int32 y);
 	void			PutTwoByTwo(int32 x, int32 y, EOpenThing eThing);
 	bool			HasWaterNear(int32 x, int32 y);

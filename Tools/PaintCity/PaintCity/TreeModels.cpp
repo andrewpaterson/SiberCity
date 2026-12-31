@@ -73,7 +73,7 @@ const STreeKind	gasTreeKinds[] =
 };
 
 
-static const char* const	gaszShrubs[] = {"plumbago shrub", "num num shrub", "barberry shrub", "hibiscus shrub"};
+static const char* const	gaszShrubs[] = {"plumbago shrub", "num num shrub", "barberry shrub", "hibiscus shrub", "box shrub"};
 const char* const	gaszTreeStages[] = {"lush", "well", "thin", "dying", "dead"};
 
 

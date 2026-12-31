@@ -160,8 +160,9 @@ python3 scripts/propmodels/treesheets.py in "birch lush" 1 painted.png
 
 A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree, or 60 by 60 with it on row 54 for a shrub.
 
-The shrubs are the plumbago, the num-num, the barberry and the hibiscus, and a box clipped round in a planter, which has only one stage. A shrub has a
-trunk and 3 groups of branches, and leaves down to the ground.
+The shrubs are the plumbago, the num-num, the barberry, the hibiscus and a box clipped round, which stands in the planters on pavements. The planter is a
+prop of its own. A shrub has a trunk and 3 groups of branches, and leaves down to the ground. One that comes out as a plain blob needs a younger plant
+with fewer and larger leaves: the barberry is 3 years old, where at 8 its leaves were too small to be seen.
 
 ## Hedges
 
