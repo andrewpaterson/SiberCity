@@ -728,7 +728,7 @@ void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant)
 {
 	bool	bWaits;
 
-	CallLift(uiWho, psWant);
+	mcGivenLifts.CallLift(uiWho, psWant);
 	bWaits = (psWant->uiTask == CTA_GoHome) || (psWant->uiTask == PTA_Smoke) || (psWant->uiTask == PTA_Stroll) || IsDressTask(psWant->uiTask);
 	if (bWaits && (psWant->sReason.uiLevel != BL_Duty) && IsPutOff(uiWho, psWant))
 	{

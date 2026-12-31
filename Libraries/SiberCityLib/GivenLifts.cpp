@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityTraffic.h"
 #include "DriveWays.h"
+#include "GivenLifts.h"
 
 
 #define LIFT_WARD_FAR		40		//Game cells to a ward that whoever's that ill can walk.
@@ -55,8 +56,31 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumLifts(void) { return masLifts.NumElements(); }
-SLift* CCityBehaviour::GetLift(size ui) { return masLifts.Get(ui); }
+void CGivenLifts::Init(CCityBehaviour* pcPeople)
+{
+	mpcPeople = pcPeople;
+	masLifts.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGivenLifts::Kill(void) { masLifts.Kill(); }
+void CGivenLifts::Make(void) { masLifts.ReInit(); }
+void CGivenLifts::Add(SLift* psLift) { masLifts.Add(psLift); }
+void CGivenLifts::Remove(SLift* psLift) { masLifts.RemoveAt((size)(psLift - masLifts.Get(0))); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CGivenLifts::NumLifts(void) { return masLifts.NumElements(); }
+SLift* CGivenLifts::GetLift(size ui) { return masLifts.Get(ui); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,7 +88,7 @@ SLift* CCityBehaviour::GetLift(size ui) { return masLifts.Get(ui); }
 // Whoever waits to be driven, and whoever's to drive them.  NULL if there's nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-SLift* CCityBehaviour::FindLiftOf(uint16 uiWho)
+SLift* CGivenLifts::FindLiftOf(uint16 uiWho)
 {
 	size	ui;
 
@@ -84,7 +108,7 @@ SLift* CCityBehaviour::FindLiftOf(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SLift* CCityBehaviour::FindLiftFor(uint16 uiDriver)
+SLift* CGivenLifts::FindLiftFor(uint16 uiDriver)
 {
 	size	ui;
 
@@ -104,7 +128,7 @@ SLift* CCityBehaviour::FindLiftFor(uint16 uiDriver)
 // The one that's driven in it.  Those who drive it by day and by night may both be at work.
 //
 //////////////////////////////////////////////////////////////////////////
-SLift* CCityBehaviour::FindLiftIn(uint16 uiVehicle)
+SLift* CGivenLifts::FindLiftIn(uint16 uiVehicle)
 {
 	size	ui;
 
@@ -125,12 +149,12 @@ SLift* CCityBehaviour::FindLiftIn(uint16 uiVehicle)
 // for the dead.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCalledOut(uint16 uiVehicle, uint16 uiDriver)
+bool CGivenLifts::IsCalledOut(uint16 uiVehicle, uint16 uiDriver)
 {
 	SLift*	psLift;
 
 	psLift = FindLiftIn(uiVehicle);
-	return ((psLift != NULL) && psLift->bWard && !IsDead(psLift->uiWho)) || IsHurryingTo(uiDriver);
+	return ((psLift != NULL) && psLift->bWard && !mpcPeople->IsDead(psLift->uiWho)) || mpcPeople->IsHurryingTo(uiDriver);
 }
 
 
@@ -139,7 +163,7 @@ bool CCityBehaviour::IsCalledOut(uint16 uiVehicle, uint16 uiDriver)
 // They've come for somebody with an ambulance, and have what they'll carry them on.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::HasStretcher(uint16 uiWho)
+bool CGivenLifts::HasStretcher(uint16 uiWho)
 {
 	SLift*	psLift;
 
@@ -153,11 +177,11 @@ bool CCityBehaviour::HasStretcher(uint16 uiWho)
 // Who pushes the stretcher that they're on, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetCarrierOf(uint16 uiWho)
+uint16 CGivenLifts::GetCarrierOf(uint16 uiWho)
 {
 	SLift*	psLift;
 
-	psLift = (GetTaskOf(uiWho) == PTA_BeCarried) ? FindLiftOf(uiWho) : NULL;
+	psLift = (mpcPeople->GetTaskOf(uiWho) == PTA_BeCarried) ? FindLiftOf(uiWho) : NULL;
 	return (psLift != NULL) ? psLift->uiDriver : (uint16)BEHAVIOUR_NONE;
 }
 
@@ -167,11 +191,11 @@ uint16 CCityBehaviour::GetCarrierOf(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsAwaitingLift(uint16 uiWho)
+bool CGivenLifts::IsAwaitingLift(uint16 uiWho)
 {
 	uint16	uiTask;
 
-	uiTask = GetTaskOf(uiWho);
+	uiTask = mpcPeople->GetTaskOf(uiWho);
 	return (uiTask == PTA_AwaitLift) || IsAwaitingAmbulanceTask(uiTask) || (uiTask == PTA_LieHurt) || (uiTask == PTA_BeDead);
 }
 
@@ -181,17 +205,17 @@ bool CCityBehaviour::IsAwaitingLift(uint16 uiWho)
 // What they're about to get into, BEHAVIOUR_NONE for most.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetLiftVehicle(uint16 uiWho)
+uint16 CGivenLifts::GetLiftVehicle(uint16 uiWho)
 {
 	SLift*	psLift;
 
-	if (GetTaskOf(uiWho) == PTA_BeHeld)
+	if (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld)
 	{
-		return GetHeldIn(uiWho);
+		return mpcPeople->GetHeldIn(uiWho);
 	}
-	if (GetTaskOf(uiWho) == PTA_Job)
+	if (mpcPeople->GetTaskOf(uiWho) == PTA_Job)
 	{
-		return GetJobCarOf(uiWho, false);
+		return mpcPeople->GetJobCarOf(uiWho, false);
 	}
 	psLift = FindLiftOf(uiWho);
 	return ((psLift != NULL) && psLift->bGoing) ? psLift->uiVehicle : (uint16)BEHAVIOUR_NONE;
@@ -203,7 +227,7 @@ uint16 CCityBehaviour::GetLiftVehicle(uint16 uiWho)
 // Whether somebody else is out at work with it, so that whoever they live with can't have it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsTaxiInUse(uint16 uiVehicle, uint16 uiWho)
+bool CGivenLifts::IsTaxiInUse(uint16 uiVehicle, uint16 uiWho)
 {
 	uint16	uiPost;
 	uint16	uiDriver;
@@ -211,9 +235,9 @@ bool CCityBehaviour::IsTaxiInUse(uint16 uiVehicle, uint16 uiWho)
 
 	for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 	{
-		uiPost = mcVehicles.Get(uiVehicle)->auiPosts[iShift];
-		uiDriver = (uiPost != BEHAVIOUR_NONE) ? GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
-		if ((uiDriver != BEHAVIOUR_NONE) && (uiDriver != uiWho) && (GetTaskOf(uiDriver) == PTA_DriveTaxi))
+		uiPost = mpcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[iShift];
+		uiDriver = (uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(uiPost)->uiWho : (uint16)BEHAVIOUR_NONE;
+		if ((uiDriver != BEHAVIOUR_NONE) && (uiDriver != uiWho) && (mpcPeople->GetTaskOf(uiDriver) == PTA_DriveTaxi))
 		{
 			return true;
 		}
@@ -227,18 +251,18 @@ bool CCityBehaviour::IsTaxiInUse(uint16 uiVehicle, uint16 uiWho)
 // The game cell of the streets by where they'd go for what they want.  False for what's done anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec2* psDest)
+bool CGivenLifts::FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec2* psDest)
 {
 	if (psWant->uiTask == CTA_GoHome)
 	{
-		*psDest = GetHomeCell(uiWho);
+		*psDest = mpcPeople->GetHomeCell(uiWho);
 		return true;
 	}
 	if (psWant->uiOffer == ITEM_NONE)
 	{
 		return false;
 	}
-	*psDest = msParts.pcWays->GetStreetCell(mpOffers->Get(psWant->uiOffer)->sPlace);
+	*psDest = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetOffers()->Get(psWant->uiOffer)->sPlace);
 	return true;
 }
 
@@ -248,19 +272,19 @@ bool CCityBehaviour::FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec
 // Some of those who've no car, are by themselves and have the money for it take a taxi, if it's far and they'd be there about as soon.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+bool CGivenLifts::IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
 	int32	iFar;
 	int32	iOtherwise;
 
 	iFar = GetCellsApart(sFrom, sTo);
-	if ((iFar < LIFT_TAXI_NEAR) || (GetCreature(uiWho)->uiAge != CAG_Grown) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || (psWant->sReason.uiWho != BEHAVIOUR_NONE) ||
-		(mcVehicles.GetOf(GetPerson(uiWho)->uiHousehold) != BEHAVIOUR_NONE) || (GetWorkVehicle(uiWho) != BEHAVIOUR_NONE) || (GetAppointment(uiWho)->uiWith != BEHAVIOUR_NONE) ||
-		(HashMix32(muiSeed * 251 + uiWho * 31 + muiDay) % 100 >= LIFT_TAXI_CHANCE) || (GetHouseholdOf(uiWho)->iMoney < (LIFT_FARE_LEAST + iFar / LIFT_FARE_CELLS) * LIFT_FARES_SAVED))
+	if ((iFar < LIFT_TAXI_NEAR) || (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (mpcPeople->GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || (psWant->sReason.uiWho != BEHAVIOUR_NONE) ||
+		(mpcPeople->GetVehicles()->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold) != BEHAVIOUR_NONE) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE) || (mpcPeople->GetAppointment(uiWho)->uiWith != BEHAVIOUR_NONE) ||
+		(HashMix32(mpcPeople->GetSeed() * 251 + uiWho * 31 + mpcPeople->GetDay()) % 100 >= LIFT_TAXI_CHANCE) || (mpcPeople->GetHouseholdOf(uiWho)->iMoney < (LIFT_FARE_LEAST + iFar / LIFT_FARE_CELLS) * LIFT_FARES_SAVED))
 	{
 		return false;
 	}
-	iOtherwise = GetFarByAny(uiWho, sFrom, sTo, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
+	iOtherwise = mpcPeople->GetFarByAny(uiWho, sFrom, sTo, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
 	return 2 * LIFT_TICKS_ANY + iFar * LIFT_TICKS_CELL < iOtherwise + LIFT_COMFORT;
 }
 
@@ -270,16 +294,16 @@ bool CCityBehaviour::IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFr
 // They're at their post with what they drive beside them, with nobody to drive yet and long enough left to work.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask)
+bool CGivenLifts::IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask)
 {
 	SParkingPlace*	psPlace;
 
-	if ((uiDriver == BEHAVIOUR_NONE) || (GetTaskOf(uiDriver) != uiTask) || IsGoing(uiDriver) || !IsAtPost(uiDriver) || (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
+	if ((uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != uiTask) || mpcPeople->IsGoing(uiDriver) || !mpcPeople->IsAtPost(uiDriver) || (mpcPeople->GetDrives()->GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (FindLiftIn(uiVehicle) != NULL) || !mpcPeople->IsDue(uiDriver, (uint16)((uiTask == PTA_DriveAmbulance) ? 0 : LIFT_DUE)))
 	{
 		return false;
 	}
-	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
-	return GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(GetPlace(uiDriver))) <= LIFT_BY_VEHICLE * 2;
+	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+	return GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(mpcPeople->GetPlace(uiDriver))) <= LIFT_BY_VEHICLE * 2;
 }
 
 
@@ -288,7 +312,7 @@ bool CCityBehaviour::IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiT
 // The nearest who's free to drive somebody from a game cell of the streets.  BEHAVIOUR_NONE if there's none near enough.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
+uint16 CGivenLifts::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiBest;
@@ -298,21 +322,21 @@ uint16 CCityBehaviour::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 	int32			iAway;
 
 	uiBest = BEHAVIOUR_NONE;
-	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
-		psVehicle = mcVehicles.Get(ui);
+		psVehicle = mpcPeople->GetVehicles()->Get(ui);
 		for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 		{
 			uiPost = psVehicle->auiPosts[iShift];
-			if ((uiPost == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiTask != uiTask))
+			if ((uiPost == BEHAVIOUR_NONE) || (mpcPeople->GetPost(uiPost)->uiTask != uiTask))
 			{
 				continue;
 			}
-			iAway = GetCellsApart(sFrom, msParts.pcWays->GetStreetCell(GetPost(uiPost)->sPlace));
-			if ((iAway < iFar) && IsFreeForFare(GetPost(uiPost)->uiWho, ui, uiTask))
+			iAway = GetCellsApart(sFrom, mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(uiPost)->sPlace));
+			if ((iAway < iFar) && IsFreeForFare(mpcPeople->GetPost(uiPost)->uiWho, ui, uiTask))
 			{
 				iFar = iAway;
-				uiBest = GetPost(uiPost)->uiWho;
+				uiBest = mpcPeople->GetPost(uiPost)->uiWho;
 			}
 		}
 	}
@@ -325,17 +349,17 @@ uint16 CCityBehaviour::FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar)
 // Where it can stop, near enough to somewhere to walk the rest: farther off for whoever's carried, as nobody else comes for them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched)
+bool CGivenLifts::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched)
 {
 	uint16	uiPlace;
 
-	uiPlace = bFetched ? mcDrives.FindPlaceForHurt(uiVehicle, sNear, DRIVE_FETCHED_WALK) : mcVehicles.FindPlaceFor(uiVehicle, sNear, LIFT_PARK_FAR, false);
+	uiPlace = bFetched ? mpcPeople->GetDrives()->FindPlaceForHurt(uiVehicle, sNear, DRIVE_FETCHED_WALK) : mpcPeople->GetVehicles()->FindPlaceFor(uiVehicle, sNear, LIFT_PARK_FAR, false);
 	if (uiPlace == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
-	*psDest = mcDrives.GetWays()->GetFoot(uiPlace)->sCell;
-	return bFetched || (msParts.pcPaths->IsWithin(*psDest, sNear, LIFT_PARK_WALK) && mcDrives.CanBeDrivenTo(uiVehicle, *psDest, LIFT_PARK_WALK));
+	*psDest = mpcPeople->GetDrives()->GetWays()->GetFoot(uiPlace)->sCell;
+	return bFetched || (mpcPeople->GetParts()->pcPaths->IsWithin(*psDest, sNear, LIFT_PARK_WALK) && mpcPeople->GetDrives()->CanBeDrivenTo(uiVehicle, *psDest, LIFT_PARK_WALK));
 }
 
 
@@ -345,7 +369,7 @@ bool CCityBehaviour::FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2
 // ward, or a taxi's.  What they want is kept for when they're met.  Those who wait for one already go on with that.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
+void CGivenLifts::CallLift(uint16 uiWho, SWant* psWant)
 {
 	SLift		sLift;
 	SLift*		psLift;
@@ -353,7 +377,7 @@ void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
 	SInt32Vec2	sTo;
 	bool		bWard;
 
-	if ((psWant->uiTask == BEHAVIOUR_NONE) || (mcDrives.GetWays() == NULL))
+	if ((psWant->uiTask == BEHAVIOUR_NONE) || (mpcPeople->GetDrives()->GetWays() == NULL))
 	{
 		return;
 	}
@@ -367,11 +391,11 @@ void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	bWard = psWant->uiTask == PTA_LieInWard;
-	if ((!bWard && (psWant->uiTask != CTA_GoHome) && (psWant->uiOffer == ITEM_NONE)) || mcWalkers.IsWalking(uiWho) || (!mpSteps->IsFree(uiWho) && !psWant->BreaksIn(&mpSteps->Get(uiWho)->sWant)) || !FindWantedCell(uiWho, psWant, &sTo))
+	if ((!bWard && (psWant->uiTask != CTA_GoHome) && (psWant->uiOffer == ITEM_NONE)) || mpcPeople->GetWalkers()->IsWalking(uiWho) || (!mpcPeople->GetSteps()->IsFree(uiWho) && !psWant->BreaksIn(&mpcPeople->GetSteps()->Get(uiWho)->sWant)) || !FindWantedCell(uiWho, psWant, &sTo))
 	{
 		return;
 	}
-	sFrom = msParts.pcWays->GetStreetCell(GetPlace(uiWho));
+	sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiWho));
 	if (bWard ? (GetCellsApart(sFrom, sTo) < LIFT_WARD_FAR) : !IsForTaxi(uiWho, psWant, sFrom, sTo))
 	{
 		return;
@@ -381,15 +405,15 @@ void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
 	{
 		return;
 	}
-	sLift.uiVehicle = mcVehicles.GetOfPost(GetPerson(sLift.uiDriver)->uiPost);
-	sLift.bFetched = bWard || (GetCellsApart(sFrom, GetPlaceCell(GetPlace(sLift.uiDriver))) > LIFT_RANK_NEAR);
+	sLift.uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(sLift.uiDriver)->uiPost);
+	sLift.bFetched = bWard || (GetCellsApart(sFrom, GetPlaceCell(mpcPeople->GetPlace(sLift.uiDriver))) > LIFT_RANK_NEAR);
 	if (!FindLiftStop(sLift.uiVehicle, sTo, &sLift.sMeet))
 	{
 		return;
 	}
 	if (!sLift.bFetched)
 	{
-		sLift.sMeet = GetPlaceCell(GetPlace(sLift.uiDriver));
+		sLift.sMeet = GetPlaceCell(mpcPeople->GetPlace(sLift.uiDriver));
 	}
 	else if (!FindLiftStop(sLift.uiVehicle, sFrom, &sLift.sMeet))
 	{
@@ -398,10 +422,10 @@ void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
 	sLift.sMeet = bWard ? sFrom : sLift.sMeet;		//Whoever's that ill stays where they are.
 	if (bWard)
 	{
-		mpOffers->Take(psWant->uiOffer, uiWho, muiNow, LIFT_BED_KEPT);
+		mpcPeople->GetOffers()->Take(psWant->uiOffer, uiWho, mpcPeople->GetNow(), LIFT_BED_KEPT);
 	}
 	sLift.sWant = *psWant;
-	sLift.uiSince = GetMinuteOfAll();
+	sLift.uiSince = mpcPeople->GetMinuteOfAll();
 	sLift.uiWho = uiWho;
 	sLift.uiCaller = bWard ? FindCaller(uiWho) : (uint16)BEHAVIOUR_NONE;
 	sLift.bWard = bWard;
@@ -421,28 +445,28 @@ void CCityBehaviour::CallLift(uint16 uiWho, SWant* psWant)
 // there's a telephone where they are.  BEHAVIOUR_NONE if it's left to whoever's about.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindCaller(uint16 uiWho)
+uint16 CGivenLifts::FindCaller(uint16 uiWho)
 {
 	SWant	sCall;
 	SStepAt	sPhone;
 	uint16	uiArea;
 	uint16	uiOther;
 
-	uiArea = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
+	uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho));
 	if (uiArea == BEHAVIOUR_NONE)
 	{
 		return BEHAVIOUR_NONE;
 	}
 	sCall.Init(PTA_CallAmbulance, LIFT_CALL, ITEM_NONE, BL_Reaction, PDU_Help, uiWho);
-	for (uiOther = 0; IsHome(uiWho) && (uiOther < NumWhos()); uiOther++)
+	for (uiOther = 0; mpcPeople->IsHome(uiWho) && (uiOther < mpcPeople->NumWhos()); uiOther++)
 	{
-		if ((uiOther != uiWho) && (GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) && (GetCreature(uiOther)->uiAge >= CAG_Child) && (GetCreature(uiOther)->uiUnwell == 0) && IsHome(uiOther) &&
-			!IsAsleep(uiOther) && !mcWalkers.IsWalking(uiOther) && mpSteps->BreakIn(this, uiOther, &sCall) && Begin(uiOther, &sCall))
+		if ((uiOther != uiWho) && (mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) && (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Child) && (mpcPeople->GetCreature(uiOther)->uiUnwell == 0) && mpcPeople->IsHome(uiOther) &&
+			!mpcPeople->IsAsleep(uiOther) && !mpcPeople->GetWalkers()->IsWalking(uiOther) && mpcPeople->GetSteps()->BreakIn(mpcPeople, uiOther, &sCall) && mpcPeople->Begin(uiOther, &sCall))
 		{
 			return uiOther;
 		}
 	}
-	return (HasPhone(uiWho, uiArea, &sPhone) || HasPhone(uiWho, GetArea(uiArea)->uiShared, &sPhone)) ? uiWho : (uint16)BEHAVIOUR_NONE;
+	return (mpcPeople->HasPhone(uiWho, uiArea, &sPhone) || mpcPeople->HasPhone(uiWho, mpcPeople->GetArea(uiArea)->uiShared, &sPhone)) ? uiWho : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -451,11 +475,10 @@ uint16 CCityBehaviour::FindCaller(uint16 uiWho)
 // Whoever drives the ambulance hears of it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::CallHelp(uint16 uiWho)
+void CGivenLifts::HasCalled(uint16 uiWho)
 {
 	size	ui;
 
-	CPersonWorld::CallHelp(uiWho);
 	for (ui = 0; ui < masLifts.NumElements(); ui++)
 	{
 		if (masLifts.Get(ui)->uiCaller == uiWho)
@@ -471,7 +494,7 @@ void CCityBehaviour::CallHelp(uint16 uiWho)
 // Whether there's somebody for them to drive, and they've heard of it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsCalledFor(uint16 uiDriver)
+bool CGivenLifts::IsCalledFor(uint16 uiDriver)
 {
 	SLift*	psLift;
 
@@ -486,7 +509,7 @@ bool CCityBehaviour::IsCalledFor(uint16 uiDriver)
 // bed if they're at home, or else where they are.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindLiftPlace(uint16 uiWho, SStepAt* psAt)
+bool CGivenLifts::FindLiftPlace(uint16 uiWho, SStepAt* psAt)
 {
 	SLift*	psLift;
 	SPlace	sPlace;
@@ -499,12 +522,12 @@ bool CCityBehaviour::FindLiftPlace(uint16 uiWho, SStepAt* psAt)
 	}
 	if (psLift->bWard)
 	{
-		uiBed = IsHome(uiWho) ? GetBed(uiWho) : HOME_SPOTS_NONE;
-		psAt->sPlace = (uiBed != HOME_SPOTS_NONE) ? GetSpot(uiBed)->sPlace : GetPlace(uiWho);
+		uiBed = mpcPeople->IsHome(uiWho) ? mpcPeople->GetBed(uiWho) : HOME_SPOTS_NONE;
+		psAt->sPlace = (uiBed != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(uiBed)->sPlace : mpcPeople->GetPlace(uiWho);
 		return true;
 	}
-	psAt->sPlace = psLift->bFetched ? GetStreetPlace(psLift->sMeet) : GetPlace(psLift->uiDriver);
-	if (mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+	psAt->sPlace = psLift->bFetched ? GetStreetPlace(psLift->sMeet) : mpcPeople->GetPlace(psLift->uiDriver);
+	if (mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 	{
 		psAt->sPlace = sPlace;
 	}
@@ -517,7 +540,7 @@ bool CCityBehaviour::FindLiftPlace(uint16 uiWho, SStepAt* psAt)
 // Beside whoever's to be fetched.  Those who come to them are waited for.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindFare(uint16 uiWho, SStepAt* psAt)
+bool CGivenLifts::FindFare(uint16 uiWho, SStepAt* psAt)
 {
 	SLift*	psLift;
 	SPlace	sPlace;
@@ -527,11 +550,11 @@ bool CCityBehaviour::FindFare(uint16 uiWho, SStepAt* psAt)
 	{
 		return false;
 	}
-	psAt->sPlace = GetPlace(uiWho);
+	psAt->sPlace = mpcPeople->GetPlace(uiWho);
 	if (psLift->bFetched)
 	{
-		psAt->sPlace = psLift->bWard ? (IsGoing(psLift->uiWho) ? mpSteps->Get(psLift->uiWho)->sPlace : GetPlace(psLift->uiWho)) : GetStreetPlace(psLift->sMeet);
-		if (mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+		psAt->sPlace = psLift->bWard ? (mpcPeople->IsGoing(psLift->uiWho) ? mpcPeople->GetSteps()->Get(psLift->uiWho)->sPlace : mpcPeople->GetPlace(psLift->uiWho)) : GetStreetPlace(psLift->sMeet);
+		if (mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
 		}
@@ -545,7 +568,7 @@ bool CCityBehaviour::FindFare(uint16 uiWho, SStepAt* psAt)
 // Whether whoever's to be driven is beside them, or isn't coming any more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsFareHere(uint16 uiDriver)
+bool CGivenLifts::IsFareHere(uint16 uiDriver)
 {
 	SLift*	psLift;
 
@@ -554,7 +577,7 @@ bool CCityBehaviour::IsFareHere(uint16 uiDriver)
 	{
 		return true;
 	}
-	return !IsGoing(psLift->uiWho) && (GetCellsApart(GetPlaceCell(GetPlace(uiDriver)), GetPlaceCell(GetPlace(psLift->uiWho))) <= LIFT_BESIDE);
+	return !mpcPeople->IsGoing(psLift->uiWho) && (GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(uiDriver)), GetPlaceCell(mpcPeople->GetPlace(psLift->uiWho))) <= LIFT_BESIDE);
 }
 
 
@@ -564,19 +587,19 @@ bool CCityBehaviour::IsFareHere(uint16 uiDriver)
 // to nothing of their own until they've brought them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::TakeFare(uint16 uiWho)
+bool CGivenLifts::TakeFare(uint16 uiWho)
 {
 	SLift*	psLift;
 
 	psLift = FindLiftFor(uiWho);
 	if ((psLift == NULL) || !IsFareHere(uiWho) || (psLift->bWard && !LiftUp(psLift)))
 	{
-		return GetTaskOf(uiWho) == PTA_DriveAmbulance;
+		return mpcPeople->GetTaskOf(uiWho) == PTA_DriveAmbulance;
 	}
 	psLift->bMet = true;
 	if (psLift->bWard)
 	{
-		mpSteps->Get(uiWho)->sWant.uiStrength = LIFT_BROUGHT;
+		mpcPeople->GetSteps()->Get(uiWho)->sWant.uiStrength = LIFT_BROUGHT;
 	}
 	return true;
 }
@@ -587,20 +610,20 @@ bool CCityBehaviour::TakeFare(uint16 uiWho)
 // Onto the stretcher.  False if they aren't waiting any more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::LiftUp(SLift* psLift)
+bool CGivenLifts::LiftUp(SLift* psLift)
 {
 	SWant	sCarried;
 
-	if (GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	if (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well)
 	{
-		return IsAwaitingLift(psLift->uiWho) && PickUpHurt(psLift->uiWho, psLift->uiDriver);
+		return IsAwaitingLift(psLift->uiWho) && mpcPeople->PickUpHurt(psLift->uiWho, psLift->uiDriver);
 	}
-	if (!IsAwaitingAmbulanceTask(GetTaskOf(psLift->uiWho)))
+	if (!IsAwaitingAmbulanceTask(mpcPeople->GetTaskOf(psLift->uiWho)))
 	{
 		return false;
 	}
 	sCarried.Init(PTA_BeCarried, LIFT_CARRIED, ITEM_NONE, BL_Reaction, PDU_Unwell, psLift->uiDriver);
-	return mpSteps->BreakIn(this, psLift->uiWho, &sCarried) && Begin(psLift->uiWho, &sCarried);
+	return mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sCarried) && mpcPeople->Begin(psLift->uiWho, &sCarried);
 }
 
 
@@ -609,26 +632,26 @@ bool CCityBehaviour::LiftUp(SLift* psLift)
 // Off the stretcher.  They go on with what they were brought for, or think again if somebody else has that by now.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::LayDown(SLift* psLift, SPlace sPlace)
+void CGivenLifts::LayDown(SLift* psLift, SPlace sPlace)
 {
 	SWant	sStrong;
 
-	if (GetTaskOf(psLift->uiWho) != PTA_BeCarried)
+	if (mpcPeople->GetTaskOf(psLift->uiWho) != PTA_BeCarried)
 	{
 		return;
 	}
-	SetPlace(psLift->uiWho, sPlace);
-	if (GetCreature(psLift->uiWho)->uiLife != CLF_Well)
+	mpcPeople->SetPlace(psLift->uiWho, sPlace);
+	if (mpcPeople->GetCreature(psLift->uiWho)->uiLife != CLF_Well)
 	{
-		mpSteps->Drop(this, psLift->uiWho);		//They lie there until somebody else comes.
+		mpcPeople->GetSteps()->Drop(mpcPeople, psLift->uiWho);		//They lie there until somebody else comes.
 		return;
 	}
 	sStrong = psLift->sWant;
 	sStrong.uiStrength = 255;
 	sStrong.sReason.uiLevel = BL_Reaction;
-	if (mpSteps->BreakIn(this, psLift->uiWho, &sStrong) && mpOffers->CanTake(psLift->sWant.uiOffer, psLift->uiWho, muiNow))
+	if (mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sStrong) && mpcPeople->GetOffers()->CanTake(psLift->sWant.uiOffer, psLift->uiWho, mpcPeople->GetNow()))
 	{
-		Begin(psLift->uiWho, &psLift->sWant);
+		mpcPeople->Begin(psLift->uiWho, &psLift->sWant);
 	}
 }
 
@@ -638,7 +661,7 @@ void CCityBehaviour::LayDown(SLift* psLift, SPlace sPlace)
 // Where what they were brought for is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PutDownFare(uint16 uiWho)
+void CGivenLifts::PutDownFare(uint16 uiWho)
 {
 	SLift*	psLift;
 	SLift	sLift;
@@ -649,17 +672,17 @@ void CCityBehaviour::PutDownFare(uint16 uiWho)
 		return;
 	}
 	sLift = *psLift;
-	masLifts.RemoveAt((size)(psLift - masLifts.Get(0)));
-	if (GetTaskOf(sLift.uiWho) != PTA_BeCarried)
+	Remove(psLift);
+	if (mpcPeople->GetTaskOf(sLift.uiWho) != PTA_BeCarried)
 	{
 		return;
 	}
-	if (GetCreature(sLift.uiWho)->uiLife != CLF_Well)
+	if (mpcPeople->GetCreature(sLift.uiWho)->uiLife != CLF_Well)
 	{
-		PutDownHurt(sLift.uiWho, &sLift.sWant);
+		mpcPeople->PutDownHurt(sLift.uiWho, &sLift.sWant);
 		return;
 	}
-	LayDown(&sLift, mpOffers->CanTake(sLift.sWant.uiOffer, sLift.uiWho, muiNow) ? mpOffers->Get(sLift.sWant.uiOffer)->sPlace : GetPlace(uiWho));
+	LayDown(&sLift, mpcPeople->GetOffers()->CanTake(sLift.sWant.uiOffer, sLift.uiWho, mpcPeople->GetNow()) ? mpcPeople->GetOffers()->Get(sLift.sWant.uiOffer)->sPlace : mpcPeople->GetPlace(uiWho));
 }
 
 
@@ -668,18 +691,18 @@ void CCityBehaviour::PutDownFare(uint16 uiWho)
 // Whoever's on it is wherever whoever pushes it is.  They're put down if that one gives up.  False once it's over.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::PassStretcher(SLift* psLift)
+bool CGivenLifts::PassStretcher(SLift* psLift)
 {
-	if (GetTaskOf(psLift->uiWho) != PTA_BeCarried)
+	if (mpcPeople->GetTaskOf(psLift->uiWho) != PTA_BeCarried)
 	{
 		return false;
 	}
-	if (GetTaskOf(psLift->uiDriver) != PTA_DriveAmbulance)
+	if (mpcPeople->GetTaskOf(psLift->uiDriver) != PTA_DriveAmbulance)
 	{
-		LayDown(psLift, GetPlace(psLift->uiDriver));
+		LayDown(psLift, mpcPeople->GetPlace(psLift->uiDriver));
 		return false;
 	}
-	SetPlace(psLift->uiWho, mcWalkers.IsSeen(psLift->uiDriver) ? mcWalkers.GetPlace(psLift->uiDriver) : GetPlace(psLift->uiDriver));
+	mpcPeople->SetPlace(psLift->uiWho, mpcPeople->GetWalkers()->IsSeen(psLift->uiDriver) ? mpcPeople->GetWalkers()->GetPlace(psLift->uiDriver) : mpcPeople->GetPlace(psLift->uiDriver));
 	return true;
 }
 
@@ -690,16 +713,16 @@ bool CCityBehaviour::PassStretcher(SLift* psLift)
 // ambulance goes back where it belongs, and so it does with somebody who's died.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindFareTo(uint16 uiWho, SStepAt* psAt)
+bool CGivenLifts::FindFareTo(uint16 uiWho, SStepAt* psAt)
 {
 	SLift*		psLift;
 	SInt32Vec2	sTo;
 	SPlace		sPlace;
 
 	psLift = FindLiftFor(uiWho);
-	if ((GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet || IsDead(psLift->uiWho)))
+	if ((mpcPeople->GetTaskOf(uiWho) == PTA_DriveAmbulance) && ((psLift == NULL) || !psLift->bMet || mpcPeople->IsDead(psLift->uiWho)))
 	{
-		psAt->sPlace = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+		psAt->sPlace = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace;
 		return true;
 	}
 	if ((psLift == NULL) || !psLift->bMet || !FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
@@ -708,8 +731,8 @@ bool CCityBehaviour::FindFareTo(uint16 uiWho, SStepAt* psAt)
 	}
 	if (psLift->bWard)
 	{
-		psAt->sPlace = mpOffers->Get(psLift->sWant.uiOffer)->sPlace;
-		if (mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
+		psAt->sPlace = mpcPeople->GetOffers()->Get(psLift->sWant.uiOffer)->sPlace;
+		if (mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
 		}
@@ -729,7 +752,7 @@ bool CCityBehaviour::FindFareTo(uint16 uiWho, SStepAt* psAt)
 // They go for what they wanted.  False if they don't any more, or can't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::GoWithoutLift(SLift* psLift)
+bool CGivenLifts::GoWithoutLift(SLift* psLift)
 {
 	SWant	sStrong;
 
@@ -740,11 +763,11 @@ bool CCityBehaviour::GoWithoutLift(SLift* psLift)
 	sStrong = psLift->sWant;
 	sStrong.uiStrength = 255;
 	sStrong.sReason.uiLevel = BL_Reaction;
-	if ((psLift->sWant.uiOffer != ITEM_NONE) && !mpOffers->CanTake(psLift->sWant.uiOffer, psLift->uiWho, muiNow))
+	if ((psLift->sWant.uiOffer != ITEM_NONE) && !mpcPeople->GetOffers()->CanTake(psLift->sWant.uiOffer, psLift->uiWho, mpcPeople->GetNow()))
 	{
 		return false;
 	}
-	return mpSteps->BreakIn(this, psLift->uiWho, &sStrong) && Begin(psLift->uiWho, &psLift->sWant);
+	return mpcPeople->GetSteps()->BreakIn(mpcPeople, psLift->uiWho, &sStrong) && mpcPeople->Begin(psLift->uiWho, &psLift->sWant);
 }
 
 
@@ -755,20 +778,20 @@ bool CCityBehaviour::GoWithoutLift(SLift* psLift)
 // and doesn't stand there waiting for nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::PassLift(SLift* psLift)
+bool CGivenLifts::PassLift(SLift* psLift)
 {
 	SInt32Vec2	sFrom;
 	SInt32Vec2	sTo;
 	uint16		uiFare;
 	bool		bTaken;
 
-	bTaken = mcDrives.GetDriver(psLift->uiVehicle) == psLift->uiDriver;
-	psLift->bDriven = psLift->bDriven || (bTaken && mcDrives.IsUnderWay(psLift->uiVehicle));
+	bTaken = mpcPeople->GetDrives()->GetDriver(psLift->uiVehicle) == psLift->uiDriver;
+	psLift->bDriven = psLift->bDriven || (bTaken && mpcPeople->GetDrives()->IsUnderWay(psLift->uiVehicle));
 	if (psLift->bWard && (psLift->sWant.uiOffer != ITEM_NONE))
 	{
-		mpOffers->Keep(psLift->sWant.uiOffer, psLift->uiWho, muiNow, LIFT_BED_KEPT);
+		mpcPeople->GetOffers()->Keep(psLift->sWant.uiOffer, psLift->uiWho, mpcPeople->GetNow(), LIFT_BED_KEPT);
 	}
-	if ((psLift->uiCaller != BEHAVIOUR_NONE) && ((GetMinuteOfAll() - psLift->uiSince > LIFT_CALL_MOST) || ((GetTaskOf(psLift->uiCaller) != PTA_CallAmbulance) && (GetMinuteOfAll() != psLift->uiSince) && (psLift->uiCaller != psLift->uiWho))))
+	if ((psLift->uiCaller != BEHAVIOUR_NONE) && ((mpcPeople->GetMinuteOfAll() - psLift->uiSince > LIFT_CALL_MOST) || ((mpcPeople->GetTaskOf(psLift->uiCaller) != PTA_CallAmbulance) && (mpcPeople->GetMinuteOfAll() != psLift->uiSince) && (psLift->uiCaller != psLift->uiWho))))
 	{
 		psLift->uiCaller = BEHAVIOUR_NONE;		//Somebody else has by then.
 	}
@@ -782,17 +805,17 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 		{
 			return false;
 		}
-		if (!mcDrives.IsUnderWay(psLift->uiVehicle))
+		if (!mpcPeople->GetDrives()->IsUnderWay(psLift->uiVehicle))
 		{
 			return true;
 		}
-		if (mcDrives.IsRider(psLift->uiVehicle, psLift->uiWho) && (GetTaskOf(psLift->uiDriver) == PTA_DriveTaxi) && FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
+		if (mpcPeople->GetDrives()->IsRider(psLift->uiVehicle, psLift->uiWho) && (mpcPeople->GetTaskOf(psLift->uiDriver) == PTA_DriveTaxi) && FindWantedCell(psLift->uiWho, &psLift->sWant, &sTo))
 		{
-			sFrom = msParts.pcWays->GetStreetCell(GetPost(GetPerson(psLift->uiDriver)->uiPost)->sPlace);
+			sFrom = mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(psLift->uiDriver)->uiPost)->sPlace);
 			uiFare = (uint16)(LIFT_FARE_LEAST + GetCellsApart(sFrom, sTo) / LIFT_FARE_CELLS);
-			if (PayFor(psLift->uiWho, uiFare))
+			if (mpcPeople->PayFor(psLift->uiWho, uiFare))
 			{
-				EarnCash(psLift->uiDriver, uiFare);
+				mpcPeople->EarnCash(psLift->uiDriver, uiFare);
 			}
 		}
 		return false;
@@ -801,11 +824,11 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 	{
 		return false;
 	}
-	if (((psLift->uiCaller == BEHAVIOUR_NONE) && !IsFareTask(GetTaskOf(psLift->uiDriver))) || (GetMinuteOfAll() - psLift->uiSince > LIFT_WAIT_MOST))
+	if (((psLift->uiCaller == BEHAVIOUR_NONE) && !IsFareTask(mpcPeople->GetTaskOf(psLift->uiDriver))) || (mpcPeople->GetMinuteOfAll() - psLift->uiSince > LIFT_WAIT_MOST))
 	{
-		if ((GetCreature(psLift->uiWho)->uiLife == CLF_Well) && !GoWithoutLift(psLift))
+		if ((mpcPeople->GetCreature(psLift->uiWho)->uiLife == CLF_Well) && !GoWithoutLift(psLift))
 		{
-			TurnHome(psLift->uiWho);
+			mpcPeople->TurnHome(psLift->uiWho);
 		}
 		return false;		//Another's sent to whoever's hurt.
 	}
@@ -816,7 +839,7 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 		{
 			return true;
 		}
-		TurnHome(psLift->uiWho);
+		mpcPeople->TurnHome(psLift->uiWho);
 		return false;
 	}
 	return true;
@@ -828,7 +851,7 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 // Before anything that's driven has its turn, so that whoever comes along is among those it waits for.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassLifts(void)
+void CGivenLifts::NextMinute(void)
 {
 	size	ui;
 

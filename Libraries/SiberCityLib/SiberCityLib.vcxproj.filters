@@ -729,10 +729,10 @@
     <ClCompile Include="CityCars.cpp">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClCompile>
-    <ClCompile Include="CityLifts.cpp">
+    <ClCompile Include="CityPoliceCars.cpp">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClCompile>
-    <ClCompile Include="CityPoliceCars.cpp">
+    <ClCompile Include="GivenLifts.cpp">
       <Filter>Source\Behaviour\Vehicles</Filter>
     </ClCompile>
     <ClCompile Include="CityBankJobs.cpp">
@@ -1435,6 +1435,9 @@
     </ClInclude>
     <ClInclude Include="CityOwners.h">
       <Filter>Source\Behaviour\Work and Money</Filter>
+    </ClInclude>
+    <ClInclude Include="GivenLifts.h">
+      <Filter>Source\Behaviour\Vehicles</Filter>
     </ClInclude>
     <ClInclude Include="CityCarThefts.h">
       <Filter>Source\Behaviour\Crime</Filter>

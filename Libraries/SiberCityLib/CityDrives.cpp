@@ -128,7 +128,7 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	uint16	uiVehicle;
 
 	uiVehicle = mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho);
-	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetLiftVehicle(uiWho);
+	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho);
 	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
 	if ((uiVehicle != BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiWho) == PTA_BeHeld) || mpcPeople->IsSent(uiWho))
 	{
@@ -161,7 +161,7 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->GetGivenLifts()->IsTaxiInUse(uiVehicle, uiWho) && (mpcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -221,7 +221,7 @@ bool CCityDrives::MayRide(uint16 uiWho, uint16 uiVehicle) { return (mpcVehicles-
 // Whether they're of a crew that has a car to get away in.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::HasGetaway(uint16 uiWho) { return (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)); }
+bool CCityDrives::HasGetaway(uint16 uiWho) { return (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -353,7 +353,7 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 	bool		bSame;
 
 	psDrive = GetDrive(uiVehicle);
-	bSame = (mpcPeople->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
+	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
 	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
@@ -439,7 +439,7 @@ bool CCityDrives::ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32
 		psDest->uiTo = GetDrive(psDest->uiVehicle)->uiTo;
 		return Join(psDest->uiVehicle, uiWho, sFrom, sTo);
 	}
-	if (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)
+	if (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)
 	{
 		return false;
 	}
@@ -483,7 +483,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 		uiDealer = mpcPeople->GetDealerFor(uiWho);
 		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
 	}
-	if (mpcPeople->IsCalledOut(uiVehicle, uiWho))
+	if (mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, uiWho))
 	{
 		uiSoonest = FindSoonestPlace(uiVehicle, sTo);
 		if (uiSoonest != BEHAVIOUR_NONE)
@@ -709,7 +709,7 @@ uint8 CCityDrives::GetBackUse(uint16 uiVehicle, uint16 uiWho)
 	}
 	if (uiKind == VK_Ambulance)
 	{
-		return (uint8)((GetDriver(uiVehicle) != uiWho) ? BU_Patient : (mpcPeople->HasStretcher(uiWho) ? BU_Goods : BU_None));
+		return (uint8)((GetDriver(uiVehicle) != uiWho) ? BU_Patient : (mpcPeople->GetGivenLifts()->HasStretcher(uiWho) ? BU_Goods : BU_None));
 	}
 	return (uint8)(((mpcPeople->GetTaskOf(uiWho) == PTA_Deliver) && (mpcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE)) ? BU_Goods : BU_None);
 }
@@ -822,7 +822,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	{
 		return;
 	}
-	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, mpcPeople->IsCalledOut(uiVehicle, psDrive->auiRiders[0]) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
+	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->auiRiders[0]) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
 	if (psDrive->uiTraffic != CITY_NONE)
 	{
 		psDrive->uiState = DR_Driving;

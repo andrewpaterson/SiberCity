@@ -158,7 +158,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcVisitors.Init();
 	mcRegulars.Init();
 	mcBuskers.Init();
-	masLifts.Init();
+	mcGivenLifts.Init(this);
 	mcCodes.Init();
 	mcOwners.Init();
 	mcMoney.Init();
@@ -230,7 +230,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
-	U_Unknown(CArrayTemplate<SLift>, masLifts);
+	U_Unknown(CGivenLifts, mcGivenLifts);
 	U_Unknown(CDoorCodes, mcCodes);
 	U_Unknown(CCityOwners, mcOwners);
 	U_Unknown(CCityMoney, mcMoney);
@@ -249,7 +249,7 @@ void CCityBehaviour::Free(void)
 	mcMoney.Kill();
 	mcOwners.Kill();
 	mcCodes.Kill();
-	masLifts.Kill();
+	mcGivenLifts.Kill();
 	mcBuskers.Kill();
 	mcRegulars.Kill();
 	mcVisitors.Kill();
@@ -421,7 +421,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
 	mcCrews.Make(this, &msParts);
 	mcVisitors.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
-	masLifts.ReInit();
+	mcGivenLifts.Make();
 	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
@@ -461,6 +461,7 @@ CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
 CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
+CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
@@ -887,7 +888,7 @@ void CCityBehaviour::Tick(void)
 	mcStanding.SetTick(muiTicks);
 	mcShots.Tick();
 	PassFightsSeen();
-	PassLifts();
+	mcGivenLifts.NextMinute();
 	PassChildren();
 	mcDrives.Tick();
 	mcCrews.Tick();
@@ -929,7 +930,7 @@ void CCityBehaviour::FindStanders(void)
 	mcWalkers.ClearStanders();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (mcWalkers.IsShown(GetPlace(uiWho)) && IsCovered(uiWho) && (GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
+		if (mcWalkers.IsShown(GetPlace(uiWho)) && IsCovered(uiWho) && (mcGivenLifts.GetCarrierOf(uiWho) == BEHAVIOUR_NONE))
 		{
 			mcWalkers.AddStander(uiWho, GetFeet(uiWho));
 		}
@@ -2133,16 +2134,16 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		FindByVehicle(uiWho, psAt);
 		return true;
 	case PAT_Lift:
-		return FindLiftPlace(uiWho, psAt);
+		return mcGivenLifts.FindLiftPlace(uiWho, psAt);
 	case PAT_Station:
 		return FindStation(uiWho, &psAt->sPlace);
 	case PAT_Spot:
 	case PAT_Rest:
 		return FindGrieving(uiWho, uiAt, psStep, psAt);
 	case PAT_Fare:
-		return FindFare(uiWho, psAt);
+		return mcGivenLifts.FindFare(uiWho, psAt);
 	case PAT_FareTo:
-		return FindFareTo(uiWho, psAt);
+		return mcGivenLifts.FindFareTo(uiWho, psAt);
 	case PAT_Stroll:
 		return FindStroll(uiWho, psAt);
 	case PAT_Yard:

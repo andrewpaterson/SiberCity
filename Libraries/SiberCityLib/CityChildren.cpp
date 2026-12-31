@@ -376,7 +376,7 @@ uint16 CCityBehaviour::FindOutingVehicle(uint16 uiWho)
 	for (i = 0; (i < HOUSEHOLD_VEHICLES) && (uiChild != BEHAVIOUR_NONE); i++)
 	{
 		uiVehicle = mcVehicles.GetOneOf(GetPerson(uiWho)->uiHousehold, i);
-		if ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetState(uiVehicle) == DR_None) && mcDrives.MayDrive(uiWho, uiVehicle) && mcDrives.MayRide(uiWho, uiVehicle) && !IsTaxiInUse(uiVehicle, uiWho) && (mcStolenCars.FindCar(uiVehicle) == NULL) &&
+		if ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetState(uiVehicle) == DR_None) && mcDrives.MayDrive(uiWho, uiVehicle) && mcDrives.MayRide(uiWho, uiVehicle) && !mcGivenLifts.IsTaxiInUse(uiVehicle, uiWho) && (mcStolenCars.FindCar(uiVehicle) == NULL) &&
 			(GetCellsApart(GetHomeCell(uiWho), mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell) <= OUTING_FETCH))
 		{
 			uiFound = ((uiFound == BEHAVIOUR_NONE) || (mcVehicles.Get(uiVehicle)->uiKind == VK_Scooter)) ? uiVehicle : uiFound;

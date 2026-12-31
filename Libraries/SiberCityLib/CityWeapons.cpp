@@ -322,7 +322,7 @@ bool CCityBehaviour::MayTakeFright(uint16 uiWho)
 {
 	SCityWalker*	psWalker;
 
-	if (IsShutIn(uiWho) || IsOutOfReach(uiWho) || HasStretcher(uiWho))
+	if (IsShutIn(uiWho) || IsOutOfReach(uiWho) || mcGivenLifts.HasStretcher(uiWho))
 	{
 		return false;
 	}

@@ -74,7 +74,7 @@
     <ClCompile Include="CityLeaving.cpp" />
     <ClCompile Include="CityCalls.cpp" />
     <ClCompile Include="CityPoliceCars.cpp" />
-    <ClCompile Include="CityLifts.cpp" />
+    <ClCompile Include="GivenLifts.cpp" />
     <ClCompile Include="CityFares.cpp" />
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityLiving.cpp" />
@@ -468,6 +468,7 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="GivenLifts.h" />
     <ClInclude Include="RoomsNow.h" />
     <ClInclude Include="GroundFittings.h" />
     <ClInclude Include="OpenGround.h" />

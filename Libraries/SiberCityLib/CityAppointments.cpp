@@ -695,11 +695,11 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	}
 	if (IsAwaitingAmbulanceTask(GetTaskOf(uiWho)) || (GetTaskOf(uiWho) == PTA_BeCarried))
 	{
-		return FindLiftOf(uiWho) == NULL;
+		return mcGivenLifts.FindLiftOf(uiWho) == NULL;
 	}
-	if (IsFareTask(GetTaskOf(uiWho)) && (IsCalledFor(uiWho) || (psStep->uiState == 1)))
+	if (IsFareTask(GetTaskOf(uiWho)) && (mcGivenLifts.IsCalledFor(uiWho) || (psStep->uiState == 1)))
 	{
-		return (psStep->uiState == 0) || IsFareHere(uiWho);
+		return (psStep->uiState == 0) || mcGivenLifts.IsFareHere(uiWho);
 	}
 	if (IsAlongTask(GetTaskOf(uiWho)))
 	{

@@ -123,7 +123,7 @@ static void LookAtHurts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 		uiTask = pcPeople->GetTaskOf(psHurt->uiWho);
 		psSeen->iWrongHurt += ((psHurt->uiState <= HS_Healing) && (pcPeople->GetCreature(psHurt->uiWho)->uiLife != CLF_Hurt)) ? 1 : 0;
 		psSeen->iWrongHurt += (((psHurt->uiState == HS_Down) || (psHurt->uiState == HS_Kept)) && (uiTask != PTA_LieHurt) && (uiTask != PTA_BeCarried)) ? 1 : 0;	//Picked up since the minute began.
-		psSeen->iWrongHurt += ((psHurt->uiState == HS_Carried) && (uiTask == PTA_BeCarried) && (pcPeople->GetCarrierOf(psHurt->uiWho) == BEHAVIOUR_NONE)) ? 1 : 0;
+		psSeen->iWrongHurt += ((psHurt->uiState == HS_Carried) && (uiTask == PTA_BeCarried) && (pcPeople->GetGivenLifts()->GetCarrierOf(psHurt->uiWho) == BEHAVIOUR_NONE)) ? 1 : 0;
 		if ((*puiSeen & TEST_HURT_FELL) == 0)
 		{
 			continue;	//By themselves, as anybody may.
@@ -211,9 +211,9 @@ static void LookAtHomes(CCityBehaviour* pcPeople, STestHurts* psSeen)
 		psVehicle = pcPeople->GetVehicles()->Get((uint16)ui);
 		psSeen->iWrongVehicles += ((psVehicle->uiOwnerKind == VO_Household) && (pcHouseholds->Get(psVehicle->uiOwner)->uiPeople == 0)) ? 1 : 0;
 	}
-	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
+	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)
 	{
-		psLift = pcPeople->GetLift(ui);
+		psLift = pcPeople->GetGivenLifts()->GetLift(ui);
 		psSeen->iWrongVehicles += (pcPeople->IsGone(psLift->uiWho) || pcPeople->IsGone(psLift->uiDriver)) ? 1 : 0;
 	}
 }
@@ -445,7 +445,7 @@ static void TestShown(CCityMaker* pcMaker)
 		for (ui = 0; ui < pcPeople->NumHurts(); ui++)
 		{
 			psHurt = pcPeople->GetHurt(ui);
-			if (((psHurt->uiState > HS_Kept) && (psHurt->uiState != HS_Dead)) || (pcPeople->GetCarrierOf(psHurt->uiWho) != BEHAVIOUR_NONE))
+			if (((psHurt->uiState > HS_Kept) && (psHurt->uiState != HS_Dead)) || (pcPeople->GetGivenLifts()->GetCarrierOf(psHurt->uiWho) != BEHAVIOUR_NONE))
 			{
 				continue;
 			}

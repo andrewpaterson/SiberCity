@@ -100,8 +100,8 @@ bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
 // Not whoever brings a stretcher either, as somebody else may be on that, nor whoever's only visiting: what they'd leave has nowhere to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::CanGoDown(uint16 uiWho) { return CPersonWorld::CanGoDown(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !HasStretcher(uiWho); }
-bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !HasStretcher(uiWho); }
+bool CCityBehaviour::CanGoDown(uint16 uiWho) { return CPersonWorld::CanGoDown(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !mcGivenLifts.HasStretcher(uiWho); }
+bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !mcGivenLifts.HasStretcher(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -193,10 +193,10 @@ void CCityBehaviour::Stopped(uint16 uiWho)
 	{
 		EndTalk(uiWho);
 	}
-	psLift = FindLiftOf(uiWho);
+	psLift = mcGivenLifts.FindLiftOf(uiWho);
 	if (psLift != NULL)
 	{
-		masLifts.RemoveAt((size)(psLift - masLifts.Get(0)));
+		mcGivenLifts.Remove(psLift);
 	}
 }
 
@@ -299,7 +299,7 @@ uint32 CCityBehaviour::FindHealing(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sF
 			{
 				uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, auiTasks[i], uiSpot);
 			}
-			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || FindLiftStop(uiVehicle, msParts.pcWays->GetStreetCell(GetSpot(uiSpot)->sPlace), &sStop, true)))
+			if ((uiSpot != HOME_SPOTS_NONE) && ((uiVehicle == BEHAVIOUR_NONE) || mcGivenLifts.FindLiftStop(uiVehicle, msParts.pcWays->GetStreetCell(GetSpot(uiSpot)->sPlace), &sStop, true)))
 			{
 				uiBest = GetSpot(uiSpot)->uiOffer;
 				iNearest = iFar;
@@ -323,7 +323,7 @@ bool CCityBehaviour::IsAnyHurtWaiting(void)
 	for (ui = 0; ui < NumHurts(); ui++)
 	{
 		psHurt = GetHurt(ui);
-		if ((psHurt->uiState <= HS_Kept) && ((psHurt->uiFlags & HURT_CALLED) != 0) && (FindLiftOf(psHurt->uiWho) == NULL))
+		if ((psHurt->uiState <= HS_Kept) && ((psHurt->uiFlags & HURT_CALLED) != 0) && (mcGivenLifts.FindLiftOf(psHurt->uiWho) == NULL))
 		{
 			return true;
 		}
@@ -339,7 +339,7 @@ bool CCityBehaviour::IsAnyHurtWaiting(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsToBeFetched(SHurt* psHurt)
 {
-	if ((mcDrives.GetWays() == NULL) || (FindLiftOf(psHurt->uiWho) != NULL))
+	if ((mcDrives.GetWays() == NULL) || (mcGivenLifts.FindLiftOf(psHurt->uiWho) != NULL))
 	{
 		return false;
 	}
@@ -371,7 +371,7 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 	}
 	bDead = psHurt->uiState == HS_Dead;
 	sLift.sMeet = msParts.pcWays->GetStreetCell(GetPlace(psHurt->uiWho));
-	sLift.uiDriver = FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
+	sLift.uiDriver = mcGivenLifts.FindLiftBy(sLift.sMeet, PTA_DriveAmbulance, HURT_AMBULANCE_FAR);
 	if (sLift.uiDriver == BEHAVIOUR_NONE)
 	{
 		return;
@@ -383,7 +383,7 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 		return;
 	}
 	sTo = msParts.pcWays->GetStreetCell(bDead ? GetPost(GetPerson(sLift.uiDriver)->uiPost)->sPlace : mpOffers->Get(uiOffer)->sPlace);
-	if (!FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
+	if (!mcGivenLifts.FindLiftStop(sLift.uiVehicle, sTo, &sStop, true) || !mcGivenLifts.FindLiftStop(sLift.uiVehicle, sLift.sMeet, &sStop, true))
 	{
 		return;
 	}
@@ -401,7 +401,7 @@ void CCityBehaviour::FetchHurt(SHurt* psHurt)
 	sLift.bMet = false;
 	sLift.bGoing = false;
 	mpSteps->Get(sLift.uiDriver)->sWant.uiStrength = HURT_STRENGTH;
-	masLifts.Add(&sLift);
+	mcGivenLifts.Add(&sLift);
 }
 
 
@@ -414,7 +414,7 @@ bool CCityBehaviour::IsForHurt(uint16 uiVehicle)
 {
 	SLift*	psLift;
 
-	psLift = FindLiftIn(uiVehicle);
+	psLift = mcGivenLifts.FindLiftIn(uiVehicle);
 	return (psLift != NULL) && (GetCreature(psLift->uiWho)->uiLife != CLF_Well);
 }
 

@@ -589,11 +589,11 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 			}
 		}
 	}
-	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
+	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)
 	{
-		if (pcPeople->GetPeopleShown()->FindStretcher(pcPeople->GetLift(ui)->uiDriver, &sProp) && (sProp.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sProp.sPlace)) && IsPersonOn(pArea, sProp.sPlace))
+		if (pcPeople->GetPeopleShown()->FindStretcher(pcPeople->GetGivenLifts()->GetLift(ui)->uiDriver, &sProp) && (sProp.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sProp.sPlace)) && IsPersonOn(pArea, sProp.sPlace))
 		{
-			AddProp(pArea, &sProp, MakeMover(MVS_Stretcher, pcPeople->GetLift(ui)->uiDriver));
+			AddProp(pArea, &sProp, MakeMover(MVS_Stretcher, pcPeople->GetGivenLifts()->GetLift(ui)->uiDriver));
 		}
 	}
 	pcPeople->GetPeopleShown()->FindFallen();

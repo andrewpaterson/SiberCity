@@ -147,3 +147,24 @@ bool CCityBehaviour::IsSeenWithout(SRideTaken* psTaken)
 	return mcStaff.IsMinded(msParts.pcRoutes->GetRides()->FindStop(psLeg->uiLine, psLeg->uiCall)) && (Random(1, SEEN_ON_TRAIN) == 1);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's driven by a taxi or an ambulance, CGivenLifts sees to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::TakeFare(uint16 uiWho) { return mcGivenLifts.TakeFare(uiWho); }
+void CCityBehaviour::PutDownFare(uint16 uiWho) { mcGivenLifts.PutDownFare(uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::CallHelp(uint16 uiWho)
+{
+	CPersonWorld::CallHelp(uiWho);
+	mcGivenLifts.HasCalled(uiWho);
+}
+

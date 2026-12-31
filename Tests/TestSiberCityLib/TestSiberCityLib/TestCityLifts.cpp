@@ -126,16 +126,16 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 
 	pcDrives = pcPeople->GetDrives();
 	pcVehicles = pcPeople->GetVehicles();
-	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
+	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)
 	{
-		psLift = pcPeople->GetLift(ui);
+		psLift = pcPeople->GetGivenLifts()->GetLift(ui);
 		psSeen->iWrong += ((psLift->uiWho != psLift->uiDriver) && IsFareTask(pcPeople->GetPost(pcPeople->GetPerson(psLift->uiDriver)->uiPost)->uiTask)) ? 0 : 1;
 		psSeen->iWrong += (!psLift->bGoing || psLift->bMet) ? 0 : 1;
 		if (psLift->bWard)
 		{
 			*pauiSeen->Get(psLift->uiWho) |= TEST_LIFTS_WARD;
 			psSeen->iWrong += ((psLift->uiCaller != BEHAVIOUR_NONE) && pcDrives->IsUnderWay(psLift->uiVehicle)) ? 1 : 0;		//Nobody has told them.
-			psSeen->iWrong += ((pcPeople->GetTaskOf(psLift->uiWho) == PTA_BeCarried) && (pcPeople->GetCarrierOf(psLift->uiWho) != psLift->uiDriver)) ? 1 : 0;
+			psSeen->iWrong += ((pcPeople->GetTaskOf(psLift->uiWho) == PTA_BeCarried) && (pcPeople->GetGivenLifts()->GetCarrierOf(psLift->uiWho) != psLift->uiDriver)) ? 1 : 0;
 		}
 		if ((psLift->uiCaller != BEHAVIOUR_NONE) && ((*pauiSeen->Get(psLift->uiWho) & TEST_LIFTS_RUNG) == 0))
 		{
@@ -191,10 +191,10 @@ static void LookAtBeds(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSeen
 		{
 			continue;
 		}
-		for (ui = 0; (ui < pcPeople->NumLifts()) && (pcPeople->GetLift(ui)->uiWho != uiWho); ui++)
+		for (ui = 0; (ui < pcPeople->GetGivenLifts()->NumLifts()) && (pcPeople->GetGivenLifts()->GetLift(ui)->uiWho != uiWho); ui++)
 		{
 		}
-		if (ui == pcPeople->NumLifts())
+		if (ui == pcPeople->GetGivenLifts()->NumLifts())
 		{
 			*pauiSeen->Get(uiWho) &= (uint8)~TEST_LIFTS_WARD;
 			(((pcPeople->GetTaskOf(uiWho) == PTA_LieInWard) || (pcPeople->GetTaskOf(uiWho) == PTA_BeHealed)) ? psSeen->iInBed : psSeen->iGaveUp)++;		//The badly hurt have a healing tank.
@@ -238,9 +238,9 @@ static bool IsLeftWaiting(CCityBehaviour* pcPeople, uint16 uiWho)
 	{
 		return false;
 	}
-	for (ui = 0; ui < pcPeople->NumLifts(); ui++)
+	for (ui = 0; ui < pcPeople->GetGivenLifts()->NumLifts(); ui++)
 	{
-		if (pcPeople->GetLift(ui)->uiWho == uiWho)
+		if (pcPeople->GetGivenLifts()->GetLift(ui)->uiWho == uiWho)
 		{
 			return false;
 		}

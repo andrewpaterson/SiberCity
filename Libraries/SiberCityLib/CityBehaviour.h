@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityVisitors.h"
 #include "CityRegulars.h"
 #include "StationBuskers.h"
+#include "GivenLifts.h"
 #include "CityWalkers.h"
 #include "BusCrews.h"
 #include "CityMoney.h"
@@ -241,24 +242,6 @@ struct SCityQuarrel
 };
 
 
-//Somebody who's to be driven by whoever does that for their work, until they've set off.
-struct SLift
-{
-	SWant		sWant;		//What they're going for.
-	uint32		uiSince;	//Minutes of the city.
-	uint16		uiWho;
-	uint16		uiDriver;
-	uint16		uiVehicle;
-	uint16		uiCaller;	//Who's on their way to a telephone for them, or BEHAVIOUR_NONE once whoever drives knows.
-	SInt32Vec2	sMeet;		//Where in the streets they meet.
-	bool		bFetched;	//It comes to near where they are.
-	bool		bWard;		//Whoever drives an ambulance brings them to a bed on a stretcher.
-	bool		bDriven;	//It has been on its way to them.
-	bool		bMet;		//They're with whoever drives,
-	bool		bGoing;		//and on their way to get in.
-};
-
-
 //Somewhere that corporations pay to be shown.
 struct SBoard
 {
@@ -331,7 +314,7 @@ protected:
 	CCityVisitors					mcVisitors;
 	CCityRegulars					mcRegulars;
 	CStationBuskers					mcBuskers;
-	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
+	CGivenLifts						mcGivenLifts;
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
 	CCityMoney						mcMoney;
@@ -594,6 +577,7 @@ public:
 	CCityFamilies*		GetFamilies(void);
 	CCityFoodOrders*	GetFoodOrders(void);
 	CStolenCars*		GetStolenCars(void);
+	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
 	SFall*				FindFall(uint16 uiWho);
 	uint8				GetInHand(uint16 uiWho) override;
@@ -619,13 +603,10 @@ public:
 	uint16				FindInArea(uint16 uiWho, uint16 uiArea, uint16 uiMinutes);
 	uint16				FindCourierStop(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
-	bool				IsCalledOut(uint16 uiVehicle, uint16 uiDriver);
 	bool				IsChasing(uint16 uiWho);
 	bool				IsSent(uint16 uiWho);
 	bool				IsHurryingTo(uint16 uiWho);
 	bool				IsForHurt(uint16 uiVehicle);
-	bool				HasStretcher(uint16 uiWho);
-	bool				IsCalledFor(uint16 uiDriver);
 	void				CallHelp(uint16 uiWho) override;
 	uint32				GetHurtOneIn(uint16 uiWho) override;
 	uint32				GetOldAgeOneIn(uint16 uiWho) override;
@@ -650,12 +631,6 @@ public:
 	bool				MayComeTo(uint16 uiWho, uint16 uiThem) override;
 	SPlace				GetSpotOf(const SDead* psDead);
 	bool				HasFlowers(const SDead* psDead);
-	uint16				FindCaller(uint16 uiWho);
-	uint16				GetCarrierOf(uint16 uiWho);
-	uint16				GetLiftVehicle(uint16 uiWho);
-	bool				IsTaxiInUse(uint16 uiVehicle, uint16 uiWho);
-	size				NumLifts(void);
-	SLift*				GetLift(size ui);
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -732,6 +707,12 @@ public:
 	uint16				FindShopThief(SPlace sShop, CArrayTemplate<uint16>* pauiProne);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
 	bool				IsDark(void);
+	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
+	uint16				GetHeldIn(uint16 uiWho);
+	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
+	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);
+	void				PutDownHurt(uint16 uiWho, const SWant* psWant);
+	bool				TurnHome(uint16 uiWho);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -780,8 +761,6 @@ protected:
 	bool				IsMedicsPost(uint16 uiPost) override;
 	bool				IsAnyHurtWaiting(void);
 	bool				IsToBeFetched(SHurt* psHurt);
-	bool				PickUpHurt(uint16 uiWho, uint16 uiDriver);
-	void				PutDownHurt(uint16 uiWho, const SWant* psWant);
 	bool				IsCarToSpare(uint16 uiVehicle);
 	uint16				GetCostOf(uint16 uiVehicle);
 	void				LendCars(void);
@@ -855,7 +834,6 @@ protected:
 	int32				GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, int32 iRide);
 	int32				GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide);
 	int32				GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar);
-	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	int32				GetFarForThem(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);
 	bool				IsDueSoon(uint16 uiWho);
@@ -911,11 +889,9 @@ protected:
 	void				PassDoors(void);
 	bool				IsAnswered(uint16 uiWho, uint16 uiUnit);
 	void				GiveUpDoor(uint16 uiWho);
-	bool				TurnHome(uint16 uiWho);
 	void				TellCode(uint16 uiWho);
 	void				TellFriends(void);
 	void				PassHeld(void);
-	uint16				GetHeldIn(uint16 uiWho);
 	bool				SeatHeld(SCase* psCase);
 	void				PassTogether(void);
 	bool				MayJoin(uint16 uiWho);
@@ -1039,28 +1015,8 @@ protected:
 	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
 	bool				IsAtStall(uint16 uiWho);
 	bool				IsHoldingOn(uint16 uiWho) override;
-	bool				FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec2* psDest);
-	bool				IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	uint16				FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar);
-	bool				IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask);
-	void				CallLift(uint16 uiWho, SWant* psWant);
-	bool				IsFareHere(uint16 uiDriver);
 	void				PayFares(void);
 	bool				PayFare(uint16 uiWho, uint16 uiFare);
-	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched = false);
-	SLift*				FindLiftOf(uint16 uiWho);
-	bool				IsAwaitingLift(uint16 uiWho);
-	bool				LiftUp(SLift* psLift);
-	void				LayDown(SLift* psLift, SPlace sPlace);
-	bool				PassStretcher(SLift* psLift);
-	SLift*				FindLiftFor(uint16 uiDriver);
-	SLift*				FindLiftIn(uint16 uiVehicle);
-	bool				FindLiftPlace(uint16 uiWho, SStepAt* psAt);
-	bool				FindFare(uint16 uiWho, SStepAt* psAt);
-	bool				FindFareTo(uint16 uiWho, SStepAt* psAt);
-	bool				GoWithoutLift(SLift* psLift);
-	bool				PassLift(SLift* psLift);
-	void				PassLifts(void);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
@@ -1107,7 +1063,6 @@ protected:
 	int32				GetBesideFar(uint16 uiWho, int32 iBeside);
 	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
 	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
-	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);
 	uint32				FindCallBox(SInt32Vec2 sFrom);
 	void				FindPhone(uint16 uiWho, SStepAt* psAt);

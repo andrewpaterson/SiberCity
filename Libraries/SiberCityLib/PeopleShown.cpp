@@ -294,7 +294,7 @@ void CPeopleShown::AddFallen(SHurt* psHurt)
 	{
 		return;
 	}
-	uiCarrier = mpcPeople->GetCarrierOf(psHurt->uiWho);
+	uiCarrier = mpcPeople->GetGivenLifts()->GetCarrierOf(psHurt->uiWho);
 	if (uiCarrier == BEHAVIOUR_NONE)
 	{
 		AddBlood(mpcPeople->GetPlace(psHurt->uiWho), psHurt->uiBy);
@@ -360,7 +360,7 @@ void CPeopleShown::FindFallen(void)
 		{
 			break;		//Those before went before that.
 		}
-		if (!mpcPeople->IsDead(psDead->uiWho) || (mpcPeople->GetCarrierOf(psDead->uiWho) != BEHAVIOUR_NONE))
+		if (!mpcPeople->IsDead(psDead->uiWho) || (mpcPeople->GetGivenLifts()->GetCarrierOf(psDead->uiWho) != BEHAVIOUR_NONE))
 		{
 			AddBlood(psDead->sPlace, psDead->uiBy);
 		}
@@ -1013,7 +1013,7 @@ bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
 // Whether they've a stretcher before them, and it isn't in what it came in.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->HasStretcher(uiWho) && !mpcWalkers->IsStowed(uiWho); }
+bool CPeopleShown::IsPushing(uint16 uiWho) { return mpcPeople->GetGivenLifts()->HasStretcher(uiWho) && !mpcWalkers->IsStowed(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1200,9 +1200,9 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	{
 		return true;
 	}
-	if (mpcPeople->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
+	if (mpcPeople->GetGivenLifts()->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
 	{
-		return ShowOnStretcher(mpcPeople->GetCarrierOf(uiWho), psDest);
+		return ShowOnStretcher(mpcPeople->GetGivenLifts()->GetCarrierOf(uiWho), psDest);
 	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
@@ -1329,7 +1329,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 {
-	if (mpcPeople->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
+	if (mpcPeople->GetGivenLifts()->GetCarrierOf(uiWho) != BEHAVIOUR_NONE)
 	{
 		return FindShown(uiWho, psDest);
 	}
