@@ -65,7 +65,7 @@ static void TestStallPlaces(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		for (uiSpot = psArea->uiFirstSpot + 2; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
 		{
 			psSpot = pcHomes->GetSpot(uiSpot);
-			iWrong += ((psSpot->uiTask != PTA_EatAtStall) || (psSpot->uiOffer == ITEM_NONE) || !pcPeople->GetParts()->pcPaths->CanStand(GetPlaceFine(psSpot->sPlace))) ? 1 : 0;
+			iWrong += ((psSpot->uiTask != PTA_EatAtStall) || (psSpot->uiOffer == ITEM_NONE) || !pcPeople->GetParts()->pcPaths->GetRoom()->CanStand(GetPlaceFine(psSpot->sPlace))) ? 1 : 0;
 			iWrong += (abs(psSpot->sBody.x - psServes->sBody.x) + abs(psSpot->sBody.y - psServes->sBody.y) > 3 * PATTERN_SIZE * WALK_UNITS) ? 1 : 0;
 		}
 	}

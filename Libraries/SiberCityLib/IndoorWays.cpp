@@ -193,7 +193,7 @@ int32 CIndoorWays::GetFloorHeight(SInt32Vec2 sFine, int32 iStorey)
 	sCell.Init(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT);
 	if ((iStorey == 0) && (mpcRooms->GetKind(sCell.x, sCell.y, 0) == RK_None))
 	{
-		return mpcPaths->GetSurface(sFine.x, sFine.y);
+		return mpcPaths->GetRoom()->GetSurface(sFine.x, sFine.y);
 	}
 	return (mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey) + PROP_FOOT) * WALK_UNITS;
 }

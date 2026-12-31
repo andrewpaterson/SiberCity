@@ -24,28 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 #include "CityLayout.h"
 #include "CityThreads.h"
-
-
-#define FOOT_FAR_NONE	0xffff
-#define FOOT_MEASURES	64		//Places that how far it is from is kept for.
-#define FOOT_WITHINS	8192	//Answers to whether somewhere's near enough that are kept.
-
-
-//How far it is on foot from one game cell to every other.
-struct SFootMeasure
-{
-	CArrayTemplate<uint16>	auiFar;		//Game cells, FOOT_FAR_NONE where there's no way.
-	SInt32Vec2				sFrom;
-	uint32					uiUsed;		//When it last was, 0 if nothing's been measured.
-};
-
-
-//Which of a pattern's eight layers have anything solid in them, a bit for each, and which are solid all over.
-struct SSolidLayers
-{
-	uint8	uiAny;
-	uint8	uiAll;
-};
+#include "FootRoom.h"
+#include "FootMeasures.h"
 
 
 #define WAY_COSTS		25	//What a step may add to a way's length, from nothing to 24 of these:
@@ -64,8 +44,8 @@ struct SFootSearch
 };
 
 
-//Where people can walk in a city: its pavements, its alleys and its crossings.
-//Several of the city's threads may ask FindWay and IsWithin at once, and anything that only reads.
+//Where people can walk in a city, its pavements, its alleys and its crossings, and the ways over them.  Its parts are the room that there is to stand (CFootRoom),
+//and how far it is (CFootMeasures).  Several of the city's threads may ask FindWay at once, and anything that only reads.
 class CFootPaths
 {
 protected:
@@ -75,80 +55,49 @@ protected:
 	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
 	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to, and then for each corner.
 	SFootSearch					masSearches[CITY_THREADS_MOST];	//By GetCityThread.
-	CArrayTemplate<SFootMeasure>	masMeasures;	//FOOT_MEASURES of them, the last that were asked for.
-	SFootMeasure*				mpsMeasured;	//The one that GetMeasured is of.
-	uint32						muiMeasured;	//How many times any was asked for.
-	CArrayTemplate<uint64>		mauiWithin;		//FOOT_WITHINS answers with what was asked (GetWithinAsked), each where its hash puts it, over whichever was there.
-	CArrayTemplate<uint8>		mauiKept;		//Whether what's in the next two is known for each game cell: only for those that people walk and vehicles drive on.
-	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of it that there's room for someone in.
-	CArrayTemplate<uint8>		mauiBays;		//For each game cell, the ECitySide of the kerb that a scooter stands by in it, and CS_Max if none does.
-	CArrayTemplate<SSolidLayers>	masLayers;	//Each of the grid's patterns', only while it's being made.
-	CArrayTemplate<int32>		maiHigh;		//Its surface, or SURFACE_VARIES if it isn't the same all over.
 	CArrayTemplate<uint8>		mauiTrouble;	//What each game cell's known for,
 	CArrayTemplate<uint8>		mauiMarked;		//and how many troubles there are by it now.
+	CFootRoom					mcRoom;
+	CFootMeasures				mcMeasures;
 
 public:
-	void		Init(void);
-	void		Kill(void);
+	void			Init(void);
+	void			Kill(void);
 
-	void		Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pcThreads = NULL);
-	size		DropCutOff(void);
+	void			Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pcThreads = NULL);
+	size			DropCutOff(void);
 
-	bool		IsWalkable(int32 x, int32 y);
-	bool		IsYard(int32 x, int32 y);
-	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
-	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
-	void		SetTrouble(int32 x, int32 y, uint8 uiTrouble);
-	void		MarkTrouble(SInt32Vec2 sCell, bool bMark);
-	void		UnmarkTroubles(void);
-	bool		IsMarked(SInt32Vec2 sCell);
-	bool		IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	size		Reach(SInt32Vec2 sFrom);
-	bool		IsReached(int32 x, int32 y);
-	void		Measure(SInt32Vec2 sFrom);
-	void		Measure(CArrayTemplate<SInt32Vec2>* pasFrom, size uiFrom);
-	uint16		GetMeasured(SInt32Vec2 sTo);
-	bool		IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells);
-	int32		GetSurface(int32 iFineX, int32 iFineY);
-	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
-	bool		CanStand(SInt32Vec2 sFine);
-	bool		IsRoad(int32 x, int32 y);
-	bool		CanStandInRoad(SInt32Vec2 sFine);
-	bool		CanStandInPrison(SInt32Vec2 sFine);
-	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool			IsWalkable(int32 x, int32 y);
+	bool			IsYard(int32 x, int32 y);
+	bool			CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
+	bool			IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+
+	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
+
+	size			Reach(SInt32Vec2 sFrom);
+	bool			IsReached(int32 x, int32 y);
+
+	void			SetTrouble(int32 x, int32 y, uint8 uiTrouble);
+	void			MarkTrouble(SInt32Vec2 sCell, bool bMark);
+	void			UnmarkTroubles(void);
+	bool			IsMarked(SInt32Vec2 sCell);
+
+	CCityLayout*	GetLayout(void);
+	CCityGrid*		GetGrid(void);
+	SInt32Vec2*		GetSize(void);
+	size			GetIndex(int32 x, int32 y) const;
+	const uint8*	GetSteps(void);
+	SFootSearch*	GetSearch(void);
+	CFootRoom*		GetRoom(void);
+	CFootMeasures*	GetMeasures(void);
 
 protected:
-	size		GetIndex(int32 x, int32 y) const;
-	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns);
-	bool		SearchWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iMost);
-	bool		IsShunned(size uiCell, uint8 uiShuns);
-	bool		CanCutCorner(int32 x, int32 y, int32 iCorner);
-	int32		FindSurface(int32 iFineX, int32 iFineY);
-	int32		FindHigh(int32 x, int32 y);
-	bool		IsClear(int32 iFineX, int32 iFineY);
-	void		FindBays(void);
-	bool		IsInBay(int32 iFineX, int32 iFineY);
-	bool		HasRoom(int32 iFineX, int32 iFineY);
-	bool		HasSpot(int32 x, int32 y);
-	bool		IsOpen(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iHigh);
-	bool		IsStretchOpen(SInt32Vec2 sOne, SInt32Vec2 sOther, bool bAcross, int32 iHigh);
-	void		FindLayers(void);
-	bool		IsLayerEven(int32 x, int32 y, int32 iFineZ, bool* pbSolid);
-	bool		IsAir(int32 x, int32 y, int32 iFineZ, int32 iHigh);
-	void		FindRoom(int32 y);
-	uint64		FindRoomOnLevel(int32 x, int32 y, int32 iHigh);
-	static void	ShareRoom(void* pvPaths, size uiFrom, size uiEnd);
-	SFootSearch*	GetSearch(void);
 	void		FindSteps(void);
 	void		FindCorners(void);
-	void		ForgetMeasures(void);
-	void		ForgetWithin(void);
-	uint64		GetWithinAsked(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells) const;
-	SFootMeasure*	FindMeasure(SInt32Vec2 sFrom);
-	SFootMeasure*	TakeMeasure(SInt32Vec2 sFrom);
-	void		MeasureTogether(CArrayTemplate<SFootMeasure*>* papsMeasures);
-	void		FillMeasure(SFootMeasure* psMeasure, uint32* puiReached) const;
-	static void	RunMeasureJob(void* pvJob);
+	bool		CanCutCorner(int32 x, int32 y, int32 iCorner);
+
+	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns);
+	bool		IsShunned(size uiCell, uint8 uiShuns);
 };
 
 

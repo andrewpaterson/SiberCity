@@ -182,7 +182,7 @@ void CFoundingServices::AddArmoured(void)
 	for (uiStation = FindLargestStation(&auiOfficers); (iVans > 0) && (uiStation != BEHAVIOUR_NONE); uiStation = FindLargestStation(&auiOfficers))
 	{
 		puiLeft = auiOfficers.Get(uiStation);
-		if (mpcPeople->GetVehicles()->MakeArmoured(mpcPeople->GetParts()->pcHomes, uiStation))
+		if (mpcFounding->GetVehicles()->MakeArmoured(mpcPeople->GetParts()->pcHomes, uiStation))
 		{
 			iVans--;
 			*puiLeft = (uint16)Greater(*puiLeft - OFFICERS_A_VAN, 0);		//Whichever has the most left has the next.
@@ -237,7 +237,7 @@ void CFoundingServices::AddDrivers(void)
 
 	asFree.Init();
 	mpcFounding->GetWork()->FindJobless(&asFree);
-	mpcPeople->GetVehicles()->MakeWork(mpcPeople->GetParts()->pcHomes, mpcPeople->GetSeed());
+	mpcFounding->GetVehicles()->MakeWork(mpcPeople->GetParts()->pcHomes, mpcPeople->GetSeed());
 	AddArmoured();
 	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
@@ -818,7 +818,7 @@ SInt32Vec2 CFoundingServices::FindRankSpot(SInt32Vec2 sFoot, CArrayTemplate<SInt
 		{
 			for (sCell.x = sFoot.x - iFar; sCell.x <= sFoot.x + iFar; sCell.x++)
 			{
-				bTaken = !mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) || !mpcPeople->GetParts()->pcPaths->IsWithin(sFoot, sCell, 2 * RANK_BESIDE);
+				bTaken = !mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFoot, sCell, 2 * RANK_BESIDE);
 				for (ui = 0; (ui < pasRanks->NumElements()) && !bTaken; ui++)
 				{
 					bTaken = (pasRanks->Get(ui)->x == sCell.x) && (pasRanks->Get(ui)->y == sCell.y);
@@ -869,7 +869,7 @@ void CFoundingServices::AddTaxis(void)
 		uiKept = ((uiHousehold != BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->GetOf(uiHousehold) == BEHAVIOUR_NONE)) ? mpcPeople->GetVehicles()->FindPlace(asFree.Get(uiAt)->sHome, TAXI_KEPT_FAR) : (uint16)BEHAVIOUR_NONE;
 		if ((uiKept != BEHAVIOUR_NONE) && FindTaxiRank(uiKept, asFree.Get(uiAt)->sHome, &asRanks, &sRank))
 		{
-			uiVehicle = mpcPeople->GetVehicles()->AddTaxi(uiKept, uiHousehold);
+			uiVehicle = mpcFounding->GetVehicles()->AddTaxi(uiKept, uiHousehold);
 			sCell = FindRankSpot(GetPlaceCell(sRank), &asRanks);
 			sRank = GetStreetPlace(sCell);
 			asRanks.Add(&sCell);

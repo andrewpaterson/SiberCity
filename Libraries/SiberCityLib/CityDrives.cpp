@@ -157,7 +157,7 @@ uint16 CCityDrives::GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	if (((uiTask == PTA_SellCar) && ((uiVehicle != mpcPeople->GetCars()->GetToSell(uiHousehold)) || !mpcPeople->GetCars()->IsToDealer(uiWho, sTo))) || ((uiTask == PTA_BuyCar) && (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) == BEHAVIOUR_NONE)) || ((uiTask == PTA_FetchCar) && mpcPeople->IsCarToFetch(uiHousehold)))
+	if (((uiTask == PTA_SellCar) && ((uiVehicle != mpcPeople->GetCars()->GetToSell(uiHousehold)) || !mpcPeople->GetCars()->IsToDealer(uiWho, sTo))) || ((uiTask == PTA_BuyCar) && (mpcVehicles->GetSales()->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) == BEHAVIOUR_NONE)) || ((uiTask == PTA_FetchCar) && mpcPeople->IsCarToFetch(uiHousehold)))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -482,7 +482,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
 	{
 		uiDealer = mpcPeople->GetCars()->GetDealerFor(uiWho);
-		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
+		return (mpcVehicles->GetSales()->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->GetSales()->FindPlace(uiDealer, mpcVehicles->Get(uiVehicle)->uiKind) : (uint16)BEHAVIOUR_NONE;
 	}
 	if (mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, uiWho))
 	{
@@ -518,7 +518,7 @@ uint16 CCityDrives::FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWa
 	auiTo[2] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FETCHED, false);
 	for (i = 0; i < 3; i++)
 	{
-		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(auiTo[i])->sCell, sTo, iWalk) : mpcWays->GetFeet()->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
+		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(auiTo[i])->sCell, sTo, iWalk) : mpcWays->GetFeet()->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
 		{
 			return auiTo[i];
 		}
@@ -623,7 +623,7 @@ bool CCityDrives::HasPlaceNear(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 	uint16	uiTo;
 
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	return (uiTo != BEHAVIOUR_NONE) && mpcWays->IsReached(uiTo) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk);
+	return (uiTo != BEHAVIOUR_NONE) && mpcWays->IsReached(uiTo) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk);
 }
 
 
@@ -639,7 +639,7 @@ int32 CCityDrives::GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 	uint16	uiFrom;
 
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
+	if ((uiTo == BEHAVIOUR_NONE) || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, iWalk) || !IsWayThereAndBack(uiVehicle, uiTo))
 	{
 		return INT32_MAX;
 	}

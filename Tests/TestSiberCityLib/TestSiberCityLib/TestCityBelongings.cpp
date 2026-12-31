@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/FoundingVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/SubjectCard.h"
 #include "TestCityHelpers.h"

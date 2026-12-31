@@ -731,7 +731,7 @@ SInt32Vec2 CCityFights::GetApart(int32 iAngle, int32 iFar)
 // Not on a crossing, nor where something's parked.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityFights::IsInRoad(SInt32Vec2 sFeet) { return (sFeet.x >= 0) && (sFeet.y >= 0) && mpcPaths->IsRoad(sFeet.x / TRAFFIC_CELL, sFeet.y / TRAFFIC_CELL); }
+bool CCityFights::IsInRoad(SInt32Vec2 sFeet) { return (sFeet.x >= 0) && (sFeet.y >= 0) && mpcPaths->GetRoom()->IsRoad(sFeet.x / TRAFFIC_CELL, sFeet.y / TRAFFIC_CELL); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -754,7 +754,7 @@ bool CCityFights::CanBeAt(SCityFight* psFight, SInt32Vec2 sFeet)
 	{
 		return true;
 	}
-	return (psFight->uiRoad != FR_Never) && IsInRoad(sFeet) && mpcPaths->CanStandInRoad(sFine);
+	return (psFight->uiRoad != FR_Never) && IsInRoad(sFeet) && mpcPaths->GetRoom()->CanStandInRoad(sFine);
 }
 
 
@@ -790,7 +790,7 @@ bool CCityFights::CanComeBy(SCityFight* psFight, SInt32Vec2 sFeet)
 		return false;
 	}
 	sFine.Init(sFeet.x / WALK_UNITS, sFeet.y / WALK_UNITS);
-	return mpcPaths->CanStand(sFine) || (mpcPaths->CanStandInRoad(sFine) && (IsInRoad(psFight->asWho[0].sFeet) || IsInRoad(psFight->asWho[1].sFeet)));
+	return mpcPaths->GetRoom()->CanStand(sFine) || (mpcPaths->GetRoom()->CanStandInRoad(sFine) && (IsInRoad(psFight->asWho[0].sFeet) || IsInRoad(psFight->asWho[1].sFeet)));
 }
 
 

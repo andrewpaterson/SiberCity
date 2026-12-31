@@ -147,7 +147,7 @@ bool CCityGaits::FindJogHome(uint16 uiWho, SPlace* psVia)
 	for (i = 0; i < JOG_TRIES; i++)
 	{
 		sCell = mpcPeople->GetOutdoors()->GetAnyNear(sHome, JOG_FAR);
-		if ((GetCellsApart(sCell, sHome) >= JOG_NEAR) && (GetCellsApart(sCell, sTurn) >= JOG_NEAR) && mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sCell, JOG_WAY))
+		if ((GetCellsApart(sCell, sHome) >= JOG_NEAR) && (GetCellsApart(sCell, sTurn) >= JOG_NEAR) && mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, sCell, JOG_WAY))
 		{
 			*psVia = GetStreetPlace(sCell);
 			return true;

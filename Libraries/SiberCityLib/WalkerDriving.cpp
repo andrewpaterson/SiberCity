@@ -99,7 +99,7 @@ void CWalkerDriving::Start(SCityWalker* psWalker)
 {
 	if (!mpcWalkers->IsOnFoot(psWalker))
 	{
-		psWalker->sPlace = mpcWalkers->GetPaths()->GetSpot(GetPlaceCell(psWalker->GetLeg()->sFrom), psWalker->sKeep);
+		psWalker->sPlace = mpcWalkers->GetPaths()->GetRoom()->GetSpot(GetPlaceCell(psWalker->GetLeg()->sFrom), psWalker->sKeep);
 	}
 	mpcWalkers->Settle(psWalker);
 	psWalker->uiLeg = WK_ToVehicle;

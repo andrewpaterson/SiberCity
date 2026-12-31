@@ -150,7 +150,7 @@ bool CCityWork::MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJob
 	bPost = psWork->uiPost != BEHAVIOUR_NONE;
 	sWork = bPost ? Get(psWork->uiPost)->sPlace : mpcPeople->GetSpot(psWork->sOpening.uiSpot)->sPlace;
 	iWages = (int32)(bPost ? Get(psWork->uiPost)->uiWage : GetWorkKind(psWork->sOpening.uiKind)->uiWageLeast) * WORK_DAYS;
-	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sWork));
+	mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sWork));
 	uiChance = HashMix32(mpcPeople->GetSeed() * 7 + sWork.uiHigh * 65599u + sWork.uiLow + mpcPeople->GetDay() * 31u);
 	for (i = 0; i < Lesser(MOVED_TRIES, (int32)pauiJobless->NumElements()); i++)
 	{

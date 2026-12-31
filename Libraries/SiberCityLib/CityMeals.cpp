@@ -157,7 +157,7 @@ uint32 CCityMeals::FindStall(uint16 uiWho, int32 iFarMost)
 	{
 		return uiNearest;
 	}
-	return mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, GetPlaceCell(mpcPeople->GetOffers()->Get(uiNearest)->sPlace), iFarMost) ? uiNearest : ITEM_NONE;
+	return mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFrom, GetPlaceCell(mpcPeople->GetOffers()->Get(uiNearest)->sPlace), iFarMost) ? uiNearest : ITEM_NONE;
 }
 
 
@@ -236,7 +236,7 @@ uint32 CCityMeals::FindStreetMachine(uint16 uiWho)
 	{
 		return psSpot->uiOffer;
 	}
-	return mpcPeople->GetParts()->pcPaths->IsWithin(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)), GetPlaceCell(psSpot->sPlace), MACHINE_FAR) ? psSpot->uiOffer : ITEM_NONE;
+	return mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho)), GetPlaceCell(psSpot->sPlace), MACHINE_FAR) ? psSpot->uiOffer : ITEM_NONE;
 }
 
 

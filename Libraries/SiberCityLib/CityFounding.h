@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FoundingGangs.h"
 #include "FoundingWork.h"
 #include "FoundingServices.h"
+#include "FoundingVehicles.h"
 
 
 //Puts the first people in a city: their homes, work, schools, ties and belongings, and has them in the middle of a day.  It's
@@ -38,6 +39,7 @@ protected:
 	CFoundingGangs		mcGangs;
 	CFoundingWork		mcWork;
 	CFoundingServices	mcServices;
+	CFoundingVehicles	mcVehicles;
 
 public:
 	void				Init(CCityBehaviour* pcPeople);
@@ -50,6 +52,7 @@ public:
 	CFoundingGangs*		GetGangs(void);
 	CFoundingWork*		GetWork(void);
 	CFoundingServices*	GetServices(void);
+	CFoundingVehicles*	GetVehicles(void);
 
 protected:
 	void		MeasureEveryWay(void);

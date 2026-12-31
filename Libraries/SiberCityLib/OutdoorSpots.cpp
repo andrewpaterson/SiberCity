@@ -310,7 +310,7 @@ void COutdoorSpots::AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKin
 		}
 		else
 		{
-			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcPaths->GetSurface(sStand.x, sStand.y));
+			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcPaths->GetRoom()->GetSurface(sStand.x, sStand.y));
 		}
 		pasDest->Add(&sSpot);
 		uiEats++;
@@ -391,7 +391,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 			}
 			else
 			{
-				sSpot.sBody = GetFineMiddle(sStand, mpcPaths->GetSurface(sStand.x, sStand.y));
+				sSpot.sBody = GetFineMiddle(sStand, mpcPaths->GetRoom()->GetSurface(sStand.x, sStand.y));
 			}
 			pasDest->Add(&sSpot);
 		}
@@ -413,7 +413,7 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 	for (i = 0; i <= THING_REACH; i++)
 	{
 		psDest->Init(sNear.x + sStep.x * i, sNear.y + sStep.y * i);
-		if (bPrison ? mpcPaths->CanStandInPrison(*psDest) : mpcPaths->CanStand(*psDest))
+		if (bPrison ? mpcPaths->GetRoom()->CanStandInPrison(*psDest) : mpcPaths->GetRoom()->CanStand(*psDest))
 		{
 			return true;
 		}

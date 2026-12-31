@@ -193,7 +193,7 @@ int32 CCityWayTimes::GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo,
 //////////////////////////////////////////////////////////////////////////
 void CCityWayTimes::SetFromHome(uint16 uiWho)
 {
-	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetHomeCell(uiWho));
+	mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(mpcPeople->GetHomeCell(uiWho));
 	miRideMost = MINUTES_IN_DAY;
 	mbFromHome = true;
 }
@@ -222,7 +222,7 @@ int32 CCityWayTimes::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
 int32 CCityWayTimes::GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide)
 {
 	iRide = (iRide <= miRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX;
-	return GetFarByCar(uiWho, sHome, sTo, GetFarOrRide(uiWho, (int32)mpcPeople->GetParts()->pcPaths->GetMeasured(sTo) * PATTERN_SIZE, iRide)) / PATTERN_SIZE;
+	return GetFarByCar(uiWho, sHome, sTo, GetFarOrRide(uiWho, (int32)mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(sTo) * PATTERN_SIZE, iRide)) / PATTERN_SIZE;
 }
 
 
@@ -255,7 +255,7 @@ uint16 CCityWayTimes::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		iFar = WAY_ROUND_INDOORS(GetFarToDoor(sFrom) + GetFarToDoor(sTo));
 		if (mbFromHome)
 		{
-			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
+			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(sOther) * PATTERN_SIZE));
 		}
 		else
 		{
@@ -296,7 +296,7 @@ uint16 CCityWayTimes::GetMeasured(uint16 uiWho, SPlace sPlace, int32 iFarThere)
 {
 	int32	iFar;
 
-	iFar = WAY_ROUND_INDOORS(GetFarToDoor(sPlace) + iFarThere) + WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPlace)) * PATTERN_SIZE);
+	iFar = WAY_ROUND_INDOORS(GetFarToDoor(sPlace) + iFarThere) + WAY_WAITING(mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPlace)) * PATTERN_SIZE);
 	iFar = iFar * WALK_UNITS / (mpcPeople->GetWalkers()->Get(uiWho)->uiPace * TICKS_IN_MINUTE);
 	return (uint16)Greater(Lesser(iFar, FAR_MOST), 1);
 }
@@ -317,7 +317,7 @@ void CCityWayTimes::MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLonge
 
 	sPost = mpcPeople->GetWork()->GetOf(uiWho)->sPlace;
 	iFarThere = GetFarToDoor(sPost);
-	mpcPeople->GetParts()->pcPaths->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPost));
+	mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(sPost));
 	for (ui = 0; ui < pauiLongest->NumElements(); ui++)
 	{
 		if ((*pauiLongest->Get(ui) != BEHAVIOUR_NONE) && mpcPeople->FindDwellingPlace(ui, &sPlace))

@@ -122,7 +122,7 @@ static bool IsWithinItself(CFootPaths* pcPaths, int32 iCell)
 	SInt32Vec2	sCell;
 
 	sCell.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
-	return pcPaths->IsWithin(sCell, sCell, 0) == pcPaths->IsWalkable(sCell.x, sCell.y);
+	return pcPaths->GetMeasures()->IsWithin(sCell, sCell, 0) == pcPaths->IsWalkable(sCell.x, sCell.y);
 }
 
 
@@ -381,11 +381,11 @@ void TestFootPathsWays(void)
 		{
 			sTo.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
 			iSteps = *aiSteps.Get(iCell);
-			iWrong += (cPaths.IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
-			iWrong += cPaths.IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
+			iWrong += (cPaths.GetMeasures()->IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
+			iWrong += cPaths.GetMeasures()->IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
 			//Again, from what's kept.
-			iWrong += (cPaths.IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
-			iWrong += cPaths.IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
+			iWrong += (cPaths.GetMeasures()->IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
+			iWrong += cPaths.GetMeasures()->IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
 			iRound += (iSteps > GetCellsApart(sFrom, sTo)) ? 1 : 0;
 			if (cPaths.FindWay(&asWay, sFrom, sTo) != (iSteps >= 0))
 			{
@@ -456,7 +456,7 @@ void TestFootPathsSpots(void)
 				continue;
 			}
 			sKeep.Init(2 + sCell.x % 4, 2 + sCell.y % 4);
-			sSpot = cPaths.GetSpot(sCell, sKeep);
+			sSpot = cPaths.GetRoom()->GetSpot(sCell, sKeep);
 			x = sSpot.x / WALK_UNITS;
 			y = sSpot.y / WALK_UNITS;
 			iOutside += ((x / PATTERN_SIZE != sCell.x) || (y / PATTERN_SIZE != sCell.y)) ? 1 : 0;
@@ -542,8 +542,8 @@ void TestSimulationDay(void)
 			{
 				iWalking++;
 				bOnStreet = pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS));
-				bOnStreet = bOnStreet || pSimulation->GetPaths()->CanStand(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS));		//They've stepped aside.
-				bOnStreet = bOnStreet || (pcWalkers->GetRoadside()->IsRunning(uiWho) && pSimulation->GetPaths()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));		//Straight over a road.
+				bOnStreet = bOnStreet || pSimulation->GetPaths()->GetRoom()->CanStand(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS));		//They've stepped aside.
+				bOnStreet = bOnStreet || (pcWalkers->GetRoadside()->IsRunning(uiWho) && pSimulation->GetPaths()->GetRoom()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));		//Straight over a road.
 				iOffStreet += bOnStreet ? 0 : 1;
 				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > iPace) || (abs(psWalker->sPlace.y - psBefore->y) > iPace)) ? 1 : 0;
 			}
@@ -1213,7 +1213,7 @@ void TestAreaMovers(void)
 					continue;		//There's a glass lift, which is always drawn.
 				}
 				KeepColours(pArea->GetImage(), &auiBefore);
-				psPerson->sPlace = cPaths.GetSpot(sCell, sKeep);
+				psPerson->sPlace = cPaths.GetRoom()->GetSpot(sCell, sKeep);
 				sFeet = GetMoverPlace(pArea, psPerson->sPlace);
 				AssertTrue((abs(sFeet.x - 80) <= CELL_HALF_WIDTH) && (abs(sFeet.y - 80) <= 2 * CELL_HALF_HEIGHT));
 				DrawMovers(pArea, &cMovers, &pSimulation);

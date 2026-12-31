@@ -42,7 +42,7 @@ struct STestShare
 
 
 //With what's looked at to fill in what it keeps.
-class CTestFootPaths : public CFootPaths
+class CTestFootRoom : public CFootRoom
 {
 public:
 	int32	CountWrong(void);
@@ -147,16 +147,16 @@ static void TestSharedOnce(int32 iThreads)
 // Where what it says of how high the ground is, and of where there's room, isn't what's found by looking.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CTestFootPaths::CountWrong(void)
+int32 CTestFootRoom::CountWrong(void)
 {
 	int32	iWrong;
 	int32	x;
 	int32	y;
 
 	iWrong = 0;
-	for (y = -1; y <= msSize.y * PATTERN_SIZE; y++)
+	for (y = -1; y <= mpcPaths->GetSize()->y * PATTERN_SIZE; y++)
 	{
-		for (x = -1; x <= msSize.x * PATTERN_SIZE; x++)
+		for (x = -1; x <= mpcPaths->GetSize()->x * PATTERN_SIZE; x++)
 		{
 			iWrong += ((GetSurface(x, y) == FindSurface(x, y)) && (HasRoom(x, y) == IsClear(x, y))) ? 0 : 1;
 		}
@@ -174,18 +174,26 @@ int32 CTestFootPaths::CountWrong(void)
 static void TestRoomKept(void)
 {
 	CCity			cCity;
-	CTestFootPaths	cPaths;
+	CFootPaths		cPaths;
+	CTestFootRoom	cRoom;
 	CCityThreads	cThreads;
 
 	cCity.Init();
 	MakeCity(&cCity, 2, 160, 160);
 	cPaths.Init();
 	cPaths.Make(cCity.GetLayout(), cCity.GetGrid());
-	AssertInt(0, cPaths.CountWrong());
+	cRoom.Init(&cPaths);
+	cRoom.Make();
+	cRoom.Fill(NULL);
+	AssertInt(0, cRoom.CountWrong());
+	cRoom.Kill();
 	cThreads.Init(4);
-	cPaths.Make(cCity.GetLayout(), cCity.GetGrid(), &cThreads);
+	cRoom.Init(&cPaths);
+	cRoom.Make();
+	cRoom.Fill(&cThreads);
 	cThreads.Kill();
-	AssertInt(0, cPaths.CountWrong());
+	AssertInt(0, cRoom.CountWrong());
+	cRoom.Kill();
 	cPaths.Kill();
 	cCity.Kill();
 }

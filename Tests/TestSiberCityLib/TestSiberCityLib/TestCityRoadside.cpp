@@ -151,7 +151,7 @@ static bool FindRoadside(STestRoadside* psCity, SInt32Vec2* psFrom)
 				bClear = true;
 				for (i = 0; bClear && (i < ROADSIDE_LONG); i++)
 				{
-					bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && !psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(psFrom->x + i, psFrom->y)) && psCity->cPaths.IsRoad(psFrom->x + i, psFrom->y + iSide);
+					bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && !psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(psFrom->x + i, psFrom->y)) && psCity->cPaths.GetRoom()->IsRoad(psFrom->x + i, psFrom->y + iSide);
 				}
 				if (bClear)
 				{
@@ -411,7 +411,7 @@ static void TestCuttingAcross(STestRoadside* psCity)
 	{
 		for (x = 4 + y % 11; (x < ROADSIDE_SIZE - 4) && (iTried < ROADSIDE_CUTS); x += 11)
 		{
-			for (iWide = 0; (iWide <= 8) && psCity->cPaths.IsRoad(x, y + 1 + iWide); iWide++)
+			for (iWide = 0; (iWide <= 8) && psCity->cPaths.GetRoom()->IsRoad(x, y + 1 + iWide); iWide++)
 			{
 			}
 			if ((iWide < 2) || (iWide > 8) || !psCity->cPaths.IsWalkable(x, y) || !psCity->cPaths.IsWalkable(x, y + 1 + iWide) || psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(x, y)) || psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(x, y + 1 + iWide)))
@@ -444,7 +444,7 @@ static void TestCuttingAcross(STestRoadside* psCity)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsOnRoad(CCitySimulation* pcSimulation, SInt32Vec2 sCell) { return pcSimulation->GetTraffic()->GetNetwork()->IsOnCrossing(sCell) || pcSimulation->GetPaths()->IsRoad(sCell.x, sCell.y); }
+static bool IsOnRoad(CCitySimulation* pcSimulation, SInt32Vec2 sCell) { return pcSimulation->GetTraffic()->GetNetwork()->IsOnCrossing(sCell) || pcSimulation->GetPaths()->GetRoom()->IsRoad(sCell.x, sCell.y); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -461,7 +461,7 @@ static EWayKerb FindKerbAhead(CCitySimulation* pcSimulation, SCityWalker* psWalk
 		return WB_None;
 	}
 	sNext = *psWalker->asWay.Get(psWalker->uiStep + 1);
-	return !IsOnRoad(pcSimulation, sNext) ? WB_None : (pcSimulation->GetPaths()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing);
+	return !IsOnRoad(pcSimulation, sNext) ? WB_None : (pcSimulation->GetPaths()->GetRoom()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing);
 }
 
 
@@ -476,7 +476,7 @@ static bool IsWellInRoad(CFootPaths* pcPaths, SInt32Vec3 sPlace)
 
 	for (i = 0; i < 4; i++)
 	{
-		if (!pcPaths->IsRoad((sPlace.x + (((i & 1) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL, (sPlace.y + (((i & 2) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL))
+		if (!pcPaths->GetRoom()->IsRoad((sPlace.x + (((i & 1) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL, (sPlace.y + (((i & 2) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL))
 		{
 			return false;
 		}

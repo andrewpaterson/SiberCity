@@ -1247,7 +1247,7 @@ int32 CCityTraffic::GetRoadHeight(SInt32Vec2 sPlace)
 	{
 		return (GROUND_LOWEST + 1) * WALK_UNITS + GetSlipClimb(psLot, sPlace.x, sPlace.y, TRAFFIC_CELL) / PATTERN_SIZE;
 	}
-	return mpcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS);
+	return mpcPaths->GetRoom()->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS);
 }
 
 
@@ -1270,7 +1270,7 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 	{
 		sPlace = mcPeople.GetPlaceAhead(psVehicle, 0, 0, &sHeading);
 		psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
-		psVehicle->sPlace.Init(sPlace.x, sPlace.y, mpcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS));
+		psVehicle->sPlace.Init(sPlace.x, sPlace.y, mpcPaths->GetRoom()->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS));
 		psTrip = mcTrips.GetOf(psVehicle);
 		uiLane = mcTrips.GetDriveWays()->GetEnd((psTrip->uiState == TS_ComingOut) ? psTrip->uiFrom : psTrip->uiTo)->uiLane;
 		if ((uiLane != CITY_NONE) && IsStraight(psVehicle, uiLane))

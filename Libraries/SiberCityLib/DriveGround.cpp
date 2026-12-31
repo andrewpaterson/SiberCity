@@ -85,7 +85,7 @@ bool CDriveGround::IsPavement(SInt32Vec2 sCell) { return mpcWays->GetCity()->Get
 //////////////////////////////////////////////////////////////////////////
 bool CDriveGround::HasThing(int32 iFineX, int32 iFineY)
 {
-	return mpcWays->GetCity()->GetGrid()->HasSolid(iFineX, iFineY, (mpcWays->GetPaths()->GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS + 1, DRIVE_HIGH);
+	return mpcWays->GetCity()->GetGrid()->HasSolid(iFineX, iFineY, (mpcWays->GetPaths()->GetRoom()->GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS + 1, DRIVE_HIGH);
 }
 
 

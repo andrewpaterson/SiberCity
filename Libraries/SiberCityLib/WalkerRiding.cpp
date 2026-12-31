@@ -113,7 +113,7 @@ void CWalkerRiding::Start(SCityWalker* psWalker)
 {
 	if (!mpcWalkers->IsOnFoot(psWalker))
 	{
-		psWalker->sPlace = mpcWalkers->GetPaths()->GetSpot(GetPlaceCell(psWalker->GetLeg()->sFrom), psWalker->sKeep);
+		psWalker->sPlace = mpcWalkers->GetPaths()->GetRoom()->GetSpot(GetPlaceCell(psWalker->GetLeg()->sFrom), psWalker->sKeep);
 	}
 	mpcWalkers->Settle(psWalker);
 	psWalker->uiStep = 0;
@@ -324,7 +324,7 @@ SCityWalker* CWalkerRiding::StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPl
 	psWalker = mpcWalkers->Get(uiWho);
 	psWalker->sFrom = sFoot;
 	psWalker->sGoal = sFoot;
-	psWalker->sPlace = mpcWalkers->GetPaths()->GetSpot(GetPlaceCell(sFoot), psWalker->sKeep);
+	psWalker->sPlace = mpcWalkers->GetPaths()->GetRoom()->GetSpot(GetPlaceCell(sFoot), psWalker->sKeep);
 	psWalker->uiWalked = 0;
 	psWalker->iHidden = 0;
 	psWalker->iStorey = 0;

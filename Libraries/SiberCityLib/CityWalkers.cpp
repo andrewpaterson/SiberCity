@@ -1111,7 +1111,7 @@ void CCityWalkers::TakeStep(SCityWalker* psWalker)
 			//Whoever crosses where there's no crossing runs, until they're over.
 			sFrom = *psWalker->asWay.Get(psWalker->uiStep - 1);
 			sTo = *psWalker->asWay.Get(psWalker->uiStep);
-			psWalker->sPassing.bRoadRuns = mpcPaths->IsRoad(sTo.x, sTo.y) || mpcPaths->IsRoad(sFrom.x, sFrom.y);
+			psWalker->sPassing.bRoadRuns = mpcPaths->GetRoom()->IsRoad(sTo.x, sTo.y) || mpcPaths->GetRoom()->IsRoad(sFrom.x, sFrom.y);
 		}
 		Face(psWalker);
 	}
@@ -1572,7 +1572,7 @@ bool CCityWalkers::IsLineInRoad(SCityWalker* psWalker)
 	SInt32Vec2	sCell;
 
 	sCell = GetWalkCell(psWalker->GetLine());
-	return mpcPaths->IsRoad(sCell.x, sCell.y);
+	return mpcPaths->GetRoom()->IsRoad(sCell.x, sCell.y);
 }
 
 

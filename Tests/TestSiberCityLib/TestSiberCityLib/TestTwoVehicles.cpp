@@ -278,18 +278,18 @@ static void TestBothDealtWith(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 
 	AssertInt(uiScooter, pcVehicles->GetOf(uiFamily));
 	AssertInt(uiScooter, pcPeople->GetCars()->GetToSell(uiFamily));
 	AssertTrue(pcPeople->GetCarCost(uiFamily) * 3 < uiCost);
-	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
+	for (ui = 0; ui < pcVehicles->GetSales()->NumSales(); ui++)
 	{
-		uiFound = pcPeople->GetCars()->FindAt(pcVehicles->GetSale(ui)->uiDealer, uiFamily, TEST_TWO_MONEY);
+		uiFound = pcPeople->GetCars()->FindAt(pcVehicles->GetSales()->Get(ui)->uiDealer, uiFamily, TEST_TWO_MONEY);
 		iFound += (uiFound != BEHAVIOUR_NONE) ? 1 : 0;
 		AssertTrue((uiFound == BEHAVIOUR_NONE) || (pcVehicles->Get(uiFound)->uiKind != VK_Scooter));
 	}
 	pcVehicles->SetOwner(uiCar, VO_Household, uiFamily);
 	pcVehicles->SetOwner(uiScooter, VO_City, BEHAVIOUR_NONE);
 	AssertInt(uiCar, pcVehicles->GetOf(uiFamily));
-	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
+	for (ui = 0; ui < pcVehicles->GetSales()->NumSales(); ui++)
 	{
-		uiFound = pcPeople->GetCars()->FindAt(pcVehicles->GetSale(ui)->uiDealer, uiFamily, TEST_TWO_MONEY);
+		uiFound = pcPeople->GetCars()->FindAt(pcVehicles->GetSales()->Get(ui)->uiDealer, uiFamily, TEST_TWO_MONEY);
 		iFound += (uiFound != BEHAVIOUR_NONE) ? 1 : 0;
 		AssertTrue((uiFound == BEHAVIOUR_NONE) || (pcVehicles->Get(uiFound)->uiKind == VK_Scooter));
 	}

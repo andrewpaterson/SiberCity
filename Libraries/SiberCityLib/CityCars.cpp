@@ -216,15 +216,15 @@ uint16 CCityCars::FindAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost)
 	sHome = mpcPeople->GetHomeCell(mpcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
 	bCars = (mpcPeople->GetVehicles()->GetCarOf(uiHousehold) == BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->FindPlaceOfKind(VK_Car, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE);
 	bScooters = (mpcPeople->GetVehicles()->GetScooterOf(uiHousehold) == BEHAVIOUR_NONE) && (mpcPeople->GetVehicles()->FindPlaceOfKind(VK_Scooter, sHome, CAR_PARK_HOME) != BEHAVIOUR_NONE);
-	for (ui = 0; ui < mpcPeople->GetVehicles()->NumSales(); ui++)
+	for (ui = 0; ui < mpcPeople->GetVehicles()->GetSales()->NumSales(); ui++)
 	{
-		psSale = mpcPeople->GetVehicles()->GetSale(ui);
+		psSale = mpcPeople->GetVehicles()->GetSales()->Get(ui);
 		uiVehicle = mpcPeople->GetVehicles()->GetParked(psSale->uiPlace);
 		if ((psSale->uiDealer != uiDealer) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwnerKind != VO_Dealer) || !((mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_Scooter) ? bScooters : bCars))
 		{
 			continue;
 		}
-		uiAsked = mpcPeople->GetVehicles()->GetAsked(mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind, psSale->uiPlace);
+		uiAsked = mpcPeople->GetVehicles()->GetSales()->GetAsked(mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind, psSale->uiPlace);
 		if (((int32)uiAsked <= iMost) && (uiAsked > uiMost))
 		{
 			uiMost = uiAsked;
@@ -262,7 +262,7 @@ bool CCityCars::IsDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer)
 		return false;
 	}
 	uiPlace = mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace;
-	return (mpcPeople->GetVehicles()->GetDealerAt(uiPlace) == uiDealer) || (mpcPeople->GetDrives()->GetWays()->IsReached(uiPlace) && (mpcPeople->GetVehicles()->FindPlaceToSell(uiDealer, mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind) != BEHAVIOUR_NONE));
+	return (mpcPeople->GetVehicles()->GetSales()->GetDealerAt(uiPlace) == uiDealer) || (mpcPeople->GetDrives()->GetWays()->IsReached(uiPlace) && (mpcPeople->GetVehicles()->GetSales()->FindPlace(uiDealer, mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind) != BEHAVIOUR_NONE));
 }
 
 
@@ -315,11 +315,11 @@ bool CCityCars::Sell(uint16 uiWho)
 		return false;
 	}
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
-	if ((mpcPeople->GetDrives()->GetState(uiVehicle) != DR_None) || (mpcPeople->GetVehicles()->GetDealerAt(psVehicle->uiPlace) != uiDealer))
+	if ((mpcPeople->GetDrives()->GetState(uiVehicle) != DR_None) || (mpcPeople->GetVehicles()->GetSales()->GetDealerAt(psVehicle->uiPlace) != uiDealer))
 	{
 		return false;
 	}
-	uiPrice = (uint16)(mpcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace) >> 1);
+	uiPrice = (uint16)(mpcPeople->GetVehicles()->GetSales()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace) >> 1);
 	mpcPeople->GetHouseholds()->Earn(uiHousehold, uiPrice);
 	mpcPeople->GetMoney()->PayPlace(mpcPeople, uiDealer, -(int32)uiPrice);
 	mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_Dealer, uiDealer);
@@ -345,7 +345,7 @@ bool CCityCars::Buy(uint16 uiWho)
 		return false;
 	}
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
-	if (!mpcPeople->PayFor(uiWho, mpcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace)))
+	if (!mpcPeople->PayFor(uiWho, mpcPeople->GetVehicles()->GetSales()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace)))
 	{
 		return false;
 	}
@@ -418,10 +418,10 @@ void CCityCars::StockShops(void)
 
 	for (uiArea = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); (uiArea < mpcPeople->GetParts()->pcHomes->NumAreas()) && (mpcPeople->GetMinuteOfDay() == CAR_STOCK_MINUTE) && (mpcPeople->GetDrives()->GetWays() != NULL); uiArea++)
 	{
-		uiPlace = ((mpcPeople->GetArea(uiArea)->uiServices & ((uint32)1 << SV_Cars)) != 0) ? mpcPeople->GetVehicles()->AddStock(uiArea, HashMix32(mpcPeople->GetSeed() * 443 + (uint32)mpcPeople->GetDay() * 0x10000 + uiArea)) : (uint16)BEHAVIOUR_NONE;
+		uiPlace = ((mpcPeople->GetArea(uiArea)->uiServices & ((uint32)1 << SV_Cars)) != 0) ? mpcPeople->GetVehicles()->GetSales()->AddStock(uiArea, HashMix32(mpcPeople->GetSeed() * 443 + (uint32)mpcPeople->GetDay() * 0x10000 + uiArea)) : (uint16)BEHAVIOUR_NONE;
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
-			iPrice = mpcPeople->GetVehicles()->GetAsked(VK_Scooter, uiPlace) >> 1;
+			iPrice = mpcPeople->GetVehicles()->GetSales()->GetAsked(VK_Scooter, uiPlace) >> 1;
 			mpcPeople->GetMoney()->PayPlace(mpcPeople, uiArea, -iPrice);
 			mpcPeople->GetMoney()->PayAway(iPrice);
 		}

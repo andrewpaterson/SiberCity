@@ -299,7 +299,7 @@ bool CCityAppointments::IsNearToMeet(uint16 uiWho, SInt32Vec2 sCell)
 	SInt32Vec2	sHome;
 
 	sHome = mpcPeople->GetHomeCell(uiWho);
-	return (mpcPeople->GetDistance(uiWho, mpcPeople->GetCreature(uiWho)->sHome, MakeCellPlace(sCell)) <= MEET_FAR) && mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sCell, GetCellsApart(sHome, sCell) * 2 + MEET_ROUND);
+	return (mpcPeople->GetDistance(uiWho, mpcPeople->GetCreature(uiWho)->sHome, MakeCellPlace(sCell)) <= MEET_FAR) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, sCell, GetCellsApart(sHome, sCell) * 2 + MEET_ROUND);
 }
 
 

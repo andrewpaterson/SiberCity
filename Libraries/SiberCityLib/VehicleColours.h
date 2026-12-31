@@ -26,6 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TAXI_COLOUR			3		//A car's last.
 #define TAXI_SIGN_PLACE		2		//Fine cells in front of the middle of its tail.
 #define TAXI_ROOF			38		//Pixels over the road.
+#define PARKED_COLOURS		100
+#define CARS_COLOURS		72		//Of 100: the chances that a car's colour is picked from, as its last is a taxi's.
 
 
 //Vehicles with a red and a blue lamp on their roofs have the lamps' own two colours in their pictures.  In place of colours

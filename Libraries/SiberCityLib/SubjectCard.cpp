@@ -107,7 +107,7 @@ void CSubjectCard::MakeVehicle(CCityBehaviour* pcPeople, uint16 uiVehicle)
 		break;
 	case VO_Dealer:
 		cOwner.Add((psVehicle->uiKind == VK_Scooter) ? "Belongs to a scooter shop, which asks " : "Belongs to a car dealer, who asks ");
-		cOwner.Add(IntToString((int32)pcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace)));
+		cOwner.Add(IntToString((int32)pcPeople->GetVehicles()->GetSales()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace)));
 		cOwner.Add(" for it");
 		break;
 	default:

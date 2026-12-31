@@ -177,7 +177,7 @@ static void TestWays(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths
 				sDriven.sPlace.x = sPlace.x;
 				sDriven.sPlace.y = sPlace.y;
 				sDriven.uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
-				if (pcCity->GetGrid()->HasSolid(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS, pcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS) / WALK_UNITS + 2, 2) && (GetWalkFar(SInt32Vec3(sPlace.x, sPlace.y, 0), SInt32Vec3(sParked.sPlace.x, sParked.sPlace.y, 0)) > TRAFFIC_CELL * 5 / 4))
+				if (pcCity->GetGrid()->HasSolid(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS, pcPaths->GetRoom()->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS) / WALK_UNITS + 2, 2) && (GetWalkFar(SInt32Vec3(sPlace.x, sPlace.y, 0), SInt32Vec3(sParked.sPlace.x, sParked.sPlace.y, 0)) > TRAFFIC_CELL * 5 / 4))
 				{
 					iSolid++;
 				}
@@ -304,7 +304,7 @@ static void TestPlacesInRoads(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths
 		sMiddle = GetParkedMiddle(pcCity->GetGrid(), psPlace);
 		sFoot = pcWays->GetFeet()->Get(ui)->sCell;
 		iWrong += (psEnd->bInRoad && psEnd->bKerb && (pcCity->GetLayout()->GetGround(psPlace->uiX, psPlace->uiY) <= CG_Street)) ? 0 : 1;
-		iWrong += (abs(sMiddle.z - pcPaths->GetSurface(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS)) <= 2 * WALK_UNITS) ? 0 : 1;
+		iWrong += (abs(sMiddle.z - pcPaths->GetRoom()->GetSurface(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS)) <= 2 * WALK_UNITS) ? 0 : 1;
 		iWrong += pcCity->GetGrid()->HasSolid(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS, sMiddle.z / WALK_UNITS + 2, 2) ? 1 : 0;
 		iWrong += (pcCity->GetLayout()->GetGround(sFoot.x, sFoot.y) == CG_Pavement) ? 0 : 1;
 	}

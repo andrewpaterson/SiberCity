@@ -152,14 +152,14 @@ bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SC
 		return false;
 	}
 	psDest->sStreet = GetBeside(psWindow->uiX, psWindow->uiY, (ECitySide)psWindow->uiSide);
-	if (!pcPaths->IsWalkable(psDest->sStreet.x, psDest->sStreet.y) || pcPaths->IsRoad(psDest->sStreet.x, psDest->sStreet.y) || !FindInside(pcWays, psWindow, &psDest->sInside))
+	if (!pcPaths->IsWalkable(psDest->sStreet.x, psDest->sStreet.y) || pcPaths->GetRoom()->IsRoad(psDest->sStreet.x, psDest->sStreet.y) || !FindInside(pcWays, psWindow, &psDest->sInside))
 	{
 		return false;
 	}
 
 	psDest->asLine.ReInit();
 	sFine = GetBesideWall(SInt32Vec2(psWindow->uiX, psWindow->uiY), (ECitySide)psWindow->uiSide, 2);
-	iFoot = pcPaths->GetSurface(sFine.x, sFine.y);
+	iFoot = pcPaths->GetRoom()->GetSurface(sFine.x, sFine.y);
 	sFine = GetPlaceFine(psDest->sInside);
 	iFloor = pcWays->GetFloorHeight(sFine, psWindow->uiStorey);
 	iSill = Greater(iFloor + CLIMB_SILL * WALK_UNITS, iFoot);		//On a hillside the street may be over it.

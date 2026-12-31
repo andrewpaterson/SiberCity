@@ -483,7 +483,13 @@
     <ClCompile Include="CityRoutes.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
+    <ClCompile Include="FootMeasures.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
     <ClCompile Include="FootPaths.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
+    <ClCompile Include="FootRoom.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
     <ClCompile Include="IndoorDoors.cpp">
@@ -594,6 +600,9 @@
     <ClCompile Include="VehicleKinds.cpp">
       <Filter>Source\Traffic\Vehicles</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleSales.cpp">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClCompile>
     <ClCompile Include="BusCrews.cpp">
       <Filter>Source\Transport</Filter>
     </ClCompile>
@@ -664,6 +673,9 @@
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
     <ClCompile Include="FoundingServices.cpp">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClCompile>
+    <ClCompile Include="FoundingVehicles.cpp">
       <Filter>Source\Simulation\Founding</Filter>
     </ClCompile>
     <ClCompile Include="FoundingWork.cpp">
@@ -1430,7 +1442,13 @@
     <ClInclude Include="CityRoutes.h">
       <Filter>Source\On Foot</Filter>
     </ClInclude>
+    <ClInclude Include="FootMeasures.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
     <ClInclude Include="FootPaths.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="FootRoom.h">
       <Filter>Source\On Foot</Filter>
     </ClInclude>
     <ClInclude Include="IndoorDoors.h">
@@ -1535,6 +1553,9 @@
     <ClInclude Include="VehicleKinds.h">
       <Filter>Source\Traffic\Vehicles</Filter>
     </ClInclude>
+    <ClInclude Include="VehicleSales.h">
+      <Filter>Source\Traffic\Vehicles</Filter>
+    </ClInclude>
     <ClInclude Include="BusCrews.h">
       <Filter>Source\Transport</Filter>
     </ClInclude>
@@ -1602,6 +1623,9 @@
       <Filter>Source\Simulation\Founding</Filter>
     </ClInclude>
     <ClInclude Include="FoundingServices.h">
+      <Filter>Source\Simulation\Founding</Filter>
+    </ClInclude>
+    <ClInclude Include="FoundingVehicles.h">
       <Filter>Source\Simulation\Founding</Filter>
     </ClInclude>
     <ClInclude Include="FoundingWork.h">

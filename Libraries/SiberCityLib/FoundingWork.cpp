@@ -696,7 +696,7 @@ void CFoundingWork::AddPosts(CPeoplePlan* pcPlan)
 			bYoung = bYoung || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
 			bBaby = bBaby || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge == CAG_Baby);
 		}
-		mpcPeople->GetParts()->pcPaths->Measure(&asHomes, ui);
+		mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(&asHomes, ui);
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiMember);
@@ -826,10 +826,10 @@ void CFoundingWork::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	psDest->uiAcross = asWork.NumElements();
 	for (ui = 0; ui < asHomes.NumElements(); ui++)
 	{
-		mpcPeople->GetParts()->pcPaths->Measure(&asHomes, ui);
+		mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(&asHomes, ui);
 		for (uiTo = 0; uiTo < asWork.NumElements(); uiTo++)
 		{
-			uiFar = (uint16)Lesser((int32)mpcPeople->GetParts()->pcPaths->GetMeasured(*asWork.Get(uiTo)), SWAP_FAR_MOST);
+			uiFar = (uint16)Lesser((int32)mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(*asWork.Get(uiTo)), SWAP_FAR_MOST);
 			psDest->auiFar.Add(&uiFar);
 			iRide = mpcPeople->GetWayTimes()->GetRideTicks(*asHomes.Get(ui), *asWork.Get(uiTo));
 			uiFar = (uint16)((iRide != INT32_MAX) ? Lesser(iRide / WALK_CELL_TICKS, SWAP_FAR_MOST) : SWAP_FAR_MOST);
@@ -975,7 +975,7 @@ void CFoundingWork::FillHardWork(CArrayTemplate<SCityWork>* pasWork, CArrayTempl
 		bFilled = (psWork->uiKind != WORK_KIND_NONE) && (GetRideMostIn(psWork) <= iRideMost);
 		while (bFilled && (psWork->uiPlaces > 0) && !pasSeekers->IsEmpty())
 		{
-			mpcPeople->GetParts()->pcPaths->Measure(GetDoorOf(psWork->uiLot));
+			mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(GetDoorOf(psWork->uiLot));
 			bFilled = FillPlace(psWork, pasSeekers) || ((GetRideMostIn(psWork) <= iRideMost) && FillByAnother(psWork, pasSeekers, iRideMost));
 		}
 	}
@@ -1026,7 +1026,7 @@ size CFoundingWork::FindNearestSeeker(CArrayTemplate<SJobless>* pasSeekers, SInt
 	{
 		psSeeker = pasSeekers->Get(ui);
 		iRide = (iRideMost > 0) ? mpcPeople->GetWayTimes()->GetRideTicks(psSeeker->sHome, sWork) : INT32_MAX;
-		iFar = Lesser((int32)mpcPeople->GetParts()->pcPaths->GetMeasured(psSeeker->sHome), WAY_TO_POST_MOST + 1);
+		iFar = Lesser((int32)mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(psSeeker->sHome), WAY_TO_POST_MOST + 1);
 		iFar = (iRide <= iRideMost * TICKS_IN_MINUTE) ? Lesser(iFar, iRide / WALK_CELL_TICKS) : iFar;
 		if (iFar < iBest)
 		{
@@ -1062,7 +1062,7 @@ bool CFoundingWork::FillByAnother(SCityWork* psWork, CArrayTemplate<SJobless>* p
 		uiWho = *auiAsked.Get(ui);
 		uiPost = mpcPeople->GetPerson(uiWho)->uiPost;
 		sWork = mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetWork()->Get(uiPost)->sPlace);
-		mpcPeople->GetParts()->pcPaths->Measure(sWork);
+		mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(sWork);
 		uiSeeker = FindNearestSeeker(pasSeekers, sWork, GetRideMost(&mpcPeople->GetWork()->Get(uiPost)->sHours));
 		if (uiSeeker < pasSeekers->NumElements())
 		{
@@ -1102,7 +1102,7 @@ void CFoundingWork::FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTem
 		{
 			continue;
 		}
-		iFar = (int32)mpcPeople->GetParts()->pcPaths->GetMeasured(mpcPeople->GetHomeCell(uiWho));
+		iFar = (int32)mpcPeople->GetParts()->pcPaths->GetMeasures()->GetMeasured(mpcPeople->GetHomeCell(uiWho));
 		psPost = mpcPeople->GetWork()->GetOf(uiWho);
 		iWage = Lesser(Greater((int32)psPost->uiWage, (int32)psKind->uiWageLeast), (int32)psKind->uiWageMost);
 		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||

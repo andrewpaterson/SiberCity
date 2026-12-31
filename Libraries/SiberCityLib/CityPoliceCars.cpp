@@ -112,8 +112,8 @@ uint16 CCityBehaviour::GetRunThere(uint16 uiWho, SPlace sTo)
 
 	sFrom = msParts.pcWays->GetDoors()->GetStreetCell(GetPlace(uiWho));
 	sStreet = msParts.pcWays->GetDoors()->GetStreetCell(sTo);
-	msParts.pcPaths->Measure(sStreet);
-	iTicks = (int32)msParts.pcPaths->GetMeasured(sFrom) * WALK_CELL_TICKS / RUN_FASTER;
+	msParts.pcPaths->GetMeasures()->Measure(sStreet);
+	iTicks = (int32)msParts.pcPaths->GetMeasures()->GetMeasured(sFrom) * WALK_CELL_TICKS / RUN_FASTER;
 	uiVehicle = mcVehicles.GetOfPost(GetPerson(uiWho)->uiPost);
 	if ((uiVehicle != BEHAVIOUR_NONE) && (mcDrives.GetWays() != NULL))
 	{

@@ -131,10 +131,10 @@ bool CCityBehaviour::SellPainted(SStolenCar* psCar)
 		return false;
 	}
 	psVehicle = mcVehicles.Get(psCar->uiVehicle);
-	for (ui = 0; ui < mcVehicles.NumSales(); ui++)
+	for (ui = 0; ui < mcVehicles.GetSales()->NumSales(); ui++)
 	{
-		uiDealer = mcVehicles.GetSale(ui)->uiDealer;
-		uiPlace = mcVehicles.FindPlaceToSell(uiDealer, psVehicle->uiKind);
+		uiDealer = mcVehicles.GetSales()->Get(ui)->uiDealer;
+		uiPlace = mcVehicles.GetSales()->FindPlace(uiDealer, psVehicle->uiKind);
 		if (uiPlace == BEHAVIOUR_NONE)
 		{
 			continue;
@@ -142,7 +142,7 @@ bool CCityBehaviour::SellPainted(SStolenCar* psCar)
 		psVehicle->uiColour = PickVehicleColour(psVehicle->uiKind, (int32)(HashMix32(psCar->uiVehicle * 7919u + muiDay) % PAINTS));
 		mcCars.Tow(psCar->uiVehicle, uiPlace);
 		mcVehicles.SetOwner(psCar->uiVehicle, VO_Dealer, uiDealer);
-		iPrice = mcVehicles.GetAsked(psVehicle->uiKind, uiPlace) >> 1;
+		iPrice = mcVehicles.GetSales()->GetAsked(psVehicle->uiKind, uiPlace) >> 1;
 		mcMoney.PayPlace(this, uiDealer, -iPrice);
 		GetGangs()->Get((uint8)psCar->uiGang)->iMoney += iPrice;
 		return true;

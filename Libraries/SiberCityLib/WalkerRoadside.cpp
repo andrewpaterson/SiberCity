@@ -97,7 +97,7 @@ SBlocked* CWalkerRoadside::GetShove(size uiShove) { return masShoves.Get(uiShove
 // Whether they've stepped off the pavement themselves, which isn't so on a crossing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWalkerRoadside::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL); }
+bool CWalkerRoadside::IsOffKerb(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->GetRoom()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -116,7 +116,7 @@ int16 CWalkerRoadside::GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 
 	for (iFar = ROAD_STEP; iFar <= ROAD_FAR; iFar += ROAD_STEP)
 	{
 		sFine = GetWalkFine(GetPassBeside(sPlace, sLeft, iFar * iSide));
-		if (mpcWalkers->GetPaths()->CanStandInRoad(sFine))
+		if (mpcWalkers->GetPaths()->GetRoom()->CanStandInRoad(sFine))
 		{
 			iKerb = (iKerb == 0) ? iFar : iKerb;
 			if (iFar >= iKerb + ROAD_OUT)
@@ -391,7 +391,7 @@ void CWalkerRoadside::Stumble(SCityWalker* psWalker)
 	}
 	psPassing->uiShoved--;
 	sTo.Init(psWalker->sPlace.x + psPassing->sShove.x, psWalker->sPlace.y + psPassing->sShove.y, psWalker->sPlace.z);
-	if ((psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->CanStand(GetWalkFine(sTo)))
+	if ((psWalker->uiLeg == WK_Street) && mpcWalkers->GetPaths()->GetRoom()->CanStand(GetWalkFine(sTo)))
 	{
 		psWalker->sPlace = sTo;
 		psPassing->sAside.Init(psPassing->sAside.x + psPassing->sShove.x, psPassing->sAside.y + psPassing->sShove.y);
@@ -408,7 +408,7 @@ void CWalkerRoadside::SetDown(SCityWalker* psWalker)
 {
 	int32	iDown;
 
-	iDown = IsOffKerb(psWalker) ? psWalker->sPlace.z - mpcWalkers->GetPaths()->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS) : 0;
+	iDown = IsOffKerb(psWalker) ? psWalker->sPlace.z - mpcWalkers->GetPaths()->GetRoom()->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS) : 0;
 	psWalker->sPassing.iDown = (int16)((psWalker->sPassing.iDown < iDown) ? Lesser(psWalker->sPassing.iDown + DOWN_STEP, iDown) : Greater(psWalker->sPassing.iDown - DOWN_STEP, iDown));
 }
 
@@ -472,7 +472,7 @@ EWayKerb CWalkerRoadside::FindKerb(SCityWalker* psWalker)
 	{
 		return WB_None;
 	}
-	return mpcWalkers->GetPaths()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing;
+	return mpcWalkers->GetPaths()->GetRoom()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing;
 }
 
 
@@ -495,13 +495,13 @@ int32 CWalkerRoadside::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, 
 	for (iFar = 1; iFar <= CUT_WIDE + 1; iFar++)
 	{
 		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
-		if (!mpcWalkers->GetPaths()->IsRoad(sCell.x, sCell.y))
+		if (!mpcWalkers->GetPaths()->GetRoom()->IsRoad(sCell.x, sCell.y))
 		{
 			break;
 		}
 		for (i = 0; i < PATTERN_SIZE; i++)
 		{
-			if (!mpcWalkers->GetPaths()->CanStandInRoad(SInt32Vec2(sCell.x * PATTERN_SIZE + ((sStep.x != 0) ? i : PATTERN_SIZE / 2), sCell.y * PATTERN_SIZE + ((sStep.y != 0) ? i : PATTERN_SIZE / 2))))
+			if (!mpcWalkers->GetPaths()->GetRoom()->CanStandInRoad(SInt32Vec2(sCell.x * PATTERN_SIZE + ((sStep.x != 0) ? i : PATTERN_SIZE / 2), sCell.y * PATTERN_SIZE + ((sStep.y != 0) ? i : PATTERN_SIZE / 2))))
 			{
 				return 0;
 			}
@@ -742,7 +742,7 @@ bool CWalkerRoadside::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	{
 		return false;
 	}
-	return !mpcWalkers->GetTraffic()->GetPeople()->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcWalkers->GetPaths()->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
+	return !mpcWalkers->GetTraffic()->GetPeople()->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcWalkers->GetPaths()->GetRoom()->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
 		((psWalker->uiStood <= MIDDLE_LONGEST) && mpcWalkers->GetTraffic()->GetPeople()->IsStandingBetween(GetFlat(sPlace), sTo));
 }
 

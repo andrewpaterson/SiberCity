@@ -292,11 +292,11 @@ SInt32Vec3 CRideStops::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint3
 	psStop = masStops.Get(uiStop);
 	if (psStop->uiPlatform == 0)
 	{
-		return mpcRides->GetPaths()->GetSpot(*masCells.Get(psStop->uiFirst + uiWho % psStop->uiCells), sKeep);
+		return mpcRides->GetPaths()->GetRoom()->GetSpot(*masCells.Get(psStop->uiFirst + uiWho % psStop->uiCells), sKeep);
 	}
 
 	iAcross = LINE_LANE_WIDTH * PATTERN_SIZE - 1 - PLATFORM_WAIT_DEEP - sKeep.x % PLATFORM_WAIT_DEEP;
-	iLow = mpcRides->GetPaths()->GetSpot(sFoot, sKeep).z;
+	iLow = mpcRides->GetPaths()->GetRoom()->GetSpot(sFoot, sKeep).z;
 	switch (iTurn)
 	{
 	case 0:		iAlong = -STATION_STAIRS * PATTERN_SIZE;	break;
@@ -323,7 +323,7 @@ SInt32Vec3 CRideStops::GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SIn
 	psStop = masStops.Get(uiStop);
 	if (psStop->uiPlatform == 0)
 	{
-		return mpcRides->GetPaths()->GetSpot(sFoot, sKeep);
+		return mpcRides->GetPaths()->GetRoom()->GetSpot(sFoot, sKeep);
 	}
 	sPlace = GetTurn(uiStop, sFoot, RIDE_CLIMB - 1, uiWho, sKeep);
 	sStep = GetSideStep((ECitySide)psStop->uiFacing);

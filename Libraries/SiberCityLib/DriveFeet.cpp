@@ -189,7 +189,7 @@ SInt32Vec3 CDriveFeet::GetTurn(uint16 uiPlace, int32 iTurn)
 		sOn.Init(sSpot.x + sHeading.y * FOOT_ASIDE / FOOT_HEADING, sSpot.y - sHeading.x * FOOT_ASIDE / FOOT_HEADING);		//What's left of east is north.
 		sSpot = mpcGround->HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
 	}
-	sTurn.Init(sSpot.x, sSpot.y, mpcWays->GetPaths()->GetSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS));
+	sTurn.Init(sSpot.x, sSpot.y, mpcWays->GetPaths()->GetRoom()->GetSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS));
 	return sTurn;
 }
 
@@ -202,7 +202,7 @@ SInt32Vec3 CDriveFeet::GetTurn(uint16 uiPlace, int32 iTurn)
 //////////////////////////////////////////////////////////////////////////
 bool CDriveFeet::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
 {
-	return !mpcWays->GetPaths()->IsWalkable(sTo.x, sTo.y) || mpcWays->GetPaths()->IsWithin(Get(uiPlace)->sCell, sTo, GetCellsApart(Get(uiPlace)->sCell, sTo) + FOOT_ROUND);
+	return !mpcWays->GetPaths()->IsWalkable(sTo.x, sTo.y) || mpcWays->GetPaths()->GetMeasures()->IsWithin(Get(uiPlace)->sCell, sTo, GetCellsApart(Get(uiPlace)->sCell, sTo) + FOOT_ROUND);
 }
 
 

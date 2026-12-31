@@ -310,7 +310,7 @@ uint16 CCityRounds::FindBinsNear(uint16 uiWho, SPost* psPost)
 	{
 		iFar = (mpcPeople->GetArea(ui)->uiSpots != 0) ? GetCellsApart(sFrom, mpcPeople->GetAreaCell(ui)) : INT32_MAX;
 		if ((iFar < iBest) && (mpcPeople->GetMinuteOfAll() - *mauiEmptied.Get(ui) > BINS_FULL) && IsStopFor(psPost, ui) &&
-			mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace), BINS_NEAR))
+			mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFrom, mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetSpot(mpcPeople->GetArea(ui)->uiFirstSpot)->sPlace), BINS_NEAR))
 		{
 			iBest = iFar;
 			uiBest = ui;
@@ -637,7 +637,7 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 		psFoot = mpcPeople->GetDrives()->GetWays()->GetFeet()->Get(mpcPeople->Random(0, (int32)mpcPeople->GetVehicles()->NumOffRoads() - 1));
 		sCell.x = psFoot->sCell.x + mpcPeople->Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
 		sCell.y = psFoot->sCell.y + mpcPeople->Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
-		sCell = mpcPeople->GetParts()->pcPaths->IsWithin(psFoot->sCell, sCell, FAR_BEAT_WALK * 2) ? sCell : psFoot->sCell;
+		sCell = mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(psFoot->sCell, sCell, FAR_BEAT_WALK * 2) ? sCell : psFoot->sCell;
 		iFar = GetCellsApart(sStation, sCell);
 		if ((iFar < FAR_BEAT_NEAR) || (iFar > FAR_BEAT_FAR) || (GetCellsApart(sHere, sCell) < FAR_BEAT_NEAR) || !mpcPeople->GetParts()->pcPaths->IsWalkable(sCell.x, sCell.y) ||
 			!mpcPeople->GetDrives()->CanBeDrivenTo(uiVehicle, sCell, FAR_BEAT_WALK * 3))

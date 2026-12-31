@@ -113,7 +113,7 @@ bool CStationBuskers::FindPlace(SInt32Vec2 sFoot, SPlace* psDest)
 				{
 					bTaken |= masPitches.Get(ui)->sPlace.Is(*psDest);
 				}
-				if (!bTaken && mpcPeople->mcStanding.CanStand(*psDest) && mpcPeople->mcStanding.IsOutOfTheWay(*psDest, CITY_NONE) && mpcPeople->GetParts()->pcPaths->IsWithin(sFoot, sCell, 2 * PITCH_FAR))
+				if (!bTaken && mpcPeople->mcStanding.CanStand(*psDest) && mpcPeople->mcStanding.IsOutOfTheWay(*psDest, CITY_NONE) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFoot, sCell, 2 * PITCH_FAR))
 				{
 					return true;
 				}

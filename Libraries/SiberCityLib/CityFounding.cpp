@@ -37,6 +37,7 @@ void CCityFounding::Init(CCityBehaviour* pcPeople)
 	mcGangs.Init(pcPeople);
 	mcWork.Init(this);
 	mcServices.Init(this);
+	mcVehicles.Init(pcPeople->GetVehicles());
 }
 
 
@@ -99,7 +100,7 @@ void CCityFounding::MeasureEveryWay(void)
 	}
 	for (ui = 0; ui < auiWho.NumElements(); ui++)
 	{
-		mpcPeople->GetParts()->pcPaths->Measure(&asHomes, ui);
+		mpcPeople->GetParts()->pcPaths->GetMeasures()->Measure(&asHomes, ui);
 		mpcPeople->GetWayTimes()->MeasureToWork(*auiWho.Get(ui));
 	}
 	asHomes.Kill();
@@ -212,5 +213,6 @@ CFoundingPeople* CCityFounding::GetHouseholds(void) { return &mcHouseholds; }
 CFoundingGangs* CCityFounding::GetGangs(void) { return &mcGangs; }
 CFoundingWork* CCityFounding::GetWork(void) { return &mcWork; }
 CFoundingServices* CCityFounding::GetServices(void) { return &mcServices; }
+CFoundingVehicles* CCityFounding::GetVehicles(void) { return &mcVehicles; }
 
 

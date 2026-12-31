@@ -97,7 +97,7 @@ static bool IsRoomBeside(CFootPaths* pcPaths, const SParkingPlace* psPlace, ECit
 	iIn = 0;
 	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
 	{
-		iStand = pcPaths->CanStand(SInt32Vec2(psPlace->uiX * PATTERN_SIZE + i % PATTERN_SIZE, psPlace->uiY * PATTERN_SIZE + i / PATTERN_SIZE)) ? 1 : 0;
+		iStand = pcPaths->GetRoom()->CanStand(SInt32Vec2(psPlace->uiX * PATTERN_SIZE + i % PATTERN_SIZE, psPlace->uiY * PATTERN_SIZE + i / PATTERN_SIZE)) ? 1 : 0;
 		iIn += (GetFromKerb(i, eKerb) < SCOOTER_BAY_DEEP) ? iStand : 0;
 		iBeside += (GetFromKerb(i, eKerb) >= SCOOTER_BAY_DEEP) ? iStand : 0;
 	}

@@ -130,7 +130,7 @@ static void TestShopAreas(CCity* pcCity, CCityHomes* pcHomes, CIndoorWays* pcWay
 			continue;
 		}
 		psLot = pcCity->GetRecords()->GetLot(psArea->uiLot);
-		pcPaths->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		pcPaths->GetMeasures()->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		for (uiService = 0; uiService < SV_Num; uiService++)
 		{
 			iLast = 0;
@@ -142,7 +142,7 @@ static void TestShopAreas(CCity* pcCity, CCityHomes* pcHomes, CIndoorWays* pcWay
 					break;
 				}
 				sDoor = pcHomes->GetShopDoor(uiShop);
-				iFar = pcPaths->GetMeasured(sDoor);
+				iFar = pcPaths->GetMeasures()->GetMeasured(sDoor);
 				iWrong += ((iFar >= iLast) && ((pcHomes->GetArea(uiShop)->uiServices & (1 << uiService)) != 0)) ? 0 : 1;
 				iLast = iFar;
 				iNear++;

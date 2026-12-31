@@ -669,15 +669,15 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 	{
 		sFrom = pcWays->GetDoors()->Get(uiDoor)->sOutside;
 		AssertTrue(pcPaths->IsWalkable(sFrom.x, sFrom.y));
-		pcPaths->Measure(sFrom);
-		AssertInt(0, pcPaths->GetMeasured(sFrom));
+		pcPaths->GetMeasures()->Measure(sFrom);
+		AssertInt(0, pcPaths->GetMeasures()->GetMeasured(sFrom));
 		iWrong = 0;
 		iReached = 0;
 		for (y = 0; y < iDepth; y++)
 		{
 			for (x = 0; x < iWidth; x++)
 			{
-				uiFar = pcPaths->GetMeasured(SInt32Vec2(x, y));
+				uiFar = pcPaths->GetMeasures()->GetMeasured(SInt32Vec2(x, y));
 				if (!pcPaths->IsWalkable(x, y))
 				{
 					iWrong += (uiFar != FOOT_FAR_NONE) ? 1 : 0;
@@ -687,7 +687,7 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 				for (iSide = 0; iSide < CS_Max; iSide++)
 				{
 					sStep = GetSideStep((ECitySide)iSide);
-					uiBeside = pcPaths->GetMeasured(SInt32Vec2(x + sStep.x, y + sStep.y));
+					uiBeside = pcPaths->GetMeasures()->GetMeasured(SInt32Vec2(x + sStep.x, y + sStep.y));
 					if ((uiBeside < uiNearest) && pcPaths->CanStep(x + sStep.x, y + sStep.y, x, y))
 					{
 						uiNearest = uiBeside;
@@ -705,8 +705,8 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 	}
 
 	//Nowhere's reached from where nobody can walk.
-	pcPaths->Measure(SInt32Vec2(-1, 0));
-	AssertInt(FOOT_FAR_NONE, pcPaths->GetMeasured(sFrom));
+	pcPaths->GetMeasures()->Measure(SInt32Vec2(-1, 0));
+	AssertInt(FOOT_FAR_NONE, pcPaths->GetMeasures()->GetMeasured(sFrom));
 }
 
 
@@ -743,25 +743,25 @@ void TestMeasuredTogether(CCity* pcCity)
 	iReached = 0;
 	for (ui = 0; ui < asFrom.NumElements(); ui++)
 	{
-		cTogether.Measure(&asFrom, ui);
-		cAlone.Measure(*asFrom.Get(ui));
+		cTogether.GetMeasures()->Measure(&asFrom, ui);
+		cAlone.GetMeasures()->Measure(*asFrom.Get(ui));
 		for (i = (int32)(ui % 7); i < iCells; i += 7)
 		{
 			sCell.Init(i % iWidth, i / iWidth);
-			iWrong += (cTogether.GetMeasured(sCell) != cAlone.GetMeasured(sCell)) ? 1 : 0;
-			iReached += (cTogether.GetMeasured(sCell) != FOOT_FAR_NONE) ? 1 : 0;
+			iWrong += (cTogether.GetMeasures()->GetMeasured(sCell) != cAlone.GetMeasures()->GetMeasured(sCell)) ? 1 : 0;
+			iReached += (cTogether.GetMeasures()->GetMeasured(sCell) != FOOT_FAR_NONE) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iReached > 10000);
 
 	//One that was measured long ago isn't kept, and is the same again.
-	cTogether.Measure(*asFrom.Get(0));
-	cAlone.Measure(*asFrom.Get(0));
+	cTogether.GetMeasures()->Measure(*asFrom.Get(0));
+	cAlone.GetMeasures()->Measure(*asFrom.Get(0));
 	for (i = 0; i < iCells; i++)
 	{
 		sCell.Init(i % iWidth, i / iWidth);
-		iWrong += (cTogether.GetMeasured(sCell) != cAlone.GetMeasured(sCell)) ? 1 : 0;
+		iWrong += (cTogether.GetMeasures()->GetMeasured(sCell) != cAlone.GetMeasures()->GetMeasured(sCell)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
 	asFrom.Kill();
@@ -819,7 +819,7 @@ static bool IsAnySolid(CCityGrid* pcGrid, SInt32Vec2 sFine, int32 iSurface)
 
 
 //What the ground's like, looked at again each time.
-class CTestPaths : public CFootPaths
+class CTestRoom : public CFootRoom
 {
 public:
 	int32	LookAtSurface(int32 x, int32 y) { return FindSurface(x, y); }
@@ -836,7 +836,8 @@ public:
 //////////////////////////////////////////////////////////////////////////
 void TestGroundKept(CCity* pcCity)
 {
-	CTestPaths	cPaths;
+	CFootPaths	cPaths;
+	CTestRoom	cRoom;
 	SInt32Vec2	sFine;
 	SInt32Vec3	sSpot;
 	int32		iWrong;
@@ -851,6 +852,8 @@ void TestGroundKept(CCity* pcCity)
 	bool		bVaried;
 
 	InitTestPaths(&cPaths, pcCity);
+	cRoom.Init(&cPaths);
+	cRoom.Make();
 	iWrong = 0;
 	iVaried = 0;
 	iBlocked = 0;
@@ -862,23 +865,23 @@ void TestGroundKept(CCity* pcCity)
 			for (x = y % 2; x < pcCity->GetGrid()->GetWidth(); x += 2)
 			{
 				bVaried = false;
-				iHigh = cPaths.LookAtSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
+				iHigh = cRoom.LookAtSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
 				for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
 				{
 					sFine.Init(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE);
-					iWrong += (cPaths.GetSurface(sFine.x, sFine.y) != cPaths.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
-					iWrong += (cPaths.CanStand(sFine) != (cPaths.IsWalkable(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
-					iWrong += (cPaths.CanStandInRoad(sFine) != (cPaths.IsRoad(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
-					iWrong += ((cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(pcCity->GetGrid(), sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcCity, x, y)) ? 1 : 0;
-					iRoad += (cPaths.IsRoad(x, y) && !cPaths.CanStandInRoad(sFine)) ? 1 : 0;
-					bVaried = bVaried || (cPaths.LookAtSurface(sFine.x, sFine.y) != iHigh);
-					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.CanStand(sFine)) ? 1 : 0;
+					iWrong += (cPaths.GetRoom()->GetSurface(sFine.x, sFine.y) != cRoom.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
+					iWrong += (cPaths.GetRoom()->CanStand(sFine) != (cPaths.IsWalkable(x, y) && cRoom.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
+					iWrong += (cPaths.GetRoom()->CanStandInRoad(sFine) != (cPaths.GetRoom()->IsRoad(x, y) && cRoom.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
+					iWrong += ((cRoom.LookAtClear(sFine.x, sFine.y) == IsAnySolid(pcCity->GetGrid(), sFine, cRoom.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcCity, x, y)) ? 1 : 0;
+					iRoad += (cPaths.GetRoom()->IsRoad(x, y) && !cPaths.GetRoom()->CanStandInRoad(sFine)) ? 1 : 0;
+					bVaried = bVaried || (cRoom.LookAtSurface(sFine.x, sFine.y) != iHigh);
+					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.GetRoom()->CanStand(sFine)) ? 1 : 0;
 				}
 				iVaried += bVaried ? 1 : 0;
 				if (cPaths.IsWalkable(x, y))
 				{
-					sSpot = cPaths.GetSpot(SInt32Vec2(x, y), SInt32Vec2(3, 5));
-					iWrong += (sSpot.z != cPaths.LookAtSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS)) ? 1 : 0;
+					sSpot = cPaths.GetRoom()->GetSpot(SInt32Vec2(x, y), SInt32Vec2(3, 5));
+					iWrong += (sSpot.z != cRoom.LookAtSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS)) ? 1 : 0;
 				}
 			}
 		}
@@ -887,6 +890,7 @@ void TestGroundKept(CCity* pcCity)
 	AssertTrue(iVaried > 20);
 	AssertTrue(iBlocked > 100);
 	AssertTrue(iRoad > 100);
+	cRoom.Kill();
 	cPaths.Kill();
 }
 

@@ -414,7 +414,7 @@ void CFoundingPeople::AddVehicles(void)
 			psCommute->iTicks = mpcPeople->GetWayTimes()->GetFarOrRide(uiWho, iFar * PATTERN_SIZE, (iRide <= iMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) * WALK_CELL_TICKS / PATTERN_SIZE;
 		}
 	}
-	mpcPeople->GetVehicles()->MakeHouseholds(mpcPeople->GetParts()->pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->GetSeed());
+	mpcFounding->GetVehicles()->MakeHouseholds(mpcPeople->GetParts()->pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->GetSeed());
 	asCommutes.Kill();
 	MakeLoans();
 	mpcPeople->GetOwners()->Make(mpcPeople, mpcPeople->GetSeed());

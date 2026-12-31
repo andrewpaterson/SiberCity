@@ -92,7 +92,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 
 	uiBest = BEHAVIOUR_NONE;
 	iBest = WAY_TO_POST_MOST + 1;
-	msParts.pcPaths->Measure(GetHomeCell(uiBaby));
+	msParts.pcPaths->GetMeasures()->Measure(GetHomeCell(uiBaby));
 	for (uiPost = 0; uiPost < GetWork()->Num(); uiPost++)
 	{
 		psPost = GetWork()->Get(uiPost);

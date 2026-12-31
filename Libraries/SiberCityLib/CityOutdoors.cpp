@@ -155,7 +155,7 @@ bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant)
 			return false;
 		}
 		psSpot = mpcPeople->GetSpot(uiSpot);
-		if (mpcPeople->GetParts()->pcPaths->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
+		if (mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
 		{
 			psWant->Init(PTA_SitOutside, OUT_STRENGTH, psSpot->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 			return true;
@@ -251,7 +251,7 @@ bool CCityOutdoors::FindStroll(uint16 uiWho, SStepAt* psAt)
 			bFound = true;
 		}
 	}
-	if (!bFound || !mpcPeople->GetParts()->pcPaths->IsWithin(sHome, sBest, STROLL_WAY) || !FindPlace(uiWho, sBest, psAt))
+	if (!bFound || !mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sHome, sBest, STROLL_WAY) || !FindPlace(uiWho, sBest, psAt))
 	{
 		return false;
 	}
@@ -290,7 +290,7 @@ bool CCityOutdoors::FindYard(uint16 uiWho, SStepAt* psAt)
 	for (i = 0; i < PLACE_TRIES; i++)
 	{
 		sCell = GetAnyNear(sBy, iFar);
-		if (mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->IsWithin(sFrom, sCell, PLAY_WAY) && FindPlace(uiWho, sCell, psAt))
+		if (mpcPeople->GetParts()->pcPaths->IsYard(sCell.x, sCell.y) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(sFrom, sCell, PLAY_WAY) && FindPlace(uiWho, sCell, psAt))
 		{
 			return true;
 		}

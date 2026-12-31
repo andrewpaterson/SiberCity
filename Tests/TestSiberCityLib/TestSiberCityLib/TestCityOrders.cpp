@@ -126,7 +126,7 @@ static void TestStolenToOrder(Ptr<CCitySimulation> pSimulation)
 	uiHousehold = pcVehicles->Get(uiVehicle)->uiOwner;
 	iPaid = PassStolen(pSimulation, uiVehicle, uiGang);
 	AssertInt(VO_Dealer, pcVehicles->Get(uiVehicle)->uiOwnerKind);
-	AssertInt(pcVehicles->Get(uiVehicle)->uiOwner, pcVehicles->GetDealerAt(pcVehicles->Get(uiVehicle)->uiPlace));
+	AssertInt(pcVehicles->Get(uiVehicle)->uiOwner, pcVehicles->GetSales()->GetDealerAt(pcVehicles->Get(uiVehicle)->uiPlace));
 	AssertTrue(pcVehicles->GetOf(uiHousehold) != uiVehicle);
 	AssertTrue(iPaid > 0);
 	gcLogger.Info2("A stolen car brought ", IntToString(iPaid), NULL);

@@ -98,7 +98,7 @@ SInt32Vec2 CWayRooms::GetMiddle(SCityWalker* psWalker)
 {
 	return SInt32Vec2(PATTERN_SIZE / 2 - (psWalker->sKeep.x & 1), PATTERN_SIZE / 2 - (psWalker->sKeep.y & 1));
 }
-SInt32Vec3 CWayRooms::GetStreetSpot(SCityWalker* psWalker, size uiStep) { return mpcPaths->GetSpot(*psWalker->asWay.Get(uiStep), GetMiddle(psWalker)); }
+SInt32Vec3 CWayRooms::GetStreetSpot(SCityWalker* psWalker, size uiStep) { return mpcPaths->GetRoom()->GetSpot(*psWalker->asWay.Get(uiStep), GetMiddle(psWalker)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -132,13 +132,13 @@ void CWayRooms::Straighten(SCityWalker* psWalker)
 		{
 			continue;
 		}
-		sSpot = mpcPaths->GetSpot(*pasWay->Get(uiAt), sKeep);
+		sSpot = mpcPaths->GetRoom()->GetSpot(*pasWay->Get(uiAt), sKeep);
 		sFrom = GetWalkFine(sSpot);
 		while ((uiFar + 1 < uiNum) && (uiFar - uiAt < STRAIGHT_FAR))
 		{
-			sSpot = mpcPaths->GetSpot(*pasWay->Get(uiFar + 1), sKeep);
+			sSpot = mpcPaths->GetRoom()->GetSpot(*pasWay->Get(uiFar + 1), sKeep);
 			sTo = GetWalkFine(sSpot);
-			if (IsInTraffic(*pasWay->Get(uiFar + 1)) || !mpcPaths->IsStraight(sFrom, sTo))
+			if (IsInTraffic(*pasWay->Get(uiFar + 1)) || !mpcPaths->GetRoom()->IsStraight(sFrom, sTo))
 			{
 				break;
 			}
@@ -193,7 +193,7 @@ int32 CWayRooms::GetKnown(SCityWalker* psWalker, size uiStep)
 	}
 	if (psWalker->uiLeg == WK_Street)
 	{
-		return mpcPaths->IsRoad(psWalker->asWay.Get(uiStep)->x, psWalker->asWay.Get(uiStep)->y) ? LANE_ON_WALKWAY : -1;
+		return mpcPaths->GetRoom()->IsRoad(psWalker->asWay.Get(uiStep)->x, psWalker->asWay.Get(uiStep)->y) ? LANE_ON_WALKWAY : -1;
 	}
 	psStep = psWalker->asIndoors.Get(uiStep);
 	if (psStep->bLift)
@@ -250,7 +250,7 @@ int32 CWayRooms::GetBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 
 	for (iFar = PASS_LANE_STEP; iFar <= PASS_ROOM_MOST; iFar += PASS_LANE_STEP)
 	{
 		sFine = GetWalkFine(GetPassBeside(sPlace, sLeft, iFar * iSide));
-		bRoom = (iStorey == 0) && mpcPaths->CanStand(sFine);
+		bRoom = (iStorey == 0) && mpcPaths->GetRoom()->CanStand(sFine);
 		if (!bRoom && (psWalker->uiLeg == WK_Indoors))
 		{
 			bRoom = mpcWays->GetFloors()->CanStand(MakeCityPlace(sFine, iStorey));
@@ -321,4 +321,4 @@ SInt32Vec2 CWayRooms::GetLeftAt(SCityWalker* psWalker, size uiRoom)
 // Whether vehicles drive there, be it a crossing or not.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWayRooms::IsInTraffic(SInt32Vec2 sCell) { return (mpcTraffic != NULL) && (mpcTraffic->GetNetwork()->IsOnCrossing(sCell) || mpcPaths->IsRoad(sCell.x, sCell.y)); }
+bool CWayRooms::IsInTraffic(SInt32Vec2 sCell) { return (mpcTraffic != NULL) && (mpcTraffic->GetNetwork()->IsOnCrossing(sCell) || mpcPaths->GetRoom()->IsRoad(sCell.x, sCell.y)); }

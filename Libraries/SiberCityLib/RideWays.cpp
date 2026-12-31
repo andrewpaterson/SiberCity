@@ -103,13 +103,13 @@ void CRideWays::AddNear(void)
 		for (uiFoot = 0; uiFoot < psStop->uiFeet; uiFoot++)
 		{
 			sFoot = psStop->asFeet[uiFoot];
-			mpcRides->GetPaths()->Measure(&asFeet, uiMeasured);
+			mpcRides->GetPaths()->GetMeasures()->Measure(&asFeet, uiMeasured);
 			uiMeasured++;
 			for (sCell.y = Greater(0, sFoot.y - RIDE_NEAR_FAR); sCell.y < Lesser(msSize.y, sFoot.y + RIDE_NEAR_FAR + 1); sCell.y++)
 			{
 				for (sCell.x = Greater(0, sFoot.x - RIDE_NEAR_FAR); sCell.x < Lesser(msSize.x, sFoot.x + RIDE_NEAR_FAR + 1); sCell.x++)
 				{
-					uiFar = mpcRides->GetPaths()->GetMeasured(sCell);
+					uiFar = mpcRides->GetPaths()->GetMeasures()->GetMeasured(sCell);
 					if (uiFar <= RIDE_NEAR_FAR)
 					{
 						AddNearStop(sCell, (uint16)uiStop, uiFar);
@@ -143,7 +143,7 @@ uint16 CRideWays::GetFarOnFoot(SRideStop* psStop)
 	uiFar = FOOT_FAR_NONE;
 	for (uiFoot = 0; uiFoot < psStop->uiFeet; uiFoot++)
 	{
-		uiFar = Lesser(uiFar, mpcRides->GetPaths()->GetMeasured(psStop->asFeet[uiFoot]));
+		uiFar = Lesser(uiFar, mpcRides->GetPaths()->GetMeasures()->GetMeasured(psStop->asFeet[uiFoot]));
 	}
 	return uiFar;
 }

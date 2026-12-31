@@ -73,8 +73,8 @@ static bool HasNewPost(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPos
 		if ((pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (*pauiPosts->Get(uiOther) == BEHAVIOUR_NONE))
 		{
 			psParts = pcPeople->GetParts();
-			psParts->pcPaths->Measure(psParts->pcWays->GetDoors()->GetStreetCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiOther)->uiPost)->sPlace));
-			*piFar = psParts->pcPaths->GetMeasured(psParts->pcWays->GetDoors()->GetStreetCell(sHome)) * PATTERN_SIZE * WALK_UNITS / (PACE_FASTEST * TICKS_IN_MINUTE);
+			psParts->pcPaths->GetMeasures()->Measure(psParts->pcWays->GetDoors()->GetStreetCell(pcPeople->GetWork()->Get(pcPeople->GetPerson(uiOther)->uiPost)->sPlace));
+			*piFar = psParts->pcPaths->GetMeasures()->GetMeasured(psParts->pcWays->GetDoors()->GetStreetCell(sHome)) * PATTERN_SIZE * WALK_UNITS / (PACE_FASTEST * TICKS_IN_MINUTE);
 			return true;
 		}
 	}

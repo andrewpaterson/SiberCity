@@ -194,10 +194,10 @@ void CCityEstate::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 	size			ui;
 
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
-	for (ui = 0; (ui < mpcPeople->GetVehicles()->NumSales()) && !mpcPeople->GetVehicles()->IsTaxi(psVehicle) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None); ui++)
+	for (ui = 0; (ui < mpcPeople->GetVehicles()->GetSales()->NumSales()) && !mpcPeople->GetVehicles()->IsTaxi(psVehicle) && (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_None); ui++)
 	{
-		uiDealer = mpcPeople->GetVehicles()->GetSale(ui)->uiDealer;
-		uiPlace = mpcPeople->GetVehicles()->FindPlaceToSell(uiDealer, psVehicle->uiKind);
+		uiDealer = mpcPeople->GetVehicles()->GetSales()->Get(ui)->uiDealer;
+		uiPlace = mpcPeople->GetVehicles()->GetSales()->FindPlace(uiDealer, psVehicle->uiKind);
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
 			mpcPeople->GetVehicles()->SetOwner(uiVehicle, VO_Dealer, uiDealer);

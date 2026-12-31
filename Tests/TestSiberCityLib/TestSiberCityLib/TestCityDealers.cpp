@@ -167,7 +167,7 @@ static int32 LookAtSales(CCityBehaviour* pcPeople, int32* piWrong)
 		if (psVehicle->uiOwnerKind == VO_Dealer)
 		{
 			iForSale++;
-			(*piWrong) += (pcVehicles->GetDealerAt(psVehicle->uiPlace) == psVehicle->uiOwner) ? 0 : 1;
+			(*piWrong) += (pcVehicles->GetSales()->GetDealerAt(psVehicle->uiPlace) == psVehicle->uiOwner) ? 0 : 1;
 			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon) || (psVehicle->uiKind == VK_Scooter)) ? 0 : 1;
 			(*piWrong) += ((psVehicle->uiKind == VK_Scooter) == IsForScooters(pcVehicles->GetPlace(psVehicle->uiPlace)->uiKeptFor)) ? 0 : 1;
 			(*piWrong) += (pcVehicles->IsTaxi(psVehicle) || pcVehicles->IsDriven(ui) || (pcVehicles->GetParked(psVehicle->uiPlace) != ui)) ? 1 : 0;
@@ -201,14 +201,14 @@ static void TestStock(CCityBehaviour* pcPeople)
 	iWrong = 0;
 	iForSale = LookAtSales(pcPeople, &iWrong);
 	AssertInt(0, iWrong);
-	AssertTrue(pcVehicles->NumSales() > 8);
-	gcLogger.Info2(IntToString(iForSale), " for sale in ", IntToString((int32)pcVehicles->NumSales()), " dealers' places", NULL);
-	AssertTrue((iForSale * 6 > (int32)pcVehicles->NumSales()) && (iForSale * 4 < (int32)pcVehicles->NumSales() * 3));
-	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
+	AssertTrue(pcVehicles->GetSales()->NumSales() > 8);
+	gcLogger.Info2(IntToString(iForSale), " for sale in ", IntToString((int32)pcVehicles->GetSales()->NumSales()), " dealers' places", NULL);
+	AssertTrue((iForSale * 6 > (int32)pcVehicles->GetSales()->NumSales()) && (iForSale * 4 < (int32)pcVehicles->GetSales()->NumSales() * 3));
+	for (ui = 0; ui < pcVehicles->GetSales()->NumSales(); ui++)
 	{
-		uiDealer = pcVehicles->GetSale(ui)->uiDealer;
-		iWrong += IsKeptForSale(pcVehicles->GetPlace(pcVehicles->GetSale(ui)->uiPlace)->uiKeptFor) ? 0 : 1;
-		if ((ui > 0) && (uiDealer == pcVehicles->GetSale(ui - 1)->uiDealer))
+		uiDealer = pcVehicles->GetSales()->Get(ui)->uiDealer;
+		iWrong += IsKeptForSale(pcVehicles->GetPlace(pcVehicles->GetSales()->Get(ui)->uiPlace)->uiKeptFor) ? 0 : 1;
+		if ((ui > 0) && (uiDealer == pcVehicles->GetSales()->Get(ui - 1)->uiDealer))
 		{
 			continue;
 		}
@@ -219,7 +219,7 @@ static void TestStock(CCityBehaviour* pcPeople)
 			bStaffed = bStaffed || ((psKind != NULL) && (psKind->uiOpens == SV_Cars) && (pcPeople->GetWork()->Get(uiPost)->uiWorkplace == uiDealer) && (pcPeople->GetWork()->Get(uiPost)->uiWho != BEHAVIOUR_NONE));
 		}
 		iWrong += bStaffed ? 0 : 1;
-		iWrong += (pcVehicles->GetAsked(VK_Saloon, pcVehicles->GetSale(ui)->uiPlace) > pcVehicles->GetAsked(VK_Car, pcVehicles->GetSale(ui)->uiPlace)) ? 0 : 1;
+		iWrong += (pcVehicles->GetSales()->GetAsked(VK_Saloon, pcVehicles->GetSales()->Get(ui)->uiPlace) > pcVehicles->GetSales()->GetAsked(VK_Car, pcVehicles->GetSales()->Get(ui)->uiPlace)) ? 0 : 1;
 	}
 	AssertInt(0, iWrong);
 }
@@ -249,8 +249,8 @@ static void TestScooterForSale(CCityBehaviour* pcPeople)
 	psVehicle = pcVehicles->Get(ui);
 	sBefore = *psVehicle;
 	psVehicle->uiKind = VK_Scooter;
-	iScooter = pcVehicles->GetAsked(VK_Scooter, psVehicle->uiPlace);
-	iCar = pcVehicles->GetAsked(VK_Car, psVehicle->uiPlace);
+	iScooter = pcVehicles->GetSales()->GetAsked(VK_Scooter, psVehicle->uiPlace);
+	iCar = pcVehicles->GetSales()->GetAsked(VK_Car, psVehicle->uiPlace);
 	AssertTrue(iScooter * 3 < iCar);
 
 	sHome.Init(0, 0);
@@ -302,19 +302,19 @@ static void TestScooterShop(CCityBehaviour* pcPeople)
 	iPlaces = 0;
 	iForSale = 0;
 	iWrong = 0;
-	for (ui = 0; ui < pcVehicles->NumSales(); ui++)
+	for (ui = 0; ui < pcVehicles->GetSales()->NumSales(); ui++)
 	{
-		psSale = pcVehicles->GetSale(ui);
+		psSale = pcVehicles->GetSales()->Get(ui);
 		if (!IsForScooters(pcVehicles->GetPlace(psSale->uiPlace)->uiKeptFor))
 		{
-			iWrong += (pcVehicles->FindPlaceToSell(psSale->uiDealer, VK_Scooter) == BEHAVIOUR_NONE) ? 0 : 1;
+			iWrong += (pcVehicles->GetSales()->FindPlace(psSale->uiDealer, VK_Scooter) == BEHAVIOUR_NONE) ? 0 : 1;
 			continue;
 		}
 		iPlaces++;
 		uiVehicle = pcVehicles->GetParked(psSale->uiPlace);
 		iForSale += (uiVehicle != BEHAVIOUR_NONE) ? 1 : 0;
-		iWrong += (pcVehicles->GetAsked(VK_Scooter, psSale->uiPlace) == TEST_SCOOTER_PRICE) ? 0 : 1;
-		iWrong += (pcVehicles->FindPlaceToSell(psSale->uiDealer, VK_Car) == BEHAVIOUR_NONE) ? 0 : 1;
+		iWrong += (pcVehicles->GetSales()->GetAsked(VK_Scooter, psSale->uiPlace) == TEST_SCOOTER_PRICE) ? 0 : 1;
+		iWrong += (pcVehicles->GetSales()->FindPlace(psSale->uiDealer, VK_Car) == BEHAVIOUR_NONE) ? 0 : 1;
 		iWrong += pcPeople->GetDrives()->GetWays()->IsReached(psSale->uiPlace) ? 0 : 1;
 	}
 	gcLogger.Info2(IntToString(iForSale), " scooters for sale in ", IntToString(iPlaces), " places", NULL);

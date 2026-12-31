@@ -823,7 +823,7 @@ void CCityHomes::AddStalls(void)
 		if (asPlaces.Get(ui)->uiAt == PAT_Post)
 		{
 			sCell = *asPosts.Get(uiPost);
-			mpcPaths->Measure(&asPosts, uiPost);
+			mpcPaths->GetMeasures()->Measure(&asPosts, uiPost);
 			uiPost++;
 			uiLot = FindLotBy(sCell);
 			if (uiLot != CITY_NONE)
@@ -915,13 +915,13 @@ uint16 CCityHomes::FindToilet(SInt32Vec2 sCell)
 	int32		iFar;
 	bool		bToilet;
 
-	mpcPaths->Measure(sCell);
+	mpcPaths->GetMeasures()->Measure(sCell);
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = FOOT_FAR_NONE;
 	for (ui = 0; ui < masAreas.NumElements(); ui++)
 	{
 		psLot = mpcCity->GetRecords()->GetLot(masAreas.Get(ui)->uiLot);
-		iFar = mpcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		iFar = mpcPaths->GetMeasures()->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		bToilet = false;
 		for (uiSpot = masAreas.Get(ui)->uiFirstSpot; (iFar < iNearest) && !bToilet && (uiSpot < masAreas.Get(ui)->uiFirstSpot + masAreas.Get(ui)->uiSpots); uiSpot++)
 		{
@@ -1276,7 +1276,7 @@ void CCityHomes::FindShops(void)
 		{
 			continue;
 		}
-		mpcPaths->Measure(&asDoors, uiDoor);
+		mpcPaths->GetMeasures()->Measure(&asDoors, uiDoor);
 		uiDoor++;
 		for (uiShop = muiDwellings; uiShop < masAreas.NumElements(); uiShop++)
 		{
@@ -1285,7 +1285,7 @@ void CCityHomes::FindShops(void)
 			{
 				continue;
 			}
-			iFar = mpcPaths->GetMeasured(GetShopDoor((uint16)uiShop));
+			iFar = mpcPaths->GetMeasures()->GetMeasured(GetShopDoor((uint16)uiShop));
 			for (uiService = 0; uiService < SV_Num; uiService++)
 			{
 				if (((psShop->uiServices & ((uint32)1 << uiService)) == 0) || (iFar >= aaiFar[uiService][SHOPS_NEAR - 1]))
