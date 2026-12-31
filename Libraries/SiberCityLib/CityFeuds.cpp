@@ -95,8 +95,8 @@ bool CCityFeuds::IsFaceToFace(uint16 uiWho, uint16 uiOther)
 //////////////////////////////////////////////////////////////////////////
 void CCityFeuds::Glare(uint16 uiWho, uint16 uiAt)
 {
-	mpcPeople->SetMood(uiWho, CMO_Angry, uiAt, GLARE_TICKS);
-	mpcPeople->SetMood(uiAt, (uint8)(mpcPeople->HasNerve(uiAt) ? CMO_Angry : CMO_Cowed), uiWho, GLARE_TICKS);
+	mpcPeople->GetMoods()->Set(uiWho, CMO_Angry, uiAt, GLARE_TICKS);
+	mpcPeople->GetMoods()->Set(uiAt, (uint8)(mpcPeople->HasNerve(uiAt) ? CMO_Angry : CMO_Cowed), uiWho, GLARE_TICKS);
 }
 
 

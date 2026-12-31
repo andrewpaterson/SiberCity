@@ -96,7 +96,7 @@ void CCityBehaviour::PassOnlookers(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SOnlooker* CCityBehaviour::GetOnlooker(uint16 uiWho) { return &masNow.Get(uiWho)->sOnlooker; }
+SOnlooker* CCityBehaviour::GetOnlooker(uint16 uiWho) { return &GetPersonNow(uiWho)->sOnlooker; }
 CCityTroubles* CCityBehaviour::GetTroubles(void) { return &mcTroubles; }
 CCityFights* CCityBehaviour::GetFightsSeen(void) { return &mcFights; }
 
@@ -116,10 +116,10 @@ void CCityBehaviour::FindTroubles(void)
 	bool			bNear;
 	size			ui;
 
-	for (ui = 0; ui < masQuarrels.NumElements(); ui++)
+	for (ui = 0; ui < mcMoods.NumQuarrels(); ui++)
 	{
-		psQuarrel = masQuarrels.Get(ui);
-		if (mcWalkers.IsSeen(psQuarrel->uiWho) && mcWalkers.IsSeen(psQuarrel->uiOther) && (GetMood(psQuarrel->uiWho)->uiMood == CMO_Angry) && (GetMood(psQuarrel->uiOther)->uiMood == CMO_Angry))
+		psQuarrel = mcMoods.GetQuarrel(ui);
+		if (mcWalkers.IsSeen(psQuarrel->uiWho) && mcWalkers.IsSeen(psQuarrel->uiOther) && (mcMoods.Get(psQuarrel->uiWho)->uiMood == CMO_Angry) && (mcMoods.Get(psQuarrel->uiOther)->uiMood == CMO_Angry))
 		{
 			TellTrouble(psQuarrel->uiWho, psQuarrel->uiOther, CTR_Argument);
 		}
@@ -226,7 +226,7 @@ void CCityBehaviour::NoticeTrouble(uint16 uiWho)
 	psLook->sGoal = mcWalkers.Get(uiWho)->sGoal;
 	if ((psLook->uiDoes == OL_KeepsOff) && ((psTrouble->uiKind == CTR_Brawl) || (psTrouble->uiKind == CTR_Robbery)))
 	{
-		GetMood(uiWho)->uiFearUntil = muiTicks + FRIGHT_LASTS;
+		mcMoods.Get(uiWho)->uiFearUntil = muiTicks + FRIGHT_LASTS;
 	}
 }
 
@@ -253,7 +253,7 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 	{
 		return OL_KeepsOff;
 	}
-	bOnDuty = (uiLevel == BL_Duty) && (psTrouble->uiKind == CTR_Brawl) && !IsHurried(uiWho) && !GetWork()->IsWorking(uiWho);
+	bOnDuty = (uiLevel == BL_Duty) && (psTrouble->uiKind == CTR_Brawl) && !mcGaits.IsHurried(uiWho) && !GetWork()->IsWorking(uiWho);
 	if (!bOnDuty && !HasTimeToStand(uiWho))
 	{
 		return OL_Nothing;
@@ -300,7 +300,7 @@ bool CCityBehaviour::HasTimeToStand(uint16 uiWho)
 	SWant*	psWant;
 
 	psWant = &mcSteps.Get(uiWho)->sWant;
-	return (psWant->sReason.uiLevel != BL_Duty) && (psWant->uiTask != PTA_Toilet) && !IsHurried(uiWho) && !GetWork()->IsDue(uiWho, WATCH_SPARE);
+	return (psWant->sReason.uiLevel != BL_Duty) && (psWant->uiTask != PTA_Toilet) && !mcGaits.IsHurried(uiWho) && !GetWork()->IsDue(uiWho, WATCH_SPARE);
 }
 
 
@@ -318,7 +318,7 @@ void CCityBehaviour::PassOnlooker(uint16 uiWho)
 	psLook = GetOnlooker(uiWho);
 	psTrouble = mcTroubles.GetByNumber(psLook->uiNumber);
 	bStill = mcWalkers.IsStill(uiWho);
-	if ((!bStill && (psTrouble == NULL)) || !psLook->sGoal.Is(mcWalkers.Get(uiWho)->sGoal) || (bStill && (IsHurried(uiWho) || IsInTheWay(uiWho))))
+	if ((!bStill && (psTrouble == NULL)) || !psLook->sGoal.Is(mcWalkers.Get(uiWho)->sGoal) || (bStill && (mcGaits.IsHurried(uiWho) || mcWaiting.IsInTheWay(uiWho))))
 	{
 		EndOnlook(uiWho);
 		return;
@@ -449,7 +449,7 @@ bool CCityBehaviour::IsClearToStand(uint16 uiWho)
 	SPlace	sPlace;
 
 	sPlace = mcWalkers.GetPlace(uiWho);
-	return (mcWalkers.Get(uiWho)->sPassing.uiState == PS_None) && !mcWalkers.IsOnStair(uiWho) && !mcWalkers.IsInRoad(uiWho) && mcStanding.IsOutOfTheWay(sPlace, GetRoomAt(sPlace)) && IsLastInLine(uiWho);
+	return (mcWalkers.Get(uiWho)->sPassing.uiState == PS_None) && !mcWalkers.IsOnStair(uiWho) && !mcWalkers.IsInRoad(uiWho) && mcStanding.IsOutOfTheWay(sPlace, GetRoomAt(sPlace)) && mcWaiting.IsLastInLine(uiWho);
 }
 
 

@@ -639,13 +639,13 @@
     <ClCompile Include="CityFights.cpp">
       <Filter>Source\Behaviour\Street</Filter>
     </ClCompile>
-    <ClCompile Include="CityMeetings.cpp">
+    <ClCompile Include="CityGaits.cpp">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMoods.cpp">
       <Filter>Source\Behaviour\Street</Filter>
     </ClCompile>
     <ClCompile Include="CityOnlookers.cpp">
-      <Filter>Source\Behaviour\Street</Filter>
-    </ClCompile>
-    <ClCompile Include="CityRunning.cpp">
       <Filter>Source\Behaviour\Street</Filter>
     </ClCompile>
     <ClCompile Include="CityTalk.cpp">
@@ -1460,7 +1460,16 @@
     <ClInclude Include="CityFights.h">
       <Filter>Source\Behaviour\Street</Filter>
     </ClInclude>
+    <ClInclude Include="CityGaits.h">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMoods.h">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClInclude>
     <ClInclude Include="CityTroubles.h">
+      <Filter>Source\Behaviour\Street</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWaiting.h">
       <Filter>Source\Behaviour\Street</Filter>
     </ClInclude>
     <ClInclude Include="CityBelongings.h">

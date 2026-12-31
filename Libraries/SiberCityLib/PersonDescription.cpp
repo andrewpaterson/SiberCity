@@ -158,7 +158,7 @@ static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 	if (szFor != NULL)
 	{
 		pszDest->Append(szFor);
-		pszDest->Append(pcPeople->IsNearlyFedUp(uiWho) ? ", and running out of patience" : "");
+		pszDest->Append(pcPeople->GetWaiting()->IsNearlyFedUp(uiWho) ? ", and running out of patience" : "");
 	}
 }
 
@@ -224,7 +224,7 @@ static void AppendRoadside(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 	}
 	if (pcPeople->GetWalkers()->GetRoadside(uiWho) == RO_None)
 	{
-		pszDest->Append(pcPeople->GetWalkers()->Get(uiWho)->bRunning ? ", running across the road" : (pcPeople->IsHurried(uiWho) ? ", dashing across, as they're late" : ", dashing across the road"));
+		pszDest->Append(pcPeople->GetWalkers()->Get(uiWho)->bRunning ? ", running across the road" : (pcPeople->GetGaits()->IsHurried(uiWho) ? ", dashing across, as they're late" : ", dashing across the road"));
 		return;
 	}
 	uiBy = pcPeople->GetWalkers()->Get(uiWho)->sPassing.uiRoadBy;

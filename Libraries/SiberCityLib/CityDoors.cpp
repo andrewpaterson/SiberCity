@@ -447,7 +447,7 @@ void CCityBehaviour::GiveUpDoor(uint16 uiWho)
 	SCityJam*	psJam;
 	SCityJam	sBefore;
 
-	psJam = GetJam(uiWho);
+	psJam = mcWaiting.GetJam(uiWho);
 	sBefore = *psJam;
 	psJam->bOnStair = false;
 	psJam->sTurned = mcWalkers.GetPlace(uiWho);
@@ -464,7 +464,7 @@ void CCityBehaviour::GiveUpDoor(uint16 uiWho)
 		mcWalkers.SetKnocks(uiWho, mcWalkers.Get(uiWho)->uiKnocks);
 		return;
 	}
-	SetMood(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
+	mcMoods.Set(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
 	Follow(uiWho);
 }
 

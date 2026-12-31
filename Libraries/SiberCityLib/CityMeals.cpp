@@ -158,7 +158,7 @@ void CCityBehaviour::FindSnack(uint16 uiWho, SWant* psWant)
 {
 	uint32	uiOffer;
 
-	if (((psWant->uiTask != CTA_GoHome) && (psWant->uiTask != PTA_Stroll)) || (GetCreature(uiWho)->uiAge < CAG_Teen) || (GetCreature(uiWho)->auiLevels[CN_Hunger] > SNACK_LEVEL) || IsHurried(uiWho) ||
+	if (((psWant->uiTask != CTA_GoHome) && (psWant->uiTask != PTA_Stroll)) || (GetCreature(uiWho)->uiAge < CAG_Teen) || (GetCreature(uiWho)->auiLevels[CN_Hunger] > SNACK_LEVEL) || mcGaits.IsHurried(uiWho) ||
 		(HashMix32(uiWho * 173u + muiDay) % 100 >= SNACK_CHANCE))
 	{
 		return;

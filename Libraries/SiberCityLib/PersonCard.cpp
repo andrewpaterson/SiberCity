@@ -591,7 +591,7 @@ void CPersonCard::FindMood(CCityBehaviour* pcPeople)
 {
 	SCityMood*	psMood;
 
-	psMood = pcPeople->GetMood(uiWho);
+	psMood = pcPeople->GetMoods()->Get(uiWho);
 	if ((psMood->uiMood == CMO_None) || (psMood->uiUntil <= pcPeople->GetTicks()))
 	{
 		FindSorrow(pcPeople);
@@ -601,8 +601,8 @@ void CPersonCard::FindMood(CCityBehaviour* pcPeople)
 	switch (psMood->uiMood)
 	{
 	case CMO_FedUp:
-		cMood.Add(pcPeople->GetJam(uiWho)->bOnStair ? "Fed up with waiting on the stairs" : "Fed up with waiting behind others");
-		cMood.Add(pcPeople->GetJam(uiWho)->bAvoided ? "" : ", and going round");
+		cMood.Add(pcPeople->GetWaiting()->GetJam(uiWho)->bOnStair ? "Fed up with waiting on the stairs" : "Fed up with waiting behind others");
+		cMood.Add(pcPeople->GetWaiting()->GetJam(uiWho)->bAvoided ? "" : ", and going round");
 		break;
 	case CMO_Pushed:
 		cMood.AddPhrase("Annoyed with ~, who pushed past them", pcPeople, psMood->uiAbout);

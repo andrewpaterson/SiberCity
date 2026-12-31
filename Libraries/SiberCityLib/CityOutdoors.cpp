@@ -70,7 +70,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 
 	psCreature = GetCreature(uiWho);
 	bIdle = IsTaskAtRest(psWant->uiTask) || ((psWant->uiTask == PTA_DressForHome) && (psCreature->uiAge != CAG_Child));
-	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho) || mcFoodOrders.IsWaitingIn(uiWho))
+	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || ((muiMinute < OUT_FROM) && !mcGaits.IsMindedToJog(uiWho)) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho) || mcFoodOrders.IsWaitingIn(uiWho))
 	{
 		return;
 	}
@@ -82,7 +82,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 		}
 		return;
 	}
-	if (IsMindedToJog(uiWho))
+	if (mcGaits.IsMindedToJog(uiWho))
 	{
 		psWant->Init(PTA_Stroll, OUT_STRENGTH, ITEM_NONE, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 		DressFirst(uiWho, psWant);
@@ -223,7 +223,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	{
 		return FindOutdoorPlace(uiWho, GetPlaceCell(mcSteps.Get(psInvite->uiBy)->sPlace), psAt);
 	}
-	bJogs = IsMindedToJog(uiWho);
+	bJogs = mcGaits.IsMindedToJog(uiWho);
 	if (!bJogs && FindFarPark(uiWho, psAt))
 	{
 		return true;
@@ -338,7 +338,7 @@ bool CCityBehaviour::FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* p
 		sFine.y = sCell.y * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);		//One at a time, as in GetAnyNear.
 		sFine.x = sCell.x * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);
 		sPlace = MakeCityPlace(sFine, 0);
-		if (mcStanding.IsFreeOfOthers(uiWho, sPlace) && mcStanding.IsOutOfTheWay(sPlace, CITY_NONE) && !IsPastJam(uiWho, sPlace))
+		if (mcStanding.IsFreeOfOthers(uiWho, sPlace) && mcStanding.IsOutOfTheWay(sPlace, CITY_NONE) && !mcWaiting.IsPastJam(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
 			return true;

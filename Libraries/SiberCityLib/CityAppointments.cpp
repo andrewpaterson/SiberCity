@@ -83,7 +83,7 @@ void SAppointment::Init(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SAppointment* CCityBehaviour::GetAppointment(uint16 uiWho) { return &masNow.Get(uiWho)->sAppointment; }
+SAppointment* CCityBehaviour::GetAppointment(uint16 uiWho) { return &GetPersonNow(uiWho)->sAppointment; }
 
 
 //////////////////////////////////////////////////////////////////////////

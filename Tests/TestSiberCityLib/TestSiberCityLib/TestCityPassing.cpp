@@ -557,7 +557,7 @@ static void TestCityMeetings(CCity* pcCity)
 			psBlocked = pcWalkers->GetBlocked(ui);
 			iBlocked++;
 			iRunning = (pcWalkers->Get(psBlocked->uiWho)->bRunning != pcWalkers->Get(psBlocked->uiOther)->bRunning) ? 1 : 0;
-			iCalm += ((iRunning == 0) && ((pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;
+			iCalm += ((iRunning == 0) && ((pcPeople->GetMoods()->Get(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMoods()->Get(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMoods()->Get(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;
 			cCard.Init();
 			cCard.Make(pcPeople, psBlocked->uiWho);
 			iTold += (cCard.cMood.szText.StartsWith("Angry with ") || cCard.cMood.szText.StartsWith("Intimidated by ")) ? 1 : 0;
@@ -565,7 +565,7 @@ static void TestCityMeetings(CCity* pcCity)
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			psJam = pcPeople->GetJam(uiWho);
+			psJam = pcPeople->GetWaiting()->GetJam(uiWho);
 			uiLevel = pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel;
 			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
 			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
@@ -624,7 +624,7 @@ static void TestHomePastJam(CCity* pcCity)
 	pcPeople = pSimulation->GetBehaviour();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		psJam = pcPeople->GetJam(uiWho);
+		psJam = pcPeople->GetWaiting()->GetJam(uiWho);
 		psJam->sTurned = pcPeople->GetPlace(uiWho);
 		psJam->sBlocked = psJam->sTurned;
 		psJam->sGoal = pcPeople->GetCreature(uiWho)->sHome;
@@ -634,7 +634,7 @@ static void TestHomePastJam(CCity* pcCity)
 	AssertInt(0, CountGoingHome(&pSimulation, JAMMED_MINUTES));
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		pcPeople->GetJam(uiWho)->bAvoided = false;
+		pcPeople->GetWaiting()->GetJam(uiWho)->bAvoided = false;
 	}
 	AssertTrue(CountGoingHome(&pSimulation, JAMMED_MINUTES) > 10);
 	pSimulation = NULL;

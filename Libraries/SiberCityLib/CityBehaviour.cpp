@@ -51,6 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
 #define ORNAMENTS_AT		(4 * 60)	//When a family's people bring their boss what they've stolen.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
+#define WAITING_TICKS			20		//Between looks at who's behind others: a second.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -161,8 +162,6 @@ void CCityBehaviour::InitUnsaved(void)
 	masNow.Init();
 	muiTicks = 0;
 	muiMinuteAt = 0;
-	masQuarrels.Init();
-	masPushed.Init();
 	mcLayers.Init();
 	mcRoomsNow.Init(this);
 	mcRoomAir.Init(this);
@@ -172,6 +171,9 @@ void CCityBehaviour::InitUnsaved(void)
 	mcShops.Init(this);
 	mcRounds.Init(this);
 	mcBusinesses.Init(this);
+	mcWaiting.Init(this);
+	mcGaits.Init(this);
+	mcMoods.Init(this);
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
 	mcFamilies.Init(this);
@@ -225,8 +227,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SPersonNow>, masNow);
 	U_UInt32(muiTicks);
 	U_UInt32(muiMinuteAt);
-	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
-	U_Unknown(CArrayTemplate<SCityQuarrel>, masPushed);
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CRoomsNow, mcRoomsNow);
 	U_Unknown(CCityRoomAir, mcRoomAir);
@@ -240,6 +240,9 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CCityRounds, mcRounds);
 	U_Unknown(CCityBusinesses, mcBusinesses);
+	U_Unknown(CCityWaiting, mcWaiting);
+	U_Unknown(CCityGaits, mcGaits);
+	U_Unknown(CCityMoods, mcMoods);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
 	U_Unknown(CCityFamilies, mcFamilies);
@@ -276,6 +279,7 @@ void CCityBehaviour::Free(void)
 	mcVehicles.Kill();
 	mcThings.Kill();
 	mcBroken.Kill();
+	mcMoods.Kill();
 	mcBusinesses.Kill();
 	mcRounds.Kill();
 	mcShops.Kill();
@@ -291,8 +295,6 @@ void CCityBehaviour::Free(void)
 	mcRoomAir.Kill();
 	mcRoomsNow.Kill();
 	mcLayers.Kill();
-	masPushed.Kill();
-	masQuarrels.Kill();
 	masNow.Kill();
 	mcShown.Kill();
 	mcFights.Kill();
@@ -420,8 +422,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiMay.ReInit();
 	mauiMay.AddNum(NumWhos());
 	TellPaths();
-	masQuarrels.ReInit();
-	masPushed.ReInit();
+	mcMoods.Make();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		masNow.Get(uiWho)->Init();
@@ -487,6 +488,9 @@ CCityShots* CCityBehaviour::GetShots(void) { return &mcShots; }
 CCityShops* CCityBehaviour::GetShops(void) { return &mcShops; }
 CCityRounds* CCityBehaviour::GetRounds(void) { return &mcRounds; }
 CCityBusinesses* CCityBehaviour::GetBusinesses(void) { return &mcBusinesses; }
+CCityWaiting* CCityBehaviour::GetWaiting(void) { return &mcWaiting; }
+CCityGaits* CCityBehaviour::GetGaits(void) { return &mcGaits; }
+CCityMoods* CCityBehaviour::GetMoods(void) { return &mcMoods; }
 CBrokenThings* CCityBehaviour::GetBrokenThings(void) { return &mcBroken; }
 CRoomsNow* CCityBehaviour::GetRoomsNow(void) { return &mcRoomsNow; }
 CCityRoomAir* CCityBehaviour::GetRoomAir(void) { return &mcRoomAir; }
@@ -497,9 +501,7 @@ CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return &masRecords.Get(uiWho)->sWear; }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return masRecords.Get(uiWho)->uiBed; }
-SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
-SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
-SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
+SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &GetPersonNow(uiWho)->sCompany; }
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
@@ -875,7 +877,7 @@ void CCityBehaviour::NextMinute(void)
 		CountPassing();
 		mcRoomsNow.Count(muiTicks);
 		mcRoomAir.NextMinute();
-		PassHaste();
+		mcGaits.PassHaste();
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();
@@ -943,7 +945,7 @@ void CCityBehaviour::Tick(void)
 		mcSteps.Arrive(uiWho);
 		TakeSeenTurn(uiWho);
 	}
-	PassMoods();
+	PassStreet();
 }
 
 
@@ -1057,7 +1059,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 	{
 		return false;
 	}
-	PassJam(uiWho);
+	mcWaiting.PassJam(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.IsBetween(uiWho))
@@ -1252,17 +1254,17 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		sFeet.z = msParts.pcWays->GetFloorHeight(GetPlaceFine(sFrom), 0);
 		mcWalkers.StandAt(uiWho, sFeet, 0);		//Not from the middle of the game cell.
 	}
-	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
+	mcWalkers.SetKeep(uiWho, mcGaits.FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
 	mcWalkers.SetGoods(uiWho, GetItems()->GetFirstCarried(uiWho) != ITEM_NONE);
 	mcWalkers.SetNoRides(uiWho, !CanPayToRide(uiWho));
-	bKeptOff = IsKeptOffRoad(uiWho);
-	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : FindRoadFrom(uiWho));
-	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : FindCutsFrom(uiWho));
-	mcWalkers.SetBreath(uiWho, GetBreathMost(uiWho));
+	bKeptOff = mcGaits.IsKeptOffRoad(uiWho);
+	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindRoadFrom(uiWho));
+	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : mcGaits.FindCutsFrom(uiWho));
+	mcWalkers.SetBreath(uiWho, mcGaits.GetBreathMost(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
-	mcWalkers.SetHaste(uiWho, FindHaste(uiWho));
-	if (bGoing && (GetTaskOf(uiWho) == PTA_Stroll) && mcWalkers.Get(uiWho)->bJogs && (psStep != NULL) && (psStep->uiAt == CAT_Home) && FindJogHome(uiWho, &sVia))
+	mcWalkers.SetHaste(uiWho, mcGaits.FindHaste(uiWho));
+	if (bGoing && (GetTaskOf(uiWho) == PTA_Stroll) && mcWalkers.Get(uiWho)->bJogs && (psStep != NULL) && (psStep->uiAt == CAT_Home) && mcGaits.FindJogHome(uiWho, &sVia))
 	{
 		mcWalkers.SetVia(uiWho, sVia);
 	}
@@ -1783,7 +1785,7 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 	{
 		psSpot = GetSpot(uiSpot);
 		uiFar = (uint16)(msParts.pcWays->GetFar(GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
-		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && !IsPastJam(uiWho, psSpot->sPlace))
+		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && !mcWaiting.IsPastJam(uiWho, psSpot->sPlace))
 		{
 			*puiNearest = uiFar;
 			psAt->sPlace = psSpot->sPlace;
@@ -2259,7 +2261,7 @@ uint32 CCityBehaviour::FindBedToRest(uint16 uiWho)
 		return ITEM_NONE;
 	}
 	psBed = GetSpot(GetBed(uiWho));
-	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow) && !IsPastJam(uiWho, psBed->sPlace)) ? psBed->uiOffer : ITEM_NONE;
+	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow) && !mcWaiting.IsPastJam(uiWho, psBed->sPlace)) ? psBed->uiOffer : ITEM_NONE;
 }
 
 
@@ -2622,7 +2624,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return false;
 	}
-	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !GetBelongings()->HasForFun(psOffer, uiOffer))
+	if (mcWaiting.IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !GetBelongings()->HasForFun(psOffer, uiOffer))
 	{
 		return false;
 	}
@@ -2716,6 +2718,8 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return mcShops.GetWashPrice(uiWho); }
 uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask) { return mcShops.FindOffer(uiWho, uiTask); }
+bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant) { return mcWaiting.IsPutOff(uiWho, psWant); }
+void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant) { mcWaiting.PutOff(uiWho, psWant); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -2768,4 +2772,127 @@ bool CCityBehaviour::Collect(uint16 uiWho)
 		return true;
 	}
 	return CPersonWorld::Collect(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they work as while they're at it, NULL if they aren't or it's somewhere that isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return GetWork()->IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're behind a counter with nobody there to serve, or by a machine that's broken.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
+{
+	const SWorkKind*	psKind;
+	uint16				uiRoom;
+
+	psKind = GetWorkAtHand(uiWho);
+	if ((psKind != NULL) && mcBroken.IsWorkBroken(uiWho))
+	{
+		return true;
+	}
+	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || (GetTaskOf(uiWho) != PTA_Work))
+	{
+		return false;
+	}
+	uiRoom = GetRoomAt(GetPlace(uiWho));
+	return (uiRoom != CITY_NONE) && !mcRoomsNow.HasCustomers(uiRoom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who guard something or are out on the beat.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsOnGuard(uint16 uiWho)
+{
+	const SWorkKind*	psKind;
+
+	psKind = GetWorkAtHand(uiWho);
+	return (psKind != NULL) && ((psKind->uiDress == PDR_Police) || (psKind->uiRoom == RK_Reception));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long they've been at the step that they're at.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetMinutesAt(uint16 uiWho)
+{
+	return (uint16)(muiNow - mcSteps.Get(uiWho)->uiBegan);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of what goes on between those who are about: who walks with whom, looks on, talks, is at a door, argues and waits.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassStreet(void)
+{
+	SBlocked	sBlocked;
+	size		ui;
+
+	PassHeld();
+	if (muiTicks % TOGETHER_TICKS == 0)
+	{
+		PassTogether();
+	}
+	if (muiTicks % ONLOOK_TICKS == 0)
+	{
+		PassOnlookers();
+	}
+	if (muiTicks % TALK_TICKS == 0)
+	{
+		PassTalks();
+	}
+	if (muiTicks % DOORS_TICKS == 0)
+	{
+		PassDoors();
+	}
+	mcMoods.PassQuarrels();
+	mcMoods.PassPushes();
+	for (ui = 0; ui < mcWalkers.NumBlocked(); ui++)
+	{
+		sBlocked = *mcWalkers.GetBlocked(ui);
+		mcMoods.Meet(sBlocked.uiWho, sBlocked.uiOther);
+	}
+	if (muiTicks % WAITING_TICKS == 0)
+	{
+		mcWaiting.Pass();
+		mcRoomsNow.PassCustomers();
+		mcWaiting.PassSmokes();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An officer walks right beside whoever they're taking in, and not whom they've locked up before.  Those who go by car each get in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassHeld(void)
+{
+	SCase*	psCase;
+	uint8	ui;
+
+	for (ui = 0; ui < GetCases()->Num(); ui++)
+	{
+		psCase = GetCases()->Get(ui);
+		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mcSteps.Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
+			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && !GetCases()->SeatHeld(psCase) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
+			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
+		{
+			mcWalkers.WaitForOther(psCase->uiOfficer, psCase->uiWho);
+		}
+	}
 }

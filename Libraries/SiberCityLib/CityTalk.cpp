@@ -123,7 +123,7 @@ bool CCityBehaviour::MayTalk(uint16 uiWho)
 	uint16	uiOther;
 	uint8	ui;
 
-	if (IsTalking(uiWho) || (((muiTicks + uiWho * TALK_TICKS) % TALK_LOOKS == 0) && (IsWithThem(uiWho) || (FindBeside(uiWho) != BEHAVIOUR_NONE))))
+	if (IsTalking(uiWho) || (((muiTicks + uiWho * TALK_TICKS) % TALK_LOOKS == 0) && (IsWithThem(uiWho) || (FindNeighbour(uiWho) != BEHAVIOUR_NONE))))
 	{
 		return true;
 	}
@@ -134,7 +134,7 @@ bool CCityBehaviour::MayTalk(uint16 uiWho)
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
 		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
-		if ((uiOther != BEHAVIOUR_NONE) && MayMeet(uiWho, uiOther))
+		if ((uiOther != BEHAVIOUR_NONE) && MayStopFor(uiWho, uiOther))
 		{
 			return true;
 		}
@@ -148,7 +148,7 @@ bool CCityBehaviour::MayTalk(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-STalk* CCityBehaviour::GetTalk(uint16 uiWho) { return &masNow.Get(uiWho)->sTalk; }
+STalk* CCityBehaviour::GetTalk(uint16 uiWho) { return &GetPersonNow(uiWho)->sTalk; }
 bool CCityBehaviour::IsTalking(uint16 uiWho) { return GetTalk(uiWho)->uiWith != BEHAVIOUR_NONE; }
 
 
@@ -197,7 +197,7 @@ uint32 CCityBehaviour::GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt)
 // Whether two who could both stop would, there where they are.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayMeet(uint16 uiWho, uint16 uiOther)
+bool CCityBehaviour::MayStopFor(uint16 uiWho, uint16 uiOther)
 {
 	uint32	uiPair;
 	int32	iFar;
@@ -231,7 +231,7 @@ void CCityBehaviour::MeetInStreet(uint16 uiWho)
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
 		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
-		if ((uiOther == BEHAVIOUR_NONE) || !MayMeet(uiWho, uiOther))
+		if ((uiOther == BEHAVIOUR_NONE) || !MayStopFor(uiWho, uiOther))
 		{
 			continue;
 		}
@@ -348,7 +348,7 @@ void CCityBehaviour::TalkBeside(uint16 uiWho)
 		}
 		return;
 	}
-	uiOther = FindBeside(uiWho);
+	uiOther = FindNeighbour(uiWho);
 	if (uiOther != BEHAVIOUR_NONE)
 	{
 		BeginTalk(uiWho, uiOther, TALK_STREET_LEAST + HashMix32(uiWho + muiTicks) % (TALK_MOST - TALK_STREET_LEAST), false);
@@ -372,7 +372,7 @@ bool CCityBehaviour::IsWithThem(uint16 uiWho)
 // Somebody they know by them, whom they'd talk to as each does what they do, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindBeside(uint16 uiWho)
+uint16 CCityBehaviour::FindNeighbour(uint16 uiWho)
 {
 	uint16	uiOther;
 	uint8	ui;
@@ -506,7 +506,7 @@ void CCityBehaviour::PassTalk(uint16 uiWho)
 	}
 	if (psTalk->bStreet)
 	{
-		bGoesOn = mcWalkers.IsStill(uiWho) && mcWalkers.IsStill(uiOther) && (GetPassFar(mcWalkers.Get(uiWho)->sPlace, mcWalkers.Get(uiOther)->sPlace) <= TALK_APART) && HasTimeToStand(uiWho) && HasTimeToStand(uiOther) && !IsInTheWay(uiWho) && !IsInTheWay(uiOther);
+		bGoesOn = mcWalkers.IsStill(uiWho) && mcWalkers.IsStill(uiOther) && (GetPassFar(mcWalkers.Get(uiWho)->sPlace, mcWalkers.Get(uiOther)->sPlace) <= TALK_APART) && HasTimeToStand(uiWho) && HasTimeToStand(uiOther) && !mcWaiting.IsInTheWay(uiWho) && !mcWaiting.IsInTheWay(uiOther);
 	}
 	else
 	{
@@ -581,7 +581,7 @@ bool CCityBehaviour::CanSeekOut(uint16 uiWho, uint16 uiOther)
 {
 	bool	bStays;
 
-	if (mcVisitors.IsOut(uiOther) || !CPersonWorld::CanSeekOut(uiWho, uiOther) || IsPastJam(uiWho, GetPlace(uiOther)) || mcWalkers.IsWalking(uiOther) || GetWork()->IsDue(uiOther, 0) || GetWork()->IsDue(uiOther, SOUGHT_SPARE))
+	if (mcVisitors.IsOut(uiOther) || !CPersonWorld::CanSeekOut(uiWho, uiOther) || mcWaiting.IsPastJam(uiWho, GetPlace(uiOther)) || mcWalkers.IsWalking(uiOther) || GetWork()->IsDue(uiOther, 0) || GetWork()->IsDue(uiOther, SOUGHT_SPARE))
 	{
 		return false;
 	}

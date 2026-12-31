@@ -70,7 +70,7 @@ void SInvite::Init(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return &masNow.Get(uiWho)->sInvite; }
+SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return &GetPersonNow(uiWho)->sInvite; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -434,7 +434,7 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	psHousehold = GetHouseholdOf(uiWho);
 	for (uiChild = psHousehold->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
-		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mcSteps.IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || IsPastJam(uiWho, GetPlace(uiChild)))
+		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mcSteps.IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)) || mcWaiting.IsPastJam(uiWho, GetPlace(uiChild)))
 		{
 			continue;
 		}

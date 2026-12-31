@@ -101,7 +101,7 @@ static void TestMachinesPastJams(CCity* pcCity)
 		if (uiOffer != ITEM_NONE)
 		{
 			iFound++;
-			psJam = pcPeople->GetJam(uiWho);
+			psJam = pcPeople->GetWaiting()->GetJam(uiWho);
 			sBefore = *psJam;
 			psJam->sTurned = pcPeople->GetPlace(uiWho);
 			psJam->sBlocked = psJam->sTurned;

@@ -536,7 +536,7 @@ uint8 CPeopleShown::GetArguingPose(uint16 uiWho)
 {
 	SCityMood*	psMood;
 
-	psMood = mpcPeople->GetMood(uiWho);
+	psMood = mpcPeople->GetMoods()->Get(uiWho);
 	if ((mpcWalkers->Get(uiWho)->sPassing.uiState != PS_Blocked) || (psMood->uiMood != CMO_Angry) || (psMood->uiUntil <= mpcPeople->GetTicks()) || (psMood->uiAbout == BEHAVIOUR_NONE))
 	{
 		return PERSON_POSE(CPO_Standing, PAR_Down);
@@ -680,9 +680,9 @@ void CPeopleShown::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* 
 	sIdler.uiScales = mpcPeople->GetCreature(uiWho)->uiScales;
 	sIdler.bChild = mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child;
 	sIdler.bStraight = (psDest->eCarried != TH_None) || mpcPeople->IsOnGuard(uiWho);
-	sIdler.bLate = mpcPeople->IsHurried(uiWho);
+	sIdler.bLate = mpcPeople->GetGaits()->IsHurried(uiWho);
 	sIdler.bBuying = !mpcWalkers->IsWalking(uiWho) && mpcPeople->IsQueuing(uiWho) && (mpcPeople->GetTaskOf(uiWho) == PTA_Shop);
-	sIdler.bFedUp = mpcPeople->IsNearlyFedUp(uiWho);
+	sIdler.bFedUp = mpcPeople->GetWaiting()->IsNearlyFedUp(uiWho);
 	if (!FindStandingHabit(&sIdler, &sHabit))
 	{
 		return;

@@ -152,7 +152,7 @@ uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 	SCityWalker*	psWalker;
 	uint8			uiFear;
 
-	uiFear = (GetMood(uiWho)->uiFearUntil > muiTicks) ? COWED_FEAR : (uint8)0;
+	uiFear = (mcMoods.Get(uiWho)->uiFearUntil > muiTicks) ? COWED_FEAR : (uint8)0;
 	if (!IsInStreet(uiWho) || IsOnBeat(uiWho))
 	{
 		return (uint8)(NEED_MET - uiFear);

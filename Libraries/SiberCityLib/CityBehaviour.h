@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFeuds.h"
 #include "CityFights.h"
 #include "CityFoodOrders.h"
+#include "CityGaits.h"
 #include "CityGangs.h"
 #include "CityGrief.h"
 #include "CityHomes.h"
@@ -45,6 +46,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayers.h"
 #include "CityLosing.h"
 #include "CityMoney.h"
+#include "CityMoods.h"
 #include "CityOwners.h"
 #include "CityParts.h"
 #include "CityPeopleFormat.h"
@@ -57,6 +59,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityShots.h"
 #include "CityTroubles.h"
 #include "CityVisitors.h"
+#include "CityWaiting.h"
 #include "CityWalkers.h"
 #include "CityWeapons.h"
 #include "CityWork.h"
@@ -93,46 +96,6 @@ struct SCompany
 	uint32	uiLed;		//The tick that somebody was last found to be at their side, or they at somebody's,
 	uint32	uiWaits;	//and that they last waited, or were waited for.  0 if they don't.
 	uint16	uiWaited;	//Ticks.
-
-	void	Init(void);
-};
-
-
-//What somebody in their way has made of someone.
-enum ECityMood
-{
-	CMO_None,
-	CMO_Angry,
-	CMO_Cowed,
-	CMO_FedUp,		//With waiting behind others.
-	CMO_Pushed,		//By somebody who got up out of the road.
-};
-
-
-//How someone takes those in their way, for as long as they're seen.  It isn't saved.
-struct SCityMood
-{
-	uint8	uiMood;			//ECityMood,
-	uint8	uiAnger;		//of 100, for an argument,
-	uint16	uiAbout;		//whom with, or BEHAVIOUR_NONE,
-	uint32	uiUntil;		//and the tick that it's over.
-	uint32	uiFearUntil;	//The tick that they feel as safe again as they did.
-	uint16	uiWaited;		//Seconds that they've been behind others, more or less.
-
-	void	Init(void);
-};
-
-
-//Where somebody gave up waiting behind others.
-struct SCityJam
-{
-	SPlace	sTurned;		//Where they were themselves,
-	SPlace	sBlocked;		//who was in the way,
-	SPlace	sGoal;			//and where they were going.
-	bool	bOnStair;		//One of the two was on a stair.
-	uint16	uiUntil;		//They don't go back that way before this minute,
-	bool	bAvoided;		//if this is so.
-	bool	bDoor;			//Nobody let them in: only what's inside is put off.
 
 	void	Init(void);
 };
@@ -263,16 +226,6 @@ struct SPersonNow
 };
 
 
-//Two who stand before each other, and who'll give way.
-struct SCityQuarrel
-{
-	uint16	uiWho;			//Gives way.
-	uint16	uiOther;
-	uint16	uiTicks;		//Until they do.
-	bool	bFight;			//They don't: the other goes for them.
-};
-
-
 //What a city's people do beside what any do.
 enum ECityTask
 {
@@ -324,8 +277,6 @@ protected:
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
-	CArrayTemplate<SCityQuarrel>	masQuarrels;
-	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
 	CRoomsNow						mcRoomsNow;		//Who's in them, and their blinds.
 	CCityRoomAir					mcRoomAir;		//What's open and on in them, how hot it is, and who sees to it.
@@ -340,6 +291,9 @@ protected:
 	CCityShops					mcShops;
 	CCityRounds					mcRounds;
 	CCityBusinesses				mcBusinesses;
+	CCityWaiting				mcWaiting;
+	CCityGaits					mcGaits;
+	CCityMoods					mcMoods;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
 	CCityFamilies					mcFamilies;
@@ -362,8 +316,6 @@ public:
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool				IsHeld(uint16 uiBaby);
-	SCityMood*			GetMood(uint16 uiWho);
-	SCityJam*			GetJam(uint16 uiWho);
 	uint16				GetCrewOf(uint16 uiVehicle, int32 iShift);
 	SInt32Vec2			GetWhereabouts(uint16 uiWho);
 	SCompany*			GetCompany(uint16 uiWho);
@@ -490,6 +442,9 @@ public:
 	CCityShops*			GetShops(void);
 	CCityRounds*		GetRounds(void);
 	CCityBusinesses*	GetBusinesses(void);
+	CCityWaiting*		GetWaiting(void);
+	CCityGaits*			GetGaits(void);
+	CCityMoods*			GetMoods(void);
 	CBrokenThings*		GetBrokenThings(void);
 	CRoomsNow*			GetRoomsNow(void);
 	CCityRoomAir*		GetRoomAir(void);
@@ -550,8 +505,6 @@ public:
 	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
 	bool				IsWithoutCustomers(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
-	bool				IsHurried(uint16 uiWho);
-	bool				IsNearlyFedUp(uint16 uiWho);
 	bool				IsQueuing(uint16 uiWho);
 	bool				IsVisitTask(uint16 uiTask);
 	bool				IsWith(uint16 uiWho, uint16 uiOther);
@@ -574,7 +527,6 @@ public:
 	bool				TurnHome(uint16 uiWho);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
-	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
 	bool				MustKnock(uint16 uiUnit);
 	bool				FindNextTo(uint16 uiWho, SPlace sThem, int32 iBeside, SPlace* psDest);
 	int32				GetFarToDoor(SPlace sPlace);
@@ -602,6 +554,9 @@ public:
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
+	void				Follow(uint16 uiWho);
+	SPlace				GetOutside(uint16 uiWho);
+	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -635,7 +590,6 @@ protected:
 	void				ShareBeds(uint16 uiHousehold);
 	void				StartWalks(void);
 
-	void				Follow(uint16 uiWho);
 	SPlace				FindStanding(uint16 uiWho);
 	SPlace				FindInQueue(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
@@ -655,23 +609,7 @@ protected:
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void				FindStanders(void);
 
-	int32				FindKeep(uint16 uiWho);
-	uint8				FindRoadFrom(uint16 uiWho);
-	uint8				FindCutsFrom(uint16 uiWho);
-	bool				IsKeptOffRoad(uint16 uiWho);
-	void				PassMoods(void);
-	void				MeetBlocked(uint16 uiWho, uint16 uiOther);
-	uint8				FindAnger(uint16 uiWho, uint16 uiOther);
-	void				PassQuarrels(void);
-	void				PassPushes(void);
-	void				PassWaiting(void);
-	uint16				GetPatience(uint16 uiWho);
-	bool				IsLastInLine(uint16 uiWho);
-	bool				IsInTheWay(uint16 uiWho);
-	void				GiveUpWaiting(uint16 uiWho);
-	void				PassJam(uint16 uiWho);
-	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
-	SPlace				GetTaskPlace(uint16 uiWho, uint16 uiTask);
+	void				PassStreet(void);
 	void				PutOff(uint16 uiWho, SWant* psWant) override;
 	uint16				GetUnitOfWork(uint16 uiWho);
 	uint16				GetToiletAtWork(uint16 uiWho);
@@ -769,16 +707,8 @@ protected:
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	bool				BuyPresent(uint16 uiWho, SCityVisitor* psVisitor);
-	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
-	uint16				GetBreathMost(uint16 uiWho);
-	bool				IsJogger(uint16 uiWho);
-	bool				IsMindedToJog(uint16 uiWho);
-	bool				FindJogHome(uint16 uiWho, SPlace* psVia);
-	bool				IsLateForPost(uint16 uiWho, uint16 uiLeft);
-	uint8				FindHaste(uint16 uiWho);
-	void				PassHaste(void);
 	bool				FindYard(uint16 uiWho, SStepAt* psAt);
 	uint16				FindPlayingOut(uint16 uiWho);
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
@@ -798,12 +728,12 @@ protected:
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
 	void				MeetInStreet(uint16 uiWho);
-	bool				MayMeet(uint16 uiWho, uint16 uiOther);
+	bool				MayStopFor(uint16 uiWho, uint16 uiOther);
 	bool				IsAtEase(uint16 uiWho);
 	bool				IsBesideToTalk(uint16 uiWho, uint16 uiOther);
 	void				TalkBeside(uint16 uiWho);
 	bool				IsWithThem(uint16 uiWho);
-	uint16				FindBeside(uint16 uiWho);
+	uint16				FindNeighbour(uint16 uiWho);
 	void				BeginTalk(uint16 uiWho, uint16 uiOther, uint32 uiTicks, bool bStreet);
 	void				PassTalk(uint16 uiWho);
 	void				StayFor(uint16 uiWho, uint16 uiGuest);
@@ -811,7 +741,6 @@ protected:
 	void				EndTalk(uint16 uiWho);
 	bool				IsEitherWith(uint16 uiWho, uint16 uiOther);
 	uint16				FindCompany(uint16 uiWho);
-	void				PassSmokes(void);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);
 	bool				IsSameWay(uint16 uiWho, uint16 uiOther);
@@ -819,7 +748,6 @@ protected:
 	void				WaitForCompany(uint16 uiWho, uint16 uiOther);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
-	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 	uint16				FindOfficerNear(uint16 uiWho);
 	uint32				FindCallBox(SInt32Vec2 sFrom);
