@@ -185,7 +185,7 @@ uint8 CCityBehaviour::FindHaste(uint16 uiWho)
 	if (GetTaskOf(uiWho) == PTA_MeetUp)
 	{
 		psAppointment = GetAppointment(uiWho);
-		bLate = (psAppointment->uiWith != BEHAVIOUR_NONE) && !psAppointment->bMet && (muiMinute + uiLeft > psAppointment->uiAt);
+		bLate = (psAppointment->uiWith != BEHAVIOUR_NONE) && !psAppointment->bMet && ((int16)(muiNow + uiLeft - psAppointment->uiAt) > 0);
 	}
 	else
 	{
