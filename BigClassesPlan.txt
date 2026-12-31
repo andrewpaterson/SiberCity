@@ -157,7 +157,7 @@ classes have theirs as parts.
 - A fault in ProceduralLib's people files is mended on the branch, not on master: the branch changes 45 of that library's files.
 - Merge after every step or two, since other sessions work on main.  This wasn't kept: it was merged after step 13 and again after step 24.
 - While suites run, don't merge or change SiberCity/Pictures: the run folders link to the worktree's Pictures and Libraries.
-- The tools (`~/CodaphelaCleanup/tools`): look with `t_X.py --look` first; `step.sh` builds even if the script failed; `topic.py` moves every overload of a
+- The tools (they were in `~/CodaphelaCleanup/tools`, deleted with the worktrees and the branch on 2026-12-31): look with `t_X.py --look` first; `step.sh` builds even if the script failed; `topic.py` moves every overload of a
   name; a city method that hides the world's of the same name with other arguments reports a CLASH, and one such changed behaviour with no build error.
 
 ## Decided
