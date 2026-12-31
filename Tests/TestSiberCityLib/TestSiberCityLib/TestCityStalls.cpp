@@ -184,7 +184,7 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 	AssertTrue(iSetOff > 100);
 	AssertTrue(iShut * 100 <= iSetOff);
 	AssertTrue(iMidday > iFilled * 2);		//It was from 2 to 11 to a stall over ten cities.
-	AssertTrue(iEvening > 300);
+	AssertTrue(iEvening > 200);			//By the clock, which goes 20 minutes for every 30 of a meal's.
 	AssertTrue(iNight * 10 < iMidday);
 	auiWent.Kill();
 }
