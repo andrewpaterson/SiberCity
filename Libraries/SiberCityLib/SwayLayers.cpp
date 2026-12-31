@@ -456,6 +456,7 @@ void CSwayView::CutQuads(SSwayLayer* psLayer)
 			psCorner = psLayer->masCorners.Add();
 			psCorner->sFromJoint = sPlace - psLayer->sJoint;
 			psCorner->fWeight = psLayer->IsSwinging() ? powf(fminf(SWAY_FARTHEST, psCorner->sFromJoint.Magnitude() / fReach), SWAY_BEND) : 0.0f;
+			psCorner->fPartWeight = 0.0f;
 			psCorner->fHigh = sPlace.z;
 			psCorner->fAcross = 0.0f;
 			psCorner->fLean = (psPlace->iLayer != SWAY_STILL) ? GetSwayLean(sPlace.z, mfHigh) : 0.0f;

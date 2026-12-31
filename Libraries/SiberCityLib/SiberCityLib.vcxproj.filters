@@ -552,6 +552,9 @@
     <ClCompile Include="HangingThings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="SmallPlants.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SwayLayers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1194,6 +1197,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="HangingThings.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="SmallPlants.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwayLayers.h">

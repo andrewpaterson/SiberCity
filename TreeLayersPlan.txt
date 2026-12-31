@@ -1,9 +1,14 @@
+Status: in progress 2026-12-31. Steps 1 to 15 are built: the trees, and weeds and reeds. Steps 16 to 20, the other small plants and grass, are planned
+Next: step 16, the small shrubs, once the user has seen the films of the weeds and reeds
+Waiting on the user: a look at films 24 to 26 in ~/tmp/sibercity-animation, and a go-ahead for step 16. Later, which way the grass moves, after step 18's film
+
 SiberCity: trees in layers that blow in the wind
 ================================================
 
 Every large tree and pavement tree in the city becomes TreeBuilder's: a trunk and about 12 groups of branches, each its own picture and each on a
 spring. All the painted trees are replaced (the user's decision, 2026-12-29). PaintCity repaints the parts (step 11), and not PixelLab. The birch of that day's trial is the
-model for shape, colours and movement. Shrubs, weeds, saplings and stumps stay as they are.
+model for shape, colours and movement. Stumps stay as they are. The small plants and grass were to as well,
+until steps 14 to 20 were added on 2026-12-31.
 
 It's 18 large trees (15 kinds, and the second oak, birch and plane) and 6 pavement ones, in 5 stages and 4 turns: 480 views.
 
@@ -53,6 +58,50 @@ Steps
 13. Another willow, with a few separate domes on bare branches. BUILT 2026-12-30: seed 18, 5 years old, with long sprays that hang from each tip.
    - Dark stripes down its leaves were tried and taken out. It's painted as the others are.
 
+The small plants and grass (planned 2026-12-31)
+
+The wind, the springs and the cards are there already (AnimationPlan.txt, step 6d). The viburnum, the lilly pilly and the laurel have layers and use
+them. What's below has one picture and stands still. With no wind each must be as it is now, to the pixel, and each step has its tests.
+
+14. A way to hold a small plant: by its foot, bending more the higher it is. A short one is one part, and a long or large one at least two.
+   BUILT 2026-12-31: SmallPlants.cpp has the table of them and cuts them out (CPlantCutter), and CSwaySprings' MakePlant is how they swing.
+   - Long reeds and tall weeds have a lower and an upper part, and the upper one bends further, and later, from the top of the lower. That's for what's
+     over 46 pixels high, as high as a person: the reeds are about 50 and the tall weeds up to 66.
+   - A large bush has at least two parts side by side, that don't move together. That's for what's over 32 pixels wide, to begin with: the well, thin
+     and dying shrubs are 35 or 36, and the one in flower is 30 and stays whole. The 32 is a guess, and step 16's film shows whether it's right.
+   - The picture isn't cut. Each part has a spring, and what's between two parts moves by some of both, so no holes open.
+   - It's a new ESwayHold. A trunk won't do, as it only leans when its branches pull it, and a weed has none.
+   - The card is cut out of the prop's own picture when it's first seen, as washing is, so there are no new pictures. A planter and its earth stay still: that
+     part is built with step 16, which has the first.
+   - The springs are quicker than a tree's, with a ripple so that its blades don't all go together.
+   - It's made for hundreds on a screen, where CAreaSways was made for some 20 trees. FindSway looks through all of them for each one that's shown, so
+     they're found by their place instead. Asking for the air takes next to nothing beside the drawing, so that's as it was.
+   - In the city's weediest places there are about 50 on a screen of 856 by 480, and not hundreds.
+   - A clump of reeds takes 421,000 instructions a frame. It was 750,000 until what's only for a tree's dark edges was left out for the rest.
+   - 23 to 53 of them add 0.4 to 0.9 ms to a frame with 8 threads. That's from a PC that was busy with other work, so it's likely less.
+15. Weeds, tall weeds and the reeds in ponds. A film is shown to the user before step 16.
+   BUILT 2026-12-31. The films are 24 to 26 in ~/tmp/sibercity-animation.
+   - A clump of reeds bends from one row, the average of where its stalks come up. With a row for each stalk, those a pixel wide broke into dashes.
+16. The small shrubs: well, thin, dying and in flower, and the one in a planter. The dying one moves less.
+   - They're tried with their own pictures first, in one part or two as in step 14, with their leaves shaking. A film is shown to the user.
+   - If that looks like a cut-out that rocks, TreeBuilder draws them in about 4 layers, as it did the viburnum. Those are new pictures, to one scale with
+     the rest, and take the place of the painted ones.
+17. Saplings, flower beds and hedges. A film is shown to the user.
+   - A sapling bends from its foot and its stake stays still. The dead one moves less.
+   - In a flower bed the flowers nod, and the kerb and the earth stay still.
+   - A hedge's foot stays still and its leaves shake. Pieces next to each other mustn't come apart, so where two meet they move by the same amount.
+18. Grass, a trial: one lawn in a film, both ways, and nothing in the game. The user chooses before step 19.
+   a. Gusts are seen as lighter bands that run over the grass, in the slab's own tones. It's the cheaper one, and needs no new pictures.
+   b. The blades lean. PaintCity draws each slab in a few leans, and each clump shows the one for the wind where it is. TreeBuilder's grasses can't be
+      used in layers, as it only makes layers for what it grows.
+19. The grass on the ground: all six slabs, which are grass, flowered, patchy, worn patchy, dry and worn dry.
+   - A ground's picture is made once and kept with its slab in it, so moving grass goes over it in each frame, only where grass is what's seen.
+   - Bare earth in a patchy slab stays still. PaintCity's DrawTurf knows which pixels those are, and has to write it down.
+   - The wind is asked for by clump or coarser, and not by pixel. Slabs next to each other have to move as one lawn, with no seam.
+20. The banks, green and dry: straight ones, corners, nooks and what fills them. They're props with pictures of their own, so they need the same map of
+   what's grass. Steps and paths stay still. Then everything that sways is timed together, beside the trees' 0.7 ms of a
+   frame.
+
 Decided
 -------
 - The trees are young ones, not grown ones made small, so that leaves and branches show (the user, 2026-12-29: the first were "going to be to big for
@@ -66,9 +115,19 @@ Decided
 - On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
 - The layers are drawn from the back to the front, in the order of their depths, each bent as its spring has it.
 
+- Hedges, flower beds, saplings and reeds move too (the user, 2026-12-31).
+- The small shrubs may have new pictures from TreeBuilder, if their own aren't good enough in step 16 (the user, 2026-12-31).
+- Long reeds are split into at least two, and so are bushes if they're large (the user, 2026-12-31). Reeds are split along their length and bushes side
+  by side, which is how Claude read it.
+- Nothing is counted before it's built (the user, 2026-12-31).
 - A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29).
 - They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).
 
+To decide
+---------
+- Which way the grass moves, a or b, after step 18's film.
+
 Not done
 --------
-- The bushes, which are the viburnum, the lilly pilly and the laurel, and the grasses.
+- Repainting the bushes, which are the viburnum, the lilly pilly and the laurel, and the grasses, as step 11 did the trees. The bushes move already.
+- Moving the small plants and grass: steps 14 to 20.

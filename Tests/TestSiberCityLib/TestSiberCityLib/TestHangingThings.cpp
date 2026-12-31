@@ -464,7 +464,7 @@ static void TestHangingOnRoof(CHangingFixture* pcFixture)
 		psSway = cSways.GetSway(ui);
 		if ((psSway->psKind->uiProp == PR_WashingLine) && (psSway->sCell.x == sPlace.x) && (psSway->sCell.y == sPlace.y))
 		{
-			AssertTrue(psSway->psKind->bHanging);
+			AssertInt(SWF_Hanging, psSway->psKind->eFrom);
 			for (uiCorner = 0; uiCorner < psSway->psKind->acViews[psSway->uiTurn].Get(1)->masCorners.NumElements(); uiCorner++)
 			{
 				sMoved = psSway->cSprings.GetMoved(1, psSway->psKind->acViews[psSway->uiTurn].Get(1)->masCorners.Get(uiCorner));

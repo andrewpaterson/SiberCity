@@ -50,6 +50,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HANG_LONG			3.6f		//Something this long, in fine cells, that hangs from its top swings HANG_SWINGS times a second.  A longer one's slower.
 #define HANG_SWINGS			0.56f
 
+#define PLANT_HIGH			8.0f		//A small plant this high, in fine cells, swings PLANT_SWINGS times a second.  A lower one's quicker.
+#define PLANT_SWINGS		1.1f
+#define PLANT_PART_SWINGS	0.72f		//An upper part's, of the lower one's: it comes after.
+#define PLANT_DAMPING		0.2f
+#define PLANT_FAR			0.26f		//How far a wind of 1 holds out a small plant's top, of how high it is.  Half of a long one is stiffer: it goes a quarter as far.
+#define PLANT_PART_FAR		0.8f		//The same for an upper part.
+#define PLANT_FLUTTER		0.035f		//Of how high the plant is.
+#define PLANT_RIPPLES		2.0f
+#define PLANT_RIPPLE_UP		0.5f
+#define PLANT_RIPPLE_ACROSS	0.4f
+
 
 //How something that hangs by its top swings, for how long it is.
 struct SHangingSpring
@@ -94,6 +105,7 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	mbBare = bBare;
 	mbMoved = false;
 	miTime = 0;
+	miBefore = SWAY_BEFORE;
 	mfScale = pcView->GetHigh() / SWAY_HIGH;
 	mfMass = 0.0f;
 	mfWide = 0.0f;
@@ -121,7 +133,13 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	for (i = 0; i < pcView->NumLayers(); i++)
 	{
 		memset(&sSpring, 0, sizeof(SSwaySpring));
-		if (pcView->Get(i)->eHold > SWH_Branches)
+		if (pcView->Get(i)->eHold >= SWH_Plant)
+		{
+			MakePlant(&sSpring, pcView->Get(i));
+			bHanging = true;
+			miBefore = PLANT_BEFORE;
+		}
+		else if (pcView->Get(i)->eHold > SWH_Branches)
 		{
 			MakeHanging(&sSpring, pcView->Get(i));
 			bHanging = true;
@@ -242,6 +260,35 @@ void CSwaySprings::MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer)
 	psSpring->fRipples = psHanging->fRipples;
 	psSpring->fRippleUp = psHanging->fRippleUp;
 	psSpring->fRippleAcross = psHanging->fRippleAcross;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How quick its parts are goes by the whole plant's height.  An upper part is slower than what it's on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSwaySprings::MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer)
+{
+	float32	fLong;		//From where this part bends to its end.
+	float32	fSwings;
+	bool	bUpper;
+
+	bUpper = psLayer->sJoint.z > 0.0f;
+	fLong = psLayer->sMiddle.z - psLayer->sJoint.z;
+	psSpring->fTurn = (float32)psLayer->sPlace.iLayer * 2.4f + GetOwn();
+	fSwings = ONCE_ROUND * PLANT_SWINGS * sqrtf(PLANT_HIGH / fmaxf(1.0f, mpcView->GetHigh())) * (bUpper ? PLANT_PART_SWINGS : 1.0f) * (1.0f + 0.12f * sinf(psSpring->fTurn));
+	psSpring->fMass = 1.0f;
+	psSpring->fSpring = fSwings * fSwings;
+	psSpring->fDamping = 2.0f * PLANT_DAMPING * fSwings;
+	psSpring->fRiseSpring = psSpring->fSpring;
+	psSpring->fRiseDamping = psSpring->fDamping;
+	psSpring->fPush = (bUpper ? PLANT_PART_FAR : PLANT_FAR) * fLong * fLong / mpcView->GetHigh() * psSpring->fSpring;
+	psSpring->fKeep = 1.0f;
+	psSpring->fFlutter = PLANT_FLUTTER * mpcView->GetHigh();
+	psSpring->fRipples = PLANT_RIPPLES;
+	psSpring->fRippleUp = PLANT_RIPPLE_UP;
+	psSpring->fRippleAcross = PLANT_RIPPLE_ACROSS;
 }
 
 
@@ -437,9 +484,9 @@ void CSwaySprings::MoveTo(CSwayWind* pcWind, int64 iMilliseconds, SFloat32Vec2 s
 	int64	iTo;
 
 	iTo = iMilliseconds / SWAY_STEP * SWAY_STEP;
-	if (!mbMoved || (iTo < miTime) || (iTo - miTime > SWAY_BEFORE))
+	if (!mbMoved || (iTo < miTime) || (iTo - miTime > miBefore))
 	{
-		miTime = iTo - SWAY_BEFORE / SWAY_STEP * SWAY_STEP;
+		miTime = iTo - miBefore / SWAY_STEP * SWAY_STEP;
 		Begin(pcWind);
 	}
 	while (miTime < iTo)
@@ -453,7 +500,24 @@ void CSwaySprings::MoveTo(CSwayWind* pcWind, int64 iMilliseconds, SFloat32Vec2 s
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A group goes with the trunk where it leaves it, and swings from there.
+// How far a spring has its middle at a corner, with its own small movements there.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec3 CSwaySprings::GetSwung(SSwaySpring* psSpring, SSwayCorner* psCorner)
+{
+	SFloat32Vec3	sSwung;
+	float32			fRipple;
+
+	fRipple = (float32)(miTime % 1000) / 1000.0f * ONCE_ROUND * psSpring->fRipples + psCorner->fHigh * psSpring->fRippleUp + psCorner->fAcross * psSpring->fRippleAcross - psSpring->fTurn;
+	sSwung = psSpring->sFlutter * sinf(fRipple);
+	sSwung += psSpring->sMoved;
+	return sSwung;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A group goes with the trunk where it leaves it, and swings from there.  A small plant bends by its own spring and its other part's.
 //
 //////////////////////////////////////////////////////////////////////////
 SFloat32Vec3 CSwaySprings::GetMoved(int32 iLayer, SSwayCorner* psCorner)
@@ -463,21 +527,23 @@ SFloat32Vec3 CSwaySprings::GetMoved(int32 iLayer, SSwayCorner* psCorner)
 	SFloat32Vec3	sNow;		//From the joint.
 	float32			fLong;
 	float32			fNow;
-	float32			fRipple;
 
 	psSpring = masSprings.Get(iLayer);
 	sMoved = msLean * psCorner->fLean;
 	fLong = psCorner->sFromJoint.Magnitude();
-	fRipple = (float32)(miTime % 1000) / 1000.0f * ONCE_ROUND * psSpring->fRipples + psCorner->fHigh * psSpring->fRippleUp + psCorner->fAcross * psSpring->fRippleAcross - psSpring->fTurn;
 	if (mpcView->Get(iLayer)->eHold == SWH_Sheet)
 	{
-		sMoved += (psSpring->sMoved + psSpring->sFlutter * sinf(fRipple)) * psCorner->fWeight;
+		sMoved += GetSwung(psSpring, psCorner) * psCorner->fWeight;
 	}
-	else if ((psSpring->fMass > 0.0f) && (psCorner->fWeight > 0.0f) && (fLong > 0.0f))
+	else if ((psSpring->fMass > 0.0f) && (psCorner->fWeight + psCorner->fPartWeight > 0.0f) && (fLong > 0.0f))
 	{
-		sNow = psSpring->sMoved + psSpring->sFlutter * sinf(fRipple);
+		sNow = GetSwung(psSpring, psCorner);
 		sNow.z += psSpring->fRise;
 		sNow = psCorner->sFromJoint + sNow * psCorner->fWeight;
+		if (psCorner->fPartWeight > 0.0f)
+		{
+			sNow += GetSwung(masSprings.Get(iLayer + 1), psCorner) * psCorner->fPartWeight;
+		}
 		fNow = sNow.Magnitude();
 		if (fNow > 0.0f)
 		{

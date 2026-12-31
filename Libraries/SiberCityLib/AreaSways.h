@@ -20,9 +20,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __AREA_SWAYS_H__
 #define __AREA_SWAYS_H__
+#include "BaseLib/HashMapPrimitiveTemplate.h"
 #include "CityAir.h"
 #include "CityArea.h"
 #include "HangingThings.h"
+#include "SmallPlants.h"
 #include "SwayPicture.h"
 
 
@@ -39,12 +41,22 @@ enum ESwayMade
 };
 
 
-//Something that the wind moves, in all its turns: a tree in one of its healths, or a prop with something that hangs.
+//Where its layers are from.
+enum ESwayFrom
+{
+	SWF_Files,		//PaintCity's: a tree's.
+	SWF_Hanging,	//They're cut out of its own pictures by CHangingCutter,
+	SWF_Plant,		//or by CPlantCutter.
+};
+
+
+//Something that the wind moves, in all its turns: a tree in one of its healths, a prop with something that hangs, or a small plant.
 struct SSwayKind
 {
 	uint16			uiProp;		//Its first.
 	bool			bBare;
-	bool			bHanging;	//Its parts are cut out of its own pictures (CHangingCutter), and not read.
+	ESwayFrom		eFrom;
+	size			uiPlant;	//Which small plant it is, for SWF_Plant.
 	ESwayMade		eMade;
 	CSwayPlaces		cPlaces;	//What's in its files, only while it's SKM_Read.
 	CColourPicture	cSheet;
@@ -82,6 +94,7 @@ protected:
 	CArrayTemplatePtr<SSwayKind>	mapsKinds;		//Those that there are pictures of, and then those that hang.
 	CArrayTemplate<int32>			maiKinds;		//Which each prop is a part of, or -1.
 	CArrayTemplatePtr<SAreaSway>	mapsSways;
+	CHashMapPrimitiveTemplate<uint64, uint32>	mcPlaces;	//Which of those is where, by GetSwayKey.
 	CRunPicture						mcNothing;
 	CCityAir*						mpcAir;			//While they're being drawn, and
 	int64							miMilliseconds;
@@ -109,8 +122,8 @@ protected:
 	void			KillSway(SAreaSway* psSway);
 	void			Place(CCityArea* pcArea, SAreaSway* psSway);
 	SInt32Vec2		GetPart(uint16 uiProp, uint8 uiTurn);
-	void			AddKind(uint16 uiProp, bool bBare, bool bHanging, int32 iParts);
-	void			CutHanging(SSwayKind* psKind, uint8 uiTurn);
+	void			AddKind(uint16 uiProp, bool bBare, ESwayFrom eFrom, size uiPlant, int32 iParts);
+	void			CutOwn(SSwayKind* psKind, uint8 uiTurn);
 	void			ReadKind(SSwayKind* psKind);
 	void			SetDepths(SSwayKind* psKind, uint8 uiTurn);
 	SFloat32Vec2	GetStir(SInt32Vec3 sPlace);
