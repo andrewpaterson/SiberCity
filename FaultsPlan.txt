@@ -32,6 +32,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 56 Stairs not wooden **[sure]**: `GetStairKind` gives wood to shops, hotels, stacks and flats without lifts. Steel for shops and stacks, concrete for hotels and flats; both are painted.
   Built 2026-12-31: steel in shops and stacks, as in works; concrete in hotels and every flat. Nothing used wooden stairs any more, so their kinds and pictures are gone. TestStairs asks each building's flight.
 - 66 Burglar bars by floor **[sure]**: `IsBarred` asks chance per window. Ask once per unit and storey; a burglary's `CWindowsNow::Bar` bars that whole floor too.
+  Built 2026-12-31: one chance for each floor of a home or a shop, and of what a building's units share; a floor with a window by a fire escape has bars as often as that window would. A burglary bars every window on each floor that can be got into.
 - 67 Tall glass shop doors **[sure]**: `HasDoubleDoor` needs a unit 5 cells wide and no steps. Give every shop with shop windows the glass door; doors with steps need a new narrow glass door tile.
 - 39 Buttresses meet across levels **[sure]**: the foot is 16 high hung at 2; `CWallHanger::HangStoreys` checks every piece before it hangs the foot, so storey 1's piece is then refused and `Hang`'s result ignored. Feet 14 high (wide pipes too), heed the result, make `CheckWholeWalls` test the join.
 - 48 Black line at the near kerb ramp **[likely]**: the near black gutter strip shows where the kerb is dropped. Leave the gutter out beside dropped kerbs, for service drops too.

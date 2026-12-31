@@ -152,26 +152,42 @@ void CCityBurglaries::MakeWindowsSafe(uint16 uiWhat)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of its that can be got at from outside.
+// Every window on each of its floors that can be got into from outside.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBurglaries::BarWindows(uint16 uiUnit)
 {
 	SCityHome*		psUnit;
 	CCityWindows*	pcWindows;
+	SCityWindow*	psWindow;
 	uint32			uiWindow;
 	uint32			uiEnd;
+	uint32			uiFloors;		//A bit for each storey.
 	uint16			uiLast;
+	int32			iPass;
 
 	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
 	pcWindows = mpcPeople->GetWindows()->GetWindows();
 	uiLast = (uint16)(psUnit->uiFirstRoom + psUnit->uiRooms - 1);
 	uiEnd = pcWindows->GetFirst(uiLast) + pcWindows->NumIn(uiLast);
-	for (uiWindow = pcWindows->GetFirst(psUnit->uiFirstRoom); uiWindow < uiEnd; uiWindow++)
+	uiFloors = 0;
+	for (iPass = 0; iPass < 2; iPass++)
 	{
-		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
+		for (uiWindow = pcWindows->GetFirst(psUnit->uiFirstRoom); uiWindow < uiEnd; uiWindow++)
 		{
-			mpcPeople->GetWindows()->Bar(uiWindow);
+			psWindow = pcWindows->Get(uiWindow);
+			if (mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome != uiUnit)
+			{
+				continue;
+			}
+			if (iPass == 0)
+			{
+				uiFloors |= ((psWindow->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) ? (1u << psWindow->uiStorey) : 0;
+			}
+			else if ((uiFloors & (1u << psWindow->uiStorey)) != 0)
+			{
+				mpcPeople->GetWindows()->Bar(uiWindow);
+			}
 		}
 	}
 }

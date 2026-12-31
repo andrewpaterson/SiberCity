@@ -115,8 +115,9 @@ protected:
 	void	CrossSlum(size uiRoad);
 
 	void	AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiRoomKind, SInt32Vec3 sPlace, ECitySide eSide);
+	void	BarWindows(CCityRooms* pcRooms, CCityWindows* pcWindows);
 	bool	IsByFireEscape(int32 x, int32 y, ECitySide eSide, int32 iStorey);
-	bool	IsBarred(const SCityWindow* psWindow, uint8 uiRoomKind);
+	int32	GetBarsChance(const SCityWindow* psWindow, uint8 uiRoomKind);
 };
 
 

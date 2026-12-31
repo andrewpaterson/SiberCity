@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/CityChance.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/SashDrawer.h"
 #include "StandardLib/Objects.h"
@@ -30,6 +31,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define OPEN_AREA_WIDE		500
 #define OPEN_AREA_HIGH		360
+
+
+//What a home's floor has.
+#define BARS_FLOOR_SOME		0x01	//A window with bars,
+#define BARS_FLOOR_NOT_ALL	0x02	//one without,
+#define BARS_FLOOR_ESCAPE	0x04	//and one that a fire escape goes past.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -74,16 +81,40 @@ static void TestWindowsFound(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Most are at the ground, by fire escapes and on shops, and there are plenty there that have none.
+// Most are at the ground, by fire escapes and on shops, and there are plenty there that have none.  All of a home's or a shop's floor has
+// them or none of it has.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestWindowBars(CCity* pcCity)
 {
-	SCityWindow*	psWindow;
-	size			ui;
-	int32			aiAll[4];		//High up, by a fire escape, at the ground, and shops'.
-	int32			aiBarred[4];
-	int32			iWhich;
+	CArrayTemplate<uint8>	auiFloors;		//By home and storey, BARS_FLOOR_....
+	SCityWindow*			psWindow;
+	size					ui;
+	int32					aiAll[4];		//High up, by a fire escape, at the ground, and shops'.
+	int32					aiBarred[4];
+	int32					iWhich;
+	int32					iMixed;
+	uint8					uiFloor;
+	uint16					uiHome;
+
+	auiFloors.Init();
+	auiFloors.AddNum(pcCity->GetRooms()->NumHomes() * CHANCE_STOREYS);
+	auiFloors.Zero();
+	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
+	{
+		psWindow = pcCity->GetWindows()->Get(ui);
+		uiHome = pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
+		if ((psWindow->uiGlazing != GZ_Office) && (uiHome != CITY_NONE))
+		{
+			*auiFloors.Get((size)uiHome * CHANCE_STOREYS + psWindow->uiStorey) |= (uint8)((((psWindow->uiFlags & WINDOW_BARRED) != 0) ? BARS_FLOOR_SOME : BARS_FLOOR_NOT_ALL) | (((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? BARS_FLOOR_ESCAPE : 0));
+		}
+	}
+	iMixed = 0;
+	for (ui = 0; ui < auiFloors.NumElements(); ui++)
+	{
+		iMixed += ((*auiFloors.Get(ui) & (BARS_FLOOR_SOME | BARS_FLOOR_NOT_ALL)) == (BARS_FLOOR_SOME | BARS_FLOOR_NOT_ALL)) ? 1 : 0;
+	}
+	AssertInt(0, iMixed);
 
 	memset(aiAll, 0, sizeof(aiAll));
 	memset(aiBarred, 0, sizeof(aiBarred));
@@ -94,7 +125,9 @@ static void TestWindowBars(CCity* pcCity)
 		{
 			continue;
 		}
-		iWhich = ((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? 1 : 0;
+		uiHome = pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
+		uiFloor = (uiHome != CITY_NONE) ? *auiFloors.Get((size)uiHome * CHANCE_STOREYS + psWindow->uiStorey) : (uint8)0;
+		iWhich = (((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) || ((uiFloor & BARS_FLOOR_ESCAPE) != 0)) ? 1 : 0;
 		iWhich = ((psWindow->uiFlags & WINDOW_LOW) != 0) ? 2 : iWhich;
 		iWhich = (psWindow->uiGlazing == GZ_Shop) ? 3 : iWhich;
 		aiAll[iWhich]++;
@@ -107,6 +140,7 @@ static void TestWindowBars(CCity* pcCity)
 	AssertTrue(aiBarred[2] * 100 > aiAll[2] * 25);
 	AssertTrue(aiBarred[2] * 100 < aiAll[2] * 75);
 	AssertTrue(aiBarred[3] * 100 > aiAll[3] * 20);
+	auiFloors.Kill();
 }
 
 

@@ -26,43 +26,36 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowOpening.h"
 
 
-#define BARS_BY_ESCAPE	60		//Of 100 windows that a fire escape goes past, how many have bars,
+#define BARS_BY_ESCAPE	60		//Of 100 floors of a home that a fire escape goes past, how many have bars,
 #define BARS_HIGH		3		//how many that nothing goes past do,
 #define BARS_SHOP		35		//and shops' fronts,
 #define BARS_RICH_SHOP	85		//where there's more to steal.
 
 
-//Of 100 windows at the ground, how many have burglar bars in each kind of district.
+//Of 100 homes' floors at the ground, how many have burglar bars in each kind of district.
 static const int32	gaiGroundBars[CD_Max] = {25, 45, 60, 50, 45, 25, 45};
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it has burglar bars.  A cell always does.
+// Of 100 floors with a window like it, how many have burglar bars for it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::IsBarred(const SCityWindow* psWindow, uint8 uiRoomKind)
+int32 CBuildingFittings::GetBarsChance(const SCityWindow* psWindow, uint8 uiRoomKind)
 {
-	int32	iBars;
-
-	if (IsCellKind(uiRoomKind))
-	{
-		return true;
-	}
 	switch (psWindow->uiGlazing)
 	{
 	case GZ_Shop:
-		iBars = ((uiRoomKind == RK_PawnShop) || (uiRoomKind == RK_Pharmacy) || (uiRoomKind == RK_Bank)) ? BARS_RICH_SHOP : BARS_SHOP;
-		break;
+		return ((uiRoomKind == RK_PawnShop) || (uiRoomKind == RK_Pharmacy) || (uiRoomKind == RK_Bank)) ? BARS_RICH_SHOP : BARS_SHOP;
 	case GZ_Office:
-		return false;		//It's all glass.
+		return 0;		//It's all glass.
 	default:
-		iBars = BARS_HIGH;
-		iBars = ((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? BARS_BY_ESCAPE : iBars;
-		iBars = ((psWindow->uiFlags & WINDOW_LOW) != 0) ? gaiGroundBars[mpcLayout->GetDistrictOf(mpsLot)] : iBars;
-		break;
+		if ((psWindow->uiFlags & WINDOW_LOW) != 0)
+		{
+			return gaiGroundBars[mpcLayout->GetDistrictOf(mpcLayout->GetLotAt(psWindow->uiX, psWindow->uiY))];
+		}
+		return ((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? BARS_BY_ESCAPE : BARS_HIGH;
 	}
-	return GetChance(psWindow->uiX, psWindow->uiY, CH_WindowBars + psWindow->uiStorey * CS_Max + psWindow->uiSide) < iBars;
 }
 
 
@@ -130,8 +123,48 @@ void CBuildingFittings::AddWindow(CCityWindows* pcDest, uint16 uiRoom, uint8 uiR
 	}
 	sWindow.sOpen = sOpening.GetOpen();
 	sWindow.uiFlags = (uint8)((IsByFireEscape(sPlace.x, sPlace.y, eSide, sPlace.z) ? WINDOW_BY_ESCAPE : 0) | ((sPlace.z == 0) ? WINDOW_LOW : 0));
-	sWindow.uiFlags |= IsBarred(&sWindow, uiRoomKind) ? WINDOW_BARRED : 0;
 	pcDest->Add(&sWindow);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Bars are put on every window of a home's or a shop's floor, or on none of them: a floor with one window that a burglar gets to has them
+// as often as that window would.  What a building's units share is one unit.  A cell always has them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::BarWindows(CCityRooms* pcRooms, CCityWindows* pcWindows)
+{
+	CArrayTemplate<int32>	aiChances;		//By unit, each home and then what each lot's share, and storey.
+	SCityWindow*			psWindow;
+	SCityRoom*				psRoom;
+	int32*					piChance;
+	size					uiUnit;
+	size					ui;
+	int32					iPass;
+
+	aiChances.Init();
+	aiChances.AddNum((pcRooms->NumHomes() + pcRooms->NumLots()) * CHANCE_STOREYS);
+	aiChances.Zero();
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		for (ui = 0; ui < pcWindows->NumWindows(); ui++)
+		{
+			psWindow = pcWindows->Get(ui);
+			psRoom = pcRooms->GetRoom(psWindow->uiRoom);
+			uiUnit = (psRoom->uiHome != CITY_NONE) ? psRoom->uiHome : (pcRooms->NumHomes() + mpcLayout->GetCell(psWindow->uiX, psWindow->uiY)->uiLot);
+			piChance = aiChances.Get(uiUnit * CHANCE_STOREYS + psWindow->uiStorey);
+			if (iPass == 0)
+			{
+				*piChance = Greater(*piChance, GetBarsChance(psWindow, psRoom->uiKind));
+			}
+			else if (IsCellKind(psRoom->uiKind) || ((psWindow->uiGlazing != GZ_Office) && (GetChance((int32)uiUnit, psWindow->uiStorey, CH_WindowBars) < *piChance)))
+			{
+				psWindow->uiFlags |= WINDOW_BARRED;
+			}
+		}
+	}
+	aiChances.Kill();
 }
 
 
@@ -173,5 +206,6 @@ void CBuildingFittings::FindWindows(CCityRooms* pcRooms, CCityWindows* pcDest)
 		}
 	}
 	pcDest->Finish(pcRooms->NumRooms());
+	BarWindows(pcRooms, pcDest);
 }
 
