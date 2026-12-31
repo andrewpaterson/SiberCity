@@ -29,12 +29,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class CAreaMovers;
 class CCityBehaviour;
 class CCitySimulation;
-struct SLiftCar;
 struct SOutsiderWork;
 struct SRoomCore;
+class CLiftCars;
 
 
-//What goes up and down buildings in an area, their glass lifts and the cradles that windows are cleaned from, and the outsiders at work in it, found for
+//What goes up and down buildings in an area, their lifts and the cradles that windows are cleaned from, and the outsiders at work in it, found for
 //CAreaMovers.
 class CWorkMovers
 {
@@ -42,7 +42,8 @@ protected:
 	CAreaMovers*				mpcMovers;	//Whose it is.  It has this.
 	CLiftPictures				mcLiftPictures;
 	CWorkPictures				mcWorkPictures;
-	CArrayTemplate<SAreaMover>	masRiders;	//Whoever's in a glass lift, until it's found.
+	CArrayTemplate<SAreaMover>	masRiders;	//Whoever's in a lift's car, until it's found.
+	CArrayTemplate<uint16>		mauiWithCars;	//The cores that have cars now.
 
 public:
 	void	Init(CAreaMovers* pcMovers);
@@ -50,11 +51,14 @@ public:
 
 	void	AddRider(SAreaMover* psRider);
 
-	void	FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindOutsiders(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 
 protected:
-	void	AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, SLiftCar* psCar, int32 iHigh);
+	int32	GetStoreyInto(Ptr<CCityArea> pArea, SRoomCore* psCore);
+	bool	IsCarSeen(Ptr<CCityArea> pArea, SRoomCore* psCore, int32 iHigh);
+	bool	IsBehindCar(Ptr<CCityArea> pArea, SRoomCore* psCore, CLiftCars* pcCars, size uiCar);
+	void	AddLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, uint16 uiCar, bool bOpen, int32 iHigh);
 	void	MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh);
 
 	void	AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork);

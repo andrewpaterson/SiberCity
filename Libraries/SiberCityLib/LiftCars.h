@@ -34,7 +34,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_SHUT_TICKS		11		//and until they're shut again.
 #define LIFT_QUIET_TICKS	5		//It goes on once nobody's got in or out for so long,
 #define LIFT_HELD_MOST		60		//or for so long if there's somebody who can't get to it.
-#define LIFT_IDLE_MOST		400		//Ticks until one that nobody's called is forgotten.
+#define LIFT_IDLE_MOST		400		//Ticks until one that nobody's called is forgotten,
+#define LIFT_HOME_AFTER		200		//and until it goes back to where it waits.
 #define LIFT_STOREYS_MOST	32		//Higher ones aren't seen to move: there's a bit for each storey.
 #define LIFT_STOREY_HIGH	(LEVELS_IN_STOREY * PATTERN_SIZE * WALK_UNITS)
 #define LIFT_CAR_NONE		0xffff
@@ -59,6 +60,7 @@ struct SLiftCar
 	int16	iGone;			//and how many ticks ago it did.
 	int16	iTicks;			//Of its uiState.
 	int16	iQuiet;			//Since somebody last got in or out.
+	int16	iHome;			//The storey that it waits at while nobody wants it.
 	bool	bComing;		//Somebody has been on their way to its doors since the last tick.
 	uint16	uiPlaces;		//A bit for each that's taken,
 	uint16	uiPlacesNow;	//and for each that has been since the last tick.
@@ -141,12 +143,13 @@ protected:
 	uint32		GetWanted(SLiftCar* psCar);
 	bool		StopsHere(SLiftCar* psCar);
 	void		Choose(SLiftCar* psCar);
-	void		Move(SLiftCar* psCar);
+	void		Move(SLiftCar* psCar, int32 iTick);
 	void		Stand(SLiftCar* psCar);
 };
 
 
 int32		GetNumLiftCars(SRoomCore* psCore);
+int32		GetLiftHome(SRoomCore* psCore, int32 iCar);
 SInt32Vec2	GetLiftPlace(SRoomCore* psCore, uint8 uiPlace);
 
 

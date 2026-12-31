@@ -234,7 +234,7 @@ int32 CPeopleMovers::GetBehindGlass(Ptr<CCityArea> pArea, CIndoorWays* pcWays, S
 //////////////////////////////////////////////////////////////////////////
 //
 // Everyone who can be seen in the area: out of doors, and in the rooms of the storeys it shows.  And what lies
-// about there.  Whoever's riding is found with what they ride in, and whoever's in a glass lift is kept until that is.
+// about there.  Whoever's riding is found with what they ride in, and whoever's in a lift's car is kept until that is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int32 iTick)
@@ -262,11 +262,11 @@ void CPeopleMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, in
 		}
 		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && IsPersonSeen(pArea, &sPerson))
 		{
-			if (sPerson.uiGlassLift != CITY_NONE)
+			if (sPerson.uiLiftCar != LIFT_CAR_NONE)
 			{
 				MakePerson(pArea, &sRider, DrawPerson(&sPerson, iTick), sPerson.sPlace, 0);
 				sRider.uiWho = uiWho;
-				sRider.uiGlassLift = sPerson.uiGlassLift;
+				sRider.uiLiftCar = sPerson.uiLiftCar;
 				mpcMovers->GetWorks()->AddRider(&sRider);
 				continue;
 			}

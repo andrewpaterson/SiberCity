@@ -63,7 +63,7 @@ struct SAreaMover
 	bool			bHangs;		//It's a rope: its top stays where it is, and only its iRows go with what it's part of.
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,
 	int32			iRows;		//and only so many rows of it.  0 for all of them.
-	uint16			uiGlassLift;	//Whoever's in a glass lift: its core.  CITY_NONE for anything else.
+	uint16			uiLiftCar;	//Whoever's in a lift: which of its cars.  LIFT_CAR_NONE for anything else.
 	uint16			uiParts;	//If it's ridden in, how many are drawn in its place, itself among them,
 	size			uiFirst;	//and which of masParts is the first.
 

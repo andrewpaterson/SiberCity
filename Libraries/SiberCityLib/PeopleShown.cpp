@@ -1232,7 +1232,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	psDest->bOn = false;
 	psDest->uiOn = PR_Max;
 	psDest->uiAboard = CITY_NONE;
-	psDest->uiGlassLift = CITY_NONE;
+	psDest->uiLiftCar = LIFT_CAR_NONE;
 	psDest->uiSmoke = SK_None;
 	psDest->bHeld = false;
 	psDest->bFires = false;
@@ -1371,7 +1371,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 	eOut = mpcPeople->GetParts()->pcWays->GetCore(sWalk.uiCore)->eLiftSide;
 	psDest->sPlace = sWalk.sPlace;
 	psDest->iStorey = sWalk.iStorey;
-	psDest->uiGlassLift = sWalk.bGlass ? sWalk.uiCore : (uint16)CITY_NONE;
+	psDest->uiLiftCar = sWalk.uiCar;
 	psDest->uiFacing = (uint8)(sWalk.bOut ? eOut : GetOppositeSide(eOut));
 	psDest->iTwist = 0;
 	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(sWalk.bStands ? CPO_Standing : CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));

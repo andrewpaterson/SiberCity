@@ -57,7 +57,7 @@ void SAreaMover::Init(void)
 	uiMover = MOVER_NOBODY;
 	sPlace.Init(0, 0, 0);
 	sBack.Init(0, 0, 0);
-	uiGlassLift = CITY_NONE;
+	uiLiftCar = LIFT_CAR_NONE;
 	uiParts = 0;
 	uiFirst = 0;
 }

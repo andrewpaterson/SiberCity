@@ -26,9 +26,20 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CPictureStore;
+struct SRoomCore;
 
 
-//What a glass lift's car is drawn as: its floor and the walls behind whoever's in it, and then the frame that's in front of them.
+enum ELiftLook
+{
+	LL_Glass,
+	LL_Car,			//In a shaft, seen into from the storey over it.
+	LL_Goods,		//The same of a goods lift, all steel.
+
+	LL_Max,
+};
+
+
+//What a lift's car is drawn as: its floor and the walls behind whoever's in it, and then the frame that's in front of them.
 enum ELiftPicture
 {
 	LP_Shut,
@@ -51,21 +62,25 @@ struct SLiftPicture
 };
 
 
-//The car of a glass lift, put together out of the city's own kinds of fine cell, with its doors to the north or to the west.
+//The cars of lifts, put together out of the city's own kinds of fine cell.  A glass one's doors are to the north or to the west, away from whoever looks at the
+//city, and any other's to any side.
 class CLiftPictures
 {
 protected:
-	SLiftPicture	maasPictures[CS_Max][LP_Max];	//By the side that its doors are on.  Empty but for those two.
+	SLiftPicture	maaasPictures[LL_Max][CS_Max][LP_Max];	//By the side that its doors are on.  Empty where a glass one has none.
 
 public:
 	void			Init(CPictureStore* pcStore);
 	void			Kill(void);
 
-	SLiftPicture*	Get(ECitySide eDoors, ELiftPicture ePicture);
+	SLiftPicture*	Get(ELiftLook eLook, ECitySide eDoors, ELiftPicture ePicture);
 
 protected:
-	void			Make(CPictureStore* pcStore, ECitySide eDoors, ELiftPicture ePicture);
+	void			Make(CPictureStore* pcStore, ELiftLook eLook, ECitySide eDoors, ELiftPicture ePicture);
 };
+
+
+ELiftLook	GetLiftLook(SRoomCore* psCore);
 
 
 #endif // __LIFT_PICTURES_H__

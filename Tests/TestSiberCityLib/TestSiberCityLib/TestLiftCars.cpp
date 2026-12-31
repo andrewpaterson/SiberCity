@@ -157,6 +157,48 @@ static void TestOneRide(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Once it's been left somewhere for a while it goes back to where it waits, without opening its doors, and is only forgotten there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGoesHome(void)
+{
+	CLiftCars	cLifts;
+	SRoomCore	sCore;
+	STestRider	sRider;
+	SLiftCar*	psCar;
+	int32		iTick;
+	int32		iLeft;		//The tick that whoever rode in it was there.
+	int32		iHome;		//And that it was back.
+	int32		iWrong;
+
+	MakeCore(&sCore, 4);
+	AssertInt(0, GetLiftHome(&sCore, 0));
+	cLifts.Init();
+	sRider = {0, 3, LIFT_CAR_NONE, LIFT_PLACE_NONE, false, 0};
+	for (iTick = 1; !sRider.bThere && (iTick < 400); iTick++)
+	{
+		PassRiders(&cLifts, &sCore, &sRider, 1, iTick);
+	}
+	AssertTrue(sRider.bThere);
+	iLeft = iTick;
+	iHome = 0;
+	iWrong = 0;
+	for (psCar = cLifts.GetCar(0); psCar->uiCore != CITY_NONE; iTick++)
+	{
+		iWrong += ((psCar->iStorey != 3) && (psCar->uiState != LC_Shut)) ? 1 : 0;
+		iWrong += ((iTick < iLeft + LIFT_HOME_AFTER - 1) && (psCar->iStorey != 3)) ? 1 : 0;
+		iHome = ((iHome == 0) && (psCar->iStorey == 0)) ? iTick : iHome;
+		cLifts.Tick(iTick);
+	}
+	AssertInt(0, iWrong);
+	AssertInt(0, psCar->iStorey);
+	AssertTrue((iHome > iLeft + LIFT_HOME_AFTER) && (iHome < iLeft + LIFT_HOME_AFTER + 5 * LIFT_STOREY_TICKS));
+	cLifts.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A glass one has a single car however high it is, which takes longer by each storey, goes up evenly and is still there when nobody has wanted it for long.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -335,14 +377,14 @@ static void TestLiftsWatched(CCity* pcCity)
 			if (pcWalkers->GetLifts()->FindIn(uiWho, 0, &sWalk))
 			{
 				iSeen++;
-				iWrong += (((psCar->uiState != LC_Shut) || psCar->bGlass) && (psCar->iStorey == sWalk.iStorey) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.iStorey == sWalk.iStorey)) ? 0 : 1;
+				iWrong += ((sWalk.uiCar == psWalker->sLift.uiCar) && (psCar->iStorey == sWalk.iStorey) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.iStorey == sWalk.iStorey) && (sShown.uiLiftCar == sWalk.uiCar)) ? 0 : 1;
 				sLift = pSimulation->GetWays()->GetCore(sWalk.uiCore)->sLift;
 				iStood += sWalk.bStands ? 1 : 0;
 				iWrong += (sWalk.bStands && ((sWalk.sPlace.x / TRAFFIC_CELL != sLift.x) || (sWalk.sPlace.y / TRAFFIC_CELL != sLift.y))) ? 1 : 0;
 			}
 			else
 			{
-				iWrong += (psCar->uiState == LC_Shut) ? 0 : 1;
+				iWrong++;
 			}
 		}
 	}
@@ -381,6 +423,7 @@ void TestLiftCars(void)
 	ObjectsInit();
 
 	TestOneRide();
+	TestGoesHome();
 	TestGlassRide();
 	TestManyRides();
 	cCity.Init();

@@ -54,6 +54,7 @@ void SLiftCar::Init(uint16 uiCoreOf, SRoomCore* psCore, int32 iStoreyAt, int32 i
 	iGone = 0;
 	iTicks = 0;
 	iQuiet = 0;
+	iHome = iStorey;
 	bComing = false;
 	uiPlaces = 0;
 	uiPlacesNow = 0;
@@ -135,9 +136,10 @@ SLiftCar* CLiftCars::FindCar(uint16 uiCore)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many cars go up and down in it, and the middle of where somebody stands in one.
+// How many cars go up and down in it, the storey that one of them waits at while nobody wants it, and the middle of where somebody stands in one.
 //
 //////////////////////////////////////////////////////////////////////////
+int32 GetLiftHome(SRoomCore* psCore, int32 iCar) { return iCar * psCore->iStoreys / GetNumLiftCars(psCore); }
 int32 GetNumLiftCars(SRoomCore* psCore) { return (psCore->bGlass || psCore->bGoods) ? 1 : 1 + psCore->iStoreys / LIFT_CAR_STOREYS; }
 SInt32Vec2 GetLiftPlace(SRoomCore* psCore, uint8 uiPlace)
 {
@@ -204,7 +206,7 @@ void CLiftCars::AddCars(uint16 uiCore, SRoomCore* psCore, int32 iTick)
 	}
 	for (i = 0; i < GetNumLiftCars(psCore); i++)
 	{
-		GetUnusedCar()->Init(uiCore, psCore, i * psCore->iStoreys / GetNumLiftCars(psCore), iTick);
+		GetUnusedCar()->Init(uiCore, psCore, GetLiftHome(psCore, i), iTick);
 	}
 }
 
@@ -456,10 +458,10 @@ bool CLiftCars::StopsHere(SLiftCar* psCar)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With its doors shut, at a storey or on its way to the next.
+// With its doors shut, at a storey or on its way to the next.  One that nobody has wanted for a while goes back to where it waits.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLiftCars::Move(SLiftCar* psCar)
+void CLiftCars::Move(SLiftCar* psCar, int32 iTick)
 {
 	if (psCar->iGone == 0)
 	{
@@ -470,6 +472,10 @@ void CLiftCars::Move(SLiftCar* psCar)
 			psCar->iTicks = 0;
 			psCar->iQuiet = 0;
 			return;
+		}
+		if ((psCar->iWay == 0) && !psCar->bGlass && (iTick - psCar->iUsed > LIFT_HOME_AFTER))
+		{
+			psCar->iWay = (int8)((psCar->iHome > psCar->iStorey) ? 1 : ((psCar->iHome < psCar->iStorey) ? -1 : 0));
 		}
 		if ((psCar->iWay == 0) || ((psCar->uiTo & STOREY_BIT(psCar->iStorey)) != 0))
 		{
@@ -538,13 +544,13 @@ void CLiftCars::Tick(int32 iTick)
 		{
 			continue;
 		}
-		if ((psCar->uiState == LC_Shut) && !psCar->bGlass && (iTick - psCar->iUsed > LIFT_IDLE_MOST))
+		if ((psCar->uiState == LC_Shut) && !psCar->bGlass && (psCar->iStorey == psCar->iHome) && (psCar->iGone == 0) && (iTick - psCar->iUsed > LIFT_IDLE_MOST))
 		{
 			psCar->uiCore = CITY_NONE;
 		}
 		else if (psCar->uiState == LC_Shut)
 		{
-			Move(psCar);
+			Move(psCar, iTick);
 		}
 		else
 		{

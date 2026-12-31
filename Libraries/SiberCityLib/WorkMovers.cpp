@@ -40,6 +40,7 @@ void CWorkMovers::Init(CAreaMovers* pcMovers)
 	mcLiftPictures.Init(pcMovers->GetStore());
 	mcWorkPictures.Init(pcMovers->GetStore(), pcMovers->GetGrid()->GetPropTable());
 	masRiders.Init();
+	mauiWithCars.Init();
 }
 
 
@@ -50,6 +51,7 @@ void CWorkMovers::Init(CAreaMovers* pcMovers)
 //////////////////////////////////////////////////////////////////////////
 void CWorkMovers::Kill(void)
 {
+	mauiWithCars.Kill();
 	masRiders.Kill();
 	mcWorkPictures.Kill();
 	mcLiftPictures.Kill();
@@ -58,31 +60,54 @@ void CWorkMovers::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The car of every glass lift in the area with a storey that's shown there, with whoever's in it.  One that nobody has called yet stands at the ground.
+// The car of every glass lift in the area with a storey that's shown there, and the cars of the others that are at the storey that's looked into, with
+// whoever's in them.  One that nobody has called yet stands where it waits, and one that's too high for its cars to be followed always has one there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWorkMovers::FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
+void CWorkMovers::FindLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
 {
 	CIndoorWays*	pcWays;
+	CLiftCars*		pcCars;
 	SRoomCore*		psCore;
-	SLiftCar*		psCar;
 	SInt32Vec3		sCorner;
-	size			ui;
+	uint16			ui;
+	size			uiCar;
+	int32			iShown;		//The storey that's looked into, or -1.
+	int32			i;
 
 	pcWays = pcSimulation->GetWays();
+	pcCars = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts()->GetCars();
+	mauiWithCars.ReInit();
+	for (uiCar = 0; uiCar < pcCars->NumCars(); uiCar++)
+	{
+		if (pcCars->GetCar(uiCar)->uiCore == CITY_NONE)
+		{
+			continue;
+		}
+		mauiWithCars.Add(&pcCars->GetCar(uiCar)->uiCore);
+		psCore = pcWays->GetCore(pcCars->GetCar(uiCar)->uiCore);
+		sCorner.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, 0);
+		if (mpcMovers->IsNear(pArea, sCorner) && IsCarSeen(pArea, psCore, pcCars->GetCar(uiCar)->GetHeight()) && !IsBehindCar(pArea, psCore, pcCars, uiCar))
+		{
+			AddLift(pArea, psCore, pcCars->GetCar(uiCar)->uiCore, (uint16)uiCar, pcCars->GetCar(uiCar)->uiState != LC_Shut, pcCars->GetCar(uiCar)->GetHeight());
+		}
+	}
 	for (ui = 0; ui < pcWays->GetDoors()->NumCores(); ui++)
 	{
 		psCore = pcWays->GetCore(ui);
 		sCorner.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, 0);
-		if (!psCore->bGlass || !mpcMovers->IsNear(pArea, sCorner))
+		if (!psCore->bLift || !mpcMovers->IsNear(pArea, sCorner) || mauiWithCars.Contains(&ui))
 		{
 			continue;
 		}
-		psCar = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts()->GetCars()->FindCar((uint16)ui);
-		sCorner.z = (psCar != NULL) ? psCar->GetHeight() : 0;
-		if (sCorner.z < mpcMovers->GetLevelsAt(pArea, sCorner) * PATTERN_SIZE * WALK_UNITS)
+		iShown = GetStoreyInto(pArea, psCore);
+		for (i = 0; i < GetNumLiftCars(psCore); i++)
 		{
-			AddGlassLift(pArea, psCore, (uint16)ui, psCar, sCorner.z);
+			if (IsCarSeen(pArea, psCore, GetLiftHome(psCore, i) * LIFT_STOREY_HIGH) || ((psCore->iStoreys > LIFT_STOREYS_MOST) && (iShown >= 0)))
+			{
+				AddLift(pArea, psCore, ui, LIFT_CAR_NONE, false, ((psCore->iStoreys > LIFT_STOREYS_MOST) ? iShown : GetLiftHome(psCore, i)) * LIFT_STOREY_HIGH);
+				break;
+			}
 		}
 	}
 	masRiders.ReInit();
@@ -91,7 +116,70 @@ void CWorkMovers::FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimula
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A picture of a glass lift's car, or of its frame, so high over the ground storey.
+// The storey of a lift whose walls are cut off over it, so that its shaft's looked into from there, or -1 if it's shown whole or not at all.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CWorkMovers::GetStoreyInto(Ptr<CCityArea> pArea, SRoomCore* psCore)
+{
+	CCityGrid*	pcGrid;
+	int32		iLevels;
+
+	pcGrid = mpcMovers->GetGrid();
+	iLevels = pArea->GetLevelsAt(psCore->sLift.x, psCore->sLift.y);
+	return (pcGrid->GetLevels(psCore->sLift.x, psCore->sLift.y) - pcGrid->GetGroundLevel(psCore->sLift.x, psCore->sLift.y) > iLevels) ? (iLevels / LEVELS_IN_STOREY - 1) : -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A glass one is wherever it's under the top of what's shown.  Another is only at the storey that's looked into, or just coming up to it: what's under that is too
+// far down its shaft.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWorkMovers::IsCarSeen(Ptr<CCityArea> pArea, SRoomCore* psCore, int32 iHigh)
+{
+	int32	iOver;
+
+	if (psCore->bGlass)
+	{
+		return iHigh < pArea->GetLevelsAt(psCore->sLift.x, psCore->sLift.y) * PATTERN_SIZE * WALK_UNITS;
+	}
+	iOver = GetStoreyInto(pArea, psCore) * LIFT_STOREY_HIGH;
+	return (iOver >= 0) && (iHigh <= iOver) && (iHigh > iOver - LIFT_STOREY_HIGH / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Several cars take turns at the same doors, so where two are at a storey only the one that's open is seen there, or else the first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWorkMovers::IsBehindCar(Ptr<CCityArea> pArea, SRoomCore* psCore, CLiftCars* pcCars, size uiCar)
+{
+	SLiftCar*	psCar;
+	SLiftCar*	psOther;
+	size		ui;
+
+	psCar = pcCars->GetCar(uiCar);
+	for (ui = 0; ui < pcCars->NumCars(); ui++)
+	{
+		psOther = pcCars->GetCar(ui);
+		if ((ui == uiCar) || (psOther->uiCore != psCar->uiCore) || !IsCarSeen(pArea, psCore, psOther->GetHeight()) || ((psCar->uiState != LC_Shut) && (psOther->uiState == LC_Shut)))
+		{
+			continue;
+		}
+		if ((ui < uiCar) || ((psOther->uiState != LC_Shut) && (psCar->uiState == LC_Shut)))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture of a lift's car, or of its frame, so high over the ground storey.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWorkMovers::MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh)
@@ -100,7 +188,7 @@ void CWorkMovers::MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCo
 	SInt32Vec3		sPlace;
 	SInt32Vec2		sCorner;
 
-	psPicture = mcLiftPictures.Get(psCore->eLiftSide, ePicture);
+	psPicture = mcLiftPictures.Get(GetLiftLook(psCore), psCore->eLiftSide, ePicture);
 	sPlace.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, mpcMovers->GetGrid()->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, 0) * WALK_UNITS + iHigh);
 	sCorner = GetMoverPlace(pArea, sPlace);
 	psDest->Init(&psPicture->cColours, &psPicture->cDepths, SInt32Vec2(sCorner.x - LIFT_CORNER_X, sCorner.y - LIFT_CORNER_Y), sPlace);
@@ -114,7 +202,7 @@ void CWorkMovers::MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCo
 // The car, whoever's in it from the farthest to the nearest, and what of it's in front of them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CWorkMovers::AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, SLiftCar* psCar, int32 iHigh)
+void CWorkMovers::AddLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, uint16 uiCar, bool bOpen, int32 iHigh)
 {
 	SAreaMover	sFrame;
 	SAreaMover	sPart;
@@ -123,12 +211,12 @@ void CWorkMovers::AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 u
 	MakeLiftPart(pArea, &sFrame, psCore, LP_Frame, iHigh);
 	sFrame.uiMover = MakeMover(MVS_Lift, uiCore);
 	sFrame.uiFirst = mpcMovers->NumParts();
-	MakeLiftPart(pArea, &sPart, psCore, ((psCar != NULL) && (psCar->uiState != LC_Shut)) ? LP_Open : LP_Shut, iHigh);
+	MakeLiftPart(pArea, &sPart, psCore, bOpen ? LP_Open : LP_Shut, iHigh);
 	mpcMovers->AddPart(&sPart);
 	for (ui = 0; ui < masRiders.NumElements(); ui++)
 	{
 		sPart = *masRiders.Get(ui);
-		if (sPart.uiGlassLift != uiCore)
+		if ((uiCar == LIFT_CAR_NONE) || (sPart.uiLiftCar != uiCar))
 		{
 			continue;
 		}

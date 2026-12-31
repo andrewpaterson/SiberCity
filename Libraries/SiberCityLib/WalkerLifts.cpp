@@ -313,7 +313,7 @@ bool CWalkerLifts::FindIn(uint16 uiWho, int32 iEarly, SLiftWalk* psDest)
 	psDest->uiCore = psStep->uiCore;
 	psDest->bOut = iGone >= LIFT_WALK_TICKS;
 	psDest->bStands = false;
-	psDest->bGlass = false;
+	psDest->uiCar = LIFT_CAR_NONE;
 	if (psDest->bOut && (psWalker->iHidden > LIFT_WALK_TICKS + iEarly))
 	{
 		return false;
@@ -493,7 +493,7 @@ void CWalkerLifts::Ride(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where somebody in a car is, if its doors are open so that they can be seen, or if it's a glass one.
+// Where somebody in a car is, whether its doors are open or not: it's seen into from over it wherever a storey is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerLifts::ShowInCar(uint16 uiWho, SLiftWalk* psDest)
@@ -509,7 +509,7 @@ bool CWalkerLifts::ShowInCar(uint16 uiWho, SLiftWalk* psDest)
 	psRider = mpcWalkers->Get(mpcWalkers->GetCompany()->IsBeside(uiWho) ? mpcWalkers->Get(uiWho)->uiBeside : uiWho);
 	psStep = psRider->asIndoors.Get(psRider->uiStep);
 	psCar = mcLiftCars.GetCar(psRider->sLift.uiCar);
-	if (((psCar->uiState == LC_Shut) && !psCar->bGlass) || (mpcWalkers->Get(uiWho)->sLift.uiCar != psRider->sLift.uiCar) || (mpcWalkers->Get(uiWho)->sLift.uiPlace == LIFT_PLACE_NONE))
+	if ((mpcWalkers->Get(uiWho)->sLift.uiCar != psRider->sLift.uiCar) || (mpcWalkers->Get(uiWho)->sLift.uiPlace == LIFT_PLACE_NONE))
 	{
 		return false;
 	}
@@ -517,13 +517,13 @@ bool CWalkerLifts::ShowInCar(uint16 uiWho, SLiftWalk* psDest)
 	psDest->iStorey = psCar->iStorey;
 	psDest->bOut = psRider->sLift.uiState != LR_GettingIn;
 	psDest->bStands = psRider->sLift.uiState == LR_In;
-	psDest->bGlass = psCar->bGlass;
+	psDest->uiCar = psRider->sLift.uiCar;
 	sSpot = GetFineMiddle(psStep->sPlace, mpcWalkers->GetWays()->GetFloorHeight(psStep->sPlace, psCar->iStorey));
 	sTo = GetLiftPlace(mpcWalkers->GetWays()->GetCore(psStep->uiCore), mpcWalkers->Get(uiWho)->sLift.uiPlace);
 	iFar = GetWalkFar(psRider, psStep);
 	iGone = Lesser((int32)psRider->sLift.uiTicks * LIFT_WALK_PACE, iFar);
 	iGone = psDest->bStands ? iFar : (psDest->bOut ? iFar - iGone : iGone);
-	psDest->sPlace.Init(sSpot.x + (sTo.x - sSpot.x) * iGone / iFar, sSpot.y + (sTo.y - sSpot.y) * iGone / iFar, sSpot.z + (psCar->bGlass ? psCar->GetHeight() - psCar->iStorey * LIFT_STOREY_HIGH : 0));
+	psDest->sPlace.Init(sSpot.x + (sTo.x - sSpot.x) * iGone / iFar, sSpot.y + (sTo.y - sSpot.y) * iGone / iFar, sSpot.z + psCar->GetHeight() - psCar->iStorey * LIFT_STOREY_HIGH);
 	return true;
 }
 

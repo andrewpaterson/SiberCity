@@ -363,7 +363,7 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	mcVehicles.FindParked(pArea, pcSimulation, iTick);
 	mcVehicles.FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	mcVehicles.FindTrains(pArea, pcSimulation, iTick);
-	mcWorks.FindGlassLifts(pArea, pcSimulation);
+	mcWorks.FindLifts(pArea, pcSimulation);
 	mcWorks.FindOutsiders(pArea, pcSimulation);
 	mcProps.FindFlames(pArea, pcSimulation, iTick, pcAir, iMilliseconds);
 	mcProps.FindTurning(pArea, iTick);

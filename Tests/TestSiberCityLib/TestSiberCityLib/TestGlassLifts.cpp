@@ -37,6 +37,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_GLASS_OVER		4			//Storeys up, over what stands before it on the street.
 #define TEST_GLASS_HIDDEN	4			//Storeys that whatever's against its corner may have at most.
 #define TEST_GLASS_YARD		3			//Game cells from the edge of its lot that the corner is, at most.
+#define TEST_SHAFTS			12
+#define TEST_SHAFT_AROUND	5			//Pixels each way from the middle of its top.
+#define TEST_SHAFT_LEAST	30
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -229,7 +232,8 @@ static void TestGlassSeen(CCity* pcCity)
 			iInCar++;
 			psCar = pcWalkers->GetLifts()->GetCars()->FindCar(uiCore);
 			AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown));
-			AssertInt(uiCore, sShown.uiGlassLift);
+			AssertTrue(sShown.uiLiftCar != LIFT_CAR_NONE);
+			AssertInt(uiCore, pcWalkers->GetLifts()->GetCars()->GetCar(sShown.uiLiftCar)->uiCore);
 			AssertInt(pSimulation->GetWays()->GetFloorHeight(SInt32Vec2(psCore->sLift.x * PATTERN_SIZE, psCore->sLift.y * PATTERN_SIZE), 0) + psCar->GetHeight(), sShown.sPlace.z);
 			iMoving += (psCar->iGone != 0) ? 1 : 0;
 			if ((iTick % 20 == 0) && (psCar->iStorey >= TEST_GLASS_OVER))
@@ -267,6 +271,98 @@ static void TestGlassSeen(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of the colours in the middle of a lift's shaft, as it's seen from over it, movers have changed.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountInShaft(Ptr<CCityArea> pArea, CArrayTemplate<uint32>* pauiBefore, SRoomCore* psCore, int32 iTop)
+{
+	CArrayTemplate<uint32>	auiNow;
+	SInt32Vec2				sAt;
+	size					uiAt;
+	int32					iChanged;
+	int32					x;
+	int32					y;
+
+	sAt = GetMoverPlace(pArea, SInt32Vec3(psCore->sLift.x * TRAFFIC_CELL + TRAFFIC_CELL / 2, psCore->sLift.y * TRAFFIC_CELL + TRAFFIC_CELL / 2, iTop));
+	KeepColours(pArea->GetImage(), &auiNow);
+	iChanged = 0;
+	for (y = sAt.y - TEST_SHAFT_AROUND; y <= sAt.y + TEST_SHAFT_AROUND; y++)
+	{
+		for (x = sAt.x - TEST_SHAFT_AROUND; x <= sAt.x + TEST_SHAFT_AROUND; x++)
+		{
+			uiAt = (size)y * pArea->GetWidth() + x;
+			iChanged += (*auiNow.Get(uiAt) != *pauiBefore->Get(uiAt)) ? 1 : 0;
+		}
+	}
+	auiNow.Kill();
+	return iChanged;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The car of a lift in a shaft is there when the storey that it waits at is looked into, and isn't when another is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCarsInShafts(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	CPictureStore			cStore;
+	CAreaMovers				cMovers;
+	CArrayTemplate<uint32>	auiBefore;
+	SRoomCore*				psCore;
+	uint16					uiCore;
+	int32					iStorey;
+	int32					iShafts;
+	int32					iThere;
+	int32					iNotThere;
+	int32					iChanged;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 3 * 60, (size)0);		//With nobody to call one.
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 300, 800);		//High enough for the top of the second storey.
+	iShafts = 0;
+	iThere = 0;
+	iNotThere = 0;
+	for (uiCore = 0; (uiCore < pSimulation->GetWays()->GetDoors()->NumCores()) && (iShafts < TEST_SHAFTS); uiCore++)
+	{
+		psCore = pSimulation->GetWays()->GetCore(uiCore);
+		if (!psCore->bLift || psCore->bGlass || (GetNumLiftCars(psCore) != 1) || (psCore->iStoreys < 3))
+		{
+			continue;
+		}
+		iShafts++;
+		for (iStorey = 0; iStorey < 2; iStorey++)
+		{
+			pArea->Show(psCore->sLift, (iStorey + 1) * LEVELS_IN_STOREY);
+			KeepColours(pArea->GetImage(), &auiBefore);
+			DrawMovers(pArea, &cMovers, &pSimulation);
+			iChanged = CountInShaft(pArea, &auiBefore, psCore, (pcCity->GetGrid()->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, iStorey) + LEVELS_IN_STOREY * PATTERN_SIZE) * WALK_UNITS);
+			iThere += ((iStorey == 0) && (iChanged > TEST_SHAFT_LEAST)) ? 1 : 0;
+			iNotThere += ((iStorey == 1) && (iChanged == 0)) ? 1 : 0;
+			pArea->Draw();
+			auiBefore.Kill();
+		}
+	}
+	gcLogger.Info2("Cars are seen in ", IntToString(iThere), " of ", IntToString(iShafts), " shafts", NULL);
+	AssertInt(TEST_SHAFTS, iShafts);
+	AssertInt(iShafts, iThere);
+	AssertInt(iShafts, iNotThere);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cMovers.Kill();
+	cStore.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -283,6 +379,7 @@ void TestGlassLifts(void)
 	MakeCity(&cCity, 1);
 	AssertTrue(TestShafts(&cCity) >= 2);
 	TestGlassSeen(&cCity);
+	TestCarsInShafts(&cCity);
 	cCity.Kill();
 
 	ObjectsKill(false);
