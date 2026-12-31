@@ -42,14 +42,13 @@ struct SWindArrow
 //The air over an area, shown as arrows that drift along with it at about somebody's waist: longer where it's faster, and of another
 //colour where the traffic has stirred it.  They're drawn over the area with whatever else goes over it, and behind what's nearer.
 //
-//It has some of the city's air of its own, which has no traffic: what differs from that is what's stirred.
+//What differs from the city's air as it'd be without traffic is what's stirred.
 class CWindArrows : public CAreaOver
 {
 protected:
 	CCityGrid*					mpcGrid;		//Not held.
 	CAreaOver*					mpcUnder;		//What else goes over the area, and is drawn before them.  Not held, and may be NULL.
 	CCityAir*					mpcAir;			//Nor's this.
-	CCityAir					mcCalm;
 	CRandom						mcRandom;
 	CArrayTemplate<SWindArrow>	masArrows;
 	uint32						muiEdge;		//The colour under each of them, so that they're seen on anything.

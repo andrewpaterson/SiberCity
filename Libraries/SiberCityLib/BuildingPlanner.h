@@ -114,6 +114,7 @@ protected:
 	int32						miLength;		//Along its front, and
 	int32						miDepth;		//back from it.
 	int32						miStoreysMost;
+	bool						mbPlanned;		//Every lot has been, once.
 	bool						mbStreetBehind;	//Its street is on the far side of it, where the building would hide it.
 	uint8						muiStyle;		//One its use has.
 
@@ -133,6 +134,7 @@ protected:
 	int32	GetGapWide(SLayoutLot* psLot, ECitySide eSide);
 	EBuildingKind	PickKind(size uiLot);
 	bool	CanBe(EBuildingKind eKind);
+	size	NumPlanned(size uiLot);
 	bool	HasNeighbourLike(size uiLot, EBuildingKind eKind);
 	bool	IsRoadBeside(bool bFar);
 	uint8	PickStyle(const uint8* puiStyles, int32 iStyles, int32 iNot);

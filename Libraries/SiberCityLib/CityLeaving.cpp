@@ -189,7 +189,7 @@ void CCityBehaviour::SellCarLeft(uint16 uiVehicle, uint16 uiHousehold)
 		if (uiPlace != BEHAVIOUR_NONE)
 		{
 			mcVehicles.SetOwner(uiVehicle, VO_Dealer, uiDealer);
-			mcVehicles.MoveTo(uiVehicle, uiPlace);
+			Tow(uiVehicle, uiPlace);
 			return;
 		}
 	}

@@ -134,6 +134,7 @@ public:
 
 	void			Start(uint16 uiWho, SPlace sFrom, SPlace sTo);
 	void			Stop(uint16 uiWho);
+	void			LeaveQueue(uint16 uiWho);
 	void			SetRunning(uint16 uiWho, bool bRunning);
 	void			SetHaste(uint16 uiWho, uint8 uiHaste);
 	void			SetBreath(uint16 uiWho, uint16 uiMost);

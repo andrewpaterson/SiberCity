@@ -593,7 +593,15 @@ void CRoomPlanner::CutStack(void)
 			{
 				continue;
 			}
-			iHalves = (iCells >= STACK_TWO_LEAST) ? 2 : 1;
+			iCount = 0;
+			for (iY = 0; iY < mpsLot->cRect.GetHeight(); iY++)
+			{
+				for (iX = 0; iX < mpsLot->cRect.GetWidth(); iX++)
+				{
+					iCount += ((Get(iX, iY) == PLAN_ONE) && ((bAlongX ? iX - sStair.x : iY - sStair.y) > 0)) ? 1 : 0;
+				}
+			}
+			iHalves = ((iCells >= STACK_TWO_LEAST) && (iCount >= STACK_HOME_LEAST) && (iCells - iCount >= STACK_HOME_LEAST)) ? 2 : 1;	//Each side of the stair has to be enough.
 			for (iHalf = 0; (iHalf < iHalves) && (iCells >= STACK_HOME_LEAST); iHalf++)
 			{
 				uiRoom = AddRoom(RK_Shack, AddHome(HK_Shack, 0));

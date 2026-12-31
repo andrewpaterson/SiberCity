@@ -602,7 +602,7 @@ uint16 CCityBehaviour::FindLeftVehicle(uint16 uiPost)
 	uint16			uiVehicle;
 
 	uiVehicle = mcVehicles.GetOfPost(uiPost);
-	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE) || (mcStolenCars.FindCar(uiVehicle) != NULL))
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.HasRiders(uiVehicle)) || (mcStolenCars.FindCar(uiVehicle) != NULL))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -645,7 +645,7 @@ void CCityBehaviour::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 		}
 		return;
 	}
-	if (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE)
+	if (mcDrives.HasRiders(uiVehicle))
 	{
 		return;
 	}

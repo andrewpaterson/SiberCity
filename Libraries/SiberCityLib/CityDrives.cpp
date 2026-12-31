@@ -385,6 +385,7 @@ void CCityDrives::Take(uint16 uiWho, SDriveChosen* psChosen)
 	}
 	sDrive.uiState = DR_Taken;
 	sDrive.uiRiders = 1;
+	sDrive.uiDriver = uiWho;
 	sDrive.auiRiders[0] = uiWho;
 	sDrive.uiTo = psChosen->uiTo;
 	sDrive.uiTraffic = CITY_NONE;
@@ -673,7 +674,8 @@ uint8 CCityDrives::FindRider(SCityDrive* psDrive, uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::IsRider(uint16 uiVehicle, uint16 uiWho) { return (GetState(uiVehicle) != DR_None) && (FindRider(GetDrive(uiVehicle), uiWho) != DRIVE_RIDERS); }
-uint16 CCityDrives::GetDriver(uint16 uiVehicle) { return ((GetState(uiVehicle) != DR_None) && (GetDrive(uiVehicle)->uiRiders > 0)) ? GetDrive(uiVehicle)->auiRiders[0] : (uint16)BEHAVIOUR_NONE; }
+uint16 CCityDrives::GetDriver(uint16 uiVehicle) { return HasRiders(uiVehicle) ? GetDrive(uiVehicle)->uiDriver : (uint16)BEHAVIOUR_NONE; }
+bool CCityDrives::HasRiders(uint16 uiVehicle) { return (GetState(uiVehicle) != DR_None) && (GetDrive(uiVehicle)->uiRiders > 0); }
 void CCityDrives::GetIn(uint16 uiVehicle, uint16 uiWho) { GetDrive(uiVehicle)->abAboard[FindRider(GetDrive(uiVehicle), uiWho)] = true; }
 
 
@@ -684,6 +686,7 @@ void CCityDrives::GetIn(uint16 uiVehicle, uint16 uiWho) { GetDrive(uiVehicle)->a
 //////////////////////////////////////////////////////////////////////////
 void CCityDrives::RemoveRider(SCityDrive* psDrive, uint8 uiRider)
 {
+	psDrive->uiDriver = (psDrive->auiRiders[uiRider] == psDrive->uiDriver) ? (uint16)BEHAVIOUR_NONE : psDrive->uiDriver;
 	psDrive->uiRiders--;
 	for (; uiRider < psDrive->uiRiders; uiRider++)
 	{
@@ -729,7 +732,7 @@ void CCityDrives::Leave(uint16 uiVehicle, uint16 uiWho)
 		return;
 	}
 	psDrive = GetDrive(uiVehicle);
-	if ((psDrive->uiState == DR_Taken) && (psDrive->auiRiders[0] == uiWho))
+	if ((psDrive->uiState == DR_Taken) && (psDrive->uiDriver == uiWho))
 	{
 		mpcVehicles->Release(psDrive->uiTo);
 		End(uiVehicle);
@@ -793,7 +796,7 @@ bool CCityDrives::IsWaiting(uint16 uiVehicle)
 	uint8		ui;
 
 	psDrive = GetDrive(uiVehicle);
-	if (mpcPeople->IsCrewComing(psDrive->auiRiders[0]) || mpcPeople->IsChildComing(uiVehicle, psDrive->auiRiders[0]))
+	if (mpcPeople->IsCrewComing(psDrive->uiDriver) || mpcPeople->IsChildComing(uiVehicle, psDrive->uiDriver))
 	{
 		return true;
 	}
@@ -818,11 +821,11 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	psDrive->uiWaited++;
-	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->IsWithChild(uiVehicle, psDrive->auiRiders[0]) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
+	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->IsWithChild(uiVehicle, psDrive->uiDriver) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
 	{
 		return;
 	}
-	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->auiRiders[0]) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
+	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->uiDriver) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
 	if (psDrive->uiTraffic != CITY_NONE)
 	{
 		psDrive->uiState = DR_Driving;
@@ -864,7 +867,7 @@ void CCityDrives::Tick(void)
 		{
 			SetOff(uiVehicle);
 		}
-		if ((psDrive->uiState == DR_Driving) && (psDrive->uiRiders > 0) && mpcPeople->GetStolenCars()->IsDrivingAway(psDrive->auiRiders[0]))
+		if ((psDrive->uiState == DR_Driving) && (psDrive->uiDriver != BEHAVIOUR_NONE) && mpcPeople->GetStolenCars()->IsDrivingAway(psDrive->uiDriver))
 		{
 			mpcTraffic->DriveAway(psDrive->uiTraffic);
 		}

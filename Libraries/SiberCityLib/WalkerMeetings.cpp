@@ -81,11 +81,11 @@ void CCityWalkers::LookAhead(void)
 	uint16			uiWho;
 
 	mcPassing.Begin();
+	mpcWays->ClearStairs();
 	if (miShownFar < 0)
 	{
 		return;
 	}
-	mpcWays->ClearStairs();
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
 		TellDoors(Get(GetWalking(ui)));

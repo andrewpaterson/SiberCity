@@ -446,6 +446,26 @@ void CCityWalkers::SetStill(uint16 uiWho, bool bStill)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever sets off again waits behind those who've been waiting, and not where they were.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::LeaveQueue(uint16 uiWho)
+{
+	size	ui;
+
+	for (ui = 0; ui < mauiWaiting.NumElements(); ui++)
+	{
+		if (*mauiWaiting.Get(ui) == uiWho)
+		{
+			mauiWaiting.RemoveAt(ui);
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where they are.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -459,6 +479,10 @@ void CCityWalkers::Stop(uint16 uiWho)
 		return;
 	}
 	psWalker = Get(uiWho);
+	if (psWalker->uiLeg == WK_Waiting)
+	{
+		LeaveQueue(uiWho);
+	}
 	if ((psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding))
 	{
 		mpcRoutes->GetRides()->GetOff(psWalker->uiRide, psWalker->uiParty);

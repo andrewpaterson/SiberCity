@@ -36,6 +36,8 @@ class CCityAir
 protected:
 	CCityWind					mcWind;
 	CStreetAir					mcStreet;
+	CStreetAir					mcCalm;			//The same as mcStreet if there weren't any traffic,
+	bool						mbCalm;			//if anybody wants to know.
 	CCityGrid*					mpcGrid;		//Not held.
 	int64						miStep;			//The street's, that's being worked out or has been.
 	bool						mbStepped;		//Whether there is one yet.
@@ -62,12 +64,15 @@ public:
 	SFloat32Vec2	GetWind(SInt32Vec3 sPlace, int64 iMilliseconds);	//What the traffic stirs isn't in it.  At up to 10 seconds ago.
 	SFloat32Vec2	GetAir(SInt32Vec3 sPlace, int64 iMilliseconds);		//It's in this, near the ground.  At the moment that it was last
 																		//moved to.
+	void			WantCalm(void);
+	SFloat32Vec2	GetCalm(SInt32Vec3 sPlace, int64 iMilliseconds);	//GetAir without what the traffic stirs, once it's wanted.
 	CCityWind*		GetCityWind(void);
 	CStreetAir*		GetStreetAir(void);
 
 	void			Work(void);
 
 protected:
+	SFloat32Vec2	GetOver(CStreetAir* pcStreet, SInt32Vec3 sPlace, int64 iMilliseconds);
 	void			FindPushers(CCityTraffic* pcTraffic);
 	void			DoSteps(void);
 	void			Start(void);

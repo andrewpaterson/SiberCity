@@ -148,7 +148,7 @@ void CCityBehaviour::WatchFight(SFight* psFight)
 {
 	SInt32Vec3	sFeet;
 	SInt32Vec3	sOther;
-	SPlace		sPlace;
+	SPlace		asPlaces[2];
 	uint16		auiWhos[2];
 	int32		i;
 
@@ -160,13 +160,13 @@ void CCityBehaviour::WatchFight(SFight* psFight)
 	auiWhos[1] = psFight->uiOther;
 	for (i = 0; i < 2; i++)
 	{
-		sPlace = mcWalkers.IsWalking(auiWhos[i]) ? mcWalkers.GetPlace(auiWhos[i]) : GetPlace(auiWhos[i]);
-		if ((GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE) || !mcWalkers.IsShown(sPlace))
+		asPlaces[i] = mcWalkers.IsWalking(auiWhos[i]) ? mcWalkers.GetPlace(auiWhos[i]) : GetPlace(auiWhos[i]);
+		if ((GetPlaceStorey(asPlaces[i]) == CITY_PLACE_INSIDE) || !mcWalkers.IsShown(asPlaces[i]))
 		{
 			return;
 		}
 	}
-	if (!IsWithin(psFight->uiWho, psFight->uiOther, FIGHT_BEGINS_FAR))
+	if (!IsWithin(psFight->uiWho, psFight->uiOther, FIGHT_BEGINS_FAR) || (msParts.pcWays->GetRoomAt(asPlaces[0]) != msParts.pcWays->GetRoomAt(asPlaces[1])))	//Not through a wall.
 	{
 		return;
 	}
@@ -178,7 +178,7 @@ void CCityBehaviour::WatchFight(SFight* psFight)
 		mcStanding.Leave(auiWhos[i]);
 		mpSteps->SetSeen(auiWhos[i], true);
 	}
-	mcFights.Add(psFight->uiWho, psFight->uiOther, psFight->uiBegan, sPlace, sFeet, sOther);
+	mcFights.Add(psFight->uiWho, psFight->uiOther, psFight->uiBegan, asPlaces[0], sFeet, sOther);
 }
 
 

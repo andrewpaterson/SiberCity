@@ -78,7 +78,7 @@ void CStreetAir::Step(SInt32Vec2 sMiddle, CArrayTemplate<SAirPusher>* pasPushers
 
 	MoveTo(sMiddle, iMilliseconds);
 	mcSheet.Carry(STREET_AIR_STEP / 1000.0f);
-	for (ui = 0; ui < pasPushers->NumElements(); ui++)
+	for (ui = 0; (pasPushers != NULL) && (ui < pasPushers->NumElements()); ui++)
 	{
 		psPusher = pasPushers->Get(ui);
 		sPlace.Init((psPusher->sPlace.x - (float32)msCorner.x) * STREET_AIR_PARTS, (psPusher->sPlace.y - (float32)msCorner.y) * STREET_AIR_PARTS);

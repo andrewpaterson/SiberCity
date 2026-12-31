@@ -48,6 +48,8 @@ void CCityAir::Init(CCityGrid* pcGrid, bool bThreaded)
 	mpcGrid = pcGrid;
 	mcWind.Init(pcGrid);
 	mcStreet.Init(pcGrid, &mcWind);
+	mcCalm.Init(pcGrid, &mcWind);
+	mbCalm = false;
 	miStep = 0;
 	mbStepped = false;
 	mbWindStepped = false;
@@ -87,6 +89,7 @@ void CCityAir::Kill(void)
 	mcChanged.Kill();
 	mcMutex.Kill();
 	masPushers.Kill();
+	mcCalm.Kill();
 	mcStreet.Kill();
 	mcWind.Kill();
 }
@@ -113,6 +116,10 @@ void CCityAir::MoveTo(int64 iMilliseconds, SInt32Vec2 sMiddle, CCityTraffic* pcT
 	if (mbStepped)
 	{
 		mcStreet.Keep();
+		if (mbCalm)
+		{
+			mcCalm.Keep();
+		}
 	}
 	for (iDue = mcWind.GetDue(iMilliseconds); iDue > 0; iDue--)
 	{
@@ -188,6 +195,10 @@ void CCityAir::DoSteps(void)
 	for (i = miSteps - 1; i >= 0; i--)
 	{
 		mcStreet.Step(msMiddle, &masPushers, (miStep - i) * STREET_AIR_STEP);
+		if (mbCalm)
+		{
+			mcCalm.Step(msMiddle, NULL, (miStep - i) * STREET_AIR_STEP);
+		}
 		for (ui = 0; ui < masPushers.NumElements(); ui++)
 		{
 			psPusher = masPushers.Get(ui);
@@ -266,7 +277,14 @@ void CCityAir::Work(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CCityWind* CCityAir::GetCityWind(void) { return &mcWind; }
+SFloat32Vec2 CCityAir::GetAir(SInt32Vec3 sPlace, int64 iMilliseconds) { return GetOver(&mcStreet, sPlace, iMilliseconds); }
+SFloat32Vec2 CCityAir::GetCalm(SInt32Vec3 sPlace, int64 iMilliseconds) { return GetOver(&mcCalm, sPlace, iMilliseconds); }
 CStreetAir* CCityAir::GetStreetAir(void) { return &mcStreet; }
+void CCityAir::WantCalm(void)
+{
+	Wait();
+	mbCalm = true;
+}
 SFloat32Vec2 CCityAir::GetWind(SInt32Vec3 sPlace, int64 iMilliseconds) { return mcWind.GetWind(sPlace, iMilliseconds); }
 
 
@@ -275,7 +293,7 @@ SFloat32Vec2 CCityAir::GetWind(SInt32Vec3 sPlace, int64 iMilliseconds) { return 
 // The street's air near the ground, where there is any, and the wind above that.  Along x and y, in metres a second.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec2 CCityAir::GetAir(SInt32Vec3 sPlace, int64 iMilliseconds)
+SFloat32Vec2 CCityAir::GetOver(CStreetAir* pcStreet, SInt32Vec3 sPlace, int64 iMilliseconds)
 {
 	SFloat32Vec2	sAir;
 	SFloat32Vec2	sWind;
@@ -287,13 +305,13 @@ SFloat32Vec2 CCityAir::GetAir(SInt32Vec3 sPlace, int64 iMilliseconds)
 	sWind = mcWind.GetWind(sPlace, iMilliseconds);
 	x = sPlace.x / PATTERN_SIZE;
 	y = sPlace.y / PATTERN_SIZE;
-	if (!mcStreet.IsIn((float32)sPlace.x / PATTERN_SIZE, (float32)sPlace.y / PATTERN_SIZE) || !mpcGrid->IsInside(x, y) || !mcWind.IsStreet(x, y))
+	if (!pcStreet->IsIn((float32)sPlace.x / PATTERN_SIZE, (float32)sPlace.y / PATTERN_SIZE) || !mpcGrid->IsInside(x, y) || !mcWind.IsStreet(x, y))
 	{
 		return sWind;
 	}
 	fHigh = (float32)(sPlace.z - mpcGrid->GetGroundHeight(x, y)) * FINE_CELL_METRES;
 	fPart = fminf(fmaxf((AIR_WIND_LOW - fHigh) / (AIR_WIND_LOW - AIR_STREET_HIGH), 0.0f), 1.0f);
-	sAir = mcStreet.GetAir((float32)sPlace.x / PATTERN_SIZE, (float32)sPlace.y / PATTERN_SIZE);
+	sAir = pcStreet->GetAir((float32)sPlace.x / PATTERN_SIZE, (float32)sPlace.y / PATTERN_SIZE);
 	return SFloat32Vec2(sWind.x + (sAir.x - sWind.x) * fPart, sWind.y + (sAir.y - sWind.y) * fPart);
 }
 

@@ -1083,6 +1083,10 @@ void CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 	int32				iPut;
 	int32				i;
 
+	if (miAt == 0)
+	{
+		return;			//There's nothing for them to go with.
+	}
 	iPut = 0;
 	puiSides = auiTable;
 	uiSides = NUM_ROWS(auiTable);

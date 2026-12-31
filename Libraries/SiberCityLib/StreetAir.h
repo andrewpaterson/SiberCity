@@ -61,7 +61,7 @@ public:
 	void			Kill(void);
 
 	void			Step(SInt32Vec2 sMiddle, CArrayTemplate<SAirPusher>* pasPushers, int64 iMilliseconds);	//As CCityWind's, for a
-	void			Keep(void);																				//thread of its own.
+	void			Keep(void);																				//thread of its own.  pasPushers may be NULL.
 
 	bool			IsIn(float32 x, float32 y);			//In game cells, of what's kept.
 	SFloat32Vec2	GetAir(float32 x, float32 y);

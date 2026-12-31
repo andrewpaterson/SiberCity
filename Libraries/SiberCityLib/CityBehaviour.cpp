@@ -1007,10 +1007,10 @@ void CCityBehaviour::MeasureWay(uint16 uiWho)
 	sHome = GetCreature(uiWho)->sHome;
 	sPost = GetPostOf(uiWho)->sPlace;
 	*mauiLonger.Get(uiWho) = WAY_AS_RECKONED;
-	miRideMost = Greater(GetPostOf(uiWho)->sHours.uiFrom - SERVICE_FROM, 0);
+	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
 	iReckoned = GetDistance(uiWho, sHome, sPost);
 	SetFromHome(uiWho);
-	miRideMost = Greater(GetPostOf(uiWho)->sHours.uiFrom - SERVICE_FROM, 0);
+	miRideMost = GetRideMost(&GetPostOf(uiWho)->sHours);
 	iMeasured = GetDistance(uiWho, sHome, sPost);
 	EndFromHome();
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
@@ -2135,7 +2135,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Larder:
 	case PAT_Bin:
 		UseSpot(uiWho, uiHome, PAT_Cooker, psAt);
-		if (masHolders.Get(uiHome)->uiLarder != ITEM_NONE)
+		if ((uiHome != BEHAVIOUR_NONE) && (masHolders.Get(uiHome)->uiLarder != ITEM_NONE))		//Visitors have none.
 		{
 			psAt->sPlace = mpItems->GetHolder(masHolders.Get(uiHome)->uiLarder)->sPlace;
 		}

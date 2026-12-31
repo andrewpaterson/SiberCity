@@ -89,6 +89,8 @@ struct SDriveWalk
 
 //How vehicles get about: from each place to park to the lane that goes by it, and along the lanes from there to another place's.  It
 //only reads the city.  Where a road goes out of the city it can be left by one side and come back to by the other.  Which way there is off the road is found once for all of the places, from the kerbs back into the lots.
+//
+//Only the thread that runs the city may ask for a route or whether there's room, as what they work it out with is kept here.
 class CDriveWays
 {
 protected:

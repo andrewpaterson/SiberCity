@@ -47,7 +47,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About a sixth of a second: the wind of the air that has no traffic is blown for a while first.
+// The air from now on keeps what it'd be without traffic too.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWindArrows::Init(CCityGrid* pcGrid, CCityAir* pcAir)
@@ -55,7 +55,7 @@ void CWindArrows::Init(CCityGrid* pcGrid, CCityAir* pcAir)
 	mpcGrid = pcGrid;
 	mpcUnder = NULL;
 	mpcAir = pcAir;
-	mcCalm.Init(pcGrid);
+	mpcAir->WantCalm();
 	mcRandom.Init(ARROW_SEED);
 	masArrows.Init();
 	muiEdge = 0;
@@ -71,7 +71,6 @@ void CWindArrows::Kill(void)
 {
 	masArrows.Kill();
 	mcRandom.Kill();
-	mcCalm.Kill();
 }
 
 
@@ -96,7 +95,6 @@ void CWindArrows::Find(CCityArea* pcArea, int64 iMilliseconds, CAreaOver* pcUnde
 	mpcUnder = pcUnder;
 	sMiddle = pcArea->GetMiddle();
 	iReach = (pcArea->GetWidth() / CELL_HALF_WIDTH + pcArea->GetHeight() / CELL_HALF_HEIGHT) / 4 + 1;
-	mcCalm.MoveTo(iMilliseconds, sMiddle, NULL);
 	iPast = ((miShown < 0) || (iMilliseconds < miShown)) ? 0 : (int32)((iMilliseconds - miShown > ARROW_MOST_STEP) ? ARROW_MOST_STEP : iMilliseconds - miShown);
 	miShown = iMilliseconds;
 	muiEdge = GetOrderedColour(ARROW_EDGE_COLOUR, pcArea->GetDrawer()->IsBlueFirst());
@@ -127,7 +125,7 @@ void CWindArrows::Find(CCityArea* pcArea, int64 iMilliseconds, CAreaOver* pcUnde
 		}
 		sFine.Init((int32)(psArrow->sPlace.x * PATTERN_SIZE), (int32)(psArrow->sPlace.y * PATTERN_SIZE), mpcGrid->GetGroundHeight((int32)psArrow->sPlace.x, (int32)psArrow->sPlace.y) + ARROW_HIGH);
 		sAir = mpcAir->GetAir(sFine, iMilliseconds);
-		sCalm = mcCalm.GetAir(sFine, iMilliseconds);
+		sCalm = mpcAir->GetCalm(sFine, iMilliseconds);
 		AimArrow(psArrow, pcArea, sAir, hypotf(sAir.x - sCalm.x, sAir.y - sCalm.y));
 		psArrow->sPlace.x += sAir.x * iPast / (1000 * CELL_METRES);
 		psArrow->sPlace.y += sAir.y * iPast / (1000 * CELL_METRES);

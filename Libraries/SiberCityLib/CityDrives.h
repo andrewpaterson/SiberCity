@@ -59,7 +59,8 @@ struct SCityDrive
 {
 	uint8		uiState;					//EDriveState.
 	uint8		uiRiders;
-	uint16		auiRiders[DRIVE_RIDERS];	//The first drives.
+	uint16		uiDriver;					//One of the riders, until they get out.
+	uint16		auiRiders[DRIVE_RIDERS];
 	bool		abAboard[DRIVE_RIDERS];		//Which of them are in it.
 	uint16		uiTo;						//The place that's kept for it.
 	uint16		uiTraffic;					//Which of the traffic's vehicles it is while it's driven.
@@ -114,7 +115,8 @@ public:
 	void		Leave(uint16 uiVehicle, uint16 uiWho);
 	uint16		FindDriven(uint16 uiTraffic);
 	uint16		GetTraffic(uint16 uiVehicle);
-	uint16		GetDriver(uint16 uiVehicle);
+	uint16		GetDriver(uint16 uiVehicle);			//BEHAVIOUR_NONE once they've got out, whoever's still in it.
+	bool		HasRiders(uint16 uiVehicle);
 	bool		IsAtWheel(uint16 uiWho);
 	bool		HasGetaway(uint16 uiWho);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);

@@ -1,4 +1,4 @@
-Status: under way since 2026-12-31 on the branch cleanup2, not merged; what's built is first, then what's left and what's decided for after the merge
+Status: merged 2026-12-31, and carried on in BigClassesPlan.txt; what's built is first, then what's left and what's decided for after the merge
 
 SiberCityLib: a second clean-up, of its classes and who owns what
 ==================================================================
@@ -40,18 +40,19 @@ Decided
   place.
 
 
-Left: faults, not looked at again
+Faults looked at again 2026-12-31
 ---------------------------------
 
-- 01-1.2 AddMissingUses in a city without the use's district.  01-1.3 IsWayOut of a lot on an arterial.  03-1.3 a lot that's planned
-  again only looks at earlier ones.  04-1.4 a home in a stack with no rooms.  04-1.6 PutSeats uses its first place only.
-- 01-1.4, 02-2, 02-3, 04-1.3: numbers cut to 16 bits with nothing to say so.
-- 07-1.1 to 1.5: the wind arrows' air is a tick late, counters of the room air after a load, a sum in floats that drifts, and a puff
-  before the first.
-- 08-1.6, 08-1.7: who's on stairs is only cleared when shown, and who waits may be listed twice.
-- 09-1.4 routes share scratch, so two threads can't look for one.  09-1.5 the driver is whoever's first aboard.  09-1.10 CityLeaving
-  moves a car without taking it away first.
-- 12-1.4 where a fight's watched from.  13-1.3 the report shows presents.
+- Mended: 01-1.2 a use goes to the next district if its own isn't there.  03-1.3 a lot that's planned again looks at every lot near it,
+  which changes the look or the kind of a few buildings in each city.  04-1.4 a home in a stack has cells on its side of the stair.
+  04-1.6.  07-1.1 the wind arrows go by the city's own wind, and have no second one.  08-1.6, 08-1.7 whoever sets off again waits behind
+  the others.  09-1.5 nobody drives once the driver's got out.  09-1.10 a car that goes to a dealer is taken from the road.  10-1.6 the
+  ride home counts in how long the way to work is.  10-1.7, 10-1.8.  12-1.4 no fight's shown through a wall.
+- Not faults today: 09-1.4 (695,000 searches in two suites, all on one thread; the header says it has to be), 09-1.1 and 09-1.3, which
+  were mended before.
+- Left until its class is split: 01-1.4, 02-2, 02-3 and 04-1.3, numbers cut to 16 bits with nothing to say so (CCity); 07-1.5 (CCitySmoke);
+  13-1.3 (the cards); 07-1.2, 07-1.3 and 10-1.4, clocks that aren't saved, for when a city can be; 07-1.4, a sum in floats.
+- 01-1.3, whether a lot on an arterial has a way out, isn't settled: it may be meant.
 
 
 Left: duplication

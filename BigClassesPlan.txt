@@ -1,0 +1,41 @@
+Status: under way since 2026-12-31 on the branch bigclasses
+
+# Splitting CPersonWorld, CCityBehaviour and the other big classes
+
+**Now:** CPersonWorld has 663 methods in 27 files, CCityBehaviour 703 in 50. Both files and data already follow topics, but every topic is a method of one object.
+**Aim:** one class for each topic, owning its own data. The two big classes keep only the clock, turns, choosing what to do, and the topics themselves.
+
+## The shape
+- A topic class (say `CPersonHurt`) owns its arrays, its Init/Kill and its Save/Load, and points at the world for people, homes and the clock.
+- 119 of CPersonWorld's methods are virtual, and CCityBehaviour overrides nearly all. Each moves to its topic, so `CCityHurt : CPersonHurt` overrides only what's about being hurt.
+- The world makes its topics through one overridable method, so the city and `CPersonTestWorld` can each supply their own.
+- Callers ask the topic (`GetHurt()->IsHurt(uiWho)`). No forwarders are left behind on the big classes.
+
+## Steps
+1. Finish the merge, then check the reviews' faults and mend the real ones, so that no split buries one.
+2. Do the agreed `SPersonRecord`, and give `CCityFounding` getters in place of reaching into 25 members.
+3. **Trial:** Hurt, in both classes. Measure speed and size, and report it.
+4. CPersonWorld's topics, those with fewest ties first: Lending, Inquiries, Fights, Gangs and Feuds, Grief, Losing, Couples, Prison.
+5. Then the tangled ones: Belongings, Work, Weapons, Trouble, Stealing and Burglary, Crime and Jobs. Estate goes last, as it reaches into 16 files.
+6. The city's half of a topic moves in the same step as the library's half, so neither is left half done.
+7. CCityBehaviour's own topics: shops now, deliveries, businesses, then the street (talk, company, onlookers, moods, waiting), then invites and appointments.
+8. `CCityWalkers` (233 methods): rides, lifts, drives, meetings, company and the roadside, around a core that moves people along their ways.
+9. `CCityTraffic` (171): its seven jobs, as agreed, the network first.
+10. `CRoomPlanner` (95): one storey's plan becomes an object, with homes, shops and works each cutting their own.
+11. `CCityFounding` (86): people, work, services and gangs. `CBuildingFittings` (78): its three jobs.
+12. `CCityWindow` (85 methods, 72 members): the panes, what's chosen, the map, and time and snapshots.
+13. `CCityRides` (57, four jobs), `CIndoorWays` (38, three lifetimes) and `CDriveWays` (46, results mixed with scratch).
+14. Look at `CAreaMovers`, `CPictureStore`, `COwnedVehicles` and `CFootPaths`, and split only if they hold separate jobs. Size alone isn't a reason.
+The other agreed changes (`CCity`, `CBuildingPlan`, lines and smoke, cards) stay separate, and go between steps 2 and 3.
+
+## Checks and risks
+- Each step is its own commit on a branch. All 149 suites must log the same as before, and cities from seeds 1, 2 and 7 must match byte for byte.
+- The order of random draws and of each minute's work must not move, or every city changes. That's the main risk.
+- Steps 3 to 6 change ProceduralLib too, so its tests run at each step, and both repositories merge together.
+- Merge after every step or two, since other sessions work on `main`. Pickpockets adds to the crime topics, so settle which goes first.
+- Shared libraries' big classes (`CObjects`, `CWindow`, `CTextArea` and so on) are left out.
+
+## Decided 2026-12-31
+- The ruling in `CleanupPlan.txt` is reopened: the street parts and the walkers' jobs become classes. A walkers' job that proves too tangled is left, and named.
+- Pickpockets goes first. The crime topics of step 5 are split once it's merged; everything else goes ahead meanwhile.
+- Go right through, without stopping at the trial. Stop only if something fails or a choice is the user's.

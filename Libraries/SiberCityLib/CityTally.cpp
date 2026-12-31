@@ -134,7 +134,7 @@ static void TallyTraffic(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 			}
 		}
 	}
-	pcRides = pcPeople->GetParts()->pcRoutes->GetRides();
+	pcRides = (pcPeople->GetParts()->pcRoutes != NULL) ? pcPeople->GetParts()->pcRoutes->GetRides() : NULL;
 	pcRailway = (pcRides != NULL) ? pcRides->GetRailway() : NULL;
 	for (ui = 0; (pcRailway != NULL) && (ui < pcRailway->NumTrains()); ui++)
 	{
@@ -173,7 +173,7 @@ static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		psStation->auiWaiting[0] = 0;
 		psStation->auiWaiting[1] = 0;
 	}
-	pcRides = pcPeople->GetParts()->pcRoutes->GetRides();
+	pcRides = (pcPeople->GetParts()->pcRoutes != NULL) ? pcPeople->GetParts()->pcRoutes->GetRides() : NULL;
 	for (uiWho = 0; (pcRides != NULL) && (uiWho < pcPeople->NumWhos()); uiWho++)
 	{
 		psWalker = pcPeople->GetWalkers()->Get(uiWho);

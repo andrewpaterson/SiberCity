@@ -1436,9 +1436,11 @@ void CCityPlanner::AddMissingUses(void)
 	CArrayTemplate<size>	auiLots;
 	CArrayLayoutLot*		pasLots;
 	SLayoutLot*				psLot;
+	bool					abTried[CD_Max];
 	int32					aiCount[LU_Max];
 	int32					iUse;
 	int32					iDistrict;
+	int32					iTry;
 	int32					i;
 	size					ui;
 
@@ -1455,27 +1457,35 @@ void CCityPlanner::AddMissingUses(void)
 	auiLots.Init();
 	for (iUse = 0; iUse < LU_Max; iUse++)
 	{
-		iDistrict = 0;
-		for (i = 1; i < CD_Max; i++)
+		memset(abTried, 0, sizeof(abTried));
+		for (iTry = 0; (iTry < CD_Max) && (aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast); iTry++)
 		{
-			iDistrict = (gasLotUseKinds[iUse].aiWeight[i] > gasLotUseKinds[iUse].aiWeight[iDistrict]) ? i : iDistrict;
-		}
-
-		auiLots.ReInit();
-		for (ui = 0; (ui < pasLots->NumElements()) && (aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast); ui++)
-		{
-			psLot = pasLots->Get(ui);
-			if ((mpcLayout->GetDistrictOf(psLot) == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse < LU_Yard))
+			iDistrict = CD_Max;
+			for (i = 0; i < CD_Max; i++)
 			{
-				auiLots.Add(&ui);
+				if (!abTried[i] && ((iDistrict == CD_Max) || (gasLotUseKinds[iUse].aiWeight[i] > gasLotUseKinds[iUse].aiWeight[iDistrict])))
+				{
+					iDistrict = i;
+				}
 			}
-		}
-		while ((aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast) && (auiLots.NumElements() > 0))
-		{
-			i = mcRandom.Next(0, (int32)auiLots.NumElements() - 1);
-			pasLots->Get(*auiLots.Get(i))->eUse = (ELotUse)iUse;
-			auiLots.RemoveAt(i);
-			aiCount[iUse]++;
+			abTried[iDistrict] = true;
+
+			auiLots.ReInit();
+			for (ui = 0; ui < pasLots->NumElements(); ui++)
+			{
+				psLot = pasLots->Get(ui);
+				if ((mpcLayout->GetDistrictOf(psLot) == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse < LU_Yard))
+				{
+					auiLots.Add(&ui);
+				}
+			}
+			while ((aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast) && (auiLots.NumElements() > 0))
+			{
+				i = mcRandom.Next(0, (int32)auiLots.NumElements() - 1);
+				pasLots->Get(*auiLots.Get(i))->eUse = (ELotUse)iUse;
+				auiLots.RemoveAt(i);
+				aiCount[iUse]++;
+			}
 		}
 	}
 	auiLots.Kill();

@@ -114,6 +114,7 @@ void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* p
 	miLength = 0;
 	miDepth = 0;
 	miStoreysMost = 0;
+	mbPlanned = false;
 	mbStreetBehind = false;
 	muiStyle = 0;
 	memset(maiGaps, 0, sizeof(maiGaps));
@@ -161,6 +162,7 @@ void CBuildingPlanner::PlanAll(CGroundMaker* pcGround)
 		Plan(uiLot);
 		*aiFloors.Add() = CountFloor(uiLot);
 	}
+	mbPlanned = true;
 	bGaps = pcGround != NULL;
 	for (iTry = 0; bGaps && (iTry < GAP_TRIES); iTry++)
 	{
@@ -528,6 +530,15 @@ bool CBuildingPlanner::CanBe(EBuildingKind eKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many lots there are to look at from the first, for what's near this one: those before it and itself, or all of them if it's being
+// planned again.
+//
+//////////////////////////////////////////////////////////////////////////
+size CBuildingPlanner::NumPlanned(size uiLot) { return mbPlanned ? mpasBuildings->NumElements() : uiLot + 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a lot no further than an alley's width from it is already the
 // same kind, with the same walls if it's a block.
 //
@@ -538,10 +549,10 @@ bool CBuildingPlanner::HasNeighbourLike(size uiLot, EBuildingKind eKind)
 	SInt32Vec2	sPlace;
 	size		ui;
 
-	for (ui = 0; ui < uiLot; ui++)
+	for (ui = 0; ui < NumPlanned(uiLot); ui++)
 	{
 		psOther = mpcLayout->GetLots()->Get(ui);
-		if ((mpasBuildings->Get(ui)->iUnits > 0) && (mpasBuildings->Get(ui)->eKind == eKind) && IsLotNear(psOther))
+		if ((ui != uiLot) && (mpasBuildings->Get(ui)->iUnits > 0) && (mpasBuildings->Get(ui)->eKind == eKind) && IsLotNear(psOther))
 		{
 			sPlace.Init((psOther->cRect.GetLeft() + psOther->cRect.GetRight()) / 2, (psOther->cRect.GetTop() + psOther->cRect.GetBottom()) / 2);
 			if ((eKind != BK_Block) || (GetCell(sPlace.x, sPlace.y)->uiStyle == muiStyle))
@@ -612,7 +623,7 @@ bool CBuildingPlanner::IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, bool bC
 	size			ui;
 	int32			i;
 
-	for (ui = 0; ui <= uiLot; ui++)
+	for (ui = 0; ui < NumPlanned(uiLot); ui++)
 	{
 		psBuilding = mpasBuildings->Get(ui);
 		if (IsLotNear(mpcLayout->GetLots()->Get(ui)))
