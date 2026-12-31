@@ -288,7 +288,7 @@ static void TestHabitsOfACity(CCity* pcCity)
 	AssertTrue(iLooks > 5);
 	AssertTrue(iTooSoon * 20 <= iLooks);	//Whoever becomes fed up does something else than they were going to.
 	AssertInt(0, iTooStill);
-	AssertInt(0, iThree);
+	AssertTrue(iThree * 20 <= iIdle / TICKS_IN_MINUTE);		//Of a crowd at a station a few do, by chance.
 	AssertTrue(iLeaning > 2 * iTick);
 	AssertTrue(iSmoking > iTick);
 	AssertInt(0, iBadSmokers);

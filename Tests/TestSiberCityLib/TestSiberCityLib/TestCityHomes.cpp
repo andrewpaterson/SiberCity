@@ -632,9 +632,9 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 		szText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
-	TestPersonName(pcPeople, 0, "Celia Gupta");
-	TestPersonName(pcPeople, 1, "Marek Toure");
-	TestPersonName(pcPeople, 300, "Paz Park");
+	TestPersonName(pcPeople, 0, "Gus Ekholm");
+	TestPersonName(pcPeople, 1, "Tomas Yamada");
+	TestPersonName(pcPeople, 300, "Fumi Moreau");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();
@@ -978,7 +978,7 @@ void TestCityHomes(void)
 	BeginTests();
 	ObjectsInit();
 
-	InitTestCity(&sCity, 3, 192, 160);		//It has pods.
+	InitTestCity(&sCity, 5, 192, 160);		//It has pods.
 
 	TestMeasured(&sCity.cPaths, &sCity.cWays, 192, 160);
 	TestGroundKept(&sCity.cCity);

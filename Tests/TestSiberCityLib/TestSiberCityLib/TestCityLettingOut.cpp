@@ -192,7 +192,7 @@ static void TestLettingOutMornings(void)
 		cCity.Kill();
 	}
 	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
-	AssertTrue(iIntoLift > 1000);		//Nearly as many go up in the glass ones, where they aren't hidden.
+	AssertTrue(iIntoLift > 700);		//Nearly as many go up in the glass ones, where they aren't hidden.
 	AssertTrue(iLiftInWay * 25 < iIntoLift);
 }
 

@@ -886,7 +886,7 @@ static void FindAreaLight(Ptr<CCityArea> pArea, CArrayTemplate<ARGB32>* pasLit, 
 // What's shown with only the ground floor is as lit as it is with every level, by signs that aren't shown themselves.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestAreaGlowOfHidden(void)
+static void CountGlowOfHidden(uint32 uiSeed, int32* piLit, int32* piUnlike)
 {
 	CCity					cCity;
 	CPictureStore			cStore;
@@ -896,18 +896,14 @@ void TestAreaGlowOfHidden(void)
 	CArrayTemplate<int32>	aiWhole;
 	CArrayTemplate<int32>	aiLow;
 	size					ui;
-	int32					iLit;
-	int32					iUnlike;
 	int32					x;
 	int32					y;
 
 	cCity.Init();
-	MakeCity(&cCity, 5, 128, 96, 0);
+	MakeCity(&cCity, uiSeed, 128, 96, 0);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
-	iLit = 0;
-	iUnlike = 0;
 	for (y = 22; y < 80; y += 24)
 	{
 		for (x = 22; x < 110; x += 24)
@@ -924,8 +920,8 @@ void TestAreaGlowOfHidden(void)
 			{
 				if ((*aiWhole.Get(ui) >= 0) && (*aiWhole.Get(ui) == *aiLow.Get(ui)))
 				{
-					iLit += (*asWhole.Get(ui) != GetColour(0x3c3c3c)) ? 1 : 0;
-					iUnlike += (*asWhole.Get(ui) != *asLow.Get(ui)) ? 1 : 0;
+					*piLit += (*asWhole.Get(ui) != GetColour(0x3c3c3c)) ? 1 : 0;
+					*piUnlike += (*asWhole.Get(ui) != *asLow.Get(ui)) ? 1 : 0;
 				}
 			}
 			aiLow.Kill();
@@ -934,15 +930,35 @@ void TestAreaGlowOfHidden(void)
 			asWhole.Kill();
 		}
 	}
-	gcLogger.Info2(IntToString(iLit), " lit pixels are seen with one level or all of them, ", IntToString(iUnlike), " of what's seen not as light", NULL);
-	AssertTrue(iLit > 5000);
-	AssertInt(0, iUnlike);
 
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
 	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in several cities.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaGlowOfHidden(void)
+{
+	uint32	uiSeed;
+	int32	iLit;
+	int32	iUnlike;
+
+	iLit = 0;
+	iUnlike = 0;
+	for (uiSeed = 5; uiSeed < 9; uiSeed++)		//Some have few signs near the ground.
+	{
+		CountGlowOfHidden(uiSeed, &iLit, &iUnlike);
+	}
+	gcLogger.Info2(IntToString(iLit), " lit pixels are seen with one level or all of them, ", IntToString(iUnlike), " of what's seen not as light", NULL);
+	AssertTrue(iLit > 5000);
+	AssertInt(0, iUnlike);
 }
 
 

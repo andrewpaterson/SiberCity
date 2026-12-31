@@ -314,7 +314,7 @@ bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
 		sCell = bTheirs ? sTheirs : *asSquares.Get(uiChance % asSquares.NumElements());
 		sCell.x += (int32)((uiChance >> 12) % LAYER_CELLS);
 		sCell.y += (int32)((uiChance >> 18) % LAYER_CELLS);
-		bFound = mcStanding.CanStand(MakeCellPlace(sCell)) && !msParts.pcPaths->IsRoad(sCell.x, sCell.y);
+		bFound = mcStanding.CanStand(MakeCellPlace(sCell)) && !msParts.pcPaths->IsRoad(sCell.x, sCell.y) && (msParts.pcWays->GetRoomAt(MakeCellPlace(sCell)) == CITY_NONE);	//Not in anybody's home.
 		*psDest = bFound ? MakeCellPlace(sCell) : *psDest;
 		uiChance = HashMix32(uiChance + 1);
 	}
