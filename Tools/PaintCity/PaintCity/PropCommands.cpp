@@ -167,27 +167,6 @@ static bool WriteBoxes(int iArguments, char** aszArguments)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether each is a prop's, and says which isn't.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool AreNames(CModels* pcModels, int iNames, char** aszNames)
-{
-	int	i;
-
-	for (i = 0; i < iNames; i++)
-	{
-		if (pcModels->Get(aszNames[i]) == NULL)
-		{
-			printf("nothing's called %s\n", aszNames[i]);
-			return false;
-		}
-	}
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool Finish(int iArguments, char** aszArguments)
