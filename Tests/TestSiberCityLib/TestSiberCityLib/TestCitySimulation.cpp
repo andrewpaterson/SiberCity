@@ -480,6 +480,28 @@ void TestFootPathsSpots(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's a toilet where somebody lives, or in their building.  A shack has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasToilet(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CCityHomes*	pcHomes;
+	uint16		uiHome;
+	uint16		uiShared;
+
+	pcHomes = pcPeople->GetParts()->pcHomes;
+	uiHome = pcPeople->GetCreature(uiWho)->uiHome;
+	if (uiHome == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	uiShared = pcPeople->GetHomeArea(uiWho)->uiShared;
+	return (pcHomes->FindTaskSpot(uiHome, PTA_Toilet) != HOME_SPOTS_NONE) || ((uiShared != BEHAVIOUR_NONE) && (pcHomes->FindTaskSpot(uiShared, PTA_Toilet) != HOME_SPOTS_NONE));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Through a whole day: those on their way along the streets are on what can be walked on, going no faster than they can;
 // everyone who's due somewhere has been there, and everyone has slept and eaten, or could have.
 //
@@ -573,15 +595,15 @@ void TestSimulationDay(void)
 		iSlept += ((*auiDone.Get(uiWho) & 2) != 0) ? 1 : 0;
 		iAte += ((*auiDone.Get(uiWho) & 4) != 0) ? 1 : 0;
 		iAges |= 1 << pcPeople->GetCreature(uiWho)->uiAge;
-		iWell += ((pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] > 20) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Toilet] > 20)) ? 1 : 0;
+		iWell += ((pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] > 20) && ((pcPeople->GetCreature(uiWho)->auiLevels[CN_Toilet] > 20) || !HasToilet(pcPeople, uiWho))) ? 1 : 0;
 	}
 	AssertInt((1 << CAG_Num) - 1, iAges);
 	AssertTrue(iPosts > (int32)pcPeople->NumWhos() * 4 / 10);
 	AssertTrue(iBeen > iPosts * 9 / 10);
 	AssertTrue(iSlept > (int32)pcPeople->NumWhos() * 98 / 100);
 	AssertTrue(iAte > (int32)pcPeople->NumWhos() * 98 / 100);
-	gcLogger.Info2(IntToString(iWell), " of ", IntToString((int32)pcPeople->NumWhos()), " are neither hungry nor in need of a toilet", NULL);
-	AssertTrue(iWell > (int32)pcPeople->NumWhos() * 9 / 10);
+	gcLogger.Info2(IntToString(iWell), " of ", IntToString((int32)pcPeople->NumWhos()), " are neither hungry nor in need of a toilet that they have", NULL);
+	AssertTrue(iWell > (int32)pcPeople->NumWhos() * 94 / 100);
 
 	auiDone.Kill();
 	asBefore.Kill();
