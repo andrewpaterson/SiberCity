@@ -24,6 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "SiberCityLib/RoomFloor.h"
 #include "TestLib/Assert.h"
@@ -74,7 +75,7 @@ static bool IsBuiltAgainst(CCityLayout* pcLayout, SInt32Vec2 sCell)
 // is built against them, nothing hangs on them, and it's got to from the stair on every storey that has rooms there.
 //
 //////////////////////////////////////////////////////////////////////////
-static size TestShafts(CCityMaker* pcMaker)
+static size TestShafts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CRoomFloor				cFloor;
@@ -96,9 +97,9 @@ static size TestShafts(CCityMaker* pcMaker)
 	int32					iHigh;
 	int32					iHung;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60);
 	pcWays = pSimulation->GetWays();
-	cFloor.Init(&pcMaker->mcGrid, &pcMaker->mcRooms);
+	cFloor.Init(pcCity->GetGrid(), pcCity->GetRooms());
 	uiGlass = 0;
 	iHigh = 0;
 	iUnreached = 0;
@@ -110,7 +111,7 @@ static size TestShafts(CCityMaker* pcMaker)
 		psCore = pcWays->GetCore(uiCore);
 		if (!psCore->bGlass)
 		{
-			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (psCore->uiGlass == CITY_NONE) && !IsBuiltAgainst(&pcMaker->mcLayout, psCore->sLift)) ? 1 : 0;
+			iHigh += ((psCore->iStoreys >= TEST_GLASS_LEAST) && (psCore->uiGlass == CITY_NONE) && !IsBuiltAgainst(pcCity->GetLayout(), psCore->sLift)) ? 1 : 0;
 			continue;
 		}
 		uiGlass++;
@@ -122,13 +123,13 @@ static size TestShafts(CCityMaker* pcMaker)
 		sLanding = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
 		for (iStorey = 0; iStorey < psCore->iStoreys; iStorey++)
 		{
-			if (pcMaker->mcRooms.GetKind(sLanding.x / PATTERN_SIZE, sLanding.y / PATTERN_SIZE, iStorey) == RK_None)
+			if (pcCity->GetRooms()->GetKind(sLanding.x / PATTERN_SIZE, sLanding.y / PATTERN_SIZE, iStorey) == RK_None)
 			{
 				iUndivided++;
 			}
 			else
 			{
-				cFloor.LoadStorey(pcMaker->mcRooms.GetLotAt(psCore->sLift.x, psCore->sLift.y), iStorey);
+				cFloor.LoadStorey(pcCity->GetRooms()->GetLotAt(psCore->sLift.x, psCore->sLift.y), iStorey);
 				cFloor.Reach(GetStairFoot(psMain), true);
 				iUnreached += cFloor.IsReached(sLanding) ? 0 : 1;
 			}
@@ -137,10 +138,10 @@ static size TestShafts(CCityMaker* pcMaker)
 				sBeside = GetBeside(psCore->sLift.x, psCore->sLift.y, (ECitySide)iSide);
 				for (iFine = 1; (iFine < PATTERN_SIZE - 1) && (iStorey > 3); iFine++)		//Over whatever stands beside it.
 				{
-					iWrong += (pcMaker->mcGrid.GetPatternKind(psCore->sLift.x * PATTERN_SIZE + ((iSide == CS_East) ? PATTERN_SIZE - 1 : iFine), psCore->sLift.y * PATTERN_SIZE + ((iSide == CS_East) ? iFine : PATTERN_SIZE - 1),
-						pcMaker->mcGrid.GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, iStorey) + PATTERN_SIZE) == FK_LiftGlass) ? 0 : 1;
+					iWrong += (pcCity->GetGrid()->GetPatternKind(psCore->sLift.x * PATTERN_SIZE + ((iSide == CS_East) ? PATTERN_SIZE - 1 : iFine), psCore->sLift.y * PATTERN_SIZE + ((iSide == CS_East) ? iFine : PATTERN_SIZE - 1),
+						pcCity->GetGrid()->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, iStorey) + PATTERN_SIZE) == FK_LiftGlass) ? 0 : 1;
 				}
-				for (uiProps = pcMaker->mcGrid.GetProps(sBeside.x, sBeside.y, &psProp); (iStorey == 0) && (uiProps > 0); uiProps--)
+				for (uiProps = pcCity->GetGrid()->GetProps(sBeside.x, sBeside.y, &psProp); (iStorey == 0) && (uiProps > 0); uiProps--)
 				{
 					iHung += (psProp->uiLevel > TEST_GLASS_HIDDEN * LEVELS_IN_STOREY) ? 1 : 0;
 					psProp++;
@@ -165,7 +166,7 @@ static size TestShafts(CCityMaker* pcMaker)
 // People ride in one that's watched, are found where they're drawn in it between storeys too, and once they aren't drawn any more the area's as it was.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestGlassSeen(CCityMaker* pcMaker)
+static void TestGlassSeen(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -189,7 +190,7 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 	int32					iLooked;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	uiCore = 0;
@@ -198,10 +199,10 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 		uiCore++;
 	}
 	psCore = pSimulation->GetWays()->GetCore(uiCore);
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 400, 1400);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 400, 1400);
 	sMiddle.Init(psCore->sLift.x - psCore->iStoreys, psCore->sLift.y - psCore->iStoreys);		//Half as high as it is.
 	pArea->Show(sMiddle, CITY_LEVELS_MAX);
 	KeepColours(pArea->GetImage(), &auiBefore);
@@ -271,18 +272,18 @@ static void TestGlassSeen(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestGlassLifts(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2);
-	AssertTrue(TestShafts(&cMaker) >= 2);
-	cMaker.Make(1);
-	AssertTrue(TestShafts(&cMaker) >= 2);
-	TestGlassSeen(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2);
+	AssertTrue(TestShafts(&cCity) >= 2);
+	MakeCity(&cCity, 1);
+	AssertTrue(TestShafts(&cCity) >= 2);
+	TestGlassSeen(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

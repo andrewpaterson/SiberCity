@@ -77,7 +77,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	pStepper = OPMalloc<CBehaviourStepper>();
 
 	PreInit();
-	CPersonWorld::Init(uiPeople, psParts->pcCity->muiSeed, (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
+	CPersonWorld::Init(uiPeople, psParts->pcCity->GetSeed(), (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
 	InitUnsaved();
 	masRecords.Init();
@@ -396,7 +396,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
-	mcRoomsNow.Make(msParts.pcCity->mcRooms.NumRooms());
+	mcRoomsNow.Make(msParts.pcCity->GetRooms()->NumRooms());
 	mcRoomAir.Make();
 	mauiOpen.ReInit();
 	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
@@ -405,15 +405,15 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiOpenStill.AddNum(msParts.pcHomes->NumAreas());
 	mauiOpenStill.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
-	mcOutsiders.Make(&msParts.pcCity->mcGrid);
+	mcOutsiders.Make(msParts.pcCity->GetGrid());
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
-	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
+	mcCodes.FindOuter(msParts.pcCity->GetRooms(), msParts.pcWays);
 	mcOwners.SetCity(msParts.pcCity, msParts.pcHomes);
-	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
+	mcVehicles.SetGrid(msParts.pcCity->GetGrid(), ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
 	mcVehicles.FindDealers(msParts.pcHomes);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
 	mcCrews.Make(this, &msParts);
@@ -506,7 +506,7 @@ uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(ui
 //////////////////////////////////////////////////////////////////////////
 SRoomSpot* CCityBehaviour::GetSpot(uint32 uiSpot) { return msParts.pcHomes->GetSpot(uiSpot); }
 SHomeArea* CCityBehaviour::GetArea(size uiArea) { return msParts.pcHomes->GetArea(uiArea); }
-SCityLot* CCityBehaviour::GetLot(size uiLot) { return msParts.pcCity->mcRecords.GetLot(uiLot); }
+SCityLot* CCityBehaviour::GetLot(size uiLot) { return msParts.pcCity->GetRecords()->GetLot(uiLot); }
 uint16 CCityBehaviour::GetRoomAt(SPlace sPlace) { return msParts.pcWays->GetRoomAt(sPlace); }
 uint16 CCityBehaviour::GetTaskOf(uint16 uiWho) { return mpSteps->Get(uiWho)->sWant.uiTask; }
 
@@ -681,7 +681,7 @@ SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
 	{
 		return msParts.pcWays->GetStreetCell(GetPlace(uiWho));
 	}
-	psHome = msParts.pcCity->mcRooms.GetHome(GetHomeArea(uiWho)->uiHome);
+	psHome = msParts.pcCity->GetRooms()->GetHome(GetHomeArea(uiWho)->uiHome);
 	uiDoor = msParts.pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
 	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(GetCreature(uiWho)->uiHome);
 }
@@ -703,9 +703,9 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 	}
 	if ((uiSpot != HOME_SPOTS_NONE) && (GetSpot(uiSpot)->uiRoom != CITY_NONE))
 	{
-		return msParts.pcCity->mcRooms.GetRoom(GetSpot(uiSpot)->uiRoom)->uiLot;
+		return msParts.pcCity->GetRooms()->GetRoom(GetSpot(uiSpot)->uiRoom)->uiLot;
 	}
-	return FindLotInside(msParts.pcCity->mcRecords.GetLots(), GetPost(uiPost)->sPlace);
+	return FindLotInside(msParts.pcCity->GetRecords()->GetLots(), GetPost(uiPost)->sPlace);
 }
 
 
@@ -2272,8 +2272,8 @@ bool CCityBehaviour::IsHome(uint16 uiWho)
 		return false;
 	}
 	psArea = GetHomeArea(uiWho);
-	psRoom = msParts.pcCity->mcRooms.GetRoom(uiRoom);
-	return (psRoom->uiHome == psArea->uiHome) || ((psRoom->uiLot == psArea->uiLot) && ((psRoom->uiHome == CITY_NONE) || IsSleepersKind(msParts.pcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind)));
+	psRoom = msParts.pcCity->GetRooms()->GetRoom(uiRoom);
+	return (psRoom->uiHome == psArea->uiHome) || ((psRoom->uiLot == psArea->uiLot) && ((psRoom->uiHome == CITY_NONE) || IsSleepersKind(msParts.pcCity->GetRooms()->GetHome(psRoom->uiHome)->uiKind)));
 }
 
 

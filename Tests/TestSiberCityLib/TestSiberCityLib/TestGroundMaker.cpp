@@ -219,24 +219,24 @@ void TestGroundOfCity(uint32 uiSeed)
 //////////////////////////////////////////////////////////////////////////
 void TestGroundFlat(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	int32		iWrong;
 	int32		x;
 	int32		y;
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192, 0);
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192, 0);
 	iWrong = 0;
 	for (y = 0; y < 192; y++)
 	{
 		for (x = 0; x < 192; x++)
 		{
-			iWrong += ((cMaker.mcGrid.GetBase(x, y) == GROUND_LOWEST) && (cMaker.mcGrid.GetSlope(x, y) == SLOPE_FLAT) && (cMaker.mcGrid.GetGroundLevel(x, y) == 0)) ? 0 : 1;
+			iWrong += ((cCity.GetGrid()->GetBase(x, y) == GROUND_LOWEST) && (cCity.GetGrid()->GetSlope(x, y) == SLOPE_FLAT) && (cCity.GetGrid()->GetGroundLevel(x, y) == 0)) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertInt(0, cMaker.miRelief);
-	cMaker.Kill();
+	AssertInt(0, cCity.GetRelief());
+	cCity.Kill();
 }
 
 

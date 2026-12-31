@@ -74,7 +74,7 @@ static bool IsArmedFight(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiOther)
 //////////////////////////////////////////////////////////////////////////
 static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* piShort, int32* piLong)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	SFight*					psFight;
@@ -86,9 +86,9 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 	size					ui;
 
 	uiNone = 0;
-	cMaker.Init();
-	cMaker.Make(iSeed, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, FIGHTS_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, iSeed, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, FIGHTS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	*piPeople += pcPeople->NumWhos();
 	auiBegan.Init();
@@ -125,7 +125,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 	auiArmed.Kill();
 	auiBegan.Kill();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -202,7 +202,7 @@ static void StartOneInStreet(CCityBehaviour* pcPeople, uint16 uiFrom)
 //////////////////////////////////////////////////////////////////////////
 static void TestFightsWatched(void)
 {
-	CCityMaker					cMaker;
+	CCity						cCity;
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
 	CCityFights*				pcFights;
@@ -232,11 +232,11 @@ static void TestFightsWatched(void)
 	bool						bRan;
 	int32						iLongInRoad;
 
-	cMaker.Init();
-	cMaker.Make(6, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, FIGHTS_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 6, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60, FIGHTS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	pcPeople->SetShown(SInt32Vec2(cMaker.mcLayout.GetWidth() / 2, cMaker.mcLayout.GetDepth() / 2), cMaker.mcLayout.GetWidth());
+	pcPeople->SetShown(SInt32Vec2(cCity.GetLayout()->GetWidth() / 2, cCity.GetLayout()->GetDepth() / 2), cCity.GetLayout()->GetWidth());
 	pcFights = pcPeople->GetFightsSeen();
 	pcTroubles = pcPeople->GetTroubles();
 	asSeen.Init();
@@ -338,7 +338,7 @@ static void TestFightsWatched(void)
 	AssertInt(0, iLongInRoad);
 	asSeen.Kill();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

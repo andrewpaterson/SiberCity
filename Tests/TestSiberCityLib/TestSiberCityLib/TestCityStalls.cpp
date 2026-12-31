@@ -197,19 +197,19 @@ static void TestStallsServe(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityStalls(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(6, 256, 256);		//Large enough for some of its stalls to be near where people work, as well as where they live.
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, STALLS_FROM, STALLS_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 6, 256, 256);		//Large enough for some of its stalls to be near where people work, as well as where they live.
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, STALLS_FROM, STALLS_PEOPLE);
 	TestStallPlaces(pSimulation->GetBehaviour(), pSimulation->GetHomes());
 	TestStallsServe(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

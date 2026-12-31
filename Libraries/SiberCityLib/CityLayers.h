@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ObjectWriter.h"
 
 
-class CCityMaker;
+class CCity;
 
 
 #define RENT_AS_LISTED		100		//What GetRentPart gives where land's worth neither more nor less than most.
@@ -62,7 +62,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity);
+	void		Make(CCity* pcCity);
 	bool		Save(CObjectWriter* pcFile);
 	bool		Load(CObjectReader* pcFile);
 
@@ -85,10 +85,10 @@ protected:
 	template<class M>
 	void		AddSquares(CArrayTemplate<M>* paDest);
 	size		GetSquare(SInt32Vec2 sCell);
-	void		MakeWorks(CCityMaker* pcCity);
-	void		MakeTraffic(CCityMaker* pcCity);
-	void		MakeStations(CCityMaker* pcCity);
-	void		MakeLamps(CCityMaker* pcCity);
+	void		MakeWorks(CCity* pcCity);
+	void		MakeTraffic(CCity* pcCity);
+	void		MakeStations(CCity* pcCity);
+	void		MakeLamps(CCity* pcCity);
 	void		Spread(size uiLines, size uiLineStep, size uiAlong, size uiStep);
 	void		SetPollution(void);
 	void		SetLandValue(void);

@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
 #include "SiberCityLib/AreaSways.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -632,7 +633,7 @@ static SInt32Vec2 FindTrees(CCityGrid* pcGrid)
 //////////////////////////////////////////////////////////////////////////
 static void TestAreaSways(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CAreaSways				cSways;
 	CAreaSways				cThreaded;
@@ -647,19 +648,19 @@ static void TestAreaSways(void)
 	size					uiSways;
 	int32					iTime;
 
-	cMaker.Init();
-	cMaker.Make(1, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 840);
-	sMiddle = FindTrees(&cMaker.mcGrid);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, SWAYS_AREA_WIDE, SWAYS_AREA_HIGH);
+	cCity.Init();
+	MakeCity(&cCity, 1, SWAYS_CITY, SWAYS_CITY, CITY_RELIEF);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 840);
+	sMiddle = FindTrees(cCity.GetGrid());
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, SWAYS_AREA_WIDE, SWAYS_AREA_HIGH);
 	pArea->Choose(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	pArea->Draw();
 	auiStanding.Init();
 	auiBlown.Init();
 	KeepColours(pArea->GetImage(), &auiStanding);
 
-	cSways.Init(&cMaker.mcGrid, &cStore, TEST_PICTURES);
+	cSways.Init(cCity.GetGrid(), &cStore, TEST_PICTURES);
 	AssertInt(SWAYS_TREES * SWAYS_HEALTHS + SWAYS_HANGING + SWAYS_PLANTS, (int32)cSways.NumKinds());
 	cSways.Find(pArea, NULL);
 	uiSways = cSways.NumSways();
@@ -668,7 +669,7 @@ static void TestAreaSways(void)
 	pArea->Draw();
 	AssertTrue(CountSeenChanges(pArea->GetImage(), &auiStanding) < (int32)uiSways * 150);
 
-	cAir.Init(&cMaker.mcGrid, false);
+	cAir.Init(cCity.GetGrid(), false);
 	for (iTime = 0; iTime <= 5000; iTime += 50)
 	{
 		cAir.MoveTo(iTime, sMiddle, pSimulation->GetTraffic());
@@ -680,12 +681,12 @@ static void TestAreaSways(void)
 	//One that begins now isn't quite where one that's gone on for a while is, so they both do.
 	cThreads.Init(4);
 	cSways.Kill();
-	cSways.Init(&cMaker.mcGrid, &cStore, TEST_PICTURES);
+	cSways.Init(cCity.GetGrid(), &cStore, TEST_PICTURES);
 	cSways.Find(pArea, NULL);
 	cSways.Choose(pArea, &cAir, 5000, NULL);
 	pArea->Draw();
 	KeepColours(pArea->GetImage(), &auiBlown);
-	cThreaded.Init(&cMaker.mcGrid, &cStore, TEST_PICTURES);
+	cThreaded.Init(cCity.GetGrid(), &cStore, TEST_PICTURES);
 	cThreaded.Find(pArea, &cThreads);
 	cThreaded.Choose(pArea, &cAir, 5000, &cThreads);
 	pArea->Draw();
@@ -712,7 +713,7 @@ static void TestAreaSways(void)
 	pArea = NULL;
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

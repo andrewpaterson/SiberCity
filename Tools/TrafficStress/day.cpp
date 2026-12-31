@@ -25,6 +25,7 @@ along with Codaphela TrafficStress.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestCityHelpers.h"
@@ -35,7 +36,7 @@ along with Codaphela TrafficStress.  If not, see <http://www.gnu.org/licenses/>.
 int main(int argc, char** argv)
 {
 	TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit();
-	CCityMaker m; m.Init(); m.Make(atoi(argv[1]));
+	CCity m; m.Init(); MakeCity(&m, atoi(argv[1]));
 	Ptr<CCitySimulation> s = OPMalloc<CCitySimulation>(&m, atoi(argv[2])*60);
 	CCityTraffic* t=s->GetTraffic(); long n[3]={0},st[3]={0},far[3]={0},past=0,touch=0,urg=0,urgfar=0; int longest[3]={0}; std::vector<int> still(t->NumVehicles(),0); int starts=0; std::vector<int> was(t->NumVehicles(),0);
 	int ticks=atoi(argv[3])*60*TICKS_IN_MINUTE;

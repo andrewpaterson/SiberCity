@@ -86,7 +86,7 @@ static void TestShopTables(void)
 // first.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths)
+static void TestShopAreas(CCity* pcCity, CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths)
 {
 	SHomeArea*	psArea;
 	SCityLot*	psLot;
@@ -129,7 +129,7 @@ static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays*
 		{
 			continue;
 		}
-		psLot = pcMaker->mcRecords.GetLot(psArea->uiLot);
+		psLot = pcCity->GetRecords()->GetLot(psArea->uiLot);
 		pcPaths->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		for (uiService = 0; uiService < SV_Num; uiService++)
 		{
@@ -211,7 +211,7 @@ static void CheckKeepers(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 // there's anyone behind them.  Nobody who isn't grown drinks, or goes to the baths, or is ever undressed.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityGoesOut(CCityMaker* pcMaker)
+static void TestCityGoesOut(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -231,7 +231,7 @@ static void TestCityGoesOut(CCityMaker* pcMaker)
 	int32					i;
 	bool					bGrown;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 13 * 60, 20000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 13 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
 	CheckKeepers(pcPeople, pcHomes);
@@ -297,7 +297,7 @@ static void TestCityGoesOut(CCityMaker* pcMaker)
 // more cash than money.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCashInBanks(CCityMaker* pcMaker)
+static void TestCashInBanks(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -318,16 +318,16 @@ static void TestCashInBanks(CCityMaker* pcMaker)
 
 	iHalls = 0;
 	iVaults = 0;
-	for (ui = 0; ui < pcMaker->mcRooms.NumRooms(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
 	{
-		psRoom = pcMaker->mcRooms.GetRoom(ui);
+		psRoom = pcCity->GetRooms()->GetRoom(ui);
 		iHalls += (psRoom->uiKind == RK_Bank) ? 1 : 0;
 		iVaults += (psRoom->uiKind == RK_Vault) ? 1 : 0;
 	}
 	AssertTrue(iHalls > 0);
 	AssertInt(iHalls, iVaults);
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60, 1200, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60, 1200, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHouseholds = pcPeople->GetHouseholds();
 	iTellers = 0;
@@ -390,9 +390,9 @@ void TestCityShops(void)
 	InitTestCity(&sCity, 2, 192, 160);
 
 	TestShopTables();
-	TestShopAreas(&sCity.cMaker, &sCity.cHomes, &sCity.cWays, &sCity.cPaths);
-	TestCityGoesOut(&sCity.cMaker);
-	TestCashInBanks(&sCity.cMaker);
+	TestShopAreas(&sCity.cCity, &sCity.cHomes, &sCity.cWays, &sCity.cPaths);
+	TestCityGoesOut(&sCity.cCity);
+	TestCashInBanks(&sCity.cCity);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

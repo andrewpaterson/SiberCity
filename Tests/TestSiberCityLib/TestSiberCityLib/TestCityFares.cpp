@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/Carriers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMoney.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -135,14 +136,14 @@ static STestFares WatchFares(CCitySimulation* pcSimulation)
 // Everybody who gets on pays the city, but for a few who are crooked.  Some of those are fined, 15 if they have it.  There's as much money as before.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFaresPaid(CCityMaker* pcMaker)
+static void TestFaresPaid(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	STestFares				sFares;
 	int64					iAll;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	TestFaresAsked(pcPeople);
 	iAll = CountMoney(pcPeople);
@@ -164,14 +165,14 @@ static void TestFaresPaid(CCityMaker* pcMaker)
 // Hardly anybody has any money, so those who'd pay walk.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFaresPoor(CCityMaker* pcMaker)
+static void TestFaresPoor(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	STestFares				sFares;
 	uint16					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 	{
@@ -195,14 +196,14 @@ static void TestFaresPoor(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 static void TestNothingToRide(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	CCityRides*				pcRides;
 
-	cMaker.Init();
-	cMaker.Make(8, TEST_FARE_TOWN, TEST_FARE_TOWN);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)200, (size)0);
+	cCity.Init();
+	MakeCity(&cCity, 8, TEST_FARE_TOWN, TEST_FARE_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)200, (size)0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcRides = pcPeople->GetParts()->pcRoutes->GetRides();
 	AssertNull(pcRides->GetRailway());
@@ -211,7 +212,7 @@ static void TestNothingToRide(void)
 	pcPeople->GetMoney()->PassWeek(pcPeople);
 	TickMinutes(&pSimulation, 5);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -222,16 +223,16 @@ static void TestNothingToRide(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCityFares(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1);
-	TestFaresPaid(&cMaker);
-	TestFaresPoor(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	TestFaresPaid(&cCity);
+	TestFaresPoor(&cCity);
+	cCity.Kill();
 	TestNothingToRide();
 
 	ObjectsKill(false);

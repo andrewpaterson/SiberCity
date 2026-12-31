@@ -23,6 +23,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/LiftCars.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "TestLib/Assert.h"
@@ -269,7 +270,7 @@ static void TestManyRides(void)
 // cell.  Everybody who gets in gets out where they were going, and nobody waits for ever.  A lift that isn't watched has no cars.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLiftsWatched(CCityMaker* pcMaker)
+static void TestLiftsWatched(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -290,7 +291,7 @@ static void TestLiftsWatched(CCityMaker* pcMaker)
 	int32					iElsewhere;
 	int32					iWaited;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_LIFT_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_LIFT_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	InitFilled(&aiTo, pcPeople->NumWhos(), (int16)-1);
@@ -307,7 +308,7 @@ static void TestLiftsWatched(CCityMaker* pcMaker)
 		pSimulation->Tick();
 	}
 	AssertSize(0, pcWalkers->GetLifts()->NumCars());
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), pcMaker->mcGrid.GetWidth());
+	pcPeople->SetShown(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), pcCity->GetGrid()->GetWidth());
 	for (iTick = 0; iTick < TEST_LIFT_TICKS; iTick++)
 	{
 		pSimulation->Tick();
@@ -374,7 +375,7 @@ static void TestLiftsWatched(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestLiftCars(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
@@ -382,10 +383,10 @@ void TestLiftCars(void)
 	TestOneRide();
 	TestGlassRide();
 	TestManyRides();
-	cMaker.Init();
-	cMaker.Make(1, 256, 256);
-	TestLiftsWatched(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	TestLiftsWatched(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

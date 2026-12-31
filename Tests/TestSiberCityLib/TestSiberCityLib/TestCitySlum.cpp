@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Props.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -50,12 +51,12 @@ struct STestSlum
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsInSlum(CCityMaker* pcMaker, size uiLot)
+static bool IsInSlum(CCity* pcCity, size uiLot)
 {
 	SLayoutLot*	psLot;
 
-	psLot = pcMaker->mcLayout.GetLots()->Get(uiLot);
-	return pcMaker->mcLayout.GetBlocks()->Get(psLot->uiBlock)->eDistrict == CD_Slum;
+	psLot = pcCity->GetLayout()->GetLots()->Get(uiLot);
+	return pcCity->GetLayout()->GetBlocks()->Get(psLot->uiBlock)->eDistrict == CD_Slum;
 }
 
 
@@ -64,7 +65,7 @@ static bool IsInSlum(CCityMaker* pcMaker, size uiLot)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void CountSlumProps(CCityMaker* pcMaker, STestSlum* psDest)
+static void CountSlumProps(CCity* pcCity, STestSlum* psDest)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -72,18 +73,18 @@ static void CountSlumProps(CCityMaker* pcMaker, STestSlum* psDest)
 	int32		x;
 	int32		y;
 
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			uiLot = pcMaker->mcLayout.GetCell(x, y)->uiLot;
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			uiLot = pcCity->GetLayout()->GetCell(x, y)->uiLot;
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				if ((psProp->uiProp == PR_AlleyTap) || (psProp->uiProp == PR_AlleyToilet))
 				{
 					psDest->iTaps += (psProp->uiProp == PR_AlleyTap) ? 1 : 0;
 					psDest->iToilets += (psProp->uiProp == PR_AlleyToilet) ? 1 : 0;
-					psDest->iWrong += ((uiLot != CITY_NONE) && IsInSlum(pcMaker, uiLot)) ? 0 : 1;
+					psDest->iWrong += ((uiLot != CITY_NONE) && IsInSlum(pcCity, uiLot)) ? 0 : 1;
 				}
 				psProp++;
 			}
@@ -100,23 +101,23 @@ static void CountSlumProps(CCityMaker* pcMaker, STestSlum* psDest)
 //////////////////////////////////////////////////////////////////////////
 static void CountSlum(uint32 uiSeed, int32 iSize, STestSlum* psDest)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	SLayoutLot*		psLot;
 	SCityHome*		psHome;
 	size			ui;
 
 	memset(psDest, 0, sizeof(STestSlum));
-	cMaker.Init();
-	cMaker.Make(uiSeed, iSize, iSize);
-	for (ui = 0; ui < cMaker.mcLayout.GetBlocks()->NumElements(); ui++)
+	cCity.Init();
+	MakeCity(&cCity, uiSeed, iSize, iSize);
+	for (ui = 0; ui < cCity.GetLayout()->GetBlocks()->NumElements(); ui++)
 	{
-		psDest->iBlocks += (cMaker.mcLayout.GetBlocks()->Get(ui)->eDistrict == CD_Slum) ? 1 : 0;
+		psDest->iBlocks += (cCity.GetLayout()->GetBlocks()->Get(ui)->eDistrict == CD_Slum) ? 1 : 0;
 	}
-	for (ui = 0; ui < cMaker.mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < cCity.GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = cMaker.mcLayout.GetLots()->Get(ui);
-		psDest->iWrong += ((psLot->eUse == LU_Stack) && !IsInSlum(&cMaker, ui)) ? 1 : 0;
-		psDest->iWrong += (IsInSlum(&cMaker, ui) && (psLot->eUse != LU_Stack) && (psLot->eUse != LU_Yard)) ? 1 : 0;
+		psLot = cCity.GetLayout()->GetLots()->Get(ui);
+		psDest->iWrong += ((psLot->eUse == LU_Stack) && !IsInSlum(&cCity, ui)) ? 1 : 0;
+		psDest->iWrong += (IsInSlum(&cCity, ui) && (psLot->eUse != LU_Stack) && (psLot->eUse != LU_Yard)) ? 1 : 0;
 		if (psLot->eUse == LU_Stack)
 		{
 			psDest->iStacks++;
@@ -125,18 +126,18 @@ static void CountSlum(uint32 uiSeed, int32 iSize, STestSlum* psDest)
 			psDest->iWrong += (psLot->eFrontRoad <= CG_Alley) ? 0 : 1;
 		}
 	}
-	for (ui = 0; ui < cMaker.mcRooms.NumHomes(); ui++)
+	for (ui = 0; ui < cCity.GetRooms()->NumHomes(); ui++)
 	{
-		psHome = cMaker.mcRooms.GetHome(ui);
+		psHome = cCity.GetRooms()->GetHome(ui);
 		psDest->iAllBeds += psHome->uiBeds;
-		if (cMaker.mcLayout.GetLots()->Get(psHome->uiLot)->eUse == LU_Stack)
+		if (cCity.GetLayout()->GetLots()->Get(psHome->uiLot)->eUse == LU_Stack)
 		{
 			psDest->iBeds += psHome->uiBeds;
 			psDest->iWrong += ((psHome->uiBeds > 0) && (psHome->uiKind != HK_Shack)) ? 1 : 0;
 		}
 	}
-	CountSlumProps(&cMaker, psDest);
-	cMaker.Kill();
+	CountSlumProps(&cCity, psDest);
+	cCity.Kill();
 	gcLogger.Info2("City ", IntToString((int32)uiSeed), ": ", IntToString(psDest->iBlocks), " slums of ", IntToString(psDest->iStacks), " stacks with ", IntToString(psDest->iBeds), " of ", IntToString(psDest->iAllBeds), " beds, ",
 		IntToString(psDest->iTaps), " taps and ", IntToString(psDest->iToilets), " toilets", NULL);
 }
@@ -188,7 +189,7 @@ static void TestSlumLife(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
-	CCityMaker				cMaker;
+	CCity					cCity;
 	SHomeArea*				psArea;
 	SDoing*					psDoing;
 	uint16					uiWho;
@@ -200,9 +201,9 @@ static void TestSlumLife(void)
 	int32					iRent;
 	bool					bOut;
 
-	cMaker.Init();
-	cMaker.Make(4, 192, 160);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 6 * 60, (size)SLUM_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 4, 192, 160);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 6 * 60, (size)SLUM_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	iThere = 0;
 	iBadly = 0;
@@ -215,7 +216,7 @@ static void TestSlumLife(void)
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psArea = (pcPeople->GetHouseholdOf(uiWho)->uiDwelling != BEHAVIOUR_NONE) ? pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling) : NULL;
-			if ((psArea == NULL) || (cMaker.mcLayout.GetLots()->Get(psArea->uiLot)->eUse != LU_Stack))
+			if ((psArea == NULL) || (cCity.GetLayout()->GetLots()->Get(psArea->uiLot)->eUse != LU_Stack))
 			{
 				continue;
 			}
@@ -235,7 +236,7 @@ static void TestSlumLife(void)
 	AssertTrue(iBadly * 10 < iThere);
 	AssertInt(0, iRent);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

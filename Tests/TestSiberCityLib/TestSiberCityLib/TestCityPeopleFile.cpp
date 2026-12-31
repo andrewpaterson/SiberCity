@@ -126,7 +126,7 @@ static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 // Each is listed once, in the region it's in, and what holds some has as many as it says.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestItemsReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCityFile* pcFile)
+static void TestItemsReadBack(CCity* pcCity, CCityBehaviour* pcPeople, CCityFile* pcFile)
 {
 	CArrayTemplate<uint8>	auiHeld;
 	const SItemHolder*		psHolders;
@@ -145,7 +145,7 @@ static void TestItemsReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCi
 	InitFilled(&auiHeld, (size)pcPeople->GetItems()->NumHolders(), (uint8)0);
 	uiItems = 0;
 	uiWrong = 0;
-	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
+	for (ui = 0; ui < pcCity->GetGrid()->NumRegions(); ui++)
 	{
 		psItems = pcFile->GetRegionItems(ui, &uiRegionItems);
 		AssertInt(0, (int32)(((const uint8*)psItems - (const uint8*)pcFile->GetHeader()) % CITY_SECTOR_BYTES));
@@ -283,7 +283,7 @@ static Ptr<CCityBehaviour> MakePeople(SCityParts* psParts, uint16 uiMinute)
 	CPeoplePlan			cPlan;
 
 	cPlan.Init();
-	cPlan.Make(psParts->pcHomes, psParts->pcCity->muiSeed, TEST_PEOPLE_MOST);
+	cPlan.Make(psParts->pcHomes, psParts->pcCity->GetSeed(), TEST_PEOPLE_MOST);
 	cPlan.AddVisitors();
 	pPeople = OPNMalloc<CCityBehaviour>(TEST_SAVED_NAME, psParts, &cPlan, uiMinute);
 	cPlan.Kill();
@@ -332,7 +332,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;		//On a train, that isn't saved.
 	pPeople->GetVisitors()->GetVisitor(4)->uiUntil = 1001;
 	uiOpens = 0;
-	while (psParts->pcCity->mcWindows.Get(uiOpens)->uiOpens == 0)
+	while (psParts->pcCity->GetWindows()->Get(uiOpens)->uiOpens == 0)
 	{
 		uiOpens++;
 	}
@@ -437,7 +437,7 @@ void TestCityPeopleFile(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_FOLDER));
 
 	InitTestCity(&sCity, 2, 192, 160);
-	sParts.pcCity = &sCity.cMaker;
+	sParts.pcCity = &sCity.cCity;
 	sParts.pcPaths = &sCity.cPaths;
 	sParts.pcWays = &sCity.cWays;
 	sParts.pcRoutes = &sCity.cRoutes;
@@ -446,11 +446,11 @@ void TestCityPeopleFile(void)
 	sParts.pcThreads = NULL;
 
 	pPeople = MakePeople(&sParts, 12 * 60);
-	AssertTrue(WriteCity(&sCity.cMaker, &pPeople, TEST_PEOPLE_FILE));
+	AssertTrue(WriteCity(&sCity.cCity, &pPeople, TEST_PEOPLE_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_PEOPLE_FILE));
 	cRecords.Init();
-	cRecords.Make(&sCity.cMaker, &pPeople);
+	cRecords.Make(&sCity.cCity, &pPeople);
 	AssertSection(&cFile, CITY_SECTION_LOTS, &cRecords.masLots);
 	AssertSection(&cFile, CITY_SECTION_HOMES, &cRecords.masHomes);
 	AssertSection(&cFile, CITY_SECTION_HOUSEHOLDS, &cRecords.masHouseholds);
@@ -460,7 +460,7 @@ void TestCityPeopleFile(void)
 	AssertSection(&cFile, CITY_SECTION_HOLDERS, &cRecords.masHolders);
 	cRecords.Kill();
 	TestPeopleReadBack(&pPeople, &cFile);
-	TestItemsReadBack(&sCity.cMaker, &pPeople, &cFile);
+	TestItemsReadBack(&sCity.cCity, &pPeople, &cFile);
 	TestPeopleFileBroken(&cFile);
 	cFile.Kill();
 	pPeople = NULL;

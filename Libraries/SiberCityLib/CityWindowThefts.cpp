@@ -25,7 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 
 
 #define BARS_PRICE		70
@@ -51,13 +51,13 @@ uint32 CCityBehaviour::FindWindowInto(uint16 uiUnit, SWindowClimb* psDest)
 	{
 		return CITY_WINDOW_NONE;
 	}
-	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	pcWindows = GetWindows()->GetWindows();
 	uiFound = CITY_WINDOW_NONE;
 	sClimb.Init();
 	for (uiRoom = psUnit->uiFirstRoom; (uiFound == CITY_WINDOW_NONE) && (uiRoom < psUnit->uiFirstRoom + psUnit->uiRooms); uiRoom++)
 	{
-		if ((GetWindows()->NumOpenIn(uiRoom) == 0) || (msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome != uiUnit))
+		if ((GetWindows()->NumOpenIn(uiRoom) == 0) || (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != uiUnit))
 		{
 			continue;
 		}
@@ -163,13 +163,13 @@ void CCityBehaviour::BarWindows(uint16 uiUnit)
 	uint32			uiEnd;
 	uint16			uiLast;
 
-	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	pcWindows = GetWindows()->GetWindows();
 	uiLast = (uint16)(psUnit->uiFirstRoom + psUnit->uiRooms - 1);
 	uiEnd = pcWindows->GetFirst(uiLast) + pcWindows->NumIn(uiLast);
 	for (uiWindow = pcWindows->GetFirst(psUnit->uiFirstRoom); uiWindow < uiEnd; uiWindow++)
 	{
-		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (msParts.pcCity->mcRooms.GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
+		if (((pcWindows->Get(uiWindow)->uiFlags & (WINDOW_LOW | WINDOW_BY_ESCAPE)) != 0) && (msParts.pcCity->GetRooms()->GetRoom(pcWindows->Get(uiWindow)->uiRoom)->uiHome == uiUnit))
 		{
 			GetWindows()->Bar(uiWindow);
 		}

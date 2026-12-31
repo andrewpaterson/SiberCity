@@ -2,6 +2,7 @@
 #include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMoney.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
@@ -276,20 +277,20 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 void TestCityJobs(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CCityMaker				cMaker;
+	CCity					cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, JOB_TEST_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60, JOB_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestGetaways(pSimulation->GetBehaviour());
 	TestHomeRobberies(pSimulation);
 	TestBankRobbery(pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/WindArrows.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -166,7 +167,7 @@ static void CheckArrowsHidden(CWindArrows* pcArrows, CCityArea* pcArea)
 //////////////////////////////////////////////////////////////////////////
 void TestWindArrowsOverArea(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
 	Ptr<CCitySimulation>	pSimulation;
@@ -179,25 +180,25 @@ void TestWindArrowsOverArea(void)
 	SInt32Vec2				sMiddle;
 	int32					i;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_ARROWS_CELLS, TEST_ARROWS_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_ARROWS_CELLS, TEST_ARROWS_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cThreads.Init(4);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 600);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 600);
 	for (i = 0; i < TEST_ARROWS_TICKS; i++)
 	{
 		pSimulation->Tick();		//Until the traffic's going.
 	}
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ARROWS_WIDTH, TEST_ARROWS_HEIGHT);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ARROWS_WIDTH, TEST_ARROWS_HEIGHT, &cThreads);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_ARROWS_WIDTH, TEST_ARROWS_HEIGHT);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_ARROWS_WIDTH, TEST_ARROWS_HEIGHT, &cThreads);
 	sMiddle = FindBusyPlace(pSimulation->GetTraffic());
 	pOne->Show(sMiddle, 1);
 	pMany->Show(sMiddle, 1);
 	KeepColours(pOne->GetImage(), &auiPlain);
 
-	cAir.Init(&cMaker.mcGrid);
-	cArrows.Init(&cMaker.mcGrid, &cAir);
+	cAir.Init(cCity.GetGrid());
+	cArrows.Init(cCity.GetGrid(), &cAir);
 	CheckArrowsMove(&cArrows, &cAir, &pOne, &pSimulation);
 	CheckArrowsHidden(&cArrows, &pOne);
 
@@ -233,7 +234,7 @@ void TestWindArrowsOverArea(void)
 	auiPlain.Kill();
 	cThreads.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

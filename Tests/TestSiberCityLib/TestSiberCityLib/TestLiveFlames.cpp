@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityAir.h"
@@ -245,7 +246,7 @@ static int32 CountFlamePixels(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCity
 //////////////////////////////////////////////////////////////////////////
 void TestLiveFlamesInArea(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CAreaMovers				cMovers;
 	Ptr<CCitySimulation>	pSimulation;
@@ -261,22 +262,22 @@ void TestLiveFlamesInArea(void)
 	int32					x;
 	int32					y;
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
 	iDrums = 0;
 	for (y = 0; y < TEST_FLAME_CELLS; y++)
 	{
 		for (x = 0; (x < TEST_FLAME_CELLS) && (iDrums < TEST_FLAME_DRUMS); x++)
 		{
-			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
-				if ((psProps[ui].uiProp != PR_OilDrum) || (psProps[ui].uiLevel != cMaker.mcGrid.GetGroundLevel(x, y)))
+				if ((psProps[ui].uiProp != PR_OilDrum) || (psProps[ui].uiLevel != cCity.GetGrid()->GetGroundLevel(x, y)))
 				{
 					continue;
 				}
@@ -302,7 +303,7 @@ void TestLiveFlamesInArea(void)
 	pSimulation = NULL;
 	cMovers.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -311,7 +312,7 @@ void TestLiveFlamesInArea(void)
 // What a lit drum's flame looks like after a while, with wind or without.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountMovedByWind(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityAir* pcAir, uint32 uiOwn)
+static int32 CountMovedByWind(CCity* pcCity, CPictureStore* pcStore, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CCityAir* pcAir, uint32 uiOwn)
 {
 	CAreaMovers		cStill;
 	CAreaMovers		cBlown;
@@ -320,8 +321,8 @@ static int32 CountMovedByWind(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<C
 	int32			iUnlike;
 	int32			i;
 
-	cStill.Init(&pcMaker->mcGrid, pcStore, NULL);
-	cBlown.Init(&pcMaker->mcGrid, pcStore, NULL);
+	cStill.Init(pcCity->GetGrid(), pcStore, NULL);
+	cBlown.Init(pcCity->GetGrid(), pcStore, NULL);
 	iUnlike = 0;
 	for (i = 0; i < 10; i++)
 	{
@@ -350,7 +351,7 @@ static int32 CountMovedByWind(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<C
 //////////////////////////////////////////////////////////////////////////
 void TestFireDrums(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityAir				cAir;
 	Ptr<CCitySimulation>	pSimulation;
@@ -375,14 +376,14 @@ void TestFireDrums(void)
 	AssertTrue(HasTallFlame(PR_FireDrum) && HasTallFlame(PR_OilDrum) && !HasTallFlame(PR_Furnace));
 	AssertTrue(IsFlameIndoors(PR_FireDrum) && IsFlameIndoors(PR_Furnace) && IsFlameIndoors(PR_WokRange) && !IsFlameIndoors(PR_OilDrum));
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	for (i = 0; i < 4; i++)
 	{
 		psPicture = cStore.GetProp(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_FireDrum, (uint8)i));
 		AssertTrue(psPicture->bFinished);
-		sPlace = GetPlaceOn(psPicture, GetTop(cMaker.mcGrid.GetPropTable()->Get(PR_FireDrum), (uint8)i));
+		sPlace = GetPlaceOn(psPicture, GetTop(cCity.GetGrid()->GetPropTable()->Get(PR_FireDrum), (uint8)i));
 		iHoles = 0;
 		for (y = sPlace.y - 2; y <= sPlace.y + 2; y++)
 		{
@@ -395,32 +396,32 @@ void TestFireDrums(void)
 	}
 
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
-	cAir.Init(&cMaker.mcGrid, false);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
+	cAir.Init(cCity.GetGrid(), false);
 	iDrums = 0;
 	for (y = 0; y < TEST_FLAME_CELLS; y++)
 	{
 		for (x = 0; (x < TEST_FLAME_CELLS) && (iDrums < TEST_FLAME_WINDY); x++)
 		{
-			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
-				uiOwn = GetFireNumber(&cMaker.mcGrid, x, y, &psProps[ui]);
-				if ((psProps[ui].uiProp != PR_OilDrum) || !IsFireLit(uiOwn) || (psProps[ui].uiLevel != cMaker.mcGrid.GetGroundLevel(x, y)))
+				uiOwn = GetFireNumber(cCity.GetGrid(), x, y, &psProps[ui]);
+				if ((psProps[ui].uiProp != PR_OilDrum) || !IsFireLit(uiOwn) || (psProps[ui].uiLevel != cCity.GetGrid()->GetGroundLevel(x, y)))
 				{
 					continue;
 				}
 				cAir.MoveTo(0, SInt32Vec2(x, y), NULL);
 				pArea->Show(SInt32Vec2(x, y), 1);
-				if (CountMovedByWind(&cMaker, &cStore, pArea, &pSimulation, &cAir, uiOwn) <= 0)
+				if (CountMovedByWind(&cCity, &cStore, pArea, &pSimulation, &cAir, uiOwn) <= 0)
 				{
 					continue;		//There's no wind where it is.
 				}
 				iDrums++;
 				psProps[ui].uiProp = PR_FireDrum;
 				pArea->Show(SInt32Vec2(x, y), 1);
-				AssertInt(0, CountMovedByWind(&cMaker, &cStore, pArea, &pSimulation, &cAir, uiOwn));
+				AssertInt(0, CountMovedByWind(&cCity, &cStore, pArea, &pSimulation, &cAir, uiOwn));
 				psProps[ui].uiProp = PR_OilDrum;
 			}
 		}
@@ -432,7 +433,7 @@ void TestFireDrums(void)
 	pSimulation = NULL;
 	cAir.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -442,7 +443,7 @@ void TestFireDrums(void)
 // nothing else is.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFurnaceMouth(CCityMaker* pcMaker, CPictureStore* pcStore, uint8 uiTurn)
+static void TestFurnaceMouth(CCity* pcCity, CPictureStore* pcStore, uint8 uiTurn)
 {
 	const SPropFire*	psFire;
 	CLiveFlames			cFlames;
@@ -464,7 +465,7 @@ static void TestFurnaceMouth(CCityMaker* pcMaker, CPictureStore* pcStore, uint8 
 	AssertInt(1, GetFires(PR_Furnace, &psFire));
 	AssertInt(FL_Mouth, psFire->eKind);
 	psPicture = pcStore->GetProp(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(PR_Furnace, uiTurn));
-	sFine = GetFirePlace(psFire, pcMaker->mcGrid.GetPropTable()->Get(PR_Furnace), uiTurn);
+	sFine = GetFirePlace(psFire, pcCity->GetGrid()->GetPropTable()->Get(PR_Furnace), uiTurn);
 	sMouth.pcProp = &psPicture->cColours;
 	sMouth.sFoot.Init((int32)((sFine.x - sFine.y) * 5.0f) - psPicture->sCorner.x, (int32)((sFine.x + sFine.y) * 2.5f - sFine.z * 6.0f) - psPicture->sCorner.y);
 	sMouth.iSlant = (uiTurn == CS_North) ? 1 : -1;
@@ -593,7 +594,7 @@ static void TestWokFlame(void)
 // only ever fall, from where it is to the floor, and there are none a while after it's gone out.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWeldSparks(CCityMaker* pcMaker, CPictureStore* pcStore)
+static void TestWeldSparks(CCity* pcCity, CPictureStore* pcStore)
 {
 	const uint8			auiTurns[] = {CS_North, CS_East, CS_West};
 	const SPropFire*	psFire;
@@ -618,7 +619,7 @@ static void TestWeldSparks(CCityMaker* pcMaker, CPictureStore* pcStore)
 	for (i = 0; i < 3; i++)
 	{
 		psPicture = pcStore->GetProp(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(PR_WeldingBench, auiTurns[i]));
-		sFine = GetFirePlace(psFire, pcMaker->mcGrid.GetPropTable()->Get(PR_WeldingBench), auiTurns[i]);
+		sFine = GetFirePlace(psFire, pcCity->GetGrid()->GetPropTable()->Get(PR_WeldingBench), auiTurns[i]);
 		sPlace.Init((int32)((sFine.x - sFine.y) * 5.0f) - psPicture->sCorner.x, (int32)((sFine.x + sFine.y) * 2.5f - sFine.z * 6.0f) - psPicture->sCorner.y);
 		iArc = 0;
 		for (y = sPlace.y - 2; y <= sPlace.y + 2; y++)
@@ -677,7 +678,7 @@ static void TestWeldSparks(CCityMaker* pcMaker, CPictureStore* pcStore)
 // How many of a prop's fires are seen, if it's put where a drum is.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountFiresOf(CCityMaker* pcMaker, Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pcSimulation, SCityProp* psProp, SInt32Vec2 sCell, uint16 uiProp, uint8 uiTurn)
+static int32 CountFiresOf(CCity* pcCity, Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pcSimulation, SCityProp* psProp, SInt32Vec2 sCell, uint16 uiProp, uint8 uiTurn)
 {
 	SCityProp	sWas;
 	uint32		uiOwn;
@@ -687,7 +688,7 @@ static int32 CountFiresOf(CCityMaker* pcMaker, Ptr<CCityArea> pArea, CAreaMovers
 	sWas = *psProp;
 	psProp->uiProp = uiProp;
 	psProp->uiPlace = (uint8)(uiTurn << PROP_TURN_SHIFT);
-	uiOwn = GetFireNumber(&pcMaker->mcGrid, sCell.x, sCell.y, psProp);
+	uiOwn = GetFireNumber(pcCity->GetGrid(), sCell.x, sCell.y, psProp);
 	pArea->Show(sCell, 1);
 	pcMovers->Find(pArea, pcSimulation, 0);
 	iFires = 0;
@@ -707,7 +708,7 @@ static int32 CountFiresOf(CCityMaker* pcMaker, Ptr<CCityArea> pArea, CAreaMovers
 void TestSmallFires(void)
 {
 	const SPropFire*		psFires;
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CAreaMovers				cMovers;
 	Ptr<CCitySimulation>	pSimulation;
@@ -724,35 +725,35 @@ void TestSmallFires(void)
 	AssertInt(2, GetFires(PR_WokRange, &psFires));
 	AssertTrue((psFires[0].uiProp == PR_WokRange) && (psFires[1].uiProp == PR_WokRange));
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
-	TestFurnaceMouth(&cMaker, &cStore, CS_North);
-	TestFurnaceMouth(&cMaker, &cStore, CS_West);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_FLAME_CELLS, TEST_FLAME_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	TestFurnaceMouth(&cCity, &cStore, CS_North);
+	TestFurnaceMouth(&cCity, &cStore, CS_West);
 	TestWokFlame();
-	TestWeldSparks(&cMaker, &cStore);
+	TestWeldSparks(&cCity, &cStore);
 
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_FLAME_WIDTH, TEST_FLAME_HEIGHT);
 	bFound = false;
 	for (y = 0; y < TEST_FLAME_CELLS; y++)
 	{
 		for (x = 0; (x < TEST_FLAME_CELLS) && !bFound; x++)
 		{
-			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; (ui < uiProps) && !bFound; ui++)
 			{
-				if ((psProps[ui].uiProp != PR_OilDrum) || (psProps[ui].uiLevel != cMaker.mcGrid.GetGroundLevel(x, y)))
+				if ((psProps[ui].uiProp != PR_OilDrum) || (psProps[ui].uiLevel != cCity.GetGrid()->GetGroundLevel(x, y)))
 				{
 					continue;
 				}
 				bFound = true;
 				for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 				{
-					AssertInt(0, CountFiresOf(&cMaker, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_WokRange, uiTurn));		//Nobody's at it.
-					AssertInt(((uiTurn == CS_North) || (uiTurn == CS_West)) ? 1 : 0, CountFiresOf(&cMaker, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_Furnace, uiTurn));
+					AssertInt(0, CountFiresOf(&cCity, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_WokRange, uiTurn));		//Nobody's at it.
+					AssertInt(((uiTurn == CS_North) || (uiTurn == CS_West)) ? 1 : 0, CountFiresOf(&cCity, pArea, &cMovers, &pSimulation, &psProps[ui], SInt32Vec2(x, y), PR_Furnace, uiTurn));
 				}
 			}
 		}
@@ -764,7 +765,7 @@ void TestSmallFires(void)
 	pSimulation = NULL;
 	cMovers.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

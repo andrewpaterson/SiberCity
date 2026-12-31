@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Where they live, and where those who work do.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TallyPeople(CCityMaker* pcCity, CCityBehaviour* pcPeople)
+static void TallyPeople(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	CCityRecords*	pcRecords;
 	SCityLot*		psLot;
@@ -36,7 +36,7 @@ static void TallyPeople(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	uint16			uiWho;
 	uint16			uiLot;
 
-	pcRecords = &pcCity->mcRecords;
+	pcRecords = pcCity->GetRecords();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		if (!pcPeople->HasHome(uiWho))
@@ -69,12 +69,12 @@ static int32 GetTrafficWay(uint8 uiSide) { return IsSeenSide(uiSide) ? 0 : 1; }
 // One more that goes uiSide on the city's line of that kind.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CountOnLine(CCityMaker* pcCity, uint8 uiKind, uint8 uiSide)
+static void CountOnLine(CCity* pcCity, uint8 uiKind, uint8 uiSide)
 {
 	CArrayTemplate<SCityLine>*	pasLines;
 	size						ui;
 
-	pasLines = pcCity->mcRecords.GetLines();
+	pasLines = pcCity->GetRecords()->GetLines();
 	for (ui = 0; ui < pasLines->NumElements(); ui++)
 	{
 		if (pasLines->Get(ui)->uiKind == uiKind)
@@ -91,7 +91,7 @@ static void CountOnLine(CCityMaker* pcCity, uint8 uiKind, uint8 uiSide)
 // How many vehicles and trains each length of road and each line has on it, each way.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TallyTraffic(CCityMaker* pcCity, CCityBehaviour* pcPeople)
+static void TallyTraffic(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	CCityTraffic*	pcTraffic;
 	CCityRides*		pcRides;
@@ -102,15 +102,15 @@ static void TallyTraffic(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	uint16			uiAlong;
 	size			ui;
 
-	for (ui = 0; ui < pcCity->mcRoads.NumEdges(); ui++)
+	for (ui = 0; ui < pcCity->GetRoads()->NumEdges(); ui++)
 	{
-		pcCity->mcRoads.GetEdge(ui)->auiTraffic[0] = 0;
-		pcCity->mcRoads.GetEdge(ui)->auiTraffic[1] = 0;
+		pcCity->GetRoads()->GetEdge(ui)->auiTraffic[0] = 0;
+		pcCity->GetRoads()->GetEdge(ui)->auiTraffic[1] = 0;
 	}
-	for (ui = 0; ui < pcCity->mcRecords.GetLines()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetRecords()->GetLines()->NumElements(); ui++)
 	{
-		pcCity->mcRecords.GetLines()->Get(ui)->auiTraffic[0] = 0;
-		pcCity->mcRecords.GetLines()->Get(ui)->auiTraffic[1] = 0;
+		pcCity->GetRecords()->GetLines()->Get(ui)->auiTraffic[0] = 0;
+		pcCity->GetRecords()->GetLines()->Get(ui)->auiTraffic[1] = 0;
 	}
 	pcTraffic = pcPeople->GetParts()->pcTraffic;
 	for (ui = 0; (pcTraffic != NULL) && (ui < pcTraffic->NumVehicles()); ui++)
@@ -127,10 +127,10 @@ static void TallyTraffic(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		}
 		else if (psLane->uiRoad == TR_Street)
 		{
-			uiEdge = pcCity->mcRoads.FindEdge(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL, &uiAlong);
+			uiEdge = pcCity->GetRoads()->FindEdge(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL, &uiAlong);
 			if (uiEdge != CITY_NONE)
 			{
-				pcCity->mcRoads.GetEdge(uiEdge)->auiTraffic[GetTrafficWay(psLane->uiSide)]++;
+				pcCity->GetRoads()->GetEdge(uiEdge)->auiTraffic[GetTrafficWay(psLane->uiSide)]++;
 			}
 		}
 	}
@@ -151,7 +151,7 @@ static void TallyTraffic(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 // At each stop, and on each platform.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
+static void TallyWaiting(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	CCityRides*		pcRides;
 	SRideStop*		psStop;
@@ -163,13 +163,13 @@ static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	size			ui;
 	bool			bAlongX;
 
-	for (ui = 0; ui < pcCity->mcBuses.NumStops(); ui++)
+	for (ui = 0; ui < pcCity->GetBuses()->NumStops(); ui++)
 	{
-		pcCity->mcBuses.GetStop(ui)->uiWaiting = 0;
+		pcCity->GetBuses()->GetStop(ui)->uiWaiting = 0;
 	}
-	for (ui = 0; ui < pcCity->mcRecords.GetStations()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetRecords()->GetStations()->NumElements(); ui++)
 	{
-		psStation = pcCity->mcRecords.GetStations()->Get(ui);
+		psStation = pcCity->GetRecords()->GetStations()->Get(ui);
 		psStation->auiWaiting[0] = 0;
 		psStation->auiWaiting[1] = 0;
 	}
@@ -186,11 +186,11 @@ static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		psStop = pcRides->GetStop(uiStop);
 		if (psStop->uiPlatform == 0)
 		{
-			pcCity->mcBuses.GetStop(uiStop)->uiWaiting++;
+			pcCity->GetBuses()->GetStop(uiStop)->uiWaiting++;
 			continue;
 		}
-		psStation = pcCity->mcRecords.GetStations()->Get(psStop->uiStation);
-		bAlongX = pcCity->mcLayout.GetLines()->Get(psStation->uiLine)->bAlongX;
+		psStation = pcCity->GetRecords()->GetStations()->Get(psStop->uiStation);
+		bAlongX = pcCity->GetLayout()->GetLines()->Get(psStation->uiLine)->bAlongX;
 		psStation->auiWaiting[(bAlongX == (psStop->uiPlatform == 1)) ? 0 : 1]++;
 	}
 }
@@ -202,17 +202,17 @@ static void TallyWaiting(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 // train.  CCityPeopleRecords has the rest.  It's put in the city's own records, over what was there.
 //
 //////////////////////////////////////////////////////////////////////////
-void TallyCity(CCityMaker* pcCity, CCityBehaviour* pcPeople)
+void TallyCity(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	static const uint8	auiLayers[] = {CITY_LAYER_TRAFFIC, CITY_LAYER_POLLUTION, CITY_LAYER_CRIME, CITY_LAYER_LAND_VALUE};
 	CCityRecords*		pcRecords;
 	SInt32Vec2			sCell;
 	size				ui;
 
-	pcRecords = &pcCity->mcRecords;
-	for (sCell.y = 0; sCell.y < pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	pcRecords = pcCity->GetRecords();
+	for (sCell.y = 0; sCell.y < pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
 	{
-		for (sCell.x = 0; sCell.x < pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		for (sCell.x = 0; sCell.x < pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
 		{
 			for (ui = 0; ui < sizeof(auiLayers); ui++)
 			{

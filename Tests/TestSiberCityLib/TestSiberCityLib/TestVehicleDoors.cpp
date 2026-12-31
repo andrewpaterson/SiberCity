@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/VehiclePictures.h"
@@ -98,7 +99,7 @@ static void TestDoorsOpen(void)
 // and a sheet that isn't there or isn't the right size leaves it unseen.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorSheets(CCityMaker* pcMaker)
+static void TestDoorSheets(CCity* pcCity)
 {
 	CFileUtil			cFileUtil;
 	CPictureStore		cStore;
@@ -131,8 +132,8 @@ static void TestDoorSheets(CCityMaker* pcMaker)
 	AssertTrue(cSheet.Save(TEST_DOORS_PICTURES _FS_ "Vehicles" _FS_ "car doors.png"));		//Which has none at its back.
 	cSheet.Kill();
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_DOORS_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_DOORS_PICTURES);
 	sDoor.uiVehicle = 0;
 	sDoor.uiLeft = 0;
 	for (iRow = 0; iRow < VD_Max * VEHICLE_DOOR_STAGES; iRow++)
@@ -373,7 +374,7 @@ static bool TestShutterAt(CPictureStore* pcStore, Ptr<CCitySimulation> pSimulati
 // The first driver who's loading where a shutter can be seen.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShutters(CCityMaker* pcMaker, Ptr<CCitySimulation> pSimulation)
+static void TestShutters(CCity* pcCity, Ptr<CCitySimulation> pSimulation)
 {
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
@@ -384,9 +385,9 @@ static void TestShutters(CCityMaker* pcMaker, Ptr<CCitySimulation> pSimulation)
 	int32			iLoading;
 	bool			bSeen;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 640, 480);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 640, 480);
 	pcPeople = pSimulation->GetBehaviour();
 	iLoading = 0;
 	bSeen = false;
@@ -421,7 +422,7 @@ static void TestShutters(CCityMaker* pcMaker, Ptr<CCitySimulation> pSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestVehicleDoors(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
@@ -429,14 +430,14 @@ void TestVehicleDoors(void)
 	ImageChannelDescriptorInit();
 
 	TestDoorsOpen();
-	cMaker.Init();
-	cMaker.Make(4, 192, 192);
-	TestDoorSheets(&cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_DOORS_FROM, TEST_DOORS_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 4, 192, 192);
+	TestDoorSheets(&cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_DOORS_FROM, TEST_DOORS_PEOPLE);
 	TestDoorsUsed(pSimulation);
-	TestShutters(&cMaker, pSimulation);
+	TestShutters(&cCity, pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

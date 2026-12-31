@@ -22,7 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/WorkTables.h"
 #include "TestLib/Assert.h"
@@ -279,7 +279,7 @@ static void TestHiredEnough(void)
 	size					uiPosts;
 
 	InitTestCity(&sCity, 5, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)HIRING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)HIRING_PEOPLE);
 	uiPosts = pSimulation->GetBehaviour()->NumPosts();
 	AssertInt(0, pSimulation->GetBehaviour()->PassHiring());
 	AssertInt((int)uiPosts, (int)pSimulation->GetBehaviour()->NumPosts());
@@ -301,7 +301,7 @@ void TestCityHiring(void)
 	BeginTests();
 	ObjectsInit();
 	InitTestCity(&sCity, 8, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)HIRING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)HIRING_PEOPLE);
 	TestHiredNear(pSimulation->GetBehaviour());
 	TestFilledFromAfar(pSimulation->GetBehaviour());
 	TestHiredByShop(pSimulation->GetBehaviour());

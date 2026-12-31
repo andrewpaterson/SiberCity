@@ -41,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // another for having stopped for them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityDashingWork(CCityMaker* pcMaker)
+static void TestCityDashingWork(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
@@ -61,7 +61,7 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 	int32					iStoodInRoad;
 	bool					bOnRoad;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, DASHING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, DASHING_PEOPLE);
 	pcTraffic = pSimulation->GetTraffic();
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	InitFilled(&aiAtKerb, pSimulation->GetBehaviour()->NumWhos(), 0);
@@ -131,15 +131,15 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityDashing(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1, 256, 256);
-	TestCityDashingWork(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	TestCityDashingWork(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

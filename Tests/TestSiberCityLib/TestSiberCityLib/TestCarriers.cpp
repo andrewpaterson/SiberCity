@@ -25,6 +25,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/Carriers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehicleCard.h"
@@ -461,7 +462,7 @@ static void TestCarrierSeats(void)
 // Whoever's on one is seen but for a leg or so that's behind it, whichever way it points, and all of their head is.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestOpenCarriers(CCityMaker* pcMaker)
+static void TestOpenCarriers(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	CVehiclePictures		cPictures;
@@ -485,8 +486,8 @@ static void TestOpenCarriers(CCityMaker* pcMaker)
 	int32					x;
 	int32					y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
 	cPeople.Init(TEST_CARRIER_PICTURES);
 	iOpen = 0;
 	for (uiKind = 0; uiKind < VK_Max; uiKind++)
@@ -554,7 +555,7 @@ static void TestOpenCarriers(CCityMaker* pcMaker)
 // There's something behind every hole, whichever way it points, and whoever sits in it hardly sticks out of it.  What does isn't drawn.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarrierPictures(CCityMaker* pcMaker)
+static void TestCarrierPictures(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	CVehiclePictures		cPictures;
@@ -576,8 +577,8 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 	int32					x;
 	int32					y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
 	cPeople.Init(TEST_CARRIER_PICTURES);
 	psCarrier = GetCarrier(VK_Bus);
 	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
@@ -640,7 +641,7 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 // Every length of a train has its inside behind its windows, the four ways that a railway goes, and more of it is seen when its doors are open.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestTrainPictures(CCityMaker* pcMaker)
+static void TestTrainPictures(CCity* pcCity)
 {
 	CPictureStore		cStore;
 	CVehiclePictures	cPictures;
@@ -649,8 +650,8 @@ static void TestTrainPictures(CCityMaker* pcMaker)
 	int32				iOpen;
 	size				ui;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
 	for (ui = 1; ui < NUM_ROWS(gauiCarrierKinds); ui++)
 	{
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading += VEHICLE_HEADINGS_A_SIDE)
@@ -839,7 +840,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 // over all of it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint16 uiBus)
+static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint16 uiBus)
 {
 	CPictureStore			cStore;
 	CAreaMovers				cMovers;
@@ -859,11 +860,11 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	int32					iDriven;
 
 	psBus = pcSimulation->GetTraffic()->GetVehicle(uiBus);
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_CARRIER_PICTURES);
 	cMovers.SetFlames(false);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	DrawMovers(pArea, &cMovers, pcSimulation);
@@ -937,7 +938,7 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 // Whoever's on a train is over whatever's under the railway, and with no more than a storey over them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+static void TestTrainViewed(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CPictureStore			cStore;
 	Ptr<CCityArea>			pArea;
@@ -952,11 +953,11 @@ static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	int32					iPart;
 	int32					iTicks;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pcPeople = pcSimulation->GetBehaviour();
-	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), 1);
+	cView.Init(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), 1);
 	uiTrain = CITY_NONE;
 	iAboard = 0;
 	iWrong = 0;
@@ -973,7 +974,7 @@ static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			iAboard++;
 			uiTrain = GetVehicleOf(pcPeople, uiWho);
 			cView.GoToPerson(pcSimulation, pArea, uiWho, false, false);
-			iHigh = sPerson.sPlace.z / WALK_UNITS - pcMaker->mcGrid.GetGroundHeight(sPerson.sPlace.x / (PATTERN_SIZE * WALK_UNITS), sPerson.sPlace.y / (PATTERN_SIZE * WALK_UNITS));
+			iHigh = sPerson.sPlace.z / WALK_UNITS - pcCity->GetGrid()->GetGroundHeight(sPerson.sPlace.x / (PATTERN_SIZE * WALK_UNITS), sPerson.sPlace.y / (PATTERN_SIZE * WALK_UNITS));
 			iWrong += (iHigh > PATTERN_SIZE) ? 0 : 1;
 			iWrong += ((iHigh < cView.GetLevels() * PATTERN_SIZE) && (iHigh >= (cView.GetLevels() - LEVELS_IN_STOREY - 1) * PATTERN_SIZE)) ? 0 : 1;
 		}
@@ -997,7 +998,7 @@ static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 // A city with too few people for its buses has outsiders drive them, who are pressed at any of one.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestOutsiderDrives(CCityMaker* pcMaker)
+static void TestOutsiderDrives(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CPictureStore			cStore;
@@ -1008,21 +1009,21 @@ static void TestOutsiderDrives(CCityMaker* pcMaker)
 	SInt32Vec2				sRoof;
 	uint16					uiBus;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1);
 	AssertSize(0, pSimulation->GetBehaviour()->GetCrews()->NumDuties());
 	TickMinutes(&pSimulation, 1);
 	uiBus = 0;
 	psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
-	while ((psBus->uiLine == CITY_NONE) || (psBus->uiLane == CITY_NONE) || !pcMaker->mcLayout.IsInside(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL))
+	while ((psBus->uiLine == CITY_NONE) || (psBus->uiLane == CITY_NONE) || !pcCity->GetLayout()->IsInside(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL))
 	{
 		uiBus++;
 		psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
 	}
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_CARRIER_PICTURES);
 	cMovers.SetFlames(false);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
 	DrawMovers(pArea, &cMovers, &pSimulation);
 	sRoof = GetMoverPlace(pArea, psBus->sPlace);
@@ -1048,7 +1049,7 @@ static void TestOutsiderDrives(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCarriers(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	uint16					uiBus;
 	int32					iMinute;
@@ -1067,12 +1068,12 @@ void TestCarriers(void)
 	TestCarrierDoors();
 	TestCarrierSeats();
 	TestOutsiders();
-	cMaker.Init();
-	cMaker.Make(6, 320, 320);
-	TestCarrierPictures(&cMaker);
-	TestOpenCarriers(&cMaker);
-	TestTrainPictures(&cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_CARRIER_FROM, (size)TEST_CARRIER_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 6, 320, 320);
+	TestCarrierPictures(&cCity);
+	TestOpenCarriers(&cCity);
+	TestTrainPictures(&cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_CARRIER_FROM, (size)TEST_CARRIER_PEOPLE);
 	pSimulation->Tick();
 	pSimulation->GetBehaviour()->GetPeopleShown()->FindCarried();
 	uiBus = FindFullest(&pSimulation);
@@ -1083,12 +1084,12 @@ void TestCarriers(void)
 		uiBus = FindFullest(&pSimulation);
 	}
 	AssertTrue(CountCarried(pSimulation->GetBehaviour()->GetPeopleShown()->GetCarried(), uiBus) >= TEST_CARRIER_IN);
-	TestCarrierDrawn(&cMaker, &pSimulation, uiBus);
+	TestCarrierDrawn(&cCity, &pSimulation, uiBus);
 	TestCarriedKeepPlaces(&pSimulation);
-	TestTrainViewed(&cMaker, &pSimulation);
+	TestTrainViewed(&cCity, &pSimulation);
 	pSimulation = NULL;
-	TestOutsiderDrives(&cMaker);
-	cMaker.Kill();
+	TestOutsiderDrives(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

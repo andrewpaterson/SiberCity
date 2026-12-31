@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 
 
@@ -92,8 +92,8 @@ bool CCityBehaviour::IsLawKept(SPlace sPlace, uint8 uiKind)
 		return true;
 	}
 	sCell = GetPlaceCell(sPlace);
-	psLot = msParts.pcCity->mcLayout.GetLotAt(sCell.x, sCell.y);
-	return (psLot == NULL) || (msParts.pcCity->mcLayout.GetDistrictOf(psLot) != CD_Slum);
+	psLot = msParts.pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y);
+	return (psLot == NULL) || (msParts.pcCity->GetLayout()->GetDistrictOf(psLot) != CD_Slum);
 }
 
 

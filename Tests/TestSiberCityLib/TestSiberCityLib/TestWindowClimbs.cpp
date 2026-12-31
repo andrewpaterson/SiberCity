@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestCityHelpers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/WindowOpening.h"
 
 
@@ -40,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Each starts on the ground in the street and ends where somebody can stand in the window's room, and never goes down on the way to its sill.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestClimbLines(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+static void TestClimbLines(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	SWindowClimb	sClimb;
 	SCityWindow*	psWindow;
@@ -58,10 +59,10 @@ static void TestClimbLines(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	iEscape = 0;
 	iBarred = 0;
 	iWrong = 0;
-	for (ui = 0; ui < pcMaker->mcWindows.NumWindows(); ui++)
+	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
 	{
-		psWindow = pcMaker->mcWindows.Get(ui);
-		if (!FindWindowClimb(pcMaker, pcSimulation->GetWays(), pcSimulation->GetPaths(), psWindow, &sClimb))
+		psWindow = pcCity->GetWindows()->Get(ui);
+		if (!FindWindowClimb(pcCity, pcSimulation->GetWays(), pcSimulation->GetPaths(), psWindow, &sClimb))
 		{
 			continue;
 		}
@@ -96,7 +97,7 @@ static void TestClimbLines(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 // bars put on.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
+static void TestClimbIn(CCity* pcCity, bool bWatched)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -118,11 +119,11 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 	int32					iStoppable;
 	bool					bIn;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60 + 30, (size)CLIMB_PEOPLE, (size)0, CLIMB_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60 + 30, (size)CLIMB_PEOPLE, (size)0, CLIMB_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	abUp.Init();
-	abUp.Resize(pcMaker->mcRooms.NumHomes());
+	abUp.Resize(pcCity->GetRooms()->NumHomes());
 	abUp.Zero();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -132,10 +133,10 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 			*abUp.Get(uiUnit) = true;
 		}
 	}
-	for (ui = 0; ui < pcMaker->mcWindows.NumWindows(); ui++)
+	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
 	{
-		uiUnit = pcMaker->mcRooms.GetRoom(pcMaker->mcWindows.Get(ui)->uiRoom)->uiHome;
-		if ((pcMaker->mcWindows.Get(ui)->uiOpens != WN_Shut) && (uiUnit != CITY_NONE) && !*abUp.Get(uiUnit))		//Those who are in would shut theirs as they went out.
+		uiUnit = pcCity->GetRooms()->GetRoom(pcCity->GetWindows()->Get(ui)->uiRoom)->uiHome;
+		if ((pcCity->GetWindows()->Get(ui)->uiOpens != WN_Shut) && (uiUnit != CITY_NONE) && !*abUp.Get(uiUnit))		//Those who are in would shut theirs as they went out.
 		{
 			pcPeople->GetWindows()->Open((uint32)ui, true, 0);
 		}
@@ -212,20 +213,20 @@ static void TestClimbIn(CCityMaker* pcMaker, bool bWatched)
 void TestWindowClimbs(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CCityMaker				cMaker;
+	CCity					cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(17, CLIMB_TOWN, CLIMB_TOWN);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)100, (size)0, CLIMB_THREADS);
-	TestClimbLines(&cMaker, &pSimulation);
+	cCity.Init();
+	MakeCity(&cCity, 17, CLIMB_TOWN, CLIMB_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)100, (size)0, CLIMB_THREADS);
+	TestClimbLines(&cCity, &pSimulation);
 	pSimulation = NULL;
-	TestClimbIn(&cMaker, true);
-	TestClimbIn(&cMaker, false);
-	cMaker.Kill();
+	TestClimbIn(&cCity, true);
+	TestClimbIn(&cCity, false);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

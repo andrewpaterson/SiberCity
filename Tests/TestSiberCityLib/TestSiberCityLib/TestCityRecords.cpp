@@ -96,7 +96,7 @@ void TestRoadGraphSmall(void)
 // two nodes that have it.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestRoadGraphOfCity(CCityMaker* pcMaker)
+void TestRoadGraphOfCity(CCity* pcCity)
 {
 	CArrayTemplate<uint16>	auiFound;
 	CArrayTemplate<uint8>	auiSeen;
@@ -109,7 +109,7 @@ void TestRoadGraphOfCity(CCityMaker* pcMaker)
 
 	auiFound.Init();
 	auiSeen.Init();
-	for (ui = 0; ui < pcMaker->mcRoads.NumNodes(); ui++)
+	for (ui = 0; ui < pcCity->GetRoads()->NumNodes(); ui++)
 	{
 		*auiSeen.Add() = 0;
 	}
@@ -118,17 +118,17 @@ void TestRoadGraphOfCity(CCityMaker* pcMaker)
 	uiWrong = 0;
 	for (ui = 0; ui < auiFound.NumElements(); ui++)
 	{
-		psNode = pcMaker->mcRoads.GetNode(*auiFound.Get(ui));
+		psNode = pcCity->GetRoads()->GetNode(*auiFound.Get(ui));
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			if (psNode->auiEdges[iSide] == CITY_NONE)
 			{
 				continue;
 			}
-			psEdge = pcMaker->mcRoads.GetEdge(psNode->auiEdges[iSide]);
+			psEdge = pcCity->GetRoads()->GetEdge(psNode->auiEdges[iSide]);
 			uiWrong += ((iSide == psEdge->uiSide) ? psEdge->uiFrom : psEdge->uiTo) != *auiFound.Get(ui);
 			uiNext = (iSide == psEdge->uiSide) ? psEdge->uiTo : psEdge->uiFrom;
-			uiWrong += (pcMaker->mcRoads.GetNode(uiNext)->auiEdges[(iSide + 2) & 3] != psNode->auiEdges[iSide]) ? 1 : 0;
+			uiWrong += (pcCity->GetRoads()->GetNode(uiNext)->auiEdges[(iSide + 2) & 3] != psNode->auiEdges[iSide]) ? 1 : 0;
 			uiWrong += (psEdge->uiLength == 0) ? 1 : 0;
 			if (*auiSeen.Get(uiNext) == 0)
 			{
@@ -138,7 +138,7 @@ void TestRoadGraphOfCity(CCityMaker* pcMaker)
 		}
 	}
 	AssertSize(0, uiWrong);
-	AssertSize(pcMaker->mcRoads.NumNodes(), auiFound.NumElements());
+	AssertSize(pcCity->GetRoads()->NumNodes(), auiFound.NumElements());
 	auiSeen.Kill();
 	auiFound.Kill();
 }
@@ -148,7 +148,7 @@ void TestRoadGraphOfCity(CCityMaker* pcMaker)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityLots(CCityMaker* pcMaker)
+void TestCityLots(CCity* pcCity)
 {
 	SCityLot*	psLot;
 	SCityEdge*	psEdge;
@@ -165,13 +165,13 @@ void TestCityLots(CCityMaker* pcMaker)
 	int32		x;
 	int32		y;
 
-	AssertSize(pcMaker->mcLayout.GetLots()->NumElements(), pcMaker->mcRecords.NumLots());
+	AssertSize(pcCity->GetLayout()->GetLots()->NumElements(), pcCity->GetRecords()->NumLots());
 	uiWrong = 0;
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			uiWrong += (pcMaker->mcRecords.FindLot(x, y) != pcMaker->mcLayout.GetCell(x, y)->uiLot) ? 1 : 0;
+			uiWrong += (pcCity->GetRecords()->FindLot(x, y) != pcCity->GetLayout()->GetCell(x, y)->uiLot) ? 1 : 0;
 		}
 	}
 	AssertSize(0, uiWrong);
@@ -179,9 +179,9 @@ void TestCityLots(CCityMaker* pcMaker)
 	//The door is on the road the lot says, as far along it.
 	iHomes = 0;
 	iJobs = 0;
-	for (ui = 0; ui < pcMaker->mcRecords.NumLots(); ui++)
+	for (ui = 0; ui < pcCity->GetRecords()->NumLots(); ui++)
 	{
-		psLot = pcMaker->mcRecords.GetLot(ui);
+		psLot = pcCity->GetRecords()->GetLot(ui);
 		iHomes += psLot->uiHomes;
 		iJobs += psLot->uiJobs;
 		uiWrong += ((psLot->uiUse == LU_Apartments) && (psLot->uiHomes == 0)) ? 1 : 0;
@@ -191,7 +191,7 @@ void TestCityLots(CCityMaker* pcMaker)
 		bLevel = false;
 		for (iCell = 0; !bLevel && (iCell < psLot->uiWidth * psLot->uiDepth); iCell++)
 		{
-			bLevel = pcMaker->mcGrid.GetGroundHeight(psLot->uiX + iCell % psLot->uiWidth, psLot->uiY + iCell / psLot->uiWidth) == psLot->uiHeight;
+			bLevel = pcCity->GetGrid()->GetGroundHeight(psLot->uiX + iCell % psLot->uiWidth, psLot->uiY + iCell / psLot->uiWidth) == psLot->uiHeight;
 		}
 		uiWrong += bLevel ? 0 : 1;
 		if (psLot->uiEdge == CITY_NONE)
@@ -199,8 +199,8 @@ void TestCityLots(CCityMaker* pcMaker)
 			uiWrong += ((psLot->uiUse == LU_Yard) || (IsLineUse((ELotUse)psLot->uiUse) && (psLot->uiUse != LU_Arch))) ? 0 : 1;	//One behind the buildings has no road beside it.
 			continue;
 		}
-		psEdge = pcMaker->mcRoads.GetEdge(psLot->uiEdge);
-		psFrom = pcMaker->mcRoads.GetNode(psEdge->uiFrom);
+		psEdge = pcCity->GetRoads()->GetEdge(psLot->uiEdge);
+		psFrom = pcCity->GetRoads()->GetNode(psEdge->uiFrom);
 		iAway = (psEdge->uiSide == CS_East) ? psLot->uiDoorY - psFrom->uiY : psLot->uiDoorX - psFrom->uiX;
 		uiWrong += (((iAway < 0) ? -iAway : iAway) <= gasRoadKinds[psEdge->uiKind].iWidth / 2) ? 0 : 1;
 	}
@@ -210,13 +210,13 @@ void TestCityLots(CCityMaker* pcMaker)
 	//The layers have the same people, but for what is lost in rounding each cell down.
 	iLayerHomes = 0;
 	iLayerJobs = 0;
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y += LAYER_CELLS)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y += LAYER_CELLS)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x += LAYER_CELLS)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x += LAYER_CELLS)
 		{
-			iLayerHomes += pcMaker->mcRecords.GetLayer(CITY_LAYER_POPULATION, x, y);
-			iLayerJobs += pcMaker->mcRecords.GetLayer(CITY_LAYER_JOBS, x, y);
-			uiWrong += pcMaker->mcRecords.GetLayer(CITY_LAYER_CRIME, x, y);
+			iLayerHomes += pcCity->GetRecords()->GetLayer(CITY_LAYER_POPULATION, x, y);
+			iLayerJobs += pcCity->GetRecords()->GetLayer(CITY_LAYER_JOBS, x, y);
+			uiWrong += pcCity->GetRecords()->GetLayer(CITY_LAYER_CRIME, x, y);
 		}
 	}
 	AssertSize(0, uiWrong);
@@ -231,17 +231,17 @@ void TestCityLots(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityRecords(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 
 	TestRoadGraphSmall();
 
-	cMaker.Init();
-	cMaker.Make(7);
-	TestRoadGraphOfCity(&cMaker);
-	TestCityLots(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 7);
+	TestRoadGraphOfCity(&cCity);
+	TestCityLots(&cCity);
+	cCity.Kill();
 
 	TestStatistics();
 }

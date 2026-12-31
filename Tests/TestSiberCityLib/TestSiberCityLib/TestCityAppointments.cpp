@@ -103,7 +103,7 @@ static void SeeAppointment(CCityBehaviour* pcPeople, uint16 uiWho, SAppointment*
 // enough to do them good.  Some go in somewhere together.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAppointmentsKept(CCityMaker* pcMaker)
+static void TestAppointmentsKept(CCity* pcCity)
 {
 	Ptr<CCitySimulation>			pSimulation;
 	CCityBehaviour*					pcPeople;
@@ -113,7 +113,7 @@ static void TestAppointmentsKept(CCityMaker* pcMaker)
 	uint16							uiWho;
 	int32							iMinute;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, APPOINTMENTS_FROM, APPOINTMENTS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, APPOINTMENTS_FROM, APPOINTMENTS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	sNone.Init();
 	InitFilled(&asBefore, pcPeople->NumWhos(), sNone);
@@ -148,15 +148,15 @@ static void TestAppointmentsKept(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityAppointments(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 256, 256);
-	TestAppointmentsKept(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 256, 256);
+	TestAppointmentsKept(&cCity);
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "ShopTables.h"
 
 
@@ -169,10 +169,10 @@ uint8 CCityBehaviour::GetSoldAt(uint16 uiShop)
 		return 0;
 	}
 	uiSold = 0;
-	psHome = msParts.pcCity->mcRooms.GetHome(psArea->uiHome);
+	psHome = msParts.pcCity->GetRooms()->GetHome(psArea->uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		uiSold |= GetSoldIn(msParts.pcCity->mcRooms.GetRoom(ui)->uiKind);
+		uiSold |= GetSoldIn(msParts.pcCity->GetRooms()->GetRoom(ui)->uiKind);
 	}
 	return uiSold;
 }

@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/Headlights.h"
 #include "SiberCityLib/PersonPreview.h"
@@ -153,7 +154,7 @@ static SInt32Vec3 PutVehicles(CHeadlights* pcLights, CCityGrid* pcGrid, SInt32Ve
 // what's in front of it, there's none over the lamps, and one that's parked has none.  A scooter has one lamp, whose light is narrower.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestHeadlightsOpen(CCityMaker* pcMaker)
+static void TestHeadlightsOpen(CCity* pcCity)
 {
 	CHeadlights		cLights;
 	STestBeam		sTest;
@@ -177,13 +178,13 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 		{
 			for (x = 10; (x < 118) && (iFound < 3); x += 3)
 			{
-				sFront.Init(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, pcMaker->mcGrid.GetGroundHeight(x, y) + PROP_FOOT);
-				if (!IsOpenAhead(&pcMaker->mcGrid, sFront, sAhead))
+				sFront.Init(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, pcCity->GetGrid()->GetGroundHeight(x, y) + PROP_FOOT);
+				if (!IsOpenAhead(pcCity->GetGrid(), sFront, sAhead))
 				{
 					continue;
 				}
 				iFound++;
-				sLamps = PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 0, true);
+				sLamps = PutVehicles(&cLights, pcCity->GetGrid(), sFront, (uint8)iHeading, sAhead, 0, true);
 				AssertSize(1, cLights.NumBeams());
 				LightGround(&sTest, &cLights, sLamps, sAhead, 0.0f, 12.0f + 3.0f);
 				AssertTrue(sTest.iLit > 3000);
@@ -197,14 +198,14 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 				LightGround(&sHigh, &cLights, sLamps, sAhead, 6.0f, 0.0f);
 				AssertInt(0, sHigh.iLit);
 
-				PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 12, true);
+				PutVehicles(&cLights, pcCity->GetGrid(), sFront, (uint8)iHeading, sAhead, 12, true);
 				AssertSize(1, cLights.NumBeams());
 				LightGround(&sBehindCar, &cLights, sLamps, sAhead, 0.0f, 12.0f + 3.0f);
 				AssertTrue(sBehindCar.iLit > 500);
 				AssertTrue(sBehindCar.iPast * 2 < sTest.iPast);		//Some goes by on each side of it.
 				AssertTrue(cLights.GetBeam(0)->afReach[HEADLIGHT_RAYS / 2] < 15.0f);
 
-				PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 0, true, VK_Scooter);
+				PutVehicles(&cLights, pcCity->GetGrid(), sFront, (uint8)iHeading, sAhead, 0, true, VK_Scooter);
 				AssertSize(1, cLights.NumBeams());
 				LightGround(&sScooter, &cLights, sLamps, sAhead, 0.0f, 12.0f + 3.0f);
 				AssertTrue((sScooter.iLit > 1500) && (sScooter.iLit < sTest.iLit));
@@ -213,7 +214,7 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 				AssertTrue(abs(sScooter.iLeft - sScooter.iRight) < (sScooter.iLeft + sScooter.iRight) / 20);
 				AssertTrue((sScooter.iMost > 60) && (sScooter.iMost <= 120));
 
-				PutVehicles(&cLights, &pcMaker->mcGrid, sFront, (uint8)iHeading, sAhead, 0, false);
+				PutVehicles(&cLights, pcCity->GetGrid(), sFront, (uint8)iHeading, sAhead, 0, false);
 				AssertSize(0, cLights.NumBeams());
 			}
 		}
@@ -228,7 +229,7 @@ static void TestHeadlightsOpen(CCityMaker* pcMaker)
 // No ray goes on past a wall.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestHeadlightsStop(CCityMaker* pcMaker)
+static void TestHeadlightsStop(CCity* pcCity)
 {
 	CHeadlights		cLights;
 	SHeadlightBeam*	psBeam;
@@ -249,8 +250,8 @@ static void TestHeadlightsStop(CCityMaker* pcMaker)
 	{
 		for (x = 10; x < 118; x += 2)
 		{
-			sFront.Init(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, pcMaker->mcGrid.GetGroundHeight(x, y) + PROP_FOOT);
-			PutVehicles(&cLights, &pcMaker->mcGrid, sFront, 0, sAhead, 0, true);
+			sFront.Init(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, pcCity->GetGrid()->GetGroundHeight(x, y) + PROP_FOOT);
+			PutVehicles(&cLights, pcCity->GetGrid(), sFront, 0, sAhead, 0, true);
 			if (cLights.NumBeams() == 0)
 			{
 				continue;
@@ -259,7 +260,7 @@ static void TestHeadlightsStop(CCityMaker* pcMaker)
 			iSolid = 0;
 			for (iFar = 1; (iFar < 38) && (iSolid < 2); iFar++)
 			{
-				iSolid = pcMaker->mcGrid.HasSolid(sFront.x, sFront.y - iFar, sFront.z + 2, 1) ? iSolid + 1 : 0;	//One that's two thick can't fall between where it looks.
+				iSolid = pcCity->GetGrid()->HasSolid(sFront.x, sFront.y - iFar, sFront.z + 2, 1) ? iSolid + 1 : 0;	//One that's two thick can't fall between where it looks.
 			}
 			if (iSolid == 2)
 			{
@@ -280,13 +281,13 @@ static void TestHeadlightsStop(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestHeadlights(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
-	cMaker.Init();
-	cMaker.Make(4, 128, 128);
-	TestHeadlightsOpen(&cMaker);
-	TestHeadlightsStop(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 128);
+	TestHeadlightsOpen(&cCity);
+	TestHeadlightsStop(&cCity);
+	cCity.Kill();
 	TestStatistics();
 }

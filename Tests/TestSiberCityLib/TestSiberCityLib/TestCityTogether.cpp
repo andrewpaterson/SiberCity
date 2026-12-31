@@ -42,7 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // behind or taken anywhere else, and they all get there.  Nobody who's moving is drawn standing.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWalkingTogether(CCityMaker* pcMaker)
+static void TestWalkingTogether(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
@@ -76,10 +76,10 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	bool						bSlides;
 	bool						bElsewhere;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, TOGETHER_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	InitFilled(&auiWith, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
 	InitFilled(&auiHas, pcPeople->NumWhos(), (uint8)0);
 	InitFilled(&auiSeen, pcPeople->NumWhos(), (uint8)0);
@@ -192,15 +192,15 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityTogether(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	TestWalkingTogether(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	TestWalkingTogether(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

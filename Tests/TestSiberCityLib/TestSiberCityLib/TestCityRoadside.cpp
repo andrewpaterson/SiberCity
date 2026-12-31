@@ -24,7 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "SiberCityLib/PersonDescription.h"
@@ -490,7 +490,7 @@ static bool IsWellInRoad(CFootPaths* pcPaths, SInt32Vec3 sPlace)
 // Eight minutes of a big city: how many walked in the road by choice.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
+static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -506,7 +506,7 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 	int32					iKerbs;
 	int32					iWrongKerbs;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 100000);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 100000);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	iOut = 0;
@@ -560,13 +560,13 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 
 
 /** In the morning rush people walk in the road where the pavements are full, and at midday hardly anybody does. **/
-static void TestRushHour(CCityMaker* pcMaker)
+static void TestRushHour(CCity* pcCity)
 {
 	int32	iMorning;
 	int32	iMidday;
 
-	iMorning = WatchRoads(pcMaker, 8 * 60);
-	iMidday = WatchRoads(pcMaker, 12 * 60);
+	iMorning = WatchRoads(pcCity, 8 * 60);
+	iMidday = WatchRoads(pcCity, 12 * 60);
 	gcLogger.Info2("In the road for ", IntToString(iMorning), " ticks in the morning, and ", IntToString(iMidday), " at midday", NULL);
 	AssertTrue(iMorning > 300);		//It's thousands in some towns, and hundreds in others.
 	AssertTrue(iMidday * 2 < iMorning);		//One who steps aside for a moment is some 60 ticks, and from none to 30 do.
@@ -588,7 +588,7 @@ void TestCityRoadside(void)
 	InitTestCity(psCity, 4, ROADSIDE_SIZE, ROADSIDE_SIZE);
 	psCity->cWalkers.Init();
 	psCity->cTraffic.Init();
-	psCity->cTraffic.Make(&psCity->cMaker, &psCity->cPaths, ROADSIDE_VEHICLES);
+	psCity->cTraffic.Make(&psCity->cCity, &psCity->cPaths, ROADSIDE_VEHICLES);
 	psCity->cTraffic.FillStreets(ROADSIDE_VEHICLES);
 
 	TestTicksUntilBy(psCity);
@@ -596,7 +596,7 @@ void TestCityRoadside(void)
 	TestStopsForPeople(psCity);
 	TestFullPavements(psCity);
 	TestCuttingAcross(psCity);
-	TestRushHour(&psCity->cMaker);
+	TestRushHour(&psCity->cCity);
 
 	psCity->cTraffic.Kill();
 	psCity->cWalkers.Kill();

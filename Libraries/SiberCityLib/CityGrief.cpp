@@ -37,7 +37,7 @@ SPlace CCityBehaviour::GetSpotOf(const SDead* psDead)
 	uint16	uiUnit;
 
 	uiUnit = GetUnitAt(psDead->sPlace);
-	if ((GetPlaceStorey(psDead->sPlace) != CITY_PLACE_INSIDE) && ((uiUnit == CITY_NONE) || IsOpenKind(msParts.pcCity->mcRooms.GetHome(uiUnit)->uiKind)))
+	if ((GetPlaceStorey(psDead->sPlace) != CITY_PLACE_INSIDE) && ((uiUnit == CITY_NONE) || IsOpenKind(msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind)))
 	{
 		return psDead->sPlace;
 	}

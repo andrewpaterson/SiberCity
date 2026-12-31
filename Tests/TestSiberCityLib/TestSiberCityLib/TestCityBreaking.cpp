@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/HomeTables.h"
 #include "SiberCityLib/Props.h"
 #include "SiberCityLib/ThingCard.h"
@@ -74,14 +75,14 @@ static uint16 FindWithTelevision(CCityBehaviour* pcPeople, bool bOwn, uint32* pu
 // Every design of a thing has a broken one of its own, that's as big and stands the same.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBrokenProps(CCityMaker* pcMaker)
+static void TestBrokenProps(CCity* pcCity)
 {
 	static const uint16	auiProps[] = {PR_Television, PR_Television2, PR_Television3, PR_TelevisionCrate, PR_BigTelevision, PR_StampingPress, PR_Lathe};
 	CPropTable*			pcProps;
 	uint16				uiBroken;
 	size				ui;
 
-	pcProps = pcMaker->mcGrid.GetPropTable();
+	pcProps = pcCity->GetGrid()->GetPropTable();
 	for (ui = 0; ui < sizeof(auiProps) / sizeof(auiProps[0]); ui++)
 	{
 		uiBroken = GetBrokenProp(auiProps[ui]);
@@ -357,22 +358,22 @@ static void TestBreakingDays(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityBreaking(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 256);
-	TestBrokenProps(&cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, BREAKING_FROM, BREAKING_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 256);
+	TestBrokenProps(&cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, BREAKING_FROM, BREAKING_PEOPLE);
 	TestBrokenTelevision(&pSimulation);
 	TestLandlord(&pSimulation);
 	TestBrokenMachine(&pSimulation);
 	TestBreakingDays(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

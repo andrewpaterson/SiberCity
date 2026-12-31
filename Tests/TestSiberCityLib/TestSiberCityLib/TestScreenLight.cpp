@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -53,7 +54,7 @@ static int32 GetLightOn(CAreaGlow* pcGlow, SInt32Vec2 sCorner, int32 iDepth, int
 // front.  Off, it lights nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestScreensTurn(CCityMaker* pcMaker, CPictureStore* pcStore, uint16 uiProp)
+static void TestScreensTurn(CCity* pcCity, CPictureStore* pcStore, uint16 uiProp)
 {
 	static const int32	aaiFront[PATTERN_TURNS][2] = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
 	CChangingPictures	cChanging;
@@ -72,14 +73,14 @@ static void TestScreensTurn(CCityMaker* pcMaker, CPictureStore* pcStore, uint16 
 	size				uiPicture;
 	uint8				uiTurn;
 
-	cChanging.Init(pcStore, pcMaker->mcGrid.GetPropTable());
-	cGlow.Init(pcStore, pcMaker->mcGrid.GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	cChanging.Init(pcStore, pcCity->GetGrid()->GetPropTable());
+	cGlow.Init(pcStore, pcCity->GetGrid()->GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
 	sCorner.Init(TEST_SCREEN_WIDTH / 2, TEST_SCREEN_HEIGHT / 2);
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
 		uiPicture = pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find(uiProp, uiTurn);
 		psPicture = pcStore->GetProp(uiPicture);
-		sSize = pcMaker->mcGrid.GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+		sSize = pcCity->GetGrid()->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
 		sMiddle.Init(sSize.x / 2, sSize.y / 2);
 		iDepth = (800 + 800) * DEPTH_UNITS;
 		cGlow.Clear();
@@ -134,7 +135,7 @@ static void TestScreensTurn(CCityMaker* pcMaker, CPictureStore* pcStore, uint16 
 // Which of an area's game cells a screen in it lights, one screen at a time: only those of the room that it's in.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckScreensKeepToRooms(CCityMaker* pcMaker, CPictureStore* pcStore, CAreaGlow* pcAll, int32* piScreens, int32* piLit)
+static void CheckScreensKeepToRooms(CCity* pcCity, CPictureStore* pcStore, CAreaGlow* pcAll, int32* piScreens, int32* piLit)
 {
 	CAreaGlow	cGlow;
 	SAreaLight*	psLight;
@@ -148,7 +149,7 @@ static void CheckScreensKeepToRooms(CCityMaker* pcMaker, CPictureStore* pcStore,
 	int32		x;
 	int32		y;
 
-	cGlow.Init(pcStore, pcMaker->mcGrid.GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	cGlow.Init(pcStore, pcCity->GetGrid()->GetPropTable(), TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
 	iOutside = 0;
 	for (ui = 0; ui < pcAll->NumLights(); ui++)
 	{
@@ -169,7 +170,7 @@ static void CheckScreensKeepToRooms(CCityMaker* pcMaker, CPictureStore* pcStore,
 		cGlow.GetLight(0)->uiEast = psLight->uiEast;
 		cGlow.FindReaches();
 		sCorner.Init(psLight->sPlace.x - pcStore->GetProp(psLight->uiPicture)->sCorner.x, psLight->sPlace.y - pcStore->GetProp(psLight->uiPicture)->sCorner.y);
-		psCell = pcMaker->mcRooms.GetCell(psLight->uiX, psLight->uiY, psLight->uiLevel / LEVELS_IN_STOREY);
+		psCell = pcCity->GetRooms()->GetCell(psLight->uiX, psLight->uiY, psLight->uiLevel / LEVELS_IN_STOREY);
 		uiRoom = (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
 		iFloor = -psLight->iGround;
 		for (y = -26; y <= 26; y++)
@@ -183,7 +184,7 @@ static void CheckScreensKeepToRooms(CCityMaker* pcMaker, CPictureStore* pcStore,
 				if (GetLightOn(&cGlow, sCorner, psLight->iDepth, x, y, iFloor, &sColour) > 0)
 				{
 					(*piLit)++;
-					psCell = pcMaker->mcRooms.GetCell((psLight->sFine.x + x) >> PATTERN_SHIFT, (psLight->sFine.y + y) >> PATTERN_SHIFT, psLight->uiLevel / LEVELS_IN_STOREY);
+					psCell = pcCity->GetRooms()->GetCell((psLight->sFine.x + x) >> PATTERN_SHIFT, (psLight->sFine.y + y) >> PATTERN_SHIFT, psLight->uiLevel / LEVELS_IN_STOREY);
 					iOutside += (((psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE) != uiRoom) ? 1 : 0;
 				}
 			}
@@ -274,7 +275,7 @@ static void CheckOverTime(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CCitySi
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestScreensInCity(CCityMaker* pcMaker, CPictureStore* pcStore)
+static void TestScreensInCity(CCity* pcCity, CPictureStore* pcStore)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -287,13 +288,13 @@ static void TestScreensInCity(CCityMaker* pcMaker, CPictureStore* pcStore)
 	int32					iFailing;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 20 * 60);
 	for (i = 0; i < 40; i++)
 	{
 		pSimulation->Tick();
 	}
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
-	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_SCREEN_WIDTH, TEST_SCREEN_HEIGHT);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
 	iScreens = 0;
 	iLit = 0;
 	iScenes = 0;
@@ -304,7 +305,7 @@ static void TestScreensInCity(CCityMaker* pcMaker, CPictureStore* pcStore)
 		sMiddle.Init(20 + i % 6 * 18, 20 + i / 6 * 13);
 		pArea->Choose(sMiddle, 1 + i % 3 * 2, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 		cChanges.Find(pArea);
-		CheckScreensKeepToRooms(pcMaker, pcStore, pArea->GetGlow(), &iScreens, &iLit);
+		CheckScreensKeepToRooms(pcCity, pcStore, pArea->GetGlow(), &iScreens, &iLit);
 		if (i % 3 != 1)
 		{
 			CheckOverTime(&cChanges, pArea, &pSimulation, &iScenes, &iTubes, &iFailing);
@@ -327,24 +328,24 @@ static void TestScreensInCity(CCityMaker* pcMaker, CPictureStore* pcStore)
 //////////////////////////////////////////////////////////////////////////
 void TestScreenLight(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 	gcObjects.DisableValidation();
-	cMaker.Init();
-	cMaker.Make(4, 128, 128);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
-	TestScreensTurn(&cMaker, &cStore, PR_Television);
-	TestScreensTurn(&cMaker, &cStore, PR_Television2);
-	TestScreensTurn(&cMaker, &cStore, PR_BigTelevision);
-	TestScreensTurn(&cMaker, &cStore, PR_HomeTerminal);
-	TestScreensTurn(&cMaker, &cStore, PR_Jukebox);
-	TestScreensInCity(&cMaker, &cStore);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 128);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	TestScreensTurn(&cCity, &cStore, PR_Television);
+	TestScreensTurn(&cCity, &cStore, PR_Television2);
+	TestScreensTurn(&cCity, &cStore, PR_BigTelevision);
+	TestScreensTurn(&cCity, &cStore, PR_HomeTerminal);
+	TestScreensTurn(&cCity, &cStore, PR_Jukebox);
+	TestScreensInCity(&cCity, &cStore);
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	ImageChannelDescriptorKill();

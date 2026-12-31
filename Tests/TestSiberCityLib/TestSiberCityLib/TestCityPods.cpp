@@ -41,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // dresses or gets in has the floor there to themselves.  They come out when there's something that they want.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPodsInTheEvening(CCityMaker* pcMaker)
+static void TestPodsInTheEvening(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
@@ -62,9 +62,9 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 	int32						iAtThings;
 	int32						iCameOut;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60 + 30, PODS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 20 * 60 + 30, PODS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	asStood.Init();
 	abBusy.Init();
 	InitFilled(&abRested, pcPeople->NumWhos(), false);
@@ -99,7 +99,7 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 			else if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sOther) && !sOther.bInside && !pcPeople->GetWalkers()->IsWalking(uiWho))
 			{
 				uiRoom = pSimulation->GetWays()->GetRoomAt(pcPeople->GetPlace(uiWho));
-				if ((uiRoom != CITY_NONE) && (pcMaker->mcRooms.GetRoom(uiRoom)->uiKind == RK_Pods))
+				if ((uiRoom != CITY_NONE) && (pcCity->GetRooms()->GetRoom(uiRoom)->uiKind == RK_Pods))
 				{
 					bBusy = (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_GoToBed) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_DressForHome) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_DressForStreet);
 					for (ui = 0; ui < asStood.NumElements(); ui++)
@@ -134,13 +134,13 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 // Whether whoever's come in at the room's door can stand anywhere along a pod's front, right up against it.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsFrontClear(CCityMaker* pcMaker, CRoomFloor* pcFloor, SInt32Vec3 sCorner, uint8 uiTurn)
+static bool IsFrontClear(CCity* pcCity, CRoomFloor* pcFloor, SInt32Vec3 sCorner, uint8 uiTurn)
 {
 	SInt32Vec2	sSize;
 	SInt32Vec2	sFront;
 	int32		i;
 
-	sSize = pcMaker->mcGrid.GetPropTable()->Get(PR_SleepingPods)->asSizes[uiTurn];
+	sSize = pcCity->GetGrid()->GetPropTable()->Get(PR_SleepingPods)->asSizes[uiTurn];
 	for (i = 1; i < (((uiTurn & 1) == 0) ? sSize.x : sSize.y) - 1; i++)
 	{
 		switch (uiTurn)
@@ -165,7 +165,7 @@ static bool IsFrontClear(CCityMaker* pcMaker, CRoomFloor* pcFloor, SInt32Vec3 sC
 // itself.  Those who sleep there have somewhere to sit and to wash.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPodRooms(CCityMaker* pcMaker)
+static void TestPodRooms(CCity* pcCity)
 {
 	CRoomFloor	cFloor;
 	SCityRoom*	psRoom;
@@ -188,7 +188,7 @@ static void TestPodRooms(CCityMaker* pcMaker)
 	int32		x;
 	int32		y;
 
-	cFloor.Init(&pcMaker->mcGrid, &pcMaker->mcRooms);
+	cFloor.Init(pcCity->GetGrid(), pcCity->GetRooms());
 	iPods = 0;
 	iBlocked = 0;
 	iOtherBeds = 0;
@@ -199,9 +199,9 @@ static void TestPodRooms(CCityMaker* pcMaker)
 	psProps = NULL;
 	iToilets = 0;
 	iBunks = 0;
-	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < pcCity->GetRooms()->NumRooms(); uiRoom++)
 	{
-		psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
+		psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
 		if ((psRoom->uiKind != RK_Pods) && (psRoom->uiKind != RK_Bunks) && (psRoom->uiKind != RK_Common) && (psRoom->uiKind != RK_Washroom))
 		{
 			continue;
@@ -218,8 +218,8 @@ static void TestPodRooms(CCityMaker* pcMaker)
 		{
 			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
 			{
-				iLevel = pcMaker->mcGrid.GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY;
-				uiProps = (pcMaker->mcRooms.GetCell(x, y, psRoom->uiStorey)->uiRoom == uiRoom) ? pcMaker->mcGrid.GetProps(x, y, &psProps) : 0;
+				iLevel = pcCity->GetGrid()->GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY;
+				uiProps = (pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey)->uiRoom == uiRoom) ? pcCity->GetGrid()->GetProps(x, y, &psProps) : 0;
 				for (ui = 0; ui < uiProps; ui++)
 				{
 					uiKind = GetPlainProp(psProps[ui].uiProp);
@@ -239,7 +239,7 @@ static void TestPodRooms(CCityMaker* pcMaker)
 						if (uiKind == PR_SleepingPods)
 						{
 							iHere++;
-							iBlocked += IsFrontClear(pcMaker, &cFloor, pcMaker->mcGrid.GetPropPlace(x, y, &psProps[ui]), (uint8)(psProps[ui].uiPlace >> PROP_TURN_SHIFT)) ? 0 : 1;
+							iBlocked += IsFrontClear(pcCity, &cFloor, pcCity->GetGrid()->GetPropPlace(x, y, &psProps[ui]), (uint8)(psProps[ui].uiPlace >> PROP_TURN_SHIFT)) ? 0 : 1;
 						}
 					}
 				}
@@ -268,20 +268,20 @@ static void TestPodRooms(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityPods(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 160, 160);
-	TestPodsInTheEvening(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 160, 160);
+	TestPodsInTheEvening(&cCity);
+	cCity.Kill();
 
-	cMaker.Init();
-	cMaker.Make(8, PODS_SIDE, PODS_SIDE);		//Where hundreds sleep in them.
-	TestPodRooms(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 8, PODS_SIDE, PODS_SIDE);		//Where hundreds sleep in them.
+	TestPodRooms(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

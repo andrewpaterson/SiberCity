@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityFounding.h"
 #include "CityLayout.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityGangs.h"
 
 
@@ -176,7 +176,7 @@ void CCityBehaviour::GangWon(uint8 uiWon, uint8 uiLost)
 		{
 			sCell.x = asSquares.Get(ui)->x + ((iSide == 0) ? LAYER_CELLS : ((iSide == 1) ? -LAYER_CELLS : 0));
 			sCell.y = asSquares.Get(ui)->y + ((iSide == 2) ? LAYER_CELLS : ((iSide == 3) ? -LAYER_CELLS : 0));
-			if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->mcLayout.GetWidth()) || (sCell.y >= msParts.pcCity->mcLayout.GetDepth()) || (mcLayers.GetGang(sCell) != GANG_NONE))
+			if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->GetLayout()->GetWidth()) || (sCell.y >= msParts.pcCity->GetLayout()->GetDepth()) || (mcLayers.GetGang(sCell) != GANG_NONE))
 			{
 				continue;
 			}
@@ -482,7 +482,7 @@ uint16 CCityBehaviour::FindSlumForGang(void)
 	uint16			uiBest;
 	int32			iSlums;
 
-	pcLayout = &msParts.pcCity->mcLayout;
+	pcLayout = msParts.pcCity->GetLayout();
 	uiBest = CITY_NONE;
 	iSlums = 0;
 	for (ui = 0; ui < pcLayout->GetBlocks()->NumElements(); ui++)
@@ -537,7 +537,7 @@ void CCityBehaviour::RaiseGang(uint16 uiSlum)
 	psGang->uiColour = uiColour;
 	psGang->uiMost = GANG_LEAST;
 	psGang->uiFrom = uiSlum;
-	pcRect = &msParts.pcCity->mcLayout.GetBlocks()->Get(uiSlum)->cRect;
+	pcRect = &msParts.pcCity->GetLayout()->GetBlocks()->Get(uiSlum)->cRect;
 	sCorner.x = ((uiChance >> 8) & 1) ? pcRect->GetLeft() : pcRect->GetRight() - 1;
 	sCorner.y = ((uiChance >> 9) & 1) ? pcRect->GetTop() : pcRect->GetBottom() - 1;
 	for (i = 0; i < STREETS_NEW; i++)

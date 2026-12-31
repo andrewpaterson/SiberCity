@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -151,13 +152,13 @@ static bool PassMugging(Ptr<CCitySimulation> pSimulation, bool bWatched, STestMu
 // Most of those that are begun come off, whether or not anybody's watching, and whoever stands still for one does it where they were stopped.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestMuggings(CCityMaker* pcMaker)
+static void TestMuggings(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestMuggings			sSeen;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60, (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
 	memset(&sSeen, 0, sizeof(STestMuggings));
 	for (i = 0; i < TEST_MUGGINGS; i++)
 	{
@@ -249,7 +250,7 @@ static bool PassShopTheft(Ptr<CCitySimulation> pSimulation, bool bWatched, STest
 // In a few towns that began at different times about half or more come away with something from a shop that's open, and some are run after.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShopThefts(CCityMaker* pcMaker)
+static void TestShopThefts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestThefts				sSeen;
@@ -259,7 +260,7 @@ static void TestShopThefts(CCityMaker* pcMaker)
 	memset(&sSeen, 0, sizeof(STestThefts));
 	for (iDay = 0; iDay < TEST_THEFT_DAYS; iDay++)
 	{
-		pSimulation = OPMalloc<CCitySimulation>(pcMaker, (uint16)(9 * 60 + iDay * 15), (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
+		pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(9 * 60 + iDay * 15), (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
 		for (i = 0; (i < TEST_THEFTS) && PassShopTheft(pSimulation, (i & 1) != 0, &sSeen); i++)
 		{
 		}
@@ -355,7 +356,7 @@ static bool PassBurglary(Ptr<CCitySimulation> pSimulation, bool bWatched, STestB
 // Most get in where nobody's at home and don't knock, some have somebody who's there on the look-out, and somebody finds out about it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBurglaries(CCityMaker* pcMaker)
+static void TestBurglaries(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -364,7 +365,7 @@ static void TestBurglaries(CCityMaker* pcMaker)
 	int32					i;
 	int32					iFound;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60 + 30, (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60 + 30, (size)TEST_CRIME_PEOPLE, (size)0, TEST_CRIME_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	memset(&sSeen, 0, sizeof(STestBurglaries));
 	for (i = 0; (i < TEST_BURGLARIES) && PassBurglary(pSimulation, (i & 1) != 0, &sSeen); i++)
@@ -395,18 +396,18 @@ static void TestBurglaries(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCrimes(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(17, TEST_CRIME_TOWN, TEST_CRIME_TOWN);
-	TestMuggings(&cMaker);
-	TestShopThefts(&cMaker);
-	TestBurglaries(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 17, TEST_CRIME_TOWN, TEST_CRIME_TOWN);
+	TestMuggings(&cCity);
+	TestShopThefts(&cCity);
+	TestBurglaries(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

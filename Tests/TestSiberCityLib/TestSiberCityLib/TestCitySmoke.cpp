@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFires.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -307,7 +308,7 @@ static void CheckSmokeCut(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcAre
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeOverArea(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
 	Ptr<CCitySimulation>	pSimulation;
@@ -320,25 +321,25 @@ void TestCitySmokeOverArea(void)
 	SInt32Vec2				sOffset;		//It's in the middle of the picture, however high it is.
 	int32					iKind;
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cThreads.Init(4);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 600);
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 600);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
 	for (iKind = 0; iKind < SO_Wisp; iKind++)		//All that are out of doors.
 	{
-		cAir.Init(&cMaker.mcGrid);
-		cSmoke.Init(&cMaker.mcGrid, true);
+		cAir.Init(cCity.GetGrid());
+		cSmoke.Init(cCity.GetGrid(), true);
 		psSource = FindSmoky(&cSmoke, (uint8)iKind);
 		sMiddle.Init(psSource->uiX, psSource->uiY);
-		sOffset.Init(0, -((int32)(psSource->sPlace.z / FINE_CELL_METRES) - cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y)) * FINE_HEIGHT);
+		sOffset.Init(0, -((int32)(psSource->sPlace.z / FINE_CELL_METRES) - cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y)) * FINE_HEIGHT);
 		pOne->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
 		pMany->Show(sMiddle, CITY_AREA_ALL_LEVELS, sOffset);
-		CheckSmokeMoves(&cSmoke, &cAir, &pOne, &pSimulation, &cMaker.mcGrid);
-		CheckSmokeFromNothing(&cSmoke, &cAir, &pOne, &cMaker.mcGrid);
+		CheckSmokeMoves(&cSmoke, &cAir, &pOne, &pSimulation, cCity.GetGrid());
+		CheckSmokeFromNothing(&cSmoke, &cAir, &pOne, cCity.GetGrid());
 		CheckSmokeDrawn(&cSmoke, &cAir, &pOne, &pMany);
 		if (iKind == SO_White)
 		{
@@ -354,7 +355,7 @@ void TestCitySmokeOverArea(void)
 	pSimulation = NULL;
 	cThreads.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -365,7 +366,7 @@ void TestCitySmokeOverArea(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeVaries(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CCitySmoke		cSmoke;
 	SSmokeSource*	psSource;
 	size			ui;
@@ -375,9 +376,9 @@ void TestCitySmokeVaries(void)
 	int32			iSmall;
 	int32			iUnlike;
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
-	cSmoke.Init(&cMaker.mcGrid);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
+	cSmoke.Init(cCity.GetGrid());
 	fSmallest = 10.0f;
 	fLargest = 0.0f;
 	iSteam = 0;
@@ -404,7 +405,7 @@ void TestCitySmokeVaries(void)
 	AssertTrue(fLargest > 3.0f * fSmallest);
 	AssertInt(0, iUnlike);
 	cSmoke.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -415,7 +416,7 @@ void TestCitySmokeVaries(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeOfFires(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CCitySmoke		cSmoke;
 	CCitySmoke		cGrey;
 	SCityProp*		psProps;
@@ -434,26 +435,26 @@ void TestCitySmokeOfFires(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(1, 2 * TEST_SMOKE_CELLS, 2 * TEST_SMOKE_CELLS, 40);
-	cSmoke.Init(&cMaker.mcGrid, true);
-	cGrey.Init(&cMaker.mcGrid);
+	cCity.Init();
+	MakeCity(&cCity, 1, 2 * TEST_SMOKE_CELLS, 2 * TEST_SMOKE_CELLS, 40);
+	cSmoke.Init(cCity.GetGrid(), true);
+	cGrey.Init(cCity.GetGrid());
 	iByShack = 0;
 	for (y = 0; y < 2 * TEST_SMOKE_CELLS; y++)
 	{
 		for (x = 0; x < 2 * TEST_SMOKE_CELLS; x++)
 		{
-			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
-				eFire = GetFire(&cMaker.mcGrid, x, y, &psProps[ui]);
+				eFire = GetFire(cCity.GetGrid(), x, y, &psProps[ui]);
 				if (eFire == CF_None)
 				{
 					continue;
 				}
 				AssertTrue(psProps[ui].uiProp == PR_OilDrum);
 				aiFires[(eFire == CF_Wood) ? SO_Wood : SO_Oil]++;
-				sPlace = cMaker.mcGrid.GetPropPlace(x, y, &psProps[ui]);
+				sPlace = cCity.GetGrid()->GetPropPlace(x, y, &psProps[ui]);
 				iFound = 0;
 				for (uj = 0; uj < cSmoke.NumSources(); uj++)
 				{
@@ -463,7 +464,7 @@ void TestCitySmokeOfFires(void)
 				}
 				AssertInt(1, iFound);
 				psNear = NULL;
-				uiNear = cMaker.mcGrid.IsInside(x - 1, y - 1) ? cMaker.mcGrid.GetProps(x - 1, y - 1, &psNear) : 0;
+				uiNear = cCity.GetGrid()->IsInside(x - 1, y - 1) ? cCity.GetGrid()->GetProps(x - 1, y - 1, &psNear) : 0;
 				for (; uiNear > 0; uiNear--, psNear++)
 				{
 					if ((psNear->uiProp == PR_TarpShelter) && (psNear->uiLevel == psProps[ui].uiLevel))
@@ -499,7 +500,7 @@ void TestCitySmokeOfFires(void)
 	AssertInt(aiFires[SO_Wood] + aiFires[SO_Oil], iFound);
 	cGrey.Kill();
 	cSmoke.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -540,7 +541,7 @@ static void CountInFlame(CCityArea* pcArea, CArrayTemplate<uint32>* pauiWithout,
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeFromFlame(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
 	Ptr<CCitySimulation>	pSimulation;
@@ -562,20 +563,20 @@ void TestCitySmokeFromFlame(void)
 	int32					iKind;
 	int32					i;
 
-	cMaker.Init();
-	cMaker.Make(1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cThreads.Init(4);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 0);
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 0);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOKE_WIDTH, TEST_SMOKE_HEIGHT, &cThreads);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	for (iKind = SO_Wood; iKind <= SO_Oil; iKind++)
 	{
-		cAir.Init(&cMaker.mcGrid);
-		cSmoke.Init(&cMaker.mcGrid, true);
-		cPuffs.Init(&cMaker.mcGrid, true);
+		cAir.Init(cCity.GetGrid());
+		cSmoke.Init(cCity.GetGrid(), true);
+		cPuffs.Init(cCity.GetGrid(), true);
 		psSource = FindSmoky(&cSmoke, (uint8)iKind);
 		pOne->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
 		pMany->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
@@ -630,7 +631,7 @@ void TestCitySmokeFromFlame(void)
 	pSimulation = NULL;
 	cThreads.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

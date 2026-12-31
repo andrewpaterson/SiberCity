@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "HomeTables.h"
 
 
@@ -106,7 +106,7 @@ void CCityBehaviour::AddLostProperty(void)
 	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
 		psArea = GetArea(ui);
-		if ((psArea->uiHome == CITY_NONE) || (msParts.pcCity->mcRooms.GetHome(psArea->uiHome)->uiKind != HK_Police))
+		if ((psArea->uiHome == CITY_NONE) || (msParts.pcCity->GetRooms()->GetHome(psArea->uiHome)->uiKind != HK_Police))
 		{
 			continue;
 		}

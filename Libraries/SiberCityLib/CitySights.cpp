@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/PersonTasks.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CitySights.h"
 #include "IndoorWays.h"
@@ -168,7 +168,7 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 	{
 		sCell = GetPlaceCell(sSight.sPlace);
 		sSight.iRaised = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace.z / WALK_UNITS;
-		sSight.iRaised = (sSight.iRaised - pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sCell.x, sCell.y)) / PATTERN_SIZE;
+		sSight.iRaised = (sSight.iRaised - pcPeople->GetParts()->pcCity->GetGrid()->GetGroundHeight(sCell.x, sCell.y)) / PATTERN_SIZE;
 	}
 	sSight.uiWhere = uiWhere;
 	sSight.iWorth = gasSightKinds[eKind].iWorth + Lesser((int32)psCount->uiMany, SIGHT_MOST_COUNTED) * gasSightKinds[eKind].iEach;
@@ -190,7 +190,7 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDest)
 {
 	CArrayTemplate<SSightCount>	asCounts;	//Of every kind of gathering, in every room and then every block.
-	CCityMaker*					pcCity;
+	CCity*						pcCity;
 	CCityWalkers*				pcWalkers;
 	SSightCount*				psCount;
 	SInt32Vec2					sCell;
@@ -206,10 +206,10 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 
 	pcCity = pcPeople->GetParts()->pcCity;
 	pcWalkers = pcPeople->GetWalkers();
-	uiRooms = (uint32)pcCity->mcRooms.NumRooms();
-	uiAcross = (uint32)(pcCity->mcGrid.GetWidth() / SIGHT_BLOCK + 1);
+	uiRooms = (uint32)pcCity->GetRooms()->NumRooms();
+	uiAcross = (uint32)(pcCity->GetGrid()->GetWidth() / SIGHT_BLOCK + 1);
 	asCounts.Init();
-	asCounts.Resize((size)(uiRooms + uiAcross * (pcCity->mcGrid.GetDepth() / SIGHT_BLOCK + 1)) * (SG_Max - SG_Gathering));
+	asCounts.Resize((size)(uiRooms + uiAcross * (pcCity->GetGrid()->GetDepth() / SIGHT_BLOCK + 1)) * (SG_Max - SG_Gathering));
 	asCounts.Zero();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{

@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
 
@@ -133,7 +133,7 @@ bool CCityBehaviour::IsArranged(uint16 uiWho, uint16 uiUnit)
 		return false;
 	}
 	psToilet = GetArea(uiToilet);
-	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	return (psToilet->uiHome == uiUnit) || (IsSleepersKind(psUnit->uiKind) && (psToilet->uiLot == psUnit->uiLot));
 }
 
@@ -174,7 +174,7 @@ EKnownDoor CCityBehaviour::GetKnownDoor(uint16 uiWho, uint16 uiUnit)
 	{
 		return KD_Toilet;
 	}
-	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	psArea = GetHomeArea(uiWho);
 	if (IsSleepersKind(psUnit->uiKind) && IsSleepersKind(psArea->uiKind) && (psUnit->uiLot == psArea->uiLot))
 	{
@@ -287,7 +287,7 @@ bool CCityBehaviour::IsAnyoneUp(uint16 uiUnit)
 	SCityHome*	psUnit;
 	size		ui;
 
-	psUnit = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	for (ui = psUnit->uiFirstRoom; ui < (size)psUnit->uiFirstRoom + psUnit->uiRooms; ui++)
 	{
 		if ((mcRoomsNow.NumUp(ui) != 0) && (msParts.pcWays->GetHomeOf((uint16)ui) == uiUnit))
@@ -306,7 +306,7 @@ bool CCityBehaviour::IsAnyoneUp(uint16 uiUnit)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsLeftOpen(uint16 uiUnit)
 {
-	return (msParts.pcCity->mcRooms.GetHome(uiUnit)->uiKind < HK_Firm) && (HashMix32(muiSeed + uiUnit + (uint32)muiDay * 65536) % 100 < LEFT_OPEN);
+	return (msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) && (HashMix32(muiSeed + uiUnit + (uint32)muiDay * 65536) % 100 < LEFT_OPEN);
 }
 
 
@@ -321,7 +321,7 @@ bool CCityBehaviour::IsLocked(uint16 uiUnit)
 	{
 		return false;
 	}
-	return (msParts.pcCity->mcRooms.GetHome(uiUnit)->uiKind < HK_Firm) ? !IsLeftOpen(uiUnit) : !IsAnyoneUp(uiUnit);
+	return (msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) ? !IsLeftOpen(uiUnit) : !IsAnyoneUp(uiUnit);
 }
 
 
@@ -332,7 +332,7 @@ bool CCityBehaviour::IsLocked(uint16 uiUnit)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::MustKnock(uint16 uiUnit)
 {
-	return mcCodes.HasLock(uiUnit) && ((msParts.pcCity->mcRooms.GetHome(uiUnit)->uiKind < HK_Firm) || IsLocked(uiUnit));
+	return mcCodes.HasLock(uiUnit) && ((msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiKind < HK_Firm) || IsLocked(uiUnit));
 }
 
 

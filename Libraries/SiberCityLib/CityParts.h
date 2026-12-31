@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_PARTS_H__
 
 
-class CCityMaker;
+class CCity;
 class CFootPaths;
 class CIndoorWays;
 class CCityRoutes;
@@ -34,7 +34,7 @@ class CCityThreads;
 //What the people of a city live among.  All of it outlives them.
 struct SCityParts
 {
-	CCityMaker*		pcCity;
+	CCity*			pcCity;
 	CFootPaths*		pcPaths;
 	CIndoorWays*	pcWays;
 	CCityRoutes*	pcRoutes;

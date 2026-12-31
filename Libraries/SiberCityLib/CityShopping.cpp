@@ -177,13 +177,13 @@ uint16 CCityBehaviour::FindLotNear(SInt32Vec2 sCell)
 	int32	x;
 	int32	y;
 
-	for (iFar = 0; iFar < msParts.pcCity->mcLayout.GetWidth() + msParts.pcCity->mcLayout.GetDepth(); iFar++)
+	for (iFar = 0; iFar < msParts.pcCity->GetLayout()->GetWidth() + msParts.pcCity->GetLayout()->GetDepth(); iFar++)
 	{
 		for (y = -iFar; y <= iFar; y++)
 		{
 			for (x = -iFar; x <= iFar; x += (abs(y) == iFar) ? 1 : 2 * iFar)
 			{
-				uiLot = msParts.pcCity->mcLayout.IsInside(sCell.x + x, sCell.y + y) ? msParts.pcCity->mcRooms.GetLotAt(sCell.x + x, sCell.y + y) : (uint16)CITY_NONE;
+				uiLot = msParts.pcCity->GetLayout()->IsInside(sCell.x + x, sCell.y + y) ? msParts.pcCity->GetRooms()->GetLotAt(sCell.x + x, sCell.y + y) : (uint16)CITY_NONE;
 				if (uiLot != CITY_NONE)
 				{
 					return uiLot;

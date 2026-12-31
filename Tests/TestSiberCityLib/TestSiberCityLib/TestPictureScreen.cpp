@@ -36,7 +36,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 //////////////////////////////////////////////////////////////////////////
 void TestPictureScreenDrawn(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	CPictureScreen	cScreen;
 	CColourPicture	cExpected;
@@ -47,26 +47,26 @@ void TestPictureScreenDrawn(void)
 	int32			y;
 	int32			z;
 
-	cMaker.Init();
-	cMaker.Make(4, 96, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 96, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	sMiddle.Init(50, 40);
-	cScreen.Init(&cMaker.mcGrid, &cStore, sMiddle, 200, 160);
+	cScreen.Init(cCity.GetGrid(), &cStore, sMiddle, 200, 160);
 	AssertInt(200, cScreen.GetPicture()->GetWidth());
 	AssertInt(160, cScreen.GetPicture()->GetHeight());
 	AssertTrue(cScreen.NumCells() > 50);
 
 	cExpected.Init(200, 160);
 	cExpected.Fill(COLOUR_BLACK);
-	sCorner = GetScreenPlace(50, 40, cMaker.mcGrid.GetGroundHeight(50, 40));
+	sCorner = GetScreenPlace(50, 40, cCity.GetGrid()->GetGroundHeight(50, 40));
 	sCorner.Init(100 - sCorner.x, 80 - CELL_HALF_HEIGHT - sCorner.y);
 	for (y = 0; y < 96; y++)
 	{
 		for (x = 0; x < 96; x++)
 		{
-			for (z = 0; z < cMaker.mcGrid.GetLevels(x, y) + CITY_LEVELS_OVER; z++)		//A prop may hang over the top of its column.
+			for (z = 0; z < cCity.GetGrid()->GetLevels(x, y) + CITY_LEVELS_OVER; z++)		//A prop may hang over the top of its column.
 			{
-				if (z < cMaker.mcGrid.GetLevels(x, y))
+				if (z < cCity.GetGrid()->GetLevels(x, y))
 				{
 					cStore.DrawCell(&cExpected, sCorner.x, sCorner.y, x, y, z);
 				}
@@ -87,7 +87,7 @@ void TestPictureScreenDrawn(void)
 	cExpected.Kill();
 	cScreen.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -101,7 +101,7 @@ void TestPictureScreenDrawn(void)
 void TestPictureScreenCut(void)
 {
 	char			szPictures[] = TEST_SCREEN_PICTURES;
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	CPictureStore	cPaintedStore;
 	CPictureScreen	cScreen;
@@ -118,12 +118,12 @@ void TestPictureScreenCut(void)
 
 	AssertTrue(cFileUtil.RemoveDir(TEST_SCREEN_PICTURES));
 	AssertTrue(cFileUtil.TouchDir(TEST_SCREEN_PICTURES _FS_ "Finished"));
-	cMaker.Init();
-	cMaker.Make(4, 96, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, szPictures);
+	cCity.Init();
+	MakeCity(&cCity, 4, 96, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), szPictures);
 	AssertSize(0, cStore.NumFinished());
 	sMiddle.Init(50, 40);
-	cScreen.Init(&cMaker.mcGrid, &cStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
+	cScreen.Init(cCity.GetGrid(), &cStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 
 	cPainted.Init(PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 	for (y = 0; y < PAINTED_SCREEN_SIZE; y++)
@@ -139,10 +139,10 @@ void TestPictureScreenCut(void)
 	AssertTrue(uiCut > 2);
 	AssertSize(0, cScreen.CutAll(&cPainted));
 
-	cPaintedStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, szPictures);
+	cPaintedStore.Init(cCity.GetGrid(), cCity.GetPictures(), szPictures);
 	AssertSize(uiCut, cPaintedStore.NumFinished());
 	AssertString("", cPaintedStore.GetProblems());
-	cPaintedScreen.Init(&cMaker.mcGrid, &cPaintedStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
+	cPaintedScreen.Init(cCity.GetGrid(), &cPaintedStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 	iChanged = 0;
 	iWrong = 0;
 	for (y = 0; y < PAINTED_SCREEN_SIZE; y++)
@@ -166,7 +166,7 @@ void TestPictureScreenCut(void)
 	cPainted.Kill();
 	cScreen.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

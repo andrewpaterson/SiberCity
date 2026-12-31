@@ -20,7 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CityRoomAir.h"
 #include "WindowOpening.h"
@@ -317,10 +317,10 @@ bool CCityRoomAir::FindLeftOn(uint16 uiWho, SAirErrand* psErrand)
 			return false;
 		}
 	}
-	psUnit = mpcPeople->GetParts()->pcCity->mcRooms.GetHome(uiUnit);
+	psUnit = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit);
 	for (uiRoom = psUnit->uiFirstRoom; uiRoom < psUnit->uiFirstRoom + psUnit->uiRooms; uiRoom++)
 	{
-		if ((mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(uiRoom)->uiHome == uiUnit) && (FindErrandIn(uiRoom) == NULL) && FindToAir(uiRoom, false, false, 0, psErrand))
+		if ((mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome == uiUnit) && (FindErrandIn(uiRoom) == NULL) && FindToAir(uiRoom, false, false, 0, psErrand))
 		{
 			psErrand->uiWho = uiWho;
 			return true;
@@ -414,7 +414,7 @@ bool CCityRoomAir::FindByAir(uint16 uiWho, SStepAt* psAt)
 		ReturnOnFalse(FindLeftOn(uiWho, &sLeft));
 		psErrand = masErrands.Add(&sLeft);
 	}
-	sPlace = MakeCellPlace(GetAirCell(psErrand), mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psErrand->uiRoom)->uiStorey);
+	sPlace = MakeCellPlace(GetAirCell(psErrand), mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psErrand->uiRoom)->uiStorey);
 	if (!psErrand->bFailed && mpcPeople->GetStanding()->FindFree(uiWho, sPlace, &sPlace) && (mpcPeople->GetRoomAt(sPlace) == psErrand->uiRoom) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
 	{
 		psAt->sPlace = sPlace;

@@ -67,7 +67,7 @@ static int32 CountDifferentAir(CCityAir* pcLeft, CCityAir* pcRight)
 //////////////////////////////////////////////////////////////////////////
 void TestCityAirThread(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityAir				cAlone;
 	CCityAir				cThreaded;
@@ -80,16 +80,16 @@ void TestCityAirThread(void)
 	int32					iStirred;
 	int32					i;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_AIR_CELLS, TEST_AIR_CELLS, 40);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, 600);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_AIR_CELLS, TEST_AIR_CELLS, 40);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60, 600);
 	for (i = 0; i < TEST_AIR_TICKS; i++)
 	{
 		pSimulation->Tick();		//Until the traffic's going.
 	}
-	cAlone.Init(&cMaker.mcGrid, false);
-	cThreaded.Init(&cMaker.mcGrid);
-	cStill.Init(&cMaker.mcGrid);
+	cAlone.Init(cCity.GetGrid(), false);
+	cThreaded.Init(cCity.GetGrid());
+	cStill.Init(cCity.GetGrid());
 	sMiddle = FindBusyPlace(pSimulation->GetTraffic());
 	iStirred = 0;
 	for (i = 0; i < TEST_AIR_TICKS; i++)
@@ -106,7 +106,7 @@ void TestCityAirThread(void)
 			AssertInt(0, CountDifferentAir(&cAlone, &cThreaded));
 			iStirred += CountDifferentAir(&cAlone, &cStill);
 		}
-		sPlace.Init(sMiddle.x * PATTERN_SIZE, sMiddle.y * PATTERN_SIZE, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y) + 40);
+		sPlace.Init(sMiddle.x * PATTERN_SIZE, sMiddle.y * PATTERN_SIZE, cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y) + 40);
 		sLeft = cAlone.GetAir(sPlace, iTime);
 		sRight = cThreaded.GetWind(sPlace, iTime);
 		AssertTrue(sLeft == sRight);		//As high up as that nothing's stirred.
@@ -116,7 +116,7 @@ void TestCityAirThread(void)
 	cThreaded.Kill();
 	cAlone.Kill();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

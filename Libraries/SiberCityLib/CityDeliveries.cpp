@@ -172,7 +172,7 @@ bool CCityBehaviour::IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell)
 		sFrom = GetPlaceCell(psWalker->asRoute.Get(0)->sFrom);
 		sTo = GetPlaceCell(psWalker->asRoute.Get(psWalker->asRoute.NumElements() - 1)->sTo);
 	}
-	pcLayout = &msParts.pcCity->mcLayout;
+	pcLayout = msParts.pcCity->GetLayout();
 	psLot = pcLayout->GetLotAt(sCell.x, sCell.y);
 	return (psLot != NULL) && ((pcLayout->GetLotAt(sFrom.x, sFrom.y) == psLot) || (pcLayout->GetLotAt(sTo.x, sTo.y) == psLot));
 }

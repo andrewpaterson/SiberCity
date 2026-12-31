@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityHomes;
-class CCityMaker;
+class CCity;
 
 
 //Something in a home that's seen for as long as somebody there owns it.
@@ -71,7 +71,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CCityHomes* pcHomes);
+	void		Make(CCity* pcCity, CCityHomes* pcHomes);
 	void		Show(uint16 uiDwelling, uint64 uiHas, uint64 uiBroken);
 	uint64		GetWorking(uint16 uiDwelling);
 	size		NumThings(uint16 uiDwelling);
@@ -88,8 +88,8 @@ public:
 	bool		TakeChanges(SInt32Vec2 sMiddle, int32 iFar);
 
 protected:
-	void		AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich);
-	void		AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich);
+	void		AddHome(CCity* pcCity, uint16 uiHome, EHomeThings eWhich);
+	void		AddRoom(CCity* pcCity, uint16 uiRoom, EHomeThings eWhich);
 	void		SetState(SHomeThing* psThing, uint8 uiState);
 };
 

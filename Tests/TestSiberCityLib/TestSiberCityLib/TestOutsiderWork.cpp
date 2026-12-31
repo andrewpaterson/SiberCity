@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/OutsiderWork.h"
 #include "SiberCityLib/VehicleCard.h"
 #include "TestLib/Assert.h"
@@ -227,7 +228,7 @@ static size FindSeenWork(CAreaMovers* pcMovers, CWorkPictures* pcPictures, Ptr<C
 // erased the area's as it was.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWorkDrawn(CCityMaker* pcMaker)
+static void TestWorkDrawn(CCity* pcCity)
 {
 	static const char*		aszDoing[OJ_Max] = {"Washes the windows from this cradle", "Works this crane", "Looks after this barge"};
 	Ptr<CCitySimulation>	pDay;
@@ -246,14 +247,14 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 	uint8					uiKind;
 	size					uiWork;
 
-	pDay = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 1);
-	pNight = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1);
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_WORK_PICTURES);
+	pDay = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 1);
+	pNight = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_WORK_PICTURES);
 	cMovers.SetFlames(false);
-	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT);
 	pcWork = pDay->GetBehaviour()->GetOutsiders();
 	AssertSize(pcWork->NumWork(), pNight->GetBehaviour()->GetOutsiders()->NumWork());
 	cCard.Init();
@@ -314,21 +315,21 @@ static void TestWorkDrawn(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestOutsiderWork(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	COutsiderWork	cWork;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2);
+	cCity.Init();
+	MakeCity(&cCity, 2);
 	cWork.Init();
-	cWork.Make(&cMaker.mcGrid);
+	cWork.Make(cCity.GetGrid());
 	TestWorkHours(&cWork);
 	TestCradleRounds(&cWork);
 	cWork.Kill();
-	TestWorkDrawn(&cMaker);
-	cMaker.Kill();
+	TestWorkDrawn(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

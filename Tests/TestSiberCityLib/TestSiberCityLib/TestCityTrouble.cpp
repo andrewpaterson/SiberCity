@@ -38,14 +38,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 /** The first police station's front door. **/
-static SInt32Vec2 FindStation(CCityMaker* pcMaker)
+static SInt32Vec2 FindStation(CCity* pcCity)
 {
 	SCityLot*	psLot;
 	size		ui;
 
-	for (ui = 0; ui < pcMaker->mcRecords.NumLots(); ui++)
+	for (ui = 0; ui < pcCity->GetRecords()->NumLots(); ui++)
 	{
-		psLot = pcMaker->mcRecords.GetLot(ui);
+		psLot = pcCity->GetRecords()->GetLot(ui);
 		if (psLot->uiUse == LU_Police)
 		{
 			return SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY);
@@ -174,7 +174,7 @@ static void CheckChases(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiLa
 
 
 /** What's done is seen and told of, an officer goes after somebody, and they lie on a cell's bunk until they're let go. **/
-static void TestCityThefts(CCityMaker* pcMaker)
+static void TestCityThefts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -202,10 +202,10 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	uint16					uiLatest;
 	CArrayTemplate<bool>	abThere;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 20000, 0);		//Its few officers are at work by day.
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 20000, 0);		//Its few officers are at work by day.
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
-	sStation = FindStation(pcMaker);
+	sStation = FindStation(pcCity);
 	AssertTrue(sStation.x >= 0);
 	iTaken = RobSome(pcPeople, sStation);
 	for (iMinute = 0; (iMinute < TROUBLE_FIND) && (iTaken <= 5); iMinute++)
@@ -291,7 +291,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 
 /** Of an evening there's something to see: whoever's there is there and doing it, trouble that's happening comes first, and nothing's gone to
     twice until all of it's been seen. **/
-static void TestCitySights(CCityMaker* pcMaker)
+static void TestCitySights(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
@@ -308,7 +308,7 @@ static void TestCitySights(CCityMaker* pcMaker)
 	int32						iAgain;
 	int32						i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	TickMinutes(&pSimulation, 90);
 
@@ -388,9 +388,9 @@ static void TestCityRunning(STestCity* psCity)
 	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 1);
 
 	iFound = 0;
-	for (ui = 0; (ui < psCity->cMaker.mcRecords.NumLots()) && (iFound < 2); ui++)
+	for (ui = 0; (ui < psCity->cCity.GetRecords()->NumLots()) && (iFound < 2); ui++)
 	{
-		psLot = psCity->cMaker.mcRecords.GetLot(ui);
+		psLot = psCity->cCity.GetRecords()->GetLot(ui);
 		if (psCity->cPaths.IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
 			sFrom = (iFound == 0) ? MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + 4, psLot->uiDoorY * PATTERN_SIZE + 4), 0) : sFrom;
@@ -434,8 +434,8 @@ void TestCityTrouble(void)
 	InitTestCity(&sCity, 2, 192, 160);
 
 	TestCityRunning(&sCity);
-	TestCityThefts(&sCity.cMaker);
-	TestCitySights(&sCity.cMaker);
+	TestCityThefts(&sCity.cCity);
+	TestCitySights(&sCity.cCity);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

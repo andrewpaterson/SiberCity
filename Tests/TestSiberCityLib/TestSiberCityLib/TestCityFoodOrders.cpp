@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/HomeTables.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "StandardLib/Objects.h"
@@ -181,18 +182,18 @@ static void TestDaysOfFood(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityFoodOrders(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_FOOD_FROM, (size)TEST_FOOD_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_FOOD_FROM, (size)TEST_FOOD_PEOPLE);
 	TestDaysOfFood(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

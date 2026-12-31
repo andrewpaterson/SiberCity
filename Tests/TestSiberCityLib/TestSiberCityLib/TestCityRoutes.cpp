@@ -73,10 +73,10 @@ static void TestCrossings(STestCity* psCity)
 	int32			i;
 	int32			z;
 
-	pcGrid = &psCity->cMaker.mcGrid;
-	AssertSize(0, psCity->cMaker.muiCrossingsBlocked);
-	AssertTrue(psCity->cMaker.mcRooms.NumCrossings() > 4);
-	AssertSize(psCity->cMaker.mcRooms.NumCrossings(), psCity->cRoutes.NumCrossings());
+	pcGrid = psCity->cCity.GetGrid();
+	AssertSize(0, psCity->cCity.GetMade()->uiCrossingsBlocked);
+	AssertTrue(psCity->cCity.GetRooms()->NumCrossings() > 4);
+	AssertSize(psCity->cCity.GetRooms()->NumCrossings(), psCity->cRoutes.NumCrossings());
 	iWalkways = 0;
 	iBridges = 0;
 	iWrong = 0;
@@ -259,9 +259,9 @@ static void TestRoutesInOneLot(STestCity* psCity)
 	iWrong = 0;
 	iNoWay = 0;
 	iByStreet = 0;
-	for (uiLot = 0; uiLot < psCity->cMaker.mcRooms.NumLots(); uiLot++)
+	for (uiLot = 0; uiLot < psCity->cCity.GetRooms()->NumLots(); uiLot++)
 	{
-		psLot = psCity->cMaker.mcRooms.GetLot(uiLot);
+		psLot = psCity->cCity.GetRooms()->GetLot(uiLot);
 		if (psLot->uiFirstCell == UINT32_MAX)
 		{
 			continue;			//It has no rooms, nor a count of them.
@@ -269,8 +269,8 @@ static void TestRoutesInOneLot(STestCity* psCity)
 		for (uiFrom = psLot->uiFirstRoom; uiFrom < (size)psLot->uiFirstRoom + psLot->uiRooms; uiFrom += 5)
 		{
 			uiTo = psLot->uiFirstRoom + (uiFrom * 7 + 3) % psLot->uiRooms;
-			psFrom = psCity->cMaker.mcRooms.GetRoom(uiFrom);
-			psTo = psCity->cMaker.mcRooms.GetRoom(uiTo);
+			psFrom = psCity->cCity.GetRooms()->GetRoom(uiFrom);
+			psTo = psCity->cCity.GetRooms()->GetRoom(uiTo);
 			sStand.Init(psFrom->uiX * PATTERN_SIZE + psFrom->uiWidth * PATTERN_SIZE / 2, psFrom->uiY * PATTERN_SIZE + psFrom->uiDepth * PATTERN_SIZE / 2);
 			sFrom = MakeCityPlace(sStand, psFrom->uiStorey);
 			sStand.Init(psTo->uiX * PATTERN_SIZE + psTo->uiWidth * PATTERN_SIZE / 2, psTo->uiY * PATTERN_SIZE + psTo->uiDepth * PATTERN_SIZE / 2);
@@ -314,18 +314,18 @@ static void TestRoutesInOneLot(STestCity* psCity)
 //////////////////////////////////////////////////////////////////////////
 static void TestCrossingsClear(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	uint32		uiSeed;
 	size		uiCrossings;
 
 	uiCrossings = 0;
 	for (uiSeed = 5; uiSeed < 8; uiSeed++)
 	{
-		cMaker.Init();
-		cMaker.Make(uiSeed, 256, 256);
-		AssertSize(0, cMaker.muiCrossingsBlocked);
-		uiCrossings += cMaker.mcRooms.NumCrossings();
-		cMaker.Kill();
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 256, 256);
+		AssertSize(0, cCity.GetMade()->uiCrossingsBlocked);
+		uiCrossings += cCity.GetRooms()->NumCrossings();
+		cCity.Kill();
 	}
 	AssertTrue(uiCrossings > 20);
 }

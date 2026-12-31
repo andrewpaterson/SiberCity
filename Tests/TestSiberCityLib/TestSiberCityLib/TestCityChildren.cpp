@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
@@ -274,6 +275,7 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 {
 	SOffer*	psOffer;
 	SWant	sWant;
+	uint32	uiFound;
 	uint16	uiWho;
 	uint8	uiService;
 
@@ -285,16 +287,16 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 	{
 		return false;
 	}
-	for (; *puiOffer < pcPeople->GetOffers()->NumOffers(); (*puiOffer)++)
+	for (uiFound = *puiOffer; uiFound < pcPeople->GetOffers()->NumOffers(); uiFound++)		//Those that these two can't take, others may.
 	{
-		psOffer = pcPeople->GetOffers()->Get(*puiOffer);
-		if ((psOffer->uiTask != uiTask) || !pcPeople->IsOpen(psOffer->uiArea, uiService) || !pcPeople->MayTake(uiWho, *puiOffer))
+		psOffer = pcPeople->GetOffers()->Get(uiFound);
+		if ((psOffer->uiTask != uiTask) || !pcPeople->IsOpen(psOffer->uiArea, uiService) || !pcPeople->MayTake(uiWho, uiFound))
 		{
 			continue;
 		}
 		pcPeople->GetHouseholdOf(uiWho)->iMoney += TEST_CHILDREN_MONEY;
 		pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] = TEST_CHILDREN_HUNGRY;
-		sWant.Init(uiTask, 200, *puiOffer, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
+		sWant.Init(uiTask, 200, uiFound, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
 		if (!pcPeople->GetSteps()->BreakIn(pcPeople, uiWho, &sWant) || !pcPeople->GetSteps()->BreakIn(pcPeople, uiChild, &sWant))
 		{
 			return false;
@@ -307,7 +309,7 @@ static bool BeginMeal(CCityBehaviour* pcPeople, uint16 uiChild, uint16 uiTask, u
 		pcPeople->GetInvite(uiChild)->bBegun = true;
 		sWant.Init(PTA_SitAlong, 200, ITEM_NONE, BL_Tie, CN_Company, uiWho);
 		pcPeople->GetSteps()->Begin(pcPeople, uiChild, &sWant);
-		(*puiOffer)++;
+		*puiOffer = uiFound + 1;
 		return true;
 	}
 	return false;
@@ -361,24 +363,24 @@ static void TestMealsOut(CCitySimulation* pcSimulation, uint16 uiTask)
 //////////////////////////////////////////////////////////////////////////
 void TestCityChildren(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_CHILDREN_FROM, (size)TEST_CHILDREN_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 2, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_CHILDREN_FROM, (size)TEST_CHILDREN_PEOPLE);
 	TestFamiliesHaveScooters(pSimulation->GetBehaviour());
 	gcLogger.Info2("Given a scooter: ", IntToString(GiveScooters(pSimulation->GetBehaviour())), " families", NULL);
 	TestDayOfRides(&pSimulation);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_CHILDREN_SUPPER, (size)TEST_CHILDREN_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_CHILDREN_SUPPER, (size)TEST_CHILDREN_PEOPLE);
 	TestMealsOut(&pSimulation, PTA_EatOut);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_CHILDREN_SUPPER, (size)TEST_CHILDREN_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, TEST_CHILDREN_SUPPER, (size)TEST_CHILDREN_PEOPLE);
 	TestMealsOut(&pSimulation, PTA_EatAtStall);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

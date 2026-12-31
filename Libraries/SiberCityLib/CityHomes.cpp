@@ -100,7 +100,7 @@ void CCityHomes::Kill(void)
 // The three outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths)
+void CCityHomes::Make(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths)
 {
 	CArrayTemplate<uint16>	auiShared;	//The lots that have rooms which are shared.
 	CRoomSpots				cSpots;
@@ -117,8 +117,8 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	mpcCity = pcCity;
 	mpcWays = pcWays;
 	mpcPaths = pcPaths;
-	cSpots.Init(&pcCity->mcGrid, &pcCity->mcRooms, pcWays);
-	for (ui = 0; ui < pcCity->mcRooms.NumRooms(); ui++)
+	cSpots.Init(pcCity->GetGrid(), pcCity->GetRooms(), pcWays);
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
 	{
 		uiFound = (uint32)masFound.NumElements();
 		mauiFound.Add(&uiFound);
@@ -132,12 +132,12 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	cSpots.Kill();
 
 	uiNone = BEHAVIOUR_NONE;
-	for (ui = 0; ui < pcCity->mcRooms.NumHomes(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumHomes(); ui++)
 	{
 		mauiHomeAreas.Add(&uiNone);
 	}
 	auiShared.Init();
-	for (ui = 0; ui < pcCity->mcRooms.NumLots(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumLots(); ui++)
 	{
 		mauiSharedAreas.Add(&uiNone);
 		MakeLot(ui, &auiShared);
@@ -153,7 +153,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 		psArea = masAreas.Get(ui);
 		psArea->uiShared = *mauiSharedAreas.Get(psArea->uiLot);
 	}
-	for (ui = 0; ui < pcCity->mcRooms.NumLots(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumLots(); ui++)
 	{
 		if (IsWorkLot(ui))
 		{
@@ -235,7 +235,7 @@ bool CCityHomes::IsReached(SCityHome* psHome)
 
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		if ((mpcWays->GetRoomWay(ui)->uiDoor == CITY_NONE) && (mpcCity->mcRooms.GetRoom(ui)->uiKind != RK_Core))
+		if ((mpcWays->GetRoomWay(ui)->uiDoor == CITY_NONE) && (mpcCity->GetRooms()->GetRoom(ui)->uiKind != RK_Core))
 		{
 			return false;
 		}
@@ -260,8 +260,8 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	size		ui;
 	bool		bShared;
 
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
-	if (!mpcCity->mcRooms.IsDivided(uiLot))
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
+	if (!mpcCity->GetRooms()->IsDivided(uiLot))
 	{
 		return;
 	}
@@ -269,8 +269,8 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	uiFridge = HOME_SPOTS_NONE;
 	for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 	{
-		psRoom = mpcCity->mcRooms.GetRoom(ui);
-		if ((psRoom->uiHome != CITY_NONE) && !IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
+		psRoom = mpcCity->GetRooms()->GetRoom(ui);
+		if ((psRoom->uiHome != CITY_NONE) && !IsSleepersKind(mpcCity->GetRooms()->GetHome(psRoom->uiHome)->uiKind))
 		{
 			continue;
 		}
@@ -284,11 +284,11 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	uiFirst = masAreas.NumElements();
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (!IsHomeKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || !IsReached(mpcCity->mcRooms.GetHome(ui)))
+		if (!IsHomeKind(mpcCity->GetRooms()->GetHome(ui)->uiKind) || !IsReached(mpcCity->GetRooms()->GetHome(ui)))
 		{
 			continue;
 		}
-		if (IsSleepersKind(mpcCity->mcRooms.GetHome(ui)->uiKind))
+		if (IsSleepersKind(mpcCity->GetRooms()->GetHome(ui)->uiKind))
 		{
 			MakeSleepers((uint16)ui, uiFridge);
 		}
@@ -324,7 +324,7 @@ void CCityHomes::AddArea(EHomeArea eArea, size uiLot, uint16 uiHome)
 	psArea->uiToilet = BEHAVIOUR_NONE;
 	psArea->uiServices = 0;
 	psArea->uiArea = (uint8)eArea;
-	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : (uint8)HK_None);
+	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->GetRooms()->GetHome(uiHome)->uiKind : (uint8)HK_None);
 	psArea->uiBeds = 0;
 	psArea->uiCots = 0;
 	psArea->bLate = false;
@@ -364,8 +364,8 @@ uint8 CCityHomes::GetHomeKindOf(uint16 uiRoom)
 {
 	uint16	uiHome;
 
-	uiHome = mpcCity->mcRooms.GetRoom(uiRoom)->uiHome;
-	return (uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : (uint8)HK_None;
+	uiHome = mpcCity->GetRooms()->GetRoom(uiRoom)->uiHome;
+	return (uiHome != CITY_NONE) ? mpcCity->GetRooms()->GetHome(uiHome)->uiKind : (uint8)HK_None;
 }
 
 
@@ -431,7 +431,7 @@ void CCityHomes::AddRoom(uint16 uiRoom, uint8 uiWhich)
 	bool		bPost;
 	bool		bRound;
 
-	uiKind = mpcCity->mcRooms.GetRoom(uiRoom)->uiKind;
+	uiKind = mpcCity->GetRooms()->GetRoom(uiRoom)->uiKind;
 	uiHome = GetHomeKindOf(uiRoom);
 	bRound = (uiWhich & SPOTS_ROUND) != 0;
 	iChairs = 0;
@@ -495,7 +495,7 @@ void CCityHomes::MakeHome(uint16 uiHome)
 	size		ui;
 	int32		iBeds;
 
-	psHome = mpcCity->mcRooms.GetHome(uiHome);
+	psHome = mpcCity->GetRooms()->GetHome(uiHome);
 	AddArea(HA_Dwelling, psHome->uiLot, uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
@@ -538,7 +538,7 @@ void CCityHomes::MakeSleepers(uint16 uiHome, uint32 uiFridge)
 	uint32		uiSpot;
 	size		ui;
 
-	psHome = mpcCity->mcRooms.GetHome(uiHome);
+	psHome = mpcCity->GetRooms()->GetHome(uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
 		for (uiSpot = *mauiFound.Get(ui); uiSpot < *mauiFound.Get(ui + 1); uiSpot++)
@@ -578,14 +578,14 @@ void CCityHomes::MakeShared(uint16 uiLot)
 	size		ui;
 	bool		bSleepers;
 
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
 	bSleepers = IsAllSleepers(uiLot);
 	AddArea(HA_Shared, uiLot, CITY_NONE);
 	*mauiSharedAreas.Get(uiLot) = (uint16)(masAreas.NumElements() - 1);
 	for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 	{
-		psRoom = mpcCity->mcRooms.GetRoom(ui);
-		if ((psRoom->uiHome == CITY_NONE) ? !IsStaffRoom(psRoom->uiKind) : bSleepers && IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
+		psRoom = mpcCity->GetRooms()->GetRoom(ui);
+		if ((psRoom->uiHome == CITY_NONE) ? !IsStaffRoom(psRoom->uiKind) : bSleepers && IsSleepersKind(mpcCity->GetRooms()->GetHome(psRoom->uiHome)->uiKind))
 		{
 			AddRoom((uint16)ui, SPOTS_OTHERS);
 		}
@@ -605,10 +605,10 @@ bool CCityHomes::IsAllSleepers(uint16 uiLot)
 	uint8		uiKind;
 	size		ui;
 
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		uiKind = mpcCity->mcRooms.GetHome(ui)->uiKind;
+		uiKind = mpcCity->GetRooms()->GetHome(ui)->uiKind;
 		if ((uiKind < HK_Firm) && !IsSleepersKind(uiKind))
 		{
 			return false;
@@ -629,19 +629,19 @@ bool CCityHomes::IsWorkLot(size uiLot)
 	uint8		uiUse;
 	size		ui;
 
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
-	if (!mpcCity->mcRooms.IsDivided(uiLot))
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
+	if (!mpcCity->GetRooms()->IsDivided(uiLot))
 	{
 		return false;
 	}
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || IsOpenKind(mpcCity->mcRooms.GetHome(ui)->uiKind))
+		if (IsFirmKind(mpcCity->GetRooms()->GetHome(ui)->uiKind) || IsOpenKind(mpcCity->GetRooms()->GetHome(ui)->uiKind))
 		{
 			return true;
 		}
 	}
-	uiUse = mpcCity->mcRecords.GetLot(uiLot)->uiUse;
+	uiUse = mpcCity->GetRecords()->GetLot(uiLot)->uiUse;
 	return (uiUse == LU_Offices) || (uiUse == LU_DataHall);
 }
 
@@ -663,14 +663,14 @@ uint16 CCityHomes::MakeStaff(uint16 uiLot, uint16 uiShared)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
 	uiStaff = (uint16)masAreas.NumElements();
 	AddArea(HA_Staff, uiLot, CITY_NONE);
 	masAreas.Tail()->uiShared = uiShared;
 	masAreas.Tail()->uiStaff = uiStaff;
 	for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 	{
-		psRoom = mpcCity->mcRooms.GetRoom(ui);
+		psRoom = mpcCity->GetRooms()->GetRoom(ui);
 		if (psRoom->uiHome == CITY_NONE)
 		{
 			AddRoom((uint16)ui, IsStaffRoom(psRoom->uiKind) ? SPOTS_POSTS | SPOTS_OTHERS | SPOTS_ROUND : SPOTS_POSTS | SPOTS_ROUND);
@@ -696,11 +696,11 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 	uint8		uiWhich;
 	bool		bShop;
 
-	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	psLot = mpcCity->GetRooms()->GetLot(uiLot);
 	uiStaff = MakeStaff(uiLot, uiShared);
 	for (uiFirm = psLot->uiFirstHome; uiFirm < (size)psLot->uiFirstHome + psLot->uiHomes; uiFirm++)
 	{
-		psFirm = mpcCity->mcRooms.GetHome(uiFirm);
+		psFirm = mpcCity->GetRooms()->GetHome(uiFirm);
 		bShop = IsOpenKind(psFirm->uiKind);
 		if (!IsFirmKind(psFirm->uiKind) && (!bShop || (mpcWays->GetRoomWay(psFirm->uiFirstRoom)->uiDoor == CITY_NONE)))
 		{
@@ -712,7 +712,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 		uiWhich = SPOTS_POSTS | SPOTS_OTHERS | SPOTS_BEDS | ((bShop || (psFirm->uiKind == HK_Prison)) ? SPOTS_ROUND : 0);
 		for (ui = psFirm->uiFirstRoom; ui < (size)psFirm->uiFirstRoom + psFirm->uiRooms; ui++)
 		{
-			if (mpcCity->mcRooms.GetRoom(ui)->uiHome == (uint16)uiFirm)
+			if (mpcCity->GetRooms()->GetRoom(ui)->uiHome == (uint16)uiFirm)
 			{
 				AddRoom((uint16)ui, uiWhich);
 			}
@@ -741,8 +741,8 @@ void CCityHomes::AddCorner(uint16 uiHome)
 	SInt32Vec2		sFine;
 	int32			i;
 
-	psHome = mpcCity->mcRooms.GetHome(uiHome);
-	psRoom = mpcCity->mcRooms.GetRoom(psHome->uiFirstRoom);
+	psHome = mpcCity->GetRooms()->GetHome(uiHome);
+	psRoom = mpcCity->GetRooms()->GetRoom(psHome->uiFirstRoom);
 	psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor);
 	if (((psRoom->uiKind != RK_CornerShop) && (psRoom->uiKind != RK_NoodleBar)) || (mpcWays->GetRoomAt(MakeCityPlace(psDoor->sInside, 0)) != psHome->uiFirstRoom))
 	{
@@ -777,7 +777,7 @@ void CCityHomes::AddOutdoors(void)
 	muiOutdoors = (uint16)masAreas.NumElements();
 	AddArea(HA_Outdoors, CITY_NONE, CITY_NONE);
 	asThings.Init();
-	cSpots.Init(&mpcCity->mcGrid, mpcPaths);
+	cSpots.Init(mpcCity->GetGrid(), mpcPaths);
 	cSpots.Find(&asThings);
 	cSpots.Kill();
 	for (ui = 0; ui < asThings.NumElements(); ui++)
@@ -804,7 +804,7 @@ void CCityHomes::AddStalls(void)
 	size						ui;
 
 	asPlaces.Init();
-	cSpots.Init(&mpcCity->mcGrid, mpcPaths);
+	cSpots.Init(mpcCity->GetGrid(), mpcPaths);
 	cSpots.FindStalls(&asPlaces);
 	asPosts.Init();
 	for (ui = 0; ui < asPlaces.NumElements(); ui++)
@@ -860,9 +860,9 @@ uint16 CCityHomes::FindLotBy(SInt32Vec2 sCell)
 
 	uiNearest = CITY_NONE;
 	iNearest = INT32_MAX;
-	for (ui = 0; ui < mpcCity->mcRooms.NumLots(); ui++)
+	for (ui = 0; ui < mpcCity->GetRooms()->NumLots(); ui++)
 	{
-		psLot = mpcCity->mcRecords.GetLot(ui);
+		psLot = mpcCity->GetRecords()->GetLot(ui);
 		iFar = abs(sCell.x - psLot->uiDoorX) + abs(sCell.y - psLot->uiDoorY);
 		if ((iFar < iNearest) && mpcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
@@ -920,7 +920,7 @@ uint16 CCityHomes::FindToilet(SInt32Vec2 sCell)
 	iNearest = FOOT_FAR_NONE;
 	for (ui = 0; ui < masAreas.NumElements(); ui++)
 	{
-		psLot = mpcCity->mcRecords.GetLot(masAreas.Get(ui)->uiLot);
+		psLot = mpcCity->GetRecords()->GetLot(masAreas.Get(ui)->uiLot);
 		iFar = mpcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		bToilet = false;
 		for (uiSpot = masAreas.Get(ui)->uiFirstSpot; (iFar < iNearest) && !bToilet && (uiSpot < masAreas.Get(ui)->uiFirstSpot + masAreas.Get(ui)->uiSpots); uiSpot++)
@@ -959,7 +959,7 @@ SInt32Vec2 CCityHomes::GetShopDoor(uint16 uiShop)
 	{
 		return GetPlaceCell(masSpots.Get((size)psShop->uiFirstSpot)->sPlace);
 	}
-	return mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->mcRooms.GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
+	return mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->GetRooms()->GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
 }
 
 
@@ -1042,7 +1042,7 @@ uint8 CCityHomes::FindWorkKindOf(uint32 uiSpot)
 	{
 		return FindWorkKind(RK_None, HK_None, psSpot->uiProp);
 	}
-	return FindWorkKind(mpcCity->mcRooms.GetRoom(psSpot->uiRoom)->uiKind, GetHomeKindOf(psSpot->uiRoom), psSpot->uiProp);
+	return FindWorkKind(mpcCity->GetRooms()->GetRoom(psSpot->uiRoom)->uiKind, GetHomeKindOf(psSpot->uiRoom), psSpot->uiProp);
 }
 
 
@@ -1166,12 +1166,12 @@ void CCityHomes::AddMainFloor(void)
 	int32		iWorth;
 	int32		iBest;
 
-	psHome = mpcCity->mcRooms.GetHome(masAreas.Tail()->uiHome);
+	psHome = mpcCity->GetRooms()->GetHome(masAreas.Tail()->uiHome);
 	uiMain = CITY_NONE;
 	iBest = -1;
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		psRoom = mpcCity->mcRooms.GetRoom(ui);
+		psRoom = mpcCity->GetRooms()->GetRoom(ui);
 		iWorth = psRoom->uiCells;
 		switch (psRoom->uiKind)
 		{
@@ -1246,7 +1246,7 @@ void CCityHomes::FindShops(void)
 	uiNone = BEHAVIOUR_NONE;
 	uiUsed = 0;
 	abUsed.Init();
-	for (uiLot = 0; uiLot < mpcCity->mcRooms.NumLots(); uiLot++)
+	for (uiLot = 0; uiLot < mpcCity->GetRooms()->NumLots(); uiLot++)
 	{
 		abUsed.Add(&uiUsed);
 	}
@@ -1259,13 +1259,13 @@ void CCityHomes::FindShops(void)
 	{
 		if (*abUsed.Get(uiLot) != 0)
 		{
-			psLot = mpcCity->mcRecords.GetLot(uiLot);
+			psLot = mpcCity->GetRecords()->GetLot(uiLot);
 			sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
 			asDoors.Add(&sDoor);
 		}
 	}
 	uiDoor = 0;
-	for (uiLot = 0; uiLot < mpcCity->mcRooms.NumLots(); uiLot++)
+	for (uiLot = 0; uiLot < mpcCity->GetRooms()->NumLots(); uiLot++)
 	{
 		for (i = 0; i < SV_Num * SHOPS_NEAR; i++)
 		{
@@ -1346,8 +1346,8 @@ uint16 CCityHomes::GetAreaAt(SPlace sPlace)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	psRoom = mpcCity->mcRooms.GetRoom(uiRoom);
-	if ((psRoom->uiHome != CITY_NONE) && !IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
+	psRoom = mpcCity->GetRooms()->GetRoom(uiRoom);
+	if ((psRoom->uiHome != CITY_NONE) && !IsSleepersKind(mpcCity->GetRooms()->GetHome(psRoom->uiHome)->uiKind))
 	{
 		return GetAreaOf(psRoom->uiHome);
 	}

@@ -75,7 +75,7 @@ bool IsRoadWork(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 void TestStreetsFitted(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFootPaths	cPaths;
 	SCityProp*	psProp;
 	SInt32Vec2	sStep;
@@ -97,9 +97,9 @@ void TestStreetsFitted(void)
 	int32		x;
 	int32		y;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 192);
+	InitTestPaths(&cPaths, &cCity);
 	memset(aiProps, 0, sizeof(aiProps));
 	iPavement = 0;
 	iAlley = 0;
@@ -111,18 +111,18 @@ void TestStreetsFitted(void)
 	{
 		for (x = 0; x < 256; x++)
 		{
-			eGround = cMaker.mcLayout.GetGround(x, y);
+			eGround = cCity.GetLayout()->GetGround(x, y);
 			if (((eGround == CG_Pavement) || (eGround == CG_Alley)) && !cPaths.IsWalkable(x, y))
 			{
 				bWay = false;
 				for (i = 0; i < CS_Max; i++)
 				{
 					sStep = GetSideStep((ECitySide)i);
-					bWay = bWay || ((cMaker.mcLayout.GetGround(x + sStep.x, y + sStep.y) == eGround) && cPaths.IsWalkable(x + sStep.x, y + sStep.y));
+					bWay = bWay || ((cCity.GetLayout()->GetGround(x + sStep.x, y + sStep.y) == eGround) && cPaths.IsWalkable(x + sStep.x, y + sStep.y));
 				}
 				iBlocked += bWay ? 0 : 1;
 			}
-			for (uiProps = cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = cCity.GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				if (!IsBoxed(psProp->uiProp) || IsHung(psProp->uiProp) || (psProp->uiProp == PR_LampsAcross) || IsWire(psProp->uiProp))
 				{
@@ -137,10 +137,10 @@ void TestStreetsFitted(void)
 				{
 					iAway += ((uiTurn == CS_North) || (uiTurn == CS_West)) ? 0 : 1;
 				}
-				iCrossing += ((cMaker.mcLayout.GetCell(x, y)->uiMarks & LAYOUT_CROSSING) != 0) ? 1 : 0;
+				iCrossing += ((cCity.GetLayout()->GetCell(x, y)->uiMarks & LAYOUT_CROSSING) != 0) ? 1 : 0;
 				if ((eGround == CG_Arterial) || (eGround == CG_Street))
 				{
-					if (cMaker.mcGrid.GetPropPlace(x, y, psProp).z < cMaker.mcGrid.GetGroundHeight(x, y) + 2 * PATTERN_SIZE)	//And not on a bridge over it.
+					if (cCity.GetGrid()->GetPropPlace(x, y, psProp).z < cCity.GetGrid()->GetGroundHeight(x, y) + 2 * PATTERN_SIZE)	//And not on a bridge over it.
 					{
 						iStray += ((eGround == CG_Street) && IsRoadWork(psProp->uiProp)) ? 0 : 1;
 					}
@@ -149,11 +149,11 @@ void TestStreetsFitted(void)
 		}
 	}
 	iScooters = 0;
-	for (uiPlace = 0; uiPlace < cMaker.mcGrid.GetParking()->NumElements(); uiPlace++)
+	for (uiPlace = 0; uiPlace < cCity.GetGrid()->GetParking()->NumElements(); uiPlace++)
 	{
-		iScooters += (cMaker.mcGrid.GetParking()->Get(uiPlace)->uiKeptFor == VK_Scooter) ? 1 : 0;
+		iScooters += (cCity.GetGrid()->GetParking()->Get(uiPlace)->uiKeptFor == VK_Scooter) ? 1 : 0;
 	}
-	gcLogger.Info2("The streets have ", IntToString(aiProps[PR_CableTrench]), " trenches and ", IntToString(aiProps[PR_LadderHole]), " holes dug in them, and ", IntToString(iScooters), " of their ", IntToString((int32)cMaker.mcGrid.GetParking()->NumElements()), " places to park are for scooters", NULL);
+	gcLogger.Info2("The streets have ", IntToString(aiProps[PR_CableTrench]), " trenches and ", IntToString(aiProps[PR_LadderHole]), " holes dug in them, and ", IntToString(iScooters), " of their ", IntToString((int32)cCity.GetGrid()->GetParking()->NumElements()), " places to park are for scooters", NULL);
 	AssertInt(0, iBlocked);
 	AssertInt(0, iAway);
 	AssertInt(0, iCrossing);
@@ -181,7 +181,7 @@ void TestStreetsFitted(void)
 	AssertInt(aiProps[PR_WireFenceGate] * 4, aiProps[PR_WireFenceCorner]);
 	AssertInt(aiProps[PR_WireFenceGate] * 7, aiProps[PR_WireFence]);
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

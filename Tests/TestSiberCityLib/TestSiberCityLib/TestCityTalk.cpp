@@ -40,7 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // sit or stand.  The two always talk to each other, are near and awake, and look at each other if they've stopped in the street.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestTalking(CCityMaker* pcMaker)
+static void TestTalking(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -69,10 +69,10 @@ static void TestTalking(CCityMaker* pcMaker)
 	int32					iWentOn;	//and those of them who were on their way again then.
 	bool					bTalks;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, TALKS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60, TALKS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	InitFilled(&auiWas, pcPeople->NumWhos(), (uint8)0);
 	iStreet = 0;
 	iBeside = 0;
@@ -160,15 +160,15 @@ static void TestTalking(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityTalk(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	TestTalking(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	TestTalking(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

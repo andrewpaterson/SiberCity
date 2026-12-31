@@ -734,7 +734,7 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	{
 		cJob.Add((psPost->uiWage == 0) ? "Goes to the " : (bStreet ? "Works in the " : "Works at the "));
 	}
-	cJob.AddLink(bStreet ? "street" : gaszWorkplaces[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse], RL_Post, uiWho);
+	cJob.AddLink(bStreet ? "street" : gaszWorkplaces[pcPeople->GetParts()->pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse], RL_Post, uiWho);
 	iFrom = psPost->sHours.uiFrom;
 	iTo = psPost->sHours.uiTo;
 	iWage = psPost->uiWage;

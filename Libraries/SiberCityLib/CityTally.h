@@ -21,10 +21,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_TALLY_H__
 #define __CITY_TALLY_H__
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 
 
-void	TallyCity(CCityMaker* pcCity, CCityBehaviour* pcPeople);
+void	TallyCity(CCity* pcCity, CCityBehaviour* pcPeople);
 
 
 #endif // __CITY_TALLY_H__

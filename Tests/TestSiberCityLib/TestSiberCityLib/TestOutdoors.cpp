@@ -100,7 +100,7 @@ void TestPropDesigns(void)
 // All of what's out of doors is somewhere, and what floats is on water.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestOutdoorThings(CCityMaker* pcMaker)
+void TestOutdoorThings(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -117,19 +117,19 @@ void TestOutdoorThings(CCityMaker* pcMaker)
 	memset(aiProps, 0, sizeof(aiProps));
 	iDry = 0;
 	iWet = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			bWater = IsCanalWater(&pcMaker->mcLayout, x, y);
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			bWater = IsCanalWater(pcCity->GetLayout(), x, y);
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				aiProps[psProp->uiProp]++;
 				if ((psProp->uiProp >= PR_LampPost2) && (psProp->uiProp <= PR_BarrelTable))
 				{
 					bFloats = ((psProp->uiProp >= PR_RowingBoat) && (psProp->uiProp < PR_MooringPost)) || ((psProp->uiProp >= PR_LockGate) && (psProp->uiProp < PR_SteelPipes));
 					iDry += (bFloats && !bWater) ? 1 : 0;
-					iWet += (!bFloats && bWater && (pcMaker->mcGrid.GetPropPlace(x, y, psProp).z < pcMaker->mcGrid.GetGroundHeight(x, y) + 2 * PATTERN_SIZE)) ? 1 : 0;	//A bridge may be over it.
+					iWet += (!bFloats && bWater && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z < pcCity->GetGrid()->GetGroundHeight(x, y) + 2 * PATTERN_SIZE)) ? 1 : 0;	//A bridge may be over it.
 				}
 			}
 		}
@@ -155,7 +155,7 @@ void TestOutdoorThings(CCityMaker* pcMaker)
 // Nothing's in the way of trains and vehicles, up to the height of those.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestLinesAreClear(CCityMaker* pcMaker)
+void TestLinesAreClear(CCity* pcCity)
 {
 	SLayoutLine*	psLine;
 	SInt32Vec2		sFine;
@@ -172,9 +172,9 @@ void TestLinesAreClear(CCityMaker* pcMaker)
 
 	iBlocked = 0;
 	iLines = 0;
-	for (ui = 0; ui < pcMaker->mcLayout.GetLines()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLines()->NumElements(); ui++)
 	{
-		psLine = pcMaker->mcLayout.GetLines()->Get(ui);
+		psLine = pcCity->GetLayout()->GetLines()->Get(ui);
 		if (psLine->eKind == LK_Canal)
 		{
 			continue;
@@ -192,7 +192,7 @@ void TestLinesAreClear(CCityMaker* pcMaker)
 				sFine.y = psLine->cRect.GetTop() * PATTERN_SIZE + (psLine->bAlongX ? iFirst + iAcross : iAlong);
 				for (z = 3; z < VEHICLE_TOP; z++)
 				{
-					iBlocked += (pcMaker->mcGrid.GetPropKind(sFine.x, sFine.y, iBase + z) != FK_Air) ? 1 : 0;
+					iBlocked += (pcCity->GetGrid()->GetPropKind(sFine.x, sFine.y, iBase + z) != FK_Air) ? 1 : 0;
 				}
 			}
 		}
@@ -207,7 +207,7 @@ void TestLinesAreClear(CCityMaker* pcMaker)
 // Every park of any size has trees and what else grows.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestParksAreGreen(CCityMaker* pcMaker)
+void TestParksAreGreen(CCity* pcCity)
 {
 	SLayoutLot*	psLot;
 	SCityProp*	psProp;
@@ -221,9 +221,9 @@ void TestParksAreGreen(CCityMaker* pcMaker)
 
 	iParks = 0;
 	iBare = 0;
-	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
 		if ((psLot->eUse != LU_Park) || (psLot->cRect.GetWidth() < 12) || (psLot->cRect.GetHeight() < 12))
 		{
 			continue;
@@ -233,7 +233,7 @@ void TestParksAreGreen(CCityMaker* pcMaker)
 		{
 			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 			{
-				for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 				{
 					iPlants += ((psProp->uiProp >= PR_PlaneLush) && (psProp->uiProp < PR_RugStripes)) ? 1 : 0;
 				}
@@ -252,7 +252,7 @@ void TestParksAreGreen(CCityMaker* pcMaker)
 // None's on earth, which is shown as a broken concrete floor in places.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestTreesHaveGrass(CCityMaker* pcMaker)
+void TestTreesHaveGrass(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -265,19 +265,19 @@ void TestTreesHaveGrass(CCityMaker* pcMaker)
 
 	iGrass = 0;
 	iEarth = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				if ((psProp->uiProp < PR_PlaneLush) || (psProp->uiProp > PR_SaplingDead))
 				{
 					continue;
 				}
-				for (z = pcMaker->mcGrid.GetGroundHeight(x, y) + 1; z > 0; z--)
+				for (z = pcCity->GetGrid()->GetGroundHeight(x, y) + 1; z > 0; z--)
 				{
-					uiKind = pcMaker->mcGrid.GetPatternKind(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, z);
+					uiKind = pcCity->GetGrid()->GetPatternKind(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, z);
 					if (uiKind != FK_Air)
 					{
 						iGrass += ((uiKind == FK_Grass) || (uiKind == FK_PatchyGrass) || (uiKind == FK_DryGrass)) ? 1 : 0;
@@ -298,7 +298,7 @@ void TestTreesHaveGrass(CCityMaker* pcMaker)
 // Some parks have a court that's lower, and it can be walked down to.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestSunkenParks(CCityMaker* pcMaker)
+void TestSunkenParks(CCity* pcCity)
 {
 	SLayoutLot*	psLot;
 	size		ui;
@@ -311,13 +311,13 @@ void TestSunkenParks(CCityMaker* pcMaker)
 
 	iSunken = 0;
 	iSteep = 0;
-	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
 		x = psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2;
 		y = psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2;
-		iOwn = pcMaker->mcGrid.GetGroundHeight(psLot->cRect.GetLeft(), psLot->cRect.GetTop());
-		iLow = pcMaker->mcGrid.GetGroundHeight(x, y);
+		iOwn = pcCity->GetGrid()->GetGroundHeight(psLot->cRect.GetLeft(), psLot->cRect.GetTop());
+		iLow = pcCity->GetGrid()->GetGroundHeight(x, y);
 		if ((psLot->eUse != LU_Park) || (iLow != iOwn - 6))
 		{
 			continue;
@@ -325,7 +325,7 @@ void TestSunkenParks(CCityMaker* pcMaker)
 		iSunken++;
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight() - 1; x++)
 		{
-			iSteep += (abs(pcMaker->mcGrid.GetGroundHeight(x + 1, y) - pcMaker->mcGrid.GetGroundHeight(x, y)) > 2) ? 1 : 0;
+			iSteep += (abs(pcCity->GetGrid()->GetGroundHeight(x + 1, y) - pcCity->GetGrid()->GetGroundHeight(x, y)) > 2) ? 1 : 0;
 		}
 	}
 	AssertTrue(iSunken > 0);
@@ -338,7 +338,7 @@ void TestSunkenParks(CCityMaker* pcMaker)
 // Weeds, shrubs and saplings have ground to grow out of: where it's paved, only weeds do, and the paving's broken under them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPlantsHaveGround(CCityMaker* pcMaker)
+static void TestPlantsHaveGround(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -353,19 +353,19 @@ static void TestPlantsHaveGround(CCityMaker* pcMaker)
 	iPlants = 0;
 	iBroken = 0;
 	iWrong = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
 			bBroken = false;
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				uiProp = GetPlainProp(psProp->uiProp);
 				bBroken = bBroken || (uiProp == PR_BrokenPaving);
 				if (IsRooted(uiProp))
 				{
 					iPlants++;
-					if (IsHardGround(pcMaker->mcGrid.GetGroundKind(x, y)))
+					if (IsHardGround(pcCity->GetGrid()->GetGroundKind(x, y)))
 					{
 						iBroken += bBroken ? 1 : 0;
 						iWrong += (bBroken && (uiProp == PR_Weeds)) ? 0 : 1;
@@ -386,7 +386,7 @@ static void TestPlantsHaveGround(CCityMaker* pcMaker)
 // A bank up from paving to paving is concrete.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPavedBanks(CCityMaker* pcMaker)
+static void TestPavedBanks(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	SInt32Vec2	sStep;
@@ -409,11 +409,11 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 	iConcrete = 0;
 	iOthers = 0;
 	iWrong = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				if ((psProp->uiProp >= PR_BankGrass2) && (psProp->uiProp <= PR_BankPath8))
 				{
@@ -421,10 +421,10 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 					sStep = GetSideStep((ECitySide)uiTurn);
 					sBefore = GetSideStep(GetSideBefore(uiTurn));
 					iShape = (psProp->uiProp < PR_BankSteps2) ? (psProp->uiProp - PR_BankGrass2) / 4 % 4 : 0;
-					bHard = IsHardGround(pcMaker->mcGrid.GetGroundKind(x, y));
-					bHard = bHard && ((iShape == 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x, y + sStep.y)));
-					bHard = bHard && ((iShape != 2) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sBefore.x, y + sBefore.y)));
-					bHard = bHard && ((iShape != 1) || IsHardGround(pcMaker->mcGrid.GetGroundKind(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y)));
+					bHard = IsHardGround(pcCity->GetGrid()->GetGroundKind(x, y));
+					bHard = bHard && ((iShape == 1) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sStep.x, y + sStep.y)));
+					bHard = bHard && ((iShape != 2) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sBefore.x, y + sBefore.y)));
+					bHard = bHard && ((iShape != 1) || IsHardGround(pcCity->GetGrid()->GetGroundKind(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y)));
 					iWay = (psProp->uiProp >= PR_BankSteps2) ? (psProp->uiProp - PR_BankSteps2) % 3 : 2;
 					iBehind += ((iWay != 2) && (uiTurn != CS_North) && (uiTurn != CS_West)) ? 1 : 0;
 					iSteps += (iWay == 1) ? 1 : 0;
@@ -456,23 +456,23 @@ static void TestPavedBanks(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
 	TestPlantHealth();
 	TestPropDesigns();
-	cMaker.Init();
-	cMaker.Make(2);
-	TestOutdoorThings(&cMaker);
-	TestLinesAreClear(&cMaker);
-	TestParksAreGreen(&cMaker);
-	TestTreesHaveGrass(&cMaker);
-	TestSunkenParks(&cMaker);
-	TestPlantsHaveGround(&cMaker);
-	TestPavedBanks(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2);
+	TestOutdoorThings(&cCity);
+	TestLinesAreClear(&cCity);
+	TestParksAreGreen(&cCity);
+	TestTreesHaveGrass(&cCity);
+	TestSunkenParks(&cCity);
+	TestPlantsHaveGround(&cCity);
+	TestPavedBanks(&cCity);
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

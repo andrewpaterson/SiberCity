@@ -134,7 +134,7 @@ static bool IsWithinItself(CFootPaths* pcPaths, int32 iCell)
 //////////////////////////////////////////////////////////////////////////
 static void TestPathsJoined(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFootPaths	cPaths;
 	size		uiDropped;
 	int32		iBefore;
@@ -142,10 +142,10 @@ static void TestPathsJoined(void)
 	int32		iWrong;
 	int32		i;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	cPaths.Make(cCity.GetLayout(), cCity.GetGrid());
 	iBefore = CountWalkable(&cPaths);
 	iWrong = 0;
 	for (i = 0; i < TEST_CITY_WIDTH * TEST_CITY_DEPTH; i++)
@@ -169,7 +169,7 @@ static void TestPathsJoined(void)
 	}
 	AssertSize((size)iAfter, cPaths.Reach(SInt32Vec2(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH)));	//They're all one part now.
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -338,7 +338,7 @@ static int32 GetWayFar(CTestSteps* pcPaths, CArrayTemplate<SInt32Vec2>* pasWay)
 void TestFootPathsWays(void)
 {
 	static const int32			aaiFrom[][2] = {{0, 0}, {63, 40}, {127, 95}};
-	CCityMaker					cMaker;
+	CCity						cCity;
 	CTestSteps					cPaths;
 	CArrayTemplate<int32>		aiSteps;
 	CArrayTemplate<int32>		aiFar;
@@ -354,9 +354,9 @@ void TestFootPathsWays(void)
 	int32						iCuts;
 	int32						iCell;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	InitTestPaths(&cPaths, &cCity);
 	AssertInt(0, CountStepsOff(&cPaths));
 	cPaths.DropCutOff();
 	AssertInt(0, CountStepsOff(&cPaths));
@@ -414,7 +414,7 @@ void TestFootPathsWays(void)
 	AssertTrue(iCuts > 500);
 	asWay.Kill();
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -426,7 +426,7 @@ void TestFootPathsWays(void)
 //////////////////////////////////////////////////////////////////////////
 void TestFootPathsSpots(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFootPaths	cPaths;
 	SInt32Vec2	sCell;
 	SInt32Vec2	sKeep;
@@ -440,9 +440,9 @@ void TestFootPathsSpots(void)
 	int32		z;
 	int32		iFeet;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	InitTestPaths(&cPaths, &cCity);
 	iOutside = 0;
 	iIn = 0;
 	iFloating = 0;
@@ -464,9 +464,9 @@ void TestFootPathsSpots(void)
 			iFeet = (sSpot.z + WALK_UNITS / 2) / WALK_UNITS;
 			for (z = 1; z < PERSON_HEIGHT; z++)
 			{
-				iIn += IsFineKindSolid(cMaker.mcGrid.GetKind(x, y, iFeet + z)) ? 1 : 0;
+				iIn += IsFineKindSolid(cCity.GetGrid()->GetKind(x, y, iFeet + z)) ? 1 : 0;
 			}
-			iFloating += (IsFineKindSolid(cMaker.mcGrid.GetKind(x, y, iFeet - 1)) || IsFineKindSolid(cMaker.mcGrid.GetKind(x, y, iFeet - 2))) ? 0 : 1;
+			iFloating += (IsFineKindSolid(cCity.GetGrid()->GetKind(x, y, iFeet - 1)) || IsFineKindSolid(cCity.GetGrid()->GetKind(x, y, iFeet - 2))) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iOutside);
@@ -474,7 +474,7 @@ void TestFootPathsSpots(void)
 	AssertInt(0, iFloating);
 	AssertTrue(iMoved > 0);
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -486,7 +486,7 @@ void TestFootPathsSpots(void)
 //////////////////////////////////////////////////////////////////////////
 void TestSimulationDay(void)
 {
-	CCityMaker					cMaker;
+	CCity						cCity;
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
 	CCityWalkers*				pcWalkers;
@@ -509,9 +509,9 @@ void TestSimulationDay(void)
 	int32						iWell;
 	int32						iAges;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, TEST_CITY_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 0, TEST_CITY_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	AssertTrue((pcPeople->NumWhos() > TEST_CITY_PEOPLE * 7 / 10) && (pcPeople->NumWhos() <= TEST_CITY_PEOPLE));
@@ -586,7 +586,7 @@ void TestSimulationDay(void)
 	auiDone.Kill();
 	asBefore.Kill();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -597,7 +597,7 @@ void TestSimulationDay(void)
 //////////////////////////////////////////////////////////////////////////
 void TestSimulationSame(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	apSimulations[2];
 	CCityBehaviour*			pcFirst;
 	CCityBehaviour*			pcSecond;
@@ -608,11 +608,11 @@ void TestSimulationSame(void)
 	int32					i;
 	int32					iDifferent;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	for (i = 0; i < 2; i++)
 	{
-		apSimulations[i] = OPMalloc<CCitySimulation>(&cMaker, 8 * 60 + 5, TEST_CITY_PEOPLE);
+		apSimulations[i] = OPMalloc<CCitySimulation>(&cCity, 8 * 60 + 5, TEST_CITY_PEOPLE);
 	}
 	szTime.Init();
 	apSimulations[0]->AppendTime(&szTime);
@@ -642,7 +642,7 @@ void TestSimulationSame(void)
 	AssertInt(9 * 60 + 20, apSimulations[0]->GetMinute());
 	apSimulations[1] = NULL;
 	apSimulations[0] = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -989,7 +989,7 @@ static int32 CountWorn(CPeoplePictures* pcPictures, SPersonShown* psShown, SPers
 // on it.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAreaMovers* pcMovers, Ptr<CCityArea> pArea, int32 iMinute)
+static int32 TestPreviewOn(CCity* pcCity, CPeoplePictures* pcPictures, CAreaMovers* pcMovers, Ptr<CCityArea> pArea, int32 iMinute)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -1012,11 +1012,11 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 	SPersonWear				sKept;
 
 	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 1500, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 1500, 0);
 	iBehind = 0;
 	iCovered = 0;
 	pcPeople = pSimulation->GetBehaviour();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	memset(abKinds, 0, sizeof(abKinds));
 	iOn = 0;
 	iInside = 0;
@@ -1038,7 +1038,7 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 		if (CountInPreview(pcMovers, pImage, pArea, &pSimulation, uiWho) < (int32)psPicture->cColours.NumDrawn() + 60)
 		{
 			iAlone++;
-			gcLogger.Info2("Alone on a ", pcMaker->mcGrid.GetPropTable()->Get(sShown.uiOn)->szName, NULL);
+			gcLogger.Info2("Alone on a ", pcCity->GetGrid()->GetPropTable()->Get(sShown.uiOn)->szName, NULL);
 		}
 
 		//They're seen, whatever they're on, if the colours of what they wear are.
@@ -1059,7 +1059,7 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 		if (iSeen < 40)
 		{
 			iUnseen++;
-			gcLogger.Info2("Unseen on a ", pcMaker->mcGrid.GetPropTable()->Get(sShown.uiOn)->szName, NULL);
+			gcLogger.Info2("Unseen on a ", pcCity->GetGrid()->GetPropTable()->Get(sShown.uiOn)->szName, NULL);
 		}
 		if (IsBehindChairsBack(&sShown))
 		{
@@ -1086,28 +1086,28 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 //////////////////////////////////////////////////////////////////////////
 static void TestPreviewsOn(void)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	CPeoplePictures		cPictures;
 	CAreaMovers			cMovers;
 	Ptr<CCityArea>		pArea;
 
-	cMaker.Init();
-	cMaker.Make(2, 160, 160);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 2, 160, 160);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cPictures.Init(NULL);
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 160, 160);
 	pArea->Show(SInt32Vec2(80, 80), 40);
-	AssertTrue(TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 2 * 60) > 0);
-	TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 13 * 60);
+	AssertTrue(TestPreviewOn(&cCity, &cPictures, &cMovers, pArea, 2 * 60) > 0);
+	TestPreviewOn(&cCity, &cPictures, &cMovers, pArea, 13 * 60);
 	gcObjects.EnableValidation();
 	pArea = NULL;
 	cMovers.Kill();
 	cPictures.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -1120,7 +1120,7 @@ static void TestPreviewsOn(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAreaMovers(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -1146,15 +1146,15 @@ void TestAreaMovers(void)
 	int32					iTried;
 	size					uiOthers;
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	InitTestPaths(&cPaths, &cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, 40, 0);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	InitTestPaths(&cPaths, &cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 0, 40, 0);
 	pcPeople = pSimulation->GetBehaviour();
-	ClearParked(&cMaker, pcPeople->GetVehicles());
+	ClearParked(&cCity, pcPeople->GetVehicles());
 	AssertTrue(pcPeople->NumWhos() > 0);
-	sNowhere = GetInsideOf(cMaker.mcRecords.GetLot(0));
+	sNowhere = GetInsideOf(cCity.GetRecords()->GetLot(0));
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		pcPeople->GetWalkers()->Stop(uiWho);
@@ -1169,12 +1169,12 @@ void TestAreaMovers(void)
 	}
 	psPerson = pcPeople->GetWalkers()->Get(0);
 	cPictures.Init(NULL);
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	cMovers.SetFlames(false);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 160, 160);
 	sKeep.Init(4, 4);
 
 	//Nobody's out.
@@ -1238,15 +1238,15 @@ void TestAreaMovers(void)
 
 	//In the middle of the buildings.
 	iInside = 0;
-	for (ui = 0; ui < cMaker.mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < cCity.GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = cMaker.mcLayout.GetLots()->Get(ui);
+		psLot = cCity.GetLayout()->GetLots()->Get(ui);
 		sCell.Init((psLot->cRect.msTopLeft.x + psLot->cRect.msBottomRight.x) / 2, (psLot->cRect.msTopLeft.y + psLot->cRect.msBottomRight.y) / 2);
-		if (cMaker.mcGrid.GetLevels(sCell.x, sCell.y) > cMaker.mcGrid.GetGroundLevel(sCell.x, sCell.y) + 6)
+		if (cCity.GetGrid()->GetLevels(sCell.x, sCell.y) > cCity.GetGrid()->GetGroundLevel(sCell.x, sCell.y) + 6)
 		{
 			pArea->Show(sCell, 40);
 			KeepColours(pArea->GetImage(), &auiBefore);
-			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cMaker.mcGrid.GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
+			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cCity.GetGrid()->GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
 			DrawMovers(pArea, &cMovers, &pSimulation);
 			AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 			auiBefore.Kill();
@@ -1264,7 +1264,7 @@ void TestAreaMovers(void)
 	pSimulation = NULL;
 	cPaths.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

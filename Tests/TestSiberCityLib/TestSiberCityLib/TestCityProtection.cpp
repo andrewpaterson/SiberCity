@@ -1,6 +1,7 @@
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -69,7 +70,7 @@ static void CheckSmashed(CCityBehaviour* pcPeople, uint16 uiShop, bool bSmashed)
 
 	AssertTrue(pcPeople->GetProtection()->IsShopSmashed(uiShop) == bSmashed);
 	pcThings = pcPeople->GetHomeThings();
-	pcRooms = &pcPeople->GetParts()->pcCity->mcRooms;
+	pcRooms = pcPeople->GetParts()->pcCity->GetRooms();
 	iWrong = 0;
 	for (ui = 0; ui < pcThings->NumCounters(); ui++)
 	{
@@ -175,7 +176,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 // They go round by themselves, only to shops on their own streets, and no child's ever along.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestRounds(CCityMaker* pcMaker)
+static void TestRounds(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -188,7 +189,7 @@ static void TestRounds(CCityMaker* pcMaker)
 	int32					iPaid;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 10 * 60, PROTECTION_TEST_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 10 * 60, PROTECTION_TEST_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	iWrong = 0;
 	for (iMinute = 0; iMinute < 9 * 60; iMinute++)
@@ -219,7 +220,7 @@ static void TestRounds(CCityMaker* pcMaker)
 	AssertTrue(iPaid * 2 > iShops);
 	pSimulation = NULL;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 13 * 60, PROTECTION_TEST_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 13 * 60, PROTECTION_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestRefuses(pSimulation->GetBehaviour());
 	pSimulation = NULL;
@@ -233,15 +234,15 @@ static void TestRounds(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityProtection(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192);
-	TestRounds(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192);
+	TestRounds(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

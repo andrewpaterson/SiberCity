@@ -58,7 +58,7 @@ struct STrainStop
 class CCityRailway
 {
 protected:
-	CCityMaker*						mpcCity;
+	CCity*							mpcCity;
 	SLayoutLine*					mpsLine;		//NULL if the city has no railway, and then no trains.
 	CRandom							mcRandom;
 	CArrayTemplate<SCityTrain>		masTrains;
@@ -70,7 +70,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, int32 iMinute = 12 * 60);
+	void		Make(CCity* pcCity, int32 iMinute = 12 * 60);
 	void		SetMinute(int32 iMinute);
 	void		Tick(void);
 

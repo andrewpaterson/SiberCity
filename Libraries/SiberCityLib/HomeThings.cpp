@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "CityHomes.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "HomeThings.h"
 #include "Props.h"
 
@@ -82,7 +82,7 @@ void CHomeThings::Kill(void)
 // A place to sleep among others has nothing in it that's whoever sleeps there's, but for what they keep to themselves.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
+void CHomeThings::Make(CCity* pcCity, CCityHomes* pcHomes)
 {
 	SHomeArea*	psArea;
 	uint64		uiHas;
@@ -131,12 +131,12 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich)
+void CHomeThings::AddHome(CCity* pcCity, uint16 uiHome, EHomeThings eWhich)
 {
 	SCityHome*	psHome;
 	size		ui;
 
-	psHome = pcCity->mcRooms.GetHome(uiHome);
+	psHome = pcCity->GetRooms()->GetHome(uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
 		AddRoom(pcCity, (uint16)ui, eWhich);
@@ -149,7 +149,7 @@ void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, EHomeThings eWhich)
 // Either what's kept there, or the machines and counters there that look different once they're broken, or a shrine's wall of lights.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich)
+void CHomeThings::AddRoom(CCity* pcCity, uint16 uiRoom, EHomeThings eWhich)
 {
 	SHomeThing	sThing;
 	SCityRoom*	psRoom;
@@ -160,18 +160,18 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, EHomeThings eWhich)
 	int32		x;
 	int32		y;
 
-	psRoom = pcCity->mcRooms.GetRoom(uiRoom);
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
 	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
 	{
 		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
 		{
-			psCell = pcCity->mcRooms.GetCell(x, y, psRoom->uiStorey);
+			psCell = pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey);
 			if ((psCell == NULL) || (psCell->uiRoom != uiRoom))
 			{
 				continue;
 			}
-			iLevel = pcCity->mcGrid.GetStoreyLevel(x, y, psRoom->uiStorey);
-			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			iLevel = pcCity->GetGrid()->GetStoreyLevel(x, y, psRoom->uiStorey);
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				sThing.psProp = psProp;
 				sThing.sCell.Init(x, y);

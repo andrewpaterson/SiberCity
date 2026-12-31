@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/AreaSways.h"
+#include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
 
@@ -45,7 +46,7 @@ public:
 class CHangingFixture
 {
 public:
-	CCityMaker		mcMaker;
+	CCity			mcCity;
 	CPictureStore	mcStore;
 	CSwayView		mcView;
 	CDepthPicture	mcDepths;
@@ -72,9 +73,9 @@ SFloat32Vec2 CSteadyWind::GetWind(SInt32Vec3 sPlace, int64 iMilliseconds) { retu
 //////////////////////////////////////////////////////////////////////////
 void CHangingFixture::Init(int32 iWide)
 {
-	mcMaker.Init();
-	mcMaker.Make(1, iWide, iWide, CITY_RELIEF);
-	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, TEST_PICTURES);
+	mcCity.Init();
+	MakeCity(&mcCity, 1, iWide, iWide, CITY_RELIEF);
+	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), TEST_PICTURES);
 }
 
 
@@ -85,7 +86,7 @@ void CHangingFixture::Init(int32 iWide)
 void CHangingFixture::Kill(void)
 {
 	mcStore.Kill();
-	mcMaker.Kill();
+	mcCity.Kill();
 }
 
 
@@ -105,7 +106,7 @@ bool CHangingFixture::Cut(uint16 uiProp, uint8 uiTurn)
 	{
 		return false;
 	}
-	msHome = mcMaker.mcGrid.GetPropTable()->Get(uiProp)->asHomes[uiTurn];
+	msHome = mcCity.GetGrid()->GetPropTable()->Get(uiProp)->asHomes[uiTurn];
 	mcDepths.Init();
 	mcStore.GetPropPictures()->DrawDepths(&mcDepths, uiPicture);
 	cCutter.Cut(&mcView, mpsPicture, &mcDepths, msHome);
@@ -443,16 +444,16 @@ static void TestHangingOnRoof(CHangingFixture* pcFixture)
 	size					ui;
 	size					uiCorner;
 
-	sPlace = FindOnRoof(&pcFixture->mcMaker.mcGrid);
+	sPlace = FindOnRoof(pcFixture->mcCity.GetGrid());
 	AssertTrue(sPlace.x != 0);
 	iUp = sPlace.z * LEVEL_HEIGHT / (CELL_HALF_HEIGHT * 2);
 	sMiddle.Init(sPlace.x - iUp, sPlace.y - iUp);
-	pSimulation = OPMalloc<CCitySimulation>(&pcFixture->mcMaker, 840);
-	pArea = OTMalloc<CCityArea>(&pcFixture->mcMaker.mcGrid, &pcFixture->mcStore, HANGS_AREA_WIDE, HANGS_AREA_HIGH);
+	pSimulation = OPMalloc<CCitySimulation>(&pcFixture->mcCity, 840);
+	pArea = OTMalloc<CCityArea>(pcFixture->mcCity.GetGrid(), &pcFixture->mcStore, HANGS_AREA_WIDE, HANGS_AREA_HIGH);
 	pArea->Choose(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	cSways.Init(&pcFixture->mcMaker.mcGrid, &pcFixture->mcStore, TEST_PICTURES);
+	cSways.Init(pcFixture->mcCity.GetGrid(), &pcFixture->mcStore, TEST_PICTURES);
 	cSways.Find(pArea, NULL);
-	cAir.Init(&pcFixture->mcMaker.mcGrid, false);
+	cAir.Init(pcFixture->mcCity.GetGrid(), false);
 	for (iTime = 0; iTime <= 5000; iTime += 50)
 	{
 		cAir.MoveTo(iTime, sMiddle, pSimulation->GetTraffic());

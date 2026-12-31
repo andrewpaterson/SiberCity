@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityRegulars.h"
 #include "SiberCityLib/CityRides.h"
 #include "SiberCityLib/PersonCard.h"
@@ -201,7 +202,7 @@ static void TestDozers(CCitySimulation* pcSimulation)
 // Somebody who has no work and little money sings where there's room for it, one at each place, and is given something by those who go by.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBuskers(CCityMaker* pcMaker)
+static void TestBuskers(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -217,7 +218,7 @@ static void TestBuskers(CCityMaker* pcMaker)
 	int32					iHad;
 	size					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	pcBuskers = pcPeople->GetBuskers();
 	AssertTrue(pcBuskers->NumPitches() > 1);
@@ -290,21 +291,21 @@ static void TestBuskers(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestLifeOnBoard(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
 	TestRegularsMeet();
-	cMaker.Init();
-	cMaker.Make(1);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 7 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 7 * 60);
 	TestRegularsKnow(pSimulation->GetBehaviour());
 	TestDozers(&pSimulation);
 	pSimulation = NULL;
-	TestBuskers(&cMaker);
-	cMaker.Kill();
+	TestBuskers(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

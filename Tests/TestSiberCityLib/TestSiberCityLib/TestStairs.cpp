@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -86,7 +87,7 @@ static bool IsSideRailed(CCityGrid* pcGrid, SRoomCore* psCore, int32 iSide, int3
 // the hole it comes up in, that has a railing at its far end too where no flight goes on up.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStairsRailed(CCityMaker* pcMaker)
+static void TestStairsRailed(CCity* pcCity)
 {
 	SRoomCore*	psCore;
 	SInt32Vec2	sUp;
@@ -104,28 +105,28 @@ static void TestStairsRailed(CCityMaker* pcMaker)
 	iFlights = 0;
 	iTowards = 0;
 	iOpen = 0;
-	for (ui = 0; ui < pcMaker->mcRooms.NumCores(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumCores(); ui++)
 	{
-		psCore = pcMaker->mcRooms.GetCore(ui);
+		psCore = pcCity->GetRooms()->GetCore(ui);
 		sUp = GetSideStep(GetOppositeSide(psCore->eStairSide));
 		iTowards += ((sUp.x > 0) || (sUp.y > 0)) ? 1 : 0;
 		for (iStorey = 0; !psCore->bGlass && (iStorey < psCore->iStoreys); iStorey++)
 		{
 			iFlights++;
-			iFloor = pcMaker->mcGrid.GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
+			iFloor = pcCity->GetGrid()->GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
 			for (i = 0; i < 2 * PATTERN_SIZE; i++)
 			{
 				for (iSide = 0; iSide < 2; iSide++)
 				{
-					iOpen += ((iStorey < psCore->iStoreys - 1) && !IsSideRailed(&pcMaker->mcGrid, psCore, iSide, i, iFloor + i)) ? 1 : 0;
-					iOpen += ((iStorey == psCore->iStoreys - 1) && (iStorey > 0) && !IsSideRailed(&pcMaker->mcGrid, psCore, iSide, i, iFloor)) ? 1 : 0;
+					iOpen += ((iStorey < psCore->iStoreys - 1) && !IsSideRailed(pcCity->GetGrid(), psCore, iSide, i, iFloor + i)) ? 1 : 0;
+					iOpen += ((iStorey == psCore->iStoreys - 1) && (iStorey > 0) && !IsSideRailed(pcCity->GetGrid(), psCore, iSide, i, iFloor)) ? 1 : 0;
 				}
 			}
 			for (i = 0; (iStorey == psCore->iStoreys - 1) && (iStorey > 0) && (i < PATTERN_SIZE); i++)
 			{
 				x = psCore->sStair.x * PATTERN_SIZE + ((sUp.x != 0) ? PATTERN_SIZE - 1 : i);
 				y = psCore->sStair.y * PATTERN_SIZE + ((sUp.y != 0) ? PATTERN_SIZE - 1 : i);
-				iOpen += IsRail(&pcMaker->mcGrid, x, y, iFloor) ? 0 : 1;
+				iOpen += IsRail(pcCity->GetGrid(), x, y, iFloor) ? 0 : 1;
 			}
 		}
 	}
@@ -141,7 +142,7 @@ static void TestStairsRailed(CCityMaker* pcMaker)
 // only when they're off it at the top.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStairsClimbed(CCityMaker* pcMaker)
+static void TestStairsClimbed(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<int16>	aiStoreys;		//Each person's flight goes up from this one, or they're on none and it's -1.
@@ -157,11 +158,11 @@ static void TestStairsClimbed(CCityMaker* pcMaker)
 	int32					iElsewhere;
 	int32					iOff;			//Too high or too low to be on it.
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_STAIR_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_STAIR_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	InitFilled(&aiStoreys, pcPeople->NumWhos(), (int16)-1);
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), pcMaker->mcGrid.GetWidth());
+	pcPeople->SetShown(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), pcCity->GetGrid()->GetWidth());
 	iUp = 0;
 	iDown = 0;
 	iUnseen = 0;
@@ -189,7 +190,7 @@ static void TestStairsClimbed(CCityMaker* pcMaker)
 			}
 			iElsewhere += ((*aiStoreys.Get(uiWho) >= 0) && (sShown.iStorey != *aiStoreys.Get(uiWho))) ? 1 : 0;
 			*aiStoreys.Get(uiWho) = (int16)sShown.iStorey;
-			iFloor = pcMaker->mcGrid.GetStoreyHeight(sShown.sPlace.x / TRAFFIC_CELL, sShown.sPlace.y / TRAFFIC_CELL, sShown.iStorey) + PROP_FOOT;
+			iFloor = pcCity->GetGrid()->GetStoreyHeight(sShown.sPlace.x / TRAFFIC_CELL, sShown.sPlace.y / TRAFFIC_CELL, sShown.iStorey) + PROP_FOOT;
 			iOff += ((sShown.sPlace.z < iFloor * WALK_UNITS) || (sShown.sPlace.z > (iFloor + LEVELS_IN_STOREY * PATTERN_SIZE) * WALK_UNITS)) ? 1 : 0;
 		}
 	}
@@ -209,7 +210,7 @@ static void TestStairsClimbed(CCityMaker* pcMaker)
 // Whoever has got there by the time that another part of the city is shown is on the storey that they went to, and on no stair.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStairsArrived(CCityMaker* pcMaker)
+static void TestStairsArrived(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityWalkers*			pcWalkers;
@@ -219,7 +220,7 @@ static void TestStairsArrived(CCityMaker* pcMaker)
 	int32					iThere;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_STAIR_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_STAIR_PEOPLE);
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	iThere = 0;
 	iWrong = 0;
@@ -228,7 +229,7 @@ static void TestStairsArrived(CCityMaker* pcMaker)
 		pSimulation->Tick();
 		if (iTick % TEST_STAIR_SHOWN_TICKS == 0)
 		{
-			pSimulation->GetBehaviour()->SetShown(SInt32Vec2(iTick * 7 % pcMaker->mcGrid.GetWidth(), iTick * 11 % pcMaker->mcGrid.GetDepth()), TEST_STAIR_SHOWN_FAR);
+			pSimulation->GetBehaviour()->SetShown(SInt32Vec2(iTick * 7 % pcCity->GetGrid()->GetWidth(), iTick * 11 % pcCity->GetGrid()->GetDepth()), TEST_STAIR_SHOWN_FAR);
 			for (uiWho = 0; uiWho < pSimulation->GetBehaviour()->NumWhos(); uiWho++)
 			{
 				psWalker = pcWalkers->Get(uiWho);
@@ -254,17 +255,17 @@ static void TestStairsArrived(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestStairs(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1, 256, 256);
-	TestStairsRailed(&cMaker);
-	TestStairsClimbed(&cMaker);
-	TestStairsArrived(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	TestStairsRailed(&cCity);
+	TestStairsClimbed(&cCity);
+	TestStairsArrived(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

@@ -25,6 +25,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "ProceduralLib/BehaviourStepper.h"
 #include "SiberCityLib/BusShifts.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/ServiceHours.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -178,7 +179,7 @@ static void KeepDrivers(CBusCrews* pcCrews, CArrayTemplate<uint16>* pauiDest)
 // From one shift into the next.  Some buses are taken over on the road, others go in, and nobody has to drive much longer than they should.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestChangeOver(CCityMaker* pcMaker)
+static void TestChangeOver(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<uint16>	auiBefore;
@@ -193,7 +194,7 @@ static void TestChangeOver(CCityMaker* pcMaker)
 	int32					iOutAfter;
 	size					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CREWS_FROM, (size)CREWS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CREWS_FROM, (size)CREWS_PEOPLE);
 	TestShifts(&pSimulation);
 	pcPeople = pSimulation->GetBehaviour();
 	pcCrews = pcPeople->GetCrews();
@@ -239,7 +240,7 @@ static void TestChangeOver(CCityMaker* pcMaker)
 // All of them are in soon after midnight with nobody left aboard, and the first are out again from five.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBusesAtNight(CCityMaker* pcMaker)
+static void TestBusesAtNight(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityWalkers*			pcWalkers;
@@ -247,7 +248,7 @@ static void TestBusesAtNight(CCityMaker* pcMaker)
 	int32					iWrong;
 	int32					iRiding;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CREWS_LATE, (size)CREWS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CREWS_LATE, (size)CREWS_PEOPLE);
 	iWrong = 0;
 	AssertTrue(CountBuses(&pSimulation, &iWrong) > 0);
 	TickMinutes(&pSimulation, MINUTES_IN_DAY + CREWS_CLEAR - CREWS_LATE);
@@ -262,7 +263,7 @@ static void TestBusesAtNight(CCityMaker* pcMaker)
 	AssertInt(0, iRiding);
 	pSimulation = NULL;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, SERVICE_FROM - 45, (size)CREWS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, SERVICE_FROM - 45, (size)CREWS_PEOPLE);
 	AssertInt(0, CountBuses(&pSimulation, &iWrong));
 	TickMinutes(&pSimulation, 90);
 	AssertTrue(CountBuses(&pSimulation, &iWrong) > 5);
@@ -315,7 +316,7 @@ static void TestDutiesKept(void)
 // The city pays them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDriversPaid(CCityMaker* pcMaker)
+static void TestDriversPaid(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -323,7 +324,7 @@ static void TestDriversPaid(CCityMaker* pcMaker)
 	int32					iBefore;
 	size					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 10 * 60, (size)CREWS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 10 * 60, (size)CREWS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	uiWho = BEHAVIOUR_NONE;
 	for (ui = 0; (uiWho == BEHAVIOUR_NONE) && (ui < pcPeople->GetCrews()->NumDuties()); ui++)
@@ -344,18 +345,18 @@ static void TestDriversPaid(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestBusCrews(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
 	TestDutiesKept();
-	cMaker.Init();
-	cMaker.Make(5, 320, 320);
-	TestChangeOver(&cMaker);
-	TestBusesAtNight(&cMaker);
-	TestDriversPaid(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 320, 320);
+	TestChangeOver(&cCity);
+	TestBusesAtNight(&cCity);
+	TestDriversPaid(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

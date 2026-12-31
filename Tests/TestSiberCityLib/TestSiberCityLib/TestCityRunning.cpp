@@ -96,7 +96,7 @@ static void LookAtRunner(CCityBehaviour* pcPeople, uint16 uiWho, STestRunning* p
 // Those who are late and those out for a jog run along the streets for as long as they've breath, and then walk until they've some again.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestRunning(CCityMaker* pcMaker)
+static void TestRunning(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -107,7 +107,7 @@ static void TestRunning(CCityMaker* pcMaker)
 	size					ui;
 	int32					iTicks;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, RUNNING_FROM, RUNNING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, RUNNING_FROM, RUNNING_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	auiRun.Init();
 	auiRun.Resize(pcPeople->NumWhos());
@@ -159,15 +159,15 @@ static void TestRunning(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityRunning(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 288, 288);
-	TestRunning(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 288, 288);
+	TestRunning(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

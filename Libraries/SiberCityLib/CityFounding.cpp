@@ -402,7 +402,7 @@ void CCityFounding::AddBelongings(void)
 	mpcPeople->FillShelves();
 	mpcPeople->ForgetBrought();
 	mpcPeople->ShowThings();
-	mpcPeople->GetCodes()->Make(&msParts.pcCity->mcRooms, mpcPeople->GetSeed());
+	mpcPeople->GetCodes()->Make(msParts.pcCity->GetRooms(), mpcPeople->GetSeed());
 	mpcPeople->TellFriends();
 	AddVehicles();
 }
@@ -598,7 +598,7 @@ void CCityFounding::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 	sWork.uiShift = 0;
 	sWork.uiFilled = 0;
 	sWork.uiLast = BEHAVIOUR_NONE;
-	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
+	for (ui = 0; ui < msParts.pcCity->GetRecords()->NumLots(); ui++)
 	{
 		psLot = mpcPeople->GetLot(ui);
 		if ((psLot->uiJobs > 0) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
@@ -667,7 +667,7 @@ void CCityFounding::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
 			pasSchools->Add(&sSchool);
 		}
 	}
-	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
+	for (ui = 0; ui < msParts.pcCity->GetRecords()->NumLots(); ui++)
 	{
 		psLot = mpcPeople->GetLot(ui);
 		if ((psLot->uiUse == LU_School) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
@@ -1739,9 +1739,9 @@ void CCityFounding::AddNightClinics(CArrayTemplate<SJobless>* pasFree)
 	size					ui;
 
 	auiOpen.Init();
-	for (ui = 0; ui < msParts.pcCity->mcLayout.GetBlocks()->NumElements(); ui++)
+	for (ui = 0; ui < msParts.pcCity->GetLayout()->GetBlocks()->NumElements(); ui++)
 	{
-		psBlock = msParts.pcCity->mcLayout.GetBlocks()->Get(ui);
+		psBlock = msParts.pcCity->GetLayout()->GetBlocks()->Get(ui);
 		uiClinic = (psBlock->eDistrict == CD_Slum) ? FindClinicNear(SInt32Vec2((psBlock->cRect.GetLeft() + psBlock->cRect.GetRight()) / 2, (psBlock->cRect.GetTop() + psBlock->cRect.GetBottom()) / 2)) : (uint16)BEHAVIOUR_NONE;
 		if ((uiClinic != BEHAVIOUR_NONE) && !auiOpen.Contains(&uiClinic))
 		{

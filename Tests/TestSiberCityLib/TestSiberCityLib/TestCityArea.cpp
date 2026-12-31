@@ -44,7 +44,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 void TestCityAreaDrawn(void)
 {
 	static const int32	aaiPlaces[][3] = {{64, 48, 40}, {64, 48, 1}, {0, 0, 40}, {127, 95, 40}, {90, 20, 3}};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	Ptr<CCityArea>		pArea;
 	CColourPicture		cExpected;
@@ -52,22 +52,22 @@ void TestCityAreaDrawn(void)
 	SInt32Vec2			sPlace;
 	size				ui;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 320, 240);
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		sMiddle.Init(aaiPlaces[ui][0], aaiPlaces[ui][1]);
 		pArea->Show(sMiddle, aaiPlaces[ui][2]);
-		sPlace = pArea->GetPlace(sMiddle.x, sMiddle.y, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y));
+		sPlace = pArea->GetPlace(sMiddle.x, sMiddle.y, cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y));
 		AssertInt(160, sPlace.x);
 		AssertInt(100, sPlace.y);
 		AssertTrue(pArea->NumDrawn() > 10);
-		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+		DrawExpectedArea(cCity.GetGrid(), &cStore, pArea, &cExpected);
 		AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 		cExpected.Kill();
 	}
@@ -75,7 +75,7 @@ void TestCityAreaDrawn(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -89,7 +89,7 @@ void TestCityAreaDrawn(void)
 void TestCityAreaMoved(void)
 {
 	static const int32	aaiMoves[][2] = {{1, 0}, {0, 1}, {-39, 17}, {7, -23}, {211, -160}, {-333, 90}, {-5, 401}};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	Ptr<CCityArea>		pArea;
 	CColourPicture		cExpected;
@@ -101,11 +101,11 @@ void TestCityAreaMoved(void)
 	size				ui;
 	int32				i;
 
-	cMaker.Init();
-	cMaker.Make(6, 128, 96, 60);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 6, 128, 96, 60);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 320, 240);
 	sMiddle.Init(64, 48);
 	sOffset.Init(0, 0);
 	for (ui = 0; ui < sizeof(aaiMoves) / sizeof(aaiMoves[0]); ui++)
@@ -120,7 +120,7 @@ void TestCityAreaMoved(void)
 		sAfter = pArea->GetPlace(sFrom.x, sFrom.y, 0);
 		AssertInt(sBefore.x - aaiMoves[ui][0], sAfter.x);
 		AssertInt(sBefore.y - aaiMoves[ui][1], sAfter.y);
-		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+		DrawExpectedArea(cCity.GetGrid(), &cStore, pArea, &cExpected);
 		AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 		cExpected.Kill();
 	}
@@ -139,7 +139,7 @@ void TestCityAreaMoved(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -151,7 +151,7 @@ void TestCityAreaMoved(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPropPieces(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	CPropPictures*	pcProps;
 	SPropPicture*	psPicture;
@@ -168,9 +168,9 @@ void TestPropPieces(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(4, 64, 64, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 64, 64, 0);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	pcProps = cStore.GetPropPictures();
 	cDepths.Init();
 	iMissing = 0;
@@ -179,11 +179,11 @@ void TestPropPieces(void)
 	for (ui = 0; ui < pcProps->NumPictures(); ui += 7)
 	{
 		psPicture = pcProps->Get(ui);
-		iHeight = cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp)->iHeight;
+		iHeight = cCity.GetGrid()->GetPropTable()->Get(psPicture->uiProp)->iHeight;
 		iUp = (int32)(ui % PATTERN_SIZE);
 		pcPieces = pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp));
 		AssertPointer(pcPieces, pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp)));
-		DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp), psPicture->uiTurn, &cDepths);
+		DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, cCity.GetGrid()->GetPropTable()->Get(psPicture->uiProp), psPicture->uiTurn, &cDepths);
 		for (y = 0; y < pcPieces->GetHeight(); y++)
 		{
 			for (x = 0; x < pcPieces->GetWidth(); x++)
@@ -206,7 +206,7 @@ void TestPropPieces(void)
 	AssertInt(0, iWrong);
 	AssertTrue(iSplit > 1000);
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -220,7 +220,7 @@ void TestPropPieces(void)
 //////////////////////////////////////////////////////////////////////////
 void TestTallProps(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	SAreaPicture*	psShown;
@@ -236,11 +236,11 @@ void TestTallProps(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 0);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
 	cDepths.Init();
 	iHidden = 0;
 	iTall = 0;
@@ -257,8 +257,8 @@ void TestTallProps(void)
 					continue;
 				}
 				psProp = cStore.GetPropPictures()->Get(psShown->uiPicture - cStore.NumPatternPictures());
-				if (IsFlat(psProp->uiProp) || IsHung(psProp->uiProp) || (cMaker.mcGrid.GetPropTable()->Get(psProp->uiProp)->iHeight <= PATTERN_SIZE - PROP_FOOT) ||
-					(psShown->uiLevel + 1 >= iLevels) || (cMaker.mcGrid.GetPattern(psShown->uiX, psShown->uiY, cMaker.mcGrid.GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel + 1).uiPattern == PATTERN_AIR))
+				if (IsFlat(psProp->uiProp) || IsHung(psProp->uiProp) || (cCity.GetGrid()->GetPropTable()->Get(psProp->uiProp)->iHeight <= PATTERN_SIZE - PROP_FOOT) ||
+					(psShown->uiLevel + 1 >= iLevels) || (cCity.GetGrid()->GetPattern(psShown->uiX, psShown->uiY, cCity.GetGrid()->GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel + 1).uiPattern == PATTERN_AIR))
 				{
 					continue;
 				}
@@ -286,7 +286,7 @@ void TestTallProps(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -347,7 +347,7 @@ static SInt32Vec2 CountHidden(CPictureStore* pcStore, CCityGrid* pcGrid, SInt32V
 //////////////////////////////////////////////////////////////////////////
 void TestPropsInOrder(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	SCityProp*		psProps;
 	SInt32Vec2		sHidden;
@@ -360,24 +360,24 @@ void TestPropsInOrder(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 0);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	iPairs = 0;
 	iHidden = 0;
 	iLeast = 0;
-	for (y = 0; y < cMaker.mcGrid.GetDepth(); y++)
+	for (y = 0; y < cCity.GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < cMaker.mcGrid.GetWidth(); x++)
+		for (x = 0; x < cCity.GetGrid()->GetWidth(); x++)
 		{
-			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
 				for (uiOther = ui + 1; (uiOther < uiProps) && (psProps[uiOther].uiLevel == psProps[ui].uiLevel); uiOther++)
 				{
 					if (!IsFlat(psProps[ui].uiProp) && !IsFlat(psProps[uiOther].uiProp))
 					{
-						sHidden = CountHidden(&cStore, &cMaker.mcGrid, SInt32Vec2(x, y), &psProps[ui], &psProps[uiOther]);
+						sHidden = CountHidden(&cStore, cCity.GetGrid(), SInt32Vec2(x, y), &psProps[ui], &psProps[uiOther]);
 						iPairs++;
 						iHidden += sHidden.x;
 						iLeast += Lesser(sHidden.x, sHidden.y);
@@ -390,7 +390,7 @@ void TestPropsInOrder(void)
 	AssertTrue(iPairs > 1000);
 	AssertTrue(iHidden <= iLeast + iLeast / 10);
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -403,7 +403,7 @@ void TestPropsInOrder(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCityAreaDrop(void)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	Ptr<CCityArea>		pArea;
 	CColourPicture		cExpected;
@@ -417,15 +417,15 @@ void TestCityAreaDrop(void)
 	int32				x;
 	int32				y;
 
-	cMaker.Init();
-	cMaker.Make(6, 192, 192, 60);
+	cCity.Init();
+	MakeCity(&cCity, 6, 192, 192, 60);
 	iHighest = 0;
 	sMiddle.Init(0, 0);
 	for (y = 24; y < 168; y++)
 	{
 		for (x = 24; x < 168; x++)
 		{
-			iDrop = cMaker.mcGrid.GetGroundHeight(x, y) - cMaker.mcGrid.GetGroundHeight(x, y + 1);
+			iDrop = cCity.GetGrid()->GetGroundHeight(x, y) - cCity.GetGrid()->GetGroundHeight(x, y + 1);
 			if (iDrop > iHighest)
 			{
 				iHighest = iDrop;
@@ -435,11 +435,11 @@ void TestCityAreaDrop(void)
 	}
 	AssertTrue(iHighest > PATTERN_SIZE);
 
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
 	pArea->Show(sMiddle, 1);
-	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+	DrawExpectedArea(cCity.GetGrid(), &cStore, pArea, &cExpected);
 	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	cExpected.Kill();
 	iHoles = 0;
@@ -458,7 +458,7 @@ void TestCityAreaDrop(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -502,7 +502,7 @@ static int32 CountFloatingSigns(CCityGrid* pcGrid, Ptr<CCityArea> pArea, int32* 
 //////////////////////////////////////////////////////////////////////////
 void TestCityAreaHeights(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	CCityGrid*		pcGrid;
@@ -520,10 +520,10 @@ void TestCityAreaHeights(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	pcGrid = &cMaker.mcGrid;
-	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 192);
+	pcGrid = cCity.GetGrid();
+	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 640, 480);
 	iLow = 0;
@@ -590,7 +590,7 @@ void TestCityAreaHeights(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -603,7 +603,7 @@ void TestCityAreaHeights(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestAreaFireEscapes(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	CColourPicture	cExpected;
@@ -623,10 +623,10 @@ static void TestAreaFireEscapes(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	pcGrid = &cMaker.mcGrid;
-	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 192);
+	pcGrid = cCity.GetGrid();
+	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 320, 240);
 	iFound = 0;
@@ -677,7 +677,7 @@ static void TestAreaFireEscapes(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -689,7 +689,7 @@ static void TestAreaFireEscapes(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestAreaDropLadders(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	CColourPicture	cExpected;
@@ -702,10 +702,10 @@ static void TestAreaDropLadders(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	pcGrid = &cMaker.mcGrid;
-	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 192);
+	pcGrid = cCity.GetGrid();
+	cStore.Init(pcGrid, cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 320, 240);
 	iFound = 0;
@@ -739,7 +739,7 @@ static void TestAreaDropLadders(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -751,7 +751,7 @@ static void TestAreaDropLadders(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAreaGlow(void)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	Ptr<CCityArea>		pArea;
 	Ptr<CImage>			pImage;
@@ -776,11 +776,11 @@ void TestAreaGlow(void)
 	AssertFalse(IsNeon(PR_OtherColours));
 	AssertFalse(IsNeon(PR_LampPost));
 
-	cMaker.Init();
-	cMaker.Make(5, 128, 96, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 5, 128, 96, 0);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
 	bFound = false;
 	for (y = 10; (y < 86) && !bFound; y += 12)
 	{
@@ -851,7 +851,7 @@ void TestAreaGlow(void)
 	pImage = NULL;
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -888,7 +888,7 @@ static void FindAreaLight(Ptr<CCityArea> pArea, CArrayTemplate<ARGB32>* pasLit, 
 //////////////////////////////////////////////////////////////////////////
 void TestAreaGlowOfHidden(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCityArea>			pArea;
 	CArrayTemplate<ARGB32>	asWhole;
@@ -901,11 +901,11 @@ void TestAreaGlowOfHidden(void)
 	int32					x;
 	int32					y;
 
-	cMaker.Init();
-	cMaker.Make(5, 128, 96, 0);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 5, 128, 96, 0);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
 	iLit = 0;
 	iUnlike = 0;
 	for (y = 22; y < 80; y += 24)
@@ -942,7 +942,7 @@ void TestAreaGlowOfHidden(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

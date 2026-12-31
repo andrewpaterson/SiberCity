@@ -65,15 +65,15 @@ struct STestHeld
 // CITY_NONE if there's none, and it's wrong if there's more than one.
 //
 //////////////////////////////////////////////////////////////////////////
-static size FindPrison(CCityMaker* pcMaker)
+static size FindPrison(CCity* pcCity)
 {
 	size	ui;
 	size	uiPrison;
 
 	uiPrison = CITY_NONE;
-	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		if (pcMaker->mcLayout.GetLots()->Get(ui)->eUse == LU_Prison)
+		if (pcCity->GetLayout()->GetLots()->Get(ui)->eUse == LU_Prison)
 		{
 			AssertTrue(uiPrison == CITY_NONE);
 			uiPrison = ui;
@@ -88,7 +88,7 @@ static size FindPrison(CCityMaker* pcMaker)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void CountPrisonProps(CCityMaker* pcMaker, STestPrison* psDest)
+static void CountPrisonProps(CCity* pcCity, STestPrison* psDest)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -96,11 +96,11 @@ static void CountPrisonProps(CCityMaker* pcMaker, STestPrison* psDest)
 	int32		y;
 
 	memset(psDest, 0, sizeof(STestPrison));
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				psDest->iWall += (psProp->uiProp == PR_PrisonWall) ? 1 : 0;
 				psDest->iTowers += (psProp->uiProp == PR_PrisonTower) ? 1 : 0;
@@ -123,11 +123,11 @@ static void CountPrisonProps(CCityMaker* pcMaker, STestPrison* psDest)
 // There's a wall round it with a tower at each corner, and one gate, with a sign.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPrisonWall(CCityMaker* pcMaker, size uiPrison, STestPrison* psPrison)
+static void TestPrisonWall(CCity* pcCity, size uiPrison, STestPrison* psPrison)
 {
 	CInt32Rect*	pcRect;
 
-	pcRect = &pcMaker->mcLayout.GetLots()->Get(uiPrison)->cRect;
+	pcRect = &pcCity->GetLayout()->GetLots()->Get(uiPrison)->cRect;
 	AssertTrue(psPrison->iWall > PRISON_WALL_LEAST);
 	AssertInt(4, psPrison->iTowers);
 	AssertInt(4, psPrison->iCabins);
@@ -143,16 +143,16 @@ static void TestPrisonWall(CCityMaker* pcMaker, size uiPrison, STestPrison* psPr
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPrisonRooms(CCityMaker* pcMaker, size uiPrison)
+static void TestPrisonRooms(CCity* pcCity, size uiPrison)
 {
 	SCityRoom*	psRoom;
 	size		ui;
 	int32		aiKinds[RK_Max];
 
 	memset(aiKinds, 0, sizeof(aiKinds));
-	for (ui = 0; ui < pcMaker->mcRooms.NumRooms(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
 	{
-		psRoom = pcMaker->mcRooms.GetRoom(ui);
+		psRoom = pcCity->GetRooms()->GetRoom(ui);
 		aiKinds[psRoom->uiKind] += (psRoom->uiLot == uiPrison) ? 1 : 0;
 	}
 	AssertTrue(aiKinds[RK_PrisonCell] >= PRISON_CELLS_LEAST);
@@ -245,10 +245,10 @@ static void TestPrisonWayIn(STestCity* psCity, size uiPrison, SInt32Vec2 sGate)
 	iTried = 0;
 	iNoWay = 0;
 	iByGate = 0;
-	sFrom = GetStreetPlace(SInt32Vec2(psCity->cMaker.mcBuses.GetStop(0)->uiX, psCity->cMaker.mcBuses.GetStop(0)->uiY));
-	for (uiRoom = 0; uiRoom < psCity->cMaker.mcRooms.NumRooms(); uiRoom++)
+	sFrom = GetStreetPlace(SInt32Vec2(psCity->cCity.GetBuses()->GetStop(0)->uiX, psCity->cCity.GetBuses()->GetStop(0)->uiY));
+	for (uiRoom = 0; uiRoom < psCity->cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
-		psRoom = psCity->cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = psCity->cCity.GetRooms()->GetRoom(uiRoom);
 		if ((psRoom->uiLot != uiPrison) || (psRoom->uiKind != RK_PrisonCell) || !FindFloor(psCity, psRoom, &sTo))
 		{
 			continue;
@@ -286,7 +286,7 @@ static void TestPrisonWayIn(STestCity* psCity, size uiPrison, SInt32Vec2 sGate)
 // Nobody lives there.  Warders work there by day and by night, and a cook.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPrisonStaff(CCityMaker* pcMaker, size uiPrison)
+static void TestPrisonStaff(CCity* pcCity, size uiPrison)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -297,16 +297,16 @@ static void TestPrisonStaff(CCityMaker* pcMaker, size uiPrison)
 	int32					iOthers;
 	int32					iLive;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, PRISON_TOWN, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, PRISON_TOWN, 0);
 	pcPeople = pSimulation->GetBehaviour();
-	psPrison = pcMaker->mcLayout.GetLots()->Get(uiPrison);
+	psPrison = pcCity->GetLayout()->GetLots()->Get(uiPrison);
 	iWarders = 0;
 	iOthers = 0;
 	iLive = 0;
 	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
 	{
 		sCell = GetPlaceCell(pcPeople->GetPost(ui)->sPlace);
-		if (pcMaker->mcLayout.GetLotAt(sCell.x, sCell.y) == psPrison)
+		if (pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y) == psPrison)
 		{
 			iWarders += (pcPeople->GetPost(ui)->uiDress == PDR_Warder) ? 1 : 0;
 			iOthers += (pcPeople->GetPost(ui)->uiDress != PDR_Warder) ? 1 : 0;
@@ -315,7 +315,7 @@ static void TestPrisonStaff(CCityMaker* pcMaker, size uiPrison)
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 	{
 		sCell = GetPlaceCell(pcPeople->GetCreature(ui)->sHome);
-		iLive += (pcMaker->mcLayout.GetLotAt(sCell.x, sCell.y) == psPrison) ? 1 : 0;
+		iLive += (pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y) == psPrison) ? 1 : 0;
 	}
 	AssertTrue(iWarders >= 4);
 	AssertTrue(iWarders <= 12);
@@ -375,7 +375,7 @@ static int32 PutInPrison(CCitySimulation* pcSimulation, uint16* puiWhos)
 // A day of theirs, looked at each minute.
 //
 //////////////////////////////////////////////////////////////////////////
-static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, SLayoutLot* psPrison, uint16* puiWhos, int32 iIn, STestHeld* psSeen)
+static void WatchPrisoners(CCitySimulation* pcSimulation, CCity* pcCity, SLayoutLot* psPrison, uint16* puiWhos, int32 iIn, STestHeld* psSeen)
 {
 	CCityBehaviour*	pcPeople;
 	SInt32Vec2		sCell;
@@ -398,7 +398,7 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 		for (i = 0; i < iIn; i++)
 		{
 			sCell = GetPlaceCell(pcPeople->GetPlace(puiWhos[i]));
-			psSeen->iOutside += (pcMaker->mcLayout.GetLotAt(sCell.x, sCell.y) != psPrison) ? 1 : 0;
+			psSeen->iOutside += (pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y) != psPrison) ? 1 : 0;
 			uiTask = pcPeople->GetTaskOf(puiWhos[i]);
 			uiSpot = pcPeople->IsGoing(puiWhos[i]) ? HOME_SPOTS_NONE : pcPeople->FindSpotOf(puiWhos[i]);
 			psSpot = (uiSpot != HOME_SPOTS_NONE) ? pcPeople->GetSpot(uiSpot) : NULL;
@@ -423,18 +423,18 @@ static void WatchPrisoners(CCitySimulation* pcSimulation, CCityMaker* pcMaker, S
 // They sleep in their bunks, eat at its tables, are out in its yard, and talk through the glass with whoever comes.  They never leave it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLifeInPrison(CCityMaker* pcMaker, size uiPrison)
+static void TestLifeInPrison(CCity* pcCity, size uiPrison)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestHeld				sSeen;
 	uint16					auiWhos[PRISON_HELD];
 	int32					iIn;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, PRISON_STARTS, (size)PRISON_TOWN, (size)0, PRISON_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, PRISON_STARTS, (size)PRISON_TOWN, (size)0, PRISON_THREADS);
 	iIn = PutInPrison(&pSimulation, auiWhos);
 	AssertInt(PRISON_HELD, iIn);
 	memset(&sSeen, 0, sizeof(STestHeld));
-	WatchPrisoners(&pSimulation, pcMaker, pcMaker->mcLayout.GetLots()->Get(uiPrison), auiWhos, iIn, &sSeen);
+	WatchPrisoners(&pSimulation, pcCity, pcCity->GetLayout()->GetLots()->Get(uiPrison), auiWhos, iIn, &sSeen);
 	gcLogger.Info2("In a day each of ", IntToString(iIn), " in prison slept ", IntToString(sSeen.iAsleep / iIn), " minutes, ate ", IntToString(sSeen.iAte / iIn), ", was in the yard ", IntToString(sSeen.iYard / iIn), ", walked ", IntToString(sSeen.iGoing / iIn), ", and all of them had visitors for ", IntToString(sSeen.iTalked), NULL);
 	AssertInt(iIn * MINUTES_IN_DAY, sSeen.iMinutes);
 	AssertInt(0, sSeen.iOutside);
@@ -463,20 +463,20 @@ void TestCityPrison(void)
 	ObjectsInit();
 
 	InitTestCity(&sCity, 1, 192, 160);
-	AssertTrue(FindPrison(&sCity.cMaker) == CITY_NONE);
-	CountPrisonProps(&sCity.cMaker, &sPrison);
+	AssertTrue(FindPrison(&sCity.cCity) == CITY_NONE);
+	CountPrisonProps(&sCity.cCity, &sPrison);
 	AssertInt(0, sPrison.iWall + sPrison.iTowers + sPrison.iGates + sPrison.iSigns);
 	KillTestCity(&sCity);
 
 	InitTestCity(&sCity, 1, 384, 384);
-	uiPrison = FindPrison(&sCity.cMaker);
+	uiPrison = FindPrison(&sCity.cCity);
 	AssertTrue(uiPrison != CITY_NONE);
-	CountPrisonProps(&sCity.cMaker, &sPrison);
-	TestPrisonWall(&sCity.cMaker, uiPrison, &sPrison);
-	TestPrisonRooms(&sCity.cMaker, uiPrison);
+	CountPrisonProps(&sCity.cCity, &sPrison);
+	TestPrisonWall(&sCity.cCity, uiPrison, &sPrison);
+	TestPrisonRooms(&sCity.cCity, uiPrison);
 	TestPrisonWayIn(&sCity, uiPrison, sPrison.sGate);
-	TestPrisonStaff(&sCity.cMaker, uiPrison);
-	TestLifeInPrison(&sCity.cMaker, uiPrison);
+	TestPrisonStaff(&sCity.cCity, uiPrison);
+	TestLifeInPrison(&sCity.cCity, uiPrison);
 	KillTestCity(&sCity);
 
 	ObjectsKill(false);

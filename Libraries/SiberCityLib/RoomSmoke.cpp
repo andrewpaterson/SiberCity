@@ -549,7 +549,7 @@ void CCitySmoke::AskRoom(SSmokePuff* psPuff, SSmokeSource* psSource)
 		psPuff->sSpeed.z += sExit.z * fDraws;
 	}
 
-	pcRooms = &mpcPeople->GetParts()->pcCity->mcRooms;
+	pcRooms = mpcPeople->GetParts()->pcCity->GetRooms();
 	iStorey = pcRooms->GetRoom(psSource->uiRoom)->uiStorey;
 	fCeiling = (mpcGrid->GetStoreyHeight(psSource->uiX, psSource->uiY, iStorey) + ROOM_SMOKE_CEILING) * FINE_CELL_METRES;
 	psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, (fCeiling - psPuff->sPlace.z) / fSeconds);

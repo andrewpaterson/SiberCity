@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySides.h"
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/VehicleColours.h"
@@ -115,7 +116,7 @@ static int32 CountMeetings(CCityTraffic* pcTraffic)
 //////////////////////////////////////////////////////////////////////////
 static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRun* psRun)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CFootPaths				cPaths;
 	CCityTraffic			cTraffic;
 	CArrayTemplate<int32>	aiFrom;			//By vehicle: the places, or -1.
@@ -135,14 +136,14 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 	bool					bUrgent;
 
 	memset(psRun, 0, sizeof(SWeavingRun));
-	cMaker.Init();
-	cMaker.Make(uiSeed, TEST_WEAVING_SIZE, TEST_WEAVING_SIZE);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, uiSeed, TEST_WEAVING_SIZE, TEST_WEAVING_SIZE);
+	InitTestPaths(&cPaths, &cCity);
 	cTraffic.Init();
-	cTraffic.Make(&cMaker, &cPaths, TRAFFIC_VEHICLES_MOST);
+	cTraffic.Make(&cCity, &cPaths, TRAFFIC_VEHICLES_MOST);
 	cTraffic.FillStreets(TRAFFIC_VEHICLES_MOST);
 	pcWays = cTraffic.GetDriveWays();
-	uiPlaces = cMaker.mcGrid.GetParking()->NumElements();
+	uiPlaces = cCity.GetGrid()->GetParking()->NumElements();
 	InitFilled(&aiFrom, cTraffic.NumVehicles(), (int32)-1);
 	InitFilled(&aiTo, cTraffic.NumVehicles(), (int32)-1);
 	InitFilled(&aiStill, cTraffic.NumVehicles(), (int32)0);
@@ -162,7 +163,7 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
-			if ((uiFrom == uiTo) || (*auiTaken.Get(uiFrom) != 0) || (*auiTaken.Get(uiTo) != 0) || IsPlaceInRoad(&cMaker, uiFrom) || (IsPlaceInRoad(&cMaker, uiTo) && !bUrgent) ||
+			if ((uiFrom == uiTo) || (*auiTaken.Get(uiFrom) != 0) || (*auiTaken.Get(uiTo) != 0) || IsPlaceInRoad(&cCity, uiFrom) || (IsPlaceInRoad(&cCity, uiTo) && !bUrgent) ||
 				!pcWays->IsReached(uiFrom) || !pcWays->IsReached(uiTo) || (pcWays->GetEnd(uiFrom)->uiLane == pcWays->GetEnd(uiTo)->uiLane))
 			{
 				continue;
@@ -214,7 +215,7 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 	aiFrom.Kill();
 	cTraffic.Kill();
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -264,7 +265,7 @@ static void TestManyWeave(uint32 uiSeed, int32 iUrgent)
 //////////////////////////////////////////////////////////////////////////
 static void TestWeavePastPeople(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
 	CCityWalkers*			pcWalkers;
@@ -277,9 +278,9 @@ static void TestWeavePastPeople(void)
 	int32					iNear;
 	int32					iOnPeople;
 
-	cMaker.Init();
-	cMaker.Make(1);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 7 * 60, (size)TEST_WEAVING_PEOPLE, (size)TRAFFIC_VEHICLES_MOST);
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 7 * 60, (size)TEST_WEAVING_PEOPLE, (size)TRAFFIC_VEHICLES_MOST);
 	pcTraffic = pSimulation->GetTraffic();
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	iPast = 0;
@@ -312,7 +313,7 @@ static void TestWeavePastPeople(void)
 	AssertInt(0, iOnPeople);
 	AssertTrue(iPast > 0);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

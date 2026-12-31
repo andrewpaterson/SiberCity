@@ -170,7 +170,7 @@ static void TestOwnersProps(STestCity* psCity, CCityBehaviour* pcPeople)
 	bool		bUnowned;
 
 	memset(aiKinds, 0, sizeof(aiKinds));
-	pcGrid = &psCity->cMaker.mcGrid;
+	pcGrid = psCity->cCity.GetGrid();
 	iWrong = 0;
 	iBelongings = 0;
 	for (sCell.y = 0; sCell.y < pcGrid->GetDepth(); sCell.y++)
@@ -187,8 +187,8 @@ static void TestOwnersProps(STestCity* psCity, CCityBehaviour* pcPeople)
 					for (iStorey = 0; iStorey < TEST_OWNERS_STOREYS; iStorey++)
 					{
 						uiRoom = pcPeople->GetRoomAt(MakeCellPlace(sCell, iStorey));
-						psRoom = (uiRoom != CITY_NONE) ? psCity->cMaker.mcRooms.GetRoom(uiRoom) : NULL;
-						bUnowned = bUnowned || ((psRoom != NULL) && (psRoom->uiHome != CITY_NONE) && IsOwnedHome(psCity->cMaker.mcRooms.GetHome(psRoom->uiHome)->uiKind));
+						psRoom = (uiRoom != CITY_NONE) ? psCity->cCity.GetRooms()->GetRoom(uiRoom) : NULL;
+						bUnowned = bUnowned || ((psRoom != NULL) && (psRoom->uiHome != CITY_NONE) && IsOwnedHome(psCity->cCity.GetRooms()->GetHome(psRoom->uiHome)->uiKind));
 					}
 					iWrong += bUnowned ? 0 : 1;
 				}
@@ -374,13 +374,13 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 	int32			x;
 	int32			y;
 
-	cStore.Init(&psCity->cMaker.mcGrid, &psCity->cMaker.mcPictures, NULL);
-	pArea = OPMalloc<CCityArea>(&psCity->cMaker.mcGrid, &cStore, TEST_OWNERS_AREA, TEST_OWNERS_AREA);
+	cStore.Init(psCity->cCity.GetGrid(), psCity->cCity.GetPictures(), NULL);
+	pArea = OPMalloc<CCityArea>(psCity->cCity.GetGrid(), &cStore, TEST_OWNERS_AREA, TEST_OWNERS_AREA);
 	cCard.Init();
 	iWrong = 0;
 	iRooms = 0;
 	iFound = 0;
-	pArea->Show(SInt32Vec2(psCity->cMaker.mcGrid.GetWidth() / 2, psCity->cMaker.mcGrid.GetDepth() / 2), LEVELS_IN_STOREY);
+	pArea->Show(SInt32Vec2(psCity->cCity.GetGrid()->GetWidth() / 2, psCity->cCity.GetGrid()->GetDepth() / 2), LEVELS_IN_STOREY);
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
@@ -412,11 +412,11 @@ static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
 
 	memset(aiUses, 0, sizeof(aiUses));
 	sThing.Init();
-	for (y = 0; y < psCity->cMaker.mcGrid.GetDepth(); y++)
+	for (y = 0; y < psCity->cCity.GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < psCity->cMaker.mcGrid.GetWidth(); x++)
+		for (x = 0; x < psCity->cCity.GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = psCity->cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = psCity->cCity.GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				sThing.sCell.Init(x, y);
 				sThing.sProp = *psProp;
@@ -524,7 +524,7 @@ void TestCityOwners(void)
 	BeginTests();
 	ObjectsInit();
 	InitTestCity(&sCity, 5, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)TEST_OWNERS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)TEST_OWNERS_PEOPLE);
 
 	TestOwnersCorporations(pSimulation->GetBehaviour());
 	TestOwnersPlaces(&sCity, pSimulation->GetBehaviour());

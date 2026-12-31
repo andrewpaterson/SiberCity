@@ -24,7 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "SiberCityLib/MoverOrder.h"
@@ -231,7 +231,7 @@ static bool FindStreet(STestPassing* psCity, SInt32Vec2* psFrom)
 		for (i = 0; bClear && (i <= STREET_LONG); i++)
 		{
 			bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y + 1) &&
-				(psCity->cMaker.mcLayout.GetGround(psFrom->x + i, psFrom->y) == psCity->cMaker.mcLayout.GetGround(psFrom->x, psFrom->y));
+				(psCity->cCity.GetLayout()->GetGround(psFrom->x + i, psFrom->y) == psCity->cCity.GetLayout()->GetGround(psFrom->x, psFrom->y));
 		}
 		if (bClear)
 		{
@@ -425,9 +425,9 @@ static void TestPassingAtDoors(STestPassing* psCity)
 
 	iBuildings = 0;
 	iUp = 0;
-	for (uiRoom = 0; (uiRoom < psCity->cMaker.mcRooms.NumRooms()) && (iBuildings < 6); uiRoom += 7)
+	for (uiRoom = 0; (uiRoom < psCity->cCity.GetRooms()->NumRooms()) && (iBuildings < 6); uiRoom += 7)
 	{
-		psRoom = psCity->cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = psCity->cCity.GetRooms()->GetRoom(uiRoom);
 		uiDoor = psCity->cWays.GetRoomWay(uiRoom)->uiDoor;
 		if ((uiDoor == CITY_NONE) || (psRoom->uiStorey > 2))
 		{
@@ -517,7 +517,7 @@ static void TestPassingWayRound(STestPassing* psCity)
 
 
 /** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it but for a duty or when they run from somebody. **/
-static void TestCityMeetings(CCityMaker* pcMaker)
+static void TestCityMeetings(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -538,7 +538,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	int32					iTold;
 	int32					iRunning;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 20000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 18 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	pcPeople->SetShown(SInt32Vec2(64, 48), 100);
@@ -613,14 +613,14 @@ static int32 CountGoingHome(CCitySimulation* pcSimulation, int32 iMinutes)
 
 
 /** Nobody sets out for home by a way that they've given up on, until they've forgotten about it. **/
-static void TestHomePastJam(CCityMaker* pcMaker)
+static void TestHomePastJam(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	SCityJam*				psJam;
 	uint16					uiWho;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 4000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 18 * 60, 4000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -700,8 +700,8 @@ void TestCityPassing(void)
 	TestTwelveWays(psCity);
 	TestPassingAtDoors(psCity);
 	TestPassingWayRound(psCity);
-	TestCityMeetings(&psCity->cMaker);
-	TestHomePastJam(&psCity->cMaker);
+	TestCityMeetings(&psCity->cCity);
+	TestHomePastJam(&psCity->cCity);
 
 	psCity->cWalkers.Kill();
 	KillTestCity(psCity);

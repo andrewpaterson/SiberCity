@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "BaseLib/FileUtil.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityReport.h"
@@ -91,7 +92,7 @@ void CCityWindow::Init(void)
 {
 	PreInit();
 
-	mcMaker.Init();
+	mcCity.Init();
 	mbMade = false;
 	msOptions.Init();
 	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
@@ -163,7 +164,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		pBackground->SetColour(mpTheme->GetColour(TC_Panel));
 
 		AddComponents();
-		MakeCity();
+		StartCity();
 		if (msOptions.iWho >= 0)
 		{
 			Choose((uint16)Lesser(msOptions.iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1));
@@ -398,7 +399,7 @@ void CCityWindow::AddKeys(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Class(void)
 {
-	U_Data(CCityMaker, mcMaker);
+	U_Data(CCity, mcCity);
 	U_Data(CPictureStore, mcStore);
 	M_Pointer(mpSimulation);
 	U_Unknown(CAreaMovers, mcMovers);
@@ -486,7 +487,7 @@ void CCityWindow::Free(void)
 		mcComponentInput.Kill();
 	}
 	KillCity();
-	mcMaker.Kill();
+	mcCity.Kill();
 	msOptions.Kill();
 	mszSight.Kill();
 	mcSights.Kill();
@@ -737,7 +738,7 @@ void CCityWindow::DrawArea(bool bFind)
 	{
 		if (!mbArrows)
 		{
-			mcArrows.Init(&mcMaker.mcGrid, &mcAir);
+			mcArrows.Init(mcCity.GetGrid(), &mcAir);
 			mbArrows = true;
 		}
 		mcArrows.Find(&mpArea, miAnimated, &mcSmoke);
@@ -786,7 +787,7 @@ void CCityWindow::KillCity(void)
 // shown.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::MakeCity(void)
+void CCityWindow::StartCity(void)
 {
 	int32	i;
 
@@ -795,22 +796,22 @@ void CCityWindow::MakeCity(void)
 	mbMapDrawn = false;
 	mpSimulation = NULL;
 	KillCity();
-	mcMaker.Make(msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
-	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
-	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
+	MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
+	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), CITY_WINDOW_PICTURES);
+	mpSimulation = OPMalloc<CCitySimulation>(&mcCity, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
 	for (i = 0; i < msOptions.iPassMinutes * TICKS_IN_MINUTE; i++)
 	{
 		mpSimulation->Tick();
 	}
-	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
-	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
+	mcMovers.Init(mcCity.GetGrid(), &mcStore, CITY_WINDOW_PICTURES);
+	mcChanges.Init(mcCity.GetGrid(), &mcStore, mcCity.GetRooms());
 	mcDoors.Init(&mcStore);
 	mcFans.Init(&mcStore);
-	mcSways.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
-	mcMarks.Init(&mcMaker.mcGrid, CITY_WINDOW_PICTURES);
-	mcPanes.Init(&mcStore, &mcMaker.mcRooms);
-	mcAir.Init(&mcMaker.mcGrid);
-	mcSmoke.Init(&mcMaker.mcGrid);
+	mcSways.Init(mcCity.GetGrid(), &mcStore, CITY_WINDOW_PICTURES);
+	mcMarks.Init(mcCity.GetGrid(), CITY_WINDOW_PICTURES);
+	mcPanes.Init(&mcStore, mcCity.GetRooms());
+	mcAir.Init(mcCity.GetGrid());
+	mcSmoke.Init(mcCity.GetGrid());
 	mcSmoke.AddRooms(mpSimulation->GetBehaviour());
 	mbMade = true;
 	mcSights.Forget();
@@ -867,12 +868,12 @@ void CCityWindow::ChooseArea(void)
 	SInt32Vec2	sArea;
 	int32		iTimes;
 
-	mcView.SetDrawn(&mcMaker.mcGrid);
+	mcView.SetDrawn(mcCity.GetGrid());
 	GetFit(&sArea, &iTimes);
 	if (!IsAreaFitting())
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, mpSimulation->GetThreads(), mpWindow->GetColourOrder());
-		mpArea->SetSteps(&mcMaker.mcRecords, &mcMaker.mcRooms);
+		mpArea = OTMalloc<CCityArea>(mcCity.GetGrid(), &mcStore, sArea.x, sArea.y, mpSimulation->GetThreads(), mpWindow->GetColourOrder());
+		mpArea->SetSteps(mcCity.GetRecords(), mcCity.GetRooms());
 	}
 	mpAreaDraw->SetTimes(iTimes);
 	mpAreaDraw->SetThreads(mpSimulation->GetThreads());
@@ -885,7 +886,7 @@ void CCityWindow::ChooseArea(void)
 	}
 	mcChanges.Find(mpArea);
 	mcDoors.Find(mpArea);
-	mcFans.Find(mpArea, &mcMaker.mcFans);
+	mcFans.Find(mpArea, mcCity.GetFans());
 	mcSways.Find(mpArea, mpSimulation->GetThreads());
 	mcPanes.Find(mpArea, mpSimulation->GetThreads());
 	if (mbMapDrawn)
@@ -939,7 +940,7 @@ void CCityWindow::ShowMap(void)
 	pcLayers = mpSimulation->GetBehaviour()->GetLayers();
 	muiMapChanges = GetCityMapChanges(meMapColours, pcLayers);
 	mbMapDrawn = true;
-	SetCanvasImage(mpMap, mpMapDraw, DrawCityMap(&mcMaker.mcLayout, meMapColours, 1, LT_Transient, pcLayers));
+	SetCanvasImage(mpMap, mpMapDraw, DrawCityMap(mcCity.GetLayout(), meMapColours, 1, LT_Transient, pcLayers));
 }
 
 
@@ -981,10 +982,10 @@ void CCityWindow::ShowStatus(void)
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(gaiCitySpeeds[miSpeed])->Append("\n");
 	sMiddle = mcView.GetMiddle();
 	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
-	psCell = mcMaker.mcLayout.GetCell(sMiddle.x, sMiddle.y);
+	psCell = mcCity.GetLayout()->GetCell(sMiddle.x, sMiddle.y);
 	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
 	{
-		psLot = mcMaker.mcLayout.GetLots()->Get(psCell->uiLot);
+		psLot = mcCity.GetLayout()->GetLots()->Get(psCell->uiLot);
 		szStatus.Append(gaszLotUseNames[psLot->eUse])->Append(", ")->Append(psLot->iStoreys)->Append(" storeys");
 	}
 	else
@@ -1404,7 +1405,7 @@ void CCityWindow::GoToSight(void)
 		if ((sSight.uiKind == SG_Platform) || (sSight.uiKind == SG_BusQueue))
 		{
 			sPoint = mpSimulation->GetBehaviour()->GetWalkers()->Get(sSight.uiWho)->sPlace;
-			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY, mcMaker.mcGrid.GetGroundHeight(sPoint.x / WALK_UNITS / PATTERN_SIZE, sPoint.y / WALK_UNITS / PATTERN_SIZE));
+			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY, mcCity.GetGrid()->GetGroundHeight(sPoint.x / WALK_UNITS / PATTERN_SIZE, sPoint.y / WALK_UNITS / PATTERN_SIZE));
 			mcView.SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
 			mcView.GoToPoint(mpArea, sPoint);
 		}
@@ -1663,7 +1664,7 @@ void CCityWindow::MapColoursKey(SComponentInputEvent* psEvent)
 void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
 {
 	msOptions.uiSeed++;
-	MakeCity();
+	StartCity();
 }
 
 

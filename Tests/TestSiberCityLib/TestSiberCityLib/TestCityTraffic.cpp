@@ -64,7 +64,7 @@ bool IsSlipLane(CCityTraffic* pcTraffic, uint16 uiLane)
 // with where it goes, and every one can be left.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityTrafficLanes(CCityMaker* pcMaker)
+void TestCityTrafficLanes(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*		pcTraffic;
@@ -83,7 +83,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 	int32				x;
 	int32				y;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1);
 	pcTraffic = pSimulation->GetTraffic();
 	AssertTrue(pcTraffic->NumLanes() > 100);
 	AssertTrue(pcTraffic->NumJunctions() > 30);
@@ -104,7 +104,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 		{
 			x = (psLane->sStart.x + sStep.x * i) / TRAFFIC_CELL;
 			y = (psLane->sStart.y + sStep.y * i) / TRAFFIC_CELL;
-			iOff += (pcMaker->mcLayout.GetGround(x, y) == psLane->uiKind) ? 0 : 1;
+			iOff += (pcCity->GetLayout()->GetGround(x, y) == psLane->uiKind) ? 0 : 1;
 		}
 
 		//To the left it's one cell to the kerb, or that and another lane.
@@ -112,7 +112,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 		y = (psLane->sStart.y + sStep.y * TRAFFIC_CELL / 2 - sStep.x * TRAFFIC_CELL * (3 + 2 * psLane->uiLane) / 2) / TRAFFIC_CELL;
 		x += sStep.y * psLane->uiLane;
 		y -= sStep.x * psLane->uiLane;
-		iRight += (pcMaker->mcLayout.GetGround(x, y) == CG_Pavement) ? 0 : 1;
+		iRight += (pcCity->GetLayout()->GetGround(x, y) == CG_Pavement) ? 0 : 1;
 	}
 	AssertInt(0, iOff);
 	AssertInt(0, iRight);
@@ -146,7 +146,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 // Whatever turns left goes round the corner of the pavement, however wide that is, and not over it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLeftTurns(CCityMaker* pcMaker)
+static void TestLeftTurns(CCity* pcCity)
 {
 	CFootPaths			cPaths;
 	CCityTraffic		cTraffic;
@@ -164,9 +164,9 @@ static void TestLeftTurns(CCityMaker* pcMaker)
 	int32				i;
 
 	cPaths.Init();
-	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
 	cTraffic.Init();
-	cTraffic.Make(pcMaker, &cPaths, 1);
+	cTraffic.Make(pcCity, &cPaths, 1);
 	iTurns = 0;
 	iOver = 0;
 	iFar = 0;
@@ -186,7 +186,7 @@ static void TestLeftTurns(CCityMaker* pcMaker)
 			for (i = 0; i <= TEST_TURN_PLACES; i++)
 			{
 				sPlace = cTraffic.GetWayPlace(uiFrom, uiTo, i, TEST_TURN_PLACES, &sHeading);
-				iOver += (pcMaker->mcLayout.GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) > CG_Street) ? 1 : 0;
+				iOver += (pcCity->GetLayout()->GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) > CG_Street) ? 1 : 0;
 				iFar = Greater(iFar, abs(sPlace.x - sLast.x) + abs(sPlace.y - sLast.y));
 				sLast = sPlace;
 			}
@@ -207,7 +207,7 @@ static void TestLeftTurns(CCityMaker* pcMaker)
 // Who's come to a stand on a road, as on a crossing, and isn't on their way anywhere.  Whoever's on a stretcher goes where that's pushed.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+static int32 CountInRoad(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	SPlace		sPlace;
 	SInt32Vec2	sCell;
@@ -219,7 +219,7 @@ static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	{
 		sPlace = pcPeople->GetPlace(uiWho);
 		sCell = GetPlaceCell(sPlace);
-		iInRoad += ((GetPlaceStorey(sPlace) == 0) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_BeCarried) && (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street)) ? 1 : 0;
+		iInRoad += ((GetPlaceStorey(sPlace) == 0) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetTaskOf(uiWho) != PTA_BeCarried) && (pcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street)) ? 1 : 0;
 	}
 	return iInRoad;
 }
@@ -233,7 +233,7 @@ static int32 CountInRoad(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 // about at the end.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityTrafficDrive(CCityMaker* pcMaker)
+void TestCityTrafficDrive(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
@@ -267,7 +267,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iClose;
 	int64					iFar;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_TRAFFIC_PEOPLE, TRAFFIC_VEHICLES_MOST, 1, true);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, TEST_TRAFFIC_PEOPLE, TRAFFIC_VEHICLES_MOST, 1, true);
 	StopDriving(&pSimulation);		//Those that turn off the roads are looked at by TestDriveWays.
 	pcTraffic = pSimulation->GetTraffic();
 	uiNum = pcTraffic->NumVehicles() - pcTraffic->NumTrips();		//Nobody's told any to go anywhere.
@@ -302,7 +302,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 			*piStill = (psVehicle->iSpeed == 0) ? *piStill + 1 : 0;
 			iLongest = Greater(iLongest, *piStill);
 			iFar += psVehicle->iSpeed;
-			psCell = pcMaker->mcLayout.GetCell(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
+			psCell = pcCity->GetLayout()->GetCell(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
 			iOffRoad += ((psCell == NULL) || (psCell->uiGround <= CG_Street) || IsSlipLane(pcTraffic, psVehicle->uiLane) || IsSlipLane(pcTraffic, psVehicle->uiNext)) ? 0 : 1;
 			iTurned += (psVehicle->uiHeading % 3 != 0) ? 1 : 0;
 
@@ -326,12 +326,12 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 		}
 		iTouching += ((iTick & 3) == 0) ? CountTouching(pcTraffic) : 0;
 
-		iInRoad += ((iTick & 15) == 0) ? CountInRoad(pcMaker, pSimulation->GetBehaviour()) : 0;
+		iInRoad += ((iTick & 15) == 0) ? CountInRoad(pcCity, pSimulation->GetBehaviour()) : 0;
 		pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 		for (ui = 0; (iTick >= TEST_TRAFFIC_SETTLE) && ((iTick & 15) == 0) && (ui < pcWalkers->NumWalking()); ui++)
 		{
 			psWalker = pcWalkers->Get(pcWalkers->GetWalking(ui));
-			if ((psWalker->uiLeg != WK_Street) || (pcMaker->mcLayout.GetGround(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) > CG_Street))
+			if ((psWalker->uiLeg != WK_Street) || (pcCity->GetLayout()->GetGround(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) > CG_Street))
 			{
 				continue;
 			}
@@ -375,7 +375,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 // whoever's on foot, if they've asked, until they're over.  No two are ever on at once.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLightsRound(CCityMaker* pcMaker, int32 iWay)
+static void TestLightsRound(CCity* pcCity, int32 iWay)
 {
 	CArrayTemplate<int32>	aiTicks;	//By junction: that each road has had green, and amber.
 	CArrayTemplate<SInt32Vec2>	asWalks;	//The cells of the crossings that are stepped onto from the pavement to their west,
@@ -396,16 +396,16 @@ static void TestLightsRound(CCityMaker* pcMaker, int32 iWay)
 	int32					i;
 
 	cPaths.Init();
-	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
 	cTraffic.Init();
-	cTraffic.Make(pcMaker, &cPaths, 1);
+	cTraffic.Make(pcCity, &cPaths, 1);
 	cTraffic.StoreBuses();		//It's a bus, and they have the lights changed for them.
 	AssertSize(1, cTraffic.NumVehicles() - cTraffic.NumTrips());
 	InitFilled(&aiTicks, cTraffic.NumJunctions() * 4, 0);
 	asWalks.Init();
-	for (sCell.y = 0; sCell.y < pcMaker->mcLayout.GetDepth(); sCell.y++)
+	for (sCell.y = 0; sCell.y < pcCity->GetLayout()->GetDepth(); sCell.y++)
 	{
-		for (sCell.x = 1; sCell.x < pcMaker->mcLayout.GetWidth(); sCell.x++)
+		for (sCell.x = 1; sCell.x < pcCity->GetLayout()->GetWidth(); sCell.x++)
 		{
 			if (cTraffic.IsOnCrossing(sCell) && !cTraffic.IsOnCrossing(SInt32Vec2(sCell.x - 1, sCell.y)))
 			{
@@ -500,7 +500,7 @@ static void TestLightsRound(CCityMaker* pcMaker, int32 iWay)
 void TestCityTrafficPassing(void)
 {
 	static const int32		aiFrom[] = {8 * 60, 0};
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
 	SCityVehicle*			psVehicle;
@@ -510,12 +510,12 @@ void TestCityTrafficPassing(void)
 	int32					iTick;
 	int32					i;
 
-	cMaker.Init();
-	cMaker.Make(1, 512, 512);
+	cCity.Init();
+	MakeCity(&cCity, 1, 512, 512);
 	iOff = 0;
 	for (i = 0; i < 2; i++)
 	{
-		pSimulation = OPMalloc<CCitySimulation>(&cMaker, aiFrom[i], 1);
+		pSimulation = OPMalloc<CCitySimulation>(&cCity, aiFrom[i], 1);
 		pcTraffic = pSimulation->GetTraffic();
 		for (iTick = 0; iTick < TEST_PASSING_TICKS; iTick++)
 		{
@@ -537,7 +537,7 @@ void TestCityTrafficPassing(void)
 	AssertInt(0, iOff);
 	AssertTrue(aiPassing[1] > 0);
 	AssertTrue(aiPassing[0] > aiPassing[1] * 3);
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -546,7 +546,7 @@ void TestCityTrafficPassing(void)
 // The same city's is the same.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityTrafficSame(CCityMaker* pcMaker)
+void TestCityTrafficSame(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pFirst;
 	Ptr<CCitySimulation>	pSecond;
@@ -554,8 +554,8 @@ void TestCityTrafficSame(CCityMaker* pcMaker)
 	int32					iTick;
 	int32					iUnlike;
 
-	pFirst = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1);
-	pSecond = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1);
+	pFirst = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1);
+	pSecond = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1);
 	for (iTick = 0; iTick < 1000; iTick++)
 	{
 		pFirst->Tick();
@@ -635,7 +635,7 @@ static void TestVehiclesTouching(void)
 // sheet of the wrong size isn't read.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestVehicleTurns(CCityMaker* pcMaker)
+void TestVehicleTurns(CCity* pcCity)
 {
 	static const uint8	auiHeadings[] = {1, 2, 4, 5, 7, 8, 10, 11};
 	CFileUtil			cFileUtil;
@@ -682,8 +682,8 @@ void TestVehicleTurns(CCityMaker* pcMaker)
 	AssertTrue(cSheet.Save(TEST_TRAFFIC_PICTURES _FS_ "Vehicles" _FS_ "police car.png"));
 	cSheet.Kill();
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_TRAFFIC_PICTURES);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_TRAFFIC_PICTURES);
 	for (i = 1; i < VEHICLE_HEADINGS; i++)
 	{
 		psPicture = cPictures.Get(VK_Police, 0, (uint8)i);
@@ -720,7 +720,7 @@ void TestVehicleTurns(CCityMaker* pcMaker)
 // through an area is drawn there, mostly all of it, and taken away again.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestVehiclePictures(CCityMaker* pcMaker)
+void TestVehiclePictures(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	CVehiclePictures		cPictures;
@@ -743,8 +743,8 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	int32					x;
 	int32					y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), NULL);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), NULL);
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
@@ -782,14 +782,14 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		}
 	}
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1, 1);
-	ClearParked(pcMaker, pSimulation->GetBehaviour()->GetVehicles());
-	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1, 1);
+	ClearParked(pcCity, pSimulation->GetBehaviour()->GetVehicles());
+	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
 	cMovers.SetFlames(false);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 240, 200);
 	AssertSize(1, pSimulation->GetTraffic()->NumVehicles() - pSimulation->GetTraffic()->NumTrips());
 	psVehicle = pSimulation->GetTraffic()->GetVehicle(0);
 	iTried = 0;
@@ -798,7 +798,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	{
 		pSimulation->Tick();
 		sCell.Init(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
-		if ((iTick % 100 != 0) || (psVehicle->uiLane == CITY_NONE) || !pcMaker->mcLayout.IsInside(sCell.x, sCell.y))
+		if ((iTick % 100 != 0) || (psVehicle->uiLane == CITY_NONE) || !pcCity->GetLayout()->IsInside(sCell.x, sCell.y))
 		{
 			continue;
 		}
@@ -830,7 +830,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 // What's parked is drawn in its place, and somebody's who clicks on the middle of it, but for a few that something stands before.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestParkedDrawn(CCityMaker* pcMaker)
+static void TestParkedDrawn(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
@@ -846,14 +846,14 @@ static void TestParkedDrawn(CCityMaker* pcMaker)
 	int32					iFound;
 	int32					iChanged;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1, 1);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1, 1);
 	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
-	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
+	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
 	cMovers.SetFlames(false);
 	AssertTrue(pcVehicles->NumVehicles() > 20);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 240, 200);
 	iTried = 0;
 	iFound = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui += 1 + pcVehicles->NumVehicles() / 20)
@@ -891,30 +891,30 @@ static void TestParkedDrawn(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityTraffic(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	int32		iWay;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(1);
+	cCity.Init();
+	MakeCity(&cCity, 1);
 	TestVehicleHeadings();
 	TestVehiclesTouching();
-	TestCityTrafficLanes(&cMaker);
-	TestLeftTurns(&cMaker);
+	TestCityTrafficLanes(&cCity);
+	TestLeftTurns(&cCity);
 	for (iWay = 0; iWay < TEST_LIGHTS_WAYS; iWay++)
 	{
-		TestLightsRound(&cMaker, iWay);
+		TestLightsRound(&cCity, iWay);
 	}
-	TestCityTrafficSame(&cMaker);
+	TestCityTrafficSame(&cCity);
 	TestCityTrafficPassing();
-	TestVehiclePictures(&cMaker);
-	TestParkedDrawn(&cMaker);
-	TestVehicleTurns(&cMaker);
-	TestCityTrafficDrive(&cMaker);
-	cMaker.Kill();
+	TestVehiclePictures(&cCity);
+	TestParkedDrawn(&cCity);
+	TestVehicleTurns(&cCity);
+	TestCityTrafficDrive(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

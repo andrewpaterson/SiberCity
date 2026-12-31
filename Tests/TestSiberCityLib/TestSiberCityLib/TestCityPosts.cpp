@@ -180,22 +180,22 @@ static void TestPostsKept(CCitySimulation* pcSimulation, CArrayTemplate<SToWork>
 //////////////////////////////////////////////////////////////////////////
 static void TestPostsInCity(int32 iSeed)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<SToWork>	asToWork;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(iSeed, 256, 256);
+	cCity.Init();
+	MakeCity(&cCity, iSeed, 256, 256);
 	asToWork.Init();
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, POSTS_FROM, POSTS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, POSTS_FROM, POSTS_PEOPLE);
 	TestPostsShared(pSimulation->GetBehaviour(), &asToWork);
 	TestPostsKept(&pSimulation, &asToWork);
 	pSimulation = NULL;
 	asToWork.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

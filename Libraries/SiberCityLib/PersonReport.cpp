@@ -282,7 +282,7 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 		pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
 	}
 	uiStart = pszDest->Length();
-	pszDest->Append(((uiLot != CITY_NONE) && ((psKind == NULL) || (psKind->uiOpens != SV_Stall))) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
+	pszDest->Append(((uiLot != CITY_NONE) && ((psKind == NULL) || (psKind->uiOpens != SV_Stall))) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y);
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Post, uiWho);
 	pszDest->Append(", ");

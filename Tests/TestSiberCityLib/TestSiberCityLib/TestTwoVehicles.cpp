@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySides.h"
 #include "SiberCityLib/DriveWays.h"
@@ -345,7 +346,7 @@ static void TestBothShown(CCityBehaviour* pcPeople, uint16 uiFamily, uint16 uiCa
 //////////////////////////////////////////////////////////////////////////
 void TestTwoVehicles(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	uint16					uiFamily;
@@ -355,9 +356,9 @@ void TestTwoVehicles(void)
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 4 * 60, (size)TEST_TWO_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 4 * 60, (size)TEST_TWO_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	StopDriving(&pSimulation);
 	pcPeople->GetDrives()->SetAllowed(true);
@@ -373,7 +374,7 @@ void TestTwoVehicles(void)
 	TestBothDealtWith(pcPeople, uiFamily, uiCar, uiScooter);
 	TestBothShown(pcPeople, uiFamily, uiCar, uiScooter);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "SiberCityLib/CandleFlames.h"
 #include "SiberCityLib/CityFires.h"
+#include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -281,15 +282,15 @@ static void TestCandlePictures(CPictureStore* pcStore)
 //////////////////////////////////////////////////////////////////////////
 void TestCandleFlames(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
-	cMaker.Init();
-	cMaker.Make(1, TEST_CANDLE_CELLS, TEST_CANDLE_CELLS, 20);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	cCity.Init();
+	MakeCity(&cCity, 1, TEST_CANDLE_CELLS, TEST_CANDLE_CELLS, 20);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 
 	TestCandlesFound(&cStore);
 	TestCandlesFlicker(&cStore, PR_CandleRack);
@@ -298,7 +299,7 @@ void TestCandleFlames(void)
 	TestCandlePictures(&cStore);
 
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 	TestStatistics();

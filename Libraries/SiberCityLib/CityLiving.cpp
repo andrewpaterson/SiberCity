@@ -24,7 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityOwners.h"
 #include "HomeTables.h"
 
@@ -48,7 +48,7 @@ SInt32Vec2 CCityBehaviour::GetDwellingCell(uint16 uiDwelling)
 {
 	SCityRoom*	psRoom;
 
-	psRoom = msParts.pcCity->mcRooms.GetRoom(msParts.pcCity->mcRooms.GetHome(GetArea(uiDwelling)->uiHome)->uiFirstRoom);
+	psRoom = msParts.pcCity->GetRooms()->GetRoom(msParts.pcCity->GetRooms()->GetHome(GetArea(uiDwelling)->uiHome)->uiFirstRoom);
 	return SInt32Vec2(psRoom->uiX, psRoom->uiY);
 }
 

@@ -253,7 +253,7 @@ void TestAreaDrawerFrames(void)
 //////////////////////////////////////////////////////////////////////////
 void TestAreaDrawerThreads(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
 	Ptr<CCityArea>			pOne;
@@ -265,13 +265,13 @@ void TestAreaDrawerThreads(void)
 	int32					x;
 	int32					y;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cThreads.Init(8);
 	gcObjects.DisableValidation();
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 430, 333, &cThreads, CCO_BGR);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 430, 333);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 430, 333, &cThreads, CCO_BGR);
 	AssertInt(CCO_RGB, pOne->GetImage()->GetColourOrder());
 	AssertInt(CCO_BGR, pMany->GetImage()->GetColourOrder());
 	uiLights = 0;
@@ -303,7 +303,7 @@ void TestAreaDrawerThreads(void)
 	pOne = NULL;
 	cThreads.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -345,7 +345,7 @@ static int32 CountDifferentFrames(CChangingPictures* pcLeft, CChangingPictures* 
 void TestAreaDrawerMaking(void)
 {
 	static const int32	aaiPlaces[][3] = {{40, 40, 1}, {60, 52, 3}, {100, 90, CITY_AREA_ALL_LEVELS}, {90, 30, 1}};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CCityThreads		cThreads;
 	CPictureStore		cOneStore;
 	CPictureStore		cManyStore;
@@ -355,16 +355,16 @@ void TestAreaDrawerMaking(void)
 	Ptr<CCityArea>		pMany;
 	size				ui;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 128, 40);
-	cOneStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	cManyStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	cOneChanging.Init(&cOneStore, cMaker.mcGrid.GetPropTable());
-	cManyChanging.Init(&cManyStore, cMaker.mcGrid.GetPropTable());
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 128, 40);
+	cOneStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	cManyStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	cOneChanging.Init(&cOneStore, cCity.GetGrid()->GetPropTable());
+	cManyChanging.Init(&cManyStore, cCity.GetGrid()->GetPropTable());
 	cThreads.Init(8);
 	gcObjects.DisableValidation();
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cOneStore, 640, 400);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cManyStore, 640, 400, &cThreads);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cOneStore, 640, 400);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cManyStore, 640, 400, &cThreads);
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		pOne->Choose(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2], SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
@@ -388,7 +388,7 @@ void TestAreaDrawerMaking(void)
 	cOneChanging.Kill();
 	cManyStore.Kill();
 	cOneStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

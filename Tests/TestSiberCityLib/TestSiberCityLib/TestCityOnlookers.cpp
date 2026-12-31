@@ -68,7 +68,7 @@ static int32 GetWayLong(CArrayTemplate<SInt32Vec2>* pasWay)
 // doesn't goes the shortest way as before, and so does everybody once it's over.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWaysRound(CCityMaker* pcMaker)
+static void TestWaysRound(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CFootPaths*					pcPaths;
@@ -90,14 +90,14 @@ static void TestWaysRound(CCityMaker* pcMaker)
 	int32						iWrong;
 	bool						bMarked;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 200);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 200);
 	pcPaths = pSimulation->GetPaths();
 	asShort.Init();
 	asRound.Init();
 	cRandom.Init(5);
-	for (sMiddle.y = 0; sMiddle.y < pcMaker->mcLayout.GetDepth(); sMiddle.y++)
+	for (sMiddle.y = 0; sMiddle.y < pcCity->GetLayout()->GetDepth(); sMiddle.y++)
 	{
-		for (sMiddle.x = 0; sMiddle.x < pcMaker->mcLayout.GetWidth(); sMiddle.x++)
+		for (sMiddle.x = 0; sMiddle.x < pcCity->GetLayout()->GetWidth(); sMiddle.x++)
 		{
 			pcPaths->SetTrouble(sMiddle.x, sMiddle.y, 0);		//There's been a fight or a theft or two already.
 		}
@@ -109,8 +109,8 @@ static void TestWaysRound(CCityMaker* pcMaker)
 	iWrong = 0;
 	for (iTry = 0; iTry < WAYS_TRIED; iTry++)
 	{
-		sFrom.Init(cRandom.Next(0, pcMaker->mcLayout.GetWidth() - 1), cRandom.Next(0, pcMaker->mcLayout.GetDepth() - 1));
-		sTo.Init(cRandom.Next(0, pcMaker->mcLayout.GetWidth() - 1), cRandom.Next(0, pcMaker->mcLayout.GetDepth() - 1));
+		sFrom.Init(cRandom.Next(0, pcCity->GetLayout()->GetWidth() - 1), cRandom.Next(0, pcCity->GetLayout()->GetDepth() - 1));
+		sTo.Init(cRandom.Next(0, pcCity->GetLayout()->GetWidth() - 1), cRandom.Next(0, pcCity->GetLayout()->GetDepth() - 1));
 		if (!pcPaths->FindWay(&asShort, sFrom, sTo) || (asShort.NumElements() < 24))
 		{
 			continue;
@@ -171,7 +171,7 @@ static void TestWaysRound(CCityMaker* pcMaker)
 // the timid or anybody who's at work.  Those on an errand or on their way to work stop only for a fight.  They go on when it's over.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStopping(CCityMaker* pcMaker)
+static void TestStopping(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -198,10 +198,10 @@ static void TestStopping(CCityMaker* pcMaker)
 	size					ui;
 	bool					bStill;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, ONLOOKERS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60, ONLOOKERS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	InitFilled(&auiOver, pcPeople->NumWhos(), (uint32)0);
 	InitFilled(&auiStood, pcPeople->NumWhos(), (uint8)0);
 	InitFilled(&asStood, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
@@ -287,16 +287,16 @@ static void TestStopping(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityOnlookers(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 160);
-	TestWaysRound(&cMaker);
-	TestStopping(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 160);
+	TestWaysRound(&cCity);
+	TestStopping(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

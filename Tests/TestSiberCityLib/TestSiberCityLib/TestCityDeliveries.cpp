@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
@@ -471,7 +472,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 // Officers go by car to places far from their station, and one that somebody left is fetched.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPatrols(CCityMaker* pcMaker)
+static void TestPatrols(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -485,7 +486,7 @@ static void TestPatrols(CCityMaker* pcMaker)
 	int32					iShift;
 	bool					bFetched;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_PATROLS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 6 * 60, (size)TEST_PATROLS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
 	memset(&sSeen, 0, sizeof(STestRounds));
@@ -520,7 +521,7 @@ static void TestPatrols(CCityMaker* pcMaker)
 // Whoever has no post any more while they're out on their round is done with it when they get to where they were going.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLostOnRound(CCityMaker* pcMaker)
+static void TestLostOnRound(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -531,7 +532,7 @@ static void TestLostOnRound(CCityMaker* pcMaker)
 	int32					iMinute;
 	size					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, TEST_LOST_FROM, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, TEST_LOST_FROM, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWorld = pcPeople;
 	auiLost.Init();
@@ -569,22 +570,22 @@ static void TestLostOnRound(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityDeliveries(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(9, 256, 256);		//One with vans' parking near some of its shops that have a shelf.  In others there's none.
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 6 * 60, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	cCity.Init();
+	MakeCity(&cCity, 9, 256, 256);		//One with vans' parking near some of its shops that have a shelf.  In others there's none.
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 6 * 60, (size)TEST_ROUNDS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
 	TestDrivers(pSimulation->GetBehaviour());
 	EmptyShelves(pSimulation->GetBehaviour());
 	TestDayOfRounds(&pSimulation);
 	pSimulation = NULL;
-	TestPatrols(&cMaker);
-	TestLostOnRound(&cMaker);
-	cMaker.Kill();
+	TestPatrols(&cCity);
+	TestLostOnRound(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

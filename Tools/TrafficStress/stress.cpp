@@ -40,11 +40,11 @@ int main(int argc, char** argv)
 	int seed=atoi(argv[1]), ticks=atoi(argv[2]), scoot=atoi(argv[3]), amb=atoi(argv[4]), size_=argc>5?atoi(argv[5]):256;
 	TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit();
 	{
-	CCityMaker* m=new CCityMaker; m->Init(); m->Make(seed,size_,size_);
+	CCity* m=new CCity; m->Init(); MakeCity(m, seed,size_,size_);
 	CFootPaths* p=new CFootPaths; InitTestPaths(p,m);
 	T2* t=new T2; t->Init(); t->Make(m,p,1000); t->FillStreets(1000);
 	CDriveWays* w=t->GetDriveWays();
-	size places=m->mcGrid.GetParking()->NumElements();
+	size places=m->GetGrid()->GetParking()->NumElements();
 	std::vector<char> taken(places,0); std::vector<int> began(t->NumVehicles(),-1), still(t->NumVehicles(),0), expect(t->NumVehicles(),0);
 	std::vector<int> from(t->NumVehicles()),to(t->NumVehicles());
 	uint32 r=1234+seed; auto rnd=[&](uint32 n){ r=r*1103515245+12345; return (r>>8)%n; };

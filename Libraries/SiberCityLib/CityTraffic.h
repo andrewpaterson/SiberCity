@@ -31,7 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleKinds.h"
 
 
-class CCityMaker;
+class CCity;
 
 
 #define TRAFFIC_STREET_SPEED	112
@@ -229,7 +229,7 @@ struct SCityVehicle
 class CCityTraffic
 {
 protected:
-	CCityMaker*							mpcCity;
+	CCity*								mpcCity;
 	CFootPaths*							mpcPaths;
 	CRandom								mcRandom;
 	CArrayTemplate<STrafficLane>		masLanes;
@@ -253,7 +253,7 @@ public:
 	void				Init(void);
 	void				Kill(void);
 
-	void				Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
+	void				Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
 	void				FillStreets(size uiMost);
 	void				SetMinute(int32 iMinute);
 	void				Tick(void);

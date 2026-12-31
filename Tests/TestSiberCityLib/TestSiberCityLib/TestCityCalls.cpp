@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/FootPaths.h"
@@ -101,7 +102,7 @@ static int32 CountOffLane(CCityTraffic* pcTraffic)
 // So many trips a few at a time between the same places, with their lights on or not.  Returns how many ticks they take in all.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, int32* piMadeWay)
+static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32* piMadeWay)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<int32>	aiBegan;		//By vehicle: when it set off, or -1.
@@ -120,11 +121,11 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 	int32					iTicks;
 	int32					iOffLane;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
 	StopDriving(&pSimulation);
 	pcTraffic = pSimulation->GetTraffic();
 	pcOwned = pSimulation->GetBehaviour()->GetVehicles();
-	uiPlaces = pcMaker->mcGrid.GetParking()->NumElements();
+	uiPlaces = pcCity->GetGrid()->GetParking()->NumElements();
 	InitFilled(&aiBegan, pcTraffic->NumVehicles(), (int32)-1);
 	InitFilled(&auiTaken, uiPlaces, (uint8)0);
 	for (ui = 0; ui < pcOwned->NumVehicles(); ui++)
@@ -144,7 +145,7 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
-			if ((uiFrom != uiTo) && !IsPlaceInRoad(pcMaker, uiFrom) && !IsPlaceInRoad(pcMaker, uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			if ((uiFrom != uiTo) && !IsPlaceInRoad(pcCity, uiFrom) && !IsPlaceInRoad(pcCity, uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
 			{
 				uiTrip = pcTraffic->SetOff(VK_Ambulance, uiColour, uiFrom, uiTo);
 				if (uiTrip != CITY_NONE)
@@ -186,9 +187,9 @@ static int32 DriveTrips(CCityMaker* pcMaker, uint8 uiColour, int32* piTouching, 
 // one that has them off.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLightsOn(CCityMaker* pcMaker)
+static void TestLightsOn(CCity* pcCity)
 {
-	CCityMaker	cOther;
+	CCity		cOther;
 	uint32		uiSeed;
 	int32		iLit;
 	int32		iOut;
@@ -203,15 +204,15 @@ static void TestLightsOn(CCityMaker* pcMaker)
 	iTouching = 0;
 	iMadeWay = 0;
 	iNone = 0;
-	iLit = DriveTrips(pcMaker, BEACON_RED, &iTouchingLit, &iMadeWay);
-	iOut = DriveTrips(pcMaker, BEACON_OUT, &iTouching, &iNone);
+	iLit = DriveTrips(pcCity, BEACON_RED, &iTouchingLit, &iMadeWay);
+	iOut = DriveTrips(pcCity, BEACON_OUT, &iTouching, &iNone);
 	gcLogger.Info2(IntToString(TEST_CALLS_TRIPS), " trips took ", IntToString(iLit / TEST_CALLS_TRIPS), " ticks each with lights on and ", IntToString(iOut / TEST_CALLS_TRIPS), " without; others made way for ", IntToString(iMadeWay),
 		" ticks; touching: ", IntToString(iTouchingLit), " and ", IntToString(iTouching), NULL);
 	AssertTrue(iLit * 5 < iOut * 4);
 	for (uiSeed = TEST_CALLS_SEED + 1; (iMadeWay == 0) && (uiSeed < TEST_CALLS_SEED + TEST_CALLS_TOWNS); uiSeed++)
 	{
 		cOther.Init();		//Nobody happens to be before it in one town in three.
-		cOther.Make(uiSeed, 256, 256);
+		MakeCity(&cOther, uiSeed, 256, 256);
 		DriveTrips(&cOther, BEACON_RED, &iTouchingOther, &iMadeWay);
 		cOther.Kill();
 	}
@@ -226,16 +227,16 @@ static void TestLightsOn(CCityMaker* pcMaker)
 // Somewhere to park, in another lane than two others and not one that's taken, that it can be driven to from both.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 PickFarPlace(CCityMaker* pcMaker, CDriveWays* pcWays, uint16 uiFrom, uint16 uiOther, uint16 uiTaken, uint32* puiRandom)
+static uint16 PickFarPlace(CCity* pcCity, CDriveWays* pcWays, uint16 uiFrom, uint16 uiOther, uint16 uiTaken, uint32* puiRandom)
 {
 	uint16	uiTo;
 
 	do
 	{
 		*puiRandom = *puiRandom * 1103515245 + 12345;
-		uiTo = (uint16)((*puiRandom >> 8) % pcMaker->mcGrid.GetParking()->NumElements());
+		uiTo = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
 	}
-	while ((uiTo == uiTaken) || !pcWays->IsReached(uiTo) || IsPlaceInRoad(pcMaker, uiTo) || (pcWays->GetEnd(uiTo)->uiLane == pcWays->GetEnd(uiFrom)->uiLane) || (pcWays->GetTicks(uiFrom, uiTo) == INT32_MAX) || (pcWays->GetTicks(uiOther, uiTo) == INT32_MAX));
+	while ((uiTo == uiTaken) || !pcWays->IsReached(uiTo) || IsPlaceInRoad(pcCity, uiTo) || (pcWays->GetEnd(uiTo)->uiLane == pcWays->GetEnd(uiFrom)->uiLane) || (pcWays->GetTicks(uiFrom, uiTo) == INT32_MAX) || (pcWays->GetTicks(uiOther, uiTo) == INT32_MAX));
 	return uiTo;
 }
 
@@ -266,7 +267,7 @@ void CTestTraffic::TakeOff(uint16 uiVehicle) { RemoveVehicle(GetVehicle(uiVehicl
 // is by then: neither waits for the other beside it at the line.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBesideScooters(CCityMaker* pcMaker)
+static void TestBesideScooters(CCity* pcCity)
 {
 	CFootPaths		cPaths;
 	CTestTraffic	cTraffic;
@@ -287,11 +288,11 @@ static void TestBesideScooters(CCityMaker* pcMaker)
 	int32			iBeside;
 	int32			iTick;
 
-	InitTestPaths(&cPaths, pcMaker);
+	InitTestPaths(&cPaths, pcCity);
 	cTraffic.Init();
-	cTraffic.Make(pcMaker, &cPaths, 1);
+	cTraffic.Make(pcCity, &cPaths, 1);
 	pcWays = cTraffic.GetDriveWays();
-	uiPlaces = (uint16)pcMaker->mcGrid.GetParking()->NumElements();
+	uiPlaces = (uint16)pcCity->GetGrid()->GetParking()->NumElements();
 	uiRandom = 99;
 	iPairs = 0;
 	iStuck = 0;
@@ -310,8 +311,8 @@ static void TestBesideScooters(CCityMaker* pcMaker)
 		{
 			continue;
 		}
-		uiTo = PickFarPlace(pcMaker, pcWays, uiFrom, uiOther, BEHAVIOUR_NONE, &uiRandom);
-		uiAlso = PickFarPlace(pcMaker, pcWays, uiFrom, uiOther, uiTo, &uiRandom);
+		uiTo = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, BEHAVIOUR_NONE, &uiRandom);
+		uiAlso = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, uiTo, &uiRandom);
 		uiScooter = cTraffic.SetOff(VK_Scooter, 0, uiFrom, uiTo);
 		uiAmbulance = cTraffic.SetOff(VK_Ambulance, BEACON_RED, uiOther, uiAlso);
 		AssertTrue((uiScooter != CITY_NONE) && (uiAmbulance != CITY_NONE));
@@ -343,7 +344,7 @@ static void TestBesideScooters(CCityMaker* pcMaker)
 // Another place that it can go to from where it is, with nothing in it: in the road, or not.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 PickPlace(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom)
+static uint16 PickPlace(CCity* pcCity, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom)
 {
 	CDriveWays*	pcWays;
 	uint16		uiPlace;
@@ -353,8 +354,8 @@ static uint16 PickPlace(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint
 	do
 	{
 		*puiRandom = *puiRandom * 1103515245 + 12345;
-		uiPlace = (uint16)((*puiRandom >> 8) % pcMaker->mcGrid.GetParking()->NumElements());
-		bFree = (IsPlaceInRoad(pcMaker, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE);
+		uiPlace = (uint16)((*puiRandom >> 8) % pcCity->GetGrid()->GetParking()->NumElements());
+		bFree = (IsPlaceInRoad(pcCity, uiPlace) == bInRoad) && pcWays->IsReached(uiPlace) && (pcSimulation->GetBehaviour()->GetVehicles()->GetParked(uiPlace) == BEHAVIOUR_NONE);
 	}
 	while (!bFree || ((uiFrom != BEHAVIOUR_NONE) && ((uiFrom == uiPlace) || (pcWays->GetTicks(uiFrom, uiPlace) == INT32_MAX))));
 	return uiPlace;
@@ -366,12 +367,12 @@ static uint16 PickPlace(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint
 // It's sent on, with its lights on.  Returns where to.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 SetOffTo(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom, uint16* puiTrip)
+static uint16 SetOffTo(CCity* pcCity, CCitySimulation* pcSimulation, uint32* puiRandom, bool bInRoad, uint16 uiFrom, uint16* puiTrip)
 {
 	uint16	uiTo;
 	uint16	uiTrip;
 
-	uiTo = PickPlace(pcMaker, pcSimulation, puiRandom, bInRoad, uiFrom);
+	uiTo = PickPlace(pcCity, pcSimulation, puiRandom, bInRoad, uiFrom);
 	uiTrip = pcSimulation->GetTraffic()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiTo);
 	AssertTrue(uiTrip != CITY_NONE);
 	AssertTrue((*puiTrip == CITY_NONE) || (*puiTrip == uiTrip));		//It's the same one that goes on.
@@ -432,7 +433,7 @@ static int32 CountHeldUp(CCityTraffic* pcTraffic, SCityVehicle* psStands)
 // park.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStandingInRoad(CCityMaker* pcMaker)
+static void TestStandingInRoad(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
@@ -450,13 +451,13 @@ static void TestStandingInRoad(CCityMaker* pcMaker)
 	int32					iWrong;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
 	StopDriving(&pSimulation);
 	pcTraffic = pSimulation->GetTraffic();
 	uiRandom = 77;
 	for (i = 0; i < TEST_STANDING; i++)
 	{
-		auiPlace[i] = PickPlace(pcMaker, &pSimulation, &uiRandom, false, BEHAVIOUR_NONE);
+		auiPlace[i] = PickPlace(pcCity, &pSimulation, &uiRandom, false, BEHAVIOUR_NONE);
 		auiTrip[i] = CITY_NONE;
 		aiStood[i] = 0;
 	}
@@ -472,7 +473,7 @@ static void TestStandingInRoad(CCityMaker* pcMaker)
 		{
 			if ((auiTrip[i] == CITY_NONE) && (iTick < TEST_STANDING_TICKS / 2))
 			{
-				auiPlace[i] = SetOffTo(pcMaker, &pSimulation, &uiRandom, true, auiPlace[i], &auiTrip[i]);
+				auiPlace[i] = SetOffTo(pcCity, &pSimulation, &uiRandom, true, auiPlace[i], &auiTrip[i]);
 			}
 			if ((auiTrip[i] == CITY_NONE) || !pcTraffic->IsThere(auiTrip[i]))
 			{
@@ -494,7 +495,7 @@ static void TestStandingInRoad(CCityMaker* pcMaker)
 			if (aiStood[i] > TEST_STANDS)
 			{
 				aiStood[i] = 0;
-				auiPlace[i] = SetOffTo(pcMaker, &pSimulation, &uiRandom, false, auiPlace[i], &auiTrip[i]);
+				auiPlace[i] = SetOffTo(pcCity, &pSimulation, &uiRandom, false, auiPlace[i], &auiTrip[i]);
 			}
 		}
 		pSimulation->Tick();
@@ -543,7 +544,7 @@ static uint16 FindByKerb(CDriveWays* pcWays, uint16 uiFrom, uint16 uiPlaces, uin
 // lights on.  The scooter doesn't wait for that one to go by, as it can't until the car has gone on, and that can't until the scooter has.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBetween(CCityMaker* pcMaker)
+static void TestBetween(CCity* pcCity)
 {
 	CFootPaths		cPaths;
 	CTestTraffic	cTraffic;
@@ -566,11 +567,11 @@ static void TestBetween(CCityMaker* pcMaker)
 	static uint8	auiKind[3] = { VK_Scooter, VK_Car, VK_Ambulance };
 	static int32	aiBefore[3] = { 3, -4, -8 };		//Game cells from the one that stands.
 
-	InitTestPaths(&cPaths, pcMaker);
+	InitTestPaths(&cPaths, pcCity);
 	cTraffic.Init();
-	cTraffic.Make(pcMaker, &cPaths, 1);
+	cTraffic.Make(pcCity, &cPaths, 1);
 	pcWays = cTraffic.GetDriveWays();
-	uiPlaces = (uint16)pcMaker->mcGrid.GetParking()->NumElements();
+	uiPlaces = (uint16)pcCity->GetGrid()->GetParking()->NumElements();
 	uiRandom = 5;
 	iTimes = 0;
 	iStuck = 0;
@@ -590,7 +591,7 @@ static void TestBetween(CCityMaker* pcMaker)
 		}
 		do
 		{
-			uiFrom = PickFarPlace(pcMaker, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
+			uiFrom = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
 		}
 		while (pcWays->GetTicks(uiFrom, uiRoad) == INT32_MAX);
 		uiStands = cTraffic.SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
@@ -608,7 +609,7 @@ static void TestBetween(CCityMaker* pcMaker)
 		}
 		for (i = 0; i < 3; i++)
 		{
-			auiTo[i] = PickFarPlace(pcMaker, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
+			auiTo[i] = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
 			auiTrip[i] = cTraffic.SetOff(auiKind[i], (i == 2) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
 			AssertTrue(auiTrip[i] != CITY_NONE);
 			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + aiBefore[i] * TRAFFIC_CELL, 0);
@@ -647,7 +648,7 @@ static void TestBetween(CCityMaker* pcMaker)
 // An ambulance that's left standing in the road is at its own place within the hour, but not while somebody would see it go.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLeftInRoad(CCityMaker* pcMaker)
+static void TestLeftInRoad(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -658,7 +659,7 @@ static void TestLeftInRoad(CCityMaker* pcMaker)
 	uint16					uiRoad;
 	uint16					uiOwn;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 5, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60 + 5, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
 	StopDriving(&pSimulation);
 	pcPeople = pSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
@@ -668,7 +669,7 @@ static void TestLeftInRoad(CCityMaker* pcMaker)
 	AssertTrue(uiVehicle < pcVehicles->NumVehicles());
 	uiOwn = pcVehicles->Get(uiVehicle)->uiOwnPlace;
 	uiRandom = 7;
-	uiRoad = PickPlace(pcMaker, &pSimulation, &uiRandom, true, uiOwn);
+	uiRoad = PickPlace(pcCity, &pSimulation, &uiRandom, true, uiOwn);
 	pcVehicles->MoveTo(uiVehicle, uiRoad);
 	psPlace = pcVehicles->GetPlace(uiRoad);
 	pcPeople->SetShown(SInt32Vec2(psPlace->uiX, psPlace->uiY), 20);
@@ -945,7 +946,7 @@ static bool ChaseByCar(Ptr<CCitySimulation> pSimulation, STestChases* psSeen)
 // car, with its lights off, unless they were chased too far from it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPoliceCar(CCityMaker* pcMaker)
+static void TestPoliceCar(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	STestChases				sSeen;
@@ -955,7 +956,7 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 	memset(&sSeen, 0, sizeof(STestChases));
 	for (iTown = 0; (iTown < TEST_CALLS_TOWNS) && (sSeen.iBack <= TEST_CALLS_BACK); iTown++)
 	{
-		pSimulation = OPMalloc<CCitySimulation>(pcMaker, (uint16)((6 + iTown * 2) * 60), (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
+		pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)((6 + iTown * 2) * 60), (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
 		TestKeptKerbs(pSimulation->GetBehaviour());
 		for (i = 0; (i < TEST_CALLS_CHASES) && (sSeen.iBack <= TEST_CALLS_BACK); i++)
 		{
@@ -980,20 +981,20 @@ static void TestPoliceCar(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCalls(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(TEST_CALLS_SEED, 256, 256);
-	TestLightsOn(&cMaker);
-	TestBesideScooters(&cMaker);
-	TestStandingInRoad(&cMaker);
-	TestBetween(&cMaker);
-	TestLeftInRoad(&cMaker);
-	TestPoliceCar(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, TEST_CALLS_SEED, 256, 256);
+	TestLightsOn(&cCity);
+	TestBesideScooters(&cCity);
+	TestStandingInRoad(&cCity);
+	TestBetween(&cCity);
+	TestLeftInRoad(&cCity);
+	TestPoliceCar(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

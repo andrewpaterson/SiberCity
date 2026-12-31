@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
 #include "CityLayers.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "TableRows.h"
 #include "Props.h"
 
@@ -147,14 +147,14 @@ void CCityLayers::AddSquares(CArrayTemplate<M>* paDest)
 // Its traffic is what its roads would have, and there's been no trouble yet, unless what was counted has been loaded.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::Make(CCityMaker* pcCity)
+void CCityLayers::Make(CCity* pcCity)
 {
 	size	uiSquares;
 	size	ui;
 	uint8	uiNobodys;
 	bool	bLoaded;
 
-	msSize.Init(pcCity->mcLayout.GetWidth() >> LAYER_SHIFT, pcCity->mcLayout.GetDepth() >> LAYER_SHIFT);
+	msSize.Init(pcCity->GetLayout()->GetWidth() >> LAYER_SHIFT, pcCity->GetLayout()->GetDepth() >> LAYER_SHIFT);
 	uiSquares = (size)msSize.x * msSize.y;
 	bLoaded = mauiTraffic.NumElements() == uiSquares;
 	uiNobodys = UINT8_MAX;
@@ -266,7 +266,7 @@ static uint8 GetWorksHow(int32 iUse)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::MakeWorks(CCityMaker* pcCity)
+void CCityLayers::MakeWorks(CCity* pcCity)
 {
 	CArrayTemplate<uint32>	auiHow;
 	uint16					uiLot;
@@ -277,14 +277,14 @@ void CCityLayers::MakeWorks(CCityMaker* pcCity)
 	auiHow.Init();
 	auiHow.AddNum(mauiWorks.NumElements());
 	auiHow.Zero();
-	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			uiLot = pcCity->mcLayout.GetCell(x, y)->uiLot;
+			uiLot = pcCity->GetLayout()->GetCell(x, y)->uiLot;
 			if (uiLot != CITY_NONE)
 			{
-				*auiHow.Get(GetSquare(SInt32Vec2(x, y))) += GetWorksHow(pcCity->mcLayout.GetLots()->Get(uiLot)->eUse);
+				*auiHow.Get(GetSquare(SInt32Vec2(x, y))) += GetWorksHow(pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse);
 			}
 		}
 	}
@@ -300,18 +300,18 @@ void CCityLayers::MakeWorks(CCityMaker* pcCity)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::MakeTraffic(CCityMaker* pcCity)
+void CCityLayers::MakeTraffic(CCity* pcCity)
 {
 	uint8*	puiTraffic;
 	uint8	uiGround;
 	int32	x;
 	int32	y;
 
-	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			uiGround = (uint8)pcCity->mcLayout.GetGround(x, y);
+			uiGround = (uint8)pcCity->GetLayout()->GetGround(x, y);
 			puiTraffic = mauiTraffic.Get(GetSquare(SInt32Vec2(x, y)));
 			if (uiGround == CG_Arterial)
 			{
@@ -330,7 +330,7 @@ void CCityLayers::MakeTraffic(CCityMaker* pcCity)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::MakeStations(CCityMaker* pcCity)
+void CCityLayers::MakeStations(CCity* pcCity)
 {
 	SLayoutStation*	psStation;
 	uint8*			puiWorth;
@@ -339,9 +339,9 @@ void CCityLayers::MakeStations(CCityMaker* pcCity)
 	int32			x;
 	int32			y;
 
-	for (ui = 0; ui < pcCity->mcLayout.GetStations()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetStations()->NumElements(); ui++)
 	{
-		psStation = pcCity->mcLayout.GetStations()->Get(ui);
+		psStation = pcCity->GetLayout()->GetStations()->Get(ui);
 		for (y = 0; y < msSize.y; y++)
 		{
 			for (x = 0; x < msSize.x; x++)
@@ -360,7 +360,7 @@ void CCityLayers::MakeStations(CCityMaker* pcCity)
 // A street's lit by a lamp in the next square too.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::MakeLamps(CCityMaker* pcCity)
+void CCityLayers::MakeLamps(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -369,11 +369,11 @@ void CCityLayers::MakeLamps(CCityMaker* pcCity)
 	int32		iX;
 	int32		iY;
 
-	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				if ((GetPlainProp(psProp->uiProp) != PR_LampPost) && (psProp->uiProp != PR_LampsAcross))
 				{

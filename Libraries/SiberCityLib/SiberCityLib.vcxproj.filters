@@ -168,6 +168,9 @@
     <ClCompile Include="FinePattern.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>
+    <ClCompile Include="City.cpp">
+      <Filter>Source\City</Filter>
+    </ClCompile>
     <ClCompile Include="CityFormat.cpp">
       <Filter>Source\City</Filter>
     </ClCompile>
@@ -1015,6 +1018,9 @@
     </ClInclude>
     <ClInclude Include="FinePattern.h">
       <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="City.h">
+      <Filter>Source\City</Filter>
     </ClInclude>
     <ClInclude Include="CityFormat.h">
       <Filter>Source\City</Filter>

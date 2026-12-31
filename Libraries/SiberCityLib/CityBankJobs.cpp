@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "ShopTables.h"
 
@@ -55,10 +55,10 @@ SPlace CCityBehaviour::FindInVault(uint16 uiBank)
 	size		ui;
 	int32		i;
 
-	psHome = msParts.pcCity->mcRooms.GetHome(GetArea(uiBank)->uiHome);
+	psHome = msParts.pcCity->GetRooms()->GetHome(GetArea(uiBank)->uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		psRoom = msParts.pcCity->mcRooms.GetRoom(ui);
+		psRoom = msParts.pcCity->GetRooms()->GetRoom(ui);
 		for (i = 0; (i < (int32)psRoom->uiWidth * psRoom->uiDepth) && (psRoom->uiKind == RK_Vault); i++)
 		{
 			sPlace = MakeCellPlace(SInt32Vec2(psRoom->uiX + i % psRoom->uiWidth, psRoom->uiY + i / psRoom->uiWidth), psRoom->uiStorey);
@@ -384,7 +384,7 @@ void CCityBehaviour::FindHeldUp(SJob* psJob, CArrayTemplate<uint16>* pauiDest)
 			continue;
 		}
 		uiRoom = GetRoomAt(GetPlace(uiWho));
-		if ((uiRoom != CITY_NONE) && (msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome == GetArea(psJob->uiWhat)->uiHome))
+		if ((uiRoom != CITY_NONE) && (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome == GetArea(psJob->uiWhat)->uiHome))
 		{
 			pauiDest->Add(&uiWho);
 		}

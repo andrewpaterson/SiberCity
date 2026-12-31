@@ -24,6 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/Carriers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehiclePictures.h"
 #include "TestLib/Assert.h"
@@ -80,7 +81,7 @@ static int32 CountSeen(CPeoplePictures* pcPeople, SVehiclePicture* psInside, con
 // drives is seen through them from nearly every side.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarWindows(CCityMaker* pcMaker)
+static void TestCarWindows(CCity* pcCity)
 {
 	CPictureStore		cStore;
 	CVehiclePictures	cPictures;
@@ -100,9 +101,9 @@ static void TestCarWindows(CCityMaker* pcMaker)
 	int32				x;
 	int32				y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CAR_PICTURES);
-	cPainted.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CAR_PICTURES, false);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CAR_PICTURES);
+	cPainted.Init(pcCity->GetGrid()->GetPropTable(), cStore.GetPropPictures(), TEST_CAR_PICTURES, false);
 	cPeople.Init(TEST_CAR_PICTURES);
 	for (uiKind = 0; uiKind < NUM_ROWS(gauiCarKinds); uiKind++)
 	{
@@ -185,7 +186,7 @@ static void TestParkedNumbers(CCitySimulation* pcSimulation)
 // What's drawn of one and pressed at each pixel of it: how many of them have uiWho, and how many have it.  Nobody else is ever there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void LookAtCar(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, uint16 uiOwned, uint16 uiWho, int32* piWho, int32* piVehicle, int32* piOutsiders)
+static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, uint16 uiOwned, uint16 uiWho, int32* piWho, int32* piVehicle, int32* piOutsiders)
 {
 	CAreaMovers		cMovers;
 	Ptr<CCityArea>	pArea;
@@ -199,9 +200,9 @@ static void LookAtCar(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulati
 	*piVehicle = 0;
 	*piOutsiders = 0;
 	GetCarrierPart(pcPeople, GetOwnedNumber(pcPeople, uiOwned), 0, &sPart);
-	cMovers.Init(&pcMaker->mcGrid, pcStore, TEST_CAR_PICTURES);
+	cMovers.Init(pcCity->GetGrid(), pcStore, TEST_CAR_PICTURES);
 	cMovers.SetFlames(false);
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
 	pArea->Show(SInt32Vec2(sPart.sPlace.x / TRAFFIC_CELL, sPart.sPlace.y / TRAFFIC_CELL), 1);
 	DrawMovers(pArea, &cMovers, pcSimulation);
 	sMiddle = GetMoverPlace(pArea, sPart.sPlace);
@@ -229,7 +230,7 @@ static void LookAtCar(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulati
 // for sits in its back.  Parked again, there's nobody in it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+static void TestDriverSeen(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CPictureStore	cStore;
 	CCityBehaviour*	pcPeople;
@@ -303,7 +304,7 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	AssertInt(0, iInFront);
 	AssertInt(0, iWrong);
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	gcObjects.DisableValidation();
 	iSeen = 0;
 	iVehicle = 0;
@@ -318,7 +319,7 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			//go away from whoever looks.  A scooter's too small for this.
 			if ((iSeen <= TEST_CAR_HEAD) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind != VK_Scooter) && pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)))
 			{
-				LookAtCar(pcMaker, &cStore, pcSimulation, uiOwned, pcPeople->GetDrives()->GetDriver(uiOwned), &iSeen, &iVehicle, &iOutsiders);
+				LookAtCar(pcCity, &cStore, pcSimulation, uiOwned, pcPeople->GetDrives()->GetDriver(uiOwned), &iSeen, &iVehicle, &iOutsiders);
 				AssertInt(0, iOutsiders);
 			}
 		}
@@ -333,7 +334,7 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	iInSight = 0;
 	for (i = 0; i < iParked; i++)
 	{
-		LookAtCar(pcMaker, &cStore, pcSimulation, auiParked[i], BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
+		LookAtCar(pcCity, &cStore, pcSimulation, auiParked[i], BEHAVIOUR_NONE, &iSeen, &iVehicle, &iOutsiders);
 		iInSight += (iVehicle > 1000) ? 1 : 0;
 		AssertInt(0, iOutsiders);
 	}
@@ -350,21 +351,21 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCarInsides(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 256, 256);
-	TestCarWindows(&cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 5, 256, 256);
+	TestCarWindows(&cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
 	TestParkedNumbers(&pSimulation);
-	TestDriverSeen(&cMaker, &pSimulation);
+	TestDriverSeen(&cCity, &pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

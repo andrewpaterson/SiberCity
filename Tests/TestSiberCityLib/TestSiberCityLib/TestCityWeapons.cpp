@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Valuables.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -186,7 +187,7 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 // Nobody shoots through a building, and out in the street there's mostly nothing in the way.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShotsStopped(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+static void TestShotsStopped(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	SInt32Vec2	sCell;
 	SPlace		asWere[2];
@@ -206,21 +207,21 @@ static void TestShotsStopped(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	{
 		for (sCell.x = 1; sCell.x < TEST_ARMS_TOWN - TEST_WALL_THICK - 2; sCell.x++)
 		{
-			if (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) != CG_Pavement)
+			if (pcCity->GetLayout()->GetGround(sCell.x, sCell.y) != CG_Pavement)
 			{
 				continue;
 			}
-			for (iThick = 0; (iThick <= TEST_WALL_THICK) && (pcMaker->mcLayout.GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Lot); iThick++)
+			for (iThick = 0; (iThick <= TEST_WALL_THICK) && (pcCity->GetLayout()->GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Lot); iThick++)
 			{
 			}
-			if ((iThick >= 3) && (pcMaker->mcLayout.GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Pavement) && (iWalls < TEST_WALL_TRIES))
+			if ((iThick >= 3) && (pcCity->GetLayout()->GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Pavement) && (iWalls < TEST_WALL_TRIES))
 			{
 				pcPeople->SetPlace(0, GetStreetPlace(sCell));
 				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 1 + iThick, sCell.y)));
 				iThrough += pcPeople->IsShotClear(0, 1) ? 1 : 0;
 				iWalls++;
 			}
-			else if ((iThick == 0) && (pcMaker->mcLayout.GetGround(sCell.x + 1, sCell.y) == CG_Pavement) && (pcMaker->mcLayout.GetGround(sCell.x + 2, sCell.y) == CG_Pavement) && (iOpen < TEST_WALL_TRIES))
+			else if ((iThick == 0) && (pcCity->GetLayout()->GetGround(sCell.x + 1, sCell.y) == CG_Pavement) && (pcCity->GetLayout()->GetGround(sCell.x + 2, sCell.y) == CG_Pavement) && (iOpen < TEST_WALL_TRIES))
 			{
 				pcPeople->SetPlace(0, GetStreetPlace(sCell));
 				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 2, sCell.y)));
@@ -355,23 +356,23 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityWeapons(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_ARMS_TOWN, TEST_ARMS_TOWN);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, (size)TEST_ARMS_PEOPLE, (size)0, TEST_ARMS_THREADS);
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_ARMS_TOWN, TEST_ARMS_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 9 * 60, (size)TEST_ARMS_PEOPLE, (size)0, TEST_ARMS_THREADS);
 	TestWhoIsArmed(pSimulation->GetBehaviour());
 	TestArmsForSale(pSimulation->GetBehaviour(), pSimulation->GetHomes());
-	TestShotsStopped(&cMaker, pSimulation->GetBehaviour());
+	TestShotsStopped(&cCity, pSimulation->GetBehaviour());
 	TestAfraid(pSimulation);
 	TestShotsInStreets(pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

@@ -43,7 +43,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void TestCityWorking(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	const SWorkKind*		psKind;
@@ -61,9 +61,9 @@ void TestCityWorking(void)
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(6, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, WORKING_FROM, WORKING_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 6, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, WORKING_FROM, WORKING_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	for (i = 0; i < WV_Max; i++)
 	{
@@ -111,7 +111,7 @@ void TestCityWorking(void)
 	AssertTrue(iKinds >= WORKING_KINDS);
 	AssertTrue(iWorking > iIdle * 3);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

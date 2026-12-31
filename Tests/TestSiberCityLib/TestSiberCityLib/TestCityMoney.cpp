@@ -30,6 +30,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_MONEY_PEOPLE	1600
 #define TEST_MONEY_DAYS		8		//The books are closed on the seventh night.
 #define TEST_MONEY_SPENT	5000
+#define TEST_MONEY_OWNERS	500			//What a shop's owner has.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -183,6 +184,14 @@ static int32 CountPlacesOf(CCityBehaviour* pcPeople, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much a household has before any of it's plenty.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLivedOn(CCityBehaviour* pcPeople, uint16 uiHousehold) { return pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney - pcPeople->GetPlenty(uiHousehold); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The owner of a shop that's short puts in what they have, and what's more than it needs is half theirs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -203,7 +212,8 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 	{
 		psPost = pcPeople->GetPost(ui);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == OW_Person) &&
-			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) && (CountPlacesOf(pcPeople, pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich) == 1))
+			(pcPeople->GetParts()->pcHomes->GetArea(psPost->uiWorkplace)->uiArea == HA_Shop) && (CountPlacesOf(pcPeople, pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich) == 1) &&
+			(GetLivedOn(pcPeople, pcPeople->GetPerson(pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiWhich)->uiHousehold) >= TEST_MONEY_OWNERS * 2))		//So there's no tax on what they have out of it.
 		{
 			uiArea = psPost->uiWorkplace;		//A works would sell to whoever's outside.
 		}
@@ -211,7 +221,7 @@ static void TestMoneyOwners(CCityBehaviour* pcPeople)
 	AssertTrue(uiArea != BEHAVIOUR_NONE);
 	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
 	psHousehold = pcPeople->GetHouseholdOf(uiOwner);
-	psHousehold->iMoney = 500;						//Not so much that there's tax on what they have out of it.
+	psHousehold->iMoney = TEST_MONEY_OWNERS;
 	pcMoney->GetCity()->aiPools[MP_Shops] = 0;		//Or some of that would be this shop's,
 	pcMoney->GetPlace(uiArea)->iTakings = 0;		//and there'd be tax on this.
 	pcMoney->PayPlace(pcPeople, uiArea, -pcMoney->GetPlace(uiArea)->iTill - 300);
@@ -323,14 +333,14 @@ static void TestMoneyTaxSet(CCityBehaviour* pcPeople)
 // outside it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestMoneyWeek(CCityMaker* pcMaker)
+static void TestMoneyWeek(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	SCityPurse*				psCity;
 	int64					iAll;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_MONEY_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_MONEY_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	psCity = pcPeople->GetMoney()->GetCity();
 	AssertFalse(pcPeople->GetMoney()->HasWeekPassed());
@@ -487,7 +497,7 @@ void TestCityMoney(void)
 	BeginTests();
 	ObjectsInit();
 	InitTestCity(&sCity, 4, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)TEST_MONEY_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)TEST_MONEY_PEOPLE);
 
 	TestMoneyMoved(pSimulation->GetBehaviour());
 	TestMoneyHiring(pSimulation->GetBehaviour());
@@ -497,7 +507,7 @@ void TestCityMoney(void)
 	TestMoneyTaxed(pSimulation->GetBehaviour());
 	TestMoneyTaxSet(pSimulation->GetBehaviour());
 	pSimulation = NULL;
-	TestMoneyWeek(&sCity.cMaker);
+	TestMoneyWeek(&sCity.cCity);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

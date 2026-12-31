@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "SiberCityLib/ChangingPictures.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/TurningPictures.h"
 #include "PropMoves.h"
 #include "Sheet.h"
@@ -112,7 +112,7 @@ static void DrawChanges(CSheet* pcSheet, SPropPicture* psProp, SChangingPicture*
 //////////////////////////////////////////////////////////////////////////
 bool LookAtMoves(int iArguments, char** aszArguments)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	CChangingPictures	cChanging;
 	CTurningPictures	cTurning;
@@ -123,16 +123,16 @@ bool LookAtMoves(int iArguments, char** aszArguments)
 	int32				i;
 	bool				bResult;
 
-	cMaker.Init();
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, "Pictures");
-	cChanging.Init(&cStore, cMaker.mcGrid.GetPropTable());
+	cCity.Init();
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), "Pictures");
+	cChanging.Init(&cStore, cCity.GetGrid()->GetPropTable());
 	cTurning.Init("Pictures");
 	pcPictures = cStore.GetPropPictures();
 	cSheet.Init(MOVES_ACROSS * MOVE_WIDE, PATTERN_TURNS * 2 * MOVE_HIGH);
 	bResult = cTurning.Get(PR_BrassRings, 0, 0) != NULL;
 	for (i = 0; bResult && (i < PATTERN_TURNS); i++)
 	{
-		DrawTurns(&cSheet, cMaker.mcGrid.GetPropTable(), pcPictures->Get(pcPictures->Find(PR_BrassRings, (uint8)i)), (uint8)i, &cTurning, i * MOVE_HIGH + MOVE_EDGE);
+		DrawTurns(&cSheet, cCity.GetGrid()->GetPropTable(), pcPictures->Get(pcPictures->Find(PR_BrassRings, (uint8)i)), (uint8)i, &cTurning, i * MOVE_HIGH + MOVE_EDGE);
 		uiPicture = pcPictures->Find(PR_MossPicture, (uint8)i);
 		psChanging = cChanging.Get(cStore.NumPatternPictures() + uiPicture);
 		printf("the moss turned %d: %d pixels change\n", (int)i, (psChanging != NULL) ? (int)psChanging->asPixels.NumElements() : 0);
@@ -146,7 +146,7 @@ bool LookAtMoves(int iArguments, char** aszArguments)
 	cTurning.Kill();
 	cChanging.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	return bResult;
 }
 

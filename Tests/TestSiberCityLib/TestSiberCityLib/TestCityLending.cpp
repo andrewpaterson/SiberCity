@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/VehicleCard.h"
 #include "TestCityHelpers.h"
 
@@ -287,21 +288,21 @@ static void TestLendingDays(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityLending(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(10, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, LENDING_FROM, LENDING_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 10, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, LENDING_FROM, LENDING_PEOPLE);
 	TestLentThing(pSimulation->GetBehaviour());
 	TestLentCar(pSimulation->GetBehaviour());
 	TestKeptThing(&pSimulation);
 	TestLendingDays(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

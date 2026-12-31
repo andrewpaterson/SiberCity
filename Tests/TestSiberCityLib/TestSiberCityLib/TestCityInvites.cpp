@@ -42,7 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // the youngest are put to bed.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAlong(CCityMaker* pcMaker)
+static void TestAlong(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -69,7 +69,7 @@ static void TestAlong(CCityMaker* pcMaker)
 	int32					iPlayWrong;
 	bool					bNew;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 16 * 60, INVITES_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 16 * 60, INVITES_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcSteps = pcPeople->GetSteps();
 	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
@@ -168,15 +168,15 @@ static void TestAlong(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityInvites(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(3, 192, 160);
-	TestAlong(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 3, 192, 160);
+	TestAlong(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

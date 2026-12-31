@@ -173,21 +173,21 @@ int32 CTestFootPaths::CountWrong(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomKept(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CTestFootPaths	cPaths;
 	CCityThreads	cThreads;
 
-	cMaker.Init();
-	cMaker.Make(2, 160, 160);
+	cCity.Init();
+	MakeCity(&cCity, 2, 160, 160);
 	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	cPaths.Make(cCity.GetLayout(), cCity.GetGrid());
 	AssertInt(0, cPaths.CountWrong());
 	cThreads.Init(4);
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid, &cThreads);
+	cPaths.Make(cCity.GetLayout(), cCity.GetGrid(), &cThreads);
 	cThreads.Kill();
 	AssertInt(0, cPaths.CountWrong());
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

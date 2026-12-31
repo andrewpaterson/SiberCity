@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/AreaMarks.h"
 #include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestCityHelpers.h"
@@ -36,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // One at chest height on the ground floor, or the floor above it, of walls that face us all over the city.
 //
 //////////////////////////////////////////////////////////////////////////
-static void ShootWalls(CCityMaker* pcMaker, CCityBehaviour* pcPeople, bool bGlass)
+static void ShootWalls(CCity* pcCity, CCityBehaviour* pcPeople, bool bGlass)
 {
 	SShotMark	sMark;
 	SInt32Vec3	sOut;
@@ -50,14 +51,14 @@ static void ShootWalls(CCityMaker* pcMaker, CCityBehaviour* pcPeople, bool bGlas
 	iShots = 0;
 	for (iTry = 0; (iTry < MARKS_TRIES) && (iShots < MARKS_ON_WALLS); iTry++)
 	{
-		i = (int32)(HashMix32((uint32)iTry) % (uint32)(pcMaker->mcGrid.GetWidth() * pcMaker->mcGrid.GetDepth() * PATTERN_SIZE * 4));
+		i = (int32)(HashMix32((uint32)iTry) % (uint32)(pcCity->GetGrid()->GetWidth() * pcCity->GetGrid()->GetDepth() * PATTERN_SIZE * 4));
 		sMark.uiSide = (uint8)((i % 2 == 0) ? CS_South : CS_East);
-		sMark.iFineX = i / (PATTERN_SIZE * 4) % pcMaker->mcGrid.GetWidth() * PATTERN_SIZE + ((sMark.uiSide == CS_East) ? PATTERN_SIZE - 1 : i / 4 % PATTERN_SIZE);
-		sMark.iFineY = i / (PATTERN_SIZE * 4) / pcMaker->mcGrid.GetWidth() * PATTERN_SIZE + ((sMark.uiSide == CS_East) ? i / 4 % PATTERN_SIZE : PATTERN_SIZE - 1);
-		sMark.iFineZ = pcMaker->mcGrid.GetBase(sMark.iFineX / PATTERN_SIZE, sMark.iFineY / PATTERN_SIZE) + ((i / 2 % 2 == 0) ? 7 : 25);
+		sMark.iFineX = i / (PATTERN_SIZE * 4) % pcCity->GetGrid()->GetWidth() * PATTERN_SIZE + ((sMark.uiSide == CS_East) ? PATTERN_SIZE - 1 : i / 4 % PATTERN_SIZE);
+		sMark.iFineY = i / (PATTERN_SIZE * 4) / pcCity->GetGrid()->GetWidth() * PATTERN_SIZE + ((sMark.uiSide == CS_East) ? i / 4 % PATTERN_SIZE : PATTERN_SIZE - 1);
+		sMark.iFineZ = pcCity->GetGrid()->GetBase(sMark.iFineX / PATTERN_SIZE, sMark.iFineY / PATTERN_SIZE) + ((i / 2 % 2 == 0) ? 7 : 25);
 		sOut.Init(sMark.iFineX + ((sMark.uiSide == CS_East) ? 1 : 0), sMark.iFineY + ((sMark.uiSide == CS_East) ? 0 : 1), sMark.iFineZ);
-		uiKind = pcMaker->mcGrid.GetPatternKind(sMark.iFineX, sMark.iFineY, sMark.iFineZ);
-		if (((GetFineKind(uiKind)->eClass == FC_Glass) != bGlass) || (!bGlass && (GetMarkedWall(uiKind) == MW_None)) || pcMaker->mcGrid.HasSolid(sOut.x, sOut.y, sOut.z, 1))
+		uiKind = pcCity->GetGrid()->GetPatternKind(sMark.iFineX, sMark.iFineY, sMark.iFineZ);
+		if (((GetFineKind(uiKind)->eClass == FC_Glass) != bGlass) || (!bGlass && (GetMarkedWall(uiKind) == MW_None)) || pcCity->GetGrid()->HasSolid(sOut.x, sOut.y, sOut.z, 1))
 		{
 			continue;
 		}
@@ -113,7 +114,7 @@ static int32 CountMarked(Ptr<CCityArea> pArea, CArrayTemplate<uint32>* pauiBefor
 // What was shot is seen, and nothing else is any different.  What's been shot in the back of a wall isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckMarksDrawn(CCityMaker* pcMaker, bool bGlass)
+static void CheckMarksDrawn(CCity* pcCity, bool bGlass)
 {
 	CPictureStore			cStore;
 	CAreaMarks				cMarks;
@@ -127,14 +128,14 @@ static void CheckMarksDrawn(CCityMaker* pcMaker, bool bGlass)
 	int32					iFound;
 	int32					iMarked;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_PICTURES);
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60);
-	ShootWalls(pcMaker, pSimulation->GetBehaviour(), bGlass);
-	cMarks.Init(&pcMaker->mcGrid, TEST_PICTURES);
-	cNone.Init(&pcMaker->mcGrid, NULL);
-	cPanes.Init(&cStore, &pcMaker->mcRooms);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 20 * 60);
+	ShootWalls(pcCity, pSimulation->GetBehaviour(), bGlass);
+	cMarks.Init(pcCity->GetGrid(), TEST_PICTURES);
+	cNone.Init(pcCity->GetGrid(), NULL);
+	cPanes.Init(&cStore, pcCity->GetRooms());
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, MARKS_AREA_WIDE, MARKS_AREA_HIGH);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, MARKS_AREA_WIDE, MARKS_AREA_HIGH);
 	iFound = 0;
 	iMarked = 0;
 	for (sMiddle.Init(24, 24); sMiddle.y < 96; sMiddle.y += 24)
@@ -184,13 +185,13 @@ static void CheckMarksDrawn(CCityMaker* pcMaker, bool bGlass)
 //////////////////////////////////////////////////////////////////////////
 void TestShotMarksDrawn(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	CheckMarksDrawn(&cMaker, false);
-	CheckMarksDrawn(&cMaker, true);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	CheckMarksDrawn(&cCity, false);
+	CheckMarksDrawn(&cCity, true);
+	cCity.Kill();
 }
 
 

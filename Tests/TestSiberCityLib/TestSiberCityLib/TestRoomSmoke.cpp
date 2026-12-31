@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/Props.h"
 #include "TestCityHelpers.h"
@@ -52,7 +53,7 @@ static size FindSmokySource(CCitySmoke* pcSmoke, CCityBehaviour* pcPeople, uint3
 	for (ui = 0; ui < pcSmoke->NumSources(); ui++)
 	{
 		psSource = pcSmoke->GetSource(ui);
-		if ((psSource->uiRoom == CITY_NONE) || (psSource->uiExit != RE_None) || (pcPeople->GetParts()->pcCity->mcRooms.GetRoom(psSource->uiRoom)->uiStorey > 2))
+		if ((psSource->uiRoom == CITY_NONE) || (psSource->uiExit != RE_None) || (pcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psSource->uiRoom)->uiStorey > 2))
 		{
 			continue;
 		}
@@ -95,7 +96,7 @@ static SSmokePlume* FindPlume(CCitySmoke* pcSmoke, size uiSource)
 // How many of its puffs are seen, how old the oldest of those is, and how many aren't in the room that it's in.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountPuffs(CCitySmoke* pcSmoke, CCityMaker* pcMaker, size uiSource, int32* piOldest, int32* piOut)
+static int32 CountPuffs(CCitySmoke* pcSmoke, CCity* pcCity, size uiSource, int32* piOldest, int32* piOut)
 {
 	SSmokeSource*	psSource;
 	SSmokePuff*		psPuff;
@@ -106,8 +107,8 @@ static int32 CountPuffs(CCitySmoke* pcSmoke, CCityMaker* pcMaker, size uiSource,
 	int32			i;
 
 	psSource = pcSmoke->GetSource(uiSource);
-	psRoom = pcMaker->mcRooms.GetRoom(psSource->uiRoom);
-	fFloor = (pcMaker->mcGrid.GetBase(psSource->uiX, psSource->uiY) + (pcMaker->mcGrid.GetGroundLevel(psSource->uiX, psSource->uiY) + psRoom->uiStorey * LEVELS_IN_STOREY) * PATTERN_SIZE) * FINE_CELL_METRES;
+	psRoom = pcCity->GetRooms()->GetRoom(psSource->uiRoom);
+	fFloor = (pcCity->GetGrid()->GetBase(psSource->uiX, psSource->uiY) + (pcCity->GetGrid()->GetGroundLevel(psSource->uiX, psSource->uiY) + psRoom->uiStorey * LEVELS_IN_STOREY) * PATTERN_SIZE) * FINE_CELL_METRES;
 	iSeen = 0;
 	*piOldest = 0;
 	for (i = 0; (FindPlume(pcSmoke, uiSource) != NULL) && ((psPuff = pcSmoke->GetPuff(FindPlume(pcSmoke, uiSource), i)) != NULL); i++)
@@ -118,7 +119,7 @@ static int32 CountPuffs(CCitySmoke* pcSmoke, CCityMaker* pcMaker, size uiSource,
 		}
 		iSeen++;
 		*piOldest = Greater(*piOldest, psPuff->iAge);
-		psCell = pcMaker->mcRooms.GetCell((int32)(psPuff->sPlace.x / CELL_METRES), (int32)(psPuff->sPlace.y / CELL_METRES), psRoom->uiStorey);
+		psCell = pcCity->GetRooms()->GetCell((int32)(psPuff->sPlace.x / CELL_METRES), (int32)(psPuff->sPlace.y / CELL_METRES), psRoom->uiStorey);
 		*piOut += ((psCell == NULL) || (psCell->uiRoom != psSource->uiRoom) || (psPuff->sPlace.z < fFloor) || (psPuff->sPlace.z > fFloor + LEVELS_IN_STOREY * CELL_METRES)) ? 1 : 0;
 	}
 	return iSeen;
@@ -174,7 +175,7 @@ static void PassSmoke(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcArea, C
 // It's never outside its room.  What's lit while it's looked at begins with nothing, and what's put out leaves what it had smoked.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, CCityArea* pcArea)
+static void TestSmokeInRoom(CCity* pcCity, CCitySimulation* pcSimulation, CCityArea* pcArea)
 {
 	CCityBehaviour*		pcPeople;
 	CCityAir			cAir;
@@ -196,8 +197,8 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 	float32				fOpen;
 
 	pcPeople = pcSimulation->GetBehaviour();
-	cAir.Init(&pcMaker->mcGrid);
-	cSmoke.Init(&pcMaker->mcGrid);
+	cAir.Init(pcCity->GetGrid());
+	cSmoke.Init(pcCity->GetGrid());
 	uiExit = cSmoke.NumSources();
 	cSmoke.AddRooms(pcPeople);
 	AssertTrue(cSmoke.NumSources() > uiExit);
@@ -225,22 +226,22 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 
 	psHeat->bOn = true;
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, 10);
-	AssertTrue(CountPuffs(&cSmoke, pcMaker, uiSource, &iOldest, &iOut) > 0);
+	AssertTrue(CountPuffs(&cSmoke, pcCity, uiSource, &iOldest, &iOut) > 0);
 	AssertTrue(iOldest <= 10 * SMOKY_STEP);
 	iMost = 0;
 	for (i = 0; i < SMOKY_STEPS; i++)
 	{
 		PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, 1);
-		iMost = Greater(iMost, CountPuffs(&cSmoke, pcMaker, uiSource, &iOldest, &iOut));
+		iMost = Greater(iMost, CountPuffs(&cSmoke, pcCity, uiSource, &iOldest, &iOut));
 	}
 	AssertInt(0, iOut);
 	AssertTrue(iMost > 15);
 	fShut = GetPuffsFar(&cSmoke, uiSource, psWindow);
 
-	cNew.Init(&pcMaker->mcGrid);		//One that hasn't been looked at has all that it would have had.
+	cNew.Init(pcCity->GetGrid());		//One that hasn't been looked at has all that it would have had.
 	cNew.AddRooms(pcPeople);
 	cNew.Find(pcArea, &cAir, iTime, NULL);
-	AssertInt(CountPuffs(&cSmoke, pcMaker, uiSource, &iOldest, &iOut), CountPuffs(&cNew, pcMaker, uiSource, &iOldest, &iOut));
+	AssertInt(CountPuffs(&cSmoke, pcCity, uiSource, &iOldest, &iOut), CountPuffs(&cNew, pcCity, uiSource, &iOldest, &iOut));
 	cNew.Kill();
 
 	for (uiExit = 0; (uiExit < cSmoke.NumSources()) && ((cSmoke.GetSource(uiExit)->uiExit != RE_Window) || (cSmoke.GetSource(uiExit)->uiWhich != uiWindow)); uiExit++)
@@ -256,7 +257,7 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 	AssertNotNull(FindPlume(&cSmoke, uiExit));
 	fOpen = GetPuffsFar(&cSmoke, uiSource, psWindow);
 	AssertTrue(fOpen < fShut);
-	CountPuffs(&cSmoke, pcMaker, uiSource, &iOldest, &iOut);
+	CountPuffs(&cSmoke, pcCity, uiSource, &iOldest, &iOut);
 	AssertInt(0, iOut);
 	pcPeople->GetAir()->SetSmoke(uiCell, 0.0f);
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, SMOKY_STEPS);
@@ -264,7 +265,7 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 
 	psHeat->bOn = false;
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, 10);
-	i = CountPuffs(&cSmoke, pcMaker, uiSource, &iOldest, &iOut);
+	i = CountPuffs(&cSmoke, pcCity, uiSource, &iOldest, &iOut);
 	AssertTrue((i > 0) && (i < iMost));
 	PassSmoke(&cSmoke, &cAir, pcArea, pcSimulation, &iTime, SMOKY_STEPS);
 	AssertNull(FindPlume(&cSmoke, uiSource));
@@ -279,7 +280,7 @@ static void TestSmokeInRoom(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 // What comes out of a window or a fan leaves anywhere in the part of it that's open, and nowhere else.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmokeOverOpenings(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+static void TestSmokeOverOpenings(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CCitySmoke		cSmoke;
 	SSmokeSource*	psSource;
@@ -302,7 +303,7 @@ static void TestSmokeOverOpenings(CCityMaker* pcMaker, CCitySimulation* pcSimula
 	int32			iSide;
 	uint32			i;
 
-	cSmoke.Init(&pcMaker->mcGrid);
+	cSmoke.Init(pcCity->GetGrid());
 	uiStreet = cSmoke.NumSources();
 	for (ui = 0; ui < uiStreet; ui++)
 	{
@@ -322,14 +323,14 @@ static void TestSmokeOverOpenings(CCityMaker* pcMaker, CCitySimulation* pcSimula
 		{
 			continue;
 		}
-		psWindow = (psSource->uiExit == RE_Window) ? pcMaker->mcWindows.Get(psSource->uiWhich) : NULL;
-		psFan = (psSource->uiExit == RE_Fan) ? pcMaker->mcFans.Get(psSource->uiWhich) : NULL;
+		psWindow = (psSource->uiExit == RE_Window) ? pcCity->GetWindows()->Get(psSource->uiWhich) : NULL;
+		psFan = (psSource->uiExit == RE_Fan) ? pcCity->GetFans()->Get(psSource->uiWhich) : NULL;
 		if ((psFan != NULL) && (psFan->uiKind != FN_Wall))
 		{
 			continue;
 		}
 		iSide = (psWindow != NULL) ? psWindow->uiSide : psFan->uiSide;
-		fFloor = (pcMaker->mcGrid.GetBase(psSource->uiX, psSource->uiY) + psSource->uiLevel * PATTERN_SIZE) * FINE_CELL_METRES;
+		fFloor = (pcCity->GetGrid()->GetBase(psSource->uiX, psSource->uiY) + psSource->uiLevel * PATTERN_SIZE) * FINE_CELL_METRES;
 		afLeast[0] = afLeast[1] = 1.0f;
 		afMost[0] = afMost[1] = 0.0f;
 		fFarthest = 0.0f;
@@ -368,9 +369,9 @@ static void TestSmokeOverOpenings(CCityMaker* pcMaker, CCitySimulation* pcSimula
 	AssertTrue(abSides[CS_North] && abSides[CS_East] && abSides[CS_South] && abSides[CS_West]);
 
 	iWrong = 0;
-	for (i = 0; i < pcMaker->mcWindows.NumWindows(); i++)
+	for (i = 0; i < pcCity->GetWindows()->NumWindows(); i++)
 	{
-		psWindow = pcMaker->mcWindows.Get(i);
+		psWindow = pcCity->GetWindows()->Get(i);
 		if (psWindow->uiOpens == WN_Shut)
 		{
 			iWrong += ((psWindow->sOpen.uiLeft == psWindow->sOpen.uiRight) && (psWindow->sOpen.uiTop == psWindow->sOpen.uiEnd)) ? 0 : 1;
@@ -414,7 +415,7 @@ static float32 GetSmokeOf(ESmokeKind eKind)
 //////////////////////////////////////////////////////////////////////////
 void TestRoomSmoke(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -426,18 +427,18 @@ void TestRoomSmoke(void)
 	gcObjects.DisableValidation();
 	AssertTrue(GetSmokeOf(SO_Wisp) < GetSmokeOf(SO_Wood) * 0.3f);
 	AssertTrue(GetSmokeKind(SO_Wisp)->iLife * 2 < GetSmokeKind(SO_Wood)->iLife);
-	cMaker.Init();
-	cMaker.Make(1, SMOKY_TOWN, SMOKY_TOWN);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)SMOKY_PEOPLE);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, SMOKY_WIDTH, SMOKY_HEIGHT);
-	TestSmokeOverOpenings(&cMaker, &pSimulation);
-	TestSmokeInRoom(&cMaker, &pSimulation, &pArea);
+	cCity.Init();
+	MakeCity(&cCity, 1, SMOKY_TOWN, SMOKY_TOWN);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)SMOKY_PEOPLE);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, SMOKY_WIDTH, SMOKY_HEIGHT);
+	TestSmokeOverOpenings(&cCity, &pSimulation);
+	TestSmokeInRoom(&cCity, &pSimulation, &pArea);
 	gcObjects.EnableValidation();
 	pArea = NULL;
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

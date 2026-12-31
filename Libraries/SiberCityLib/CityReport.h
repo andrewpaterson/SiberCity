@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_REPORT_H__
 #define __CITY_REPORT_H__
 #include "BaseLib/Chars.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "PictureList.h"
 
 
@@ -60,9 +60,9 @@ struct SCityHills
 
 
 void	GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDest);
-void	GetCityHills(CCityMaker* pcCity, SCityHills* psDest);
+void	GetCityHills(CCity* pcCity, SCityHills* psDest);
 void	ReportCity(CCityGrid* pcGrid, CPictureList* pcPictures, CChars* pszDest);
-void	ReportHills(CCityMaker* pcCity, CChars* pszDest);
+void	ReportHills(CCity* pcCity, CChars* pszDest);
 
 
 #endif // __CITY_REPORT_H__

@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "Props.h"
 
 
@@ -45,11 +45,11 @@ void CCityBehaviour::FindBoards(void)
 	int32		y;
 
 	masBoards.ReInit();
-	for (y = 0; y < msParts.pcCity->mcGrid.GetDepth(); y++)
+	for (y = 0; y < msParts.pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < msParts.pcCity->mcGrid.GetWidth(); x++)
+		for (x = 0; x < msParts.pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = msParts.pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = msParts.pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				uiPrice = GetBoardPrice(psProp->uiProp);
 				if (uiPrice != 0)

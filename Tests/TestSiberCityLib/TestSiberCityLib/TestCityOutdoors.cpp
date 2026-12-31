@@ -44,7 +44,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // places to stand and eat, and the slum has taps to wash at and toilets.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBenches(CCityMaker* pcMaker)
+static void TestBenches(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityHomes*				pcHomes;
@@ -68,7 +68,7 @@ static void TestBenches(CCityMaker* pcMaker)
 	int32					iX;
 	int32					iY;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 10);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 10);
 	pcHomes = pSimulation->GetHomes();
 	pcPaths = pSimulation->GetPaths();
 	psArea = pcHomes->GetArea(pcHomes->GetOutdoors());
@@ -135,7 +135,7 @@ static void TestBenches(CCityMaker* pcMaker)
 // bed.  Children play in the yards by daylight.  Nobody timid sets out once it's dark.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestOut(CCityMaker* pcMaker)
+static void TestOut(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -164,7 +164,7 @@ static void TestOut(CCityMaker* pcMaker)
 	bool					bNew;
 	bool					bDoes;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, OUTDOORS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, OUTDOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcSteps = pcPeople->GetSteps();
 	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
@@ -251,16 +251,16 @@ static void TestOut(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityOutdoors(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	TestBenches(&cMaker);
-	TestOut(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	TestBenches(&cCity);
+	TestOut(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

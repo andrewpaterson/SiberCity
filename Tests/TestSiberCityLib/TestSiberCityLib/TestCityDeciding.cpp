@@ -84,7 +84,7 @@ static void AssertSamePeople(CCityPeopleRecords* pcExpected, CCityPeopleRecords*
 // Everybody decides twice, the second time the other way about.  It comes to the same, and nobody's any different for it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckDecidingReads(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCityPeopleRecords* pcNow)
+static void CheckDecidingReads(CCity* pcCity, CCityBehaviour* pcPeople, CCityPeopleRecords* pcNow)
 {
 	CArrayTemplate<SWant>	asWants;
 	CCityPeopleRecords		cAfter;
@@ -108,7 +108,7 @@ static void CheckDecidingReads(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CC
 	asWants.Kill();
 
 	cAfter.Init();
-	cAfter.Make(pcMaker, pcPeople);
+	cAfter.Make(pcCity, pcPeople);
 	AssertSamePeople(pcNow, &cAfter);
 	cAfter.Kill();
 }
@@ -119,7 +119,7 @@ static void CheckDecidingReads(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CC
 // People who take their turns together do the same whether they decide one after another or on several threads.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDecidedTogether(CCityMaker* pcMaker, int32 iMinute)
+static void TestDecidedTogether(CCity* pcCity, int32 iMinute)
 {
 	static const int32		aiThreads[3] = {1, 2, CITY_THREADS_MOST};
 	Ptr<CCitySimulation>	pSimulation;
@@ -130,7 +130,7 @@ static void TestDecidedTogether(CCityMaker* pcMaker, int32 iMinute)
 
 	for (i = 0; i < 3; i++)
 	{
-		pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, aiThreads[i]);
+		pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, aiThreads[i]);
 		iShared = 0;
 		for (iTick = 0; iTick < DECIDING_MINUTES * TICKS_IN_MINUTE; iTick++)
 		{
@@ -139,10 +139,10 @@ static void TestDecidedTogether(CCityMaker* pcMaker, int32 iMinute)
 		}
 		AssertInt(0, iShared);
 		acRecords[i].Init();
-		acRecords[i].Make(pcMaker, pSimulation->GetBehaviour());
+		acRecords[i].Make(pcCity, pSimulation->GetBehaviour());
 		AssertTrue(acRecords[i].masPeople.NumElements() > 1000);
 		AssertSamePeople(&acRecords[0], &acRecords[i]);
-		CheckDecidingReads(pcMaker, pSimulation->GetBehaviour(), &acRecords[i]);
+		CheckDecidingReads(pcCity, pSimulation->GetBehaviour(), &acRecords[i]);
 		pSimulation = NULL;
 	}
 	for (i = 0; i < 3; i++)
@@ -159,16 +159,16 @@ static void TestDecidedTogether(CCityMaker* pcMaker, int32 iMinute)
 //////////////////////////////////////////////////////////////////////////
 void TestCityDeciding(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, DECIDING_SIZE, DECIDING_SIZE);
-	TestDecidedTogether(&cMaker, 7 * 60 + 30);
-	TestDecidedTogether(&cMaker, 18 * 60);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, DECIDING_SIZE, DECIDING_SIZE);
+	TestDecidedTogether(&cCity, 7 * 60 + 30);
+	TestDecidedTogether(&cCity, 18 * 60);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

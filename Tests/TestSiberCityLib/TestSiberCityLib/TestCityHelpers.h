@@ -24,7 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityHomes.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/CityRoutes.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityTraffic.h"
@@ -45,7 +45,7 @@ class CAreaMovers;
 
 struct STestCity
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFootPaths	cPaths;
 	CIndoorWays	cWays;
 	CCityRoutes	cRoutes;
@@ -53,7 +53,7 @@ struct STestCity
 };
 
 
-//For what's built by hand, step by step, where a CCityMaker does all of it.
+//For what's built by hand, step by step, where a CCity does all of it.
 struct STestGround
 {
 	CCityLayout		cLayout;
@@ -65,7 +65,7 @@ struct STestGround
 
 void	PlanTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
-void	InitTestPaths(CFootPaths* pcPaths, CCityMaker* pcMaker);
+void	InitTestPaths(CFootPaths* pcPaths, CCity* pcCity);
 void	InitTestCity(STestCity* psCity, uint32 uiSeed, int32 iWidth, int32 iDepth);
 void	KillTestCity(STestCity* psCity);
 
@@ -83,7 +83,7 @@ void	DrawMovers(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCitySimulation* pc
 void	TickMinutes(CCitySimulation* pcSimulation, int32 iMinutes);
 void	StopDriving(CCitySimulation* pcSimulation);
 int64	CountMoney(CCityBehaviour* pcPeople);
-void	ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker);
+void	ShowWholeCity(CCityBehaviour* pcPeople, CCity* pcCity);
 
 bool	LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes);
 
@@ -92,7 +92,7 @@ bool	IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace, bool bMoving = false
 bool	DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond);
 int32	CountTouching(CCityTraffic* pcTraffic);
 SInt32Vec2	FindBusyPlace(CCityTraffic* pcTraffic);
-bool	IsPlaceInRoad(CCityMaker* pcMaker, uint16 uiPlace);
+bool	IsPlaceInRoad(CCity* pcCity, uint16 uiPlace);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -138,7 +138,7 @@ void AssertSection(CCityFile* pcFile, uint16 uiSection, CArrayTemplate<M>* pasEx
 }
 
 
-void ClearParked(CCityMaker* pcMaker, COwnedVehicles* pcVehicles);
+void ClearParked(CCity* pcCity, COwnedVehicles* pcVehicles);
 
 
 #endif // __TEST_CITY_HELPERS_H__

@@ -111,7 +111,7 @@ static bool IsRoomBeside(CFootPaths* pcPaths, const SParkingPlace* psPlace, ECit
 // walk straight past.
 //
 //////////////////////////////////////////////////////////////////////////
-static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
+static void LookAtBays(CCity* pcCity, STestBays* psSeen)
 {
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	CArrayTemplate<uint8>			auiParked;	//By game cell: whether anything but a scooter on the pavement may stand there.
@@ -130,31 +130,31 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 	bool							bSale;
 
 	cPaths.Init();
-	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
 	cWays.Init();
-	cWays.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths);
+	cWays.Make(pcCity->GetGrid(), pcCity->GetRooms(), &cPaths);
 	asWay.Init();
-	InitFilled(&auiDoors, (size)pcMaker->mcLayout.GetWidth() * pcMaker->mcLayout.GetDepth(), (uint8)0);
+	InitFilled(&auiDoors, (size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth(), (uint8)0);
 	for (ui = 0; ui < cWays.NumDoors(); ui++)
 	{
 		//Whoever goes into a yard has all of its open side to do it by.
 		psDoor = cWays.GetDoor(ui);
-		psCell = pcMaker->mcRooms.GetCell(psDoor->sInside.x / PATTERN_SIZE, psDoor->sInside.y / PATTERN_SIZE, 0);
+		psCell = pcCity->GetRooms()->GetCell(psDoor->sInside.x / PATTERN_SIZE, psDoor->sInside.y / PATTERN_SIZE, 0);
 		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE))
 		{
-			*auiDoors.Get(pcMaker->mcLayout.GetCellIndex(psDoor->sOutside.x, psDoor->sOutside.y)) = 1;
+			*auiDoors.Get(pcCity->GetLayout()->GetCellIndex(psDoor->sOutside.x, psDoor->sOutside.y)) = 1;
 		}
 	}
-	InitFilled(&auiParked, (size)pcMaker->mcLayout.GetWidth() * pcMaker->mcLayout.GetDepth(), (uint8)0);
-	pasPlaces = pcMaker->mcGrid.GetParking();
+	InitFilled(&auiParked, (size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth(), (uint8)0);
+	pasPlaces = pcCity->GetGrid()->GetParking();
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if ((psPlace->uiLevel == pcMaker->mcGrid.GetGroundLevel(psPlace->uiX, psPlace->uiY)) && !IsInScooterBay(&pcMaker->mcLayout, psPlace) && (psPlace->uiKeptFor != PARKING_IN_ROAD))		//Those only stop there for a while.
+		if ((psPlace->uiLevel == pcCity->GetGrid()->GetGroundLevel(psPlace->uiX, psPlace->uiY)) && !IsInScooterBay(pcCity->GetLayout(), psPlace) && (psPlace->uiKeptFor != PARKING_IN_ROAD))		//Those only stop there for a while.
 		{
-			*auiParked.Get(pcMaker->mcLayout.GetCellIndex(psPlace->uiX, psPlace->uiY)) = 1;
+			*auiParked.Get(pcCity->GetLayout()->GetCellIndex(psPlace->uiX, psPlace->uiY)) = 1;
 			sTail = GetBeside(psPlace->uiX, psPlace->uiY, GetOppositeSide((ECitySide)psPlace->uiFacing));
-			*auiParked.Get(pcMaker->mcLayout.GetCellIndex(sTail.x, sTail.y)) = 1;
+			*auiParked.Get(pcCity->GetLayout()->GetCellIndex(sTail.x, sTail.y)) = 1;
 		}
 	}
 
@@ -163,7 +163,7 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 		psPlace = pasPlaces->Get(ui);
 		bSale = IsKeptForSale(psPlace->uiKeptFor);
 		psSeen->iScooters += (IsForScooters(psPlace->uiKeptFor) && !bSale) ? 1 : 0;
-		if (!IsInScooterBay(&pcMaker->mcLayout, psPlace))
+		if (!IsInScooterBay(pcCity->GetLayout(), psPlace))
 		{
 			continue;
 		}
@@ -171,11 +171,11 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 		eKerb = GetSideAfter(psPlace->uiFacing);
 		sAlong = GetSideStep((ECitySide)psPlace->uiFacing);
 		sRoad = GetBeside(psPlace->uiX, psPlace->uiY, eKerb);
-		psSeen->iMain += ((pcMaker->mcLayout.GetGround(sRoad.x, sRoad.y) == CG_Arterial) && !bSale) ? 1 : 0;
-		psSeen->iWrong += (pcMaker->mcLayout.GetGround(sRoad.x, sRoad.y) <= CG_Street) ? 0 : 1;
-		psSeen->iShut += *auiParked.Get(pcMaker->mcLayout.GetCellIndex(sRoad.x, sRoad.y));
-		psSeen->iDoors += *auiDoors.Get(pcMaker->mcLayout.GetCellIndex(psPlace->uiX, psPlace->uiY));
-		psSeen->iFull += IsFull(&pcMaker->mcGrid, psPlace, eKerb) ? 1 : 0;
+		psSeen->iMain += ((pcCity->GetLayout()->GetGround(sRoad.x, sRoad.y) == CG_Arterial) && !bSale) ? 1 : 0;
+		psSeen->iWrong += (pcCity->GetLayout()->GetGround(sRoad.x, sRoad.y) <= CG_Street) ? 0 : 1;
+		psSeen->iShut += *auiParked.Get(pcCity->GetLayout()->GetCellIndex(sRoad.x, sRoad.y));
+		psSeen->iDoors += *auiDoors.Get(pcCity->GetLayout()->GetCellIndex(psPlace->uiX, psPlace->uiY));
+		psSeen->iFull += IsFull(pcCity->GetGrid(), psPlace, eKerb) ? 1 : 0;
 		psSeen->iNoRoom += IsRoomBeside(&cPaths, psPlace, eKerb) ? 0 : 1;
 		asWay.ReInit();
 		cPaths.FindWay(&asWay, SInt32Vec2(psPlace->uiX - sAlong.x, psPlace->uiY - sAlong.y), SInt32Vec2(psPlace->uiX + sAlong.x, psPlace->uiY + sAlong.y));
@@ -196,7 +196,7 @@ static void LookAtBays(CCityMaker* pcMaker, STestBays* psSeen)
 //////////////////////////////////////////////////////////////////////////
 void TestScooterBays(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	STestBays	sSeen;
 	uint32		uiSeed;
 
@@ -205,10 +205,10 @@ void TestScooterBays(void)
 	memset(&sSeen, 0, sizeof(STestBays));
 	for (uiSeed = 1; uiSeed <= TEST_BAYS_SEEDS; uiSeed++)
 	{
-		cMaker.Init();
-		cMaker.Make(uiSeed, TEST_BAYS_SIZE, TEST_BAYS_SIZE);
-		LookAtBays(&cMaker, &sSeen);
-		cMaker.Kill();
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, TEST_BAYS_SIZE, TEST_BAYS_SIZE);
+		LookAtBays(&cCity, &sSeen);
+		cCity.Kill();
 	}
 	gcLogger.Info2("Of ", IntToString(sSeen.iScooters), " places for a scooter ", IntToString(sSeen.iBays), " are on a pavement, ", IntToString(sSeen.iMain), " of them by a main street", NULL);
 	AssertTrue(sSeen.iScooters > 100);

@@ -140,7 +140,7 @@ static void AddFireEscape(SWindowClimb* psDest, SCityWindow* psWindow, int32 iFo
 // can be walked along under it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool FindWindowClimb(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SCityWindow* psWindow, SWindowClimb* psDest)
+bool FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SCityWindow* psWindow, SWindowClimb* psDest)
 {
 	SInt32Vec2	sFine;
 	int32		iFoot;
@@ -175,6 +175,6 @@ bool FindWindowClimb(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPath
 	AddPlace(psDest, psWindow, PATTERN_SIZE / 2, -1.0f, iSill);
 	psDest->asLine.Add();
 	*psDest->asLine.Tail() = GetFineMiddle(sFine, iFloor);
-	return (pcCity->mcRooms.GetRoom(psWindow->uiRoom)->uiHome != CITY_NONE);
+	return (pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome != CITY_NONE);
 }
 

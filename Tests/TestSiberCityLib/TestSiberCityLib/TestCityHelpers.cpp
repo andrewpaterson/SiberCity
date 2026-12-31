@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <stdlib.h>
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/AreaMovers.h"
@@ -370,9 +371,9 @@ int64 CountMoney(CCityBehaviour* pcPeople)
 // Everybody in it's seen, wherever they are.
 //
 //////////////////////////////////////////////////////////////////////////
-void ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker)
+void ShowWholeCity(CCityBehaviour* pcPeople, CCity* pcCity)
 {
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	pcPeople->SetShown(SInt32Vec2(pcCity->GetLayout()->GetWidth() / 2, pcCity->GetLayout()->GetDepth() / 2), pcCity->GetLayout()->GetWidth());
 }
 
 
@@ -474,7 +475,7 @@ static bool IsOutOfPlace(CCityTraffic* pcTraffic, SCityVehicle* psVehicle) { ret
 // Whether only an ambulance stops there, in the road.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsPlaceInRoad(CCityMaker* pcMaker, uint16 uiPlace) { return pcMaker->mcGrid.GetParking()->Get(uiPlace)->uiKeptFor == PARKING_IN_ROAD; }
+bool IsPlaceInRoad(CCity* pcCity, uint16 uiPlace) { return pcCity->GetGrid()->GetParking()->Get(uiPlace)->uiKeptFor == PARKING_IN_ROAD; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -513,10 +514,10 @@ int32 CountTouching(CCityTraffic* pcTraffic)
 // of them.
 //
 //////////////////////////////////////////////////////////////////////////
-void InitTestPaths(CFootPaths* pcPaths, CCityMaker* pcMaker)
+void InitTestPaths(CFootPaths* pcPaths, CCity* pcCity)
 {
 	pcPaths->Init();
-	pcPaths->Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	pcPaths->Make(pcCity->GetLayout(), pcCity->GetGrid());
 	pcPaths->DropCutOff();
 }
 
@@ -529,16 +530,16 @@ void InitTestPaths(CFootPaths* pcPaths, CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void InitTestCity(STestCity* psCity, uint32 uiSeed, int32 iWidth, int32 iDepth)
 {
-	psCity->cMaker.Init();
-	psCity->cMaker.Make(uiSeed, iWidth, iDepth);
-	AssertTrue(psCity->cMaker.mbRoadsGood);
-	InitTestPaths(&psCity->cPaths, &psCity->cMaker);
+	psCity->cCity.Init();
+	MakeCity(&psCity->cCity, uiSeed, iWidth, iDepth);
+	AssertTrue(psCity->cCity.GetMade()->bRoadsGood);
+	InitTestPaths(&psCity->cPaths, &psCity->cCity);
 	psCity->cWays.Init();
-	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);
+	psCity->cWays.Make(psCity->cCity.GetGrid(), psCity->cCity.GetRooms(), &psCity->cPaths);
 	psCity->cRoutes.Init();
-	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
+	psCity->cRoutes.Make(psCity->cCity.GetGrid(), psCity->cCity.GetRooms(), &psCity->cPaths, &psCity->cWays);
 	psCity->cHomes.Init();
-	psCity->cHomes.Make(&psCity->cMaker, &psCity->cWays, &psCity->cPaths);
+	psCity->cHomes.Make(&psCity->cCity, &psCity->cWays, &psCity->cPaths);
 }
 
 
@@ -552,7 +553,7 @@ void KillTestCity(STestCity* psCity)
 	psCity->cRoutes.Kill();
 	psCity->cWays.Kill();
 	psCity->cPaths.Kill();
-	psCity->cMaker.Kill();
+	psCity->cCity.Kill();
 }
 
 
@@ -604,11 +605,11 @@ bool LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes)
 // So that only what drives is drawn.
 //
 //////////////////////////////////////////////////////////////////////////
-void ClearParked(CCityMaker* pcMaker, COwnedVehicles* pcVehicles)
+void ClearParked(CCity* pcCity, COwnedVehicles* pcVehicles)
 {
 	pcVehicles->Kill();
 	pcVehicles->Init();
-	pcVehicles->SetGrid(&pcMaker->mcGrid);
+	pcVehicles->SetGrid(pcCity->GetGrid());
 }
 
 

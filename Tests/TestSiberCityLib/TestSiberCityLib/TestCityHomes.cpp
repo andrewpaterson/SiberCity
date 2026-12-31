@@ -520,7 +520,7 @@ static int32 CountUnseenWalks(CCityBehaviour* pcPeople, CIndoorWays* pcWays, CAr
 // and none who'll be there without having been seen to come.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWalksPickedUp(CCityMaker* pcMaker)
+static void TestWalksPickedUp(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -537,7 +537,7 @@ static void TestWalksPickedUp(CCityMaker* pcMaker)
 
 	auiGoing.Init();
 	auiLeft.Init();
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 1500, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 18 * 60, 1500, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	iHidden = 0;
 	for (i = 0; (i < 1200) && ((iHidden == 0) || (auiGoing.NumElements() < 5)); i++)
@@ -580,7 +580,7 @@ static void TestWalksPickedUp(CCityMaker* pcMaker)
 // Whoever's at home is seen there, there's something to say of each of them, and at night they're in bed.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
+static void TestCityBehaviourAtHome(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -595,7 +595,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	int32					iAbed;
 	SPersonShown			sShown;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, 1500, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60, 1500, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
 
@@ -642,7 +642,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
 
 	//At night those who sleep in pods aren't seen, and those in beds are.
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 2 * 60, 1500, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 2 * 60, 1500, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	iInside = 0;
 	iAbed = 0;
@@ -733,7 +733,7 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 // walked from and there are more than are kept.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestMeasuredTogether(CCityMaker* pcMaker)
+void TestMeasuredTogether(CCity* pcCity)
 {
 	CFootPaths					cTogether;
 	CFootPaths					cAlone;
@@ -746,10 +746,10 @@ void TestMeasuredTogether(CCityMaker* pcMaker)
 	int32						iReached;
 	int32						i;
 
-	InitTestPaths(&cTogether, pcMaker);
-	InitTestPaths(&cAlone, pcMaker);
-	iWidth = pcMaker->mcGrid.GetWidth();
-	iCells = iWidth * pcMaker->mcGrid.GetDepth();
+	InitTestPaths(&cTogether, pcCity);
+	InitTestPaths(&cAlone, pcCity);
+	iWidth = pcCity->GetGrid()->GetWidth();
+	iCells = iWidth * pcCity->GetGrid()->GetDepth();
 	asFrom.Init();
 	for (i = 0; i < FOOT_MEASURES * 5; i++)
 	{
@@ -792,15 +792,15 @@ void TestMeasuredTogether(CCityMaker* pcMaker)
 // Whether a scooter may stand on the pavement there or beside it, which is walked round though there's nothing (TestScooterBays).
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsByScooterBay(CCityMaker* pcMaker, int32 x, int32 y)
+static bool IsByScooterBay(CCity* pcCity, int32 x, int32 y)
 {
 	SParkingPlace*	psPlace;
 	size			ui;
 
-	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetGrid()->GetParking()->NumElements(); ui++)
 	{
-		psPlace = pcMaker->mcGrid.GetParking()->Get(ui);
-		if (IsInScooterBay(&pcMaker->mcLayout, psPlace) && (abs(psPlace->uiX - x) + abs(psPlace->uiY - y) <= 1))
+		psPlace = pcCity->GetGrid()->GetParking()->Get(ui);
+		if (IsInScooterBay(pcCity->GetLayout(), psPlace) && (abs(psPlace->uiX - x) + abs(psPlace->uiY - y) <= 1))
 		{
 			return true;
 		}
@@ -851,7 +851,7 @@ public:
 // and after.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestGroundKept(CCityMaker* pcMaker)
+void TestGroundKept(CCity* pcCity)
 {
 	CTestPaths	cPaths;
 	SInt32Vec2	sFine;
@@ -867,16 +867,16 @@ void TestGroundKept(CCityMaker* pcMaker)
 	int32		i;
 	bool		bVaried;
 
-	InitTestPaths(&cPaths, pcMaker);
+	InitTestPaths(&cPaths, pcCity);
 	iWrong = 0;
 	iVaried = 0;
 	iBlocked = 0;
 	iRoad = 0;
 	for (iTimes = 0; iTimes < 2; iTimes++)
 	{
-		for (y = 0; y < pcMaker->mcGrid.GetDepth(); y += 3)
+		for (y = 0; y < pcCity->GetGrid()->GetDepth(); y += 3)
 		{
-			for (x = y % 2; x < pcMaker->mcGrid.GetWidth(); x += 2)
+			for (x = y % 2; x < pcCity->GetGrid()->GetWidth(); x += 2)
 			{
 				bVaried = false;
 				iHigh = cPaths.LookAtSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
@@ -886,7 +886,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 					iWrong += (cPaths.GetSurface(sFine.x, sFine.y) != cPaths.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
 					iWrong += (cPaths.CanStand(sFine) != (cPaths.IsWalkable(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
 					iWrong += (cPaths.CanStandInRoad(sFine) != (cPaths.IsRoad(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
-					iWrong += ((cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(&pcMaker->mcGrid, sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcMaker, x, y)) ? 1 : 0;
+					iWrong += ((cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(pcCity->GetGrid(), sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcCity, x, y)) ? 1 : 0;
 					iRoad += (cPaths.IsRoad(x, y) && !cPaths.CanStandInRoad(sFine)) ? 1 : 0;
 					bVaried = bVaried || (cPaths.LookAtSurface(sFine.x, sFine.y) != iHigh);
 					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.CanStand(sFine)) ? 1 : 0;
@@ -981,15 +981,15 @@ void TestCityHomes(void)
 	InitTestCity(&sCity, 3, 192, 160);		//It has pods.
 
 	TestMeasured(&sCity.cPaths, &sCity.cWays, 192, 160);
-	TestGroundKept(&sCity.cMaker);
-	TestMeasuredTogether(&sCity.cMaker);
+	TestGroundKept(&sCity.cCity);
+	TestMeasuredTogether(&sCity.cCity);
 	TestTaskSpots(&sCity.cHomes);
 	TestCityHomesSpots(&sCity.cHomes, &sCity.cWays);
 	TestCityHomesOffers(&sCity.cHomes);
 	TestPeoplePlan(&sCity.cHomes);
 	TestPersonMarks();
-	TestCityBehaviourAtHome(&sCity.cMaker);
-	TestWalksPickedUp(&sCity.cMaker);
+	TestCityBehaviourAtHome(&sCity.cCity);
+	TestWalksPickedUp(&sCity.cCity);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

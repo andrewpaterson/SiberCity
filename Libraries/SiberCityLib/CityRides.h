@@ -88,7 +88,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
+	void		Make(CCity* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
 	CCityRailway*	GetRailway(void);
 	size			NumTrains(void);
 	void		SetMinute(int32 iMinute);
@@ -129,7 +129,7 @@ public:
 	int32		NumAboard(uint16 uiVehicle);
 
 protected:
-	void		AddStops(CCityMaker* pcCity);
+	void		AddStops(CCity* pcCity);
 	void		AddWaitingCells(SRideStop* psStop);
 	void		AddPlatforms(void);
 	void		AddFoot(SRideStop* psStop);

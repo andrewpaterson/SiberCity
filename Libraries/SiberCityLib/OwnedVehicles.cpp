@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonHouseholds.h"
 #include "CityGrid.h"
 #include "CityHomes.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CityTraffic.h"
 #include "DriveWays.h"
@@ -1150,7 +1150,7 @@ uint16 COwnedVehicles::FindDealer(CCityHomes* pcHomes, uint16 uiPlace)
 	{
 		psArea = pcHomes->GetArea(ui);
 		if ((psArea->uiArea != HA_Shop) || (psArea->uiSpots == 0) || (psArea->uiLot == CITY_NONE) || ((psArea->uiServices & ((uint32)1 << SV_Cars)) == 0) ||
-			((mpcDriveWays->GetCity()->mcLayout.GetLots()->Get(psArea->uiLot)->eDealer == DL_Scooters) != IsForScooters(psPlace->uiKeptFor)))
+			((mpcDriveWays->GetCity()->GetLayout()->GetLots()->Get(psArea->uiLot)->eDealer == DL_Scooters) != IsForScooters(psPlace->uiKeptFor)))
 		{
 			continue;
 		}

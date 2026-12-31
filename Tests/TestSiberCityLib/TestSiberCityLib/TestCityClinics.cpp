@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
@@ -74,7 +75,7 @@ static uint16 FindNearestTo(CCityBehaviour* pcPeople, SPlace sPlace)
 // down beside it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestNightClinics(CCityMaker* pcMaker)
+static void TestNightClinics(CCity* pcCity)
 {
 	CArrayTemplate<uint16>	auiPosts;
 	Ptr<CCitySimulation>	pSimulation;
@@ -94,7 +95,7 @@ static void TestNightClinics(CCityMaker* pcMaker)
 	int32					iTogether;
 	bool					bHelped;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 22 * 60, (size)TEST_CLINICS_PEOPLE, (size)TEST_CLINICS_VEHICLES, TEST_CLINICS_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 22 * 60, (size)TEST_CLINICS_PEOPLE, (size)TEST_CLINICS_VEHICLES, TEST_CLINICS_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pcPeople->GetParts()->pcHomes;
 	auiPosts.Init();
@@ -174,16 +175,16 @@ static void TestNightClinics(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityClinics(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(4, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
-	TestNightClinics(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 4, TEST_CLINICS_CITY, TEST_CLINICS_CITY);
+	TestNightClinics(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

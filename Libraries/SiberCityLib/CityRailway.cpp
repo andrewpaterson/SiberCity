@@ -18,7 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "CityMaker.h"
+#include "City.h"
 #include "CityRailway.h"
 #include "ServiceHours.h"
 #include "CityUnits.h"
@@ -72,7 +72,7 @@ void CCityRailway::Kill(void)
 // The city outlives it.  The trains are spread along the line, or wait outside the city at night.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRailway::Make(CCityMaker* pcCity, int32 iMinute)
+void CCityRailway::Make(CCity* pcCity, int32 iMinute)
 {
 	SCityTrain*	psTrain;
 	size		ui;
@@ -83,12 +83,12 @@ void CCityRailway::Make(CCityMaker* pcCity, int32 iMinute)
 	mpcCity = pcCity;
 	miMinute = iMinute;
 	mcRandom.Kill();
-	mcRandom.Init(pcCity->muiSeed ^ 0x5241494c);
-	for (ui = 0; ui < pcCity->mcLayout.GetLines()->NumElements(); ui++)
+	mcRandom.Init(pcCity->GetSeed() ^ 0x5241494c);
+	for (ui = 0; ui < pcCity->GetLayout()->GetLines()->NumElements(); ui++)
 	{
-		if (pcCity->mcLayout.GetLines()->Get(ui)->eKind == LK_Railway)
+		if (pcCity->GetLayout()->GetLines()->Get(ui)->eKind == LK_Railway)
 		{
-			mpsLine = pcCity->mcLayout.GetLines()->Get(ui);
+			mpsLine = pcCity->GetLayout()->GetLines()->Get(ui);
 		}
 	}
 	if (mpsLine == NULL)
@@ -128,9 +128,9 @@ void CCityRailway::AddStops(void)
 	int32			iMiddle;
 	int32			iStop;
 
-	for (ui = 0; ui < mpcCity->mcLayout.GetStations()->NumElements(); ui++)
+	for (ui = 0; ui < mpcCity->GetLayout()->GetStations()->NumElements(); ui++)
 	{
-		psStation = mpcCity->mcLayout.GetStations()->Get(ui);
+		psStation = mpcCity->GetLayout()->GetStations()->Get(ui);
 		iMiddle = (GetStart(&psStation->cRect, mpsLine->bAlongX) + GetEnd(&psStation->cRect, mpsLine->bAlongX)) * TRAFFIC_CELL / 2;
 		for (iWay = 0; iWay < 2; iWay++)
 		{

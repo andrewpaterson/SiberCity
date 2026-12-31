@@ -546,7 +546,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingKinds(void)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CBuildingBuilder	cBuilder;
 	SLayoutLot*			psLot;
 	SLotBuilding*		psBuilding;
@@ -560,14 +560,14 @@ void TestBuildingKinds(void)
 	int32				x;
 	int32				y;
 
-	cMaker.Init();
-	cMaker.MakeKinds(1);
-	cBuilder.Init(&cMaker.mcLayout, &cMaker.mcGrid);
-	AssertTrue((BK_Max - 1) * 2 <= (int32)cMaker.mcLayout.GetLots()->NumElements());
+	cCity.Init();
+	MakeCityOfKinds(&cCity, 1);
+	cBuilder.Init(cCity.GetLayout(), cCity.GetGrid());
+	AssertTrue((BK_Max - 1) * 2 <= (int32)cCity.GetLayout()->GetLots()->NumElements());
 
 	for (uiLot = 0; uiLot < (BK_Max - 1) * 2; uiLot++)
 	{
-		psLot = cMaker.mcLayout.GetLots()->Get(uiLot);
+		psLot = cCity.GetLayout()->GetLots()->Get(uiLot);
 		psBuilding = cBuilder.GetBuilding(uiLot);
 		AssertInt((int32)uiLot / 2 + 1, psBuilding->eKind);
 
@@ -611,7 +611,7 @@ void TestBuildingKinds(void)
 	}
 
 	cBuilder.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -709,7 +709,7 @@ void TestBuildingSteps(void)
 // there are no others.  Returns how many there are.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CheckWholeWalls(CCityMaker* pcMaker)
+static int32 CheckWholeWalls(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiNum;
@@ -733,14 +733,14 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 	iGaps = 0;
 	iEscapes = 0;
 	iLadders = 0;
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
 			memset(aiPieces, 0, sizeof(aiPieces));
 			memset(aiFeet, 0, sizeof(aiFeet));
 			memset(aiLadders, 0, sizeof(aiLadders));
-			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			for (uiNum = pcCity->GetGrid()->GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
 			{
 				uiProp = psProp->uiProp;
 				i = psProp->uiPlace >> PROP_TURN_SHIFT;
@@ -750,14 +750,14 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 				}
 				if (uiProp == PR_DropLadder)
 				{
-					aiLadders[i] = pcMaker->mcGrid.GetPropPlace(x, y, psProp).z + pcMaker->mcGrid.GetPropTable()->Get(uiProp)->iHeight;
+					aiLadders[i] = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z + pcCity->GetGrid()->GetPropTable()->Get(uiProp)->iHeight;
 				}
 				if ((uiProp != PR_FireEscape) && (uiProp != PR_WallButtress) && (uiProp != PR_WidePipe) && (uiProp != PR_WarmPipe))
 				{
 					continue;
 				}
 				i += (uiProp == PR_FireEscape) ? 0 : CS_Max;
-				iUp = pcMaker->mcGrid.GetPropPlace(x, y, psProp).z;
+				iUp = pcCity->GetGrid()->GetPropPlace(x, y, psProp).z;
 				aiLowest[i] = (aiPieces[i] == 0) ? iUp : Lesser(aiLowest[i], iUp);
 				aiHighest[i] = (aiPieces[i] == 0) ? iUp : Greater(aiHighest[i], iUp);
 				aiPieces[i]++;
@@ -772,7 +772,7 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 				iGaps += ((i >= CS_Max) && (aiPieces[i] > 0) && (aiFeet[i - CS_Max] == 0)) ? 1 : 0;	//What has one storey is only its foot.
 				if (i < CS_Max)
 				{
-					bRoom = (aiPieces[i] > 0) && (aiLowest[i] - pcMaker->mcGrid.GetPropTable()->Get(PR_DropLadder)->iHeight >= pcMaker->mcGrid.GetGroundHeight(x, y) + 10);
+					bRoom = (aiPieces[i] > 0) && (aiLowest[i] - pcCity->GetGrid()->GetPropTable()->Get(PR_DropLadder)->iHeight >= pcCity->GetGrid()->GetGroundHeight(x, y) + 10);
 					iEscapes += (aiPieces[i] > 0) ? 1 : 0;
 					iLadders += bRoom ? 1 : 0;
 					iGaps += (aiLadders[i] == (bRoom ? aiLowest[i] : 0)) ? 0 : 1;
@@ -796,7 +796,7 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 // and room to walk under it.  A drop ladder has a platform over it instead.
 //
 //////////////////////////////////////////////////////////////////////////
-void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
+void CheckCityProps(CCity* pcCity, int32* aiProps)
 {
 	CCityGrid*			pcGrid;
 	CPropTable*			pcProps;
@@ -826,7 +826,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 	int32				j;
 	int32				z;
 
-	pcGrid = &pcMaker->mcGrid;
+	pcGrid = pcCity->GetGrid();
 	pcProps = pcGrid->GetPropTable();
 	iInside = 0;
 	iUnlinked = 0;
@@ -924,7 +924,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 // has a railing over whatever's lower, but for where it slopes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CheckGaps(CCityMaker* pcMaker)
+void CheckGaps(CCity* pcCity)
 {
 	CArrayTemplate<uint8>	auiSunk;	//Of each lot.
 	CCityLayout*			pcLayout;
@@ -942,8 +942,8 @@ void CheckGaps(CCityMaker* pcMaker)
 	int32					y;
 	bool					bWall;
 
-	pcLayout = &pcMaker->mcLayout;
-	pcGrid = &pcMaker->mcGrid;
+	pcLayout = pcCity->GetLayout();
+	pcGrid = pcCity->GetGrid();
 	InitFilled(&auiSunk, pcLayout->GetLots()->NumElements(), (uint8)0);
 	iRailed = 0;
 	iBare = 0;
@@ -999,7 +999,7 @@ void CheckGaps(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestPropsOfCity(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	int32		j;
 	int32		aiProps[PR_Max];
 	uint16		uiNose;
@@ -1012,23 +1012,23 @@ void TestPropsOfCity(void)
 	memset(aiProps, 0, sizeof(aiProps));
 	for (i = 3; i <= 4; i++)
 	{
-		cMaker.Init();
-		cMaker.Make(i, 256, 192);
-		CheckCityProps(&cMaker, aiProps);
-		cMaker.Kill();
+		cCity.Init();
+		MakeCity(&cCity, i, 256, 192);
+		CheckCityProps(&cCity, aiProps);
+		cCity.Kill();
 	}
-	cMaker.Init();
-	cMaker.Make(1);
-	CheckCityProps(&cMaker, aiProps);
-	AssertTrue(CheckWholeWalls(&cMaker) > 100);
-	CheckGaps(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	CheckCityProps(&cCity, aiProps);
+	AssertTrue(CheckWholeWalls(&cCity) > 100);
+	CheckGaps(&cCity);
+	cCity.Kill();
 	for (i = 1; i <= 3; i++)
 	{
-		cMaker.Init();
-		cMaker.MakeKinds(i);
-		CheckCityProps(&cMaker, aiProps);
-		cMaker.Kill();
+		cCity.Init();
+		MakeCityOfKinds(&cCity, i);
+		CheckCityProps(&cCity, aiProps);
+		cCity.Kill();
 	}
 
 	iSigns = 0;
@@ -1187,7 +1187,7 @@ void TestBuildingLooks(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCellsHaveBars(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	SCityRoom*	psRoom;
 	size		ui;
 	int32		iCells;
@@ -1197,32 +1197,32 @@ void TestCellsHaveBars(void)
 	int32		y;
 	int32		z;
 
-	cMaker.Init();
-	cMaker.Make(1, 576, 576);
+	cCity.Init();
+	MakeCity(&cCity, 1, 576, 576);
 	iCells = 0;
 	iBarred = 0;
-	for (ui = 0; ui < cMaker.mcRooms.NumRooms(); ui++)
+	for (ui = 0; ui < cCity.GetRooms()->NumRooms(); ui++)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(ui);
+		psRoom = cCity.GetRooms()->GetRoom(ui);
 		if (psRoom->uiKind != RK_Cell)
 		{
 			continue;
 		}
 		iCells++;
 		iBars = 0;
-		z = cMaker.mcGrid.GetGroundHeight(psRoom->uiX, psRoom->uiY) + psRoom->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PATTERN_SIZE / 2;
+		z = cCity.GetGrid()->GetGroundHeight(psRoom->uiX, psRoom->uiY) + psRoom->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PATTERN_SIZE / 2;
 		for (y = (psRoom->uiY - 1) * PATTERN_SIZE; y < (psRoom->uiY + psRoom->uiDepth + 1) * PATTERN_SIZE; y++)
 		{
 			for (x = (psRoom->uiX - 1) * PATTERN_SIZE; x < (psRoom->uiX + psRoom->uiWidth + 1) * PATTERN_SIZE; x++)
 			{
-				iBars += (cMaker.mcGrid.GetPatternKind(x, y, z) == FK_CellBars) ? 1 : 0;
+				iBars += (cCity.GetGrid()->GetPatternKind(x, y, z) == FK_CellBars) ? 1 : 0;
 			}
 		}
 		iBarred += (iBars >= PATTERN_SIZE / 2) ? 1 : 0;
 	}
 	AssertTrue(iCells >= 8);
 	AssertInt(iCells, iBarred);
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -1355,7 +1355,7 @@ void TestPoliceStations(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPoliceStars(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	SLayoutLot*	psLot;
 	SCityProp*	psProps;
 	SInt32Vec2	sStep;
@@ -1377,17 +1377,17 @@ void TestPoliceStars(void)
 	iOverDoors = 0;
 	for (uiSeed = 1; uiSeed <= 1; uiSeed++)
 	{
-		cMaker.Init();
-		cMaker.Make(uiSeed);
-		for (ui = 0; ui < cMaker.mcLayout.GetLots()->NumElements(); ui++)
+		cCity.Init();
+		MakeCity(&cCity, uiSeed);
+		for (ui = 0; ui < cCity.GetLayout()->GetLots()->NumElements(); ui++)
 		{
-			iStations += (cMaker.mcLayout.GetLots()->Get(ui)->eUse == LU_Police) ? 1 : 0;
+			iStations += (cCity.GetLayout()->GetLots()->Get(ui)->eUse == LU_Police) ? 1 : 0;
 		}
-		for (y = 0; y < cMaker.mcGrid.GetDepth(); y++)
+		for (y = 0; y < cCity.GetGrid()->GetDepth(); y++)
 		{
-			for (x = 0; x < cMaker.mcGrid.GetWidth(); x++)
+			for (x = 0; x < cCity.GetGrid()->GetWidth(); x++)
 			{
-				uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+				uiProps = cCity.GetGrid()->GetProps(x, y, &psProps);
 				for (ui = 0; ui < uiProps; ui++)
 				{
 					if (psProps[ui].uiProp != PR_LawStar)
@@ -1397,16 +1397,16 @@ void TestPoliceStars(void)
 					iStars++;
 					sStep = GetSideStep((ECitySide)(psProps[ui].uiPlace >> PROP_TURN_SHIFT));		//To the wall it's on.
 					sWall.Init(x + sStep.x, y + sStep.y);
-					uiLot = cMaker.mcLayout.GetCell(sWall.x, sWall.y)->uiLot;
-					psLot = (uiLot != CITY_NONE) ? cMaker.mcLayout.GetLots()->Get(uiLot) : NULL;
+					uiLot = cCity.GetLayout()->GetCell(sWall.x, sWall.y)->uiLot;
+					psLot = (uiLot != CITY_NONE) ? cCity.GetLayout()->GetLots()->Get(uiLot) : NULL;
 					sFine.Init(sWall.x * PATTERN_SIZE + ((sStep.x < 0) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2), sWall.y * PATTERN_SIZE + ((sStep.y < 0) ? PATTERN_SIZE - 1 : PATTERN_SIZE / 2));
-					iHigh = cMaker.mcGrid.GetPropPlace(x, y, &psProps[ui]).z;
-					iOverDoors += ((psLot != NULL) && (psLot->eUse == LU_Police) && (cMaker.mcGrid.GetKind(sFine.x, sFine.y, cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 0) + PATTERN_SIZE / 2) == FK_Door) &&
-								   (iHigh > cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 1)) && (iHigh < cMaker.mcGrid.GetStoreyHeight(sWall.x, sWall.y, 2))) ? 1 : 0;
+					iHigh = cCity.GetGrid()->GetPropPlace(x, y, &psProps[ui]).z;
+					iOverDoors += ((psLot != NULL) && (psLot->eUse == LU_Police) && (cCity.GetGrid()->GetKind(sFine.x, sFine.y, cCity.GetGrid()->GetStoreyHeight(sWall.x, sWall.y, 0) + PATTERN_SIZE / 2) == FK_Door) &&
+								   (iHigh > cCity.GetGrid()->GetStoreyHeight(sWall.x, sWall.y, 1)) && (iHigh < cCity.GetGrid()->GetStoreyHeight(sWall.x, sWall.y, 2))) ? 1 : 0;
 				}
 			}
 		}
-		cMaker.Kill();
+		cCity.Kill();
 	}
 	AssertTrue(iStations >= 2);
 	AssertInt(iStations, iStars);

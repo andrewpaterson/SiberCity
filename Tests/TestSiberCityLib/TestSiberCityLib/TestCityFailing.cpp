@@ -294,7 +294,7 @@ void TestCityFailing(void)
 	BeginTests();
 	ObjectsInit();
 	InitTestCity(&sCity, 4, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)TEST_FAILING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cCity, 8 * 60, (size)TEST_FAILING_PEOPLE);
 
 	TestAdvertising(pSimulation->GetBehaviour());
 	uiArea = TestShopFails(pSimulation->GetBehaviour());

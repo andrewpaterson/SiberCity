@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityFans.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Props.h"
 #include "SiberCityLib/RoomAir.h"
 #include "SiberCityLib/RoomHeats.h"
@@ -56,7 +57,7 @@ static void PassMinutes(CRoomAir* pcAir, int32 iMinutes)
 // Every game cell of a room is in one of the room's own, that's no bigger than the wind's are, and each way has its other half.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAirCells(CCityMaker* pcMaker, CRoomAir* pcAir)
+static void TestAirCells(CCity* pcCity, CRoomAir* pcAir)
 {
 	SAirCell*	psCell;
 	SAirWay*	psWay;
@@ -81,7 +82,7 @@ static void TestAirCells(CCityMaker* pcMaker, CRoomAir* pcAir)
 		{
 			for (x = 0; x < AIR_TOWN; x++)
 			{
-				psRoom = pcMaker->mcRooms.GetCell(x, y, iStorey);
+				psRoom = pcCity->GetRooms()->GetCell(x, y, iStorey);
 				if ((psRoom != NULL) && (psRoom->uiRoom != CITY_NONE))
 				{
 					iInRooms++;
@@ -111,7 +112,7 @@ static void TestAirCells(CCityMaker* pcMaker, CRoomAir* pcAir)
 			AssertBool(true, fabsf(psBack->fLeaks - psWay->fLeaks) < 0.001f);
 		}
 	}
-	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < pcCity->GetRooms()->NumRooms(); uiRoom++)
 	{
 		iMany += (pcAir->NumIn(uiRoom) > 1) ? 1 : 0;
 	}
@@ -288,7 +289,7 @@ static void TestWhatCools(CRoomAir* pcAir)
 // More goes up a stair than comes down it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStairs(CCityMaker* pcMaker, CRoomAir* pcAir)
+static void TestStairs(CCity* pcCity, CRoomAir* pcAir)
 {
 	SAirCell*	psCell;
 	SAirWay*	psWay;
@@ -305,7 +306,7 @@ static void TestStairs(CCityMaker* pcMaker, CRoomAir* pcAir)
 		for (uiWay = psCell->uiFirstWay; uiWay < psCell->uiFirstWay + psCell->uiWays; uiWay++)
 		{
 			psWay = pcAir->GetWay(uiWay);
-			if ((pcMaker->mcRooms.GetRoom(pcAir->GetCell(psWay->uiTo)->uiRoom)->uiStorey > pcMaker->mcRooms.GetRoom(psCell->uiRoom)->uiStorey) && (psWay->fOut > 0.0f))
+			if ((pcCity->GetRooms()->GetRoom(pcAir->GetCell(psWay->uiTo)->uiRoom)->uiStorey > pcCity->GetRooms()->GetRoom(psCell->uiRoom)->uiStorey) && (psWay->fOut > 0.0f))
 			{
 				iUp++;
 				iWrong += (psWay->fOut > psWay->fIn) ? 0 : 1;
@@ -323,7 +324,7 @@ static void TestStairs(CCityMaker* pcMaker, CRoomAir* pcAir)
 // an extractor with a vent over it: how many that is.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 TestFansFound(CCityMaker* pcMaker)
+static int32 TestFansFound(CCity* pcCity)
 {
 	CCityFans*	pcFans;
 	SCityFan*	psFan;
@@ -341,7 +342,7 @@ static int32 TestFansFound(CCityMaker* pcMaker)
 	uint16		uiRoom;
 	bool		bWith;
 
-	pcFans = &pcMaker->mcFans;
+	pcFans = pcCity->GetFans();
 	memset(aiKinds, 0, sizeof(aiKinds));
 	memset(aiSwitches, 0, sizeof(aiSwitches));
 	iWrong = 0;
@@ -359,14 +360,14 @@ static int32 TestFansFound(CCityMaker* pcMaker)
 		{
 			continue;
 		}
-		psRoom = pcMaker->mcRooms.GetRoom(psFan->uiRoom);
+		psRoom = pcCity->GetRooms()->GetRoom(psFan->uiRoom);
 		iWrong += ((psFan->uiKind == FN_Wall) && ((psRoom->uiKind == RK_Toilets) != (psFan->uiSwitch == FS_Light)) && (psRoom->uiKind != RK_Bathroom) && (psRoom->uiKind != RK_Washroom)) ? 1 : 0;
 		iWrong += ((psFan->uiKind == FN_Wall) && (psRoom->uiKind == RK_Boiler) && (psFan->uiSwitch != FS_Hot)) ? 1 : 0;
 		iWrong += ((psRoom->uiKind == RK_Warehouse) && ((psFan->uiKind == FN_Wall) != (psFan->uiSwitch == FS_Work))) ? 1 : 0;
 		if (psFan->uiKind == FN_Duct)
 		{
 			iWrong += (psRoom->uiKind == RK_Galley) ? 0 : 1;
-			iWrong += FindVent(&pcMaker->mcGrid, &pcMaker->mcRooms, psFan->uiRoom, SInt32Vec2(psFan->uiX, psFan->uiY), &sVent) ? 0 : 1;
+			iWrong += FindVent(pcCity->GetGrid(), pcCity->GetRooms(), psFan->uiRoom, SInt32Vec2(psFan->uiX, psFan->uiY), &sVent) ? 0 : 1;
 			iWrong += ((sVent.x == psFan->uiVentX) && (sVent.y == psFan->uiVentY)) ? 0 : 1;
 		}
 		bWith = false;
@@ -389,9 +390,9 @@ static int32 TestFansFound(CCityMaker* pcMaker)
 	iGalleys = 0;
 	iWith = 0;
 	iDucts = 0;
-	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < pcCity->GetRooms()->NumRooms(); uiRoom++)
 	{
-		if (pcMaker->mcRooms.GetRoom(uiRoom)->uiKind != RK_Galley)
+		if (pcCity->GetRooms()->GetRoom(uiRoom)->uiKind != RK_Galley)
 		{
 			continue;
 		}
@@ -419,13 +420,13 @@ static int32 TestFansFound(CCityMaker* pcMaker)
 // Whether a wall's fan can be seen from one side of it or the other.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsFanInWall(CCityMaker* pcMaker, SCityFan* psFan)
+static bool IsFanInWall(CCity* pcCity, SCityFan* psFan)
 {
 	CCityGrid*			pcGrid;
 	const SFinePattern*	psPattern;
 	int32				i;
 
-	pcGrid = &pcMaker->mcGrid;
+	pcGrid = pcCity->GetGrid();
 	psPattern = pcGrid->GetPatterns()->Get(pcGrid->GetPattern(psFan->uiX, psFan->uiY, pcGrid->GetStoreyLevel(psFan->uiX, psFan->uiY, psFan->uiLevel / LEVELS_IN_STOREY)).uiPattern);
 	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE * PATTERN_SIZE; i++)
 	{
@@ -444,7 +445,7 @@ static bool IsFanInWall(CCityMaker* pcMaker, SCityFan* psFan)
 // somebody works there, and more of them the longer their walls are.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFansInWorks(CCityMaker* pcMaker)
+static void TestFansInWorks(CCity* pcCity)
 {
 	CCityFans*	pcFans;
 	SCityFan*	psFan;
@@ -458,21 +459,21 @@ static void TestFansInWorks(CCityMaker* pcMaker)
 	int32		iFans;
 	int32		iIn;
 
-	pcFans = &pcMaker->mcFans;
+	pcFans = pcCity->GetFans();
 	iUnseen = 0;
 	for (ui = 0; ui < pcFans->NumFans(); ui++)
 	{
-		iUnseen += ((pcFans->Get(ui)->uiKind == FN_Wall) && !IsFanInWall(pcMaker, pcFans->Get(ui))) ? 1 : 0;
+		iUnseen += ((pcFans->Get(ui)->uiKind == FN_Wall) && !IsFanInWall(pcCity, pcFans->Get(ui))) ? 1 : 0;
 	}
 	AssertInt(0, iUnseen);
 
 	iWrong = 0;
 	iRooms = 0;
 	iFans = 0;
-	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < pcCity->GetRooms()->NumRooms(); uiRoom++)
 	{
-		uiKind = pcMaker->mcRooms.GetRoom(uiRoom)->uiKind;
-		uiWindows = pcMaker->mcWindows.NumIn(uiRoom);
+		uiKind = pcCity->GetRooms()->GetRoom(uiRoom)->uiKind;
+		uiWindows = pcCity->GetWindows()->NumIn(uiRoom);
 		if (((uiKind != RK_FactoryFloor) && (uiKind != RK_Assembly) && (uiKind != RK_Workshop)) || (uiWindows == 0))
 		{
 			continue;
@@ -499,7 +500,7 @@ static void TestFansInWorks(CCityMaker* pcMaker)
 // It speeds up, goes evenly, slows down and stands still, and its blades never jump.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFanTurns(CCityMaker* pcMaker)
+static void TestFanTurns(CCity* pcCity)
 {
 	CFansNow	cNow;
 	int32		iFastest;
@@ -511,9 +512,9 @@ static void TestFanTurns(CCityMaker* pcMaker)
 	uint32		uiTick;
 
 	cNow.Init();
-	cNow.Make(&pcMaker->mcFans, 1000);
+	cNow.Make(pcCity->GetFans(), 1000);
 	AssertSize(0, cNow.NumOn());
-	iFastest = GetFanFastest(3, pcMaker->mcFans.Get(3)->uiKind);
+	iFastest = GetFanFastest(3, pcCity->GetFans()->Get(3)->uiKind);
 	AssertInt(0, cNow.GetSpeed(3, 1000));
 	AssertInt(cNow.GetTurned(3, 1000), cNow.GetTurned(3, 5000));
 	cNow.Switch(3, true, 1000);
@@ -579,7 +580,7 @@ static bool IsWorkedIn(CCityBehaviour* pcPeople, uint16 uiRoom)
 // Those of works run while somebody works in their room, and stop once nobody does.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWorksFans(CCityMaker* pcMaker)
+static void TestWorksFans(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -589,7 +590,7 @@ static void TestWorksFans(CCityMaker* pcMaker)
 	int32					iOn;
 	int32					iManned;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 13 * 60, (size)AIR_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 13 * 60, (size)AIR_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	iWorks = 0;
 	iOn = 0;
@@ -597,15 +598,15 @@ static void TestWorksFans(CCityMaker* pcMaker)
 	for (iMinute = 0; iMinute < 60; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
-		for (ui = 0; ui < pcMaker->mcFans.NumFans(); ui++)
+		for (ui = 0; ui < pcCity->GetFans()->NumFans(); ui++)
 		{
-			if (pcMaker->mcFans.Get(ui)->uiSwitch == FS_Work)
+			if (pcCity->GetFans()->Get(ui)->uiSwitch == FS_Work)
 			{
 				iWorks++;
 				if (pcPeople->GetFans()->IsOn(ui))
 				{
 					iOn++;
-					iManned += IsWorkedIn(pcPeople, pcMaker->mcFans.Get(ui)->uiRoom) ? 1 : 0;
+					iManned += IsWorkedIn(pcPeople, pcCity->GetFans()->Get(ui)->uiRoom) ? 1 : 0;
 				}
 			}
 		}
@@ -622,7 +623,7 @@ static void TestWorksFans(CCityMaker* pcMaker)
 // What's hot all the time heats its room, what somebody has to be at does only then, and the fans that see to themselves do.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestInCity(CCityMaker* pcMaker)
+static void TestInCity(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -641,7 +642,7 @@ static void TestInCity(CCityMaker* pcMaker)
 	float32					fBefore;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, (size)AIR_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 18 * 60, (size)AIR_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcFans = pcPeople->GetFans()->GetFans();
 	fBefore = 0.0f;
@@ -690,15 +691,15 @@ static void TestInCity(CCityMaker* pcMaker)
 	AssertTrue(iByLight > 0);
 
 	//A window that's opened lets the heat out, and one that's shut again keeps it in.
-	for (uiWindow = 0; uiWindow < pcMaker->mcWindows.NumWindows(); uiWindow++)
+	for (uiWindow = 0; uiWindow < pcCity->GetWindows()->NumWindows(); uiWindow++)
 	{
-		if ((pcMaker->mcWindows.Get(uiWindow)->uiOpens != 0) && (pcPeople->GetAir()->NumIn(pcMaker->mcWindows.Get(uiWindow)->uiRoom) == 1))
+		if ((pcCity->GetWindows()->Get(uiWindow)->uiOpens != 0) && (pcPeople->GetAir()->NumIn(pcCity->GetWindows()->Get(uiWindow)->uiRoom) == 1))
 		{
 			break;
 		}
 	}
-	AssertTrue(uiWindow < pcMaker->mcWindows.NumWindows());
-	ui = pcPeople->GetAir()->GetFirst(pcMaker->mcWindows.Get(uiWindow)->uiRoom);
+	AssertTrue(uiWindow < pcCity->GetWindows()->NumWindows());
+	ui = pcPeople->GetAir()->GetFirst(pcCity->GetWindows()->Get(uiWindow)->uiRoom);
 	for (i = 0; i < 2; i++)
 	{
 		pcPeople->GetRoomAir()->OpenWindow(uiWindow, i == 1);
@@ -719,31 +720,31 @@ static void TestInCity(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestRoomAir(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomAir	cAir;
 
 	BeginTests();
 
 	ObjectsInit();
-	cMaker.Init();
-	cMaker.Make(1, AIR_TOWN, AIR_TOWN);
+	cCity.Init();
+	MakeCity(&cCity, 1, AIR_TOWN, AIR_TOWN);
 	cAir.Init();
-	cAir.Make(&cMaker.mcRooms);
-	TestAirCells(&cMaker, &cAir);
-	TestStairs(&cMaker, &cAir);
+	cAir.Make(cCity.GetRooms());
+	TestAirCells(&cCity, &cAir);
+	TestStairs(&cCity, &cAir);
 	TestHeatPasses(&cAir);
 	TestWhatCools(&cAir);
 	cAir.Kill();
-	AssertInt(0, TestFansFound(&cMaker));
-	TestFansInWorks(&cMaker);
-	TestFanTurns(&cMaker);
-	TestInCity(&cMaker);
-	TestWorksFans(&cMaker);
-	cMaker.Kill();
-	cMaker.Init();
-	cMaker.Make(TOWN_OF_EXTRACTORS, AIR_TOWN, AIR_TOWN);
-	AssertTrue(TestFansFound(&cMaker) > 1);
-	cMaker.Kill();
+	AssertInt(0, TestFansFound(&cCity));
+	TestFansInWorks(&cCity);
+	TestFanTurns(&cCity);
+	TestInCity(&cCity);
+	TestWorksFans(&cCity);
+	cCity.Kill();
+	cCity.Init();
+	MakeCity(&cCity, TOWN_OF_EXTRACTORS, AIR_TOWN, AIR_TOWN);
+	AssertTrue(TestFansFound(&cCity) > 1);
+	cCity.Kill();
 	ObjectsKill(false);
 
 	TestStatistics();

@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "RoomsNow.h"
 
@@ -134,7 +134,7 @@ void CRoomsNow::Count(uint32 uiMoved)
 			continue;
 		}
 		sCell = GetPlaceCell(mpcPeople->GetPlace(uiWho));
-		psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(mpcPeople->GetPlace(uiWho)));
+		psCell = mpcPeople->GetParts()->pcCity->GetRooms()->GetCell(sCell.x, sCell.y, GetPlaceStorey(mpcPeople->GetPlace(uiWho)));
 		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE))
 		{
 			bUp = !mpcPeople->IsAsleep(uiWho);
@@ -203,7 +203,7 @@ bool CRoomsNow::IsLit(uint16 uiRoom)
 {
 	uint8	uiKind;
 
-	uiKind = mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(uiRoom)->uiKind;
+	uiKind = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiKind;
 	switch (uiKind)
 	{
 	case RK_Corridor:

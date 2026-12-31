@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/DriveWays.h"
@@ -50,14 +51,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Whether there's a scooter shop no further from a game cell than what it sells stands.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsScooterShopNear(CCityMaker* pcMaker, SInt32Vec2 sCell)
+static bool IsScooterShopNear(CCity* pcCity, SInt32Vec2 sCell)
 {
 	SLayoutLot*	psLot;
 	size		ui;
 
-	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
 		if ((psLot->eDealer == DL_Scooters) && (GetCellsApart(GetLotPlace(psLot, GetLotLength(psLot) / 2, 0), sCell) <= TEST_SHOP_FAR))
 		{
 			return true;
@@ -73,7 +74,7 @@ static bool IsScooterShopNear(CCityMaker* pcMaker, SInt32Vec2 sCell)
 // A scooter shop has its own room, no car park, and its places on the pavement near it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDealersLots(CCityMaker* pcMaker, int32 iLeast)
+static void TestDealersLots(CCity* pcCity, int32 iLeast)
 {
 	SLayoutLot*	psLot;
 	SCityRoom*	psRoom;
@@ -92,9 +93,9 @@ static void TestDealersLots(CCityMaker* pcMaker, int32 iLeast)
 	iBuildings = 0;
 	iParks = 0;
 	iWrong = 0;
-	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
 		if (psLot->eDealer == DL_Scooters)
 		{
 			iScooterShops++;
@@ -113,21 +114,21 @@ static void TestDealersLots(CCityMaker* pcMaker, int32 iLeast)
 	}
 	iShowrooms = 0;
 	iScooterRooms = 0;
-	for (ui = 0; ui < pcMaker->mcRooms.NumRooms(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumRooms(); ui++)
 	{
-		psRoom = pcMaker->mcRooms.GetRoom(ui);
+		psRoom = pcCity->GetRooms()->GetRoom(ui);
 		iShowrooms += (psRoom->uiKind == RK_Showroom) ? 1 : 0;
 		iScooterRooms += (psRoom->uiKind == RK_ScooterShop) ? 1 : 0;
 	}
 	iPlaces = 0;
 	iScooterPlaces = 0;
-	for (ui = 0; ui < pcMaker->mcGrid.GetParking()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetGrid()->GetParking()->NumElements(); ui++)
 	{
-		psPlace = pcMaker->mcGrid.GetParking()->Get(ui);
+		psPlace = pcCity->GetGrid()->GetParking()->Get(ui);
 		if (psPlace->uiKeptFor == PARKING_FOR_SCOOTERS)
 		{
 			iScooterPlaces++;
-			iWrong += ((pcMaker->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement) && IsScooterShopNear(pcMaker, SInt32Vec2(psPlace->uiX, psPlace->uiY))) ? 0 : 1;
+			iWrong += ((pcCity->GetLayout()->GetGround(psPlace->uiX, psPlace->uiY) == CG_Pavement) && IsScooterShopNear(pcCity, SInt32Vec2(psPlace->uiX, psPlace->uiY))) ? 0 : 1;
 		}
 		else
 		{
@@ -371,7 +372,7 @@ static int32 CountScootersForSale(COwnedVehicles* pcVehicles)
 // cars as there were, and at most a new scooter a day.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarsSold(CCityMaker* pcMaker)
+static void TestCarsSold(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -392,7 +393,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 	bool					bScooter;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_DEALERS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, (size)TEST_DEALERS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHouseholds = pcPeople->GetHouseholds();
 	pcVehicles = pcPeople->GetVehicles();
@@ -477,7 +478,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityDealers(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	uint32		uiSeed;
 
 	BeginTests();
@@ -485,17 +486,17 @@ void TestCityDealers(void)
 
 	for (uiSeed = 7; uiSeed <= 9; uiSeed++)
 	{
-		cMaker.Init();
-		cMaker.Make(uiSeed, 192, 192);
-		TestDealersLots(&cMaker, 1);
-		cMaker.Kill();
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 192, 192);
+		TestDealersLots(&cCity, 1);
+		cCity.Kill();
 	}
 
-	cMaker.Init();
-	cMaker.Make(9, 256, 256);
-	TestDealersLots(&cMaker, 1);
-	TestCarsSold(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 9, 256, 256);
+	TestDealersLots(&cCity, 1);
+	TestCarsSold(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

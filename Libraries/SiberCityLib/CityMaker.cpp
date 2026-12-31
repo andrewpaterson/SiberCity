@@ -46,149 +46,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityMaker::Init(void)
-{
-	mcLayout.Init(0, 0);
-	InitParts();
-	muiSeed = 0;
-	miRelief = 0;
-	muiDoorsCutOff = 0;
-	muiFurnishings = 0;
-	muiServiceVehicles = 0;
-	muiRoomsCutOff = 0;
-	muiCrossingsBlocked = 0;
-	mbRoadsGood = true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// All but the layout, which says how large they are.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityMaker::InitParts(void)
-{
-	mcPatterns.Init();
-	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
-	mcPictures.Init();
-	mcRoads.Init();
-	mcBuses.Init();
-	mcRooms.Init(&mcLayout);
-	mcWindows.Init();
-	mcFans.Init();
-	mcRecords.Init();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityMaker::Kill(void)
-{
-	mcRecords.Kill();
-	mcFans.Kill();
-	mcWindows.Kill();
-	mcRooms.Kill();
-	mcBuses.Kill();
-	mcRoads.Kill();
-	mcPictures.Kill();
-	mcGrid.Kill();
-	mcPatterns.Kill();
-	mcLayout.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In place of any city made before.  iWidth and iDepth are in game cells,
-// and iRelief is as high as the ground may rise, in fine cells.  It's the
-// same city however many threads make it.  iPlace is one of PlantPlaces.h,
-// whose trees it has.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads, int32 iPlace)
-{
-	CCityPlanner	cPlanner;
-
-	Kill();
-	mcLayout.Init(iWidth, iDepth);
-	cPlanner.Init(&mcLayout, uiSeed);
-	cPlanner.Plan();
-	cPlanner.Kill();
-	Build(uiSeed, iRelief, iThreads, iPlace, true);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Every kind of building there is, on lots of one size, each twice: across
-// a street from itself, so that it's seen facing both ways.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityMaker::MakeKinds(uint32 uiSeed)
-{
-	SLayoutBlock	sBlock;
-	SLayoutDistrict	sDistrict;
-	SLayoutLot*		psLot;
-	CInt32Rect		cRect;
-	int32			iKind;
-	int32			iUse;
-	int32			iBest;
-	int32			iSide;
-	int32			iTop;
-	int32			i;
-
-	Kill();
-	mcLayout.Init(KINDS_ACROSS * KINDS_WIDTH, KINDS_DOWN * KINDS_DEPTH);
-	for (i = 0; i < KINDS_DOWN; i++)
-	{
-		cRect.Init(0, i * KINDS_DEPTH + KINDS_LOT_DEPTH, KINDS_ACROSS * KINDS_WIDTH, i * KINDS_DEPTH + KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
-		mcLayout.AddRoad(CG_Street, true, &cRect);
-		cRect.Init(0, (i + 1) * KINDS_DEPTH - gasRoadKinds[CG_Alley].iWidth, KINDS_ACROSS * KINDS_WIDTH, (i + 1) * KINDS_DEPTH);
-		mcLayout.AddRoad(CG_Alley, true, &cRect);
-	}
-	memset(&sBlock, 0, sizeof(SLayoutBlock));
-	sBlock.cRect.Init(0, 0, mcLayout.GetWidth(), mcLayout.GetDepth());
-	sBlock.eDistrict = CD_DenseCommerce;
-	mcLayout.GetBlocks()->Add(&sBlock);
-	memset(&sDistrict, 0, sizeof(SLayoutDistrict));
-	sDistrict.eKind = CD_DenseCommerce;
-	mcLayout.GetDistricts()->Add(&sDistrict);
-
-	//Those left over at the end are parks.
-	static_assert(BK_Max - BK_Any - 1 <= KINDS_ACROSS * KINDS_DOWN, "There are more kinds of building than places for them.");
-	for (iKind = BK_Any + 1; iKind <= KINDS_ACROSS * KINDS_DOWN; iKind++)
-	{
-		iBest = 0;
-		for (iUse = 0; (iUse < LU_Max) && (iKind < BK_Max); iUse++)
-		{
-			iBest = (gasBuildingKinds[iKind].aiWeights[iUse] > gasBuildingKinds[iKind].aiWeights[iBest]) ? iUse : iBest;
-		}
-		i = iKind - BK_Any - 1;
-		for (iSide = 0; iSide < 2; iSide++)
-		{
-			iTop = i / KINDS_ACROSS * KINDS_DEPTH + iSide * (KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
-			cRect.Init(i % KINDS_ACROSS * KINDS_WIDTH, iTop, (i % KINDS_ACROSS + 1) * KINDS_WIDTH, iTop + KINDS_LOT_DEPTH);
-			psLot = mcLayout.GetLots()->Get(mcLayout.AddLot(&cRect, 0));
-			psLot->eUse = (iKind < BK_Max) ? (ELotUse)iBest : LU_Park;
-			psLot->eKind = (iKind < BK_Max) ? (EBuildingKind)iKind : BK_Any;
-			psLot->iStoreys = (iKind < BK_Max) ? 3 : 0;
-			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
-		}
-	}
-	Build(uiSeed, 0, 1, CITY_NO_PLACE, false);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Everything on the layout.  Where the ground's level is known before the scooter shops are chosen, and those before what's put on the pavements.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops)
+static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops)
 {
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
@@ -207,70 +68,71 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	CGroundFittings		cGroundFittings;
 	CCityTrees			cTrees;
 	CArrayTemplate<SParkingPlace>	asBays;
+	SCityMade*			psMade;
 
-	InitParts();
-	muiSeed = uiSeed;
+	pcCity->Begin(uiSeed);
+	psMade = pcCity->GetMade();
 
-	cStreets.Init(&mcLayout, &mcGrid);
-	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
+	cStreets.Init(pcCity->GetLayout(), pcCity->GetGrid());
+	cGround.Init(pcCity->GetLayout(), &cStreets, pcCity->GetGrid(), uiSeed, iRelief);
 	cGround.Plan();
-	miRelief = cGround.GetRelief();
+	pcCity->SetRelief(cGround.GetRelief());
 	if (bScooterShops)
 	{
-		PlaceScooterShops(&mcLayout, &cStreets, &cGround);
+		PlaceScooterShops(pcCity->GetLayout(), &cStreets, &cGround);
 	}
 	cStreets.Build();
-	cBuildings.Init(&mcLayout, &mcGrid, &cGround, &mcRooms);
-	muiRoomsCutOff = cBuildings.NumRoomsCutOff();
+	cBuildings.Init(pcCity->GetLayout(), pcCity->GetGrid(), &cGround, pcCity->GetRooms());
+	psMade->uiRoomsCutOff = cBuildings.NumRoomsCutOff();
 	cLayers.Init();
-	cLayers.Make(this);
-	cOpen.Init(&mcLayout, &cBuildings, &cGround, &cLayers);
+	cLayers.Make(pcCity);
+	cOpen.Init(pcCity->GetLayout(), &cBuildings, &cGround, &cLayers);
 	cOpen.Plan();
 	cBuildings.SetOpenGround(&cOpen);
 	cBuildings.Build();
-	cFurnisher.Init(&mcGrid, &mcRooms);
+	cFurnisher.Init(pcCity->GetGrid(), pcCity->GetRooms());
 	cThreads.Init(iThreads);
 	cFurnisher.FurnishAll(&cThreads);
 	cThreads.Kill();
-	muiFurnishings = cFurnisher.NumThings();
+	psMade->uiFurnishings = cFurnisher.NumThings();
 	cFurnisher.Kill();
 	cGround.Make();
-	cLines.Init(&mcLayout, &mcGrid);
+	cLines.Init(pcCity->GetLayout(), pcCity->GetGrid());
 	cLines.Build();
 	cLines.Kill();
-	muiDoorsCutOff = cBuildings.PutSteps();
-	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms, &cBuildings);
+	psMade->uiDoorsCutOff = cBuildings.PutSteps();
+	psMade->uiCrossingsBlocked = PutCrossings(pcCity->GetGrid(), pcCity->GetRooms(), &cBuildings);
 	cTrees.Init(iPlace);
-	cGroundFittings.Init(&mcLayout, &cBuildings, &cOpen, &mcGrid, &cTrees);
+	cGroundFittings.Init(pcCity->GetLayout(), &cBuildings, &cOpen, pcCity->GetGrid(), &cTrees);
 	cGroundFittings.PutBanks();
 
-	mbRoadsGood = mcRoads.Make(&mcLayout);
-	mcBuses.Plan(&mcLayout, &mcRoads);
-	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcBuses, &mcGrid, &cTrees);
+	psMade->bRoadsGood = pcCity->GetRoads()->Make(pcCity->GetLayout());
+	pcCity->GetBuses()->Plan(pcCity->GetLayout(), pcCity->GetRoads());
+	cStreetFittings.Init(pcCity->GetLayout(), &cStreets, &cBuildings, pcCity->GetBuses(), pcCity->GetGrid(), &cTrees);
 	cStreetFittings.PutStops();
-	mcBuses.Finish();
-	cStreets.Park(&mcBuses);
-	cParking.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
-	muiServiceVehicles = cParking.ParkAll();
+	pcCity->GetBuses()->Finish();
+	cStreets.Park(pcCity->GetBuses());
+	cParking.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid(), pcCity->GetRooms());
+	psMade->uiServiceVehicles = cParking.ParkAll();
 	cParking.Kill();
 	cStreets.OpenKerbs();
-	cLineFittings.Init(&mcLayout, &mcGrid);
+	cLineFittings.Init(pcCity->GetLayout(), pcCity->GetGrid());
 	cLineFittings.FitAll();
 	cLineFittings.Kill();
 	cBuildings.HangSigns();
-	cPrisons.Init(&mcLayout, &cBuildings, &mcGrid);
+	cPrisons.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid());
 	cPrisons.FitAll();
 	cPrisons.Kill();
-	cFittings.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
+	cFittings.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid(), pcCity->GetRooms());
 	cFittings.HangAll();
-	cFittings.PutGalleyFans(&mcRooms);
-	cFittings.PutWorksFans(&mcRooms);
-	cFittings.PutGalleyVents(&mcRooms);
-	cFittings.FindWindows(&mcRooms, &mcWindows);
+	cFittings.PutGalleyFans(pcCity->GetRooms());
+	cFittings.PutWorksFans(pcCity->GetRooms());
+	cFittings.PutGalleyVents(pcCity->GetRooms());
+	cFittings.FindWindows(pcCity->GetRooms(), pcCity->GetWindows());
 	cFittings.Kill();
 	cStreetFittings.PutTicketBooths();
 	cGroundFittings.PutThings();
-	cGroups.Init(&mcLayout, &cBuildings, &mcGrid);
+	cGroups.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid());
 	cGroups.FitRoofs();
 	cGroups.FitGrounds();
 	cGroups.Kill();
@@ -279,19 +141,96 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	cStreetFittings.FitAll(&cOpen, &asBays);
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
-	mcFans.Make(&mcGrid, &mcRooms, &cBuildings);
+	pcCity->GetFans()->Make(pcCity->GetGrid(), pcCity->GetRooms(), &cBuildings);
 	cStreetFittings.Kill();
 	cTrees.Kill();
 
-	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);
+	pcCity->GetRecords()->Make(pcCity->GetLayout(), &cBuildings, &cGround, pcCity->GetRoads());
 	cGround.Kill();
 	cBuildings.Kill();
 	cOpen.Kill();		//The buildings had it.
 	cLayers.Kill();
 	cStreets.Kill();
 
-	FindParkingPlaces(&mcLayout, &mcGrid, &asBays);
+	FindParkingPlaces(pcCity->GetLayout(), pcCity->GetGrid(), &asBays);
 	asBays.Kill();
-	mcPictures.Gather(&mcGrid);
+	pcCity->GetPictures()->Gather(pcCity->GetGrid());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads, int32 iPlace)
+{
+	CCityPlanner	cPlanner;
+
+	pcCity->Clear(iWidth, iDepth);
+	cPlanner.Init(pcCity->GetLayout(), uiSeed);
+	cPlanner.Plan();
+	cPlanner.Kill();
+	BuildCity(pcCity, uiSeed, iRelief, iThreads, iPlace, true);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every kind of building there is, on lots of one size, each twice: across
+// a street from itself, so that it's seen facing both ways.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeCityOfKinds(CCity* pcCity, uint32 uiSeed)
+{
+	SLayoutBlock	sBlock;
+	SLayoutDistrict	sDistrict;
+	SLayoutLot*		psLot;
+	CInt32Rect		cRect;
+	int32			iKind;
+	int32			iUse;
+	int32			iBest;
+	int32			iSide;
+	int32			iTop;
+	int32			i;
+
+	pcCity->Clear(KINDS_ACROSS * KINDS_WIDTH, KINDS_DOWN * KINDS_DEPTH);
+	for (i = 0; i < KINDS_DOWN; i++)
+	{
+		cRect.Init(0, i * KINDS_DEPTH + KINDS_LOT_DEPTH, KINDS_ACROSS * KINDS_WIDTH, i * KINDS_DEPTH + KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
+		pcCity->GetLayout()->AddRoad(CG_Street, true, &cRect);
+		cRect.Init(0, (i + 1) * KINDS_DEPTH - gasRoadKinds[CG_Alley].iWidth, KINDS_ACROSS * KINDS_WIDTH, (i + 1) * KINDS_DEPTH);
+		pcCity->GetLayout()->AddRoad(CG_Alley, true, &cRect);
+	}
+	memset(&sBlock, 0, sizeof(SLayoutBlock));
+	sBlock.cRect.Init(0, 0, pcCity->GetLayout()->GetWidth(), pcCity->GetLayout()->GetDepth());
+	sBlock.eDistrict = CD_DenseCommerce;
+	pcCity->GetLayout()->GetBlocks()->Add(&sBlock);
+	memset(&sDistrict, 0, sizeof(SLayoutDistrict));
+	sDistrict.eKind = CD_DenseCommerce;
+	pcCity->GetLayout()->GetDistricts()->Add(&sDistrict);
+
+	//Those left over at the end are parks.
+	static_assert(BK_Max - BK_Any - 1 <= KINDS_ACROSS * KINDS_DOWN, "There are more kinds of building than places for them.");
+	for (iKind = BK_Any + 1; iKind <= KINDS_ACROSS * KINDS_DOWN; iKind++)
+	{
+		iBest = 0;
+		for (iUse = 0; (iUse < LU_Max) && (iKind < BK_Max); iUse++)
+		{
+			iBest = (gasBuildingKinds[iKind].aiWeights[iUse] > gasBuildingKinds[iKind].aiWeights[iBest]) ? iUse : iBest;
+		}
+		i = iKind - BK_Any - 1;
+		for (iSide = 0; iSide < 2; iSide++)
+		{
+			iTop = i / KINDS_ACROSS * KINDS_DEPTH + iSide * (KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
+			cRect.Init(i % KINDS_ACROSS * KINDS_WIDTH, iTop, (i % KINDS_ACROSS + 1) * KINDS_WIDTH, iTop + KINDS_LOT_DEPTH);
+			psLot = pcCity->GetLayout()->GetLots()->Get(pcCity->GetLayout()->AddLot(&cRect, 0));
+			psLot->eUse = (iKind < BK_Max) ? (ELotUse)iBest : LU_Park;
+			psLot->eKind = (iKind < BK_Max) ? (EBuildingKind)iKind : BK_Any;
+			psLot->iStoreys = (iKind < BK_Max) ? 3 : 0;
+			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
+		}
+	}
+	BuildCity(pcCity, uiSeed, 0, 1, CITY_NO_PLACE, false);
 }
 

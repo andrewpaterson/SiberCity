@@ -76,7 +76,7 @@ static void TestStoreysLower(void)
 // Nothing that's in front of the middle has more than that has.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountWrongLots(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt32Vec2 sMiddle)
+static int32 CountWrongLots(CCity* pcCity, CAreaSteps* pcSteps, SInt32Vec2 sMiddle)
 {
 	SCityLot*	psLot;
 	size		ui;
@@ -85,10 +85,10 @@ static int32 CountWrongLots(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt32Vec2
 	int32		iWrong;
 	int32		i;
 
-	iWrong = (pcSteps->GetIndex(sMiddle.x, sMiddle.y) < pcMaker->mcRecords.NumLots()) && (pcSteps->Get(sMiddle.x, sMiddle.y) != 0) ? 1 : 0;
-	for (ui = 0; ui < pcMaker->mcRecords.NumLots(); ui++)
+	iWrong = (pcSteps->GetIndex(sMiddle.x, sMiddle.y) < pcCity->GetRecords()->NumLots()) && (pcSteps->Get(sMiddle.x, sMiddle.y) != 0) ? 1 : 0;
+	for (ui = 0; ui < pcCity->GetRecords()->NumLots(); ui++)
 	{
-		psLot = pcMaker->mcRecords.GetLot(ui);
+		psLot = pcCity->GetRecords()->GetLot(ui);
 		if ((pcSteps->GetIndex(psLot->uiX, psLot->uiY) != ui) || (pcSteps->GetIndex(psLot->uiX + psLot->uiWidth - 1, psLot->uiY + psLot->uiDepth - 1) != ui))
 		{
 			continue;		//It's under a line.
@@ -100,7 +100,7 @@ static int32 CountWrongLots(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt32Vec2
 	}
 	for (i = 1; i < 8; i++)
 	{
-		iWrong += ((pcSteps->GetIndex(sMiddle.x + i, sMiddle.y + i) < pcMaker->mcRecords.NumLots()) && (pcSteps->Get(sMiddle.x + i, sMiddle.y + i) > 0)) ? 1 : 0;
+		iWrong += ((pcSteps->GetIndex(sMiddle.x + i, sMiddle.y + i) < pcCity->GetRecords()->NumLots()) && (pcSteps->Get(sMiddle.x + i, sMiddle.y + i) > 0)) ? 1 : 0;
 	}
 	return iWrong;
 }
@@ -112,7 +112,7 @@ static int32 CountWrongLots(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt32Vec2
 // railway, and what runs on it is shown there if it is at all.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountWrongLines(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* piWhole, int32* piGone)
+static int32 CountWrongLines(CCity* pcCity, Ptr<CCityArea> pArea, int32* piWhole, int32* piGone)
 {
 	CCityGrid*	pcGrid;
 	SCityLine*	psLine;
@@ -124,11 +124,11 @@ static int32 CountWrongLines(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* p
 	int32		x;
 	int32		y;
 
-	pcGrid = &pcMaker->mcGrid;
+	pcGrid = pcCity->GetGrid();
 	iWrong = 0;
-	for (ui = 0; ui < pcMaker->mcRecords.GetLines()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetRecords()->GetLines()->NumElements(); ui++)
 	{
-		psLine = pcMaker->mcRecords.GetLines()->Get(ui);
+		psLine = pcCity->GetRecords()->GetLines()->Get(ui);
 		if (psLine->uiKind == LK_Canal)
 		{
 			continue;
@@ -158,7 +158,7 @@ static int32 CountWrongLines(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* p
 // A walkway's shown if both of its buildings are at its storey, and is cut off with the lower one.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountWrongCrossings(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt32Vec2 sMiddle)
+static int32 CountWrongCrossings(CCity* pcCity, CAreaSteps* pcSteps, SInt32Vec2 sMiddle)
 {
 	SRoomCrossing*	psCrossing;
 	SInt32Vec2		sCell;
@@ -168,9 +168,9 @@ static int32 CountWrongCrossings(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt3
 	int32			i;
 
 	iWrong = 0;
-	for (ui = 0; ui < pcMaker->mcRooms.NumCrossings(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumCrossings(); ui++)
 	{
-		psCrossing = pcMaker->mcRooms.GetCrossing(ui);
+		psCrossing = pcCity->GetRooms()->GetCrossing(ui);
 		iLower = Lesser(pcSteps->Get(psCrossing->asEnds[0].x, psCrossing->asEnds[0].y), pcSteps->Get(psCrossing->asEnds[1].x, psCrossing->asEnds[1].y));
 		sCell = GetCrossingCell(psCrossing, 1);
 		if (pcSteps->GetIndex(sCell.x, sCell.y) == pcSteps->GetIndex(sMiddle.x, sMiddle.y))
@@ -188,7 +188,7 @@ static int32 CountWrongCrossings(CCityMaker* pcMaker, CAreaSteps* pcSteps, SInt3
 
 
 /** Whether something hangs in the air over what's shown of the building it's on. **/
-static int32 CountInTheAir(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* piCut)
+static int32 CountInTheAir(CCity* pcCity, Ptr<CCityArea> pArea, int32* piCut)
 {
 	CCityGrid*	pcGrid;
 	SCityProp*	psProps;
@@ -199,7 +199,7 @@ static int32 CountInTheAir(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* piC
 	int32		x;
 	int32		y;
 
-	pcGrid = &pcMaker->mcGrid;
+	pcGrid = pcCity->GetGrid();
 	iWrong = 0;
 	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
@@ -232,7 +232,7 @@ static int32 CountInTheAir(CCityMaker* pcMaker, Ptr<CCityArea> pArea, int32* piC
 //////////////////////////////////////////////////////////////////////////
 static void TestAreaStepsCity(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	CAreaSteps		cSteps;
 	Ptr<CCityArea>	pArea;
@@ -247,17 +247,17 @@ static void TestAreaStepsCity(void)
 	int32			iGone;
 	int32			iCut;
 
-	cMaker.Init();
-	cMaker.Make(1);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	cSteps.Init();
 	AssertTrue(cSteps.IsEmpty());
-	cSteps.Make(&cMaker.mcGrid, &cMaker.mcRecords, &cMaker.mcRooms);
+	cSteps.Make(cCity.GetGrid(), cCity.GetRecords(), cCity.GetRooms());
 	AssertFalse(cSteps.IsEmpty());
-	AssertTrue(cMaker.mcRooms.NumCrossings() > 0);
+	AssertTrue(cCity.GetRooms()->NumCrossings() > 0);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 64, 64);
-	pArea->SetSteps(&cMaker.mcRecords, &cMaker.mcRooms);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 64, 64);
+	pArea->SetSteps(cCity.GetRecords(), cCity.GetRooms());
 	iMiddles = 0;
 	iWrongLots = 0;
 	iWrongLines = 0;
@@ -266,18 +266,18 @@ static void TestAreaStepsCity(void)
 	iWhole = 0;
 	iGone = 0;
 	iCut = 0;
-	for (sMiddle.y = 5; sMiddle.y < cMaker.mcGrid.GetDepth(); sMiddle.y += TEST_STEPS_APART)
+	for (sMiddle.y = 5; sMiddle.y < cCity.GetGrid()->GetDepth(); sMiddle.y += TEST_STEPS_APART)
 	{
-		for (sMiddle.x = 3; sMiddle.x < cMaker.mcGrid.GetWidth(); sMiddle.x += TEST_STEPS_APART)
+		for (sMiddle.x = 3; sMiddle.x < cCity.GetGrid()->GetWidth(); sMiddle.x += TEST_STEPS_APART)
 		{
 			iLevels = 1 + (iMiddles % 5) * LEVELS_IN_STOREY;
 			iMiddles++;
-			cSteps.Find(sMiddle, iLevels, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y));
-			iWrongLots += CountWrongLots(&cMaker, &cSteps, sMiddle);
-			iWrongCrossings += CountWrongCrossings(&cMaker, &cSteps, sMiddle);
+			cSteps.Find(sMiddle, iLevels, cCity.GetGrid()->GetGroundHeight(sMiddle.x, sMiddle.y));
+			iWrongLots += CountWrongLots(&cCity, &cSteps, sMiddle);
+			iWrongCrossings += CountWrongCrossings(&cCity, &cSteps, sMiddle);
 			pArea->Show(sMiddle, iLevels);
-			iWrongLines += CountWrongLines(&cMaker, pArea, &iWhole, &iGone);
-			iInTheAir += (iMiddles % 8 == 0) ? CountInTheAir(&cMaker, pArea, &iCut) : 0;
+			iWrongLines += CountWrongLines(&cCity, pArea, &iWhole, &iGone);
+			iInTheAir += (iMiddles % 8 == 0) ? CountInTheAir(&cCity, pArea, &iCut) : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iMiddles), " middles: lines whole ", IntToString(iWhole), " times and gone ", IntToString(iGone), ", ", IntToString(iCut), " things over their walls", NULL);
@@ -297,7 +297,7 @@ static void TestAreaStepsCity(void)
 	pArea = NULL;
 	cSteps.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -310,22 +310,22 @@ static void TestAreaStepsCity(void)
 static void TestAreaStepsDrawn(void)
 {
 	static const int32	aaiPlaces[][3] = {{64, 48, 1}, {30, 60, 3}, {90, 20, 5}, {100, 70, 9}, {0, 0, 1}, {127, 95, 3}};
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	CColourPicture	cExpected;
 	size			ui;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
-	pArea->SetSteps(&cMaker.mcRecords, &cMaker.mcRooms);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 640, 480);
+	pArea->SetSteps(cCity.GetRecords(), cCity.GetRooms());
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		pArea->Show(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2]);
-		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+		DrawExpectedArea(cCity.GetGrid(), &cStore, pArea, &cExpected);
 		AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 		cExpected.Kill();
 	}
@@ -333,7 +333,7 @@ static void TestAreaStepsDrawn(void)
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

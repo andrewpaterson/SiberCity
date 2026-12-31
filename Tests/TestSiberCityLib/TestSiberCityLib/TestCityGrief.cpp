@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayInt.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "StandardLib/Objects.h"
@@ -239,7 +240,7 @@ static void ShowGrief(CCityBehaviour* pcPeople)
 // Those who are left come to whoever died, are held, say farewell at the wall of lights and lay flowers, and don't go to work for some days.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestGrief(CCityMaker* pcMaker)
+static void TestGrief(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -250,7 +251,7 @@ static void TestGrief(CCityMaker* pcMaker)
 	int32					iMinute;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, (size)TEST_GRIEF_PEOPLE, (size)0, TEST_GRIEF_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 18 * 60, (size)TEST_GRIEF_PEOPLE, (size)0, TEST_GRIEF_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	uiNext = 0;
 	for (i = 0; i < TEST_GRIEF_DIE; i++)
@@ -303,16 +304,16 @@ static void TestGrief(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityGrief(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(8, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
-	TestGrief(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 8, TEST_GRIEF_TOWN, TEST_GRIEF_TOWN);		//Some there live near enough to the wall of lights to go home first.
+	TestGrief(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

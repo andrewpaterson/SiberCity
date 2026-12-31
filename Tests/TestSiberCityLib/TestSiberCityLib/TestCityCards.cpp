@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/DeathsCard.h"
 #include "SiberCityLib/PersonCard.h"
@@ -346,7 +347,7 @@ static void LogCards(CCityBehaviour* pcPeople, CPersonCard* pcCard, CBelongingsC
 // At several times of a morning, of everybody.  Making a card changes nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPeoplesCards(CCityMaker* pcMaker)
+static void TestPeoplesCards(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -360,7 +361,7 @@ static void TestPeoplesCards(CCityMaker* pcMaker)
 	int32					iEvery;
 	int32					iTold;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CARDS_FROM, CARDS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CARDS_FROM, CARDS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	cCard.Init();
 	cBelongings.Init();
@@ -407,7 +408,7 @@ static void TestPeoplesCards(CCityMaker* pcMaker)
 // A household's money and what it owes, and what's at a pawn shop.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestMoneyAndVehicles(CCityMaker* pcMaker)
+static void TestMoneyAndVehicles(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -422,7 +423,7 @@ static void TestMoneyAndVehicles(CCityMaker* pcMaker)
 	int32					iRent;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CARDS_FROM, CARDS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CARDS_FROM, CARDS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	cCard.Init();
 	cBelongings.Init();
@@ -471,7 +472,7 @@ static void TestMoneyAndVehicles(CCityMaker* pcMaker)
 // Those who die one after the other are on it, the last first, with the names and places that they had.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDeathsCard(CCityMaker* pcMaker)
+static void TestDeathsCard(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -484,7 +485,7 @@ static void TestDeathsCard(CCityMaker* pcMaker)
 	uint16					uiWho;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, CARDS_FROM, CARDS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, CARDS_FROM, CARDS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	cCard.Init();
 	cCard.Make(pcPeople);
@@ -542,19 +543,19 @@ static void TestDeathsCard(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCards(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
 	TestCardText();
 	TestTaskPhrases();
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	TestPeoplesCards(&cMaker);
-	TestMoneyAndVehicles(&cMaker);
-	TestDeathsCard(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	TestPeoplesCards(&cCity);
+	TestMoneyAndVehicles(&cCity);
+	TestDeathsCard(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

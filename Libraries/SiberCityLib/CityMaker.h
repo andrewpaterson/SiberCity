@@ -20,54 +20,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_MAKER_H__
 #define __CITY_MAKER_H__
-#include "CityGrid.h"
-#include "CityLayout.h"
-#include "BusLines.h"
-#include "CityRecords.h"
+#include "City.h"
 #include "CityTrees.h"
-#include "CityFans.h"
-#include "CityWindows.h"
 #include "GroundMaker.h"
-#include "PictureList.h"
-#include "RoadGraph.h"
 
 
-//Makes a whole city from a seed: its layout, what's on it as patterns of fine cells, and the list of pictures it needs.
-//The same seed, size and place always make the same city.
-class CCityMaker
-{
-public:
-	CCityLayout		mcLayout;
-	CPatternTable	mcPatterns;
-	CCityGrid		mcGrid;
-	CPictureList	mcPictures;
-	CRoadGraph		mcRoads;
-	CBusLines		mcBuses;
-	CCityRooms		mcRooms;		//Of the buildings that are divided.
-	CCityWindows	mcWindows;		//Of those rooms.
-	CCityFans		mcFans;
-	CCityRecords	mcRecords;		//What a simulation starts from.
-	uint32			muiSeed;
-	int32			miRelief;	//How far its ground rises and falls, in fine cells.
-	size			muiDoorsCutOff;	//Those the ground outside is too high or too low for.
-	size			muiFurnishings;	//What stands in its rooms.
-	size			muiCrossingsBlocked;	//Parts of walkways and bridges that something was in the way of.
-	bool			mbRoadsGood;		//False if the roads can't be told as nodes and edges, which the traffic and the buses go by.
-	size			muiServiceVehicles;	//The city's own, parked where they belong.
-	size			muiRoomsCutOff;	//Homes, and rooms that are everybody's, that can't be got to.
-
-public:
-	void	Init(void);
-	void	Kill(void);
-
-	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF, int32 iThreads = 1,
-				int32 iPlace = CITY_NO_PLACE);
-	void	MakeKinds(uint32 uiSeed);
-
-protected:
-	void	InitParts(void);
-	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlace, bool bScooterShops);
-};
+//Makes a whole city from a seed, in place of whatever was in pcCity, which has been inited.  iWidth and iDepth are in game cells, and iRelief is
+//as high as the ground may rise, in fine cells.  iPlace is one of PlantPlaces.h, whose trees it has.
+//
+//The same seed, size and place always make the same city, however many threads make it.
+void	MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF,
+				int32 iThreads = 1, int32 iPlace = CITY_NO_PLACE);
+void	MakeCityOfKinds(CCity* pcCity, uint32 uiSeed);		//Every kind of building there is, twice.
 
 
 #endif // __CITY_MAKER_H__

@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // it, with whoever calls Tick.  Streets are filled here if at all: the trains are numbered after the traffic, and the rides count who's aboard each.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost, int32 iThreads, bool bFillStreets)
+void CCitySimulation::Init(CCity* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost, int32 iThreads, bool bFillStreets)
 {
 	Ptr<CCityBehaviour>	pBehaviour;
 	CPeoplePlan			cPlan;
@@ -49,9 +49,9 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	miMinute = iMinute % MINUTES_IN_DAY;
 	miTick = 0;
 	miTicks = 0;
-	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid, &mcThreads);
+	mcPaths.Make(pcCity->GetLayout(), pcCity->GetGrid(), &mcThreads);
 	mcPaths.DropCutOff();
-	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcThreads);
+	mcWays.Make(pcCity->GetGrid(), pcCity->GetRooms(), &mcPaths, &mcThreads);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
 	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost, miMinute);
 	if (bFillStreets)
@@ -61,7 +61,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	mcRailway.Make(pcCity, miMinute);
 	mcRides.Make(pcCity, &mcPaths, &mcTraffic, &mcRailway);
 	mcRides.SetMinute(miMinute);
-	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays, &mcRides);
+	mcRoutes.Make(pcCity->GetGrid(), pcCity->GetRooms(), &mcPaths, &mcWays, &mcRides);
 
 	sParts.pcCity = pcCity;
 	sParts.pcPaths = &mcPaths;
@@ -71,7 +71,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	sParts.pcTraffic = &mcTraffic;
 	sParts.pcThreads = &mcThreads;
 	cPlan.Init();
-	cPlan.Make(&mcHomes, pcCity->muiSeed, uiPeopleMost);
+	cPlan.Make(&mcHomes, pcCity->GetSeed(), uiPeopleMost);
 	if (mcRides.FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE)
 	{
 		cPlan.AddVisitors();

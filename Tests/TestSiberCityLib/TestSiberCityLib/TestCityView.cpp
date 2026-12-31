@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityView.h"
 #include "StandardLib/Objects.h"
@@ -162,7 +163,7 @@ static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
 // // is near it.  High up by the city's northern edges that's past the city, and the view comes back from there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
+static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -188,15 +189,15 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	SInt32Vec2				sOffset;
 	CCityView				cBack;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
-	pArea->SetSteps(&pcMaker->mcRecords, &pcMaker->mcRooms);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH);
+	pArea->SetSteps(pcCity->GetRecords(), pcCity->GetRooms());
 	pcPeople = pSimulation->GetBehaviour();
-	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), CITY_VIEW_ALL_LEVELS);
-	ShowView(&cView, &pcMaker->mcGrid, pArea);
+	cView.Init(SInt32Vec2(pcCity->GetGrid()->GetWidth() / 2, pcCity->GetGrid()->GetDepth() / 2), CITY_VIEW_ALL_LEVELS);
+	ShowView(&cView, pcCity->GetGrid(), pArea);
 	iStep = Greater(1, (int32)pcPeople->NumWhos() / TEST_VIEW_PEOPLE);  //From all over the city.
 	iIndoors = 0;
 	iOutside = 0;
@@ -211,7 +212,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	for (iWho = 0; iWho < (int32)pcPeople->NumWhos(); iWho += iStep)
 	{
 		cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, false);
-		ShowView(&cView, &pcMaker->mcGrid, pArea);
+		ShowView(&cView, pcCity->GetGrid(), pArea);
 		if (pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson))
 		{
 			sPlace = GetMoverPlace(pArea, sPerson.sPlace);
@@ -231,7 +232,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 				iWrongStorey += ((cView.GetStorey() == sPerson.iStorey) && (cView.GetLevels() == sPerson.iStorey * LEVELS_IN_STOREY + 1)) ? 0 : 1;
 				//Theirs is the one that's open, however high the ground behind it is.
 				iWrongStorey += (pArea->GetLevelsAt(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT) == sPerson.iStorey * LEVELS_IN_STOREY + 1) ? 0 : 1;
-				iAway += (pcMaker->mcGrid.GetGroundHeight(cView.GetMiddle().x, cView.GetMiddle().y) != cView.GetGround()) ? 1 : 0;
+				iAway += (pcCity->GetGrid()->GetGroundHeight(cView.GetMiddle().x, cView.GetMiddle().y) != cView.GetGround()) ? 1 : 0;
 			}
 			else
 			{
@@ -272,7 +273,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	AssertTrue(iWho < (int32)pcPeople->NumWhos());
 	cView.GoToPlace(&pSimulation, pArea, pcPeople->GetPlace((uint16)iWho));
 	AssertInt(GetPlaceStorey(pcPeople->GetPlace((uint16)iWho)), cView.GetStorey());
-	cView.GoToPlace(&pSimulation, pArea, GetInsideOf(pcMaker->mcRecords.GetLot(0)));
+	cView.GoToPlace(&pSimulation, pArea, GetInsideOf(pcCity->GetRecords()->GetLot(0)));
 	AssertInt(-1, cView.GetStorey());
 	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
 	AssertInt(0, cView.GetOffset().x);
@@ -288,22 +289,22 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 //////////////////////////////////////////////////////////////////////////
 void TestCityView(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 
-	TestCityViewStoreys(&cMaker.mcGrid);
-	TestCityViewMoves(&cMaker.mcGrid);
-	TestCityViewPeople(&cMaker, &cStore);
+	TestCityViewStoreys(cCity.GetGrid());
+	TestCityViewMoves(cCity.GetGrid());
+	TestCityViewPeople(&cCity, &cStore);
 
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	ObjectsKill(false);
 	TestStatistics();
 }

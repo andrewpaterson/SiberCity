@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMoney.h"
 #include "SiberCityLib/CityRailway.h"
 #include "SiberCityLib/CityRides.h"
@@ -207,7 +208,7 @@ static void TickVisits(CCitySimulation* pcSimulation, STestVisits* psVisits, CAr
 // so the money adds up.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestVisitorsDay(CCityMaker* pcMaker)
+static void TestVisitorsDay(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -222,7 +223,7 @@ static void TestVisitorsDay(CCityMaker* pcMaker)
 	int32					i;
 	size					ui;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, TEST_VISITS_BEGIN);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, TEST_VISITS_BEGIN);
 	pcPeople = pSimulation->GetBehaviour();
 	pcVisitors = pcPeople->GetVisitors();
 	TestVisitorsMade(pcPeople);
@@ -280,19 +281,19 @@ static void TestVisitorsDay(CCityMaker* pcMaker)
 // None for a handful of people, and whoever's given a home here is a visitor no longer.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestVisitorsFew(CCityMaker* pcMaker)
+static void TestVisitorsFew(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	uint16					uiWho;
 	uint16					uiDwelling;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, (size)40);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, (size)40);
 	AssertSize(0, pSimulation->GetBehaviour()->GetVisitors()->NumVisitors());
 	AssertPointer(NULL, pSimulation->GetBehaviour()->GetVisitors()->Find(0));
 	TickMinutes(&pSimulation, 2);
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, (size)400);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, (size)400);
 	pcPeople = pSimulation->GetBehaviour();
 	AssertTrue(pcPeople->GetVisitors()->NumVisitors() > 0);
 	uiWho = pcPeople->GetVisitors()->GetVisitor(0)->uiWho;
@@ -313,16 +314,16 @@ static void TestVisitorsFew(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityVisitors(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2);		//Nearly all who leave it have been to its shops.
-	TestVisitorsDay(&cMaker);
-	TestVisitorsFew(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2);		//Nearly all who leave it have been to its shops.
+	TestVisitorsDay(&cCity);
+	TestVisitorsFew(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

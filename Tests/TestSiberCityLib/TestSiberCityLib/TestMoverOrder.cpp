@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <stdlib.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -317,7 +318,7 @@ static int32 CheckMoverDepths(CCityArea* pcOne, CCityArea* pcMany, CAreaMovers* 
 //////////////////////////////////////////////////////////////////////////
 static void TestOrderInCity(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityThreads			cThreads;
@@ -333,15 +334,15 @@ static void TestOrderInCity(void)
 	int32					iMoved;
 	int32					i;
 
-	cMaker.Init();
-	cMaker.Make(3, 288, 256);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
-	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cCity.Init();
+	MakeCity(&cCity, 3, 288, 256);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
+	cMovers.Init(cCity.GetGrid(), &cStore, NULL);
 	cThreads.Init(8);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT, &cThreads);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_ORDER_WIDTH, TEST_ORDER_HEIGHT, &cThreads);
 	iMoved = 0;
 	uiSeen = 0;
 	uiWrong = 0;
@@ -386,7 +387,7 @@ static void TestOrderInCity(void)
 	cMovers.Kill();
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

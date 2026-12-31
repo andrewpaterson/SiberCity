@@ -3,6 +3,7 @@
 #include "ProceduralLib/BehaviourItems.h"
 #include "ProceduralLib/PersonHouseholds.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/Valuables.h"
 #include "StandardLib/Objects.h"
@@ -184,19 +185,19 @@ static void TestOrnaments(CCityBehaviour* pcPeople)
 void TestCityOrders(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CCityMaker				cMaker;
+	CCity					cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(7, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 19 * 60, ORDER_TEST_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 7, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 19 * 60, ORDER_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestOrnaments(pSimulation->GetBehaviour());
 	TestStolenToOrder(pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

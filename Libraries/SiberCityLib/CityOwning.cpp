@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "Props.h"
 #include "Valuables.h"
@@ -52,7 +52,7 @@ SOwner CCityBehaviour::FindResident(SOwner sOwner, uint16 uiHome)
 		return sOwner;
 	}
 	uiHome = (sOwner.uiKind == OW_Home) ? sOwner.uiWhich : uiHome;
-	psHome = msParts.pcCity->mcRooms.GetHome(uiHome);
+	psHome = msParts.pcCity->GetRooms()->GetHome(uiHome);
 	uiArea = msParts.pcHomes->GetAreaOf(uiHome);
 	uiHousehold = (uiArea != BEHAVIOUR_NONE) ? mpHouseholds->GetDwelling(uiArea)->uiHousehold : (uint16)BEHAVIOUR_NONE;
 	if (uiHousehold != BEHAVIOUR_NONE)
@@ -99,7 +99,7 @@ SOwner CCityBehaviour::GetOwnerOfRoom(uint16 uiRoom)
 {
 	SCityRoom*	psRoom;
 
-	psRoom = msParts.pcCity->mcRooms.GetRoom(uiRoom);
+	psRoom = msParts.pcCity->GetRooms()->GetRoom(uiRoom);
 	return (psRoom->uiHome != CITY_NONE) ? FindResident(mcOwners.GetOfHome(psRoom->uiHome), psRoom->uiHome) : GetOwnerOfLot(psRoom->uiLot);
 }
 
@@ -121,7 +121,7 @@ SOwner CCityBehaviour::GetOwnerAt(SPlace sPlace)
 		return GetOwnerOfRoom(uiRoom);
 	}
 	sCell = GetPlaceCell(sPlace);
-	uiLot = msParts.pcCity->mcRooms.GetLotAt(sCell.x, sCell.y);
+	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
 	return (uiLot != CITY_NONE) ? GetOwnerOfLot(uiLot) : MakeOwner(OW_City);
 }
 
@@ -155,10 +155,10 @@ uint16 CCityBehaviour::FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp)
 	uint16					uiLot;
 	size					ui;
 
-	uiLot = msParts.pcCity->mcRooms.GetLotAt(sCell.x, sCell.y);
+	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
 	for (ui = 0; (uiLot == CITY_NONE) && (IsHung(uiProp) || IsSign(uiProp)) && (ui < 4); ui++)
 	{
-		uiLot = msParts.pcCity->mcRooms.GetLotAt(sCell.x + asSides[ui].x, sCell.y + asSides[ui].y);
+		uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x + asSides[ui].x, sCell.y + asSides[ui].y);
 	}
 	return uiLot;
 }
@@ -178,7 +178,7 @@ SOwner CCityBehaviour::FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot)
 	int32		iFar;
 	int32		iNearest;
 
-	psRooms = msParts.pcCity->mcRooms.GetLot(uiLot);
+	psRooms = msParts.pcCity->GetRooms()->GetLot(uiLot);
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
 	for (ui = psRooms->uiFirstHome; ui < psRooms->uiFirstHome + psRooms->uiHomes; ui++)
@@ -274,7 +274,7 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	{
 		return GetOwnerOfLot(uiLot);
 	}
-	uiArea = (msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome != CITY_NONE) ? msParts.pcHomes->GetAreaOf(msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiHome) : (uint16)BEHAVIOUR_NONE;
+	uiArea = (msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome != CITY_NONE) ? msParts.pcHomes->GetAreaOf(msParts.pcCity->GetRooms()->GetRoom(uiRoom)->uiHome) : (uint16)BEHAVIOUR_NONE;
 	if ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Dwelling) && !IsSleepersKind(GetArea(uiArea)->uiKind) && (FindValuableOf(uiProp) != VALUABLE_NONE) && (mpHouseholds->GetDwelling(uiArea)->uiHousehold != BEHAVIOUR_NONE))
 	{
 		return MakeOwner(OW_Household, mpHouseholds->GetDwelling(uiArea)->uiHousehold);
@@ -294,10 +294,10 @@ SPlace CCityBehaviour::GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	int32	iStoreys;
 	int32	iStorey;
 
-	uiLot = msParts.pcCity->mcRooms.GetLotAt(sCell.x, sCell.y);
-	iStoreys = (uiLot != CITY_NONE) ? msParts.pcCity->mcRecords.GetLot(uiLot)->uiStoreys : 0;
+	uiLot = msParts.pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y);
+	iStoreys = (uiLot != CITY_NONE) ? msParts.pcCity->GetRecords()->GetLot(uiLot)->uiStoreys : 0;
 	iStorey = 0;
-	while ((iStorey < iStoreys) && (msParts.pcCity->mcGrid.GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
+	while ((iStorey < iStoreys) && (msParts.pcCity->GetGrid()->GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
 	{
 		iStorey++;
 	}

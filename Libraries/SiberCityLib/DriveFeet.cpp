@@ -18,7 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "CityMaker.h"
+#include "City.h"
 #include "CityRides.h"
 #include "CitySides.h"
 #include "CityTraffic.h"
@@ -72,11 +72,11 @@ bool CDriveWays::FindFootAtKerb(uint16 uiPlace, SDriveFoot* psDest)
 	SInt32Vec2		sTail;
 	ECitySide		eLeft;
 
-	psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
+	psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
 	sTail = GetTailCell(psPlace);
 	eLeft = GetSideBefore(psPlace->uiFacing);
 	psDest->iTurns = 1;
-	psDest->sCell = IsInScooterBay(&mpcCity->mcLayout, psPlace) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
+	psDest->sCell = IsInScooterBay(mpcCity->GetLayout(), psPlace) ? SInt32Vec2(psPlace->uiX, psPlace->uiY) : GetBeside(psPlace->uiX, psPlace->uiY, eLeft);
 	if (!mpcPaths->IsWalkable(psDest->sCell.x, psDest->sCell.y))
 	{
 		psDest->sCell = GetBeside(sTail.x, sTail.y, eLeft);
@@ -119,7 +119,7 @@ bool CDriveWays::FindFootOfWay(uint16 uiPlace, SDriveFoot* psDest)
 //
 //////////////////////////////////////////////////////////////////////////
 SDriveFoot* CDriveWays::GetFoot(uint16 uiPlace) { return masFeet.Get(uiPlace); }
-SInt32Vec3 CDriveWays::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(&mpcCity->mcGrid, mpcCity->mcGrid.GetParking()->Get(uiPlace)); }
+SInt32Vec3 CDriveWays::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(mpcCity->GetGrid(), mpcCity->GetGrid()->GetParking()->Get(uiPlace)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -142,8 +142,8 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 
 	if (iTurn >= GetFoot(uiPlace)->iTurns - 1)
 	{
-		psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
-		sTurn = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
+		psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
+		sTurn = GetParkedMiddle(mpcCity->GetGrid(), psPlace);
 		sSide = GetSideStep(GetSideBefore(psPlace->uiFacing));
 		iAside = IsForScooters(psPlace->uiKeptFor) ? FOOT_BY_SCOOTER : FOOT_BY_DOOR;
 		sSpot.Init(sTurn.x + sSide.x * iAside, sTurn.y + sSide.y * iAside);

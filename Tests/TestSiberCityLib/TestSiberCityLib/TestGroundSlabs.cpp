@@ -159,7 +159,7 @@ void TestGroundSlabParts(void)
 //////////////////////////////////////////////////////////////////////////
 void TestGroundSlabsInCity(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	Ptr<CCityArea>	pArea;
 	CColourPicture	cExpected;
@@ -179,9 +179,9 @@ void TestGroundSlabsInCity(void)
 	int32			y;
 
 	SaveTestSlabs(0, 40);
-	cMaker.Init();
-	cMaker.Make(4, 96, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_SLAB_PICTURES);
+	cCity.Init();
+	MakeCity(&cCity, 4, 96, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_SLAB_PICTURES);
 	AssertSize(0, cStore.NumFinished());
 	iSlabs = 0;
 	iCovered = 0;
@@ -194,16 +194,16 @@ void TestGroundSlabsInCity(void)
 	{
 		for (x = 0; x < 96; x++)
 		{
-			iLevel = cMaker.mcGrid.GetGroundLevel(x, y);
+			iLevel = cCity.GetGrid()->GetGroundLevel(x, y);
 			AssertTrue(cStore.FindCell(x, y, iLevel, &uiPicture, &sPlace));
 			AssertTrue(cStore.FindShownCell(x, y, iLevel, &uiShown, &sPlace));
 			iWrong += cStore.HasSlab(uiPicture) ? 1 : 0;
-			if (cMaker.mcGrid.GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR)
+			if (cCity.GetGrid()->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR)
 			{
 				iCovered += cStore.HasSlab(uiShown) ? 1 : 0;
 			}
 			iTop = iLevel;
-			while (cMaker.mcGrid.GetPattern(x, y, iTop + 1).uiPattern != PATTERN_AIR)
+			while (cCity.GetGrid()->GetPattern(x, y, iTop + 1).uiPattern != PATTERN_AIR)
 			{
 				iTop++;
 			}
@@ -211,7 +211,7 @@ void TestGroundSlabsInCity(void)
 			{
 				iRoofs += cStore.HasSlab(uiShown) ? 1 : 0;
 			}
-			if ((cMaker.mcLayout.GetGround(x, y) == CG_Arterial) || (cMaker.mcLayout.GetGround(x, y) == CG_Street))
+			if ((cCity.GetLayout()->GetGround(x, y) == CG_Arterial) || (cCity.GetLayout()->GetGround(x, y) == CG_Street))
 			{
 				iRoads++;
 				iSlabs += cStore.HasSlab(uiShown) ? 1 : 0;
@@ -238,15 +238,15 @@ void TestGroundSlabsInCity(void)
 	AssertInt(iRoads, iSlabs);
 	AssertTrue(iRoofs > 200);
 
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 320, 240);
 	sPlace.Init(48, 48);
 	pArea->Show(sPlace, 40);
-	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected);
+	DrawExpectedArea(cCity.GetGrid(), &cStore, pArea, &cExpected);
 	AssertInt(0, CountDifferentPixels(pArea, &cExpected));
 	cExpected.Kill();
 	pArea = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -257,7 +257,7 @@ void TestGroundSlabsInCity(void)
 //////////////////////////////////////////////////////////////////////////
 void TestLitRoofs(void)
 {
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CPictureStore		cStore;
 	CChangingPictures	cChanging;
 	SChangingPicture*	psChanging;
@@ -271,21 +271,21 @@ void TestLitRoofs(void)
 	int32				x;
 	int32				y;
 
-	cMaker.Init();
-	cMaker.Make(1);
+	cCity.Init();
+	MakeCity(&cCity, 1);
 	SaveTestSlabs(0, 40);	//Some of each is as orange as a lit pane.
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_SLAB_PICTURES);
-	cChanging.Init(&cStore, cMaker.mcGrid.GetPropTable());
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_SLAB_PICTURES);
+	cChanging.Init(&cStore, cCity.GetGrid()->GetPropTable());
 	iLit = 0;
 	iDark = 0;
 	iWrong = 0;
 	uiShown = 0;
-	for (y = 0; y < cMaker.mcLayout.GetDepth(); y += 2)
+	for (y = 0; y < cCity.GetLayout()->GetDepth(); y += 2)
 	{
-		for (x = 0; x < cMaker.mcLayout.GetWidth(); x += 2)
+		for (x = 0; x < cCity.GetLayout()->GetWidth(); x += 2)
 		{
-			iTop = cMaker.mcGrid.GetLevels(x, y) - 1;
-			sTop = cMaker.mcGrid.GetPattern(x, y, iTop);
+			iTop = cCity.GetGrid()->GetLevels(x, y) - 1;
+			sTop = cCity.GetGrid()->GetPattern(x, y, iTop);
 			if ((sTop.uiPattern == PATTERN_AIR) || !cStore.FindShownCell(x, y, iTop, &uiShown, &sPlace) || !cStore.HasSlab(uiShown))
 			{
 				continue;
@@ -308,7 +308,7 @@ void TestLitRoofs(void)
 	AssertTrue(iDark > 1000);
 	cChanging.Kill();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

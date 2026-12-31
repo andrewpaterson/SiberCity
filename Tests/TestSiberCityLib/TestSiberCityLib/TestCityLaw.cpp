@@ -2,6 +2,7 @@
 #include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -200,21 +201,21 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 void TestCityLaw(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CCityMaker				cMaker;
+	CCity					cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, LAW_TEST_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 9 * 60, LAW_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestFrightened(pSimulation->GetBehaviour());
 	TestInquiries(pSimulation);
 	TestSlums(pSimulation);
 	TestLooksAway(pSimulation->GetBehaviour());
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

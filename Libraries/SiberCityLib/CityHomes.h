@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_HOMES_H__
 #define __CITY_HOMES_H__
 #include "ProceduralLib/BehaviourOffers.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "RoomSpots.h"
 #include "WorkTables.h"
 
@@ -75,7 +75,7 @@ struct SHomeArea
 class CCityHomes
 {
 protected:
-	CCityMaker*					mpcCity;
+	CCity*						mpcCity;
 	CIndoorWays*				mpcWays;
 	CFootPaths*					mpcPaths;
 	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then work.
@@ -99,7 +99,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths);
+	void		Make(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths);
 	void		AddOffers(COfferTable* pcOffers);
 
 	size		NumDwellings(void) const;

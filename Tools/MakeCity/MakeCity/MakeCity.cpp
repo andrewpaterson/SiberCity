@@ -356,18 +356,18 @@ static bool CutScreen(CPictureScreen* pcScreen, SMakeCityOptions* psOptions)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+static bool PaintScreen(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* psOptions)
 {
 	CPictureScreen	cScreen;
 	bool			bResult;
 
-	if (!pcMaker->mcGrid.IsInside(psOptions->sScreen.x, psOptions->sScreen.y))
+	if (!pcCity->GetGrid()->IsInside(psOptions->sScreen.x, psOptions->sScreen.y))
 	{
 		printf("%d,%d isn't in the city\n", (int)psOptions->sScreen.x, (int)psOptions->sScreen.y);
 		return false;
 	}
 
-	cScreen.Init(&pcMaker->mcGrid, pcStore, psOptions->sScreen, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
+	cScreen.Init(pcCity->GetGrid(), pcStore, psOptions->sScreen, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 	bResult = (psOptions->szCut != NULL) ? CutScreen(&cScreen, psOptions) : WriteScreen(&cScreen, psOptions);
 	cScreen.Kill();
 	return bResult;
@@ -378,7 +378,7 @@ static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOp
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* psOptions)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CAreaMovers				cMovers;
@@ -396,16 +396,16 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	int32					iTick;
 	bool					bResult;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
-	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
-	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, psOptions->iMinute);
+	cMovers.Init(pcCity->GetGrid(), pcStore, psOptions->szPictures);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
 	cDoors.Init(pcStore);
-	cSways.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
-	cMarks.Init(&pcMaker->mcGrid, psOptions->szPictures);
-	cPanes.Init(pcStore, &pcMaker->mcRooms);
-	cAir.Init(&pcMaker->mcGrid, false);
-	cSmoke.Init(&pcMaker->mcGrid);
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
+	cSways.Init(pcCity->GetGrid(), pcStore, psOptions->szPictures);
+	cMarks.Init(pcCity->GetGrid(), psOptions->szPictures);
+	cPanes.Init(pcStore, pcCity->GetRooms());
+	cAir.Init(pcCity->GetGrid(), false);
+	cSmoke.Init(pcCity->GetGrid());
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = true;
 	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	cChanges.Find(pArea);
@@ -454,17 +454,17 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool PrintRooms(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
+static bool PrintRooms(CCity* pcCity, SMakeCityOptions* psOptions)
 {
 	CChars	szPlan;
 
-	if (pcMaker->mcRooms.GetCell(psOptions->sRooms.x, psOptions->sRooms.y, psOptions->iStorey) == NULL)
+	if (pcCity->GetRooms()->GetCell(psOptions->sRooms.x, psOptions->sRooms.y, psOptions->iStorey) == NULL)
 	{
 		printf("%d,%d has no rooms on storey %d\n", (int)psOptions->sRooms.x, (int)psOptions->sRooms.y, (int)psOptions->iStorey);
 		return false;
 	}
 	szPlan.Init();
-	pcMaker->mcRooms.DrawPlan(&szPlan, pcMaker->mcLayout.GetCell(psOptions->sRooms.x, psOptions->sRooms.y)->uiLot, psOptions->iStorey);
+	pcCity->GetRooms()->DrawPlan(&szPlan, pcCity->GetLayout()->GetCell(psOptions->sRooms.x, psOptions->sRooms.y)->uiLot, psOptions->iStorey);
 	printf("%s", szPlan.Text());
 	szPlan.Kill();
 	return true;
@@ -475,22 +475,22 @@ static bool PrintRooms(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void PrintWhere(CCityMaker* pcMaker, int32 iProp)
+static void PrintWhere(CCity* pcCity, int32 iProp)
 {
 	SCityProp*	psProp;
 	size		uiNum;
 	int32		x;
 	int32		y;
 
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			for (uiNum = pcCity->GetGrid()->GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
 			{
 				if ((int32)psProp->uiProp == iProp)
 				{
-					printf("%d,%d,%d\n", (int)x, (int)y, (int)(pcMaker->mcGrid.GetPropPlace(x, y, psProp).z - pcMaker->mcGrid.GetGroundHeight(x, y)));
+					printf("%d,%d,%d\n", (int)x, (int)y, (int)(pcCity->GetGrid()->GetPropPlace(x, y, psProp).z - pcCity->GetGrid()->GetGroundHeight(x, y)));
 				}
 			}
 		}
@@ -503,7 +503,7 @@ static void PrintWhere(CCityMaker* pcMaker, int32 iProp)
 // The middle of the first room of each.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
+static void PrintHomes(CCity* pcCity, int32 iMost)
 {
 	SCityHome*	psHome;
 	SCityRoom*	psRoom;
@@ -514,12 +514,12 @@ static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
 	for (iKind = HK_None + 1; iKind < HK_Max; iKind++)
 	{
 		iFound = 0;
-		for (ui = 0; (ui < pcMaker->mcRooms.NumHomes()) && (iFound < iMost); ui++)
+		for (ui = 0; (ui < pcCity->GetRooms()->NumHomes()) && (iFound < iMost); ui++)
 		{
-			psHome = pcMaker->mcRooms.GetHome(ui);
+			psHome = pcCity->GetRooms()->GetHome(ui);
 			if (psHome->uiKind == iKind)
 			{
-				psRoom = pcMaker->mcRooms.GetRoom(psHome->uiFirstRoom);
+				psRoom = pcCity->GetRooms()->GetRoom(psHome->uiFirstRoom);
 				printf("%s: %d,%d,%d\n", gaszHomeNames[iKind], (int)(psRoom->uiX + psRoom->uiWidth / 2), (int)(psRoom->uiY + psRoom->uiDepth / 2), (int)psRoom->uiStorey);
 				iFound++;
 			}
@@ -533,7 +533,7 @@ static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
 // With everyone in it at the minute that's asked for.  Nobody lives among the kinds of building.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool WriteLivedIn(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
+static bool WriteLivedIn(CCity* pcCity, SMakeCityOptions* psOptions)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -542,10 +542,10 @@ static bool WriteLivedIn(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 	pcPeople = NULL;
 	if (!psOptions->bKinds)
 	{
-		pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
+		pSimulation = OPMalloc<CCitySimulation>(pcCity, psOptions->iMinute);
 		pcPeople = pSimulation->GetBehaviour();
 	}
-	bResult = WriteCity(pcMaker, pcPeople, psOptions->szOut);
+	bResult = WriteCity(pcCity, pcPeople, psOptions->szOut);
 	printf(bResult ? "%s is written, with %d people\n" : "%s: can't be written\n", psOptions->szOut, (pcPeople != NULL) ? (int)pcPeople->NumWhos() : 0);
 	return bResult;
 }
@@ -555,34 +555,34 @@ static bool WriteLivedIn(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool MakeCity(SMakeCityOptions* psOptions)
+static bool RunMakeCity(SMakeCityOptions* psOptions)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CPictureStore	cStore;
 	CPeoplePictures	cPeople;
 	CChars			szReport;
 	bool			bResult;
 
-	cMaker.Init();
+	cCity.Init();
 	if (psOptions->bKinds)
 	{
-		cMaker.MakeKinds(psOptions->uiSeed);
+		MakeCityOfKinds(&cCity, psOptions->uiSeed);
 	}
 	else
 	{
-		cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief, 1, psOptions->iPlace);
+		MakeCity(&cCity, psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief, 1, psOptions->iPlace);
 	}
 	szReport.Init();
-	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
-	ReportHills(&cMaker, &szReport);
-	cMaker.mcRooms.Report(&szReport);
-	szReport.Append((uint64)cMaker.muiRoomsCutOff)->Append(" homes can't be got into\n");
-	szReport.Append((uint64)cMaker.muiFurnishings)->Append(" things stand in the rooms\n");
+	ReportCity(cCity.GetGrid(), cCity.GetPictures(), &szReport);
+	ReportHills(&cCity, &szReport);
+	cCity.GetRooms()->Report(&szReport);
+	szReport.Append((uint64)cCity.GetMade()->uiRoomsCutOff)->Append(" homes can't be got into\n");
+	szReport.Append((uint64)cCity.GetMade()->uiFurnishings)->Append(" things stand in the rooms\n");
 	printf("%s", szReport.Text());
 	szReport.Kill();
 
 	bResult = true;
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, psOptions->szPictures);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), psOptions->szPictures);
 	if (psOptions->szPictures != NULL)
 	{
 		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumToPaint(), cStore.GetProblems());
@@ -597,35 +597,35 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	if (bResult && psOptions->bScreen)
 	{
-		bResult = PaintScreen(&cMaker, &cStore, psOptions);
+		bResult = PaintScreen(&cCity, &cStore, psOptions);
 	}
 	if (bResult && psOptions->bView)
 	{
-		bResult = SaveView(&cMaker, &cStore, psOptions);
+		bResult = SaveView(&cCity, &cStore, psOptions);
 	}
 	if (bResult)
 	{
-		PrintHomes(&cMaker, psOptions->iHomes);
+		PrintHomes(&cCity, psOptions->iHomes);
 	}
 	if (bResult && (psOptions->iWhere >= 0))
 	{
-		PrintWhere(&cMaker, psOptions->iWhere);
+		PrintWhere(&cCity, psOptions->iWhere);
 	}
 	if (bResult && psOptions->bRooms)
 	{
-		bResult = PrintRooms(&cMaker, psOptions);
+		bResult = PrintRooms(&cCity, psOptions);
 	}
 	if (bResult && (psOptions->szMap != NULL))
 	{
-		bResult = SavePNG(DrawCityMap(&cMaker.mcLayout, CMC_Use, MAKE_CITY_MAP_SCALE, LT_Transient), (char*)psOptions->szMap);
+		bResult = SavePNG(DrawCityMap(cCity.GetLayout(), CMC_Use, MAKE_CITY_MAP_SCALE, LT_Transient), (char*)psOptions->szMap);
 		printf(bResult ? "%s has the map\n" : "%s: can't be written\n", psOptions->szMap);
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{
-		bResult = WriteLivedIn(&cMaker, psOptions);
+		bResult = WriteLivedIn(&cCity, psOptions);
 	}
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	return bResult;
 }
 
@@ -654,7 +654,7 @@ int __cdecl main(int argc, char* argv[])
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	bResult = MakeCity(&sOptions);
+	bResult = RunMakeCity(&sOptions);
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

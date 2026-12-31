@@ -115,13 +115,13 @@ const char* CDeathsCard::FindPlace(CCityBehaviour* pcPeople, SPlace sPlace)
 	uiUnit = pcPeople->GetUnitAt(sPlace);
 	if (uiUnit != CITY_NONE)
 	{
-		szPhrase = GetUnitPhrase(pcPeople->GetParts()->pcCity->mcRooms.GetHome(uiUnit)->uiKind);
+		szPhrase = GetUnitPhrase(pcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiUnit)->uiKind);
 		if (szPhrase[0] != 0)
 		{
 			return szPhrase;
 		}
 	}
-	uiLot = (GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE) ? pcPeople->GetParts()->pcWays->GetLotOf(sPlace) : FindLotInside(pcPeople->GetParts()->pcCity->mcRecords.GetLots(), sPlace);
-	return (uiLot != CITY_NONE) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->mcRecords.GetLot(uiLot)->uiUse] : "street";
+	uiLot = (GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE) ? pcPeople->GetParts()->pcWays->GetLotOf(sPlace) : FindLotInside(pcPeople->GetParts()->pcCity->GetRecords()->GetLots(), sPlace);
+	return (uiLot != CITY_NONE) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->GetRecords()->GetLot(uiLot)->uiUse] : "street";
 }
 

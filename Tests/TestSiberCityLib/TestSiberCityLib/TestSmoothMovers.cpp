@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/MoverPlaces.h"
@@ -322,7 +323,7 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 //////////////////////////////////////////////////////////////////////////
 static void TestSmoothMoversCity(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -331,36 +332,36 @@ static void TestSmoothMoversCity(void)
 	int32					iTick;
 	size					ui;
 
-	cMaker.Init();
-	cMaker.Make(1, 192, 160);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 13 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 1, 192, 160);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 13 * 60);
 	gcObjects.DisableValidation();
 	for (iTick = 0; iTick < 200; iTick++)
 	{
 		pSimulation->Tick();
 	}
-	sMiddle.Init(cMaker.mcGrid.GetWidth() / 2, cMaker.mcGrid.GetDepth() / 2);
+	sMiddle.Init(cCity.GetGrid()->GetWidth() / 2, cCity.GetGrid()->GetDepth() / 2);
 	for (ui = 0; ui < pSimulation->GetTraffic()->NumVehicles(); ui++)
 	{
 		psVehicle = pSimulation->GetTraffic()->GetVehicle((uint16)ui);
-		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.x / TRAFFIC_CELL - cMaker.mcGrid.GetWidth() / 2) < 40) && (abs(psVehicle->sPlace.y / TRAFFIC_CELL - cMaker.mcGrid.GetDepth() / 2) < 40))
+		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.x / TRAFFIC_CELL - cCity.GetGrid()->GetWidth() / 2) < 40) && (abs(psVehicle->sPlace.y / TRAFFIC_CELL - cCity.GetGrid()->GetDepth() / 2) < 40))
 		{
 			sMiddle.Init(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
 			break;
 		}
 	}
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, TEST_SMOOTH_WIDTH, TEST_SMOOTH_HEIGHT);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOOTH_WIDTH, TEST_SMOOTH_HEIGHT);
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	TestSmoothMoversTicks(pArea, &pSimulation, &cMaker.mcGrid, &cStore);
-	TestSmoothMoversMovedArea(pArea, &pSimulation, &cMaker.mcGrid, &cStore);
-	TestSmoothMoversFollowed(pArea, &pSimulation, &cMaker.mcGrid, &cStore);
+	TestSmoothMoversTicks(pArea, &pSimulation, cCity.GetGrid(), &cStore);
+	TestSmoothMoversMovedArea(pArea, &pSimulation, cCity.GetGrid(), &cStore);
+	TestSmoothMoversFollowed(pArea, &pSimulation, cCity.GetGrid(), &cStore);
 	pArea = NULL;
 	pSimulation = NULL;
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

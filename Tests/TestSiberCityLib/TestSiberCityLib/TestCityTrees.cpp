@@ -212,7 +212,7 @@ static void TestCityTreesStreet(void)
 
 
 //How many of a city's trees are of a kind.
-static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush, int32 iParts = 4)
+static int32 CountTreesOf(CCity* pcCity, uint16 uiLush, int32 iParts = 4)
 {
 	SCityProp*	psProp;
 	size		uiNum;
@@ -221,11 +221,11 @@ static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush, int32 iParts = 4)
 	int32		y;
 
 	iTrees = 0;
-	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
 		{
-			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			for (uiNum = pcCity->GetGrid()->GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
 			{
 				iTrees += IsTreeOf(psProp->uiProp, uiLush, iParts) ? 1 : 0;
 			}
@@ -244,13 +244,13 @@ static int32 CountTreesOf(CCityMaker* pcMaker, uint16 uiLush, int32 iParts = 4)
 //////////////////////////////////////////////////////////////////////////
 static void TestCityTreesCity(void)
 {
-	CCityMaker	cAnywhere;
-	CCityMaker	cGauteng;
+	CCity		cAnywhere;
+	CCity		cGauteng;
 
 	cAnywhere.Init();
-	cAnywhere.Make(3, 192, 160);
+	MakeCity(&cAnywhere, 3, 192, 160);
 	cGauteng.Init();
-	cGauteng.Make(3, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
+	MakeCity(&cGauteng, 3, 192, 160, CITY_RELIEF, 1, FindPlantPlace("Gauteng"));
 	AssertTrue(CountTreesOf(&cAnywhere, PR_BirchLush) + CountTreesOf(&cAnywhere, PR_BirchLush2) + CountTreesOf(&cAnywhere, PR_WillowLush) > 0);
 	AssertInt(0, CountTreesOf(&cGauteng, PR_BirchLush) + CountTreesOf(&cGauteng, PR_BirchLush2) + CountTreesOf(&cGauteng, PR_WillowLush));
 	AssertTrue(CountTreesOf(&cGauteng, PR_OakLush) + CountTreesOf(&cGauteng, PR_OakLush2) > 0);
@@ -263,8 +263,8 @@ static void TestCityTreesCity(void)
 	AssertTrue(CountTreesOf(&cGauteng, PR_ViburnumLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_LillyPillyLush) > 0);
 	AssertTrue(CountTreesOf(&cGauteng, PR_StreetJacarandaLush, 1) > 0);
-	AssertSize(cAnywhere.mcLayout.GetLots()->NumElements(), cGauteng.mcLayout.GetLots()->NumElements());
-	AssertSize(cAnywhere.muiFurnishings, cGauteng.muiFurnishings);
+	AssertSize(cAnywhere.GetLayout()->GetLots()->NumElements(), cGauteng.GetLayout()->GetLots()->NumElements());
+	AssertSize(cAnywhere.GetMade()->uiFurnishings, cGauteng.GetMade()->uiFurnishings);
 	cGauteng.Kill();
 	cAnywhere.Kill();
 }

@@ -27,7 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 class CCityBehaviour;
 class CCityHomes;
-class CCityMaker;
+class CCity;
 class CFileReader;
 class CFileWriter;
 
@@ -61,7 +61,7 @@ struct SBigPlace
 class CCityOwners
 {
 protected:
-	CCityMaker*						mpcCity;
+	CCity*							mpcCity;
 	CCityHomes*						mpcHomes;
 	CArrayTemplate<SOwner>			masHomes;			//By SCityHome.
 	CArrayTemplate<SOwner>			masLots;
@@ -74,7 +74,7 @@ public:
 	bool			Write(CFileWriter* pcFile);
 	bool			Read(CFileReader* pcFile);
 
-	void			SetCity(CCityMaker* pcCity, CCityHomes* pcHomes);
+	void			SetCity(CCity* pcCity, CCityHomes* pcHomes);
 	void			Make(CCityBehaviour* pcPeople, uint32 uiSeed);
 
 	SOwner			GetOfArea(uint16 uiArea);

@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Valuables.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -60,7 +61,7 @@ struct STestStands
 // A city whose constables moved up to be enforcers is whole: every offer's holder is there, and so is whoever anybody knows.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestMadeWhole(CCityMaker* pcMaker)
+static void TestMadeWhole(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -71,7 +72,7 @@ static void TestMadeWhole(CCityMaker* pcMaker)
 	uint8					ui;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), 1);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), 1);
 	pcPeople = pSimulation->GetBehaviour();
 	iWrong = 0;
 	for (uiOffer = 0; uiOffer < pcPeople->GetOffers()->NumOffers(); uiOffer++)
@@ -336,21 +337,21 @@ static void TestStandsInStreets(CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityEnforcers(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(14, TEST_FORCE_TOWN, TEST_FORCE_TOWN);
-	TestMadeWhole(&cMaker);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), TEST_FORCE_THREADS);
+	cCity.Init();
+	MakeCity(&cCity, 14, TEST_FORCE_TOWN, TEST_FORCE_TOWN);
+	TestMadeWhole(&cCity);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 9 * 60, (size)TEST_FORCE_PEOPLE, (size)(TEST_FORCE_PEOPLE / 30), TEST_FORCE_THREADS);
 	TestWhoIsAnEnforcer(pSimulation->GetBehaviour());
 	TestStandsInStreets(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

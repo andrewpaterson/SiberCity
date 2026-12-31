@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_PEOPLE_RECORDS_H__
 #define __CITY_PEOPLE_RECORDS_H__
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPeopleFormat.h"
 
 
@@ -60,7 +60,7 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Make(CCityMaker* pcCity, CCityBehaviour* pcPeople);
+	void	Make(CCity* pcCity, CCityBehaviour* pcPeople);
 
 protected:
 	void	MakeDwellings(void);

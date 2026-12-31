@@ -95,7 +95,7 @@ static void TestDoorTurnsTaken(void)
 // out of it is still on their way out of the door.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PassLettingOutMorning(CCityMaker* pcMaker, int32* piIntoLift, int32* piLiftInWay)
+static void PassLettingOutMorning(CCity* pcCity, int32* piIntoLift, int32* piLiftInWay)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityWalkers*			pcWalkers;
@@ -111,9 +111,9 @@ static void PassLettingOutMorning(CCityMaker* pcMaker, int32* piIntoLift, int32*
 	int32					iTick;
 	bool					bInWay;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, LETTING_OUT_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60 + 30, LETTING_OUT_PEOPLE);
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
-	ShowWholeCity(pSimulation->GetBehaviour(), pcMaker);
+	ShowWholeCity(pSimulation->GetBehaviour(), pcCity);
 	asBefore.Init();
 	sNowhere.uiLeg = WK_None;
 	sNowhere.bInLift = false;
@@ -177,7 +177,7 @@ static void PassLettingOutMorning(CCityMaker* pcMaker, int32* piIntoLift, int32*
 static void TestLettingOutMornings(void)
 {
 	static const uint32	auiSeeds[] = {1, 5, 10, 13, 14, 17, 18};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	int32				iIntoLift;
 	int32				iLiftInWay;
 	size				ui;
@@ -186,10 +186,10 @@ static void TestLettingOutMornings(void)
 	iLiftInWay = 0;
 	for (ui = 0; ui < sizeof(auiSeeds) / sizeof(auiSeeds[0]); ui++)
 	{
-		cMaker.Init();
-		cMaker.Make(auiSeeds[ui], 128, 128);
-		PassLettingOutMorning(&cMaker, &iIntoLift, &iLiftInWay);
-		cMaker.Kill();
+		cCity.Init();
+		MakeCity(&cCity, auiSeeds[ui], 128, 128);
+		PassLettingOutMorning(&cCity, &iIntoLift, &iLiftInWay);
+		cCity.Kill();
 	}
 	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
 	AssertTrue(iIntoLift > 1000);		//Nearly as many go up in the glass ones, where they aren't hidden.

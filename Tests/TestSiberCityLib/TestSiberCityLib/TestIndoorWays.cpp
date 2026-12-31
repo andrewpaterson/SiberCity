@@ -73,12 +73,12 @@ static bool IsAt(SInt32Vec2 sOne, SInt32Vec2 sOther) { return (sOne.x == sOther.
 // Somewhere to stand in a room, by its middle.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool FindInRoom(CCityMaker* pcMaker, CRoomFloor* pcFloor, size uiRoom, SPlace* psDest)
+static bool FindInRoom(CCity* pcCity, CRoomFloor* pcFloor, size uiRoom, SPlace* psDest)
 {
 	SCityRoom*	psRoom;
 	SInt32Vec2	sPlace;
 
-	psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
 	pcFloor->Load(uiRoom);
 	sPlace.Init((psRoom->uiX * 2 + psRoom->uiWidth) * PATTERN_SIZE / 2, (psRoom->uiY * 2 + psRoom->uiDepth) * PATTERN_SIZE / 2);
 	if ((pcFloor->NumDoors() > 0) && !pcFloor->IsReached(sPlace))
@@ -111,7 +111,7 @@ static int32 CountOthers(STestCity* psCity, SPlace sFrom, const SIndoorStep* psS
 	int32		iOthers;
 	int32		i;
 
-	pcRooms = &psCity->cMaker.mcRooms;
+	pcRooms = psCity->cCity.GetRooms();
 	sAt = GetPlaceFine(sFrom);
 	iSteps = Greater(Greater(abs(psStep->sPlace.x - sAt.x), abs(psStep->sPlace.y - sAt.y)), 1);
 	iOthers = 0;
@@ -165,9 +165,9 @@ static void TestIndoorWaysHomes(void)
 	uint16						uiHome;
 
 	InitTestCity(&sCity, 2, 192, 160);
-	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
+	cFloor.Init(sCity.cCity.GetGrid(), sCity.cCity.GetRooms());
 	asWay.Init();
-	AssertTrue(sCity.cWays.NumNoWay() * 500 < sCity.cMaker.mcRooms.NumRooms());	//Shacks, on a roof that can't be walked over.
+	AssertTrue(sCity.cWays.NumNoWay() * 500 < sCity.cCity.GetRooms()->NumRooms());	//Shacks, on a roof that can't be walked over.
 
 	iNone = 0;
 	iBack = 0;
@@ -178,9 +178,9 @@ static void TestIndoorWaysHomes(void)
 	iStairs = 0;
 	iThrough = 0;
 	iNotShop = 0;
-	for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < sCity.cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
-		if ((sCity.cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cMaker, &cFloor, uiRoom, &sRoom))
+		if ((sCity.cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cCity, &cFloor, uiRoom, &sRoom))
 		{
 			continue;
 		}
@@ -195,7 +195,7 @@ static void TestIndoorWaysHomes(void)
 			iNone++;
 			continue;
 		}
-		uiHome = sCity.cMaker.mcRooms.GetRoom(uiRoom)->uiHome;
+		uiHome = sCity.cCity.GetRooms()->GetRoom(uiRoom)->uiHome;
 		iOthers = 0;
 		iShop = 0;
 		sAt = sDoor;
@@ -261,13 +261,13 @@ static void TestIndoorWaysGround(void)
 	iDoors = 0;
 	iStairs = 0;
 	iWrong = 0;
-	for (uiLot = 0; uiLot < sCity.cMaker.mcRooms.NumLots(); uiLot++)
+	for (uiLot = 0; uiLot < sCity.cCity.GetRooms()->NumLots(); uiLot++)
 	{
-		if (!sCity.cMaker.mcRooms.IsDivided(uiLot))
+		if (!sCity.cCity.GetRooms()->IsDivided(uiLot))
 		{
 			continue;
 		}
-		pcRect = sCity.cMaker.mcRooms.GetRect(uiLot);
+		pcRect = sCity.cCity.GetRooms()->GetRect(uiLot);
 		for (i = 0; i < pcRect->GetWidth() * pcRect->GetHeight(); i++)
 		{
 			sCell.Init(pcRect->GetLeft() + i % pcRect->GetWidth(), pcRect->GetTop() + i / pcRect->GetWidth());
@@ -277,7 +277,7 @@ static void TestIndoorWaysGround(void)
 			uiDoor = sCity.cWays.GetDoorOf(sPlace);
 			if (uiRoom != CITY_NONE)
 			{
-				if (sCity.cMaker.mcRooms.GetRoom(uiRoom)->uiKind == RK_Core)
+				if (sCity.cCity.GetRooms()->GetRoom(uiRoom)->uiKind == RK_Core)
 				{
 					iStairs++;
 					iWrong += (uiDoor != CITY_NONE) ? 1 : 0;
@@ -330,20 +330,20 @@ static void TestIndoorWaysKept(void)
 	int32		i;
 
 	InitTestCity(&sCity, 2, 192, 160);
-	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
+	cFloor.Init(sCity.cCity.GetGrid(), sCity.cCity.GetRooms());
 	iWrong = 0;
 	iStand = 0;
 	iAbove = 0;
 	for (iTimes = 0; iTimes < 2; iTimes++)
 	{
-		for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom += 3)
+		for (uiRoom = 0; uiRoom < sCity.cCity.GetRooms()->NumRooms(); uiRoom += 3)
 		{
-			psRoom = sCity.cMaker.mcRooms.GetRoom(uiRoom);
+			psRoom = sCity.cCity.GetRooms()->GetRoom(uiRoom);
 			if ((cFloor.GetLot() != psRoom->uiLot) || (cFloor.GetStorey() != psRoom->uiStorey))
 			{
 				cFloor.LoadStorey(psRoom->uiLot, psRoom->uiStorey);
 			}
-			pcRect = sCity.cMaker.mcRooms.GetRect(psRoom->uiLot);
+			pcRect = sCity.cCity.GetRooms()->GetRect(psRoom->uiLot);
 			for (i = 0; i < pcRect->GetWidth() * pcRect->GetHeight() * PATTERN_SIZE; i++)
 			{
 				sFine.Init(pcRect->GetLeft() * PATTERN_SIZE + i * 5 % (pcRect->GetWidth() * PATTERN_SIZE), pcRect->GetTop() * PATTERN_SIZE + i * 3 % (pcRect->GetHeight() * PATTERN_SIZE));
@@ -353,9 +353,9 @@ static void TestIndoorWaysKept(void)
 		}
 
 		//Far more storeys than are kept, most of them up in the air over a building, in place of all of those.
-		for (uiLot = 0; uiLot < sCity.cMaker.mcRooms.NumLots(); uiLot++)
+		for (uiLot = 0; uiLot < sCity.cCity.GetRooms()->NumLots(); uiLot++)
 		{
-			pcRect = sCity.cMaker.mcRooms.GetRect(uiLot);
+			pcRect = sCity.cCity.GetRooms()->GetRect(uiLot);
 			for (i = 1; i < CITY_PLACE_INSIDE; i++)
 			{
 				iAbove += sCity.cWays.CanStand(MakeCityPlace(SInt32Vec2(pcRect->GetLeft() * PATTERN_SIZE + 4, pcRect->GetTop() * PATTERN_SIZE + 4), i)) ? 0 : 1;
@@ -412,34 +412,34 @@ static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms,
 static void TestIndoorWaysThreads(void)
 {
 	static const int32	aiThreads[] = {2, 8};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	CFootPaths			cPaths;
 	CIndoorWays			cAlone;
 	CIndoorWays			cShared;
 	CCityThreads		cThreads;
 	size				ui;
 
-	cMaker.Init();
-	cMaker.Make(3, 192, 160);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 3, 192, 160);
+	InitTestPaths(&cPaths, &cCity);
 	cAlone.Init();
-	cAlone.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
+	cAlone.Make(cCity.GetGrid(), cCity.GetRooms(), &cPaths);
 	AssertTrue(cAlone.NumDoors() > 50);
 	cShared.Init();
 	for (ui = 0; ui < NUM_ROWS(aiThreads); ui++)
 	{
 		cThreads.Init(aiThreads[ui]);
-		cShared.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths, &cThreads);
+		cShared.Make(cCity.GetGrid(), cCity.GetRooms(), &cPaths, &cThreads);
 		cThreads.Kill();
 		AssertSize(cAlone.NumDoors(), cShared.NumDoors());
 		AssertSize(cAlone.NumCores(), cShared.NumCores());
 		AssertSize(cAlone.NumNoWay(), cShared.NumNoWay());
-		AssertInt(0, CountUnlike(&cAlone, &cShared, cMaker.mcRooms.NumRooms(), 192, 160));
+		AssertInt(0, CountUnlike(&cAlone, &cShared, cCity.GetRooms()->NumRooms(), 192, 160));
 	}
 	cShared.Kill();
 	cAlone.Kill();
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -483,7 +483,7 @@ static bool IsNearestStand(CRoomFloor* pcFloor, SCityRoom* psRoom, SInt32Vec2 sN
 //////////////////////////////////////////////////////////////////////////
 static void TestFindStand(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cFloor;
 	SCityRoom*	psRoom;
 	SInt32Vec2	sStart;
@@ -493,13 +493,13 @@ static void TestFindStand(void)
 	int32		iWrong;
 	int32		i;
 
-	cMaker.Init();
-	cMaker.Make(3, 192, 160);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 3, 192, 160);
+	cFloor.Init(cCity.GetGrid(), cCity.GetRooms());
 	iWrong = 0;
-	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom += 7)
+	for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom += 7)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = cCity.GetRooms()->GetRoom(uiRoom);
 		cFloor.Load(uiRoom);
 		if (cFloor.FindStart(&sStart, true))
 		{
@@ -516,7 +516,7 @@ static void TestFindStand(void)
 	}
 	AssertInt(0, iWrong);
 	cFloor.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

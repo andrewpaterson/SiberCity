@@ -42,7 +42,7 @@
 
 struct STestRides
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CFootPaths		cPaths;
 	CIndoorWays		cWays;
 	CCityTraffic	cTraffic;
@@ -68,7 +68,7 @@ static void TestLines(STestRides* psCity)
 	int32			iWrong;
 	int32			i;
 
-	pcLines = &psCity->cMaker.mcBuses;
+	pcLines = psCity->cCity.GetBuses();
 	AssertTrue(pcLines->NumLines() >= 2);
 	AssertSize(0, pcLines->NumLines() % 2);
 	iWrong = 0;
@@ -79,8 +79,8 @@ static void TestLines(STestRides* psCity)
 		AssertTrue(psLine->uiStops >= 2);
 		for (i = 0; i + 1 < psLine->uiNodes; i++)
 		{
-			psNode = psCity->cMaker.mcRoads.GetNode(pcLines->GetNodeOf(ui, i));
-			psNext = psCity->cMaker.mcRoads.GetNode(pcLines->GetNodeOf(ui, i + 1));
+			psNode = psCity->cCity.GetRoads()->GetNode(pcLines->GetNodeOf(ui, i));
+			psNext = psCity->cCity.GetRoads()->GetNode(pcLines->GetNodeOf(ui, i + 1));
 			iWrong += ((psNode->uiX == psNext->uiX) != (psNode->uiY == psNext->uiY)) ? 0 : 1;
 		}
 		if (ui % 2 == 1)
@@ -96,7 +96,7 @@ static void TestLines(STestRides* psCity)
 	for (ui = 0; ui < pcLines->NumStops(); ui++)
 	{
 		psStop = pcLines->GetStop(ui);
-		iWrong += (psCity->cMaker.mcLayout.GetGround(psStop->uiX, psStop->uiY) == CG_Pavement) ? 0 : 1;
+		iWrong += (psCity->cCity.GetLayout()->GetGround(psStop->uiX, psStop->uiY) == CG_Pavement) ? 0 : 1;
 		iWrong += psCity->cPaths.IsWalkable(psStop->uiX, psStop->uiY) ? 0 : 1;
 		iWrong += pcLines->IsAtStop(SInt32Vec2(psStop->uiX, psStop->uiY)) ? 0 : 1;
 	}
@@ -187,7 +187,7 @@ static void StartRiders(STestRides* psCity, CCityWalkers* pcWalkers, int32 iTick
 	size	uiStops;
 	uint16	uiWho;
 
-	uiStops = psCity->cMaker.mcBuses.NumStops();
+	uiStops = psCity->cCity.GetBuses()->NumStops();
 	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
 	{
 		pcWalkers->Start(uiWho, GetStreetPlace(psCity->cRides.GetStop(uiWho % uiStops)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStop((uiWho + uiStops / 2) % uiStops)->asFeet[0]));
@@ -339,7 +339,7 @@ static void TestMissedTheLast(STestRides* psCity)
 
 	//Nor does anybody set out for one.
 	sFrom = psCity->cRides.GetStop(0)->asFeet[0];
-	sTo = psCity->cRides.GetStop(psCity->cRides.GetWay(0, (uint16)(psCity->cMaker.mcBuses.NumStops() / 2))->uiNext)->asFeet[0];
+	sTo = psCity->cRides.GetStop(psCity->cRides.GetWay(0, (uint16)(psCity->cCity.GetBuses()->NumStops() / 2))->uiNext)->asFeet[0];
 	asRoute.Init();
 	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
 	AssertTrue(asRoute.NumElements() > 0);
@@ -433,7 +433,7 @@ static void TestLettingOff(STestRides* psCity)
 	cWalkers.Init();
 	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, TEST_CROWD, 1);
 	auiArrived.Init();
-	uiStops = psCity->cMaker.mcBuses.NumStops();
+	uiStops = psCity->cCity.GetBuses()->NumStops();
 	for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
 	{
 		auiLegs[uiWho] = WK_None;
@@ -585,7 +585,7 @@ static void TestTrains(STestRides* psCity)
 				if (cWalkers.IsSeen(uiWho))
 				{
 					iUp++;
-					iWrong += IsStoodOn(&psCity->cMaker.mcGrid, psWalker->sPlace) ? 0 : 1;
+					iWrong += IsStoodOn(psCity->cCity.GetGrid(), psWalker->sPlace) ? 0 : 1;
 				}
 			}
 			if (cWalkers.IsSeen(uiWho) && (auiLegs[uiWho] != WK_Riding) && (auiLegs[uiWho] != WK_None) && (auiLegs[uiWho] != WK_Waiting))
@@ -624,7 +624,7 @@ static void TestOnFoot(STestRides* psCity)
 
 	cRides.Init();
 	sFrom = psCity->cRides.GetStop(0)->asFeet[0];
-	sTo = psCity->cRides.GetStop(psCity->cMaker.mcBuses.NumStops() / 2)->asFeet[0];
+	sTo = psCity->cRides.GetStop(psCity->cCity.GetBuses()->NumStops() / 2)->asFeet[0];
 	AssertInt(INT32_MAX, cRides.GetTicks(sFrom, sTo));
 	AssertInt(INT32_MAX, cRides.FindStops(sFrom, sTo, &uiFrom, &uiTo));
 	AssertInt(INT32_MAX, psCity->cRides.GetTicks(SInt32Vec2(-1, 4), sTo));
@@ -655,20 +655,20 @@ void TestCityRides(void)
 	BeginTests();
 	ObjectsInit();
 
-	sCity.cMaker.Init();
-	sCity.cMaker.Make(15, 384, 384);		//In many smaller ones nobody's way is far enough for a bus.
-	InitTestPaths(&sCity.cPaths, &sCity.cMaker);
+	sCity.cCity.Init();
+	MakeCity(&sCity.cCity, 15, 384, 384);		//In many smaller ones nobody's way is far enough for a bus.
+	InitTestPaths(&sCity.cPaths, &sCity.cCity);
 	sCity.cWays.Init();
-	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
+	sCity.cWays.Make(sCity.cCity.GetGrid(), sCity.cCity.GetRooms(), &sCity.cPaths);
 	sCity.cTraffic.Init();
-	sCity.cTraffic.Make(&sCity.cMaker, &sCity.cPaths, TRAFFIC_VEHICLES_MOST);
+	sCity.cTraffic.Make(&sCity.cCity, &sCity.cPaths, TRAFFIC_VEHICLES_MOST);
 	sCity.cTraffic.FillStreets(TRAFFIC_VEHICLES_MOST);
 	sCity.cRailway.Init();
-	sCity.cRailway.Make(&sCity.cMaker);
+	sCity.cRailway.Make(&sCity.cCity);
 	sCity.cRides.Init();
-	sCity.cRides.Make(&sCity.cMaker, &sCity.cPaths, &sCity.cTraffic, &sCity.cRailway);
+	sCity.cRides.Make(&sCity.cCity, &sCity.cPaths, &sCity.cTraffic, &sCity.cRailway);
 	sCity.cRoutes.Init();
-	sCity.cRoutes.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths, &sCity.cWays, &sCity.cRides);
+	sCity.cRoutes.Make(sCity.cCity.GetGrid(), sCity.cCity.GetRooms(), &sCity.cPaths, &sCity.cWays, &sCity.cRides);
 
 	TestLines(&sCity);
 	TestWays(&sCity);
@@ -685,7 +685,7 @@ void TestCityRides(void)
 	sCity.cTraffic.Kill();
 	sCity.cWays.Kill();
 	sCity.cPaths.Kill();
-	sCity.cMaker.Kill();
+	sCity.cCity.Kill();
 	ObjectsKill(false);
 	TestStatistics();
 }

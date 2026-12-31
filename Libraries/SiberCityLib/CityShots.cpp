@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CityShots.h"
 #include "CitySimulation.h"
@@ -121,7 +121,7 @@ bool CCityShots::FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int3
 	for (i = iFirst; i <= iMost; i++)
 	{
 		sAt.Init(sFrom.x + (sTo.x - sFrom.x) * i / iSteps, sFrom.y + (sTo.y - sFrom.y) * i / iSteps, sFrom.z + (sTo.z - sFrom.z) * i / iSteps);
-		if (mpcPeople->GetParts()->pcCity->mcGrid.HasSolid(sAt.x, sAt.y, sAt.z, 1))
+		if (mpcPeople->GetParts()->pcCity->GetGrid()->HasSolid(sAt.x, sAt.y, sAt.z, 1))
 		{
 			*psHit = sAt;
 			return true;
@@ -174,7 +174,7 @@ void CCityShots::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots)
 		{
 			continue;
 		}
-		uiKind = mpcPeople->GetParts()->pcCity->mcGrid.GetPatternKind(sHit.x, sHit.y, sHit.z);
+		uiKind = mpcPeople->GetParts()->pcCity->GetGrid()->GetPatternKind(sHit.x, sHit.y, sHit.z);
 		sMark.iFineX = sHit.x;
 		sMark.iFineY = sHit.y;
 		sMark.iFineZ = sHit.z;

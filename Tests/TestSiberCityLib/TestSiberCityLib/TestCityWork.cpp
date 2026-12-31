@@ -310,7 +310,7 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 // building.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityAtWork(CCityMaker* pcMaker)
+static void TestCityAtWork(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -327,7 +327,7 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 	int32					iOnChair;
 	int32					iJobless;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 10 * 60 + 30, 20000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 10 * 60 + 30, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
 	CheckPosts(pcPeople, pcHomes);
@@ -397,8 +397,8 @@ void TestCityWork(void)
 	InitTestCity(&sCity, 2, 192, 160);
 
 	TestWorkTables();
-	TestWorkplaces(&sCity.cHomes, &sCity.cWays, &sCity.cMaker.mcRooms);
-	TestCityAtWork(&sCity.cMaker);
+	TestWorkplaces(&sCity.cHomes, &sCity.cWays, sCity.cCity.GetRooms());
+	TestCityAtWork(&sCity.cCity);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityFileWriter.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/PeopleShown.h"
@@ -247,14 +248,14 @@ static uint16 GoDownNext(CCityBehaviour* pcPeople, uint32* puiNext, uint8 uiBy)
 // In a slum block or the streets by it.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsInSlum(CCityMaker* pcMaker, SInt32Vec2 sCell)
+static bool IsInSlum(CCity* pcCity, SInt32Vec2 sCell)
 {
 	SLayoutBlock*	psBlock;
 	size			ui;
 
-	for (ui = 0; ui < pcMaker->mcLayout.GetBlocks()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetBlocks()->NumElements(); ui++)
 	{
-		psBlock = pcMaker->mcLayout.GetBlocks()->Get(ui);
+		psBlock = pcCity->GetLayout()->GetBlocks()->Get(ui);
 		if ((psBlock->eDistrict == CD_Slum) && (sCell.x >= psBlock->cRect.GetLeft() - TEST_HURT_STREET) && (sCell.x < psBlock->cRect.GetRight() + TEST_HURT_STREET) &&
 			(sCell.y >= psBlock->cRect.GetTop() - TEST_HURT_STREET) && (sCell.y < psBlock->cRect.GetBottom() + TEST_HURT_STREET))
 		{
@@ -300,7 +301,7 @@ static void TestMedics(CCityBehaviour* pcPeople)
 // leave goes to somebody.  It can all be saved as it is.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestHurts(CCityMaker* pcMaker)
+static void TestHurts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityFile				cFile;
@@ -316,7 +317,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	int64					iMoney;
 	bool					bSlum;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, (uint16)(8 * 60), (size)TEST_HURT_PEOPLE, (size)TEST_HURT_VEHICLES, (uint16)TEST_HURT_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(8 * 60), (size)TEST_HURT_PEOPLE, (size)TEST_HURT_VEHICLES, (uint16)TEST_HURT_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	memset(&sSeen, 0, sizeof(STestHurts));
 	InitFilled(&auiSeen, pcPeople->NumWhos(), (uint8)0);
@@ -330,7 +331,7 @@ static void TestHurts(CCityMaker* pcMaker)
 			uiBy = gauiHurtBy[iMinute / TEST_HURT_EACH % TEST_HURT_WAYS];
 			uiWho = GoDownNext(pcPeople, &uiNext, uiBy);
 			AssertTrue(uiWho != BEHAVIOUR_NONE);
-			bSlum = IsInSlum(pcMaker, GetPlaceCell(pcPeople->GetPlace(uiWho)));
+			bSlum = IsInSlum(pcCity, GetPlaceCell(pcPeople->GetPlace(uiWho)));
 			*auiSeen.Get(uiWho) = (uint8)(TEST_HURT_FELL | (bSlum ? TEST_HURT_SLUM : 0));
 			*auiDown.Get(uiWho) = (uint32)pcPeople->GetTicks();
 			sSeen.iFell++;
@@ -369,7 +370,7 @@ static void TestHurts(CCityMaker* pcMaker)
 	AssertTrue(CountMoney(pcPeople) == iMoney);
 	TestMedics(pcPeople);
 
-	AssertTrue(WriteCity(pcMaker, pcPeople, TEST_HURT_FILE));
+	AssertTrue(WriteCity(pcCity, pcPeople, TEST_HURT_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_HURT_FILE));
 	cFile.Kill();
@@ -409,7 +410,7 @@ static bool IsBeside(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiProp)
 // sheet's drawn.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShown(CCityMaker* pcMaker)
+static void TestShown(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -425,7 +426,7 @@ static void TestShown(CCityMaker* pcMaker)
 	bool					bDown;
 	bool					bBlood;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_HURT_FEW);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_HURT_FEW);
 	pcPeople = pSimulation->GetBehaviour();
 	uiNext = 5;
 	for (iMinute = 0; iMinute < TEST_HURT_AT_ONCE; iMinute++)
@@ -481,7 +482,7 @@ static void TestShown(CCityMaker* pcMaker)
 // Whoever's seen to go down is hit, kneels, is on their hands and lies there, in turn, facing one way throughout.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFalls(CCityMaker* pcMaker)
+static void TestFalls(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -495,7 +496,7 @@ static void TestFalls(CCityMaker* pcMaker)
 	int32					i;
 	uint8					uiFacing;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_HURT_FEW);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_HURT_FEW);
 	pcPeople = pSimulation->GetBehaviour();
 	pcPeople->SetShown(SInt32Vec2(TEST_HURT_TOWN / 2, TEST_HURT_TOWN / 2), TEST_HURT_TOWN);
 	TickMinutes(&pSimulation, 1);
@@ -533,7 +534,7 @@ static void TestFalls(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityHurt(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFileUtil	cFileUtil;
 
 	BeginTests();
@@ -542,16 +543,16 @@ void TestCityHurt(void)
 	cFileUtil.RemoveDir(TEST_HURT_FOLDER);
 	AssertTrue(cFileUtil.TouchDir(TEST_HURT_FOLDER));
 
-	cMaker.Init();
-	cMaker.Make(5, 512, 512);		//Where there are ambulances enough for all of them: in some a third have to wait longer.
-	TestHurts(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 512, 512);		//Where there are ambulances enough for all of them: in some a third have to wait longer.
+	TestHurts(&cCity);
+	cCity.Kill();
 
-	cMaker.Init();
-	cMaker.Make(7, TEST_HURT_TOWN, TEST_HURT_TOWN);
-	TestShown(&cMaker);
-	TestFalls(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 7, TEST_HURT_TOWN, TEST_HURT_TOWN);
+	TestShown(&cCity);
+	TestFalls(&cCity);
+	cCity.Kill();
 
 	cFileUtil.RemoveDir(TEST_HURT_FOLDER);
 	ImageChannelDescriptorKill();

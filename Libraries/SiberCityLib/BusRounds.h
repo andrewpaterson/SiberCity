@@ -27,7 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUSES_APART		66
 
 
-class CCityMaker;
+class CCity;
 class CCityTraffic;
 
 
@@ -65,7 +65,7 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CCityTraffic* pcTraffic);
+	void		Make(CCity* pcCity, CCityTraffic* pcTraffic);
 
 	size		NumLines(void) const;
 	size		NumLanes(uint16 uiLine);
@@ -76,7 +76,7 @@ public:
 	uint16		FindCallAfter(uint16 uiLine, uint16 uiLane, int32 iAlong);
 
 protected:
-	void		AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 uiLine);
+	void		AddLanes(CCity* pcCity, CCityTraffic* pcTraffic, uint16 uiLine);
 	void		AddCalls(CCityTraffic* pcTraffic, uint16 uiLine);
 	size		FindLane(uint16 uiLine, uint16 uiLane);
 };

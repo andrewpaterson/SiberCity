@@ -106,7 +106,7 @@ void CheckOnlyMossMoves(SChangingPicture* psPicture)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void TestMossCreeps(CCityMaker* pcMaker)
+void TestMossCreeps(CCity* pcCity)
 {
 	CFileUtil			cFileUtil;
 	CPictureStore		cStore;
@@ -120,7 +120,7 @@ void TestMossCreeps(CCityMaker* pcMaker)
 
 	cFileUtil.RemoveDir(TEST_MOSS_PICTURES);
 	cFileUtil.TouchDir(TEST_MOSS_PICTURES _FS_ "Props");
-	cGuides.Init(pcMaker->mcGrid.GetPropTable(), TEST_MOSS_PICTURES);
+	cGuides.Init(pcCity->GetGrid()->GetPropTable(), TEST_MOSS_PICTURES);
 	for (uiThing = 0; (uiThing < cGuides.NumThings()) && (cGuides.GetThing(uiThing)->uiProp != PR_MossPicture); uiThing++)
 	{
 	}
@@ -143,8 +143,8 @@ void TestMossCreeps(CCityMaker* pcMaker)
 	cSheet.Kill();
 	cGuides.Kill();
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_MOSS_PICTURES);
-	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_MOSS_PICTURES);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	CheckChangingProp(&cPictures, &cStore, PR_MossPicture, PC_Moss, MOSS_FRAMES);
 	CheckOnlyMossMoves(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_MossPicture, 0)));
 	cPictures.Kill();
@@ -156,13 +156,13 @@ void TestMossCreeps(CCityMaker* pcMaker)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void TestChangingProps(CCityMaker* pcMaker)
+void TestChangingProps(CCity* pcCity)
 {
 	CPictureStore		cStore;
 	CChangingPictures	cPictures;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	CheckChangingProp(&cPictures, &cStore, PR_Antenna, PC_Beacon, 2);
 	CheckChangingProp(&cPictures, &cStore, PR_PublicTerminal, PC_Screen, 1 + SCREEN_FRAMES + 1);
 	CheckChangingProp(&cPictures, &cStore, PR_Sign, PC_Neon, NEON_FRAMES);
@@ -229,7 +229,7 @@ static int32 CountWrongFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea)
 // changed isn't drawn again.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestAreaChangesDraw(CCityMaker* pcMaker)
+void TestAreaChangesDraw(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
@@ -246,13 +246,13 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	int32					iX;
 	int32					iY;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 0, 1);
-	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 0, 1);
+	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 480, 320);
 
 	//The busiest of a few places.
 	uiMost = 0;
@@ -318,7 +318,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 // it comes after them.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestPartsDontChange(CCityMaker* pcMaker)
+void TestPartsDontChange(CCity* pcCity)
 {
 	CPictureStore		cStore;
 	CChangingPictures	cChanging;
@@ -330,16 +330,16 @@ void TestPartsDontChange(CCityMaker* pcMaker)
 	int32				x;
 	int32				y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cChanging.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cChanging.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	uiParts = 0;
 	uiProps = 0;
 	uiChanging = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			if (cStore.FindShownCell(x, y, pcMaker->mcGrid.GetGroundLevel(x, y), &uiPart, &sPlace) && cStore.FindPart(&uiPart, RP_Cut))
+			if (cStore.FindShownCell(x, y, pcCity->GetGrid()->GetGroundLevel(x, y), &uiPart, &sPlace) && cStore.FindPart(&uiPart, RP_Cut))
 			{
 				uiProps += cStore.IsProp(uiPart) ? 1 : 0;
 				uiParts += cStore.IsPart(uiPart) ? 1 : 0;
@@ -363,7 +363,7 @@ void TestPartsDontChange(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestAreaDoors(bool bLift)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	CAreaDoors				cDoors;
@@ -386,15 +386,15 @@ void TestAreaDoors(bool bLift)
 	int32					iMostChanged;
 	bool					bOpen;
 
-	cMaker.Init();
-	cMaker.Make(bLift ? 7 : 1, 128, 128);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
+	cCity.Init();
+	MakeCity(&cCity, bLift ? 7 : 1, 128, 128);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	cDoors.Init(&cStore);
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 960, 640);
-	sMiddle.Init(cMaker.mcGrid.GetWidth() / 2, cMaker.mcGrid.GetDepth() / 2);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, 960, 640);
+	sMiddle.Init(cCity.GetGrid()->GetWidth() / 2, cCity.GetGrid()->GetDepth() / 2);
 	for (ui = 0; bLift && (ui < pSimulation->GetWays()->NumCores()); ui++)
 	{
 		psCore = pSimulation->GetWays()->GetCore(ui);
@@ -485,7 +485,7 @@ void TestAreaDoors(bool bLift)
 	cDoors.Kill();
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -522,7 +522,7 @@ static int64 SumLight(Ptr<CCityArea> pArea)
 // goes by is lit less the further they are in front of it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestAreaChangesLight(CCityMaker* pcMaker)
+static void TestAreaChangesLight(CCity* pcCity)
 {
 	CPictureStore		cStore;
 	CChangingPictures	cPictures;
@@ -543,10 +543,10 @@ static void TestAreaChangesLight(CCityMaker* pcMaker)
 	int32				iNeon;
 	int32				i;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	gcObjects.DisableValidation();
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 480, 320);
 	pcGlow = pArea->GetGlow();
 	iNeon = 0;
 	memset(aiBright, 0, sizeof(aiBright));
@@ -613,7 +613,7 @@ static void TestAreaChangesLight(CCityMaker* pcMaker)
 // The rings of one are out until somebody cooks at it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCookerGlows(CCityMaker* pcMaker, CCitySimulation* pcSimulation, CPictureStore* pcStore)
+static void TestCookerGlows(CCity* pcCity, CCitySimulation* pcSimulation, CPictureStore* pcStore)
 {
 	Ptr<CCityArea>	pArea;
 	CAreaChanges	cChanges;
@@ -630,8 +630,8 @@ static void TestCookerGlows(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 		psSource = ((psSource->uiProp == PR_Cooker) || (psSource->uiProp == PR_HotPlate) || (psSource->uiProp == PR_Kitchenette)) ? psSource : NULL;
 	}
 	AssertNotNull(psSource);
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, 856, 480);
-	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, 856, 480);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
 	pArea->Show(SInt32Vec2(psSource->uiX, psSource->uiY), psSource->uiLevel + 1);
 	cChanges.Find(&pArea);
 	for (i = 0; i < 2; i++)
@@ -661,7 +661,7 @@ static void TestCookerGlows(CCityMaker* pcMaker, CCitySimulation* pcSimulation, 
 // Only a few pixels of each glow, redder as they're duller, and they change by a frame at a time and not all together.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestEmbers(CCityMaker* pcMaker)
+static void TestEmbers(CCity* pcCity)
 {
 	const uint16			auiProps[] = {PR_Cooker, PR_Kitchenette, PR_StockPots, PR_Boiler, PR_BarrelTable, PR_HotPlate};
 	CPictureStore			cStore;
@@ -691,8 +691,8 @@ static void TestEmbers(CCityMaker* pcMaker)
 	int32					x;
 	int32					y;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_PICTURES);
-	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	for (i = 0; i < (int32)(sizeof(auiProps) / sizeof(auiProps[0])); i++)
 	{
 		AssertTrue(HasEmbers(auiProps[i]));
@@ -720,14 +720,14 @@ static void TestEmbers(CCityMaker* pcMaker)
 	cPictures.Kill();
 
 	sCell.Init(-1, -1);
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; (x < pcMaker->mcGrid.GetWidth()) && (sCell.x == -1); x++)
+		for (x = 0; (x < pcCity->GetGrid()->GetWidth()) && (sCell.x == -1); x++)
 		{
-			uiProps = pcMaker->mcGrid.GetProps(x, y, &psProps);
+			uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps);
 			for (ui = 0; ui < uiProps; ui++)
 			{
-				if (((psProps[ui].uiProp == PR_StockPots) || (psProps[ui].uiProp == PR_Boiler)) && (psProps[ui].uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y)))
+				if (((psProps[ui].uiProp == PR_StockPots) || (psProps[ui].uiProp == PR_Boiler)) && (psProps[ui].uiLevel == pcCity->GetGrid()->GetGroundLevel(x, y)))
 				{
 					sCell.Init(x, y);
 				}
@@ -736,9 +736,9 @@ static void TestEmbers(CCityMaker* pcMaker)
 	}
 	AssertTrue(sCell.x != -1);
 	gcObjects.DisableValidation();
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 0);
-	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 856, 480);
-	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 856, 480);
+	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
 	pArea->Show(sCell, 1);
 	cChanges.Find(pArea);
 	aiFrames.Init();
@@ -783,7 +783,7 @@ static void TestEmbers(CCityMaker* pcMaker)
 	AssertTrue(iMoved > 20);
 	AssertInt(0, iLit);
 	aiFrames.Kill();
-	TestCookerGlows(pcMaker, &pSimulation, &cStore);
+	TestCookerGlows(pcCity, &pSimulation, &cStore);
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	cChanges.Kill();
@@ -799,23 +799,23 @@ static void TestEmbers(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(1);
-	TestChangingProps(&cMaker);
-	TestMossCreeps(&cMaker);
-	TestPartsDontChange(&cMaker);
-	TestAreaChangesDraw(&cMaker);
-	TestAreaChangesLight(&cMaker);
-	TestEmbers(&cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	TestChangingProps(&cCity);
+	TestMossCreeps(&cCity);
+	TestPartsDontChange(&cCity);
+	TestAreaChangesDraw(&cCity);
+	TestAreaChangesLight(&cCity);
+	TestEmbers(&cCity);
 	TestAreaDoors(false);
 	TestAreaDoors(true);
-	cMaker.Kill();
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <ctype.h>
 #include "BelongingsCard.h"
 #include "CityHomes.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "OutdoorSpots.h"
 #include "Props.h"
@@ -100,7 +100,7 @@ void CThingCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 {
 	CCityRooms*	pcRooms;
 
-	pcRooms = &pcPeople->GetParts()->pcCity->mcRooms;
+	pcRooms = pcPeople->GetParts()->pcCity->GetRooms();
 	AppendCapital(&szName, gasRoomKinds[pcRooms->GetRoom(pcPeople->GetRoomAt(sPlace))->uiKind].szName);
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerAt(sPlace));
@@ -227,11 +227,11 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	psBroken = pcPeople->GetBrokenThings()->FindBrokenAt(sCell, psProp);
 	sPlace = pcPeople->GetPlaceOfProp(sCell, psProp);
 	uiRoom = pcPeople->GetRoomAt(sPlace);
-	AppendPropName(&szName, pcPeople->GetParts()->pcCity->mcGrid.GetPropTable()->Get((psBroken != NULL) ? GetBrokenProp(uiProp) : uiProp)->szName);
+	AppendPropName(&szName, pcPeople->GetParts()->pcCity->GetGrid()->GetPropTable()->Get((psBroken != NULL) ? GetBrokenProp(uiProp) : uiProp)->szName);
 	if (uiRoom != CITY_NONE)
 	{
 		cWhere.Add("In the ");
-		cWhere.Add(gasRoomKinds[pcPeople->GetParts()->pcCity->mcRooms.GetRoom(uiRoom)->uiKind].szName);
+		cWhere.Add(gasRoomKinds[pcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiKind].szName);
 	}
 	else if (GetPlaceStorey(sPlace) > 0)
 	{
@@ -239,7 +239,7 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	}
 	else
 	{
-		cWhere.Add((pcPeople->GetParts()->pcCity->mcRooms.GetLotAt(sCell.x, sCell.y) == CITY_NONE) ? "In the street" : "Out of doors");
+		cWhere.Add((pcPeople->GetParts()->pcCity->GetRooms()->GetLotAt(sCell.x, sCell.y) == CITY_NONE) ? "In the street" : "Out of doors");
 	}
 	if (psBroken != NULL)
 	{
@@ -287,7 +287,7 @@ bool FindThingAt(CCityArea* pcArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint,
 		psDest->sProp = *psProp;
 		return true;
 	}
-	pcGrid = &pcPeople->GetParts()->pcCity->mcGrid;
+	pcGrid = pcPeople->GetParts()->pcCity->GetGrid();
 	iLevel = pcGrid->GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel;
 	iStorey = 0;
 	while (pcGrid->GetStoreyLevel(psShown->uiX, psShown->uiY, iStorey + 1) <= iLevel)

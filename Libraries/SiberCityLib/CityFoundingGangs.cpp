@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFounding.h"
 #include "CityGangs.h"
 #include "CityLayout.h"
-#include "CityMaker.h"
+#include "City.h"
 
 
 #define GANGS_PEOPLE_LEAST	500		//There are none in a city with fewer.
@@ -61,9 +61,9 @@ void CCityFounding::AddGangs(void)
 	int32					i;
 
 	auiSlums.Init();
-	for (ui = 0; ui < msParts.pcCity->mcLayout.GetBlocks()->NumElements(); ui++)
+	for (ui = 0; ui < msParts.pcCity->GetLayout()->GetBlocks()->NumElements(); ui++)
 	{
-		if (msParts.pcCity->mcLayout.GetBlocks()->Get(ui)->eDistrict == CD_Slum)
+		if (msParts.pcCity->GetLayout()->GetBlocks()->Get(ui)->eDistrict == CD_Slum)
 		{
 			auiSlums.Add(&ui);
 		}
@@ -176,7 +176,7 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 	int32		iLength;
 
 	psGang = mpcPeople->GetGang(uiGang);
-	pcRect = &msParts.pcCity->mcLayout.GetBlocks()->Get(psGang->uiFrom)->cRect;
+	pcRect = &msParts.pcCity->GetLayout()->GetBlocks()->Get(psGang->uiFrom)->cRect;
 	iShare = 0;
 	iShares = 0;
 	for (uiOther = 0; uiOther < mpcPeople->NumGangs(); uiOther++)
@@ -187,9 +187,9 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 			iShares++;
 		}
 	}
-	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
 	{
-		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
 		{
 			if ((sCell.x < pcRect->GetLeft() - STREETS_BESIDE) || (sCell.x >= pcRect->GetRight() + STREETS_BESIDE) || (sCell.y < pcRect->GetTop() - STREETS_BESIDE) || (sCell.y >= pcRect->GetBottom() + STREETS_BESIDE))
 			{
@@ -230,9 +230,9 @@ bool CCityFounding::FindShopStreets(CArrayTemplate<SInt32Vec2>* pasMiddles, SInt
 		}
 	}
 	iMost = 0;
-	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	for (sCell.y = LAYER_CELLS / 2; sCell.y < msParts.pcCity->GetLayout()->GetDepth(); sCell.y += LAYER_CELLS)
 	{
-		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		for (sCell.x = LAYER_CELLS / 2; sCell.x < msParts.pcCity->GetLayout()->GetWidth(); sCell.x += LAYER_CELLS)
 		{
 			iShops = (mpcPeople->GetLayers()->GetGang(sCell) == GANG_NONE) ? 0 : -1;
 			for (ui = 0; (ui < pasMiddles->NumElements()) && (iShops == 0); ui++)
@@ -284,7 +284,7 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 			{
 				sCell.x = asSquares.Get(ui)->x + LAYER_CELLS / 2 + ((iSide == 0) ? LAYER_CELLS : ((iSide == 1) ? -LAYER_CELLS : 0));
 				sCell.y = asSquares.Get(ui)->y + LAYER_CELLS / 2 + ((iSide == 2) ? LAYER_CELLS : ((iSide == 3) ? -LAYER_CELLS : 0));
-				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->mcLayout.GetWidth()) || (sCell.y >= msParts.pcCity->mcLayout.GetDepth()) || (mpcPeople->GetLayers()->GetGang(sCell) != GANG_NONE))
+				if ((sCell.x < 0) || (sCell.y < 0) || (sCell.x >= msParts.pcCity->GetLayout()->GetWidth()) || (sCell.y >= msParts.pcCity->GetLayout()->GetDepth()) || (mpcPeople->GetLayers()->GetGang(sCell) != GANG_NONE))
 				{
 					continue;
 				}

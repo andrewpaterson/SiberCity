@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityDrives.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/PeopleShown.h"
@@ -254,7 +255,7 @@ static bool IsLeftWaiting(CCityBehaviour* pcPeople, uint16 uiWho)
 // People go home from the bars by taxi, and those who are very ill to a ward by ambulance.  Nobody waits for one that isn't coming.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLifts(CCityMaker* pcMaker)
+static void TestLifts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -264,7 +265,7 @@ static void TestLifts(CCityMaker* pcMaker)
 	int32					iTick;
 	int32					iWaiting;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 16 * 60, (size)TEST_LIFTS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 16 * 60, (size)TEST_LIFTS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	TestTaxis(pcPeople);
 	memset(&sSeen, 0, sizeof(STestLifts));
@@ -313,15 +314,15 @@ static void TestLifts(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityLifts(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 512, 512);
-	TestLifts(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 512, 512);
+	TestLifts(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

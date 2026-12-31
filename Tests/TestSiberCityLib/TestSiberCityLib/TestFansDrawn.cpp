@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaFans.h"
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/FanDrawer.h"
 #include "SiberCityLib/Props.h"
 #include "SiberCityLib/WeldSparks.h"
@@ -227,7 +228,7 @@ static int32 CountFrames(CAreaChanges* pcChanges, Ptr<CCityArea> pArea, CCitySim
 // One in a wall turns while it's on, and stands still while it's off.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWallFanTurns(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+static void TestWallFanTurns(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
 {
 	CAreaChanges	cChanges;
 	SCityFan*		psFan;
@@ -235,11 +236,11 @@ static void TestWallFanTurns(CCityMaker* pcMaker, CPictureStore* pcStore, CCityS
 	int32			iTried;
 	uint32			ui;
 
-	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
 	iTried = 0;
-	for (ui = 0; (ui < pcMaker->mcFans.NumFans()) && (iTried < 3); ui++)
+	for (ui = 0; (ui < pcCity->GetFans()->NumFans()) && (iTried < 3); ui++)
 	{
-		psFan = pcMaker->mcFans.Get(ui);
+		psFan = pcCity->GetFans()->Get(ui);
 		if ((psFan->uiKind != FN_Wall) || (psFan->uiSwitch != FS_Hand) || (psFan->uiRoom == CITY_NONE))
 		{
 			continue;
@@ -269,7 +270,7 @@ static void TestWallFanTurns(CCityMaker* pcMaker, CPictureStore* pcStore, CCityS
 // A standing one's own picture is replaced.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStandingFanShown(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+static void TestStandingFanShown(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
 {
 	CAreaFans		cFans;
 	SCityFan*		psFan;
@@ -280,15 +281,15 @@ static void TestStandingFanShown(CCityMaker* pcMaker, CPictureStore* pcStore, CC
 	uint32			uiFan;
 	int32			i;
 
-	for (uiFan = 0; (uiFan < pcMaker->mcFans.NumFans()) && (pcMaker->mcFans.Get(uiFan)->uiKind != FN_Standing); uiFan++)
+	for (uiFan = 0; (uiFan < pcCity->GetFans()->NumFans()) && (pcCity->GetFans()->Get(uiFan)->uiKind != FN_Standing); uiFan++)
 	{
 	}
-	AssertTrue(uiFan < pcMaker->mcFans.NumFans());
-	psFan = pcMaker->mcFans.Get(uiFan);
-	iStorey = pcMaker->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	AssertTrue(uiFan < pcCity->GetFans()->NumFans());
+	psFan = pcCity->GetFans()->Get(uiFan);
+	iStorey = pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiStorey;
 	cFans.Init(pcStore);
 	pArea->Choose(SInt32Vec2(psFan->uiX, psFan->uiY), (iStorey + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	cFans.Find(pArea, &pcMaker->mcFans);
+	cFans.Find(pArea, pcCity->GetFans());
 	AssertTrue(cFans.NumFans() > 0);
 	pcSimulation->GetBehaviour()->GetRoomAir()->SwitchFan(uiFan, true);
 	pcWas = NULL;
@@ -313,7 +314,7 @@ static void TestStandingFanShown(CCityMaker* pcMaker, CPictureStore* pcStore, CC
 // A wok only burns and a torch only flashes while somebody's there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestLitWhileManned(CCityMaker* pcMaker, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
+static void TestLitWhileManned(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
 {
 	CAreaChanges	cChanges;
 	CAreaMovers		cMovers;
@@ -326,8 +327,8 @@ static void TestLitWhileManned(CCityMaker* pcMaker, CPictureStore* pcStore, CCit
 	int32			i;
 	size			ui;
 
-	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
-	cMovers.Init(&pcMaker->mcGrid, pcStore, NULL);
+	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
+	cMovers.Init(pcCity->GetGrid(), pcStore, NULL);
 	iWoks = 0;
 	iBenches = 0;
 	for (ui = 0; ui < pcSimulation->GetBehaviour()->GetHeats()->NumSources(); ui++)
@@ -376,7 +377,7 @@ static void TestLitWhileManned(CCityMaker* pcMaker, CPictureStore* pcStore, CCit
 //////////////////////////////////////////////////////////////////////////
 void TestFansDrawn(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	Ptr<CCitySimulation>	pSimulation;
 	Ptr<CCityArea>			pArea;
@@ -387,21 +388,21 @@ void TestFansDrawn(void)
 	ImageChannelDescriptorInit();
 	gcObjects.DisableValidation();
 	TestFanInside();
-	cMaker.Init();
-	cMaker.Make(1, FANS_TOWN, FANS_TOWN);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
+	cCity.Init();
+	MakeCity(&cCity, 1, FANS_TOWN, FANS_TOWN);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	TestDrawnFans(&cStore);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 12 * 60, (size)FANS_PEOPLE);
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, FANS_WIDTH, FANS_HEIGHT);
-	pArea->SetSteps(&cMaker.mcRecords, &cMaker.mcRooms);
-	TestWallFanTurns(&cMaker, &cStore, &pSimulation, pArea);
-	TestStandingFanShown(&cMaker, &cStore, &pSimulation, pArea);
-	TestLitWhileManned(&cMaker, &cStore, &pSimulation, pArea);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)FANS_PEOPLE);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, FANS_WIDTH, FANS_HEIGHT);
+	pArea->SetSteps(cCity.GetRecords(), cCity.GetRooms());
+	TestWallFanTurns(&cCity, &cStore, &pSimulation, pArea);
+	TestStandingFanShown(&cCity, &cStore, &pSimulation, pArea);
+	TestLitWhileManned(&cCity, &cStore, &pSimulation, pArea);
 	gcObjects.EnableValidation();
 	pArea = NULL;
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

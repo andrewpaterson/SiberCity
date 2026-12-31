@@ -37,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // How many of a prop a room has, of any design, or places to sleep if it's PR_Max.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountInRoom(CCityMaker* pcMaker, size uiRoom, uint16 uiProp)
+static int32 CountInRoom(CCity* pcCity, size uiRoom, uint16 uiProp)
 {
 	SCityRoom*	psRoom;
 	SCityProp*	psProp;
@@ -47,18 +47,18 @@ static int32 CountInRoom(CCityMaker* pcMaker, size uiRoom, uint16 uiProp)
 	int32		y;
 
 	iCount = 0;
-	psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
 	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
 	{
 		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
 		{
-			if (pcMaker->mcRooms.GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
+			if (pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
 			{
 				continue;
 			}
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				if (psProp->uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY)
+				if (psProp->uiLevel == pcCity->GetGrid()->GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY)
 				{
 					iCount += (uiProp == PR_Max) ? GetBedPlaces(psProp->uiProp) : ((GetPlainProp(psProp->uiProp) == uiProp) ? 1 : 0);
 				}
@@ -73,7 +73,7 @@ static int32 CountInRoom(CCityMaker* pcMaker, size uiRoom, uint16 uiProp)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountBeds(CCityMaker* pcMaker, SCityHome* psHome)
+static int32 CountBeds(CCity* pcCity, SCityHome* psHome)
 {
 	size	uiRoom;
 	int32	iBeds;
@@ -81,7 +81,7 @@ static int32 CountBeds(CCityMaker* pcMaker, SCityHome* psHome)
 	iBeds = 0;
 	for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
 	{
-		iBeds += CountInRoom(pcMaker, uiRoom, PR_Max);
+		iBeds += CountInRoom(pcCity, uiRoom, PR_Max);
 	}
 	return iBeds;
 }
@@ -126,23 +126,23 @@ static bool IsInLine(CCityGrid* pcGrid, int32 x, int32 y, SCityProp* psProp)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void CountInLines(CCityMaker* pcMaker, uint16 uiProp, int32* piAll, int32* piInLine)
+static void CountInLines(CCity* pcCity, uint16 uiProp, int32* piAll, int32* piInLine)
 {
 	SCityProp*	psProp;
 	size		uiProps;
 	int32		x;
 	int32		y;
 
-	for (y = 1; y < pcMaker->mcGrid.GetDepth() - 1; y++)
+	for (y = 1; y < pcCity->GetGrid()->GetDepth() - 1; y++)
 	{
-		for (x = 1; x < pcMaker->mcGrid.GetWidth() - 1; x++)
+		for (x = 1; x < pcCity->GetGrid()->GetWidth() - 1; x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				if (psProp->uiProp == uiProp)
 				{
 					(*piAll)++;
-					*piInLine += IsInLine(&pcMaker->mcGrid, x, y, psProp) ? 1 : 0;
+					*piInLine += IsInLine(pcCity->GetGrid(), x, y, psProp) ? 1 : 0;
 				}
 				psProp++;
 			}
@@ -160,7 +160,7 @@ static void TestRoomFurnisherLines(void)
 {
 	static const uint16	auiProps[] = {PR_GameCabinet, PR_RobotArm, PR_Conveyor, PR_AssemblyBench};
 	static const int32	aiPercents[] = {85, 60, 80, 80};
-	CCityMaker			cMaker;
+	CCity				cCity;
 	int32				aiAll[NUM_ROWS(auiProps)];
 	int32				aiInLine[NUM_ROWS(auiProps)];
 	uint32				uiSeed;
@@ -170,13 +170,13 @@ static void TestRoomFurnisherLines(void)
 	memset(aiInLine, 0, sizeof(aiInLine));
 	for (uiSeed = LINES_SEED; uiSeed < LINES_SEED + LINES_TOWNS; uiSeed++)
 	{
-		cMaker.Init();
-		cMaker.Make(uiSeed, 192, 160);
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 192, 160);
 		for (ui = 0; ui < NUM_ROWS(auiProps); ui++)
 		{
-			CountInLines(&cMaker, auiProps[ui], &aiAll[ui], &aiInLine[ui]);
+			CountInLines(&cCity, auiProps[ui], &aiAll[ui], &aiInLine[ui]);
 		}
-		cMaker.Kill();
+		cCity.Kill();
 	}
 	for (ui = 0; ui < NUM_ROWS(auiProps); ui++)
 	{
@@ -241,27 +241,27 @@ static void TestRoomFurnisherDesigns(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherBeds(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	SCityHome*	psHome;
 	size		ui;
 	int32		iShort;
 	int32		iNone;
 
-	cMaker.Init();
-	cMaker.Make(4, 192, 160);
-	AssertTrue(cMaker.mcRooms.NumHomes() > 50);
-	AssertTrue(cMaker.muiFurnishings > cMaker.mcRooms.NumRooms() * 2);
+	cCity.Init();
+	MakeCity(&cCity, 4, 192, 160);
+	AssertTrue(cCity.GetRooms()->NumHomes() > 50);
+	AssertTrue(cCity.GetMade()->uiFurnishings > cCity.GetRooms()->NumRooms() * 2);
 	iShort = 0;
 	iNone = 0;
-	for (ui = 0; ui < cMaker.mcRooms.NumHomes(); ui++)
+	for (ui = 0; ui < cCity.GetRooms()->NumHomes(); ui++)
 	{
-		psHome = cMaker.mcRooms.GetHome(ui);
-		iShort += (CountBeds(&cMaker, psHome) < psHome->uiBeds) ? 1 : 0;
+		psHome = cCity.GetRooms()->GetHome(ui);
+		iShort += (CountBeds(&cCity, psHome) < psHome->uiBeds) ? 1 : 0;
 		iNone += (IsHomeKind(psHome->uiKind) && (psHome->uiBeds == 0)) ? 1 : 0;
 	}
 	AssertInt(0, iShort);
 	AssertInt(0, iNone);
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -272,7 +272,7 @@ static void TestRoomFurnisherBeds(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherOnce(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	SCityRoom*	psRoom;
 	size		ui;
 	int32		iTwice;
@@ -280,31 +280,31 @@ static void TestRoomFurnisherOnce(void)
 	int32		iOpenPlan;
 	int32		iNoCooker;
 
-	cMaker.Init();
-	cMaker.Make(1, 384, 384);
+	cCity.Init();
+	MakeCity(&cCity, 1, 384, 384);
 	iTwice = 0;
 	iLobbies = 0;
 	iOpenPlan = 0;
 	iNoCooker = 0;
-	for (ui = 0; ui < cMaker.mcRooms.NumRooms(); ui++)
+	for (ui = 0; ui < cCity.GetRooms()->NumRooms(); ui++)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(ui);
+		psRoom = cCity.GetRooms()->GetRoom(ui);
 		if (psRoom->uiKind == RK_Lobby)
 		{
 			iLobbies++;
-			iTwice += (CountInRoom(&cMaker, ui, PR_Letterboxes) > 1) ? 1 : 0;
+			iTwice += (CountInRoom(&cCity, ui, PR_Letterboxes) > 1) ? 1 : 0;
 		}
 		if (psRoom->uiKind == RK_OpenPlan)
 		{
 			iOpenPlan++;
-			iNoCooker += (CountInRoom(&cMaker, ui, PR_Cooker) == 0) ? 1 : 0;
+			iNoCooker += (CountInRoom(&cCity, ui, PR_Cooker) == 0) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iTwice);
 	AssertTrue(iNoCooker * 10 < iOpenPlan);		//One may have no room for it by the sink.
 	AssertTrue(iLobbies > 40);
 	AssertTrue(iOpenPlan > 10);
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -316,7 +316,7 @@ static void TestRoomFurnisherOnce(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherWays(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cFloor;
 	SCityRoom*	psRoom;
 	size		uiRoom;
@@ -324,14 +324,14 @@ static void TestRoomFurnisherWays(void)
 	int32		iShut;
 	int32		iDoorless;
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	cFloor.Init(cCity.GetGrid(), cCity.GetRooms());
 	iShut = 0;
 	iDoorless = 0;
-	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = cCity.GetRooms()->GetRoom(uiRoom);
 		if ((psRoom->uiKind == RK_Core) || (psRoom->uiKind == RK_None) || (psRoom->uiCells == 0))
 		{
 			continue;
@@ -351,7 +351,7 @@ static void TestRoomFurnisherWays(void)
 	AssertInt(0, iShut);
 	AssertInt(0, iDoorless);
 	cFloor.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -388,20 +388,20 @@ static int32 CountDifferent(CRoomFloor* pcFirst, CRoomFloor* pcSecond, SCityRoom
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFloorPut(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cFloor;
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sNext;
 	size		uiRoom;
 	bool		bFound;
 
-	cMaker.Init();
-	cMaker.Make(2, 128, 96);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 2, 128, 96);
+	cFloor.Init(cCity.GetGrid(), cCity.GetRooms());
 	bFound = false;
-	for (uiRoom = 0; !bFound && (uiRoom < cMaker.mcRooms.NumRooms()); uiRoom++)
+	for (uiRoom = 0; !bFound && (uiRoom < cCity.GetRooms()->NumRooms()); uiRoom++)
 	{
-		if (cMaker.mcRooms.GetRoom(uiRoom)->uiKind == RK_Corridor)
+		if (cCity.GetRooms()->GetRoom(uiRoom)->uiKind == RK_Corridor)
 		{
 			cFloor.Load(uiRoom);
 			bFound = cFloor.NumDoors() > 1;
@@ -428,7 +428,7 @@ static void TestRoomFloorPut(void)
 	AssertBool(false, cFloor.IsFree(sPlace));
 	AssertBool(false, cFloor.IsReached(sPlace));
 	cFloor.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -498,7 +498,7 @@ static int32 CountWronglyReached(CRoomFloor* pcFloor, SInt32Vec2 sCorner, SInt32
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFloorReach(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cFloor;
 	SCityRoom*	psRoom;
 	CInt32Rect*	pcRect;
@@ -516,20 +516,20 @@ static void TestRoomFloorReach(void)
 	int32		y;
 	int32		i;
 
-	cMaker.Init();
-	cMaker.Make(2, 128, 96);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 2, 128, 96);
+	cFloor.Init(cCity.GetGrid(), cCity.GetRooms());
 	iRooms = 0;
 	iWrong = 0;
 	iUnlike = 0;
-	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom += 5)
+	for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom += 5)
 	{
 		cFloor.Load(uiRoom);
 		if (cFloor.NumDoors() == 0)
 		{
 			continue;
 		}
-		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = cCity.GetRooms()->GetRoom(uiRoom);
 		sCorner.Init(psRoom->uiX * PATTERN_SIZE, psRoom->uiY * PATTERN_SIZE);
 		sSize.Init(psRoom->uiWidth * PATTERN_SIZE, psRoom->uiDepth * PATTERN_SIZE);
 		for (y = -1; y <= sSize.y; y++)
@@ -555,9 +555,9 @@ static void TestRoomFloorReach(void)
 	AssertInt(0, iWrong);
 
 	iStoreys = 0;
-	for (uiLot = 0; uiLot < cMaker.mcLayout.GetLots()->NumElements(); uiLot += 3)
+	for (uiLot = 0; uiLot < cCity.GetLayout()->GetLots()->NumElements(); uiLot += 3)
 	{
-		pcRect = cMaker.mcRooms.GetRect(uiLot);
+		pcRect = cCity.GetRooms()->GetRect(uiLot);
 		sCorner.Init(pcRect->GetLeft() * PATTERN_SIZE, pcRect->GetTop() * PATTERN_SIZE);
 		sSize.Init(pcRect->GetWidth() * PATTERN_SIZE, pcRect->GetHeight() * PATTERN_SIZE);
 		for (i = 0; i < 2; i++)
@@ -575,7 +575,7 @@ static void TestRoomFloorReach(void)
 	AssertTrue(iStoreys > 5);
 	AssertInt(0, iWrong);
 	cFloor.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -588,7 +588,7 @@ static void TestRoomFloorReach(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFloorEverywhere(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cFloor;
 	CInt32Rect*	pcRect;
 	SCityRoom*	psRoom;
@@ -612,23 +612,23 @@ static void TestRoomFloorEverywhere(void)
 	int32		y;
 	int32		i;
 
-	cMaker.Init();
-	cMaker.Make(2, 128, 96);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 2, 128, 96);
+	cFloor.Init(cCity.GetGrid(), cCity.GetRooms());
 	iRooms = 0;
 	iWrongStand = 0;
 	iWrongNearest = 0;
 	iWrongReached = 0;
 	iReached = 0;
-	for (uiRoom = 0; (uiRoom < cMaker.mcRooms.NumRooms()) && (iRooms < 200); uiRoom += 3)
+	for (uiRoom = 0; (uiRoom < cCity.GetRooms()->NumRooms()) && (iRooms < 200); uiRoom += 3)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = cCity.GetRooms()->GetRoom(uiRoom);
 		if (psRoom->uiCells == 0)
 		{
 			continue;
 		}
 		iRooms++;
-		pcRect = cMaker.mcRooms.GetRect(psRoom->uiLot);
+		pcRect = cCity.GetRooms()->GetRect(psRoom->uiLot);
 		sNear.Init(psRoom->uiX * PATTERN_SIZE + 3, psRoom->uiY * PATTERN_SIZE + 5);
 		for (iTry = 0; iTry < 3; iTry++)
 		{
@@ -684,7 +684,7 @@ static void TestRoomFloorEverywhere(void)
 	AssertInt(0, iWrongReached);
 	AssertTrue(iReached > 100000);
 	cFloor.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -697,7 +697,7 @@ static void TestRoomFloorEverywhere(void)
 static void TestRoomFloorReachPast(void)
 {
 	static const uint16	auiProps[] = {PR_KitchenStool, PR_Sofa, PR_Mattress, PR_BunkBed, PR_SchoolDesk};
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CRoomFloor	cPast;
 	CRoomFloor	cWhole;
 	CRandom		cRandom;
@@ -719,18 +719,18 @@ static void TestRoomFloorReachPast(void)
 	int32		x;
 	int32		y;
 
-	cMaker.Init();
-	cMaker.Make(2, 128, 96);
-	cPast.Init(&cMaker.mcGrid, &cMaker.mcRooms);
-	cWhole.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cCity.Init();
+	MakeCity(&cCity, 2, 128, 96);
+	cPast.Init(cCity.GetGrid(), cCity.GetRooms());
+	cWhole.Init(cCity.GetGrid(), cCity.GetRooms());
 	cRandom.Init(11);
 	iPut = 0;
 	iCutOff = 0;
 	iTakenAway = 0;
 	iWrong = 0;
-	for (uiRoom = 0; (uiRoom < cMaker.mcRooms.NumRooms()) && (iPut < 3000); uiRoom++)
+	for (uiRoom = 0; (uiRoom < cCity.GetRooms()->NumRooms()) && (iPut < 3000); uiRoom++)
 	{
-		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		psRoom = cCity.GetRooms()->GetRoom(uiRoom);
 		if ((psRoom->uiKind == RK_Core) || (psRoom->uiKind == RK_None) || (psRoom->uiCells < 6))
 		{
 			continue;
@@ -753,7 +753,7 @@ static void TestRoomFloorReachPast(void)
 				continue;
 			}
 			bKeep = cRandom.Next(0, 99) < 40;
-			sSize = cMaker.mcGrid.GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+			sSize = cCity.GetGrid()->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
 			cPast.KeepReached();
 			cPast.Put(uiProp, uiTurn, sPlace);
 			cPast.ReachPast(cPast.GetDoor(0), sPlace, sSize);
@@ -791,7 +791,7 @@ static void TestRoomFloorReachPast(void)
 	cRandom.Kill();
 	cWhole.Kill();
 	cPast.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -812,7 +812,7 @@ static void TestBedPlaces(void)
 // How many of one city's regions haven't the same props in the same order as another's, and how many of its homes haven't as many beds.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountUnlike(CCityMaker* pcMaker, CCityMaker* pcOther)
+static int32 CountUnlike(CCity* pcCity, CCity* pcOther)
 {
 	CArrayTemplate<SCityProp>*	pasProps;
 	CArrayTemplate<SCityProp>*	pasOthers;
@@ -820,15 +820,15 @@ static int32 CountUnlike(CCityMaker* pcMaker, CCityMaker* pcOther)
 	int32						iUnlike;
 
 	iUnlike = 0;
-	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
+	for (ui = 0; ui < pcCity->GetGrid()->NumRegions(); ui++)
 	{
-		pasProps = &pcMaker->mcGrid.GetRegion(ui)->asProps;
-		pasOthers = &pcOther->mcGrid.GetRegion(ui)->asProps;
+		pasProps = &pcCity->GetGrid()->GetRegion(ui)->asProps;
+		pasOthers = &pcOther->GetGrid()->GetRegion(ui)->asProps;
 		iUnlike += ((pasProps->NumElements() == pasOthers->NumElements()) && (memcmp(pasProps->GetData(), pasOthers->GetData(), pasProps->NumElements() * sizeof(SCityProp)) == 0)) ? 0 : 1;
 	}
-	for (ui = 0; ui < pcMaker->mcRooms.NumHomes(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumHomes(); ui++)
 	{
-		iUnlike += (pcMaker->mcRooms.GetHome(ui)->uiBeds == pcOther->mcRooms.GetHome(ui)->uiBeds) ? 0 : 1;
+		iUnlike += (pcCity->GetRooms()->GetHome(ui)->uiBeds == pcOther->GetRooms()->GetHome(ui)->uiBeds) ? 0 : 1;
 	}
 	return iUnlike;
 }
@@ -842,18 +842,18 @@ static int32 CountUnlike(CCityMaker* pcMaker, CCityMaker* pcOther)
 static void TestRoomFurnisherThreads(void)
 {
 	static const int32	aiThreads[] = {2, 8};
-	CCityMaker			cAlone;
-	CCityMaker			cShared;
+	CCity				cAlone;
+	CCity				cShared;
 	size				ui;
 
 	cAlone.Init();
-	cAlone.Make(3, 192, 160);
+	MakeCity(&cAlone, 3, 192, 160);
 	cShared.Init();
 	for (ui = 0; ui < NUM_ROWS(aiThreads); ui++)
 	{
-		cShared.Make(3, 192, 160, CITY_RELIEF, aiThreads[ui]);
-		AssertInt((int32)cAlone.muiFurnishings, (int32)cShared.muiFurnishings);
-		AssertInt((int32)cAlone.mcRooms.NumHomes(), (int32)cShared.mcRooms.NumHomes());
+		MakeCity(&cShared, 3, 192, 160, CITY_RELIEF, aiThreads[ui]);
+		AssertInt((int32)cAlone.GetMade()->uiFurnishings, (int32)cShared.GetMade()->uiFurnishings);
+		AssertInt((int32)cAlone.GetRooms()->NumHomes(), (int32)cShared.GetRooms()->NumHomes());
 		AssertInt(0, CountUnlike(&cAlone, &cShared));
 	}
 	cShared.Kill();
@@ -925,7 +925,7 @@ static void TestSeatBacks(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestSatTheRightWay(void)
 {
-	STestCity					cCity;
+	STestCity					sCity;
 	CRoomSpots					cSpots;
 	CCityGrid*					pcGrid;
 	CArrayTemplate<SRoomSpot>	asSpots;
@@ -938,11 +938,11 @@ static void TestSatTheRightWay(void)
 	int32						iTried;
 	int32						iWrong;
 
-	InitTestCity(&cCity, 3, 192, 160);
-	pcGrid = &cCity.cMaker.mcGrid;
-	cSpots.Init(pcGrid, &cCity.cMaker.mcRooms, &cCity.cWays);
+	InitTestCity(&sCity, 3, 192, 160);
+	pcGrid = sCity.cCity.GetGrid();
+	cSpots.Init(pcGrid, sCity.cCity.GetRooms(), &sCity.cWays);
 	asSpots.Init();
-	for (uiRoom = 0; uiRoom < (uint16)cCity.cMaker.mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < (uint16)sCity.cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
 		cSpots.Find(&asSpots, uiRoom);
 	}
@@ -969,7 +969,7 @@ static void TestSatTheRightWay(void)
 	AssertInt(0, iWrong);
 	asSpots.Kill();
 	cSpots.Kill();
-	KillTestCity(&cCity);
+	KillTestCity(&sCity);
 }
 
 

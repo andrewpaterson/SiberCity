@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMoney.h"
 #include "SiberCityLib/CityRailway.h"
 #include "SiberCityLib/CityRides.h"
@@ -181,7 +182,7 @@ static STestStaff CountStaff(CCityBehaviour* pcPeople)
 // In the evening they're all where they should be.  Once their shift's over they come down again, and go home.  The city pays them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestStationShift(CCityMaker* pcMaker)
+static void TestStationShift(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -193,7 +194,7 @@ static void TestStationShift(CCityMaker* pcMaker)
 	size					ui;
 	int32					iStill;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, TEST_STAFF_BEGINS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, TEST_STAFF_BEGINS);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	TestStationPosts(pcPeople);
@@ -242,7 +243,7 @@ static void TestStationShift(CCityMaker* pcMaker)
 // Those who drive the trains are paid each week, by the city and out of it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestTrainPay(CCityMaker* pcMaker)
+static void TestTrainPay(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -252,7 +253,7 @@ static void TestTrainPay(CCityMaker* pcMaker)
 	int32					iAway;
 	int32					iPay;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, (size)400);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, (size)400);
 	pcPeople = pSimulation->GetBehaviour();
 	psCity = pcPeople->GetMoney()->GetCity();
 	iAll = CountMoney(pcPeople);
@@ -275,16 +276,16 @@ static void TestTrainPay(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestStationStaff(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1);
-	TestStationShift(&cMaker);
-	TestTrainPay(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	TestStationShift(&cCity);
+	TestTrainPay(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

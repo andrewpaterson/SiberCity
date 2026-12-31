@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/PersonReport.h"
 #include "TestCityHelpers.h"
@@ -90,7 +91,7 @@ static void TestValuableTable(void)
 // How many of a city's props are gone for now.  Those where vehicles park always are.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountGone(CCityMaker* pcMaker)
+static int32 CountGone(CCity* pcCity)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -99,11 +100,11 @@ static int32 CountGone(CCityMaker* pcMaker)
 	int32		y;
 
 	iGone = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				iGone += (((psProp->uiState & PROP_GONE) != 0) && !IsVehicle(psProp->uiProp)) ? 1 : 0;
 			}
@@ -418,7 +419,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	uint8					uiFor;
 
 	pcVehicles = pcPeople->GetVehicles();
-	InitFilled(&auiParked, pcPeople->GetParts()->pcCity->mcGrid.GetParking()->NumElements(), (uint8)0);
+	InitFilled(&auiParked, pcPeople->GetParts()->pcCity->GetGrid()->GetParking()->NumElements(), (uint8)0);
 	InitFilled(&auiCars, pcPeople->GetHouseholds()->NumHouseholds(), (uint8)0);
 	memset(aiOwners, 0, sizeof(aiOwners));
 	iTaxis = 0;
@@ -505,26 +506,26 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 //////////////////////////////////////////////////////////////////////////
 void TestCityBelongings(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
 	TestValuableTable();
-	cMaker.Init();
-	cMaker.Make(2, 256, 256);
-	AssertInt(0, CountGone(&cMaker));
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, BELONGINGS_FROM, BELONGINGS_PEOPLE);
-	AssertTrue(CountGone(&cMaker) > 0);
+	cCity.Init();
+	MakeCity(&cCity, 2, 256, 256);
+	AssertInt(0, CountGone(&cCity));
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, BELONGINGS_FROM, BELONGINGS_PEOPLE);
+	AssertTrue(CountGone(&cCity) > 0);
 	CheckShown(pSimulation->GetBehaviour());
 	TestThingGone(pSimulation->GetBehaviour());
 	TestVehiclesOwned(pSimulation->GetBehaviour(), pSimulation->GetHomes());
 	TestChoresKept(&pSimulation);
 	TestBoughtAndPawned(&pSimulation);
 	pSimulation = NULL;
-	AssertInt(0, CountGone(&cMaker));	//As it was made.
-	cMaker.Kill();
+	AssertInt(0, CountGone(&cCity));	//As it was made.
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

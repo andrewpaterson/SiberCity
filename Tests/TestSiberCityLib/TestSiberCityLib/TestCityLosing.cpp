@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/CityMaker.h"
 #include "TestCityHelpers.h"
 
 
@@ -259,21 +260,21 @@ static void TestShutOut(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 void TestCityLosing(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, LOSING_FROM, LOSING_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 2, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, LOSING_FROM, LOSING_PEOPLE);
 	TestShutOut(pSimulation->GetBehaviour());
 	TestThingLost(pSimulation->GetBehaviour());
 	TestWhoHandsIn(pSimulation->GetBehaviour());
 	TestThingsFound(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

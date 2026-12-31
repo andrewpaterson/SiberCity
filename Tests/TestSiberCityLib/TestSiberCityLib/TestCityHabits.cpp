@@ -171,7 +171,7 @@ static bool IsWaiting(CCityBehaviour* pcPeople, uint16 uiWho, SPersonShown* psSh
 // Where they really are doesn't change for it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestHabitsOfACity(CCityMaker* pcMaker)
+static void TestHabitsOfACity(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
@@ -194,10 +194,10 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 	int32						iHeld;
 	int32						iBadHeld;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, HABITS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60 + 30, HABITS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	asWas.Init();
 	memset(&sWas, 0, sizeof(SWasShown));
 	sWas.uiAhead = CS_Max;
@@ -306,18 +306,18 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityHabits(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
 	TestHabitsOfOne(7, false, false, false);
 	TestHabitsOfOne(1234, true, false, true);
 	TestHabitsOfOne(99, false, true, true);
-	TestHabitsOfACity(&cMaker);
-	cMaker.Kill();
+	TestHabitsOfACity(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

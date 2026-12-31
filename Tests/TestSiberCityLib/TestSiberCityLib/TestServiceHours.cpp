@@ -96,7 +96,7 @@ static void TestRideMost(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestTrainsAtNight(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CCityRailway	cRailway;
 	int32			iMinute;
 	int32			iTick;
@@ -106,10 +106,10 @@ static void TestTrainsAtNight(void)
 	int32			iByDay;
 	size			ui;
 
-	cMaker.Init();
-	cMaker.Make(4, 320, 320);
+	cCity.Init();
+	MakeCity(&cCity, 4, 320, 320);
 	cRailway.Init();
-	cRailway.Make(&cMaker, 2 * 60);
+	cRailway.Make(&cCity, 2 * 60);
 	AssertSize(2 * TRAINS_EACH_WAY, cRailway.NumTrains());
 	for (ui = 0; ui < cRailway.NumTrains(); ui++)
 	{
@@ -118,7 +118,7 @@ static void TestTrainsAtNight(void)
 	cRailway.Kill();
 
 	cRailway.Init();
-	cRailway.Make(&cMaker, TEST_LAST_TRAINS);
+	cRailway.Make(&cCity, TEST_LAST_TRAINS);
 	iAtNight = 0;
 	iMorning = 0;
 	iByDay = 0;
@@ -143,7 +143,7 @@ static void TestTrainsAtNight(void)
 	AssertTrue(iMorning <= 2);
 	AssertTrue(iByDay > 2);
 	cRailway.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 
 	AssertInt(0, GetTrainsWanted(SERVICE_FROM - 1));
 	AssertInt(1, GetTrainsWanted(SERVICE_FROM));
@@ -161,7 +161,7 @@ static void TestTrainsAtNight(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestNightWork(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	SPost*					psPost;
@@ -172,9 +172,9 @@ static void TestNightWork(void)
 	int32					iByNight;
 	int32					iFar;
 
-	cMaker.Init();
-	cMaker.Make(1);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 8 * 60);
 	pcPeople = pSimulation->GetBehaviour();
 	iGrown = 0;
 	iInWork = 0;
@@ -205,7 +205,7 @@ static void TestNightWork(void)
 	AssertTrue(iByNight > 1100);
 	AssertTrue(iFar * 25 < iByNight);		//From one in a hundred to three.
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

@@ -42,7 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // A place is one person's until they leave it, and those who find one near the same spot are all in its room and out of one another's way.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPlacesOfTheirOwn(CCityMaker* pcMaker)
+static void TestPlacesOfTheirOwn(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	const SCityParts*		psParts;
@@ -56,7 +56,7 @@ static void TestPlacesOfTheirOwn(CCityMaker* pcMaker)
 	int32					iRooms;
 	bool					bAll;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 100);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 100);
 	psParts = pSimulation->GetBehaviour()->GetParts();
 	cStanding.Init();
 	cStanding.Make(psParts->pcHomes, psParts->pcWays, psParts->pcPaths, psParts->pcTraffic, STANDING_IN_ROOM);
@@ -147,7 +147,7 @@ static bool FindSeat(CCityGrid* pcGrid, SRoomSpot* psSpot, SInt32Vec3* psCorner,
 // Nobody goes through anything between a seat or a bed and the floor that they get off it to.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestNothingBeforeSeats(CCityMaker* pcMaker)
+static void TestNothingBeforeSeats(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	const SCityParts*		psParts;
@@ -163,14 +163,14 @@ static void TestNothingBeforeSeats(CCityMaker* pcMaker)
 	int32					z;
 	bool					bThrough;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 100);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, 100);
 	psParts = pSimulation->GetBehaviour()->GetParts();
 	iSeats = 0;
 	iThrough = 0;
 	for (uiSpot = 0; uiSpot < psParts->pcHomes->NumSpots(); uiSpot++)
 	{
 		psSpot = psParts->pcHomes->GetSpot(uiSpot);
-		if (((psSpot->uiUse != SU_Sit) && (psSpot->uiUse != SU_Lie)) || (psParts->pcWays->GetRoomAt(psSpot->sPlace) == CITY_NONE) || !FindSeat(&pcMaker->mcGrid, psSpot, &sCorner, &sSize))
+		if (((psSpot->uiUse != SU_Sit) && (psSpot->uiUse != SU_Lie)) || (psParts->pcWays->GetRoomAt(psSpot->sPlace) == CITY_NONE) || !FindSeat(pcCity->GetGrid(), psSpot, &sCorner, &sSize))
 		{
 			continue;
 		}
@@ -182,7 +182,7 @@ static void TestNothingBeforeSeats(CCityMaker* pcMaker)
 			sAt.Init((psSpot->sBody.x * (16 - i) + (sFine.x * WALK_UNITS + WALK_UNITS / 2) * i) / 16 / WALK_UNITS, (psSpot->sBody.y * (16 - i) + (sFine.y * WALK_UNITS + WALK_UNITS / 2) * i) / 16 / WALK_UNITS);
 			for (z = 1; ((sAt.x < sCorner.x) || (sAt.x >= sCorner.x + sSize.x) || (sAt.y < sCorner.y) || (sAt.y >= sCorner.y + sSize.y)) && (z < 7); z++)
 			{
-				bThrough = bThrough || IsFineKindSolid(pcMaker->mcGrid.GetKind(sAt.x, sAt.y, sCorner.z + z));
+				bThrough = bThrough || IsFineKindSolid(pcCity->GetGrid()->GetKind(sAt.x, sAt.y, sCorner.z + z));
 			}
 		}
 		iThrough += bThrough ? 1 : 0;
@@ -265,7 +265,7 @@ static bool IsStoodNear(SPlace sPlace, SPlace sOther)
 // anybody anywhere else on their storey, however they're interrupted on their way.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestOnePlaceEach(CCityMaker* pcMaker)
+static void TestOnePlaceEach(CCity* pcCity)
 {
 	Ptr<CCitySimulation>		pSimulation;
 	CCityBehaviour*				pcPeople;
@@ -287,9 +287,9 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	int32						iThrown;	//More than a game cell away in a tick.
 	bool						bSeen;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60, STANDING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 20 * 60, STANDING_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	asStood.Init();
 	uiNow = 0;
 	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
@@ -356,18 +356,18 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityStanding(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 160, 160);
+	cCity.Init();
+	MakeCity(&cCity, 2, 160, 160);
 	TestSteppingOver();
-	TestPlacesOfTheirOwn(&cMaker);
-	TestNothingBeforeSeats(&cMaker);
-	TestOnePlaceEach(&cMaker);
-	cMaker.Kill();
+	TestPlacesOfTheirOwn(&cCity);
+	TestNothingBeforeSeats(&cCity);
+	TestOnePlaceEach(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

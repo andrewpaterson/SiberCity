@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CitySmoke.h"
@@ -75,7 +76,7 @@ static int32 CountUsed(CCityBehaviour* pcPeople, uint16 uiRoom)
 // Somebody opens something in half of the rooms that are hot or more, and somebody shuts it in most of those once they're cool.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestRoomsAired(CCityMaker* pcMaker, CCitySimulation* pcSimulation, float32 fDegrees, float32 fSmoke)
+static void TestRoomsAired(CCity* pcCity, CCitySimulation* pcSimulation, float32 fDegrees, float32 fSmoke)
 {
 	CCityBehaviour*			pcPeople;
 	CCityWindows*			pcWindows;
@@ -192,7 +193,7 @@ static void TestStreetFansOn(CCitySimulation* pcSimulation)
 // Somebody switches on the extractor of a galley that's full of smoke, that comes out of its vent on the roof, and it clears the room.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+static void TestExtractor(CCity* pcCity, CCitySimulation* pcSimulation)
 {
 	CCityBehaviour*	pcPeople;
 	CCitySmoke		cSmoke;
@@ -206,11 +207,11 @@ static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	int32			i;
 
 	pcPeople = pcSimulation->GetBehaviour();
-	for (uiFan = 0; (uiFan < pcMaker->mcFans.NumFans()) && (pcMaker->mcFans.Get(uiFan)->uiKind != FN_Duct); uiFan++)
+	for (uiFan = 0; (uiFan < pcCity->GetFans()->NumFans()) && (pcCity->GetFans()->Get(uiFan)->uiKind != FN_Duct); uiFan++)
 	{
 	}
-	AssertTrue(uiFan < pcMaker->mcFans.NumFans());
-	psFan = pcMaker->mcFans.Get(uiFan);
+	AssertTrue(uiFan < pcCity->GetFans()->NumFans());
+	psFan = pcCity->GetFans()->Get(uiFan);
 	AssertInt(FS_Hand, psFan->uiSwitch);
 	for (iMinute = 0; (iMinute < 4 * AIRING_MINUTES) && !pcPeople->GetFans()->IsOn(uiFan); iMinute++)
 	{
@@ -219,7 +220,7 @@ static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	}
 	AssertTrue(pcPeople->GetFans()->IsOn(uiFan));
 
-	cSmoke.Init(&pcMaker->mcGrid);
+	cSmoke.Init(pcCity->GetGrid());
 	cSmoke.AddRooms(pcPeople);
 	iVents = 0;
 	for (ui = 0; ui < cSmoke.NumSources(); ui++)
@@ -230,7 +231,7 @@ static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 			iVents++;
 			AssertInt(psFan->uiVentX, psSource->uiX);
 			AssertInt(psFan->uiVentY, psSource->uiY);
-			AssertTrue(psSource->uiLevel > pcMaker->mcGrid.GetGroundLevel(psFan->uiX, psFan->uiY) + psFan->uiLevel);
+			AssertTrue(psSource->uiLevel > pcCity->GetGrid()->GetGroundLevel(psFan->uiX, psFan->uiY) + psFan->uiLevel);
 		}
 	}
 	AssertInt(1, iVents);
@@ -254,36 +255,36 @@ static void TestExtractor(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 void TestCityAiring(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 
 	ObjectsInit();
 	gcObjects.DisableValidation();
-	cMaker.Init();
-	cMaker.Make(1, AIRING_TOWN, AIRING_TOWN);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 18 * 60 + 30, (size)AIRING_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 1, AIRING_TOWN, AIRING_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 18 * 60 + 30, (size)AIRING_PEOPLE);
 	TestAirTask(pSimulation->GetBehaviour());
 	TestStreetFansOn(&pSimulation);
 	TickMinutes(&pSimulation, 31);		//What's just been shut stays so for a while.
-	TestRoomsAired(&cMaker, &pSimulation, 34.0f, 0.0f);
+	TestRoomsAired(&cCity, &pSimulation, 34.0f, 0.0f);
 	pSimulation = NULL;
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60 + 30, (size)AIRING_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60 + 30, (size)AIRING_PEOPLE);
 	TickMinutes(&pSimulation, 31);
-	TestRoomsAired(&cMaker, &pSimulation, 25.0f, 0.6f);
+	TestRoomsAired(&cCity, &pSimulation, 25.0f, 0.6f);
 	gcObjects.EnableValidation();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	gcObjects.DisableValidation();
-	cMaker.Init();
-	cMaker.Make(TOWN_OF_EXTRACTORS, AIRING_TOWN, AIRING_TOWN);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60 + 30, (size)AIRING_PEOPLE);
-	TestExtractor(&cMaker, &pSimulation);
+	cCity.Init();
+	MakeCity(&cCity, TOWN_OF_EXTRACTORS, AIRING_TOWN, AIRING_TOWN);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60 + 30, (size)AIRING_PEOPLE);
+	TestExtractor(&cCity, &pSimulation);
 	gcObjects.EnableValidation();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 	ObjectsKill(false);
 
 	TestStatistics();

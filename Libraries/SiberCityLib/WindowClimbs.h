@@ -21,7 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __WINDOW_CLIMBS_H__
 #define __WINDOW_CLIMBS_H__
 #include "BaseLib/Int32Vec3.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "IndoorWays.h"
 
 
@@ -37,7 +37,7 @@ struct SWindowClimb
 };
 
 
-bool	FindWindowClimb(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SCityWindow* psWindow, SWindowClimb* psDest);
+bool	FindWindowClimb(CCity* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths, SCityWindow* psWindow, SWindowClimb* psDest);
 
 
 #endif // __WINDOW_CLIMBS_H__

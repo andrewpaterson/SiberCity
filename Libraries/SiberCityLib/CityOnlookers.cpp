@@ -498,9 +498,9 @@ void CCityBehaviour::TellPaths(void)
 {
 	SInt32Vec2	sCell;
 
-	for (sCell.y = 0; sCell.y < msParts.pcCity->mcLayout.GetDepth(); sCell.y++)
+	for (sCell.y = 0; sCell.y < msParts.pcCity->GetLayout()->GetDepth(); sCell.y++)
 	{
-		for (sCell.x = 0; sCell.x < msParts.pcCity->mcLayout.GetWidth(); sCell.x++)
+		for (sCell.x = 0; sCell.x < msParts.pcCity->GetLayout()->GetWidth(); sCell.x++)
 		{
 			msParts.pcPaths->SetTrouble(sCell.x, sCell.y, mcLayers.Get(CITY_LAYER_CRIME, sCell));
 		}

@@ -371,19 +371,19 @@ static void TestFriendsLiveNear(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCouples(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1, 256, 256);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, COUPLES_FROM, COUPLES_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 1, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, COUPLES_FROM, COUPLES_PEOPLE);
 	TestFriendsLiveNear(pSimulation->GetBehaviour());
 	TestCouplesMove(&pSimulation);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill();
 	TestStatistics();

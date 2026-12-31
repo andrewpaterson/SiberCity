@@ -267,7 +267,7 @@ void TestStreetSizes(void)
 //////////////////////////////////////////////////////////////////////////
 void TestStreetParking(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CCityLayout*	pcLayout;
 	CCityGrid*		pcGrid;
 	SCityProp*		psProp;
@@ -281,10 +281,10 @@ void TestStreetParking(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	pcLayout = &cMaker.mcLayout;
-	pcGrid = &cMaker.mcGrid;
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 192);
+	pcLayout = cCity.GetLayout();
+	pcGrid = cCity.GetGrid();
 	iParked = 0;
 	iWrong = 0;
 	for (y = 0; y < pcLayout->GetDepth(); y++)
@@ -315,7 +315,7 @@ void TestStreetParking(void)
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iParked > 20);
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

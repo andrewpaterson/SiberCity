@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/CityWind.h"
 #include "StandardLib/Objects.h"
@@ -281,7 +282,7 @@ void TestCityWindLate(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCityWindRooms(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CCityWind	cWind;
 	int32		x;
 	int32		y;
@@ -289,9 +290,9 @@ void TestCityWindRooms(void)
 	int32		iIn;
 	int32		iStreets;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 128);
-	cWind.Init(&cMaker.mcGrid);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 128);
+	cWind.Init(cCity.GetGrid());
 	iRooms = 0;
 	iIn = 0;
 	iStreets = 0;
@@ -300,7 +301,7 @@ void TestCityWindRooms(void)
 		for (x = 0; x < 128; x++)
 		{
 			iStreets += cWind.IsStreet(x, y) ? 1 : 0;
-			if (cMaker.mcRooms.GetKind(x, y, 0) != RK_None)
+			if (cCity.GetRooms()->GetKind(x, y, 0) != RK_None)
 			{
 				iRooms++;
 				iIn += cWind.IsStreet(x, y) ? 1 : 0;
@@ -311,7 +312,7 @@ void TestCityWindRooms(void)
 	AssertInt(0, iIn);
 	AssertTrue(iStreets > 128 * 128 / 3);
 	cWind.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

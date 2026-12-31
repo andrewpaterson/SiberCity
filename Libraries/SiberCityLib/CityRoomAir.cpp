@@ -27,7 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ObjectReader.h"
 #include "StandardLib/ObjectWriter.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CityRoomAir.h"
 #include "WindowOpening.h"
@@ -134,10 +134,10 @@ void CCityRoomAir::Make(void)
 	uint16			uiRoom;
 	uint32			ui;
 
-	mcWindows.Make(&mpcPeople->GetParts()->pcCity->mcWindows, mpcPeople->GetParts()->pcCity->mcRooms.NumRooms(), mpcPeople->GetTicks());
-	mcFans.Make(&mpcPeople->GetParts()->pcCity->mcFans, mpcPeople->GetTicks());
-	mcAir.Make(&mpcPeople->GetParts()->pcCity->mcRooms);
-	mcHeats.Make(&mpcPeople->GetParts()->pcCity->mcGrid, &mpcPeople->GetParts()->pcCity->mcRooms, mpcPeople->GetParts()->pcHomes, &mcAir);
+	mcWindows.Make(mpcPeople->GetParts()->pcCity->GetWindows(), mpcPeople->GetParts()->pcCity->GetRooms()->NumRooms(), mpcPeople->GetTicks());
+	mcFans.Make(mpcPeople->GetParts()->pcCity->GetFans(), mpcPeople->GetTicks());
+	mcAir.Make(mpcPeople->GetParts()->pcCity->GetRooms());
+	mcHeats.Make(mpcPeople->GetParts()->pcCity->GetGrid(), mpcPeople->GetParts()->pcCity->GetRooms(), mpcPeople->GetParts()->pcHomes, &mcAir);
 	for (ui = 0; ui < mpcPeople->GetParts()->pcWays->NumDoors(); ui++)
 	{
 		psDoor = mpcPeople->GetParts()->pcWays->GetDoor(ui);
@@ -265,7 +265,7 @@ bool CCityRoomAir::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLe
 	int32		x;
 	int32		y;
 
-	uiRoom = mpcPeople->GetParts()->pcCity->mcRooms.GetRoomAt(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
+	uiRoom = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoomAt(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
 	for (y = Greater(uiY - HEAT_NEAR, 0); (y <= uiY + HEAT_NEAR) && (uiRoom != CITY_NONE); y++)
 	{
 		for (x = Greater(uiX - HEAT_NEAR, 0); x <= uiX + HEAT_NEAR; x++)
@@ -325,7 +325,7 @@ void CCityRoomAir::AddFanAir(uint32 uiFan, bool bOn)
 		return;
 	}
 	fSign = bOn ? 1.0f : -1.0f;
-	iStorey = mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	iStorey = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiStorey;
 	if ((psFan->uiKind == FN_Wall) || (psFan->uiKind == FN_Standing) || (psFan->uiKind == FN_Duct))
 	{
 		uiCell = mcAir.Find(psFan->uiRoom, psFan->uiX, psFan->uiY);
@@ -341,7 +341,7 @@ void CCityRoomAir::AddFanAir(uint32 uiFan, bool bOn)
 	}
 	for (i = 0; (i < ((psFan->uiKind == FN_Cooler) ? COOLER_STOREYS : 1)) && (iStorey - i >= 0); i++)
 	{
-		psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
+		psCell = mpcPeople->GetParts()->pcCity->GetRooms()->GetCell(psFan->uiX, psFan->uiY, iStorey - i);
 		if ((psCell == NULL) || (psCell->uiRoom == CITY_NONE))
 		{
 			continue;
@@ -409,7 +409,7 @@ bool CCityRoomAir::WouldRun(uint32 uiFan)
 			uiOwn = HashMix32(uiFan * 7919 + 1);
 			return (mpcPeople->GetMinuteOfDay() >= SHOP_FAN_FROM + uiOwn % SHOP_FAN_APART) && (mpcPeople->GetMinuteOfDay() < SHOP_FAN_TO + (uiOwn >> 8) % SHOP_FAN_APART);
 		}
-		uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiX, mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiY)));
+		uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(MakeCellPlace(SInt32Vec2(mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiX, mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiY)));
 		return ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)) ? mpcPeople->IsAnythingOpen(uiArea) : mpcPeople->GetRoomsNow()->IsLit(psFan->uiRoom);
 	default:
 		return false;
@@ -428,10 +428,10 @@ bool CCityRoomAir::IsCoolerWanted(SCityFan* psFan, bool bOn)
 	int32		iStorey;
 	int32		i;
 
-	iStorey = mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(psFan->uiRoom)->uiStorey;
+	iStorey = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(psFan->uiRoom)->uiStorey;
 	for (i = 0; (i < COOLER_STOREYS) && (iStorey - i >= 0); i++)
 	{
-		psCell = mpcPeople->GetParts()->pcCity->mcRooms.GetCell(psFan->uiX, psFan->uiY, iStorey - i);
+		psCell = mpcPeople->GetParts()->pcCity->GetRooms()->GetCell(psFan->uiX, psFan->uiY, iStorey - i);
 		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (mpcPeople->GetRoomsNow()->NumUp(psCell->uiRoom) != 0) && (mcAir.GetRoomDegrees(psCell->uiRoom) >= (bOn ? COOLED_OFF : COOLED_ON)))
 		{
 			return true;

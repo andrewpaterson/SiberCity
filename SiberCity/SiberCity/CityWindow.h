@@ -30,7 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaMarks.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/CityArea.h"
-#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/City.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -112,7 +112,7 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the doors, the marks, the sights, the air, the smoke and the arrows aren't objects.
+	CCity						mcCity;		//This and the store, the movers, the changes, the doors, the marks, the sights, the air, the smoke and the arrows aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
@@ -244,7 +244,7 @@ protected:
 	Ptr<CLabel>	MakeLabel(EThemeColour eColour, const char* szText);
 	void	GetFit(SInt32Vec2* psArea, int32* piTimes);
 	bool	IsAreaFitting(void);
-	void	MakeCity(void);
+	void	StartCity(void);
 	void	KillCity(void);
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);

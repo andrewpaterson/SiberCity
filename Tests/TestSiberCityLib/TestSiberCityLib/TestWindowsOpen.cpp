@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/SashDrawer.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -36,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // They're together by room, each is on a side of a cell of it that isn't inside, and a cell's never opens.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWindowsFound(CCityMaker* pcMaker)
+static void TestWindowsFound(CCity* pcCity)
 {
 	CCityWindows*	pcWindows;
 	SCityWindow*	psWindow;
@@ -47,18 +48,18 @@ static void TestWindowsFound(CCityMaker* pcMaker)
 	int32			iWrong;
 	bool			bCell;
 
-	pcWindows = &pcMaker->mcWindows;
+	pcWindows = pcCity->GetWindows();
 	memset(aiOpens, 0, sizeof(aiOpens));
 	iWrong = 0;
 	uiRoom = 0;
 	for (ui = 0; ui < pcWindows->NumWindows(); ui++)
 	{
 		psWindow = pcWindows->Get(ui);
-		psCell = pcMaker->mcRooms.GetCell(psWindow->uiX, psWindow->uiY, psWindow->uiStorey);
+		psCell = pcCity->GetRooms()->GetCell(psWindow->uiX, psWindow->uiY, psWindow->uiStorey);
 		iWrong += ((psCell == NULL) || (psCell->uiRoom != psWindow->uiRoom) || (psWindow->uiRoom < uiRoom)) ? 1 : 0;
 		iWrong += (pcWindows->Find(psWindow->uiRoom, psWindow->uiX, psWindow->uiY, (ECitySide)psWindow->uiSide) != ui) ? 1 : 0;
 		iWrong += ((psWindow->uiGlazing == GZ_Shop) && (psWindow->uiOpens != WN_Shut)) ? 1 : 0;
-		bCell = (pcMaker->mcRooms.GetRoom(psWindow->uiRoom)->uiKind == RK_Cell) || (pcMaker->mcRooms.GetRoom(psWindow->uiRoom)->uiKind == RK_PrisonCell);
+		bCell = (pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiKind == RK_Cell) || (pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiKind == RK_PrisonCell);
 		iWrong += (bCell && ((psWindow->uiOpens != WN_Shut) || ((psWindow->uiFlags & WINDOW_BARRED) == 0))) ? 1 : 0;
 		aiOpens[psWindow->uiOpens]++;
 		uiRoom = psWindow->uiRoom;
@@ -76,7 +77,7 @@ static void TestWindowsFound(CCityMaker* pcMaker)
 // Most are at the ground, by fire escapes and on shops, and there are plenty there that have none.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWindowBars(CCityMaker* pcMaker)
+static void TestWindowBars(CCity* pcCity)
 {
 	SCityWindow*	psWindow;
 	size			ui;
@@ -86,9 +87,9 @@ static void TestWindowBars(CCityMaker* pcMaker)
 
 	memset(aiAll, 0, sizeof(aiAll));
 	memset(aiBarred, 0, sizeof(aiBarred));
-	for (ui = 0; ui < pcMaker->mcWindows.NumWindows(); ui++)
+	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
 	{
-		psWindow = pcMaker->mcWindows.Get(ui);
+		psWindow = pcCity->GetWindows()->Get(ui);
 		if ((psWindow->uiGlazing == GZ_Office) || ((psWindow->uiGlazing != GZ_Shop) && (psWindow->uiOpens == WN_Shut)))
 		{
 			continue;
@@ -114,20 +115,20 @@ static void TestWindowBars(CCityMaker* pcMaker)
 // One takes WINDOW_OPEN ticks to open, and goes back from where it is if it's shut before then.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestWindowMoves(CCityMaker* pcMaker)
+static void TestWindowMoves(CCity* pcCity)
 {
 	CWindowsNow	cNow;
 	uint32		uiWindow;
 	uint16		uiRoom;
 
 	uiWindow = 0;
-	while (pcMaker->mcWindows.Get(uiWindow)->uiOpens != WN_Swings)
+	while (pcCity->GetWindows()->Get(uiWindow)->uiOpens != WN_Swings)
 	{
 		uiWindow++;
 	}
-	uiRoom = pcMaker->mcWindows.Get(uiWindow)->uiRoom;
+	uiRoom = pcCity->GetWindows()->Get(uiWindow)->uiRoom;
 	cNow.Init();
-	cNow.Make(&pcMaker->mcWindows, pcMaker->mcRooms.NumRooms(), 5);
+	cNow.Make(pcCity->GetWindows(), pcCity->GetRooms()->NumRooms(), 5);
 	AssertInt(0, cNow.GetOpen(uiWindow, 5));
 	AssertInt(0, cNow.NumOpenIn(uiRoom));
 	cNow.Open(uiWindow, true, 100);
@@ -155,7 +156,7 @@ static void TestWindowMoves(CCityMaker* pcMaker)
 // Open, more is, in the same places however many threads there are, and what's drawn goes no further from the wall than a sash is wide.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestOpenDrawn(CCityMaker* pcMaker)
+static void TestOpenDrawn(CCity* pcCity)
 {
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
@@ -178,14 +179,14 @@ static void TestOpenDrawn(CCityMaker* pcMaker)
 	int32					iFound;
 	int32					iSide;
 
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_PICTURES);
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 13 * 60);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 13 * 60);
 	pcNow = pSimulation->GetBehaviour()->GetWindows();
 	cThreads.Init(8);
-	cPanes.Init(&cStore, &pcMaker->mcRooms);
+	cPanes.Init(&cStore, pcCity->GetRooms());
 	gcObjects.DisableValidation();
-	pOne = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, OPEN_AREA_WIDE, OPEN_AREA_HIGH);
-	pMany = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, OPEN_AREA_WIDE, OPEN_AREA_HIGH, &cThreads);
+	pOne = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, OPEN_AREA_WIDE, OPEN_AREA_HIGH);
+	pMany = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, OPEN_AREA_WIDE, OPEN_AREA_HIGH, &cThreads);
 	iWrong = 0;
 	iFound = 0;
 	iChanged = 0;
@@ -214,15 +215,15 @@ static void TestOpenDrawn(CCityMaker* pcMaker)
 						iWrong++;
 						continue;
 					}
-					psWindow = pcMaker->mcWindows.Get(psPane->auiWindows[iSide]);
+					psWindow = pcCity->GetWindows()->Get(psPane->auiWindows[iSide]);
 					iWrong += ((psWindow->uiOpens != psPane->asOpenings[iSide].eOpens) && ((psWindow->uiFlags & WINDOW_BARRED) == 0)) ? 1 : 0;
 				}
 			}
 			pMany->Draw(&cPanes);
 			KeepColours(pMany->GetImage(), &auiShut);
-			for (uiWindow = 0; uiWindow < pcMaker->mcWindows.NumWindows(); uiWindow++)
+			for (uiWindow = 0; uiWindow < pcCity->GetWindows()->NumWindows(); uiWindow++)
 			{
-				pcNow->Open(uiWindow, pcMaker->mcWindows.Get(uiWindow)->uiOpens != WN_Shut, pSimulation->GetBehaviour()->GetTicks() - WINDOW_OPEN / 2);
+				pcNow->Open(uiWindow, pcCity->GetWindows()->Get(uiWindow)->uiOpens != WN_Shut, pSimulation->GetBehaviour()->GetTicks() - WINDOW_OPEN / 2);
 			}
 			cPanes.Choose(&pSimulation, 1000, NULL);
 			pOne->Draw(&cPanes);
@@ -230,7 +231,7 @@ static void TestOpenDrawn(CCityMaker* pcMaker)
 			iPart += CountChangedColours(pMany->GetImage(), &auiShut);
 			KeepColours(pOne->GetImage(), &auiOpen);
 			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiOpen));
-			for (uiWindow = 0; uiWindow < pcMaker->mcWindows.NumWindows(); uiWindow++)
+			for (uiWindow = 0; uiWindow < pcCity->GetWindows()->NumWindows(); uiWindow++)
 			{
 				pcNow->Open(uiWindow, false, pSimulation->GetBehaviour()->GetTicks() - WINDOW_OPEN * 4);
 			}
@@ -307,20 +308,20 @@ static void TestSlidAndBars(void)
 //////////////////////////////////////////////////////////////////////////
 void TestWindowsOpen(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 	TestSlidAndBars();
-	cMaker.Init();
-	cMaker.Make(1, 192, 192, 40);
-	TestWindowsFound(&cMaker);
-	TestWindowBars(&cMaker);
-	TestWindowMoves(&cMaker);
-	TestOpenDrawn(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1, 192, 192, 40);
+	TestWindowsFound(&cCity);
+	TestWindowBars(&cCity);
+	TestWindowMoves(&cCity);
+	TestOpenDrawn(&cCity);
+	cCity.Kill();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

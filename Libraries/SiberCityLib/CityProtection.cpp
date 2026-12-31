@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileWriter.h"
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CityProtection.h"
 
@@ -385,7 +385,7 @@ bool CCityProtection::IsRoomSmashed(uint16 uiRoom)
 	uint16	uiHome;
 	uint16	uiShop;
 
-	uiHome = (masShops.NumElements() > 0) ? mpcPeople->GetParts()->pcCity->mcRooms.GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
+	uiHome = (masShops.NumElements() > 0) ? mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(uiRoom)->uiHome : (uint16)CITY_NONE;
 	uiShop = (uiHome != CITY_NONE) ? mpcPeople->GetParts()->pcHomes->GetAreaOf(uiHome) : (uint16)BEHAVIOUR_NONE;
 	return (uiShop != BEHAVIOUR_NONE) && IsShopSmashed(uiShop);
 }

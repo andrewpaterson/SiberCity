@@ -18,7 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "CityMaker.h"
+#include "City.h"
 #include "CityPlaces.h"
 #include "CitySides.h"
 #include "CityTraffic.h"
@@ -105,7 +105,7 @@ void CDriveWays::Kill(void)
 // All of them outlive it, and the traffic has its lanes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths)
+void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths)
 {
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
@@ -119,7 +119,7 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 	mpcCity = pcCity;
 	mpcTraffic = pcTraffic;
 	mpcPaths = pcPaths;
-	uiCells = (size)pcCity->mcLayout.GetWidth() * pcCity->mcLayout.GetDepth();
+	uiCells = (size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth();
 	mauiToRoad.AddNum(uiCells);
 	mauiToRoad.Zero();
 	mauiFar.AddNum(uiCells);
@@ -128,15 +128,15 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 	mauiFree.Zero();
 	mauiOpen.AddNum(uiCells);
 	mauiOpen.Zero();
-	mauiLots.AddNum(pcCity->mcLayout.GetLots()->NumElements() + 1);
+	mauiLots.AddNum(pcCity->GetLayout()->GetLots()->NumElements() + 1);
 	mauiLots.Zero();
-	pasPlaces = pcCity->mcGrid.GetParking();
+	pasPlaces = pcCity->GetGrid()->GetParking();
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if (pcCity->mcLayout.GetCell(psPlace->uiX, psPlace->uiY)->uiLot != CITY_NONE)
+		if (pcCity->GetLayout()->GetCell(psPlace->uiX, psPlace->uiY)->uiLot != CITY_NONE)
 		{
-			*mauiLots.Get(pcCity->mcLayout.GetCell(psPlace->uiX, psPlace->uiY)->uiLot) = 1;
+			*mauiLots.Get(pcCity->GetLayout()->GetCell(psPlace->uiX, psPlace->uiY)->uiLot) = 1;
 		}
 	}
 	TakePlaces();
@@ -185,10 +185,10 @@ bool CDriveWays::IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo)
 	return true;
 }
 bool CDriveWays::IsReached(uint16 uiPlace) { return masEnds.Get(uiPlace)->uiLane != CITY_NONE; }
-CCityMaker* CDriveWays::GetCity(void) { return mpcCity; }
-uint8* CDriveWays::GetToRoad(SInt32Vec2 sCell) { return mauiToRoad.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)); }
-bool CDriveWays::IsDriven(SInt32Vec2 sCell) { return mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && (*GetToRoad(sCell) != 0) && IsRoom(sCell.x, sCell.y); }
-bool CDriveWays::IsPavement(SInt32Vec2 sCell) { return mpcCity->mcLayout.GetGround(sCell.x, sCell.y) == CG_Pavement; }
+CCity* CDriveWays::GetCity(void) { return mpcCity; }
+uint8* CDriveWays::GetToRoad(SInt32Vec2 sCell) { return mauiToRoad.Get(mpcCity->GetLayout()->GetCellIndex(sCell.x, sCell.y)); }
+bool CDriveWays::IsDriven(SInt32Vec2 sCell) { return mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) && (*GetToRoad(sCell) != 0) && IsRoom(sCell.x, sCell.y); }
+bool CDriveWays::IsPavement(SInt32Vec2 sCell) { return mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) == CG_Pavement; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -198,7 +198,7 @@ bool CDriveWays::IsPavement(SInt32Vec2 sCell) { return mpcCity->mcLayout.GetGrou
 //////////////////////////////////////////////////////////////////////////
 bool CDriveWays::HasThing(int32 iFineX, int32 iFineY)
 {
-	return mpcCity->mcGrid.HasSolid(iFineX, iFineY, (mpcPaths->GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS + 1, DRIVE_HIGH);
+	return mpcCity->GetGrid()->HasSolid(iFineX, iFineY, (mpcPaths->GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS + 1, DRIVE_HIGH);
 }
 
 
@@ -214,14 +214,14 @@ bool CDriveWays::IsRoom(int32 x, int32 y)
 	int32		i;
 	int32		j;
 
-	if (!mpcCity->mcLayout.IsInside(x, y))
+	if (!mpcCity->GetLayout()->IsInside(x, y))
 	{
 		return false;
 	}
-	puiFree = mauiFree.Get(mpcCity->mcLayout.GetCellIndex(x, y));
+	puiFree = mauiFree.Get(mpcCity->GetLayout()->GetCellIndex(x, y));
 	if (*puiFree == 0)
 	{
-		psRoom = mpcCity->mcRooms.GetCell(x, y, 0);
+		psRoom = mpcCity->GetRooms()->GetCell(x, y, 0);
 		*puiFree = ((psRoom == NULL) || (psRoom->uiRoom == CITY_NONE)) ? 1 : 2;
 		for (j = PATTERN_SIZE / 2 - DRIVE_HALF; (j < PATTERN_SIZE / 2 + DRIVE_HALF) && (*puiFree == 1); j++)
 		{
@@ -247,9 +247,9 @@ void CDriveWays::TakePlaces(void)
 	size			ui;
 	int32			i;
 
-	for (ui = 0; ui < mpcCity->mcGrid.GetParking()->NumElements(); ui++)
+	for (ui = 0; ui < mpcCity->GetGrid()->GetParking()->NumElements(); ui++)
 	{
-		psPlace = mpcCity->mcGrid.GetParking()->Get(ui);
+		psPlace = mpcCity->GetGrid()->GetParking()->Get(ui);
 		if (psPlace->uiKeptFor == PARKING_IN_ROAD)
 		{
 			continue;
@@ -262,9 +262,9 @@ void CDriveWays::TakePlaces(void)
 		}
 		for (i = 0; i < 4; i++)
 		{
-			if (mpcCity->mcLayout.IsInside(asCells[i].x, asCells[i].y))
+			if (mpcCity->GetLayout()->IsInside(asCells[i].x, asCells[i].y))
 			{
-				*mauiFree.Get(mpcCity->mcLayout.GetCellIndex(asCells[i].x, asCells[i].y)) = 2;
+				*mauiFree.Get(mpcCity->GetLayout()->GetCellIndex(asCells[i].x, asCells[i].y)) = 2;
 			}
 		}
 	}
@@ -280,7 +280,7 @@ bool CDriveWays::IsOpen(SInt32Vec2 sFrom, ECitySide eSide)
 {
 	uint8*	puiOpen;
 
-	puiOpen = mauiOpen.Get(mpcCity->mcLayout.GetCellIndex(sFrom.x, sFrom.y));
+	puiOpen = mauiOpen.Get(mpcCity->GetLayout()->GetCellIndex(sFrom.x, sFrom.y));
 	if ((*puiOpen & (1 << eSide)) == 0)
 	{
 		*puiOpen = (uint8)(*puiOpen | (1 << eSide) | (FindOpen(sFrom, eSide) ? (1 << (eSide + DRIVE_OPEN_SHIFT)) : 0));
@@ -304,7 +304,7 @@ bool CDriveWays::FindOpen(SInt32Vec2 sFrom, ECitySide eSide)
 
 	sStep = GetSideStep(eSide);
 	sTo.Init(sFrom.x + sStep.x, sFrom.y + sStep.y);
-	if (!IsRoom(sTo.x, sTo.y) || (abs(mpcCity->mcGrid.GetGroundHeight(sFrom.x, sFrom.y) - mpcCity->mcGrid.GetGroundHeight(sTo.x, sTo.y)) > DRIVE_STEP))
+	if (!IsRoom(sTo.x, sTo.y) || (abs(mpcCity->GetGrid()->GetGroundHeight(sFrom.x, sFrom.y) - mpcCity->GetGrid()->GetGroundHeight(sTo.x, sTo.y)) > DRIVE_STEP))
 	{
 		return false;
 	}
@@ -347,13 +347,13 @@ void CDriveWays::AddKerbs(uint16 uiLane)
 		sPlace.Init(psLane->sStart.x + sStep.x * iAlong, psLane->sStart.y + sStep.y * iAlong);
 		sCell.Init(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
 		bRoom = true;
-		for (i = 0; bRoom && (i < DRIVE_KERB_FAR) && (mpcCity->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street); i++)
+		for (i = 0; bRoom && (i < DRIVE_KERB_FAR) && (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street); i++)
 		{
 			bRoom = IsRoom(sCell.x, sCell.y) && IsRoom(sCell.x - sStep.x, sCell.y - sStep.y) && IsRoom(sCell.x + sStep.x, sCell.y + sStep.y);
 			sCell.x += sStep.y;		//What's left of east is north.
 			sCell.y -= sStep.x;
 		}
-		if (bRoom && (i < DRIVE_KERB_FAR) && mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && IsRoom(sCell.x, sCell.y) && (*GetToRoad(sCell) == 0) && IsWayIn(&mpcCity->mcGrid, sCell, (ECitySide)GetSideAfter(psLane->uiSide)))
+		if (bRoom && (i < DRIVE_KERB_FAR) && mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) && IsRoom(sCell.x, sCell.y) && (*GetToRoad(sCell) == 0) && IsWayIn(mpcCity->GetGrid(), sCell, (ECitySide)GetSideAfter(psLane->uiSide)))
 		{
 			*GetToRoad(sCell) = (uint8)(1 << GetSideAfter(psLane->uiSide));
 			masCells.Add(&sCell);
@@ -391,18 +391,18 @@ void CDriveWays::FindFromRoads(void)
 	for (uiAt = 0; uiAt < masCells.NumElements(); uiAt++)
 	{
 		sCell = *masCells.Get(uiAt);
-		uiFar = *mauiFar.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y));
+		uiFar = *mauiFar.Get(mpcCity->GetLayout()->GetCellIndex(sCell.x, sCell.y));
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			sTo = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
-			psCell = mpcCity->mcLayout.GetCell(sTo.x, sTo.y);
+			psCell = mpcCity->GetLayout()->GetCell(sTo.x, sTo.y);
 			if ((psCell == NULL) || (psCell->uiGround <= CG_Street) || (IsPavement(sCell) && ((*GetToRoad(sCell) & (1 << GetOppositeSide(iSide))) == 0)) || (IsPavement(sTo) && !IsPavement(sCell)))
 			{
 				continue;
 			}
 			bOurs = (psCell->uiGround == CG_Pavement) || ((psCell->uiLot != CITY_NONE) && (*mauiLots.Get(psCell->uiLot) != 0));
 			puiToRoad = GetToRoad(sTo);
-			puiFar = mauiFar.Get(mpcCity->mcLayout.GetCellIndex(sTo.x, sTo.y));
+			puiFar = mauiFar.Get(mpcCity->GetLayout()->GetCellIndex(sTo.x, sTo.y));
 			if (!bOurs || ((*puiToRoad != 0) && ((*puiFar != uiFar + 1) || IsPavement(sTo))) || !IsOpen(sCell, (ECitySide)iSide))
 			{
 				continue;
@@ -465,8 +465,8 @@ bool CDriveWays::FindKerbLane(SParkingPlace* psPlace, SDriveEnd* psEnd)
 {
 	SInt32Vec3	sMiddle;
 
-	sMiddle = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
-	if (((mpcCity->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) > CG_Street) && !IsInScooterBay(&mpcCity->mcLayout, psPlace)) || !FindLaneBeside(SInt32Vec2(sMiddle.x, sMiddle.y), GetSideAfter(psPlace->uiFacing), psEnd))
+	sMiddle = GetParkedMiddle(mpcCity->GetGrid(), psPlace);
+	if (((mpcCity->GetLayout()->GetGround(psPlace->uiX, psPlace->uiY) > CG_Street) && !IsInScooterBay(mpcCity->GetLayout(), psPlace)) || !FindLaneBeside(SInt32Vec2(sMiddle.x, sMiddle.y), GetSideAfter(psPlace->uiFacing), psEnd))
 	{
 		return false;
 	}
@@ -531,8 +531,8 @@ bool CDriveWays::FindWays(uint16 uiPlace, SDriveEnd* psEnd)
 	SDriveWalk		sWalk;
 	bool			bFound;
 
-	psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
-	if ((mpcCity->mcLayout.GetGround(psPlace->uiX, psPlace->uiY) <= CG_Street) || !WalkToRoad(uiPlace, &sWay, &sWalk) || !FindLaneBeside(sWay.asPoints[sWay.iPoints - 1], (ECitySide)sWalk.uiSide, psEnd))
+	psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
+	if ((mpcCity->GetLayout()->GetGround(psPlace->uiX, psPlace->uiY) <= CG_Street) || !WalkToRoad(uiPlace, &sWay, &sWalk) || !FindLaneBeside(sWay.asPoints[sWay.iPoints - 1], (ECitySide)sWalk.uiSide, psEnd))
 	{
 		return false;
 	}
@@ -585,7 +585,7 @@ bool CDriveWays::IsBeside(SInt32Vec2 sCell, uint8 uiSide)
 	SInt32Vec2	sBeside;
 
 	sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)uiSide);
-	return mpcCity->mcLayout.IsInside(sBeside.x, sBeside.y) && (IsPavement(sCell) ? IsPavement(sBeside) : (IsDriven(sBeside) && !IsPavement(sBeside))) && IsOpen(sCell, (ECitySide)uiSide);
+	return mpcCity->GetLayout()->IsInside(sBeside.x, sBeside.y) && (IsPavement(sCell) ? IsPavement(sBeside) : (IsDriven(sBeside) && !IsPavement(sBeside))) && IsOpen(sCell, (ECitySide)uiSide);
 }
 
 
@@ -610,7 +610,7 @@ int32 CDriveWays::FindMiddle(SInt32Vec2 sCell, uint8 uiAlong)
 	iRight = 0;
 	for (;;)
 	{
-		if (!mpcCity->mcLayout.IsInside(sCell.x, sCell.y) || (mpcCity->mcLayout.GetGround(sCell.x, sCell.y) <= CG_Street))
+		if (!mpcCity->GetLayout()->IsInside(sCell.x, sCell.y) || (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) <= CG_Street))
 		{
 			break;
 		}
@@ -656,13 +656,13 @@ bool CDriveWays::WalkToRoad(uint16 uiPlace, SDriveWay* psDest, SDriveWalk* psWal
 
 	memset(psDest, 0, sizeof(SDriveWay));
 	memset(psWalk, 0, sizeof(SDriveWalk));
-	psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
+	psPlace = mpcCity->GetGrid()->GetParking()->Get(uiPlace);
 	sCell = GetFront(psPlace);
 	if (!IsDriven(sCell))
 	{
 		return false;
 	}
-	sMiddle = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
+	sMiddle = GetParkedMiddle(mpcCity->GetGrid(), psPlace);
 	sLine.Init(sMiddle.x, sMiddle.y);
 	AddPoint(psDest, sLine);
 	psWalk->bStraight = true;
@@ -685,7 +685,7 @@ bool CDriveWays::WalkToRoad(uint16 uiPlace, SDriveWay* psDest, SDriveWalk* psWal
 		psWalk->iPavement += IsPavement(sCell) ? 1 : 0;
 		sCell = GetBeside(sCell.x, sCell.y, (ECitySide)uiSide);
 	}
-	while (mpcCity->mcLayout.GetGround(sCell.x, sCell.y) > CG_Street);
+	while (mpcCity->GetLayout()->GetGround(sCell.x, sCell.y) > CG_Street);
 
 	sStep = GetSideStep((ECitySide)uiAlong);
 	sLine.x = IsAlongX(uiAlong) ? (sCell.x - sStep.x) * TRAFFIC_CELL + TRAFFIC_CELL / 2 : sLine.x;
@@ -851,7 +851,7 @@ bool CDriveWays::FindWayIn(uint16 uiPlace, SDriveWay* psDest)
 		sAt = psDest->asPoints[iLast];
 		sPast.Init(sAt.x - psDest->asPoints[iLast - 1].x, sAt.y - psDest->asPoints[iLast - 1].y);
 		sStep.Init((sPast.x > 0) ? 1 : ((sPast.x < 0) ? -1 : 0), (sPast.y > 0) ? 1 : ((sPast.y < 0) ? -1 : 0));
-		if (IsAlongX(mpcCity->mcGrid.GetParking()->Get(uiPlace)->uiFacing) == (sStep.x != 0))
+		if (IsAlongX(mpcCity->GetGrid()->GetParking()->Get(uiPlace)->uiFacing) == (sStep.x != 0))
 		{
 			return false;		//It comes to the bay from straight in front.
 		}

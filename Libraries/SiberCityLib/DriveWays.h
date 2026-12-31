@@ -27,7 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
-class CCityMaker;
+class CCity;
 class CCityTraffic;
 class CFootPaths;
 
@@ -94,7 +94,7 @@ struct SDriveWalk
 class CDriveWays
 {
 protected:
-	CCityMaker*					mpcCity;
+	CCity*						mpcCity;
 	CCityTraffic*				mpcTraffic;		//Whose lanes they are.
 	CFootPaths*					mpcPaths;
 	CArrayTemplate<SDriveEnd>	masEnds;		//By place.
@@ -112,12 +112,12 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths);
+	void		Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths);
 
 	SDriveEnd*	GetEnd(size uiPlace);
 	bool		IsKerbFree(uint16 uiLane, int32 iFrom, int32 iTo);
 	bool		IsReached(uint16 uiPlace);
-	CCityMaker*	GetCity(void);
+	CCity*		GetCity(void);
 	int32		GetTicks(uint16 uiFrom, uint16 uiTo);
 	int32		FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pauiLanes);
 	bool		FindWayOut(uint16 uiPlace, SDriveWay* psDest);

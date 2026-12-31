@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "GroundMaker.h"
 #include "LinePlanner.h"
 #include "VehicleColours.h"
@@ -224,7 +224,7 @@ void CCityTraffic::Kill(void)
 // The city and its paths outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute)
+void CCityTraffic::Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute)
 {
 	size	ui;
 	int32	iSide;
@@ -235,30 +235,30 @@ void CCityTraffic::Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost, in
 	mpcPaths = pcPaths;
 	miMinute = iMinute;
 	mcRandom.Kill();
-	mcRandom.Init(pcCity->muiSeed ^ 0x54524146);
+	mcRandom.Init(pcCity->GetSeed() ^ 0x54524146);
 	if (uiMost == 0)
 	{
 		return;
 	}
 
-	mauiCrossings.AddNum((size)pcCity->mcLayout.GetWidth() * pcCity->mcLayout.GetDepth());
+	mauiCrossings.AddNum((size)pcCity->GetLayout()->GetWidth() * pcCity->GetLayout()->GetDepth());
 	for (ui = 0; ui < mauiCrossings.NumElements(); ui++)
 	{
 		*mauiCrossings.Get(ui) = CITY_NONE;
 	}
 	AddJunctions();
-	for (ui = 0; ui < pcCity->mcRoads.NumNodes(); ui++)
+	for (ui = 0; ui < pcCity->GetRoads()->NumNodes(); ui++)
 	{
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			AddLanes(ui, (ECitySide)iSide);
 		}
 	}
-	for (ui = 0; ui < pcCity->mcLayout.GetLines()->NumElements(); ui++)
+	for (ui = 0; ui < pcCity->GetLayout()->GetLines()->NumElements(); ui++)
 	{
-		if (pcCity->mcLayout.GetLines()->Get(ui)->eKind == LK_Motorway)
+		if (pcCity->GetLayout()->GetLines()->Get(ui)->eKind == LK_Motorway)
 		{
-			AddMotorway(pcCity->mcLayout.GetLines()->Get(ui));
+			AddMotorway(pcCity->GetLayout()->GetLines()->Get(ui));
 		}
 	}
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
@@ -298,8 +298,8 @@ uint16 CCityTraffic::GetDrivableEdge(size uiNode, ECitySide eSide)
 {
 	uint16	uiEdge;
 
-	uiEdge = mpcCity->mcRoads.GetNode(uiNode)->auiEdges[eSide];
-	return ((uiEdge != CITY_NONE) && (mpcCity->mcRoads.GetEdge(uiEdge)->uiKind <= CG_Street)) ? uiEdge : CITY_NONE;
+	uiEdge = mpcCity->GetRoads()->GetNode(uiNode)->auiEdges[eSide];
+	return ((uiEdge != CITY_NONE) && (mpcCity->GetRoads()->GetEdge(uiEdge)->uiKind <= CG_Street)) ? uiEdge : CITY_NONE;
 }
 
 
@@ -319,7 +319,7 @@ void CCityTraffic::AddJunctions(void)
 	int32				aiKinds[2];	//Of the roads along y, and along x.
 	int32				iSide;
 
-	for (ui = 0; ui < mpcCity->mcRoads.NumNodes(); ui++)
+	for (ui = 0; ui < mpcCity->GetRoads()->NumNodes(); ui++)
 	{
 		aiKinds[0] = CG_Max;
 		aiKinds[1] = CG_Max;
@@ -328,7 +328,7 @@ void CCityTraffic::AddJunctions(void)
 			uiEdge = GetDrivableEdge(ui, (ECitySide)iSide);
 			if (uiEdge != CITY_NONE)
 			{
-				aiKinds[IsAlongX((uint8)iSide) ? 1 : 0] = mpcCity->mcRoads.GetEdge(uiEdge)->uiKind;
+				aiKinds[IsAlongX((uint8)iSide) ? 1 : 0] = mpcCity->GetRoads()->GetEdge(uiEdge)->uiKind;
 			}
 		}
 
@@ -336,7 +336,7 @@ void CCityTraffic::AddJunctions(void)
 		if ((aiKinds[0] != CG_Max) && (aiKinds[1] != CG_Max))
 		{
 			uiJunction = (uint16)masJunctions.NumElements();
-			psNode = mpcCity->mcRoads.GetNode(ui);
+			psNode = mpcCity->GetRoads()->GetNode(ui);
 			psJunction = AddJunction(SInt32Vec2(psNode->uiX * TRAFFIC_CELL, psNode->uiY * TRAFFIC_CELL), SInt32Vec2(gasRoadKinds[aiKinds[0]].iWidth * TRAFFIC_CELL / 2, gasRoadKinds[aiKinds[1]].iWidth * TRAFFIC_CELL / 2));
 			psJunction->bLights = (aiKinds[0] == CG_Arterial) || (aiKinds[1] == CG_Arterial);
 			psJunction->bMainAlongX = aiKinds[1] <= aiKinds[0];
@@ -429,7 +429,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	int32			i;
 	bool			bAlongX;
 
-	psNode = mpcCity->mcRoads.GetNode(uiNode);
+	psNode = mpcCity->GetRoads()->GetNode(uiNode);
 	uiFrom = *mauiNodes.Get(uiNode);
 	uiEdge = GetDrivableEdge(uiNode, eSide);
 	if ((uiEdge == CITY_NONE) || ((uiFrom == CITY_NONE) && ((psNode->uiFlags & CITY_NODE_WAY_OUT) == 0)))
@@ -437,11 +437,11 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 		return;
 	}
 
-	psEdge = mpcCity->mcRoads.GetEdge(uiEdge);
+	psEdge = mpcCity->GetRoads()->GetEdge(uiEdge);
 	uiEnd = uiNode;
 	for (;;)
 	{
-		uiEnd = (mpcCity->mcRoads.GetEdge(uiEdge)->uiFrom == uiEnd) ? mpcCity->mcRoads.GetEdge(uiEdge)->uiTo : mpcCity->mcRoads.GetEdge(uiEdge)->uiFrom;
+		uiEnd = (mpcCity->GetRoads()->GetEdge(uiEdge)->uiFrom == uiEnd) ? mpcCity->GetRoads()->GetEdge(uiEdge)->uiTo : mpcCity->GetRoads()->GetEdge(uiEdge)->uiFrom;
 		uiEdge = GetDrivableEdge(uiEnd, eSide);
 		if ((*mauiNodes.Get(uiEnd) != CITY_NONE) || (uiEdge == CITY_NONE))
 		{
@@ -450,7 +450,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	}
 
 	//From side to side, a way out's side being the city's edge.
-	psEnd = mpcCity->mcRoads.GetNode(uiEnd);
+	psEnd = mpcCity->GetRoads()->GetNode(uiEnd);
 	sStep = GetSideStep(eSide);
 	sMiddle.Init(psNode->uiX * TRAFFIC_CELL, psNode->uiY * TRAFFIC_CELL);
 	bAlongX = IsAlongX(eSide);
@@ -537,11 +537,11 @@ void CCityTraffic::AddMotorway(SLayoutLine* psLine)
 		psLane->sStart.x += sStep.y * iAcross;
 		psLane->sStart.y -= sStep.x * iAcross;
 	}
-	for (ui = 0; ui < mpcCity->mcLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < mpcCity->GetLayout()->GetLots()->NumElements(); ui++)
 	{
-		if (mpcCity->mcLayout.GetLots()->Get(ui)->eUse == LU_Slip)
+		if (mpcCity->GetLayout()->GetLots()->Get(ui)->eUse == LU_Slip)
 		{
-			AddSlip(psLine, mpcCity->mcLayout.GetLots()->Get(ui), uiFirst);
+			AddSlip(psLine, mpcCity->GetLayout()->GetLots()->Get(ui), uiFirst);
 		}
 	}
 }
@@ -623,7 +623,7 @@ uint16 CCityTraffic::AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot)
 	sStep = GetSideStep(psLot->eFront);
 	sFoot.x = (sStep.x > 0) ? psLot->cRect.GetRight() : psLot->cRect.GetLeft() + sStep.x;
 	sFoot.y = (sStep.y > 0) ? psLot->cRect.GetBottom() : psLot->cRect.GetTop() + sStep.y;
-	pcRoad = &mpcCity->mcLayout.GetRoads()->Get(mpcCity->mcLayout.GetCell(sFoot.x, sFoot.y)->uiRoad)->cRect;
+	pcRoad = &mpcCity->GetLayout()->GetRoads()->Get(mpcCity->GetLayout()->GetCell(sFoot.x, sFoot.y)->uiRoad)->cRect;
 	sMiddle.x = (psLine->bAlongX ? pcRoad->GetLeft() + pcRoad->GetRight() : psLot->cRect.GetLeft() + psLot->cRect.GetRight()) * TRAFFIC_CELL / 2;
 	sMiddle.y = (psLine->bAlongX ? psLot->cRect.GetTop() + psLot->cRect.GetBottom() : pcRoad->GetTop() + pcRoad->GetBottom()) * TRAFFIC_CELL / 2;
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
@@ -722,7 +722,7 @@ void CCityTraffic::MarkCrossings(size uiJunction)
 	{
 		for (x = sFrom.x; x < sTo.x; x++)
 		{
-			psCell = mpcCity->mcLayout.GetCell(x, y);
+			psCell = mpcCity->GetLayout()->GetCell(x, y);
 			if ((psCell == NULL) || ((psCell->uiMarks & LAYOUT_CROSSING) == 0))
 			{
 				continue;
@@ -735,7 +735,7 @@ void CCityTraffic::MarkCrossings(size uiJunction)
 			{
 				iSide = (y * TRAFFIC_CELL < psJunction->sMiddle.y) ? CS_North : CS_South;
 			}
-			*mauiCrossings.Get(mpcCity->mcLayout.GetCellIndex(x, y)) = (uint16)(uiJunction * CS_Max + iSide);
+			*mauiCrossings.Get(mpcCity->GetLayout()->GetCellIndex(x, y)) = (uint16)(uiJunction * CS_Max + iSide);
 		}
 	}
 }
@@ -837,7 +837,7 @@ void CCityTraffic::ClearPeople(void)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityTraffic::GetCrossing(SInt32Vec2 sCell)
 {
-	return (!mauiCrossings.IsEmpty() && mpcCity->mcLayout.IsInside(sCell.x, sCell.y)) ? *mauiCrossings.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)) : CITY_NONE;
+	return (!mauiCrossings.IsEmpty() && mpcCity->GetLayout()->IsInside(sCell.x, sCell.y)) ? *mauiCrossings.Get(mpcCity->GetLayout()->GetCellIndex(sCell.x, sCell.y)) : CITY_NONE;
 }
 
 
@@ -2907,7 +2907,7 @@ int32 CCityTraffic::GetRoadHeight(SInt32Vec2 sPlace)
 {
 	SLayoutLot*	psLot;
 
-	psLot = mpcCity->mcLayout.GetLotAt(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
+	psLot = mpcCity->GetLayout()->GetLotAt(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
 	if ((psLot != NULL) && (psLot->eUse == LU_Slip))
 	{
 		return (GROUND_LOWEST + 1) * WALK_UNITS + GetSlipClimb(psLot, sPlace.x, sPlace.y, TRAFFIC_CELL) / PATTERN_SIZE;
@@ -2955,8 +2955,8 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 		sHeading = GetSideStep((ECitySide)psLane->uiSide);
 	}
 	psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
-	x = Greater(0, Lesser(sPlace.x, mpcCity->mcLayout.GetWidth() * TRAFFIC_CELL - 1));
-	y = Greater(0, Lesser(sPlace.y, mpcCity->mcLayout.GetDepth() * TRAFFIC_CELL - 1));
+	x = Greater(0, Lesser(sPlace.x, mpcCity->GetLayout()->GetWidth() * TRAFFIC_CELL - 1));
+	y = Greater(0, Lesser(sPlace.y, mpcCity->GetLayout()->GetDepth() * TRAFFIC_CELL - 1));
 	psVehicle->sPlace.Init(sPlace.x, sPlace.y, IsOnMotorway(psVehicle) ? (GetLineHeight(LK_Motorway) + 1) * WALK_UNITS : GetRoadHeight(SInt32Vec2(x, y)));
 	if (psVehicle->iAside != 0)
 	{

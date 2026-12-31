@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityTraffic.h"
 #include "BusRounds.h"
 #include "CityUnits.h"
@@ -60,12 +60,12 @@ void CBusRounds::Kill(void)
 // The city outlives it, and the traffic has all its lanes.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBusRounds::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic)
+void CBusRounds::Make(CCity* pcCity, CCityTraffic* pcTraffic)
 {
 	SBusRound*	psRound;
 	size		ui;
 
-	mpcLines = &pcCity->mcBuses;
+	mpcLines = pcCity->GetBuses();
 	for (ui = 0; ui < mpcLines->NumLines(); ui++)
 	{
 		psRound = masRounds.Add();
@@ -85,7 +85,7 @@ void CBusRounds::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic)
 // city.  A slip road's junction isn't one of the nodes, and they go straight on over it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBusRounds::AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 uiLine)
+void CBusRounds::AddLanes(CCity* pcCity, CCityTraffic* pcTraffic, uint16 uiLine)
 {
 	STrafficJunction*	psJunction;
 	STrafficLane*		psLane;
@@ -100,8 +100,8 @@ void CBusRounds::AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 ui
 	int32				iFound;
 
 	iNodes = mpcLines->GetLine(uiLine)->uiNodes;
-	psNode = pcCity->mcRoads.GetNode(mpcLines->GetNodeOf(uiLine, 0));
-	psNext = pcCity->mcRoads.GetNode(mpcLines->GetNodeOf(uiLine, 1));
+	psNode = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, 0));
+	psNext = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, 1));
 	for (uiLane = 0; uiLane < pcTraffic->NumLanes(); uiLane++)
 	{
 		psLane = pcTraffic->GetLane(uiLane);
@@ -133,10 +133,10 @@ void CBusRounds::AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 ui
 			iSide = psLane->uiSide;
 			for (iFound = iNode; iFound < iNodes - 1; iFound++)
 			{
-				psNode = pcCity->mcRoads.GetNode(mpcLines->GetNodeOf(uiLine, iFound));
+				psNode = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, iFound));
 				if (((int32)psNode->uiX * TRAFFIC_CELL == psJunction->sMiddle.x) && ((int32)psNode->uiY * TRAFFIC_CELL == psJunction->sMiddle.y))
 				{
-					psNext = pcCity->mcRoads.GetNode(mpcLines->GetNodeOf(uiLine, iFound + 1));
+					psNext = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, iFound + 1));
 					iSide = GetSideTo(SInt32Vec2(psNode->uiX, psNode->uiY), SInt32Vec2(psNext->uiX, psNext->uiY));
 					iNode = iFound;
 					break;

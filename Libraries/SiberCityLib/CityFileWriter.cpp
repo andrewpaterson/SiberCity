@@ -238,7 +238,7 @@ static void AddPropKinds(SCityFileParts* psParts, CPropTable* pcProps, CArrayTem
 // The patterns, and what their fine cells are to the W65C816.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker)
+static void AddPatterns(SCityFileParts* psParts, CCity* pcCity)
 {
 	CArrayTemplate<SCityPattern>			asPatterns;
 	CArrayTemplate<SClassBlock>				asBlocks;
@@ -252,9 +252,9 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker)
 	asPatterns.Init();
 	asBlocks.Init();
 	cBlocks.Init();
-	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)
+	for (ui = 0; ui < pcCity->GetPatterns()->NumPatterns(); ui++)
 	{
-		psFine = pcMaker->mcPatterns.Get((uint16)ui);
+		psFine = pcCity->GetPatterns()->Get((uint16)ui);
 		psPattern = asPatterns.Add();
 		if (psPattern == NULL)
 		{
@@ -275,10 +275,10 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker)
 			psPattern->uiClassBlock = AddClassBlock(&sBlock, &asBlocks, &cBlocks);
 		}
 
-		psPattern->uiLean = pcMaker->mcPatterns.GetLean((uint16)ui);
+		psPattern->uiLean = pcCity->GetPatterns()->GetLean((uint16)ui);
 	}
 
-	AddPropKinds(psParts, pcMaker->mcGrid.GetPropTable(), &asBlocks, &cBlocks);
+	AddPropKinds(psParts, pcCity->GetGrid()->GetPropTable(), &asBlocks, &cBlocks);
 	AddSection(psParts, CITY_SECTION_PATTERNS, &asPatterns, 4);
 	AddSection(psParts, CITY_SECTION_CLASS_BLOCKS, &asBlocks, 4);
 	cBlocks.Kill();
@@ -340,25 +340,25 @@ static void AddProps(SCityFileParts* psParts, CCityGrid* pcGrid)
 // What a simulation reads and writes.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeopleRecords* pcPeople)
+static void AddRecords(SCityFileParts* psParts, CCity* pcCity, CCityPeopleRecords* pcPeople)
 {
 	CCityRecords*	pcRecords;
 
-	pcRecords = &pcMaker->mcRecords;
+	pcRecords = pcCity->GetRecords();
 	AddSection(psParts, CITY_SECTION_LOTS, &pcPeople->masLots, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_REGION_LOTS, pcRecords->GetRegionLots(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_LOT_NUMBERS, pcRecords->GetLotNumbers(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_NODES, pcMaker->mcRoads.GetNodes(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_EDGES, pcMaker->mcRoads.GetEdges(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_NODES, pcCity->GetRoads()->GetNodes(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_EDGES, pcCity->GetRoads()->GetEdges(), CITY_SECTOR_BYTES);
 	AddSectors(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers());
 	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_ROOMS, pcMaker->mcRooms.GetRooms(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_STOPS, pcMaker->mcBuses.GetStops(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_LINES, pcMaker->mcBuses.GetLines(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcMaker->mcBuses.GetWays(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_ROOMS, pcCity->GetRooms()->GetRooms(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_STOPS, pcCity->GetBuses()->GetStops(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_LINES, pcCity->GetBuses()->GetLines(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcCity->GetBuses()->GetWays(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOMES, &pcPeople->masHomes, CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_PARKING, pcMaker->mcGrid.GetParking(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PARKING, pcCity->GetGrid()->GetParking(), CITY_SECTOR_BYTES);
 }
 
 
@@ -417,7 +417,7 @@ static void AddItems(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
+static void MakeHeader(SCityFileParts* psParts, CCity* pcCity)
 {
 	SCityHeader*	psHeader;
 	int32			iLevels;
@@ -427,20 +427,20 @@ static void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
 	psHeader = &psParts->sHeader;
 	memset(psHeader, 0, sizeof(SCityHeader));
 	iLevels = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			iLevels = Greater(iLevels, pcMaker->mcGrid.GetLevels(x, y));
+			iLevels = Greater(iLevels, pcCity->GetGrid()->GetLevels(x, y));
 		}
 	}
 	psHeader->uiMagic = CITY_FILE_MAGIC;
 	psHeader->uiVersion = CITY_FILE_VERSION;
-	psHeader->uiSeed = pcMaker->muiSeed;
-	psHeader->uiWidth = (uint16)pcMaker->mcGrid.GetWidth();
-	psHeader->uiDepth = (uint16)pcMaker->mcGrid.GetDepth();
-	psHeader->uiRegionsAcross = (uint16)pcMaker->mcGrid.GetRegionCounts().x;
-	psHeader->uiRegionsDown = (uint16)pcMaker->mcGrid.GetRegionCounts().y;
+	psHeader->uiSeed = pcCity->GetSeed();
+	psHeader->uiWidth = (uint16)pcCity->GetGrid()->GetWidth();
+	psHeader->uiDepth = (uint16)pcCity->GetGrid()->GetDepth();
+	psHeader->uiRegionsAcross = (uint16)pcCity->GetGrid()->GetRegionCounts().x;
+	psHeader->uiRegionsDown = (uint16)pcCity->GetGrid()->GetRegionCounts().y;
 	psHeader->uiLevels = (uint8)iLevels;
 }
 
@@ -452,7 +452,7 @@ static void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
 // the file has room to say.
 //
 //////////////////////////////////////////////////////////////////////////
-bool WriteCity(CCityMaker* pcMaker, CCityBehaviour* pcPeople, const char* szFileName)
+bool WriteCity(CCity* pcCity, CCityBehaviour* pcPeople, const char* szFileName)
 {
 	SCityFileParts		sParts;
 	CCityPeopleRecords	cPeople;
@@ -463,17 +463,17 @@ bool WriteCity(CCityMaker* pcMaker, CCityBehaviour* pcPeople, const char* szFile
 	sParts.asSections.Init();
 	sParts.auiItems.Init();
 	sParts.bFits = true;
-	MakeHeader(&sParts, pcMaker);
+	MakeHeader(&sParts, pcCity);
 	if (pcPeople != NULL)
 	{
-		TallyCity(pcMaker, pcPeople);
+		TallyCity(pcCity, pcPeople);
 	}
 	cPeople.Init();
-	cPeople.Make(pcMaker, pcPeople);
-	AddPatterns(&sParts, pcMaker);
-	AddRegions(&sParts, &pcMaker->mcGrid);
-	AddProps(&sParts, &pcMaker->mcGrid);
-	AddRecords(&sParts, pcMaker, &cPeople);
+	cPeople.Make(pcCity, pcPeople);
+	AddPatterns(&sParts, pcCity);
+	AddRegions(&sParts, pcCity->GetGrid());
+	AddProps(&sParts, pcCity->GetGrid());
+	AddRecords(&sParts, pcCity, &cPeople);
 	AddPeople(&sParts, &cPeople);
 	AddItems(&sParts, &cPeople);
 	cPeople.Kill();

@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/AdvertPainter.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/AreaPanes.h"
 #include "SiberCityLib/BlindPainter.h"
@@ -621,7 +622,7 @@ static void TestBlindPictures(void)
 // Whether anybody who's in a room, and not on their way through it, has little on or is in bed asleep.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool HasPrivate(CCityBehaviour* pcPeople, CCityMaker* pcMaker, uint16 uiRoom)
+static bool HasPrivate(CCityBehaviour* pcPeople, CCity* pcCity, uint16 uiRoom)
 {
 	SInt32Vec2	sCell;
 	SRoomCell*	psCell;
@@ -638,7 +639,7 @@ static bool HasPrivate(CCityBehaviour* pcPeople, CCityMaker* pcMaker, uint16 uiR
 			continue;
 		}
 		sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
-		psCell = pcMaker->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
+		psCell = pcCity->GetRooms()->GetCell(sCell.x, sCell.y, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
 		if ((psCell != NULL) && (psCell->uiRoom == uiRoom))
 		{
 			return true;
@@ -656,7 +657,7 @@ static bool HasPrivate(CCityBehaviour* pcPeople, CCityMaker* pcMaker, uint16 uiR
 //////////////////////////////////////////////////////////////////////////
 static void TestBlindsMove(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
 	CArrayTemplate<int32>	aiWas;
@@ -668,29 +669,29 @@ static void TestBlindsMove(void)
 	int32					iDown;
 	uint16					uiRoom;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 22 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 22 * 60);
 	pcPeople = pSimulation->GetBehaviour();
-	InitFilled(&aiWas, cMaker.mcRooms.NumRooms(), 0);
+	InitFilled(&aiWas, cCity.GetRooms()->NumRooms(), 0);
 	iWrong = 0;
 	iDown = 0;
-	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
 	{
 		iBlinds = pcPeople->GetRoomsNow()->GetBlinds(uiRoom);
-		iWrong += (iBlinds != (HasPrivate(pcPeople, &cMaker, uiRoom) ? BLINDS_DOWN : 0)) ? 1 : 0;
+		iWrong += (iBlinds != (HasPrivate(pcPeople, &cCity, uiRoom) ? BLINDS_DOWN : 0)) ? 1 : 0;
 		iDown += (iBlinds != 0) ? 1 : 0;
 		*aiWas.Get(uiRoom) = iBlinds;
 	}
 	AssertInt(0, iWrong);
-	AssertTrue((iDown > 10) && (iDown < (int32)cMaker.mcRooms.NumRooms() / 2));
+	AssertTrue((iDown > 10) && (iDown < (int32)cCity.GetRooms()->NumRooms() / 2));
 
 	iJumps = 0;
 	iMoving = 0;
 	for (iTick = 0; iTick < 30 * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
-		for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+		for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
 		{
 			iBlinds = pcPeople->GetRoomsNow()->GetBlinds(uiRoom);
 			iMoving += (iBlinds != *aiWas.Get(uiRoom)) ? 1 : 0;
@@ -702,7 +703,7 @@ static void TestBlindsMove(void)
 	AssertTrue(iMoving > 5 * BLINDS_DOWN);
 	aiWas.Kill();
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -748,7 +749,7 @@ static int32 CountTinted(Ptr<CCityArea> pArea)
 //////////////////////////////////////////////////////////////////////////
 void TestWindowsDrawn(void)
 {
-	CCityMaker				cMaker;
+	CCity					cCity;
 	CPictureStore			cStore;
 	CCityThreads			cThreads;
 	CAreaPanes				cPanes;
@@ -768,17 +769,17 @@ void TestWindowsDrawn(void)
 	int32					iSide;
 	bool					bLit;
 
-	cMaker.Init();
-	cMaker.Make(4, 128, 96, 40);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, TEST_PICTURES);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 20 * 60);
+	cCity.Init();
+	MakeCity(&cCity, 4, 128, 96, 40);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 20 * 60);
 	TickMinutes(&pSimulation, 2);
 	cThreads.Init(8);
-	cPanes.Init(&cStore, &cMaker.mcRooms);
+	cPanes.Init(&cStore, cCity.GetRooms());
 	cPictures.Init(&cStore);
 	gcObjects.DisableValidation();
-	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH);
-	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH, &cThreads);
+	pOne = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH);
+	pMany = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, WINDOWS_AREA_WIDE, WINDOWS_AREA_HIGH, &cThreads);
 	iLit = 0;
 	iDark = 0;
 	iWrong = 0;
@@ -834,7 +835,7 @@ void TestWindowsDrawn(void)
 	cThreads.Kill();
 	pSimulation = NULL;
 	cStore.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 
@@ -979,7 +980,7 @@ static void TestRoofEnds(CCityGrid* pcGrid)
 //////////////////////////////////////////////////////////////////////////
 void TestWindowsClear(void)
 {
-	CCityMaker		cMaker;
+	CCity			cCity;
 	CFacades		cFacades;
 	SCityProp*		psProp;
 	size			uiProps;
@@ -989,23 +990,23 @@ void TestWindowsClear(void)
 	int32			x;
 	int32			y;
 
-	cMaker.Init();
-	cMaker.Make(4, 192, 192, 40);
+	cCity.Init();
+	MakeCity(&cCity, 4, 192, 192, 40);
 	cFacades.Init(TEST_PICTURES);
 	iHung = 0;
 	iSigns = 0;
 	iOver = 0;
-	for (y = 1; y < cMaker.mcGrid.GetDepth(); y++)
+	for (y = 1; y < cCity.GetGrid()->GetDepth(); y++)
 	{
-		for (x = 1; x < cMaker.mcGrid.GetWidth(); x++)
+		for (x = 1; x < cCity.GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			for (uiProps = cCity.GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
 				if (IsKeptOffGlass(psProp->uiProp) && (((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_North) || ((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_West)))
 				{
 					iHung++;
 					iSigns += IsNeon(psProp->uiProp) ? 1 : 0;
-					iOver += (CountOverGlass(&cMaker.mcGrid, &cFacades, x, y, psProp) > 0) ? 1 : 0;
+					iOver += (CountOverGlass(cCity.GetGrid(), &cFacades, x, y, psProp) > 0) ? 1 : 0;
 				}
 				psProp++;
 			}
@@ -1014,9 +1015,9 @@ void TestWindowsClear(void)
 	AssertInt(0, iOver);
 	AssertTrue(iHung > 500);
 	AssertTrue(iSigns > 100);
-	TestRoofEnds(&cMaker.mcGrid);
+	TestRoofEnds(cCity.GetGrid());
 	cFacades.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

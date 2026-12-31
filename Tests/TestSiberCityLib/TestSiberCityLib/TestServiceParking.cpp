@@ -67,7 +67,7 @@ static uint8 GetServiceBeside(CCityLayout* pcLayout, SInt32Vec2 sCell, ECitySide
 /** The police's cars are at police stations or at the kerb before them and nowhere else, and so on: whole, on the level, and out of the way. **/
 static void TestServiceVehicles(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	CFootPaths	cPaths;
 	SCityProp*	psProp;
 	SCityProp*	psTail;
@@ -85,9 +85,9 @@ static void TestServiceVehicles(void)
 	int32		x;
 	int32		y;
 
-	cMaker.Init();
-	cMaker.Make(2, 256, 256);
-	InitTestPaths(&cPaths, &cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 2, 256, 256);
+	InitTestPaths(&cPaths, &cCity);
 	memset(aiKinds, 0, sizeof(aiKinds));
 	iInLots = 0;
 	iWrong = 0;
@@ -99,12 +99,12 @@ static void TestServiceVehicles(void)
 		for (x = 0; x < 256; x++)
 		{
 			//Nothing's put before them on the pavement, but for what lies flat.
-			if ((cMaker.mcLayout.GetGround(x, y) == CG_Pavement) && IsBeforeServiceVehicle(&cMaker.mcLayout, &cMaker.mcGrid, x, y))
+			if ((cCity.GetLayout()->GetGround(x, y) == CG_Pavement) && IsBeforeServiceVehicle(cCity.GetLayout(), cCity.GetGrid(), x, y))
 			{
 				iBefore++;
-				iInTheWay += cMaker.mcGrid.HasSolid(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, cMaker.mcGrid.GetGroundHeight(x, y) + PROP_FOOT + 1, 3) ? 1 : 0;
+				iInTheWay += cCity.GetGrid()->HasSolid(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, cCity.GetGrid()->GetGroundHeight(x, y) + PROP_FOOT + 1, 3) ? 1 : 0;
 			}
-			if ((cMaker.mcGrid.GetProps(x, y, &psProp) == 0) || !IsOwnVehicle(psProp->uiProp) || IsTail(psProp->uiProp))
+			if ((cCity.GetGrid()->GetProps(x, y, &psProp) == 0) || !IsOwnVehicle(psProp->uiProp) || IsTail(psProp->uiProp))
 			{
 				continue;
 			}
@@ -112,23 +112,23 @@ static void TestServiceVehicles(void)
 			aiKinds[uiKind]++;
 			iTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
 			sBehind = GetSideStep(GetOppositeSide((ECitySide)iTurn));
-			iWrong += ((cMaker.mcGrid.GetProps(x + sBehind.x, y + sBehind.y, &psTail) > 0) && (psTail->uiProp == GetOtherHalf(psProp->uiProp)) && (psTail->uiLevel == psProp->uiLevel)) ? 0 : 1;
-			iWrong += (cMaker.mcGrid.GetGroundLevel(x + sBehind.x, y + sBehind.y) == cMaker.mcGrid.GetGroundLevel(x, y)) ? 0 : 1;
-			uiLot = cMaker.mcLayout.GetCell(x, y)->uiLot;
+			iWrong += ((cCity.GetGrid()->GetProps(x + sBehind.x, y + sBehind.y, &psTail) > 0) && (psTail->uiProp == GetOtherHalf(psProp->uiProp)) && (psTail->uiLevel == psProp->uiLevel)) ? 0 : 1;
+			iWrong += (cCity.GetGrid()->GetGroundLevel(x + sBehind.x, y + sBehind.y) == cCity.GetGrid()->GetGroundLevel(x, y)) ? 0 : 1;
+			uiLot = cCity.GetLayout()->GetCell(x, y)->uiLot;
 			if (uiLot == CITY_NONE)
 			{
 				iStreet++;
-				iWrong += (GetServiceBeside(&cMaker.mcLayout, SInt32Vec2(x, y), (ECitySide)iTurn) == uiKind) ? 0 : 1;
+				iWrong += (GetServiceBeside(cCity.GetLayout(), SInt32Vec2(x, y), (ECitySide)iTurn) == uiKind) ? 0 : 1;
 				iWrong += (uiKind != VK_RubbishTruck) ? 0 : 1;
 				continue;
 			}
 			iInLots++;
-			iWrong += (GetServiceVehicle(cMaker.mcLayout.GetLots()->Get(uiLot)->eUse) == uiKind) ? 0 : 1;
-			iWrong += (iTurn == (int32)cMaker.mcLayout.GetLots()->Get(uiLot)->eFront) ? 0 : 1;
+			iWrong += (GetServiceVehicle(cCity.GetLayout()->GetLots()->Get(uiLot)->eUse) == uiKind) ? 0 : 1;
+			iWrong += (iTurn == (int32)cCity.GetLayout()->GetLots()->Get(uiLot)->eFront) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertInt((int32)cMaker.muiServiceVehicles, iInLots);
+	AssertInt((int32)cCity.GetMade()->uiServiceVehicles, iInLots);
 	AssertTrue(iBefore > 0);
 	AssertInt(0, iInTheWay);
 	AssertTrue(iStreet > 0);
@@ -136,17 +136,17 @@ static void TestServiceVehicles(void)
 	AssertTrue(aiKinds[VK_Ambulance] > 0);
 
 	//Everybody can still get to the doors of the lots that have them.
-	for (uiLot = 0; uiLot < cMaker.mcRecords.NumLots(); uiLot++)
+	for (uiLot = 0; uiLot < cCity.GetRecords()->NumLots(); uiLot++)
 	{
-		if (GetServiceVehicle((ELotUse)cMaker.mcRecords.GetLot(uiLot)->uiUse) != VK_Max)
+		if (GetServiceVehicle((ELotUse)cCity.GetRecords()->GetLot(uiLot)->uiUse) != VK_Max)
 		{
-			sDoor.Init(cMaker.mcRecords.GetLot(uiLot)->uiDoorX, cMaker.mcRecords.GetLot(uiLot)->uiDoorY);
+			sDoor.Init(cCity.GetRecords()->GetLot(uiLot)->uiDoorX, cCity.GetRecords()->GetLot(uiLot)->uiDoorY);
 			iWrong += cPaths.IsWalkable(sDoor.x, sDoor.y) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iWrong);
 	cPaths.Kill();
-	cMaker.Kill();
+	cCity.Kill();
 }
 
 

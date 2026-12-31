@@ -361,7 +361,7 @@ bool CCityBehaviour::FindOutside(uint16 uiDwelling, SPlace* psDest)
 	uint16	uiDoor;
 
 	uiHome = GetArea(uiDwelling)->uiHome;
-	uiDoor = (uiHome != CITY_NONE) ? msParts.pcWays->GetRoomWay(msParts.pcCity->mcRooms.GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
+	uiDoor = (uiHome != CITY_NONE) ? msParts.pcWays->GetRoomWay(msParts.pcCity->GetRooms()->GetHome(uiHome)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
 	*psDest = GetStreetPlace((uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(uiDwelling));
 	return true;
 }

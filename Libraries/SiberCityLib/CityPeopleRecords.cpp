@@ -93,7 +93,7 @@ void CCityPeopleRecords::Kill(void)
 // Without any people there are the city's lots and homes, and that nobody lives in any lot and nothing lies in any region.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)
+void CCityPeopleRecords::Make(CCity* pcCity, CCityBehaviour* pcPeople)
 {
 	CArrayTemplate<uint16>	auiHolderRegions;
 	SCityTime*				psTime;
@@ -102,14 +102,14 @@ void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	Kill();
 	Init();
 	mpcPeople = pcPeople;
-	msRegions = pcCity->mcGrid.GetRegionCounts();
-	for (ui = 0; ui < pcCity->mcRecords.NumLots(); ui++)
+	msRegions = pcCity->GetGrid()->GetRegionCounts();
+	for (ui = 0; ui < pcCity->GetRecords()->NumLots(); ui++)
 	{
-		masLots.Add(pcCity->mcRecords.GetLot(ui));
+		masLots.Add(pcCity->GetRecords()->GetLot(ui));
 	}
-	for (ui = 0; ui < pcCity->mcRooms.NumHomes(); ui++)
+	for (ui = 0; ui < pcCity->GetRooms()->NumHomes(); ui++)
 	{
-		masHomes.Add(pcCity->mcRooms.GetHome(ui));
+		masHomes.Add(pcCity->GetRooms()->GetHome(ui));
 	}
 	masLotHomes.AddNum(masLots.NumElements());
 	memset(masLotHomes.GetData(), 0, masLotHomes.NumElements() * sizeof(SCityLotHomes));

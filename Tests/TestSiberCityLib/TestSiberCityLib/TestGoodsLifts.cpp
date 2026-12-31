@@ -23,6 +23,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BuildingPatterns.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -46,7 +47,7 @@ struct STestGoods
 // A lift where goods are made or kept is one, no other is, and it has one car however high it is.  Its doors are in a yellow frame.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 TestGoodsCores(CCityMaker* pcMaker, CIndoorWays* pcWays)
+static int32 TestGoodsCores(CCity* pcCity, CIndoorWays* pcWays)
 {
 	SRoomCore*	psCore;
 	bool		bGoods;
@@ -63,8 +64,8 @@ static int32 TestGoodsCores(CCityMaker* pcMaker, CIndoorWays* pcWays)
 	for (uiCore = 0; uiCore < pcWays->NumCores(); uiCore++)
 	{
 		psCore = pcWays->GetCore(uiCore);
-		uiLot = pcMaker->mcRooms.GetLotAt(psCore->sStair.x, psCore->sStair.y);
-		bGoods = psCore->bLift && IsGoodsUse(pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse);
+		uiLot = pcCity->GetRooms()->GetLotAt(psCore->sStair.x, psCore->sStair.y);
+		bGoods = psCore->bLift && IsGoodsUse(pcCity->GetLayout()->GetLots()->Get(uiLot)->eUse);
 		iWrong += (psCore->bGoods == bGoods) ? 0 : 1;
 		if (!bGoods)
 		{
@@ -77,8 +78,8 @@ static int32 TestGoodsCores(CCityMaker* pcMaker, CIndoorWays* pcWays)
 		{
 			for (iFine = 0; iFine < PATTERN_SIZE * PATTERN_SIZE; iFine++)
 			{
-				iFrames += (pcMaker->mcGrid.GetPatternKind(psCore->sLift.x * PATTERN_SIZE + iFine % PATTERN_SIZE, psCore->sLift.y * PATTERN_SIZE + iFine / PATTERN_SIZE,
-					pcMaker->mcGrid.GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, 1) + iUp) == FK_GoodsLiftFrame) ? 1 : 0;
+				iFrames += (pcCity->GetGrid()->GetPatternKind(psCore->sLift.x * PATTERN_SIZE + iFine % PATTERN_SIZE, psCore->sLift.y * PATTERN_SIZE + iFine / PATTERN_SIZE,
+					pcCity->GetGrid()->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, 1) + iUp) == FK_GoodsLiftFrame) ? 1 : 0;
 			}
 		}
 		iWrong += (iFrames > 0) ? 0 : 1;
@@ -181,7 +182,7 @@ static uint16 FindBusyWorks(CCityBehaviour* pcPeople, CIndoorWays* pcWays, CArra
 // Crates go from one storey to another by the lift, never by the stair.
 //
 //////////////////////////////////////////////////////////////////////////
-static void WatchWorks(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint16 uiLot, STestGoods* psGoods)
+static void WatchWorks(CCity* pcCity, CCitySimulation* pcSimulation, uint16 uiLot, STestGoods* psGoods)
 {
 	CCityBehaviour*			pcPeople;
 	CCityWalkers*			pcWalkers;
@@ -194,7 +195,7 @@ static void WatchWorks(CCityMaker* pcMaker, CCitySimulation* pcSimulation, uint1
 
 	pcPeople = pcSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	sDoor.Init(pcMaker->mcRecords.GetLot(uiLot)->uiDoorX, pcMaker->mcRecords.GetLot(uiLot)->uiDoorY);
+	sDoor.Init(pcCity->GetRecords()->GetLot(uiLot)->uiDoorX, pcCity->GetRecords()->GetLot(uiLot)->uiDoorY);
 	auiStoreys.Init();
 	uiStorey = UINT8_MAX;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -253,7 +254,7 @@ static int32 CountStrayCrates(CCityBehaviour* pcPeople)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestGoodsMoved(CCityMaker* pcMaker)
+static void TestGoodsMoved(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CArrayTemplate<uint16>	auiWorks;
@@ -262,8 +263,8 @@ static void TestGoodsMoved(CCityMaker* pcMaker)
 	int32					iTick;
 	int32					i;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 10 * 60);
-	AssertTrue(TestGoodsCores(pcMaker, pSimulation->GetWays()) > 50);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 10 * 60);
+	AssertTrue(TestGoodsCores(pcCity, pSimulation->GetWays()) > 50);
 	TestGoodsWays(pSimulation->GetWays());
 	auiWorks.Init();
 	memset(&sGoods, 0, sizeof(STestGoods));
@@ -272,7 +273,7 @@ static void TestGoodsMoved(CCityMaker* pcMaker)
 		uiLot = FindBusyWorks(pSimulation->GetBehaviour(), pSimulation->GetWays(), &auiWorks);
 		AssertTrue(uiLot != CITY_NONE);
 		auiWorks.Add(&uiLot);
-		WatchWorks(pcMaker, &pSimulation, uiLot, &sGoods);
+		WatchWorks(pcCity, &pSimulation, uiLot, &sGoods);
 		sGoods.iWrong += CountStrayCrates(pSimulation->GetBehaviour());
 	}
 	for (iTick = 0; iTick < 14 * 60 * TICKS_IN_MINUTE; iTick++)
@@ -296,15 +297,15 @@ static void TestGoodsMoved(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestGoodsLifts(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(1);
-	TestGoodsMoved(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 1);
+	TestGoodsMoved(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

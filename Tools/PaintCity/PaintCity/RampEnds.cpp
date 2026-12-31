@@ -65,7 +65,7 @@ struct SRampHit
 class CRampEnds
 {
 protected:
-	CCityMaker					mcMaker;
+	CCity						mcCity;
 	CPictureList				mcList;
 	CPictureStore				mcStore;
 	CFacades					mcFacades;
@@ -100,20 +100,20 @@ bool CRampEnds::Init(int32 iSeed)
 {
 	size	ui;
 
-	mcMaker.Init();
-	mcMaker.Make(iSeed);
+	mcCity.Init();
+	MakeCity(&mcCity, iSeed);
 	mcList.Init();
-	mcList.Gather(&mcMaker.mcGrid);
-	mcStore.Init(&mcMaker.mcGrid, &mcList, "Pictures");
+	mcList.Gather(mcCity.GetGrid());
+	mcStore.Init(mcCity.GetGrid(), &mcList, "Pictures");
 	mcFacades.Init("Pictures");
 	masCells.Init();
 	muiRoad = 0;
 	muiUnder = 0;
-	for (ui = 0; ui < mcMaker.mcLayout.GetLines()->NumElements(); ui++)
+	for (ui = 0; ui < mcCity.GetLayout()->GetLines()->NumElements(); ui++)
 	{
-		if (mcMaker.mcLayout.GetLines()->Get(ui)->eKind == LK_Motorway)
+		if (mcCity.GetLayout()->GetLines()->Get(ui)->eKind == LK_Motorway)
 		{
-			FindCells(mcMaker.mcLayout.GetLines()->Get(ui));
+			FindCells(mcCity.GetLayout()->GetLines()->Get(ui));
 		}
 	}
 	if (masCells.NumElements() == 0)
@@ -135,7 +135,7 @@ void CRampEnds::Kill(void)
 	mcFacades.Kill();
 	mcStore.Kill();
 	mcList.Kill();
-	mcMaker.Kill();
+	mcCity.Kill();
 }
 
 
@@ -216,11 +216,11 @@ void CRampEnds::AddCell(SLayoutLine* psLine, int32 iAlong, int32 iOut, bool bMir
 	iMargin = gasLineKinds[LK_Motorway].iMargin;
 	sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iMargin + (bMirror ? iWidth + iOut : -1 - iOut));
 	sBeside = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iMargin + (bMirror ? iWidth + Greater(iOut, 0) : -1 - Greater(iOut, 0)));
-	iFirst = GetMergePast(&mcMaker.mcLayout, sBeside, psLine->bAlongX, 0);
-	iLast = GetMergePast(&mcMaker.mcLayout, sBeside, psLine->bAlongX, PATTERN_SIZE - 1);
-	iLevel = (GetLineHeight(LK_Motorway) - mcMaker.mcGrid.GetBase(sCell.x, sCell.y)) / PATTERN_SIZE - iUnder;
-	sPattern = mcMaker.mcGrid.GetPattern(sCell.x, sCell.y, iLevel);
-	psPicture = mcList.Find(sPattern.uiPattern, sPattern.uiTurn, mcMaker.mcGrid.GetPictureSlope(sCell.x, sCell.y, sPattern));
+	iFirst = GetMergePast(mcCity.GetLayout(), sBeside, psLine->bAlongX, 0);
+	iLast = GetMergePast(mcCity.GetLayout(), sBeside, psLine->bAlongX, PATTERN_SIZE - 1);
+	iLevel = (GetLineHeight(LK_Motorway) - mcCity.GetGrid()->GetBase(sCell.x, sCell.y)) / PATTERN_SIZE - iUnder;
+	sPattern = mcCity.GetGrid()->GetPattern(sCell.x, sCell.y, iLevel);
+	psPicture = mcList.Find(sPattern.uiPattern, sPattern.uiTurn, mcCity.GetGrid()->GetPictureSlope(sCell.x, sCell.y, sPattern));
 	if (psPicture == NULL)
 	{
 		return;

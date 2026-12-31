@@ -80,7 +80,7 @@ static void TestBabiesTied(CCityBehaviour* pcPeople)
 // Whoever's turned back from a jam before a machine in the street doesn't go to that machine, until it's forgotten.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestMachinesPastJams(CCityMaker* pcMaker)
+static void TestMachinesPastJams(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -91,7 +91,7 @@ static void TestMachinesPastJams(CCityMaker* pcMaker)
 	int32					iFound;
 	int32					iWrong;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, MEALS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60, MEALS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	iFound = 0;
 	iWrong = 0;
@@ -124,7 +124,7 @@ static void TestMachinesPastJams(CCityMaker* pcMaker)
 // hardly a baby's gone without.  Those with nowhere to eat near their work eat there what they brought, which cost more without a kitchen.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFed(CCityMaker* pcMaker)
+static void TestFed(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -149,7 +149,7 @@ static void TestFed(CCityMaker* pcMaker)
 	SInt32Vec2				sFrom;
 	SInt32Vec2				sPost;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, MEALS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 6 * 60, MEALS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcSteps = pcPeople->GetSteps();
 	TestBabiesTied(pcPeople);
@@ -215,16 +215,16 @@ static void TestFed(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityMeals(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 160);
-	TestFed(&cMaker);
-	TestMachinesPastJams(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 160);
+	TestFed(&cCity);
+	TestMachinesPastJams(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

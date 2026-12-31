@@ -33,7 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // car dealer's plinths, where it is seen.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPlacesHeld(CCityMaker* pcMaker)
+static void TestPlacesHeld(CCity* pcCity)
 {
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
@@ -54,18 +54,18 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	iHalves = 0;
 	iSeen = 0;
 	iShown = 0;
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
 		{
-			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				if (!IsVehicle(psProp->uiProp))
 				{
 					continue;
 				}
-				psCell = pcMaker->mcRooms.GetCell(x, y, 0);
-				if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (pcMaker->mcRooms.GetRoom(psCell->uiRoom)->uiKind == RK_Showroom))
+				psCell = pcCity->GetRooms()->GetCell(x, y, 0);
+				if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (pcCity->GetRooms()->GetRoom(psCell->uiRoom)->uiKind == RK_Showroom))
 				{
 					iShown += ((psProp->uiState & PROP_GONE) == 0) ? 1 : 0;
 					continue;
@@ -75,11 +75,11 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 			}
 		}
 	}
-	pasPlaces = pcMaker->mcGrid.GetParking();
+	pasPlaces = pcCity->GetGrid()->GetParking();
 	iHalvesHeld = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		iHalvesHeld += (IsPlaceInRoad(pcMaker, (uint16)ui) || IsInScooterBay(&pcMaker->mcLayout, pasPlaces->Get(ui))) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other, but on a pavement.
+		iHalvesHeld += (IsPlaceInRoad(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), pasPlaces->Get(ui))) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other, but on a pavement.
 	}
 	AssertInt(iHalvesHeld, iHalves);
 	AssertInt(0, iSeen);
@@ -88,14 +88,14 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if (IsPlaceInRoad(pcMaker, (uint16)ui) || IsInScooterBay(&pcMaker->mcLayout, psPlace))
+		if (IsPlaceInRoad(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), psPlace))
 		{
 			continue;
 		}
 		sTail = GetTailCell(psPlace);
-		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
-		iWrong += pcMaker->mcGrid.HasSolid(psPlace->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psPlace->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
-		iWrong += pcMaker->mcGrid.HasSolid(sTail.x * PATTERN_SIZE + PATTERN_SIZE / 2, sTail.y * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
+		sMiddle = GetParkedMiddle(pcCity->GetGrid(), psPlace);
+		iWrong += pcCity->GetGrid()->HasSolid(psPlace->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psPlace->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
+		iWrong += pcCity->GetGrid()->HasSolid(sTail.x * PATTERN_SIZE + PATTERN_SIZE / 2, sTail.y * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
 		iWrong += (abs(sMiddle.x - (psPlace->uiX * TRAFFIC_CELL + TRAFFIC_CELL / 2)) + abs(sMiddle.y - (psPlace->uiY * TRAFFIC_CELL + TRAFFIC_CELL / 2)) <= TRAFFIC_CELL) ? 0 : 1;
 	}
 	AssertInt(0, iWrong);
@@ -107,7 +107,7 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 // Between two that stand side by side in a car park there are at least 90 cm, and between most of them just that.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBaysApart(CCityMaker* pcMaker)
+static void TestBaysApart(CCity* pcCity)
 {
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SLayoutLot*						psLot;
@@ -122,23 +122,23 @@ static void TestBaysApart(CCityMaker* pcMaker)
 	int32							iAcross;
 	int32							iAlong;
 
-	pasPlaces = pcMaker->mcGrid.GetParking();
+	pasPlaces = pcCity->GetGrid()->GetParking();
 	iWide = gasVehicleKinds[VK_Car].iWide * WALK_UNITS;
 	iBays = 0;
 	iNear = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		psLot = pcMaker->mcLayout.GetLotAt(pasPlaces->Get(ui)->uiX, pasPlaces->Get(ui)->uiY);
+		psLot = pcCity->GetLayout()->GetLotAt(pasPlaces->Get(ui)->uiX, pasPlaces->Get(ui)->uiY);
 		if ((psLot == NULL) || (psLot->eUse != LU_CarPark))
 		{
 			continue;
 		}
 		iBays++;
-		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, pasPlaces->Get(ui));
+		sMiddle = GetParkedMiddle(pcCity->GetGrid(), pasPlaces->Get(ui));
 		for (uiOther = ui + 1; uiOther < pasPlaces->NumElements(); uiOther++)
 		{
-			sOther = GetParkedMiddle(&pcMaker->mcGrid, pasPlaces->Get(uiOther));
+			sOther = GetParkedMiddle(pcCity->GetGrid(), pasPlaces->Get(uiOther));
 			iAcross = IsAlongX(pasPlaces->Get(ui)->uiFacing) ? abs(sMiddle.y - sOther.y) : abs(sMiddle.x - sOther.x);
 			iAlong = IsAlongX(pasPlaces->Get(ui)->uiFacing) ? abs(sMiddle.x - sOther.x) : abs(sMiddle.y - sOther.y);
 			if ((iAlong == 0) && (iAcross < 2 * iWide))
@@ -159,7 +159,7 @@ static void TestBaysApart(CCityMaker* pcMaker)
 // There's room to walk between the backs of two that stand back to back, wherever that's off the road.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBacksApart(CCityMaker* pcMaker)
+static void TestBacksApart(CCity* pcCity)
 {
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
@@ -173,25 +173,25 @@ static void TestBacksApart(CCityMaker* pcMaker)
 	int32							iAcross;
 	int32							iAlong;
 
-	pasPlaces = pcMaker->mcGrid.GetParking();
+	pasPlaces = pcCity->GetGrid()->GetParking();
 	iBacks = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if (pcMaker->mcLayout.GetLotAt(psPlace->uiX, psPlace->uiY) == NULL)
+		if (pcCity->GetLayout()->GetLotAt(psPlace->uiX, psPlace->uiY) == NULL)
 		{
 			continue;
 		}
-		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
+		sMiddle = GetParkedMiddle(pcCity->GetGrid(), psPlace);
 		for (uiOther = ui + 1; uiOther < pasPlaces->NumElements(); uiOther++)
 		{
 			psOther = pasPlaces->Get(uiOther);
-			if ((psOther->uiFacing != GetOppositeSide(psPlace->uiFacing)) || (pcMaker->mcLayout.GetLotAt(psOther->uiX, psOther->uiY) == NULL))
+			if ((psOther->uiFacing != GetOppositeSide(psPlace->uiFacing)) || (pcCity->GetLayout()->GetLotAt(psOther->uiX, psOther->uiY) == NULL))
 			{
 				continue;
 			}
-			sOther = GetParkedMiddle(&pcMaker->mcGrid, psOther);
+			sOther = GetParkedMiddle(pcCity->GetGrid(), psOther);
 			iAcross = IsAlongX(psPlace->uiFacing) ? abs(sMiddle.y - sOther.y) : abs(sMiddle.x - sOther.x);
 			iAlong = IsAlongX(psPlace->uiFacing) ? sMiddle.x - sOther.x : sMiddle.y - sOther.y;
 			iAlong = ((psPlace->uiFacing == CS_East) || (psPlace->uiFacing == CS_South)) ? iAlong : -iAlong;		//How far this one's in front of the other.
@@ -214,16 +214,16 @@ static void TestBacksApart(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestParkingPlaces(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 256);
-	TestPlacesHeld(&cMaker);
-	TestBaysApart(&cMaker);
-	TestBacksApart(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 3, 256, 256);
+	TestPlacesHeld(&cCity);
+	TestBaysApart(&cCity);
+	TestBacksApart(&cCity);
+	cCity.Kill();
 
 	TestStatistics();
 }

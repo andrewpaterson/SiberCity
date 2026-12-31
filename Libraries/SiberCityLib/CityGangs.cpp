@@ -77,8 +77,8 @@ uint16 CCityBehaviour::GetSlumOf(uint16 uiWho)
 	{
 		return CITY_NONE;
 	}
-	pcLayout = &msParts.pcCity->mcLayout;
-	psLot = pcLayout->GetLots()->Get(msParts.pcCity->mcRooms.GetHome(uiHome)->uiLot);
+	pcLayout = msParts.pcCity->GetLayout();
+	psLot = pcLayout->GetLots()->Get(msParts.pcCity->GetRooms()->GetHome(uiHome)->uiLot);
 	return (pcLayout->GetDistrictOf(psLot) == CD_Slum) ? (uint16)psLot->uiBlock : (uint16)CITY_NONE;
 }
 

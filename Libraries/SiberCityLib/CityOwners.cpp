@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "CityHomes.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityOwners.h"
 #include "PersonDescription.h"
 #include "TableRows.h"
@@ -127,7 +127,7 @@ bool IsSameOwner(SOwner sOne, SOwner sOther) { return (sOne.uiKind == sOther.uiK
 // Which city it is that they're of, before anything's asked of them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityOwners::SetCity(CCityMaker* pcCity, CCityHomes* pcHomes)
+void CCityOwners::SetCity(CCity* pcCity, CCityHomes* pcHomes)
 {
 	mpcCity = pcCity;
 	mpcHomes = pcHomes;
@@ -191,10 +191,10 @@ void CCityOwners::Make(CCityBehaviour* pcPeople, uint32 uiSeed)
 	size						uiNum;
 
 	masHomes.ReInit();
-	masHomes.AddNum(mpcCity->mcRooms.NumHomes());
+	masHomes.AddNum(mpcCity->GetRooms()->NumHomes());
 	masHomes.Zero();
 	masLots.ReInit();
-	masLots.AddNum(mpcCity->mcRecords.NumLots());
+	masLots.AddNum(mpcCity->GetRecords()->NumLots());
 	masLots.Zero();
 	masStalls.ReInit();
 	masStalls.AddNum((size)(mpcHomes->GetOutdoors() - mpcHomes->GetFirstStall()));
@@ -317,7 +317,7 @@ bool CCityOwners::IsBig(uint16 uiArea, int32 iPosts)
 	{
 		return true;
 	}
-	uiRoom = mpcCity->mcRooms.GetRoom(mpcCity->mcRooms.GetHome(psArea->uiHome)->uiFirstRoom)->uiKind;
+	uiRoom = mpcCity->GetRooms()->GetRoom(mpcCity->GetRooms()->GetHome(psArea->uiHome)->uiFirstRoom)->uiKind;
 	return (iPosts >= BIG_SHOP_POSTS) || (uiRoom == RK_Bank) || (uiRoom == RK_Market) || (uiRoom == RK_Showroom);
 }
 
@@ -500,7 +500,7 @@ void CCityOwners::AddLots(uint32 uiSeed)
 
 	for (ui = 0; ui < masLots.NumElements(); ui++)
 	{
-		psLot = mpcCity->mcRecords.GetLot(ui);
+		psLot = mpcCity->GetRecords()->GetLot(ui);
 		psOwner = masLots.Get(ui);
 		uiChance = HashMix32(uiSeed * 181 + ui);
 		if (IsCitysUse(psLot->uiUse) || (masCorporations.NumElements() == 0) || ((psLot->uiUse == LU_Vacant) && (uiChance % 100 < EMPTY_LAND_CITYS)))
@@ -530,7 +530,7 @@ uint16 CCityOwners::FindOnlyShopkeeper(uint16 uiLot)
 	uint16		uiKeeper;
 	uint16		ui;
 
-	psRooms = mpcCity->mcRooms.GetLot(uiLot);
+	psRooms = mpcCity->GetRooms()->GetLot(uiLot);
 	uiKeeper = BEHAVIOUR_NONE;
 	for (ui = psRooms->uiFirstHome; ui < psRooms->uiFirstHome + psRooms->uiHomes; ui++)
 	{
@@ -556,8 +556,8 @@ bool CCityOwners::FindMostOfLot(uint16 uiLot, SOwner* psDest)
 	SCityLot*	psLot;
 	uint16		ui;
 
-	psRooms = mpcCity->mcRooms.GetLot(uiLot);
-	psLot = mpcCity->mcRecords.GetLot(uiLot);
+	psRooms = mpcCity->GetRooms()->GetLot(uiLot);
+	psLot = mpcCity->GetRecords()->GetLot(uiLot);
 	if ((psRooms->uiHomes == 1) && (masHomes.Get(psRooms->uiFirstHome)->uiKind == OW_Resident) && (psLot->uiUse != LU_Vacant))
 	{
 		*psDest = MakeOwner(OW_Home, psRooms->uiFirstHome);
@@ -632,7 +632,7 @@ SOwner CCityOwners::GetOfLot(uint16 uiLot) { return *masLots.Get(uiLot); }
 //////////////////////////////////////////////////////////////////////////
 SOwner CCityOwners::GetOfHome(uint16 uiHome)
 {
-	return (masHomes.Get(uiHome)->uiKind != OW_Lot) ? *masHomes.Get(uiHome) : GetOfLot(mpcCity->mcRooms.GetHome(uiHome)->uiLot);
+	return (masHomes.Get(uiHome)->uiKind != OW_Lot) ? *masHomes.Get(uiHome) : GetOfLot(mpcCity->GetRooms()->GetHome(uiHome)->uiLot);
 }
 
 

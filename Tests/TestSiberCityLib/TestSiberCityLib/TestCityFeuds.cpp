@@ -1,6 +1,7 @@
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -193,14 +194,14 @@ static void TestDrivenOut(CCityBehaviour* pcPeople)
 void TestCityFeuds(void)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CCityMaker				cMaker;
+	CCity					cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192);
-	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, FEUD_TEST_PEOPLE);
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 17 * 60, FEUD_TEST_PEOPLE);
 	TestRivals(pSimulation->GetBehaviour());
 	TickMinutes(&pSimulation, 30);
 	TestRevenge(pSimulation);
@@ -208,7 +209,7 @@ void TestCityFeuds(void)
 	TestDrivenOut(pSimulation->GetBehaviour());
 	TickMinutes(&pSimulation, 60);
 	pSimulation = NULL;
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

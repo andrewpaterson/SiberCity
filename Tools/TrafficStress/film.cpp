@@ -42,7 +42,7 @@ along with Codaphela TrafficStress.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/CityAir.h"
 int main(int n, char** v) { int seed = atoi(v[1]), minute = atoi(v[2]), T = atoi(v[3]); const char* what = v[4]; const char* o = v[5]; int W = 720, H = 440;
- gcLogger.Init(); TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit(); gcObjects.DisableValidation(); { CCityMaker m; m.Init(); m.Make(seed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF); CPictureStore t; t.Init(&m.mcGrid, &m.mcPictures, "SiberCity/Pictures");
+ gcLogger.Init(); TypesInit(); TypeConverterInit(); MemoryInit(); DataIOInit(); ObjectsInit(); gcObjects.DisableValidation(); { CCity m; m.Init(); MakeCity(&m, seed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF); CPictureStore t; t.Init(m.GetGrid(), m.GetPictures(), "SiberCity/Pictures");
  int best = 0, from = 0, len = 0; SInt32Vec2 at(0, 0); 
  { Ptr<CCitySimulation> s = OPMalloc<CCitySimulation>(&m, minute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, 3); ORoot()->Add(s); CCityTraffic* c = s->GetTraffic(); size nv = c->NumVehicles(); std::vector<int> began(nv, -1); std::vector<std::set<int>> before(nv), passed(nv); std::vector<SInt32Vec3> st(nv);
   for (int i = 0; i < (n > 7 ? 0 : T); i++) { s->Tick(); for (size u = 0; u < nv; u++) { SCityVehicle* q = c->GetVehicle(u); bool in = !strcmp(what, "urgent") ? (q->uiLane != CITY_NONE && !q->bOffRoad && c->IsUrgent(q) && c->GetLane(q->uiLane)->uiRoad == TR_Street) : (q->uiWeaves == PW_Past);
@@ -53,9 +53,9 @@ int main(int n, char** v) { int seed = atoi(v[1]), minute = atoi(v[2]), T = atoi
  if (n > 7) { from = atoi(v[6]); len = atoi(v[7]); at.Init(atoi(v[8]), atoi(v[9])); best = 1; } printf("city %d %s: best %d from tick %d for %d at %d,%d\n", seed, what, best, from, len, at.x, at.y); fflush(stdout);
  if (best == 0 || n < 6) _exit(0);
  Ptr<CCitySimulation> s = OPMalloc<CCitySimulation>(&m, minute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, 3); ORoot()->Add(s);
- CAreaSways w; w.Init(&m.mcGrid, &t, "SiberCity/Pictures"); CAreaChanges c; c.Init(&m.mcGrid, &t, &m.mcRooms); CAreaDoors d; d.Init(&t); CAreaMovers mv; mv.Init(&m.mcGrid, &t, "SiberCity/Pictures"); CCityAir air; air.Init(&m.mcGrid, false); CCitySmoke sm; sm.Init(&m.mcGrid);
+ CAreaSways w; w.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CAreaChanges c; c.Init(m.GetGrid(), &t, m.GetRooms()); CAreaDoors d; d.Init(&t); CAreaMovers mv; mv.Init(m.GetGrid(), &t, "SiberCity/Pictures"); CCityAir air; air.Init(m.GetGrid(), false); CCitySmoke sm; sm.Init(m.GetGrid());
  for (int i = 0; i < from - 30; i++) s->Tick();
- Ptr<CCityArea> a = OTMalloc<CCityArea>(&m.mcGrid, &t, W, H, s->GetThreads()); ORoot()->Add(a); a->Choose(at, 41, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND); c.Find(a); d.Find(a); w.Find(a, s->GetThreads());
+ Ptr<CCityArea> a = OTMalloc<CCityArea>(m.GetGrid(), &t, W, H, s->GetThreads()); ORoot()->Add(a); a->Choose(at, 41, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND); c.Find(a); d.Find(a); w.Find(a, s->GetThreads());
  long long now = 0; int F = Lesser((len + 70) / 2, 170);
  for (int i = 0; i < F; i++) { for (int k = 0; k < 2; k++) { now += 50; s->Tick(); } air.MoveTo(now, a->GetMiddle(), s->GetTraffic()); mv.Find(a, &s, (int)(now / 50), &air, now); c.Choose(a, &s, (int)(now / 50)); d.Choose(a, &s, s->GetTicks()); w.Choose(a, &air, now, s->GetThreads()); mv.Blend(a, 1.0f); sm.Find(&a, &air, now, &mv, mv.GetFlames()); a->Draw(&sm); char q[500]; snprintf(q, 500, "%s-%04d.png", o, i); SavePNG(a->GetImage(), q); }
  } fflush(stdout); _exit(0); }

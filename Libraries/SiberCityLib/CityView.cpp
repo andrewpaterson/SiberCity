@@ -199,7 +199,7 @@ bool CCityView::ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool b
 		return false;
 	}
 	sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
-	iGround = pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT);
+	iGround = pcPeople->GetParts()->pcCity->GetGrid()->GetGroundHeight(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT);
 	iLevels = sPerson.bRaised ? (sPerson.sPlace.z / WALK_UNITS - iGround) / PATTERN_SIZE + 1 : 0;
 	if (iLevels > 1)
 	{
@@ -260,7 +260,7 @@ void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, S
 		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
 		return;
 	}
-	ShowStorey(iStorey, pcSimulation->GetBehaviour()->GetParts()->pcCity->mcGrid.GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT));
+	ShowStorey(iStorey, pcSimulation->GetBehaviour()->GetParts()->pcCity->GetGrid()->GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT));
 	GoToPoint(pArea, GetFineMiddle(sFine, pcSimulation->GetWays()->GetFloorHeight(sFine, iStorey)));
 }
 

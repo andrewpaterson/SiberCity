@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "Carriers.h"
 #include "ServiceHours.h"
-#include "CityMaker.h"
+#include "City.h"
 #include "CityRides.h"
 #include "GroundMaker.h"
 #include "LineBuilder.h"
@@ -88,7 +88,7 @@ void CCityRides::Kill(void)
 // All of them outlive it.  Where there are no buses or trains it knows of no way to anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway)
+void CCityRides::Make(CCity* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway)
 {
 	size	ui;
 	uint8	uiNone;
@@ -99,12 +99,12 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 	{
 		return;
 	}
-	mpcLayout = &pcCity->mcLayout;
+	mpcLayout = pcCity->GetLayout();
 	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;
 	mpcRailway = pcRailway;
 	muiBusLines = (uint16)pcTraffic->GetRounds()->NumLines();
-	msSize.Init(pcCity->mcLayout.GetWidth(), pcCity->mcLayout.GetDepth());
+	msSize.Init(pcCity->GetLayout()->GetWidth(), pcCity->GetLayout()->GetDepth());
 	uiNone = 0;
 	for (ui = 0; ui < pcTraffic->NumVehicles() + pcRailway->NumTrains(); ui++)
 	{
@@ -122,15 +122,15 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::AddStops(CCityMaker* pcCity)
+void CCityRides::AddStops(CCity* pcCity)
 {
 	SCityBusStop*	psBusStop;
 	SRideStop*		psStop;
 	size			ui;
 
-	for (ui = 0; ui < pcCity->mcBuses.NumStops(); ui++)
+	for (ui = 0; ui < pcCity->GetBuses()->NumStops(); ui++)
 	{
-		psBusStop = pcCity->mcBuses.GetStop(ui);
+		psBusStop = pcCity->GetBuses()->GetStop(ui);
 		psStop = masStops.Add();
 		memset(psStop, 0, sizeof(SRideStop));
 		psStop->asFeet[0].Init(psBusStop->uiX, psBusStop->uiY);

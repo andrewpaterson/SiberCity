@@ -288,7 +288,7 @@ void CBelongingsCard::FindDoors(CCityBehaviour* pcPeople)
 		sDoor.uiUnit = *auiUnits.Get(ui);
 		sDoor.eKnown = pcPeople->GetKnownDoor(uiWho, sDoor.uiUnit);
 		sDoor.uiCode = pcPeople->GetCodes()->GetCode(sDoor.uiUnit);
-		sDoor.szPlace = GetUnitPhrase(pcPeople->GetParts()->pcCity->mcRooms.GetHome(sDoor.uiUnit)->uiKind);
+		sDoor.szPlace = GetUnitPhrase(pcPeople->GetParts()->pcCity->GetRooms()->GetHome(sDoor.uiUnit)->uiKind);
 		sDoor.szHow = GetHowPhrase(sDoor.eKnown, bSchool);
 		sDoor.uiWhose = FindWhose(pcPeople, sDoor.uiUnit, sDoor.eKnown);
 		asDoors.Add(&sDoor);

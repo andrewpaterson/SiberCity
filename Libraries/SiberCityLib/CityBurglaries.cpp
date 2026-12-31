@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
-#include "CityMaker.h"
+#include "City.h"
 
 
 #define BURGLE_LUCK			128		//How much of which home it is is chance.
@@ -135,7 +135,7 @@ bool CCityBehaviour::HasOwnDoor(uint16 uiUnit)
 	uint16		uiDoor;
 	size		ui;
 
-	psHome = msParts.pcCity->mcRooms.GetHome(uiUnit);
+	psHome = msParts.pcCity->GetRooms()->GetHome(uiUnit);
 	uiDoor = msParts.pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
 	if (uiDoor == CITY_NONE)
 	{
@@ -144,7 +144,7 @@ bool CCityBehaviour::HasOwnDoor(uint16 uiUnit)
 	//Those of one lot are together.
 	for (ui = uiUnit; ui > 0; ui--)
 	{
-		psOther = msParts.pcCity->mcRooms.GetHome(ui - 1);
+		psOther = msParts.pcCity->GetRooms()->GetHome(ui - 1);
 		if (psOther->uiLot != psHome->uiLot)
 		{
 			break;
@@ -154,9 +154,9 @@ bool CCityBehaviour::HasOwnDoor(uint16 uiUnit)
 			return false;
 		}
 	}
-	for (ui = (size)uiUnit + 1; ui < msParts.pcCity->mcRooms.NumHomes(); ui++)
+	for (ui = (size)uiUnit + 1; ui < msParts.pcCity->GetRooms()->NumHomes(); ui++)
 	{
-		psOther = msParts.pcCity->mcRooms.GetHome(ui);
+		psOther = msParts.pcCity->GetRooms()->GetHome(ui);
 		if (psOther->uiLot != psHome->uiLot)
 		{
 			break;
@@ -234,7 +234,7 @@ SPlace CCityBehaviour::GetOutsideOf(uint16 uiArea)
 	uint16		uiDoor;
 
 	uiUnit = GetArea(uiArea)->uiHome;
-	uiDoor = (uiUnit != CITY_NONE) ? msParts.pcWays->GetRoomWay(msParts.pcCity->mcRooms.GetHome(uiUnit)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
+	uiDoor = (uiUnit != CITY_NONE) ? msParts.pcWays->GetRoomWay(msParts.pcCity->GetRooms()->GetHome(uiUnit)->uiFirstRoom)->uiDoor : (uint16)CITY_NONE;
 	if (uiDoor != CITY_NONE)
 	{
 		return MakeCellPlace(msParts.pcWays->GetDoor(uiDoor)->sOutside);

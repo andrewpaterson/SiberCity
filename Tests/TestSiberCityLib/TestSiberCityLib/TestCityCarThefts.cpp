@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -153,7 +154,7 @@ static bool PassCarTheft(Ptr<CCitySimulation> pSimulation, bool bSeen, STestCars
 // household that a car belongs to doesn't change.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarThefts(CCityMaker* pcMaker)
+static void TestCarThefts(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -164,7 +165,7 @@ static void TestCarThefts(CCityMaker* pcMaker)
 	int32					iFetched;		//Minutes of somebody's fetching one.
 	uint16					uiWho;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, (size)TEST_CARS_PEOPLE, (size)TEST_CARS_VEHICLES, TEST_CARS_THREADS);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 19 * 60, (size)TEST_CARS_PEOPLE, (size)TEST_CARS_VEHICLES, TEST_CARS_THREADS);
 	pcPeople = pSimulation->GetBehaviour();
 	memset(&sSeen, 0, sizeof(STestCars));
 	for (i = 0; (i < TEST_CARS) && PassCarTheft(pSimulation, (i & 1) != 0, &sSeen); i++)
@@ -209,16 +210,16 @@ static void TestCarThefts(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCarThefts(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	cMaker.Init();
-	cMaker.Make(3, TEST_CARS_TOWN, TEST_CARS_TOWN);		//One where the police go after 11.  In eight towns it's from none to that.
-	TestCarThefts(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 3, TEST_CARS_TOWN, TEST_CARS_TOWN);		//One where the police go after 11.  In eight towns it's from none to that.
+	TestCarThefts(&cCity);
+	cCity.Kill();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

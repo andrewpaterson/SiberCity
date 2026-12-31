@@ -1,6 +1,7 @@
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
@@ -192,7 +193,7 @@ static int32 CountAtFront(CCityBehaviour* pcPeople, SFamily* psFamily)
 // A small city has one of each kind, and each still has its people and its leader some days later.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestSmallCity(CCityMaker* pcMaker)
+static void TestSmallCity(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -206,7 +207,7 @@ static void TestSmallCity(CCityMaker* pcMaker)
 	int32					iTogether;
 	int32					iAtFront;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, GANGS_TEST_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, GANGS_TEST_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	AssertInt(3, (int)pcPeople->NumGangs());
 	AssertInt(1, (int)pcPeople->GetFamilies()->NumFamilies());
@@ -268,15 +269,15 @@ static void TestSmallCity(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityGangs(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 192);
-	TestSmallCity(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 192);
+	TestSmallCity(&cCity);
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();

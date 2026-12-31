@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/AreaSways.h"
+#include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
 
@@ -47,7 +48,7 @@ public:
 class CPlantFixture
 {
 public:
-	CCityMaker		mcMaker;
+	CCity			mcCity;
 	CPictureStore	mcStore;
 	CSwayView		mcView;
 	CDepthPicture	mcDepths;
@@ -86,9 +87,9 @@ SFloat32Vec2 CLateWind::GetWind(SInt32Vec3 sPlace, int64 iMilliseconds) { return
 //////////////////////////////////////////////////////////////////////////
 void CPlantFixture::Init(void)
 {
-	mcMaker.Init();
-	mcMaker.Make(1, PLANTS_CITY, PLANTS_CITY, CITY_RELIEF);
-	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, TEST_PICTURES);
+	mcCity.Init();
+	MakeCity(&mcCity, 1, PLANTS_CITY, PLANTS_CITY, CITY_RELIEF);
+	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), TEST_PICTURES);
 }
 
 
@@ -99,7 +100,7 @@ void CPlantFixture::Init(void)
 void CPlantFixture::Kill(void)
 {
 	mcStore.Kill();
-	mcMaker.Kill();
+	mcCity.Kill();
 }
 
 
@@ -114,7 +115,7 @@ void CPlantFixture::Cut(const SSmallPlant* psPlant, uint8 uiTurn)
 
 	uiPicture = mcStore.GetPropPictures()->Find(psPlant->uiProp, uiTurn);
 	mpsPicture = mcStore.GetPropPictures()->Get(uiPicture);
-	msHome = mcMaker.mcGrid.GetPropTable()->Get(psPlant->uiProp)->asHomes[uiTurn];
+	msHome = mcCity.GetGrid()->GetPropTable()->Get(psPlant->uiProp)->asHomes[uiTurn];
 	mcDepths.Init();
 	mcStore.GetPropPictures()->DrawDepths(&mcDepths, uiPicture);
 	cCutter.Cut(&mcView, psPlant, mpsPicture, &mcDepths, msHome);
@@ -721,10 +722,10 @@ static void TestPlantArea(CPlantFixture* pcFixture)
 	size				uiOther;
 	int32				iWeeds;
 
-	sMiddle = FindWeeds(&pcFixture->mcMaker.mcGrid);
-	pArea = OTMalloc<CCityArea>(&pcFixture->mcMaker.mcGrid, &pcFixture->mcStore, PLANTS_AREA_WIDE, PLANTS_AREA_HIGH);
+	sMiddle = FindWeeds(pcFixture->mcCity.GetGrid());
+	pArea = OTMalloc<CCityArea>(pcFixture->mcCity.GetGrid(), &pcFixture->mcStore, PLANTS_AREA_WIDE, PLANTS_AREA_HIGH);
 	pArea->Choose(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	cSways.Init(&pcFixture->mcMaker.mcGrid, &pcFixture->mcStore, TEST_PICTURES);
+	cSways.Init(pcFixture->mcCity.GetGrid(), &pcFixture->mcStore, TEST_PICTURES);
 	cSways.Find(pArea, NULL);
 	uiSways = cSways.NumSways();
 	iWeeds = 0;

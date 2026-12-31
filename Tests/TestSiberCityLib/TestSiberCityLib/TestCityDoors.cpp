@@ -42,7 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Every home but a shack or a squat has a code.  Changing one gives another, and whoever was told the old one doesn't know it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorCodes(CCityMaker* pcMaker)
+static void TestDoorCodes(CCity* pcCity)
 {
 	CDoorCodes	cCodes;
 	SCityHome*	psHome;
@@ -55,15 +55,15 @@ static void TestDoorCodes(CCityMaker* pcMaker)
 
 	cCodes.Init();
 	AssertInt(DOOR_NO_LOCK, cCodes.GetCode(3));
-	cCodes.Make(&pcMaker->mcRooms, 7);
-	AssertSize(pcMaker->mcRooms.NumHomes(), cCodes.NumUnits());
+	cCodes.Make(pcCity->GetRooms(), 7);
+	AssertSize(pcCity->GetRooms()->NumHomes(), cCodes.NumUnits());
 	uiUnit = CITY_NONE;
 	uiOther = CITY_NONE;
 	iLocks = 0;
 	iWrong = 0;
 	for (ui = 0; ui < cCodes.NumUnits(); ui++)
 	{
-		psHome = pcMaker->mcRooms.GetHome(ui);
+		psHome = pcCity->GetRooms()->GetHome(ui);
 		iWrong += (((psHome->uiKind == HK_Shack) || (psHome->uiKind == HK_Squat) || (psHome->uiKind == HK_Police)) && cCodes.HasLock(ui)) ? 1 : 0;
 		iWrong += (((psHome->uiKind == HK_FamilyFlat) || (psHome->uiKind == HK_Pods) || (psHome->uiKind == HK_Firm)) && !cCodes.HasLock(ui)) ? 1 : 0;
 		iWrong += (cCodes.GetCode(ui) > DOOR_CODES) ? 1 : 0;
@@ -132,7 +132,7 @@ static int32 CountShut(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea)
 // to the toilet they use.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorsShared(CCityMaker* pcMaker)
+static void TestDoorsShared(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -143,7 +143,7 @@ static void TestDoorsShared(CCityMaker* pcMaker)
 	int32					iServing;
 	int32					iShut;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, DOORS_FROM, DOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	iSharing = 0;
 	iServing = 0;
@@ -175,7 +175,7 @@ static void TestDoorsShared(CCityMaker* pcMaker)
 // that they know and a friend who knew the old one doesn't.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorsKnown(CCityMaker* pcMaker)
+static void TestDoorsKnown(CCity* pcCity)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -191,7 +191,7 @@ static void TestDoorsKnown(CCityMaker* pcMaker)
 	int32					iStrangers;
 	int32					iKnown;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, DOORS_FROM, DOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcCodes = pcPeople->GetCodes();
 	iHomes = 0;
@@ -253,7 +253,7 @@ static void TestDoorsKnown(CCityMaker* pcMaker)
 // went away to piGoneAway.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, int32* piGoneAway)
+static int32 TestDoorsKnocked(CCity* pcCity, int32 iFrom, int32* piGoneAway)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -273,10 +273,10 @@ static int32 TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, int32* piGoneAwa
 	int32					iHeldMost;
 	int32					iTimesMost;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iFrom, DOORS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, iFrom, DOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	ShowWholeCity(pcPeople, pcMaker);
+	ShowWholeCity(pcPeople, pcCity);
 	InitFilled(&auiAt, pcPeople->NumWhos(), (uint16)CITY_NONE);
 	InitFilled(&auiHeld, pcPeople->NumWhos(), (uint16)0);
 	InitFilled(&auiTimes, pcPeople->NumWhos(), (uint16)0);
@@ -343,7 +343,7 @@ static int32 TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, int32* piGoneAwa
 //////////////////////////////////////////////////////////////////////////
 void TestCityDoors(void)
 {
-	CCityMaker	cMaker;
+	CCity		cCity;
 	int32		iKnocks;
 	int32		iGoneAway;
 	int32		i;
@@ -351,34 +351,34 @@ void TestCityDoors(void)
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	TestDoorCodes(&cMaker);
-	TestDoorsKnown(&cMaker);
-	cMaker.Kill();
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	TestDoorCodes(&cCity);
+	TestDoorsKnown(&cCity);
+	cCity.Kill();
 
-	cMaker.Init();
-	cMaker.Make(5, 192, 160);		//Late enough that some find nobody up.
+	cCity.Init();
+	MakeCity(&cCity, 5, 192, 160);		//Late enough that some find nobody up.
 	iKnocks = 0;
 	iGoneAway = 0;
 	for (i = 0; (i < DOORS_EVENINGS) && (iGoneAway == 0); i++)		//Few knock in one, and in most of them all are let in.
 	{
-		iKnocks += TestDoorsKnocked(&cMaker, 19 * 60 + 15 + i * 6, &iGoneAway);
+		iKnocks += TestDoorsKnocked(&cCity, 19 * 60 + 15 + i * 6, &iGoneAway);
 	}
 	AssertTrue(iKnocks > 5);
 	AssertTrue(iGoneAway > 0);
-	cMaker.Kill();
+	cCity.Kill();
 
-	cMaker.Init();
-	cMaker.Make(8, 192, 160);		//Where hundreds live in dormitories.
-	TestDoorsShared(&cMaker);
+	cCity.Init();
+	MakeCity(&cCity, 8, 192, 160);		//Where hundreds live in dormitories.
+	TestDoorsShared(&cCity);
 	iKnocks = 0;
 	for (i = 0; (i < DOORS_EVENINGS) && (iKnocks <= 5); i++)		//From 4 to 15 do in one.
 	{
-		iKnocks += TestDoorsKnocked(&cMaker, DOORS_FROM + i * 6, &iGoneAway);
+		iKnocks += TestDoorsKnocked(&cCity, DOORS_FROM + i * 6, &iGoneAway);
 	}
 	AssertTrue(iKnocks > 5);
-	cMaker.Kill();
+	cCity.Kill();
 
 	ObjectsKill(false);
 	TestStatistics();
