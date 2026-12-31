@@ -533,6 +533,7 @@ void InitTestCity(STestCity* psCity, uint32 uiSeed, int32 iWidth, int32 iDepth)
 	psCity->cCity.Init();
 	MakeCity(&psCity->cCity, uiSeed, iWidth, iDepth);
 	AssertTrue(psCity->cCity.GetMade()->bRoadsGood);
+	AssertTrue(psCity->cCity.GetMade()->bNumbersFit);
 	InitTestPaths(&psCity->cPaths, &psCity->cCity);
 	psCity->cWays.Init();
 	psCity->cWays.Make(psCity->cCity.GetGrid(), psCity->cCity.GetRooms(), &psCity->cPaths);

@@ -33,6 +33,7 @@ void CCity::Init(void)
 	muiSeed = 0;
 	miRelief = 0;
 	memset(&msMade, 0, sizeof(SCityMade));
+	msMade.bNumbersFit = true;
 	msMade.bRoadsGood = true;
 }
 

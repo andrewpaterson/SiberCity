@@ -176,7 +176,7 @@ static void AddRegionSections(SCityFileParts* psParts, uint16 uiIndex, uint16 ui
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static uint16 AddClassBlock(SClassBlock* psBlock, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks)
+static uint16 AddClassBlock(SCityFileParts* psParts, SClassBlock* psBlock, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks)
 {
 	uint16*	puiBlock;
 	bool	bAdded;
@@ -184,7 +184,7 @@ static uint16 AddClassBlock(SClassBlock* psBlock, CArrayTemplate<SClassBlock>* p
 	puiBlock = pcBlocks->FindOrAdd(psBlock, &bAdded);
 	if (bAdded)
 	{
-		*puiBlock = (uint16)pasBlocks->NumElements();
+		*puiBlock = (uint16)(Narrow16(psParts, pasBlocks->NumElements() + 1) - 1);	//The last number's for none.
 		pasBlocks->Add(psBlock);
 	}
 	return *puiBlock;
@@ -219,7 +219,7 @@ static void AddPropKinds(SCityFileParts* psParts, CPropTable* pcProps, CArrayTem
 			if (iLevel < psShape->iLevels)
 			{
 				MakeClassBlock(&psShape->asCells[iLevel], &sBlock);
-				psKind->auiClassBlocks[iLevel] = AddClassBlock(&sBlock, pasBlocks, pcBlocks);
+				psKind->auiClassBlocks[iLevel] = AddClassBlock(psParts, &sBlock, pasBlocks, pcBlocks);
 			}
 		}
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
@@ -272,7 +272,7 @@ static void AddPatterns(SCityFileParts* psParts, CCity* pcCity)
 		else
 		{
 			MakeClassBlock(psFine, &sBlock);
-			psPattern->uiClassBlock = AddClassBlock(&sBlock, &asBlocks, &cBlocks);
+			psPattern->uiClassBlock = AddClassBlock(psParts, &sBlock, &asBlocks, &cBlocks);
 		}
 
 		psPattern->uiLean = pcCity->GetPatterns()->GetLean((uint16)ui);
@@ -437,10 +437,10 @@ static void MakeHeader(SCityFileParts* psParts, CCity* pcCity)
 	psHeader->uiMagic = CITY_FILE_MAGIC;
 	psHeader->uiVersion = CITY_FILE_VERSION;
 	psHeader->uiSeed = pcCity->GetSeed();
-	psHeader->uiWidth = (uint16)pcCity->GetGrid()->GetWidth();
-	psHeader->uiDepth = (uint16)pcCity->GetGrid()->GetDepth();
-	psHeader->uiRegionsAcross = (uint16)pcCity->GetGrid()->GetRegionCounts().x;
-	psHeader->uiRegionsDown = (uint16)pcCity->GetGrid()->GetRegionCounts().y;
+	psHeader->uiWidth = Narrow16(psParts, (size)pcCity->GetGrid()->GetWidth());
+	psHeader->uiDepth = Narrow16(psParts, (size)pcCity->GetGrid()->GetDepth());
+	psHeader->uiRegionsAcross = Narrow16(psParts, (size)pcCity->GetGrid()->GetRegionCounts().x);
+	psHeader->uiRegionsDown = Narrow16(psParts, (size)pcCity->GetGrid()->GetRegionCounts().y);
 	psHeader->uiLevels = (uint8)iLevels;
 }
 
@@ -462,7 +462,7 @@ bool WriteCity(CCity* pcCity, CCityBehaviour* pcPeople, const char* szFileName)
 
 	sParts.asSections.Init();
 	sParts.auiItems.Init();
-	sParts.bFits = true;
+	sParts.bFits = pcCity->GetMade()->bNumbersFit;
 	MakeHeader(&sParts, pcCity);
 	if (pcPeople != NULL)
 	{

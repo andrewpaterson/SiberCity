@@ -18,6 +18,8 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/Logger.h"
+#include "BaseLib/LogString.h"
 #include "BuildingCrossings.h"
 #include "BuildingFittings.h"
 #include "BuildingPlanner.h"
@@ -43,6 +45,39 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KINDS_WIDTH			16
 #define KINDS_LOT_DEPTH		14
 #define KINDS_DEPTH			(KINDS_LOT_DEPTH * 2 + 8)	//With a street between two lots, and an alley.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's numbered in 16 bits, the last of which is for none.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsNumbered(size uiNum, const char* szWhat)
+{
+	if (uiNum <= CITY_NONE)
+	{
+		return true;
+	}
+	return gcLogger.Error2(__METHOD__, " There are ", SizeToString(uiNum), " ", szWhat, " in the city, more than their numbers hold.", NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of them are looked at, so that it's told of each.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool AreAllNumbered(CCity* pcCity)
+{
+	bool	bFit;
+
+	bFit = IsNumbered(pcCity->GetLayout()->GetLots()->NumElements(), "lots");
+	bFit = IsNumbered(pcCity->GetLayout()->GetRoads()->NumElements(), "roads") && bFit;
+	bFit = IsNumbered(pcCity->GetRooms()->NumRooms(), "rooms") && bFit;
+	bFit = IsNumbered(pcCity->GetRooms()->NumHomes(), "homes") && bFit;
+	bFit = IsNumbered(pcCity->GetRooms()->NumCores(), "cores") && bFit;
+	return IsNumbered(pcCity->GetPatterns()->NumPatterns(), "patterns") && bFit;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -160,6 +195,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	FindParkingPlaces(pcCity->GetLayout(), pcCity->GetGrid(), &asBays);
 	asBays.Kill();
 	pcCity->GetPictures()->Gather(pcCity->GetGrid());
+	psMade->bNumbersFit = AreAllNumbered(pcCity);
 }
 
 

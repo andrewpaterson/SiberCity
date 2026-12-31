@@ -38,6 +38,7 @@ struct SCityMade
 	size	uiCrossingsBlocked;		//Parts of walkways and bridges that something was in the way of.
 	size	uiServiceVehicles;		//The city's own, parked where they belong.
 	size	uiRoomsCutOff;			//Homes, and rooms that are everybody's, that can't be got to.
+	bool	bNumbersFit;			//False if there's more of something in it than its number can tell apart, so that some have another's.
 	bool	bRoadsGood;				//False if the roads can't be told as nodes and edges, which the traffic and the buses go by.
 };
 
