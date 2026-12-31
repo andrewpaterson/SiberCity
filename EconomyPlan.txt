@@ -1,6 +1,6 @@
-Status: all five steps are built and measured; the fifth, moving nearer to work, is on the branch economy; not run on Windows yet
+Status: all five steps are built and measured; not run on Windows yet
 Next: nothing
-Waiting on the user: whether step 5 goes on main and master
+Waiting on the user: nothing
 
 SiberCity Economy Plan
 ======================
