@@ -41,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 static bool IsSittingPose(EPersonPose ePose)
 {
-	return (ePose == PO_SittingForward) || (ePose == PO_SittingTypingRight) || (ePose == PO_SittingTypingLeft);
+	return ((ePose >= PO_Sitting) && (ePose <= PO_SittingReaching)) || (ePose == PO_SittingTypingRight) || (ePose == PO_SittingTypingLeft);
 }
 
 
@@ -82,6 +82,8 @@ void TestEveryMovement(void)
 	AssertString("none", GetWorkMovementName(WV_None));
 	AssertString("typing", GetWorkMovementName(WV_Typing));
 	AssertString("tending", GetWorkMovementName(WV_Tending));
+	AssertString("eating", GetWorkMovementName(WV_Eating));
+	AssertString("playing", GetWorkMovementName(WV_Playing));
 }
 
 
@@ -213,6 +215,41 @@ static int32 CountUnlike(CColourPicture* pcOne, CColourPicture* pcOther, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A plate's where it is on the table all through a mouthful.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPlateOnTable(void)
+{
+	static const EPersonPose	aePoses[] = {PO_SittingReaching, PO_SittingToHead};
+	CPeoplePictures				cPeople;
+	SPersonWear					sWear;
+	SPersonJoint				sPlate;
+	SPersonJoint				sHands;
+	uint32						uiPerson;
+	uint8						uiFacing;
+
+	cPeople.Init(TEST_WORK_PICTURES);
+	for (uiPerson = 0; uiPerson < 8; uiPerson++)
+	{
+		MakePersonWear(&sWear, uiPerson, (uiPerson < 6) ? AG_Grown : AG_Child, (uiPerson & 1) != 0);
+		DressPerson(&sWear, uiPerson, (uiPerson < 6) ? AG_Grown : AG_Child, PDR_Street);
+		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+		{
+			sPlate = cPeople.Draw(&sWear, PO_SittingForward, uiFacing, 0, TH_Meal)->sHands;
+			for (EPersonPose ePose : aePoses)
+			{
+				sHands = cPeople.Draw(&sWear, ePose, uiFacing, 0, TH_Meal)->sHands;
+				AssertInt(sPlate.iX, sHands.iX);
+				AssertInt(sPlate.iY, sHands.iY);
+			}
+		}
+	}
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A welder's mask is over their face before the torch is lit, and its arc lights them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -273,6 +310,7 @@ void TestWorkMovements(void)
 	TestThingsInHands();
 	TestHandsAtWork();
 	TestWelding();
+	TestPlateOnTable();
 
 	ObjectsKill(false);
 	TestStatistics();

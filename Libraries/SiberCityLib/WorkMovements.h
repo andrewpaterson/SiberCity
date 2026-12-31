@@ -24,12 +24,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonThings.h"
 
 
-//What somebody does with their hands for as long as they work, whatever it is that's in front of them.  Everybody who's painted
-//has the poses for all of them.
+//What somebody does with their hands for as long as they work, eat or play, whatever it is that's in front of them.  Everybody
+//who's painted has the poses for all of them.
 enum EWorkMovement
 {
 	WV_None,
-	WV_Typing,			//The only one that's done sitting.
+	WV_Typing,			//The only one of the work that's done sitting.
 	WV_Serving,			//Something handed over a counter, and then the next.
 	WV_ServingDrinks,
 	WV_Cooking,
@@ -41,6 +41,9 @@ enum EWorkMovement
 	WV_Wiping,
 	WV_Stacking,		//A parcel up onto a shelf, and then the next.
 	WV_Tending,			//Bent over somebody who's lying or sitting, or over what grows.
+
+	WV_Eating,			//Not work, from here on.  Sitting, and what they eat is what they carry already.
+	WV_Playing,			//Children, on the floor or on the ground.
 
 	WV_Max,
 };

@@ -855,6 +855,42 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A mouthful now and then of whatever they eat, which they've in front of them already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::ShowMeal(uint16 uiWho, SPersonShown* psDest)
+{
+	switch (mpcPeople->GetTaskOf(uiWho))
+	{
+	case PTA_EatAtHome:
+	case PTA_EatOut:
+	case PTA_EatAtStall:
+	case PTA_EatSent:
+	case PTA_EatLunch:
+	case PTA_JoinMeal:
+	case PTA_PrisonEat:
+		psDest->ePose = GetWorkMoment(WV_Eating, uiWho, mpcPeople->GetTicks()).ePose;
+		break;
+
+	default:
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A child who's down on the floor or the ground with something, indoors or out.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsAtPlay(uint16 uiWho, const STaskStep* psStep)
+{
+	return (psStep != NULL) && (psStep->uiAct == TA_Do) && ((mpcPeople->GetTaskOf(uiWho) == PTA_PlayOnFloor) || (mpcPeople->GetTaskOf(uiWho) == PTA_PlayOutside));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What they do with their hands at their work, unless they're talking, have nobody to serve or have something of their own in
 // their hands.  False if there's nothing to be seen of it.
 //
@@ -958,9 +994,17 @@ void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPe
 	psDest->uiFacing = psSpot->uiBodyFacing;
 	psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
 	psDest->bInside = (psSpot->uiProp == PR_SleepingPods) || (psSpot->uiProp == PR_AlleyToilet);
-	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting) && ShowTalk(uiWho, &uiPose, psDest))
+	if (psDest->bBaby || ((uiPose & CREATURE_LEGS) != CPO_Sitting))
+	{
+		return;
+	}
+	if (ShowTalk(uiWho, &uiPose, psDest))
 	{
 		psDest->ePose = GetPoseOf(uiPose);
+	}
+	else if (uiPose == PERSON_POSE(CPO_Sitting, PAR_ToHead))
+	{
+		ShowMeal(uiWho, psDest);
 	}
 }
 
@@ -1006,6 +1050,7 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 	SInt32Vec2	sFine;
 	uint32		uiSpot;
 	bool		bAtSpot;
+	bool		bTalks;
 
 	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting))
 	{
@@ -1030,11 +1075,16 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 	{
 		ShowStanding(uiWho, psStep, bAtSpot, &uiPose, psDest);
 	}
-	if (!ShowTalk(uiWho, &uiPose, psDest))
+	bTalks = ShowTalk(uiWho, &uiPose, psDest);
+	if (!bTalks)
 	{
 		FaceThem(uiWho, &psDest->uiFacing);
 	}
 	psDest->ePose = GetPoseOf(uiPose);
+	if (!bTalks && IsAtPlay(uiWho, psStep) && (psDest->eCarried == TH_None))
+	{
+		psDest->ePose = GetWorkMoment(WV_Playing, uiWho, mpcPeople->GetTicks()).ePose;
+	}
 	ShowWork(uiWho, psStep, psDest);
 }
 

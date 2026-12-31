@@ -69,7 +69,9 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 68 Legs 45 degrees out at work **[guess]**: the work frames use older legs than the mended standing frame. Lend the standing legs to standing work poses; repaint the worst seated ones. Your answer: it is the standing workers; the seated legs stay.
   Built 2026-12-31: everybody has the legs that they stand on in every pose that's on their feet (`StandToWork`), so a worker's feet don't move as they begin and end. A hand that hung by a gang man's hip from no arm is gone. The seated legs are as they were.
 - 26 Eating, seated **[new]**: one still picture now. A movement of plate forward, reach, hand to mouth, from poses that exist; the plate stays on the table between mouthfuls.
+  Built 2026-12-31: whoever eats sitting down bends to the plate, takes some and lifts it to their mouth, each at their own time, wherever a seated meal is eaten. The plate stays on the table. Food from a stall and drinks in a bar aren't lifted yet.
 - 5 Children playing **[new]**: one still crouch now. A play movement from four existing poses, shown for both play tasks.
+  Built 2026-12-31: children at play crouch, push their toy along, jump up with their hands in the air and reach, on the floor at home and outside. They were one still picture.
 
 ## Stage 4: buildings and street pictures
 - 34 Street lights face the wrong way **[sure]**: design 2 of 3 is modelled leaning over the pavement. Turn it to the road.

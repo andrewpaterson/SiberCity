@@ -138,6 +138,24 @@ static const SWorkStep	gasTending[] =
 };
 
 
+//They look at what's in front of them, take some of it and put it in their mouth, three times and not quite alike.
+static const SWorkStep	gasEating[] =
+{
+	{PO_SittingForward, TH_None, 26}, {PO_SittingReaching, TH_None, 6}, {PO_SittingToHead, TH_None, 12},
+	{PO_SittingForward, TH_None, 34}, {PO_SittingReaching, TH_None, 5}, {PO_SittingToHead, TH_None, 14},
+	{PO_SittingForward, TH_None, 18}, {PO_SittingReaching, TH_None, 7}, {PO_SittingToHead, TH_None, 11},
+};
+
+
+//Something small's moved about on the ground, and then they're up with their arms in the air as it wins.
+static const SWorkStep	gasPlaying[] =
+{
+	{PO_CrouchingForward, TH_None, 16}, {PO_CrouchingReaching, TH_None, 9}, {PO_CrouchingForward, TH_None, 6}, {PO_CrouchingReaching, TH_None, 14}, {PO_CrouchingForward, TH_None, 24},
+	{PO_CrouchingReaching, TH_None, 5}, {PO_CrouchingForward, TH_None, 5}, {PO_CrouchingReaching, TH_None, 11}, {PO_StandingHandsUp, TH_None, 9}, {PO_StandingReaching, TH_None, 5},
+	{PO_StandingHandsUp, TH_None, 8}, {PO_StandingReaching, TH_None, 12},
+};
+
+
 #define WORK_STEPS(x)	x, (uint8)(sizeof(x) / sizeof(SWorkStep))
 
 
@@ -157,6 +175,8 @@ static const SWorkSteps	gasWorkMovements[WV_Max] =
 	{"wiping", WORK_STEPS(gasWiping)},
 	{"stacking", WORK_STEPS(gasStacking)},
 	{"tending", WORK_STEPS(gasTending)},
+	{"eating", WORK_STEPS(gasEating)},
+	{"playing", WORK_STEPS(gasPlaying)},
 };
 
 
@@ -165,7 +185,7 @@ static const SWorkSteps	gasWorkMovements[WV_Max] =
 //
 //////////////////////////////////////////////////////////////////////////
 const char* GetWorkMovementName(EWorkMovement eMovement) { return gasWorkMovements[eMovement].szName; }
-bool IsWorkSitting(EWorkMovement eMovement) { return eMovement == WV_Typing; }
+bool IsWorkSitting(EWorkMovement eMovement) { return (eMovement == WV_Typing) || (eMovement == WV_Eating); }
 
 
 //////////////////////////////////////////////////////////////////////////

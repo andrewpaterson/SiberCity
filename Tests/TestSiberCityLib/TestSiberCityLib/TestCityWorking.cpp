@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CityMaker.h"
@@ -38,6 +39,34 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In which poses those who eat sitting down and those who play on the ground are seen, while nobody talks to them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CountAtLeisure(CCityBehaviour* pcPeople, uint16 uiWho, int32* aiEating, int32* aiPlaying)
+{
+	const STaskStep*	psStep;
+	SPersonShown		sShown;
+	uint16				uiTask;
+
+	uiTask = pcPeople->GetTaskOf(uiWho);
+	psStep = pcPeople->GetSteps()->GetStep(uiWho);
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || (pcPeople->GetTalks()->Get(uiWho)->uiWith != BEHAVIOUR_NONE) || !pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
+	{
+		return;
+	}
+	if (sShown.bOn && ((uiTask == PTA_EatAtHome) || (uiTask == PTA_EatOut) || (uiTask == PTA_EatAtStall) || (uiTask == PTA_EatLunch)))
+	{
+		aiEating[sShown.ePose]++;
+	}
+	if ((uiTask == PTA_PlayOnFloor) || (uiTask == PTA_PlayOutside))
+	{
+		aiPlaying[sShown.ePose]++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // At so many times in a morning those who work are seen at it with their hands, and whoever's talking or has nobody to serve isn't.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -50,6 +79,8 @@ void TestCityWorking(void)
 	SPersonShown			sShown;
 	SWorkMoment				sMoment;
 	int32					aiSeen[WV_Max];
+	int32					aiEating[PO_Max];
+	int32					aiPlaying[PO_Max];
 	uint16					uiWho;
 	int32					iLook;
 	int32					iKinds;
@@ -69,6 +100,8 @@ void TestCityWorking(void)
 	{
 		aiSeen[i] = 0;
 	}
+	memset(aiEating, 0, sizeof(aiEating));
+	memset(aiPlaying, 0, sizeof(aiPlaying));
 	iWorking = 0;
 	iWrong = 0;
 	iIdle = 0;
@@ -78,6 +111,7 @@ void TestCityWorking(void)
 		TickMinutes(&pSimulation, 15);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
+			CountAtLeisure(pcPeople, uiWho, aiEating, aiPlaying);
 			psKind = pcPeople->GetWorkAtHand(uiWho);
 			if ((psKind == NULL) || (psKind->uiMovement == WV_None) || !pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
 			{
@@ -107,6 +141,11 @@ void TestCityWorking(void)
 		gcLogger.Info2(GetWorkMovementName((EWorkMovement)i), " ", IntToString(aiSeen[i]), NULL);
 	}
 	gcLogger.Info2(IntToString(iWorking), " seen at their work, ", IntToString(iIdle), " not at it just then", NULL);
+	gcLogger.Info2("Eating ", IntToString(aiEating[PO_SittingForward]), " looked at it, ", IntToString(aiEating[PO_SittingReaching]), " took some and ", IntToString(aiEating[PO_SittingToHead]), " had it in their mouths", NULL);
+	gcLogger.Info2("Playing ", IntToString(aiPlaying[PO_CrouchingForward] + aiPlaying[PO_CrouchingReaching]), " were down on the ground and ", IntToString(aiPlaying[PO_StandingHandsUp] + aiPlaying[PO_StandingReaching]), " were up", NULL);
+	AssertTrue((aiEating[PO_SittingForward] > aiEating[PO_SittingToHead]) && (aiEating[PO_SittingToHead] > 0) && (aiEating[PO_SittingReaching] > 0));
+	AssertTrue((aiPlaying[PO_CrouchingForward] > 0) && (aiPlaying[PO_CrouchingReaching] > 0) && (aiPlaying[PO_StandingHandsUp] + aiPlaying[PO_StandingReaching] > 0));
+	AssertInt(0, aiSeen[WV_Eating] + aiSeen[WV_Playing]);
 	AssertInt(0, iWrong);
 	AssertTrue(iKinds >= WORKING_KINDS);
 	AssertTrue(iWorking > iIdle * 3);
