@@ -30,62 +30,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DEPOT_CHANCE		30		//how many of 100 with as much are.
 #define DRAWING_CHANCE		45		//Of a factory's upper storey being offices.
 #define STATION_KINDS		3
-#define ARCH_WORKSHOPS		50		//Of 100 arches.  The rest are shops.
-#define ARCH_SHRINES		60
-#define ARCH_GARAGES		74
-
-
-//							What's behind.	Least.	Most.	Front.	Weight.	Toilets.
-static const SShopKind	gsArchWorkshop = {RK_Workshop,	RK_PartsStore,	1,	400,	75,	1,	false};
-static const SShopKind	gsArchShrine = {RK_Shrine,		RK_None,		1,	400,	100,	1,	false};
-static const SShopKind	gsArchGarage = {RK_Garage,		RK_None,		1,	400,	100,	1,	false};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Where things are made, kept and mended, and what the city runs itself.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CRoomPlanner::IsWorks(void)
-{
-	switch (mpsLot->eUse)
-	{
-	case LU_School:
-	case LU_Clinic:
-	case LU_Police:
-	case LU_Prison:
-	case LU_Factory:
-	case LU_Warehouse:
-	case LU_PowerStation:
-	case LU_Arch:
-		return true;
-	default:
-		return false;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How many game cells of the unit there are on a storey.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CRoomPlanner::CountStorey(int32 iStorey)
-{
-	int32	iCells;
-	int32	x;
-	int32	y;
-
-	iCells = 0;
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
-	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-		{
-			iCells += IsBuilt(x, y, iStorey) ? 1 : 0;
-		}
-	}
-	return iCells;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -102,18 +46,18 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 	int32						iCells;
 	bool						bEntry;
 
-	if (mpsLot->eUse == LU_Arch)
+	if (mcStorey.GetLot()->eUse == LU_Arch)
 	{
 		return SP_Shop;
 	}
-	iCells = CountStorey(iStorey);
+	iCells = mcStorey.CountBuilt(iStorey);
 	if ((iStorey > 0) && (iCells < LOFT_MOST))
 	{
 		return SP_Loft;
 	}
-	bEntry = (iStorey == 0) || ((iStorey == 1) && (CountStorey(0) < ENTRY_LEAST));
-	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_WorksPlan);
-	switch (mpsLot->eUse)
+	bEntry = (iStorey == 0) || ((iStorey == 1) && (mcStorey.CountBuilt(0) < ENTRY_LEAST));
+	iChance = GetChance(mcStorey.GetLot()->cRect.GetLeft(), mcStorey.GetLot()->cRect.GetTop(), CH_WorksPlan);
+	switch (mcStorey.GetLot()->eUse)
 	{
 	case LU_School:
 		return bEntry ? SP_SchoolGround : SP_School;
@@ -138,24 +82,3 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 	return ((iStorey > 1) || (iChance < DRAWING_CHANCE)) ? SP_Offices : SP_Assembly;
 }
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What an arch of the railway's is.  Those that aren't shops are here.
-//
-//////////////////////////////////////////////////////////////////////////
-const SShopKind* CRoomPlanner::PickArch(int32 iCells, int32 iDeep, int32 iStair)
-{
-	int32	iChance;
-
-	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Arch);
-	if (iChance < ARCH_WORKSHOPS)
-	{
-		return &gsArchWorkshop;
-	}
-	if (iChance < ARCH_GARAGES)
-	{
-		return (iChance < ARCH_SHRINES) ? &gsArchShrine : &gsArchGarage;
-	}
-	return PickShop(iCells, iDeep, iStair);
-}

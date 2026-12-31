@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "TableRows.h"
 #include "RoomPlanner.h"
+#include "ShopCutter.h"
 
 
 #define SHOP_STRIP_LEAST	2		//The least depth that shops are cut from along a passage.
@@ -31,6 +32,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_TOILET_LEAST	10		//That a room has for there to be toilets out of it.
 #define SHOP_FRONT_LEAST	2		//The least depth of a front, and of what's behind it.
 #define STACK_SHOP_CHANCE	22		//Of 100 of the slum's buildings.
+#define ARCH_WORKSHOPS		50		//Of 100 arches.  The rest are shops.
+#define ARCH_SHRINES		60
+#define ARCH_GARAGES		74
 
 
 //							What's behind.	Least.	Most.	Front.	Weight.	Toilets.
@@ -71,12 +75,41 @@ static const SShopKind	gsShowroom = {RK_Showroom,	RK_Office,	1,	400,	66,	1,	true
 static const SShopKind	gsScooterShop = {RK_ScooterShop,	RK_Stockroom,	1,	400,	75,	1,	true};
 
 
+//							What's behind.	Least.	Most.	Front.	Weight.	Toilets.
+static const SShopKind	gsArchWorkshop = {RK_Workshop,	RK_PartsStore,	1,	400,	75,	1,	false};
+static const SShopKind	gsArchShrine = {RK_Shrine,		RK_None,		1,	400,	100,	1,	false};
+static const SShopKind	gsArchGarage = {RK_Garage,		RK_None,		1,	400,	100,	1,	false};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The home that's a unit's whose front room is that.
+//
+//////////////////////////////////////////////////////////////////////////
+static EHomeKind GetFrontHome(uint8 uiRoom)
+{
+	switch (uiRoom)
+	{
+	case RK_Workshop:	return HK_Workshop;
+	case RK_Shrine:		return HK_Shrine;
+	case RK_Garage:		return HK_Depot;
+	default:			return HK_Shop;
+	}
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomPlanner::IsShops(void) { return (mePlan == SP_Shop) || (mePlan == SP_Arcade); }
+void CShopCutter::Init(CRoomPlanner* pcPlanner)
+{
+	mpcPlanner = pcPlanner;
+	mpcStorey = pcPlanner->GetStorey();
+	memset(maiShops, 0, sizeof(maiShops));
+	miStackShops = 0;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -84,7 +117,7 @@ bool CRoomPlanner::IsShops(void) { return (mePlan == SP_Shop) || (mePlan == SP_A
 // The kind there's most want of that would go in as many game cells, as deep as that, with a stair so far in.  A bank has to have a vault.
 //
 //////////////////////////////////////////////////////////////////////////
-const SShopKind* CRoomPlanner::PickShop(int32 iCells, int32 iDeep, int32 iStair)
+const SShopKind* CShopCutter::Pick(int32 iCells, int32 iDeep, int32 iStair)
 {
 	const SShopKind*	psKind;
 	int32				iBest;
@@ -97,12 +130,12 @@ const SShopKind* CRoomPlanner::PickShop(int32 iCells, int32 iDeep, int32 iStair)
 	for (i = 0; i < SHOP_KINDS; i++)
 	{
 		psKind = &gasShopKinds[i];
-		iWant = (maiShops[i] * 1600 + mcRandom.Next(0, 1600)) / psKind->uiWeight;
-		if ((psKind->uiFront == RK_RepairShop) && (mpsBuilding->eOpening == WO_Shutter) && (mePlan == SP_Shop))
+		iWant = (maiShops[i] * 1600 + mpcPlanner->GetRandom()->Next(0, 1600)) / psKind->uiWeight;
+		if ((psKind->uiFront == RK_RepairShop) && (mpcStorey->GetBuilding()->eOpening == WO_Shutter) && (mpcStorey->GetPlan() == SP_Shop))
 		{
 			iWant = 0;	//It's a garage.
 		}
-		if ((psKind->uiBack == RK_Booth) && (mePlan == SP_Shop))
+		if ((psKind->uiBack == RK_Booth) && (mpcStorey->GetPlan() == SP_Shop))
 		{
 			continue;	//Its booths are cut from a strip.
 		}
@@ -126,10 +159,15 @@ const SShopKind* CRoomPlanner::PickShop(int32 iCells, int32 iDeep, int32 iStair)
 // Whether the ground storey of the slum's building is a shop, and the next kind there's to be.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomPlanner::IsStackShop(void) { return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_StackShop) < STACK_SHOP_CHANCE; }
+bool CShopCutter::IsStack(void) { return GetChance(mpcStorey->GetLot()->cRect.GetLeft(), mpcStorey->GetLot()->cRect.GetTop(), CH_StackShop) < STACK_SHOP_CHANCE; }
 
 
-const SShopKind* CRoomPlanner::PickStackShop(void)
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const SShopKind* CShopCutter::PickStack(void)
 {
 	miStackShops++;
 	return &gasStackShops[(miStackShops - 1) % NUM_ROWS(gasStackShops)];
@@ -141,52 +179,12 @@ const SShopKind* CRoomPlanner::PickStackShop(void)
 // How many game cells a place is from the wall with the front door in it.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CRoomPlanner::GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y)
+int32 CShopCutter::GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y)
 {
 	SInt32Vec2	sIn;
 
-	sIn = GetSideStep(GetOppositeSide(mpsLot->eFront));
+	sIn = GetSideStep(GetOppositeSide(mpcStorey->GetLot()->eFront));
 	return (x - sDoor.x) * sIn.x + (y - sDoor.y) * sIn.y;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::ChangeAll(uint16 uiFrom, uint16 uiTo)
-{
-	int32	x;
-	int32	y;
-
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
-	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-		{
-			if (Get(x, y) == uiFrom)
-			{
-				Set(x, y, uiTo);
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The home that's a unit's whose front room is that.
-//
-//////////////////////////////////////////////////////////////////////////
-static EHomeKind GetFrontHome(uint8 uiRoom)
-{
-	switch (uiRoom)
-	{
-	case RK_Workshop:	return HK_Workshop;
-	case RK_Shrine:		return HK_Shrine;
-	case RK_Garage:		return HK_Depot;
-	default:			return HK_Shop;
-	}
 }
 
 
@@ -197,7 +195,7 @@ static EHomeKind GetFrontHome(uint8 uiRoom)
 // in that way too.  Each part of the rest is a back room.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::PlanShop(void)
+void CShopCutter::CutOne(void)
 {
 	const SShopKind*	psKind;
 	SInt32Vec2			sDoor;
@@ -213,68 +211,68 @@ void CRoomPlanner::PlanShop(void)
 	int32				x;
 	int32				y;
 
-	sDoor = GetFrontDoor();
+	sDoor = mpcStorey->GetFrontDoor();
 	iDeep = 0;
 	iStair = 0;
 	iCells = 0;
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
 	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
 		{
-			iDeep = (Get(x, y) == PC_Free) ? Greater(iDeep, GetFromFront(sDoor, x, y) + 1) : iDeep;
-			iCells += (Get(x, y) == PC_Free) ? 1 : 0;
-			iStair = ((Get(x, y) == PC_Way) && ((iStair == 0) || (GetFromFront(sDoor, x, y) < iStair))) ? GetFromFront(sDoor, x, y) + 1 : iStair;
+			iDeep = (mpcStorey->Get(x, y) == PC_Free) ? Greater(iDeep, GetFromFront(sDoor, x, y) + 1) : iDeep;
+			iCells += (mpcStorey->Get(x, y) == PC_Free) ? 1 : 0;
+			iStair = ((mpcStorey->Get(x, y) == PC_Way) && ((iStair == 0) || (GetFromFront(sDoor, x, y) < iStair))) ? GetFromFront(sDoor, x, y) + 1 : iStair;
 		}
 	}
 	psKind = NULL;
-	switch (mpsBuilding->eKind)
+	switch (mpcStorey->GetBuilding()->eKind)
 	{
-	case BK_Showroom:	psKind = (mpsLot->eDealer == DL_Scooters) ? &gsScooterShop : &gsShowroom;	break;
-	case BK_Stack:		psKind = PickStackShop();	break;
-	default:			psKind = (mpsLot->eUse == LU_Arch) ? PickArch(iCells, iDeep, iStair) : PickShop(iCells, iDeep, iStair);	break;
+	case BK_Showroom:	psKind = (mpcStorey->GetLot()->eDealer == DL_Scooters) ? &gsScooterShop : &gsShowroom;	break;
+	case BK_Stack:		psKind = PickStack();	break;
+	default:			psKind = (mpcStorey->GetLot()->eUse == LU_Arch) ? PickArch(iCells, iDeep, iStair) : Pick(iCells, iDeep, iStair);	break;
 	}
 	iFront = Greater(Greater(iDeep * psKind->uiFrontShare / 100, iStair), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST)) ? iDeep : iFront;
 
-	uiHome = AddHome(GetFrontHome(psKind->uiFront), 0);
-	uiFront = AddRoom((ERoomKind)psKind->uiFront, uiHome);
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	uiHome = mpcStorey->AddHome(GetFrontHome(psKind->uiFront), 0);
+	uiFront = mpcStorey->AddRoom((ERoomKind)psKind->uiFront, uiHome);
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
 	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
 		{
-			if ((Get(x, y) == PC_Free) && (GetFromFront(sDoor, x, y) < iFront))
+			if ((mpcStorey->Get(x, y) == PC_Free) && (GetFromFront(sDoor, x, y) < iFront))
 			{
-				Set(x, y, PLAN_ONE);
+				mpcStorey->Set(x, y, PLAN_ONE);
 			}
 		}
 	}
-	if (Get(sDoor.x, sDoor.y) == PLAN_ONE)
+	if (mpcStorey->Get(sDoor.x, sDoor.y) == PLAN_ONE)
 	{
-		Flood(sDoor.x, sDoor.y, PLAN_ONE, uiFront);
+		mpcStorey->Flood(sDoor.x, sDoor.y, PLAN_ONE, uiFront);
 	}
-	ChangeAll(PLAN_ONE, PC_Free);
+	mpcStorey->ChangeAll(PLAN_ONE, PC_Free);
 
 	uiBack = CITY_NONE;
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
 	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
 		{
-			iPart = (Get(x, y) == PC_Free) ? Flood(x, y, PC_Free, PLAN_SEEN) : 0;
+			iPart = (mpcStorey->Get(x, y) == PC_Free) ? mpcStorey->Flood(x, y, PC_Free, PLAN_SEEN) : 0;
 			if (iPart >= SHOP_BACK_LEAST)
 			{
-				uiRoom = AddRoom(((uiBack == CITY_NONE) && (psKind->uiBack != RK_None)) ? (ERoomKind)psKind->uiBack : RK_Stockroom, uiHome);
-				Flood(x, y, PLAN_SEEN, uiRoom);
+				uiRoom = mpcStorey->AddRoom(((uiBack == CITY_NONE) && (psKind->uiBack != RK_None)) ? (ERoomKind)psKind->uiBack : RK_Stockroom, uiHome);
+				mpcStorey->Flood(x, y, PLAN_SEEN, uiRoom);
 				uiBack = (uiBack == CITY_NONE) ? uiRoom : uiBack;
 			}
 		}
 	}
 
-	uiRoom = ((uiBack != CITY_NONE) && (CountCells(uiBack) >= SHOP_TOILET_LEAST)) ? uiBack : uiFront;
-	if (psKind->bToilets && (CountCells(uiRoom) >= SHOP_TOILET_LEAST))
+	uiRoom = ((uiBack != CITY_NONE) && (mpcStorey->CountCells(uiBack) >= SHOP_TOILET_LEAST)) ? uiBack : uiFront;
+	if (psKind->bToilets && (mpcStorey->CountCells(uiRoom) >= SHOP_TOILET_LEAST))
 	{
 		PutToilets(sDoor, uiRoom, uiFront, uiHome);
 	}
-	masRooms.Get(uiFront - PC_Room)->bReached = !mpsUnit->bCore;	//Its door's the street's.
+	mpcStorey->GetRooms()->Get(uiFront - PC_Room)->bReached = !mpcStorey->GetUnit()->bCore;	//Its door's the street's.
 }
 
 
@@ -284,7 +282,7 @@ void CRoomPlanner::PlanShop(void)
 // not the room, and beside the way or the front if there's one that is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome)
+void CShopCutter::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome)
 {
 	SInt32Vec2	sBest;
 	SInt32Vec2	sBestNext;
@@ -302,14 +300,14 @@ void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, u
 	iBest = 0;
 	sBest.Init(0, 0);
 	sBestNext.Init(0, 0);
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	for (y = 0; y < mpcStorey->GetLot()->cRect.GetHeight(); y++)
 	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		for (x = 0; x < mpcStorey->GetLot()->cRect.GetWidth(); x++)
 		{
 			for (iTurned = 0; iTurned < 2; iTurned++)
 			{
 				sNext.Init(x + iTurned, y + 1 - iTurned);
-				if ((Get(x, y) != uiBack) || (Get(sNext.x, sNext.y) != uiBack) || (GetFromFront(sDoor, x, y) < SHOP_FRONT_LEAST))
+				if ((mpcStorey->Get(x, y) != uiBack) || (mpcStorey->Get(sNext.x, sNext.y) != uiBack) || (GetFromFront(sDoor, x, y) < SHOP_FRONT_LEAST))
 				{
 					continue;
 				}
@@ -317,7 +315,7 @@ void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, u
 				for (iSide = 0; iSide < CS_Max * 2; iSide++)
 				{
 					sStep = GetSideStep((ECitySide)(iSide & 3));
-					uiBeside = Get(((iSide < CS_Max) ? x : sNext.x) + sStep.x, ((iSide < CS_Max) ? y : sNext.y) + sStep.y);
+					uiBeside = mpcStorey->Get(((iSide < CS_Max) ? x : sNext.x) + sStep.x, ((iSide < CS_Max) ? y : sNext.y) + sStep.y);
 					iWorth += (uiBeside == PC_Outside) ? 3 : ((uiBeside != uiBack) ? 2 : 0);
 					iWorth += ((uiBack != uiFront) && ((uiBeside == uiFront) || (uiBeside == PC_Way))) ? 2 : 0;
 				}
@@ -332,9 +330,9 @@ void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, u
 	}
 	if (iBest > 0)
 	{
-		uiRoom = AddRoom(RK_Toilets, uiHome);
-		Set(sBest.x, sBest.y, uiRoom);
-		Set(sBestNext.x, sBestNext.y, uiRoom);
+		uiRoom = mpcStorey->AddRoom(RK_Toilets, uiHome);
+		mpcStorey->Set(sBest.x, sBest.y, uiRoom);
+		mpcStorey->Set(sBestNext.x, sBestNext.y, uiRoom);
 	}
 }
 
@@ -345,7 +343,7 @@ void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, u
 // bins.  What's too narrow for one goes to those beside it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::CutShops(void)
+void CShopCutter::CutAll(void)
 {
 	SPlanStrip	sStrip;
 	int32		iFrom;
@@ -353,20 +351,20 @@ void CRoomPlanner::CutShops(void)
 	int32		iShared;	//Of the toilets and the bins.
 
 	iShared = 0;
-	while (FindNextStrip(&sStrip, SHOP_STRIP_LEAST))
+	while (mpcStorey->FindNextStrip(&sStrip, SHOP_STRIP_LEAST))
 	{
-		for (iFrom = 0; (iFrom < sStrip.iLength) && !LeaveNarrow(&sStrip, iFrom); iFrom += iWide)
+		for (iFrom = 0; (iFrom < sStrip.iLength) && !mpcStorey->LeaveNarrow(&sStrip, iFrom); iFrom += iWide)
 		{
 			if ((iShared < 2) && (sStrip.iLength - iFrom >= 2 + SHOP_NARROWEST) && !sStrip.bCore)
 			{
 				iWide = 2;
-				FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom((iShared == 0) ? RK_Toilets : ((miStorey == 0) ? RK_Bins : RK_Store), CITY_NONE));
+				mpcStorey->FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, mpcStorey->AddRoom((iShared == 0) ? RK_Toilets : ((mpcStorey->GetNumber() == 0) ? RK_Bins : RK_Store), CITY_NONE));
 				iShared++;
 				continue;
 			}
-			iWide = IsLikely(&mcRandom, SHOP_WIDE_CHANCE) ? mcRandom.Next(7, 11) : mcRandom.Next(SHOP_NARROWEST, 5);
-			iWide = FitWidth(&sStrip, iFrom, iWide, SHOP_NARROWEST);
-			CutShop(&sStrip, iFrom, iWide);
+			iWide = IsLikely(mpcPlanner->GetRandom(), SHOP_WIDE_CHANCE) ? mpcPlanner->GetRandom()->Next(7, 11) : mpcPlanner->GetRandom()->Next(SHOP_NARROWEST, 5);
+			iWide = mpcStorey->FitWidth(&sStrip, iFrom, iWide, SHOP_NARROWEST);
+			CutFrom(&sStrip, iFrom, iWide);
 		}
 	}
 }
@@ -378,7 +376,7 @@ void CRoomPlanner::CutShops(void)
 // room behind, if it's deep enough.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::CutShop(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
+void CShopCutter::CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 {
 	const SShopKind*	psKind;
 	uint16				uiHome;
@@ -389,26 +387,49 @@ void CRoomPlanner::CutShop(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 	int32				i;
 
 	iCells = 0;
-	iDeep = GetDepth(psStrip, iFrom, iWide);
+	iDeep = mpcStorey->GetDepth(psStrip, iFrom, iWide);
 	for (i = iFrom; i < iFrom + iWide; i++)
 	{
 		iCells += psStrip->aiDepths[i];
 	}
-	psKind = PickShop(iCells, psStrip->bCore ? 0 : iDeep, 0);		//One by the stair has nothing behind it.
+	psKind = Pick(iCells, psStrip->bCore ? 0 : iDeep, 0);		//One by the stair has nothing behind it.
 	iFront = Greater((iDeep * psKind->uiFrontShare + 50) / 100, SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST) || psStrip->bCore) ? PLAN_SIDE : iFront;
-	uiHome = AddHome(HK_Shop, 0);
-	FillRoom(psStrip, iFrom, iFrom + iWide, 0, iFront, AddRoom((ERoomKind)psKind->uiFront, uiHome));
+	uiHome = mpcStorey->AddHome(HK_Shop, 0);
+	mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, 0, iFront, mpcStorey->AddRoom((ERoomKind)psKind->uiFront, uiHome));
 	if ((iFront < PLAN_SIDE) && (psKind->uiBack == RK_Booth))
 	{
 		for (i = 0; i < iWide; i += iBooth)
 		{
 			iBooth = (iWide - i <= 3) ? iWide - i : 2;
-			FillRoom(psStrip, iFrom + i, iFrom + i + iBooth, iFront, PLAN_SIDE, AddRoom(RK_Booth, uiHome));
+			mpcStorey->FillRoom(psStrip, iFrom + i, iFrom + i + iBooth, iFront, PLAN_SIDE, mpcStorey->AddRoom(RK_Booth, uiHome));
 		}
 	}
 	else if (iFront < PLAN_SIDE)
 	{
-		FillRoom(psStrip, iFrom, iFrom + iWide, iFront, PLAN_SIDE, AddRoom((ERoomKind)psKind->uiBack, uiHome));
+		mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, iFront, PLAN_SIDE, mpcStorey->AddRoom((ERoomKind)psKind->uiBack, uiHome));
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What an arch of the railway's is.  Those that aren't shops are here.
+//
+//////////////////////////////////////////////////////////////////////////
+const SShopKind* CShopCutter::PickArch(int32 iCells, int32 iDeep, int32 iStair)
+{
+	int32	iChance;
+
+	iChance = GetChance(mpcStorey->GetLot()->cRect.GetLeft(), mpcStorey->GetLot()->cRect.GetTop(), CH_Arch);
+	if (iChance < ARCH_WORKSHOPS)
+	{
+		return &gsArchWorkshop;
+	}
+	if (iChance < ARCH_GARAGES)
+	{
+		return (iChance < ARCH_SHRINES) ? &gsArchShrine : &gsArchGarage;
+	}
+	return Pick(iCells, iDeep, iStair);
+}
+

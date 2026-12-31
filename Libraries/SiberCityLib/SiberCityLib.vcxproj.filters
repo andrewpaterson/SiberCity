@@ -327,6 +327,12 @@
     <ClCompile Include="CityRooms.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
+    <ClCompile Include="FirmCutter.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="HomeCutter.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
     <ClCompile Include="RoomFloor.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
@@ -339,10 +345,19 @@
     <ClCompile Include="RoomPlanner.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
-    <ClCompile Include="RoomPlannerShops.cpp">
+    <ClCompile Include="RoomPlannerWorks.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
-    <ClCompile Include="RoomPlannerWorks.cpp">
+    <ClCompile Include="ShopCutter.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="StoreyDoors.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="StoreyPlan.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="StoreyWays.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
     <ClCompile Include="OutdoorSpots.cpp">
@@ -1217,6 +1232,12 @@
     <ClInclude Include="CityRooms.h">
       <Filter>Source\Rooms</Filter>
     </ClInclude>
+    <ClInclude Include="FirmCutter.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="HomeCutter.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
     <ClInclude Include="RoomFloor.h">
       <Filter>Source\Rooms</Filter>
     </ClInclude>
@@ -1227,6 +1248,18 @@
       <Filter>Source\Rooms</Filter>
     </ClInclude>
     <ClInclude Include="RoomPlanner.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="ShopCutter.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="StoreyDoors.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="StoreyPlan.h">
+      <Filter>Source\Rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="StoreyWays.h">
       <Filter>Source\Rooms</Filter>
     </ClInclude>
     <ClInclude Include="OutdoorSpots.h">

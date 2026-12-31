@@ -263,7 +263,6 @@
     <ClCompile Include="RoomFurnisher.cpp" />
     <ClCompile Include="RoomParts.cpp" />
     <ClCompile Include="RoomPlanner.cpp" />
-    <ClCompile Include="RoomPlannerShops.cpp" />
     <ClCompile Include="RoomPlannerWorks.cpp" />
     <ClCompile Include="OutdoorSpots.cpp" />
     <ClCompile Include="RoomSpots.cpp" />
@@ -288,6 +287,12 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="FirmCutter.cpp" />
+    <ClCompile Include="ShopCutter.cpp" />
+    <ClCompile Include="HomeCutter.cpp" />
+    <ClCompile Include="StoreyDoors.cpp" />
+    <ClCompile Include="StoreyWays.cpp" />
+    <ClCompile Include="StoreyPlan.cpp" />
     <ClCompile Include="TrafficBuses.cpp" />
     <ClCompile Include="TrafficPeople.cpp" />
     <ClCompile Include="TrafficLights.cpp" />
@@ -526,6 +531,12 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="FirmCutter.h" />
+    <ClInclude Include="ShopCutter.h" />
+    <ClInclude Include="HomeCutter.h" />
+    <ClInclude Include="StoreyDoors.h" />
+    <ClInclude Include="StoreyWays.h" />
+    <ClInclude Include="StoreyPlan.h" />
     <ClInclude Include="TrafficWeaving.h" />
     <ClInclude Include="TrafficUrgent.h" />
     <ClInclude Include="TrafficTrips.h" />
