@@ -1,0 +1,120 @@
+Status: in progress 2026-12-31 — being built, in the order of its stages where they touch, side by side where they don't
+Next: see each item; one that's built has a line under it that begins "Built"
+Waiting on the user: the questions at the end, none of which holds anything up
+
+# SiberCity: faults and missing features (72 items)
+
+The user's list of 2026-12-31, with their answers, and what the code said of each.  The numbers are the list's.
+Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **[guess]** needs a picture or a run first, **[new]** a missing feature.
+
+## Order and checks
+- The cleanup session is finished: bigclasses is merged and pushed, all 152 suites pass, and no game class moves again. Main is clean, the trees' session has committed. Nothing here waits on anybody.
+- File names below are the merged ones where I checked them; the rest I map as each stage starts.
+- New behaviour takes the shape the cleanup session asked for: people's state as a CPersonTopic class, the city's own (garbage rounds, trolleys, playground spots) as a member class like CCityRounds, tasks as rows of the task tables.
+- The trees' session may still work in Props, PropBoxes, StreetFittings and PaintCity; I ask it before a stage that touches those.
+- Each stage ends with the suites its change can touch, and TrafficStress for traffic. A new random draw changes every city, so reference logs are remade after a stage that adds one. Old saves need no code.
+- It is all built without stopping (the user, 2026-12-31). Films and sheets go in ~/tmp/sibercity-faults. Nothing is pushed.
+- Painting: what goes to PixelLab is listed under "PixelLab" below and on PixelLabList.txt; PaintCity draws the rest.
+- Size: stages 1 to 3 are days; 4 to 8 are each a week or more of sessions; stage 9's two jobs are the largest.
+
+## Stage 1: small faults with a plain cause
+- 29 People at a traffic light face their way **[sure]**: `Walk` returns before `TakeStep`, the only caller of `Face`, while `CWalkerRoadside::WaitAtKerb` holds (CityWalkers.cpp:1132). Face the next street spot; `FindLook` looks to where traffic comes from. WalkerKerbs, WalkerMeetings.
+- 30 Selecting a person shows their level **[sure]**: `CCityWindow::AreaPressed` only calls `mcChoice.ChooseAt`. Call `mcView.ShowStoreyOf` as links and following do. Extend TestCityView.
+- 37 Minimap jumps when clicked **[sure]**: on release (`SetHeld(false)`, MapPane.cpp:259) the map recentres on the mark, by up to 96 px. Keep the map still unless the mark nears its edge; ignore drags under 3 px. Update TestViewFit.
+- 63 Minimap tooltip **[new]**: WindowLib has `CToolTips`, SiberCity never sets it. Set it, subclass the map's canvas, show lot use, storeys, district, road or line kind. No street names exist.
+- 21 Clock **[new]**: the time is only small text in the city pane. A large label as that pane's first row. Large and digital, 08:05 with the day under it (the user's answer).
+- 56 Stairs not wooden **[sure]**: `GetStairKind` gives wood to shops, hotels, stacks and flats without lifts. Steel for shops and stacks, concrete for hotels and flats; both are painted.
+- 66 Burglar bars by floor **[sure]**: `IsBarred` asks chance per window. Ask once per unit and storey; a burglary's `CWindowsNow::Bar` bars that whole floor too.
+- 67 Tall glass shop doors **[sure]**: `HasDoubleDoor` needs a unit 5 cells wide and no steps. Give every shop with shop windows the glass door; doors with steps need a new narrow glass door tile.
+- 39 Buttresses meet across levels **[sure]**: the foot is 16 high hung at 2; `CWallHanger::HangStoreys` checks every piece before it hangs the foot, so storey 1's piece is then refused and `Hang`'s result ignored. Feet 14 high (wide pipes too), heed the result, make `CheckWholeWalls` test the join.
+- 48 Black line at the near kerb ramp **[likely]**: the near black gutter strip shows where the kerb is dropped. Leave the gutter out beside dropped kerbs, for service drops too.
+- 49 Smoke from the whole chimney mouth **[sure]**: `PR_Chimney`'s source is one point with no spread. Give white smoke a round spread of 2.1 fine cells as room vents have. Wood smoke isn't touched.
+- 14a Vans seat 2, not 4 **[sure]**: `CCityDrives::GetSeats` returns `DRIVE_RIDERS` for all but scooters. Use the carrier's own count; check ambulance crews.
+- 9a People use the home bin at the fridge **[sure]**: `PAT_Bin` shares `PAT_Larder`'s case, which uses the cooker's spot (CitySpots.cpp:502). Give `PR_RubbishBin` its own spot.
+
+## Stage 2: numbers to tune (I show a film of each before and after)
+- 20 Welding sparks (the user's answer: it was a welding torch, it should spark only while a person uses it, and it needs PixelLab's painting). AnimationPlan step 18 says benches are lit only with somebody at them, built 2026-12-30, and the sparks are drawn only while `IsHeatOn` holds for the bench (PropMovers.cpp:116). So either you saw an older build, or the heat stays on when the welder steps away (lunch, a talk). I film benches with and without a welder first, mend what still sparks alone, and put the bench and torch on PixelLabList.txt. Neon and tubes stay as they are.
+- 31 Galley stove flames **[sure]**: a wok's low flame keeps a drum fire's full surges and eddies, and flares reach 29 px every 12 s. Scale surges by strength, flares rarer and about 14 rows. `TestWokFlame` changes.
+- 7 People bunch at traffic lights **[likely]**: every waiter's way ends at one cell's middle, and a crowd lets them stand 0.25 m apart. Give each a place along the kerb in up to 2 rows; elsewhere `STAND_APART` 3 to 4 where there's room. Measure jams again.
+- 8 Walking into walls **[likely]**: a body is 168 units wide but may walk 64 from a wall, and outdoor `IsClear` skips diagonals. Keep about 24 units further off, check diagonals, go sideways in narrow cells. Risk: corridor jams.
+- 65 Two on a stair **[likely]**: two fit only by overlapping a little. Turn sideways at once when somebody comes the other way and send each to the outer lane. Your answer: they block each other now. So I film a busy stair first to find why they stop, then make them pass sideways.
+
+## Stage 3: people's pictures, one remake of the sheets
+- 62 Hard hat from behind **[sure]**: the back hat is the front hat mirrored, so its brim dips the wrong way. Draw a level back brim in `TurnHat`.
+- 32 Police blue **[sure]**: `GetPoliceBlue` reaches only the enforcer; guard and guardwoman keep red lights. Extend it; the police car's red roof lamp to blue. Private guards in the same armour turn blue too; the map stays magenta (the user's answer).
+- 52 Backs of heads **[guess]**: five shaved men show mostly skin from behind, like a side view; two gangmen's heads sit off their necks. Mend in HeadMender. Your answer: mend both. Then a sheet of every back view in ~/tmp to check for others.
+- 68 Legs 45 degrees out at work **[guess]**: the work frames use older legs than the mended standing frame. Lend the standing legs to standing work poses; repaint the worst seated ones. Your answer: it is the standing workers; the seated legs stay.
+- 26 Eating, seated **[new]**: one still picture now. A movement of plate forward, reach, hand to mouth, from poses that exist; the plate stays on the table between mouthfuls.
+- 5 Children playing **[new]**: one still crouch now. A play movement from four existing poses, shown for both play tasks.
+
+## Stage 4: buildings and street pictures
+- 34 Street lights face the wrong way **[sure]**: design 2 of 3 is modelled leaning over the pavement. Turn it to the road.
+- 36 Street lights repainted, by PixelLab (the user's answer): all three designs, four turns each, with the lamp's glass apart so it can be lit at night. Design 1 has no model and its four turns don't match. Until the paintings come, 34 turns design 2 in its model so the fault is gone meanwhile.
+- 35 Street lights shed light **[sure]**: `CAreaGlow::GetSign` takes only neon and screens. Add lamps, shining all round, reach about 30. Measure: neon alone costs 12 to 42 ms of a redraw. Lit in dark hours only (the user's answer).
+- 38 Prison cell lamps on walls **[likely]**: the model hangs by a wire and cell bars count as a wall. Refuse bars, prefer the far walls, a back plate in place of the wire.
+- 47 Cornice corners **[sure]**: no corner piece; inside corners lose a whole length. Add outside and inside corners as galleries have; ledges and pipe runs too.
+- 53 Ducting unbroken **[sure]**: each cell is hung alone and refusals leave holes. Hang a wall's longest clear stretch whole or not at all, with end and corner pieces.
+- 54 Roof catwalks **[new]**: a deck with open ends. End pieces with steps, and a group that joins the roof hut to the tank platform or plant.
+- 57 Balustrades and banisters **[guess]**: three mismatches seen (inset, no post at the join, railing cut to posts). Same inset, a post at the join. Your answer: mend all three, with a newel post at the join.
+- 55 Saloon C pillar **[likely]**: the painting's rear window is broken, and the one long side pane lets the window cutter take the pillar as glass. Mend the picture, split the pane at the pillars.
+- 61 Market tables get awnings **[new]**: front poles and a striped cloth; the hall's indoor tables stay bare as a prop of their own.
+- 43 Stall awnings in wind **[new]**: sheet and cloth rows for both food stalls, the fish stall and the new market awnings, plus a depth check so signs in front aren't cut as cloth.
+- 23 Umbrellas in wind **[new]**: the only umbrella is the tea cart's. A new canopy hold that tilts about the pole top. New café and market umbrella props use it too (the user's answer).
+- 24 Wire aerials in wind **[new]**: whip aerials first, each wire its own layer on a still base, then comb and home aerials with guys still.
+- 46 Arcade screens, 8 games **[new]**: the cabinet's screen never changes. Draw 8 small games in code as televisions' programmes are; two cabinets in a cell must differ; frame limit 20 goes to about 64. I pick 8 original games; an idle machine shows its demo (the user's answer).
+- 64 Canal under the bridge **[guess]**: width and water height are the same by the code. I take pictures first; my guess is the 8 deep beams and the quay rail stopping. Your answer: the water gets narrower or wider, so I trace where the bank or quay wall steps at each kind of bridge.
+- 71 Lift cars **[sure]**: only glass lifts' cars are ever drawn (`!psCore->bGlass` skips the rest, WorkMovers.cpp:77), and car pictures exist only for doors facing away. Make south and east pictures, draw ordinary cars at the storey looked into.
+- 72 Car lifts placed with meaning, and props in general (added 2026-12-31) **[sure]**: a depot's garage gets up to 5 `PR_VehicleLift` as `FU_Middle` (RoomFurnishings.cpp:1085), which is any free place out in the room at any turn. Nothing ties a lift to the others, to the way in, or to a vehicle. The same holds for every `FU_Middle` thing: hoists, welding and assembly benches, presses.
+  - The lifts: a new way of furnishing, bays. They stand in one row, all turned the same way, their open end to the garage's way in for vehicles, with a clear lane from it to each; a tool board and a workbench go by the row, the compressor at its end. Some bays hold one of the depot's vehicles raised, and the mechanic works at that one. I check first how a vehicle gets into a garage room today; if it can't, the row faces the widest door.
+  - Props in general: I make a sheet of every kind of room as it's furnished now (three cities' worth, in ~/tmp/sibercity-faults/rooms), and list for each what stands without meaning: things that belong in a row, facing a door or a wall, beside what feeds them, or with room to work round. You mark the list; each kind of fault becomes a rule of placing, not a fix to one room.
+
+## Stage 5: the window
+- 1 Fine cell overlay **[new]**: a `CAreaOver` like the wind arrows, lines on the shown storey's floor, tinted by can-stand, solid and door, on a key. Wall faces are lined too, to see fine cells in height (the user's answer).
+- 22 Weather and temperature **[new]**: there is no weather and outdoors is always 24 degrees. A line with degrees and averaged wind, a room's degrees on its card, and a daily curve for outdoors in place of the constant (the user's answer). A room's heat is kept as a difference from outdoors (`fHot`), so the curve moves every room with it; fans and airing are tuned to 24, so their thresholds and tests are retuned. Rain stays shelved.
+- 69 Progress bar for a new city **[new]**: the city is made on the UI thread from a key. Split `StartCity` into stages run from `Tick`, with WindowLib's `CProgressBar`; the window opens before the first city.
+- 70 A day before it's shown **[new]**: `--pass` exists, default 0. Default a day, in slices behind 69's bar. My estimate is 2 to 4.5 minutes for the big city; I measure first. A full day, made faster (the user's answer): I profile the warm-up and cut what a city nobody watches needn't do.
+
+## Stage 6: traffic and routes
+- 51 Shortest path **[sure]**: the street search is sound; the fault is above it. Each room has one fixed street door, walkways are taken unmeasured, upper rooms take the first stair. Offer all of a building's doors, check the best 2 or 3, nearest stair.
+- 19 Bridges that save walking **[sure]**: walkways are placed by chance, 80% over alleys. Score each by the detour it saves and keep the best; canal footbridges where the detour is longest. Passers-by may go through a building's public stairs to use a walkway (the user's answer), so `CCityRoutes::Plan` searches doors and walkways.
+- 18 Faster inside lane, 17 Variable speeds **[new]**: no lane changes exist and a queue goes at its slowest. A mid-block lane change like `MoveOver`, the fast lane 15 to 20% quicker, each driver a steady 85 to 115%. The fast lane is the one by the middle, and cars overtake (the user's answer).
+- 50 Delivery drivers' paths **[likely]**: parking is nearest in a straight line whatever the drive, stops aren't ordered, routes may leave the city. Search by drive plus walk as emergencies do, sort stops, use 18's lane change.
+- 58 Buses at the kerb **[sure]**: `CTrafficBuses::StandAtStop` never moves the bus aside, so it stands on its lane's middle, 0.9 to 1.65 m out. Slide `iAside` to the kerb as it nears its call.
+- 59 Walking into the bus **[sure]**: `CRideStops::GetDoors` gives a pavement spot where riders vanish. Return the standing bus's front door, with a step up; leaving starts there. After 58.
+
+## Stage 7: things, shops and rubbish
+- 12 Containers and bags **[new]**, first: items only count now. One table of sizes, capacities for hands, bag, box, trolley, boot, van, and one `Fits()`. A container is an item holder that follows its carrier.
+- 14 Vans and cars hold cargo, 13 Boxes in cars: a cargo column per vehicle kind; drivers load to capacity; big purchases fit the boot or come by van.
+- 28 Food deliveries in boxes: a food box in the courier's hands in place of the bag.
+- 3 Grocery stores, 4 Toy stores: two new room kinds in one change of city format, with furnishing, staff and signs. The grocery is a supermarket with a trolley bay; food stays meals (the user's answer).
+- 2 Children's toys: a toy item with two or three pictures, kept in the toy box, held while playing, bought by parents. Playing with one is more fun (the user's answer).
+- 11 Trolleys pushed, 15 Trolleys hold things: generalise the stretcher's pushing; a trolley holder filled at shelves and emptied at the till, drawn empty, part full, full.
+- 9 Bins work: street and park bins get spots, eating out ends at one, a fullness count that redraws the bin.
+- 10 Garbage trucks' rounds: a truck exists but reaches 1 to 3 buildings a day on foot from one stop. Drive an ordered round, halt in the road, two collectors, street bins, back to the depot when full. In `CCityRounds`.
+- 16 Car pooling: only households share now. A `CCarPools` class pairs workmates of one shift living near; they meet at the car.
+
+## Stage 8: what people do
+- 27 Eaters prefer tables: mark seats with a table in front; meals add distance to the rest. Picnic tables get spots.
+- 25 Waiting service staff: `PTA_StandReady` gains steps to stroll near, look about and sit, still on call.
+- 6 Playgrounds: swings, slide, climber and hoop get outdoor spots; children try them before any yard.
+- 44 Chess tables: the prop has two benches but no spots; add facing seats.
+- 33 Tending gardens: a garden task at beds, planters, hedges and roofs with the tending movement, as a hobby and a park keeper's post. I ask the trees' session before touching the plants.
+- 45 Hobbies: one or two per person from who they are, a CPersonTopic class; chess with a partner first. The set (the user's answer): chess, cards, gardening, arcade games, reading, jogging, music.
+
+## Stage 9: the two large jobs
+- 40, 41, 42 Fire escapes, real stairs that people use (the user's answer), a large job in three parts. Shape: a ground flight where the cell below is yard or alley, a hole in each platform, a `PutDoor` at each landing in place of the window, a last piece with no flight. Ways: the escapes become stairs joined to the indoor ways through those doors. Use: people leave by them in a fire or when the stairs are blocked; burglars' climbs follow the new shape. Where there's no room for a ground flight I ask you then.
+- 60 Shacks as fine cells **[new]**, large: shanties and stacks already are; `PR_Shack` and `PR_RoofShack` are props. Plan them as `PlanShanty` does, hang the props' extras on to keep the look. All three places, vacant lots, roofs and under the motorway, become homes that somebody lives in (the user's answer); under the motorway needs a small builder of its own.
+
+## PixelLab
+On SiberCity/PixelLabList.txt since 2026-12-31, all on the user's word: the welding bench and torch, the three street lights, the saloon's outside, ordinary lift cars, market tables with awnings and umbrellas, the supermarket's and toy shop's signs and fittings, the pushed trolley in three fills, toys and the food box, the game cabinet's case, swings and slide, and the bins empty and full.
+- Each item here is built first with a PaintCity model or the picture there is, so the game works before a painting comes; the painting then replaces it.
+- PaintCity keeps what must join cell to cell or suit forty kinds of person alike: cornice corners, duct ends, catwalk steps, buttress feet, fire escape pieces, the glass door tile, the cell lamp's bracket, the shacks, and the people's heads, hats, legs and police lights.
+
+## What I am least sure of
+- 52 heads, 68 legs, 64 canal and 48 kerb line are read from pictures and code, not seen in the game; each starts with a picture for you.
+- 8 walls and 7 bunching undo distances that WalkingAndBehaviourPlan chose to stop jams; I measure jams before and after and may have to settle between the two.
+- 35 street lights and 70 the warm-up day may cost more time than is acceptable; each is measured before it is kept.
+- 18 overtaking is the riskiest traffic change: TrafficStress must still report no vehicles touching.
+
+## Questions for the user
+Added as the items are built, each with what was done meanwhile.
