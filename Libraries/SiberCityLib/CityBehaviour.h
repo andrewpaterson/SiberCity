@@ -307,6 +307,7 @@ public:
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
+	bool				IsNearby(uint16 uiWho, uint16 uiOther) override;
 	uint8				GetPlaceSafety(uint16 uiWho) override;
 	uint8				GetDaysWell(uint16 uiWho) override;
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
@@ -448,7 +449,7 @@ protected:
 	void				PassFightsSeen(void);
 	void				WatchFight(SFight* psFight);
 	void				PassRide(uint16 uiWho);
-	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
+	bool				WouldTalkAboard(uint16 uiWho, uint16 uiOther);
 	void				FindBusking(uint16 uiWho, SWant* psWant);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);

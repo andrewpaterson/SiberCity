@@ -32,6 +32,21 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever rides is near those who ride with them and nobody else: they're known to be where they were a minute ago, and the bus has gone on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsNearby(uint16 uiWho, uint16 uiOther)
+{
+	if (mcWalkers.IsRiding(uiWho) || mcWalkers.IsRiding(uiOther))
+	{
+		return mcWalkers.IsRidingWith(uiWho, uiOther) && IsWell(uiOther);
+	}
+	return CPersonWorld::IsNearby(uiWho, uiOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether somebody's on the same storey as another, or out of doors as they are, and no further off than that.
 //
 //////////////////////////////////////////////////////////////////////////

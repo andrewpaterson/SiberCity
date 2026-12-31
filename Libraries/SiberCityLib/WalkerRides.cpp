@@ -327,6 +327,22 @@ bool CCityWalkers::IsRiding(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWh
 
 //////////////////////////////////////////////////////////////////////////
 //
+// On the same bus, or on the same train from the same platform.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsRidingWith(uint16 uiWho, uint16 uiOther)
+{
+	SCityWalker*	psWalker;
+	SCityWalker*	psOther;
+
+	psWalker = Get(uiWho);
+	psOther = Get(uiOther);
+	return IsRiding(uiWho) && IsRiding(uiOther) && (psOther->uiRide == psWalker->uiRide) && (!mpcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine) || (psOther->GetLeg()->uiCall == psWalker->GetLeg()->uiCall));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They sleep until they're woken, or until they've been taken past where they wanted to get off.  False if they can't: somebody's with them,
 // or it doesn't go any further than that.
 //

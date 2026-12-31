@@ -167,7 +167,7 @@ void CCityBehaviour::PassRide(uint16 uiWho)
 	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
 	{
 		uiOther = mcWalkers.GetWalking(ui);
-		if ((uiOther != uiWho) && IsRidingWith(uiWho, uiOther))
+		if ((uiOther != uiWho) && WouldTalkAboard(uiWho, uiOther))
 		{
 			RideTogether(uiWho, uiOther);
 		}
@@ -177,18 +177,12 @@ void CCityBehaviour::PassRide(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the same bus, or on the same train from the same platform.  Children are too young for it, and whoever's asleep sees nobody.
+// Children are too young for it, and whoever's asleep sees nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsRidingWith(uint16 uiWho, uint16 uiOther)
+bool CCityBehaviour::WouldTalkAboard(uint16 uiWho, uint16 uiOther)
 {
-	SCityWalker*	psWalker;
-	SCityWalker*	psOther;
-
-	psWalker = mcWalkers.Get(uiWho);
-	psOther = mcWalkers.Get(uiOther);
-	return mcWalkers.IsRiding(uiOther) && (psOther->uiRide == psWalker->uiRide) && !psOther->bDozes && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (GetCreature(uiOther)->uiAge >= CAG_Teen) &&
-		(!msParts.pcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine) || (psOther->GetLeg()->uiCall == psWalker->GetLeg()->uiCall));
+	return mcWalkers.IsRidingWith(uiWho, uiOther) && !mcWalkers.Get(uiOther)->bDozes && (GetCreature(uiWho)->uiAge >= CAG_Teen) && (GetCreature(uiOther)->uiAge >= CAG_Teen);
 }
 
 

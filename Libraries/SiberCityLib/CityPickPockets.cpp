@@ -273,9 +273,9 @@ bool CCityCrimes::IsBesideThere(uint16 uiWho, uint16 uiOther)
 
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
 	psOther = mpcPeople->GetWalkers()->Get(uiOther);
-	if (mpcPeople->GetWalkers()->IsRiding(uiWho))
+	if (mpcPeople->GetWalkers()->IsRidingWith(uiWho, uiOther))
 	{
-		return mpcPeople->GetWalkers()->IsRiding(uiOther) && (psOther->uiRide == psWalker->uiRide) && (!mpcPeople->GetParts()->pcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine) || (psOther->GetLeg()->uiCall == psWalker->GetLeg()->uiCall));
+		return true;
 	}
 	return mpcPeople->GetWalkers()->IsWaitingUp(uiWho) && mpcPeople->GetWalkers()->IsWaitingUp(uiOther) && (psOther->iStorey == psWalker->iStorey) && (GetCellsApart(GetWalkCell(psOther->sPlace), GetWalkCell(psWalker->sPlace)) <= PICK_BESIDE_FAR);
 }

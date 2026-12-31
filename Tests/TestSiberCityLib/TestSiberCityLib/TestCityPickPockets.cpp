@@ -221,7 +221,8 @@ static uint16 FindRider(CCityBehaviour* pcPeople, bool bPlatform, CArrayTemplate
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's seen at it aboard is off at the next stop, or down from a platform, and rides no further.  Whoever saw them was there with them.
+// Whoever's seen at it aboard is off at the next stop, or down from a platform, and rides no further.  Whoever saw them was there with them, and nobody's near a
+// rider but those who ride with them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestSlippingAway(CCity* pcCity)
@@ -240,6 +241,7 @@ static void TestSlippingAway(CCity* pcCity)
 	int32						iSeen;
 	int32						iWrong;
 	int32						iRodeOn;
+	uint16						uiOther;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60);
 	pcPeople = pSimulation->GetBehaviour();
@@ -263,6 +265,10 @@ static void TestSlippingAway(CCity* pcCity)
 			uiSaw = pcPeople->GetCases()->FindWitness(sSlip.uiWho, BEHAVIOUR_NONE);
 			iSeen += (uiSaw != BEHAVIOUR_NONE) ? 1 : 0;
 			iWrong += ((uiSaw == sSlip.uiWho) || ((uiSaw != BEHAVIOUR_NONE) && !pcWalkers->IsOnRide(pcWalkers->Get(uiSaw)))) ? 1 : 0;
+			for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
+			{
+				iWrong += ((pcWalkers->IsRiding(sSlip.uiWho) || pcWalkers->IsRiding(uiOther)) && pcPeople->IsNearby(sSlip.uiWho, uiOther) && !pcWalkers->IsRidingWith(sSlip.uiWho, uiOther)) ? 1 : 0;
+			}
 			pcPeople->GetCrimes()->SlipAway(sSlip.uiWho, BEHAVIOUR_NONE);
 		}
 		TickMinutes(&pSimulation, 1);

@@ -207,6 +207,7 @@ public:
 	void			LeaveCity(uint16 uiWho, uint16 uiPlatform, SPlace sFoot);
 	bool			HasLeftCity(uint16 uiWho);
 	bool			IsRiding(uint16 uiWho);
+	bool			IsRidingWith(uint16 uiWho, uint16 uiOther);
 	bool			Doze(uint16 uiWho);
 	void			Wake(uint16 uiWho);
 	void			GetOffNext(uint16 uiWho);
