@@ -209,6 +209,63 @@ static void TestSwayNames(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A trunk with a root to its right that's a step higher.  It has an edge beside it, and none under either.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSwayRoots(void)
+{
+	const char* const	aszEdges[] =
+	{
+		"  ee    ",
+		" e##e   ",
+		" e##e   ",
+		" e##ee  ",
+		" e####e ",
+		" e####  ",
+		" e##    ",
+		"  ##    ",
+	};
+	CSwayPlaces		cPlaces;
+	CSwayView		cView;
+	CColourPicture	cSheet;
+	SSwayLayer*		psLayer;
+	ARGB32			sPixel;
+	int32			x;
+	int32			y;
+
+	cPlaces.Init();
+	AssertTrue(cPlaces.Read("turn layer\n1 0 0 3.0 27.0 0.0 3.0 10.0 0.0 1 0 0 6 27 10 10 0 0\n"));
+	cSheet.Init(SWAY_SHEET * SWAY_TURNS, SWAY_SHEET);
+	for (y = 0; y < 27; y++)
+	{
+		for (x = 0; x < 6; x++)
+		{
+			if (((x == 1) || (x == 2)) || (((x == 3) || (x == 4)) && ((y == 23) || (y == 24))))
+			{
+				cSheet.Set(x, y, COLOUR_OPAQUE | 1);
+			}
+		}
+	}
+	cView.Init(&cPlaces, &cSheet, 0);
+	psLayer = cView.Get(0);
+	AssertInt(8, psLayer->sSize.x);
+	AssertInt(29, psLayer->sSize.y);
+	for (y = 0; y < 8; y++)
+	{
+		for (x = 0; x < 8; x++)
+		{
+			sPixel = *psLayer->masPixels.Get((size)((y == 0) ? 0 : (y + 20)) * 8 + x);
+			AssertInt(aszEdges[y][x], (sPixel == COLOUR_CLEAR) ? ' ' : IsSwayEdge(sPixel) ? 'e' : '#');
+		}
+	}
+	cView.Kill();
+	cSheet.Kill();
+	cPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Together they're the whole tree, with its edge only round the outside, and each is as near as it's said to be.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -802,6 +859,7 @@ void TestSwaySprings(void)
 	TestSwayPlaces();
 	TestSwayNames();
 	TestSwayView();
+	TestSwayRoots();
 	TestSwayPicture();
 	TestSwayWinds();
 	TestSwayTime();

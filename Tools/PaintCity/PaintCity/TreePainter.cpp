@@ -50,6 +50,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STRAND_LONGEST		20
 #define STRAND_CONTRAST		.7
 #define LEAF_REACH			.2		//How much darker a place may be for a leaf to go on over it.
+#define ROOT_HIGH			9		//Rows at a trunk's foot that have no bars, as one across a root looks like a line under it.
 #define FURROW_AREA			16		//Pixels of a trunk for each.
 #define TIP_SHARE			.8		//Of the tops of the lightest leaves, how many are brighter still.
 
@@ -985,7 +986,7 @@ void CTreePainter::PaintBark(STreeLayerPaint* psLayer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Dark lines from one side of the trunk or the other, up all of it.
+// Dark lines from one side of the trunk or the other, up all of it but its roots.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTreePainter::PaintBars(STreeLayerPaint* psLayer)
@@ -1020,12 +1021,12 @@ void CTreePainter::PaintBars(STreeLayerPaint* psLayer)
 		iFrom = (mcRandom.Random() < .5) ? iFirst : (iLast - iLong + 1);
 		for (x = iFrom; x < iFrom + iLong; x++)
 		{
-			if (psLayer->cWood.Get(x, y))
+			if (psLayer->cWood.Get(x, y) && (y < psLayer->cWood.GetHeight() - ROOT_HIGH))
 			{
 				mpcSheet->SetPaint(psLayer->sSheet.x + x, psLayer->sSheet.y + y, GetTreeColour(mpsPaint->psWood->uiBar));
 			}
 		}
-		if ((mcRandom.Random() < .3) && psLayer->cWood.Get(iFrom, y - 1))
+		if ((mcRandom.Random() < .3) && psLayer->cWood.Get(iFrom, y - 1) && (y < psLayer->cWood.GetHeight() - ROOT_HIGH))
 		{
 			mpcSheet->SetPaint(psLayer->sSheet.x + iFrom, psLayer->sSheet.y + y - 1, GetTreeColour(mpsPaint->psWood->auiBark[0]));
 		}

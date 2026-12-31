@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SWAY_NUMBERS		18			//On each line.
 #define SWAY_LINE			176
+#define SWAY_ROOTS			12			//How high up a trunk its roots go at the most, in pixels.
 #define SWAY_FARTHEST		1.35f		//What's farther out than so many times that goes no farther sideways.
 #define SWAY_BEND			1.4f		//More than 1, so that a branch bends more towards its end.
 #define SWAY_LEAST_ACROSS	10.0f		//Pixels from its joint that a branch gets as near as its middle in, at the least, if it comes straight towards us.
@@ -385,7 +386,7 @@ SFloat32Vec3 CSwayView::GetFromFoot(float32 x, float32 y, float32 fNear)
 //////////////////////////////////////////////////////////////////////////
 //
 // Its edge is what's clear in it and next to what isn't, across or up and down.  What's still has none, and the trunk has none under it, as that would lift it
-// off the ground.
+// off the ground.  Nor do the steps along the bottom of its roots.
 //
 //////////////////////////////////////////////////////////////////////////
 void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
@@ -394,6 +395,7 @@ void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
 	ARGB32		sPixel;
 	ARGB32		sEdge;
 	int32		iFrom;
+	int32		iRoots;		//The first row that can be under one.
 	size		uiAt;
 	bool		bNext;
 	int32		x;
@@ -420,6 +422,7 @@ void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
 		return;
 	}
 	sEdge = (SWAY_EDGE & ~COLOUR_OPAQUE) | SWAY_EDGE_OPAQUE;
+	iRoots = (psPlace->iLayer == SWAY_TRUNK) ? FindRoots(psLayer) : psLayer->sSize.y;
 	for (y = 0; y < psLayer->sSize.y; y++)
 	{
 		for (x = 0; x < psLayer->sSize.x; x++)
@@ -431,13 +434,60 @@ void CSwayView::Cut(SSwayLayer* psLayer, CColourPicture* pcSheet)
 				bNext |= (x < psLayer->sSize.x - 1) && IsSwayPainted(*psLayer->masPixels.Get(uiAt + 1));
 				bNext |= (y > 0) && (psPlace->iLayer != SWAY_TRUNK) && IsSwayPainted(*psLayer->masPixels.Get(uiAt - psLayer->sSize.x));
 				bNext |= (y < psLayer->sSize.y - 1) && IsSwayPainted(*psLayer->masPixels.Get(uiAt + psLayer->sSize.x));
-				if (bNext)
+				if (bNext && ((y < iRoots) || !IsUnderRoot(psLayer, x, y)))
 				{
 					*psLayer->masPixels.Get(uiAt) = sEdge;
 				}
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CSwayView::FindRoots(SSwayLayer* psLayer)
+{
+	size	uiLast;
+
+	for (uiLast = psLayer->masPixels.NumElements(); (uiLast > 0) && !IsSwayPainted(*psLayer->masPixels.Get(uiLast - 1)); uiLast--)
+	{
+	}
+	return (int32)uiLast / psLayer->sSize.x + 1 - SWAY_ROOTS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Straight under one, or beside the lowest row of one, where the next step up of its bottom is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSwayView::IsUnderRoot(SSwayLayer* psLayer, int32 x, int32 y)
+{
+	ARGB32*	psPixel;
+	ARGB32*	psBelow;
+	int32	iAcross;
+
+	psPixel = psLayer->masPixels.Get((size)y * psLayer->sSize.x + x);
+	if ((y > 0) && IsSwayPainted(psPixel[-psLayer->sSize.x]))
+	{
+		return true;
+	}
+	if (y == psLayer->sSize.y - 1)
+	{
+		return false;
+	}
+	psBelow = psPixel + psLayer->sSize.x;
+	for (iAcross = -Lesser(x, 1); iAcross <= Lesser(psLayer->sSize.x - 1 - x, 1); iAcross++)
+	{
+		if (IsSwayPainted(psBelow[iAcross]) && ((iAcross == 0) || IsSwayPainted(psPixel[iAcross])))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 

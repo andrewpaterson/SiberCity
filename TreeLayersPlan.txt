@@ -146,9 +146,10 @@ Younger trees in three sizes (planned and BUILT 2026-12-31)
    - A pavement has no room for a larger tree, so the six on pavements are younger but have one size.
    - A largest tree's layers don't fit on 256 by 256 a turn, so a sheet can be 512 or more wide a turn (GetSheetWide).
    - An area looks for a large tree farther past its edges than for other things, as its crown would come in late otherwise.
-   - A long branch would swing up to 45 pixels, so a tip goes only so far (SWAY_FARTHEST in SwaySprings.cpp), which no tree of the smallest size reaches. There
+   - A long branch would swing up to 45 pixels, so a tip goes only so far (SWAY_TIP_FARTHEST in SwaySprings.cpp), which no tree of the smallest size reaches. There
      are 40 pixels beside a tree for what swings (SWAY_BESIDE), where there were 32.
    - Withered leaves of a thin tree that are in its trunk's layer aren't painted as bark any more, which large leaves showed.
+   - The game puts no dark edge under a root, nor PaintCity a birch's dark bars across one, so that a tree meets the ground (the user, 2026-12-31).
    - Layers come to 55 million pixels. If a player saw every kind in every health they'd take about 220 MB, as a kind's are kept once it's been seen.
    - Pictures/Props has less than the whole of a larger tree, as its shape is the smallest one's. Only the layers are drawn, so that isn't seen.
 

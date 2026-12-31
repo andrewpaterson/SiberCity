@@ -153,6 +153,8 @@ public:
 protected:
 	void			FindFoot(void);
 	void			Cut(SSwayLayer* psLayer, CColourPicture* pcSheet);
+	int32			FindRoots(SSwayLayer* psLayer);
+	bool			IsUnderRoot(SSwayLayer* psLayer, int32 x, int32 y);
 	void			CutQuads(SSwayLayer* psLayer);
 };
 

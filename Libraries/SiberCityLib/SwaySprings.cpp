@@ -43,7 +43,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAY_FLUTTER		0.14f		//How far leaves shake by themselves, in fine cells.
 #define SWAY_RIPPLE			0.73f		//How much later they do for each fine cell up, in radians.
 #define SWAY_BARE			0.5f		//How much of the wind branches without leaves catch.
-#define SWAY_FARTHEST		0.95f		//How far a tip goes in a strong wind at the most, in fine cells: a large tree's branches are long, but stiff.
+#define SWAY_TIP_FARTHEST	0.95f		//How far a tip goes in a strong wind at the most, in fine cells: a large tree's branches are long, but stiff.
 #define SWAY_LEAN			0.8f		//How much of what the branches pull the trunk feels.
 #define SWAY_LINE_PULL		0.1f		//The same, for a line and what's on it.
 #define SWAY_LINE_SWINGS	1.3f
@@ -267,7 +267,7 @@ void CSwaySprings::MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 
 		fTip = fmaxf(fTip, psLayer->masCorners.Get(ui)->fWeight);
 	}
 	fFar = psSpring->fPush * SWAY_WIND_MOST / psSpring->fSpring * fTip;
-	psSpring->fPush *= (fFar > SWAY_FARTHEST) ? SWAY_FARTHEST / fFar : 1.0f;
+	psSpring->fPush *= (fFar > SWAY_TIP_FARTHEST) ? SWAY_TIP_FARTHEST / fFar : 1.0f;
 	psSpring->fHeight = GetSwayLean(psLayer->sJoint.z, mpcView->GetHigh());
 	psSpring->fRiseTurn = ONCE_ROUND * (float32)(5 + psLayer->sPlace.iLayer % 3) / 8.0f;
 	psSpring->fBounce = SWAY_BOUNCE;
