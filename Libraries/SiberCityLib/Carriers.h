@@ -118,6 +118,7 @@ protected:
 
 const SCarrier*	GetCarrier(uint8 uiKind);
 int32			GetCarrierHolds(uint8 uiKind);
+int32			GetVehicleSeats(uint8 uiKind);
 int32			GetTrainHolds(void);
 int32			NumCarrierParts(CCityBehaviour* pcPeople, uint16 uiVehicle);
 bool			GetCarrierPart(CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SCarrierPart* psDest);

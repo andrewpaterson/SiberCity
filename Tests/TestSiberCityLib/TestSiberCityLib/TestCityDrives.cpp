@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
@@ -344,7 +345,7 @@ static void LookAtDrives(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSt
 			psSeen->iPlacesWrong += (*auiHeld.Get(psDrive->uiTo) != BEHAVIOUR_NONE) ? 1 : 0;
 			*auiHeld.Get(psDrive->uiTo) = uiVehicle;
 			psSeen->iMayNot += (pcPeople->GetCreature(psDrive->auiRiders[0])->uiAge < (bScooter ? CAG_Teen : CAG_Grown)) ? 1 : 0;
-			psSeen->iCrowded += (bScooter && (psDrive->uiRiders > 2)) ? 1 : 0;
+			psSeen->iCrowded += (psDrive->uiRiders > GetVehicleSeats(pcVehicles->Get(uiVehicle)->uiKind)) ? 1 : 0;
 		}
 		else
 		{

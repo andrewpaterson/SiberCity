@@ -214,6 +214,14 @@ static void TestCarrierHolds(void)
 	AssertInt(TEST_BUS_SEATS + TEST_BUS_STANDING, GetCarrierHolds(VK_Bus));
 	AssertInt(3, GetCarrierHolds(VK_Car));
 	AssertInt(1, GetCarrierHolds(VK_Van));
+	AssertInt(4, GetVehicleSeats(VK_Car));
+	AssertInt(4, GetVehicleSeats(VK_Police));
+	AssertInt(2, GetVehicleSeats(VK_Van));
+	AssertInt(2, GetVehicleSeats(VK_Truck));
+	AssertInt(2, GetVehicleSeats(VK_ArmouredVan));
+	AssertInt(3, GetVehicleSeats(VK_RubbishTruck));
+	AssertInt(3, GetVehicleSeats(VK_Ambulance));
+	AssertInt(2, GetVehicleSeats(VK_Scooter));
 	iHolds = 0;
 	for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
 	{

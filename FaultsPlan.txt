@@ -42,6 +42,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 49 Smoke from the whole chimney mouth **[sure]**: `PR_Chimney`'s source is one point with no spread. Give white smoke a round spread of 2.1 fine cells as room vents have. Wood smoke isn't touched.
   Built 2026-12-31: a puff leaves from anywhere in the mouth and is wider (0.3 m, was 0.22), and as the wind takes each at once, what is still in the mouth is drawn too, or it would still look like one stream.
 - 14a Vans seat 2, not 4 **[sure]**: `CCityDrives::GetSeats` returns `DRIVE_RIDERS` for all but scooters. Use the carrier's own count; check ambulance crews.
+  Built 2026-12-31: `GetVehicleSeats` counts a kind's own places, so vans, trucks and armoured vans seat 2, a rubbish truck 3 and an ambulance 2 and whoever lies in the back.
 - 9a People use the home bin at the fridge **[sure]**: `PAT_Bin` shares `PAT_Larder`'s case, which uses the cooker's spot (CitySpots.cpp:502). Give `PR_RubbishBin` its own spot.
 
 ## Stage 2: numbers to tune (I show a film of each before and after)

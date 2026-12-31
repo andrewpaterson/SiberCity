@@ -129,7 +129,7 @@ public:
 	CDriveWays*	GetWays(void);
 	CVehicleDoors*	GetDoors(void);
 	bool			HasDoors(uint16 uiVehicle);
-	int32			GetSeats(uint16 uiVehicle);
+	int32			GetSeats(uint16 uiVehicle);				//With whoever drives (GetVehicleSeats).
 	bool			HasRoom(uint16 uiVehicle);
 	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
 

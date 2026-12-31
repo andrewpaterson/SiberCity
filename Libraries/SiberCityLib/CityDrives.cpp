@@ -104,7 +104,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 //////////////////////////////////////////////////////////////////////////
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
 CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
-int32 CCityDrives::GetSeats(uint16 uiVehicle) { return (mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? GetCarrierHolds(VK_Scooter) + 1 : DRIVE_RIDERS; }		//With whoever drives.
+int32 CCityDrives::GetSeats(uint16 uiVehicle) { return GetVehicleSeats(mpcVehicles->Get(uiVehicle)->uiKind); }
 bool CCityDrives::HasRoom(uint16 uiVehicle) { return GetDrive(uiVehicle)->uiRiders < GetSeats(uiVehicle); }
 bool CCityDrives::HasDoors(uint16 uiVehicle) { return !GetCarrier(mpcVehicles->Get(uiVehicle)->uiKind)->bOpen; }		//They only get on a scooter.
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
