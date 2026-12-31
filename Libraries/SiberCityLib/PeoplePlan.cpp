@@ -99,6 +99,7 @@ void CPeoplePlan::AddVisitors(void)
 {
 	SPlannedHousehold	sHousehold;
 	size				uiVisitors;
+	bool				bWoman;
 
 	uiVisitors = (size)Lesser((int32)NumPeople() / PEOPLE_TO_A_VISITOR, BEHAVIOUR_NONE - 1 - (int32)NumPeople());
 	for (; uiVisitors > 0; uiVisitors--)
@@ -106,7 +107,8 @@ void CPeoplePlan::AddVisitors(void)
 		memset(&sHousehold, 0, sizeof(SPlannedHousehold));
 		sHousehold.uiDwelling = BEHAVIOUR_NONE;
 		sHousehold.uiFirst = (uint16)NumPeople();
-		AddPerson(&sHousehold, (uint8)(IsLikely(VISITORS_OLD) ? CAG_Old : CAG_Grown), IsLikely(50));
+		bWoman = IsLikely(50);	//One at a time, as which of a line's calls is made first isn't settled.
+		AddPerson(&sHousehold, (uint8)(IsLikely(VISITORS_OLD) ? CAG_Old : CAG_Grown), bWoman);
 		masHouseholds.Add(&sHousehold);
 	}
 }
