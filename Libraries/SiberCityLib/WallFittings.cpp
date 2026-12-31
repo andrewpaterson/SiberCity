@@ -26,7 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define AWNING_EACH			7	//Of 100 shops, how many have each kind of awning.
 #define AWNING_UP			10	//How high in the ground storey.
-#define DUCT_UP				11
 #define CABLES_UP			14
 #define POSTERS_UP			3
 #define COOLER_UP			2
@@ -35,8 +34,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LAMP_UP				10
 #define TUBE_UP				15	//A tube at the top of a storey.
 #define NEON_UP				3
-#define CORNICE_UP			14	//At the very top of a storey.
-#define PIPE_RUN_UP			9
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -105,7 +102,6 @@ void CWallFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 	}
 	LightWall(&sWall);
 	FitPipes(&sWall);
-	EdgeWall(&sWall);
 }
 
 
@@ -157,37 +153,6 @@ void CWallFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 
 		return;
 	}
 	mpcHanger->HangStoreys(psWall->x, psWall->y, psWall->eSide, uiFoot, uiMore);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Ledges along the bottom of some storeys and a cornice along the top one,
-// where nothing else is in the way.  A works has pipes along instead.
-//
-//////////////////////////////////////////////////////////////////////////
-void CWallFittings::EdgeWall(const SWallCell* psWall)
-{
-	int32	iEvery;
-
-	if ((psWall->sFeatures.uiPart != BP_Storey) || (psWall->iStorey == 0))
-	{
-		return;
-	}
-	if ((psWall->iStorey == mpcPlan->GetStoreys(psWall->x, psWall->y) - 1) && (mpcFittings->GetLotChance(CH_TopEdge) < 46))
-	{
-		mpcHanger->Hang(psWall, CORNICE_UP, PR_WallCornice);
-	}
-	if (mpcFittings->IsIndustry() && (mpcFittings->GetLotChance(CH_WorksLedge + psWall->eSide) < 50) && (psWall->iStorey == 1 + mpcFittings->GetLotChance(CH_WorksLedgeStorey) % 2))
-	{
-		mpcHanger->Hang(psWall, PIPE_RUN_UP, PR_PipeRun);
-		return;
-	}
-	iEvery = 1 + mpcFittings->GetLotChance(CH_LedgesEvery) % 4;
-	if ((mpcFittings->GetLotChance(CH_Ledges) < 55) && (psWall->iStorey % iEvery == iEvery - 1) && (gasBuildingStyles[psWall->sFeatures.uiStyle].eWindow != WS_Curtain))
-	{
-		mpcHanger->Hang(psWall, 0, PR_WallLedge);
-	}
 }
 
 
@@ -296,6 +261,7 @@ void CWallFittings::FitHomeWall(const SWallCell* psWall)
 // What isn't homes has conduits from storey to storey, as far apart all along
 // the wall, and between them coolers, louvres, and cabinets of electronics
 // with nowhere to go inside: where it's dark, but not on a wall of glass.
+// A conduit goes all the way up or isn't there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWallFittings::FitWorkWall(const SWallCell* psWall)
@@ -311,7 +277,10 @@ void CWallFittings::FitWorkWall(const SWallCell* psWall)
 	iEvery = 7 + mpcFittings->GetLotChance(CH_WorkWallEvery + psWall->eSide) % 6;
 	if ((psWall->iAlong % iEvery == iEvery / 2) && (mpcFittings->GetLotChance(CH_WorkWallThings + psWall->eSide) < 70) && IsDarkAbove(psWall->x, psWall->y))
 	{
-		mpcHanger->Hang(psWall, 0, PR_WallRiser);
+		if (psWall->iStorey == 1)
+		{
+			mpcHanger->HangStoreys(psWall->x, psWall->y, psWall->eSide, PR_Max, PR_WallRiser);
+		}
 		return;
 	}
 	iChance = GetChance(psWall->x, psWall->y, CH_WorkWall + psWall->iStorey);
@@ -485,21 +454,12 @@ void CWallFittings::PasteWall(const SWallCell* psWall)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A duct along the whole of a wall of industry's, and cables along some of
-// a wall of plates or sheets.
+// Cables along some of a wall of plates or sheets.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWallFittings::FitPipes(const SWallCell* psWall)
 {
-
-	if (mpcFittings->IsIndustry() && (mpcFittings->GetLotChance(CH_WorksPipes + psWall->eSide) < 65) && (psWall->iStorey == mpcFittings->GetLotChance(CH_WorksPipesStorey + psWall->eSide) % 2))
-	{
-		if ((psWall->eBeside == CG_Lot) && (mpcFittings->GetBuilding()->eOpening != WO_Shop))
-		{
-			mpcHanger->Hang(psWall, DUCT_UP, PR_WallDuct);
-		}
-	}
-	else if (((psWall->sFeatures.uiStyle == BS_RustedSheet) || (psWall->sFeatures.uiStyle == BS_RivetedPanels) || (psWall->sFeatures.uiStyle == BS_PatchedSheet) || (psWall->sFeatures.uiStyle == BS_ArmouredHall)) &&
+	if (((psWall->sFeatures.uiStyle == BS_RustedSheet) || (psWall->sFeatures.uiStyle == BS_RivetedPanels) || (psWall->sFeatures.uiStyle == BS_PatchedSheet) || (psWall->sFeatures.uiStyle == BS_ArmouredHall)) &&
 		(GetChance(mpcFittings->GetLot()->cRect.GetLeft() + psWall->iAlong / 6, mpcFittings->GetLot()->cRect.GetTop(), CH_SheetPipes + psWall->eSide + psWall->iStorey * 4) < 40))
 	{
 		mpcHanger->Hang(psWall, CABLES_UP, PR_WallCables);

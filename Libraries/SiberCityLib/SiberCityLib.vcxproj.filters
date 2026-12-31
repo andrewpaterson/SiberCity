@@ -327,6 +327,9 @@
     <ClCompile Include="WallHanger.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
+    <ClCompile Include="WallRuns.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
     <ClCompile Include="CityWindows.cpp">
       <Filter>Source\Buildings\Windows</Filter>
     </ClCompile>
@@ -1335,6 +1338,9 @@
       <Filter>Source\Buildings\Fittings</Filter>
     </ClInclude>
     <ClInclude Include="WallHanger.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
+    <ClInclude Include="WallRuns.h">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClInclude>
     <ClInclude Include="CityWindows.h">

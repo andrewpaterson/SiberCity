@@ -317,6 +317,7 @@
     <ClCompile Include="FanFittings.cpp" />
     <ClCompile Include="WallFittings.cpp" />
     <ClCompile Include="WallHanger.cpp" />
+    <ClCompile Include="WallRuns.cpp" />
     <ClCompile Include="FoundingServices.cpp" />
     <ClCompile Include="FoundingWork.cpp" />
     <ClCompile Include="FoundingGangs.cpp" />
@@ -597,6 +598,7 @@
     <ClInclude Include="FanFittings.h" />
     <ClInclude Include="WallFittings.h" />
     <ClInclude Include="WallHanger.h" />
+    <ClInclude Include="WallRuns.h" />
     <ClInclude Include="FoundingServices.h" />
     <ClInclude Include="FoundingWork.h" />
     <ClInclude Include="FoundingGangs.h" />

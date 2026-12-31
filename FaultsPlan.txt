@@ -75,7 +75,9 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 38 Prison cell lamps on walls **[likely]**: the model hangs by a wire and cell bars count as a wall. Refuse bars, prefer the far walls, a back plate in place of the wire.
   Built 2026-12-31: a lamp has a plate on the wall and a hood, no wire up. What hangs on a wall (a lamp, a prisoner's marks, a clock) never takes a cell's bars for one, and takes a south or east wall only when no other is free, as those are cut away. TestCellsWalls.
 - 47 Cornice corners **[sure]**: no corner piece; inside corners lose a whole length. Add outside and inside corners as galleries have; ledges and pipe runs too.
+  Built 2026-12-31: a ledge or a cornice goes round a building's corners, those that stick out and those that go in, in pieces of its own, and stops only where another's building, a door or a sign is in the way (WallRuns).
 - 53 Ducting unbroken **[sure]**: each cell is hung alone and refusals leave holes. Hang a wall's longest clear stretch whole or not at all, with end and corner pieces.
+  Built 2026-12-31: a duct is hung whole on the longest clear stretch of its wall, goes round the corner with its other wall, and ends in the wall; a works' pipes too.
 - 54 Roof catwalks **[new]**: a deck with open ends. End pieces with steps, and a group that joins the roof hut to the tank platform or plant.
 - 57 Balustrades and banisters **[guess]**: three mismatches seen (inset, no post at the join, railing cut to posts). Same inset, a post at the join. Your answer: mend all three, with a newel post at the join.
 - 55 Saloon C pillar **[likely]**: the painting's rear window is broken, and the one long side pane lets the window cutter take the pillar as glass. Mend the picture, split the pane at the pillars.

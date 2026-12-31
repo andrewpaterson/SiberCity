@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowGlass.h"
 #include "WallHanger.h"
 #include "WallFittings.h"
+#include "WallRuns.h"
 #include "FanFittings.h"
 
 
@@ -64,6 +65,7 @@ protected:
 	SLotBuilding*		mpsBuilding;
 	CWallHanger			mcHanger;
 	CWallFittings		mcWalls;
+	CWallRuns			mcRuns;
 	CFanFittings		mcFans;
 
 public:

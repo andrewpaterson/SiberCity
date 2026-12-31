@@ -196,7 +196,7 @@ static void TestClimbIn(CCity* pcCity, bool bWatched)
 	AssertInt(0, iStoppable);
 	AssertBool(bWatched, iClimbed > 20);
 
-	for (iMinute = 0; (iMinute < 24 * 60) && pcPeople->GetWindows()->IsOpen(uiWindow); iMinute++)
+	for (iMinute = 0; (iMinute < 24 * 60) && (pcPeople->GetWindows()->IsOpen(uiWindow) || (pcPeople->GetBurglaries()->FindWindowInto(uiUnit, NULL) != CITY_WINDOW_NONE)); iMinute++)		//It may only have got too cold for one of them.
 	{
 		TickMinutes(&pSimulation, 1);
 	}

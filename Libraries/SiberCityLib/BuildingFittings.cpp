@@ -63,6 +63,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 	mpsBuilding = NULL;
 	mcHanger.Init(this, pcRooms);
 	mcWalls.Init(this);
+	mcRuns.Init(this);
 	mcFans.Init(this);
 }
 
@@ -73,6 +74,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::Kill(void)
 {
+	mcRuns.Kill();
 	mcHanger.Kill();
 	mpsBuilding = NULL;
 	mpsLot = NULL;
@@ -120,6 +122,7 @@ void CBuildingFittings::HangAll(void)
 		HangCradle();
 		HangGalleries();
 		PutWorks();
+		mcRuns.HangServices();
 		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 		{
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
@@ -133,6 +136,7 @@ void CBuildingFittings::HangAll(void)
 				}
 			}
 		}
+		mcRuns.HangEdges();
 	}
 
 	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)

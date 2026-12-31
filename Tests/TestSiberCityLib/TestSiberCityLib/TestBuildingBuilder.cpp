@@ -736,6 +736,129 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a piece of a run along a wall, whose pieces are from one prop to another, is in a game cell at a height.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsRunAt(CCity* pcCity, int32 x, int32 y, int32 z, uint16 uiFrom, uint16 uiTo)
+{
+	SCityProp*	psProp;
+	size		uiNum;
+
+	for (uiNum = pcCity->GetLayout()->IsInside(x, y) ? pcCity->GetGrid()->GetProps(x, y, &psProp) : 0; uiNum > 0; uiNum--, psProp++)
+	{
+		if ((psProp->uiProp >= uiFrom) && (psProp->uiProp <= uiTo) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == z))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing's where a piece round a corner would be, and it isn't over what another has built on.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsCornerClear(CCity* pcCity, SInt32Vec3 sPlace)
+{
+	SLayoutCell*	psCell;
+	SInt32Vec3		sFine;
+	ELotUse			eUse;
+	int32			i;
+
+	psCell = pcCity->GetLayout()->GetCell(sPlace.x / PATTERN_SIZE, sPlace.y / PATTERN_SIZE);
+	if (pcCity->GetLayout()->GetGround(sPlace.x / PATTERN_SIZE, sPlace.y / PATTERN_SIZE) == CG_Lot)
+	{
+		eUse = pcCity->GetLayout()->GetLots()->Get(psCell->uiLot)->eUse;
+		if ((psCell->uiLot != pcCity->GetLayout()->GetCell(sPlace.x / PATTERN_SIZE - 1, sPlace.y / PATTERN_SIZE - 1)->uiLot) && (eUse != LU_Yard) && (eUse != LU_Park) && (eUse != LU_CarPark))
+		{
+			return false;
+		}
+	}
+	for (i = 0; i < 3 * 3 * 2; i++)
+	{
+		sFine.Init(sPlace.x + i % 3, sPlace.y + i / 3 % 3, sPlace.z + i / 9);
+		if ((pcCity->GetGrid()->GetPatternKind(sFine.x, sFine.y, sFine.z) != FK_Air) || (pcCity->GetGrid()->GetPropKind(sFine.x, sFine.y, sFine.z) != FK_Air))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A duct or pipes along a wall never have an open end: each goes on, round a corner or into the wall.  What's along two walls goes round the
+// corner of them wherever there's room.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckRuns(CCity* pcCity)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sStep;
+	SInt32Vec3	sPlace;
+	size		uiNum;
+	uint16		uiFrom;		//The run's pieces.
+	uint16		uiTo;
+	uint16		uiOutside;
+	int32		iTurn;
+	int32		iEnds;		//Of ducts and pipes that are only cut off.
+	int32		iShort;		//Runs that are no more than their ends.
+	int32		iRound;		//Corners that a run goes round,
+	int32		iBare;		//and that it could but doesn't.
+	int32		x;
+	int32		y;
+
+	iEnds = 0;
+	iShort = 0;
+	iRound = 0;
+	iBare = 0;
+	for (y = 0; y < pcCity->GetLayout()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetLayout()->GetWidth(); x++)
+		{
+			for (uiNum = pcCity->GetGrid()->GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			{
+				if ((psProp->uiProp != PR_WallDuct) && (psProp->uiProp != PR_WallLedge) && (psProp->uiProp != PR_WallCornice) && ((psProp->uiProp < PR_PipeRun) || (psProp->uiProp > PR_WallDuctEnd)))
+				{
+					continue;
+				}
+				sPlace = pcCity->GetGrid()->GetPropPlace(x, y, psProp);
+				iTurn = GetPropTurn(psProp);
+				sStep = (iTurn == CS_North) ? SInt32Vec2(1, 0) : SInt32Vec2(0, 1);
+				if ((psProp->uiProp == PR_WallDuct) || (psProp->uiProp == PR_PipeRun))
+				{
+					uiFrom = (uint16)((psProp->uiProp == PR_PipeRun) ? PR_PipeRun : PR_WallDuctOutside);
+					uiTo = (uint16)((psProp->uiProp == PR_PipeRun) ? PR_PipeRunEnd : PR_WallDuctEnd);
+					iEnds += (IsRunAt(pcCity, x - sStep.x, y - sStep.y, sPlace.z, uiFrom, uiTo) || IsRunAt(pcCity, x - sStep.x, y - sStep.y, sPlace.z, psProp->uiProp, psProp->uiProp)) ? 0 : 1;
+					iEnds += (IsRunAt(pcCity, x + sStep.x, y + sStep.y, sPlace.z, uiFrom, uiTo) || IsRunAt(pcCity, x + sStep.x, y + sStep.y, sPlace.z, psProp->uiProp, psProp->uiProp)) ? 0 : 1;
+				}
+				iShort += ((psProp->uiProp == PR_PipeRunEnd) && !IsRunAt(pcCity, x - sStep.x, y - sStep.y, sPlace.z, PR_PipeRun, PR_PipeRunOutside) && !IsRunAt(pcCity, x + sStep.x, y + sStep.y, sPlace.z, PR_PipeRun, PR_PipeRunOutside)) ? 1 : 0;
+
+				//Its wall's corner, if it ends at one, is where the east wall's piece would be on the other side of it.
+				if ((iTurn == CS_North) && ((psProp->uiProp == PR_WallCornice) || (psProp->uiProp == PR_WallLedge)))
+				{
+					uiOutside = (uint16)((psProp->uiProp == PR_WallCornice) ? PR_WallCorniceOutside : PR_WallLedgeOutside);
+					if (IsRunAt(pcCity, x + 1, y - 1, sPlace.z, psProp->uiProp, psProp->uiProp) && !IsRunAt(pcCity, x + 1, y, sPlace.z, uiOutside, uiOutside) && IsCornerClear(pcCity, SInt32Vec3(sPlace.x + PATTERN_SIZE, sPlace.y, sPlace.z)))
+					{
+						iBare++;
+					}
+					iRound += IsRunAt(pcCity, x + 1, y, sPlace.z, uiOutside, uiOutside) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(0, iEnds);
+	AssertInt(0, iShort);
+	AssertInt(0, iBare);
+	AssertTrue(iRound > 100);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What goes up a wall is there for every storey of it with none left out, and stands right on its foot if it has one.  A fire escape
 // has a ladder right under its lowest storey wherever that's far enough over the ground for one to clear people's heads, and
 // there are no others.  Returns how many there are.
@@ -925,6 +1048,10 @@ void CheckCityProps(CCity* pcCity, int32* aiProps)
 					{
 						iBehind = (pcGrid->GetPropKind(sPlace.x, sPlace.y, sPlace.z + psShape->iHeight) == FK_CatwalkGrating) ? 1 : 0;
 						iLow += (sPlace.z < pcGrid->GetGroundHeight(x, y) + 10) ? 1 : 0;
+					}
+					if ((psProp->uiProp == PR_WallLedgeOutside) || (psProp->uiProp == PR_WallCorniceOutside) || (psProp->uiProp == PR_PipeRunOutside) || (psProp->uiProp == PR_WallDuctOutside))
+					{
+						iBehind = (pcGrid->GetPatternKind(sPlace.x - 1, sPlace.y - 1, sPlace.z) != FK_Air) ? 1 : 0;	//Only the wall's corner is.
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
 					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + (IsBoxed(psProp->uiProp) ? PROP_FOOT : 10))) ? 1 : 0;
@@ -1311,6 +1438,7 @@ void TestCellsHaveBars(void)
 	AssertTrue(iCells >= 8);
 	AssertInt(iCells, iBarred);
 	TestCellsWalls(&cCity);
+	CheckRuns(&cCity);
 	cCity.Kill();
 }
 

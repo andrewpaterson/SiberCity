@@ -28,9 +28,27 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FOOT_HIGH	14		//From the pavement to the storey over the ground's, where the rest of a buttress or a pipe starts.
+#define RUN_PIPES	3
 
 
 const SPaint	gsOff = {74, 88, 92, false};
+
+
+struct SRunPipe
+{
+	float64	z;
+	float64	r;
+	SPaint	sColour;
+};
+
+
+//Of a run of them along a wall, from the lowest up.
+static const SRunPipe	gasRunPipes[RUN_PIPES] =
+{
+	{.95,	.9,		Rgb(88, 108, 104)},
+	{2.7,	.6,		Rgb(134, 94, 68)},
+	{4.1,	.7,		Rgb(72, 92, 92)},
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -141,21 +159,45 @@ static void MakeWallLedge(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetAlongFace(const SPoint& p, const SPoint& n) { return (fabs(n.x) > .5) ? p.y : p.x; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintCornice(const SPoint& p, const SPoint& n)
+{
+	if (n.z > .5)
+	{
+		return Rgb(132, 144, 136);
+	}
+	return (PyMod(GetAlongFace(p, n), 2) > .2) ? Rgb(102, 116, 112) : Rgb(52, 66, 70);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintUnderCornice(const SPoint& p, const SPoint& n) { return (PyMod(GetAlongFace(p, n), 2) < 1.2) ? Rgb(84, 98, 96) : Rgb(40, 52, 56); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //////////////////////////////////////////////////////////////////////////
 static void MakeWallCornice(CModels* pcModels)
 {
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("wall cornice", 1, 1, 2);
-	pcModel->Box(0, 0, 1, 8, 2.2, 2, [](const SPoint& p, const SPoint& n)
-	{
-		if (n.z > .5)
-		{
-			return Rgb(132, 144, 136);
-		}
-		return (PyMod(p.x, 2) > .2) ? Rgb(102, 116, 112) : Rgb(52, 66, 70);
-	}, FK_CopingStone);
-	pcModel->Box(0, 0, 0, 8, 1.2, 1.1, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 2) < 1.2) ? Rgb(84, 98, 96) : Rgb(40, 52, 56); }, FK_CopingStone);
+	pcModel->Box(0, 0, 1, 8, 2.2, 2, PaintCornice, FK_CopingStone);
+	pcModel->Box(0, 0, 0, 8, 1.2, 1.1, PaintUnderCornice, FK_CopingStone);
 }
 
 
@@ -252,7 +294,6 @@ static void MakeWidePipeFoot(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakePipeRun(CModels* pcModels)
 {
-	const struct {float64 z; float64 r; SPaint sColour;}	asRows[] = {{.95, .9, Rgb(88, 108, 104)}, {2.7, .6, Rgb(134, 94, 68)}, {4.1, .7, Rgb(72, 92, 92)}};
 	CModel*	pcModel;
 	int32	i;
 	float64	z;
@@ -260,14 +301,113 @@ static void MakePipeRun(CModels* pcModels)
 	SPaint	sColour;
 
 	pcModel = pcModels->Add("pipe run", 1, 1, 2);
-	for (i = 0; i < 3; i++)
+	for (i = 0; i < RUN_PIPES; i++)
 	{
-		z = asRows[i].z;
-		r = asRows[i].r;
-		sColour = asRows[i].sColour;
+		z = gasRunPipes[i].z;
+		r = gasRunPipes[i].r;
+		sColour = gasRunPipes[i].sColour;
 		pcModel->Cylinder(0, 1, z, r, 0, 8, [=](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 4) < .5) ? Times(sColour, 1.4) : sColour; }, FK_Conduit);
 	}
 	pcModel->Box(3.6, 0, 0, 4.3, 2, 5, Rgb(56, 70, 72), FK_SteelGirder);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What goes along a wall where two walls meet. Inside the corner of them it's along both, to the north and the west. Outside, it's only what's
+// in the game cell that touches the corner of the building.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeEdgeCorners(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("wall ledge inside", 1, 1, 1);
+	pcModel->Box(0, 0, .2, 8, 1.5, 1.2, PaintEdge, FK_CopingStone);
+	pcModel->Box(0, 1.5, .2, 1.5, 8, 1.2, PaintEdge, FK_CopingStone);
+	pcModel->Box(0, 0, 0, 8, .9, .3, Rgb(44, 56, 60));
+	pcModel->Box(0, 0, 0, .9, 8, .3, Rgb(44, 56, 60));
+	pcModel = pcModels->Add("wall ledge outside", 1, 1, 1);
+	pcModel->Box(0, 0, .2, 1.5, 1.5, 1.2, PaintEdge, FK_CopingStone);
+	pcModel->Box(0, 0, 0, .9, .9, .3, Rgb(44, 56, 60));
+
+	pcModel = pcModels->Add("wall cornice inside", 1, 1, 1);
+	pcModel->Box(0, 0, 1, 8, 2.2, 2, PaintCornice, FK_CopingStone);
+	pcModel->Box(0, 2.2, 1, 2.2, 8, 2, PaintCornice, FK_CopingStone);
+	pcModel->Box(0, 0, 0, 8, 1.2, 1.1, PaintUnderCornice, FK_CopingStone);
+	pcModel->Box(0, 1.2, 0, 1.2, 8, 1.1, PaintUnderCornice, FK_CopingStone);
+	pcModel = pcModels->Add("wall cornice outside", 1, 1, 1);
+	pcModel->Box(0, 0, 1, 2.2, 2.2, 2, PaintCornice, FK_CopingStone);
+	pcModel->Box(0, 0, 0, 1.2, 1.2, 1.1, PaintUnderCornice, FK_CopingStone);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The three pipes of a run round a corner, and where they go into the wall: a steel box that's as good at either end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePipeRunCorners(CModels* pcModels)
+{
+	CModel*	pcModel;
+	int32	i;
+	float64	z;
+	float64	r;
+	SPaint	sColour;
+
+	pcModel = pcModels->Add("pipe run outside", 1, 1, 1);
+	for (i = 0; i < RUN_PIPES; i++)
+	{
+		z = gasRunPipes[i].z;
+		r = gasRunPipes[i].r;
+		sColour = gasRunPipes[i].sColour;
+		pcModel->Cylinder(0, 1, z, r, 0, 1, sColour, FK_Conduit);
+		pcModel->Cylinder(1, 1, z, r, 0, 1, sColour, FK_Conduit);
+		pcModel->Ball(SPoint(1, 1, z), r, Times(sColour, 1.15), FK_Conduit);
+	}
+	pcModel = pcModels->Add("pipe run end", 1, 1, 2);
+	for (i = 0; i < RUN_PIPES; i++)
+	{
+		sColour = gasRunPipes[i].sColour;
+		pcModel->Cylinder(0, 1, gasRunPipes[i].z, gasRunPipes[i].r, 0, 8, [=](const SPoint& p, const SPoint& n) { return ((p.x < .5) || (p.x > 7.5)) ? Times(sColour, 1.4) : sColour; }, FK_Conduit);
+	}
+	pcModel->Box(1.4, 0, 0, 6.6, 2.4, 5.2, PlatePaint(Rgb(78, 94, 94), 3), FK_SteelGirder);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its bands are where they are on a straight piece of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintDuct(const SPoint& p, const SPoint& n)
+{
+	float64	fAlong;
+
+	fAlong = (fabs(n.y) > .5) ? p.x : ((fabs(n.x) > .5) ? p.y : -1);
+	if ((fAlong >= 0) && (PyMod(fAlong, 2) < .3))
+	{
+		return Rgb(34, 47, 44);
+	}
+	return (n.z > .5) ? Rgb(78, 96, 86) : Rgb(66, 88, 78);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of a duct, whose straight pieces' cells are in Props.cpp. It goes into the wall by a larger box with a hatch.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeDuctCorners(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("wall duct outside", 1, 1, 1);
+	pcModel->Box(0, 0, 0, 3, 3, 3, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Rgb(78, 96, 86) : Rgb(66, 88, 78); }, FK_CoolingPipe);
+	pcModel = pcModels->Add("wall duct end", 1, 1, 2);
+	pcModel->Box(0, 0, 0, 8, 3, 3, PaintDuct, FK_CoolingPipe);
+	pcModel->Box(1.2, 0, -.0, 6.8, 3.6, 4, PlatePaint(Rgb(70, 92, 82), 3), FK_CoolingPipe);
+	pcModel->Box(2.4, 3.6, .8, 5.6, 3.7, 3.2, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .8) < .3) ? Rgb(28, 38, 36) : Rgb(88, 108, 98); })->Keep();
 }
 
 
@@ -334,6 +474,9 @@ static void MakeAllWalls(CModels* pcModels)
 	MakeWidePipeFoot(pcModels);
 	MakeWidePipe(pcModels, "warm pipe", Rgb(132, 92, 66), Rgb(164, 122, 88));
 	MakePipeRun(pcModels);
+	MakeEdgeCorners(pcModels);
+	MakePipeRunCorners(pcModels);
+	MakeDuctCorners(pcModels);
 	MakeShopRecess(pcModels);
 	MakeDropLadder(pcModels);
 }

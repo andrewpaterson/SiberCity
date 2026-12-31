@@ -45,7 +45,7 @@ struct SWallCell
 };
 
 
-//What's on each storey of a wall, a game cell of it at a time: ledges, pipes, lamps, tubes and signs of neon, posters, and what goes with a home, a
+//What's on each storey of a wall, a game cell of it at a time: conduits, cables, lamps, tubes and signs of neon, posters, and what goes with a home, a
 //works or a shop's front.
 class CWallFittings
 {
@@ -69,7 +69,6 @@ protected:
 	void	FitWorkWall(const SWallCell* psWall);
 	void	FitShopFront(const SWallCell* psWall);
 	void	FitPipes(const SWallCell* psWall);
-	void	EdgeWall(const SWallCell* psWall);
 	void	StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore);
 	void	WetUnder(const SWallCell* psWall);
 	void	HangWallLamp(const SWallCell* psWall);

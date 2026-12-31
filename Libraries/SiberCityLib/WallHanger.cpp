@@ -81,7 +81,9 @@ static EOverGlass GetOverGlass(uint16 uiProp)
 	case PR_GraffitiOne:
 	case PR_GraffitiTwo:	return OG_Stoops;
 	case PR_WallDuct:
+	case PR_WallDuctEnd:
 	case PR_PipeRun:
+	case PR_PipeRunEnd:
 	case PR_WallRiser:
 	case PR_WallMachine:
 	case PR_MeterTangle:
@@ -138,6 +140,34 @@ void CWallHanger::Init(CBuildingFittings* pcFittings, CCityRooms* pcRooms)
 void CWallHanger::Kill(void)
 {
 	masCrossed.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Round the corner where the south wall of a game cell meets its east one, in the game cell that touches it only there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWallHanger::CanHangOutside(int32 x, int32 y, int32 iStorey, int32 iUp, uint16 uiProp)
+{
+	SInt32Vec2	sCorner;
+	int32		iHeight;
+
+	sCorner.Init(x + 1, y + 1);
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey) + iUp;
+	return IsWall(x, y, CS_South, iStorey) && IsWall(x, y, CS_East, iStorey) && IsOpenTo(sCorner) && !mpcPlan->IsBuilt(sCorner.x, sCorner.y, iStorey) && (iHeight >= mpcGrid->GetGroundHeight(sCorner.x, sCorner.y) + HEAD_ROOM) &&
+		!IsOnCrossing(sCorner.x, sCorner.y, iHeight, uiProp) && mpcFittings->GetPlacer()->CanPut(sCorner.x, sCorner.y, iHeight, uiProp, CS_North);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWallHanger::HangOutside(int32 x, int32 y, int32 iStorey, int32 iUp, uint16 uiProp)
+{
+	return CanHangOutside(x, y, iStorey, iUp, uiProp) && mpcFittings->GetPlacer()->Put(x + 1, y + 1, mpcGrid->GetStoreyHeight(x, y, iStorey) + iUp, uiProp, CS_North);
 }
 
 
@@ -253,6 +283,28 @@ bool CWallHanger::IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether what's hung may be over a game cell: no street, nobody else's building, and not before a lift of glass.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWallHanger::IsOpenTo(SInt32Vec2 sCell)
+{
+	SLayoutLot*	psOther;
+
+	if (!mpcLayout->IsInside(sCell.x, sCell.y) || (mpcLayout->GetGround(sCell.x, sCell.y) <= CG_Street) || IsBeforeGlassLift(sCell))
+	{
+		return false;
+	}
+	if (mpcLayout->GetGround(sCell.x, sCell.y) != CG_Lot)
+	{
+		return true;
+	}
+	psOther = mpcLayout->GetLots()->Get(mpcLayout->GetCell(sCell.x, sCell.y)->uiLot);
+	return (psOther == mpcFittings->GetLot()) || (psOther->eUse == LU_Yard) || (psOther->eUse == LU_Park) || (psOther->eUse == LU_CarPark);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something can be on the outside of the cell's wall on that side, iUp from the bottom of
 // the storey and iShift along from where it usually is, whether or not there's a window behind it.
 //
@@ -261,12 +313,11 @@ bool CWallHanger::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey, int3
 {
 	SInt32Vec2	sBeside;
 	SInt32Vec2	sMiddle;
-	SLayoutLot*	psOther;
 	int32		iHeight;
 	int32		iTop;
 
 	sBeside = GetBeside(x, y, eSide);
-	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y) || IsBeforeGlassLift(sBeside) || IsUnderCradle(x, y, eSide, iStorey))
+	if (!IsOpenTo(sBeside) || IsByGlassLift(x, y) || IsUnderCradle(x, y, eSide, iStorey))
 	{
 		return false;
 	}
@@ -274,15 +325,6 @@ bool CWallHanger::HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey, int3
 	{
 		return false;
 	}
-	if (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot)
-	{
-		psOther = mpcLayout->GetLots()->Get(mpcLayout->GetCell(sBeside.x, sBeside.y)->uiLot);
-		if ((psOther != mpcFittings->GetLot()) && (psOther->eUse != LU_Yard) && (psOther->eUse != LU_Park) && (psOther->eUse != LU_CarPark))
-		{
-			return false;
-		}
-	}
-
 	iTop = iStorey * STOREY_HEIGHT + iUp + mpcGrid->GetPropTable()->Get(uiProp)->iHeight;
 	if (iTop > mpcPlan->GetStoreys(x, y) * STOREY_HEIGHT)
 	{

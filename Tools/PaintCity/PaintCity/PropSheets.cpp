@@ -65,6 +65,8 @@ static const char* const	gaszHung[] =
 	"wall ledge", "wall cornice", "wall buttress", "buttress foot", "wide pipe", "wide pipe foot", "warm pipe", "pipe run", "shop recess", "dead bowl", "dead words", "dead arrow",
 	"dead blade words", "dead blade bars", "drop ladder", "scrap balcony", "scrap balcony washing", "wall ladder", "meter tangle", "awning tin", "awning rags", "herb tins", "ragged eaves", "slum bar sign",
 	"pawn sign", "medic sign", "window cage", "law star",
+	"wall ledge inside", "wall ledge outside", "wall cornice inside", "wall cornice outside", "pipe run outside", "pipe run end", "wall duct outside",
+	"wall duct end",
 };
 
 
@@ -402,7 +404,7 @@ void PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart)
 		}
 		TurnPartCells(&asTurned[psDest->iTurns], psDrawn, iPart, &sBox, iTurn);
 		bSame = false;
-		for (i = 0; (i < psDest->iTurns) && !bHung && !psDrawn->bSided; i++)
+		for (i = 0; (i < psDest->iTurns) && !psDrawn->bSided; i++)
 		{
 			bSame = bSame || (memcmp(&asTurned[i], &asTurned[psDest->iTurns], sizeof(SPartCells)) == 0);
 		}

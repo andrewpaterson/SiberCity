@@ -923,7 +923,7 @@ static int32 CountOverGlass(CCityGrid* pcGrid, CFacades* pcFacades, int32 x, int
 static bool IsKeptOffGlass(uint16 uiProp)
 {
 	return ((uiProp >= PR_Posters) && (uiProp <= PR_GraffitiTwo)) || (uiProp == PR_WallDuct) || (uiProp == PR_WallCables) || (uiProp == PR_WallCooler) || ((uiProp >= PR_WallRiser) && (uiProp <= PR_WallLamp)) ||
-		((uiProp >= PR_NeonBowlPink) && (uiProp < PR_NeonDoorwayPink)) || ((uiProp >= PR_DeadBowl) && (uiProp <= PR_DeadBladeBars)) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || (uiProp == PR_PipeRun) || (uiProp == PR_MeterTangle) || IsCarSign(uiProp);
+		((uiProp >= PR_NeonBowlPink) && (uiProp < PR_NeonDoorwayPink)) || ((uiProp >= PR_DeadBowl) && (uiProp <= PR_DeadBladeBars)) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_PipeRun) && (uiProp <= PR_WallDuctEnd)) || (uiProp == PR_MeterTangle) || IsCarSign(uiProp);
 }
 
 

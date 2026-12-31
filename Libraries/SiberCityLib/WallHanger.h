@@ -75,6 +75,9 @@ public:
 	void	HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp);
 	bool	HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp);
 
+	bool	CanHangOutside(int32 x, int32 y, int32 iStorey, int32 iUp, uint16 uiProp);
+	bool	HangOutside(int32 x, int32 y, int32 iStorey, int32 iUp, uint16 uiProp);
+
 	bool	IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsWallAbove(int32 x, int32 y, ECitySide eSide);
 	bool	IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
@@ -85,6 +88,7 @@ protected:
 	void	FindCrossings(CCityRooms* pcRooms);
 
 	bool	HasRoom(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, int32 iShift, uint16 uiProp);
+	bool	IsOpenTo(SInt32Vec2 sCell);
 	bool	IsByGlassLift(int32 x, int32 y);
 	bool	IsBeforeGlassLift(SInt32Vec2 sCell);
 	bool	IsUnderCradle(int32 x, int32 y, ECitySide eSide, int32 iStorey);
