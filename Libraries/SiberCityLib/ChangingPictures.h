@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CHANGING_PICTURES_H__
 #include "BaseLib/ArraySize.h"
 #include "CityThreads.h"
+#include "GameScreens.h"
 #include "PictureStore.h"
 
 
@@ -55,6 +56,7 @@ enum EPictureChange
 	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
 	PC_Ember,			//As it is, duller in each of EMBER_FRAMES, and out.
 	PC_Weld,			//One for each EWeldArc.
+	PC_Game,			//As it is, off, and then GAME_FRAMES for each EArcadeGame.
 };
 
 
@@ -108,11 +110,13 @@ protected:
 	void				MakeMoss(CColourPicture* pacFrames);
 	void				MakeEmber(CColourPicture* pacFrames);
 	void				MakeWeld(CColourPicture* pacFrames);
+	void				MakeGames(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
 
 
 bool	HasEmbers(uint16 uiProp);
+bool	IsGameGlass(ARGB32 sColour);
 void	FindScreen(CArrayTemplate<uint8>* pauiOn, CColourPicture* pcColours);
 
 

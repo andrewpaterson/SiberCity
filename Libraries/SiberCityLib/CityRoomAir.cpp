@@ -245,19 +245,7 @@ void CCityRoomAir::HeatRooms(int32 iPart)
 // Who stands where it's used from, or STANDING_NOBODY.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityRoomAir::GetWhoIsAt(SHeatSource* psSource)
-{
-	SPlace	sPlace;
-	uint16	uiWho;
-
-	if (psSource->uiSpot == HOME_SPOTS_NONE)
-	{
-		return STANDING_NOBODY;
-	}
-	sPlace = mpcPeople->GetSpot(psSource->uiSpot)->sPlace;
-	uiWho = mpcPeople->GetStanding()->GetWho(sPlace);
-	return ((uiWho != STANDING_NOBODY) && !mpcPeople->IsGoing(uiWho) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->GetPlace(uiWho).Is(sPlace)) ? uiWho : (uint16)STANDING_NOBODY;
-}
+uint16 CCityRoomAir::GetWhoIsAt(SHeatSource* psSource) { return (psSource->uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetWhoIsAt(psSource->uiSpot) : (uint16)STANDING_NOBODY; }
 
 
 //////////////////////////////////////////////////////////////////////////

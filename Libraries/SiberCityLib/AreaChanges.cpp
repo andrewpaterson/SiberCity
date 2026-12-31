@@ -27,6 +27,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //All in ticks, of 20 a second.
+#define GAME_TICKS			4		//How long each picture of a game is there while somebody plays it.
+#define GAME_WAITS			6		//How many of its pictures' time a machine waits for a coin.
+#define GAME_ROW_STEP		4		//Fine cells from a cabinet to the next.
+#define GAME_CABINET_WIDE	3
+#define GAME_FAR			12		//Half fine cells from a cabinet's middle to whoever plays.
 #define WINDOW_ROUND		1200	//The least time between a window that's used going on and going on again.
 #define NEON_ROUND			300		//Between bouts of flickering.
 #define NEON_BOUT			44
@@ -87,6 +92,8 @@ void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* p
 {
 	mpcRooms = pcRooms;
 	mpcStore = pcStore;
+	mpcGrid = pcGrid;
+	mbPlayers = true;
 	mcPictures.Init(pcStore, pcGrid->GetPropTable());
 	masChanges.Init();
 	masLights.Init();
@@ -128,6 +135,7 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 	size				ui;
 
 	masChanges.ReInit();
+	mbPlayers = true;
 	pArea->GetDrawer()->MakeFrames(&mcPictures);
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
@@ -143,10 +151,16 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.uiY = psShown->uiY;
 		sChange.uiLevel = psShown->uiLevel;
 		sChange.uiProp = (uint16)(mpcStore->IsProp(psShown->uiPicture) ? mpcStore->GetProp(psShown->uiPicture)->uiProp : (uint16)PR_Max);
-		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
+		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop) || (psPicture->eChange == PC_Screen) || (psPicture->eChange == PC_Programme) || (psPicture->eChange == PC_Game)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
 		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
 		sChange.iFrame = -1;
+		sChange.uiSpot = HOME_SPOTS_NONE;
+		if (psPicture->eChange == PC_Game)
+		{
+			FindGame(&sChange, psShown);
+			mbPlayers = false;
+		}
 		masChanges.Add(&sChange);
 	}
 	FindLights(pArea->GetGlow());
@@ -190,6 +204,81 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two of them may be in a game cell, so what's its own goes by its fine cell: the next one along a row has another game.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::FindGame(SAreaChange* psChange, SAreaPicture* psShown)
+{
+	SCityProp*	psProps;
+	SInt32Vec3	sFine;
+	size		uiProps;
+	size		ui;
+
+	psChange->sFine.Init(psShown->uiX * PATTERN_SIZE, psShown->uiY * PATTERN_SIZE);
+	uiProps = mpcGrid->GetProps(psShown->uiX, psShown->uiY, &psProps);
+	for (ui = 0; ui < uiProps; ui++)
+	{
+		sFine = mpcGrid->GetPropPlace(psShown->uiX, psShown->uiY, &psProps[ui]);
+		if ((psProps[ui].uiProp == psChange->uiProp) && ((sFine.x + sFine.y) * DEPTH_UNITS == psShown->iDepth))
+		{
+			psChange->sFine.Init(sFine.x, sFine.y);
+		}
+	}
+	psChange->uiOwn = (uint32)(psChange->sFine.x / GAME_ROW_STEP + psChange->sFine.y / GAME_ROW_STEP * 3) + ((psChange->uiRoom != CITY_NONE) ? psChange->uiRoom : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest place to each cabinet that one's played from, once somebody's there to ask.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaChanges::FindPlayers(CCitySimulation* pcSimulation)
+{
+	CCityHomes*		pcHomes;
+	SAreaChange*	psChange;
+	SRoomSpot*		psSpot;
+	SInt32Vec2		sFine;
+	size			ui;
+	uint32			uiSpot;
+	int32			iFar;
+	int32			iNearest;
+
+	if (mbPlayers || (pcSimulation == NULL))
+	{
+		return;
+	}
+	mbPlayers = true;
+	pcHomes = pcSimulation->GetBehaviour()->GetParts()->pcHomes;
+	for (ui = 0; ui < masChanges.NumElements(); ui++)
+	{
+		psChange = masChanges.Get(ui);
+		if (GetPicture(psChange)->eChange != PC_Game)
+		{
+			continue;
+		}
+		iNearest = GAME_FAR;
+		for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
+		{
+			psSpot = pcHomes->GetSpot(uiSpot);
+			if ((psSpot->uiProp != psChange->uiProp) || (psSpot->uiRoom != psChange->uiRoom))
+			{
+				continue;
+			}
+			sFine = GetPlaceFine(psSpot->sPlace);
+			iFar = abs(sFine.x * 2 + 1 - psChange->sFine.x * 2 - GAME_CABINET_WIDE) + abs(sFine.y * 2 + 1 - psChange->sFine.y * 2 - GAME_CABINET_WIDE);
+			if (iFar < iNearest)
+			{
+				iNearest = iFar;
+				psChange->uiSpot = uiSpot;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The signs and screens that light it.  Each changes as its picture does, as it has the same number of its own.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -214,6 +303,7 @@ void CAreaChanges::FindLights(CAreaGlow* pcGlow)
 			sChange.uiProp = PR_Max;
 			sChange.uiOwn = GetOwnNumber(psLight->uiX, psLight->uiY, psLight->uiLevel);
 			sChange.iFrame = -1;
+			sChange.uiSpot = HOME_SPOTS_NONE;
 			masLights.Add(&sChange);
 		}
 	}
@@ -399,6 +489,46 @@ int32 CAreaChanges::GetFanFrame(SAreaChange* psChange, CCitySimulation* pcSimula
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody who plays goes from one picture of a game to the next, over and over.  With nobody at it a machine shows how it goes at half the
+// pace, and then waits for a coin for a while.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetGameStep(uint32 uiOwn, int32 iTick, bool bPlayed)
+{
+	int32	iAt;
+
+	iAt = iTick + GetLate(MixNumber(uiOwn));
+	if (bPlayed)
+	{
+		return iAt / GAME_TICKS % GAME_STEPS;
+	}
+	iAt = iAt / (GAME_TICKS * 2) % (GAME_STEPS + GAME_WAITS);
+	return Lesser(iAt, GAME_WAITING);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its screen's off while the room's dark.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaChanges::GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
+{
+	CCityBehaviour*	pcPeople;
+	bool			bPlayed;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	if ((psChange->uiRoom != CITY_NONE) && !pcPeople->GetRoomsNow()->IsLit(psChange->uiRoom))
+	{
+		return 0;
+	}
+	bPlayed = (psChange->uiSpot != HOME_SPOTS_NONE) && (pcPeople->GetWhoIsAt(psChange->uiSpot) != STANDING_NOBODY);
+	return 1 + (int32)(psChange->uiOwn % AVG_Max) * GAME_FRAMES + GetGameStep(psChange->uiOwn, iTick, bPlayed);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which frame it's on.  A window, a shop or a screen is lit by who's in the room.  What else is alike doesn't all behave alike:
 // most signs never change.
 //
@@ -464,6 +594,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		uiWelder = (psChange->uiProp == PR_WeldingScreen) ? pcAir->GetWelderNear(psChange->uiX, psChange->uiY, psChange->uiLevel) : pcAir->GetWelder(psChange->uiX, psChange->uiY, psChange->uiLevel);
 		return GetWeldArc(uiWelder, pcSimulation->GetBehaviour()->GetTicks());
 
+	case PC_Game:
+		return GetGameFrame(psChange, pcSimulation, iTick);
+
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;
 
@@ -489,6 +622,7 @@ int32 CAreaChanges::Choose(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, 
 	int32			iFrame;
 	int32			iChanged;
 
+	FindPlayers(pcSimulation);
 	iChanged = 0;
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{

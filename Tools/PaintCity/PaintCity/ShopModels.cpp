@@ -1493,17 +1493,7 @@ static void MakeGameCabinet(CModels* pcModels)
 	pcModel->Box(0, 0, 7, 3, 2.4, 8.2, SidePaint(gsSlate, gsShopsPink), FK_ArcadeCabinet);
 	pcModel->Box(0, 1.6, 3, 3, 3.2, 3.5, gsShopsGun, FK_ArcadeCabinet);
 	pcModel->Box(.2, 2.4, 7.2, 2.8, 2.46, 8, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x * 2 + p.z * 1.4, 1.5) > .5) ? Rgb(255, 214, 120) : Rgb(214, 60, 110); })->Keep();
-	pcModel->Box(.35, 1.6, 4, 2.65, 1.7, 6.7, [](const SPoint& p, const SPoint& n)
-	{
-		const SPaint	asColours[] = {Rgb(110, 236, 140), Rgb(250, 214, 100), Rgb(240, 100, 150)};
-		const SPaint	asColours2[] = {Rgb(110, 236, 140), Rgb(250, 214, 100), Rgb(240, 100, 150)};
-
-		if (PyRemainder((int32)(p.x * 4) * 7 + (int32)(p.z * 4) * 5, 9) > 2)
-		{
-			return Rgb(24, 28, 60);
-		}
-		return asColours2[PyRemainder((int32)(p.z * 2), 3)];
-	}, FK_ArcadeCabinet)->Keep();
+	pcModel->Box(.35, 1.6, 4, 2.65, 1.7, 6.7, Rgb(24, 28, 60), FK_ArcadeCabinet)->Keep();	//Plain, and bluer than anything else on it: the games are drawn on it (GameScreens.h).
 	pcModel->Wire(SPoint(.8, 2.4, 3.5), SPoint(.8, 2.4, 4.1), gsRed, FK_Air, 3);
 	for (i = 0; i < 3; i++)
 	{

@@ -795,6 +795,169 @@ static void TestEmbers(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a machine of the city's day can draw: a few flat colours on black.  Every picture of a game is unlike the one
+// before it, and every game unlike the others.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGames(void)
+{
+	CColourPicture	cScreen;
+	CColourPicture	cBefore;
+	CColourPicture	cOther;
+	CArrayInt		aiColours;
+	int32			iGame;
+	int32			iStep;
+	int32			iBlack;
+	int32			iChanged;
+	int32			iUnlike;
+	int32			iPixels;
+	int32			i;
+
+	cScreen.Init(GAME_WIDTH, GAME_HEIGHT);
+	cBefore.Init(GAME_WIDTH, GAME_HEIGHT);
+	cOther.Init(GAME_WIDTH, GAME_HEIGHT);
+	iPixels = GAME_WIDTH * GAME_HEIGHT;
+	for (iGame = 0; iGame < AVG_Max; iGame++)
+	{
+		DrawGame(&cBefore, iGame, GAME_STEPS - 1);
+		aiColours.Init();
+		for (iStep = 0; iStep < GAME_FRAMES; iStep++)
+		{
+			DrawGame(&cScreen, iGame, iStep);
+			DrawGame(&cOther, (iGame + 1) % AVG_Max, iStep);
+			iBlack = 0;
+			iChanged = 0;
+			iUnlike = 0;
+			for (i = 0; i < iPixels; i++)
+			{
+				iBlack += (GetBrightest(cScreen.Get(i % GAME_WIDTH, i / GAME_WIDTH)) < 16) ? 1 : 0;
+				iChanged += (cScreen.Get(i % GAME_WIDTH, i / GAME_WIDTH) != cBefore.Get(i % GAME_WIDTH, i / GAME_WIDTH)) ? 1 : 0;
+				iUnlike += (cScreen.Get(i % GAME_WIDTH, i / GAME_WIDTH) != cOther.Get(i % GAME_WIDTH, i / GAME_WIDTH)) ? 1 : 0;
+				if (aiColours.Find((int32)cScreen.Get(i % GAME_WIDTH, i / GAME_WIDTH)) == ARRAY_ELEMENT_NOT_FOUND)
+				{
+					aiColours.Add((int32)cScreen.Get(i % GAME_WIDTH, i / GAME_WIDTH));
+				}
+			}
+			AssertTrue(iBlack * 5 > iPixels * 2);
+			AssertTrue((iChanged >= 2) && (iUnlike >= 2));
+			cBefore.Copy(&cScreen);
+		}
+		AssertTrue((aiColours.NumElements() >= 2) && (aiColours.NumElements() <= 6));
+		aiColours.Kill();
+	}
+	cOther.Kill();
+	cBefore.Kill();
+	cScreen.Kill();
+
+	//Somebody who plays never waits for a coin, and a machine that nobody's at does.
+	iChanged = 0;
+	iUnlike = 0;
+	for (i = 0; i < 1000; i++)
+	{
+		iChanged += (GetGameStep(7, i, true) == GAME_WAITING) ? 1 : 0;
+		iUnlike += (GetGameStep(7, i, false) == GAME_WAITING) ? 1 : 0;
+	}
+	AssertInt(0, iChanged);
+	AssertTrue((iUnlike > 200) && (iUnlike < 700));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each cabinet in an arcade has a game of its own on all of its glass if that's seen, one unlike the next one's, and somewhere to play it
+// from.  It's off while the room's dark.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestArcade(CCity* pcCity)
+{
+	CPictureStore			cStore;
+	CAreaChanges			cChanges;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	SAreaChange*			psChange;
+	SAreaChange*			psOther;
+	SCityProp*				psProps;
+	SInt32Vec3				sCell;
+	size					uiProps;
+	size					ui;
+	size					uiOther;
+	int32					iCabinets;
+	int32					iAlike;
+	int32					iBeside;
+	int32					x;
+	int32					y;
+
+	sCell.Init(-1, -1, 0);
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; (x < pcCity->GetGrid()->GetWidth()) && (sCell.x == -1); x++)
+		{
+			uiProps = pcCity->GetGrid()->GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				if ((psProps[ui].uiProp == PR_GameCabinet) && !IsSeenSide(GetPropTurn(&psProps[ui])))
+				{
+					sCell.Init(x, y, psProps[ui].uiLevel - pcCity->GetGrid()->GetGroundLevel(x, y));
+				}
+			}
+		}
+	}
+	AssertTrue(sCell.x != -1);
+	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), TEST_PICTURES);
+	gcObjects.DisableValidation();
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 0);
+	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 856, 480);
+	cChanges.Init(pcCity->GetGrid(), &cStore, pcCity->GetRooms());
+	pArea->Show(SInt32Vec2(sCell.x, sCell.y), sCell.z + LEVELS_IN_STOREY);
+	cChanges.Find(pArea);
+	cChanges.Choose(pArea, &pSimulation, 100);
+	iCabinets = 0;
+	iAlike = 0;
+	iBeside = 0;
+	for (ui = 0; ui < cChanges.NumChanges(); ui++)
+	{
+		psChange = cChanges.GetChange(ui);
+		if (cChanges.GetPicture(psChange)->eChange != PC_Game)
+		{
+			continue;
+		}
+		iCabinets++;
+		AssertInt(PR_GameCabinet, psChange->uiProp);
+		AssertInt(1 + AVG_Max * GAME_FRAMES, cChanges.GetPicture(psChange)->iFrames);
+		AssertTrue(cChanges.GetPicture(psChange)->asPixels.NumElements() > GAME_WIDTH * GAME_HEIGHT * 3 / 4);
+		AssertTrue(psChange->uiSpot != HOME_SPOTS_NONE);
+		if (pSimulation->GetBehaviour()->GetRoomsNow()->IsLit(psChange->uiRoom))
+		{
+			AssertInt((int32)(psChange->uiOwn % AVG_Max), (psChange->iFrame - 1) / GAME_FRAMES);
+		}
+		else
+		{
+			AssertInt(0, psChange->iFrame);
+		}
+		for (uiOther = 0; uiOther < cChanges.NumChanges(); uiOther++)
+		{
+			psOther = cChanges.GetChange(uiOther);
+			if ((uiOther != ui) && (psOther->uiProp == PR_GameCabinet) && (abs(psOther->sFine.x - psChange->sFine.x) + abs(psOther->sFine.y - psChange->sFine.y) <= PATTERN_SIZE / 2) && (psOther->uiLevel == psChange->uiLevel))
+			{
+				iBeside++;
+				iAlike += (psOther->uiOwn % AVG_Max == psChange->uiOwn % AVG_Max) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iCabinets > 0);
+	AssertTrue(iBeside > 0);
+	AssertInt(0, iAlike);
+	cChanges.Kill();
+	pArea = NULL;
+	pSimulation = NULL;
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
@@ -813,6 +976,8 @@ void TestAreaChanges(void)
 	TestAreaChangesDraw(&cCity);
 	TestAreaChangesLight(&cCity);
 	TestEmbers(&cCity);
+	TestGames();
+	TestArcade(&cCity);
 	TestAreaDoors(false);
 	TestAreaDoors(true);
 	cCity.Kill();

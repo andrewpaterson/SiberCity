@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 
 
-#define CHANGING_FRAMES_MOST	20
+#define CHANGING_FRAMES_MOST	80
 #define CHANGING_FEWEST			12		//Pixels, for it to be a window or a shop and not a speck.
 #define GLOW_LEAST				60		//How far a lit pixel's brightest of red, green and blue is from its least.
 #define GLOW_BRIGHT				145		//And how bright that is.
@@ -38,6 +38,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCREEN_COLD				120		//but not only red, as what's round it may be painted.
 #define SCREEN_WHITE			150		//What's as bright as this among them is of it as well.
 #define SCREEN_OFF_PERCENT		14
+#define GAME_GLASS_BLUE			12		//A game cabinet's screen is this much bluer than it's red or green, and
+#define GAME_GLASS_DARK			80		//no brighter than this.
 #define SCENE_BLOCK				5		//Pixels: how big the lighter and darker parts of a scene are.
 #define NEON_DIM_PERCENT		72		//Of a sign's or a tube's own light.
 #define NEON_FAINT_PERCENT		50
@@ -56,7 +58,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (NEON_FRAMES <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES + 1 <= CHANGING_FRAMES_MOST) && (2 + PROGRAMME_SCENES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
-	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
+	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST) && (1 + AVG_Max * GAME_FRAMES <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
 static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
 
 
@@ -381,6 +383,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_MossPicture:	psPicture->eChange = PC_Moss;			psPicture->iFrames = MOSS_FRAMES;			break;
 	case PR_WeldingBench:
 	case PR_WeldingScreen:	psPicture->eChange = PC_Weld;			psPicture->iFrames = WA_Max;				break;
+	case PR_GameCabinet:	psPicture->eChange = PC_Game;			psPicture->iFrames = 1 + AVG_Max * GAME_FRAMES;	break;
 	default:
 		if (IsBigScreen(psProp->uiProp))
 		{
@@ -428,6 +431,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Moss:			MakeMoss(acFrames);				break;
 	case PC_Ember:			MakeEmber(acFrames);			break;
 	case PC_Weld:			MakeWeld(acFrames);				break;
+	case PC_Game:			MakeGames(acFrames);			break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -751,6 +755,86 @@ void CChangingPictures::MakeShow(CColourPicture* pacFrames, SPropPicture* psProp
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The dark blue of a game cabinet's screen that's off, which nothing else on one is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsGameGlass(ARGB32 sColour)
+{
+	return (sColour != COLOUR_CLEAR) && (Get8BitBlueColour(sColour) <= GAME_GLASS_DARK) && (Get8BitBlueColour(sColour) >= Get8BitRedColour(sColour) + GAME_GLASS_BLUE) && (Get8BitBlueColour(sColour) >= Get8BitGreenColour(sColour) + GAME_GLASS_BLUE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of the games, on the glass of a cabinet that's seen from the front.  It's along a wall, so each column of it's half a pixel higher or
+// lower than the one before.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeGames(CColourPicture* pacFrames)
+{
+	CColourPicture	cScreen;
+	CInt32Rect		cGlass;
+	int32			iFrame;
+	int32			iSlope;		//How many half pixels lower each column is.
+	int32			iTop;		//The first column's top, in half pixels.
+	int32			iLeft;		//The lowest row of glass in the first column, and
+	int32			iRight;		//in the last.
+	int32			iAcross;
+	int32			iDown;
+	int32			x;
+	int32			y;
+
+	cGlass.Init(pacFrames[0].GetWidth(), pacFrames[0].GetHeight(), 0, 0);
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			if (IsGameGlass(pacFrames[0].Get(x, y)))
+			{
+				cGlass.GrowToContain(x, y);
+			}
+		}
+	}
+	iLeft = 0;
+	iRight = 0;
+	for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
+	{
+		iLeft += IsGameGlass(pacFrames[0].Get(cGlass.GetLeft(), y)) ? y - cGlass.GetTop() : 0;
+		iRight += IsGameGlass(pacFrames[0].Get(cGlass.GetRight() - 1, y)) ? y - cGlass.GetTop() : 0;
+	}
+	iSlope = (iRight > iLeft) ? 1 : -1;
+	iTop = INT32_MAX;
+	for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
+	{
+		for (x = cGlass.GetLeft(); x < cGlass.GetRight(); x++)
+		{
+			iTop = IsGameGlass(pacFrames[0].Get(x, y)) ? Lesser(iTop, y * 2 - iSlope * (x - cGlass.GetLeft())) : iTop;
+		}
+	}
+
+	cScreen.Init(GAME_WIDTH, GAME_HEIGHT);
+	for (iFrame = 0; iFrame < AVG_Max * GAME_FRAMES; iFrame++)
+	{
+		DrawGame(&cScreen, iFrame / GAME_FRAMES, iFrame % GAME_FRAMES);
+		for (y = cGlass.GetTop(); y < cGlass.GetBottom(); y++)
+		{
+			for (x = cGlass.GetLeft(); x < cGlass.GetRight(); x++)
+			{
+				if (IsGameGlass(pacFrames[0].Get(x, y)))
+				{
+					iAcross = Lesser(x - cGlass.GetLeft(), GAME_WIDTH - 1);
+					iDown = Lesser((y * 2 - iSlope * (x - cGlass.GetLeft()) - iTop) / 2, GAME_HEIGHT - 1);
+					pacFrames[1 + iFrame].Set(x, y, cScreen.Get(iAcross, iDown));
+				}
+			}
+		}
+	}
+	cScreen.Kill();
 }
 
 

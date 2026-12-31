@@ -38,6 +38,8 @@ struct SAreaChange
 	uint16				uiRoom;		//The room it's a window of, or CITY_NONE.
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
 	int32				iFrame;		//Which it shows.
+	uint32				uiSpot;		//Where whoever plays at it stands, or HOME_SPOTS_NONE for anything else.
+	SInt32Vec2			sFine;		//Its corner, if it's played at.
 };
 
 
@@ -48,9 +50,11 @@ class CAreaChanges
 protected:
 	CCityRooms*					mpcRooms;
 	CPictureStore*				mpcStore;
+	CCityGrid*					mpcGrid;
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
 	CArrayTemplate<SAreaChange>	masLights;		//The signs and screens that light it, those that aren't shown among them.
+	bool						mbPlayers;		//Whether it's known who plays at each of the game cabinets.
 
 public:
 	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
@@ -65,9 +69,12 @@ public:
 
 protected:
 	void			FindLights(CAreaGlow* pcGlow);
+	void			FindGame(SAreaChange* psChange, SAreaPicture* psShown);
+	void			FindPlayers(CCitySimulation* pcSimulation);
 	uint16			FindRoom(SAreaLight* psLight);
 	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
+	int32			GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFanFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick, int32 iFrames);
 };
 
@@ -75,6 +82,7 @@ protected:
 uint32	GetOwnNumber(uint16 uiX, uint16 uiY, uint16 uiLevel);
 int32	GetWindowFrame(uint32 uiOwn, int32 iTick);
 int32	GetShopFrame(uint32 uiOwn, int32 iTick);
+int32	GetGameStep(uint32 uiOwn, int32 iTick, bool bPlayed);
 
 
 #endif // __AREA_CHANGES_H__

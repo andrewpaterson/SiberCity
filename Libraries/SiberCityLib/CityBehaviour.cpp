@@ -1135,6 +1135,22 @@ bool CCityBehaviour::IsGoing(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's come to a spot and is awake at it, or STANDING_NOBODY.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetWhoIsAt(uint32 uiSpot)
+{
+	SPlace	sPlace;
+	uint16	uiWho;
+
+	sPlace = GetSpot(uiSpot)->sPlace;
+	uiWho = GetStanding()->GetWho(sPlace);
+	return ((uiWho != STANDING_NOBODY) && !IsGoing(uiWho) && !IsAsleep(uiWho) && GetPlace(uiWho).Is(sPlace)) ? uiWho : (uint16)STANDING_NOBODY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Has them walk where their step takes them, or to where they stand while they're at it.  They stop if they've thought better of it.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -408,6 +408,9 @@
     <ClCompile Include="ChangingPictures.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="GameScreens.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -1416,6 +1419,9 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="ChangingPictures.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="GameScreens.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">

@@ -420,6 +420,7 @@ public:
 	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
 	bool				IsWithoutCustomers(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
+	uint16				GetWhoIsAt(uint32 uiSpot);
 	bool				IsVisitTask(uint16 uiTask);
 	bool				IsWith(uint16 uiWho, uint16 uiOther);
 	bool				IsNightMedics(uint16 uiPost);

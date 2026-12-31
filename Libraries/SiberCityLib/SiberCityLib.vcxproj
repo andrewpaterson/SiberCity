@@ -62,6 +62,7 @@
     <ClCompile Include="BusShifts.cpp" />
     <ClCompile Include="CardText.cpp" />
     <ClCompile Include="ChangingPictures.cpp" />
+    <ClCompile Include="GameScreens.cpp" />
     <ClCompile Include="CityArea.cpp" />
     <ClCompile Include="CityBehaviour.cpp" />
     <ClCompile Include="CityChance.cpp" />
@@ -396,6 +397,7 @@
     <ClInclude Include="CityParts.h" />
     <ClInclude Include="CardText.h" />
     <ClInclude Include="ChangingPictures.h" />
+    <ClInclude Include="GameScreens.h" />
     <ClInclude Include="CityArea.h" />
     <ClInclude Include="CityBehaviour.h" />
     <ClInclude Include="CityChance.h" />
