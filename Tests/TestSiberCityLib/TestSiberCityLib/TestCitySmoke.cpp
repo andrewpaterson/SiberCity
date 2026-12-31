@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -364,7 +365,29 @@ void TestCitySmokeOverArea(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Most vents steam a little and a few a lot, and each comes and goes.  Chimneys are all of a size.
+// How far from a source's middle the furthest of many puffs begins, in fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+static float32 GetMouthReach(SSmokeSource* psSource)
+{
+	SFloat32Vec3	sFrom;
+	float32			fFar;
+	uint32			ui;
+
+	fFar = 0.0f;
+	for (ui = 0; ui < 200; ui++)
+	{
+		sFrom = psSource->sSpread.GetAt(MixNumber(psSource->uiOwn + ui));
+		AssertTrue(sFrom.z == 0.0f);
+		fFar = fmaxf(fFar, sqrtf(sFrom.x * sFrom.x + sFrom.y * sFrom.y) / FINE_CELL_METRES);
+	}
+	return fFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most vents steam a little and a few a lot, and each comes and goes.  Chimneys are all of a size, and smoke from the whole of their mouths.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeVaries(void)
@@ -378,10 +401,12 @@ void TestCitySmokeVaries(void)
 	int32			iSteam;
 	int32			iSmall;
 	int32			iUnlike;
+	int32			iChimneys;
 
 	cCity.Init();
 	MakeCity(&cCity, 1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
 	cSources.Init(cCity.GetGrid());
+	iChimneys = 0;
 	fSmallest = 10.0f;
 	fLargest = 0.0f;
 	iSteam = 0;
@@ -400,6 +425,13 @@ void TestCitySmokeVaries(void)
 		else if (psSource->uiKind == SO_White)
 		{
 			iUnlike += ((psSource->fSize != 1.0f) || (psSource->fRises != 1.0f) || (psSource->fThick != 1.0f) || (psSource->fLasts != 1.0f)) ? 1 : 0;
+			AssertTrue(GetMouthReach(psSource) > 1.5f);		//Out of all of a mouth that's 2.1 to its side.
+			AssertTrue(GetMouthReach(psSource) < 2.1f);
+			iChimneys++;
+		}
+		else
+		{
+			AssertTrue(GetMouthReach(psSource) == 0.0f);
 		}
 	}
 	AssertTrue(iSteam > 30);
@@ -407,6 +439,7 @@ void TestCitySmokeVaries(void)
 	AssertTrue(iSmall < iSteam);
 	AssertTrue(fLargest > 3.0f * fSmallest);
 	AssertInt(0, iUnlike);
+	AssertTrue(iChimneys > 0);
 	cSources.Kill();
 	cCity.Kill();
 }

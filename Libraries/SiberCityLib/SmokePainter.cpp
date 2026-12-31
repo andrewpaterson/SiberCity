@@ -29,6 +29,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_FULL			700.0f	//What a kind's thickness is times, in the middle of a puff.
 #define SMOKE_DEPTH			(2 * DEPTH_UNITS)
 
+#define SMOKE_MOUTH_DISCS	7		//That fill a wide mouth, in a ring,
+#define SMOKE_MOUTH_RING	0.6f	//which is this much of the way to its edge.
+#define SMOKE_MOUTH_SIZE	0.9f	//Of a puff's, how wide each is,
+#define SMOKE_MOUTH_THICK	0.9f	//and how thick, as they're over one another.
+
 #define SMOKE_FLAME_LOW		5.0f	//Cells from the bottom of a flame's air that its smoke isn't all there in,
 #define SMOKE_FLAME_SIDE	8.0f	//from its sides,
 #define SMOKE_FLAME_HIGH	13.0f	//and from its top.
@@ -183,6 +188,36 @@ void CSmokePainter::AddDiscs(CSmokePlumes* pcPlumes, SSmokePlume* psPlume, SFlam
 		fNextAge = fAge;
 		fNextSize = psPuff->fSize;
 		fNextThick = psPuff->fThick;
+	}
+	psPuff = pcPlumes->GetPuff(psPlume, 0);
+	if ((psSource->uiKind == SO_White) && (psPuff != NULL))
+	{
+		AddMouth(psSource, psPuff);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The wind takes each puff from a chimney as soon as it's out, so what's still in its mouth is all that shows that it comes from the
+// whole of that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSmokePainter::AddMouth(SSmokeSource* psSource, SSmokePuff* psNewest)
+{
+	SSmokeSpread*	psSpread;
+	SFloat32Vec3	sPlace;
+	float32			fAcross;
+	float32			fUp;
+	int32			i;
+
+	psSpread = &psSource->sSpread;
+	for (i = 0; i < SMOKE_MOUTH_DISCS; i++)
+	{
+		fAcross = SMOKE_MOUTH_RING * cosf(2.0f * 3.14159f * i / SMOKE_MOUTH_DISCS);
+		fUp = SMOKE_MOUTH_RING * sinf(2.0f * 3.14159f * i / SMOKE_MOUTH_DISCS);
+		sPlace.Init(psSource->sPlace.x + psSpread->sAcross.x * fAcross + psSpread->sUp.x * fUp, psSource->sPlace.y + psSpread->sAcross.y * fAcross + psSpread->sUp.y * fUp, psSource->sPlace.z);
+		AddDisc(psSource, sPlace, 0.0f, SMOKE_MOUTH_SIZE, SMOKE_MOUTH_THICK * psNewest->fThick, GetSmokeKind(psSource->uiKind)->iTone, NULL);
 	}
 }
 

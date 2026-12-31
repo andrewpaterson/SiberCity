@@ -310,7 +310,7 @@ static void TestSmokeOverOpenings(CCity* pcCity, CCitySimulation* pcSimulation)
 	for (ui = 0; ui < uiStreet; ui++)
 	{
 		sFrom = cSources.GetSource(ui)->sSpread.GetAt((uint32)ui);
-		AssertTrue((sFrom.x == 0.0f) && (sFrom.y == 0.0f) && (sFrom.z == 0.0f));
+		AssertTrue(((sFrom.x == 0.0f) && (sFrom.y == 0.0f) && (sFrom.z == 0.0f)) || (cSources.GetSource(ui)->uiKind == SO_White));		//Only chimneys are wide.
 	}
 	cSources.AddRooms(pcSimulation->GetBehaviour());
 	memset(abSides, 0, sizeof(abSides));

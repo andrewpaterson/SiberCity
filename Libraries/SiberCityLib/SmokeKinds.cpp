@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 static const SSmokeKind	gasSmokeKinds[SO_Max] =
 {
 	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.8f,	0.0f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0,	0.0f},
-	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0,	0.0f},
+	{9600,	100,	0.3f,	0.21f,	2.2f,	0.6f,	0.75f,	0.8f,	0.0f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0,	0.0f},
 	{7000,	100,	0.36f,	0.2f,	1.2f,	0.5f,	1.7f,	2.1f,	0.35f,	0.6f,	1.3f,	0.6f,	84,	24,	1.0f},
 	{7500,	90,		0.3f,	0.2f,	1.8f,	0.65f,	3.0f,	2.0f,	0.35f,	0.6f,	1.3f,	0.7f,	4,	36,	1.9f},
 	{3200,	100,	0.14f,	0.1f,	1.1f,	0.35f,	0.9f,	1.5f,	0.35f,	0.8f,	1.2f,	0.6f,	100,	24,	0.25f},

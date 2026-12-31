@@ -46,6 +46,7 @@ struct SSmokeSpread
 	bool			bRound;
 
 	void			Init(void);
+	void			InitMouth(float32 fRadius);				//Round and level, of so many fine cells from its middle to its side.
 	SFloat32Vec3	GetAt(uint32 uiOwn) const;		//Anywhere in it, by a puff's number.
 };
 

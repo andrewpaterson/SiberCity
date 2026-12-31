@@ -68,6 +68,7 @@ public:
 
 protected:
 	void			AddDiscs(CSmokePlumes* pcPlumes, SSmokePlume* psPlume, SFlameSeen* psFlame);
+	void			AddMouth(SSmokeSource* psSource, SSmokePuff* psNewest);
 	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, int32 iTone, SFlameSeen* psFlame);
 	void			MakeColours(bool bBlueFirst);
 	void			AddUp(const SAreaRows* psRows, SSmokeDisc* psDisc, int32 iTop, int32 iEnd);

@@ -33,7 +33,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define ROOM_FAN_MIDDLE		PATTERN_SIZE			//Fine cells over a room's floor that the middle of a fan in a wall is.
 #define ROOM_FAN_RADIUS		1.8f					//Fine cells from there that its hole goes.
-#define ROOM_VENT_RADIUS	1.6f					//The same for the top of a vent on a roof.
+#define ROOM_VENT_RADIUS	1.6f					//The same for the top of a vent on a roof,
+#define CHIMNEY_MOUTH_RADIUS	2.1f				//and for a chimney's.
 #define ROOM_OPENING_EDGE	0.85f					//How much of the way to the edge of an opening the middle of a puff may be.
 #define ROOM_EXIT_IN		0.3f					//Metres from a wall that it goes out through, and
 #define ROOM_EXIT_OUT		0.25f					//from the other side of it that it's first seen in the street.
@@ -50,6 +51,18 @@ void SSmokeSpread::Init(void)
 	sAcross.Init(0.0f, 0.0f, 0.0f);
 	sUp.Init(0.0f, 0.0f, 0.0f);
 	bRound = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SSmokeSpread::InitMouth(float32 fRadius)
+{
+	sAcross.Init(fRadius * FINE_CELL_METRES, 0.0f, 0.0f);
+	sUp.Init(0.0f, fRadius * FINE_CELL_METRES, 0.0f);
+	bRound = true;
 }
 
 
@@ -160,6 +173,10 @@ void CSmokeSources::FindSources(int32 x, int32 y)
 			sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
 			sSource.sPlace.z += GetSmokeKind((uint8)eKind)->fOver;
 			sSource.sSpread.Init();
+			if (eKind == SO_White)
+			{
+				sSource.sSpread.InitMouth(CHIMNEY_MOUTH_RADIUS);
+			}
 			sSource.uiX = (uint16)x;
 			sSource.uiY = (uint16)y;
 			sSource.uiLevel = psProps[ui].uiLevel;
@@ -371,9 +388,7 @@ void CSmokeSources::AddRoomVent(uint32 uiFan)
 	sPlace = mpcGrid->GetPropPlace(psFan->uiVentX, psFan->uiVentY, psProp);
 	sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), GetPropTurn(psProp));
 	sFrom.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
-	sSpread.sAcross.Init(ROOM_VENT_RADIUS * FINE_CELL_METRES, 0.0f, 0.0f);
-	sSpread.sUp.Init(0.0f, ROOM_VENT_RADIUS * FINE_CELL_METRES, 0.0f);
-	sSpread.bRound = true;
+	sSpread.InitMouth(ROOM_VENT_RADIUS);
 	AddExitAt(RE_Fan, uiFan, psFan->uiRoom, SInt32Vec2(psFan->uiVentX, psFan->uiVentY), psProp->uiLevel, MixNumber(GetOwnNumber(psFan->uiVentX, psFan->uiVentY, psProp->uiLevel) + RE_Fan), sFrom, &sSpread);
 }
 
