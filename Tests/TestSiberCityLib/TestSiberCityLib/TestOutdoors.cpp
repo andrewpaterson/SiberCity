@@ -153,6 +153,69 @@ void TestOutdoorThings(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A street light on one arm is out over the road and not over the pavement, whichever way it's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLampsOverRoads(CCity* pcCity)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sRoad;
+	SInt32Vec2	sFine;
+	SInt32Vec3	sPlace;
+	size		uiProps;
+	int32		iLamps;
+	int32		iLit;
+	int32		iAway;
+	int32		i;
+	int32		iIn;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	iLamps = 0;
+	iLit = 0;
+	iAway = 0;
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (((psProp->uiProp != PR_LampPost) && (psProp->uiProp != PR_LampPost2)) || (pcCity->GetLayout()->GetGround(x, y) != CG_Pavement))
+				{
+					continue;
+				}
+				sRoad = GetBeside(x, y, (ECitySide)GetPropTurn(psProp));
+				if (pcCity->GetLayout()->GetGround(sRoad.x, sRoad.y) > CG_Street)
+				{
+					continue;
+				}
+				iLamps++;
+				sPlace = pcCity->GetGrid()->GetPropPlace(x, y, psProp);
+				for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+				{
+					iIn = i / PATTERN_SIZE;
+					GetSidePlace((ECitySide)GetPropTurn(psProp), i % PATTERN_SIZE, iIn, &sFine.x, &sFine.y);
+					for (z = 0; z < pcCity->GetGrid()->GetPropTable()->Get(psProp->uiProp)->iHeight; z++)
+					{
+						if (pcCity->GetGrid()->GetPropKind(x * PATTERN_SIZE + sFine.x, y * PATTERN_SIZE + sFine.y, sPlace.z + z) == FK_StreetLamp)
+						{
+							iLit += (iIn < PATTERN_SIZE / 2 - 1) ? 1 : 0;
+							iAway += (iIn < PATTERN_SIZE / 2 - 1) ? 0 : 1;
+						}
+					}
+				}
+			}
+		}
+	}
+	AssertTrue(iLamps > 200);
+	AssertTrue(iLit >= iLamps * 2);
+	AssertInt(0, iAway);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Nothing's in the way of trains and vehicles, up to the height of those.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -605,6 +668,7 @@ void TestOutdoors(void)
 	cCity.Init();
 	MakeCity(&cCity, 2);
 	TestOutdoorThings(&cCity);
+	TestLampsOverRoads(&cCity);
 	TestLinesAreClear(&cCity);
 	TestParksAreGreen(&cCity);
 	TestTreesHaveGrass(&cCity);

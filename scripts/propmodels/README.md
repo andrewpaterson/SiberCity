@@ -19,7 +19,7 @@ do, and so does each of its first words.
 | `props turning` | What turns, `Pictures/Turning`: dishes and scanners on roofs twelve ways round, and the brass rings 24 ways for each turn |
 | `props moves <out.png>` | The brass rings going round and the living moss creeping, each frame as the city draws it |
 | `props look <out.png> [names...]` | A page of models to look at: those whose names start so |
-| `props plain look <out.png>`, `guides <strip.png>` or `finish` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
+| `props plain look <out.png>`, `guides <strip.png>` or `finish` | The first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
 | `props save <file> [names...]` | Their cells and pixels as text, to compare with another's |
 | `grounds grass`, `grounds water` | The slabs of grass and of the canal's water. A slab of grass is its ground alone, and its blades are in a sheet beside it, for the game to lean in the wind |
 | `grounds tin` | The slabs of the slum's tin roofs, drawn |
@@ -48,7 +48,7 @@ A picture that hasn't changed isn't written again.
 | `AmbulanceModels` | The ambulance's stretcher, somebody under a sheet, and patches of blood on the ground |
 | `HealingModels`, `FarewellModels` | Healing tanks, a street medic's bag and sealing foam; the wall of lights at the shrine, and flowers and candles that are left on the ground |
 | `BrokenModels` | Televisions and works machines once they break, and a shop's counter that a gang has smashed. Each takes the cells of the working one, to stand in its place |
-| `PlainModels` | The four whose cells are in `Props.cpp` |
+| `PlainModels` | The five whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 
 A model is in fine cells, 8 to a game cell: x east, y south, z up, with its front to the south. A part that `Keep` is called on

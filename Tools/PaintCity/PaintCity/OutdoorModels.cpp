@@ -465,7 +465,8 @@ static void AddBagin(CSolids* pcParts, float64 x, float64 y, const SPaint& sColo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Lamp posts: a hooded one that leans out from a ribbed steel post, and a concrete one with a pair of tubes.
+// Lamp posts, with the kerb and the road to the north: a hooded one that leans out over the road from a ribbed steel post, and a concrete one
+// with a pair of tubes.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeLampPost2(CModels* pcModels)
@@ -473,15 +474,15 @@ static void MakeLampPost2(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("lamp post 2");
-	pcModel->Box(3, 1, 0, 5, 2.6, 2.4, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .7) < .2) ? Rgb(44, 56, 60) : Rgb(70, 86, 88); }, FK_LampPost);
-	AddPole(pcModel, 4, 1.7, 2.4, 19, .4, Rgb(84, 102, 102), FK_LampPost);
-	pcModel->Cylinder(2, 4, 1.7, .62, 8, 8.7, gsHazard, FK_LampPost);
-	pcModel->Wire(SPoint(4, 1.7, 19), SPoint(4, 3, 20.6), Rgb(84, 102, 102), FK_LampPost, 3);
-	pcModel->Wire(SPoint(4, 3, 20.6), SPoint(4, 5, 20.8), Rgb(84, 102, 102), FK_LampPost, 3);
-	pcModel->Box(3, 3.4, 19.8, 5, 6.8, 20.9, Rgb(62, 78, 80), FK_LampPost);
-	pcModel->Box(3.2, 3.8, 19.3, 4.8, 6.6, 19.9, gsWarmlamp, FK_StreetLamp)->Keep();
-	pcModel->Box(4.3, 1.2, 4, 5.4, 2.2, 6, Rgb(56, 70, 74), FK_LampPost);
-	pcModel->Box(4.6, 2.2, 4.8, 4.9, 2.3, 5.1, gsGreen)->Keep();
+	pcModel->Box(3, 2.6, 0, 5, 4.2, 2.4, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .7) < .2) ? Rgb(44, 56, 60) : Rgb(70, 86, 88); }, FK_LampPost);
+	AddPole(pcModel, 4, 3.4, 2.4, 19, .4, Rgb(84, 102, 102), FK_LampPost);
+	pcModel->Cylinder(2, 4, 3.4, .62, 8, 8.7, gsHazard, FK_LampPost);
+	pcModel->Wire(SPoint(4, 3.4, 19), SPoint(4, 2.6, 20.6), Rgb(84, 102, 102), FK_LampPost, 3);
+	pcModel->Wire(SPoint(4, 2.6, 20.6), SPoint(4, 1.4, 20.8), Rgb(84, 102, 102), FK_LampPost, 3);
+	pcModel->Box(3, 0, 19.8, 5, 2.6, 20.9, Rgb(62, 78, 80), FK_LampPost);
+	pcModel->Box(3.2, .2, 19.3, 4.8, 2.3, 19.9, gsWarmlamp, FK_StreetLamp)->Keep();
+	pcModel->Box(4.3, 2.9, 4, 5.4, 3.9, 6, Rgb(56, 70, 74), FK_LampPost);
+	pcModel->Box(4.6, 3.9, 4.8, 4.9, 4, 5.1, gsGreen)->Keep();
 }
 
 

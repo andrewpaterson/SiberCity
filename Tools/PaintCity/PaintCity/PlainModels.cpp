@@ -35,6 +35,7 @@ const SPaint	gsPlainGreen = {96, 226, 120, false};
 const SPaint	gsPlainAmber = {244, 176, 72, false};
 const SPaint	gsPlainCyan = {84, 222, 232, false};
 const SPaint	gsPlainPink = {240, 84, 160, false};
+const SPaint	gsPlainLamp = {255, 226, 160, false};
 const SPaint	gsPlainCloth = {58, 90, 100, false};
 
 
@@ -42,6 +43,7 @@ const SPaint	gsPlainCloth = {58, 90, 100, false};
 static const SModelBox	gasChairCells[] = {{3, 6, 0, 5, 8, 2, 1}, {3, 6, 2, 5, 7, 4, 2}};
 static const SModelBox	gasMainframeCells[] = {{1, 3, 0, 7, 6, 7, 1}, {2, 5, 3, 6, 6, 5, 2}, {2, 5, 5, 6, 6, 6, 3}};
 static const SModelBox	gasTapeCells[] = {{1, 3, 0, 7, 6, 7, 1}, {1, 5, 3, 7, 6, 6, 2}, {1, 5, 1, 7, 6, 2, 3}};
+static const SModelBox	gasLampPostCells[] = {{3, 2, 0, 5, 5, 2, 1}, {3, 3, 2, 5, 4, 20, 1}, {2, 0, 19, 6, 3, 20, 1}, {3, 0, 18, 5, 3, 19, 2}};
 static const SModelBox	gasBillboardCells[] = {{1, 2, 0, 2, 3, 6, 1}, {6, 2, 0, 7, 3, 6, 1}, {0, 1, 2, 8, 2, 6, 2}};
 
 
@@ -409,12 +411,35 @@ static void MakeBillboard(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A tapered steel column with a round lantern on an arm out over the road, which is to the north.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeLampPost(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("lamp post");
+	pcModel->TakeCells(gasLampPostCells, sizeof(gasLampPostCells) / sizeof(SModelBox));
+	pcModel->Box(3, 2.5, 0, 5, 4.3, 1.5, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Times(gsPlainDark, 1.5) : gsPlainDark; });
+	pcModel->Cone(2, 4, 3.4, .62, .4, 1.5, 19, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, 6) < .3) ? Times(gsPlainBody, .55) : gsPlainBody; });
+	pcModel->Cylinder(2, 4, 3.4, .75, 4.6, 5.2, gsPlainSteel);
+	pcModel->Cylinder(2, 4, 3.4, .6, 13, 13.4, gsPlainSteel);
+	pcModel->Box(3.7, 1.5, 19.1, 4.3, 3.9, 19.6, gsPlainSteel);
+	pcModel->Cone(2, 4, 1.5, 1.48, .5, 19, 19.9, [](const SPoint& p, const SPoint& n) { return Times(gsPlainBody, (n.z > .5) ? 1.5 : 1.15); });
+	pcModel->Cylinder(2, 4, 1.5, 1.5, 18.8, 19.1, gsPlainDark);
+	pcModel->Cylinder(2, 4, 1.5, 1.05, 18.2, 18.8, gsPlainLamp)->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The oldest props, whose cells are in SiberCityLib's Props.cpp and not PropBoxes.cpp: smooth models standing exactly where
 // those do.
 //
 //////////////////////////////////////////////////////////////////////////
 void AddPlainModels(CModels* pcModels)
 {
+	MakeLampPost(pcModels);
 	MakeSwivelChair(pcModels);
 	MakeMainframe(pcModels);
 	MakeTapeDrive(pcModels);

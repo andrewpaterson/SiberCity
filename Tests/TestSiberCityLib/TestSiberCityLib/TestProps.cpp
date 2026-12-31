@@ -183,8 +183,8 @@ void TestPropPlaces(void)
 
 	//A lamp post goes up through three levels of a column that has only one.
 	cGrid.PutProp(9, 4, 0, PR_LampPost, 0);
-	AssertInt(FK_LampPost, cGrid.GetKind(9 * 8 + 3, 4 * 8 + 1, 10 + 20));
-	AssertInt(FK_StreetLamp, cGrid.GetKind(9 * 8 + 3, 4 * 8, 10 + 21));
+	AssertInt(FK_LampPost, cGrid.GetKind(9 * 8 + 3, 4 * 8 + 3, 10 + 20));
+	AssertInt(FK_StreetLamp, cGrid.GetKind(9 * 8 + 3, 4 * 8, 10 + 20));
 
 	//On a slope all of it is at one height.
 	cGrid.PutProp(6, 6, 0, PR_Shelf, 0);

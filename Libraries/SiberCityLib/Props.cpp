@@ -179,13 +179,12 @@ static void MakeStreetProp(uint16 uiProp, SFinePattern* pasLevels)
 	switch (uiProp)
 	{
 	case PR_LampPost:
-		FillPattern(&pasLevels[0], 3, 1, 2, 5, 3, 3, FK_LampPost);
-		FillPattern(&pasLevels[0], 3, 1, 3, 4, 2, 8, FK_LampPost);
-		FillPattern(&pasLevels[1], 3, 1, 0, 4, 2, 8, FK_LampPost);
-		FillPattern(&pasLevels[2], 3, 1, 0, 4, 2, 6, FK_LampPost);
-		FillPattern(&pasLevels[2], 3, 0, 6, 4, 4, 7, FK_LampPost);
-		FillPattern(&pasLevels[2], 3, 0, 5, 4, 1, 6, FK_StreetLamp);
-		FillPattern(&pasLevels[2], 3, 3, 5, 4, 4, 6, FK_StreetLamp);
+		FillPattern(&pasLevels[0], 3, 2, 2, 5, 5, 4, FK_LampPost);
+		FillPattern(&pasLevels[0], 3, 3, 4, 5, 4, 8, FK_LampPost);
+		FillPattern(&pasLevels[1], 3, 3, 0, 5, 4, 8, FK_LampPost);
+		FillPattern(&pasLevels[2], 3, 3, 0, 5, 4, 6, FK_LampPost);
+		FillPattern(&pasLevels[2], 2, 0, 5, 6, 3, 6, FK_LampPost);
+		FillPattern(&pasLevels[2], 3, 0, 4, 5, 3, 5, FK_StreetLamp);
 		break;
 	case PR_TrafficLight:
 		//By the corner its side starts at.

@@ -61,6 +61,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 
 ## Stage 4: buildings and street pictures
 - 34 Street lights face the wrong way **[sure]**: design 2 of 3 is modelled leaning over the pavement. Turn it to the road.
+  Built 2026-12-31: design 2 leans over the road, and design 1 has a model at last, a round lantern on an arm over the road, so its four turns match. Design 3's pair is along the kerb and stays. PixelLab's paintings (36) can go over these models. TestLampsOverRoads asks every lamp of a city.
 - 36 Street lights repainted, by PixelLab (the user's answer): all three designs, four turns each, with the lamp's glass apart so it can be lit at night. Design 1 has no model and its four turns don't match. Until the paintings come, 34 turns design 2 in its model so the fault is gone meanwhile.
 - 35 Street lights shed light **[sure]**: `CAreaGlow::GetSign` takes only neon and screens. Add lamps, shining all round, reach about 30. Measure: neon alone costs 12 to 42 ms of a redraw. Lit in dark hours only (the user's answer).
 - 38 Prison cell lamps on walls **[likely]**: the model hangs by a wire and cell bars count as a wall. Refuse bars, prefer the far walls, a back plate in place of the wire.

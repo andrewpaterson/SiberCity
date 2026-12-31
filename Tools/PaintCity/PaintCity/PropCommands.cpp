@@ -574,7 +574,7 @@ static const SCommand	gasPropCommands[] =
 	{"backs",	1,	FindPlainBacks,	"<out.png> [names...]",			"a page of those whose backs are still plain, or all that are named, in their four turns"},
 	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns, each way round"},
 	{"moves",	1,	LookAtMoves,	"<out.png>",					"What turns or changes in a room, each frame as the city draws it"},
-	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
+	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the first street light, swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
 	{"look",	1,	Look,			"<out.png> [names...]",			"a page of models: those whose names start so"},
 	{"save",	1,	SaveProps,		"<file> [names...]",			"their cells and pixels as text, to compare with another's"},
 };
