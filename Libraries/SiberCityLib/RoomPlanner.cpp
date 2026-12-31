@@ -19,9 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BaseLib/IntegerHelper.h"
 #include "CityChance.h"
-#include "TableRows.h"
 #include "RoomPlanner.h"
 
 

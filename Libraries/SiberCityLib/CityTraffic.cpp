@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "City.h"
-#include "GroundMaker.h"
 #include "SlipRoads.h"
 #include "VehicleColours.h"
 #include "CityChance.h"

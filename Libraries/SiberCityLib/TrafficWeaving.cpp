@@ -19,7 +19,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
-#include "CityMaker.h"
 #include "CitySides.h"
 #include "CityTraffic.h"
 #include "TrafficWeaving.h"

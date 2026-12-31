@@ -18,8 +18,8 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "City.h"
 #include "CitySides.h"
+#include "City.h"
 #include "CityTraffic.h"
 #include "TrafficTrips.h"
 #include "ParkingPlaces.h"
