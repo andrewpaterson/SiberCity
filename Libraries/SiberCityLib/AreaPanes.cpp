@@ -119,7 +119,7 @@ void CAreaPanes::LookAt(size uiPicture)
 		return;
 	}
 	psGlass->bLookedAt = true;
-	mpcStore->FindGlass(&psGlass->sGlass, uiPicture);
+	mpcStore->GetWalls()->FindGlass(&psGlass->sGlass, uiPicture);
 	if (psGlass->sGlass.asPixels.IsEmpty())
 	{
 		return;

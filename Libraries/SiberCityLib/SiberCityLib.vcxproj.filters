@@ -411,6 +411,9 @@
     <ClCompile Include="PictureList.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="PicturePainting.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="PictureReader.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -418,6 +421,9 @@
       <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="PictureStore.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureWalls.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="PropPictures.cpp">
@@ -1367,6 +1373,9 @@
     <ClInclude Include="PictureList.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
+    <ClInclude Include="PicturePainting.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
     <ClInclude Include="PictureReader.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
@@ -1374,6 +1383,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PictureStore.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureWalls.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PixelPicture.h">

@@ -259,8 +259,8 @@ void CheckSheet(CPictureStore* pcStore, CCityGrid* pcGrid, SCityPicture* psPictu
 
 	cSheet.Init();
 	cMask.Init();
-	pcStore->DrawSheet(&cSheet, pcStore->GetIndex(psPicture));
-	pcStore->DrawMask(&cMask, pcStore->GetIndex(psPicture));
+	pcStore->GetPainting()->DrawSheet(&cSheet, pcStore->GetIndex(psPicture));
+	pcStore->GetPainting()->DrawMask(&cMask, pcStore->GetIndex(psPicture));
 	pcTile = pcStore->GetColours(pcStore->GetIndex(psPicture));
 	iWhite = 0;
 	for (y = 0; y < SHEET_HEIGHT; y++)
@@ -338,7 +338,7 @@ void TestPictureStore(void)
 	cList.Init();
 	cList.Gather(&cGrid);
 	cStore.Init(&cGrid, &cList, szDirectory);
-	AssertSize(0, cStore.NumFinished());
+	AssertSize(0, cStore.GetPainting()->NumFinished());
 
 	//Each one's size is known before it's drawn, and then it's its guide.
 	iWrong = 0;
@@ -395,7 +395,7 @@ void TestPictureStore(void)
 	AssertInt(0, iWrong);
 	AssertTrue(iLevel > 10);
 
-	AssertTrue(cStore.WriteForPainting(8));
+	AssertTrue(cStore.GetPainting()->WriteForPainting(8));
 	AssertTrue(cFile.Init()->Read("Output" _FS_ "Pictures" _FS_ "Store" _FS_ "Pictures.txt"));
 	AssertTrue(cFile.Length() > 1000);
 	cFile.Kill();
@@ -429,14 +429,14 @@ void TestPictureStore(void)
 	uiPicture = cStore.GetColours(3)->NumDrawn();
 	cStore.Kill();
 	cStore.Init(&cGrid, &cList, szDirectory);
-	AssertSize(2, cStore.NumFinished());
+	AssertSize(2, cStore.GetPainting()->NumFinished());
 	AssertTrue(cStore.IsFinished(3));
 	AssertTrue(cStore.IsFinished(5));
 	AssertSize(uiPicture, cStore.GetColours(3)->NumDrawn());
 
 	//Where the sheet's mask is white it's as painted, and the rest is still the guide.
 	cSheet.Init();
-	cStore.DrawMask(&cSheet, 3);
+	cStore.GetPainting()->DrawMask(&cSheet, 3);
 	cTile.Init();
 	DrawGuide(&cTile, cTable.Get(cList.Get(3)->uiPattern), cList.Get(3)->uiTurn, cList.Get(3)->uiSlope, NULL);
 	iWrong = 0;
@@ -456,7 +456,7 @@ void TestPictureStore(void)
 	AssertTrue(strstr(cStore.GetProblems(), "neither the tile's size") != NULL);
 
 	//What's finished needs no guide any more.
-	AssertTrue(cStore.WriteForPainting(8));
+	AssertTrue(cStore.GetPainting()->WriteForPainting(8));
 	szName.Init(szDirectory);
 	szName.Append(_FS_ "Guides" _FS_)->AppendHexLower(cList.Get(3)->uiHash, 16);
 	szName.Append(".png");

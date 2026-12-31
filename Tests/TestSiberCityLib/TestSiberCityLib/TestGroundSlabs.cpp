@@ -182,7 +182,7 @@ void TestGroundSlabsInCity(void)
 	cCity.Init();
 	MakeCity(&cCity, 4, 96, 96, 40);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_SLAB_PICTURES);
-	AssertSize(0, cStore.NumFinished());
+	AssertSize(0, cStore.GetPainting()->NumFinished());
 	iSlabs = 0;
 	iCovered = 0;
 	iRoads = 0;

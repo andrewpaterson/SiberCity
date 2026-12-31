@@ -134,7 +134,7 @@ void CAreaDoors::Forget(void)
 //////////////////////////////////////////////////////////////////////////
 size CAreaDoors::NumDoors(void) const { return masDoors.NumElements(); }
 SAreaDoor* CAreaDoors::GetDoor(size uiDoor) { return masDoors.Get(uiDoor); }
-uint8 CAreaDoors::GetSidesOf(SAreaPicture* psShown, bool bRises) { return bRises ? mpcStore->GetShutterSides(psShown->uiPicture) : mpcStore->GetDoorSides(psShown->uiPicture); }
+uint8 CAreaDoors::GetSidesOf(SAreaPicture* psShown, bool bRises) { return bRises ? mpcStore->GetWalls()->GetShutterSides(psShown->uiPicture) : mpcStore->GetWalls()->GetDoorSides(psShown->uiPicture); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -211,7 +211,7 @@ size CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
 	psDoor->iStorey = (int16)(psShown->uiLevel / LEVELS_IN_STOREY);
 	psDoor->uiSide = (uint8)eSide;
 	psDoor->bRises = bRises;
-	psDoor->bDouble = !bRises && mpcStore->HasDoubleDoor(psShown->uiPicture, eSide);
+	psDoor->bDouble = !bRises && mpcStore->GetWalls()->HasDoubleDoor(psShown->uiPicture, eSide);
 	psDoor->bBack = (MixNumber(((uint32)psShown->uiX << 16) + ((uint32)psShown->uiY << 2) + eSide) & 1) != 0;
 	return masDoors.NumElements() - 1;
 }
@@ -536,7 +536,7 @@ void CAreaDoors::OpenWide(Ptr<CCityArea> pArea, SDoorPicture* psPicture, int32 i
 {
 	if (psPicture->acOpened[iSide].GetWidth() == 0)
 	{
-		mpcStore->DrawOpened(&psPicture->acOpened[iSide], &psPicture->acDepths[iSide], pArea->GetShown(psPicture->uiShown)->uiPicture, (ECitySide)iSide);
+		mpcStore->GetWalls()->DrawOpened(&psPicture->acOpened[iSide], &psPicture->acDepths[iSide], pArea->GetShown(psPicture->uiShown)->uiPicture, (ECitySide)iSide);
 	}
 }
 

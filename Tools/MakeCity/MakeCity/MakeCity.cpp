@@ -548,14 +548,14 @@ static bool RunMakeCity(SMakeCityOptions* psOptions)
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), psOptions->szPictures);
 	if (psOptions->szPictures != NULL)
 	{
-		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumToPaint(), cStore.GetProblems());
+		printf("%d of %d pictures are finished\n%s", (int)cStore.GetPainting()->NumFinished(), (int)cStore.GetPainting()->NumToPaint(), cStore.GetProblems());
 		cPeople.Init(psOptions->szPictures);
 		printf("%s%s", cPeople.GetProblems(), cPeople.GetPaintingProblems());
 		cPeople.Kill();
 	}
 	if (psOptions->uiPaint != 0)
 	{
-		bResult = cStore.WriteForPainting(psOptions->uiPaint) && WriteFacadeSheets(psOptions->szPictures);
+		bResult = cStore.GetPainting()->WriteForPainting(psOptions->uiPaint) && WriteFacadeSheets(psOptions->szPictures);
 		printf(bResult ? "%s has what's needed to paint more\n" : "%s: can't be written\n", psOptions->szPictures);
 	}
 	if (bResult && psOptions->bScreen)

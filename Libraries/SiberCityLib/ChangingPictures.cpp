@@ -213,7 +213,7 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 		{
 			LookAtProp(psPicture, mpcStore->GetProp(uiPicture));
 		}
-		else if ((!mpcStore->IsGround(uiPicture) && !mpcStore->HasYellowLine(uiPicture)) || mpcStore->HasWall(uiPicture))
+		else if ((!mpcStore->IsGround(uiPicture) && !mpcStore->HasYellowLine(uiPicture)) || mpcStore->GetWalls()->HasWall(uiPicture))
 		{
 			LookAt(psPicture, uiPicture);	//A road's orange is paint.
 		}
@@ -320,14 +320,14 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 	int32			y;
 
 	pcColours = mpcStore->GetColours(uiPicture);
-	if (mpcStore->HasFan(uiPicture))
+	if (mpcStore->GetWalls()->HasFan(uiPicture))
 	{
 		psPicture->eChange = PC_Fan;
 		iFrames = FAN_TURNS;
 		InitFrames(acFrames, iFrames, pcColours);
-		mpcStore->DrawTurnedFans(acFrames, uiPicture);
+		mpcStore->GetWalls()->DrawTurnedFans(acFrames, uiPicture);
 	}
-	else if (!mpcStore->HasGlass(uiPicture))		//What's lit in one that has is its room's.
+	else if (!mpcStore->GetWalls()->HasGlass(uiPicture))		//What's lit in one that has is its room's.
 	{
 		iOrange = 0;
 		iCyan = 0;

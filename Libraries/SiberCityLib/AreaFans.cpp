@@ -167,7 +167,7 @@ void CAreaFans::Find(Ptr<CCityArea> pArea, CCityFans* pcFans)
 	{
 		psShown = pArea->GetShown(ui);
 		sFan.pcLast = NULL;
-		if (mpcStore->HasFarFan(psShown->uiPicture, &eSide, &bUpper, &fMiddle))
+		if (mpcStore->GetWalls()->HasFarFan(psShown->uiPicture, &eSide, &bUpper, &fMiddle))
 		{
 			sFan.uiShown = ui;
 			sFan.uiFan = pcFans->Find(psShown->uiX, psShown->uiY, FN_Wall, (uint16)(psShown->uiLevel / LEVELS_IN_STOREY * LEVELS_IN_STOREY));

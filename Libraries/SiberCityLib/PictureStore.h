@@ -27,12 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureList.h"
 #include "PropPictures.h"
 #include "RoomParts.h"
-
-
-#define SHEET_WIDTH			240		//A tile and all that touches it, and no more than PixelLab's 256 pixels each way.
-#define SHEET_HEIGHT		256
-#define SHEET_CORNER_X		120		//Where the tile's ground's northern corner is on it.
-#define SHEET_CORNER_Y		128
+#include "PicturePainting.h"
+#include "PictureWalls.h"
 
 
 struct SStoredPicture
@@ -55,14 +51,6 @@ struct SMadePicture
 };
 
 
-//The two sides of a pattern that can be seen, each a row of fine cells for each of its heights.
-struct SPatternSides
-{
-	uint16	auiEast[PATTERN_SIZE * PATTERN_SIZE];
-	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
-};
-
-
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
 //are the props' (CPropPictures), whether or not the city has any of them.  A guide is drawn when it's first asked for, as few
 //are ever seen.
@@ -75,6 +63,8 @@ struct SPatternSides
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
 //guide has it.  So what's made for painting in Aseprite can be saved there as it is, in all its colours.
+//
+//What there is to do for whoever paints them is its CPicturePainting, and what's in the walls that they show its CPictureWalls.
 class CPictureStore
 {
 protected:
@@ -90,83 +80,72 @@ protected:
 	CArrayTemplate<uint16>				mauiSlabKinds;	//Of each of the list's, the kind of its ground that has slabs, or air.
 	CChars								mszDirectory;
 	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
+	CPicturePainting					mcPainting;
+	CPictureWalls						mcWalls;
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory);
-	void			Kill(void);
+	void				Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory);
+	void				Kill(void);
 
-	CColourPicture*	GetColours(size uiPicture);
-	size			GetShape(size uiPicture);
-	size			GetSource(size uiPicture);
-	bool			FindPart(size* puiPicture, ERoomPart ePart);
-	SInt32Vec2		GetSize(size uiPicture);
-	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
-	void			DrawPattern(CColourPicture* pcDest, CDepthPicture* pcDepths, const SFinePattern* psPattern);
-	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
-	size			GetIndex(SCityPicture* psPicture);
-	size			NumPictures(void) const;
-	size			GetListed(size uiPicture);
-	uint8			GetLook(size uiPicture);
-	size			NumPatternPictures(void) const;
-	bool			IsProp(size uiPicture);
-	SPropPicture*	GetProp(size uiPicture);
-	CPropPictures*	GetPropPictures(void);
-	bool			IsFinished(size uiPicture);
-	bool			IsGround(size uiPicture);
-	bool			HasYellowLine(size uiPicture);
-	bool			HasSlab(size uiPicture);
-	bool			HasLitSlab(size uiPicture);
-	bool			IsPart(size uiPicture);
-	bool			HasWall(size uiPicture);
-	bool			HasFan(size uiPicture);
-	bool			HasFarFan(size uiPicture, ECitySide* peSide, bool* pbUpper, float32* pfMiddle);
-	void			DrawTurnedFans(CColourPicture* pacDest, size uiPicture);
-	bool			HasGlass(size uiPicture);
-	bool			HasFarGlass(size uiPicture);
-	void			FindGlass(SWallGlass* psDest, size uiPicture);
-	const ARGB32*	GetShutter(uint8 uiStyle, uint8 uiLook);
-	uint8			GetDoorSides(size uiPicture);
-	uint8			GetShutterSides(size uiPicture);
-	bool			HasDoubleDoor(size uiPicture, ECitySide eSide);
-	void			DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture, ECitySide eSide);
-	size			NumFinished(void);
-	size			NumToPaint(void);
-	const char*		GetProblems(void);
+	size				NumPictures(void) const;
+	size				NumPatternPictures(void) const;
+	CColourPicture*		GetColours(size uiPicture);
+	size				GetShape(size uiPicture);
+	size				GetSource(size uiPicture);
+	SInt32Vec2			GetSize(size uiPicture);
+	uint8				GetLook(size uiPicture);
+	const char*			GetProblems(void);
 
-	void			AppendName(CChars* pszDest, size uiPicture);
-	bool			SaveFinished(size uiPicture, CColourPicture* pcColours);
-	bool			WriteForPainting(size uiMost);
-	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
-	bool			FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
-	void			FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace);
-	void			DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawSheet(CColourPicture* pcDest, size uiPicture);
-	void			DrawMask(CColourPicture* pcDest, size uiPicture);
+	SCityPicture*		FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+	size				GetIndex(SCityPicture* psPicture);
+	size				GetListed(size uiPicture);
+	bool				FindPart(size* puiPicture, ERoomPart ePart);
+	size				GetFirstMade(void);
+	SMadePicture*		GetMade(size uiPicture);
+	size				GetMadeLook(SFacadeLook* psDest, size uiPicture);
+
+	bool				IsProp(size uiPicture);
+	SPropPicture*		GetProp(size uiPicture);
+	CPropPictures*		GetPropPictures(void);
+
+	bool				IsFinished(size uiPicture);
+	bool				IsGround(size uiPicture);
+	bool				IsPart(size uiPicture);
+	bool				HasYellowLine(size uiPicture);
+	bool				HasSlab(size uiPicture);
+	bool				HasLitSlab(size uiPicture);
+
+	bool				FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
+	bool				FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
+	void				FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace);
+	SInt32Vec2			GetPlace(SInt32Vec3 sCell);
+
+	void				DrawDepths(CDepthPicture* pcDest, size uiPicture);
+	void				DrawPattern(CColourPicture* pcDest, CDepthPicture* pcDepths, const SFinePattern* psPattern);
+	void				DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	void				DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	void				DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL, const SFacadeLook* psLook = NULL);
+	void				GetTurned(SFinePattern* psDest, size uiPicture);
+
+	CCityGrid*			GetGrid(void);
+	CPictureList*		GetList(void);
+	CFacades*			GetFacades(void);
+	const char*			GetDirectory(void);
+	CPicturePainting*	GetPainting(void);
+	CPictureWalls*		GetWalls(void);
 
 protected:
-	bool			MakeFolders(void);
-	bool			DeletePainting(size uiPicture);
-	bool			SavePainting(const char* szFolder, size uiPicture, CColourPicture* pcPicture);
 	void			LookAtList(void);
-	void			DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture);
-	bool			LoadFinished(size uiPicture);
 	uint16			FindSlabKind(size uiPicture);
+	bool			LoadFinished(size uiPicture);
+
 	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
 	size			FindMade(const SMadePicture* psMade);
 	uint64			GetMadeKey(const SMadePicture* psMade);
-	size			GetFirstMade(void);
-	SMadePicture*	GetMade(size uiPicture);
-	size			GetMadeLook(SFacadeLook* psDest, size uiPicture);
-	void			GetTurned(SFinePattern* psDest, size uiPicture);
-	void			GetSides(SPatternSides* psDest, size uiPicture);
-	SInt32Vec2		GetPlace(SInt32Vec3 sCell);
-	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL, const SFacadeLook* psLook = NULL);
+
+	void			DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture);
 	void			DrawMade(CColourPicture* pcDest, size uiPicture);
 	void			FitDepths(CDepthPicture* pcDest, CColourPicture* pcColours);
-	const char*		GetDirectory(void);
-	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
-	bool			WriteText(const char* szName, CChars* psz);
 };
 
 

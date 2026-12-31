@@ -180,7 +180,7 @@ const ARGB32* CPanePictures::GetShutter(const SGlazing* psGlazing, uint8 uiLook,
 {
 	const ARGB32*	pasShutter;
 
-	pasShutter = mpcStore->GetShutter(psGlazing->uiStyle, uiLook);
+	pasShutter = mpcStore->GetWalls()->GetShutter(psGlazing->uiStyle, uiLook);
 	return (pasShutter != NULL) ? pasShutter : Get(psGlazing, PL_Dark, uiOwn);
 }
 

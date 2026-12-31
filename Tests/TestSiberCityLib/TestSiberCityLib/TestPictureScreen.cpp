@@ -121,7 +121,7 @@ void TestPictureScreenCut(void)
 	cCity.Init();
 	MakeCity(&cCity, 4, 96, 96, 40);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), szPictures);
-	AssertSize(0, cStore.NumFinished());
+	AssertSize(0, cStore.GetPainting()->NumFinished());
 	sMiddle.Init(50, 40);
 	cScreen.Init(cCity.GetGrid(), &cStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 
@@ -140,7 +140,7 @@ void TestPictureScreenCut(void)
 	AssertSize(0, cScreen.CutAll(&cPainted));
 
 	cPaintedStore.Init(cCity.GetGrid(), cCity.GetPictures(), szPictures);
-	AssertSize(uiCut, cPaintedStore.NumFinished());
+	AssertSize(uiCut, cPaintedStore.GetPainting()->NumFinished());
 	AssertString("", cPaintedStore.GetProblems());
 	cPaintedScreen.Init(cCity.GetGrid(), &cPaintedStore, sMiddle, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
 	iChanged = 0;

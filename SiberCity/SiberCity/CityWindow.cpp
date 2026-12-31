@@ -628,7 +628,7 @@ void CCityWindow::ShowStatus(void)
 	}
 	else  //There isn't room for both.
 	{
-		szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished\n");
+		szStatus.Append((uint64)mcStore.GetPainting()->NumFinished())->Append(" of ")->Append((uint64)mcStore.GetPainting()->NumToPaint())->Append(" pictures finished\n");
 	}
 	if (mcChoice.IsFollowing())
 	{

@@ -313,7 +313,7 @@ size CPictureScreen::CutAll(CColourPicture* pcPainted)
 	{
 		if (!mpcStore->IsFinished(ui) && CutOut(&cTile, pcPainted, ui))
 		{
-			uiCut += mpcStore->SaveFinished(ui, &cTile) ? 1 : 0;
+			uiCut += mpcStore->GetPainting()->SaveFinished(ui, &cTile) ? 1 : 0;
 		}
 	}
 	cTile.Kill();
@@ -344,7 +344,7 @@ void CPictureScreen::Report(CChars* pszDest)
 		if (iSeen != 0)
 		{
 			psBest = FindBest(uiPicture);
-			mpcStore->AppendName(pszDest, uiPicture);
+			mpcStore->GetPainting()->AppendName(pszDest, uiPicture);
 			pszDest->Append(mpcStore->IsFinished(uiPicture) ? " finished, " : " to make, ")->Append(iSeen)->Append(" pixels in all, ");
 			pszDest->Append((psBest != NULL) ? psBest->iSeen : 0)->Append(" to cut out\n");
 		}
