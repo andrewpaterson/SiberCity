@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityGangs.h"
 #include "CityPrison.h"
 #include "CityHurt.h"
 #include "CityLayers.h"
@@ -402,6 +403,7 @@ public:
 	SCompany*			GetCompany(uint16 uiWho);
 	CCityHurt*			GetHurt(void);
 	CCityPrison*		GetPrison(void);
+	CCityGangs*			GetGangs(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -509,7 +511,6 @@ public:
 	void				BringOrnaments(void);
 	void				Tow(uint16 uiVehicle, uint16 uiTo);
 	void				JobIsAway(SJob* psJob) override;
-	void				FundGang(uint8 uiGang) override;
 	bool				AskProtection(SCrime* psCrime) override;
 	bool				IsFaceToFace(uint16 uiWho, uint16 uiOther) override;
 	void				Glare(uint16 uiWho, uint16 uiAt) override;
@@ -531,16 +532,12 @@ public:
 	bool				IsInTown(uint16 uiWho) override;
 	EPickPlace			GetPickPlace(uint16 uiWho);
 	bool				HasChildAlong(uint16 uiWho);
-	bool				MayJoinGang(uint16 uiWho, uint8 uiGang) override;
-	uint16				GetSlumOf(uint16 uiWho);
-	bool				OwnsPlace(uint16 uiWho);
 	bool				IsGangLeft(uint8 uiGang);
 	int32				CountGangsOf(uint8 uiKind, uint16 uiFrom);
 	int32				GetStreetsApart(uint8 uiGang, uint8 uiOther, SInt32Vec2* psNearest);
 	void				DriveOut(uint8 uiGang, uint8 uiBy);
 	void				RaiseGang(uint16 uiSlum);
 	uint16				FindSlumForGang(void);
-	int32				GetFarFromGang(uint16 uiWho, uint8 uiGang) override;
 	uint8				GetBeatenOf(void) override;
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
@@ -662,9 +659,6 @@ public:
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);
 	CCityOwners*		GetOwners(void);
-	void				AppendGangName(CChars* pszDest, uint8 uiGang);
-	uint8				GetGangAt(SInt32Vec2 sCell);
-	bool				IsOutWithGang(uint16 uiWho);
 	CCityMoney*			GetMoney(void);
 	SOwner				GetOwnerOfArea(uint16 uiArea);
 	SOwner				GetOwnerOfLot(uint16 uiLot);
@@ -729,6 +723,8 @@ public:
 	bool				HasPhone(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	bool				TurnHome(uint16 uiWho);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
+	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
+	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -889,7 +885,6 @@ protected:
 	void				GiveUpWaiting(uint16 uiWho);
 	void				PassJam(uint16 uiWho);
 	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
-	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
 	SPlace				GetTaskPlace(uint16 uiWho, uint16 uiTask);
 	void				PutOff(uint16 uiWho, SWant* psWant) override;
 	uint16				GetUnitOfWork(uint16 uiWho);
@@ -989,9 +984,6 @@ protected:
 	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
 	void				FindBusking(uint16 uiWho, SWant* psWant);
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
-	void				FindGangWant(uint16 uiWho, SWant* psWant);
-	bool				FindCorner(uint16 uiWho, SPlace* psDest);
-	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
 	uint16				FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot);
 	void				PassFate(uint8 uiGang);
 	void				PoachFor(uint8 uiGang);

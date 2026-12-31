@@ -25,7 +25,7 @@ static uint16 FindAnybody(CCityBehaviour* pcPeople, bool bInSlum, uint16 uiAfter
 
 	for (uiWho = (uint16)(uiAfter + 1); uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->GetFamilies()->IsBoughtOfficer(uiWho))
+		if ((pcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE) || pcPeople->IsAsleep(uiWho) || pcPeople->GetFamilies()->IsBoughtOfficer(uiWho))
 		{
 			continue;
 		}
@@ -88,7 +88,7 @@ static void TestFrightened(CCityBehaviour* pcPeople)
 	int32	i;
 
 	uiWho = FindAnybody(pcPeople, false, (uint16)-1);
-	uiMember = pcPeople->GetGang(0)->uiLeader;
+	uiMember = pcPeople->GetGangs()->Get(0)->uiLeader;
 	uiTells = uiWho;
 	iOfAnybody = 0;
 	iOfGang = 0;
@@ -133,7 +133,7 @@ static void TestInquiries(Ptr<CCitySimulation> pSimulation)
 	size			uiBefore;
 
 	pcPeople = pSimulation->GetBehaviour();
-	uiMember = pcPeople->GetGang(0)->uiLeader;
+	uiMember = pcPeople->GetGangs()->Get(0)->uiLeader;
 	uiWitness = FindAnybody(pcPeople, false, (uint16)-1);
 	uiBefore = pcPeople->GetInquiries()->Num();
 	for (ui = 0; ui < LAW_TEST_KILLINGS; ui++)
@@ -178,11 +178,11 @@ static void TestLooksAway(CCityBehaviour* pcPeople)
 
 	psFamily = pcPeople->GetFamilies()->GetFamily(0);
 	uiOfficer = psFamily->auiOfficers[0];
-	uiMember = pcPeople->GetGang(psFamily->uiGang)->uiLeader;
+	uiMember = pcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
 	AssertTrue(uiOfficer != BEHAVIOUR_NONE);
 	AssertTrue(pcPeople->GetFamilies()->IsBoughtOfficer(uiOfficer));
 	AssertFalse(pcPeople->LooksAway(uiOfficer, FindAnybody(pcPeople, false, (uint16)-1)));
-	AssertFalse(pcPeople->LooksAway(uiOfficer, pcPeople->GetGang(1)->uiLeader));
+	AssertFalse(pcPeople->LooksAway(uiOfficer, pcPeople->GetGangs()->Get(1)->uiLeader));
 	AssertTrue(pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL);
 	for (i = 0; (i < LAW_TEST_TIMES) && (pcPeople->FindCaseOf(uiOfficer, CS_Told) == NULL); i++)
 	{

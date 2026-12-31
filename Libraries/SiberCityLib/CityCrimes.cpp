@@ -214,3 +214,10 @@ bool CCityBehaviour::IsCrimeAt(uint8 uiKind, uint16 uiWhat)
 	return false;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gangs that aren't free are paid for out of their family's front, and pay for what they ask of shops.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::AskProtection(SCrime* psCrime) { return mcProtection.AskProtection(psCrime); }

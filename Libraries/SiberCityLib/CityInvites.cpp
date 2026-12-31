@@ -272,7 +272,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindToiletFirst(uiWho, psWant);
 	FindOutdoors(uiWho, psWant);
 	FindBusking(uiWho, psWant);
-	FindGangWant(uiWho, psWant);
+	GetGangs()->FindWant(uiWho, psWant);
 	FindSnack(uiWho, psWant);
 	mcFoodOrders.FindSentMeal(uiWho, psWant);
 	FindFamily(uiWho, psWant);

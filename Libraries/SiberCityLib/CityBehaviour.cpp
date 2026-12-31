@@ -135,6 +135,7 @@ void CCityBehaviour::NewTopics(void)
 {
 	mpcHurt = NewMalloc<CCityHurt>();
 	mpcPrison = NewMalloc<CCityPrison>();
+	mpcGangs = NewMalloc<CCityGangs>();
 	CPersonWorld::NewTopics();
 }
 
@@ -481,6 +482,7 @@ const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->uiNamed; }
 CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
 CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
+CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -2225,7 +2227,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Pitch:
 		return FindPitch(uiWho, &psAt->sPlace);
 	case PAT_Corner:
-		return FindCorner(uiWho, &psAt->sPlace);
+		return GetGangs()->FindCorner(uiWho, &psAt->sPlace);
 	case CAT_Home:
 		if (uiHome == BEHAVIOUR_NONE)
 		{
@@ -2451,10 +2453,10 @@ bool CCityBehaviour::DressFor(uint16 uiWho, uint8 uiDress)
 	{
 		DressFromWardrobe(&mpItems, psPerson->uiWardrobe, psPerson->uiWorn, GetLook(uiWho), uiWho, GetAgeOfWear(GetCreature(uiWho)->uiAge), uiDress, HashMix32(muiSeed + uiWho * 31 + muiNow));
 	}
-	if ((uiDress == PDR_Gang) && (GetGangOf(uiWho) != GANG_NONE))
+	if ((uiDress == PDR_Gang) && (GetGangs()->GetOf(uiWho) != GANG_NONE))
 	{
 		psWear = GetLook(uiWho);
-		psWear->auiCloths[PS_Top] = (uint8)(PERSON_CLOTH_GANGS + GetGang(GetGangOf(uiWho))->uiColour);
+		psWear->auiCloths[PS_Top] = (uint8)(PERSON_CLOTH_GANGS + GetGangs()->Get(GetGangs()->GetOf(uiWho))->uiColour);
 		MatchCloths(psWear);
 	}
 	return CPersonWorld::DressFor(uiWho, uiDress);

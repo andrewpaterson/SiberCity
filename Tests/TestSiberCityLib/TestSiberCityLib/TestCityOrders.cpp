@@ -28,8 +28,8 @@ static uint16 FindMember(CCityBehaviour* pcPeople, uint8 uiKind)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiGang = pcPeople->GetGangOf(uiWho);
-		if ((uiGang != GANG_NONE) && (pcPeople->GetGang(uiGang)->uiKind == uiKind) && (pcPeople->GetGang(uiGang)->uiLeader != uiWho) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE))
+		uiGang = pcPeople->GetGangs()->GetOf(uiWho);
+		if ((uiGang != GANG_NONE) && (pcPeople->GetGangs()->Get(uiGang)->uiKind == uiKind) && (pcPeople->GetGangs()->Get(uiGang)->uiLeader != uiWho) && (pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE))
 		{
 			return uiWho;
 		}
@@ -86,9 +86,9 @@ static int32 PassStolen(Ptr<CCitySimulation> pSimulation, uint16 uiVehicle, uint
 	iMost = 0;
 	for (iMinute = 0; (iMinute < ORDER_TEST_DAYS * 24 * 60) && (pcPeople->GetStolenCars()->FindCar(uiVehicle) != NULL); iMinute++)
 	{
-		iBefore = pcPeople->GetGang(uiGang)->iMoney;
+		iBefore = pcPeople->GetGangs()->Get(uiGang)->iMoney;
 		TickMinutes(&pSimulation, 1);
-		iMost = Greater(iMost, pcPeople->GetGang(uiGang)->iMoney - iBefore);
+		iMost = Greater(iMost, pcPeople->GetGangs()->Get(uiGang)->iMoney - iBefore);
 	}
 	AssertTrue(pcPeople->GetStolenCars()->FindCar(uiVehicle) == NULL);
 	return iMost;
@@ -118,7 +118,7 @@ static void TestStolenToOrder(Ptr<CCitySimulation> pSimulation)
 	AssertInt(GANG_NONE, psCar->uiGang);
 
 	uiWho = FindMember(pcPeople, GK_Owned);
-	uiGang = pcPeople->GetGangOf(uiWho);
+	uiGang = pcPeople->GetGangs()->GetOf(uiWho);
 	psCar = StealOne(pcPeople, uiWho, false);
 	AssertNotNull(psCar);
 	AssertInt(uiGang, psCar->uiGang);
@@ -158,7 +158,7 @@ static void TestOrnaments(CCityBehaviour* pcPeople)
 
 	pcItems = pcPeople->GetItems();
 	uiWho = FindMember(pcPeople, GK_Owned);
-	uiBoss = pcPeople->GetGang(pcPeople->GetFamilies()->GetFamily(0)->uiGang)->uiLeader;
+	uiBoss = pcPeople->GetGangs()->Get(pcPeople->GetFamilies()->GetFamily(0)->uiGang)->uiLeader;
 	uiThings = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold)->uiThings;
 	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)
 	{

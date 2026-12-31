@@ -103,13 +103,13 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 	{
 		return VALUABLE_NONE;
 	}
-	uiGang = GetGangOf(uiWho);
+	uiGang = GetGangs()->GetOf(uiWho);
 	if (uiGang != GANG_NONE)
 	{
 		uiChance = HashMix32((uint32)uiWho * 7927 + 619) % 100;
 		for (ui = 0; ui < NUM_ROWS(gasGangArms); ui++)
 		{
-			uiOf = gasGangArms[ui].auiOf[GetGang(uiGang)->uiKind];
+			uiOf = gasGangArms[ui].auiOf[GetGangs()->Get(uiGang)->uiKind];
 			if (uiChance < uiOf)
 			{
 				return gasGangArms[ui].uiThing;

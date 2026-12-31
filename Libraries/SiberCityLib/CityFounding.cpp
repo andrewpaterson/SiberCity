@@ -1054,7 +1054,7 @@ void CCityFounding::FindJobless(CArrayTemplate<SJobless>* pasFree)
 
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangOf(uiWho) == GANG_NONE) && mpcPeople->HasHome(uiWho))
+		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiWho) == GANG_NONE) && mpcPeople->HasHome(uiWho))
 		{
 			sFree.uiWho = uiWho;
 			sFree.sHome = mpcPeople->GetHomeCell(uiWho);
@@ -1676,7 +1676,7 @@ void CCityFounding::FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pa
 		{
 			sFree.uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 			sFree.sHome = mpcPeople->GetHomeCell(sFree.uiWho);
-			if ((mpcPeople->GetCreature(sFree.uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetGangOf(sFree.uiWho) == GANG_NONE) && (!bYoung || (uiMember == 0)))
+			if ((mpcPeople->GetCreature(sFree.uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetGangs()->GetOf(sFree.uiWho) == GANG_NONE) && (!bYoung || (uiMember == 0)))
 			{
 				pasFree->Add(&sFree);
 			}
@@ -2063,7 +2063,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 				{
 					continue;	//They look after whoever's small.
 				}
-				if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangOf(uiWho) == GANG_NONE) && (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless) && !AddWork(uiWho, &asWork, &asWorkmates, uiKind))
+				if ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && (mpcPeople->GetGangs()->GetOf(uiWho) == GANG_NONE) && (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless) && !AddWork(uiWho, &asWork, &asWorkmates, uiKind))
 				{
 					sSeeker.uiWho = uiWho;
 					sSeeker.sHome = *asHomes.Get(ui);

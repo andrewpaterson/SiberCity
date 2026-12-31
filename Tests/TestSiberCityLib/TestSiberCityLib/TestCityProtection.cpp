@@ -114,7 +114,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	uiShop = FindOwnedShop(pcPeople, &sCrime);
 	AssertTrue(uiShop != BEHAVIOUR_NONE);
 	sCrime.uiWhat = uiShop;
-	sCrime.uiWho = pcPeople->GetGang(0)->uiLeader;
+	sCrime.uiWho = pcPeople->GetGangs()->Get(0)->uiLeader;
 	uiOwner = pcPeople->GetOwnerOfArea(uiShop).uiWhich;
 	psOwner = pcPeople->GetCreature(uiOwner);
 	psPerson = pcPeople->GetPerson(uiOwner);
@@ -129,7 +129,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 		psShop->Init(uiShop);
 	}
 	AssertTrue(pcPeople->GetProtection()->WontPayGang(uiShop));
-	iGang = pcPeople->GetGang(0)->iMoney;
+	iGang = pcPeople->GetGangs()->Get(0)->iMoney;
 
 	AssertTrue(pcPeople->AskProtection(&sCrime));
 	psShop = pcPeople->GetProtection()->FindProtected(uiShop);
@@ -150,7 +150,7 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	CheckSmashed(pcPeople, uiShop, true);
 	AssertTrue(pcPeople->GetMoney()->GetPlace(uiShop)->iTill < 1000);
 	AssertInt(1, CountShopCases(pcPeople));
-	AssertInt(iGang, pcPeople->GetGang(0)->iMoney);
+	AssertInt(iGang, pcPeople->GetGangs()->Get(0)->iMoney);
 
 	psShop->uiPays = 0;
 	AssertTrue(pcPeople->AskProtection(&sCrime));
@@ -159,12 +159,12 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 
 	pcPeople->GetMoney()->GetPlace(uiShop)->iTill = 500;
 	iAll = CountMoney(pcPeople);
-	sCrime.uiWho = pcPeople->GetGang(0)->uiLeader;
+	sCrime.uiWho = pcPeople->GetGangs()->Get(0)->uiLeader;
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_Second);
 	if (pcPeople->AskProtection(&sCrime))		//The keeper may have run.
 	{
 		AssertInt(1, psShop->uiPaid);
-		AssertTrue(pcPeople->GetGang(0)->iMoney > iGang);
+		AssertTrue(pcPeople->GetGangs()->Get(0)->iMoney > iGang);
 		AssertTrue(pcPeople->GetMoney()->GetPlace(uiShop)->iTill < 500);
 		AssertInt((int)iAll, (int)CountMoney(pcPeople));
 	}
@@ -200,8 +200,8 @@ static void TestRounds(CCity* pcCity)
 			psCrime = pcPeople->GetCrime(ui);
 			if (psCrime->uiKind == CRM_Protection)
 			{
-				iWrong += (pcPeople->GetGangOf(psCrime->uiWho) == pcPeople->GetGangAt(pcPeople->GetParts()->pcHomes->GetShopDoor(psCrime->uiWhat))) ? 0 : 1;
-				iWrong += ((psCrime->uiWith == BEHAVIOUR_NONE) || (pcPeople->GetGangOf(psCrime->uiWith) == pcPeople->GetGangOf(psCrime->uiWho))) ? 0 : 1;
+				iWrong += (pcPeople->GetGangs()->GetOf(psCrime->uiWho) == pcPeople->GetGangs()->GetAt(pcPeople->GetParts()->pcHomes->GetShopDoor(psCrime->uiWhat))) ? 0 : 1;
+				iWrong += ((psCrime->uiWith == BEHAVIOUR_NONE) || (pcPeople->GetGangs()->GetOf(psCrime->uiWith) == pcPeople->GetGangs()->GetOf(psCrime->uiWho))) ? 0 : 1;
 				iWrong += (pcPeople->GetCreature(psCrime->uiWho)->uiAge == CAG_Grown) ? 0 : 1;
 			}
 		}

@@ -51,9 +51,9 @@ void CCityFounding::AddFamilies(void)
 	int32		i;
 
 	uiFamilies = 0;
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		psGang = mpcPeople->GetGang(uiGang);
+		psGang = mpcPeople->GetGangs()->Get(uiGang);
 		uiFamilies = ((psGang->uiKind == GK_Owned) && (psGang->uiFrom >= uiFamilies)) ? (uint16)(psGang->uiFrom + 1) : uiFamilies;
 	}
 	for (; uiFamilies > 0; uiFamilies--)
@@ -65,19 +65,19 @@ void CCityFounding::AddFamilies(void)
 		}
 		sFamily.uiNamed = mpcPeople->GetNamed(uiBoss);
 		sFamily.uiWorkshop = FindWorkshop();
-		sFamily.uiGang = mpcPeople->AddGang(GK_Family, GANG_NONE, FAMILY_PEOPLE, (uint16)mpcPeople->GetFamilies()->NumFamilies());
+		sFamily.uiGang = mpcPeople->GetGangs()->Add(GK_Family, GANG_NONE, FAMILY_PEOPLE, (uint16)mpcPeople->GetFamilies()->NumFamilies());
 		psFamily = mpcPeople->GetFamilies()->AddFamily(&sFamily);
-		mpcPeople->PutInGang(uiBoss, sFamily.uiGang);
-		mpcPeople->GetGang(sFamily.uiGang)->uiLeader = uiBoss;
+		mpcPeople->GetGangs()->PutIn(uiBoss, sFamily.uiGang);
+		mpcPeople->GetGangs()->Get(sFamily.uiGang)->uiLeader = uiBoss;
 		for (i = 1; i < FAMILY_PEOPLE; i++)
 		{
-			uiRecruit = mpcPeople->FindRecruit(sFamily.uiGang);
+			uiRecruit = mpcPeople->GetGangs()->FindRecruit(sFamily.uiGang);
 			if (uiRecruit != BEHAVIOUR_NONE)
 			{
-				mpcPeople->JoinGang(uiRecruit, sFamily.uiGang);
+				mpcPeople->GetGangs()->Join(uiRecruit, sFamily.uiGang);
 			}
 		}
-		mpcPeople->GetGang(sFamily.uiGang)->iMoney = mpcPeople->GetFamilies()->GetGangCost(sFamily.uiGang) * FUNDS_MOST;
+		mpcPeople->GetGangs()->Get(sFamily.uiGang)->iMoney = mpcPeople->GetFamilies()->GetGangCost(sFamily.uiGang) * FUNDS_MOST;
 		mpcPeople->GetFamilies()->PayHelpers(psFamily);
 	}
 }
@@ -105,7 +105,7 @@ bool CCityFounding::FindFront(SFamily* psFamily, uint16* puiBoss)
 	for (uiCorporation = (uint16)((uiNum > 1) ? 1 : 0); uiCorporation < uiNum; uiCorporation++)
 	{
 		uiOwner = mpcPeople->GetOwners()->GetCorporation(uiCorporation)->uiOwner;
-		if ((mpcPeople->GetGangOf(uiOwner) != GANG_NONE) || (mpcPeople->GetCreature(uiOwner)->uiAge != CAG_Grown) || !mpcPeople->HasHome(uiOwner))
+		if ((mpcPeople->GetGangs()->GetOf(uiOwner) != GANG_NONE) || (mpcPeople->GetCreature(uiOwner)->uiAge != CAG_Grown) || !mpcPeople->HasHome(uiOwner))
 		{
 			continue;
 		}

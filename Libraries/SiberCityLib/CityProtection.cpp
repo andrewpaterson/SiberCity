@@ -171,7 +171,7 @@ uint16 CCityProtection::FindFromGang(uint8 uiGang, SPlace sTo, uint16 uiNot)
 	iBest = ASKED_COMES + 1;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->IsFreeForCrime(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !mpcPeople->IsFreeForCrime(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->IsShutIn(uiWho))
 		{
 			continue;
 		}
@@ -205,7 +205,7 @@ bool CCityProtection::FindProtection(uint8 uiGang, SCrime* psDest)
 	iBest = -1;
 	for (uiShop = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); uiShop < mpcPeople->GetParts()->pcHomes->NumAreas(); uiShop++)
 	{
-		if ((mpcPeople->GetArea(uiShop)->uiArea != HA_Shop) || (mpcPeople->GetGangAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(uiShop)) != uiGang))
+		if ((mpcPeople->GetArea(uiShop)->uiArea != HA_Shop) || (mpcPeople->GetGangs()->GetAt(mpcPeople->GetParts()->pcHomes->GetShopDoor(uiShop)) != uiGang))
 		{
 			continue;
 		}
@@ -256,16 +256,16 @@ void CCityProtection::NextMinute(void)
 	{
 		return;
 	}
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		if ((mpcPeople->GetGang(uiGang)->uiKind == GK_Family) || ((mpcPeople->GetMinuteOfDay() + uiGang) % ASKED_EACH != 0))
+		if ((mpcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Family) || ((mpcPeople->GetMinuteOfDay() + uiGang) % ASKED_EACH != 0))
 		{
 			continue;
 		}
 		bOut = false;
 		for (ui = 0; ui < mpcPeople->NumCrimes(); ui++)
 		{
-			bOut = bOut || ((mpcPeople->GetCrime(ui)->uiKind == CRM_Protection) && (mpcPeople->GetGangOf(mpcPeople->GetCrime(ui)->uiWho) == uiGang));
+			bOut = bOut || ((mpcPeople->GetCrime(ui)->uiKind == CRM_Protection) && (mpcPeople->GetGangs()->GetOf(mpcPeople->GetCrime(ui)->uiWho) == uiGang));
 		}
 		sCrime.Init(CRM_Protection);
 		if (!bOut && FindProtection(uiGang, &sCrime))
@@ -293,7 +293,7 @@ bool CCityProtection::AskProtection(SCrime* psCrime)
 	psCrime->uiState = CRS_Away;
 	uiKeeper = mpcPeople->FindKeeper(psCrime, &bGuard);
 	psBook = mpcPeople->GetMoney()->GetPlace(psCrime->uiWhat);
-	if ((uiKeeper == BEHAVIOUR_NONE) || (psBook == NULL) || (mpcPeople->GetGangOf(psCrime->uiWho) == GANG_NONE))
+	if ((uiKeeper == BEHAVIOUR_NONE) || (psBook == NULL) || (mpcPeople->GetGangs()->GetOf(psCrime->uiWho) == GANG_NONE))
 	{
 		return false;
 	}
@@ -315,7 +315,7 @@ bool CCityProtection::AskProtection(SCrime* psCrime)
 	if (iMoney > 0)
 	{
 		mpcPeople->GetMoney()->PayPlace(mpcPeople, psCrime->uiWhat, -iMoney);
-		mpcPeople->GetGang(mpcPeople->GetGangOf(psCrime->uiWho))->iMoney += iMoney;
+		mpcPeople->GetGangs()->Get(mpcPeople->GetGangs()->GetOf(psCrime->uiWho))->iMoney += iMoney;
 		psShop->uiPaid++;
 	}
 	return true;

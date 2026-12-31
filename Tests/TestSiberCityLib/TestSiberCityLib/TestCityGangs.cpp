@@ -33,14 +33,14 @@ static int32 CountWrong(CCityBehaviour* pcPeople)
 	iWrong = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiGang = pcPeople->GetGangOf(uiWho);
+		uiGang = pcPeople->GetGangs()->GetOf(uiWho);
 		if (uiGang == GANG_NONE)
 		{
 			continue;
 		}
 		iWrong += ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)) ? 1 : 0;
-		iWrong += ((pcPeople->GetSlumOf(uiWho) != CITY_NONE) != (pcPeople->GetGang(uiGang)->uiKind == GK_Free)) ? 1 : 0;
-		for (uiOther = (pcPeople->GetGang(uiGang)->uiKind != GK_Family) ? pcPeople->GetHouseholdOf(uiWho)->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
+		iWrong += ((pcPeople->GetGangs()->GetSlumOf(uiWho) != CITY_NONE) != (pcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Free)) ? 1 : 0;
+		for (uiOther = (pcPeople->GetGangs()->Get(uiGang)->uiKind != GK_Family) ? pcPeople->GetHouseholdOf(uiWho)->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
 			iWrong += (pcPeople->GetCreature(uiOther)->uiAge < CAG_Grown) ? 1 : 0;
 		}
@@ -64,10 +64,10 @@ static void CheckStreets(CCityBehaviour* pcPeople, uint8 uiGang)
 
 	asSquares.Init();
 	asReached.Init();
-	pcPeople->GetLayers()->FindSquaresOf(pcPeople->GetGang(uiGang)->uiColour, &asSquares);
+	pcPeople->GetLayers()->FindSquaresOf(pcPeople->GetGangs()->Get(uiGang)->uiColour, &asSquares);
 	gcLogger.Info2("Squares of their streets: ", IntToString((int)asSquares.NumElements()), NULL);
 	AssertTrue(asSquares.NumElements() >= GANGS_TEST_SQUARES);
-	AssertInt(uiGang, pcPeople->GetGangAt(*asSquares.Get(0)));
+	AssertInt(uiGang, pcPeople->GetGangs()->GetAt(*asSquares.Get(0)));
 	asReached.Add(asSquares.Get(0));
 	asSquares.RemoveAt(0);
 	for (ui = 0; ui < asReached.NumElements(); ui++)
@@ -109,26 +109,26 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 		{
 			continue;		//They're in no gang any more, and lie there in what they had on.
 		}
-		if (pcPeople->GetGangOf(uiWho) == GANG_NONE)
+		if (pcPeople->GetGangs()->GetOf(uiWho) == GANG_NONE)
 		{
 			iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) || (pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets)) ? 1 : 0;
 			continue;
 		}
-		if ((pcPeople->GetTaskOf(uiWho) != PTA_KeepStreets) || (pcPeople->GetSteps()->Get(uiWho)->uiStep == 0) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiKind == GK_Family))
+		if ((pcPeople->GetTaskOf(uiWho) != PTA_KeepStreets) || (pcPeople->GetSteps()->Get(uiWho)->uiStep == 0) || pcPeople->GetWalkers()->IsWalking(uiWho) || (pcPeople->GetGangs()->Get(pcPeople->GetGangs()->GetOf(uiWho))->uiKind == GK_Family))
 		{
 			continue;		//Whoever's still on the way may stop anywhere for a moment.
 		}
-		uiAt = pcPeople->GetGangAt(GetPlaceCell(pcPeople->GetPlace(uiWho)));
-		iWrong += ((uiAt == pcPeople->GetGangOf(uiWho)) || pcPeople->IsRivals(uiAt, pcPeople->GetGangOf(uiWho))) ? 0 : 1;
+		uiAt = pcPeople->GetGangs()->GetAt(GetPlaceCell(pcPeople->GetPlace(uiWho)));
+		iWrong += ((uiAt == pcPeople->GetGangs()->GetOf(uiWho)) || pcPeople->IsRivals(uiAt, pcPeople->GetGangs()->GetOf(uiWho))) ? 0 : 1;
 		bTogether = false;
 		for (uiOther = 0; (uiOther < pcPeople->NumWhos()) && !bTogether; uiOther++)
 		{
-			bTogether = (uiOther != uiWho) && (pcPeople->GetGangOf(uiOther) == pcPeople->GetGangOf(uiWho)) && (pcPeople->GetTaskOf(uiOther) == PTA_KeepStreets) &&
+			bTogether = (uiOther != uiWho) && (pcPeople->GetGangs()->GetOf(uiOther) == pcPeople->GetGangs()->GetOf(uiWho)) && (pcPeople->GetTaskOf(uiOther) == PTA_KeepStreets) &&
 				(GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiOther)), GetPlaceCell(pcPeople->GetPlace(uiWho))) <= GANGS_TEST_NEAR);
 		}
 		(*piAbout)++;
 		*piDressed += (pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) ? 1 : 0;
-		iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) && (pcPeople->GetLook(uiWho)->auiCloths[PS_Top] != PERSON_CLOTH_GANGS + pcPeople->GetGang(pcPeople->GetGangOf(uiWho))->uiColour)) ? 1 : 0;
+		iWrong += ((pcPeople->GetPerson(uiWho)->uiDress == PDR_Gang) && (pcPeople->GetLook(uiWho)->auiCloths[PS_Top] != PERSON_CLOTH_GANGS + pcPeople->GetGangs()->Get(pcPeople->GetGangs()->GetOf(uiWho))->uiColour)) ? 1 : 0;
 		*piTogether += bTogether ? 1 : 0;
 	}
 	return iWrong;
@@ -146,16 +146,16 @@ static void CheckFamily(CCityBehaviour* pcPeople, SFamily* psFamily)
 	SOwner	sOwner;
 	uint16	uiBoss;
 
-	uiBoss = pcPeople->GetGang(psFamily->uiGang)->uiLeader;
+	uiBoss = pcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
 	sOwner = pcPeople->GetOwnerOfArea(psFamily->uiFront);
-	AssertTrue(pcPeople->IsGangLeader(uiBoss));
+	AssertTrue(pcPeople->GetGangs()->IsLeader(uiBoss));
 	AssertInt(OW_Corporation, sOwner.uiKind);
 	AssertInt(uiBoss, pcPeople->GetOwners()->GetCorporation(sOwner.uiWhich)->uiOwner);
 	AssertTrue((pcPeople->GetParts()->pcHomes->GetArea(psFamily->uiFront)->uiServices & (((uint32)1 << SV_Club) | ((uint32)1 << SV_Baths))) != 0);
 	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(uiBoss) == psFamily);
-	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGang(0)->uiLeader) == psFamily);
-	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGang(1)->uiLeader) == NULL);
-	AssertTrue(pcPeople->CountGang(psFamily->uiGang) >= 3);
+	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGangs()->Get(0)->uiLeader) == psFamily);
+	AssertTrue(pcPeople->GetFamilies()->FindFamilyOf(pcPeople->GetGangs()->Get(1)->uiLeader) == NULL);
+	AssertTrue(pcPeople->GetGangs()->Count(psFamily->uiGang) >= 3);
 	AssertTrue(pcPeople->GetFamilies()->GetBookkeeper(psFamily) != uiBoss);
 	AssertTrue(psFamily->uiDoctor != BEHAVIOUR_NONE);
 	AssertTrue(psFamily->uiWorkshop != BEHAVIOUR_NONE);
@@ -164,7 +164,7 @@ static void CheckFamily(CCityBehaviour* pcPeople, SFamily* psFamily)
 	AssertInt(PDR_Police, pcPeople->GetPost(pcPeople->GetPerson(psFamily->auiOfficers[0])->uiPost)->uiDress);
 	szName.Init();
 	pcPeople->GetFamilies()->AppendFamilyName(&szName, psFamily);
-	gcLogger.Info2("The ", szName.Text(), " has ", IntToString(pcPeople->CountGang(psFamily->uiGang)), " people and ", IntToString(pcPeople->GetGang(psFamily->uiGang)->iMoney), "; its workshop is ", IntToString(psFamily->uiWorkshop), NULL);
+	gcLogger.Info2("The ", szName.Text(), " has ", IntToString(pcPeople->GetGangs()->Count(psFamily->uiGang)), " people and ", IntToString(pcPeople->GetGangs()->Get(psFamily->uiGang)->iMoney), "; its workshop is ", IntToString(psFamily->uiWorkshop), NULL);
 	szName.Kill();
 }
 
@@ -182,7 +182,7 @@ static int32 CountAtFront(CCityBehaviour* pcPeople, SFamily* psFamily)
 	iAt = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iAt += ((pcPeople->GetGangOf(uiWho) == psFamily->uiGang) && (pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetPlace(uiWho)) == psFamily->uiFront)) ? 1 : 0;
+		iAt += ((pcPeople->GetGangs()->GetOf(uiWho) == psFamily->uiGang) && (pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets) && !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetPlace(uiWho)) == psFamily->uiFront)) ? 1 : 0;
 	}
 	return iAt;
 }
@@ -209,21 +209,21 @@ static void TestSmallCity(CCity* pcCity)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, GANGS_TEST_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	AssertInt(3, (int)pcPeople->NumGangs());
+	AssertInt(3, (int)pcPeople->GetGangs()->Num());
 	AssertInt(1, (int)pcPeople->GetFamilies()->NumFamilies());
-	AssertInt(GK_Family, pcPeople->GetGang(2)->uiKind);
+	AssertInt(GK_Family, pcPeople->GetGangs()->Get(2)->uiKind);
 	CheckFamily(pcPeople, pcPeople->GetFamilies()->GetFamily(0));
-	AssertInt(GK_Owned, pcPeople->GetGang(0)->uiKind);
-	AssertInt(GK_Free, pcPeople->GetGang(1)->uiKind);
+	AssertInt(GK_Owned, pcPeople->GetGangs()->Get(0)->uiKind);
+	AssertInt(GK_Free, pcPeople->GetGangs()->Get(1)->uiKind);
 	AssertInt(0, CountWrong(pcPeople));
 	for (uiGang = 0; uiGang < 2; uiGang++)
 	{
-		aiIn[uiGang] = pcPeople->CountGang(uiGang);
+		aiIn[uiGang] = pcPeople->GetGangs()->Count(uiGang);
 		AssertTrue(aiIn[uiGang] >= GANGS_TEST_LEAST);
-		AssertTrue(pcPeople->IsGangLeader(pcPeople->GetGang(uiGang)->uiLeader));
+		AssertTrue(pcPeople->GetGangs()->IsLeader(pcPeople->GetGangs()->Get(uiGang)->uiLeader));
 		szName.Init();
-		pcPeople->AppendGangName(&szName, uiGang);
-		gcLogger.Info2("The ", szName.Text(), " have ", IntToString(aiIn[uiGang]), " of ", IntToString(pcPeople->GetGang(uiGang)->uiMost), NULL);
+		pcPeople->GetGangs()->AppendName(&szName, uiGang);
+		gcLogger.Info2("The ", szName.Text(), " have ", IntToString(aiIn[uiGang]), " of ", IntToString(pcPeople->GetGangs()->Get(uiGang)->uiMost), NULL);
 		szName.Kill();
 		CheckStreets(pcPeople, uiGang);
 	}
@@ -254,9 +254,9 @@ static void TestSmallCity(CCity* pcCity)
 	AssertInt(0, CountWrong(pcPeople));
 	for (uiGang = 0; uiGang < 2; uiGang++)
 	{
-		gcLogger.Info2("After some days there are ", IntToString(pcPeople->CountGang(uiGang)), NULL);
-		AssertTrue(pcPeople->CountGang(uiGang) >= aiIn[uiGang] - 2);
-		AssertTrue(pcPeople->IsGangLeader(pcPeople->GetGang(uiGang)->uiLeader));
+		gcLogger.Info2("After some days there are ", IntToString(pcPeople->GetGangs()->Count(uiGang)), NULL);
+		AssertTrue(pcPeople->GetGangs()->Count(uiGang) >= aiIn[uiGang] - 2);
+		AssertTrue(pcPeople->GetGangs()->IsLeader(pcPeople->GetGangs()->Get(uiGang)->uiLeader));
 	}
 	pSimulation = NULL;
 }

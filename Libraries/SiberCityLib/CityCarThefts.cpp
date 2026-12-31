@@ -261,7 +261,7 @@ uint8 CStolenCars::StartCarTo(SCrime* psCrime, uint16 uiTo)
 	if (uiTo == BEHAVIOUR_NONE)
 	{
 		uiTo = mpcPeople->FindWorkshopPlace(psCrime->uiWho, psCrime->uiWhat);
-		sCar.uiGang = (uiTo != BEHAVIOUR_NONE) ? mpcPeople->GetGangOf(psCrime->uiWho) : (uint16)GANG_NONE;
+		sCar.uiGang = (uiTo != BEHAVIOUR_NONE) ? mpcPeople->GetGangs()->GetOf(psCrime->uiWho) : (uint16)GANG_NONE;
 	}
 	sCar.uiTo = (iWay < CAR_STARTS) ? ((uiTo != BEHAVIOUR_NONE) ? uiTo : FindJoyRide(psCrime->uiWhat)) : (uint16)BEHAVIOUR_NONE;
 	if (sCar.uiTo == BEHAVIOUR_NONE)

@@ -94,9 +94,9 @@ void CCityFounding::AddGang(uint8 uiKind, uint16 uiFrom)
 {
 	int32	iMost;
 
-	iMost = GANG_LEAST + (int32)(HashMix32(mpcPeople->GetSeed() * 211 + (uint32)mpcPeople->NumGangs()) % (GANG_MOST + 1 - GANG_LEAST));
+	iMost = GANG_LEAST + (int32)(HashMix32(mpcPeople->GetSeed() * 211 + (uint32)mpcPeople->GetGangs()->Num()) % (GANG_MOST + 1 - GANG_LEAST));
 	iMost = Lesser(iMost, Greater(mpcPeople->NumWhos() / GANG_PEOPLE_TO_ONE, GANG_LEAST));
-	mpcPeople->AddGang(uiKind, (uint8)((mpcPeople->GetSeed() + mpcPeople->NumGangs()) % GANG_NAMES), (uint8)iMost, uiFrom);
+	mpcPeople->GetGangs()->Add(uiKind, (uint8)((mpcPeople->GetSeed() + mpcPeople->GetGangs()->Num()) % GANG_NAMES), (uint8)iMost, uiFrom);
 }
 
 
@@ -112,17 +112,17 @@ void CCityFounding::FillGangs(void)
 	uint8	uiGang;
 	int32	i;
 
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		psGang = mpcPeople->GetGang(uiGang);
-		uiWho = mpcPeople->FindRecruit(uiGang);
+		psGang = mpcPeople->GetGangs()->Get(uiGang);
+		uiWho = mpcPeople->GetGangs()->FindRecruit(uiGang);
 		for (i = 0; (i < psGang->uiMost) && (uiWho != BEHAVIOUR_NONE); i++)
 		{
-			mpcPeople->JoinGang(uiWho, uiGang);
+			mpcPeople->GetGangs()->Join(uiWho, uiGang);
 			psGang->iMoney += (psGang->uiKind == GK_Owned) ? MONEY_OWNED : MONEY_FREE;
-			uiWho = mpcPeople->FindRecruit(uiGang);
+			uiWho = mpcPeople->GetGangs()->FindRecruit(uiGang);
 		}
-		mpcPeople->ChooseLeader(uiGang);
+		mpcPeople->GetGangs()->ChooseLeader(uiGang);
 	}
 }
 
@@ -140,19 +140,19 @@ void CCityFounding::AddStreets(void)
 	uint8						uiGang;
 
 	asMiddles.Init();
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		if (mpcPeople->GetGang(uiGang)->uiKind == GK_Free)
+		if (mpcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Free)
 		{
 			AddSlumStreets(uiGang);
 		}
 	}
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		if ((mpcPeople->GetGang(uiGang)->uiKind == GK_Owned) && FindShopStreets(&asMiddles, &sMiddle))
+		if ((mpcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Owned) && FindShopStreets(&asMiddles, &sMiddle))
 		{
 			asMiddles.Add(&sMiddle);
-			AddStreetsAround(uiGang, sMiddle, (mpcPeople->NumGangs() > 2) ? STREETS_OWNED_BIG : STREETS_OWNED);
+			AddStreetsAround(uiGang, sMiddle, (mpcPeople->GetGangs()->Num() > 2) ? STREETS_OWNED_BIG : STREETS_OWNED);
 		}
 	}
 	asMiddles.Kill();
@@ -175,13 +175,13 @@ void CCityFounding::AddSlumStreets(uint8 uiGang)
 	int32		iAlong;
 	int32		iLength;
 
-	psGang = mpcPeople->GetGang(uiGang);
+	psGang = mpcPeople->GetGangs()->Get(uiGang);
 	pcRect = &msParts.pcCity->GetLayout()->GetBlocks()->Get(psGang->uiFrom)->cRect;
 	iShare = 0;
 	iShares = 0;
-	for (uiOther = 0; uiOther < mpcPeople->NumGangs(); uiOther++)
+	for (uiOther = 0; uiOther < mpcPeople->GetGangs()->Num(); uiOther++)
 	{
-		if ((mpcPeople->GetGang(uiOther)->uiKind == GK_Free) && (mpcPeople->GetGang(uiOther)->uiFrom == psGang->uiFrom))
+		if ((mpcPeople->GetGangs()->Get(uiOther)->uiKind == GK_Free) && (mpcPeople->GetGangs()->Get(uiOther)->uiFrom == psGang->uiFrom))
 		{
 			iShare += (uiOther < uiGang) ? 1 : 0;
 			iShares++;
@@ -270,7 +270,7 @@ void CCityFounding::AddStreetsAround(uint8 uiGang, SInt32Vec2 sMiddle, int32 iSq
 	int32						iBest;
 	int32						iSide;
 
-	uiColour = mpcPeople->GetGang(uiGang)->uiColour;
+	uiColour = mpcPeople->GetGangs()->Get(uiGang)->uiColour;
 	mpcPeople->GetLayers()->SetGang(sMiddle, uiColour);
 	asSquares.Init();
 	for (iBest = 0; (iBest != INT32_MAX) && (iSquares > 1); iSquares--)
@@ -315,9 +315,9 @@ void CCityFounding::AddGrudges(void)
 	uint8		uiGang;
 	uint8		uiOther;
 
-	for (uiGang = 0; uiGang < mpcPeople->NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < mpcPeople->GetGangs()->Num(); uiGang++)
 	{
-		for (uiOther = (uint8)(uiGang + 1); uiOther < mpcPeople->NumGangs(); uiOther++)
+		for (uiOther = (uint8)(uiGang + 1); uiOther < mpcPeople->GetGangs()->Num(); uiOther++)
 		{
 			if (mpcPeople->IsRivals(uiGang, uiOther) && (mpcPeople->GetStreetsApart(uiGang, uiOther, &sNearest) <= GRUDGE_FAR))
 			{

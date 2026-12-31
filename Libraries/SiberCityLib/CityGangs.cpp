@@ -42,22 +42,34 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGangs::Init(CPersonWorld* pcWorld)
+{
+	CPersonGangs::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which slum somebody lives in, by its block, or CITY_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetSlumOf(uint16 uiWho)
+uint16 CCityGangs::GetSlumOf(uint16 uiWho)
 {
 	CCityLayout*	pcLayout;
 	SLayoutLot*		psLot;
 	uint16			uiHome;
 
-	uiHome = GetHomeArea(uiWho)->uiHome;
-	if (!HasHome(uiWho) || (uiHome == CITY_NONE))
+	uiHome = mpcPeople->GetHomeArea(uiWho)->uiHome;
+	if (!mpcPeople->HasHome(uiWho) || (uiHome == CITY_NONE))
 	{
 		return CITY_NONE;
 	}
-	pcLayout = msParts.pcCity->GetLayout();
-	psLot = pcLayout->GetLots()->Get(msParts.pcCity->GetRooms()->GetHome(uiHome)->uiLot);
+	pcLayout = mpcPeople->GetParts()->pcCity->GetLayout();
+	psLot = pcLayout->GetLots()->Get(mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(uiHome)->uiLot);
 	return (pcLayout->GetDistrictOf(psLot) == CD_Slum) ? (uint16)psLot->uiBlock : (uint16)CITY_NONE;
 }
 
@@ -67,8 +79,7 @@ uint16 CCityBehaviour::GetSlumOf(uint16 uiWho)
 // Gangs that aren't free are paid for out of their family's front, and pay for what they ask of shops.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FundGang(uint8 uiGang) { mcFamilies.FundGang(uiGang); }
-bool CCityBehaviour::AskProtection(SCrime* psCrime) { return mcProtection.AskProtection(psCrime); }
+void CCityGangs::Fund(uint8 uiGang) { mpcPeople->GetFamilies()->FundGang(uiGang); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,18 +88,18 @@ bool CCityBehaviour::AskProtection(SCrime* psCrime) { return mcProtection.AskPro
 // a child at home is in a gang, and nobody who has a business is in either.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayJoinGang(uint16 uiWho, uint8 uiGang)
+bool CCityGangs::MayJoin(uint16 uiWho, uint8 uiGang)
 {
 	SGang*	psGang;
 	uint16	uiOther;
 	uint8	uiKind;
 
-	if (!CPersonWorld::MayJoinGang(uiWho, uiGang) || !HasHome(uiWho))
+	if (!CPersonGangs::MayJoin(uiWho, uiGang) || !mpcPeople->HasHome(uiWho))
 	{
 		return false;
 	}
-	psGang = GetGang(uiGang);
-	uiKind = GetHomeArea(uiWho)->uiKind;
+	psGang = Get(uiGang);
+	uiKind = mpcPeople->GetHomeArea(uiWho)->uiKind;
 	if (psGang->uiKind == GK_Family)
 	{
 		if ((uiKind != HK_FamilyFlat) && (uiKind != HK_House) && (uiKind != HK_OpenPlan) && (uiKind != HK_Penthouse))
@@ -100,14 +111,14 @@ bool CCityBehaviour::MayJoinGang(uint16 uiWho, uint8 uiGang)
 	{
 		return false;
 	}
-	for (uiOther = (psGang->uiKind != GK_Family) ? GetHouseholdOf(uiWho)->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
+	for (uiOther = (psGang->uiKind != GK_Family) ? mpcPeople->GetHouseholdOf(uiWho)->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
-		if (GetCreature(uiOther)->uiAge < CAG_Grown)
+		if (mpcPeople->GetCreature(uiOther)->uiAge < CAG_Grown)
 		{
 			return false;
 		}
 	}
-	return (mcOwners.FindCorporationOf(uiWho) == CORPORATION_NONE) && !OwnsPlace(uiWho);
+	return (mpcPeople->GetOwners()->FindCorporationOf(uiWho) == CORPORATION_NONE) && !OwnsPlace(uiWho);
 }
 
 
@@ -116,7 +127,7 @@ bool CCityBehaviour::MayJoinGang(uint16 uiWho, uint8 uiGang)
 // In game cells, to the nearest of its streets or to its front.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetFarFromGang(uint16 uiWho, uint8 uiGang)
+int32 CCityGangs::GetFarFrom(uint16 uiWho, uint8 uiGang)
 {
 	CArrayTemplate<SInt32Vec2>	asSquares;
 	SInt32Vec2					sHome;
@@ -124,14 +135,14 @@ int32 CCityBehaviour::GetFarFromGang(uint16 uiWho, uint8 uiGang)
 	size						ui;
 	int32						iFar;
 
-	psGang = GetGang(uiGang);
-	sHome = GetHomeCell(uiWho);
+	psGang = Get(uiGang);
+	sHome = mpcPeople->GetHomeCell(uiWho);
 	if (psGang->uiKind == GK_Family)
 	{
-		return GetCellsApart(sHome, msParts.pcHomes->GetShopDoor(mcFamilies.GetFamily(psGang->uiFrom)->uiFront));
+		return GetCellsApart(sHome, mpcPeople->GetParts()->pcHomes->GetShopDoor(mpcPeople->GetFamilies()->GetFamily(psGang->uiFrom)->uiFront));
 	}
 	asSquares.Init();
-	mcLayers.FindSquaresOf(psGang->uiColour, &asSquares);
+	mpcPeople->GetLayers()->FindSquaresOf(psGang->uiColour, &asSquares);
 	iFar = (asSquares.NumElements() == 0) ? 0 : INT32_MAX;
 	for (ui = 0; ui < asSquares.NumElements(); ui++)
 	{
@@ -147,7 +158,7 @@ int32 CCityBehaviour::GetFarFromGang(uint16 uiWho, uint8 uiGang)
 // Whether a shop, a stall or anything else that isn't a corporation's is theirs.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::OwnsPlace(uint16 uiWho)
+bool CCityGangs::OwnsPlace(uint16 uiWho)
 {
 	CArrayTemplate<SOwner>	asOwners;
 	size					ui;
@@ -155,7 +166,7 @@ bool CCityBehaviour::OwnsPlace(uint16 uiWho)
 
 	bOwns = false;
 	asOwners.Init();
-	mcOwners.AddAll(&asOwners);
+	mpcPeople->GetOwners()->AddAll(&asOwners);
 	for (ui = 0; ui < asOwners.NumElements(); ui++)
 	{
 		bOwns = bOwns || ((asOwners.Get(ui)->uiKind == OW_Person) && (asOwners.Get(ui)->uiWhich == uiWho));
@@ -170,14 +181,14 @@ bool CCityBehaviour::OwnsPlace(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendGangName(CChars* pszDest, uint8 uiGang)
+void CCityGangs::AppendName(CChars* pszDest, uint8 uiGang)
 {
-	if (GetGang(uiGang)->uiKind == GK_Family)
+	if (Get(uiGang)->uiKind == GK_Family)
 	{
-		mcFamilies.AppendFamilyName(pszDest, mcFamilies.GetFamily(GetGang(uiGang)->uiFrom));
+		mpcPeople->GetFamilies()->AppendFamilyName(pszDest, mpcPeople->GetFamilies()->GetFamily(Get(uiGang)->uiFrom));
 		return;
 	}
-	pszDest->Append(gasGangNames[GetGang(uiGang)->uiColour].szName);
+	pszDest->Append(gasGangNames[Get(uiGang)->uiColour].szName);
 }
 
 
@@ -186,15 +197,15 @@ void CCityBehaviour::AppendGangName(CChars* pszDest, uint8 uiGang)
 // Whose streets those are, or GANG_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetGangAt(SInt32Vec2 sCell)
+uint8 CCityGangs::GetAt(SInt32Vec2 sCell)
 {
 	uint8	uiColour;
 	uint8	uiGang;
 
-	uiColour = mcLayers.GetGang(sCell);
-	for (uiGang = 0; (uiColour != GANG_NONE) && (uiGang < NumGangs()); uiGang++)
+	uiColour = mpcPeople->GetLayers()->GetGang(sCell);
+	for (uiGang = 0; (uiColour != GANG_NONE) && (uiGang < Num()); uiGang++)
 	{
-		if (GetGang(uiGang)->uiColour == uiColour)
+		if (Get(uiGang)->uiColour == uiColour)
 		{
 			return uiGang;
 		}
@@ -209,22 +220,22 @@ uint8 CCityBehaviour::GetGangAt(SInt32Vec2 sCell)
 // stays away now and then.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsOutWithGang(uint16 uiWho)
+bool CCityGangs::IsOut(uint16 uiWho)
 {
 	uint32	uiChance;
 	uint32	uiMinute;
 	uint32	uiFrom;
 
-	if (GetGangOf(uiWho) == GANG_NONE)
+	if (GetOf(uiWho) == GANG_NONE)
 	{
 		return false;
 	}
-	if (GetGang(GetGangOf(uiWho))->uiKind == GK_Family)
+	if (Get(GetOf(uiWho))->uiKind == GK_Family)
 	{
-		return mcFamilies.IsFrontTime(uiWho);
+		return mpcPeople->GetFamilies()->IsFrontTime(uiWho);
 	}
-	uiMinute = GetMinuteOfAll() + MINUTES_IN_DAY - OUT_FROM;	//So that a night is all of one day.
-	uiChance = HashMix32(muiSeed * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u);
+	uiMinute = mpcPeople->GetMinuteOfAll() + MINUTES_IN_DAY - OUT_FROM;	//So that a night is all of one day.
+	uiChance = HashMix32(mpcPeople->GetSeed() * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u);
 	uiFrom = uiChance % OUT_SPREAD;
 	uiMinute %= MINUTES_IN_DAY;
 	return (uiMinute >= uiFrom) && (uiMinute < uiFrom + OUT_LEAST + (uiChance >> 10) % OUT_MORE) && ((uiChance >> 20) % OUT_ONE_IN != 0);
@@ -236,21 +247,21 @@ bool CCityBehaviour::IsOutWithGang(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindGangWant(uint16 uiWho, SWant* psWant)
+void CCityGangs::FindWant(uint16 uiWho, SWant* psWant)
 {
 	SWant	sWant;
 
-	if ((GetGangOf(uiWho) == GANG_NONE) || (GetCreature(uiWho)->uiLife != CLF_Well) || (GetCreature(uiWho)->uiUnwell != 0) || (psWant->sReason.uiLevel == BL_Reaction) || StaysHome(uiWho) || !IsOutWithGang(uiWho))
+	if ((GetOf(uiWho) == GANG_NONE) || (mpcPeople->GetCreature(uiWho)->uiLife != CLF_Well) || (mpcPeople->GetCreature(uiWho)->uiUnwell != 0) || (psWant->sReason.uiLevel == BL_Reaction) || mpcPeople->StaysHome(uiWho) || !IsOut(uiWho))
 	{
 		return;
 	}
 	sWant.Init(PTA_KeepStreets, OUT_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, BEHAVIOUR_NONE);
-	if (IsPutOff(uiWho, &sWant))
+	if (mpcPeople->IsPutOff(uiWho, &sWant))
 	{
 		return;		//Nobody let them in there a while ago.
 	}
 	KeepStronger(psWant, &sWant);
-	DressFirst(uiWho, psWant);
+	mpcPeople->DressFirst(uiWho, psWant);
 }
 
 
@@ -260,7 +271,7 @@ void CCityBehaviour::FindGangWant(uint16 uiWho, SWant* psWant)
 // have something against begin.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
+bool CCityGangs::FindCorner(uint16 uiWho, SPlace* psDest)
 {
 	CArrayTemplate<SInt32Vec2>	asSquares;
 	SInt32Vec2					sCell;
@@ -272,32 +283,31 @@ bool CCityBehaviour::FindCorner(uint16 uiWho, SPlace* psDest)
 	bool						bFound;
 	bool						bTheirs;
 
-	uiGang = GetGangOf(uiWho);
+	uiGang = GetOf(uiWho);
 	if (uiGang == GANG_NONE)
 	{
 		return false;
 	}
-	if (GetGang(uiGang)->uiKind == GK_Family)
+	if (Get(uiGang)->uiKind == GK_Family)
 	{
-		return mcFamilies.FindAtFront(uiWho, psDest);
+		return mpcPeople->GetFamilies()->FindAtFront(uiWho, psDest);
 	}
 	asSquares.Init();
-	mcLayers.FindSquaresOf(GetGang(uiGang)->uiColour, &asSquares);
-	uiCorners = (uint32)Greater(GetGang(uiGang)->uiMost / CORNER_PEOPLE, 1);
-	uiChance = HashMix32(muiSeed * 397 + uiWho) % uiCorners;
-	uiChance = HashMix32(uiChance * 65599u + GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
-	bTheirs = FindProwl(uiGang, uiChance, &sTheirs);
+	mpcPeople->GetLayers()->FindSquaresOf(Get(uiGang)->uiColour, &asSquares);
+	uiCorners = (uint32)Greater(Get(uiGang)->uiMost / CORNER_PEOPLE, 1);
+	uiChance = HashMix32(mpcPeople->GetSeed() * 397 + uiWho) % uiCorners;
+	uiChance = HashMix32(uiChance * 65599u + mpcPeople->GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
+	bTheirs = mpcPeople->FindProwl(uiGang, uiChance, &sTheirs);
 	bFound = false;
 	for (i = 0; (i < CORNER_TRIES) && !bFound && (asSquares.NumElements() != 0); i++)
 	{
 		sCell = bTheirs ? sTheirs : *asSquares.Get(uiChance % asSquares.NumElements());
 		sCell.x += (int32)((uiChance >> 12) % LAYER_CELLS);
 		sCell.y += (int32)((uiChance >> 18) % LAYER_CELLS);
-		bFound = mcStanding.CanStand(MakeCellPlace(sCell)) && !msParts.pcPaths->IsRoad(sCell.x, sCell.y) && (msParts.pcWays->GetRoomAt(MakeCellPlace(sCell)) == CITY_NONE);	//Not in anybody's home.
+		bFound = mpcPeople->GetStanding()->CanStand(MakeCellPlace(sCell)) && !mpcPeople->GetParts()->pcPaths->IsRoad(sCell.x, sCell.y) && (mpcPeople->GetParts()->pcWays->GetRoomAt(MakeCellPlace(sCell)) == CITY_NONE);	//Not in anybody's home.
 		*psDest = bFound ? MakeCellPlace(sCell) : *psDest;
 		uiChance = HashMix32(uiChance + 1);
 	}
 	asSquares.Kill();
 	return bFound;
 }
-

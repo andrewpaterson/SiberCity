@@ -112,8 +112,8 @@ int32 CCityBehaviour::GetStreetsApart(uint8 uiGang, uint8 uiOther, SInt32Vec2* p
 
 	asMine.Init();
 	asTheirs.Init();
-	mcLayers.FindSquaresOf(GetGang(uiGang)->uiColour, &asMine);
-	mcLayers.FindSquaresOf(GetGang(uiOther)->uiColour, &asTheirs);
+	mcLayers.FindSquaresOf(GetGangs()->Get(uiGang)->uiColour, &asMine);
+	mcLayers.FindSquaresOf(GetGangs()->Get(uiOther)->uiColour, &asTheirs);
 	iBest = INT32_MAX;
 	for (ui = 0; ui < asMine.NumElements(); ui++)
 	{
@@ -156,19 +156,19 @@ void CCityBehaviour::GangWon(uint8 uiWon, uint8 uiLost)
 		return;
 	}
 	asSquares.Init();
-	mcLayers.FindSquaresOf(GetGang(uiLost)->uiColour, &asSquares);
+	mcLayers.FindSquaresOf(GetGangs()->Get(uiLost)->uiColour, &asSquares);
 	uiLeft = asSquares.NumElements();
 	if (iFar == 1)
 	{
 		if (uiLeft > STREETS_KEPT)
 		{
-			mcLayers.SetGang(sNearest, GetGang(uiWon)->uiColour);
+			mcLayers.SetGang(sNearest, GetGangs()->Get(uiWon)->uiColour);
 		}
 		asSquares.Kill();
 		return;
 	}
 	asSquares.ReInit();
-	mcLayers.FindSquaresOf(GetGang(uiWon)->uiColour, &asSquares);
+	mcLayers.FindSquaresOf(GetGangs()->Get(uiWon)->uiColour, &asSquares);
 	iBest = INT32_MAX;
 	for (ui = 0; (ui < asSquares.NumElements()) && (asSquares.NumElements() < STREETS_FULL); ui++)
 	{
@@ -189,7 +189,7 @@ void CCityBehaviour::GangWon(uint8 uiWon, uint8 uiLost)
 	}
 	if (iBest != INT32_MAX)
 	{
-		mcLayers.SetGang(sBest, GetGang(uiWon)->uiColour);
+		mcLayers.SetGang(sBest, GetGangs()->Get(uiWon)->uiColour);
 	}
 	asSquares.Kill();
 }
@@ -213,7 +213,7 @@ bool CCityBehaviour::FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest
 	}
 	uiMost = PROWL_HEAT;
 	bFound = false;
-	for (uiOther = 0; uiOther < NumGangs(); uiOther++)
+	for (uiOther = 0; uiOther < GetGangs()->Num(); uiOther++)
 	{
 		if (IsRivals(uiGang, uiOther) && (GetHeat(uiGang, uiOther) >= uiMost) && (GetStreetsApart(uiGang, uiOther, &sNearest) <= PROWL_FAR))
 		{
@@ -243,7 +243,7 @@ uint16 CCityBehaviour::FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot)
 	iBest = INT32_MIN;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if ((GetGangOf(uiWho) != uiGang) || (uiWho == uiNot) || !IsFreeForCrime(uiWho) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
+		if ((GetGangs()->GetOf(uiWho) != uiGang) || (uiWho == uiNot) || !IsFreeForCrime(uiWho) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
 		{
 			continue;
 		}
@@ -272,7 +272,7 @@ bool CCityBehaviour::FindRevenge(SOwed* psOwed, SCrime* psDest)
 	for (i = -1; i < (int32)NumWhos(); i++)
 	{
 		uiOn = (i < 0) ? psOwed->uiBy : (uint16)i;
-		if ((GetGangOf(uiOn) != psOwed->uiOf) || IsAimedAt(uiOn) || !MayBeRobbed(uiOn) || !MayBeAttacked(uiOn) || (GetRoomAt(GetPlace(uiOn)) != CITY_NONE) || IsOutOfReach(uiOn))
+		if ((GetGangs()->GetOf(uiOn) != psOwed->uiOf) || IsAimedAt(uiOn) || !MayBeRobbed(uiOn) || !MayBeAttacked(uiOn) || (GetRoomAt(GetPlace(uiOn)) != CITY_NONE) || IsOutOfReach(uiOn))
 		{
 			continue;
 		}
@@ -293,7 +293,7 @@ bool CCityBehaviour::FindRevenge(SOwed* psOwed, SCrime* psDest)
 // Whether there's still a gang of that number.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsGangLeft(uint8 uiGang) { return GetGang(uiGang)->uiMost != 0; }
+bool CCityBehaviour::IsGangLeft(uint8 uiGang) { return GetGangs()->Get(uiGang)->uiMost != 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -307,9 +307,9 @@ int32 CCityBehaviour::CountGangsOf(uint8 uiKind, uint16 uiFrom)
 	int32	iGangs;
 
 	iGangs = 0;
-	for (uiGang = 0; uiGang < NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < GetGangs()->Num(); uiGang++)
 	{
-		iGangs += (IsGangLeft(uiGang) && (GetGang(uiGang)->uiKind == uiKind) && ((uiFrom == BEHAVIOUR_NONE) || (GetGang(uiGang)->uiFrom == uiFrom))) ? 1 : 0;
+		iGangs += (IsGangLeft(uiGang) && (GetGangs()->Get(uiGang)->uiKind == uiKind) && ((uiFrom == BEHAVIOUR_NONE) || (GetGangs()->Get(uiGang)->uiFrom == uiFrom))) ? 1 : 0;
 	}
 	return iGangs;
 }
@@ -328,15 +328,15 @@ void CCityBehaviour::DriveOut(uint8 uiGang, uint8 uiBy)
 	uint8						uiOther;
 	size						ui;
 
-	psGang = GetGang(uiGang);
+	psGang = GetGangs()->Get(uiGang);
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (GetGangOf(uiWho) == uiGang)
+		if (GetGangs()->GetOf(uiWho) == uiGang)
 		{
-			LeaveGang(uiWho);
+			GetGangs()->Leave(uiWho);
 		}
 	}
-	for (uiOther = 0; uiOther < NumGangs(); uiOther++)
+	for (uiOther = 0; uiOther < GetGangs()->Num(); uiOther++)
 	{
 		EndFeud(uiGang, uiOther);
 	}
@@ -344,12 +344,12 @@ void CCityBehaviour::DriveOut(uint8 uiGang, uint8 uiBy)
 	mcLayers.FindSquaresOf(psGang->uiColour, &asSquares);
 	for (ui = 0; ui < asSquares.NumElements(); ui++)
 	{
-		mcLayers.SetGang(*asSquares.Get(ui), (uint8)((uiBy != GANG_NONE) ? GetGang(uiBy)->uiColour : GANG_NONE));
+		mcLayers.SetGang(*asSquares.Get(ui), (uint8)((uiBy != GANG_NONE) ? GetGangs()->Get(uiBy)->uiColour : GANG_NONE));
 	}
 	asSquares.Kill();
 	if (uiBy != GANG_NONE)
 	{
-		GetGang(uiBy)->iMoney += psGang->iMoney;
+		GetGangs()->Get(uiBy)->iMoney += psGang->iMoney;
 	}
 	psGang->iMoney = 0;
 	psGang->uiMost = 0;
@@ -375,17 +375,17 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 	int32						iChance;
 	int32						iPaid;
 
-	psGang = GetGang(uiGang);
+	psGang = GetGangs()->Get(uiGang);
 	asSquares.Init();
 	mcLayers.FindSquaresOf(psGang->uiColour, &asSquares);
 	uiSquares = asSquares.NumElements();
 	asSquares.Kill();
 	uiWorst = GANG_NONE;
-	for (uiOther = 0; uiOther < NumGangs(); uiOther++)
+	for (uiOther = 0; uiOther < GetGangs()->Num(); uiOther++)
 	{
 		uiWorst = ((GetHeat(uiGang, uiOther) != 0) && ((uiWorst == GANG_NONE) || (GetHeat(uiGang, uiOther) > GetHeat(uiGang, uiWorst)))) ? uiOther : uiWorst;
 	}
-	if ((CountGang(uiGang) < FATE_LEAST) || (uiSquares < FATE_LEAST))
+	if ((GetGangs()->Count(uiGang) < FATE_LEAST) || (uiSquares < FATE_LEAST))
 	{
 		DriveOut(uiGang, uiWorst);
 		return;
@@ -395,13 +395,13 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 		psFamily = mcFamilies.GetFamily((size)psGang->uiPays - 1);
 		iPaid = psGang->iMoney / TRIBUTE_PART;
 		psGang->iMoney -= iPaid;
-		GetGang(psFamily->uiGang)->iMoney += iPaid;
+		GetGangs()->Get(psFamily->uiGang)->iMoney += iPaid;
 		if (Random(1, TRIBUTE_ENDS) == 1)
 		{
 			psGang->uiPays = 0;
-			for (uiOther = 0; uiOther < NumGangs(); uiOther++)
+			for (uiOther = 0; uiOther < GetGangs()->Num(); uiOther++)
 			{
-				if ((GetGang(uiOther)->uiKind == GK_Owned) && (mcFamilies.FindFamilyOfGang(uiOther) == psFamily))
+				if ((GetGangs()->Get(uiOther)->uiKind == GK_Owned) && (mcFamilies.FindFamilyOfGang(uiOther) == psFamily))
 				{
 					AddHeat(uiGang, uiOther, TRIBUTE_HEAT);
 				}
@@ -409,7 +409,7 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 		}
 		return;
 	}
-	if ((uiWorst == GANG_NONE) || (GetGang(uiWorst)->uiKind != GK_Owned) || (GetHeat(uiGang, uiWorst) < FATE_HEAT))
+	if ((uiWorst == GANG_NONE) || (GetGangs()->Get(uiWorst)->uiKind != GK_Owned) || (GetHeat(uiGang, uiWorst) < FATE_HEAT))
 	{
 		return;
 	}
@@ -421,16 +421,16 @@ void CCityBehaviour::PassFate(uint8 uiGang)
 	}
 	if (iChance < FATE_PAYS)
 	{
-		psGang->uiPays = (uint8)(GetGang(uiWorst)->uiFrom + 1);
+		psGang->uiPays = (uint8)(GetGangs()->Get(uiWorst)->uiFrom + 1);
 	}
-	else if ((CountGangsOf(GK_Owned, GetGang(uiWorst)->uiFrom) < OWNED_MOST) && (GetGang(psFamily->uiGang)->iMoney >= BOUGHT_FOR))
+	else if ((CountGangsOf(GK_Owned, GetGangs()->Get(uiWorst)->uiFrom) < OWNED_MOST) && (GetGangs()->Get(psFamily->uiGang)->iMoney >= BOUGHT_FOR))
 	{
 		psGang->uiKind = GK_Owned;
-		psGang->uiFrom = GetGang(uiWorst)->uiFrom;
+		psGang->uiFrom = GetGangs()->Get(uiWorst)->uiFrom;
 		psGang->iMoney += BOUGHT_FOR;
-		GetGang(psFamily->uiGang)->iMoney -= BOUGHT_FOR;
+		GetGangs()->Get(psFamily->uiGang)->iMoney -= BOUGHT_FOR;
 	}
-	for (uiOther = 0; uiOther < NumGangs(); uiOther++)
+	for (uiOther = 0; uiOther < GetGangs()->Num(); uiOther++)
 	{
 		if ((uiOther != uiGang) && (GetGangSide(uiOther) == GetGangSide(uiGang)) && (GetGangSide(uiGang) != 0))
 		{
@@ -454,7 +454,7 @@ void CCityBehaviour::PoachFor(uint8 uiGang)
 	uiBest = BEHAVIOUR_NONE;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if ((GetGangOf(uiWho) != GANG_NONE) && (GetGang(GetGangOf(uiWho))->uiKind == GK_Free) && !IsGangLeader(uiWho) && (GetCreature(uiWho)->uiLife == CLF_Well) && !GetPrison()->IsIn(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (GetGangStanding(uiWho) > GetGangStanding(uiBest))))
+		if ((GetGangs()->GetOf(uiWho) != GANG_NONE) && (GetGangs()->Get(GetGangs()->GetOf(uiWho))->uiKind == GK_Free) && !GetGangs()->IsLeader(uiWho) && (GetCreature(uiWho)->uiLife == CLF_Well) && !GetPrison()->IsIn(uiWho) && ((uiBest == BEHAVIOUR_NONE) || (GetGangs()->GetStanding(uiWho) > GetGangs()->GetStanding(uiBest))))
 		{
 			uiBest = uiWho;
 		}
@@ -463,9 +463,9 @@ void CCityBehaviour::PoachFor(uint8 uiGang)
 	{
 		return;
 	}
-	uiFrom = GetGangOf(uiBest);
-	LeaveGang(uiBest);
-	PutInGang(uiBest, uiGang);
+	uiFrom = GetGangs()->GetOf(uiBest);
+	GetGangs()->Leave(uiBest);
+	GetGangs()->PutIn(uiBest, uiGang);
 	AddHeat(uiFrom, uiGang, POACHED_HEAT);
 }
 
@@ -518,21 +518,21 @@ void CCityBehaviour::RaiseGang(uint16 uiSlum)
 	int32		iBest;
 
 	uiChance = HashMix32(muiSeed * 443 + muiDay);
-	for (uiGang = 0; (uiGang < NumGangs()) && IsGangLeft(uiGang); uiGang++)
+	for (uiGang = 0; (uiGang < GetGangs()->Num()) && IsGangLeft(uiGang); uiGang++)
 	{
 	}
 	for (uiColour = (uint8)(uiChance % GANG_NAMES); IsColourUsed(uiColour); uiColour = (uint8)((uiColour + 1) % GANG_NAMES))
 	{
 	}
-	if (uiGang == NumGangs())
+	if (uiGang == GetGangs()->Num())
 	{
-		uiGang = AddGang(GK_Free, uiColour, GANG_LEAST, uiSlum);
+		uiGang = GetGangs()->Add(GK_Free, uiColour, GANG_LEAST, uiSlum);
 	}
 	if (uiGang == GANG_NONE)
 	{
 		return;
 	}
-	psGang = GetGang(uiGang);
+	psGang = GetGangs()->Get(uiGang);
 	psGang->uiKind = GK_Free;
 	psGang->uiColour = uiColour;
 	psGang->uiMost = GANG_LEAST;
@@ -559,13 +559,13 @@ void CCityBehaviour::RaiseGang(uint16 uiSlum)
 			mcLayers.SetGang(sBest, uiColour);
 		}
 	}
-	uiWho = FindRecruit(uiGang);
+	uiWho = GetGangs()->FindRecruit(uiGang);
 	for (i = 0; (i < PEOPLE_NEW) && (uiWho != BEHAVIOUR_NONE); i++)
 	{
-		JoinGang(uiWho, uiGang);
-		uiWho = FindRecruit(uiGang);
+		GetGangs()->Join(uiWho, uiGang);
+		uiWho = GetGangs()->FindRecruit(uiGang);
 	}
-	ChooseLeader(uiGang);
+	GetGangs()->ChooseLeader(uiGang);
 }
 
 
@@ -578,9 +578,9 @@ bool CCityBehaviour::IsColourUsed(uint8 uiColour)
 {
 	uint8	uiGang;
 
-	for (uiGang = 0; uiGang < NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < GetGangs()->Num(); uiGang++)
 	{
-		if (IsGangLeft(uiGang) && (GetGang(uiGang)->uiColour == uiColour))
+		if (IsGangLeft(uiGang) && (GetGangs()->Get(uiGang)->uiColour == uiColour))
 		{
 			return true;
 		}
@@ -599,21 +599,21 @@ void CCityBehaviour::PassFates(void)
 	uint16	uiSlum;
 	uint8	uiGang;
 
-	if ((muiDay % DAYS_IN_WEEK != FATE_DAY) || (muiMinute != FATE_MINUTE) || (NumGangs() == 0))
+	if ((muiDay % DAYS_IN_WEEK != FATE_DAY) || (muiMinute != FATE_MINUTE) || (GetGangs()->Num() == 0))
 	{
 		return;
 	}
-	for (uiGang = 0; uiGang < NumGangs(); uiGang++)
+	for (uiGang = 0; uiGang < GetGangs()->Num(); uiGang++)
 	{
 		if (!IsGangLeft(uiGang))
 		{
 			continue;
 		}
-		if (GetGang(uiGang)->uiKind == GK_Free)
+		if (GetGangs()->Get(uiGang)->uiKind == GK_Free)
 		{
 			PassFate(uiGang);
 		}
-		else if ((GetGang(uiGang)->uiKind == GK_Owned) && (CountGang(uiGang) < GetGang(uiGang)->uiMost) && (Random(1, POACHED_ONE_IN) == 1))
+		else if ((GetGangs()->Get(uiGang)->uiKind == GK_Owned) && (GetGangs()->Count(uiGang) < GetGangs()->Get(uiGang)->uiMost) && (Random(1, POACHED_ONE_IN) == 1))
 		{
 			PoachFor(uiGang);
 		}

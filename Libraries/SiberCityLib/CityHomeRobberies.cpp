@@ -74,7 +74,7 @@ void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iCome
 		iBest = INT32_MIN;
 		for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 		{
-			if ((GetGangOf(uiWho) != uiGang) || (GetProneness(uiWho) == 0) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
+			if ((GetGangs()->GetOf(uiWho) != uiGang) || (GetProneness(uiWho) == 0) || IsOutOfReach(uiWho) || IsShutIn(uiWho))
 			{
 				continue;
 			}
@@ -135,7 +135,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	bIn = false;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0) || (GetGangOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
+		if (IsRobbedLately(uiWho) || IsAimedAt(uiWho) || (GetSadness(uiWho) != 0) || (GetGangs()->GetOf(uiWho) != GANG_NONE) || (mcFamilies.FindFamilyOf(uiWho) != NULL) || IsDressOfLaw(GetPerson(uiWho)->uiDress))
 		{
 			return INT32_MIN;
 		}
@@ -155,7 +155,7 @@ int32 CCityBehaviour::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* pu
 	for (ui = 0; ui < mcProtection.NumShops(); ui++)
 	{
 		psProtected = mcProtection.GetShop(ui);
-		if ((psProtected->uiRefused >= UNPAID_TIMES) && (GetGangAt(msParts.pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
+		if ((psProtected->uiRefused >= UNPAID_TIMES) && (GetGangs()->GetAt(msParts.pcHomes->GetShopDoor(psProtected->uiShop)) == uiGang) && IsSameOwner(GetOwnerOfArea(psProtected->uiShop), MakeOwner(OW_Person, psHousehold->uiFirst)))
 		{
 			iWorth += ROB_UNPAID;
 			*puiWhy = JW_Unpaid;
@@ -182,13 +182,13 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 	int32					iBest;
 	int32					i;
 
-	if (NumGangs() == 0)
+	if (GetGangs()->Num() == 0)
 	{
 		return false;
 	}
 	uiChance = HashMix32(GetMinuteOfAll() * 8191u + 5);
-	uiGang = (uint8)(uiChance % NumGangs());
-	if (!IsGangLeft(uiGang) || (GetGang(uiGang)->uiKind == GK_Family))
+	uiGang = (uint8)(uiChance % GetGangs()->Num());
+	if (!IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind == GK_Family))
 	{
 		return false;
 	}

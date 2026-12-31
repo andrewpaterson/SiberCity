@@ -110,7 +110,7 @@ void CCityBehaviour::LeavePlace(uint16 uiArea, uint16 uiHeir)
 	}
 	mcOwners.SetOfArea(uiArea, MakeOwner(OW_Person, uiHeir));
 	uiPost = BEHAVIOUR_NONE;
-	if ((GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (GetGangOf(uiHeir) == GANG_NONE) && (GetCreature(uiHeir)->uiAge == CAG_Grown) && (GetCreature(uiHeir)->uiLife == CLF_Well))
+	if ((GetPerson(uiHeir)->uiPost == BEHAVIOUR_NONE) && (GetGangs()->GetOf(uiHeir) == GANG_NONE) && (GetCreature(uiHeir)->uiAge == CAG_Grown) && (GetCreature(uiHeir)->uiLife == CLF_Well))
 	{
 		uiPost = FindPostOfOwner(uiArea);
 	}

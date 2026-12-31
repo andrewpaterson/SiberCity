@@ -456,7 +456,7 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 		}
 		AssertInt(0, iWrong);
 		AssertBool(psHousehold->uiDwelling != BEHAVIOUR_NONE, aiLinks[RL_Home] > 0);
-		AssertTrue((aiLinks[RL_Post] > 0) == ((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetGangOf(uiWho) == GANG_NONE)));
+		AssertTrue((aiLinks[RL_Post] > 0) == ((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (pcPeople->GetGangs()->GetOf(uiWho) == GANG_NONE)));
 		cText.Kill();
 	}
 }

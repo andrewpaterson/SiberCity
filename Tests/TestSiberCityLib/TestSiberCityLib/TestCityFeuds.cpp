@@ -25,7 +25,7 @@ static int32 CountSquares(CCityBehaviour* pcPeople, uint8 uiGang)
 	int32						iSquares;
 
 	asSquares.Init();
-	pcPeople->GetLayers()->FindSquaresOf(pcPeople->GetGang(uiGang)->uiColour, &asSquares);
+	pcPeople->GetLayers()->FindSquaresOf(pcPeople->GetGangs()->Get(uiGang)->uiColour, &asSquares);
 	iSquares = (int32)asSquares.NumElements();
 	asSquares.Kill();
 	return iSquares;
@@ -51,13 +51,13 @@ static void TestRivals(CCityBehaviour* pcPeople)
 	AssertInt(uiBefore + 10, pcPeople->GetHeat(0, 1));
 	pcPeople->AddHeat(1, 0, 250);
 	AssertInt(100, pcPeople->GetHeat(1, 0));
-	pcPeople->GetGang(1)->uiPays = 1;
+	pcPeople->GetGangs()->Get(1)->uiPays = 1;
 	AssertFalse(pcPeople->IsRivals(0, 1));
 	pcPeople->EndFeud(0, 1);
 	AssertInt(0, pcPeople->GetHeat(0, 1));
 	pcPeople->AddHeat(0, 1, 10);
 	AssertInt(0, pcPeople->GetHeat(0, 1));
-	pcPeople->GetGang(1)->uiPays = 0;
+	pcPeople->GetGangs()->Get(1)->uiPays = 0;
 }
 
 
@@ -100,16 +100,16 @@ static bool PassOneRevenge(Ptr<CCitySimulation> pSimulation, uint8 uiGang)
 	memset(&sOwed, 0, sizeof(SOwed));
 	sOwed.uiGang = uiGang;
 	sOwed.uiOf = (uint8)(1 - uiGang);
-	sOwed.uiBy = pcPeople->GetGang(sOwed.uiOf)->uiLeader;
+	sOwed.uiBy = pcPeople->GetGangs()->Get(sOwed.uiOf)->uiLeader;
 	sOwed.uiState = OS_Killed;
 	sCrime.Init(CRM_Revenge);
 	if (!pcPeople->FindRevenge(&sOwed, &sCrime))
 	{
 		return false;
 	}
-	AssertInt(sOwed.uiGang, pcPeople->GetGangOf(sCrime.uiWho));
-	AssertInt(sOwed.uiOf, pcPeople->GetGangOf(sCrime.uiAgainst));
-	AssertTrue((sCrime.uiWith == BEHAVIOUR_NONE) || ((sCrime.uiWith != sCrime.uiWho) && (pcPeople->GetGangOf(sCrime.uiWith) == sOwed.uiGang)));
+	AssertInt(sOwed.uiGang, pcPeople->GetGangs()->GetOf(sCrime.uiWho));
+	AssertInt(sOwed.uiOf, pcPeople->GetGangs()->GetOf(sCrime.uiAgainst));
+	AssertTrue((sCrime.uiWith == BEHAVIOUR_NONE) || ((sCrime.uiWith != sCrime.uiWho) && (pcPeople->GetGangs()->GetOf(sCrime.uiWith) == sOwed.uiGang)));
 	sCrime.uiWhat = 0;
 	pcPeople->BeginCrime(&sCrime);
 	for (iMinute = 0; (iMinute < 2 * FEUD_TEST_WAIT) && (pcPeople->FindCrimeBy(sCrime.uiWho) != NULL); iMinute++)
@@ -163,25 +163,25 @@ static void TestDrivenOut(CCityBehaviour* pcPeople)
 	int32	iMoney;
 
 	AssertInt(CITY_NONE, pcPeople->FindSlumForGang());
-	uiSlum = pcPeople->GetGang(1)->uiFrom;
+	uiSlum = pcPeople->GetGangs()->Get(1)->uiFrom;
 	iSquares = CountSquares(pcPeople, 0) + CountSquares(pcPeople, 1);
-	iMoney = pcPeople->GetGang(0)->iMoney + pcPeople->GetGang(1)->iMoney;
+	iMoney = pcPeople->GetGangs()->Get(0)->iMoney + pcPeople->GetGangs()->Get(1)->iMoney;
 	pcPeople->DriveOut(1, 0);
 	AssertFalse(pcPeople->IsGangLeft(1));
-	AssertInt(0, pcPeople->CountGang(1));
+	AssertInt(0, pcPeople->GetGangs()->Count(1));
 	AssertInt(iSquares, CountSquares(pcPeople, 0));
-	AssertInt(iMoney, pcPeople->GetGang(0)->iMoney);
+	AssertInt(iMoney, pcPeople->GetGangs()->Get(0)->iMoney);
 	AssertInt(0, pcPeople->CountGangsOf(GK_Free, BEHAVIOUR_NONE));
 
 	AssertInt(uiSlum, pcPeople->FindSlumForGang());
 	pcPeople->RaiseGang(uiSlum);
-	AssertInt(3, (int)pcPeople->NumGangs());
+	AssertInt(3, (int)pcPeople->GetGangs()->Num());
 	AssertTrue(pcPeople->IsGangLeft(1));
-	AssertInt(GK_Free, pcPeople->GetGang(1)->uiKind);
-	AssertTrue(pcPeople->GetGang(1)->uiColour != pcPeople->GetGang(0)->uiColour);
-	AssertTrue(pcPeople->CountGang(1) >= 5);
+	AssertInt(GK_Free, pcPeople->GetGangs()->Get(1)->uiKind);
+	AssertTrue(pcPeople->GetGangs()->Get(1)->uiColour != pcPeople->GetGangs()->Get(0)->uiColour);
+	AssertTrue(pcPeople->GetGangs()->Count(1) >= 5);
 	AssertTrue(CountSquares(pcPeople, 1) >= 5);
-	AssertTrue(pcPeople->IsGangLeader(pcPeople->GetGang(1)->uiLeader));
+	AssertTrue(pcPeople->GetGangs()->IsLeader(pcPeople->GetGangs()->Get(1)->uiLeader));
 	AssertInt(CITY_NONE, pcPeople->FindSlumForGang());
 }
 

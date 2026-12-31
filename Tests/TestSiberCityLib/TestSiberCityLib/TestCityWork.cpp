@@ -368,7 +368,7 @@ static void TestCityAtWork(CCity* pcCity)
 			szName.Init();
 			AppendWithoutArticle(&szName, pcPeople->GetWorkOf(uiPost)->szName);
 			cCard.Make(pcPeople, uiWho);
-			AssertTrue(cCard.cJob.szText.StartsWith(szName.Text()) || (pcPeople->GetGangOf(uiWho) != GANG_NONE));
+			AssertTrue(cCard.cJob.szText.StartsWith(szName.Text()) || (pcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE));
 			szName.Kill();
 		}
 	}

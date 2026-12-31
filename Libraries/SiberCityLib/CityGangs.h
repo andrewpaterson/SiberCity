@@ -1,0 +1,55 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_GANGS_H__
+#define __CITY_GANGS_H__
+#include "ProceduralLib/PersonGangs.h"
+#include "BaseLib/Chars.h"
+
+
+class CCityBehaviour;
+
+
+//The same in a city, where they have streets, and a family may pay them.
+class CCityGangs : public CPersonGangs
+{
+protected:
+	CCityBehaviour*	mpcPeople;	//The same as mpcWorld.
+
+public:
+	void	Init(CPersonWorld* pcWorld) override;
+
+	bool	MayJoin(uint16 uiWho, uint8 uiGang) override;
+	uint16	GetSlumOf(uint16 uiWho);
+	void	AppendName(CChars* pszDest, uint8 uiGang);
+	uint8	GetAt(SInt32Vec2 sCell);
+	void	FindWant(uint16 uiWho, SWant* psWant);
+	bool	FindCorner(uint16 uiWho, SPlace* psDest);
+
+protected:
+	void	Fund(uint8 uiGang) override;
+	bool	OwnsPlace(uint16 uiWho);
+	int32	GetFarFrom(uint16 uiWho, uint8 uiGang) override;
+	bool	IsOut(uint16 uiWho);
+};
+
+
+#endif // __CITY_GANGS_H__
+

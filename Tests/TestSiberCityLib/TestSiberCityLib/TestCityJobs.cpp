@@ -34,7 +34,7 @@ static void AssertCrew(CCityBehaviour* pcPeople, SJob* psJob)
 		uiWho = psJob->asHands[ui].uiWho;
 		if (uiWho != BEHAVIOUR_NONE)
 		{
-			AssertInt(psJob->uiGang, pcPeople->GetGangOf(uiWho));
+			AssertInt(psJob->uiGang, pcPeople->GetGangs()->GetOf(uiWho));
 			AssertInt(CAG_Grown, pcPeople->GetCreature(uiWho)->uiAge);
 			AssertTrue(psJob->Find(uiWho) == &psJob->asHands[ui]);
 		}
@@ -230,7 +230,7 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 		{
 			AssertInt(JS_Watched, sJob.uiState);
 			AssertInt(1, sJob.NumHands());
-			AssertInt(GK_Owned, pcPeople->GetGang(sJob.uiGang)->uiKind);
+			AssertInt(GK_Owned, pcPeople->GetGangs()->Get(sJob.uiGang)->uiKind);
 			pcPeople->BeginJob(&sJob);
 		}
 		if ((psJob != NULL) && (psJob->uiState == JS_Gathers))
@@ -248,7 +248,7 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 		if ((psJob != NULL) && (psJob->uiState == JS_At))
 		{
 			iCosts = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts;
-			iGang = pcPeople->GetGang(psJob->uiGang)->iMoney;
+			iGang = pcPeople->GetGangs()->Get(psJob->uiGang)->iMoney;
 		}
 		TickMinutes(&pSimulation, 1);
 		iHeld += CountHeld(pcPeople);
@@ -259,7 +259,7 @@ static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
 			{
 				iGone = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts - iCosts;
 				AssertTrue(iGone >= BANK_TEST_LOOT);
-				AssertTrue(pcPeople->GetGang(psJob->uiGang)->iMoney - iGang >= BANK_TEST_LOOT / 2);
+				AssertTrue(pcPeople->GetGangs()->Get(psJob->uiGang)->iMoney - iGang >= BANK_TEST_LOOT / 2);
 			}
 		}
 	}

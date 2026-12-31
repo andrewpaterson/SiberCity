@@ -48,7 +48,7 @@ uint16 CCityBehaviour::FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle)
 	SFamily*	psFamily;
 	uint16		uiTo;
 
-	psFamily = (GetGangOf(uiWho) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiWho) : NULL;
+	psFamily = (GetGangs()->GetOf(uiWho) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiWho) : NULL;
 	if ((psFamily == NULL) || (psFamily->uiWorkshop == BEHAVIOUR_NONE))
 	{
 		return BEHAVIOUR_NONE;
@@ -107,7 +107,7 @@ void CCityBehaviour::EmptyVan(SStolenCar* psCar)
 	int32	iWorth;
 
 	iWorth = Random(VAN_LEAST, VAN_MOST);
-	GetGang((uint8)psCar->uiGang)->iMoney += iWorth;
+	GetGangs()->Get((uint8)psCar->uiGang)->iMoney += iWorth;
 	mcMoney.PayPlace(this, mcVehicles.Get(psCar->uiVehicle)->uiOwner, -iWorth);
 }
 
@@ -144,7 +144,7 @@ bool CCityBehaviour::SellPainted(SStolenCar* psCar)
 		mcVehicles.SetOwner(psCar->uiVehicle, VO_Dealer, uiDealer);
 		iPrice = mcVehicles.GetAsked(psVehicle->uiKind, uiPlace) >> 1;
 		mcMoney.PayPlace(this, uiDealer, -iPrice);
-		GetGang((uint8)psCar->uiGang)->iMoney += iPrice;
+		GetGangs()->Get((uint8)psCar->uiGang)->iMoney += iPrice;
 		return true;
 	}
 	return false;
@@ -176,8 +176,8 @@ void CCityBehaviour::BringOrnaments(void)
 		{
 			continue;
 		}
-		psFamily = (GetGangOf(uiBy) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiBy) : NULL;
-		uiBoss = (psFamily != NULL) ? GetGang(psFamily->uiGang)->uiLeader : (uint16)BEHAVIOUR_NONE;
+		psFamily = (GetGangs()->GetOf(uiBy) != GANG_NONE) ? mcFamilies.FindFamilyOf(uiBy) : NULL;
+		uiBoss = (psFamily != NULL) ? GetGangs()->Get(psFamily->uiGang)->uiLeader : (uint16)BEHAVIOUR_NONE;
 		uiHousehold = (uiBoss != BEHAVIOUR_NONE) ? GetPerson(uiBoss)->uiHousehold : (uint16)BEHAVIOUR_NONE;
 		if ((uiHousehold == BEHAVIOUR_NONE) || (uiHousehold == GetPerson(uiBy)->uiHousehold) || (mpHouseholds->Get(uiHousehold)->uiThings == ITEM_NONE) || !mpItems->PutIn(uiItem, mpHouseholds->Get(uiHousehold)->uiThings))
 		{
@@ -187,7 +187,7 @@ void CCityBehaviour::BringOrnaments(void)
 		masStolen.RemoveAt(ui - 1);
 		uiPaid = (uint16)(GetWorth(uiItem) / BROUGHT_PART);
 		EarnCash(uiBy, uiPaid, MW_Person);
-		GetGang(psFamily->uiGang)->iMoney -= uiPaid;
+		GetGangs()->Get(psFamily->uiGang)->iMoney -= uiPaid;
 		ThingsChanged(uiHousehold);
 		ThingsChanged(GetPerson(uiBy)->uiHousehold);
 	}

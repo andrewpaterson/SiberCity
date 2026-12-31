@@ -84,9 +84,9 @@ SFamily* CCityFamilies::FindFamilyOf(uint16 uiWho)
 	size		ui;
 	int32		i;
 
-	if (mpcPeople->GetGangOf(uiWho) != GANG_NONE)
+	if (mpcPeople->GetGangs()->GetOf(uiWho) != GANG_NONE)
 	{
-		psGang = mpcPeople->GetGang(mpcPeople->GetGangOf(uiWho));
+		psGang = mpcPeople->GetGangs()->Get(mpcPeople->GetGangs()->GetOf(uiWho));
 		return ((psGang->uiKind != GK_Free) && (psGang->uiFrom < masFamilies.NumElements())) ? masFamilies.Get(psGang->uiFrom) : NULL;
 	}
 	for (ui = 0; ui < masFamilies.NumElements(); ui++)
@@ -113,7 +113,7 @@ SFamily* CCityFamilies::FindFamilyOf(uint16 uiWho)
 // Which family a gang's of, or NULL for a free one.
 //
 //////////////////////////////////////////////////////////////////////////
-SFamily* CCityFamilies::FindFamilyOfGang(uint8 uiGang) { return ((mpcPeople->GetGang(uiGang)->uiKind != GK_Free) && (mpcPeople->GetGang(uiGang)->uiFrom < masFamilies.NumElements())) ? masFamilies.Get(mpcPeople->GetGang(uiGang)->uiFrom) : NULL; }
+SFamily* CCityFamilies::FindFamilyOfGang(uint8 uiGang) { return ((mpcPeople->GetGangs()->Get(uiGang)->uiKind != GK_Free) && (mpcPeople->GetGangs()->Get(uiGang)->uiFrom < masFamilies.NumElements())) ? masFamilies.Get(mpcPeople->GetGangs()->Get(uiGang)->uiFrom) : NULL; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -145,7 +145,7 @@ bool CCityFamilies::IsBoughtOfficer(uint16 uiWho)
 {
 	SFamily*	psFamily;
 
-	psFamily = (mpcPeople->GetGangOf(uiWho) == GANG_NONE) ? FindFamilyOf(uiWho) : NULL;
+	psFamily = (mpcPeople->GetGangs()->GetOf(uiWho) == GANG_NONE) ? FindFamilyOf(uiWho) : NULL;
 	return (psFamily != NULL) && (psFamily->uiDoctor != uiWho);
 }
 
@@ -163,7 +163,7 @@ uint16 CCityFamilies::GetBookkeeper(SFamily* psFamily)
 	uiFound = BEHAVIOUR_NONE;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangOf(uiWho) == psFamily->uiGang) && !mpcPeople->IsGangLeader(uiWho) && ((uiFound == BEHAVIOUR_NONE) || (mpcPeople->GetGangStanding(uiWho) < mpcPeople->GetGangStanding(uiFound))))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) == psFamily->uiGang) && !mpcPeople->GetGangs()->IsLeader(uiWho) && ((uiFound == BEHAVIOUR_NONE) || (mpcPeople->GetGangs()->GetStanding(uiWho) < mpcPeople->GetGangs()->GetStanding(uiFound))))
 		{
 			uiFound = uiWho;
 		}
@@ -177,7 +177,7 @@ uint16 CCityFamilies::GetBookkeeper(SFamily* psFamily)
 // A day of it, with whoever a family pays besides its own.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityFamilies::GetGangCost(uint8 uiGang) { return mpcPeople->CountGang(uiGang) * mpcPeople->GetGangWage(uiGang) + ((mpcPeople->GetGang(uiGang)->uiKind == GK_Family) ? RETAINER * (FAMILY_OFFICERS + 1) : 0); }
+int32 CCityFamilies::GetGangCost(uint8 uiGang) { return mpcPeople->GetGangs()->Count(uiGang) * mpcPeople->GetGangs()->GetWage(uiGang) + ((mpcPeople->GetGangs()->Get(uiGang)->uiKind == GK_Family) ? RETAINER * (FAMILY_OFFICERS + 1) : 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -193,7 +193,7 @@ void CCityFamilies::FundGang(uint8 uiGang)
 	int32		iDay;
 	int32		iMoved;
 
-	psGang = mpcPeople->GetGang(uiGang);
+	psGang = mpcPeople->GetGangs()->Get(uiGang);
 	if ((psGang->uiKind == GK_Free) || (psGang->uiFrom >= masFamilies.NumElements()))
 	{
 		return;
@@ -231,9 +231,9 @@ void CCityFamilies::HealGang(uint8 uiGang)
 {
 	uint16	uiWho;
 
-	for (uiWho = 0; (masFamilies.Get(mpcPeople->GetGang(uiGang)->uiFrom)->uiDoctor != BEHAVIOUR_NONE) && (uiWho < mpcPeople->NumWhos()); uiWho++)
+	for (uiWho = 0; (masFamilies.Get(mpcPeople->GetGangs()->Get(uiGang)->uiFrom)->uiDoctor != BEHAVIOUR_NONE) && (uiWho < mpcPeople->NumWhos()); uiWho++)
 	{
-		if ((mpcPeople->GetGangOf(uiWho) == uiGang) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well) && (mpcPeople->GetCreature(uiWho)->uiUnwell > 1))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) == uiGang) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well) && (mpcPeople->GetCreature(uiWho)->uiUnwell > 1))
 		{
 			mpcPeople->GetCreature(uiWho)->uiUnwell--;
 		}
@@ -275,7 +275,7 @@ void CCityFamilies::PayHelper(SFamily* psFamily, uint16 uiWho)
 {
 	SGang*	psGang;
 
-	psGang = mpcPeople->GetGang(psFamily->uiGang);
+	psGang = mpcPeople->GetGangs()->Get(psFamily->uiGang);
 	if ((uiWho != BEHAVIOUR_NONE) && (psGang->iMoney >= RETAINER))
 	{
 		psGang->iMoney -= RETAINER;
@@ -324,7 +324,7 @@ uint16 CCityFamilies::FindHelper(bool bOfficer)
 		{
 			continue;
 		}
-		uiScore = mpcPeople->GetGangStanding(uiWho) + 1;
+		uiScore = mpcPeople->GetGangs()->GetStanding(uiWho) + 1;
 		if (uiScore > uiBest)
 		{
 			uiBest = uiScore;
@@ -355,11 +355,11 @@ uint16 CCityFamilies::FindNextBoss(uint16 uiWho)
 		{
 			continue;
 		}
-		if (mpcPeople->GetGangOf(uiWho) == psFamily->uiGang)
+		if (mpcPeople->GetGangs()->GetOf(uiWho) == psFamily->uiGang)
 		{
-			mpcPeople->LeaveGang(uiWho);
+			mpcPeople->GetGangs()->Leave(uiWho);
 		}
-		uiNext = mpcPeople->GetGang(psFamily->uiGang)->uiLeader;
+		uiNext = mpcPeople->GetGangs()->Get(psFamily->uiGang)->uiLeader;
 		return ((uiNext != BEHAVIOUR_NONE) && (mpcPeople->GetOwners()->FindCorporationOf(uiNext) == CORPORATION_NONE)) ? uiNext : (uint16)BEHAVIOUR_NONE;
 	}
 	return BEHAVIOUR_NONE;
@@ -378,10 +378,10 @@ void CCityFamilies::BringArms(uint8 uiGang)
 	uint8	uiThing;
 	int32	iPrice;
 
-	psGang = mpcPeople->GetGang(uiGang);
+	psGang = mpcPeople->GetGangs()->Get(uiGang);
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangOf(uiWho) != uiGang) || mpcPeople->GetPrison()->IsIn(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapon(uiWho) != WE_None))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || mpcPeople->GetPrison()->IsIn(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapon(uiWho) != WE_None))
 		{
 			continue;
 		}

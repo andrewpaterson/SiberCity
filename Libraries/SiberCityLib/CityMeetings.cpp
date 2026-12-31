@@ -717,7 +717,7 @@ SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
 	{
 		return mcStanding.FindFree(uiWho, GetOutside(uiWho), &sPlace) ? sPlace : GetOutside(uiWho);
 	}
-	if ((uiTask == PTA_KeepStreets) && FindCorner(uiWho, &sPlace))
+	if ((uiTask == PTA_KeepStreets) && GetGangs()->FindCorner(uiWho, &sPlace))
 	{
 		return sPlace;
 	}
