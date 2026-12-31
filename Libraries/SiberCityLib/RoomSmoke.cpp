@@ -176,10 +176,6 @@ void CCitySmoke::AddRoomSource(uint32 uiHeat)
 	sSource.uiRoom = mpcPeople->GetAir()->GetCell(psHeat->uiCell)->uiRoom;
 	sSource.uiExit = RE_None;
 	sSource.uiWhich = uiHeat;
-	sSource.fNow = 0.0f;
-	sSource.iOff = INT64_MIN;
-	sSource.iOn = -1;
-	SetSourceApart(&sSource);
 	AddInBlock(&sSource);
 }
 
@@ -250,23 +246,23 @@ void CCitySmoke::AddExitAt(ERoomExit eExit, uint32 uiWhich, uint16 uiRoom, SInt3
 	sSource.uiRoom = uiRoom;
 	sSource.uiExit = (uint8)eExit;
 	sSource.uiWhich = uiWhich;
-	sSource.fNow = 0.0f;
-	sSource.iOff = INT64_MIN;
-	sSource.iOn = -1;
-	SetSourceApart(&sSource);
 	AddInBlock(&sSource);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There's one for each window that opens, which is far too many to look through in every frame.
+// One that there's nothing of yet.  There's one for each window that opens, which is far too many to look through in every frame.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::AddInBlock(SSmokeSource* psSource)
 {
 	uint32*	puiFirst;
 
+	psSource->fNow = 0.0f;
+	psSource->iOff = INT64_MIN;
+	psSource->iOn = -1;
+	SetSourceApart(psSource);
 	puiFirst = mauiFirst.Get((size)(psSource->uiY / ROOM_BLOCK) * ((mpcGrid->GetWidth() + ROOM_BLOCK - 1) / ROOM_BLOCK) + psSource->uiX / ROOM_BLOCK);
 	psSource->uiNext = *puiFirst;
 	*puiFirst = (uint32)masSources.NumElements();

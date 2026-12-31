@@ -54,6 +54,9 @@
     <ClCompile Include="AreaDrawer.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaEnlarger.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaGlow.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -406,6 +409,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityHiring.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMovingToWork.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityFamilies.cpp">
@@ -855,6 +861,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaDrawer.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaEnlarger.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaGlow.h">

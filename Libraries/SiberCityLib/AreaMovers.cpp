@@ -85,6 +85,22 @@ void SAreaMover::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of a picture whose upper left is there on the area, at a place.  The room it takes is still to be said.
+//
+//////////////////////////////////////////////////////////////////////////
+void SAreaMover::Init(CColourPicture* pcColours, CDepthPicture* pcNear, SInt32Vec2 sUpperLeft, SInt32Vec3 sAt)
+{
+	Init();
+	pcPicture = pcColours;
+	pcDepths = pcNear;
+	sCorner = sUpperLeft;
+	iDepth = sAt.x + sAt.y;
+	sPlace = sAt;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The painted people are in szDirectory, which may be NULL.  The vehicles
 // are put together from the store's pictures of parked ones.
 //
@@ -334,12 +350,8 @@ void CAreaMovers::MakePerson(Ptr<CCityArea> pArea, SAreaMover* psDest, SPersonPi
 	SInt32Vec2	sFeet;
 
 	sFeet = GetMoverPlace(pArea, sPlace);
-	psDest->Init();
-	psDest->pcPicture = &psPicture->cColours;
-	psDest->pcDepths = &psPicture->cDepths;
-	psDest->sCorner.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
-	psDest->iDepth = sPlace.x + sPlace.y + iNearer;
-	psDest->sPlace = sPlace;
+	psDest->Init(&psPicture->cColours, &psPicture->cDepths, SInt32Vec2(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y), sPlace);
+	psDest->iDepth += iNearer;
 	psDest->sBox.Init(sPlace, MOVER_HALF, MOVER_HIGH);
 }
 
@@ -394,12 +406,7 @@ void CAreaMovers::MakeVehicle(Ptr<CCityArea> pArea, SAreaMover* psDest, SVehicle
 
 	psKind = &gasVehicleKinds[uiKind];
 	sMiddle = GetMoverPlace(pArea, sPlace);
-	psDest->Init();
-	psDest->pcPicture = &psPicture->cColours;
-	psDest->pcDepths = &psPicture->cDepths;
-	psDest->sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
-	psDest->iDepth = sPlace.x + sPlace.y;
-	psDest->sPlace = sPlace;
+	psDest->Init(&psPicture->cColours, &psPicture->cDepths, SInt32Vec2(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y), sPlace);
 	psDest->sBox.Init(sPlace, uiHeading, psKind->iLong, psKind->iWide, psKind->iHigh);
 	psDest->bLong = true;
 }
@@ -936,12 +943,7 @@ void CAreaMovers::MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCo
 	psPicture = mcLifts.Get(psCore->eLiftSide, ePicture);
 	sPlace.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, mpcGrid->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, 0) * WALK_UNITS + iHigh);
 	sCorner = GetMoverPlace(pArea, sPlace);
-	psDest->Init();
-	psDest->pcPicture = &psPicture->cColours;
-	psDest->pcDepths = &psPicture->cDepths;
-	psDest->sCorner.Init(sCorner.x - LIFT_CORNER_X, sCorner.y - LIFT_CORNER_Y);
-	psDest->iDepth = sPlace.x + sPlace.y;
-	psDest->sPlace = sPlace;
+	psDest->Init(&psPicture->cColours, &psPicture->cDepths, SInt32Vec2(sCorner.x - LIFT_CORNER_X, sCorner.y - LIFT_CORNER_Y), sPlace);
 	psDest->sBox.Init(SInt32Vec3(sPlace.x + TRAFFIC_CELL / 2, sPlace.y + TRAFFIC_CELL / 2, sPlace.z), TRAFFIC_CELL / 2, LIFT_STOREY_HIGH);
 	psDest->bLong = true;
 }
@@ -1071,12 +1073,7 @@ void CAreaMovers::MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOuts
 
 	psPicture = mcWork.Get(psWork->uiKind, psWork->uiTurn, ePicture);
 	sCorner = GetMoverPlace(pArea, sPlace);
-	psDest->Init();
-	psDest->pcPicture = &psPicture->cColours;
-	psDest->pcDepths = &psPicture->cDepths;
-	psDest->sCorner.Init(sCorner.x + psPicture->sCorner.x, sCorner.y + psPicture->sCorner.y);
-	psDest->iDepth = sPlace.x + sPlace.y;
-	psDest->sPlace = sPlace;
+	psDest->Init(&psPicture->cColours, &psPicture->cDepths, SInt32Vec2(sCorner.x + psPicture->sCorner.x, sCorner.y + psPicture->sCorner.y), sPlace);
 	psDest->sBox.Init(SInt32Vec3(sPlace.x + CRADLE_MIDDLE, sPlace.y + CRADLE_MIDDLE, sPlace.z), CRADLE_MIDDLE, MOVER_HIGH);
 	psDest->bLong = true;
 }

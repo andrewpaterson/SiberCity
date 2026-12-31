@@ -1393,30 +1393,27 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::FindOffStair(SCityWalker* psWalker, SPlace* psDest)
 {
+	return FindOffStairFrom(psWalker, Lesser(psWalker->uiStep, (int32)psWalker->asIndoors.NumElements()) - 1, -1, psDest) || FindOffStairFrom(psWalker, psWalker->uiStep, 1, psDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first of their steps indoors that they could set off from, on this storey, from step iFrom on, or back if iWay is -1.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::FindOffStairFrom(SCityWalker* psWalker, int32 iFrom, int32 iWay, SPlace* psDest)
+{
 	SIndoorStep*	psStep;
 	SPlace			sPlace;
-	size			ui;
+	int32			i;
 
-	for (ui = Lesser((size)psWalker->uiStep, psWalker->asIndoors.NumElements()); ui > 0; ui--)
+	for (i = iFrom; (i >= 0) && (i < (int32)psWalker->asIndoors.NumElements()); i += iWay)
 	{
-		psStep = psWalker->asIndoors.Get(ui - 1);
+		psStep = psWalker->asIndoors.Get(i);
 		if (psStep->iStorey != psWalker->iStorey)
 		{
-			break;
-		}
-		sPlace = MakeCityPlace(psStep->sPlace, psStep->iStorey);
-		if (CanSetOffFrom(sPlace))
-		{
-			*psDest = sPlace;
-			return true;
-		}
-	}
-	for (ui = psWalker->uiStep; ui < psWalker->asIndoors.NumElements(); ui++)
-	{
-		psStep = psWalker->asIndoors.Get(ui);
-		if (psStep->iStorey != psWalker->iStorey)
-		{
-			break;
+			return false;
 		}
 		sPlace = MakeCityPlace(psStep->sPlace, psStep->iStorey);
 		if (CanSetOffFrom(sPlace))

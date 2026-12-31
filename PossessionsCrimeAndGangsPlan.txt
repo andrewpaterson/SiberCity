@@ -1,6 +1,6 @@
 Status: built 2026-12-30 - all thirteen parts are built and measured
 Next: nothing
-Waiting on the user: nothing here; EconomyPlan.txt has a question
+Waiting on the user: nothing here; EconomyPlan.txt has its own
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================

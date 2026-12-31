@@ -1,6 +1,6 @@
-Status: built 2026-12-30 - all four steps are built and measured; not run on Windows yet
-Next: nothing, unless the question is answered with a yes
-Waiting on the user: one question, at the end: whether those without work can move nearer to it
+Status: all five steps are built and measured; not run on Windows yet
+Next: nothing
+Waiting on the user: nothing
 
 SiberCity Economy Plan
 ======================
@@ -141,6 +141,33 @@ It was the traffic, and not the toilets. It came in city 5 in week ten this time
   what's still there on the hour goes to its own place, unless somebody would see it go (CCityBehaviour::ClearRoads).
 - Eight towns (seeds 5 to 12) had nothing standing for as long as six hours in ten weeks after it.
 
+Moving nearer to work (step 5)
+------------------------------
+The user said yes to it on 2026-12-31: "Yes, people can move as their needs dictate".
+- A household that rents and goes more than 90 minutes to work or to school looks every three weeks for a home that's half
+  as far, at a rent that they can pay (CPersonWorld::MoveNearer).
+- Each post that stands empty looks further off for somebody once a week, at a minute of its own, and so do the openings
+  that nobody near took when the books are closed (CityMovingToWork.cpp). They get a home within 120 minutes of it.
+- Whoever lives alone goes there with a bag in the two days after. A family goes all at once if nobody in it works.
+- Mended on the way: a household could move to a home that was promised to somebody else, and whoever lived alone and
+  owed rent by the day they were to move lost both the home and the post.
+- People without work at first and after four weeks, and how many moved for a post and still had it:
+  - City 5: 51 and 49 of 1,074. 8 moved, and all of them had it.
+  - City 6: 683 and 618 of 1,568. 76 moved, and 75 had it.
+  - City 7: 62 and 56 of 783. 8 moved, and all of them had it.
+  - City 8: 241 and 221 of 1,207. 16 moved, and 14 had it.
+- One in ten isn't reached in cities 6 and 8, and moving can't do it. City 6 has some 80 empty posts and openings at a time
+  for 618 people. In city 8 the corporations have nothing left to take anybody on with once the books are closed.
+- Ten weeks: no household wrong, the money adds up and no city is in debt. In week ten 419, 427, 272 and 384 were at work in
+  cities 5 to 8 and 63, 82, 87 and 77 hungry. The cities had 713,000, 358,000, 758,000 and 233,000. City 6 takes in more
+  than it pays out from week eight on. City 8 still loses 6,000 a week.
+- The big city: 883 without work and 799 of 7,997 a week later. The tick at midnight in which people are taken on
+  takes 86 ms there, and the slowest of that week, which has nothing to do with it, 142.
+- The big city after four weeks: 3,022 at work and 489 hungry, where it was 2,947 and 544 with the code of the day before.
+  No household wrong, the money adds up, and the city takes in more than it pays out.
+- Checked with main and master of 2026-12-31 merged in: all 146 suites in Release, TestCityDeciding, Threads, Drives, Hiring,
+  Meals and Owners in Debug, and TestProceduralLib, on Linux in 64 bit. Not on Windows.
+
 Seen on the way
 ---------------
 - People in a hall jumped back to its door when somebody drew a gun near them. It was older than this plan, and is mended
@@ -168,9 +195,4 @@ To go on with it on another computer
 
 Questions for you
 =================
-1. Should those without work be able to move nearer to it? Cities 6 and 8 have work that nobody does and many who have none,
-   but hardly any of them live within three hours of it (Hiring, above).
-   - Claude's recommendation: yes. A firm with room takes somebody on wherever they live if there's a home that they can pay
-     for within reach of it, and they move there first.
-   - Or there could be more work where they live, which means that cities are laid out differently.
-   - Or it stays as it is, as a poor part of the city that work doesn't reach.
+None. The one that was here, whether those without work can move nearer to it, was answered with a yes (step 5).

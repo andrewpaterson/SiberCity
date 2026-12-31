@@ -105,7 +105,7 @@ static void TestScreensTurn(CCityMaker* pcMaker, CPictureStore* pcStore, uint16 
 		psChanging = cChanging.Get(cGlow.GetFront(cGlow.GetLight(0)));
 		if (GetScreenKind(uiProp) == SN_Programme)
 		{
-			AssertPointer(psChanging, psChanging);
+			AssertNotNull(psChanging);
 			AssertInt(PC_Programme, psChanging->eChange);
 			cGlow.SetFrame(0, 1, psChanging);
 			cGlow.FindReaches();

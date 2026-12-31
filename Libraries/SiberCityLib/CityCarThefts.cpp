@@ -187,6 +187,10 @@ uint16 CCityBehaviour::FindJoyRide(uint16 uiVehicle)
 	int32		iFar;
 	int32		i;
 
+	if (mcVehicles.NumOffRoads() == 0)
+	{
+		return BEHAVIOUR_NONE;
+	}
 	sFrom = mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell;
 	uiChance = GetMinuteOfAll() * 131u + uiVehicle;
 	for (i = 0; i < RIDE_TRIES; i++)

@@ -135,13 +135,14 @@ static void TestFed(CCityMaker* pcMaker)
 	CArrayTemplate<int32>	aiStarved;	//Minutes, by person.
 	uint32					uiSpot;
 	uint16					uiWho;
+	uint16					uiPostTask;
 	int32					iMinute;
 	int32					iStreet;
 	int32					iPeople;
 	int32					iHungry;	//Hungry minutes in a thousand.
 	int32					iUnfed;
 	int32					iLunches;	//Minutes,
-	int32					iAway;		//and those of them that were far from their post, but for whoever's on their beat.
+	int32					iAway;		//and those of them that were far from their post, but for whoever's on their beat or was sent for.
 	int32					iBought;	//People with no kitchen.
 	int32					iWrong;
 	bool					bKitchen;
@@ -168,7 +169,8 @@ static void TestFed(CCityMaker* pcMaker)
 			*aiStarved.Get(uiWho) += (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] == 0) ? 1 : 0;
 			psDoing = pcSteps->Get(uiWho);
 			iLunches += (psDoing->sWant.uiTask == PTA_EatLunch) ? 1 : 0;
-			if ((psDoing->sWant.uiTask == PTA_EatLunch) && (pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiTask != PTA_Patrol))
+			uiPostTask = (psDoing->sWant.uiTask == PTA_EatLunch) ? pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiTask : (uint16)PTA_Patrol;
+			if ((uiPostTask != PTA_Patrol) && (uiPostTask != PTA_StandReady))
 			{
 				sFrom = GetPlaceCell(pcPeople->GetPlace(uiWho));
 				sPost = GetPlaceCell(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);

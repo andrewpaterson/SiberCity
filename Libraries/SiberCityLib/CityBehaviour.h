@@ -358,6 +358,14 @@ struct SOpening
 };
 
 
+//A post that nobody has, or a desk or a machine that nobody has worked at, for whoever would move home for it.
+struct SPlaceToWork
+{
+	SOpening	sOpening;
+	uint16		uiPost;		//BEHAVIOUR_NONE for an opening.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -825,6 +833,7 @@ public:
 	void				PassAdvertising(void);
 	void				PassBusinesses(void);
 	uint16				PassHiring(void);
+	bool				FillFromAfar(uint16 uiPost);
 	int32				GetCorporationsSpare(uint16 uiCorporation);
 	int32				GetToHireWith(uint16 uiArea, int32 iWages, CArrayTemplate<int32>* paiCorporations);
 	bool				IsShutDown(uint16 uiArea);
@@ -924,7 +933,19 @@ protected:
 	void				FindOpeningsIn(uint16 uiArea, int32 iWages, CArrayTemplate<uint8>* pauiPosts, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasDest);
 	uint16				GetWayToOpening(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
 	void				MakeOpeningHours(STimetableEntry* psDest, SOpening* psOpening);
+	bool				IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
 	bool				TakeOnNear(uint16 uiWho, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings);
+	void				TakeOnAt(uint16 uiWho, SOpening* psOpening, CArrayTemplate<int32>* paiCorporations);
+	uint16				PassMovingToWork(CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<int32>* paiCorporations, CArrayTemplate<SOpening>* pasOpenings, int32 iMost);
+	bool				MayMoveForWork(uint16 uiWho, bool* pbAll);
+	bool				IsBusyAtHome(uint16 uiWho);
+	void				PassEmptyPosts(void);
+	void				FindHomesToLet(CArrayTemplate<uint16>* pauiDest);
+	bool				MoveToWork(SPlaceToWork* psWork, CArrayTemplate<uint16>* pauiJobless, CArrayTemplate<uint16>* pauiHomes, CArrayTemplate<int32>* paiCorporations);
+	size				FindHomeBy(uint16 uiWho, bool bAll, SPlace sWork, int32 iWages, CArrayTemplate<uint16>* pauiHomes);
+	int32				GetFarToDoor(SPlace sPlace);
+	uint16				GetMeasuredWay(uint16 uiWho, SPlace sPlace, int32 iFarThere);
+	void				MeasureHomes(uint16 uiWho, CArrayTemplate<uint16>* pauiLongest) override;
 	void				ShutPlace(uint16 uiArea);
 	uint16				FindPostOfOwner(uint16 uiArea);
 	void				TakeOver(uint16 uiWho, uint16 uiArea);

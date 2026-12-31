@@ -51,15 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CCityMaker::Init(void)
 {
 	mcLayout.Init(0, 0);
-	mcPatterns.Init();
-	mcGrid.Init(0, 0, &mcPatterns);
-	mcPictures.Init();
-	mcRoads.Init();
-	mcBuses.Init();
-	mcRooms.Init(&mcLayout);
-	mcWindows.Init();
-	mcFans.Init();
-	mcRecords.Init();
+	InitParts();
 	muiSeed = 0;
 	miRelief = 0;
 	muiDoorsCutOff = 0;
@@ -68,6 +60,25 @@ void CCityMaker::Init(void)
 	muiRoomsCutOff = 0;
 	muiCrossingsBlocked = 0;
 	mbRoadsGood = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All but the layout, which says how large they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::InitParts(void)
+{
+	mcPatterns.Init();
+	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
+	mcPictures.Init();
+	mcRoads.Init();
+	mcBuses.Init();
+	mcRooms.Init(&mcLayout);
+	mcWindows.Init();
+	mcFans.Init();
+	mcRecords.Init();
 }
 
 
@@ -196,15 +207,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads, int32 iPlac
 	CCityTrees			cTrees;
 	CArrayTemplate<SParkingPlace>	asBays;
 
-	mcPatterns.Init();
-	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
-	mcPictures.Init();
-	mcRoads.Init();
-	mcBuses.Init();
-	mcRooms.Init(&mcLayout);
-	mcWindows.Init();
-	mcFans.Init();
-	mcRecords.Init();
+	InitParts();
 	muiSeed = uiSeed;
 
 	cStreets.Init(&mcLayout, &mcGrid);

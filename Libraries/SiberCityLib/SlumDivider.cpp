@@ -44,23 +44,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CSlumDivider::Divide(uint16 uiBlock)
 {
-	SLayoutBlock*	psBlock;
-	int32			aiEnds[SLUM_PAIRS_MOST];
-	int32			iLength;
-	int32			iDepth;
-	int32			iSections;
-	int32			iFrom;
-	int32			iSquare;
-	int32			i;
-	bool			bLowRoad;
-	bool			bHighRoad;
+	int32	aiEnds[SLUM_PAIRS_MOST];
+	int32	iLength;
+	int32	iDepth;
+	int32	iSections;
+	int32	iFrom;
+	int32	iSquare;
+	int32	i;
 
-	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	Start(uiBlock, psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight());
+	StartLongways(uiBlock);
 	iLength = GetLength(&mcBlock, mbAlongX);
 	iDepth = GetBreadth(&mcBlock, mbAlongX);
-	bLowRoad = GetStart(&mcBlock, !mbAlongX) > 0;
-	bHighRoad = GetEnd(&mcBlock, !mbAlongX) < (mbAlongX ? mpcLayout->GetDepth() : mpcLayout->GetWidth());
 
 	iSections = Lesser(Greater((iLength + SLUM_SECTION / 2) / (SLUM_SECTION + SLUM_ALLEY), 1), SLUM_PAIRS_MOST);
 	for (i = 0; i < iSections; i++)
@@ -77,7 +71,7 @@ void CSlumDivider::Divide(uint16 uiBlock)
 	iSquare = mpcRandom->Next(0, (iSections > 1) ? 1 : 0);
 	for (i = 0; i < iSections; i++)
 	{
-		DivideSection(iFrom, aiEnds[i], iDepth, bLowRoad, bHighRoad, (i & 1) == iSquare, i & 1);
+		DivideSection(iFrom, aiEnds[i], iDepth, HasLowRoad(), HasHighRoad(), (i & 1) == iSquare, i & 1);
 		iFrom = aiEnds[i] + SLUM_ALLEY;
 	}
 }

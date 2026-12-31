@@ -31,6 +31,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define HIRING_PEOPLE		2000
 #define HIRING_AT_ONE		2		//In a week, at one place,
+#define HIRING_FAR_MOVED	150		//They look for a home within 120 along the streets, and this is only reckoned.
 #define HIRING_FAR			190		//and no more minutes from home than this.  It's 180, but for what's lost when it's kept as a part of what it was reckoned to be.
 
 
@@ -57,13 +58,74 @@ static int32 CountPostsAt(CCityBehaviour* pcPeople, uint16 uiArea, uint16 uiPost
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody of a household, or uiWho by themselves if bAlone, has a post that they hadn't, and how far it is from uiHome.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasNewPost(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPosts, uint16 uiWho, bool bAlone, uint16 uiHome, int32* piFar)
+{
+	SPlace	sHome;
+	uint16	uiOther;
+
+	pcPeople->FindDwellingPlace(uiHome, &sHome);
+	for (uiOther = bAlone ? uiWho : pcPeople->GetHouseholdOf(uiWho)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = bAlone ? (uint16)BEHAVIOUR_NONE : pcPeople->GetHouseholds()->GetNext(uiOther))
+	{
+		if ((pcPeople->GetPerson(uiOther)->uiPost != BEHAVIOUR_NONE) && (*pauiPosts->Get(uiOther) == BEHAVIOUR_NONE))
+		{
+			*piFar = pcPeople->GetDistance(uiOther, sHome, pcPeople->GetPost(pcPeople->GetPerson(uiOther)->uiPost)->sPlace);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some moved home for the work they have now, all of a household or one by themselves, and it isn't far from there.  Nobody else moved.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckMoved(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiPosts, CArrayTemplate<uint16>* pauiHomes)
+{
+	uint16	uiWho;
+	uint16	uiHome;
+	int32	iMoved;
+	int32	iAlone;
+	int32	iFarthest;
+	int32	iFar;
+	bool	bAlone;
+
+	iMoved = 0;
+	iAlone = 0;
+	iFarthest = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		bAlone = pcPeople->FindMove(uiWho) != NULL;
+		uiHome = bAlone ? pcPeople->GetMoveTo(uiWho) : pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
+		if (uiHome == *pauiHomes->Get(uiWho))
+		{
+			continue;
+		}
+		iFar = 0;
+		AssertTrue(HasNewPost(pcPeople, pauiPosts, uiWho, bAlone, uiHome, &iFar));
+		iFarthest = (iFar > iFarthest) ? iFar : iFarthest;
+		iMoved++;
+		iAlone += bAlone ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iMoved), " moved home for it, ", IntToString(iAlone), " of them alone, and the farthest has ", IntToString(iFarthest), " minutes to go from there", NULL);
+	AssertTrue(iFarthest <= HIRING_FAR_MOVED);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those who are taken on had no work before, live near enough, and are at a desk or machine of a firm that can pay and wasn't waiting for
 // anybody.  When no corporation has any money by, nobody is.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestHiredNear(CCityBehaviour* pcPeople)
 {
-	CArrayTemplate<uint16>	auiBefore;	//Whose post, by person.
+	CArrayTemplate<uint16>	auiBefore;	//Whose post, by person,
+	CArrayTemplate<uint16>	auiHomes;	//and where they lived.
 	CArrayTemplate<int32>	aiMoney;
 	SPost*					psPost;
 	uint16					uiPosts;
@@ -74,6 +136,15 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 	int32					iFarthest;
 
 	uiPosts = (uint16)pcPeople->NumPosts();
+	auiBefore.Init();
+	auiHomes.Init();
+	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
+	{
+		uiHeld = pcPeople->GetPerson(ui)->uiPost;
+		auiBefore.Add(&uiHeld);
+		uiHeld = pcPeople->GetHouseholdOf(ui)->uiDwelling;
+		auiHomes.Add(&uiHeld);
+	}
 	aiMoney.Init();
 	for (ui = 0; ui < pcPeople->GetMoney()->NumCorporations(); ui++)
 	{
@@ -88,12 +159,6 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 	}
 	aiMoney.Kill();
 
-	auiBefore.Init();
-	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
-	{
-		uiHeld = pcPeople->GetPerson(ui)->uiPost;
-		auiBefore.Add(&uiHeld);
-	}
 	uiHired = pcPeople->PassHiring();
 	gcLogger.Info2(IntToString((int)uiHired), " were taken on in a week, where there were ", IntToString((int)uiPosts), " posts", NULL);
 	iFarthest = 0;
@@ -114,7 +179,52 @@ static void TestHiredNear(CCityBehaviour* pcPeople)
 	}
 	gcLogger.Info2("The farthest has ", IntToString(iFarthest), " minutes to go", NULL);
 	AssertTrue(iFarthest <= HIRING_FAR);
+	CheckMoved(pcPeople, &auiBefore, &auiHomes);
+	auiHomes.Kill();
 	auiBefore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The posts that stand empty are filled by some who live too far off to go there, and who move for it.  Nobody's taken for one that isn't empty.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFilledFromAfar(CCityBehaviour* pcPeople)
+{
+	CArrayTemplate<uint16>	auiPosts;	//By person,
+	CArrayTemplate<uint16>	auiHomes;	//and where they lived.
+	uint16					uiHeld;
+	uint16					ui;
+	bool					bEmpty;
+	int32					iFilled;
+
+	auiPosts.Init();
+	auiHomes.Init();
+	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
+	{
+		uiHeld = pcPeople->GetPerson(ui)->uiPost;
+		auiPosts.Add(&uiHeld);
+		uiHeld = (pcPeople->FindMove(ui) != NULL) ? pcPeople->GetMoveTo(ui) : pcPeople->GetHouseholdOf(ui)->uiDwelling;
+		auiHomes.Add(&uiHeld);
+	}
+	iFilled = 0;
+	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	{
+		bEmpty = pcPeople->GetPost(ui)->uiWho == BEHAVIOUR_NONE;
+		if (pcPeople->FillFromAfar(ui))
+		{
+			AssertTrue(bEmpty);
+			AssertTrue(pcPeople->GetPost(ui)->uiWho != BEHAVIOUR_NONE);
+			AssertInt(BEHAVIOUR_NONE, *auiPosts.Get(pcPeople->GetPost(ui)->uiWho));
+			iFilled++;
+		}
+	}
+	gcLogger.Info2(IntToString(iFilled), " posts that stood empty were filled from afar", NULL);
+	AssertTrue(iFilled > 5);
+	CheckMoved(pcPeople, &auiPosts, &auiHomes);
+	auiHomes.Kill();
+	auiPosts.Kill();
 }
 
 
@@ -190,6 +300,7 @@ void TestCityHiring(void)
 	InitTestCity(&sCity, 8, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)HIRING_PEOPLE);
 	TestHiredNear(pSimulation->GetBehaviour());
+	TestFilledFromAfar(pSimulation->GetBehaviour());
 	TestHiredByShop(pSimulation->GetBehaviour());
 	pSimulation = NULL;
 	KillTestCity(&sCity);

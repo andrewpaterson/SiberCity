@@ -42,6 +42,9 @@ public:
 
 protected:
 	void	Start(uint16 uiBlock, bool bAlongX);
+	void	StartLongways(uint16 uiBlock);
+	bool	HasLowRoad(void);
+	bool	HasHighRoad(void);
 	void	Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2);
 	void	AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade);
 	uint16	AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse);

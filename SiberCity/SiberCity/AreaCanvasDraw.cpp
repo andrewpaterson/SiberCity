@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/AreaEnlarger.h"
 #include "SiberCityLib/CityLayout.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
@@ -36,6 +37,7 @@ void CAreaCanvasDraw::Init(ARGB32 sBackground)
 	PreInit();
 
 	CImageCanvasDraw::Init(NULL);
+	mpcThreads = NULL;
 	miTimes = 0;
 	SetBacking(OTMalloc<CClearCanvasDraw>(sBackground));
 
@@ -51,11 +53,13 @@ void CAreaCanvasDraw::Class(void)
 {
 	CImageCanvasDraw::Class();
 
+	U_Pointer(mpcThreads);
 	U_Int32(miTimes);
 }
 
 
 void CAreaCanvasDraw::SetTimes(int32 iTimes) { miTimes = iTimes; }
+void CAreaCanvasDraw::SetThreads(CCityThreads* pcThreads) { mpcThreads = pcThreads; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -81,7 +85,76 @@ bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	{
 		return false;
 	}
-	return pCanvas->DrawCel(sCorner.x, sCorner.y, sSize.x, sSize.y, mpCel);
+	return DrawEnlarged(pCanvas, sCorner, sSize) || pCanvas->DrawCel(sCorner.x, sCorner.y, sSize.x, sSize.y, mpCel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether both have their colours in the same bytes of four, so that a pixel of one is a pixel of the other.  Nothing's
+// looked at of an opaque canvas's fourth.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLaidOutAlike(Ptr<CImage> pSource, Ptr<CImage> pDest)
+{
+	static const EChannel	aeColours[3] = {IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE};
+	CChannel*				pcSource;
+	CChannel*				pcDest;
+	int32					i;
+
+	if ((pSource->GetByteSize() != (lsize)pSource->GetWidth() * pSource->GetHeight() * sizeof(uint32)) || (pDest->GetByteSize() != (lsize)pDest->GetWidth() * pDest->GetHeight() * sizeof(uint32)) || pDest->HasChannel(IMAGE_OPACITY))
+	{
+		return false;
+	}
+	for (i = 0; i < 3; i++)
+	{
+		pcSource = pSource->GetChannel(aeColours[i]);
+		pcDest = pDest->GetChannel(aeColours[i]);
+		if ((pcSource == NULL) || (pcDest == NULL) || (pcSource->eType != PT_uint8) || (pcDest->eType != PT_uint8) || (pcSource->miByteOffset != pcDest->miByteOffset))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A whole number of times its size, on a canvas whose pixels are laid out as the area's are, it's drawn straight onto them.
+// False if it isn't so.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaCanvasDraw::DrawEnlarged(Ptr<CCanvas> pCanvas, SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	CAreaEnlarger	cEnlarger;
+	CInt32Rect		cPart;
+	Ptr<CImage>		pDest;
+	Ptr<CImage>		pSource;
+	SInt32Vec2		sArea;
+	SInt32Vec2		sOrigin;
+	bool			bAlike;
+
+	sArea = GetDesiredSize();
+	pSource = mpCel->GetSourceImage();
+	if ((sSize.x < sArea.x) || (sSize.x % sArea.x != 0) || ((int32)pSource->GetWidth() != sArea.x) || ((int32)pSource->GetHeight() != sArea.y))
+	{
+		return false;
+	}
+	pDest = pCanvas->BeginPixels(&cPart);
+	if (pDest.IsNull())
+	{
+		return true;
+	}
+	bAlike = IsLaidOutAlike(pSource, pDest);
+	if (bAlike)
+	{
+		sOrigin = pCanvas->GetNativeOrigin();
+		cEnlarger.Init((uint32*)pSource->GetData(), sArea, (uint32*)pDest->GetData(), SInt32Vec2((int32)pDest->GetWidth(), (int32)pDest->GetHeight()));
+		cEnlarger.Draw(SInt32Vec2(sCorner.x - sOrigin.x, sCorner.y - sOrigin.y), sSize.x / sArea.x, &cPart, mpcThreads);
+	}
+	pCanvas->EndPixels();
+	return bAlike;
 }
 
 
