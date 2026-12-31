@@ -138,7 +138,7 @@ void CCityBehaviour::FindTroubles(void)
 		}
 		bNear = IsWithin(uiWho, uiThem, 1);
 		uiKind = (psDoing->sWant.uiTask == PTA_Fight) ? (uint8)CTR_Brawl : (uint8)CTR_Arrest;
-		if (bNear ? ((uiKind == CTR_Brawl) ? IsFighting(uiWho) : (psDoing->uiStep < TROUBLE_STEPS)) : (psDoing->uiStep == 0))
+		if (bNear ? ((uiKind == CTR_Brawl) ? GetFights()->IsFighting(uiWho) : (psDoing->uiStep < TROUBLE_STEPS)) : (psDoing->uiStep == 0))
 		{
 			TellTrouble(uiWho, uiThem, bNear ? uiKind : (uint8)CTR_Chase);
 		}

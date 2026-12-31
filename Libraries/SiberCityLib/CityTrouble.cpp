@@ -174,17 +174,17 @@ void CCityBehaviour::PassFightsSeen(void)
 	for (ui = mcFights.Num(); ui > 0; ui--)
 	{
 		psSeen = mcFights.Get(ui - 1);
-		psFight = FindFightOf(psSeen->asWho[0].uiWho);
+		psFight = GetFights()->FindOf(psSeen->asWho[0].uiWho);
 		if ((psFight == NULL) || (psFight->uiOther != psSeen->asWho[1].uiWho) || (psFight->uiBegan != psSeen->uiBegan) || !mcWalkers.IsShown(psSeen->sPlace))
 		{
 			mcFights.Remove(ui - 1);
 			continue;
 		}
-		psSeen->bHeld = IsParted(psFight);
+		psSeen->bHeld = GetFights()->IsParted(psFight);
 	}
-	for (ui = 0; ui < NumFights(); ui++)
+	for (ui = 0; ui < GetFights()->Num(); ui++)
 	{
-		WatchFight(GetFight(ui));
+		WatchFight(GetFights()->Get(ui));
 	}
 	mcFights.Tick();
 	for (ui = 0; ui < mcFights.Num(); ui++)

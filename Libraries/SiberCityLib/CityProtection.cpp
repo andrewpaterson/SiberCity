@@ -349,7 +349,7 @@ void CCityProtection::PunishShop(SCrime* psCrime, SProtected* psShop, uint16 uiK
 	}
 	psShop->uiPays = 1;
 	mpcPeople->AddCase(uiWho, uiKeeper, CK_Protection, true);
-	mpcPeople->StartFight(uiWho, uiKeeper);
+	mpcPeople->GetFights()->Start(uiWho, uiKeeper);
 }
 
 

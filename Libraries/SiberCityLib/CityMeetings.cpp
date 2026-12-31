@@ -387,7 +387,7 @@ void CCityBehaviour::PassQuarrels(void)
 		{
 			continue;
 		}
-		if (sQuarrel.bFight && mcWalkers.IsWalking(sQuarrel.uiOther) && StartFight(sQuarrel.uiOther, sQuarrel.uiWho))
+		if (sQuarrel.bFight && mcWalkers.IsWalking(sQuarrel.uiOther) && GetFights()->Start(sQuarrel.uiOther, sQuarrel.uiWho))
 		{
 			Follow(sQuarrel.uiOther);
 			mcWalkers.SetBlockedFor(sQuarrel.uiWho, sQuarrel.uiOther, FIGHT_HELD);

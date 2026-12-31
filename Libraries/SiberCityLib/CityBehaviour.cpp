@@ -1254,9 +1254,9 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	}
 	sFrom = GetPlace(uiWho);
 	bGoing = IsGoing(uiWho);
-	if (!bGoing && IsFighting(uiWho))
+	if (!bGoing && GetFights()->IsFighting(uiWho))
 	{
-		WatchFight(FindFightOf(uiWho));
+		WatchFight(GetFights()->FindOf(uiWho));
 		if (mcFights.FindOf(uiWho) != NULL)
 		{
 			return;

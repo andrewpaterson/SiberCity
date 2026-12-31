@@ -993,7 +993,7 @@ bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
 	uint8			uiPose;
 
 	pcFights = mpcPeople->GetFightsSeen();
-	psFighter = mpcPeople->IsFighting(uiWho) ? pcFights->FindFighter(uiWho) : NULL;
+	psFighter = mpcPeople->GetFights()->IsFighting(uiWho) ? pcFights->FindFighter(uiWho) : NULL;
 	if (psFighter == NULL)
 	{
 		return false;

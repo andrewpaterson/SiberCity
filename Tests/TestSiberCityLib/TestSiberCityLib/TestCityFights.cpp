@@ -104,9 +104,9 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 		{
 			continue;
 		}
-		for (ui = 0; ui < pcPeople->NumFights(); ui++)
+		for (ui = 0; ui < pcPeople->GetFights()->Num(); ui++)
 		{
-			psFight = pcPeople->GetFight(ui);
+			psFight = pcPeople->GetFights()->Get(ui);
 			uiWho = psFight->uiWho;
 			*piFights += (*auiBegan.Get(uiWho) == 0) ? 1 : 0;
 			*auiArmed.Get(uiWho) = (uint8)(((*auiBegan.Get(uiWho) == 0) ? 0 : *auiArmed.Get(uiWho)) | (IsArmedFight(pcPeople, uiWho, psFight->uiOther) ? 1 : 0));
@@ -114,7 +114,7 @@ static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* pi
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->IsFighting(uiWho))
+			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->GetFights()->IsFighting(uiWho))
 			{
 				*piShort += ((*auiBegan.Get(uiWho) < FIGHT_LEAST - 1) && (*auiArmed.Get(uiWho) == 0)) ? 1 : 0;
 				*piLong += (*auiBegan.Get(uiWho) > FIGHT_MOST) ? 1 : 0;
@@ -184,7 +184,7 @@ static void StartOneInStreet(CCityBehaviour* pcPeople, uint16 uiFrom)
 		for (uiNext = 0; uiNext < pcWalkers->NumWalking(); uiNext++)
 		{
 			uiOther = pcWalkers->GetWalking(uiNext);
-			if ((uiOther != uiWho) && pcWalkers->IsSeen(uiOther) && (pcWalkers->Get(uiOther)->uiLeg == WK_Street) && (GetPassFar(pcWalkers->Get(uiWho)->sPlace, pcWalkers->Get(uiOther)->sPlace) < 2 * TRAFFIC_CELL) && pcPeople->StartFight(uiWho, uiOther))
+			if ((uiOther != uiWho) && pcWalkers->IsSeen(uiOther) && (pcWalkers->Get(uiOther)->uiLeg == WK_Street) && (GetPassFar(pcWalkers->Get(uiWho)->sPlace, pcWalkers->Get(uiOther)->sPlace) < 2 * TRAFFIC_CELL) && pcPeople->GetFights()->Start(uiWho, uiOther))
 			{
 				return;
 			}
@@ -296,7 +296,7 @@ static void TestFightsWatched(void)
 				iFar = Greater(abs(psFight->asWho[i].sFeet.x - psSeen->asWas[i].x), abs(psFight->asWho[i].sFeet.y - psSeen->asWas[i].y));
 				iJumps += (iFar > FIGHT_JUMP) ? 1 : 0;
 				psSeen->asWas[i] = psFight->asWho[i].sFeet;
-				iWrongShown += (!pcPeople->IsFighting(psFight->asWho[i].uiWho) || !pcPeople->GetPeopleShown()->GetShown(psFight->asWho[i].uiWho, &sShown) || (sShown.sPlace.x != psFight->asWho[i].sFeet.x) || (sShown.sPlace.y != psFight->asWho[i].sFeet.y)) ? 1 : 0;
+				iWrongShown += (!pcPeople->GetFights()->IsFighting(psFight->asWho[i].uiWho) || !pcPeople->GetPeopleShown()->GetShown(psFight->asWho[i].uiWho, &sShown) || (sShown.sPlace.x != psFight->asWho[i].sFeet.x) || (sShown.sPlace.y != psFight->asWho[i].sFeet.y)) ? 1 : 0;
 			}
 			for (uiSeen = 0; uiSeen < pcTroubles->Num(); uiSeen++)
 			{
