@@ -859,23 +859,13 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest)
 {
-	const SWorkKind*	psKind;
-	SWorkMoment			sMoment;
-	EWorkMovement		eMovement;
-	bool				bSits;
+	SWorkMoment		sMoment;
+	EWorkMovement	eMovement;
+	bool			bSits;
 
-	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || ((mpcPeople->GetTaskOf(uiWho) != PTA_Work) && (mpcPeople->GetTaskOf(uiWho) != PTA_WorkAtDesk)))
-	{
-		return false;
-	}
-	psKind = mpcPeople->GetWorkAtHand(uiWho);
-	eMovement = (psKind != NULL) ? (EWorkMovement)psKind->uiMovement : WV_None;
-	bSits = psDest->bOn && ((psStep->uiPose & CREATURE_LEGS) == CPO_Sitting);		//Some stand in what they work at.
+	eMovement = mpcPeople->GetMovementAtWork(uiWho);
+	bSits = psDest->bOn && (psStep != NULL) && ((psStep->uiPose & CREATURE_LEGS) == CPO_Sitting);		//Some stand in what they work at.
 	if ((eMovement == WV_None) || (IsWorkSitting(eMovement) != bSits) || (psDest->eCarried != TH_None))
-	{
-		return false;
-	}
-	if ((mpcPeople->GetTalks()->Get(uiWho)->uiWith != BEHAVIOUR_NONE) || (mpcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) || mpcPeople->IsWithoutCustomers(uiWho))
 	{
 		return false;
 	}

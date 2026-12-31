@@ -80,6 +80,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GivenLifts.h"
 #include "HomeThings.h"
 #include "OutsiderWork.h"
+#include "WorkMovements.h"
 #include "OwnedVehicles.h"
 #include "PeoplePlan.h"
 #include "PeopleShown.h"
@@ -371,6 +372,7 @@ public:
 	uint16				GetLotOfJob(uint16 uiWho);
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
 	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
+	EWorkMovement		GetMovementAtWork(uint16 uiWho);
 	uint16				FindWorkshopPlace(uint16 uiWho, uint16 uiVehicle);
 	uint16				GetWhoseCar(uint16 uiVehicle);
 	uint16				GetFare(uint16 uiWho, bool bTrain);

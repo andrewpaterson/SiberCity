@@ -28,11 +28,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/FanDrawer.h"
 #include "SiberCityLib/Props.h"
 #include "SiberCityLib/WeldSparks.h"
+#include "SiberCityLib/WorkMovements.h"
 #include "TestCityHelpers.h"
 
 
 #define FANS_TOWN		192
 #define FANS_PEOPLE		1000
+#define WELD_TOWN		256		//That has a workshop with welders.
 #define FANS_WIDTH		640
 #define FANS_HEIGHT		400
 #define FANS_TICKS		60
@@ -311,30 +313,24 @@ static void TestStandingFanShown(CCity* pcCity, CPictureStore* pcStore, CCitySim
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A wok only burns and a torch only flashes while somebody's there.
+// A wok only burns while somebody's there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestLitWhileManned(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pcSimulation, Ptr<CCityArea> pArea)
 {
-	CAreaChanges	cChanges;
 	CAreaMovers		cMovers;
 	SHeatSource*	psSource;
 	uint32			uiOwn;
 	int32			iWoks;
-	int32			iBenches;
-	int32			iTick;
-	int32			iBright;
 	int32			i;
 	size			ui;
 
-	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
 	cMovers.Init(pcCity->GetGrid(), pcStore, NULL);
 	iWoks = 0;
-	iBenches = 0;
-	for (ui = 0; ui < pcSimulation->GetBehaviour()->GetHeats()->NumSources(); ui++)
+	for (ui = 0; (ui < pcSimulation->GetBehaviour()->GetHeats()->NumSources()) && (iWoks == 0); ui++)
 	{
 		psSource = pcSimulation->GetBehaviour()->GetHeats()->Get(ui);
-		if (((psSource->uiProp != PR_WokRange) || (iWoks > 0)) && ((psSource->uiProp != PR_WeldingBench) || (iBenches > 0)))
+		if (psSource->uiProp != PR_WokRange)
 		{
 			continue;
 		}
@@ -343,30 +339,102 @@ static void TestLitWhileManned(CCity* pcCity, CPictureStore* pcStore, CCitySimul
 		for (i = 0; i < 2; i++)
 		{
 			psSource->bOn = i == 1;
-			if (psSource->uiProp == PR_WokRange)
-			{
-				cMovers.Find(pArea, pcSimulation, 0);
-				AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(uiOwn) != NULL);
-				AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(MixNumber(uiOwn + 1)) != NULL);
-				iWoks++;
-				continue;
-			}
-			cChanges.Find(pArea);
-			iBright = 0;
-			for (iTick = 0; iTick < 2000; iTick++)
-			{
-				cChanges.Choose(pArea, pcSimulation, iTick);
-				iBright += (FindChange(&cChanges, PC_Weld, psSource->uiX, psSource->uiY)->iFrame != WA_Out) ? 1 : 0;
-			}
-			AssertBool(i == 1, iBright > 100);
-			AssertBool(i == 1, iBright > 0);
-			iBenches++;
+			cMovers.Find(pArea, pcSimulation, 0);
+			AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(uiOwn) != NULL);
+			AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(MixNumber(uiOwn + 1)) != NULL);
+			iWoks++;
 		}
 	}
 	AssertInt(2, iWoks);
-	AssertInt(2, iBenches);
 	cMovers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first bench that has a welder at it, or the first that has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static SHeatSource* FindBench(CCityBehaviour* pcPeople, bool bManned)
+{
+	SHeatSource*	psSource;
+	size			ui;
+
+	for (ui = 0; ui < pcPeople->GetHeats()->NumSources(); ui++)
+	{
+		psSource = pcPeople->GetHeats()->Get(ui);
+		if ((psSource->uiProp == PR_WeldingBench) && (bManned == (pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel) != STANDING_NOBODY)))
+		{
+			return psSource;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bench only sparks while somebody welds at it, as the torch in their hands does, and stops in the same tick that they do.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSparksWhileWelding(void)
+{
+	CCity					cCity;
+	CPictureStore			cStore;
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	CAreaChanges			cChanges;
+	CCityBehaviour*			pcPeople;
+	SHeatSource*			psSource;
+	EPersonThing			eTorch;
+	uint16					uiWelder;
+	int32					iLit;
+	int32					iUnlike;
+	int32					iTick;
+	int32					i;
+	bool					bLit;
+
+	cCity.Init();
+	MakeCity(&cCity, 1, WELD_TOWN, WELD_TOWN);
+	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 10 * 60);
+	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, FANS_WIDTH, FANS_HEIGHT);
+	pcPeople = pSimulation->GetBehaviour();
+	cChanges.Init(cCity.GetGrid(), &cStore, cCity.GetRooms());
+	uiWelder = STANDING_NOBODY;
+	for (i = 0; i < 2; i++)
+	{
+		psSource = FindBench(pcPeople, i == 1);
+		AssertNotNull(psSource);
+		pArea->Choose(SInt32Vec2(psSource->uiX, psSource->uiY), (psSource->uiLevel / LEVELS_IN_STOREY + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		cChanges.Find(pArea);
+		iLit = 0;
+		iUnlike = 0;
+		for (iTick = 0; iTick < 400; iTick++)
+		{
+			cChanges.Choose(pArea, &pSimulation, iTick);
+			bLit = FindChange(&cChanges, PC_Weld, psSource->uiX, psSource->uiY)->iFrame != WA_Out;
+			uiWelder = pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel);
+			eTorch = (uiWelder != STANDING_NOBODY) ? GetWorkMoment(WV_Welding, uiWelder, pcPeople->GetTicks()).eThing : TH_None;
+			iLit += bLit ? 1 : 0;
+			iUnlike += (bLit != ((eTorch == TH_TorchLit) || (eTorch == TH_TorchBright) || (eTorch == TH_TorchDim))) ? 1 : 0;
+			pSimulation->Tick();
+		}
+		AssertInt(0, iUnlike);
+		AssertBool(i == 1, iLit > 50);
+		AssertBool(i == 1, iLit > 0);
+	}
+
+	//Whoever's gone from it has left it out at once.
+	uiWelder = pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel);
+	AssertTrue(uiWelder != STANDING_NOBODY);
+	pcPeople->GetStanding()->Leave(uiWelder);
+	AssertInt(STANDING_NOBODY, pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel));
 	cChanges.Kill();
+	pArea = NULL;
+	pSimulation = NULL;
+	cStore.Kill();
+	cCity.Kill();
 }
 
 
@@ -403,6 +471,9 @@ void TestFansDrawn(void)
 	pSimulation = NULL;
 	cStore.Kill();
 	cCity.Kill();
+	gcObjects.DisableValidation();
+	TestSparksWhileWelding();
+	gcObjects.EnableValidation();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

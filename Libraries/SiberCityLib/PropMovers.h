@@ -59,6 +59,8 @@ public:
 	void			FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);
 
 protected:
+	SInt32Vec2		GetFlamePlace(SPropPicture* psProp, SFloat32Vec3 sFine);
+	void			AddWeld(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, CCityBehaviour* pcPeople);
 	void			AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind);
 	void			AddCandles(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind);
 	SFloat32Vec2	GetWindAt(SAreaPicture* psShown, int32 iHigh, CCityAir* pcAir, int64 iMilliseconds);

@@ -408,8 +408,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	ETrafficLight		eLight;
 	SChangingPicture*	psPicture;
 	uint32				uiOwn;
+	CCityRoomAir*		pcAir;
 	int32				iAt;
-	bool				bLit;
+	uint16				uiWelder;
 
 	psPicture = GetPicture(psChange);
 	uiOwn = psChange->uiOwn;
@@ -459,8 +460,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Weld:
 		//The screen shows what's done at a bench by it.
-		bLit = (psChange->uiProp == PR_WeldingScreen) ? pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatNear(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel) : pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatOn(psChange->uiX, psChange->uiY, PR_WeldingBench, psChange->uiLevel);
-		return bLit ? GetWeldArc(uiOwn, iTick) : WA_Out;
+		pcAir = pcSimulation->GetBehaviour()->GetRoomAir();
+		uiWelder = (psChange->uiProp == PR_WeldingScreen) ? pcAir->GetWelderNear(psChange->uiX, psChange->uiY, psChange->uiLevel) : pcAir->GetWelder(psChange->uiX, psChange->uiY, psChange->uiLevel);
+		return GetWeldArc(uiWelder, pcSimulation->GetBehaviour()->GetTicks());
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

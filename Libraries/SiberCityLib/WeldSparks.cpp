@@ -21,12 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/IntegerHelper.h"
 #include "CityNumbers.h"
+#include "StandingPlaces.h"
+#include "WorkMovements.h"
 #include "WeldSparks.h"
 
 
-#define WELD_ROUND			150		//Ticks.  In each round it welds once,
-#define WELD_LEAST			50		//for at least this long, and
-#define WELD_MORE			60		//up to so much longer.
 #define WELD_SPARKS			3		//That may be thrown in a tick.
 #define WELD_SPARK_TICKS	20		//The longest that one's seen for.
 #define WELD_SPARK_ASIDE	1.3f	//Pixels a tick, at the most.
@@ -43,22 +42,27 @@ static const uint32	gauiSparkColours[] = {0xffffff, 0xffe9b4, 0xffb04a, 0xf0703a
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It welds for a while in each round and is out until the next.  While it welds it flickers, and it's out for a tick now and then.
+// The bench's arc is that of the torch that's in the welder's hands, so that both are lit and go out together.
 //
 //////////////////////////////////////////////////////////////////////////
-EWeldArc GetWeldArc(uint32 uiOwn, int32 iTick)
+EWeldArc GetWeldArc(uint16 uiWelder, uint32 uiTick)
 {
-	uint32	uiChance;
-	int32	iAt;
-
-	iAt = iTick + (int32)((uiOwn >> 8) & 0xffff);
-	uiChance = MixNumber(uiOwn + (uint32)(iAt / WELD_ROUND));
-	if (iAt % WELD_ROUND >= WELD_LEAST + (int32)(uiChance % WELD_MORE))
+	if (uiWelder == STANDING_NOBODY)
 	{
 		return WA_Out;
 	}
-	uiChance = MixNumber(uiOwn ^ (uint32)(iAt * 7919));
-	return (uiChance % 8 == 0) ? WA_Out : ((uiChance % 8 < 5) ? WA_Bright : WA_Lit);
+	switch (GetWorkMoment(WV_Welding, uiWelder, uiTick).eThing)
+	{
+	case TH_TorchBright:
+		return WA_Bright;
+
+	case TH_TorchLit:
+	case TH_TorchDim:
+		return WA_Lit;
+
+	default:
+		return WA_Out;
+	}
 }
 
 
@@ -68,7 +72,7 @@ EWeldArc GetWeldArc(uint32 uiOwn, int32 iTick)
 // thrown, so nothing's kept of them.  The arc is in the middle of the picture, WELD_OVER rows down.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawWeldSparks(CColourPicture* pcDest, uint32 uiOwn, int32 iTick)
+void DrawWeldSparks(CColourPicture* pcDest, uint16 uiWelder, uint32 uiTick)
 {
 	EWeldArc	eArc;
 	uint32		uiChance;
@@ -86,13 +90,13 @@ void DrawWeldSparks(CColourPicture* pcDest, uint32 uiOwn, int32 iTick)
 	pcDest->Fill(COLOUR_CLEAR);
 	for (iAge = WELD_SPARK_TICKS; iAge > 0; iAge--)
 	{
-		if (GetWeldArc(uiOwn, iTick - iAge) == WA_Out)
+		if (GetWeldArc(uiWelder, uiTick - iAge) == WA_Out)
 		{
 			continue;
 		}
 		for (i = 0; i < WELD_SPARKS; i++)
 		{
-			uiChance = MixNumber(uiOwn + (uint32)(iTick - iAge) * 31 + (uint32)i * 7907);
+			uiChance = MixNumber(uiWelder * 7919u + (uiTick - iAge) * 31 + (uint32)i * 7907);
 			if (uiChance % 3 == 0)
 			{
 				continue;
@@ -118,7 +122,7 @@ void DrawWeldSparks(CColourPicture* pcDest, uint32 uiOwn, int32 iTick)
 	}
 
 	//What's round the arc itself.
-	eArc = GetWeldArc(uiOwn, iTick);
+	eArc = GetWeldArc(uiWelder, uiTick);
 	if (eArc == WA_Bright)
 	{
 		for (i = -4; i <= 4; i++)

@@ -215,7 +215,6 @@ void CCityRoomAir::Tick(void)
 void CCityRoomAir::HeatRooms(int32 iPart)
 {
 	SHeatSource*	psSource;
-	uint16			uiWho;
 	size			uiFrom;
 	size			uiEnd;
 	size			ui;
@@ -227,11 +226,30 @@ void CCityRoomAir::HeatRooms(int32 iPart)
 		psSource = mcHeats.Get(ui);
 		if (psSource->psKind->bManned)
 		{
-			uiWho = (psSource->uiSpot != HOME_SPOTS_NONE) ? mpcPeople->GetStanding()->GetWho(mpcPeople->GetSpot(psSource->uiSpot)->sPlace) : (uint16)STANDING_NOBODY;
-			psSource->bOn = (uiWho != STANDING_NOBODY) && !mpcPeople->IsGoing(uiWho) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->GetPlace(uiWho).Is(mpcPeople->GetSpot(psSource->uiSpot)->sPlace);
+			psSource->bOn = ((psSource->uiProp == PR_WeldingBench) ? GetWhoWelds(psSource) : GetWhoIsAt(psSource)) != STANDING_NOBODY;
 		}
 	}
 	mcHeats.Pass(&mcAir, uiFrom, uiEnd);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who stands where it's used from, or STANDING_NOBODY.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRoomAir::GetWhoIsAt(SHeatSource* psSource)
+{
+	SPlace	sPlace;
+	uint16	uiWho;
+
+	if (psSource->uiSpot == HOME_SPOTS_NONE)
+	{
+		return STANDING_NOBODY;
+	}
+	sPlace = mpcPeople->GetSpot(psSource->uiSpot)->sPlace;
+	uiWho = mpcPeople->GetStanding()->GetWho(sPlace);
+	return ((uiWho != STANDING_NOBODY) && !mpcPeople->IsGoing(uiWho) && !mpcPeople->IsAsleep(uiWho) && mpcPeople->GetPlace(uiWho).Is(sPlace)) ? uiWho : (uint16)STANDING_NOBODY;
 }
 
 
@@ -255,29 +273,68 @@ bool CCityRoomAir::IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLeve
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether one of those is lit in the same room within HEAT_NEAR game cells: what's seen of a welder over the screen beside their bench.
+// Who welds at a bench at this moment, STANDING_NOBODY if nobody does: whoever's only talking there or has just left has put the torch down, though what
+// it warmed is only looked at once a minute.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityRoomAir::IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel)
+uint16 CCityRoomAir::GetWelder(uint16 uiX, uint16 uiY, uint16 uiLevel)
 {
-	uint16		uiRoom;
-	uint32		uiSource;
-	int32		x;
-	int32		y;
+	uint32	uiSource;
+
+	uiSource = mcHeats.Find(uiX, uiY, PR_WeldingBench, uiLevel);
+	return (uiSource != HEAT_SOURCE_NONE) ? GetWhoWelds(mcHeats.Get(uiSource)) : (uint16)STANDING_NOBODY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRoomAir::GetWhoWelds(SHeatSource* psBench)
+{
+	uint16	uiWho;
+
+	uiWho = GetWhoIsAt(psBench);
+	return ((uiWho != STANDING_NOBODY) && (mpcPeople->GetMovementAtWork(uiWho) == WV_Welding)) ? uiWho : (uint16)STANDING_NOBODY;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same for the nearest bench in the same room, within HEAT_NEAR game cells: whose welding is seen over the screen beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRoomAir::GetWelderNear(uint16 uiX, uint16 uiY, uint16 uiLevel)
+{
+	uint16	uiRoom;
+	uint16	uiWho;
+	uint16	uiNearest;
+	uint32	uiSource;
+	int32	iNearest;
+	int32	x;
+	int32	y;
 
 	uiRoom = mpcPeople->GetParts()->pcCity->GetRooms()->GetRoomAt(uiX, uiY, uiLevel / LEVELS_IN_STOREY);
+	uiNearest = STANDING_NOBODY;
+	iNearest = INT32_MAX;
 	for (y = Greater(uiY - HEAT_NEAR, 0); (y <= uiY + HEAT_NEAR) && (uiRoom != CITY_NONE); y++)
 	{
 		for (x = Greater(uiX - HEAT_NEAR, 0); x <= uiX + HEAT_NEAR; x++)
 		{
-			uiSource = mcHeats.Find((uint16)x, (uint16)y, uiProp, uiLevel);
-			if ((uiSource != HEAT_SOURCE_NONE) && mcHeats.Get(uiSource)->bOn && (mcAir.GetCell(mcHeats.Get(uiSource)->uiCell)->uiRoom == uiRoom))
+			uiSource = mcHeats.Find((uint16)x, (uint16)y, PR_WeldingBench, uiLevel);
+			if ((uiSource == HEAT_SOURCE_NONE) || (abs(x - uiX) + abs(y - uiY) >= iNearest) || (mcAir.GetCell(mcHeats.Get(uiSource)->uiCell)->uiRoom != uiRoom))
 			{
-				return true;
+				continue;
+			}
+			uiWho = GetWhoWelds(mcHeats.Get(uiSource));
+			if (uiWho != STANDING_NOBODY)
+			{
+				uiNearest = uiWho;
+				iNearest = abs(x - uiX) + abs(y - uiY);
 			}
 		}
 	}
-	return false;
+	return uiNearest;
 }
 
 

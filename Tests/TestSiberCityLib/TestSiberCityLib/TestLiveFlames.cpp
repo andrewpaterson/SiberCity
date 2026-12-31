@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityAir.h"
 #include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/LiveFlames.h"
+#include "SiberCityLib/StandingPlaces.h"
 #include "SiberCityLib/WeldSparks.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -36,6 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_FLAME_HEIGHT	320
 #define TEST_FLAME_DRUMS	6
 #define TEST_FLAME_OWN		12345
+#define TEST_WELDER			77
 #define TEST_FLAME_WINDY	3
 
 
@@ -642,9 +644,9 @@ static void TestWeldSparks(CCity* pcCity, CPictureStore* pcStore)
 	iOut = 0;
 	for (i = 100; i < 2100; i++)
 	{
-		DrawWeldSparks(&cSparks, TEST_FLAME_OWN, i);
-		aiArcs[GetWeldArc(TEST_FLAME_OWN, i)]++;
-		iOut = (GetWeldArc(TEST_FLAME_OWN, i) == WA_Out) ? iOut + 1 : 0;
+		DrawWeldSparks(&cSparks, TEST_WELDER, (uint32)i);
+		aiArcs[GetWeldArc(TEST_WELDER, (uint32)i)]++;
+		iOut = (GetWeldArc(TEST_WELDER, (uint32)i) == WA_Out) ? iOut + 1 : 0;
 		iSparks += (int32)cSparks.NumDrawn();
 		iLate += (iOut > 20) ? (int32)cSparks.NumDrawn() : 0;
 		for (x = 0; x < WELD_WIDTH; x++)
@@ -665,8 +667,12 @@ static void TestWeldSparks(CCity* pcCity, CPictureStore* pcStore)
 	AssertInt(0, iLate);
 	AssertInt(0, iHigh);
 	AssertTrue(iFloor > 500);
+	for (i = 0; i < 200; i++)
+	{
+		AssertInt(WA_Out, GetWeldArc(STANDING_NOBODY, (uint32)i));
+	}
 
-	DrawWeldSparks(&cAgain, TEST_FLAME_OWN, 2099);
+	DrawWeldSparks(&cAgain, TEST_WELDER, 2099);
 	AssertInt(0, CountUnlike(&cSparks, &cAgain));
 	cAgain.Kill();
 	cSparks.Kill();

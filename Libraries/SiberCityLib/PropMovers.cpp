@@ -113,6 +113,11 @@ void CPropMovers::FindFlames(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 			AddCandles(pArea, psShown, psProp, uiOwn, iTick, IsFlameIndoors(psProp->uiProp) ? SFloat32Vec2(0.0f, 0.0f) : GetWindAt(psShown, 0, pcAir, iMilliseconds));
 			continue;
 		}
+		if ((iFires > 0) && (psFires->eKind == FL_Weld))
+		{
+			AddWeld(pArea, psShown, psProp, psFires, pcSimulation->GetBehaviour());
+			continue;
+		}
 		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn) || !pcSimulation->GetBehaviour()->GetRoomAir()->IsHeatOn(psShown->uiX, psShown->uiY, psProp->uiProp, psShown->uiLevel))
 		{
 			continue;
@@ -175,6 +180,50 @@ void CPropMovers::AddCandles(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropP
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where so many fine cells from a prop's corner are in its picture.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CPropMovers::GetFlamePlace(SPropPicture* psProp, SFloat32Vec3 sFine)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace.x = (int32)floorf((sFine.x - sFine.y) * CELL_HALF_WIDTH / PATTERN_SIZE) - psProp->sCorner.x;
+	sPlace.y = (int32)floorf((sFine.x + sFine.y) * CELL_HALF_HEIGHT / PATTERN_SIZE - sFine.z * FINE_HEIGHT) - psProp->sCorner.y;
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The sparks of a bench that somebody's welding at.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropMovers::AddWeld(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, CCityBehaviour* pcPeople)
+{
+	SAreaMover		sMover;
+	SFloat32Vec3	sFine;
+	SInt32Vec2		sPlace;
+	uint16			uiWelder;
+
+	uiWelder = pcPeople->GetRoomAir()->GetWelder(psShown->uiX, psShown->uiY, psShown->uiLevel);
+	if (uiWelder == STANDING_NOBODY)
+	{
+		return;
+	}
+	sFine = GetFirePlace(psFire, mpcMovers->GetGrid()->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
+	sPlace = GetFlamePlace(psProp, sFine);
+	sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
+	sMover.Init();
+	sMover.pcPicture = &mcCandles.GetPicture(SInt32Vec2(WELD_WIDTH, WELD_HEIGHT))->cColours;
+	DrawWeldSparks(sMover.pcPicture, uiWelder, pcPeople->GetTicks());
+	sMover.sCorner.Init(sPlace.x - WELD_WIDTH / 2, sPlace.y - WELD_OVER);
+	sMover.iDepth = psShown->iDepth + (int32)((sFine.x + sFine.y + WELD_NEARER) * DEPTH_UNITS);
+	AddOnProp(pArea, &sMover, sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropMovers::AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, const SPropFire* psFire, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind)
@@ -191,22 +240,12 @@ void CPropMovers::AddFlame(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPic
 		return;		//It's on the other side.
 	}
 	sFine = GetFirePlace(psFire, mpcMovers->GetGrid()->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
-	sPlace.x = (int32)floorf((sFine.x - sFine.y) * CELL_HALF_WIDTH / PATTERN_SIZE) - psProp->sCorner.x;
-	sPlace.y = (int32)floorf((sFine.x + sFine.y) * CELL_HALF_HEIGHT / PATTERN_SIZE - sFine.z * FINE_HEIGHT) - psProp->sCorner.y;
+	sPlace = GetFlamePlace(psProp, sFine);
 	sMouth.pcProp = &psProp->cColours;
 	sMouth.sFoot = sPlace;
 	sMouth.iSlant = (psProp->uiTurn == CS_North) ? 1 : -1;
 	sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
 	sMover.Init();
-	if (psFire->eKind == FL_Weld)
-	{
-		sMover.pcPicture = &mcCandles.GetPicture(SInt32Vec2(WELD_WIDTH, WELD_HEIGHT))->cColours;
-		DrawWeldSparks(sMover.pcPicture, uiOwn, iTick);
-		sMover.sCorner.Init(sPlace.x - WELD_WIDTH / 2, sPlace.y - WELD_OVER);
-		sMover.iDepth = psShown->iDepth + (int32)((sFine.x + sFine.y + WELD_NEARER) * DEPTH_UNITS);
-		AddOnProp(pArea, &sMover, sPlace);
-		return;
-	}
 	sSeen.uiOwn = uiOwn;
 	sSeen.psFlame = mcFlames.Get(uiOwn, iTick, sWind, psFire->eKind, &sMouth);
 	if (sSeen.psFlame == NULL)

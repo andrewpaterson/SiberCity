@@ -1857,6 +1857,30 @@ const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return GetWork()-
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What they do with their hands at it at this moment.  WV_None if they're on their way, talk, have nobody to serve or have stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+EWorkMovement CCityBehaviour::GetMovementAtWork(uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	const SWorkKind*	psKind;
+
+	psStep = mcSteps.GetStep(uiWho);
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || ((GetTaskOf(uiWho) != PTA_Work) && (GetTaskOf(uiWho) != PTA_WorkAtDesk)))
+	{
+		return WV_None;
+	}
+	psKind = GetWorkAtHand(uiWho);
+	if ((psKind == NULL) || (GetTalks()->Get(uiWho)->uiWith != BEHAVIOUR_NONE) || (GetThem(uiWho) != BEHAVIOUR_NONE) || IsWithoutCustomers(uiWho))
+	{
+		return WV_None;
+	}
+	return (EWorkMovement)psKind->uiMovement;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether they're behind a counter with nobody there to serve, or by a machine that's broken.
 //
 //////////////////////////////////////////////////////////////////////////

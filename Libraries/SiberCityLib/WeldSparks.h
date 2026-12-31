@@ -40,8 +40,8 @@ enum EWeldArc
 };
 
 
-EWeldArc	GetWeldArc(uint32 uiOwn, int32 iTick);
-void		DrawWeldSparks(CColourPicture* pcDest, uint32 uiOwn, int32 iTick);
+EWeldArc	GetWeldArc(uint16 uiWelder, uint32 uiTick);		//uiWelder is STANDING_NOBODY if there isn't one.
+void		DrawWeldSparks(CColourPicture* pcDest, uint16 uiWelder, uint32 uiTick);
 
 
 #endif // __WELD_SPARKS_H__

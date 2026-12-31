@@ -88,7 +88,8 @@ public:
 	void			OpenWindow(uint32 uiWindow, bool bOpen);
 	void			SwitchFan(uint32 uiFan, bool bOn);
 	bool			IsHeatOn(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
-	bool			IsHeatNear(uint16 uiX, uint16 uiY, uint16 uiProp, uint16 uiLevel);
+	uint16			GetWelder(uint16 uiX, uint16 uiY, uint16 uiLevel);
+	uint16			GetWelderNear(uint16 uiX, uint16 uiY, uint16 uiLevel);
 
 	size			NumErrands(void) const;
 	SAirErrand*		FindErrand(uint16 uiWho);
@@ -100,6 +101,8 @@ public:
 
 protected:
 	void			HeatRooms(int32 iPart);
+	uint16			GetWhoIsAt(SHeatSource* psSource);
+	uint16			GetWhoWelds(SHeatSource* psBench);
 	void			SwitchFans(int32 iPart);
 	bool			WouldRun(uint32 uiFan);
 	bool			IsCoolerWanted(SCityFan* psFan, bool bOn);
