@@ -136,6 +136,7 @@ void CCityBehaviour::NewTopics(void)
 	mpcHurt = NewMalloc<CCityHurt>();
 	mpcPrison = NewMalloc<CCityPrison>();
 	mpcGangs = NewMalloc<CCityGangs>();
+	mpcFeuds = NewMalloc<CCityFeuds>();
 	CPersonWorld::NewTopics();
 }
 
@@ -483,6 +484,7 @@ uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return masRecords.Get(uiWho)->ui
 CCityHurt* CCityBehaviour::GetHurt(void) { return (CCityHurt*)mpcHurt; }
 CCityPrison* CCityBehaviour::GetPrison(void) { return (CCityPrison*)mpcPrison; }
 CCityGangs* CCityBehaviour::GetGangs(void) { return (CCityGangs*)mpcGangs; }
+CCityFeuds* CCityBehaviour::GetFeuds(void) { return (CCityFeuds*)mpcFeuds; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -870,7 +872,7 @@ void CCityBehaviour::NextMinute(void)
 	mcStolenCars.NextMinute();
 	mcShots.NextMinute();
 	mcProtection.NextMinute();
-	PassFates();
+	GetFeuds()->PassFates();
 	PassEmptyPosts();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
@@ -2721,3 +2723,11 @@ SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
 	}
 	return (mcStanding.FindFree(uiWho, sThem, &sMine, iBeside) && mcStanding.Take(uiWho, sMine)) ? sMine : GetPlace(uiWho);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityBehaviour::GetWhereabouts(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) ? GetWalkCell(mcWalkers.Get(uiWho)->sPlace) : GetPlaceCell(GetPlace(uiWho)); }

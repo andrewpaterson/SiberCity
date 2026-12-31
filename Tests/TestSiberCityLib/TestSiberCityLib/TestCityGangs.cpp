@@ -119,7 +119,7 @@ static int32 CountWrongAbout(CCityBehaviour* pcPeople, int32* piAbout, int32* pi
 			continue;		//Whoever's still on the way may stop anywhere for a moment.
 		}
 		uiAt = pcPeople->GetGangs()->GetAt(GetPlaceCell(pcPeople->GetPlace(uiWho)));
-		iWrong += ((uiAt == pcPeople->GetGangs()->GetOf(uiWho)) || pcPeople->IsRivals(uiAt, pcPeople->GetGangs()->GetOf(uiWho))) ? 0 : 1;
+		iWrong += ((uiAt == pcPeople->GetGangs()->GetOf(uiWho)) || pcPeople->GetFeuds()->IsRivals(uiAt, pcPeople->GetGangs()->GetOf(uiWho))) ? 0 : 1;
 		bTogether = false;
 		for (uiOther = 0; (uiOther < pcPeople->NumWhos()) && !bTogether; uiOther++)
 		{

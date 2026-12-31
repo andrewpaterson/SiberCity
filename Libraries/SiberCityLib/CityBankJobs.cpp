@@ -93,7 +93,7 @@ bool CCityBehaviour::FindBankJob(SJob* psDest)
 	uiChance = HashMix32(GetMinuteOfAll() * 6151u + 11);
 	uiGang = (uint8)(uiChance % GetGangs()->Num());
 	uiLeader = GetGangs()->Get(uiGang)->uiLeader;
-	if (!IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind != GK_Owned) || (uiLeader == BEHAVIOUR_NONE) || (GetPerson(uiLeader)->uiHousehold == BEHAVIOUR_NONE))
+	if (!GetFeuds()->IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind != GK_Owned) || (uiLeader == BEHAVIOUR_NONE) || (GetPerson(uiLeader)->uiHousehold == BEHAVIOUR_NONE))
 	{
 		return false;
 	}

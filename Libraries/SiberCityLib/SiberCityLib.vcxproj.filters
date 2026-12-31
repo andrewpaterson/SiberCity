@@ -1505,6 +1505,9 @@
     <ClInclude Include="CityFamilies.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>
+    <ClInclude Include="CityFeuds.h">
+      <Filter>Source\Behaviour\Gangs</Filter>
+    </ClInclude>
     <ClInclude Include="CityGangs.h">
       <Filter>Source\Behaviour\Gangs</Filter>
     </ClInclude>

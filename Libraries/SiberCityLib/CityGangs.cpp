@@ -297,7 +297,7 @@ bool CCityGangs::FindCorner(uint16 uiWho, SPlace* psDest)
 	uiCorners = (uint32)Greater(Get(uiGang)->uiMost / CORNER_PEOPLE, 1);
 	uiChance = HashMix32(mpcPeople->GetSeed() * 397 + uiWho) % uiCorners;
 	uiChance = HashMix32(uiChance * 65599u + mpcPeople->GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
-	bTheirs = mpcPeople->FindProwl(uiGang, uiChance, &sTheirs);
+	bTheirs = mpcPeople->GetFeuds()->FindProwl(uiGang, uiChance, &sTheirs);
 	bFound = false;
 	for (i = 0; (i < CORNER_TRIES) && !bFound && (asSquares.NumElements() != 0); i++)
 	{

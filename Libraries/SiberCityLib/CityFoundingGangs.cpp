@@ -319,9 +319,9 @@ void CCityFounding::AddGrudges(void)
 	{
 		for (uiOther = (uint8)(uiGang + 1); uiOther < mpcPeople->GetGangs()->Num(); uiOther++)
 		{
-			if (mpcPeople->IsRivals(uiGang, uiOther) && (mpcPeople->GetStreetsApart(uiGang, uiOther, &sNearest) <= GRUDGE_FAR))
+			if (mpcPeople->GetFeuds()->IsRivals(uiGang, uiOther) && (mpcPeople->GetFeuds()->GetStreetsApart(uiGang, uiOther, &sNearest) <= GRUDGE_FAR))
 			{
-				mpcPeople->AddHeat(uiGang, uiOther, (uint8)(HashMix32(mpcPeople->GetSeed() * 433 + uiGang * 64u + uiOther) % GRUDGE_MOST + 1));
+				mpcPeople->GetFeuds()->AddHeat(uiGang, uiOther, (uint8)(HashMix32(mpcPeople->GetSeed() * 433 + uiGang * 64u + uiOther) % GRUDGE_MOST + 1));
 			}
 		}
 	}

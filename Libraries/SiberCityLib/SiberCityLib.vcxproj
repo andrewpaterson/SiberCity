@@ -438,6 +438,7 @@
     <ClInclude Include="RoomAir.h" />
     <ClInclude Include="RoomHeats.h" />
     <ClInclude Include="CityFans.h" />
+    <ClInclude Include="CityFeuds.h" />
     <ClInclude Include="CityFoodOrders.h" />
     <ClInclude Include="CityGangs.h" />
     <ClInclude Include="CityHurt.h" />

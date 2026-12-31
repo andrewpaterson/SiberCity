@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityFeuds.h"
 #include "CityGangs.h"
 #include "CityPrison.h"
 #include "CityHurt.h"
@@ -404,6 +405,7 @@ public:
 	CCityHurt*			GetHurt(void);
 	CCityPrison*		GetPrison(void);
 	CCityGangs*			GetGangs(void);
+	CCityFeuds*			GetFeuds(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -512,10 +514,6 @@ public:
 	void				Tow(uint16 uiVehicle, uint16 uiTo);
 	void				JobIsAway(SJob* psJob) override;
 	bool				AskProtection(SCrime* psCrime) override;
-	bool				IsFaceToFace(uint16 uiWho, uint16 uiOther) override;
-	void				Glare(uint16 uiWho, uint16 uiAt) override;
-	void				GangWon(uint8 uiWon, uint8 uiLost) override;
-	bool				FindRevenge(SOwed* psOwed, SCrime* psDest) override;
 	bool				IsCarToFetch(uint16 uiHousehold) override;
 	bool				TakeCarBack(uint16 uiWho) override;
 	bool				MayBeCaught(uint16 uiWho) override;
@@ -532,12 +530,6 @@ public:
 	bool				IsInTown(uint16 uiWho) override;
 	EPickPlace			GetPickPlace(uint16 uiWho);
 	bool				HasChildAlong(uint16 uiWho);
-	bool				IsGangLeft(uint8 uiGang);
-	int32				CountGangsOf(uint8 uiKind, uint16 uiFrom);
-	int32				GetStreetsApart(uint8 uiGang, uint8 uiOther, SInt32Vec2* psNearest);
-	void				DriveOut(uint8 uiGang, uint8 uiBy);
-	void				RaiseGang(uint16 uiSlum);
-	uint16				FindSlumForGang(void);
 	uint8				GetBeatenOf(void) override;
 	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
 	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
@@ -724,7 +716,7 @@ public:
 	bool				TurnHome(uint16 uiWho);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
-	bool				FindProwl(uint8 uiGang, uint32 uiChance, SInt32Vec2* psDest);
+	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -875,7 +867,6 @@ protected:
 	void				PassMoods(void);
 	void				MeetBlocked(uint16 uiWho, uint16 uiOther);
 	uint8				FindAnger(uint16 uiWho, uint16 uiOther);
-	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
 	void				PassQuarrels(void);
 	void				PassPushes(void);
 	void				PassWaiting(void);
@@ -984,11 +975,6 @@ protected:
 	bool				IsRidingWith(uint16 uiWho, uint16 uiOther);
 	void				FindBusking(uint16 uiWho, SWant* psWant);
 	bool				FindPitch(uint16 uiWho, SPlace* psDest);
-	uint16				FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot);
-	void				PassFate(uint8 uiGang);
-	void				PoachFor(uint8 uiGang);
-	bool				IsColourUsed(uint8 uiColour);
-	void				PassFates(void);
 	bool				IsSeenWithout(SRideTaken* psTaken);
 	void				RideWithout(SRideTaken* psTaken);
 	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);

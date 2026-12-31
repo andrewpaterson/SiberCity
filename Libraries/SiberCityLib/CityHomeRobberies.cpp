@@ -188,7 +188,7 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 	}
 	uiChance = HashMix32(GetMinuteOfAll() * 8191u + 5);
 	uiGang = (uint8)(uiChance % GetGangs()->Num());
-	if (!IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind == GK_Family))
+	if (!GetFeuds()->IsGangLeft(uiGang) || (GetGangs()->Get(uiGang)->uiKind == GK_Family))
 	{
 		return false;
 	}
