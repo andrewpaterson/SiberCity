@@ -69,6 +69,30 @@ bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTu
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of what may be more than a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::CanPutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uint8 uiTurn)
+{
+	SInt32Vec2	sSize;
+	uint16		uiPart;
+	int32		i;
+
+	sSize = GetThingSize(uiProp, uiTurn);
+	for (i = 0; i < sSize.x * sSize.y; i++)
+	{
+		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
+		if (!CanPut(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of something that may stand on more than one game cell, x and y
 // being its north west one and iStandsOn the height of the top of what it
 // stands on or hangs over: not of its own lowest fine cell, as Put's
@@ -81,16 +105,11 @@ bool CPropPlacer::PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uin
 	uint16		uiPart;
 	int32		i;
 
-	//All of it is tried before any is put.
-	sSize = GetThingSize(uiProp, uiTurn);
-	for (i = 0; i < sSize.x * sSize.y; i++)
+	if (!CanPutThing(x, y, iStandsOn, uiProp, uiTurn))
 	{
-		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
-		if (!CanPut(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn))
-		{
-			return false;
-		}
+		return false;
 	}
+	sSize = GetThingSize(uiProp, uiTurn);
 	for (i = 0; i < sSize.x * sSize.y; i++)
 	{
 		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);

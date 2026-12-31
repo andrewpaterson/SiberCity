@@ -98,7 +98,9 @@ static const SPropGroup	gasRoofGroups[] =
 	{"tank platform",		{0,		0,		0,		6,		4,		14,		12,		26,		10,		12,		4,		24,		14,		14,		0},
 		{{PR_TankPlatform, 0, 0, CS_North, 0}, {PR_RoofPipes, 2, 0, CS_West, 0}, {PR_RoofPipes, 2, 1, CS_West, 0}, {PR_Max}}},
 	{"catwalk",				{0,		0,		0,		12,		18,		8,		8,		4,		6,		12,		8,		26,		14,		22,		0},
-		{{PR_RoofCatwalk, 0, 0, CS_North, 0}, {PR_RoofCatwalk, 2, 0, CS_North, 0}, {PR_BigCooler, 0, 1, CS_North, 0}, {PR_RoofCoolerRow, 2, 1, CS_North, 0}, {PR_Max}}},
+		{{PR_CatwalkSteps, 0, 0, CS_West, 0}, {PR_RoofCatwalk, 1, 0, CS_North, 0}, {PR_CatwalkSteps, 3, 0, CS_East, 0}, {PR_BigCooler, 0, 1, CS_North, 0}, {PR_RoofCoolerRow, 2, 1, CS_North, 0}, {PR_RoofCoolerRow, 3, 1, CS_North, 0}, {PR_Max}}, true},
+	{"catwalk from hut",	{0,		0,		0,		12,		18,		8,		8,		4,		6,		12,		8,		26,		14,		22,		0},
+		{{PR_RoofHut, 0, 0, CS_West, 0}, {PR_CatwalkSteps, 1, 0, CS_West, 0}, {PR_RoofCatwalk, 2, 0, CS_North, 0}, {PR_CatwalkSteps, 4, 0, CS_East, 0}, {PR_TankPlatform, 5, 0, CS_North, 0}, {PR_RoofPipes, 1, 1, CS_North, 0}, {PR_RoofPipes, 2, 1, CS_North, 0}, {PR_RoofPipes, 3, 1, CS_North, 0}, {PR_RoofPipes, 4, 1, CS_North, 0}, {PR_Max}}, true},
 	{"tracking dish",		{0,		0,		0,		12,		24,		4,		0,		0,		2,		4,		20,		2,		0,		10,		0},
 		{{PR_TrackingDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_West, 0}, {PR_DrumRelay, 2, 1, CS_North, 0}, {PR_Max}}},
 	{"tin tank",		{0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		30},
@@ -475,7 +477,11 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 {
 	SGroupGround	sGround;
 	SInt32Vec2		sFirst;
+	SInt32Vec2		sCell;
 	SInt32Vec2		sSize;
+	uint8			uiTurn;
+	int32			i;
+	int32			j;
 
 	GetItemPlace(psGroup, 0, x, y, iWay, &sFirst, &sSize);
 	if (!mpcLayout->IsInside(sFirst.x, sFirst.y))
@@ -489,6 +495,21 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 		return false;
 	}
 	sGround.iHeight = mpcGrid->GetStoreyHeight(sFirst.x, sFirst.y, sGround.iStoreys);
+	for (i = 0; psGroup->bWhole && (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		uiTurn = GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
+		for (j = 0; j < sSize.x * sSize.y; j++)
+		{
+			if (!IsOpenRoof(sCell.x + j % sSize.x, sCell.y + j / sSize.x, sGround.iStoreys))
+			{
+				return false;
+			}
+		}
+		if (!mcPlacer.CanPutThing(sCell.x, sCell.y, sGround.iHeight + PROP_FOOT, psGroup->asItems[i].uiProp, uiTurn))
+		{
+			return false;
+		}
+	}
 	return PutItems(psGroup, x, y, iWay, &sGround);
 }
 

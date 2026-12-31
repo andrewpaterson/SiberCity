@@ -26,6 +26,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Models.h"
 
 
+#define CATWALK_DECK	3.5		//How high the top of a roof's is.
+#define CATWALK_STEPS	4
+
+
 const SPaint	gsOutdoorsEnamel = {96, 118, 120, false};
 const SPaint	gsHazard = {206, 146, 72, false};
 const SPaint	gsTyre = {26, 32, 36, false};
@@ -2971,7 +2975,7 @@ static void MakeRoofCatwalk(CModels* pcModels)
 	float64			z;
 
 	pcModel = pcModels->Add("roof catwalk", 2, 1, 2);
-	pcModel->Box(0, 2, 3, 16, 6, 3.5, PaintGrate, FK_CatwalkGrating);
+	pcModel->Box(0, 2, 3, 16, 6, CATWALK_DECK, PaintGrate, FK_CatwalkGrating);
 	for (i = 0; i < 3; i++)
 	{
 		x = afX[i];
@@ -3000,6 +3004,35 @@ static void MakeRoofCatwalk(CModels* pcModels)
 		}
 	}
 	pcModel->Cylinder(0, 4, 2.2, .5, 0, 16, gsCopper, FK_CoolingPipe);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up from the roof at the north to the end of a catwalk.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCatwalkSteps(CModels* pcModels)
+{
+	const float64	afX[] = {2.2, 5.8};
+	CModel*			pcModel;
+	float64			z;
+	int32			i;
+
+	pcModel = pcModels->Add("catwalk steps");
+	for (i = 0; i < CATWALK_STEPS; i++)
+	{
+		z = CATWALK_DECK * (i + 1) / CATWALK_STEPS;
+		pcModel->Box(2, i * 2, z - .5, 6, Lesser(i * 2 + 2.2, 8.0), z, PaintGrate, FK_CatwalkGrating);
+	}
+	for (i = 0; i < 2; i++)
+	{
+		pcModel->Wire(SPoint(afX[i], 0, .5), SPoint(afX[i], 8, 3), gsSteel, FK_SteelGirder, 2);
+		pcModel->Box(afX[i] - .2, 6.8, 0, afX[i] + .3, 7.3, 3, gsSteel, FK_SteelGirder);
+		pcModel->Wire(SPoint(afX[i], .5, 4.4), SPoint(afX[i], 8, 7), gsPale, FK_Railing);
+		AddPole(pcModel, afX[i], .5, .8, 4.4, .22, gsPale, FK_Railing);
+		AddPole(pcModel, afX[i], 4.2, 2, 5.7, .18, gsPale, FK_Railing);
+	}
 }
 
 
@@ -3049,6 +3082,7 @@ static void MakeOnRoofs(CModels* pcModels)
 	MakeRoofLounge(pcModels);
 	MakeTankPlatform(pcModels);
 	MakeRoofCatwalk(pcModels);
+	MakeCatwalkSteps(pcModels);
 	MakeTrackingDish(pcModels);
 }
 

@@ -79,6 +79,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 53 Ducting unbroken **[sure]**: each cell is hung alone and refusals leave holes. Hang a wall's longest clear stretch whole or not at all, with end and corner pieces.
   Built 2026-12-31: a duct is hung whole on the longest clear stretch of its wall, goes round the corner with its other wall, and ends in the wall; a works' pipes too.
 - 54 Roof catwalks **[new]**: a deck with open ends. End pieces with steps, and a group that joins the roof hut to the tank platform or plant.
+  Built 2026-12-31: a catwalk has steps down at an open end, and joins the roof hut to a tank platform; a group whose parts depend on each other is put down whole or not at all.
 - 57 Balustrades and banisters **[guess]**: three mismatches seen (inset, no post at the join, railing cut to posts). Same inset, a post at the join. Your answer: mend all three, with a newel post at the join.
 - 55 Saloon C pillar **[likely]**: the painting's rear window is broken, and the one long side pane lets the window cutter take the pillar as glass. Mend the picture, split the pane at the pillars.
 - 61 Market tables get awnings **[new]**: front poles and a striped cloth; the hall's indoor tables stay bare as a prop of their own.

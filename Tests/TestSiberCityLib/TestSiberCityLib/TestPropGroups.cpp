@@ -273,6 +273,51 @@ void TestGroups(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A catwalk's never only cut off: there are steps up to each end, the right way round.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCatwalksEnds(void)
+{
+	const SPropGroup*	pasGroups;
+	const SGroupItem*	psItem;
+	const SGroupItem*	psOther;
+	size				uiGroups;
+	size				ui;
+	int32				iCatwalks;
+	int32				iEnds;
+	int32				i;
+	int32				j;
+
+	iCatwalks = 0;
+	uiGroups = GetRoofGroups(&pasGroups);
+	for (ui = 0; ui < uiGroups; ui++)
+	{
+		for (i = 0; (i < PROP_GROUP_ITEMS) && (pasGroups[ui].asItems[i].uiProp != PR_Max); i++)
+		{
+			psItem = &pasGroups[ui].asItems[i];
+			if (psItem->uiProp != PR_RoofCatwalk)
+			{
+				continue;
+			}
+			AssertInt(CS_North, psItem->uiTurn);
+			AssertTrue(pasGroups[ui].bWhole);
+			iCatwalks++;
+			iEnds = 0;
+			for (j = 0; (j < PROP_GROUP_ITEMS) && (pasGroups[ui].asItems[j].uiProp != PR_Max); j++)
+			{
+				psOther = &pasGroups[ui].asItems[j];
+				iEnds += ((psOther->uiProp == PR_CatwalkSteps) && (psOther->uiTurn == CS_West) && (psOther->uiX + 1 == psItem->uiX) && (psOther->uiY == psItem->uiY)) ? 1 : 0;
+				iEnds += ((psOther->uiProp == PR_CatwalkSteps) && (psOther->uiTurn == CS_East) && (psOther->uiX == psItem->uiX + 2) && (psOther->uiY == psItem->uiY)) ? 1 : 0;
+			}
+			AssertInt(2, iEnds);
+		}
+	}
+	AssertInt(2, iCatwalks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each frame's red says which it is.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -351,6 +396,7 @@ void TestPropGroups(void)
 	TestPutThing();
 	TestGroupWays();
 	TestGroups();
+	TestCatwalksEnds();
 	TestTurningPictures();
 
 	ImageChannelDescriptorKill();
