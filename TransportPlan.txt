@@ -279,7 +279,7 @@ C. Scooters
     f. Teenagers ride them as well, but don't drive cars. Anybody sits behind, small children too.
     g. Measured, as steps 8 and 9 were: who rides them, and what becomes of the buses, the fares and the streets' speed.
     h. Then couriers: food stalls and small shops send somebody out by scooter, so that they're about all day.
-    - Later: weaving between the cars and up to the lights. Until then a scooter keeps its place in the lane, as a short car.
+    - Later: weaving between the cars and up to the lights. Built 2026-12-31, below.
     - The user's answers of 2026-12-29: teenagers, no trike, couriers after the rest, weaving later, and
       small children behind, as in South Africa.
     - Built 2026-12-29, all but its painting. The city's file has a new version, 63 with the gangs' changes.
@@ -521,6 +521,31 @@ C. Scooters
         Of their time spent standing     13.4%    12.8%
       It's a little less than a trial in six cities had promised, as one city differs from another by more than this.
     - Nobody on foot waits longer for it: those held at a kerb for 820 ticks went from 3,603 to 3,129.
+
+    Built 2026-12-31: scooters weave through traffic, by the user's rules.
+    - On a main road a scooter goes past what stands or crawls before it. From the lane by the middle of the road it goes
+      down the middle line, on its own side of it, and from the lane by the kerb between the two lanes. All scooters do,
+      also with somebody behind. It goes 15 km/h past what stands, and leaves what does more than 17 alone.
+    - It comes back where there's a gap, or at the front of the queue, before the junction. Only one comes in before the
+      same car as that stands, or the car would never get over.
+    - When two meet on the middle line, the one with fewer scooters going its way gives way and comes back in. If it can't
+      find a gap, they pass slowly, each on its own side.
+    - Not on streets: the lanes there are so near each other that a scooter in the middle would be hit. It could go by the
+      kerb where nothing's parked, which isn't built.
+    - Ambulances and police cars drove into others before this, in 11 of 12 towns in three hours. Each lane has its own
+      distances now, for one that makes way and one that gets by, and there's just room for all of them side by side, both
+      ways. On a street too, where two ambulances can meet between cars that make way.
+    - Twelve cities from 7:00 to 10:00, before and after, on the town's streets:
+                                         Before   After
+        Scooters' speed, km/h            15.8     16.6
+        Cars, vans and trucks', km/h     15.6     15.5
+        Buses' speed, km/h               13.3     13.3
+        Ticks that two vehicles touched  216      0
+      Scooters are faster in all twelve. The others' difference is less than one city's from another. Scooters set out to
+      go past others 275 times, about eight times an hour in each city: there are few of them, and most queues are short.
+    - Nothing touches in 96 harder runs either: 24 cities, 10 minutes each, with 20 or 120 scooters on their way at once,
+      and with three ambulances or none. With 120, which is far more than usual, the others
+      are an eighth to a sixth slower.
 
 What it touches
 ---------------

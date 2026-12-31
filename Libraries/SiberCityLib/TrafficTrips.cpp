@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySides.h"
 #include "CityTraffic.h"
 #include "ParkingPlaces.h"
+#include "TrafficSpeeds.h"
 
 
 #define TRIP_TURNS_WIDE			(TRAFFIC_CELL * 3 / 4)	//Past the middle of its way off the road that it needs, to turn in.
@@ -171,6 +172,8 @@ uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 
 	psVehicle->bMakesWay = false;
 	psVehicle->bCrossing = false;
 	psVehicle->bLetIn = false;
+	psVehicle->uiWeaves = PW_None;
+	psVehicle->uiLetBefore = 0;
 	psVehicle->uiLane = CITY_NONE;
 	psVehicle->uiLeaving = CITY_NONE;
 	psVehicle->bOffRoad = true;
@@ -300,7 +303,20 @@ void CCityTraffic::DriveTrip(SCityVehicle* psVehicle)
 			ComeBackIn(psVehicle, psTrip);
 			return;
 		}
+		if (psVehicle->uiWeaves == PW_Past)
+		{
+			Weave(psVehicle);
+			return;
+		}
 		Drive(psVehicle);
+		if ((psVehicle->uiWeaves == PW_Back) && IsOnLastLane(psVehicle) && (psVehicle->iSpeed == 0) && !psVehicle->bCrossing && (GetTripStop(psVehicle, psTrip) - psVehicle->iAlong <= WEAVE_BACK_BY) && IsBesideLine(psVehicle))
+		{
+			psTrip->iWaited++;
+			if (psTrip->iWaited > WEAVE_WAITS_MOST)
+			{
+				DriveRound(psVehicle, psTrip);		//The queue beside it leaves it no gap to come in by.
+			}
+		}
 		if (IsOnLastLane(psVehicle))
 		{
 			AskToGoIn(psVehicle, psTrip);
@@ -308,6 +324,10 @@ void CCityTraffic::DriveTrip(SCityVehicle* psVehicle)
 		if (psTrip->uiState == TS_OnRoad)
 		{
 			MoveOn(psVehicle);
+			if (CanWeave(psVehicle))
+			{
+				StartWeaving(psVehicle);
+			}
 		}
 		return;
 	case TS_GoingIn:
@@ -706,6 +726,26 @@ int32 CCityTraffic::GetTripStop(SCityVehicle* psVehicle, SCityTrip* psTrip)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's near enough to where it stops by the kerb to go over to that already, so it only goes to the left.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsGoingToKerb(SCityVehicle* psVehicle)
+{
+	SCityTrip*	psTrip;
+	SDriveEnd*	psEnd;
+
+	if (!IsOnLastLane(psVehicle) || (psVehicle->iAside <= 0) || psVehicle->bCrossing)
+	{
+		return false;
+	}
+	psTrip = masTrips.Get(psVehicle->uiTrip);
+	psEnd = mcDriveWays.GetEnd(psTrip->uiTo);
+	return psEnd->bKerb && (psEnd->iAside > Greater(GetTripStop(psVehicle, psTrip) - psVehicle->iAlong, 0) * 2 / 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many vehicles are in a lane.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -783,10 +823,18 @@ void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	iFar = GetTripStop(psVehicle, psTrip) - psVehicle->iAlong;
 	if (psEnd->bKerb)
 	{
+		if ((psVehicle->iAside < 0) && IsBesideLine(psVehicle))
+		{
+			if (iFar <= 0)
+			{
+				DriveRound(psVehicle, psTrip);		//Whoever made way for it stands between it and the kerb.
+			}
+			return;
+		}
 		psVehicle->iAside = Greater(psVehicle->iAside, psEnd->iAside - Greater(iFar, 0) * 2 / 3);
 		if ((iFar <= 0) && psEnd->bInRoad)
 		{
-			psVehicle->iAside = psEnd->iAside;
+			psVehicle->iAside = Greater(psEnd->iAside, GetAsideToMakeWay(masLanes.Get(psVehicle->uiLane)));
 			psVehicle->bMakesWay = true;
 			psVehicle->iSpeed = 0;
 			psTrip->uiState = TS_Standing;

@@ -384,6 +384,9 @@
     <ClCompile Include="TrafficUrgent.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="TrafficWeaving.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="DriveWays.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -1038,6 +1041,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityTraffic.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficSpeeds.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="DriveWays.h">

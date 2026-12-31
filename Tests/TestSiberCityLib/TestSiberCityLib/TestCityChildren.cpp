@@ -368,7 +368,7 @@ void TestCityChildren(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 256, 256);
+	cMaker.Make(2, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, TEST_CHILDREN_FROM, (size)TEST_CHILDREN_PEOPLE);
 	TestFamiliesHaveScooters(pSimulation->GetBehaviour());
 	gcLogger.Info2("Given a scooter: ", IntToString(GiveScooters(pSimulation->GetBehaviour())), " families", NULL);
