@@ -39,7 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MEET_ROUND			20			//Game cells that the way there may be longer by, over twice as long as straight there.
 #define MEET_LASTS			75			//Minutes that they keep free for it,
 #define MEET_SPARE			25			//and to be on time, for it or for work.
-#define MEET_SLEEP			455			//Minutes from getting home until they'd have to set out for work the next day.
+#define MEET_SLEEP			425			//Minutes from getting home until they'd have to set out for work the next day.
 #define MEET_NIGHT_ENDS		(4 * 60)	//Whoever's at work before this has worked all night,
 #define MEET_NIGHT_SLEPT	15			//and isn't up again before this hour.
 #define MEET_LOOKS			15			//Minutes from one time that's looked at to the next.

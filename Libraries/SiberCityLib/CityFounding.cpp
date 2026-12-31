@@ -2162,7 +2162,7 @@ void CCityFounding::PutWhereTheyAre(uint16 uiWho)
 
 	psCreature = mpcPeople->GetCreature(uiWho);
 	uiUp = (uint16)((mpcPeople->muiMinute + 2 * MINUTES_IN_DAY - 7 * 60 - psCreature->iHours * 15) % MINUTES_IN_DAY);
-	iTired = (uiUp < 16 * 60) ? 245 - uiUp / 6 : 90 + (uiUp - 16 * 60) / 3;
+	iTired = (uiUp < 17 * 60) ? 245 - uiUp / 6 : 75 + (uiUp - 17 * 60) / 2;
 	for (ui = 0; ui < CN_Num; ui++)
 	{
 		psCreature->auiLevels[ui] = (uint8)mpcPeople->Random(110, 250);
