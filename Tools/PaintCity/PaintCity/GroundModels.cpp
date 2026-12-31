@@ -34,7 +34,7 @@ const SPaint	gsEarth = {74, 68, 58, false};
 const SPaint	gsStone = {104, 116, 112, false};
 
 
-//One of the kinds in hedges.py, in fine cells.  The first three are clipped, and the rest are as wide as they grow.
+//One of the kinds in gasGrownHedges, in fine cells.  The first three are clipped, and the rest are as wide as they grow.
 struct SHedgeModel
 {
 	const char*	szName;
@@ -157,7 +157,7 @@ static void MakeBrokenWall(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its picture's TreeBuilder's (hedges.py).  The cell at one end that nothing's seen of is for each side to have a picture of its own.
+// Its picture's TreeBuilder's (HedgePieces.h).  The cell at one end that nothing's seen of is for each side to have a picture of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeHedge(CModels* pcModels, const SHedgeModel* psHedge, int32 iStage)

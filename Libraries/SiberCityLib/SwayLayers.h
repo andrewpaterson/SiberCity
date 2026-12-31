@@ -53,7 +53,7 @@ struct SSwayPlace
 };
 
 
-//A tree's layers in all its turns, as scripts/propmodels/trees.py writes them, where they're the same whatever its health, and as PaintCity does for the city.
+//A tree's layers in all its turns, as "PaintCity plants trees" writes them, where they're the same whatever its health, and as PaintCity does for the city.
 class CSwayPlaces
 {
 protected:

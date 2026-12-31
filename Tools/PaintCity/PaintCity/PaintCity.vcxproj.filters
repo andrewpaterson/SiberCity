@@ -327,6 +327,27 @@
     <ClCompile Include="PropTakes.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="GrownPlants.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="HedgePieces.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="LayerSheets.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="LeafShadows.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PlantCommands.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PlantDrawings.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PlantPixels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PythonMath.cpp">
       <Filter>Source\Math</Filter>
     </ClCompile>
@@ -633,6 +654,27 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropTakes.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="GrownPlants.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="HedgePieces.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="LayerSheets.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="LeafShadows.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantCommands.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantDrawings.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantPixels.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PythonMath.h">

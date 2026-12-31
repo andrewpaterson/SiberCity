@@ -33,7 +33,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
 #define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
 #define ROOT_BLACK		15.0
-#define HEDGE_MIDDLE	80		//The row of a hedge's file that its game cell's middle is on, on the ground.  It's in the middle across.  As MIDDLE in hedges.py.
 #define DUSK_LIGHT		84.0	//What's lighter than this is only DUSK_SHARE as much lighter: it's never bright day in the city.
 #define DUSK_SHARE		.5
 

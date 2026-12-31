@@ -29,6 +29,96 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The trunk has none under it, as it isn't lifted off the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutEdge(CSheet* pcWhole, CSheet* pcSheet, SSwayPlace* psPlace)
+{
+	int32	iWide;
+	int32	iFrom;
+	int32	xTo;
+	int32	yTo;
+	int32	x;
+	int32	y;
+	int32	i;
+
+	iWide = pcWhole->GetWidth() / SWAY_TURNS;
+	iFrom = psPlace->iTurn * SWAY_SHEET + psPlace->sSheet.x;
+	for (y = 0; y < psPlace->sSize.y; y++)
+	{
+		for (x = 0; x < psPlace->sSize.x; x++)
+		{
+			if (pcSheet->IsClear(iFrom + x, psPlace->sSheet.y + y))
+			{
+				continue;
+			}
+			for (i = 0; i < NEIGHBOURS; i++)
+			{
+				xTo = psPlace->sPlace.x + x + gasLeftFirst[i].x;
+				yTo = psPlace->sPlace.y + y + gasLeftFirst[i].y;
+				if ((xTo >= 0) && (yTo >= 0) && (xTo < iWide) && (yTo < pcWhole->GetHeight()) && !((psPlace->iLayer == SWAY_TRUNK) && (gasLeftFirst[i].y > 0)))
+				{
+					pcWhole->Set(psPlace->iTurn * iWide + xTo, yTo, SWAY_EDGE);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutLayer(CSheet* pcWhole, CSheet* pcSheet, SSwayPlace* psPlace)
+{
+	int32	iTo;
+	int32	iFrom;
+	int32	x;
+	int32	y;
+
+	iTo = psPlace->iTurn * (pcWhole->GetWidth() / SWAY_TURNS) + psPlace->sPlace.x;
+	iFrom = psPlace->iTurn * SWAY_SHEET + psPlace->sSheet.x;
+	for (y = 0; y < psPlace->sSize.y; y++)
+	{
+		for (x = 0; x < psPlace->sSize.x; x++)
+		{
+			if (!pcSheet->IsClear(iFrom + x, psPlace->sSheet.y + y))
+			{
+				pcWhole->SetPaint(iTo + x, psPlace->sPlace.y + y, pcSheet->GetPaint(iFrom + x, psPlace->sSheet.y + y));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All the edges are behind all the layers, as the game draws them.
+//
+//////////////////////////////////////////////////////////////////////////
+void PutLayersTogether(CSheet* pcWhole, CSheet* pcSheet, CSwayPlaces* pcPlaces)
+{
+	int32	iTurn;
+	int32	i;
+
+	pcWhole->Fill(COLOUR_CLEAR);
+	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
+	{
+		for (i = 0; i < pcPlaces->NumLayers(iTurn); i++)
+		{
+			PutEdge(pcWhole, pcSheet, pcPlaces->Get(iTurn, i));
+		}
+		for (i = 0; i < pcPlaces->NumLayers(iTurn); i++)
+		{
+			PutLayer(pcWhole, pcSheet, pcPlaces->Get(iTurn, i));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPlantLayers::Load(const char* szName)
@@ -126,92 +216,13 @@ bool CPlantLayers::Repaint(const char* szName, const char* szTree)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All the edges are behind all the layers, as the game draws them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPlantLayers::PutTogether(CSheet* pcWhole)
 {
-	int32	iTurn;
-	int32	i;
-
-	if (!mbRepainted)
+	if (mbRepainted)
 	{
-		return;
-	}
-	pcWhole->Fill(COLOUR_CLEAR);
-	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
-	{
-		for (i = 0; i < mcPainted.NumLayers(iTurn); i++)
-		{
-			PutEdge(pcWhole, iTurn, mcPainted.Get(iTurn, i));
-		}
-		for (i = 0; i < mcPainted.NumLayers(iTurn); i++)
-		{
-			PutLayer(pcWhole, iTurn, mcPainted.Get(iTurn, i));
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The trunk has none under it, as it isn't lifted off the ground.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace)
-{
-	int32	iWide;
-	int32	xTo;
-	int32	yTo;
-	int32	x;
-	int32	y;
-	int32	i;
-
-	iWide = pcWhole->GetWidth() / SWAY_TURNS;
-	for (y = 0; y < psPlace->sSize.y; y++)
-	{
-		for (x = 0; x < psPlace->sSize.x; x++)
-		{
-			if (mcSheet.IsClear(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y))
-			{
-				continue;
-			}
-			for (i = 0; i < NEIGHBOURS; i++)
-			{
-				xTo = psPlace->sPlace.x + x + gasLeftFirst[i].x;
-				yTo = psPlace->sPlace.y + y + gasLeftFirst[i].y;
-				if ((xTo >= 0) && (yTo >= 0) && (xTo < iWide) && (yTo < pcWhole->GetHeight()) && !((psPlace->iLayer == SWAY_TRUNK) && (gasLeftFirst[i].y > 0)))
-				{
-					pcWhole->Set(iTurn * iWide + xTo, yTo, SWAY_EDGE);
-				}
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CPlantLayers::PutLayer(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace)
-{
-	int32	iTo;
-	int32	iFrom;
-	int32	x;
-	int32	y;
-
-	iTo = iTurn * (pcWhole->GetWidth() / SWAY_TURNS) + psPlace->sPlace.x;
-	iFrom = iTurn * SWAY_SHEET + psPlace->sSheet.x;
-	for (y = 0; y < psPlace->sSize.y; y++)
-	{
-		for (x = 0; x < psPlace->sSize.x; x++)
-		{
-			if (!mcSheet.IsClear(iFrom + x, psPlace->sSheet.y + y))
-			{
-				pcWhole->SetPaint(iTo + x, psPlace->sPlace.y + y, mcSheet.GetPaint(iFrom + x, psPlace->sSheet.y + y));
-			}
-		}
+		PutLayersTogether(pcWhole, &mcSheet, &mcPainted);
 	}
 }
 

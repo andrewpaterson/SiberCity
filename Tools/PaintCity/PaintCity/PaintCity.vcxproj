@@ -181,6 +181,13 @@
     <ClCompile Include="PropSheets.cpp" />
     <ClCompile Include="PropTables.cpp" />
     <ClCompile Include="PropTakes.cpp" />
+    <ClCompile Include="GrownPlants.cpp" />
+    <ClCompile Include="HedgePieces.cpp" />
+    <ClCompile Include="LayerSheets.cpp" />
+    <ClCompile Include="LeafShadows.cpp" />
+    <ClCompile Include="PlantCommands.cpp" />
+    <ClCompile Include="PlantDrawings.cpp" />
+    <ClCompile Include="PlantPixels.cpp" />
     <ClCompile Include="PythonMath.cpp" />
     <ClCompile Include="RampEnds.cpp" />
     <ClCompile Include="RoofModels.cpp" />
@@ -284,6 +291,13 @@
     <ClInclude Include="PropSheets.h" />
     <ClInclude Include="PropTables.h" />
     <ClInclude Include="PropTakes.h" />
+    <ClInclude Include="GrownPlants.h" />
+    <ClInclude Include="HedgePieces.h" />
+    <ClInclude Include="LayerSheets.h" />
+    <ClInclude Include="LeafShadows.h" />
+    <ClInclude Include="PlantCommands.h" />
+    <ClInclude Include="PlantDrawings.h" />
+    <ClInclude Include="PlantPixels.h" />
     <ClInclude Include="PythonMath.h" />
     <ClInclude Include="RampEnds.h" />
     <ClInclude Include="Sheet.h" />

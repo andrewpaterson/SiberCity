@@ -463,7 +463,7 @@ void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, SSwayPlace* 
 			psLayer->cTwig.Set(x, y, !mpcDead->IsClear(iAcross, iDown));
 			if (!mpcSheet->IsClear(iAcross, iDown))
 			{
-				//A dying pine's brown needles are like its bark, and trees.py has taken its whole trunk for them.
+				//A dying pine's brown needles are like its bark, and GetPlantKind has taken its whole trunk for them.
 				bWood = IsDrawnWood(iAcross, iDown) || (psLayer->bTrunk && (miHealth == TREE_HEALTHS - 1) && psLayer->cTwig.Get(x, y));
 				psLayer->cWood.Set(x, y, bWood);
 				psLayer->cLeaf.Set(x, y, !bWood);
@@ -477,7 +477,7 @@ void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, SSwayPlace* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A leaf that's as pale or as brown as the bark was taken for wood by trees.py, most of all on a thin tree.  The dead tree has the real branches: what's wood
+// A leaf that's as pale or as brown as the bark was taken for wood by GetPlantKind, most of all on a thin tree.  The dead tree has the real branches: what's wood
 // where it has none is a leaf, but for the edge of a branch, and one a pixel wide with few leaves by it.  False if there were none.
 //
 //////////////////////////////////////////////////////////////////////////

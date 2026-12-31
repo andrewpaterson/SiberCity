@@ -38,7 +38,7 @@ struct STreeLeaves
 
 struct STreeFlowers
 {
-	uint32		auiDrawn[TREE_DRAWN];	//As trees.py has them.
+	uint32		auiDrawn[TREE_DRAWN];	//As GrownPlants.cpp has them.
 	STreeLeaves	sPaint;
 };
 

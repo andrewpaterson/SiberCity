@@ -33,6 +33,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Insides.h"
 #include "PeopleCommands.h"
 #include "PictureView.h"
+#include "PlantCommands.h"
 #include "PropCommands.h"
 #include "RampEnds.h"
 #include "Train.h"
@@ -43,6 +44,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 static const SCommand	gasCommands[] =
 {
 	{"props",	0,	RunPropCommand,		"<command>",	"the props' models, their tables and their finished sheets"},
+	{"plants",	0,	RunPlantCommand,	"<command>",	"trees, shrubs and hedges from TreeBuilder's drawings, in the city's size and colours"},
 	{"grounds",	0,	RunGroundCommand,	"<command>",	"slabs of ground and water, and the cliffs' and the canal's walls"},
 	{"insides",	0,	RunInsideCommand,	"<command>",	"the walls and floors of rooms"},
 	{"walls",	0,	RunWallCommand,		"<command>",	"the outside walls' sheets, Pictures/Facades"},

@@ -27,6 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //is and about as large.  "<name>.png" has its turns side by side, in as much room as each other and clear round them.
 #define PLANTS_FOLDER	"scripts/propmodels/plants/"
 #define PLANT_PARTS		4
+#define HEDGE_MIDDLE	80		//The row of a hedge's file that its game cell's middle is on, on the ground.  It's in the middle across.
 
 
 SPaint	GetDusk(const SPaint& sPaint);		//How light it is in the city.

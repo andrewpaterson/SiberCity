@@ -25,7 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Sheet.h"
 
 
-//A tree's layers, which the wind moves: its trunk and groups of its branches.  "<name>.png" has them, and "<tree>.txt" says where they go (trees.py).
+//A tree's layers, which the wind moves: its trunk and groups of its branches.  "<name>.png" has them, and "<tree>.txt" says where they go ("PaintCity plants trees").
 #define PLANT_LAYERS_FOLDER	"scripts/propmodels/plants/layers/"
 
 
@@ -51,11 +51,12 @@ public:
 
 protected:
 	bool	Repaint(const char* szName, const char* szTree);
-	void	PutEdge(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace);
-	void	PutLayer(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace);
 	void	LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround);
 	bool	HasRoom(SSwayPlace* psPlace);
 };
+
+
+void	PutLayersTogether(CSheet* pcWhole, CSheet* pcSheet, CSwayPlaces* pcPlaces);	//The whole tree, in its four turns, with nothing moved.  pcWhole has its size.
 
 
 #endif // __PLANT_LAYERS_H__
