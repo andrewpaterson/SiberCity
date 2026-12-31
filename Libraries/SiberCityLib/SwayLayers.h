@@ -87,6 +87,8 @@ enum ESwayHold
 	SWH_Plate,		//By its top, and it swings a little along its wall, all in one piece.
 	SWH_Ball,		//By its top, on a wire, and it swings any way.
 	SWH_Canopy,		//By its middle, on a pole, and it tips any way and its rim flutters: an umbrella.
+	SWH_Whip,		//By its foot, and it bends any way: one upright wire.
+	SWH_Mast,		//The same, but it's everything there is from the foot up.
 	SWH_Plant,		//By its foot, and it bends any way: a small plant in one picture.
 	SWH_Sapling,	//The same, but it's wood and stiffer.
 	SWH_Flowers,	//A bed of them, which nod each by itself.

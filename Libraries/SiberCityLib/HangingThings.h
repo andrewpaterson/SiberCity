@@ -74,6 +74,8 @@ protected:
 	bool			IsBefore(const SHangingPart* psPart, SFloat32Vec2 sPlace, int32 x, int32 y);
 	bool			IsPole(int32 x, int32 y);
 	bool			IsBall(const SHangingPart* psPart, int32 x, int32 y);
+	bool			IsUpright(const SHangingPart* psPart);
+	bool			IsAbove(size uiPart, int32 x, int32 y);
 	bool			IsCanopy(const SHangingPart* psPart, int32 x, int32 y);
 	bool			IsSheet(int32 iPart);
 	void			AddStill(void);
@@ -81,10 +83,12 @@ protected:
 	int32			FindStillTop(int32 x, int32* piOver);
 	int32			FindBeside(int32 x, int32 iStep, int32 iOver, int32* piTop);
 	void			FillUnder(SSwayLayer* psStill, int32 x);
+	void			FillBeside(SSwayLayer* psStill, int32 x);
 	void			AddPart(size uiPart);
 	void			CloseBall(SSwayLayer* psLayer, size uiPart);
 	void			SetCorners(SSwayLayer* psLayer, size uiPart);
 	void			SetCanopyCorners(SSwayLayer* psLayer, size uiPart);
+	void			SetUprightCorners(SSwayLayer* psLayer, size uiPart);
 };
 
 

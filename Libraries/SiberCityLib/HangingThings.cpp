@@ -38,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define HANGING_LOOKS		12		//At how high a place on a canopy is, each nearer to it than the one before.
 #define HANGING_BRIGHT		180		//How red a ball is at the least.
 #define HANGING_BEFORE		4.4f	//How much nearer than a part something is that's in front of it, along x and y, in fine cells.
+#define HANGING_WHIP		1.0f	//Pixels to a side of a whip's middle.
 #define HANGING_FILL		16		//Pixels to a side that what's behind is looked for.
 
 
@@ -92,6 +93,13 @@ static const SHangingPart gasHangingParts[] =
 	{PR_TeaCart,				SWH_Canopy,	0.1f,	7.9f,	4.0f,	9.6f,	8.0f,	0.0f,	0.0f,	false},	//Its wheels are a fine cell up in its model.
 	{PR_CafeUmbrella,			SWH_Canopy,	0.2f,	7.8f,	4.0f,	10.9f,	9.2f,	0.0f,	0.0f,	false},
 	{PR_MarketUmbrella,			SWH_Canopy,	0.1f,	7.9f,	4.0f,	10.9f,	9.2f,	0.0f,	0.0f,	false},
+	{PR_WhipAerials,			SWH_Whip,	2.0f,	2.0f,	2.0f,	15.0f,	2.4f,	0.0f,	0.0f,	true},
+	{PR_WhipAerials,			SWH_Whip,	6.0f,	6.0f,	2.0f,	11.0f,	2.4f,	0.0f,	0.0f,	true},
+	{PR_WhipAerials,			SWH_Whip,	2.0f,	2.0f,	6.0f,	13.0f,	2.4f,	0.0f,	0.0f,	true},
+	{PR_WhipAerials,			SWH_Whip,	6.0f,	6.0f,	6.0f,	18.0f,	2.4f,	0.0f,	0.0f,	true},
+	{PR_WhipAerials,			SWH_Whip,	4.0f,	4.0f,	4.0f,	20.0f,	3.0f,	0.0f,	0.0f,	true},
+	{PR_CombAerial,				SWH_Mast,	4.0f,	4.0f,	4.0f,	15.0f,	9.0f,	0.0f,	0.0f,	true},	//Its stays hold it there.
+	{PR_HomeAerials,			SWH_Mast,	4.3f,	4.3f,	3.3f,	13.0f,	7.5f,	0.0f,	0.0f,	true},
 	{PR_BladeSign,				SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 1,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 2,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
@@ -366,6 +374,10 @@ int32 CHangingCutter::FindPart(int32 x, int32 y)
 		{
 			iLeast = IsBall(psPart, x, y) ? (int32)ui : iLeast;
 		}
+		else if (IsUpright(psPart))
+		{
+			iLeast = IsAbove(ui, x, y) ? (int32)ui : iLeast;
+		}
 		else if (psPart->eHold == SWH_Canopy)
 		{
 			iLeast = IsCanopy(psPart, x, y) ? (int32)ui : iLeast;
@@ -467,6 +479,47 @@ bool CHangingCutter::IsBall(const SHangingPart* psPart, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHangingCutter::IsUpright(const SHangingPart* psPart) { return (psPart->eHold == SWH_Whip) || (psPart->eHold == SWH_Mast); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over the part's foot.  Of whips in the same column, all are the one that goes the highest.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHangingCutter::IsAbove(size uiPart, int32 x, int32 y)
+{
+	SFloat32Vec2	sFoot;
+	SFloat32Vec2	sTop;
+	SFloat32Vec2	sOther;
+	size			ui;
+
+	sFoot = GetOnPicture(mpsParts[uiPart].fFrom, mpsParts[uiPart].fY, mpsParts[uiPart].fBottom);
+	if (mpsParts[uiPart].eHold == SWH_Mast)
+	{
+		return (float32)y + 0.5f < sFoot.y;
+	}
+	if ((fabsf((float32)x + 0.5f - sFoot.x) > HANGING_WHIP) || ((float32)y + 0.5f > sFoot.y))
+	{
+		return false;
+	}
+	sTop = GetOnPicture(mpsParts[uiPart].fFrom, mpsParts[uiPart].fY, mpsParts[uiPart].fTop);
+	for (ui = 0; ui < muiParts; ui++)
+	{
+		sOther = GetOnPicture(mpsParts[ui].fFrom, mpsParts[ui].fY, mpsParts[ui].fTop);
+		if ((fabsf(sOther.x - sTop.x) < HANGING_WHIP) && (sOther.y < sTop.y))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // It's a low cone, so from above there's no more of it to see than its rim goes round.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -526,6 +579,10 @@ void CHangingCutter::AddStill(void)
 		{
 			FillUnder(psLayer, x);
 		}
+		else if (IsUpright(&mpsParts[0]))
+		{
+			FillBeside(psLayer, x);
+		}
 		else
 		{
 			FillBehind(psLayer, x);
@@ -560,6 +617,35 @@ void CHangingCutter::FillUnder(SSwayLayer* psStill, int32 x)
 				*psStill->maiDepths.Get(uiAt - (size)i * iWide) = iDepth - 1 + (msHome.x + msHome.y) * DEPTH_UNITS;
 			}
 			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One column of what's behind a whip near its foot, which is as it is right beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHangingCutter::FillBeside(SSwayLayer* psStill, int32 x)
+{
+	int32	iWide;
+	int32	iFrom;
+	int32	y;
+	size	uiAt;
+
+	iWide = psStill->sSize.x;
+	for (y = 0; y < psStill->sSize.y; y++)
+	{
+		uiAt = (size)y * iWide + x;
+		if (*maiParts.Get(uiAt) >= 0)
+		{
+			iFrom = ((x > 0) && (*maiParts.Get(uiAt - 1) == HANGING_STILL)) ? x - 1 : x + 1;
+			if ((iFrom < iWide) && (*maiParts.Get((size)y * iWide + iFrom) == HANGING_STILL))
+			{
+				*psStill->masPixels.Get(uiAt) = mpcPicture->Get(iFrom, y);
+				*psStill->maiDepths.Get(uiAt) = Lesser((int32)mpcDepths->Get(iFrom, y), (int32)mpcDepths->Get(x, y)) - 1 + (msHome.x + msHome.y) * DEPTH_UNITS;
+			}
 		}
 	}
 }
@@ -726,6 +812,10 @@ void CHangingCutter::AddPart(size uiPart)
 	{
 		SetCanopyCorners(psLayer, uiPart);
 	}
+	else if (IsUpright(&mpsParts[uiPart]))
+	{
+		SetUprightCorners(psLayer, uiPart);
+	}
 	else
 	{
 		SetCorners(psLayer, uiPart);
@@ -862,6 +952,43 @@ void CHangingCutter::SetCanopyCorners(SSwayLayer* psLayer, size uiPart)
 			psCorner->fAcross = atan2f(sFrom.y, sFrom.x);
 			psCorner->fLean = 0.0f;
 			psCorner->fWeight = fminf(1.0f, sFrom.SquareMagnitude() / (fRadius * fRadius));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It bends more the higher it is, and not at all at its foot.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHangingCutter::SetUprightCorners(SSwayLayer* psLayer, size uiPart)
+{
+	const SHangingPart*	psPart;
+	SSwayCorner*		psCorner;
+	SFloat32Vec2		sFoot;
+	float32				fLong;
+	float32				fUp;
+	int32				x;
+	int32				y;
+
+	psPart = &mpsParts[uiPart];
+	fLong = psPart->fTop - psPart->fBottom;
+	psLayer->sStiff.Init(0.0f, 0.0f, 1.0f);
+	psLayer->sJoint.Init(0.0f, 0.0f, psPart->fBottom);
+	psLayer->sMiddle.Init(0.0f, 0.0f, psPart->fBottom + fLong / 2.0f);
+	sFoot = GetOnPicture(psPart->fFrom, psPart->fY, psPart->fBottom);
+	for (y = 0; y <= psLayer->sQuads.y; y++)
+	{
+		for (x = 0; x <= psLayer->sQuads.x; x++)
+		{
+			psCorner = psLayer->masCorners.Get((size)y * (psLayer->sQuads.x + 1) + x);
+			fUp = fmaxf(0.0f, (sFoot.y - (float32)(psLayer->sCard.y + y * SWAY_QUAD)) / FINE_HEIGHT);
+			psCorner->sFromJoint.Init(0.0f, 0.0f, fUp);
+			psCorner->fHigh = psPart->fBottom + fUp;
+			psCorner->fAcross = 0.0f;
+			psCorner->fLean = 0.0f;
+			psCorner->fWeight = fUp * fUp / (fLong * fLong);
 		}
 	}
 }

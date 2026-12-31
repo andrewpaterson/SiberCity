@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define HANGS_LATER		20000
+#define HANGS_WHIPS		3		//Three of the five are in one column, and go as one.
 #define HANGS_MOMENTS	100		//A twentieth of a second apart.
 #define HANGS_CITY		160
 #define HANGS_AREA_WIDE	400
@@ -147,7 +148,7 @@ static void TestHangingParts(void)
 	for (ui = 0; ui < NumHangingParts(); ui++)
 	{
 		psPart = GetHangingPart(ui);
-		AssertTrue((psPart->eHold == SWH_Still) || (psPart->fFrom < psPart->fTo));
+		AssertTrue((psPart->eHold == SWH_Still) || (psPart->eHold == SWH_Whip) || (psPart->eHold == SWH_Mast) || (psPart->fFrom < psPart->fTo));
 		AssertTrue((psPart->eHold == SWH_Trunk) || (psPart->fBottom < psPart->fTop));
 		for (uiOther = 0; IsFirstPart(ui) && (uiOther < ui); uiOther++)
 		{
@@ -187,6 +188,7 @@ static void TestHangingAtRest(CHangingFixture* pcFixture)
 			{
 				iParts += (GetHangingPart(uiPart)->eHold != SWH_Still) ? 1 : 0;
 			}
+			iParts = (GetHangingPart(ui)->eHold == SWH_Whip) ? 1 + HANGS_WHIPS : iParts;
 			AssertInt(iParts, pcFixture->mcView.NumLayers());
 
 			cPicture.Init();
@@ -536,6 +538,62 @@ static void TestCanopyTips(CHangingFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An aerial bends the way the wind blows, the most at its top, and its foot
+// stays where it is with whatever it stands on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAerialsBend(CHangingFixture* pcFixture)
+{
+	const uint16	auiProps[] = {PR_WhipAerials, PR_CombAerial, PR_HomeAerials};
+	CSwaySprings	cSprings;
+	CSteadyWind		cWind;
+	SSwayLayer*		psLayer;
+	SSwayCorner*	psCorner;
+	SFloat32Vec3	sMoved;
+	float32			fTop;
+	float32			fFoot;
+	uint8			uiTurn;
+	size			ui;
+	size			uiLayer;
+	size			uiCorner;
+	int32			iMoment;
+
+	for (ui = 0; ui < sizeof(auiProps) / sizeof(uint16); ui++)
+	{
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			AssertTrue(pcFixture->Cut(auiProps[ui], uiTurn));
+			cWind.msWind.Init(5.0f, 0.0f);
+			cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
+			for (uiLayer = 1; uiLayer < (size)pcFixture->mcView.NumLayers(); uiLayer++)
+			{
+				psLayer = pcFixture->mcView.Get(uiLayer);
+				AssertInt((ui == 0) ? SWH_Whip : SWH_Mast, psLayer->eHold);
+				fTop = 0.0f;
+				fFoot = 0.0f;
+				for (iMoment = 0; iMoment < HANGS_MOMENTS; iMoment++)
+				{
+					cSprings.MoveTo(&cWind, HANGS_LATER + iMoment * 50);
+					for (uiCorner = 0; uiCorner < psLayer->masCorners.NumElements(); uiCorner++)
+					{
+						psCorner = psLayer->masCorners.Get(uiCorner);
+						sMoved = cSprings.GetMoved(uiLayer, psCorner);
+						fTop += (psCorner->fWeight > 0.7f) ? sMoved.x : 0.0f;
+						fFoot = (psCorner->fWeight == 0.0f) ? fmaxf(fFoot, sMoved.Magnitude()) : fFoot;
+					}
+				}
+				AssertTrue(fTop > 5.0f);
+				AssertFloat(0.0f, fFoot, 0);
+			}
+			cSprings.Kill();
+			pcFixture->Drop();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The first washing line on a roof, clear of the city's sides.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -644,6 +702,7 @@ void TestHangingThings(void)
 	TestHangingWinds(&cFixture);
 	TestHangingSides(&cFixture);
 	TestCanopyTips(&cFixture);
+	TestAerialsBend(&cFixture);
 	TestHangingOnRoof(&cFixture);
 	cFixture.Kill();
 	ObjectsKill(false);

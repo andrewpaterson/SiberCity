@@ -97,6 +97,8 @@ static const SHangingSpring gasHangingSprings[] =
 	{SWH_Plate,	1.0f,	0.08f,	0.055f,	0.0f,	0.0f,	1.0f,	0.0f,	0.0f},
 	{SWH_Ball,	1.0f,	0.08f,	0.3f,	1.0f,	0.0f,	1.0f,	0.0f,	0.0f},
 	{SWH_Canopy,	1.6f,	0.12f,	0.13f,	1.0f,	0.02f,	2.0f,	0.0f,	3.0f},	//Its rim has three waves all the way round.
+	{SWH_Whip,	5.5f,	0.06f,	0.07f,	1.0f,	0.004f,	2.0f,	0.4f,	0.0f},	//Their own stiffness holds these two up, and not their weight.
+	{SWH_Mast,	4.6f,	0.1f,	0.045f,	1.0f,	0.0f,	1.0f,	0.0f,	0.0f},
 };
 
 
