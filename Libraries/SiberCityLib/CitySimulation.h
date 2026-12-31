@@ -84,7 +84,6 @@ public:
 	int32			GetTicks(void) const;
 	int32			GetDay(void) const;
 	int32			GetMinute(void) const;
-	void			AppendTime(CChars* pszDest) const;
 };
 
 

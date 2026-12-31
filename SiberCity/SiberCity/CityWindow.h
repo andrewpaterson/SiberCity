@@ -187,6 +187,7 @@ protected:
 	uint16	FindPointed(void);
 	void	ShowChoice(void);
 	void	ChangeSpeed(int32 iBy);
+	void	ShowTime(void);
 	void	ShowStatus(void);
 	void	GoAlong(int32 x, int32 y);
 	void	Snapshot(Ptr<CWindow> pWindow);

@@ -55,6 +55,8 @@ protected:
 	Ptr<CCornerPane>		mpBelongingsPane;
 	Ptr<CCornerPane>		mpDeathsPane;
 	Ptr<CCornerPane>		mpKeysPane;
+	Ptr<CLabel>				mpTime;			//Large, to be read at a glance,
+	Ptr<CLabel>				mpDay;			//with the day under it.
 	Ptr<CLabel>				mpStatus;
 	Ptr<CPersonPane>		mpPerson;		//Whoever's chosen,
 	Ptr<CBelongingsPane>	mpBelongings;	//and what they know and own.
@@ -72,6 +74,7 @@ public:
 	bool					Load(CObjectReader* pcFile) override;
 
 	void					ShowMapColours(ECityMapColours eColours);
+	void					ShowTime(const char* szTime, const char* szDay);
 	void					ShowStatus(const char* szTitle, const char* szStatus);
 	void					ShowChoice(CCityChoice* pcChoice, CCityBehaviour* pcPeople);
 	void					ShowDeaths(CCityBehaviour* pcPeople);
@@ -91,6 +94,7 @@ public:
 protected:
 	Ptr<CCornerPane>		AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
 	Ptr<CLabel>				MakeLabel(EThemeColour eColour, const char* szText);
+	void					AddCity(Ptr<CFontFamily> pFontFamily);
 	void					AddPeople(Ptr<CFontFamily> pFontFamily);
 	void					AddKeys(void);
 	void					ShowBelongings(uint16 uiWho, CCityBehaviour* pcPeople);

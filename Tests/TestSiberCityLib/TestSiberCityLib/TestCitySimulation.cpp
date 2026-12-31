@@ -603,7 +603,6 @@ void TestSimulationSame(void)
 	CCityBehaviour*			pcSecond;
 	SCityWalker*			psFirst;
 	SCityWalker*			psSecond;
-	CChars					szTime;
 	uint16					uiWho;
 	int32					i;
 	int32					iDifferent;
@@ -614,10 +613,8 @@ void TestSimulationSame(void)
 	{
 		apSimulations[i] = OPMalloc<CCitySimulation>(&cCity, 8 * 60 + 5, TEST_CITY_PEOPLE);
 	}
-	szTime.Init();
-	apSimulations[0]->AppendTime(&szTime);
-	AssertString("day 1, 08:05", szTime.Text());
-	szTime.Kill();
+	AssertInt(1, apSimulations[0]->GetDay());
+	AssertInt(8 * 60 + 5, apSimulations[0]->GetMinute());
 	pcFirst = apSimulations[0]->GetBehaviour();
 	pcSecond = apSimulations[1]->GetBehaviour();
 	AssertTrue(pcFirst->NumOut() > 10);

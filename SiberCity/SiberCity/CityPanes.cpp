@@ -45,6 +45,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_PANES_GAP					6		//Round what's in a pane, and between its parts.
 #define CITY_PANES_MAP_WIDTH			(CITY_CELLS_IN_KILOMETRE / 3 + MAP_PANE_LEVELS_WIDTH)	//The panes' insides, until they're resized: a third of the map and its gauge,
 #define CITY_PANES_CITY_WIDTH			300		//and the others.
+#define CITY_PANES_TIME_SIZE			40.0f
 #define CITY_PANES_PERSON_WIDTH		480
 #define CITY_PANES_BELONGINGS_WIDTH	480
 #define CITY_PANES_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
@@ -60,8 +61,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CCityPanes::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily, Ptr<CComponent> pArea, Ptr<CComponent> pMap)
 {
-	Ptr<CGridContainer>	pCity;
-
 	PreInit();
 
 	mpWindow = pWindow;
@@ -74,14 +73,7 @@ void CCityPanes::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontC
 	mpMapPane->SetContentSize(CITY_PANES_MAP_WIDTH, CITY_PANES_HEIGHT);
 	mpMapPane->SetSharesHeight(true);
 
-	mpStatus = MakeLabel(TC_Text, "");
-	pCity = OTMalloc<CGridContainer>(pWindow);
-	pCity->SetInsets(CITY_PANES_GAP, CITY_PANES_GAP, CITY_PANES_GAP, CITY_PANES_GAP);
-	pCity->AddComponent(mpStatus, 0, 0, 1, 1, 1, 1);
-	mpCityPane = AddPane("", pCity, false, CRN_TopLeft);
-	mpCityPane->SetContentSize(CITY_PANES_CITY_WIDTH, CITY_PANES_HEIGHT);
-	mpCityPane->SetSharesHeight(true);
-
+	AddCity(pFontFamily);
 	AddPeople(pFontFamily);
 	AddKeys();
 
@@ -106,6 +98,8 @@ void CCityPanes::Class(void)
 	M_Pointer(mpBelongingsPane);
 	M_Pointer(mpDeathsPane);
 	M_Pointer(mpKeysPane);
+	M_Pointer(mpTime);
+	M_Pointer(mpDay);
 	M_Pointer(mpStatus);
 	M_Pointer(mpPerson);
 	M_Pointer(mpBelongings);
@@ -124,6 +118,32 @@ void CCityPanes::Class(void)
 void CCityPanes::Free(void) {}
 bool CCityPanes::Save(CObjectWriter* pcFile) { return false; }
 bool CCityPanes::Load(CObjectReader* pcFile) { return false; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What time it is, and what else there is to say of the city.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPanes::AddCity(Ptr<CFontFamily> pFontFamily)
+{
+	Ptr<CGridContainer>	pCity;
+	STextStyle			sStyle;
+
+	sStyle.Init(true, false, CITY_PANES_TIME_SIZE, mpTheme->GetColour(TC_Text));
+	mpTime = MakeLabel(TC_Text, "");
+	mpTime->SetFont(pFontFamily->GetFont(&sStyle));
+	mpDay = MakeLabel(TC_Icon, "");
+	mpStatus = MakeLabel(TC_Text, "");
+	pCity = OTMalloc<CGridContainer>(mpWindow);
+	pCity->SetInsets(CITY_PANES_GAP, CITY_PANES_GAP, CITY_PANES_GAP, CITY_PANES_GAP);
+	pCity->AddComponent(mpTime, 0, 0);
+	pCity->AddComponent(mpDay, 0, 1);
+	pCity->AddComponent(mpStatus, 0, 2, 1, 1, 1, 1);
+	mpCityPane = AddPane("", pCity, false, CRN_TopLeft);
+	mpCityPane->SetContentSize(CITY_PANES_CITY_WIDTH, CITY_PANES_HEIGHT);
+	mpCityPane->SetSharesHeight(true);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -216,6 +236,11 @@ void CCityPanes::ShowMapColours(ECityMapColours eColours)
 	mpMapPane->SetTitle(gaszMapColourNames[eColours]);
 	mpMapNote->SetText(GetCityMapNote(eColours));
 	mpMapKey->SetColours(eColours);
+}
+void CCityPanes::ShowTime(const char* szTime, const char* szDay)
+{
+	mpTime->SetText(szTime);
+	mpDay->SetText(szDay);
 }
 void CCityPanes::ShowStatus(const char* szTitle, const char* szStatus)
 {

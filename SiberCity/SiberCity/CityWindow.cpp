@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "SiberCityLib/CardText.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/PersonDescription.h"
@@ -591,6 +592,19 @@ void CCityWindow::ShowArea(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowTime(void)
+{
+	CChars	szTime;
+	CChars	szDay;
+
+	szTime.Init();
+	AppendMinuteOfDay(&szTime, mpSimulation->GetMinute());
+	szDay.Init("Day ");
+	szDay.Append(mpSimulation->GetDay())->Append(mcClock.IsStopped() ? ", stopped" : "")->Append(", speed ")->Append(mcClock.GetSpeed());
+	mpPanes->ShowTime(szTime.Text(), szDay.Text());
+	szDay.Kill();
+	szTime.Kill();
+}
 void CCityWindow::ShowStatus(void)
 {
 	SLayoutCell*	psCell;
@@ -602,11 +616,10 @@ void CCityWindow::ShowStatus(void)
 
 	szTitle.Init("City ");
 	szTitle.Append(msOptions.uiSeed);
+	ShowTime();
 
 	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init();
-	mpSimulation->AppendTime(&szStatus);
-	szStatus.Append(mcClock.IsStopped() ? ", stopped" : "")->Append(", speed ")->Append(mcClock.GetSpeed())->Append("\n");
 	sMiddle = mcView.GetMiddle();
 	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
 	psCell = mcCity.GetLayout()->GetCell(sMiddle.x, sMiddle.y);
