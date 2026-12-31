@@ -1,6 +1,5 @@
-Status: parked 2026-12-31 — every step is built but for three faults of step 19 that change pictures, which wait for the trees' plan (TreeLayersPlan.txt).
+Status: finished 2026-12-31
 Merged into both repositories' main branches and pushed
-Next: step 19's three faults that change pictures, once the trees' plan is done.
 
 # ProceduralLib and the big classes
 
@@ -124,7 +123,7 @@ classes have theirs as parts.
     - `mpSurroundings` and `mpSolid` point at transient objects through `M_Pointer`, where `M_TransientPointer` is for that; `mbGrown` and `mbCoarse` are saved.
     - `CSolidStems` looks its stems up without `FromOwn`, which `CSolidCavity` uses for the same job.
     - `IsosurfaceJoinPieces` loops until nothing changes, though nothing it compares changes: say which was meant, then drop the loop or add the sums.
-    After the tree and hedge work on main is finished and committed, as these change what's drawn:
+    Those that change what's drawn, built 2026-12-31 after the trees and hedges (what was decided is in TreeLayersPlan.txt):
     - `CMeshPlant::AddStalks` makes a stalk for every flower, where `AddFlowers` drops some at the face limit.  The hydrangea is the one to look at.
     - `CMeshGrown::Grow` keeps its last growth when the settings are the same, though the surroundings are new.  (TreeBuilder makes a new generator each time.)
     - Spinifex and feather grass ask for leaf widths of 0.014 and 0.012, under the least of 0.02, to which a preset is kept: 0.02 is what's drawn.
@@ -166,6 +165,6 @@ classes have theirs as parts.
 - 2026-12-31: go right through, without stopping at the trial.  Stop only if something fails or a choice is the user's.  (Paused since, after Weapons.)
 - 2026-12-31: a topic gets a city class by size, about 9 methods or more; ones and twos stay virtual on the world.
 - 2026-12-31: Homes and StandOffs are topics, Newcomers goes with Estate, Outings stays on the world.
-- 2026-12-31: the plant faults that change what's drawn wait for the tree work.
+- 2026-12-31: the plant faults that change what's drawn wait for the tree work.  (Built since, the same day.)
 - 2026-12-31: this is the one plan, here, on main as well as on the branch.
 - 2026-12-31: the Behaviour, Creature and Person files stay in ProceduralLib for now.

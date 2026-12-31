@@ -1,6 +1,6 @@
 Status: in progress 2026-12-31. Steps 1 to 19 are built: the trees, weeds, reeds, small shrubs, hedges, flower beds, saplings and the grass on the ground. So is 22,
 every tree younger and in three sizes. 20, the banks' grass, and 21, two more trees, are planned
-Next: the two plant faults under Not done, and then step 20, once the user says so
+Next: step 20, once the user says so
 Waiting on the user: a go-ahead for steps 20 and 21
 
 SiberCity: trees in layers that blow in the wind
@@ -188,15 +188,13 @@ Decided
 - A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29). PixelLab isn't used for trees any more, new ones
   included (the user, 2026-12-31).
 - They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).
+- Three faults of ProceduralLib's plants, found when it was cleaned up, are settled (the user, 31 December 2026, and built that day):
+  - A flower that's left out at the limit of faces takes its stalk with it. At their own settings none of the 26 kinds leaves any out. A coarse
+    hydrangea does, about a quarter of them.
+  - New surroundings make a tree or a climber grow again. TreeBuilder isn't touched by it, as it makes a new generator each time.
+  - Spinifex's leaves and feather grass's stay 0.02 wide, the least allowed, though the real ones are 0.014 and 0.012. PlantKinds.cpp says so.
 
 Not done
 --------
 - Repainting the grasses, as step 11 did the trees. The bushes were in step 22.
 - Moving the banks' grass: step 20.
-- Three faults of ProceduralLib's plants, found when it was cleaned up (BigClassesPlan.txt has them too). Each changes pictures, so they wait until then:
-  - The hydrangea can have bare stalks: AddStalks makes one for every flower, but AddFlowers leaves some flowers out at the limit of faces.
-    The user, 31 December 2026: a flower that's left out takes its stalk with it. To build after the grass.
-  - CMeshGrown's Grow keeps its last growth when only the surroundings are new. TreeBuilder isn't touched by it, as it makes a new generator each time.
-    The user, 31 December 2026: new surroundings make it grow again. To build after the grass.
-  - Spinifex's leaves and feather grass's stay 0.02 wide, the least allowed, though the real ones are 0.014 and 0.012 (the user, 31 December 2026). Their comments in
-    PlantKinds.cpp are to say that it's on purpose.
