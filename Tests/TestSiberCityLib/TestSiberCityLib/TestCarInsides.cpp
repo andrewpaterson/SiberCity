@@ -201,7 +201,7 @@ static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pc
 	*piOutsiders = 0;
 	GetCarrierPart(pcPeople, GetOwnedNumber(pcPeople, uiOwned), 0, &sPart);
 	cMovers.Init(pcCity->GetGrid(), pcStore, TEST_CAR_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, TEST_CAR_WIDTH, TEST_CAR_HEIGHT);
 	pArea->Show(SInt32Vec2(sPart.sPlace.x / TRAFFIC_CELL, sPart.sPlace.y / TRAFFIC_CELL), 1);
 	DrawMovers(pArea, &cMovers, pcSimulation);
@@ -210,11 +210,11 @@ static void LookAtCar(CCity* pcCity, CPictureStore* pcStore, CCitySimulation* pc
 	{
 		for (sPoint.x = sMiddle.x - VEHICLE_BOX_X; sPoint.x < sMiddle.x + VEHICLE_BOX_X; sPoint.x++)
 		{
-			*piWho += ((uiWho != BEHAVIOUR_NONE) && (cMovers.FindWhoAt(pArea, sPoint) == uiWho)) ? 1 : 0;
-			if (cMovers.FindVehicleAt(pArea, sPoint) == uiOwned)
+			*piWho += ((uiWho != BEHAVIOUR_NONE) && (cMovers.GetSeen()->FindWhoAt(pArea, sPoint) == uiWho)) ? 1 : 0;
+			if (cMovers.GetSeen()->FindVehicleAt(pArea, sPoint) == uiOwned)
 			{
 				(*piVehicle)++;
-				*piOutsiders += (cMovers.FindDriverAt(pArea, sPoint) != BEHAVIOUR_NONE) ? 1 : 0;
+				*piOutsiders += (cMovers.GetSeen()->FindDriverAt(pArea, sPoint) != BEHAVIOUR_NONE) ? 1 : 0;
 			}
 		}
 	}

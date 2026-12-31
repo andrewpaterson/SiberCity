@@ -218,10 +218,10 @@ static int32 CountFlamePixels(Ptr<CCityArea> pArea, CAreaMovers* pcMovers, CCity
 	int32					x;
 	int32					y;
 
-	pcMovers->SetFlames(false);
+	pcMovers->GetProps()->SetFlames(false);
 	DrawMovers(pArea, pcMovers, pcSimulation);
 	KeepColours(pArea->GetImage(), &auiWithout);
-	pcMovers->SetFlames(true);
+	pcMovers->GetProps()->SetFlames(true);
 	DrawMovers(pArea, pcMovers, pcSimulation);
 	KeepColours(pArea->GetImage(), &auiWith);
 	iPixels = 0;
@@ -328,8 +328,8 @@ static int32 CountMovedByWind(CCity* pcCity, CPictureStore* pcStore, Ptr<CCityAr
 	{
 		cStill.Find(pArea, pcSimulation, i);
 		cBlown.Find(pArea, pcSimulation, i, pcAir, 0);
-		psStill = cStill.GetFlames()->FindSeen(uiOwn);
-		psBlown = cBlown.GetFlames()->FindSeen(uiOwn);
+		psStill = cStill.GetProps()->GetFlames()->FindSeen(uiOwn);
+		psBlown = cBlown.GetProps()->GetFlames()->FindSeen(uiOwn);
 		if ((psStill == NULL) || (psBlown == NULL))
 		{
 			iUnlike = -1;
@@ -694,7 +694,7 @@ static int32 CountFiresOf(CCity* pcCity, Ptr<CCityArea> pArea, CAreaMovers* pcMo
 	iFires = 0;
 	for (i = 0; i < 4; i++)
 	{
-		iFires += (pcMovers->GetFlames()->FindSeen((i == 0) ? uiOwn : MixNumber(uiOwn + (uint32)i)) != NULL) ? 1 : 0;
+		iFires += (pcMovers->GetProps()->GetFlames()->FindSeen((i == 0) ? uiOwn : MixNumber(uiOwn + (uint32)i)) != NULL) ? 1 : 0;
 	}
 	*psProp = sWas;
 	return iFires;

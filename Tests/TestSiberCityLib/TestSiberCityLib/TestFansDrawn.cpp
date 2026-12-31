@@ -346,8 +346,8 @@ static void TestLitWhileManned(CCity* pcCity, CPictureStore* pcStore, CCitySimul
 			if (psSource->uiProp == PR_WokRange)
 			{
 				cMovers.Find(pArea, pcSimulation, 0);
-				AssertBool(i == 1, cMovers.GetFlames()->FindSeen(uiOwn) != NULL);
-				AssertBool(i == 1, cMovers.GetFlames()->FindSeen(MixNumber(uiOwn + 1)) != NULL);
+				AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(uiOwn) != NULL);
+				AssertBool(i == 1, cMovers.GetProps()->GetFlames()->FindSeen(MixNumber(uiOwn + 1)) != NULL);
 				iWoks++;
 				continue;
 			}

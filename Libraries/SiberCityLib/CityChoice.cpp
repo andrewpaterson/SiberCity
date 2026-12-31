@@ -64,7 +64,7 @@ void CCityChoice::Choose(uint16 uiWho)
 	muiVehicle = BEHAVIOUR_NONE;
 	ChooseDriver(BEHAVIOUR_NONE);
 	msThing.Init();
-	mpcMovers->SetMarked(uiWho);
+	mpcMovers->GetSeen()->SetMarked(uiWho);
 }
 void CCityChoice::ChooseVehicle(uint16 uiVehicle)
 {
@@ -81,7 +81,7 @@ void CCityChoice::ChooseVehicle(uint16 uiVehicle)
 void CCityChoice::ChooseDriver(uint16 uiVehicle)
 {
 	muiDriver = uiVehicle;
-	mpcMovers->SetMarkedDriver(uiVehicle);
+	mpcMovers->GetSeen()->SetMarkedDriver(uiVehicle);
 }
 
 
@@ -92,14 +92,14 @@ void CCityChoice::ChooseDriver(uint16 uiVehicle)
 //////////////////////////////////////////////////////////////////////////
 void CCityChoice::ChooseAt(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt32Vec2 sPoint)
 {
-	Choose(mpcMovers->FindWhoAt(pArea, sPoint));
+	Choose(mpcMovers->GetSeen()->FindWhoAt(pArea, sPoint));
 	if (!IsAny())
 	{
-		ChooseDriver(mpcMovers->FindDriverAt(pArea, sPoint));
+		ChooseDriver(mpcMovers->GetSeen()->FindDriverAt(pArea, sPoint));
 	}
 	if (!IsAny())
 	{
-		muiVehicle = mpcMovers->FindVehicleAt(pArea, sPoint);
+		muiVehicle = mpcMovers->GetSeen()->FindVehicleAt(pArea, sPoint);
 	}
 	if (!IsAny())
 	{
@@ -116,7 +116,7 @@ void CCityChoice::ChooseAt(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, SInt3
 void CCityChoice::Follow(uint16 uiWho)
 {
 	muiFollowed = uiWho;
-	mpcMovers->SetFollowed(uiWho);
+	mpcMovers->GetSeen()->SetFollowed(uiWho);
 	mszSight.Set("");
 }
 void CCityChoice::SetSight(const SCitySight* psSight)

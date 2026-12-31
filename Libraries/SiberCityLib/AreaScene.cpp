@@ -128,7 +128,7 @@ void CAreaScene::Draw(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int64
 	mcMovers.Blend(pArea, fPart);
 	mcMarks.Find(pArea, pcSimulation, &mcMovers);
 	mcPanes.Choose(pcSimulation, iStep, &mcMarks, &mcMarks);
-	mcSmoke.Find(&pArea, &mcAir, iMilliseconds, &mcPanes, mcMovers.GetFlames());
+	mcSmoke.Find(&pArea, &mcAir, iMilliseconds, &mcPanes, mcMovers.GetProps()->GetFlames());
 	if (!bWind)
 	{
 		pArea->Draw(&mcSmoke);

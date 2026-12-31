@@ -1,6 +1,6 @@
-Status: in progress 2026-12-31 — A to C and D's 12 to 14 are built, and F's 21, 22 and the part of 19 that changes no picture.  Merged up to step 13, not pushed.  The work is
-on the branch bigclasses, in both repositories
-Next: step 15, the paths that are written out several times.
+Status: in progress 2026-12-31 — A to E (steps 1 to 18) are built, and F's 21, 22 and the part of 19 that changes no picture.  Not pushed.  The work is on the
+branch bigclasses, in both repositories
+Next: step 20, one base for the tree, the climber and the plant.
 Waiting on the user: nothing.  F's faults that change pictures wait for the trees' plan (TreeLayersPlan.txt) to be done
 
 # ProceduralLib and the big classes
@@ -10,7 +10,8 @@ Its order: close the unmerged distance, mend faults before anything moves them, 
 classes.  Part F, ProceduralLib outside the people, waits on nothing and can be built beside the rest.
 
 **At the start:** CPersonWorld had 663 methods in 27 files and CCityBehaviour 703 in 50.  Files and data followed topics, but every topic was a method of one object.
-**Now:** CPersonWorld has 136 and CCityBehaviour 509.  Twenty-one topics are classes on one base, CPersonTopic, and fourteen of them have a city class.
+**Now:** CPersonWorld has 134 and CCityBehaviour 239.  Their topics are classes on one base, CPersonTopic, or plain parts of the city, and the city's other big
+classes have theirs as parts.
 **Aim:** one class for each topic, owning its own data.  The two big classes keep only the clock, turns, choosing what to do, and the topics themselves.
 
 ## The shape
@@ -92,19 +93,31 @@ classes.  Part F, ProceduralLib outside the people, waits on nothing and can be 
 14. Built 2026-12-31: whom a task is for and what it's like (eighteen bits, TL_...) are columns of the tables of tasks; the old functions answered the same for
     every task and age.  One year, `DAYS_IN_YEAR` 365: everybody's birthday is the one they were born on (`GetYears`, `GetDaysToBirthday`), where it was by their
     number in a year of 336 days.  One top of the ladder, `HOME_RUNGS` 5: homes have never had more, so `LADDER_RUNGS` 8 only searched for ones that don't exist.
-15. One path each for what's written four times: the nearest person at a post, following somebody, starting a reaction, and telling the police of something
-    (five ways into the cases now, with the checks copied unevenly).  `CItemStore` and `COfferTable` share one numbered list.
+15. Built 2026-12-31: `CNumberLists` numbers and lists what `CItemStore` and `COfferTable` hold.  `BeginNow` and `React` on the creatures' world begin a thing at
+    once, `ArriveBy` goes after somebody, `CPersonWork::GetAtWork` and `GetDistanceTo` find who's at a post and how far off another is, and every case for the
+    police is made by `CPersonCases::AddCase`, with the same checks for each.
 
-## E. The city's big classes (unchanged from the old plan's steps 7 to 14)
-16. CCityBehaviour's own topics: shops now, deliveries, businesses, then the street (talk, company, onlookers, moods, waiting), then invites and appointments.
-17. Looked at first: a rider's place in the world can be a minute behind the walker's, 11 cells once in 217 thefts, so somebody was robbed from that far off.
-    `CCityWalkers` (236 methods): rides, lifts, drives, meetings, company and the roadside, around a core that moves people along their ways.
-    `CCityTraffic` (171): its seven jobs, as agreed, the network first.
-    `CRoomPlanner` (95): one storey's plan becomes an object, with homes, shops and works each cutting their own.
-    `CCityFounding` (86): people, work, services and gangs, with getters in place of reaching into 25 members.  `CBuildingFittings` (76): its three jobs.
-    `CCityWindow` (85 methods, 72 members): the panes, what's chosen, the map, and time and snapshots.
-    `CCityRides` (57, four jobs), `CIndoorWays` (38, three lifetimes) and `CDriveWays` (46, results mixed with scratch).
-18. Look at `CAreaMovers`, `CPictureStore`, `COwnedVehicles` and `CFootPaths`, and split only if they hold separate jobs.  Size alone isn't a reason.
+## E. The city's big classes (the old plan's steps 7 to 14)
+16. Built 2026-12-31: nineteen classes that CCityBehaviour has as plain members, as only the city has these topics: shops, rounds, businesses, waiting, gaits, moods,
+    talks, together, onlookers, invites, appointments, doors, owning, children, meals, outdoors, cars, way times and spots.  What the people's world asks of one of
+    them stays an override on the city that hands it on.  What's left of the city's topics has fewer than nine methods each (fares, trouble, couples, calls).
+17. Built 2026-12-31, and each class has its parts as members, reached through a getter:
+    - `CCityWalkers` (236 methods, 111 now): rides, lifts, drives, meetings, company and the roadside, around the core that moves people along their ways.
+    - `CCityTraffic` (171, 60 now): the network, lights, buses, trips, who's on foot in the road, getting by each other and weaving.
+    - `CRoomPlanner` (95, 22 now): one storey's plan is an object, and homes, shops and works each cut their own.
+    - `CCityFounding` (86, 13 now): people, work, services, gangs, and with step 18 the vehicles.  `CBuildingFittings` (76, 42 now): its three jobs.
+    - `CCityWindow` (85, 60 now): `CAreaScene`, `CCityChoice`, `CCityClock`, `CMapPane` and `CCityPanes`.  MakeCity draws its views with `CAreaScene` too.
+    - `CCityRides` (57, 24 now): stops, ways and vehicles.  `CIndoorWays` (31 now): doors and floors.  `CDriveWays` (46, 25 now): ground, routes and feet.
+    A rider's place in the world could be a minute behind the walker's, 11 cells once in 217 thefts, so somebody was robbed from that far off.  That's mended.
+    An override of the city's that step 16 had lost (`IsHoldingOn`) was found and put back before anything was merged.
+18. Built 2026-12-31.  All four held separate jobs, and are split:
+    - `COwnedVehicles`: what's for sale at the dealers' (`CVehicleSales`), and what a city begins with (`CFoundingVehicles`, a part of `CCityFounding`).
+    - `CFootPaths`: the room there is to stand (`CFootRoom`) and how far it is (`CFootMeasures`).
+    - `CPictureStore`: what's painted from (`CPicturePainting`) and what's in the walls that a picture shows (`CPictureWalls`).
+    - `CAreaMovers`: finding people, vehicles, lifts and outsiders at work, and what moves on props (`CPeopleMovers`, `CVehicleMovers`, `CWorkMovers`,
+      `CPropMovers`), and what's seen, drawn and pointed at (`CSeenMovers`).
+    All 152 suites pass on steps 14 to 18, with the logs they had; cities, the window's pictures and the traffic's stress runs are the same as before the splits.
+    TestCityCards takes 39,358 million instructions, against 38,857 after step 11 (1.3% more).
 
 ## F. ProceduralLib outside the people (CommonLibraries' master; waits on nothing in A to E)
 19. Faults that change no picture:

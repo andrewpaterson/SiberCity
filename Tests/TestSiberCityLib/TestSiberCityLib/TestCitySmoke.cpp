@@ -593,7 +593,7 @@ void TestCitySmokeFromFlame(void)
 		{
 			cAir.MoveTo(i * TEST_SMOKE_TICK, pOne->GetMiddle(), pSimulation->GetTraffic());
 			cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);
-			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetProps()->GetFlames());
 			cPuffs.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers);
 			if (i % 20 != 19)
 			{
@@ -603,19 +603,19 @@ void TestCitySmokeFromFlame(void)
 			KeepColours(pOne->GetImage(), &auiWithout);
 			pOne->Draw(&cSmoke);
 			KeepColours(pOne->GetImage(), &auiSmoke);
-			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetProps()->GetFlames(), psSource, &iOver, &iRound);
 			iAllOver += iOver;
 			iAllRound += iRound;
 			pMany->Draw(&cSmoke);
 			AssertInt(0, CountChangedColours(pMany->GetImage(), &auiSmoke));
 			cMovers.Find(pOne, &pSimulation, i, &cAir, i * TEST_SMOKE_TICK);		//No time has gone by.
-			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetFlames());
+			cSmoke.Find(&pOne, &cAir, i * TEST_SMOKE_TICK, &cMovers, cMovers.GetProps()->GetFlames());
 			pOne->Draw(&cSmoke);
 			AssertInt(0, CountChangedColours(pOne->GetImage(), &auiSmoke));
 			auiSmoke.Kill();
 			pOne->Draw(&cPuffs);
 			KeepColours(pOne->GetImage(), &auiSmoke);
-			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetFlames(), psSource, &iOver, &iRound);
+			CountInFlame(&pOne, &auiWithout, &auiSmoke, cMovers.GetProps()->GetFlames(), psSource, &iOver, &iRound);
 			iPuffsOver += iOver;
 			iPuffsRound += iRound;
 			auiSmoke.Kill();

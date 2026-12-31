@@ -128,7 +128,7 @@ static void TestSmoothMoversTicks(Ptr<CCityArea> pArea, CCitySimulation* pcSimul
 
 	uiWhos = pcSimulation->GetBehaviour()->NumWhos();
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	asBefore.Init();
 	asBefore.AddNum(uiWhos);
 	for (uiWho = 0; uiWho < uiWhos; uiWho++)
@@ -219,7 +219,7 @@ static void TestSmoothMoversMovedArea(Ptr<CCityArea> pArea, CCitySimulation* pcS
 	size					ui;
 
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	sMiddle = pArea->GetMiddle();
 	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	AssertFalse(cMovers.IsFoundFor(pArea));
@@ -269,7 +269,7 @@ static void TestSmoothMoversFollowed(Ptr<CCityArea> pArea, CCitySimulation* pcSi
 	int32		iFar;
 
 	cMovers.Init(pcGrid, pcStore, TEST_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	cMovers.Find(pArea, pcSimulation, 0);
 	for (uiWho = 0; uiWho < pcSimulation->GetBehaviour()->NumWhos(); uiWho++)
 	{

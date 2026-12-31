@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
+    <ClCompile Include="AreaMover.cpp" />
     <ClCompile Include="AreaScene.cpp" />
     <ClCompile Include="ChosenThing.cpp" />
     <ClCompile Include="BuildingPlan.cpp" />
@@ -286,6 +287,11 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="SeenMovers.cpp" />
+    <ClCompile Include="PropMovers.cpp" />
+    <ClCompile Include="WorkMovers.cpp" />
+    <ClCompile Include="VehicleMovers.cpp" />
+    <ClCompile Include="PeopleMovers.cpp" />
     <ClCompile Include="PictureWalls.cpp" />
     <ClCompile Include="PicturePainting.cpp" />
     <ClCompile Include="FootMeasures.cpp" />
@@ -343,6 +349,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
+    <ClInclude Include="AreaMover.h" />
     <ClInclude Include="AreaScene.h" />
     <ClInclude Include="ChosenThing.h" />
     <ClInclude Include="BuildingPlan.h" />
@@ -553,6 +560,11 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="PropMovers.h" />
+    <ClInclude Include="WorkMovers.h" />
+    <ClInclude Include="VehicleMovers.h" />
+    <ClInclude Include="PeopleMovers.h" />
+    <ClInclude Include="SeenMovers.h" />
     <ClInclude Include="PictureWalls.h" />
     <ClInclude Include="PicturePainting.h" />
     <ClInclude Include="FootMeasures.h" />

@@ -240,7 +240,7 @@ static void TestGlassSeen(CCity* pcCity)
 					continue;
 				}
 				iLooked++;
-				iFound += (cMovers.FindWhoAt(pArea, sAt) != BEHAVIOUR_NONE) ? 1 : 0;		//Themselves or whoever's in front of them.
+				iFound += (cMovers.GetSeen()->FindWhoAt(pArea, sAt) != BEHAVIOUR_NONE) ? 1 : 0;		//Themselves or whoever's in front of them.
 			}
 		}
 		if (iTick % 20 == 0)

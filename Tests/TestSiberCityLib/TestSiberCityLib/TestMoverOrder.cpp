@@ -369,7 +369,7 @@ static void TestOrderInCity(void)
 				iMoved += CheckMoverDepths(&pArea, &pMany, &cMovers);
 			}
 			iLooks++;
-			uiSeen += cMovers.NumSeen();
+			uiSeen += cMovers.GetSeen()->Num();
 			uiWrong += cMovers.NumWrong();
 			uiByMiddles += cMovers.NumWrongByMiddles();
 		}

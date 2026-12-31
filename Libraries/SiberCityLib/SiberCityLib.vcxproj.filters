@@ -975,6 +975,9 @@
     <ClCompile Include="SashDrawer.cpp">
       <Filter>Source\Area\Panes</Filter>
     </ClCompile>
+    <ClCompile Include="AreaMover.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="AreaMovers.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
@@ -987,16 +990,31 @@
     <ClCompile Include="MoverPlaces.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
+    <ClCompile Include="PeopleMovers.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="PeoplePictures.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
     <ClCompile Include="PersonPreview.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
+    <ClCompile Include="PropMovers.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
+    <ClCompile Include="SeenMovers.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="TurningPictures.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleMovers.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="VehiclePictures.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkMovers.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
     <ClCompile Include="WorkPictures.cpp">
@@ -1883,6 +1901,9 @@
     <ClInclude Include="SashDrawer.h">
       <Filter>Source\Area\Panes</Filter>
     </ClInclude>
+    <ClInclude Include="AreaMover.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
     <ClInclude Include="AreaMovers.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
@@ -1895,16 +1916,31 @@
     <ClInclude Include="MoverPlaces.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
+    <ClInclude Include="PeopleMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
     <ClInclude Include="PeoplePictures.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="PersonPreview.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
+    <ClInclude Include="PropMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="SeenMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
     <ClInclude Include="TurningPictures.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
+    <ClInclude Include="VehicleMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
     <ClInclude Include="VehiclePictures.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkMovers.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="WorkPictures.h">

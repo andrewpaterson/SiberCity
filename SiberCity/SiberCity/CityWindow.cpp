@@ -925,7 +925,7 @@ uint16 CCityWindow::FindPointed(void)
 	}
 	sPointer = mpWindow->GetFocus()->GetPointer();
 	sCanvas = mpAreaCanvas->GetPosition();
-	return mpAreaDraw->GetAreaPoint(mpAreaCanvas, sPointer.x - sCanvas.x, sPointer.y - sCanvas.y, &sPoint) ? mcScene.GetMovers()->FindWhoAt(mpArea, sPoint) : (uint16)BEHAVIOUR_NONE;
+	return mpAreaDraw->GetAreaPoint(mpAreaCanvas, sPointer.x - sCanvas.x, sPointer.y - sCanvas.y, &sPoint) ? mcScene.GetMovers()->GetSeen()->FindWhoAt(mpArea, sPoint) : (uint16)BEHAVIOUR_NONE;
 }
 
 

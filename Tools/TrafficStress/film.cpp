@@ -57,5 +57,5 @@ int main(int n, char** v) { int seed = atoi(v[1]), minute = atoi(v[2]), T = atoi
  for (int i = 0; i < from - 30; i++) s->Tick();
  Ptr<CCityArea> a = OTMalloc<CCityArea>(m.GetGrid(), &t, W, H, s->GetThreads()); ORoot()->Add(a); a->Choose(at, 41, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND); c.Find(a); d.Find(a); w.Find(a, s->GetThreads());
  long long now = 0; int F = Lesser((len + 70) / 2, 170);
- for (int i = 0; i < F; i++) { for (int k = 0; k < 2; k++) { now += 50; s->Tick(); } air.MoveTo(now, a->GetMiddle(), s->GetTraffic()); mv.Find(a, &s, (int)(now / 50), &air, now); c.Choose(a, &s, (int)(now / 50)); d.Choose(a, &s, s->GetTicks()); w.Choose(a, &air, now, s->GetThreads()); mv.Blend(a, 1.0f); sm.Find(&a, &air, now, &mv, mv.GetFlames()); a->Draw(&sm); char q[500]; snprintf(q, 500, "%s-%04d.png", o, i); SavePNG(a->GetImage(), q); }
+ for (int i = 0; i < F; i++) { for (int k = 0; k < 2; k++) { now += 50; s->Tick(); } air.MoveTo(now, a->GetMiddle(), s->GetTraffic()); mv.Find(a, &s, (int)(now / 50), &air, now); c.Choose(a, &s, (int)(now / 50)); d.Choose(a, &s, s->GetTicks()); w.Choose(a, &air, now, s->GetThreads()); mv.Blend(a, 1.0f); sm.Find(&a, &air, now, &mv, mv.GetProps()->GetFlames()); a->Draw(&sm); char q[500]; snprintf(q, 500, "%s-%04d.png", o, i); SavePNG(a->GetImage(), q); }
  } fflush(stdout); _exit(0); }

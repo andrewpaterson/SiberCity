@@ -300,7 +300,7 @@ Ptr<CLinkText> CPersonPane::MakeText(float32 fPixelSize, bool bBold, EThemeColou
 //////////////////////////////////////////////////////////////////////////
 void CPersonPane::ShowPicture(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho)
 {
-	pcMovers->DrawPreview(mpImage, pArea, pcSimulation, uiWho, msBackground);
+	pcMovers->GetPeople()->DrawPreview(mpImage, pArea, pcSimulation, uiWho, msBackground);
 	mpPicture->Invalidate();
 }
 

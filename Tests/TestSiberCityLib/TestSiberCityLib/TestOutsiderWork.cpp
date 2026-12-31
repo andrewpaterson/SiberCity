@@ -185,7 +185,7 @@ static int32 CountWorker(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, SInt32Vec2
 	{
 		for (sPoint.x = sMiddle.x - 60; sPoint.x < sMiddle.x + 100; sPoint.x++)
 		{
-			iFound += (pcMovers->FindDriverAt(pArea, sPoint) == uiDriver) ? 1 : 0;
+			iFound += (pcMovers->GetSeen()->FindDriverAt(pArea, sPoint) == uiDriver) ? 1 : 0;
 		}
 	}
 	return iFound;
@@ -251,7 +251,7 @@ static void TestWorkDrawn(CCity* pcCity)
 	pNight = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1);
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_WORK_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	cPictures.Init(&cStore, pcCity->GetGrid()->GetPropTable());
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_WORK_WIDTH, TEST_WORK_HEIGHT);
@@ -277,10 +277,10 @@ static void TestWorkDrawn(CCity* pcCity)
 		KeepColours(pArea->GetImage(), &auiUnmarked);
 		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
-		cMovers.SetMarkedDriver(uiDriver);
+		cMovers.GetSeen()->SetMarkedDriver(uiDriver);
 		DrawMovers(pArea, &cMovers, &pDay);
 		AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 10);
-		cMovers.SetMarkedDriver(BEHAVIOUR_NONE);
+		cMovers.GetSeen()->SetMarkedDriver(BEHAVIOUR_NONE);
 
 		DrawMovers(pArea, &cMovers, &pNight);
 		AssertInt(0, CountWorker(&cMovers, pArea, sMiddle, uiDriver));

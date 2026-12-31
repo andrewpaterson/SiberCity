@@ -785,7 +785,7 @@ void TestVehiclePictures(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1, 1);
 	ClearParked(pcCity, pSimulation->GetBehaviour()->GetVehicles());
 	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
 	//checked once at the end.
 	gcObjects.DisableValidation();
@@ -805,7 +805,7 @@ void TestVehiclePictures(CCity* pcCity)
 		pArea->Show(sCell, CITY_LEVELS_MAX);
 		KeepColours(pArea->GetImage(), &auiBefore);
 		DrawMovers(pArea, &cMovers, &pSimulation);
-		AssertTrue(cMovers.NumSeen() >= 1);		//A window cleaner's cradle may hang on what it goes by.
+		AssertTrue(cMovers.GetSeen()->Num() >= 1);		//A window cleaner's cradle may hang on what it goes by.
 		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 		iWhole += (iChanged > (int32)cPictures.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading)->cColours.NumDrawn() * 8 / 10) ? 1 : 0;
 		iTried++;
@@ -850,7 +850,7 @@ static void TestParkedDrawn(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 3 * 60, 1, 1);
 	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
 	cMovers.Init(pcCity->GetGrid(), &cStore, NULL);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	AssertTrue(pcVehicles->NumVehicles() > 20);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 240, 200);
@@ -867,7 +867,7 @@ static void TestParkedDrawn(CCity* pcCity)
 		sMiddle.z += 3 * WALK_UNITS;
 		sPoint = GetMoverPlace(pArea, sMiddle);
 		iTried++;
-		iFound += ((iChanged > 100) && (cMovers.FindVehicleAt(pArea, sPoint) == ui)) ? 1 : 0;
+		iFound += ((iChanged > 100) && (cMovers.GetSeen()->FindVehicleAt(pArea, sPoint) == ui)) ? 1 : 0;
 		pArea->Draw();
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 		auiBefore.Kill();
@@ -875,7 +875,7 @@ static void TestParkedDrawn(CCity* pcCity)
 	gcLogger.Info2(IntToString(iFound), " of ", IntToString(iTried), " parked vehicles are seen and found", NULL);
 	AssertTrue(iTried > 10);
 	AssertTrue(iFound * 3 > iTried * 2);
-	AssertInt(BEHAVIOUR_NONE, cMovers.FindVehicleAt(pArea, SInt32Vec2(-5, -5)));
+	AssertInt(BEHAVIOUR_NONE, cMovers.GetSeen()->FindVehicleAt(pArea, SInt32Vec2(-5, -5)));
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;

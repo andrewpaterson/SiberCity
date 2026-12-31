@@ -862,7 +862,7 @@ static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint1
 	psBus = pcSimulation->GetTraffic()->GetVehicle(uiBus);
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_CARRIER_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
@@ -881,14 +881,14 @@ static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint1
 	{
 		for (sPoint.x = sMiddle.x - VEHICLE_WHOLE_BOX_X; sPoint.x < sMiddle.x + VEHICLE_WHOLE_BOX_X; sPoint.x += 2)
 		{
-			uiWho = cMovers.FindWhoAt(pArea, sPoint);
+			uiWho = cMovers.GetSeen()->FindWhoAt(pArea, sPoint);
 			if ((uiWho != BEHAVIOUR_NONE) && (uiWho != uiDriver) && (pcSimulation->GetBehaviour()->GetPeopleShown()->GetCarried()->Get(uiWho)->uiVehicle == uiBus))
 			{
 				iRiders++;
 				uiSomebody = uiWho;
 			}
 			iDriver += (uiWho == uiDriver) ? 1 : 0;
-			iOutsider += (cMovers.FindDriverAt(pArea, sPoint) == uiBus) ? 1 : 0;
+			iOutsider += (cMovers.GetSeen()->FindDriverAt(pArea, sPoint) == uiBus) ? 1 : 0;
 		}
 	}
 	AssertTrue(iRiders > 20);
@@ -900,16 +900,16 @@ static void TestCarrierDrawn(CCity* pcCity, CCitySimulation* pcSimulation, uint1
 	for (sPoint.x = sMiddle.x - 4; sPoint.x <= sMiddle.x + 4; sPoint.x++)
 	{
 		sPoint.y = sMiddle.y - 12 * FINE_HEIGHT;
-		iDriven += (cMovers.FindWhoAt(pArea, sPoint) == uiDriver) ? 1 : 0;
+		iDriven += (cMovers.GetSeen()->FindWhoAt(pArea, sPoint) == uiDriver) ? 1 : 0;
 	}
 	AssertInt(9, iDriven);
 	AssertSize(0, cMovers.NumWrong());
 
 	KeepColours(pArea->GetImage(), &auiUnmarked);
-	cMovers.SetMarked(uiSomebody);
+	cMovers.GetSeen()->SetMarked(uiSomebody);
 	DrawMovers(pArea, &cMovers, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
-	cMovers.SetMarked(uiDriver);
+	cMovers.GetSeen()->SetMarked(uiDriver);
 	DrawMovers(pArea, &cMovers, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
 	pArea->Draw();
@@ -1021,17 +1021,17 @@ static void TestOutsiderDrives(CCity* pcCity)
 	}
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);
 	cMovers.Init(pcCity->GetGrid(), &cStore, TEST_CARRIER_PICTURES);
-	cMovers.SetFlames(false);
+	cMovers.GetProps()->SetFlames(false);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT);
 	pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1);
 	DrawMovers(pArea, &cMovers, &pSimulation);
 	sRoof = GetMoverPlace(pArea, psBus->sPlace);
 	sRoof.y -= 12 * FINE_HEIGHT;
-	AssertInt(BEHAVIOUR_NONE, cMovers.FindWhoAt(pArea, sRoof));
-	AssertInt(uiBus, cMovers.FindDriverAt(pArea, sRoof));
+	AssertInt(BEHAVIOUR_NONE, cMovers.GetSeen()->FindWhoAt(pArea, sRoof));
+	AssertInt(uiBus, cMovers.GetSeen()->FindDriverAt(pArea, sRoof));
 	KeepColours(pArea->GetImage(), &auiUnmarked);
-	cMovers.SetMarkedDriver(uiBus);
+	cMovers.GetSeen()->SetMarkedDriver(uiBus);
 	DrawMovers(pArea, &cMovers, &pSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
 	auiUnmarked.Kill();
