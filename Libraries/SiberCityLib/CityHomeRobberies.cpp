@@ -79,7 +79,7 @@ void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iCome
 				continue;
 			}
 			iFar = GetCellsApart(GetWhereabouts(uiWho), sTo);
-			iScore = (int32)GetWeapon(uiWho) * CREW_ARMED - iFar;
+			iScore = (int32)GetWeapons()->Get(uiWho) * CREW_ARMED - iFar;
 			bIn = false;
 			for (ui = 0; ui < pauiDest->NumElements(); ui++)
 			{

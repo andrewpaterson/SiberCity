@@ -66,8 +66,8 @@ static void CountArms(CCityBehaviour* pcPeople, STestArms* psArms)
 	memset(psArms, 0, sizeof(STestArms));
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		uiItem = pcPeople->FindWeapon(uiWho);
-		psArms->aiOf[pcPeople->GetWeapon(uiWho)]++;
+		uiItem = pcPeople->GetWeapons()->Find(uiWho);
+		psArms->aiOf[pcPeople->GetWeapons()->Get(uiWho)]++;
 		if (uiItem == ITEM_NONE)
 		{
 			continue;
@@ -123,7 +123,7 @@ static void TestArmsForSale(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		}
 		for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetShelf(uiShop)); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
 		{
-			iSold += (pcPeople->GetWeaponKind(uiItem) != WE_None) ? 1 : 0;
+			iSold += (pcPeople->GetWeapons()->GetKind(uiItem) != WE_None) ? 1 : 0;
 			if (IsSmuggled(pcPeople->GetItems()->GetState(uiItem)))
 			{
 				AssertTrue(pcPeople->IsFence(uiShop));
@@ -174,7 +174,7 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 	iArmed = 0;
 	for (i = 0; i < iAfraid; i++)
 	{
-		iArmed += (pcPeople->GetWeapon(auiAfraid[i]) != WE_None) ? 1 : 0;
+		iArmed += (pcPeople->GetWeapons()->Get(auiAfraid[i]) != WE_None) ? 1 : 0;
 	}
 	gcLogger.Info2("Of ", IntToString(iAfraid), " people who were robbed and would have one ", IntToString(iArmed), " got themselves something in ", IntToString(TEST_ARMS_DAYS), " days", NULL);
 	AssertTrue(sAfter.iWrong <= 1);		//Somebody who has one may have been taken on by the police since.
@@ -251,13 +251,13 @@ static bool FindShooter(CCityBehaviour* pcPeople, uint16* puiWho, uint16* puiAt)
 
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->MayBeAttacked(uiWho) || (pcPeople->GetWeapon(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho) || IsDressOfLaw(pcPeople->GetPerson(uiWho)->uiDress))
+		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->GetWeapons()->MayBeAttacked(uiWho) || (pcPeople->GetWeapons()->Get(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho) || IsDressOfLaw(pcPeople->GetPerson(uiWho)->uiDress))
 		{
 			continue;
 		}
 		for (uiAt = 0; uiAt < pcPeople->NumWhos(); uiAt++)
 		{
-			if ((uiAt != uiWho) && pcPeople->IsInStreet(uiAt) && pcPeople->HasHome(uiAt) && pcPeople->MayBeAttacked(uiAt) && (pcPeople->GetShotFar(uiWho, uiAt) <= TEST_SHOT_FAR) && pcPeople->IsShotClear(uiWho, uiAt))
+			if ((uiAt != uiWho) && pcPeople->IsInStreet(uiAt) && pcPeople->HasHome(uiAt) && pcPeople->GetWeapons()->MayBeAttacked(uiAt) && (pcPeople->GetShotFar(uiWho, uiAt) <= TEST_SHOT_FAR) && pcPeople->IsShotClear(uiWho, uiAt))
 			{
 				*puiWho = uiWho;
 				*puiAt = uiAt;
@@ -306,7 +306,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		AssertTrue(pcPeople->GetBelongings()->Add(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
 		uiBefore = pcPeople->GetHurt()->Num();
 		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) == NULL);
-		pcPeople->Shoot(uiWho, uiAt);
+		pcPeople->GetWeapons()->Shoot(uiWho, uiAt);
 		AssertTrue(pcPeople->GetShots()->FindBy(uiWho) != NULL);
 		AssertInt(uiAt, pcPeople->GetShots()->FindBy(uiWho)->uiAt);
 		AssertInt(WE_Automatic, pcPeople->GetShots()->FindBy(uiWho)->uiWeapon);

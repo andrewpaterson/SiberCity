@@ -171,7 +171,7 @@ bool CCityBehaviour::MayTakePost(uint16 uiWho, uint16 uiPost)
 			return false;
 		}
 	}
-	if ((GetWeapon(uiWho) != WE_None) && IsPostUnarmed(GetPost(uiPost)->uiDress))
+	if ((GetWeapons()->Get(uiWho) != WE_None) && IsPostUnarmed(GetPost(uiPost)->uiDress))
 	{
 		return false;
 	}

@@ -64,7 +64,7 @@ struct SFightSeen
 // Whether either of them has something to show or use, which can end a fight as soon as it's begun.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsArmedFight(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiOther) { return (pcPeople->GetWeapon(uiWho) != WE_None) || (pcPeople->GetWeapon(uiOther) != WE_None); }
+static bool IsArmedFight(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiOther) { return (pcPeople->GetWeapons()->Get(uiWho) != WE_None) || (pcPeople->GetWeapons()->Get(uiOther) != WE_None); }
 
 
 //////////////////////////////////////////////////////////////////////////

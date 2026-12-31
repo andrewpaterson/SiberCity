@@ -381,7 +381,7 @@ void CCityFamilies::BringArms(uint8 uiGang)
 	psGang = mpcPeople->GetGangs()->Get(uiGang);
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || mpcPeople->GetPrison()->IsIn(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapon(uiWho) != WE_None))
+		if ((mpcPeople->GetGangs()->GetOf(uiWho) != uiGang) || mpcPeople->GetPrison()->IsIn(uiWho) || !mpcPeople->HasHome(uiWho) || (mpcPeople->GetWeapons()->Get(uiWho) != WE_None))
 		{
 			continue;
 		}

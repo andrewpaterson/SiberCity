@@ -173,8 +173,8 @@ static uint16 FindGunman(CCityBehaviour* pcPeople, uint16 uiFrom)
 	for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 	{
 		uiWho = (uint16)((uiFrom + ui) % pcPeople->NumWhos());
-		if (pcPeople->IsInStreet(uiWho) && pcPeople->HasHome(uiWho) && pcPeople->MayBeAttacked(uiWho) && !pcPeople->IsOnDuty(uiWho) && !pcPeople->IsLockedUp(uiWho) &&
-			(FindOpenCase(pcPeople, uiWho) == NULL) && (pcPeople->FindCaseOf(uiWho, CS_Caught) == NULL) && (pcPeople->GetWeapon(uiWho) == WE_None))
+		if (pcPeople->IsInStreet(uiWho) && pcPeople->HasHome(uiWho) && pcPeople->GetWeapons()->MayBeAttacked(uiWho) && !pcPeople->GetWeapons()->IsOnDuty(uiWho) && !pcPeople->IsLockedUp(uiWho) &&
+			(FindOpenCase(pcPeople, uiWho) == NULL) && (pcPeople->FindCaseOf(uiWho, CS_Caught) == NULL) && (pcPeople->GetWeapons()->Get(uiWho) == WE_None))
 		{
 			return uiWho;
 		}

@@ -155,7 +155,7 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 	size			ui;
 	int32			iStolen;
 
-	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || (GetWeapon(uiWho) != WE_None))
+	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || (GetWeapons()->Get(uiWho) != WE_None))
 	{
 		return VALUABLE_NONE;
 	}
@@ -250,7 +250,7 @@ void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
 	iWanting = WEAPONS_ON_SHELF;
 	for (uiItem = mpItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = mpItems->GetNext(uiItem))
 	{
-		iWanting -= (GetWeaponKind(uiItem) != WE_None) ? 1 : 0;
+		iWanting -= (GetWeapons()->GetKind(uiItem) != WE_None) ? 1 : 0;
 	}
 	for (iTry = 0; (iTry < WEAPON_TRIES) && (iWanting > 0); iTry++)
 	{

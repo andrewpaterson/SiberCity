@@ -309,7 +309,7 @@ bool CCityBehaviour::IsOpeningFor(uint16 uiWho, SOpening* psOpening, CArrayTempl
 
 	psKind = GetWorkKind(psOpening->uiKind);
 	sOwner = GetOwnerOfArea(psOpening->uiArea);
-	return ((GetWeapon(uiWho) == WE_None) || !IsPostUnarmed(psKind->uiDress)) &&
+	return ((GetWeapons()->Get(uiWho) == WE_None) || !IsPostUnarmed(psKind->uiDress)) &&
 		((sOwner.uiKind != OW_Corporation) || (*paiCorporations->Get(sOwner.uiWhich) >= (int32)psKind->uiWageMost * WORK_DAYS));
 }
 

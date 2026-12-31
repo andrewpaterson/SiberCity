@@ -183,7 +183,7 @@ bool CCityBehaviour::FindJobCrew(SJob* psJob)
 	}
 	auiCrew.Init();
 	FindCrew(psJob->uiGang, sDoor, BANK_CREW_LEAST + Random(0, BANK_CREW_MOST - BANK_CREW_LEAST), BANK_COMES, BANK_WALKS_MOST, &auiCrew);
-	bFound = (auiCrew.NumElements() >= BANK_CREW_LEAST) && (GetWeapon(*auiCrew.Get(0)) >= WE_Pistol);
+	bFound = (auiCrew.NumElements() >= BANK_CREW_LEAST) && (GetWeapons()->Get(*auiCrew.Get(0)) >= WE_Pistol);
 	for (i = 0; (i < (int32)auiCrew.NumElements()) && bFound; i++)
 	{
 		psJob->Add(*auiCrew.Get(i), auiParts[i]);
@@ -379,7 +379,7 @@ void CCityBehaviour::FindHeldUp(SJob* psJob, CArrayTemplate<uint16>* pauiDest)
 	}
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (mcWalkers.IsWalking(uiWho) || !MayBeHeldUp(uiWho) || IsOnDuty(uiWho))
+		if (mcWalkers.IsWalking(uiWho) || !MayBeHeldUp(uiWho) || GetWeapons()->IsOnDuty(uiWho))
 		{
 			continue;
 		}

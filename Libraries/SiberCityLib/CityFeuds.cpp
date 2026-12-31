@@ -252,7 +252,7 @@ uint16 CCityFeuds::FindAvenger(uint8 uiGang, uint16 uiOn, uint16 uiNot)
 			continue;
 		}
 		iFar = GetCellsApart(mpcPeople->GetWhereabouts(uiWho), mpcPeople->GetWhereabouts(uiOn));
-		iScore = (int32)mpcPeople->GetWeapon(uiWho) * REVENGE_ARMED - iFar;
+		iScore = (int32)mpcPeople->GetWeapons()->Get(uiWho) * REVENGE_ARMED - iFar;
 		if ((iFar <= REVENGE_COMES) && (iScore > iBest) && (mpcPeople->GetDistance(uiWho, mpcPeople->GetPlace(uiWho), mpcPeople->GetPlace(uiOn)) <= REVENGE_WALKS_MOST))
 		{
 			iBest = iScore;
@@ -276,7 +276,7 @@ bool CCityFeuds::FindRevenge(SOwed* psOwed, SCrime* psDest)
 	for (i = -1; i < (int32)mpcPeople->NumWhos(); i++)
 	{
 		uiOn = (i < 0) ? psOwed->uiBy : (uint16)i;
-		if ((mpcPeople->GetGangs()->GetOf(uiOn) != psOwed->uiOf) || mpcPeople->IsAimedAt(uiOn) || !mpcPeople->MayBeRobbed(uiOn) || !mpcPeople->MayBeAttacked(uiOn) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOn)) != CITY_NONE) || mpcPeople->IsOutOfReach(uiOn))
+		if ((mpcPeople->GetGangs()->GetOf(uiOn) != psOwed->uiOf) || mpcPeople->IsAimedAt(uiOn) || !mpcPeople->MayBeRobbed(uiOn) || !mpcPeople->GetWeapons()->MayBeAttacked(uiOn) || (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOn)) != CITY_NONE) || mpcPeople->IsOutOfReach(uiOn))
 		{
 			continue;
 		}
