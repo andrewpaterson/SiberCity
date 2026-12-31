@@ -96,6 +96,7 @@ static const SHangingSpring gasHangingSprings[] =
 	{SWH_Sheet,	2.2f,	0.2f,	0.08f,	0.0f,	0.035f,	2.0f,	0.0f,	0.9f},
 	{SWH_Plate,	1.0f,	0.08f,	0.055f,	0.0f,	0.0f,	1.0f,	0.0f,	0.0f},
 	{SWH_Ball,	1.0f,	0.08f,	0.3f,	1.0f,	0.0f,	1.0f,	0.0f,	0.0f},
+	{SWH_Canopy,	1.6f,	0.12f,	0.13f,	1.0f,	0.02f,	2.0f,	0.0f,	3.0f},	//Its rim has three waves all the way round.
 };
 
 
@@ -477,7 +478,7 @@ SFloat32Vec3 CSwaySprings::GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring
 	float32	fStrength;
 
 	fStrength = sWind.Magnitude();
-	if (psLayer->eHold == SWH_Sheet)
+	if ((psLayer->eHold == SWH_Sheet) || (psLayer->eHold == SWH_Canopy))
 	{
 		return SFloat32Vec3(0.0f, 0.0f, psSpring->fFlutter * fStrength);
 	}
@@ -626,6 +627,26 @@ SFloat32Vec3 CSwaySprings::GetShaken(SSwaySpring* psSpring, SSwayCorner* psCorne
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A canopy's all one piece: it goes down on the side away from the wind as far as it comes up on the other.  Only its rim flutters.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec3 CSwaySprings::GetTipped(SSwayLayer* psLayer, SSwaySpring* psSpring, SSwayCorner* psCorner)
+{
+	SFloat32Vec3	sTip;		//In radians, away from the wind.
+	SFloat32Vec3	sLong;
+	SFloat32Vec3	sMoved;
+
+	sLong = psLayer->sMiddle - psLayer->sJoint;
+	sTip = psSpring->sMoved / (sLong.Magnitude() * 2.0f);
+	sMoved = sTip * psCorner->sFromJoint.z;
+	sMoved.z = -(sTip.x * psCorner->sFromJoint.x + sTip.y * psCorner->sFromJoint.y);
+	sMoved += GetShaken(psSpring, psCorner) * psCorner->fWeight;
+	return sMoved;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A group goes with the trunk where it leaves it, and swings from there.  A small plant bends by its own spring and its other part's.
 // A hedge's leaves shake as its first end's do, but not where it meets another piece.
 //
@@ -644,6 +665,10 @@ SFloat32Vec3 CSwaySprings::GetMoved(int32 iLayer, SSwayCorner* psCorner)
 	if (mpcView->Get(iLayer)->eHold == SWH_Sheet)
 	{
 		sMoved += GetSwung(psSpring, psCorner) * psCorner->fWeight;
+	}
+	else if (mpcView->Get(iLayer)->eHold == SWH_Canopy)
+	{
+		sMoved += GetTipped(mpcView->Get(iLayer), psSpring, psCorner);
 	}
 	else if ((psSpring->fMass > 0.0f) && (psCorner->fWeight + psCorner->fPartWeight > 0.0f) && (fLong > 0.0f))
 	{

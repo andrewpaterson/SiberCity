@@ -470,6 +470,72 @@ static void TestHangingSides(CHangingFixture* pcFixture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An umbrella goes down on the side away from the wind and up on the other, and its middle stays on its pole.  What's right under it goes on behind it, so that
+// nothing opens when it tips.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCanopyTips(CHangingFixture* pcFixture)
+{
+	const uint16	auiProps[] = {PR_TeaCart, PR_CafeUmbrella, PR_MarketUmbrella};
+	CSwaySprings	cSprings;
+	CSteadyWind		cWind;
+	SSwayLayer*		psLayer;
+	SSwayCorner*	psCorner;
+	SFloat32Vec3	sMoved;
+	float32			fUpwind;
+	float32			fDownwind;
+	uint8			uiTurn;
+	size			ui;
+	size			uiCorner;
+	int32			iMoment;
+	int32			iBehind;
+	int32			x;
+	int32			y;
+
+	for (ui = 0; ui < sizeof(auiProps) / sizeof(uint16); ui++)
+	{
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			AssertTrue(pcFixture->Cut(auiProps[ui], uiTurn));
+			psLayer = pcFixture->mcView.Get(1);
+			AssertInt(SWH_Canopy, psLayer->eHold);
+			cWind.msWind.Init(5.0f, 0.0f);
+			cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
+			fUpwind = 0.0f;
+			fDownwind = 0.0f;
+			for (iMoment = 0; iMoment < HANGS_MOMENTS; iMoment++)
+			{
+				cSprings.MoveTo(&cWind, HANGS_LATER + iMoment * 50);
+				for (uiCorner = 0; uiCorner < psLayer->masCorners.NumElements(); uiCorner++)
+				{
+					psCorner = psLayer->masCorners.Get(uiCorner);
+					sMoved = cSprings.GetMoved(1, psCorner);
+					fUpwind += (psCorner->sFromJoint.x < -2.0f) ? sMoved.z : 0.0f;
+					fDownwind += (psCorner->sFromJoint.x > 2.0f) ? sMoved.z : 0.0f;
+				}
+			}
+			AssertTrue(fUpwind > 10.0f);
+			AssertTrue(fDownwind < -10.0f);
+			cSprings.Kill();
+
+			iBehind = 0;
+			for (y = 0; y < psLayer->sSize.y; y++)
+			{
+				for (x = 0; x < psLayer->sSize.x; x++)
+				{
+					iBehind += ((*psLayer->masPixels.Get((size)y * psLayer->sSize.x + x) != COLOUR_CLEAR) &&
+						(*pcFixture->mcView.Get(0)->masPixels.Get((size)(psLayer->sCard.y + y) * pcFixture->mcView.Get(0)->sSize.x + psLayer->sCard.x + x) != COLOUR_CLEAR)) ? 1 : 0;
+				}
+			}
+			AssertTrue(iBehind >= 4);
+			pcFixture->Drop();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The first washing line on a roof, clear of the city's sides.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -577,6 +643,7 @@ void TestHangingThings(void)
 	TestHangingBehind(&cFixture);
 	TestHangingWinds(&cFixture);
 	TestHangingSides(&cFixture);
+	TestCanopyTips(&cFixture);
 	TestHangingOnRoof(&cFixture);
 	cFixture.Kill();
 	ObjectsKill(false);

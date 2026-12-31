@@ -352,7 +352,7 @@ static void TestSmoothMoversCity(void)
 		}
 	}
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, TEST_SMOOTH_WIDTH, TEST_SMOOTH_HEIGHT);
-	pArea->Choose(sMiddle, CITY_VIEW_ALL_LEVELS, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+	pArea->Choose(sMiddle, LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);		//No roofs, which might hide everybody.
 	TestSmoothMoversTicks(pArea, &pSimulation, cCity.GetGrid(), &cStore);
 	TestSmoothMoversMovedArea(pArea, &pSimulation, cCity.GetGrid(), &cStore);
 	TestSmoothMoversFollowed(pArea, &pSimulation, cCity.GetGrid(), &cStore);

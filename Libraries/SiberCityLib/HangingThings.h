@@ -34,7 +34,7 @@ struct SHangingPart
 	float32		fFrom;		//Along x, and
 	float32		fTo;
 	float32		fY;			//how far along y that is.  A plate stands out from its wall, so it's the other way: its sides are along y, and this is its x.
-	float32		fTop;		//A cloth's on its prop's line, wherever that is, if it has one.
+	float32		fTop;		//Up from the lowest of its fine cells.  A cloth's on its prop's line, wherever that is, if it has one.
 	float32		fBottom;
 	float32		fSag;		//How much lower a line is in its middle.
 	float32		fOut;		//How much further along y a sheet's foot is than its top.
@@ -66,6 +66,7 @@ public:
 protected:
 	SFloat32Vec2	GetUpright(float32 fY, bool bAcross, float32 x, float32 y);
 	SFloat32Vec2	GetInPlane(const SHangingPart* psPart, float32 x, float32 y);
+	SFloat32Vec2	GetTurned(float32 fAlong, float32 fY);
 	SFloat32Vec2	GetOnPicture(float32 fAlong, float32 fY, float32 fHigh);
 	float32			GetTop(size uiPart, float32 fAlong);
 	float32			GetLineMiddle(float32 fAlong);
@@ -73,14 +74,17 @@ protected:
 	bool			IsBefore(const SHangingPart* psPart, SFloat32Vec2 sPlace, int32 x, int32 y);
 	bool			IsPole(int32 x, int32 y);
 	bool			IsBall(const SHangingPart* psPart, int32 x, int32 y);
+	bool			IsCanopy(const SHangingPart* psPart, int32 x, int32 y);
 	bool			IsSheet(int32 iPart);
 	void			AddStill(void);
 	void			FillBehind(SSwayLayer* psStill, int32 x);
 	int32			FindStillTop(int32 x, int32* piOver);
 	int32			FindBeside(int32 x, int32 iStep, int32 iOver, int32* piTop);
+	void			FillUnder(SSwayLayer* psStill, int32 x);
 	void			AddPart(size uiPart);
 	void			CloseBall(SSwayLayer* psLayer, size uiPart);
 	void			SetCorners(SSwayLayer* psLayer, size uiPart);
+	void			SetCanopyCorners(SSwayLayer* psLayer, size uiPart);
 };
 
 

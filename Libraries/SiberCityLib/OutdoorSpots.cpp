@@ -40,6 +40,7 @@ static const SOutdoorKind	gasOutdoorKinds[] =
 //	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Back	Table
 	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		2,		false},
 	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		0,		false},
+	{{PR_CafeUmbrella,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		11,		0,	0,		0},		0,		false},	//A chair on each side of it.
 	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
 	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		0,		false},
 	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		0,		false},

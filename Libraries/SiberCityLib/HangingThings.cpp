@@ -33,6 +33,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define HANGING_POLE_LIKE	45		//How far from a pole's colour one of its pixels may be, all told.
 #define HANGING_THICK		0.5f	//From a plate's middle to the side of it that's seen, in fine cells.
 #define HANGING_ROUND		1.45f	//How big a ball looks on the screen, of a fine cell's half width for each that it's across.
+#define HANGING_RIM			1.4f	//Pixels past a canopy's rim that its dark edge is.
+#define HANGING_UNDER		4		//Pixels up behind a canopy that what's right under it goes on, for when it tips.
+#define HANGING_LOOKS		12		//At how high a place on a canopy is, each nearer to it than the one before.
 #define HANGING_BRIGHT		180		//How red a ball is at the least.
 #define HANGING_BEFORE		4.4f	//How much nearer than a part something is that's in front of it, along x and y, in fine cells.
 #define HANGING_FILL		16		//Pixels to a side that what's behind is looked for.
@@ -86,6 +89,9 @@ static const SHangingPart gasHangingParts[] =
 	{PR_MarketTable,			SWH_Cloth,	0.1f,	7.9f,	7.25f,	8.6f,	7.7f,	0.0f,	0.0f,	false},
 	{PR_MarketElectronicsStall,	SWH_Sheet,	0.1f,	7.9f,	0.8f,	10.6f,	8.6f,	0.0f,	6.4f,	false},
 	{PR_MarketElectronicsStall,	SWH_Cloth,	0.1f,	7.9f,	7.25f,	8.6f,	7.7f,	0.0f,	0.0f,	false},
+	{PR_TeaCart,				SWH_Canopy,	0.1f,	7.9f,	4.0f,	9.6f,	8.0f,	0.0f,	0.0f,	false},	//Its wheels are a fine cell up in its model.
+	{PR_CafeUmbrella,			SWH_Canopy,	0.2f,	7.8f,	4.0f,	10.9f,	9.2f,	0.0f,	0.0f,	false},
+	{PR_MarketUmbrella,			SWH_Canopy,	0.1f,	7.9f,	4.0f,	10.9f,	9.2f,	0.0f,	0.0f,	false},
 	{PR_BladeSign,				SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 1,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
 	{PR_BladeSign + 2,			SWH_Plate,	1.0f,	6.0f,	3.5f,	8.5f,	-0.5f,	0.0f,	0.0f,	false},
@@ -251,17 +257,27 @@ SFloat32Vec2 CHangingCutter::GetInPlane(const SHangingPart* psPart, float32 x, f
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A place in the first turn as it is in this one.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec2 CHangingCutter::GetTurned(float32 fAlong, float32 fY)
+{
+	return SFloat32Vec2((muiTurn == 0) ? fAlong : ((muiTurn == 1) ? PATTERN_SIZE - fY : ((muiTurn == 2) ? PATTERN_SIZE - fAlong : fY)),
+						(muiTurn == 0) ? fY : ((muiTurn == 1) ? fAlong : ((muiTurn == 2) ? PATTERN_SIZE - fY : PATTERN_SIZE - fAlong)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The other way round.
 //
 //////////////////////////////////////////////////////////////////////////
 SFloat32Vec2 CHangingCutter::GetOnPicture(float32 fAlong, float32 fY, float32 fHigh)
 {
-	float32	x;
-	float32	y;
+	SFloat32Vec2	sAt;
 
-	x = (muiTurn == 0) ? fAlong : ((muiTurn == 1) ? PATTERN_SIZE - fY : ((muiTurn == 2) ? PATTERN_SIZE - fAlong : fY));
-	y = (muiTurn == 0) ? fY : ((muiTurn == 1) ? fAlong : ((muiTurn == 2) ? PATTERN_SIZE - fY : PATTERN_SIZE - fAlong));
-	return SFloat32Vec2((x - y) * CELL_HALF_WIDTH / PATTERN_SIZE - (float32)msCorner.x, (x + y) * CELL_HALF_HEIGHT / PATTERN_SIZE - fHigh * FINE_HEIGHT - (float32)msCorner.y);
+	sAt = GetTurned(fAlong, fY);
+	return SFloat32Vec2((sAt.x - sAt.y) * CELL_HALF_WIDTH / PATTERN_SIZE - (float32)msCorner.x, (sAt.x + sAt.y) * CELL_HALF_HEIGHT / PATTERN_SIZE - fHigh * FINE_HEIGHT - (float32)msCorner.y);
 }
 
 
@@ -349,6 +365,10 @@ int32 CHangingCutter::FindPart(int32 x, int32 y)
 		else if (psPart->eHold == SWH_Ball)
 		{
 			iLeast = IsBall(psPart, x, y) ? (int32)ui : iLeast;
+		}
+		else if (psPart->eHold == SWH_Canopy)
+		{
+			iLeast = IsCanopy(psPart, x, y) ? (int32)ui : iLeast;
 		}
 		else if (psPart->eHold == SWH_Plate)
 		{
@@ -447,6 +467,27 @@ bool CHangingCutter::IsBall(const SHangingPart* psPart, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It's a low cone, so from above there's no more of it to see than its rim goes round.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CHangingCutter::IsCanopy(const SHangingPart* psPart, int32 x, int32 y)
+{
+	SFloat32Vec2	sFrom;
+	float32			fRadius;
+	float32			fOutside;
+
+	fRadius = (psPart->fTo - psPart->fFrom) / 2.0f;
+	sFrom = GetOnPicture(psPart->fFrom + fRadius, psPart->fY, psPart->fBottom);
+	sFrom -= SFloat32Vec2((float32)x + 0.5f, (float32)y + 0.5f);
+	sFrom.y *= (float32)CELL_HALF_WIDTH / CELL_HALF_HEIGHT;
+	fRadius *= sqrtf(2.0f) * CELL_HALF_WIDTH / PATTERN_SIZE;
+	fOutside = sFrom.Magnitude() - fRadius;
+	return (fOutside <= 0.0f) || ((fOutside <= HANGING_RIM) && IsDark(mpcPicture->Get(x, y)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CHangingCutter::IsSheet(int32 iPart) { return (iPart >= 0) && (mpsParts[iPart].eHold == SWH_Sheet); }
@@ -481,7 +522,45 @@ void CHangingCutter::AddStill(void)
 	}
 	for (x = 0; (x < sSize.x) && (mpsParts[0].eHold != SWH_Ball); x++)
 	{
-		FillBehind(psLayer, x);
+		if (mpsParts[0].eHold == SWH_Canopy)
+		{
+			FillUnder(psLayer, x);
+		}
+		else
+		{
+			FillBehind(psLayer, x);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One column of what's right under a canopy, which goes on up behind it a little way as it is there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHangingCutter::FillUnder(SSwayLayer* psStill, int32 x)
+{
+	int32	iWide;
+	int32	iDepth;
+	int32	y;
+	int32	i;
+	size	uiAt;
+
+	iWide = psStill->sSize.x;
+	for (y = psStill->sSize.y - 1; y > 0; y--)
+	{
+		uiAt = (size)y * iWide + x;
+		if ((*maiParts.Get(uiAt) == HANGING_STILL) && (*maiParts.Get(uiAt - iWide) >= 0))
+		{
+			for (i = 1; (i <= HANGING_UNDER) && (i <= y) && (*maiParts.Get(uiAt - (size)i * iWide) >= 0); i++)
+			{
+				iDepth = Lesser((int32)mpcDepths->Get(x, y), (int32)mpcDepths->Get(x, y - i));
+				*psStill->masPixels.Get(uiAt - (size)i * iWide) = mpcPicture->Get(x, y);
+				*psStill->maiDepths.Get(uiAt - (size)i * iWide) = iDepth - 1 + (msHome.x + msHome.y) * DEPTH_UNITS;
+			}
+			return;
+		}
 	}
 }
 
@@ -643,7 +722,14 @@ void CHangingCutter::AddPart(size uiPart)
 	{
 		CloseBall(psLayer, uiPart);
 	}
-	SetCorners(psLayer, uiPart);
+	if (mpsParts[uiPart].eHold == SWH_Canopy)
+	{
+		SetCanopyCorners(psLayer, uiPart);
+	}
+	else
+	{
+		SetCorners(psLayer, uiPart);
+	}
 }
 
 
@@ -728,6 +814,54 @@ void CHangingCutter::SetCorners(SSwayLayer* psLayer, size uiPart)
 				psCorner->sFromJoint.Init(0.0f, 0.0f, fminf(0.0f, sPlace.y - GetTop(uiPart, sPlace.x)));
 				psCorner->fWeight = -psCorner->sFromJoint.z / fLong;
 			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where on the canopy a corner is comes from how high it is there, and that from how far it is from the pole.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHangingCutter::SetCanopyCorners(SSwayLayer* psLayer, size uiPart)
+{
+	const SHangingPart*	psPart;
+	SSwayCorner*		psCorner;
+	SFloat32Vec2		sPole;
+	SFloat32Vec2		sFrom;		//The pole, in fine cells.
+	float32				fRadius;
+	float32				fAcross;	//The place's x less its y, and
+	float32				fNear;		//both together, from the pole's.
+	float32				fUp;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	psPart = &mpsParts[uiPart];
+	fRadius = (psPart->fTo - psPart->fFrom) / 2.0f;
+	psLayer->sStiff.Init(0.0f, 0.0f, 1.0f);
+	psLayer->sJoint.Init(0.0f, 0.0f, psPart->fTop);
+	psLayer->sMiddle.Init(0.0f, 0.0f, psPart->fTop - fRadius / 2.0f);
+	sPole = GetOnPicture(psPart->fFrom + fRadius, psPart->fY, psPart->fTop);
+	for (y = 0; y <= psLayer->sQuads.y; y++)
+	{
+		for (x = 0; x <= psLayer->sQuads.x; x++)
+		{
+			psCorner = psLayer->masCorners.Get((size)y * (psLayer->sQuads.x + 1) + x);
+			fAcross = ((float32)(psLayer->sCard.x + x * SWAY_QUAD) - sPole.x) * PATTERN_SIZE / CELL_HALF_WIDTH;
+			fUp = 0.0f;
+			for (i = 0; i < HANGING_LOOKS; i++)
+			{
+				fNear = ((float32)(psLayer->sCard.y + y * SWAY_QUAD) - sPole.y + fUp * FINE_HEIGHT) * PATTERN_SIZE / CELL_HALF_HEIGHT;
+				sFrom.Init((fNear + fAcross) / 2.0f, (fNear - fAcross) / 2.0f);
+				fUp = (psPart->fBottom - psPart->fTop) * fminf(1.0f, sFrom.Magnitude() / fRadius);
+			}
+			psCorner->sFromJoint.Init(sFrom.x, sFrom.y, fUp);
+			psCorner->fHigh = psPart->fTop + fUp;
+			psCorner->fAcross = atan2f(sFrom.y, sFrom.x);
+			psCorner->fLean = 0.0f;
+			psCorner->fWeight = fminf(1.0f, sFrom.SquareMagnitude() / (fRadius * fRadius));
 		}
 	}
 }

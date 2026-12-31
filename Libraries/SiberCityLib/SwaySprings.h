@@ -127,6 +127,7 @@ protected:
 	SFloat32Vec3	GetPush(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
 	SFloat32Vec3	GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
 	SFloat32Vec3	GetShaken(SSwaySpring* psSpring, SSwayCorner* psCorner);
+	SFloat32Vec3	GetTipped(SSwayLayer* psLayer, SSwaySpring* psSpring, SSwayCorner* psCorner);
 	SFloat32Vec3	GetSwung(SSwaySpring* psSpring, SSwayCorner* psCorner);
 };
 

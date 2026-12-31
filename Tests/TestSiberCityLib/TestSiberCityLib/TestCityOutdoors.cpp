@@ -216,6 +216,9 @@ static void TestOut(CCity* pcCity)
 	int32					iMinute;
 	int32					iSat;
 	int32					iSatWrong;
+	int32					iCafe;		//Of those who sat, at a table under an umbrella.
+	int32					iChairs;	//Places at those.
+	uint32					uiSpot;
 	int32					iStrolls;
 	int32					iAlong;
 	int32					iThere;
@@ -234,6 +237,7 @@ static void TestOut(CCity* pcCity)
 	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
 	iSat = 0;
 	iSatWrong = 0;
+	iCafe = 0;
 	iStrolls = 0;
 	iAlong = 0;
 	iThere = 0;
@@ -272,6 +276,7 @@ static void TestOut(CCity* pcCity)
 				if (bDoes && psSpot->sPlace.Is(pcPeople->GetPlace(uiWho)) && !pcPeople->GetTalks()->IsTalking(uiWho) && pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && sShown.bOn)
 				{
 					iSat++;
+					iCafe += (psSpot->uiProp == PR_CafeUmbrella) ? 1 : 0;
 					iSatWrong += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 0 : 1;
 				}
 			}
@@ -291,10 +296,22 @@ static void TestOut(CCity* pcCity)
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iSat), " minutes on benches, ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", IntToString(iDressed), " dressed to go out, and ", IntToString(iUndressed), " minutes were undressed", NULL);
+	gcLogger.Info2(IntToString(iSat), " minutes sitting, ", IntToString(iCafe), " of them at a cafe's table and ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", IntToString(iDressed), " dressed to go out, and ", IntToString(iUndressed), " minutes were undressed", NULL);
 	gcLogger.Info2("Children went out to play ", IntToString(iPlays), " times for ", IntToString(iPlaying), " minutes, ", IntToString(iPlayWrong), " that shouldn't be", NULL);
 	AssertTrue(iSat > 600);
 	AssertInt(0, iSatWrong);
+	iChairs = 0;
+	for (uiSpot = 0; uiSpot < pSimulation->GetHomes()->NumSpots(); uiSpot++)
+	{
+		psSpot = pSimulation->GetHomes()->GetSpot(uiSpot);
+		if (psSpot->uiProp == PR_CafeUmbrella)
+		{
+			iChairs++;
+			AssertInt(PTA_SitOutside, psSpot->uiTask);
+		}
+	}
+	gcLogger.Info2(IntToString(iChairs), " places at cafes' tables", NULL);
+	AssertTrue(iChairs > 0);
 	AssertTrue(iStrolls > 100);
 	AssertInt(0, iUndressed);
 	AssertTrue(iAlong > 0);

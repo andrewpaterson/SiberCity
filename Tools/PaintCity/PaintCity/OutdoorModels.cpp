@@ -3287,6 +3287,83 @@ static void MakeBarrelTable(CModels* pcModels)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A pole with eight panels of cloth held out from its top, in two colours.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddUmbrella(CModel* pcModel, float64 fRadius, const SPaint& sPanel, const SPaint& sBetween)
+{
+	AddPole(pcModel, 4, 4, 0, 11.2, .2, Rgb(126, 110, 82), FK_Pole);
+	pcModel->Cone(2, 4, 4, fRadius, .3, 9.2, 10.9, [=](const SPoint& p, const SPoint& n) { return (PyMod(atan2(p.y - 4, p.x - 4) / (PI_MODEL / 4), 2) < 1) ? sPanel : sBetween; }, FK_PatchedSheet);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A small round table with a chair on each side of it, both facing the street.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCafeUmbrella(CModels* pcModels)
+{
+	const float64 afX[] = {1.25, 6.75};
+	CModel*	pcModel;
+	int32	i;
+	float64	x;
+
+	pcModel = pcModels->Add("cafe umbrella");
+	pcModel->Cylinder(2, 4, 4, .9, 0, .3, gsSteel);
+	pcModel->Room(3, 3, 0, 5, 5, 1, FK_Pole);
+	pcModel->Cylinder(2, 4, 4, 1.5, 3.3, 3.6, Rgb(132, 134, 120), FK_Counter);
+	pcModel->Cylinder(2, 3.3, 4.7, .3, 3.6, 4.3, Rgb(182, 146, 74));
+	pcModel->Cylinder(2, 4.8, 3.9, .3, 3.6, 4.2, gsBone);
+	for (i = 0; i < 2; i++)
+	{
+		x = afX[i];
+		AddPole(pcModel, x - .6, 3.5, 0, 2, .15, gsSteel);
+		AddPole(pcModel, x + .6, 3.5, 0, 2, .15, gsSteel);
+		AddPole(pcModel, x - .6, 4.9, 0, 2, .15, gsSteel);
+		AddPole(pcModel, x + .6, 4.9, 0, 2, .15, gsSteel);
+		pcModel->Box(x - .8, 3.3, 2, x + .8, 5.1, 2.3, Rgb(122, 74, 54), FK_BarStool)->Soften();
+		pcModel->Box(x - .8, 3.1, 2.3, x + .8, 3.4, 4.4, Rgb(122, 74, 54), FK_BarStool);
+	}
+	AddUmbrella(pcModel, 3.8, Rgb(146, 70, 56), Rgb(172, 158, 128));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Boxes of fruit and vegetables on two steps, in the shade.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMarketUmbrella(CModels* pcModels)
+{
+	const SPaints sGoods(Rgb(166, 84, 50), Rgb(182, 146, 70), Rgb(98, 124, 70), Rgb(140, 62, 62), Rgb(150, 116, 66));
+	CModel*			pcModel;
+	CPythonRandom	cRandom;
+	SPaint			sColour;
+	float64			fTop;
+	int32			i;
+	int32			j;
+
+	cRandom.Init("market umbrella");
+	pcModel = pcModels->Add("market umbrella");
+	pcModel->Box(.6, 1.6, 0, 7.4, 3.6, 2.8, Rgb(112, 90, 64), FK_CardboardBox);
+	pcModel->Box(.6, 4.4, 0, 7.4, 6.6, 1.6, Rgb(104, 82, 58), FK_CardboardBox);
+	for (i = 0; i < 4; i++)
+	{
+		for (j = 0; j < 2; j++)
+		{
+			sColour = Choice(&cRandom, sGoods);
+			fTop = (j == 0) ? 2.8 : 1.6;
+			pcModel->Box(.75 + i * 1.7, 1.75 + j * 2.8, fTop, 2.2 + i * 1.7, 3.45 + j * 2.95, fTop + .8, [=](const SPoint& p, const SPoint& n) { return ((n.z > .5) && (PyMod(p.x * 3 + p.y * 5, 1.5) < .4)) ? Times(sColour, .72) : sColour; }, FK_CardboardBox);
+		}
+	}
+	AddUmbrella(pcModel, 3.9, Rgb(82, 104, 76), Rgb(166, 158, 126));
+	cRandom.Kill();
+}
+
+
 static const SPaint	gsTicketLight = {250, 150, 54, false};		//As strong as they're painted, or that would be taken for rust.
 static const SPaint	gsTicketSign = {255, 150, 0, false};
 
@@ -3384,6 +3461,8 @@ static void MakeStreetLife(CModels* pcModels)
 	MakeBasementSteps(pcModels);
 	MakeSubwayEntrance(pcModels);
 	MakeBarrelTable(pcModels);
+	MakeCafeUmbrella(pcModels);
+	MakeMarketUmbrella(pcModels);
 	MakeTicketBooth(pcModels);
 }
 
