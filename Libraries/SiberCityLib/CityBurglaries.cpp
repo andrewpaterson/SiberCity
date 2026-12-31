@@ -219,7 +219,7 @@ bool CCityBurglaries::IsShopToBurgle(uint16 uiShop)
 	size		ui;
 
 	psArea = mpcPeople->GetArea(uiShop);
-	if ((psArea->uiArea != HA_Shop) || (psArea->uiHome == CITY_NONE) || (mpcPeople->GetShelf(uiShop) == ITEM_NONE) || (mpcPeople->CountHeld(mpcPeople->GetShelf(uiShop), PIT_Valuable) == 0) || !mpcPeople->IsLocked(psArea->uiHome))
+	if ((psArea->uiArea != HA_Shop) || (psArea->uiHome == CITY_NONE) || (mpcPeople->GetBelongings()->FindShelfOf(uiShop) == ITEM_NONE) || (mpcPeople->CountHeld(mpcPeople->GetBelongings()->FindShelfOf(uiShop), PIT_Valuable) == 0) || !mpcPeople->IsLocked(psArea->uiHome))
 	{
 		return false;
 	}
@@ -267,7 +267,7 @@ SPlace CCityBurglaries::FindWhereKept(uint16 uiArea)
 
 	if (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop)
 	{
-		return mpcPeople->GetItems()->GetHolder(mpcPeople->GetShelf(uiArea))->sPlace;
+		return mpcPeople->GetItems()->GetHolder(mpcPeople->GetBelongings()->FindShelfOf(uiArea))->sPlace;
 	}
 	uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, PAT_Wardrobe);
 	return mpcPeople->GetSpot((uiSpot != HOME_SPOTS_NONE) ? uiSpot : mpcPeople->GetArea(uiArea)->uiFirstSpot)->sPlace;

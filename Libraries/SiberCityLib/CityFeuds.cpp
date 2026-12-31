@@ -84,7 +84,7 @@ bool CCityFeuds::IsFaceToFace(uint16 uiWho, uint16 uiOther)
 	{
 		return false;
 	}
-	return (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho)) == CITY_NONE) && (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOther)) == CITY_NONE) && mpcPeople->IsShotClear(uiWho, uiOther);
+	return (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiWho)) == CITY_NONE) && (mpcPeople->GetRoomAt(mpcPeople->GetPlace(uiOther)) == CITY_NONE) && mpcPeople->GetWeapons()->IsShotClear(uiWho, uiOther);
 }
 
 

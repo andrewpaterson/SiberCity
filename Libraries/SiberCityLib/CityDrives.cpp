@@ -821,7 +821,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	psDrive->uiWaited++;
-	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->IsWithChild(uiVehicle, psDrive->uiDriver) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
+	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->GetWeapons()->IsWithChild(uiVehicle, psDrive->uiDriver) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
 	{
 		return;
 	}

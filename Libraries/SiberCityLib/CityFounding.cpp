@@ -398,10 +398,10 @@ void CCityFounding::AddBelongings(void)
 		}
 		AddThings(ui);
 	}
-	mpcPeople->AddShelves();
-	mpcPeople->FillShelves();
+	mpcPeople->GetBelongings()->AddShelves();
+	mpcPeople->GetBelongings()->FillShelves();
 	mpcPeople->ForgetBrought();
-	mpcPeople->ShowThings();
+	mpcPeople->GetBelongings()->Show();
 	mpcPeople->GetCodes()->Make(msParts.pcCity->GetRooms(), mpcPeople->GetSeed());
 	mpcPeople->TellFriends();
 	AddVehicles();
@@ -458,7 +458,7 @@ void CCityFounding::AddVehicles(void)
 	MakeLoans();
 	mpcPeople->GetOwners()->Make(mpcPeople, mpcPeople->GetSeed());
 	AddFamilies();
-	mpcPeople->AddWeapons();		//Which shops sell smuggled ones goes by whose they are.
+	mpcPeople->GetWeapons()->StockShops();		//Which shops sell smuggled ones goes by whose they are.
 	mpcPeople->GetMoney()->Make(mpcPeople);
 	mpcPeople->FindBoards();
 }
@@ -515,7 +515,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 	}
 	for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 	{
-		uiThing = mpcPeople->GetWeaponKept(uiWho);
+		uiThing = mpcPeople->GetWeapons()->GetKept(uiWho);
 		if (uiThing != VALUABLE_NONE)
 		{
 			mpcPeople->GetBelongings()->Add(uiHousehold, uiThing, uiWho);
@@ -528,7 +528,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 		{
 			for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->GetHouseholds()->GetNext(uiWho))
 			{
-				if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->IsThingFor(uiWho, uiThing) && (mpcPeople->Random(0, 99) < SMALL_THING_OWNED))
+				if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->GetBelongings()->IsFor(uiWho, uiThing) && (mpcPeople->Random(0, 99) < SMALL_THING_OWNED))
 				{
 					mpcPeople->GetBelongings()->Add(uiHousehold, uiThing, uiWho);
 				}
@@ -541,7 +541,7 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 		}
 		else
 		{
-			uiChance = (uint8)(((psValuable->uiWorth <= SMALL_THING_MOST) && (psValuable->uiSize <= TZ_Armful) && mpcPeople->IsThingFor(uiFirst, uiThing)) ? SMALL_THING_OWNED : 0);
+			uiChance = (uint8)(((psValuable->uiWorth <= SMALL_THING_MOST) && (psValuable->uiSize <= TZ_Armful) && mpcPeople->GetBelongings()->IsFor(uiFirst, uiThing)) ? SMALL_THING_OWNED : 0);
 		}
 		if (mpcPeople->Random(0, 99) < uiChance)
 		{

@@ -29,6 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFights.h"
 #include "CityFoodOrders.h"
 #include "CityHomes.h"
+#include "CityBelongings.h"
+#include "CityWeapons.h"
 #include "CityJobs.h"
 #include "CityBurglaries.h"
 #include "CityCrimes.h"
@@ -342,7 +344,6 @@ protected:
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CCityFoodOrders					mcFoodOrders;
-	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<SBoard>			masBoards;
 	CBrokenThings					mcBroken;
 	CStolenCars						mcStolenCars;
@@ -384,6 +385,8 @@ public:
 	CCityCrimes*		GetCrimes(void);
 	CCityBurglaries*	GetBurglaries(void);
 	CCityJobs*			GetJobs(void);
+	CCityWeapons*		GetWeapons(void);
+	CCityBelongings*	GetBelongings(void);
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
@@ -442,7 +445,6 @@ public:
 	bool				IsTakingOut(uint16 uiWho);
 	static bool			IsTaskWithChild(uint16 uiTask);
 	static bool			IsAlongTask(uint16 uiTask);
-	bool				IsWithChild(uint16 uiVehicle, uint16 uiDriver);
 	uint16				FindDetective(SPlace sTo) override;
 	bool				IsDetective(SPost* psPost);
 	bool				MayFight(uint16 uiWho) override;
@@ -459,29 +461,10 @@ public:
 	void				Tow(uint16 uiVehicle, uint16 uiTo);
 	bool				IsCarToFetch(uint16 uiHousehold) override;
 	bool				TakeCarBack(uint16 uiWho) override;
-	uint8				GetWeaponKept(uint16 uiWho);
-	uint8				GetWeaponWanted(uint16 uiWho);
-	bool				IsWeaponFor(uint16 uiWho, uint8 uiThing);
-	void				AddWeapons(void);
-	void				AddWeaponsTo(uint16 uiShop);
 	bool				HasChildAlong(uint16 uiWho);
-	uint8				GetBeatenOf(void) override;
-	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
-	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
-	void				LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) override;
-	void				Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon) override;
-	int32				GetHeardFar(uint16 uiWho, uint16 uiOther) override;
-	bool				MayTakeFright(uint16 uiWho) override;
-	bool				IsRegistered(uint32 uiItem) override;
-	SPlace				GetBackFrom(uint16 uiWho, uint16 uiFrom);
-	bool				IsWithChild(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
-	uint32				FindShelfOf(uint16 uiShop) override;
 	uint16				GetRunThere(uint16 uiWho, SPlace sTo) override;
 	void				ShutOut(uint16 uiWho, uint16 uiHousehold) override;
-	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
-	bool				IsThingFor(uint16 uiWho, uint8 uiThing) override;
-	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
 	void				EatSent(uint16 uiWho) override;
 	void				SatAlong(uint16 uiWho) override;
@@ -504,9 +487,6 @@ public:
 	bool				IsToDealer(uint16 uiWho, SInt32Vec2 sTo);
 	uint16				FindCarAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost);
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
-	void				ThingsChanged(uint16 uiHousehold) override;
-	bool				IsBroken(uint32 uiItem) override;
-	bool				Mend(uint16 uiWho) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
 	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
@@ -522,7 +502,6 @@ public:
 	CStolenCars*		GetStolenCars(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);
-	uint8				GetInHand(uint16 uiWho) override;
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
 	CStationStaff*		GetStaff(void);
@@ -566,8 +545,6 @@ public:
 	bool				IsLeftOpen(uint16 uiUnit);
 	bool				IsLocked(uint16 uiUnit);
 	CHomeThings*		GetHomeThings(void);
-	uint32				GetShelf(uint16 uiShop);
-	uint8				GetSoldAt(uint16 uiShop);
 	CCityOwners*		GetOwners(void);
 	CCityMoney*			GetMoney(void);
 	SOwner				GetOwnerOfArea(uint16 uiArea);
@@ -645,6 +622,8 @@ public:
 	void				TellPaths(void);
 	bool				TurnTo(uint16 uiVehicle, uint16 uiWho);
 	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
+	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
+	bool				IsShortOfThings(uint16 uiArea);
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
@@ -685,13 +664,6 @@ protected:
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
 	void				SetRents(void);
-	void				ShowThings(void);
-	void				FindShelves(void);
-	void				AddShelves(void);
-	void				FillShelves(bool bShortOnly = false);
-	void				FillShelf(uint32 uiShelf, uint8 uiSold);
-	void				PassThings(void);
-	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
@@ -722,7 +694,6 @@ protected:
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	void				ForgetBrought(void);
 	bool				IsStopFor(SPost* psPost, uint16 uiArea);
-	bool				IsShortOfThings(uint16 uiArea);
 	uint16				FindStopFor(uint16 uiWho, SPost* psPost);
 	uint16				FindBinsNear(uint16 uiWho, SPost* psPost);
 	int32				GetFarFromPolice(uint16 uiWho, SInt32Vec2 sCell);
@@ -793,7 +764,6 @@ protected:
 	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
 	bool				Invite(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
 	void				PassChildren(void);
-	bool				IsChildrensDriver(uint16 uiVehicle, uint16 uiDriver);
 	bool				MayBring(uint16 uiVehicle, uint16 uiChild);
 	static bool			IsTaskOut(uint16 uiTask);
 	static bool			IsMealOut(uint16 uiTask);

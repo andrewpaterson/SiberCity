@@ -117,11 +117,11 @@ static void TestArmsForSale(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	iSmuggled = 0;
 	for (uiShop = (uint16)pcHomes->NumDwellings(); uiShop < pcHomes->NumAreas(); uiShop++)
 	{
-		if (pcPeople->GetShelf(uiShop) == ITEM_NONE)
+		if (pcPeople->GetBelongings()->FindShelfOf(uiShop) == ITEM_NONE)
 		{
 			continue;
 		}
-		for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetShelf(uiShop)); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
+		for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetBelongings()->FindShelfOf(uiShop)); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
 		{
 			iSold += (pcPeople->GetWeapons()->GetKind(uiItem) != WE_None) ? 1 : 0;
 			if (IsSmuggled(pcPeople->GetItems()->GetState(uiItem)))
@@ -155,12 +155,12 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 	iAfraid = 0;
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iAfraid < TEST_ARMS_AFRAID); uiWho++)
 	{
-		if (pcPeople->GetWeaponWanted(uiWho) != VALUABLE_NONE)
+		if (pcPeople->GetWeapons()->GetWanted(uiWho) != VALUABLE_NONE)
 		{
 			continue;
 		}
 		pcPeople->GetCrimes()->AddRobbed(uiWho, CRM_Mugging);
-		if (pcPeople->GetWeaponWanted(uiWho) != VALUABLE_NONE)
+		if (pcPeople->GetWeapons()->GetWanted(uiWho) != VALUABLE_NONE)
 		{
 			AssertTrue(pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown);
 			pcPeople->GetHouseholdOf(uiWho)->iMoney += TEST_ARMS_MONEY;
@@ -218,14 +218,14 @@ static void TestShotsStopped(CCity* pcCity, CCityBehaviour* pcPeople)
 			{
 				pcPeople->SetPlace(0, GetStreetPlace(sCell));
 				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 1 + iThick, sCell.y)));
-				iThrough += pcPeople->IsShotClear(0, 1) ? 1 : 0;
+				iThrough += pcPeople->GetWeapons()->IsShotClear(0, 1) ? 1 : 0;
 				iWalls++;
 			}
 			else if ((iThick == 0) && (pcCity->GetLayout()->GetGround(sCell.x + 1, sCell.y) == CG_Pavement) && (pcCity->GetLayout()->GetGround(sCell.x + 2, sCell.y) == CG_Pavement) && (iOpen < TEST_WALL_TRIES))
 			{
 				pcPeople->SetPlace(0, GetStreetPlace(sCell));
 				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 2, sCell.y)));
-				iClear += pcPeople->IsShotClear(0, 1) ? 1 : 0;
+				iClear += pcPeople->GetWeapons()->IsShotClear(0, 1) ? 1 : 0;
 				iOpen++;
 			}
 		}
@@ -257,7 +257,7 @@ static bool FindShooter(CCityBehaviour* pcPeople, uint16* puiWho, uint16* puiAt)
 		}
 		for (uiAt = 0; uiAt < pcPeople->NumWhos(); uiAt++)
 		{
-			if ((uiAt != uiWho) && pcPeople->IsInStreet(uiAt) && pcPeople->HasHome(uiAt) && pcPeople->GetWeapons()->MayBeAttacked(uiAt) && (pcPeople->GetShotFar(uiWho, uiAt) <= TEST_SHOT_FAR) && pcPeople->IsShotClear(uiWho, uiAt))
+			if ((uiAt != uiWho) && pcPeople->IsInStreet(uiAt) && pcPeople->HasHome(uiAt) && pcPeople->GetWeapons()->MayBeAttacked(uiAt) && (pcPeople->GetWeapons()->GetShotFar(uiWho, uiAt) <= TEST_SHOT_FAR) && pcPeople->GetWeapons()->IsShotClear(uiWho, uiAt))
 			{
 				*puiWho = uiWho;
 				*puiAt = uiAt;
@@ -311,7 +311,7 @@ static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
 		AssertInt(uiAt, pcPeople->GetShots()->FindBy(uiWho)->uiAt);
 		AssertInt(WE_Automatic, pcPeople->GetShots()->FindBy(uiWho)->uiWeapon);
 		AssertInt(0, (int32)(pcPeople->GetTicks() - pcPeople->GetShots()->FindBy(uiWho)->uiTick));
-		AssertInt(WE_Automatic, pcPeople->GetInHand(uiWho));
+		AssertInt(WE_Automatic, pcPeople->GetWeapons()->GetInHand(uiWho));
 		AssertTrue(pcPeople->GetPeopleShown()->IsFlashing(uiWho));
 		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
 		{

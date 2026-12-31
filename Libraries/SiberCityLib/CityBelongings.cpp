@@ -40,7 +40,33 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::GetThingTerms(uint8 uiThing, SThingTerms* psDest)
+void CCityBelongings::Init(CPersonWorld* pcWorld)
+{
+	CPersonBelongings::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+	mauiShelves.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBelongings::Kill(void)
+{
+	mauiShelves.Kill();
+	mpcPeople = NULL;
+	CPersonBelongings::Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBelongings::GetTerms(uint8 uiThing, SThingTerms* psDest)
 {
 	const SValuable*	psValuable;
 
@@ -62,16 +88,16 @@ bool CCityBehaviour::GetThingTerms(uint8 uiThing, SThingTerms* psDest)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsThingFor(uint16 uiWho, uint8 uiThing)
+bool CCityBelongings::IsFor(uint16 uiWho, uint8 uiThing)
 {
 	const SValuable*	psValuable;
 
 	psValuable = GetValuable(uiThing);
 	if (psValuable->uiWeapon != WE_None)
 	{
-		return HasHome(uiWho) && IsWeaponFor(uiWho, uiThing);
+		return mpcPeople->HasHome(uiWho) && mpcPeople->GetWeapons()->IsFor(uiWho, uiThing);
 	}
-	return HasHome(uiWho) && (mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : GetPerson(uiWho)->uiHousehold);
+	return mpcPeople->HasHome(uiWho) && (mpcPeople->GetHouseholds()->GetDwelling(mpcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : mpcPeople->GetPerson(uiWho)->uiHousehold);
 }
 
 
@@ -80,11 +106,11 @@ bool CCityBehaviour::IsThingFor(uint16 uiWho, uint8 uiThing)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindShelf(SPlace sPlace)
+uint32 CCityBelongings::FindShelf(SPlace sPlace)
 {
 	uint16	uiShop;
 
-	uiShop = msParts.pcHomes->GetAreaAt(sPlace);
+	uiShop = mpcPeople->GetParts()->pcHomes->GetAreaAt(sPlace);
 	return (uiShop != BEHAVIOUR_NONE) ? *mauiShelves.Get(uiShop) : ITEM_NONE;
 }
 
@@ -94,14 +120,14 @@ uint32 CCityBehaviour::FindShelf(SPlace sPlace)
 // The room shows it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
+void CCityBelongings::Changed(uint16 uiHousehold)
 {
 	uint16	uiDwelling;
 
-	uiDwelling = mpHouseholds->Get(uiHousehold)->uiDwelling;
+	uiDwelling = mpcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
 	{
-		mcThings.Show(uiDwelling, GetBelongings()->Get(uiHousehold), mcBroken.GetBrokenIn(uiHousehold));
+		mpcPeople->GetHomeThings()->Show(uiDwelling, Get(uiHousehold), mpcPeople->GetBrokenThings()->GetBrokenIn(uiHousehold));
 	}
 }
 
@@ -111,44 +137,28 @@ void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
 // Every home, those that nobody lives in any more too, what's broken in the works, and counters that have been smashed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShowThings(void)
+void CCityBelongings::Show(void)
 {
 	uint16	uiHousehold;
 	uint16	ui;
 	size	uiBroken;
 
-	for (ui = 0; ui < mpHouseholds->NumDwellings(); ui++)
+	for (ui = 0; ui < mpcPeople->GetHouseholds()->NumDwellings(); ui++)
 	{
-		uiHousehold = mpHouseholds->GetDwelling(ui)->uiHousehold;
-		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetBelongings()->Get(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? mcBroken.GetBrokenIn(uiHousehold) : (uint64)0);
+		uiHousehold = mpcPeople->GetHouseholds()->GetDwelling(ui)->uiHousehold;
+		mpcPeople->GetHomeThings()->Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? Get(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? mpcPeople->GetBrokenThings()->GetBrokenIn(uiHousehold) : (uint64)0);
 	}
-	for (uiBroken = 0; uiBroken < mcBroken.NumBroken(); uiBroken++)
+	for (uiBroken = 0; uiBroken < mpcPeople->GetBrokenThings()->NumBroken(); uiBroken++)
 	{
-		if (mcBroken.GetBroken(uiBroken)->uiItem == ITEM_NONE)
+		if (mpcPeople->GetBrokenThings()->GetBroken(uiBroken)->uiItem == ITEM_NONE)
 		{
-			mcThings.ShowMachine((size)mcBroken.GetBroken(uiBroken)->uiMachine, true);
+			mpcPeople->GetHomeThings()->ShowMachine((size)mpcPeople->GetBrokenThings()->GetBroken(uiBroken)->uiMachine, true);
 		}
 	}
-	mcProtection.ShowSmashed();
+	mpcPeople->GetProtection()->ShowSmashed();
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
-bool CCityBehaviour::IsBroken(uint32 uiItem) { return mcBroken.IsBroken(uiItem); }
-bool CCityBehaviour::Mend(uint16 uiWho) { return mcBroken.Mend(uiWho); }
-COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
-CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
-CBusCrews* CCityBehaviour::GetCrews(void) { return &mcCrews; }
-CStationStaff* CCityBehaviour::GetStaff(void) { return &mcStaff; }
-CCityVisitors* CCityBehaviour::GetVisitors(void) { return &mcVisitors; }
-CCityRegulars* CCityBehaviour::GetRegulars(void) { return &mcRegulars; }
-CStationBuskers* CCityBehaviour::GetBuskers(void) { return &mcBuskers; }
-uint32 CCityBehaviour::GetShelf(uint16 uiShop) { return *mauiShelves.Get(uiShop); }
+bool CCityBelongings::IsBroken(uint32 uiItem) { return mpcPeople->GetBrokenThings()->IsBroken(uiItem); }
+bool CCityBelongings::Mend(uint16 uiWho) { return mpcPeople->GetBrokenThings()->Mend(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -156,23 +166,23 @@ uint32 CCityBehaviour::GetShelf(uint16 uiShop) { return *mauiShelves.Get(uiShop)
 // What a shop sells of what people keep, a bit for each SOLD_...
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetSoldAt(uint16 uiShop)
+uint8 CCityBelongings::GetSoldAt(uint16 uiShop)
 {
 	SHomeArea*	psArea;
 	SCityHome*	psHome;
 	uint8		uiSold;
 	size		ui;
 
-	psArea = GetArea(uiShop);
+	psArea = mpcPeople->GetArea(uiShop);
 	if ((psArea->uiArea != HA_Shop) || (psArea->uiHome == CITY_NONE) || ((psArea->uiServices & ((uint32)1 << SV_Goods)) == 0))
 	{
 		return 0;
 	}
 	uiSold = 0;
-	psHome = msParts.pcCity->GetRooms()->GetHome(psArea->uiHome);
+	psHome = mpcPeople->GetParts()->pcCity->GetRooms()->GetHome(psArea->uiHome);
 	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
 	{
-		uiSold |= GetSoldIn(msParts.pcCity->GetRooms()->GetRoom(ui)->uiKind);
+		uiSold |= GetSoldIn(mpcPeople->GetParts()->pcCity->GetRooms()->GetRoom(ui)->uiKind);
 	}
 	return uiSold;
 }
@@ -183,7 +193,7 @@ uint8 CCityBehaviour::GetSoldAt(uint16 uiShop)
 // Each shop's, by where they are, and each police station's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindShelves(void)
+void CCityBelongings::FindShelves(void)
 {
 	SItemHolder*	psHolder;
 	uint32			ui;
@@ -192,23 +202,23 @@ void CCityBehaviour::FindShelves(void)
 
 	uiNone = ITEM_NONE;
 	mauiShelves.ReInit();
-	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
 		mauiShelves.Add(&uiNone);
 	}
-	for (ui = 0; ui < mpItems->NumHolders(); ui++)
+	for (ui = 0; ui < mpcPeople->GetItems()->NumHolders(); ui++)
 	{
-		psHolder = mpItems->GetHolder(ui);
+		psHolder = mpcPeople->GetItems()->GetHolder(ui);
 		if (psHolder->uiKind == HOLDER_SHELF)
 		{
-			uiShop = msParts.pcHomes->GetAreaAt(psHolder->sPlace);
+			uiShop = mpcPeople->GetParts()->pcHomes->GetAreaAt(psHolder->sPlace);
 			if (uiShop != BEHAVIOUR_NONE)
 			{
 				*mauiShelves.Get(uiShop) = ui;
 			}
 		}
 	}
-	GetLosing()->FindHolders();
+	mpcPeople->GetLosing()->FindHolders();
 }
 
 
@@ -217,20 +227,20 @@ void CCityBehaviour::FindShelves(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddShelves(void)
+void CCityBelongings::AddShelves(void)
 {
 	uint32	uiSpot;
 	uint16	ui;
 
-	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	for (ui = (uint16)mpcPeople->GetParts()->pcHomes->NumDwellings(); ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
-		uiSpot = (GetSoldAt(ui) != 0) ? msParts.pcHomes->FindTaskSpot(ui, PTA_BuyThing) : HOME_SPOTS_NONE;
+		uiSpot = (GetSoldAt(ui) != 0) ? mpcPeople->GetParts()->pcHomes->FindTaskSpot(ui, PTA_BuyThing) : HOME_SPOTS_NONE;
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
-			mpItems->AddHolder(GetSpot(uiSpot)->sPlace, HOLDER_SHELF, SHELF_ROOM);
+			mpcPeople->GetItems()->AddHolder(mpcPeople->GetSpot(uiSpot)->sPlace, HOLDER_SHELF, SHELF_ROOM);
 		}
 	}
-	GetLosing()->AddLostProperty();
+	mpcPeople->GetLosing()->AddLostProperty();
 	FindShelves();
 }
 
@@ -240,13 +250,13 @@ void CCityBehaviour::AddShelves(void)
 // What's been sold since is made up with others, whatever there is: in every shop, or in those that have only a few left.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FillShelves(bool bShortOnly)
+void CCityBelongings::FillShelves(bool bShortOnly)
 {
 	uint16	ui;
 
 	for (ui = 0; ui < mauiShelves.NumElements(); ui++)
 	{
-		if ((*mauiShelves.Get(ui) != ITEM_NONE) && (!bShortOnly || IsShortOfThings((uint16)ui)))
+		if ((*mauiShelves.Get(ui) != ITEM_NONE) && (!bShortOnly || mpcPeople->IsShortOfThings((uint16)ui)))
 		{
 			FillShelf(*mauiShelves.Get(ui), GetSoldAt(ui));
 		}
@@ -259,7 +269,7 @@ void CCityBehaviour::FillShelves(bool bShortOnly)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FillShelf(uint32 uiShelf, uint8 uiSold)
+void CCityBelongings::FillShelf(uint32 uiShelf, uint8 uiSold)
 {
 	const SValuable*	psValuable;
 	uint8				uiThing;
@@ -267,14 +277,14 @@ void CCityBehaviour::FillShelf(uint32 uiShelf, uint8 uiSold)
 	int32				iTries;
 
 	iWanting = ((uiSold & SOLD_MARKET) != 0) ? SHELF_IN_MARKET : (((uiSold & SOLD_REPAIR) != 0) ? SHELF_IN_REPAIRS : SHELF_IN_PAWNSHOP);
-	iWanting -= CountHeld(uiShelf, PIT_Valuable);
+	iWanting -= mpcPeople->CountHeld(uiShelf, PIT_Valuable);
 	for (iTries = iWanting * SHELF_TRIES; (iTries > 0) && (iWanting > 0); iTries--)
 	{
-		uiThing = (uint8)Random(0, VA_PaperFan - 1);
+		uiThing = (uint8)mpcPeople->Random(0, VA_PaperFan - 1);
 		psValuable = GetValuable(uiThing);
-		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWorth <= SHELF_DEAR) || (Random(1, SHELF_DEAR_1_IN) == 1)))
+		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWorth <= SHELF_DEAR) || (mpcPeople->Random(1, SHELF_DEAR_1_IN) == 1)))
 		{
-			mpItems->AddHeld(PIT_Valuable, uiThing, uiShelf);
+			mpcPeople->GetItems()->AddHeld(PIT_Valuable, uiThing, uiShelf);
 			iWanting--;
 		}
 	}
@@ -287,16 +297,16 @@ void CCityBehaviour::FillShelf(uint32 uiShelf, uint8 uiSold)
 // got to in time, as there's nowhere to park near it.  What was somebody's who has moved out is gone from there by the morning.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::PassThings(void)
+void CCityBelongings::Pass(void)
 {
-	if ((muiDay % DAYS_IN_WEEK == FILLED_DAY) && (muiMinute == FILLED_MINUTE))
+	if ((mpcPeople->GetDay() % DAYS_IN_WEEK == FILLED_DAY) && (mpcPeople->GetMinuteOfDay() == FILLED_MINUTE))
 	{
-		FillShelves((mcDrives.GetWays() != NULL) && mcVehicles.HasDrivers());
-		AddWeapons();
+		FillShelves((mpcPeople->GetDrives()->GetWays() != NULL) && mpcPeople->GetVehicles()->HasDrivers());
+		mpcPeople->GetWeapons()->StockShops();
 	}
-	if (muiMinute == SHOWN_MINUTE)
+	if (mpcPeople->GetMinuteOfDay() == SHOWN_MINUTE)
 	{
-		ShowThings();
+		Show();
 	}
 }
 
@@ -306,13 +316,13 @@ void CCityBehaviour::PassThings(void)
 // Whether what they'd watch, listen to or sit at is still there and works, where it's theirs and not a building's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::HasForFun(SOffer* psOffer, uint32 uiOffer)
+bool CCityBelongings::HasForFun(SOffer* psOffer, uint32 uiOffer)
 {
 	SHomeArea*	psArea;
 	uint64		uiAny;
 	uint8		uiThing;
 
-	psArea = GetArea(psOffer->uiArea);
+	psArea = mpcPeople->GetArea(psOffer->uiArea);
 	if ((psArea->uiArea != HA_Dwelling) || IsSleepersKind(psArea->uiKind))
 	{
 		return true;
@@ -326,12 +336,19 @@ bool CCityBehaviour::HasForFun(SOffer* psOffer, uint32 uiOffer)
 		uiAny = (uint64)1 << VA_Computer;
 		break;
 	case PTA_Music:
-		uiThing = FindValuableOf(GetSpot(msParts.pcHomes->GetSpotOfOffer(uiOffer))->uiProp);
+		uiThing = FindValuableOf(mpcPeople->GetSpot(mpcPeople->GetParts()->pcHomes->GetSpotOfOffer(uiOffer))->uiProp);
 		uiAny = (uiThing != VALUABLE_NONE) ? (uint64)1 << uiThing : ~(uint64)0;
 		break;
 	default:
 		return true;
 	}
-	return (mcThings.GetWorking(psOffer->uiArea) & uiAny) != 0;
+	return (mpcPeople->GetHomeThings()->GetWorking(psOffer->uiArea) & uiAny) != 0;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBelongings::FindShelfOf(uint16 uiShop) { return *mauiShelves.Get(uiShop); }

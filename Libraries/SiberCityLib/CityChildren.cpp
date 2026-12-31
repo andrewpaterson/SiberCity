@@ -260,30 +260,6 @@ bool CCityBehaviour::IsChildComing(uint16 uiVehicle, uint16 uiDriver)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's a child to wait for, who's on the way to it or is still to come.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWithChild(uint16 uiVehicle, uint16 uiDriver)
-{
-	uint16	uiChild;
-
-	if (!IsChildrensDriver(uiVehicle, uiDriver))
-	{
-		return false;
-	}
-	for (uiChild = GetHouseholdOf(uiDriver)->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
-	{
-		if ((GetCreature(uiChild)->uiAge == CAG_Child) && mcDrives.IsRider(uiVehicle, uiChild))
-		{
-			return true;
-		}
-	}
-	return IsChildComing(uiVehicle, uiDriver);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whether whoever's setting out has a small child to take somewhere or to fetch, or one at home who could come along.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -1131,7 +1131,7 @@ void CPeopleShown::ShowArmed(uint16 uiWho, SPersonShown* psDest)
 		psDest->eCarried = TH_None;
 		return;
 	}
-	eWeapon = (EPersonThing)auiThings[mpcPeople->GetInHand(uiWho)];
+	eWeapon = (EPersonThing)auiThings[mpcPeople->GetWeapons()->GetInHand(uiWho)];
 	if ((eWeapon == TH_AutomaticLow) && (uiTask == PTA_Enforce) && (mpcPeople->GetSteps()->Get(uiWho)->uiStep > 0))
 	{
 		eWeapon = TH_Automatic;

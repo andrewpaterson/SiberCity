@@ -137,6 +137,8 @@ void CCityBehaviour::NewTopics(void)
 	mpcCrimes = NewMalloc<CCityCrimes>();
 	mpcBurglaries = NewMalloc<CCityBurglaries>();
 	mpcJobs = NewMalloc<CCityJobs>();
+	mpcWeapons = NewMalloc<CCityWeapons>();
+	mpcBelongings = NewMalloc<CCityBelongings>();
 	CPersonWorld::NewTopics();
 }
 
@@ -167,7 +169,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpen.Init();
 	mauiOpenStill.Init();
 	mcFoodOrders.Init(this);
-	mauiShelves.Init();
 	masBoards.Init();
 	mcBroken.Init(this);
 	mcStolenCars.Init(this);
@@ -238,7 +239,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
-	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CBrokenThings, mcBroken);
 	U_Unknown(CStolenCars, mcStolenCars);
@@ -285,7 +285,6 @@ void CCityBehaviour::Free(void)
 	mcFamilies.Kill();
 	mcShots.Kill();
 	masBoards.Kill();
-	mauiShelves.Kill();
 	mcFoodOrders.Kill();
 	mauiOpenStill.Kill();
 	mauiOpen.Kill();
@@ -379,10 +378,10 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	pOffers = OPMalloc<COfferTable>(NumWhos(), (uint16)psParts->pcHomes->NumAreas());
 	psParts->pcHomes->AddOffers(&pOffers);
 	SetParts(psParts);
-	FindShelves();
+	GetBelongings()->FindShelves();
 	FindBoards();
 	ForgetBrought();
-	ShowThings();
+	GetBelongings()->Show();
 	FindOpen();
 	mcVisitors.GoOn();
 	StartWalks();
@@ -471,6 +470,16 @@ CCityCases* CCityBehaviour::GetCases(void) { return (CCityCases*)mpcCases; }
 CCityCrimes* CCityBehaviour::GetCrimes(void) { return (CCityCrimes*)mpcCrimes; }
 CCityBurglaries* CCityBehaviour::GetBurglaries(void) { return (CCityBurglaries*)mpcBurglaries; }
 CCityJobs* CCityBehaviour::GetJobs(void) { return (CCityJobs*)mpcJobs; }
+CCityWeapons* CCityBehaviour::GetWeapons(void) { return (CCityWeapons*)mpcWeapons; }
+CCityBelongings* CCityBehaviour::GetBelongings(void) { return (CCityBelongings*)mpcBelongings; }
+CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
+COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
+CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
+CBusCrews* CCityBehaviour::GetCrews(void) { return &mcCrews; }
+CStationStaff* CCityBehaviour::GetStaff(void) { return &mcStaff; }
+CCityVisitors* CCityBehaviour::GetVisitors(void) { return &mcVisitors; }
+CCityRegulars* CCityBehaviour::GetRegulars(void) { return &mcRegulars; }
+CStationBuskers* CCityBehaviour::GetBuskers(void) { return &mcBuskers; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CWindowsNow* CCityBehaviour::GetWindows(void) { return mcRoomAir.GetWindows(); }
 CFansNow* CCityBehaviour::GetFans(void) { return mcRoomAir.GetFans(); }
@@ -633,7 +642,7 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 	psHousehold->uiLarder = masHolders.Get(psHousehold->uiDwelling)->uiLarder;
 	psHousehold->uiBin = masHolders.Get(psHousehold->uiDwelling)->uiBin;
 	ShareBeds(uiHousehold);
-	ThingsChanged(uiHousehold);
+	GetBelongings()->Changed(uiHousehold);
 	if (!IsSleepersKind(GetArea(psHousehold->uiDwelling)->uiKind))
 	{
 		mcCodes.Change(GetArea(psHousehold->uiDwelling)->uiHome);		//Whoever lived there or was told it before doesn't know it any more.
@@ -876,7 +885,7 @@ void CCityBehaviour::NextMinute(void)
 			TellPaths();
 		}
 	}
-	PassThings();
+	GetBelongings()->Pass();
 	mcBroken.NextMinute();
 	FindOpen();
 	mcFoodOrders.NextMinute();
@@ -2072,7 +2081,7 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
-		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetBurglaries()->GetOutsideFor(GetCrimes()->FindBy(uiWho)) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetBurglaries()->GetOutsideFor(GetCrimes()->FindBy(uiWho)) : ((uiAt == PAT_Back) ? GetWeapons()->GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
 		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
@@ -2595,3 +2604,4 @@ SPlace CCityBehaviour::FindBeside(uint16 uiWho, SPlace sThem, int32 iBeside)
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityBehaviour::GetWhereabouts(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) ? GetWalkCell(mcWalkers.Get(uiWho)->sPlace) : GetPlaceCell(GetPlace(uiWho)); }
+

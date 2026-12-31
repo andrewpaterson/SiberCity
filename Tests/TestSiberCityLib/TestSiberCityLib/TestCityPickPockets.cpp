@@ -98,7 +98,7 @@ static int32 CountWeaponsStolen(CCityBehaviour* pcPeople, uint16 uiBy)
 	for (ui = 0; ui < pcPeople->GetStealing()->Num(); ui++)
 	{
 		psStolen = pcPeople->GetStealing()->Get(ui);
-		iWeapons += ((psStolen->uiBy == uiBy) && pcPeople->GetThingTerms(pcPeople->GetItems()->GetState(psStolen->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
+		iWeapons += ((psStolen->uiBy == uiBy) && pcPeople->GetBelongings()->GetTerms(pcPeople->GetItems()->GetState(psStolen->uiItem), &sTerms) && (sTerms.uiWeapon != WE_None)) ? 1 : 0;
 	}
 	return iWeapons;
 }

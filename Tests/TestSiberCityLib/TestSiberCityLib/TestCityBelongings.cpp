@@ -215,7 +215,7 @@ static void TestThingGone(CCityBehaviour* pcPeople)
 		uiItem = pcPeople->GetItems()->GetNext(uiItem);
 	}
 	pcPeople->GetItems()->Remove(uiItem);
-	pcPeople->ThingsChanged(uiHousehold);
+	pcPeople->GetBelongings()->Changed(uiHousehold);
 	AssertInt(PROP_GONE, psThing->psProp->uiState);
 	AssertTrue(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
 
@@ -245,15 +245,15 @@ static int32 CountOnShelves(CCityBehaviour* pcPeople, CCityHomes* pcHomes, int32
 	*piShelves = 0;
 	for (uiShop = 0; uiShop < pcHomes->NumAreas(); uiShop++)
 	{
-		uiShelf = pcPeople->GetShelf(uiShop);
+		uiShelf = pcPeople->GetBelongings()->FindShelfOf(uiShop);
 		if (uiShelf == ITEM_NONE)
 		{
 			continue;
 		}
 		(*piShelves)++;
-		AssertTrue(pcPeople->GetSoldAt(uiShop) != 0);
+		AssertTrue(pcPeople->GetBelongings()->GetSoldAt(uiShop) != 0);
 		AssertInt(HOLDER_SHELF, pcItems->GetHolder(uiShelf)->uiKind);
-		AssertInt((int32)uiShelf, (int32)pcPeople->FindShelf(pcItems->GetHolder(uiShelf)->sPlace));
+		AssertInt((int32)uiShelf, (int32)pcPeople->GetBelongings()->FindShelf(pcItems->GetHolder(uiShelf)->sPlace));
 		for (uiItem = pcItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
 		{
 			AssertInt(PIT_Valuable, pcItems->GetKind(uiItem));
@@ -279,7 +279,7 @@ static void MakeRich(CCityBehaviour* pcPeople, uint16 uiHousehold)
 	{
 		pcPeople->GetItems()->Remove(uiItem);
 	}
-	pcPeople->ThingsChanged(uiHousehold);
+	pcPeople->GetBelongings()->Changed(uiHousehold);
 	psHousehold->iMoney = BELONGINGS_RICH;
 	psHousehold->uiDebt = 0;
 }

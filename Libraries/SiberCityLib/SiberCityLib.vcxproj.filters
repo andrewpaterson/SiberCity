@@ -1457,6 +1457,9 @@
     <ClInclude Include="CityTroubles.h">
       <Filter>Source\Behaviour\Street</Filter>
     </ClInclude>
+    <ClInclude Include="CityBelongings.h">
+      <Filter>Source\Behaviour\Homes and Things</Filter>
+    </ClInclude>
     <ClInclude Include="CityBreaking.h">
       <Filter>Source\Behaviour\Homes and Things</Filter>
     </ClInclude>
@@ -1524,6 +1527,9 @@
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityShots.h">
+      <Filter>Source\Behaviour\Crime</Filter>
+    </ClInclude>
+    <ClInclude Include="CityWeapons.h">
       <Filter>Source\Behaviour\Crime</Filter>
     </ClInclude>
     <ClInclude Include="CityFamilies.h">

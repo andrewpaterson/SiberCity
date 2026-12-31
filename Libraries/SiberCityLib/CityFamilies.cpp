@@ -385,7 +385,7 @@ void CCityFamilies::BringArms(uint8 uiGang)
 		{
 			continue;
 		}
-		uiThing = mpcPeople->GetWeaponKept(uiWho);
+		uiThing = mpcPeople->GetWeapons()->GetKept(uiWho);
 		iPrice = (uiThing != VALUABLE_NONE) ? GetValuable(uiThing)->uiWorth : 0;
 		if ((iPrice > 0) && (psGang->iMoney >= iPrice))
 		{

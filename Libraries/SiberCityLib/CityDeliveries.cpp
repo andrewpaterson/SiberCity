@@ -217,7 +217,7 @@ bool CCityBehaviour::IsStopFor(SPost* psPost, uint16 uiArea)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsShortOfThings(uint16 uiArea)
 {
-	return (GetShelf(uiArea) != ITEM_NONE) && (CountHeld(GetShelf(uiArea), PIT_Valuable) <= STOP_FEW);
+	return (GetBelongings()->FindShelfOf(uiArea) != ITEM_NONE) && (CountHeld(GetBelongings()->FindShelfOf(uiArea), PIT_Valuable) <= STOP_FEW);
 }
 
 
@@ -524,10 +524,10 @@ void CCityBehaviour::Deliver(uint16 uiWho)
 	CPersonWorld::Deliver(uiWho);
 	mcFoodOrders.BringFood(uiWho);
 	uiShop = GetShopAt(GetPlace(uiWho));
-	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetShelf(uiShop) : ITEM_NONE;
+	uiShelf = (uiShop != BEHAVIOUR_NONE) ? GetBelongings()->FindShelfOf(uiShop) : ITEM_NONE;
 	if (uiShelf != ITEM_NONE)
 	{
-		FillShelf(uiShelf, GetSoldAt(uiShop));
+		GetBelongings()->FillShelf(uiShelf, GetBelongings()->GetSoldAt(uiShop));
 	}
 }
 

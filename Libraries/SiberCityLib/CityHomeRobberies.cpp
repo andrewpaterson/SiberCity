@@ -144,7 +144,7 @@ int32 CCityJobs::GetWorthRobbing(uint16 uiDwelling, uint8 uiGang, uint8* puiWhy)
 	iDearest = 0;
 	for (uiItem = (psHousehold->uiThings != ITEM_NONE) ? mpcPeople->GetItems()->GetFirstHeld(psHousehold->uiThings) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = mpcPeople->GetItems()->GetNext(uiItem))
 	{
-		if (mpcPeople->GetThingTerms(mpcPeople->GetItems()->GetState(uiItem), &sTerms) && (sTerms.uiSize <= TZ_Armful))
+		if (mpcPeople->GetBelongings()->GetTerms(mpcPeople->GetItems()->GetState(uiItem), &sTerms) && (sTerms.uiSize <= TZ_Armful))
 		{
 			iDearest = Greater(iDearest, (int32)mpcPeople->GetBelongings()->GetWorth(uiItem));
 		}

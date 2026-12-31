@@ -567,7 +567,7 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			cLost.AddPhrase(szText.Text(), pcPeople, psStolen->uiFrom);
 			szText.Kill();
 		}
-		if (pcPeople->IsBroken(uiItem))
+		if (pcPeople->GetBelongings()->IsBroken(uiItem))
 		{
 			szText.Init("Has ");
 			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's broken");

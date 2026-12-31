@@ -164,7 +164,7 @@ static void LookAtStop(CCityBehaviour* pcPeople, uint16 uiWho, STestRounds* psSe
 	psSeen->iStops++;
 	psSeen->iAtWork += pcPeople->GetPlace(uiWho).Is(pcPeople->GetWork()->Get(uiPost)->sPlace) ? 1 : 0;
 	psSeen->iWithout += (GetCellsApart(sAt, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > TEST_ROUNDS_AWAY) ? 1 : 0;
-	uiShelf = pcPeople->FindShelf(pcPeople->GetPlace(uiWho));
+	uiShelf = pcPeople->GetBelongings()->FindShelf(pcPeople->GetPlace(uiWho));
 	if (uiShelf != ITEM_NONE)
 	{
 		psSeen->iToShops++;
@@ -256,7 +256,7 @@ static void EmptyShelves(CCityBehaviour* pcPeople)
 
 	for (ui = 0; ui < pcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
-		uiShelf = pcPeople->GetShelf(ui);
+		uiShelf = pcPeople->GetBelongings()->FindShelfOf(ui);
 		for (uiItem = (uiShelf != ITEM_NONE) ? pcPeople->GetItems()->GetFirstHeld(uiShelf) : ITEM_NONE; uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetFirstHeld(uiShelf))
 		{
 			pcPeople->GetItems()->Remove(uiItem);

@@ -50,11 +50,11 @@ bool CCityCrimes::IsShopToSteal(uint16 uiShop, SPlace* psDest)
 	{
 		return false;
 	}
-	if ((mpcPeople->GetShelf(uiShop) != ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Goods))
+	if ((mpcPeople->GetBelongings()->FindShelfOf(uiShop) != ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Goods))
 	{
 		uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiShop, PTA_BuyThing);
 	}
-	else if ((mpcPeople->GetShelf(uiShop) == ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Food))
+	else if ((mpcPeople->GetBelongings()->FindShelfOf(uiShop) == ITEM_NONE) && mpcPeople->IsOpen(uiShop, SV_Food))
 	{
 		uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiShop, PAT_Goods);
 	}
@@ -198,9 +198,3 @@ uint16 CCityBehaviour::FindKeeper(SCrime* psCrime, bool* pbGuard)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-uint32 CCityBehaviour::FindShelfOf(uint16 uiShop) { return GetShelf(uiShop); }

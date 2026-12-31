@@ -26,7 +26,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WEAR_BIT(x)			((uint32)1 << (x))
 #define WEAR_HATS_ON_HEAD	(WEAR_BIT(WH_Hood) | WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Beanie) | WEAR_BIT(WH_Wrap))
-#define WEAR_HAIRS			(WEAR_BIT(WH_ShortHair) | WEAR_BIT(WH_LongHair) | WEAR_BIT(WH_Bob) | WEAR_BIT(WH_TiedHair) | WEAR_BIT(WH_Shaved) | WEAR_BIT(WH_Mohawk))
 #define WEAR_GEAR			(WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Headset) | WEAR_BIT(WH_GasMask))
 #define WEAR_TROUSERS		(WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_WorkTrousers))
 #define WEAR_BOOTS			(WEAR_BIT(WL_HeavyBoots) | WEAR_BIT(WL_StrappedBoots))

@@ -254,7 +254,7 @@ bool CBrokenThings::BreakItem(uint16 uiHousehold, uint32 uiItem)
 	sPayer = GetPayerOfMending(masBroken.Tail());
 	uiAsk = (sPayer.uiKind == OW_Household) ? (uint16)0 : auiPutsOff[HashMix32(((uint32)sPayer.uiKind << 16) + sPayer.uiWhich) % NUM_ROWS(auiPutsOff)];
 	masBroken.Tail()->uiAsk = (uint16)(mpcPeople->GetDay() + uiAsk);
-	mpcPeople->ThingsChanged(uiHousehold);
+	mpcPeople->GetBelongings()->Changed(uiHousehold);
 	return true;
 }
 
@@ -389,8 +389,8 @@ void CBrokenThings::FollowBroken(SBrokenThing* psBroken)
 		if (mpcPeople->GetHouseholds()->Get(ui)->uiThings == uiHolder)
 		{
 			psBroken->uiHousehold = ui;
-			mpcPeople->ThingsChanged(uiWas);
-			mpcPeople->ThingsChanged(ui);
+			mpcPeople->GetBelongings()->Changed(uiWas);
+			mpcPeople->GetBelongings()->Changed(ui);
 			return;
 		}
 	}
@@ -414,7 +414,7 @@ void CBrokenThings::EndBroken(size uiBroken)
 	}
 	else
 	{
-		mpcPeople->ThingsChanged(sBroken.uiHousehold);
+		mpcPeople->GetBelongings()->Changed(sBroken.uiHousehold);
 	}
 }
 

@@ -58,7 +58,7 @@ static uint16 FindWithTelevision(CCityBehaviour* pcPeople, bool bOwn, uint32* pu
 			sBroken.uiItem = *puiItem;
 			for (uiThing = 0; uiThing < pcPeople->GetHomeThings()->NumThings(uiDwelling); uiThing++)
 			{
-				if ((pcPeople->GetItems()->GetState(*puiItem) == VA_Television) && (pcPeople->GetHomeThings()->GetThing(uiDwelling, uiThing)->uiThing == VA_Television) && !pcPeople->IsBroken(*puiItem) &&
+				if ((pcPeople->GetItems()->GetState(*puiItem) == VA_Television) && (pcPeople->GetHomeThings()->GetThing(uiDwelling, uiThing)->uiThing == VA_Television) && !pcPeople->GetBelongings()->IsBroken(*puiItem) &&
 					((pcPeople->GetBrokenThings()->GetPayerOfMending(&sBroken).uiKind == OW_Household) == bOwn))
 				{
 					return ui;
@@ -152,11 +152,11 @@ static void TestBrokenTelevision(CCitySimulation* pcSimulation)
 	uiHousehold = FindWithTelevision(pcPeople, true, &uiItem);
 	uiDwelling = pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling;
 	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) != 0);
-	AssertFalse(pcPeople->IsBroken(uiItem));
+	AssertFalse(pcPeople->GetBelongings()->IsBroken(uiItem));
 
 	AssertTrue(pcPeople->GetBrokenThings()->BreakItem(uiHousehold, uiItem));
 	AssertFalse(pcPeople->GetBrokenThings()->BreakItem(uiHousehold, uiItem));
-	AssertTrue(pcPeople->IsBroken(uiItem));
+	AssertTrue(pcPeople->GetBelongings()->IsBroken(uiItem));
 	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) == 0);
 	psBroken = pcPeople->GetBrokenThings()->FindBrokenItem(uiItem);
 	psThing = pcPeople->GetBrokenThings()->FindBrokenThing(psBroken);
@@ -170,7 +170,7 @@ static void TestBrokenTelevision(CCitySimulation* pcSimulation)
 	AssertInt(BW_Money, pcPeople->GetBrokenThings()->GetBrokenWait(psBroken));
 	psBroken->uiSince = (uint16)(pcPeople->GetDay() - 30);
 	TickMinutes(pcSimulation, 2);
-	AssertFalse(pcPeople->IsBroken(uiItem));
+	AssertFalse(pcPeople->GetBelongings()->IsBroken(uiItem));
 	AssertTrue((pcPeople->GetBelongings()->Get(uiHousehold) & uiBit) == 0);
 	AssertInt(PROP_GONE, psThing->psProp->uiState);
 }
@@ -205,11 +205,11 @@ static void TestLandlord(CCitySimulation* pcSimulation)
 	AssertInt(BEHAVIOUR_NONE, psBroken->uiMender);
 
 	psBroken->uiAsk = pcPeople->GetDay();
-	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && pcPeople->IsBroken(uiItem); iMinutes++)
+	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && pcPeople->GetBelongings()->IsBroken(uiItem); iMinutes++)
 	{
 		TickMinutes(pcSimulation, 1);
 	}
-	AssertFalse(pcPeople->IsBroken(uiItem));
+	AssertFalse(pcPeople->GetBelongings()->IsBroken(uiItem));
 	AssertTrue(pcPeople->GetItems()->IsItem(uiItem));
 	AssertInt(0, psThing->psProp->uiState);
 }

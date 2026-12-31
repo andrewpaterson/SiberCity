@@ -188,7 +188,7 @@ void CCityBehaviour::BringOrnaments(void)
 		uiPaid = (uint16)(GetBelongings()->GetWorth(uiItem) / BROUGHT_PART);
 		EarnCash(uiBy, uiPaid, MW_Person);
 		GetGangs()->Get(psFamily->uiGang)->iMoney -= uiPaid;
-		ThingsChanged(uiHousehold);
-		ThingsChanged(GetPerson(uiBy)->uiHousehold);
+		GetBelongings()->Changed(uiHousehold);
+		GetBelongings()->Changed(GetPerson(uiBy)->uiHousehold);
 	}
 }

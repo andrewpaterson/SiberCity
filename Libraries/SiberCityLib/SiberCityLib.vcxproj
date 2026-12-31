@@ -429,6 +429,7 @@
     <ClInclude Include="SmallPlants.h" />
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
+    <ClInclude Include="CityBelongings.h" />
     <ClInclude Include="CityBreaking.h" />
     <ClInclude Include="CityBurglaries.h" />
     <ClInclude Include="CityCarThefts.h" />
@@ -496,6 +497,7 @@
     <ClInclude Include="CandleFlames.h" />
     <ClInclude Include="PropBoxes.h" />
     <ClInclude Include="CityTrees.h" />
+    <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
     <ClInclude Include="GangNames.h" />
     <ClInclude Include="SubjectCard.h" />

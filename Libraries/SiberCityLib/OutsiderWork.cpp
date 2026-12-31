@@ -33,8 +33,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CRADLE_STOP_TICKS	160		//At each storey, for its windows,
 #define CRADLE_MOVE_TICKS	48		//and from one to the next.
-#define CRADLE_WIDE			8		//The room that it needs, in fine cells, with whoever's in it.
-#define CRADLE_DEEP			4
 #define CRADLE_LEAST_UP		(STOREY_HEIGHT + PATTERN_SIZE)	//It comes no nearer to the ground than this.
 
 

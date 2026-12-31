@@ -84,11 +84,23 @@ static const SGangArms gasGangArms[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWeapons::Init(CPersonWorld* pcWorld)
+{
+	CPersonWeapons::Init(pcWorld);
+	mpcPeople = (CCityBehaviour*)pcWorld;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What somebody has always had, or VALUABLE_NONE for most.  Always the same for one person.  Nobody young, and nobody whose work is to heal or to
 // keep the law, which gives them what they need.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
+uint8 CCityWeapons::GetKept(uint16 uiWho)
 {
 	const SArmedTerms*	psTerms;
 	uint8				uiGang;
@@ -99,17 +111,17 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 	bool				bRich;
 	size				ui;
 
-	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || !HasHome(uiWho))
+	if ((mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || !mpcPeople->HasHome(uiWho))
 	{
 		return VALUABLE_NONE;
 	}
-	uiGang = GetGangs()->GetOf(uiWho);
+	uiGang = mpcPeople->GetGangs()->GetOf(uiWho);
 	if (uiGang != GANG_NONE)
 	{
 		uiChance = HashMix32((uint32)uiWho * 7927 + 619) % 100;
 		for (ui = 0; ui < NUM_ROWS(gasGangArms); ui++)
 		{
-			uiOf = gasGangArms[ui].auiOf[GetGangs()->Get(uiGang)->uiKind];
+			uiOf = gasGangArms[ui].auiOf[mpcPeople->GetGangs()->Get(uiGang)->uiKind];
 			if (uiChance < uiOf)
 			{
 				return gasGangArms[ui].uiThing;
@@ -118,13 +130,13 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 		}
 		return VALUABLE_NONE;
 	}
-	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetWork()->GetOf(uiWho)->uiDress : (uint8)PDR_Street;
+	uiDress = (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetWork()->GetOf(uiWho)->uiDress : (uint8)PDR_Street;
 	if (IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || (uiDress == PDR_Warder))
 	{
 		return VALUABLE_NONE;
 	}
-	bCrooked = GetScaleSide(GetPerson(uiWho)->uiScales, PSC_Honest) == SS_Second;
-	bRich = mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= ARMED_RICH;
+	bCrooked = GetScaleSide(mpcPeople->GetPerson(uiWho)->uiScales, PSC_Honest) == SS_Second;
+	bRich = mpcPeople->GetHouseholds()->GetDwelling(mpcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= ARMED_RICH;
 	uiChance = HashMix32((uint32)uiWho * 7919 + 613) % ARMED_OF;
 	for (ui = 0; ui < NUM_ROWS(gasArmed); ui++)
 	{
@@ -146,7 +158,7 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 // with after they've been robbed.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
+uint8 CCityWeapons::GetWanted(uint16 uiWho)
 {
 	SPost*			psPost;
 	SOwner			sOwner;
@@ -155,37 +167,37 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 	size			ui;
 	int32			iStolen;
 
-	if ((GetCreature(uiWho)->uiAge != CAG_Grown) || (GetWeapons()->Get(uiWho) != WE_None))
+	if ((mpcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (Get(uiWho) != WE_None))
 	{
 		return VALUABLE_NONE;
 	}
-	uiKept = GetWeaponKept(uiWho);
+	uiKept = GetKept(uiWho);
 	if (uiKept != VALUABLE_NONE)
 	{
 		return uiKept;
 	}
-	psPost = GetWork()->GetOf(uiWho);
+	psPost = mpcPeople->GetWork()->GetOf(uiWho);
 	if ((psPost != NULL) && (IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (psPost->uiDress == PDR_Warder)))
 	{
 		return VALUABLE_NONE;
 	}
-	uiShop = (psPost != NULL) ? msParts.pcHomes->GetAreaAt(psPost->sPlace) : (uint16)BEHAVIOUR_NONE;
-	if ((uiShop != BEHAVIOUR_NONE) && (GetArea(uiShop)->uiArea == HA_Shop))
+	uiShop = (psPost != NULL) ? mpcPeople->GetParts()->pcHomes->GetAreaAt(psPost->sPlace) : (uint16)BEHAVIOUR_NONE;
+	if ((uiShop != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiShop)->uiArea == HA_Shop))
 	{
-		sOwner = GetOwnerOfArea(uiShop);
+		sOwner = mpcPeople->GetOwnerOfArea(uiShop);
 		iStolen = 0;
-		for (ui = 0; (ui < GetStealing()->Num()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
+		for (ui = 0; (ui < mpcPeople->GetStealing()->Num()) && (sOwner.uiKind == OW_Person) && (sOwner.uiWhich == uiWho); ui++)
 		{
-			iStolen += (GetStealing()->Get(ui)->uiShop == uiShop) ? 1 : 0;
+			iStolen += (mpcPeople->GetStealing()->Get(ui)->uiShop == uiShop) ? 1 : 0;
 		}
 		if (iStolen >= ARMED_ROBBED)
 		{
-			return (uint8)((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? VA_Shotgun : VA_Pistol);
+			return (uint8)((GetScaleSide(mpcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? VA_Shotgun : VA_Pistol);
 		}
 	}
-	if (GetCrimes()->FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
+	if (mpcPeople->GetCrimes()->FeelsUnsafe(uiWho) && (HashMix32((uint32)uiWho * 104729 + 17) % AFRAID_ARMS_ONE_IN == 0))
 	{
-		return (uint8)((GetBelongings()->GetToSpend(GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
+		return (uint8)((mpcPeople->GetBelongings()->GetToSpend(mpcPeople->GetPerson(uiWho)->uiHousehold, false) >= (int32)GetValuable(VA_Pistol)->uiWorth) ? VA_Pistol : VA_Knife);
 	}
 	return VALUABLE_NONE;
 }
@@ -196,12 +208,12 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 // Whether they'd settle for it: whatever does no more than what they want, but not a pipe if that's a gun.  Only the crooked buy a smuggled one.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWeaponFor(uint16 uiWho, uint8 uiThing)
+bool CCityWeapons::IsFor(uint16 uiWho, uint8 uiThing)
 {
 	uint8	uiWanted;
 
-	uiWanted = GetWeaponWanted(uiWho);
-	if ((uiWanted == VALUABLE_NONE) || (IsSmuggled(uiThing) && (GetScaleSide(GetPerson(uiWho)->uiScales, PSC_Honest) != SS_Second)))
+	uiWanted = GetWanted(uiWho);
+	if ((uiWanted == VALUABLE_NONE) || (IsSmuggled(uiThing) && (GetScaleSide(mpcPeople->GetPerson(uiWho)->uiScales, PSC_Honest) != SS_Second)))
 	{
 		return false;
 	}
@@ -214,15 +226,15 @@ bool CCityBehaviour::IsWeaponFor(uint16 uiWho, uint8 uiThing)
 // Once a week, to every shop that has a shelf.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddWeapons(void)
+void CCityWeapons::StockShops(void)
 {
 	uint16	ui;
 
-	for (ui = 0; ui < mauiShelves.NumElements(); ui++)
+	for (ui = 0; ui < mpcPeople->GetParts()->pcHomes->NumAreas(); ui++)
 	{
-		if (*mauiShelves.Get(ui) != ITEM_NONE)
+		if (mpcPeople->GetBelongings()->FindShelfOf((uint16)ui) != ITEM_NONE)
 		{
-			AddWeaponsTo(ui);
+			StockShop(ui);
 		}
 	}
 }
@@ -233,7 +245,7 @@ void CCityBehaviour::AddWeapons(void)
 // What a shop has of them beside the rest.  Which they are goes by the day and the shop.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
+void CCityWeapons::StockShop(uint16 uiShop)
 {
 	const SValuable*	psValuable;
 	uint32				uiShelf;
@@ -244,22 +256,22 @@ void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
 	int32				iWanting;
 	int32				iTry;
 
-	uiSold = GetSoldAt(uiShop);
-	uiSold |= (((uiSold & SOLD_PAWN) != 0) && GetCrimes()->IsFence(uiShop)) ? SOLD_CROOKED : 0;
-	uiShelf = GetShelf(uiShop);
+	uiSold = mpcPeople->GetBelongings()->GetSoldAt(uiShop);
+	uiSold |= (((uiSold & SOLD_PAWN) != 0) && mpcPeople->GetCrimes()->IsFence(uiShop)) ? SOLD_CROOKED : 0;
+	uiShelf = mpcPeople->GetBelongings()->FindShelfOf(uiShop);
 	iWanting = WEAPONS_ON_SHELF;
-	for (uiItem = mpItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = mpItems->GetNext(uiItem))
+	for (uiItem = mpcPeople->GetItems()->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = mpcPeople->GetItems()->GetNext(uiItem))
 	{
-		iWanting -= (GetWeapons()->GetKind(uiItem) != WE_None) ? 1 : 0;
+		iWanting -= (GetKind(uiItem) != WE_None) ? 1 : 0;
 	}
 	for (iTry = 0; (iTry < WEAPON_TRIES) && (iWanting > 0); iTry++)
 	{
-		uiChance = HashMix32(HashMix32(muiSeed * 211 + (uint32)muiDay * 0x10000 + uiShop) + (uint32)iTry);
+		uiChance = HashMix32(HashMix32(mpcPeople->GetSeed() * 211 + (uint32)mpcPeople->GetDay() * 0x10000 + uiShop) + (uint32)iTry);
 		uiThing = (uint8)(VA_Pipe + uiChance % (VA_Num - VA_Pipe));
 		psValuable = GetValuable(uiThing);
 		if (((psValuable->uiSold & uiSold) != 0) && ((psValuable->uiWeapon < WE_Shotgun) || (HashMix32(uiChance) % WEAPON_DEAR_ONE_IN == 0)))
 		{
-			mpItems->AddHeld(PIT_Valuable, uiThing, uiShelf);
+			mpcPeople->GetItems()->AddHeld(PIT_Valuable, uiThing, uiShelf);
 			iWanting--;
 		}
 	}
@@ -271,7 +283,7 @@ void CCityBehaviour::AddWeaponsTo(uint16 uiShop)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetBeatenOf(void) { return BEATEN_BADLY; }
+uint8 CCityWeapons::GetBeatenOf(void) { return BEATEN_BADLY; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -279,14 +291,14 @@ uint8 CCityBehaviour::GetBeatenOf(void) { return BEATEN_BADLY; }
 // What they're shot with, and what it leaves.  Nobody sees what happens before the city is shown.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetShotFar(uint16 uiWho, uint16 uiAt) { return mcShots.GetFar(uiWho, uiAt); }
-bool CCityBehaviour::IsShotClear(uint16 uiWho, uint16 uiAt) { return mcShots.IsClear(uiWho, uiAt); }
-void CCityBehaviour::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) { mcShots.LeaveMarks(uiWho, uiAt, uiShots); }
-void CCityBehaviour::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
+int32 CCityWeapons::GetShotFar(uint16 uiWho, uint16 uiAt) { return mpcPeople->GetShots()->GetFar(uiWho, uiAt); }
+bool CCityWeapons::IsShotClear(uint16 uiWho, uint16 uiAt) { return mpcPeople->GetShots()->IsClear(uiWho, uiAt); }
+void CCityWeapons::LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) { mpcPeople->GetShots()->LeaveMarks(uiWho, uiAt, uiShots); }
+void CCityWeapons::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
 {
-	if (!mbRunningUp)
+	if (!mpcPeople->IsRunningUp())
 	{
-		mcShots.Fired(uiWho, uiAt, uiWeapon);
+		mpcPeople->GetShots()->Fired(uiWho, uiAt, uiWeapon);
 	}
 }
 
@@ -296,12 +308,12 @@ void CCityBehaviour::Fired(uint16 uiWho, uint16 uiAt, uint8 uiWeapon)
 // Whoever has just fired still has it out, whatever they do next, unless they're down.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetInHand(uint16 uiWho)
+uint8 CCityWeapons::GetInHand(uint16 uiWho)
 {
 	SShotFired*	psShot;
 
-	psShot = mcShots.FindBy(uiWho);
-	return ((psShot != NULL) && (GetCreature(uiWho)->uiLife == CLF_Well)) ? psShot->uiWeapon : CPersonWorld::GetInHand(uiWho);
+	psShot = mpcPeople->GetShots()->FindBy(uiWho);
+	return ((psShot != NULL) && (mpcPeople->GetCreature(uiWho)->uiLife == CLF_Well)) ? psShot->uiWeapon : CPersonWeapons::GetInHand(uiWho);
 }
 
 
@@ -310,7 +322,7 @@ uint8 CCityBehaviour::GetInHand(uint16 uiWho)
 // Out of doors it's heard streets away.  Indoors nobody can tell where it was.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetHeardFar(uint16 uiWho, uint16 uiOther) { return IsInStreet(uiOther) ? GetCellsApart(GetPlaceCell(GetPlace(uiWho)), GetPlaceCell(GetPlace(uiOther))) : INT32_MAX; }
+int32 CCityWeapons::GetHeardFar(uint16 uiWho, uint16 uiOther) { return mpcPeople->IsInStreet(uiOther) ? GetCellsApart(GetPlaceCell(mpcPeople->GetPlace(uiWho)), GetPlaceCell(mpcPeople->GetPlace(uiOther))) : INT32_MAX; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -318,16 +330,16 @@ int32 CCityBehaviour::GetHeardFar(uint16 uiWho, uint16 uiOther) { return IsInStr
 // Not on a stair, on a crossing, on a ride or in a vehicle, where they can't stop: they're away from it as soon as anybody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::MayTakeFright(uint16 uiWho)
+bool CCityWeapons::MayTakeFright(uint16 uiWho)
 {
 	SCityWalker*	psWalker;
 
-	if (IsShutIn(uiWho) || IsOutOfReach(uiWho) || mcGivenLifts.HasStretcher(uiWho))
+	if (mpcPeople->IsShutIn(uiWho) || mpcPeople->IsOutOfReach(uiWho) || mpcPeople->GetGivenLifts()->HasStretcher(uiWho))
 	{
 		return false;
 	}
-	psWalker = mcWalkers.Get(uiWho);
-	return !mcWalkers.IsWalking(uiWho) || (((psWalker->uiLeg == WK_Hidden) || mcWalkers.IsOnFoot(psWalker)) && (psWalker->uiLeg != WK_Over) && !mcWalkers.IsCrossing(uiWho) && !mcWalkers.IsInRoad(uiWho) && !mcWalkers.IsOnStair(uiWho));
+	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
+	return !mpcPeople->GetWalkers()->IsWalking(uiWho) || (((psWalker->uiLeg == WK_Hidden) || mpcPeople->GetWalkers()->IsOnFoot(psWalker)) && (psWalker->uiLeg != WK_Over) && !mpcPeople->GetWalkers()->IsCrossing(uiWho) && !mpcPeople->GetWalkers()->IsInRoad(uiWho) && !mpcPeople->GetWalkers()->IsOnStair(uiWho));
 }
 
 
@@ -336,7 +348,7 @@ bool CCityBehaviour::MayTakeFright(uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsWithChild(uint16 uiWho) { return HasChildAlong(uiWho); }
+bool CCityWeapons::IsWithChild(uint16 uiWho) { return mpcPeople->HasChildAlong(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -344,7 +356,7 @@ bool CCityBehaviour::IsWithChild(uint16 uiWho) { return HasChildAlong(uiWho); }
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsRegistered(uint32 uiItem) { return !IsSmuggled(mpItems->GetState(uiItem)); }
+bool CCityWeapons::IsRegistered(uint32 uiItem) { return !IsSmuggled(mpcPeople->GetItems()->GetState(uiItem)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -352,11 +364,35 @@ bool CCityBehaviour::IsRegistered(uint32 uiItem) { return !IsSmuggled(mpItems->G
 // Where an officer waits: outside the street door if whoever has a gun is indoors.
 //
 //////////////////////////////////////////////////////////////////////////
-SPlace CCityBehaviour::GetBackFrom(uint16 uiWho, uint16 uiFrom)
+SPlace CCityWeapons::GetBackFrom(uint16 uiWho, uint16 uiFrom)
 {
-	if ((uiFrom == BEHAVIOUR_NONE) || IsInStreet(uiFrom))
+	if ((uiFrom == BEHAVIOUR_NONE) || mpcPeople->IsInStreet(uiFrom))
 	{
-		return GetPlace(uiWho);
+		return mpcPeople->GetPlace(uiWho);
 	}
-	return MakeCellPlace(msParts.pcWays->GetStreetCell(GetPlace(uiFrom)));
+	return MakeCellPlace(mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPlace(uiFrom)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a child to wait for, who's on the way to it or is still to come.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWeapons::IsWithChild(uint16 uiVehicle, uint16 uiDriver)
+{
+	uint16	uiChild;
+
+	if (!mpcPeople->IsChildrensDriver(uiVehicle, uiDriver))
+	{
+		return false;
+	}
+	for (uiChild = mpcPeople->GetHouseholdOf(uiDriver)->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpcPeople->GetHouseholds()->GetNext(uiChild))
+	{
+		if ((mpcPeople->GetCreature(uiChild)->uiAge == CAG_Child) && mpcPeople->GetDrives()->IsRider(uiVehicle, uiChild))
+		{
+			return true;
+		}
+	}
+	return mpcPeople->IsChildComing(uiVehicle, uiDriver);
 }
