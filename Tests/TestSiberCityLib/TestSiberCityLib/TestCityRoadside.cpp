@@ -43,6 +43,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROADSIDE_TICKS		4000
 #define ROADSIDE_CUTS		40
 #define PEAK_WARM			10		//City minutes until it's watched, and for how many.
+#define LOOK_AT_WALLS	8		//Ticks from one look at who's in a wall to the next.
 #define PEAK_MINUTES		8
 #define PEAK_LEAPS			80		//WALK_UNITS a tick: further than anybody runs.
 
@@ -507,6 +508,46 @@ static bool DoesFaceRoad(CCityWalkers* pcWalkers, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody who waits at the kerb has another there so near that they overlap.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBunched(CCityWalkers* pcWalkers, uint16 uiWho)
+{
+	SPassed*	psMe;
+	SPassed*	psOther;
+	size		ui;
+
+	psMe = pcWalkers->GetPassing()->Get(uiWho);
+	for (ui = 0; ui < psMe->psPassing->uiNear; ui++)
+	{
+		psOther = pcWalkers->GetPassing()->Get(psMe->psPassing->auiNear[ui]);
+		if ((psOther != NULL) && (psOther->psPassing != NULL) && psOther->bWaits && (GetPassFar(psMe->sPlace, psOther->sPlace) < PASS_NEAREST_CLOSE))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the middle of somebody's in a wall or a door frame.  They walk through the doors themselves, which open for them.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsMiddleInWall(CCityGrid* pcGrid, SInt32Vec3 sPlace)
+{
+	SInt32Vec2	sFine;
+	uint16		uiKind;
+
+	sFine = GetWalkFine(sPlace);
+	uiKind = pcGrid->GetPatternKind(sFine.x, sFine.y, (sPlace.z + WALK_UNITS / 2) / WALK_UNITS + 2);
+	return IsFineKindSolid(uiKind) && (gasFineKinds[uiKind].eClass != FC_Door);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Eight minutes of a big city: how many walked in the road by choice.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -527,6 +568,9 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	int32					iWrongKerbs;
 	int32					iWaits;
 	int32					iTurnedAway;
+	int32					iBunched;
+	int32					iIndoors;
+	int32					iInWall;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 100000);
 	pcPeople = pSimulation->GetBehaviour();
@@ -539,6 +583,9 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 	iWrongKerbs = 0;
 	iWaits = 0;
 	iTurnedAway = 0;
+	iBunched = 0;
+	iIndoors = 0;
+	iInWall = 0;
 	for (iTick = 0; iTick < PEAK_WARM * TICKS_IN_MINUTE; iTick++)
 	{
 		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
@@ -559,7 +606,13 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 				{
 					iWaits++;
 					iTurnedAway += DoesFaceRoad(pcWalkers, uiWho) ? 0 : 1;
+					iBunched += (pcWalkers->GetPassing()->IsWalker(uiWho) && IsBunched(pcWalkers, uiWho)) ? 1 : 0;
 				}
+			}
+			if ((psWalker->uiLeg == WK_Indoors) && (iTick % LOOK_AT_WALLS == 0) && pcWalkers->GetPassing()->IsWalker(uiWho) && !pcWalkers->GetMeetings()->IsOnStair(uiWho))
+			{
+				iIndoors++;
+				iInWall += IsMiddleInWall(pcCity->GetGrid(), psWalker->sPlace) ? 1 : 0;
 			}
 			if (!pcWalkers->GetRoadside()->IsInRoad(uiWho))
 			{
@@ -577,12 +630,16 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 			}
 		}
 	}
-	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb, and ", IntToString(iWaits), " that they wait at one, ", IntToString(iTurnedAway), " of them turned away", NULL);
+	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb, and ", IntToString(iWaits), " that they wait at one, ", IntToString(iTurnedAway), " of them turned away and ", IntToString(iBunched), " bunched", NULL);
+	gcLogger.Info2("Of ", IntToString(iIndoors), " who walk indoors ", IntToString(iInWall), " are in a wall", NULL);
 	AssertInt(0, iUnder);
 	AssertInt(0, iWrong);
 	AssertInt(0, iUntold);
 	AssertInt(0, iWrongKerbs);
 	AssertInt(0, iTurnedAway);
+	AssertTrue(iBunched * 20 < iWaits);
+	AssertTrue(iIndoors > 1000);
+	AssertTrue(iInWall * 1000 < iIndoors);
 	AssertTrue(iWaits > 100);
 	AssertTrue(iKerbs > 500);
 	pSimulation = NULL;

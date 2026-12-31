@@ -39,6 +39,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FACE_KEPT				5		//They face as they did for as long as that way's at least 4 of so many parts of the other.
 #define HEADING_KEPT			87		//And they're drawn as they were for as long as that's within 21 degrees of the way they go: the square of its cosine, in hundredths.
 #define TURN_TICKS				2		//That 30 degrees take somebody who walks.  Whoever runs does it in one.
+#define HEADINGS_SIDEWAYS		2		//How far round of that somebody turns to get by another on a stair.
 #define STOOD_TICKS				2		//Until they don't look as if they walk.
 #define STOOD_MOST				10000
 #define CUT_WAIT				160		//Ticks that someone waits for a gap, before they go round by a crossing.
@@ -1034,13 +1035,19 @@ void CCityWalkers::FaceSquare(SCityWalker* psWalker, SInt32Vec3 sPlace)
 void CCityWalkers::TurnOn(SCityWalker* psWalker)
 {
 	int32	iRound;
+	int32	iTo;
 
 	if ((psWalker->uiTurned == HEADING_NONE) || (psWalker->iHidden > 0) || psWalker->bUnseen)
 	{
 		psWalker->uiTurned = psWalker->uiHeading;
 		return;
 	}
-	iRound = (psWalker->uiHeading + VEHICLE_HEADINGS - psWalker->uiTurned) % VEHICLE_HEADINGS;
+	iTo = psWalker->uiHeading;
+	if (psWalker->sPassing.uiShoulder > 0)
+	{
+		iTo = (iTo + HEADINGS_SIDEWAYS) % VEHICLE_HEADINGS;		//As everybody keeps to their left, they pass face to face.
+	}
+	iRound = (iTo + VEHICLE_HEADINGS - psWalker->uiTurned) % VEHICLE_HEADINGS;
 	if ((iRound == 0) || ((miTick % TURN_TICKS != 0) && !mcRoadside.DoesRun(psWalker)))
 	{
 		return;

@@ -157,6 +157,9 @@ static void TestStairsClimbed(CCity* pcCity)
 	int32					iUnseen;
 	int32					iElsewhere;
 	int32					iOff;			//Too high or too low to be on it.
+	int32					iOn;			//Ticks that anybody was on one,
+	int32					iStopped;		//and that they stood before somebody who came the other way,
+	int32					iTurned;		//or turned to get by.
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, (size)TEST_STAIR_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -168,6 +171,9 @@ static void TestStairsClimbed(CCity* pcCity)
 	iUnseen = 0;
 	iElsewhere = 0;
 	iOff = 0;
+	iOn = 0;
+	iStopped = 0;
+	iTurned = 0;
 	for (iTick = 0; iTick < TEST_STAIR_TICKS; iTick++)
 	{
 		pSimulation->Tick();
@@ -183,6 +189,9 @@ static void TestStairsClimbed(CCity* pcCity)
 				*aiStoreys.Get(uiWho) = -1;
 				continue;
 			}
+			iOn++;
+			iStopped += (pcWalkers->Get(uiWho)->sPassing.uiState != PS_None) ? 1 : 0;
+			iTurned += (pcWalkers->Get(uiWho)->sPassing.uiShoulder > 0) ? 1 : 0;
 			if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
 			{
 				iUnseen++;
@@ -194,12 +203,14 @@ static void TestStairsClimbed(CCity* pcCity)
 			iOff += ((sShown.sPlace.z < iFloor * WALK_UNITS) || (sShown.sPlace.z > (iFloor + LEVELS_IN_STOREY * PATTERN_SIZE) * WALK_UNITS)) ? 1 : 0;
 		}
 	}
-	gcLogger.Info2(IntToString(iUp), " flights were gone up and ", IntToString(iDown), " down", NULL);
+	gcLogger.Info2(IntToString(iUp), " flights were gone up and ", IntToString(iDown), " down: ", IntToString(iOn), " ticks, ", IntToString(iStopped), " of them stopped for somebody and ", IntToString(iTurned), " turned to get by", NULL);
 	AssertTrue(iUp > 20);
 	AssertTrue(iDown > 20);
 	AssertInt(0, iUnseen);
 	AssertInt(0, iElsewhere);
 	AssertInt(0, iOff);
+	AssertTrue(iTurned > 0);
+	AssertTrue(iStopped * 50 < iOn);
 	aiStoreys.Kill();
 	pSimulation = NULL;
 }

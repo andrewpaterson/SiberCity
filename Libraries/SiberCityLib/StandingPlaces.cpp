@@ -350,8 +350,8 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest, int32
 		return FindApart(uiWho, sNear, psDest, iBeside, STAND_FAR, STAND_PACKED, false);
 	}
 	iFirst = (mpcWays->GetRoomAt(sNear) == CITY_NONE) ? STAND_FROM_DOOR : 1;
-	return FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_APART, true) || FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_PACKED, true) ||
-		FindApart(uiWho, sNear, psDest, STAND_FAR + 1, STAND_FURTHEST, STAND_PACKED, true);
+	return FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_WIDE, true) || FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_APART, true) ||
+		FindApart(uiWho, sNear, psDest, iFirst, STAND_FAR, STAND_PACKED, true) || FindApart(uiWho, sNear, psDest, STAND_FAR + 1, STAND_FURTHEST, STAND_PACKED, true);
 }
 
 

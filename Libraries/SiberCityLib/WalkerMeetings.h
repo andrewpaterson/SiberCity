@@ -90,6 +90,9 @@ public:
 
 protected:
 	SInt32Vec2	Glide(SCityWalker* psWalker, int32 iPace);
+	void		StandInQueue(SCityWalker* psWalker);
+	void		PassOnStair(SCityWalker* psWalker);
+	SInt32Vec2	ComeOver(SInt32Vec2 sAside, int32 iPace);
 	void		LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);
 	void		StandBefore(SCityWalker* psWalker, uint16 uiOther);
 	bool		FindRefuge(SCityWalker* psWalker, SCityWalker* psOther, SRefuge* psDest);

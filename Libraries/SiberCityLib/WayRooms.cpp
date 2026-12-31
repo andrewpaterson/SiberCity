@@ -207,18 +207,21 @@ int32 CWayRooms::GetKnown(SCityWalker* psWalker, size uiStep)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along one line, its end the last.  iKnown is how much there is to each side, if it isn't to be looked for.
+// Along one line, its end the last.  iKnown is how much there is to each side, if it isn't to be looked for.  It's looked for in every
+// fine cell since the place before, as a doorway's no thicker than one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWayRooms::Add(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uint16 uiStep, int32 iStorey, int32 iKnown)
 {
 	SWayRoom*	psRoom;
+	SInt32Vec3	sAt;
 	SInt32Vec2	sLeft;
 	int32		iFar;
 	int32		iBack;
+	int32		iMore;
 
 	iFar = GetWalkFar(sTo, sFrom);
-	sLeft = GetPassLeft(sFrom, sTo);
+	sLeft = GetLeftTo(psWalker, sFrom, sTo, uiStep);
 	iBack = (iFar > 0) ? (iFar - 1) / PASS_ROOM_FAR * PASS_ROOM_FAR : 0;
 	for (; iBack >= 0; iBack -= PASS_ROOM_FAR)
 	{
@@ -230,8 +233,53 @@ void CWayRooms::Add(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uin
 		}
 		psRoom->uiStep = uiStep;
 		psRoom->iRoad = PASS_ROAD_UNKNOWN;
-		psRoom->iLeft = (int16)((iKnown >= 0) ? iKnown : GetBeside(psWalker, psRoom->sPlace, sLeft, iStorey, 1));
-		psRoom->iRight = (int16)((iKnown >= 0) ? iKnown : GetBeside(psWalker, psRoom->sPlace, sLeft, iStorey, -1));
+		psRoom->iLeft = (int16)iKnown;
+		psRoom->iRight = (int16)iKnown;
+		if (iKnown < 0)
+		{
+			psRoom->iLeft = PASS_ROOM_MOST;
+			psRoom->iRight = PASS_ROOM_MOST;
+			for (iMore = iBack; iMore <= Lesser(iBack + PASS_ROOM_FAR - WALK_UNITS, iFar); iMore += WALK_UNITS)
+			{
+				sAt = sTo;
+				if (iMore > 0)
+				{
+					sAt.Init(sTo.x + (sFrom.x - sTo.x) * iMore / iFar, sTo.y + (sFrom.y - sTo.y) * iMore / iFar, sTo.z + (sFrom.z - sTo.z) * iMore / iFar);
+				}
+				Narrow(psWalker, psRoom, sAt, sLeft, iStorey);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No more room is left than there is at a place on the line.  If something stands on the line itself there's only room to one side of it, the
+// nearer, and as much less than none to the other: whoever comes by goes round it.  Indoors nothing does, as their way was found among the furniture.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWayRooms::Narrow(SCityWalker* psWalker, SWayRoom* psRoom, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey)
+{
+	int32	iOff;
+	int32	iFar;
+	int32	iLeft;
+	int32	iRight;
+
+	iOff = 0;
+	for (iFar = PASS_LANE_STEP; (psWalker->uiLeg == WK_Street) && (iOff == 0) && (iFar < PASS_ROOM_MOST) && !IsRoomAt(psWalker, sPlace, iStorey); iFar += PASS_LANE_STEP)
+	{
+		iOff = IsRoomAt(psWalker, GetPassBeside(sPlace, sLeft, iFar), iStorey) ? iFar : iOff;
+		iOff = ((iOff == 0) && IsRoomAt(psWalker, GetPassBeside(sPlace, sLeft, -iFar), iStorey)) ? -iFar : iOff;
+	}
+	iLeft = (iOff < 0) ? iOff : iOff + GetBeside(psWalker, GetPassBeside(sPlace, sLeft, iOff), sLeft, iStorey, 1);
+	iRight = (iOff > 0) ? -iOff : GetBeside(psWalker, GetPassBeside(sPlace, sLeft, iOff), sLeft, iStorey, -1) - iOff;
+	iLeft = Lesser(iLeft, (int32)psRoom->iLeft);
+	iRight = Lesser(iRight, (int32)psRoom->iRight);
+	if (iLeft + iRight >= 0)
+	{
+		psRoom->iLeft = (int16)iLeft;
+		psRoom->iRight = (int16)iRight;
 	}
 }
 
@@ -243,24 +291,47 @@ void CWayRooms::Add(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uin
 //////////////////////////////////////////////////////////////////////////
 int32 CWayRooms::GetBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey, int32 iSide)
 {
-	SInt32Vec2	sFine;
-	int32		iFar;
-	bool		bRoom;
+	int32	iFar;
 
-	for (iFar = PASS_LANE_STEP; iFar <= PASS_ROOM_MOST; iFar += PASS_LANE_STEP)
+	iFar = PASS_LANE_STEP;
+	while ((iFar <= PASS_ROOM_MOST) && IsRoomAt(psWalker, GetPassBeside(sPlace, sLeft, iFar * iSide), iStorey))
 	{
-		sFine = GetWalkFine(GetPassBeside(sPlace, sLeft, iFar * iSide));
-		bRoom = (iStorey == 0) && mpcPaths->GetRoom()->CanStand(sFine);
-		if (!bRoom && (psWalker->uiLeg == WK_Indoors))
-		{
-			bRoom = mpcWays->GetFloors()->CanStand(MakeCityPlace(sFine, iStorey));
-		}
-		if (!bRoom)
-		{
-			break;
-		}
+		iFar += PASS_LANE_STEP;
 	}
 	return iFar - PASS_LANE_STEP;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they could stand there, on the pavement or on the floor.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWayRooms::IsRoomAt(SCityWalker* psWalker, SInt32Vec3 sPlace, int32 iStorey)
+{
+	SInt32Vec2	sFine;
+
+	sFine = GetWalkFine(sPlace);
+	return ((iStorey == 0) && mpcPaths->GetRoom()->CanStand(sFine)) || ((psWalker->uiLeg == WK_Indoors) && mpcWays->GetFloors()->CanStand(MakeCityPlace(sFine, iStorey)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they'd be in a wall as far to the side of a place on their line as sAside is, and not on the line: that's not looked for where how much
+// room there is is known.  How far they are to the side doesn't turn a corner with them, so there it may be the way that the wall is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWayRooms::IsInWall(SCityWalker* psWalker, SInt32Vec3 sLine, SInt32Vec2 sAside)
+{
+	int32	iStorey;
+
+	if (((sAside.x == 0) && (sAside.y == 0)) || ((psWalker->uiLeg != WK_Street) && (psWalker->uiLeg != WK_Indoors)) || ((size)psWalker->uiStep >= NumSteps(psWalker)) || (GetKnown(psWalker, psWalker->uiStep) >= 0))
+	{
+		return false;
+	}
+	iStorey = (psWalker->uiLeg == WK_Indoors) ? psWalker->iStorey : 0;
+	return !IsRoomAt(psWalker, SInt32Vec3(sLine.x + sAside.x, sLine.y + sAside.y, sLine.z), iStorey) && IsRoomAt(psWalker, sLine, iStorey);
 }
 
 
@@ -312,7 +383,22 @@ SInt32Vec2 CWayRooms::GetLeftAt(SCityWalker* psWalker, size uiRoom)
 	SInt32Vec3	sFrom;
 
 	sFrom = (uiRoom > 0) ? psWalker->asRoom.Get(uiRoom - 1)->sPlace : psWalker->GetLine();
-	return GetPassLeft(sFrom, psWalker->asRoom.Get(uiRoom)->sPlace);
+	return GetLeftTo(psWalker, sFrom, psWalker->asRoom.Get(uiRoom)->sPlace, psWalker->asRoom.Get(uiRoom)->uiStep);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same from one place to another.  Whoever's there already, as they are who come into sight at a kerb, has the next step before them.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CWayRooms::GetLeftTo(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, size uiStep)
+{
+	if ((GetWalkFar(sFrom, sTo) == 0) && (psWalker->uiLeg == WK_Street) && (uiStep + 1 < psWalker->asWay.NumElements()))
+	{
+		sTo = GetStreetSpot(psWalker, uiStep + 1);
+	}
+	return GetPassLeft(sFrom, sTo);
 }
 
 

@@ -188,11 +188,15 @@ public:
 	uint16		GetLastOf(SCityWalker* psWalker, uint16 uiStep);
 	size		GetNow(SCityWalker* psWalker);
 	SInt32Vec2	GetLeftAt(SCityWalker* psWalker, size uiRoom);
+	bool		IsRoomAt(SCityWalker* psWalker, SInt32Vec3 sPlace, int32 iStorey);
+	bool		IsInWall(SCityWalker* psWalker, SInt32Vec3 sLine, SInt32Vec2 sAside);
 
 protected:
 	SInt32Vec2	GetMiddle(SCityWalker* psWalker);
+	SInt32Vec2	GetLeftTo(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, size uiStep);
 	int32		GetKnown(SCityWalker* psWalker, size uiStep);
 	void		Add(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uint16 uiStep, int32 iStorey, int32 iKnown);
+	void		Narrow(SCityWalker* psWalker, SWayRoom* psRoom, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey);
 	int32		GetBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey, int32 iSide);
 };
 

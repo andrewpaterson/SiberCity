@@ -28,7 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define STANDING_NOBODY		0xffff
-#define STAND_APART			3		//Fine cells between one who stands and the next, which two bodies need so as not to touch,
+#define STAND_WIDE			4		//Fine cells between one who stands and the next if there's room for it,
+#define STAND_APART			3		//which two bodies need so as not to touch,
 #define STAND_PACKED		2		//and where there's no room for that.
 
 

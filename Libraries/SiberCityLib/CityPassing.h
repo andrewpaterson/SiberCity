@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_BODY_CLOSE		128					//The same three in a crowd, or for someone who's turned sideways.
 #define PASS_BRUSH_CLOSE	80
 #define PASS_NEAREST_CLOSE	72
+#define PASS_QUEUE			152					//Nor nearer than this behind or beside whoever waits at the same kerb.
 #define PASS_CROWD			4					//It's one if so many others are about someone,
 #define PASS_CROWD_FAR		512					//so near.
 #define PASS_LANE_KEPT		96					//How far to the left of the middle most people keep,
@@ -73,7 +74,7 @@ enum ERoadside
 struct SWayRoom
 {
 	SInt32Vec3	sPlace;			//WALK_UNITS.
-	int16		iLeft;			//How far to each side of it someone can walk.
+	int16		iLeft;			//How far to each side of it someone can walk.  Less than 0 if something stands on the line and they can only walk to its other side.
 	int16		iRight;
 	int16		iRoad;			//How far to the left someone can walk along the edge of the road, or to the right if it's less than 0.  0 if they
 								//can't, and PASS_ROAD_UNKNOWN until it matters.
@@ -96,7 +97,8 @@ struct SPassing
 	uint8		uiEase;			//Of PASS_EASE_WHOLE: how much of their pace they go at,
 	uint8		uiEaseTo;		//and are about to.
 	uint8		uiSqueeze;		//Ticks more that they push by whoever's in their way.
-	uint8		uiSideways;		//Ticks more that they turn sideways to get by.
+	uint8		uiSideways;		//Ticks more that they turn sideways to get by,
+	uint8		uiShoulder;		//and that they're drawn so, as they go by somebody on a stair.
 	uint8		uiRoadside;		//ERoadside,
 	uint8		uiRoadFor;		//and how many looks they've been at it, or have found the pavement too full.
 	uint8		uiRoadBy;		//EVehicleKind: what they get out of the way of, VK_Max for nothing.
@@ -139,6 +141,9 @@ struct SPassed
 	uint16		uiNext;						//In the same bucket.
 	bool		bRunning;
 	bool		bWaits;						//At a kerb.
+	bool		bOnStair;					//Where there's only just room for two, and nobody slows down for that.
+	bool		bToKerb;					//They'll have to wait at one, which is their next step or where they are,
+	SInt32Vec2	sKerb;						//and this is it: a game cell.
 	bool		bEnds;						//sGoal is where their whole way ends.
 };
 
@@ -181,11 +186,13 @@ public:
 	void		Move(uint16 uiWho, SInt32Vec3 sPlace);
 	bool		CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy);
 	uint16		FindBlocker(uint16 uiWho);
+	bool		IsInQueue(uint16 uiWho, uint16 uiOther);
 	bool		IsClearOf(SInt32Vec3 sPlace, uint16 uiOther);
-	bool		IsRoomAt(SInt32Vec3 sPlace);
+	bool		IsRoomAt(SInt32Vec3 sPlace, int32 iNearest = PASS_NEAREST_CLOSE);
 	uint16		FindStander(SInt32Vec3 sPlace);
 	void		Squeeze(SPassing* psPassing);
 	void		Push(SPassing* psPassing);
+	bool		IsMetClose(uint16 uiWho, int32 iFar);
 	int32		CountAhead(uint16 uiWho, int32 iFar, int32 iWide);
 	int32		CountInRoad(SInt32Vec3 sPlace, int32 iFar);
 	size		NumSqueezes(void) const;

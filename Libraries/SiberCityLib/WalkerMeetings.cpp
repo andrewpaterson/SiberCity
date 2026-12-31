@@ -27,6 +27,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LANE_ROOM_LOOK	10	//How many places ahead people see that there'll be less room.
 #define SIDEWAYS_AFTER	6	//Ticks of being held up until someone turns sideways to get by,
 #define SIDEWAYS_TICKS	40	//and how long they go like that.
+#define STAIR_MEET		224	//On a stair they turn as soon as somebody who comes the other way is as near as that,
+#define STAIR_TURNED	6	//and turn back so many ticks after they're by.
+#define QUEUE_ROWS		4	//Those who wait at a kerb when it comes into sight stand in so many rows,
+#define QUEUE_WIDE		3	//of so many each.
 #define BLOCKED_AFTER	20	//Ticks until two who are in each other's way have it out,
 #define BLOCKED_TICKS	60	//and how long that takes if nobody says who gives way.
 #define HELD_UP_TICKS	10
@@ -42,7 +46,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define REFUGE_SEEN		80	//and how much of the other's way they keep clear of.
 #define REFUGE_CLEAR	144
 #define ASIDE_TICKS		300	//The longest that they'd wait there.
-#define KERB_SLOWER		30	//and from which they go at half the pace if it isn't clear.
+#define KERB_SLOWER		30	//How many steps from a kerb they go at half the pace if it isn't clear,
+#define KERB_QUEUE		(3 * TRAFFIC_CELL)	//and how far from it they keep behind whoever waits there.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -85,6 +90,10 @@ void CWalkerMeetings::AddPassed(SCityWalker* psWalker)
 	if (psWalker->asRoom.IsEmpty())
 	{
 		mpcWalkers->GetWayRooms()->Find(psWalker);
+		if (mpcWalkers->GetRoadside()->IsAtKerb(psWalker))
+		{
+			StandInQueue(psWalker);
+		}
 	}
 	sLine = psWalker->GetLine();
 	psPassed = mpcWalkers->GetPassing()->Add(mpcWalkers->GetWho(psWalker), &psWalker->sPassing, psWalker->sPlace, mpcWalkers->GetPace(psWalker));
@@ -92,8 +101,47 @@ void CWalkerMeetings::AddPassed(SCityWalker* psWalker)
 	psPassed->bRunning = psWalker->bRunning;
 	psPassed->bWaits = (sLine.x == psWalker->sNext.x) && (sLine.y == psWalker->sNext.y) && mpcWalkers->GetRoadside()->MustWait(psWalker);
 	psPassed->bWaits = psPassed->bWaits || mpcWalkers->GetLifts()->IsHeldAt(psWalker) || mpcWalkers->IsHeldAtDoor(psWalker);
+	psPassed->bOnStair = IsOnStair(mpcWalkers->GetWho(psWalker));
+	psPassed->bToKerb = (GetWalkFar(psWalker->sNext, sLine) <= KERB_QUEUE) && (mpcWalkers->GetRoadside()->GetKerb(psWalker) != WB_None) && mpcWalkers->GetRoadside()->MustWait(psWalker);
+	psPassed->sKerb = GetWalkCell(psWalker->sNext);
 	psPassed->bEnds = ((size)psWalker->uiRoute + 1 >= psWalker->asRoute.NumElements()) && !psWalker->asRoom.IsEmpty() &&
 		(GetPassFar(psPassed->sGoal, psWalker->asRoom.Tail()->sPlace) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out of sight everybody waits at the very place where they cross.  Whoever comes into sight there stands beside whoever's there already, or
+// behind them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerMeetings::StandInQueue(SCityWalker* psWalker)
+{
+	SInt32Vec3	sLine;
+	SInt32Vec3	sAt;
+	SInt32Vec2	sLeft;
+	int32		iRow;
+	int32		iLane;
+	int32		i;
+
+	sLine = psWalker->GetLine();
+	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, mpcWalkers->GetWayRooms()->GetNow(psWalker));
+	for (iRow = 0; iRow < QUEUE_ROWS; iRow++)
+	{
+		for (i = 0; i < QUEUE_WIDE; i++)
+		{
+			iLane = ((i % 2 == 0) ? 1 : -1) * ((i + 1) / 2) * PASS_LANE_MOST;		//0, and then to either side.
+			sAt = GetPassBeside(sLine, sLeft, iLane);
+			sAt = GetPassBeside(sAt, SInt32Vec2(-sLeft.y, sLeft.x), -iRow * PASS_LANE_MOST);
+			if (mpcWalkers->GetWayRooms()->IsRoomAt(psWalker, sAt, 0) && mpcWalkers->GetPassing()->IsRoomAt(sAt, PASS_QUEUE))
+			{
+				psWalker->sPassing.sAside.Init(sAt.x - sLine.x, sAt.y - sLine.y);
+				psWalker->sPassing.iLane = (int16)iLane;
+				psWalker->sPlace.Init(sAt.x, sAt.y, psWalker->sPlace.z);
+				return;
+			}
+		}
+	}
 }
 
 
@@ -167,7 +215,9 @@ SInt32Vec2 CWalkerMeetings::Glide(SCityWalker* psWalker, int32 iPace)
 	size		ui;
 	int32		iAside;
 	int32		iNow;
-	int32		iMost;
+	int32		iLeft;
+	int32		iRight;
+	int32		iMore;
 	int32		iBy;
 	int32		iFar;
 	bool		bLast;
@@ -185,15 +235,21 @@ SInt32Vec2 CWalkerMeetings::Glide(SCityWalker* psWalker, int32 iPace)
 		iAside = GetPassTo(psPassing, psPassing->iLane, psRoom->iLeft, psRoom->iRight, psRoom->iRoad);
 		bRoad = psPassing->uiRoadside == RO_Out;
 		bLast = (size)psWalker->uiRoute + 1 >= psWalker->asRoute.NumElements();
-		for (ui = uiNow; (ui < uiNum) && (ui < uiNow + LANE_ROOM_LOOK); ui++)
+		for (ui = Lesser(uiNum, uiNow + LANE_ROOM_LOOK); ui > uiNow; ui--)
 		{
-			psRoom = psWalker->asRoom.Get(ui);
-			iMost = (iAside > 0) ? psRoom->iLeft : psRoom->iRight;
-			iMost = (bRoad && ((psRoom->iRoad > 0) == (iAside > 0)) && (psRoom->iRoad != PASS_ROAD_UNKNOWN)) ? Greater(iMost, abs(psRoom->iRoad)) : iMost;
-			iMost += (int32)(ui - uiNow) * PASS_ROOM_FAR / (bRoad ? 2 : 4);
-			iMost = bLast ? Lesser(iMost, (int32)(uiNum - 1 - uiNow) * PASS_ROOM_FAR / 2) : iMost;
-			iAside = (iAside > 0) ? Lesser(iAside, iMost) : Greater(iAside, -iMost);
+			psRoom = psWalker->asRoom.Get(ui - 1);
+			iLeft = psRoom->iLeft;
+			iRight = psRoom->iRight;
+			if (bRoad && (psRoom->iRoad != PASS_ROAD_UNKNOWN))
+			{
+				iLeft = Greater(iLeft, (int32)psRoom->iRoad);
+				iRight = Greater(iRight, -psRoom->iRoad);
+			}
+			iMore = (int32)(ui - 1 - uiNow) * PASS_ROOM_FAR / (bRoad ? 2 : 4);
+			iAside = Greater(Lesser(iAside, iLeft + iMore), -iRight - iMore);		//The nearest has the last word.
 		}
+		iMore = (int32)(uiNum - 1 - uiNow) * PASS_ROOM_FAR / 2;
+		iAside = bLast ? Greater(Lesser(iAside, iMore), -iMore) : iAside;
 		sTo = GetPassOffset(sLeft, iAside);
 		iNow = GetPassLane(psPassing->sAside, sLeft);
 		psRoom = psWalker->asRoom.Get(uiNow);
@@ -206,6 +262,20 @@ SInt32Vec2 CWalkerMeetings::Glide(SCityWalker* psWalker, int32 iPace)
 		sTo.Init(sTo.x * iBy / iFar, sTo.y * iBy / iFar);
 	}
 	return SInt32Vec2(psPassing->sAside.x + sTo.x, psPassing->sAside.y + sTo.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They step straight over to their line, as far as they'd walk in a tick.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CWalkerMeetings::ComeOver(SInt32Vec2 sAside, int32 iPace)
+{
+	int32	iFar;
+
+	iFar = Greater(abs(sAside.x), abs(sAside.y));
+	return (iFar > iPace) ? SInt32Vec2(sAside.x - sAside.x * iPace / iFar, sAside.y - sAside.y * iPace / iFar) : SInt32Vec2(0, 0);
 }
 
 
@@ -277,6 +347,10 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	mpcWalkers->GetRoadside()->Stumble(psWalker);
 
 	psPassing->uiSideways = psWalker->bRunning ? (uint8)Greater((int32)psPassing->uiSideways, 2) : psPassing->uiSideways;		//They brush past.
+	if (IsOnStair(uiWho) && mpcWalkers->GetPassing()->IsMetClose(uiWho, STAIR_MEET))
+	{
+		psPassing->uiShoulder = STAIR_TURNED;
+	}
 	psPassing->uiEase = (uint8)((psPassing->uiEase < psPassing->uiEaseTo) ? psPassing->uiEase + 1 : Greater((int32)psPassing->uiEaseTo, psPassing->uiEase - 2));
 	iPace = iPace * psPassing->uiEase / PASS_EASE_WHOLE;
 	if (psPassing->uiSqueeze > 0)
@@ -317,6 +391,17 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	{
 		sAside = psPassing->sAside;
 	}
+	if ((psPassing->uiRoadside == RO_None) && mpcWalkers->GetWayRooms()->IsInWall(psWalker, SInt32Vec3(sLine.x + sGo.x, sLine.y + sGo.y, sLine.z), sAside))
+	{
+		sAside = ComeOver(psPassing->sAside, mpcWalkers->GetPace(psWalker));
+		if ((psPassing->sAside.x != 0) || (psPassing->sAside.y != 0))
+		{
+			sGo.Init(0, 0, 0);
+			iPace = 0;
+			bWaits = true;
+			psWalker->uiWalked += (uint32)mpcWalkers->GetPace(psWalker);
+		}
+	}
 	if (!mpcWalkers->GetPassing()->CanMove(uiWho, SInt32Vec3(sLine.x + sGo.x + sAside.x, sLine.y + sGo.y + sAside.y, sLine.z), &uiBy))
 	{
 		if (mpcWalkers->GetPassing()->CanMove(uiWho, SInt32Vec3(psWalker->sPlace.x + sGo.x, psWalker->sPlace.y + sGo.y, sLine.z), &uiBy))
@@ -332,6 +417,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 		}
 	}
 
+	bWaits = bWaits || mpcWalkers->GetPassing()->IsInQueue(uiWho, psPassing->uiHeldBy);		//Nor do they push by.
 	sWasAside = psPassing->sAside;
 	psWalker->sPlace.Init(sLine.x + sAside.x, sLine.y + sAside.y, sLine.z);
 	psPassing->sAside = sAside;
@@ -349,6 +435,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	mpcWalkers->GetRoadside()->SetDown(psWalker);
 	mpcWalkers->GetPassing()->Move(uiWho, psWalker->sPlace);
 	psPassing->uiSideways = (uint8)Greater((int32)psPassing->uiSideways - 1, 0);
+	psPassing->uiShoulder = (uint8)Greater((int32)psPassing->uiShoulder - 1, 0);
 	if (psPassing->uiRoadside == RO_Back)
 	{
 		mpcWalkers->GetRoadside()->ComeUp(psWalker);
@@ -357,6 +444,16 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	if (psPassing->uiHeld < SIDEWAYS_AFTER)
 	{
 		return;
+	}
+	if (IsOnStair(uiWho) || ((psPassing->uiHeldBy != PASS_NONE) && IsOnStair(psPassing->uiHeldBy)))
+	{
+		uiBy = mpcWalkers->GetPassing()->FindBlocker(uiWho);
+		if ((uiBy != PASS_NONE) && (mpcWalkers->Get(uiBy)->sPassing.uiState == PS_None))
+		{
+			PassOnStair(psWalker);
+			PassOnStair(mpcWalkers->Get(uiBy));
+			return;
+		}
 	}
 	if (psPassing->uiHeld < BLOCKED_AFTER)
 	{
@@ -390,6 +487,19 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	{
 		mpcWalkers->GetPassing()->Squeeze(psPassing);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They go over to their left and squeeze by.  Nobody has it out on a stair: there's always just room for two, and no other way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerMeetings::PassOnStair(SCityWalker* psWalker)
+{
+	psWalker->sPassing.iLane = PASS_LANE_KEPT;
+	psWalker->sPassing.uiShoulder = STAIR_TURNED;
+	mpcWalkers->GetPassing()->Push(&psWalker->sPassing);
 }
 
 

@@ -77,6 +77,7 @@ void SPassing::Clear(void)
 	uiEaseTo = PASS_EASE_WHOLE;
 	uiSqueeze = 0;
 	uiSideways = 0;
+	uiShoulder = 0;
 	uiRoadside = RO_None;
 	uiRoadFor = 0;
 	uiRoadBy = VK_Max;
@@ -300,6 +301,9 @@ SPassed* CCityPassing::Add(uint16 uiWho, SPassing* psPassing, SInt32Vec3 sPlace,
 	psPassed->uiBeside = PASS_NONE;
 	psPassed->bRunning = false;
 	psPassed->bWaits = false;
+	psPassed->bOnStair = false;
+	psPassed->bToKerb = false;
+	psPassed->sKerb.Init(0, 0);
 	psPassed->bEnds = false;
 	for (i = 0; i <= PASS_SAMPLES; i++)
 	{
@@ -408,11 +412,16 @@ void CCityPassing::Look(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether two go the same way more or less, and whether either of them lets others near.
+// Whether two go the same way more or less, whether they'll wait at the same kerb, and whether either of them lets the other near.
+// Those who wait together don't, however many they are: there's all the pavement behind them.  Two who are both on a stair do.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsSameWay(SPassed* psOne, SPassed* psOther) { return psOne->asAt[0].sLeft.x * psOther->asAt[0].sLeft.x + psOne->asAt[0].sLeft.y * psOther->asAt[0].sLeft.y > 0; }
-static bool IsEitherClose(SPassed* psWalks, SPassed* psOther) { return psWalks->psPassing->IsClose() || ((psOther->psPassing != NULL) && psOther->psPassing->IsClose()); }
+static bool IsSameKerb(SPassed* psOne, SPassed* psOther) { return psOne->bToKerb && psOther->bToKerb && (GetLongerWay(psOne->sKerb, psOther->sKerb) <= 1); }
+static bool IsEitherClose(SPassed* psWalks, SPassed* psOther)
+{
+	return !IsSameKerb(psWalks, psOther) && ((psWalks->bOnStair && psOther->bOnStair) || psWalks->psPassing->IsClose() || ((psOther->psPassing != NULL) && psOther->psPassing->IsClose()));
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -633,7 +642,7 @@ int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassNear* 
 	for (ui = 0; ui < psNear->uiNear; ui++)
 	{
 		iWasLater = iLater;
-		iMeeting = GetMeeting(asMe, psNear->aasPlaces[ui], IsEitherClose(psMe, psNear->apsNear[ui]), GetSoon(psMe, psNear->apsNear[ui]), &iLater);
+		iMeeting = GetMeeting(asMe, psNear->aasPlaces[ui], IsEitherClose(psMe, psNear->apsNear[ui]) || psMe->bOnStair || psNear->apsNear[ui]->bOnStair, GetSoon(psMe, psNear->apsNear[ui]), &iLater);
 		iCost += iMeeting;
 		iMeeting = ((iMeeting == 0) && (iLater > iWasLater)) ? iLater : iMeeting;
 		if (iMeeting > iWorst)
@@ -738,7 +747,7 @@ void CCityPassing::LookFrom(SPassed* psMe)
 //////////////////////////////////////////////////////////////////////////
 //
 // False if they'd be nearer to somebody than two can brush by, and nearer than they are.  Those who are in one place already, as
-// they began there, walk out of it whichever way they're going.
+// they began there, walk out of it whichever way they're going.  Nobody squeezes by those who wait at the kerb that they're going to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityPassing::CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy)
@@ -749,10 +758,11 @@ bool CCityPassing::CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy)
 	int32		iFar;
 	int32		iNow;
 	int32		iNearest;
+	bool		bQueue;
 
 	*puiBy = PASS_NONE;
 	psMe = Get(uiWho);
-	if (!IsWalker(uiWho) || (psMe->psPassing->uiSqueeze > 0))
+	if (!IsWalker(uiWho) || ((psMe->psPassing->uiSqueeze > 0) && !psMe->bToKerb))
 	{
 		return true;
 	}
@@ -763,8 +773,9 @@ bool CCityPassing::CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy)
 		{
 			iFar = GetPassFar(sTo, psOther->sPlace);
 			iNow = GetPassFar(psMe->sPlace, psOther->sPlace);
-			iNearest = IsEitherClose(psMe, psOther) ? PASS_NEAREST_CLOSE : PASS_NEAREST;
-			if ((iFar < iNearest) && (iFar < iNow) && (iNow >= iNearest - PASS_IN_HEAP))
+			bQueue = IsSameKerb(psMe, psOther);
+			iNearest = IsEitherClose(psMe, psOther) ? PASS_NEAREST_CLOSE : (bQueue ? PASS_QUEUE : PASS_NEAREST);
+			if ((bQueue || (psMe->psPassing->uiSqueeze == 0)) && (iFar < iNearest) && (iFar < iNow) && (iNow >= (bQueue ? PASS_NEAREST_CLOSE : iNearest) - PASS_IN_HEAP))
 			{
 				*puiBy = psOther->uiWho;
 				return false;
@@ -811,6 +822,38 @@ uint16 CCityPassing::FindBlocker(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody's held up by another only because they'll both have to wait at the kerb ahead.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPassing::IsInQueue(uint16 uiWho, uint16 uiOther) { return (uiOther != PASS_NONE) && IsWalker(uiWho) && IsWalker(uiOther) && IsSameKerb(Get(uiWho), Get(uiOther)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anybody that they mind is as near as that and comes the other way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPassing::IsMetClose(uint16 uiWho, int32 iFar)
+{
+	SPassed*	psMe;
+	SPassed*	psOther;
+	size		ui;
+
+	psMe = Get(uiWho);
+	for (ui = 0; IsWalker(uiWho) && (ui < psMe->psPassing->uiNear); ui++)
+	{
+		psOther = Get(psMe->psPassing->auiNear[ui]);
+		if ((psOther != NULL) && (psOther->psPassing != NULL) && !IsSameWay(psMe, psOther) && (GetPassFar(psMe->sPlace, psOther->sPlace) < iFar))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether somebody who's on their way will get by someone who stands there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -839,16 +882,16 @@ bool CCityPassing::IsClearOf(SInt32Vec3 sPlace, uint16 uiOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's nobody so near a place that another couldn't stand there.
+// Whether there's nobody as near as that to a place.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityPassing::IsRoomAt(SInt32Vec3 sPlace)
+bool CCityPassing::IsRoomAt(SInt32Vec3 sPlace, int32 iNearest)
 {
 	size	ui;
 
 	for (ui = 0; ui < masPassed.NumElements(); ui++)
 	{
-		if (GetPassFar(masPassed.Get(ui)->sPlace, sPlace) < PASS_NEAREST_CLOSE)
+		if (GetPassFar(masPassed.Get(ui)->sPlace, sPlace) < iNearest)
 		{
 			return false;
 		}
