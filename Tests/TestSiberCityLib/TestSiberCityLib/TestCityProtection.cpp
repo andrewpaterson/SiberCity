@@ -104,8 +104,10 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	SPerson*	psPerson;
 	uint16		uiShop;
 	uint16		uiOwner;
+	uint16		uiKeeper;
 	int64		iAll;
 	int32		iGang;
+	bool		bGuard;
 
 	sCrime.Init(CRM_Protection);
 	uiShop = FindOwnedShop(pcPeople, &sCrime);
@@ -117,6 +119,8 @@ static void TestRefuses(CCityBehaviour* pcPeople)
 	psPerson = pcPeople->GetPerson(uiOwner);
 	psOwner->uiScales = SetScaleSide(psOwner->uiScales, CSC_Bold, SS_First);
 	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_First);
+	uiKeeper = pcPeople->FindKeeper(&sCrime, &bGuard);		//Not always the owner, and only an honest one tells the police.
+	pcPeople->GetPerson(uiKeeper)->uiScales = SetScaleSide(pcPeople->GetPerson(uiKeeper)->uiScales, PSC_Honest, SS_First);
 	pcPeople->GetMoney()->GetPlace(uiShop)->iTill = 1000;
 	psShop = pcPeople->GetProtection()->FindProtected(uiShop);
 	if (psShop != NULL)

@@ -240,7 +240,6 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	uint16			uiWho;
 	uint16			uiOwned;
 	uint16			uiTraffic;
-	uint16			uiDriven;
 	uint16			auiParked[TEST_CAR_PARKED];
 	int32			iParked;
 	int32			iInSight;
@@ -304,28 +303,33 @@ static void TestDriverSeen(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
 	AssertInt(0, iInFront);
 	AssertInt(0, iWrong);
 
-	uiDriven = BEHAVIOUR_NONE;
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	gcObjects.DisableValidation();
+	iSeen = 0;
+	iVehicle = 0;
+	iOutsiders = 0;
 	iParked = 0;
 	for (uiOwned = 0; uiOwned < pcPeople->GetVehicles()->NumVehicles(); uiOwned++)
 	{
 		uiTraffic = pcPeople->GetDrives()->GetTraffic(uiOwned);
 		if ((uiTraffic != CITY_NONE) && (pcPeople->GetDrives()->GetDriver(uiOwned) != BEHAVIOUR_NONE))
 		{
-			//Some go by a road out of the city and in again, and aren't to be seen until they're back.  A scooter's too small for this.
-			uiDriven = (pcPeople->GetVehicles()->Get(uiOwned)->uiKind != VK_Scooter) && pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)) ? uiOwned : uiDriven;
+			//Some go by a road out of the city and in again, and aren't to be seen until they're back.  Others are behind a building, or
+			//go away from whoever looks.  A scooter's too small for this.
+			if ((iSeen <= TEST_CAR_HEAD) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind != VK_Scooter) && pcSimulation->GetTraffic()->IsAbout(pcSimulation->GetTraffic()->GetVehicle(uiTraffic)))
+			{
+				LookAtCar(pcMaker, &cStore, pcSimulation, uiOwned, pcPeople->GetDrives()->GetDriver(uiOwned), &iSeen, &iVehicle, &iOutsiders);
+				AssertInt(0, iOutsiders);
+			}
 		}
 		else if ((iParked < TEST_CAR_PARKED) && (pcPeople->GetDrives()->GetState(uiOwned) == DR_None) && (pcPeople->GetVehicles()->Get(uiOwned)->uiKind == VK_Car))
 		{
 			auiParked[iParked++] = uiOwned;
 		}
 	}
-	AssertTrue((uiDriven != BEHAVIOUR_NONE) && (iParked > 0));
-	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	gcObjects.DisableValidation();
-	LookAtCar(pcMaker, &cStore, pcSimulation, uiDriven, pcPeople->GetDrives()->GetDriver(uiDriven), &iSeen, &iVehicle, &iOutsiders);
+	AssertTrue(iParked > 0);
 	AssertTrue(iSeen > TEST_CAR_HEAD);
 	AssertTrue(iVehicle > 1000);
-	AssertInt(0, iOutsiders);
 	iInSight = 0;
 	for (i = 0; i < iParked; i++)
 	{

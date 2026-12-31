@@ -279,6 +279,10 @@ void CCityBehaviour::FindGangWant(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	sWant.Init(PTA_KeepStreets, OUT_STRENGTH, ITEM_NONE, BL_Tie, CN_Company, BEHAVIOUR_NONE);
+	if (IsPutOff(uiWho, &sWant))
+	{
+		return;		//Nobody let them in there a while ago.
+	}
 	KeepStronger(psWant, &sWant);
 	DressFirst(uiWho, psWant);
 }

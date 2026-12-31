@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHTS_PEOPLE		2000
 #define FIGHTS_DAYS			2
 #define FIGHTS_LEAST		3					//A day,
-#define FIGHTS_MOST			9					//for as many as FIGHTS_PEOPLE.
+#define FIGHTS_MOST			12					//for as many as FIGHTS_PEOPLE.  It's about 7 over eight cities, and of the 50 or so in four of them chance alone makes 7 more or fewer.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
 #define FIGHTS_STARTED		2					//and between those that are begun in its streets.
 #define FIGHT_TICKS_LEAST	(8 * SIMULATION_TICKS_IN_SECOND)			//As long as a fight's watched for, which begins once they've both stopped for it, up to four seconds late but for the odd one,

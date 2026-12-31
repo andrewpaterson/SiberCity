@@ -685,6 +685,10 @@ bool CCityBehaviour::IsPastJam(uint16 uiWho, SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 {
+	if (!GetJam(uiWho)->bAvoided)
+	{
+		return false;
+	}
 	if (psWant->uiOffer != ITEM_NONE)
 	{
 		return IsPastJam(uiWho, mpOffers->Get(psWant->uiOffer)->sPlace);
@@ -700,7 +704,7 @@ bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 //
 // Where they go for a task that's about neither an offer nor anybody, as near as can be told: their wardrobe if it's to dress,
-// outside to smoke, or else home.
+// outside to smoke, where their gang's about, or else home.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
@@ -711,6 +715,10 @@ SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
 	if (uiTask == PTA_Smoke)
 	{
 		return mcStanding.FindFree(uiWho, GetOutside(uiWho), &sPlace) ? sPlace : GetOutside(uiWho);
+	}
+	if ((uiTask == PTA_KeepStreets) && FindCorner(uiWho, &sPlace))
+	{
+		return sPlace;
 	}
 	uiWardrobe = GetPerson(uiWho)->uiWardrobe;
 	return (IsDressTask(uiTask) && (uiWardrobe != ITEM_NONE)) ? mpItems->GetHolder(uiWardrobe)->sPlace : GetCreature(uiWho)->sHome;
