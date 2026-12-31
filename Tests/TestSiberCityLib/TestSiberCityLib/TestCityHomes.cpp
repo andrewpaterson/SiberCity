@@ -335,7 +335,7 @@ static void TestPersonTraits(void)
 	SCreature	sCreature;
 	SPerson		sPerson;
 
-	sCreature.Init();
+	sCreature.Init(0);
 	sPerson.Init();
 	CheckTraits(&sCreature, &sPerson, "");
 
