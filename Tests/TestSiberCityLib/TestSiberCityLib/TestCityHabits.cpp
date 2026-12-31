@@ -141,14 +141,20 @@ static bool IsOneOfThree(CArrayTemplate<SWasShown>* pasWas, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they stand at a stop, or have nothing to do and nowhere to sit.
+// Whether they stand at a stop, or have nothing to do and nowhere to sit.  A crowd turns all at once to look at a thief who's caught, and that isn't a habit.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsWaiting(CCityBehaviour* pcPeople, uint16 uiWho, SPersonShown* psShown)
 {
+	SPlace	sPlace;
 	uint16	uiTask;
 
 	if (pcPeople->IsTalking(uiWho))
+	{
+		return false;
+	}
+	sPlace = pcPeople->GetWalkers()->IsWalking(uiWho) ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho);
+	if (pcPeople->GetTroubles()->FindInSight(uiWho, sPlace, pcPeople->GetFeet(uiWho)) != NULL)
 	{
 		return false;
 	}
