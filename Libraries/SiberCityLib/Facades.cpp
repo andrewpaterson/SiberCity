@@ -89,7 +89,7 @@ static const SFacadeStorey	gasDoorStoreys[FACADE_SHEET_ACROSS * FACADE_SHEET_DOW
 
 	{WO_Blank,		WF_Dark},
 	{WO_DoubleDoor,	WF_Dark},
-	{WO_Blank,		WF_Dark},
+	{WO_GlassDoor,	WF_Dark},
 	{WO_Blank,		WF_Dark},
 	{WO_DoubleDoor,	WF_Lit},
 	{WO_Blank,		WF_Dark},

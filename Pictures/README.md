@@ -108,7 +108,7 @@ which writes for the 20 most used pictures not yet made:
 - `Guides`: the picture's guide alone (80 by 88, 6 taller on a slope).
 - `Pictures.txt`: every picture the city needs, the most used first, with how often it is used and the words to give
   PixelLab.
-- `FacadeGuides`: every style's sheets of walls, 256 by 256: its own, ` more` and ` doors`, which has the double doors.
+- `FacadeGuides`: every style's sheets of walls, 256 by 256: its own, ` more` and ` doors`, which has the double doors and a single one of glass.
 - `PropGuides`: every prop's sheet, on a clear background: one picture for each way it's turned that looks different, side
   by side. Two that its fine cells are the same in are one picture, but not of what's `true` in PropBoxes.cpp's `gasThings`: that has a
   front, which its cells don't tell. A vehicle is on one sheet, its two halves together, and is cut in two as it's read.

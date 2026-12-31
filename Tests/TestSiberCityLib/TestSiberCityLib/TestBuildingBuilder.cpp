@@ -484,6 +484,8 @@ void TestDoorsOnHills(uint32 uiSeed)
 	int32				iDouble;
 	int32				iBackDouble;
 	int32				iWideSteps;
+	int32				iShopDoors;		//Of shops with shop windows,
+	int32				iShopGlass;		//and those of glass.
 	int32				x;
 	int32				y;
 
@@ -507,6 +509,8 @@ void TestDoorsOnHills(uint32 uiSeed)
 	iBackDouble = 0;
 	iWideSteps = 0;
 	iCutOff = 0;
+	iShopDoors = 0;
+	iShopGlass = 0;
 	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
 		psLot = sGround.cLayout.GetLots()->Get(uiLot);
@@ -522,6 +526,11 @@ void TestDoorsOnHills(uint32 uiSeed)
 				iFront += (sFeatures.uiSide == psLot->eFront) ? 1 : 0;
 				iBack += (sFeatures.uiSide != psLot->eFront) ? 1 : 0;
 				iDouble += (sFeatures.uiOpening == WO_DoubleDoor) ? 1 : 0;
+				if ((psLot->eUse == LU_Shops) && (cPlan.GetBuilding(uiLot)->eOpening == WO_Shop) && (sFeatures.uiSide == psLot->eFront) && (((1 << psLot->eFront) & SEEN_SIDES) != 0))
+				{
+					iShopDoors++;
+					iShopGlass += ((sFeatures.uiOpening == WO_GlassDoor) || ((sFeatures.uiOpening == WO_DoubleDoor) && (sFeatures.uiFront == WF_Lit))) ? 1 : 0;
+				}
 				iBackDouble += ((sFeatures.uiOpening == WO_DoubleDoor) && (sFeatures.uiSide != psLot->eFront)) ? 1 : 0;
 				sStep = GetSideStep((ECitySide)sFeatures.uiSide);
 				sOutside.Init(x, y);
@@ -542,6 +551,8 @@ void TestDoorsOnHills(uint32 uiSeed)
 	AssertTrue(iDouble > 50);
 	AssertTrue(iDouble < iFront * 2 / 3);
 	AssertInt(0, iBackDouble);
+	AssertTrue(iShopDoors > 20);
+	AssertInt(iShopDoors, iShopGlass);
 	AssertInt(0, iWideSteps);
 	AssertTrue(iBack > 100);
 	AssertTrue(iSteps > 10);

@@ -137,6 +137,7 @@ enum EWallOpening
 {
 	WO_Window,
 	WO_Door,
+	WO_GlassDoor,	//As wide as that, a shop's.
 	WO_DoubleDoor,	//Two leaves that slide apart, in steel, or in glass if its front's WF_Lit.
 	WO_Shop,		//A shop's window, which has a small sign over it, or its shutter down.
 	WO_Shutter,		//As wide as a lorry, with its neighbours.

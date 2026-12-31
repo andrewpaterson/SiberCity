@@ -32,6 +32,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SINGLE_LEFT			138
 #define SINGLE_RIGHT		157
 #define SINGLE_CELL			9
+#define SINGLE_GLASS_CELL	8
 #define STEEL_LEFT			48		//Of a double door's frame, a cell wide.
 #define GLASS_LEFT			168
 #define DOUBLE_LEAF			5		//From there to its left leaf, to where the two meet, and to what's right of the right one.
@@ -715,6 +716,35 @@ static void PutSingle(CSheet* pcDest, const SDoorStyle* psDoors, const SDoorLook
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The style's single door as it's finished, with the left leaf of its glass double one in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutGlassSingle(CSheet* pcDest, CSheet* pcFirst, const SDoorStyle* psDoors, const SDoorLook* psLook, CSheet* acPaintings)
+{
+	const SPaintedDouble*	psFrom;
+	int32					iLeft;
+	int32					xTo;
+	int32					yTo;
+	int32					xFrom;
+	int32					yFrom;
+	int32					iWide;
+
+	psFrom = &psDoors->asPaintings[psLook->iGlass - 1].sGlass;
+	CopyCell(pcDest, SINGLE_GLASS_CELL, pcFirst, SINGLE_CELL);
+	FindWallCell(&xTo, &yTo, SINGLE_GLASS_CELL);
+	FindWallCell(&xFrom, &yFrom, SINGLE_CELL);
+	iLeft = SINGLE_LEFT + xTo - xFrom;
+	Fit(pcDest, iLeft, DOOR_TOP, iLeft + SINGLE_RIGHT - SINGLE_LEFT, DOOR_BOTTOM, &acPaintings[psLook->iGlass - 1], psFrom->iLeafLeft, psFrom->iTop, psFrom->iSeam - 1, psFrom->iBottom, 5, 6, 1);
+	if (psFrom->eGrips != DG_Painted)
+	{
+		iWide = (psFrom->eGrips == DG_Wide) ? 1 : 0;
+		PutGrip(pcDest, iLeft + SINGLE_RIGHT - SINGLE_LEFT - 3, iLeft + SINGLE_RIGHT - SINGLE_LEFT - 5 - iWide, iLeft + SINGLE_RIGHT - SINGLE_LEFT - 1 + iWide, iLeft + SINGLE_RIGHT - SINGLE_LEFT - 6 - iWide);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -744,8 +774,9 @@ bool FinishDoors(CSheet* pcFirst, const SWallStyle* psStyle, int32 iTake, const 
 	}
 	if (bResult)
 	{
-		MakeDoubles(&cDoubles, pcFirst, psDoors, psLook, acPaintings);
 		PutSingle(pcFirst, psDoors, psLook, &acPaintings[psLook->iSingle - 1]);
+		MakeDoubles(&cDoubles, pcFirst, psDoors, psLook, acPaintings);
+		PutGlassSingle(&cDoubles, pcFirst, psDoors, psLook, acPaintings);
 		szFile.Init(szFolder);
 		szFile.Append(psStyle->szName)->Append(" doors");
 		if (iTake > 1)

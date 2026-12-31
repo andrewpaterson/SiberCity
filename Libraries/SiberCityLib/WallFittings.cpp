@@ -216,7 +216,7 @@ void CWallFittings::LightWall(const SWallCell* psWall)
 	{
 		mpcHanger->Hang(psWall, TUBE_UP, mpcFittings->GetNeon(psWall, NE_Tube, CH_TopTubeColour));
 	}
-	if ((psWall->iStorey == 0) && (psWall->sFeatures.uiOpening == WO_Door) && (psWall->sFeatures.uiSide == psWall->eSide) && (mpcFittings->GetLotChance(CH_NeonDoorway) < mpcFittings->GetNeonChance(46)) && (psWall->eBeside != CG_Lot))
+	if ((psWall->iStorey == 0) && IsDoorOpening(psWall->sFeatures.uiOpening) && ((psWall->sFeatures.uiOpening != WO_DoubleDoor) || (mpcFittings->GetLot()->eUse == LU_Shops)) && (psWall->sFeatures.uiSide == psWall->eSide) && (mpcFittings->GetLotChance(CH_NeonDoorway) < mpcFittings->GetNeonChance(46)) && (psWall->eBeside != CG_Lot))
 	{
 		mpcHanger->Hang(psWall, PROP_FOOT, mpcFittings->GetNeon(psWall, NE_Doorway, CH_NeonDoorwayColour));
 	}

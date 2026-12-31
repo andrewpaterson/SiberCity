@@ -364,7 +364,7 @@ bool CStreetFittings::IsByDoor(int32 x, int32 y)
 			continue;
 		}
 		mpcBuildings->GetFeatures(sBeside.x, sBeside.y, 0, &sFeatures);
-		if ((sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)) && ((sFeatures.uiOpening == WO_Door) || (sFeatures.uiOpening == WO_DoubleDoor) || (sFeatures.uiOpening == WO_Shutter)))
+		if ((sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)) && (IsDoorOpening(sFeatures.uiOpening) || (sFeatures.uiOpening == WO_Shutter)))
 		{
 			return true;
 		}

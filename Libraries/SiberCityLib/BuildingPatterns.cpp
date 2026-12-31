@@ -219,7 +219,7 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsDoorOpening(uint8 uiOpening) { return (uiOpening == WO_Door) || (uiOpening == WO_DoubleDoor); }
+bool IsDoorOpening(uint8 uiOpening) { return (uiOpening == WO_Door) || (uiOpening == WO_GlassDoor) || (uiOpening == WO_DoubleDoor); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -235,8 +235,9 @@ static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySid
 	switch (eOpening)
 	{
 	case WO_Door:
+	case WO_GlassDoor:
 		FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_SteelGirder);
-		FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, FK_Door);
+		FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, (eOpening == WO_GlassDoor) ? FK_GlassDoor : FK_Door);
 		if (bUpper)
 		{
 			FillSide(psPattern, eSide, 2, 6, 0, 1, 5, 6, FK_FluorescentTube);

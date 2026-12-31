@@ -46,7 +46,7 @@ enum EFacadeSheet
 {
 	FS_First,
 	FS_More,
-	FS_Doors,		//Double ones.
+	FS_Doors,		//Double ones, and a single one of glass.
 
 	FS_Max,
 };

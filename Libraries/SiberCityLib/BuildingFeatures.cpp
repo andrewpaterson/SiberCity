@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define DOUBLE_DOOR_STOREYS	4	//A block of flats as high as this has a double door,
-#define DOUBLE_DOOR_WIDE	5	//and a shop as many game cells across.
+#define DOUBLE_DOOR_WIDE	5	//and a shop with no shop window as many game cells across.
 
 
 #define BEACON_STOREYS	12
@@ -148,7 +148,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 		GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 		if ((iAlong == mpcPlan->GetUnit(x, y)->iDoorAlong) && (psBuilding->eKind != BK_Shanty))
 		{
-			psDest->uiOpening = (uint8)(HasDoubleDoor(x, y) ? WO_DoubleDoor : WO_Door);
+			psDest->uiOpening = (uint8)(HasDoubleDoor(x, y) ? WO_DoubleDoor : (HasGlassDoor(x, y) ? WO_GlassDoor : WO_Door));
 		}
 		else if ((psBuilding->eOpening != WO_Shutter) || mpcPlan->IsWay(x, y))
 		{
@@ -195,7 +195,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a building's way in at the front is a double door: where many go in and out, and a shop's that's wide.
+// Whether a building's way in at the front is a double door: where many go in and out, and a shop's that has shop windows or is wide.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFeatures::HasDoubleDoor(int32 x, int32 y)
@@ -226,6 +226,10 @@ bool CBuildingFeatures::HasDoubleDoor(int32 x, int32 y)
 	case LU_Apartments:
 		return mpcPlan->GetUnit(x, y)->iStoreys >= DOUBLE_DOOR_STOREYS;
 	case LU_Shops:
+		if (mpcPlan->GetBuildingAt(x, y)->eOpening == WO_Shop)
+		{
+			return true;
+		}
 		sAlong = GetSideAlong(psLot->eFront);
 		iWide = 1;
 		for (iBy = -1; iBy <= 1; iBy += 2)
@@ -239,6 +243,20 @@ bool CBuildingFeatures::HasDoubleDoor(int32 x, int32 y)
 	default:
 		return false;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a single door at the front is of glass: a shop's that has shop windows and steps up to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFeatures::HasGlassDoor(int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+
+	psLot = mpcLayout->GetLotAt(x, y);
+	return (psLot->eUse == LU_Shops) && (mpcPlan->GetBuildingAt(x, y)->eOpening == WO_Shop) && (((1 << psLot->eFront) & SEEN_SIDES) != 0);
 }
 
 

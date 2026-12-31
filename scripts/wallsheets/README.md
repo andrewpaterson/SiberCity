@@ -26,7 +26,8 @@ puts each piece on it, so that a sheet has one wall all over and a storey goes o
 ## Doors
 
 A building's doors slide, so none has hinges or a handle, and there's nothing across where two leaves meet. Three more sheets of
-each style, `<style> doors.png`, have its double doors, one of steel and one of glass; the single one is in its first sheets.
+each style, `<style> doors.png`, have its double doors, one of steel and one of glass, and a single one of glass, which is the single one
+in its first sheets with a leaf of the glass double one in it.
 
 | File | What it is |
 |---|---|
