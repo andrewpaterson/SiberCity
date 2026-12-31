@@ -45,7 +45,7 @@ static bool IsRail(CCityGrid* pcGrid, int32 x, int32 y, int32 z)
 	uint16	uiKind;
 
 	uiKind = pcGrid->GetKind(x, y, z);
-	return (uiKind == FK_Banister) || (uiKind == FK_LandingRailing) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0);
+	return (uiKind == FK_Banister) || (uiKind == FK_NewelPost) || (uiKind == FK_LandingRailing) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0);
 }
 
 
@@ -133,6 +133,76 @@ static void TestStairsRailed(CCity* pcCity)
 	AssertTrue(iFlights > 100);
 	AssertInt(0, iTowards);
 	AssertInt(0, iOpen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The fine cell at a side of a flight that a kind is in, 0 or 1 in from it, or -1 if it's in neither.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 FindAcross(CCityGrid* pcGrid, SRoomCore* psCore, int32 iSide, int32 iAlong, int32 z, uint16 uiKind)
+{
+	int32	i;
+	int32	x;
+	int32	y;
+
+	for (i = 0; i < 2; i++)
+	{
+		x = psCore->sStair.x * PATTERN_SIZE + ((psCore->eStairSide == CS_East) ? PATTERN_SIZE - 1 - iAlong : ((iSide == 0) ? i : PATTERN_SIZE - 1 - i));
+		y = psCore->sStair.y * PATTERN_SIZE + ((psCore->eStairSide == CS_South) ? PATTERN_SIZE - 1 - iAlong : ((iSide == 0) ? i : PATTERN_SIZE - 1 - i));
+		if (pcGrid->GetKind(x, y, z) == uiKind)
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A post is at the foot of every flight and at its head, on both sides, and the banisters and the railings that meet at it are in a line.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStairPosts(CCity* pcCity)
+{
+	CCityGrid*	pcGrid;
+	SRoomCore*	psCore;
+	size		ui;
+	int32		iPosts;
+	int32		iMissing;
+	int32		iAside;		//From the line of the post.
+	int32		iFloor;
+	int32		iStorey;
+	int32		iSide;
+	int32		iFoot;
+	int32		iHead;
+
+	pcGrid = pcCity->GetGrid();
+	iPosts = 0;
+	iMissing = 0;
+	iAside = 0;
+	for (ui = 0; ui < pcCity->GetRooms()->NumCores(); ui++)
+	{
+		psCore = pcCity->GetRooms()->GetCore(ui);
+		for (iStorey = 0; !psCore->bGlass && (iStorey < psCore->iStoreys - 1); iStorey++)
+		{
+			iFloor = pcGrid->GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
+			for (iSide = 0; iSide < 2; iSide++)
+			{
+				iFoot = FindAcross(pcGrid, psCore, iSide, 0, iFloor, FK_NewelPost);
+				iHead = FindAcross(pcGrid, psCore, iSide, 2 * PATTERN_SIZE - 1, iFloor + LEVELS_IN_STOREY * PATTERN_SIZE, FK_NewelPost);
+				iPosts += 2;
+				iMissing += ((iFoot == -1) ? 1 : 0) + ((iHead == -1) ? 1 : 0);
+				iAside += (FindAcross(pcGrid, psCore, iSide, 1, iFloor + 3, FK_Banister) != iFoot) ? 1 : 0;
+				iAside += ((iStorey == psCore->iStoreys - 2) && (FindAcross(pcGrid, psCore, iSide, PATTERN_SIZE, iFloor + LEVELS_IN_STOREY * PATTERN_SIZE, FK_LandingRailing) != iHead)) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iPosts > 400);
+	AssertInt(0, iMissing);
+	AssertInt(0, iAside);
 }
 
 
@@ -323,6 +393,7 @@ void TestStairs(void)
 	MakeCity(&cCity, 1, 256, 256);
 	TestStairKinds(&cCity);
 	TestStairsRailed(&cCity);
+	TestStairPosts(&cCity);
 	TestStairsClimbed(&cCity);
 	TestStairsArrived(&cCity);
 	cCity.Kill();

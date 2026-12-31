@@ -64,7 +64,6 @@ enum EGuideFace
 //Pixels over the slope that a flight's steps are on.
 #define BANISTER_RAIL		19
 #define BANISTER_RAIL_HIGH	4
-#define LANDING_RAIL_Z		4		//Fine cells over the floor.
 
 
 //Of 100.
@@ -450,10 +449,6 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 	{
 		//Clear, but for its frame and what glints in it.
 		return ((iAcross == 0) || (iAcross == CELL_HALF_WIDTH - 1) || (iUp < LIFT_GLASS_BEAM)) ? FP_Rail : (((iAcross + iUp) % LIFT_GLASS_GLINT == 0) ? FP_Wire : FP_Hole);
-	}
-	if ((psHit->uiKind == FK_LandingRailing) && (psHit->z < PROP_FOOT + LANDING_RAIL_Z))
-	{
-		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;	//The flight over it may leave it only its posts.
 	}
 	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((psHit->z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] != psHit->uiKind))))
 	{

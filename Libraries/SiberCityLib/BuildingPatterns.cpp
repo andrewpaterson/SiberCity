@@ -34,6 +34,7 @@ static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_FloorTile, F
 
 #define STAIR_THICK		2		//Fine cells of what holds a step up.
 #define BANISTER_HIGH	5
+#define NEWEL_HIGH		(BANISTER_HIGH + 1)
 
 
 struct SStairStyle
@@ -594,9 +595,37 @@ static void FillStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern, in
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where the banisters of a flight are, across it, and the railings of its hole in line with them: a fine cell in from an inside wall, which is
+// as thick as that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindRails(SBuildingFeatures* psFeatures, int32* piLeft, int32* piRight)
+{
+	*piLeft = ((psFeatures->uiInside & (1 << GetSideBefore(psFeatures->uiSide))) != 0) ? 1 : 0;
+	*piRight = PATTERN_SIZE - 1 - (((psFeatures->uiInside & (1 << GetSideAfter(psFeatures->uiSide))) != 0) ? 1 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A post on each side of a flight, at its foot or its head.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeNewels(SBuildingFeatures* psFeatures, SFinePattern* psPattern, int32 iIn)
+{
+	int32	iLeft;
+	int32	iRight;
+
+	FindRails(psFeatures, &iLeft, &iRight);
+	FillStair(psFeatures, psPattern, iLeft, iLeft + 1, iIn, PROP_FOOT, PROP_FOOT + NEWEL_HIGH, FK_NewelPost);
+	FillStair(psFeatures, psPattern, iRight, iRight + 1, iIn, PROP_FOOT, PROP_FOOT + NEWEL_HIGH, FK_NewelPost);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some of the flight that starts on a storey iUp fine cells over this one, or under it: a step, what holds it up and the banisters on
-// both sides of it.  A banister's a fine cell in from an inside wall, which
-// is as thick as that.
+// both sides of it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeSteps(SBuildingFeatures* psFeatures, SFinePattern* psPattern, int32 iFirst, int32 iUp, bool bSolid)
@@ -608,8 +637,7 @@ static void MakeSteps(SBuildingFeatures* psFeatures, SFinePattern* psPattern, in
 	int32				i;
 
 	psStyle = &gasStairStyles[psFeatures->uiThing];
-	iLeft = ((psFeatures->uiInside & (1 << GetSideBefore(psFeatures->uiSide))) != 0) ? 1 : 0;
-	iRight = PATTERN_SIZE - 1 - (((psFeatures->uiInside & (1 << GetSideAfter(psFeatures->uiSide))) != 0) ? 1 : 0);
+	FindRails(psFeatures, &iLeft, &iRight);
 	for (i = 0; i < PATTERN_SIZE; i++)
 	{
 		iTop = iUp + PROP_FOOT + iFirst + i;
@@ -629,11 +657,17 @@ static void MakeSteps(SBuildingFeatures* psFeatures, SFinePattern* psPattern, in
 // it's open to the flight below, which comes up through the floor, with a
 // railing along both sides and at the foot if no flight starts there.
 //
+// Where one does, its own banisters are what's held on to, up to where there's
+// room for a railing under it.  Each banister ends at a post, which the railing
+// at its head starts from.
+//
 //////////////////////////////////////////////////////////////////////////
 static void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	uint16	uiRailing;
 	int32	iFirst;
+	int32	iLeft;
+	int32	iRight;
 	int32	i;
 	bool	bHead;
 	bool	bFlight;
@@ -650,6 +684,14 @@ static void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 			FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, FLOOR_SURFACE_Z + 1, GetFloorKind(psFeatures));
 		}
 	}
+	if (!bHead)
+	{
+		MakeNewels(psFeatures, psPattern, 0);
+	}
+	else if (psFeatures->uiBottom == 0)
+	{
+		MakeNewels(psFeatures, psPattern, PATTERN_SIZE - 1);
+	}
 	if (bFlight)
 	{
 		MakeSteps(psFeatures, psPattern, iFirst, 0, !bHead && (psFeatures->uiBottom != 0));
@@ -659,10 +701,11 @@ static void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		return;
 	}
 	MakeSteps(psFeatures, psPattern, iFirst, -LEVELS_IN_STOREY * PATTERN_SIZE, false);
-	for (i = 0; i < PATTERN_SIZE; i++)
+	FindRails(psFeatures, &iLeft, &iRight);
+	for (i = 0; (i < PATTERN_SIZE) && (bHead || !bFlight); i++)
 	{
-		FillStair(psFeatures, psPattern, 0, 1, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
-		FillStair(psFeatures, psPattern, PATTERN_SIZE - 1, PATTERN_SIZE, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
+		FillStair(psFeatures, psPattern, iLeft, iLeft + 1, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
+		FillStair(psFeatures, psPattern, iRight, iRight + 1, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
 	}
 	if (psFeatures->uiPart == BP_StairWell)
 	{

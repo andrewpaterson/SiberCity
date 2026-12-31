@@ -954,6 +954,7 @@ void CLineBuilder::BuildStairs(int32 iAcross, int32 iStep, SInt32Vec2 sCell)
 			//The top of the tread there, over the lane's own surface.
 			iTread = Lesser(iHigh, PROP_FOOT + (STATION_STAIRS - iStep) * PATTERN_SIZE - 1 - iFine);
 			uiRail = (iTread == iHigh) ? FK_Railing : FK_Banister;
+			uiRail = (uint16)(((iTread == iHigh) && (iTread == PROP_FOOT + (STATION_STAIRS - iStep) * PATTERN_SIZE - 1 - iFine)) ? (uint16)FK_NewelPost : uiRail);	//Where the two meet.
 			Fill(0, iFine, Greater(iTread - 1 - iBase, 0), PATTERN_SIZE, iFine + 1, Lesser(iTread - iBase, PATTERN_SIZE), FK_ConcreteTread);
 			Fill(0, iFine, Greater(Greater(iTread - 4, PROP_FOOT) - iBase, 0), PATTERN_SIZE, iFine + 1, Lesser(iTread - 1 - iBase, PATTERN_SIZE), FK_ConcreteStair);
 			Fill(0, iFine, Greater(iTread - iBase, 0), 1, iFine + 1, Lesser(iTread + STATION_BANISTER - iBase, PATTERN_SIZE), uiRail);

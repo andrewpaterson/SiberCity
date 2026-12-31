@@ -346,6 +346,7 @@ enum EFineKind
 	FK_ConcreteStair,
 	FK_SteelStair,
 	FK_Banister,
+	FK_NewelPost,			//Where a banister ends, or meets a railing.
 	FK_LandingRailing,		//Round the hole that a flight comes up in.
 
 	FK_Max,
