@@ -300,16 +300,22 @@
     <ClCompile Include="BuildingFittings.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
-    <ClCompile Include="BuildingFittingsFans.cpp">
-      <Filter>Source\Buildings\Fittings</Filter>
-    </ClCompile>
     <ClCompile Include="BuildingFittingsGlass.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
     <ClCompile Include="BuildingFittingsSlum.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
+    <ClCompile Include="FanFittings.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
     <ClCompile Include="PrisonFittings.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="WallFittings.cpp">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClCompile>
+    <ClCompile Include="WallHanger.cpp">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClCompile>
     <ClCompile Include="CityWindows.cpp">
@@ -1217,7 +1223,16 @@
     <ClInclude Include="BuildingFittings.h">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClInclude>
+    <ClInclude Include="FanFittings.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
     <ClInclude Include="PrisonFittings.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
+    <ClInclude Include="WallFittings.h">
+      <Filter>Source\Buildings\Fittings</Filter>
+    </ClInclude>
+    <ClInclude Include="WallHanger.h">
       <Filter>Source\Buildings\Fittings</Filter>
     </ClInclude>
     <ClInclude Include="CityWindows.h">

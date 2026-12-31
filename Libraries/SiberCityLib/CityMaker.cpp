@@ -164,9 +164,9 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cPrisons.Kill();
 	cFittings.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid(), pcCity->GetRooms());
 	cFittings.HangAll();
-	cFittings.PutGalleyFans(pcCity->GetRooms());
-	cFittings.PutWorksFans(pcCity->GetRooms());
-	cFittings.PutGalleyVents(pcCity->GetRooms());
+	cFittings.GetFans()->PutGalleyFans(pcCity->GetRooms());
+	cFittings.GetFans()->PutWorksFans(pcCity->GetRooms());
+	cFittings.GetFans()->PutGalleyVents(pcCity->GetRooms());
 	cFittings.FindWindows(pcCity->GetRooms(), pcCity->GetWindows());
 	cFittings.Kill();
 	cStreetFittings.PutTicketBooths();

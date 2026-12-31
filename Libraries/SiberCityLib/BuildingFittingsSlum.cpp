@@ -20,8 +20,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BuildingFittings.h"
 #include "CityChance.h"
-#include "CityRooms.h"
-#include "PropBoxes.h"
 #include "TableRows.h"
 
 
@@ -63,6 +61,23 @@ static const SStackFitting	gasStackFittings[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The sign of a kind of shop, PR_Max if it has none of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetStackSign(uint8 uiRoom)
+{
+	switch (uiRoom)
+	{
+	case RK_Bar:		return PR_SlumBarSign;
+	case RK_PawnShop:	return PR_PawnSign;
+	case RK_Clinic:		return PR_MedicSign;
+	default:			return PR_Max;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lot's a stack.  What there's one of goes first.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -84,23 +99,6 @@ void CBuildingFittings::FitStack(void)
 				FitStackWall(x, y, CS_East, iStorey);
 			}
 		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The sign of a kind of shop, PR_Max if it has none of its own.
-//
-//////////////////////////////////////////////////////////////////////////
-static uint16 GetStackSign(uint8 uiRoom)
-{
-	switch (uiRoom)
-	{
-	case RK_Bar:		return PR_SlumBarSign;
-	case RK_PawnShop:	return PR_PawnSign;
-	case RK_Clinic:		return PR_MedicSign;
-	default:			return PR_Max;
 	}
 }
 
@@ -130,7 +128,7 @@ void CBuildingFittings::HangStackSign(void)
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 			{
 				uiProp = GetStackSign(mpcPlan->GetRooms()->GetKind(x, y, 0));
-				if ((uiProp != PR_Max) && IsWall(x, y, eSide, 0) && Hang(x, y, eSide, 0, STACK_SIGN_UP, uiProp))
+				if ((uiProp != PR_Max) && mcHanger.IsWall(x, y, eSide, 0) && mcHanger.Hang(x, y, eSide, 0, STACK_SIGN_UP, uiProp))
 				{
 					return;
 				}
@@ -167,7 +165,7 @@ void CBuildingFittings::HangStackLadder(void)
 		iAt = (iFirst + i) % iCells;
 		x = mpsLot->cRect.GetLeft() + iAt % mpsLot->cRect.GetWidth();
 		y = mpsLot->cRect.GetTop() + iAt / mpsLot->cRect.GetWidth();
-		if ((mpcPlan->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide) && HangStoreys(x, y, eSide, PR_Max, PR_WallLadder))
+		if ((mpcPlan->GetStoreys(x, y) >= 2) && mcHanger.IsWallAbove(x, y, eSide) && mcHanger.HangStoreys(x, y, eSide, PR_Max, PR_WallLadder))
 		{
 			return;
 		}
@@ -187,13 +185,13 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 	int32		iChance;
 	bool		bDoor;
 
-	if (!FindWall(x, y, eSide, iStorey, &sWall))
+	if (!mcWalls.FindWall(x, y, eSide, iStorey, &sWall))
 	{
 		return;
 	}
 	if ((iStorey == mpcPlan->GetStoreys(x, y) - 1) && (GetChance(x, y, CH_StackEaves + eSide) < STACK_EAVES))
 	{
-		Hang(&sWall, STACK_EAVES_UP, PR_RaggedEaves);
+		mcHanger.Hang(&sWall, STACK_EAVES_UP, PR_RaggedEaves);
 	}
 	iChance = GetChance(x, y, CH_StackFitting + iStorey * CHANCE_SIDES + eSide);
 	if (iStorey == 0)
@@ -201,21 +199,21 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 		bDoor = (sWall.sFeatures.uiSide == eSide) && (sWall.sFeatures.uiOpening != WO_Window) && (sWall.sFeatures.uiOpening != WO_Blank);
 		if (iChance < (bDoor ? STACK_DOOR_AWNING : STACK_AWNING))
 		{
-			Hang(&sWall, STACK_AWNING_UP, (uint16)(((iChance & 1) == 0) ? PR_AwningTin : PR_AwningRags));
+			mcHanger.Hang(&sWall, STACK_AWNING_UP, (uint16)(((iChance & 1) == 0) ? PR_AwningTin : PR_AwningRags));
 		}
-		PasteWall(&sWall);
+		mcWalls.PasteWall(&sWall);
 		return;
 	}
 	for (ui = 0; ui < NUM_ROWS(gasStackFittings); ui++)
 	{
 		if (iChance < gasStackFittings[ui].iOf)
 		{
-			Hang(&sWall, gasStackFittings[ui].iUp, gasStackFittings[ui].uiProp);
+			mcHanger.Hang(&sWall, gasStackFittings[ui].iUp, gasStackFittings[ui].uiProp);
 			break;
 		}
 		iChance -= gasStackFittings[ui].iOf;
 	}
-	LightWall(&sWall);
+	mcWalls.LightWall(&sWall);
 }
 
 
@@ -291,3 +289,4 @@ void CBuildingFittings::CrossSlum(size uiRoad)
 		}
 	}
 }
+

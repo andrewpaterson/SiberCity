@@ -23,7 +23,6 @@
     <ClCompile Include="ChosenThing.cpp" />
     <ClCompile Include="BuildingPlan.cpp" />
     <ClCompile Include="City.cpp" />
-    <ClCompile Include="BuildingFittingsFans.cpp" />
     <ClCompile Include="AirSheet.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaDoors.cpp" />
@@ -284,6 +283,9 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="FanFittings.cpp" />
+    <ClCompile Include="WallFittings.cpp" />
+    <ClCompile Include="WallHanger.cpp" />
     <ClCompile Include="FoundingServices.cpp" />
     <ClCompile Include="FoundingWork.cpp" />
     <ClCompile Include="FoundingGangs.cpp" />
@@ -532,6 +534,9 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="FanFittings.h" />
+    <ClInclude Include="WallFittings.h" />
+    <ClInclude Include="WallHanger.h" />
     <ClInclude Include="FoundingServices.h" />
     <ClInclude Include="FoundingWork.h" />
     <ClInclude Include="FoundingGangs.h" />

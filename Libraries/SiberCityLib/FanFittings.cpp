@@ -2,27 +2,26 @@
 
 Copyright (c) 2026 Andrew Paterson
 
-This file is part of The Codaphela Project: Codaphela SiberCity
+This file is part of The Codaphela Project: Codaphela SiberCityLib
 
-Codaphela SiberCity is free software: you can redistribute it and/or modify
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
 it under the terms of the GNU Lesser General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
-Codaphela SiberCity is distributed in the hope that it will be useful,
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU Lesser General Public License for more details.
 
 You should have received a copy of the GNU Lesser General Public License
-along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityNumbers.h"
 #include "BuildingFittings.h"
+#include "FanFittings.h"
 #include "CityFans.h"
-#include "PanePictures.h"
-#include "WindowOpening.h"
 
 
 #define WORKS_FAN_EVERY		8		//Game cells of a works' outside wall to a fan.
@@ -33,11 +32,25 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFanFittings::Init(CBuildingFittings* pcFittings)
+{
+	mpcFittings = pcFittings;
+	mpcGrid = pcFittings->GetGrid();
+	mpcPlan = pcFittings->GetPlan();
+	mpcBuildings = pcFittings->GetBuildings();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every galley that hasn't a fan in its wall gets one, if it has a window of its own to put it in place of: one that's seen from the street if it can be.  How many
 // did.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingFittings::PutGalleyFans(CCityRooms* pcRooms)
+int32 CFanFittings::PutGalleyFans(CCityRooms* pcRooms)
 {
 	size	ui;
 	int32	iPut;
@@ -45,7 +58,7 @@ int32 CBuildingFittings::PutGalleyFans(CCityRooms* pcRooms)
 	iPut = 0;
 	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
 	{
-		iPut += ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && PutFanIn(pcRooms, ui)) ? 1 : 0;
+		iPut += ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && PutIn(pcRooms, ui)) ? 1 : 0;
 	}
 	return iPut;
 }
@@ -55,7 +68,7 @@ int32 CBuildingFittings::PutGalleyFans(CCityRooms* pcRooms)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
+bool CFanFittings::PutIn(CCityRooms* pcRooms, size uiRoom)
 {
 	SBuildingFeatures	sFeatures;
 	SCityRoom*			psRoom;
@@ -112,7 +125,7 @@ bool CBuildingFittings::PutFanIn(CCityRooms* pcRooms, size uiRoom)
 // The rooms of a works where something's made get fans all along their outside walls, and one at least if there's a wall that could have it.  How many were put.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingFittings::PutWorksFans(CCityRooms* pcRooms)
+int32 CFanFittings::PutWorksFans(CCityRooms* pcRooms)
 {
 	size	ui;
 	uint8	uiKind;
@@ -131,9 +144,9 @@ int32 CBuildingFittings::PutWorksFans(CCityRooms* pcRooms)
 		iIn = 0;
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			iIn += PutFansAlong(pcRooms, ui, (ECitySide)iSide);
+			iIn += PutAlong(pcRooms, ui, (ECitySide)iSide);
 		}
-		iPut += ((iIn == 0) && PutFanIn(pcRooms, ui)) ? 1 : iIn;
+		iPut += ((iIn == 0) && PutIn(pcRooms, ui)) ? 1 : iIn;
 	}
 	return iPut;
 }
@@ -144,7 +157,7 @@ int32 CBuildingFittings::PutWorksFans(CCityRooms* pcRooms)
 // The first is half as far from the end of the wall as they are from each other.  One that can't be where it should is at the next place that it can.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingFittings::PutFansAlong(CCityRooms* pcRooms, size uiRoom, ECitySide eSide)
+int32 CFanFittings::PutAlong(CCityRooms* pcRooms, size uiRoom, ECitySide eSide)
 {
 	SCityRoom*	psRoom;
 	int32		iPut;
@@ -170,7 +183,7 @@ int32 CBuildingFittings::PutFansAlong(CCityRooms* pcRooms, size uiRoom, ECitySid
 		{
 			x = psRoom->uiX + (bAlongX ? iAlong : iAcross);
 			y = psRoom->uiY + (bAlongX ? iAcross : iAlong);
-			if (CanPutFan(pcRooms, uiRoom, x, y, eSide, &bWall) && (iSince >= WORKS_FAN_EVERY))
+			if (CanPut(pcRooms, uiRoom, x, y, eSide, &bWall) && (iSince >= WORKS_FAN_EVERY))
 			{
 				mpcBuildings->PutFan(x, y, psRoom->uiStorey);
 				iPut++;
@@ -188,7 +201,7 @@ int32 CBuildingFittings::PutFansAlong(CCityRooms* pcRooms, size uiRoom, ECitySid
 // pbWall is whether the room has an outside wall there at all.  A corner's both of its walls would have one, so it has none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::CanPutFan(CCityRooms* pcRooms, size uiRoom, int32 x, int32 y, ECitySide eSide, bool* pbWall)
+bool CFanFittings::CanPut(CCityRooms* pcRooms, size uiRoom, int32 x, int32 y, ECitySide eSide, bool* pbWall)
 {
 	SBuildingFeatures	sFeatures;
 	SRoomCell*			psCell;
@@ -204,7 +217,7 @@ bool CBuildingFittings::CanPutFan(CCityRooms* pcRooms, size uiRoom, int32 x, int
 	}
 	iOpen = sFeatures.uiWalls & ~sFeatures.uiBlank;
 	*pbWall = (iOpen & (1 << eSide)) != 0;
-	return (iOpen == (1 << eSide)) && CanHaveFan(&gasBuildingStyles[sFeatures.uiStyle]) && mpcBuildings->CanMakeSolid(x, y, eSide, iStorey) && !IsFanHidden(x, y, eSide, iStorey);
+	return (iOpen == (1 << eSide)) && CanHaveFan(&gasBuildingStyles[sFeatures.uiStyle]) && mpcBuildings->CanMakeSolid(x, y, eSide, iStorey) && !IsHidden(x, y, eSide, iStorey);
 }
 
 
@@ -213,7 +226,7 @@ bool CBuildingFittings::CanPutFan(CCityRooms* pcRooms, size uiRoom, int32 x, int
 // Whether something's against the outside of the wall where a fan would be.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::IsFanHidden(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+bool CFanFittings::IsHidden(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 {
 	SInt32Vec2	sBeside;
 	SInt32Vec2	sFine;
@@ -250,7 +263,7 @@ bool CBuildingFittings::IsFanHidden(int32 x, int32 y, ECitySide eSide, int32 iSt
 // enough already.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBuildingFittings::PutGalleyVents(CCityRooms* pcRooms)
+int32 CFanFittings::PutGalleyVents(CCityRooms* pcRooms)
 {
 	SInt32Vec2	sDuct;
 	SInt32Vec2	sVent;
@@ -260,7 +273,7 @@ int32 CBuildingFittings::PutGalleyVents(CCityRooms* pcRooms)
 	iPut = 0;
 	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
 	{
-		if ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && !HasFanIn(pcRooms, ui) && FindDuct(mpcGrid, pcRooms, (uint16)ui, &sDuct) && !FindVent(mpcGrid, pcRooms, (uint16)ui, sDuct, &sVent))
+		if ((pcRooms->GetRoom(ui)->uiKind == RK_Galley) && !HasIn(pcRooms, ui) && FindDuct(mpcFittings->GetGrid(), pcRooms, (uint16)ui, &sDuct) && !FindVent(mpcFittings->GetGrid(), pcRooms, (uint16)ui, sDuct, &sVent))
 		{
 			iPut += (PutVentFor(pcRooms, (uint16)ui, sDuct, true) || PutVentFor(pcRooms, (uint16)ui, sDuct, false)) ? 1 : 0;
 		}
@@ -273,7 +286,7 @@ int32 CBuildingFittings::PutGalleyVents(CCityRooms* pcRooms)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::HasFanIn(CCityRooms* pcRooms, size uiRoom)
+bool CFanFittings::HasIn(CCityRooms* pcRooms, size uiRoom)
 {
 	SBuildingFeatures	sFeatures;
 	SCityRoom*			psRoom;
@@ -302,7 +315,7 @@ bool CBuildingFittings::HasFanIn(CCityRooms* pcRooms, size uiRoom)
 // As nearly over the extractor as there's a clear piece of roof for it, that's flat or that isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, bool bFlat)
+bool CFanFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec2 sDuct, bool bFlat)
 {
 	SCityRoom*	psRoom;
 	int32		iFar;
@@ -316,7 +329,7 @@ bool CBuildingFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec
 		{
 			for (x = sDuct.x - DUCT_FAR; x <= sDuct.x + DUCT_FAR; x++)
 			{
-				if ((abs(x - sDuct.x) + abs(y - sDuct.y) != iFar) || !mpcLayout->IsInside(x, y) || (pcRooms->GetLotAt(x, y) != psRoom->uiLot))
+				if ((abs(x - sDuct.x) + abs(y - sDuct.y) != iFar) || !mpcFittings->GetLayout()->IsInside(x, y) || (pcRooms->GetLotAt(x, y) != psRoom->uiLot))
 				{
 					continue;
 				}
@@ -336,7 +349,7 @@ bool CBuildingFittings::PutVentFor(CCityRooms* pcRooms, uint16 uiRoom, SInt32Vec
 // On a roof that isn't flat it's let down from over it until something stops it, as there may be room under that as well.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::PutVentAt(int32 x, int32 y, bool bFlat)
+bool CFanFittings::PutVentAt(int32 x, int32 y, bool bFlat)
 {
 	int32	iHeight;
 	int32	iUp;
@@ -348,12 +361,12 @@ bool CBuildingFittings::PutVentAt(int32 x, int32 y, bool bFlat)
 	iHeight = mpcGrid->GetStoreyHeight(x, y, mpcPlan->GetStoreys(x, y));
 	if (!bFlat)
 	{
-		for (iUp = STOREY_HEIGHT; (iUp >= 0) && mcPlacer.CanPut(x, y, iHeight + iUp + mpcGrid->GetPropTable()->Get(PR_RoofVent)->iHomeHeight, PR_RoofVent, CS_North); iUp--)
+		for (iUp = STOREY_HEIGHT; (iUp >= 0) && mpcFittings->GetPlacer()->CanPut(x, y, iHeight + iUp + mpcGrid->GetPropTable()->Get(PR_RoofVent)->iHomeHeight, PR_RoofVent, CS_North); iUp--)
 		{
 		}
 		iHeight += iUp + 1;
 	}
-	return mcPlacer.PutThing(x, y, iHeight + PROP_FOOT, PR_RoofVent, CS_North);
+	return mpcFittings->GetPlacer()->PutThing(x, y, iHeight + PROP_FOOT, PR_RoofVent, CS_North);
 }
 
 
@@ -362,7 +375,7 @@ bool CBuildingFittings::PutVentAt(int32 x, int32 y, bool bFlat)
 // With nothing on it, and flat or not.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::IsClearRoof(int32 x, int32 y, bool bFlat)
+bool CFanFittings::IsClearRoof(int32 x, int32 y, bool bFlat)
 {
 	SBuildingFeatures	sFeatures;
 	SCityProp*			psProp;
