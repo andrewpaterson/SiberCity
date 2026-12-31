@@ -29,18 +29,12 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
-#include "SiberCityLib/AreaChanges.h"
-#include "SiberCityLib/AreaDoors.h"
-#include "SiberCityLib/AreaSways.h"
-#include "SiberCityLib/AreaMovers.h"
-#include "SiberCityLib/AreaMarks.h"
-#include "SiberCityLib/AreaPanes.h"
+#include "SiberCityLib/AreaScene.h"
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/CitySimulation.h"
-#include "SiberCityLib/CitySmoke.h"
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
@@ -381,15 +375,7 @@ static bool PaintScreen(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions*
 static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* psOptions)
 {
 	Ptr<CCitySimulation>	pSimulation;
-	CAreaMovers				cMovers;
-	CAreaChanges			cChanges;
-	CAreaDoors				cDoors;
-	CAreaSways				cSways;
-	CAreaMarks				cMarks;
-	CAreaPanes				cPanes;
-	CCityAir				cAir;
-	CSmokeSources			cSmokeSources;
-	CCitySmoke				cSmoke;
+	CAreaScene				cScene;
 	Ptr<CCityArea>			pArea;
 	char					szFileName[1024];
 	int64					iMilliseconds;
@@ -398,35 +384,17 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	bool					bResult;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, psOptions->iMinute);
-	cMovers.Init(pcCity->GetGrid(), pcStore, psOptions->szPictures);
-	cChanges.Init(pcCity->GetGrid(), pcStore, pcCity->GetRooms());
-	cDoors.Init(pcStore);
-	cSways.Init(pcCity->GetGrid(), pcStore, psOptions->szPictures);
-	cMarks.Init(pcCity->GetGrid(), psOptions->szPictures);
-	cPanes.Init(pcStore, pcCity->GetRooms());
-	cAir.Init(pcCity->GetGrid(), false);
-	cSmokeSources.Init(pcCity->GetGrid());
-	cSmoke.Init(&cSmokeSources);
+	cScene.Init(pcCity, pSimulation->GetBehaviour(), pcStore, psOptions->szPictures, false);
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
 	bResult = true;
 	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
-	cChanges.Find(pArea);
-	cDoors.Find(pArea);
-	cSways.Find(pArea, NULL);
-	cPanes.Find(pArea, NULL);
+	cScene.Find(pArea, pcCity, NULL);
 	iFrame = 0;
 	iMilliseconds = 0;
 	do
 	{
-		cChanges.Choose(pArea, &pSimulation, pSimulation->GetTicks());
-		cDoors.Choose(pArea, &pSimulation, pSimulation->GetTicks());
-		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
-		cSways.Choose(pArea, &cAir, iMilliseconds, NULL);
-		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks(), &cAir, iMilliseconds);
-		cMarks.Find(pArea, &pSimulation, &cMovers);
-		cPanes.Choose(&pSimulation, pSimulation->GetTicks(), &cMarks, &cMarks);
-		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cPanes, cMovers.GetFlames());
-		pArea->Draw(&cSmoke);
+		cScene.FindMovers(pArea, &pSimulation, iMilliseconds);
+		cScene.Draw(pArea, &pSimulation, iMilliseconds, 1.0f, false);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
@@ -439,15 +407,7 @@ static bool SaveView(CCity* pcCity, CPictureStore* pcStore, SMakeCityOptions* ps
 	while (bResult && (iFrame < psOptions->iFrames));
 	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
 	pArea = NULL;
-	cSmoke.Kill();
-	cSmokeSources.Kill();
-	cAir.Kill();
-	cPanes.Kill();
-	cMarks.Kill();
-	cSways.Kill();
-	cDoors.Kill();
-	cChanges.Kill();
-	cMovers.Kill();
+	cScene.Kill();
 	pSimulation = NULL;
 	return bResult;
 }
