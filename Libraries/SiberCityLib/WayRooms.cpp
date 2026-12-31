@@ -321,4 +321,4 @@ SInt32Vec2 CWayRooms::GetLeftAt(SCityWalker* psWalker, size uiRoom)
 // Whether vehicles drive there, be it a crossing or not.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CWayRooms::IsInTraffic(SInt32Vec2 sCell) { return (mpcTraffic != NULL) && (mpcTraffic->IsOnCrossing(sCell) || mpcPaths->IsRoad(sCell.x, sCell.y)); }
+bool CWayRooms::IsInTraffic(SInt32Vec2 sCell) { return (mpcTraffic != NULL) && (mpcTraffic->GetNetwork()->IsOnCrossing(sCell) || mpcPaths->IsRoad(sCell.x, sCell.y)); }

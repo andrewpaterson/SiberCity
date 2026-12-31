@@ -467,7 +467,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_TrafficLight:
 		//What's seen of one is what those who are going north see.
-		return pcSimulation->GetTraffic()->FindLight(psChange->uiX, psChange->uiY, CS_North, &eLight) ? 1 + eLight : 0;
+		return pcSimulation->GetTraffic()->GetLights()->Find(psChange->uiX, psChange->uiY, CS_North, &eLight) ? 1 + eLight : 0;
 
 	default:
 		return 0;

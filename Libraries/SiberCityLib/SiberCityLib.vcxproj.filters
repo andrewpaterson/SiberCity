@@ -522,6 +522,18 @@
     <ClCompile Include="DriveWays.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
+    <ClCompile Include="TrafficBuses.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficLights.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficNetwork.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
+    <ClCompile Include="TrafficPeople.cpp">
+      <Filter>Source\Traffic</Filter>
+    </ClCompile>
     <ClCompile Include="TrafficTrips.cpp">
       <Filter>Source\Traffic</Filter>
     </ClCompile>
@@ -1385,7 +1397,28 @@
     <ClInclude Include="DriveWays.h">
       <Filter>Source\Traffic</Filter>
     </ClInclude>
+    <ClInclude Include="TrafficBuses.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficLights.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficNetwork.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficPeople.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
     <ClInclude Include="TrafficSpeeds.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficTrips.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficUrgent.h">
+      <Filter>Source\Traffic</Filter>
+    </ClInclude>
+    <ClInclude Include="TrafficWeaving.h">
       <Filter>Source\Traffic</Filter>
     </ClInclude>
     <ClInclude Include="Carriers.h">

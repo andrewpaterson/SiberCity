@@ -285,9 +285,9 @@ void TestMotorwayTraffic(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1, TRAFFIC_VEHICLES_MOST, 1, true);		//Nothing else goes from a street onto the motorway.
 	pcTraffic = pSimulation->GetTraffic();
 	memset(aiLanes, 0, sizeof(aiLanes));
-	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
+	for (ui = 0; ui < pcTraffic->GetNetwork()->NumLanes(); ui++)
 	{
-		aiLanes[pcTraffic->GetLane(ui)->uiRoad]++;
+		aiLanes[pcTraffic->GetNetwork()->GetLane(ui)->uiRoad]++;
 	}
 	AssertInt(4, aiLanes[TR_Motorway]);
 	AssertInt(4, aiLanes[TR_SlipUp]);
@@ -315,8 +315,8 @@ void TestMotorwayTraffic(CCity* pcCity)
 		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 		{
 			psVehicle = pcTraffic->GetVehicle(ui);
-			iWas = (*auiLanes.Get(ui) != CITY_NONE) ? pcTraffic->GetLane(*auiLanes.Get(ui))->uiRoad : -1;
-			iIs = (psVehicle->uiLane != CITY_NONE) ? pcTraffic->GetLane(psVehicle->uiLane)->uiRoad : -1;
+			iWas = (*auiLanes.Get(ui) != CITY_NONE) ? pcTraffic->GetNetwork()->GetLane(*auiLanes.Get(ui))->uiRoad : -1;
+			iIs = (psVehicle->uiLane != CITY_NONE) ? pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiRoad : -1;
 			iUp += ((iWas == TR_Street) && (iIs == TR_SlipUp)) ? 1 : 0;
 			iOn += ((iWas == TR_SlipUp) && (iIs == TR_Motorway)) ? 1 : 0;
 			iOff += ((iWas == TR_Motorway) && (iIs == TR_SlipDown)) ? 1 : 0;
@@ -324,7 +324,7 @@ void TestMotorwayTraffic(CCity* pcCity)
 			*auiLanes.Get(ui) = psVehicle->uiLane;
 			if ((iIs == TR_Motorway) || (((iIs == TR_SlipUp) || (iIs == TR_SlipDown)) && !psVehicle->bCrossing))
 			{
-				iThrough += IsInBarrier(pcCity, psVehicle, (ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide) ? 1 : 0;
+				iThrough += IsInBarrier(pcCity, psVehicle, (ECitySide)pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiSide) ? 1 : 0;
 			}
 			if (((iIs == TR_SlipUp) || (iIs == TR_SlipDown)) && !psVehicle->bCrossing)
 			{

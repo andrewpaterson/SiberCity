@@ -119,7 +119,7 @@ static void TallyTraffic(CCity* pcCity, CCityBehaviour* pcPeople)
 		{
 			continue;
 		}
-		psLane = pcTraffic->GetLane(psVehicle->uiLane);
+		psLane = pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane);
 		if (psLane->uiRoad == TR_Motorway)
 		{
 			CountOnLine(pcCity, LK_Motorway, psLane->uiSide);

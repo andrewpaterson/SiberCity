@@ -252,7 +252,7 @@ bool CWalkerRoadside::WouldStepOff(SCityWalker* psWalker)
 	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	psRoom = psWalker->asRoom.Get(mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	sAt = GetPassBeside(psWalker->GetLine(), sLeft, psRoom->iRoad);
-	return (mpcWalkers->GetPassing()->CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcWalkers->GetTraffic()->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
+	return (mpcWalkers->GetPassing()->CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcWalkers->GetTraffic()->GetPeople()->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
 }
 
 
@@ -285,7 +285,7 @@ void CWalkerRoadside::LookAtRoad(SCityWalker* psWalker)
 	}
 
 	uiKind = VK_Max;
-	iTicks = mpcWalkers->GetTraffic()->GetTicksUntilBy(GetFlat(psWalker->sPlace), ROAD_WARNED, &uiKind);
+	iTicks = mpcWalkers->GetTraffic()->GetPeople()->GetTicksUntilBy(GetFlat(psWalker->sPlace), ROAD_WARNED, &uiKind);
 	if (iTicks < ROAD_WARNED)
 	{
 		psPassing->uiRoadside = RO_Back;
@@ -615,7 +615,7 @@ bool CWalkerRoadside::MustWait(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcWalkers->GetTraffic()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
+	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcWalkers->GetTraffic()->GetPeople()->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
 }
 
 
@@ -630,7 +630,7 @@ bool CWalkerRoadside::WaitAtKerb(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	mpcWalkers->GetTraffic()->AskToWalk(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	mpcWalkers->GetTraffic()->GetLights()->AskToWalk(*psWalker->asWay.Get(psWalker->uiStep + 1));
 	return true;
 }
 
@@ -658,7 +658,7 @@ bool CWalkerRoadside::IsBeforeVehicle(SCityWalker* psWalker)
 		return false;
 	}
 	sAhead.Init(sLine.x + (psWalker->sNext.x - sLine.x) * Lesser(iFar, VEHICLE_NEAR) / iFar, sLine.y + (psWalker->sNext.y - sLine.y) * Lesser(iFar, VEHICLE_NEAR) / iFar);
-	return !mpcWalkers->GetTraffic()->IsDriven(GetWalkCell(sLine)) && mpcWalkers->GetTraffic()->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
+	return !mpcWalkers->GetTraffic()->GetTrips()->IsDriven(GetWalkCell(sLine)) && mpcWalkers->GetTraffic()->GetTrips()->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
 }
 
 
@@ -711,8 +711,8 @@ bool CWalkerRoadside::CanDash(SCityWalker* psWalker, int32 iAfter)
 	FindKerbs(psWalker, &sFrom, &sTo);
 	iPace = psWalker->uiPace * RUN_FASTER;
 	bCut = IsAtCut(psWalker);
-	return mpcWalkers->GetTraffic()->IsClear(sFrom, sTo, iPace, iAfter, bCut) || ((GetLongerWay(sTo, sFrom) >= ROAD_WIDE) &&
-		mpcWalkers->GetTraffic()->IsClear(sFrom, SInt32Vec2((sFrom.x + sTo.x) / 2, (sFrom.y + sTo.y) / 2), iPace, iAfter, bCut));
+	return mpcWalkers->GetTraffic()->GetPeople()->IsClear(sFrom, sTo, iPace, iAfter, bCut) || ((GetLongerWay(sTo, sFrom) >= ROAD_WIDE) &&
+		mpcWalkers->GetTraffic()->GetPeople()->IsClear(sFrom, SInt32Vec2((sFrom.x + sTo.x) / 2, (sFrom.y + sTo.y) / 2), iPace, iAfter, bCut));
 }
 
 
@@ -742,8 +742,8 @@ bool CWalkerRoadside::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	{
 		return false;
 	}
-	return !mpcWalkers->GetTraffic()->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcWalkers->GetPaths()->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
-		((psWalker->uiStood <= MIDDLE_LONGEST) && mpcWalkers->GetTraffic()->IsStandingBetween(GetFlat(sPlace), sTo));
+	return !mpcWalkers->GetTraffic()->GetPeople()->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcWalkers->GetPaths()->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL), psWalker->uiStood > MIDDLE_LONG) ||
+		((psWalker->uiStood <= MIDDLE_LONGEST) && mpcWalkers->GetTraffic()->GetPeople()->IsStandingBetween(GetFlat(sPlace), sTo));
 }
 
 

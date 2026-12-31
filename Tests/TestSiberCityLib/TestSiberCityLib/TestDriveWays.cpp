@@ -135,7 +135,7 @@ static void TestWays(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths
 	int32							iAt;
 
 	pasPlaces = pcCity->GetGrid()->GetParking();
-	pcWays = pcTraffic->GetDriveWays();
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
 	iPlaces = 0;
 	iReached = 0;
 	iKerbs = 0;
@@ -226,7 +226,7 @@ static void TestDroppedKerbs(CCity* pcCity, CCityTraffic* pcTraffic)
 	int32		iWrong;
 	uint8		uiKerb;
 
-	pcWays = pcTraffic->GetDriveWays();
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
 	iKerbs = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcCity->GetGrid()->GetParking()->NumElements(); ui++)
@@ -236,7 +236,7 @@ static void TestDroppedKerbs(CCity* pcCity, CCityTraffic* pcTraffic)
 		{
 			continue;
 		}
-		uiKerb = GetSideAfter(pcTraffic->GetLane(psEnd->uiLane)->uiSide);
+		uiKerb = GetSideAfter(pcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->uiSide);
 		sStep = GetSideStep(GetSideAfter(uiKerb));
 		sLast.Init(-1, -1);
 		for (iAt = 0; iAt < sWay.iLength; iAt += TRAFFIC_CELL / 8)
@@ -282,7 +282,7 @@ static void TestPlacesInRoads(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths
 	int32			iReached;
 	int32			iWrong;
 
-	pcWays = pcTraffic->GetDriveWays();
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
 	iPlaces = 0;
 	iReached = 0;
 	iWrong = 0;
@@ -336,7 +336,7 @@ static void TestRoutes(CCity* pcCity, CCityTraffic* pcTraffic)
 	int32				iJoined;
 	int32				i;
 
-	pcWays = pcTraffic->GetDriveWays();
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
 	uiNum = pcCity->GetGrid()->GetParking()->NumElements();
 	iFound = 0;
 	iAsked = 0;
@@ -358,15 +358,15 @@ static void TestRoutes(CCity* pcCity, CCityTraffic* pcTraffic)
 		iWrong += (auiLanes[0] == pcWays->GetEnd(ui)->uiLane) ? 0 : 1;
 		for (i = 0; auiLanes[i + 1] != CITY_NONE; i++)
 		{
-			iWrong += (pcTraffic->GetLane(auiLanes[i + 1])->uiRoad == TR_Street) ? 0 : 1;
-			if (pcTraffic->GetLane(auiLanes[i])->uiTo == CITY_NONE)
+			iWrong += (pcTraffic->GetNetwork()->GetLane(auiLanes[i + 1])->uiRoad == TR_Street) ? 0 : 1;
+			if (pcTraffic->GetNetwork()->GetLane(auiLanes[i])->uiTo == CITY_NONE)
 			{
 				//Out of the city and back in by the road's other side.
 				iOut++;
-				iWrong += ((pcTraffic->GetLane(auiLanes[i + 1])->uiFrom == CITY_NONE) && (pcTraffic->GetLane(auiLanes[i + 1])->uiSide == GetOppositeSide(pcTraffic->GetLane(auiLanes[i])->uiSide))) ? 0 : 1;
+				iWrong += ((pcTraffic->GetNetwork()->GetLane(auiLanes[i + 1])->uiFrom == CITY_NONE) && (pcTraffic->GetNetwork()->GetLane(auiLanes[i + 1])->uiSide == GetOppositeSide(pcTraffic->GetNetwork()->GetLane(auiLanes[i])->uiSide))) ? 0 : 1;
 				continue;
 			}
-			psJunction = pcTraffic->GetJunction(pcTraffic->GetLane(auiLanes[i])->uiTo);
+			psJunction = pcTraffic->GetNetwork()->GetJunction(pcTraffic->GetNetwork()->GetLane(auiLanes[i])->uiTo);
 			iJoined = 0;
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
@@ -431,7 +431,7 @@ static void TestTrips(CCity* pcCity)
 	{
 		*aiHeld.Get(pcOwned->Get(ui)->uiPlace) = 1;
 	}
-	uiFirst = pcTraffic->NumVehicles() - pcTraffic->NumTrips();
+	uiFirst = pcTraffic->NumVehicles() - pcTraffic->GetTrips()->Num();
 	uiRandom = 12345;
 	iOut = 0;
 	iThere = 0;
@@ -451,9 +451,9 @@ static void TestTrips(CCity* pcCity)
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % pcOwned->NumOffRoads());
 			bScooter = pcOwned->GetPlace(uiFrom)->uiKeptFor == VK_Scooter;
-			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && ((pcOwned->GetPlace(uiTo)->uiKeptFor == VK_Scooter) == bScooter) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && ((pcOwned->GetPlace(uiTo)->uiKeptFor == VK_Scooter) == bScooter) && pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiTo))
 			{
-				uiWho = pcTraffic->SetOff(bScooter ? (uint8)VK_Scooter : (uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
+				uiWho = pcTraffic->GetTrips()->SetOff(bScooter ? (uint8)VK_Scooter : (uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
 				iRefused += (uiWho == CITY_NONE) ? 1 : 0;
 				if (uiWho != CITY_NONE)
 				{
@@ -467,14 +467,14 @@ static void TestTrips(CCity* pcCity)
 		pSimulation->Tick();
 		for (ui = uiFirst; ui < pcTraffic->NumVehicles(); ui++)
 		{
-			if (pcTraffic->IsThere((uint16)ui))
+			if (pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
 				iOut--;
 				iTicks += iTick - *aiBegan.Get(ui);
 				iLongest = Greater(iLongest, iTick - *aiBegan.Get(ui));
-				*aiHeld.Get(pcTraffic->GetTrip((uint16)ui)->uiTo) = 1;
-				pcTraffic->EndTrip((uint16)ui);
+				*aiHeld.Get(pcTraffic->GetTrips()->Get((uint16)ui)->uiTo) = 1;
+				pcTraffic->GetTrips()->End((uint16)ui);
 			}
 		}
 		if ((iTick & 7) != 0)
@@ -534,8 +534,8 @@ static uint16 FindKerbBefore(CCityTraffic* pcTraffic, size uiPlaces, uint16 uiLa
 
 	for (uiPlace = 0; uiPlace < uiPlaces; uiPlace++)
 	{
-		psEnd = pcTraffic->GetDriveWays()->GetEnd(uiPlace);
-		if (pcTraffic->GetDriveWays()->IsReached(uiPlace) && psEnd->bKerb && (psEnd->uiLane == uiLane) && (psEnd->iAlong < iAlong - 2 * TEST_BEFORE_APART))
+		psEnd = pcTraffic->GetTrips()->GetDriveWays()->GetEnd(uiPlace);
+		if (pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiPlace) && psEnd->bKerb && (psEnd->uiLane == uiLane) && (psEnd->iAlong < iAlong - 2 * TEST_BEFORE_APART))
 		{
 			return uiPlace;
 		}
@@ -553,11 +553,11 @@ static void FinishTrip(CCitySimulation* pcSimulation, uint16 uiTrip)
 {
 	int32	iTick;
 
-	for (iTick = 0; (iTick < TEST_TRIPS_TICKS) && !pcSimulation->GetTraffic()->IsThere(uiTrip); iTick++)
+	for (iTick = 0; (iTick < TEST_TRIPS_TICKS) && !pcSimulation->GetTraffic()->GetTrips()->IsThere(uiTrip); iTick++)
 	{
 		pcSimulation->Tick();
 	}
-	pcSimulation->GetTraffic()->EndTrip(uiTrip);
+	pcSimulation->GetTraffic()->GetTrips()->End(uiTrip);
 }
 
 
@@ -593,15 +593,15 @@ static void TestComesOutBefore(CCity* pcCity)
 	iStuck = 0;
 	for (uiPlace = 0; (uiPlace < uiPlaces) && (iTimes < TEST_BEFORE_TIMES) && (iStuck == 0); uiPlace++)
 	{
-		psEnd = pcTraffic->GetDriveWays()->GetEnd(uiPlace);
+		psEnd = pcTraffic->GetTrips()->GetDriveWays()->GetEnd(uiPlace);
 		uiTo = (uint16)((uiPlace + uiPlaces / 2) % uiPlaces);
-		if (!pcTraffic->GetDriveWays()->IsReached(uiPlace) || !pcTraffic->GetDriveWays()->IsReached(uiTo) || !psEnd->bKerb || (pcTraffic->GetLane(psEnd->uiLane)->uiTo == CITY_NONE) ||
-			(psEnd->iAlong < pcTraffic->GetLane(psEnd->uiLane)->iLength - TEST_BEFORE_ENDS))
+		if (!pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiPlace) || !pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiTo) || !psEnd->bKerb || (pcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->uiTo == CITY_NONE) ||
+			(psEnd->iAlong < pcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->iLength - TEST_BEFORE_ENDS))
 		{
 			continue;
 		}
 		uiBefore = FindKerbBefore(pcTraffic, uiPlaces, psEnd->uiLane, psEnd->iAlong);
-		uiBehind = (uiBefore != CITY_NONE) ? pcTraffic->SetOff(VK_Car, 1, uiBefore, uiTo) : (uint16)CITY_NONE;
+		uiBehind = (uiBefore != CITY_NONE) ? pcTraffic->GetTrips()->SetOff(VK_Car, 1, uiBefore, uiTo) : (uint16)CITY_NONE;
 		if (uiBehind == CITY_NONE)
 		{
 			continue;
@@ -611,7 +611,7 @@ static void TestComesOutBefore(CCity* pcCity)
 		{
 			pSimulation->Tick();
 		}
-		uiTrip = (iTick < TEST_BEFORE_TICKS) ? pcTraffic->SetOff(VK_Car, 1, uiPlace, uiBefore) : (uint16)CITY_NONE;
+		uiTrip = (iTick < TEST_BEFORE_TICKS) ? pcTraffic->GetTrips()->SetOff(VK_Car, 1, uiPlace, uiBefore) : (uint16)CITY_NONE;
 		if (uiTrip != CITY_NONE)
 		{
 			psBehind->iAlong = psEnd->iAlong - TEST_BEFORE_APART;		//As if it had stopped to let the other one out.

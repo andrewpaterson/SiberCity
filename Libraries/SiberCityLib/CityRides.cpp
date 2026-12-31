@@ -95,7 +95,7 @@ void CCityRides::Make(CCity* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffi
 
 	Kill();
 	Init();
-	if ((pcTraffic->GetRounds()->NumLines() == 0) && (pcRailway->NumStations() == 0))
+	if ((pcTraffic->GetBuses()->GetRounds()->NumLines() == 0) && (pcRailway->NumStations() == 0))
 	{
 		return;
 	}
@@ -103,7 +103,7 @@ void CCityRides::Make(CCity* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffi
 	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;
 	mpcRailway = pcRailway;
-	muiBusLines = (uint16)pcTraffic->GetRounds()->NumLines();
+	muiBusLines = (uint16)pcTraffic->GetBuses()->GetRounds()->NumLines();
 	msSize.Init(pcCity->GetLayout()->GetWidth(), pcCity->GetLayout()->GetDepth());
 	uiNone = 0;
 	for (ui = 0; ui < pcTraffic->NumVehicles() + pcRailway->NumTrains(); ui++)
@@ -530,7 +530,7 @@ size CCityRides::NumTrains(void) { return (mpcRailway != NULL) ? mpcRailway->Num
 uint16 CCityRides::NumLines(void) { return (uint16)(muiBusLines + ((mpcRailway->NumStations() > 0) ? 2 : 0)); }
 bool CCityRides::IsTrain(uint16 uiLine) { return uiLine >= muiBusLines; }
 uint16 CCityRides::GetFirstTrainLine(void) { return muiBusLines; }
-uint16 CCityRides::NumCalls(uint16 uiLine) { return IsTrain(uiLine) ? (uint16)mpcRailway->NumStations() : mpcTraffic->GetRounds()->NumCalls(uiLine); }
+uint16 CCityRides::NumCalls(uint16 uiLine) { return IsTrain(uiLine) ? (uint16)mpcRailway->NumStations() : mpcTraffic->GetBuses()->GetRounds()->NumCalls(uiLine); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -830,7 +830,7 @@ uint16 CCityRides::FindStop(uint16 uiLine, uint16 uiCall)
 
 	if (!IsTrain(uiLine))
 	{
-		return mpcTraffic->GetRounds()->GetCall(uiLine, uiCall)->uiStop;
+		return mpcTraffic->GetBuses()->GetRounds()->GetCall(uiLine, uiCall)->uiStop;
 	}
 	iWay = uiLine - muiBusLines;
 	return (uint16)(muiFirstPlatform + mpcRailway->GetStation(iWay, uiCall) * 2 + iWay);
@@ -859,7 +859,7 @@ uint16 CCityRides::FindStanding(uint16 uiLine, uint16 uiCall)
 
 	if (!IsTrain(uiLine))
 	{
-		return mpcTraffic->FindBusAt(uiLine, uiCall);
+		return mpcTraffic->GetBuses()->FindAt(uiLine, uiCall);
 	}
 	uiTrain = mpcRailway->FindStopped(uiLine - muiBusLines, uiCall);
 	return (uiTrain < mpcRailway->NumTrains()) ? (uint16)(mpcTraffic->NumVehicles() + uiTrain) : (uint16)CITY_NONE;
@@ -886,7 +886,7 @@ void CCityRides::Hold(uint16 uiVehicle)
 {
 	if (!IsTrainVehicle(uiVehicle))
 	{
-		mpcTraffic->HoldBus(uiVehicle);
+		mpcTraffic->GetBuses()->Hold(uiVehicle);
 	}
 }
 

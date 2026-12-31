@@ -151,7 +151,7 @@ static bool FindRoadside(STestRoadside* psCity, SInt32Vec2* psFrom)
 				bClear = true;
 				for (i = 0; bClear && (i < ROADSIDE_LONG); i++)
 				{
-					bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && !psCity->cTraffic.IsOnCrossing(SInt32Vec2(psFrom->x + i, psFrom->y)) && psCity->cPaths.IsRoad(psFrom->x + i, psFrom->y + iSide);
+					bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && !psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(psFrom->x + i, psFrom->y)) && psCity->cPaths.IsRoad(psFrom->x + i, psFrom->y + iSide);
 				}
 				if (bClear)
 				{
@@ -177,7 +177,7 @@ static bool HasLaneAhead(CCityTraffic* pcTraffic, SCityVehicle* psVehicle)
 	SInt32Vec2		sStep;
 	size			ui;
 
-	psLane = pcTraffic->GetLane(psVehicle->uiLane);
+	psLane = pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
 	if (psVehicle->bCrossing || (psVehicle->iAlong < 0) || (psVehicle->iAlong + 14 * TRAFFIC_CELL > psLane->iLength) ||
 		(psVehicle->sPlace.x != psLane->sStart.x + sStep.x * psVehicle->iAlong) || (psVehicle->sPlace.y != psLane->sStart.y + sStep.y * psVehicle->iAlong))
@@ -212,7 +212,7 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 	int32			iSooner;
 
 	pcTraffic = &psCity->cTraffic;
-	pcTraffic->ClearPeople();
+	pcTraffic->GetPeople()->Clear();
 	iTried = 0;
 	iSooner = 0;
 	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
@@ -222,7 +222,7 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 		{
 			continue;
 		}
-		psLane = pcTraffic->GetLane(psVehicle->uiLane);
+		psLane = pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane);
 		if ((psLane->uiRoad != TR_Street) || !HasLaneAhead(pcTraffic, psVehicle))
 		{
 			continue;
@@ -230,7 +230,7 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		sPlace.Init(psVehicle->sPlace.x + sStep.x * 10 * TRAFFIC_CELL + sStep.y * 4 * WALK_UNITS, psVehicle->sPlace.y + sStep.y * 10 * TRAFFIC_CELL - sStep.x * 4 * WALK_UNITS);
 		uiKind = VK_Max;
-		iSaid = pcTraffic->GetTicksUntilBy(sPlace, 200, &uiKind);
+		iSaid = pcTraffic->GetPeople()->GetTicksUntilBy(sPlace, 200, &uiKind);
 		AssertTrue(iSaid < 200);
 		AssertTrue(uiKind < VK_Max);
 		for (iTicks = 0; (iTicks < 400) && !IsUnderAny(pcTraffic, SInt32Vec3(sPlace.x, sPlace.y, psVehicle->sPlace.z)); iTicks++)
@@ -265,17 +265,17 @@ static void TestOverhead(STestRoadside* psCity)
 	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane == CITY_NONE) || (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad != TR_Motorway) || (psVehicle->uiNext != CITY_NONE) || !HasLaneAhead(pcTraffic, psVehicle) ||
-			((psVehicle->uiAhead != CITY_NONE) && (pcTraffic->GetVehicle(psVehicle->uiAhead)->iAlong - psVehicle->iAlong < ROADSIDE_APART)) || ((pcTraffic->GetLane(psVehicle->uiLane)->iLetIn > psVehicle->iAlong) && (pcTraffic->GetLane(psVehicle->uiLane)->iLetIn < psVehicle->iAlong + ROADSIDE_APART)))
+		if ((psVehicle->uiLane == CITY_NONE) || (pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiRoad != TR_Motorway) || (psVehicle->uiNext != CITY_NONE) || !HasLaneAhead(pcTraffic, psVehicle) ||
+			((psVehicle->uiAhead != CITY_NONE) && (pcTraffic->GetVehicle(psVehicle->uiAhead)->iAlong - psVehicle->iAlong < ROADSIDE_APART)) || ((pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->iLetIn > psVehicle->iAlong) && (pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->iLetIn < psVehicle->iAlong + ROADSIDE_APART)))
 		{
 			continue;
 		}
-		pcTraffic->ClearPeople();
-		sStep = GetSideStep((ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide);
+		pcTraffic->GetPeople()->Clear();
+		sStep = GetSideStep((ECitySide)pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiSide);
 		sPlace.Init(psVehicle->sPlace.x + sStep.x * 4 * TRAFFIC_CELL, psVehicle->sPlace.y + sStep.y * 4 * TRAFFIC_CELL);
 		uiKind = VK_Max;
-		AssertInt(20, pcTraffic->GetTicksUntilBy(sPlace, 20, &uiKind));
-		pcTraffic->AddInRoad(sPlace);
+		AssertInt(20, pcTraffic->GetPeople()->GetTicksUntilBy(sPlace, 20, &uiKind));
+		pcTraffic->GetPeople()->AddInRoad(sPlace);
 		for (iTick = 0; iTick < 6; iTick++)
 		{
 			pcTraffic->Tick();
@@ -283,7 +283,7 @@ static void TestOverhead(STestRoadside* psCity)
 		}
 		iTried++;
 	}
-	pcTraffic->ClearPeople();
+	pcTraffic->GetPeople()->Clear();
 	gcLogger.Info2("Walked under ", IntToString(iTried), " on the motorway", NULL);
 	AssertTrue(iTried > 5);
 	AssertInt(0, iSlowed);
@@ -317,7 +317,7 @@ static void TestStopsForPeople(STestRoadside* psCity)
 		{
 			continue;
 		}
-		psLane = pcTraffic->GetLane(psVehicle->uiLane);
+		psLane = pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane);
 		if ((psLane->uiRoad != TR_Street) || !HasLaneAhead(pcTraffic, psVehicle))
 		{
 			continue;
@@ -326,14 +326,14 @@ static void TestStopsForPeople(STestRoadside* psCity)
 		sPlace.Init(psVehicle->sPlace.x + sStep.x * 10 * TRAFFIC_CELL, psVehicle->sPlace.y + sStep.y * 10 * TRAFFIC_CELL);
 		for (iTick = 0; iTick < 300; iTick++)
 		{
-			pcTraffic->ClearPeople();
-			pcTraffic->AddInRoad(sPlace);
+			pcTraffic->GetPeople()->Clear();
+			pcTraffic->GetPeople()->AddInRoad(sPlace);
 			pcTraffic->Tick();
 			iUnder += IsUnderAny(pcTraffic, SInt32Vec3(sPlace.x, sPlace.y, psVehicle->sPlace.z)) ? 1 : 0;
 		}
 		iTried++;
 		iStopped += (psVehicle->iSpeed == 0) ? 1 : 0;
-		pcTraffic->ClearPeople();
+		pcTraffic->GetPeople()->Clear();
 		for (iTick = 0; iTick < 40; iTick++)
 		{
 			pcTraffic->Tick();
@@ -414,7 +414,7 @@ static void TestCuttingAcross(STestRoadside* psCity)
 			for (iWide = 0; (iWide <= 8) && psCity->cPaths.IsRoad(x, y + 1 + iWide); iWide++)
 			{
 			}
-			if ((iWide < 2) || (iWide > 8) || !psCity->cPaths.IsWalkable(x, y) || !psCity->cPaths.IsWalkable(x, y + 1 + iWide) || psCity->cTraffic.IsOnCrossing(SInt32Vec2(x, y)) || psCity->cTraffic.IsOnCrossing(SInt32Vec2(x, y + 1 + iWide)))
+			if ((iWide < 2) || (iWide > 8) || !psCity->cPaths.IsWalkable(x, y) || !psCity->cPaths.IsWalkable(x, y + 1 + iWide) || psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(x, y)) || psCity->cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(x, y + 1 + iWide)))
 			{
 				continue;
 			}
@@ -444,7 +444,7 @@ static void TestCuttingAcross(STestRoadside* psCity)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsOnRoad(CCitySimulation* pcSimulation, SInt32Vec2 sCell) { return pcSimulation->GetTraffic()->IsOnCrossing(sCell) || pcSimulation->GetPaths()->IsRoad(sCell.x, sCell.y); }
+static bool IsOnRoad(CCitySimulation* pcSimulation, SInt32Vec2 sCell) { return pcSimulation->GetTraffic()->GetNetwork()->IsOnCrossing(sCell) || pcSimulation->GetPaths()->IsRoad(sCell.x, sCell.y); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -100,7 +100,7 @@ void CBusShifts::Make(const SCityParts* psParts, size uiPeople)
 	msParts = *psParts;
 	masShifts.ReInit();
 	FindDepots();
-	pcRounds = msParts.pcTraffic->GetRounds();
+	pcRounds = msParts.pcTraffic->GetBuses()->GetRounds();
 	if (uiPeople < pcRounds->NumLines() / 2 * DRIVERS_LEAST * DRIVER_PEOPLE)
 	{
 		return;
@@ -150,7 +150,7 @@ void CBusShifts::FindDepots(void)
 // There and back.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CBusShifts::GetLoop(uint16 uiLine) { return msParts.pcTraffic->GetLineLength(uiLine) + msParts.pcTraffic->GetLineLength((uint16)(uiLine + 1)); }
+int32 CBusShifts::GetLoop(uint16 uiLine) { return msParts.pcTraffic->GetBuses()->GetLineLength(uiLine) + msParts.pcTraffic->GetBuses()->GetLineLength((uint16)(uiLine + 1)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -222,7 +222,7 @@ void CBusShifts::FindChanges(size uiShift, CArrayTemplate<SBusChange>* pasDest)
 	size		ui;
 
 	pasDest->ReInit();
-	pcRounds = msParts.pcTraffic->GetRounds();
+	pcRounds = msParts.pcTraffic->GetBuses()->GetRounds();
 	psShift = Get(uiShift);
 	for (uiWay = psShift->uiLine; uiWay < psShift->uiLine + 2; uiWay++)
 	{
@@ -259,7 +259,7 @@ int32 CBusShifts::GetAway(SBusShift* psShift, const SBusChange* psChange)
 {
 	int32	iAway;
 
-	iAway = abs(msParts.pcTraffic->GetFarAlong(psChange->uiLine, psChange->uiCall) + ((psChange->uiLine != psShift->uiLine) ? msParts.pcTraffic->GetLineLength(psShift->uiLine) : 0) - psShift->iMiddle);
+	iAway = abs(msParts.pcTraffic->GetBuses()->GetFarAlong(psChange->uiLine, psChange->uiCall) + ((psChange->uiLine != psShift->uiLine) ? msParts.pcTraffic->GetBuses()->GetLineLength(psShift->uiLine) : 0) - psShift->iMiddle);
 	return Lesser(iAway, GetLoop(psShift->uiLine) - iAway);
 }
 

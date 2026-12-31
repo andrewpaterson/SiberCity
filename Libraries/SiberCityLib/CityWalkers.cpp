@@ -824,7 +824,7 @@ bool CCityWalkers::GoAnotherWay(uint16 uiWho)
 
 	psWalker = Get(uiWho);
 	sCell = GetWalkCell(psWalker->sPlace);
-	if (!IsOnFoot(psWalker) || (psWalker->uiLeg != WK_Street) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || ((mpcTraffic != NULL) && mpcTraffic->IsOnCrossing(sCell)))
+	if (!IsOnFoot(psWalker) || (psWalker->uiLeg != WK_Street) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || ((mpcTraffic != NULL) && mpcTraffic->GetNetwork()->IsOnCrossing(sCell)))
 	{
 		return false;
 	}
@@ -1473,22 +1473,22 @@ void CCityWalkers::TellTraffic(void)
 	}
 	masTold.GrowToAtLeastNumElements(mauiWalking.NumElements());
 	ShareAmong(mpcThreads, ShareTold, this, mauiWalking.NumElements(), WALKERS_EACH);
-	mpcTraffic->ClearPeople();
+	mpcTraffic->GetPeople()->Clear();
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
 		psTold = masTold.Get(ui);
 		if (psTold->bStreet)
 		{
-			mpcTraffic->AddPerson(psTold->sCell, psTold->sGoing);
+			mpcTraffic->GetPeople()->Add(psTold->sCell, psTold->sGoing);
 		}
 		if (psTold->bInRoad)
 		{
-			mpcTraffic->AddInRoad(GetFlat(Get(*mauiWalking.Get(ui))->sPlace));
+			mpcTraffic->GetPeople()->AddInRoad(GetFlat(Get(*mauiWalking.Get(ui))->sPlace));
 		}
 	}
 	for (ui = 0; ui < masOthersInRoad.NumElements(); ui++)
 	{
-		mpcTraffic->AddInRoad(*masOthersInRoad.Get(ui));
+		mpcTraffic->GetPeople()->AddInRoad(*masOthersInRoad.Get(ui));
 	}
 	masOthersInRoad.ReInit();
 }
@@ -1528,7 +1528,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	//The next they're in, which is after the one they're stepping into if they're already there.
 	psTold->sCell = GetWalkCell(psWalker->GetLine());
 	psTold->sGoing = GetWalkCell(psWalker->sNext);
-	if ((psTold->sCell.x == psTold->sGoing.x) && (psTold->sCell.y == psTold->sGoing.y) && (mpcTraffic->IsOnCrossing(psTold->sCell)) && ((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()))
+	if ((psTold->sCell.x == psTold->sGoing.x) && (psTold->sCell.y == psTold->sGoing.y) && (mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) && ((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()))
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);
 	}
@@ -1536,7 +1536,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
-	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->IsDriven(psTold->sCell);
+	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->GetNetwork()->IsOnCrossing(psTold->sCell)) || mcRoadside.IsOffKerb(psWalker) || mpcTraffic->GetTrips()->IsDriven(psTold->sCell);
 }
 
 

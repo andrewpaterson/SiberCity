@@ -561,7 +561,7 @@ void CCityCars::Tow(uint16 uiVehicle, uint16 uiTo)
 {
 	if (mpcPeople->GetParts()->pcTraffic != NULL)
 	{
-		mpcPeople->GetParts()->pcTraffic->TakeAway(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+		mpcPeople->GetParts()->pcTraffic->GetTrips()->TakeAway(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
 	}
 	mpcPeople->GetVehicles()->MoveTo(uiVehicle, uiTo);
 }

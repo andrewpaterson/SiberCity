@@ -130,7 +130,7 @@ void CBusCrews::Start(void)
 	{
 		masCrews.Add(&sCrew);
 	}
-	msParts.pcTraffic->StoreBuses();
+	msParts.pcTraffic->GetBuses()->StoreAll();
 	for (ui = 0; ui < masDuties.NumElements(); ui++)
 	{
 		uiWho = mpcPeople->GetWork()->Get(masDuties.Get(ui)->uiPost)->uiWho;
@@ -153,12 +153,12 @@ void CBusCrews::StartUnderWay(SBusDuty* psDuty, uint16 uiWho)
 	int32	iFar;
 	int32	iTried;
 
-	uiBus = msParts.pcTraffic->FindStoredBus(psDuty->uiLine);
+	uiBus = msParts.pcTraffic->GetBuses()->FindStored(psDuty->uiLine);
 	if (uiBus == CITY_NONE)
 	{
 		return;
 	}
-	iFar = msParts.pcTraffic->GetFarAlong(psDuty->uiLine, psDuty->uiCall) + mpcPeople->GetMinutesAt(uiWho) * BUS_CELLS_MINUTE * TRAFFIC_CELL;
+	iFar = msParts.pcTraffic->GetBuses()->GetFarAlong(psDuty->uiLine, psDuty->uiCall) + mpcPeople->GetMinutesAt(uiWho) * BUS_CELLS_MINUTE * TRAFFIC_CELL;
 	for (iTried = 0; iTried < BUS_FROM_MOST; iTried += BUS_FROM_STEP)
 	{
 		if (PutAt(uiBus, psDuty->uiLine, iFar + iTried * TRAFFIC_CELL, false))
@@ -258,11 +258,11 @@ void CBusCrews::SeeToDriver(SBusDuty* psDuty, uint16 uiWho)
 {
 	uint16	uiBus;
 
-	uiBus = msParts.pcTraffic->FindBusAt(psDuty->uiLine, psDuty->uiCall);
+	uiBus = msParts.pcTraffic->GetBuses()->FindAt(psDuty->uiLine, psDuty->uiCall);
 	if ((uiBus != CITY_NONE) && ((masCrews.Get(uiBus)->uiDriver == BEHAVIOUR_NONE) || !IsOnShift(masCrews.Get(uiBus)->uiDriver, RELIEVED_EARLY)))
 	{
 		TakeOver(psDuty, uiWho, uiBus);
-		msParts.pcTraffic->HoldBus(uiBus);
+		msParts.pcTraffic->GetBuses()->Hold(uiBus);
 		return;
 	}
 	if (FindBusFor(uiWho) != CITY_NONE)
@@ -335,11 +335,11 @@ bool CBusCrews::StoreUnseen(uint16 uiBus)
 	SCityVehicle*	psBus;
 
 	psBus = msParts.pcTraffic->GetVehicle(uiBus);
-	if (!msParts.pcTraffic->CanStoreBus(uiBus) || ((psBus->uiLane != CITY_NONE) && mpcPeople->mcWalkers.IsShown(GetStreetPlace(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL)))))
+	if (!msParts.pcTraffic->GetBuses()->CanStore(uiBus) || ((psBus->uiLane != CITY_NONE) && mpcPeople->mcWalkers.IsShown(GetStreetPlace(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL)))))
 	{
 		return false;
 	}
-	msParts.pcTraffic->StoreBus(uiBus);
+	msParts.pcTraffic->GetBuses()->Store(uiBus);
 	return true;
 }
 
@@ -402,12 +402,12 @@ void CBusCrews::SendFor(SBusDuty* psDuty, uint16 uiWho)
 	int32	iBack;
 	bool	bOut;
 
-	uiBus = msParts.pcTraffic->FindStoredBus(psDuty->uiLine);
+	uiBus = msParts.pcTraffic->GetBuses()->FindStored(psDuty->uiLine);
 	if (uiBus == CITY_NONE)
 	{
 		return;
 	}
-	iFar = msParts.pcTraffic->GetFarAlong(psDuty->uiLine, psDuty->uiCall);
+	iFar = msParts.pcTraffic->GetBuses()->GetFarAlong(psDuty->uiLine, psDuty->uiCall);
 	bOut = false;
 	for (iBack = BUS_FROM_LEAST; !bOut && (iBack < BUS_FROM_MOST) && (iBack * TRAFFIC_CELL < iFar); iBack += BUS_FROM_STEP)
 	{
@@ -415,7 +415,7 @@ void CBusCrews::SendFor(SBusDuty* psDuty, uint16 uiWho)
 	}
 	if (!bOut)
 	{
-		msParts.pcTraffic->BringIn(uiBus, psDuty->uiLine);
+		msParts.pcTraffic->GetBuses()->BringIn(uiBus, psDuty->uiLine);
 	}
 	msParts.pcTraffic->GetVehicle(uiBus)->uiCallOnly = psDuty->uiCall;
 	masCrews.Get(uiBus)->uiFor = uiWho;
@@ -435,12 +435,12 @@ bool CBusCrews::PutAt(uint16 uiBus, uint16 uiLine, int32 iFar, bool bUnseen)
 	size			ui;
 
 	pcTraffic = msParts.pcTraffic;
-	pcRounds = pcTraffic->GetRounds();
+	pcRounds = pcTraffic->GetBuses()->GetRounds();
 	ui = 0;
 	uiLane = pcRounds->GetLane(uiLine, ui);
-	while (iFar >= pcTraffic->GetLane(uiLane)->iLength)
+	while (iFar >= pcTraffic->GetNetwork()->GetLane(uiLane)->iLength)
 	{
-		iFar -= pcTraffic->GetLane(uiLane)->iLength;
+		iFar -= pcTraffic->GetNetwork()->GetLane(uiLane)->iLength;
 		ui++;
 		if (ui == pcRounds->NumLanes(uiLine))
 		{
@@ -449,11 +449,11 @@ bool CBusCrews::PutAt(uint16 uiBus, uint16 uiLine, int32 iFar, bool bUnseen)
 		}
 		uiLane = pcRounds->GetLane(uiLine, ui);
 	}
-	if (bUnseen && mpcPeople->mcWalkers.IsShown(GetStreetPlace(pcTraffic->GetLaneCell(uiLane, iFar))))
+	if (bUnseen && mpcPeople->mcWalkers.IsShown(GetStreetPlace(pcTraffic->GetNetwork()->GetLaneCell(uiLane, iFar))))
 	{
 		return false;
 	}
-	return pcTraffic->BringOut(uiBus, uiLine, uiLane, iFar);
+	return pcTraffic->GetBuses()->BringOut(uiBus, uiLine, uiLane, iFar);
 }
 
 

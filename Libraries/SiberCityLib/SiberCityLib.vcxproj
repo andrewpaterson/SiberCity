@@ -288,6 +288,10 @@
     <ClCompile Include="PrisonFittings.cpp" />
     <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityWork.cpp" />
+    <ClCompile Include="TrafficBuses.cpp" />
+    <ClCompile Include="TrafficPeople.cpp" />
+    <ClCompile Include="TrafficLights.cpp" />
+    <ClCompile Include="TrafficNetwork.cpp" />
     <ClCompile Include="WalkerDriving.cpp" />
     <ClCompile Include="WalkerRiding.cpp" />
     <ClCompile Include="GangNames.cpp" />
@@ -522,6 +526,13 @@
     <ClInclude Include="CityWayTimes.h" />
     <ClInclude Include="CityWeapons.h" />
     <ClInclude Include="CityWork.h" />
+    <ClInclude Include="TrafficWeaving.h" />
+    <ClInclude Include="TrafficUrgent.h" />
+    <ClInclude Include="TrafficTrips.h" />
+    <ClInclude Include="TrafficBuses.h" />
+    <ClInclude Include="TrafficPeople.h" />
+    <ClInclude Include="TrafficLights.h" />
+    <ClInclude Include="TrafficNetwork.h" />
     <ClInclude Include="WalkerRoadside.h" />
     <ClInclude Include="WalkerDriving.h" />
     <ClInclude Include="WalkerRiding.h" />

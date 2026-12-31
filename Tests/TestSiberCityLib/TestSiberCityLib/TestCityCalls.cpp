@@ -85,9 +85,9 @@ static int32 CountOffLane(CCityTraffic* pcTraffic)
 	int32				i;
 
 	iOff = 0;
-	for (ui = 0; ui < pcTraffic->NumJunctions(); ui++)
+	for (ui = 0; ui < pcTraffic->GetNetwork()->NumJunctions(); ui++)
 	{
-		psJunction = pcTraffic->GetJunction(ui);
+		psJunction = pcTraffic->GetNetwork()->GetJunction(ui);
 		for (i = 0; i < psJunction->iVehicles; i++)
 		{
 			iOff += (pcTraffic->GetVehicle(psJunction->auiVehicles[i])->uiLane == CITY_NONE) ? 1 : 0;
@@ -145,9 +145,9 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
 			uiRandom = uiRandom * 1103515245 + 12345;
 			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
-			if ((uiFrom != uiTo) && !IsPlaceInRoad(pcCity, uiFrom) && !IsPlaceInRoad(pcCity, uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			if ((uiFrom != uiTo) && !IsPlaceInRoad(pcCity, uiFrom) && !IsPlaceInRoad(pcCity, uiTo) && (*auiTaken.Get(uiFrom) == 0) && (*auiTaken.Get(uiTo) == 0) && pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetTrips()->GetDriveWays()->IsReached(uiTo))
 			{
-				uiTrip = pcTraffic->SetOff(VK_Ambulance, uiColour, uiFrom, uiTo);
+				uiTrip = pcTraffic->GetTrips()->SetOff(VK_Ambulance, uiColour, uiFrom, uiTo);
 				if (uiTrip != CITY_NONE)
 				{
 					*auiTaken.Get(uiFrom) = 1;
@@ -161,12 +161,12 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 		{
 			*piMadeWay += (pcTraffic->GetVehicle(ui)->bMakesWay && !pcTraffic->IsUrgent(pcTraffic->GetVehicle(ui))) ? 1 : 0;
-			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->IsThere((uint16)ui))
+			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
 				iTicks += iTick - *aiBegan.Get(ui);
 				*aiBegan.Get(ui) = -1;
-				pcTraffic->EndTrip((uint16)ui);
+				pcTraffic->GetTrips()->End((uint16)ui);
 			}
 		}
 		*piTouching += ((iTick & 7) == 0) ? CountTouching(pcTraffic) : 0;
@@ -252,8 +252,8 @@ void CTestTraffic::PutInLane(uint16 uiVehicle, int32 iAlong, int32 iSpeed)
 	SCityTrip*		psTrip;
 
 	psVehicle = GetVehicle(uiVehicle);
-	psTrip = GetTrip(uiVehicle);
-	InsertVehicle(psVehicle, GetDriveWays()->GetEnd(psTrip->uiFrom)->uiLane, iAlong);
+	psTrip = GetTrips()->Get(uiVehicle);
+	InsertVehicle(psVehicle, GetTrips()->GetDriveWays()->GetEnd(psTrip->uiFrom)->uiLane, iAlong);
 	psVehicle->bOffRoad = false;
 	psVehicle->iSpeed = iSpeed;
 	psTrip->uiState = TS_OnRoad;
@@ -291,7 +291,7 @@ static void TestBesideScooters(CCity* pcCity)
 	InitTestPaths(&cPaths, pcCity);
 	cTraffic.Init();
 	cTraffic.Make(pcCity, &cPaths, 1);
-	pcWays = cTraffic.GetDriveWays();
+	pcWays = cTraffic.GetTrips()->GetDriveWays();
 	uiPlaces = (uint16)pcCity->GetGrid()->GetParking()->NumElements();
 	uiRandom = 99;
 	iPairs = 0;
@@ -300,7 +300,7 @@ static void TestBesideScooters(CCity* pcCity)
 	for (uiFrom = 0; (uiFrom < uiPlaces) && (iPairs < TEST_CALLS_BESIDE) && (iStuck == 0); uiFrom++)
 	{
 		psEnd = pcWays->GetEnd(uiFrom);
-		if (!pcWays->IsReached(uiFrom) || !psEnd->bKerb || psEnd->bInRoad || (cTraffic.GetLane(psEnd->uiLane)->uiTo == CITY_NONE))
+		if (!pcWays->IsReached(uiFrom) || !psEnd->bKerb || psEnd->bInRoad || (cTraffic.GetNetwork()->GetLane(psEnd->uiLane)->uiTo == CITY_NONE))
 		{
 			continue;
 		}
@@ -313,22 +313,22 @@ static void TestBesideScooters(CCity* pcCity)
 		}
 		uiTo = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, BEHAVIOUR_NONE, &uiRandom);
 		uiAlso = PickFarPlace(pcCity, pcWays, uiFrom, uiOther, uiTo, &uiRandom);
-		uiScooter = cTraffic.SetOff(VK_Scooter, 0, uiFrom, uiTo);
-		uiAmbulance = cTraffic.SetOff(VK_Ambulance, BEACON_RED, uiOther, uiAlso);
+		uiScooter = cTraffic.GetTrips()->SetOff(VK_Scooter, 0, uiFrom, uiTo);
+		uiAmbulance = cTraffic.GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiOther, uiAlso);
 		AssertTrue((uiScooter != CITY_NONE) && (uiAmbulance != CITY_NONE));
 		psScooter = cTraffic.GetVehicle(uiScooter);
-		iEnd = cTraffic.GetLane(psEnd->uiLane)->iLength;
+		iEnd = cTraffic.GetNetwork()->GetLane(psEnd->uiLane)->iLength;
 		cTraffic.PutInLane(uiScooter, iEnd - TRAFFIC_CELL - (iPairs % 8) * 100, 40);
 		cTraffic.PutInLane(uiAmbulance, iEnd - TRAFFIC_CELL * 5 - (iPairs % 8) * 100, 40);
-		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && (!cTraffic.IsThere(uiScooter) || !cTraffic.IsThere(uiAmbulance)); iTick++)
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && (!cTraffic.GetTrips()->IsThere(uiScooter) || !cTraffic.GetTrips()->IsThere(uiAmbulance)); iTick++)
 		{
 			cTraffic.Tick();
 			iBeside += (psScooter->bMakesWay && (psScooter->uiLane == psEnd->uiLane) && (iEnd - psScooter->iAlong < TRAFFIC_CELL)) ? 1 : 0;
 		}
 		iPairs++;
 		iStuck += (iTick == TEST_CALLS_BESIDE_TICKS) ? 1 : 0;
-		cTraffic.EndTrip(uiScooter);
-		cTraffic.EndTrip(uiAmbulance);
+		cTraffic.GetTrips()->End(uiScooter);
+		cTraffic.GetTrips()->End(uiAmbulance);
 	}
 	gcLogger.Info2(IntToString(iPairs), " scooters came to a junction before an ambulance, and made way at the line for ", IntToString(iBeside), " ticks", NULL);
 	AssertInt(0, iStuck);
@@ -350,7 +350,7 @@ static uint16 PickPlace(CCity* pcCity, CCitySimulation* pcSimulation, uint32* pu
 	uint16		uiPlace;
 	bool		bFree;
 
-	pcWays = pcSimulation->GetTraffic()->GetDriveWays();
+	pcWays = pcSimulation->GetTraffic()->GetTrips()->GetDriveWays();
 	do
 	{
 		*puiRandom = *puiRandom * 1103515245 + 12345;
@@ -373,7 +373,7 @@ static uint16 SetOffTo(CCity* pcCity, CCitySimulation* pcSimulation, uint32* pui
 	uint16	uiTrip;
 
 	uiTo = PickPlace(pcCity, pcSimulation, puiRandom, bInRoad, uiFrom);
-	uiTrip = pcSimulation->GetTraffic()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiTo);
+	uiTrip = pcSimulation->GetTraffic()->GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiTo);
 	AssertTrue(uiTrip != CITY_NONE);
 	AssertTrue((*puiTrip == CITY_NONE) || (*puiTrip == uiTrip));		//It's the same one that goes on.
 	*puiTrip = uiTrip;
@@ -475,19 +475,19 @@ static void TestStandingInRoad(CCity* pcCity)
 			{
 				auiPlace[i] = SetOffTo(pcCity, &pSimulation, &uiRandom, true, auiPlace[i], &auiTrip[i]);
 			}
-			if ((auiTrip[i] == CITY_NONE) || !pcTraffic->IsThere(auiTrip[i]))
+			if ((auiTrip[i] == CITY_NONE) || !pcTraffic->GetTrips()->IsThere(auiTrip[i]))
 			{
 				continue;
 			}
 			psVehicle = pcTraffic->GetVehicle(auiTrip[i]);
-			if (!pcTraffic->IsStanding(psVehicle))
+			if (!pcTraffic->GetTrips()->IsStanding(psVehicle))
 			{
-				pcTraffic->EndTrip(auiTrip[i]);
+				pcTraffic->GetTrips()->End(auiTrip[i]);
 				auiTrip[i] = CITY_NONE;
 				iParked++;
 				continue;
 			}
-			iWrong += (pcTraffic->IsStandingIn(auiPlace[i]) && !pcTraffic->IsUrgent(psVehicle)) ? 0 : 1;
+			iWrong += (pcTraffic->GetTrips()->IsStandingIn(auiPlace[i]) && !pcTraffic->IsUrgent(psVehicle)) ? 0 : 1;
 			iRound += CountGoingRound(pcTraffic, psVehicle);
 			iHeld += CountHeldUp(pcTraffic, psVehicle);
 			iStood += (aiStood[i] == 0) ? 1 : 0;
@@ -570,7 +570,7 @@ static void TestBetween(CCity* pcCity)
 	InitTestPaths(&cPaths, pcCity);
 	cTraffic.Init();
 	cTraffic.Make(pcCity, &cPaths, 1);
-	pcWays = cTraffic.GetDriveWays();
+	pcWays = cTraffic.GetTrips()->GetDriveWays();
 	uiPlaces = (uint16)pcCity->GetGrid()->GetParking()->NumElements();
 	uiRandom = 5;
 	iTimes = 0;
@@ -585,7 +585,7 @@ static void TestBetween(CCity* pcCity)
 		auiFrom[0] = FindByKerb(pcWays, 0, uiPlaces, uiLane);
 		auiFrom[1] = FindByKerb(pcWays, (uint16)(auiFrom[0] + 1), uiPlaces, uiLane);
 		auiFrom[2] = FindByKerb(pcWays, (uint16)(auiFrom[1] + 1), uiPlaces, uiLane);
-		if ((auiFrom[2] >= uiPlaces) || (cTraffic.GetLane(uiLane)->uiTo == CITY_NONE))
+		if ((auiFrom[2] >= uiPlaces) || (cTraffic.GetNetwork()->GetLane(uiLane)->uiTo == CITY_NONE))
 		{
 			continue;
 		}
@@ -594,23 +594,23 @@ static void TestBetween(CCity* pcCity)
 			uiFrom = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], BEHAVIOUR_NONE, &uiRandom);
 		}
 		while (pcWays->GetTicks(uiFrom, uiRoad) == INT32_MAX);
-		uiStands = cTraffic.SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
+		uiStands = cTraffic.GetTrips()->SetOff(VK_Ambulance, BEACON_RED, uiFrom, uiRoad);
 		AssertTrue(uiStands != CITY_NONE);
-		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.IsThere(uiStands); iTick++)
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && !cTraffic.GetTrips()->IsThere(uiStands); iTick++)
 		{
 			cTraffic.Tick();
 		}
 		psStands = cTraffic.GetVehicle(uiStands);
-		AssertTrue(cTraffic.IsStanding(psStands));
-		if ((psStands->iAlong < TRAFFIC_CELL * 10) || (cTraffic.GetLane(uiLane)->iLength - psStands->iAlong < TRAFFIC_CELL * 5))
+		AssertTrue(cTraffic.GetTrips()->IsStanding(psStands));
+		if ((psStands->iAlong < TRAFFIC_CELL * 10) || (cTraffic.GetNetwork()->GetLane(uiLane)->iLength - psStands->iAlong < TRAFFIC_CELL * 5))
 		{
-			cTraffic.TakeAway(uiRoad);
+			cTraffic.GetTrips()->TakeAway(uiRoad);
 			continue;
 		}
 		for (i = 0; i < 3; i++)
 		{
 			auiTo[i] = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
-			auiTrip[i] = cTraffic.SetOff(auiKind[i], (i == 2) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
+			auiTrip[i] = cTraffic.GetTrips()->SetOff(auiKind[i], (i == 2) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
 			AssertTrue(auiTrip[i] != CITY_NONE);
 			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + aiBefore[i] * TRAFFIC_CELL, 0);
 		}
@@ -620,20 +620,20 @@ static void TestBetween(CCity* pcCity)
 			cTraffic.Tick();
 			for (i = 0, iThere = 0; i < 3; i++)
 			{
-				iThere += cTraffic.IsThere(auiTrip[i]) ? 1 : 0;
+				iThere += cTraffic.GetTrips()->IsThere(auiTrip[i]) ? 1 : 0;
 			}
 		}
 		iStuck += (iThere < 3) ? 1 : 0;
 		iTimes++;
 		for (i = 0; i < 3; i++)
 		{
-			if (!cTraffic.IsThere(auiTrip[i]))
+			if (!cTraffic.GetTrips()->IsThere(auiTrip[i]))
 			{
 				cTraffic.TakeOff(auiTrip[i]);
 			}
-			cTraffic.EndTrip(auiTrip[i]);
+			cTraffic.GetTrips()->End(auiTrip[i]);
 		}
-		cTraffic.TakeAway(uiRoad);
+		cTraffic.GetTrips()->TakeAway(uiRoad);
 	}
 	gcLogger.Info2(IntToString(iTimes), " times something was between two ambulances with a scooter before it, and ", IntToString(iStuck), " times none of them went on", NULL);
 	AssertInt(TEST_CALLS_BETWEEN, iTimes);

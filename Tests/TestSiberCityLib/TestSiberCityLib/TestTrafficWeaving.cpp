@@ -96,13 +96,13 @@ static int32 CountMeetings(CCityTraffic* pcTraffic)
 	int32			iMeetings;
 
 	iMeetings = 0;
-	for (ui = pcTraffic->NumVehicles() - pcTraffic->NumTrips(); ui < pcTraffic->NumVehicles(); ui++)
+	for (ui = pcTraffic->NumVehicles() - pcTraffic->GetTrips()->Num(); ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
 		for (uiOther = ui + 1; IsOnMiddle(psVehicle) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
 		{
 			psOther = pcTraffic->GetVehicle(uiOther);
-			iMeetings += (IsOnMiddle(psOther) && (pcTraffic->GetLane(psOther->uiLane)->uiSide == (uint8)GetOppositeSide(pcTraffic->GetLane(psVehicle->uiLane)->uiSide)) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < TEST_WEAVING_NEAR)) ? 1 : 0;
+			iMeetings += (IsOnMiddle(psOther) && (pcTraffic->GetNetwork()->GetLane(psOther->uiLane)->uiSide == (uint8)GetOppositeSide(pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiSide)) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < TEST_WEAVING_NEAR)) ? 1 : 0;
 		}
 	}
 	return iMeetings;
@@ -142,7 +142,7 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 	cTraffic.Init();
 	cTraffic.Make(&cCity, &cPaths, TRAFFIC_VEHICLES_MOST);
 	cTraffic.FillStreets(TRAFFIC_VEHICLES_MOST);
-	pcWays = cTraffic.GetDriveWays();
+	pcWays = cTraffic.GetTrips()->GetDriveWays();
 	uiPlaces = cCity.GetGrid()->GetParking()->NumElements();
 	InitFilled(&aiFrom, cTraffic.NumVehicles(), (int32)-1);
 	InitFilled(&aiTo, cTraffic.NumVehicles(), (int32)-1);
@@ -168,7 +168,7 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 			{
 				continue;
 			}
-			uiTrip = cTraffic.SetOff(bUrgent ? (uint8)VK_Ambulance : (uint8)VK_Scooter, bUrgent ? (uint8)BEACON_RED : (uint8)0, uiFrom, uiTo);
+			uiTrip = cTraffic.GetTrips()->SetOff(bUrgent ? (uint8)VK_Ambulance : (uint8)VK_Scooter, bUrgent ? (uint8)BEACON_RED : (uint8)0, uiFrom, uiTo);
 			if (uiTrip != CITY_NONE)
 			{
 				*auiTaken.Get(uiFrom) = 1;
@@ -182,17 +182,17 @@ static void RunStreets(uint32 uiSeed, int32 iScooters, int32 iUrgent, SWeavingRu
 		for (ui = 0; ui < cTraffic.NumVehicles(); ui++)
 		{
 			psVehicle = cTraffic.GetVehicle(ui);
-			if ((*aiTo.Get(ui) >= 0) && cTraffic.IsThere((uint16)ui))
+			if ((*aiTo.Get(ui) >= 0) && cTraffic.GetTrips()->IsThere((uint16)ui))
 			{
 				psRun->iThere += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
 				psRun->iUrgentThere += (psVehicle->uiKind == VK_Ambulance) ? 1 : 0;
-				if (cTraffic.IsStandingIn((uint16)*aiTo.Get(ui)))
+				if (cTraffic.GetTrips()->IsStandingIn((uint16)*aiTo.Get(ui)))
 				{
-					cTraffic.TakeAway((uint16)*aiTo.Get(ui));
+					cTraffic.GetTrips()->TakeAway((uint16)*aiTo.Get(ui));
 				}
 				else
 				{
-					cTraffic.EndTrip((uint16)ui);
+					cTraffic.GetTrips()->End((uint16)ui);
 				}
 				*auiTaken.Get(*aiFrom.Get(ui)) = 0;
 				*auiTaken.Get(*aiTo.Get(ui)) = 0;
@@ -289,7 +289,7 @@ static void TestWeavePastPeople(void)
 	for (iTick = 0; iTick < TEST_WEAVING_WALKERS; iTick++)
 	{
 		pSimulation->Tick();
-		for (ui = pcTraffic->NumVehicles() - pcTraffic->NumTrips(); (iTick >= TEST_WEAVING_SETTLE) && (ui < pcTraffic->NumVehicles()); ui++)
+		for (ui = pcTraffic->NumVehicles() - pcTraffic->GetTrips()->Num(); (iTick >= TEST_WEAVING_SETTLE) && (ui < pcTraffic->NumVehicles()); ui++)
 		{
 			psVehicle = pcTraffic->GetVehicle(ui);
 			if (!pcTraffic->IsAbout(psVehicle) || (psVehicle->uiWeaves == PW_None))

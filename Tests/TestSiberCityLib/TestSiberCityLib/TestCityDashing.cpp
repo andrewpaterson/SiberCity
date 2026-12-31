@@ -89,7 +89,7 @@ static void TestCityDashingWork(CCity* pcCity)
 				continue;
 			}
 			piAtKerb = aiAtKerb.Get(uiWho);
-			bOnRoad = pcTraffic->IsOnCrossing(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));
+			bOnRoad = pcTraffic->GetNetwork()->IsOnCrossing(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));
 			if (bOnRoad)
 			{
 				iInRoad++;
@@ -97,7 +97,7 @@ static void TestCityDashingWork(CCity* pcCity)
 				*piAtKerb = 0;
 				iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
 			}
-			else if (((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()) && pcTraffic->IsOnCrossing(*psWalker->asWay.Get((size)psWalker->uiStep + 1)) &&
+			else if (((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()) && pcTraffic->GetNetwork()->IsOnCrossing(*psWalker->asWay.Get((size)psWalker->uiStep + 1)) &&
 				(psWalker->GetLine().x == psWalker->sNext.x) && (psWalker->GetLine().y == psWalker->sNext.y))
 			{
 				iKerbs += (*piAtKerb == 0) ? 1 : 0;

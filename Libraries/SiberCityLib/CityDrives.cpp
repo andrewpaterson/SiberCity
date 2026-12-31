@@ -92,8 +92,8 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 	Init();
 	mpcPeople = pcPeople;
 	mpcVehicles = pcVehicles;
-	mpcTraffic = ((pcTraffic != NULL) && (pcTraffic->NumTrips() > 0)) ? pcTraffic : NULL;
-	mpcWays = (mpcTraffic != NULL) ? mpcTraffic->GetDriveWays() : NULL;
+	mpcTraffic = ((pcTraffic != NULL) && (pcTraffic->GetTrips()->Num() > 0)) ? pcTraffic : NULL;
+	mpcWays = (mpcTraffic != NULL) ? mpcTraffic->GetTrips()->GetDriveWays() : NULL;
 }
 
 
@@ -778,7 +778,7 @@ int32 CCityDrives::Skip(uint16 uiVehicle)
 	int32	iTicks;
 
 	iTicks = mpcWays->GetTicks(mpcVehicles->Get(uiVehicle)->uiPlace, GetDrive(uiVehicle)->uiTo);
-	mpcTraffic->TakeAway(mpcVehicles->Get(uiVehicle)->uiPlace);
+	mpcTraffic->GetTrips()->TakeAway(mpcVehicles->Get(uiVehicle)->uiPlace);
 	mpcVehicles->MoveTo(uiVehicle, GetDrive(uiVehicle)->uiTo);
 	End(uiVehicle);
 	return (iTicks != INT32_MAX) ? DRIVE_LONGER(iTicks) : 0;
@@ -825,7 +825,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	{
 		return;
 	}
-	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->uiDriver) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
+	psDrive->uiTraffic = mpcTraffic->GetTrips()->SetOff(psVehicle->uiKind, mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, psDrive->uiDriver) ? (uint8)BEACON_RED : psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
 	if (psDrive->uiTraffic != CITY_NONE)
 	{
 		psDrive->uiState = DR_Driving;
@@ -869,13 +869,13 @@ void CCityDrives::Tick(void)
 		}
 		if ((psDrive->uiState == DR_Driving) && (psDrive->uiDriver != BEHAVIOUR_NONE) && mpcPeople->GetStolenCars()->IsDrivingAway(psDrive->uiDriver))
 		{
-			mpcTraffic->DriveAway(psDrive->uiTraffic);
+			mpcTraffic->GetTrips()->DriveAway(psDrive->uiTraffic);
 		}
-		if ((psDrive->uiState == DR_Driving) && mpcTraffic->IsThere(psDrive->uiTraffic))
+		if ((psDrive->uiState == DR_Driving) && mpcTraffic->GetTrips()->IsThere(psDrive->uiTraffic))
 		{
-			if (!mpcTraffic->IsStanding(mpcTraffic->GetVehicle(psDrive->uiTraffic)))
+			if (!mpcTraffic->GetTrips()->IsStanding(mpcTraffic->GetVehicle(psDrive->uiTraffic)))
 			{
-				mpcTraffic->EndTrip(psDrive->uiTraffic);
+				mpcTraffic->GetTrips()->End(psDrive->uiTraffic);
 			}
 			mpcVehicles->SetDriven(uiVehicle, false);
 			psDrive->uiState = DR_There;
@@ -905,9 +905,9 @@ uint16 CCityDrives::FindDriven(uint16 uiTraffic)
 {
 	size	ui;
 
-	if (mpcTraffic->GetTrip(uiTraffic)->uiState == TS_Standing)
+	if (mpcTraffic->GetTrips()->Get(uiTraffic)->uiState == TS_Standing)
 	{
-		return mpcVehicles->GetParked(mpcTraffic->GetTrip(uiTraffic)->uiTo);
+		return mpcVehicles->GetParked(mpcTraffic->GetTrips()->Get(uiTraffic)->uiTo);
 	}
 	for (ui = 0; ui < mauiTaken.NumElements(); ui++)
 	{

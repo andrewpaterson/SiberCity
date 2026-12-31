@@ -102,9 +102,9 @@ void CBusRounds::AddLanes(CCity* pcCity, CCityTraffic* pcTraffic, uint16 uiLine)
 	iNodes = mpcLines->GetLine(uiLine)->uiNodes;
 	psNode = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, 0));
 	psNext = pcCity->GetRoads()->GetNode(mpcLines->GetNodeOf(uiLine, 1));
-	for (uiLane = 0; uiLane < pcTraffic->NumLanes(); uiLane++)
+	for (uiLane = 0; uiLane < pcTraffic->GetNetwork()->NumLanes(); uiLane++)
 	{
-		psLane = pcTraffic->GetLane(uiLane);
+		psLane = pcTraffic->GetNetwork()->GetLane(uiLane);
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		sStart.Init(psLane->sStart.x / TRAFFIC_CELL, psLane->sStart.y / TRAFFIC_CELL);
 		if ((psLane->uiFrom == CITY_NONE) && (psLane->uiLane == 0) && (psLane->uiRoad == TR_Street) &&
@@ -115,7 +115,7 @@ void CBusRounds::AddLanes(CCity* pcCity, CCityTraffic* pcTraffic, uint16 uiLine)
 			break;
 		}
 	}
-	if (uiLane == pcTraffic->NumLanes())
+	if (uiLane == pcTraffic->GetNetwork()->NumLanes())
 	{
 		return;
 	}
@@ -125,11 +125,11 @@ void CBusRounds::AddLanes(CCity* pcCity, CCityTraffic* pcTraffic, uint16 uiLine)
 	{
 		mauiLanes.Add(&uiLane);
 		masRounds.Get(uiLine)->uiLanes++;
-		psLane = pcTraffic->GetLane(uiLane);
+		psLane = pcTraffic->GetNetwork()->GetLane(uiLane);
 		uiLane = CITY_NONE;
 		if (psLane->uiTo != CITY_NONE)
 		{
-			psJunction = pcTraffic->GetJunction(psLane->uiTo);
+			psJunction = pcTraffic->GetNetwork()->GetJunction(psLane->uiTo);
 			iSide = psLane->uiSide;
 			for (iFound = iNode; iFound < iNodes - 1; iFound++)
 			{
@@ -167,7 +167,7 @@ void CBusRounds::AddCalls(CCityTraffic* pcTraffic, uint16 uiLine)
 	iStop = 0;
 	for (uiLane = 0; uiLane < masRounds.Get(uiLine)->uiLanes; uiLane++)
 	{
-		psLane = pcTraffic->GetLane(GetLane(uiLine, uiLane));
+		psLane = pcTraffic->GetNetwork()->GetLane(GetLane(uiLine, uiLane));
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		for (; iStop < mpcLines->GetLine(uiLine)->uiStops; iStop++)
 		{

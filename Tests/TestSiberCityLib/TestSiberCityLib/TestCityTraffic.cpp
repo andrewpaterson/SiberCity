@@ -54,7 +54,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 //////////////////////////////////////////////////////////////////////////
 bool IsSlipLane(CCityTraffic* pcTraffic, uint16 uiLane)
 {
-	return (uiLane != CITY_NONE) && (pcTraffic->GetLane(uiLane)->uiRoad != TR_Street);
+	return (uiLane != CITY_NONE) && (pcTraffic->GetNetwork()->GetLane(uiLane)->uiRoad != TR_Street);
 }
 
 
@@ -85,15 +85,15 @@ void TestCityTrafficLanes(CCity* pcCity)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 8 * 60, 1);
 	pcTraffic = pSimulation->GetTraffic();
-	AssertTrue(pcTraffic->NumLanes() > 100);
-	AssertTrue(pcTraffic->NumJunctions() > 30);
+	AssertTrue(pcTraffic->GetNetwork()->NumLanes() > 100);
+	AssertTrue(pcTraffic->GetNetwork()->NumJunctions() > 30);
 
 	memset(aiWays, 0, sizeof(aiWays));
 	iOff = 0;
 	iRight = 0;
-	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
+	for (ui = 0; ui < pcTraffic->GetNetwork()->NumLanes(); ui++)
 	{
-		psLane = pcTraffic->GetLane(ui);
+		psLane = pcTraffic->GetNetwork()->GetLane(ui);
 		if (psLane->uiRoad != TR_Street)
 		{
 			continue;
@@ -122,9 +122,9 @@ void TestCityTrafficLanes(CCity* pcCity)
 
 	iStuck = 0;
 	iLights = 0;
-	for (ui = 0; ui < pcTraffic->NumJunctions(); ui++)
+	for (ui = 0; ui < pcTraffic->GetNetwork()->NumJunctions(); ui++)
 	{
-		psJunction = pcTraffic->GetJunction(ui);
+		psJunction = pcTraffic->GetNetwork()->GetJunction(ui);
 		iLights += psJunction->bLights ? 1 : 0;
 		x = 0;
 		for (iSide = 0; iSide < CS_Max; iSide++)
@@ -170,9 +170,9 @@ static void TestLeftTurns(CCity* pcCity)
 	iTurns = 0;
 	iOver = 0;
 	iFar = 0;
-	for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+	for (ui = 0; ui < cTraffic.GetNetwork()->NumJunctions(); ui++)
 	{
-		psJunction = cTraffic.GetJunction(ui);
+		psJunction = cTraffic.GetNetwork()->GetJunction(ui);
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			uiFrom = psJunction->aauiIn[iSide][0];
@@ -182,16 +182,16 @@ static void TestLeftTurns(CCity* pcCity)
 				continue;
 			}
 			iTurns++;
-			sLast = cTraffic.GetWayPlace(uiFrom, uiTo, 0, TEST_TURN_PLACES, &sHeading);
+			sLast = cTraffic.GetNetwork()->GetWayPlace(uiFrom, uiTo, 0, TEST_TURN_PLACES, &sHeading);
 			for (i = 0; i <= TEST_TURN_PLACES; i++)
 			{
-				sPlace = cTraffic.GetWayPlace(uiFrom, uiTo, i, TEST_TURN_PLACES, &sHeading);
+				sPlace = cTraffic.GetNetwork()->GetWayPlace(uiFrom, uiTo, i, TEST_TURN_PLACES, &sHeading);
 				iOver += (pcCity->GetLayout()->GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) > CG_Street) ? 1 : 0;
 				iFar = Greater(iFar, abs(sPlace.x - sLast.x) + abs(sPlace.y - sLast.y));
 				sLast = sPlace;
 			}
-			AssertInt(cTraffic.GetLane(uiTo)->sStart.x, sLast.x);
-			AssertInt(cTraffic.GetLane(uiTo)->sStart.y, sLast.y);
+			AssertInt(cTraffic.GetNetwork()->GetLane(uiTo)->sStart.x, sLast.x);
+			AssertInt(cTraffic.GetNetwork()->GetLane(uiTo)->sStart.y, sLast.y);
 		}
 	}
 	AssertTrue(iTurns > 50);
@@ -270,7 +270,7 @@ void TestCityTrafficDrive(CCity* pcCity)
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, TEST_TRAFFIC_PEOPLE, TRAFFIC_VEHICLES_MOST, 1, true);
 	StopDriving(&pSimulation);		//Those that turn off the roads are looked at by TestDriveWays.
 	pcTraffic = pSimulation->GetTraffic();
-	uiNum = pcTraffic->NumVehicles() - pcTraffic->NumTrips();		//Nobody's told any to go anywhere.
+	uiNum = pcTraffic->NumVehicles() - pcTraffic->GetTrips()->Num();		//Nobody's told any to go anywhere.
 	AssertTrue((uiNum > 200) && (uiNum < TRAFFIC_VEHICLES_MOST));
 
 	InitFilled(&aiStill, pcTraffic->NumVehicles(), 0);
@@ -306,12 +306,12 @@ void TestCityTrafficDrive(CCity* pcCity)
 			iOffRoad += ((psCell == NULL) || (psCell->uiGround <= CG_Street) || IsSlipLane(pcTraffic, psVehicle->uiLane) || IsSlipLane(pcTraffic, psVehicle->uiNext)) ? 0 : 1;
 			iTurned += (psVehicle->uiHeading % 3 != 0) ? 1 : 0;
 
-			iNose = psVehicle->iAlong + gasVehicleKinds[psVehicle->uiKind].iLength / 2 - pcTraffic->GetLane(psVehicle->uiLane)->iLength;
+			iNose = psVehicle->iAlong + gasVehicleKinds[psVehicle->uiKind].iLength / 2 - pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->iLength;
 			if (psVehicle->bLetIn && !psVehicle->bCrossing && (iNose >= 0) && (iNose < psVehicle->iSpeed))
 			{
 				iCrossed++;
-				psJunction = pcTraffic->GetJunction(pcTraffic->GetLane(psVehicle->uiLane)->uiTo);
-				eLight = pcTraffic->GetLight(psJunction, (ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide);
+				psJunction = pcTraffic->GetNetwork()->GetJunction(pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiTo);
+				eLight = pcTraffic->GetLights()->Get(psJunction, (ECitySide)pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiSide);
 				iAgainst += (eLight == TL_Red) ? 1 : 0;
 			}
 
@@ -399,15 +399,15 @@ static void TestLightsRound(CCity* pcCity, int32 iWay)
 	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
 	cTraffic.Init();
 	cTraffic.Make(pcCity, &cPaths, 1);
-	cTraffic.StoreBuses();		//It's a bus, and they have the lights changed for them.
-	AssertSize(1, cTraffic.NumVehicles() - cTraffic.NumTrips());
-	InitFilled(&aiTicks, cTraffic.NumJunctions() * 4, 0);
+	cTraffic.GetBuses()->StoreAll();		//It's a bus, and they have the lights changed for them.
+	AssertSize(1, cTraffic.NumVehicles() - cTraffic.GetTrips()->Num());
+	InitFilled(&aiTicks, cTraffic.GetNetwork()->NumJunctions() * 4, 0);
 	asWalks.Init();
 	for (sCell.y = 0; sCell.y < pcCity->GetLayout()->GetDepth(); sCell.y++)
 	{
 		for (sCell.x = 1; sCell.x < pcCity->GetLayout()->GetWidth(); sCell.x++)
 		{
-			if (cTraffic.IsOnCrossing(sCell) && !cTraffic.IsOnCrossing(SInt32Vec2(sCell.x - 1, sCell.y)))
+			if (cTraffic.GetNetwork()->IsOnCrossing(sCell) && !cTraffic.GetNetwork()->IsOnCrossing(SInt32Vec2(sCell.x - 1, sCell.y)))
 			{
 				asWalks.Add(&sCell);
 			}
@@ -420,14 +420,14 @@ static void TestLightsRound(CCity* pcCity, int32 iWay)
 	iBoth = 0;
 	for (iTick = -TEST_LIGHTS_ROUND; iTick < iRound; iTick++)
 	{
-		cTraffic.ClearPeople();
+		cTraffic.GetPeople()->Clear();
 		for (ui = 0; (iWay > 0) && (ui < asWalks.NumElements()); ui++)
 		{
 			sCell = *asWalks.Get(ui);
-			cTraffic.AskToWalk(sCell);
+			cTraffic.GetLights()->AskToWalk(sCell);
 			if (iWay == 2)
 			{
-				cTraffic.AddPerson(sCell, SInt32Vec2(sCell.x + 1, sCell.y));
+				cTraffic.GetPeople()->Add(sCell, SInt32Vec2(sCell.x + 1, sCell.y));
 			}
 		}
 		cTraffic.Tick();
@@ -435,11 +435,11 @@ static void TestLightsRound(CCity* pcCity, int32 iWay)
 		{
 			continue;		//Some of them began in the middle of it.
 		}
-		for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+		for (ui = 0; ui < cTraffic.GetNetwork()->NumJunctions(); ui++)
 		{
-			psJunction = cTraffic.GetJunction(ui);
-			aeLights[0] = cTraffic.GetLight(psJunction, psJunction->bMainAlongX ? CS_East : CS_South);
-			aeLights[1] = cTraffic.GetLight(psJunction, psJunction->bMainAlongX ? CS_South : CS_East);
+			psJunction = cTraffic.GetNetwork()->GetJunction(ui);
+			aeLights[0] = cTraffic.GetLights()->Get(psJunction, psJunction->bMainAlongX ? CS_East : CS_South);
+			aeLights[1] = cTraffic.GetLights()->Get(psJunction, psJunction->bMainAlongX ? CS_South : CS_East);
 			iBoth += (psJunction->bLights && (aeLights[0] != TL_Red) && (aeLights[1] != TL_Red)) ? 1 : 0;
 			for (i = 0; i < 2; i++)
 			{
@@ -450,16 +450,16 @@ static void TestLightsRound(CCity* pcCity, int32 iWay)
 		for (ui = 0; ui < asWalks.NumElements(); ui++)
 		{
 			sCell = *asWalks.Get(ui);
-			(*aiWalks.Get(ui)) += cTraffic.CanCross(SInt32Vec2(sCell.x - 1, sCell.y), sCell) ? 1 : 0;
+			(*aiWalks.Get(ui)) += cTraffic.GetPeople()->CanCross(SInt32Vec2(sCell.x - 1, sCell.y), sCell) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iBoth);
 
 	iWrong = 0;
 	iLit = 0;
-	for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+	for (ui = 0; ui < cTraffic.GetNetwork()->NumJunctions(); ui++)
 	{
-		psJunction = cTraffic.GetJunction(ui);
+		psJunction = cTraffic.GetNetwork()->GetJunction(ui);
 		if (psJunction->bLights)
 		{
 			iLit++;
@@ -528,7 +528,7 @@ void TestCityTrafficPassing(void)
 			if ((psVehicle->uiLine == CITY_NONE) && (psVehicle->uiTrip == CITY_NONE) && (psVehicle->uiLane != CITY_NONE))
 			{
 				aiPassing[i]++;
-				iOff += (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad == TR_Motorway) ? 0 : 1;
+				iOff += (pcTraffic->GetNetwork()->GetLane(psVehicle->uiLane)->uiRoad == TR_Motorway) ? 0 : 1;
 			}
 		}
 		pSimulation = NULL;
@@ -790,7 +790,7 @@ void TestVehiclePictures(CCity* pcCity)
 	//checked once at the end.
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(pcCity->GetGrid(), &cStore, 240, 200);
-	AssertSize(1, pSimulation->GetTraffic()->NumVehicles() - pSimulation->GetTraffic()->NumTrips());
+	AssertSize(1, pSimulation->GetTraffic()->NumVehicles() - pSimulation->GetTraffic()->GetTrips()->Num());
 	psVehicle = pSimulation->GetTraffic()->GetVehicle(0);
 	iTried = 0;
 	iWhole = 0;

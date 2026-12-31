@@ -340,7 +340,7 @@ void CDriveWays::AddKerbs(uint16 uiLane)
 	int32			i;
 	bool			bRoom;
 
-	psLane = mpcTraffic->GetLane(uiLane);
+	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
 	for (iAlong = DRIVE_ENDS; iAlong + DRIVE_ENDS <= psLane->iLength; iAlong += TRAFFIC_CELL)
 	{
@@ -381,9 +381,9 @@ void CDriveWays::FindFromRoads(void)
 	bool			bOurs;
 
 	masCells.ReInit();
-	for (ui = 0; ui < mpcTraffic->NumLanes(); ui++)
+	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
 	{
-		if ((mpcTraffic->GetLane(ui)->uiRoad == TR_Street) && (mpcTraffic->GetLane(ui)->uiLane == 0))
+		if ((mpcTraffic->GetNetwork()->GetLane(ui)->uiRoad == TR_Street) && (mpcTraffic->GetNetwork()->GetLane(ui)->uiLane == 0))
 		{
 			AddKerbs(ui);
 		}
@@ -433,9 +433,9 @@ bool CDriveWays::FindLaneBeside(SInt32Vec2 sPlace, ECitySide eToRoad, SDriveEnd*
 	int32			iAlong;
 	int32			iAside;
 
-	for (ui = 0; ui < mpcTraffic->NumLanes(); ui++)
+	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
 	{
-		psLane = mpcTraffic->GetLane(ui);
+		psLane = mpcTraffic->GetNetwork()->GetLane(ui);
 		if ((psLane->uiRoad != TR_Street) || (psLane->uiLane != 0) || (psLane->uiSide != GetSideBefore(eToRoad)))
 		{
 			continue;
@@ -513,7 +513,7 @@ bool CDriveWays::HasRoomToBack(SDriveEnd* psEnd)
 {
 	STrafficLane*	psLane;
 
-	psLane = mpcTraffic->GetLane(psEnd->uiLane);
+	psLane = mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane);
 	return (psLane->uiTo == CITY_NONE) || (psEnd->iAlong + DRIVE_LEAVES + DRIVE_STANDS <= psLane->iLength);
 }
 
@@ -790,7 +790,7 @@ bool CDriveWays::FindWayOut(uint16 uiPlace, SDriveWay* psDest)
 	psDest->iKerb = Greater(iRoad - sWalk.iPavement * TRAFFIC_CELL - TRAFFIC_CELL, 0);
 	psDest->iOver = iRoad + TRAFFIC_CELL;
 	psEnd = masEnds.Get(uiPlace);
-	psLane = mpcTraffic->GetLane(psEnd->uiLane);
+	psLane = mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
 	AddPoint(psDest, SInt32Vec2(psLane->sStart.x + sStep.x * psEnd->iAlong, psLane->sStart.y + sStep.y * psEnd->iAlong));
 	AddPoint(psDest, SInt32Vec2(psLane->sStart.x + sStep.x * (psEnd->iAlong + DRIVE_JOINS), psLane->sStart.y + sStep.y * (psEnd->iAlong + DRIVE_JOINS)));
@@ -826,7 +826,7 @@ bool CDriveWays::FindWayIn(uint16 uiPlace, SDriveWay* psDest)
 		return false;
 	}
 	memset(psDest, 0, sizeof(SDriveWay));
-	psLane = mpcTraffic->GetLane(psEnd->uiLane);
+	psLane = mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
 	iLane = psEnd->iAlong + (psEnd->bBacked ? DRIVE_LEAVES : -DRIVE_LEAVES);
 	AddPoint(psDest, SInt32Vec2(psLane->sStart.x + sStep.x * iLane, psLane->sStart.y + sStep.y * iLane));
@@ -943,7 +943,7 @@ void CDriveWays::GetSpot(SDriveWay* psWay, int32 iAlong, SInt32Vec2* psPlace, SI
 // About how long it takes along so much of a lane.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CDriveWays::GetLaneTicks(uint16 uiLane, int32 iFar) { return Greater(iFar, 0) / mpcTraffic->GetLaneSpeed(mpcTraffic->GetLane(uiLane)); }
+int32 CDriveWays::GetLaneTicks(uint16 uiLane, int32 iFar) { return Greater(iFar, 0) / mpcTraffic->GetNetwork()->GetLaneSpeed(mpcTraffic->GetNetwork()->GetLane(uiLane)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -953,7 +953,7 @@ int32 CDriveWays::GetLaneTicks(uint16 uiLane, int32 iFar) { return Greater(iFar,
 //////////////////////////////////////////////////////////////////////////
 void CDriveWays::TryLane(uint16 uiBefore, uint16 uiLane, int32 iTicks)
 {
-	iTicks += GetLaneTicks(uiLane, mpcTraffic->GetLane(uiLane)->iLength) + mpcTraffic->NumInLane(uiLane) * DRIVE_TICKS_QUEUE;
+	iTicks += GetLaneTicks(uiLane, mpcTraffic->GetNetwork()->GetLane(uiLane)->iLength) + mpcTraffic->NumInLane(uiLane) * DRIVE_TICKS_QUEUE;
 	if (iTicks < *maiTicks.Get(uiLane))
 	{
 		*maiTicks.Get(uiLane) = iTicks;
@@ -977,8 +977,8 @@ void CDriveWays::TryLanesAfter(uint16 uiLane, int32 iTicks)
 	int32				i;
 	bool				bOdd;
 
-	psLane = mpcTraffic->GetLane(uiLane);
-	psJunction = mpcTraffic->GetJunction(psLane->uiTo);
+	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
+	psJunction = mpcTraffic->GetNetwork()->GetJunction(psLane->uiTo);
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		iTurn = (iSide - psLane->uiSide + CS_Max) & (CS_Max - 1);
@@ -986,7 +986,7 @@ void CDriveWays::TryLanesAfter(uint16 uiLane, int32 iTicks)
 		for (i = 0; (i < TRAFFIC_LANES) && (iTurn != 2); i++)
 		{
 			uiNext = psJunction->aauiOut[iSide][i];
-			if ((uiNext != CITY_NONE) && (mpcTraffic->GetLane(uiNext)->uiRoad == TR_Street) && ((iTurn != 0) || (i == psLane->uiLane) || (psJunction->aauiOut[iSide][1] == CITY_NONE)))
+			if ((uiNext != CITY_NONE) && (mpcTraffic->GetNetwork()->GetLane(uiNext)->uiRoad == TR_Street) && ((iTurn != 0) || (i == psLane->uiLane) || (psJunction->aauiOut[iSide][1] == CITY_NONE)))
 			{
 				TryLane(uiLane, uiNext, iTicks + DRIVE_TICKS_JUNCTION + (bOdd ? DRIVE_TICKS_ODD : 0));
 			}
@@ -1007,11 +1007,11 @@ void CDriveWays::TryLanesBack(uint16 uiLane, int32 iTicks)
 	SInt32Vec2		sStep;
 	uint16			ui;
 
-	psLane = mpcTraffic->GetLane(uiLane);
+	psLane = mpcTraffic->GetNetwork()->GetLane(uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
-	for (ui = 0; ui < mpcTraffic->NumLanes(); ui++)
+	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
 	{
-		psBack = mpcTraffic->GetLane(ui);
+		psBack = mpcTraffic->GetNetwork()->GetLane(ui);
 		if ((psBack->uiRoad == TR_Street) && (psBack->uiFrom == CITY_NONE) && (psBack->uiSide == GetOppositeSide(psLane->uiSide)) &&
 			(abs(psBack->sStart.x - psLane->sStart.x - sStep.x * psLane->iLength) + abs(psBack->sStart.y - psLane->sStart.y - sStep.y * psLane->iLength) < DRIVE_ROAD_WIDE))
 		{
@@ -1046,9 +1046,9 @@ int32 CDriveWays::FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pa
 
 	//How long it is to the end of each lane.  It may have to come round again to the one that it's on.
 	maiTicks.ReInit();
-	maiTicks.AddNum(mpcTraffic->NumLanes());
+	maiTicks.AddNum(mpcTraffic->GetNetwork()->NumLanes());
 	mauiBefore.ReInit();
-	mauiBefore.AddNum(mpcTraffic->NumLanes());
+	mauiBefore.AddNum(mpcTraffic->GetNetwork()->NumLanes());
 	masCells.ReInit();
 	for (ui = 0; ui < maiTicks.NumElements(); ui++)
 	{
@@ -1058,10 +1058,10 @@ int32 CDriveWays::FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pa
 	masCells.AddNum(maiTicks.NumElements());
 	masCells.Zero();		//Whether each is done, in x.
 	uiBest = uiLane;
-	iTicks = GetLaneTicks(uiLane, mpcTraffic->GetLane(uiLane)->iLength - iAlong);
+	iTicks = GetLaneTicks(uiLane, mpcTraffic->GetNetwork()->GetLane(uiLane)->iLength - iAlong);
 	while (uiBest != CITY_NONE)
 	{
-		if (mpcTraffic->GetLane(uiBest)->uiTo != CITY_NONE)
+		if (mpcTraffic->GetNetwork()->GetLane(uiBest)->uiTo != CITY_NONE)
 		{
 			TryLanesAfter(uiBest, iTicks);
 		}
@@ -1111,7 +1111,7 @@ int32 CDriveWays::FindRoute(uint16 uiLane, int32 iAlong, uint16 uiTo, uint16* pa
 		pauiLanes[i] = ui;
 		ui = *mauiBefore.Get(ui);
 	}
-	return iTicks - GetLaneTicks(psEnd->uiLane, mpcTraffic->GetLane(psEnd->uiLane)->iLength - psEnd->iAlong);
+	return iTicks - GetLaneTicks(psEnd->uiLane, mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->iLength - psEnd->iAlong);
 }
 
 

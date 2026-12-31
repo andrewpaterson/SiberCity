@@ -350,7 +350,7 @@ static void TestLivedIn(CCity* pcCity)
 	for (i = 0; i < (int32)pSimulation->GetTraffic()->NumVehicles(); i++)
 	{
 		uiLane = pSimulation->GetTraffic()->GetVehicle(i)->uiLane;
-		uiVehicles += ((uiLane != CITY_NONE) && (pSimulation->GetTraffic()->GetLane(uiLane)->uiRoad == TR_Street)) ? 1 : 0;
+		uiVehicles += ((uiLane != CITY_NONE) && (pSimulation->GetTraffic()->GetNetwork()->GetLane(uiLane)->uiRoad == TR_Street)) ? 1 : 0;
 	}
 	uiOnRoads = 0;
 	for (i = 0; i < (int32)pcCity->GetRoads()->NumEdges(); i++)

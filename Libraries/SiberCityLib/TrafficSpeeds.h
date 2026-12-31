@@ -31,6 +31,16 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WEAVE_BACK_BY			(3 * TRAFFIC_CELL)	//How far before where it's going to a scooter waits until it's in the middle of its lane again.
 #define WEAVE_STOP_SHORT		80		//And how much more it is before a crossing, as what turns right beside it comes nearer.
 #define WEAVE_WAITS_MOST		160		//Ticks that it waits there for a gap, before it drives round.
+#define TRAFFIC_MAIN_SPEED		160		//A tick, of 20 a second: 11 m a second, and 8, and 3.5 round a corner.
+#define TRAFFIC_TURN_SPEED		52
+#define LIGHTS_MAIN				320		//Ticks: green for the larger road, for the other, and for neither after each.
+#define LIGHTS_OTHER			160
+#define LIGHTS_BOTH				(LIGHTS_MAIN + LIGHTS_OTHER)
+#define LIGHTS_CLEAR			50
+#define LIGHTS_WALK				60		//Then all vehicles stop, if somebody wants to cross: how long people may start to, and how long they have at most to finish.
+#define LIGHTS_WALK_CLEAR		180
+#define LIGHTS_ROUND			(LIGHTS_BOTH + 2 * LIGHTS_CLEAR + LIGHTS_WALK + LIGHTS_WALK_CLEAR)
+#define SLIP_LANE				(SLIP_LENGTH + SLIP_MERGE)	//Game cells that are driven along,
 #define TRAFFIC_FAR_OFF			0x100000	//What's further off than this makes no difference to how fast it goes.
 
 

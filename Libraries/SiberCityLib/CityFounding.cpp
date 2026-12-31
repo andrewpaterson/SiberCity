@@ -1562,7 +1562,7 @@ bool CCityFounding::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate
 	int32			iBest;
 
 	pcVehicles = mpcPeople->GetVehicles();
-	pcWays = msParts.pcTraffic->GetDriveWays();
+	pcWays = msParts.pcTraffic->GetTrips()->GetDriveWays();
 	iBest = -1;
 	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
@@ -1875,7 +1875,7 @@ void CCityFounding::AddTaxis(void)
 	size						uiWanted;
 	size						uiAt;
 
-	if ((msParts.pcTraffic == NULL) || (msParts.pcTraffic->NumTrips() == 0) || (msParts.pcHomes->NumAreas() == msParts.pcHomes->NumDwellings()))
+	if ((msParts.pcTraffic == NULL) || (msParts.pcTraffic->GetTrips()->Num() == 0) || (msParts.pcHomes->NumAreas() == msParts.pcHomes->NumDwellings()))
 	{
 		return;
 	}

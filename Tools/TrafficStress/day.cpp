@@ -41,7 +41,7 @@ int main(int argc, char** argv)
 	CCityTraffic* t=s->GetTraffic(); long n[3]={0},st[3]={0},far[3]={0},past=0,touch=0,urg=0,urgfar=0; int longest[3]={0}; std::vector<int> still(t->NumVehicles(),0); int starts=0; std::vector<int> was(t->NumVehicles(),0);
 	int ticks=atoi(argv[3])*60*TICKS_IN_MINUTE;
 	for (int k=0;k<ticks;k++) { s->Tick(); if (k<200) continue; touch+=CountTouching(t);
-		for (size i=0;i<t->NumVehicles();i++) { SCityVehicle* v=t->GetVehicle(i); if (v->uiLane==CITY_NONE||v->bOffRoad||t->IsStanding(v)||t->GetLane(v->uiLane)->uiRoad!=TR_Street) { still[i]=0; was[i]=0; continue; }
+		for (size i=0;i<t->NumVehicles();i++) { SCityVehicle* v=t->GetVehicle(i); if (v->uiLane==CITY_NONE||v->bOffRoad||t->GetTrips()->IsStanding(v)||t->GetNetwork()->GetLane(v->uiLane)->uiRoad!=TR_Street) { still[i]=0; was[i]=0; continue; }
 			int c=v->uiKind==VK_Scooter?0:(v->uiKind==VK_Bus?2:1); if (t->IsUrgent(v)) { urg++; urgfar+=v->iSpeed; continue; }
 			n[c]++; st[c]+=v->iSpeed==0; far[c]+=v->iSpeed; still[i]=v->iSpeed==0?still[i]+1:0; if (still[i]>longest[c]) longest[c]=still[i]; past+=WV(v)==1; if (WV(v)==1&&was[i]!=1) starts++; was[i]=WV(v); } }
 	double q=20/292.57*3.6; auto sp=[&](int c){ return n[c]?far[c]*q/n[c]:0; };

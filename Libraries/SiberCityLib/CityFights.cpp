@@ -533,7 +533,7 @@ void CCityFights::PassRoad(SCityFight* psFight)
 	if (!bIn)
 	{
 		sKerb.Init(psFight->sMiddle.x + sStep.x * 2 * FIGHT_HALF, psFight->sMiddle.y + sStep.y * 2 * FIGHT_HALF);
-		if (IsInRoad(sKerb) && (mpcTraffic->GetTicksUntilBy(sKerb, ROAD_CLEAR, &uiKind) < ROAD_CLEAR))
+		if (IsInRoad(sKerb) && (mpcTraffic->GetPeople()->GetTicksUntilBy(sKerb, ROAD_CLEAR, &uiKind) < ROAD_CLEAR))
 		{
 			WaitAtKerb(psFight);
 			return;

@@ -222,7 +222,7 @@ bool CStandingPlaces::CanStand(SPlace sPlace)
 	sCell = GetPlaceCell(sPlace);
 	return (GetPlaceStorey(sPlace) == 0) && mpcPaths->IsWalkable(sCell.x, sCell.y) && !IsOnCrossing(sPlace) && mpcPaths->CanStand(GetPlaceFine(sPlace));
 }
-bool CStandingPlaces::IsOnCrossing(SPlace sPlace) { return (GetPlaceStorey(sPlace) == 0) && (mpcWays->GetRoomAt(sPlace) == CITY_NONE) && (mpcTraffic != NULL) && mpcTraffic->IsOnCrossing(GetPlaceCell(sPlace)); }
+bool CStandingPlaces::IsOnCrossing(SPlace sPlace) { return (GetPlaceStorey(sPlace) == 0) && (mpcWays->GetRoomAt(sPlace) == CITY_NONE) && (mpcTraffic != NULL) && mpcTraffic->GetNetwork()->IsOnCrossing(GetPlaceCell(sPlace)); }
 
 
 //////////////////////////////////////////////////////////////////////////

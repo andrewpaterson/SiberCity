@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMaker.h"
 #include "CitySides.h"
 #include "CityTraffic.h"
+#include "TrafficWeaving.h"
 #include "TrafficSpeeds.h"
 #include "CityUnits.h"
 
@@ -51,22 +52,46 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficWeaving::Init(CCityTraffic* pcTraffic)
+{
+	mpcTraffic = pcTraffic;
+	mpcNetwork = pcTraffic->GetNetwork();
+	mauiWeaving.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficWeaving::Kill(void)
+{
+	mauiWeaving.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Before anybody goes on: who is beside a line.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::FindWeaving(void)
+void CTrafficWeaving::FindAll(void)
 {
 	SCityVehicle*	psVehicle;
 	size			ui;
 	uint16			uiVehicle;
 
 	mauiWeaving.ReInit();
-	for (ui = 0; ui < masTrips.NumElements(); ui++)
+	for (ui = 0; ui < mpcTraffic->GetTrips()->Num(); ui++)
 	{
-		psVehicle = masVehicles.Get(muiFirstTrip + ui);
-		if ((psVehicle->uiWeaves != PW_None) && (masTrips.Get(ui)->uiState == TS_OnRoad) && (psVehicle->uiLane != CITY_NONE))
+		psVehicle = mpcTraffic->GetTrips()->GetDriven(ui);
+		if ((psVehicle->uiWeaves != PW_None) && (mpcTraffic->GetTrips()->GetOf(psVehicle)->uiState == TS_OnRoad) && (psVehicle->uiLane != CITY_NONE))
 		{
-			uiVehicle = GetIndex(psVehicle);
+			uiVehicle = mpcTraffic->GetIndex(psVehicle);
 			mauiWeaving.Add(&uiVehicle);
 		}
 	}
@@ -78,7 +103,7 @@ void CCityTraffic::FindWeaving(void)
 // How many go past the line of a lane.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityTraffic::GetWeavingIn(uint16 uiLane)
+int32 CTrafficWeaving::NumIn(uint16 uiLane)
 {
 	SCityVehicle*	psVehicle;
 	size			ui;
@@ -87,7 +112,7 @@ int32 CCityTraffic::GetWeavingIn(uint16 uiLane)
 	iWeaving = 0;
 	for (ui = 0; ui < mauiWeaving.NumElements(); ui++)
 	{
-		psVehicle = masVehicles.Get(*mauiWeaving.Get(ui));
+		psVehicle = mpcTraffic->GetVehicle(*mauiWeaving.Get(ui));
 		iWeaving += ((psVehicle->uiWeaves == PW_Past) && (psVehicle->uiLane == uiLane)) ? 1 : 0;
 	}
 	return iWeaving;
@@ -99,7 +124,7 @@ int32 CCityTraffic::GetWeavingIn(uint16 uiLane)
 // What a vehicle covers, as it points now, along the lane that another is in.  False if it's on a road over or under that one's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside, SLaneExtent* psDest)
+bool CTrafficWeaving::GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside, SLaneExtent* psDest)
 {
 	static const int32	aiCosines[] = {1000, 866, 500, 0, 500, 866};
 
@@ -115,7 +140,7 @@ bool CCityTraffic::GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside, SL
 	int32				iWide;
 
 	psKind = &gasVehicleKinds[psVehicle->uiKind];
-	psLane = masLanes.Get(psBeside->uiLane);
+	psLane = mpcNetwork->GetLane(psBeside->uiLane);
 	sStep = GetSideStep((ECitySide)psLane->uiSide);
 	x = psVehicle->sPlace.x - psLane->sStart.x;
 	y = psVehicle->sPlace.y - psLane->sStart.y;
@@ -137,7 +162,7 @@ bool CCityTraffic::GetExtent(SCityVehicle* psVehicle, SCityVehicle* psBeside, SL
 // How far it can go beside the line, with what it covers from where it is over to iTo kept clear.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityTraffic::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
+int32 CTrafficWeaving::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 {
 	STrafficLane*	psLane;
 	SCityVehicle*	psOther;
@@ -146,15 +171,15 @@ int32 CCityTraffic::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 	size			ui;
 	int32			iRoom;
 
-	psLane = masLanes.Get(psVehicle->uiLane);
+	psLane = mpcNetwork->GetLane(psVehicle->uiLane);
 	GetExtent(psVehicle, psVehicle, &sOwn);
 	sOwn.iRight += Lesser(iTo - psVehicle->iAside, 0) - WEAVE_CLEAR;
 	sOwn.iLeft += WEAVE_CLEAR;
 	iRoom = INT32_MAX;
-	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
 	{
-		psOther = masVehicles.Get(ui);
-		if ((psOther == psVehicle) || !IsAbout(psOther) || (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) > WEAVE_LOOK) || (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) > WEAVE_LOOK))
+		psOther = mpcTraffic->GetVehicle(ui);
+		if ((psOther == psVehicle) || !mpcTraffic->IsAbout(psOther) || (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) > WEAVE_LOOK) || (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) > WEAVE_LOOK))
 		{
 			continue;
 		}
@@ -162,7 +187,7 @@ int32 CCityTraffic::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 		{
 			continue;
 		}
-		if (IsBus(psOther) && !psOther->bMakesWay && (psOther->uiLane == psVehicle->uiLane) && IsTurning(psOther) && (psOther->bCrossing || (psLane->iLength - psOther->iAlong < WEAVE_BUS)) && (sOther.iBack >= sOwn.iFront))
+		if (mpcTraffic->IsBus(psOther) && !psOther->bMakesWay && (psOther->uiLane == psVehicle->uiLane) && mpcTraffic->IsTurning(psOther) && (psOther->bCrossing || (psLane->iLength - psOther->iAlong < WEAVE_BUS)) && (sOther.iBack >= sOwn.iFront))
 		{
 			sOther.iRight = Lesser(sOther.iRight, sOwn.iRight);		//Its tail's to swing out.
 		}
@@ -181,7 +206,7 @@ int32 CCityTraffic::GetRoomBeside(SCityVehicle* psVehicle, int32 iTo)
 // With as many each way one that's there already goes before one that would begin.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::IsWeavingTowards(SCityVehicle* psVehicle, bool bStarts)
+bool CTrafficWeaving::IsTowards(SCityVehicle* psVehicle, bool bStarts)
 {
 	STrafficLane*	psLane;
 	SCityVehicle*	psOther;
@@ -191,18 +216,18 @@ bool CCityTraffic::IsWeavingTowards(SCityVehicle* psVehicle, bool bStarts)
 	int32			iGoing;
 	int32			iComing;
 
-	psLane = masLanes.Get(psVehicle->uiLane);
+	psLane = mpcNetwork->GetLane(psVehicle->uiLane);
 	GetExtent(psVehicle, psVehicle, &sOwn);
-	iGoing = GetWeavingIn(psVehicle->uiLane);
+	iGoing = NumIn(psVehicle->uiLane);
 	for (ui = 0; ui < mauiWeaving.NumElements(); ui++)
 	{
-		psOther = masVehicles.Get(*mauiWeaving.Get(ui));
-		if ((psOther->uiWeaves != PW_Past) || (masLanes.Get(psOther->uiLane)->uiSide != (uint8)GetOppositeSide(psLane->uiSide)) || !GetExtent(psOther, psVehicle, &sOther) ||
+		psOther = mpcTraffic->GetVehicle(*mauiWeaving.Get(ui));
+		if ((psOther->uiWeaves != PW_Past) || (mpcNetwork->GetLane(psOther->uiLane)->uiSide != (uint8)GetOppositeSide(psLane->uiSide)) || !GetExtent(psOther, psVehicle, &sOther) ||
 			(sOther.iFront < sOwn.iBack) || (sOther.iBack - sOwn.iFront > WEAVE_LOOK) || (sOther.iLeft < -2 * TRAFFIC_CELL) || (sOther.iRight > 0))
 		{
 			continue;
 		}
-		iComing = GetWeavingIn(psOther->uiLane);
+		iComing = NumIn(psOther->uiLane);
 		if (bStarts ? (iComing > iGoing) : ((iComing > iGoing) || ((iComing == iGoing) && (psOther < psVehicle))))
 		{
 			return true;
@@ -217,11 +242,11 @@ bool CCityTraffic::IsWeavingTowards(SCityVehicle* psVehicle, bool bStarts)
 // Whoever in a lane's line is next before that place.  CITY_NONE for nobody.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityTraffic::GetFirstBefore(uint16 uiLane, int32 iAlong)
+uint16 CTrafficWeaving::GetFirstBefore(uint16 uiLane, int32 iAlong)
 {
 	uint16	ui;
 
-	for (ui = masLanes.Get(uiLane)->uiLast; (ui != CITY_NONE) && (masVehicles.Get(ui)->iAlong < iAlong); ui = masVehicles.Get(ui)->uiAhead)
+	for (ui = mpcNetwork->GetLane(uiLane)->uiLast; (ui != CITY_NONE) && (mpcTraffic->GetVehicle(ui)->iAlong < iAlong); ui = mpcTraffic->GetVehicle(ui)->uiAhead)
 	{
 	}
 	return ui;
@@ -233,7 +258,7 @@ uint16 CCityTraffic::GetFirstBefore(uint16 uiLane, int32 iAlong)
 // Whether a scooter leaves its lane's line, to go past what's before it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::CanWeave(SCityVehicle* psVehicle)
+bool CTrafficWeaving::CanWeave(SCityVehicle* psVehicle)
 {
 	STrafficLane*	psLane;
 	SCityVehicle*	psOther;
@@ -246,30 +271,30 @@ bool CCityTraffic::CanWeave(SCityVehicle* psVehicle)
 	{
 		return false;
 	}
-	psLane = masLanes.Get(psVehicle->uiLane);
-	psOther = masVehicles.Get(psVehicle->uiAhead);
+	psLane = mpcNetwork->GetLane(psVehicle->uiLane);
+	psOther = mpcTraffic->GetVehicle(psVehicle->uiAhead);
 	if ((psLane->uiRoad != TR_Street) || (psLane->uiKind != CG_Arterial) || (psLane->uiTo == CITY_NONE) || (psVehicle->iAlong < WEAVE_FROM) || (psLane->iLength - psVehicle->iAlong < WEAVE_TO) ||
-		(psOther->iSpeed > WEAVE_SLOW) || (psOther->iAlong - psVehicle->iAlong > WEAVE_NEAR) || IsUrgent(psOther) || IsStanding(psOther))
+		(psOther->iSpeed > WEAVE_SLOW) || (psOther->iAlong - psVehicle->iAlong > WEAVE_NEAR) || mpcTraffic->IsUrgent(psOther) || mpcTraffic->GetTrips()->IsStanding(psOther))
 	{
 		return false;
 	}
-	if (IsOnLastLane(psVehicle) && (GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - psVehicle->iAlong < 2 * WEAVE_BEFORE_THERE))
+	if (mpcTraffic->GetTrips()->IsOnLastLane(psVehicle) && (mpcTraffic->GetTrips()->GetStop(psVehicle, mpcTraffic->GetTrips()->GetOf(psVehicle)) - psVehicle->iAlong < 2 * WEAVE_BEFORE_THERE))
 	{
 		return false;
 	}
 
 	//Nobody's beside it, or comes up there.
 	GetExtent(psVehicle, psVehicle, &sOwn);
-	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
 	{
-		psOther = masVehicles.Get(ui);
-		if ((psOther != psVehicle) && IsAbout(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_LOOK) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_LOOK) && GetExtent(psOther, psVehicle, &sOther) &&
+		psOther = mpcTraffic->GetVehicle(ui);
+		if ((psOther != psVehicle) && mpcTraffic->IsAbout(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_LOOK) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_LOOK) && GetExtent(psOther, psVehicle, &sOther) &&
 			(sOther.iFront > sOwn.iBack - WEAVE_BEHIND) && (sOther.iBack < sOwn.iFront + TRAFFIC_CELL) && (sOther.iLeft > sOwn.iRight - WEAVE_ASIDE - WEAVE_CLEAR) && (sOther.iRight < sOwn.iRight - WEAVE_ASIDE / 2))
 		{
 			return false;
 		}
 	}
-	return !IsWeavingTowards(psVehicle, true);
+	return !IsTowards(psVehicle, true);
 }
 
 
@@ -278,13 +303,13 @@ bool CCityTraffic::CanWeave(SCityVehicle* psVehicle)
 // Out of the line.  Whoever was behind it closes up, and it looks out for itself until it's back.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::StartWeaving(SCityVehicle* psVehicle)
+void CTrafficWeaving::Start(SCityVehicle* psVehicle)
 {
 	uint16	uiVehicle;
 
-	RemoveVehicle(psVehicle);
+	mpcTraffic->RemoveVehicle(psVehicle);
 	psVehicle->uiWeaves = PW_Past;
-	uiVehicle = GetIndex(psVehicle);
+	uiVehicle = mpcTraffic->GetIndex(psVehicle);
 	mauiWeaving.Add(&uiVehicle);
 }
 
@@ -294,7 +319,7 @@ void CCityTraffic::StartWeaving(SCityVehicle* psVehicle)
 // A tick of going past them: to the first of those that stand at a junction, or as far as there's a gap, or they go as fast.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::Weave(SCityVehicle* psVehicle)
+void CTrafficWeaving::Weave(SCityVehicle* psVehicle)
 {
 	STrafficLane*	psLane;
 	SCityVehicle*	psBefore;
@@ -305,25 +330,25 @@ void CCityTraffic::Weave(SCityVehicle* psVehicle)
 	bool			bYields;
 	bool			bBack;
 
-	psLane = masLanes.Get(psVehicle->uiLane);
+	psLane = mpcNetwork->GetLane(psVehicle->uiLane);
 	uiBefore = GetFirstBefore(psVehicle->uiLane, psVehicle->iAlong);
-	psBefore = (uiBefore != CITY_NONE) ? masVehicles.Get(uiBefore) : NULL;
+	psBefore = (uiBefore != CITY_NONE) ? mpcTraffic->GetVehicle(uiBefore) : NULL;
 	iRoom = psLane->iLength - psVehicle->iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 - TRAFFIC_STOP_GAP - WEAVE_STOP_SHORT;
-	iRoom = IsOnLastLane(psVehicle) ? Lesser(iRoom, GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - WEAVE_BEFORE_THERE - psVehicle->iAlong) : iRoom;
-	bYields = IsWeavingTowards(psVehicle, false);
+	iRoom = mpcTraffic->GetTrips()->IsOnLastLane(psVehicle) ? Lesser(iRoom, mpcTraffic->GetTrips()->GetStop(psVehicle, mpcTraffic->GetTrips()->GetOf(psVehicle)) - WEAVE_BEFORE_THERE - psVehicle->iAlong) : iRoom;
+	bYields = IsTowards(psVehicle, false);
 	bBack = bYields || (psBefore == NULL) || (psBefore->iAlong - psVehicle->iAlong > WEAVE_AFTER) || (psBefore->iSpeed > WEAVE_FAST) || (iRoom < TRAFFIC_CELL);
 	if (bBack && ComeBackIntoLine(psVehicle))
 	{
-		Drive(psVehicle);
+		mpcTraffic->Drive(psVehicle);
 		return;
 	}
 	iRoom = Lesser(iRoom, GetRoomBeside(psVehicle, -WEAVE_ASIDE));
-	iRoom = Greater(masInRoad.IsEmpty() ? iRoom : Lesser(iRoom, GetRoomToPeople(psVehicle)), 0);
+	iRoom = Greater(mpcTraffic->GetPeople()->IsAnybodyInRoad() ? Lesser(iRoom, mpcTraffic->GetPeople()->GetRoomTo(psVehicle)) : iRoom, 0);
 	iMost = (psBefore != NULL) ? Greater(WEAVE_SPEED, psBefore->iSpeed + WEAVE_FASTER) : WEAVE_SPEED;
 	iMost = (bBack && (psBefore != NULL)) ? Lesser(iMost, Greater(psBefore->iSpeed * 3 / 4, WEAVE_MEETS)) : iMost;
 	iMost = bYields ? Greater(psVehicle->iSpeed - TRAFFIC_BRAKE, 0) : iMost;
-	iMost = Lesser(Lesser(iMost, GetLaneSpeed(psLane)), GetSpeedFor(0, iRoom));
-	iSpeed = Lesser(Lesser(psVehicle->iSpeed + GetQuicken(psVehicle), Greater(iMost, psVehicle->iSpeed - TRAFFIC_BRAKE)), iRoom);
+	iMost = Lesser(Lesser(iMost, mpcNetwork->GetLaneSpeed(psLane)), GetSpeedFor(0, iRoom));
+	iSpeed = Lesser(Lesser(psVehicle->iSpeed + mpcTraffic->GetQuicken(psVehicle), Greater(iMost, psVehicle->iSpeed - TRAFFIC_BRAKE)), iRoom);
 	psVehicle->bSlows = iSpeed < psVehicle->iSpeed;
 	psVehicle->iSpeed = iSpeed;
 	psVehicle->iAlong += iSpeed;
@@ -336,7 +361,7 @@ void CCityTraffic::Weave(SCityVehicle* psVehicle)
 // Into the line where it is, if whoever's behind it there stands, or has room to slow down.  It's still to one side of it.  False if it can't now.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::ComeBackIntoLine(SCityVehicle* psVehicle)
+bool CTrafficWeaving::ComeBackIntoLine(SCityVehicle* psVehicle)
 {
 	SCityVehicle*	psOther;
 	uint16			uiBefore;
@@ -348,26 +373,26 @@ bool CCityTraffic::ComeBackIntoLine(SCityVehicle* psVehicle)
 
 	iWaited = 0;
 	iAlong = psVehicle->iAlong;
-	iFrom = masLanes.Get(psVehicle->uiLane)->iLength - iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 - TRAFFIC_STOP_GAP - WEAVE_STOP_SHORT;
+	iFrom = mpcNetwork->GetLane(psVehicle->uiLane)->iLength - iAlong - gasVehicleKinds[psVehicle->uiKind].iLength / 2 - TRAFFIC_STOP_GAP - WEAVE_STOP_SHORT;
 	iFrom = ((iFrom <= 0) && (psVehicle->iSpeed == 0)) ? iAlong + WEAVE_STOP_SHORT + 1 : iAlong;		//It stops short of whoever stands at the crossing, but is as far as it can go.
 	uiBefore = GetFirstBefore(psVehicle->uiLane, iFrom);
-	uiBehind = (uiBefore != CITY_NONE) ? masVehicles.Get(uiBefore)->uiBehind : masLanes.Get(psVehicle->uiLane)->uiFirst;
+	uiBehind = (uiBefore != CITY_NONE) ? mpcTraffic->GetVehicle(uiBefore)->uiBehind : mpcNetwork->GetLane(psVehicle->uiLane)->uiFirst;
 	if ((uiBefore != CITY_NONE) && (psVehicle->iSpeed > TRAFFIC_BRAKE))
 	{
-		psOther = masVehicles.Get(uiBefore);
-		if (GetGap(psVehicle->uiKind, psOther->uiKind, GetTail(psOther) - psVehicle->iAlong) - GetGapMore(GetIndex(psVehicle)) < GetBrakingFar(psVehicle->iSpeed))
+		psOther = mpcTraffic->GetVehicle(uiBefore);
+		if (GetGap(psVehicle->uiKind, psOther->uiKind, mpcTraffic->GetTrips()->GetTail(psOther) - psVehicle->iAlong) - GetGapMore(mpcTraffic->GetIndex(psVehicle)) < GetBrakingFar(psVehicle->iSpeed))
 		{
 			return false;
 		}
 	}
 	if (uiBehind != CITY_NONE)
 	{
-		psOther = masVehicles.Get(uiBehind);
+		psOther = mpcTraffic->GetVehicle(uiBehind);
 		iGap = GetGap(psVehicle->uiKind, psOther->uiKind, psVehicle->iAlong - psOther->iAlong) - TRAFFIC_GAP_MORE;
 		iGap -= Greater(psOther->iSpeed * psOther->iSpeed - psVehicle->iSpeed * psVehicle->iSpeed, 0) / (2 * TRAFFIC_BRAKE);
 		if (iGap < 0)
 		{
-			if ((psOther->iSpeed != 0) || (!psOther->bMakesWay && !IsBus(psOther) && (psOther->uiKind != VK_Scooter) && !IsOnLastLane(psOther) && (psOther->uiLetBefore >= WEAVE_GO_FIRST)))
+			if ((psOther->iSpeed != 0) || (!psOther->bMakesWay && !mpcTraffic->IsBus(psOther) && (psOther->uiKind != VK_Scooter) && !mpcTraffic->GetTrips()->IsOnLastLane(psOther) && (psOther->uiLetBefore >= WEAVE_GO_FIRST)))
 			{
 				return false;
 			}
@@ -375,7 +400,7 @@ bool CCityTraffic::ComeBackIntoLine(SCityVehicle* psVehicle)
 			iWaited = psOther->iWaited;		//It's that one's turn at the junction that it takes.
 		}
 	}
-	InsertVehicle(psVehicle, psVehicle->uiLane, iFrom);
+	mpcTraffic->InsertVehicle(psVehicle, psVehicle->uiLane, iFrom);
 	psVehicle->iAlong = iAlong;
 	psVehicle->iWaited = iWaited;
 	psVehicle->uiWeaves = PW_Back;
@@ -388,7 +413,7 @@ bool CCityTraffic::ComeBackIntoLine(SCityVehicle* psVehicle)
 // Whether anything's between it and the middle of its lane still, or by the kerb beside that.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::IsBesideLine(SCityVehicle* psVehicle)
+bool CTrafficWeaving::IsBesideLine(SCityVehicle* psVehicle)
 {
 	SCityVehicle*	psOther;
 	SLaneExtent		sOwn;
@@ -396,10 +421,10 @@ bool CCityTraffic::IsBesideLine(SCityVehicle* psVehicle)
 	size			ui;
 
 	GetExtent(psVehicle, psVehicle, &sOwn);
-	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
 	{
-		psOther = masVehicles.Get(ui);
-		if ((psOther != psVehicle) && IsAbout(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_LOOK) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_LOOK) && GetExtent(psOther, psVehicle, &sOther) &&
+		psOther = mpcTraffic->GetVehicle(ui);
+		if ((psOther != psVehicle) && mpcTraffic->IsAbout(psOther) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_LOOK) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_LOOK) && GetExtent(psOther, psVehicle, &sOther) &&
 			(sOther.iFront > sOwn.iBack - WEAVE_BEFORE) && (sOther.iBack < sOwn.iFront + WEAVE_BEFORE + psVehicle->iSpeed) && (sOther.iLeft > sOwn.iLeft) && (sOther.iRight < TRAFFIC_CELL))
 		{
 			return true;
@@ -414,13 +439,13 @@ bool CCityTraffic::IsBesideLine(SCityVehicle* psVehicle)
 // Nearer to the middle of its lane, once nothing's beside it there.  It only does as it stands if it has to be there before it can go on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::GetBackInLine(SCityVehicle* psVehicle)
+void CTrafficWeaving::GetBackInLine(SCityVehicle* psVehicle)
 {
 	if (IsBesideLine(psVehicle))
 	{
 		return;
 	}
-	psVehicle->iAside = Lesser(psVehicle->iAside + Greater(psVehicle->iSpeed * 2 / 3, IsOnLastLane(psVehicle) ? WEAVE_SLIDE : 0), 0);
+	psVehicle->iAside = Lesser(psVehicle->iAside + Greater(psVehicle->iSpeed * 2 / 3, mpcTraffic->GetTrips()->IsOnLastLane(psVehicle) ? WEAVE_SLIDE : 0), 0);
 	psVehicle->uiWeaves = (uint8)((psVehicle->iAside == 0) ? PW_None : PW_Back);
 }
 
@@ -430,7 +455,7 @@ void CCityTraffic::GetBackInLine(SCityVehicle* psVehicle)
 // Whether one that would go farther to the right, as to get by somebody who makes way, has a scooter there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::IsByWeaving(SCityVehicle* psVehicle, int32 iAside)
+bool CTrafficWeaving::IsBy(SCityVehicle* psVehicle, int32 iAside)
 {
 	SCityVehicle*	psOther;
 	SLaneExtent		sOwn;
@@ -444,7 +469,7 @@ bool CCityTraffic::IsByWeaving(SCityVehicle* psVehicle, int32 iAside)
 	GetExtent(psVehicle, psVehicle, &sOwn);
 	for (ui = 0; ui < mauiWeaving.NumElements(); ui++)
 	{
-		psOther = masVehicles.Get(*mauiWeaving.Get(ui));
+		psOther = mpcTraffic->GetVehicle(*mauiWeaving.Get(ui));
 		if ((psOther != psVehicle) && GetExtent(psOther, psVehicle, &sOther) && (sOther.iFront > sOwn.iBack - WEAVE_CLEAR) && (sOther.iBack < sOwn.iFront + WEAVE_BEFORE + GetBrakingFar(psVehicle->iSpeed)) &&
 			(sOther.iRight < sOwn.iRight) && (sOther.iLeft > sOwn.iRight + iAside - psVehicle->iAside - WEAVE_CLEAR))
 		{
@@ -460,7 +485,7 @@ bool CCityTraffic::IsByWeaving(SCityVehicle* psVehicle, int32 iAside)
 // How far one that's to the right of its lane, or goes there, can go before it's by a scooter.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityTraffic::GetRoomToWeaving(SCityVehicle* psVehicle, int32 iAside)
+int32 CTrafficWeaving::GetRoomTo(SCityVehicle* psVehicle, int32 iAside)
 {
 	SCityVehicle*	psOther;
 	SLaneExtent		sOwn;
@@ -477,7 +502,7 @@ int32 CCityTraffic::GetRoomToWeaving(SCityVehicle* psVehicle, int32 iAside)
 	sOwn.iRight += Lesser(iAside - psVehicle->iAside, 0) - WEAVE_CLEAR;
 	for (ui = 0; ui < mauiWeaving.NumElements(); ui++)
 	{
-		psOther = masVehicles.Get(*mauiWeaving.Get(ui));
+		psOther = mpcTraffic->GetVehicle(*mauiWeaving.Get(ui));
 		if ((psOther != psVehicle) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < WEAVE_SEEN) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < WEAVE_SEEN) && GetExtent(psOther, psVehicle, &sOther) && (sOther.iBack + sOther.iFront > sOwn.iBack + sOwn.iFront) && (sOther.iRight < sOwn.iLeft) && (sOther.iLeft > sOwn.iRight))
 		{
 			iRoom = Lesser(iRoom, sOther.iBack - sOwn.iFront - WEAVE_STOP);
@@ -485,4 +510,12 @@ int32 CCityTraffic::GetRoomToWeaving(SCityVehicle* psVehicle, int32 iAside)
 	}
 	return iRoom;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anybody goes past a line.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficWeaving::IsAny(void) { return !mauiWeaving.IsEmpty(); }
 

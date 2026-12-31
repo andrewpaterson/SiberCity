@@ -58,7 +58,7 @@ static void TestShifts(CCitySimulation* pcSimulation)
 	size						ui;
 	size						uiChange;
 
-	pcRounds = pcSimulation->GetTraffic()->GetRounds();
+	pcRounds = pcSimulation->GetTraffic()->GetBuses()->GetRounds();
 	cShifts.Init();
 	cShifts.Make(pcSimulation->GetBehaviour()->GetParts(), CREWS_PEOPLE);
 	asChanges.Init();
