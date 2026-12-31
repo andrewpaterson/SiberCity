@@ -547,7 +547,7 @@ SHomeArea* CCityBehaviour::GetHomeArea(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whose each bed is.  Two who are together have one that's for two, if there is one.
+// Whose each bed is.  Two who are together have one that's for two, if there is one.  A baby has a cot, or a bed that's left over if there isn't one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::ShareBeds(uint16 uiHousehold)
@@ -556,6 +556,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 	SHomeArea*	psArea;
 	SRoomSpot*	psSpot;
 	uint32		ui;
+	uint32		uiSpare;
 	uint16		uiWho;
 	uint8		uiMember;
 	uint8		uiAge;
@@ -602,8 +603,11 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			mpOffers->Get(psSpot->uiOffer)->uiRole = (uint8)(uiMember + 1);
 		}
 	}
+	uiMember = 0;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
+		uiMember++;
+		uiSpare = HOME_SPOTS_NONE;
 		uiAge = GetCreature(uiWho)->uiAge;
 		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 		{
@@ -616,6 +620,15 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			{
 				mpOffers->Get(psSpot->uiOffer)->uiRole = 0;		//Any child of theirs.
 			}
+			else if ((uiSpare == HOME_SPOTS_NONE) && (psSpot->uiTask == PTA_GoToBed) && (mpOffers->Get(psSpot->uiOffer)->uiRole == HOME_NOBODYS))
+			{
+				uiSpare = ui;
+			}
+		}
+		if ((uiAge == CAG_Baby) && (*mauiBeds.Get(uiWho) == HOME_SPOTS_NONE) && (uiSpare != HOME_SPOTS_NONE))
+		{
+			*mauiBeds.Get(uiWho) = uiSpare;
+			mpOffers->Get(GetSpot(uiSpare)->uiOffer)->uiRole = uiMember;
 		}
 	}
 }
