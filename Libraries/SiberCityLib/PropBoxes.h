@@ -40,7 +40,7 @@ struct SBoxedThing
 	int32			iWide;
 	int32			iDeep;
 	const char*		szName;
-	bool			bSided;		//It has a picture for each turn, though its cells are the same in some: its front isn't its back.
+	bool			bSided = false;		//It has a picture for each turn, though its cells are the same in some: its front isn't its back.
 };
 
 
