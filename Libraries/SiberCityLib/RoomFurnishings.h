@@ -41,6 +41,13 @@ enum EFurnishing
 	FU_Line,		//Its back to a wall, in a line with the others like it: evenly spaced, with a gap now and then.
 	FU_AtBed,		//Its back to a wall and next to a bed, one to each.
 	FU_ByDoor,		//Its back to a wall, as near the door as there's room.
+	FU_Spread,		//Out in the room, sharing it with the others like it.
+	FU_Queue,		//Before a counter that's FU_Manned, where people wait their turn at it.
+	FU_Screen,		//Along the side of a bed.
+	FU_AtConveyor,	//Over one from behind it, facing it, where nobody has to get to it.
+	FU_Bays,		//Side by side opposite the way that vehicles come in, with a clear lane to them.
+	FU_ByBay,		//Its back to a wall, near one of those,
+	FU_AtBay,		//or out in the room, beside one.
 };
 
 

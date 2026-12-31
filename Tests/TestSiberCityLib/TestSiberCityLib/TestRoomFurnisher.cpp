@@ -158,8 +158,8 @@ static void CountInLines(CCity* pcCity, uint16 uiProp, int32* piAll, int32* piIn
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherLines(void)
 {
-	static const uint16	auiProps[] = {PR_GameCabinet, PR_RobotArm, PR_Conveyor, PR_AssemblyBench};
-	static const int32	aiPercents[] = {85, 60, 80, 80};
+	static const uint16	auiProps[] = {PR_GameCabinet, PR_Conveyor, PR_AssemblyBench};
+	static const int32	aiPercents[] = {85, 80, 80};
 	CCity				cCity;
 	int32				aiAll[NUM_ROWS(auiProps)];
 	int32				aiInLine[NUM_ROWS(auiProps)];
@@ -975,6 +975,214 @@ static void TestSatTheRightWay(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Something in a room.
+//
+//////////////////////////////////////////////////////////////////////////
+struct SRoomThing
+{
+	SInt32Vec2	sPlace;		//Its north west in fine cells.
+	uint16		uiProp;		//Of any design.
+	uint8		uiTurn;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindRoomThings(CCity* pcCity, size uiRoom, CArrayTemplate<SRoomThing>* pasDest)
+{
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	SRoomThing	sThing;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	pasDest->ReInit();
+	psRoom = pcCity->GetRooms()->GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			if (pcCity->GetRooms()->GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
+			{
+				continue;
+			}
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (psProp->uiLevel == pcCity->GetGrid()->GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY)
+				{
+					sThing.uiProp = GetPlainProp(psProp->uiProp);
+					sThing.uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+					sThing.sPlace.Init(x * PATTERN_SIZE + (psProp->uiPlace & PROP_PLACE_MASK), y * PATTERN_SIZE + ((psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK));
+					pasDest->Add(&sThing);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Fine cells from it to the nearest of another kind, the longer way of the two, or a big number if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetFarFrom(CArrayTemplate<SRoomThing>* pasThings, SRoomThing* psThing, uint16 uiProp)
+{
+	SRoomThing*	psOther;
+	size		ui;
+	int32		iFar;
+
+	iFar = 1000000;
+	for (ui = 0; ui < pasThings->NumElements(); ui++)
+	{
+		psOther = pasThings->Get(ui);
+		if (psOther->uiProp == uiProp)
+		{
+			iFar = Lesser(iFar, Greater(abs(psOther->sPlace.x - psThing->sPlace.x), abs(psOther->sPlace.y - psThing->sPlace.y)));
+		}
+	}
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lifts of a garage: in one row, turned the same way, with a gap between each and the next, and something's on one of them.
+// Returns how many there are.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CheckBays(CArrayTemplate<SRoomThing>* pasThings, int32* piWrong)
+{
+	SRoomThing*	psFirst;
+	SRoomThing*	psThing;
+	size		ui;
+	int32		iBays;
+	int32		iFull;
+	int32		iAlong;
+	bool		bAcross;	//They're one beside the other from north to south.
+
+	psFirst = NULL;
+	iBays = 0;
+	iFull = 0;
+	for (ui = 0; ui < pasThings->NumElements(); ui++)
+	{
+		psThing = pasThings->Get(ui);
+		if ((psThing->uiProp != PR_VehicleLift) && (psThing->uiProp != PR_VehicleLiftVan) && (psThing->uiProp != PR_VehicleLiftEmpty))
+		{
+			continue;
+		}
+		iBays++;
+		iFull += (psThing->uiProp != PR_VehicleLiftEmpty) ? 1 : 0;
+		if (psFirst == NULL)
+		{
+			psFirst = psThing;
+			continue;
+		}
+		bAcross = (psThing->uiTurn & 1) == 0;
+		iAlong = abs(bAcross ? (psThing->sPlace.y - psFirst->sPlace.y) : (psThing->sPlace.x - psFirst->sPlace.x)) >> PATTERN_SHIFT;
+		*piWrong += (psThing->uiTurn != psFirst->uiTurn) ? 1 : 0;
+		*piWrong += (((bAcross ? psThing->sPlace.x : psThing->sPlace.y) >> PATTERN_SHIFT) != ((bAcross ? psFirst->sPlace.x : psFirst->sPlace.y) >> PATTERN_SHIFT)) ? 1 : 0;
+		*piWrong += ((iAlong < 2) || ((iAlong & 1) != 0)) ? 1 : 0;
+	}
+	*piWrong += ((iBays > 0) && (iFull == 0)) ? 1 : 0;
+	return iBays;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's used with something else stands by it: a queue's rail before a counter, a screen at a bed and an arm at a conveyor.  A garage's
+// lifts are bays, and all but the smallest garages have one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherPlaces(void)
+{
+	const uint16				aauiWith[][2] = {{PR_QueueRail, PR_EmploymentCounter}, {PR_RopePosts, PR_BankCounter}, {PR_WardScreen, PR_HospitalBed}, {PR_RobotArm, PR_Conveyor}};
+	const int32					aiFar[] = {24, 24, 12, 12};
+	CArrayTemplate<SRoomThing>	asThings;
+	CCity						cCity;
+	SCityRoom*					psRoom;
+	SRoomThing*					psThing;
+	size						uiRoom;
+	size						ui;
+	int32						aiFound[4];
+	int32						aiApart[4];
+	int32						iWrong;
+	int32						iBays;
+	int32						iGarages;
+	int32						iWithout;
+	int32						iSeed;
+	int32						iManagers;
+	int32						iVisited;		//With a chair over the desk from the manager's own.
+	int32						i;
+
+	memset(aiFound, 0, sizeof(aiFound));
+	memset(aiApart, 0, sizeof(aiApart));
+	iWrong = 0;
+	iGarages = 0;
+	iWithout = 0;
+	iManagers = 0;
+	iVisited = 0;
+	asThings.Init();
+	for (iSeed = 1; iSeed <= 2; iSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, iSeed, 384, 320);
+		for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
+		{
+			psRoom = cCity.GetRooms()->GetRoom(uiRoom);
+			if ((psRoom->uiKind == RK_None) || (psRoom->uiCells == 0))
+			{
+				continue;
+			}
+			FindRoomThings(&cCity, uiRoom, &asThings);
+			if (psRoom->uiKind == RK_Garage)
+			{
+				iBays = CheckBays(&asThings, &iWrong);
+				iGarages++;
+				iWithout += ((iBays == 0) && (psRoom->uiWidth >= 4) && (psRoom->uiDepth >= 4)) ? 1 : 0;
+			}
+			for (ui = 0; ui < asThings.NumElements(); ui++)
+			{
+				psThing = asThings.Get(ui);
+				if ((psRoom->uiKind == RK_Manager) && (psThing->uiProp == PR_ManagerDesk))
+				{
+					iManagers++;
+					iVisited += (GetFarFrom(&asThings, psThing, PR_SteelChair) <= PATTERN_SIZE) ? 1 : 0;
+				}
+				for (i = 0; i < 4; i++)
+				{
+					if (psThing->uiProp == aauiWith[i][0])
+					{
+						aiFound[i]++;
+						aiApart[i] += (GetFarFrom(&asThings, psThing, aauiWith[i][1]) > aiFar[i]) ? 1 : 0;
+					}
+				}
+			}
+		}
+		cCity.Kill();
+	}
+	asThings.Kill();
+	AssertTrue(iGarages > 0);
+	AssertInt(0, iWrong);
+	AssertInt(0, iWithout);
+	gcLogger.Info2("Of ", IntToString(iManagers), " managers, ", IntToString(iVisited), " have a chair for a visitor", NULL);
+	AssertTrue(iVisited * 10 > iManagers * 6);		//The smallest offices have no room for one.
+	for (i = 0; i < 4; i++)
+	{
+		gcLogger.Info2("Of ", IntToString(aiFound[i]), " of prop ", IntToString(aauiWith[i][0]), ", ", IntToString(aiApart[i]), " are apart from what they're used with", NULL);
+		AssertTrue(aiFound[i] > 0);
+		AssertInt(0, aiApart[i]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -993,6 +1201,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherLines();
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();
+	TestRoomFurnisherPlaces();
 	TestRoomFurnisherThreads();
 
 	TestStatistics();

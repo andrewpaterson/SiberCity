@@ -270,6 +270,7 @@
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="RoomFloor.cpp" />
     <ClCompile Include="RoomFurnisher.cpp" />
+    <ClCompile Include="RoomFurnisherPlaces.cpp" />
     <ClCompile Include="RoomParts.cpp" />
     <ClCompile Include="RoomPlanner.cpp" />
     <ClCompile Include="RoomPlannerWorks.cpp" />

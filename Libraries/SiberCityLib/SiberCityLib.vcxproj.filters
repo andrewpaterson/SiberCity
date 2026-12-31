@@ -357,6 +357,9 @@
     <ClCompile Include="RoomFurnisher.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>
+    <ClCompile Include="RoomFurnisherPlaces.cpp">
+      <Filter>Source\Rooms</Filter>
+    </ClCompile>
     <ClCompile Include="RoomFurnishings.cpp">
       <Filter>Source\Rooms</Filter>
     </ClCompile>

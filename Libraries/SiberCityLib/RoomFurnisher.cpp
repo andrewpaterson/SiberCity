@@ -35,9 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BEHIND_COUNTER		3		//Fine cells between one and the wall, for whoever's at it.
 #define SEAT_DRAWN_BACK		2		//The same, from a big table.
 #define ROW_AISLE			5		//Every one of so many game cells of a row is left to walk through.
-#define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
 #define KNEE_ROOM			1		//The same, between a booth's bench and its table.
-#define WORTH_BY_CHANCE		60
 #define UNDER_STAIR_CHANCE	65		//In a hundred.
 #define WORTH_OF_LINE		300		//Going on with a line, before how far along it is: more than any other wall can be.
 #define LINE_GAP_CHANCE		10		//Of 100, that one's left out of a line.
@@ -276,6 +274,8 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	masThings.Init();
 	masPlaces.Init();
 	masProps.Init();
+	macClear.Init();
+	muiCounter = PR_Max;
 	muiRoomProp = 0;
 	miAt = 0;
 	miLine = -1;
@@ -290,6 +290,7 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::Kill(void)
 {
+	macClear.Kill();
 	masProps.Kill();
 	masPlaces.Kill();
 	masThings.Kill();
@@ -584,6 +585,8 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 		mcFloor.Reach(sFrom);
 	}
 	masThings.ReInit();
+	macClear.ReInit();
+	muiCounter = PR_Max;
 	muiRoomProp = masProps.NumElements();
 	miAt = 0;
 
@@ -669,9 +672,15 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 		PutRows(psKind->uiProp, psKind->uiMost, psKind->eHow == FU_DeskRows);
 		return;
 	}
+	if (psKind->eHow == FU_Bays)
+	{
+		PutBays(psKind->uiProp, iMost);
+		return;
+	}
+	muiCounter = (psKind->eHow == FU_Manned) ? psKind->uiProp : muiCounter;
 	eHow = ((iMost > 1) && (((psKind->eHow == FU_Wall) && !IsSpreadOut(psKind->uiProp)) || (psKind->uiProp == PR_Shower))) ? FU_Line : psKind->eHow;
 	miLine = -1;
-	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsGoneUpTo(psKind->uiProp)); i++)
+	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsGoneUpTo(psKind->uiProp) && (eHow != FU_AtConveyor)); i++)
 	{
 		miLine = (int32)masThings.NumElements() - 1;
 		if (IsSatBehind(psKind->uiProp))
@@ -1134,12 +1143,14 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 	SInt32Vec2			sSize;
 	int32				iGap;
 	int32				i;
+	bool				bDrawnBack;	//There may be a gap: a desk isn't at the edge of its game cell, and a chair has to be all in the next.
 
 	sAt = *psAt;
 	sAt.uiTurn = (uint8)((sAt.uiTurn + iSide) & 3);
 	sPlace.uiTurn = (uint8)GetOppositeSide(sAt.uiTurn);
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
-	for (iGap = 0; iGap <= ((miAt > 1) ? SEAT_DRAWN_BACK : 0); iGap++)
+	bDrawnBack = (miAt > 1) || ((iSide == 2) && !IsTable(psAt->uiProp));
+	for (iGap = 0; iGap <= (bDrawnBack ? SEAT_DRAWN_BACK : 0); iGap++)
 	{
 		for (i = iAlong; i < (int32)NUM_ROWS(aiAlong); i++)
 		{
@@ -1350,6 +1361,13 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 		}
 		return;
 	}
+	switch (eHow)
+	{
+	case FU_Queue:		FindQueuePlaces(uiProp);	return;
+	case FU_Screen:		FindScreenPlaces(uiProp);	return;
+	case FU_AtConveyor:	FindArmPlaces(uiProp);		return;
+	default:			break;
+	}
 	psRoom = mcFloor.GetRoom();
 	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
 	{
@@ -1359,9 +1377,9 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 			{
 				continue;
 			}
-			if (eHow == FU_Middle)
+			if ((eHow == FU_Middle) || (eHow == FU_Spread) || (eHow == FU_AtBay))
 			{
-				FindMiddlePlaces(uiProp, x, y);
+				FindMiddlePlaces(uiProp, eHow, x, y);
 				continue;
 			}
 			for (iTurn = 0; iTurn < CS_Max; iTurn++)
@@ -1436,7 +1454,7 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 // The nearer the middle of the room the better.  Those after the first of them are turned as it is and in line with it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
+void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y)
 {
 	const SPropShape*	psShape;
 	SCityRoom*			psRoom;
@@ -1449,6 +1467,10 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 	int32				iY;
 	bool				bOne;
 
+	if ((eHow != FU_Middle) && (IsKeptClear(x, y) || !mcFloor.IsFree(SInt32Vec2(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2))))
+	{
+		return;		//Only so many places are tried, and the best would all be where a lift is.
+	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	psRoom = mcFloor.GetRoom();
 	bOne = GetThingSize(uiProp, 0).x * GetThingSize(uiProp, 0).y == 1;
@@ -1483,6 +1505,7 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 			iY = abs(y - (psLast->sCorner.y >> PATTERN_SHIFT));
 			iWorth = mcRandom.Next(0, WORTH_BY_CHANCE / 4) - iFar * 5 - (iX + iY) * 10 + ((iTurn == psLast->uiTurn) ? 120 : 0) + (((iX == 0) || (iY == 0)) ? 80 : 0);
 		}
+		iWorth = (eHow == FU_Spread) ? GetSpreadWorth(uiProp, x, y) : ((eHow == FU_AtBay) ? GetBayWorth(uiProp, sCorner) : iWorth);
 		AddPlace(sCorner, (uint8)iTurn, iWorth);
 	}
 }
@@ -1530,6 +1553,10 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	if (eHow == FU_AtBed)
 	{
 		return GetBedsideWorth(uiProp, sCorner, uiTurn);
+	}
+	if (eHow == FU_ByBay)
+	{
+		return GetBayWorth(uiProp, sCorner);
 	}
 	if (eHow == FU_ByDoor)
 	{
@@ -1842,7 +1869,7 @@ bool CRoomFurnisher::CanFit(SFurnished* psThing)
 
 	x = psThing->sCorner.x >> PATTERN_SHIFT;
 	y = psThing->sCorner.y >> PATTERN_SHIFT;
-	return ((psThing->sCorner.x + psThing->sSize.x - 1) >> PATTERN_SHIFT == x) && ((psThing->sCorner.y + psThing->sSize.y - 1) >> PATTERN_SHIFT == y) && mcFloor.IsInRoom(x, y) &&
+	return ((psThing->sCorner.x + psThing->sSize.x - 1) >> PATTERN_SHIFT == x) && ((psThing->sCorner.y + psThing->sSize.y - 1) >> PATTERN_SHIFT == y) && mcFloor.IsInRoom(x, y) && (IsFlat(psThing->uiProp) || !IsKeptClear(x, y)) &&
 		CanPut(psThing->uiProp, psThing->uiTurn, psThing->sCorner);
 }
 

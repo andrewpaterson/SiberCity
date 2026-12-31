@@ -95,6 +95,10 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 72 Car lifts placed with meaning, and props in general (added 2026-12-31) **[sure]**: a depot's garage gets up to 5 `PR_VehicleLift` as `FU_Middle` (RoomFurnishings.cpp:1085), which is any free place out in the room at any turn. Nothing ties a lift to the others, to the way in, or to a vehicle. The same holds for every `FU_Middle` thing: hoists, welding and assembly benches, presses.
   - The lifts: a new way of furnishing, bays. They stand in one row, all turned the same way, their open end to the garage's way in for vehicles, with a clear lane from it to each; a tool board and a workbench go by the row, the compressor at its end. Some bays hold one of the depot's vehicles raised, and the mechanic works at that one. I check first how a vehicle gets into a garage room today; if it can't, the row faces the widest door.
   - Props in general: I make a sheet of every kind of room as it's furnished now (three cities' worth, in ~/tmp/sibercity-faults/rooms), and list for each what stands without meaning: things that belong in a row, facing a door or a wall, beside what feeds them, or with room to work round. You mark the list; each kind of fault becomes a rule of placing, not a fix to one room.
+  Built 2026-12-31: a garage's lifts are bays: one row, turned the same way, opposite the way in for vehicles, with a gap by each and a lane before them kept clear.  Tool boards, workbenches,
+  the compressor, hoist and tyres are by a bay, and a lift has a car, a van or nothing on it.  No vehicle of the depot's fits between the posts, so what's raised is part of the lift.
+  Props in general: a queue's rail is before its counter, a ward's screen at a bed, robot arms behind a conveyor and over it, card tables and pools share their room out, and a manager's visitor
+  has a chair, which no office had.  The sheets and the list of what stands without meaning are in ~/tmp/sibercity-faults/rooms.
 
 ## Stage 5: the window
 - 1 Fine cell overlay **[new]**: a `CAreaOver` like the wind arrows, lines on the shown storey's floor, tinted by can-stand, solid and door, on a key. Wall faces are lined too, to see fine cells in height (the user's answer).
@@ -156,3 +160,6 @@ On SiberCity/PixelLabList.txt since 2026-12-31, all on the user's word: the weld
 
 ## Questions for the user
 Added as the items are built, each with what was done meanwhile.
+- 72, rooms: very big rooms are nearly empty (squats, turbine halls, baths, clinics' waiting rooms, changing rooms), as there's a most of each thing however big the room is.  Shall I fill them by their size, or are they meant to look bare?  Meanwhile they're as they were.
+- 72, rooms: a big prison cell has one bunk in it.  Shall it have more, and more prisoners, or shall such cells be divided?  Meanwhile it's as it was.
+- 72, rooms: in an open-plan home the kitchen's island stands by itself.  Shall it be by the kitchen's wall with a walkway between, or go?  Meanwhile it's as it was.

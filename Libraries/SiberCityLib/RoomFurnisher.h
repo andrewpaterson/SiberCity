@@ -21,12 +21,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __ROOM_FURNISHER_H__
 #define __ROOM_FURNISHER_H__
 #include "BaseLib/StdRandom.h"
+#include "SupportLib/Int32Rect.h"
 #include "CityThreads.h"
 #include "RoomFloor.h"
 #include "RoomFurnishings.h"
 
 
 #define THING_CELLS		4		//Game cells that a thing's in at most.
+#define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
+#define WORTH_BY_CHANCE		60		//At most, between places that are as good.
 
 
 //Something that's been put in the room being furnished.
@@ -80,6 +83,8 @@ protected:
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	int32							miLine;			//Which of the room's things the next in a line goes on from, or -1 to begin one,
 	int32							miLineStep;		//and how many fine cells along it's best.
+	uint16							muiCounter;		//What people last had to wait at, or PR_Max.
+	CArrayTemplate<CInt32Rect>		macClear;		//Game cells that nothing's to stand on.
 	CArrayTemplate<SRoomProp>		masProps;		//What the city's to have, of every room that this furnisher does.
 	size							muiRoomProp;	//The first of them that's the room's.
 	size							muiThings;		//All that have been put.
@@ -123,7 +128,7 @@ protected:
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
 	void			FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);
-	void			FindMiddlePlaces(uint16 uiProp, int32 x, int32 y);
+	void			FindMiddlePlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y);
 	void			AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth);
 	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
 	int32			CountEnds(SInt32Vec2 sCorner, SInt32Vec2 sSize, uint8 uiTurn);
@@ -145,6 +150,17 @@ protected:
 	bool			IsBarsAt(int32 x, int32 y, ECitySide eSide);
 	bool			IsHungUp(uint16 uiProp);
 	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);
+	bool			FindWayIn(SInt32Vec2* psCell, ECitySide* peSide);
+	SInt32Vec2		GetBayCell(ECitySide eWayIn, int32 iFar, int32 iAcross);
+	void			PutBays(uint16 uiProp, int32 iMost);
+	int32			PutBayRow(uint16 uiProp, ECitySide eWayIn, int32 iWayIn, int32 iFar, int32 iMost, bool bPut);
+	void			KeepClear(SInt32Vec2 sOne, SInt32Vec2 sOther);
+	bool			IsKeptClear(int32 x, int32 y);
+	int32			GetBayWorth(uint16 uiProp, SInt32Vec2 sCorner);
+	void			FindQueuePlaces(uint16 uiProp);
+	void			FindScreenPlaces(uint16 uiProp);
+	void			FindArmPlaces(uint16 uiProp);
+	int32			GetSpreadWorth(uint16 uiProp, int32 x, int32 y);
 	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap, int32 iAlong = 0);
 };
 

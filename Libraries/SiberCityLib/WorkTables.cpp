@@ -106,6 +106,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_Warehouse,	HK_None,	PR_FloorScales,	"a checker",	0,	PTA_Work,	PDR_Work,	WS_Early,	60,	100,	1,	SV_None,	WV_Writing},
 	{RK_Dispatch,	HK_None,	PR_DispatchDesk,	"a dispatcher",	1,	PTA_Work,	PDR_Work,	WS_Always,	120,	200,	1,	SV_None,	WV_Writing},
 	{RK_Garage,	HK_None,	PR_VehicleLift,	"a mechanic",	0,	PTA_Work,	PDR_Work,	WS_Early,	80,	150,	0,	SV_None,	WV_Hammering},
+	{RK_Garage,	HK_None,	PR_VehicleLiftVan,	"a mechanic",	0,	PTA_Work,	PDR_Work,	WS_Early,	80,	150,	0,	SV_None,	WV_Hammering},
 	{RK_Garage,	HK_None,	PR_Workbench,	"a mechanic",	0,	PTA_Work,	PDR_Work,	WS_Early,	75,	140,	0,	SV_None,	WV_Hammering},
 	{RK_ChargeRoom,	HK_None,	PR_ChargeDesk,	"a desk sergeant",	1,	PTA_Work,	PDR_Police,	WS_Always,	150,	240,	1,	SV_None,	WV_Writing},
 	{RK_RadioRoom,	HK_None,	PR_SwivelChair,	"a radio operator",	0,	PTA_WorkAtDesk,	PDR_Police,	WS_Always,	90,	150,	2,	SV_None,	WV_None},

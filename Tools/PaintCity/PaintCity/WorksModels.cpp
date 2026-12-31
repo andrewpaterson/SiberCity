@@ -702,24 +702,20 @@ static void MakeStoring(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its floor and its four posts, with the arms at iArms over the floor.  A lamp on a post is lit while they're up.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeVehicleLift(CModels* pcModels)
+static CModel* MakeLiftPosts(CModels* pcModels, const char* szName, float64 fArms)
 {
-	const int32		aiX[] = {4, 10};
-	const int32		aiY[] = {0, 6};
-	const float64	afX[] = {3.2, 11.8};
-	const float64	afY[] = {1, 5.4};
-	const float64	afY2[] = {1.7, 4.7};
-	CModel*			pcModel;
-	int32			i;
-	int32			x;
-	int32			j;
-	int32			y;
-	float64			x2;
-	float64			y2;
+	const int32	aiX[] = {4, 10};
+	const int32	aiY[] = {0, 6};
+	CModel*		pcModel;
+	int32		i;
+	int32		j;
+	int32		x;
+	int32		y;
 
-	pcModel = pcModels->Add("vehicle lift", 2);
+	pcModel = pcModels->Add(szName, 2);
 	pcModel->TakeTiesByPlace();
 	pcModel->Box(0, 0, 0, 15, 7, .3, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 2) < .14) ? Times(gsShopsGun, .8) : gsShopsGun; }, FK_SteelRoadPlate);
 	for (i = 0; i < 2; i++)
@@ -729,31 +725,85 @@ static void MakeVehicleLift(CModels* pcModels)
 		{
 			y = aiY[j];
 			pcModel->Box(x, y, 0, x + 1, y + 1, 11, gsWorksHazard, FK_SteelGirder);
-			pcModel->Box(x, y, 4.4, x + 1, y + 1.6, 5, gsShopsChrome, FK_SteelGirder);
+			pcModel->Box(x, y, fArms, x + 1, y + 1.6, fArms + .6, gsShopsChrome, FK_SteelGirder);
 		}
 	}
+	return pcModel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the arms, where a vehicle's wheels hang, and the lamps at its front.  What's used under it is on the floor.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddLiftedWheels(CModel* pcModel)
+{
+	const float64	afX[] = {3.2, 11.8};
+	const float64	afY[] = {1, 5.4};
+	const float64	afY2[] = {1.7, 4.7};
+	int32			i;
+	int32			j;
+
+	for (i = 0; i < 2; i++)
+	{
+		for (j = 0; j < 2; j++)
+		{
+			pcModel->Cylinder(1, afX[i], 5, 1.1, afY[j], afY[j] + .8, gsBlack, FK_Wheel);
+		}
+	}
+	for (i = 0; i < 2; i++)
+	{
+		pcModel->Box(13.9, afY2[i], 5.5, 14.05, afY2[i] + .8, 6, Rgb(255, 240, 190), FK_Headlight)->Keep();
+	}
+	pcModel->Box(10.2, 7, 2, 10.8, 7.06, 2.8, gsGreen)->Keep();
+	pcModel->Cylinder(2, 7.5, 3.6, .6, .3, 1.8, gsWorksHazard, FK_HalonCylinder);
+	pcModel->Box(7, 4.2, 1, 8, 4.3, 1.5, gsLamp)->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeVehicleLift(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = MakeLiftPosts(pcModels, "vehicle lift", 4.4);
 	pcModel->Box(1, 1.4, 5, 14, 5.8, 6.4, Rgb(70, 108, 114), FK_CarBody);
 	pcModel->Box(3.6, 1.7, 6.4, 11, 5.5, 8, [](const SPoint& p, const SPoint& n)
 	{
 		return ((n.z < .5) && ((6.7 < p.z) && (p.z < 7.8)) && (PyMod(p.x, 3.6) > .4)) ? Rgb(32, 44, 52) : Rgb(70, 108, 114);
 	}, FK_CarBody);
-	for (i = 0; i < 2; i++)
+	AddLiftedWheels(pcModel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With a van on it, and with nothing on it and its arms down.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeOtherLifts(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = MakeLiftPosts(pcModels, "vehicle lift van", 4.4);
+	pcModel->Box(1, 1.4, 5, 14, 5.8, 6.6, Rgb(104, 82, 58), FK_CarBody);
+	pcModel->Box(1, 1.5, 6.6, 12.6, 5.7, 9.4, [](const SPoint& p, const SPoint& n)
 	{
-		x2 = afX[i];
-		for (j = 0; j < 2; j++)
+		if ((n.x > .5) && (7 < p.z) && (p.z < 8.9))
 		{
-			y2 = afY[j];
-			pcModel->Cylinder(1, x2, 5, 1.1, y2, y2 + .8, gsBlack, FK_Wheel);
+			return Rgb(32, 44, 52);
 		}
-	}
-	for (i = 0; i < 2; i++)
-	{
-		y2 = afY2[i];
-		pcModel->Box(13.9, y2, 5.5, 14.05, y2 + .8, 6, Rgb(255, 240, 190), FK_Headlight)->Keep();
-	}
-	pcModel->Box(10.2, 7, 2, 10.8, 7.06, 2.8, gsGreen)->Keep();
-	pcModel->Cylinder(2, 7.5, 3.6, .6, .3, 1.8, gsWorksHazard, FK_HalonCylinder);
-	pcModel->Box(7, 4.2, 1, 8, 4.3, 1.5, gsLamp)->Keep();
+		return ((n.z < .5) && (7 < p.z) && (p.z < 8.6) && (p.x > 9.8) && (p.x < 12.2)) ? Rgb(32, 44, 52) : ((PyMod(p.x, 3) < .16) ? Rgb(82, 64, 46) : Rgb(104, 82, 58));
+	}, FK_CarBody);
+	AddLiftedWheels(pcModel);
+
+	pcModel = MakeLiftPosts(pcModels, "vehicle lift empty", .4);
+	pcModel->Box(10.2, 7, 2, 10.8, 7.06, 2.8, gsShopsGun)->Keep();
 }
 
 
@@ -810,6 +860,7 @@ static void MakeAirCompressor(CModels* pcModels)
 static void MakeMending(CModels* pcModels)
 {
 	MakeVehicleLift(pcModels);
+	MakeOtherLifts(pcModels);
 	MakeFuelPump(pcModels);
 	MakeAirCompressor(pcModels);
 }
