@@ -645,16 +645,21 @@ void CCityWindow::ShowStatus(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's there is chosen, or else what is, or nothing.
+// Whoever's there is chosen, or else what is, or nothing.  The storey that they're on is looked down into, from where the view is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::AreaPressed(int x, int y)
 {
+	SInt32Vec3	sPlace;
 	SInt32Vec2	sPoint;
 
 	if (mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sPoint))
 	{
 		mcChoice.ChooseAt(mpArea, mpSimulation->GetBehaviour(), sPoint);
+		if (mcChoice.GetWho() != BEHAVIOUR_NONE)
+		{
+			mcView.ShowStoreyOf(&mpSimulation, mcChoice.GetWho(), false, &sPlace);
+		}
 		DrawArea(true);
 		ShowChoice();
 	}

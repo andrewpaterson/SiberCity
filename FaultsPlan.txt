@@ -21,6 +21,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 29 People at a traffic light face their way **[sure]**: `Walk` returns before `TakeStep`, the only caller of `Face`, while `CWalkerRoadside::WaitAtKerb` holds (CityWalkers.cpp:1132). Face the next street spot; `FindLook` looks to where traffic comes from. WalkerKerbs, WalkerMeetings.
   Built 2026-12-31: whoever waits at a kerb faces over the road, and looks to where the vehicles come from. In a rush hour of a small city 10,286 of 15,666 waits had them turned away before, and none has now (TestCityRoadside).
 - 30 Selecting a person shows their level **[sure]**: `CCityWindow::AreaPressed` only calls `mcChoice.ChooseAt`. Call `mcView.ShowStoreyOf` as links and following do. Extend TestCityView.
+  Built 2026-12-31: whoever's pressed has their storey looked down into and the view stays where it is.  In the street there are as many levels as before.
 - 37 Minimap jumps when clicked **[sure]**: on release (`SetHeld(false)`, MapPane.cpp:259) the map recentres on the mark, by up to 96 px. Keep the map still unless the mark nears its edge; ignore drags under 3 px. Update TestViewFit.
 - 63 Minimap tooltip **[new]**: WindowLib has `CToolTips`, SiberCity never sets it. Set it, subclass the map's canvas, show lot use, storeys, district, road or line kind. No street names exist.
 - 21 Clock **[new]**: the time is only small text in the city pane. A large label as that pane's first row. Large and digital, 08:05 with the day under it (the user's answer).

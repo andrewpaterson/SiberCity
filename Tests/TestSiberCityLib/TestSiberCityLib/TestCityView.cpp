@@ -191,6 +191,9 @@ static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 	bool					bEdge;
 	SInt32Vec2				sOffset;
 	CCityView				cBack;
+	CCityView				cPressed;
+	SInt32Vec3				sWhere;
+	int32					iWrongPressed;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 12 * 60);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
@@ -210,12 +213,21 @@ static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 	iUnseen = 0;
 	iWrongEdge = 0;
 	iWrongStorey = 0;
+	iWrongPressed = 0;
 	iFar = 0;
 	iAway = 0;
 	for (iWho = 0; iWho < (int32)pcPeople->NumWhos(); iWho += iStep)
 	{
 		cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, false);
 		ShowView(&cView, pcCity->GetGrid(), pArea);
+		//Whoever's pressed has the same storey shown, and the view stays where it is.
+		cPressed.Init(SInt32Vec2(5, 7), CITY_VIEW_ALL_LEVELS);
+		if (cPressed.ShowStoreyOf(&pSimulation, (uint16)iWho, false, &sWhere))
+		{
+			iWrongPressed += ((cPressed.GetStorey() == cView.GetStorey()) && (cPressed.GetLevels() == cView.GetLevels())) ? 0 : 1;
+			iWrongPressed += (cPressed.IsMoved() == (cPressed.GetStorey() != -1)) ? 0 : 1;
+		}
+		iWrongPressed += ((cPressed.GetMiddle().x == 5) && (cPressed.GetMiddle().y == 7)) ? 0 : 1;
 		if (pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson))
 		{
 			sPlace = GetMoverPlace(pArea, sPerson.sPlace);
@@ -263,6 +275,7 @@ static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 	AssertInt(0, iUnseen);
 	AssertInt(0, iWrongEdge);
 	AssertInt(0, iWrongStorey);
+	AssertInt(0, iWrongPressed);
 	AssertInt(0, iFar);
 	AssertTrue(iAway > 0);
 
