@@ -132,6 +132,9 @@ static const STreeKind		gasTreeKinds[] =
 	{"pin-oak",			"Pin oak",				TKG_Tree,	24, 1, 21.0f, 7.4f, NULL},
 	{"fever-tree",		"Fever tree",			TKG_Tree,	22, 3, 20.0f, 7.6f, NULL},
 	{"privet",			"Glossy privet",		TKG_Tree,	16, 1, 16.0f, 7.6f, NULL},
+	{"barberry",			"Japanese barberry",	TKG_Tree,	10, 2, 7.5f, 7.4f, NULL},
+	{"num-num",			"Num-num",				TKG_Tree,	10, 2, 9.0f, 7.4f, NULL},
+	{"plumbago",			"Cape plumbago",		TKG_Tree,	9, 5, 10.0f, 7.6f, NULL},
 };
 
 

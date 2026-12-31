@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "StandardLib/Objects.h"
@@ -293,6 +294,26 @@ int32 GetBrightest(ARGB32 sColour)
 int32 GetSpread(ARGB32 sColour)
 {
 	return GetBrightest(sColour) - Lesser((int32)Get8BitRedColour(sColour), Lesser((int32)Get8BitGreenColour(sColour), (int32)Get8BitBlueColour(sColour)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of them together: 0 to 765.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLightness(ARGB32 sColour) { return (int32)Get8BitRedColour(sColour) + (int32)Get8BitGreenColour(sColour) + (int32)Get8BitBlueColour(sColour); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far apart two colours are, in each of them and all told.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetUnlikeness(ARGB32 sColour, ARGB32 sOther)
+{
+	return abs((int32)Get8BitRedColour(sColour) - (int32)Get8BitRedColour(sOther)) + abs((int32)Get8BitGreenColour(sColour) - (int32)Get8BitGreenColour(sOther)) +
+		abs((int32)Get8BitBlueColour(sColour) - (int32)Get8BitBlueColour(sOther));
 }
 
 

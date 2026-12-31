@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_TREES		24
 #define SWAYS_HEALTHS	5
 #define SWAYS_HANGING	13
+#define SWAYS_PLANTS	8
 #define SWAYS_CITY		160
 #define SWAYS_AREA_WIDE	400
 #define SWAYS_AREA_HIGH	300
@@ -659,7 +660,7 @@ static void TestAreaSways(void)
 	KeepColours(pArea->GetImage(), &auiStanding);
 
 	cSways.Init(&cMaker.mcGrid, &cStore, TEST_PICTURES);
-	AssertInt(SWAYS_TREES * SWAYS_HEALTHS + SWAYS_HANGING, (int32)cSways.NumKinds());
+	AssertInt(SWAYS_TREES * SWAYS_HEALTHS + SWAYS_HANGING + SWAYS_PLANTS, (int32)cSways.NumKinds());
 	cSways.Find(pArea, NULL);
 	uiSways = cSways.NumSways();
 	AssertTrue(uiSways >= 2);

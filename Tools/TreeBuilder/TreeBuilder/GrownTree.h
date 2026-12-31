@@ -72,6 +72,7 @@ protected:
 	bool				mbWhole;
 	float32				mfHigh;
 	float32				mfWide;		//How far out it goes from its middle.
+	float32				mfPlantWide;	//The same, but for a row how far one of its plants goes from its own trunk.
 
 public:
 	void	Init(const STreeKind* psKind, const STreeSettings* psSettings, bool bCoarse = false, int32* piStop = NULL);
@@ -92,7 +93,7 @@ public:
 	float32				GetHigh(void) const;	//In its mesh's units.
 	float32				GetWide(void) const;
 
-	//With iToScale 0 it fills its kind's room, whatever its settings.  Otherwise it's to scale with the city's plane tree.  With 100 that's truly, and
+	//With iToScale 0 it fills its kind's room, whatever its settings.  In a row each plant does, and the row's as much longer.  Otherwise it's to scale with the city's plane tree.  With 100 that's truly, and
 	//with less the differences are less: a giant sequoia's always higher than a plane, but more than twice as high only at 100.  A younger tree's as
 	//much smaller than a grown one as it is.  psOwn is only read if iToScale isn't 0.
 	void				GetSize(STreeSize* psDest, int32 iToScale, const STreeOwnSize* psOwn) const;
@@ -100,6 +101,7 @@ public:
 protected:
 	void	Grow(int32* piStop);
 	void	Measure(void);
+	float32	GetOut(SFloat32Vec3* psPosition);	//From its middle, or in a row from the nearest trunk.
 	void	FindParts(void);
 	void	FindTubes(CArrayInt* paiStems);
 	float32	GetLeastSolid(void);

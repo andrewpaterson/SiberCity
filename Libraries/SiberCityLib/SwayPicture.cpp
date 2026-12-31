@@ -82,7 +82,10 @@ void CSwayPicture::Draw(CSwayView* pcView, CSwaySprings* pcSprings)
 	mbMoved = false;
 	for (i = 0; i < pcView->NumLayers(); i++)
 	{
-		DrawLayer(pcView->Get(i), pcSprings, i, pcView->GetFootDepth());
+		if (pcView->Get(i)->eHold != SWH_PlantPart)
+		{
+			DrawLayer(pcView->Get(i), pcSprings, i, pcView->GetFootDepth());
+		}
 	}
 	if (mbMoved)
 	{
@@ -242,7 +245,7 @@ void CSwayPicture::DrawLayer(SSwayLayer* psLayer, CSwaySprings* pcSprings, int32
 	}
 
 	MoveCorners(psLayer, pcSprings, iLayer, &sLeast, &sMost);
-	mbMoved |= (sLeast.x < -0.5f) || (sLeast.y < -0.5f) || (sMost.x > 0.5f) || (sMost.y > 0.5f);
+	mbMoved |= (psLayer->eHold <= SWH_Branches) && ((sLeast.x < -0.5f) || (sLeast.y < -0.5f) || (sMost.x > 0.5f) || (sMost.y > 0.5f));
 	sFrom.Init(Greater(-SWAY_BESIDE, psLayer->sCard.x + (int32)floorf(sLeast.x)), Greater(-SWAY_ABOVE, psLayer->sCard.y + (int32)floorf(sLeast.y)));
 	sQuads.Init((Lesser(msSize.x - SWAY_BESIDE, psLayer->sCard.x + psLayer->sSize.x + (int32)ceilf(sMost.x)) - sFrom.x + SWAY_QUAD - 1) / SWAY_QUAD,
 				(Lesser(msSize.y - SWAY_ABOVE, psLayer->sCard.y + psLayer->sSize.y + (int32)ceilf(sMost.y)) - sFrom.y + SWAY_QUAD - 1) / SWAY_QUAD);

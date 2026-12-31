@@ -25,7 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SWAY_STEP	16		//In milliseconds.  Steps begin at whole numbers of it, so a tree's the same however often it's drawn.
-#define SWAY_BEFORE	6000	//How long a tree that comes into view has been in the wind.
+#define SWAY_BEFORE	6000	//How long a tree that comes into view has been in the wind,
+#define PLANT_BEFORE	2000	//and a small plant, which forgets sooner.
 #define SWAY_KEPT	64		//Steps of the wind that it keeps, for a gust to get from one side of it to the other in.
 
 
@@ -77,6 +78,7 @@ protected:
 	bool						mbBare;			//Dead: only its branches move, half as far as if they had leaves.
 	bool						mbMoved;		//Whether miTime is when it is.
 	int64						miTime;
+	int32						miBefore;		//How long it's been in the wind when it begins.
 	float32						mfScale;		//Beside the tree that the springs were made for.
 	float32						mfMass;
 	float32						mfSpring;
@@ -99,6 +101,7 @@ public:
 protected:
 	void			MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 iMiddle);
 	void			MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer);
+	void			MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer, bool bBush);
 	void			SetTrunk(float32 fMass, float32 fSwings, float32 fPull);
 	float32			GetOwn(void);
 	void			Begin(CSwayWind* pcWind);
@@ -107,6 +110,7 @@ protected:
 	SFloat32Vec3	GetWind(SSwayLayer* psLayer);
 	SFloat32Vec3	GetPush(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
 	SFloat32Vec3	GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
+	SFloat32Vec3	GetSwung(SSwaySpring* psSpring, SSwayCorner* psCorner);
 };
 
 

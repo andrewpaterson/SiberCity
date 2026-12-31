@@ -53,7 +53,7 @@ protected:
 	CArrayTemplate<SSwayShift>	masShifts;		//Those of the quads on the screen.
 	SInt32Vec2					msQuads;		//The layer's.
 	SInt32Vec2					msCard;
-	bool						mbMoved;		//Some of it is, by a pixel.
+	bool						mbMoved;		//Some of a tree is, by a pixel.  Nothing else has dark edges that can come between what's painted.
 
 public:
 	void		Init(void);

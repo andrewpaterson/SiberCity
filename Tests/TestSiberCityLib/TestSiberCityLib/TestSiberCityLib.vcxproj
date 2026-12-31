@@ -187,6 +187,7 @@
     <ClCompile Include="TestCandleFlames.cpp" />
     <ClCompile Include="TestSwaySprings.cpp" />
     <ClCompile Include="TestHangingThings.cpp" />
+    <ClCompile Include="TestSmallPlants.cpp" />
     <ClCompile Include="TestSmoothMovers.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />

@@ -69,6 +69,7 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 	mapsKinds.Init();
 	maiKinds.Init();
 	mapsSways.Init();
+	mcPlaces.Init();
 	mcNothing.Init();
 	mszFolder.Init(szPictures);
 	mszFolder.Append(_FS_ SWAY_FOLDER);
@@ -91,8 +92,12 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 	{
 		if (*maiKinds.Get(GetHangingPart(ui)->uiProp) == -1)
 		{
-			AddKind(GetHangingPart(ui)->uiProp, false, true, 1);
+			AddKind(GetHangingPart(ui)->uiProp, false, SWF_Hanging, 0, 1);
 		}
+	}
+	for (ui = 0; ui < NumSmallPlants(); ui++)
+	{
+		AddKind(GetSmallPlant(ui)->uiProp, GetSmallPlant(ui)->bBare, SWF_Plant, ui, 1);
 	}
 }
 
@@ -121,6 +126,7 @@ void CAreaSways::Kill(void)
 		SafeFree(psKind);
 	}
 	mcNothing.Kill();
+	mcPlaces.Kill();
 	mapsSways.Kill();
 	maiKinds.Kill();
 	mapsKinds.Kill();
@@ -143,7 +149,7 @@ void CAreaSways::AddKind(const char* szName)
 		psThing = GetBoxedThing(uiProp);
 		if ((psThing != NULL) && (psThing->uiProp == uiProp) && (psThing->iWide * psThing->iDeep <= SWAY_PARTS) && (strcmp(psThing->szName, szName) == 0))
 		{
-			AddKind(uiProp, strstr(szName, " dead") != NULL, false, psThing->iWide * psThing->iDeep);
+			AddKind(uiProp, strstr(szName, " dead") != NULL, SWF_Files, 0, psThing->iWide * psThing->iDeep);
 			return;
 		}
 	}
@@ -154,7 +160,7 @@ void CAreaSways::AddKind(const char* szName)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaSways::AddKind(uint16 uiProp, bool bBare, bool bHanging, int32 iParts)
+void CAreaSways::AddKind(uint16 uiProp, bool bBare, ESwayFrom eFrom, size uiPlant, int32 iParts)
 {
 	SSwayKind*	psKind;
 	int32		i;
@@ -162,7 +168,8 @@ void CAreaSways::AddKind(uint16 uiProp, bool bBare, bool bHanging, int32 iParts)
 	psKind = NewMalloc<SSwayKind>();
 	psKind->uiProp = uiProp;
 	psKind->bBare = bBare;
-	psKind->bHanging = bHanging;
+	psKind->eFrom = eFrom;
+	psKind->uiPlant = uiPlant;
 	psKind->eMade = SKM_No;
 	for (i = 0; i < iParts; i++)
 	{
@@ -217,18 +224,28 @@ SInt32Vec2 CAreaSways::GetPart(uint16 uiProp, uint8 uiTurn)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaSways::CutHanging(SSwayKind* psKind, uint8 uiTurn)
+void CAreaSways::CutOwn(SSwayKind* psKind, uint8 uiTurn)
 {
-	CHangingCutter	cCutter;
+	CHangingCutter	cHanging;
+	CPlantCutter	cPlant;
 	CDepthPicture	cDepths;
 	CPropPictures*	pcPictures;
+	SInt32Vec2		sHome;
 	size			uiPicture;
 
 	pcPictures = mpcStore->GetPropPictures();
 	uiPicture = pcPictures->Find(psKind->uiProp, uiTurn);
 	cDepths.Init();
 	pcPictures->DrawDepths(&cDepths, uiPicture);
-	cCutter.Cut(&psKind->acViews[uiTurn], pcPictures->Get(uiPicture), &cDepths, mpcGrid->GetPropTable()->Get(psKind->uiProp)->asHomes[uiTurn]);
+	sHome = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asHomes[uiTurn];
+	if (psKind->eFrom == SWF_Hanging)
+	{
+		cHanging.Cut(&psKind->acViews[uiTurn], pcPictures->Get(uiPicture), &cDepths, sHome);
+	}
+	else
+	{
+		cPlant.Cut(&psKind->acViews[uiTurn], GetSmallPlant(psKind->uiPlant), pcPictures->Get(uiPicture), &cDepths, sHome);
+	}
 	cDepths.Kill();
 }
 
@@ -300,7 +317,7 @@ void CAreaSways::ReadKind(SSwayKind* psKind)
 	{
 		return;
 	}
-	if (psKind->bHanging)
+	if (psKind->eFrom != SWF_Files)
 	{
 		psKind->cPlaces.Init();
 		psKind->cSheet.Init();
@@ -344,9 +361,9 @@ void CAreaSways::MakeKind(size uiKind)
 	}
 	for (ui = 0; ui < SWAY_TURNS; ui++)
 	{
-		if (psKind->bHanging)
+		if (psKind->eFrom != SWF_Files)
 		{
-			CutHanging(psKind, ui);
+			CutOwn(psKind, ui);
 		}
 		else
 		{
@@ -362,21 +379,31 @@ void CAreaSways::MakeKind(size uiKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One number for what it is and where.  A game cell can be just outside the city, where a tree's first part would be.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint64 GetSwayKey(uint16 uiProp, SInt32Vec3 sCell, uint8 uiTurn)
+{
+	return (uint64)uiProp << 48 | (uint64)uiTurn << 46 | (uint64)(sCell.z & 0x3fff) << 32 | (uint64)(sCell.y & 0xffff) << 16 | (uint64)(sCell.x & 0xffff);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SAreaSway* CAreaSways::FindSway(SSwayKind* psKind, SInt32Vec3 sCell, uint8 uiTurn)
 {
 	SAreaSway*	psSway;
-	size		ui;
+	uint32*		puiSway;
+	bool		bNew;
 
-	for (ui = 0; ui < mapsSways.NumElements(); ui++)
+	puiSway = mcPlaces.FindOrAdd(GetSwayKey(psKind->uiProp, sCell, uiTurn), &bNew);
+	if (!bNew)
 	{
-		psSway = mapsSways.GetPtr(ui);
-		if ((psSway->psKind == psKind) && (psSway->uiTurn == uiTurn) && (psSway->sCell == sCell))
-		{
-			return psSway;
-		}
+		return mapsSways.GetPtr(*puiSway);
 	}
+	*puiSway = (uint32)mapsSways.NumElements();
 	psSway = NewMalloc<SAreaSway>();
 	psSway->psKind = psKind;
 	psSway->sCell = sCell;
@@ -438,10 +465,13 @@ void CAreaSways::KillSway(SAreaSway* psSway)
 //////////////////////////////////////////////////////////////////////////
 void CAreaSways::DropUnseen(void)
 {
-	size	uiKept;
-	size	ui;
+	SAreaSway*	psSway;
+	uint32		uiAt;
+	size		uiKept;
+	size		ui;
 
 	uiKept = 0;
+	mcPlaces.ReInit();
 	for (ui = 0; ui < mapsSways.NumElements(); ui++)
 	{
 		if (mapsSways.GetPtr(ui)->iShown == 0)
@@ -450,7 +480,10 @@ void CAreaSways::DropUnseen(void)
 		}
 		else
 		{
-			mapsSways.SetPtr(uiKept, mapsSways.GetPtr(ui));
+			psSway = mapsSways.GetPtr(ui);
+			uiAt = (uint32)uiKept;
+			mapsSways.SetPtr(uiKept, psSway);
+			mcPlaces.Put(GetSwayKey(psSway->psKind->uiProp, psSway->sCell, psSway->uiTurn), &uiAt);
 			uiKept++;
 		}
 	}
@@ -645,7 +678,7 @@ void CAreaSways::Choose(Ptr<CCityArea> pArea, CCityAir* pcAir, int64 iMillisecon
 				psLook->pcInstead = &psSway->cRuns;
 				psLook->sInstead = psSway->sFrom;
 				psLook->iInstead = psSway->iNear;
-				psLook->bNearer = !psSway->psKind->bHanging && (GetBoxedThing(psSway->psKind->uiProp)->iWide > 1);
+				psLook->bNearer = (psSway->psKind->eFrom == SWF_Files) && (GetBoxedThing(psSway->psKind->uiProp)->iWide > 1);
 			}
 		}
 	}

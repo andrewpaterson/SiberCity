@@ -59,6 +59,8 @@ SColourHue	GetColourHue(ARGB32 sColour);
 ARGB32		GetColour(uint32 uiRGB);
 int32		GetBrightest(ARGB32 sColour);
 int32		GetSpread(ARGB32 sColour);
+int32		GetLightness(ARGB32 sColour);
+int32		GetUnlikeness(ARGB32 sColour, ARGB32 sOther);
 bool		IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured);
 ARGB32		SetAlpha(ARGB32 sColour, int32 iAlpha);
 ARGB32		ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf);

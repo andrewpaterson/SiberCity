@@ -89,7 +89,7 @@ of walls to be painted, for PixelLab to match. The sheets there are now were mat
 darker city at night, which isn't kept here. `Now and younger, to scale.png` has the
 city's 24 trees of 29 December 2026 as high as they'd really be at their age, each with a younger one next to it and
 somebody 1.75 metres tall. TreeBuilder drew them. `birch.png` is the lush birch's first turn in its layers, for the first try at having
-PixelLab paint a tree's parts (`PixelLabList.txt`).
+PixelLab paint a tree's parts, which isn't done any more (`TreeLayersPlan.txt`, step 10).
 
 `Concept/Plane trees` has the planes PixelLab painted on 28 December 2026, when the city's were too even: F, G and H, and
 four more after each of them. The trees are TreeBuilder's instead since the day after (`TreeLayersPlan.txt`), so these only

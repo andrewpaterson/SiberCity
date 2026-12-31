@@ -84,6 +84,9 @@ enum ESwayHold
 	SWH_Sheet,		//By two of its sides, and it lifts and drops between them.
 	SWH_Plate,		//By its top, and it swings a little along its wall, all in one piece.
 	SWH_Ball,		//By its top, on a wire, and it swings any way.
+	SWH_Plant,		//By its foot, and it bends any way: a small plant in one picture.
+	SWH_Bush,		//The same, but it's stiffer and its leaves shake.
+	SWH_PlantPart,	//The upper part of the plant before it, or one of its sides.  It has no picture of its own.
 };
 
 
@@ -92,6 +95,7 @@ struct SSwayCorner
 {
 	SFloat32Vec3	sFromJoint;		//In fine cells.
 	float32			fWeight;		//How much of the layer's movement is seen there: more the farther it is from the joint.
+	float32			fPartWeight;	//The same of the next layer's, if that's a SWH_PlantPart.
 	float32			fLean;			//The same of the trunk's, which bends more the higher it is.
 	float32			fHigh;			//Over the tree's foot, in fine cells.
 	float32			fAcross;		//How far along what holds it, in fine cells, for what's held by a whole side.
