@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAY_STEP	16		//In milliseconds.  Steps begin at whole numbers of it, so a tree's the same however often it's drawn.
 #define SWAY_BEFORE	6000	//How long a tree that comes into view has been in the wind,
 #define PLANT_BEFORE	2000	//and a small plant, which forgets sooner.
+#define SWAY_FELT	2		//The most places that something feels the wind at.
 #define SWAY_KEPT	64		//Steps of the wind that it keeps, for a gust to get from one side of it to the other in.
 
 
@@ -38,9 +39,18 @@ public:
 };
 
 
+//Where something feels the wind.
+struct SSwayFelt
+{
+	SInt32Vec3		sPlace;					//In the city's fine cells.
+	SFloat32Vec2	asWinds[SWAY_KEPT];		//Of the last steps, by their number.  0.75 is light, and 1.1 strong.
+};
+
+
 //One layer as a weight on a spring from the trunk, that can go any way in 3D.  The trunk and what's still weigh nothing here.
 struct SSwaySpring
 {
+	int32			iFelt;			//Which of the places the wind that it feels is at.
 	float32			fMass;
 	float32			fSpring;		//What pulls it back, and
 	float32			fDamping;		//what slows it.
@@ -69,11 +79,14 @@ struct SSwaySpring
 //A tree that the wind moves: its trunk is a spring from the ground, and each group of its branches is one from the trunk.
 //
 //A group swings round its joint and stays as long as it is, and the farther out along it something is the farther it goes.
+//
+//A piece of a hedge feels the wind at both of its ends, and all else at one place.
 class CSwaySprings
 {
 protected:
 	CSwayView*					mpcView;		//Not held.
-	SInt32Vec3					msPlace;		//Where it feels the wind, in the city's fine cells.
+	SSwayFelt					masFelt[SWAY_FELT];
+	int32						miFelt;			//How many of those it has.
 	CArrayTemplate<SSwaySpring>	masSprings;		//The view's layers', and nothing in the trunk's.
 	bool						mbBare;			//Dead: only its branches move, half as far as if they had leaves.
 	bool						mbMoved;		//Whether miTime is when it is.
@@ -87,29 +100,33 @@ protected:
 	float32						mfWide;			//How far from the trunk the farthest group's middle is, in fine cells.
 	SFloat32Vec3				msLean;			//How far the top of the trunk is to the side.
 	SFloat32Vec3				msLeanSpeed;
-	SFloat32Vec2				masWinds[SWAY_KEPT];	//Of the last steps, by their number.  0.75 is light, and 1.1 strong.
 
 public:
 	void			Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare);
+	void			Init(CSwayView* pcView, SInt32Vec3 sFirst, SInt32Vec3 sSecond);		//A piece of a hedge.
 	void			Kill(void);
 
-	void			MoveTo(CSwayWind* pcWind, int64 iMilliseconds, SFloat32Vec2 sStir = SFloat32Vec2(0.0f, 0.0f));		//To the last step that has begun by then.  sStir is
-																												//what else blows there until then, in metres a second.
+	void			MoveTo(CSwayWind* pcWind, int64 iMilliseconds, const SFloat32Vec2* psStirs = NULL);		//To the last step that has begun by then.  psStirs
+																												//has what else blows at each place until then, in metres a second.
 	SFloat32Vec3	GetMoved(int32 iLayer, SSwayCorner* psCorner);	//How far a corner of a layer's card is from where it is with no wind, in fine cells.
-	SInt32Vec3		GetPlace(void) const;
+	int32			NumPlaces(void) const;
+	SInt32Vec3		GetPlace(int32 iFelt = 0) const;
 
 protected:
 	void			MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 iMiddle);
 	void			MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer);
-	void			MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer);
+	void			MakePlant(SSwaySpring* psSpring, SSwayLayer* psLayer, ESwayHold eHold);
+	void			MakeHedge(SSwaySpring* psSpring);
 	void			SetTrunk(float32 fMass, float32 fSwings, float32 fPull);
 	float32			GetOwn(void);
 	void			Begin(CSwayWind* pcWind);
 	void			Step(void);
-	void			KeepWind(CSwayWind* pcWind, SFloat32Vec2 sStir);
-	SFloat32Vec3	GetWind(SSwayLayer* psLayer);
+	void			KeepWinds(CSwayWind* pcWind, const SFloat32Vec2* psStirs);
+	SFloat32Vec2	FeelWind(CSwayWind* pcWind, SInt32Vec3 sPlace, SFloat32Vec2 sStir);
+	SFloat32Vec3	GetWind(SSwayLayer* psLayer, SSwaySpring* psSpring);
 	SFloat32Vec3	GetPush(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
 	SFloat32Vec3	GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
+	SFloat32Vec3	GetShaken(SSwaySpring* psSpring, SSwayCorner* psCorner);
 	SFloat32Vec3	GetSwung(SSwaySpring* psSpring, SSwayCorner* psCorner);
 };
 

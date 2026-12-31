@@ -1144,6 +1144,9 @@ EScreenKind	GetScreenKind(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
 bool	IsWeed(uint16 uiProp);
+bool	IsHedge(uint16 uiProp);
+bool	IsDeadHedge(uint16 uiProp);
+bool	IsFlowerBed(uint16 uiProp);		//One with flowers in it.
 bool	IsForPlanter(uint16 uiProp);		//A ginkgo or a cherry of the pavements, whose roots don't break one, or a box.
 bool	IsRooted(uint16 uiProp);			//Weeds, a shrub, a hedge or a sapling, which need ground that they can grow out of, or a planter.
 bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood, flowers for the dead.

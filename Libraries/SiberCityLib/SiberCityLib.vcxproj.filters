@@ -969,6 +969,12 @@
     <ClCompile Include="DeathsCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="FlowerBeds.cpp">
+      <Filter>Source\Area\Sways</Filter>
+    </ClCompile>
+    <ClCompile Include="HedgePieces.cpp">
+      <Filter>Source\Area\Sways</Filter>
+    </ClCompile>
     <ClCompile Include="PersonCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
@@ -977,6 +983,9 @@
     </ClCompile>
     <ClCompile Include="PersonReport.cpp">
       <Filter>Source\Cards</Filter>
+    </ClCompile>
+    <ClCompile Include="PlantCard.cpp">
+      <Filter>Source\Area\Sways</Filter>
     </ClCompile>
     <ClCompile Include="ReportLink.cpp">
       <Filter>Source\Cards</Filter>
@@ -1616,6 +1625,12 @@
     <ClInclude Include="DeathsCard.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
+    <ClInclude Include="FlowerBeds.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
+    <ClInclude Include="HedgePieces.h">
+      <Filter>Source\Area\Sways</Filter>
+    </ClInclude>
     <ClInclude Include="PersonCard.h">
       <Filter>Source\Cards</Filter>
     </ClInclude>
@@ -1624,6 +1639,9 @@
     </ClInclude>
     <ClInclude Include="PersonReport.h">
       <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantCard.h">
+      <Filter>Source\Area\Sways</Filter>
     </ClInclude>
     <ClInclude Include="ReportLink.h">
       <Filter>Source\Cards</Filter>

@@ -20,21 +20,30 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __SMALL_PLANTS_H__
 #define __SMALL_PLANTS_H__
-#include "Guide.h"
-#include "PropPictures.h"
-#include "SwayLayers.h"
+#include "PlantCard.h"
 #include "PlantHalves.h"
 
 
 #define PLANT_LONG		46		//Pixels: as high as a person.  What's longer has a lower and an upper part.
 
 
+//Which layer something that's painted is in.
+enum EPlantPart
+{
+	PLP_Plant,		//All of it, or its left half.
+	PLP_Right,
+	PLP_Stake,
+};
+
+
 //A prop that's all one small plant, which the wind bends from its foot.
 struct SSmallPlant
 {
-	uint16	uiProp;
-	bool	bScattered;		//It's stalks that come up all over its game cell, and not out of one place.
-	bool	bHalves;		//It's cut down its middle, between its stems, and each half bends by itself.
+	uint16		uiProp;
+	ESwayHold	eHold;			//SWH_Plant, or SWH_Sapling, which has a stake that it's tied to.
+	bool		bScattered;		//It's stalks that come up all over its game cell, and not out of one place.
+	bool		bHalves;		//It's cut down its middle, between its stems, and each half bends by itself.
+	bool		bBare;			//It has no leaves for the wind to catch, so it goes half as far.
 };
 
 
@@ -43,30 +52,27 @@ struct SSmallPlant
 //
 //One that's long has a second spring, which is a layer with no picture (SWH_PlantPart).  What's between the two moves by some of both, so nothing
 //comes apart.
-class CPlantCutter
+//
+//A sapling's stake is a layer that's still, and the sapling is as still up to the stake's top, over the tie between them.
+class CPlantCutter : public CPlantCard
 {
 protected:
-	CColourPicture*	mpcPicture;		//Not held.
-	CDepthPicture*	mpcDepths;
-	CPlantHalves	mcHalves;
-	bool			mbScattered;
-	bool			mbHalves;
-	bool			mbLong;
-	int32			miNearer;		//How much nearer than its picture says it is, for where it is in its game cell.
-	SInt32Vec2		msCorner;		//What's painted of the picture's, from the game cell's, on the screen.
-	SInt32Vec2		msMiddle;		//The game cell's middle, from there.
-	int32			miTop;			//The rows that it goes from and
-	int32			miFoot;			//to, which is the one under it.
-	int32			miLeft;
-	int32			miRight;
+	CPlantHalves			mcHalves;
+	CArrayTemplate<bool>	mabStake;		//The picture's pixels that are.
+	int32					miStakeTop;		//Its row, or the plant's foot.
+	ESwayHold				meHold;
+	bool					mbScattered;
+	bool					mbHalves;
+	bool					mbLong;
 
 public:
 	void	Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPicture* psPicture, CDepthPicture* pcDepths, SInt32Vec2 sHome);
 
 protected:
-	bool	FindSides(void);
-	bool	IsIn(int32 x, int32 y, bool bRight);
-	void	AddLayers(CSwayView* pcDest, bool bRight);
+	bool	IsIn(int32 x, int32 y, int32 iPart) override;
+	bool	IsStake(int32 x, int32 y);
+	void	FindStake(void);
+	void	AddLayers(CSwayView* pcDest, EPlantPart ePart);
 	int32	FindBend(void);
 	void	SetCorners(SSwayLayer* psLayer);
 };

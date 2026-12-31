@@ -162,8 +162,8 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			pcFixture->Cut(psPlant, uiTurn);
-			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : (psPlant->bHalves ? 4 : 2), pcFixture->mcView.NumLayers());
-			AssertInt(SWH_Plant, pcFixture->mcView.Get(0)->eHold);
+			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : (psPlant->bHalves ? 4 : 2) + ((psPlant->eHold == SWH_Sapling) ? 1 : 0), pcFixture->mcView.NumLayers());
+			AssertInt(psPlant->eHold, pcFixture->mcView.Get(0)->eHold);
 			if (pcFixture->mcView.NumLayers() > 1)
 			{
 				AssertInt(SWH_PlantPart, pcFixture->mcView.Get(1)->eHold);
@@ -327,6 +327,46 @@ static void TestPlantWinds(CPlantFixture* pcFixture)
 			AssertTrue(fApart > 0.1f);
 		}
 		cBeside.Kill();
+		cSprings.Kill();
+		pcFixture->Drop();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The strongest wind there is doesn't throw it farther than it's long, or have it jump about.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlantStorms(CPlantFixture* pcFixture)
+{
+	CSwaySprings	cSprings;
+	CLateWind		cWind;
+	SSwayCorner*	psTop;
+	SFloat32Vec3	sMoved;
+	SFloat32Vec3	sBefore;
+	float32			fJump;
+	int32			iMoment;
+	size			ui;
+
+	for (ui = 0; ui < NumSmallPlants(); ui++)
+	{
+		pcFixture->Cut(GetSmallPlant(ui), 0);
+		psTop = GetTop(&pcFixture->mcView);
+		cSprings.Init(&pcFixture->mcView, SInt32Vec3(80, 80, 16), false);
+		cWind.Init(40.0f, 20.0f, 0);
+		sBefore.Init(0.0f, 0.0f, 0.0f);
+		fJump = 0.0f;
+		for (iMoment = 0; iMoment < PLANTS_MOMENTS * 4; iMoment++)
+		{
+			cSprings.MoveTo(&cWind, PLANTS_LATER + iMoment * SWAY_STEP);
+			sMoved = cSprings.GetMoved(0, psTop);
+			AssertTrue(sMoved.Magnitude() < psTop->fHigh * 1.5f);		//It isn't, if it's not a number.
+			sBefore -= sMoved;
+			fJump = (iMoment > 0) ? fmaxf(fJump, sBefore.Magnitude()) : fJump;
+			sBefore = sMoved;
+		}
+		AssertTrue(fJump < psTop->fHigh * 0.15f);
 		cSprings.Kill();
 		pcFixture->Drop();
 	}
@@ -654,6 +694,7 @@ void TestSmallPlants(void)
 	TestPlantHalves(&cFixture);
 	TestPlantPictures(&cFixture);
 	TestPlantWinds(&cFixture);
+	TestPlantStorms(&cFixture);
 	TestPlantUpperLater(&cFixture);
 	TestPlantArea(&cFixture);
 	cFixture.Kill();
