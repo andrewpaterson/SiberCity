@@ -18,6 +18,8 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "StandardLib/ObjectReader.h"
+#include "StandardLib/ObjectWriter.h"
 #include "City.h"
 #include "CityRailway.h"
 #include "ServiceHours.h"
@@ -111,6 +113,30 @@ void CCityRailway::Make(CCity* pcCity, int32 iMinute)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, after Read.  Its trains aren't saved yet and begin afresh, but chance goes on from where it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::GoOn(CCity* pcCity, int32 iMinute)
+{
+	CRandom	cRandom;
+
+	cRandom = mcRandom;
+	Make(pcCity, iMinute);
+	mcRandom = cRandom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRailway::Write(CObjectWriter* pcFile) { return mcRandom.Write(pcFile); }
+bool CCityRailway::Read(CObjectReader* pcFile) { return mcRandom.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

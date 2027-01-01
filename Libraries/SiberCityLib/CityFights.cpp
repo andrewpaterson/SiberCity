@@ -21,6 +21,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "StandardLib/ObjectReader.h"
+#include "StandardLib/ObjectWriter.h"
 #include "CityFights.h"
 #include "CityPassing.h"
 #include "CityUnits.h"
@@ -89,15 +91,25 @@ void CCityFights::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFights::Make(CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CStandingPlaces* pcStanding, uint32 uiSeed)
+void CCityFights::Make(CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CStandingPlaces* pcStanding)
 {
 	mpcWays = pcWays;
 	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;
 	mpcStanding = pcStanding;
 	masFights.ReInit();
-	muiNumber = uiSeed * 1000;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The fights that come after go by their numbers, so that the same fight goes the same way.  The fights that are seen aren't saved,
+// but that is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFights::SetNumber(uint32 uiNumber) { muiNumber = uiNumber; }
+bool CCityFights::Write(CObjectWriter* pcFile) { return pcFile->WriteInt32(muiNumber); }
+bool CCityFights::Read(CObjectReader* pcFile) { return pcFile->ReadInt32(&muiNumber); }
 
 
 //////////////////////////////////////////////////////////////////////////

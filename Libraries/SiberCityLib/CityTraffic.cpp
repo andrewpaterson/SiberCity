@@ -20,6 +20,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
+#include "StandardLib/ObjectReader.h"
+#include "StandardLib/ObjectWriter.h"
 #include "City.h"
 #include "SlipRoads.h"
 #include "VehicleColours.h"
@@ -183,6 +185,32 @@ void CCityTraffic::Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 i
 	AddVehicles(uiMost);
 	mcTrips.Make();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, after Read.  Its vehicles aren't saved yet and come in afresh, but chance goes on from where it was, and the lights with
+// the ticks there have been.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute, int32 iTick)
+{
+	CRandom	cRandom;
+
+	cRandom = mcRandom;
+	Make(pcCity, pcPaths, uiMost, iMinute);
+	mcRandom = cRandom;
+	miTick = iTick;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::Write(CObjectWriter* pcFile) { return mcRandom.Write(pcFile); }
+bool CCityTraffic::Read(CObjectReader* pcFile) { return mcRandom.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

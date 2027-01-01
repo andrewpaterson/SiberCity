@@ -43,6 +43,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //(CCityRailway).  The same city always goes the same way, wherever nobody looks and however many threads it has.  It only
 //reads the city.
 //
+//What's saved of it (CSavedCity) has its people, and what its city was made from but not the city: whoever loads it makes that
+//again (GetRecipe, RemakeCity), and then has it go on (GoOn).  There's one clock, its people's, which everything else is told.
+//
 //It's the PC's, to try the city with: how the machines with a W65C816 do it is still to be planned.
 class CCitySimulation : public CObject
 {
@@ -58,13 +61,13 @@ protected:
 	CCityTraffic					mcTraffic;
 	CCityRailway					mcRailway;
 	Ptr<CCityBehaviour>				mpBehaviour;
-	int32							miDay;			//From 1.
-	int32							miMinute;		//Of the day.
-	int32							miTick;			//Of the minute.
-	int32							miTicks;		//Since it was made.
+	SCityRecipe						msRecipe;		//Its city's,
+	uint32							muiCityHash;	//and what that came to (CCity::GetHash).
+	uint32							muiVehiclesMost;
 
 public:
 	void			Init(CCity* pcCity, int32 iMinute, size uiPeopleMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST, int32 iThreads = 1, bool bFillStreets = false);
+	bool			GoOn(CCity* pcCity, int32 iThreads = 1);
 	void			Class(void) override;
 	void			Free(void) override;
 
@@ -81,9 +84,16 @@ public:
 	CCityRides*	GetRides(void);
 	CCityHomes*		GetHomes(void);
 	CFootPaths*		GetPaths(void);
-	int32			GetTicks(void) const;
-	int32			GetDay(void) const;
-	int32			GetMinute(void) const;
+	const SCityRecipe*	GetRecipe(void);
+	int32			GetTicks(void);
+	int32			GetDay(void);
+	int32			GetMinute(void);
+
+protected:
+	void			InitParts(int32 iThreads);
+	void			MakeWays(CCity* pcCity);
+	void			MakeRides(CCity* pcCity, SCityParts* psParts);
+	void			TellMinute(void);
 };
 
 

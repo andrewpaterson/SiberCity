@@ -73,6 +73,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	masHolders.Init();
 	mbRunningUp = false;
 	SetParts(psParts);
+	mcFights.SetNumber(muiSeed * 1000);
 	msParts.pcHomes->AddOffers(&mpOffers);
 	cFounding.Init(this);
 	cFounding.Make(pcPlan, uiMinute);
@@ -336,6 +337,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcFamilies.Write(pcFile));
 	ReturnOnFalse(mcProtection.Write(pcFile));
 	ReturnOnFalse(mcShots.Write(pcFile));
+	ReturnOnFalse(mcFights.Write(pcFile));
 	ReturnOnFalse(mcRoomAir.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
@@ -365,6 +367,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcFamilies.Read(pcFile));
 	ReturnOnFalse(mcProtection.Read(pcFile));
 	ReturnOnFalse(mcShots.Read(pcFile));
+	ReturnOnFalse(mcFights.Read(pcFile));
 	ReturnOnFalse(mcRoomAir.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
@@ -421,7 +424,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcStanding.SetTick(muiTicks);
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
-	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
+	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding);
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	mcCodes.FindOuter(msParts.pcCity->GetRooms(), msParts.pcWays);
@@ -540,6 +543,7 @@ uint32 CCityBehaviour::GetBed(uint16 uiWho) { return masRecords.Get(uiWho)->uiBe
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 bool CCityBehaviour::IsRunningUp(void) { return mbRunningUp; }
 void CCityBehaviour::SetRunningUp(bool bRunningUp) { mbRunningUp = bRunningUp; }
+bool CCityBehaviour::IsMinuteOver(void) { return mpStepper->GetTick() == 0; }
 uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 void CCityBehaviour::AddHolders(SHomeHolders* psHolders) { masHolders.Add(psHolders); }

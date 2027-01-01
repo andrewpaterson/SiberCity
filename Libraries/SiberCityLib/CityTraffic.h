@@ -39,6 +39,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TrafficWeaving.h"
 
 
+class CObjectReader;
+class CObjectWriter;
+
+
 class CCity;
 
 
@@ -118,6 +122,9 @@ public:
 	void				Kill(void);
 
 	void				Make(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
+	void				GoOn(CCity* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute, int32 iTick);
+	bool				Write(CObjectWriter* pcFile);
+	bool				Read(CObjectReader* pcFile);
 	void				FillStreets(size uiMost);
 	void				SetMinute(int32 iMinute);
 	void				Tick(void);

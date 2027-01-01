@@ -244,6 +244,7 @@ public:
 	bool				IsRunningUp(void);
 	void				SetRunningUp(bool bRunningUp);
 	uint32				GetTicksInMinute(void);
+	bool				IsMinuteOver(void);			//The next tick is the next minute's first.
 	uint32				GetMinuteOfAll(void);
 
 	//Its topics.

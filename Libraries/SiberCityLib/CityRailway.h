@@ -71,6 +71,9 @@ public:
 	void		Kill(void);
 
 	void		Make(CCity* pcCity, int32 iMinute = 12 * 60);
+	void		GoOn(CCity* pcCity, int32 iMinute);
+	bool		Write(CObjectWriter* pcFile);
+	bool		Read(CObjectReader* pcFile);
 	void		SetMinute(int32 iMinute);
 	void		Tick(void);
 

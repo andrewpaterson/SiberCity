@@ -18,8 +18,12 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/Logger.h"
 #include "StandardLib/ClassDefines.h"
+#include "StandardLib/ObjectReader.h"
+#include "StandardLib/ObjectWriter.h"
 #include "StandardLib/Objects.h"
+#include "CityFounding.h"
 #include "CitySimulation.h"
 #include "ParkingPlaces.h"
 #include "CardText.h"
@@ -38,6 +42,40 @@ void CCitySimulation::Init(CCity* pcCity, int32 iMinute, size uiPeopleMost, size
 	SCityParts			sParts;
 	SInt32Vec2			sFoot;
 
+	iMinute = iMinute % MINUTES_IN_DAY;
+	msRecipe = *pcCity->GetRecipe();
+	muiCityHash = pcCity->GetHash();
+	muiVehiclesMost = (uint32)uiVehiclesMost;
+	InitParts(iThreads);
+	MakeWays(pcCity);
+	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost, iMinute);
+	if (bFillStreets)
+	{
+		mcTraffic.FillStreets(uiVehiclesMost);
+	}
+	mcRailway.Make(pcCity, iMinute);
+	MakeRides(pcCity, &sParts);
+	mcRides.SetMinute(iMinute);
+
+	cPlan.Init();
+	cPlan.Make(&mcHomes, pcCity->GetSeed(), uiPeopleMost);
+	cPlan.AddVisitors(mcRides.GetStops()->FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE, (mcTraffic.GetTrips()->Num() > 0) ? NumPlacesOutside(pcCity->GetGrid()) : 0);
+	pBehaviour = OPMalloc<CCityBehaviour>(&sParts, &cPlan, (uint16)iMinute);
+	cPlan.Kill();
+
+	PreInit();
+	mpBehaviour = pBehaviour;
+	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySimulation::InitParts(int32 iThreads)
+{
 	mcThreads.Init(iThreads);
 	mcPaths.Init();
 	mcWays.Init();
@@ -46,40 +84,66 @@ void CCitySimulation::Init(CCity* pcCity, int32 iMinute, size uiPeopleMost, size
 	mcHomes.Init();
 	mcTraffic.Init();
 	mcRailway.Init();
-	miDay = 1;
-	miMinute = iMinute % MINUTES_IN_DAY;
-	miTick = 0;
-	miTicks = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What nothing that happens in the city changes, and the traffic needs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySimulation::MakeWays(CCity* pcCity)
+{
 	mcPaths.Make(pcCity->GetLayout(), pcCity->GetGrid(), &mcThreads);
 	mcPaths.DropCutOff();
 	mcWays.Make(pcCity->GetGrid(), pcCity->GetRooms(), &mcPaths, &mcThreads);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
-	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost, miMinute);
-	if (bFillStreets)
-	{
-		mcTraffic.FillStreets(uiVehiclesMost);
-	}
-	mcRailway.Make(pcCity, miMinute);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once there's traffic and there are trains.  With this the parts are all there, and psParts says where they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySimulation::MakeRides(CCity* pcCity, SCityParts* psParts)
+{
 	mcRides.Make(pcCity, &mcPaths, &mcTraffic, &mcRailway);
-	mcRides.SetMinute(miMinute);
 	mcRoutes.Make(pcCity->GetGrid(), pcCity->GetRooms(), &mcPaths, &mcWays, &mcRides);
 
-	sParts.pcCity = pcCity;
-	sParts.pcPaths = &mcPaths;
-	sParts.pcWays = &mcWays;
-	sParts.pcRoutes = &mcRoutes;
-	sParts.pcHomes = &mcHomes;
-	sParts.pcTraffic = &mcTraffic;
-	sParts.pcThreads = &mcThreads;
-	cPlan.Init();
-	cPlan.Make(&mcHomes, pcCity->GetSeed(), uiPeopleMost);
-	cPlan.AddVisitors(mcRides.GetStops()->FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE, (mcTraffic.GetTrips()->Num() > 0) ? NumPlacesOutside(pcCity->GetGrid()) : 0);
-	pBehaviour = OPMalloc<CCityBehaviour>(&sParts, &cPlan, (uint16)miMinute);
-	cPlan.Kill();
+	psParts->pcCity = pcCity;
+	psParts->pcPaths = &mcPaths;
+	psParts->pcWays = &mcWays;
+	psParts->pcRoutes = &mcRoutes;
+	psParts->pcHomes = &mcHomes;
+	psParts->pcTraffic = &mcTraffic;
+	psParts->pcThreads = &mcThreads;
+}
 
-	PreInit();
-	mpBehaviour = pBehaviour;
-	PostInit();
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once it's been read, from where it was when it was saved.  The city has to have been made again as it was (GetRecipe).  False if
+// it isn't the same one: another is made from that now, and nothing would be where its people know it to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySimulation::GoOn(CCity* pcCity, int32 iThreads)
+{
+	SCityParts	sParts;
+
+	if (pcCity->GetHash() != muiCityHash)
+	{
+		return gcLogger.Error2(__METHOD__, " The city isn't the one that the simulation was saved in.", NULL);
+	}
+	mcThreads.Kill();
+	mcThreads.Init(iThreads);
+	MakeWays(pcCity);
+	mcTraffic.GoOn(pcCity, &mcPaths, muiVehiclesMost, GetMinute(), GetTicks());
+	mcRailway.GoOn(pcCity, GetMinute());
+	MakeRides(pcCity, &sParts);
+	TellMinute();
+	mpBehaviour->GoOn(&sParts);
+	return true;
 }
 
 
@@ -99,10 +163,9 @@ void CCitySimulation::Class(void)
 	U_Unknown(CCityTraffic, mcTraffic);
 	U_Unknown(CCityRailway, mcRailway);
 	M_Pointer(mpBehaviour);
-	U_Int32(miDay);
-	U_Int32(miMinute);
-	U_Int32(miTick);
-	U_Int32(miTicks);
+	U_Data(SCityRecipe, msRecipe);
+	U_UInt32(muiCityHash);
+	U_UInt32(muiVehiclesMost);
 }
 
 
@@ -126,23 +189,26 @@ void CCitySimulation::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's made from its city, and only its people are saved.
+// What isn't made again from its city.  Its people are an object of their own.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::Save(CObjectWriter* pcFile)
 {
-	return false;
+	ReturnOnFalse(mcTraffic.Write(pcFile));
+	return mcRailway.Write(pcFile);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// It wants its city before anything else (GoOn).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySimulation::Load(CObjectReader* pcFile)
 {
-	return false;
+	InitParts(1);
+	ReturnOnFalse(mcTraffic.Read(pcFile));
+	return mcRailway.Read(pcFile);
 }
 
 
@@ -159,9 +225,39 @@ CIndoorWays* CCitySimulation::GetWays(void) { return &mcWays; }
 CCityRides* CCitySimulation::GetRides(void) { return &mcRides; }
 CCityHomes* CCitySimulation::GetHomes(void) { return &mcHomes; }
 CFootPaths* CCitySimulation::GetPaths(void) { return &mcPaths; }
-int32 CCitySimulation::GetTicks(void) const { return miTicks; }
-int32 CCitySimulation::GetDay(void) const { return miDay; }
-int32 CCitySimulation::GetMinute(void) const { return miMinute; }
+const SCityRecipe* CCitySimulation::GetRecipe(void) { return &msRecipe; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the people's clock.  Theirs turns to the next minute with its first tick, and this as soon as the last one's over.  Days are from 1.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCitySimulation::GetTicks(void) { return (int32)mpBehaviour->GetTicks(); }
+int32 CCitySimulation::GetMinute(void) { return (mpBehaviour->GetMinuteOfDay() + (mpBehaviour->IsMinuteOver() ? 1 : 0)) % MINUTES_IN_DAY; }
+int32 CCitySimulation::GetDay(void)
+{
+	bool	bNext;
+
+	bNext = mpBehaviour->IsMinuteOver() && (mpBehaviour->GetMinuteOfDay() == MINUTES_IN_DAY - 1);
+	return mpBehaviour->GetDay() - CITY_FIRST_DAY + (bNext ? 2 : 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySimulation::TellMinute(void)
+{
+	int32	iMinute;
+
+	iMinute = GetMinute();
+	mcTraffic.SetMinute(iMinute);
+	mcRailway.SetMinute(iMinute);
+	mcRides.SetMinute(iMinute);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -174,20 +270,5 @@ void CCitySimulation::Tick(void)
 	mpBehaviour->Tick();
 	mcTraffic.Tick();
 	mcRailway.Tick();
-
-	miTicks++;
-	miTick++;
-	if (miTick == TICKS_IN_MINUTE)
-	{
-		miTick = 0;
-		miMinute++;
-		if (miMinute == MINUTES_IN_DAY)
-		{
-			miMinute = 0;
-			miDay++;
-		}
-		mcTraffic.SetMinute(miMinute);
-		mcRailway.SetMinute(miMinute);
-		mcRides.SetMinute(miMinute);
-	}
+	TellMinute();
 }

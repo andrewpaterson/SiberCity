@@ -29,6 +29,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FoundingVehicles.h"
 
 
+#define CITY_FIRST_DAY	7		//Of the people's, a Monday: the week's rent is paid on it.
+
+
 //Puts the first people in a city: their homes, work, schools, ties and belongings, and has them in the middle of a day.  It's
 //made for that and dropped (CCityBehaviour::Init): whatever happens to them after it is CCityBehaviour's.
 class CCityFounding

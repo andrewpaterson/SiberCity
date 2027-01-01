@@ -27,6 +27,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandingPlaces.h"
 
 
+class CObjectReader;
+class CObjectWriter;
+
+
 #define FIGHT_ROAD_TICKS	100		//At most, that anybody's in the road for in a fight.
 
 
@@ -100,7 +104,10 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CStandingPlaces* pcStanding, uint32 uiSeed);
+	void			Make(CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CStandingPlaces* pcStanding);
+	void			SetNumber(uint32 uiNumber);
+	bool			Write(CObjectWriter* pcFile);
+	bool			Read(CObjectReader* pcFile);
 	void			Add(uint16 uiWho, uint16 uiOther, uint16 uiBegan, SPlace sPlace, SInt32Vec3 sFeet, SInt32Vec3 sOther);
 	void			Remove(size uiFight);
 	void			Tick(void);

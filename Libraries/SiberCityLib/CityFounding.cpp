@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define RUN_UP_MINUTES		75	//Of everyone's day before it's first seen.
-#define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -176,7 +175,7 @@ void CCityFounding::Begin(uint16 uiMinute)
 	uint16	uiWho;
 	int32	iFrom;
 
-	iFrom = FIRST_DAY * MINUTES_IN_DAY + uiMinute - 1 - RUN_UP_MINUTES;
+	iFrom = CITY_FIRST_DAY * MINUTES_IN_DAY + uiMinute - 1 - RUN_UP_MINUTES;
 	mpcPeople->SetTime((uint16)(iFrom / MINUTES_IN_DAY), (uint16)(iFrom % MINUTES_IN_DAY));
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
