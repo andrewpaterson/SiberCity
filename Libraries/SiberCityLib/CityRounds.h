@@ -67,6 +67,7 @@ public:
 	void	TakeFromBack(uint16 uiWho, uint16 uiVehicle);
 
 protected:
+	bool	IsForShops(uint16 uiWho);
 	bool	IsFetching(uint16 uiWho);
 	uint16	GetDriverFor(uint16 uiWho);
 	bool	IsLeaving(uint16 uiWho);

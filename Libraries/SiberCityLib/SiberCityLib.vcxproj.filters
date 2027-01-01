@@ -1215,6 +1215,9 @@
     <ClCompile Include="SubjectCard.cpp">
       <Filter>Source\Cards</Filter>
     </ClCompile>
+    <ClCompile Include="VendingMachines.cpp">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CityChance.h">
@@ -2224,6 +2227,9 @@
     </ClInclude>
     <ClInclude Include="SubjectCard.h">
       <Filter>Source\Cards</Filter>
+    </ClInclude>
+    <ClInclude Include="VendingMachines.h">
+      <Filter>Source\Behaviour\Food and Shops</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

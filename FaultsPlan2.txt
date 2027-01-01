@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: item 24, and then stages 4 to 6 land together
+Next: item 25, and then stages 6 and 7 land together
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -106,6 +106,7 @@ None is open.  Answered on 1 January 2027:
 - **23 Alley toilets [sure]:** the door is only painted on, and people vanish through it. Add open, half-open and engaged pictures, and a step inside.
   - Built 2027-01-01: the two leaves slide apart as somebody comes up, it's dark inside with a bowl, they close behind them, and the green lamp turns red while it's engaged. The same happens as they leave.
 - **24 Vending machines [new]:** they sell one endless meal. Give each a stock, a choice, a price, a dark window when it's sold out, and deliveries. Suggested: noodles, soup and canned coffee; soda, soy milk and beer; crisps, sweets, cigarettes, batteries, cassettes and umbrellas.
+  - Built 2027-01-01: every machine sells what is cold, hot or sundries, from a stock of its own with prices. Clicking one lists what it has. It is dark when it is sold out, a van fills it on its round, and people buy what they feel like: some take crisps, a drink or cigarettes as well. In a whole city of 713 machines people bought 8,378 meals in two days, and at most 49 machines (7%) were sold out at once.
 - **38 Standing fan [sure]:** `FindHead` takes the middle of the whole cage, which is about 1.4 pixels off the hub. Correct it for each turn.
   - Built 2027-01-01: the blades go round where they meet. A test checks that a turn by one blade looks most like the fan as it was round that point, from every side.
 

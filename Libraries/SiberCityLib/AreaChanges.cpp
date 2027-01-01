@@ -267,10 +267,10 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's as it is by who uses it: one of an arcade's machines, a washer or a dryer, or a toilet in an alley.
+// What's as it is by who uses it: one of an arcade's machines, a washer or a dryer, a toilet in an alley, or a vending machine.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsPlayed(EPictureChange eChange) { return (eChange == PC_Game) || (eChange == PC_TableGame) || (eChange == PC_Pinball) || (eChange == PC_Drum) || (eChange == PC_Booth); }
+bool IsPlayed(EPictureChange eChange) { return (eChange == PC_Game) || (eChange == PC_TableGame) || (eChange == PC_Pinball) || (eChange == PC_Drum) || (eChange == PC_Booth) || (eChange == PC_Vending); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -333,7 +333,7 @@ void CAreaChanges::FindPlayers(CCitySimulation* pcSimulation)
 		for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
 		{
 			psSpot = pcHomes->GetSpot(uiSpot);
-			if ((psSpot->uiProp != psChange->uiProp) || (psSpot->uiRoom != psChange->uiRoom))
+			if ((psSpot->uiProp != GetPlainProp(psChange->uiProp)) || (psSpot->uiRoom != psChange->uiRoom))
 			{
 				continue;
 			}
@@ -791,6 +791,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Booth:
 		return FindBoothDoor(psChange, pcSimulation->GetBehaviour());
+
+	case PC_Vending:
+		return ((psChange->uiSpot != HOME_SPOTS_NONE) && pcSimulation->GetBehaviour()->GetMachines()->IsSoldOut(psChange->uiSpot)) ? 1 : 0;
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

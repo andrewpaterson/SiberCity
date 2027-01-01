@@ -160,7 +160,7 @@ EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 {
 	switch (uiKind)
 	{
-	case PIT_Food:		return (uiState == FOOD_COOKED) ? TH_Meal : TH_Food;
+	case PIT_Food:		return IsVended(uiState) ? (GetVendedKind((uint8)(uiState - FOOD_VENDED))->bDrunk ? TH_Bottle : ((uiState == FOOD_VENDED + VE_Noodles) ? TH_Meal : TH_Food)) : ((uiState == FOOD_COOKED) ? TH_Meal : TH_Food);
 	case PIT_Bag:		return TH_Bag;
 	case PIT_Valuable:	return ((GetValuable(uiState)->uiSize >= TZ_Armful) && (GetValuable(uiState)->uiWeapon == WE_None)) ? TH_Crate : TH_Bag;
 	case PIT_Rubbish:	return TH_Rubbish;

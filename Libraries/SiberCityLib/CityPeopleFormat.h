@@ -41,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOLDER_SHELF			5		//What a shop sells that people keep.
 #define HOLDER_SENT				6		//What waits at a warehouse to be brought to whoever bought it.
 #define HOLDER_STREET_BIN		7		//One in a street or a park, or that a building shares.
+#define HOLDER_VENDING			8		//A vending machine.
 
 
 //The one thing the section of the time has.

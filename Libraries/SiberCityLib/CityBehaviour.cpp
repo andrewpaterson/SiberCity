@@ -161,6 +161,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcFoodOrders.Init(this);
 	mcSent.Init(this);
 	mcBins.Init(this);
+	mcMachines.Init(this);
 	mcPools.Init(this);
 	mcShops.Init(this);
 	mcRounds.Init(this);
@@ -232,6 +233,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityFoodOrders, mcFoodOrders);
 	U_Unknown(CSentThings, mcSent);
 	U_Unknown(CCityBins, mcBins);
+	U_Unknown(CVendingMachines, mcMachines);
 	U_Unknown(CCityShops, mcShops);
 	U_Unknown(CCityRounds, mcRounds);
 	U_Unknown(CCityBusinesses, mcBusinesses);
@@ -298,6 +300,7 @@ void CCityBehaviour::Free(void)
 	mcFamilies.Kill();
 	mcShots.Kill();
 	mcPools.Kill();
+	mcMachines.Kill();
 	mcBins.Kill();
 	mcSent.Kill();
 	mcFoodOrders.Kill();
@@ -395,6 +398,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	GetBelongings()->FindShelves();
 	mcSent.FindHolders();
 	mcBins.FindHolders();
+	mcMachines.FindHolders();
 	mcBusinesses.FindBoards();
 	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
@@ -534,6 +538,7 @@ CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CSentThings* CCityBehaviour::GetSent(void) { return &mcSent; }
 CCityBins* CCityBehaviour::GetBins(void) { return &mcBins; }
+CVendingMachines* CCityBehaviour::GetMachines(void) { return &mcMachines; }
 CCarPools* CCityBehaviour::GetPools(void) { return &mcPools; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
@@ -1455,7 +1460,7 @@ uint16 CCityBehaviour::GetPrice(uint32 uiOffer)
 	psOffer = mpOffers->Get(uiOffer);
 	if (psOffer->uiTask == PTA_EatFromMachine)
 	{
-		return PRICE_OF_MACHINE;
+		return mcMachines.GetPrice(uiOffer);
 	}
 	if (GetArea(psOffer->uiArea)->uiArea == HA_Staff)
 	{
@@ -1783,6 +1788,10 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 	if ((psStep->uiAct == PAC_BuyThing) && (mcVisitors.Find(uiWho) != NULL))
 	{
 		return BuyPresent(uiWho, mcVisitors.Find(uiWho));
+	}
+	if ((psStep->uiAct == PAC_Serve) && (uiOffer != ITEM_NONE) && (mpOffers->Get(uiOffer)->uiTask == PTA_EatFromMachine))
+	{
+		return mcMachines.Serve(uiWho, uiOffer);
 	}
 	return (psStep->uiAct == CAC_Air) ? mcRoomAir.SeeToAir(uiWho) : CPersonWorld::DoAct(uiWho, psStep, uiOffer);
 }

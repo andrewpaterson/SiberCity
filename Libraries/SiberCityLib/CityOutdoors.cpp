@@ -360,7 +360,7 @@ uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, in
 	{
 		psSpot = mpcPeople->GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && (!psSpot->bAtTable || (mpcPeople->GetPicnics()->FindPicnicAt(uiSpot) == BEHAVIOUR_NONE)) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
+		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && (!psSpot->bAtTable || (mpcPeople->GetPicnics()->FindPicnicAt(uiSpot) == BEHAVIOUR_NONE)) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->IsOn(psSpot->uiOffer, mpcPeople->GetItems()) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;

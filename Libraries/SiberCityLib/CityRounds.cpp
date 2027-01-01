@@ -569,7 +569,7 @@ uint16 CCityRounds::FindCourierStop(uint16 uiWho)
 //
 // Where they drive to next for their work.  They don't set out if they wouldn't be back in time, and go back from the first stop if it's got
 // too late for another.  What somebody bought that's too big to carry is brought to them first.  What a shop has sent for is taken to it, and a courier goes back for more once everything they had has been brought.  Bins are emptied from one
-// building to the next.
+// building to the next, and a vending machine that's nearly sold out is filled before a shop is brought more.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
@@ -619,6 +619,12 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 	if (bOut && ((uiHome == HK_Shop) || IsCourier(uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2)))
 	{
 		psAt->sPlace = psPost->sPlace;
+		return true;
+	}
+	uiSpot = (IsForShops(uiWho) && mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2)) ? mpcPeople->GetMachines()->FindToFill(uiWho, GetVehicle(uiWho), STOP_NEAR, STOP_FAR, STOP_WALK) : HOME_SPOTS_NONE;
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		psAt->sPlace = (mpcPeople->GetStanding()->FindFree(uiWho, mpcPeople->GetSpot(uiSpot)->sPlace, &sBeside, COURIER_BESIDE) && mpcPeople->GetStanding()->Take(uiWho, sBeside)) ? sBeside : mpcPeople->GetSpot(uiSpot)->sPlace;
 		return true;
 	}
 	uiStop = mpcPeople->GetWork()->IsDue(uiWho, STOP_MINUTES * 2) ? FindStopFor(uiWho, psPost) : (uint16)BEHAVIOUR_NONE;
@@ -811,6 +817,7 @@ void CCityRounds::FindFarBeat(uint16 uiWho, SStepAt* psAt)
 // Whether it's a shop's van that goes to a warehouse with empty crates and comes back with full ones.
 //
 //////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsForShops(uint16 uiWho) { return mpcPeople->GetArea(mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace)->uiKind == HK_Warehouse; }
 bool CCityRounds::IsFetching(uint16 uiWho) { return mpcPeople->GetArea(mpcPeople->GetWork()->GetOf(uiWho)->uiWorkplace)->uiKind == HK_Shop; }
 
 
@@ -848,15 +855,17 @@ bool CCityRounds::Load(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// At a stop: what they've brought is there, with some more of what's in the back.  A shop's van is filled at the warehouse.
+// At a stop: what they've brought is there, with some more of what's in the back.  A shop's van is filled at the warehouse, and a crate fills a
+// vending machine.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRounds::Deliver(uint16 uiWho)
 {
-	SOwnedVehicle*	psVehicle;
-	uint32			uiCrate;
-	uint16			uiVehicle;
-	uint16			uiArea;
+	SOwnedVehicle*		psVehicle;
+	SVendingMachine*	psMachine;
+	uint32				uiCrate;
+	uint16				uiVehicle;
+	uint16				uiArea;
 
 	uiVehicle = GetVehicle(uiWho);
 	if ((uiVehicle == BEHAVIOUR_NONE) || IsCourier(uiWho) || !IsAway(uiWho) || mpcPeople->GetSent()->Bring(uiWho))
@@ -873,6 +882,13 @@ void CCityRounds::Deliver(uint16 uiWho)
 	if (uiCrate != ITEM_NONE)
 	{
 		mpcPeople->GetItems()->Remove(uiCrate);
+	}
+	psMachine = IsForShops(uiWho) ? mpcPeople->GetMachines()->FindBy(mpcPeople->GetPlace(uiWho)) : NULL;
+	if ((psMachine != NULL) && mpcPeople->GetMachines()->IsShort(psMachine))
+	{
+		mpcPeople->GetMachines()->Fill(psMachine);
+		psVehicle->uiCargo = (uint8)(psVehicle->uiCargo - Lesser((int32)psVehicle->uiCargo, 1));
+		return;
 	}
 	uiArea = mpcPeople->GetParts()->pcHomes->GetAreaAt(mpcPeople->GetPlace(uiWho));
 	if ((uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(uiArea)->uiArea == HA_Shop))

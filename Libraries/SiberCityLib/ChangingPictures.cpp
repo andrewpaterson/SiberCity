@@ -60,6 +60,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BOOTH_BOWL_TOP			18		//the bowl come, and
 #define BOOTH_BOWL_WIDTH		4		//how far the bowl goes to either side.
 #define BOOTH_LAMP_GREEN		40		//Its lamp is greener than it's red or blue by this.
+#define MACHINE_LIT				105		//What's as light as this of a vending machine, or
+#define MACHINE_BRIGHT			170		//as bright in one of its colours, and
+#define MACHINE_COLOURFUL		40		//not grey is its light, and so is what's
+#define MACHINE_WHITE			210		//nearly white,
+#define MACHINE_DARK_PERCENT	30		//and how much of it's left once it's sold out.
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
@@ -258,6 +263,51 @@ static void DimShop(CColourPicture* pcFrame, CColourPicture* pcLit, int32 iPerce
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Not its paint, which may be red, or its steel, which is grey.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsMachineLight(ARGB32 sColour)
+{
+	int32	iRed;
+	int32	iGreen;
+	int32	iBlue;
+	int32	iMost;
+
+	iRed = Get8BitRedColour(sColour);
+	iGreen = Get8BitGreenColour(sColour);
+	iBlue = Get8BitBlueColour(sColour);
+	iMost = Greater(Greater(iRed, iGreen), iBlue);
+	return (iMost >= MACHINE_WHITE) || ((iMost - Lesser(Lesser(iRed, iGreen), iBlue) >= MACHINE_COLOURFUL) && ((iMost >= MACHINE_BRIGHT) || ((iRed * 3 + iGreen * 6 + iBlue) / 10 >= MACHINE_LIT)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A vending machine with nothing left in it: what was lit is dark.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DimMachine(CColourPicture* pcFrame, CColourPicture* pcLit)
+{
+	ARGB32	sColour;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcLit->GetHeight(); y++)
+	{
+		for (x = 0; x < pcLit->GetWidth(); x++)
+		{
+			sColour = pcLit->Get(x, y);
+			if ((sColour != COLOUR_CLEAR) && IsMachineLight(sColour))
+			{
+				pcFrame->Set(x, y, ScaleColour(sColour, MACHINE_DARK_PERCENT, 100));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A window that's lit, with nobody behind it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -395,6 +445,9 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_TableGame:		psPicture->eChange = PC_TableGame;		psPicture->iFrames = 1 + GAME_FRAMES;		break;
 	case PR_Pinball:		psPicture->eChange = PC_Pinball;		psPicture->iFrames = 1 + PINBALL_FRAMES;	break;
 	case PR_AlleyToilet:	psPicture->eChange = PC_Booth;			psPicture->iFrames = BD_Max;				break;
+	case PR_VendingMachine:
+	case PR_VendingMachine2:
+	case PR_VendingMachine3:	psPicture->eChange = PC_Vending;	psPicture->iFrames = 2;						break;
 	case PR_WashingMachine:
 	case PR_CoinWashers:
 	case PR_CoinDryers:		psPicture->eChange = PC_Drum;			psPicture->iFrames = DRUM_FRAMES;			break;
@@ -451,6 +504,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Pinball:		MakePinball(acFrames, psProp);	break;
 	case PC_Drum:			MakeDrums(acFrames, psProp);	break;
 	case PC_Booth:			MakeBooth(acFrames, psProp);	break;
+	case PC_Vending:		DimMachine(&acFrames[1], &psProp->cColours);	break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);

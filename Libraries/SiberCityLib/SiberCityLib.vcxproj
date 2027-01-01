@@ -367,6 +367,7 @@
     <ClCompile Include="RoomsNow.cpp" />
     <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="PlantCard.cpp" />
+    <ClCompile Include="VendingMachines.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
     <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerBreath.cpp" />
@@ -711,6 +712,7 @@
     <ClInclude Include="PrisonPlanner.h" />
     <ClInclude Include="PrisonFittings.h" />
     <ClInclude Include="SlumPlanner.h" />
+    <ClInclude Include="VendingMachines.h" />
     <ClInclude Include="WayRooms.h" />
     <ClInclude Include="WorkTables.h" />
   </ItemGroup>

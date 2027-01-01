@@ -198,6 +198,9 @@
     <ClCompile Include="TestThingsInUse.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestVendingMachines.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityWork.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

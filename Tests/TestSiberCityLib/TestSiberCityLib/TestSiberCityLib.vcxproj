@@ -123,6 +123,7 @@
     <ClCompile Include="TestMoverOrder.cpp" />
     <ClCompile Include="TestWorkMovements.cpp" />
     <ClCompile Include="TestThingsInUse.cpp" />
+    <ClCompile Include="TestVendingMachines.cpp" />
     <ClCompile Include="TestCityWork.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />

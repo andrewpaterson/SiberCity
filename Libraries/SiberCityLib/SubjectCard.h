@@ -48,6 +48,7 @@ protected:
 	void	AddMade(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	AddProtection(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken);
+	void	AddStock(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp);
 	void	AddUse(CCityBehaviour* pcPeople, uint16 uiArea, bool bWorkedAt);
 };
 

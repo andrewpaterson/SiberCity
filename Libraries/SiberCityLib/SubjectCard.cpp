@@ -289,6 +289,10 @@ void CSubjectCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SC
 	{
 		AddBroken(pcPeople, psBroken);
 	}
+	if (uiProp == PR_VendingMachine)
+	{
+		AddStock(pcPeople, sCell, psProp);
+	}
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwning()->GetOfProp(sCell, psProp));
 	uiShown = (pcPeople->GetBusinesses()->GetBoardPrice(uiProp) != 0) ? pcPeople->GetBusinesses()->GetAdvertiser(sCell) : (uint16)CORPORATION_NONE;
@@ -413,6 +417,50 @@ void CSubjectCard::AddUse(CCityBehaviour* pcPeople, uint16 uiArea, bool bWorkedA
 {
 	cOwner.Add("\n");
 	cOwner.Add(GetUsePhrase(pcPeople->GetOwning()->GetWhoMayUse(uiArea, bWorkedAt)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a vending machine has left, and for how much, such as "Noodles R9, 12 left".
+//
+//////////////////////////////////////////////////////////////////////////
+void CSubjectCard::AddStock(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp)
+{
+	SVendingMachine*	psMachine;
+	const SVendedKind*	psKind;
+	CChars				szLine;
+	int32				iLeft;
+	uint8				uiVended;
+
+	psMachine = pcPeople->GetMachines()->FindOfProp(sCell, psProp);
+	if (psMachine == NULL)
+	{
+		return;
+	}
+	for (uiVended = 0; uiVended < VE_Max; uiVended++)
+	{
+		psKind = GetVendedKind(uiVended);
+		if (psKind->uiMenu != psMachine->uiMenu)
+		{
+			continue;
+		}
+		iLeft = pcPeople->GetMachines()->CountLeft(psMachine, uiVended);
+		szLine.Init("\n");
+		AppendCapital(&szLine, psKind->szName);
+		szLine.Append(" ");
+		AppendRands(&szLine, psKind->uiPrice);
+		if (iLeft > 0)
+		{
+			szLine.Append(", ")->Append(iLeft)->Append(" left");
+		}
+		else
+		{
+			szLine.Append(", sold out");
+		}
+		cDoing.Add(szLine.Text());
+		szLine.Kill();
+	}
 }
 
 

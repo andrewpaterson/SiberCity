@@ -242,7 +242,7 @@ uint32 CCityMeals::FindStreetMachine(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In their larder, or in a machine of the building's that isn't taken.  Not for somebody who's at work.
+// In their larder, or in a machine of the building's that isn't taken or sold out.  Not for somebody who's at work.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityMeals::HasFoodAtHome(uint16 uiWho)
@@ -266,7 +266,7 @@ bool CCityMeals::HasFoodAtHome(uint16 uiWho)
 	}
 	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine, uiSpot))
 	{
-		if (mpcPeople->GetOffers()->CanTake(mpcPeople->GetSpot(uiSpot)->uiOffer, uiWho, mpcPeople->GetNow()))
+		if (mpcPeople->GetOffers()->IsOn(mpcPeople->GetSpot(uiSpot)->uiOffer, mpcPeople->GetItems()) && mpcPeople->GetOffers()->CanTake(mpcPeople->GetSpot(uiSpot)->uiOffer, uiWho, mpcPeople->GetNow()))
 		{
 			return true;
 		}

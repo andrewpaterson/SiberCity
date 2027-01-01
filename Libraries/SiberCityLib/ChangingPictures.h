@@ -61,6 +61,7 @@ enum EPictureChange
 	PC_TableGame,		//As it is, off, and then GAME_FRAMES of the table's own game.
 	PC_Pinball,			//As it is, which is never shown, and then PINBALL_FRAMES.
 	PC_Booth,			//A toilet in an alley: as it is, which is shut with nobody in it, and then the rest of EBoothDoor.
+	PC_Vending,			//A vending machine: as it is, and sold out.
 	PC_Drum,			//A washer or a dryer: as it is, which is never shown, and then the rest of DRUM_FRAMES (GetDrumFrame).
 };
 
