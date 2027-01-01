@@ -72,7 +72,7 @@ static bool IsOnCall(CCityBehaviour* pcPeople, uint16 uiWho)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void CountOnCall(CCityBehaviour* pcPeople, uint16 uiWho, STestOnCall* psOnCall)
+static void CountOnCall(CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<uint16>* pauiPosts, STestOnCall* psOnCall)
 {
 	const STaskStep*	psStep;
 	SPlace				sPost;
@@ -83,7 +83,11 @@ static void CountOnCall(CCityBehaviour* pcPeople, uint16 uiWho, STestOnCall* psO
 	iApart = GetCellsApart(GetPlaceCell(sPost), GetPlaceCell(pcPeople->GetPlace(uiWho)));
 	psOnCall->iMinutes++;
 	psOnCall->iAway += (iApart > 0) ? 1 : 0;
-	psOnCall->iTooFar += (iApart > ON_CALL_FAR) ? 1 : 0;
+	if (iApart <= ON_CALL_FAR)
+	{
+		*pauiPosts->Get(uiWho) = pcPeople->GetPerson(uiWho)->uiPost;
+	}
+	psOnCall->iTooFar += ((iApart > ON_CALL_FAR) && (*pauiPosts->Get(uiWho) == pcPeople->GetPerson(uiWho)->uiPost)) ? 1 : 0;		//Somebody may get another post, across the city, while they're at work.
 	if (psStep->uiAct == TA_Go)
 	{
 		psOnCall->iStrolling++;
@@ -112,11 +116,13 @@ static void TestWaiting(CCity* pcCity)
 	CCityBehaviour*			pcPeople;
 	STestOnCall				sOnCall;
 	uint16					uiWho;
+	CArrayTemplate<uint16>	auiPosts;		//By who: the one they were last near.
 	int32					iMinute;
 
 	memset(&sOnCall, 0, sizeof(STestOnCall));
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(8 * 60), (size)ON_CALL_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
+	InitFilled(&auiPosts, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
 	for (iMinute = 0; iMinute < ON_CALL_MINUTES; iMinute++)
 	{
 		TickMinutes(&pSimulation, 1);
@@ -124,10 +130,11 @@ static void TestWaiting(CCity* pcCity)
 		{
 			if (IsOnCall(pcPeople, uiWho))
 			{
-				CountOnCall(pcPeople, uiWho, &sOnCall);
+				CountOnCall(pcPeople, uiWho, &auiPosts, &sOnCall);
 			}
 		}
 	}
+	auiPosts.Kill();
 	gcLogger.Info2("Of ", IntToString(sOnCall.iMinutes), " minutes waited to be sent for, sat ", IntToString(sOnCall.iSitting), ", strolled ", IntToString(sOnCall.iStrolling), ", stood ", IntToString(sOnCall.iStanding), NULL);
 	gcLogger.Info2("Away from their post ", IntToString(sOnCall.iAway), ", too far ", IntToString(sOnCall.iTooFar), ", couldn't be sent for ", IntToString(sOnCall.iDeaf), NULL);
 	AssertTrue(sOnCall.iMinutes > 500);
