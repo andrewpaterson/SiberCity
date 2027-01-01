@@ -570,17 +570,40 @@ uint16 CGroundFittings::GetHedge(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two or three kinds to a square that are much the same size and shape: those that stand in planters, those with broad leaves, or, in a city that is
+// somewhere, those that grow wild there.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CGroundFittings::GetSquareTree(int32 x, int32 y)
+{
+	static const uint16	aauiTrees[][3] =
+	{
+		{PR_StreetGinkgoLush,	PR_StreetCherryLush,	PR_StreetGinkgoLush},
+		{PR_StreetCherryLush,	PR_StreetGinkgoLush,	PR_StreetCherryLush},
+		{PR_StreetPlaneLush,	PR_StreetGinkgoLush,	PR_StreetPlaneLush},
+		{PR_StreetPlaneLush,	PR_StreetHackberryLush,	PR_StreetStinkwoodLush},
+		{PR_StreetKareeLush,	PR_StreetHookThornLush,	PR_StreetStinkwoodLush},
+	};
+	CInt32Rect*			pcRect;
+	int32				iKinds;
+
+	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
+	iKinds = mpcTrees->HasPlace() ? (int32)NUM_ROWS(aauiTrees) : 3;
+	return aauiTrees[GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_OpenThing) % iKinds][(x + y) / 3 % 3];		//They're three apart, so each kind's in lines from corner to corner.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutOpenThing(int32 x, int32 y)
 {
 	static const uint16	auiSaplings[PH_Max] = {PR_SaplingWell, PR_SaplingWell, PR_SaplingThin, PR_SaplingDead, PR_TreeStump};
-	static const uint16	auiStreet[] = {PR_StreetPlaneLush, PR_StreetGinkgoLush, PR_StreetCherryLush};
 	SOpenCell*			psCell;
 	CInt32Rect*			pcRect;
 	EPlantHealth		eHealth;
 	int32				iPick;
-	int32				iFiner;
 
 	psCell = mpcOpen->GetCell(x, y);
 	if ((psCell->uiThing == OT_None) || (psCell->uiThing == OT_TreePart))
@@ -589,12 +612,11 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	}
 	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
 	iPick = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_OpenThing);
-	iFiner = iPick * 100 + GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_PlaceStreetTree);
 	eHealth = mpcOpen->GetHealth(x, y);
 	switch (psCell->uiThing)
 	{
 	case OT_Tree:		Put(x, y, GetTree(x, y), CS_North);													break;
-	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(mpcTrees->PickStreet(auiStreet[iPick % 3], (uint32)iFiner), eHealth), CS_North);	break;
+	case OT_StreetTree:	mcPlacer.PutPlanted(x, y, GetStreetTree(GetSquareTree(x, y), eHealth), CS_North);	break;
 	case OT_Shrub:		Put(x, y, GetShrub(x, y), CS_North);												break;
 	case OT_Sapling:	Put(x, y, auiSaplings[eHealth], CS_North);											break;
 	case OT_FlowerBed:	mcPlacer.PutPlanted(x, y, (eHealth <= PH_Thin) ? (uint16)(PR_BedFlowersPink + iPick % 3) : (uint16)PR_BedFlowersDead, (uint8)(psCell->uiSide & 1));	break;

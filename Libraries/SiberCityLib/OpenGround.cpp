@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WATER_NEAR			4		//Game cells.
 #define BANKS_MOST			3		//Terraces, one above the other.
 #define TREE_EVERY			3
+#define SQUARE_HALF			4		//Game cells paved each way from the middle of a square, with its planters on them.
 #define GRASS_CELLS			3		//Game cells a side that have the same grass, as a slab of ground has.
 #define POND_LEAST			9		//Game cells of a park, the shorter way.
 #define GARDEN_LEAST		8
@@ -490,7 +491,7 @@ EParkPlan COpenGround::PickParkPlan(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 void COpenGround::PlanPark(size uiLot)
 {
-	static const int32	aiTrees[PP_Max] = {58, 58, 34, 88, 0};
+	static const int32	aiTrees[PP_Max] = {58, 58, 34, 88, 46};
 	SLayoutLot*			psLot;
 	SOpenCell*			psCell;
 	EParkPlan			ePlan;
@@ -522,7 +523,7 @@ void COpenGround::PlanPark(size uiLot)
 			{
 				PutTwoByTwo(x, y, OT_Tree);
 			}
-			else if ((iChance >= 92) && (ePlan != PP_Square) && (psCell->uiYard != YK_Path) && IsFree(x, y))
+			else if ((iChance >= 92) && (psCell->uiYard != YK_Path) && IsFree(x, y))
 			{
 				psCell->uiThing = (iChance >= 98) ? (uint8)OT_Sapling : (uint8)OT_Shrub;
 			}
@@ -604,15 +605,19 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 		break;
 
 	case PP_Square:
-		psCell->uiYard = YK_Path;
-		if (((iX + PARK_HALF) % 3 == 0) && ((iY + PARK_HALF) % 3 == 0) && !mpcPlan->IsBeforeDoor(x, y))
+		//Paved in the middle, with 3 rows of 3 planters and benches between them, and a path from each side to it.
+		if ((abs(iX) <= SQUARE_HALF) && (abs(iY) <= SQUARE_HALF) && !IsParkEdge(mpcLayout, x, y))
 		{
-			psCell->uiThing = OT_StreetTree;
-			return;
+			psCell->uiYard = YK_Path;
+			if ((iX % 3 == 0) && (iY % 3 == 0) && !mpcPlan->IsBeforeDoor(x, y))
+			{
+				psCell->uiThing = OT_StreetTree;
+				return;
+			}
+			bPath = false;
+			bBeside = iY % 3 == 0;
+			eSide = CS_South;
 		}
-		bPath = false;
-		bBeside = (iY + PARK_HALF) % 3 == 0;
-		eSide = CS_South;
 		break;
 
 	default:

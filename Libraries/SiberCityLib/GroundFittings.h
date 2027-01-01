@@ -88,6 +88,7 @@ protected:
 	void		PutOpenThing(int32 x, int32 y);
 	uint16		GetTree(int32 x, int32 y);
 	uint16		GetShrub(int32 x, int32 y);
+	uint16		GetSquareTree(int32 x, int32 y);
 	uint16		GetHedge(int32 x, int32 y);
 	void		PutGateFor(SInt32Vec2 sFoot);
 	bool		CanStepInYard(SInt32Vec2 sFrom, SInt32Vec2 sTo, ECitySide eSide);

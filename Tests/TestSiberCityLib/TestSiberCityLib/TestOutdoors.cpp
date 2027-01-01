@@ -895,6 +895,75 @@ static void TestParkFences(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A square has its planters in a block in the middle, three by three, with two or three kinds of tree in them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSquares(CCity* pcCity)
+{
+	CArrayTemplate<int32>	aiKinds;
+	SLayoutLot*				psLot;
+	SCityProp*				psProp;
+	CInt32Rect				cBlock;
+	size					uiProps;
+	size					ui;
+	int32					iHealths;
+	int32					iPlanters;
+	int32					iSquares;
+	int32					iKind;
+	int32					x;
+	int32					y;
+
+	iSquares = 0;
+	iHealths = PR_StreetGinkgoLush - PR_StreetPlaneLush;
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
+	{
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
+		if (psLot->eUse != LU_Park)
+		{
+			continue;
+		}
+		aiKinds.Init();
+		iPlanters = 0;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					if ((psProp->uiProp < PR_StreetPlaneLush) || (psProp->uiProp > PR_StreetKareeDead))
+					{
+						continue;
+					}
+					iKind = (psProp->uiProp - PR_StreetPlaneLush) / iHealths;
+					if (!aiKinds.Contains(&iKind))
+					{
+						aiKinds.Add(&iKind);
+					}
+					if (iPlanters == 0)
+					{
+						cBlock.Init(x, y, x + 1, y + 1);
+					}
+					cBlock.GrowToContain(x, y);
+					iPlanters++;
+				}
+			}
+		}
+		if (iPlanters > 0)
+		{
+			iSquares++;
+			AssertTrue(iPlanters <= 9);
+			AssertTrue((cBlock.GetWidth() <= 7) && (cBlock.GetHeight() <= 7));
+			AssertTrue((iPlanters < 7) || (aiKinds.NumElements() >= 2));
+			AssertTrue(aiKinds.NumElements() <= 3);
+		}
+		aiKinds.Kill();
+	}
+	AssertTrue(iSquares > 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -919,6 +988,7 @@ void TestOutdoors(void)
 	TestPavedBanks(&cCity);
 	TestPondBridges(&cCity);
 	TestParkFences(&cCity);
+	TestSquares(&cCity);
 	cCity.Kill();
 
 	ObjectsKill();

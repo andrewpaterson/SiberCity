@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 9, planters, then 20 and 22; the tests' cities are chosen again once at the end of stage 4
+Next: 20, neon, then 22; the tests' cities are chosen again once at the end of stage 4
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -76,6 +76,7 @@ None is open.  Answered on 1 January 2027:
 - **33 Broken park fences [sure]:** anything in an edge cell removes that piece of fence, and corners always lack a side. Keep the outer ring clear and add corner pieces. Check that every park can still be walked into.
   - Built 2027-01-01: a fence goes on past whatever stands in its game cell wherever there's room for both, two sides that meet have a corner piece (of railing, low wall, guard rail and razor fence; a hedge fills its corner as it is), and nothing of a park's own stands right at its edge. A side is left to the lot beyond only if that has something there. In city 1 42% of parks' sides had a fence and 117 corners were open; what has none now is a path, a bank or a building's wall. Yards, car parks and the rails along drops are closed by the same code. Every park can still be walked into; TestOutdoors checks it.
 - **9 Planters [sure]:** one plan fills the whole park, all with one species. Limit it to a block in the middle, with two or three similar species.
+  - Built 2027-01-01: a square is grass with a paved court in its middle, nine game cells across, which has three rows of three planters or tree pits and the benches between them, and a path from each side. Its trees are two or three kinds that are much alike: ginkgo and cherry in planters, plane with hackberry and stinkwood, or the wild karee, hook-thorn and stinkwood. It has trees, shrubs and a fence round it now as other parks have. TestOutdoors checks it.
 - **20 Neon [new]:** two to four standing signs in each park (a tree, a fish, a moon, an entrance arch), one colour to a park. Then station and bus stop totems, car park arrows, food stalls, hand-made tubes in the slum, and tubes under bridges. Glow costs drawing time, so I measure as I add.
 - **22 Scooters [sure]:** a scooter is exactly one cell long and places are on neighbouring cells. Park two abreast, then leave a cell empty. Narrow pavements have room for single file only.
 
