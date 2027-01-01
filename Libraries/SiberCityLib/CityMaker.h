@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //The same seed, size and place always make the same city, however many threads make it.
 void	MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth = CITY_CELLS_ACROSS, int32 iDepth = CITY_CELLS_ACROSS, int32 iRelief = CITY_RELIEF,
 				int32 iThreads = 1, int32 iPlace = CITY_NO_PLACE);
+void	RemakeCity(CCity* pcCity, const SCityRecipe* psRecipe, int32 iThreads = 1);		//The one that it's the recipe of (CCity::GetRecipe).
 void	MakeCityOfKinds(CCity* pcCity, uint32 uiSeed);		//Every kind of building there is, twice.
 
 

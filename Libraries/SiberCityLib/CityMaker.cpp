@@ -209,13 +209,34 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 //////////////////////////////////////////////////////////////////////////
 void MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads, int32 iPlace)
 {
-	CCityPlanner	cPlanner;
+	SCityRecipe		sRecipe;
 
-	pcCity->Clear(iWidth, iDepth);
-	cPlanner.Init(pcCity->GetLayout(), uiSeed);
+	sRecipe.uiSeed = uiSeed;
+	sRecipe.iWidth = iWidth;
+	sRecipe.iDepth = iDepth;
+	sRecipe.iRelief = iRelief;
+	sRecipe.iPlace = iPlace;
+	RemakeCity(pcCity, &sRecipe, iThreads);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void RemakeCity(CCity* pcCity, const SCityRecipe* psRecipe, int32 iThreads)
+{
+	CCityPlanner	cPlanner;
+	SCityRecipe		sRecipe;
+
+	sRecipe = *psRecipe;	//It may be pcCity's own.
+	pcCity->Clear(sRecipe.iWidth, sRecipe.iDepth);
+	cPlanner.Init(pcCity->GetLayout(), sRecipe.uiSeed);
 	cPlanner.Plan();
 	cPlanner.Kill();
-	BuildCity(pcCity, uiSeed, iRelief, iThreads, iPlace, true);
+	BuildCity(pcCity, sRecipe.uiSeed, sRecipe.iRelief, iThreads, sRecipe.iPlace, true);
+	pcCity->SetRecipe(&sRecipe);
 }
 
 

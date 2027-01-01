@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_H__
 #define __CITY_H__
+#include "BaseLib/DataOnDisk.h"
 #include "CityGrid.h"
 #include "CityLayout.h"
 #include "BusLines.h"
@@ -45,6 +46,19 @@ struct SCityMade
 };
 
 
+//What a city is made from: the same again makes the same city (RemakeCity).
+struct SCityRecipe
+{
+	uint32	uiSeed;
+	int32	iWidth;			//In game cells.
+	int32	iDepth;
+	int32	iRelief;		//As high as its ground might rise, which may be more than it does.
+	int32	iPlace;			//Whose trees it has, of PlantPlaces.h.
+};
+
+DATA_OF_FIXED_WIDTH(SCityRecipe, 20);
+
+
 //A city as it stands: its layout, what's on it as patterns of fine cells, the pictures it needs, and what a simulation starts from.
 //
 //It owns all of these, and whatever's told of it holds a pointer to it, so it has to outlive them.  MakeCity fills one in.
@@ -64,6 +78,7 @@ protected:
 	uint32			muiSeed;
 	int32			miRelief;		//How far its ground rises and falls, in fine cells.
 	SCityMade		msMade;
+	SCityRecipe		msRecipe;		//Nothing in a city that MakeCity didn't make.
 
 public:
 	void			Init(void);
@@ -72,6 +87,7 @@ public:
 	void			Clear(int32 iWidth, int32 iDepth);		//In game cells.  Its layout is empty and it has no parts until Begin.
 	void			Begin(uint32 uiSeed);
 	void			SetRelief(int32 iRelief);
+	void			SetRecipe(const SCityRecipe* psRecipe);
 
 	CCityLayout*	GetLayout(void);
 	CPatternTable*	GetPatterns(void);
@@ -86,6 +102,8 @@ public:
 	uint32			GetSeed(void);
 	int32			GetRelief(void);
 	SCityMade*		GetMade(void);
+	const SCityRecipe*	GetRecipe(void);
+	uint32			GetHash(void);
 
 protected:
 	void			InitParts(void);
