@@ -468,6 +468,10 @@ void CCityWalkers::SetStill(uint16 uiWho, bool bStill)
 	{
 		Face(Get(uiWho));
 	}
+	if (!Get(uiWho)->bStill && bStill)
+	{
+		Get(uiWho)->uiStood = (uint16)Greater((int32)Get(uiWho)->uiStood, 1);		//They've stopped, and look at it from now on.
+	}
 	Get(uiWho)->bStill = bStill;
 }
 
@@ -1789,7 +1793,7 @@ CCityPassing* CCityWalkers::GetPassing(void) { return &mcPassing; }
 //////////////////////////////////////////////////////////////////////////
 //
 // They're on their way and aren't getting anywhere.  Whoever waits for somebody but runs out of something's way is.  Whoever's beside somebody goes as that one does, whatever they were
-// waiting for or looking at before.
+// waiting for or looking at before.  Whoever's looking at something may have to step aside for somebody.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsStood(uint16 uiWho)
@@ -1801,7 +1805,7 @@ bool CCityWalkers::IsStood(uint16 uiWho)
 	{
 		return psWalker->uiStood >= STOOD_TICKS;
 	}
-	return (psWalker->uiStood >= STOOD_TICKS) || ((psWalker->uiPaceMost == PACE_WAITS) && !mcRoadside.IsRunning(uiWho)) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
+	return (psWalker->uiStood >= STOOD_TICKS) || ((psWalker->uiPaceMost == PACE_WAITS) && !mcRoadside.IsRunning(uiWho)) || (psWalker->bStill && (psWalker->uiStood > 0)) || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
 }
 
 
