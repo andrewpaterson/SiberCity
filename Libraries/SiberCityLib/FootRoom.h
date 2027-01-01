@@ -82,6 +82,8 @@ protected:
 	uint64		FindOnLevel(int32 x, int32 y, int32 iHigh);
 
 	int32		FindSurface(int32 iFineX, int32 iFineY);
+	bool		IsWater(int32 iFineX, int32 iFineY);
+	int32		FindDeck(int32 iFineX, int32 iFineY);
 	int32		FindHigh(int32 x, int32 y);
 	bool		HasRoom(int32 iFineX, int32 iFineY);
 

@@ -24,6 +24,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundFittings.h"
 
 
+#define BRIDGE_SAVES	4		//Game cells that one over a pond has to spare whoever goes over it and not round.
+#define BRIDGE_SIDE		10		//Parts that a game cell is when it's crossed from side to side,
+#define BRIDGE_CORNER	14		//and from corner to corner.
+
 #define BANK_LOWEST			2		//Fine cells.  Ground that's only one higher has none.
 #define BANK_HEIGHTS		(BANK_RISE - BANK_LOWEST + 1)
 #define BANK_SHAPES			4		//Along a side, round the outside of a corner, round its inside, and level.
@@ -568,8 +572,13 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	case OT_Lamp:		Put(x, y, (eHealth <= PH_Dying) ? PR_ParkLamp : PR_DeadParkLamp, CS_North);			break;
 	case OT_Bin:		Put(x, y, PR_ParkBin, CS_North);													break;
 	case OT_Bench:		Put(x, y, PR_ParkBench, psCell->uiSide);											break;
-	case OT_Reeds:		Put(x, y, PR_Reeds, CS_North);														break;
-	case OT_Lilies:		Put(x, y, PR_LilyPads, CS_North);													break;
+	case OT_Reeds:
+	case OT_Lilies:
+		if (!mpcGrid->HasProps(x, y))	//A bridge.
+		{
+			Put(x, y, (psCell->uiThing == OT_Reeds) ? PR_Reeds : PR_LilyPads, CS_North);
+		}
+		break;
 	}
 }
 
@@ -656,31 +665,18 @@ bool CGroundFittings::HasOnlyRailings(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One over a park's pond, where that's a cell across.
+// One over each park's pond that it's far to go round.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutFootBridges(void)
 {
-	SLayoutLot*		psLot;
-	size			ui;
-	int32			x;
-	int32			y;
-	bool			bPut;
+	size	ui;
 
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
-		psLot = mpcLayout->GetLots()->Get(ui);
-		if ((psLot->eUse != LU_Park) || (mpcOpen->GetParkPlan(ui) != PP_Pond))
+		if ((mpcLayout->GetLots()->Get(ui)->eUse == LU_Park) && (mpcOpen->GetParkPlan(ui) == PP_Pond))
 		{
-			continue;
-		}
-		bPut = false;
-		for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && !bPut; y++)
-		{
-			for (x = psLot->cRect.GetLeft(); (x < psLot->cRect.GetRight()) && !bPut; x++)
-			{
-				bPut = PutFootBridge(x, y, true) || PutFootBridge(x, y, false);
-			}
+			PutFootBridge(ui);
 		}
 	}
 }
@@ -688,24 +684,48 @@ void CGroundFittings::PutFootBridges(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From a bank there over the next cell to the other.
+// Across the middle of the pond the shorter way, where the park's own path comes to the water on both sides.  There's none if the path round the
+// pond is hardly longer, or if the ground or what stands there is in the way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
+bool CGroundFittings::PutFootBridge(size uiLot)
 {
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sHalf;
 	SInt32Vec2	sCell;
+	int32		iHalf;
+	int32		iLonger;
 	int32		i;
+	bool		bAlongX;
+	bool		bBank;
 
-	for (i = 0; i < 3; i++)
+	sMiddle = mpcOpen->GetPondMiddle(uiLot);
+	sHalf = mpcOpen->GetPondHalf(uiLot);
+	bAlongX = sHalf.x <= sHalf.y;
+	iHalf = bAlongX ? sHalf.x : sHalf.y;
+	iLonger = bAlongX ? sHalf.y : sHalf.x;
+
+	//Round it is over the corners to the far end of the water and back, and straight on for the rest.
+	if ((iHalf + 1) * (BRIDGE_CORNER - BRIDGE_SIDE) + (iLonger - iHalf) * BRIDGE_SIDE < BRIDGE_SAVES * BRIDGE_SIDE / 2)
 	{
-		sCell = SInt32Vec2(x, y) + GetPlaceAlong(bAlongX, i, 0);
-		if (!mpcOpen->IsOpen(sCell.x, sCell.y) || (mpcGrid->GetSlope(sCell.x, sCell.y) != SLOPE_FLAT) || ((i != 1) && mpcGrid->HasProps(sCell.x, sCell.y)) ||
-			((mpcOpen->GetCell(sCell.x, sCell.y)->uiYard == YK_Water) != (i == 1)) || (mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(x, y)))
+		return false;
+	}
+	for (i = -iHalf - 1; i <= iHalf + 1; i++)
+	{
+		sCell = sMiddle + GetPlaceAlong(bAlongX, i, 0);
+		bBank = abs(i) > iHalf;
+		if (!mpcOpen->IsOpen(sCell.x, sCell.y) || (mpcLayout->GetCell(sCell.x, sCell.y)->uiLot != uiLot) || !IsBare(sCell.x, sCell.y) || ((mpcOpen->GetCell(sCell.x, sCell.y)->uiYard == YK_Water) == bBank) ||
+			(mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(sMiddle.x, sMiddle.y)))
 		{
 			return false;
 		}
 	}
-	return Put(x, y, PR_FootBridge, (uint8)GetSideOver(bAlongX, false));
+	for (i = -iHalf; i <= iHalf; i++)
+	{
+		sCell = sMiddle + GetPlaceAlong(bAlongX, i, 0);
+		Put(sCell.x, sCell.y, (abs(i) == iHalf) ? PR_FootBridgeEnd : PR_FootBridgeMiddle, (uint8)((GetSideOver(bAlongX, false) + ((i == iHalf) ? 2 : 0)) % CS_Max));
+	}
+	return true;
 }
 
 

@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
+#define DECK_HIGHEST		8			//Fine cells over the water's bottom that the top of a foot bridge is at most.
 #define STRAIGHT_CLEAR		20			//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
 #define STRAIGHT_STRETCH	16			//Half fine cells of a straight way that are looked at together where nothing's in the way: a game cell's length.
 #define SURFACE_VARIES		INT32_MIN
@@ -404,12 +405,49 @@ int32 CFootRoom::FindSurface(int32 iFineX, int32 iFineY)
 	z = mpcPaths->GetGrid()->GetGroundHeight(x, y) + 1;
 	iRise = GetGroundRise(mpcPaths->GetGrid()->GetSlope(x, y), (uint8)((iFineX & iMask) * 2 + 1), (uint8)((iFineY & iMask) * 2 + 1));
 	uiKind = mpcPaths->GetGrid()->GetKind(iFineX, iFineY, z + GetWholeRise(iRise));
+	if (uiKind == FK_Water)
+	{
+		return (z + FindDeck(iFineX, iFineY)) * WALK_UNITS;
+	}
 	z += IsFineKindSolid(uiKind) ? 1 : 0;
 	if (uiKind == FK_DroppedKerb)
 	{
 		iDown = WALK_UNITS - mpcPaths->GetGrid()->GetRamp(iFineX, iFineY, WALK_UNITS);
 	}
 	return z * WALK_UNITS + iRise * WALK_UNITS / GROUND_RISE_PARTS - iDown;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootRoom::IsWater(int32 iFineX, int32 iFineY)
+{
+	return mpcPaths->GetGrid()->GetKind(iFineX, iFineY, mpcPaths->GetGrid()->GetGroundHeight(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT) + 1) == FK_Water;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many fine cells over the bottom of a pond's water the top of a foot bridge is.  0 if there's none over it there.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootRoom::FindDeck(int32 iFineX, int32 iFineY)
+{
+	int32	iWater;
+	int32	z;
+
+	iWater = mpcPaths->GetGrid()->GetGroundHeight(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT) + 1;
+	for (z = DECK_HIGHEST; z > 0; z--)
+	{
+		if (mpcPaths->GetGrid()->GetKind(iFineX, iFineY, iWater + z - 1) == FK_CatwalkGrating)
+		{
+			return z;
+		}
+	}
+	return 0;
 }
 
 
@@ -478,6 +516,10 @@ bool CFootRoom::IsClear(int32 iFineX, int32 iFineY)
 	size				ui;
 	int32				iFeet;
 
+	if (IsWater(iFineX, iFineY) && (FindDeck(iFineX, iFineY) == 0))
+	{
+		return false;
+	}
 	iFeet = (FindSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
 	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
 	{

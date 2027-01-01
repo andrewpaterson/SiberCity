@@ -273,16 +273,6 @@ static void AddCone(CSolids* pcParts, float64 x, float64 y, const SPaint& sColou
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static float64 GetArch(float64 x)
-{
-	return 1.2 + 3 * sin(PI_MODEL * x / 24);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static SPaint PaintHull(const SPoint& p, const SPoint& n)
 {
 	if ((3 < p.z) && (p.z < 3.5))
@@ -1931,27 +1921,31 @@ static void MakeSlide(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high the top of a foot bridge is, from the bank: up over the first game cell and level from there.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeFootBridge(CModels* pcModels)
+static float64 GetBridgeTop(float64 x) { return 1.2 + 2.8 * sin(PI_MODEL / 2 * ((x < 8) ? x / 8 : 1)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A game cell of it that's so far from the bank.  The posts are four fine cells apart.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFootBridge(CModel* pcModel, float64 fFrom)
 {
 	const float64	afY[] = {1.4, 6.6};
-	const float64	afY2[] = {1.4, 6.6};
-	const int32		aiZ[] = {2, 4};
-	const float64	afX[] = {.4, 23.6};
-	const float64	afY3[] = {1.4, 6.6};
-	CModel*			pcModel;
+	const int32		aiRails[] = {2, 4};
+	float64			fTop;
+	float64			fNext;
 	int32			i;
 	int32			j;
-	float64			y;
 	int32			k;
-	int32			z;
-	float64			x;
 
-	pcModel = pcModels->Add("foot bridge", 3, 1, 2);
-	for (i = 0; i < 12; i++)
+	for (i = 0; i < 4; i++)
 	{
-		pcModel->Box(i * 2, 1.2, GetArch(i * 2 + 1) - .8, i * 2 + 2, 6.8, GetArch(i * 2 + 1), [](const SPoint& p, const SPoint& n)
+		fTop = GetBridgeTop(fFrom + i * 2 + 1);
+		pcModel->Box(i * 2, 1.2, fTop - .8, i * 2 + 2, 6.8, fTop, [](const SPoint& p, const SPoint& n)
 		{
 			if ((n.z > .5) && (PyMod(p.x, 1) < .2))
 			{
@@ -1960,35 +1954,40 @@ static void MakeFootBridge(CModels* pcModels)
 			return (n.z > .5) ? Rgb(118, 126, 116) : Rgb(70, 86, 88);
 		}, FK_CatwalkGrating);
 	}
-	for (i = 0; i < 9; i++)
+	for (j = 0; j < 2; j++)
 	{
-		for (j = 0; j < 2; j++)
+		for (i = 0; i < 2; i++)
 		{
-			y = afY[j];
-			pcModel->Wire(SPoint(i * 3, y, GetArch(i * 3)), SPoint(i * 3, y, GetArch(i * 3) + 4), Rgb(92, 112, 112), FK_Railing, 2);
-		}
-	}
-	for (i = 0; i < 8; i++)
-	{
-		for (j = 0; j < 2; j++)
-		{
-			y = afY2[j];
+			fTop = GetBridgeTop(fFrom + i * 4);
+			fNext = GetBridgeTop(fFrom + i * 4 + 4);
+			pcModel->Wire(SPoint(i * 4, afY[j], fTop), SPoint(i * 4, afY[j], fTop + 4), Rgb(92, 112, 112), FK_Railing, 2);
 			for (k = 0; k < 2; k++)
 			{
-				z = aiZ[k];
-				pcModel->Wire(SPoint(i * 3, y, GetArch(i * 3) + z), SPoint(i * 3 + 3, y, GetArch(i * 3 + 3) + z), Rgb(120, 138, 134), FK_Railing, 2);
+				pcModel->Wire(SPoint(i * 4, afY[j], fTop + aiRails[k]), SPoint(i * 4 + 4, afY[j], fNext + aiRails[k]), Rgb(120, 138, 134), FK_Railing, 2);
 			}
 		}
+		pcModel->Box(6.4, afY[j] - .3, 0, 7.2, afY[j] + .3, GetBridgeTop(fFrom + 7) - .8, Rgb(70, 86, 88), FK_Pole);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As long as it has to be: an end from each bank and as many of the other as there are between.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFootBridges(CModels* pcModels)
+{
+	CModel*	pcModel;
+	int32	i;
+
+	pcModel = pcModels->Add("foot bridge end");
+	MakeFootBridge(pcModel, 0);
 	for (i = 0; i < 2; i++)
 	{
-		x = afX[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = afY3[j];
-			pcModel->Ball(SPoint(x, y, GetArch(x) + 4.6), .5, gsWarmlamp, FK_StreetLamp)->Keep();
-		}
+		pcModel->Ball(SPoint(.4, (i == 0) ? 1.4 : 6.6, GetBridgeTop(.4) + 4.6), .5, gsWarmlamp, FK_StreetLamp)->Keep();
 	}
+	MakeFootBridge(pcModels->Add("foot bridge middle"), 8);
 }
 
 
@@ -2004,7 +2003,7 @@ static void MakeParks(CModels* pcModels)
 	MakeChessTable(pcModels);
 	MakeSwings(pcModels);
 	MakeSlide(pcModels);
-	MakeFootBridge(pcModels);
+	MakeFootBridges(pcModels);
 }
 
 

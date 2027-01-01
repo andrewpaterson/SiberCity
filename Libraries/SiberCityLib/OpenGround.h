@@ -127,6 +127,8 @@ public:
 	EPlantHealth	GetHealth(int32 x, int32 y);
 	EOpenEdge		GetEdge(size uiLot);
 	EParkPlan		GetParkPlan(size uiLot);
+	SInt32Vec2		GetPondMiddle(size uiLot);
+	SInt32Vec2		GetPondHalf(size uiLot);
 	bool			IsOpen(int32 x, int32 y);
 
 	static EPlantHealth	GetHealthIn(int32 iAir);

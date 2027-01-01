@@ -421,6 +421,27 @@ EParkPlan COpenGround::GetParkPlan(size uiLot) { return (EParkPlan)*mauiPlans.Ge
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The game cell that a park's paths cross at, in the middle of its pond, and how many the water goes on for each way from there.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 COpenGround::GetPondMiddle(size uiLot)
+{
+	CInt32Rect*	pcRect;
+
+	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
+	return SInt32Vec2(pcRect->GetLeft() + pcRect->GetWidth() / 2, pcRect->GetTop() + pcRect->GetHeight() / 2);
+}
+SInt32Vec2 COpenGround::GetPondHalf(size uiLot)
+{
+	CInt32Rect*	pcRect;
+
+	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
+	return SInt32Vec2(Greater(pcRect->GetWidth() / 2 - 3, 2), Greater(pcRect->GetHeight() / 2 - 3, 2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A small one has no room for much, and in foul air nobody keeps a garden.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -533,8 +554,8 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 	{
 	case PP_Pond:
 		//How far from the middle, squared, 100 at the water's edge.
-		iWide = Greater(psLot->cRect.GetWidth() / 2 - 3, 2);
-		iDeep = Greater(psLot->cRect.GetHeight() / 2 - 3, 2);
+		iWide = GetPondHalf(mpcLayout->GetCell(x, y)->uiLot).x;
+		iDeep = GetPondHalf(mpcLayout->GetCell(x, y)->uiLot).y;
 		iRound = iX * iX * 100 / (iWide * iWide) + iY * iY * 100 / (iDeep * iDeep);
 		if (iRound <= 100)
 		{

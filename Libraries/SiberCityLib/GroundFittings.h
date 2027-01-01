@@ -89,7 +89,7 @@ protected:
 	bool		HasOnlyRailings(int32 x, int32 y);
 	void		PutFootBridges(void);
 	void		PutDealerYards(void);
-	bool		PutFootBridge(int32 x, int32 y, bool bAlongX);
+	bool		PutFootBridge(size uiLot);
 	uint16		GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y);
 	void		PutLyingThing(int32 x, int32 y);
 	bool		PutDitch(int32 x, int32 y, SLayoutLot* psLot);

@@ -21,6 +21,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/AreaGlow.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/LineBuilder.h"
 #include "SiberCityLib/OpenGround.h"
 #include "StandardLib/Objects.h"
@@ -662,6 +664,80 @@ static void TestPavedBanks(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The bridge over a pond goes from the one bank to the other.  Going along the path round the pond instead is at least 4 game cells further, and
+// nobody walks on the water.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPondBridges(CCity* pcCity)
+{
+	CArrayTemplate<SInt32Vec2>	asWay;
+	CFootPaths					cPaths;
+	SCityProp*					psProp;
+	SInt32Vec2					sAlong;
+	SInt32Vec2					sFar;
+	size						uiProps;
+	int32						iBridges;
+	int32						iWet;
+	int32						iLong;
+	int32						iRound;
+	int32						x;
+	int32						y;
+	int32						i;
+	bool						bBridge;
+	bool						bEnd;
+
+	asWay.Init();
+	cPaths.Init();
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
+	iBridges = 0;
+	iWet = 0;
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			bBridge = false;
+			bEnd = false;
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				bBridge = bBridge || (psProp->uiProp == PR_FootBridgeEnd) || (psProp->uiProp == PR_FootBridgeMiddle);
+				if (psProp->uiProp == PR_FootBridgeEnd)
+				{
+					sAlong = ((GetPropTurn(psProp) & 1) == (GetSideOver(true, false) & 1)) ? SInt32Vec2(1, 0) : SInt32Vec2(0, 1);
+					bEnd = pcCity->GetGrid()->GetGroundKind(x - sAlong.x, y - sAlong.y) != FK_Water;	//Of the two ends, the one that's come to first.
+				}
+			}
+			iWet += (!bBridge && (pcCity->GetGrid()->GetGroundKind(x, y) == FK_Water) && cPaths.IsWalkable(x, y)) ? 1 : 0;
+			if (!bEnd)
+			{
+				continue;
+			}
+			for (iLong = 0; pcCity->GetGrid()->GetGroundKind(x + sAlong.x * iLong, y + sAlong.y * iLong) == FK_Water; iLong++)
+			{
+				AssertTrue(cPaths.IsWalkable(x + sAlong.x * iLong, y + sAlong.y * iLong));
+			}
+			sFar.Init(x + sAlong.x * iLong, y + sAlong.y * iLong);
+			AssertTrue(cPaths.FindWay(&asWay, SInt32Vec2(x - sAlong.x, y - sAlong.y), sFar));
+			AssertInt(iLong + 2, (int32)asWay.NumElements());
+
+			//The water's this far to each side of the middle.
+			for (iRound = 0; pcCity->GetGrid()->GetGroundKind(x + sAlong.x * (iLong / 2) + sAlong.y * iRound, y + sAlong.y * (iLong / 2) + sAlong.x * iRound) == FK_Water; iRound++)
+			{
+			}
+			i = iLong / 2 + 1;
+			AssertTrue(iRound >= i);
+			AssertTrue(i * 4 + (iRound - i) * 10 >= 20);
+			iBridges++;
+		}
+	}
+	AssertTrue(iBridges > 0);
+	AssertInt(0, iWet);
+	cPaths.Kill();
+	asWay.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -684,6 +760,7 @@ void TestOutdoors(void)
 	TestPlantsHaveGround(&cCity);
 	TestHedgesAndShrubs(&cCity);
 	TestPavedBanks(&cCity);
+	TestPondBridges(&cCity);
 	cCity.Kill();
 
 	ObjectsKill();

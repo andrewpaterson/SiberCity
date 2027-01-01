@@ -197,6 +197,8 @@ Gone through 2027-01-01 at the user's asking: 14 were settled by what was done m
 
 ### The user's answers of 2027-01-01, to build (go given: "Build everything")
 - 42 No fires.  The escapes stay a shorter way out and a way round blocked stairs.  Nothing to build.
+- 19 A bridge over a park's pond was still pointless (the user's picture, 2027-01-01): this kind was missed.  It was put wherever the water's one cell across, which on a round pond is only ever its tip, and nobody could walk on it, but anybody could walk on the water.
+  Built 2027-01-01: it goes across the middle of the pond the shorter way, from the park's path on the one side to that on the other, in as many pieces as the water's wide, and only where going round is at least 4 game cells further.  It's walked over, and water isn't.  In eight cities 23 of 28 ponds have one, 5 to 15 cells long; four of the rest are too small for one.  In a town of 5,600, 46 people went over one between 12:00 and 16:00.
 - 72 Very big rooms: the planner makes rooms smaller, by dividing them; the furnishing stays.
 - 72 Big prison cells: both.  Most are divided into small cells, and a few stay as shared cells with several bunks and as many prisoners.
 - 33 and 60 A roof with a garden gets a door from the stairs, as a roof with a shack has, and those who live there and garden tend it.
