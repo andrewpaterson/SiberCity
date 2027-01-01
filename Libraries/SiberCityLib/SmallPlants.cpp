@@ -37,6 +37,8 @@ static const SSmallPlant gasSmallPlants[] =
 	{PR_SaplingWell,	SWH_Sapling,	false,	false,	false},
 	{PR_SaplingThin,	SWH_Sapling,	false,	false,	false},
 	{PR_SaplingDead,	SWH_Sapling,	false,	false,	true},
+	{PR_BagPile,		SWH_Bags,		true,	false,	false},
+	{PR_BagPile2,		SWH_Bags,		true,	false,	false},
 };
 
 
@@ -63,7 +65,7 @@ void CPlantCutter::Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPictu
 		pcDest->Init(SInt32Vec2(0, 0), SFloat32Vec2(0.0f, 0.0f), 1.0f);
 		return;
 	}
-	mbLong = (GetSize().y > PLANT_LONG) || (meHold == SWH_Sapling);
+	mbLong = ((GetSize().y > PLANT_LONG) && (meHold != SWH_Bags)) || (meHold == SWH_Sapling);
 	miStakeTop = miFoot;
 	mabStake.Init();
 	if (meHold == SWH_Sapling)

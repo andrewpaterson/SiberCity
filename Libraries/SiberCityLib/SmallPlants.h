@@ -36,11 +36,11 @@ enum EPlantPart
 };
 
 
-//A prop that's all one small plant, which the wind bends from its foot.
+//A prop that's all one small plant, which the wind bends from its foot, or a pile of rubbish bags, which it only rustles.
 struct SSmallPlant
 {
 	uint16		uiProp;
-	ESwayHold	eHold;			//SWH_Plant, or SWH_Sapling, which has a stake that it's tied to.
+	ESwayHold	eHold;			//SWH_Plant, SWH_Bags, or SWH_Sapling, which has a stake that it's tied to.
 	bool		bScattered;		//It's stalks that come up all over its game cell, and not out of one place.
 	bool		bHalves;		//It's cut down its middle, between its stems, and each half bends by itself.
 	bool		bBare;			//It has no leaves for the wind to catch, so it goes half as far.

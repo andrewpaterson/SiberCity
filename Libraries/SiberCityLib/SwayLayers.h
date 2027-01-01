@@ -92,6 +92,7 @@ enum ESwayHold
 	SWH_Plant,		//By its foot, and it bends any way: a small plant in one picture.
 	SWH_Sapling,	//The same, but it's wood and stiffer.
 	SWH_Flowers,	//A bed of them, which nod each by itself.
+	SWH_Bags,		//A pile of full plastic bags: it hardly leans, and what's loose of it rustles.
 	SWH_Hedge,		//All along its foot, and each end goes with the piece that it meets there.
 	SWH_PlantPart,	//The upper part of the plant before it, or the other end of a hedge.  It has no picture of its own.
 };

@@ -109,6 +109,7 @@ static const SPlantSpring gasPlantSprings[] =
 	{SWH_Plant,		0.26f,	0.8f,	0.035f,	2.0f,	0.5f,	0.4f},
 	{SWH_Sapling,	0.08f,	0.24f,	0.02f,	2.0f,	0.9f,	0.7f},
 	{SWH_Flowers,	0.2f,	0.0f,	0.12f,	1.0f,	1.9f,	1.5f},
+	{SWH_Bags,		0.03f,	0.0f,	0.085f,	2.0f,	1.3f,	1.7f},
 	{SWH_Hedge,		0.0f,	0.0f,	0.055f,	2.0f,	1.9f,	1.5f},
 };
 

@@ -164,7 +164,7 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			pcFixture->Cut(psPlant, uiTurn);
-			AssertInt((psPlant->uiProp == PR_Weeds) ? 1 : (psPlant->bHalves ? 4 : 2) + ((psPlant->eHold == SWH_Sapling) ? 1 : 0), pcFixture->mcView.NumLayers());
+			AssertInt(((psPlant->uiProp == PR_Weeds) || (psPlant->eHold == SWH_Bags)) ? 1 : (psPlant->bHalves ? 4 : 2) + ((psPlant->eHold == SWH_Sapling) ? 1 : 0), pcFixture->mcView.NumLayers());
 			AssertInt(psPlant->eHold, pcFixture->mcView.Get(0)->eHold);
 			if (pcFixture->mcView.NumLayers() > 1)
 			{
@@ -330,7 +330,7 @@ static void TestPlantWinds(CPlantFixture* pcFixture)
 				sMoved -= cBeside.GetMoved(0, psTop);
 				fApart = fmaxf(fApart, sMoved.Magnitude());
 			}
-			AssertTrue((fAlong > psTop->fHigh * 0.1f) && (fAlong < psTop->fHigh * 0.8f));
+			AssertTrue((GetSmallPlant(ui)->eHold == SWH_Bags) ? ((fAlong > 0.0f) && (fAlong < psTop->fHigh * 0.1f)) : ((fAlong > psTop->fHigh * 0.1f) && (fAlong < psTop->fHigh * 0.8f)));
 			AssertTrue(fApart > 0.1f);
 		}
 		cBeside.Kill();
