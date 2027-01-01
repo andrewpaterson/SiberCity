@@ -108,6 +108,7 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 	CArrayTemplate<int32>	aiBegan;		//By vehicle: when it set off, or -1.
 	CArrayTemplate<uint8>	auiTaken;		//By place.
 	CCityTraffic*			pcTraffic;
+	SCityVehicle*			psVehicle;
 	COwnedVehicles*			pcOwned;
 	uint32					uiRandom;
 	uint16					uiFrom;
@@ -160,7 +161,9 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 		pSimulation->Tick();
 		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 		{
-			*piMadeWay += (pcTraffic->GetVehicle(ui)->bMakesWay && !pcTraffic->IsUrgent(pcTraffic->GetVehicle(ui)) && !pcTraffic->GetTrips()->IsStanding(pcTraffic->GetVehicle(ui))) ? 1 : 0;
+			//A bus goes to the side for its stop too, and an ambulance to stand in the road, for nobody.
+			psVehicle = pcTraffic->GetVehicle(ui);
+			*piMadeWay += (psVehicle->bMakesWay && (psVehicle->uiLane != CITY_NONE) && !pcTraffic->IsUrgent(psVehicle) && !pcTraffic->GetTrips()->IsStanding(psVehicle) && (pcTraffic->GetUrgent()->FindWayMade(psVehicle) > 0)) ? 1 : 0;
 			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
