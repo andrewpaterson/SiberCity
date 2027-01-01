@@ -27,6 +27,9 @@ class CCityWalkers;
 struct SCityWalker;
 
 
+#define BESIDE_MOST			3	//Who walk with somebody: two by two.
+
+
 //Whoever walks beside somebody.
 class CWalkerCompany
 {
@@ -40,6 +43,7 @@ public:
 
 	void		WaitForOther(uint16 uiWho, uint16 uiWith);
 	bool		WalkBeside(uint16 uiWho, uint16 uiWith);
+	int32		CountBeside(uint16 uiWith);
 	bool		IsBeside(uint16 uiWho);
 	void		SetPaceMost(uint16 uiWho, uint8 uiPaceMost);
 	void		LeaveSide(uint16 uiWho);
@@ -50,6 +54,9 @@ public:
 protected:
 	SInt32Vec2	GetAside(SCityWalker* psWith);
 	SInt32Vec2	GetBeside(SCityWalker* psWith);
+	SInt32Vec2	GetPlaceOf(SCityWalker* psWalker, SCityWalker* psWith);
+	uint8		FindFreePlace(uint16 uiWith);
+	void		SetPaces(void);
 	void		KeepBeside(uint16 uiWho);
 	void		KeepBehind(uint16 uiWho);
 };

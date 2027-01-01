@@ -87,6 +87,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiKnocked = 0;
 	bStranger = false;
 	uiBeside = PASS_NONE;
+	uiBesideAt = 0;
 	uiPaceMost = 0;
 	uiShuns = 0;
 	bGoods = false;

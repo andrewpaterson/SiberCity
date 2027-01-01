@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
+#include "CityGangs.h"
 #include "CityTogether.h"
 #include "CityUnits.h"
 
@@ -113,8 +114,8 @@ bool CCityTogether::IsSameWay(uint16 uiWho, uint16 uiOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they'd walk with somebody now: they're out of doors and clear of the door, on foot by themselves,
-// and they aren't late, in a chase or a fight, or at odds with anybody.
+// Whether they'd walk with somebody now, or with somebody else too: they're out of doors and clear of the door, on foot and nobody leads
+// them, and they aren't late, in a chase or a fight, or at odds with anybody.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityTogether::IsFreeToJoin(uint16 uiWho)
@@ -124,7 +125,31 @@ bool CCityTogether::IsFreeToJoin(uint16 uiWho)
 
 	psWalker = mpcPeople->GetWalkers()->Get(uiWho);
 	uiTask = mpcPeople->GetTaskOf(uiWho);
-	return mpcPeople->GetWalkers()->IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !mpcPeople->GetGaits()->IsHurried(uiWho) && mpcPeople->IsGoing(uiWho) && (Get(uiWho)->uiLed != mpcPeople->GetTicks()) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
+	return mpcPeople->GetWalkers()->IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && ((psWalker->uiStep >= TOGETHER_CLEAR) || (mpcPeople->GetRoomAt(psWalker->sFrom) == CITY_NONE)) && !psWalker->bRunning && (psWalker->uiHaste == HA_None) && !mpcPeople->GetGaits()->IsHurried(uiWho) && mpcPeople->IsGoing(uiWho) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room with somebody for one more: they're by themselves, or they lead others of the same crew and there aren't too many.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTogether::IsFreeToFollow(uint16 uiWho, uint16 uiOther)
+{
+	CCityGangs*	pcGangs;
+	int32		iWith;
+
+	pcGangs = mpcPeople->GetGangs();
+	if (Get(uiOther)->uiLed != mpcPeople->GetTicks())
+	{
+		return IsFreeToJoin(uiOther);
+	}
+	if ((pcGangs->GetCrewOf(uiWho) == NULL) || (pcGangs->GetCrewOf(uiWho) != pcGangs->GetCrewOf(uiOther)))
+	{
+		return false;
+	}
+	iWith = mpcPeople->GetWalkers()->GetCompany()->CountBeside(uiOther);
+	return (iWith > 0) && (iWith < BESIDE_MOST) && IsFreeToJoin(uiOther);
 }
 
 
@@ -139,7 +164,7 @@ void CCityTogether::Consider(uint16 uiWho, uint16 uiOther, uint16* puiNearest, i
 	SCityWalker*	psOther;
 	int32			iFar;
 
-	if ((uiOther == uiWho) || !mpcPeople->GetWalkers()->IsWalking(uiOther) || !IsFreeToJoin(uiOther) || !IsSameWay(uiWho, uiOther))
+	if ((uiOther == uiWho) || !mpcPeople->GetWalkers()->IsWalking(uiOther) || !IsFreeToFollow(uiWho, uiOther) || !IsSameWay(uiWho, uiOther))
 	{
 		return;
 	}
@@ -156,7 +181,30 @@ void CCityTogether::Consider(uint16 uiWho, uint16 uiOther, uint16* puiNearest, i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's nearest of those they live with, or like, who's going to the same place.  BEHAVIOUR_NONE if nobody is.
+// Whoever's nearest of those who go out with them in their gang.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityTogether::FindOfCrew(uint16 uiWho)
+{
+	SGangCrew*	psCrew;
+	uint16		uiNearest;
+	int32		iNearest;
+	int32		i;
+
+	uiNearest = BEHAVIOUR_NONE;
+	iNearest = TOGETHER_NEAR;
+	psCrew = mpcPeople->GetGangs()->GetCrewOf(uiWho);
+	for (i = 0; (psCrew != NULL) && (i < psCrew->uiNum); i++)
+	{
+		Consider(uiWho, psCrew->auiWhos[i], &uiNearest, &iNearest);
+	}
+	return uiNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's nearest of their crew, those they live with, or those they like, who's going to the same place.  BEHAVIOUR_NONE if nobody is.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityTogether::Find(uint16 uiWho)
@@ -167,7 +215,11 @@ uint16 CCityTogether::Find(uint16 uiWho)
 	int32		iNearest;
 	uint8		ui;
 
-	uiNearest = BEHAVIOUR_NONE;
+	uiNearest = FindOfCrew(uiWho);
+	if (uiNearest != BEHAVIOUR_NONE)
+	{
+		return uiNearest;
+	}
 	iNearest = TOGETHER_NEAR;
 	psHousehold = mpcPeople->HasHome(uiWho) ? mpcPeople->GetHouseholdOf(uiWho) : NULL;		//Whoever's leaving has none.
 	for (uiOther = (psHousehold != NULL) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
@@ -188,13 +240,17 @@ uint16 CCityTogether::Find(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first of two leads the way and the other's at their side: whoever's grown, of a grown-up and a child.
+// The first of two leads the way and the other's at their side: whoever leads somebody already, and whoever's grown, of a grown-up and a child.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityTogether::IsLeader(uint16 uiWho, uint16 uiOther)
 {
 	bool	bGrown;
 
+	if (Get(uiOther)->uiLed == mpcPeople->GetTicks())
+	{
+		return false;
+	}
 	bGrown = mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown;
 	return (bGrown != (mpcPeople->GetCreature(uiOther)->uiAge >= CAG_Grown)) ? bGrown : (uiWho < uiOther);
 }
@@ -237,7 +293,7 @@ struct SShareWalking
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTogether::MayJoin(uint16 uiWho) { return mpcPeople->GetWalkers()->IsWalking(uiWho) && (Get(uiWho)->uiWaits != mpcPeople->GetTicks()) && IsFreeToJoin(uiWho); }
+bool CCityTogether::MayJoin(uint16 uiWho) { return mpcPeople->GetWalkers()->IsWalking(uiWho) && (Get(uiWho)->uiWaits != mpcPeople->GetTicks()) && (Get(uiWho)->uiLed != mpcPeople->GetTicks()) && IsFreeToJoin(uiWho); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -326,10 +382,7 @@ void CCityTogether::Pass(void)
 		if ((psCompany->uiWaits != 0) && (psCompany->uiWaits != mpcPeople->GetTicks()))
 		{
 			psCompany->uiWaits = 0;
-			if (psCompany->uiLed != mpcPeople->GetTicks())
-			{
-				mpcPeople->GetWalkers()->GetCompany()->SetPaceMost(uiWho, 0);
-			}
+			mpcPeople->GetWalkers()->GetCompany()->SetPaceMost(uiWho, (psCompany->uiLed != mpcPeople->GetTicks()) ? (uint8)0 : mpcPeople->GetWalkers()->Get(uiWho)->uiPace);
 		}
 	}
 	auiWalking.Kill();

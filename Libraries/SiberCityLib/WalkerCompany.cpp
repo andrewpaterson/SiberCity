@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define BESIDE_FAR			88					//Between the middles of two who walk side by side.
+#define BESIDE_BACK			140					//And from one pair to the next.
 #define BESIDE_TIGHT		24					//How much nearer to a wall than somebody by themselves they'd go for it.
 #define BESIDE_BEHIND		48					//As far from where they'd be as this, and the other goes a little slower.
 #define BESIDE_SLOWER		3					//By so much.
@@ -82,28 +83,77 @@ void CWalkerCompany::WaitForOther(uint16 uiWho, uint16 uiWith)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From now on they go where somebody else does, at their side, until that one's there.  False, and they go on by themselves, if
-// they aren't near them.
+// From now on they go where somebody else does, at their side or behind them if somebody's there already, until that one's there.  False,
+// and they go on by themselves, if they aren't near them or there are enough with them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWalkerCompany::WalkBeside(uint16 uiWho, uint16 uiWith)
 {
 	SCityWalker*	psWalker;
 	SCityWalker*	psWith;
+	uint8			uiAt;
 
 	psWalker = mpcWalkers->Get(uiWho);
 	psWith = mpcWalkers->Get(uiWith);
-	if (!mpcWalkers->IsOnFoot(psWalker) || !mpcWalkers->IsOnFoot(psWith) || (GetPassFar(psWalker->sPlace, psWith->sPlace) > BESIDE_FROM) || (abs(psWalker->sPlace.z - psWith->sPlace.z) > BESIDE_FROM_HIGH))
+	uiAt = FindFreePlace(uiWith);
+	if ((uiAt == BESIDE_MOST) || !mpcWalkers->IsOnFoot(psWalker) || !mpcWalkers->IsOnFoot(psWith) || (GetPassFar(psWalker->sPlace, psWith->sPlace) > BESIDE_FROM) || (abs(psWalker->sPlace.z - psWith->sPlace.z) > BESIDE_FROM_HIGH))
 	{
 		return false;
 	}
 	psWalker->uiLeg = WK_Beside;
 	psWalker->uiBeside = uiWith;
+	psWalker->uiBesideAt = uiAt;
 	psWalker->sLift.uiPlace = LIFT_PLACE_NONE;		//They have none yet in a car that's been called already.
 	mauiAtSides.Add(&uiWho);
 	psWalker->sPassing.uiState = PS_None;
 	psWith->uiPaceMost = (uint8)Lesser(psWalker->uiPace, psWith->uiPace);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first of the places with somebody that nobody has, or BESIDE_MOST.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CWalkerCompany::FindFreePlace(uint16 uiWith)
+{
+	uint16	uiWho;
+	size	ui;
+	uint8	uiTaken;
+	uint8	uiAt;
+
+	uiTaken = 0;
+	for (ui = 0; ui < mauiAtSides.NumElements(); ui++)
+	{
+		uiWho = *mauiAtSides.Get(ui);
+		uiTaken |= (IsBeside(uiWho) && (mpcWalkers->Get(uiWho)->uiBeside == uiWith)) ? (uint8)(1 << mpcWalkers->Get(uiWho)->uiBesideAt) : (uint8)0;
+	}
+	for (uiAt = 0; (uiAt < BESIDE_MOST) && ((uiTaken & (1 << uiAt)) != 0); uiAt++)
+	{
+	}
+	return uiAt;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many walk with somebody.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CWalkerCompany::CountBeside(uint16 uiWith)
+{
+	uint16	uiWho;
+	size	ui;
+	int32	iCount;
+
+	iCount = 0;
+	for (ui = 0; ui < mauiAtSides.NumElements(); ui++)
+	{
+		uiWho = *mauiAtSides.Get(ui);
+		iCount += (IsBeside(uiWho) && (mpcWalkers->Get(uiWho)->uiBeside == uiWith)) ? 1 : 0;
+	}
+	return iCount;
 }
 bool CWalkerCompany::IsBeside(uint16 uiWho) { return mpcWalkers->Get(uiWho)->uiLeg == WK_Beside; }
 void CWalkerCompany::SetPaceMost(uint16 uiWho, uint8 uiPaceMost) { mpcWalkers->Get(uiWho)->uiPaceMost = uiPaceMost; }
@@ -155,6 +205,31 @@ SInt32Vec2 CWalkerCompany::GetBeside(SCityWalker* psWith)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where whoever has one of the places with somebody is to be: the second pair's behind the first.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CWalkerCompany::GetPlaceOf(SCityWalker* psWalker, SCityWalker* psWith)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sLeft;
+
+	sPlace = (psWalker->uiBesideAt == 1) ? GetFlat(psWith->sPlace) : GetBeside(psWith);
+	if (psWalker->uiBesideAt == 0)
+	{
+		return sPlace;
+	}
+	if (!mpcWalkers->IsOnFoot(psWith) || psWith->asRoom.IsEmpty())
+	{
+		sLeft = GetSideStep((ECitySide)psWith->uiFacing);
+		return SInt32Vec2(sPlace.x - sLeft.x * BESIDE_BACK, sPlace.y - sLeft.y * BESIDE_BACK);
+	}
+	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWith, mpcWalkers->GetWayRooms()->GetNow(psWith));
+	return GetFlat(GetPassBeside(SInt32Vec3(sPlace.x, sPlace.y, psWith->sPlace.z), SInt32Vec2(sLeft.y, -sLeft.x), BESIDE_BACK));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They walk to the side of whoever they're beside, who goes slower until they've caught up.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -165,6 +240,7 @@ void CWalkerCompany::KeepBeside(uint16 uiWho)
 	SInt32Vec2		sTo;
 	int32			iPace;
 	int32			iFar;
+	int32			iMost;
 
 	psWalker = mpcWalkers->Get(uiWho);
 	psWith = mpcWalkers->Get(psWalker->uiBeside);
@@ -188,13 +264,13 @@ void CWalkerCompany::KeepBeside(uint16 uiWho)
 		return;
 	}
 
-	sTo = GetBeside(psWith);
+	sTo = GetPlaceOf(psWalker, psWith);
 	iPace = psWalker->uiPace;
 	iFar = GetLongerWay(sTo, GetFlat(psWalker->sPlace));
-	psWith->uiPaceMost = (uint8)Lesser(iPace, psWith->uiPace);
 	if (iFar > BESIDE_BEHIND)
 	{
-		psWith->uiPaceMost = (uint8)((iFar > BESIDE_CATCH) ? psWith->uiPaceMost / 2 : (psWith->uiPaceMost - BESIDE_SLOWER));
+		iMost = Lesser(iPace, psWith->uiPace);
+		psWith->uiPaceMost = (uint8)Lesser((int32)psWith->uiPaceMost, (iFar > BESIDE_CATCH) ? iMost / 2 : (iMost - BESIDE_SLOWER));
 	}
 	if (iFar > iPace)
 	{
@@ -264,6 +340,39 @@ void CWalkerCompany::LeaveSide(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever somebody's beside goes no faster than the slowest of them, or waits.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWalkerCompany::SetPaces(void)
+{
+	SCityWalker*	psWith;
+	SCityWalker*	psWalker;
+	uint16			uiWho;
+	size			ui;
+	int32			i;
+
+	for (i = 0; i < 2; i++)
+	{
+		for (ui = 0; ui < mpcWalkers->NumWalking(); ui++)
+		{
+			uiWho = mpcWalkers->GetWalking(ui);
+			if (IsBeside(uiWho))
+			{
+				psWalker = mpcWalkers->Get(uiWho);
+				psWith = mpcWalkers->Get(psWalker->uiBeside);
+				if (psWith->uiPaceMost == PACE_WAITS)
+				{
+					continue;		//For one more.
+				}
+				psWith->uiPaceMost = (i == 0) ? psWith->uiPace : (uint8)Lesser(psWith->uiPaceMost, psWalker->uiPace);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A tick of those who are beside somebody, once everybody else has gone on.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -273,6 +382,7 @@ void CWalkerCompany::Pass(void)
 	uint16	uiWho;
 	size	ui;
 
+	SetPaces();
 	mauiAtSides.ReInit();
 	for (ui = mpcWalkers->NumWalking(); ui > 0; ui--)
 	{

@@ -401,6 +401,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	mcSent.FindHolders();
 	mcBins.FindHolders();
 	mcMachines.FindHolders();
+	GetGangs()->FindCrews();
 	mcBusinesses.FindBoards();
 	mcRounds.ForgetBrought();
 	GetBelongings()->Show();
@@ -935,6 +936,7 @@ void CCityBehaviour::NextMinute(void)
 	GetBelongings()->Pass();
 	mcBroken.NextMinute();
 	mcMachines.NextMinute();
+	GetGangs()->FindCrews();
 	mcShops.FindOpen();
 	mcFoodOrders.NextMinute();
 	mcAppointments.Pass();
@@ -2272,6 +2274,7 @@ void CCityBehaviour::SettleBefore(uint16 uiWho)
 //
 // Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
 // Whoever drives people waits for them, a courier only until somebody has sent for something, and the second one on a truck until it goes.
+// A crew walks on together.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
@@ -2289,6 +2292,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	if (IsFareTask(GetTaskOf(uiWho)) && (mcGivenLifts.IsCalledFor(uiWho) || (psStep->uiState == 1)))
 	{
 		return (psStep->uiState == 0) || mcGivenLifts.IsFareHere(uiWho);
+	}
+	if (GetTaskOf(uiWho) == PTA_KeepStreets)
+	{
+		return GetGangs()->IsTimeToGoOn(uiWho);
 	}
 	if (GetTaskOf(uiWho) == PTA_PlayChess)
 	{

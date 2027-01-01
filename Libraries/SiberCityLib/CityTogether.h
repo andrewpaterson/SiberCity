@@ -56,7 +56,9 @@ public:
 
 protected:
 	bool		IsFreeToJoin(uint16 uiWho);
+	bool		IsFreeToFollow(uint16 uiWho, uint16 uiOther);
 	void		Consider(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
+	uint16		FindOfCrew(uint16 uiWho);
 	uint16		Find(uint16 uiWho);
 	bool		IsLeader(uint16 uiWho, uint16 uiOther);
 	void		WaitFor(uint16 uiWho, uint16 uiOther);

@@ -27,29 +27,56 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class CCityBehaviour;
 
 
+#define CREW_LEAST		2
+#define CREW_MOST		4
+#define CREW_NONE		UINT16_MAX
+
+
+//Those of a street gang who go out together.
+struct SGangCrew
+{
+	uint16	auiWhos[CREW_MOST];		//Whoever's first says when and where.
+	uint8	uiNum;
+	uint8	uiWanted;				//How many there are to be.
+	uint8	uiGang;
+};
+
+
 //The same in a city, where they have streets, and a family may pay them.
 class CCityGangs : public CPersonGangs
 {
 protected:
-	CCityBehaviour*	mpcPeople;	//The same as mpcWorld.
+	CCityBehaviour*				mpcPeople;	//The same as mpcWorld.
+	CArrayTemplate<SGangCrew>	masCrews;	//These come from who's in which gang, and aren't saved.
+	CArrayTemplate<uint16>		mauiCrews;	//By person, or CREW_NONE.
 
 public:
-	void	Init(CPersonWorld* pcWorld) override;
+	void		Init(CPersonWorld* pcWorld) override;
+	void		Kill(void) override;
 
-	bool	MayJoin(uint16 uiWho, uint8 uiGang) override;
-	bool	MayStay(uint16 uiWho, uint8 uiGang) override;
-	uint16	GetSlumOf(uint16 uiWho);
-	void	AppendName(CChars* pszDest, uint8 uiGang);
-	uint8	GetAt(SInt32Vec2 sCell);
-	void	FindWant(uint16 uiWho, SWant* psWant);
-	bool	FindCorner(uint16 uiWho, SPlace* psDest);
+	bool		MayJoin(uint16 uiWho, uint8 uiGang) override;
+	bool		MayStay(uint16 uiWho, uint8 uiGang) override;
+	uint16		GetSlumOf(uint16 uiWho);
+	void		AppendName(CChars* pszDest, uint8 uiGang);
+	uint8		GetAt(SInt32Vec2 sCell);
+	void		FindWant(uint16 uiWho, SWant* psWant);
+	bool		FindCorner(uint16 uiWho, SPlace* psDest);
+	bool		IsTimeToGoOn(uint16 uiWho);
+	void		FindCrews(void);
+	size		NumCrews(void) const;
+	SGangCrew*	GetCrew(size uiCrew);
+	SGangCrew*	GetCrewOf(uint16 uiWho);
 
 protected:
-	void	Fund(uint8 uiGang) override;
-	bool	OwnsPlace(uint16 uiWho);
-	bool	HasChildAtHome(uint16 uiWho);
-	int32	GetFarFrom(uint16 uiWho, uint8 uiGang) override;
-	bool	IsOut(uint16 uiWho);
+	uint16		GetFirstOf(uint16 uiWho);
+	uint32		GetCornerOf(uint16 uiWho);
+	uint32		GetCornerMinute(uint16 uiWho);
+	SInt32Vec2	FindSquareNear(CArrayTemplate<SInt32Vec2>* pasSquares, SInt32Vec2 sSquare, uint32 uiChance);
+	void		Fund(uint8 uiGang) override;
+	bool		OwnsPlace(uint16 uiWho);
+	bool		HasChildAtHome(uint16 uiWho);
+	int32		GetFarFrom(uint16 uiWho, uint8 uiGang) override;
+	bool		IsOut(uint16 uiWho);
 };
 
 

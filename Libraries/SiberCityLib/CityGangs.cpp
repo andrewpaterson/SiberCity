@@ -35,7 +35,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OUT_MORE			(3 * 60)	//with as much more, at most.
 #define OUT_ONE_IN			6			//Evenings on which somebody stays away.
 #define OUT_STRENGTH		90
-#define CORNER_MINUTES		180			//Until those who stand somewhere go somewhere else.
+#define CORNER_MINUTES		180			//Until those who stand somewhere go to other streets,
+#define CORNER_STAYS		60			//and until they walk on to another corner near by,
+#define CORNER_NEAR			2			//which is no more squares away.
 #define CORNER_PEOPLE		10			//Who stand together, about.
 #define CORNER_TRIES		24
 
@@ -49,7 +51,108 @@ void CCityGangs::Init(CPersonWorld* pcWorld)
 {
 	CPersonGangs::Init(pcWorld);
 	mpcPeople = (CCityBehaviour*)pcWorld;
+	masCrews.Init();
+	mauiCrews.Init();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGangs::Kill(void)
+{
+	mauiCrews.Kill();
+	masCrews.Kill();
+	CPersonGangs::Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each street gang's people by twos, threes and fours, in their own order so that those who live near each other are together.  Half the
+// crews are of two.  Somebody who's left over at the end goes with the crew before, if there's room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGangs::FindCrews(void)
+{
+	CArrayTemplate<uint16>	auiNow;
+	SGangCrew*				psCrew;
+	uint32					uiChance;
+	uint16					uiWho;
+	uint16					uiCrew;
+	uint16					uiLast;
+	size					ui;
+	uint8					uiGang;
+	int32					i;
+
+	masCrews.ReInit();
+	mauiCrews.ReInit();
+	uiCrew = CREW_NONE;
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		mauiCrews.Add(&uiCrew);
+	}
+	auiNow.Init();			//By gang, the crew that isn't full yet.
+	for (ui = 0; ui < Num(); ui++)
+	{
+		auiNow.Add(&uiCrew);
+	}
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		uiGang = GetOf(uiWho);
+		if ((uiGang == GANG_NONE) || (Get(uiGang)->uiKind == GK_Family))
+		{
+			continue;
+		}
+		if ((*auiNow.Get(uiGang) == CREW_NONE) || (masCrews.Get(*auiNow.Get(uiGang))->uiNum == masCrews.Get(*auiNow.Get(uiGang))->uiWanted))
+		{
+			*auiNow.Get(uiGang) = (uint16)masCrews.NumElements();
+			uiChance = HashMix32(mpcPeople->GetSeed() * 401 + uiWho) % 10;
+			psCrew = masCrews.Add();
+			memset(psCrew, 0, sizeof(SGangCrew));
+			psCrew->uiGang = uiGang;
+			psCrew->uiWanted = (uint8)((uiChance < 5) ? CREW_LEAST : ((uiChance < 8) ? 3 : CREW_MOST));
+		}
+		psCrew = masCrews.Get(*auiNow.Get(uiGang));
+		psCrew->auiWhos[psCrew->uiNum] = uiWho;
+		psCrew->uiNum++;
+		*mauiCrews.Get(uiWho) = *auiNow.Get(uiGang);
+	}
+	for (ui = 0; ui < auiNow.NumElements(); ui++)
+	{
+		psCrew = (*auiNow.Get(ui) != CREW_NONE) ? masCrews.Get(*auiNow.Get(ui)) : NULL;
+		if ((psCrew == NULL) || (psCrew->uiNum != 1))
+		{
+			continue;
+		}
+		uiLast = CREW_NONE;
+		for (i = 0; i < *auiNow.Get(ui); i++)
+		{
+			uiLast = ((masCrews.Get(i)->uiGang == ui) && (masCrews.Get(i)->uiNum < CREW_MOST)) ? (uint16)i : uiLast;
+		}
+		if (uiLast != CREW_NONE)
+		{
+			masCrews.Get(uiLast)->auiWhos[masCrews.Get(uiLast)->uiNum] = psCrew->auiWhos[0];
+			masCrews.Get(uiLast)->uiNum++;
+			*mauiCrews.Get(psCrew->auiWhos[0]) = uiLast;
+			psCrew->uiNum = 0;
+		}
+	}
+	auiNow.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if they aren't in any.
+//
+//////////////////////////////////////////////////////////////////////////
+SGangCrew* CCityGangs::GetCrewOf(uint16 uiWho) { return ((uiWho < mauiCrews.NumElements()) && (*mauiCrews.Get(uiWho) != CREW_NONE)) ? masCrews.Get(*mauiCrews.Get(uiWho)) : NULL; }
+SGangCrew* CCityGangs::GetCrew(size uiCrew) { return masCrews.Get(uiCrew); }
+size CCityGangs::NumCrews(void) const { return masCrews.NumElements(); }
+uint16 CCityGangs::GetFirstOf(uint16 uiWho) { return (GetCrewOf(uiWho) != NULL) ? GetCrewOf(uiWho)->auiWhos[0] : uiWho; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -237,8 +340,8 @@ uint8 CCityGangs::GetAt(SInt32Vec2 sCell)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they're about with the others now, or at their front if they run a family.  Each goes out at a time of their own from the afternoon on, some until long after midnight, and
-// stays away now and then.
+// Whether they're about with the others now, or at their front if they run a family.  Each crew goes out at a time of its own from the afternoon on, some until long after
+// midnight, and somebody stays away now and then.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityGangs::IsOut(uint16 uiWho)
@@ -256,10 +359,14 @@ bool CCityGangs::IsOut(uint16 uiWho)
 		return mpcPeople->GetFamilies()->IsFrontTime(uiWho);
 	}
 	uiMinute = mpcPeople->GetMinuteOfAll() + MINUTES_IN_DAY - OUT_FROM;	//So that a night is all of one day.
-	uiChance = HashMix32(mpcPeople->GetSeed() * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u);
+	if (HashMix32(mpcPeople->GetSeed() * 389 + uiWho + uiMinute / MINUTES_IN_DAY * 65599u) % OUT_ONE_IN == 0)
+	{
+		return false;
+	}
+	uiChance = HashMix32(mpcPeople->GetSeed() * 383 + GetFirstOf(uiWho) + uiMinute / MINUTES_IN_DAY * 65599u);
 	uiFrom = uiChance % OUT_SPREAD;
 	uiMinute %= MINUTES_IN_DAY;
-	return (uiMinute >= uiFrom) && (uiMinute < uiFrom + OUT_LEAST + (uiChance >> 10) % OUT_MORE) && ((uiChance >> 20) % OUT_ONE_IN != 0);
+	return (uiMinute >= uiFrom) && (uiMinute < uiFrom + OUT_LEAST + (uiChance >> 10) % OUT_MORE);
 }
 
 
@@ -288,8 +395,70 @@ void CCityGangs::FindWant(uint16 uiWho, SWant* psWant)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where they stand about now.  Some stand together, and all go somewhere else on their streets after a while, or to where those of somebody they
-// have something against begin.
+// Which of the corners that their gang stands on is theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityGangs::GetCornerOf(uint16 uiWho)
+{
+	uint32	uiCorners;
+
+	uiCorners = (uint32)Greater(Get(GetOf(uiWho))->uiMost / CORNER_PEOPLE, 1);
+	return HashMix32(mpcPeople->GetSeed() * 397 + GetFirstOf(uiWho)) % uiCorners;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The minute, for whoever stands at their corner.  Not all of a gang's corners are left at once.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityGangs::GetCornerMinute(uint16 uiWho) { return mpcPeople->GetMinuteOfAll() + HashMix32(GetCornerOf(uiWho) * 53 + GetOf(uiWho)) % CORNER_STAYS; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever stands about has been where they are since before the others were to go on, so that they set off together.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGangs::IsTimeToGoOn(uint16 uiWho)
+{
+	if ((GetOf(uiWho) == GANG_NONE) || (Get(GetOf(uiWho))->uiKind == GK_Family))
+	{
+		return false;
+	}
+	return mpcPeople->GetMinutesAt(uiWho) > GetCornerMinute(uiWho) % CORNER_STAYS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another of their squares that's near one.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityGangs::FindSquareNear(CArrayTemplate<SInt32Vec2>* pasSquares, SInt32Vec2 sSquare, uint32 uiChance)
+{
+	SInt32Vec2	sNear;
+	size		ui;
+	int32		iNear;
+
+	sNear = sSquare;
+	iNear = 0;
+	for (ui = 0; ui < pasSquares->NumElements(); ui++)
+	{
+		if (GetLongerWay(*pasSquares->Get(ui), sSquare) <= CORNER_NEAR * LAYER_CELLS)
+		{
+			iNear++;
+			sNear = (HashMix32(uiChance + (uint32)ui * 31) % (uint32)iNear == 0) ? *pasSquares->Get(ui) : sNear;		//Each as likely.
+		}
+	}
+	return sNear;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they stand about now.  A crew stands together, and maybe with another, and all walk on to another corner near by now and then, and
+// somewhere else on their streets after longer, or to where those of somebody they have something against begin.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityGangs::FindCorner(uint16 uiWho, SPlace* psDest)
@@ -298,7 +467,6 @@ bool CCityGangs::FindCorner(uint16 uiWho, SPlace* psDest)
 	SInt32Vec2					sCell;
 	SInt32Vec2					sTheirs;
 	uint32						uiChance;
-	uint32						uiCorners;
 	uint8						uiGang;
 	int32						i;
 	bool						bFound;
@@ -315,14 +483,13 @@ bool CCityGangs::FindCorner(uint16 uiWho, SPlace* psDest)
 	}
 	asSquares.Init();
 	mpcPeople->GetLayers()->FindSquaresOf(Get(uiGang)->uiColour, &asSquares);
-	uiCorners = (uint32)Greater(Get(uiGang)->uiMost / CORNER_PEOPLE, 1);
-	uiChance = HashMix32(mpcPeople->GetSeed() * 397 + uiWho) % uiCorners;
-	uiChance = HashMix32(uiChance * 65599u + mpcPeople->GetMinuteOfAll() / CORNER_MINUTES + uiGang * 811u);
+	uiChance = HashMix32(GetCornerOf(uiWho) * 65599u + GetCornerMinute(uiWho) / CORNER_MINUTES + uiGang * 811u);
 	bTheirs = mpcPeople->GetFeuds()->FindProwl(uiGang, uiChance, &sTheirs);
 	bFound = false;
 	for (i = 0; (i < CORNER_TRIES) && !bFound && (asSquares.NumElements() != 0); i++)
 	{
 		sCell = bTheirs ? sTheirs : *asSquares.Get(uiChance % asSquares.NumElements());
+		sCell = (!bTheirs && (i < CORNER_TRIES / 2)) ? FindSquareNear(&asSquares, sCell, uiChance + GetCornerMinute(uiWho) / CORNER_STAYS * 1009u) : sCell;
 		sCell.x += (int32)((uiChance >> 12) % LAYER_CELLS);
 		sCell.y += (int32)((uiChance >> 18) % LAYER_CELLS);
 		bFound = mpcPeople->GetStanding()->CanStand(MakeCellPlace(sCell)) && !mpcPeople->GetParts()->pcPaths->GetRoom()->IsRoad(sCell.x, sCell.y) && (mpcPeople->GetParts()->pcWays->GetRoomAt(MakeCellPlace(sCell)) == CITY_NONE);	//Not in anybody's home.

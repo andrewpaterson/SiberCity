@@ -132,7 +132,7 @@ static void TestWalkingTogether(CCity* pcCity)
 			{
 				iPairs++;
 				iWithChild += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) != (pcPeople->GetCreature(psWalker->uiBeside)->uiAge == CAG_Child)) ? 1 : 0;
-				iStrangers += ((pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(psWalker->uiBeside)->uiHousehold) && (pcPeople->GetTies()->GetFeeling(uiWho, psWalker->uiBeside) < TIE_LIKED) &&
+				iStrangers += (((pcPeople->GetGangs()->GetCrewOf(uiWho) == NULL) || (pcPeople->GetGangs()->GetCrewOf(uiWho) != pcPeople->GetGangs()->GetCrewOf(psWalker->uiBeside))) && (pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(psWalker->uiBeside)->uiHousehold) && (pcPeople->GetTies()->GetFeeling(uiWho, psWalker->uiBeside) < TIE_LIKED) &&
 					(pcPeople->GetTies()->GetFeeling(psWalker->uiBeside, uiWho) < TIE_LIKED)) ? 1 : 0;
 				*auiHas.Get(uiWho) = 1;
 			}

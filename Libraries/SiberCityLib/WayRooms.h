@@ -136,7 +136,8 @@ struct SCityWalker
 	uint16						uiKnocks;	//Whose door they've to be let in at, or CITY_NONE: an SCityHome.
 	uint16						uiKnocked;	//Ticks that they've stood at it.
 	bool						bStranger;	//They don't know the code of the door where they're going, and nobody's let them in yet.
-	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
+	uint16						uiBeside;	//Whom they're beside, or PASS_NONE,
+	uint8						uiBesideAt;	//and which of BESIDE_MOST places they have: at their side, behind them, or behind whoever's at their side.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
 	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.
 	bool						bGoods;		//They're carrying something.

@@ -190,6 +190,88 @@ static int32 CountAtFront(CCityBehaviour* pcPeople, SFamily* psFamily)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Everybody of a street gang goes out with one to three others of it, unless it has nobody else for them, and a family's people don't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckCrews(CCityBehaviour* pcPeople)
+{
+	CArrayTemplate<uint8>	auiIn;
+	CCityGangs*				pcGangs;
+	SGangCrew*				psCrew;
+	uint16					uiWho;
+	size					ui;
+	int32					aiOf[CREW_MOST + 1];
+	int32					i;
+
+	pcGangs = pcPeople->GetGangs();
+	InitFilled(&auiIn, pcPeople->NumWhos(), (uint8)0);
+	memset(aiOf, 0, sizeof(aiOf));
+	for (ui = 0; ui < pcGangs->NumCrews(); ui++)
+	{
+		psCrew = pcGangs->GetCrew(ui);
+		AssertTrue(psCrew->uiNum <= CREW_MOST);
+		aiOf[psCrew->uiNum]++;
+		for (i = 0; i < psCrew->uiNum; i++)
+		{
+			AssertInt(psCrew->uiGang, pcGangs->GetOf(psCrew->auiWhos[i]));
+			AssertPointer(psCrew, pcGangs->GetCrewOf(psCrew->auiWhos[i]));
+			(*auiIn.Get(psCrew->auiWhos[i]))++;
+		}
+	}
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		AssertInt(((pcGangs->GetOf(uiWho) != GANG_NONE) && (pcGangs->Get(pcGangs->GetOf(uiWho))->uiKind != GK_Family)) ? 1 : 0, *auiIn.Get(uiWho));
+	}
+	gcLogger.Info2("They go out ", IntToString(aiOf[2]), " times in twos, ", IntToString(aiOf[3]), " in threes and ", IntToString(aiOf[4]), " in fours, and ", IntToString(aiOf[1]), " by themselves", NULL);
+	AssertTrue(aiOf[1] <= 2);		//A gang whose crews are all full.
+	AssertTrue(aiOf[2] > 0);
+	auiIn.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many who are about with a street gang walk, and how many of them with others.  Nobody has the same place as another with whoever
+// leads them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWalking(CCityBehaviour* pcPeople, int32* piWalking)
+{
+	CWalkerCompany*			pcCompany;
+	CArrayTemplate<uint8>	auiPlaces;
+	SCityWalker*			psWalker;
+	uint16					uiWho;
+	int32					iTogether;
+
+	iTogether = 0;
+	pcCompany = pcPeople->GetWalkers()->GetCompany();
+	InitFilled(&auiPlaces, pcPeople->NumWhos(), (uint8)0);
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (!pcPeople->GetWalkers()->IsWalking(uiWho))
+		{
+			continue;
+		}
+		psWalker = pcPeople->GetWalkers()->Get(uiWho);
+		if (pcCompany->IsBeside(uiWho))
+		{
+			AssertTrue(psWalker->uiBesideAt < BESIDE_MOST);
+			AssertFalse((*auiPlaces.Get(psWalker->uiBeside) & (1 << psWalker->uiBesideAt)) != 0);
+			*auiPlaces.Get(psWalker->uiBeside) |= (uint8)(1 << psWalker->uiBesideAt);
+		}
+		if ((pcPeople->GetTaskOf(uiWho) == PTA_KeepStreets) && (pcPeople->GetGangs()->GetCrewOf(uiWho) != NULL) && ((psWalker->uiLeg == WK_Street) || pcCompany->IsBeside(uiWho)))
+		{
+			(*piWalking)++;
+			iTogether += (pcCompany->IsBeside(uiWho) || (pcCompany->CountBeside(uiWho) > 0)) ? 1 : 0;
+		}
+	}
+	auiPlaces.Kill();
+	return iTogether;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A small city has one of each kind, and each still has its people and its leader some days later.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -206,6 +288,8 @@ static void TestSmallCity(CCity* pcCity)
 	int32					iDressed;
 	int32					iTogether;
 	int32					iAtFront;
+	int32					iWalking;
+	int32					iInCrews;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, GANGS_TEST_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -227,6 +311,10 @@ static void TestSmallCity(CCity* pcCity)
 		szName.Kill();
 		CheckStreets(pcPeople, uiGang);
 	}
+	TickMinutes(&pSimulation, 1);
+	CheckCrews(pcPeople);
+	iWalking = 0;
+	iInCrews = 0;
 	iWrong = 0;
 	iAbout = 0;
 	iDressed = 0;
@@ -237,7 +325,11 @@ static void TestSmallCity(CCity* pcCity)
 		pSimulation->Tick();
 		iWrong += (iTick % (30 * TICKS_IN_MINUTE) == 0) ? CountWrongAbout(pcPeople, &iAbout, &iDressed, &iTogether) : 0;
 		iAtFront += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountAtFront(pcPeople, pcPeople->GetFamilies()->GetFamily(0)) : 0;
+		iInCrews += (iTick % (5 * TICKS_IN_MINUTE) == 0) ? CountWalking(pcPeople, &iWalking) : 0;
 	}
+	gcLogger.Info2("Of ", IntToString(iWalking), " who walked about with their gang, by each five minutes, ", IntToString(iInCrews), " were with others", NULL);
+	AssertTrue(iWalking > 100);
+	AssertTrue(iInCrews * 5 > iWalking);
 	gcLogger.Info2("About with their gang, by the half hour: ", IntToString(iAbout), ", in its colours ", IntToString(iDressed), ", with somebody by them ", IntToString(iTogether), ", wrong ", IntToString(iWrong), NULL);
 	for (; (iTick < GANGS_TEST_FRONT * MINUTES_IN_DAY * TICKS_IN_MINUTE) && (iAtFront == 0); iTick++)
 	{
@@ -252,6 +344,7 @@ static void TestSmallCity(CCity* pcCity)
 	AssertTrue(iDressed * 4 > iAbout * 3);
 	AssertTrue(iTogether * 2 > iAbout);
 	AssertInt(0, CountWrong(pcPeople));
+	CheckCrews(pcPeople);
 	for (uiGang = 0; uiGang < 2; uiGang++)
 	{
 		gcLogger.Info2("After some days there are ", IntToString(pcPeople->GetGangs()->Count(uiGang)), NULL);
