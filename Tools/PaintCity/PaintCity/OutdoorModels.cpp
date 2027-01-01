@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "ModelParts.h"
 #include "Models.h"
+#include "Prism.h"
 
 
 #define SHACK_EAVES_OUT	2		//Fine cells that a shack's roof goes past its walls.
@@ -1920,35 +1921,74 @@ static void MakeParks(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All that's round a rowing boat at some height, iNarrower of a hundred narrower than its edge and fIn in from there: a flat stern, and a
+// bow that it comes to a point at.
+//
+//////////////////////////////////////////////////////////////////////////
+#define BOAT_SIDES	10
+static void AddBoatSlab(CModel* pcModel, int32 iNarrower, float64 fIn, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind = FK_Air)
+{
+	const float64	afX[BOAT_SIDES] = {2.5, 5.5, 6.5, 6.8, 6.3, 4.5, 3.5, 1.7, 1.2, 1.5};
+	const float64	afY[BOAT_SIDES] = {1, 1, 3.6, 7.2, 11, 15, 15, 11, 7.2, 3.6};
+	float64			afAcross[BOAT_SIDES];
+	float64			afAlong[BOAT_SIDES];
+	float64			fWide;
+	int32			i;
+
+	fWide = (100 - iNarrower) / 100.0;
+	for (i = 0; i < BOAT_SIDES; i++)
+	{
+		afAcross[i] = 4 + (afX[i] - 4) * fWide * (1 - fIn / 2.8);
+		afAlong[i] = 8 + (afY[i] - 8) * (1 - iNarrower / 180.0) * (1 - fIn / 7);
+	}
+	AddPrism(pcModel, BOAT_SIDES, afAcross, afAlong, fFrom, fTo, cPaint, uiKind);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Planks that overlap, wider towards its edge, with the wood bare inside.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeRowingBoat(CModels* pcModels)
 {
-	const float64	afY[] = {3.6, 7.6};
+	const float64	afSeats[] = {2, 6.4, 10.6};
+	const float64	afSeatWide[] = {1.7, 2.35, 1.9};
 	CModel*			pcModel;
 	int32			i;
-	float64			y;
 
 	pcModel = pcModels->Add("rowing boat", 1, 2);
-	pcModel->Box(1.8, 1.4, 0, 6.2, 11.6, 1.8, [](const SPoint& p, const SPoint& n)
+	for (i = 0; i < 4; i++)
 	{
-		if ((n.z > .5) && ((2.3 < p.x) && (p.x < 5.7)) && ((1.9 < p.y) && (p.y < 11.6)))
+		AddBoatSlab(pcModel, 24 - i * 8, 0, i * .55, (i + 1) * .55, [i](const SPoint& p, const SPoint& n)
 		{
-			return Open();
-		}
-		return (p.z > 1.2) ? Rgb(72, 104, 108) : Rgb(150, 146, 122);
-	}, FK_RivetedPlate);
-	pcModel->Box(2.3, 1.9, .3, 5.7, 11.6, .6, Rgb(92, 82, 66));
-	pcModel->Quad(SPoint(1.8, 11.6, 0), SPoint(4, 15, .6), SPoint(1.8, 11.6, 1.8), Rgb(72, 104, 108), FK_RivetedPlate);
-	pcModel->Quad(SPoint(6.2, 11.6, 0), SPoint(4, 15, .6), SPoint(6.2, 11.6, 1.8), Rgb(62, 92, 96), FK_RivetedPlate);
-	pcModel->Quad(SPoint(2, 11.6, 1.7), SPoint(6, 11.6, 1.7), SPoint(4, 14.6, 1.8), Rgb(110, 102, 80));
+			if (fabs(n.z) > .5)
+			{
+				return Open();
+			}
+			return (i == 3) ? Rgb(150, 146, 122) : ((PyMod(p.z, .55) < .14) ? Rgb(44, 68, 72) : Rgb(72, 104, 108));
+		}, FK_RivetedPlate);
+		AddBoatSlab(pcModel, 24 - i * 8, .3, i * .55, (i + 1) * .55, [](const SPoint& p, const SPoint& n)
+		{
+			if (fabs(n.z) > .5)
+			{
+				return Open();
+			}
+			return (PyMod(p.y, 2.2) < .4) ? Rgb(112, 96, 72) : Rgb(86, 72, 54);
+		});
+	}
+	AddBoatSlab(pcModel, 24, .2, .3, .5, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, .9) < .2) ? Rgb(58, 50, 40) : Rgb(84, 74, 58); });
+	for (i = 0; i < 3; i++)
+	{
+		pcModel->Box(4 - afSeatWide[i], afSeats[i], 1.3, 4 + afSeatWide[i], afSeats[i] + 1.3, 1.6, Rgb(134, 116, 84), FK_Bench);
+	}
 	for (i = 0; i < 2; i++)
 	{
-		y = afY[i];
-		pcModel->Box(2, y, 1.1, 6, y + 1, 1.5, Rgb(122, 110, 84), FK_Bench);
+		pcModel->Wire(SPoint(3 + i * 1.8, 3.4, 1.9), SPoint(3.4 + i * 1.2, 10.4, 1.9), Rgb(168, 150, 110), FK_Air, 2);
+		pcModel->Box(2.7 + i * 1.9, 2, 1.8, 3.3 + i * 1.9, 4, 2, Rgb(168, 150, 110));
 	}
-	pcModel->Wire(SPoint(2.8, 2.4, 1.9), SPoint(3.4, 10.8, 1.9), Rgb(150, 134, 98), FK_Air, 2);
-	pcModel->Ball(SPoint(4.6, 5.8, 1), .5, gsRed2);
+	pcModel->Cylinder(2, 4, 9.2, .6, .5, 1.5, gsRed2);
+	pcModel->Ring(SPoint(4, 13, 1), .6, Rgb(166, 150, 108), FK_Air, 12, true);
 }
 
 
