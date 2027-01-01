@@ -869,6 +869,8 @@ void CPeopleShown::ShowMeal(uint16 uiWho, SPersonShown* psDest)
 	case PTA_EatSent:
 	case PTA_EatLunch:
 	case PTA_JoinMeal:
+	case PTA_Picnic:
+	case PTA_JoinPicnic:
 	case PTA_PrisonEat:
 		psDest->ePose = GetWorkMoment(WV_Eating, uiWho, mpcPeople->GetTicks()).ePose;
 		break;

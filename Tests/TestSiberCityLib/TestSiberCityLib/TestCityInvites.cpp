@@ -33,6 +33,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define INVITES_YOUNGEST	5				//Years old, of whoever's taken out.
 #define INVITES_VISIT_FROM	(10 * 60)
 #define INVITES_VISIT_UNTIL	(21 * 60)
+#define PICNIC_PEOPLE		5000
+#define PICNIC_MINUTES		(7 * 60)		//From eleven in the morning.
+#define PICNIC_SETTLED		20				//Minutes until whoever's coming has come.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -163,6 +166,135 @@ static void TestAlong(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Over a day some take something to eat to a table in a park and ask others along, who sit at the same one and nobody else does.  Few are left to
+// eat by themselves.  Of those who only sit down somewhere some do at a table where somebody sits already.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPicnics(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityPicnics*			pcPicnics;
+	CCityHomes*				pcHomes;
+	SDoing*					psDoing;
+	CArrayTemplate<uint16>	auiTask;		//By person, a minute ago.
+	CArrayTemplate<uint16>	auiSince;		//The same: the minutes that they've sat there, of whoever has asked others along.
+	CArrayTemplate<uint16>	auiGuests;		//The same: how many were there with them at once.
+	SPersonShown			sShown;
+	uint32					uiSpot;
+	uint16					uiGuests;
+	uint16					uiWho;
+	uint16					uiOther;
+	uint16					uiTask;
+	int32					iMinute;
+	int32					iPicnics;
+	int32					aiOf[5];		//Picnics by how many were there.
+	int32					iJoined;
+	int32					iElsewhere;		//Guests at another table than whoever asked them.
+	int32					iStrangers;
+	int32					iShown;
+	int32					iShownWrong;
+	int32					iCompany;
+	int32					iBags;
+	bool					bNew;
+	bool					bSits;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)(11 * 60), PICNIC_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcPicnics = pcPeople->GetPicnics();
+	pcHomes = pSimulation->GetHomes();
+	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
+	InitFilled(&auiSince, pcPeople->NumWhos(), (uint16)0);
+	InitFilled(&auiGuests, pcPeople->NumWhos(), (uint16)0);
+	memset(aiOf, 0, sizeof(aiOf));
+	iPicnics = 0;
+	iJoined = 0;
+	iElsewhere = 0;
+	iStrangers = 0;
+	iShown = 0;
+	iShownWrong = 0;
+	iCompany = 0;
+	iBags = 0;
+	for (iMinute = 0; iMinute < PICNIC_MINUTES; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psDoing = pcPeople->GetSteps()->Get(uiWho);
+			uiTask = psDoing->sWant.uiTask;
+			bNew = uiTask != *auiTask.Get(uiWho);
+			if (bNew && (*auiTask.Get(uiWho) == PTA_Picnic) && (*auiSince.Get(uiWho) >= PICNIC_SETTLED))
+			{
+				aiOf[Lesser(*auiGuests.Get(uiWho) + 1, 4)]++;
+			}
+			*auiTask.Get(uiWho) = uiTask;
+			if (bNew)
+			{
+				*auiSince.Get(uiWho) = 0;
+				*auiGuests.Get(uiWho) = 0;
+				iPicnics += (uiTask == PTA_Picnic) ? 1 : 0;
+				iJoined += (uiTask == PTA_JoinPicnic) ? 1 : 0;
+			}
+			if (((uiTask != PTA_Picnic) && (uiTask != PTA_JoinPicnic) && (uiTask != PTA_SitOutside)) || (psDoing->sWant.uiOffer == ITEM_NONE))
+			{
+				continue;
+			}
+			uiSpot = pcHomes->GetSpotOfOffer(psDoing->sWant.uiOffer);
+			bSits = !pcPeople->GetWalkers()->IsWalking(uiWho) && (pcPeople->GetSteps()->GetStep(uiWho)->uiAct == TA_Do);
+			if (bSits && pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && sShown.bOn && !pcPeople->GetTalks()->IsTalking(uiWho))
+			{
+				iShown++;
+				iShownWrong += ((sShown.sPlace.x == pcPeople->GetSpot(uiSpot)->sBody.x) && (sShown.sPlace.y == pcPeople->GetSpot(uiSpot)->sBody.y)) ? 0 : 1;
+			}
+			if (uiTask == PTA_JoinPicnic)
+			{
+				uiOther = psDoing->sWant.sReason.uiWho;
+				iElsewhere += (!bNew || (pcPeople->GetTaskOf(uiOther) != PTA_Picnic) || pcPicnics->IsSameTable(uiSpot, pcHomes->GetSpotOfOffer(pcPeople->GetSteps()->Get(uiOther)->sWant.uiOffer))) ? 0 : 1;
+				continue;
+			}
+			uiGuests = 0;
+			for (uiOther = 0; (uiOther < pcPeople->NumWhos()) && pcPeople->GetSpot(uiSpot)->bAtTable; uiOther++)
+			{
+				if ((uiOther == uiWho) || ((pcPeople->GetTaskOf(uiOther) != PTA_JoinPicnic) && (pcPeople->GetTaskOf(uiOther) != PTA_SitOutside)) || (pcPeople->GetSteps()->Get(uiOther)->sWant.uiOffer == ITEM_NONE))
+				{
+					continue;
+				}
+				if (!pcPicnics->IsSameTable(uiSpot, pcHomes->GetSpotOfOffer(pcPeople->GetSteps()->Get(uiOther)->sWant.uiOffer)))
+				{
+					continue;
+				}
+				iStrangers += ((uiTask == PTA_Picnic) && (pcPeople->GetTaskOf(uiOther) == PTA_SitOutside)) ? 1 : 0;
+				iCompany += ((uiTask == PTA_SitOutside) && (pcPeople->GetTaskOf(uiOther) == PTA_SitOutside) && bSits) ? 1 : 0;
+				uiGuests = (uint16)(uiGuests + ((pcPeople->GetTaskOf(uiOther) == PTA_JoinPicnic) ? 1 : 0));
+			}
+			if ((uiTask == PTA_Picnic) && bSits)
+			{
+				*auiSince.Get(uiWho) = (uint16)(*auiSince.Get(uiWho) + 1);
+				*auiGuests.Get(uiWho) = (uint16)Greater(*auiGuests.Get(uiWho), uiGuests);
+				iBags += (pcPeople->GetItems()->FindCarried(uiWho, PIT_Bag) != ITEM_NONE) ? 1 : 0;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iPicnics), " set out on a picnic and ", IntToString(iJoined), " joined one: ", IntToString(aiOf[1]), " were alone, ", IntToString(aiOf[2]), " were two, ", IntToString(aiOf[3]), " three and ", IntToString(aiOf[4]), " four.  ",
+		IntToString(iStrangers), " minutes with a stranger, and ", IntToString(iCompany), " of sitting with somebody at a table otherwise", NULL);
+	AssertTrue(aiOf[2] > 0);
+	AssertTrue(aiOf[3] + aiOf[4] > 0);
+	AssertTrue(aiOf[1] * 3 <= aiOf[2] + aiOf[3] + aiOf[4]);
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iStrangers);
+	AssertTrue(iShown > 300);
+	AssertInt(0, iShownWrong);
+	AssertInt(0, iBags);
+	AssertTrue(iCompany > 20);
+	auiGuests.Kill();
+	auiSince.Kill();
+	auiTask.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -176,6 +308,11 @@ void TestCityInvites(void)
 	cCity.Init();
 	MakeCity(&cCity, 3, 192, 160);
 	TestAlong(&cCity);
+	cCity.Kill();
+
+	cCity.Init();
+	MakeCity(&cCity, 6, 256, 256);
+	TestPicnics(&cCity);
 	cCity.Kill();
 
 	ObjectsKill(false);

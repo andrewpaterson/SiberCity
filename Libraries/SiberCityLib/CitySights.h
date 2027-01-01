@@ -55,6 +55,7 @@ enum ECitySight
 	SG_Cards,
 	SG_Games,
 	SG_Chess,
+	SG_Picnic,
 	SG_Playing,
 	SG_Drinking,
 	SG_HangingAbout,

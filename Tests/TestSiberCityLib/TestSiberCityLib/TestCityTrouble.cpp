@@ -338,7 +338,7 @@ static void TestCitySights(CCity* pcCity)
 			iWrong += ((psSight->uiMany != 1) || psSight->bOpen || (psSight->bComing != pcPeople->GetWalkers()->IsWalking(psSight->uiWho))) ? 1 : 0;
 			continue;
 		}
-		iWrong += ((psSight->uiMany < SIGHT_PEOPLE_LEAST) && (psSight->uiKind != SG_Busking) && (psSight->uiKind != SG_Chess)) ? 1 : 0;
+		iWrong += ((psSight->uiMany < SIGHT_PEOPLE_LEAST) && (psSight->uiKind != SG_Busking) && (psSight->uiKind != SG_Chess) && (psSight->uiKind != SG_Picnic)) ? 1 : 0;
 		iWrong += (((psSight->uiKind == SG_Platform) || (psSight->uiKind == SG_Motorway)) != (psSight->iRaised > 0)) ? 1 : 0;
 		if (!psSight->bOpen)
 		{

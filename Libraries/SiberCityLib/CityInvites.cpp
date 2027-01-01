@@ -66,7 +66,7 @@ void SInvite::Init(void)
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsDoneAtHome(uint16 uiTask) { return (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television); }
-static bool IsWithoutShop(uint16 uiTask) { return (uiTask == PTA_Stroll) || (uiTask == PTA_PlayChess); }		//Out of doors.
+static bool IsWithoutShop(uint16 uiTask) { return (uiTask == PTA_Stroll) || (uiTask == PTA_PlayChess) || (uiTask == PTA_Picnic); }		//Out of doors.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -178,11 +178,56 @@ void CCityInvites::AskAnyPlayer(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They come if they've nothing much on and could do with it, and set about it there and then.  Whoever's out in what they wear at home, as a
-// child who's been playing is, goes home before they go anywhere else.
+// They come if they'd like to, and set about it there and then.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityInvites::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop)
+{
+	ReturnOnFalse(WouldCome(uiWho, uiOther, uiTask));
+	switch (uiTask)
+	{
+	case PTA_EatAtHome:
+		return Add(uiWho, uiOther, PTA_JoinMeal, uiShop);
+	case PTA_Picnic:
+		return Add(uiWho, uiOther, PTA_JoinPicnic, uiShop);
+	default:
+		return Add(uiWho, uiOther, uiTask, uiShop);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many there are to ask along for something away from home who'd come: whoever they live with, and friends.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityInvites::CountCompany(uint16 uiWho, uint16 uiTask)
+{
+	uint16	uiOther;
+	int32	iCompany;
+	uint8	ui;
+
+	iCompany = 0;
+	for (uiOther = mpcPeople->GetHouseholdOf(uiWho)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
+	{
+		iCompany += WouldCome(uiWho, uiOther, uiTask) ? 1 : 0;
+	}
+	for (ui = 0; ui < TIES_EACH; ui++)
+	{
+		uiOther = mpcPeople->GetLiked(uiWho, ui, TIE_LIKED);
+		iCompany += ((uiOther != BEHAVIOUR_NONE) && (mpcPeople->GetPerson(uiOther)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold) && WouldCome(uiWho, uiOther, uiTask)) ? 1 : 0;
+	}
+	return iCompany;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They do if they've nothing much on and could do with it, and the talkative sooner, though nobody who can come says no to a picnic.  Whoever's out in what they wear at home, as a child who's been playing is, goes
+// home before they go anywhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityInvites::WouldCome(uint16 uiWho, uint16 uiOther, uint16 uiTask)
 {
 	SCreature*	psOther;
 	bool		bAtHome;
@@ -201,23 +246,24 @@ bool CCityInvites::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiSho
 		}
 	}
 	else if (mpcPeople->IsDueSoon(uiOther) || (!mpcPeople->IsHome(uiOther) && !IsDressForOut(mpcPeople->GetPerson(uiOther)->uiDress)) || (mpcPeople->GetDistanceTo(uiWho, uiOther) > ASK_FAR) || (mpcPeople->GetYears(uiOther) < ALONG_AGE) ||
-		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll)) || (mpcPeople->GetPerson(uiOther)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
-		((int32)(HashMix32(mpcPeople->GetSeed() * 95 + uiOther * 3u + mpcPeople->GetNow() / 60 * 7919u) % 100) >= mpcPeople->GetTalks()->GetTalkative(uiOther) + ((mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) ? 15 : 0)))
+		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll) && (uiTask != PTA_Picnic)) || (mpcPeople->GetPerson(uiOther)->uiHousehold != mpcPeople->GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
+		((uiTask != PTA_Picnic) && ((int32)(HashMix32(mpcPeople->GetSeed() * 95 + uiOther * 3u + mpcPeople->GetNow() / 60 * 7919u) % 100) >= mpcPeople->GetTalks()->GetTalkative(uiOther) + ((mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold) ? 15 : 0))))
 	{
 		return false;
 	}
-	return Add(uiWho, uiOther, (uint16)((uiTask == PTA_EatAtHome) ? (uint16)PTA_JoinMeal : uiTask), uiShop);
+	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// False if they'd sooner do something else.
+// False if they'd sooner do something else.  Whoever's about to have done with what they're at, or with a smoke, comes after that.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityInvites::Add(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop)
 {
 	SInvite*	psInvite;
+	SDoing*		psDoing;
 
 	psInvite = Get(uiOther);
 	psInvite->uiBy = uiWho;
@@ -227,7 +273,8 @@ bool CCityInvites::Add(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiSho
 	psInvite->bBegun = false;
 	mpcPeople->Decide(uiOther);
 	mpcPeople->Follow(uiOther);
-	if (!mpcPeople->GetSteps()->IsFree(uiOther) && (mpcPeople->GetSteps()->Get(uiOther)->sWant.sReason.uiLevel == BL_Tie) && (mpcPeople->GetSteps()->Get(uiOther)->sWant.sReason.uiWho == uiWho))
+	psDoing = mpcPeople->GetSteps()->Get(uiOther);
+	if (mpcPeople->GetSteps()->IsFree(uiOther) || ((psDoing->uiFlags & (DOING_LEAVING | DOING_TIDYING)) != 0) || (psDoing->sWant.uiTask == PTA_Smoke) || ((psDoing->sWant.sReason.uiLevel == BL_Tie) && (psDoing->sWant.sReason.uiWho == uiWho)))
 	{
 		return true;
 	}
@@ -293,7 +340,7 @@ bool CCityInvites::IsOver(uint16 uiWho)
 		return true;
 	}
 	uiTask = mpcPeople->GetTaskOf(psInvite->uiBy);
-	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && (!mpcPeople->GetChildren()->IsTaskWithChild(uiTask) || !mpcPeople->GetChildren()->IsAlongTask(psInvite->uiTask));
+	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal)) && ((uiTask != PTA_Picnic) || (psInvite->uiTask != PTA_JoinPicnic)) && (!mpcPeople->GetChildren()->IsTaskWithChild(uiTask) || !mpcPeople->GetChildren()->IsAlongTask(psInvite->uiTask));
 }
 
 
@@ -315,13 +362,15 @@ SPlace CCityInvites::GetSeatSide(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Something of the same for themselves: a place in the same bar, or their own share of what there is to eat.
+// Something of the same for themselves: a place in the same bar, or their own share of what there is to eat.  Whoever has gone out since in what
+// they wear at home doesn't go on from there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityInvites::FindWant(uint16 uiWho, SWant* psWant)
 {
 	SInvite*	psInvite;
 	uint32		uiOffer;
+	uint32		uiSpot;
 	uint16		uiFound;
 	uint8		auiUrgencies[CN_Num];
 	uint8		uiNeed;
@@ -331,6 +380,10 @@ bool CCityInvites::FindWant(uint16 uiWho, SWant* psWant)
 	{
 		psWant->Init(psInvite->uiTask, (uint8)(mpcPeople->IsHome(uiWho) ? ALONG_STRENGTH : ALONG_HOLDS_OUT), ITEM_NONE, BL_Tie, CN_Company, psInvite->uiBy);
 		return psInvite->bBegun || !mpcPeople->GetChildren()->IsDoneOut(psInvite->uiBy);
+	}
+	if (!mpcPeople->IsHome(uiWho) && !IsDressForOut(mpcPeople->GetPerson(uiWho)->uiDress))
+	{
+		return false;
 	}
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));
 	uiOffer = (!mpcPeople->GetSteps()->IsFree(uiWho) && (mpcPeople->GetTaskOf(uiWho) == psInvite->uiTask)) ? mpcPeople->GetSteps()->Get(uiWho)->sWant.uiOffer : ITEM_NONE;
@@ -349,6 +402,15 @@ bool CCityInvites::FindWant(uint16 uiWho, SWant* psWant)
 		{
 			return false;
 		}
+	}
+	else if ((uiOffer == ITEM_NONE) && (psInvite->uiTask == PTA_JoinPicnic))
+	{
+		uiSpot = mpcPeople->GetPicnics()->FindSeatBy(uiWho, psInvite->uiBy);
+		if (uiSpot == HOME_SPOTS_NONE)
+		{
+			return false;
+		}
+		uiOffer = mpcPeople->GetSpot(uiSpot)->uiOffer;
 	}
 	else if ((uiOffer == ITEM_NONE) && (psInvite->uiTask != PTA_Stroll))
 	{

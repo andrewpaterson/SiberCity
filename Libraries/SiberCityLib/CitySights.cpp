@@ -71,6 +71,7 @@ static const SSightKind		gasSightKinds[] =
 	{PTA_PlayCards,		"playing cards",				NULL,									0,		20,		8,	12,	SIGHT_PEOPLE_LEAST,		"people"},
 	{PTA_PlayMachine,	"playing the machines",			NULL,									0,		15,		7,	12,	SIGHT_PEOPLE_LEAST,		"people"},
 	{PTA_PlayChess,		"playing chess",				NULL,									0,		50,		10,	6,	2,						"people"},
+	{PTA_Picnic,		"a picnic",						NULL,									0,		50,		10,	6,	2,						"people"},
 	{PTA_PlayOutside,	"children playing",				NULL,									0,		25,		10,	12,	SIGHT_PEOPLE_LEAST,		"children"},
 	{PTA_Drink,			"drinking",						NULL,									0,		10,		7,	12,	SIGHT_PEOPLE_LEAST,		"people"},
 	{PTA_HangAbout,		"hanging about",				NULL,									0,		15,		6,	12,	SIGHT_PEOPLE_LEAST,		"people"},
@@ -110,6 +111,7 @@ static const SSightTask		gasSightTasks[] =
 	{PTA_JobDrive,		PTA_Job},
 	{PTA_EatAtStall,	PTA_EatOut},
 	{PTA_PlayOn,		PTA_PlayOutside},
+	{PTA_JoinPicnic,	PTA_Picnic},
 };
 
 

@@ -972,6 +972,9 @@
     <ClCompile Include="CityPastimes.cpp">
       <Filter>Source\Behaviour\Life</Filter>
     </ClCompile>
+    <ClCompile Include="CityPicnics.cpp">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClCompile>
     <ClCompile Include="CityOnCall.cpp">
       <Filter>Source\Behaviour</Filter>
     </ClCompile>
@@ -1971,6 +1974,9 @@
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
     <ClInclude Include="CityPastimes.h">
+      <Filter>Source\Behaviour\Life</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPicnics.h">
       <Filter>Source\Behaviour\Life</Filter>
     </ClInclude>
     <ClInclude Include="CityOnCall.h">

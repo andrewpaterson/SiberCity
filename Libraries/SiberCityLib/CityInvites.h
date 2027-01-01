@@ -54,6 +54,7 @@ public:
 	bool		Add(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
 	void		AskAnyPlayer(uint16 uiWho);
 	bool		IsFreeToAsk(uint16 uiWho);
+	int32		CountCompany(uint16 uiWho, uint16 uiTask);
 	bool		IsOver(uint16 uiWho);
 	SPlace		GetSeatSide(uint16 uiWho);
 	bool		FindWant(uint16 uiWho, SWant* psWant);
@@ -61,6 +62,7 @@ public:
 
 protected:
 	bool		Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
+	bool		WouldCome(uint16 uiWho, uint16 uiOther, uint16 uiTask);
 };
 
 

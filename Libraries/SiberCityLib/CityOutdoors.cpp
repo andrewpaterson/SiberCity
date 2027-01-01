@@ -116,6 +116,11 @@ void CCityOutdoors::FindWant(uint16 uiWho, SWant* psWant)
 		mpcPeople->DressFirst(uiWho, psWant);
 		return;
 	}
+	if (!bDark && mpcPeople->GetPicnics()->FindWant(uiWho, psWant))
+	{
+		mpcPeople->DressFirst(uiWho, psWant);
+		return;
+	}
 	if (!bDark && mpcPeople->GetPastimes()->PlaysChess(uiWho) && !mpcPeople->GetWork()->IsDue(uiWho, CHESS_FREE) && mpcPeople->GetPastimes()->FindChess(uiWho, !IsMindedToGoOut(uiWho, OUT_ONE_IN), psWant))
 	{
 		mpcPeople->DressFirst(uiWho, psWant);
@@ -159,10 +164,11 @@ bool CCityOutdoors::IsMindedToGoOut(uint16 uiWho, uint32 uiOneIn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest to their door that nobody has and that isn't a long way round.  False if there's none.
+// At a table where somebody sits already, or else the nearest to their door that nobody has and that isn't a long way round.  False if there's
+// none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant) { return FindNear(uiWho, PTA_SitOutside, psWant); }
+bool CCityOutdoors::FindBench(uint16 uiWho, SWant* psWant) { return mpcPeople->GetPicnics()->FindCompany(uiWho, psWant) || FindNear(uiWho, PTA_SitOutside, psWant); }
 bool CCityOutdoors::FindNear(uint16 uiWho, uint16 uiTask, SWant* psWant)
 {
 	SRoomSpot*	psSpot;
@@ -334,7 +340,8 @@ void CCityOutdoors::FindNextPlant(uint16 uiWho, SStepAt* psAt)
 //////////////////////////////////////////////////////////////////////////
 //
 // The nearest to sFrom of the city's outdoor spots for a task, further than iPast game cells and no further than iMost, that can be
-// taken, and that has a table if bTable is true.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from.
+// taken, and that has a table if bTable is true.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from, or at a table
+// where others have a picnic.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost, bool bTable)
@@ -353,7 +360,7 @@ uint32 CCityOutdoors::FindSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, in
 	{
 		psSpot = mpcPeople->GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
+		if ((iFar > iPast) && (iFar < iNearest) && (!bTable || psSpot->bAtTable) && (!psSpot->bAtTable || (mpcPeople->GetPicnics()->FindPicnicAt(uiSpot) == BEHAVIOUR_NONE)) && MayGoUpTo(uiWho, psSpot) && mpcPeople->GetOffers()->CanTake(psSpot->uiOffer, uiWho, mpcPeople->GetNow()) && mpcPeople->MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;

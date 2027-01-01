@@ -326,6 +326,8 @@ bool CCityTalks::IsAtEase(uint16 uiWho)
 	case PTA_Laundry:
 	case PTA_SitOutside:
 	case PTA_PlayChess:
+	case PTA_Picnic:
+	case PTA_JoinPicnic:
 	case PTA_Stroll:
 	case PTA_MeetUp:
 	case PTA_KeepStreets:

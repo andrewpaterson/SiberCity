@@ -179,6 +179,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcOnCall.Init(this);
 	mcOutdoors.Init(this);
 	mcPastimes.Init(this);
+	mcPicnics.Init(this);
 	mcCars.Init(this);
 	mcWayTimes.Init(this);
 	mcSpots.Init(this);
@@ -519,6 +520,7 @@ CCityMeals* CCityBehaviour::GetMeals(void) { return &mcMeals; }
 CCityOnCall* CCityBehaviour::GetOnCall(void) { return &mcOnCall; }
 CCityOutdoors* CCityBehaviour::GetOutdoors(void) { return &mcOutdoors; }
 CCityPastimes* CCityBehaviour::GetPastimes(void) { return &mcPastimes; }
+CCityPicnics* CCityBehaviour::GetPicnics(void) { return &mcPicnics; }
 CCityCars* CCityBehaviour::GetCars(void) { return &mcCars; }
 CCityWayTimes* CCityBehaviour::GetWayTimes(void) { return &mcWayTimes; }
 CCitySpots* CCityBehaviour::GetSpots(void) { return &mcSpots; }
