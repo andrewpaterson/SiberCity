@@ -39,8 +39,8 @@ const SBlockKind	gasBlockKinds[] =
 {
 	{{14,	28},	14,	70},	//Dense commerce.
 	{{10,	18},	24,	60},	//Light commerce.
-	{{12,	24},	24,	15},	//Dense housing.
-	{{10,	18},	34,	0},		//Light housing.
+	{{18,	32},	24,	15},	//Dense housing.
+	{{15,	26},	34,	0},		//Light housing.
 	{{14,	28},	34,	0},		//Light industry.
 	{{22,	40},	30,	0},		//Industry.
 	{{5,	7},		30,	0},		//The slum, which is CSlumDivider's.

@@ -28,6 +28,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BEDS_COMMON			16		//of so many is somewhere to sit.
 #define BEDS_SHARED_LEAST	6		//Neither's made for less than this.
 #define BEDROOM_WIDE		3		//Game cells: a bed's two deep, and there's to be room round it.
+#define FAMILY_NARROWEST	7		//Game cells a family's flat is wide, if there's room: most are wide enough for
+#define FAMILY_WIDEST		11		//two bedrooms with the living room between them.
+#define FAMILY_LIKELIER		12		//Of 100: how much likelier one is where it can have both of them, and less likely where it can't.
 #define STACK_HOME_LEAST	4		//Game cells of a home in the slum.
 #define STACK_TWO_LEAST		13		//With this much there are two.
 #define STACK_BED_CELLS		4
@@ -253,6 +256,7 @@ EHomeKind CHomeCutter::PickFlat(int32 iWide, int32 iDeep, int32* piWide)
 
 	//The rest are for families.
 	iStudios = (mpcStorey->GetDistrict() == CD_DenseHousing) ? 45 : ((mpcStorey->GetDistrict() == CD_LightHousing) ? 30 : 55);
+	iStudios += (iWide >= 3 * BEDROOM_WIDE) ? -FAMILY_LIKELIER : FAMILY_LIKELIER;
 	iShared = iStudios + ((mpcStorey->GetDistrict() == CD_LightHousing) ? 15 : 28);
 	iOpen = iShared + ((mpcStorey->GetDistrict() == CD_LightHousing) ? 13 : 2);
 	if ((iChance >= iStudios) && (iChance < iShared) && (iWide >= 6) && (iDeep >= 5))
@@ -262,8 +266,13 @@ EHomeKind CHomeCutter::PickFlat(int32 iWide, int32 iDeep, int32* piWide)
 	}
 	if ((iChance >= iShared) && (iWide >= 5) && (iDeep >= 4))
 	{
-		*piWide = mpcPlanner->GetRandom()->Next(6, 10);
-		return (iChance < iOpen) ? HK_OpenPlan : HK_FamilyFlat;
+		if (iChance < iOpen)
+		{
+			*piWide = mpcPlanner->GetRandom()->Next(6, 10);
+			return HK_OpenPlan;
+		}
+		*piWide = mpcPlanner->GetRandom()->Next(FAMILY_NARROWEST, FAMILY_WIDEST);
+		return HK_FamilyFlat;
 	}
 	return HK_Studio;
 }
