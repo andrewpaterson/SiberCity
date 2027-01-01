@@ -528,6 +528,9 @@
     <ClCompile Include="FireEscapes.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
+    <ClCompile Include="RoofShacks.cpp">
+      <Filter>Source\On Foot</Filter>
+    </ClCompile>
     <ClCompile Include="IndoorFloors.cpp">
       <Filter>Source\On Foot</Filter>
     </ClCompile>
@@ -1554,6 +1557,9 @@
       <Filter>Source\On Foot</Filter>
     </ClInclude>
     <ClInclude Include="FireEscapes.h">
+      <Filter>Source\On Foot</Filter>
+    </ClInclude>
+    <ClInclude Include="RoofShacks.h">
       <Filter>Source\On Foot</Filter>
     </ClInclude>
     <ClInclude Include="IndoorFloors.h">

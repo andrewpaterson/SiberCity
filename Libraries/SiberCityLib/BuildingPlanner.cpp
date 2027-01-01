@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BuildingPlanner.h"
 #include "CityChance.h"
+#include "LineBuilder.h"
 #include "LotPlans.h"
 
 
@@ -46,9 +47,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOUSE_ROW_CHANCE	30	//Of a lot among dense housing being let have them.
 #define SHANTY_CHANCE		45	//Of a vacant lot having shacks on it.
 #define SHANTY_PITCH		4
+#define SHEDS_CHANCE		24	//Of one that has none having a shed or two by themselves.
+#define SHEDS_LEAST			4	//Game cells across a lot for one,
+#define SHEDS_TWO_LEAST		8	//and for two.
+#define UNDER_CHANCE		40	//Of a bay under the motorway having shacks.
+#define UNDER_MOST			4	//How many, at most.
 #define STOREY_REACHED		0x80
 #define STACK_STEPPED		60	//Of 100 stacks, how many are lower down one side,
 #define STACK_STEPPED_BACK	40	//and how many at the back.
+
+
+//What a shack's made of.
+static const uint8	gauiShackStyles[] = {BS_PatchedSheet, BS_RustedSheet, BS_CapsuleShell, BS_PatchedSheet, BS_RivetedPanels};
 
 
 const SBuildingKind	gasBuildingKinds[BK_Max] =
@@ -403,8 +413,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	mpsBuilding = mpcPlan->GetBuilding(uiLot);
 	memset(mpsBuilding, 0, sizeof(SLotBuilding));
 	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
-	if ((mpsLot->eUse == LU_Vacant) && (mpsLot->iStoreys == 0) && (GetShortSide(&mpsLot->cRect) >= gasBuildingKinds[BK_Shanty].iDepthLeast) &&
-		(GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Shacks) < SHANTY_CHANCE))
+	if ((mpsLot->iStoreys == 0) && IsShantyLot())
 	{
 		mpsLot->eKind = BK_Shanty;
 		mpsLot->iStoreys = 1;
@@ -414,6 +423,7 @@ void CBuildingPlanner::Plan(size uiLot)
 		return;
 	}
 
+	mbWholeShanty = IsWholeShanty();
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10001 + mpsLot->cRect.GetTop() * 769 + 5));
 	msLeft = *psLot;
 	mpsLot = &msLeft;
@@ -1055,12 +1065,117 @@ void CBuildingPlanner::PlanHouseRow(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Shacks of one room on waste ground, in rows with a path round each.
+// Whether people have put up shacks on a lot that nothing's built on: a shanty, a shed or two by themselves, or a few under the
+// motorway.  Its rect is the whole of it, whatever's been left for gaps.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsShantyLot(void)
+{
+	SInt32Vec2	sCorner;
+	int32		iAcross;
+
+	sCorner.Init(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop());
+	iAcross = GetShortSide(&mpsLot->cRect);
+	if (mpsLot->eUse == LU_Undercroft)
+	{
+		return (iAcross >= gasLineKinds[LK_Motorway].iWidth - 2 * LINE_LANE_WIDTH) && (GetChance(sCorner.x, sCorner.y, CH_UnderShacks) < UNDER_CHANCE);	//Beside a slip road nobody could get to them.
+	}
+	if (mpsLot->eUse != LU_Vacant)
+	{
+		return false;
+	}
+	return IsWholeShanty() || ((iAcross >= SHEDS_LEAST) && (GetChance(sCorner.x, sCorner.y, CH_LoneShacks) < SHEDS_CHANCE));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's large enough for rows of them, and has some.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsWholeShanty(void) { return (GetShortSide(&mpsLot->cRect) >= gasBuildingKinds[BK_Shanty].iDepthLeast) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Shacks) < SHANTY_CHANCE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shed at one end of a lot, and another at its other end if there's room, with the way in between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanSheds(void)
+{
+	int32	iAlong;
+	int32	iBack;
+	int32	iWide;
+	uint8	uiStyle;
+
+	iWide = Lesser(mcRandom.Next(2, 3), miLength / 2);
+	iAlong = mcRandom.Next(0, miLength / 2 - iWide);
+	iBack = mcRandom.Next(1, Greater(miDepth - 3, 1));
+	uiStyle = PickStyle(gauiShackStyles, sizeof(gauiShackStyles), -1);
+	Set(iAlong, iBack, iWide, 2, 0, 1, uiStyle);
+	if ((miLength >= SHEDS_TWO_LEAST) && (mcRandom.Next(0, 1) == 0))
+	{
+		iBack = mcRandom.Next(1, Greater(miDepth - 3, 1));
+		uiStyle = PickStyle(gauiShackStyles, sizeof(gauiShackStyles), uiStyle);
+		Set(miLength - 3, iBack, 2, 2, 0, 1, uiStyle);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a row down the middle of a bay, between the two rows of piers, so that cars can still be left along its edges.  They're a storey
+// high, and the deck is over three.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanUnderMotorway(void)
+{
+	SInt32Vec2	sPlace;
+	int32		iLong;
+	int32		iAcross;
+	int32		iAlong;
+	int32		iWide;
+	int32		iShacks;
+	int32		i;
+	uint8		uiStyle;
+	bool		bAlongX;
+	bool		bClear;
+
+	bAlongX = IsLongAlongX(&mpsLot->cRect);
+	iLong = GetLength(&mpsLot->cRect, bAlongX);
+	iAlong = mcRandom.Next(1, 4);
+	iShacks = 0;
+	uiStyle = 0;
+	while ((iShacks < UNDER_MOST) && (iAlong + 3 < iLong))
+	{
+		iWide = mcRandom.Next(2, 3);
+		iAcross = GetBreadth(&mpsLot->cRect, bAlongX) / 2 - 2 + mcRandom.Next(0, 2);
+		uiStyle = PickStyle(gauiShackStyles, sizeof(gauiShackStyles), (iShacks == 0) ? -1 : uiStyle);
+		bClear = true;
+		for (i = 0; i < iWide * 2; i++)
+		{
+			sPlace = GetCellAlong(&mpsLot->cRect, bAlongX, iAlong + i % iWide, iAcross + i / iWide);
+			bClear = bClear && !IsMotorwayPier(mpcLayout, sPlace.x, sPlace.y);
+		}
+		for (i = 0; bClear && (i < iWide * 2); i++)
+		{
+			sPlace = GetCellAlong(&mpsLot->cRect, bAlongX, iAlong + i % iWide, iAcross + i / iWide);
+			SetCell(sPlace.x, sPlace.y, 0, 1, uiStyle, 0);
+		}
+		iShacks += bClear ? 1 : 0;
+		iAlong += iWide + mcRandom.Next(1, 3);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Shacks of one room on waste ground, in rows with a path round each, and one
+// from the street to the back.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::PlanShanty(void)
 {
-	static const uint8	auiStyles[] = {BS_PatchedSheet, BS_RustedSheet, BS_CapsuleShell, BS_PatchedSheet, BS_RivetedPanels};
 	int32				iAlong;
 	int32				iBack;
 	int32				iWide;
@@ -1068,14 +1183,24 @@ void CBuildingPlanner::PlanShanty(void)
 	uint8				uiStyle;
 
 	AddWholeUnit();
+	if (mpsLot->eUse == LU_Undercroft)
+	{
+		PlanUnderMotorway();
+		return;
+	}
+	if (!mbWholeShanty)
+	{
+		PlanSheds();
+		return;
+	}
 	for (iBack = 0; iBack + 2 <= miDepth; iBack += SHANTY_PITCH)
 	{
 		for (iAlong = 0; iAlong + 2 <= miLength; iAlong += iWide + 1)
 		{
 			iWide = mcRandom.Next(2, 3);
-			if (IsLikely(&mcRandom, 85))
+			if (IsLikely(&mcRandom, 85) && ((iAlong > miLength / 2) || (iAlong + iWide <= miLength / 2)))	//That's the way in.
 			{
-				uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+				uiStyle = PickStyle(gauiShackStyles, sizeof(gauiShackStyles), -1);
 				iDeep = mcRandom.Next(2, SHANTY_PITCH - 1);
 				Set(iAlong, iBack, iWide, iDeep, 0, 1, uiStyle);
 			}

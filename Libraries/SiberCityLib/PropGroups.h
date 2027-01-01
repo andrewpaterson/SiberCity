@@ -100,10 +100,14 @@ public:
 	void			Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
 	void			Kill(void);
 
+	void			FitShacks(void);
 	void			FitRoofs(void);
 	void			FitGrounds(void);
 
 protected:
+	void			FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey);
+	bool			IsBesideShack(SLayoutLot* psLot, SInt32Vec2 sCell, int32 iStorey);
+	int32			GetStandHeight(SInt32Vec2 sCell, int32 iStorey);
 	void			FitRoof(SLayoutLot* psLot);
 	int32			PickWay(int32 x, int32 y, int32 iChance);
 	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);

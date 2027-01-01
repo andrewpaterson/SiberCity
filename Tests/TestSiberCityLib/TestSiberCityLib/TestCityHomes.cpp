@@ -667,7 +667,7 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 	TestReportLinks(pcPeople, pSimulation->GetWays());
 	TestPersonName(pcPeople, 0, "Gus Ekholm");
 	TestPersonName(pcPeople, 1, "Tomas Yamada");
-	TestPersonName(pcPeople, 300, "Fumi Cardoso");
+	TestPersonName(pcPeople, 300, "Fumi Moreau");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();
@@ -683,6 +683,10 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 	{
 		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
 		{
+			if (sShown.bInside && (pcPeople->GetSpot(pcPeople->GetSpots()->FindOf(uiWho))->uiProp == PR_AlleyToilet))
+			{
+				continue;	//Up in the night.
+			}
 			AssertTrue(!sShown.bInside || (sShown.ePose == PO_Lying));
 			iInside += sShown.bInside ? 1 : 0;
 			iAbed += (!sShown.bInside && (sShown.ePose == PO_Lying)) ? 1 : 0;

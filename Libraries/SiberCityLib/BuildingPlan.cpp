@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingCrossings.h"
 #include "BuildingPlanner.h"
 #include "CityChance.h"
+#include "RoofShacks.h"
 #include "RoomPlanner.h"
 #include "TableRows.h"
 #include "BuildingPlan.h"
@@ -78,13 +79,14 @@ void CBuildingPlan::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The planner has every lot in turn, then blocks are stepped back, and only then is there a place for each door.  The rooms are cut last,
+// The planner has every lot in turn, then blocks are stepped back and have shacks put on them, and only then is there a place for each door.  The rooms are cut last,
 // between the doors and what goes over the roads.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlan::Plan(void)
 {
 	CBuildingPlanner	cPlanner;
+	CRoofShacks			cShacks;
 	size				uiLot;
 
 	cPlanner.Init(mpcLayout, this);
@@ -94,6 +96,9 @@ void CBuildingPlan::Plan(void)
 	{
 		StepBuilding(uiLot);
 	}
+	cShacks.Init(mpcLayout, this);
+	cShacks.AddAll();
+	cShacks.Kill();
 	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
 	{
 		PlaceDoors(uiLot);
@@ -438,11 +443,16 @@ bool CBuildingPlan::IsWay(int32 x, int32 y)
 	int32			iBack;
 	int32			iFromDoor;
 
+	psLot = mpcLayout->GetLotAt(x, y);
+	if ((psLot != NULL) && (GetBuildingAt(x, y)->eKind == BK_Shanty) && (psLot->eUse == LU_Vacant))
+	{
+		GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
+		return !IsBuilt(x, y, 0) && (iAlong == GetBuildingAt(x, y)->asUnits[0].iDoorAlong);
+	}
 	if (!IsAtFront(x, y))
 	{
 		return false;
 	}
-	psLot = mpcLayout->GetLotAt(x, y);
 	psBuilding = GetBuildingAt(x, y);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 

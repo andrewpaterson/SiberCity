@@ -700,7 +700,7 @@ ERoofThing CBuildingFeatures::GetPitchedRoof(int32 x, int32 y)
 	psUnit = mpcPlan->GetUnit(x, y);
 	iLeft = psLot->cRect.GetLeft();
 	iTop = psLot->cRect.GetTop();
-	if ((psUnit->iStoreys > PITCHED_STOREYS) || (mpcPlan->GetStoreys(x, y) != psUnit->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= gasLotPlans[psLot->eUse].iPitched))
+	if (psUnit->bRoofHead || (psUnit->iStoreys > PITCHED_STOREYS) || (mpcPlan->GetStoreys(x, y) != psUnit->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= gasLotPlans[psLot->eUse].iPitched))
 	{
 		return RT_None;
 	}
@@ -736,7 +736,7 @@ void CBuildingFeatures::GetRoof(int32 x, int32 y, SBuildingFeatures* psDest)
 	psUnit = mpcPlan->GetUnit(x, y);
 	iStoreys = mpcPlan->GetStoreys(x, y);
 	psDest->uiPart = BP_Roof;
-	psDest->uiFront = ((iStoreys < psUnit->iStoreys) && ((psBuilding->eKind == BK_Block) || (psBuilding->eKind == BK_Terraces) || (psBuilding->eKind == BK_Court))) ? ROOF_TERRACE : 0;
+	psDest->uiFront = ((iStoreys < psUnit->iStoreys - (psUnit->bRoofHead ? 1 : 0)) && ((psBuilding->eKind == BK_Block) || (psBuilding->eKind == BK_Terraces) || (psBuilding->eKind == BK_Court))) ? ROOF_TERRACE : 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sBeside = GetBeside(x, y, (ECitySide)iSide);
@@ -780,6 +780,10 @@ void CBuildingFeatures::GetRoof(int32 x, int32 y, SBuildingFeatures* psDest)
 		return;
 	}
 
+	if (mpcPlan->IsBeforeRoofDoor(x, y, iStoreys))
+	{
+		return;		//Whoever comes out steps there.
+	}
 	iChance = GetChance(x, y, CH_RoofThing);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	iAlong -= GetLotLength(psLot) / 2;
@@ -853,7 +857,7 @@ void CBuildingFeatures::GetYard(int32 x, int32 y, SBuildingFeatures* psDest)
 	switch (psLot->eUse)
 	{
 	case LU_Vacant:
-		psDest->uiThing = ((iChance >= 20) || HasOpenThing(x, y)) ? (uint8)YT_None : ((iChance < 18) ? (uint8)YT_Weeds : (uint8)YT_Rubbish);
+		psDest->uiThing = ((iChance >= 20) || HasOpenThing(x, y) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y)) ? (uint8)YT_None : ((iChance < 18) ? (uint8)YT_Weeds : (uint8)YT_Rubbish);
 		return;
 	case LU_Park:
 		return;

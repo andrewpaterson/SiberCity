@@ -54,6 +54,7 @@ protected:
 	int32						miDepth;		//back from it.
 	int32						miStoreysMost;
 	bool						mbPlanned;		//Every lot has been, once.
+	bool						mbWholeShanty;	//Of a lot that people have put up shacks on, it's all rows of them.
 	bool						mbStreetBehind;	//Its street is on the far side of it, where the building would hide it.
 	uint8						muiStyle;		//One its use has.
 
@@ -111,6 +112,10 @@ protected:
 	void	PlanSmall(void);
 	void	PlanHouseRow(void);
 	void	PlanShanty(void);
+	void	PlanSheds(void);
+	void	PlanUnderMotorway(void);
+	bool	IsShantyLot(void);
+	bool	IsWholeShanty(void);
 	void	PlanShowroom(void);
 	void	PlanStack(void);
 };

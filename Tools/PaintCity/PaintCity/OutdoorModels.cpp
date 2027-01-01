@@ -2816,26 +2816,17 @@ static void MakeRoofGarden(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeRoofShack(CModels* pcModels)
+static void MakeShackAerial(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("roof shack", 2);
-	pcModel->Box(.6, .8, 0, 12.6, 6.4, 8, [](const SPoint& p, const SPoint& n)
-	{
-		if (PyMod((fabs(n.y) > .5) ? p.x : p.y, 1.1) < .3)
-		{
-			return Rgb(62, 76, 78);
-		}
-		return ((p.x > 8.4) && (p.z < 4)) ? Rgb(112, 98, 76) : Rgb(94, 110, 108);
-	}, FK_CorrugatedSteel);
-	pcModel->Picture(SPoint(0, 7.6, 7.8), SPoint(13.4, 7.6, 7.8), SPoint(0, .2, 9.6), [](float64 u, float64 v) { return Times(Rgb(84, 100, 100), (PyMod(u, 1.2) < .3) ? .75 : 1); }, FK_PatchedSheet);
-	pcModel->Box(2, 6.4, 0, 4.6, 6.7, 6.4, Rgb(72, 96, 98), FK_SteelDoor);
-	pcModel->Box(6.4, 6.4, 3.6, 9.6, 6.7, 6.2, [](const SPoint& p, const SPoint& n) { return (fabs(p.x - 8) < .15) ? Rgb(62, 74, 76) : Rgb(255, 190, 104); }, FK_LitGlassPane)->Keep();
-	pcModel->Cylinder(2, 11, 3, .6, 8.6, 12.4, gsSteel, FK_SteamPipe);
-	pcModel->Cylinder(2, 14.4, 3, 1.3, 0, 4.4, Rgb(74, 106, 110), FK_Bin);
-	pcModel->Wire(SPoint(4, 2, 9.2), SPoint(4, 2, 14), gsPale, FK_Aerial, 2);
-	pcModel->Wire(SPoint(2.6, 2, 13), SPoint(5.4, 2, 13), gsPale, FK_Aerial);
+	pcModel = pcModels->Add("shack aerial");
+	pcModel->Box(2.8, 2, 0, 5.2, 4.4, 1, Rgb(80, 76, 66), FK_CinderBlock);
+	pcModel->Wire(SPoint(4, 3.2, 1), SPoint(4, 3.2, 7.4), gsPale, FK_Aerial, 2);
+	pcModel->Wire(SPoint(2.1, 3.2, 6.6), SPoint(5.9, 3.2, 6.6), gsPale, FK_Aerial);
+	pcModel->Wire(SPoint(2.4, 3.2, 5.2), SPoint(5.6, 3.2, 5.2), gsPale, FK_Aerial);
+	pcModel->ThinWire(SPoint(4, 3.2, 4), SPoint(5.8, 5.8, .2), gsDark);
+	pcModel->Cylinder(2, 4.8, 4.8, 1, 0, 2.2, Rgb(74, 106, 110), FK_Bin);
 }
 
 
@@ -3064,7 +3055,7 @@ static void MakeTrackingDish(CModels* pcModels)
 static void MakeOnRoofs(CModels* pcModels)
 {
 	MakeRoofGarden(pcModels);
-	MakeRoofShack(pcModels);
+	MakeShackAerial(pcModels);
 	MakeRoofLounge(pcModels);
 	MakeTankPlatform(pcModels);
 	MakeRoofCatwalk(pcModels);

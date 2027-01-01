@@ -620,7 +620,8 @@ void TestBuildingKinds(void)
 		}
 
 		AssertBool((psBuilding->eKind == BK_ShopRow) || (psBuilding->eKind == BK_HouseRow), psBuilding->iUnits > 1);
-		AssertTrue(psLot->iStoreys <= 5);
+		iHeights -= psBuilding->asUnits[0].bRoofHead ? 1 : 0;
+		AssertTrue(psLot->iStoreys <= (psBuilding->asUnits[0].bRoofHead ? 6 : 5));
 		AssertTrue((psLot->eFront == CS_South) || (psLot->iStoreys <= 4));
 		switch (psBuilding->eKind)
 		{
@@ -640,6 +641,36 @@ void TestBuildingKinds(void)
 
 	cPlan.Kill();
 	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a building has more than one sort of wall, as one with a shack on its roof does.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasRoofShack(CBuildingPlan* pcPlan, CInt32Rect* pcRect)
+{
+	int32	iStyle;
+	int32	x;
+	int32	y;
+
+	iStyle = -1;
+	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
+	{
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			if (pcPlan->GetStoreys(x, y) > 0)
+			{
+				if ((iStyle >= 0) && (pcPlan->GetCell(x, y)->uiStyle != iStyle))
+				{
+					return true;
+				}
+				iStyle = pcPlan->GetCell(x, y)->uiStyle;
+			}
+		}
+	}
+	return false;
 }
 
 
@@ -683,7 +714,7 @@ void TestBuildingSteps(void)
 	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
 		psBuilding = cPlan.GetBuilding(uiLot);
-		if (psBuilding->iTiers == 0)
+		if ((psBuilding->iTiers == 0) || HasRoofShack(&cPlan, &sGround.cLayout.GetLots()->Get(uiLot)->cRect))
 		{
 			continue;
 		}

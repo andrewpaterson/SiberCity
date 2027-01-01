@@ -46,7 +46,8 @@ void CStoreyWays::Init(CRoomPlanner* pcPlanner)
 //
 // The ground storey's way starts at the front door if there's no stair.
 // Round a stair it's what gets someone from the head of one flight to the
-// foot of the next, by the lift, and in a stack no more than that.
+// foot of the next, by the lift, and in a stack no more than that.  Where the
+// stair comes out on the roof it's all round it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStoreyWays::Make(void)
@@ -57,6 +58,7 @@ void CStoreyWays::Make(void)
 	bool		bAlongX;
 	int32		iMost;
 	int32		iDeep;
+	int32		iFirst;
 	int32		iSide;
 	int32		iAlong;
 	int32		x;
@@ -64,13 +66,14 @@ void CStoreyWays::Make(void)
 
 	bAlongX = IsStairAlongX(mpcStorey->GetUnit());
 	iDeep = UNIT_CORE - ((mpcStorey->GetBuilding()->eKind == BK_Stack) ? 1 : 0);
+	iFirst = (mpcStorey->GetUnit()->bRoofHead && (mpcStorey->GetNumber() == mpcStorey->GetUnit()->iStoreys - 1)) ? 0 : 1;
 	if (mpcStorey->GetUnit()->bCore)
 	{
 		sCore = mpcStorey->GetInLot(GetStairCorner(mpcStorey->GetUnit()));
 		sCore.Init(sCore.x - 1, sCore.y - 1);
-		for (y = bAlongX ? 1 : 0; y < (bAlongX ? iDeep : UNIT_CORE); y++)
+		for (y = bAlongX ? iFirst : 0; y < (bAlongX ? iDeep : UNIT_CORE); y++)
 		{
-			for (x = bAlongX ? 0 : 1; x < (bAlongX ? UNIT_CORE : iDeep); x++)
+			for (x = bAlongX ? 0 : iFirst; x < (bAlongX ? UNIT_CORE : iDeep); x++)
 			{
 				Mark(SInt32Vec2(sCore.x + x, sCore.y + y));
 			}

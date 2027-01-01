@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Whoever lives in these burns what wood they find.
-static const uint16	gauiByWood[] = {PR_TarpShelter, PR_Shack, PR_RoofShack};
+static const uint16	gauiByWood[] = {PR_TarpShelter, PR_ShackStovePipe, PR_ShackAerial};
 
 //There's oil or old tyres by these.
 static const uint16	gauiByOil[] = {PR_CarOnBlocks, PR_BurntCar, PR_TyreStack, PR_CoalConveyor, PR_Generator};

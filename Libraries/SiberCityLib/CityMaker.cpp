@@ -172,6 +172,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cStreetFittings.PutTicketBooths();
 	cGroundFittings.PutThings();
 	cGroups.Init(pcCity->GetLayout(), &cBuildings, pcCity->GetGrid());
+	cGroups.FitShacks();
 	cGroups.FitRoofs();
 	cGroups.FitGrounds();
 	cGroups.Kill();

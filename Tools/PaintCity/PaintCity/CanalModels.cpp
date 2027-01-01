@@ -437,26 +437,17 @@ static void MakeContainers(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeShack(CModels* pcModels)
+static void MakeShackPipe(CModels* pcModels)
 {
-	const int32	aiX[] = {3, 8};
-	CModel*		pcModel;
-	int32		i;
-	int32		x;
+	CModel*	pcModel;
 
-	pcModel = pcModels->Add("shack", 2, 2);
-	pcModel->Box(1, 2.6, 0, 15, 12, 8.6, PaintShack, FK_PatchedSheet);
-	pcModel->Picture(SPoint(.2, 13.4, 8.2), SPoint(15.8, 13.4, 8.2), SPoint(.2, 1.6, 10.4), [](float64 u, float64 v) { return Times((PyMod(u, 9) < 4) ? gsRust : Rgb(84, 98, 96), (PyMod(u, .9) < .36) ? .8 : 1); }, FK_PatchedSheet);
-	pcModel->Cylinder(2, 12.6, 5, .5, 8.6, 13.4, Rgb(56, 64, 66), FK_SteamPipe);
-	pcModel->Cylinder(2, 12.6, 5, .8, 13.4, 13.8, gsDark);
-	for (i = 0; i < 2; i++)
-	{
-		x = aiX[i];
-		pcModel->Box(x, 5, 9.6, x + 1.6, 6.6, 10.6, Rgb(60, 70, 72));
-	}
-	pcModel->Box(6.6, 12.2, 0, 8.6, 14, 2.4, Rgb(120, 96, 62), FK_CardboardBox);
-	pcModel->Cylinder(2, 13.6, 13.4, .9, 0, 2.8, Rgb(92, 60, 50), FK_Rust);
-	pcModel->Ball(SPoint(6.4, 12.6, 7.4), .55, Rgb(250, 210, 130))->Keep();
+	pcModel = pcModels->Add("shack stove pipe");
+	pcModel->Box(2, 2, 0, 6, 5, .6, [](const SPoint& p, const SPoint& n) { return Times(gsRust, (PyMod(p.x, 1.2) < .4) ? .7 : 1); }, FK_PatchedSheet);
+	pcModel->Cylinder(2, 4.6, 3, .8, .6, 5.6, Rgb(56, 64, 66), FK_SteamPipe);
+	pcModel->Cylinder(2, 4.6, 3, 1.2, 6.2, 6.8, gsDark, FK_SteamPipe);
+	pcModel->Cylinder(2, 4.6, 3, .4, 5.6, 6.2, gsDark);
+	pcModel->Box(2, 5, 0, 3.4, 6, 1, Rgb(60, 70, 72), FK_CinderBlock);
+	pcModel->Box(4.6, 5, 0, 6, 6, 1, Rgb(92, 60, 50), FK_CinderBlock);
 }
 
 
@@ -488,7 +479,7 @@ static void MakeAllLines(CModels* pcModels)
 	MakeBargeStern(pcModels);
 	MakeDockCrane(pcModels);
 	MakeContainers(pcModels);
-	MakeShack(pcModels);
+	MakeShackPipe(pcModels);
 	MakePlatformSign(pcModels);
 }
 

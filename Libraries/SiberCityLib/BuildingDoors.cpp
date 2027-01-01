@@ -258,7 +258,7 @@ SInt32Vec2 CBuildingPlan::GetOutside(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether another lot's back door opens on to it.
+// Whether another lot's back door opens on to it, or a shack's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingPlan::IsBeforeDoor(int32 x, int32 y)
@@ -270,6 +270,40 @@ bool CBuildingPlan::IsBeforeDoor(int32 x, int32 y)
 	{
 		sBeside = GetBeside(x, y, (ECitySide)iSide);
 		if (IsBuilt(sBeside.x, sBeside.y, 0) && HasBackDoor(sBeside.x, sBeside.y, GetOppositeSide(iSide)))
+		{
+			return true;
+		}
+	}
+	return IsBeforeRoofDoor(x, y, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a door out on that side of a storey: onto a roof or what goes over a road, or onto the ground if it's a shack's.  None has till
+// the storey's divided.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlan::HasRoofDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	return (mpcRooms != NULL) && IsBuilt(x, y, iStorey) && mpcRooms->IsDivided(mpcLayout->GetCell(x, y)->uiLot) && ((mpcRooms->GetCell(x, y, iStorey)->uiRoofDoors & (1 << eSide)) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one opens on to a cell of the roof that's as high as that storey, or of the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlan::IsBeforeRoofDoor(int32 x, int32 y, int32 iStorey)
+{
+	SInt32Vec2	sBeside;
+	int32		iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)iSide);
+		if (HasRoofDoor(sBeside.x, sBeside.y, GetOppositeSide(iSide), iStorey))
 		{
 			return true;
 		}

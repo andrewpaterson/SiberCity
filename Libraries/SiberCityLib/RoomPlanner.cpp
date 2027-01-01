@@ -99,7 +99,13 @@ void CRoomPlanner::Plan(size uiLot)
 EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 {
 	int32	iDormitories;
+	int32	iTop;
 
+	iTop = mcStorey.GetUnit()->iStoreys - (mcStorey.GetUnit()->bRoofHead ? 2 : 1);
+	if (iStorey > iTop)
+	{
+		return (mcStorey.GetBuilding()->eKind == BK_Stack) ? SP_Stack : SP_Flats;	//The head of the stair, and whoever's on the roof.
+	}
 	if (mcStorey.GetLot()->eUse == LU_Shops)
 	{
 		if ((mcStorey.GetBuilding()->eKind == BK_Showroom) && ((iStorey == 0) || (mcStorey.GetLot()->eDealer == DL_Smart)))
@@ -157,7 +163,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 	{
 		return SP_Dormitory;
 	}
-	if ((iStorey == mcStorey.GetUnit()->iStoreys - 1) && ((mcStorey.GetLot()->iStoreys >= PENTHOUSE_STOREYS) || (mcStorey.GetBuilding()->eKind == BK_Terraces)))
+	if ((iStorey == iTop) && ((mcStorey.GetLot()->iStoreys >= PENTHOUSE_STOREYS) || (mcStorey.GetBuilding()->eKind == BK_Terraces)))
 	{
 		return SP_Penthouses;
 	}

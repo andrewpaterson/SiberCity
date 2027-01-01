@@ -53,6 +53,7 @@ struct SBuildingUnit
 	int32		iStoreys;		//The highest of its cells.
 	uint8		uiLook;			//How its outside walls are painted (BuildingLooks.h).
 	bool		bCore;			//It has a stair, from the ground to its top storey.
+	bool		bRoofHead;		//Which is only the stair's head, and a shack beside it on the roof.
 	bool		bLift;			//And a lift beside it.
 	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
 	ECitySide	eStairSide;		//East or south, so that whoever goes up is seen from behind and not from under the steps.
@@ -139,6 +140,8 @@ public:
 	bool			HasBackDoor(int32 x, int32 y, ECitySide eSide);
 	bool			IsWay(int32 x, int32 y);
 	bool			IsBeforeDoor(int32 x, int32 y);
+	bool			HasRoofDoor(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	bool			IsBeforeRoofDoor(int32 x, int32 y, int32 iStorey);
 
 protected:
 	void			PlanRooms(void);

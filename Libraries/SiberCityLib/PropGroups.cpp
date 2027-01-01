@@ -34,6 +34,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURT_LEAST		5		//and of one that only has that.
 #define COURT_CELLS		18		//For each pair of toilets.
 #define COURT_MOST		4
+#define SHACK_THINGS	2		//How many things stand by a shack at most,
+#define SHACK_THING_CHANCE	45	//and in how many of 100 places beside one there's any.
 #define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
 
 //What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
@@ -89,8 +91,6 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_BigBillboard, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"garden",				{0,		0,		0,		8,		0,		18,		18,		30,		14,		10,		0,		2,		2,		0,		0,		6},
 		{{PR_RoofGarden, 0, 0, CS_North, 0}, {PR_RoofGarden, 1, 0, CS_North, 0}, {PR_WaterDrum, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"shack",				{0,		0,		0,		0,		0,		4,		18,		24,		0,		0,		0,		6,		8,		0,		0,		4},
-		{{PR_RoofShack, 0, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"washing",				{0,		0,		0,		0,		0,		8,		14,		30,		0,		2,		0,		0,		0,		0,		0,		22},
 		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_Max}}},
 	{"lounge",				{0,		0,		0,		4,		0,		12,		14,		26,		4,		0,		0,		4,		4,		0,		0,		6},
@@ -174,8 +174,6 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},
 		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 1}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
-	{"shacks",				{8,		0,		0,		0,		0,		0,		0,		0,		40},
-		{{PR_Shack, 0, 0, CS_North, 0}, {PR_OilDrum, 2, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"burnt car",			{22,	0,		6,		2,		0,		8,		8,		0,		16},
 		{{PR_BurntCar, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_TyreStack, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"car on blocks",		{12,	0,		10,		14,		0,		16,		4,		0,		16,		10},
@@ -382,6 +380,117 @@ const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iW
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A stove's pipe or an aerial on the roof of every shack, and beside it what won't go in.  A stack's homes are as much shacks as one on
+// its own is, but only what's on its roof is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitShacks(void)
+{
+	SLayoutLot*		psLot;
+	SLotBuilding*	psBuilding;
+	SCityRoom*		psRoom;
+	SLotRooms*		psRooms;
+	size			uiLot;
+	size			uiRoom;
+
+	for (uiLot = 0; uiLot < mpcLayout->GetLots()->NumElements(); uiLot++)
+	{
+		psLot = mpcLayout->GetLots()->Get(uiLot);
+		psBuilding = mpcPlan->GetBuilding(uiLot);
+		psRooms = ((mpcPlan->GetRooms() != NULL) && (psBuilding->iUnits > 0)) ? mpcPlan->GetRooms()->GetLot(uiLot) : NULL;
+		for (uiRoom = 0; (psRooms != NULL) && (uiRoom < psRooms->uiRooms); uiRoom++)
+		{
+			psRoom = mpcPlan->GetRooms()->GetRoom(psRooms->uiFirstRoom + uiRoom);
+			if ((psRoom->uiKind == RK_Shack) && ((psBuilding->eKind != BK_Stack) || (psBuilding->asUnits[0].bRoofHead && (psRoom->uiStorey == psBuilding->asUnits[0].iStoreys - 1))))
+			{
+				FitShack(psLot, (uint16)(psRooms->uiFirstRoom + uiRoom), psRoom->uiStorey);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up to SHACK_THINGS of its things, each beside a wall of it that's not the door's, where there's a way left past them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
+{
+	static const uint16			auiThings[] = {PR_OilDrum, PR_BagPile, PR_WaterDrum, PR_WashingLine, PR_OilDrum, PR_WashingLine};
+	CArrayTemplate<SInt32Vec2>	asTops;
+	CCityRooms*					pcRooms;
+	SInt32Vec2					sBeside;
+	SInt32Vec2					sBeyond;
+	SInt32Vec2					sTop;
+	uint16						uiProp;
+	int32						iChance;
+	int32						iThings;
+	int32						iSide;
+	int32						x;
+	int32						y;
+
+	pcRooms = mpcPlan->GetRooms();
+	asTops.Init();
+	iThings = 0;
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			if ((mpcPlan->GetStoreys(x, y) != iStorey + 1) || (pcRooms->GetRoomAt(x, y, iStorey) != uiRoom))
+			{
+				continue;
+			}
+			sTop.Init(x, y);
+			asTops.Add(&sTop);
+			for (iSide = 0; (iSide < CS_Max) && (iThings < SHACK_THINGS); iSide++)
+			{
+				sBeside = GetBeside(x, y, (ECitySide)iSide);
+				sBeyond = GetBeside(sBeside.x, sBeside.y, (ECitySide)iSide);
+				iChance = GetChance(sBeside.x, sBeside.y, CH_ShackThing);
+				if (((pcRooms->GetCell(x, y, iStorey)->uiRoofDoors & (1 << iSide)) == 0) && (iChance < SHACK_THING_CHANCE) && IsBesideShack(psLot, sBeside, iStorey) && IsBesideShack(psLot, sBeyond, iStorey))
+				{
+					uiProp = auiThings[iChance % NUM_ROWS(auiThings)];
+					iThings += mcPlacer.PutThing(sBeside.x, sBeside.y, GetStandHeight(sBeside, iStorey), GetPropDesign(uiProp, iChance), (uint8)GetOppositeSide((ECitySide)iSide)) ? 1 : 0;
+				}
+			}
+		}
+	}
+	if (asTops.NumElements() > 0)
+	{
+		iChance = GetChance(asTops.Get(0)->x, asTops.Get(0)->y, CH_ShackTop);
+		sTop = *asTops.Get(iChance % asTops.NumElements());
+		mcPlacer.PutThing(sTop.x, sTop.y, GetStandHeight(sTop, iStorey + 1), (iChance < 65) ? PR_ShackStovePipe : PR_ShackAerial, (uint8)(iChance & 3));
+	}
+	asTops.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's ground, or roof if the shack's on one, that something may be left on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsBesideShack(SLayoutLot* psLot, SInt32Vec2 sCell, int32 iStorey)
+{
+	if (!mpcLayout->IsInside(sCell.x, sCell.y) || (mpcLayout->GetLotAt(sCell.x, sCell.y) != psLot))
+	{
+		return false;
+	}
+	return (iStorey == 0) ? IsOpenGround(sCell.x, sCell.y, mpcLayout->GetCell(sCell.x, sCell.y)->uiLot) : IsOpenRoof(sCell.x, sCell.y, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What something stands on there: the ground, or the roof of iStorey storeys.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPropGroups::GetStandHeight(SInt32Vec2 sCell, int32 iStorey) { return ((iStorey == 0) ? mpcGrid->GetGroundHeight(sCell.x, sCell.y) : mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey)) + PROP_FOOT; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropGroups::FitRoofs(void)
@@ -453,7 +562,7 @@ int32 CPropGroups::PickWay(int32 x, int32 y, int32 iChance)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether it's a flat roof that many storeys up with no parapet at any
-// side.
+// side, that no door opens on to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
@@ -465,7 +574,7 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
-	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing);
+	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && !mpcPlan->IsBeforeRoofDoor(x, y, iStoreys);
 }
 
 
@@ -777,7 +886,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 	SInt32Vec2			sStep;
 	int32				iSide;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcPlan->IsBuilt(x, y, 0) || mpcPlan->IsWay(x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcPlan->IsBuilt(x, y, 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeRoofDoor(x, y, 0) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}

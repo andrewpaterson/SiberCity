@@ -82,6 +82,7 @@
     <ClCompile Include="TestWindows.cpp" />
     <ClCompile Include="TestWindowsOpen.cpp" />
     <ClCompile Include="TestFireEscapes.cpp" />
+    <ClCompile Include="TestShacks.cpp" />
     <ClCompile Include="TestWindowClimbs.cpp" />
     <ClCompile Include="TestRoomAir.cpp" />
     <ClCompile Include="TestFansDrawn.cpp" />

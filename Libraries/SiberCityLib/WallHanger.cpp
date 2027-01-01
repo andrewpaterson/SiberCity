@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFans.h"
 
 
+#define ROOF_DOOR_CLEAR	11		//Fine cells from a storey's floor to over a door in it.
 #define HEAD_ROOM		10		//Fine cells over the ground's bottom that anything hung is: a person and the ground.
 #define GLASS_COVERED	12		//Of a fine cell's 30 pixels, more than which it's over a window.  Few windows begin where a fine cell does.
 #define GLASS_LOWEST	6		//Fine cells down that something goes to be clear of one, and
@@ -658,7 +659,7 @@ bool CWallHanger::FindPlace(int32 x, int32 y, ECitySide eSide, int32 iStorey, in
 	psDest->iUp = iUp;
 	psDest->iShift = 0;
 	psDest->bSolid = false;
-	if (!HasRoom(x, y, eSide, iStorey, iUp, 0, uiProp))
+	if (!HasRoom(x, y, eSide, iStorey, iUp, 0, uiProp) || ((iUp < ROOF_DOOR_CLEAR) && mpcPlan->HasRoofDoor(x, y, eSide, iStorey)))
 	{
 		return false;
 	}
