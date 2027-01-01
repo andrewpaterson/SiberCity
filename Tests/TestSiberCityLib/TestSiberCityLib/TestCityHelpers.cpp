@@ -214,6 +214,15 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				}
 			}
 
+			//What's on a wall that's shown is, though nothing else so high is there.
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (((psProp->uiState & PROP_GONE) == 0) && pArea->IsOnWallBeside(x, y, psProp))
+				{
+					DrawExpectedProp(pcGrid, pcStore, pArea, pcDest, x, y, psProp->uiLevel, psProp, sNorth);
+				}
+			}
+
 			//The last step of a flight's in the storey over the highest that's shown.
 			z = pcGrid->GetGroundLevel(x, y) + ((pArea->GetLevelsAt(x, y) + 1) & ~1);
 			if ((pArea->GetLevelsAt(x, y) > 0) && (z < pcGrid->GetLevels(x, y)) && pcStore->FindShownCell(x, y, z, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Landing))

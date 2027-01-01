@@ -225,6 +225,50 @@ static int32 CountInTheAir(CCity* pcCity, Ptr<CCityArea> pArea, int32* piCut)
 }
 
 
+/** Whether anything on the outside of a wall isn't shown when the storey it's on is, with more over it.  piBeside is for what's over all that's shown where it hangs. **/
+static int32 CountMissing(CCity* pcCity, Ptr<CCityArea> pArea, int32* piBeside)
+{
+	CCityGrid*	pcGrid;
+	SCityProp*	psProps;
+	SInt32Vec2	sWall;
+	SInt32Vec3	sPlace;
+	size		uiProps;
+	int32		iLevel;		//Of the wall's.
+	int32		iWrong;
+	int32		x;
+	int32		y;
+	bool		bBeside;
+
+	pcGrid = pcCity->GetGrid();
+	iWrong = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProps); uiProps > 0; uiProps--, psProps++)
+			{
+				sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
+				if (!IsOnWallFace(psProps->uiProp) || !pcGrid->IsInside(sWall.x, sWall.y) || (pcGrid->GetPattern(x, y, psProps->uiLevel).uiPattern != PATTERN_AIR))
+				{
+					continue;
+				}
+				sPlace = pcGrid->GetPropPlace(x, y, psProps);
+				iLevel = (sPlace.z - pcGrid->GetBase(sWall.x, sWall.y)) >> PATTERN_SHIFT;
+				if ((pcGrid->GetPattern(sWall.x, sWall.y, iLevel).uiPattern == PATTERN_AIR) || (sPlace.z < pcGrid->GetGroundHeight(sWall.x, sWall.y)) ||
+					(iLevel >= pcGrid->GetGroundLevel(sWall.x, sWall.y) + pArea->GetLevelsAt(sWall.x, sWall.y) - 1))
+				{
+					continue;
+				}
+				bBeside = pArea->IsOnWallBeside(x, y, psProps);
+				*piBeside += bBeside ? 1 : 0;
+				iWrong += (!pArea->IsPropCut(x, y, psProps) && (bBeside || (psProps->uiLevel < pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y)))) ? 0 : 1;
+			}
+		}
+	}
+	return iWrong;
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A storey more is one more for every building, and never two, as long as what's in the middle stays on the same one.  What's under a line
@@ -281,6 +325,8 @@ static void TestAreaStepsCity(void)
 	int32			iWhole;
 	int32			iGone;
 	int32			iCut;
+	int32			iMissing;
+	int32			iBeside;
 	int32			iPassedOver;
 
 	cCity.Init();
@@ -302,6 +348,8 @@ static void TestAreaStepsCity(void)
 	iWhole = 0;
 	iGone = 0;
 	iCut = 0;
+	iMissing = 0;
+	iBeside = 0;
 	iPassedOver = 0;
 	for (sMiddle.y = 5; sMiddle.y < cCity.GetGrid()->GetDepth(); sMiddle.y += TEST_STEPS_APART)
 	{
@@ -315,15 +363,18 @@ static void TestAreaStepsCity(void)
 			pArea->Show(sMiddle, iLevels);
 			iWrongLines += CountWrongLines(&cCity, pArea, &iWhole, &iGone);
 			iInTheAir += (iMiddles % 8 == 0) ? CountInTheAir(&cCity, pArea, &iCut) : 0;
+			iMissing += (iMiddles % 8 == 0) ? CountMissing(&cCity, pArea, &iBeside) : 0;
 			iPassedOver += (iMiddles % 32 == 0) ? CountPassedOver(&cCity, pArea, &cSteps, sMiddle, iMiddles / 32 % 4) : 0;
 		}
 	}
-	gcLogger.Info2(IntToString(iMiddles), " middles: lines whole ", IntToString(iWhole), " times and gone ", IntToString(iGone), ", ", IntToString(iCut), " things over their walls", NULL);
+	gcLogger.Info2(IntToString(iMiddles), " middles: lines whole ", IntToString(iWhole), " times and gone ", IntToString(iGone), ", ", IntToString(iCut), " things over their walls, ", IntToString(iBeside), " where less is shown than of their walls", NULL);
 	AssertInt(0, iWrongLots);
 	AssertInt(0, iWrongLines);
 	AssertInt(0, iWrongCrossings);
 	AssertInt(0, iInTheAir);
+	AssertInt(0, iMissing);
 	AssertInt(0, iPassedOver);
+	AssertTrue(iBeside > 0);
 	AssertTrue(iWhole > 50);
 	AssertTrue(iGone > 50);
 	AssertTrue(iCut > 0);

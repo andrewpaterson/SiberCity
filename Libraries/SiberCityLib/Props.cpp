@@ -721,10 +721,10 @@ bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Cabl
 //////////////////////////////////////////////////////////////////////////
 //
 // Flat against the outside of a wall, so that it goes with that when it's cut off low.  A balcony and the rest up to the
-// coolers stand out from it.
+// coolers stand out from it, and a loading dock stands on the ground.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Balcony) || (uiProp >= PR_WallCooler)) && (uiProp != PR_ScrapBalcony) && (uiProp != PR_ScrapBalconyWashing) && (uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop); }
+bool IsOnWallFace(uint16 uiProp) { return (IsSign(uiProp) || IsHung(uiProp)) && ((uiProp < PR_Balcony) || (uiProp >= PR_WallCooler)) && (uiProp != PR_ScrapBalcony) && (uiProp != PR_ScrapBalconyWashing) && (uiProp != PR_FireEscape) && (uiProp != PR_FireEscapeTop) && (uiProp != PR_LoadingDock); }
 bool IsSteps(uint16 uiProp) { return (uiProp >= PR_StepsTwo) && (uiProp <= PR_StepsEight); }
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }

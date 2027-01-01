@@ -113,6 +113,7 @@ public:
 	SCityProp*		FindPropOf(const SAreaPicture* psShown);
 	bool			IsLadderCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
+	bool			IsOnWallBeside(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsFlightCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsUnderSlope(int32 x, int32 y);
 

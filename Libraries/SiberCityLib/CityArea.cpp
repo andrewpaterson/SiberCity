@@ -20,9 +20,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
+#include "BuildingPatterns.h"
 #include "CityArea.h"
 #include "CityFires.h"
 #include "LiveFlames.h"
+#include "RoomParts.h"
 
 
 #define AREA_SWAY			16		//How far from the image something may be that leans onto it, in pixels.
@@ -370,6 +372,7 @@ bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::FindWall(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2* psWall, int32* piUp)
 {
+	*piUp = 0;
 	*psWall = GetBeside(x, y, (ECitySide)GetPropTurn(psProp));
 	if (!mpcGrid->IsInside(psWall->x, psWall->y))
 	{
@@ -409,20 +412,24 @@ bool CCityArea::IsLadderCut(int32 x, int32 y, const SCityProp* psProp)
 	SInt32Vec2	sWall;
 	int32		iPlatform;
 	int32		iUp;
+	bool		bWall;
 
-	if (FindWall(x, y, psProp, &sWall, &iUp) && (iUp >= PATTERN_SIZE))
+	bWall = FindWall(x, y, psProp, &sWall, &iUp);
+	if (bWall && (iUp >= PATTERN_SIZE))
 	{
 		return true;
 	}
 	iPlatform = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight) >> PATTERN_SHIFT);
-	return iPlatform >= mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y);
+	iUp += mpcGrid->GetBase(x, y) + iPlatform * PATTERN_SIZE - mpcGrid->GetPropPlace(x, y, psProp).z;		//The platform's.
+	return (iPlatform >= mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y)) && (!bWall || (iUp >= PATTERN_SIZE));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether something hangs on the outside of a wall that's been cut off low
-// and so isn't shown, or is over all of the wall that is.  A balcony still
+// and so isn't shown, or is over all of the wall that is.  What's no higher
+// than what's left of the wall is still there.  A balcony still
 // is, as it's below that.  A drop ladder goes with the platform over it, and so does a fire
 // escape's lowest flight.
 //
@@ -440,7 +447,30 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	{
 		return true;
 	}
-	return IsOnWallFace(psProp->uiProp) && FindWall(x, y, psProp, &sWall, &iUp) && ((iUp >= PATTERN_SIZE) || IsWallCut(sWall, iUp));
+	if (!IsOnWallFace(psProp->uiProp) || !FindWall(x, y, psProp, &sWall, &iUp))
+	{
+		return false;
+	}
+	return (iUp >= PATTERN_SIZE) || (IsWallCut(sWall, iUp) && (iUp + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight > ROOM_CUT_Z));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something's over all that's shown of its own game cell, but hangs on the outside of a wall beside that whose level is shown: over
+// a street, a yard or a line that has fewer levels shown than the building has.  It's there whenever its wall is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsOnWallBeside(int32 x, int32 y, const SCityProp* psProp)
+{
+	SInt32Vec2	sWall;
+	int32		iUp;
+
+	if ((!IsSign(psProp->uiProp) && !IsHung(psProp->uiProp)) || (psProp->uiLevel < mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y)) || (mpcGrid->GetPattern(x, y, psProp->uiLevel).uiPattern != PATTERN_AIR))
+	{
+		return false;
+	}
+	return FindWall(x, y, psProp, &sWall, &iUp) && (iUp < PATTERN_SIZE) && (mpcGrid->GetPattern(sWall.x, sWall.y, (mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetBase(sWall.x, sWall.y)) >> PATTERN_SHIFT).uiPattern != PATTERN_AIR);
 }
 
 
@@ -566,6 +596,13 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 		if (bCell && IsCut(x, y, iLevel))
 		{
 			AddNearDoors(x, y, iLevel + 1, sCity);
+		}
+	}
+	for (ui = 0; ui < uiProps; ui++)
+	{
+		if (IsOnWallBeside(x, y, &psProps[ui]))
+		{
+			AddProp(x, y, &psProps[ui], psProps[ui].uiLevel, sCity);
 		}
 	}
 	if ((iLevels > 0) && (iLevels < iTop))
