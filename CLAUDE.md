@@ -36,6 +36,7 @@ has to agree with.
 
 - The `*Plan.txt` files are each a piece of work with its decisions: the `Status:` line says whether it's finished.
   A finished one is a record, not a list of what's to be done.
-- `Tools/`: PaintCity makes the pictures, MakeCity a city's file, TreeBuilder the trees, WatchPeople films people, and
-  TrafficStress looks for vehicles that touch.
+- `Tools/`: PaintCity makes the pictures, MakeCity a city's file, TreeBuilder the trees, WatchPeople films people,
+  TrafficStress looks for vehicles that touch, DrawingChecks compares and times what's drawn, and RunSuites runs the test
+  suites that are named side by side.
 - `sibercity.py` builds and runs it.
