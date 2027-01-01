@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "PeopleShown.h"
 #include "Playthings.h"
+#include "Valuables.h"
 #include "CityUnits.h"
 
 
@@ -151,7 +152,7 @@ EPersonPose GetArmedPose(EPersonThing eWeapon, EPersonPose ePose)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What an item looks like, TH_None for one that isn't drawn.
+// What an item looks like, TH_None for one that isn't drawn.  What's too big for a pocket is in a box, except for a gun, that nobody's to see.
 //
 //////////////////////////////////////////////////////////////////////////
 EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
@@ -159,8 +160,8 @@ EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 	switch (uiKind)
 	{
 	case PIT_Food:		return (uiState == FOOD_COOKED) ? TH_Meal : TH_Food;
-	case PIT_Bag:
-	case PIT_Valuable:	return TH_Bag;
+	case PIT_Bag:		return TH_Bag;
+	case PIT_Valuable:	return ((GetValuable(uiState)->uiSize >= TZ_Armful) && (GetValuable(uiState)->uiWeapon == WE_None)) ? TH_Crate : TH_Bag;
 	case PIT_Rubbish:	return TH_Rubbish;
 	case PIT_Crate:		return TH_Crate;
 	case PIT_MedicBag:	return TH_MedicBag;

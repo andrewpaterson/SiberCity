@@ -259,6 +259,7 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PARKING, offsetof(SParkingPlace, uiFacing), CS_Max);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiKind), 200);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiOwnerKind), VO_Dealer + 1);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiCargo), 0xffff);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_CODES, 0, DOOR_CODES + 1);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TOLD, offsetof(SToldCode, uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TOLD, offsetof(SToldCode, uiUnit), 60000);
