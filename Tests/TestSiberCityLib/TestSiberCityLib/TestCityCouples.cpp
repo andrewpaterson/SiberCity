@@ -47,7 +47,7 @@ struct SFollowed
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody grown who lives alone in a home with so many beds, is single and owes nothing.
+// Somebody grown who lives alone in a home with so many beds, is single and owes nothing.  A visitor has none.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsAlone(CCityBehaviour* pcPeople, uint16 uiWho, bool bForTwo)
@@ -55,7 +55,7 @@ static bool IsAlone(CCityBehaviour* pcPeople, uint16 uiWho, bool bForTwo)
 	SHousehold*	psHousehold;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
-	if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (psHousehold->uiPeople != 1) || (psHousehold->uiWeeksOwed != 0) || (pcPeople->GetCouples()->GetPartner(uiWho) != BEHAVIOUR_NONE) || (pcPeople->GetCouples()->FindMove(uiWho) != NULL) || pcPeople->IsLetByBed(psHousehold->uiDwelling))
+	if ((psHousehold->uiDwelling == BEHAVIOUR_NONE) || (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (psHousehold->uiPeople != 1) || (psHousehold->uiWeeksOwed != 0) || (pcPeople->GetCouples()->GetPartner(uiWho) != BEHAVIOUR_NONE) || (pcPeople->GetCouples()->FindMove(uiWho) != NULL) || pcPeople->IsLetByBed(psHousehold->uiDwelling))
 	{
 		return false;
 	}
