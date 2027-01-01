@@ -37,6 +37,7 @@ public:
 	void	Init(CPersonWorld* pcWorld) override;
 
 	bool	MayJoin(uint16 uiWho, uint8 uiGang) override;
+	bool	MayStay(uint16 uiWho, uint8 uiGang) override;
 	uint16	GetSlumOf(uint16 uiWho);
 	void	AppendName(CChars* pszDest, uint8 uiGang);
 	uint8	GetAt(SInt32Vec2 sCell);
@@ -46,6 +47,7 @@ public:
 protected:
 	void	Fund(uint8 uiGang) override;
 	bool	OwnsPlace(uint16 uiWho);
+	bool	HasChildAtHome(uint16 uiWho);
 	int32	GetFarFrom(uint16 uiWho, uint8 uiGang) override;
 	bool	IsOut(uint16 uiWho);
 };

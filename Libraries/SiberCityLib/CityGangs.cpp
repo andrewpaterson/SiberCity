@@ -91,7 +91,6 @@ void CCityGangs::Fund(uint8 uiGang) { mpcPeople->GetFamilies()->FundGang(uiGang)
 bool CCityGangs::MayJoin(uint16 uiWho, uint8 uiGang)
 {
 	SGang*	psGang;
-	uint16	uiOther;
 	uint8	uiKind;
 
 	if (!CPersonGangs::MayJoin(uiWho, uiGang) || !mpcPeople->HasHome(uiWho))
@@ -111,14 +110,45 @@ bool CCityGangs::MayJoin(uint16 uiWho, uint8 uiGang)
 	{
 		return false;
 	}
-	for (uiOther = (psGang->uiKind != GK_Family) ? mpcPeople->GetHouseholdOf(uiWho)->uiFirst : (uint16)BEHAVIOUR_NONE; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
+	if ((psGang->uiKind != GK_Family) && HasChildAtHome(uiWho))
+	{
+		return false;
+	}
+	return (mpcPeople->GetOwners()->FindCorporationOf(uiWho) == CORPORATION_NONE) && !OwnsPlace(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever moves out of a free gang's slum isn't in it any more, nor is whoever moves into a slum in one that's owned or in a family's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGangs::MayStay(uint16 uiWho, uint8 uiGang)
+{
+	SGang*	psGang;
+
+	psGang = Get(uiGang);
+	return (GetSlumOf(uiWho) == ((psGang->uiKind == GK_Free) ? psGang->uiFrom : (uint16)CITY_NONE)) && ((psGang->uiKind == GK_Family) || !HasChildAtHome(uiWho));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGangs::HasChildAtHome(uint16 uiWho)
+{
+	uint16	uiOther;
+
+	for (uiOther = mpcPeople->GetHouseholdOf(uiWho)->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpcPeople->GetHouseholds()->GetNext(uiOther))
 	{
 		if (mpcPeople->GetCreature(uiOther)->uiAge < CAG_Grown)
 		{
-			return false;
+			return true;
 		}
 	}
-	return (mpcPeople->GetOwners()->FindCorporationOf(uiWho) == CORPORATION_NONE) && !OwnsPlace(uiWho);
+	return false;
 }
 
 
