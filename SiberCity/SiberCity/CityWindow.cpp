@@ -614,6 +614,7 @@ void CCityWindow::GetPictures(void)
 
 	mcStore.Init(mcCity.GetGrid(), mcCity.GetPictures(), CITY_WINDOW_PICTURES);
 	mcScene.Init(&mcCity, mpSimulation->GetBehaviour(), &mcStore, CITY_WINDOW_PICTURES);
+	mcScene.GetMovers()->GetSeen()->SetOutlined(!mcTour.IsOn());
 	mbMade = true;
 	mcSights.Forget();
 	uiWho = BEHAVIOUR_NONE;
@@ -1242,7 +1243,7 @@ void CCityWindow::KeysKey(SComponentInputEvent* psEvent) { mpPanes->ShowOrHideKe
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It goes somewhere at the next tick, with no panes over it.  Once it's stopped, where it last went stays shown.
+// It goes somewhere at the next tick, with no panes over it and nobody outlined.  Once it's stopped, where it last went stays shown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::SetScreenSaver(bool bOn)
@@ -1257,10 +1258,15 @@ void CCityWindow::SetScreenSaver(bool bOn)
 		mcTour.Stop();
 	}
 	mpPanes->SetHidden(bOn);
+	mcScene.GetMovers()->GetSeen()->SetOutlined(!bOn);
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 	ShowStatus();
 	ShowChoice();
 	mpPanes->ShowDeaths(mpSimulation->GetBehaviour());
+	if (mpArea.IsNotNull())  //A new city's first is drawn at the next tick.
+	{
+		DrawArea(true);
+	}
 }
 void CCityWindow::ScreenSaverKey(SComponentInputEvent* psEvent) { SetScreenSaver(!mcTour.IsOn()); }
 

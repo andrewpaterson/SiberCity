@@ -37,6 +37,7 @@ protected:
 	uint16						muiMarked;			//Who's outlined, or BEHAVIOUR_NONE,
 	uint16						muiFollowed;		//and who's outlined in another colour, if it's somebody else.
 	uint16						muiMarkedDriver;	//As SAreaMover's uiDriver.
+	bool						mbOutlined;			//If not, none of those is outlined for now.
 
 public:
 	void		Init(void);
@@ -50,6 +51,7 @@ public:
 	void		SetMarked(uint16 uiWho);
 	void		SetFollowed(uint16 uiWho);
 	void		SetMarkedDriver(uint16 uiVehicle);
+	void		SetOutlined(bool bOutlined);
 	ARGB32		GetMark(SAreaMover* psMover);
 
 	uint16		FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);

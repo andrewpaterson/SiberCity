@@ -102,7 +102,7 @@ enum ECityStart
 //whoever it's about is chosen and followed.
 //
 //S starts the screen saver and stops it again (CCityTour): every minute it goes to something that's going on, or now and then to
-//just anywhere, with none of the panes shown.  It goes on through whatever else is done meanwhile, and while the city's time is stopped.
+//just anywhere, with none of the panes shown and nobody outlined.  It goes on through whatever else is done meanwhile, and while the city's time is stopped.
 //--screensaver has it on from when the first city's seen.
 //
 //A new city takes a while: it's made, people move into it and a day of it goes by, so that everybody's where they'd be.  The window has only a bar of how

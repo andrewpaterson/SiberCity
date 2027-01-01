@@ -720,6 +720,16 @@ void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* p
 	DrawMovers(pArea, pcMovers, pcSimulation);
 	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), pauiBefore));
 	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), &auiMarked));
+
+	//Neither is while nobody's to be.
+	pcMovers->GetSeen()->SetOutlined(false);
+	DrawMovers(pArea, pcMovers, pcSimulation);
+	AssertInt(iSeen, CountChangedColours(pArea->GetImage(), pauiBefore));
+	pcMovers->GetSeen()->SetMarked(0);
+	DrawMovers(pArea, pcMovers, pcSimulation);
+	AssertInt(iSeen, CountChangedColours(pArea->GetImage(), pauiBefore));
+	pcMovers->GetSeen()->SetMarked(BEHAVIOUR_NONE);
+	pcMovers->GetSeen()->SetOutlined(true);
 	pcMovers->GetSeen()->SetFollowed(BEHAVIOUR_NONE);
 	auiMarked.Kill();
 	pArea->Draw();

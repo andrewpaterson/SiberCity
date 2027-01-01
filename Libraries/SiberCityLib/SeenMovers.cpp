@@ -43,6 +43,7 @@ void CSeenMovers::Init(void)
 	muiMarked = BEHAVIOUR_NONE;
 	muiFollowed = BEHAVIOUR_NONE;
 	muiMarkedDriver = BEHAVIOUR_NONE;
+	mbOutlined = true;
 }
 
 
@@ -156,6 +157,14 @@ void CSeenMovers::SetMarkedDriver(uint16 uiVehicle)
 {
 	muiMarkedDriver = uiVehicle;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever's marked or followed is outlined at all.  They're still marked or followed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSeenMovers::SetOutlined(bool bOutlined) { mbOutlined = bOutlined; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -304,6 +313,10 @@ uint16 CSeenMovers::FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 //////////////////////////////////////////////////////////////////////////
 ARGB32 CSeenMovers::GetMark(SAreaMover* psMover)
 {
+	if (!mbOutlined)
+	{
+		return COLOUR_CLEAR;
+	}
 	if (((psMover->uiWho != BEHAVIOUR_NONE) && (psMover->uiWho == muiMarked)) || ((psMover->uiDriver != BEHAVIOUR_NONE) && (psMover->uiDriver == muiMarkedDriver)))
 	{
 		return MARKED_COLOUR;
