@@ -319,6 +319,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	int32		iPace;
 	int32		iFar;
 	bool		bWaits;
+	bool		bComesOver;
 
 	uiWho = mpcWalkers->GetWho(psWalker);
 	psPassing = &psWalker->sPassing;
@@ -361,6 +362,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	sLine = psWalker->GetLine();
 	iFar = GetWalkFar(psWalker->sNext, sLine);
 	bWaits = (iFar == 0) && mpcWalkers->GetRoadside()->WaitAtKerb(psWalker);
+	bComesOver = false;
 	if (psWalker->bStill)
 	{
 		bWaits = true;
@@ -398,7 +400,7 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 			sGo.Init(0, 0, 0);
 			iPace = 0;
 			bWaits = true;
-			psWalker->uiWalked += (uint32)mpcWalkers->GetPace(psWalker);
+			bComesOver = true;
 		}
 	}
 	if (!mpcWalkers->GetPassing()->CanMove(uiWho, SInt32Vec3(sLine.x + sGo.x + sAside.x, sLine.y + sGo.y + sAside.y, sLine.z), &uiBy))
@@ -420,6 +422,10 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 	sWasAside = psPassing->sAside;
 	psWalker->sPlace.Init(sLine.x + sAside.x, sLine.y + sAside.y, sLine.z);
 	psPassing->sAside = sAside;
+	if (bComesOver && ((sAside.x != sWasAside.x) || (sAside.y != sWasAside.y)))
+	{
+		psWalker->uiWalked += (uint32)mpcWalkers->GetPace(psWalker);	//Not if somebody's in their way.
+	}
 	if (iPace > 0)
 	{
 		sWas = SInt32Vec3(sLine.x + sWasAside.x, sLine.y + sWasAside.y, sLine.z);
