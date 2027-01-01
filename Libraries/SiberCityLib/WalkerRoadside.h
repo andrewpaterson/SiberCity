@@ -65,6 +65,7 @@ public:
 	bool		WaitAtKerb(SCityWalker* psWalker);
 	bool		IsAtKerb(SCityWalker* psWalker);
 	bool		IsBeforeVehicle(SCityWalker* psWalker);
+	bool		IsBehindStanding(SCityWalker* psWalker);
 	bool		CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool		IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	bool		IsNearKerb(SCityWalker* psWalker);

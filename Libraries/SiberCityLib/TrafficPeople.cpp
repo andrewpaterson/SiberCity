@@ -438,6 +438,36 @@ int32 CTrafficPeople::GetFarAhead(SCityVehicle* psVehicle, uint16 uiLane, int32 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether something that stands in the road, for however long, is as near as that to a place.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficPeople::IsStandingBy(SInt32Vec2 sPlace, int32 iFar)
+{
+	SCityVehicle*	psVehicle;
+	SInt32Vec2		sAlong;
+	size			ui;
+
+	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = mpcTraffic->GetVehicle(ui);
+		if (!mpcTraffic->IsAbout(psVehicle) || (psVehicle->iSpeed != 0) || (psVehicle->uiLane == CITY_NONE) || mpcTraffic->IsOnMotorway(psVehicle))
+		{
+			continue;
+		}
+		//It may stand aside of its lane.
+		sAlong = GetSideStep((ECitySide)mpcNetwork->GetLane(psVehicle->uiLane)->uiSide);
+		if ((abs((sPlace.x - psVehicle->sPlace.x) * sAlong.x + (sPlace.y - psVehicle->sPlace.y) * sAlong.y) < gasVehicleKinds[psVehicle->uiKind].iLength / 2 + iFar) &&
+			(abs((sPlace.x - psVehicle->sPlace.x) * sAlong.y - (sPlace.y - psVehicle->sPlace.y) * sAlong.x) < gasVehicleKinds[psVehicle->uiKind].iWide * WALK_UNITS / 2 + TRAFFIC_CELL / 2))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Until the next vehicle's by somebody who's at the edge of the road, if it doesn't have to stop.  iMost if none is for as long as
 // that.  puiKind is what it is.
 //

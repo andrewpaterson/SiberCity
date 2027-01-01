@@ -44,6 +44,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOWN_STEP		24		//How fast they get down from the kerb, and up it.
 #define CUT_WIDE		8		//Game cells: the widest road that's crossed where there's no crossing.
 #define CUTS_MOST		4		//On one way.
+#define ROAD_STANDS_OUT		(6 * TRAFFIC_CELL)	//Nobody steps off the kerb so near to something that stands in the road, and
+#define ROAD_STANDS_BACK	(2 * TRAFFIC_CELL)	//whoever's walking in it gets up again before this, and
+#define ROAD_STANDS_NEAR	(TRAFFIC_CELL / 4)	//goes no nearer if they can't.
 #define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
 #define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
 #define MIDDLE_LONG		200					//Ticks that they stand there, and then only what moves is waited for.
@@ -252,7 +255,7 @@ bool CWalkerRoadside::WouldStepOff(SCityWalker* psWalker)
 	sLeft = mpcWalkers->GetWayRooms()->GetLeftAt(psWalker, mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	psRoom = psWalker->asRoom.Get(mpcWalkers->GetWayRooms()->GetNow(psWalker));
 	sAt = GetPassBeside(psWalker->GetLine(), sLeft, psRoom->iRoad);
-	return (mpcWalkers->GetPassing()->CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcWalkers->GetTraffic()->GetPeople()->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
+	return (mpcWalkers->GetPassing()->CountInRoad(sAt, ROAD_OTHERS) == 0) && !mpcWalkers->GetTraffic()->GetPeople()->IsStandingBy(GetFlat(sAt), ROAD_STANDS_OUT) && (mpcWalkers->GetTraffic()->GetPeople()->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
 }
 
 
@@ -294,7 +297,7 @@ void CWalkerRoadside::LookAtRoad(SCityWalker* psWalker)
 	}
 	else if (psPassing->uiRoadside == RO_Out)
 	{
-		if (!CanWalkInRoad(psWalker) || ((psPassing->uiHeld > ROAD_PUSH_AFTER) && IsOffKerb(psWalker)) ||
+		if (!CanWalkInRoad(psWalker) || mpcWalkers->GetTraffic()->GetPeople()->IsStandingBy(GetFlat(psWalker->sPlace), ROAD_STANDS_BACK) || ((psPassing->uiHeld > ROAD_PUSH_AFTER) && IsOffKerb(psWalker)) ||
 			((psPassing->uiRoadFor >= ROAD_LEAST) && (mpcWalkers->GetPassing()->CountAhead(mpcWalkers->GetWho(psWalker), ROAD_CROWD_FAR, ROAD_CROWD_WIDE) <= psWalker->uiRoadFrom / 2)))
 		{
 			psPassing->uiRoadside = RO_Back;
@@ -709,6 +712,29 @@ void CWalkerRoadside::FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt3
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody who's off the kerb would walk into something that stands in the road.  They can only go aside, which is up onto the
+// pavement, until they aren't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWalkerRoadside::IsBehindStanding(SCityWalker* psWalker)
+{
+	SInt32Vec3	sLine;
+	SInt32Vec2	sAhead;
+	int32		iFar;
+
+	if ((psWalker->sPassing.uiRoadside == RO_None) || (mpcWalkers->GetTraffic() == NULL) || !IsOffKerb(psWalker))
+	{
+		return false;
+	}
+	sLine = psWalker->GetLine();
+	iFar = Greater(GetWalkFar(psWalker->sNext, sLine), 1);
+	sAhead.Init(psWalker->sPlace.x + (psWalker->sNext.x - sLine.x) * ROAD_STANDS_NEAR / iFar, psWalker->sPlace.y + (psWalker->sNext.y - sLine.y) * ROAD_STANDS_NEAR / iFar);
+	return mpcWalkers->GetTraffic()->GetPeople()->IsStandingBy(sAhead, 0) && !mpcWalkers->GetTraffic()->GetPeople()->IsStandingBy(GetFlat(psWalker->sPlace), 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone who's at a kerb in iAfter ticks can run across the road there, or as far as the middle of a wide one.  True if it isn't
 // a kerb.
 //
@@ -727,6 +753,10 @@ bool CWalkerRoadside::CanDash(SCityWalker* psWalker, int32 iAfter)
 	FindKerbs(psWalker, &sFrom, &sTo);
 	iPace = psWalker->uiPace * RUN_FASTER;
 	bCut = IsAtCut(psWalker);
+	if (bCut && mpcWalkers->GetTraffic()->GetPeople()->IsStandingBetween(sFrom, sTo))
+	{
+		return false;
+	}
 	return mpcWalkers->GetTraffic()->GetPeople()->IsClear(sFrom, sTo, iPace, iAfter, bCut) || ((GetLongerWay(sTo, sFrom) >= ROAD_WIDE) &&
 		mpcWalkers->GetTraffic()->GetPeople()->IsClear(sFrom, SInt32Vec2((sFrom.x + sTo.x) / 2, (sFrom.y + sTo.y) / 2), iPace, iAfter, bCut));
 }

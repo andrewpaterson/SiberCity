@@ -51,6 +51,7 @@ public:
 	void		AddInRoad(SInt32Vec2 sPlace);
 	SInt32Vec2	GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool		IsStandingBetween(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool		IsStandingBy(SInt32Vec2 sPlace, int32 iFar);
 	bool		IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere, bool bStandingWait = false);
 	int32		GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind);
 	int32		GetRoomTo(SCityVehicle* psVehicle);

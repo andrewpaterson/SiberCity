@@ -619,7 +619,7 @@ static int32 WatchRoads(CCity* pcCity, int32 iMinute)
 				continue;
 			}
 			iOut += (pcWalkers->GetRoadside()->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
-			iUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
+			iUnder += (IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) && IsWellInRoad(pcPeople->GetParts()->pcPaths, psWalker->sPlace)) ? 1 : 0;
 			iWrong += (((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) && IsWellInRoad(pcPeople->GetParts()->pcPaths, psWalker->sPlace)) ? 1 : 0;
 			if (pcWalkers->GetRoadside()->GetRoadside(uiWho) == RO_Out)
 			{

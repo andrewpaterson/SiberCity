@@ -377,6 +377,10 @@ void CWalkerMeetings::WalkAmong(SCityWalker* psWalker)
 		bWaits = true;
 		iPace = 0;
 	}
+	else if (mpcWalkers->GetRoadside()->IsBehindStanding(psWalker))
+	{
+		iPace = 0;			//And they push to get up, if they're held for long.
+	}
 	else if (mpcWalkers->GetLifts()->IsAt(psWalker))
 	{
 		mpcWalkers->TakeStep(psWalker);
