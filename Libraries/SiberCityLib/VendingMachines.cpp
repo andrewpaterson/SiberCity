@@ -84,6 +84,7 @@ void CVendingMachines::Init(CCityBehaviour* pcPeople)
 {
 	mpcPeople = pcPeople;
 	masMachines.Init();
+	masSaved.Init();
 	mbVans = false;
 }
 
@@ -93,7 +94,11 @@ void CVendingMachines::Init(CCityBehaviour* pcPeople)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CVendingMachines::Kill(void) { masMachines.Kill(); }
+void CVendingMachines::Kill(void)
+{
+	masSaved.Kill();
+	masMachines.Kill();
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -233,6 +238,12 @@ bool CVendingMachines::FindHolders(void)
 	size	uiMachine;
 
 	FindMachines();
+	for (uiMachine = 0; (uiMachine < masMachines.NumElements()) && (masSaved.NumElements() == masMachines.NumElements()); uiMachine++)
+	{
+		masMachines.Get(uiMachine)->uiComing = masSaved.Get(uiMachine)->uiComing;
+		masMachines.Get(uiMachine)->uiShort = masSaved.Get(uiMachine)->uiShort;
+	}
+	masSaved.ReInit();
 	uiMachine = 0;
 	for (ui = 0; ui < mpcPeople->GetItems()->NumHolders(); ui++)
 	{
@@ -256,6 +267,31 @@ bool CVendingMachines::FindHolders(void)
 	}
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// When each was found to be short and somebody last set out to it.  What's in them is saved with everything else that's held.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CVendingMachines::Write(CObjectWriter* pcFile)
+{
+	SVendingTimes*	psTimes;
+	size			ui;
+	bool			bResult;
+
+	masSaved.ReInit();
+	for (ui = 0; ui < masMachines.NumElements(); ui++)
+	{
+		psTimes = masSaved.Add();
+		psTimes->uiComing = masMachines.Get(ui)->uiComing;
+		psTimes->uiShort = masMachines.Get(ui)->uiShort;
+	}
+	bResult = masSaved.Write(pcFile);
+	masSaved.ReInit();
+	return bResult;
+}
+bool CVendingMachines::Read(CObjectReader* pcFile) { return masSaved.Read(pcFile); }
 
 
 //////////////////////////////////////////////////////////////////////////

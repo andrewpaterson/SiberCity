@@ -211,11 +211,12 @@ static void MixTraffic(SCityParted* psDest, CCitySimulation* pcSimulation)
 //////////////////////////////////////////////////////////////////////////
 static void FindParted(SCityParted* psDest, CCity* pcCity, CCitySimulation* pcSimulation)
 {
-	CCityBehaviour*	pcPeople;
-	SCityRegion*	psRegion;
-	uint32			ui;
-	size			uiProp;
-	uint16			uiWho;
+	CCityBehaviour*		pcPeople;
+	SCityRegion*		psRegion;
+	SVendingMachine*	psMachine;
+	uint32				ui;
+	size				uiProp;
+	uint16				uiWho;
 
 	for (ui = 0; ui < CP_Max; ui++)
 	{
@@ -228,6 +229,12 @@ static void FindParted(SCityParted* psDest, CCity* pcCity, CCitySimulation* pcSi
 	Mix(&psDest->auiHashes[CP_Clock], pcPeople->GetTicksInMinute());
 	Mix(&psDest->auiHashes[CP_Clock], pcSimulation->GetTraffic()->GetTick());
 	MixRecords(psDest, pcCity, pcPeople);
+	for (ui = 0; ui < pcPeople->GetMachines()->NumMachines(); ui++)
+	{
+		psMachine = pcPeople->GetMachines()->Get((size)ui);
+		Mix(&psDest->auiHashes[CP_Things], psMachine->uiComing);
+		Mix(&psDest->auiHashes[CP_Things], psMachine->uiShort);
+	}
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		Mix(&psDest->auiHashes[CP_Steps], pcPeople->GetTaskOf(uiWho));

@@ -346,6 +346,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
 	ReturnOnFalse(mcFoodOrders.Write(pcFile));
+	ReturnOnFalse(mcMachines.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -376,6 +377,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
 	ReturnOnFalse(mcFoodOrders.Read(pcFile));
+	ReturnOnFalse(mcMachines.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 

@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
+class CObjectReader;
+class CObjectWriter;
 struct SCityProp;
 struct SPlace;
 
@@ -77,10 +79,20 @@ struct SVendingMachine
 {
 	uint32	uiSpot;
 	uint32	uiHolder;	//What's in it.
-	uint32	uiComing;	//The minute, of all there have been, that a van last set out to fill it.  It isn't saved.
-	uint32	uiShort;	//And that it was first seen to be short, or 0.  Nor is this.
+	uint32	uiComing;	//The minute, of all there have been, that a van last set out to fill it,
+	uint32	uiShort;	//and that it was first seen to be short.  0 for neither.
 	uint8	uiMenu;
 };
+
+
+//What's saved of one, besides what its holder has.
+struct SVendingTimes
+{
+	uint32	uiComing;
+	uint32	uiShort;
+};
+
+DATA_OF_FIXED_WIDTH(SVendingTimes, 8);
 
 
 //The vending machines: what's in each, what somebody has from it, and which are to be filled.  What's left is kept as an item for each thing that it sells,
@@ -90,6 +102,7 @@ class CVendingMachines
 protected:
 	CCityBehaviour*					mpcPeople;		//Who use them.  It has this.
 	CArrayTemplate<SVendingMachine>	masMachines;	//In the order of their spots.
+	CArrayTemplate<SVendingTimes>	masSaved;		//The same.  Only between Read and FindHolders.
 	bool							mbVans;			//There's a warehouse, whose vans fill them.
 
 public:
@@ -98,6 +111,8 @@ public:
 
 	void				AddHolders(void);
 	bool				FindHolders(void);
+	bool				Write(CObjectWriter* pcFile);
+	bool				Read(CObjectReader* pcFile);
 
 	size				NumMachines(void);
 	SVendingMachine*	Get(size uiMachine);
