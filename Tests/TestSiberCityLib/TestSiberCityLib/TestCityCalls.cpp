@@ -38,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_STANDING_TICKS		24000
 #define TEST_STANDING_OTHERS	200		//with so many others about.
 #define TEST_CALLS_SEED			3
+#define TEST_HURT_HOURS		12			//An ambulance that's wanted for somebody is waited for so long.
 #define TEST_CALLS_PEOPLE		4000
 #define TEST_CALLS_OTHERS		60			//Vehicles that just drive about.
 #define TEST_CALLS_AT_ONCE		4
@@ -701,7 +702,8 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An ambulance that's left standing in the road is at its own place within the hour, but not while somebody would see it go.
+// An ambulance that's left standing in the road is at its own place within the hour, but not while somebody would see it go, or while it's
+// wanted for somebody who's hurt.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestLeftInRoad(CCity* pcCity)
@@ -714,6 +716,7 @@ static void TestLeftInRoad(CCity* pcCity)
 	uint16					uiVehicle;
 	uint16					uiRoad;
 	uint16					uiOwn;
+	int32					iHours;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60 + 5, (size)TEST_CALLS_PEOPLE, (size)TEST_STANDING_OTHERS);
 	StopDriving(&pSimulation);
@@ -732,6 +735,10 @@ static void TestLeftInRoad(CCity* pcCity)
 	TickMinutes(&pSimulation, 60);
 	AssertInt(uiRoad, pcVehicles->Get(uiVehicle)->uiPlace);
 	pcPeople->SetShown(SInt32Vec2(0, 0), 0);
+	for (iHours = 0; (iHours < TEST_HURT_HOURS) && pcPeople->GetHurt()->IsForHurt(uiVehicle); iHours++)
+	{
+		TickMinutes(&pSimulation, 60);
+	}
 	TickMinutes(&pSimulation, 60);
 	AssertInt(uiOwn, pcVehicles->Get(uiVehicle)->uiPlace);
 	pSimulation = NULL;

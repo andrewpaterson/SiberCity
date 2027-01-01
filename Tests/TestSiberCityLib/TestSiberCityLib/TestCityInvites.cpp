@@ -311,7 +311,7 @@ void TestCityInvites(void)
 	cCity.Kill();
 
 	cCity.Init();
-	MakeCity(&cCity, 9, 256, 256);
+	MakeCity(&cCity, 12, 256, 256);
 	TestPicnics(&cCity);
 	cCity.Kill();
 
