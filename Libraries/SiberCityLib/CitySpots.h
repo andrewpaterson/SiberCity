@@ -45,6 +45,7 @@ public:
 	bool	IsAnothers(uint16 uiWho, SPlace sPlace);
 	uint32	FindBalcony(uint16 uiWho, SPlace sPlace);
 	uint32	FindFree(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
+	bool	UseMachine(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void	FindSeatIn(uint16 uiWho, uint16 uiArea, int32 iNoTable, int32* piNearest, SStepAt* psAt);
 	void	FindBeat(uint16 uiWho, SStepAt* psAt);
 	bool	FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt);

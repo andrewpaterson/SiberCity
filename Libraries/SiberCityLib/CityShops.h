@@ -54,6 +54,7 @@ public:
 	void	LookAroundTown(uint16 uiWho, CChooser* pcChooser);
 	uint32	FindOffer(uint16 uiWho, uint16 uiTask);
 	bool	FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
+	bool	IsMachineOn(SPlace sPlace);
 	uint16	GetTrolley(uint16 uiWho);
 	uint16	GetWashPrice(uint16 uiWho);
 	uint16	FindNear(uint16 uiHousehold, uint8 uiService);

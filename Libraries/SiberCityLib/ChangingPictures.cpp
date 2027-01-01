@@ -54,12 +54,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ARC_COLD				40		//so much bluer than it's red.
 #define ARC_OUT_COLOUR			0x3a4650
 #define ARC_BRIGHT_COLOUR		0xf4fcff
+#define BOOTH_DOOR_WIDTH		19		//The blocks of a toilet's door in an alley, each about a pixel of its picture.
+#define BOOTH_DOOR_HEIGHT		57
+#define BOOTH_FLOOR				5		//Of those, how high the floor and
+#define BOOTH_BOWL_TOP			18		//the bowl come, and
+#define BOOTH_BOWL_WIDTH		4		//how far the bowl goes to either side.
+#define BOOTH_LAMP_GREEN		40		//Its lamp is greener than it's red or blue by this.
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
 
 static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (NEON_FRAMES <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES + 1 <= CHANGING_FRAMES_MOST) && (2 + PROGRAMME_SCENES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
-	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST) && (1 + AVG_Max * GAME_FRAMES <= CHANGING_FRAMES_MOST) && (1 + PINBALL_FRAMES <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
+	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST) && (EMBER_OUT + 1 <= CHANGING_FRAMES_MOST) && (WA_Max <= CHANGING_FRAMES_MOST) && (1 + AVG_Max * GAME_FRAMES <= CHANGING_FRAMES_MOST) && (1 + PINBALL_FRAMES <= CHANGING_FRAMES_MOST) && (DRUM_FRAMES <= CHANGING_FRAMES_MOST) && (BD_Max <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
 static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
 
 
@@ -388,6 +394,10 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_GameCabinet:	psPicture->eChange = PC_Game;			psPicture->iFrames = 1 + AVG_Max * GAME_FRAMES;	break;
 	case PR_TableGame:		psPicture->eChange = PC_TableGame;		psPicture->iFrames = 1 + GAME_FRAMES;		break;
 	case PR_Pinball:		psPicture->eChange = PC_Pinball;		psPicture->iFrames = 1 + PINBALL_FRAMES;	break;
+	case PR_AlleyToilet:	psPicture->eChange = PC_Booth;			psPicture->iFrames = BD_Max;				break;
+	case PR_WashingMachine:
+	case PR_CoinWashers:
+	case PR_CoinDryers:		psPicture->eChange = PC_Drum;			psPicture->iFrames = DRUM_FRAMES;			break;
 	default:
 		if (IsBigScreen(psProp->uiProp))
 		{
@@ -439,6 +449,8 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Game:			MakeGames(acFrames);			break;
 	case PC_TableGame:		MakeTableGame(acFrames, psProp);	break;
 	case PC_Pinball:		MakePinball(acFrames, psProp);	break;
+	case PC_Drum:			MakeDrums(acFrames, psProp);	break;
+	case PC_Booth:			MakeBooth(acFrames, psProp);	break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -892,24 +904,15 @@ void CChangingPictures::MakeGames(CColourPicture* pacFrames)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's drawn on a prop's flat part, on one frame of it: each pixel of the part, which is plain, is the block of pcDrawn that it's
-// over.  The part's as the model has it, so this finds where that is in the picture of the prop as it's turned.
+// Where a prop's flat part is in its picture, from where that's own corner is measured from: its corner, and the two sides from there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CChangingPictures::PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPlain, SPropPicture* psProp, const SFlatPart* psPart, IsPlainColour IsPlain, CColourPicture* pcDrawn)
+void CChangingPictures::FindFlat(SFloat32Vec2* psCorner, SFloat32Vec2* psAcross, SFloat32Vec2* psAlong, SPropPicture* psProp, const SFlatPart* psPart)
 {
 	const SPropShape*	psShape;
 	SFloat32Vec3		asFine[3];		//Its corner, and the two that are across and along from it.
 	SFloat32Vec2		asScreen[3];
-	SFloat32Vec2		sAcross;
-	SFloat32Vec2		sAlong;
-	SFloat32Vec2		sFrom;			//Its corner to the middle of a pixel.
-	float32				fBoth;
-	int32				iAcross;
-	int32				iAlong;
 	int32				i;
-	int32				x;
-	int32				y;
 
 	psShape = mpcProps->Get(psProp->uiProp);
 	asFine[0] = psPart->sCorner;
@@ -920,20 +923,49 @@ void CChangingPictures::PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPla
 		asFine[i] = GetTurnedPlace(asFine[i], psShape, psProp->uiTurn);
 		asScreen[i].Init((asFine[i].x - asFine[i].y) * CELL_HALF_WIDTH / PATTERN_SIZE, (asFine[i].x + asFine[i].y) * CELL_HALF_HEIGHT / PATTERN_SIZE - asFine[i].z * FINE_HEIGHT);
 	}
-	sAcross.Init(asScreen[1].x - asScreen[0].x, asScreen[1].y - asScreen[0].y);
-	sAlong.Init(asScreen[2].x - asScreen[0].x, asScreen[2].y - asScreen[0].y);
+	*psCorner = asScreen[0];
+	psAcross->Init(asScreen[1].x - asScreen[0].x, asScreen[1].y - asScreen[0].y);
+	psAlong->Init(asScreen[2].x - asScreen[0].x, asScreen[2].y - asScreen[0].y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's drawn on a prop's flat part, on one frame of it: each pixel of the part, which is plain, is the block of pcDrawn that it's
+// over.  If IsPlain is NULL it's each that's over a block that isn't clear.  The part's as the model has it, so this finds where that is in
+// the picture of the prop as it's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPlain, SPropPicture* psProp, const SFlatPart* psPart, IsPlainColour IsPlain, CColourPicture* pcDrawn)
+{
+	SFloat32Vec2		sCorner;
+	SFloat32Vec2		sAcross;
+	SFloat32Vec2		sAlong;
+	SFloat32Vec2		sFrom;			//Its corner to the middle of a pixel.
+	float32				fBoth;
+	int32				iAcross;
+	int32				iAlong;
+	int32				x;
+	int32				y;
+
+	FindFlat(&sCorner, &sAcross, &sAlong, psProp, psPart);
 	fBoth = sAcross.x * sAlong.y - sAlong.x * sAcross.y;
 	for (y = 0; y < pcPlain->GetHeight(); y++)
 	{
 		for (x = 0; x < pcPlain->GetWidth(); x++)
 		{
-			if (IsPlain(pcPlain->Get(x, y)))
+			if ((IsPlain == NULL) ? (pcPlain->Get(x, y) == COLOUR_CLEAR) : !IsPlain(pcPlain->Get(x, y)))
 			{
-				sFrom.Init((float32)(x + psProp->sCorner.x) + 0.5f - asScreen[0].x, (float32)(y + psProp->sCorner.y) + 0.5f - asScreen[0].y);
-				iAcross = (int32)floorf((sFrom.x * sAlong.y - sAlong.x * sFrom.y) / fBoth * (float32)pcDrawn->GetWidth());
-				iAlong = (int32)floorf((sAcross.x * sFrom.y - sFrom.x * sAcross.y) / fBoth * (float32)pcDrawn->GetHeight());
-				pcFrame->Set(x, y, pcDrawn->Get(Greater(0, Lesser(iAcross, pcDrawn->GetWidth() - 1)), Greater(0, Lesser(iAlong, pcDrawn->GetHeight() - 1))));
+				continue;
 			}
+			sFrom.Init((float32)(x + psProp->sCorner.x) + 0.5f - sCorner.x, (float32)(y + psProp->sCorner.y) + 0.5f - sCorner.y);
+			iAcross = (int32)floorf((sFrom.x * sAlong.y - sAlong.x * sFrom.y) / fBoth * (float32)pcDrawn->GetWidth());
+			iAlong = (int32)floorf((sAcross.x * sFrom.y - sFrom.x * sAcross.y) / fBoth * (float32)pcDrawn->GetHeight());
+			if ((IsPlain == NULL) && ((iAcross < 0) || (iAlong < 0) || (iAcross >= pcDrawn->GetWidth()) || (iAlong >= pcDrawn->GetHeight()) || (pcDrawn->Get(iAcross, iAlong) == COLOUR_CLEAR)))
+			{
+				continue;
+			}
+			pcFrame->Set(x, y, pcDrawn->Get(Greater(0, Lesser(iAcross, pcDrawn->GetWidth() - 1)), Greater(0, Lesser(iAlong, pcDrawn->GetHeight() - 1))));
 		}
 	}
 }
@@ -989,6 +1021,151 @@ void CChangingPictures::MakePinball(CColourPicture* pacFrames, SPropPicture* psP
 	}
 	cScreen.Kill();
 	cBed.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All but what's at its edge a pixel to one side.
+//
+//////////////////////////////////////////////////////////////////////////
+static void Shake(CColourPicture* pcFrame, CColourPicture* pcPlain)
+{
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcPlain->GetHeight(); y++)
+	{
+		for (x = 1; x < pcPlain->GetWidth() - 1; x++)
+		{
+			if ((pcPlain->Get(x - 1, y) != COLOUR_CLEAR) && (pcPlain->Get(x, y) != COLOUR_CLEAR) && (pcPlain->Get(x + 1, y) != COLOUR_CLEAR))
+			{
+				pcFrame->Set(x, y, pcPlain->Get(x - 1, y));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What goes round in those of its drums that have something in them.  They aren't seen from behind, where it only shakes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeDrums(CColourPicture* pacFrames, SPropPicture* psProp)
+{
+	const SDrumKind*	psKind;
+	SFlatPart			sGlass;
+	CColourPicture		cDrum;
+	int32				iDrum;
+	int32				iGoing;
+	int32				iTurn;
+	bool				bGoes;
+
+	psKind = GetDrumKind(psProp->uiProp);
+	sGlass.sAcross.Init(psKind->fRadius * 2.0f, 0.0f, 0.0f);
+	sGlass.sAlong.Init(0.0f, 0.0f, -psKind->fRadius * 2.0f);
+	cDrum.Init(DRUM_SIZE, DRUM_SIZE);
+	for (iGoing = 0; iGoing < (1 << DRUMS_MOST); iGoing++)
+	{
+		for (iTurn = 0; iTurn < ((iGoing == 0) ? 1 : DRUM_TURNS); iTurn++)
+		{
+			if ((psProp->uiTurn != CS_North) && (psProp->uiTurn != CS_West))
+			{
+				if ((iGoing != 0) && ((iTurn & 1) != 0))
+				{
+					Shake(&pacFrames[GetDrumFrame(iGoing, iTurn)], &pacFrames[0]);
+				}
+				continue;
+			}
+			for (iDrum = 0; iDrum < psKind->iDrums; iDrum++)
+			{
+				bGoes = (iGoing & (1 << iDrum)) != 0;
+				sGlass.sCorner.Init(psKind->afAlong[iDrum] - psKind->fRadius, psKind->fFront, psKind->fHigh + psKind->fRadius);
+				DrawDrum(&cDrum, psKind->bWater, bGoes ? (iTurn + iDrum * 2) % DRUM_TURNS : DRUM_STILL);
+				PutOnFlat(&pacFrames[GetDrumFrame(iGoing, iTurn)], &pacFrames[0], psProp, &sGlass, NULL, &cDrum);
+			}
+		}
+	}
+	cDrum.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its door's two leaves slide apart behind the wall to either side, and it's dark inside but for the bowl.  The lamp by the door is red while
+// there's somebody in there.  Its door's only seen on two of its turns.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeBooth(CColourPicture* pacFrames, SPropPicture* psProp)
+{
+	static const SFlatPart	sDoor = {SFloat32Vec3(2.1f, 6.0f, 10.3f), SFloat32Vec3(3.8f, 0.0f, 0.0f), SFloat32Vec3(0.0f, 0.0f, -9.5f)};
+	CColourPicture			cShut;
+	CColourPicture			cDoor;
+	SFloat32Vec2			sCorner;
+	SFloat32Vec2			sAcross;
+	SFloat32Vec2			sAlong;
+	ARGB32					sColour;
+	int32					iApart;
+	int32					iFrame;
+	int32					iFrom;
+	int32					x;
+	int32					y;
+
+	if ((psProp->uiTurn != CS_North) && (psProp->uiTurn != CS_West))
+	{
+		return;
+	}
+	for (y = 0; y < pacFrames[0].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[0].GetWidth(); x++)
+		{
+			sColour = pacFrames[0].Get(x, y);
+			if ((sColour != COLOUR_CLEAR) && (Get8BitGreenColour(sColour) > Get8BitRedColour(sColour) + BOOTH_LAMP_GREEN) && (Get8BitGreenColour(sColour) > Get8BitBlueColour(sColour) + BOOTH_LAMP_GREEN))
+			{
+				pacFrames[BD_Engaged].Set(x, y, Set32BitColour(Get8BitGreenColour(sColour), (uint8)(Get8BitRedColour(sColour) / 2), (uint8)(Get8BitBlueColour(sColour) / 2)));
+			}
+		}
+	}
+
+	FindFlat(&sCorner, &sAcross, &sAlong, psProp, &sDoor);
+	cShut.Init(BOOTH_DOOR_WIDTH, BOOTH_DOOR_HEIGHT);
+	cDoor.Init(BOOTH_DOOR_WIDTH, BOOTH_DOOR_HEIGHT);
+	for (y = 0; y < BOOTH_DOOR_HEIGHT; y++)
+	{
+		for (x = 0; x < BOOTH_DOOR_WIDTH; x++)
+		{
+			cShut.Set(x, y, pacFrames[0].Get((int32)floorf(sCorner.x + (sAcross.x * ((float32)x + 0.5f)) / BOOTH_DOOR_WIDTH + (sAlong.x * ((float32)y + 0.5f)) / BOOTH_DOOR_HEIGHT) - psProp->sCorner.x,
+				(int32)floorf(sCorner.y + (sAcross.y * ((float32)x + 0.5f)) / BOOTH_DOOR_WIDTH + (sAlong.y * ((float32)y + 0.5f)) / BOOTH_DOOR_HEIGHT) - psProp->sCorner.y));
+		}
+	}
+	for (iFrame = BD_Half; iFrame <= BD_Open; iFrame++)
+	{
+		iApart = (iFrame == BD_Half) ? BOOTH_DOOR_WIDTH / 4 : BOOTH_DOOR_WIDTH / 2 - 1;
+		for (y = 0; y < BOOTH_DOOR_HEIGHT; y++)
+		{
+			for (x = 0; x < BOOTH_DOOR_WIDTH; x++)
+			{
+				iFrom = (x < BOOTH_DOOR_WIDTH / 2) ? x + iApart : x - iApart;
+				if ((iFrom < BOOTH_DOOR_WIDTH / 2) == (x < BOOTH_DOOR_WIDTH / 2))
+				{
+					sColour = cShut.Get(iFrom, y);
+				}
+				else
+				{
+					sColour = GetColour((y > BOOTH_DOOR_HEIGHT - BOOTH_FLOOR) ? 0x2c3436 : 0x12181b);
+					if ((abs(x - BOOTH_DOOR_WIDTH / 2) < BOOTH_BOWL_WIDTH) && (y > BOOTH_DOOR_HEIGHT - BOOTH_BOWL_TOP) && (y <= BOOTH_DOOR_HEIGHT - BOOTH_FLOOR))
+					{
+						sColour = GetColour((y == BOOTH_DOOR_HEIGHT - BOOTH_BOWL_TOP + 1) ? 0x8e9a92 : 0x5a6662);
+					}
+				}
+				cDoor.Set(x, y, sColour);
+			}
+		}
+		PutOnFlat(&pacFrames[iFrame], &pacFrames[0], psProp, &sDoor, NULL, &cDoor);
+	}
+	cDoor.Kill();
+	cShut.Kill();
 }
 
 

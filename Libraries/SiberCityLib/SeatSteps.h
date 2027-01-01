@@ -57,6 +57,7 @@ public:
 
 	void	Make(size uiPeople);
 
+	bool	IsOver(uint16 uiWho, int32 iTick, SInt32Vec3* psPlace);
 	bool	Move(uint16 uiWho, int32 iTick, int32 iStorey, bool bOn, bool bWalks, SInt32Vec3* psPlace, uint8* puiFacing, uint32* puiWalked);
 };
 

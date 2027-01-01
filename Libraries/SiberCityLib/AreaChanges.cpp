@@ -31,6 +31,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GAME_WAITS			6		//How many of its pictures' time a machine waits for a coin.
 #define GAME_ROW_STEP		4		//Fine cells from a cabinet to the next.
 #define GAME_FAR			9		//Half fine cells from a machine's middle to whoever plays, and as many more as its longer side is fine cells.
+#define BOOTH_DOOR_FAR		(5 * WALK_UNITS)	//Whoever goes into a toilet in an alley or comes out of it is this far from its middle while its door is half open,
+#define BOOTH_DOOR_NEAR		WALK_UNITS			//or as near as this.
+#define BOOTH_LEFT			(PATTERN_SIZE * WALK_UNITS)		//Once they're as far as this they've nothing more to do with it.
+#define DRUM_TICKS			4		//How long a drum with washing in it is as it is, before it's turned a little further.
 #define PINBALL_TICKS		3		//How long each picture of a pinball machine is there while somebody plays it, and
 #define PINBALL_LURE_TICKS	10		//while nobody does.
 #define WINDOW_ROUND		1200	//The least time between a window that's used going on and going on again.
@@ -161,6 +165,7 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		}
 		sChange.iFrame = -1;
 		sChange.uiSpot = HOME_SPOTS_NONE;
+		sChange.uiWho = STANDING_NOBODY;
 		sChange.sSize.Init(0, 0);
 		if (IsPlayed(psPicture->eChange))
 		{
@@ -262,10 +267,10 @@ uint16 CAreaChanges::FindRoom(SAreaLight* psLight)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of an arcade's machines: a cabinet, a table game or a pinball machine.
+// What's as it is by who uses it: one of an arcade's machines, a washer or a dryer, or a toilet in an alley.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsPlayed(EPictureChange eChange) { return (eChange == PC_Game) || (eChange == PC_TableGame) || (eChange == PC_Pinball); }
+bool IsPlayed(EPictureChange eChange) { return (eChange == PC_Game) || (eChange == PC_TableGame) || (eChange == PC_Pinball) || (eChange == PC_Drum) || (eChange == PC_Booth); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -376,6 +381,7 @@ void CAreaChanges::FindLights(CAreaGlow* pcGlow)
 			sChange.uiOwn = GetOwnNumber(psLight->uiX, psLight->uiY, psLight->uiLevel);
 			sChange.iFrame = -1;
 			sChange.uiSpot = HOME_SPOTS_NONE;
+			sChange.uiWho = STANDING_NOBODY;
 			masLights.Add(&sChange);
 		}
 	}
@@ -632,6 +638,84 @@ int32 CAreaChanges::GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimul
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of a washer's or a dryer's drums go, a bit for each.  Whoever stands before one of two is the first of them if the other's
+// numbered after it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaChanges::FindGoing(SAreaChange* psChange, CCityBehaviour* pcPeople)
+{
+	CCityHomes*			pcHomes;
+	SRoomSpot*			psSpot;
+	uint32				uiFirst;
+	uint8				uiTurn;
+	int32				iGoing;
+	int32				iDrum;
+	int32				i;
+
+	if (psChange->uiSpot == HOME_SPOTS_NONE)
+	{
+		return 0;
+	}
+	pcHomes = pcPeople->GetParts()->pcHomes;
+	uiFirst = psChange->uiSpot - pcHomes->GetSpot(psChange->uiSpot)->uiPlace;
+	uiTurn = pcHomes->GetSpot(psChange->uiSpot)->uiFacing;
+	iGoing = 0;
+	for (i = 0; i < GetDrumKind(psChange->uiProp)->iDrums; i++)
+	{
+		if (uiFirst + (uint32)i >= pcHomes->NumSpots())
+		{
+			continue;
+		}
+		psSpot = pcHomes->GetSpot(uiFirst + (uint32)i);
+		if ((psSpot->uiProp == psChange->uiProp) && (psSpot->uiPlace == i) && pcPeople->GetShops()->IsMachineOn(psSpot->sPlace))
+		{
+			iDrum = ((uiTurn == CS_South) || (uiTurn == CS_West)) ? GetDrumKind(psChange->uiProp)->iDrums - 1 - i : i;
+			iGoing |= 1 << iDrum;
+		}
+	}
+	return iGoing;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The EBoothDoor of a toilet in an alley.  It's open for whoever steps in or out, and engaged while they're in there.  They've left it as
+// far as anybody else knows before they're drawn outside, so whoever it was is remembered.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaChanges::FindBoothDoor(SAreaChange* psChange, CCityBehaviour* pcPeople)
+{
+	SPersonShown	sShown;
+	SRoomSpot*		psSpot;
+	SInt32Vec3		sPlace;
+	uint16			uiWho;
+	int32			iFar;
+
+	if (psChange->uiSpot == HOME_SPOTS_NONE)
+	{
+		return BD_Free;
+	}
+	uiWho = pcPeople->GetWhoIsAt(psChange->uiSpot);
+	psChange->uiWho = (uiWho != STANDING_NOBODY) ? uiWho : psChange->uiWho;
+	if (psChange->uiWho == STANDING_NOBODY)
+	{
+		return BD_Free;
+	}
+	psSpot = pcPeople->GetSpot(psChange->uiSpot);
+	if (pcPeople->GetPeopleShown()->IsSteppingOver(psChange->uiWho, &sPlace))
+	{
+		iFar = Greater(abs(sPlace.x - psSpot->sBody.x), abs(sPlace.y - psSpot->sBody.y));
+		if ((uiWho != STANDING_NOBODY) || (iFar < BOOTH_LEFT))
+		{
+			return ((iFar > BOOTH_DOOR_FAR) || (iFar < BOOTH_DOOR_NEAR)) ? BD_Half : BD_Open;
+		}
+	}
+	return ((uiWho != STANDING_NOBODY) && pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && sShown.bInside) ? BD_Engaged : BD_Free;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which frame it's on.  A window, a shop or a screen is lit by who's in the room.  What else is alike doesn't all behave alike:
 // most signs never change.
 //
@@ -701,6 +785,12 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	case PC_TableGame:
 	case PC_Pinball:
 		return GetGameFrame(psChange, pcSimulation, iTick);
+
+	case PC_Drum:
+		return GetDrumFrame(FindGoing(psChange, pcSimulation->GetBehaviour()), iTick / DRUM_TICKS % DRUM_TURNS);
+
+	case PC_Booth:
+		return FindBoothDoor(psChange, pcSimulation->GetBehaviour());
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

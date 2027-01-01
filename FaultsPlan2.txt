@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: the tests' cities are chosen again, as stages 4 and 5 changed the rooms, and then both stages land together; after that stage 6 (39)
+Next: item 24, and then stages 4 to 6 land together
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -102,9 +102,12 @@ None is open.  Answered on 1 January 2027:
 
 ## Stage 6: things in use (one way to show a thing running, engaged or sold out, used by all)
 - **39 Washers and dryers [new]:** nothing is ever "running", and nobody can use a dryer. Add a running state, a drying step, turning drums, and a slight shake where the drum isn't seen.
+  - Built 2027-01-01: a washer's or a dryer's drum turns while its load is in it, and the machine shakes: each drum of a row of coin machines goes by itself, and somebody takes a place at a machine that's free. In a day of the whole city 886 washers and 1138 dryers ran for 21499 machine-minutes, and 40 loads were left in one at the end.
 - **23 Alley toilets [sure]:** the door is only painted on, and people vanish through it. Add open, half-open and engaged pictures, and a step inside.
+  - Built 2027-01-01: the two leaves slide apart as somebody comes up, it's dark inside with a bowl, they close behind them, and the green lamp turns red while it's engaged. The same happens as they leave.
 - **24 Vending machines [new]:** they sell one endless meal. Give each a stock, a choice, a price, a dark window when it's sold out, and deliveries. Suggested: noodles, soup and canned coffee; soda, soy milk and beer; crisps, sweets, cigarettes, batteries, cassettes and umbrellas.
 - **38 Standing fan [sure]:** `FindHead` takes the middle of the whole cage, which is about 1.4 pixels off the hub. Correct it for each turn.
+  - Built 2027-01-01: the blades go round where they meet. A test checks that a turn by one blade looks most like the fan as it was round that point, from every side.
 
 ## Stage 7: the wind
 - **25 Grass [sure]:** it needs 8.5 m/s to lean fully, and the wind is mostly 3 to 6. Lower that to about 5, let it bend further, and use 12 steps, not 6.

@@ -122,6 +122,7 @@
     <ClCompile Include="TestCityView.cpp" />
     <ClCompile Include="TestMoverOrder.cpp" />
     <ClCompile Include="TestWorkMovements.cpp" />
+    <ClCompile Include="TestThingsInUse.cpp" />
     <ClCompile Include="TestCityWork.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />

@@ -165,6 +165,7 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_SlipDesk,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Slip,	1,	0,	0,	0,	0},
 	{PR_DepositBoxes,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_CoinWashers,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Washer,	2,	7,	0,	0,	0},
+	{PR_CoinDryers,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Dryer,	2,	7,	0,	0,	0},
 	{PR_BathPool,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	0,	0,	0},		//gasBathKinds.
 	{PR_BathPool + 1,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	0,	0,	0},
 	{PR_ShowerRow,	SU_In,	PTA_ShowerOut,	CN_Dirt,	240,	AT_Here,	3,	5,	7,	2,	0},

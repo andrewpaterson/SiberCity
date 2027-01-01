@@ -39,6 +39,7 @@ struct SAreaChange
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
 	int32				iFrame;		//Which it shows.
 	uint32				uiSpot;		//Where whoever plays at it stands, or HOME_SPOTS_NONE for anything else.
+	uint16				uiWho;		//Whoever was the last that was seen in it, of a toilet in an alley.
 	SInt32Vec2			sFine;		//Its corner, if it's played at, and
 	SInt32Vec2			sSize;		//how many fine cells it's across and deep as it stands.
 };
@@ -78,6 +79,8 @@ protected:
 	void			ChooseLights(CAreaGlow* pcGlow, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 	int32			GetGameFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
+	int32			FindGoing(SAreaChange* psChange, CCityBehaviour* pcPeople);
+	int32			FindBoothDoor(SAreaChange* psChange, CCityBehaviour* pcPeople);
 	int32			GetFanFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick, int32 iFrames);
 };
 

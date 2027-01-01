@@ -109,3 +109,17 @@ bool CSeatSteps::Move(uint16 uiWho, int32 iTick, int32 iStorey, bool bOn, bool b
 	return false;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// And where they've got to.  False if nobody has drawn them for a while.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSeatSteps::IsOver(uint16 uiWho, int32 iTick, SInt32Vec3* psPlace)
+{
+	SSeatStep*	psStep;
+
+	psStep = masSteps.Get(uiWho);
+	*psPlace = psStep->sPlace;
+	return psStep->bOver && (psStep->iTick >= 0) && (iTick - psStep->iTick <= SEAT_STEP_FORGOTTEN);
+}

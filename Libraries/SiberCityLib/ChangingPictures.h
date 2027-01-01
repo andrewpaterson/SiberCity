@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArraySize.h"
 #include "CityThreads.h"
 #include "GameScreens.h"
+#include "MachineDrums.h"
 #include "PictureStore.h"
 
 
@@ -59,6 +60,19 @@ enum EPictureChange
 	PC_Game,			//As it is, off, and then GAME_FRAMES for each EArcadeGame.
 	PC_TableGame,		//As it is, off, and then GAME_FRAMES of the table's own game.
 	PC_Pinball,			//As it is, which is never shown, and then PINBALL_FRAMES.
+	PC_Booth,			//A toilet in an alley: as it is, which is shut with nobody in it, and then the rest of EBoothDoor.
+	PC_Drum,			//A washer or a dryer: as it is, which is never shown, and then the rest of DRUM_FRAMES (GetDrumFrame).
+};
+
+
+//How a toilet's door in an alley is.
+enum EBoothDoor
+{
+	BD_Free,
+	BD_Half,
+	BD_Open,
+	BD_Engaged,
+	BD_Max,
 };
 
 
@@ -137,6 +151,9 @@ protected:
 	void				MakeGames(CColourPicture* pacFrames);
 	void				MakeTableGame(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakePinball(CColourPicture* pacFrames, SPropPicture* psProp);
+	void				MakeDrums(CColourPicture* pacFrames, SPropPicture* psProp);
+	void				MakeBooth(CColourPicture* pacFrames, SPropPicture* psProp);
+	void				FindFlat(SFloat32Vec2* psCorner, SFloat32Vec2* psAcross, SFloat32Vec2* psAlong, SPropPicture* psProp, const SFlatPart* psPart);
 	void				PutOnFlat(CColourPicture* pcFrame, CColourPicture* pcPlain, SPropPicture* psProp, const SFlatPart* psPart, IsPlainColour IsPlain, CColourPicture* pcDrawn);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };

@@ -522,6 +522,11 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		return uiAt == PAT_Washer;
 	}
+	if (uiAt == PAT_Washer)
+	{
+		mpcPeople->GetSpots()->UseMachine(uiWho, uiShop, uiAt, psAt);
+		return true;
+	}
 	if ((uiAt == PAT_Trolley) && (mpcPeople->GetParts()->pcHomes->FindSpot(uiShop, PAT_Trolley) == HOME_SPOTS_NONE))
 	{
 		if (mpcPeople->GetItems()->FindCarried(uiWho, PIT_Bag) != ITEM_NONE)
@@ -542,6 +547,22 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 		psAt->sPlace = mpcPeople->GetSpot(uiSpot)->sPlace;
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the washer or dryer that's used from there is going: it has washing in it, and whoever put it there is still waiting for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityShops::IsMachineOn(SPlace sPlace)
+{
+	CItemStore*	pcItems;
+	uint32		uiWashing;
+
+	pcItems = mpcPeople->GetItems();
+	uiWashing = pcItems->FindLying(sPlace, PIT_Washing);
+	return (uiWashing != ITEM_NONE) && (pcItems->GetOwner(uiWashing) != ITEM_NO_OWNER) && (mpcPeople->GetTaskOf(pcItems->GetOwner(uiWashing)) == PTA_Laundry);
 }
 
 

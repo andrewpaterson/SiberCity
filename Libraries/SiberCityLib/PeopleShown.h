@@ -97,6 +97,7 @@ public:
 	void		Make(CCityBehaviour* pcPeople);
 
 	bool		GetShown(uint16 uiWho, SPersonShown* psDest);
+	bool						IsSteppingOver(uint16 uiWho, SInt32Vec3* psPlace);
 	bool		FindShown(uint16 uiWho, SPersonShown* psDest);
 
 	bool		IsFlashing(uint16 uiWho);

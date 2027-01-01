@@ -213,7 +213,7 @@ void CPeopleShown::FindLying(void)
 	masLying.ReInit();
 	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)
 	{
-		if (!pcItems->IsItem(uiItem) || (pcItems->GetWhere(uiItem) != IW_Lying))
+		if (!pcItems->IsItem(uiItem) || (pcItems->GetWhere(uiItem) != IW_Lying) || ((pcItems->GetKind(uiItem) == PIT_Washing) && (pcItems->GetOwner(uiItem) != ITEM_NO_OWNER)))		//That's in a machine.
 		{
 			continue;
 		}
@@ -1540,3 +1540,11 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 	}
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're between the floor and what they use, as they were last drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::IsSteppingOver(uint16 uiWho, SInt32Vec3* psPlace) { return mcSeatSteps.IsOver(uiWho, (int32)mpcPeople->GetTicks(), psPlace); }

@@ -450,6 +450,47 @@ uint32 CCitySpots::FindFree(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSp
 
 //////////////////////////////////////////////////////////////////////////
 //
+// At the washer or the dryer of an area that their washing's in.  One with nobody's in it if theirs isn't in any, and if there's none of those
+// one that nobody's at: whatever was left there is taken out.  False if it has no such machine.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySpots::UseMachine(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt)
+{
+	CItemStore*	pcItems;
+	SPlace		sPlace;
+	uint32		uiSpot;
+	uint32		uiFree;
+	uint32		uiWashing;
+
+	uiSpot = (uiArea != BEHAVIOUR_NONE) ? mpcPeople->GetParts()->pcHomes->PickSpot(uiArea, uiAt, HashMix32(uiWho * 31 + (uint32)mpcPeople->GetDay())) : HOME_SPOTS_NONE;
+	if (uiSpot == HOME_SPOTS_NONE)
+	{
+		return false;
+	}
+	pcItems = mpcPeople->GetItems();
+	uiFree = HOME_SPOTS_NONE;
+	psAt->sPlace = mpcPeople->GetSpot(FindFree(uiWho, uiArea, uiAt, uiSpot))->sPlace;
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, uiAt); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, uiAt, uiSpot))
+	{
+		sPlace = mpcPeople->GetSpot(uiSpot)->sPlace;
+		uiWashing = pcItems->FindLying(sPlace, PIT_Washing);
+		if ((uiWashing != ITEM_NONE) && (pcItems->GetOwner(uiWashing) == uiWho))
+		{
+			psAt->sPlace = sPlace;
+			return true;
+		}
+		uiFree = ((uiFree == HOME_SPOTS_NONE) && (uiWashing == ITEM_NONE) && !IsAnothers(uiWho, sPlace)) ? uiSpot : uiFree;
+	}
+	if (uiFree != HOME_SPOTS_NONE)
+	{
+		psAt->sPlace = mpcPeople->GetSpot(uiFree)->sPlace;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // At the first of an area's spots that are for it and that's free, if it has one: otherwise what's there is left.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -934,9 +975,11 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 		{
 			return mpcPeople->GetShops()->FindIn(uiWho, uiAt, psAt);
 		}
-		UseSpot(uiWho, psArea->uiShared, PAT_Washer, psAt);
-		UseSpot(uiWho, uiHome, PAT_Washer, psAt);
+		UseMachine(uiWho, psArea->uiShared, PAT_Washer, psAt);
+		UseMachine(uiWho, uiHome, PAT_Washer, psAt);
 		return true;
+	case PAT_Dryer:
+		return UseMachine(uiWho, mpcPeople->GetShops()->GetAt(mpcPeople->GetPlace(uiWho)), PAT_Dryer, psAt);
 	case PAT_Counter:
 	case PAT_Vault:
 		FindCash(uiWho, uiAt, psAt);

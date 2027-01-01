@@ -417,6 +417,9 @@
     <ClCompile Include="GameScreens.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="MachineDrums.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -1476,6 +1479,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="GameScreens.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="MachineDrums.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">
