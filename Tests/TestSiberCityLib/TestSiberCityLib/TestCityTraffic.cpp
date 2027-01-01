@@ -299,7 +299,7 @@ void TestCityTrafficDrive(CCity* pcCity)
 				continue;
 			}
 			piStill = aiStill.Get(ui);
-			*piStill = (psVehicle->iSpeed == 0) ? *piStill + 1 : 0;
+			*piStill = ((psVehicle->iSpeed == 0) && !pcTraffic->GetTrips()->IsStanding(psVehicle)) ? *piStill + 1 : 0;		//An ambulance may stand in the road.
 			iLongest = Greater(iLongest, *piStill);
 			iFar += psVehicle->iSpeed;
 			psCell = pcCity->GetLayout()->GetCell(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);

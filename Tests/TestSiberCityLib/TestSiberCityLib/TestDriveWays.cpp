@@ -526,7 +526,7 @@ static void TestTrips(CCity* pcCity)
 	pcOwned = pSimulation->GetBehaviour()->GetVehicles();
 	uiPlaces = pcCity->GetGrid()->GetParking()->NumElements();
 	InitFilled(&aiHeld, uiPlaces, 0);
-	InitFilled(&aiBegan, pcTraffic->NumVehicles(), 0);
+	InitFilled(&aiBegan, pcTraffic->NumVehicles(), -1);
 	for (ui = 0; ui < pcOwned->NumVehicles(); ui++)
 	{
 		*aiHeld.Get(pcOwned->Get(ui)->uiPlace) = 1;
@@ -567,14 +567,24 @@ static void TestTrips(CCity* pcCity)
 		pSimulation->Tick();
 		for (ui = uiFirst; ui < pcTraffic->NumVehicles(); ui++)
 		{
-			if (pcTraffic->GetTrips()->IsThere((uint16)ui))
+			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
 				iOut--;
 				iTicks += iTick - *aiBegan.Get(ui);
 				iLongest = Greater(iLongest, iTick - *aiBegan.Get(ui));
-				*aiHeld.Get(pcTraffic->GetTrips()->Get((uint16)ui)->uiTo) = 1;
-				pcTraffic->GetTrips()->End((uint16)ui);
+				*aiBegan.Get(ui) = -1;
+				uiTo = pcTraffic->GetTrips()->Get((uint16)ui)->uiTo;
+				if (pcTraffic->GetTrips()->IsStandingIn(uiTo))
+				{
+					pcTraffic->GetTrips()->TakeAway(uiTo);		//It's still in its lane.
+					*aiHeld.Get(uiTo) = 0;
+				}
+				else
+				{
+					pcTraffic->GetTrips()->End((uint16)ui);
+					*aiHeld.Get(uiTo) = 1;
+				}
 			}
 		}
 		if ((iTick & 7) != 0)
@@ -587,7 +597,7 @@ static void TestTrips(CCity* pcCity)
 			psVehicle = pcTraffic->GetVehicle(ui);
 			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < uiPlaces); uiPlace++)
 			{
-				if (*aiHeld.Get(uiPlace) == 1)
+				if ((*aiHeld.Get(uiPlace) == 1) && !pcTraffic->GetTrips()->IsStandingIn((uint16)uiPlace))		//Those are vehicles of the traffic's.
 				{
 					InitParked(&sParked, pcCity, uiPlace);
 					if (GetWalkFar(sParked.sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL)

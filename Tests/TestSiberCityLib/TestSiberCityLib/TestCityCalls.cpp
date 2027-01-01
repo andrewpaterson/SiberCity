@@ -160,7 +160,7 @@ static int32 DriveTrips(CCity* pcCity, uint8 uiColour, int32* piTouching, int32*
 		pSimulation->Tick();
 		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 		{
-			*piMadeWay += (pcTraffic->GetVehicle(ui)->bMakesWay && !pcTraffic->IsUrgent(pcTraffic->GetVehicle(ui))) ? 1 : 0;
+			*piMadeWay += (pcTraffic->GetVehicle(ui)->bMakesWay && !pcTraffic->IsUrgent(pcTraffic->GetVehicle(ui)) && !pcTraffic->GetTrips()->IsStanding(pcTraffic->GetVehicle(ui))) ? 1 : 0;
 			if ((*aiBegan.Get(ui) >= 0) && pcTraffic->GetTrips()->IsThere((uint16)ui))
 			{
 				iThere++;
