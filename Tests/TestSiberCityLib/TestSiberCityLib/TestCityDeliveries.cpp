@@ -42,6 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_LEFT_DUE		(6 * 60)						//Minutes until noon, when whoever shares it by day has to be at work: nobody fetches it on a day that they're off.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
+#define TEST_PATROLS_MOST	(3 * MINUTES_IN_DAY * TICKS_IN_MINUTE)	//Until an officer has been to two places by car.
 #define TEST_LOST_FROM		(8 * 60)						//When they begin to lose their posts,
 #define TEST_LOST_MINUTES	360								//for so long,
 #define TEST_LOST_END		360								//and how much longer it takes them at most to be off the road: some wait for a bus.
@@ -390,7 +391,7 @@ static void LookAtStanding(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many vans and trucks stand in the road.
+// How many vans and trucks stand in the road, and nobody's driving them off.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountInRoad(CCityBehaviour* pcPeople)
@@ -403,7 +404,7 @@ static int32 CountInRoad(CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
 		psVehicle = pcPeople->GetVehicles()->Get(ui);
-		iInRoad += (((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? 1 : 0;
+		iInRoad += ((pcPeople->GetDrives()->GetState((uint16)ui) == DR_None) && ((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? 1 : 0;
 	}
 	return iInRoad;
 }
@@ -554,7 +555,7 @@ static void TestPatrols(CCity* pcCity)
 	uiLeftAt = pcVehicles->Get(uiLeft)->uiPlace;
 	bFetched = false;
 	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
-	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
+	for (iTick = 0; (iTick < TEST_ROUNDS_TICKS) || ((sSeen.iPatrolled <= 1) && (iTick < TEST_PATROLS_MOST)); iTick++)
 	{
 		pSimulation->Tick();
 		bFetched = bFetched || (pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);		//They may park there again on a later round.
