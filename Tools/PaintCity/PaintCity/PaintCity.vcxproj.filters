@@ -396,7 +396,13 @@
     <ClCompile Include="Bakkie.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="CarWrecks.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="FacedVehicle.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="ParkedPictures.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="LawStar.cpp">
@@ -740,7 +746,13 @@
     <ClInclude Include="Bakkie.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
+    <ClInclude Include="CarWrecks.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
     <ClInclude Include="FacedVehicle.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="ParkedPictures.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="LawStar.h">

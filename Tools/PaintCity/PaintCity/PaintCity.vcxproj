@@ -142,6 +142,7 @@
     <ClCompile Include="PaintingSheets.cpp" />
     <ClCompile Include="PaintingTableText.cpp" />
     <ClCompile Include="ParkModels.cpp" />
+    <ClCompile Include="ParkedPictures.cpp" />
     <ClCompile Include="PartCutter.cpp" />
     <ClCompile Include="PartMender.cpp" />
     <ClCompile Include="PartMenderLoose.cpp" />
@@ -214,6 +215,7 @@
     <ClCompile Include="TurfBlades.cpp" />
     <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
+    <ClCompile Include="CarWrecks.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="WallBands.cpp" />
     <ClCompile Include="WallComposer.cpp" />
@@ -265,6 +267,7 @@
     <ClInclude Include="PaintedPeople.h" />
     <ClInclude Include="PaintingFiles.h" />
     <ClInclude Include="PaintingSheets.h" />
+    <ClInclude Include="ParkedPictures.h" />
     <ClInclude Include="PartCutter.h" />
     <ClInclude Include="PartMender.h" />
     <ClInclude Include="PeopleCommands.h" />
@@ -328,6 +331,7 @@
     <ClInclude Include="FacedVehicle.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />
+    <ClInclude Include="CarWrecks.h" />
     <ClInclude Include="Scooter.h" />
     <ClInclude Include="VehicleDoors.h" />
     <ClInclude Include="SlumWalls.h" />

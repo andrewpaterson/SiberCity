@@ -1,5 +1,5 @@
-Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 7 are built, and 11, 28 and 14 of stage 8
-Next: item 13, the car on blocks; questions 1 to 9 are answered
+Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 8 are built
+Next: landing stage 8, and then stage 9 with the accidents; questions 1 to 9 are answered
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -127,6 +127,7 @@ None is open.  Answered on 1 January 2027:
 - **14 Cyber-bakkie [new]:** a new vehicle kind with body, doors, inside and headlights and an empty bed, for homes and workshops. TrafficStress must pass.
   - Built 2027-01-01: a bakkie with an empty bed, two seats, headlights and a tail light across, and a cab that slopes back to the bed. It comes in sand, blue, rust and graphite. Small households own them, shops have one in place of half of their vans, the dealers sell them and they pass through the city. It carries less than a van (250 kg). A town of the tests has 30 of them among 347 vehicles. TrafficStress passed: two hours of the whole game with nothing touched. It is drawn from a model until it is painted. Found on the way and mended: whoever walked beside a rider got into the car uncounted, so that a car could hold five.
 - **13 Car on blocks [sure]:** it's a crude model of its own. Make it from a real car's picture, without wheels and on blocks. The burnt car is as crude, so I do it the same way.
+  - Built 2027-01-01: both are the ordinary car's own painted pictures now, from all four sides. PaintCity takes the wheels out of them, and what was under the body of each. The one on blocks is faded and rusted, with its lamps out and its bare hubs showing, on four stacks of cinder blocks. The burnt one is soot and rust on its rims, with no glass and a hole where its engine was. If the car is painted anew, both follow it.
 
 ## Stage 9: real accidents, then the paintings
 - **11 part 2 [new]:** a misjudged gap can end in a vehicle hitting somebody: the knock, the injury, the ambulance and the stopped traffic. Ambulances and injuries exist; the collision and its pictures don't. TrafficStress has to tell a meant collision from a fault. About two a day in a full-sized city; most are hurt, a few die (questions 6 and 7).

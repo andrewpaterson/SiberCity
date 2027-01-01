@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
 #include "SiberCityLib/PropBlades.h"
+#include "CarWrecks.h"
 #include "PixelWork.h"
 #include "PlantPictures.h"
 #include "PropSheets.h"
@@ -570,7 +571,7 @@ void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings, CSheet* pcBlad
 {
 	int32	i;
 
-	if (LayPlant(psDrawn))
+	if (LayPlant(psDrawn) || LayWreck(psDrawn))
 	{
 		return;
 	}

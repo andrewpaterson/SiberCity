@@ -806,8 +806,8 @@ float64 GetBrightness(const SFloat64Vec3& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static float64 GetViewX(const SFloat64Vec3& p) { return (p.x - p.y) * VIEW_X; }
-static float64 GetViewY(const SFloat64Vec3& p) { return (p.x + p.y) * VIEW_Y - p.z * VIEW_Z; }
+float64 GetViewX(const SFloat64Vec3& p) { return (p.x - p.y) * VIEW_X; }
+float64 GetViewY(const SFloat64Vec3& p) { return (p.x + p.y) * VIEW_Y - p.z * VIEW_Z; }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityNumbers.h"
+#include "CarWrecks.h"
 #include "Commands.h"
 #include "PropBacks.h"
 #include "PropCommands.h"
@@ -391,6 +392,7 @@ static bool Look(int iArguments, char** aszArguments)
 	CDrawnModels			cDrawn;
 	CSheet					cPage;
 	bool					bResult;
+	size					ui;
 
 	cModels.Init();
 	AddEveryModel(&cModels);
@@ -404,6 +406,10 @@ static bool Look(int iArguments, char** aszArguments)
 		return false;
 	}
 	cDrawn.Init(&cModels, (int32)aszNames.NumElements(), aszNames.GetData());
+	for (ui = 0; ui < cDrawn.NumDrawn(); ui++)
+	{
+		LayWreck(cDrawn.Get(ui));		//There's little to see of its model.
+	}
 	cPage.Init(PAGE_WIDE + 10, LayOutPage(NULL, &cDrawn));
 	cPage.Fill(Set32BitColour((uint8)38, (uint8)48, (uint8)52));
 	LayOutPage(&cPage, &cDrawn);

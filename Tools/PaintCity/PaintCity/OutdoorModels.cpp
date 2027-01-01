@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include "SiberCityLib/CityNumbers.h"
+#include "CarWrecks.h"
 #include "PythonMath.h"
 #include "ModelPaints.h"
 #include "ModelParts.h"
@@ -154,16 +155,6 @@ static CTexture ScrawlTexture(const SPaint& sColour, const SPaint& sBack, int32 
 static SPaint PaintRibs(const SPoint& p, const SPoint& n)
 {
 	return (PyMod((fabs(n.y) > .5) ? p.x : p.y, 1.2) < .3) ? Rgb(46, 58, 62) : Rgb(82, 98, 98);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static SPaint PaintBurnt(const SPoint& p, const SPoint& n)
-{
-	return (sin(p.x * 1.7 + p.y * .9) + sin(p.z * 2.1 - p.y * 1.3) > .5) ? Rgb(54, 48, 46) : Rgb(34, 36, 38);
 }
 
 
@@ -852,74 +843,16 @@ static void MakeDeliveryCart(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeBurntCar(CModels* pcModels)
 {
-	const float64	afX[] = {1.2, 6.4};
-	const float64	afY[] = {3.8, 6.6, 9.6};
-	const float64	afX2[] = {.6, 6.6};
-	const float64	afY2[] = {3.4, 12.6};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
-	int32			j;
-	float64			y;
+	CModel*	pcModel;
 
-	pcModel = pcModels->Add("burnt car", 1, 2);
-	pcModel->Box(.8, .8, .5, 7.2, 15.2, 3.3, [=](const SPoint& p, const SPoint& n) { return ((n.z > .5) && (p.y > 10.4) && (sin(p.x * 2 + p.y) > .6)) ? Rgb(92, 66, 52) : PaintBurnt(p, n); }, FK_CarBody);
-	for (i = 0; i < 2; i++)
-	{
-		x = afX[i];
-		for (j = 0; j < 3; j++)
-		{
-			y = afY[j];
-			pcModel->Box(x, y, 3.3, x + .4, y + .4, 5.2, Rgb(30, 32, 34), FK_CarBody);
-		}
-	}
-	pcModel->Box(1.2, 3.8, 5, 6.8, 10, 5.4, PaintBurnt, FK_CarBody);
-	pcModel->Box(1.7, 4.4, 3.3, 6.3, 5.4, 4.7, Rgb(24, 26, 28));
-	pcModel->Box(1.7, 8, 3.3, 3.6, 8.6, 4.5, Rgb(24, 26, 28));
-	for (i = 0; i < 2; i++)
-	{
-		x = afX2[i];
-		for (j = 0; j < 2; j++)
-		{
-			y = afY2[j];
-			pcModel->Cylinder(0, y, .7, .9, x, x + .8, Rgb(70, 74, 74), FK_Wheel);
-		}
-	}
-	pcModel->Quad(SPoint(1, 10.4, 3.4), SPoint(7, 10.4, 3.4), SPoint(1, 14.6, 5), Rgb(44, 42, 42), FK_CarBody);
+	pcModel = pcModels->Add("burnt car", 1, 2, 4);
+	AddWreckRoom(pcModel, WRECK_BURNT);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A boxy saloon of the 70s, without its wheels.
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddCar(CSolids* pcParts, const SPaint& sBody, const SPaint& sGlass, float64 z = 1)
-{
-	pcParts->Box(.8, .8, z, 7.2, 15.2, z + 2.9, [=](const SPoint& p, const SPoint& n)
-	{
-		if ((fabs(n.x) > .5) && ((fabs(p.y - 5.2) < .12) || (fabs(p.y - 9) < .12)))
-		{
-			return Times(sBody, .6);
-		}
-		return (p.z > z + 2.3) ? Times(sBody, 1.15) : sBody;
-	}, FK_CarBody);
-	pcParts->Box(1.2, 3.6, z + 2.9, 6.8, 10, z + 4.9, [=](const SPoint& p, const SPoint& n)
-	{
-		if (n.z > .5)
-		{
-			return Times(sBody, 1.05);
-		}
-		return (((fabs(p.y - 6.6) < .25) && (fabs(n.x) > .5)) || (p.z > z + 4.6)) ? Times(sBody, .8) : sGlass;
-	}, FK_CarBody);
-	pcParts->Box(.7, 15, z + .2, 7.3, 15.6, z + 1, Times(gsOutdoorsChrome, .7), FK_CarBody);
-	pcParts->Box(.7, .4, z + .2, 7.3, 1, z + 1, Times(gsOutdoorsChrome, .7), FK_CarBody);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A boxy saloon of the 70s with its wheels gone.
+// A real car whose wheels are gone: CarWrecks.cpp lays its picture over these.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeCarOnBlocks(CModels* pcModels)
@@ -930,15 +863,13 @@ static void MakeCarOnBlocks(CModels* pcModels)
 	int32	i;
 
 	pcModel = pcModels->Add("car on blocks", 1, 2, 4);
-	AddCar(pcModel, Rgb(92, 112, 104), Rgb(30, 40, 46), 1.6);
+	AddWreckRoom(pcModel, WRECK_ON_BLOCKS);
 	for (i = 0; i < 4; i++)
 	{
-		x = (i / 2 == 0) ? 1 : 5.6;
-		y = (i % 2 == 0) ? 2.6 : 11.8;
-		pcModel->Box(x, y, 0, x + 1.4, y + 1.8, 1.6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .8) < .2) ? Times(gsConcrete, .7) : gsConcrete; }, FK_CinderBlock);
+		x = (i / 2 == 0) ? .8 : 5.6;
+		y = (i % 2 == 0) ? 5.4 : 9.6;
+		pcModel->Box(x, y, 0, x + 1.6, y + 1.8, 2.7, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .9) < .2) ? Times(gsConcrete, .6) : Times(gsConcrete, .85); }, FK_CinderBlock);
 	}
-	pcModel->Box(1.6, 11, 4.5, 6.4, 14.4, 4.7, Rgb(24, 30, 34));
-	AddPanel(pcModel, 1.4, 2.6, 5.2, .8, 15.25, [](float64 u, float64 v) { return ((1 < u) && (u < 4.2)) ? Rgb(62, 72, 74) : Rgb(112, 118, 104); });
 }
 
 

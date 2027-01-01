@@ -157,6 +157,8 @@ protected:
 
 
 SFloat64Vec3	TurnPoint(int32 iTurn, const SFloat64Vec3& p, float64 fWide, float64 fDeep);
+float64			GetViewX(const SFloat64Vec3& p);			//In pixels from the turned prop's north west corner on the ground,
+float64			GetViewY(const SFloat64Vec3& p);			//across and down.
 float64			GetBrightness(const SFloat64Vec3& n);		//How light something is by the way it faces.
 SFloat64Vec3	TurnPointBack(int32 iTurn, const SFloat64Vec3& p, float64 fWide, float64 fDeep);
 

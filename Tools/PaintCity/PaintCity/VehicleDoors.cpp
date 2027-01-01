@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CarrierSheets.h"
 #include "Commands.h"
 #include "LawStar.h"
+#include "ParkedPictures.h"
 #include "Scooter.h"
 #include "Sheet.h"
 #include "VehicleDoors.h"
@@ -122,22 +123,6 @@ struct SPaintedDoor
 
 #define LOOK_STAGES			(DOOR_STAGES + 1)	//Shut too.
 #define LOOK_ACROSS			6
-
-
-//The vehicles as they're painted, with nothing to be seen through their glass.
-class CParkedPictures
-{
-protected:
-	CPropTable			mcProps;
-	CPropPictures		mcPictures;
-	CVehiclePictures	mcVehicles;
-
-public:
-	void	Init(void);
-	void	Kill(void);
-
-	void	Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iHeading);
-};
 
 
 //A door that's a wing, as something solid: bent as the vehicle's side is, and as thick as WING_THICK.  Its outside is taken from the
@@ -764,44 +749,6 @@ static void DrawStage(CSheet* pcDest, CSheet* pcShut, const SPaintedDoor* psDoor
 	{
 		DrawDoor(pcDest, pcShut, psDoor, iView, iSide >= CS_South, iStage);
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CParkedPictures::Init(void)
-{
-	mcProps.Init();
-	mcPictures.Init(&mcProps, "Pictures");
-	mcVehicles.Init(&mcProps, &mcPictures, "Pictures", false);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CParkedPictures::Kill(void)
-{
-	mcVehicles.Kill();
-	mcPictures.Kill();
-	mcProps.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In a box of the sheet, with its middle where it is in all of them.
-//
-//////////////////////////////////////////////////////////////////////////
-void CParkedPictures::Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iHeading)
-{
-	SVehiclePicture*	psPicture;
-
-	psPicture = mcVehicles.Get(uiKind, uiColour, (uint8)iHeading);
-	pcDest->Draw(&psPicture->cColours, x + VEHICLE_BOX_X + psPicture->sCorner.x, y + VEHICLE_BOX_Y + psPicture->sCorner.y);
 }
 
 

@@ -42,6 +42,7 @@ A picture that hasn't changed isn't written again.
 | `TreeModels`, `ParkModels`, `BankModels`, `GroundModels` | Trees and shrubs from dead to lush, what's in parks and squares, banks, fences and walls, and what lies on the ground |
 | `NeonModels`, `WallModels` | Neon in six colours, signs that are out, and the law's star that's over a police station's door; buttresses, ledges, pipes and the like on outside walls |
 | `IndoorModels`, `OutdoorModels` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
+| `CarWrecks` | The car on blocks and the burnt car: the ordinary car's own pictures without its wheels, rusted or burnt, laid over what there is of their models. Run `props finish "car on blocks" "burnt car"` after the car's painted anew |
 | `TreasureModels` | The ornaments of the rich |
 | `MoneyModels` | What's in banks |
 | `DealerModels` | A car dealer's. The plinth is half of one: two make a whole, the second turned round. Its neon cars are in `NeonModels` |
