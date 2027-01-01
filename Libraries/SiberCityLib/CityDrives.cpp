@@ -1090,12 +1090,14 @@ uint16 CCityDrives::FindNearerPlace(uint16 uiVehicle, SInt32Vec2 sTo)
 	uint16			uiBest;
 	uint16			ui;
 	int32			iWalk;
+	int32			iMost;
 	int32			iLeast;
 	int32			iTicks;
 	int32			iBest;
 
 	uiTo = GetDrive(uiVehicle)->uiTo;
 	iWalk = Lesser(mpcWays->GetFeet()->GetWalk(uiTo, sTo, DRIVE_LOOK_WALK), DRIVE_LOOK_WALK) - DRIVE_LOOK_SAVES;
+	iMost = iWalk;
 	iLeast = iWalk + 1;
 	if ((iWalk <= 0) || (mpcVehicles->FindLeastWalk(sTo, DRIVE_PARK_FAR, PARKING_FOR_ANY, &iLeast) == BEHAVIOUR_NONE))
 	{
@@ -1117,7 +1119,7 @@ uint16 CCityDrives::FindNearerPlace(uint16 uiVehicle, SInt32Vec2 sTo)
 			continue;
 		}
 		iTicks = pcRoutes->GetTicksReached(ui);
-		iWalk = (iTicks < iBest) ? mpcWays->GetFeet()->GetWalk(ui, sTo, (iBest - iTicks) / (WALK_CELL_TICKS * 2)) : INT32_MAX;
+		iWalk = (iTicks < iBest) ? mpcWays->GetFeet()->GetWalk(ui, sTo, Lesser(iMost, (iBest - iTicks) / (WALK_CELL_TICKS * 2))) : INT32_MAX;
 		if ((iWalk != INT32_MAX) && (iWalk * WALK_CELL_TICKS * 2 + iTicks < iBest))
 		{
 			iBest = iWalk * WALK_CELL_TICKS * 2 + iTicks;
