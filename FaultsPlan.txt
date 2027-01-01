@@ -202,7 +202,7 @@ Added as the items are built, each with what was done meanwhile.
 - 22 The weather outdoors runs from 16 degrees at 06:00 to 28 at 15:00, the same every day. Is that right? Meanwhile: those.
 - 22 Should people shut their windows before they go to bed? Meanwhile: about 130 of a town's 10,000 stay open all night.
 - 22 Should the wind change from day to day? Meanwhile: it doesn't, so the status line nearly always says about 18 km/h from the west.
-- 69 A new city's first day takes some minutes behind its bar, and Escape begins at once. Is a full day still wanted? Meanwhile: yes.
+- 69 A new city's first day takes under a minute and a half behind its bar on your machine, and Escape begins at once. Is a full day still wanted? Meanwhile: yes.
 - 19 With only the walkways that spare people a way, a city has a quarter as many of them as before or fewer, and the alleys look emptier. Shall some stay for the look of it, over alleys where nobody gains by them? Meanwhile: no.
 - 19 Buildings let people through at any hour. Shall their doors be shut to passers-by at night? Meanwhile: no.
 - 45 Cards are a hobby only for those who gamble, so that there's no more gambling than before. Is that right? Meanwhile: so.
