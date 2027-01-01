@@ -294,6 +294,8 @@ static void TestGardening(CCity* pcCity)
 	SPost*					psPost;
 	uint32					uiSpot;
 	uint16					uiWho;
+	SStepAt					sAt;
+	uint16					uiPost;
 	uint16					uiTask;
 	int32					iMinute;
 	int32					iPlants;
@@ -339,7 +341,17 @@ static void TestGardening(CCity* pcCity)
 			iGardened += (uiTask == PTA_Garden) ? 1 : 0;
 			iKept += (uiTask == PTA_KeepPark) ? 1 : 0;
 			iWrong += ((uiSpot == HOME_SPOTS_NONE) || !IsTended(pcPeople->GetSpot(uiSpot)->uiProp)) ? 1 : 0;
-			iFar += ((uiTask == PTA_KeepPark) && (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetWork()->GetOf(uiWho)->sPlace)) > KEEPER_ROUND + 1)) ? 1 : 0;
+			if ((uiTask == PTA_KeepPark) && (iKept == 1))
+			{
+				uiPost = pcPeople->GetPerson(uiWho)->uiPost;		//Whoever's lost the work in the middle of it goes on near where they are.
+				pcPeople->GetPerson(uiWho)->uiPost = BEHAVIOUR_NONE;
+				sAt.sPlace = pcPeople->GetPlace(uiWho);
+				sAt.uiOffer = ITEM_NONE;
+				pcPeople->GetOutdoors()->FindNextPlant(uiWho, &sAt);
+				AssertTrue(GetCellsApart(GetPlaceCell(sAt.sPlace), GetPlaceCell(pcPeople->GetPlace(uiWho))) <= KEEPER_ROUND);
+				pcPeople->GetPerson(uiWho)->uiPost = uiPost;
+			}
+			iFar += ((uiTask == PTA_KeepPark) && (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (GetCellsApart(GetPlaceCell(pcPeople->GetPlace(uiWho)), GetPlaceCell(pcPeople->GetWork()->GetOf(uiWho)->sPlace)) > KEEPER_ROUND + 1)) ? 1 : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iPlants), " plants to see to, ", IntToString(iGardened), " minutes gardened, and ", IntToString(iKept), " by ", IntToString(iKeepers), " park keepers, ", IntToString(iWrong), " of them all with nothing to see to", NULL);

@@ -290,13 +290,13 @@ void CCityOutdoors::FindNextSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sMiddle
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Another plaything by the one that they're at, or another plant: by their post, for whoever keeps a park.
+// Another plaything by the one that they're at, or another plant: by their post, for whoever keeps a park and hasn't lost it meanwhile.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityOutdoors::FindNextPlaything(uint16 uiWho, SStepAt* psAt) { FindNextSpot(uiWho, PTA_PlayOn, GetPlaceCell(mpcPeople->GetPlace(uiWho)), PLAYTHING_NEXT, psAt); }
 void CCityOutdoors::FindNextPlant(uint16 uiWho, SStepAt* psAt)
 {
-	if (mpcPeople->GetTaskOf(uiWho) == PTA_KeepPark)
+	if ((mpcPeople->GetTaskOf(uiWho) == PTA_KeepPark) && (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE))
 	{
 		FindNextSpot(uiWho, PTA_Garden, GetPlaceCell(mpcPeople->GetWork()->GetOf(uiWho)->sPlace), KEEPER_ROUND, psAt);
 	}
