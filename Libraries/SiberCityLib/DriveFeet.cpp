@@ -208,6 +208,51 @@ bool CDriveFeet::IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many game cells it is on foot from a vehicle that stands there to a game cell of the streets, with the way out of a car park.  INT32_MAX if it's
+// more than iMost.  Any of the city's threads may ask.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CDriveFeet::GetWalk(uint16 uiPlace, SInt32Vec2 sTo, int32 iMost)
+{
+	CFootMeasures*	pcMeasures;
+	SDriveFoot*		psFoot;
+	int32			iLeast;
+	int32			iMiddle;
+
+	psFoot = Get(uiPlace);
+	pcMeasures = mpcWays->GetPaths()->GetMeasures();
+	iLeast = GetCellsApart(psFoot->sCell, sTo);
+	iMost -= psFoot->iTurns;
+	if (iLeast > iMost)
+	{
+		return INT32_MAX;
+	}
+	if (!mpcWays->GetPaths()->IsWalkable(sTo.x, sTo.y))
+	{
+		return iLeast + psFoot->iTurns;
+	}
+	if (!pcMeasures->IsWithin(psFoot->sCell, sTo, iMost))
+	{
+		return INT32_MAX;
+	}
+	while (iLeast < iMost)
+	{
+		iMiddle = (iLeast + iMost) / 2;
+		if (pcMeasures->IsWithin(psFoot->sCell, sTo, iMiddle))
+		{
+			iMost = iMiddle;
+		}
+		else
+		{
+			iLeast = iMiddle + 1;
+		}
+	}
+	return iLeast + psFoot->iTurns;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Of being driven from one place to park to another, by somebody who's at one game cell of the streets and going to another: as many ticks
 // on foot as would be no worse.  INT32_MAX if there's no way.
 //

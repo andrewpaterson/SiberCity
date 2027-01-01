@@ -45,6 +45,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_CHASE		(14 * 60 * TICKS_IN_MINUTE)
 #define TEST_CALLS_FAR			100			//Game cells from the officer to whoever's wanted, at least.
 #define TEST_CALLS_BY_CAR		40			//And that their car is from them.
+#define TEST_CALLS_STRETCHER	240			//Game cells that a stretcher is pushed at most,
+#define TEST_CALLS_HURT_EVERY	20			//for one person in so many,
+#define TEST_CALLS_NEARLY		10			//and how much farther than the nearest place an ambulance may stop, for the sake of one at the kerb.
 #define TEST_CALLS_CHASES		4			//In one town, as those who are caught fill its cells,
 #define TEST_CALLS_TOWNS		4			//and at most in so many, until one's brought back by car.
 #define TEST_CALLS_BACK			100			//Ticks of that.
@@ -724,6 +727,90 @@ static void TestKeptKerbs(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far it is to walk from the nearest place that an ambulance can get to and back from, in the road too.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLeastWalk(CCityBehaviour* pcPeople, uint16 uiAmbulance, SInt32Vec2 sTo)
+{
+	COwnedVehicles*	pcVehicles;
+	CDriveWays*		pcWays;
+	SOwnedVehicle*	psAmbulance;
+	uint16			ui;
+	int32			iWalk;
+	int32			iLeast;
+
+	pcVehicles = pcPeople->GetVehicles();
+	pcWays = pcPeople->GetDrives()->GetWays();
+	psAmbulance = pcVehicles->Get(uiAmbulance);
+	iLeast = TEST_CALLS_STRETCHER + 1;
+	for (ui = 0; ui < pcVehicles->NumPlaces(); ui++)
+	{
+		if (!pcWays->IsReached(ui) || (!pcVehicles->IsFreeForKind(ui, VK_Ambulance) && !pcVehicles->IsFree(ui, PARKING_IN_ROAD)))
+		{
+			continue;
+		}
+		iWalk = pcWays->GetFeet()->GetWalk(ui, sTo, iLeast - 1);
+		if ((iWalk < iLeast) && (pcWays->GetRoutes()->GetTicks(psAmbulance->uiPlace, ui) != INT32_MAX) && (pcWays->GetRoutes()->GetTicks(ui, psAmbulance->uiOwnPlace) != INT32_MAX))
+		{
+			iLeast = iWalk;
+		}
+	}
+	return iLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An ambulance stops about as near as it can to somebody who's hurt, wherever they live: in the road if the places to park are farther off.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNearHurt(CCityBehaviour* pcPeople)
+{
+	COwnedVehicles*	pcVehicles;
+	CDriveWays*		pcWays;
+	SInt32Vec2		sTo;
+	uint16			uiAmbulance;
+	uint16			uiPlace;
+	uint16			uiWho;
+	int32			iLeast;
+	int32			iAsked;
+	int32			iInRoad;
+	int32			iFarther;
+
+	pcVehicles = pcPeople->GetVehicles();
+	pcWays = pcPeople->GetDrives()->GetWays();
+	for (uiAmbulance = 0; (uiAmbulance < pcVehicles->NumVehicles()) && ((pcVehicles->Get(uiAmbulance)->uiKind != VK_Ambulance) || (pcVehicles->Get(uiAmbulance)->uiOwnPlace == BEHAVIOUR_NONE)); uiAmbulance++)
+	{
+	}
+	AssertTrue(uiAmbulance < pcVehicles->NumVehicles());
+	iAsked = 0;
+	iInRoad = 0;
+	iFarther = 0;
+	for (uiWho = 0; (uiAmbulance < pcVehicles->NumVehicles()) && (uiWho < pcPeople->NumWhos()); uiWho += TEST_CALLS_HURT_EVERY)
+	{
+		if (!pcPeople->HasHome(uiWho))
+		{
+			continue;
+		}
+		sTo = pcPeople->GetHomeCell(uiWho);
+		iLeast = GetLeastWalk(pcPeople, uiAmbulance, sTo);
+		uiPlace = pcPeople->GetDrives()->FindPlaceForHurt(uiAmbulance, sTo, TEST_CALLS_STRETCHER);
+		if ((iLeast > TEST_CALLS_STRETCHER) || (uiPlace == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		iAsked++;
+		iInRoad += IsPlaceInRoad(pcPeople->GetParts()->pcCity, uiPlace) ? 1 : 0;
+		iFarther += (pcWays->GetFeet()->GetWalk(uiPlace, sTo, TEST_CALLS_STRETCHER) > iLeast + TEST_CALLS_NEARLY) ? 1 : 0;
+	}
+	AssertTrue(iAsked > 20);
+	AssertTrue(iInRoad > 0);
+	AssertTrue(iFarther * 10 <= iAsked);		//Now and then the nearest can't be got to, or back from.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An officer who's out on their round with their car near them, and isn't in it.  BEHAVIOUR_NONE if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -963,6 +1050,7 @@ static void TestPoliceCar(CCity* pcCity)
 	{
 		pSimulation = OPMalloc<CCitySimulation>(pcCity, (uint16)((6 + iTown * 2) * 60), (size)TEST_CALLS_PEOPLE, (size)TEST_CALLS_OTHERS);
 		TestKeptKerbs(pSimulation->GetBehaviour());
+		TestNearHurt(pSimulation->GetBehaviour());
 		for (i = 0; (i < TEST_CALLS_CHASES) && (sSeen.iBack <= TEST_CALLS_BACK); i++)
 		{
 			if (!ChaseByCar(pSimulation, &sSeen))

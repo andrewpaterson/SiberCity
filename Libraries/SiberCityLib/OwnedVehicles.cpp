@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
+#define WALK_ROUND			24		//Game cells farther than it's looked for that a place may be on foot.
 #define KEPT_FARTHER		6		//Game cells that a place kept for whoever comes to help may be past another, and still be the one they take.
 
 
@@ -421,8 +422,38 @@ uint16 COwnedVehicles::FindPlaceOfKind(uint8 uiKind, SInt32Vec2 sNear, int32 iFa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same for one vehicle, whose own place is the one if it's on its way back and has any.  An ambulance or a police car stops where that's
-// kept for them if it can.
+// The free one of a sort that's the least to walk from, of those within iFar game cells that can be driven to, or BEHAVIOUR_NONE.  piWalk has how far that is,
+// and only one that's nearer than what it has to begin with will do.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindLeastWalk(SInt32Vec2 sNear, int32 iFar, uint8 uiFor, int32* piWalk)
+{
+	uint16	uiBest;
+	uint16	ui;
+	int32	iWalk;
+
+	uiBest = BEHAVIOUR_NONE;
+	for (ui = 0; (ui < mauiParked.NumElements()) && (mpcDriveWays != NULL); ui++)
+	{
+		if ((GetAway(ui, sNear) > iFar) || !IsFree(ui, uiFor) || !mpcDriveWays->IsReached(ui))
+		{
+			continue;
+		}
+		iWalk = mpcDriveWays->GetFeet()->GetWalk(ui, sNear, *piWalk - 1);
+		if (iWalk < *piWalk)
+		{
+			*piWalk = iWalk;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where there's the least to walk for one vehicle, whose own place is the one if it's on its way back and has any.  An ambulance or a police car stops where that's
+// kept for them if it can.  If they're all a long way round to walk, it's the nearest.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack)
@@ -430,16 +461,27 @@ uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iF
 	uint16	uiOwn;
 	uint16	uiKept;
 	uint16	uiAny;
+	uint8	uiKind;
+	int32	iKept;
+	int32	iAny;
 
 	uiOwn = masVehicles.Get(uiVehicle)->uiOwnPlace;
 	if (bBack && (uiOwn != BEHAVIOUR_NONE) && (*mauiParked.Get(uiOwn) == BEHAVIOUR_NONE))
 	{
 		return uiOwn;
 	}
-	uiKept = HasBeacons(masVehicles.Get(uiVehicle)->uiKind) ? FindPlace(sNear, iFar, PARKING_FOR_HELP) : (uint16)BEHAVIOUR_NONE;
-	uiKept = ((masVehicles.Get(uiVehicle)->uiKind == VK_Scooter) && !bBack) ? FindPlace(sNear, iFar, PARKING_FOR_CALLS) : uiKept;
-	uiAny = FindPlaceOfKind(masVehicles.Get(uiVehicle)->uiKind, sNear, iFar);
-	return ((uiKept != BEHAVIOUR_NONE) && ((uiAny == BEHAVIOUR_NONE) || (GetAway(uiKept, sNear) <= GetAway(uiAny, sNear) + KEPT_FARTHER))) ? uiKept : uiAny;
+	uiKind = masVehicles.Get(uiVehicle)->uiKind;
+	iKept = iFar + WALK_ROUND;
+	iAny = iKept;
+	uiKept = HasBeacons(uiKind) ? FindLeastWalk(sNear, iFar, PARKING_FOR_HELP, &iKept) : (uint16)BEHAVIOUR_NONE;
+	uiKept = ((uiKind == VK_Scooter) && !bBack) ? FindLeastWalk(sNear, iFar, PARKING_FOR_CALLS, &iKept) : uiKept;
+	uiAny = (uiKind == VK_Scooter) ? FindLeastWalk(sNear, iFar, VK_Scooter, &iAny) : (uint16)BEHAVIOUR_NONE;
+	uiAny = (uiAny == BEHAVIOUR_NONE) ? FindLeastWalk(sNear, iFar, PARKING_FOR_ANY, &iAny) : uiAny;
+	if ((uiKept == BEHAVIOUR_NONE) && (uiAny == BEHAVIOUR_NONE))
+	{
+		return FindPlaceOfKind(uiKind, sNear, iFar);
+	}
+	return ((uiKept != BEHAVIOUR_NONE) && ((uiAny == BEHAVIOUR_NONE) || (iKept <= iAny + KEPT_FARTHER))) ? uiKept : uiAny;
 }
 
 

@@ -45,6 +45,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_BASE			15			//From where it belongs, that they're going there.
 #define DRIVE_OWN_PLACE		30			//And whoever has brought somebody there leaves it in its own place, if that's no farther than this.
 #define DRIVE_HELP_FAR		36			//From whoever's ill, that an ambulance is parked at most.
+#define DRIVE_HELP_WALKS	4			//Times that an ambulance's walk counts, against the drive: there and back, and slower with the stretcher.
+#define DRIVE_HELP_PARKS	4			//Game cells farther on foot that it's parked at a kerb sooner than it stops in the road.
 #define DRIVE_HELD_LONGER	150			//Out of 100 of how long whoever's held would walk, that they're still driven in.
 #define DRIVE_WITH_CHILD	200			//Out of 100 of how long it takes any other way, that it counts as with a small child.
 #define DRIVE_WITH_OTHERS	200			//And with those they drive to work or home.
@@ -501,6 +503,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	uint16	uiStolenTo;
 	uint16	uiHalt;
 	int32	iFar;
+	bool	bToSomebody;
 
 	if (mpcPeople->GetStolenCars()->GetCarTakenBy(uiWho) == uiVehicle)
 	{
@@ -514,7 +517,8 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	}
 	if (mpcPeople->GetGivenLifts()->IsCalledOut(uiVehicle, uiWho))
 	{
-		uiSoonest = FindSoonestPlace(uiVehicle, sTo, DRIVE_HELP_FAR, WALK_CELL_TICKS, URGENT_PACE);
+		bToSomebody = (mpcVehicles->Get(uiVehicle)->uiKind == VK_Ambulance) && !IsByOwnPlace(uiVehicle, uiWho, sTo);		//And not back to the hospital.
+		uiSoonest = FindSoonestPlace(uiVehicle, sTo, DRIVE_HELP_FAR, WALK_CELL_TICKS * (bToSomebody ? DRIVE_HELP_WALKS : 1), URGENT_PACE, bToSomebody);
 		if (uiSoonest != BEHAVIOUR_NONE)
 		{
 			return uiSoonest;
@@ -544,21 +548,26 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where an ambulance stops for somebody who's badly hurt or has died: a place to park near them, or else as near as it gets in the road, or else
-// anywhere that a stretcher can be pushed to.  BEHAVIOUR_NONE if there's nowhere that it gets to and back from.
+// Where an ambulance stops for somebody who's badly hurt or has died: where there's the least to walk from, in a place to park or in the road, and sooner
+// in the first if they're about as near.  Or else anywhere that a stretcher can be pushed to.  BEHAVIOUR_NONE if there's nowhere that it gets to and back from.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityDrives::FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 {
 	uint16	auiTo[3];
+	int32	iParked;
+	int32	iInRoad;
 	int32	i;
 
-	auiTo[0] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_HELP_FAR, false);
-	auiTo[1] = mpcVehicles->FindPlace(sTo, DRIVE_PARK_FETCHED, PARKING_IN_ROAD);
-	auiTo[2] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FETCHED, false);
+	iInRoad = iWalk + 1;
+	auiTo[0] = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FETCHED, false);
+	auiTo[1] = mpcVehicles->FindLeastWalk(sTo, DRIVE_PARK_FETCHED, PARKING_IN_ROAD, &iInRoad);
+	iParked = ((auiTo[0] != BEHAVIOUR_NONE) && mpcWays->IsReached(auiTo[0])) ? mpcWays->GetFeet()->GetWalk(auiTo[0], sTo, iWalk) : INT32_MAX;
+	auiTo[2] = (iParked != INT32_MAX) ? auiTo[0] : (uint16)BEHAVIOUR_NONE;
+	auiTo[0] = ((iParked != INT32_MAX) && (iParked <= iInRoad + DRIVE_HELP_PARKS)) ? auiTo[0] : (uint16)BEHAVIOUR_NONE;
 	for (i = 0; i < 3; i++)
 	{
-		if ((auiTo[i] != BEHAVIOUR_NONE) && ((i > 0) ? mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(auiTo[i])->sCell, sTo, iWalk) : mpcWays->GetFeet()->IsWalkShort(auiTo[i], sTo)) && IsWayThereAndBack(uiVehicle, auiTo[i]))
+		if ((auiTo[i] != BEHAVIOUR_NONE) && IsWayThereAndBack(uiVehicle, auiTo[i]))
 		{
 			return auiTo[i];
 		}
@@ -617,7 +626,7 @@ uint16 CCityDrives::FindPlaceForWork(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFa
 {
 	uint16	uiSoonest;
 
-	uiSoonest = FindSoonestPlace(uiVehicle, sTo, DRIVE_PARK_FAR, WALK_CELL_TICKS * 2, 100);
+	uiSoonest = FindSoonestPlace(uiVehicle, sTo, DRIVE_PARK_FAR, WALK_CELL_TICKS * 2, 100, false);
 	return ((uiSoonest != BEHAVIOUR_NONE) && (uiSoonest != mpcVehicles->Get(uiVehicle)->uiPlace)) ? uiSoonest : mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, false);
 }
 
@@ -626,10 +635,10 @@ uint16 CCityDrives::FindPlaceForWork(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFa
 //
 // Whichever place whoever drives would be with somebody from the soonest, and back at it: the nearest is often on the side of a street that's only come
 // to by going round all the blocks there.  No farther than iFar, with iWalk ticks for each game cell on foot, there and back, at iPace out of 100 of how
-// fast others drive.  BEHAVIOUR_NONE if there's none.
+// fast others drive.  It may stop in the road if bInRoad.  BEHAVIOUR_NONE if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityDrives::FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar, int32 iWalk, int32 iPace)
+uint16 CCityDrives::FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFar, int32 iWalk, int32 iPace, bool bInRoad)
 {
 	uint16	uiFrom;
 	uint16	uiBest;
@@ -646,7 +655,7 @@ uint16 CCityDrives::FindSoonestPlace(uint16 uiVehicle, SInt32Vec2 sTo, int32 iFa
 	for (ui = 0; ui < mpcVehicles->NumPlaces(); ui++)
 	{
 		bOwn = ui == mpcVehicles->Get(uiVehicle)->uiOwnPlace;
-		if ((mpcVehicles->GetAway(ui, sTo) > iFar) || !mpcWays->IsReached(ui) || (bOwn ? ((ui != uiFrom) && (mpcVehicles->GetParked(ui) != BEHAVIOUR_NONE)) : !mpcVehicles->IsFreeForKind(ui, mpcVehicles->Get(uiVehicle)->uiKind)))
+		if ((mpcVehicles->GetAway(ui, sTo) > iFar) || !mpcWays->IsReached(ui) || (bOwn ? ((ui != uiFrom) && (mpcVehicles->GetParked(ui) != BEHAVIOUR_NONE)) : !(mpcVehicles->IsFreeForKind(ui, mpcVehicles->Get(uiVehicle)->uiKind) || (bInRoad && mpcVehicles->IsFree(ui, PARKING_IN_ROAD)))))
 		{
 			continue;
 		}

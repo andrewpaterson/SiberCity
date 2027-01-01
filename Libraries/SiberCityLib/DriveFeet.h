@@ -56,6 +56,7 @@ public:
 	SInt32Vec3	GetVehicleAt(uint16 uiPlace);
 
 	bool		IsWalkShort(uint16 uiPlace, SInt32Vec2 sTo);
+	int32		GetWalk(uint16 uiPlace, SInt32Vec2 sTo, int32 iMost);
 	int32		GetTrouble(uint16 uiFrom, uint16 uiTo, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:

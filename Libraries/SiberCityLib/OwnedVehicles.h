@@ -112,6 +112,7 @@ public:
 	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar, uint8 uiFor = PARKING_FOR_ANY);
 	uint16			FindPlaceOfKind(uint8 uiKind, SInt32Vec2 sNear, int32 iFar);
 	uint16			FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack);
+	uint16			FindLeastWalk(SInt32Vec2 sNear, int32 iFar, uint8 uiFor, int32* piWalk);
 
 	void			Keep(uint16 uiPlace, uint16 uiVehicle);
 	void			Release(uint16 uiPlace);
