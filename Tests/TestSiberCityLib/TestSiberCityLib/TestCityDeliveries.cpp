@@ -24,6 +24,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/DriveWays.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/WorkTables.h"
@@ -47,6 +49,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_ROUNDS_DAYS	3								//At most, until something has been brought to a shop with a shelf.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
 #define TEST_PATROLS_PEOPLE	1500							//So few that officers are seldom called to anything.
+#define TEST_LEFT_FROM		(5 * 60 + 5)					//What nobody drives is taken out of the road on the hour.
+#define TEST_LEFT_IN_ROAD	5								//Vans and trucks.
+#define TEST_LEFT_TICKS		600								//Until the traffic knows of them all, at most: something may be just there.
 #define TEST_ROUNDS_AWAY	60								//Game cells from where it belongs.
 
 
@@ -572,6 +577,85 @@ static void TestPatrols(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A van that's in the road without having come there by driving, as in a city that has just been loaded, stands in the way of the traffic's vehicles like
+// one that has.  Nothing touches it, and it isn't there any more once it's gone.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLeftInRoad(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	COwnedVehicles*			pcVehicles;
+	CTrafficTrips*			pcTrips;
+	uint16					auiPlaces[TEST_LEFT_IN_ROAD];
+	uint16					auiVans[TEST_LEFT_IN_ROAD];
+	uint16					ui;
+	uint16					uiPlace;
+	int32					iVans;
+	int32					iStanding;
+	int32					iTouching;
+	int32					iTick;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, TEST_LEFT_FROM, (size)TEST_PATROLS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
+	pcTrips = pSimulation->GetTraffic()->GetTrips();
+	iVans = 0;
+	uiPlace = (uint16)pcVehicles->NumOffRoads();
+	for (ui = 0; (ui < pcVehicles->NumVehicles()) && (iVans < TEST_LEFT_IN_ROAD); ui++)
+	{
+		if (((pcVehicles->Get(ui)->uiKind != VK_Van) && (pcVehicles->Get(ui)->uiKind != VK_Truck)) || (pSimulation->GetBehaviour()->GetDrives()->GetState(ui) != DR_None))
+		{
+			continue;
+		}
+		for (; (uiPlace < pcVehicles->NumPlaces()) && ((pcVehicles->GetParked(uiPlace) != BEHAVIOUR_NONE) || !pcTrips->GetDriveWays()->IsReached(uiPlace) || pcVehicles->IsAnyInRoadBy(uiPlace)); uiPlace++)
+		{
+		}
+		if (uiPlace < pcVehicles->NumPlaces())
+		{
+			pcVehicles->MoveTo(ui, uiPlace);
+			auiPlaces[iVans] = uiPlace;
+			auiVans[iVans] = ui;
+			iVans++;
+		}
+	}
+	AssertInt(TEST_LEFT_IN_ROAD, iVans);
+	iStanding = 0;
+	iTouching = 0;
+	for (iTick = 0; (iTick < TEST_LEFT_TICKS) && (iStanding < iVans); iTick++)
+	{
+		pSimulation->Tick();
+		iStanding = 0;
+		for (i = 0; i < iVans; i++)
+		{
+			iStanding += pcTrips->IsStandingIn(auiPlaces[i]) ? 1 : 0;
+		}
+	}
+	AssertInt(iVans, iStanding);
+	for (iTick = 0; iTick < TEST_LEFT_TICKS; iTick++)
+	{
+		pSimulation->Tick();
+		iTouching += CountTouching(pSimulation->GetTraffic());
+	}
+	AssertInt(0, iTouching);
+	for (i = 0; i < iVans; i++)
+	{
+		if (pcVehicles->Get(auiVans[i])->uiPlace == auiPlaces[i])
+		{
+			pcTrips->TakeAway(auiPlaces[i]);
+			pcVehicles->MoveTo(auiVans[i], pcVehicles->Get(auiVans[i])->uiOwnPlace);
+		}
+	}
+	TickMinutes(&pSimulation, 1);
+	for (i = 0; i < iVans; i++)
+	{
+		AssertFalse(pcTrips->IsStandingIn(auiPlaces[i]));
+	}
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever has no post any more while they're out on their round is done with it when they get to where they were going.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -638,6 +722,7 @@ void TestCityDeliveries(void)
 	TestDayOfRounds(&pSimulation);
 	pSimulation = NULL;
 	TestPatrols(&cCity);
+	TestLeftInRoad(&cCity);
 	TestLostOnRound(&cCity);
 	cCity.Kill();
 

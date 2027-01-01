@@ -122,17 +122,21 @@ bool CTrafficUrgent::GoesRound(SCityVehicle* psVehicle, SCityVehicle* psOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's beside one that stands in the road, or is about to be.
+// Whether it's beside one that stands in the road, or is about to be.  Whoever follows it round that close behind is between them in the line already.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CTrafficUrgent::IsByStanding(SCityVehicle* psVehicle)
 {
 	SCityVehicle*	psOther;
+	uint16			uiOther;
 
-	psOther = (psVehicle->uiBehind != CITY_NONE) ? mpcTraffic->GetVehicle(psVehicle->uiBehind) : NULL;
-	if ((psOther != NULL) && mpcTraffic->GetTrips()->IsStanding(psOther) && !psVehicle->bCrossing && (psVehicle->iAlong - psOther->iAlong < (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[psOther->uiKind].iLength) / 2))
+	for (uiOther = psVehicle->uiBehind; !psVehicle->bCrossing && (uiOther != CITY_NONE) && (psVehicle->iAlong - mpcTraffic->GetVehicle(uiOther)->iAlong < GET_BY_BEHIND); uiOther = mpcTraffic->GetVehicle(uiOther)->uiBehind)
 	{
-		return true;
+		psOther = mpcTraffic->GetVehicle(uiOther);
+		if (mpcTraffic->GetTrips()->IsStanding(psOther) && (psVehicle->iAlong - psOther->iAlong < (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[psOther->uiKind].iLength) / 2))
+		{
+			return true;
+		}
 	}
 	psOther = (psVehicle->uiAhead != CITY_NONE) ? mpcTraffic->GetVehicle(psVehicle->uiAhead) : NULL;
 	return (psOther != NULL) && (psOther->iAlong - psVehicle->iAlong < GET_BY_FROM) && GoesRound(psVehicle, psOther);

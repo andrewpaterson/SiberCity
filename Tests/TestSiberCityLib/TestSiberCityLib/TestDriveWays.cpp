@@ -595,9 +595,9 @@ static void TestTrips(CCity* pcCity)
 		for (ui = uiFirst; ui < pcTraffic->NumVehicles(); ui++)
 		{
 			psVehicle = pcTraffic->GetVehicle(ui);
-			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < uiPlaces); uiPlace++)
+			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < pcOwned->NumOffRoads()); uiPlace++)		//What's in the road is a vehicle of the traffic's.
 			{
-				if ((*aiHeld.Get(uiPlace) == 1) && !pcTraffic->GetTrips()->IsStandingIn((uint16)uiPlace))		//Those are vehicles of the traffic's.
+				if (*aiHeld.Get(uiPlace) == 1)
 				{
 					InitParked(&sParked, pcCity, uiPlace);
 					if (GetWalkFar(sParked.sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL)

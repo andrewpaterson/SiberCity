@@ -162,6 +162,7 @@ protected:
 	bool		IsWaiting(uint16 uiVehicle);
 	int32		GetWaitMost(uint16 uiVehicle);
 	void		SetOff(uint16 uiVehicle);
+	void		StandInRoads(void);
 	void		End(uint16 uiVehicle);
 };
 

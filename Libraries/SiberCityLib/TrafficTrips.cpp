@@ -207,9 +207,7 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 	{
 		return SetOffInRoad(uiColour, uiFrom, uiTo, uiDriver);
 	}
-	for (ui = 0; (ui < masTrips.NumElements()) && (masTrips.Get(ui)->uiState != TS_None); ui++)
-	{
-	}
+	ui = FindUnused();
 	if ((ui == masTrips.NumElements()) || (uiFrom == uiTo) || !mcDriveWays.IsReached(uiFrom) || !mcDriveWays.IsReached(uiTo))
 	{
 		return CITY_NONE;
@@ -240,6 +238,29 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 		mcDriveWays.FindWayOut(uiFrom, &psTrip->sWay);
 	}
 
+	MakeReady(psVehicle, uiKind, uiColour, uiDriver);
+	psVehicle->bOffRoad = true;
+	mpcTraffic->SetPlace(psVehicle);
+	return mpcTraffic->GetIndex(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A trip that nothing's on, or masTrips.NumElements().  Its vehicle stands nowhere yet, and is to be of a kind.
+//
+//////////////////////////////////////////////////////////////////////////
+size CTrafficTrips::FindUnused(void)
+{
+	size	ui;
+
+	for (ui = 0; (ui < masTrips.NumElements()) && (masTrips.Get(ui)->uiState != TS_None); ui++)
+	{
+	}
+	return ui;
+}
+void CTrafficTrips::MakeReady(SCityVehicle* psVehicle, uint8 uiKind, uint8 uiColour, uint16 uiDriver)
+{
 	psVehicle->uiKind = uiKind;
 	SetPace(psVehicle, uiColour, uiDriver);
 	psVehicle->iSpeed = 0;
@@ -253,9 +274,59 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 	psVehicle->uiLetBefore = 0;
 	psVehicle->uiLane = CITY_NONE;
 	psVehicle->uiLeaving = CITY_NONE;
-	psVehicle->bOffRoad = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something's in a place in the road that the traffic doesn't know of, as its city was loaded or has just begun: the others go round it from now on.
+// False if there's no room there yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::StandInRoad(uint8 uiKind, uint8 uiColour, uint16 uiPlace)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	SDriveEnd*		psEnd;
+	size			ui;
+
+	ui = FindUnused();
+	psEnd = mcDriveWays.GetEnd(uiPlace);
+	if ((ui == masTrips.NumElements()) || !psEnd->bInRoad || !mcDriveWays.IsReached(uiPlace))
+	{
+		return false;
+	}
+	psVehicle = GetDriven(ui);
+	MakeReady(psVehicle, uiKind, uiColour, CITY_NONE);
+	if (!mpcTraffic->CanMoveOver(psVehicle, psEnd->uiLane, psEnd->iAlong))
+	{
+		return false;
+	}
+	psTrip = masTrips.Get(ui);
+	memset(psTrip, 0, sizeof(SCityTrip));
+	psTrip->uiFrom = uiPlace;
+	psTrip->uiTo = uiPlace;
+	psTrip->auiLanes[0] = psEnd->uiLane;
+	psTrip->auiLanes[1] = CITY_NONE;
+	psTrip->uiState = TS_Standing;
+	psVehicle->bOffRoad = false;
+	mpcTraffic->InsertVehicle(psVehicle, psEnd->uiLane, psEnd->iAlong);
+	StandAside(psVehicle, psEnd);
 	mpcTraffic->SetPlace(psVehicle);
-	return mpcTraffic->GetIndex(psVehicle);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It stands as far over as others need to go by.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTrafficTrips::StandAside(SCityVehicle* psVehicle, SDriveEnd* psEnd)
+{
+	psVehicle->iAside = Greater(psEnd->iAside, mpcTraffic->GetUrgent()->GetAsideToMakeWay(mpcNetwork->GetLane(psVehicle->uiLane)));
+	psVehicle->bMakesWay = true;
+	psVehicle->iSpeed = 0;
 }
 
 
@@ -895,9 +966,7 @@ void CTrafficTrips::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 		psVehicle->iAside = Greater(psVehicle->iAside, psEnd->iAside - Greater(iFar, 0) * 2 / 3);
 		if ((iFar <= 0) && psEnd->bInRoad)
 		{
-			psVehicle->iAside = Greater(psEnd->iAside, mpcTraffic->GetUrgent()->GetAsideToMakeWay(mpcNetwork->GetLane(psVehicle->uiLane)));
-			psVehicle->bMakesWay = true;
-			psVehicle->iSpeed = 0;
+			StandAside(psVehicle, psEnd);
 			psTrip->uiState = TS_Standing;
 		}
 		else if (iFar <= 0)

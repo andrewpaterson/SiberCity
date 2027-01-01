@@ -53,6 +53,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CALLS_BACK			100			//Ticks of that.
 #define TEST_CALLS_BESIDE		48			//Scooters that wait at a junction as something comes up behind them that has its lights on,
 #define TEST_CALLS_BESIDE_TICKS	8000		//At most, until both are there.
+#define TEST_CALLS_BY_IT		8			//Quarters of a game cell from the one that stands, that something's going round it already,
+#define TEST_CALLS_ROUND		515			//and so far beside it, from the middle of one to the middle of the other.
 #define TEST_CALLS_BETWEEN		24			//Times that something goes round one that stands in the road, with another before it and an ambulance behind it.
 
 
@@ -548,9 +550,10 @@ static uint16 FindByKerb(CDriveWays* pcWays, uint16 uiFrom, uint16 uiPlaces, uin
 //
 // A scooter is before a car that goes round an ambulance that stands in the road, and another ambulance comes up behind the car with its
 // lights on.  The scooter doesn't wait for that one to go by, as it can't until the car has gone on, and that can't until the scooter has.
+// Nor does a truck come back to the middle of its lane too soon when a scooter's close behind it, which is in front of the one that stands sooner.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestBetween(CCity* pcCity)
+static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBefore)
 {
 	CFootPaths		cPaths;
 	CTestTraffic	cTraffic;
@@ -568,10 +571,9 @@ static void TestBetween(CCity* pcCity)
 	int32			iTimes;
 	int32			iStuck;
 	int32			iThere;
+	int32			iTouching;
 	int32			iTick;
 	int32			i;
-	static uint8	auiKind[3] = { VK_Scooter, VK_Car, VK_Ambulance };
-	static int32	aiBefore[3] = { 3, -4, -8 };		//Game cells from the one that stands.
 
 	InitTestPaths(&cPaths, pcCity);
 	cTraffic.Init();
@@ -581,6 +583,7 @@ static void TestBetween(CCity* pcCity)
 	uiRandom = 5;
 	iTimes = 0;
 	iStuck = 0;
+	iTouching = 0;
 	for (uiRoad = 0; (uiRoad < uiPlaces) && (iTimes < TEST_CALLS_BETWEEN); uiRoad++)
 	{
 		if (!pcWays->IsReached(uiRoad) || !pcWays->GetEnd(uiRoad)->bInRoad)
@@ -616,14 +619,20 @@ static void TestBetween(CCity* pcCity)
 		for (i = 0; i < 3; i++)
 		{
 			auiTo[i] = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
-			auiTrip[i] = cTraffic.GetTrips()->SetOff(auiKind[i], (i == 2) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
+			auiTrip[i] = cTraffic.GetTrips()->SetOff(pauiKind[i], HasBeacons(pauiKind[i]) ? (uint8)BEACON_RED : (uint8)0, auiFrom[i], auiTo[i]);
 			AssertTrue(auiTrip[i] != CITY_NONE);
-			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + aiBefore[i] * TRAFFIC_CELL, 0);
+			cTraffic.PutInLane(auiTrip[i], psStands->iAlong + paiBefore[i] * TRAFFIC_CELL / 4, 0);
+			if (abs(paiBefore[i]) < TEST_CALLS_BY_IT)
+			{
+				cTraffic.GetVehicle(auiTrip[i])->iAside = psStands->iAside - TEST_CALLS_ROUND;
+				cTraffic.GetVehicle(auiTrip[i])->bMakesWay = true;
+			}
 		}
 		iThere = 0;
 		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && (iThere < 3); iTick++)
 		{
 			cTraffic.Tick();
+			iTouching += CountTouching(&cTraffic);
 			for (i = 0, iThere = 0; i < 3; i++)
 			{
 				iThere += cTraffic.GetTrips()->IsThere(auiTrip[i]) ? 1 : 0;
@@ -641,9 +650,10 @@ static void TestBetween(CCity* pcCity)
 		}
 		cTraffic.GetTrips()->TakeAway(uiRoad);
 	}
-	gcLogger.Info2(IntToString(iTimes), " times something was between two ambulances with a scooter before it, and ", IntToString(iStuck), " times none of them went on", NULL);
+	gcLogger.Info2(IntToString(iTimes), " times three went round one in the road, ", IntToString(iStuck), " times they didn't all get on, and ", IntToString(iTouching), " times two touched", NULL);
 	AssertInt(TEST_CALLS_BETWEEN, iTimes);
 	AssertInt(0, iStuck);
+	AssertInt(0, iTouching);
 	cTraffic.Kill();
 	cPaths.Kill();
 }
@@ -1074,6 +1084,10 @@ static void TestPoliceCar(CCity* pcCity)
 //////////////////////////////////////////////////////////////////////////
 void TestCityCalls(void)
 {
+	static const uint8	auiCall[3] = { VK_Scooter, VK_Car, VK_Ambulance };
+	static const int32	aiBeforeCall[3] = { 12, -16, -32 };		//Quarters of a game cell from the one that stands.
+	static const uint8	auiTruck[3] = { VK_Truck, VK_Scooter, VK_Truck };
+	static const int32	aiBeforeTruck[3] = { 4, -5, -16 };		//It had to stop beside that one.
 	CCity		cCity;
 
 	BeginTests();
@@ -1084,7 +1098,8 @@ void TestCityCalls(void)
 	TestLightsOn(&cCity);
 	TestBesideScooters(&cCity);
 	TestStandingInRoad(&cCity);
-	TestBetween(&cCity);
+	TestBetween(&cCity, auiCall, aiBeforeCall);
+	TestBetween(&cCity, auiTruck, aiBeforeTruck);
 	TestLeftInRoad(&cCity);
 	TestPoliceCar(&cCity);
 	cCity.Kill();

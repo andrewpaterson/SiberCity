@@ -55,6 +55,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_WAIT_MOST		400			//Ticks for those who are coming along,
 #define DRIVE_WAIT_CHILD	900			//for a small child, who may have to get dressed first,
 #define DRIVE_WAIT_OTHERS	1800		//for whoever they drive to work, who may live some way off, or the second one on a rubbish truck,
+#define DRIVE_STAND_TICKS	16			//That something may be in the road without the traffic knowing of it.
 #define DRIVE_GIVE_UP		1200		//and for there to be room on the roads.
 
 
@@ -1009,6 +1010,30 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's in the road and hasn't come there by driving, as the city was loaded or has just begun, stands in the others' way too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::StandInRoads(void)
+{
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+	uint16			uiVehicle;
+
+	for (ui = mpcVehicles->NumOffRoads(); ui < mpcVehicles->NumPlaces(); ui++)
+	{
+		uiVehicle = mpcVehicles->GetParked(ui);
+		if ((uiVehicle == BEHAVIOUR_NONE) || (mpcVehicles->Get(uiVehicle)->uiPlace != ui) || mpcVehicles->IsDriven(uiVehicle) || mpcTraffic->GetTrips()->IsStandingIn((uint16)ui))
+		{
+			continue;
+		}
+		psVehicle = mpcVehicles->Get(uiVehicle);
+		mpcTraffic->GetTrips()->StandInRoad(psVehicle->uiKind, psVehicle->uiColour, (uint16)ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Before those who walk have theirs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1019,6 +1044,10 @@ void CCityDrives::Tick(void)
 	size		ui;
 
 	mcDoors.Tick();
+	if ((mpcTraffic != NULL) && (mpcPeople->GetTicks() % DRIVE_STAND_TICKS == 0))
+	{
+		StandInRoads();
+	}
 	for (ui = mauiTaken.NumElements(); ui > 0; ui--)
 	{
 		uiVehicle = *mauiTaken.Get(ui - 1);
