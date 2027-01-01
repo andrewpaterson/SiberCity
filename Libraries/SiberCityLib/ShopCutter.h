@@ -67,6 +67,9 @@ protected:
 	const SShopKind*	PickStack(void);
 	const SShopKind*	PickArch(int32 iCells, int32 iDeep, int32 iStair);
 	void				CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
+	void				CutOffices(uint16 uiVault, uint16 uiFront, uint16 uiHome);
+	bool				CutOffice(uint16 uiVault, uint16 uiFront, uint16 uiHome, ERoomKind eKind, int32 iLeft);
+	int32				GetFromEnd(ECitySide eSide, int32 x, int32 y);
 	void				PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome);
 	int32				GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
 	int32				LimitFront(const SShopKind* psKind, int32 iFront, int32 iDeep, int32 iCells);

@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 6; the tests' cities are chosen again once stage 5 is built, as its rooms change them too, and then stages 4 and 5 land together
+Next: the tests' cities are chosen again, as stages 4 and 5 changed the rooms, and then both stages land together; after that stage 6 (39)
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -98,6 +98,7 @@ None is open.  Answered on 1 January 2027:
 - **8 Card room [new]:** pool (the table exists, but nobody can play), pinball and game cabinets, then dominoes, dice or roulette, and mechanical one-armed bandits. Also low lamps, floor neon, a jukebox, a fish tank and wall pictures.
   - Built 2027-01-01: one-armed bandits, a roulette table, pool and pinball are played, for a stake where it is gambling, and card rooms are bigger (42% of a bar, was 32%). Pool and pinball are in bars too, and friends meet for a game of pool. Players hold a cue and pull the bandit's arm. On the walls are a neon heart and spade, a picture of a racehorse and, in bars, a dart board; some rooms have a jukebox, a fish tank and a neon sign on the floor. Left out: dominoes and dice, as roulette is there, and lamps over the tables, as a room is seen with no ceiling to hang them from. A picture is in ~/tmp/sibercity-faults2/card-room.png.
 - **6 Bank [new]:** a loan desk, clerks behind the counter, a manager's office, customers at the slip desks and benches, and a guard's cash round. The vault door goes in the vault's doorway, which is the hard part. Robberies must still work.
+  - Built 2027-01-01: each bank has a steel vault door in the vault's doorway, a manager's office (and one for clerks in a wide bank), tellers side by side, a rate board, and a loan desk with a chair on either side. People fill in a slip before they queue. The first of a household sees the loan officer once a week to pay off more of their home's loan, and those who rent and have saved up ask what they'd be lent. The guard carries bags of cash from the counters to the vault. In city 1 there are 27 banks with 30 loan desks (23 banks before), and about 14 loan visits in the day that was counted. Robberies still work. Two small faults went with it: the general manager and clerk were matched before the bank's own. Picture: ~/tmp/sibercity-faults2/bank.png
 
 ## Stage 6: things in use (one way to show a thing running, engaged or sold out, used by all)
 - **39 Washers and dryers [new]:** nothing is ever "running", and nobody can use a dryer. Add a running state, a drying step, turning drums, and a slight shake where the drum isn't seen.

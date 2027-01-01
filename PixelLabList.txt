@@ -51,6 +51,8 @@ Must be redrawn
 
 Only if the user wants it
 -------------------------
+- The bank's loan desk, rate board and vault door, and the card room's roulette table, one-armed bandit, neon heart and spade and
+  racehorse. All are drawn from their models and look right; a painting would give them wear. About 2 pictures for each.
 - People walking with their hands in their pockets, from the eight ways between the four sides. As they turn or go at a
   slant they're drawn with their arms down beside them (IsStrolling in PeoplePictures.cpp), which looks nearly the same.
   For the arms alone: 4 pictures for each kind of person, as the other four ways are those in a mirror.

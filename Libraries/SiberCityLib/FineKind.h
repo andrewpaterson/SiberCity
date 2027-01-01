@@ -357,6 +357,8 @@ enum EFineKind
 
 	FK_AlleyGutter,			//Down the middle of an alley.  A road's is FK_Gutter.
 
+	FK_VaultDoor,			//Where an FK_InsideDoor is for any other room.
+
 	FK_Max,
 };
 

@@ -511,6 +511,7 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 		break;
 	case PAT_Till:
 	case PAT_Locker:
+	case PAT_Slip:
 		uiShop = (uiOffer != ITEM_NONE) ? mpcPeople->GetOffers()->Get(uiOffer)->uiArea : (uint16)BEHAVIOUR_NONE;
 		break;
 	default:
@@ -532,7 +533,7 @@ bool CCityShops::FindIn(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	}
 	uiAt = (uiAt == PAT_Shop) ? (uint8)PAT_Till : uiAt;
 	uiSpot = mpcPeople->GetParts()->pcHomes->PickSpot(uiShop, uiAt, HashMix32(uiWho * LOCKERS_BY + (uint32)mpcPeople->GetDay() + ((uiAt == PAT_Goods) ? mpcPeople->GetSteps()->Get(uiWho)->uiStep * GOODS_BY : 0)));
-	if ((uiAt == PAT_Till) || (uiAt == PAT_Goods))
+	if ((uiAt == PAT_Till) || (uiAt == PAT_Goods) || (uiAt == PAT_Slip))
 	{
 		uiSpot = mpcPeople->GetSpots()->FindFree(uiWho, uiShop, uiAt, uiSpot);
 	}

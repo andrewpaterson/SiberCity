@@ -121,6 +121,7 @@ protected:
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
 	void			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
+	void			PutLoanDesk(void);
 	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong = 0);
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
@@ -161,6 +162,7 @@ protected:
 	void			PutBays(uint16 uiProp, int32 iMost);
 	int32			PutBayRow(uint16 uiProp, ECitySide eWayIn, int32 iWayIn, int32 iFar, int32 iMost, bool bPut);
 	void			KeepClear(SInt32Vec2 sOne, SInt32Vec2 sOther);
+	void			KeepVaultClear(void);
 	bool			IsKeptClear(int32 x, int32 y);
 	int32			GetBayWorth(uint16 uiProp, SInt32Vec2 sCorner);
 	void			FindQueuePlaces(uint16 uiProp);

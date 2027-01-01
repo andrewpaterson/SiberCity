@@ -272,7 +272,7 @@ struct SBuildingFeatures
 	uint8	uiYard;			//EYardKind.  A shack's roof's: how many game cells it's in from its low side.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
 	uint8	uiInside;		//A roof's corners where only the game cell across from it is lower, each after its side; or the sides with an inside wall, north and west, up BUILDING_WAY_SHIFT those of them with a way through, and BUILDING_CORNER.
-	uint8	uiInsideDoor;	//Those with a door in the way.
+	uint8	uiInsideDoor;	//Those with a door in the way, and BUILDING_VAULT_SHIFT up those of them that are a vault's.
 	uint8	uiFinish;		//EInsideFinish.
 	uint8	uiFloor;		//EInsideFloor.
 	uint8	uiBars;			//Those inside walls that are bars, with their doors, and BUILDING_CORNER if it is: a cell's.
@@ -281,6 +281,7 @@ struct SBuildingFeatures
 
 
 #define BUILDING_WAY_SHIFT	4
+#define BUILDING_VAULT_SHIFT	4
 #define BUILDING_CORNER		0x40	//With no inside wall of its own, but those of the game cells to its north and west meet at its corner.
 #define GATE_LEAF			5	//Fine cells that the leaf of a gate in a yard's fence is long.
 #define ROOF_TERRACE		1	//With a fence round it.

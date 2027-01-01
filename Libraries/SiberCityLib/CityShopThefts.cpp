@@ -184,7 +184,7 @@ uint16 CCityBehaviour::FindKeeper(SCrime* psCrime, bool* pbGuard)
 			continue;
 		}
 		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && ((psKind->uiOpens != SV_None) || (psKind->uiTask == PTA_Rounds)))
+		if ((psKind != NULL) && ((psKind->uiOpens != SV_None) || IsRoundsTask(psKind->uiTask)))
 		{
 			*pbGuard = psKind->uiOpens == SV_None;
 			uiFound = psPost->uiWho;

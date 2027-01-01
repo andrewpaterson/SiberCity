@@ -295,7 +295,7 @@ static void TestRoomPartsCorner(void)
 
 
 /** A half of a storey with a door from the room to the west of it, and its way in, if it has one, on eSide. **/
-static void MakeTestDoors(SFinePattern* psDest, EWallOpening eOpening, ECitySide eSide, bool bDoor, bool bUpper)
+static void MakeTestDoors(SFinePattern* psDest, EWallOpening eOpening, ECitySide eSide, bool bDoor, bool bUpper, bool bVault = false)
 {
 	SBuildingFeatures	sFeatures;
 
@@ -306,7 +306,7 @@ static void MakeTestDoors(SFinePattern* psDest, EWallOpening eOpening, ECitySide
 	sFeatures.uiOpening = (uint8)eOpening;
 	sFeatures.uiSide = (uint8)eSide;
 	sFeatures.uiInside = (1 << CS_West) | (1 << (CS_West + BUILDING_WAY_SHIFT));
-	sFeatures.uiInsideDoor = bDoor ? 1 << CS_West : 0;
+	sFeatures.uiInsideDoor = (uint8)((bDoor ? 1 << CS_West : 0) | (bVault ? 1 << (CS_West + BUILDING_VAULT_SHIFT) : 0));
 	sFeatures.uiFinish = IF_Tiles;
 	sFeatures.uiFloor = IL_Tile;
 	MakeBuildingPattern(&sFeatures, psDest);
@@ -361,6 +361,11 @@ static void TestRoomPartsDoors(void)
 		AssertInt(3, GetTop(&sPart, 4, 7));
 		AssertInt(FK_Door, sPart.auiKinds[GetFineIndex(4, 7, 0)]);
 	}
+
+	//A vault has a door of its own.
+	MakeTestDoors(&sRoom, WO_Door, CS_South, true, true, true);
+	AssertInt(FK_VaultDoor, sRoom.auiKinds[GetFineIndex(0, 4, 0)]);
+	AssertTrue(IsDoorKind(FK_VaultDoor) && IsSlidingDoorKind(FK_VaultDoor) && !IsStreetDoorKind(FK_VaultDoor));
 
 	//A lorry's door is one as well, but not a shop's window, nor a wall with neither.
 	MakeTestDoors(&sRoom, WO_Shutter, CS_East, false, true);

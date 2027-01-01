@@ -288,6 +288,37 @@ void CRoomFurnisher::KeepClear(SInt32Vec2 sOne, SInt32Vec2 sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Before the vault's door nothing stands, so that it's seen and the guard can get to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::KeepVaultClear(void)
+{
+	SCityRoom*	psRoom;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sNext;
+	uint16		uiNext;
+	int32		iSide;
+	int32		i;
+
+	psRoom = mcFloor.GetRoom();
+	for (i = 0; i < (int32)psRoom->uiWidth * psRoom->uiDepth; i++)
+	{
+		sCell.Init(psRoom->uiX + i % psRoom->uiWidth, psRoom->uiY + i / psRoom->uiWidth);
+		for (iSide = 0; (iSide < CS_Max) && mcFloor.IsInRoom(sCell.x, sCell.y); iSide++)
+		{
+			sNext = GetSideStep((ECitySide)iSide);
+			uiNext = (mpcRooms->GetWall(sCell.x, sCell.y, psRoom->uiStorey, (ECitySide)iSide) == ROOM_WALL_DOOR) ? mpcRooms->GetRoomAt(sCell.x + sNext.x, sCell.y + sNext.y, psRoom->uiStorey) : (uint16)CITY_NONE;
+			if ((uiNext != CITY_NONE) && (mpcRooms->GetRoom(uiNext)->uiKind == RK_Vault))
+			{
+				KeepClear(sCell, sCell);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -374,6 +405,8 @@ void CRoomFurnisher::FindQueuePlaces(uint16 uiProp)
 		for (iGap = WALK_BY; iGap <= QUEUE_FAR; iGap++)
 		{
 			sCorner = GetInFront(psCounter, sSize, iGap);
+			sCorner.x = (sSize.x == PATTERN_SIZE) ? (psCounter->sCorner.x & ~(PATTERN_SIZE - 1)) : sCorner.x;		//It's as long as a game cell, and is the counter's, whichever end of it that's at.
+			sCorner.y = (sSize.y == PATTERN_SIZE) ? (psCounter->sCorner.y & ~(PATTERN_SIZE - 1)) : sCorner.y;
 			AddPlace(sCorner, psCounter->uiTurn, -iGap - abs(iQueued) * QUEUE_FAR * 2);
 		}
 		iQueued++;

@@ -65,8 +65,8 @@ static void TestShopTables(void)
 			AssertTrue(GetServicePrice(uiTask, uiShop) < 100);
 		}
 	}
-	AssertInt(27, iDone);
-	AssertInt(9, iFree);	//Pawning, selling what's stolen, borrowing, hanging about, the bank, and what costs what the thing's worth: getting it back or buying it, and a car.
+	AssertInt(28, iDone);
+	AssertInt(10, iFree);	//Pawning, selling what's stolen, borrowing, hanging about, the bank and what it lends, and what costs what the thing's worth: getting it back or buying it, and a car.
 	for (uiService = 0; uiService < SV_Num; uiService++)
 	{
 		AssertTrue(abDone[uiService] || (uiService == SV_Food) || (uiService == SV_Laundry));
@@ -311,6 +311,14 @@ static void TestCashInBanks(CCity* pcCity)
 	uint16					uiHousehold;
 	int32					iTellers;
 	int32					iGuards;
+	int32					iLoans;
+	int32					iManagers;
+	int32					iCarried;
+	int32					iInVault;
+	int32					iSlips;
+	int32					iMinute;
+	uint16					uiRoom;
+	uint16					uiWho;
 	int32					iHalls;
 	int32					iVaults;
 	int32					iTaken;
@@ -325,24 +333,30 @@ static void TestCashInBanks(CCity* pcCity)
 		iVaults += (psRoom->uiKind == RK_Vault) ? 1 : 0;
 	}
 	AssertTrue(iHalls > 0);
-	AssertInt(iHalls, iVaults);
+	AssertTrue(iVaults > 0);
 
 	pSimulation = OPMalloc<CCitySimulation>(pcCity, 9 * 60, 1200, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHouseholds = pcPeople->GetHouseholds();
 	iTellers = 0;
 	iGuards = 0;
+	iLoans = 0;
+	iManagers = 0;
 	for (uiPost = 0; uiPost < pcPeople->GetWork()->Num(); uiPost++)
 	{
 		psKind = pcPeople->GetWorkOf(uiPost);
+		iManagers += ((psKind != NULL) && (psKind->uiRoom == RK_Manager) && (psKind->uiHome == HK_Shop)) ? 1 : 0;
 		if ((psKind != NULL) && (psKind->uiRoom == RK_Bank))
 		{
 			iTellers += (psKind->uiOpens == SV_Bank) ? 1 : 0;
-			iGuards += (psKind->uiOpens == SV_Bank) ? 0 : 1;
+			iGuards += (psKind->uiTask == PTA_CarryCash) ? 1 : 0;
+			iLoans += (psKind->uiOpens == SV_Loans) ? 1 : 0;
 		}
 	}
 	AssertTrue(iTellers >= iHalls * NumWorkShifts(WS_Always));
 	AssertInt(iHalls * NumWorkShifts(WS_Always), iGuards);
+	AssertTrue(iLoans >= iHalls);
+	AssertTrue(iManagers > 0);
 
 	auiGiven.Init();
 	for (uiHousehold = 0; uiHousehold < pcHouseholds->NumHouseholds(); uiHousehold += 5)
@@ -355,7 +369,33 @@ static void TestCashInBanks(CCity* pcCity)
 			auiGiven.Add(&uiHousehold);
 		}
 	}
-	TickMinutes(&pSimulation, 2 * MINUTES_IN_DAY);
+
+	//A guard takes what's paid in to the vault, and whoever comes to pay some in fills in a slip first.
+	iCarried = 0;
+	iInVault = 0;
+	iSlips = 0;
+	for (iMinute = 0; iMinute < 2 * MINUTES_IN_DAY; iMinute++)
+	{
+		TickMinutes(&pSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if ((pcPeople->GetTaskOf(uiWho) != PTA_CarryCash) && (pcPeople->GetTaskOf(uiWho) != PTA_Bank))
+			{
+				continue;
+			}
+			uiRoom = pcPeople->GetRoomAt(pcPeople->GetPlace(uiWho));
+			if (pcPeople->GetItems()->FindCarried(uiWho, PIT_CashBag) != ITEM_NONE)
+			{
+				iCarried++;
+				iInVault += ((uiRoom != CITY_NONE) && (pcCity->GetRooms()->GetRoom(uiRoom)->uiKind == RK_Vault)) ? 1 : 0;
+			}
+			iSlips += ((pcPeople->GetTaskOf(uiWho) == PTA_Bank) && (pcPeople->GetSteps()->GetStep(uiWho) != NULL) && (pcPeople->GetSteps()->GetStep(uiWho)->uiAct == TA_Do) && (pcPeople->GetSteps()->GetStep(uiWho)->uiAt == AT_Here) && (uiRoom != CITY_NONE) && (pcCity->GetRooms()->GetRoom(uiRoom)->uiKind == RK_Bank)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2("Bags of cash were carried for ", IntToString(iCarried), " minutes, ", IntToString(iInVault), " of them in a vault, and slips filled in for ", IntToString(iSlips), NULL);
+	AssertTrue(iInVault > 30);
+	AssertTrue(iCarried > iInVault);
+	AssertTrue(iSlips > 10);
 
 	iTaken = 0;
 	for (ui = 0; ui < auiGiven.NumElements(); ui++)

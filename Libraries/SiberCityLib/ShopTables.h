@@ -46,6 +46,7 @@ enum EShopService
 	SV_Goods,		//Something to keep.
 	SV_Bank,		//Cash paid in, or drawn out.
 	SV_Cars,		//Bought and sold, or scooters.
+	SV_Loans,		//Talked over, and paid off.
 
 	SV_Num,
 	SV_None = SV_Num,

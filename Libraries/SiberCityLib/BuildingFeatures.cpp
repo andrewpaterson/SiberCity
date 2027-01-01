@@ -264,6 +264,34 @@ bool CBuildingFeatures::HasGlassDoor(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The sides with a door that's between a vault and somewhere else, whichever of them this is.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingFeatures::GetVaultDoors(int32 x, int32 y, int32 iStorey, SRoomCell* psCell)
+{
+	SRoomCell*	psNext;
+	SInt32Vec2	sStep;
+	int32		iSide;
+	uint8		uiSides;
+	bool		bVault;
+
+	uiSides = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((psCell->uiDoors & (1 << (iSide + ROOM_DOOR_SHIFT))) != 0)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			psNext = mpcRooms->GetCell(x + sStep.x, y + sStep.y, iStorey);
+			bVault = (mpcRooms->GetRoom(psCell->uiRoom)->uiKind == RK_Vault) || ((psNext != NULL) && (psNext->uiRoom != CITY_NONE) && (mpcRooms->GetRoom(psNext->uiRoom)->uiKind == RK_Vault));
+			uiSides |= bVault ? (1 << iSide) : 0;
+		}
+	}
+	return uiSides;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The walls between rooms, the floor of this one and a door onto a roof.
 // False if the storey isn't divided.
 //
@@ -282,7 +310,7 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	}
 	psKind = &gasRoomKinds[mpcRooms->GetRoom(psCell->uiRoom)->uiKind];
 	psDest->uiInside = (uint8)(psCell->uiWalls | ((psCell->uiDoors & ROOM_WAYS_MASK) << BUILDING_WAY_SHIFT));
-	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
+	psDest->uiInsideDoor = (uint8)((psCell->uiDoors >> ROOM_DOOR_SHIFT) | (GetVaultDoors(x, y, iStorey, psCell) << BUILDING_VAULT_SHIFT));
 	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
 	psDest->uiBars = GetBars(x, y, iStorey, psCell);
 	if (HasWallCorner(x, y, iStorey, psCell, &bBars))

@@ -334,6 +334,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_ShackRoof,						"shack roof of corrugated sheets",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
 	{FK_ShackRoofAcross,				"shack roof of corrugated sheets across",	84,		104,	106,	FC_Wall,		KIND_SOLID, 0},
 	{FK_AlleyGutter,					"alley gutter",						19,		27,		32,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_VaultDoor,						"vault door",						112,	122,	128,		FC_Door,		KIND_USED | KIND_INSIDE, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 
@@ -366,7 +367,7 @@ bool IsFineKindSolid(uint16 uiKind)
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsStreetDoorKind(uint16 uiKind) { return (uiKind == FK_Door) || (uiKind == FK_SteelDoor) || (uiKind == FK_GlassDoor) || (uiKind == FK_RevolvingDoor); }
-bool IsDoorKind(uint16 uiKind) { return (uiKind == FK_InsideDoor) || IsStreetDoorKind(uiKind); }
+bool IsDoorKind(uint16 uiKind) { return (uiKind == FK_InsideDoor) || (uiKind == FK_VaultDoor) || IsStreetDoorKind(uiKind); }
 bool IsSlidingDoorKind(uint16 uiKind) { return IsDoorKind(uiKind) || (uiKind == FK_LiftDoor); }
 bool IsRisingDoorKind(uint16 uiKind) { return (uiKind == FK_RollerShutter) || (uiKind == FK_GarageDoor); }
 

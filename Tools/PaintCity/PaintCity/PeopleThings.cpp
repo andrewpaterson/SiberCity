@@ -577,6 +577,25 @@ static void MakeBottle(CFigure* pcFigure)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Canvas, full of coins and notes, tied at its neck and with a bank's band round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCashBag(CFigure* pcFigure)
+{
+	const SSlab	asLow[] = {{Vec(0, 0, .06), .50, .36}, {Vec(0, 0, .42), .54, .40}};
+	const SSlab	asBand[] = {{Vec(0, 0, .46), .56, .42}, {Vec(0, 0, .60), .55, .41}};
+	const SSlab	asHigh[] = {{Vec(0, 0, .64), .52, .38}, {Vec(0, 0, .92), .26, .20}};
+
+	pcFigure->Slabs(asLow, 2, BT_Cloth);
+	pcFigure->Slabs(asBand, 2, BT_Trim);
+	pcFigure->Slabs(asHigh, 2, BT_Cloth);
+	pcFigure->Ball(Vec(0, 0, .98), .13, BT_Dark);
+	pcFigure->Ball(Vec(.03, .04, 1.14), .17, BT_Cloth);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Shut, with its band round it, as it is when it's put down.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -774,6 +793,7 @@ static const SThingModel	gasThings[] =
 	{"torch lit", MakeArcLit, {{}, {120, 206, 255}, {255, 236, 160}, {}, {255, 160, 48}, {}, {}, {236, 252, 255}}},
 	{"bottle", MakeBottle, {{}, {}, {}, {46, 112, 88}, {206, 196, 150}, {}, {92, 150, 122}, {238, 168, 70}}},
 	{"medic bag", MakeCarriedMedicBag, {{}, {}, {}, {140, 46, 46}, {204, 208, 198}, {34, 38, 42}}},
+	{"cash bag", MakeCashBag, {{}, {}, {}, {186, 166, 120}, {120, 92, 56}, {96, 74, 46}}},
 	{"torch bright", MakeArcBright, {{}, {150, 222, 255}, {255, 244, 190}, {}, {255, 176, 60}, {}, {}, {255, 255, 255}}},
 	{"torch dim", MakeArcDim, {{}, {84, 160, 226}, {255, 210, 110}, {}, {232, 120, 40}, {}, {}, {190, 236, 255}}},
 	{"torch ready", MakeTorch, {{}, {}, {}, {178, 88, 40}, {}, {40, 46, 54}, {150, 162, 172}}},

@@ -285,6 +285,58 @@ static SPaint DrawDoor(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A vault's: a slab of steel as wide as any other, with a round door in it that has a brass wheel, a lamp over it and stripes below.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint DrawVaultDoor(int32 x, int32 y)
+{
+	float64	fOut;
+	int32	u;
+
+	u = x - 10;
+	if ((u < 0) || (u >= 20))
+	{
+		return Rgb(70, 78, 78);
+	}
+	if ((u == 0) || (u == 19))
+	{
+		return Rgb(28, 34, 40);
+	}
+	if (y >= 76)
+	{
+		return ((y < 80) && ((u + y) % 6 < 3)) ? Rgb(150, 122, 62) : Rgb(40, 44, 46);
+	}
+	if (((y == 38) || (y == 39)) && (6 <= u) && (u < 14))
+	{
+		return (y == 38) ? Rgb(126, 214, 204) : Rgb(74, 128, 126);
+	}
+	fOut = sqrt((u - 9.5) * (u - 9.5) + (y - 56.5) * (y - 56.5));
+	if (fOut > 9.2)
+	{
+		return (((u == 2) || (u == 17)) && (y % 7 == 3)) ? Rgb(148, 160, 166) : ((y < 32) ? Rgb(64, 74, 84) : Rgb(84, 96, 106));
+	}
+	if (fOut > 8)
+	{
+		return Rgb(32, 40, 46);
+	}
+	if (fOut > 6)
+	{
+		return (u + y < 65) ? Rgb(158, 172, 180) : Rgb(118, 132, 140);
+	}
+	if (fOut > 5.2)
+	{
+		return Rgb(70, 82, 90);
+	}
+	if ((fOut > 3.4) || (fOut < 1.3))
+	{
+		return (fOut > 4.6) ? Rgb(104, 118, 126) : Rgb(196, 158, 88);
+	}
+	return ((u == 9) || (u == 10) || (y == 56) || (y == 57)) ? Rgb(158, 126, 70) : Rgb(104, 118, 126);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A lift's, from its head down: two leaves of brushed steel that meet in the middle, and go on past a lift's sides so that a goods lift's wider
 // ones are some of the same.
 //
@@ -503,6 +555,7 @@ static const SInsideKind	gasInsides[] =
 	{"neon wall",			3,	0,	DrawNeonWall,	NULL,				USUALLY_SHOWN,	0,	12,	30},
 	{"tread plate",			3,	6,	NULL,			LayTreadPlate,		.4,				0,	0,	0},
 	{"lit floor",			3,	7,	NULL,			LayLitFloor,		.2,				0,	0,	0},
+	{"vault door",			0,	0,	DrawVaultDoor,	NULL,				0,				0,	0,	0},
 	{"lift door",			0,	0,	DrawLiftDoor,	NULL,				0,				0,	0,	0},
 	{"lift call panel",		0,	0,	DrawCallPanel,	NULL,				0,				0,	0,	0},
 };

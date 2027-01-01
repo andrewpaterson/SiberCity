@@ -49,6 +49,7 @@ enum EPersonThing
 	TH_TorchLit,		//With the mask down.  The picture's only of the arc and its sparks, and so are the next two.
 	TH_Bottle,
 	TH_MedicBag,
+	TH_CashBag,
 	TH_TorchBright,
 	TH_TorchDim,
 	TH_TorchReady,		//With the mask down, and not lit yet.

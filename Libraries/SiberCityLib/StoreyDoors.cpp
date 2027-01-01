@@ -157,7 +157,7 @@ bool CStoreyDoors::ReachFromWay(size uiFirst, size uiEnd)
 		for (ui = uiFirst; ui < uiEnd; ui++)
 		{
 			psRoom = mpcStorey->GetRooms()->Get(ui);
-			if (!psRoom->bReached && ((uiBest == SIZE_MAX) || (gasRoomKinds[psRoom->uiKind].uiDoorway < gasRoomKinds[mpcStorey->GetRooms()->Get(uiBest)->uiKind].uiDoorway)) && Find(PC_Way, (uint16)(PC_Room + ui), &sPlace, &eSide))
+			if (!psRoom->bReached && (psRoom->uiKind != RK_Vault) && ((uiBest == SIZE_MAX) || (gasRoomKinds[psRoom->uiKind].uiDoorway < gasRoomKinds[mpcStorey->GetRooms()->Get(uiBest)->uiKind].uiDoorway)) && Find(PC_Way, (uint16)(PC_Room + ui), &sPlace, &eSide))
 			{
 				uiBest = ui;
 			}

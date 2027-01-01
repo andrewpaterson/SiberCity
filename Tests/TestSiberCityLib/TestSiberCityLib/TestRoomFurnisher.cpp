@@ -1556,6 +1556,124 @@ static void TestCardRooms(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each bank has a vault that's only got to from its hall or the manager's office, and no counter stands before its door.  In the hall each loan desk has a chair on either side of it, and the tellers' counters are side by side but for those that turn a corner.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBankRooms(void)
+{
+	CCity						cCity;
+	CArrayTemplate<SRoomThing>	asThings;
+	SCityHome*					psHome;
+	SCityRoom*					psRoom;
+	SRoomThing*					psThing;
+	SRoomThing*					psOther;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sStep;
+	uint16						uiNext;
+	size						uiHome;
+	size						uiRoom;
+	size						ui;
+	size						uiOther;
+	uint32						uiSeed;
+	int32						aiHas[RK_Max];
+	int32						iSide;
+	int32						i;
+	int32						iBanks;
+	int32						iDoors;
+	int32						iWrong;
+	int32						iBlocked;
+	int32						iDesks;
+	int32						iChairs;
+	int32						iCounters;
+	int32						iAlone;
+	bool						bBeside;
+
+	asThings.Init();
+	iBanks = 0;
+	iWrong = 0;
+	iBlocked = 0;
+	iDesks = 0;
+	iChairs = 0;
+	iCounters = 0;
+	iAlone = 0;
+	for (uiSeed = 1; uiSeed <= 3; uiSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 384, 320);
+		for (uiHome = 0; uiHome < cCity.GetRooms()->NumHomes(); uiHome++)
+		{
+			psHome = cCity.GetRooms()->GetHome(uiHome);
+			memset(aiHas, 0, sizeof(aiHas));
+			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
+			{
+				aiHas[cCity.GetRooms()->GetRoom(uiRoom)->uiKind]++;
+			}
+			if (aiHas[RK_Bank] == 0)
+			{
+				AssertInt(0, aiHas[RK_Vault]);
+				continue;
+			}
+			iBanks++;
+			AssertTrue(aiHas[RK_Vault] > 0);
+			AssertTrue(aiHas[RK_Manager] > 0);
+			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
+			{
+				psRoom = cCity.GetRooms()->GetRoom(uiRoom);
+				FindRoomThings(&cCity, uiRoom, &asThings);
+				iDoors = 0;
+				for (i = 0; i < (int32)psRoom->uiWidth * psRoom->uiDepth * CS_Max; i++)
+				{
+					iSide = i % CS_Max;
+					sCell.Init(psRoom->uiX + i / CS_Max % psRoom->uiWidth, psRoom->uiY + i / CS_Max / psRoom->uiWidth);
+					if ((cCity.GetRooms()->GetRoomAt(sCell.x, sCell.y, psRoom->uiStorey) != uiRoom) || (cCity.GetRooms()->GetWall(sCell.x, sCell.y, psRoom->uiStorey, (ECitySide)iSide) < ROOM_WALL_WAY))
+					{
+						continue;
+					}
+					sStep = GetSideStep((ECitySide)iSide);
+					uiNext = cCity.GetRooms()->GetRoomAt(sCell.x + sStep.x, sCell.y + sStep.y, psRoom->uiStorey);
+					if (psRoom->uiKind == RK_Vault)
+					{
+						iDoors++;
+						iWrong += ((uiNext == CITY_NONE) || ((cCity.GetRooms()->GetRoom(uiNext)->uiKind != RK_Bank) && (cCity.GetRooms()->GetRoom(uiNext)->uiKind != RK_Manager) && (cCity.GetRooms()->GetRoom(uiNext)->uiKind != RK_Vault))) ? 1 : 0;
+					}
+					for (ui = 0; (ui < asThings.NumElements()) && (psRoom->uiKind == RK_Bank) && (uiNext != CITY_NONE) && (cCity.GetRooms()->GetRoom(uiNext)->uiKind == RK_Vault); ui++)
+					{
+						psThing = asThings.Get(ui);
+						iBlocked += ((psThing->uiProp == PR_BankCounter) && ((psThing->sPlace.x >> PATTERN_SHIFT) == sCell.x) && ((psThing->sPlace.y >> PATTERN_SHIFT) == sCell.y)) ? 1 : 0;
+					}
+				}
+				iWrong += ((psRoom->uiKind == RK_Vault) && (iDoors == 0)) ? 1 : 0;
+				for (ui = 0; (ui < asThings.NumElements()) && (psRoom->uiKind == RK_Bank); ui++)
+				{
+					psThing = asThings.Get(ui);
+					iDesks += (psThing->uiProp == PR_LoanDesk) ? 1 : 0;
+					iChairs += ((psThing->uiProp == PR_Armchair) || (psThing->uiProp == PR_SwivelChair)) ? 1 : 0;
+					bBeside = psThing->uiProp != PR_BankCounter;
+					iCounters += bBeside ? 0 : 1;
+					for (uiOther = 0; uiOther < asThings.NumElements(); uiOther++)
+					{
+						psOther = asThings.Get(uiOther);
+						bBeside |= (uiOther != ui) && (psOther->uiProp == PR_BankCounter) && (Greater(abs(psOther->sPlace.x - psThing->sPlace.x), abs(psOther->sPlace.y - psThing->sPlace.y)) < PATTERN_SIZE * 2);
+					}
+					iAlone += bBeside ? 0 : 1;
+				}
+			}
+		}
+		cCity.Kill();
+	}
+	asThings.Kill();
+	gcLogger.Info2(IntToString(iBanks), " banks with ", IntToString(iDesks), " loan desks and ", IntToString(iCounters), " counters, ", IntToString(iAlone), " of them by themselves", NULL);
+	AssertTrue(iBanks > 15);
+	AssertInt(0, iWrong);
+	AssertInt(0, iBlocked);
+	AssertTrue(iDesks >= iBanks);
+	AssertInt(iDesks * 2, iChairs);
+	AssertTrue(iAlone * 6 < iCounters);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -1579,6 +1697,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherPlaces();
 	TestRoomFurnisherIslands();
 	TestCardRooms();
+	TestBankRooms();
 	TestRoomFurnisherThreads();
 
 	TestStatistics();

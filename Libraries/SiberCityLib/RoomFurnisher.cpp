@@ -155,6 +155,8 @@ static bool IsGoneUpTo(uint16 uiProp)
 	case PR_NeonSuits:
 	case PR_DartBoard:
 	case PR_RacePicture:
+	case PR_RateBoard:
+	case PR_LoanDesk:		//Its chairs are.
 	case PR_RepairBench:
 	case PR_BarberMirror:
 	case PR_StackedSets:
@@ -617,6 +619,10 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 	{
 		PutPlinths();
 	}
+	if (psRoom->uiKind == RK_Bank)
+	{
+		KeepVaultClear();
+	}
 	uiHome = GetHomeKind(psRoom);
 	bLast = !masThings.IsEmpty();
 	for (ui = 0; ui < NumFurnishings(); ui++)
@@ -694,6 +700,11 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 	if (psKind->eHow == FU_Bays)
 	{
 		PutBays(psKind->uiProp, iMost);
+		return;
+	}
+	if (psKind->uiProp == PR_LoanDesk)
+	{
+		PutLoanDesk();
 		return;
 	}
 	muiCounter = (psKind->eHow == FU_Manned) ? psKind->uiProp : muiCounter;
@@ -1076,6 +1087,48 @@ bool CRoomFurnisher::PutBed(uint16 uiProp) { return PutOne(uiProp, (mcFloor.GetR
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bank's, in the best place with room for the chairs of both who sit at it, or nowhere.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::PutLoanDesk(void)
+{
+	SInt32Vec2	sFrom;
+	size		uiThings;
+	size		uiProps;
+	size		ui;
+
+	uiThings = masThings.NumElements();
+	uiProps = masProps.NumElements();
+	FindPlaces(PR_LoanDesk, FU_Manned);
+	for (ui = 0; (ui < masPlaces.NumElements()) && (ui < FURNISH_TRIES); ui++)
+	{
+		if (!TryPlace(PR_LoanDesk, false, masPlaces.Get(ui)))
+		{
+			continue;
+		}
+		KeepLast(PR_LoanDesk);
+		if (PutSeat(PR_SwivelChair, &masAt[0], 2) && PutSeat(PR_Armchair, &masAt[0], 0) && IsSideReached(masThings.Tail(), 0))
+		{
+			return;
+		}
+		for (; masThings.NumElements() > uiThings; masThings.RemoveTail())
+		{
+			Mark(masThings.Tail(), false);
+		}
+		while (masProps.NumElements() > uiProps)
+		{
+			masProps.RemoveTail();
+		}
+		if (mcFloor.FindStart(&sFrom, false))
+		{
+			mcFloor.Reach(sFrom);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In the best place for it that there's room.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1164,7 +1217,7 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 	SInt32Vec2			sSize;
 	int32				iGap;
 	int32				i;
-	bool				bDrawnBack;	//There may be a gap: a desk isn't at the edge of its game cell, and a chair has to be all in the next.
+	int32				iFar;		//There may be a gap: a desk isn't at the edge of its game cell, and a chair has to be all in the next.
 
 	sAt = *psAt;
 	sAt.uiTurn = (uint8)((sAt.uiTurn + iSide) & 3);
@@ -1172,8 +1225,9 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 	sPlace.iWorth = 0;
 	sPlace.sShift.Init(0, 0);
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
-	bDrawnBack = (miAt > 1) || ((iSide == 2) && !IsTable(psAt->uiProp));
-	for (iGap = 0; iGap <= (bDrawnBack ? SEAT_DRAWN_BACK : 0); iGap++)
+	iFar = ((miAt > 1) || (((iSide == 2) || (psAt->uiProp == PR_LoanDesk)) && !IsTable(psAt->uiProp))) ? SEAT_DRAWN_BACK : 0;
+	iFar = (uiProp == PR_Armchair) ? WALK_BY + 1 : iFar;		//Whoever's in it has their legs out.
+	for (iGap = (uiProp == PR_Armchair) ? WALK_BY : 0; iGap <= iFar; iGap++)
 	{
 		for (i = iAlong; i < (int32)NUM_ROWS(aiAlong); i++)
 		{
@@ -1669,7 +1723,7 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	int32				iLastLong;
 	bool				bAlongX;	//The wall goes east and west.
 
-	if ((eHow == FU_Line) && (miLine >= 0))
+	if (((eHow == FU_Line) || (uiProp == PR_BankCounter)) && (miLine >= 0))		//A bank's are side by side.
 	{
 		return GetLineWorth(uiProp, sCorner, uiTurn);
 	}
@@ -2116,7 +2170,7 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		if ((iSide == 2) || ((iSide != 0) && IsUsedInFront(psThing->uiThing)))
+		if ((iSide == 2) || ((iSide != 0) && IsUsedInFront(psThing->uiThing) && ((mcFloor.GetRoom()->uiKind != RK_Bank) || (psThing->uiThing != PR_SwivelChair))))		//It's up against a desk there.
 		{
 			continue;	//Its back.
 		}

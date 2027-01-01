@@ -60,6 +60,7 @@ protected:
 	int32	GetWaitInQueue(uint16 uiWho);
 	void	UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	void	FindRound(uint16 uiWho, SStepAt* psAt);
+	void	FindCash(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	bool	FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void	FindSeat(uint16 uiWho, SStepAt* psAt);
 	void	FindTable(uint16 uiWho, SStepAt* psAt);

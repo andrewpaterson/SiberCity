@@ -94,6 +94,8 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_PlayPool,		"Playing pool",						"On the way to a game of pool"},
 	{PTA_PlayPinball,	"Playing pinball",					"On the way to play pinball"},
 	{PTA_PlayRoulette,	"Playing roulette",					"On the way to play roulette"},
+	{PTA_SeeAboutLoan,	"Seeing about a loan",				"On the way to see about a loan"},
+	{PTA_CarryCash,		"Guarding a bank",					NULL},
 	{PTA_PlayBandit,	"Playing a one-armed bandit",		"On the way to play a one-armed bandit"},
 	{PTA_PlayMachine,	"Playing a games machine",			"On the way to play a games machine"},
 	{PTA_Dance,			"Dancing",							"On the way to dance"},

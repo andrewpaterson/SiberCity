@@ -30,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_WIDE_CHANCE	24		//Of 100, for a wide one along a passage.
 #define SHOP_BACK_LEAST		4		//Game cells that are worth a back room.
 #define SHOP_TOILET_LEAST	10		//That a room has for there to be toilets out of it.
+#define OFFICE_WIDE			3		//Game cells of a bank's, along its vault,
+#define OFFICE_LEAST		6		//and in all.
 #define SHOP_FRONT_LEAST	2		//The least depth of a front, and of what's behind it.
 #define STACK_SHOP_CHANCE	22		//Of 100 of the slum's buildings.
 #define ARCH_WORKSHOPS		50		//Of 100 arches.  The rest are shops.
@@ -53,7 +55,7 @@ static const SShopKind	gasShopKinds[SHOP_KINDS] =
 	{RK_Karaoke,	RK_Booth,		24,		130,	45,		5,		false},
 	{RK_Clinic,		RK_Surgery,		14,		80,		45,		5,		true},
 	{RK_Pharmacy,	RK_Stockroom,	9,		60,		70,		5,		false},
-	{RK_Bank,		RK_Vault,		24,		220,	68,		4,		false},
+	{RK_Bank,		RK_Vault,		40,		220,	62,		5,		false},
 	{RK_Supermarket,	RK_Stockroom,	40,	400,	82,		5,		true},
 	{RK_ToyShop,	RK_Stockroom,	10,		70,		75,		4,		false},
 	{RK_CornerShop,	RK_None,		1,		400,	100,	1,		false},	//Where nothing else would go.
@@ -116,7 +118,8 @@ void CShopCutter::Init(CRoomPlanner* pcPlanner)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kind there's most want of that would go in as many game cells, as deep as that, with a stair so far in.  A bank has to have a vault.
+// The kind there's most want of that would go in as many game cells, as deep as that, with a stair so far in.  A bank has to have a vault, and
+// be wide enough for an office beside it.
 //
 //////////////////////////////////////////////////////////////////////////
 const SShopKind* CShopCutter::Pick(int32 iCells, int32 iDeep, int32 iStair)
@@ -141,7 +144,7 @@ const SShopKind* CShopCutter::Pick(int32 iCells, int32 iDeep, int32 iStair)
 		{
 			continue;	//Its booths are cut from a strip.
 		}
-		if ((psKind->uiBack == RK_Vault) && (iDeep - Greater((iDeep * psKind->uiFrontShare + 50) / 100, iStair) < SHOP_FRONT_LEAST))
+		if ((psKind->uiBack == RK_Vault) && ((iDeep - Greater((iDeep * psKind->uiFrontShare + 50) / 100, iStair) < SHOP_FRONT_LEAST) || (iCells < iDeep * OFFICE_WIDE * 2)))
 		{
 			continue;
 		}
@@ -288,6 +291,10 @@ void CShopCutter::CutOne(void)
 		}
 	}
 
+	if ((psKind->uiBack == RK_Vault) && (uiBack != CITY_NONE))
+	{
+		CutOffices(uiBack, uiFront, uiHome);
+	}
 	uiRoom = ((uiBack != CITY_NONE) && (mpcStorey->CountCells(uiBack) >= SHOP_TOILET_LEAST)) ? uiBack : uiFront;
 	if (psKind->bToilets && (mpcStorey->CountCells(uiRoom) >= SHOP_TOILET_LEAST))
 	{
@@ -401,6 +408,8 @@ void CShopCutter::CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 {
 	const SShopKind*	psKind;
 	uint16				uiHome;
+	uint16				uiFront;
+	uint16				uiBack;
 	int32				iCells;
 	int32				iDeep;
 	int32				iFront;
@@ -417,7 +426,8 @@ void CShopCutter::CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 	iFront = Greater(LimitFront(psKind, (iDeep * psKind->uiFrontShare + 50) / 100, iDeep, iCells), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST) || psStrip->bCore) ? PLAN_SIDE : iFront;
 	uiHome = mpcStorey->AddHome(HK_Shop, 0);
-	mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, 0, iFront, mpcStorey->AddRoom((ERoomKind)psKind->uiFront, uiHome));
+	uiFront = mpcStorey->AddRoom((ERoomKind)psKind->uiFront, uiHome);
+	mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, 0, iFront, uiFront);
 	if ((iFront < PLAN_SIDE) && (psKind->uiBack == RK_Booth))
 	{
 		for (i = 0; i < iWide; i += iBooth)
@@ -428,8 +438,101 @@ void CShopCutter::CutFrom(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 	}
 	else if (iFront < PLAN_SIDE)
 	{
-		mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, iFront, PLAN_SIDE, mpcStorey->AddRoom((ERoomKind)psKind->uiBack, uiHome));
+		uiBack = mpcStorey->AddRoom((ERoomKind)psKind->uiBack, uiHome);
+		mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, iFront, PLAN_SIDE, uiBack);
+		if (psKind->uiBack == RK_Vault)
+		{
+			CutOffices(uiBack, uiFront, uiHome);
+		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bank's manager has an office at one end of what was to be all vault, and in a wide one its clerks have another.  What's left is the vault.
+//
+//////////////////////////////////////////////////////////////////////////
+void CShopCutter::CutOffices(uint16 uiVault, uint16 uiFront, uint16 uiHome)
+{
+	if (CutOffice(uiVault, uiFront, uiHome, RK_Manager, OFFICE_LEAST))
+	{
+		CutOffice(uiVault, uiFront, uiHome, RK_Office, OFFICE_LEAST * 2);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From whichever end leaves both the office and at least so many game cells of the vault beside the front, so that neither's gone through to the
+// other.  False if none does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CShopCutter::CutOffice(uint16 uiVault, uint16 uiFront, uint16 uiHome, ERoomKind eKind, int32 iLeft)
+{
+	uint16	uiOffice;
+	int32	iWidth;
+	int32	iDepth;
+	int32	iFirst;
+	int32	iSide;
+	int32	i;
+	int32	x;
+	int32	y;
+	int32	aiCells[2];		//Of the vault's, those that stay and those that go.
+	int32	aiBeside[2];	//And those of each that the front's beside.
+	bool	bCut;
+
+	iWidth = mpcStorey->GetLot()->cRect.GetWidth();
+	iDepth = mpcStorey->GetLot()->cRect.GetHeight();
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		iFirst = INT32_MAX;
+		for (i = 0; i < iWidth * iDepth; i++)
+		{
+			iFirst = (mpcStorey->Get(i % iWidth, i / iWidth) == uiVault) ? Lesser(iFirst, GetFromEnd((ECitySide)iSide, i % iWidth, i / iWidth)) : iFirst;
+		}
+		memset(aiCells, 0, sizeof(aiCells));
+		memset(aiBeside, 0, sizeof(aiBeside));
+		for (i = 0; i < iWidth * iDepth; i++)
+		{
+			x = i % iWidth;
+			y = i / iWidth;
+			if (mpcStorey->Get(x, y) == uiVault)
+			{
+				bCut = GetFromEnd((ECitySide)iSide, x, y) < iFirst + OFFICE_WIDE;
+				aiCells[bCut ? 1 : 0]++;
+				aiBeside[bCut ? 1 : 0] += ((mpcStorey->Get(x - 1, y) == uiFront) || (mpcStorey->Get(x + 1, y) == uiFront) || (mpcStorey->Get(x, y - 1) == uiFront) || (mpcStorey->Get(x, y + 1) == uiFront)) ? 1 : 0;
+			}
+		}
+		if ((aiCells[0] < iLeft) || (aiCells[1] < OFFICE_LEAST) || (aiBeside[0] == 0) || (aiBeside[1] < 2))
+		{
+			continue;
+		}
+		uiOffice = mpcStorey->AddRoom(eKind, uiHome);
+		for (i = 0; i < iWidth * iDepth; i++)
+		{
+			if ((mpcStorey->Get(i % iWidth, i / iWidth) == uiVault) && (GetFromEnd((ECitySide)iSide, i % iWidth, i / iWidth) < iFirst + OFFICE_WIDE))
+			{
+				mpcStorey->Set(i % iWidth, i / iWidth, uiOffice);
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a place is from that side of the lot, more or less: it's only for comparing with another.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CShopCutter::GetFromEnd(ECitySide eSide, int32 x, int32 y)
+{
+	SInt32Vec2	sIn;
+
+	sIn = GetSideStep(GetOppositeSide(eSide));
+	return x * sIn.x + y * sIn.y;
 }
 
 

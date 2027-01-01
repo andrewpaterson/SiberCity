@@ -338,7 +338,7 @@ SPlace CCitySpots::FindStanding(uint16 uiWho)
 		bMine = mpcPeople->GetStanding()->Take(uiWho, sMine);
 	}
 	bCompany = (psStep != NULL) && (mpcPeople->IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
-	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!mpcPeople->GetWork()->IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || (psDoing->sWant.uiTask == PTA_Rounds)) && !mpcPeople->GetCases()->IsLockedUp(uiWho);
+	bAnywhere = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!mpcPeople->GetWork()->IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi) || IsRoundsTask(psDoing->sWant.uiTask)) && !mpcPeople->GetCases()->IsLockedUp(uiWho);
 	iApart = 1;
 	if (bIdle || bCompany || (bAnywhere && (psStep->uiAt == AT_Found) && (psDoing->uiFound == ITEM_NONE)))
 	{
@@ -514,7 +514,7 @@ void CCitySpots::FindRound(uint16 uiWho, SStepAt* psAt)
 	{
 		return;
 	}
-	bRounds = (mpcPeople->GetTaskOf(uiWho) == PTA_Rounds) || (mpcPeople->GetTaskOf(uiWho) == PTA_Haul);
+	bRounds = IsRoundsTask(mpcPeople->GetTaskOf(uiWho)) || (mpcPeople->GetTaskOf(uiWho) == PTA_Haul);
 	uiFound = HOME_SPOTS_NONE;
 	uiSeen = 0;
 	uiChance = HashMix32(mpcPeople->GetSeed() + uiWho * 157u + ((uint32)mpcPeople->GetNow() << 16));
@@ -529,6 +529,48 @@ void CCitySpots::FindRound(uint16 uiWho, SStepAt* psAt)
 	if (uiFound != HOME_SPOTS_NONE)
 	{
 		psAt->sPlace = mpcPeople->GetSpot(uiFound)->sPlace;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they work, as near as there's room to somebody who serves at a counter, or to something in the vault.  They stay where they are if
+// there's nobody and nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySpots::FindCash(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
+{
+	SRoomSpot*	psSpot;
+	SPlace		sPlace;
+	uint32		uiSpot;
+	uint32		uiChance;
+	uint16		uiArea;
+	uint16		uiSeen;
+	uint8		uiFor;
+	bool		bIs;
+
+	psAt->sPlace = mpcPeople->GetPlace(uiWho);
+	uiArea = mpcPeople->GetWorkArea(uiWho);
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	uiFor = (uint8)((uiAt == PAT_Counter) ? PAT_Post : PAT_Round);
+	uiChance = HashMix32(mpcPeople->GetSeed() + uiWho * 173u + ((uint32)mpcPeople->GetNow() << 16));
+	uiSeen = 0;
+	for (uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, uiFor); uiSpot != HOME_SPOTS_NONE; uiSpot = mpcPeople->GetParts()->pcHomes->FindSpot(uiArea, uiFor, uiSpot))
+	{
+		psSpot = mpcPeople->GetSpot(uiSpot);
+		bIs = (uiAt == PAT_Counter) ? (psSpot->uiUse == SU_Behind) : (psSpot->uiProp == PR_DepositBoxes);
+		if (bIs && (HashMix32(uiChance + uiSpot) % ++uiSeen == 0))
+		{
+			psAt->sPlace = psSpot->sPlace;
+		}
+	}
+	if (!mpcPeople->GetStanding()->Take(uiWho, psAt->sPlace) && mpcPeople->GetStanding()->FindFree(uiWho, psAt->sPlace, &sPlace) && mpcPeople->GetStanding()->Take(uiWho, sPlace))
+	{
+		psAt->sPlace = sPlace;
 	}
 }
 
@@ -895,11 +937,16 @@ bool CCitySpots::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStep
 		UseSpot(uiWho, psArea->uiShared, PAT_Washer, psAt);
 		UseSpot(uiWho, uiHome, PAT_Washer, psAt);
 		return true;
+	case PAT_Counter:
+	case PAT_Vault:
+		FindCash(uiWho, uiAt, psAt);
+		return true;
 	case PAT_Goods:
 	case PAT_Trolley:
 	case PAT_Shop:
 	case PAT_Till:
 	case PAT_Locker:
+	case PAT_Slip:
 		return mpcPeople->GetShops()->FindIn(uiWho, uiAt, psAt);
 	case PAT_Outside:
 		uiSpot = ((uiHome != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiWho) == PTA_Smoke)) ? mpcPeople->GetParts()->pcHomes->FindSpot(uiHome, CPA_Balcony) : HOME_SPOTS_NONE;

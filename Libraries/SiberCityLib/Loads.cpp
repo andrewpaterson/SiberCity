@@ -52,6 +52,7 @@ int32 GetBulk(uint8 uiKind, uint8 uiState)
 	case PIT_Valuable:	return GetBulkOfThing(uiState);
 	case PIT_Crate:		return 20;
 	case PIT_MedicBag:	return 8;
+	case PIT_CashBag:	return 8;
 	default:			return 0;
 	}
 }

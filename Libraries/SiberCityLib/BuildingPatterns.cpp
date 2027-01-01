@@ -378,7 +378,7 @@ static void MakeBars(SFinePattern* psPattern, ECitySide eSide, int32 iBottom)
 		{
 			GetSidePlace(eSide, i, 0, &x, &y);
 			puiKind = &psPattern->auiKinds[GetFineIndex(x, y, z)];
-			if (((GetFineKind(*puiKind)->uiFlags & KIND_INSIDE) != 0) && (*puiKind != FK_InsideDoor))
+			if (((GetFineKind(*puiKind)->uiFlags & KIND_INSIDE) != 0) && !IsDoorKind(*puiKind))
 			{
 				*puiKind = FK_CellBars;
 			}
@@ -420,7 +420,7 @@ static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPatte
 		if ((psFeatures->uiInside & (1 << (iSide + BUILDING_WAY_SHIFT))) != 0)
 		{
 			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_DoorFrame);
-			FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, ((psFeatures->uiInsideDoor & (1 << iSide)) != 0) ? FK_InsideDoor : FK_Air);
+			FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, ((psFeatures->uiInsideDoor & (1 << iSide)) == 0) ? FK_Air : (((psFeatures->uiInsideDoor & (1 << (iSide + BUILDING_VAULT_SHIFT))) != 0) ? FK_VaultDoor : FK_InsideDoor));
 		}
 		if ((psFeatures->uiBars & (1 << iSide)) != 0)
 		{

@@ -166,6 +166,7 @@ EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 	case PIT_Rubbish:	return TH_Rubbish;
 	case PIT_Crate:		return TH_Crate;
 	case PIT_MedicBag:	return TH_MedicBag;
+	case PIT_CashBag:	return TH_CashBag;
 	case PIT_Sack:		return TH_Sack;
 	case PIT_Washing:	return TH_Washing;
 	case PIT_Drink:		return TH_Drink;

@@ -127,37 +127,6 @@ static void MakeBankCounter(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A round one in a steel wall of its own, shut, with a wheel to open it and bolts about its edge.
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeVaultDoor(CModels* pcModels)
-{
-	CModel*	pcModel;
-	float64	fAngle;
-	int32	i;
-
-	pcModel = pcModels->Add("vault door");
-	pcModel->Box(0, 0, 0, 8, 1.6, 12, [](const SPoint& p, const SPoint& n) { return GetArmour(p, n, (fabs(n.x) > .5) ? 1.6 : 4, 4, gsVaultWall); }, FK_FilingCabinet);
-	pcModel->Cylinder(1, 4, 6, 3.7, 1.6, 2.1, Times(gsVaultSteel, .6), FK_FilingCabinet);
-	pcModel->Cylinder(1, 4, 6, 3.2, 2.1, 2.6, [](const SPoint& p, const SPoint& n) { return GetTurnedSteel(p, n); }, FK_FilingCabinet);
-	for (i = 0; i < 10; i++)
-	{
-		fAngle = i * 2 * PI_MODEL / 10;
-		pcModel->Cylinder(1, 4 + 2.75 * cos(fAngle), 6 + 2.75 * sin(fAngle), .28, 2.6, 2.85, gsMoneyBrass);
-	}
-	for (i = 0; i < 3; i++)
-	{
-		fAngle = i * PI_MODEL / 3 + .4;
-		pcModel->Wire(SPoint(4 - 1.5 * cos(fAngle), 3.1, 6 - 1.5 * sin(fAngle)), SPoint(4 + 1.5 * cos(fAngle), 3.1, 6 + 1.5 * sin(fAngle)), gsMoneyBrass, FK_Air, 2);
-	}
-	pcModel->Cylinder(1, 4, 6, .5, 2.6, 3.3, Times(gsMoneyBrass, 1.2));
-	pcModel->Box(6.9, 1.6, 6.6, 7.6, 1.9, 8.4, gsSlate);
-	pcModel->Box(7, 1.9, 7.6, 7.5, 1.95, 8.2, gsRed)->Keep();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A wall of little numbered doors, each with its lock.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -290,16 +259,77 @@ static void MakeSlipDesk(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a loan's talked over, by somebody behind it and somebody before: panelled as the counters are, with a lamp, a telephone, a machine to add
+// up on and two trays of forms.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeLoanDesk(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("loan desk");
+	pcModel->Box(.5, .7, 0, 6.9, 3.5, .3, gsVaultDark, FK_Desk);
+	pcModel->Box(.3, .5, .3, 7.1, 3.7, 3.2, [](const SPoint& p, const SPoint& n)
+	{
+		if (n.y > .5)
+		{
+			return ((p.z > 2.5) && (p.z < 2.8)) ? gsMoneyBrass : ((PyMod(p.x - .3, 1.7) < .18) ? Times(gsBankPanel, .55) : gsBankPanel);
+		}
+		return Times(gsBankPanel, (n.y < -.5) ? .7 : .85);
+	}, FK_Desk);
+	pcModel->Box(0, .2, 3.2, 7.4, 4, 3.6, MetalPaint(gsVaultSteel), FK_Desk);
+	pcModel->Box(2.4, .9, 3.6, 5, 3.2, 3.64, Times(gsBankPanel, .6));
+	pcModel->Box(2.8, 1.2, 3.64, 3.8, 2.7, 3.7, gsCream);
+	pcModel->Box(3.9, 1.5, 3.64, 4.8, 2.9, 3.7, Rgb(196, 150, 136));
+	pcModel->Box(.5, .6, 3.6, 1.7, 1.6, 4.2, gsVaultDark, FK_Phone);
+	pcModel->Box(.4, .8, 4.3, 1.8, 1.2, 4.6, Times(gsVaultDark, 1.5), FK_Phone);
+	pcModel->Box(.6, 2.2, 3.6, 1.8, 3.4, 4, gsCream, FK_Keyboard);
+	pcModel->Box(.7, 2.2, 4, 1.7, 2.5, 4.5, gsGreenglow)->Keep();
+	pcModel->Box(5.5, 2.3, 3.6, 7, 3.5, 3.9, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? gsCream : gsVaultDark; });
+	pcModel->Box(5.5, 2.3, 4.1, 7, 3.5, 4.4, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Rgb(136, 172, 180) : gsVaultDark; });
+	pcModel->Cylinder(2, 6.2, 1, .5, 3.6, 3.8, gsMoneyBrass);
+	pcModel->Wire(SPoint(6.2, 1, 3.8), SPoint(6.2, 1, 5.4), gsMoneyBrass, FK_Air, 2);
+	pcModel->Box(5.3, .6, 5.4, 7.1, 1.5, 5.9, Times(gsGreenglow, .55), FK_FluorescentTube);
+	pcModel->Box(5.5, 1.5, 5.4, 6.9, 1.55, 5.7, gsLamp)->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's paid on savings and asked for loans, in rows of lit numbers.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeRateBoard(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("rate board");
+	pcModel->Box(0, 0, 6, 7, .7, 10.6, MetalPaint(gsVaultDark), FK_SevenSegmentLEDDisplay);
+	pcModel->Box(.3, .7, 9.5, 6.7, .74, 10.3, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, .8) > .3) ? gsGlowcyan : Rgb(30, 54, 62); })->Keep();
+	pcModel->Box(.3, .7, 6.3, 6.7, .74, 9.2, [](const SPoint& p, const SPoint& n)
+	{
+		if ((PyMod(p.z - 6.3, .75) < .25) || ((p.x > 3.6) && (p.x < 4.3)) || (PyMod(p.x, .7) < .2))
+		{
+			return Rgb(22, 30, 36);
+		}
+		return (p.x > 4) ? gsGlowamber : Rgb(150, 176, 168);
+	})->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In banks.
 //
 //////////////////////////////////////////////////////////////////////////
 void AddMoneyModels(CModels* pcModels)
 {
 	MakeBankCounter(pcModels);
-	MakeVaultDoor(pcModels);
 	MakeDepositBoxes(pcModels);
 	MakeCashTrolley(pcModels);
 	MakeRopePosts(pcModels);
 	MakeSlipDesk(pcModels);
+	MakeLoanDesk(pcModels);
+	MakeRateBoard(pcModels);
 }
 
