@@ -63,7 +63,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_PavingSlab,						"paving slab",						40,	57,	61,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
 	{FK_TactilePaving,					"tactile paving",					66,	82,	75,		FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 2},
 	{FK_Cobble,							"cobble",							17,		25,		31,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
-	{FK_DrainGrate,						"drain grate",						8,		11,		15,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_DrainGrate,						"drain grate",						66,		68,		66,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_ManholeCover,					"manhole cover",					14,		20,		25,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_SteelRoadPlate,					"steel road plate",					33,	47,	52,	FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_CableTrenchCover,				"cable trench cover",				27,	39,	44,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 0},

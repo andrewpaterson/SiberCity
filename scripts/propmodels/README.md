@@ -23,7 +23,7 @@ do, and so does each of its first words.
 | `props save <file> [names...]` | Their cells and pixels as text, to compare with another's |
 | `grounds grass`, `grounds water` | The slabs of grass and of the canal's water. A slab of grass is its ground alone, and its blades are in a sheet beside it, for the game to lean in the wind |
 | `grounds tin` | The slabs of the slum's tin roofs, drawn |
-| `grounds gutters` | The tiles of a road's gutter, pale, and of an alley's, dark, drawn |
+| `grounds gutters` | The tiles of a road's gutter, pale, of its iron drains, and of an alley's gutter, dark, drawn |
 | `grounds guides <strip.png>`, `grounds finish` | Slabs of ground, cliffs and the canal's walls painted over again. A guide is of one as it is now, so making it again after `finish` paints it twice over |
 | `insides guide <1 to 3> <strip.png>`, `insides finish` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of them |
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
