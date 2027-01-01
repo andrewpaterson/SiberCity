@@ -366,6 +366,20 @@ void COpenGround::PlanBank(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a game cell's one of those right round a park, where its fence is and nothing else stands.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsParkEdge(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+
+	psLot = pcLayout->GetLotAt(x, y);
+	return (psLot != NULL) && (psLot->eUse == LU_Park) && ((x == psLot->cRect.GetLeft()) || (x == psLot->cRect.GetRight() - 1) || (y == psLot->cRect.GetTop()) || (y == psLot->cRect.GetBottom() - 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something can stand there: it's the lot's own level ground, with
 // nothing on it yet.
 //
@@ -379,7 +393,7 @@ bool COpenGround::IsFree(int32 x, int32 y)
 		return false;
 	}
 	psCell = GetCell(x, y);
-	return (psCell->uiThing == OT_None) && (psCell->uiHeight == GROUND_NONE) && (psCell->uiYard != YK_Water);
+	return (psCell->uiThing == OT_None) && (psCell->uiHeight == GROUND_NONE) && (psCell->uiYard != YK_Water) && !IsParkEdge(mpcLayout, x, y);
 }
 
 
@@ -572,7 +586,7 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 		//Paths two wide, for the fountain where they meet.
 		bPath = bPath || bBeside;
 		bBeside = false;
-		if (!bPath && ((iX == 1) || (iX == -2) || (iY == 1) || (iY == -2)))
+		if (!bPath && ((iX == 1) || (iX == -2) || (iY == 1) || (iY == -2)) && !IsParkEdge(mpcLayout, x, y))
 		{
 			psCell->uiThing = (((iX + iY) & 3) == 0) ? (uint8)OT_Bench : (uint8)OT_FlowerBed;
 			psCell->uiSide = (iX == 1) ? (uint8)CS_West : ((iX == -2) ? (uint8)CS_East : ((iY == 1) ? (uint8)CS_North : (uint8)CS_South));

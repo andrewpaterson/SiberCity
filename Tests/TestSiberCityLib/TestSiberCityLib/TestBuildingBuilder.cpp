@@ -1256,7 +1256,7 @@ static bool HasStepsUp(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eUp)
 //////////////////////////////////////////////////////////////////////////
 static void CheckBankSteps(CCity* pcCity)
 {
-	static const uint16	auiEdges[] = {PR_ParkRailing, PR_LowWall, PR_BrokenWall, PR_GuardRail, PR_RazorFence, PR_TornFence};
+	static const uint16	auiEdges[] = {PR_ParkRailing, PR_ParkRailingCorner, PR_LowWall, PR_LowWallCorner, PR_BrokenWall, PR_GuardRail, PR_GuardRailCorner, PR_RazorFence, PR_RazorFenceCorner, PR_TornFence};
 	CFootPaths			cPaths;
 	CCityGrid*			pcGrid;
 	SCityProp*			psProp;

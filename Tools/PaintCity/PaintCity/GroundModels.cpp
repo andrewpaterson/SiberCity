@@ -114,15 +114,56 @@ static void AddSlab(CSolids* pcParts, float64 x, float64 y, float64 w, int32 d, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A place along the north side of a game cell, fA from its west end and fB in from the edge, or the same along its west side from its north end.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPoint GetAlong(float64 fA, float64 fB, float64 z, bool bWest) { return bWest ? SPoint(fB, fA, z) : SPoint(fA, fB, z); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddBoxAlong(CModel* pcModel, float64 fA, float64 fB, float64 z, float64 fAEnd, float64 fBEnd, float64 zEnd, bool bWest, SPaint (*fPaint)(const SPoint& p, const SPoint& n), EFineKind eKind)
+{
+	if (bWest)
+	{
+		pcModel->Box(fB, fA, z, fBEnd, fAEnd, zEnd, [=](const SPoint& p, const SPoint& n) { return fPaint(SPoint(p.y, p.x, p.z), SPoint(n.y, n.x, n.z)); }, eKind);
+	}
+	else
+	{
+		pcModel->Box(fA, fB, z, fAEnd, fBEnd, zEnd, fPaint, eKind);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddLowWall(CModel* pcModel, bool bWest)
+{
+	AddBoxAlong(pcModel, 0, .2, 0, 8, 1.4, 2.9, bWest, PaintCoping, FK_Concrete);
+	AddBoxAlong(pcModel, 0, 0, 2.9, 8, 1.6, 3.5, bWest, PaintCoping, FK_CopingStone);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeLowWall(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("low wall");
-	pcModel->Box(0, .2, 0, 8, 1.4, 2.9, PaintCoping, FK_Concrete);
-	pcModel->Box(0, 0, 2.9, 8, 1.6, 3.5, PaintCoping, FK_CopingStone);
+	AddLowWall(pcModels->Add("low wall"), false);
+
+	pcModel = pcModels->Add("low wall corner");
+	AddLowWall(pcModel, false);
+	AddLowWall(pcModel, true);
 }
 
 
@@ -198,85 +239,168 @@ static void MakeHedges(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//
 //////////////////////////////////////////////////////////////////////////
-static void MakeParkRailing(CModels* pcModels)
+static void AddParkRailing(CModel* pcModel, bool bWest)
 {
-	CModel*	pcModel;
+	float64	fA;
 	int32	i;
-	float64	x;
 
-	pcModel = pcModels->Add("park railing");
-	for (i = 0; i < 10; i++)
+	for (i = bWest ? 1 : 0; i < 10; i++)
 	{
-		x = i * .8;
-		pcModel->Wire(SPoint(x + .25, .6, .2), SPoint(x + .25, .6, 4.6), Rgb(74, 94, 92), FK_Railing);
+		fA = i * .8 + .25;
+		pcModel->Wire(GetAlong(fA, .6, .2, bWest), GetAlong(fA, .6, 4.6, bWest), Rgb(74, 94, 92), FK_Railing);
 	}
-	pcModel->Wire(SPoint(0, .6, 1), SPoint(8, .6, 1), Rgb(96, 118, 112), FK_Railing, 2);
-	pcModel->Wire(SPoint(0, .6, 4.1), SPoint(8, .6, 4.1), Rgb(120, 140, 132), FK_Railing, 2);
-	AddPole(pcModel, .4, .6, 0, 5.2, .32, Rgb(84, 104, 100), FK_Railing);
-	pcModel->Ball(SPoint(.4, .6, 5.5), .45, Rgb(120, 140, 132));
+	pcModel->Wire(GetAlong(0, .6, 1, bWest), GetAlong(8, .6, 1, bWest), Rgb(96, 118, 112), FK_Railing, 2);
+	pcModel->Wire(GetAlong(0, .6, 4.1, bWest), GetAlong(8, .6, 4.1, bWest), Rgb(120, 140, 132), FK_Railing, 2);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddRailingPost(CModel* pcModel, float64 x, float64 y)
+{
+	AddPole(pcModel, x, y, 0, 5.2, .32, Rgb(84, 104, 100), FK_Railing);
+	pcModel->Ball(SPoint(x, y, 5.5), .45, Rgb(120, 140, 132));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeParkRailing(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("park railing");
+	AddParkRailing(pcModel, false);
+	AddRailingPost(pcModel, .4, .6);
+
+	pcModel = pcModels->Add("park railing corner");
+	AddParkRailing(pcModel, false);
+	AddParkRailing(pcModel, true);
+	AddRailingPost(pcModel, .6, .6);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintGuardRail(const SPoint& p, const SPoint& n)
+{
+	if ((.35 < PyMod(p.z - 1.9, .7)) && (PyMod(p.z - 1.9, .7) < .6))
+	{
+		return Rgb(150, 162, 154);
+	}
+	return (PyMod(p.x, 8) > .2) ? Rgb(112, 128, 122) : Rgb(60, 74, 76);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintRailPost(const SPoint& p, const SPoint& n) { return Rgb(86, 102, 100); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddGuardRail(CModel* pcModel, bool bWest)
+{
+	const float64	afA[] = {.8, 4.8};
+	int32			i;
+
+	for (i = bWest ? 1 : 0; i < 2; i++)
+	{
+		AddBoxAlong(pcModel, afA[i], .8, 0, afA[i] + .5, 1.3, 3, bWest, PaintRailPost, FK_Pole);
+	}
+	AddBoxAlong(pcModel, bWest ? 1.3 : 0, 1.3, 1.9, 8, 1.7, 3.3, bWest, PaintGuardRail, FK_ConcreteBarrier);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeGuardRail(CModels* pcModels)
 {
-	const float64	afX[] = {.8, 4.8};
-	const int32		aiX[] = {1, 5};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
-	int32			x2;
+	const int32	aiX[] = {1, 5};
+	CModel*		pcModel;
+	int32		i;
 
 	pcModel = pcModels->Add("guard rail");
+	AddGuardRail(pcModel, false);
 	for (i = 0; i < 2; i++)
 	{
-		x = afX[i];
-		pcModel->Box(x, .8, 0, x + .5, 1.3, 3, Rgb(86, 102, 100), FK_Pole);
+		pcModel->Box(aiX[i], 1.7, 2.5, aiX[i] + .5, 1.78, 2.8, Rgb(238, 160, 70))->Keep();
 	}
-	pcModel->Box(0, 1.3, 1.9, 8, 1.7, 3.3, [](const SPoint& p, const SPoint& n)
+
+	pcModel = pcModels->Add("guard rail corner");
+	AddGuardRail(pcModel, false);
+	AddGuardRail(pcModel, true);
+	pcModel->Box(5, 1.7, 2.5, 5.5, 1.78, 2.8, Rgb(238, 160, 70))->Keep();
+	pcModel->Box(1.7, 5, 2.5, 1.78, 5.5, 2.8, Rgb(238, 160, 70))->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddRazorFence(CModel* pcModel, bool bWest)
+{
+	SPoint	sFrom;
+	SPoint	sTo;
+	int32	i;
+
+	pcModel->Picture(GetAlong(0, .7, .2, bWest), GetAlong(8, .7, .2, bWest), GetAlong(0, .7, 6.4, bWest), DrawNet, FK_ChainLinkFence);
+	pcModel->Wire(GetAlong(0, .7, 6.4, bWest), GetAlong(8, .7, 6.4, bWest), Rgb(132, 148, 140), FK_ChainLinkFence, 2);
+	for (i = 0; i < 16; i++)
 	{
-		if ((.35 < PyMod(p.z - 1.9, .7)) && (PyMod(p.z - 1.9, .7) < .6))
+		sFrom = GetAlong(i * .5 + .5 * cos(i * 1.3), .7 + .5 * sin(i * 1.3), 7.1 + .5 * sin(i * 1.3), bWest);
+		sTo = GetAlong((i + 1) * .5 + .5 * cos(i * 1.3 + 1.3), .7 + .5 * sin(i * 1.3 + 1.3), 7.1 + .5 * sin(i * 1.3 + 1.3), bWest);
+		if (i % 2 == 0)
 		{
-			return Rgb(150, 162, 154);
+			pcModel->ThinWire(sFrom, sTo, Rgb(168, 182, 174), FK_BarbedWire);
 		}
-		return (PyMod(p.x, 8) > .2) ? Rgb(112, 128, 122) : Rgb(60, 74, 76);
-	}, FK_ConcreteBarrier);
-	for (i = 0; i < 2; i++)
-	{
-		x2 = aiX[i];
-		pcModel->Box(x2, 1.7, 2.5, x2 + .5, 1.78, 2.8, Rgb(238, 160, 70))->Keep();
+		else
+		{
+			pcModel->Wire(sFrom, sTo, Rgb(168, 182, 174), FK_BarbedWire);
+		}
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeRazorFence(CModels* pcModels)
 {
 	CModel*	pcModel;
-	int32	i;
 
 	pcModel = pcModels->Add("razor fence");
 	AddPole(pcModel, .4, .7, 0, 7.6, .28, Rgb(92, 110, 106));
-	pcModel->Picture(SPoint(0, .7, .2), SPoint(8, .7, .2), SPoint(0, .7, 6.4), DrawNet, FK_ChainLinkFence);
-	pcModel->Wire(SPoint(0, .7, 6.4), SPoint(8, .7, 6.4), Rgb(132, 148, 140), FK_ChainLinkFence, 2);
-	for (i = 0; i < 16; i++)
-	{
-		if (i % 2 == 0)
-		{
-			pcModel->ThinWire(SPoint(i * .5 + .5 * cos(i * 1.3), .7 + .5 * sin(i * 1.3), 7.1 + .5 * sin(i * 1.3)), SPoint((i + 1) * .5 + .5 * cos(i * 1.3 + 1.3), .7 + .5 * sin(i * 1.3 + 1.3), 7.1 + .5 * sin(i * 1.3 + 1.3)), Rgb(168, 182, 174), FK_BarbedWire);
-		}
-		else
-		{
-			pcModel->Wire(SPoint(i * .5 + .5 * cos(i * 1.3), .7 + .5 * sin(i * 1.3), 7.1 + .5 * sin(i * 1.3)), SPoint((i + 1) * .5 + .5 * cos(i * 1.3 + 1.3), .7 + .5 * sin(i * 1.3 + 1.3), 7.1 + .5 * sin(i * 1.3 + 1.3)), Rgb(168, 182, 174), FK_BarbedWire);
-		}
-	}
+	AddRazorFence(pcModel, false);
+
+	pcModel = pcModels->Add("razor fence corner");
+	AddPole(pcModel, .7, .7, 0, 7.6, .28, Rgb(92, 110, 106));
+	AddRazorFence(pcModel, false);
+	AddRazorFence(pcModel, true);
 }
 
 
@@ -300,7 +424,7 @@ static void MakeTornFence(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each along its north side.
+// Each along its north side, and a corner's along its west side too.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeEdges(CModels* pcModels)

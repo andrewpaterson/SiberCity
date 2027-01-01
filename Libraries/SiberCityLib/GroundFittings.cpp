@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FireEscapes.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
+#include "OutdoorSpots.h"
 
 
 #define BRIDGE_SAVES	4		//Game cells that one over a pond has to spare whoever goes over it and not round.
@@ -990,8 +991,7 @@ bool CGroundFittings::HasBarrierBetween(SInt32Vec2 sCell, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a lot's open ground has a fence along that side, or is to have something else along it: of the sides of a game cell with nothing on it,
-// the first that PutEdges comes to.  Each game cell's are found once.
+// Whether a lot's open ground has a fence along that side, or is to have something else along it.  Each game cell's are found once.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::HasBarrier(int32 x, int32 y, ECitySide eSide)
@@ -999,7 +999,6 @@ bool CGroundFittings::HasBarrier(int32 x, int32 y, ECitySide eSide)
 	SBuildingFeatures	sFeatures;
 	uint8*				puiBarriers;
 	int32				iSide;
-	bool				bEdge;
 
 	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetLotAt(x, y) == NULL) || !mpcOpen->IsOpen(x, y))
 	{
@@ -1010,11 +1009,9 @@ bool CGroundFittings::HasBarrier(int32 x, int32 y, ECitySide eSide)
 	{
 		mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
 		*puiBarriers |= (uint8)(YARD_KNOWN | (sFeatures.uiWalls & ((1 << CS_Max) - 1)));
-		bEdge = false;
-		for (iSide = 0; (iSide < CS_Max) && !bEdge; iSide++)
+		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			bEdge = GetEdgeAt(x, y, (ECitySide)iSide) != PR_Max;
-			*puiBarriers |= (uint8)(bEdge ? (1 << iSide) : 0);
+			*puiBarriers |= (uint8)((GetEdgeAt(x, y, (ECitySide)iSide) != PR_Max) ? (1 << iSide) : 0);
 		}
 	}
 	return (*puiBarriers & (1 << eSide)) != 0;
@@ -1023,11 +1020,11 @@ bool CGroundFittings::HasBarrier(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Round every lot that's open, and along the top of every drop.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundFittings::PutEdges(void)
 {
-	int32	iSide;
 	int32	x;
 	int32	y;
 
@@ -1035,19 +1032,111 @@ void CGroundFittings::PutEdges(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			for (iSide = 0; iSide < CS_Max; iSide++)
-			{
-				if (mpcOpen->IsOpen(x, y))
-				{
-					PutEdge(x, y, (ECitySide)iSide);
-				}
-				else
-				{
-					PutDropRail(x, y, (ECitySide)iSide);
-				}
-			}
+			PutEdgesOf(x, y);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wherever there's room beside what else is in the game cell.  Two sides that meet have one piece that goes round the corner, as there's no room for
+// both where they'd cross.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutEdgesOf(int32 x, int32 y)
+{
+	uint16	auiEdges[CS_Max];
+	uint16	uiCorner;
+	int32	iBefore;
+	int32	i;
+
+	for (i = 0; i < CS_Max; i++)
+	{
+		auiEdges[i] = mpcOpen->IsOpen(x, y) ? GetEdgeAt(x, y, (ECitySide)i) : GetDropRail(x, y, (ECitySide)i);
+		auiEdges[i] = (mpcBuildings->HasGate(x, y, (ECitySide)i) || HasUserAt(x, y, (ECitySide)i)) ? (uint16)PR_Max : auiEdges[i];
+	}
+	for (i = 0; i < CS_Max; i++)
+	{
+		iBefore = (i + CS_Max - 1) % CS_Max;
+		uiCorner = GetEdgeCorner(auiEdges[i]);
+		if ((uiCorner != PR_Max) && (GetEdgeCorner(auiEdges[iBefore]) == uiCorner) && Put(x, y, uiCorner, (uint8)i))
+		{
+			auiEdges[i] = PR_Max;
+			auiEdges[iBefore] = PR_Max;
+		}
+	}
+	for (i = 0; i < CS_Max; i++)
+	{
+		Put(x, y, auiEdges[i], (uint8)i);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The piece for a corner that two sides of it come to, or PR_Max if it has none.  Hedges fill a corner as they are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CGroundFittings::GetEdgeCorner(uint16 uiEdge)
+{
+	switch (uiEdge)
+	{
+	case PR_LowWall:
+	case PR_BrokenWall:
+		return PR_LowWallCorner;
+	case PR_ParkRailing:
+		return PR_ParkRailingCorner;
+	case PR_GuardRail:
+		return PR_GuardRailCorner;
+	case PR_RazorFence:
+	case PR_TornFence:
+		return PR_RazorFenceCorner;
+	default:
+		return PR_Max;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something in a game cell is used by somebody who stands beyond that side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasUserAt(int32 x, int32 y, ECitySide eSide)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsUsedOutdoors(GetPlainProp(psProp->uiProp)) && (GetPropTurn(psProp) == GetOppositeSide(eSide)))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasBank(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsBank(psProp->uiProp))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -1074,55 +1163,25 @@ bool CGroundFittings::HasStepsUp(SInt32Vec2 sCell, ECitySide eUp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along the pavement or a building's yard where the lot beside it is a drop down, but for where it's gone down to by steps or a way in.
+// Along the pavement or a building's yard where the lot beside it is a drop down, but for where it's gone down to by steps or a way in.  PR_Max for nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-void CGroundFittings::PutDropRail(int32 x, int32 y, ECitySide eSide)
+uint16 CGroundFittings::GetDropRail(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sNext;
 
-	sNext = GetSideStep(eSide);
-	sNext.Init(x + sNext.x, y + sNext.y);
+	sNext = GetBeside(x, y, eSide);
 	if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == NULL) || (mpcLayout->GetLotAt(sNext.x, sNext.y) == mpcLayout->GetLotAt(x, y)) ||
 		IsLineUse(mpcLayout->GetLotAt(sNext.x, sNext.y)->eUse) || (mpcPlan->GetStoreys(x, y) > 0) || (mpcPlan->GetStoreys(sNext.x, sNext.y) > 0) ||
 		(mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(sNext.x, sNext.y) < GROUND_DROP))
 	{
-		return;
+		return PR_Max;
 	}
 	if ((mpcLayout->GetGround(x, y) != CG_Pavement) && ((mpcLayout->GetGround(x, y) != CG_Lot) || IsLineUse(mpcLayout->GetLotAt(x, y)->eUse) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y)))
 	{
-		return;
+		return PR_Max;
 	}
-	if (mpcBuildings->HasGate(x, y, eSide) || HasStepsUp(sNext, GetOppositeSide(eSide)))
-	{
-		return;
-	}
-	if (HasOnlyRailings(x, y))
-	{
-		Put(x, y, PR_ParkRailing, (uint8)eSide);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether nothing else is there: at a corner there's one on each side.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CGroundFittings::HasOnlyRailings(int32 x, int32 y)
-{
-	SCityProp*	psProp;
-	size		uiProps;
-
-	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
-	{
-		if (GetPlainProp(psProp->uiProp) != PR_ParkRailing)
-		{
-			return false;
-		}
-		psProp++;
-	}
-	return true;
+	return HasStepsUp(sNext, GetOppositeSide(eSide)) ? (uint16)PR_Max : (uint16)PR_ParkRailing;
 }
 
 
@@ -1194,21 +1253,7 @@ bool CGroundFittings::PutFootBridge(size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along a lot's own edge, but for where a path, a way in or a gate goes through it.
-//
-//////////////////////////////////////////////////////////////////////////
-void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
-{
-	if (!mpcBuildings->HasGate(x, y, eSide))
-	{
-		Put(x, y, GetEdgeAt(x, y, eSide), (uint8)eSide);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What goes along that side of a cell of open ground, or PR_Max for nothing.
+// What goes along that side of a cell of open ground, or PR_Max for nothing, as where a path or a way in goes through it, or where a bank goes up to it.
 // At the top of a drop there's a rail even in a yard, and where a hedge would have paving to grow out of.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1219,7 +1264,6 @@ uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 	SInt32Vec2			sStep;
 	EOpenEdge			eEdge;
 	uint16				uiLot;
-	uint16				uiNext;
 	bool				bDrop;
 
 	uiLot = mpcLayout->GetCell(x, y)->uiLot;
@@ -1230,13 +1274,12 @@ uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 		return PR_Max;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y) || mpcGrid->HasProps(x, y))
+	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeDoor(x, y) || HasBank(x, y))
 	{
 		return PR_Max;
 	}
 
 	//Beside a road that a car park's cars come in by there's nothing.
-	uiNext = mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot;
 	bDrop = mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(x + sStep.x, y + sStep.y) >= GROUND_DROP;
 	if (HasStepsUp(SInt32Vec2(x + sStep.x, y + sStep.y), GetOppositeSide(eSide)))
 	{
@@ -1247,7 +1290,7 @@ uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 	{
 		eEdge = ((psLot->eUse == LU_Yard) && ((GetChance(uiLot, 0, CH_YardWall) & 1) != 0)) ? OE_LowWall : OE_Railing;
 	}
-	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || ((uiNext != CITY_NONE) && (uiNext < uiLot) && (mpcOpen->GetEdge(uiNext) != OE_None))))
+	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || HasEdgeBeyond(SInt32Vec2(x, y), eSide)))
 	{
 		return PR_Max;
 	}
@@ -1260,6 +1303,22 @@ uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 		eEdge = OE_Railing;
 	}
 	return GetEdgeProp(eEdge, x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the lot beyond that side comes first, and has something along its side of it: one's enough for both.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasEdgeBeyond(SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sNext;
+	uint16		uiNext;
+
+	sNext = GetBeside(sCell.x, sCell.y, eSide);
+	uiNext = mpcLayout->GetCell(sNext.x, sNext.y)->uiLot;
+	return (uiNext != CITY_NONE) && (uiNext < mpcLayout->GetCell(sCell.x, sCell.y)->uiLot) && mpcOpen->IsOpen(sNext.x, sNext.y) && (GetEdgeAt(sNext.x, sNext.y, GetOppositeSide(eSide)) != PR_Max);
 }
 
 

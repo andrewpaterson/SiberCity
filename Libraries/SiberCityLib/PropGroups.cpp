@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityChance.h"
+#include "OpenGround.h"
 #include "PropBoxes.h"
 #include "TableRows.h"
 #include "OutdoorSpots.h"
@@ -1148,7 +1149,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 	SInt32Vec2			sStep;
 	int32				iSide;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcPlan->IsBuilt(x, y, 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeRoofDoor(x, y, 0) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcPlan->IsBuilt(x, y, 0) || mpcPlan->IsWay(x, y) || mpcPlan->IsBeforeRoofDoor(x, y, 0) || IsParkEdge(mpcLayout, x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}

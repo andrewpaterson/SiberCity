@@ -27,6 +27,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/OpenGround.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define VEHICLE_TOP		14	//Fine cells over a road that something may drive under.
@@ -738,6 +739,162 @@ void TestPondBridges(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's a wall, a hedge or a fence along that side of a game cell.  A hedge fills a corner, so it's along both sides of one.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasEdge(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eSide)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	bool		bCorner;
+
+	for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		bCorner = (psProp->uiProp == PR_LowWallCorner) || (psProp->uiProp == PR_ParkRailingCorner) || (psProp->uiProp == PR_RazorFenceCorner);
+		if (((psProp->uiProp >= PR_LowWall) && (psProp->uiProp <= PR_TornFence)) && ((GetPropTurn(psProp) == eSide) || IsHedge(psProp->uiProp) || (bCorner && (GetSideAfter(eSide) == GetPropTurn(psProp)))))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's along that side of a game cell right round a park: -1 where nothing's needed, as it's a path or a bank, or as a building's there.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountParkSide(CCity* pcCity, SInt32Vec2 sCell, ECitySide eSide)
+{
+	CCityGrid*	pcGrid;
+	SCityProp*	psProp;
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sWall;
+	size		uiProps;
+	int32		z;
+
+	pcGrid = pcCity->GetGrid();
+	sBeside = GetBeside(sCell.x, sCell.y, eSide);
+	if (!pcCity->GetLayout()->IsInside(sBeside.x, sBeside.y) || (pcCity->GetLayout()->GetLotAt(sBeside.x, sBeside.y) == pcCity->GetLayout()->GetLotAt(sCell.x, sCell.y)))
+	{
+		return -1;
+	}
+	if (HasEdge(pcGrid, sCell, eSide) || HasEdge(pcGrid, sBeside, GetOppositeSide(eSide)))
+	{
+		return 1;
+	}
+	for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsBank(psProp->uiProp))
+		{
+			return -1;
+		}
+	}
+	for (uiProps = pcGrid->GetProps(sBeside.x, sBeside.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsStepBank(psProp->uiProp))
+		{
+			return -1;
+		}
+	}
+	sWall.Init(sBeside.x * PATTERN_SIZE + PATTERN_SIZE / 2, sBeside.y * PATTERN_SIZE + PATTERN_SIZE / 2);
+	sWall.x += (eSide == CS_East) ? -PATTERN_SIZE / 2 : ((eSide == CS_West) ? PATTERN_SIZE / 2 - 1 : 0);
+	sWall.y += (eSide == CS_South) ? -PATTERN_SIZE / 2 : ((eSide == CS_North) ? PATTERN_SIZE / 2 - 1 : 0);
+	for (z = 1; z < LEVELS_IN_STOREY * PATTERN_SIZE; z++)
+	{
+		if (pcGrid->GetPatternKind(sWall.x, sWall.y, pcGrid->GetGroundHeight(sCell.x, sCell.y) + z) != FK_Air)
+		{
+			return -1;
+		}
+	}
+	return (pcGrid->GetGroundKind(sCell.x, sCell.y) == FK_PavingSlab) ? -1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A park that has a fence has it all the way round, corners and all, but for its paths and its banks, and every park can be walked into.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestParkFences(CCity* pcCity)
+{
+	CFootPaths	cPaths;
+	SLayoutLot*	psLot;
+	SCityProp*	psProp;
+	SInt32Vec2	sBeside;
+	size		uiProps;
+	size		ui;
+	int32		aiSides[2];		//Those of a park without anything along them, and with.
+	int32		iFenced;
+	int32		iFences;
+	int32		iGaps;
+	int32		iShut;
+	int32		iWays;
+	int32		iCorners;
+	int32		iKind;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	InitTestPaths(&cPaths, pcCity);
+	iFenced = 0;
+	iFences = 0;
+	iGaps = 0;
+	iShut = 0;
+	iCorners = 0;
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
+	{
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
+		if (psLot->eUse != LU_Park)
+		{
+			continue;
+		}
+		aiSides[0] = 0;
+		aiSides[1] = 0;
+		iWays = 0;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				for (iSide = 0; IsParkEdge(pcCity->GetLayout(), x, y) && (iSide < CS_Max); iSide++)
+				{
+					iKind = CountParkSide(pcCity, SInt32Vec2(x, y), (ECitySide)iSide);
+					if (iKind >= 0)
+					{
+						aiSides[iKind]++;
+					}
+					sBeside = GetBeside(x, y, (ECitySide)iSide);
+					if (pcCity->GetLayout()->IsInside(sBeside.x, sBeside.y) && (pcCity->GetLayout()->GetLotAt(sBeside.x, sBeside.y) != psLot))
+					{
+						iWays += (cPaths.IsWalkable(x, y) && cPaths.IsWalkable(sBeside.x, sBeside.y) && cPaths.CanStep(sBeside.x, sBeside.y, x, y)) ? 1 : 0;
+					}
+				}
+				for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					iCorners += ((psProp->uiProp == PR_ParkRailingCorner) || (psProp->uiProp == PR_LowWallCorner)) ? 1 : 0;
+				}
+			}
+		}
+		iShut += (iWays == 0) ? 1 : 0;
+		if (aiSides[1] > aiSides[0])
+		{
+			iFenced++;
+			iFences += aiSides[1];
+			iGaps += aiSides[0];
+		}
+	}
+	gcLogger.Info2(IntToString(iFenced), " parks with a fence, along ", IntToString(iFences), " sides of game cells, with ", IntToString(iGaps), " gaps and ", IntToString(iCorners), " corners", NULL);
+	AssertTrue(iFenced > 10);
+	AssertTrue(iCorners > 10);
+	AssertTrue(iGaps * 50 <= iFences);
+	AssertInt(0, iShut);
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -761,6 +918,7 @@ void TestOutdoors(void)
 	TestHedgesAndShrubs(&cCity);
 	TestPavedBanks(&cCity);
 	TestPondBridges(&cCity);
+	TestParkFences(&cCity);
 	cCity.Kill();
 
 	ObjectsKill();

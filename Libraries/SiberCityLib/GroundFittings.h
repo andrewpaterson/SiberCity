@@ -100,11 +100,14 @@ protected:
 	bool		IsWater(int32 x, int32 y);
 	bool		HasBarrierBetween(SInt32Vec2 sCell, ECitySide eSide);
 	bool		HasBarrier(int32 x, int32 y, ECitySide eSide);
-	void		PutEdge(int32 x, int32 y, ECitySide eSide);
+	void		PutEdgesOf(int32 x, int32 y);
+	uint16		GetEdgeCorner(uint16 uiEdge);
+	bool		HasUserAt(int32 x, int32 y, ECitySide eSide);
 	uint16		GetEdgeAt(int32 x, int32 y, ECitySide eSide);
 	bool		HasStepsUp(SInt32Vec2 sCell, ECitySide eUp);
-	void		PutDropRail(int32 x, int32 y, ECitySide eSide);
-	bool		HasOnlyRailings(int32 x, int32 y);
+	bool		HasEdgeBeyond(SInt32Vec2 sCell, ECitySide eSide);
+	bool		HasBank(int32 x, int32 y);
+	uint16		GetDropRail(int32 x, int32 y, ECitySide eSide);
 	void		PutFootBridges(void);
 	void		PutDealerYards(void);
 	bool		PutFootBridge(size uiLot);

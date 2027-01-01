@@ -152,5 +152,8 @@ protected:
 };
 
 
+bool	IsParkEdge(CCityLayout* pcLayout, int32 x, int32 y);
+
+
 #endif // __OPEN_GROUND_H__
 
