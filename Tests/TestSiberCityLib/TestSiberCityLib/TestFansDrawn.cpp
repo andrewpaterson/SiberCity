@@ -352,18 +352,28 @@ static void TestLitWhileManned(CCity* pcCity, CPictureStore* pcStore, CCitySimul
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first bench that has a welder at it, or the first that has none.
+// The first bench that has a welder at it, or the first that has none.  One seen from behind has no arc painted, so it's passed over.
 //
 //////////////////////////////////////////////////////////////////////////
-static SHeatSource* FindBench(CCityBehaviour* pcPeople, bool bManned)
+static SHeatSource* FindBench(CCityGrid* pcGrid, CCityBehaviour* pcPeople, bool bManned)
 {
 	SHeatSource*	psSource;
+	SCityProp*		psProp;
+	size			uiProps;
 	size			ui;
 
 	for (ui = 0; ui < pcPeople->GetHeats()->NumSources(); ui++)
 	{
 		psSource = pcPeople->GetHeats()->Get(ui);
-		if ((psSource->uiProp == PR_WeldingBench) && (bManned == (pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel) != STANDING_NOBODY)))
+		if (psSource->uiProp != PR_WeldingBench)
+		{
+			continue;
+		}
+		for (uiProps = pcGrid->GetProps(psSource->uiX, psSource->uiY, &psProp); (uiProps > 0) && (psProp->uiProp != PR_WeldingBench); uiProps--)
+		{
+			psProp++;
+		}
+		if ((uiProps > 0) && (GetPropTurn(psProp) != CS_South) && (bManned == (pcPeople->GetRoomAir()->GetWelder(psSource->uiX, psSource->uiY, psSource->uiLevel) != STANDING_NOBODY)))
 		{
 			return psSource;
 		}
@@ -404,7 +414,7 @@ static void TestSparksWhileWelding(void)
 	uiWelder = STANDING_NOBODY;
 	for (i = 0; i < 2; i++)
 	{
-		psSource = FindBench(pcPeople, i == 1);
+		psSource = FindBench(cCity.GetGrid(), pcPeople, i == 1);
 		AssertNotNull(psSource);
 		pArea->Choose(SInt32Vec2(psSource->uiX, psSource->uiY), (psSource->uiLevel / LEVELS_IN_STOREY + 1) * LEVELS_IN_STOREY, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 		cChanges.Find(pArea);

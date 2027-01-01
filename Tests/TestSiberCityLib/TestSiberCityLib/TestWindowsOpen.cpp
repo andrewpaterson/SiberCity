@@ -81,13 +81,27 @@ static void TestWindowsFound(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Most are at the ground, by fire escapes and on shops, and there are plenty there that have none.  All of a home's or a shop's floor has
+// Whose floors a window is on for its bars: a home's, or what its lot's units share.
+//
+//////////////////////////////////////////////////////////////////////////
+static size GetBarsUnit(CCity* pcCity, const SCityWindow* psWindow)
+{
+	uint16	uiHome;
+
+	uiHome = pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
+	return (uiHome != CITY_NONE) ? (size)uiHome : pcCity->GetRooms()->NumHomes() + pcCity->GetLayout()->GetCell(psWindow->uiX, psWindow->uiY)->uiLot;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most are at the ground and on shops, and there are plenty there that have none.  All of a home's or a shop's floor has
 // them or none of it has.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestWindowBars(CCity* pcCity)
 {
-	CArrayTemplate<uint8>	auiFloors;		//By home and storey, BARS_FLOOR_....
+	CArrayTemplate<uint8>	auiFloors;		//By home, and then what each lot's share, and storey, BARS_FLOOR_....
 	SCityWindow*			psWindow;
 	size					ui;
 	int32					aiAll[4];		//High up, by a fire escape, at the ground, and shops'.
@@ -95,18 +109,18 @@ static void TestWindowBars(CCity* pcCity)
 	int32					iWhich;
 	int32					iMixed;
 	uint8					uiFloor;
-	uint16					uiHome;
+	size					uiUnit;
 
 	auiFloors.Init();
-	auiFloors.AddNum(pcCity->GetRooms()->NumHomes() * CHANCE_STOREYS);
+	auiFloors.AddNum((pcCity->GetRooms()->NumHomes() + pcCity->GetRooms()->NumLots()) * CHANCE_STOREYS);
 	auiFloors.Zero();
 	for (ui = 0; ui < pcCity->GetWindows()->NumWindows(); ui++)
 	{
 		psWindow = pcCity->GetWindows()->Get(ui);
-		uiHome = pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
-		if ((psWindow->uiGlazing != GZ_Office) && (uiHome != CITY_NONE))
+		uiUnit = GetBarsUnit(pcCity, psWindow);
+		if ((psWindow->uiGlazing != GZ_Office) && !IsCellKind(pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiKind))
 		{
-			*auiFloors.Get((size)uiHome * CHANCE_STOREYS + psWindow->uiStorey) |= (uint8)((((psWindow->uiFlags & WINDOW_BARRED) != 0) ? BARS_FLOOR_SOME : BARS_FLOOR_NOT_ALL) | (((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? BARS_FLOOR_ESCAPE : 0));
+			*auiFloors.Get(uiUnit * CHANCE_STOREYS + psWindow->uiStorey) |= (uint8)((((psWindow->uiFlags & WINDOW_BARRED) != 0) ? BARS_FLOOR_SOME : BARS_FLOOR_NOT_ALL) | (((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) ? BARS_FLOOR_ESCAPE : 0));
 		}
 	}
 	iMixed = 0;
@@ -125,8 +139,8 @@ static void TestWindowBars(CCity* pcCity)
 		{
 			continue;
 		}
-		uiHome = pcCity->GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
-		uiFloor = (uiHome != CITY_NONE) ? *auiFloors.Get((size)uiHome * CHANCE_STOREYS + psWindow->uiStorey) : (uint8)0;
+		uiUnit = GetBarsUnit(pcCity, psWindow);
+		uiFloor = *auiFloors.Get(uiUnit * CHANCE_STOREYS + psWindow->uiStorey);
 		iWhich = (((psWindow->uiFlags & WINDOW_BY_ESCAPE) != 0) || ((uiFloor & BARS_FLOOR_ESCAPE) != 0)) ? 1 : 0;
 		iWhich = ((psWindow->uiFlags & WINDOW_LOW) != 0) ? 2 : iWhich;
 		iWhich = (psWindow->uiGlazing == GZ_Shop) ? 3 : iWhich;
@@ -136,7 +150,6 @@ static void TestWindowBars(CCity* pcCity)
 	gcLogger.Info2("High up ", IntToString(aiBarred[0]), " of ", IntToString(aiAll[0]), " have bars, by fire escapes ", IntToString(aiBarred[1]), " of ", IntToString(aiAll[1]), ", at the ground ", IntToString(aiBarred[2]), " of ", IntToString(aiAll[2]), " and on shops ", IntToString(aiBarred[3]), " of ", IntToString(aiAll[3]), NULL);
 	AssertTrue(aiAll[1] > 0);
 	AssertTrue(aiBarred[0] * 100 < aiAll[0] * 6);
-	AssertTrue(aiBarred[1] * 100 > aiAll[1] * 35);
 	AssertTrue(aiBarred[2] * 100 > aiAll[2] * 25);
 	AssertTrue(aiBarred[2] * 100 < aiAll[2] * 75);
 	AssertTrue(aiBarred[3] * 100 > aiAll[3] * 20);
@@ -337,6 +350,55 @@ static void TestSlidAndBars(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A town has only a few homes that a fire escape goes past, so they're counted in several.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBarsByEscapes(void)
+{
+	CCity					cCity;
+	CArrayTemplate<uint8>	auiSeen;		//By home and storey.
+	SCityWindow*			psWindow;
+	uint8*					puiSeen;
+	size					ui;
+	uint32					uiSeed;
+	int32					iFloors;
+	int32					iBarred;
+	uint16					uiHome;
+
+	iFloors = 0;
+	iBarred = 0;
+	for (uiSeed = 5; uiSeed < 12; uiSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, uiSeed, 192, 192, 40);
+		auiSeen.Init();
+		auiSeen.AddNum(cCity.GetRooms()->NumHomes() * CHANCE_STOREYS);
+		auiSeen.Zero();
+		for (ui = 0; ui < cCity.GetWindows()->NumWindows(); ui++)
+		{
+			psWindow = cCity.GetWindows()->Get(ui);
+			uiHome = cCity.GetRooms()->GetRoom(psWindow->uiRoom)->uiHome;
+			if ((uiHome == CITY_NONE) || ((psWindow->uiFlags & (WINDOW_BY_ESCAPE | WINDOW_LOW)) != WINDOW_BY_ESCAPE))
+			{
+				continue;
+			}
+			puiSeen = auiSeen.Get((size)uiHome * CHANCE_STOREYS + psWindow->uiStorey);
+			iFloors += (*puiSeen == 0) ? 1 : 0;
+			iBarred += ((*puiSeen == 0) && ((psWindow->uiFlags & WINDOW_BARRED) != 0)) ? 1 : 0;
+			*puiSeen = 1;
+		}
+		auiSeen.Kill();
+		cCity.Kill();
+	}
+	gcLogger.Info2("Of ", IntToString(iFloors), " floors of homes by fire escapes ", IntToString(iBarred), " have bars", NULL);
+	AssertTrue(iFloors > 20);
+	AssertTrue(iBarred * 100 > iFloors * 35);		//60 of 100 are meant to.
+	AssertTrue(iBarred * 100 < iFloors * 85);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -356,6 +418,7 @@ void TestWindowsOpen(void)
 	TestWindowMoves(&cCity);
 	TestOpenDrawn(&cCity);
 	cCity.Kill();
+	TestBarsByEscapes();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

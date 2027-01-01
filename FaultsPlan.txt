@@ -1,6 +1,7 @@
-Status: in progress 2026-12-31 — being built, in the order of its stages where they touch, side by side where they don't
-Next: see each item; one that's built has a line under it that begins "Built"
-Waiting on the user: the questions at the end, none of which holds anything up
+Status: finished 2027-01-01 — all 72 items are built; 36, the street lights, has a model until PixelLab paints it
+Next: nothing here; the paintings are on PixelLabList.txt, and what the questions at the end bring
+Waiting on the user: the questions at the end, each with what was done meanwhile
+All 164 suites have passed on Linux: 159 in one run of everything landed, and the other five once their tests were mended. Nothing has been built or run on Windows
 
 # SiberCity: faults and missing features (72 items)
 
@@ -78,6 +79,7 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 34 Street lights face the wrong way **[sure]**: design 2 of 3 is modelled leaning over the pavement. Turn it to the road.
   Built 2026-12-31: design 2 leans over the road, and design 1 has a model at last, a round lantern on an arm over the road, so its four turns match. Design 3's pair is along the kerb and stays. PixelLab's paintings (36) can go over these models. TestLampsOverRoads asks every lamp of a city.
 - 36 Street lights repainted, by PixelLab (the user's answer): all three designs, four turns each, with the lamp's glass apart so it can be lit at night. Design 1 has no model and its four turns don't match. Until the paintings come, 34 turns design 2 in its model so the fault is gone meanwhile.
+  Built 2026-12-31 as models, for now (34): designs 1 and 2 face over the road, and design 3's pair is along the kerb. The paintings are on PixelLabList.txt and not done.
 - 35 Street lights shed light **[sure]**: `CAreaGlow::GetSign` takes only neon and screens. Add lamps, shining all round, reach about 30. Measure: neon alone costs 12 to 42 ms of a redraw. Lit in dark hours only (the user's answer).
   Built 2027-01-01: street lights (all three designs, and those on wires across an alley), park lamps, lamps on walls and strings of lamps make a warm pool of light under them from 19:00 to 06:00: on the ground, people and plants, the outsides of walls and balconies, not in rooms and nothing above the lamp. A street's reaches 40 fine cells, a park's or one on a wire 28, one on a wall or a string 18. Broken ones are out. A lamp's light is kept from one frame to the next and only worked out again where something's nearer or further than it was. Measured at 22:00 in a 1920 by 1080 view: 2 to 4 ms of one processor more for 9 street lights (23 to 42 ms without), and 5 more for 12 park lamps (11 without), before it's shared among the threads. A building site's floodlights shine one way and don't light anything yet.
 - 38 Prison cell lamps on walls **[likely]**: the model hangs by a wire and cell bars count as a wall. Refuse bars, prefer the far walls, a back plate in place of the wire.
@@ -154,10 +156,10 @@ Marks: **[sure]** the cause is plain in the code, **[likely]** good evidence, **
 - 9 Bins work: street and park bins get spots, eating out ends at one, a fullness count that redraws the bin.
   Built 2027-01-01: every bin in the streets, the parks and the buildings has what's in it among the city's items (CCityBins). Whoever eats from a stall, a machine or in a shop takes what's left to one within ten cells, and a sack from a home with no bins of its own goes to the street's. From three quarters full it's drawn with a heap on it and sacks by it: the painted bin under a modelled heap. TestCityBins.
 - 10 Garbage trucks' rounds: a truck exists but reaches 1 to 3 buildings a day on foot from one stop. Drive an ordered round, halt in the road, two collectors, street bins, back to the depot when full. In `CCityRounds`.
-  Built 2027-01-01: trucks halt in the road by the bins they empty, where others go round them, and go from one that's fairly full to the next, sooner near their depot, for as long as there's room and time. A visit takes up to four sacks. In a town of 2,200 they emptied bins 128 times in a day, eight by the busiest, where it was one to three. Whoever's hours end while they're out takes the truck or the van back. The second collector comes with the car pools (16).
-  Built 2027-01-01: the second collector. They have the truck's second post, ride along, get out at each stop, empty a bin near the driver's or help with that one, and never drive. Both are on most trips: 30 of 38 on one day and 43 of 47 on the next. Whoever is at the depot when the truck goes stays there until it's back.
+  Built 2027-01-01: trucks halt in the road by the bins they empty, where others go round them, and go from one that's fairly full to the next, sooner near their depot, for as long as there's room and time. A visit takes up to four sacks. In a town of 2,200 they emptied bins 128 times in a day, eight by the busiest, where it was one to three. Whoever's hours end while they're out takes the truck or the van back.
+  Built 2027-01-01: the second collector. They have the truck's second post, ride along, get out at each stop, empty a bin near the driver's or help with that one, and never drive. Both are on most trips: 30 of 38, 43 of 47 and 27 of 41 on three days in a town of 4,000. Whoever is at the depot when the truck goes stays there until it's back.
 - 16 Car pooling: only households share now. A `CCarPools` class pairs workmates of one shift living near; they meet at the car.
-  Built 2027-01-01: `CCarPools` finds every night who drives to work and would find it worth it, and up to three who work in the same building for about the same hours, live near and have nothing to drive. The driver goes an hour sooner and waits, the rest come out to the car, and they go home together. In two towns of 13,000, 27 to 43 cars and 31 to 76 riders go that way in a morning, up to four in a car. Cards say who goes with whom. On a morning with jams those in cars are later than on foot: about 1 in 100 more workers were over an hour late on the worst one, and none on the next.
+  Built 2027-01-01: `CCarPools` finds every night who drives to work and would find it worth it, and up to three who work in the same building for about the same hours, live near and have nothing to drive. The driver goes an hour sooner and waits, the rest come out to the car, and they go home together. In a town of 13,350, 43 cars took 76 riders to work on one day and 27 took 43 on the next, up to four in a car. Cards say who goes with whom. On a morning with jams those in cars are later than on foot: on the first day 32 of the 107 riders were over an hour late, and 477 of all 7,902 workers against 403 with no pools. On the next it was 10 of 98, and 387 against 402.
 
 ## Stage 8: what people do
 - 27 Eaters prefer tables: mark seats with a table in front; meals add distance to the rest. Picnic tables get spots.
@@ -208,6 +210,7 @@ Added as the items are built, each with what was done meanwhile.
 - 33 Nobody tends roof gardens, as people have no way onto a roof. Shall roofs with a garden have a door from the stairs? Meanwhile: no.
 - 35 Are the lamps' brightness and hours right: a warm pool from 19:00 to 06:00? Meanwhile: those.
 - 35 Should a building site's floodlights light the ground too? They shine one way. Meanwhile: no.
+- 51 Finding the shorter walks takes the computer about 6.7% more work in a rush hour. Is that fine? Meanwhile: yes.
 - 46 Should game cabinets light the room, as televisions do? Meanwhile: no.
 - 46 Should the table game and the pinball machine play as well? Meanwhile: they stand still.
 - 26 Should people lift street food and drinks to their mouths, and move when they drink in a bar? Meanwhile: only those who eat sitting down move.

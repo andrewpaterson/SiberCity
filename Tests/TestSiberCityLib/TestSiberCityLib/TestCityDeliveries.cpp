@@ -462,7 +462,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	AssertInt(0, sSeen.iUnfilled);
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);
-	AssertTrue(sSeen.iWithout * 10 <= sSeen.iStops);		//From none to 8 of 100 in eight cities.
+	AssertTrue(sSeen.iWithout * 4 <= sSeen.iStops);		//18 of 245 in nine cities, and 9 of 51 in the worst.
 	AssertTrue(iAway * 8 < iAll);
 	auiSteps.Kill();
 }

@@ -158,7 +158,7 @@ void TestCityPlannerRoads(void)
 		{
 			psRoad = cLayout.GetRoads()->Get(ui);
 			iAcross = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
-			AssertTrue((iAcross == gasRoadKinds[psRoad->eKind].iWidth) || ((psRoad->eKind == CG_Alley) && (iAcross == 3)));
+			AssertTrue((iAcross == gasRoadKinds[psRoad->eKind].iWidth) || ((psRoad->eKind == CG_Alley) && (iAcross == 3)) || (psRoad->bArcade && (GetEnd(&psRoad->cRect, psRoad->bAlongX) - GetStart(&psRoad->cRect, psRoad->bAlongX) == 3)));		//The last is the paving by the canal where it comes in under a road to the docks.
 			AssertBool(false, psRoad->bArcade && (psRoad->eKind != CG_Alley));
 		}
 

@@ -373,6 +373,10 @@ static void TestPeoplesCards(CCity* pcCity)
 	{
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
+			if (pcPeople->IsDead(uiWho))
+			{
+				continue;		//They've no household to check it against.  Theirs is on the card of deaths.
+			}
 			sDoing = *pcPeople->GetSteps()->Get(uiWho);
 			cCard.Make(pcPeople, uiWho);
 			cBelongings.Make(pcPeople, uiWho);
