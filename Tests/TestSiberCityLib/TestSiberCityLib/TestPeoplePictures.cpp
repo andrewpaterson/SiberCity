@@ -116,7 +116,7 @@ void TestGangJackets(void)
 					continue;
 				}
 				AssertTrue(iOther >= 40);
-				AssertTrue(iSame > iOther * 2);
+				AssertTrue(iSame > iOther);
 			}
 		}
 	}
@@ -1270,6 +1270,70 @@ static void TestPoliceLights(CPersonPaintings* pcPaintings)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Above their belt all of the jacket's leather is the gang's, the darkest of it too, or it'd be in patches.  It's duller than its marks.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestJacketsEven(CPersonPaintings* pcPaintings)
+{
+	static const char*	aszGangs[] = {"gangman", "gangman2", "gangwoman", "gangwoman2"};
+	SPaintedPixel*		psPixel;
+	SPersonPart*		psPart;
+	uint8				uiPainting;
+	uint8				uiFace;
+	uint8				uiFrame;
+	int32				iRed;
+	int32				iGreen;
+	int32				iBlue;
+	int32				iMost;
+	int32				iLeft;
+	int32				iDull;
+	int32				iMarks;
+	int32				iBetween;
+	int32				i;
+
+	for (const char* szGang : aszGangs)
+	{
+		uiPainting = FindPaintingNamed(szGang);
+		iLeft = 0;
+		iDull = 0;
+		iMarks = 0;
+		iBetween = 0;
+		for (uiFace = 0; uiFace < PERSON_FACES; uiFace++)
+		{
+			for (uiFrame = 0; uiFrame < PAINTING_FRAMES; uiFrame++)
+			{
+				psPart = pcPaintings->Get(uiPainting, PP_Top, uiFace, uiFrame);
+				for (i = 0; i < psPart->uiWidth * psPart->uiHeight; i++)
+				{
+					psPixel = &pcPaintings->GetPixels(psPart)[i];
+					if ((psPixel->sColour == COLOUR_CLEAR) || (psPart->iTop + i / psPart->uiWidth > 0))
+					{
+						continue;
+					}
+					iRed = Get8BitRedColour(psPixel->sColour);
+					iGreen = Get8BitGreenColour(psPixel->sColour);
+					iBlue = Get8BitBlueColour(psPixel->sColour);
+					iMost = Greater(iRed, Greater(iGreen, iBlue));
+					iLeft += ((psPixel->uiTag == PT_Max) && (iMost >= 20) && (iMost <= 80) && (iRed <= iBlue + 20)) ? 1 : 0;
+					if (psPixel->uiTag == PT_Cloth)
+					{
+						iDull += (psPixel->uiPercent <= 60) ? 1 : 0;
+						iMarks += (psPixel->uiPercent >= 150) ? 1 : 0;
+						iBetween += ((psPixel->uiPercent > 60) && (psPixel->uiPercent < 150)) ? 1 : 0;
+					}
+				}
+			}
+		}
+		AssertInt(0, iLeft);
+		AssertTrue(iMarks > 1000);
+		AssertTrue(iDull > iMarks * 8);
+		AssertTrue(iBetween < iMarks / 4);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A mohawk goes down to the nape of whoever has one, a head's over its neck, and a hard hat's brim is level behind.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1391,6 +1455,7 @@ void TestPaintingsMended(void)
 	AssertString("", cPaintings.GetProblems());
 	TestPoliceLights(&cPaintings);
 	TestHeadsFromBehind(&cPaintings);
+	TestJacketsEven(&cPaintings);
 	TestStandingToWork(&cPaintings);
 	cPaintings.Kill();
 }

@@ -48,11 +48,13 @@ static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads the
 #define GANG_MARK_LEAST		115			//The brightest of its three colours.
 #define GANG_MARK_STRONG	.6			//How much less the least of them is.
 #define GANG_MARK_PERCENT	170
-#define LEATHER_LEAST		30			//What's darker is a seam or a line round it,
+#define GANG_EDGE_OVER		14			//The edge of a mark is less strong: its colour's only this much over the others.
+#define GANG_BELT			0			//Rows below their hips' joint: what's all lower is a bit of their trousers, and no sleeve.
+#define LEATHER_LEAST		16			//What's darker is a seam or a line round it,
 #define LEATHER_MOST		81			//and what's brighter is a stud.
 #define LEATHER_WARM		.45			//Stronger than this it's skin in the shade.
-#define LEATHER_DARK		42			//Percent of the gang's colour, and
-#define LEATHER_LIGHT		95
+#define LEATHER_DARK		12			//Percent of the gang's colour: it's dull, and only its marks shine.
+#define LEATHER_LIGHT		58
 
 
 static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying, FP_StandingBowed, FP_FallingHit};
@@ -166,11 +168,52 @@ static int32 GetGangPercent(const SPaint& sPaint)
 	{
 		return GANG_MARK_PERCENT;
 	}
+	if ((sPaint.g > Greater(sPaint.r, sPaint.b) + GANG_EDGE_OVER) || (Lesser(sPaint.r, sPaint.b) > sPaint.g + GANG_EDGE_OVER))
+	{
+		return GANG_MARK_PERCENT * iMost / 255;
+	}
 	if ((iMost < LEATHER_LEAST) || (iMost > LEATHER_MOST) || ((iMost == sPaint.r) && (iMost - iLeast > iMost * LEATHER_WARM)))
 	{
 		return 0;
 	}
 	return LEATHER_DARK + (iMost - LEATHER_LEAST) * (LEATHER_LIGHT - LEATHER_DARK) / (LEATHER_MOST - LEATHER_LEAST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What of a top is some gang's jacket: each piece of it that isn't all below their belt.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPointSet FindJacket(const CGamePixels& cPixels)
+{
+	CPointSet	cAll;
+	CPointSet	cJacket;
+	int32		iTop;
+
+	for (const SPixelOf<SGamePaint>& s : cPixels)
+	{
+		if ((s.t.uiWhose == PW_Own) && (GetGangPercent(s.t.sPaint) > 0))
+		{
+			cAll.Add(s.At());
+		}
+	}
+	for (const CPointSet& cPiece : SortedPieces(cAll))
+	{
+		iTop = GANG_BELT + 1;
+		for (const SPoint& s : cPiece)
+		{
+			iTop = Lesser(iTop, s.y);
+		}
+		if (iTop <= GANG_BELT)
+		{
+			for (const SPoint& s : cPiece)
+			{
+				cJacket.Add(s);
+			}
+		}
+	}
+	return cJacket;
 }
 
 
@@ -182,13 +225,16 @@ static int32 GetGangPercent(const SPaint& sPaint)
 static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPart ePart, const CGamePixels& cPixels, const SPoint& sCorner, int32 iFace)
 {
 	const SPartCell*	psCell;
-	bool				bGang;
+	CPointSet			cJacket;
 	int32				iGang;
 	int32				x;
 	int32				y;
 
 	psCell = &gasPartCells[ePart];
-	bGang = (ePart == CP_Top) && (psPainting->ePerson != PN_None) && gasPaintedPeople[psPainting->ePerson].Is(PG_Gang);
+	if ((ePart == CP_Top) && (psPainting->ePerson != PN_None) && gasPaintedPeople[psPainting->ePerson].Is(PG_Gang))
+	{
+		cJacket = FindJacket(cPixels);
+	}
 	for (const SPixelOf<SGamePaint>& s : cPixels)
 	{
 		x = s.x + psCell->iLeft;
@@ -199,7 +245,7 @@ static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPar
 			continue;
 		}
 		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, HasPoliceLights(psPainting->ePerson, s.t) ? GetPoliceBlue(s.t.sPaint) : s.t.sPaint);
-		iGang = (bGang && (s.t.uiWhose == PW_Own)) ? GetGangPercent(s.t.sPaint) : 0;
+		iGang = cJacket.Has(s.At()) ? GetGangPercent(s.t.sPaint) : 0;
 		if (iGang > 0)
 		{
 			pcSheet->SetPaint(SHEET_WIDE + sCorner.x + x, sCorner.y + y, Rgb(s.t.iNear, GANG_WHOSE, iGang));
