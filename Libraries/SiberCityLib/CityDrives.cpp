@@ -118,7 +118,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
 CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
 int32 CCityDrives::GetSeats(uint16 uiVehicle) { return GetVehicleSeats(mpcVehicles->Get(uiVehicle)->uiKind); }
-bool CCityDrives::HasRoom(uint16 uiVehicle) { return GetDrive(uiVehicle)->uiRiders < GetSeats(uiVehicle); }
+bool CCityDrives::HasRoom(uint16 uiVehicle) { return GetDrive(uiVehicle)->uiRiders + CountBeside(uiVehicle) < GetSeats(uiVehicle); }
 bool CCityDrives::HasDoors(uint16 uiVehicle) { return !GetCarrier(mpcVehicles->Get(uiVehicle)->uiKind)->bOpen; }		//They only get on a scooter.
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
 size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
@@ -128,6 +128,49 @@ SCityDrive* CCityDrives::GetDrive(uint16 uiVehicle) { return masDrives.Get(uiVeh
 uint8 CCityDrives::GetState(uint16 uiVehicle) { return (uiVehicle < masDrives.NumElements()) ? GetDrive(uiVehicle)->uiState : (uint8)DR_None; }
 bool CCityDrives::IsThere(uint16 uiVehicle) { return GetState(uiVehicle) == DR_There; }
 bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= DR_Driving; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many come along at the side of one of its riders without being one: they get in when that one does.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::CountBeside(uint16 uiVehicle)
+{
+	CWalkerCompany*	pcCompany;
+	uint16			uiWho;
+	int32			iBeside;
+	size			ui;
+
+	iBeside = 0;
+	pcCompany = mpcPeople->GetWalkers()->GetCompany();
+	for (ui = 0; ui < pcCompany->NumAtSides(); ui++)
+	{
+		uiWho = pcCompany->GetAtSide(ui);
+		iBeside += (pcCompany->IsBeside(uiWho) && IsRider(uiVehicle, mpcPeople->GetWalkers()->Get(uiWho)->uiBeside) && !IsRider(uiVehicle, uiWho)) ? 1 : 0;
+	}
+	return iBeside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever's at the side of somebody who's getting into something would be one too many in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsLeftOut(uint16 uiWho)
+{
+	SCityWalker*	psWith;
+	uint16			uiVehicle;
+
+	psWith = mpcPeople->GetWalkers()->Get(mpcPeople->GetWalkers()->Get(uiWho)->uiBeside);
+	if ((psWith->uiLeg != WK_ToVehicle) && (psWith->uiLeg != WK_GettingIn))
+	{
+		return false;
+	}
+	uiVehicle = psWith->GetLeg()->uiLine;
+	return !IsRider(uiVehicle, uiWho) && (GetState(uiVehicle) != DR_None) && (GetDrive(uiVehicle)->uiRiders + CountBeside(uiVehicle) > GetSeats(uiVehicle));
+}
 
 
 //////////////////////////////////////////////////////////////////////////

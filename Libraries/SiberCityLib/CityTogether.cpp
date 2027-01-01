@@ -321,7 +321,7 @@ void CCityTogether::ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd)
 //////////////////////////////////////////////////////////////////////////
 //
 // Those who live together or like each other, and are on their way to the same place, go there side by side.  They part when they go
-// indoors, where there's less room, or if one of them thinks better of it.
+// indoors, where there's less room, if one of them thinks better of it, or if a car has no seat for them all.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTogether::Pass(void)
@@ -351,7 +351,7 @@ void CCityTogether::Pass(void)
 		if (mpcPeople->GetWalkers()->GetCompany()->IsBeside(uiWho))
 		{
 			uiOther = mpcPeople->GetWalkers()->Get(uiWho)->uiBeside;
-			if (!IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && (!mpcPeople->GetWalkers()->IsWalking(uiOther) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->GetWalkers()->Get(uiOther)->bRunning || (mpcPeople->GetWalkers()->Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
+			if (!IsArrestTask(mpcPeople->GetTaskOf(uiWho)) && (!mpcPeople->GetWalkers()->IsWalking(uiOther) || mpcPeople->GetWalkers()->Get(uiWho)->bRunning || mpcPeople->GetWalkers()->Get(uiOther)->bRunning || (mpcPeople->GetWalkers()->Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther) || mpcPeople->GetDrives()->IsLeftOut(uiWho)))
 			{
 				mpcPeople->GetWalkers()->GetCompany()->LeaveSide(uiWho);
 				continue;

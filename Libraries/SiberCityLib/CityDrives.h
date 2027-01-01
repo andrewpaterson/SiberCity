@@ -136,11 +136,13 @@ public:
 	bool			HasDoors(uint16 uiVehicle);
 	int32			GetSeats(uint16 uiVehicle);				//With whoever drives (GetVehicleSeats).
 	bool			HasRoom(uint16 uiVehicle);
+	bool			IsLeftOut(uint16 uiWho);
 	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
 	void		TakeFromBack(uint16 uiVehicle, uint16 uiWho);
 
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);
+	int32		CountBeside(uint16 uiVehicle);
 	uint16		GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo);
 	uint16		GetHouseholds(uint16 uiWho, int32 iOne, SInt32Vec2 sTo);
 	int32		ReckonIn(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise);
