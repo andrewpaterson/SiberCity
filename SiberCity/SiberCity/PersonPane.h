@@ -39,7 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PERSON_PANE_TIMES			3		//How many times their size someone's shown.
 #define PERSON_PANE_NEEDS_HEIGHT	108		//Of the bars under them.
-#define PERSON_PANE_HEIGHT			(PERSON_PICTURE_HEIGHT * PERSON_PANE_TIMES + PERSON_PANE_NEEDS_HEIGHT)
+#define PERSON_PANE_HEIGHT			(PREVIEW_HEIGHT * PERSON_PANE_TIMES + PERSON_PANE_NEEDS_HEIGHT)
 
 
 //Whoever's chosen, or whichever parked vehicle.

@@ -256,6 +256,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 	int32				iNoBath;
 	int32				iNoKitchen;
 	int32				iTiny;
+	int32				iSmall;
 	int32				i;
 
 	PlanTestCity(&sGround.cLayout, uiSeed);
@@ -349,6 +350,14 @@ static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 		iTiny += ((cRooms.GetRoom(ui)->uiKind == RK_Bedroom) || (cRooms.GetRoom(ui)->uiKind == RK_Living)) && (cRooms.GetRoom(ui)->uiCells < 3) ? 1 : 0;
 	}
 	AssertInt(0, iTiny);
+
+	//Nearly all the bedrooms have room for a bed and a way round it.
+	iSmall = 0;
+	for (ui = 0; ui < cRooms.NumRooms(); ui++)
+	{
+		iSmall += ((cRooms.GetRoom(ui)->uiKind == RK_Bedroom) && (cRooms.GetRoom(ui)->uiCells < 6)) ? 1 : 0;
+	}
+	AssertTrue(iSmall * 10 < aiKinds[RK_Bedroom]);
 
 	cPlan.Kill();
 	cRooms.Kill();

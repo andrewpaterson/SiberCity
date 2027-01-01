@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BEDS_WASHROOM		13		//One of so many game cells of a storey of beds is a washroom's, and
 #define BEDS_COMMON			16		//of so many is somewhere to sit.
 #define BEDS_SHARED_LEAST	6		//Neither's made for less than this.
+#define BEDROOM_WIDE		3		//Game cells: a bed's two deep, and there's to be room round it.
 #define STACK_HOME_LEAST	4		//Game cells of a home in the slum.
 #define STACK_TWO_LEAST		13		//With this much there are two.
 #define STACK_BED_CELLS		4
@@ -256,12 +257,12 @@ EHomeKind CHomeCutter::PickFlat(int32 iWide, int32 iDeep, int32* piWide)
 	iOpen = iShared + ((mpcStorey->GetDistrict() == CD_LightHousing) ? 13 : 2);
 	if ((iChance >= iStudios) && (iChance < iShared) && (iWide >= 6) && (iDeep >= 5))
 	{
-		*piWide = mpcPlanner->GetRandom()->Next(6, 8);
+		*piWide = mpcPlanner->GetRandom()->Next(6, 9);
 		return HK_SharedFlat;
 	}
 	if ((iChance >= iShared) && (iWide >= 5) && (iDeep >= 4))
 	{
-		*piWide = mpcPlanner->GetRandom()->Next(5, 9);
+		*piWide = mpcPlanner->GetRandom()->Next(6, 10);
 		return (iChance < iOpen) ? HK_OpenPlan : HK_FamilyFlat;
 	}
 	return HK_Studio;
@@ -329,6 +330,7 @@ void CHomeCutter::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKi
 	int32		iBath;
 	int32		iBeds;
 	int32		iBed;
+	int32		iMain;
 	int32		i;
 
 	iDeep = mpcStorey->GetDepth(psStrip, iFrom, iWide);
@@ -339,11 +341,12 @@ void CHomeCutter::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKi
 	case HK_FamilyFlat:
 		iFront = (iDeep >= 6) ? 3 : 2;
 		iBath = (iWide >= 6) ? 2 : 1;
-		iBed = (iWide >= 7) ? 2 : 0;	//Where the second bedroom ends.
+		iMain = (iWide >= 2 * BEDROOM_WIDE) ? BEDROOM_WIDE : 2;		//How wide the first bedroom is.
+		iBed = (iWide >= 3 * BEDROOM_WIDE) ? BEDROOM_WIDE : 0;		//Where the second ends.
 		asRooms[iRooms++] = {RK_Hall, iBath, iBath + 1, 0, iFront};
-		asRooms[iRooms++] = {RK_Living, iBed, iWide - ((iWide >= 8) ? 3 : 2), iFront, PLAN_SIDE};
+		asRooms[iRooms++] = {RK_Living, iBed, iWide - iMain, iFront, PLAN_SIDE};
 		asRooms[iRooms++] = {RK_Kitchen, iBath + 1, iWide, 0, iFront};
-		asRooms[iRooms++] = {RK_Bedroom, iWide - ((iWide >= 8) ? 3 : 2), iWide, iFront, PLAN_SIDE};
+		asRooms[iRooms++] = {RK_Bedroom, iWide - iMain, iWide, iFront, PLAN_SIDE};
 		if (iBed > 0)
 		{
 			asRooms[iRooms++] = {RK_Bedroom, 0, iBed, iFront, PLAN_SIDE};
@@ -354,9 +357,9 @@ void CHomeCutter::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKi
 
 	case HK_SharedFlat:
 		asRooms[iRooms++] = {RK_SharedKitchen, 0, iWide, 0, 3};
-		for (iBed = 0; iBed + 1 < iWide; iBed += 2)
+		for (iBed = 0; (iBed == 0) || (iBed + BEDROOM_WIDE <= iWide); iBed += BEDROOM_WIDE)
 		{
-			asRooms[iRooms++] = {RK_Bedroom, iBed, (iBed + 3 >= iWide) ? iWide : iBed + 2, 3, PLAN_SIDE};
+			asRooms[iRooms++] = {RK_Bedroom, iBed, (iBed + 2 * BEDROOM_WIDE > iWide) ? iWide : iBed + BEDROOM_WIDE, 3, PLAN_SIDE};
 			iBeds++;
 		}
 		asRooms[iRooms++] = {RK_Bathroom, 0, 2, 0, 2};
@@ -367,7 +370,7 @@ void CHomeCutter::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKi
 		asRooms[iRooms++] = {RK_OpenPlan, 0, iWide, 0, PLAN_SIDE};
 		if ((iWide >= 6) && (iDeep >= 5))
 		{
-			asRooms[iRooms++] = {RK_Bedroom, 0, (iWide >= 8) ? 3 : 2, 2, PLAN_SIDE};
+			asRooms[iRooms++] = {RK_Bedroom, 0, (iWide >= 7) ? BEDROOM_WIDE : 2, 2, PLAN_SIDE};
 		}
 		asRooms[iRooms++] = {RK_Bathroom, 0, 2, 0, 2};
 		iBeds = mpcPlanner->GetRandom()->Next(1, (eKind == HK_Penthouse) ? 2 : 3);
@@ -445,11 +448,19 @@ void CHomeCutter::CutHouse(SPlanStrip* psStrip)
 	int32	iFrom;
 	int32	iWide;
 	int32	iLeft;
+	int32	iLeast;
+	int32	i;
 
 	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
 	{
+		//None's only two game cells each way.
 		iLeft = psStrip->iLength - iFrom;
-		iWide = ((iLeft <= 3) || psStrip->bCore) ? iLeft : ((iLeft <= 6) ? iLeft - 2 : 3);
+		iLeast = 2;
+		for (i = iFrom; i < psStrip->iLength; i++)
+		{
+			iLeast = (psStrip->aiDepths[i] <= 2) ? BEDROOM_WIDE : iLeast;
+		}
+		iWide = ((iLeft < 2 * iLeast) || psStrip->bCore) ? iLeft : ((iLeft <= 2 * BEDROOM_WIDE) ? iLeft - iLeast : BEDROOM_WIDE);
 		mpcStorey->FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, mpcStorey->AddRoom(RK_Bedroom, muiHouse));
 		if (!mbHouseBath && (iWide >= 2) && ((miHouseStorey == 1) || (miHouseStoreys == 1)))
 		{

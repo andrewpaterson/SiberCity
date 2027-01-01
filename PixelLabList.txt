@@ -42,6 +42,9 @@ Must be redrawn
   as they move with whoever sits on them. About 4 pictures of each, and 2 of the seat.
 - The bins in the street, in the parks and in rooms (the user's decision, 2026-12-31): each empty and full, as they fill
   and the truck empties them. Three bins from four sides: about 24 pictures.
+- The beds (the user's decision, 2027-01-01; FaultsPlan2.txt, item 10): all are longer now, so that somebody fits in one, and the
+  old paintings were of short ones. Four single beds, a double, a big one, a bunk, a mattress, a hospital's, a cell's and a
+  prison's. Each is two pieces that are painted as one, seen from four sides: 44 pictures.
 
 Only if the user wants it
 -------------------------

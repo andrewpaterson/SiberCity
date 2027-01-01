@@ -245,6 +245,7 @@ int32 CRoomFurnisher::PutBayRow(uint16 uiProp, ECitySide eWayIn, int32 iWayIn, i
 		sPlace.sCorner.Init(Lesser(sCell.x, sOther.x) * PATTERN_SIZE, Lesser(sCell.y, sOther.y) * PATTERN_SIZE);
 		sPlace.uiTurn = (uint8)((GetOppositeSide(eWayIn) + 3) & 3);		//Its bonnet is away from the way in.
 		sPlace.iWorth = 0;
+		sPlace.sShift.Init(0, 0);
 		if (bPut)
 		{
 			uiPut = (uint16)(((iBays > 0) && IsLikely(&mcRandom, BAY_EMPTY)) ? (uint16)PR_VehicleLiftEmpty : (((iBays & 1) != 0) ? (uint16)PR_VehicleLiftVan : uiProp));

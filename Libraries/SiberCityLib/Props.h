@@ -185,12 +185,12 @@ enum EProp
 	PR_ShackStovePipe = PR_TealContainer + 3,
 	PR_PlatformSign,
 	PR_Mattress,
-	PR_SingleBed,
-	PR_DoubleBed,
-	PR_BigBed,
-	PR_Cot,
+	PR_SingleBed = PR_Mattress + 2,
+	PR_DoubleBed = PR_SingleBed + 2,
+	PR_BigBed = PR_DoubleBed + 2,
+	PR_Cot = PR_BigBed + 2,
 	PR_BunkBed,
-	PR_SleepingPods,
+	PR_SleepingPods = PR_BunkBed + 2,
 	PR_KitchenStool,
 	PR_KitchenChair,
 	PR_SteelChair,
@@ -388,13 +388,13 @@ enum EProp
 	PR_ChargeDesk,
 	PR_RadioConsole,
 	PR_CellBunk,
-	PR_SteelToilet,
+	PR_SteelToilet = PR_CellBunk + 2,
 	PR_EvidenceCage,
 	PR_RiotRack,
 	PR_InterviewTable,
 	PR_WantedScreen,
 	PR_HospitalBed,
-	PR_DripStand,
+	PR_DripStand = PR_HospitalBed + 2,
 	PR_WardScreen,
 	PR_NursesStation,
 	PR_OperatingTable,
@@ -1185,9 +1185,9 @@ enum EProp
 	PR_Armchair2,
 	PR_Armchair3,
 	PR_SingleBed2,
-	PR_SingleBed3,
-	PR_SingleBed4,
-	PR_KitchenTable2,
+	PR_SingleBed3 = PR_SingleBed2 + 2,
+	PR_SingleBed4 = PR_SingleBed3 + 2,
+	PR_KitchenTable2 = PR_SingleBed4 + 2,
 	PR_KitchenTable3,
 	PR_KitchenChair2,
 	PR_KitchenChair3,
@@ -1355,7 +1355,7 @@ enum EProp
 	PR_PrisonCabin = PR_PrisonTower + 4,
 	PR_PrisonGate = PR_PrisonCabin + 4,
 	PR_PrisonBunk = PR_PrisonGate + 2,
-	PR_CanteenTable,
+	PR_CanteenTable = PR_PrisonBunk + 2,
 	PR_VisitingBooth = PR_CanteenTable + 2,
 	PR_PrisonSign,
 	PR_Stretcher,
@@ -1491,6 +1491,7 @@ bool	IsTail(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 void	FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind);
 uint16	GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z);
+void	GetWholeThing(CPropTable* pcProps, uint16 uiProp, uint8 uiTurn, SInt32Vec3* psCorner, SInt32Vec2* psSize);
 SFloat32Vec3	GetTurnedPlace(SFloat32Vec3 sPlace, const SPropShape* psShape, uint8 uiTurn);
 
 

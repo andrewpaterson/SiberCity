@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
-Next: stage 2, floor space: 10 beds first
+Next: stage 2, floor space: 1 lobbies, then the city's size
 Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
 
 # SiberCity: 40 faults and missing features
@@ -21,6 +21,8 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 None of these holds anything up.  Each says what I did meanwhile.
 1. **26 Meters:** from how tired or hungry should somebody run for a shorter time? I took the lowest three eighths of the bar (below 95 of 255), which is about where the bar turns amber.
 2. **15 Names:** which buildings are big enough for a name? I took flats, offices and hotels of 4 storeys or more.
+3. **10 Beds:** I took 10 of your "9 or 10", and left sleeping pods 7 deep, as nobody in one is seen. Should pods grow too?
+4. **10 Bedrooms:** some family flats have one bedroom where they had two small ones, as the rest didn't fit. Is that all right, or would you have wider buildings?
 
 ## What has to come before what
 - Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
@@ -43,7 +45,9 @@ None of these holds anything up.  Each says what I did meanwhile.
 
 ## Stage 2: floor space (every city changes, so it's done once and early)
 - **10 Beds [sure]:** sleepers are placed at the bed's middle and too high, and the bed is 7 fine cells long for a person of about 8. Make beds 10 long and set the sleeper once, lower and further down. A 10 long bed takes two game cells, and two-cell things can't stand along walls today (`FindWallPlaces` skips them), so that comes first. It covers home, hotel, ward, dormitory and prison beds.
+  - Built 2027-01-01: every bed is 10 long, 11 with a headboard, and stands along a wall with its foot in the next game cell. Whoever's in it lies with their head on its pillow, in homes, wards, cells and prisons, and their card shows all of the bed. Pods and cots are as they were. Before and after: ~/tmp/sibercity-faults2/beds-before-after.png. Their old paintings were of short beds, so they're drawn from their models until they're painted again.
 - **Bigger rooms:** most bedrooms are 2 or 3 cells wide, and a flat's depth is what's left behind its hall. Bedrooms, hotel rooms, wards and cells get a cell more where a bed needs it, and homes and lots grow to fit.
+  - Built 2027-01-01: a bedroom's 3 game cells wide. Shared and family flats are wider, and a family's second bedroom is only in one 9 wide. That takes 4% of the places to live (city 1 from 16,229 to 15,553), which the city's size gives back.
 - **1 Lobbies [new]:** a building has one door, one lift and one stair for each unit, and about 20 places in the code assume so. From 4 storeys: two or three double doors into a lobby, two lifts (three from 10 storeys) and two stairs where they fit. People choose the lift with the shortest wait.
 - **City size:** it's 576 cells a side (1 km), and places can be numbered up to 1,024. I grow it until as many people live there as now, about 13,900 in city 1. My guess is about 640. I measure starting time, tick time and memory before and after, and show you the numbers.
 

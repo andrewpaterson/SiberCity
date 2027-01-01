@@ -46,11 +46,11 @@ static const SSpotKind	gsLookedAt = {PR_Max, SU_Stand, BEHAVIOUR_NONE, 0, 0, AT_
 static const SSpotKind	gasSpotKinds[] =
 {
 	//Prop.				Use.		Task.				Need.			Amount.	At.				Places.	Apart.	Out.	High.	Upper.
-	{PR_Mattress,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	220,	AT_Here,		1,		0,		0,		8,		0},
-	{PR_SingleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		1,		0,		0,		12,		0},
-	{PR_DoubleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		7,		0,		12,		0},
-	{PR_BigBed,			SU_Lie,		PTA_GoToBed,		CN_Tiredness,	250,	AT_Here,		2,		7,		0,		12,		0},
-	{PR_BunkBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		0,		0,		10,		28},
+	{PR_Mattress,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	220,	AT_Here,		1,		0,		17,		3,		0},
+	{PR_SingleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		1,		0,		20,		8,		0},
+	{PR_DoubleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		7,		20,		8,		0},
+	{PR_BigBed,			SU_Lie,		PTA_GoToBed,		CN_Tiredness,	250,	AT_Here,		2,		7,		20,		8,		0},
+	{PR_BunkBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		0,		19,		8,		25},
 	{PR_SleepingPods,	SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		0,		0,		6,		28},
 	{PR_Cot,			SU_Lie,		BEHAVIOUR_NONE,		0,				0,		AT_Here,		1,		0,		0,		8,		0},
 	{PR_KitchenStool,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
@@ -214,12 +214,12 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_CandleRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_RadioConsole,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_HealingTank,	SU_In,	PTA_BeHealed,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	0,	0},
-	{PR_HospitalBed,	SU_Lie,	PTA_LieInWard,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	12,	0},
+	{PR_HospitalBed,	SU_Lie,	PTA_LieInWard,	NEED_NONE,	0,	AT_Here,	1,	0,	19,	9,	0},
 	{PR_HospitalBed,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_TelephoneTable,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Phone,	1,	0,	0,	0,	0},
 	{PR_WallTelephone,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Phone,	1,	0,	0,	0,	0},
-	{PR_CellBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	PAT_Cell,	1,	0,	6,	8,	0},
-	{PR_PrisonBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	CPA_PrisonBunk,	2,	4,	6,	8,	28},
+	{PR_CellBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	PAT_Cell,	1,	0,	6,	7,	0},
+	{PR_PrisonBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	CPA_PrisonBunk,	2,	1,	6,	9,	28},
 	{PR_CanteenTable,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	26,	0,	0},
 	{PR_CanteenTable,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	6,	0,	0},		//Those behind it.
 	{PR_CanteenTable + 1,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	26,	0,	0},
@@ -336,6 +336,26 @@ bool IsUsed(uint16 uiProp)
 	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)
 	{
 		if (gasSpotKinds[ui].uiProp == uiProp)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a bed of any kind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLainOn(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)
+	{
+		if ((gasSpotKinds[ui].uiProp == uiProp) && (gasSpotKinds[ui].eUse == SU_Lie))
 		{
 			return true;
 		}
@@ -647,6 +667,10 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 
 	uiTurn = GetPropTurn(psProp);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
+	if (psKind->eUse == SU_Lie)
+	{
+		GetWholeThing(mpcGrid->GetPropTable(), psProp->uiProp, uiTurn, &sCorner, &sSize);
+	}
 	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
 	iPlaces = psKind->uiPlaces;
 	InitSpot(&sSpot, muiRoom, GetPlainProp(psProp->uiProp), psKind->eUse);

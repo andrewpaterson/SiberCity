@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 struct SFurnished
 {
 	uint16			uiProp;
+	uint16			uiThing;	//The first prop of all that it's a part of, or the same.
 	uint8			uiTurn;		//The side its back is to.
 	bool			bUsed;		//Someone has to be able to get to it.
 	SInt32Vec2		sCorner;	//In the city's fine cells.
@@ -49,6 +50,7 @@ struct SFurnishPlace
 	SInt32Vec2		sCorner;
 	uint8			uiTurn;
 	int32			iWorth;
+	SInt32Vec2		sShift;		//How far all of a thing that's in more game cells than one is from where it's made to be.
 };
 
 
@@ -83,6 +85,7 @@ protected:
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	int32							miLine;			//Which of the room's things the next in a line goes on from, or -1 to begin one,
 	int32							miLineStep;		//and how many fine cells along it's best.
+	int32							miLast;			//Which of them is the first prop of what was put last.
 	uint16							muiCounter;		//What people last had to wait at, or PR_Max.
 	CArrayTemplate<CInt32Rect>		macClear;		//Game cells that nothing's to stand on.
 	CArrayTemplate<SRoomProp>		masProps;		//What the city's to have, of every room that this furnisher does.
@@ -128,8 +131,10 @@ protected:
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
 	void			FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);
+	void			FindLongWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);
 	void			FindMiddlePlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y);
 	void			AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth);
+	void			AddPlace(SFurnishPlace* psPlace);
 	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
 	int32			CountEnds(SInt32Vec2 sCorner, SInt32Vec2 sSize, uint8 uiTurn);
 	int32			GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);

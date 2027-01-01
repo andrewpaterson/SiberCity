@@ -147,15 +147,15 @@ void AddBed(CSolids* pcParts, float64 x1, const SPaint& sColour, const SPaint& s
 	int32	i;
 
 	w = (x1 - .6) / iPillows;
-	pcParts->Box(0, 0, 0, x1, .5, 4, sFrame, FK_Bunk);
-	pcParts->Box(0, .5, .5, x1, 7, h, Times(sFrame, .8), FK_Bunk);
-	pcParts->Box(.15, .5, h, x1 - .15, 6.9, h + .9, gsSheet, FK_Bunk);
-	pcParts->Box(.05, 2.7, h + .1, x1 - .05, 7, h + 1.15, BlanketPaint(sColour, 2.7, sStripe), FK_Bunk);
+	pcParts->Box(0, BED_BACK, 0, x1, BED_BACK + .5, 4, sFrame, FK_Bunk);
+	pcParts->Box(0, BED_BACK + .5, .5, x1, BED_END, h, Times(sFrame, .8), FK_Bunk);
+	pcParts->Box(.15, BED_BACK + .5, h, x1 - .15, BED_END - .1, h + .9, gsSheet, FK_Bunk);
+	pcParts->Box(.05, BED_BACK + 3.2, h + .1, x1 - .05, BED_END, h + 1.15, BlanketPaint(sColour, BED_BACK + 3.2, sStripe), FK_Bunk);
 	for (i = 0; i < iPillows; i++)
 	{
-		pcParts->Box(.4 + i * w, .7, h + .9, .1 + (i + 1) * w, 2.2, h + 1.5, Rgb(188, 188, 172), FK_Bunk);
+		pcParts->Box(.4 + i * w, BED_BACK + .7, h + .9, .1 + (i + 1) * w, BED_BACK + 2.4, h + 1.5, Rgb(188, 188, 172), FK_Bunk);
 	}
-	AddLegs(pcParts, 0, 0, x1, 7, .6, gsDark, FK_Bunk);
+	AddLegs(pcParts, 0, BED_BACK, x1, BED_END, .6, gsDark, FK_Bunk);
 }
 
 
@@ -408,10 +408,10 @@ static void AddRingtop(CSolids* pcParts, float64 x, float64 y, float64 z, float6
 //////////////////////////////////////////////////////////////////////////
 static void AddTier(CSolids* pcParts, float64 z, const SPaint& sColour)
 {
-	pcParts->Box(0, .2, z, 4, 7, z + .4, gsSteel, FK_Bunk);
-	pcParts->Box(.2, .3, z + .4, 3.8, 6.9, z + 1.2, Times(gsSheet, .9), FK_Bunk);
-	pcParts->Box(.1, 2.6, z + .5, 3.9, 7, z + 1.4, BlanketPaint(sColour, 2.6), FK_Bunk);
-	pcParts->Box(.6, .5, z + 1.2, 3.4, 1.8, z + 1.7, Rgb(178, 176, 158), FK_Bunk);
+	pcParts->Box(0, BED_BACK + .2, z, 4, BED_END, z + .4, gsSteel, FK_Bunk);
+	pcParts->Box(.2, BED_BACK + .3, z + .4, 3.8, BED_END - .1, z + 1.2, Times(gsSheet, .9), FK_Bunk);
+	pcParts->Box(.1, BED_BACK + 3.2, z + .5, 3.9, BED_END, z + 1.4, BlanketPaint(sColour, BED_BACK + 3.2), FK_Bunk);
+	pcParts->Box(.6, BED_BACK + .5, z + 1.2, 3.4, BED_BACK + 2, z + 1.7, Rgb(178, 176, 158), FK_Bunk);
 }
 
 
@@ -615,14 +615,14 @@ static void MakeMattress(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("mattress");
-	pcModel->Box(0, .2, 0, 4, 7, 1, [](const SPoint& p, const SPoint& n)
+	pcModel = pcModels->Add("mattress", 1, 2);
+	pcModel->Box(0, BED_BACK, 0, 4, BED_END, 1, [](const SPoint& p, const SPoint& n)
 	{
 		return ((n.z > .5) && ((PyMod(p.x, 1.3) < .15) || (PyMod(p.y, 1.4) < .15))) ? Times(gsSheet, .7) : Times(gsSheet, .8);
 	}, FK_Bunk);
-	pcModel->Box(.5, .5, 1, 3.5, 1.8, 1.5, Rgb(152, 146, 124), FK_Bunk);
-	pcModel->Picture(SPoint(-.0, 3.2, 1.12), SPoint(4, 2.8, 1.12), SPoint(.3, 6.6, 1.12), [](float64 u, float64 v) { return Times(gsRustCloth, (PyMod(u + v, 1.6) < .3) ? .82 : 1); });
-	pcModel->Box(.4, 3.4, 1, 3.6, 6.4, 1.5, BlanketPaint(gsRustCloth, 3.4), FK_Bunk);
+	pcModel->Box(.5, BED_BACK + .5, 1, 3.5, BED_BACK + 2, 1.5, Rgb(152, 146, 124), FK_Bunk);
+	pcModel->Picture(SPoint(-.0, BED_BACK + 3.4, 1.12), SPoint(4, BED_BACK + 3, 1.12), SPoint(.3, BED_BACK + 9.6, 1.12), [](float64 u, float64 v) { return Times(gsRustCloth, (PyMod(u + v, 1.6) < .3) ? .82 : 1); });
+	pcModel->Box(.4, BED_BACK + 3.6, 1, 3.6, BED_BACK + 9.4, 1.5, BlanketPaint(gsRustCloth, BED_BACK + 3.6), FK_Bunk);
 }
 
 
@@ -634,7 +634,7 @@ static void MakeSingleBed(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("single bed");
+	pcModel = pcModels->Add("single bed", 1, 2);
 	AddBed(pcModel, 4, gsBlanket, Rgb(92, 104, 100), 1.5, 1, Rgb(168, 168, 146));
 }
 
@@ -647,8 +647,8 @@ static void MakeDoubleBed(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("double bed");
-	AddBed(pcModel, 6.6, gsRustCloth, gsWalnut, 1.5, 2);
+	pcModel = pcModels->Add("double bed", 1, 2);
+	AddBed(pcModel, 7, gsRustCloth, gsWalnut, 1.5, 2);
 }
 
 
@@ -663,17 +663,17 @@ static void MakeBigBed(CModels* pcModels)
 	int32			i;
 	float64			x;
 
-	pcModel = pcModels->Add("big bed");
-	pcModel->Box(0, 0, 0, 7, 7, 1.2, Rgb(44, 50, 54), FK_Bunk);
-	pcModel->Box(0, 0, 0, 7, .7, 5, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.4) > .12) ? Rgb(62, 50, 74) : Rgb(40, 34, 50); }, FK_Bunk);
-	pcModel->Box(.4, .7, 1.2, 6.6, 6.8, 2.5, Rgb(92, 74, 112), FK_Bunk);
-	pcModel->Box(.4, .7, 2.5, 6.6, 2.7, 2.7, Rgb(176, 172, 180));
+	pcModel = pcModels->Add("big bed", 1, 2);
+	pcModel->Box(0, BED_BACK, 0, 7, BED_END, 1.2, Rgb(44, 50, 54), FK_Bunk);
+	pcModel->Box(0, BED_BACK, 0, 7, BED_BACK + .7, 5, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.4) > .12) ? Rgb(62, 50, 74) : Rgb(40, 34, 50); }, FK_Bunk);
+	pcModel->Box(.4, BED_BACK + .7, 1.2, 6.6, BED_END - .2, 2.5, Rgb(92, 74, 112), FK_Bunk);
+	pcModel->Box(.4, BED_BACK + .7, 2.5, 6.6, BED_BACK + 3.2, 2.7, Rgb(176, 172, 180));
 	for (i = 0; i < 2; i++)
 	{
 		x = afX[i];
-		pcModel->Box(x, .9, 2.6, x + 2.5, 2.2, 3.2, Rgb(196, 192, 196), FK_Bunk);
+		pcModel->Box(x, BED_BACK + .9, 2.6, x + 2.5, BED_BACK + 2.5, 3.2, Rgb(196, 192, 196), FK_Bunk);
 	}
-	pcModel->Quad(SPoint(.05, 7.02, .2), SPoint(6.95, 7.02, .2), SPoint(.05, 7.02, .7), gsPink)->Keep();
+	pcModel->Quad(SPoint(.05, BED_END + .02, .2), SPoint(6.95, BED_END + .02, .2), SPoint(.05, BED_END + .02, .7), gsPink)->Keep();
 }
 
 
@@ -737,7 +737,7 @@ static void MakeCot(CModels* pcModels)
 static void MakeBunkBed(CModels* pcModels)
 {
 	const float64	afX[] = {0, 3.6};
-	const float64	afY[] = {.1, 6.7};
+	const float64	afY[] = {BED_BACK + .1, BED_END - .4};
 	const float64	afZ[] = {1.6, 2.8, 4, 5.2};
 	const float64	afX2[] = {1.1, 2.9};
 	CModel*			pcModel;
@@ -747,8 +747,8 @@ static void MakeBunkBed(CModels* pcModels)
 	float64			y;
 	float64			z;
 
-	pcModel = pcModels->Add("bunk bed");
-	pcModel->Room(0, 0, 0, 4, 7, 9, FK_Bunk);
+	pcModel = pcModels->Add("bunk bed", 1, 2);
+	pcModel->Room(0, BED_BACK, 0, 4, BED_END, 9, FK_Bunk);
 	AddTier(pcModel, 1.2, Rgb(96, 96, 78));
 	AddTier(pcModel, 5.6, Rgb(76, 92, 104));
 	for (i = 0; i < 2; i++)
@@ -763,12 +763,12 @@ static void MakeBunkBed(CModels* pcModels)
 	for (i = 0; i < 4; i++)
 	{
 		z = afZ[i];
-		pcModel->ThinWire(SPoint(1.1, 7.1, z), SPoint(2.9, 7.1, z), gsPale);
+		pcModel->ThinWire(SPoint(1.1, BED_END + .1, z), SPoint(2.9, BED_END + .1, z), gsPale);
 	}
 	for (i = 0; i < 2; i++)
 	{
 		x = afX2[i];
-		pcModel->ThinWire(SPoint(x, 7.1, 0), SPoint(x, 7.1, 7.4), gsPale);
+		pcModel->ThinWire(SPoint(x, BED_END + .1, 0), SPoint(x, BED_END + .1, 7.4), gsPale);
 	}
 }
 

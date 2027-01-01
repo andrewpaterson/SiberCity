@@ -930,29 +930,29 @@ static void MakeRadioConsole(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeCellBunk(CModels* pcModels)
 {
-	const int32		aiX[] = {0, 6};
-	const float64	afX[] = {.4, 6.2};
+	const int32		aiX[] = {BED_BACK, BED_END - 1};
+	const float64	afX[] = {BED_BACK + .4, BED_END - .8};
 	CModel*			pcModel;
 	int32			i;
 	int32			x;
 	float64			x2;
 
-	pcModel = pcModels->Add("cell bunk");
-	pcModel->Room(0, 0, 1, 7, 3, 2, FK_Bunk);
+	pcModel = pcModels->Add("cell bunk", 2);
+	pcModel->Room(BED_BACK, 0, 1, BED_END, 3, 2, FK_Bunk);
 	for (i = 0; i < 2; i++)
 	{
 		x = aiX[i];
 		pcModel->Room(x, 0, 0, x + 1, 3, 1, FK_Bunk);
 	}
-	pcModel->Box(0, 0, 1.4, 7, 3, 1.8, gsBrushed, FK_Bunk);
-	pcModel->Box(.1, .1, 1.8, 6.9, 2.9, 2.2, Rgb(72, 82, 78), FK_Bunk);
-	pcModel->Box(.2, .4, 2.2, 1.6, 2.6, 2.6, Rgb(112, 122, 112), FK_Bunk);
+	pcModel->Box(BED_BACK, 0, 1.4, BED_END, 3, 1.8, gsBrushed, FK_Bunk);
+	pcModel->Box(BED_BACK + .1, .1, 1.8, BED_END - .1, 2.9, 2.2, Rgb(72, 82, 78), FK_Bunk);
+	pcModel->Box(BED_BACK + .2, .4, 2.2, BED_BACK + 1.9, 2.6, 2.6, Rgb(112, 122, 112), FK_Bunk);
 	for (i = 0; i < 2; i++)
 	{
 		x2 = afX[i];
 		pcModel->Box(x2, 0, 0, x2 + .4, 3, 1.4, gsShopsGun, FK_Bunk);
 	}
-	pcModel->Box(5.4, 3, 1.4, 6.4, 3.06, 1.75, gsAmber)->Keep();
+	pcModel->Box(BED_END - 1.6, 3, 1.4, BED_END - .6, 3.06, 1.75, gsAmber)->Keep();
 }
 
 
@@ -1126,32 +1126,32 @@ static void MakeHospitalBed(CModels* pcModels)
 {
 	const float64	afX[] = {.05, 3.55};
 	const float64	afX2[] = {.4, 3.2};
-	const float64	afY[] = {.5, 6.6};
+	const float64	afY[] = {BED_BACK + .5, BED_END - .4};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
 	int32			j;
 	float64			y;
 
-	pcModel = pcModels->Add("hospital bed");
-	pcModel->Box(0, 0, 1.6, 3.6, 7, 2, gsShopsChrome, FK_Bunk);
-	pcModel->Box(.1, .1, 2, 3.5, 6.9, 2.8, [](const SPoint& p, const SPoint& n)
+	pcModel = pcModels->Add("hospital bed", 1, 2);
+	pcModel->Box(0, BED_BACK, 1.6, 3.6, BED_END, 2, gsShopsChrome, FK_Bunk);
+	pcModel->Box(.1, BED_BACK + .1, 2, 3.5, BED_END - .1, 2.8, [](const SPoint& p, const SPoint& n)
 	{
-		if (p.y < 2.6)
+		if (p.y < BED_BACK + 3.2)
 		{
 			return gsLinen;
 		}
 		return (PyMod(p.y, 1.7) > .14) ? Rgb(74, 126, 130) : Rgb(56, 98, 104);
 	}, FK_Bunk);
-	pcModel->Box(.5, .3, 2.8, 3.1, 1.8, 3.3, Rgb(186, 200, 196), FK_Bunk);
-	pcModel->Box(0, 0, 0, 3.6, .3, 5, gsBrushed, FK_Bunk);
-	pcModel->Box(0, 6.8, 0, 3.6, 7.1, 3.6, gsBrushed, FK_Bunk);
+	pcModel->Box(.5, BED_BACK + .3, 2.8, 3.1, BED_BACK + 2, 3.3, Rgb(186, 200, 196), FK_Bunk);
+	pcModel->Box(0, BED_BACK, 0, 3.6, BED_BACK + .3, 5, gsBrushed, FK_Bunk);
+	pcModel->Box(0, BED_END - .2, 0, 3.6, BED_END, 3.6, gsBrushed, FK_Bunk);
 	for (i = 0; i < 2; i++)
 	{
 		x = afX[i];
-		pcModel->Wire(SPoint(x, 2, 3.6), SPoint(x, 5, 3.6), gsShopsChrome, FK_Air, 2);
-		pcModel->Wire(SPoint(x, 2, 2), SPoint(x, 2, 3.6), gsShopsChrome);
-		pcModel->Wire(SPoint(x, 5, 2), SPoint(x, 5, 3.6), gsShopsChrome);
+		pcModel->Wire(SPoint(x, BED_BACK + 3, 3.6), SPoint(x, BED_BACK + 7, 3.6), gsShopsChrome, FK_Air, 2);
+		pcModel->Wire(SPoint(x, BED_BACK + 3, 2), SPoint(x, BED_BACK + 3, 3.6), gsShopsChrome);
+		pcModel->Wire(SPoint(x, BED_BACK + 7, 2), SPoint(x, BED_BACK + 7, 3.6), gsShopsChrome);
 	}
 	for (i = 0; i < 2; i++)
 	{
@@ -1162,7 +1162,7 @@ static void MakeHospitalBed(CModels* pcModels)
 			pcModel->Cylinder(2, x, y, .3, 0, .6, gsBlack);
 		}
 	}
-	pcModel->Box(1.2, 7.1, 2.4, 2.4, 7.16, 3.2, gsGreen)->Keep();
+	pcModel->Box(1.2, BED_END, 2.4, 2.4, BED_END + .06, 3.2, gsGreen)->Keep();
 }
 
 

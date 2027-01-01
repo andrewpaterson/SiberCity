@@ -832,6 +832,41 @@ SFloat32Vec3 GetTurnedPlace(SFloat32Vec3 sPlace, const SPropShape* psShape, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// From where the first prop of a thing is and how large that is, in fine cells, to all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetWholeThing(CPropTable* pcProps, uint16 uiProp, uint8 uiTurn, SInt32Vec3* psCorner, SInt32Vec2* psSize)
+{
+	const SPropShape*	psShape;
+	SInt32Vec2			sCells;
+	SInt32Vec2			sFrom;		//From the corner of its north west game cell.
+	SInt32Vec2			sEnd;
+	SInt32Vec2			sFirst;
+	SInt32Vec2			sAt;
+	uint16				uiPart;
+	int32				i;
+
+	sCells = GetThingSize(uiProp, uiTurn);
+	sFrom.Init(sCells.x * PATTERN_SIZE, sCells.y * PATTERN_SIZE);
+	sEnd.Init(0, 0);
+	sFirst.Init(0, 0);
+	for (i = 0; i < sCells.x * sCells.y; i++)
+	{
+		uiPart = GetThingPart(uiProp, uiTurn, i % sCells.x, i / sCells.x);
+		psShape = pcProps->Get(uiPart);
+		sAt.Init(i % sCells.x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, i / sCells.x * PATTERN_SIZE + psShape->asHomes[uiTurn].y);
+		sFirst = (uiPart == uiProp) ? sAt : sFirst;
+		sFrom.Init(Lesser(sFrom.x, sAt.x), Lesser(sFrom.y, sAt.y));
+		sEnd.Init(Greater(sEnd.x, sAt.x + psShape->asSizes[uiTurn].x), Greater(sEnd.y, sAt.y + psShape->asSizes[uiTurn].y));
+	}
+	psCorner->x += sFrom.x - sFirst.x;
+	psCorner->y += sFrom.y - sFirst.y;
+	psSize->Init(sEnd.x - sFrom.x, sEnd.y - sFrom.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One that's broken has nothing on it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -886,7 +921,7 @@ static const SPropDesigns	gasDesigns[] =
 {
 	{PR_Sofa,			PR_Sofa2,			2,	1},
 	{PR_Armchair,		PR_Armchair2,		2,	1},
-	{PR_SingleBed,		PR_SingleBed2,		3,	1},
+	{PR_SingleBed,		PR_SingleBed2,		3,	2},
 	{PR_KitchenTable,	PR_KitchenTable2,	2,	1},
 	{PR_KitchenChair,	PR_KitchenChair2,	2,	1},
 	{PR_Wardrobe,		PR_Wardrobe2,		2,	1},

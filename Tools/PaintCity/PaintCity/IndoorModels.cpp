@@ -1370,10 +1370,10 @@ static void MakeSingleBed2(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("single bed 2");
+	pcModel = pcModels->Add("single bed 2", 1, 2);
 	pcModel->TakeCellsOf(pcModels->Get("single bed"));
 	AddBed(pcModel, 4, Rgb(112, 72, 78), Rgb(56, 64, 70));
-	pcModel->Picture(SPoint(.05, 3.4, 2.7), SPoint(3.95, 3.4, 2.7), SPoint(.05, 6.4, 2.7), [](float64 u, float64 v) { return (PyRemainder((int32)u + (int32)v, 2) != 0) ? Rgb(150, 132, 96) : Rgb(112, 72, 78); });
+	pcModel->Picture(SPoint(.05, BED_BACK + 4, 2.7), SPoint(3.95, BED_BACK + 4, 2.7), SPoint(.05, BED_BACK + 9, 2.7), [](float64 u, float64 v) { return (PyRemainder((int32)u + (int32)v, 2) != 0) ? Rgb(150, 132, 96) : Rgb(112, 72, 78); });
 }
 
 
@@ -1388,15 +1388,15 @@ static void MakeSingleBed3(CModels* pcModels)
 	int32			i;
 	float64			x;
 
-	pcModel = pcModels->Add("single bed 3");
+	pcModel = pcModels->Add("single bed 3", 1, 2);
 	pcModel->TakeCellsOf(pcModels->Get("single bed"));
 	AddBed(pcModel, 4, Rgb(90, 110, 86), Rgb(104, 114, 118), 1.5, 1, Rgb(66, 80, 70));
 	for (i = 0; i < 4; i++)
 	{
 		x = afX[i];
-		pcModel->Wire(SPoint(x, .2, 1), SPoint(x, .2, 5), gsPale);
+		pcModel->Wire(SPoint(x, BED_BACK + .2, 1), SPoint(x, BED_BACK + .2, 5), gsPale);
 	}
-	pcModel->Wire(SPoint(0, .2, 5), SPoint(4, .2, 5), gsPale, FK_Air, 2);
+	pcModel->Wire(SPoint(0, BED_BACK + .2, 5), SPoint(4, BED_BACK + .2, 5), gsPale, FK_Air, 2);
 }
 
 
@@ -1408,13 +1408,13 @@ static void MakeSingleBed4(CModels* pcModels)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("single bed 4");
+	pcModel = pcModels->Add("single bed 4", 1, 2);
 	pcModel->TakeCellsOf(pcModels->Get("single bed"));
 	AddBed(pcModel, 4, Rgb(58, 74, 122), Rgb(176, 88, 54));
-	pcModel->Picture(SPoint(.05, 2.9, 2.7), SPoint(3.95, 2.9, 2.7), SPoint(.05, 6.9, 2.7), [](float64 u, float64 v) { return (PyHypot(PyMod(u, 1.3) - .6, PyMod(v, 1.3) - .6) < .2) ? Rgb(240, 214, 130) : Open(); });
-	pcModel->Box(.2, .1, 4, 1, .45, 5.4, Rgb(196, 190, 164), FK_Bunk);
-	pcModel->Box(3, .1, 4, 3.8, .45, 5.4, Rgb(196, 190, 164), FK_Bunk);
-	pcModel->Ball(SPoint(3.2, 1.9, 3.4), .45, Rgb(150, 104, 66));
+	pcModel->Picture(SPoint(.05, BED_BACK + 3.4, 2.7), SPoint(3.95, BED_BACK + 3.4, 2.7), SPoint(.05, BED_BACK + 9.9, 2.7), [](float64 u, float64 v) { return (PyHypot(PyMod(u, 1.3) - .6, PyMod(v, 1.3) - .6) < .2) ? Rgb(240, 214, 130) : Open(); });
+	pcModel->Box(.2, BED_BACK + .1, 4, 1, BED_BACK + .45, 5.4, Rgb(196, 190, 164), FK_Bunk);
+	pcModel->Box(3, BED_BACK + .1, 4, 3.8, BED_BACK + .45, 5.4, Rgb(196, 190, 164), FK_Bunk);
+	pcModel->Ball(SPoint(3.2, BED_BACK + 1.9, 3.4), .45, Rgb(150, 104, 66));
 }
 
 

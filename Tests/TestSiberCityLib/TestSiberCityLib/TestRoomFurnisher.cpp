@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LINES_SEED		4
 #define LINES_TOWNS		4
+#define TEST_BED_LONG	10		//Fine cells: somebody is eight tall.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -148,6 +149,96 @@ static void CountInLines(CCity* pcCity, uint16 uiProp, int32* piAll, int32* piIn
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a prop of that kind in a game cell, turned that way and that high.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPropAt(CCityGrid* pcGrid, SInt32Vec2 sCell, uint16 uiProp, uint8 uiTurn, int32 iHeight)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if ((psProp->uiProp == uiProp) && (GetPropTurn(psProp) == uiTurn) && (pcGrid->GetPropPlace(sCell.x, sCell.y, psProp).z == iHeight))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A bed's long enough to lie along, so its foot's in the next game cell: all of each is there, in one line and of one design, and
+// there's no foot without the rest of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBedsWhole(void)
+{
+	CCity			cCity;
+	CCityGrid*		pcGrid;
+	SCityProp*		psProp;
+	SInt32Vec3		sCorner;
+	SInt32Vec2		sSize;
+	SInt32Vec2		sCells;
+	SInt32Vec2		sCell;
+	SInt32Vec2		sFirst;
+	size			uiProps;
+	uint8			uiTurn;
+	int32			iBeds;
+	int32			iFeet;
+	int32			iBroken;
+	int32			iShort;
+	int32			i;
+
+	cCity.Init();
+	MakeCity(&cCity, 4, 192, 160);
+	pcGrid = cCity.GetGrid();
+	iBeds = 0;
+	iFeet = 0;
+	iBroken = 0;
+	iShort = 0;
+	for (sCell.y = 0; sCell.y < pcGrid->GetDepth(); sCell.y++)
+	{
+		for (sCell.x = 0; sCell.x < pcGrid->GetWidth(); sCell.x++)
+		{
+			for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				uiTurn = GetPropTurn(psProp);
+				if (!IsLainOn(GetPlainProp(psProp->uiProp)))
+				{
+					sCells = GetThingSize((uint16)(psProp->uiProp - 1), uiTurn);
+					iFeet += (IsLainOn(GetPlainProp((uint16)(psProp->uiProp - 1))) && (sCells.x * sCells.y > 1)) ? 1 : 0;
+					continue;
+				}
+				sCells = GetThingSize(psProp->uiProp, uiTurn);
+				if (sCells.x * sCells.y == 1)
+				{
+					continue;		//A pod or a cot.
+				}
+				iBeds++;
+				sCorner = pcGrid->GetPropPlace(sCell.x, sCell.y, psProp);
+				GetWholeThing(pcGrid->GetPropTable(), psProp->uiProp, uiTurn, &sCorner, &sSize);
+				iShort += (Greater(sSize.x, sSize.y) < TEST_BED_LONG) ? 1 : 0;
+				sFirst.Init(sCorner.x / PATTERN_SIZE, sCorner.y / PATTERN_SIZE);
+				for (i = 0; i < sCells.x * sCells.y; i++)
+				{
+					iBroken += IsPropAt(pcGrid, SInt32Vec2(sFirst.x + i % sCells.x, sFirst.y + i / sCells.x), GetThingPart(psProp->uiProp, uiTurn, i % sCells.x, i / sCells.x), uiTurn, sCorner.z) ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertTrue(iBeds > 200);
+	AssertInt(iBeds, iFeet);
+	AssertInt(0, iBroken);
+	AssertInt(0, iShort);
+	cCity.Kill();
 }
 
 
@@ -1327,6 +1418,7 @@ void TestRoomFurnisher(void)
 	TestRoomFloorReachPast();
 	TestRoomFurnisherDesigns();
 	TestRoomFurnisherBeds();
+	TestBedsWhole();
 	TestRoomFurnisherLines();
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();

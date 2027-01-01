@@ -37,6 +37,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CITY_DEPTH		96
 #define TEST_CITY_PEOPLE	600
 #define TEST_PREVIEW_GROUND	GetColour(0x1e1f22)
+#define TEST_BED_PIXELS	1700		//The least there is of somebody in the narrowest bed.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1021,6 +1022,7 @@ static int32 TestPreviewOn(CCity* pcCity, CPeoplePictures* pcPictures, CAreaMove
 	int32					iInside;
 	int32					iAlone;
 	int32					iUnseen;
+	int32					iHalf;
 	int32					iKinds;
 	int32					iBehind;
 	int32					iCovered;
@@ -1041,6 +1043,7 @@ static int32 TestPreviewOn(CCity* pcCity, CPeoplePictures* pcPictures, CAreaMove
 	iInside = 0;
 	iAlone = 0;
 	iUnseen = 0;
+	iHalf = 0;
 	iKinds = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -1058,6 +1061,12 @@ static int32 TestPreviewOn(CCity* pcCity, CPeoplePictures* pcPictures, CAreaMove
 		{
 			iAlone++;
 			gcLogger.Info2("Alone on a ", pcCity->GetGrid()->GetPropTable()->Get(sShown.uiOn)->szName, NULL);
+		}
+
+		//All of a bed is there, in whichever game cells it is and however high the ground is under each.
+		if ((sShown.ePose == PO_Lying) && !sShown.bInside)
+		{
+			iHalf += (CountInPreview(pcMovers, pImage, pArea, &pSimulation, uiWho) < TEST_BED_PIXELS) ? 1 : 0;
 		}
 
 		//They're seen, whatever they're on, if the colours of what they wear are.
@@ -1092,6 +1101,7 @@ static int32 TestPreviewOn(CCity* pcCity, CPeoplePictures* pcPictures, CAreaMove
 	AssertTrue(iKinds >= 4);
 	AssertInt(0, iAlone);
 	AssertInt(0, iUnseen);
+	AssertInt(0, iHalf);
 	AssertInt(iBehind, iCovered);
 	pSimulation = NULL;
 	return iInside;

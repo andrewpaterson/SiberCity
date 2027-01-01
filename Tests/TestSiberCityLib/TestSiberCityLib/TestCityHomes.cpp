@@ -94,7 +94,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 			iNoArea += (pcHomes->GetAreaAt(psSpot->sPlace) != (IsSleepersKind(psArea->uiKind) ? psArea->uiShared : ui)) ? 1 : 0;
 			sFine = GetPlaceFine(psSpot->sPlace);
 			iFar = abs(sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x) + abs(sFine.y * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.y);
-			iTooFar += (iFar > 11 * WALK_UNITS) ? 1 : 0;
+			iTooFar += (iFar > 13 * WALK_UNITS) ? 1 : 0;
 		}
 		iTooFewBeds += ((iBeds < psArea->uiBeds) || (psArea->uiBeds == 0)) ? 1 : 0;
 		if (psArea->uiKind != HK_Shack)
@@ -667,7 +667,7 @@ static void TestCityBehaviourAtHome(CCity* pcCity)
 	TestReportLinks(pcPeople, pSimulation->GetWays());
 	TestPersonName(pcPeople, 0, "Gus Ekholm");
 	TestPersonName(pcPeople, 1, "Tomas Yamada");
-	TestPersonName(pcPeople, 300, "Fumi Moreau");
+	TestPersonName(pcPeople, 300, "Fumi Cardoso");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();

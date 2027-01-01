@@ -28,10 +28,23 @@ class CCityArea;
 class CImage;
 
 
-#define PREVIEW_WIDTH		72		//A little more than someone's own picture, for a double bed to be all on it,
-#define PREVIEW_HEIGHT		80		//and a bunk bed.
+#define PREVIEW_WIDTH		92		//A good deal more than someone's own picture, for a double bed to be all on it,
+#define PREVIEW_HEIGHT		92		//and a bunk bed.
+#define PREVIEW_ON_MOST		2		//Props of what somebody's on, each in a game cell of its own: a bed's head and its foot.
 #define PREVIEW_FEET_X		(PERSON_FEET_X + (PREVIEW_WIDTH - PERSON_PICTURE_WIDTH) / 2)	//Of whoever isn't on anything.
 #define PREVIEW_FEET_Y		(PERSON_FEET_Y + (PREVIEW_HEIGHT - PERSON_PICTURE_HEIGHT) / 2)
+
+
+//One prop of what somebody's on.
+struct SPreviewOn
+{
+	size			uiPicture;		//The store's of it,
+	CDepthPicture	cDepths;		//and how near each of its pixels is.
+	SInt32Vec2		sFrom;			//Where the first of it that's drawn is on that,
+	SInt32Vec2		sTo;			//and just past the last.
+	SInt32Vec2		sAt;			//The picture's upper left, with where the city's northern corner is on the screen as 0,
+	int32			iNear;			//and how near it is.
+};
 
 
 //Someone by themselves, as they are in the city: turned as they're turned there, in what they've on, if that's nothing too, in
@@ -41,18 +54,13 @@ class CPersonPreview
 protected:
 	CCityGrid*		mpcGrid;
 	CPictureStore*	mpcStore;
-	size			muiOn;			//The store's picture of what somebody was last on,
-	CDepthPicture	mcOnDepths;		//and how near each of its pixels is.
-	SInt32Vec2		msOnFrom;		//Where the first of it that's drawn is on that,
-	SInt32Vec2		msOnTo;			//and just past the last.
+	SPreviewOn		masOn[PREVIEW_ON_MOST];		//What somebody was last on,
+	int32			miOn;			//and how many of those it is: 0 when they're on nothing.
 
 	SPersonPicture*	mpsPerson;		//Who's to be drawn: NULL for nobody,
 	SInt32Vec2		msPerson;		//their picture's upper left, with where the city's northern corner is on the screen as 0,
 	int32			miPerson;		//and how near they are.
-	bool			mbOn;			//Whether there's something that they're on,
-	bool			mbThrough;		//and they're seen through it, as they're in it or it hides them,
-	SInt32Vec2		msOn;			//and the same of that.
-	int32			miOn;
+	bool			mbThrough;		//Whether they're seen through what they're on, as they're in it or it hides them.
 	SInt32Vec2		msCorner;		//The preview's upper left, there too,
 	SInt32Vec2		msFoot;			//and the middle of the light on the ground.
 
@@ -65,9 +73,10 @@ public:
 protected:
 	SCityProp*	FindOn(SPersonShown* psPerson, SInt32Vec2* psCell);
 	void	SetOn(SPersonShown* psPerson);
-	void	KeepOn(size uiPicture);
+	void	AddOn(SInt32Vec2 sCell, SCityProp* psProp);
+	void	KeepOn(SPreviewOn* psOn, size uiPicture);
 	bool	IsHidden(void);
-	int32	GetOnDepth(SInt32Vec2 sAt);
+	int32	GetOnDepth(SInt32Vec2 sPoint, int32* piOn);
 	int32	GetPersonDepth(int32 x, int32 y);
 	void	SetCorner(SPersonShown* psPerson, SInt32Vec2 sFeet);
 	ARGB32	GetPixel(Ptr<CCityArea> pArea, SInt32Vec2 sPoint, bool bLit, ARGB32 sGround);

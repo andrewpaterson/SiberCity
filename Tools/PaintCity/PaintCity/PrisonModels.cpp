@@ -286,7 +286,7 @@ static void MakePrisonGate(CModels* pcModels)
 //What's between a bunk's trays is clear, for whoever's lying on them, and there's a stool every four cells along a table.
 static const SModelBox	gasBunkCells[] =
 {
-	{0, 0, 0, 1, 4, 9, FK_Bunk}, {6, 0, 0, 7, 4, 9, FK_Bunk}, {1, 0, 1, 6, 3, 3, FK_Bunk}, {1, 0, 6, 6, 3, 8, FK_Bunk},
+	{BED_BACK, 0, 0, BED_BACK + 1, 4, 9, FK_Bunk}, {BED_END - 1, 0, 0, BED_END, 4, 9, FK_Bunk}, {BED_BACK + 1, 0, 1, BED_END - 1, 3, 3, FK_Bunk}, {BED_BACK + 1, 0, 6, BED_END - 1, 3, 8, FK_Bunk},
 };
 static const SModelBox	gasTableCells[] =
 {
@@ -307,23 +307,23 @@ static void MakePrisonBunk(CModels* pcModels)
 	CModel*			pcModel;
 	int32			i;
 
-	pcModel = pcModels->Add("prison bunk");
+	pcModel = pcModels->Add("prison bunk", 2);
 	pcModel->TakeCells(gasBunkCells, sizeof(gasBunkCells) / sizeof(SModelBox));
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Box(0, 0, afZ[i], 7, 3, afZ[i] + .6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.4) < .25) ? Times(gsPrisonSteel, .7) : gsPrisonSteel; }, FK_Bunk);
-		pcModel->Box(.2, .2, afZ[i] + .6, 6.8, 2.8, afZ[i] + 1.3, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.2) < .3) ? Rgb(88, 104, 112) : Rgb(116, 132, 136); }, FK_Bunk);
-		pcModel->Box(.4, .4, afZ[i] + 1.3, 1.9, 2.6, afZ[i] + 1.8, Rgb(168, 172, 160));
-		pcModel->Box(3.4, .15, afZ[i] + .5, 6.85, 2.9, afZ[i] + 1.5, (i == 0) ? Rgb(150, 88, 52) : Rgb(136, 80, 50));
+		pcModel->Box(BED_BACK, 0, afZ[i], BED_END, 3, afZ[i] + .6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.4) < .25) ? Times(gsPrisonSteel, .7) : gsPrisonSteel; }, FK_Bunk);
+		pcModel->Box(BED_BACK + .2, .2, afZ[i] + .6, BED_END - .2, 2.8, afZ[i] + 1.3, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.2) < .3) ? Rgb(88, 104, 112) : Rgb(116, 132, 136); }, FK_Bunk);
+		pcModel->Box(BED_BACK + .4, .4, afZ[i] + 1.3, BED_BACK + 2.1, 2.6, afZ[i] + 1.8, Rgb(168, 172, 160));
+		pcModel->Box(BED_BACK + 3.8, .15, afZ[i] + .5, BED_END - .15, 2.9, afZ[i] + 1.5, (i == 0) ? Rgb(150, 88, 52) : Rgb(136, 80, 50));
 	}
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Box(i * 6.6, 0, 0, i * 6.6 + .4, .4, 9, gsPrisonCap, FK_Bunk);
-		pcModel->Box(i * 6.6, 2.6, 0, i * 6.6 + .4, 3, 8.6, gsBrushed, FK_Bunk);
+		pcModel->Box(BED_BACK + i * 9.6, 0, 0, BED_BACK + i * 9.6 + .4, .4, 9, gsPrisonCap, FK_Bunk);
+		pcModel->Box(BED_BACK + i * 9.6, 2.6, 0, BED_BACK + i * 9.6 + .4, 3, 8.6, gsBrushed, FK_Bunk);
 	}
 	for (i = 0; i < 3; i++)
 	{
-		pcModel->Box(5.4, 2.9, 3 + i * 1.4, 6.8, 3.1, 3.3 + i * 1.4, gsPale);
+		pcModel->Box(BED_END - 1.6, 2.9, 3 + i * 1.4, BED_END - .2, 3.1, 3.3 + i * 1.4, gsPale);
 	}
 }
 

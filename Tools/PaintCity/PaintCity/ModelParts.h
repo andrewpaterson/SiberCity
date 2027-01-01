@@ -64,6 +64,11 @@ const SPaint	gsGlowamber = {255, 188, 92, false};
 CPaint DoorsPaint(const SPaint& sColour, const SNumbers& sAt, float64 fDark = .55, const SPaint& sKnob = Rgb(176, 166, 130), float64 z0 = .4);
 CPaint GrainPaint(const SPaint& sColour);
 void AddBasin(CSolids* pcParts, float64 x, float64 y, float64 z, float64 w = 1.9, float64 d = 1.5);
+//A bed goes from the one to the other of its two game cells, that it's made the depth of.  A wall may be in the first fine cell.
+#define BED_BACK	1
+#define BED_END		11
+
+
 void AddBed(CSolids* pcParts, float64 x1, const SPaint& sColour, const SPaint& sFrame, float64 h = 1.5, int32 iPillows = 1, const SPaint& sStripe = Open());
 void AddBooks(CSolids* pcParts, float64 x0, float64 x1, float64 y0, float64 y1, float64 z, int32 iSeed, float64 h = 1.5);
 void AddBottles(CSolids* pcParts, float64 x0, float64 x1, float64 y, float64 z, int32 iSeed, float64 h = 1.1);
