@@ -168,7 +168,7 @@ static int32 LookAtSales(CCityBehaviour* pcPeople, int32* piWrong)
 		{
 			iForSale++;
 			(*piWrong) += (pcVehicles->GetSales()->GetDealerAt(psVehicle->uiPlace) == psVehicle->uiOwner) ? 0 : 1;
-			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon) || (psVehicle->uiKind == VK_Scooter)) ? 0 : 1;
+			(*piWrong) += ((psVehicle->uiKind == VK_Car) || (psVehicle->uiKind == VK_Saloon) || (psVehicle->uiKind == VK_Bakkie) || (psVehicle->uiKind == VK_Scooter)) ? 0 : 1;
 			(*piWrong) += ((psVehicle->uiKind == VK_Scooter) == IsForScooters(pcVehicles->GetPlace(psVehicle->uiPlace)->uiKeptFor)) ? 0 : 1;
 			(*piWrong) += (pcVehicles->IsTaxi(psVehicle) || pcVehicles->IsDriven(ui) || (pcVehicles->GetParked(psVehicle->uiPlace) != ui)) ? 1 : 0;
 		}

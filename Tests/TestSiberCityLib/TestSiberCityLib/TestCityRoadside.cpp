@@ -247,7 +247,7 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 
 
 /** Nobody on foot is in the way of what's on the motorway, which is over them, nor waits for it.  Those with something in front of them, or
-	with somebody to let in from a slip road, may slow down for that. **/
+	with somebody to let in from a slip road, may slow down for that, and so may those who go over to a slower lane. **/
 static void TestOverhead(STestRoadside* psCity)
 {
 	CCityTraffic*	pcTraffic;
@@ -280,7 +280,7 @@ static void TestOverhead(STestRoadside* psCity)
 		for (iTick = 0; iTick < 6; iTick++)
 		{
 			pcTraffic->Tick();
-			iSlowed += psVehicle->bSlows ? 1 : 0;
+			iSlowed += (psVehicle->bSlows && !psVehicle->bChangesLane) ? 1 : 0;
 		}
 		iTried++;
 	}

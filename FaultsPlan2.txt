@@ -1,5 +1,5 @@
-Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 7 are built, and 11 and 28 of stage 8
-Next: item 14, the cyber-bakkie, and then 13; questions 1 to 9 are answered
+Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 7 are built, and 11, 28 and 14 of stage 8
+Next: item 13, the car on blocks; questions 1 to 9 are answered
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -125,6 +125,7 @@ None is open.  Answered on 1 January 2027:
 - **28 Gangs together [sure]:** each goes out at a time of their own, and walking together ignores the gang. Make crews of two to four who meet and set off together, in pairs first, then three and four. Crews may fight more, so I compare the numbers.
   - Built 2027-01-01: street gangs go out in crews of two to four, who keep the same hours, stand at the same corner and walk there together, two by two. They go on to another corner near by each hour, all who share one at the same moment. In the gangs' test city 716 of 1,934 who walked were with others. In a city of 384 cells from eight to eleven in the evening it's 44% and 50% at two seeds, most in twos and the rest in threes; fours are made but seldom all walk at once. Before, nobody in either city did. Quarrels didn't go up.
 - **14 Cyber-bakkie [new]:** a new vehicle kind with body, doors, inside and headlights and an empty bed, for homes and workshops. TrafficStress must pass.
+  - Built 2027-01-01: a bakkie with an empty bed, two seats, headlights and a tail light across, and a cab that slopes back to the bed. It comes in sand, blue, rust and graphite. Small households own them, shops have one in place of half of their vans, the dealers sell them and they pass through the city. It carries less than a van (250 kg). A town of the tests has 30 of them among 347 vehicles. TrafficStress passed: two hours of the whole game with nothing touched. It is drawn from a model until it is painted. Found on the way and mended: whoever walked beside a rider got into the car uncounted, so that a car could hold five.
 - **13 Car on blocks [sure]:** it's a crude model of its own. Make it from a real car's picture, without wheels and on blocks. The burnt car is as crude, so I do it the same way.
 
 ## Stage 9: real accidents, then the paintings

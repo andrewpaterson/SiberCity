@@ -65,7 +65,7 @@ protected:
 
 	void	AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, CArrayTemplate<uint16>* pauiAtWork, uint32 uiSeed);
 	uint16	FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute);
-	void	AddCar(uint16 uiPlace, uint16 uiHousehold, bool bSaloon, uint32 uiChance);
+	void	AddCar(uint16 uiPlace, CHouseholds* pcHouseholds, uint16 uiHousehold, bool bSaloon, uint32 uiChance);
 	size	NumMayHaveCars(CHouseholds* pcHouseholds);
 
 	void	AddSecondScooters(CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);

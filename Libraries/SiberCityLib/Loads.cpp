@@ -31,7 +31,7 @@ static const int32	gaiThingBulks[] = { 1, 14, 60, 240 };
 
 
 //Behind the seats, by EVehicleKind.  The police, ambulances and buses have no room for anybody's things.
-static const int32	gaiVehicleRooms[] = { 64, 48, 400, 900, 0, 0, 0, 1400, 400, 8 };
+static const int32	gaiVehicleRooms[] = { 64, 48, 400, 900, 0, 0, 0, 1400, 400, 8, 250 };
 static_assert(NUM_ROWS(gaiVehicleRooms) == VK_TrainFront, "One for each kind that goes on the roads.");
 
 
@@ -59,4 +59,5 @@ int32 GetBulk(uint8 uiKind, uint8 uiState)
 int32 GetBulkOfThing(uint8 uiThing) { return gaiThingBulks[GetValuable(uiThing)->uiSize]; }
 int32 GetRoomIn(uint8 uiVehicleKind) { return (uiVehicleKind < VK_TrainFront) ? gaiVehicleRooms[uiVehicleKind] : 0; }
 int32 CountFitting(int32 iBulk, int32 iRoom) { return (iRoom > 0) ? iRoom / iBulk : 0; }
+bool IsForGoods(uint8 uiVehicleKind) { return (uiVehicleKind == VK_Van) || (uiVehicleKind == VK_Truck) || (uiVehicleKind == VK_Bakkie); }
 

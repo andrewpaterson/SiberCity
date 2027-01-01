@@ -148,6 +148,15 @@ static const SCarPane	gasArmouredPanes[] =
 };
 
 
+//As Bakkie.cpp has them.
+static const SCarPane	gasBakkiePanes[] =
+{
+	{CP_Front,	{4.23,	4.23},	{2.17,	2.17},	{3.5,	2.77},	{4.9,	7.2}},
+	{CP_Back,	{-.8,	-.8},	{-.57,	-.57},	{2.6,	2.3},	{5.1,	6.9}},
+	{CP_Side,	{-.1,	3.8},	{-.1,	1.9},	{3.88,	3.16},	{4.95,	7.05}},
+};
+
+
 static const SCarPane	gasRubbishPanes[] =
 {
 	{CP_Front,	{8,	8},	{7.37,	7.37},	{3.27,	3.37},	{4.6,	7.23}},
@@ -166,6 +175,7 @@ static const SCarInside	gasInsides[] =
 	{VK_Ambulance,		gasAmbulancePanes,	NUM_ROWS(gasAmbulancePanes),	{{33, 47, 57, false}, {28, 41, 51, false}, {22, 35, 42, false}, {97, 119, 131, false}, {70, 92, 103, false}},	{62, 104, 108, false},	2.6,	6.8,	3.6,	4.6},
 	{VK_RubbishTruck,	gasRubbishPanes,	NUM_ROWS(gasRubbishPanes),		{{19, 26, 30, false}, {25, 33, 36, false}, {21, 29, 32, false}, {13, 18, 22, false}},		{96, 82, 60, false},	3.6,	7.8,	3.7,	4.4},
 	{VK_ArmouredVan,	gasArmouredPanes,	NUM_ROWS(gasArmouredPanes),		{{20, 28, 36, false}},		{72, 78, 92, false},	1.4,	5,		3.4,	5.5},
+	{VK_Bakkie,			gasBakkiePanes,		NUM_ROWS(gasBakkiePanes),		{{20, 28, 36, false}},		{104, 74, 48, false},	-.4,	4.2,	3.4,	4.8},
 };
 
 

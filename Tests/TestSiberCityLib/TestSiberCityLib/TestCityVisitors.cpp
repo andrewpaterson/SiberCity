@@ -230,7 +230,8 @@ static void TestVisitorsDay(CCity* pcCity)
 	int32					iFirst;
 	int32					iLate;
 	int32					iDrivers;
-	int32					iCarsLeft;		//In the city with nobody to go home in them.
+	int32					iCarsLeft;		//In the city with nobody to go home in them,
+	int32					iCarsHere;		//or with somebody who still will.
 	int32					i;
 	size					ui;
 
@@ -258,14 +259,16 @@ static void TestVisitorsDay(CCity* pcCity)
 	AssertInt(sVisits.iCame, sVisits.iByTrain + sVisits.iByCar);
 	iDrivers = 0;
 	iCarsLeft = 0;
+	iCarsHere = 0;
 	for (ui = 0; ui < pcVisitors->NumVisitors(); ui++)
 	{
 		iDrivers += (pcVisitors->GetVisitor(ui)->uiOutside != BEHAVIOUR_NONE) ? 1 : 0;
 		iCarsLeft += ((pcVisitors->GetVisitor(ui)->uiVisit == VS_Away) && pcVisitors->HasCarHere(pcVisitors->GetVisitor(ui)->uiWho)) ? 1 : 0;
+		iCarsHere += ((pcVisitors->GetVisitor(ui)->uiVisit != VS_Away) && pcVisitors->HasCarHere(pcVisitors->GetVisitor(ui)->uiWho)) ? 1 : 0;
 	}
 	gcLogger.Info2("Of ", IntToString(iDrivers), " who have a car ", IntToString(sVisits.iByCar), " drove in, and ", IntToString(sVisits.iDroveOut), " drove out again, and ", IntToString(iCarsLeft), " left it here", NULL);
 	AssertTrue(sVisits.iByCar > 10);
-	AssertTrue(sVisits.iDroveOut >= sVisits.iByCar);
+	AssertTrue(sVisits.iDroveOut + iCarsHere >= sVisits.iByCar);
 	AssertInt(0, iCarsLeft);
 	iLate = 0;
 	for (ui = 0; ui < pcVisitors->NumVisitors(); ui++)

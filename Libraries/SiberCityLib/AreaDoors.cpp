@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityNumbers.h"
 #include "AreaDoors.h"
+#include "Loads.h"
 #include "OwnedVehicles.h"
 #include "CityUnits.h"
 
@@ -480,7 +481,7 @@ void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
 	for (uiVehicle = 0; uiVehicle < pcVehicles->NumVehicles(); uiVehicle++)
 	{
 		psVehicle = pcVehicles->Get(uiVehicle);
-		if (((psVehicle->uiKind != VK_Van) && (psVehicle->uiKind != VK_Truck)) || pcVehicles->IsDriven(uiVehicle))
+		if (!IsForGoods(psVehicle->uiKind) || pcVehicles->IsDriven(uiVehicle))
 		{
 			continue;
 		}

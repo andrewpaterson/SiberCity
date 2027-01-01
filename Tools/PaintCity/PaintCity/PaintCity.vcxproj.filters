@@ -393,6 +393,9 @@
     <ClCompile Include="ArmouredVan.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="Bakkie.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="FacedVehicle.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -732,6 +735,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="ArmouredVan.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Bakkie.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="FacedVehicle.h">

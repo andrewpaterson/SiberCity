@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 #include "CityTraffic.h"
 #include "DriveWays.h"
+#include "Loads.h"
 #include "OwnedVehicles.h"
 #include "ParkingPlaces.h"
 
@@ -689,19 +690,17 @@ uint16 CCityDrives::FindHalt(uint16 uiVehicle, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A van or a truck stops in the road by where something's brought to or fetched from, if that's a good deal less to walk than from anywhere that it could be
-// parked, nothing else stands in the road near by, and the road goes on from there.  BEHAVIOUR_NONE if it doesn't.
+// A van, a truck or a bakkie stops in the road by where something's brought to or fetched from, if that's a good deal less to walk than from
+// anywhere that it could be parked, nothing else stands in the road near by, and the road goes on from there.  BEHAVIOUR_NONE if it doesn't.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityDrives::FindHaltToUnload(uint16 uiVehicle, SInt32Vec2 sTo)
 {
 	uint16	uiHalt;
-	uint8	uiKind;
 	int32	iInRoad;
 	int32	iParked;
 
-	uiKind = mpcVehicles->Get(uiVehicle)->uiKind;
-	if ((uiKind != VK_Van) && (uiKind != VK_Truck))
+	if (!IsForGoods(mpcVehicles->Get(uiVehicle)->uiKind))
 	{
 		return BEHAVIOUR_NONE;
 	}
@@ -1113,7 +1112,7 @@ bool CCityDrives::IsLookingToPark(uint16 uiVehicle)
 
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
-	if ((psDrive->uiState != DR_Driving) || (psDrive->uiDriver == BEHAVIOUR_NONE) || ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) || (psDrive->uiTo == psVehicle->uiOwnPlace))
+	if ((psDrive->uiState != DR_Driving) || (psDrive->uiDriver == BEHAVIOUR_NONE) || ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon) && ((psVehicle->uiKind != VK_Bakkie) || (psVehicle->uiOwnerKind != VO_Household))) || (psDrive->uiTo == psVehicle->uiOwnPlace))
 	{
 		return false;
 	}

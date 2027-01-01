@@ -118,6 +118,7 @@ static const SCarrierPlace	gasVanPlaces[] = {CAB_PLACES(4.1, 2.3, -1.4)};
 static const SCarrierPlace	gasTruckPlaces[] = {CAB_PLACES(5.5, 2.4, -.8)};
 static const SCarrierPlace	gasAmbulancePlaces[] = {CAB_PLACES(4.2, 2.2, -.5)};
 static const SCarrierPlace	gasArmouredPlaces[] = {CAB_PLACES(2.7, 1.9, -.5)};
+static const SCarrierPlace	gasBakkiePlaces[] = {CAB_PLACES(1.1, 2.1, -.9)};
 
 
 //There's room for one more between them.
@@ -151,6 +152,7 @@ static const SCarrier	gasCarriers[] =
 	{VK_RubbishTruck,	gasRubbishPlaces,		NUM_ROWS(gasRubbishPlaces),		0,				0,				0,					false,	false},
 	{VK_ArmouredVan,	gasArmouredPlaces,		NUM_ROWS(gasArmouredPlaces),	0,				0,				0,					false,	false},
 	{VK_Scooter,		gasScooterPlaces,		NUM_ROWS(gasScooterPlaces),		0,				0,				0,					false,	true},
+	{VK_Bakkie,			gasBakkiePlaces,		NUM_ROWS(gasBakkiePlaces),		0,				0,				0,					false,	false},
 	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH,			true,	false},
 	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},
 	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true,	false},

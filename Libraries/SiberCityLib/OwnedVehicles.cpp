@@ -637,7 +637,7 @@ SOwnedVehicle* COwnedVehicles::FindOf(uint16 uiHousehold) { return (GetOf(uiHous
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::Describe(CChars* pszDest, const SOwnedVehicle* psVehicle)
 {
-	static const char*	aszKinds[] = { "a car", "a saloon", "a van", "a truck", "a police car", "a bus", "an ambulance", "a rubbish truck", "an armoured van", "a scooter" };
+	static const char*	aszKinds[] = { "a car", "a saloon", "a van", "a truck", "a police car", "a bus", "an ambulance", "a rubbish truck", "an armoured van", "a scooter", "a bakkie" };
 	static_assert(NUM_ROWS(aszKinds) == VK_TrainFront, "What each kind that goes on the roads is called.");
 
 	pszDest->Append(IsTaxi(psVehicle) ? "a taxi" : aszKinds[psVehicle->uiKind]);

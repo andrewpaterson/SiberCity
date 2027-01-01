@@ -771,7 +771,7 @@ void TestVehiclePictures(CCity* pcCity)
 
 			//A plain box is the same in every colour.
 			psBox = cPictures.Get((uint8)iKind, 0, (uint8)iHeading);
-			if ((iKind >= VEHICLE_KINDS) && (iKind != VK_Scooter))
+			if ((iKind >= VEHICLE_KINDS) && (iKind != VK_Scooter) && (iKind != VK_Bakkie))
 			{
 				AssertInt(psBox->cColours.GetWidth(), psPicture->cColours.GetWidth());
 				AssertInt(psBox->cColours.GetHeight(), psPicture->cColours.GetHeight());

@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
-#define COLOURED_KINDS		(VEHICLE_KINDS + 1)		//Those that stand parked as props, and the scooter after them.
+#define COLOURED_KINDS		(VEHICLE_KINDS + 2)		//Those that stand parked as props, and the scooter and the bakkie after them.
 
 #define TAXI_SIGN_LONG		1.7f	//Half of it, across the car, in fine cells.
 #define TAXI_SIGN_DEEP		0.45f
@@ -80,6 +80,7 @@ static const SVehicleBody	gasVehicleBodies[COLOURED_KINDS] =
 	{15, 62,	18, 50,	118,	82},
 	{85, 178,	4, 26,	130,	92},
 	{165, 196,	28, 85,	190,	118},
+	{25, 52,	15, 45,	130,	94},
 };
 
 
@@ -90,6 +91,7 @@ static const SVehicleColour	gasVehicleColours[COLOURED_KINDS][VEHICLE_COLOURS] =
 	{{0x000000, false, 30},		{0x48605f, true, 26},	{0x6c6a68, false, 24},	{0x4a465c, true, 20}},
 	{{0x000000, false, 28},		{0x6a5a42, false, 26},	{0x4b5664, true, 24},	{0x706f69, false, 22}},
 	{{0x000000, false, 30},		{0x8a4038, false, 26},	{0x9c8a5c, false, 24},	{0x5c5f68, false, 20}},
+	{{0x000000, false, 30},		{0x465a64, true, 26},	{0x66443a, false, 24},	{0x4a4e56, true, 20}},
 };
 
 
@@ -98,7 +100,15 @@ static const SVehicleColour	gasVehicleColours[COLOURED_KINDS][VEHICLE_COLOURS] =
 // Which row of those is a kind's, or COLOURED_KINDS if it's only ever in one colour.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 GetColourRow(uint8 uiKind) { return (uiKind < VEHICLE_KINDS) ? uiKind : ((uiKind == VK_Scooter) ? VEHICLE_KINDS : COLOURED_KINDS); }
+static int32 GetColourRow(uint8 uiKind)
+{
+	switch (uiKind)
+	{
+	case VK_Scooter:	return VEHICLE_KINDS;
+	case VK_Bakkie:		return VEHICLE_KINDS + 1;
+	default:			return (uiKind < VEHICLE_KINDS) ? uiKind : COLOURED_KINDS;
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "ProceduralLib/PersonHouseholds.h"
 #include <stdlib.h>
+#include "Carriers.h"
 #include "CityHomes.h"
 #include "City.h"
 #include "CityPlaces.h"
@@ -35,6 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
+#define BAKKIES_OF_CARS		25		//Of 100 that aren't, of those who fit in one,
+#define BAKKIES_OF_VANS		50		//and of 100 shops' vans.
 #define KEEPER_FAR			40		//Game cells from one of the city's vehicles to the depot or the station whose it is.
 #define STATION_CARS		2		//Of the police's that are driven, at each.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
@@ -318,7 +321,7 @@ void CFoundingVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouse
 			if (mpcVehicles->FindOf(pcHouseholds->GetDwelling(ui)->uiHousehold) == NULL)
 			{
 				sHome = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(ui)->uiFirstSpot)->sPlace);
-				AddCar(mpcVehicles->FindPlace(sHome, gaiCarFar[i]), pcHouseholds->GetDwelling(ui)->uiHousehold, uiOf < auiDwellings.NumElements() / SALOONS_ONE_IN, HashMix32(uiSeed * 211 + ui));
+				AddCar(mpcVehicles->FindPlace(sHome, gaiCarFar[i]), pcHouseholds, pcHouseholds->GetDwelling(ui)->uiHousehold, uiOf < auiDwellings.NumElements() / SALOONS_ONE_IN, HashMix32(uiSeed * 211 + ui));
 			}
 		}
 	}
@@ -496,7 +499,7 @@ void CFoundingVehicles::AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseho
 			uiAtWork = (uiAtHome != BEHAVIOUR_NONE) ? FindPlaceAtWork(uiAtHome, psCommute) : (uint16)BEHAVIOUR_NONE;
 			if (uiAtWork != BEHAVIOUR_NONE)
 			{
-				AddCar(uiAtHome, psDwelling->uiHousehold, psDwelling->uiRung == HOME_RUNGS - 1, HashMix32(uiSeed * 211 + ui));
+				AddCar(uiAtHome, pcHouseholds, psDwelling->uiHousehold, psDwelling->uiRung == HOME_RUNGS - 1, HashMix32(uiSeed * 211 + ui));
 				mpcVehicles->Keep(uiAtWork, mpcVehicles->GetOf(psDwelling->uiHousehold));
 				pauiAtWork->Add(&uiAtWork);
 			}
@@ -525,15 +528,16 @@ uint16 CFoundingVehicles::FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Some of those who don't need more than its two seats have a bakkie.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFoundingVehicles::AddCar(uint16 uiPlace, uint16 uiHousehold, bool bSaloon, uint32 uiChance)
+void CFoundingVehicles::AddCar(uint16 uiPlace, CHouseholds* pcHouseholds, uint16 uiHousehold, bool bSaloon, uint32 uiChance)
 {
 	uint8	uiKind;
 
 	uiKind = bSaloon ? (uint8)VK_Saloon : (uint8)VK_Car;
-	mpcVehicles->Add(uiPlace, uiKind, VO_Household, uiHousehold, PickVehicleColour(uiKind, (int32)(uiChance % (bSaloon ? PARKED_COLOURS : CARS_COLOURS))));
+	uiKind = (!bSaloon && (pcHouseholds->Get(uiHousehold)->uiPeople <= GetVehicleSeats(VK_Bakkie)) && ((uiChance >> 16) % 100 < BAKKIES_OF_CARS)) ? (uint8)VK_Bakkie : uiKind;
+	mpcVehicles->Add(uiPlace, uiKind, VO_Household, uiHousehold, PickVehicleColour(uiKind, (int32)(uiChance % ((uiKind != VK_Car) ? PARKED_COLOURS : CARS_COLOURS))));
 }
 
 
@@ -581,6 +585,7 @@ void CFoundingVehicles::AddWork(CCityHomes* pcHomes, uint32 uiSeed)
 			for (i = (uiChance % 100 < psHas->uiVans) ? 0 : 1; (i <= psHas->uiTrucks) && (uiMay > 0); i++)
 			{
 				uiKind = (i == 0) ? (uint8)VK_Van : (uint8)VK_Truck;
+				uiKind = ((uiKind == VK_Van) && (psHas->uiHome == HK_Shop) && ((uiChance >> 16) % 100 < BAKKIES_OF_VANS)) ? (uint8)VK_Bakkie : uiKind;
 				uiMay -= mpcVehicles->Add(mpcVehicles->FindPlace(sCell, WORK_FAR), uiKind, VO_Work, ui, PickVehicleColour(uiKind, (int32)((uiChance / 128 + i * 31) % PARKED_COLOURS))) ? 1 : 0;
 			}
 		}

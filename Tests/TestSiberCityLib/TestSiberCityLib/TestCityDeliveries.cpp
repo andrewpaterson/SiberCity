@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/DriveWays.h"
+#include "SiberCityLib/Loads.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/WorkTables.h"
@@ -385,13 +386,13 @@ static void LookAtStanding(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16* p
 	{
 		psSeen->iTowed++;
 	}
-	*puiStood = (bStands && ((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? psVehicle->uiPlace : (uint16)BEHAVIOUR_NONE;
+	*puiStood = (bStands && IsForGoods(psVehicle->uiKind) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? psVehicle->uiPlace : (uint16)BEHAVIOUR_NONE;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many vans and trucks stand in the road, and nobody's driving them off.
+// How many vans, trucks and bakkies stand in the road, and nobody's driving them off.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountInRoad(CCityBehaviour* pcPeople)
@@ -404,7 +405,7 @@ static int32 CountInRoad(CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcPeople->GetVehicles()->NumVehicles(); ui++)
 	{
 		psVehicle = pcPeople->GetVehicles()->Get(ui);
-		iInRoad += ((pcPeople->GetDrives()->GetState((uint16)ui) == DR_None) && ((psVehicle->uiKind == VK_Van) || (psVehicle->uiKind == VK_Truck)) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? 1 : 0;
+		iInRoad += ((pcPeople->GetDrives()->GetState((uint16)ui) == DR_None) && IsForGoods(psVehicle->uiKind) && (pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_IN_ROAD)) ? 1 : 0;
 	}
 	return iInRoad;
 }
@@ -604,7 +605,7 @@ static void TestLeftInRoad(CCity* pcCity)
 	uiPlace = (uint16)pcVehicles->NumOffRoads();
 	for (ui = 0; (ui < pcVehicles->NumVehicles()) && (iVans < TEST_LEFT_IN_ROAD); ui++)
 	{
-		if (((pcVehicles->Get(ui)->uiKind != VK_Van) && (pcVehicles->Get(ui)->uiKind != VK_Truck)) || (pSimulation->GetBehaviour()->GetDrives()->GetState(ui) != DR_None))
+		if (!IsForGoods(pcVehicles->Get(ui)->uiKind) || (pSimulation->GetBehaviour()->GetDrives()->GetState(ui) != DR_None))
 		{
 			continue;
 		}

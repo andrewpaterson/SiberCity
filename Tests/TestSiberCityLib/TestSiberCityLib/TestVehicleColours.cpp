@@ -167,6 +167,59 @@ static void TestTwoBlueBeacons(uint8 uiKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A good deal of a bakkie is another colour in each of them, and never its glass or all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBakkieColours(void)
+{
+	CPropTable			cProps;
+	CPropPictures		cPictures;
+	CVehiclePictures	cVehicles;
+	CColourPicture*		pcPainted;
+	CColourPicture*		pcOther;
+	ARGB32				sGlass;
+	int32				iChanged;
+	int32				iGlass;
+	int32				x;
+	int32				y;
+	uint8				uiColour;
+	uint8				uiHeading;
+
+	sGlass = Set32BitColour((uint32)20, (uint32)28, (uint32)36, (uint32)255);
+	cProps.Init();
+	cPictures.Init(&cProps, TEST_VEHICLE_PICTURES);
+	cVehicles.Init(&cProps, &cPictures, TEST_VEHICLE_PICTURES);
+	for (uiColour = 1; uiColour < VEHICLE_COLOURS; uiColour++)
+	{
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+		{
+			pcPainted = &cVehicles.Get(VK_Bakkie, 0, uiHeading)->cColours;
+			pcOther = &cVehicles.Get(VK_Bakkie, uiColour, uiHeading)->cColours;
+			iChanged = 0;
+			iGlass = 0;
+			for (y = 0; y < pcPainted->GetHeight(); y++)
+			{
+				for (x = 0; x < pcPainted->GetWidth(); x++)
+				{
+					iChanged += (pcPainted->Get(x, y) != pcOther->Get(x, y)) ? 1 : 0;
+					iGlass += ((pcPainted->Get(x, y) == sGlass) && (pcOther->Get(x, y) != sGlass)) ? 1 : 0;
+				}
+			}
+			AssertTrue(iChanged * 3 > (int32)pcPainted->NumDrawn());
+			AssertTrue(iChanged * 5 < (int32)pcPainted->NumDrawn() * 4);
+			AssertInt(0, iGlass);
+		}
+	}
+	AssertInt(0, PickVehicleColour(VK_Bakkie, 0));
+	AssertInt(VEHICLE_COLOURS - 1, PickVehicleColour(VK_Bakkie, 99));
+	cVehicles.Kill();
+	cPictures.Kill();
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Only a police car's and an ambulance's lamps change, and never what isn't
 // a lamp.
 //
@@ -217,6 +270,7 @@ void TestVehicleBeacons(void)
 	}
 	TestTwoBlueBeacons(VK_ArmouredVan);
 	TestTwoBlueBeacons(VK_Police);
+	TestBakkieColours();
 }
 
 

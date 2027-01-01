@@ -33,11 +33,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PRICE_OF_CAR		800		//As a dealer asks,
 #define PRICE_OF_SALOON		2000
+#define PRICE_OF_BAKKIE		1100
 #define PRICE_OF_SCOOTER	200
 #define PRICE_OLD			60		//and so many hundredths of it for one that has been driven for years.
 #define FOR_SALE_FULL		50		//How many of 100 places at a dealer's have something in them, to begin with.
 #define FOR_SALE_SALOONS	30		//Of 100 of them,
-#define FOR_SALE_OLD		10		//and of the old ones.
+#define FOR_SALE_OLD		10		//and of the old ones,
+#define FOR_SALE_BAKKIES	15		//and how many of either are bakkies.
 #define FOR_SALE_SCOOTERS	75		//And of 100 places before a scooter shop, how many have one.
 #define STOCK_FREE			6		//A shop gets no new ones when fewer than one in so many of the places for scooters are free.
 
@@ -222,7 +224,13 @@ uint16 CVehicleSales::GetAsked(uint8 uiKind, uint16 uiPlace)
 {
 	uint16	uiPrice;
 
-	uiPrice = (uint16)((uiKind == VK_Saloon) ? PRICE_OF_SALOON : ((uiKind == VK_Scooter) ? PRICE_OF_SCOOTER : PRICE_OF_CAR));
+	switch (uiKind)
+	{
+	case VK_Saloon:		uiPrice = PRICE_OF_SALOON; break;
+	case VK_Bakkie:		uiPrice = PRICE_OF_BAKKIE; break;
+	case VK_Scooter:	uiPrice = PRICE_OF_SCOOTER; break;
+	default:			uiPrice = PRICE_OF_CAR; break;
+	}
 	return (mpcVehicles->GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_OLD) ? (uint16)((uint32)uiPrice * PRICE_OLD / 100) : uiPrice;
 }
 
@@ -252,6 +260,7 @@ void CVehicleSales::AddForSale(uint32 uiSeed)
 		}
 		bOld = mpcVehicles->GetPlace(psSale->uiPlace)->uiKeptFor == PARKING_FOR_OLD;
 		uiKind = (uint8)(((int32)((uiChance >> 8) % 100) < (bOld ? FOR_SALE_OLD : FOR_SALE_SALOONS)) ? VK_Saloon : VK_Car);
+		uiKind = ((uiChance >> 8) % 100 >= 100 - FOR_SALE_BAKKIES) ? (uint8)VK_Bakkie : uiKind;
 		uiKind = bScooters ? (uint8)VK_Scooter : uiKind;
 		mpcVehicles->Add(psSale->uiPlace, uiKind, VO_Dealer, psSale->uiDealer, PickVehicleColour(uiKind, (int32)((uiChance >> 16) % ((uiKind != VK_Car) ? PARKED_COLOURS : CARS_COLOURS))));
 	}

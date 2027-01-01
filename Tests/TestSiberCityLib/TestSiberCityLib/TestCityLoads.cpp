@@ -65,6 +65,10 @@ static void TestLoadTable(void)
 	AssertTrue(GetRoomIn(VK_Saloon) < GetRoomIn(VK_Car));
 	AssertTrue(GetRoomIn(VK_Car) < GetRoomIn(VK_Van));
 	AssertTrue(GetRoomIn(VK_Van) < GetRoomIn(VK_Truck));
+	AssertTrue(GetRoomIn(VK_Bakkie) > GetRoomIn(VK_Car));
+	AssertTrue(GetRoomIn(VK_Bakkie) < GetRoomIn(VK_Van));
+	AssertTrue(IsForGoods(VK_Bakkie));
+	AssertFalse(IsForGoods(VK_Saloon));
 	AssertInt(0, GetRoomIn(VK_Bus));
 	AssertInt(0, GetRoomIn(VK_TrainEnd));
 	AssertInt(20, CountFitting(GetBulk(PIT_Crate, 0), GetRoomIn(VK_Van)));

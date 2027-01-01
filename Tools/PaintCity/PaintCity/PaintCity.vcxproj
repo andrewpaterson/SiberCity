@@ -82,6 +82,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="ArmouredVan.cpp" />
+    <ClCompile Include="Bakkie.cpp" />
     <ClCompile Include="FacedVehicle.cpp" />
     <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
@@ -323,6 +324,7 @@
     <ClInclude Include="TurfPaints.h" />
     <ClInclude Include="TurfBlades.h" />
     <ClInclude Include="ArmouredVan.h" />
+    <ClInclude Include="Bakkie.h" />
     <ClInclude Include="FacedVehicle.h" />
     <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />

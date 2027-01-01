@@ -48,6 +48,8 @@ Must be redrawn
 - The balconies (the user's decision, 2027-01-01; FaultsPlan2.txt, item 12): all are deeper now, and each has a door behind it. The
   plain one, and those with plants, washing and a cooler, have only a model. So have the two of scrap, as their paintings
   were of shallow ones. Six from the two sides a wall's seen from: 12 pictures.
+- The bakkie (the user's decision, 2027-01-01; FaultsPlan2.txt, item 14): it has only a model of flat faces, which looks right beside
+  the cars. `PaintCity vehicles bakkie <guide.png>` makes the guide to paint over. Seen from four sides: 4 pictures.
 
 Only if the user wants it
 -------------------------

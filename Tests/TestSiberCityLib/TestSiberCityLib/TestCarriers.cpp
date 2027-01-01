@@ -219,6 +219,7 @@ static void TestCarrierHolds(void)
 	AssertInt(2, GetVehicleSeats(VK_Van));
 	AssertInt(2, GetVehicleSeats(VK_Truck));
 	AssertInt(2, GetVehicleSeats(VK_ArmouredVan));
+	AssertInt(2, GetVehicleSeats(VK_Bakkie));
 	AssertInt(3, GetVehicleSeats(VK_RubbishTruck));
 	AssertInt(3, GetVehicleSeats(VK_Ambulance));
 	AssertInt(2, GetVehicleSeats(VK_Scooter));

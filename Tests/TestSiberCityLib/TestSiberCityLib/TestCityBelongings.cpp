@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/FoundingVehicles.h"
 #include "SiberCityLib/ParkingPlaces.h"
@@ -422,6 +423,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	int32					iTaxis;
 	int32					iHomes;
 	int32					iScooters;
+	int32					iBakkies;
 	int32					iVisitors;
 	uint8					uiFor;
 
@@ -431,6 +433,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	memset(aiOwners, 0, sizeof(aiOwners));
 	iTaxis = 0;
 	iScooters = 0;
+	iBakkies = 0;
 	iVisitors = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
@@ -455,7 +458,9 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			((psVehicle->uiOwnerKind != VO_Household) || !IsKeptForSale(psPlace->uiKeptFor))) ? 1 : 0;		//It's where they bought it until they drive it home.
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{
-			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon) && (psVehicle->uiKind != VK_Scooter)) ? 1 : 0;
+			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon) && (psVehicle->uiKind != VK_Scooter) && (psVehicle->uiKind != VK_Bakkie)) ? 1 : 0;
+			iWrong += ((psVehicle->uiKind == VK_Bakkie) && (pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiPeople > GetVehicleSeats(VK_Bakkie))) ? 1 : 0;
+			iBakkies += (psVehicle->uiKind == VK_Bakkie) ? 1 : 0;
 			iWrong += (pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiDwelling == BEHAVIOUR_NONE) ? 1 : 0;
 			(*auiCars.Get(psVehicle->uiOwner))++;
 			iTaxis += pcVehicles->IsTaxi(psVehicle) ? 1 : 0;
@@ -488,7 +493,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			iWithHomeAndCar += (*auiCars.Get(psDwelling->uiHousehold) != 0) ? 1 : 0;
 		}
 	}
-	gcLogger.Info2(IntToString((int32)pcVehicles->NumVehicles()), " vehicles are parked: ", IntToString(aiOwners[VO_Household]), " are households', ", IntToString(iScooters), " of them scooters, ", IntToString(aiOwners[VO_Work]), " for work and ", IntToString(aiOwners[VO_City]), " the city's.  ",
+	gcLogger.Info2(IntToString((int32)pcVehicles->NumVehicles()), " vehicles are parked: ", IntToString(aiOwners[VO_Household]), " are households', ", IntToString(iScooters), " of them scooters and ", IntToString(iBakkies), " bakkies, ", IntToString(aiOwners[VO_Work]), " for work and ", IntToString(aiOwners[VO_City]), " the city's.  ",
 		IntToString(iWithHomeAndCar), " of ", IntToString(iWithHome), " with a home of their own have one, and ", IntToString(iHomes), " households live somewhere", NULL);
 	AssertInt(0, iWrong);
 	AssertTrue(aiOwners[VO_Work] > 0);
@@ -498,6 +503,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	AssertTrue((aiOwners[VO_Household] - iScooters) * 6 > iHomes);
 	AssertTrue((aiOwners[VO_Household] - iScooters - iTaxis) * 4 <= iHomes);
 	AssertTrue(iScooters * 40 > iHomes);
+	AssertTrue((iBakkies > 0) && (iBakkies * 2 < aiOwners[VO_Household] - iScooters));
 	AssertTrue(pcVehicles->NumVehicles() * 6 < auiParked.NumElements() * 5);
 	AssertTrue(pcVehicles->FindAt(SInt32Vec2(-5, -5)) == NULL);
 

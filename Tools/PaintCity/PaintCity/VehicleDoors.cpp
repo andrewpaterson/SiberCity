@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/VehicleColours.h"
 #include "SiberCityLib/VehiclePictures.h"
 #include "ArmouredVan.h"
+#include "Bakkie.h"
 #include "CarrierSheets.h"
 #include "Commands.h"
 #include "LawStar.h"
@@ -304,6 +305,17 @@ static const SPaintedDoor	gasDoors[] =
 			{0, 0.5, 0.6, 7.4, 1.4, 3.4, {66, 72, 86}}, {7, 7.5, 0.6, 7.4, 1.4, 3.4, {66, 72, 86}},
 			{2.6, 4.9, 6.4, 7.4, 0.3, 3.2, {48, 52, 60}},
 			{0, 7.5, 3.2, 3.7, 5, 5.3, {126, 200, 246}, true}, {0, 7.5, 7.5, 9, 0, 9, {76, 82, 94}}, {7.5, 9, 0, 9, 0, 9, {70, 76, 88}}, {-2, 0, 0, 9, 0, 9, {60, 66, 76}},
+		}},
+	{VK_Bakkie, DW_Slide,
+		{{{81.2, 57.3}, {92.7, 51.8}, {104.7, 66.2}, {104.7, 72.8}, {102.5, 83.5}, {86.2, 91.6}, {86.2, 75.4}, DOOR_NO_POINT}, {{51.2, 55.3}, {62.2, 61.0}, {64.7, 82.7}, {64.7, 89.2}, {62.5, 97.7}, {46.2, 89.6}, {46.2, 73.4}, DOOR_NO_POINT}},
+		{{86.2, 91.6}, {46.2, 89.6}}, {DOOR_NO_POINT, DOOR_NO_POINT},
+		{1.5, 3.1}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{
+			{-3, 9, 0, 9, -3, 0, {40, 42, 46}},
+			{0, 1.1, 0.5, 2.6, 0, 3.4, {104, 74, 48}}, {0, 2.5, 0.5, 2.6, 0, 1.2, {104, 74, 48}},
+			{0, 1.1, 3.6, 5.8, 0, 3.4, {85, 61, 39}}, {0, 2.5, 3.6, 5.8, 0, 1.2, {85, 61, 39}},
+			{3.1, 3.3, 0.8, 1.8, 1.4, 1.8, {104, 206, 200}, true}, {3.2, 6, 0.2, 6, 0.7, 2.1, {46, 48, 52}},
+			{-3, 9, 6.4, 9, 0, 9, {32, 36, 40}}, {-3, 0, 0, 9, 0, 9, {36, 39, 43}},
 		}},
 };
 
@@ -942,6 +954,7 @@ static bool DrawDoorSheets(int iArguments, char** aszArguments)
 static const SCommand	gasVehicleCommands[] =
 {
 	{"van",	0,	DrawArmouredVan,	"[guide.png]",			"the enforcers' van all twelve ways, from what's painted of it, or a guide of it to paint"},
+	{"bakkie",	0,	DrawBakkie,		"[guide.png]",			"the bakkie all twelve ways, or a guide of it to paint"},
 	{"police",	0,	DrawPoliceCar,	"",						"the police car as it was painted, with a star on each of its front doors"},
 	{"doors",	0,	DrawDoorSheets,	"",						"the sheets of their doors, half open and open, that are drawn over them"},
 	{"carriers",	0,	DrawCarrierSheets,	"",					"the insides of what people ride in, and its outsides with the windows cut out of what's painted"},

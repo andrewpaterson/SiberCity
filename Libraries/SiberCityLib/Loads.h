@@ -33,6 +33,7 @@ int32	GetBulk(uint8 uiKind, uint8 uiState);		//An EPersonItem.
 int32	GetBulkOfThing(uint8 uiThing);				//An EValuable.
 int32	GetRoomIn(uint8 uiVehicleKind);
 int32	CountFitting(int32 iBulk, int32 iRoom);
+bool	IsForGoods(uint8 uiVehicleKind);			//Whoever works with one brings things in it.
 
 
 #endif // __LOADS_H__

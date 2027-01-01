@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "Carriers.h"
 #include "CityBehaviour.h"
 #include "CityCars.h"
 #include "CityMaker.h"
@@ -27,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CAR_COSTS			15		//A week,
 #define SALOON_COSTS		30
+#define BAKKIE_COSTS		20
 #define SCOOTER_COSTS		4
 #define CAR_MONEY_LEAST		50		//Whoever has less than this can't keep one,
 #define CAR_MONEY_KEPT		100		//and with less than this over some weeks' rent they'd sooner have the money, if they don't need it.
@@ -72,7 +74,13 @@ uint16 CCityCars::GetCostOf(uint16 uiVehicle)
 		return 0;
 	}
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
-	return (uint16)((psVehicle->uiKind == VK_Saloon) ? SALOON_COSTS : ((psVehicle->uiKind == VK_Scooter) ? SCOOTER_COSTS : CAR_COSTS));
+	switch (psVehicle->uiKind)
+	{
+	case VK_Saloon:		return SALOON_COSTS;
+	case VK_Bakkie:		return BAKKIE_COSTS;
+	case VK_Scooter:	return SCOOTER_COSTS;
+	default:			return CAR_COSTS;
+	}
 }
 
 
@@ -201,7 +209,7 @@ bool CCityCars::IsTimeToBuy(uint16 uiHousehold)
 //////////////////////////////////////////////////////////////////////////
 //
 // The best that a dealer has which costs no more than iMost and has somewhere to stand near a household's home, or BEHAVIOUR_NONE.  It's a car or a
-// scooter, but not the one of them that they have.
+// scooter, but not the one of them that they have, and not a bakkie for more than it has seats for.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityCars::FindAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost)
@@ -226,6 +234,10 @@ uint16 CCityCars::FindAt(uint16 uiDealer, uint16 uiHousehold, int32 iMost)
 		psSale = mpcPeople->GetVehicles()->GetSales()->Get(ui);
 		uiVehicle = mpcPeople->GetVehicles()->GetParked(psSale->uiPlace);
 		if ((psSale->uiDealer != uiDealer) || (uiVehicle == BEHAVIOUR_NONE) || (mpcPeople->GetVehicles()->Get(uiVehicle)->uiOwnerKind != VO_Dealer) || !((mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_Scooter) ? bScooters : bCars))
+		{
+			continue;
+		}
+		if ((mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind == VK_Bakkie) && (mpcPeople->GetHouseholds()->Get(uiHousehold)->uiPeople > GetVehicleSeats(VK_Bakkie)))
 		{
 			continue;
 		}
