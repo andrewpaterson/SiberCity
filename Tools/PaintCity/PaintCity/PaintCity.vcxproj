@@ -186,6 +186,8 @@
     <ClCompile Include="GrownPlants.cpp" />
     <ClCompile Include="HedgePieces.cpp" />
     <ClCompile Include="LayerSheets.cpp" />
+    <ClCompile Include="PotPlants.cpp" />
+    <ClCompile Include="StandingPlant.cpp" />
     <ClCompile Include="LeafShadows.cpp" />
     <ClCompile Include="PlantCommands.cpp" />
     <ClCompile Include="PlantDrawings.cpp" />
@@ -297,6 +299,8 @@
     <ClInclude Include="GrownPlants.h" />
     <ClInclude Include="HedgePieces.h" />
     <ClInclude Include="LayerSheets.h" />
+    <ClInclude Include="PotPlants.h" />
+    <ClInclude Include="StandingPlant.h" />
     <ClInclude Include="LeafShadows.h" />
     <ClInclude Include="PlantCommands.h" />
     <ClInclude Include="PlantDrawings.h" />

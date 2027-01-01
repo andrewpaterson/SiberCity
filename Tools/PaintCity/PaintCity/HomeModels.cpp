@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "ModelParts.h"
 #include "Models.h"
+#include "StandingPlant.h"
 
 
 const SPaint	gsSheet = {150, 152, 138, false};
@@ -244,35 +245,6 @@ void AddSofa(CSolids* pcParts, float64 x1, float64 d, const SPaint& sColour, int
 	{
 		pcParts->Box(fArm + i * w + .06, 1.1, 1.2, fArm + (i + 1) * w - .06, d + .1, 2.2, Times(sColour, 1.14), FK_BoothSeat);
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddPlant(CSolids* pcParts, float64 x, float64 y, float64 h, const SPaint& sPot = Rgb(150, 92, 66), const SPaint& sLeaf = Rgb(74, 118, 82), int32 iSeed = 1)
-{
-	CPythonRandom	cRandom;
-	int32			i;
-	float64			fRandom;
-	float64			fRandom2;
-	float64			fRandom3;
-	float64			fRandom4;
-	float64			fRandom5;
-
-	cRandom.Init((uint32)iSeed);
-	pcParts->Cone(2, x, y, .7, .95, 0, 1.5, sPot, FK_PottedPlant);
-	for (i = 0; i < (int32)(h * 2.4); i++)
-	{
-		fRandom = cRandom.Uniform(-.8, .8);
-		fRandom2 = cRandom.Uniform(-.8, .8);
-		fRandom3 = cRandom.Random();
-		fRandom4 = cRandom.Uniform(.5, .85);
-		fRandom5 = cRandom.Uniform(.8, 1.25);
-		pcParts->Ball(SPoint(x + fRandom, y + fRandom2, 1.7 + fRandom3 * (h - 2.2)), fRandom4, Times(sLeaf, fRandom5), FK_PottedPlant);
-	}
-	cRandom.Kill();
 }
 
 
@@ -1919,9 +1891,13 @@ static void MakePlants(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("pot plant", 1, 1, 1);
-	AddPlant(pcModel, 1.5, 1.5, 4.6, Rgb(150, 92, 66), Rgb(74, 118, 82), 4);
+	AddPot(pcModel, SPoint(1.6, 1.6, 0), 1, 2, Rgb(158, 92, 64), FK_PottedPlant);
+	AddStandingPlant(pcModel, "fern", SPoint(1.6, 1.6, 2), 2.4);
+	pcModel->Room(0, 0, 2, 3, 3, 5, FK_PottedPlant);
 	pcModel = pcModels->Add("big plant", 1, 1, 1);
-	AddPlant(pcModel, 1.8, 1.8, 7.4, Rgb(96, 106, 104), Rgb(64, 112, 88), 9);
+	AddPot(pcModel, SPoint(1.7, 1.7, 0), 1.15, 1.9, Rgb(92, 104, 108), FK_PottedPlant);
+	AddStandingPlant(pcModel, "rubber plant", SPoint(1.7, 1.7, 1.9), 1.6);
+	pcModel->Room(0, 0, 2, 3, 3, 8, FK_PottedPlant);
 }
 
 

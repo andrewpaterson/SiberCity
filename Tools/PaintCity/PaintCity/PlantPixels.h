@@ -27,6 +27,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DRAWN_SCALE		4		//TreeBuilder's pixels to one of its own at scale 1.
 #define DRAWN_TURNS		4		//Side by side in its picture.
+#define TREE_TURN_WIDE	188		//A turn of one plant's drawing at scale 1,
+#define TREE_TURN_HIGH	224
+#define TREE_FOOT_X		94		//and where its trunk stands in it.
+#define TREE_FOOT_Y		180
 #define PLANT_INK		Rgb(12, 16, 16)
 
 

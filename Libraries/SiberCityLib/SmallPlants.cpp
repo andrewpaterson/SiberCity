@@ -24,7 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PLANT_BEND		1.5f	//More than 1, so that it bends more the higher it is.
-#define STAKE_BLUER		8		//A stake's painted blue, and has this much more of it than of red.
+#define STAKE_BLUER		8		//A stake's painted blue, and has this much more of it than of red.  It has more of it than of green too, which a dark leaf doesn't.
 #define STAKE_FOOT		4		//One goes down to these last rows.
 
 
@@ -63,7 +63,7 @@ void CPlantCutter::Cut(CSwayView* pcDest, const SSmallPlant* psPlant, SPropPictu
 		pcDest->Init(SInt32Vec2(0, 0), SFloat32Vec2(0.0f, 0.0f), 1.0f);
 		return;
 	}
-	mbLong = GetSize().y > PLANT_LONG;
+	mbLong = (GetSize().y > PLANT_LONG) || (meHold == SWH_Sapling);
 	miStakeTop = miFoot;
 	mabStake.Init();
 	if (meHold == SWH_Sapling)
@@ -139,7 +139,8 @@ void CPlantCutter::FindStake(void)
 		x = *aiJoined.Get(ui) % iWidth;
 		y = *aiJoined.Get(ui) / iWidth;
 		sColour = mpcPicture->Get(x, y);
-		if ((sColour == COLOUR_CLEAR) || IsStake(x, y) || ((int32)Get8BitBlueColour(sColour) - (int32)Get8BitRedColour(sColour) <= STAKE_BLUER))
+		if ((sColour == COLOUR_CLEAR) || IsStake(x, y) || ((int32)Get8BitBlueColour(sColour) - (int32)Get8BitRedColour(sColour) <= STAKE_BLUER) ||
+			(Get8BitBlueColour(sColour) <= Get8BitGreenColour(sColour)))
 		{
 			continue;
 		}

@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "Clump.h"
 #include "GrownPlants.h"
+#include "StandingPlant.h"
 #include "TreeModels.h"
 
 
@@ -792,44 +793,6 @@ static void AddStump(CSolids* pcParts)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Tied to a stake.
-//
-//////////////////////////////////////////////////////////////////////////
-static void AddSapling(CSolids* pcParts, int32 iStage)
-{
-	const float64	afSick[] = {0, 0, .4, 1, 1};
-	const int32		aiLeaves[] = {0, 11, 8, 4, 0};
-	CPythonRandom	cRandom;
-	SPaint			sLeaf;
-	SPoint			q;
-	int32			i;
-
-	cRandom.Init((uint32)5);
-	AddLimb(pcParts, SPoint(4, 4, 0), SPoint(4.2, 3.9, 6.6), .24, .16, Rgb(92, 88, 78));
-	sLeaf = Blend(Rgb(74, 122, 84), Rgb(136, 106, 60), afSick[iStage]);
-	pcParts->Wire(SPoint(2.6, 4, 0), SPoint(2.6, 4, 5), Rgb(92, 110, 106), FK_Pole, 2);
-	pcParts->ThinWire(SPoint(2.6, 4, 4.4), SPoint(4.1, 4, 4.4), Rgb(40, 46, 48));
-	for (i = 0; i < aiLeaves[iStage]; i++)
-	{
-		q.x = 4 + cRandom.Uniform(-1.5, 1.5);
-		q.y = 4 + cRandom.Uniform(-1.5, 1.5);
-		q.z = 5.6 + cRandom.Uniform(0, 3.6);
-		pcParts->ThinWire(SPoint(4.1, 4, 5 + i * .15), q, Rgb(84, 78, 68));
-		AddClump(pcParts, q, cRandom.Uniform(.7, 1.05), sLeaf, .1, i, SPoint(4, 4, 6));
-	}
-	for (i = 0; (iStage == TS_Dead) && (i < 5); i++)
-	{
-		q.x = 4 + cRandom.Uniform(-1.6, 1.6);
-		q.y = 4 + cRandom.Uniform(-1.6, 1.6);
-		q.z = 6.4 + i * .5;
-		pcParts->ThinWire(SPoint(4.1, 4, 5 + i * .5), q, Rgb(78, 72, 64));
-	}
-	cRandom.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Its picture's TreeBuilder's.  There's a fine cell low and one high near each corner, for that to go as far as.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -990,6 +953,33 @@ static void AddLargeTree(CModels* pcModels, const STreeKind* psKind, int32 iStag
 		pcModel->TakeCellsOf(pcModels->Get(szSmallest.Text()));
 		szSmallest.Kill();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Tied to a stake, which the game tells from the tree by its being blue (CPlantCutter::FindStake).
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddSapling(CModel* pcModel, int32 iStage)
+{
+	CChars	szPlant;
+
+	NameStage(&szPlant, "sapling", iStage, 1);
+	AddStandingPlant(pcModel, szPlant.Text(), SPoint(4.2, 4, 0), 0);
+	szPlant.Kill();
+	pcModel->Room(4, 3, 0, 5, 4, 5, FK_TreeTrunk);
+	if (iStage != TS_Dead)
+	{
+		pcModel->Room(2, 2, 5, 6, 6, 10, FK_Leaves);
+	}
+	else
+	{
+		pcModel->Room(3, 3, 5, 5, 5, 9, FK_TreeTrunk);
+	}
+	pcModel->Room(2, 4, 0, 3, 5, 4, FK_Pole);
+	pcModel->Box(2.45, 3.85, 0, 2.75, 4.15, 3.7, Rgb(78, 102, 132), FK_Pole);
+	pcModel->ThinWire(SPoint(2.6, 4, 3.3), SPoint(4.1, 4, 3.3), Rgb(44, 54, 66));
 }
 
 

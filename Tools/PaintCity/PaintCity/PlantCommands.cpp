@@ -27,6 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PlantCommands.h"
 #include "PlantLayers.h"
 #include "PlantPictures.h"
+#include "PotPlants.h"
 #include "TextFiles.h"
 
 
@@ -51,6 +52,7 @@ static void GetTreeName(CChars* pszDest, int32 iTree)
 //
 //////////////////////////////////////////////////////////////////////////
 static void GetHedgeName(CChars* pszDest, int32 iHedge) { pszDest->Init(GetGrownHedge(iHedge)->szName); }
+static void GetPotPlantName(CChars* pszDest, int32 iPot) { pszDest->Init(GetGrownPot(iPot)->szName); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -177,6 +179,38 @@ static bool MakeHedges(int iArguments, char** aszArguments)
 		bResult = cPieces.Make() && bResult;
 	}
 	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The balcony's picture has some of them on it, so it's made again too.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool MakePots(int iArguments, char** aszArguments)
+{
+	CArrayTemplate<SPlantDrawing>	asDrawings;
+	CListOf<int32>					cAsked;
+	CFileUtil						cFileUtil;
+	bool							bResult;
+
+	if (!FindAsked(&cAsked, NumGrownPots(), GetPotPlantName, iArguments - 2, &aszArguments[2]))
+	{
+		return false;
+	}
+	cFileUtil.MakeDirs(false, aszArguments[1], PLANTS_FOLDER "pots", NULL);
+	asDrawings.Init();
+	for (int32 iPot : cAsked)
+	{
+		AddPotDrawings(&asDrawings, GetGrownPot(iPot), aszArguments[0], aszArguments[1]);
+	}
+	bResult = DrawPlants(&asDrawings);
+	KillDrawings(&asDrawings);
+	for (int32 iPot : cAsked)
+	{
+		bResult = bResult && MakePot(GetGrownPot(iPot), aszArguments[1]);
+	}
+	return bResult && MakeBalcony();
 }
 
 
@@ -388,6 +422,7 @@ static const SCommand	gasPlantCommands[] =
 	{"trees",	3,	MakeTrees,		"<TreeBuilder> <work folder> all|<tree>...",	"trees' and shrubs' layers, " PLANT_LAYERS_FOLDER ", from TreeBuilder's drawings.  Those stay in the work folder and are used again: "
 																					"delete a plant's to have it drawn anew.  The trees put together are in <work folder>/whole"},
 	{"hedges",	3,	MakeHedges,		"<TreeBuilder> <work folder> all|<hedge>...",	"hedges, " PLANTS_FOLDER "<hedge> hedge <stage>.png, a piece of each a game cell long in its four turns"},
+	{"pots",	3,	MakePots,		"<TreeBuilder> <work folder> all|<plant>...",	"the small plants that stand in props' models, " PLANTS_FOLDER "pots, and the balcony that has some on it"},
 	{"out",		3,	TakeTurnOut,	"<tree and stage> <turn> <picture.png>",		"a turn's layers, to paint.  \"birch lush 2\" is a tree and its stage, and a turn's 1 to 4"},
 	{"in",		3,	PutTurnBack,	"<tree and stage> <turn> <painted.png>",		"puts them back, painted, and then the tree itself.  Only their colours are taken"},
 };

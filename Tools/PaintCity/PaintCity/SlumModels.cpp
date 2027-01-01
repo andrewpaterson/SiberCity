@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "ModelParts.h"
 #include "Models.h"
+#include "StandingPlant.h"
 
 
 const SPaint	gsTinTeal = {58, 98, 96, false};
@@ -87,7 +88,8 @@ static void MakeScrapBalconies(CModels* pcModels)
 	pcModel = pcModels->Add("scrap balcony", 1, 1, 2);
 	AddScrapBalcony(pcModel, 0);
 	pcModel->Cylinder(2, 1.8, 2.2, .9, .5, 5, Rgb(122, 96, 70), FK_PlanterBox);
-	pcModel->Ball(SPoint(1.8, 2.2, 5.9), 1.3, Rgb(74, 116, 78), FK_Leaves);
+	pcModel->Room(1, 1, 5, 3, 3, 7, FK_Leaves);
+	AddStandingPlant(pcModel, "small clipped box", SPoint(1.8, 2.2, 4.8), 1);
 	pcModel->Box(5, 1, .5, 7, 3, 5.2, Rgb(96, 88, 66), FK_CardboardBox);
 
 	pcModel = pcModels->Add("scrap balcony washing", 1, 1, 2);

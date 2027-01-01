@@ -29,10 +29,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TextFiles.h"
 
 
-#define TREE_TURN_WIDE	188		//A turn of TreeBuilder's at scale 1,
-#define TREE_TURN_HIGH	224
-#define TREE_FOOT_X		94		//and where its trunk stands in it.
-#define TREE_FOOT_Y		180
 #define TREE_RAYS		10
 #define WHOLE_TREE		-1		//Instead of a layer.
 #define LAYER_GAP		2		//Between them on the sheet.

@@ -73,7 +73,7 @@ public:
 	CSolid*			LeaveEdge(void);
 	CSolid*			Soften(void);
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& p, bool bBack, bool bDirection) const;
-	bool			Cast(SSolidSeen* psSeen, const SFloat64Vec3& o, const SFloat64Vec3& d) const;
+	virtual bool	Cast(SSolidSeen* psSeen, const SFloat64Vec3& o, const SFloat64Vec3& d) const;
 	bool			Has(const SFloat64Vec3& p) const;
 	void			GetCorners(SFloat64Vec3* asCorners) const;		//Eight, of a box it's in.
 

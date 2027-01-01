@@ -200,9 +200,26 @@ and the plumbago, the num-num and the hibiscus grow as they like. Their colours 
 (`HEDGE_MIDDLE`), as a hedge has no foot. Its model (`gasHedges` in `GroundModels.cpp`) is only a block, as wide and as high as the picture needs.
 Copy nothing: run `props finish` with its name. `HedgePieces.cpp` moves it in the wind.
 
+## Potted plants and saplings
+
+The small plants in pots, on balconies and in cases, and the sapling, are TreeBuilder's too:
+
+```
+PaintCity plants pots <TreeBuilder> <work folder> all
+```
+
+It takes their names instead of `all`, and puts each in `plants/pots/<name>.png`, four turns side by side. `gasGrownPots`, in `GrownPlants.cpp`, has the options, the height in
+pixels and the colours of each: the rubber plant, the fern, the bonsai, two clipped boxes and the sapling in its stages. A model stands one on its pot with `AddStandingPlant`, in
+`StandingPlant.cpp`, which is a flat picture that faces the viewer. It has no fine cells, so a model has `Room` for it as well. Give it enough, as `props finish` says how many
+pixels are outside a prop's picture. Nothing that was painted before is laid over one.
+
+`balcony plants` has no model. Its picture is the plain balcony's with two boxes drawn in it, and `plants pots` makes that as well.
+
+A sapling's stake is blue, with more blue than green, as the game finds it by that (`CPlantCutter::FindStake`) and keeps it still.
+
 ## References from TreeBuilder
 
-`Tools/TreeBuilder` draws 74 real kinds of tree, bush and grass from the game's own view and in its light, on a clear ground.
+`Tools/TreeBuilder` draws 79 real kinds of tree, bush and grass from the game's own view and in its light, on a clear ground.
 Its drawings show how a kind branches, how thick its crown is, and where leaves show between flowers, which words don't tell
 PixelLab. It uses no generations. [Its own page](../../Tools/TreeBuilder/README.md) has every kind and option.
 

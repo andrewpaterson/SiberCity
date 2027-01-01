@@ -112,12 +112,26 @@ struct SGrownHedge
 };
 
 
+//A small plant that stands in a prop's model, in a pot or tied to a stake (StandingPlant.h).
+struct SGrownPot
+{
+	const char*			szName;
+	const char*			szOptions;
+	int32				iHigh;			//In pixels, from its foot.
+	float64				fTwigs;
+	bool				bStages;		//It has pictures of it well, thin and dead, and not only lush.
+	SPlantLook			sLook;
+};
+
+
 int32				NumSizedTrees(void);
 void				GetSizedTree(SSizedTree* psDest, int32 iTree);	//Its name is to be killed.
 const SGrownTree*	FindGrownTree(const char* szName);				//Of one of its sizes.  NULL if it isn't one.
 const char*			FindTreeNumber(const char* szName);				//The " 2" at the end of birch 2, or the end of one without.
 int32				NumGrownHedges(void);
 const SGrownHedge*	GetGrownHedge(int32 iHedge);
+int32				NumGrownPots(void);
+const SGrownPot*	GetGrownPot(int32 iPot);
 const SGrownHedge*	FindGrownHedge(const char* szName);
 const char*			GetPlantStageName(int32 iStage);		//lush, well, thin, dying or dead.
 

@@ -267,8 +267,6 @@ static CPixels ColourRow(const SPlantLook* psLook, int32 iStage, const CPlantPix
 	CListOf<int32>	cCrown;
 	CPointSet		cLines;
 	CPixels			cColoured;
-	CPixels			cEdged;
-	int32			i;
 
 	for (const CPlantPixels::SPixel& s : cRow)
 	{
@@ -287,22 +285,7 @@ static CPixels ColourRow(const SPlantLook* psLook, int32 iStage, const CPlantPix
 
 	cLines = FindUndersides(cRow);
 	cColoured = ColourPlant(psLook, iStage, HangOver(cRow, cLines, sShades), sShades, true);
-	cEdged = cColoured;
-	for (const CPixels::SPixel& s : cColoured)
-	{
-		for (i = 0; i < NEIGHBOURS; i++)
-		{
-			if (!cColoured.Has(s.At() + gasRightFirst[i]))
-			{
-				cEdged.Set(s.At() + gasRightFirst[i], PLANT_INK);
-			}
-		}
-	}
-	for (const SPoint& s : cLines)
-	{
-		cEdged.Set(s, PLANT_INK);
-	}
-	return cEdged;
+	return InkPlant(cColoured, cLines);
 }
 
 

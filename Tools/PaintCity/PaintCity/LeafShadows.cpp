@@ -260,3 +260,32 @@ CPlantPixels HangOver(const CPlantPixels& cPlant, const CPointSet& cLines, const
 	return cShaded;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPixels InkPlant(const CPixels& cColoured, const CPointSet& cLines)
+{
+	CPixels	cInked;
+	int32	i;
+
+	cInked = cColoured;
+	for (const CPixels::SPixel& s : cColoured)
+	{
+		for (i = 0; i < NEIGHBOURS; i++)
+		{
+			if (!cColoured.Has(s.At() + gasRightFirst[i]))
+			{
+				cInked.Set(s.At() + gasRightFirst[i], PLANT_INK);
+			}
+		}
+	}
+	for (const SPoint& s : cLines)
+	{
+		cInked.Set(s, PLANT_INK);
+	}
+	return cInked;
+}
+

@@ -153,6 +153,7 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 {
 	const SSmallPlant*	psPlant;
 	SSwayCorner*		psCorner;
+	float32				fBend;		//How high it bends from: a sapling does from its stake's top.
 	size				ui;
 	size				uiCorner;
 	uint8				uiTurn;
@@ -170,11 +171,16 @@ static void TestPlantParts(CPlantFixture* pcFixture)
 				AssertInt(SWH_PlantPart, pcFixture->mcView.Get(1)->eHold);
 				AssertTrue(pcFixture->mcView.Get(1)->sJoint.z > 3.0f);
 			}
+			fBend = pcFixture->mcView.GetHigh();
+			for (uiCorner = 0; uiCorner < pcFixture->mcView.Get(0)->masCorners.NumElements(); uiCorner++)
+			{
+				fBend = fminf(fBend, pcFixture->mcView.GetHigh() - pcFixture->mcView.Get(0)->masCorners.Get(uiCorner)->fHigh);
+			}
 			for (uiCorner = 0; uiCorner < pcFixture->mcView.Get(0)->masCorners.NumElements(); uiCorner++)
 			{
 				psCorner = pcFixture->mcView.Get(0)->masCorners.Get(uiCorner);
 				AssertTrue((psCorner->fHigh > 0.0f) || ((psCorner->fWeight == 0.0f) && (psCorner->fPartWeight == 0.0f)));
-				AssertTrue((psCorner->fPartWeight == 0.0f) || (psCorner->fHigh > pcFixture->mcView.Get(1)->sJoint.z * 0.7f));
+				AssertTrue((psCorner->fPartWeight == 0.0f) || (fBend + psCorner->fHigh > pcFixture->mcView.Get(1)->sJoint.z * 0.7f));
 			}
 			pcFixture->Drop();
 		}

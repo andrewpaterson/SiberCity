@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ModelPaints.h"
 #include "ModelParts.h"
 #include "Models.h"
+#include "StandingPlant.h"
 
 
 const SPaint	gsGold = {222, 176, 84, false};
@@ -128,20 +129,6 @@ static void AddTilted(CSolids* pcParts, const SPoint& sMiddle, float64 fRadius, 
 		}
 		sFrom = sTo;
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static SPaint PaintGlow(const SPoint& p, const SPoint& n)
-{
-	if (sin(p.x * 5 + p.z * 7) + cos(p.y * 6 - p.z * 3) > .7)
-	{
-		return Rgb(150, 250, 190);
-	}
-	return (n.z > .2) ? Rgb(70, 190, 140) : Rgb(40, 128, 108);
 }
 
 
@@ -404,36 +391,12 @@ static SPaint PaintRock(const SPoint& p, const SPoint& n)
 //////////////////////////////////////////////////////////////////////////
 static void MakeGlowingBonsai(CModels* pcModels)
 {
-	const struct {SPoint sA; SPoint sB;}	asRows[] =
-	{
-		{SPoint(1.8, 1.6, 3.9), SPoint(1.4, 1.6, 4.8)},
-		{SPoint(1.4, 1.6, 4.8), SPoint(2.1, 1.6, 5.6)},
-		{SPoint(2.1, 1.6, 5.6), SPoint(1.9, 1.6, 6.5)},
-		{SPoint(1.7, 1.6, 5.1), SPoint(.9, 1.6, 5.5)},
-	};
-	const struct {SPoint sC; float64 q;}	asRows2[] = {{SPoint(.95, 1.6, 5.9), .6}, {SPoint(2.6, 1.7, 6.1), .62}, {SPoint(1.8, 1.5, 6.9), .75}};
 	CModel*	pcModel;
-	int32	i;
-	SPoint	sA;
-	SPoint	sB;
-	SPoint	sC;
-	float64	q;
 
 	pcModel = pcModels->Add("glowing bonsai", 1, 1, 1);
 	AddPlinth(pcModel, 3.6, 3.2, 3.2);
 	pcModel->Box(.7, .7, 3.2, 2.9, 2.5, 3.9, Rgb(52, 74, 92), FK_PottedPlant);
-	for (i = 0; i < 4; i++)
-	{
-		sA = asRows[i].sA;
-		sB = asRows[i].sB;
-		pcModel->Wire(sA, sB, Rgb(120, 96, 84), FK_PottedPlant, 2);
-	}
-	for (i = 0; i < 3; i++)
-	{
-		sC = asRows2[i].sC;
-		q = asRows2[i].q;
-		pcModel->Ball(sC, q, PaintGlow, FK_PottedPlant)->Keep();
-	}
+	AddStandingPlant(pcModel, "bonsai", SPoint(1.8, 1.6, 3.9), .4, true);
 	AddCase(pcModel, .2, .2, 3.2, 3.4, 3, 8);
 }
 

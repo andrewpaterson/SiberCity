@@ -345,6 +345,12 @@
     <ClCompile Include="LayerSheets.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PotPlants.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="StandingPlant.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="LeafShadows.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -675,6 +681,12 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="LayerSheets.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PotPlants.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="StandingPlant.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="LeafShadows.h">

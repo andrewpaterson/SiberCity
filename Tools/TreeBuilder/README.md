@@ -188,6 +188,8 @@ The first seventeen are the city's.  A tree is grown and has an age.  A plant is
 | `bluegrass` | Kentucky bluegrass, *Poa pratensis* | a plant |
 | `bermuda-grass` | Bermuda grass, *Cynodon dactylon* | a plant |
 | `st-augustine` | St Augustine grass, *Stenotaphrum secundatum* | a plant |
+| `rubber-plant` | Rubber plant, *Ficus elastica* | a plant |
+| `boston-fern` | Boston fern, *Nephrolepis exaltata* | a plant |
 
 Each fills its own room in the picture, so they aren't drawn to one scale unless [`--to-scale`](#stages-and-size) says so.
 

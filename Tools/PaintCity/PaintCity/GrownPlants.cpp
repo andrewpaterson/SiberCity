@@ -105,6 +105,12 @@ static const SPlantRamp	gsHibiscusWell = {6, {0x1c301c, 0x2c4826, 0x446434, 0x60
 static const SPlantRamp	gsHibiscusFlowersLush = {6, {0x5c0c14, 0x8c1420, 0xb8202c, 0xdc3a3c, 0xf0665c, 0xf8a08c}};
 static const SPlantRamp	gsCanaryDead = {6, {0x241813, 0x3e2a22, 0x5e4336, 0x7d5e4b, 0x9c7c64, 0xb89c82}};
 
+static const SPlantRamp	gsRubberLush = {6, {0x0a201a, 0x123428, 0x1c4e34, 0x2e6c40, 0x4c8e50, 0x86b878}};
+static const SPlantRamp	gsRubberWood = {5, {0x241a16, 0x3c2c24, 0x584236, 0x745a48, 0x90745e}};
+static const SPlantRamp	gsFernLush = {6, {0x12301a, 0x1e4a22, 0x306a2c, 0x4c8a38, 0x74aa48, 0xa4cc66}};
+static const SPlantRamp	gsGlowLush = {6, {0x0e5850, 0x1a8470, 0x30b08c, 0x58d6a8, 0x8cf0c8, 0xccffe8}};
+static const SPlantRamp	gsGlowWood = {5, {0x2c2228, 0x4a3838, 0x6e544c, 0x927464, 0xb49480}};
+
 static const SPlantSize	gsLarge = {128, 144, 140, 13, 1};
 static const SPlantSize	gsLarger = {166, 187, 182, 13, 1.3};
 static const SPlantSize	gsLargest = {204, 230, 224, 13, 1.6};
@@ -267,6 +273,24 @@ static const SGrownHedge	gasGrownHedges[] =
 		{{&gsNumNumLush, &gsNumNumWell, &gsSage, &gsStraw}, {&gsNumNumFlowersLush, &gsNumNumFlowersLush, &gsNumNumFlowersLush, NULL}, &gsBrown, &gsBrown, IsWhite, NULL, PY_Dying, false}},
 	{"hibiscus", "--kind hibiscus --seed 1 --age 5 --leaf-size 1.7 --flower-size 0.9 --row-apart 7", 2,
 		{{&gsHibiscusLush, &gsHibiscusWell, &gsSage, &gsStraw}, {&gsHibiscusFlowersLush, &gsHibiscusFlowersLush, &gsHibiscusFlowersLush, NULL}, &gsBrown, &gsBrown, IsRed, NULL, PY_Dying, false}},
+};
+
+
+//A box that's clipped round stands in pots as well as in planters.
+static const SGrownPot	gasGrownPots[] =
+{
+	{"rubber plant", "--kind rubber-plant --seed 3 --leaves 13 --leaf-size 0.42 --leaf-width 0.55 --thickness 0.02", 38, .30, false,
+		{{&gsRubberLush, &gsRubberLush, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsRubberWood, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"fern", "--kind boston-fern --seed 1", 15, .30, false,
+		{{&gsFernLush, &gsFernLush, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"bonsai", "--kind hook-thorn --seed 8 --age 7 --thickness 3.4 --leaf-size 4", 21, .30, false,
+		{{&gsGlowLush, &gsGlowLush, &gsGlowLush, &gsGlowLush}, {NULL, NULL, NULL, NULL}, &gsGlowWood, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"clipped box", "--kind box --seed 3 --age 5 --thickness 1 --clip-height 5 --clip-width 5 --clip-round 1 --leaves 4 --leaf-years 3 --leaf-size 2.8", 20, .12, false,
+		{{&gsBoxLush, &gsBoxWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"small clipped box", "--kind box --seed 5 --age 5 --thickness 1 --clip-height 4 --clip-width 4 --clip-round 1 --leaves 4 --leaf-years 3 --leaf-size 2.8", 15, .12, false,
+		{{&gsPrivetLush, &gsPrivetWell, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsBrown, &gsBrown, NULL, NULL, PY_Dying, false}},
+	{"sapling", "--kind white-stinkwood --seed 12 --age 6 --trunk 0.62 --shedding 0.6 --shade 0.35 --branch-angle 52 --thickness 1.8 --leaf-size 2.6", 58, .30, true,
+		{{&gsStinkwoodLush, &gsStinkwoodLush, &gsSage, &gsStraw}, {NULL, NULL, NULL, NULL}, &gsStinkWood, &gsStinkWood, NULL, NULL, PY_Dying, false}},
 };
 
 
@@ -447,4 +471,13 @@ const char* GetPlantStageName(int32 iStage)
 {
 	return gaszStages[iStage];
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 NumGrownPots(void) { return (int32)(sizeof(gasGrownPots) / sizeof(gasGrownPots[0])); }
+const SGrownPot* GetGrownPot(int32 iPot) { return &gasGrownPots[iPot]; }
 

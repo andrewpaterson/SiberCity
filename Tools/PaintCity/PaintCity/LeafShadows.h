@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //The dark lines under a few of a plant's clumps of leaves, as trees have: wherever light leaves hang over dark ones the most.
 CPointSet		FindUndersides(const CPlantPixels& cPlant);
 CPlantPixels	HangOver(const CPlantPixels& cPlant, const CPointSet& cLines, const SPlantShades& sShades);		//What's over a line is lighter, and what's under it in shadow.
+CPixels			InkPlant(const CPixels& cColoured, const CPointSet& cLines);		//With a dark edge all round it, and those lines.
 
 
 #endif // __LEAF_SHADOWS_H__
