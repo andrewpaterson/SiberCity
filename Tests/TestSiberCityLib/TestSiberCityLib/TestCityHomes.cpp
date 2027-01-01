@@ -872,6 +872,20 @@ static bool IsAnySolid(CCityGrid* pcGrid, SInt32Vec2 sFine, int32 iSurface)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody whose feet are that high, in WALK_UNITS, would be in a pond and not on the bridge over it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInWater(CCityGrid* pcGrid, SInt32Vec2 sFine, int32 iSurface)
+{
+	int32	iWater;
+
+	iWater = pcGrid->GetGroundHeight(sFine.x / PATTERN_SIZE, sFine.y / PATTERN_SIZE) + 1;
+	return (pcGrid->GetKind(sFine.x, sFine.y, iWater) == FK_Water) && (iSurface == iWater * WALK_UNITS);
+}
+
+
 //What the ground's like, looked at again each time.
 class CTestRoom : public CFootRoom
 {
@@ -926,7 +940,7 @@ void TestGroundKept(CCity* pcCity)
 					iWrong += (cPaths.GetRoom()->GetSurface(sFine.x, sFine.y) != cRoom.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
 					iWrong += (cPaths.GetRoom()->CanStand(sFine) != (cPaths.IsWalkable(x, y) && cRoom.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
 					iWrong += (cPaths.GetRoom()->CanStandInRoad(sFine) != (cPaths.GetRoom()->IsRoad(x, y) && cRoom.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
-					iWrong += ((cRoom.LookAtClear(sFine.x, sFine.y) == IsAnySolid(pcCity->GetGrid(), sFine, cRoom.LookAtSurface(sFine.x, sFine.y))) && !IsByScooterBay(pcCity, x, y)) ? 1 : 0;
+					iWrong += ((cRoom.LookAtClear(sFine.x, sFine.y) == (IsAnySolid(pcCity->GetGrid(), sFine, cRoom.LookAtSurface(sFine.x, sFine.y)) || IsInWater(pcCity->GetGrid(), sFine, cRoom.LookAtSurface(sFine.x, sFine.y)))) && !IsByScooterBay(pcCity, x, y)) ? 1 : 0;
 					iRoad += (cPaths.GetRoom()->IsRoad(x, y) && !cPaths.GetRoom()->CanStandInRoad(sFine)) ? 1 : 0;
 					bVaried = bVaried || (cRoom.LookAtSurface(sFine.x, sFine.y) != iHigh);
 					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.GetRoom()->CanStand(sFine)) ? 1 : 0;
