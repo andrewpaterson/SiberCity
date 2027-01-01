@@ -456,14 +456,14 @@ void CCityTalks::Begin(uint16 uiWho, uint16 uiOther, uint32 uiTicks, bool bStree
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever has nothing much to do stays where they are for somebody who's coming to be with them.
+// Whoever has nothing much to do stays where they are for somebody who's coming to be with them, unless that's on a stair or the like.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTalks::StayFor(uint16 uiWho, uint16 uiGuest)
 {
 	SWant	sWant;
 
-	if (!mpcPeople->GetSteps()->IsFree(uiWho) && !IsTaskIdle(mpcPeople->GetTaskOf(uiWho)))
+	if ((!mpcPeople->GetSteps()->IsFree(uiWho) && !IsTaskIdle(mpcPeople->GetTaskOf(uiWho))) || mpcPeople->IsOutOfReach(uiWho))
 	{
 		return;
 	}
