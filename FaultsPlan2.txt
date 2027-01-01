@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: item 25, and then stages 6 and 7 land together
+Next: items 18 and 19, and then stages 6 and 7 land together
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -112,6 +112,7 @@ None is open.  Answered on 1 January 2027:
 
 ## Stage 7: the wind
 - **25 Grass [sure]:** it needs 8.5 m/s to lean fully, and the wind is mostly 3 to 6. Lower that to about 5, let it bend further, and use 12 steps, not 6.
+  - Built 2027-01-01: it leans fully at 5.5 m/s and not at 8.5, bends half as far again, and has 12 steps. On a lawn in the game 59% more pixels change from one picture to the next. `~/tmp/sibercity-faults2/25-grass-before-after.gif` has both side by side.
 - **19 Garbage bags [new]:** piles rustle, and single bags roll in strong wind.
 - **18 Litter [new]:** about 200 scraps near the view, blown by the street wind, gathering at kerbs and fences, and fewer after a collection. They're only drawn, never saved.
 

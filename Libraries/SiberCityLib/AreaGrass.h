@@ -25,7 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureStore.h"
 
 
-#define BLADES_PAST		(BLADES_ABOVE + 2)	//Pixels under an area's bottom that grass can be and still go up over it.
+#define BLADE_RISES		3					//Pixels farther up that leaning away takes one, at most.
+#define BLADES_PAST		(BLADES_ABOVE + BLADE_RISES)	//Pixels under an area's bottom that grass can be and still go up over it.
 #define GRASS_EDGE_NORTH	1					//What's beside a game cell of grass, to the back, isn't the same grass.
 #define GRASS_EDGE_WEST		2
 #define GRASS_EDGES			4					//Either, both or neither.

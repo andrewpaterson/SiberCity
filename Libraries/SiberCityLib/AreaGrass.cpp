@@ -25,9 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define GRASS_FELT_AT		3			//Fine cells over the ground that it feels the wind.
-#define GRASS_FLAT_OUT		8.5f		//Metres a second that blow it as far as it goes.
-#define GRASS_STEPS			6			//How far it leans is one of so many, or it would creep.
-#define GRASS_BENT			.42f		//How far the top of the longest blade goes, of its length, and
+#define GRASS_FLAT_OUT		5.5f		//Metres a second that blow it as far as it goes.
+#define GRASS_STEPS			12			//How far it leans is one of so many, or it would creep.
+#define GRASS_BENT			.62f		//How far the top of the longest blade goes, of its length, and
 #define GRASS_CURVE			1.25f		//how much more of that is at its top than all the way up.
 #define GRASS_LOWER			.45f		//How far down it comes, of how far it goes.
 #define GUST_LARGE			4.0f		//Metres from one of the small gusts to the next, and
@@ -807,7 +807,7 @@ void CAreaGrass::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDep
 	{
 		psBlade = psCell->psPicture->asBlades.Get(ui);
 		sFoot.Init(sPlace.x + psBlade->iX, sPlace.y + psBlade->iY);
-		if ((sFoot.y >= psRows->iTop) && (sFoot.y - psBlade->uiUp - 2 < psRows->iEnd))		//Leaning away takes one a little farther up.
+		if ((sFoot.y >= psRows->iTop) && (sFoot.y - psBlade->uiUp - BLADE_RISES < psRows->iEnd))		//Leaning away takes one a little farther up.
 		{
 			DrawBlade(psRows, sFoot, iDepth + psBlade->iDepth, psCell->psPicture, psBlade, masLeans.Get(psCell->uiFirst + ui));
 		}
