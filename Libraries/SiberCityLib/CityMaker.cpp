@@ -180,6 +180,7 @@ static void BuildCity(CCity* pcCity, uint32 uiSeed, int32 iRelief, int32 iThread
 	cGroundFittings.PutEdges();
 	asBays.Init();
 	cStreetFittings.FitAll(&cOpen, &asBays);
+	cGroundFittings.PutStallSigns();
 	cGroundFittings.PutLying();
 	cGroundFittings.Kill();
 	pcCity->GetFans()->Make(pcCity->GetGrid(), pcCity->GetRooms(), &cBuildings);

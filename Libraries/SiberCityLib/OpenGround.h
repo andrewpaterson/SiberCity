@@ -57,6 +57,8 @@ enum EOpenThing
 	OT_Bench,
 	OT_Reeds,
 	OT_Lilies,
+	OT_NeonSign,	//In the park's colour.
+	OT_NeonArch,
 
 	OT_Max,
 };
@@ -146,6 +148,11 @@ protected:
 	bool			IsEarth(int32 x, int32 y);
 	bool			HasRoots(int32 x, int32 y);
 	void			PlanRoots(int32 x, int32 y);
+	void			PlanNeon(size uiLot);
+	bool			PlanArch(SLayoutLot* psLot);
+	bool			IsThingNear(SInt32Vec2 sCell, EOpenThing eThing, int32 iFar);
+	ECitySide		GetPathBeside(int32 x, int32 y);
+	bool			IsPath(int32 x, int32 y);
 	void			PutTwoByTwo(int32 x, int32 y, EOpenThing eThing);
 	bool			HasWaterNear(int32 x, int32 y);
 	bool			IsFree(int32 x, int32 y);

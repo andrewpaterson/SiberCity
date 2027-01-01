@@ -717,11 +717,19 @@ bool IsNeonTube(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In a park, by a stop, a station or a car park, on a stall or under the edge of a shack's roof.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsStandingNeon(uint16 uiProp) { return (uiProp >= PR_ParkNeonTreePink) && (uiProp <= PR_ShackTubeAmber); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsNeon(uint16 uiProp)
 {
-	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) ||
+	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || IsStandingNeon(uiProp) ||
 		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp);
 }
 

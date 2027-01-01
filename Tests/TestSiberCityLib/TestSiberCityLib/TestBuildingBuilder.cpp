@@ -26,6 +26,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/BuildingLooks.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
+#include "SiberCityLib/NeonDesigns.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "SiberCityLib/TableRows.h"
@@ -1202,6 +1203,13 @@ void CheckCityProps(CCity* pcCity, int32* aiProps)
 					if ((psProp->uiProp == PR_WallLedgeOutside) || (psProp->uiProp == PR_WallCorniceOutside) || (psProp->uiProp == PR_PipeRunOutside) || (psProp->uiProp == PR_WallDuctOutside))
 					{
 						iBehind = (pcGrid->GetPatternKind(sPlace.x - 1, sPlace.y - 1, sPlace.z) != FK_Air) ? 1 : 0;	//Only the wall's corner is.
+					}
+					if ((psProp->uiProp >= PR_NeonBowlPink + NE_Tube * NEON_COLOURS) && (psProp->uiProp < PR_NeonBowlPink + (NE_Tube + 1) * NEON_COLOURS))
+					{
+						for (i = 0; i < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y; i++)
+						{
+							iBehind += (pcGrid->GetPatternKind(sPlace.x + i % psShape->asSizes[uiTurn].x, sPlace.y + i / psShape->asSizes[uiTurn].x, sPlace.z + psShape->iHeight) != FK_Air) ? 1 : 0;		//Or it hangs from a line's deck.
+						}
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
 					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + ((IsBoxed(psProp->uiProp) || (psProp->uiProp == PR_FireEscapeFoot)) ? PROP_FOOT : 10))) ? 1 : 0;

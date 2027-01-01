@@ -24,7 +24,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/LineBuilder.h"
+#include "SiberCityLib/NeonDesigns.h"
 #include "SiberCityLib/OpenGround.h"
+#include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -964,6 +966,130 @@ static void TestSquares(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The neon that isn't on a wall: a park's is all of one colour and by its paths, with no more than one arch, which people walk through, and a car
+// park has one sign at most.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStandingNeon(CCity* pcCity)
+{
+	CFootPaths		cPaths;
+	SLayoutLot*		psLot;
+	SCityProp*		psProp;
+	SInt32Vec2		sBeside;
+	size			uiProps;
+	size			ui;
+	int32			aiKinds[PR_ShackTubeAmber - PR_ParkNeonTreePink + 1];
+	int32			iParks;
+	int32			iLit;
+	int32			iSigns;
+	int32			iArches;
+	int32			iColour;
+	int32			iOthers;		//Of another colour than the park's first.
+	int32			iAlone;			//With no path beside them.
+	int32			iShut;			//Arches that nobody can walk to.
+	int32			iCarParks;
+	int32			x;
+	int32			y;
+	int32			i;
+	bool			bPath;
+
+	cPaths.Init();
+	cPaths.Make(pcCity->GetLayout(), pcCity->GetGrid());
+	memset(aiKinds, 0, sizeof(aiKinds));
+	iParks = 0;
+	iLit = 0;
+	iOthers = 0;
+	iAlone = 0;
+	iShut = 0;
+	iCarParks = 0;
+	for (y = 0; y < pcCity->GetGrid()->GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->GetGrid()->GetWidth(); x++)
+		{
+			for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp >= PR_ParkNeonTreePink) && (psProp->uiProp <= PR_ShackTubeAmber))
+				{
+					aiKinds[psProp->uiProp - PR_ParkNeonTreePink]++;
+				}
+			}
+		}
+	}
+	for (ui = 0; ui < pcCity->GetLayout()->GetLots()->NumElements(); ui++)
+	{
+		psLot = pcCity->GetLayout()->GetLots()->Get(ui);
+		iSigns = 0;
+		iArches = 0;
+		iColour = -1;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				for (uiProps = pcCity->GetGrid()->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					if ((psProp->uiProp < PR_ParkNeonTreePink) || (psProp->uiProp >= PR_ShackTubePink))
+					{
+						continue;
+					}
+					if (psProp->uiProp == PR_CarParkNeon)
+					{
+						AssertInt(LU_CarPark, psLot->eUse);
+						iSigns++;
+					}
+					if (psProp->uiProp > PR_ParkNeonArchAmber)
+					{
+						continue;
+					}
+					AssertInt(LU_Park, psLot->eUse);
+					i = (psProp->uiProp - PR_ParkNeonTreePink) % STANDING_COLOURS;
+					iColour = (iColour < 0) ? i : iColour;
+					iOthers += (i != iColour) ? 1 : 0;
+					iSigns++;
+					if (psProp->uiProp >= PR_ParkNeonArchPink)
+					{
+						iArches++;
+						iShut += cPaths.IsWalkable(x, y) ? 0 : 1;
+						continue;
+					}
+					bPath = false;
+					for (i = 0; i < CS_Max; i++)
+					{
+						sBeside = GetBeside(x, y, (ECitySide)i);
+						bPath = bPath || cPaths.IsWalkable(sBeside.x, sBeside.y);
+					}
+					iAlone += bPath ? 0 : 1;
+				}
+			}
+		}
+		if (psLot->eUse == LU_Park)
+		{
+			iParks++;
+			iLit += (iSigns > 0) ? 1 : 0;
+			AssertTrue(iSigns <= 4);
+			AssertTrue(iArches <= 1);
+		}
+		else if (psLot->eUse == LU_CarPark)
+		{
+			iCarParks += (iSigns > 0) ? 1 : 0;
+			AssertTrue(iSigns <= 1);
+		}
+	}
+	gcLogger.Info2(IntToString(iLit), " of ", IntToString(iParks), " parks have neon, and ", IntToString(iCarParks), " car parks", NULL);
+	AssertInt(0, iOthers);
+	AssertInt(0, iAlone);
+	AssertInt(0, iShut);
+	AssertTrue(iLit * 10 >= iParks * 7);
+	AssertTrue(iCarParks > 5);
+	for (i = 0; i < (int32)NUM_ROWS(aiKinds); i++)
+	{
+		AssertTrue(aiKinds[i] > 0);
+	}
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestOutdoors(void)
@@ -989,6 +1115,7 @@ void TestOutdoors(void)
 	TestPondBridges(&cCity);
 	TestParkFences(&cCity);
 	TestSquares(&cCity);
+	TestStandingNeon(&cCity);
 	cCity.Kill();
 
 	ObjectsKill();

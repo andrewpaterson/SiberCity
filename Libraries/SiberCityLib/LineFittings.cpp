@@ -43,6 +43,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define GANTRY_APART		12		//At least, where one's further along because a slip road joins there.
 #define PHONE_EVERY			30
 #define CROSSING_TUBE_UP	6		//Fine cells under its rails or road that a tube is.
+#define CROSSING_UNDER_LEAST	3	//The nearest under them that one may be hung from the deck, and the furthest,
+#define CROSSING_UNDER_UP	20
+#define CROSSING_UNDER_EVERY	3		//in every so many game cells.
 #define SIGNAL_FOOT			3		//Fine cells over the ballast's bottom: on the girder.
 #define GANTRY_FOOT			4		//Fine cells over the road: on the barrier.
 
@@ -111,6 +114,7 @@ void CLineFittings::FitAll(void)
 		else if (psLine->eKind == LK_Motorway)
 		{
 			FitMotorway(psLine);
+			LightCrossings(psLine);
 		}
 	}
 	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
@@ -619,7 +623,7 @@ void CLineFittings::PutGantry(SLayoutLine* psLine, int32 iAlong)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Tubes along the side of a line that's seen, wherever a road goes under it.
+// Tubes along the side of a line that's seen, wherever a road goes under it, and under it over the pavements.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::LightCrossings(SLayoutLine* psLine)
@@ -628,7 +632,9 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 	int32		iLength;
 	int32		iAlong;
 	int32		iPast;
-	uint16		uiProp;
+	int32		iAcross;
+	int32		iUp;
+	bool		bPut;
 
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iPast = gasLineKinds[psLine->eKind].iWidth - gasLineKinds[psLine->eKind].iMargin;
@@ -637,10 +643,28 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 		sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iPast);
 		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Arterial) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
 		{
-			//One colour to a road.
-			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, CH_CrossingTube) % NEON_COLOURS);
-			mcPlacer.PutThing(sCell.x, sCell.y, GetLineHeight(psLine->eKind) - CROSSING_TUBE_UP, uiProp, (uint8)GetSideOver(psLine->bAlongX, false));
+			mcPlacer.PutThing(sCell.x, sCell.y, GetLineHeight(psLine->eKind) - CROSSING_TUBE_UP, GetCrossingTube(psLine, sCell), (uint8)GetSideOver(psLine->bAlongX, false));
+		}
+		for (iAcross = gasLineKinds[psLine->eKind].iMargin + 1; iAcross < iPast; iAcross += CROSSING_UNDER_EVERY)
+		{
+			sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iAcross);
+			bPut = mpcLayout->GetGround(sCell.x, sCell.y) != CG_Pavement;
+			for (iUp = CROSSING_UNDER_LEAST; (iUp <= CROSSING_UNDER_UP) && !bPut; iUp++)
+			{
+				bPut = mcPlacer.PutThing(sCell.x, sCell.y, GetLineHeight(psLine->eKind) - iUp, GetCrossingTube(psLine, sCell), (uint8)GetSideOver(!psLine->bAlongX, false));
+			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One colour to a road where a line goes over it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CLineFittings::GetCrossingTube(SLayoutLine* psLine, SInt32Vec2 sCell)
+{
+	return (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, CH_CrossingTube) % NEON_COLOURS);
 }
 

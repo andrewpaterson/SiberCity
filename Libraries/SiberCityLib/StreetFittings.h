@@ -72,10 +72,11 @@ public:
 protected:
 	bool			PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter);
 	bool			CanStopAt(SInt32Vec2 sCell, ECitySide eSide);
-	void			PutTicketBooth(SLayoutStation* psStation, int32 iSide);
-	bool			IsBoothPlace(int32 x, int32 y);
+	void			PutByPlatform(SLayoutStation* psStation, int32 iSide, uint16 uiProp);
+	bool			IsBoothPlace(int32 x, int32 y, uint16 uiProp);
 	bool			IsWayPast(int32 x, int32 y);
 	bool			IsByDoor(int32 x, int32 y);
+	void			PutStopSign(SInt32Vec2 sCell, ECitySide eSide);
 	bool			PutShelter(SInt32Vec2 sCell, ECitySide eSide);
 	void			FitPavement(int32 x, int32 y, COpenGround* pcOpen);
 	void			FitAlley(int32 x, int32 y);

@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "OpenGround.h"
 #include "PropBoxes.h"
 #include "TableRows.h"
+#include "NeonDesigns.h"
 #include "OutdoorSpots.h"
 #include "PropGroups.h"
 #include "ServiceParking.h"
@@ -40,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHACK_RUSTED		18	//The same, of the lengths of its roof's edge.
 #define SHACK_LAMPS		40		//In how many of 100 there's a string of lamps, and how far up the wall.
 #define SHACK_LAMPS_UP	12
+#define SHACK_TUBES		45		//In how many of 100 of those it's neon tubes instead.
 #define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
 
 //What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
@@ -609,7 +611,8 @@ void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Under the edge of the roof along one of the walls that are seen, where there's no door.
+// Under the edge of the roof along one of the walls that are seen, where there's no door: a string of lamps, or, every other game cell, a tube that
+// somebody bent.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropGroups::HangShackLamps(CArrayTemplate<SInt32Vec2>* pasTops, int32 iStorey)
@@ -618,17 +621,21 @@ void CPropGroups::HangShackLamps(CArrayTemplate<SInt32Vec2>* pasTops, int32 iSto
 	SInt32Vec2			sCell;
 	SInt32Vec2			sBeside;
 	ECitySide			eSide;
+	uint16				uiProp;
 	size				ui;
+	int32				iTube;
 
 	eSide = ((GetChance(pasTops->Get(0)->x, pasTops->Get(0)->y, CH_ShackLamps) & 1) != 0) ? CS_South : CS_East;
+	iTube = GetChance(pasTops->Get(0)->x, pasTops->Get(0)->y, CH_ShackTube);
+	uiProp = (iTube < SHACK_TUBES) ? (uint16)(PR_ShackTubePink + iTube % STANDING_COLOURS) : (uint16)PR_ShackLamps;
 	for (ui = 0; ui < pasTops->NumElements(); ui++)
 	{
 		sCell = *pasTops->Get(ui);
 		mpcBuildings->GetFeatures(sCell.x, sCell.y, iStorey * LEVELS_IN_STOREY, &sFeatures);
 		sBeside = GetBeside(sCell.x, sCell.y, eSide);
-		if (((sFeatures.uiWalls & (1 << eSide)) != 0) && !mpcPlan->HasRoofDoor(sCell.x, sCell.y, eSide, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y))
+		if (((sFeatures.uiWalls & (1 << eSide)) != 0) && !mpcPlan->HasRoofDoor(sCell.x, sCell.y, eSide, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y) && ((uiProp == PR_ShackLamps) || (((sCell.x + sCell.y) & 1) == 0)))
 		{
-			mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey) + SHACK_LAMPS_UP, PR_ShackLamps, (uint8)GetOppositeSide(eSide));
+			mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey) + SHACK_LAMPS_UP, uiProp, (uint8)GetOppositeSide(eSide));
 		}
 	}
 }

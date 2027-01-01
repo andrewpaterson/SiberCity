@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 20, neon, then 22; the tests' cities are chosen again once at the end of stage 4
+Next: 22, scooters; then the tests' cities are chosen again, once for the whole of stage 4
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -24,6 +24,10 @@ None is open.  Answered on 1 January 2027:
 3. **10 Pods:** sleeping pods stay 7 deep.
 4. **10 Bedrooms:** wider buildings, so that family flats have their second bedroom back (stage 2, 10 part 2).
 5. **12 Balconies:** there are enough of them, as built.
+6. **11 Accidents, how badly:** most of those hit are hurt and go to hospital by ambulance; a few die, more often when the vehicle's fast or heavy.
+7. **11 Accidents, how often:** about two a day in a full-sized city.
+8. **4 Side lights:** the lights along the main railway, which are its signals. They work and glow: red behind a train, green when the track ahead is clear.
+9. **40 Fish stall:** faded bone and sea blue stripes.
 
 ## What has to come before what
 - Bed length sets room size, room size sets building size, and that sets the city's size. Everything placed or tuned to a city comes after (stage 2 before 3 to 9).
@@ -78,6 +82,7 @@ None is open.  Answered on 1 January 2027:
 - **9 Planters [sure]:** one plan fills the whole park, all with one species. Limit it to a block in the middle, with two or three similar species.
   - Built 2027-01-01: a square is grass with a paved court in its middle, nine game cells across, which has three rows of three planters or tree pits and the benches between them, and a path from each side. Its trees are two or three kinds that are much alike: ginkgo and cherry in planters, plane with hackberry and stinkwood, or the wild karee, hook-thorn and stinkwood. It has trees, shrubs and a fence round it now as other parks have. TestOutdoors checks it.
 - **20 Neon [new]:** two to four standing signs in each park (a tree, a fish, a moon, an entrance arch), one colour to a park. Then station and bus stop totems, car park arrows, food stalls, hand-made tubes in the slum, and tubes under bridges. Glow costs drawing time, so I measure as I add.
+  - Built 2027-01-01: two to four signs in a park, all of one colour and beside its paths, with an arch over a narrow way in (29 of city 1's 39 parks have some); one at each bus stop that has room, by each platform's stairs and at the front of each car park; a bowl on the roofs of some food stalls; bent tubes on about half of the shacks that had lamps; tubes under the railway and the motorway over the pavements, and along the motorway where a road goes under it. Drawing takes as long as before. TestOutdoors checks it. Picture: ~/tmp/sibercity-faults2/neon-after.png
 - **22 Scooters [sure]:** a scooter is exactly one cell long and places are on neighbouring cells. Park two abreast, then leave a cell empty. Narrow pavements have room for single file only.
 
 ## Stage 5: seats and rooms (needs stage 2's rooms)
@@ -106,11 +111,11 @@ None is open.  Answered on 1 January 2027:
 - **13 Car on blocks [sure]:** it's a crude model of its own. Make it from a real car's picture, without wheels and on blocks. The burnt car is as crude, so I do it the same way.
 
 ## Stage 9: real accidents, then the paintings
-- **11 part 2 [new]:** a misjudged gap can end in a vehicle hitting somebody: the knock, the injury, the ambulance and the stopped traffic. Ambulances and injuries exist; the collision and its pictures don't. TrafficStress has to tell a meant collision from a fault. I bring you how often and how badly before I build it.
+- **11 part 2 [new]:** a misjudged gap can end in a vehicle hitting somebody: the knock, the injury, the ambulance and the stopped traffic. Ambulances and injuries exist; the collision and its pictures don't. TrafficStress has to tell a meant collision from a fault. About two a day in a full-sized city; most are hurt, a few die (questions 6 and 7).
 - **36 Row boat triangle [sure]:** the bow's deck is a parallelogram where a triangle was meant (OutdoorModels.cpp:2033).
-- **40 Fish stall [sure]:** it's modelled and painted as sheet steel. Give it striped cloth, as the market tables have.
+- **40 Fish stall [sure]:** it's modelled and painted as sheet steel. Give it cloth in faded bone and sea blue stripes (question 9), as the market tables have.
 - **27 Gang members [sure]:** the jacket's colour is patchy and changes as they walk, pieces are loose, and the men are too wide standing. Clean all four in code and show you, then PixelLab repaints the two men.
-- **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures, which I take your side lights to be), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men, and the pictures an accident needs.
+- **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men, and the pictures an accident needs.
 
 ## How I'd work
 - Paintings go on `PixelLabList.txt`. Each stage ends working and committed item by item; I push nothing.

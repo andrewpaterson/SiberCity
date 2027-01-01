@@ -163,6 +163,7 @@ void AddEveryModel(CModels* pcModels)
 	AddSmashedModels(pcModels);
 	AddStoreModels(pcModels);
 	AddFullBinModels(pcModels);
+	AddStandingNeon(pcModels);
 	AddBacks(pcModels);
 }
 

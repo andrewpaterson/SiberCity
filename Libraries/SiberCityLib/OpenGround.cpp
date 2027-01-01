@@ -36,6 +36,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WATER_NEAR			4		//Game cells.
 #define BANKS_MOST			3		//Terraces, one above the other.
 #define TREE_EVERY			3
+#define NEON_LEAST			2		//Signs in a park, and how many more there may be.
+#define NEON_MORE			2
+#define NEON_APART			5		//Game cells.
+#define NEON_TRIES			12
 #define SQUARE_HALF			4		//Game cells paved each way from the middle of a square, with its planters on them.
 #define GRASS_CELLS			3		//Game cells a side that have the same grass, as a slab of ground has.
 #define POND_LEAST			9		//Game cells of a park, the shorter way.
@@ -529,6 +533,7 @@ void COpenGround::PlanPark(size uiLot)
 			}
 		}
 	}
+	PlanNeon(uiLot);
 	if (((ePlan == PP_Garden) || (ePlan == PP_Square)) && (mpcGround != NULL) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_SunkenPark) < SUNKEN_PARKS))
 	{
 		SinkPark(uiLot);
@@ -632,6 +637,145 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 		psCell->uiThing = (iChance < 55) ? (uint8)OT_Bench : ((iChance < 88) ? (uint8)OT_Lamp : (uint8)OT_Bin);
 		psCell->uiSide = (uint8)eSide;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Signs in neon beside a park's paths, and an arch over the way in if that's narrow enough, all in the one colour.  Each is seen from the path.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanNeon(size uiLot)
+{
+	CArrayTemplate<SInt32Vec2>	asPlaces;
+	SLayoutLot*					psLot;
+	SInt32Vec2					sCell;
+	int32						iWanted;
+	int32						i;
+	int32						x;
+	int32						y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	asPlaces.Init();
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			if (IsFree(x, y) && (GetCell(x, y)->uiYard != YK_Path) && (GetPathBeside(x, y) != CS_Max))
+			{
+				sCell.Init(x, y);
+				asPlaces.Add(&sCell);
+			}
+		}
+	}
+	iWanted = NEON_LEAST + GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ParkNeon) % (NEON_MORE + 1);
+	iWanted -= PlanArch(psLot) ? 1 : 0;
+	for (i = 0; (i < NEON_TRIES) && (iWanted > 0) && (asPlaces.NumElements() > 0); i++)
+	{
+		sCell = *asPlaces.Get((size)GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ParkNeon + 1 + i) * asPlaces.NumElements() / 100);
+		if (!IsThingNear(sCell, OT_NeonSign, NEON_APART))
+		{
+			GetCell(sCell.x, sCell.y)->uiThing = OT_NeonSign;
+			GetCell(sCell.x, sCell.y)->uiSide = IsAlongX(GetPathBeside(sCell.x, sCell.y)) ? (uint8)CS_West : (uint8)CS_North;
+			iWanted--;
+		}
+	}
+	asPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over a path one game cell wide, where it comes into the park.  False if there's no such path.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::PlanArch(SLayoutLot* psLot)
+{
+	CArrayTemplate<SInt32Vec2>	asPlaces;
+	SInt32Vec2					sCell;
+	bool						bAlongX;		//The path, where it comes in.
+	bool						bArch;
+	int32						x;
+	int32						y;
+
+	asPlaces.Init();
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			bAlongX = (x == psLot->cRect.GetLeft()) || (x == psLot->cRect.GetRight() - 1);
+			if (IsParkEdge(mpcLayout, x, y) && IsPath(x, y) && (GetCell(x, y)->uiThing == OT_None) && (GetCell(x, y)->uiHeight == GROUND_NONE) &&
+				!IsPath(x - (bAlongX ? 0 : 1), y - (bAlongX ? 1 : 0)) && !IsPath(x + (bAlongX ? 0 : 1), y + (bAlongX ? 1 : 0)) && !mpcPlan->IsBeforeDoor(x, y))
+			{
+				sCell.Init(x, y);
+				asPlaces.Add(&sCell);
+			}
+		}
+	}
+	bArch = asPlaces.NumElements() > 0;
+	if (bArch)
+	{
+		sCell = *asPlaces.Get((size)GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ParkNeonKind) * asPlaces.NumElements() / 100);
+		bAlongX = (sCell.x == psLot->cRect.GetLeft()) || (sCell.x == psLot->cRect.GetRight() - 1);
+		GetCell(sCell.x, sCell.y)->uiThing = OT_NeonArch;
+		GetCell(sCell.x, sCell.y)->uiSide = bAlongX ? (uint8)CS_West : (uint8)CS_North;
+	}
+	asPlaces.Kill();
+	return bArch;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::IsPath(int32 x, int32 y) { return IsOpen(x, y) && (GetCell(x, y)->uiYard == YK_Path); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which side of a game cell a path goes by, or CS_Max if none does.
+//
+//////////////////////////////////////////////////////////////////////////
+ECitySide COpenGround::GetPathBeside(int32 x, int32 y)
+{
+	SInt32Vec2	sBeside;
+	int32		i;
+
+	for (i = 0; i < CS_Max; i++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)i);
+		if (IsPath(sBeside.x, sBeside.y))
+		{
+			return (ECitySide)i;
+		}
+	}
+	return CS_Max;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::IsThingNear(SInt32Vec2 sCell, EOpenThing eThing, int32 iFar)
+{
+	int32	x;
+	int32	y;
+
+	for (y = sCell.y - iFar; y <= sCell.y + iFar; y++)
+	{
+		for (x = sCell.x - iFar; x <= sCell.x + iFar; x++)
+		{
+			if (IsOpen(x, y) && (GetCell(x, y)->uiThing == eThing))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 

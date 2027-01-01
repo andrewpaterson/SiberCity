@@ -75,6 +75,7 @@ public:
 	size		PutGates(size* puiSteps);
 	void		PutEdges(void);
 	void		PutLying(void);
+	void		PutStallSigns(void);
 
 protected:
 	bool		FindBank(int32 x, int32 y, SGroundBank* psDest);
@@ -111,6 +112,7 @@ protected:
 	uint16		GetDropRail(int32 x, int32 y, ECitySide eSide);
 	void		PutFootBridges(void);
 	void		PutDealerYards(void);
+	void		PutCarParkSigns(void);
 	bool		PutFootBridge(size uiLot);
 	uint16		GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y);
 	void		PutLyingThing(int32 x, int32 y);

@@ -1397,6 +1397,33 @@ enum EProp
 	PR_FullBin3,
 	PR_FullParkBin,
 	PR_FullStreetBins,
+	PR_ParkNeonTreePink,
+	PR_ParkNeonTreeCyan,
+	PR_ParkNeonTreeGreen,
+	PR_ParkNeonTreeAmber,
+	PR_ParkNeonFishPink,
+	PR_ParkNeonFishCyan,
+	PR_ParkNeonFishGreen,
+	PR_ParkNeonFishAmber,
+	PR_ParkNeonMoonPink,
+	PR_ParkNeonMoonCyan,
+	PR_ParkNeonMoonGreen,
+	PR_ParkNeonMoonAmber,
+	PR_ParkNeonArchPink,
+	PR_ParkNeonArchCyan,
+	PR_ParkNeonArchGreen,
+	PR_ParkNeonArchAmber,
+	PR_BusStopNeon,
+	PR_StationNeon,
+	PR_CarParkNeon,
+	PR_StallNeonPink,
+	PR_StallNeonCyan,
+	PR_StallNeonGreen,
+	PR_StallNeonAmber,
+	PR_ShackTubePink,
+	PR_ShackTubeCyan,
+	PR_ShackTubeGreen,
+	PR_ShackTubeAmber,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1463,6 +1490,7 @@ bool	IsBigScreen(uint16 uiProp);
 bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
+bool	IsStandingNeon(uint16 uiProp);
 EScreenKind	GetScreenKind(uint16 uiProp);
 int32	GetLampReach(uint16 uiProp);	//How far a light out of doors shines, in fine cells, or 0 for anything else.
 bool	IsFloodlight(uint16 uiProp);	//One of those that shines one way, forwards and down.

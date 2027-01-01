@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define NEON_COLOURS	6		//Pink, cyan, violet, green, red and amber.
+#define STANDING_COLOURS	4		//Those of what isn't on a wall: pink, cyan, green and amber.
 #define TUBE_LINES		24
 #define TUBE_POINTS		64
 #define TUBE_ARC		14

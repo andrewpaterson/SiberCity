@@ -58,6 +58,7 @@ protected:
 	void	PutGantry(SLayoutLine* psLine, int32 iAlong);
 	bool	IsOpenAt(SLayoutLine* psLine, bool bFarSide, int32 iAlong);
 	void	LightCrossings(SLayoutLine* psLine);
+	uint16	GetCrossingTube(SLayoutLine* psLine, SInt32Vec2 sCell);
 	bool	PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, int32 iUp, uint16 uiProp, uint8 uiTurn);
 };
 

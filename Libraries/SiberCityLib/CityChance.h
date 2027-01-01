@@ -274,6 +274,12 @@ enum EChance
 	CH_ShackLamps,
 	CH_ShackWindow,
 	CH_ShackEaves	= CH_ShackWindow + CHANCE_STOREYS,	//And its side.
+
+	//What neon there is that isn't on a wall.
+	CH_ParkNeon		= CH_ShackEaves + 4,				//How much, and which of its places each is at.
+	CH_ParkNeonKind	= CH_ParkNeon + 16,
+	CH_StallNeon,
+	CH_ShackTube,
 };
 
 

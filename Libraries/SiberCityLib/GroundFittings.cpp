@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FireEscapes.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
+#include "NeonDesigns.h"
 #include "OutdoorSpots.h"
 
 
@@ -56,6 +57,10 @@ static const uint16	gauiTrees[TREE_KINDS] =
 
 
 //The best of each one's healths, which go on from it.
+#define PARK_NEONS			3		//Kinds of sign beside a park's paths.
+#define STALL_NEONS			60		//In how many of 100 stalls that sell food there's one on the roof.
+
+
 static const uint16	gauiShrubs[] = {PR_PlumbagoShrubLush, PR_NumNumShrubLush, PR_BarberryShrubLush, PR_HibiscusShrubLush};
 static const uint16	gauiHedges[] = {PR_BoxHedgeLush, PR_BarberryHedgeLush, PR_PrivetHedgeLush, PR_PlumbagoHedgeLush, PR_NumNumHedgeLush, PR_HibiscusHedgeLush};
 
@@ -457,6 +462,7 @@ void CGroundFittings::PutThings(void)
 
 	PutFootBridges();
 	PutDealerYards();
+	PutCarParkSigns();
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
@@ -502,6 +508,71 @@ void CGroundFittings::PutDealerYards(void)
 			if (IsYardFree(sFirst))
 			{
 				Put(sFirst.x, sFirst.y, PR_PriceStand, (uint8)GetOppositeSide(psLot->eFront));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One at the front of each car park, as near as can be to the middle of it, in the first two rows.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutCarParkSigns(void)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sCell;
+	size		ui;
+	int32		iLength;
+	int32		i;
+	bool		bPut;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if (psLot->eUse != LU_CarPark)
+		{
+			continue;
+		}
+		iLength = GetLotLength(psLot);
+		bPut = false;
+		for (i = 0; (i < 2 * iLength) && !bPut; i++)
+		{
+			sCell = GetLotPlace(psLot, iLength / 2 + ((i % 2 == 0) ? 1 : -1) * ((i % iLength + 1) / 2), i / iLength);
+			bPut = mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetLotAt(sCell.x, sCell.y) == psLot) && IsYardFree(sCell) && Put(sCell.x, sCell.y, PR_CarParkNeon, IsAlongX(psLot->eFront) ? (uint8)CS_West : (uint8)CS_North);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the roofs of some of the stalls that sell food, once they're all there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutStallSigns(void)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	uint16		uiProp;
+	int32		iChance;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			iChance = GetChance(x, y, CH_StallNeon);
+			for (uiProps = (iChance < STALL_NEONS) ? mpcGrid->GetProps(x, y, &psProp) : 0; uiProps > 0; uiProps--, psProp++)
+			{
+				uiProp = GetPlainProp(psProp->uiProp);
+				if ((uiProp == PR_FoodStall) || (uiProp == PR_NoodleBar) || (uiProp == PR_DumplingBar))
+				{
+					mcPlacer.PutThing(x, y, mpcGrid->GetPropPlace(x, y, psProp).z + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight, (uint16)(PR_StallNeonPink + iChance % STANDING_COLOURS), GetPropTurn(psProp));
+					break;
+				}
 			}
 		}
 	}
@@ -624,6 +695,8 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	case OT_Lamp:		Put(x, y, (eHealth <= PH_Dying) ? PR_ParkLamp : PR_DeadParkLamp, CS_North);			break;
 	case OT_Bin:		Put(x, y, PR_ParkBin, CS_North);													break;
 	case OT_Bench:		Put(x, y, PR_ParkBench, psCell->uiSide);											break;
+	case OT_NeonSign:	Put(x, y, (uint16)(PR_ParkNeonTreePink + GetChance(x, y, CH_ParkNeonKind) % PARK_NEONS * STANDING_COLOURS + iPick % STANDING_COLOURS), psCell->uiSide);	break;
+	case OT_NeonArch:	Put(x, y, (uint16)(PR_ParkNeonArchPink + iPick % STANDING_COLOURS), psCell->uiSide);	break;
 	case OT_Reeds:
 	case OT_Lilies:
 		if (!mpcGrid->HasProps(x, y))	//A bridge.

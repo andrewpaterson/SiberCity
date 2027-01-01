@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BOOTH_FAR			5		//Game cells past a station's stairs that its ticket booth may be.
 #define STREET_TRIES		8
 #define DIG_LENGTH			4		//Game cells: a barrier at each end of two of trench.
+#define STOP_SIGN_FAR		4		//Game cells past a stop that its sign may be.
 #define DIG_TRIES			16
 #define POLE_EVERY			7		//Game cells: a pole, and the wires to the next.
 #define POLE_FIRST			2		//Where nothing's by the kerb in any street.
@@ -236,28 +237,32 @@ void CStreetFittings::PutStops(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// By each platform's stairs, once what hangs on walls is up: a fire escape's ladder comes down where one might be.
+// And the station's sign.  By each platform's stairs, once what hangs on walls is up: a fire escape's ladder comes down where one might be.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::PutTicketBooths(void)
 {
 	size	ui;
+	int32	i;
 
 	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
 	{
-		PutTicketBooth(mpcLayout->GetStations()->Get(ui), 0);
-		PutTicketBooth(mpcLayout->GetStations()->Get(ui), 1);
+		for (i = 0; i < 2; i++)
+		{
+			PutByPlatform(mpcLayout->GetStations()->Get(ui), i, PR_TicketBooth);
+			PutByPlatform(mpcLayout->GetStations()->Get(ui), i, PR_StationNeon);
+		}
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Past the foot of a platform's stairs, in the half of the lane that they aren't in, so that there's a way by.  Its counter's
+// A ticket booth or a sign past the foot of a platform's stairs, in the half of the lane that they aren't in, so that there's a way by.  Its counter's
 // to whoever comes to them from there, which is a side that's seen.  There's none where the lane has no room.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::PutTicketBooth(SLayoutStation* psStation, int32 iSide)
+void CStreetFittings::PutByPlatform(SLayoutStation* psStation, int32 iSide, uint16 uiProp)
 {
 	SInt32Vec2	sCell;
 	SInt32Vec2	sBeside;
@@ -273,8 +278,8 @@ void CStreetFittings::PutTicketBooth(SLayoutStation* psStation, int32 iSide)
 		sCell = GetCellAlong(&psStation->cRect, bAlongX, iAlong, (iSide == 0) ? 0 : iWidth - 1);
 		sBeside = GetCellAlong(&psStation->cRect, bAlongX, iAlong, (iSide == 0) ? 1 : iWidth - 2);
 		sBefore = GetCellAlong(&psStation->cRect, bAlongX, iAlong + 1, (iSide == 0) ? 0 : iWidth - 1);
-		if (IsBoothPlace(sCell.x, sCell.y) && IsWayPast(sBeside.x, sBeside.y) && IsWayPast(sBefore.x, sBefore.y) && !IsByDoor(sCell.x, sCell.y) &&
-			mcPlacer.PutOnGround(sCell.x, sCell.y, PR_TicketBooth, (uint8)GetSideOn(bAlongX, true)))
+		if (IsBoothPlace(sCell.x, sCell.y, uiProp) && IsWayPast(sBeside.x, sBeside.y) && IsWayPast(sBefore.x, sBefore.y) && !IsByDoor(sCell.x, sCell.y) &&
+			mcPlacer.PutOnGround(sCell.x, sCell.y, uiProp, (uint8)GetSideOn(bAlongX, true)))
 		{
 			return;
 		}
@@ -287,7 +292,7 @@ void CStreetFittings::PutTicketBooth(SLayoutStation* psStation, int32 iSide)
 // Nothing's there that's lower than it is high.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStreetFittings::IsBoothPlace(int32 x, int32 y)
+bool CStreetFittings::IsBoothPlace(int32 x, int32 y, uint16 uiProp)
 {
 	SCityProp*	psProp;
 	size		uiProps;
@@ -298,7 +303,7 @@ bool CStreetFittings::IsBoothPlace(int32 x, int32 y)
 	}
 	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
-		if (mpcGrid->GetPropPlace(x, y, psProp).z < mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + mpcGrid->GetPropTable()->Get(PR_TicketBooth)->iHeight)
+		if (mpcGrid->GetPropPlace(x, y, psProp).z < mpcGrid->GetGroundHeight(x, y) + PROP_FOOT + mpcGrid->GetPropTable()->Get(uiProp)->iHeight)
 		{
 			return false;
 		}
@@ -400,6 +405,7 @@ bool CStreetFittings::PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter)
 		if (CanStopAt(sCell, eSide) && (!bShelter || PutShelter(sCell, eSide)))
 		{
 			mpcBuses->AddStop(uiRun, sCell);
+			PutStopSign(sCell, eSide);
 			return true;
 		}
 	}
@@ -447,6 +453,27 @@ bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the kerb, a little way past where the bus's front door is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutStopSign(SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+	int32		i;
+
+	sStep = GetSideStep(eSide);
+	for (i = STOP_AHEAD + 1; i <= STOP_AHEAD + STOP_SIGN_FAR; i++)
+	{
+		if (PutOnPavement(sCell.x + i * sStep.x, sCell.y + i * sStep.y, GetSideAfter(eSide), PR_BusStopNeon))
+		{
+			return;
+		}
+	}
 }
 
 
