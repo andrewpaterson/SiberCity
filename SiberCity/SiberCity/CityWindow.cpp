@@ -72,6 +72,7 @@ void CCityWindow::Init(void)
 	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
 	mcClock.Init();
 	mcSights.Init();
+	mcTour.Init((uint32)GetDebugTickCount());  //It goes elsewhere each time.
 	msPressed.Init(0, 0);
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
@@ -208,6 +209,7 @@ void CCityWindow::AddKeys(void)
 	pCorners->AddInputAction(IAF_KeyDown, "Page Down", this, &CCityWindow::FewerLevelsKey);
 	pCorners->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
 	pCorners->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
+	pCorners->AddInputAction(IAF_KeyDown, "S", this, &CCityWindow::ScreenSaverKey);
 	pCorners->AddInputAction(IAF_KeyDown, "D", this, &CCityWindow::DeathsKey);
 	pCorners->AddInputAction(IAF_KeyDown, "H", this, &CCityWindow::KeysKey);
 	pCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
@@ -238,6 +240,7 @@ void CCityWindow::Class(void)
 	U_Data(CCityView, mcView);
 	U_Data(CCityClock, mcClock);
 	U_Data(CCitySights, mcSights);
+	U_Data(CCityTour, mcTour);
 	M_Pointer(mpWindow);
 	M_Pointer(mpTheme);
 	M_Pointer(mpStarting);
@@ -283,6 +286,7 @@ void CCityWindow::Free(void)
 	mcCity.Kill();
 	msOptions.Kill();
 	mcChoice.Kill();
+	mcTour.Kill();
 	mcSights.Kill();
 }
 
@@ -341,6 +345,14 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 		GoOnStarting();
 		pWindow->RequestTick(0);
 		return;
+	}
+	if (mcTour.TakeDue(GetDebugTickCount()))
+	{
+		GoOnTour();
+	}
+	if (mcTour.IsOn())
+	{
+		pWindow->RequestTick((uint32)mcTour.GetWait(GetDebugTickCount()));
 	}
 	if (mcView.IsMoved() || !IsAreaFitting())
 	{
@@ -1054,16 +1066,16 @@ void CCityWindow::FollowOrStop(uint16 uiWho)
 //
 // To something that's going on, and another each time.  Whoever it's about is chosen, so that what they're up to can be
 // read, and followed, as they seldom stay where they are.  A gathering's only gone to.  In the street the buildings are cut
-// off at the ground, or at a platform or the motorway for what's on it, as they'd be in the way.
+// off at the ground, or at a platform or the motorway for what's on it, as they'd be in the way.  False if nothing's going on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::GoToSight(void)
+bool CCityWindow::GoToSight(void)
 {
 	SCitySight	sSight;
 
 	if (!mcSights.Next(mpSimulation->GetBehaviour(), &sSight))
 	{
-		return;
+		return false;
 	}
 	if (sSight.uiKind < SG_Gathering)
 	{
@@ -1091,6 +1103,37 @@ void CCityWindow::GoToSight(void)
 	DrawArea(true);
 	ShowStatus();
 	ShowChoice();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Just anywhere, whether there's anything to see or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoToAnywhere(void)
+{
+	mcChoice.Follow(BEHAVIOUR_NONE);
+	mcView.GoToPlace(&mpSimulation, mpArea, mcTour.PickPlace(&mcCity));
+	DrawArea(true);
+	ShowStatus();
+	ShowChoice();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the screen saver goes next.  Nobody's chosen any longer, unless it's whoever it goes to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoOnTour(void)
+{
+	mcChoice.Choose(BEHAVIOUR_NONE);
+	if (!mcTour.PickSight() || !GoToSight())
+	{
+		GoToAnywhere();
+	}
 }
 
 
@@ -1183,6 +1226,30 @@ void CCityWindow::FewerLevelsKey(SComponentInputEvent* psEvent)
 void CCityWindow::FollowKey(SComponentInputEvent* psEvent) { FollowPointed(); }
 void CCityWindow::SightKey(SComponentInputEvent* psEvent) { GoToSight(); }
 void CCityWindow::KeysKey(SComponentInputEvent* psEvent) { mpPanes->ShowOrHideKeys(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It goes somewhere at the next tick, with no panes over it.  Once it's stopped, where it last went stays shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ScreenSaverKey(SComponentInputEvent* psEvent)
+{
+	if (mcTour.IsOn())
+	{
+		mcTour.Stop();
+	}
+	else
+	{
+		mcTour.Start(GetDebugTickCount());
+		mpWindow->RequestTick(0);
+	}
+	mpPanes->SetHidden(mcTour.IsOn());
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+	ShowStatus();
+	ShowChoice();
+	mpPanes->ShowDeaths(mpSimulation->GetBehaviour());
+}
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -67,6 +67,9 @@ protected:
 	Ptr<CLabel>				mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>		mpMapKey;
 	bool					mbBelongings;	//What whoever's chosen knows and owns is shown too.
+	bool					mbHidden;		//None of them is shown, whatever's chosen,
+	bool					mbDeaths;		//and these two were until then.
+	bool					mbKeys;
 
 public:
 	void					Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontColours> pFontColours, Ptr<CFontFamily> pFontFamily, Ptr<CComponent> pArea, Ptr<CComponent> pMap);
@@ -82,6 +85,7 @@ public:
 	void					ShowChoice(CCityChoice* pcChoice, CCityBehaviour* pcPeople);
 	void					ShowDeaths(CCityBehaviour* pcPeople);
 
+	void					SetHidden(bool bHidden);		//ShowChoice and ShowDeaths then bring back what they're of.
 	void					ShowOrHideBelongings(void);
 	void					ShowOrHideDeaths(void);
 	void					ShowOrHideKeys(void);

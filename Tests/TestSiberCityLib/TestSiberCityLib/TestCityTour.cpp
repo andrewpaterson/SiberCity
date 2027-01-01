@@ -19,9 +19,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/GlobalMemory.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/CityTour.h"
 #include "SiberCityLib/CityUnits.h"
 #include "SiberCityLib/SightBlobs.h"
 #include "TestLib/Assert.h"
+
+
+#define TOUR_GOES	2000
 
 
 static SInt32Vec3 GetCellMiddle(int32 x, int32 y) { return SInt32Vec3(x * TRAFFIC_CELL + TRAFFIC_CELL / 2, y * TRAFFIC_CELL + TRAFFIC_CELL / 2, 0); }
@@ -62,6 +68,75 @@ static void TestSightBlobs(void)
 }
 
 
+/** It goes at once, and then once a minute for as long as it's on. **/
+static void TestCityTourTimes(void)
+{
+	CCityTour	cTour;
+
+	cTour.Init(1);
+	AssertFalse(cTour.IsOn());
+	AssertFalse(cTour.TakeDue(5000));
+	cTour.Start(5000);
+	AssertTrue(cTour.IsOn());
+	AssertInt(0, cTour.GetWait(5000));
+	AssertTrue(cTour.TakeDue(5000));
+	AssertFalse(cTour.TakeDue(5000));
+	AssertInt(60000, cTour.GetWait(5000));
+	AssertFalse(cTour.TakeDue(64999));
+	AssertInt(1, cTour.GetWait(64999));
+	AssertTrue(cTour.TakeDue(65020));
+	AssertInt(60000, cTour.GetWait(65020));
+	cTour.Stop();
+	AssertFalse(cTour.TakeDue(1000000));
+	cTour.Start(1000000);
+	AssertTrue(cTour.TakeDue(1000000));
+	cTour.Kill();
+}
+
+
+/** Seven goes of ten are to something that's going on.  The rest are all over the city, upstairs too, and never where there's no storey. **/
+static void TestCityTourPlaces(void)
+{
+	CCity			cCity;
+	CCityTour		cTour;
+	SLayoutCell*	psCell;
+	SPlace			sPlace;
+	SInt32Vec2		sCell;
+	int32			iSights;
+	int32			iWrong;
+	int32			iUpstairs;
+	int32			iQuarters;
+	int32			iStoreys;
+	int32			i;
+
+	cCity.Init();
+	MakeCity(&cCity, 2, 192, 160);
+	cTour.Init(3);
+	iSights = 0;
+	iWrong = 0;
+	iUpstairs = 0;
+	iQuarters = 0;
+	for (i = 0; i < TOUR_GOES; i++)
+	{
+		iSights += cTour.PickSight() ? 1 : 0;
+		sPlace = cTour.PickPlace(&cCity);
+		sCell = GetPlaceCell(sPlace);
+		psCell = cCity.GetLayout()->GetCell(sCell.x, sCell.y);
+		iStoreys = ((psCell != NULL) && (psCell->uiLot != CITY_NONE)) ? cCity.GetLayout()->GetLots()->Get(psCell->uiLot)->iStoreys : 0;
+		iWrong += ((sCell.x < CITY_TOUR_EDGE) || (sCell.y < CITY_TOUR_EDGE) || (sCell.x >= 192 - CITY_TOUR_EDGE) || (sCell.y >= 160 - CITY_TOUR_EDGE)) ? 1 : 0;
+		iWrong += ((GetPlaceStorey(sPlace) > 0) && (GetPlaceStorey(sPlace) >= iStoreys)) ? 1 : 0;
+		iUpstairs += (GetPlaceStorey(sPlace) > 0) ? 1 : 0;
+		iQuarters |= 1 << ((sCell.x / 96) + (sCell.y / 80) * 2);
+	}
+	AssertTrue((iSights > TOUR_GOES * 66 / 100) && (iSights < TOUR_GOES * 74 / 100));
+	AssertInt(0, iWrong);
+	AssertTrue(iUpstairs > TOUR_GOES / 20);
+	AssertInt(15, iQuarters);
+	cTour.Kill();
+	cCity.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -72,6 +147,8 @@ void TestCityTour(void)
 	BeginTests();
 
 	TestSightBlobs();
+	TestCityTourTimes();
+	TestCityTourPlaces();
 
 	TestStatistics();
 }

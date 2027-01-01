@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"Wheel, gauge, or Page Up, Page Down: storeys.\n" \
 	"F: follow who's under the pointer.\n" \
 	"G: go to something that's going on.\n" \
+	"S: screen saver, somewhere else each minute.\n" \
 	"D: who has died, where and of what.\n" \
 	"Z: near or far.\n" \
 	"M: map's colours.\n" \
@@ -51,7 +52,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_PANES_BELONGINGS_WIDTH	480
 #define CITY_PANES_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
 #define CITY_PANES_KEYS_WIDTH			340
-#define CITY_PANES_KEYS_HEIGHT			536
+#define CITY_PANES_KEYS_HEIGHT			553
 #define CITY_PANES_DEATHS_WIDTH		300
 
 
@@ -69,6 +70,9 @@ void CCityPanes::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontC
 	mpFontColours = pFontColours;
 	mpCorners = OTMalloc<CCornerContainer>(pWindow, pTheme, pArea);
 	mbBelongings = false;
+	mbHidden = false;
+	mbDeaths = false;
+	mbKeys = false;
 
 	mpMapPane = AddPane("", pMap, false, CRN_BottomRight);
 	mpMapPane->SetContentSize(CITY_PANES_MAP_WIDTH, CITY_PANES_HEIGHT);
@@ -109,6 +113,9 @@ void CCityPanes::Class(void)
 	M_Pointer(mpMapNote);
 	M_Pointer(mpMapKey);
 	U_Bool(mbBelongings);
+	U_Bool(mbHidden);
+	U_Bool(mbDeaths);
+	U_Bool(mbKeys);
 }
 
 
@@ -267,6 +274,10 @@ void CCityPanes::ShowChoice(CCityChoice* pcChoice, CCityBehaviour* pcPeople)
 	CChars			szName;
 	uint16			uiWho;
 
+	if (mbHidden)
+	{
+		return;
+	}
 	uiWho = pcChoice->GetWho();
 	mpPersonPane->SetShown(pcChoice->IsAny());
 	if (uiWho != BEHAVIOUR_NONE)
@@ -333,12 +344,38 @@ void CCityPanes::ShowDeaths(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they know and own stays shown for whoever's chosen next too, until it's hidden.
+// All of them, or those there were again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPanes::SetHidden(bool bHidden)
+{
+	if (bHidden == mbHidden)
+	{
+		return;
+	}
+	if (bHidden)
+	{
+		mbDeaths = mpDeathsPane->IsShown();
+		mbKeys = mpKeysPane->IsShown();
+		mpPersonPane->SetShown(false);
+		mpBelongingsPane->SetShown(false);
+	}
+	mbHidden = bHidden;
+	mpMapPane->SetShown(!bHidden);
+	mpCityPane->SetShown(!bHidden);
+	mpDeathsPane->SetShown(!bHidden && mbDeaths);
+	mpKeysPane->SetShown(!bHidden && mbKeys);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they know and own stays shown for whoever's chosen next too, until it's hidden.  While none of them is shown, none is brought out.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPanes::ShowOrHideBelongings(void) { mbBelongings = !mbBelongings; }
-void CCityPanes::ShowOrHideDeaths(void) { mpDeathsPane->SetShown(!mpDeathsPane->IsShown()); }
-void CCityPanes::ShowOrHideKeys(void) { mpKeysPane->SetShown(!mpKeysPane->IsShown()); }
+void CCityPanes::ShowOrHideDeaths(void) { mpDeathsPane->SetShown(!mbHidden && !mpDeathsPane->IsShown()); }
+void CCityPanes::ShowOrHideKeys(void) { mpKeysPane->SetShown(!mbHidden && !mpKeysPane->IsShown()); }
 
 
 //////////////////////////////////////////////////////////////////////////

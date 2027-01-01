@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityClock.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityTour.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Object.h"
@@ -100,6 +101,9 @@ enum ECityStart
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
 //
+//S starts the screen saver and stops it again (CCityTour): every minute it goes to something that's going on, or now and then to
+//just anywhere, with none of the panes shown.  It goes on through whatever else is done meanwhile, and while the city's time is stopped.
+//
 //A new city takes a while: it's made, people move into it and a day of it goes by, so that everybody's where they'd be.  The window has only a bar of how
 //far that is until then (CStartingPane), and Escape has the city begin without the rest of its day.
 //
@@ -118,6 +122,7 @@ protected:
 	CCityView					mcView;			//What the area's of.
 	CCityClock					mcClock;
 	CCitySights					mcSights;
+	CCityTour					mcTour;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CWindowTheme>			mpTheme;
 	Ptr<CStartingPane>			mpStarting;
@@ -176,6 +181,7 @@ public:
 	void	FewerLevelsKey(SComponentInputEvent* psEvent);
 	void	FollowKey(SComponentInputEvent* psEvent);
 	void	SightKey(SComponentInputEvent* psEvent);
+	void	ScreenSaverKey(SComponentInputEvent* psEvent);
 	void	DeathsKey(SComponentInputEvent* psEvent);
 	void	KeysKey(SComponentInputEvent* psEvent);
 	void	SizeKey(SComponentInputEvent* psEvent);
@@ -212,7 +218,9 @@ protected:
 	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	FollowPointed(void);
 	void	FollowOrStop(uint16 uiWho);
-	void	GoToSight(void);
+	bool	GoToSight(void);
+	void	GoToAnywhere(void);
+	void	GoOnTour(void);
 	uint16	FindPointed(void);
 	void	ShowChoice(void);
 	void	ChangeSpeed(int32 iBy);
