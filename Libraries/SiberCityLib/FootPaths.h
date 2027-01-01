@@ -73,6 +73,7 @@ public:
 	bool			IsWalkable(int32 x, int32 y);
 	bool			IsYard(int32 x, int32 y);
 	bool			IsUnderMotorway(int32 x, int32 y);
+	ECitySide		GetStepsUp(int32 x, int32 y, int32* piRise);
 	bool			CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 	bool			IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 

@@ -819,7 +819,7 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	}
 	uiPose = mpcWalkers->GetRoadside()->IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
 	psDest->sPlace = psWalker->sPlace;
-	psDest->sPlace.z -= psWalker->sPassing.iDown;
+	psDest->sPlace.z = mpcWalkers->GetFeetHigh(psWalker) - psWalker->sPassing.iDown;
 	psDest->uiFacing = GetHeadingSide(mpcWalkers->GetHeadingShown(uiWho));
 	psDest->iTwist = GetCarrierTwist(mpcWalkers->GetHeadingShown(uiWho));
 	if (IsPushing(uiWho) || (psWalker->sPassing.uiState == PS_Blocked))

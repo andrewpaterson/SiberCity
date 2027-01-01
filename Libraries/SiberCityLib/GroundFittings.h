@@ -80,6 +80,7 @@ protected:
 	bool		FindBank(int32 x, int32 y, SGroundBank* psDest);
 	SGroundBank*	GetBank(int32 x, int32 y);
 	void		PaveBanks(SInt32Vec2 sFrom);
+	bool		HasFence(int32 x, int32 y, ECitySide eSide);
 	void		PutBank(int32 x, int32 y);
 	int32		GetRise(int32 x, int32 y, int32 iX, int32 iY);
 	EBankFace	GetBankFace(int32 x, int32 y);
@@ -101,6 +102,7 @@ protected:
 	bool		HasBarrier(int32 x, int32 y, ECitySide eSide);
 	void		PutEdge(int32 x, int32 y, ECitySide eSide);
 	uint16		GetEdgeAt(int32 x, int32 y, ECitySide eSide);
+	bool		HasStepsUp(SInt32Vec2 sCell, ECitySide eUp);
 	void		PutDropRail(int32 x, int32 y, ECitySide eSide);
 	bool		HasOnlyRailings(int32 x, int32 y);
 	void		PutFootBridges(void);

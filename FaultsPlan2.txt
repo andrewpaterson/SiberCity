@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 10 part 2, wider buildings for second bedrooms; then stage 4, streets and parks: 29 and 30
+Next: 33, park fences, then the rest of stage 4; the tests' cities are chosen again once at the end of it
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -48,6 +48,7 @@ None is open.  Answered on 1 January 2027:
 - **10 Beds [sure]:** sleepers are placed at the bed's middle and too high, and the bed is 7 fine cells long for a person of about 8. Make beds 10 long and set the sleeper once, lower and further down. A 10 long bed takes two game cells, and two-cell things can't stand along walls today (`FindWallPlaces` skips them), so that comes first. It covers home, hotel, ward, dormitory and prison beds.
   - Built 2027-01-01: every bed is 10 long, 11 with a headboard, and stands along a wall with its foot in the next game cell. Whoever's in it lies with their head on its pillow, in homes, wards, cells and prisons, and their card shows all of the bed. Pods and cots are as they were. Before and after: ~/tmp/sibercity-faults2/beds-before-after.png. Their old paintings were of short beds, so they're drawn from their models until they're painted again.
 - **10 part 2, second bedrooms [new]:** make the buildings that have family flats wider, so that a flat that had two bedrooms before the longer beds has two again. Grow the city if they no longer fit. Before stage 4, as everything placed there depends on the city.
+  - Built 2027-01-01: housing lots are 18 to 32 game cells along the street in dense districts and 15 to 26 in light ones (they were 12 to 24 and 10 to 18), a family's flat is 7 to 11 wide, and a family is likelier where there's room for two bedrooms. Over six cities 54% of family flats have a second bedroom; 47% had one before the longer beds, and about a quarter after them. Wider buildings also have less stair and passage in them: 16,869 places to live on average over 16 cities, where there were 15,353 before stage 2, so no building had to be made taller and the city stays at 608. Found with other seeds: the eaves of a shack went out over the lower roof of the one next to it, which item 16 began; they stop there now.
 - **Bigger rooms:** most bedrooms are 2 or 3 cells wide, and a flat's depth is what's left behind its hall. Bedrooms, hotel rooms, wards and cells get a cell more where a bed needs it, and homes and lots grow to fit.
   - Built 2027-01-01: a bedroom's 3 game cells wide. Shared and family flats are wider, and a family's second bedroom is only in one 9 wide. That takes 4% of the places to live (city 1 from 16,229 to 15,553), which the city's size gives back.
 - **1 Lobbies [new]:** a building has one door, one lift and one stair for each unit, and about 20 places in the code assume so. From 4 storeys: two or three double doors into a lobby, two lifts (three from 10 storeys) and two stairs where they fit. People choose the lift with the shortest wait.
@@ -69,7 +70,9 @@ None is open.  Answered on 1 January 2027:
 
 ## Stage 4: streets and parks (needs stage 2's city; one remake of the reference logs)
 - **29, 30 Subway and basement entrances [sure]:** both are only ornaments. Remove them with their models, pictures and rules. Neon totems and map stands take the space.
+  - Built 2027-01-01: both are gone, with their models, pictures, paintings' rows and the stalls that stayed open late beside a subway. Neon totems and map stands are about half as likely again or twice as likely.
 - **32 Railings across steps [sure]:** `PutDropRail` and `GetEdgeAt` don't ask whether steps are there. Make them ask, and let people walk up those steps, which their routes refuse today.
+  - Built 2027-01-01: a bank's steps or trodden path have no railing, low wall, fence or hedge across their top (in city 1 225 of 504 had), and none go up to a yard's fence. People walk up and down them, with their feet on each step, where the ground at both ends is open to anybody (`CFootPaths::GetStepsUp`); they only step on and off at the two ends. In city 1 that's 123 banks; nobody could go up any before. TestBuildingBuilder and TestCityRoutes check them.
 - **33 Broken park fences [sure]:** anything in an edge cell removes that piece of fence, and corners always lack a side. Keep the outer ring clear and add corner pieces. Check that every park can still be walked into.
 - **9 Planters [sure]:** one plan fills the whole park, all with one species. Limit it to a block in the middle, with two or three similar species.
 - **20 Neon [new]:** two to four standing signs in each park (a tree, a fish, a moon, an entrance arch), one colour to a park. Then station and bus stop totems, car park arrows, food stalls, hand-made tubes in the slum, and tubes under bridges. Glow costs drawing time, so I measure as I add.

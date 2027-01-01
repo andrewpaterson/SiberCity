@@ -569,6 +569,79 @@ static bool IsOpenAllAlong(STestCity* psCity, SInt32Vec2 sFrom, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody goes up a bank by its steps when that's the short way, with their feet on each of them, and the same way down.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestUpBankSteps(STestCity* psCity)
+{
+	CCityWalkers	cWalkers;
+	SCityWalker*	psWalker;
+	SInt32Vec2		asEnds[2];
+	ECitySide		eUp;
+	int32			iRise;
+	int32			iBanks;
+	int32			iBy;		//Times that they went by the steps,
+	int32			iOff;		//ticks that their feet were somewhere else than on them,
+	int32			iOn;		//and that they were on them.
+	int32			iTick;
+	int32			i;
+	int32			x;
+	int32			y;
+	bool			bBy;
+
+	cWalkers.Init();
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 1);
+	psWalker = cWalkers.Get(0);
+	iBanks = 0;
+	iBy = 0;
+	iOff = 0;
+	iOn = 0;
+	for (y = 1; y < psCity->cCity.GetGrid()->GetDepth() - 1; y++)
+	{
+		for (x = 1; x < psCity->cCity.GetGrid()->GetWidth() - 1; x++)
+		{
+			eUp = psCity->cPaths.GetStepsUp(x, y, &iRise);
+			if ((eUp == CS_Max) || (iRise <= 2 * WALK_STEP_HEIGHT) || !psCity->cPaths.IsWalkable(x, y))
+			{
+				continue;
+			}
+			asEnds[0] = GetBeside(x, y, GetOppositeSide(eUp));
+			asEnds[1] = GetBeside(x, y, eUp);
+			if (!psCity->cPaths.IsWalkable(asEnds[0].x, asEnds[0].y) || !psCity->cPaths.IsWalkable(asEnds[1].x, asEnds[1].y) || !psCity->cPaths.CanStep(x, y, asEnds[0].x, asEnds[0].y) || !psCity->cPaths.CanStep(x, y, asEnds[1].x, asEnds[1].y))
+			{
+				continue;
+			}
+			iBanks++;
+			for (i = 0; i < 2; i++)
+			{
+				bBy = false;
+				cWalkers.Start(0, GetStreetPlace(asEnds[i]), GetStreetPlace(asEnds[1 - i]));
+				for (iTick = 0; (iTick < 10 * TICKS_IN_MINUTE) && cWalkers.IsWalking(0); iTick++)
+				{
+					if ((psWalker->uiLeg == WK_Street) && (GetWalkCell(psWalker->sPlace).x == x) && (GetWalkCell(psWalker->sPlace).y == y))
+					{
+						bBy = true;
+						iOn++;
+						iOff += (abs(cWalkers.GetFeetHigh(psWalker) - psCity->cPaths.GetRoom()->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS)) > WALK_UNITS / 2) ? 1 : 0;
+					}
+					cWalkers.Advance(0, 1);
+				}
+				iBy += bBy ? 1 : 0;
+				cWalkers.Stop(0);
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iBanks), " banks can be walked up, and they were ", IntToString(iBy), " times, for ", IntToString(iOn), " ticks", NULL);
+	AssertTrue(iBanks > 3);
+	AssertInt(2 * iBanks, iBy);
+	AssertTrue(iOn > iBanks * 10);
+	AssertInt(0, iOff);
+	cWalkers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How far somebody really walks from one place to another, in 16ths of WALK_UNITS, and how far it is straight.  False if they don't get there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -893,6 +966,7 @@ void TestCityRoutes(void)
 	TestRoutesInOneLot(&sCity);
 	TestShortestDoors(&sCity);
 	TestNearestStair(&sCity);
+	TestUpBankSteps(&sCity);
 	TestCrossingsApart(&sCity);
 	TestRouteThrough(&sCity);
 	TestDoorDetours(&sCity);

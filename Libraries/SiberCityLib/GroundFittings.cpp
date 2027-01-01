@@ -337,6 +337,21 @@ bool CGroundFittings::FindBank(int32 x, int32 y, SGroundBank* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a yard's fence is along that side of a game cell, from either side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasFence(int32 x, int32 y, ECitySide eSide)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	return (mpcBuildings->GetFeatures(x, y, 0, &sFeatures) && ((sFeatures.uiWalls & (1 << eSide)) != 0)) || (mpcBuildings->GetFeatures(sBeside.x, sBeside.y, 0, &sFeatures) && ((sFeatures.uiWalls & (1 << GetOppositeSide(eSide))) != 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -355,7 +370,11 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	iChance = GetChance(x, y, CH_BankThing);
 	iRise = psBank->uiRise - BANK_LOWEST;
 	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + psBank->uiShape) * BANK_HEIGHTS + iRise);
-	if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && !IsSeenSide(psBank->uiSide))
+	if (HasFence(x, y, (ECitySide)psBank->uiSide))
+	{
+		//Nobody goes up to one.
+	}
+	else if ((psBank->uiShape == 0) && (eGrown == BF_Grass) && (iChance < BANK_STEPS) && !IsSeenSide(psBank->uiSide))
 	{
 		uiProp = (uint16)(((eFace == BF_Grass) ? PR_BankSteps2 : PR_BankStepsConcrete2) + iRise * BANK_WAYS);
 	}
@@ -782,9 +801,20 @@ bool CGroundFittings::CanStepInYard(SInt32Vec2 sFrom, SInt32Vec2 sTo, ECitySide 
 int32 CGroundFittings::GetFeetHeight(SInt32Vec2 sFine)
 {
 	int32	iFeet;
+	int32	iSteps;
+	int32	iSide;
 
 	iFeet = mpcGrid->GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) + 1;
-	return iFeet + (IsFineKindSolid(mpcGrid->GetKind(sFine.x, sFine.y, iFeet)) ? 1 : 0);
+	iSteps = 1;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		iSteps = HasStepsUp(SInt32Vec2(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT), (ECitySide)iSide) ? BANK_RISE + 1 : iSteps;
+	}
+	for (; (iSteps > 0) && IsFineKindSolid(mpcGrid->GetKind(sFine.x, sFine.y, iFeet)); iSteps--)
+	{
+		iFeet++;
+	}
+	return iFeet;
 }
 
 
@@ -1023,6 +1053,27 @@ void CGroundFittings::PutEdges(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a bank in a game cell has steps, or a path, up to that side of it: there's nothing across the top of them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::HasStepsUp(SInt32Vec2 sCell, ECitySide eUp)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsStepBank(psProp->uiProp) && (GetPropTurn(psProp) == eUp))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Along the pavement or a building's yard where the lot beside it is a drop down, but for where it's gone down to by steps or a way in.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1042,7 +1093,7 @@ void CGroundFittings::PutDropRail(int32 x, int32 y, ECitySide eSide)
 	{
 		return;
 	}
-	if (mpcBuildings->HasGate(x, y, eSide))
+	if (mpcBuildings->HasGate(x, y, eSide) || HasStepsUp(sNext, GetOppositeSide(eSide)))
 	{
 		return;
 	}
@@ -1187,6 +1238,10 @@ uint16 CGroundFittings::GetEdgeAt(int32 x, int32 y, ECitySide eSide)
 	//Beside a road that a car park's cars come in by there's nothing.
 	uiNext = mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot;
 	bDrop = mpcGrid->GetGroundHeight(x, y) - mpcGrid->GetGroundHeight(x + sStep.x, y + sStep.y) >= GROUND_DROP;
+	if (HasStepsUp(SInt32Vec2(x + sStep.x, y + sStep.y), GetOppositeSide(eSide)))
+	{
+		return PR_Max;
+	}
 	eEdge = mpcOpen->GetEdge(uiLot);
 	if (bDrop && ((eEdge == OE_None) || (eEdge == OE_BrokenWall)))
 	{

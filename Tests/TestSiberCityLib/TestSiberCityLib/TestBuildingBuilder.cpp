@@ -28,6 +28,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityPlanner.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetBuilder.h"
+#include "SiberCityLib/TableRows.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -1228,6 +1229,101 @@ void CheckCityProps(CCity* pcCity, int32* aiProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's a bank in a game cell with steps, or a path, up to that side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasStepsUp(CCityGrid* pcGrid, SInt32Vec2 sCell, ECitySide eUp)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsStepBank(psProp->uiProp) && (GetPropTurn(psProp) == eUp))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's across the top of a bank's steps, and where its foot and its top are both open to anybody they're walked up.  Nobody steps off the side of
+// them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckBankSteps(CCity* pcCity)
+{
+	static const uint16	auiEdges[] = {PR_ParkRailing, PR_LowWall, PR_BrokenWall, PR_GuardRail, PR_RazorFence, PR_TornFence};
+	CFootPaths			cPaths;
+	CCityGrid*			pcGrid;
+	SCityProp*			psProp;
+	SInt32Vec2			sFoot;
+	SInt32Vec2			sTop;
+	SInt32Vec2			sBeside;
+	size				uiProps;
+	size				ui;
+	int32				iSteps;
+	int32				iAcross;
+	int32				iOpen;		//With both their ends walked on.
+	int32				iWalked;
+	int32				iOff;
+	int32				iSide;
+	int32				x;
+	int32				y;
+
+	pcGrid = pcCity->GetGrid();
+	InitTestPaths(&cPaths, pcCity);
+	iSteps = 0;
+	iAcross = 0;
+	iOpen = 0;
+	iWalked = 0;
+	iOff = 0;
+	for (y = 1; y < pcGrid->GetDepth() - 1; y++)
+	{
+		for (x = 1; x < pcGrid->GetWidth() - 1; x++)
+		{
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				if (!HasStepsUp(pcGrid, SInt32Vec2(x, y), (ECitySide)iSide))
+				{
+					continue;
+				}
+				iSteps++;
+				sTop = GetBeside(x, y, (ECitySide)iSide);
+				sFoot = GetBeside(x, y, GetOppositeSide(iSide));
+				for (uiProps = pcGrid->GetProps(sTop.x, sTop.y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					for (ui = 0; ui < NUM_ROWS(auiEdges); ui++)
+					{
+						iAcross += ((GetPlainProp(psProp->uiProp) == auiEdges[ui]) && (GetPropTurn(psProp) == GetOppositeSide(iSide))) ? 1 : 0;
+					}
+					iAcross += (IsHedge(psProp->uiProp) && (GetPropTurn(psProp) == GetOppositeSide(iSide))) ? 1 : 0;
+				}
+				if (cPaths.IsWalkable(x, y) && cPaths.IsWalkable(sTop.x, sTop.y) && cPaths.IsWalkable(sFoot.x, sFoot.y))
+				{
+					iOpen++;
+					iWalked += (cPaths.CanStep(sFoot.x, sFoot.y, x, y) && cPaths.CanStep(x, y, sTop.x, sTop.y) && cPaths.CanStep(sTop.x, sTop.y, x, y)) ? 1 : 0;
+				}
+				sBeside = GetBeside(x, y, GetSideAfter(iSide));
+				iOff += cPaths.CanStep(x, y, sBeside.x, sBeside.y) ? 1 : 0;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iSteps), " banks have steps, ", IntToString(iOpen), " of them open to anybody at both ends and ", IntToString(iWalked), " walked up", NULL);
+	AssertTrue(iSteps > 100);
+	AssertInt(0, iAcross);
+	AssertInt(0, iOff);
+	AssertTrue(iWalked > 20);
+	AssertTrue(iWalked * 10 >= iOpen * 9);		//The rest are where the ground beyond isn't as high as the bank.
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A building stands in its lot against ground that's higher than its own only if there's no room for a gap, or at its front.  The pavement
 // has a railing over whatever's lower, but for where it slopes.
 //
@@ -1273,7 +1369,7 @@ void CheckGaps(CCity* pcCity)
 				}
 				if (pcGrid->GetPattern(x, y, pcGrid->GetGroundLevel(x, y) + 1).uiPattern == PATTERN_AIR)
 				{
-					if ((pcLayout->GetGround(sNext.x, sNext.y) == CG_Pavement) && (pcGrid->GetSlope(sNext.x, sNext.y) == SLOPE_FLAT))
+					if ((pcLayout->GetGround(sNext.x, sNext.y) == CG_Pavement) && (pcGrid->GetSlope(sNext.x, sNext.y) == SLOPE_FLAT) && !HasStepsUp(pcGrid, SInt32Vec2(x, y), (ECitySide)iSide))
 					{
 						iRailed += pcGrid->HasProps(sNext.x, sNext.y) ? 1 : 0;
 						iBare += pcGrid->HasProps(sNext.x, sNext.y) ? 0 : 1;
@@ -1330,6 +1426,7 @@ void TestPropsOfCity(void)
 	CheckCityProps(&cCity, aiProps);
 	AssertTrue(CheckWholeWalls(&cCity) > 100);
 	CheckGaps(&cCity);
+	CheckBankSteps(&cCity);
 	cCity.Kill();
 	for (i = 1; i <= 3; i++)
 	{

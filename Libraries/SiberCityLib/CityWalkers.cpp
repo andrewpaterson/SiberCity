@@ -1228,6 +1228,28 @@ bool CCityWalkers::IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high the feet are of somebody in the street.  On the way to or from a bank's steps they're on whichever of them is there, and not on the straight
+// line between the two places.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetFeetHigh(SCityWalker* psWalker)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	int32		iRise;
+
+	sFrom = GetWalkCell(psWalker->sLineFrom);
+	sTo = GetWalkCell(psWalker->sNext);
+	if ((psWalker->uiLeg != WK_Street) || (psWalker->sNext.z == psWalker->sPlace.z) || ((mpcPaths->GetStepsUp(sFrom.x, sFrom.y, &iRise) == CS_Max) && (mpcPaths->GetStepsUp(sTo.x, sTo.y, &iRise) == CS_Max)))
+	{
+		return psWalker->sPlace.z;
+	}
+	return mpcPaths->GetRoom()->GetSurface(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Towards sNext.  Returns how much of iPace is left when they're there, or -1 if they aren't yet.
 //
 //////////////////////////////////////////////////////////////////////////

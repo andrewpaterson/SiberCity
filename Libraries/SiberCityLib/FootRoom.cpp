@@ -385,7 +385,7 @@ void CFootRoom::ShareRows(void* pvRoom, size uiFrom, size uiEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's there now, and not what's known of it.
+// What's there now, and not what's known of it.  Where a bank has steps up it, it's the top of them.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CFootRoom::FindSurface(int32 iFineX, int32 iFineY)
@@ -396,6 +396,7 @@ int32 CFootRoom::FindSurface(int32 iFineX, int32 iFineY)
 	int32	iMask;
 	int32	iRise;
 	int32	iDown;
+	int32	iSteps;
 	uint16	uiKind;
 
 	x = iFineX >> PATTERN_SHIFT;
@@ -410,6 +411,11 @@ int32 CFootRoom::FindSurface(int32 iFineX, int32 iFineY)
 		return (z + FindDeck(iFineX, iFineY)) * WALK_UNITS;
 	}
 	z += IsFineKindSolid(uiKind) ? 1 : 0;
+	mpcPaths->GetStepsUp(x, y, &iSteps);
+	for (; (iSteps > 0) && IsFineKindSolid(mpcPaths->GetGrid()->GetKind(iFineX, iFineY, z)); iSteps--)
+	{
+		z++;
+	}
 	if (uiKind == FK_DroppedKerb)
 	{
 		iDown = WALK_UNITS - mpcPaths->GetGrid()->GetRamp(iFineX, iFineY, WALK_UNITS);

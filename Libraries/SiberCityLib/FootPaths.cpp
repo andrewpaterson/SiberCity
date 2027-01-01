@@ -417,13 +417,65 @@ bool CFootPaths::IsUnderMotorway(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the ground of two cells side by side is near enough in height to
-// step from one to the other: a yard's may not be.
+// Which side of a game cell the steps or the trodden path of a bank go up to, and how far, or CS_Max if there's no such bank.
+//
+//////////////////////////////////////////////////////////////////////////
+ECitySide CFootPaths::GetStepsUp(int32 x, int32 y, int32* piRise)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if (IsStepBank(psProp->uiProp))
+		{
+			*piRise = GetStepBankRise(psProp->uiProp);
+			return (ECitySide)GetPropTurn(psProp);
+		}
+	}
+	*piRise = 0;
+	return CS_Max;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of two cells side by side can be walked to from the other: the ground's near enough in height to step from one to the other, which a
+// yard's may not be, or a bank has steps up there.  Those are only got on and off at their foot and their top.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 {
-	return abs(mpcGrid->GetGroundHeight(iFromX, iFromY) - mpcGrid->GetGroundHeight(iToX, iToY)) <= WALK_STEP_HEIGHT;
+	SInt32Vec2	asCells[2];
+	SInt32Vec2	sBeside;
+	ECitySide	eUp;
+	int32		iRise;
+	int32		iApart;
+	int32		i;
+
+	asCells[0].Init(iFromX, iFromY);
+	asCells[1].Init(iToX, iToY);
+	iApart = mpcGrid->GetGroundHeight(iFromX, iFromY) - mpcGrid->GetGroundHeight(iToX, iToY);
+	for (i = 0; i < 2; i++)
+	{
+		eUp = GetStepsUp(asCells[i].x, asCells[i].y, &iRise);
+		if (eUp == CS_Max)
+		{
+			continue;
+		}
+		sBeside = GetBeside(asCells[i].x, asCells[i].y, eUp);
+		if ((sBeside.x == asCells[1 - i].x) && (sBeside.y == asCells[1 - i].y))
+		{
+			iApart += (i == 0) ? iRise : -iRise;
+			continue;
+		}
+		sBeside = GetBeside(asCells[i].x, asCells[i].y, GetOppositeSide(eUp));
+		if ((sBeside.x != asCells[1 - i].x) || (sBeside.y != asCells[1 - i].y))
+		{
+			return false;
+		}
+	}
+	return abs(iApart) <= WALK_STEP_HEIGHT;
 }
 
 

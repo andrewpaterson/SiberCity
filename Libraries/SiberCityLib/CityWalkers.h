@@ -120,6 +120,7 @@ public:
 	bool				IsSeen(uint16 uiWho);
 	bool				IsCrossing(uint16 uiWho);
 	bool				IsOnFoot(SCityWalker* psWalker);
+	int32				GetFeetHigh(SCityWalker* psWalker);
 	bool				IsAboard(uint16 uiWho);
 	SPlace				GetPlace(uint16 uiWho);
 	size				NumWalking(void) const;
