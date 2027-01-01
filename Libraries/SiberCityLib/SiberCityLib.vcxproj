@@ -375,6 +375,7 @@
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
     <ClCompile Include="WayRooms.cpp" />
+    <ClCompile Include="WindLitter.cpp" />
     <ClCompile Include="WorkTables.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -714,6 +715,7 @@
     <ClInclude Include="SlumPlanner.h" />
     <ClInclude Include="VendingMachines.h" />
     <ClInclude Include="WayRooms.h" />
+    <ClInclude Include="WindLitter.h" />
     <ClInclude Include="WorkTables.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

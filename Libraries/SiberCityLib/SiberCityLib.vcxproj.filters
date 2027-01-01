@@ -1074,6 +1074,9 @@
     <ClCompile Include="PropMovers.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
+    <ClCompile Include="WindLitter.cpp">
+      <Filter>Source\Area\Movers</Filter>
+    </ClCompile>
     <ClCompile Include="SeenMovers.cpp">
       <Filter>Source\Area\Movers</Filter>
     </ClCompile>
@@ -2085,6 +2088,9 @@
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="PropMovers.h">
+      <Filter>Source\Area\Movers</Filter>
+    </ClInclude>
+    <ClInclude Include="WindLitter.h">
       <Filter>Source\Area\Movers</Filter>
     </ClInclude>
     <ClInclude Include="SeenMovers.h">

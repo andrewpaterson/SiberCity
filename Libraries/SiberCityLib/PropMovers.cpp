@@ -44,6 +44,7 @@ void CPropMovers::Init(CAreaMovers* pcMovers, const char* szDirectory)
 	mcFlames.Init();
 	mcCandles.Init(pcMovers->GetStore());
 	mcTurning.Init(szDirectory);
+	mcLitter.Init(mpcMovers);
 	mbFlames = true;
 }
 
@@ -55,6 +56,7 @@ void CPropMovers::Init(CAreaMovers* pcMovers, const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CPropMovers::Kill(void)
 {
+	mcLitter.Kill();
 	mcTurning.Kill();
 	mcCandles.Kill();
 	mcFlames.Kill();
@@ -67,6 +69,7 @@ void CPropMovers::Kill(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CLiveFlames* CPropMovers::GetFlames(void) { return &mcFlames; }
+CWindLitter* CPropMovers::GetLitter(void) { return &mcLitter; }
 
 
 //////////////////////////////////////////////////////////////////////////

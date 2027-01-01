@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: item 18, and then stages 6 and 7 land together
+Next: stages 6 and 7 land together, and then stage 8
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -116,6 +116,7 @@ None is open.  Answered on 1 January 2027:
 - **19 Garbage bags [new]:** piles rustle, and single bags roll in strong wind.
   - Built 2027-01-01: both piles of bags rustle in the wind and hardly lean. Single bags are part of the litter (18): one lies still until the wind is over about 4.3 m/s, and then rolls.
 - **18 Litter [new]:** about 200 scraps near the view, blown by the street wind, gathering at kerbs and fences, and fewer after a collection. They're only drawn, never saved.
+  - Built 2027-01-01: newspapers, flyers, wrappers, cups, thin bags and full ones, up to 200 near the view. The wind and what drives past blow them along, lift them, and leave them against kerbs, walls and fences. Fewer are dropped in a road than on a pavement, and fewest where the nearest bin was just emptied. They are only drawn.
 
 ## Stage 8: people and vehicles in the street
 - **11 Jaywalking [sure]:** only runners cross against the light, and only runners, the late and the bold cross elsewhere. Let about 80% of the bold, 70% of the hurried and 35% of the rest do it when there's a gap. Never children or the old. Vehicles brake for them, and nobody's hit until stage 9.

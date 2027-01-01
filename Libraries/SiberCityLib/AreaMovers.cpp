@@ -400,6 +400,7 @@ void CAreaMovers::Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, int3
 	mcProps.FindFlames(pArea, pcSimulation, iTick, pcAir, iMilliseconds);
 	mcProps.FindTurning(pArea, iTick);
 	mcProps.FindFilled(pArea, pcSimulation->GetBehaviour());
+	mcProps.GetLitter()->Find(pArea, pcSimulation, pcAir, iMilliseconds);
 	Blend(pArea, 1.0f);
 }
 
