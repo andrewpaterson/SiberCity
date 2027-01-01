@@ -78,6 +78,7 @@ struct SVendingMachine
 	uint32	uiSpot;
 	uint32	uiHolder;	//What's in it.
 	uint32	uiComing;	//The minute, of all there have been, that a van last set out to fill it.  It isn't saved.
+	uint32	uiShort;	//And that it was first seen to be short, or 0.  Nor is this.
 	uint8	uiMenu;
 };
 
@@ -89,6 +90,7 @@ class CVendingMachines
 protected:
 	CCityBehaviour*					mpcPeople;		//Who use them.  It has this.
 	CArrayTemplate<SVendingMachine>	masMachines;	//In the order of their spots.
+	bool							mbVans;			//There's a warehouse, whose vans fill them.
 
 public:
 	void				Init(CCityBehaviour* pcPeople);
@@ -112,10 +114,12 @@ public:
 	uint16				GetPrice(uint32 uiOffer);
 	bool				Serve(uint16 uiWho, uint32 uiOffer);
 	void				Fill(SVendingMachine* psMachine);
+	void				NextMinute(void);
 	uint32				FindToFill(uint16 uiWho, uint16 uiVehicle, int32 iNear, int32 iFar, int32 iWalk);
 
 protected:
 	void				FindMachines(void);
+	bool				HasWarehouse(void);
 	void				SetOffer(SVendingMachine* psMachine);
 	void				SetLeft(SVendingMachine* psMachine, uint8 uiVended, int32 iLeft);
 	void				BuyAlong(uint16 uiWho, SVendingMachine* psMachine);

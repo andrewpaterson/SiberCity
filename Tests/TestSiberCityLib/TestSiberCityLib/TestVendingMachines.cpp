@@ -34,6 +34,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define VENDING_TOWN		256
 #define VENDING_PEOPLE		4000
 #define VENDING_MINUTES		(30 * 60)		//They're watched for, from six in the morning.
+#define VENDING_SMALL_SEED	11				//A town without a warehouse.
+#define VENDING_SMALL_WIDTH	128
+#define VENDING_SMALL_DEPTH	96
+#define VENDING_SMALL_PEOPLE	600
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -228,6 +232,56 @@ static void TestSoldAndFilled(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A town without a warehouse has no vans to fill them, so that they're filled from outside it, but only some hours after they've run low.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFilledFromOutside(void)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCity					cCity;
+	CCityBehaviour*			pcPeople;
+	CVendingMachines*		pcMachines;
+	SVendingMachine*		psMachine;
+	size					ui;
+	int32					iOut;
+
+	cCity.Init();
+	MakeCity(&cCity, VENDING_SMALL_SEED, VENDING_SMALL_WIDTH, VENDING_SMALL_DEPTH);
+	pSimulation = OPMalloc<CCitySimulation>(&cCity, 6 * 60, (size)VENDING_SMALL_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcMachines = pcPeople->GetMachines();
+	for (ui = 0; ui < pcPeople->GetParts()->pcHomes->NumAreas(); ui++)
+	{
+		AssertTrue(pcPeople->GetArea(ui)->uiKind != HK_Warehouse);
+	}
+	AssertTrue(pcMachines->NumMachines() > 3);
+	for (ui = 0; ui < pcMachines->NumMachines(); ui++)
+	{
+		psMachine = pcMachines->Get(ui);
+		while (pcMachines->Serve(0, pcPeople->GetSpot(psMachine->uiSpot)->uiOffer))
+		{
+			pcPeople->GetItems()->Remove(pcPeople->GetItems()->FindCarried(0, PIT_Food));
+		}
+	}
+	TickMinutes(&pSimulation, 230);
+	iOut = 0;
+	for (ui = 0; ui < pcMachines->NumMachines(); ui++)
+	{
+		iOut += pcMachines->IsSoldOut(pcMachines->Get(ui)->uiSpot) ? 1 : 0;
+	}
+	AssertInt((int32)pcMachines->NumMachines(), iOut);
+	TickMinutes(&pSimulation, 30);
+	for (ui = 0; ui < pcMachines->NumMachines(); ui++)
+	{
+		AssertFalse(pcMachines->IsSoldOut(pcMachines->Get(ui)->uiSpot));
+	}
+	pSimulation = NULL;
+	cCity.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -251,6 +305,7 @@ void TestVendingMachines(void)
 	TestSoldAndFilled(&pSimulation);
 	pSimulation = NULL;
 	cCity.Kill();
+	TestFilledFromOutside();
 
 	ObjectsKill(false);
 	TestStatistics();

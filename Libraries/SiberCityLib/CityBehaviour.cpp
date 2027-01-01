@@ -932,6 +932,7 @@ void CCityBehaviour::NextMinute(void)
 	}
 	GetBelongings()->Pass();
 	mcBroken.NextMinute();
+	mcMachines.NextMinute();
 	mcShops.FindOpen();
 	mcFoodOrders.NextMinute();
 	mcAppointments.Pass();

@@ -31,6 +31,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define VENDED_FUN			12		//What it's worth to them.
 #define VENDING_SHORT		4		//One is short once it has less than a part in so many of the meals that it has room for.
 #define VENDING_COMING		240		//Minutes that nobody else is sent to one for.
+#define VENDING_LOOKS		10		//Every so many minutes those that nobody comes to are looked for:
+#define VENDING_ALONE		240		//short for so many minutes in a city that has no warehouse,
+#define VENDING_MISSED		1440	//or for so many where no van has come.
 #define VENDING_BY			12		//Fine cells from where people stand at one to whoever fills it.
 
 
@@ -81,6 +84,7 @@ void CVendingMachines::Init(CCityBehaviour* pcPeople)
 {
 	mpcPeople = pcPeople;
 	masMachines.Init();
+	mbVans = false;
 }
 
 
@@ -112,6 +116,7 @@ void CVendingMachines::FindMachines(void)
 	int32			i;
 
 	pcGrid = mpcPeople->GetParts()->pcCity->GetGrid();
+	mbVans = HasWarehouse();
 	masMachines.ReInit();
 	for (sMachine.uiSpot = 0; sMachine.uiSpot < mpcPeople->GetParts()->pcHomes->NumSpots(); sMachine.uiSpot++)
 	{
@@ -122,6 +127,7 @@ void CVendingMachines::FindMachines(void)
 		}
 		sMachine.uiHolder = ITEM_NONE;
 		sMachine.uiComing = 0;
+		sMachine.uiShort = 0;
 		sMachine.uiMenu = VM_Cold;
 		sCell = GetPlaceCell(psSpot->sPlace);
 		iNearest = INT32_MAX;
@@ -145,6 +151,28 @@ void CVendingMachines::FindMachines(void)
 		}
 		masMachines.Add(&sMachine);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's one that vans bring things from.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CVendingMachines::HasWarehouse(void)
+{
+	SHomeArea*	psArea;
+	uint16		uiArea;
+
+	for (uiArea = 0; uiArea < mpcPeople->GetParts()->pcHomes->NumAreas(); uiArea++)
+	{
+		psArea = mpcPeople->GetArea(uiArea);
+		if ((psArea->uiArea == HA_Firm) && (psArea->uiKind == HK_Warehouse) && (psArea->uiSpots > 0))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -591,6 +619,43 @@ void CVendingMachines::Fill(SVendingMachine* psMachine)
 		}
 	}
 	psMachine->uiComing = 0;
+	psMachine->uiShort = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that have been short for long are filled by whoever owns them, from outside the city: a small town has no warehouse, and there
+// may be one that no van can stop by.  Whole buildings would go hungry otherwise.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVendingMachines::NextMinute(void)
+{
+	SVendingMachine*	psMachine;
+	uint32				uiNow;
+	size				ui;
+
+	if (mpcPeople->GetNow() % VENDING_LOOKS != 0)
+	{
+		return;
+	}
+	uiNow = mpcPeople->GetMinuteOfAll();
+	for (ui = 0; ui < masMachines.NumElements(); ui++)
+	{
+		psMachine = masMachines.Get(ui);
+		if (!IsShort(psMachine))
+		{
+			psMachine->uiShort = 0;
+		}
+		else if (psMachine->uiShort == 0)
+		{
+			psMachine->uiShort = uiNow;
+		}
+		else if (uiNow >= psMachine->uiShort + (mbVans ? VENDING_MISSED : VENDING_ALONE))
+		{
+			Fill(psMachine);
+		}
+	}
 }
 
 
