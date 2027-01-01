@@ -507,7 +507,7 @@ bool CCityArea::IsRoadCut(int32 x, int32 y, int32 iLevel)
 // lower column, and the near walls of a room are over what's in it.  What's
 // taller than its level is drawn in pieces, each with the walls it's level
 // with, so that those behind it aren't drawn over it.  A room
-// that's looked down into has them cut off low.
+// that's looked down into has them cut off low, but for its doors.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
@@ -561,6 +561,10 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 		{
 			AddPicture(uiFront, uiPicture, sFront, iDepth, sCell);
 		}
+		if (bCell && IsCut(x, y, iLevel))
+		{
+			AddNearDoors(x, y, iLevel + 1, sCity);
+		}
 	}
 	if ((iLevels > 0) && (iLevels < iTop))
 	{
@@ -608,6 +612,23 @@ void CCityArea::AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
 	size		uiPicture;
 
 	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && (mpcStore->FindPart(&uiPicture, RP_Flight) || mpcStore->FindPart(&uiPicture, RP_Far)))
+	{
+		AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The upper halves of the doors in a storey's near walls, which are whole when those are cut off low.  They go over what's in the room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddNearDoors(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_NearDoors))
 	{
 		AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
 	}

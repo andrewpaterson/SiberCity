@@ -294,6 +294,84 @@ static void TestRoomPartsCorner(void)
 }
 
 
+/** A half of a storey with a door from the room to the west of it, and its way in, if it has one, on eSide. **/
+static void MakeTestDoors(SFinePattern* psDest, EWallOpening eOpening, ECitySide eSide, bool bDoor, bool bUpper)
+{
+	SBuildingFeatures	sFeatures;
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiUpper = bUpper ? 1 : 0;
+	sFeatures.uiWalls = 1 << eSide;
+	sFeatures.uiOpening = (uint8)eOpening;
+	sFeatures.uiSide = (uint8)eSide;
+	sFeatures.uiInside = (1 << CS_West) | (1 << (CS_West + BUILDING_WAY_SHIFT));
+	sFeatures.uiInsideDoor = bDoor ? 1 << CS_West : 0;
+	sFeatures.uiFinish = IF_Tiles;
+	sFeatures.uiFloor = IL_Tile;
+	MakeBuildingPattern(&sFeatures, psDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A door and its frame are whole where the wall they're in is cut off low: the lower half in the cut, and the upper over it, which is with
+// the far walls or, on a near side, by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsDoors(void)
+{
+	SFinePattern	sRoom;
+	SFinePattern	sPart;
+	int32			iDoor;
+	int32			i;
+
+	for (iDoor = 0; iDoor < 2; iDoor++)
+	{
+		MakeTestDoors(&sRoom, WO_Door, CS_South, iDoor != 0, false);
+		MakeRoomPart(&sPart, &sRoom, RP_Cut);
+		AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, 0, 1));
+		AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, 0, 6));
+		AssertInt((iDoor != 0) ? PATTERN_SIZE - 1 : FLOOR_SURFACE_Z, GetTop(&sPart, 0, 4));
+		AssertInt(ROOM_CUT_Z - 1, GetTop(&sPart, 0, 0));
+		for (i = 1; i < PATTERN_SIZE - 1; i++)
+		{
+			AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, i, 7));
+		}
+		AssertInt(ROOM_CUT_Z - 1, GetTop(&sPart, 7, 7));
+		AssertInt(ROOM_CUT_Z - 1, GetTop(&sPart, 0, 7));
+		MakeRoomPart(&sPart, &sRoom, RP_CutFront);
+		AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, 4, 7));
+		AssertInt(-1, GetTop(&sPart, 0, 4));
+
+		MakeTestDoors(&sRoom, WO_Door, CS_South, iDoor != 0, true);
+		AssertInt(PATTERN_SIZE - 1, GetTop(&sRoom, 4, 7));
+		AssertBool(true, HasRoomPart(&sRoom, RP_Far));
+		MakeRoomPart(&sPart, &sRoom, RP_Far);
+		AssertInt(-1, GetTop(&sPart, 0, 0));
+		AssertInt(3, GetTop(&sPart, 0, 1));
+		AssertInt(3, GetTop(&sPart, 0, 4));		//The frame goes over it.
+		AssertInt((iDoor != 0) ? FK_InsideDoor : FK_Air, sPart.auiKinds[GetFineIndex(0, 4, 0)]);
+		AssertInt(-1, GetTop(&sPart, 4, 7));
+		AssertBool(true, HasRoomPart(&sRoom, RP_NearDoors));
+		MakeRoomPart(&sPart, &sRoom, RP_NearDoors);
+		AssertInt(-1, GetTop(&sPart, 0, 4));
+		AssertInt(-1, GetTop(&sPart, 0, 7));
+		AssertInt(3, GetTop(&sPart, 1, 7));
+		AssertInt(3, GetTop(&sPart, 4, 7));
+		AssertInt(FK_Door, sPart.auiKinds[GetFineIndex(4, 7, 0)]);
+	}
+
+	//A lorry's door is one as well, but not a shop's window, nor a wall with neither.
+	MakeTestDoors(&sRoom, WO_Shutter, CS_East, false, true);
+	AssertBool(true, HasRoomPart(&sRoom, RP_NearDoors));
+	MakeTestDoors(&sRoom, WO_Shop, CS_East, false, true);
+	AssertBool(false, HasRoomPart(&sRoom, RP_NearDoors));
+	MakeTestDoors(&sRoom, WO_Window, CS_East, false, true);
+	AssertBool(false, HasRoomPart(&sRoom, RP_NearDoors));
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -306,6 +384,7 @@ void TestRoomParts(void)
 	TestRoomPartsCutTops();
 	TestRoomPartsHas();
 	TestRoomPartsCorner();
+	TestRoomPartsDoors();
 	TestRoomPartsSteps(CS_South);
 	TestRoomPartsSteps(CS_East);
 

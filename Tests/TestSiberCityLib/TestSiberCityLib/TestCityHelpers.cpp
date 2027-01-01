@@ -206,6 +206,12 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				{
 					pcDest->Draw(pcStore->GetColours(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}
+
+				//Its doors aren't cut low with them.
+				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_NearDoors))
+				{
+					pcDest->Draw(pcStore->GetColours(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
+				}
 			}
 
 			//The last step of a flight's in the storey over the highest that's shown.

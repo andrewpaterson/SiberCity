@@ -121,6 +121,7 @@ protected:
 	bool			IsRoadCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
 	void			AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
+	void			AddNearDoors(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
 	void			AddLanding(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity);
 	bool			AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity);
 	void			AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity);

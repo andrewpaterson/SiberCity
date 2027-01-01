@@ -18,12 +18,13 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/IntegerHelper.h"
 #include "BuildingPatterns.h"
 #include "FineKind.h"
 #include "RoomParts.h"
 
 
-#define CUT_Z			(FLOOR_SURFACE_Z + 3)	//The lowest fine cells that are cut off.
 #define ROOM_OPEN_LEAST	18						//Of the 36 fine cells inside its walls, those clear at the top of a room.
 
 
@@ -115,12 +116,95 @@ static bool HasLastStep(const SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high the doorway along that side of the pattern goes, in fine cells, or -1 if there isn't one.  One with no door in it is a frame.  A
+// shutter that goes up is one if it's as wide as its game cell: a shop has one over its window that isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetDoorwayTop(const SFinePattern* psPattern, int32 iSide)
+{
+	uint16	uiKind;
+	int32	i;
+	int32	x;
+	int32	y;
+	int32	z;
+
+	for (z = PATTERN_SIZE - 1; z >= 0; z--)
+	{
+		for (i = 0; i < PATTERN_SIZE - 1; i++)
+		{
+			GetSidePlace(iSide, i, 0, &x, &y);
+			uiKind = psPattern->auiKinds[GetFineIndex(x, y, z)];
+			if ((i == 0) ? IsRisingDoorKind(uiKind) : (IsSlidingDoorKind(uiKind) || (uiKind == FK_DoorFrame)))
+			{
+				return z;
+			}
+		}
+	}
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks the fine cells of the doorway along that side, if there's one: the door and its frame, which is a cell's bars for the door in them.
+// False if there isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool MarkDoorway(bool* pabDest, const SFinePattern* psPattern, int32 iSide)
+{
+	uint16	uiKind;
+	size	uiCell;
+	int32	iTop;
+	int32	i;
+	int32	x;
+	int32	y;
+	int32	z;
+
+	iTop = GetDoorwayTop(psPattern, iSide);
+	for (z = 0; (iTop >= 0) && (z <= Lesser(iTop + 1, PATTERN_SIZE - 1)); z++)
+	{
+		for (i = 0; i < PATTERN_SIZE; i++)
+		{
+			GetSidePlace(iSide, i, 0, &x, &y);
+			uiCell = GetFineIndex(x, y, z);
+			uiKind = psPattern->auiKinds[uiCell];
+			pabDest[uiCell] = pabDest[uiCell] || IsSlidingDoorKind(uiKind) || IsRisingDoorKind(uiKind) || (uiKind == FK_DoorFrame) || (uiKind == FK_SteelGirder) || (uiKind == FK_GoodsLiftFrame) ||
+				((uiKind == FK_CellBars) && (i > 0) && (i < PATTERN_SIZE - 1));
+		}
+	}
+	return iTop >= 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of the doorways on the sides nearest whoever's looking, or on the far ones.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool MarkDoorways(bool* pabDest, const SFinePattern* psPattern, bool bNear)
+{
+	int32	iSide;
+	bool	bAny;
+
+	memset(pabDest, 0, PATTERN_CELLS * sizeof(bool));
+	bAny = false;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		bAny |= (IsSeenSide(iSide) == bNear) && MarkDoorway(pabDest, psPattern, iSide);
+	}
+	return bAny;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern is as it's seen: already turned.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsFarPart(ERoomPart ePart) { return (ePart == RP_Far) || (ePart == RP_Flight) || (ePart == RP_Landing); }
+bool IsFarPart(ERoomPart ePart) { return (ePart == RP_Far) || (ePart == RP_Flight) || (ePart == RP_Landing) || (ePart == RP_NearDoors); }
 bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 {
+	bool	abDoors[PATTERN_CELLS];
 	size	ui;
 
 	if (ePart == RP_Flight)
@@ -137,7 +221,11 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 	}
 	if (ePart == RP_Far)
 	{
-		return HasOutsideWall(psPattern, CS_North) || HasOutsideWall(psPattern, CS_West);
+		return HasOutsideWall(psPattern, CS_North) || HasOutsideWall(psPattern, CS_West) || MarkDoorways(abDoors, psPattern, false);
+	}
+	if (ePart == RP_NearDoors)
+	{
+		return MarkDoorways(abDoors, psPattern, true);
 	}
 	if (((ePart != RP_Cut) || !HasSteps(psPattern)) && (HasOutsideWall(psPattern, CS_East) || HasOutsideWall(psPattern, CS_South)))
 	{
@@ -157,12 +245,15 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 //////////////////////////////////////////////////////////////////////////
 //
 // A cut leaves the outside walls on the far sides, with their corners, as
-// they are, and a stair.
+// they are, and a stair, and every door with its frame.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart ePart)
 {
+	bool	abNearDoors[PATTERN_CELLS];
+	bool	abFarDoors[PATTERN_CELLS];
 	uint16	uiKind;
+	size	uiCell;
 	bool	bNorth;
 	bool	bEast;
 	bool	bSouth;
@@ -182,6 +273,8 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 	{
 		bBars = bBars || (psPattern->auiKinds[z] == FK_CellBars);
 	}
+	MarkDoorways(abNearDoors, psPattern, true);
+	MarkDoorways(abFarDoors, psPattern, false);
 	bSteps = HasSteps(psPattern);
 	bNorth = HasOutsideWall(psPattern, CS_North);
 	bEast = HasOutsideWall(psPattern, CS_East);
@@ -193,19 +286,21 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 		{
 			for (x = 0; x < PATTERN_SIZE; x++)
 			{
-				uiKind = psPattern->auiKinds[GetFineIndex(x, y, z)];
+				uiCell = GetFineIndex(x, y, z);
+				uiKind = psPattern->auiKinds[uiCell];
 				bInside = (GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0;
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
-				if (((ePart == RP_Far) && (bInside || !bFar)) ||
+				if (((ePart == RP_Far) && (bInside || !bFar) && !abFarDoors[uiCell]) ||
+					((ePart == RP_NearDoors) && !abNearDoors[uiCell]) ||
 					((ePart == RP_Landing) && (uiKind != FK_Banister) && ((z != 0) || !IsIndoorTread(uiKind))) ||
-					((ePart == RP_Flight) && (bInside || !bFar) && !IsIndoorStair(uiKind)) ||
+					((ePart == RP_Flight) && (bInside || !bFar) && !abFarDoors[uiCell] && !IsIndoorStair(uiKind)) ||
 					(((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
-					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar && !bSteps))))
+					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= ROOM_CUT_Z) && !abNearDoors[uiCell] && !abFarDoors[uiCell] && ((bInside && !bBars) || (bNear && !bFar && !bSteps))))
 				{
 					uiKind = FK_Air;
 				}
-				psDest->auiKinds[GetFineIndex(x, y, z)] = uiKind;
+				psDest->auiKinds[uiCell] = uiKind;
 			}
 		}
 	}

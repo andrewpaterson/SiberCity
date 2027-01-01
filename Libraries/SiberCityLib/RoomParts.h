@@ -23,15 +23,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "FinePattern.h"
 
 
+#define ROOM_CUT_Z		(FLOOR_SURFACE_Z + 3)	//The lowest fine cells of a wall that are cut off: what's under them is left.
+
+
 //How a game cell of a room is drawn, when its picture isn't drawn whole.
 enum ERoomPart
 {
 	RP_Front,		//Its walls on the sides nearest whoever's looking, which go over what stands in it.
-	RP_Cut,			//All of it with those, and its inside walls, cut off low, as it is where nothing over it is shown.
+	RP_Cut,			//All of it with those, and its inside walls, cut off low, as it is where nothing over it is shown.  Its doors aren't.
 	RP_CutFront,
-	RP_Far,			//Only its outside walls on the far sides: what's shown of the level over one that's looked down into,
+	RP_Far,			//Only its outside walls on the far sides, and its doors there: what's shown of the level over one that's looked down into,
 	RP_Flight,		//with the rest of its flight of stairs, if it has some of one,
 	RP_Landing,		//and the flight's last step, that's in the storey over it.
+	RP_NearDoors,	//Only its doors on the sides nearest whoever's looking, with their frames, which go over what stands under them.
 
 	RP_Max,
 };

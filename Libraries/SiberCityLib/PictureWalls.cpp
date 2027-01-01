@@ -91,7 +91,7 @@ bool CPictureWalls::HasFarFan(size uiPicture, ECitySide* peSide, bool* pbUpper, 
 	int32			iCells;
 	int32			i;
 
-	if (mpcStore->IsProp(uiPicture) || (mpcStore->IsPart(uiPicture) && (mpcStore->GetMade(uiPicture)->uiPart != RP_Cut) && !IsFarPart((ERoomPart)mpcStore->GetMade(uiPicture)->uiPart)))
+	if (mpcStore->IsProp(uiPicture) || (mpcStore->IsPart(uiPicture) && (mpcStore->GetMade(uiPicture)->uiPart != RP_Cut) && ((mpcStore->GetMade(uiPicture)->uiPart == RP_NearDoors) || !IsFarPart((ERoomPart)mpcStore->GetMade(uiPicture)->uiPart))))
 	{
 		return false;
 	}
