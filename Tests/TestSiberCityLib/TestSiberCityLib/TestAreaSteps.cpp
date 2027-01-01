@@ -227,6 +227,41 @@ static int32 CountInTheAir(CCity* pcCity, Ptr<CCityArea> pArea, int32* piCut)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A storey more is one more for every building, and never two, as long as what's in the middle stays on the same one.  What's under a line
+// is a storey high, and goes with the line.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountPassedOver(CCity* pcCity, Ptr<CCityArea> pArea, CAreaSteps* pcSteps, SInt32Vec2 sMiddle, int32 iStorey)
+{
+	CArrayTemplate<int32>	aiBefore;
+	SCityLot*				psLot;
+	size					ui;
+	int32					iLevels;
+	int32					iShown;
+	int32					iMore;
+	int32					iWrong;
+
+	InitFilled<int32>(&aiBefore, pcCity->GetRecords()->NumLots(), 0);
+	iWrong = 0;
+	for (iLevels = 1; iLevels < CITY_AREA_ALL_LEVELS; iLevels += LEVELS_IN_STOREY)
+	{
+		pArea->Choose(sMiddle, iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND, iStorey);
+		for (ui = 0; ui < aiBefore.NumElements(); ui++)
+		{
+			psLot = pcCity->GetRecords()->GetLot(ui);
+			iShown = pArea->GetLevelsAt(psLot->uiX, psLot->uiY);
+			iMore = iShown - *aiBefore.Get(ui);
+			iWrong += ((psLot->uiStoreys > 0) && (pcSteps->GetIndex(psLot->uiX, psLot->uiY) == ui) && (iLevels > 1) && (iMore != LEVELS_IN_STOREY) && ((iMore != 0) || (iShown != 1))) ? 1 : 0;
+			*aiBefore.Get(ui) = iShown;
+		}
+	}
+	aiBefore.Kill();
+	return iWrong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Middles all over a whole city, which has a railway and a motorway, at heights from the ground floor up.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -246,6 +281,7 @@ static void TestAreaStepsCity(void)
 	int32			iWhole;
 	int32			iGone;
 	int32			iCut;
+	int32			iPassedOver;
 
 	cCity.Init();
 	MakeCity(&cCity, 1);
@@ -266,6 +302,7 @@ static void TestAreaStepsCity(void)
 	iWhole = 0;
 	iGone = 0;
 	iCut = 0;
+	iPassedOver = 0;
 	for (sMiddle.y = 5; sMiddle.y < cCity.GetGrid()->GetDepth(); sMiddle.y += TEST_STEPS_APART)
 	{
 		for (sMiddle.x = 3; sMiddle.x < cCity.GetGrid()->GetWidth(); sMiddle.x += TEST_STEPS_APART)
@@ -278,6 +315,7 @@ static void TestAreaStepsCity(void)
 			pArea->Show(sMiddle, iLevels);
 			iWrongLines += CountWrongLines(&cCity, pArea, &iWhole, &iGone);
 			iInTheAir += (iMiddles % 8 == 0) ? CountInTheAir(&cCity, pArea, &iCut) : 0;
+			iPassedOver += (iMiddles % 32 == 0) ? CountPassedOver(&cCity, pArea, &cSteps, sMiddle, iMiddles / 32 % 4) : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iMiddles), " middles: lines whole ", IntToString(iWhole), " times and gone ", IntToString(iGone), ", ", IntToString(iCut), " things over their walls", NULL);
@@ -285,6 +323,7 @@ static void TestAreaStepsCity(void)
 	AssertInt(0, iWrongLines);
 	AssertInt(0, iWrongCrossings);
 	AssertInt(0, iInTheAir);
+	AssertInt(0, iPassedOver);
 	AssertTrue(iWhole > 50);
 	AssertTrue(iGone > 50);
 	AssertTrue(iCut > 0);

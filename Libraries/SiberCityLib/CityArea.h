@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_AREA_ALL_LEVELS	41		//The tallest building's storeys and its roof.
 #define CITY_AREA_OWN_GROUND	-1		//The levels are counted from the ground in the middle.
+#define CITY_AREA_TOP_STOREY	-1		//What's in the middle is on the highest storey that's shown.
 
 
 //One picture that's on an area.
@@ -56,7 +57,8 @@ struct SAreaPicture
 //The ground isn't all as high, and the city's cut off at one height: so many levels over one place's ground.  Each column is cut
 //at whichever of its own storeys is nearest that, so that a storey's never cut through, and its ground floor's always shown.
 //
-//With SetSteps it goes down in steps instead, from the back to the front (CAreaSteps).
+//With SetSteps it goes down in steps instead, from the back to the front (CAreaSteps).  They're from what's in the middle on one storey,
+//whichever that is: if it stays the same when a storey more's shown, then every building has one more, and none has two.
 class CCityArea : public CObject
 {
 CONSTRUCTABLE(CCityArea);
@@ -74,6 +76,7 @@ protected:
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen,
 	int32				miGround;		//and the height of the ground that they're over, in fine cells.
+	int32				miStorey;		//The one that what's in the middle is on.
 	CAreaSteps			mcSteps;		//Empty if it's all cut off at the one height.
 
 public:
@@ -85,8 +88,8 @@ public:
 	bool			Load(CObjectReader* pcFile) override;
 
 	void			SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms);
-	void			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
-	void			Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround);
+	void			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND, int32 iStorey = CITY_AREA_TOP_STOREY);
+	void			Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround, int32 iStorey = CITY_AREA_TOP_STOREY);
 	void			Draw(CAreaOver* pcOver = NULL);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;

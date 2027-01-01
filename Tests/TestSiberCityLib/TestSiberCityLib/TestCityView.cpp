@@ -116,6 +116,64 @@ static void TestCityViewStoreys(CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the steps are from stays on its storey whatever's chosen by hand, and comes down to the ground as the view's moved.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityViewMiddle(CCityGrid* pcGrid)
+{
+	CCityView	cView;
+	int32		i;
+
+	cView.Init(SInt32Vec2(40, 40), 1);
+	for (i = 0; i < 4; i++)
+	{
+		cView.ChooseLevels(cView.GetLevels() + 1, false);
+		AssertInt(0, cView.GetMiddleStorey());
+	}
+	cView.ShowStorey(3);
+	AssertInt(3, cView.GetMiddleStorey());
+	cView.ChooseLevels(cView.GetLevels() + 1, false);
+	AssertInt(9, cView.GetLevels());
+	AssertInt(3, cView.GetMiddleStorey());
+
+	//Five game cells are a storey, however few at a time.
+	cView.MoveBy(1, 1);
+	cView.MoveBy(1, 1);
+	AssertInt(3, cView.GetMiddleStorey());
+	cView.MoveBy(1, 1);
+	AssertInt(2, cView.GetMiddleStorey());
+	cView.MoveBy(-30, -30);
+	AssertInt(0, cView.GetMiddleStorey());
+
+	//Once there's only a ground floor what's behind comes down too, but not behind someone who's followed.
+	cView.ShowStorey(-1);
+	cView.ShowStorey(2);
+	cView.ChooseLevels(1, false);
+	cView.SetDrawn(pcGrid);
+	cView.ChooseLevels(0, true);
+	AssertInt(2, cView.GetMiddleStorey());
+	AssertFalse(cView.IsMoved());
+	cView.ChooseLevels(0, false);
+	AssertInt(1, cView.GetMiddleStorey());
+	AssertInt(1, cView.GetLevels());
+	AssertTrue(cView.IsMoved());
+	cView.ChooseLevels(0, false);
+	cView.ChooseLevels(0, false);
+	AssertInt(0, cView.GetMiddleStorey());
+
+	//Whoever's followed is gone back to.
+	cView.ShowStorey(4);
+	cView.MoveBy(50, 50);
+	AssertInt(0, cView.GetMiddleStorey());
+	cView.ShowStorey(4);
+	AssertInt(4, cView.GetMiddleStorey());
+	cView.ShowStorey(-1);
+	AssertInt(0, cView.GetMiddleStorey());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // It's only to be drawn again if it isn't there already, and never further out than the city's edge.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -156,7 +214,7 @@ static void TestCityViewMoves(CCityGrid* pcGrid)
 static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
 {
 	pcView->SetDrawn(pcGrid);
-	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset(), pcView->GetGround());
+	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset(), pcView->GetGround(), pcView->GetMiddleStorey());
 }
 
 
@@ -434,6 +492,7 @@ void TestCityView(void)
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), NULL);
 
 	TestCityViewStoreys(cCity.GetGrid());
+	TestCityViewMiddle(cCity.GetGrid());
 	TestCityViewMoves(cCity.GetGrid());
 	TestCityViewPeople(&cCity, &cStore);
 	TestCityClock(&cCity);

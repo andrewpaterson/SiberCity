@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.
+#define CITY_VIEW_STOREY	5		//Game cells down the screen, as x + y, that a storey's as high as.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -42,6 +43,8 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 	miGround = CITY_AREA_OWN_GROUND;
 	miStorey = -1;
 	miLevelsOutside = iLevels;
+	miMiddleStorey = 0;
+	miMovedFor = 0;
 	mbMoved = false;
 }
 
@@ -55,6 +58,7 @@ SInt32Vec2 CCityView::GetOffset(void) const { return SInt32Vec2(msOffset.x + msP
 int32 CCityView::GetLevels(void) const { return miLevels; }
 int32 CCityView::GetGround(void) const { return miGround; }
 int32 CCityView::GetStorey(void) const { return miStorey; }
+int32 CCityView::GetMiddleStorey(void) const { return miMiddleStorey; }
 bool CCityView::IsMoved(void) const { return mbMoved; }
 
 
@@ -81,11 +85,15 @@ void CCityView::SetMoved(void) { mbMoved = true; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's to be drawn there, if it isn't already, with its levels over the ground there.
+// It's to be drawn there, if it isn't already, with its levels over the ground there.  A storey that was gone to comes down by one for
+// each that it's moved by, so whoever moves down a building to its ground has as much of it shown all the way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
 {
+	miMovedFor += abs(sMiddle.x - msMiddle.x) + abs(sMiddle.y - msMiddle.y);
+	miMiddleStorey = Greater(0, miMiddleStorey - miMovedFor / CITY_VIEW_STOREY);
+	miMovedFor %= CITY_VIEW_STOREY;
 	Put(sMiddle, sOffset, SInt32Vec2(0, 0));
 	SetGround(CITY_AREA_OWN_GROUND);
 }
@@ -147,12 +155,18 @@ void CCityView::SetGround(int32 iGround)
 //////////////////////////////////////////////////////////////////////////
 //
 // By hand, a storey at a time and always looked down into.  They're then kept, unless someone who's followed (bFollows) goes in,
-// up, down or out.
+// up, down or out.  Once there's only the ground floor of what's in the middle, fewer is a storey fewer of what's behind it, until the
+// ground that's in the middle has its ground floor too.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 {
 	miStorey = bFollows ? miStorey : -1;
+	if (!bFollows && (iLevels < miLevels) && (miLevels == 1) && (miMiddleStorey > 0))
+	{
+		miMiddleStorey--;
+		mbMoved = true;
+	}
 	if (iLevels % LEVELS_IN_STOREY == 0)
 	{
 		iLevels += (iLevels > miLevels) ? 1 : -1;
@@ -174,6 +188,14 @@ void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 		miLevelsOutside = (miStorey < 0) ? miLevels : miLevelsOutside;
 		SetLevels((iStorey < 0) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
 		miStorey = iStorey;
+		miMiddleStorey = 0;
+		miMovedFor = 0;
+	}
+	if ((iStorey >= 0) && (iStorey != miMiddleStorey))
+	{
+		miMiddleStorey = iStorey;
+		miMovedFor = 0;
+		mbMoved = true;
 	}
 	SetGround((iStorey < 0) ? CITY_AREA_OWN_GROUND : iGround);
 }

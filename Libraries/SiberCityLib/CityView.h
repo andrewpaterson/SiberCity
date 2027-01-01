@@ -35,6 +35,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //The ground in the middle is always the city's, but for a point that's gone to: one that's high up by the edge is in the middle
 //with what's past the city beneath it, until the view's moved.
+//
+//Each building has a storey fewer shown the further in front it is (CAreaSteps), from what's in the middle on one storey: the ground
+//there, or the storey of whoever or whatever was last gone to.  That's the same however many levels are then chosen by hand, so that each
+//storey more or fewer is one for every building, and none is ever passed over.  As the view's moved away by hand it comes down to the ground.
 class CCityView
 {
 protected:
@@ -45,6 +49,8 @@ protected:
 	int32		miGround;			//The height of the ground they're over, or CITY_AREA_OWN_GROUND.
 	int32		miStorey;			//The one that's shown for someone or somewhere indoors, or -1.
 	int32		miLevelsOutside;	//How many are shown once it isn't.
+	int32		miMiddleStorey;		//What's in the middle is on it,
+	int32		miMovedFor;			//and how far the view's been moved by hand since it last came down one, in game cells.
 	bool		mbMoved;			//And the area isn't drawn there yet.
 
 public:
@@ -68,6 +74,7 @@ public:
 	int32		GetLevels(void) const;
 	int32		GetGround(void) const;
 	int32		GetStorey(void) const;
+	int32		GetMiddleStorey(void) const;
 	bool		IsMoved(void) const;
 
 protected:
