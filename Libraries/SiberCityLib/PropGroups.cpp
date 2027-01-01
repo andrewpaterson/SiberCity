@@ -532,6 +532,19 @@ void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's a shack's roof over that storey, that another's isn't to stick out over.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::HasShackRoof(SInt32Vec2 sCell, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+
+	return mpcGrid->IsInside(sCell.x, sCell.y) && mpcBuildings->GetFeatures(sCell.x, sCell.y, (iStorey + 1) * LEVELS_IN_STOREY, &sFeatures) && (sFeatures.uiPart == BP_Roof) && IsShackRoofThing(sFeatures.uiThing);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What sticks out past its walls and its corners there, and whatever's on the roof, or PR_Max.  That stands on the
 // upper of the two steps in a game cell, with its back up the slope.
 //
@@ -539,6 +552,7 @@ void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
 void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
 {
 	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
 	ECitySide			eFalls;
 	uint16				uiEaves;
 	int32				iCeiling;
@@ -577,8 +591,12 @@ void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
 			uiEaves = (uint16)((eFalls == GetSideAfter(iSide)) ? PR_ShackEavesLeft : PR_ShackEavesRight);
 			iFoot = iLow - 1;
 		}
-		mcPlacer.PutPastWall(sCell.x, sCell.y, (ECitySide)iSide, iFoot, uiEaves);
-		if ((sFeatures.uiWalls & (1 << GetSideAfter(iSide))) != 0)
+		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+		if (!HasShackRoof(sBeside, iStorey))
+		{
+			mcPlacer.PutPastWall(sCell.x, sCell.y, (ECitySide)iSide, iFoot, uiEaves);
+		}
+		if (((sFeatures.uiWalls & (1 << GetSideAfter(iSide))) != 0) && !HasShackRoof(GetBeside(sBeside.x, sBeside.y, GetSideAfter(iSide)), iStorey))
 		{
 			//Its sheets go the way that the roof's do, from the edge that it falls to or from.
 			iFoot = ((iSide == eFalls) || (GetSideAfter(iSide) == eFalls)) ? iLow : iHigh;

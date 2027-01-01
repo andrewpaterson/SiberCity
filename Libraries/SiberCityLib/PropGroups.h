@@ -106,6 +106,7 @@ public:
 
 protected:
 	void			FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey);
+	bool			HasShackRoof(SInt32Vec2 sCell, int32 iStorey);
 	void			FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn);
 	void			HangShackLamps(CArrayTemplate<SInt32Vec2>* pasTops, int32 iStorey);
 	bool			IsBesideShack(SLayoutLot* psLot, SInt32Vec2 sCell, int32 iStorey);
