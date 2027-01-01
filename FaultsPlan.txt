@@ -1,6 +1,6 @@
-Status: finished 2027-01-01 — all 72 items are built; 36, the street lights, has a model until PixelLab paints it
-Next: nothing here; the paintings are on PixelLabList.txt, and what the questions at the end bring
-Waiting on the user: six choices and a go for three small builds, at the end; the other questions are settled there
+Status: all 72 items are built (36 has a model until PixelLab paints it); the user's answers of 2027-01-01 are being built
+Next: the nine answers at the end, under "The user's answers of 2027-01-01"
+Waiting on the user: nothing
 All 164 suites have passed on Linux: 159 in one run of everything landed, and the other five once their tests were mended. Nothing has been built or run on Windows
 
 # SiberCity: faults and missing features (72 items)
@@ -195,18 +195,16 @@ On SiberCity/PixelLabList.txt since 2026-12-31, all on the user's word: the weld
 ## Questions for the user
 Gone through 2027-01-01 at the user's asking: 14 were settled by what was done meanwhile, 3 have an answer that's plain but needs building, and 6 are the user's to choose (two of the 24 were one question).
 
-### Still the user's to choose
-- 42, fire escapes: nothing in the game sets a building on fire.  Shall there be fires, with people leaving by these, and a fire engine?  Meanwhile they're for a shorter way out and for when the stairs are blocked.
-- 72, rooms: very big rooms are nearly empty (squats, turbine halls, baths, clinics' waiting rooms, changing rooms), as there's a most of each thing however big the room is.  Shall I fill them by their size, or are they meant to look bare?  Meanwhile they're as they were.  I'd fill waiting rooms, changing rooms and baths by their size and leave squats bare.
-- 72, rooms: a big prison cell has one bunk in it.  Shall it have more, and more prisoners, or shall such cells be divided?  Meanwhile it's as it was.  I'd put in more bunks, as that leaves the prison's plan alone.
-- 33 and 60, roof gardens (one question, asked twice): nobody tends them.  Shall a roof with a garden have a door from the stairs, as a roof with a shack has, and those who live there tend it?  Meanwhile: no.  I'd say yes.
-- 22 Should the wind change from day to day? Meanwhile: it doesn't, so the status line nearly always says about 18 km/h from the west.  I'd say yes, a little, or the line says nothing.
-- 46 Should the table game and the pinball machine play as well? Meanwhile: they stand still.
-
-### Plain answers that need building, once the user says go
-- 41, fire escapes: about 1 in 3 of those with a flight come down in a yard that's walled in, so nobody can use them.  A gate in such a yard's fence: the user asked for stairs that people use.
-- 72, rooms: in an open-plan home the kitchen's island stands anywhere in the room.  It should stand along the kitchen's counter with a walkway between, which is what 72 asked of every prop.
-- 35 A building site's floodlights are lit and light nothing, which is the fault 35 was about.  They should light the ground the way they point.
+### The user's answers of 2027-01-01, to build (go given: "Build everything")
+- 42 No fires.  The escapes stay a shorter way out and a way round blocked stairs.  Nothing to build.
+- 72 Very big rooms: the planner makes rooms smaller, by dividing them; the furnishing stays.
+- 72 Big prison cells: both.  Most are divided into small cells, and a few stay as shared cells with several bunks and as many prisoners.
+- 33 and 60 A roof with a garden gets a door from the stairs, as a roof with a shack has, and those who live there and garden tend it.
+- 22 The wind changes from day to day, a little (about 8 to 30 km/h, mostly westerly), and through the day too: it rises in the afternoon and drops at night.
+- 46 The table game and the pinball machine both play.
+- 41 A gate in the fence of a walled-in yard that a fire escape comes down in.
+- 72 The kitchen's island stands along the kitchen's counter with a walkway between.
+- 35 A building site's floodlights light the ground the way they point.
 
 ### Settled by what was done meanwhile
 - 69 A new city's first day stays: the user asked for it, and it takes under a minute and a half with Escape to skip it.
