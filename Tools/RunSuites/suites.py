@@ -5,7 +5,8 @@
   suites.py BUILD --all        every suite there is
   suites.py BUILD ... --jobs N so many at once (6 if it isn't given)
 
-BUILD is a build folder of TestSiberCityLib's on Linux.  The program is copied first, so BUILD can be built again meanwhile.
+BUILD is a build folder of TestSiberCityLib's on Linux, or windows.py's folder, whose suites run under Wine.  The program is copied first, so BUILD
+can be built again meanwhile.
 What each suite wrote is BUILD/Suites/SUITE.txt.  It ends with 1 if a suite failed.
 """
 
@@ -55,11 +56,14 @@ def run(program, tests, folder, suite):
     with open(written, "wb") as file:
         # BASELIB_BREAK: a check that fails is written down, and doesn't stop the suite.
         try:
-            code = subprocess.run([program, suite], cwd=place, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT,
-                                  env=dict(os.environ, BASELIB_BREAK="0"), timeout=TIME_MOST).returncode
+            code = subprocess.run((["wine"] if program.endswith(".exe") else []) + [program, suite], cwd=place, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT,
+                                  env=dict(os.environ, BASELIB_BREAK="0", WINEDEBUG="-all"), timeout=TIME_MOST).returncode
         except subprocess.TimeoutExpired:
             code = "took too long"
     seconds = time.monotonic() - start
+    log = os.path.join(place, "Log.txt")
+    if program.endswith(".exe") and os.path.exists(log):
+        shutil.copyfile(log, written)       # Nothing's written to the console on Windows.
     with open(written, encoding="latin-1") as file:
         text = file.read()
     passed = re.findall(r"Total Passed: (\d+)", text)
@@ -85,12 +89,14 @@ def main():
     if options.jobs < 1:
         parser.error("--jobs has to be 1 or more")
     built = os.path.join(options.build, NAME)
+    if not os.path.exists(built) and os.path.exists(built + ".exe"):
+        built += ".exe"
     if not os.access(built, os.X_OK):
         parser.error(f"{built} isn't built")
 
     folder = os.path.join(os.path.abspath(options.build), "Suites")
     tests = make_folder(folder)
-    program = os.path.join(folder, NAME)
+    program = os.path.join(folder, os.path.basename(built))
     if os.path.exists(program):
         os.unlink(program)
     shutil.copy2(built, program)
