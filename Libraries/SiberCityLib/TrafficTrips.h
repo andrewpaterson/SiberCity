@@ -40,7 +40,7 @@ enum ETripState
 {
 	TS_None,			//Nothing's driven.
 	TS_ComingOut,
-	TS_OnRoad,
+	TS_OnRoad,			//Or beyond the end of one, before it comes in.
 	TS_GoingIn,
 	TS_There,			//It's stopped, until whoever sent it says that it's done.
 	TS_Standing,		//The same, but in the road, and the others go round it until it's sent somewhere else.
@@ -109,6 +109,7 @@ public:
 protected:
 	uint16			SetOffInRoad(uint8 uiColour, uint16 uiFrom, uint16 uiTo, uint16 uiDriver);
 	SCityVehicle*	FindStanding(uint16 uiPlace);
+	bool			IsGoingOut(SCityTrip* psTrip);
 	size			FindUnused(void);
 	void			StandAside(SCityVehicle* psVehicle, SDriveEnd* psEnd);
 	void			MakeReady(SCityVehicle* psVehicle, uint8 uiKind, uint8 uiColour, uint16 uiDriver);

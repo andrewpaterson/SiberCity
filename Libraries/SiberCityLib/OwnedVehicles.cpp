@@ -537,6 +537,14 @@ bool COwnedVehicles::IsTaxi(const SOwnedVehicle* psVehicle) { return (psVehicle-
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of the city, or on its way from there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::IsOutside(const SOwnedVehicle* psVehicle) { return GetPlace(psVehicle->uiPlace)->uiKeptFor == PARKING_OUTSIDE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All that one household has is the other's from now on.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -605,7 +613,7 @@ SOwnedVehicle* COwnedVehicles::FindAt(SInt32Vec2 sCell)
 	{
 		psPlace = GetPlace(masVehicles.Get(ui)->uiPlace);
 		sTail = GetTailCell(psPlace);
-		if (!IsDriven(ui) && (((psPlace->uiX == sCell.x) && (psPlace->uiY == sCell.y)) || ((sTail.x == sCell.x) && (sTail.y == sCell.y))))
+		if (!IsDriven(ui) && !IsOutside(masVehicles.Get(ui)) && (((psPlace->uiX == sCell.x) && (psPlace->uiY == sCell.y)) || ((sTail.x == sCell.x) && (sTail.y == sCell.y))))
 		{
 			return masVehicles.Get(ui);
 		}

@@ -137,7 +137,7 @@ void CDriveGround::TakePlaces(void)
 	for (ui = 0; ui < mpcWays->GetCity()->GetGrid()->GetParking()->NumElements(); ui++)
 	{
 		psPlace = mpcWays->GetCity()->GetGrid()->GetParking()->Get(ui);
-		if (psPlace->uiKeptFor == PARKING_IN_ROAD)
+		if ((psPlace->uiKeptFor == PARKING_IN_ROAD) || (psPlace->uiKeptFor == PARKING_OUTSIDE))
 		{
 			continue;
 		}

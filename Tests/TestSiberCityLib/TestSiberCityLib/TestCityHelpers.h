@@ -93,6 +93,7 @@ bool	DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond);
 int32	CountTouching(CCityTraffic* pcTraffic);
 SInt32Vec2	FindBusyPlace(CCityTraffic* pcTraffic);
 bool	IsPlaceInRoad(CCity* pcCity, uint16 uiPlace);
+bool	IsPlaceOutside(CCity* pcCity, uint16 uiPlace);
 
 
 //////////////////////////////////////////////////////////////////////////

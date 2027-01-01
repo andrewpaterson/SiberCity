@@ -77,7 +77,12 @@ void CDriveFeet::Make(void)
 	{
 		sFoot.sCell.Init(0, 0);
 		sFoot.iTurns = 0;
-		if (mpcWays->IsReached(ui) && !(mpcWays->GetEnd(ui)->bKerb ? FindFootAtKerb(ui, &sFoot) : FindFootOfWay(ui, &sFoot)))
+		if (mpcWays->GetEnd(ui)->bOutside)
+		{
+			sFoot.sCell.Init(mpcWays->GetCity()->GetGrid()->GetParking()->Get(ui)->uiX, mpcWays->GetCity()->GetGrid()->GetParking()->Get(ui)->uiY);		//Nobody walks there.
+			sFoot.iTurns = 1;
+		}
+		else if (mpcWays->IsReached(ui) && !(mpcWays->GetEnd(ui)->bKerb ? FindFootAtKerb(ui, &sFoot) : FindFootOfWay(ui, &sFoot)))
 		{
 			mpcWays->GetEnd(ui)->uiLane = CITY_NONE;
 		}

@@ -180,10 +180,60 @@ static void AddPlacesInRoads(CCityLayout* pcLayout, CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where the cars of those who live elsewhere are while they aren't here: where the roads go out of the city, pointing that way.  The more places there are to
+// park the more of them there are, and they're shared out among the roads, the wide ones first and last.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddPlacesOutside(CCityLayout* pcLayout, CCityGrid* pcGrid)
+{
+	CArrayTemplate<SParkingPlace>	asEnds;
+	SParkingPlace					sPlace;
+	size							uiPlaces;
+	size							ui;
+	int32							iSide;
+	int32							iMost;
+	int32							iWide;
+	int32							i;
+
+	asEnds.Init();
+	memset(&sPlace, 0, sizeof(SParkingPlace));
+	sPlace.uiKeptFor = PARKING_OUTSIDE;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sPlace.uiFacing = (uint8)iSide;
+		iMost = IsAlongX(iSide) ? pcGrid->GetDepth() : pcGrid->GetWidth();
+		iWide = 0;
+		for (i = 0; i < iMost; i++)
+		{
+			sPlace.uiX = (uint16)(IsAlongX(iSide) ? ((GetSideStep((ECitySide)iSide).x > 0) ? pcGrid->GetWidth() - 1 : 0) : i);
+			sPlace.uiY = (uint16)(IsAlongX(iSide) ? i : ((GetSideStep((ECitySide)iSide).y > 0) ? pcGrid->GetDepth() - 1 : 0));
+			iWide = (pcLayout->GetGround(sPlace.uiX, sPlace.uiY) <= CG_Street) ? iWide + 1 : 0;
+			if (iWide % OUTSIDE_WIDE == OUTSIDE_WIDE / 2)
+			{
+				asEnds.Add(&sPlace);
+			}
+		}
+	}
+
+	uiPlaces = 0;
+	for (ui = 0; ui < pcGrid->GetParking()->NumElements(); ui++)
+	{
+		uiPlaces += (pcGrid->GetParking()->Get(ui)->uiKeptFor == PARKING_FOR_ANY) ? 1 : 0;
+	}
+	for (ui = 0; (ui < uiPlaces / OUTSIDE_EVERY) && !asEnds.IsEmpty(); ui++)
+	{
+		pcGrid->GetParking()->Add(asEnds.Get(ui % asEnds.NumElements()));
+	}
+	asEnds.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
 // they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, a car
 // dealer's that only what's for sale does, and some that only whoever's called to help does.  Where
-// one's held for scooters there's room for two of them, and pasBays has those on the pavements.  Those in the roads come after all the others.
+// one's held for scooters there's room for two of them, and pasBays has those on the pavements.  Those outside come after them, and then those in the roads.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<SParkingPlace>* pasBays)
@@ -234,6 +284,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<
 	{
 		pcGrid->GetParking()->Add(pasBays->Get(ui));
 	}
+	AddPlacesOutside(pcLayout, pcGrid);
 	AddPlacesInRoads(pcLayout, pcGrid);
 }
 

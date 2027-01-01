@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_ROUND			TRAFFIC_CELL		//How far from a corner it begins to turn,
 #define DRIVE_ROUND_LESS	(TRAFFIC_CELL / 2)	//and where there's something this far inside it.
 #define DRIVE_INSIDE		(TRAFFIC_CELL * 3 / 4)
+#define DRIVE_OUT_BY		(9 * TRAFFIC_CELL)	//Farther than where any lane of a road goes out of the city is from a place that's outside it there.
 #define DRIVE_BACK_MOST		10					//Game cells that something backs in from the road, at most.
 #define DRIVE_TICKS_OFF		20					//Ticks for each game cell off the road,
 #define DRIVE_TICKS_BAY		80					//and to come out or go in.
@@ -110,7 +111,16 @@ void CDriveWays::Make(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPath
 	{
 		memset(&sEnd, 0, sizeof(SDriveEnd));
 		psPlace = pasPlaces->Get(ui);
-		bFound = (psPlace->uiKeptFor == PARKING_IN_ROAD) ? FindInRoad(psPlace, &sEnd) : (FindKerbLane(psPlace, &sEnd) || FindWays(ui, &sEnd));
+		if (psPlace->uiKeptFor == PARKING_OUTSIDE)
+		{
+			bFound = FindOutside(psPlace, &sEnd);
+		}
+		else
+		{
+			bFound = (psPlace->uiKeptFor == PARKING_IN_ROAD) ? FindInRoad(psPlace, &sEnd) : (FindKerbLane(psPlace, &sEnd) || FindWays(ui, &sEnd));
+			sEnd.uiFromLane = sEnd.uiLane;
+			sEnd.iFromAlong = sEnd.iAlong;
+		}
 		if (!bFound)
 		{
 			sEnd.uiLane = CITY_NONE;
@@ -134,7 +144,7 @@ void CDriveWays::AddEnd(SDriveEnd* psEnd)
 	uiPlace = (uint16)masEnds.NumElements();
 	masEnds.Add(psEnd);
 	uiNext = CITY_NONE;
-	if ((psEnd->uiLane != CITY_NONE) && !psEnd->bInRoad)
+	if ((psEnd->uiLane != CITY_NONE) && !psEnd->bInRoad && !psEnd->bOutside)
 	{
 		uiNext = *mauiFirstOf.Get(psEnd->uiLane);
 		*mauiFirstOf.Get(psEnd->uiLane) = uiPlace;
@@ -248,6 +258,70 @@ bool CDriveWays::FindInRoad(SParkingPlace* psPlace, SDriveEnd* psEnd)
 	}
 	psEnd->bInRoad = true;
 	return (psEnd->iAside >= DRIVE_STAND_ASIDE) && (psEnd->iAlong >= DRIVE_STAND_FROM) && IsKerbFree(psEnd->uiLane, psEnd->iAlong - DRIVE_STAND_AFTER, psEnd->iAlong + DRIVE_STAND_BEFORE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which lane is the nearer to somewhere, of the one there is already and another.
+//
+//////////////////////////////////////////////////////////////////////////
+static void KeepNearer(SInt32Vec2 sEnd, SInt32Vec2 sMiddle, uint16 uiLane, uint16* puiBest, int32* piBest)
+{
+	int32	iFar;
+
+	iFar = abs(sEnd.x - sMiddle.x) + abs(sEnd.y - sMiddle.y);
+	if (iFar < *piBest)
+	{
+		*piBest = iFar;
+		*puiBest = uiLane;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lanes by the pavement that go out of the city and come into it where a place outside is.  False if there aren't both.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDriveWays::FindOutside(SParkingPlace* psPlace, SDriveEnd* psEnd)
+{
+	STrafficLane*	psLane;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sMiddle;
+	uint16			ui;
+	int32			iOut;
+	int32			iIn;
+
+	psEnd->bOutside = true;
+	psEnd->uiLane = CITY_NONE;
+	psEnd->uiFromLane = CITY_NONE;
+	sMiddle.Init(psPlace->uiX * TRAFFIC_CELL + TRAFFIC_CELL / 2, psPlace->uiY * TRAFFIC_CELL + TRAFFIC_CELL / 2);
+	sStep = GetSideStep((ECitySide)psPlace->uiFacing);
+	iOut = DRIVE_OUT_BY;
+	iIn = DRIVE_OUT_BY;
+	for (ui = 0; ui < mpcTraffic->GetNetwork()->NumLanes(); ui++)
+	{
+		psLane = mpcTraffic->GetNetwork()->GetLane(ui);
+		if ((psLane->uiRoad != TR_Street) || (psLane->uiLane != 0))
+		{
+			continue;
+		}
+		if ((psLane->uiTo == CITY_NONE) && (psLane->uiSide == psPlace->uiFacing))
+		{
+			KeepNearer(SInt32Vec2(psLane->sStart.x + sStep.x * psLane->iLength, psLane->sStart.y + sStep.y * psLane->iLength), sMiddle, ui, &psEnd->uiLane, &iOut);
+		}
+		if ((psLane->uiFrom == CITY_NONE) && (psLane->uiSide == GetOppositeSide(psPlace->uiFacing)))
+		{
+			KeepNearer(SInt32Vec2(psLane->sStart.x, psLane->sStart.y), sMiddle, ui, &psEnd->uiFromLane, &iIn);
+		}
+	}
+	if ((psEnd->uiLane == CITY_NONE) || (psEnd->uiFromLane == CITY_NONE))
+	{
+		return false;
+	}
+	psEnd->iAlong = mpcTraffic->GetNetwork()->GetLane(psEnd->uiLane)->iLength;
+	return true;
 }
 
 

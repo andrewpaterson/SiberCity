@@ -183,7 +183,7 @@ void CFoundingVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mpcVehicles->NumPlaces(); ui++)
 	{
 		uiKind = mpcVehicles->GetPlace(ui)->uiKeptFor;
-		if ((uiKind == PARKING_FOR_ANY) || IsForScooters(uiKind) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || IsKeptForSale(uiKind))
+		if ((uiKind == PARKING_FOR_ANY) || IsForScooters(uiKind) || (uiKind == PARKING_FOR_HELP) || (uiKind == PARKING_IN_ROAD) || (uiKind == PARKING_OUTSIDE) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}

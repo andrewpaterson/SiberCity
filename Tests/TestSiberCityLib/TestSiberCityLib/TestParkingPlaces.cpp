@@ -79,7 +79,7 @@ static void TestPlacesHeld(CCity* pcCity)
 	iHalvesHeld = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		iHalvesHeld += (IsPlaceInRoad(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), pasPlaces->Get(ui))) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other, but on a pavement.
+		iHalvesHeld += (IsPlaceInRoad(pcCity, (uint16)ui) || IsPlaceOutside(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), pasPlaces->Get(ui))) ? 0 : ((pasPlaces->Get(ui)->uiKeptFor == VK_Scooter) ? 1 : 2);		//Two for scooters are held by one of any other, but on a pavement.
 	}
 	AssertInt(iHalvesHeld, iHalves);
 	AssertInt(0, iSeen);
@@ -88,7 +88,7 @@ static void TestPlacesHeld(CCity* pcCity)
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
 		psPlace = pasPlaces->Get(ui);
-		if (IsPlaceInRoad(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), psPlace))
+		if (IsPlaceInRoad(pcCity, (uint16)ui) || IsPlaceOutside(pcCity, (uint16)ui) || IsInScooterBay(pcCity->GetLayout(), psPlace))
 		{
 			continue;
 		}

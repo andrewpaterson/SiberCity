@@ -175,7 +175,15 @@ bool CTrafficTrips::IsStanding(const SCityVehicle* psVehicle) { return (psVehicl
 bool CTrafficTrips::IsComingOut(const SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (GetOf(psVehicle)->uiState == TS_ComingOut); }
 bool CTrafficTrips::IsStandingIn(uint16 uiPlace) { return mcDriveWays.GetEnd(uiPlace)->bInRoad && (FindStanding(uiPlace) != NULL); }
 void CTrafficTrips::End(uint16 uiVehicle) { Get(uiVehicle)->uiState = TS_None; }
-bool CTrafficTrips::IsOnLastLane(SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (GetOf(psVehicle)->auiLanes[GetOf(psVehicle)->uiAt + 1] == CITY_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it stops somewhere along the lane that it's on.  What goes out of the city by the end of its last lane doesn't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTrafficTrips::IsOnLastLane(SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (GetOf(psVehicle)->auiLanes[GetOf(psVehicle)->uiAt + 1] == CITY_NONE) && !mcDriveWays.GetEnd(GetOf(psVehicle)->uiTo)->bOutside; }
+bool CTrafficTrips::IsGoingOut(SCityTrip* psTrip) { return (psTrip->auiLanes[psTrip->uiAt + 1] == CITY_NONE) && mcDriveWays.GetEnd(psTrip->uiTo)->bOutside; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -217,12 +225,21 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 	psVehicle = GetDriven(ui);
 	psEnd = mcDriveWays.GetEnd(uiFrom);
 	memset(psTrip, 0, sizeof(SCityTrip));
-	if (mcDriveWays.GetRoutes()->Find(psEnd->uiLane, psEnd->iAlong, uiTo, psTrip->auiLanes) == INT32_MAX)
+	if (mcDriveWays.GetRoutes()->Find(psEnd->uiFromLane, psEnd->iFromAlong, uiTo, psTrip->auiLanes) == INT32_MAX)
 	{
 		return CITY_NONE;
 	}
 	psTrip->uiFrom = uiFrom;
 	psTrip->uiTo = uiTo;
+	MakeReady(psVehicle, uiKind, uiColour, uiDriver);
+	if (psEnd->bOutside)
+	{
+		psTrip->uiState = TS_OnRoad;
+		psTrip->iWaited = TRIP_AWAY;		//It comes in as soon as there's room.
+		psVehicle->bOffRoad = false;
+		psVehicle->uiNext = psTrip->auiLanes[0];
+		return mpcTraffic->GetIndex(psVehicle);
+	}
 	psTrip->uiState = TS_ComingOut;
 	if (psEnd->bKerb)
 	{
@@ -239,7 +256,6 @@ uint16 CTrafficTrips::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16
 		mcDriveWays.FindWayOut(uiFrom, &psTrip->sWay);
 	}
 
-	MakeReady(psVehicle, uiKind, uiColour, uiDriver);
 	psVehicle->bOffRoad = true;
 	mpcTraffic->SetPlace(psVehicle);
 	return mpcTraffic->GetIndex(psVehicle);
@@ -505,6 +521,11 @@ void CTrafficTrips::Drive(SCityVehicle* psVehicle)
 		ComeOut(psVehicle, psTrip);
 		return;
 	case TS_OnRoad:
+		if ((psVehicle->uiLane == CITY_NONE) && IsGoingOut(psTrip))
+		{
+			StopThere(psVehicle, psTrip);
+			return;
+		}
 		if (psVehicle->uiLane == CITY_NONE)
 		{
 			ComeBackIn(psVehicle, psTrip);
@@ -551,7 +572,7 @@ void CTrafficTrips::Drive(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It left the city by the end of a road, and comes back by the next lane of its route.
+// It left the city by the end of a road, or hasn't come into it yet, and comes in by the next lane of its route.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTrafficTrips::ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip)

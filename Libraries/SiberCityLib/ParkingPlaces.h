@@ -30,6 +30,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CAR_PARK_LANE		2		//Game cells wide.
 #define SCOOTER_BAY_DEEP	4		//Fine cells of a pavement, from its kerb, that scooters stand in.
 #define IN_ROAD_EVERY		4		//Game cells along a road from one PARKING_IN_ROAD to the next.
+#define OUTSIDE_EVERY		16		//Places that anybody may park in for each PARKING_OUTSIDE,
+#define OUTSIDE_WIDE		4		//and how many game cells of a road's width have them in turn.
 
 
 void		FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<SParkingPlace>* pasBays);

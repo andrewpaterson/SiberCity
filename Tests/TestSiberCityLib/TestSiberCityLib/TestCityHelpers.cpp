@@ -491,6 +491,7 @@ static bool IsOutOfPlace(CCityTraffic* pcTraffic, SCityVehicle* psVehicle) { ret
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsPlaceInRoad(CCity* pcCity, uint16 uiPlace) { return pcCity->GetGrid()->GetParking()->Get(uiPlace)->uiKeptFor == PARKING_IN_ROAD; }
+bool IsPlaceOutside(CCity* pcCity, uint16 uiPlace) { return pcCity->GetGrid()->GetParking()->Get(uiPlace)->uiKeptFor == PARKING_OUTSIDE; }
 
 
 //////////////////////////////////////////////////////////////////////////

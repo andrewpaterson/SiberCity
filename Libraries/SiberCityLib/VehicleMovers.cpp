@@ -291,7 +291,7 @@ void CVehicleMovers::FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulat
 	{
 		psVehicle = pcVehicles->Get(ui);
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
-		if (pcVehicles->IsDriven(ui) || !mpcMovers->IsNear(pArea, sMiddle) || !mpcMovers->IsBelowTop(pArea, sMiddle) || pcSimulation->GetTraffic()->GetTrips()->IsStandingIn(psVehicle->uiPlace))
+		if (pcVehicles->IsDriven(ui) || pcVehicles->IsOutside(psVehicle) || !mpcMovers->IsNear(pArea, sMiddle) || !mpcMovers->IsBelowTop(pArea, sMiddle) || pcSimulation->GetTraffic()->GetTrips()->IsStandingIn(psVehicle->uiPlace))
 		{
 			continue;
 		}

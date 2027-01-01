@@ -37,6 +37,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_TRIPS_SETS_OFF		14000	//Whoever sets off by then has the rest of the time to get there.
 #define TEST_TRIPS_PEOPLE		4000
 #define TEST_TRIPS_OTHERS		40		//Vehicles that just drive about.
+#define TEST_OUTSIDE_AT_ONCE	16
+#define TEST_OUTSIDE_APART		7		//Places from one that something parks in to the next,
+#define TEST_OUTSIDE_TICKS		20000
+#define TEST_OUTSIDE_BY			14		//and game cells from a place outside that it's first or last seen.
 #define TEST_BEFORE_PEOPLE		200		//The same, where one comes out before another.
 #define TEST_BEFORE_TICKS		6000	//The one behind has so long to come along,
 #define TEST_BEFORE_APART		1500	//and is so far behind it, which is just enough.
@@ -146,7 +150,7 @@ static void TestWays(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths
 	iSteps = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{
-		if (IsPlaceInRoad(pcCity, (uint16)ui))
+		if (IsPlaceInRoad(pcCity, (uint16)ui) || IsPlaceOutside(pcCity, (uint16)ui))
 		{
 			continue;
 		}
@@ -183,7 +187,7 @@ static void TestWays(CCity* pcCity, CCityTraffic* pcTraffic, CFootPaths* pcPaths
 				}
 				for (uiOther = 0; uiOther < pasPlaces->NumElements(); uiOther++)
 				{
-					if ((uiOther == ui) || IsPlaceInRoad(pcCity, (uint16)uiOther) || (abs(pasPlaces->Get(uiOther)->uiX * TRAFFIC_CELL - sPlace.x) > 3 * TRAFFIC_CELL) || (abs(pasPlaces->Get(uiOther)->uiY * TRAFFIC_CELL - sPlace.y) > 3 * TRAFFIC_CELL))
+					if ((uiOther == ui) || IsPlaceInRoad(pcCity, (uint16)uiOther) || IsPlaceOutside(pcCity, (uint16)uiOther) || (abs(pasPlaces->Get(uiOther)->uiX * TRAFFIC_CELL - sPlace.x) > 3 * TRAFFIC_CELL) || (abs(pasPlaces->Get(uiOther)->uiY * TRAFFIC_CELL - sPlace.y) > 3 * TRAFFIC_CELL))
 					{
 						continue;
 					}
@@ -415,12 +419,12 @@ static void TestRoutes(CCity* pcCity, CCityTraffic* pcTraffic)
 			continue;
 		}
 		iAsked++;
-		if (pcWays->GetRoutes()->Find(pcWays->GetEnd(ui)->uiLane, pcWays->GetEnd(ui)->iAlong, uiTo, auiLanes) == INT32_MAX)
+		if (pcWays->GetRoutes()->Find(pcWays->GetEnd(ui)->uiFromLane, pcWays->GetEnd(ui)->iFromAlong, uiTo, auiLanes) == INT32_MAX)
 		{
 			continue;
 		}
 		iFound++;
-		iWrong += (auiLanes[0] == pcWays->GetEnd(ui)->uiLane) ? 0 : 1;
+		iWrong += (auiLanes[0] == pcWays->GetEnd(ui)->uiFromLane) ? 0 : 1;
 		for (i = 0; auiLanes[i + 1] != CITY_NONE; i++)
 		{
 			iWrong += (pcTraffic->GetNetwork()->GetLane(auiLanes[i + 1])->uiRoad == TR_Street) ? 0 : 1;
@@ -597,7 +601,7 @@ static void TestTrips(CCity* pcCity)
 			psVehicle = pcTraffic->GetVehicle(ui);
 			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < pcOwned->NumOffRoads()); uiPlace++)		//What's in the road is a vehicle of the traffic's.
 			{
-				if (*aiHeld.Get(uiPlace) == 1)
+				if ((*aiHeld.Get(uiPlace) == 1) && !IsPlaceOutside(pcCity, (uint16)uiPlace))
 				{
 					InitParked(&sParked, pcCity, uiPlace);
 					if (GetWalkFar(sParked.sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL)
@@ -628,6 +632,113 @@ static void TestTrips(CCity* pcCity)
 	AssertTrue(iSqueezed <= 45);		//In 22 cities it was from none to 39, with half of them under 10.
 	aiBegan.Kill();
 	aiHeld.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's beyond the edge of the city comes in by the road that it's at, parks, and goes out again by a road.  It's seen only in between.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestOutside(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityTraffic*			pcTraffic;
+	CDriveWays*				pcWays;
+	COwnedVehicles*			pcOwned;
+	SCityVehicle*			psVehicle;
+	SParkingPlace*			psOutside;
+	uint16					auiTrip[TEST_OUTSIDE_AT_ONCE];
+	uint16					auiOutside[TEST_OUTSIDE_AT_ONCE];
+	uint16					auiPlace[TEST_OUTSIDE_AT_ONCE];
+	bool					abIn[TEST_OUTSIDE_AT_ONCE];		//It has been seen in the city.
+	uint16					uiPlace;
+	uint16					uiOutsides;
+	int32					iReached;
+	int32					iNum;
+	int32					iTouching;
+	int32					iThere;
+	int32					iElsewhere;		//Seen first, or last, far from the road that it comes in or goes out by.
+	int32					iWay;
+	int32					iTick;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60, 0, TEST_TRIPS_OTHERS);
+	pcTraffic = pSimulation->GetTraffic();
+	pcWays = pcTraffic->GetTrips()->GetDriveWays();
+	pcOwned = pSimulation->GetBehaviour()->GetVehicles();
+	iReached = 0;
+	uiOutsides = 0;
+	iNum = 0;
+	uiPlace = 0;
+	for (i = 0; i < (int32)pcOwned->NumPlaces(); i++)
+	{
+		if (pcOwned->GetPlace(i)->uiKeptFor != PARKING_OUTSIDE)
+		{
+			continue;
+		}
+		uiOutsides++;
+		iReached += pcWays->IsReached((uint16)i) ? 1 : 0;
+		AssertFalse(pcOwned->IsFreeForKind((uint16)i, VK_Car));
+		for (; (uiPlace < pcOwned->NumOffRoads()) && !pcOwned->IsFreeForKind(uiPlace, VK_Car); uiPlace += TEST_OUTSIDE_APART)
+		{
+		}
+		if (pcWays->IsReached((uint16)i) && (iNum < TEST_OUTSIDE_AT_ONCE) && (uiPlace < pcOwned->NumOffRoads()))
+		{
+			auiOutside[iNum] = (uint16)i;
+			auiPlace[iNum] = uiPlace;
+			uiPlace += TEST_OUTSIDE_APART;
+			iNum++;
+		}
+	}
+	AssertTrue(uiOutsides > 0);
+	AssertInt(uiOutsides, iReached);
+	AssertTrue(iNum > 4);
+
+	iTouching = 0;
+	iElsewhere = 0;
+	for (iWay = 0; iWay < 2; iWay++)
+	{
+		for (i = 0; i < iNum; i++)
+		{
+			auiTrip[i] = pcTraffic->GetTrips()->SetOff(VK_Car, 1, (iWay == 0) ? auiOutside[i] : auiPlace[i], (iWay == 0) ? auiPlace[i] : auiOutside[i]);
+			AssertTrue(auiTrip[i] != CITY_NONE);
+			abIn[i] = false;
+		}
+		iThere = 0;
+		for (iTick = 0; (iTick < TEST_OUTSIDE_TICKS) && (iThere < iNum); iTick++)
+		{
+			pSimulation->Tick();
+			iTouching += CountTouching(pcTraffic);
+			iThere = 0;
+			for (i = 0; i < iNum; i++)
+			{
+				psVehicle = pcTraffic->GetVehicle(auiTrip[i]);
+				psOutside = pcOwned->GetPlace(auiOutside[i]);
+				iThere += pcTraffic->GetTrips()->IsThere(auiTrip[i]) ? 1 : 0;
+				if ((iWay == 0) && !abIn[i] && pcTraffic->IsAbout(psVehicle))
+				{
+					abIn[i] = true;
+					iElsewhere += (abs(psVehicle->sPlace.x / TRAFFIC_CELL - psOutside->uiX) + abs(psVehicle->sPlace.y / TRAFFIC_CELL - psOutside->uiY) > TEST_OUTSIDE_BY) ? 1 : 0;
+				}
+				if ((iWay == 1) && !abIn[i] && pcTraffic->GetTrips()->IsThere(auiTrip[i]))
+				{
+					abIn[i] = true;
+					iElsewhere += (abs(psVehicle->sPlace.x / TRAFFIC_CELL - psOutside->uiX) + abs(psVehicle->sPlace.y / TRAFFIC_CELL - psOutside->uiY) > TEST_OUTSIDE_BY) ? 1 : 0;
+					AssertFalse(pcTraffic->IsAbout(psVehicle));
+				}
+			}
+		}
+		gcLogger.Info2(IntToString(iThere), " of ", IntToString(iNum), (iWay == 0) ? " came in from outside in " : " went out of the city in ", IntToString(iTick), " ticks, of ", IntToString((int32)uiOutsides), " places there, and ", IntToString(iTouching), " times two touched", NULL);
+		AssertInt(iNum, iThere);
+		for (i = 0; i < iNum; i++)
+		{
+			pcTraffic->GetTrips()->End(auiTrip[i]);
+		}
+	}
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iTouching);
 	pSimulation = NULL;
 }
 
@@ -784,7 +895,7 @@ static void TestKerbsFree(CCityTraffic* pcTraffic)
 			for (ui = 0; ui < pcWays->NumEnds(); ui++)
 			{
 				psEnd = pcWays->GetEnd(ui);
-				bFree = bFree && ((psEnd->uiLane != uiLane) || psEnd->bInRoad || (psEnd->iAlong <= iFrom) || (psEnd->iAlong >= iFrom + TRAFFIC_CELL * 3));
+				bFree = bFree && ((psEnd->uiLane != uiLane) || psEnd->bInRoad || psEnd->bOutside || (psEnd->iAlong <= iFrom) || (psEnd->iAlong >= iFrom + TRAFFIC_CELL * 3));
 			}
 			iFree += bFree ? 1 : 0;
 			iTaken += bFree ? 0 : 1;
@@ -826,6 +937,7 @@ void TestDriveWays(void)
 	cTraffic.Kill();
 	cPaths.Kill();
 	TestTrips(&cCity);
+	TestOutside(&cCity);
 	TestComesOutBefore(&cCity);
 	cCity.Kill();
 

@@ -284,7 +284,7 @@ int32 CDriveRoutes::GetTicks(uint16 uiFrom, uint16 uiTo)
 	{
 		return INT32_MAX;
 	}
-	iTicks = Find(mpcWays->GetEnd(uiFrom)->uiLane, mpcWays->GetEnd(uiFrom)->iAlong, uiTo, auiLanes);
+	iTicks = Find(mpcWays->GetEnd(uiFrom)->uiFromLane, mpcWays->GetEnd(uiFrom)->iFromAlong, uiTo, auiLanes);
 	return (iTicks == INT32_MAX) ? INT32_MAX : iTicks + mpcWays->GetEnd(uiFrom)->iTicks + mpcWays->GetEnd(uiTo)->iTicks;
 }
 
@@ -308,7 +308,7 @@ void CDriveRoutes::ReachFrom(uint16 uiFrom)
 	muiFromLane = CITY_NONE;
 	if (mpcWays->IsReached(uiFrom))
 	{
-		ReachFromLane(mpcWays->GetEnd(uiFrom)->uiLane, mpcWays->GetEnd(uiFrom)->iAlong);
+		ReachFromLane(mpcWays->GetEnd(uiFrom)->uiFromLane, mpcWays->GetEnd(uiFrom)->iFromAlong);
 		miFromTicks = mpcWays->GetEnd(uiFrom)->iTicks;
 	}
 }

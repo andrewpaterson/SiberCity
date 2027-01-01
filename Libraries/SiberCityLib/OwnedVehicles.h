@@ -104,6 +104,7 @@ public:
 	SParkingPlace*	GetPlace(size uiPlace);
 	uint16			GetParked(size uiPlace);
 	uint16			GetOwnerOfPlace(uint16 uiPlace);
+	bool			IsOutside(const SOwnedVehicle* psVehicle);
 	int32			GetAway(uint16 uiPlace, SInt32Vec2 sNear);
 
 	bool			IsFree(uint16 uiPlace, uint8 uiFor = PARKING_FOR_ANY);

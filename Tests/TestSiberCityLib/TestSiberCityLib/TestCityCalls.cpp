@@ -616,6 +616,10 @@ static void TestBetween(CCity* pcCity, const uint8* pauiKind, const int32* paiBe
 			cTraffic.GetTrips()->TakeAway(uiRoad);
 			continue;
 		}
+		for (iTick = 0; (iTick < TEST_CALLS_BESIDE_TICKS) && (cTraffic.NumInLane(uiLane) > 1); iTick++)
+		{
+			cTraffic.Tick();		//Or they'd be put on top of a bus.
+		}
 		for (i = 0; i < 3; i++)
 		{
 			auiTo[i] = PickFarPlace(pcCity, pcWays, auiFrom[0], auiFrom[1], (i > 0) ? auiTo[i - 1] : (uint16)BEHAVIOUR_NONE, &uiRandom);
