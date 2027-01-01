@@ -40,7 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_PANE_NEED_LEAST	6		//What's shown for none of it, so that its red's seen.
 
 
-static const char* const	gaszNeeds[CARD_NEEDS] = { "Food", "Sleep", "Toilet", "Wash", "Company", "Fun" };
+static const char* const	gaszNeeds[CARD_NEEDS + CMT_Num] = { "Food", "Sleep", "Toilet", "Wash", "Company", "Fun", "Stamina", "Safety", "Health" };
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -203,7 +203,7 @@ Ptr<CGridContainer> CPersonPane::MakeNeeds(void)
 	sStyle.Init(false, false, PERSON_PANE_NEED_SIZE, mpTheme->GetColour(TC_Text));
 	pNeeds = OTMalloc<CGridContainer>(mpWindow);
 	pNeeds->SetDesiredSize(PREVIEW_WIDTH * PERSON_PANE_TIMES, PERSON_PANE_NEEDS_HEIGHT);
-	for (i = 0; i < CARD_NEEDS; i++)
+	for (i = 0; i < CARD_NEEDS + CMT_Num; i++)
 	{
 		iColumn = i % PERSON_PANE_NEED_COLUMNS;
 		iRow = (i / PERSON_PANE_NEED_COLUMNS) * 2;
@@ -385,9 +385,9 @@ void CPersonPane::ShowNeeds(CPersonCard* pcCard)
 	int32				iMet;
 	size				ui;
 
-	for (ui = 0; ui < CARD_NEEDS; ui++)
+	for (ui = 0; ui < CARD_NEEDS + CMT_Num; ui++)
 	{
-		iMet = pcCard->auiNeeds[ui] * 100 / NEED_MET;
+		iMet = ((ui < CARD_NEEDS) ? pcCard->auiNeeds[ui] : pcCard->auiMeters[ui - CARD_NEEDS]) * 100 / NEED_MET;
 		eColour = (iMet >= PERSON_PANE_NEED_LOW) ? TC_Success : ((iMet >= PERSON_PANE_NEED_BAD) ? TC_Warning : TC_Failure);
 		pBar = mapNeeds.Get(ui);
 		pBar->SetProgress(Greater(iMet, (int32)PERSON_PANE_NEED_LEAST), 100);

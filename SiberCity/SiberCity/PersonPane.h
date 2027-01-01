@@ -37,14 +37,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PERSON_PANE_TIMES			3		//How many times their size someone's shown.
-#define PERSON_PANE_NEEDS_HEIGHT	72		//Of the bars under them.
+#define PERSON_PANE_NEEDS_HEIGHT	108		//Of the bars under them.
 #define PERSON_PANE_HEIGHT			(PERSON_PICTURE_HEIGHT * PERSON_PANE_TIMES + PERSON_PANE_NEEDS_HEIGHT)
 
 
 //Whoever's chosen, or whichever parked vehicle.
 //
-//Someone has a picture of them with a bar for each of their needs under it, full for one that's met and amber and then red as it
-//runs low.  Beside them are a button that follows them and one for what they know and own; what they're doing, why, and what's
+//Someone has a picture of them with a bar for each of their needs under it, and for their stamina, safety and health, full for one
+//that's met and amber and then red as it runs low.  Beside them are a button that follows them and one for what they know and own; what they're doing, why, and what's
 //bothering them; and under that a page each for who they are, their home and their money.  A vehicle has only what it's doing
 //and whose it is.
 //
@@ -63,7 +63,7 @@ protected:
 	Ptr<CCanvas>			mpPicture;
 	Ptr<CAreaCanvasDraw>	mpPictureDraw;
 	Ptr<CImage>				mpImage;			//Drawn on, with its colours in the window's order.
-	CArray<CProgressBar>	mapNeeds;			//CARD_NEEDS of them.
+	CArray<CProgressBar>	mapNeeds;			//CARD_NEEDS of them, and then CMT_Num.
 	Ptr<CButton>			mpFollow;
 	Ptr<CButton>			mpBelongings;
 	Ptr<CLinkText>			mpDoing;

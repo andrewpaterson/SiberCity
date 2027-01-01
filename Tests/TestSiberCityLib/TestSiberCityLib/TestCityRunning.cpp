@@ -24,11 +24,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonCard.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
 
 #define RUNNING_PEOPLE		8000
+#define BREATH_PEOPLE		600
 #define RUNNING_FROM		(6 * 60)
 #define RUNNING_MINUTES		(5 * 60)
 #define RUNNING_MOST		100			//Seconds that anybody's breath lasts for, at the very most.
@@ -133,7 +135,7 @@ static void TestRunning(CCity* pcCity)
 	AssertTrue(sRunning.iLate > 1000);
 	AssertTrue(sRunning.iJogging > 100);
 	AssertTrue(sRunning.iJogs > 5);
-	AssertTrue(sRunning.iRested > 20);
+	AssertTrue(sRunning.iRested > 4);		//Most have slept and eaten, and get there on the breath that they have.
 	AssertTrue(sRunning.iLongest <= RUNNING_MOST * SIMULATION_TICKS_IN_SECOND);
 	AssertInt(0, sRunning.iIndoors);
 	AssertInt(0, sRunning.iPuffed);
@@ -154,6 +156,73 @@ static void TestRunning(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The tired and the hungry can't run for as long as those who've slept and eaten, and the ill can't at all.  Breath comes back while they aren't on their way.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBreath(CCity* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SCreature*				psCreature;
+	CCityGaits*				pcGaits;
+	CPersonCard				cCard;
+	uint16					uiRested;
+	uint16					uiWho;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, RUNNING_FROM, BREATH_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcGaits = pcPeople->GetGaits();
+	for (uiWho = 0; (pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || (pcGaits->GetBreathRested(uiWho) == 0) || pcPeople->GetWalkers()->IsWalking(uiWho); uiWho++);
+	psCreature = pcPeople->GetCreature(uiWho);
+	uiRested = pcGaits->GetBreathRested(uiWho);
+	psCreature->auiLevels[CN_Tiredness] = NEED_MET;
+	psCreature->auiLevels[CN_Hunger] = NEED_MET;
+	AssertShort(uiRested, pcGaits->GetBreathMost(uiWho));
+	psCreature->auiLevels[CN_Tiredness] = 20;
+	AssertShort((uint16)(uiRested * 2 / 3), pcGaits->GetBreathMost(uiWho));
+	psCreature->auiLevels[CN_Hunger] = 20;
+	AssertShort((uint16)((uiRested * 2 / 3) * 2 / 3), pcGaits->GetBreathMost(uiWho));
+
+	cCard.Init();
+	pcPeople->GetWalkers()->Get(uiWho)->uiBreath = UINT16_MAX;
+	cCard.Make(pcPeople, uiWho);
+	AssertTrue(abs(cCard.auiMeters[CMT_Stamina] - NEED_MET * 4 / 9) <= 1);
+	psCreature->auiLevels[CN_Tiredness] = NEED_MET;
+	psCreature->auiLevels[CN_Hunger] = NEED_MET;
+	psCreature->auiLevels[CN_Safety] = 77;
+	cCard.Make(pcPeople, uiWho);
+	AssertInt(NEED_MET, cCard.auiMeters[CMT_Stamina]);
+	AssertInt(77, cCard.auiMeters[CMT_Safety]);
+	AssertInt(NEED_MET, cCard.auiMeters[CMT_Health]);
+
+	//Out of breath, until they've stood for long enough.
+	pcPeople->GetWalkers()->Get(uiWho)->uiBreath = 0;
+	pcPeople->GetWalkers()->Get(uiWho)->iBreathAt = pcPeople->GetWalkers()->GetTick();
+	AssertInt(0, pcPeople->GetWalkers()->GetBreath(uiWho, uiRested));
+	pcPeople->GetWalkers()->Get(uiWho)->iBreathAt -= uiRested / 4;
+	AssertTrue(abs(pcPeople->GetWalkers()->GetBreath(uiWho, uiRested) - uiRested / 2) <= 2);
+	pcPeople->GetWalkers()->Get(uiWho)->iBreathAt -= uiRested;
+	AssertShort(uiRested, pcPeople->GetWalkers()->GetBreath(uiWho, uiRested));
+
+	psCreature->uiUnwell = 2;
+	cCard.Make(pcPeople, uiWho);
+	AssertInt(0, cCard.auiMeters[CMT_Stamina]);
+	AssertTrue((cCard.auiMeters[CMT_Health] > NEED_MET / 4) && (cCard.auiMeters[CMT_Health] < NEED_MET / 2));
+	psCreature->uiUnwell = 0;
+	AssertTrue(pcPeople->GetHurt()->GoDown(uiWho, HB_Illness));
+	cCard.Make(pcPeople, uiWho);
+	AssertTrue((cCard.auiMeters[CMT_Health] > 0) && (cCard.auiMeters[CMT_Health] < NEED_MET / 4));
+
+	for (uiWho = 0; pcPeople->GetCreature(uiWho)->uiAge != CAG_Baby; uiWho++);
+	cCard.Make(pcPeople, uiWho);
+	AssertInt(NEED_MET, cCard.auiMeters[CMT_Stamina]);
+	cCard.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -166,6 +235,7 @@ void TestCityRunning(void)
 
 	cCity.Init();
 	MakeCity(&cCity, 2, 288, 288);
+	TestBreath(&cCity);
 	TestRunning(&cCity);
 	cCity.Kill();
 

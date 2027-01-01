@@ -30,6 +30,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CARD_NO_HOURS		-1
 
 
+//What there's a bar of besides what somebody needs, and as full: NEED_MET down to 0.
+enum ECardMeter
+{
+	CMT_Stamina,	//The breath that they've now, of what they'd have if they'd slept and eaten.  A baby doesn't run, and lacks none.
+	CMT_Safety,		//Of how safe they feel.
+	CMT_Health,
+
+	CMT_Num,
+};
+
+
 //How strongly someone feels what their mood is.
 enum ECardMood
 {
@@ -72,6 +83,7 @@ public:
 	CCardText					cMood;
 	ECardMood					eMood;
 	uint8						auiNeeds[CARD_NEEDS];	//By ECreatureNeed: NEED_MET for one that's met, down to 0.
+	uint8						auiMeters[CMT_Num];
 	int32						iAge;
 	const char*					apszTraits[CARD_TRAITS];
 	int32						iTraits;
@@ -99,6 +111,8 @@ protected:
 	void	FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bNamed);
 	void	FindHurt(CCityBehaviour* pcPeople);
 	void	FindMood(CCityBehaviour* pcPeople);
+	void	FindMeters(CCityBehaviour* pcPeople);
+	uint8	GetHealth(CCityBehaviour* pcPeople);
 	void	AddSentenceServed(CCityBehaviour* pcPeople);
 	void	FindSorrow(CCityBehaviour* pcPeople);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);

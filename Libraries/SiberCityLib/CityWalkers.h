@@ -106,6 +106,7 @@ public:
 	void				SetRunning(uint16 uiWho, bool bRunning);
 	void				SetHaste(uint16 uiWho, uint8 uiHaste);
 	void				SetBreath(uint16 uiWho, uint16 uiMost);
+	uint16				GetBreath(uint16 uiWho, uint16 uiMost);
 	void				SetJogs(uint16 uiWho, bool bJogs);
 	void				SetVia(uint16 uiWho, SPlace sVia);
 	void				SetClimb(uint16 uiWho, SWindowClimb* psClimb);

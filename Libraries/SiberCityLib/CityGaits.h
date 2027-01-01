@@ -35,6 +35,7 @@ protected:
 public:
 	void	Init(CCityBehaviour* pcPeople);
 
+	uint16	GetBreathRested(uint16 uiWho);
 	uint16	GetBreathMost(uint16 uiWho);
 	bool	IsMindedToJog(uint16 uiWho);
 	bool	FindJogHome(uint16 uiWho, SPlace* psVia);

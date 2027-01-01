@@ -26,6 +26,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 
 
+#define CARD_RUNS_FROM		3		//Years: a baby can't run.
+#define CARD_UNWELL			125		//The health that somebody who's ill has, of NEED_MET,
+#define CARD_UNWELL_DAY		15		//less so much for each day that they still will be.
+
+
+//What whoever's down has of their health, of NEED_MET, by EHurtState.
+static const uint8	gauiHurtHealths[HS_Healing + 1] = {12, 25, 38, 60};
+
+
 //What someone who's at a task is doing, and what they are while they're on their way to it, or NULL where it's no different.  A ~ is
 //whoever it has to do with.
 struct STaskPhrase
@@ -348,6 +357,7 @@ void CPersonCard::Init(void)
 	cMood.Init();
 	eMood = CMD_None;
 	memset(auiNeeds, 0, sizeof(auiNeeds));
+	memset(auiMeters, 0, sizeof(auiMeters));
 	iAge = 0;
 	iTraits = 0;
 	cJob.Init();
@@ -400,6 +410,7 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	iAge = pcPeople->GetYears(uiWho);
 	FindDoing(pcPeople);
 	FindMood(pcPeople);
+	FindMeters(pcPeople);
 	FindTraits(psCreature, pcPeople->GetPerson(uiWho));
 	FindHobbies(pcPeople);
 	FindHurt(pcPeople);
@@ -718,6 +729,47 @@ void CPersonCard::FindHobbies(CCityBehaviour* pcPeople)
 			apszTraits[iTraits++] = GetHobbyName((EPersonHobby)i);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindMeters(CCityBehaviour* pcPeople)
+{
+	uint16	uiRested;
+	uint16	uiBreath;
+
+	uiRested = pcPeople->GetGaits()->GetBreathRested(uiWho);
+	uiBreath = pcPeople->GetWalkers()->GetBreath(uiWho, pcPeople->GetGaits()->GetBreathMost(uiWho));
+	auiMeters[CMT_Stamina] = (uint8)((uiRested > 0) ? (int32)uiBreath * NEED_MET / uiRested : ((iAge < CARD_RUNS_FROM) ? NEED_MET : 0));
+	auiMeters[CMT_Safety] = pcPeople->GetCreature(uiWho)->auiLevels[CN_Safety];
+	auiMeters[CMT_Health] = GetHealth(pcPeople);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who's ill or hurt but up and about has less than half of it, and the less the longer it lasts yet.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CPersonCard::GetHealth(CCityBehaviour* pcPeople)
+{
+	SCreature*	psCreature;
+	SHurt*		psHurt;
+
+	psCreature = pcPeople->GetCreature(uiWho);
+	psHurt = pcPeople->GetHurt()->Find(uiWho);
+	if (pcPeople->IsGone(uiWho) || pcPeople->IsDead(uiWho))
+	{
+		return 0;
+	}
+	if ((psHurt != NULL) && (psHurt->uiState <= HS_Healing))
+	{
+		return gauiHurtHealths[psHurt->uiState];
+	}
+	return (uint8)((psCreature->uiUnwell == 0) ? NEED_MET : Greater(CARD_UNWELL - (int32)psCreature->uiUnwell * CARD_UNWELL_DAY, CARD_UNWELL / 2));
 }
 
 

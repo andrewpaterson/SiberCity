@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySimulation.h"
 
 
-#define BREATH_TIRED		160			//Of a need's 255: whoever's as tired or as hungry has less.
+#define BREATH_TIRED		95			//Of NEED_MET: whoever has less of their sleep or their food than this has less breath.
 #define BREATH_JOGGER		250			//Of 100: what whoever's used to it has, as joggers and couriers are.
 #define JOG_FROM			(6 * 60)	//In the morning,
 #define JOG_UNTIL			(8 * 60 + 30)
@@ -67,10 +67,10 @@ void CCityGaits::Init(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What the lively have more of, the tired and the hungry less, and the ill and the hurt none.
+// What the lively have more of, and the ill and the hurt none, if they've slept and eaten.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityGaits::GetBreathMost(uint16 uiWho)
+uint16 CCityGaits::GetBreathRested(uint16 uiWho)
 {
 	SCreature*	psCreature;
 	int32		iMost;
@@ -82,9 +82,25 @@ uint16 CCityGaits::GetBreathMost(uint16 uiWho)
 	}
 	iMost = gauiBreathSeconds[psCreature->uiAge] * SIMULATION_TICKS_IN_SECOND * BREATH_RUN;
 	iMost = (GetScaleSide(psCreature->uiScales, CSC_Lively) == SS_First) ? iMost * 5 / 4 : iMost;
-	iMost = (psCreature->auiLevels[CN_Tiredness] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
-	iMost = (psCreature->auiLevels[CN_Hunger] >= BREATH_TIRED) ? iMost * 2 / 3 : iMost;
 	return (uint16)((IsJogger(uiWho) || mpcPeople->GetRounds()->IsCourier(uiWho)) ? iMost * BREATH_JOGGER / 100 : iMost);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// That, of which the tired and the hungry have less.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityGaits::GetBreathMost(uint16 uiWho)
+{
+	SCreature*	psCreature;
+	int32		iMost;
+
+	psCreature = mpcPeople->GetCreature(uiWho);
+	iMost = GetBreathRested(uiWho);
+	iMost = (psCreature->auiLevels[CN_Tiredness] < BREATH_TIRED) ? iMost * 2 / 3 : iMost;
+	iMost = (psCreature->auiLevels[CN_Hunger] < BREATH_TIRED) ? iMost * 2 / 3 : iMost;
+	return (uint16)iMost;
 }
 
 
