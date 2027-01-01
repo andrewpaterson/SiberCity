@@ -88,6 +88,7 @@ static void TestVisitorsMade(CCityBehaviour* pcPeople)
 		iWrong += (pcPeople->HasHome(uiWho) || (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)) ? 1 : 0;
 		iWrong += (pcPeople->GetHouseholdOf(uiWho)->uiPeople == 1) ? 0 : 1;
 		iWrong += (psVisitor->uiFrom < psVisitor->uiUntil) ? 0 : 1;
+		iWrong += (pcPeople->IsCarToSell(pcPeople->GetPerson(uiWho)->uiHousehold) || pcPeople->IsTimeToBuyCar(pcPeople->GetPerson(uiWho)->uiHousehold)) ? 1 : 0;		//Those who are away have no money.
 		iWrong += pcPeople->GetHurt()->GoDown(uiWho, HB_Fall) ? 1 : 0;		//They've no home that what they had could be left in.
 		iWrong += ((pcPeople->GetHouseholdOf(uiWho)->iMoney > 0) == (psVisitor->uiVisit != VS_Away)) ? 0 : 1;
 		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)

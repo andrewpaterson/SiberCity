@@ -81,6 +81,7 @@ protected:
 	void	FindDoors(CCityBehaviour* pcPeople);
 	void	FindTold(CCityBehaviour* pcPeople);
 	void	FindThings(CCityBehaviour* pcPeople);
+	void	FindVehicles(CCityBehaviour* pcPeople);
 	void	FindLost(CCityBehaviour* pcPeople);
 	void	FindPlaces(CCityBehaviour* pcPeople);
 	void	AddPrice(CCityBehaviour* pcPeople, uint16 uiDwelling);

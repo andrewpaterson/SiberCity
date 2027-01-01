@@ -131,6 +131,7 @@ uint16 CCityCars::GetToSell(uint16 uiHousehold)
 //////////////////////////////////////////////////////////////////////////
 //
 // They owe rent or have nothing left, or they've one that they don't need: another of the same kind, or more than go far in them and little money.
+// Visitors, who've no home here, keep the one that they came in.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityCars::IsAnyToSell(uint16 uiHousehold)
@@ -144,6 +145,10 @@ bool CCityCars::IsAnyToSell(uint16 uiHousehold)
 		return false;
 	}
 	psHousehold = mpcPeople->GetHouseholds()->Get(uiHousehold);
+	if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
 	if ((psHousehold->uiWeeksOwed != 0) || (psHousehold->iMoney < CAR_MONEY_LEAST))
 	{
 		return true;
@@ -185,7 +190,7 @@ bool CCityCars::IsTimeToBuy(uint16 uiHousehold)
 	SHousehold*	psHousehold;
 
 	psHousehold = mpcPeople->GetHouseholds()->Get(uiHousehold);
-	if ((mpcPeople->GetVehicles()->NumOf(uiHousehold) == HOUSEHOLD_VEHICLES) || (psHousehold->uiDebt != 0) || (psHousehold->uiWeeksOwed != 0) || (GetBudget(uiHousehold) <= 0) || !IsFarToWork(uiHousehold))
+	if ((psHousehold->uiDwelling == BEHAVIOUR_NONE) || (mpcPeople->GetVehicles()->NumOf(uiHousehold) == HOUSEHOLD_VEHICLES) || (psHousehold->uiDebt != 0) || (psHousehold->uiWeeksOwed != 0) || (GetBudget(uiHousehold) <= 0) || !IsFarToWork(uiHousehold))
 	{
 		return false;
 	}

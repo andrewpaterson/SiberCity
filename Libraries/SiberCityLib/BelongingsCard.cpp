@@ -76,9 +76,10 @@ void CBelongingsCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	Init();
 	uiWho = uiWhose;
 	FindPeople(pcPeople);
+	FindVehicles(pcPeople);
 	if (!pcPeople->HasHome(uiWho))
 	{
-		return;		//Whatever they had is somebody else's.
+		return;		//A visitor has nothing else here, and whatever anybody else had is somebody's.
 	}
 	FindDoors(pcPeople);
 	FindTold(pcPeople);
@@ -488,8 +489,6 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 	uint64	uiPledged;
 	uint32	uiItem;
 	uint16	uiHousehold;
-	uint16	uiVehicle;
-	int32	i;
 
 	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	AddSharedWith(&cShared, pcPeople, uiWho);
@@ -501,6 +500,21 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 		uiPledged |= (uint64)1 << pcPeople->GetItems()->GetState(uiItem);
 	}
 	AddThings(&auiPledged, uiPledged);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Their household's, or what a visitor came in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBelongingsCard::FindVehicles(CCityBehaviour* pcPeople)
+{
+	uint16	uiHousehold;
+	uint16	uiVehicle;
+	int32	i;
+
+	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	for (i = 0; i < HOUSEHOLD_VEHICLES; i++)
 	{
 		uiVehicle = pcPeople->GetVehicles()->GetOneOf(uiHousehold, i);
