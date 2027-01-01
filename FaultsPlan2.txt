@@ -1,6 +1,6 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 8 and the code of stage 9 are built
-Next: the PixelLab batch; questions 1 to 9 are answered
-Waiting on the user: nothing
+Next: a Windows build and landing stage 9; then the PixelLab batch, once question 10 is answered
+Waiting on the user: question 10, how PixelLab is to be reached from this computer
 
 # SiberCity: 40 faults and missing features
 
@@ -18,7 +18,11 @@ Numbers follow your list's order. Marks: **[sure]** the cause is plain in the co
 - **G. Bakkie:** an empty load bed at first.
 
 ## Questions for you
-None is open.  Answered on 1 January 2027:
+One is open:
+
+10. **PixelLab:** the paintings of stage 9 need Aseprite, PixelLab's plugin and the relay, and none of them is on this computer. Will you set them up here, as scripts/README.md says, or should the paintings wait until somebody works where they are? The plugin has to be downloaded from your own PixelLab account. Until then the models stand in, and nothing else waits for them.
+
+Answered on 1 January 2027:
 1. **26 Meters:** people run for a shorter time below three eighths of the bar, as built.
 2. **15 Names:** flats, offices and hotels of 4 storeys or more have names, as built.
 3. **10 Pods:** sleeping pods stay 7 deep.
@@ -118,6 +122,7 @@ None is open.  Answered on 1 January 2027:
   - Built 2027-01-01: both piles of bags rustle in the wind and hardly lean. Single bags are part of the litter (18): one lies still until the wind is over about 4.3 m/s, and then rolls.
 - **18 Litter [new]:** about 200 scraps near the view, blown by the street wind, gathering at kerbs and fences, and fewer after a collection. They're only drawn, never saved.
   - Built 2027-01-01: newspapers, flyers, wrappers, cups, thin bags and full ones, up to 200 near the view. The wind and what drives past blow them along, lift them, and leave them against kerbs, walls and fences. Fewer are dropped in a road than on a pavement, and fewest where the nearest bin was just emptied. They are only drawn.
+  - Measured 2027-01-02, with everything else of this plan built: a tick and a frame take 24.1 ms of work on average over 26 places, and took 23.1 ms before the plan.
 
 ## Stage 8: people and vehicles in the street
 - **11 Jaywalking [sure]:** only runners cross against the light, and only runners, the late and the bold cross elsewhere. Let about 80% of the bold, 70% of the hurried and 35% of the rest do it when there's a gap. Never children or the old. Vehicles brake for them, and nobody's hit until stage 9.
@@ -140,7 +145,8 @@ None is open.  Answered on 1 January 2027:
   - Built 2027-01-01: the gang's colour is over the whole jacket as dull leather, and only the armbands and the mark shine; none on trousers. The colour used to stop at one shade of the leather, which was the patches. Still to come in the PixelLab batch: both men narrower, and the second with a black jacket and lighter skin, as his hands can't be told from his sleeves.
 - **4 Railway signals [new]:** they work and glow: red behind a train, green when the track ahead is clear (question 8).
   - Built 2027-01-01: each faces the trains that come along its side, and goes red as a train passes until that's as far on as the next one has to keep from it, so none ever passes one at red. Its light falls on the track. Its repainting is in the PixelLab batch.
-- **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men, and the pictures an accident needs.
+- **4, 5, 8, 10, 12, 14, 27, 37 PixelLab [new]:** one batch: railway signals (4 pictures; they also work and glow, question 8), row boats (4), what has no painting among the indoor walls, the new card games, the beds, balconies, the bakkie, the two gang men.
+  - Waits for question 10. All of it is on PixelLabList.txt: 4 pictures of the signals, 4 of the boat, 44 of the beds, 12 of the balconies, 4 of the bakkie, and the two men. The indoor walls use their outside paintings now and need none. The card room's and the bank's new things look right from their models, so they're under what's painted only if you want it. Accidents need no new pictures.
 
 ## How I'd work
 - Paintings go on `PixelLabList.txt`. Each stage ends working and committed item by item; I push nothing.

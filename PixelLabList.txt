@@ -56,6 +56,10 @@ Must be redrawn
 - The railway signals (the user's decision, 2027-01-01; FaultsPlan2.txt, item 4): a tall post with a hooded head, a red lamp under a
   green one, two small holes at its back that they're seen through, and a number. Both lamps stay lit in the painting, as the
   game puts out the one that isn't. Seen from four sides: 4 pictures.
+- The two men of the gangs (the user's decision, 2027-01-01; FaultsPlan2.txt, item 27). Their jackets are evenly coloured in code
+  now, but both are too wide where they stand: 17 and 19 pixels, where a worker is 13. The second needs a black jacket and
+  lighter skin, as both were painted the same brown, and his hands can't be told from his sleeves. Both in every pose, walk, run
+  and fall: about 160 generations, by scripts/peoplepainted/README.md's figures.
 
 Only if the user wants it
 -------------------------
