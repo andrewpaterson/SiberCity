@@ -46,6 +46,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mpcStore = pcStore;
 	msMiddle.Init(0, 0);
 	msOffset.Init(0, 0);
+	msOpened.Init(CITY_AREA_NOT_OPENED, CITY_AREA_NOT_OPENED);
 	miLevels = 0;
 	miGround = 0;
 	miStorey = 0;
@@ -73,6 +74,7 @@ void CCityArea::Class(void)
 	M_Pointer(mpImage);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Data(SInt32Vec2, msOffset);
+	U_Data(SInt32Vec2, msOpened);
 	U_Int32(miLevels);
 	U_Int32(miGround);
 	U_Int32(miStorey);
@@ -845,6 +847,7 @@ void CCityArea::AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 s
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms) { mcSteps.Make(mpcGrid, pcRecords, pcRooms); }
+void CCityArea::SetOpened(SInt32Vec2 sCell) { msOpened = sCell; }		//A game cell of the building that's looked down into, which counts while it's by the middle.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -853,7 +856,7 @@ void CCityArea::SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms) { mcSteps
 // that what's there is on.  Its ground is as far below the middle as that's up.
 // Somebody in a bed that's by the back wall of a building is over what's
 // behind it, so ground that isn't the building's own gives way to what is, a
-// game cell in front.  So does a street that's as high as the building.
+// game cell in front.  So does a street that's as high as the building, and another building that is, if it's known which is looked into.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityArea::GetMiddleShown(void)
@@ -869,6 +872,10 @@ SInt32Vec2 CCityArea::GetMiddleShown(void)
 	sNorth = GetPlace(0, 0, miGround + miStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT);
 	sPlace.Init((int32)mpImage->GetWidth() / 2 - sNorth.x, (int32)mpImage->GetHeight() / 2 - sNorth.y);
 	sCell.Init((sPlace.y * 2 + sPlace.x) / PICTURE_WIDTH, (sPlace.y * 2 - sPlace.x) / PICTURE_WIDTH);
+	if ((abs(msOpened.x - sCell.x) <= 1) && (abs(msOpened.y - sCell.y) <= 1) && mpcGrid->IsInside(msOpened.x, msOpened.y) && (mpcGrid->GetGroundHeight(msOpened.x, msOpened.y) == miGround))
+	{
+		return msOpened;
+	}
 	sLevel = sCell;
 	bLevel = false;
 	for (i = 0; i < 4; i++)

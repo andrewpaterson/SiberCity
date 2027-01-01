@@ -736,6 +736,7 @@ void CCityWindow::ChooseArea(void)
 	mcView.KeepOver(mpArea);
 	mpAreaDraw->SetTimes(iTimes);
 	mpAreaDraw->SetThreads(mpSimulation->GetThreads());
+	mpArea->SetOpened(mcView.GetOpened());
 	mpArea->Choose(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround(), mcView.GetMiddleStorey());
 	mpAreaDraw->SetCel(OTMalloc<CImageCel>(CImageColourConverter::ConvertColour(LT_Transient, mpArea->GetImage(), mpWindow->GetColourOrder())));
 	mpAreaCanvas->Invalidate();

@@ -48,6 +48,7 @@ protected:
 	int32		miPastLevels;		//How many levels were shown when it went there.
 	int32		miLevels;
 	int32		miGround;			//The height of the ground they're over, or CITY_AREA_OWN_GROUND.
+	SInt32Vec2	msOpened;			//Whose building that storey's of, for CCityArea::SetOpened.
 	int32		miStorey;			//The one that's shown for someone or somewhere indoors, or -1.
 	int32		miLevelsOutside;	//How many are shown once it isn't.
 	int32		miMiddleStorey;		//What's in the middle is on it,
@@ -63,7 +64,7 @@ public:
 	void		KeepOver(Ptr<CCityArea> pArea);
 	void		SetLevels(int32 iLevels);
 	void		ChooseLevels(int32 iLevels, bool bFollows);
-	void		ShowStorey(int32 iStorey, int32 iGround = CITY_AREA_OWN_GROUND);
+	void		ShowStorey(int32 iStorey, int32 iGround = CITY_AREA_OWN_GROUND, SInt32Vec2 sOpened = SInt32Vec2(CITY_AREA_NOT_OPENED, CITY_AREA_NOT_OPENED));
 	void		GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut);
 	bool		ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool bCut, SInt32Vec3* psDest);	//The levels up to somebody's, and where they are.  False if they're not shown.
 	void		GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, SPlace sPlace);
@@ -76,6 +77,7 @@ public:
 	SInt32Vec2	GetOffset(void) const;
 	int32		GetLevels(void) const;
 	int32		GetGround(void) const;
+	SInt32Vec2	GetOpened(void) const;
 	int32		GetStorey(void) const;
 	int32		GetMiddleStorey(void) const;
 	bool		IsMoved(void) const;

@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 {
+	msOpened.Init(CITY_AREA_NOT_OPENED, CITY_AREA_NOT_OPENED);
 	msMiddle = sMiddle;
 	msOffset.Init(0, 0);
 	msPast.Init(0, 0);
@@ -58,6 +59,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 SInt32Vec2 CCityView::GetMiddle(void) const { return msMiddle; }
 SInt32Vec2 CCityView::GetOffset(void) const { return SInt32Vec2(msOffset.x + msPast.x, msOffset.y + msPast.y); }
 int32 CCityView::GetLevels(void) const { return miLevels; }
+SInt32Vec2 CCityView::GetOpened(void) const { return msOpened; }
 int32 CCityView::GetGround(void) const { return miGround; }
 int32 CCityView::GetStorey(void) const { return miStorey; }
 int32 CCityView::GetMiddleStorey(void) const { return miMiddleStorey; }
@@ -241,7 +243,7 @@ void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 // while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its building's ground.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::ShowStorey(int32 iStorey, int32 iGround)
+void CCityView::ShowStorey(int32 iStorey, int32 iGround, SInt32Vec2 sOpened)
 {
 	if (iStorey != miStorey)
 	{
@@ -258,6 +260,7 @@ void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 		mbMoved = true;
 	}
 	SetGround((iStorey < 0) ? CITY_AREA_OWN_GROUND : iGround);
+	msOpened = sOpened;
 }
 
 
@@ -291,7 +294,7 @@ bool CCityView::ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool b
 	{
 		iStorey = ((bCut && !sPerson.bRaised) || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1;
 	}
-	ShowStorey(iStorey, iGround);
+	ShowStorey(iStorey, iGround, SInt32Vec2(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT));
 	*psDest = sPerson.sPlace;
 	return true;
 }
@@ -342,7 +345,7 @@ void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, S
 		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
 		return;
 	}
-	ShowStorey(iStorey, pcSimulation->GetBehaviour()->GetParts()->pcCity->GetGrid()->GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT));
+	ShowStorey(iStorey, pcSimulation->GetBehaviour()->GetParts()->pcCity->GetGrid()->GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT), GetPlaceCell(sPlace));
 	GoToPoint(pArea, GetFineMiddle(sFine, pcSimulation->GetWays()->GetFloorHeight(sFine, iStorey)));
 }
 

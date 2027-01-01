@@ -277,6 +277,7 @@ static void TestCityViewOver(CCity* pcCity, CPictureStore* pcStore)
 static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
 {
 	pcView->SetDrawn(pcGrid);
+	pArea->SetOpened(pcView->GetOpened());
 	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset(), pcView->GetGround(), pcView->GetMiddleStorey());
 }
 
@@ -366,7 +367,7 @@ static void TestCityViewPeople(CCity* pcCity, CPictureStore* pcStore)
 			{
 				iIndoors++;
 				iWrongStorey += ((cView.GetStorey() == sPerson.iStorey) && (cView.GetLevels() == sPerson.iStorey * LEVELS_IN_STOREY + 1)) ? 0 : 1;
-				//Theirs is the one that's open, however high the ground behind it is.
+				//Theirs is the one that's open, however high the ground behind it is, and not one that they're drawn over from a bed by its wall.
 				iWrongStorey += (pArea->GetLevelsAt(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT) == sPerson.iStorey * LEVELS_IN_STOREY + 1) ? 0 : 1;
 				iAway += (pcCity->GetGrid()->GetGroundHeight(cView.GetMiddle().x, cView.GetMiddle().y) != cView.GetGround()) ? 1 : 0;
 			}

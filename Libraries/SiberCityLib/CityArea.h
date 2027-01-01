@@ -32,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_AREA_ALL_LEVELS	(HIGHEST_STOREYS * LEVELS_IN_STOREY + 1)	//The tallest building's storeys and its roof.
 #define CITY_AREA_OWN_GROUND	-1		//The levels are counted from the ground in the middle.
 #define CITY_AREA_TOP_STOREY	-1		//What's in the middle is on the highest storey that's shown.
+#define CITY_AREA_NOT_OPENED	-1		//It isn't known which building is looked down into.
 
 
 //One picture that's on an area.
@@ -74,6 +75,7 @@ protected:
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
+	SInt32Vec2			msOpened;		//A game cell of the building that's looked down into, if it's known.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen,
 	int32				miGround;		//and the height of the ground that they're over, in fine cells.
 	int32				miStorey;		//The one that what's in the middle is on.
@@ -88,6 +90,7 @@ public:
 	bool			Load(CObjectReader* pcFile) override;
 
 	void			SetSteps(CCityRecords* pcRecords, CCityRooms* pcRooms);
+	void			SetOpened(SInt32Vec2 sCell);
 	void			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND, int32 iStorey = CITY_AREA_TOP_STOREY);
 	void			Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround, int32 iStorey = CITY_AREA_TOP_STOREY);
 	void			Draw(CAreaOver* pcOver = NULL);
