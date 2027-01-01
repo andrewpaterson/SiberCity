@@ -38,6 +38,7 @@ enum ECityWindowOption
 	CWO_Who,
 	CWO_Press,
 	CWO_Map,
+	CWO_ScreenSaver,
 	CWO_Snapshot,
 	CWO_Exit,
 	CWO_Max,
@@ -55,6 +56,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--who", "<someone's number>"},
 	{"--press", "<x,y>"},
 	{"--map", "<its colours' number>"},
+	{"--screensaver", NULL},
 	{"--snapshot", "<file>"},
 	{"--exit", NULL},
 };
@@ -76,6 +78,7 @@ void SCityWindowOptions::Init(void)
 	iWho = -1;
 	sPress.Init(-1, -1);
 	eMapColours = CMC_District;
+	bScreenSaver = false;
 	szSnapshot.Init();
 	bExit = false;
 }
@@ -181,6 +184,10 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 			return false;
 		}
 		psOptions->eMapColours = (ECityMapColours)iMapColours;
+		return true;
+
+	case CWO_ScreenSaver:
+		psOptions->bScreenSaver = true;
 		return true;
 
 	case CWO_Snapshot:

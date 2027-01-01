@@ -346,6 +346,10 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 		pWindow->RequestTick(0);
 		return;
 	}
+	if (mpArea.IsNull())
+	{
+		ShowArea();  //A new city's, which the screen saver goes from.
+	}
 	if (mcTour.TakeDue(GetDebugTickCount()))
 	{
 		GoOnTour();
@@ -625,6 +629,11 @@ void CCityWindow::GetPictures(void)
 	mcView.SetMoved();
 	SetContainer(mpPanes->GetCorners());
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+	if (msOptions.bScreenSaver)
+	{
+		SetScreenSaver(true);
+		msOptions.bScreenSaver = false;  //Only the first city's too: whoever's stopped it wants it left so.
+	}
 }
 
 
@@ -1236,23 +1245,24 @@ void CCityWindow::KeysKey(SComponentInputEvent* psEvent) { mpPanes->ShowOrHideKe
 // It goes somewhere at the next tick, with no panes over it.  Once it's stopped, where it last went stays shown.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::ScreenSaverKey(SComponentInputEvent* psEvent)
+void CCityWindow::SetScreenSaver(bool bOn)
 {
-	if (mcTour.IsOn())
-	{
-		mcTour.Stop();
-	}
-	else
+	if (bOn)
 	{
 		mcTour.Start(GetDebugTickCount());
 		mpWindow->RequestTick(0);
 	}
-	mpPanes->SetHidden(mcTour.IsOn());
+	else
+	{
+		mcTour.Stop();
+	}
+	mpPanes->SetHidden(bOn);
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 	ShowStatus();
 	ShowChoice();
 	mpPanes->ShowDeaths(mpSimulation->GetBehaviour());
 }
+void CCityWindow::ScreenSaverKey(SComponentInputEvent* psEvent) { SetScreenSaver(!mcTour.IsOn()); }
 
 
 //////////////////////////////////////////////////////////////////////////
