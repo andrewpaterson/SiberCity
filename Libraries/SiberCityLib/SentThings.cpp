@@ -118,7 +118,33 @@ bool CSentThings::HasBoot(uint16 uiWho, uint8 uiThing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The holder of the nearest that has room for another and a van to bring it with.  ITEM_NONE if there's none.
+// Whether it's somebody's work to drive a van from there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CSentThings::HasDriver(uint16 uiWarehouse)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			ui;
+	int32			iShift;
+
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
+	{
+		psVehicle = mpcPeople->GetVehicles()->Get(ui);
+		for (iShift = 0; (iShift < VEHICLE_SHIFTS) && (psVehicle->uiOwnerKind == VO_Work) && (psVehicle->uiOwner == uiWarehouse); iShift++)
+		{
+			if ((psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) && (mpcPeople->GetWork()->Get(psVehicle->auiPosts[iShift])->uiWho != BEHAVIOUR_NONE))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The holder of the nearest that has room for another and somebody to bring it in a van.  ITEM_NONE if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CSentThings::FindWarehouse(uint16 uiWho)
@@ -137,7 +163,7 @@ uint32 CSentThings::FindWarehouse(uint16 uiWho)
 	{
 		sPlace = mpcPeople->GetItems()->GetHolder(*mauiHolders.Get(ui))->sPlace;
 		iFar = GetCellsApart(sHome, GetPlaceCell(sPlace));
-		if ((iFar < iBest) && (mpcPeople->GetItems()->GetRoomLeft(*mauiHolders.Get(ui)) > 0) && (mpcPeople->GetVehicles()->NumOwnedBy(VO_Work, mpcPeople->GetParts()->pcHomes->GetAreaAt(sPlace)) > 0))
+		if ((iFar < iBest) && (mpcPeople->GetItems()->GetRoomLeft(*mauiHolders.Get(ui)) > 0) && HasDriver(mpcPeople->GetParts()->pcHomes->GetAreaAt(sPlace)))
 		{
 			iBest = iFar;
 			uiBest = *mauiHolders.Get(ui);

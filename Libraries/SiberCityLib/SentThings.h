@@ -54,6 +54,7 @@ public:
 
 protected:
 	bool	HasBoot(uint16 uiWho, uint8 uiThing);
+	bool	HasDriver(uint16 uiWarehouse);
 	uint32	FindWarehouse(uint16 uiWho);
 	void	PutInHome(uint32 uiItem);
 };

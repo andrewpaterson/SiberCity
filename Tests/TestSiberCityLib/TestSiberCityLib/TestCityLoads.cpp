@@ -112,14 +112,18 @@ static uint16 FindDriverFor(CCityBehaviour* pcPeople, uint32 uiItem)
 	uint16	uiArea;
 	uint16	uiVehicle;
 	uint16	uiPost;
+	int32	iShift;
 
 	uiArea = pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetItems()->GetHolder(pcPeople->GetItems()->GetWhose(uiItem))->sPlace);
 	for (uiVehicle = 0; uiVehicle < pcPeople->GetVehicles()->NumVehicles(); uiVehicle++)
 	{
-		uiPost = pcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[0];
-		if ((pcPeople->GetVehicles()->Get(uiVehicle)->uiOwner == uiArea) && (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWho != BEHAVIOUR_NONE))
+		for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 		{
-			return pcPeople->GetWork()->Get(uiPost)->uiWho;
+			uiPost = pcPeople->GetVehicles()->Get(uiVehicle)->auiPosts[iShift];
+			if ((pcPeople->GetVehicles()->Get(uiVehicle)->uiOwner == uiArea) && (uiPost != BEHAVIOUR_NONE) && (pcPeople->GetWork()->Get(uiPost)->uiWho != BEHAVIOUR_NONE))
+			{
+				return pcPeople->GetWork()->Get(uiPost)->uiWho;
+			}
 		}
 	}
 	return BEHAVIOUR_NONE;
