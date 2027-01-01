@@ -1183,6 +1183,135 @@ static void TestRoomFurnisherPlaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Fine cells from the front of one thing to the back of another that's turned the same way, and how far the other's middle is along
+// that front from its own, in half fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetGapBefore(CPropTable* pcProps, SRoomThing* psThing, SRoomThing* psBefore, int32* piAlong)
+{
+	SInt32Vec2	sSize;
+	SInt32Vec2	sOther;
+
+	sSize = pcProps->Get(psThing->uiProp)->asSizes[psThing->uiTurn];
+	sOther = pcProps->Get(psBefore->uiProp)->asSizes[psBefore->uiTurn];
+	if ((psThing->uiTurn & 1) == 0)
+	{
+		*piAlong = psBefore->sPlace.x * 2 + sOther.x - psThing->sPlace.x * 2 - sSize.x;
+		return (psThing->uiTurn == CS_North) ? (psBefore->sPlace.y - psThing->sPlace.y - sSize.y) : (psThing->sPlace.y - psBefore->sPlace.y - sOther.y);
+	}
+	*piAlong = psBefore->sPlace.y * 2 + sOther.y - psThing->sPlace.y * 2 - sSize.y;
+	return (psThing->uiTurn == CS_East) ? (psThing->sPlace.x - psBefore->sPlace.x - sOther.x) : (psBefore->sPlace.x - psThing->sPlace.x - sSize.x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kitchen's island stands along its sink, cooker and fridge: turned as the sink is, before one of the three or between two of them,
+// with a walkway that's no more than a game cell wide.  Its stools are on its other side.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherIslands(void)
+{
+	const uint16				auiKitchen[] = {PR_KitchenSink, PR_Cooker, PR_Fridge};
+	CArrayTemplate<SRoomThing>	asThings;
+	CCity						cCity;
+	SRoomThing*					psIsland;
+	SRoomThing*					psSink;
+	SRoomThing*					psThing;
+	size						uiRoom;
+	size						ui;
+	size						uiKind;
+	int32						iSeed;
+	int32						iKitchens;
+	int32						iIslands;
+	int32						iWrong;
+	int32						iStools;
+	int32						iStoolsWrong;
+	int32						iGap;
+	int32						iAlong;
+	int32						iNearest;
+	int32						iFirst;			//The kitchen's ends along the wall, from the island's middle.
+	int32						iLast;
+
+	iKitchens = 0;
+	iIslands = 0;
+	iWrong = 0;
+	iStools = 0;
+	iStoolsWrong = 0;
+	asThings.Init();
+	for (iSeed = 1; iSeed <= 3; iSeed++)
+	{
+		cCity.Init();
+		MakeCity(&cCity, iSeed, 384, 320);
+		for (uiRoom = 0; uiRoom < cCity.GetRooms()->NumRooms(); uiRoom++)
+		{
+			if ((cCity.GetRooms()->GetRoom(uiRoom)->uiKind != RK_OpenPlan) || (cCity.GetRooms()->GetRoom(uiRoom)->uiCells == 0))
+			{
+				continue;
+			}
+			FindRoomThings(&cCity, uiRoom, &asThings);
+			psIsland = NULL;
+			psSink = NULL;
+			for (ui = 0; ui < asThings.NumElements(); ui++)
+			{
+				psIsland = (asThings.Get(ui)->uiProp == PR_KitchenIsland) ? asThings.Get(ui) : psIsland;
+				psSink = (asThings.Get(ui)->uiProp == PR_KitchenSink) ? asThings.Get(ui) : psSink;
+			}
+			iKitchens += (psSink != NULL) ? 1 : 0;
+			if (psIsland == NULL)
+			{
+				continue;
+			}
+			iIslands++;
+			if ((psSink == NULL) || (psSink->uiTurn != psIsland->uiTurn))
+			{
+				iWrong++;
+				continue;
+			}
+			iNearest = 1000000;
+			iFirst = 1000000;
+			iLast = -1000000;
+			for (ui = 0; ui < asThings.NumElements(); ui++)
+			{
+				psThing = asThings.Get(ui);
+				for (uiKind = 0; uiKind < NUM_ROWS(auiKitchen); uiKind++)
+				{
+					if ((psThing->uiProp == auiKitchen[uiKind]) && (psThing->uiTurn == psIsland->uiTurn))
+					{
+						iGap = GetGapBefore(cCity.GetGrid()->GetPropTable(), psThing, psIsland, &iAlong);
+						if ((iGap >= 3) && (iGap <= PATTERN_SIZE))
+						{
+							iNearest = Lesser(iNearest, abs(iAlong));
+							iFirst = Lesser(iFirst, -iAlong);
+							iLast = Greater(iLast, -iAlong);
+						}
+					}
+				}
+				if (psThing->uiProp == PR_KitchenStool)
+				{
+					iGap = GetGapBefore(cCity.GetGrid()->GetPropTable(), psIsland, psThing, &iAlong);
+					if ((abs(iAlong) <= PATTERN_SIZE * 2) && (abs(iGap) <= PATTERN_SIZE))
+					{
+						iStools++;
+						iStoolsWrong += (iGap < 0) ? 1 : 0;
+					}
+				}
+			}
+			iWrong += ((iNearest > PATTERN_SIZE * 2) && ((iFirst > 0) || (iLast < 0))) ? 1 : 0;		//Its middle is within a game cell of one of theirs.
+		}
+		cCity.Kill();
+	}
+	asThings.Kill();
+	gcLogger.Info2("Of ", IntToString(iKitchens), " open-plan kitchens, ", IntToString(iIslands), " have an island, ", IntToString(iWrong), " of them not along the kitchen; of ", IntToString(iStools), " stools at them, ", IntToString(iStoolsWrong), " aren't before it", NULL);
+	AssertTrue(iIslands > 20);
+	AssertInt(0, iWrong);
+	AssertTrue(iStools > 20);
+	AssertInt(0, iStoolsWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -1202,6 +1331,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();
 	TestRoomFurnisherPlaces();
+	TestRoomFurnisherIslands();
 	TestRoomFurnisherThreads();
 
 	TestStatistics();

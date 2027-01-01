@@ -1101,9 +1101,9 @@ void CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 	uiSides = NUM_ROWS(auiTable);
 	if (!IsTable(masAt[0].uiProp))
 	{
-		if (uiProp == PR_BarStool)
+		if ((uiProp == PR_BarStool) || (masAt[0].uiProp == PR_KitchenIsland))
 		{
-			//Side by side along a counter's front.
+			//Side by side along a counter's front, or a kitchen island's: the side that's away from the cooker.
 			while ((iPut < iMost) && PutSeat(uiProp, &masAt[0], 0, 1))
 			{
 				iPut++;
@@ -1366,6 +1366,7 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 	case FU_Queue:		FindQueuePlaces(uiProp);	return;
 	case FU_Screen:		FindScreenPlaces(uiProp);	return;
 	case FU_AtConveyor:	FindArmPlaces(uiProp);		return;
+	case FU_AtKitchen:	FindKitchenPlaces(uiProp);	return;
 	default:			break;
 	}
 	psRoom = mcFloor.GetRoom();

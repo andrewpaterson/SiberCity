@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SCREEN_FAR		4		//The same, from a bed to its screen.
 #define ARM_GAPS		3		//Between a conveyor and an arm that's over it.
 #define WAY_IN_LONGEST	8		//Game cells of a way in that count towards how good it is.
+#define KITCHEN_LONG	16		//Fine cells from a sink's middle to a cooker's or a fridge's that's of the same kitchen, at most.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -464,6 +465,63 @@ void CRoomFurnisher::FindArmPlaces(uint16 uiProp)
 		for (iGap = 0; iGap < ARM_GAPS; iGap++)
 		{
 			AddPlace(GetInFront(&sBehind, sSize, iGap), psConveyor->uiTurn, iOther + mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iGap * 4);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out in the room along a kitchen's sink and the cooker and fridge that are in a line with it, turned as they are: before the middle of
+// them if there's room, with a walkway between that's no wider than it has to be for the thing to be all in a game cell.  Nowhere if
+// there's no sink.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::FindKitchenPlaces(uint16 uiProp)
+{
+	SFurnished*	psSink;
+	SFurnished*	psThing;
+	SInt32Vec2	sAlong;
+	SInt32Vec2	sSize;
+	size		ui;
+	int32		iFrom;		//The ends of the three along the wall from the sink's middle, in half fine cells.
+	int32		iTo;
+	int32		iAt;
+	int32		iBack;		//How far it's from the sink's wall.
+	int32		iMiddle;
+	int32		iGap;
+	int32		i;
+
+	psSink = FindLast(PR_KitchenSink);
+	if (psSink == NULL)
+	{
+		return;
+	}
+	sAlong = GetSideAlong(psSink->uiTurn);
+	iFrom = 0;
+	iTo = 0;
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		psThing = masThings.Get(ui);
+		if (((psThing->uiProp != PR_Cooker) && (psThing->uiProp != PR_Fridge)) || (psThing->uiTurn != psSink->uiTurn))
+		{
+			continue;
+		}
+		iAt = (psThing->sCorner.x * 2 + psThing->sSize.x - psSink->sCorner.x * 2 - psSink->sSize.x) * sAlong.x + (psThing->sCorner.y * 2 + psThing->sSize.y - psSink->sCorner.y * 2 - psSink->sSize.y) * sAlong.y;
+		iBack = abs((psThing->sCorner.x - psSink->sCorner.x) * sAlong.y) + abs((psThing->sCorner.y - psSink->sCorner.y) * sAlong.x);
+		if ((abs(iAt) <= KITCHEN_LONG * 2) && (iBack < WALK_BY))
+		{
+			iFrom = Lesser(iFrom, iAt);
+			iTo = Greater(iTo, iAt);
+		}
+	}
+	iMiddle = (iFrom + iTo + KITCHEN_LONG * 4) / 4 - KITCHEN_LONG;
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[psSink->uiTurn];
+	for (iGap = WALK_BY; iGap <= PATTERN_SIZE; iGap++)
+	{
+		for (i = -PATTERN_SIZE / 2; i <= PATTERN_SIZE / 2; i++)
+		{
+			AddPlace(GetInFront(psSink, sSize, iGap, iMiddle + i), psSink->uiTurn, -abs(i) * 2 - (iGap - WALK_BY) * 3);
 		}
 	}
 }

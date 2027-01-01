@@ -160,6 +160,7 @@ protected:
 	void			FindQueuePlaces(uint16 uiProp);
 	void			FindScreenPlaces(uint16 uiProp);
 	void			FindArmPlaces(uint16 uiProp);
+	void			FindKitchenPlaces(uint16 uiProp);
 	int32			GetSpreadWorth(uint16 uiProp, int32 x, int32 y);
 	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap, int32 iAlong = 0);
 };

@@ -48,6 +48,7 @@ enum EFurnishing
 	FU_Bays,		//Side by side opposite the way that vehicles come in, with a clear lane to them.
 	FU_ByBay,		//Its back to a wall, near one of those,
 	FU_AtBay,		//or out in the room, beside one.
+	FU_AtKitchen,	//Out in the room along a kitchen's sink, cooker and fridge, with a walkway between.
 };
 
 
