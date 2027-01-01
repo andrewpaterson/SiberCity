@@ -120,6 +120,7 @@ public:
 	bool		IsAtWheel(uint16 uiWho);
 	bool		HasGetaway(uint16 uiWho);
 	uint16		FindHalt(uint16 uiVehicle, SInt32Vec2 sTo);
+	uint16		FindHaltBy(SInt32Vec2 sTo);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	bool		HasPlaceNear(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	int32		GetMinutesTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);

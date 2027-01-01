@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_PARK_WORK		70			//by whoever drives for a living,
 #define DRIVE_HALT_FAR		40			//or that it stops in the road for a moment,
 #define DRIVE_HALT_WALK		60			//and on foot from there,
+#define DRIVE_HALT_BY		12			//but sooner where it's no further than this on foot, which is on the same side of the street,
 #define DRIVE_PARK_HELD		160			//and by an officer who brings somebody in, as they'd walk all the way otherwise.
 #define DRIVE_WALKS			15			//How far that is, usually.
 #define DRIVE_TICKS_ANY		1300		//As a trip usually takes, however far it is,
@@ -540,15 +541,40 @@ uint16 CCityDrives::FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A rubbish truck stops in the road by the bins that are to be emptied, as others can go round it: the nearest such place, or BEHAVIOUR_NONE if it
-// can't get to it and back.
+// A rubbish truck stops in the road by the bins that are to be emptied, as others can go round it: the nearest such place on their side of the street,
+// or else across it, or BEHAVIOUR_NONE if it can't get to it and back.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::IsHalting(uint16 uiVehicle, uint16 uiWho) { return (mpcVehicles->Get(uiVehicle)->uiKind == VK_RubbishTruck) && (mpcPeople->GetTaskOf(uiWho) == PTA_Collect); }
+uint16 CCityDrives::FindHaltBy(SInt32Vec2 sTo)
+{
+	uint16	uiBest;
+	uint16	ui;
+	int32	iFar;
+	int32	iAway;
+
+	uiBest = BEHAVIOUR_NONE;
+	iFar = DRIVE_HALT_BY + 1;
+	for (ui = 0; ui < mpcVehicles->NumPlaces(); ui++)
+	{
+		iAway = mpcVehicles->GetAway(ui, sTo);
+		if ((iAway < iFar) && mpcVehicles->IsFree(ui, PARKING_IN_ROAD) && mpcWays->IsReached(ui) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(ui)->sCell, sTo, DRIVE_HALT_BY))
+		{
+			iFar = iAway;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
 uint16 CCityDrives::FindHalt(uint16 uiVehicle, SInt32Vec2 sTo)
 {
 	uint16	uiTo;
 
+	uiTo = FindHaltBy(sTo);
+	if ((uiTo != BEHAVIOUR_NONE) && IsWayThereAndBack(uiVehicle, uiTo))
+	{
+		return uiTo;
+	}
 	uiTo = mpcVehicles->FindPlace(sTo, DRIVE_HALT_FAR, PARKING_IN_ROAD);
 	return ((uiTo != BEHAVIOUR_NONE) && mpcPeople->GetParts()->pcPaths->GetMeasures()->IsWithin(mpcWays->GetFeet()->Get(uiTo)->sCell, sTo, DRIVE_HALT_WALK) && IsWayThereAndBack(uiVehicle, uiTo)) ? uiTo : (uint16)BEHAVIOUR_NONE;
 }
