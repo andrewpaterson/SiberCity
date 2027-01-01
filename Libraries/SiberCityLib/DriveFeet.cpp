@@ -176,6 +176,10 @@ SInt32Vec3 CDriveFeet::GetTurn(uint16 uiPlace, int32 iTurn)
 		sTurn = GetParkedMiddle(mpcWays->GetCity()->GetGrid(), psPlace);
 		sSide = GetSideStep(GetSideBefore(psPlace->uiFacing));
 		iAside = IsForScooters(psPlace->uiKeptFor) ? FOOT_BY_SCOOTER : FOOT_BY_DOOR;
+		if (IsForScooters(psPlace->uiKeptFor) && (psPlace->iAside * (sSide.x + sSide.y) < 0) && !IsInScooterBay(mpcWays->GetCity()->GetLayout(), psPlace))
+		{
+			sSide.Init(-sSide.x, -sSide.y);		//The other of the two in the road is to its left.
+		}
 		sSpot.Init(sTurn.x + sSide.x * iAside, sTurn.y + sSide.y * iAside);
 		if (iTurn == Get(uiPlace)->iTurns)
 		{

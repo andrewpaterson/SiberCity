@@ -46,7 +46,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Room for a few scooters on the pavement, one behind the other along its kerb.  They're all along the main streets, where nobody parks in the
+// Room for a few scooters on the pavement along its kerb, two abreast where it's wide, with a gap from each to the one behind it.  They're all along the main streets, where nobody parks in the
 // road, and on the others wherever no car stands before them, but schools, shops and flats have some by them first.  Nothing else has been put on the pavements yet but what's always there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -231,8 +231,8 @@ bool CStreetFittings::IsByBay(int32 x, int32 y, ECitySide eKerb)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether so many have room from there on, and whoever goes by them does too.  There's a game cell free at each end, for them to come up over
-// the kerb and to go down it, and nothing in the road before any of it.
+// Whether so many have room from there on, and whoever goes by them does too.  There's a game cell free at each end and between each and the next,
+// for them to come up over the kerb and to go down it, and nothing in the road before any of it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom)
@@ -242,10 +242,12 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 	SInt32Vec2		sCell;
 	SInt32Vec2		sRoad;
 	SInt32Vec2		sBack;
+	int32			iLong;
 	int32			i;
 
 	sAlong = GetSideAlong(eKerb);
-	for (i = -1; i <= iRoom; i++)
+	iLong = GetBayLong(iRoom, HasTwoAbreast(x, y, eKerb, iRoom));
+	for (i = -1; i <= iLong; i++)
 	{
 		sCell.Init(x + i * sAlong.x, y + i * sAlong.y);
 		sRoad = GetBeside(sCell.x, sCell.y, eKerb);
@@ -266,6 +268,47 @@ bool CStreetFittings::IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoo
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many game cells so many take along the kerb, with one between each and the next.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CStreetFittings::GetBayLong(int32 iRoom, bool bAbreast) { return (bAbreast ? (iRoom + 1) / 2 : iRoom) * 2 - 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for a second beside each, a game cell farther from the kerb, and for whoever goes by them past that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::HasTwoAbreast(int32 x, int32 y, ECitySide eKerb, int32 iRoom)
+{
+	SStreetFeatures	sFeatures;
+	SInt32Vec2		sAlong;
+	SInt32Vec2		sBack;
+	SInt32Vec2		sPast;
+	int32			i;
+
+	sAlong = GetSideAlong(eKerb);
+	for (i = -1; (iRoom > 1) && (i <= GetBayLong(iRoom, true)); i++)
+	{
+		sBack = GetBeside(x + i * sAlong.x, y + i * sAlong.y, GetOppositeSide(eKerb));
+		sPast = GetBeside(sBack.x, sBack.y, GetOppositeSide(eKerb));
+		if (!IsFree(sBack.x, sBack.y) || IsInBay(sBack.x, sBack.y) || !mpcLayout->IsInside(sPast.x, sPast.y) || (mpcLayout->GetGround(sBack.x, sBack.y) != CG_Pavement) ||
+			(mpcLayout->GetGround(sPast.x, sPast.y) != CG_Pavement) || (mpcGrid->GetGroundHeight(sBack.x, sBack.y) != mpcGrid->GetGroundHeight(x, y)))
+		{
+			return false;
+		}
+		mpcStreets->GetFeatures(sBack.x, sBack.y, &sFeatures);
+		if (sFeatures.uiKerbs != 0)
+		{
+			return false;
+		}
+	}
+	return iRoom > 1;
 }
 
 
@@ -299,19 +342,38 @@ void CStreetFittings::PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRo
 {
 	SParkingPlace	sPlace;
 	SInt32Vec2		sAlong;
+	SInt32Vec2		sCell;
+	bool			bAbreast;
+	int32			iRow;
 	int32			i;
 
 	sAlong = GetSideAlong(eKerb);
+	bAbreast = HasTwoAbreast(x, y, eKerb, iRoom);
+	for (i = 0; i < GetBayLong(iRoom, bAbreast); i++)
+	{
+		sCell.Init(x + i * sAlong.x, y + i * sAlong.y);
+		*mauiBays.Get(mpcLayout->GetCellIndex(sCell.x, sCell.y)) = 1;
+		if (bAbreast)
+		{
+			sCell = GetBeside(sCell.x, sCell.y, GetOppositeSide(eKerb));
+			*mauiBays.Get(mpcLayout->GetCellIndex(sCell.x, sCell.y)) = 1;
+		}
+	}
 	for (i = 0; i < iRoom; i++)
 	{
-		sPlace.uiX = (uint16)(x + i * sAlong.x);
-		sPlace.uiY = (uint16)(y + i * sAlong.y);
+		iRow = (bAbreast ? i / 2 : i) * 2;
+		sCell.Init(x + iRow * sAlong.x, y + iRow * sAlong.y);
+		if (bAbreast && (i % 2 != 0))
+		{
+			sCell = GetBeside(sCell.x, sCell.y, GetOppositeSide(eKerb));
+		}
+		sPlace.uiX = (uint16)sCell.x;
+		sPlace.uiY = (uint16)sCell.y;
 		sPlace.uiLevel = mpcGrid->GetGroundLevel(sPlace.uiX, sPlace.uiY);
 		sPlace.uiFacing = GetSideBefore(eKerb);
 		sPlace.iAside = (int8)(IsSeenSide(eKerb) ? PATTERN_SIZE / 2 - SCOOTER_BAY_DEEP / 2 : SCOOTER_BAY_DEEP / 2 - PATTERN_SIZE / 2);
 		sPlace.uiKeptFor = uiKeptFor;
 		pasBays->Add(&sPlace);
-		*mauiBays.Get(mpcLayout->GetCellIndex(sPlace.uiX, sPlace.uiY)) = 1;
 	}
 }
 

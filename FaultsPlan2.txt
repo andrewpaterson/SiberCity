@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stages 1 to 3 are built
-Next: 22, scooters; then the tests' cities are chosen again, once for the whole of stage 4
+Next: the tests' cities are chosen again, once for the whole of stage 4; then stage 5, from 35
 Waiting on the user: nothing
 
 # SiberCity: 40 faults and missing features
@@ -84,6 +84,7 @@ None is open.  Answered on 1 January 2027:
 - **20 Neon [new]:** two to four standing signs in each park (a tree, a fish, a moon, an entrance arch), one colour to a park. Then station and bus stop totems, car park arrows, food stalls, hand-made tubes in the slum, and tubes under bridges. Glow costs drawing time, so I measure as I add.
   - Built 2027-01-01: two to four signs in a park, all of one colour and beside its paths, with an arch over a narrow way in (29 of city 1's 39 parks have some); one at each bus stop that has room, by each platform's stairs and at the front of each car park; a bowl on the roofs of some food stalls; bent tubes on about half of the shacks that had lamps; tubes under the railway and the motorway over the pavements, and along the motorway where a road goes under it. Drawing takes as long as before. TestOutdoors checks it. Picture: ~/tmp/sibercity-faults2/neon-after.png
 - **22 Scooters [sure]:** a scooter is exactly one cell long and places are on neighbouring cells. Park two abreast, then leave a cell empty. Narrow pavements have room for single file only.
+  - Built 2027-01-01: two abreast on the wide pavements of the main streets and in the places in the road, in single file on the narrow ones, and an empty game cell from each row to the next. City 1 has 513 places for them, where it had 476. TestScooterBays checks that none is right behind another.
 
 ## Stage 5: seats and rooms (needs stage 2's rooms)
 - **35 Seats [sure]:** shop, bank and clinic queues always stand, so waiting benches stay empty. Let them sit. Add seats to barrel tables, bus shelters, roof loungers, couches and high chairs. Remove what still has no use, and test every seat.

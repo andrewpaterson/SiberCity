@@ -94,6 +94,8 @@ protected:
 	bool			IsByBay(int32 x, int32 y, ECitySide eKerb);
 	bool			IsScooterWindow(int32 x, int32 y);
 	bool			IsRoomForBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom);
+	int32			GetBayLong(int32 iRoom, bool bAbreast);
+	bool			HasTwoAbreast(int32 x, int32 y, ECitySide eKerb, int32 iRoom);
 	void			PutScooterBay(int32 x, int32 y, ECitySide eKerb, int32 iRoom, uint8 uiKeptFor, CArrayTemplate<SParkingPlace>* pasBays);
 	bool			IsInBay(int32 x, int32 y);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 uiProp);

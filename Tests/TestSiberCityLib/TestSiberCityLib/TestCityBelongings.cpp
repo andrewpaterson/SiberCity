@@ -410,6 +410,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	COwnedVehicles*			pcVehicles;
 	CArrayTemplate<uint8>	auiParked;
 	SOwnedVehicle*			psVehicle;
+	SOwnedVehicle*			psFound;
 	SParkingPlace*			psPlace;
 	SDwelling*				psDwelling;
 	CSubjectCard			cCard;
@@ -444,8 +445,9 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		aiOwners[psVehicle->uiOwnerKind]++;
 		psPlace = pcVehicles->GetPlace(psVehicle->uiPlace);
 		iWrong += ((*auiParked.Get(psVehicle->uiPlace))++ != 0) ? 1 : 0;
-		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
-		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
+		psFound = pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY));
+		iWrong += ((psFound != pcVehicles->FindAt(GetTailCell(psPlace))) || (psFound == NULL)) ? 1 : 0;
+		iWrong += ((psFound != psVehicle) && ((psFound == NULL) || (psVehicle->uiKind != VK_Scooter) || (psFound->uiKind != VK_Scooter))) ? 1 : 0;		//Two scooters stand in one place in the road.
 		psPlace = pcVehicles->GetPlace((psVehicle->uiOwnPlace != BEHAVIOUR_NONE) ? psVehicle->uiOwnPlace : psVehicle->uiPlace);
 		uiFor = (psVehicle->uiOwnerKind == VO_City) ? ((psVehicle->uiKind == VK_ArmouredVan) ? (uint8)VK_Police : psVehicle->uiKind) : (uint8)PARKING_FOR_ANY;
 		uiFor = ((psVehicle->uiKind == VK_Scooter) && IsForScooters(psPlace->uiKeptFor)) ? psPlace->uiKeptFor : uiFor;

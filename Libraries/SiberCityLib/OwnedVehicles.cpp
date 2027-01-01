@@ -600,7 +600,7 @@ bool COwnedVehicles::IsLent(const SOwnedVehicle* psVehicle) const { return (psVe
 
 //////////////////////////////////////////////////////////////////////////
 //
-// That which stands with its nose or its tail in a game cell, or NULL.
+// That which stands with its nose or its tail in a game cell, or NULL.  The first if two scooters do.
 //
 //////////////////////////////////////////////////////////////////////////
 SOwnedVehicle* COwnedVehicles::FindAt(SInt32Vec2 sCell)

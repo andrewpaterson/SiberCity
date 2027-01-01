@@ -34,7 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
 #define HELP_EVERY				24	//Game cells along a street from one place that's kept for whoever's called to help to the next.
-#define SCOOTERS_IN_GAPS		90	//Of 100 places that no car can stand in, how many two scooters can.  More of them stand on the pavement by the others (ScooterBays.cpp).
+#define SCOOTERS_IN_GAPS		90	//Of 100 places that no car can stand in, how many two scooters can, side by side.  More of them stand on the pavement by the others (ScooterBays.cpp).
 #define PARKING_LEAST			65	//Of 100 such places on the street with the fewest that a vehicle can stand in, and up to 70 more on others.
 #define WAY_IN_WIDE				4	//Game cells of the kerb before a car park or a service's yard, in the middle.
 #define SERVICE_CHANCE			65		//Of what's at the kerb beside a police station or a hospital being theirs.  It always is in front.

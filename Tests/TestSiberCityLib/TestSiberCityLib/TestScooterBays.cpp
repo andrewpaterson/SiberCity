@@ -43,6 +43,9 @@ struct STestBays
 	int32	iFull;		//Something else is where it stands, or whoever's on it sits.
 	int32	iRound;		//Whoever goes along the pavement has to go round by another way.
 	int32	iDoors;		//A door's opened onto one.
+	int32	iBehind;	//Right behind another,
+	int32	iAbreast;	//or beside one: on a pavement,
+	int32	iRoadAbreast;	//or in the road.
 	int32	iNoRoom;	//Nobody can stand beside it, or somebody could stand in it.
 };
 
@@ -107,6 +110,36 @@ static bool IsRoomBeside(CFootPaths* pcPaths, const SParkingPlace* psPlace, ECit
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether another place for a scooter is so many fine cells in front of it and to its right.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasOtherAt(CCityGrid* pcGrid, const SParkingPlace* psPlace, int32 iBefore, int32 iRight)
+{
+	SParkingPlace*	psOther;
+	SInt32Vec3		sMiddle;
+	SInt32Vec3		sOther;
+	SInt32Vec2		sAhead;
+	SInt32Vec2		sRight;
+	size			ui;
+
+	sMiddle = GetParkedMiddle(pcGrid, psPlace);
+	sAhead = GetSideStep((ECitySide)psPlace->uiFacing);
+	sRight = GetSideStep(GetSideAfter(psPlace->uiFacing));
+	for (ui = 0; ui < pcGrid->GetParking()->NumElements(); ui++)
+	{
+		psOther = pcGrid->GetParking()->Get(ui);
+		sOther = GetParkedMiddle(pcGrid, psOther);
+		if (IsForScooters(psOther->uiKeptFor) && (sOther.x - sMiddle.x == (sAhead.x * iBefore + sRight.x * iRight) * WALK_UNITS) && (sOther.y - sMiddle.y == (sAhead.y * iBefore + sRight.y * iRight) * WALK_UNITS))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each of those on a pavement stands along its kerb with the road to its right.  Nothing's in it and no car can be left before it, and people
 // walk straight past.
 //
@@ -163,14 +196,21 @@ static void LookAtBays(CCity* pcCity, STestBays* psSeen)
 		psPlace = pasPlaces->Get(ui);
 		bSale = IsKeptForSale(psPlace->uiKeptFor);
 		psSeen->iScooters += (IsForScooters(psPlace->uiKeptFor) && !bSale) ? 1 : 0;
+		psSeen->iBehind += (IsForScooters(psPlace->uiKeptFor) && HasOtherAt(pcCity->GetGrid(), psPlace, PATTERN_SIZE, 0)) ? 1 : 0;
 		if (!IsInScooterBay(pcCity->GetLayout(), psPlace))
 		{
+			psSeen->iRoadAbreast += (IsForScooters(psPlace->uiKeptFor) && HasOtherAt(pcCity->GetGrid(), psPlace, 0, 2 * SCOOTERS_ABREAST)) ? 1 : 0;
 			continue;
 		}
 		psSeen->iBays += bSale ? 0 : 1;
+		psSeen->iAbreast += HasOtherAt(pcCity->GetGrid(), psPlace, 0, PATTERN_SIZE) ? 1 : 0;
 		eKerb = GetSideAfter(psPlace->uiFacing);
 		sAlong = GetSideStep((ECitySide)psPlace->uiFacing);
 		sRoad = GetBeside(psPlace->uiX, psPlace->uiY, eKerb);
+		if (HasOtherAt(pcCity->GetGrid(), psPlace, 0, PATTERN_SIZE))
+		{
+			sRoad = GetBeside(sRoad.x, sRoad.y, eKerb);
+		}
 		psSeen->iMain += ((pcCity->GetLayout()->GetGround(sRoad.x, sRoad.y) == CG_Arterial) && !bSale) ? 1 : 0;
 		psSeen->iWrong += (pcCity->GetLayout()->GetGround(sRoad.x, sRoad.y) <= CG_Street) ? 0 : 1;
 		psSeen->iShut += *auiParked.Get(pcCity->GetLayout()->GetCellIndex(sRoad.x, sRoad.y));
@@ -210,11 +250,14 @@ void TestScooterBays(void)
 		LookAtBays(&cCity, &sSeen);
 		cCity.Kill();
 	}
-	gcLogger.Info2("Of ", IntToString(sSeen.iScooters), " places for a scooter ", IntToString(sSeen.iBays), " are on a pavement, ", IntToString(sSeen.iMain), " of them by a main street", NULL);
+	gcLogger.Info2("Of ", IntToString(sSeen.iScooters), " places for a scooter ", IntToString(sSeen.iBays), " are on a pavement, ", IntToString(sSeen.iMain), " of them by a main street.  ", IntToString(sSeen.iAbreast), " have another beside them on a pavement and ", IntToString(sSeen.iRoadAbreast), " in the road", NULL);
 	AssertTrue(sSeen.iScooters > 100);
 	AssertTrue(sSeen.iBays * 100 >= sSeen.iScooters * 60);
 	AssertTrue(sSeen.iBays * 100 <= sSeen.iScooters * 80);
 	AssertTrue(sSeen.iMain * 2 > sSeen.iBays);
+	AssertInt(0, sSeen.iBehind);
+	AssertTrue(sSeen.iAbreast > 10);
+	AssertTrue(sSeen.iRoadAbreast > 10);
 	AssertInt(0, sSeen.iWrong);
 	AssertInt(0, sSeen.iShut);
 	AssertInt(0, sSeen.iDoors);

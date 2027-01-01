@@ -258,7 +258,6 @@ size NumPlacesOutside(CCityGrid* pcGrid)
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<SParkingPlace>* pasBays)
 {
 	SParkingPlace	sPlace;
-	SInt32Vec2		sBehind;
 	SCityProp*		psProp;
 	size			uiProps;
 	size			ui;
@@ -287,14 +286,13 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid, CArrayTemplate<
 					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_KEPT) != 0) ? (uint8)PARKING_FOR_HELP : sPlace.uiKeptFor;
 					sPlace.uiKeptFor = ((psProp->uiState & PROP_SCOOTERS) != 0) ? (uint8)VK_Scooter : sPlace.uiKeptFor;
-					sBehind = GetBeside(x, y, GetOppositeSide(sPlace.uiFacing));
-					pcGrid->GetParking()->Add(&sPlace);
 					if (sPlace.uiKeptFor == VK_Scooter)
 					{
-						sPlace.uiX = (uint16)sBehind.x;
-						sPlace.uiY = (uint16)sBehind.y;
+						sPlace.iAside = -SCOOTERS_ABREAST;		//And another beside it.
 						pcGrid->GetParking()->Add(&sPlace);
+						sPlace.iAside = SCOOTERS_ABREAST;
 					}
+					pcGrid->GetParking()->Add(&sPlace);
 				}
 			}
 		}
