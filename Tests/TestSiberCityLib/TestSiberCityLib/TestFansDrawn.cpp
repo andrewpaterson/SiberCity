@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define STANDING_FAN_BLADES	5
 #define FANS_TOWN		192
 #define FANS_PEOPLE		1000
 #define WELD_TOWN		256		//That has a workshop with welders.
@@ -104,6 +105,82 @@ static void CheckDrawnFan(CPictureStore* pcStore, uint16 uiProp, uint8 uiTurn)
 	cColours.Kill();
 	cDepths.Kill();
 	cFrom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much its blades change when they've gone round by one of them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountBladeChange(SPropPicture* psProp, CDepthPicture* pcFrom, SFanDisc* psDisc)
+{
+	CColourPicture	cColours;
+	CDepthPicture	cDepths;
+	ARGB32			sWas;
+	ARGB32			sIs;
+	int32			iChange;
+	int32			iPixels;
+	int32			x;
+	int32			y;
+
+	cColours.Init(psProp->cColours.GetWidth() + 2 * FAN_BESIDE, psProp->cColours.GetHeight() + 2 * FAN_BESIDE);
+	cDepths.Init(cColours.GetWidth(), cColours.GetHeight());
+	DrawFan(psProp, pcFrom, psDisc, FAN_SWINGS / 2, FAN_SPINS / STANDING_FAN_BLADES, &cColours, &cDepths);
+	iChange = 0;
+	iPixels = 0;
+	for (y = (int32)psDisc->sMiddle.y - 5; y <= (int32)psDisc->sMiddle.y + 5; y++)
+	{
+		for (x = (int32)psDisc->sMiddle.x - 4; x <= (int32)psDisc->sMiddle.x + 4; x++)
+		{
+			sWas = psProp->cColours.Get(x, y);
+			sIs = cColours.Get(x + FAN_BESIDE, y + FAN_BESIDE);
+			if ((sWas != COLOUR_CLEAR) && (sIs != COLOUR_CLEAR))
+			{
+				iPixels++;
+				iChange += GetUnlikeness(sWas, sIs) * 100;
+			}
+		}
+	}
+	cDepths.Kill();
+	cColours.Kill();
+	return iChange / Greater(iPixels, 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A standing one's blades go round where they meet.  Round anywhere two pixels from there, they'd look less like themselves.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFanHub(CPictureStore* pcStore)
+{
+	static const int32	aaiOff[4][2] = { {-2, 0}, {2, 0}, {0, -2}, {0, 2} };
+	SPropPicture*		psProp;
+	CDepthPicture		cFrom;
+	SFanDisc			sDisc;
+	SFanDisc			sOff;
+	size				uiPicture;
+	uint8				uiTurn;
+	int32				i;
+	int32				iChange;
+
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		uiPicture = pcStore->GetPropPictures()->Find(PR_StandingFan, uiTurn);
+		psProp = pcStore->GetPropPictures()->Get(uiPicture);
+		AssertTrue(FindFanDisc(psProp, &sDisc));
+		cFrom.Init();
+		pcStore->GetPropPictures()->DrawDepths(&cFrom, uiPicture);
+		iChange = CountBladeChange(psProp, &cFrom, &sDisc);
+		for (i = 0; i < 4; i++)
+		{
+			sOff = sDisc;
+			sOff.sMiddle.Init(sDisc.sMiddle.x + (float32)aaiOff[i][0], sDisc.sMiddle.y + (float32)aaiOff[i][1]);
+			AssertTrue(CountBladeChange(psProp, &cFrom, &sOff) > iChange);
+		}
+		cFrom.Kill();
+	}
 }
 
 
@@ -470,6 +547,7 @@ void TestFansDrawn(void)
 	MakeCity(&cCity, 1, FANS_TOWN, FANS_TOWN);
 	cStore.Init(cCity.GetGrid(), cCity.GetPictures(), TEST_PICTURES);
 	TestDrawnFans(&cStore);
+	TestFanHub(&cStore);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)FANS_PEOPLE);
 	pArea = OTMalloc<CCityArea>(cCity.GetGrid(), &cStore, FANS_WIDTH, FANS_HEIGHT);
 	pArea->SetSteps(cCity.GetRecords(), cCity.GetRooms());

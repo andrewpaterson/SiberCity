@@ -27,7 +27,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define FAN_SWING_MOST		0.44f	//Radians to either side.
 #define FAN_NECK			4		//Pixels across that a pole is, at the most.
-#define FAN_RIM				0.80f	//How far out the blades go on a standing one.  Its cage doesn't turn.
+#define FAN_HUB_ACROSS		1.0f	//Pixels from the middle of its cage to where its blades meet, as it's painted: across, to the side that its face goes up to,
+#define FAN_HUB_DOWN		0.75f	//and down.
+#define FAN_RIM				0.70f	//How far out the blades go on a standing one.  Its cage doesn't turn.
 #define FAN_BAR_BRIGHT		150		//What's brighter than this on a street one's face is the bars over it.
 #define STREET_FAN_RADIUS	2.3f	//Fine cells.
 #define FAN_ACROSS			((float32)(CELL_HALF_WIDTH) / PATTERN_SIZE)		//Pixels that a fine cell is across, along a wall.
@@ -108,6 +110,7 @@ static bool FindHead(SPropPicture* psProp, SFanDisc* psDest)
 		}
 	}
 	psDest->fSlope = (iSlants > 0) ? 0.5f : -0.5f;
+	psDest->sMiddle.Init(psDest->sMiddle.x - psDest->fSlope * 2.0f * FAN_HUB_ACROSS, psDest->sMiddle.y + FAN_HUB_DOWN);
 	psDest->fRadius = (float32)(iRight - iLeft + 1) * 0.5f / FAN_ACROSS;
 	return true;
 }

@@ -33,7 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //Where a fan is on its prop's picture.
 struct SFanDisc
 {
-	SFloat32Vec2	sMiddle;	//In pixels.
+	SFloat32Vec2	sMiddle;	//What it turns round, in pixels.
 	float32			fRadius;	//That its blades reach, in fine cells.
 	float32			fSlope;		//How far down the screen it goes for each pixel to the right, along a level line.
 	int32			iNeck;		//The first row that isn't its head's.  0 if it has none that swings.
