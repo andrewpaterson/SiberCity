@@ -90,6 +90,7 @@ public:
 	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None, int32 iTwist = 0);
 	SFlashPicture*		DrawFlash(SPersonPicture* psWho, EPersonThing eWeapon);		//NULL if none of it's to be seen.
 	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
+	void				CutAtWater(SPersonPicture* psDest, int32 iRows);
 	void				DrawTouches(SPersonPicture* psDest, const SPersonShown* psShown, uint32 uiTick);
 	const char*			GetProblems(void);
 	const char*			GetThingProblems(void);

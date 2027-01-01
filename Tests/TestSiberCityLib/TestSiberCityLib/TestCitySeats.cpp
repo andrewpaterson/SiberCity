@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SEATS_PEOPLE	2000
 #define SEATS_FROM		(7 * 60)
 #define SEATS_MINUTES	(12 * 60)
+#define TEST_POOL_ACROSS	(PATTERN_SIZE * WALK_UNITS + 10 * WALK_UNITS / 4)	//From one who sits in a pool to who sits across from them.
 
 
 //What's sat on that nobody used to sit on.
@@ -96,6 +97,67 @@ static void TestEverySeatIsUsed(void)
 	}
 	AssertTrue(iSeats > 20);
 	cTable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's in a bath lies along it, and in a pool they sit at its ends and look across to each other, all with the water over their hips.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBaths(CCityHomes* pcHomes, CCityGrid* pcGrid)
+{
+	SRoomSpot*	psSpot;
+	SRoomSpot*	psOther;
+	SInt32Vec2	sAhead;
+	SInt32Vec3	sAt;
+	uint16		uiBath;
+	int32		iBaths;
+	int32		iPool;
+	int32		iAcross;
+	uint32		ui;
+	uint32		uiOther;
+
+	iBaths = 0;
+	iPool = 0;
+	iAcross = 0;
+	for (ui = 0; ui < pcHomes->NumSpots(); ui++)
+	{
+		psSpot = pcHomes->GetSpot(ui);
+		if ((psSpot->uiTask != PTA_Bathe) && (psSpot->uiTask != PTA_BatheOut))
+		{
+			AssertInt(0, GetWaterOver(psSpot->uiProp));
+			continue;
+		}
+		AssertTrue(GetWaterOver(psSpot->uiProp) > 2 * WALK_UNITS);
+		if (psSpot->uiTask == PTA_Bathe)
+		{
+			iBaths++;
+			sAhead = GetSideStep((ECitySide)psSpot->uiBodyFacing);
+			sAt.Init(psSpot->sBody.x / WALK_UNITS, psSpot->sBody.y / WALK_UNITS, (psSpot->sBody.z + GetWaterOver(psSpot->uiProp)) / WALK_UNITS - 1);
+			uiBath = pcGrid->GetKind(sAt.x, sAt.y, sAt.z);
+			AssertTrue(pcGrid->GetKind(sAt.x + 2 * sAhead.x, sAt.y + 2 * sAhead.y, sAt.z) == uiBath);
+			AssertTrue(pcGrid->GetKind(sAt.x - 2 * sAhead.x, sAt.y - 2 * sAhead.y, sAt.z) == uiBath);
+			AssertTrue(pcGrid->GetKind(sAt.x + 3 * sAhead.y, sAt.y + 3 * sAhead.x, sAt.z) != uiBath);
+			AssertTrue(pcGrid->GetKind(sAt.x - 3 * sAhead.y, sAt.y - 3 * sAhead.x, sAt.z) != uiBath);
+			continue;
+		}
+		iPool++;
+		sAhead = GetSideStep((ECitySide)psSpot->uiBodyFacing);
+		for (uiOther = 0; uiOther < pcHomes->NumSpots(); uiOther++)
+		{
+			psOther = pcHomes->GetSpot(uiOther);
+			if ((psOther->uiTask == PTA_BatheOut) && (psOther->uiBodyFacing == GetOppositeSide((ECitySide)psSpot->uiBodyFacing)) && (psOther->sBody.z == psSpot->sBody.z) &&
+				(psOther->sBody.x - psSpot->sBody.x == sAhead.x * TEST_POOL_ACROSS) && (psOther->sBody.y - psSpot->sBody.y == sAhead.y * TEST_POOL_ACROSS))
+			{
+				iAcross++;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iBaths), " baths, and ", IntToString(iPool), " places in pools", NULL);
+	AssertTrue(iBaths > 5);
+	AssertTrue(iPool > 0);
+	AssertInt(iPool, iAcross);
 }
 
 
@@ -207,6 +269,7 @@ void TestCitySeats(void)
 	MakeCity(&cCity, 6, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, SEATS_FROM, SEATS_PEOPLE);
 	TestEverySeatIsUsed();
+	TestBaths(pSimulation->GetHomes(), cCity.GetGrid());
 	TestWaitSeated(&pSimulation);
 	pSimulation = NULL;
 	cCity.Kill();

@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STRETCHER_BEFORE	(6 * WALK_UNITS)	//Its middle, from whoever pushes it.
 #define STRETCHER_HIGH		(6 * WALK_UNITS)	//What's lain on, over the floor.
 #define TROLLEY_BEFORE		(5 * WALK_UNITS)	//The same of a shop's trolley, and how far it is to one side of them while they take something from a shelf.
+#define CHILD_SITS_LOWER	(WALK_UNITS * 3 / 2)	//How much lower a child's shoulders are than a grown-up's when they sit: they sit as much higher in the water.
 #define HELD_APART			32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
 #define STOOD_UNKNOWN		2000	//Ticks, for whoever has nothing to do and has stood for who knows how long.
 #define LEAN_AFTER			80		//Ticks before anybody leans on a wall,
@@ -998,6 +999,12 @@ void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPe
 	psDest->bOn = true;
 	psDest->uiOn = (psSpot->uiUse != SU_In) ? psSpot->uiProp : (uint16)PR_Max;
 	psDest->sPlace = psSpot->sBody;
+	psDest->iWater = GetWaterOver(psSpot->uiProp);
+	if ((psDest->iWater > 0) && (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child))
+	{
+		psDest->sPlace.z += CHILD_SITS_LOWER;
+		psDest->iWater -= CHILD_SITS_LOWER;
+	}
 	psDest->uiFacing = psSpot->uiBodyFacing;
 	psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
 	psDest->bInside = (psSpot->uiProp == PR_SleepingPods) || (psSpot->uiProp == PR_AlleyToilet);
@@ -1326,6 +1333,7 @@ bool CPeopleShown::FindUnarmed(uint16 uiWho, SPersonShown* psDest)
 	psDest->bInside = false;
 	psDest->bOn = false;
 	psDest->uiOn = PR_Max;
+	psDest->iWater = 0;
 	psDest->uiAboard = CITY_NONE;
 	psDest->uiLiftCar = LIFT_CAR_NONE;
 	psDest->uiSmoke = SK_None;
@@ -1511,6 +1519,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->uiSmoke = SK_None;
 		psDest->bInside = false;
 		psDest->bOn = false;
+		psDest->iWater = 0;
 	}
 	return true;
 }

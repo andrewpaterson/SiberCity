@@ -93,6 +93,7 @@ struct SRoomSpot
 
 
 bool HoldsGoods(uint16 uiProp);
+int32 GetWaterOver(uint16 uiProp);
 bool IsEatenAt(uint16 uiProp);
 
 

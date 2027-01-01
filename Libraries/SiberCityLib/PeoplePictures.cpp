@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityUnits.h"
 
 
+#define WATER_LINE_COLOUR	GetColour(0x96e8e2)
 #define OUTLINE_MOST		600				//Pixels of one.
 #define SMOKE_PAPER		GetColour(0xe0e0d8)
 #define SMOKE_GLOW		GetColour(0xe06020)
@@ -795,6 +796,34 @@ void CPeoplePictures::DrawTouches(SPersonPicture* psDest, const SPersonShown* ps
 		sFrom.x = (psShown->sHeldFrom.x - psShown->sHeldFrom.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS);
 		sFrom.y = (psShown->sHeldFrom.x + psShown->sHeldFrom.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS);
 		DrawHeldHand(psDest, psShown->psWear, sFrom);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever's less than so many rows over their feet is under water, and there's a line of light along that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::CutAtWater(SPersonPicture* psDest, int32 iRows)
+{
+	int32	iSurface;
+	int32	x;
+	int32	y;
+
+	iSurface = PERSON_FEET_Y - iRows;
+	for (y = iSurface; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			if ((y == iSurface) && (psDest->cDepths.Get(x, y) != 0))
+			{
+				psDest->cColours.Set(x, y, WATER_LINE_COLOUR);
+				continue;
+			}
+			psDest->cColours.Set(x, y, COLOUR_CLEAR);
+			psDest->cDepths.Set(x, y, 0);
+		}
 	}
 }
 

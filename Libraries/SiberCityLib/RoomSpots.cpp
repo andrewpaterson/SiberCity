@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define BALCONY_FLOOR	4	//Quarters of a fine cell from the bottom of one to where somebody stands.
 #define QUARTER			(WALK_UNITS / 4)
+#define BATH_DEEP		15					//Quarters of a fine cell that whoever's in a bath sits under the water: it's up to their shoulders.
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
 #define STEP_OFF_FAR	9					//The same, from the middle of a seat or a bed to where it's got off to,
 #define STEP_OFF_BACK	4					//and how much further than over its back they'd rather go.
@@ -37,6 +38,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DANCE_ACROSS	(DANCE_FAR * 2 / DANCE_APART + 1)
 #define DANCE_WORTH		140
 #define WORK_REACH		4					//The same.  Nobody works at what they can't get as near as this to.
+
+
+//What's bathed in, and how each of those who do sits in it.  In quarters of a fine cell.
+struct SBathKind
+{
+	uint16	uiProp;
+	int32	iSurface;	//The water's, over the floor.
+	int32	iAlong;		//How far they are from its middle towards its right, when its back is to the north,
+	int32	aiOut[2];	//and from its back.
+	uint8	uiFaces;	//How many sides on from its back they look to.
+};
+
+
+static const SBathKind	gasBathKinds[] =
+{
+	{PR_Bath,			10,		0,		{11, 11},	2},
+	{PR_BathPool,		8,		-5,		{10, 20},	1},		//Two at each end, who look across to the others.
+	{PR_BathPool + 1,	8,		5,		{10, 20},	3},
+};
 
 
 //What's only looked at, from in front of it.
@@ -64,7 +84,7 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_SunkenSofa,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		2,		6,		13,		0,		0},
 	{PR_Toilet,			SU_Sit,		PTA_Toilet,			CN_Toilet,		255,	AT_Here,		1,		0,		9,		0,		0},
 	{PR_Shower,			SU_In,		PTA_Shower,			CN_Dirt,		255,	AT_Here,		1,		0,		10,		4,		0},
-	{PR_Bath,			SU_Sit,		PTA_Bathe,			CN_Dirt,		255,	AT_Here,		1,		0,		10,		2,		0},
+	{PR_Bath,			SU_Sit,		PTA_Bathe,			CN_Dirt,		255,	AT_Here,		1,		0,		0,		0,		0},		//gasBathKinds.
 	{PR_WashBasin,		SU_Stand,	PTA_WashDressed,	CN_Dirt,		110,	AT_Here,		1,		0,		0,		0,		0},
 	{PR_RowOfBasins,	SU_Stand,	PTA_WashDressed,	CN_Dirt,		110,	AT_Here,		2,		7,		0,		0,		0},
 	{PR_WaterDrum,		SU_Stand,	PTA_WashDressed,	CN_Dirt,		120,	AT_Here,		1,		0,		0,		0,		0},
@@ -146,8 +166,8 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_VaultDoor,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_DepositBoxes,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_CoinWashers,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Washer,	2,	7,	0,	0,	0},
-	{PR_BathPool,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	15,	1,	0},
-	{PR_BathPool + 1,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	15,	1,	0},
+	{PR_BathPool,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	0,	0,	0},		//gasBathKinds.
+	{PR_BathPool + 1,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	0,	0,	0},
 	{PR_ShowerRow,	SU_In,	PTA_ShowerOut,	CN_Dirt,	240,	AT_Here,	3,	5,	7,	2,	0},
 	{PR_BarberChair,	SU_Sit,	PTA_Haircut,	NEED_NONE,	0,	AT_Here,	1,	0,	8,	2,	0},
 	{PR_BarberChair,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
@@ -496,6 +516,34 @@ void SetSpotNeed(SRoomSpot* psSpot, uint16 uiTask, uint8 uiNeed, uint8 uiAmount)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// NULL for what nobody bathes in.
+//
+//////////////////////////////////////////////////////////////////////////
+static const SBathKind* FindBathKind(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasBathKinds); ui++)
+	{
+		if (gasBathKinds[ui].uiProp == uiProp)
+		{
+			return &gasBathKinds[ui];
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How high the water is over the place of whoever's in a thing, in WALK_UNITS.  0 if there's none in it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetWaterOver(uint16 uiProp) { return (FindBathKind(uiProp) != NULL) ? BATH_DEEP * QUARTER : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A place on a thing, in WALK_UNITS: iAlong its middle to the east or the south and iOut from its back, which are in
 // quarters of a fine cell, as iHigh is over what it stands on.
 //
@@ -652,6 +700,21 @@ bool CRoomSpots::IsTableBefore(SCityProp* psProp, SInt32Vec3 sCorner)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Along it with their back to one end, and in the water.  A thing's left is to the west when its back is to the north, and goes round with that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutInBath(SRoomSpot* psSpot, const SBathKind* psBath, SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn)
+{
+	int32	iAlong;
+
+	iAlong = ((uiTurn == CS_North) || (uiTurn == CS_East)) ? psBath->iAlong : -psBath->iAlong;
+	psSpot->sBody = GetOnThing(sCorner, sSize, uiTurn, iAlong, psBath->aiOut[psSpot->uiPlace], psBath->iSurface - BATH_DEEP);
+	psSpot->uiBodyFacing = (uint8)((uiTurn + psBath->uiFaces) & (CS_Max - 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -708,6 +771,10 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 		else
 		{
 			sSpot.sBody = GetOnThing(sCorner, sSize, uiTurn, iAlong, psKind->uiOut, ((i == 1) && (psKind->uiUpper != 0)) ? psKind->uiUpper : psKind->uiHigh);
+			if (FindBathKind(sSpot.uiProp) != NULL)
+			{
+				PutInBath(&sSpot, FindBathKind(sSpot.uiProp), sCorner, sSize, uiTurn);
+			}
 			FindStepOff(sSpot.sBody, sCorner, sSize, uiTurn, &sStand);
 		}
 		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);

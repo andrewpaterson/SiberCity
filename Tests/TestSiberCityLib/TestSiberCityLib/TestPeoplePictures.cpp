@@ -33,6 +33,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"
 #define TEST_PEOPLE				3000
 #define TEST_WARDROBES			600
+#define TEST_WATER				22		//Rows over their feet.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1415,6 +1416,61 @@ void TestFrameUnits(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing of somebody's under the water that they're in, and all that's over it is as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCutAtWater(void)
+{
+	CPeoplePictures	cPeople;
+	SPersonWear		sWear;
+	SPersonPicture*	psWhole;
+	SPersonPicture*	psCut;
+	int32			iSeen;
+	int32			iLine;
+	uint8			uiFacing;
+	int32			x;
+	int32			y;
+
+	cPeople.Init(TEST_PICTURES);
+	MakePersonWear(&sWear, 7, AG_Grown, false);
+	for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+	{
+		cPeople.Restart();
+		psWhole = cPeople.Draw(&sWear, PO_Sitting, uiFacing, 0);
+		psCut = cPeople.Draw(&sWear, PO_Sitting, uiFacing, 0);
+		cPeople.CutAtWater(psCut, TEST_WATER);
+		iSeen = 0;
+		iLine = 0;
+		for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+		{
+			for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+			{
+				if (y < PERSON_FEET_Y - TEST_WATER)
+				{
+					iSeen += (psCut->cDepths.Get(x, y) != 0) ? 1 : 0;
+					AssertTrue(psCut->cColours.Get(x, y) == psWhole->cColours.Get(x, y));
+				}
+				else if (y == PERSON_FEET_Y - TEST_WATER)
+				{
+					iLine += (psCut->cDepths.Get(x, y) != 0) ? 1 : 0;
+					AssertTrue((psCut->cDepths.Get(x, y) != 0) == (psWhole->cDepths.Get(x, y) != 0));
+				}
+				else
+				{
+					AssertInt(0, psCut->cDepths.Get(x, y));
+					AssertTrue(psCut->cColours.Get(x, y) == COLOUR_CLEAR);
+				}
+			}
+		}
+		AssertTrue(iSeen > 100);
+		AssertTrue(iLine > 8);
+	}
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePictures(void)
@@ -1426,6 +1482,7 @@ void TestPeoplePictures(void)
 	TestPartPixels();
 	TestGangJackets();
 	TestPeopleTurned();
+	TestCutAtWater();
 	TestPersonParts();
 	TestPersonWear();
 	TestWardrobes();

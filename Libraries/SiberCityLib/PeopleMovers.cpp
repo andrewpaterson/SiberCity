@@ -154,6 +154,10 @@ SPersonPicture* CPeopleMovers::DrawPerson(SPersonShown* psShown, int32 iTick)
 
 	psPicture = psShown->bBaby ? mcPeoplePictures.DrawThing(TH_BabyLying, psShown->uiFacing) : mcPeoplePictures.Draw(psShown->psWear, psShown->ePose, psShown->uiFacing, psShown->uiWalked / GetFrameUnits(psShown->ePose), psShown->eCarried, psShown->iTwist);
 	mcPeoplePictures.DrawTouches(psPicture, psShown, (uint32)iTick);
+	if (psShown->iWater > 0)
+	{
+		mcPeoplePictures.CutAtWater(psPicture, psShown->iWater * LEVEL_HEIGHT / (PATTERN_SIZE * WALK_UNITS));
+	}
 	return psPicture;
 }
 
@@ -345,6 +349,7 @@ void CPeopleMovers::DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCityS
 		sPerson.iStorey = 0;
 		sPerson.uiFacing = CS_East;
 		sPerson.uiOn = PR_Max;
+		sPerson.iWater = 0;
 		sPerson.ePose = IsWeapon(sPerson.eCarried) ? GetArmedPose(sPerson.eCarried, PO_Standing) : ((sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing);
 	}
 	psPicture = DrawPerson(&sPerson, pcSimulation->GetTicks());
