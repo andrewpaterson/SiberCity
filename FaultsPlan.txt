@@ -1,6 +1,6 @@
 Status: finished 2027-01-01 — all 72 items are built; 36, the street lights, has a model until PixelLab paints it
 Next: nothing here; the paintings are on PixelLabList.txt, and what the questions at the end bring
-Waiting on the user: the questions at the end, each with what was done meanwhile
+Waiting on the user: six choices and a go for three small builds, at the end; the other questions are settled there
 All 164 suites have passed on Linux: 159 in one run of everything landed, and the other five once their tests were mended. Nothing has been built or run on Windows
 
 # SiberCity: faults and missing features (72 items)
@@ -193,28 +193,33 @@ On SiberCity/PixelLabList.txt since 2026-12-31, all on the user's word: the weld
 - 18 overtaking is the riskiest traffic change: TrafficStress must still report no vehicles touching.
 
 ## Questions for the user
-Added as the items are built, each with what was done meanwhile.
-- 72, rooms: very big rooms are nearly empty (squats, turbine halls, baths, clinics' waiting rooms, changing rooms), as there's a most of each thing however big the room is.  Shall I fill them by their size, or are they meant to look bare?  Meanwhile they're as they were.
-- 72, rooms: a big prison cell has one bunk in it.  Shall it have more, and more prisoners, or shall such cells be divided?  Meanwhile it's as it was.
-- 72, rooms: in an open-plan home the kitchen's island stands by itself.  Shall it be by the kitchen's wall with a walkway between, or go?  Meanwhile it's as it was.
-- 60 Shacks are on the roofs of flats, shops and stacks only, as those have people who live there and a stair to the roof. Shall factories, warehouses and hotels have them too, as the props did? Meanwhile: no.
-- 60 With a shack beside it, a roof now has a door from the stair. That may answer 33's question on roof gardens: shall park keepers or those who live there tend them where there's such a door? Meanwhile: no.
-- 22 The weather outdoors runs from 16 degrees at 06:00 to 28 at 15:00, the same every day. Is that right? Meanwhile: those.
-- 22 Should people shut their windows before they go to bed? Meanwhile: about 130 of a town's 10,000 stay open all night.
-- 22 Should the wind change from day to day? Meanwhile: it doesn't, so the status line nearly always says about 18 km/h from the west.
-- 69 A new city's first day takes under a minute and a half behind its bar on your machine, and Escape begins at once. Is a full day still wanted? Meanwhile: yes.
-- 19 With only the walkways that spare people a way, a city has a quarter as many of them as before or fewer, and the alleys look emptier. Shall some stay for the look of it, over alleys where nobody gains by them? Meanwhile: no.
-- 19 Buildings let people through at any hour. Shall their doors be shut to passers-by at night? Meanwhile: no.
-- 45 Cards are a hobby only for those who gamble, so that there's no more gambling than before. Is that right? Meanwhile: so.
-- 33 There's one park keeper wherever eight plants stand close together, by day, paid by the city. Is that about right? Meanwhile: so.
-- 33 Nobody tends roof gardens, as people have no way onto a roof. Shall roofs with a garden have a door from the stairs? Meanwhile: no.
-- 35 Are the lamps' brightness and hours right: a warm pool from 19:00 to 06:00? Meanwhile: those.
-- 35 Should a building site's floodlights light the ground too? They shine one way. Meanwhile: no.
-- 51 Finding the shorter walks takes the computer about 6.7% more work in a rush hour. Is that fine? Meanwhile: yes.
-- 46 Should game cabinets light the room, as televisions do? Meanwhile: no.
-- 46 Should the table game and the pinball machine play as well? Meanwhile: they stand still.
-- 26 Should people lift street food and drinks to their mouths, and move when they drink in a bar? Meanwhile: only those who eat sitting down move.
-- 1 Is C the right key for the fine cells, and is the grey mark for "no room to stand" wanted? Meanwhile: both.
-- 40, fire escapes: where there's no room for a flight to the ground (about 1 in 4: over a pavement, on a slope, or something's built there), shall it be left with its drop ladder, go to another wall, or not be there?  Meanwhile it has the ladder, which only burglars climb.
-- 41, fire escapes: about 1 in 3 of those with a flight come down in a yard that's walled in, so nobody can use them.  Shall such a yard's fence have a gate?  Meanwhile they're only seen.
+Gone through 2027-01-01 at the user's asking: 14 were settled by what was done meanwhile, 3 have an answer that's plain but needs building, and 6 are the user's to choose (two of the 24 were one question).
+
+### Still the user's to choose
 - 42, fire escapes: nothing in the game sets a building on fire.  Shall there be fires, with people leaving by these, and a fire engine?  Meanwhile they're for a shorter way out and for when the stairs are blocked.
+- 72, rooms: very big rooms are nearly empty (squats, turbine halls, baths, clinics' waiting rooms, changing rooms), as there's a most of each thing however big the room is.  Shall I fill them by their size, or are they meant to look bare?  Meanwhile they're as they were.  I'd fill waiting rooms, changing rooms and baths by their size and leave squats bare.
+- 72, rooms: a big prison cell has one bunk in it.  Shall it have more, and more prisoners, or shall such cells be divided?  Meanwhile it's as it was.  I'd put in more bunks, as that leaves the prison's plan alone.
+- 33 and 60, roof gardens (one question, asked twice): nobody tends them.  Shall a roof with a garden have a door from the stairs, as a roof with a shack has, and those who live there tend it?  Meanwhile: no.  I'd say yes.
+- 22 Should the wind change from day to day? Meanwhile: it doesn't, so the status line nearly always says about 18 km/h from the west.  I'd say yes, a little, or the line says nothing.
+- 46 Should the table game and the pinball machine play as well? Meanwhile: they stand still.
+
+### Plain answers that need building, once the user says go
+- 41, fire escapes: about 1 in 3 of those with a flight come down in a yard that's walled in, so nobody can use them.  A gate in such a yard's fence: the user asked for stairs that people use.
+- 72, rooms: in an open-plan home the kitchen's island stands anywhere in the room.  It should stand along the kitchen's counter with a walkway between, which is what 72 asked of every prop.
+- 35 A building site's floodlights are lit and light nothing, which is the fault 35 was about.  They should light the ground the way they point.
+
+### Settled by what was done meanwhile
+- 69 A new city's first day stays: the user asked for it, and it takes under a minute and a half with Escape to skip it.
+- 51 The shorter walks cost 6.7% more work in a rush hour, which nobody sees.
+- 1 C is the key for the fine cells, and the grey mark for "no room to stand" stays.  Either is a line to change.
+- 35 The lamps are lit from 19:00 to 06:00, which are the city's dark hours (DARK_FROM), and their brightness is to be judged by looking.
+- 33 Park keepers: three in a town of 2,500, who do about as much as all the hobby gardeners.
+- 45 Whoever gambles has cards: 255 of 2,204, about as many as any other hobby has.
+- 46 Game cabinets give no light: their screens are mostly black.
+- 22 Outdoors is 16 to 28 degrees every day: the user asked for a daily curve, and the two figures are a line to change.
+- 22 Windows left open at night: 130 of 10,000, as some people would.
+- 19 No walkways for the look alone: the fault was that they saved nobody a walk.
+- 19 Buildings let passers-by through at night too: it's their public stairs, and the user's answer had no hours.
+- 60 No shacks on factories, warehouses and hotels: the user's answer made every shack somebody's home, and nobody lives there.
+- 26 Only those who eat sitting down move: that's what was asked for.
+- 40 Where there's no room for a flight to the ground, the drop ladder stays, as on a real one over a pavement.
