@@ -293,6 +293,7 @@ struct SBuildingFeatures
 
 bool	IsLitFront(uint8 uiFront);
 bool	IsShackRoofThing(int32 iThing);
+bool	IsSheetRoof(const SBuildingFeatures* psFeatures);		//Flat sheets that go out over the walls, with no parapet: a stack's.
 int32	GetShackRoofTop(const SBuildingFeatures* psFeatures, int32 iFineIn);		//Over its ceiling.
 bool		CanHaveFan(const SBuildingStyle* psStyle);
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);

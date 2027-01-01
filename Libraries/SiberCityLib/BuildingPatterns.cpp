@@ -547,11 +547,12 @@ int32 GetShackRoofTop(const SBuildingFeatures* psFeatures, int32 iFineIn)
 	return Lesser(SHACK_ROOF_LOW + (psFeatures->uiYard * PATTERN_SIZE + iFineIn) / ((psFeatures->uiThing == RT_WideShack) ? SHACK_ROOF_WIDE : SHACK_ROOF_RUN), PATTERN_SIZE);
 }
 bool IsShackRoofThing(int32 iThing) { return (iThing == RT_Shack) || (iThing == RT_WideShack); }
+bool IsSheetRoof(const SBuildingFeatures* psFeatures) { return (gasBuildingStyles[psFeatures->uiStyle].uiRoof == FK_TinRoof) && (psFeatures->uiFront != ROOF_TERRACE) && (psFeatures->uiThing != RT_SawLow) && (psFeatures->uiThing != RT_SawHigh) && !IsShackRoofThing(psFeatures->uiThing) && !IsPitchedRoof(psFeatures->uiThing); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its ribs go down the slope.  The walls go up to it, and what sticks out past them is PR_ShackEaves and the two that slope.
+// Its ribs go down the slope.  The walls go up to it, and what sticks out past them is PR_ShackEaves and those after it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeShackRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
@@ -612,7 +613,11 @@ static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, psStyle->uiRoof);
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
+		if (((psFeatures->uiWalls & (1 << iSide)) != 0) && IsSheetRoof(psFeatures))
+		{
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, 1, psStyle->uiWall);
+		}
+		else if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
 			iHigh = (psFeatures->uiFront == ROOF_TERRACE) ? 2 : 4;
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, iHigh, psStyle->uiWall);

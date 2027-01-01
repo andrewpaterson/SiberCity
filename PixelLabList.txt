@@ -59,6 +59,8 @@ Only if the user wants it
 - The inside of the trains, for the same reason: five lengths, each from the four sides a railway goes. About 20 pictures.
 - The insides of cars, vans, trucks, police cars, ambulances and rubbish trucks, for the same reason. Only what's behind
   the glass is seen, a seat or two, so it'd gain little. About 12 pictures for each of the seven.
+- The eaves of the stack homes' roofs (since 2027-01-01). They're longer than the painted ones were, so they're drawn from a
+  model, and look right beside the roof. Two lengths and a corner, from four sides: about 12 pictures.
 - The glass lift's car and shaft. The car is made from flat colours as the game starts, and looks right. About 3 pictures.
 - The scooter shop: a neon sign with a scooter on it, and scooters to stand inside. It has a plain shop's sign now, and what
   it sells only stands outside. One sign, and a scooter seen from four sides: about 5 pictures.

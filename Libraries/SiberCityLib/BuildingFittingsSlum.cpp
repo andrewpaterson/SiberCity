@@ -25,13 +25,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define STACK_SIGN_UP		10	//Over a head, in the ground storey.
 #define STACK_AWNING_UP		10
-#define STACK_EAVES_UP		13	//At the very top of a storey.
 #define STACK_CAGE_UP		4	//Round a window, and
 #define STACK_TINS_UP		3	//under one.
 #define STACK_METERS_UP		2
 #define STACK_COOLER_UP		2
 #define STACK_LADDER		60	//Of 100 stacks.
-#define STACK_EAVES			70	//Of 100 game cells of a stack's top storey.
 #define STACK_DOOR_AWNING	70	//Of 100 doors, and
 #define STACK_AWNING		16	//of the rest of the ground storey's cells.
 #define SLUM_EVERY			5	//Game cells between the places something may cross one of its alleys.
@@ -98,6 +96,7 @@ void CBuildingFittings::FitStack(void)
 				FitStackWall(x, y, CS_South, iStorey);
 				FitStackWall(x, y, CS_East, iStorey);
 			}
+			FitStackEaves(x, y);
 		}
 	}
 }
@@ -189,10 +188,6 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 	{
 		return;
 	}
-	if ((iStorey == mpcPlan->GetStoreys(x, y) - 1) && (GetChance(x, y, CH_StackEaves + eSide) < STACK_EAVES))
-	{
-		mcHanger.Hang(&sWall, STACK_EAVES_UP, PR_RaggedEaves);
-	}
 	iChance = GetChance(x, y, CH_StackFitting + iStorey * CHANCE_SIDES + eSide);
 	if (iStorey == 0)
 	{
@@ -221,6 +216,39 @@ void CBuildingFittings::FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iS
 		iChance -= gasStackFittings[ui].iOf;
 	}
 	mcWalls.LightWall(&sWall);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The sheets of its roof go out past its walls all round, where there's nothing higher beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitStackEaves(int32 x, int32 y)
+{
+	SBuildingFeatures	sFeatures;
+	int32				iStorey;
+	int32				iHeight;
+	int32				iSide;
+
+	iStorey = mpcPlan->GetStoreys(x, y);
+	if ((iStorey == 0) || !mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures) || !IsSheetRoof(&sFeatures))
+	{
+		return;
+	}
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey) + 1;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((sFeatures.uiWalls & (1 << iSide)) == 0)
+		{
+			continue;
+		}
+		mcPlacer.PutPastWall(x, y, (ECitySide)iSide, iHeight, (uint16)((GetChance(x, y, CH_StackEaves + iSide) < 50) ? PR_RaggedEaves : PR_RaggedEavesTwo));
+		if ((sFeatures.uiWalls & (1 << GetSideAfter(iSide))) != 0)
+		{
+			mcPlacer.PutPastCorner(x, y, (ECitySide)iSide, iHeight, PR_RaggedEavesCorner);
+		}
+	}
 }
 
 

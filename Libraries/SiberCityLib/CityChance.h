@@ -275,6 +275,7 @@ enum EChance
 	CH_ShackRoof,
 	CH_ShackLamps,
 	CH_ShackWindow,
+	CH_ShackEaves	= CH_ShackWindow + CHANCE_STOREYS,	//And its side.
 };
 
 

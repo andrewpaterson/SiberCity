@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COURT_MOST		4
 #define SHACK_THINGS	2		//How many things stand by a shack at most,
 #define SHACK_THING_CHANCE	45	//and in how many of 100 places beside one there's any.
+#define SHACK_RUSTED		18	//The same, of the lengths of its roof's edge.
 #define SHACK_LAMPS		40		//In how many of 100 there's a string of lamps, and how far up the wall.
 #define SHACK_LAMPS_UP	12
 #define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
@@ -531,14 +532,13 @@ void CPropGroups::FitShack(SLayoutLot* psLot, uint16 uiRoom, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What sticks out past its walls there, and whatever's on the roof, or PR_Max.  That stands on the
+// What sticks out past its walls and its corners there, and whatever's on the roof, or PR_Max.  That stands on the
 // upper of the two steps in a game cell, with its back up the slope.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
 {
 	SBuildingFeatures	sFeatures;
-	SInt32Vec2			sBeside;
 	ECitySide			eFalls;
 	uint16				uiEaves;
 	int32				iCeiling;
@@ -570,17 +570,19 @@ void CPropGroups::FitShackRoof(SInt32Vec2 sCell, int32 iStorey, uint16 uiOn)
 		{
 			continue;
 		}
-		uiEaves = PR_ShackEaves;
+		uiEaves = (GetChance(sCell.x, sCell.y, CH_ShackEaves + iSide) < SHACK_RUSTED) ? PR_ShackEavesRusted : PR_ShackEaves;
 		iFoot = ((iSide == eFalls) ? iLow : iHigh) - 1;
 		if ((iHigh > iLow) && (IsAlongX((ECitySide)iSide) != IsAlongX(eFalls)))
 		{
 			uiEaves = (uint16)((eFalls == GetSideAfter(iSide)) ? PR_ShackEavesLeft : PR_ShackEavesRight);
 			iFoot = iLow - 1;
 		}
-		sBeside = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
-		if (mpcLayout->IsInside(sBeside.x, sBeside.y))
+		mcPlacer.PutPastWall(sCell.x, sCell.y, (ECitySide)iSide, iFoot, uiEaves);
+		if ((sFeatures.uiWalls & (1 << GetSideAfter(iSide))) != 0)
 		{
-			mcPlacer.Put(sBeside.x, sBeside.y, iFoot, uiEaves, (uint8)GetOppositeSide((ECitySide)iSide));
+			//Its sheets go the way that the roof's do, from the edge that it falls to or from.
+			iFoot = ((iSide == eFalls) || (GetSideAfter(iSide) == eFalls)) ? iLow : iHigh;
+			mcPlacer.PutPastCorner(sCell.x, sCell.y, (ECitySide)iSide, iFoot - 1, (IsAlongX((ECitySide)iSide) != IsAlongX(eFalls)) ? PR_ShackEavesCorner : PR_ShackEavesCornerAcross);
 		}
 	}
 }

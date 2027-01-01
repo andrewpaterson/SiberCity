@@ -337,6 +337,101 @@ static void TestShacksSheets(STestCity* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's nothing of a building there for some way down: no lower step of the same roof.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOpenDown(CCityGrid* pcGrid, int32 x, int32 y, int32 iTop)
+{
+	int32	z;
+
+	for (z = iTop; z > iTop - SHACK_ROOF_HIGHEST; z--)
+	{
+		if (pcGrid->GetPatternKind(x, y, z) != FK_Air)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The roofs of shacks and of stacks go out past their walls and round their corners, by two fine cells or more, unless something else is in the way.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestEaves(STestCity* psCity)
+{
+	CCityGrid*	pcGrid;
+	SInt32Vec2	sFine;
+	SInt32Vec2	sOut;
+	uint16		uiKind;
+	int32		aiEdges[2];		//Of sheets and of tins.
+	int32		aiCovered[2];
+	int32		aiCorners[2];
+	int32		aiRound[2];
+	int32		iCells;
+	int32		iTins;
+	int32		iTop;
+	int32		iSide;
+	int32		x;
+	int32		y;
+	int32		z;
+	bool		bOpen;
+	bool		bOpenNext;
+
+	pcGrid = psCity->cCity.GetGrid();
+	memset(aiEdges, 0, sizeof(aiEdges));
+	memset(aiCovered, 0, sizeof(aiCovered));
+	memset(aiCorners, 0, sizeof(aiCorners));
+	memset(aiRound, 0, sizeof(aiRound));
+	iCells = pcGrid->GetWidth();
+	for (y = 1; y < pcGrid->GetDepth() - 1; y++)
+	{
+		for (x = 1; x < iCells - 1; x++)
+		{
+			iTop = pcGrid->GetGroundHeight(x, y) + pcGrid->GetLevels(x, y) * PATTERN_SIZE;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				//The fine cell in the corner between that side and the next.
+				sFine.Init(x * PATTERN_SIZE + (((iSide == CS_North) || (iSide == CS_East)) ? PATTERN_SIZE - 1 : 0), y * PATTERN_SIZE + (((iSide == CS_East) || (iSide == CS_South)) ? PATTERN_SIZE - 1 : 0));
+				for (z = iTop; (z > iTop - PATTERN_SIZE) && (pcGrid->GetPatternKind(sFine.x, sFine.y, z) == FK_Air); z--)
+				{
+				}
+				uiKind = pcGrid->GetPatternKind(sFine.x, sFine.y, z);
+				if ((uiKind != FK_ShackRoof) && (uiKind != FK_ShackRoofAcross) && (uiKind != FK_TinRoof))
+				{
+					continue;
+				}
+				iTins = (uiKind == FK_TinRoof) ? 1 : 0;
+				sOut = GetSideStep((ECitySide)iSide);
+				bOpen = IsOpenDown(pcGrid, sFine.x + sOut.x, sFine.y + sOut.y, z);
+				aiEdges[iTins] += bOpen ? 1 : 0;
+				aiCovered[iTins] += (bOpen && (pcGrid->GetKind(sFine.x + sOut.x * 2, sFine.y + sOut.y * 2, z) != FK_Air)) ? 1 : 0;
+				sOut = GetSideStep(GetSideAfter(iSide));
+				bOpenNext = IsOpenDown(pcGrid, sFine.x + sOut.x, sFine.y + sOut.y, z);
+				if (bOpen && bOpenNext)
+				{
+					sOut.Init(sOut.x + GetSideStep((ECitySide)iSide).x, sOut.y + GetSideStep((ECitySide)iSide).y);
+					aiCorners[iTins]++;
+					aiRound[iTins] += (pcGrid->GetKind(sFine.x + sOut.x * 2, sFine.y + sOut.y * 2, z) != FK_Air) ? 1 : 0;
+				}
+			}
+		}
+	}
+	for (iTins = 0; iTins < 2; iTins++)
+	{
+		gcLogger.Info2((iTins == 0) ? "Shacks: " : "Stacks: ", IntToString(aiCovered[iTins]), " of ", IntToString(aiEdges[iTins]), " edges have eaves and ", IntToString(aiRound[iTins]), " of ", IntToString(aiCorners[iTins]), " corners", NULL);
+		AssertTrue(aiEdges[iTins] > 100);
+		AssertTrue(aiCorners[iTins] > 50);
+		AssertTrue(aiCovered[iTins] * 100 >= aiEdges[iTins] * 95);
+		AssertTrue(aiRound[iTins] * 100 >= aiCorners[iTins] * 90);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -351,6 +446,7 @@ void TestShacks(void)
 	TestShacksLivedIn(&sCity);
 	TestShacksFit(&sCity);
 	TestShacksSheets(&sCity);
+	TestEaves(&sCity);
 	KillTestCity(&sCity);
 
 	ObjectsKill(false);

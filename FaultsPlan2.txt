@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
-Next: stage 3, outsides and walls: 16 shack roofs
+Next: stage 3, outsides and walls: 17 roof lights
 Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
 
 # SiberCity: 40 faults and missing features
@@ -60,6 +60,7 @@ None of these holds anything up.  Each says what I did meanwhile.
 - **12 Balconies [sure]:** they're hung on any wall with no door. Hang them only where a door fits, 7 deep (now 5), with a place to stand or smoke.
   - Built 2027-01-01: all six kinds are 7 deep (the scrap ones 6), with what stands on them at the ends and the middle clear. One is only hung where the room behind can have a door, and the door is put with it. Whoever lives there and smokes goes out on it, if nobody else is on it, and not down to the pavement. City 1 has 1,359, 1,358 of which can be stood on. It had about 2,600: the rest would have had furniture where the door goes, or had none to begin with (question 5). TestBalconies is new. TestCityStanding failed since item 10, as it took the second half of a long bed for something in the way: put right. Picture: ~/tmp/sibercity-faults2/balconies-after.png
 - **16 Shack roofs [likely]:** the eaves are one fine cell out, thin and grey. Make them two or three out, thicker, in the roof's colour, with corners. Stack homes' roofs really are inset, so they get eaves too.
+  - Built 2027-01-01: a shack's roof goes 2 fine cells out on every side, a full cell thick, in its own sheets with a rusted length here and there, and the corners are closed. Three cells hid the paths between shacks that stand close together. A stack home's roof had a high parapet round it: now its sheets go out over the walls by 2 or 3, each as long as it happened to be, with corners. TestShacks: 3,573 of 3,581 edges and 1,156 of 1,157 corners have theirs. Picture: ~/tmp/sibercity-faults2/roofs-after.png
 - **17 Roof lights [sure]:** roof glass finds no room, so single cells blink on random timers or never change. Tie each pane to the room under it, so a room's glass switches as one block.
 - **5 Flat indoor walls [sure]:** street doors, shutters, lift doors and wall lamps are one plain colour from inside. Use the outside paintings where they exist and paint the rest.
 

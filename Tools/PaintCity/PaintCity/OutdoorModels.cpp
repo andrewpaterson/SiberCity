@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Models.h"
 
 
+#define SHACK_EAVES_OUT	2		//Fine cells that a shack's roof goes past its walls.
 #define CATWALK_DECK	3.5		//How high the top of a roof's is.
 #define CATWALK_STEPS	4
 
@@ -2829,42 +2830,54 @@ static void MakeShackAerial(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The ends of a shack's roof's sheets, and their sides.  fAcross is across the ribs.
+// The edge of a shack's roof: the same sheets as the rest of it, fAcross across the ribs and fOut past the wall, and darker where they end.
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint PaintShackEdge(float64 fAcross)
+static SPaint PaintShackEdge(const SPoint& n, float64 fAcross, float64 fOut, bool bRusted)
 {
+	SPaint	sSheet;
 	float64	fRib;
 
 	fRib = PyMod(fAcross, 1);
-	return Times(Rgb(82, 100, 99), (fRib < .3) ? .68 : ((fRib < .6) ? 1.16 : 1));
+	sSheet = Times(bRusted ? Rgb(112, 60, 44) : Rgb(88, 106, 104), (fRib < .3) ? .68 : ((fRib < .6) ? 1.16 : 1));
+	if (n.z < .5)
+	{
+		return Times(sSheet, .6);
+	}
+	return ((fOut > 1.3) && (fAcross > 5) && (fAcross < 6)) ? Times(Rgb(124, 72, 50), (fRib < .3) ? .68 : 1) : sSheet;		//Rust where the rain drips.
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What of a shack's roof sticks out past its walls: along its low side and its high one, and along those it slopes past, to the left or the
-// right as they're looked at.
+// What of a shack's roof sticks out past its walls: along its low side and its high one, along those it slopes past, to the left or the
+// right as they're looked at, and round its corners, where the sheets go out from the wall or along it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeShackEaves(CModels* pcModels)
 {
-	const char*	aszNames[] = {"shack eaves left", "shack eaves right"};
+	const char*	aszSloping[] = {"shack eaves left", "shack eaves right"};
 	CModel*		pcModel;
 	float64		fLow;		//From where its lower step is, and its upper.
 	float64		fHigh;
 	int32		i;
 
 	pcModel = pcModels->Add("shack eaves");
-	pcModel->Box(0, 0, .45, 8, 1, .95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Times(PaintShackEdge(p.x), .7) : PaintShackEdge(p.x); }, FK_ShackRoof);
+	pcModel->Box(0, 0, 0, 8, SHACK_EAVES_OUT, .98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.x, p.y, false); }, FK_ShackRoof);
+	pcModel = pcModels->Add("shack eaves rusted");
+	pcModel->Box(0, 0, 0, 8, SHACK_EAVES_OUT, .98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.x, p.y, true); }, FK_ShackRoof);
 	for (i = 0; i < 2; i++)
 	{
 		fLow = (i == 0) ? 0 : 4;
 		fHigh = 4 - fLow;
-		pcModel = pcModels->Add(aszNames[i]);
-		pcModel->Box(fLow, 0, .45, fLow + 4, 1, .95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Rgb(54, 66, 68) : PaintShackEdge(p.y); }, FK_ShackRoof);
-		pcModel->Box(fHigh, 0, 1, fHigh + 4, 1, 1.95, [](const SPoint& p, const SPoint& n) { return (n.y > .5) ? Rgb(54, 66, 68) : PaintShackEdge(p.y); }, FK_ShackRoof);
+		pcModel = pcModels->Add(aszSloping[i]);
+		pcModel->Box(fLow, 0, 0, fLow + 4, SHACK_EAVES_OUT, .98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.y, 0, false); }, FK_ShackRoof);
+		pcModel->Box(fHigh, 0, 1, fHigh + 4, SHACK_EAVES_OUT, 1.98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.y, 0, false); }, FK_ShackRoof);
 	}
+	pcModel = pcModels->Add("shack eaves corner");
+	pcModel->Box(0, 0, 0, SHACK_EAVES_OUT, SHACK_EAVES_OUT, .98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.x, p.y, false); }, FK_ShackRoof);
+	pcModel = pcModels->Add("shack eaves corner across");
+	pcModel->Box(0, 0, 0, SHACK_EAVES_OUT, SHACK_EAVES_OUT, .98, [](const SPoint& p, const SPoint& n) { return PaintShackEdge(n, p.y, p.x, false); }, FK_ShackRoof);
 }
 
 

@@ -69,6 +69,29 @@ bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTu
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What sticks out from the edge of a roof: along one side of a game cell of it, or round a corner, in the game cell that only touches it there.
+// False if there's no room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::PutPastWall(int32 x, int32 y, ECitySide eSide, int32 iHeight, uint16 uiProp)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	return mpcGrid->IsInside(sBeside.x, sBeside.y) && Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+}
+bool CPropPlacer::PutPastCorner(int32 x, int32 y, ECitySide eSide, int32 iHeight, uint16 uiProp)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	sBeside = GetBeside(sBeside.x, sBeside.y, GetSideAfter(eSide));
+	return mpcGrid->IsInside(sBeside.x, sBeside.y) && Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(GetSideAfter(eSide)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of what may be more than a game cell.
 //
 //////////////////////////////////////////////////////////////////////////

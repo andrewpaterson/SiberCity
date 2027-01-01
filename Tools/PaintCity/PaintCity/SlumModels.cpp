@@ -282,24 +282,28 @@ static void MakeHerbTins(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Loose sheets that hang over a roof's edge, no two alike.
+// The ends of a stack's roof's sheets, each as long as it happened to be, out over its walls and round its corners, and a plank that holds some down.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeRaggedEaves(CModels* pcModels)
 {
-	const float64	afOut[] = {1.7, 2.4, 1.4};
-	const float64	afDrop[] = {.4, 1.1, 0};
+	const float64	aafOut[2][3] = {{2.5, 3, 2.2}, {3, 2.1, 2.7}};
+	const char*		aszNames[] = {"ragged eaves", "ragged eaves two"};
 	CModel*			pcModel;
 	int32			i;
+	int32			j;
 
-	pcModel = pcModels->Add("ragged eaves", 1, 1, 2);
-	pcModel->Room(0, 0, 0, 8, 3, 2, FK_CorrugatedSteel);
-	for (i = 0; i < 3; i++)
+	for (i = 0; i < 2; i++)
 	{
-		pcModel->Picture(SPoint(i * 2.7, afOut[i], 1.4 - afDrop[i]), SPoint(i * 2.7 + 2.6, afOut[i], 1.4 - afDrop[i] + ((i == 1) ? .4 : 0)), SPoint(i * 2.7, 0, 2),
-			[=](float64 u, float64 v) { return PaintTins(PyLesser(u, 2.5), v, 2.7, i * 2 + 1); }, FK_CorrugatedSteel);
+		pcModel = pcModels->Add(aszNames[i]);
+		for (j = 0; j < 3; j++)
+		{
+			pcModel->Box(j * 2.7, 0, 0, PyLesser(j * 2.7 + 2.7, 8), aafOut[i][j], .98,
+				[=](const SPoint& p, const SPoint& n) { return Times(PaintTins(p.x, p.y, 2.7, i * 2 + 1), (n.z < .5) ? .55 : .9); }, FK_TinRoof);
+		}
 	}
-	pcModel->Box(5.7, .1, 1.8, 7.3, 1.2, 2.2, Rgb(64, 72, 74));
+	pcModel = pcModels->Add("ragged eaves corner");
+	pcModel->Box(0, 0, 0, 2.6, 2.8, .98, [](const SPoint& p, const SPoint& n) { return Times(PaintTins(p.x, p.y, 2.7, 4), (n.z < .5) ? .55 : .9); }, FK_TinRoof);
 }
 
 
@@ -583,7 +587,6 @@ void AddSlumWallModels(CModels* pcModels)
 	MakeMeterTangle(pcModels);
 	MakeScrapAwnings(pcModels);
 	MakeHerbTins(pcModels);
-	MakeRaggedEaves(pcModels);
 	MakeSlumSigns(pcModels);
 	MakeWindowCage(pcModels);
 }
@@ -599,5 +602,6 @@ void AddSlumModels(CModels* pcModels)
 	MakeScrapWalkways(pcModels);
 	MakeShared(pcModels);
 	MakeSlumRoofs(pcModels);
+	MakeRaggedEaves(pcModels);
 }
 

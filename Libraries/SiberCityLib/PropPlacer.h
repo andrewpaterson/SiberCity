@@ -40,6 +40,8 @@ public:
 	bool	CanPutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 	bool	PutOnGround(int32 x, int32 y, uint16 uiProp, uint8 uiTurn, int32 iUp = 0);
 	bool	PutPlanted(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);	//On the ground, in what it's for, if that isn't the ground.
+	bool	PutPastWall(int32 x, int32 y, ECitySide eSide, int32 iHeight, uint16 uiProp);		//In the game cell beside that one, with its back to it.
+	bool	PutPastCorner(int32 x, int32 y, ECitySide eSide, int32 iHeight, uint16 uiProp);		//Beyond the corner between that side and the one after it.
 	int32	GetRise(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 
 protected:

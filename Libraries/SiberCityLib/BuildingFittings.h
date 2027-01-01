@@ -119,6 +119,7 @@ protected:
 	void	FitStack(void);
 	void	HangStackSign(void);
 	void	HangStackLadder(void);
+	void	FitStackEaves(int32 x, int32 y);
 	void	FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 
 	void	Cross(size uiRoad);
