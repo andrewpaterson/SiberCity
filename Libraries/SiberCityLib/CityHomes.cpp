@@ -832,7 +832,7 @@ void CCityHomes::AddStalls(void)
 				AddArea(HA_Shop, uiLot, CITY_NONE);
 				masAreas.Tail()->uiServices = (uint32)1 << SV_Stall;
 				masAreas.Tail()->uiToilet = FindToilet(sCell);
-				masAreas.Tail()->bLate = IsNearBar(sCell) || cSpots.IsNearSubway(sCell);
+				masAreas.Tail()->bLate = IsNearBar(sCell);
 			}
 		}
 		if (uiLot != CITY_NONE)

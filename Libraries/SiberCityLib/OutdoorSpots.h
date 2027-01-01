@@ -76,7 +76,6 @@ public:
 	void	Find(CArrayTemplate<SRoomSpot>* pasDest);
 	void	FindRoofGardens(CArrayTemplate<SRoomSpot>* pasDest, CIndoorWays* pcWays);
 	void	FindStalls(CArrayTemplate<SRoomSpot>* pasDest);
-	bool	IsNearSubway(SInt32Vec2 sCell);
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);

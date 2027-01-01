@@ -81,17 +81,15 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6,		0}},
 	{PR_RoadSign,			FB_Kerb,		{12,	12,		12,		12,		12,			14,		8}},
 	{PR_NamePost,			FB_Kerb,		{8,		8,		8,		8,		6,			6,		4}},
-	{PR_NeonTotem,			FB_Kerb,		{16,	18,		8,		2,		4,			2,		0}},
+	{PR_NeonTotem,			FB_Kerb,		{26,	26,		12,		2,		4,			2,		0}},
 	{PR_SandwichBoard,		FB_Kerb,		{3,		10,		4,		1,		2,			0,		0}},
-	{PR_MapStand,			FB_Kerb,		{8,		6,		4,		2,		0,			0,		0}},
+	{PR_MapStand,			FB_Kerb,		{16,	12,		8,		3,		0,			0,		0}},
 	{PR_NewsTicker,			FB_Kerb,		{9,	5,		1,		0,		0,			0,		0}},
 	{PR_BuskerKit,			FB_Wall,		{3,		6,		1,		0,		0,			0,		0}},
 	{PR_BarrelTable,		FB_Either,	{0,		6,		4,		1,		4,			2,		6}},
 	{PR_CafeUmbrella,		FB_Kerb,		{5,		9,		4,		2,		0,			0,		0}},
 	{PR_MarketUmbrella,		FB_Either,	{0,		4,		2,		0,		0,			0,		4}},
 	{PR_Cones,				FB_Kerb,		{2,		2,		4,		4,		6,			8,		4}},
-	{PR_SubwayEntrance,		FB_Kerb,		{90,	60,		40,		12,		0,			10,		0}},
-	{PR_BasementSteps,		FB_Wall,		{6,		10,		10,		4,		6,			0,		0}},
 };
 
 
@@ -108,7 +106,6 @@ static const SStreetFitting	gasAlleyFittings[] =
 	{PR_VendingMachine,		FB_Either,	{6,		8,		8,		0,		2,			0,		0}},
 	{PR_TyreStack,			FB_Wall,		{0,		0,		4,		4,		12,			6,		10}},
 	{PR_Shrine,				FB_Either,	{0,		4,		8,		8,		0,			0,		6}},
-	{PR_BasementSteps,		FB_Wall,		{8,		14,		12,		6,		8,			4,		0}},
 	{PR_AlleyMattress,		FB_Wall,		{4,		8,		12,		6,		8,			4,		6}},
 	{PR_ShoppingTrolley,	FB_Wall,		{2,		8,		10,		6,		4,			2,		8}},
 	{PR_DeliveryCart,		FB_Wall,		{4,		10,		2,		0,		8,			6,		0}},
@@ -116,7 +113,7 @@ static const SStreetFitting	gasAlleyFittings[] =
 	{PR_CableDrum,			FB_Wall,		{4,		2,		2,		2,		10,			14,		10}},
 	{PR_StreetFan,			FB_Wall,		{6,		6,		4,		0,		6,			6,		4}},
 	{PR_GasCylinders,		FB_Wall,		{2,		4,		2,		2,		10,			12,		12}},
-	{PR_NeonTotem,			FB_Either,	{4,		8,		4,		0,		0,			0,		0}},
+	{PR_NeonTotem,			FB_Either,	{8,		12,		8,		0,		0,			0,		0}},
 };
 
 

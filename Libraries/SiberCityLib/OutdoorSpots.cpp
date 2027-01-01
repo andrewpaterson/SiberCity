@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define THING_REACH		3		//Fine cells before it that someone can use it from.
 #define PLAY_AMOUNT		60		//Of the boredom of whoever plays on something.
 #define TEND_AMOUNT		45		//Of the boredom of whoever sees to a plant.
-#define SUBWAY_NEAR		10		//Game cells each way.
 #define QUARTERS		4		//In a fine cell.
 #define CELL_QUARTERS	(PATTERN_SIZE * QUARTERS)
 #define STALL_IN		26		//Quarters of a fine cell from the end that whoever serves gets in by.
@@ -191,35 +190,6 @@ void COutdoorSpots::FindStalls(CArrayTemplate<SRoomSpot>* pasDest)
 			}
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether there's a way down to the subway within a short walk.
-//
-//////////////////////////////////////////////////////////////////////////
-bool COutdoorSpots::IsNearSubway(SInt32Vec2 sCell)
-{
-	SCityProp*	psProp;
-	size		uiProps;
-	int32		x;
-	int32		y;
-
-	for (y = Greater(sCell.y - SUBWAY_NEAR, 0); y <= Lesser(sCell.y + SUBWAY_NEAR, mpcGrid->GetDepth() - 1); y++)
-	{
-		for (x = Greater(sCell.x - SUBWAY_NEAR, 0); x <= Lesser(sCell.x + SUBWAY_NEAR, mpcGrid->GetWidth() - 1); x++)
-		{
-			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
-			{
-				if (psProp->uiProp == PR_SubwayEntrance)
-				{
-					return true;
-				}
-			}
-		}
-	}
-	return false;
 }
 
 

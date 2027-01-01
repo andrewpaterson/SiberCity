@@ -417,27 +417,6 @@ static SPaint PaintDish(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static CTexture DownTexture(float64 fNum, const SPaint& sColour)
-{
-	return CTexture([=](float64 u, float64 v)
-	{
-		if (u > fNum * .94)
-		{
-			return Rgb(9, 12, 15);
-		}
-		if (PyMod(u, .9) > .22)
-		{
-			return Times(sColour, PyGreater(.12, 1 - u / fNum * .95));
-		}
-		return Times(sColour, PyGreater(.06, .5 - u / fNum * .5));
-	});
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void AddBagin(CSolids* pcParts, float64 x, float64 y, const SPaint& sColour = gsBag)
 {
 	pcParts->Ball(SPoint(x, y, 3.6), 1.2, sColour, FK_Rubbish);
@@ -3239,87 +3218,6 @@ static void MakeBuskerKit(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBasementSteps(CModels* pcModels)
-{
-	const float64	afX[] = {.4, 4, 7.6};
-	const float64	afZ[] = {2.4, 4.2};
-	const float64	afZ2[] = {2.4, 4.2};
-	CModel*			pcModel;
-	int32			i;
-	float64			x;
-	float64			z;
-
-	pcModel = pcModels->Add("basement steps");
-	pcModel->Box(.2, .4, 0, 7.8, 4.8, .3, gsConcrete, FK_Concrete);
-	pcModel->Picture(SPoint(.7, .8, .32), SPoint(7.4, .8, .32), SPoint(.7, 4.3, .32), DownTexture(6.7, Rgb(126, 134, 126)));
-	for (i = 0; i < 3; i++)
-	{
-		x = afX[i];
-		AddPole(pcModel, x, 4.6, .3, 4.2, .2, gsPale, FK_Railing);
-	}
-	AddPole(pcModel, 7.6, .7, .3, 4.2, .2, gsPale, FK_Railing);
-	for (i = 0; i < 2; i++)
-	{
-		z = afZ[i];
-		pcModel->Wire(SPoint(.4, 4.6, z), SPoint(7.6, 4.6, z), gsPale, FK_Railing);
-	}
-	for (i = 0; i < 2; i++)
-	{
-		z = afZ2[i];
-		pcModel->Wire(SPoint(7.6, .7, z), SPoint(7.6, 4.6, z), gsPale, FK_Railing);
-	}
-	pcModel->Box(6.2, .3, 3, 7.2, .7, 5.4, gsGlowpink, FK_NeonSign)->Keep();
-	pcModel->Box(1, .5, .3, 6, .7, .6, gsGlowamber)->Keep();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeSubwayEntrance(CModels* pcModels)
-{
-	const float64 afY[] = {.8, 6};
-	const CTexture cScrawl(ScrawlTexture(Rgb(1, 1, 1), Open(), 11, 1.1));
-	const int32 aiX[] = {3, 7, 11};
-	CModel*	pcModel;
-	int32	i;
-	float64	y;
-	int32	x;
-
-	pcModel = pcModels->Add("subway entrance", 2);
-	pcModel->Box(0, .4, 0, 16, 6.4, .4, gsConcrete, FK_Concrete);
-	pcModel->Picture(SPoint(1, 1, .42), SPoint(15, 1, .42), SPoint(1, 5.8, .42), DownTexture(14, Rgb(132, 142, 138)));
-	pcModel->Box(0, .4, .4, 16, 1, 3.6, [](const SPoint& p, const SPoint& n) { return ((PyMod(p.x, 2) < .2) || (p.z > 3.2)) ? Rgb(44, 58, 62) : Rgb(92, 116, 118); }, FK_Railing);
-	pcModel->Box(0, 5.8, .4, 16, 6.4, 3.6, [](const SPoint& p, const SPoint& n) { return ((PyMod(p.x, 2) < .2) || (p.z > 3.2)) ? Rgb(44, 58, 62) : Rgb(92, 116, 118); }, FK_Railing);
-	pcModel->Box(15.4, .4, .4, 16, 6.4, 3.6, Rgb(92, 116, 118), FK_Railing);
-	for (i = 0; i < 2; i++)
-	{
-		y = afY[i];
-		AddPole(pcModel, .6, y, .4, 11, .3, gsSteel);
-	}
-	pcModel->Box(.2, .6, 9, 1, 6.2, 11.4, [=](const SPoint& p, const SPoint& n)
-	{
-		if ((fabs(n.x) > .5) && ((1.4 < p.y) && (p.y < 5.4)) && !cScrawl.Get(p.y, p.z).bOpen)
-		{
-			return Rgb(236, 226, 180);
-		}
-		return Rgb(54, 104, 116);
-	}, FK_BacklitSignBox)->Keep();
-	pcModel->Box(0, .5, 11.4, 1.2, 6.3, 11.8, gsGlowcyan, FK_NeonTube)->Keep();
-	pcModel->Box(.4, 6.2, 9.2, .8, 6.5, 11.2, gsGlowcyan)->Keep();
-	for (i = 0; i < 3; i++)
-	{
-		x = aiX[i];
-		pcModel->Box(x, 1, 2.6, x + 1.6, 1.2, 3, gsWarmlamp, FK_FluorescentTube)->Keep();
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void MakeBarrelTable(CModels* pcModels)
 {
 	const struct {int32 x; float64 y;}	asRows[] = {{1, 2.2}, {7, 2.2}, {4, 6.8}};
@@ -3515,8 +3413,6 @@ static void MakeStreetLife(CModels* pcModels)
 	MakeAlleyMattress(pcModels);
 	MakeShoppingTrolley(pcModels);
 	MakeBuskerKit(pcModels);
-	MakeBasementSteps(pcModels);
-	MakeSubwayEntrance(pcModels);
 	MakeBarrelTable(pcModels);
 	MakeCafeUmbrella(pcModels);
 	MakeMarketUmbrella(pcModels);

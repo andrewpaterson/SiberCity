@@ -673,6 +673,7 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 bool IsBank(uint16 uiProp) { return (uiProp >= PR_BankGrass2) && (uiProp <= PR_BankPath8); }
 bool IsGrassBank(uint16 uiProp) { return ((uiProp >= PR_BankGrass2) && (uiProp < PR_BankRubble2)) || ((uiProp >= PR_BankSteps2) && (uiProp <= PR_BankPath8) && ((uiProp - PR_BankSteps2) % 3 != 1)); }
 bool IsStepBank(uint16 uiProp) { return (uiProp >= PR_BankSteps2) && (uiProp <= PR_BankPath8); }
+int32 GetStepBankRise(uint16 uiProp) { return (uiProp - PR_BankSteps2) / (PR_BankSteps3 - PR_BankSteps2) + 2; }
 bool IsLargeTree(uint16 uiProp) { return (uiProp >= PR_PlaneLush) && (uiProp < PR_TreeStump); }
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
 bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Gallery) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || (uiProp == PR_LawStar) || IsCarSign(uiProp); }
@@ -720,7 +721,7 @@ bool IsNeonTube(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 bool IsNeon(uint16 uiProp)
 {
-	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
+	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) ||
 		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp);
 }
 

@@ -59,7 +59,7 @@ struct SHomeArea
 	uint8		uiKind;			//EHomeKind.
 	uint8		uiBeds;			//How many can live there, not counting
 	uint8		uiCots;			//those who'd have one of these.
-	bool		bLate;			//A stall by a bar or the subway, which is there until the small hours.
+	bool		bLate;			//A stall by a bar, which is there until the small hours.
 };
 
 

@@ -1298,9 +1298,7 @@ enum EProp
 	PR_AlleyMattress = PR_TrackingDish + 4,
 	PR_ShoppingTrolley,
 	PR_BuskerKit,
-	PR_BasementSteps,
-	PR_SubwayEntrance,
-	PR_BarrelTable = PR_SubwayEntrance + 2,
+	PR_BarrelTable,
 	PR_CafeUmbrella,
 	PR_MarketUmbrella,
 	PR_TicketBooth,
@@ -1468,6 +1466,7 @@ bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsBank(uint16 uiProp);
 bool	IsGrassBank(uint16 uiProp);		//Some of it is grass, green or dry.
 bool	IsStepBank(uint16 uiProp);		//It has steps up it, or a path that feet have made.
+int32	GetStepBankRise(uint16 uiProp);	//Fine cells from its foot to its top.
 bool	IsLargeTree(uint16 uiProp);		//A part of one that isn't for a pavement, in any size and health.
 bool	IsHung(uint16 uiProp);
 bool	IsBalcony(uint16 uiProp);
