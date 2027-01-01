@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //as high as the ground may rise, in fine cells.  iPlace is one of PlantPlaces.h, whose trees it has.
 //
 //The same seed, size and place always make the same city, however many threads make it.
-void	MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF,
+void	MakeCity(CCity* pcCity, uint32 uiSeed, int32 iWidth = CITY_CELLS_ACROSS, int32 iDepth = CITY_CELLS_ACROSS, int32 iRelief = CITY_RELIEF,
 				int32 iThreads = 1, int32 iPlace = CITY_NO_PLACE);
 void	MakeCityOfKinds(CCity* pcCity, uint32 uiSeed);		//Every kind of building there is, twice.
 

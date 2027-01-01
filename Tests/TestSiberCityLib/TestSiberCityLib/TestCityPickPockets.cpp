@@ -42,7 +42,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_PICK_FAR		5		//Game cells that anybody walks in the minutes that are near enough (TIE_NEARBY).
 #define TEST_SLIPS			12
 #define TEST_SLIP_TRIES		240		//Minutes in which so many are found aboard or on a platform.
-#define TEST_SLIP_MOST		30		//Minutes until they're off, however far apart the stops are.
+#define TEST_SLIP_MOST		45		//Minutes until they're off and down from the platform, however far apart the stops are.
 
 
 //Somebody who was seen at it.

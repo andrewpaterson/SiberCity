@@ -47,7 +47,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 	"H: show or hide this."
 
 #define CITY_PANES_GAP					6		//Round what's in a pane, and between its parts.
-#define CITY_PANES_MAP_WIDTH			(CITY_CELLS_IN_KILOMETRE / 3 + MAP_PANE_LEVELS_WIDTH)	//The panes' insides, until they're resized: a third of the map and its gauge,
+#define CITY_PANES_MAP_WIDTH			(CITY_CELLS_ACROSS / 3 + MAP_PANE_LEVELS_WIDTH)	//The panes' insides, until they're resized: a third of the map and its gauge,
 #define CITY_PANES_CITY_WIDTH			300		//and the others.
 #define CITY_PANES_PERSON_WIDTH		540
 #define CITY_PANES_BELONGINGS_WIDTH	480

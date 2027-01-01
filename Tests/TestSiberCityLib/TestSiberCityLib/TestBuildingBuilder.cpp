@@ -1669,7 +1669,7 @@ void TestCellsHaveBars(void)
 	int32		z;
 
 	cCity.Init();
-	MakeCity(&cCity, 1, 576, 576);
+	MakeCity(&cCity, 1);
 	iCells = 0;
 	iBarred = 0;
 	for (ui = 0; ui < cCity.GetRooms()->NumRooms(); ui++)

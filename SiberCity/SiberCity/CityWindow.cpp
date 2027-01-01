@@ -531,7 +531,7 @@ void CCityWindow::GoOnStarting(void)
 		break;
 
 	case CTS_City:
-		MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
+		MakeCity(&mcCity, msOptions.uiSeed, CITY_CELLS_ACROSS, CITY_CELLS_ACROSS, CITY_RELIEF, msOptions.iThreads);
 		meStart = CTS_People;
 		break;
 

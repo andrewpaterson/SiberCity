@@ -68,7 +68,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 void SCityWindowOptions::Init(void)
 {
 	uiSeed = 1;
-	sMiddle.Init(CITY_CELLS_IN_KILOMETRE / 2, CITY_CELLS_IN_KILOMETRE / 2);
+	sMiddle.Init(CITY_CELLS_ACROSS / 2, CITY_CELLS_ACROSS / 2);
 	iLevels = 1;		//The ground floor, looked down into.
 	iStartMinute = SIMULATION_START_MINUTE;
 	iPassMinutes = -1;

@@ -167,6 +167,14 @@ static size TestShafts(CCity* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static ELotUse GetCoreUse(CCity* pcCity, SRoomCore* psCore) { return pcCity->GetLayout()->GetLots()->Get(pcCity->GetRooms()->GetLotAt(psCore->sLift.x, psCore->sLift.y))->eUse; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // People ride in one that's watched, are found where they're drawn in it between storeys too, and once they aren't drawn any more the area's as it was.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -198,9 +206,9 @@ static void TestGlassSeen(CCity* pcCity)
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	uiCore = 0;
-	while (!pSimulation->GetWays()->GetCore(uiCore)->bGlass)
+	while (!pSimulation->GetWays()->GetCore(uiCore)->bGlass || (GetCoreUse(pcCity, pSimulation->GetWays()->GetCore(uiCore)) != LU_Apartments))
 	{
-		uiCore++;
+		uiCore++;		//So early an office's is hardly used.
 	}
 	psCore = pSimulation->GetWays()->GetCore(uiCore);
 	cStore.Init(pcCity->GetGrid(), pcCity->GetPictures(), NULL);

@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_CELLS_IN_KILOMETRE		576		//A game cell is 1.75 m a side: 576 are 1,008 m.
+#define CITY_CELLS_ACROSS			608		//A city is a little more than that each way, for as many to live in it as in a square kilometre with smaller bedrooms and no lobbies.
 
 
 //How wide a kind of road is, in game cells, its pavements included.

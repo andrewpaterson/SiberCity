@@ -533,7 +533,7 @@ static bool RunMakeCity(SMakeCityOptions* psOptions)
 	}
 	else
 	{
-		MakeCity(&cCity, psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief, 1, psOptions->iPlace);
+		MakeCity(&cCity, psOptions->uiSeed, CITY_CELLS_ACROSS, CITY_CELLS_ACROSS, psOptions->iRelief, 1, psOptions->iPlace);
 	}
 	szReport.Init();
 	ReportCity(cCity.GetGrid(), cCity.GetPictures(), &szReport);

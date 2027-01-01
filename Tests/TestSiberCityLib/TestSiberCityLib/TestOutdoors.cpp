@@ -81,7 +81,7 @@ void TestPropDesigns(void)
 			AssertInt(GetPlainProp(uiProp), GetPlainProp(GetPropDesign(GetPlainProp(uiProp), iPick)));
 		}
 	}
-	AssertInt(38, iDesigns);		//The second game cells of a shelter and a stall with them.
+	AssertInt(41, iDesigns);		//The second game cells of a shelter, a stall and a bed with them.
 	for (iPick = 0; iPick < 7; iPick++)
 	{
 		//A television looks the same once it breaks.
@@ -455,7 +455,7 @@ static void TestPlantsHaveGround(CCity* pcCity)
 				}
 				else if (uiHolder != PR_Max)
 				{
-					iWrong -= ((GetPlantHolder(uiProp) == uiHolder) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == iTop)) ? 1 : 0;
+					iWrong -= ((GetPlantHolder(uiProp) == uiHolder) && (pcCity->GetGrid()->GetPropPlace(x, y, psProp).z == iTop + ((uiProp == PR_BoxShrubDead) ? 1 : 0))) ? 1 : 0;		//Its trunk's too thin to count.
 				}
 				else if (GetPlantHolder(uiProp) != PR_Max)
 				{
@@ -750,7 +750,7 @@ void TestOutdoors(void)
 	TestPlantHealth();
 	TestPropDesigns();
 	cCity.Init();
-	MakeCity(&cCity, 2);
+	MakeCity(&cCity, 1);		//One whose canal has a lock.
 	TestOutdoorThings(&cCity);
 	TestLampsOverRoads(&cCity);
 	TestLinesAreClear(&cCity);

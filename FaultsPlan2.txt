@@ -1,5 +1,5 @@
 Status: in progress 2027-01-01 — the user said to build all of it; stage 1 is built
-Next: stage 2, floor space: the city's size
+Next: stage 3, outsides and walls: 12 balconies first
 Waiting on the user: nothing holds the work up; "Questions for you" has what was decided meanwhile
 
 # SiberCity: 40 faults and missing features
@@ -52,6 +52,8 @@ None of these holds anything up.  Each says what I did meanwhile.
   - Built 2027-01-01: flats, hotels, offices, clinics, schools and police stations of 4 storeys and more have two or three double doors side by side, a lobby about 5 wide behind them with a sofa, a directory, letterboxes and plants, and two lifts. Where the highest part is 11 by 8 or more there are two stairs, and a third lift from 10 storeys. People take the lift with the least walk and wait, and the other stair when one's full. Lifts side by side wait at different storeys. In city 1 that's 107 buildings, 58 of them with two stairs. Picture: ~/tmp/sibercity-faults2/lobby-after.png.
   - It takes another 2% of the places to live (city 1 from 15,553 to 15,209, city 7 from 11,102 to 10,944), which the city's size gives back.
 - **City size:** it's 576 cells a side (1 km), and places can be numbered up to 1,024. I grow it until as many people live there as now, about 13,900 in city 1. My guess is about 640. I measure starting time, tick time and memory before and after, and show you the numbers.
+- **The city's size [new]:** longer beds and lobbies cost 5.7% of the places to live, over 16 cities.
+  - Built 2027-01-01: a city is 608 game cells each way, where it was 576. It has 15,695 places on average, and had 15,353 before stage 2. At 592 it had 14,514. It takes about a tenth longer to make and 20 MB more, and a tick of it is no slower.
 
 ## Stage 3: the outsides and walls of buildings (needs stage 2's buildings)
 - **12 Balconies [sure]:** they're hung on any wall with no door. Hang them only where a door fits, 7 deep (now 5), with a place to stand or smoke.
