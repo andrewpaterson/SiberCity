@@ -48,6 +48,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FAR_BEAT_TRIES		200
 #define FAR_BEAT_FOUND		5		//The best of so many.
 #define FAR_BEAT_APART		80		//Game cells from any other officer that are as good as any more.
+#define MATE_DEPOT			80			//Game cells to the truck from whoever goes along with it, at most, in the yard of their depot,
+#define MATE_LOST			40			//and anywhere else, where they've been left behind if it's any more,
+#define MATE_NEAR			10			//and from the bins that its driver empties to any that they see to meanwhile.
 #define BROUGHT_ONCE_IN		(DAYS_IN_WEEK * MINUTES_IN_DAY)
 #define TAKEN_BACK_FAR		60		//Game cells from where it belongs that a vehicle of their work's is taken back from, or from any that's in the road,
 #define TAKEN_BACK_NEAR		60		//by its driver if they're as near to it as this.
@@ -309,6 +312,112 @@ size CCityRounds::FindBins(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they go along with whoever drives a rubbish truck, and who that is.  BEHAVIOUR_NONE if nobody does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsMate(uint16 uiWho) { return (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (mpcPeople->GetWork()->GetOf(uiWho)->uiTask == PTA_CollectWith); }
+uint16 CCityRounds::GetDriverFor(uint16 uiWho)
+{
+	uint16	uiVehicle;
+
+	uiVehicle = IsMate(uiWho) ? mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(uiWho)->uiPost) : (uint16)BEHAVIOUR_NONE;
+	return (uiVehicle != BEHAVIOUR_NONE) ? mpcPeople->GetCrewOf(uiVehicle, 0) : (uint16)BEHAVIOUR_NONE;
+}
+bool CCityRounds::IsWithMate(uint16 uiVehicle, uint16 uiWho, uint16 uiOther) { return (GetVehicle(uiWho) == uiVehicle) && (GetDriverFor(uiWho) == uiOther); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever drives it has taken it and hasn't gone yet, so that they're to come.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsLeaving(uint16 uiWho)
+{
+	uint16	uiDriver;
+	uint16	uiVehicle;
+
+	uiDriver = GetDriverFor(uiWho);
+	if (uiDriver == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(uiWho)->uiPost);
+	return (mpcPeople->GetDrives()->GetState(uiVehicle) == DR_Taken) && (mpcPeople->GetDrives()->GetDriver(uiVehicle) == uiDriver) && IsBy(uiWho, uiVehicle);
+}
+bool CCityRounds::IsBy(uint16 uiWho, uint16 uiVehicle)
+{
+	SParkingPlace*	psPlace;
+
+	psPlace = mpcPeople->GetVehicles()->GetPlace(mpcPeople->GetVehicles()->Get(uiVehicle)->uiPlace);
+	return GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), mpcPeople->GetParts()->pcWays->GetDoors()->GetStreetCell(mpcPeople->GetPlace(uiWho))) <= ((psPlace->uiKeptFor == VK_RubbishTruck) ? MATE_DEPOT : MATE_LOST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they've waited by it for long enough: it's about to go, they've been left behind or they're done for the day.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::HasWaitedWith(uint16 uiWho)
+{
+	uint16	uiVehicle;
+
+	uiVehicle = mpcPeople->GetVehicles()->GetOfPost(mpcPeople->GetPerson(uiWho)->uiPost);
+	return IsLeaving(uiWho) || !mpcPeople->GetWork()->IsDue(uiWho, 0) || (IsAway(uiWho) && (uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->GetDrives()->IsRider(uiVehicle, uiWho) && !IsBy(uiWho, uiVehicle));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever goes along with it isn't in it yet, and its driver waits for them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRounds::IsMateComing(uint16 uiVehicle, uint16 uiDriver)
+{
+	uint16	uiWho;
+
+	if ((mpcPeople->GetVehicles()->Get(uiVehicle)->uiKind != VK_RubbishTruck) || (uiDriver == BEHAVIOUR_NONE) || (mpcPeople->GetTaskOf(uiDriver) != PTA_Collect))
+	{
+		return false;
+	}
+	uiWho = mpcPeople->GetCrewOf(uiVehicle, 1);
+	return (uiWho != BEHAVIOUR_NONE) && (mpcPeople->GetTaskOf(uiWho) == PTA_CollectWith) && IsOn(uiWho) && !mpcPeople->GetDrives()->IsRider(uiVehicle, uiWho) && IsLeaving(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they go with whoever drives: to other bins near those that are to be emptied, or beside whoever does that, and back to their depot.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRounds::FindStopWith(uint16 uiWho, SStepAt* psAt)
+{
+	SPlace	sGoal;
+	SPlace	sBeside;
+	size	uiBin;
+
+	psAt->sPlace = mpcPeople->GetWork()->GetOf(uiWho)->sPlace;
+	if (!IsLeaving(uiWho))
+	{
+		return;
+	}
+	sGoal = mpcPeople->GetWalkers()->Get(GetDriverFor(uiWho))->sGoal;
+	if (sGoal.Is(mpcPeople->GetWork()->GetOf(GetDriverFor(uiWho))->sPlace))
+	{
+		return;
+	}
+	uiBin = mpcPeople->GetBins()->FindToEmptyBy(GetPlaceCell(sGoal), MATE_NEAR);
+	if (uiBin != BIN_NONE)
+	{
+		psAt->sPlace = mpcPeople->GetSpot(mpcPeople->GetBins()->Get(uiBin)->uiSpot)->sPlace;
+		return;
+	}
+	psAt->sPlace = (mpcPeople->GetStanding()->FindFree(uiWho, sGoal, &sBeside, COURIER_BESIDE) && mpcPeople->GetStanding()->Take(uiWho, sBeside)) ? sBeside : sGoal;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the other of two couriers who share a scooter has taken it already, or is out with it, even if they're seeing to something of their own
 // there.  Whoever's on it is still where they got on, so where it stands or is going counts too.
 //
@@ -478,6 +587,11 @@ bool CCityRounds::FindStop(uint16 uiWho, SStepAt* psAt)
 	if ((mpcPeople->GetDrives()->GetWays() == NULL) || (GetVehicle(uiWho) == BEHAVIOUR_NONE))
 	{
 		return false;
+	}
+	if (IsMate(uiWho))
+	{
+		FindStopWith(uiWho, psAt);
+		return true;
 	}
 	if (mpcPeople->GetSent()->FindInVan(uiWho) != ITEM_NONE)
 	{
@@ -825,6 +939,10 @@ bool CCityRounds::IsMore(uint16 uiWho)
 	if (IsCourier(uiWho))
 	{
 		return mpcPeople->GetFoodOrders()->FindFoodWith(uiWho) != NULL;
+	}
+	if (IsMate(uiWho))
+	{
+		return IsAway(uiWho) || mpcPeople->GetWork()->IsDue(uiWho, BINS_MINUTES);
 	}
 	uiVehicle = GetVehicle(uiWho);
 	if (uiVehicle == BEHAVIOUR_NONE)

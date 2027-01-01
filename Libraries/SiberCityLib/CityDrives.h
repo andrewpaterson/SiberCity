@@ -100,6 +100,7 @@ public:
 	void		SetAllowed(bool bAllowed);
 	void		Tick(void);
 
+	bool		WouldDrive(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	int32		Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise);
 	bool		Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest);
 	int32		ReckonCall(uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo);
@@ -158,6 +159,7 @@ protected:
 	uint8		FindRider(SCityDrive* psDrive, uint16 uiWho);
 	void		RemoveRider(SCityDrive* psDrive, uint8 uiRider);
 	bool		IsWaiting(uint16 uiVehicle);
+	int32		GetWaitMost(uint16 uiVehicle);
 	void		SetOff(uint16 uiVehicle);
 	void		End(uint16 uiVehicle);
 };

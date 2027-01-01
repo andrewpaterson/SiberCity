@@ -82,6 +82,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "DoorCodes.h"
 #include "GivenLifts.h"
 #include "CityBins.h"
+#include "CarPools.h"
 #include "HomeThings.h"
 #include "OutsiderWork.h"
 #include "WorkMovements.h"
@@ -198,6 +199,7 @@ protected:
 	CCityFoodOrders					mcFoodOrders;
 	CSentThings						mcSent;
 	CCityBins						mcBins;
+	CCarPools						mcPools;
 	CCityShops						mcShops;
 	CCityRounds						mcRounds;
 	CCityBusinesses					mcBusinesses;
@@ -298,6 +300,7 @@ public:
 	CCityFoodOrders*	GetFoodOrders(void);
 	CSentThings*		GetSent(void);
 	CCityBins*			GetBins(void);
+	CCarPools*			GetPools(void);
 	CStolenCars*		GetStolenCars(void);
 	CGivenLifts*		GetGivenLifts(void);
 	CCityProtection*	GetProtection(void);

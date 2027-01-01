@@ -150,7 +150,8 @@ static void TestAskedOnce(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Through a day people put things in them, trucks stand in the road by them, and collectors empty them, several on one round.
+// Through a day people put things in them, trucks stand in the road by them, and collectors empty them, several on one round.  Most of the time there are two
+// on a truck, and the second one never drives it.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDayOfBins(CCitySimulation* pcSimulation)
@@ -166,8 +167,11 @@ static void TestDayOfBins(CCitySimulation* pcSimulation)
 	int32					iEmptied;
 	int32					iMost;
 	int32					iInRoad;
+	int32					iDriven;
+	int32					iWith;
 	int32					iMinute;
 	uint16					uiVehicle;
+	uint16					uiSecond;
 	uint8					uiCargo;
 
 	pcPeople = pcSimulation->GetBehaviour();
@@ -186,6 +190,8 @@ static void TestDayOfBins(CCitySimulation* pcSimulation)
 	iThrown = 0;
 	iEmptied = 0;
 	iInRoad = 0;
+	iDriven = 0;
+	iWith = 0;
 	iMost = 0;
 	for (iMinute = 0; iMinute < BINS_MINUTES; iMinute++)
 	{
@@ -208,6 +214,13 @@ static void TestDayOfBins(CCitySimulation* pcSimulation)
 			*aiStops.Get((size)uiVehicle * 2) = uiCargo;
 			iMost = Greater(iMost, *aiStops.Get((size)uiVehicle * 2 + 1));
 			iInRoad += (pcVehicles->GetPlace(pcVehicles->Get(uiVehicle)->uiPlace)->uiKeptFor == PARKING_IN_ROAD) ? 1 : 0;
+			uiSecond = pcPeople->GetCrewOf(uiVehicle, 1);
+			if (pcPeople->GetDrives()->HasRiders(uiVehicle) && (uiSecond != BEHAVIOUR_NONE))
+			{
+				AssertTrue(pcPeople->GetDrives()->GetDriver(uiVehicle) != uiSecond);
+				iDriven += pcPeople->GetDrives()->IsUnderWay(uiVehicle) ? 1 : 0;
+				iWith += (pcPeople->GetDrives()->IsUnderWay(uiVehicle) && pcPeople->GetDrives()->IsRider(uiVehicle, uiSecond)) ? 1 : 0;
+			}
 		}
 	}
 	gcLogger.Info2("Something was put in a bin ", IntToString(iThrown), " times and one emptied ", IntToString(iEmptied), " times, as many as ", IntToString(iMost), " by one truck, and trucks stood in the road for ", IntToString(iInRoad), " minutes", NULL);
@@ -215,6 +228,8 @@ static void TestDayOfBins(CCitySimulation* pcSimulation)
 	AssertTrue(iEmptied > 40);
 	AssertTrue(iMost >= 4);
 	AssertTrue(iInRoad > 200);
+	AssertTrue(iDriven > 100);
+	AssertTrue(iWith * 2 > iDriven);
 	aiStops.Kill();
 	aiWas.Kill();
 }

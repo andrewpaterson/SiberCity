@@ -129,6 +129,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Bank,			"At the bank",						"On the way to the bank"},
 	{PTA_Deliver,		"Out delivering",					NULL},
 	{PTA_Collect,		"Collecting rubbish",				NULL},
+	{PTA_CollectWith,	"Collecting rubbish",				NULL},
 	{PTA_PatrolFar,		"Patrolling by car",				NULL},
 	{PTA_DriveTaxi,		"Driving a taxi",					NULL},
 	{PTA_DriveAmbulance,	"Driving an ambulance",			NULL},
@@ -274,6 +275,35 @@ const char* GetTiePhrase(uint8 uiTie)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Such as "Goes there with Farah Okafor", by those she drives, or "Drives Dina Okafor and Farah Okafor there".  Nothing for most.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddPool(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CCarPools*	pcPools;
+	uint16		uiWith;
+	int32		i;
+
+	pcPools = pcPeople->GetPools();
+	if (pcPools->GetDriverOf(uiWho) != BEHAVIOUR_NONE)
+	{
+		pcDest->Add("\nGoes there with ");
+		pcDest->AddName(pcPeople, pcPools->GetDriverOf(uiWho));
+		return;
+	}
+	i = 0;
+	for (uiWith = pcPools->GetFirstWith(uiWho); uiWith != BEHAVIOUR_NONE; uiWith = pcPools->GetNextWith(uiWith))
+	{
+		pcDest->Add((i == 0) ? "\nDrives " : ((i == pcPools->NumWith(uiWho) - 1) ? " and " : ", "));
+		pcDest->AddName(pcPeople, uiWith);
+		i++;
+	}
+	pcDest->Add((i > 0) ? " there" : "");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as "Shared with Farah Okafor, Dina Okafor and 3 more".  Nothing for someone who lives alone.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -321,6 +351,7 @@ void CPersonCard::Init(void)
 	iAge = 0;
 	iTraits = 0;
 	cJob.Init();
+	cPool.Init();
 	iFrom = CARD_NO_HOURS;
 	iTo = CARD_NO_HOURS;
 	iWage = 0;
@@ -344,6 +375,7 @@ void CPersonCard::Kill(void)
 	cPartner.Kill();
 	asMembers.Kill();
 	cHome.Kill();
+	cPool.Kill();
 	cJob.Kill();
 	cMood.Kill();
 	cReason.Kill();
@@ -761,6 +793,7 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	iFrom = psPost->sHours.uiFrom;
 	iTo = psPost->sHours.uiTo;
 	iWage = psPost->uiWage;
+	AddPool(&cPool, pcPeople, uiWho);
 }
 
 
@@ -779,6 +812,7 @@ void CPersonCard::AddPost(CCardText* pcDest)
 		pcDest->Add(" to ");
 		AppendMinuteOfDay(&pcDest->szText, iTo);
 	}
+	pcDest->AddText(&cPool);
 	if (iWage > 0)
 	{
 		pcDest->Add("\n");

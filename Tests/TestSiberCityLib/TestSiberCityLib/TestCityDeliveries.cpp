@@ -119,7 +119,8 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Police) == (psPost->uiTask == PTA_PatrolFar)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Ambulance) == (psPost->uiTask == PTA_DriveAmbulance)) ? 0 : 1;
-		iWrong += ((HasBeacons(psVehicle->uiKind) || (psVehicle->uiKind == VK_Scooter)) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night, or until late.
+		iWrong += ((HasBeacons(psVehicle->uiKind) || (psVehicle->uiKind == VK_Scooter) || (psVehicle->uiKind == VK_RubbishTruck)) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night, until late, or two at once.
+		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) && ((psVehicle->auiPosts[1] == BEHAVIOUR_NONE) || (pcPeople->GetWork()->Get(psVehicle->auiPosts[1])->uiTask != PTA_CollectWith))) ? 1 : 0;
 		iCouriers += (psVehicle->uiKind == VK_Scooter) ? 1 : 0;
 		iWrong += ((psVehicle->uiKind == VK_Scooter) && ((pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop) || !IsForScooters(pcVehicles->GetPlace(psVehicle->uiOwnPlace)->uiKeptFor))) ? 1 : 0;
 		iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->GetRounds()->IsCourier(psPost->uiWho) != (psVehicle->uiKind == VK_Scooter))) ? 1 : 0;

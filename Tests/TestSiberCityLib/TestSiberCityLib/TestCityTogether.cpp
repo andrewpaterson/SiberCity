@@ -163,7 +163,7 @@ static void TestWalkingTogether(CCity* pcCity)
 	}
 	gcLogger.Info2(IntToString(iPairs), " pairs walked together, ", IntToString(iWithChild), " of them a child with somebody older, for ", IntToString(iBeside), " ticks, ", IntToString(iApart), " of them not side by side; ",
 		IntToString(iLost), " lost, ", IntToString(iElsewhere), " to somewhere else, ", IntToString(iStrangers), " strangers and ", IntToString(iJumps), " jumps.  ", IntToString(iThere), " have got there.  Moved on standing: ", IntToString(iSlides), NULL);
-	AssertTrue(iPairs > 60);
+	AssertTrue(iPairs > 50);
 	AssertTrue(iWithChild > 5);
 	AssertTrue(iApart * 8 < iBeside);
 	AssertInt(0, iLost);

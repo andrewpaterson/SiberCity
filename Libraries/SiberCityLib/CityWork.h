@@ -76,6 +76,7 @@ public:
 
 protected:
 	uint16		GetWayToPost(uint16 uiWho) override;
+	uint16		GetSpare(uint16 uiWho) override;
 	bool		IsOfficeNear(uint16 uiWho) override;
 	static bool	IsUnarmed(uint8 uiDress);
 	int32		GetCorporationsSpare(uint16 uiCorporation);

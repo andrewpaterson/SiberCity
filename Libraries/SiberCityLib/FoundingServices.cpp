@@ -113,8 +113,8 @@ uint32 CFoundingServices::FindDriversSpot(uint16 uiArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The post of whoever drives it on one shift, where they go before each round.  BEHAVIOUR_NONE if there's no room there for one more, or it
-// isn't driven then.
+// The post of whoever drives it on one shift, where they go before each round, or after that of whoever goes along to help empty bins.
+// BEHAVIOUR_NONE if there's no room there for one more, or it isn't driven then.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CFoundingServices::AddDriver(uint16 uiVehicle, int32 iShift)
@@ -125,19 +125,21 @@ uint16 CFoundingServices::AddDriver(uint16 uiVehicle, int32 iShift)
 	STimetableEntry		sHours;
 	uint32				uiSpot;
 	uint16				uiPost;
+	bool				bMate;
 
 	psVehicle = mpcPeople->GetVehicles()->Get(uiVehicle);
 	psArea = mpcPeople->GetArea(psVehicle->uiOwner);
 	psKind = GetWorkKind(FindDriverKind(psArea->uiKind, psVehicle->uiKind));
-	uiSpot = (iShift < NumWorkShifts(psKind->uiShifts)) ? FindDriversSpot(psVehicle->uiOwner) : HOME_SPOTS_NONE;
+	bMate = (psVehicle->uiKind == VK_RubbishTruck) && (iShift == NumWorkShifts(psKind->uiShifts));
+	uiSpot = ((iShift < NumWorkShifts(psKind->uiShifts)) || bMate) ? FindDriversSpot(psVehicle->uiOwner) : HOME_SPOTS_NONE;
 	if (uiSpot == HOME_SPOTS_NONE)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->GetSeed() * 167 + uiVehicle));
+	MakeWorkHours(&sHours, psKind->uiShifts, bMate ? 0 : iShift, HashMix32(mpcPeople->GetSeed() * 167 + uiVehicle));
 	uiPost = mpcPeople->GetWork()->AddAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
 	mpcPeople->GetWork()->Get(uiPost)->uiWorkplace = psVehicle->uiOwner;
-	mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)psKind->uiTask;
+	mpcPeople->GetWork()->Get(uiPost)->uiTask = (uint8)(bMate ? (uint16)PTA_CollectWith : psKind->uiTask);
 	mpcPeople->GetVehicles()->SetPost(uiVehicle, iShift, uiPost);
 	return uiPost;
 }

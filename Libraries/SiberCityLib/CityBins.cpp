@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BINS_ROOM			(12 * BIN_SACK)		//and those that a building shares.
 #define BIN_LOOKS_FULL		75		//Percent.
 #define BIN_WANTS			30		//The same, for a collector to be sent to it.
+#define BIN_WANTS_BY		15		//And for the second one on a truck that stops by it anyway.
 #define LITTER_FAR			10		//Game cells to one that somebody takes what they ate out of to,
 #define LITTER_WALK			14		//and on foot.
 #define SACK_FAR			24		//The same with a sack from a home that has none in its building.
@@ -421,6 +422,39 @@ size CCityBins::FindToEmpty(uint16 uiWho, int32 iMost)
 		if ((iPercent >= BIN_WANTS) && (iGood > iBest))
 		{
 			iBest = iGood;
+			uiBest = ui;
+		}
+	}
+	if (uiBest != BIN_NONE)
+	{
+		masBins.Get(uiBest)->uiAsked = Greater(mpcPeople->GetMinuteOfAll(), (uint32)1);
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest to a game cell that has anything much in it and that nobody's been sent to, for whoever helps.  Nobody else is for a while.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityBins::FindToEmptyBy(SInt32Vec2 sCell, int32 iMost)
+{
+	SCityBin*	psBin;
+	size		uiBest;
+	size		ui;
+	int32		iFar;
+	int32		iBest;
+
+	uiBest = BIN_NONE;
+	iBest = iMost + 1;
+	for (ui = 0; ui < masBins.NumElements(); ui++)
+	{
+		psBin = masBins.Get(ui);
+		iFar = GetCellsApart(sCell, psBin->sCell);
+		if ((iFar < iBest) && (GetPercent(ui) >= BIN_WANTS_BY) && ((psBin->uiAsked == 0) || (mpcPeople->GetMinuteOfAll() - psBin->uiAsked >= BIN_ASKED)))
+		{
+			iBest = iFar;
 			uiBest = ui;
 		}
 	}

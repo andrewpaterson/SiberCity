@@ -75,6 +75,7 @@ public:
 	int32						iAge;
 	const char*					apszTraits[CARD_TRAITS];
 	int32						iTraits;
+	CCardText					cPool;		//Such as "Goes with Farah Okafor".
 	CCardText					cJob;		//Such as "Detective at the police station", or "Goes to the school".
 	int32						iFrom;		//Minutes of the day, or CARD_NO_HOURS.
 	int32						iTo;
@@ -113,6 +114,7 @@ protected:
 const char*	GetTaskPhrase(uint16 uiTask, bool bGoing);
 const char*	GetHomePhrase(uint8 uiHomeKind);
 const char*	GetTiePhrase(uint8 uiTie);
+void		AddPool(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 void		AddSharedWith(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho);
 
 

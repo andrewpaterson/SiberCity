@@ -72,6 +72,7 @@ public:
 	void		Throw(uint16 uiWho);
 	int32		Empty(uint16 uiWho);
 	size		FindToEmpty(uint16 uiWho, int32 iMost);
+	size		FindToEmptyBy(SInt32Vec2 sCell, int32 iMost);
 
 protected:
 	void		FindBins(void);

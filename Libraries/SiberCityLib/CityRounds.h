@@ -46,6 +46,10 @@ public:
 	uint16	GetVehicle(uint16 uiWho);
 	bool	IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	bool	IsShortOfThings(uint16 uiArea);
+	bool	IsMate(uint16 uiWho);
+	bool	IsWithMate(uint16 uiVehicle, uint16 uiWho, uint16 uiOther);
+	bool	IsMateComing(uint16 uiVehicle, uint16 uiDriver);
+	bool	HasWaitedWith(uint16 uiWho);
 	bool	HasLost(uint16 uiWho);
 	bool	IsAway(uint16 uiWho);
 	bool	IsCourier(uint16 uiWho);
@@ -64,6 +68,10 @@ public:
 
 protected:
 	bool	IsFetching(uint16 uiWho);
+	uint16	GetDriverFor(uint16 uiWho);
+	bool	IsLeaving(uint16 uiWho);
+	bool	IsBy(uint16 uiWho, uint16 uiVehicle);
+	void	FindStopWith(uint16 uiWho, SStepAt* psAt);
 	bool	IsStopFor(SPost* psPost, uint16 uiArea);
 	uint16	FindStopFor(uint16 uiWho, SPost* psPost);
 	size	FindBins(uint16 uiWho);

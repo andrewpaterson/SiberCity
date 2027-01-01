@@ -171,6 +171,9 @@
     <ClCompile Include="TestCityLoads.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestCarPools.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityBins.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

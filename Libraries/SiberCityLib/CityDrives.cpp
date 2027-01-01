@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_THERE			20			//From where it stands, that it's there already.
 #define DRIVE_JOIN_FAR		80			//From whoever would come along to where it stands.
 #define DRIVE_PARK_FAR		40			//From where they're going, that it's parked,
-#define DRIVE_PARK_WORK		70			//by whoever drives for a living,
+#define DRIVE_PARK_WORK		70			//by whoever drives for a living or drives others to work,
 #define DRIVE_HALT_FAR		40			//or that it stops in the road for a moment,
 #define DRIVE_HALT_WALK		60			//and on foot from there,
 #define DRIVE_HALT_BY		12			//but sooner where it's no further than this on foot, which is on the same side of the street,
@@ -47,9 +47,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_HELP_FAR		36			//From whoever's ill, that an ambulance is parked at most.
 #define DRIVE_HELD_LONGER	150			//Out of 100 of how long whoever's held would walk, that they're still driven in.
 #define DRIVE_WITH_CHILD	200			//Out of 100 of how long it takes any other way, that it counts as with a small child.
+#define DRIVE_WITH_OTHERS	200			//And with those they drive to work or home.
 #define DRIVE_FOR_WORK		(1 << 24)	//Ticks: longer than any drive.
 #define DRIVE_WAIT_MOST		400			//Ticks for those who are coming along,
 #define DRIVE_WAIT_CHILD	900			//for a small child, who may have to get dressed first,
+#define DRIVE_WAIT_OTHERS	1800		//for whoever they drive to work, who may live some way off, or the second one on a rubbish truck,
 #define DRIVE_GIVE_UP		1200		//and for there to be room on the roads.
 
 
@@ -122,8 +124,8 @@ bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= D
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they've stolen, what they're to be driven in, what their work has for them to drive, or one of their household's.  Whoever's held only goes in what they're put in, and
-// officers after somebody only in a car of theirs.  BEHAVIOUR_NONE if there's none, and iOne is under HOUSEHOLD_VEHICLES.
+// What they've stolen, what they're to be driven in, what their work has for them to drive, the car of whoever drives them to work, or one of their
+// household's.  Whoever's held only goes in what they're put in, and officers after somebody only in a car of theirs.  BEHAVIOUR_NONE if there's none, and iOne is under HOUSEHOLD_VEHICLES.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
@@ -137,7 +139,8 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho, int32 iOne, SInt32Vec2 sTo)
 	{
 		return (iOne == 0) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 	}
-	return GetHouseholds(uiWho, iOne, sTo);
+	uiVehicle = (iOne == 0) ? mpcPeople->GetPools()->GetCarFor(uiWho) : (uint16)BEHAVIOUR_NONE;
+	return (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : GetHouseholds(uiWho, iOne, sTo);
 }
 
 
@@ -207,7 +210,7 @@ bool CCityDrives::MayDrive(uint16 uiWho, uint16 uiVehicle)
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	return mbAllowed && (psCreature->uiAge >= ((mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? CAG_Teen : CAG_Grown)) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->GetCases()->IsSent(uiWho)) || (mpcPeople->GetRounds()->GetVehicle(uiWho) != BEHAVIOUR_NONE));
+	return mbAllowed && ((mpcVehicles->Get(uiVehicle)->uiKind != VK_RubbishTruck) || !mpcPeople->GetRounds()->IsMate(uiWho)) && (psCreature->uiAge >= ((mpcVehicles->Get(uiVehicle)->uiKind == VK_Scooter) ? CAG_Teen : CAG_Grown)) && (psCreature->uiUnwell == 0) && ((!mpcPeople->IsOnBeat(uiWho) && !mpcPeople->GetCases()->IsSent(uiWho)) || (mpcPeople->GetRounds()->GetVehicle(uiWho) != BEHAVIOUR_NONE));
 }
 
 
@@ -248,6 +251,7 @@ int32 CCityDrives::GetWorth(uint16 uiWho, uint16 uiVehicle, int32 iOtherwise, in
 		return iOtherwise * (mpcPeople->IsHurryingTo(uiWho) ? URGENT_PACE / RUN_FASTER : DRIVE_HELD_LONGER) / 100;
 	}
 	iOtherwise = mpcPeople->GetChildren()->HasToBring(uiWho) ? iOtherwise * DRIVE_WITH_CHILD / 100 : iOtherwise;
+	iOtherwise = mpcPeople->GetPools()->IsForOthers(uiWho, uiVehicle) ? iOtherwise * DRIVE_WITH_OTHERS / 100 : iOtherwise;
 	return iOtherwise + (IsForWork(uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare);
 }
 
@@ -356,7 +360,7 @@ bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32V
 	bool		bSame;
 
 	psDrive = GetDrive(uiVehicle);
-	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFeet()->Get(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->GetTogether()->IsSameWay(uiWho, psDrive->auiRiders[0]);
+	bSame = (mpcPeople->GetGivenLifts()->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFeet()->Get(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : (mpcPeople->GetTogether()->IsSameWay(uiWho, psDrive->auiRiders[0]) || mpcPeople->GetPools()->IsSameWay(uiWho, psDrive->auiRiders[0]) || mpcPeople->GetRounds()->IsWithMate(uiVehicle, uiWho, psDrive->uiDriver));
 	if (!HasRoom(uiVehicle) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFeet()->Get(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
@@ -466,6 +470,26 @@ bool CCityDrives::ChooseIn(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they'd take one that's theirs, with others beside them, if they set out now.  Nothing's kept for them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::WouldDrive(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	uint16	uiTo;
+	int32	iOtherwise;
+
+	iOtherwise = Lesser(GetCellsApart(sFrom, sTo) * WALK_CELL_TICKS, mpcPeople->GetWayTimes()->GetRideTicks(sFrom, sTo)) * DRIVE_WITH_OTHERS / 100;
+	if ((mpcTraffic == NULL) || (GetCellsApart(sFrom, sTo) < DRIVE_NEAR) || (ReckonIn(uiWho, uiVehicle, sFrom, sTo, iOtherwise) == iOtherwise))
+	{
+		return false;
+	}
+	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_WORK, false);
+	return (uiTo != BEHAVIOUR_NONE) && (mpcWays->GetFeet()->GetTrouble(mpcVehicles->Get(uiVehicle)->uiPlace, uiTo, sFrom, sTo) < iOtherwise);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where they'd leave it, near a game cell of the streets, or BEHAVIOUR_NONE.  A dealer has places for what they sell there, and it stays in one if
 // it's there already.
 //
@@ -512,7 +536,7 @@ uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 	{
 		return FindPlaceForWork(uiVehicle, sTo, DRIVE_PARK_WORK);
 	}
-	iFar = IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
+	iFar = (IsForWork(uiVehicle, uiWho) || mpcPeople->GetPools()->IsForOthers(uiWho, uiVehicle)) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR;
 	iFar = (mpcPeople->GetCases()->IsSent(uiWho) && !mpcPeople->IsHurryingTo(uiWho)) ? DRIVE_PARK_HELD : iFar;
 	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, iFar, IsByOwnPlace(uiVehicle, uiWho, sTo));
 }
@@ -876,7 +900,8 @@ bool CCityDrives::IsWaiting(uint16 uiVehicle)
 	uint8		ui;
 
 	psDrive = GetDrive(uiVehicle);
-	if (mpcPeople->GetJobs()->IsCrewComing(psDrive->uiDriver) || mpcPeople->GetChildren()->IsComing(uiVehicle, psDrive->uiDriver))
+	if (mpcPeople->GetJobs()->IsCrewComing(psDrive->uiDriver) || mpcPeople->GetChildren()->IsComing(uiVehicle, psDrive->uiDriver) || mpcPeople->GetPools()->IsComing(uiVehicle, psDrive->uiDriver) ||
+		mpcPeople->GetRounds()->IsMateComing(uiVehicle, psDrive->uiDriver))
 	{
 		return true;
 	}
@@ -884,6 +909,17 @@ bool CCityDrives::IsWaiting(uint16 uiVehicle)
 	{
 	}
 	return ui < psDrive->uiRiders;
+}
+int32 CCityDrives::GetWaitMost(uint16 uiVehicle)
+{
+	uint16	uiDriver;
+
+	uiDriver = GetDriver(uiVehicle);
+	if (mpcPeople->GetPools()->IsForOthers(uiDriver, uiVehicle) || (mpcVehicles->Get(uiVehicle)->uiKind == VK_RubbishTruck))
+	{
+		return DRIVE_WAIT_OTHERS;
+	}
+	return mpcPeople->GetWeapons()->IsWithChild(uiVehicle, uiDriver) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST;
 }
 
 
@@ -901,7 +937,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	psDrive->uiWaited++;
-	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < (mpcPeople->GetWeapons()->IsWithChild(uiVehicle, psDrive->uiDriver) ? DRIVE_WAIT_CHILD : DRIVE_WAIT_MOST))) || !mcDoors.IsShut(uiVehicle))
+	if ((IsWaiting(uiVehicle) && (psDrive->uiWaited < GetWaitMost(uiVehicle))) || !mcDoors.IsShut(uiVehicle))
 	{
 		return;
 	}

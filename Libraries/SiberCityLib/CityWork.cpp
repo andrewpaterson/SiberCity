@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WAY_LONGER_ONE_IN	6		//The way to work is taken to be longer by one part in so many,
 #define WAY_SPARE			10		//and so many minutes,
 #define WAY_ALLOWED_MOST	240		//but nobody allows more than this for it.
+#define WAY_FOR_OTHERS		60		//Whoever drives others to work goes this much sooner, to wait for them.
 #define WORK_OFFICE_FAR		200		//Minutes that they'd go to be found a post.
 #define WORK_OFFICE_OPENS	(8 * 60 + 30)
 #define WORK_OFFICE_SHUTS	(16 * 60)
@@ -118,9 +119,16 @@ bool CCityWork::Keeps(uint16 uiWho)
 uint16 CCityWork::GetWayToPost(uint16 uiWho)
 {
 	uint16	uiTravel;
+	uint16	uiDriver;
 
 	uiTravel = CPersonWork::GetWayToPost(uiWho);
-	return (uint16)Lesser(uiTravel + uiTravel / WAY_LONGER_ONE_IN + WAY_SPARE, WAY_ALLOWED_MOST);
+	uiTravel = (uint16)Lesser(uiTravel + uiTravel / WAY_LONGER_ONE_IN + WAY_SPARE, WAY_ALLOWED_MOST);
+	if (mpcPeople->GetPools()->NumWith(uiWho) > 0)
+	{
+		return (uint16)(uiTravel + WAY_FOR_OTHERS);
+	}
+	uiDriver = mpcPeople->GetPools()->GetDriverOf(uiWho);
+	return ((uiDriver != BEHAVIOUR_NONE) && mpcPeople->GetPools()->IsExpected(uiWho)) ? (uint16)Lesser(uiTravel, GetWayToPost(uiDriver) - WAY_FOR_OTHERS) : uiTravel;
 }
 
 
@@ -272,6 +280,20 @@ uint16 CCityWork::AddAt(SPlace sPlace, const STimetableEntry* psHours, uint16 ui
 	uiPost = Add(sPlace, psHours, uiWage, uiDress, uiRank);
 	mauiPostSpots.Add(&uiSpot);
 	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who are driven to work go when whoever drives them does.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityWork::GetSpare(uint16 uiWho)
+{
+	uint16	uiDriver;
+
+	uiDriver = mpcPeople->GetPools()->GetDriverOf(uiWho);
+	return CPersonWork::GetSpare(((uiDriver != BEHAVIOUR_NONE) && mpcPeople->GetPools()->IsExpected(uiWho)) ? uiDriver : uiWho);
 }
 
 

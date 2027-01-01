@@ -160,6 +160,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcFoodOrders.Init(this);
 	mcSent.Init(this);
 	mcBins.Init(this);
+	mcPools.Init(this);
 	mcShops.Init(this);
 	mcRounds.Init(this);
 	mcBusinesses.Init(this);
@@ -294,6 +295,7 @@ void CCityBehaviour::Free(void)
 	mcProtection.Kill();
 	mcFamilies.Kill();
 	mcShots.Kill();
+	mcPools.Kill();
 	mcBins.Kill();
 	mcSent.Kill();
 	mcFoodOrders.Kill();
@@ -524,6 +526,7 @@ CCityFamilies* CCityBehaviour::GetFamilies(void) { return &mcFamilies; }
 CCityFoodOrders* CCityBehaviour::GetFoodOrders(void) { return &mcFoodOrders; }
 CSentThings* CCityBehaviour::GetSent(void) { return &mcSent; }
 CCityBins* CCityBehaviour::GetBins(void) { return &mcBins; }
+CCarPools* CCityBehaviour::GetPools(void) { return &mcPools; }
 CStolenCars* CCityBehaviour::GetStolenCars(void) { return &mcStolenCars; }
 CGivenLifts* CCityBehaviour::GetGivenLifts(void) { return &mcGivenLifts; }
 CCityProtection* CCityBehaviour::GetProtection(void) { return &mcProtection; }
@@ -952,6 +955,7 @@ void CCityBehaviour::Tick(void)
 	PassFightsSeen();
 	mcGivenLifts.NextMinute();
 	mcChildren.Pass();
+	mcPools.Pass();
 	mcDrives.Tick();
 	mcCrews.Tick();
 	mcStaff.Tick();
@@ -2223,6 +2227,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	mcBroken.FindMending(uiWho, psWant);
 	mcRoomAir.FindWant(uiWho, psWant);
 	mcRounds.FindWant(uiWho, psWant);
+	mcPools.FindWant(uiWho, psWant);
 }
 
 
@@ -2245,7 +2250,7 @@ void CCityBehaviour::SettleBefore(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
-// Whoever drives people waits for them, and a courier only until somebody has sent for something.
+// Whoever drives people waits for them, a courier only until somebody has sent for something, and the second one on a truck until it goes.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
@@ -2275,6 +2280,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	if (mcChildren.IsAlongTask(GetTaskOf(uiWho)))
 	{
 		return mcChildren.IsDoneOut(GetThem(uiWho));
+	}
+	if ((GetTaskOf(uiWho) == PTA_CollectWith) && (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE))
+	{
+		return mcRounds.HasWaitedWith(uiWho);
 	}
 	if ((GetTaskOf(uiWho) == PTA_Deliver) && mcRounds.IsCourier(uiWho) && (mcFoodOrders.CountWaitingFor(GetWork()->GetOf(uiWho)->uiWorkplace) > 0))
 	{
