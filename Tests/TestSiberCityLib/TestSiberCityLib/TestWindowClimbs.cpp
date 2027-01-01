@@ -220,7 +220,7 @@ void TestWindowClimbs(void)
 	ImageChannelDescriptorInit();
 
 	cCity.Init();
-	MakeCity(&cCity, 17, CLIMB_TOWN, CLIMB_TOWN);
+	MakeCity(&cCity, 15, CLIMB_TOWN, CLIMB_TOWN);
 	pSimulation = OPMalloc<CCitySimulation>(&cCity, 12 * 60, (size)100, (size)0, CLIMB_THREADS);
 	TestClimbLines(&cCity, &pSimulation);
 	pSimulation = NULL;

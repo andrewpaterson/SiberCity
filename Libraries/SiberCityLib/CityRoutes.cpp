@@ -44,6 +44,7 @@ void CCityRoutes::Init(void)
 	mpcWays = NULL;
 	mpcRides = NULL;
 	masCrossings.Init();
+	mauiSides.Init();
 	masWay.Init();
 	mcEscapes.Init();
 	mcDetours.Init();
@@ -59,6 +60,7 @@ void CCityRoutes::Kill(void)
 	mcDetours.Kill();
 	mcEscapes.Kill();
 	masWay.Kill();
+	mauiSides.Kill();
 	masCrossings.Kill();
 	mpcWays = NULL;
 	mpcRides = NULL;
@@ -101,8 +103,15 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 		}
 		if (bOpen)
 		{
+			FindThrough(pcRooms, &sCrossing);
 			masCrossings.Add(&sCrossing);
 		}
+	}
+	mauiSides.AddNum(masCrossings.NumElements() * pcPaths->GetSize()->x * pcPaths->GetSize()->y);
+	mauiSides.Zero();
+	for (ui = 0; ui < masCrossings.NumElements(); ui++)
+	{
+		FindSides(ui);
 	}
 }
 
@@ -832,6 +841,266 @@ int32 CCityRoutes::FindOnLine(SStreetDoor* psDoor, SInt32Vec2 sFine, SInt32Vec2 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which doors somebody who only wants to be over the road goes in and out by for a crossing, and what it spares them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::FindThrough(CCityRooms* pcRooms, SRouteCrossing* psCrossing)
+{
+	int32	iFar;
+	int32	iEnd;
+
+	psCrossing->iThrough = GetCrossingWidth(&psCrossing->sCrossing) * PATTERN_SIZE;
+	psCrossing->iSaved = 0;
+	for (iEnd = 0; iEnd < 2; iEnd++)
+	{
+		iFar = FindPublicDoor(pcRooms, psCrossing->asPlaces[iEnd], &psCrossing->auiDoors[iEnd]);
+		psCrossing->iThrough += iFar;
+		if (iFar == ROUTE_LOST)
+		{
+			psCrossing->auiDoors[0] = CITY_NONE;
+			psCrossing->auiDoors[1] = CITY_NONE;
+			return;
+		}
+	}
+	iFar = GetWayFar(mpcWays->GetDoors()->Get(psCrossing->auiDoors[0])->sOutside, mpcWays->GetDoors()->Get(psCrossing->auiDoors[1])->sOutside);
+	psCrossing->iSaved = (iFar != ROUTE_LOST) ? iFar - psCrossing->iThrough : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest door to the street that there's a way to from there which is everybody's, and how far that is.  ROUTE_LOST if there's none, as in a school or
+// a police station.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::FindPublicDoor(CCityRooms* pcRooms, SPlace sPlace, uint16* puiDoor)
+{
+	uint16	uiPart;
+	size	ui;
+	int32	iFar;
+	int32	iLeast;
+
+	*puiDoor = CITY_NONE;
+	iLeast = ROUTE_LOST;
+	if (!IsPassedThrough(mpcPaths->GetLayout()->GetLots()->Get(mpcWays->GetLotOf(sPlace))->eUse))
+	{
+		return ROUTE_LOST;
+	}
+	uiPart = mpcWays->GetDoors()->Get(mpcWays->GetDoors()->GetDoorOf(sPlace))->uiPart;
+	for (ui = uiPart; (ui < mpcWays->GetDoors()->NumDoors()) && mpcWays->IsSameLot(GetInside((uint16)ui), sPlace); ui++)
+	{
+		iFar = (mpcWays->GetDoors()->Get(ui)->uiPart == uiPart) ? GetPublicFar(pcRooms, GetInside((uint16)ui), sPlace) : ROUTE_LOST;
+		if (iFar < iLeast)
+		{
+			iLeast = iFar;
+			*puiDoor = (uint16)ui;
+		}
+	}
+	return iLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsForPassing(uint8 uiRoomKind)
+{
+	switch (uiRoomKind)
+	{
+	case RK_None:
+	case RK_Core:
+	case RK_Corridor:
+	case RK_Lobby:
+	case RK_Reception:
+	case RK_Passage:
+	case RK_Market:
+		return true;
+	default:
+		return false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it is from one place in a building to another by the way that's gone, in fine cells, with the stairs or the lift.  ROUTE_LOST if it's through any
+// room that isn't there to be walked through.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::GetPublicFar(CCityRooms* pcRooms, SPlace sFrom, SPlace sTo)
+{
+	CArrayTemplate<SIndoorStep>	asSteps;
+	SIndoorStep*				psStep;
+	SInt32Vec2					sAt;
+	size						ui;
+	int32						iFar;
+	int32						iAway;
+	int32						i;
+
+	asSteps.Init();
+	iFar = mpcWays->FindWay(&asSteps, sFrom, sTo) ? mpcWays->GetFarByStair(sFrom, sTo) - GetCellsApart(GetPlaceFine(sFrom), GetPlaceFine(sTo)) : ROUTE_LOST;
+	sAt = GetPlaceFine(sFrom);
+	for (ui = 0; (ui < asSteps.NumElements()) && (iFar != ROUTE_LOST); ui++)
+	{
+		psStep = asSteps.Get(ui);
+		iAway = Greater(GetCellsApart(sAt, psStep->sPlace), 1);
+		for (i = 1; (i <= iAway) && (iFar != ROUTE_LOST); i++)
+		{
+			if (!IsForPassing(pcRooms->GetKind((sAt.x + (psStep->sPlace.x - sAt.x) * i / iAway) >> PATTERN_SHIFT, (sAt.y + (psStep->sPlace.y - sAt.y) * i / iAway) >> PATTERN_SHIFT, psStep->iStorey)))
+			{
+				iFar = ROUTE_LOST;
+			}
+		}
+		iFar += (iFar != ROUTE_LOST) ? GetCellsApart(sAt, psStep->sPlace) : 0;
+		sAt = psStep->sPlace;
+	}
+	asSteps.Kill();
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along the streets, in fine cells.  ROUTE_LOST if there's no way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::GetWayFar(SInt32Vec2 sFrom, SInt32Vec2 sTo) { return mpcPaths->FindWay(&masWay, sFrom, sTo) ? mpcPaths->GetFoundFar() : ROUTE_LOST; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What going from one game cell of the streets to another over a crossing can't be shorter than, without looking for the way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::GetLeastThrough(SRouteCrossing* psCrossing, bool bBack, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	return (GetLineFar(sFrom, mpcWays->GetDoors()->Get(psCrossing->auiDoors[bBack ? 1 : 0])->sOutside) + GetLineFar(mpcWays->GetDoors()->Get(psCrossing->auiDoors[bBack ? 0 : 1])->sOutside, sTo)) * PATTERN_SIZE / LINE_PARTS + psCrossing->iThrough + ROUTE_WORTH;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks which of the streets' game cells are on which side of a crossing: on a side are those that are nearer to its door through there from the door on the
+// other side than along the streets.  Nobody's spared anything by it but between one of the one side and one of the other.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::FindSides(size uiCrossing)
+{
+	CArrayTemplate<uint16>	auiFar;
+	SRouteCrossing*			psCrossing;
+	SInt32Vec2				sCell;
+	size					uiCell;
+	size					uiCells;
+	int32					iThrough;
+	int32					iOne;
+	int32					iOther;
+	int32					iSide;
+
+	psCrossing = masCrossings.Get(uiCrossing);
+	if (psCrossing->iSaved <= ROUTE_WORTH)
+	{
+		return;
+	}
+	uiCells = (size)mpcPaths->GetSize()->x * mpcPaths->GetSize()->y;
+	iThrough = psCrossing->iThrough / PATTERN_SIZE;
+	auiFar.Init();
+	auiFar.AddNum(uiCells);
+	for (iSide = 0; iSide < 2; iSide++)
+	{
+		mpcPaths->GetMeasures()->Measure(mpcWays->GetDoors()->Get(psCrossing->auiDoors[iSide])->sOutside);
+		for (uiCell = 0; uiCell < uiCells; uiCell++)
+		{
+			sCell.Init((int32)(uiCell % mpcPaths->GetSize()->x), (int32)(uiCell / mpcPaths->GetSize()->x));
+			iOne = *auiFar.Get(uiCell);
+			iOther = mpcPaths->GetMeasures()->GetMeasured(sCell);
+			if (iSide == 0)
+			{
+				*auiFar.Get(uiCell) = (uint16)iOther;
+			}
+			else if ((iOne != FOOT_FAR_NONE) && (iOther != FOOT_FAR_NONE) && (abs(iOne - iOther) > iThrough))
+			{
+				*mauiSides.Get(uiCrossing * uiCells + uiCell) = (uint8)((iOne < iOther) ? 1 : 2);
+			}
+		}
+	}
+	auiFar.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of a crossing's sides a game cell is on, 1 or 2, or 0 if it's on neither.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRoutes::GetSideOf(size uiCrossing, SInt32Vec2 sCell) { return *mauiSides.Get(uiCrossing * mpcPaths->GetSize()->x * mpcPaths->GetSize()->y + mpcPaths->GetIndex(sCell.x, sCell.y)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Goes through two buildings and over what's between them instead of along the street that's the last part of a trip, if that's shorter.  The ways are
+// only looked for where it could be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRoutes::GoThrough(CArrayTemplate<SRouteLeg>* pasDest)
+{
+	SRouteCrossing*	psCrossing;
+	SStreetDoor*	psIn;
+	SStreetDoor*	psOut;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sTo;
+	SPlace			sAt;
+	size			uiBest;
+	size			ui;
+	bool			bBest;
+	int32			iSide;
+	int32			iFar;
+	int32			iLeast;
+
+	sFrom = GetPlaceCell(pasDest->Tail()->sFrom);
+	sTo = GetPlaceCell(pasDest->Tail()->sTo);
+	uiBest = 0;
+	bBest = false;
+	iLeast = ROUTE_LOST;
+	for (ui = 0; ui < masCrossings.NumElements(); ui++)
+	{
+		iSide = GetSideOf(ui, sFrom);
+		if ((iSide == 0) || (GetSideOf(ui, sTo) != 3 - iSide))
+		{
+			continue;
+		}
+		iFar = GetLeastThrough(masCrossings.Get(ui), iSide == 2, sFrom, sTo);
+		if (iFar < iLeast)
+		{
+			iLeast = iFar;
+			uiBest = ui;
+			bBest = iSide == 2;
+		}
+	}
+	iFar = (iLeast != ROUTE_LOST) ? GetWayFar(sFrom, sTo) : ROUTE_LOST;
+	if ((iFar == ROUTE_LOST) || (iLeast >= iFar))
+	{
+		return false;
+	}
+	psCrossing = masCrossings.Get(uiBest);
+	psIn = mpcWays->GetDoors()->Get(psCrossing->auiDoors[bBest ? 1 : 0]);
+	psOut = mpcWays->GetDoors()->Get(psCrossing->auiDoors[bBest ? 0 : 1]);
+	if (GetWayFar(sFrom, psIn->sOutside) + psCrossing->iThrough + ROUTE_WORTH + GetWayFar(psOut->sOutside, sTo) >= iFar)
+	{
+		return false;
+	}
+	pasDest->RemoveAt(pasDest->NumElements() - 1);
+	AddLeg(pasDest, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(psIn->sOutside));
+	sAt = AddWayOver(pasDest, MakeCityPlace(psIn->sInside, 0), (uint16)uiBest, bBest);
+	AddLeg(pasDest, RL_Indoors, sAt, MakeCityPlace(psOut->sInside, 0));
+	AddLeg(pasDest, RL_Street, GetStreetPlace(psOut->sOutside), GetStreetPlace(sTo));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The parts of a trip, in order.  Without any bus or train if it's to be on foot.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -882,6 +1151,10 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	uiLegs = pasDest->NumElements();
 	AddStreet(pasDest, psOut->sStreet, psIn->sStreet, bOnFoot, iCellTicks);
 	GoStraightOut(pasDest, uiLegs, psOut->uiDoor);
+	if (pasDest->NumElements() == uiLegs + 1)
+	{
+		GoThrough(pasDest);
+	}
 	if (psIn->uiDoor != CITY_NONE)
 	{
 		uiLegs = pasDest->NumElements();

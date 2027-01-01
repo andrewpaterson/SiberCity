@@ -21,11 +21,21 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUILDING_CROSSINGS_H__
 #define __BUILDING_CROSSINGS_H__
 #include "BuildingBuilder.h"
+#include "CityFormat.h"
+#include "CrossingDetours.h"
 
 
-//Where people get from one building to the one over the road by a walkway or a bridge.  The places are picked once the
-//buildings' shapes are known and before they're divided, so that a corridor is run out to each, and those that don't have
-//somewhere of everybody's at both ends are left out again.
+//Somewhere there could be a walkway or a bridge.
+struct SCrossingChoice
+{
+	SRoomCrossing	sCrossing;
+	int32			iSaved;			//Game cells (CCrossingDetours).
+};
+
+
+//Where people get from one building to the one over the road by a walkway or a bridge: wherever that spares them the most of a way round, and not near
+//another.  The places are picked once the buildings' shapes are known and before they're divided, so that a corridor is run out to each, and those that don't
+//have somewhere of everybody's at both ends are left out again.
 class CBuildingCrossings
 {
 protected:
@@ -33,6 +43,8 @@ protected:
 	CBuildingPlan*					mpcPlan;
 	CGroundMaker*					mpcGround;		//NULL where it's all flat.
 	CCityGrid*						mpcGrid;		//Only the streets are in it so far.
+	CCrossingDetours				mcDetours;
+	CArrayTemplate<SCrossingChoice>	masChoices;
 	CArrayTemplate<SRoomCrossing>	masPicked;
 
 public:
@@ -45,8 +57,10 @@ public:
 	void			OpenWalls(CCityRooms* pcRooms);
 
 protected:
-	void			PickOver(size uiRoad);
-	bool			PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, ECrossingKind eKind);
+	void			FindOver(size uiRoad);
+	bool			FindAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, ECrossingKind eKind);
+	void			PickBest(void);
+	void			DropNear(const SRoomCrossing* psCrossing);
 	bool			IsEvenEnough(const SRoomCrossing* psCrossing);
 	bool			IsEnd(SInt32Vec2 sCell, int32 iStorey);
 	bool			IsOverAll(const SRoomCrossing* psCrossing);
@@ -56,6 +70,9 @@ protected:
 
 size	PutCrossings(CCityGrid* pcGrid, CCityRooms* pcRooms, CBuildingBuilder* pcBuildings);
 int32	GetCrossingWidth(const SRoomCrossing* psCrossing);
+
+//Whether whoever's only on their way somewhere else may go in at one door of a building and out by another.
+bool	IsPassedThrough(ELotUse eUse);
 SInt32Vec2	GetCrossingCell(const SRoomCrossing* psCrossing, int32 iAcross);
 int32	GetCrossingFloor(CCityGrid* pcGrid, const SRoomCrossing* psCrossing, int32 iAcross);
 bool	IsEverybodys(uint8 uiRoomKind);

@@ -32,6 +32,7 @@ public:
 
 protected:
 	void	DivideCanal(int32 iLength, int32 iDepth);
+	void	AddFootbridge(int32 iBridge, int32 iWater);
 	void	DivideRailway(int32 iLength);
 	void	DivideMotorway(int32 iLength);
 	void	OpenSlip(int32 iAlong, int32 iAcross);

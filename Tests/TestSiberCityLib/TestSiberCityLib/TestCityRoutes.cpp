@@ -29,6 +29,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestCityHelpers.h"
 
 
+#define TEST_CROSSINGS_APART	24	//Game cells.
+#define TEST_THROUGH_WORTH		40	//Fine cells: whoever's spared more than that goes through.
+
+
 #define TEST_OPEN_WAYS		100		//Of each kind of ground.
 #define TEST_DETOUR_FAR		32		//Game cells: how far from a door CDoorDetours looks.
 #define TEST_OPEN_FAR		24		//Game cells.
@@ -760,6 +764,91 @@ static void TestStraightOverOpenGround(STestCity* psCity)
 }
 
 
+/** No walkway or bridge is near another, and most spare whoever goes from a door at the one end to one at the other a way round. **/
+static void TestCrossingsApart(STestCity* psCity)
+{
+	SRouteCrossing*	psCrossing;
+	size			ui;
+	size			uiOther;
+	int32			iNear;
+	int32			iPublic;
+	int32			iSave;
+
+	iNear = 0;
+	iPublic = 0;
+	iSave = 0;
+	for (ui = 0; ui < psCity->cRoutes.NumCrossings(); ui++)
+	{
+		psCrossing = psCity->cRoutes.GetCrossing(ui);
+		for (uiOther = 0; uiOther < ui; uiOther++)
+		{
+			iNear += (GetCellsApart(psCrossing->sCrossing.asEnds[0], psCity->cRoutes.GetCrossing(uiOther)->sCrossing.asEnds[0]) < TEST_CROSSINGS_APART) ? 1 : 0;
+		}
+		iPublic += (psCrossing->auiDoors[0] != CITY_NONE) ? 1 : 0;
+		iSave += ((psCrossing->auiDoors[0] != CITY_NONE) && (psCrossing->iSaved > 0)) ? 1 : 0;
+	}
+	AssertInt(0, iNear);
+	AssertTrue(iPublic > 0);
+	AssertTrue(iSave * 2 > iPublic);		//Where the rooms are isn't known yet when they're picked.
+	gcLogger.Info2("Walkways and bridges: ", SizeToString(psCity->cRoutes.NumCrossings()), ", ", IntToString(iPublic), " that anybody may use, ", IntToString(iSave), " of them a shorter way", NULL);
+}
+
+
+/** Somebody in the street goes up through a building and over its walkway to the street on the other side where that's shorter, and never otherwise. **/
+static void TestRouteThrough(STestCity* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CArrayTemplate<SInt32Vec2>	asWay;
+	SRouteCrossing*				psCrossing;
+	SPlace						asEnds[2];
+	size						ui;
+	size						uiLeg;
+	int32						iWrong;
+	int32						iOver;
+	int32						iGoOver;
+	int32						iFar;
+	int32						iStreet;
+	int32						iEnd;
+
+	asRoute.Init();
+	asWay.Init();
+	iWrong = 0;
+	iGoOver = 0;
+	for (ui = 0; ui < psCity->cRoutes.NumCrossings(); ui++)
+	{
+		psCrossing = psCity->cRoutes.GetCrossing(ui);
+		if (psCrossing->auiDoors[0] == CITY_NONE)
+		{
+			continue;
+		}
+		for (iEnd = 0; iEnd < 2; iEnd++)
+		{
+			asEnds[iEnd] = GetStreetPlace(psCity->cWays.GetDoors()->Get(psCrossing->auiDoors[iEnd])->sOutside);
+		}
+		for (iEnd = 0; iEnd < 2; iEnd++)
+		{
+			psCity->cRoutes.Plan(&asRoute, asEnds[iEnd], asEnds[1 - iEnd], true);
+			iWrong += CountBreaks(&asRoute, asEnds[iEnd], asEnds[1 - iEnd]);
+			iOver = 0;
+			for (uiLeg = 0; uiLeg < asRoute.NumElements(); uiLeg++)
+			{
+				iOver += (asRoute.Get(uiLeg)->uiKind == RL_Over) ? 1 : 0;
+			}
+			iWrong += psCity->cPaths.FindWay(&asWay, GetPlaceCell(asEnds[iEnd]), GetPlaceCell(asEnds[1 - iEnd])) ? 0 : 1;
+			iStreet = psCity->cPaths.GetFoundFar();
+			iFar = GetRouteFar(psCity, &asRoute);
+			iWrong += ((iFar >= 0) && ((iOver > 0) ? (iFar < iStreet) : (iFar == iStreet))) ? 0 : 1;
+			iWrong += ((psCrossing->iSaved > TEST_THROUGH_WORTH) && (iOver == 0)) ? 1 : 0;
+			iGoOver += (iOver > 0) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iGoOver > 0);
+	asWay.Kill();
+	asRoute.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Nothing that stands in a street is in the way of what goes over it.
@@ -780,7 +869,7 @@ static void TestCrossingsClear(void)
 		uiCrossings += cCity.GetRooms()->NumCrossings();
 		cCity.Kill();
 	}
-	AssertTrue(uiCrossings > 20);
+	AssertTrue(uiCrossings > 6);
 }
 
 
@@ -804,6 +893,8 @@ void TestCityRoutes(void)
 	TestRoutesInOneLot(&sCity);
 	TestShortestDoors(&sCity);
 	TestNearestStair(&sCity);
+	TestCrossingsApart(&sCity);
+	TestRouteThrough(&sCity);
 	TestDoorDetours(&sCity);
 	TestWideDoors(&sCity);
 	TestStraightOverOpenGround(&sCity);

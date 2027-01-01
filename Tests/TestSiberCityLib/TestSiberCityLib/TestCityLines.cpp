@@ -39,6 +39,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_LINES_SEEDS		12
+#define TEST_WATER_MOST		90		//Game cells.
 #define TEST_MOTORWAY_TICKS		2400
 #define TEST_TRAINS_TICKS		6000
 #define TEST_CLEARANCE			14		//Fine cells: the highest vehicle is 12.
@@ -162,6 +163,50 @@ void TestCanalUnderBridges(void)
 		AssertInt(0, iNarrower);
 		cLayout.Kill();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody by a canal has far to go to a road or a footbridge over it.  Its basin is at its end, and the quay goes round that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFootbridges(void)
+{
+	CCityLayout		cLayout;
+	SLayoutLine*	psLine;
+	SInt32Vec2		sMiddle;
+	uint32			uiSeed;
+	uint16			uiLot;
+	size			ui;
+	int32			iLongest;
+	int32			iWater;
+	int32			iLength;
+	int32			i;
+
+	iLongest = 0;
+	for (uiSeed = 0; uiSeed < TEST_LINES_SEEDS; uiSeed++)
+	{
+		PlanTestCity(&cLayout, uiSeed);
+		for (ui = 0; ui < cLayout.GetLines()->NumElements(); ui++)
+		{
+			psLine = cLayout.GetLines()->Get(ui);
+			iLength = (psLine->eKind != LK_Canal) ? 0 : (psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight());
+			iWater = 0;
+			for (i = 0; i < iLength; i++)
+			{
+				sMiddle.x = psLine->bAlongX ? psLine->cRect.GetLeft() + i : (psLine->cRect.GetLeft() + psLine->cRect.GetRight()) / 2;
+				sMiddle.y = psLine->bAlongX ? (psLine->cRect.GetTop() + psLine->cRect.GetBottom()) / 2 : psLine->cRect.GetTop() + i;
+				uiLot = cLayout.GetCell(sMiddle.x, sMiddle.y)->uiLot;
+				iWater = ((uiLot != CITY_NONE) && !cLayout.GetBlocks()->Get(cLayout.GetLots()->Get(uiLot)->uiBlock)->bDocks) ? iWater + 1 : 0;
+				iLongest = Greater(iLongest, iWater);
+			}
+		}
+		cLayout.Kill();
+	}
+	AssertTrue(iLongest > 0);
+	AssertTrue(iLongest <= TEST_WATER_MOST);
+	gcLogger.Info2("The longest canal without a way over it: ", IntToString(iLongest), " game cells", NULL);
 }
 
 
@@ -928,6 +973,7 @@ void TestCityLines(void)
 	ImageChannelDescriptorInit();
 
 	TestLinesPlanned();
+	TestFootbridges();
 	TestCanalUnderBridges();
 
 	cCity.Init();

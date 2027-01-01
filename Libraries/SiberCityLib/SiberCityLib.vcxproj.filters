@@ -282,6 +282,9 @@
     <ClCompile Include="BuildingCrossings.cpp">
       <Filter>Source\Buildings\Plan</Filter>
     </ClCompile>
+    <ClCompile Include="CrossingDetours.cpp">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingDoors.cpp">
       <Filter>Source\Buildings\Plan</Filter>
     </ClCompile>
@@ -1329,6 +1332,9 @@
       <Filter>Source\Streets and Lines\Parking</Filter>
     </ClInclude>
     <ClInclude Include="BuildingCrossings.h">
+      <Filter>Source\Buildings\Plan</Filter>
+    </ClInclude>
+    <ClInclude Include="CrossingDetours.h">
       <Filter>Source\Buildings\Plan</Filter>
     </ClInclude>
     <ClInclude Include="BuildingPlan.h">

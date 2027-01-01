@@ -59,6 +59,10 @@ struct SRouteCrossing
 	SRoomCrossing	sCrossing;
 	uint16			auiLots[2];
 	SPlace			asPlaces[2];	//Just inside its doors.
+	uint16			auiDoors[2];	//The doors to the street that whoever's only passing goes in and out by, or CITY_NONE if they can't: it's by the stairs and
+									//the corridors that are everybody's.
+	int32			iThrough;		//From the one door to the other over it, in fine cells,
+	int32			iSaved;			//and how much shorter that is than along the streets.
 };
 
 
@@ -83,7 +87,7 @@ struct SRouteEnd
 
 
 //How to get from one place in the city to another: through buildings, over the walkways between them, along streets
-//and by bus or train.
+//and by bus or train.  Whoever's on foot goes up into a building and over its walkway where that's shorter than along the streets.
 //Which way is the shorter is reckoned, and only those that could be the shortest are looked for.
 class CCityRoutes
 {
@@ -93,6 +97,7 @@ protected:
 	CIndoorWays*					mpcWays;
 	CCityRides*						mpcRides;	//NULL if nobody rides.
 	CArrayTemplate<SRouteCrossing>	masCrossings;
+	CArrayTemplate<uint8>			mauiSides;		//For each of those, which of its sides each game cell's on (GetSideOf).
 	CArrayTemplate<SInt32Vec2>		masWay;
 	CFireEscapes					mcEscapes;
 	CDoorDetours					mcDetours;
@@ -136,6 +141,15 @@ protected:
 	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
 	void			AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, bool bOnFoot, int32 iCellTicks);
 	void			AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing, bool bBack);
+
+	void			FindThrough(CCityRooms* pcRooms, SRouteCrossing* psCrossing);
+	int32			FindPublicDoor(CCityRooms* pcRooms, SPlace sPlace, uint16* puiDoor);
+	int32			GetPublicFar(CCityRooms* pcRooms, SPlace sFrom, SPlace sTo);
+	bool			GoThrough(CArrayTemplate<SRouteLeg>* pasDest);
+	void			FindSides(size uiCrossing);
+	int32			GetSideOf(size uiCrossing, SInt32Vec2 sCell);
+	int32			GetLeastThrough(SRouteCrossing* psCrossing, bool bBack, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	int32			GetWayFar(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddEscape(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiEscape);
 };
 

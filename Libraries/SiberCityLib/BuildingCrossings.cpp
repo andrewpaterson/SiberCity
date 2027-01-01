@@ -21,14 +21,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BuildingCrossings.h"
 #include "CityChance.h"
+#include "CityPlaces.h"
 
 
 #define CROSSING_ENDS			2	//Game cells at the ends of an alley that nothing crosses,
 #define CROSSING_STREET_ENDS	8	//and of a street.
-#define CROSSING_CHANCE			80	//Of 100: how many of the places there could be one over an alley have it, and
-#define CROSSING_STREET_CHANCE	40	//over a street.
-#define CROSSING_APART			7	//The least between two over one alley, and
-#define CROSSING_STREET_APART	24	//one street.
+#define CROSSING_SAVES			8	//Game cells that one has to spare whoever goes over it.
+#define CROSSING_APART			24	//The least between two.
+#define CROSSING_BRIDGES		50	//Of 100: how many are closed in, where the ground suits that.
 #define CROSSING_STEP			2	//Fine cells that a walkway goes up from one game cell of it to the next at most, and that a bridge's doors are over or under it.
 #define CROSSING_STOREYS		3	//The highest storey that has any.
 
@@ -47,6 +47,8 @@ void CBuildingCrossings::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGro
 	mpcPlan = pcPlan;
 	mpcGround = pcGround;
 	mpcGrid = pcGrid;
+	mcDetours.Init(pcLayout, pcPlan);
+	masChoices.Init();
 	masPicked.Init();
 }
 
@@ -58,6 +60,8 @@ void CBuildingCrossings::Init(CCityLayout* pcLayout, CBuildingPlan* pcPlan, CGro
 void CBuildingCrossings::Kill(void)
 {
 	masPicked.Kill();
+	masChoices.Kill();
+	mcDetours.Kill();
 	mpcGrid = NULL;
 	mpcGround = NULL;
 	mpcPlan = NULL;
@@ -75,7 +79,11 @@ void CBuildingCrossings::Pick(void)
 
 	for (uiRoad = 0; uiRoad < mpcLayout->GetRoads()->NumElements(); uiRoad++)
 	{
-		PickOver(uiRoad);
+		FindOver(uiRoad);
+	}
+	while (!masChoices.IsEmpty())
+	{
+		PickBest();
 	}
 }
 
@@ -91,65 +99,104 @@ int32 CBuildingCrossings::GetGround(SInt32Vec2 sCell) { return (mpcGround != NUL
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An alley has walkways and now and then a bridge that's closed in, and here and there a street has one of those.  Where the ground's
-// too uneven for a bridge there's a walkway.
+// The one that spares the most of those that are left.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingCrossings::PickOver(size uiRoad)
+void CBuildingCrossings::PickBest(void)
 {
-	SLayoutRoad*	psRoad;
-	bool			bAlley;
-	bool			bPicked;
-	int32			iLength;
-	int32			iAlong;
-	int32			iEnds;
-	int32			iChance;
-	int32			iStorey;
+	SRoomCrossing	sBest;
+	size			uiBest;
+	size			ui;
 
-	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	bAlley = psRoad->eKind == CG_Alley;
-	if (!bAlley && (psRoad->eKind != CG_Street))
+	uiBest = 0;
+	for (ui = 1; ui < masChoices.NumElements(); ui++)
 	{
-		return;
+		uiBest = (masChoices.Get(ui)->iSaved > masChoices.Get(uiBest)->iSaved) ? ui : uiBest;
 	}
-	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
-	iEnds = bAlley ? CROSSING_ENDS : CROSSING_STREET_ENDS;
-	for (iAlong = iEnds; iAlong < iLength - iEnds; iAlong++)
+	sBest = masChoices.Get(uiBest)->sCrossing;
+	masPicked.Add(&sBest);
+	DropNear(&sBest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves out that one and all that are too near it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingCrossings::DropNear(const SRoomCrossing* psCrossing)
+{
+	size	ui;
+
+	for (ui = masChoices.NumElements(); ui > 0; ui--)
 	{
-		iChance = GetChance((int32)uiRoad, iAlong, CH_Crossing);
-		bPicked = false;
-		for (iStorey = 1 + iChance % 2; (iStorey <= CROSSING_STOREYS) && !bPicked && (iChance < (bAlley ? CROSSING_CHANCE : CROSSING_STREET_CHANCE)); iStorey++)
+		if (GetCellsApart(masChoices.Get(ui - 1)->sCrossing.asEnds[0], psCrossing->asEnds[0]) < CROSSING_APART)
 		{
-			bPicked = (!bAlley || (iChance % 10 == 0)) && PickAt(psRoad, iAlong, iStorey, CX_Bridge);
-			bPicked = bPicked || PickAt(psRoad, iAlong, iStorey, CX_Walkway);
+			masChoices.RemoveAt(ui - 1);
 		}
-		iAlong += bPicked ? (bAlley ? CROSSING_APART : CROSSING_STREET_APART) - 1 : 0;
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// If both sides of the road have a wall there that high, of buildings with stairs, the ground suits it, and nothing in the road's
-// as high as that.
+// Everywhere along a road that there could be one that's worth it, at the lowest storey that suits it.  Where the ground's too uneven for a bridge there's
+// a walkway.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingCrossings::PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, ECrossingKind eKind)
+void CBuildingCrossings::FindOver(size uiRoad)
 {
-	SRoomCrossing	sCrossing;
+	SLayoutRoad*	psRoad;
+	bool			bFound;
+	bool			bBridge;
+	int32			iLength;
+	int32			iAlong;
+	int32			iEnds;
+	int32			iStorey;
+
+	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
+	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
+	iEnds = (psRoad->eKind == CG_Alley) ? CROSSING_ENDS : CROSSING_STREET_ENDS;
+	for (iAlong = iEnds; iAlong < iLength - iEnds; iAlong++)
+	{
+		bBridge = GetChance((int32)uiRoad, iAlong / CROSSING_APART, CH_Crossing) < CROSSING_BRIDGES;
+		bFound = false;
+		for (iStorey = 1; (iStorey <= CROSSING_STOREYS) && !bFound; iStorey++)
+		{
+			bFound = (bBridge && FindAt(psRoad, iAlong, iStorey, CX_Bridge)) || FindAt(psRoad, iAlong, iStorey, CX_Walkway);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// If both sides of the road have a wall there that high, of buildings with stairs, the ground suits it, and nothing in the road's as high as that.  Whether
+// they do: it's one of the choices if it spares anybody enough.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingCrossings::FindAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, ECrossingKind eKind)
+{
+	SCrossingChoice	sChoice;
+	SRoomCrossing*	psCrossing;
 	int32			iWide;
 
 	iWide = GetBreadth(&psRoad->cRect, psRoad->bAlongX);
-	sCrossing.asEnds[0] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, -1);
-	sCrossing.asEnds[1] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iWide);
-	sCrossing.uiKind = (uint16)eKind;
-	sCrossing.uiSide = (uint8)GetSideOver(psRoad->bAlongX, true);
-	sCrossing.uiStorey = (uint8)iStorey;
-	if (!IsEnd(sCrossing.asEnds[0], iStorey) || !IsEnd(sCrossing.asEnds[1], iStorey) || !IsEvenEnough(&sCrossing) || !IsOverAll(&sCrossing))
+	psCrossing = &sChoice.sCrossing;
+	psCrossing->asEnds[0] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, -1);
+	psCrossing->asEnds[1] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iWide);
+	psCrossing->uiKind = (uint16)eKind;
+	psCrossing->uiSide = (uint8)GetSideOver(psRoad->bAlongX, true);
+	psCrossing->uiStorey = (uint8)iStorey;
+	if (!IsEnd(psCrossing->asEnds[0], iStorey) || !IsEnd(psCrossing->asEnds[1], iStorey) || !IsEvenEnough(psCrossing) || !IsOverAll(psCrossing))
 	{
 		return false;
 	}
-	masPicked.Add(&sCrossing);
+	sChoice.iSaved = mcDetours.GetSaved(psCrossing);
+	if (sChoice.iSaved >= CROSSING_SAVES)
+	{
+		masChoices.Add(&sChoice);
+	}
 	return true;
 }
 
@@ -231,7 +278,7 @@ bool CBuildingCrossings::IsEnd(SInt32Vec2 sCell, int32 iStorey)
 	}
 	psBuilding = mpcPlan->GetBuilding(uiLot);
 	psCell = mpcPlan->GetCell(sCell.x, sCell.y);
-	return (psCell->uiLow <= iStorey) && (psCell->uiStoreys > iStorey) && (psBuilding->iUnits > 0) && psBuilding->asUnits[psCell->uiUnit].bCore &&
+	return IsPassedThrough(mpcLayout->GetLots()->Get(uiLot)->eUse) && (psCell->uiLow <= iStorey) && (psCell->uiStoreys > iStorey) && (psBuilding->iUnits > 0) && psBuilding->asUnits[psCell->uiUnit].bCore &&
 		(psBuilding->eKind != BK_HouseRow) && (psBuilding->eKind != BK_ShopRow) && (psBuilding->eKind != BK_Small) && (psBuilding->eKind != BK_Shanty);
 }
 
@@ -293,6 +340,14 @@ bool IsEverybodys(uint8 uiRoomKind)
 		return false;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsPassedThrough(ELotUse eUse) { return (eUse != LU_School) && (eUse != LU_Police) && (eUse != LU_Prison) && (eUse != LU_PowerStation); }
 
 
 //////////////////////////////////////////////////////////////////////////

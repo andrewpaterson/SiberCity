@@ -26,7 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ARCH_LENGTH			8		//About this, and a bay under the motorway.
 #define BAY_LENGTH			20
 #define FOOTBRIDGE_WIDTH	2
-#define FOOTBRIDGE_LEAST	50		//A length of canal as long as this has one half way.
+#define FOOTBRIDGE_LEAST	50		//A length of canal as long as this has one half way, where it's the furthest round by the streets at its ends,
+#define FOOTBRIDGE_APART	90		//and another for each this many game cells more, as far from each other as from the ends.
 #define DOCK_NECK			3		//How far past the road the canal goes before the basin.
 
 
@@ -64,13 +65,13 @@ void CLineDivider::Divide(uint16 uiBlock)
 //////////////////////////////////////////////////////////////////////////
 void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
 {
-	SLayoutCell*	psCell;
-	CInt32Rect		cRect;
-	int32			iBridge;
-	int32			iWater;
-	int32			iNeck;
-	int32			x;
-	int32			y;
+	int32	iBridge;
+	int32	iBridges;
+	int32	iAside;
+	int32	iWater;
+	int32	iNeck;
+	int32	iFrom;
+	int32	i;
 
 	iWater = iDepth - QUAY_WIDTH;
 	AddAlley(true, 0, iLength, 0, QUAY_WIDTH, true);
@@ -93,7 +94,32 @@ void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
 		AddLot(0, iLength, QUAY_WIDTH, iWater, LU_Canal);
 		return;
 	}
-	iBridge = iLength * mpcRandom->Next(40, 60) / 100;
+	iBridges = 1 + (iLength - FOOTBRIDGE_LEAST) / FOOTBRIDGE_APART;
+	iAside = mpcRandom->Next(-2, 2);
+	iFrom = 0;
+	for (i = 1; i <= iBridges; i++)
+	{
+		iBridge = iLength * i / (iBridges + 1) + iAside;
+		AddFootbridge(iBridge, iWater);
+		AddLot(iFrom, iBridge, QUAY_WIDTH, iWater, LU_Canal);
+		iFrom = iBridge + FOOTBRIDGE_WIDTH;
+	}
+	AddLot(iFrom, iLength, QUAY_WIDTH, iWater, LU_Canal);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From one quay to the other over the water.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineDivider::AddFootbridge(int32 iBridge, int32 iWater)
+{
+	SLayoutCell*	psCell;
+	CInt32Rect		cRect;
+	int32			x;
+	int32			y;
+
 	AddAlley(false, iBridge, iBridge + FOOTBRIDGE_WIDTH, QUAY_WIDTH, iWater, true);
 	Turn(&cRect, iBridge, iBridge + FOOTBRIDGE_WIDTH, QUAY_WIDTH, iWater);
 	for (y = cRect.GetTop(); y < cRect.GetBottom(); y++)
@@ -104,8 +130,6 @@ void CLineDivider::DivideCanal(int32 iLength, int32 iDepth)
 			psCell->uiMarks |= LAYOUT_WATER | LAYOUT_LINE;
 		}
 	}
-	AddLot(0, iBridge, QUAY_WIDTH, iWater, LU_Canal);
-	AddLot(iBridge + FOOTBRIDGE_WIDTH, iLength, QUAY_WIDTH, iWater, LU_Canal);
 }
 
 
