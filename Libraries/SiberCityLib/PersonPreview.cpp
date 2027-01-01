@@ -153,8 +153,8 @@ static int32 GetOutside(int32 iPlace, int32 iFrom, int32 iLong)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The seat or the bed that someone's on, and the game cell it's in.  A stall's stools are of either half of it.  NULL if it
-// isn't there.
+// The seat or the bed that someone's on, and the game cell it's in.  A stall's stools are of either half of it, and whoever's in a bath sits
+// lower for the water over them.  NULL if it isn't there.
 //
 //////////////////////////////////////////////////////////////////////////
 SCityProp* CPersonPreview::FindOn(SPersonShown* psPerson, SInt32Vec2* psCell)
@@ -190,7 +190,7 @@ SCityProp* CPersonPreview::FindOn(SPersonShown* psPerson, SInt32Vec2* psCell)
 				sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[GetPropTurn(psProp)];
 				iFar = Greater(GetOutside(psPerson->sPlace.x, sCorner.x, sSize.x), GetOutside(psPerson->sPlace.y, sCorner.y, sSize.y));
 				iUp = psPerson->sPlace.z - sCorner.z * WALK_UNITS;
-				if ((iFar < iBest) && (iUp >= -WALK_UNITS) && (iUp <= ON_LEVELS_UP * WALK_UNITS))
+				if ((iFar < iBest) && (iUp >= -WALK_UNITS - psPerson->iWater) && (iUp <= ON_LEVELS_UP * WALK_UNITS))
 				{
 					iBest = iFar;
 					psBest = psProp;
